@@ -554,7 +554,7 @@ interface PreviewedChoice {
  */
 export async function withDefaultChoices(page: Page, campaignId: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
   const sheet = body.sheet as { full?: Record<string, unknown> } | undefined;
-  if (body.kind !== 'CHARACTER_KIND_PLAYER' || !sheet?.full) {
+  if (body.kind !== 'CHARACTER_KIND_PLAYER' || !sheet?.full || !campaignId) {
     return body;
   }
   const keys = [...((sheet.full.featureChoiceKeys as string[] | undefined) ?? [])];

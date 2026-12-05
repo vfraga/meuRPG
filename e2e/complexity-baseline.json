@@ -12,7 +12,7 @@
     "auditLayout": 147
   },
   "e2e/tests/support.ts": {
-    "withDefaultChoices": 22
+    "withDefaultChoices": 23
   },
   "e2e/tests/wild-shape-screens.spec.ts": {
     "wildShapeScreens": 18
