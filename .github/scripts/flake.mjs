@@ -321,3 +321,59 @@ function main(argv) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) process.exit(main(process.argv.slice(2)));
+
+/** Throwaway proof: a function over complexity 15. */
+export function proofOverComplexity(n) {
+  if (n === 0) {
+    return 'a';
+  }
+  if (n === 1) {
+    return 'b';
+  }
+  if (n === 2) {
+    return 'c';
+  }
+  if (n === 3) {
+    return 'd';
+  }
+  if (n === 4) {
+    return 'e';
+  }
+  if (n === 5) {
+    return 'f';
+  }
+  if (n === 6) {
+    return 'g';
+  }
+  if (n === 7) {
+    return 'h';
+  }
+  if (n === 8) {
+    return 'i';
+  }
+  if (n === 9) {
+    return 'j';
+  }
+  if (n === 10) {
+    return 'k';
+  }
+  if (n === 11) {
+    return 'l';
+  }
+  if (n === 12) {
+    return 'm';
+  }
+  if (n === 13) {
+    return 'n';
+  }
+  if (n === 14) {
+    return 'o';
+  }
+  if (n === 15) {
+    return 'p';
+  }
+  if (n === 16) {
+    return 'q';
+  }
+  return 'z';
+}
