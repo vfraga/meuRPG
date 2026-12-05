@@ -1,0 +1,335 @@
+== Go: packages (directories) 81; code lines 245198; test lines 402022
+== Go: test:code ratio, per package, sorted by code lines (packages with code only)
+      code     test  ratio  package
+    108667   179452   1.65  backend/internal/play
+     42788    53303   1.25  backend/internal/rules
+     27087    46212   1.71  backend/internal/characters
+     21076    30558   1.45  backend/internal/maps
+      3663     4184   1.14  backend/internal/rules/combat
+      3639     2379   0.65  backend/internal/rules/dungeon
+      2970     4523   1.52  backend/internal/campaignpackage
+      2670     5194   1.95  backend/internal/campaigns
+      2463     6223   2.53  backend/internal/progression
+      2325     3067   1.32  backend/internal/rules/grid
+      2126     3795   1.79  backend/internal/identity
+      2014      852   0.42  backend/cmd/srdimport
+      1449        0   0.00  backend/internal/play/link
+      1260      604   0.48  backend/internal/platform/dbtest
+      1136      879   0.77  backend/internal/rules/puzzle
+       953      845   0.89  backend/internal/platform/tasks
+       892      854   0.96  backend/internal/platform/config
+       868     1099   1.27  backend/internal/maps/images
+       865     1008   1.17  backend/cmd/api
+       858      974   1.14  backend/internal/maps/images/gen
+       838     1293   1.54  backend/internal/platform/httpserver
+       810     1034   1.28  backend/internal/platform/blob
+       782      429   0.55  backend/internal/identity/oidctest
+       737      832   1.13  backend/internal/rules/formula
+       679      551   0.81  backend/cmd/beforeready
+       640      478   0.75  backend/internal/platform/ratelimit
+       632        0   0.00  backend/internal/rules/srd51
+       546      217   0.40  backend/internal/platform/scenariotest
+       544      471   0.87  backend/internal/notes
+       522      585   1.12  backend/internal/authz
+       471     1787   3.79  backend/migrations
+       435     1170   2.69  backend/internal/rules/vision
+       429      402   0.94  backend/internal/rules/encounter
+       409     1377   3.37  backend/internal/platform/reqlimit
+       407      567   1.39  backend/internal/maps/refimg
+       397      138   0.35  backend/internal/play/advantage
+       379      426   1.12  backend/internal/play/live
+       357     1052   2.95  backend/internal/platform/db
+       345      303   0.88  backend/internal/play/voice
+       328      288   0.88  backend/internal/play/damagesteps
+       324      171   0.53  backend/internal/rules/reaction
+       316      194   0.61  backend/internal/platform/logging
+       305      284   0.93  backend/internal/platform/rpclog
+       248      353   1.42  backend/internal/play/cutting
+       219      359   1.64  backend/internal/platform/slowclient
+       216      116   0.54  backend/cmd/devidp
+       206      131   0.64  backend/internal/play/consumable
+       204      278   1.36  backend/cmd/migrate
+       186      214   1.15  backend/internal/maps/dungeonimg
+       186      127   0.68  backend/internal/platform/rpcerr
+       186        0   0.00  backend/internal/maps/link
+       179      148   0.83  backend/internal/platform/dice
+       146        0   0.00  backend/internal/platform/sessiontell
+       139       74   0.53  backend/internal/platform/idem
+       139        0   0.00  backend/internal/platform/goldentest
+       138      276   2.00  backend/internal/platform/dice/dicetest
+       128      135   1.05  backend/internal/platform/names
+       123      184   1.50  backend/internal/archtest/beforereadylist
+       107        0   0.00  backend/internal/platform/choicetest
+        98       46   0.47  backend/cmd/rulecoverage
+        92        0   0.00  backend/internal/platform/tablerules
+        75       81   1.08  backend/internal/platform/traffic
+        74       73   0.99  backend/internal/play/effecttext
+        66       44   0.67  backend/internal/play/infusion
+        64        0   0.00  backend/internal/platform/hinttest
+        61        0   0.00  backend/internal/progression/link
+        61        0   0.00  backend/internal/platform/slowclient/slowtest
+        57       59   1.04  backend/internal/platform/nostore
+        47       75   1.60  backend/internal/platform/safego
+        43       83   1.93  backend/internal/system
+        43       54   1.26  backend/internal/platform/secret
+        43       38   0.88  backend/internal/play/steed
+        36       30   0.83  backend/internal/platform/wiring
+        36        0   0.00  backend/internal/notes/link
+        35       58   1.66  backend/internal/platform/testenv
+        33       18   0.55  backend/internal/play/autopass
+        28       47   1.68  backend/internal/platform/conv
+        20        0   0.00  backend/internal/characters/contenttest
+        16       26   1.62  backend/internal/platform/uid
+        14     6500 464.29  backend/internal/archtest
+         5    32341 6468.20  backend/internal/leaktest
+== Go: packages with code and no test file
+    1449 lines in 7 files  backend/internal/play/link
+     632 lines in 3 files  backend/internal/rules/srd51
+     186 lines in 1 files  backend/internal/maps/link
+     146 lines in 1 files  backend/internal/platform/sessiontell
+     139 lines in 1 files  backend/internal/platform/goldentest
+     107 lines in 1 files  backend/internal/platform/choicetest
+      92 lines in 1 files  backend/internal/platform/tablerules
+      64 lines in 1 files  backend/internal/platform/hinttest
+      61 lines in 1 files  backend/internal/progression/link
+      61 lines in 1 files  backend/internal/platform/slowclient/slowtest
+      36 lines in 1 files  backend/internal/notes/link
+      20 lines in 1 files  backend/internal/characters/contenttest
+== Go: ratio buckets (packages with code): no test 12, <0.5 5, 0.5-1 24, 1-2 32, >=2 8
+
+== Web: components without a spec, per area
+  area                                  comps  same-name   other-spec  no-spec
+  pages/live-session                      264        180           23       61
+  shared                                  186         95           33       58
+  pages/maps                               37         25            1       11
+  pages/campaign-detail                    39         24            4       11
+  pages/puzzles                            14          1            4        9
+  pages/character-sheet                    35         25            1        9
+  pages/content                            34         23            3        8
+  pages/campaign-document                  10          3            0        7
+  pages/level-up                           12          6            0        6
+  pages/character-editor                   17         10            1        6
+  pages/table-rules                         5          1            0        4
+  pages/encounters                          8          5            0        3
+  pages/treasure                            5          3            0        2
+  pages/spells                              4          2            0        2
+  pages/server-unavailable                  1          0            0        1
+  pages/not-found                           1          0            0        1
+  pages/gallery                             4          3            0        1
+  pages/bestiary                            4          3            0        1
+  shell                                     3          3            0        0
+  pages/table-screen                       12         12            0        0
+  pages/session-summary                     1          1            0        0
+  pages/profile                             1          1            0        0
+  pages/legal                               3          1            2        0
+  pages/invite-error                        1          1            0        0
+  pages/invite                              1          1            0        0
+  pages/home                                1          1            0        0
+  pages/credits                             1          1            0        0
+  pages/claim                               1          1            0        0
+  pages/character-choices                   1          1            0        0
+  pages/campaigns                           2          2            0        0
+  pages/campaign-export                     1          1            0        0
+  total components: 709; with a same-name spec: 436; only imported by another spec: 72; no spec at all: 201
+== Web: components with no spec at all
+  web/src/app/pages/bestiary/bestiary-list/bestiary-row.ts
+  web/src/app/pages/campaign-detail/bestiary-panel/bestiary-panel.ts
+  web/src/app/pages/campaign-detail/creatures/character-creatures.ts
+  web/src/app/pages/campaign-detail/document-panel/document-panel.ts
+  web/src/app/pages/campaign-detail/encounters-panel/encounters-panel.ts
+  web/src/app/pages/campaign-detail/experience/xp-rows.ts
+  web/src/app/pages/campaign-detail/invites/invite-reveal.ts
+  web/src/app/pages/campaign-detail/milestones/milestone-ask.ts
+  web/src/app/pages/campaign-detail/milestones/milestone-characters.ts
+  web/src/app/pages/campaign-detail/milestones/milestone-name-form.ts
+  web/src/app/pages/campaign-detail/rule-links/rule-links.ts
+  web/src/app/pages/campaign-detail/rules-summary/rules-summary.ts
+  web/src/app/pages/campaign-document/campaign-document.ts
+  web/src/app/pages/campaign-document/doc-dialog/doc-dialog.ts
+  web/src/app/pages/campaign-document/document-read/document-read.ts
+  web/src/app/pages/campaign-document/document-toc/document-toc.ts
+  web/src/app/pages/campaign-document/document-toolbar/document-toolbar.ts
+  web/src/app/pages/campaign-document/link-picker-dialog/link-picker-dialog.ts
+  web/src/app/pages/campaign-document/sheet-dialog/sheet-dialog.ts
+  web/src/app/pages/character-editor/ability-scores/ability-placing/ability-placing.ts
+  web/src/app/pages/character-editor/ability-scores/dice-result/dice-result.ts
+  web/src/app/pages/character-editor/class-block/class-block.ts
+  web/src/app/pages/character-editor/granted-spells/granted-spells.ts
+  web/src/app/pages/character-editor/npc-short-form/npc-attack-card.ts
+  web/src/app/pages/character-editor/npc-short-form/npc-short-form.ts
+  web/src/app/pages/character-sheet/ability-medallions/ability-medallions.ts
+  web/src/app/pages/character-sheet/basic-sheet/basic-sheet.ts
+  web/src/app/pages/character-sheet/changed-content/changed-content-sheet.ts
+  web/src/app/pages/character-sheet/creatures-panel/creature-card.ts
+  web/src/app/pages/character-sheet/magic-items/attunement-sheet.ts
+  web/src/app/pages/character-sheet/master-notes/master-notes.ts
+  web/src/app/pages/character-sheet/pending-choices-banner/pending-choices-banner.ts
+  web/src/app/pages/character-sheet/proficiency-column/proficiency-column.ts
+  web/src/app/pages/character-sheet/sheet-header/sheet-header.ts
+  web/src/app/pages/content/class-parts/casting-fields.ts
+  web/src/app/pages/content/class-parts/class-features.ts
+  web/src/app/pages/content/class-parts/section-nav.ts
+  web/src/app/pages/content/class-parts/table-question.ts
+  web/src/app/pages/content/creature-editor/damage-mods.ts
+  web/src/app/pages/content/players-switch/players-switch.ts
+  web/src/app/pages/content/race-editor/replaced-traits.ts
+  web/src/app/pages/content/spell-editor/hit-audience.ts
+  web/src/app/pages/encounters/encounter-rows/encounter-rows.ts
+  web/src/app/pages/encounters/party-chips/party-chips.ts
+  web/src/app/pages/encounters/swap-panel/swap-panel.ts
+  web/src/app/pages/gallery/upload-zone/upload-zone.ts
+  web/src/app/pages/level-up/abilities-step/abilities-step.ts
+  web/src/app/pages/level-up/change-rows/change-rows.ts
+  web/src/app/pages/level-up/hp-step/hp-step.ts
+  web/src/app/pages/level-up/side-column/side-column.ts
+  web/src/app/pages/level-up/spells-step/spells-step.ts
+  web/src/app/pages/level-up/steps-bar/steps-bar.ts
+  web/src/app/pages/live-session/casting/choice-cards.ts
+  web/src/app/pages/live-session/casting/confirm-sheet.ts
+  web/src/app/pages/live-session/combat/action-groups/attack-legend.ts
+  web/src/app/pages/live-session/combat/action-groups/gear-fold.ts
+  web/src/app/pages/live-session/combat/action-groups/group-state.ts
+  web/src/app/pages/live-session/combat/action-groups/hit-effect-cards.ts
+  web/src/app/pages/live-session/combat/action-groups/item-row.ts
+  web/src/app/pages/live-session/combat/attack-sheet/attack-result.ts
+  web/src/app/pages/live-session/combat/attack-sheet/attack-steps.ts
+  web/src/app/pages/live-session/combat/attack-sheet/group-sum-parts.ts
+  web/src/app/pages/live-session/combat/cast-sheet/damage-type-picker.ts
+  web/src/app/pages/live-session/combat/cast-sheet/metamagic-picker.ts
+  web/src/app/pages/live-session/combat/cast-sheet/sculpt-picker.ts
+  web/src/app/pages/live-session/combat/cast-sheet/table-option-picker.ts
+  web/src/app/pages/live-session/combat/combat-bar/sun-switch.ts
+  web/src/app/pages/live-session/combat/combat-log/log-sheet.ts
+  web/src/app/pages/live-session/combat/combat-map-card/sunlight-controls.ts
+  web/src/app/pages/live-session/combat/combatant-tags/form-tag.ts
+  web/src/app/pages/live-session/combat/creature-turn/creature-bar.ts
+  web/src/app/pages/live-session/combat/creature-turn/creature-hero.ts
+  web/src/app/pages/live-session/combat/death-question/death-question.ts
+  web/src/app/pages/live-session/combat/death-save-due/death-save-due.ts
+  web/src/app/pages/live-session/combat/death-saves/death-marks.ts
+  web/src/app/pages/live-session/combat/dice-dialog.ts
+  web/src/app/pages/live-session/combat/inspiration-card/inspiration-card.ts
+  web/src/app/pages/live-session/combat/joint-turn/joint-pill.ts
+  web/src/app/pages/live-session/combat/joint-turn/order-group.ts
+  web/src/app/pages/live-session/combat/joint-turn/part-state.ts
+  web/src/app/pages/live-session/combat/move-page/jump-panel.ts
+  web/src/app/pages/live-session/combat/move-page/move-adjust.ts
+  web/src/app/pages/live-session/combat/move-page/move-status.ts
+  web/src/app/pages/live-session/combat/npc-card/attack-choice.ts
+  web/src/app/pages/live-session/combat/npc-card/npc-card-menu.ts
+  web/src/app/pages/live-session/combat/order-list/cover-mark.ts
+  web/src/app/pages/live-session/combat/order-list/end-aid-question.ts
+  web/src/app/pages/live-session/combat/order-list/lose-question.ts
+  web/src/app/pages/live-session/combat/order-list/order-legend.ts
+  web/src/app/pages/live-session/combat/order-list/row-cover.ts
+  web/src/app/pages/live-session/combat/reaction-queue/resistance-box.ts
+  web/src/app/pages/live-session/combat/reaction-queue/resistance-offer.ts
+  web/src/app/pages/live-session/combat/release-band/release-band.ts
+  web/src/app/pages/live-session/combat/resource-pick/resource-pick.ts
+  web/src/app/pages/live-session/combat/theatre/spend-stepper.ts
+  web/src/app/pages/live-session/combat/turn-panel/turn-extras.ts
+  web/src/app/pages/live-session/conversation/composer-field.ts
+  web/src/app/pages/live-session/effects/ability-picker/ability-picker.ts
+  web/src/app/pages/live-session/effects/visibility-fields.ts
+  web/src/app/pages/live-session/fog-tools/fog-master-panel.ts
+  web/src/app/pages/live-session/free-dice/free-choice.ts
+  web/src/app/pages/live-session/free-dice/free-roll-card.ts
+  web/src/app/pages/live-session/left-images-list/left-images-list.ts
+  web/src/app/pages/live-session/npc-check/npc-check-who.ts
+  web/src/app/pages/live-session/puzzles/my-part/my-part.ts
+  web/src/app/pages/live-session/scene/stage-master/stage-list.ts
+  web/src/app/pages/live-session/scene/stage-master/stage-picker-sheet.ts
+  web/src/app/pages/live-session/scene/stage-player/stage-figure.ts
+  web/src/app/pages/live-session/session-blocked/session-blocked.ts
+  web/src/app/pages/live-session/shown-image-block/shown-image-viewer.ts
+  web/src/app/pages/live-session/shown-image-panel/keep-switch.ts
+  web/src/app/pages/live-session/traps/trap-activity/trap-activity.ts
+  web/src/app/pages/live-session/vitals-stepper/vitals-stepper.ts
+  web/src/app/pages/maps/clue-list/clue-form.ts
+  web/src/app/pages/maps/cover-degrees/cover-degrees.ts
+  web/src/app/pages/maps/grid-panel/calibrate-ask.ts
+  web/src/app/pages/maps/hooks-field/hooks-field.ts
+  web/src/app/pages/maps/map-editor/editor-dark.ts
+  web/src/app/pages/maps/map-new/map-new.ts
+  web/src/app/pages/maps/map-print/print-preview/print-preview.ts
+  web/src/app/pages/maps/map-print/print-setup/print-setup.ts
+  web/src/app/pages/maps/map-print/print-table/print-table.ts
+  web/src/app/pages/maps/point-kinds/point-foot.ts
+  web/src/app/pages/maps/scene-actions/scene-action-form.ts
+  web/src/app/pages/not-found/not-found.ts
+  web/src/app/pages/puzzles/fields/hint-check-field.ts
+  web/src/app/pages/puzzles/fields/parts-field.ts
+  web/src/app/pages/puzzles/fields/wrong-field.ts
+  web/src/app/pages/puzzles/puzzle-form/cipher-form.ts
+  web/src/app/pages/puzzles/puzzle-form/lights-form.ts
+  web/src/app/pages/puzzles/puzzle-form/lock-form.ts
+  web/src/app/pages/puzzles/puzzle-form/pillars-form.ts
+  web/src/app/pages/puzzles/puzzle-form/riddle-form.ts
+  web/src/app/pages/puzzles/puzzle-form/sequence-form.ts
+  web/src/app/pages/server-unavailable/server-unavailable.ts
+  web/src/app/pages/spells/spell-card.ts
+  web/src/app/pages/spells/spell-filters.ts
+  web/src/app/pages/table-rules/fog-switch/fog-switch.ts
+  web/src/app/pages/table-rules/rule-switch/rule-switch.ts
+  web/src/app/pages/table-rules/rules-read/rules-read.ts
+  web/src/app/pages/table-rules/xp-mode-panel/xp-mode-panel.ts
+  web/src/app/pages/treasure/treasure-item-row.ts
+  web/src/app/pages/treasure/treasure-result.ts
+  web/src/app/shared/area-picker/area-step.ts
+  web/src/app/shared/ask-rows/ask-rows.ts
+  web/src/app/shared/check-box/check-box.ts
+  web/src/app/shared/chest-icon/chest-icon.ts
+  web/src/app/shared/choice-row/choice-row.ts
+  web/src/app/shared/combat-map/zone-layer/zone-letter.ts
+  web/src/app/shared/combat-map/zone-layer/zone-swatch.ts
+  web/src/app/shared/combatant-token/combatant-token.ts
+  web/src/app/shared/dice-choice/dice-choice.ts
+  web/src/app/shared/door-crop/door-crop.ts
+  web/src/app/shared/effect-picker/effect-aura.ts
+  web/src/app/shared/effect-picker/effect-power-attack.ts
+  web/src/app/shared/effect-pill/effect-pill.ts
+  web/src/app/shared/familiar-eyes/familiar-eyes-button.ts
+  web/src/app/shared/gallery-picker/image-privacy-note.ts
+  web/src/app/shared/gallery-picker/upload-progress/upload-progress.ts
+  web/src/app/shared/hidden-switch/hidden-switch.ts
+  web/src/app/shared/highlights/highlight-tiles.ts
+  web/src/app/shared/highlights/highlights-frame.ts
+  web/src/app/shared/highlights/highlights-table.ts
+  web/src/app/shared/image-generate/generate-running.ts
+  web/src/app/shared/image-generate/kind-strip.ts
+  web/src/app/shared/image-generate/npc-picks.ts
+  web/src/app/shared/image-generate/reference-picks.ts
+  web/src/app/shared/level-grid/level-grid.ts
+  web/src/app/shared/live-pill/live-pill.ts
+  web/src/app/shared/map-layers/door-mark.ts
+  web/src/app/shared/map-layers/layer-swatch.ts
+  web/src/app/shared/map-layers/map-layers-list.ts
+  web/src/app/shared/map-layers/stair-mark.ts
+  web/src/app/shared/map-pins/map-pins-legend.ts
+  web/src/app/shared/map-view/map-token/map-token.ts
+  web/src/app/shared/method-cards/method-cards.ts
+  web/src/app/shared/notes/note-list.ts
+  web/src/app/shared/notes/notes-select.ts
+  web/src/app/shared/point-sheet/point-sheet.ts
+  web/src/app/shared/puzzle-boards/secret-pill.ts
+  web/src/app/shared/puzzle-boards/symbol-glyph.ts
+  web/src/app/shared/reveal-switch/reveal-switch.ts
+  web/src/app/shared/rule-text/rule-text.ts
+  web/src/app/shared/segmented/segmented.ts
+  web/src/app/shared/session-summary/session-stats.ts
+  web/src/app/shared/session-summary/session-summary-body.ts
+  web/src/app/shared/slot-dots/slot-dots.ts
+  web/src/app/shared/slot-picker/slot-picker.ts
+  web/src/app/shared/spell-details/spell-body.ts
+  web/src/app/shared/spell-details/spell-help.ts
+  web/src/app/shared/srd-text/description-lang-button.ts
+  web/src/app/shared/start-combat/npc-row.ts
+  web/src/app/shared/start-combat/player-row.ts
+  web/src/app/shared/start-combat/saved-monsters.ts
+  web/src/app/shared/summon-block/summon-creatures.ts
+  web/src/app/shared/treasure-facts/treasure-facts.ts
+  web/src/app/shared/wild-shape/beast-traits.ts
+  web/src/app/shared/wild-shape/wild-band.ts
+  web/src/app/shared/wild-shape/wild-pools.ts
+  web/src/app/shared/xp/level-up-tag.ts
+  web/src/app/shared/xp/xp-reason.ts
