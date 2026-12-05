@@ -69,10 +69,10 @@ Scripts: `C-funlen.sh` (golangci-lint v2.14.0, funlen alone, lines 80, statement
 | test | 349 | 48 | 2 |
 | non-test | 1 | 0 | 0 |
 
-Longest tests: `TestAuthorizationMatrix` 583 lines (characters/authz_test.go:39), `chkCases` 539, `TestSessionWriteKeys` 290, `TestDeriveRules` 282, `TestWithRefusals` 276.
+From `C-funlen.out`, the longest tests: `TestAuthorizationMatrix` 583 lines (characters/authz_test.go:39), `chkCases` 539, `TestSessionWriteKeys` 290, `TestDeriveRules` 282, `TestWithRefusals` 276.
 The one non-test function: `wireModules` 123 lines (cmd/api/main.go:579).
 
-Files over 1,000 lines, by kind (count, lines in them):
+Files over 1,000 lines, by kind (count, lines in them), from `C-files.out`:
 
 | kind | files | lines |
 |---|---:|---:|
@@ -88,6 +88,8 @@ Files over 1,000 lines, by kind (count, lines in them):
 | docs | 4 | 7,805 |
 | SQL queries | 3 | 4,695 |
 | templates | 1 | 1,239 |
+| lockfiles | 2 | 11,812 |
+| anything else (web/eslint-suppressions.json) | 1 | 2,460 |
 
 No web app TypeScript file is over 1,000 lines.
 The largest hand-written files: e2e/tests/a11y.spec.ts 18,289, proto/meurpg/play/v1/combat.proto 8,053, characters.proto 4,157, character-sheet.spec.ts 3,966, live-session.spec.ts 3,406 (the top 40 are in `C-files.out`).
@@ -116,7 +118,7 @@ Script: `E-deadcode.sh`. Output `E-deadcode.out`, raw `E-deadcode-go.txt`, `E-de
 
 - Go `deadcode`: skipped. The module graph names golang.org/x/tools v0.52.0, which is not in the module cache; `go run` with `GOPROXY=off` fails on the download.
 - Web, dependency-cruiser 18.9.0 with `.dependency-cruiser.cjs` (specs and `src/gen` excluded), 1,579 modules: 12 orphans.
-  - 8 are `*-testing.ts` helpers and `test-settle.ts`, all imported by specs; `test-providers.ts` is angular.json's test `providersFile`.
+  - 9 are test helpers (8 `*-testing.ts` and `test-settle.ts`), all imported by specs; `test-providers.ts` is angular.json's test `providersFile`.
   - 2 are app modules only specs import: `core/resources/plain-text.ts` (3 specs), `shared/session-rail/rail-state.ts` (1 spec).
 - Modules no app module imports, test helpers left out: 6, of which `main.ts` is the entry. The other 5 (`infusion-errors.ts`, `body-reasons.ts`, `plain-text.ts`, `spell-effect.ts`, `rail-state.ts`) are imported by 1 to 3 specs only.
 
@@ -146,7 +148,7 @@ Script: `G-hotspots.sh` (after `git fetch --shallow-since=2026-09-20 origin main
 
 All hand-written files, top 7: docs/product/rules.md and its pt-BR twin 164 each, stories.md and its twin 123 each, e2e/tests/a11y.spec.ts 114, combat.proto 98, CONTRIBUTING.md 85.
 
-Code only, top 20 (cyclo/cognit = the file's largest Go score from B; `-` = not Go, or no function):
+Code only, top 20, paths shortened (`G-hotspots.out` has them whole; cyclo/cognit = the file's largest Go score from B; `-` = not Go, or no function):
 
 | commits | lines | cyclo | cognit | file |
 |---:|---:|---:|---:|---|
@@ -176,6 +178,7 @@ Code only, top 20 (cyclo/cognit = the file's largest Go score from B; `-` = not 
 Script: `H-tests.sh`. Output `H-tests.out`, per package `H-go-packages.tsv`, components `H-web-components.txt`, `H-web-nospec.txt`.
 
 Go: 81 package directories, 245,198 code lines, 402,022 test lines (1.64 overall).
+These leave out the `.go` files under `testdata/`, so they are a little under A's Go rows.
 Packages by test:code ratio: no test 12, under 0.5: 5, 0.5-1: 24, 1-2: 32, 2 and over: 8.
 Largest: play 108,667 code / 179,452 test (1.65), rules 42,788 / 53,303 (1.25), characters 27,087 / 46,212 (1.71), maps 21,076 / 30,558 (1.45).
 
@@ -196,10 +199,11 @@ A component no spec imports may still render inside its parent's spec: this coun
 | pages/campaign-document | 10 | 3 | 0 | 7 |
 | pages/level-up | 12 | 6 | 0 | 6 |
 | pages/character-editor | 17 | 10 | 1 | 6 |
-| 21 other areas | 61 | 44 | 2 | 15 |
+| 21 other areas (summed from `H-tests.out`) | 61 | 44 | 2 | 15 |
 
 ## Skipped measures
 
 - Go dead code (`deadcode`): its module, golang.org/x/tools v0.52.0, needs a download.
 - Web duplication: no tool installed.
 - No command ran out of its 15-minute limit.
+- G depends on the date it runs (`--since=60.days`): this run's window starts 2026-10-06.
