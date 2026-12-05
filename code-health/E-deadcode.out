@@ -1,0 +1,26 @@
+== Go: golang.org/x/tools in the module graph: golang.org/x/tools v0.52.0
+== Go: go run golang.org/x/tools/cmd/deadcode, no download allowed:
+exit 1
+go: downloading golang.org/x/tools v0.52.0
+module lookup disabled by GOPROXY=off
+== web: depcruise exit 0, modules cruised: 1579
+== web: orphan modules (no dependency, no dependent), with the spec files that import each
+  src/app/core/effects/effects-testing.ts                                imported by 9 specs
+  src/app/core/format/text-testing.ts                                    imported by 13 specs
+  src/app/core/npc-check/npc-check-testing.ts                            imported by 13 specs
+  src/app/core/resources/plain-text.ts                                   imported by 3 specs
+  src/app/core/resources/resources-testing.ts                            imported by 3 specs
+  src/app/core/ui/fullscreen-testing.ts                                  imported by 4 specs
+  src/app/pages/campaign-detail/phone-testing.ts                         imported by 6 specs
+  src/app/pages/live-session/combat/order-list/order-list-testing.ts     imported by 7 specs
+  src/app/pages/live-session/session-header/session-header-testing.ts    imported by 2 specs
+  src/app/shared/session-rail/rail-state.ts                              imported by 1 specs
+  src/test-providers.ts                                                  imported by 0 specs
+  src/test-settle.ts                                                     imported by 190 specs
+== web: modules no other app module imports (dependents = 0), *-testing.ts helpers and test-*.ts left out
+  src/app/core/characters/infusion-errors.ts                             imported by 1 specs
+  src/app/core/errors/body-reasons.ts                                    imported by 1 specs
+  src/app/core/resources/plain-text.ts                                   imported by 3 specs
+  src/app/pages/content/spell-editor/spell-effect.ts                     imported by 2 specs
+  src/app/shared/session-rail/rail-state.ts                              imported by 1 specs
+  src/main.ts                                                            imported by 0 specs

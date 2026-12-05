@@ -1,0 +1,10 @@
+instances (dupl reports): 15   clone groups: 7
+== clone groups by size (lines of the largest instance, instances, where)
+    36 lines x2: internal/play/held_stroke.go:271-306 internal/play/held_indomitable.go:220-255
+    33 lines x2: internal/play/combat_inspiration.go:107-139 internal/play/combat_lucky.go:176-208
+    31 lines x2: internal/play/combat_concentration.go:119-149 internal/play/lasting_effects_save.go:156-186
+    28 lines x2: internal/play/inspiration_outside.go:441-468 internal/play/inspiration_lucky.go:30-57
+    25 lines x3: internal/play/combat_move.go:1373-1397 internal/play/combat_mount.go:36-60 internal/play/combat_move.go:1440-1464
+    21 lines x2: internal/play/combat_apply_damage.go:83-103 internal/play/combat_apply_damage.go:412-432
+    18 lines x2: internal/play/combat_resources.go:557-574 internal/play/combat_resources.go:536-553
+== web: no duplication tool is installed in web/ or e2e/ (no jscpd or similar in their lockfiles): not measured.
