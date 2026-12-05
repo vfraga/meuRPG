@@ -1,0 +1,4 @@
+templates 10: eslint exit 1
+templates 20: eslint exit 1
+e2e: eslint exit 1
+ci scripts: eslint exit 1

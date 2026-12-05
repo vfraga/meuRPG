@@ -1,0 +1,48 @@
+== gocyclo-test (files: 1449, functions: 14413)
+over 15: 909   16-20: 437   21-30: 322   31-50: 121   over 50: 29
+    97  TestMR040_ThePlayerTakesANewClass                            internal/characters/levelup_multiclass_test.go:54:1
+    92  TestRollMinimumReachesOnlyWhoMayReadIt                       internal/leaktest/rollminimum_test.go:107:1
+    91  TestMR010_ADungeonBecomesAMap                                internal/maps/dungeons_test.go:357:1
+    90  TestTrapPresetsOfTheSRD                                      internal/rules/traps_test.go:9:1
+    88  TestMR037_SummonOptions                                      internal/characters/summonoptions_test.go:76:1
+    87  chkCases                                                     internal/rules/dungeon/check_test.go:278:1
+    84  TestMonsterPlanReadsTheActionsAsWritten                      internal/rules/monsterplan_test.go:50:1
+    81  TestRerollQuestionsReachOnlyWhoMayReadThem                   internal/leaktest/rerolls_test.go:96:1
+    81  TestDerivedToProto                                           internal/characters/unit_test.go:429:1
+    77  TestEffectMenuIsWhatTheValidatorAccepts                      internal/rules/tablemenu_test.go:73:1
+    74  TestDeriveRules                                              internal/rules/derive_test.go:409:1
+    72  TestMR035_TheEffectsArithmetic                               internal/play/traps_effect_test.go:35:1
+    71  TestMulticlassFighterFiveTakesWizardOne                      internal/rules/levelup_multiclass_test.go:45:1
+    68  TestEffectMenuRequiredFieldsAreRequired                      internal/rules/tablemenu_test.go:313:1
+    63  TestDerive                                                   internal/rules/derive_test.go:100:1
+    62  TestAPowerAttackIsTheAttackersAndTheMastersAlone             internal/leaktest/powerattack_test.go:108:1
+    62  TestRN23_SwitchedOffOptionsAreNeverSeenByPlayers             internal/characters/tableswitches_test.go:90:1
+    60  TestMonsterDerived                                           internal/rules/creatures_test.go:24:1
+    59  TestAnAreaSpellThatHitsAHiddenCreatureNamesItToNoPlayerBeforeTheReveal internal/leaktest/areaspell_test.go:58:1
+    56  TestShieldTurnsAHitIntoAMiss                                 internal/play/combat_spells_test.go:815:1
+== gocognit-test (files: 1449, functions: 11638)
+over 15: 1242   16-20: 538   21-30: 420   31-50: 209   over 50: 75
+   160  chkCases                                                     internal/rules/dungeon/check_test.go:278:1
+   119  TestDeriveRules                                              internal/rules/derive_test.go:409:1
+   114  TestRollMinimumReachesOnlyWhoMayReadIt                       internal/leaktest/rollminimum_test.go:107:1
+   108  TestEffectMenuIsWhatTheValidatorAccepts                      internal/rules/tablemenu_test.go:73:1
+    96  TestMR037_SummonOptions                                      internal/characters/summonoptions_test.go:76:1
+    96  dropDelegations                                              internal/archtest/sessionwrite_test.go:451:1
+    91  TestRerollQuestionsReachOnlyWhoMayReadThem                   internal/leaktest/rerolls_test.go:96:1
+    90  TestDerive                                                   internal/rules/derive_test.go:100:1
+    90  TestMR010_ADungeonBecomesAMap                                internal/maps/dungeons_test.go:357:1
+    88  TestAnAutomaticParryThatDoesNotTriggerLooksLikeNoParry       internal/leaktest/parry_test.go:208:1
+    78  TestAnAreaSpellThatHitsAHiddenCreatureNamesItToNoPlayerBeforeTheReveal internal/leaktest/areaspell_test.go:58:1
+    77  TestTableDefaultsFollowTheSRDTables                          internal/rules/tabledefaults_test.go:24:1
+    76  TestShieldTurnsAHitIntoAMiss                                 internal/play/combat_spells_test.go:815:1
+    73  upwardReads                                                  internal/archtest/before_ready_paths_test.go:460:1
+    72  TestFavorOnACombatSave                                       internal/play/favor_combat_test.go:657:1
+    71  TestMonsterPlanReadsTheActionsAsWritten                      internal/rules/monsterplan_test.go:50:1
+    70  TestMonsterDerived                                           internal/rules/creatures_test.go:24:1
+    69  hiddenWriteWorld                                             internal/leaktest/seq_test.go:543:1
+    68  TestSummonOptions                                            internal/rules/summon_test.go:31:1
+    68  TestReferences                                               internal/rules/snapshot_test.go:323:1
+== gocyclo-nontest (files: 787, functions: 11153)
+over 15: 0   16-20: 0   21-30: 0   31-50: 0   over 50: 0
+== gocognit-nontest (files: 787, functions: 9488)
+over 15: 0   16-20: 0   21-30: 0   31-50: 0   over 50: 0
