@@ -1,0 +1,56 @@
+== //nolint directives (as nolint-cap.sh counts: hand-written .go under backend/, no testdata)
+  backend: 323   cap in .github/nolint-cap: 323
+  backend, of which in _test.go: 116
+  backend, by linter named (top 10):
+       225 gosec
+        17 mnd
+        15 nilerr
+        12 tparallel
+        10 wrapcheck
+        10 errorlint
+         7 bodyclose
+         5 sloglint
+         5 nilnil
+         5 forcetypeassert
+== eslint-disable lines (eslint-disable, eslint-disable-line, eslint-disable-next-line)
+  web (src/gen left out): 92
+  web/src/gen (generated, one per file): 41
+  e2e: 5
+  .github/scripts: 0
+== ESLint suppressions files (the ratchet; sum of counts, files, top rules)
+  web/eslint-suppressions.json: 868 suppressed reports in 442 files
+     439	@typescript-eslint/no-magic-numbers
+     368	@angular-eslint/prefer-on-push-component-change-detection
+     29	@angular-eslint/no-output-native
+     13	@typescript-eslint/no-explicit-any
+     10	@typescript-eslint/await-thenable
+     3	no-useless-assignment
+  e2e/eslint-suppressions.json: 108 suppressed reports in 35 files
+     40	playwright/no-conditional-in-test
+     29	@typescript-eslint/no-explicit-any
+     20	playwright/no-force-option
+     7	@typescript-eslint/no-unused-vars
+     5	playwright/no-conditional-expect
+     4	playwright/prefer-to-have-length
+== skipped tests
+  backend t.Skip / t.Skipf / t.SkipNow (all _test.go): 31
+  backend t.Skip, by reason text (top 8):
+        15 t.Skip("set MEURPG_MEASURE=1 to measure")
+         2 t.Skipf("cannot create a symlink: %v", err)
+         1 t.Skipf("the turn is not Tavo's: %v", labels(e))
+         1 t.Skipf("cannot create a symlink here: %v", err)
+         1 t.Skipf("MEURPG_TEST_OIDC_%s is not set; skipping the real-provider test", name)
+         1 t.Skipf("%s is not prepared in the fixture", out)
+         1 t.Skipf("%s has no cantrip left that the sheet does not know (%d of %d)", spellList, len(c
+         1 t.Skip("set DUNGEON_SWEEP=1")
+  web specs .skip( : 4   fixme: 0   xit/xdescribe: 0
+  e2e .skip( : 0   fixme: 1
+  test skips proper (it|describe|test[.describe].skip|fixme calls): web 0, e2e 0
+  (the web .skip( hits are calls of a client method named skip; the e2e fixme hit is a lint-config comment)
+== TODO / FIXME / XXX / HACK (whole word, case-sensitive)
+  backend   TODO    2  FIXME    0  XXX    0  HACK    0
+  web       TODO    0  FIXME    0  XXX    0  HACK    0
+  e2e       TODO    0  FIXME    0  XXX    0  HACK    0
+  proto     TODO    0  FIXME    0  XXX    0  HACK    0
+  .github   TODO    0  FIXME    0  XXX    0  HACK    0
+  docs      TODO    0  FIXME    0  XXX    0  HACK    0

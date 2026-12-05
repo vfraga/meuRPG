@@ -1,0 +1,45 @@
+main: 617cb44b8dffe4b8d5be14f7ae9a83a20d753bc0  commits in the window: 698  oldest: 2026-10-06 13:18:15 -0300
+commits   lines  cyclo cognit  kind                       file
+    164    1830      -      -  docs (.md)                 docs/pt-BR/produto/regras.md
+    164    1830      -      -  docs (.md)                 docs/product/rules.md
+    123    2073      -      -  docs (.md)                 docs/product/stories.md
+    123    2072      -      -  docs (.md)                 docs/pt-BR/produto/historias.md
+    114   18289      -      -  e2e                        e2e/tests/a11y.spec.ts
+     98    8053      -      -  .proto                     proto/meurpg/play/v1/combat.proto
+     85     135      -      -  docs (.md)                 CONTRIBUTING.md
+     72    1089      6      9  Go hand-written non-test   backend/internal/play/combat_events.go
+     71    1139      5      5  Go hand-written non-test   backend/internal/play/link/link.go
+     64    2885      -      -  Go test fixtures (testdata) backend/internal/rules/testdata/golden/table-character.json
+     64    1082      -      -  Go test fixtures (testdata) backend/internal/rules/testdata/golden/pensantus.json
+     63    3227      -      -  .proto                     proto/meurpg/rules/v1/rules.proto
+     63    2361      -      -  SQL queries (sqlc input)   backend/internal/play/queries.sql
+     62    2092     13     14  Go hand-written non-test   backend/internal/play/combat_log.go
+     59    1419      3      3  Go hand-written non-test   backend/internal/rules/api.go
+     52     498      -      -  web app TypeScript         web/src/app/pages/live-session/combat/combat-view.ts
+     52     361      -      -  Go tests                   backend/internal/leaktest/classify_test.go
+     51     296      -      -  docs (.md)                 docs/pt-BR/produto/glossario.md
+     51     296      -      -  docs (.md)                 docs/product/glossary.md
+     50    1647      -      -  Go test fixtures (testdata) backend/internal/rules/testdata/golden/multiclass-doran.json
+
+== the same, code only (Go, web TypeScript and specs, templates, styles, e2e, scripts); '-' for a Go file with no function
+commits   lines  cyclo cognit  kind                       file
+    114   18289      -      -  e2e                        e2e/tests/a11y.spec.ts
+     72    1089      6      9  Go hand-written non-test   backend/internal/play/combat_events.go
+     71    1139      5      5  Go hand-written non-test   backend/internal/play/link/link.go
+     62    2092     13     14  Go hand-written non-test   backend/internal/play/combat_log.go
+     59    1419      3      3  Go hand-written non-test   backend/internal/rules/api.go
+     52     498      -      -  web app TypeScript         web/src/app/pages/live-session/combat/combat-view.ts
+     52     361      -      -  Go tests                   backend/internal/leaktest/classify_test.go
+     48     831     15     14  Go hand-written non-test   backend/internal/play/combat_spells.go
+     47     808     12      5  Go hand-written non-test   backend/internal/play/play.go
+     46    1239      -      -  templates (.html)          web/src/app/pages/live-session/combat/combat-view.html
+     46    1035     15     14  Go hand-written non-test   backend/internal/play/combat_view.go
+     46     956     14     14  Go hand-written non-test   backend/internal/play/combat_undo.go
+     45    1159     15     19  Go tests                   backend/internal/play/play_test.go
+     42    3966      -      -  web specs                  web/src/app/pages/character-sheet/character-sheet.spec.ts
+     42    3406      -      -  web specs                  web/src/app/pages/live-session/live-session.spec.ts
+     42    1150     11     13  Go hand-written non-test   backend/internal/play/combat_write.go
+     41     761      -      -  templates (.html)          web/src/app/pages/live-session/live-session.html
+     41     340      -      -  web app TypeScript         web/src/app/pages/live-session/live-session.ts
+     40    1551      8     14  Go hand-written non-test   backend/internal/rules/content.go
+     40    1530     13     14  Go hand-written non-test   backend/internal/characters/tablecontent.go
