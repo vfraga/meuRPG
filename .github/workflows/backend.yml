@@ -27,6 +27,7 @@ on:
       - ".github/actions/go-modules/**"
       - ".github/scripts/go-coverage.sh"
       - ".github/scripts/go-complexity.sh"
+      - ".github/go-test-complexity"
       - ".github/scripts/nolint-cap.sh"
       - ".github/nolint-cap"
       - ".github/scripts/play-cap.sh"
@@ -98,14 +99,14 @@ jobs:
         if: env.DIFF == 'true'
         uses: ./.github/actions/select
         with:
-          pattern: '^(backend/|proto/|web/|Makefile$|\.github/workflows/backend\.yml$|\.github/scripts/(go-(db-shard|coverage|complexity)|nolint-cap|play-cap|cockroach-only|start-(cockroach|postgres)|database-image)\.sh$|\.github/actions/(test-database|load-database-image|go-modules)/|\.github/(nolint|play)-cap$|\.node-version$)'
+          pattern: '^(backend/|proto/|web/|Makefile$|\.github/workflows/backend\.yml$|\.github/scripts/(go-(db-shard|coverage|complexity)|nolint-cap|play-cap|cockroach-only|start-(cockroach|postgres)|database-image)\.sh$|\.github/actions/(test-database|load-database-image|go-modules)/|\.github/((nolint|play)-cap|go-test-complexity)$|\.node-version$)'
 
       - name: Do the Go jobs run
         id: go
         if: env.DIFF == 'true'
         uses: ./.github/actions/select
         with:
-          pattern: '^(backend/|proto/|Makefile$|\.github/workflows/backend\.yml$|\.github/scripts/(go-(db-shard|coverage|complexity)|nolint-cap|play-cap|cockroach-only|start-(cockroach|postgres)|database-image)\.sh$|\.github/actions/(test-database|load-database-image|go-modules)/|\.github/(nolint|play)-cap$)'
+          pattern: '^(backend/|proto/|Makefile$|\.github/workflows/backend\.yml$|\.github/scripts/(go-(db-shard|coverage|complexity)|nolint-cap|play-cap|cockroach-only|start-(cockroach|postgres)|database-image)\.sh$|\.github/actions/(test-database|load-database-image|go-modules)/|\.github/((nolint|play)-cap|go-test-complexity)$)'
 
   # The one job that saves the Go module cache (docs/ci.md, "The Go module cache"). The other jobs only restore it
   # (.github/actions/go-modules). It runs on main only, whenever a Go job runs (`run` holds whenever `go` does): a pull
