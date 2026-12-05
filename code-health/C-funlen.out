@@ -1,0 +1,25 @@
+test:     over 80: 349  over 150: 48  over 300: 2
+non-test: over 80: 1  over 150: 0  over 300: 0
+== top 20, test
+  583	TestAuthorizationMatrix	internal/characters/authz_test.go:39
+  539	chkCases	internal/rules/dungeon/check_test.go:278
+  290	TestSessionWriteKeys	internal/archtest/sessionwrite_test.go:909
+  282	TestDeriveRules	internal/rules/derive_test.go:409
+  276	TestWithRefusals	internal/rules/overlay_test.go:838
+  267	TestAuthorizationMatrix	internal/play/play_test.go:45
+  264	TestApplySpecChange_Matrix	internal/maps/applyspec_test.go:109
+  251	TestLoad	internal/platform/config/config_test.go:22
+  248	levelUpCheckCases	internal/rules/levelup_characterization_test.go:231
+  240	TestRollMinimumReachesOnlyWhoMayReadIt	internal/leaktest/rollminimum_test.go:107
+  229	TestAttackRollsReachOnlyWhoMayReadThem	internal/leaktest/attackrolls_test.go:318
+  228	TestMapServiceAuthorizationMatrix	internal/maps/maps_test.go:283
+  227	TestAnAreaSpellThatHitsAHiddenCreatureNamesItToNoPlayerBeforeTheReveal	internal/leaktest/areaspell_test.go:58
+  226	TestRerollQuestionsReachOnlyWhoMayReadThem	internal/leaktest/rerolls_test.go:96
+  226	classCases	internal/rules/overlay_class_characterization_test.go:13
+  221	TestEffectMenuIsWhatTheValidatorAccepts	internal/rules/tablemenu_test.go:73
+  210	TestEachAwardKindAndItsUndo	internal/progression/award_xp_test.go:326
+  202	TestMR013_CombatAuthorizationMatrix	internal/play/combat_test.go:868
+  197	TestChoicesAskForEveryChoiceOfTheClassesAndRaces	internal/rules/choicegroups_test.go:66
+  196	TestCallbackRejects	internal/identity/login_test.go:179
+== top 20, non-test
+  123	wireModules	cmd/api/main.go:579

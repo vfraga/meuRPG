@@ -1,0 +1,56 @@
+== files over 1000 lines, per kind (count, lines in them)
+  Go generated                      38    196543
+  Go test fixtures (testdata)       94    134342
+  web generated TS                  24     89923
+  rules content data                 9     66338
+  Go tests                          39     52496
+  Go hand-written non-test          29     39227
+  web specs                         19     33885
+  .proto                             7     23768
+  e2e                                2     19857
+  lockfiles                          2     11812
+  docs (.md)                         4      7805
+  SQL queries (sqlc input)           3      4695
+  anything else                      1      2460
+  templates (.html)                  1      1239
+== the largest 40 of the hand-written kinds (generated Go, generated TS, lockfiles, fixtures and rules data left out)
+   18289  e2e                        e2e/tests/a11y.spec.ts
+    8053  .proto                     proto/meurpg/play/v1/combat.proto
+    4157  .proto                     proto/meurpg/characters/v1/characters.proto
+    3966  web specs                  web/src/app/pages/character-sheet/character-sheet.spec.ts
+    3406  web specs                  web/src/app/pages/live-session/live-session.spec.ts
+    3281  web specs                  web/src/app/pages/character-editor/character-editor.spec.ts
+    3227  .proto                     proto/meurpg/rules/v1/rules.proto
+    3008  Go tests                   backend/internal/play/combat_spells_test.go
+    2508  web specs                  web/src/app/pages/live-session/combat/combat-view.sheets.spec.ts
+    2364  .proto                     proto/meurpg/rules/v1/table_content.proto
+    2361  SQL queries (sqlc input)   backend/internal/play/queries.sql
+    2270  .proto                     proto/meurpg/play/v1/play.proto
+    2270  .proto                     proto/meurpg/maps/v1/maps.proto
+    2202  Go tests                   backend/internal/play/combat_actions_test.go
+    2092  Go hand-written non-test   backend/internal/play/combat_log.go
+    2073  docs (.md)                 docs/product/stories.md
+    2072  docs (.md)                 docs/pt-BR/produto/historias.md
+    1994  web specs                  web/src/app/pages/live-session/combat/combat-view.state.spec.ts
+    1968  Go tests                   backend/internal/characters/tablecontent_test.go
+    1954  Go hand-written non-test   backend/internal/rules/levelup.go
+    1936  Go tests                   backend/internal/play/puzzles_more_test.go
+    1882  web specs                  web/src/app/pages/live-session/combat/combat-view.calls.spec.ts
+    1881  Go tests                   backend/internal/play/puzzles_test.go
+    1848  Go hand-written non-test   backend/cmd/srdimport/main.go
+    1830  docs (.md)                 docs/pt-BR/produto/regras.md
+    1830  docs (.md)                 docs/product/rules.md
+    1805  web specs                  web/src/app/pages/level-up/level-up.spec.ts
+    1760  Go hand-written non-test   backend/internal/play/combat_parts.go
+    1759  Go tests                   backend/internal/play/combat_move_test.go
+    1742  Go tests                   backend/internal/play/combat_fog_test.go
+    1724  web specs                  web/src/app/core/combat/combat-log.spec.ts
+    1626  Go tests                   backend/internal/play/creatures_test.go
+    1612  Go tests                   backend/internal/play/combat_resources_test.go
+    1588  Go tests                   backend/internal/maps/dungeons_test.go
+    1584  Go hand-written non-test   backend/internal/rules/overlay.go
+    1568  e2e                        e2e/tests/combat.spec.ts
+    1561  web specs                  web/src/app/shared/consumable-use/use-consumable-sheet.spec.ts
+    1551  Go hand-written non-test   backend/internal/rules/content.go
+    1543  Go hand-written non-test   backend/internal/rules/overlay_features.go
+    1530  Go hand-written non-test   backend/internal/characters/tablecontent.go
