@@ -184,7 +184,9 @@ A top-level field it names replaces the case's whole, and each `setup` key it na
 At least one read of the contrast must differ from the case's, unless the contrast says `"same": true`, and then every read must be equal.
 Only the reads a scenario lists are checked.
 The parse refuses a scenario that breaks the format before any service runs:
-an act with an input it does not take, in a combat or outside one (a table of each act's inputs), an act that leaves out an input it needs (a null counts as left out), an act of the other table (an act outside a combat in a combat, an act of a combat outside one), an effect duration of a kind or with fields the mode does not have (a duration needs its kind; a duration of kind rounds runs 1 to 600 rounds in a combat and 1 s to 24 h outside one), a read with a selector it does not take or lacks, a selector with a value outside its closed set (a damage type, a condition, a sense, a `spell:` key, the shape of `count`), a wanted field the read does not answer, and a contrast that changes nothing of the case.
+an act with an input it does not take, in a combat or outside one (a table of each act's inputs), an act that leaves out an input it needs (a null counts as left out), an act of the other table (an act outside a combat in a combat, an act of a combat outside one), an effect duration of a kind or with fields the mode does not have (a duration needs its kind; a duration of kind rounds runs 1 to 600 rounds in a combat and 1 s to 24 h outside one), a read with a selector it does not take or lacks, a selector with a value outside its closed set (a damage type, a condition, a sense, the shape of `count`), a `quantity:` or `charges:` key that is not a `magic_items` key of the read's `who` in the side's setup, a `skill:` key outside the closed list of skills, a wanted field the read does not answer, and a contrast whose setup, `before` steps, act and dice equal the case's.
+The parse checks the `spell:` key of a `zone` read for its prefix only, and the runner fails the read when the key is no spell of the content.
+The contrast comparison leaves out the inputs an act names (so `"as_reaction": false` changes nothing) and the `darts` key of a cast target, counts an empty list or map as absent at every depth (so is a map entry whose value is empty, and a struct or pointer holding only empty things), and does not look at `expect` or `same`.
 The parse compares wanted values as decoded JSON, so `"1"` is not `1` and `["a b"]` is not `["a","b"]`.
 
 ##### The strict dice
@@ -193,6 +195,7 @@ The `dice` list holds every die the `before` steps and the `act` roll, in order,
 The harness gives the services one strict roller, and the services roll in the app.
 Every die of the scenario is rolled there, and the runner types none of them.
 The runner's own setup dice are not on the list: it queues the d20 each creature rolls as it joins the combat, and the `dice` list stays the strict list of the scenario's own dice.
+The setup's own dice are checked apart, once the setup is built, and one left over or of other sides fails the run.
 A die rolled with other sides than the next one, a die past the list and a die left over each fail the scenario.
 A face is kept between 1 and the die's sides.
 The initiative faces typed in the setup (below) are not dice: the master types them, and nothing rolls them.
@@ -237,7 +240,7 @@ The format has a table of acts for a combat and one for outside it, and the runn
 `TestPlayActsHoldEveryAct` fails when the runner's table lacks an act of the format or holds one that is not in it.
 An act that is not in the table fails the scenario and names the act.
 An act of a character is made as that character's player, with the character's own limits, except `fire_readied` and `confirm_cast`, which are the master's.
-An act of a creature and every master's step is made as the master.
+An act of a creature and every master's step is made as the master, except `decline_opportunity`, which is made as the reactor's player when the reactor is a character and as the master when it is a creature.
 The act runs its whole chain: a hit rolls its damage in the app, and damage to a character lands only when the master applies it.
 A prompt an act opens is declined unless a step answers it.
 A move's opportunity offer stays open when a later step of the same side (a `before` step after the move, or the act) names that mover and reactor in `decline_opportunity`, `skip_opportunity` or an `attack` with `answers_offer`; every other offer is declined at once.
@@ -246,6 +249,7 @@ An act that would make no call fails: `adjust_vitals` that names nothing, `end_e
 The `count` read `quantity:<item key>` counts the sheet's magic-item entries of that key (a consumable's units are its entries); plain gear has no read.
 Every `before` step must be accepted: a refused one fails the scenario with its name.
 The refusal of the `act` is a result to read.
+The result of an act is its first refusal, and a call accepted after it does not clear it.
 
 ##### The reads
 
@@ -253,9 +257,12 @@ A read has a name, the selectors it takes and the fields it answers, and the sce
 A read that is not in the runner's table fails the scenario, and so does a selector the read does not take.
 A wanted field the read did not answer fails and says `not read`.
 A wanted `change` is the value after the act minus the value before it.
+Only the reads of a number the act can change take `change`: `hit_points`, `attacks_left`, `movement`, `exhaustion`, `speed`, `count` and `death_saves`; the parse refuses it on the others (a creature's stat block, a compared armor class).
 The reads are `result`, `attacks_left`, `economy`, `conditions`, `movement`, `roll`, `damage`, `hit_points`, `defeated`, `condition_source`, `exhaustion`, `effects`, `concentration`, `position`, `speed`, `terrain`, `move_cost`, `sees`, `zone`, `creature`, `count`, `state`, `death_saves`, `door`, `hidden`, `armor_class` and `hit_die`.
 Each takes its facts from what the app answers to its clients.
 A read of the combat is taken as the master reads it, except the rolls of the act itself (an attack, a check, a death save, a hit die), which come from the act's own response to its caller.
+When the act opened a held roll, the runner declines it as the master, and the roll comes from the answer to that question.
+The `damage` read gathers every damage line the act made against the target: without a `type` it fails when there is not exactly one line, and with a `type` it fails when two parts or lines hold that type.
 The read `sees` is taken as the player of the character it names, who sees through the fog.
 
 The `result` read tells whether the act was accepted.
@@ -270,7 +277,7 @@ The contrast is the first proof, and the strict dice are the second.
 The removal is the third, and it always runs.
 The runner plays each case again on `Content.WithoutEffectsOf(row)`.
 It lists the reads that moved.
-It lists `dice` for a die that broke the list and `run` for a case that failed to run.
+It lists `dice` for a die that broke the list and `run (<its error>)` for a case that failed to run.
 It prints one line for the file:
 
 ```text
@@ -301,6 +308,7 @@ Nine exist:
 | `TestSheetReadSpellcastingMatchesTestDerive` | the sheet's `spellcasting` | `TestDerive` |
 | `TestSheetReadAmmunitionMatchesTheImprovisedMeleeLineTest` | the sheet's `ammunition` | `TestAnAmmunitionWeaponHasAnImprovisedMeleeLine` |
 
+The first seven (those that go through `selfRun`) also check the strict dice as a scenario does, and fail for a die the side lists and nothing rolls.
 The first seven are in `backend/internal/play/playselftest_test.go` and need the database.
 The last two are in `backend/internal/rules/sheetselftest_test.go` and need none.
 
@@ -309,6 +317,7 @@ The last two are in `backend/internal/rules/sheetselftest_test.go` and need none
 `playExcluded` in `playscenarios_test.go` lists the scenarios that are printed and not run, as `<family>/<scenario>` with the reason.
 An excluded scenario is not played and not proved.
 A key that names no scenario of its family fails the family's test.
+The family's test also fails for an excluded scenario whose row is `runs` with the family's test as its proof.
 
 ##### The folder guard
 

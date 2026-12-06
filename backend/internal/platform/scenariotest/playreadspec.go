@@ -37,6 +37,13 @@ var (
 		"sorcery_points", "stroke_of_luck", "wholeness_of_body", "wild_shape",
 	}
 	playCoins = []string{"copper", "silver", "electrum", "gold", "platinum"}
+	// playSkills are the 18 skills of a creature read's skill key; a test of the play package pins them to the engine's.
+	playSkills = []string{
+		"skill:acrobatics", "skill:animal-handling", "skill:arcana", "skill:athletics", "skill:deception",
+		"skill:history", "skill:insight", "skill:intimidation", "skill:investigation", "skill:medicine",
+		"skill:nature", "skill:perception", "skill:performance", "skill:persuasion", "skill:religion",
+		"skill:sleight-of-hand", "skill:stealth", "skill:survival",
+	}
 )
 
 func sel(name string) selSpec                   { return selSpec{name: name} }
@@ -44,7 +51,10 @@ func optSel(name string) selSpec                { return selSpec{name: name, opt
 func setSel(name string, set ...string) selSpec { return selSpec{name: name, set: set} }
 
 var (
-	valueOnly   = []string{"value"}
+	valueOnly = []string{"value"}
+	// valueChange is the answer of a read of a number the act can change: hit_points, attacks_left, movement,
+	// exhaustion, speed, count and death_saves take `change`. The others (a creature's stat block, a compared
+	// armor class) do not.
 	valueChange = []string{"value", "change"}
 	rollFields  = []string{"faces", "modifier", "total", "mode", "outcome", "dc", "successes", "failures"}
 )
@@ -52,7 +62,7 @@ var (
 // playReadSpecs holds every read of playReads.
 var playReadSpecs = map[string]readSpec{
 	"result":           {nil, []string{"value", "reason"}},
-	"attacks_left":     {[]selSpec{sel("who")}, valueOnly},
+	"attacks_left":     {[]selSpec{sel("who")}, valueChange},
 	"economy":          {[]selSpec{sel("who"), setSel("which", "action", "bonus_action", "reaction", "object_interaction")}, valueOnly},
 	"conditions":       {[]selSpec{sel("who")}, valueOnly},
 	"movement":         {[]selSpec{sel("who"), setSel("which", "used", "left", "speed")}, valueChange},
@@ -90,7 +100,7 @@ var creatureNeeds = map[string]selSpec{
 	"speed":        {name: "kind", set: []string{"walk", "fly", "swim", "climb", "burrow"}},
 	"sense":        {name: "key", set: playSenses},
 	"saving_throw": {name: "ability", set: playAbilities},
-	"skill":        {name: "key", prefix: "skill:"},
+	"skill":        {name: "key", set: playSkills},
 	"attack":       {name: "name"},
 }
 
@@ -216,4 +226,42 @@ func shapeIf(ok bool, c, want string) error {
 		return fmt.Errorf("count %q: want %s", c, want)
 	}
 	return nil
+}
+
+// PlaySkills lists the skill keys a creature read's skill selector may have.
+func PlaySkills() []string { return slices.Clone(playSkills) }
+
+// checkCountItems fails on a quantity: or charges: count whose key is not among the magic_items keys the read's
+// `who` has in the setup (a creature has none).
+func checkCountItems(expects []PlayExpect, setup PlaySetup) error {
+	for _, e := range expects {
+		if e.Read != "count" {
+			continue
+		}
+		c, _ := e.Sel["count"].(string)
+		name, key, _ := strings.Cut(c, ":")
+		if name != "quantity" && name != "charges" {
+			continue
+		}
+		who, _ := e.Sel["who"].(string)
+		if err := checkItemKey(setup, who, c, key); err != nil {
+			return fmt.Errorf("read count: %w", err)
+		}
+	}
+	return nil
+}
+
+func checkItemKey(setup PlaySetup, who, count, key string) error {
+	for _, m := range setup.Party {
+		if m.Label != who {
+			continue
+		}
+		for _, it := range m.MagicItems {
+			if it.Key == key {
+				return nil
+			}
+		}
+		return fmt.Errorf("%s: %q is not among the magic_items of %q in the setup", count, key, who)
+	}
+	return fmt.Errorf("%s: %q is no character of the party, and only a character has magic items", count, who)
 }

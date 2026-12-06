@@ -196,6 +196,7 @@ type harness struct {
 	voice      *voice.Fake      // makes the lines' audio; counts the voices it made
 	vitals     *vitalsReads     // the vitals keeper the service uses: the characters' service, counting the vitals it derived
 	mapsServer *httptest.Server // the real maps service's server; only newScenarioHarness wires it
+	content    *rules.Content   // the content every service is built on
 }
 
 // harnessOptions are what the builder of a harness varies: newHarness takes none of them but live.
@@ -246,6 +247,7 @@ func buildHarness(t *testing.T, opts harnessOptions) *harness {
 			t.Fatalf("rules.LoadSRD() error = %v", err)
 		}
 	}
+	h.content = content
 	var charRoller dice.Roller = dicetest.New()
 	if opts.sharedRoller {
 		charRoller = h.roller

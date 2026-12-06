@@ -2,6 +2,7 @@ package scenariotest
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -59,7 +60,7 @@ var playActInputs = map[string][]string{
 // An input that is optional, or that only some uses of the act need (a cantrip's slot, a high jump's square), is not here.
 var playActRequired = map[string][]string{
 	"attack": {"who", "target", "weapon"}, "cast": {"who", "spell"}, "move": {"who"}, "place": {"who", "to"},
-	"stand_up": {"who"}, "action": {"who", "key"}, "hide": {"who"}, "help": {"who", "kind"},
+	"stand_up": {"who"}, "action": {"who", "key"}, "hide": {"who"}, "help": {"who", "kind", "ally"},
 	"ready": {"who", "trigger", "kind"}, "fire_readied": {"who"}, "cancel_readied": {"who"}, "end_turn": {"who"},
 	"death_save": {"who"}, "adjust_hit_points": {"who"}, "adjust_vitals": {"who"}, "apply_damage": {"target"},
 	"discard_damage": {"target"}, "set_conditions": {"who", "conditions"}, "set_exhaustion": {"who", "level"},
@@ -105,7 +106,39 @@ func checkActInputs(act string, raw json.RawMessage) ([]string, error) {
 			return nil, fmt.Errorf("%s needs %q", act, k)
 		}
 	}
-	return given, nil
+	return given, checkActShape(act, m)
+}
+
+// checkActShape fails on inputs the act cannot send whole: adjust_hit_points takes exactly one of damage, heal and set,
+// and a ready's slot is a level with no pact.
+func checkActShape(act string, m map[string]json.RawMessage) error {
+	switch act {
+	case "adjust_hit_points":
+		n := 0
+		for _, k := range []string{"damage", "heal", "set"} {
+			if v, ok := m[k]; ok && !isNull(v) {
+				n++
+			}
+		}
+		if n != 1 {
+			return fmt.Errorf("adjust_hit_points takes exactly one of damage, heal and set, got %d", n)
+		}
+	case "ready":
+		return checkReadySlot(m["slot"])
+	}
+	return nil
+}
+
+func checkReadySlot(slot json.RawMessage) error {
+	if slot == nil || isNull(slot) {
+		return nil
+	}
+	if sm, err := rawObject(slot); err == nil {
+		if _, pact := sm["pact"]; pact {
+			return errors.New("ready takes a slot of a level only: it takes no pact")
+		}
+	}
+	return nil
 }
 
 // playSharedActs are the acts both tables list: the master's steps that work in a combat and outside one.
@@ -155,31 +188,35 @@ func checkActDuration(name string, d *EffectDuration, combat bool) error {
 	return checkDurationRange(name, d, combat)
 }
 
-// checkDurationFields fails when the fields of a duration are not the ones the mode counts with.
+// checkDurationFields fails when the fields of a duration are not the ones its kind and the mode count with:
+// rounds only on kind rounds in a combat, seconds only on kind rounds outside one, an anchor only on kind rounds
+// and the two until_* kinds in a combat.
 func checkDurationFields(name string, d *EffectDuration, combat bool) error {
-	if combat {
-		return checkCombatDurationFields(name, d)
-	}
 	switch {
-	case d.Rounds != 0 || d.Anchor != "":
-		return fmt.Errorf("%s: a duration counts seconds outside a combat, with no rounds and no anchor", name)
-	case d.Kind == "rounds" && d.Seconds == 0:
-		return fmt.Errorf("%s: a duration of rounds needs its seconds outside a combat", name)
+	case d.Rounds != 0 && (!combat || d.Kind != "rounds"):
+		return fmt.Errorf("%s: rounds count a duration of kind rounds in a combat only", name)
+	case d.Seconds != 0 && (combat || d.Kind != "rounds"):
+		return fmt.Errorf("%s: seconds count a duration of kind rounds outside a combat only", name)
+	case d.Anchor != "" && (!combat || !slices.Contains(anchoredKinds, d.Kind)):
+		return fmt.Errorf("%s: an anchor belongs to a duration of kind rounds or until_*_of in a combat only", name)
 	}
-	return nil
+	return checkDurationNeeds(name, d, combat)
 }
 
-func checkCombatDurationFields(name string, d *EffectDuration) error {
+// checkDurationNeeds fails when a duration lacks the field its kind counts with.
+func checkDurationNeeds(name string, d *EffectDuration, combat bool) error {
 	switch {
-	case d.Seconds != 0:
-		return fmt.Errorf("%s: a duration counts rounds in a combat, not seconds", name)
-	case d.Kind == "rounds" && d.Rounds == 0:
+	case combat && d.Kind == "rounds" && d.Rounds == 0:
 		return fmt.Errorf("%s: a duration of rounds needs its rounds in a combat", name)
-	case strings.HasPrefix(d.Kind, "until_") && strings.HasSuffix(d.Kind, "_of") && d.Anchor == "":
+	case !combat && d.Kind == "rounds" && d.Seconds == 0:
+		return fmt.Errorf("%s: a duration of rounds needs its seconds outside a combat", name)
+	case combat && strings.HasPrefix(d.Kind, "until_") && strings.HasSuffix(d.Kind, "_of") && d.Anchor == "":
 		return fmt.Errorf("%s: a duration of kind %q needs its anchor", name, d.Kind)
 	}
 	return nil
 }
+
+var anchoredKinds = []string{"rounds", "until_start_of_turn_of", "until_end_of_turn_of"}
 
 // Limits of a duration: 1 to 600 rounds in a combat, 1 second to 24 hours outside one.
 const (
@@ -207,6 +244,13 @@ func checkActMode(a Act, combat bool) error {
 		for _, k := range a.Given {
 			if !slices.Contains(allowed[combat], k) {
 				return fmt.Errorf("%s does not take %q %s (it takes %s)", a.Name, k, modeName(combat), takes(allowed[combat]))
+			}
+		}
+	}
+	if !combat && a.Name == "cast" {
+		for _, t := range a.Args.Targets {
+			if t.DartsGiven || t.Darts != 0 {
+				return fmt.Errorf("cast outside a combat takes no darts: a target is a label (%q)", t.Label)
 			}
 		}
 	}

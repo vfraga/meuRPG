@@ -62,6 +62,8 @@ func (e *Extra) UnmarshalJSON(data []byte) error {
 type CastTarget struct {
 	Label string `json:"label"`
 	Darts int    `json:"darts"`
+	// DartsGiven says the scenario wrote the darts key, at any value.
+	DartsGiven bool `json:"-"`
 }
 
 // UnmarshalJSON reads a target written as a label or as an object.
@@ -72,7 +74,15 @@ func (t *CastTarget) UnmarshalJSON(data []byte) error {
 		return nil
 	}
 	type plain CastTarget
-	return decodeStrict(data, (*plain)(t))
+	if err := decodeStrict(data, (*plain)(t)); err != nil {
+		return err
+	}
+	var keys map[string]json.RawMessage
+	if err := json.Unmarshal(data, &keys); err != nil {
+		return err
+	}
+	_, t.DartsGiven = keys["darts"]
+	return nil
 }
 
 // EffectDuration is the duration of a lasting effect an act adds.

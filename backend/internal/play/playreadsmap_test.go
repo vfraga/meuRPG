@@ -5,6 +5,7 @@ import (
 
 	mapsv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/maps/v1"
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
+	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
 
@@ -155,6 +156,7 @@ func playReadSees(p *playRun, sel map[string]any) observed {
 // playReadZone reads the zone of a spell, optionally of one owner; it is absent when there is none.
 func playReadZone(p *playRun, sel map[string]any) observed {
 	spell, owner := selString(sel, "spell"), selString(sel, "owner")
+	requireSpell(p.h.content, spell)
 	var found []*playv1.SpellZone
 	for _, z := range p.encounter().GetZones() {
 		if z.GetSpellKey() == spell && (owner == "" || z.GetOwnerCombatantId() == p.id(owner)) {
@@ -169,6 +171,13 @@ func playReadZone(p *playRun, sel map[string]any) observed {
 	}
 	playFail("%d zones of %s: name the owner", len(found), spell)
 	return nil
+}
+
+// requireSpell fails a read whose spell key is no spell of the content: such a key names nothing, and is not absent.
+func requireSpell(content *rules.Content, key string) {
+	if _, ok := content.SpellDetails(key); !ok {
+		playFail("%q is no spell of the content", key)
+	}
 }
 
 func (p *playRun) zoneOf(z *playv1.SpellZone) observed {

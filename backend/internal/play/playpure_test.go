@@ -371,6 +371,23 @@ func TestPlayAnswersOffer(t *testing.T) {
 	}
 }
 
+// TestPlayZoneReadNeedsASpellOfTheContent fails a zone read of a misspelled spell and still reads Spirit Guardians.
+func TestPlayZoneReadNeedsASpellOfTheContent(t *testing.T) {
+	t.Parallel()
+	content, err := testRules()
+	if err != nil {
+		t.Fatalf("rules.LoadSRD() error = %v", err)
+	}
+	if err := guard(func() { requireSpell(content, "spell:spirit-guardians") }); err != nil {
+		t.Errorf("spell:spirit-guardians: %v, want it read", err)
+	}
+	p := &playRun{h: &harness{content: content}}
+	err = guard(func() { playReadZone(p, map[string]any{"spell": "spell:spirit-guardianz"}) })
+	if err == nil || !strings.Contains(err.Error(), "is no spell of the content") {
+		t.Errorf("a zone read of spell:spirit-guardianz: %v, want the content message", err)
+	}
+}
+
 func TestPlayExcludedButRun(t *testing.T) {
 	t.Parallel()
 	files := []scenariotest.PlayFile{{Name: "f", Row: "rule:x", Scenarios: []scenariotest.PlayScenario{{Name: "f"}}}}
@@ -380,6 +397,10 @@ func TestPlayExcludedButRun(t *testing.T) {
 	}
 	if got := excludedButRun("combat", files, nil, rows); len(got) != 0 {
 		t.Errorf("no exclusion: %v", got)
+	}
+	two := []scenariotest.PlayFile{{Name: "g", Row: "rule:x", Scenarios: []scenariotest.PlayScenario{{Name: "g1"}, {Name: "g2"}}}}
+	if got := excludedButRun("combat", two, map[string]string{"combat/g2": "why"}, rows); len(got) != 1 {
+		t.Errorf("a file of two cases where only the second is excluded: %v, want one problem", got)
 	}
 	rows[0].Status = "gap"
 	if got := excludedButRun("combat", files, map[string]string{"combat/f": "why"}, rows); len(got) != 0 {

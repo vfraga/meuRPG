@@ -92,7 +92,7 @@ const (
 func playFile(setup, extra string) string {
 	return `{"row":"rule:x","rule":"r","setup":` + setup + `,"act":{"end_turn":{"who":"hero"}},"dice":["d20:20"],
 	"expect":[{"read":"result","value":"accepted"}],
-	"contrast":{"expect":[{"read":"result","value":"refused","reason":"not_your_turn"}],"why":"w"}` + extra + `}`
+	"contrast":{"dice":["d20:19"],"expect":[{"read":"result","value":"refused","reason":"not_your_turn"}],"why":"w"}` + extra + `}`
 }
 
 func goodSetup() string {
@@ -123,7 +123,7 @@ func TestPlayParseGood(t *testing.T) {
 func TestPlayCasesAreNamedAndInherit(t *testing.T) {
 	t.Parallel()
 	one := `{"setup":` + goodSetup() + `,"act":{"end_turn":{"who":"hero"}},"expect":[{"read":"result","value":"accepted"}],
-	"contrast":{"expect":[{"read":"result","value":"refused"}],"why":"w"}}`
+	"contrast":{"dice":["d20:19"],"expect":[{"read":"result","value":"refused"}],"why":"w"}}`
 	f, err := ParsePlay("rule-x", []byte(`{"row":"rule:x","rule":"r","cases":[`+one+`,`+one+`],"notes":"n"}`))
 	if err != nil {
 		t.Fatal(err)
@@ -307,10 +307,10 @@ func TestPlayActInputsFollowTheCombatFlag(t *testing.T) {
 		{"cast as a ritual outside", outside, `{"cast":{"who":"hero","spell":"spell:detect-magic","as_ritual":true,"label":"c"}}`, ""},
 		{"cast with an origin outside", outside, `{"cast":{"who":"hero","spell":"spell:fireball","origin":[3,2]}}`, `"origin" outside a combat`},
 		{"add_effect with a caster in a combat", inCombat, `{"add_effect":{"targets":["foe"],"key":"spell:bless","caster":"hero","duration":{"kind":"rounds","rounds":3,"anchor":"hero"}}}`, ""},
-		{"add_effect with seconds in a combat", inCombat, `{"add_effect":{"targets":["foe"],"key":"spell:bless","duration":{"kind":"rounds","seconds":60}}}`, "rounds in a combat"},
+		{"add_effect with seconds in a combat", inCombat, `{"add_effect":{"targets":["foe"],"key":"spell:bless","duration":{"kind":"rounds","seconds":60}}}`, "seconds count a duration of kind rounds outside"},
 		{"add_effect with seconds outside", outside, `{"add_effect":{"targets":["hero"],"key":"spell:bless","duration":{"kind":"rounds","seconds":600}}}`, ""},
 		{"add_effect with a caster outside", outside, `{"add_effect":{"targets":["hero"],"key":"spell:bless","caster":"hero"}}`, `"caster" outside a combat`},
-		{"add_effect with rounds outside", outside, `{"add_effect":{"targets":["hero"],"key":"spell:bless","duration":{"kind":"rounds","rounds":3}}}`, "seconds outside a combat"},
+		{"add_effect with rounds outside", outside, `{"add_effect":{"targets":["hero"],"key":"spell:bless","duration":{"kind":"rounds","rounds":3}}}`, "rounds count a duration of kind rounds in a combat only"},
 		{"rest in a combat", inCombat, `{"rest":{"kind":"long"}}`, "an act outside a combat"},
 		{"attune in a combat", inCombat, `{"attune":{"who":"hero","item":"item:ring","attuned":true}}`, "an act outside a combat"},
 		{"advance_time in a combat", inCombat, `{"advance_time":{"seconds":6}}`, "an act outside a combat"},
@@ -339,7 +339,7 @@ func TestPlayActInputsFollowTheCombatFlag(t *testing.T) {
 		{"24 hours outside", outside, `{"add_effect":{"targets":["hero"],"key":"spell:bless","duration":{"kind":"rounds","seconds":86400}}}`, ""},
 		{"more than 24 hours outside", outside, `{"add_effect":{"targets":["hero"],"key":"spell:bless","duration":{"kind":"rounds","seconds":86401}}}`, "24 hours"},
 		{"negative seconds outside", outside, `{"add_effect":{"targets":["hero"],"key":"spell:bless","duration":{"kind":"rounds","seconds":-5}}}`, "24 hours"},
-		{"add_effect with an anchor outside", outside, `{"add_effect":{"targets":["hero"],"key":"spell:bless","duration":{"kind":"until_dismissed","anchor":"hero"}}}`, "seconds outside a combat"},
+		{"add_effect with an anchor outside", outside, `{"add_effect":{"targets":["hero"],"key":"spell:bless","duration":{"kind":"until_dismissed","anchor":"hero"}}}`, "an anchor belongs to"},
 	}
 	for _, tc := range tests {
 		_, err := ParsePlay("rule-x", []byte(actFile(tc.setup, tc.act)))
@@ -364,6 +364,7 @@ func TestPlayActRequiresItsInputs(t *testing.T) {
 		{"attack without a weapon", goodSetup(), `{"attack":{"who":"hero","target":"foe"}}`, `needs "weapon"`},
 		{"end_effect without targets", goodSetup(), `{"end_effect":{"key":"spell:bless"}}`, `needs "targets"`},
 		{"spend_charges with a null amount", outsideSetup(), `{"spend_charges":{"who":"hero","item":"item:wand","amount":null}}`, `needs "amount"`},
+		{"help without an ally", goodSetup(), `{"help":{"who":"hero","kind":"attack"}}`, `needs "ally"`},
 		{"an act of a null body", goodSetup(), `{"end_turn":null}`, `needs "who"`},
 	}
 	for _, tc := range tests {

@@ -185,6 +185,9 @@ func validatePlaySide(s PlaySide) error {
 	if err := checkExpectLabels(s.Expect, known); err != nil {
 		return fmt.Errorf("expect: %w", err)
 	}
+	if err := checkCountItems(s.Expect, s.Setup); err != nil {
+		return fmt.Errorf("expect: %w", err)
+	}
 	return nil
 }
 

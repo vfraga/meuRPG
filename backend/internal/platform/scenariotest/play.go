@@ -302,8 +302,8 @@ func checkPlayScenario(s PlayScenario) error {
 	if err := validatePlaySide(s.Contrast); err != nil {
 		return fmt.Errorf("contrast: %w", err)
 	}
-	if reflect.DeepEqual(emptyToNil(s.Case), emptyToNil(s.Contrast)) {
-		return errors.New("contrast: the contrast changes nothing of the case")
+	if playedEqual(s.Case, s.Contrast) {
+		return errors.New("contrast: the contrast changes nothing of the case's setup, before, act and dice: it plays the case again")
 	}
 	differ := expectsDiffer(s.Case.Expect, s.Contrast.Expect)
 	switch {
@@ -347,4 +347,111 @@ func LoadPlay(dir string) ([]PlayFile, error) {
 		files = append(files, f)
 	}
 	return files, nil
+}
+
+// played is the part of a side the runner plays: what its reads are taken from.
+type played struct {
+	Setup  PlaySetup
+	Before []Act
+	Act    Act
+	Dice   []Die
+}
+
+// playedEqual says whether two sides play the same: their setup, before, act and dice are equal, with an empty
+// list or map the same as an absent one at every depth and the inputs an act names (Given) and the darts key of a cast target (DartsGiven) left out.
+func playedEqual(a, b PlaySide) bool {
+	return sameValue(reflect.ValueOf(played{a.Setup, a.Before, a.Act, a.Dice}), reflect.ValueOf(played{b.Setup, b.Before, b.Act, b.Dice}))
+}
+
+func sameValue(a, b reflect.Value) bool {
+	if a.Type() != b.Type() {
+		return false
+	}
+	switch a.Kind() {
+	case reflect.Pointer, reflect.Interface:
+		if a.IsNil() || b.IsNil() {
+			return isEmpty(a) && isEmpty(b)
+		}
+		return sameValue(a.Elem(), b.Elem())
+	case reflect.Slice, reflect.Array:
+		return sameElems(a, b)
+	case reflect.Map:
+		return sameMap(a, b)
+	case reflect.Struct:
+		return sameFields(a, b)
+	}
+	return reflect.DeepEqual(a.Interface(), b.Interface())
+}
+
+func sameElems(a, b reflect.Value) bool {
+	if a.Len() != b.Len() {
+		return false
+	}
+	for i := range a.Len() {
+		if !sameValue(a.Index(i), b.Index(i)) {
+			return false
+		}
+	}
+	return true
+}
+
+// sameMap compares two maps over the union of their keys: a missing key and an entry whose value is empty are the same.
+func sameMap(a, b reflect.Value) bool {
+	for _, k := range a.MapKeys() {
+		if !sameEntry(a.MapIndex(k), b.MapIndex(k)) {
+			return false
+		}
+	}
+	for _, k := range b.MapKeys() {
+		if !a.MapIndex(k).IsValid() && !isEmpty(b.MapIndex(k)) {
+			return false
+		}
+	}
+	return true
+}
+
+// sameEntry compares the entries of two maps under one key; an invalid value is a missing entry.
+func sameEntry(av, bv reflect.Value) bool {
+	if !bv.IsValid() {
+		return isEmpty(av)
+	}
+	return sameValue(av, bv)
+}
+
+// isEmpty says whether a value holds nothing a scenario could have written: a nil pointer, an empty list, a map
+// whose entries are all empty, or a struct or pointer holding only empty things. A number, a string or a bool is
+// never empty, and neither is an array (a square).
+func isEmpty(v reflect.Value) bool {
+	switch v.Kind() {
+	case reflect.Pointer, reflect.Interface:
+		return v.IsNil() || isEmpty(v.Elem())
+	case reflect.Slice:
+		return v.Len() == 0
+	case reflect.Map:
+		return !slices.ContainsFunc(v.MapKeys(), func(k reflect.Value) bool { return !isEmpty(v.MapIndex(k)) })
+	case reflect.Struct:
+		for i := range v.NumField() {
+			if !isEmpty(v.Field(i)) {
+				return false
+			}
+		}
+		return true
+	}
+	return false
+}
+
+// sameFields compares the fields of two structs, leaving out the Given of an act and the DartsGiven of a cast target.
+func sameFields(a, b reflect.Value) bool {
+	isAct := a.Type() == reflect.TypeOf(Act{})
+	isTarget := a.Type() == reflect.TypeOf(CastTarget{})
+	for i := range a.NumField() {
+		name := a.Type().Field(i).Name
+		if isAct && name == "Given" || isTarget && name == "DartsGiven" {
+			continue
+		}
+		if !sameValue(a.Field(i), b.Field(i)) {
+			return false
+		}
+	}
+	return true
 }
