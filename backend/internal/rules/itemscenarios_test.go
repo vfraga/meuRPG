@@ -8,6 +8,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/PuraFome/meuRPG/backend/internal/platform/scenariotest"
 )
 
 // The item scenarios (testdata/scenarios/items, frozen) say what each magic item must change on the
@@ -262,6 +264,9 @@ func scnLoad(t *testing.T) map[string]scenario {
 			t.Fatal(err)
 		}
 		var s scenario
+		if err := scenariotest.RefuseRepeatedKeys(raw); err != nil {
+			t.Fatalf("%s: %v", f, err)
+		}
 		if err := json.Unmarshal(raw, &s); err != nil {
 			t.Fatalf("%s: %v", f, err)
 		}

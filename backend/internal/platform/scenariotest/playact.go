@@ -3,6 +3,7 @@ package scenariotest
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"reflect"
 	"regexp"
@@ -197,6 +198,9 @@ func (a *Act) UnmarshalJSON(data []byte) error {
 		if err := decodeStrict(raw, &a.Args); err != nil {
 			return fmt.Errorf("%s: %w", name, err)
 		}
+		if name == "ready" && a.Args.Slot != nil && a.Args.Slot.Pact {
+			return errors.New("ready takes a slot of a level only: it takes no pact")
+		}
 	}
 	return nil
 }
@@ -311,30 +315,39 @@ func jsonEqual(a, b []byte) bool {
 	return reflect.DeepEqual(x, y)
 }
 
-// expectsDiffer says whether a read of the contrast differs from the case's: it has other values or the case lacks it.
+// expectsDiffer says whether a read both sides list has other wanted values in the contrast. A read only the
+// contrast lists is checked when the contrast plays, and is no difference.
 func expectsDiffer(base, over []PlayExpect) bool {
 	have := map[string]PlayExpect{}
 	for _, e := range base {
 		have[e.key()] = e
 	}
 	for _, e := range over {
-		if c, ok := have[e.key()]; !ok || !wantEqual(c.Want, e.Want) {
+		if c, ok := have[e.key()]; ok && !wantEqual(c.Want, e.Want) {
 			return true
 		}
 	}
 	return false
 }
 
-// checkActLabels fails on an act that names a label the setup does not have.
+// checkActLabels fails on a step that has no act or names a label the setup does not have; the error names the step from 1.
 func checkActLabels(acts []Act, known map[string]bool) error {
 	for i, a := range acts {
-		if a.Name == "" {
-			return fmt.Errorf("step %d: no act", i)
+		if err := checkActLabel(a, known); err != nil {
+			return fmt.Errorf("step %d: %w", i+1, err)
 		}
-		for _, l := range a.Args.labels() {
-			if !known[l] {
-				return fmt.Errorf("%s names %q, which is no label of the setup", a.Name, l)
-			}
+	}
+	return nil
+}
+
+// checkActLabel fails on an act that has no name or names a label the setup does not have.
+func checkActLabel(a Act, known map[string]bool) error {
+	if a.Name == "" {
+		return errors.New("no act")
+	}
+	for _, l := range a.Args.labels() {
+		if !known[l] {
+			return fmt.Errorf("%s names %q, which is no label of the setup", a.Name, l)
 		}
 	}
 	return nil

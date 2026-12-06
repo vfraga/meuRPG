@@ -130,6 +130,8 @@ func TestPlayActsRefuseWhatTheyCannotSend(t *testing.T) {
 		{"adjust_hit_points with one", goodSetup(), `{"adjust_hit_points":{"who":"hero","heal":2}}`, ""},
 		{"adjust_hit_points with a zero damage", goodSetup(), `{"adjust_hit_points":{"who":"hero","damage":0}}`, ""},
 		{"ready with a pact slot", goodSetup(), `{"ready":{"who":"hero","trigger":"t","kind":"spell","spell":"spell:x","slot":{"level":1,"pact":true}}}`, "no pact"},
+		{"ready with a Pact slot", goodSetup(), `{"ready":{"who":"hero","trigger":"t","kind":"spell","spell":"spell:x","slot":{"level":1,"Pact":true}}}`, "no pact"},
+		{"ready with a pact slot at false", goodSetup(), `{"ready":{"who":"hero","trigger":"t","kind":"spell","spell":"spell:x","slot":{"level":1,"pact":false}}}`, ""},
 		{"ready with a slot level", goodSetup(), `{"ready":{"who":"hero","trigger":"t","kind":"spell","spell":"spell:x","slot":{"level":1}}}`, ""},
 		{"cast outside with darts", outsideSetup(), `{"cast":{"who":"hero","spell":"spell:x","targets":[{"label":"hero","darts":2}]}}`, "no darts"},
 		{"cast outside with darts at zero", outsideSetup(), `{"cast":{"who":"hero","spell":"spell:x","targets":[{"label":"hero","darts":0}]}}`, "no darts"},
@@ -168,18 +170,66 @@ func TestPlayDurationFieldsBelongToTheirKind(t *testing.T) {
 	}
 }
 
+// readSelector is a value the selector of a read accepts.
+func readSelector(s selSpec) string {
+	switch {
+	case len(s.set) > 0:
+		return `"` + s.set[0] + `"`
+	case s.prefix != "":
+		return `"` + s.prefix + `x"`
+	case s.name == "at" || s.name == "to":
+		return `[1,1]`
+	case s.name == "monster":
+		return `"monster:azer"`
+	case s.name == "count":
+		return `"pact_slots"`
+	}
+	return `"hero"`
+}
+
 func TestPlayChangeBelongsToTheReadsOfANumberTheActCanChange(t *testing.T) {
 	t.Parallel()
-	if _, err := ParsePlay("rule-x", []byte(withExpect(`{"read":"attacks_left","who":"hero","change":-1}`))); err != nil {
-		t.Errorf("change on attacks_left: %v", err)
+	accepts := map[string]bool{
+		"hit_points": true, "attacks_left": true, "movement": true, "exhaustion": true, "speed": true, "count": true,
+		"death_saves": true,
 	}
-	for _, read := range []string{
-		`{"read":"creature","monster":"monster:azer","which":"armor_class","change":1}`,
-		`{"read":"armor_class","who":"hero","which":"compared","change":1}`,
-	} {
-		_, err := ParsePlay("rule-x", []byte(withExpect(read)))
-		if err == nil || !strings.Contains(err.Error(), `does not answer "change"`) {
-			t.Errorf("%s: error %v", read, err)
+	for name, spec := range playReadSpecs {
+		read := `{"read":"` + name + `"`
+		for _, s := range spec.sels {
+			if !s.opt {
+				read += `,"` + s.name + `":` + readSelector(s)
+			}
+		}
+		_, err := ParsePlay("rule-x", []byte(withExpect(read+`,"change":1}`)))
+		switch {
+		case accepts[name] && err != nil:
+			t.Errorf("change on %s: %v", name, err)
+		case !accepts[name] && (err == nil || !strings.Contains(err.Error(), `does not answer "change"`)):
+			t.Errorf("change on %s: error %v", name, err)
+		}
+	}
+	for name := range accepts {
+		if _, ok := playReadSpecs[name]; !ok {
+			t.Errorf("%s is no read", name)
+		}
+	}
+}
+
+func TestPlayBeforeStepsNameTheirStep(t *testing.T) {
+	t.Parallel()
+	tests := []struct{ name, setup, bad, good string }{
+		{"darts outside a combat", outsideSetup(), `{"cast":{"who":"hero","spell":"spell:x","targets":[{"label":"hero","darts":2}]}}`, `{"dawn":{}}`},
+		{
+			"concentration with rounds in a combat", goodSetup(),
+			`{"add_effect":{"targets":["hero"],"key":"spell:bless","duration":{"kind":"concentration","rounds":3}}}`, `{"end_turn":{"who":"hero"}}`,
+		},
+		{"rest in a combat", goodSetup(), `{"rest":{"kind":"long"}}`, `{"end_turn":{"who":"hero"}}`},
+	}
+	for _, tc := range tests {
+		src := strings.Replace(playFile(tc.setup, ``), `"act":`, `"before":[`+tc.bad+`,`+tc.good+`],"act":`, 1)
+		_, err := ParsePlay("rule-x", []byte(src))
+		if err == nil || !strings.Contains(err.Error(), "before: step 1: ") {
+			t.Errorf("%s: error %v", tc.name, err)
 		}
 	}
 }

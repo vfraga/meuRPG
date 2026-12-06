@@ -22,6 +22,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -171,6 +172,65 @@ func decodeStrict(raw []byte, v any) error {
 	return nil
 }
 
+// jsonFrame is an open object or array of the walk of refuseRepeatedKeys: keys is nil for an array.
+type jsonFrame struct {
+	keys      map[string]bool
+	expectKey bool
+}
+
+// RefuseRepeatedKeys is refuseRepeatedKeys for a test that decodes a scenario file by itself.
+func RefuseRepeatedKeys(raw []byte) error { return refuseRepeatedKeys(raw) }
+
+// refuseRepeatedKeys fails when a JSON object of raw, at any depth and in an array too, repeats a key. A decode into
+// a map or a struct keeps the last value of a repeated key, so the scenario would not say what it reads.
+func refuseRepeatedKeys(raw []byte) error {
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	var stack []*jsonFrame
+	for {
+		tok, err := dec.Token()
+		if errors.Is(err, io.EOF) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		if stack, err = stepJSON(stack, tok); err != nil {
+			return err
+		}
+	}
+}
+
+// stepJSON takes one token of the walk: it opens or closes a frame, or notes a key or a value.
+func stepJSON(stack []*jsonFrame, tok json.Token) ([]*jsonFrame, error) {
+	var top *jsonFrame
+	if len(stack) > 0 {
+		top = stack[len(stack)-1]
+	}
+	if d, ok := tok.(json.Delim); ok && (d == '}' || d == ']') {
+		return stack[:len(stack)-1], nil
+	}
+	if s, ok := tok.(string); ok && top != nil && top.keys != nil && top.expectKey {
+		folded := strings.ToLower(s)
+		if top.keys[folded] {
+			return stack, fmt.Errorf("the key %q is repeated in an object (a key matches without its letter case)", s)
+		}
+		top.keys[folded] = true
+		top.expectKey = false
+		return stack, nil
+	}
+	if top != nil && top.keys != nil {
+		top.expectKey = true
+	}
+	if d, ok := tok.(json.Delim); ok {
+		f := &jsonFrame{}
+		if d == '{' {
+			f = &jsonFrame{keys: map[string]bool{}, expectKey: true}
+		}
+		stack = append(stack, f)
+	}
+	return stack, nil
+}
+
 // decodeSetup turns a setup map into a Setup, failing on an unknown field.
 func decodeSetup(m map[string]any) (Setup, error) {
 	var s Setup
@@ -185,6 +245,9 @@ func decodeSetup(m map[string]any) (Setup, error) {
 // Parse reads the bytes of a scenario file named name (without .json).
 func Parse(name string, raw []byte) (File, error) {
 	var rf rawFile
+	if err := refuseRepeatedKeys(raw); err != nil {
+		return File{}, fmt.Errorf("%s: %w", name, err)
+	}
 	if err := decodeStrict(raw, &rf); err != nil {
 		return File{}, fmt.Errorf("%s: %w", name, err)
 	}

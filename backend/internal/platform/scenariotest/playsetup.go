@@ -172,14 +172,14 @@ func validatePlaySide(s PlaySide) error {
 	if err := checkActLabels(s.Before, known); err != nil {
 		return fmt.Errorf("before: %w", err)
 	}
-	if err := checkActLabels([]Act{s.Act}, known); err != nil {
+	if err := checkActLabel(s.Act, known); err != nil {
 		return fmt.Errorf("act: %w", err)
 	}
 	combat := *s.Setup.Combat
 	if err := checkActModes(s.Before, combat); err != nil {
 		return fmt.Errorf("before: %w", err)
 	}
-	if err := checkActModes([]Act{s.Act}, combat); err != nil {
+	if err := checkActMode(s.Act, combat); err != nil {
 		return fmt.Errorf("act: %w", err)
 	}
 	if err := checkExpectLabels(s.Expect, known); err != nil {

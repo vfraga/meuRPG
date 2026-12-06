@@ -119,6 +119,9 @@ func LoadRows(dir string) ([]File, error) {
 			Row string `json:"row"`
 		}
 		name := strings.TrimSuffix(filepath.Base(p), ".json")
+		if err := refuseRepeatedKeys(raw); err != nil {
+			return nil, fmt.Errorf("%s: %w", name, err)
+		}
 		if err := json.Unmarshal(raw, &head); err != nil {
 			return nil, fmt.Errorf("%s: %w", name, err)
 		}

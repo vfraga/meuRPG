@@ -154,6 +154,24 @@ func TestScenariosTieToManifest(t *testing.T) {
 	}
 }
 
+func TestRepeatedKeyIsRefusedWhereAFileIsRead(t *testing.T) {
+	t.Parallel()
+	const dup = `{"row":"r","row":"s","setup":{"race":"a"},"contrast":{"setup":{"race":"b"}},"expect":[{"read":"x","delta":1}]}`
+	if _, err := Parse("f", []byte(dup)); err == nil || !strings.Contains(err.Error(), "is repeated") {
+		t.Errorf("Parse: %v", err)
+	}
+	if err := RefuseRepeatedKeys([]byte(dup)); err == nil {
+		t.Error("RefuseRepeatedKeys let a repeated key by")
+	}
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "a.json"), []byte(dup), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := LoadRows(dir); err == nil || !strings.Contains(err.Error(), "is repeated") {
+		t.Errorf("LoadRows: %v", err)
+	}
+}
+
 func TestLoadRowsReadsOnlyTheRow(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()

@@ -70,6 +70,14 @@ func rawObject(raw []byte) (map[string]json.RawMessage, error) {
 	return m, nil
 }
 
+// repeatedKeyFree splits the file's top object, after refusing a key repeated in any object of it.
+func repeatedKeyFree(raw []byte) (map[string]json.RawMessage, error) {
+	if err := refuseRepeatedKeys(raw); err != nil {
+		return nil, err
+	}
+	return rawObject(raw)
+}
+
 // onlyKeys fails on a key outside the allowed ones.
 func onlyKeys(m map[string]json.RawMessage, allowed []string) error {
 	var bad []string
@@ -100,7 +108,7 @@ func readKey[T any](m map[string]json.RawMessage, key string, dst *T) error {
 // ParsePlay reads the bytes of a play scenario file named name (without .json).
 func ParsePlay(name string, raw []byte) (PlayFile, error) {
 	f := PlayFile{Name: name}
-	top, err := rawObject(raw)
+	top, err := repeatedKeyFree(raw)
 	if err == nil {
 		err = onlyKeys(top, playFileKeys)
 	}
@@ -287,12 +295,38 @@ func decodeSide(m map[string]json.RawMessage) (PlaySide, error) {
 			sub[k] = v
 		}
 	}
+	before, err := decodeBefore(sub["before"])
+	if err != nil {
+		return side, fmt.Errorf("before: %w", err)
+	}
+	delete(sub, "before")
 	raw, err := json.Marshal(sub)
 	if err != nil {
 		return side, err
 	}
 	err = decodeStrict(raw, &side)
+	side.Before = before
 	return side, err
+}
+
+// decodeBefore reads the list of before steps one by one, so that an error names its step, counted from 1.
+func decodeBefore(raw json.RawMessage) ([]Act, error) {
+	if raw == nil {
+		return nil, nil
+	}
+	var items []json.RawMessage
+	if err := decodeStrict(raw, &items); err != nil {
+		return nil, err
+	}
+	var acts []Act
+	for i, item := range items {
+		var a Act
+		if err := decodeStrict(item, &a); err != nil {
+			return nil, fmt.Errorf("step %d: %w", i+1, err)
+		}
+		acts = append(acts, a)
+	}
+	return acts, nil
 }
 
 func checkPlayScenario(s PlayScenario) error {

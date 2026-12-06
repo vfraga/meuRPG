@@ -2,7 +2,6 @@ package scenariotest
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -109,34 +108,20 @@ func checkActInputs(act string, raw json.RawMessage) ([]string, error) {
 	return given, checkActShape(act, m)
 }
 
-// checkActShape fails on inputs the act cannot send whole: adjust_hit_points takes exactly one of damage, heal and set,
-// and a ready's slot is a level with no pact.
+// checkActShape fails on inputs the act cannot send whole: adjust_hit_points takes exactly one of damage, heal and set.
+// A ready's slot with no pact is checked once the act is decoded.
 func checkActShape(act string, m map[string]json.RawMessage) error {
-	switch act {
-	case "adjust_hit_points":
-		n := 0
-		for _, k := range []string{"damage", "heal", "set"} {
-			if v, ok := m[k]; ok && !isNull(v) {
-				n++
-			}
-		}
-		if n != 1 {
-			return fmt.Errorf("adjust_hit_points takes exactly one of damage, heal and set, got %d", n)
-		}
-	case "ready":
-		return checkReadySlot(m["slot"])
-	}
-	return nil
-}
-
-func checkReadySlot(slot json.RawMessage) error {
-	if slot == nil || isNull(slot) {
+	if act != "adjust_hit_points" {
 		return nil
 	}
-	if sm, err := rawObject(slot); err == nil {
-		if _, pact := sm["pact"]; pact {
-			return errors.New("ready takes a slot of a level only: it takes no pact")
+	n := 0
+	for _, k := range []string{"damage", "heal", "set"} {
+		if v, ok := m[k]; ok && !isNull(v) {
+			n++
 		}
+	}
+	if n != 1 {
+		return fmt.Errorf("adjust_hit_points takes exactly one of damage, heal and set, got %d", n)
 	}
 	return nil
 }
@@ -258,10 +243,11 @@ func checkActMode(a Act, combat bool) error {
 }
 
 // checkActModes checks each act against the table of the setup's combat flag.
+// The error names the step from 1.
 func checkActModes(acts []Act, combat bool) error {
-	for _, a := range acts {
+	for i, a := range acts {
 		if err := checkActMode(a, combat); err != nil {
-			return err
+			return fmt.Errorf("step %d: %w", i+1, err)
 		}
 	}
 	return nil

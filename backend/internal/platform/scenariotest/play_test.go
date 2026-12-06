@@ -210,10 +210,15 @@ func TestPlayRefusesBadInput(t *testing.T) {
 		{"read wants nothing", strings.Replace(playFile(goodSetup(), ``), `"read":"result","value":"accepted"`, `"read":"result","who":"hero"`, 1), "wants nothing"},
 		{"no contrast", `{"row":"rule:x","setup":` + goodSetup() + `,"act":{"end_turn":{"who":"hero"}},"expect":[{"read":"result","value":"accepted"}]}`, "no contrast"},
 		{"no why", strings.Replace(playFile(goodSetup(), ``), `,"why":"w"`, ``, 1), "no why"},
-		{"contrast changes no read", strings.Replace(strings.Replace(playFile(goodSetup(), ``), `"value":"refused","reason":"not_your_turn"`, `"value":"accepted"`, 1), `"why":"w"`, `"dice":["d20:19"],"why":"w"`, 1), "no read differs"},
-		{"contrast changes nothing", strings.Replace(playFile(goodSetup(), ``), `"expect":[{"read":"result","value":"refused","reason":"not_your_turn"}],"why":"w"`, `"act":{"end_turn":{"who":"hero"}},"dice":["d20:20"],"expect":[{"read":"result","value":"accepted"}],"why":"w"`, 1), "changes nothing of the case"},
+		{"contrast changes no read", strings.Replace(playFile(goodSetup(), ``), `"value":"refused","reason":"not_your_turn"`, `"value":"accepted"`, 1), "no read differs"},
+		{"contrast changes nothing", strings.Replace(playFile(goodSetup(), ``), `"dice":["d20:19"],"expect":[{"read":"result","value":"refused","reason":"not_your_turn"}],"why":"w"`, `"act":{"end_turn":{"who":"hero"}},"dice":["d20:20"],"expect":[{"read":"result","value":"accepted"}],"why":"w"`, 1), "changes nothing of the case"},
 		{"contrast names no field", strings.Replace(playFile(goodSetup(), ``), `"contrast":{`, `"contrast":{"setup":{"light":null},`, 1), "no field of a setup"},
 		{"cases and a scenario", `{"row":"rule:x","setup":` + goodSetup() + `,"cases":[{}]}`, "both cases"},
+		{"contrast whose only new read the case lacks", strings.Replace(playFile(goodSetup(), ``), `"expect":[{"read":"result","value":"refused","reason":"not_your_turn"}]`, `"expect":[{"read":"result","value":"accepted"},{"read":"defeated","who":"foe","value":true}]`, 1), "no read differs"},
+		{"two expect keys", strings.Replace(playFile(goodSetup(), ``), `"dice":["d20:20"],`, `"dice":["d20:20"],"expect":[],`, 1), "the key \"expect\" is repeated"},
+		{"a key repeated in a nested object", strings.Replace(playFile(goodSetup(), ``), `"who":"hero"}}`, `"who":"hero","who":"hero"}}`, 1), "the key \"who\" is repeated"},
+		{"a key repeated in an array of objects", strings.Replace(playFile(goodSetup(), ``), `"label":"foe"`, `"label":"foe","label":"foe"`, 1), "the key \"label\" is repeated"},
+		{"a key repeated in another letter case", actFile(goodSetup(), `{"ready":{"who":"hero","trigger":"t","kind":"spell","spell":"spell:x","slot":{"level":1,"pact":true,"Pact":false}}}`), "is repeated"},
 		{"no row", strings.Replace(playFile(goodSetup(), ``), `"row":"rule:x",`, ``, 1), "no row"},
 	}
 	for _, tc := range tests {
@@ -229,7 +234,7 @@ func TestPlayRefusesBadInput(t *testing.T) {
 
 func TestPlaySameNeedsEqualReads(t *testing.T) {
 	t.Parallel()
-	same := strings.Replace(playFile(goodSetup(), ``), `"expect":[{"read":"result","value":"refused","reason":"not_your_turn"}],"why":"w"`, `"dice":["d20:19"],"same":true,"why":"w"`, 1)
+	same := strings.Replace(playFile(goodSetup(), ``), `"expect":[{"read":"result","value":"refused","reason":"not_your_turn"}],"why":"w"`, `"same":true,"why":"w"`, 1)
 	if _, err := ParsePlay("rule-x", []byte(same)); err != nil {
 		t.Errorf("a same contrast with its reads inherited: %v", err)
 	}
@@ -277,7 +282,8 @@ func TestPlayExpectsDiffer(t *testing.T) {
 	}{
 		{"the same read with the same value", []PlayExpect{read("a", "1")}, []PlayExpect{read("a", "1")}, false},
 		{"the same read with another value", []PlayExpect{read("a", "1")}, []PlayExpect{read("a", "2")}, true},
-		{"a read the case lacks", []PlayExpect{read("a", "1")}, []PlayExpect{read("a", "1"), read("b", "1")}, true},
+		{"a read the case lacks", []PlayExpect{read("a", "1")}, []PlayExpect{read("a", "1"), read("b", "1")}, false},
+		{"a read the case lacks beside one that differs", []PlayExpect{read("a", "1")}, []PlayExpect{read("a", "2"), read("b", "1")}, true},
 	}
 	for _, tc := range tests {
 		if got := expectsDiffer(tc.base, tc.over); got != tc.want {
@@ -348,8 +354,29 @@ func TestPlayActInputsFollowTheCombatFlag(t *testing.T) {
 		}
 	}
 	before := strings.Replace(playFile(inCombat, ``), `"act":`, `"before":[{"cast":{"who":"hero","spell":"spell:x","as_ritual":true}}],"act":`, 1)
-	if _, err := ParsePlay("rule-x", []byte(before)); err == nil || !strings.Contains(err.Error(), "before:") {
-		t.Errorf("a before step with an input of the other mode: %v", err)
+	if _, err := ParsePlay("rule-x", []byte(before)); err == nil || !strings.Contains(err.Error(), "before: step 1: ") {
+		t.Errorf("a before step with an input of the other mode names its step: %v", err)
+	}
+}
+
+func TestPlayBeforeStepErrorsNameTheirStep(t *testing.T) {
+	t.Parallel()
+	const first = `{"end_turn":{"who":"hero"}}`
+	tests := []struct{ name, step, want string }{
+		{"unknown input", `{"end_turn":{"who":"hero","bogus":1}}`, `before: step 2: end_turn does not take "bogus"`},
+		{"missing input", `{"end_turn":{}}`, `before: step 2: `},
+		{"adjust_hit_points with two", `{"adjust_hit_points":{"who":"hero","damage":1,"heal":1}}`, `before: step 2: `},
+		{"ready with a pact", `{"ready":{"who":"hero","trigger":"t","kind":"spell","spell":"spell:x","slot":{"level":1,"pact":true}}}`, `before: step 2: ready takes a slot of a level only`},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			src := strings.Replace(playFile(goodSetup(), ``), `"act":`, `"before":[`+first+`,`+tc.step+`],"act":`, 1)
+			_, err := ParsePlay("rule-x", []byte(src))
+			if err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Errorf("error %v, want %q", err, tc.want)
+			}
+		})
 	}
 }
 
