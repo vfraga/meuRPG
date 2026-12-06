@@ -4,7 +4,6 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
-	"reflect"
 	"regexp"
 	"slices"
 	"strings"
@@ -19,7 +18,10 @@ import (
 // Every read the scenario lists is compared with the app's answer.
 // The dice are strict: the scenario lists every die.
 
-const playScenarioDir = "testdata/scenarios"
+const (
+	playScenarioDir = "testdata/scenarios"
+	playManifestDir = "../rules/srd51/coverage"
+)
 
 // playFamilyTests is the top-level test of each family folder.
 var playFamilyTests = map[string]string{
@@ -43,6 +45,13 @@ func runPlayFamily(t *testing.T, family string) {
 		t.Fatal(err)
 	}
 	for _, problem := range unknownExclusions(family, files, playExcluded) {
+		t.Error(problem)
+	}
+	rows, err := scenariotest.ReadManifest(playManifestDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, problem := range excludedButRun(family, files, playExcluded, rows) {
 		t.Error(problem)
 	}
 	content, err := testRules()
@@ -69,6 +78,25 @@ func unknownExclusions(family string, files []scenariotest.PlayFile, excluded ma
 	for _, key := range slices.Sorted(maps.Keys(excluded)) {
 		if strings.HasPrefix(key, family+"/") && !known[key] {
 			out = append(out, "playExcluded names "+key+", which is no scenario of the family")
+		}
+	}
+	return out
+}
+
+// excludedButRun lists the excluded scenarios of the family whose row is `runs` with the family's test as its proof:
+// a row the manifest says this test proves cannot rest on a scenario that is printed and not run.
+func excludedButRun(family string, files []scenariotest.PlayFile, excluded map[string]string, rows []scenariotest.ManifestRow) []string {
+	var out []string
+	for _, f := range files {
+		for _, sc := range f.Scenarios {
+			if _, ok := excluded[family+"/"+sc.Name]; !ok {
+				continue
+			}
+			for _, r := range rows {
+				if r.Key == f.Row && r.Status == "runs" && slices.Contains(r.Proof, playFamilyTests[family]) {
+					out = append(out, "playExcluded names "+family+"/"+sc.Name+", whose row "+r.Key+" is runs with proof "+playFamilyTests[family])
+				}
+			}
 		}
 	}
 	return out
@@ -125,12 +153,14 @@ func (p *playRun) prepare() {
 	p.build()
 	p.checkSetupDice()
 	p.h.roller.queueDice(scriptedDice(p.side.Dice)...)
-	for _, step := range p.side.Before {
+	for i, step := range p.side.Before {
+		p.later = append(slices.Clone(p.side.Before[i+1:]), p.side.Act)
 		p.runAct(step)
 		if p.actErr != nil {
 			playFail("the step %s of before was refused: %v", step.Name, p.actErr)
 		}
 	}
+	p.later = nil
 	p.forgetRolls()
 	p.markLog()
 }
@@ -155,12 +185,10 @@ func scriptedDice(dice []scenariotest.Die) []scriptedDie {
 }
 
 // playProof plays each case of the file on the content without the row's effects and lists the reads that moved.
-// It is nil when the content holds no effects of the row or nothing moved.
+// The removal always runs: a row whose content has nothing to remove moves nothing and is proved by its contrast alone.
+// It is nil when nothing moved.
 func playProof(t *testing.T, content *rules.Content, family string, f scenariotest.PlayFile) []string {
 	t.Helper()
-	if !holdsEffectsOf(content, f.Row) {
-		return nil
-	}
 	h := newScenarioHarness(t, content.WithoutEffectsOf(f.Row))
 	moved := map[string]bool{}
 	for _, sc := range f.Scenarios {
@@ -174,12 +202,17 @@ func playProof(t *testing.T, content *rules.Content, family string, f scenariote
 	return slices.Sorted(maps.Keys(moved))
 }
 
-// movedReads plays a side and names the reads whose wanted fields failed, or "dice" or "run".
+// movedReads plays a side and names the reads whose wanted fields failed, "dice" when the dice did not hold,
+// or "run (<text>)" when the run itself failed.
 func movedReads(t *testing.T, h *harness, side scenariotest.PlaySide) []string {
 	t.Helper()
-	problems, err := playSide(t, h, side)
+	return movedFrom(playSide(t, h, side))
+}
+
+// movedFrom names what moved in the outcome of a play: a run that failed has the name runFailure gives it.
+func movedFrom(problems []playProblem, err error) []string {
 	if err != nil {
-		return []string{"run"}
+		return []string{runFailure(err)}
 	}
 	var out []string
 	for _, p := range problems {
@@ -188,27 +221,16 @@ func movedReads(t *testing.T, h *harness, side scenariotest.PlaySide) []string {
 	return out
 }
 
+// runFailure is the name a run that failed has among the moved reads: "run" and the text of its error.
+func runFailure(err error) string {
+	return "run (" + err.Error() + ")"
+}
+
 func proofText(moved []string) string {
 	if len(moved) == 0 {
 		return "proof: contrast alone"
 	}
 	return "proof: removal (moved: " + strings.Join(moved, ", ") + ")"
-}
-
-// holdsEffectsOf says whether the content has effects or resistances of the key to remove.
-// It says yes when it cannot tell.
-func holdsEffectsOf(c *rules.Content, key string) bool {
-	inner := reflect.ValueOf(c).Elem().FieldByName("c")
-	if !inner.IsValid() || inner.Kind() != reflect.Pointer || inner.IsNil() {
-		return true
-	}
-	for _, name := range []string{"effects", "resistances"} {
-		m := inner.Elem().FieldByName(name)
-		if m.Kind() != reflect.Map || m.MapIndex(reflect.ValueOf(key)).IsValid() {
-			return true
-		}
-	}
-	return false
 }
 
 var testFunc = regexp.MustCompile(`(?m)^func (Test\w+)\(`)

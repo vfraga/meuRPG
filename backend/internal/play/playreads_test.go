@@ -396,45 +396,66 @@ func damagesOf(e *playv1.CombatLogEntry, target string) []*playv1.CombatLogDamag
 	return lines
 }
 
-// damageOf is the last damage line against the target that the act made, an attack's or a cast's.
-func (p *playRun) damageOf(target string) *playv1.CombatLogDamage {
-	var found *playv1.CombatLogDamage
+// damageLinesOf are the damage lines against the target that the act made, an attack's or a cast's, oldest first.
+// A healing line is not damage.
+func (p *playRun) damageLinesOf(target string) []*playv1.CombatLogDamage {
+	var found []*playv1.CombatLogDamage
 	for _, e := range p.actEntries() {
 		for _, d := range damagesOf(e, target) {
 			if d != nil && !d.GetHealing() {
-				found = d
+				found = append(found, d)
 			}
 		}
 	}
-	if found == nil {
+	if len(found) == 0 {
 		playFail("the act made no damage to %s in the combat log", target)
 	}
 	return found
 }
 
 func readDamage(p *playRun, sel map[string]any) observed {
-	d := p.damageOf(selString(sel, "target"))
-	typ := selString(sel, "type")
+	return readDamageLines(p.damageLinesOf(selString(sel, "target")), selString(sel, "type"))
+}
+
+// readDamageLines reads the damage lines the act made against one target.
+// A read without a type needs a single line, and a read of a type needs a single part or line that holds it.
+func readDamageLines(lines []*playv1.CombatLogDamage, typ string) observed {
 	if typ == "" {
+		if len(lines) != 1 {
+			playFail("the act made %d damage lines to the target: read the damage with a type", len(lines))
+		}
+		d := lines[0]
 		return observed{"rolled": int(d.GetRoll().GetTotal()), "amount": int(d.GetAmount())}
 	}
-	if len(d.GetParts()) == 0 {
-		return wholeDamageOfType(d, typ)
-	}
-	var held []*playv1.DamagePartRoll
-	for _, part := range d.GetParts() {
-		if part.GetDamageTypeKey() == typ {
-			held = append(held, part)
-		}
+	var held []observed
+	for _, d := range lines {
+		held = append(held, damageOfType(d, typ)...)
 	}
 	switch len(held) {
 	case 0:
 		return observed{"absent": true}
 	case 1:
-		return partOfType(held[0], d.GetSteps(), typ)
+		return held[0]
 	}
-	playFail("%d parts of the damage hold %s: read the damage without a type", len(held), typ)
+	playFail("%d parts or lines of the damage hold %s: read the damage without a type", len(held), typ)
 	return nil
+}
+
+// damageOfType answers a type read of one damage line: one answer for each part or whole line that holds the type.
+func damageOfType(d *playv1.CombatLogDamage, typ string) []observed {
+	if len(d.GetParts()) == 0 {
+		if o := wholeDamageOfType(d, typ); o["absent"] == nil {
+			return []observed{o}
+		}
+		return nil
+	}
+	var held []observed
+	for _, part := range d.GetParts() {
+		if part.GetDamageTypeKey() == typ {
+			held = append(held, partOfType(part, d.GetSteps(), typ))
+		}
+	}
+	return held
 }
 
 // wholeDamageOfType answers a type read of a damage of one part, from its roll and its type.

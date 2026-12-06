@@ -302,6 +302,9 @@ func checkPlayScenario(s PlayScenario) error {
 	if err := validatePlaySide(s.Contrast); err != nil {
 		return fmt.Errorf("contrast: %w", err)
 	}
+	if reflect.DeepEqual(emptyToNil(s.Case), emptyToNil(s.Contrast)) {
+		return errors.New("contrast: the contrast changes nothing of the case")
+	}
 	differ := expectsDiffer(s.Case.Expect, s.Contrast.Expect)
 	switch {
 	case s.Same && differ:

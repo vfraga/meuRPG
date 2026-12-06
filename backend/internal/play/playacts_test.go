@@ -76,8 +76,11 @@ func (p *playRun) caller(label string) *user {
 }
 
 // refused records the result of a call and says whether it was a refusal.
+// The result of an act is its first refusal: a link accepted after it does not clear it.
 func (p *playRun) refused(err error) bool {
-	p.actErr = err
+	if err != nil && p.actErr == nil {
+		p.actErr = err
+	}
 	return err != nil
 }
 
@@ -173,17 +176,25 @@ func selectedExtras(extras []scenariotest.Extra) []*playv1.SelectedExtra {
 
 // declineHeld answers every held roll question with no and returns the attack the last answer gave, or the one given.
 func (p *playRun) declineHeld(offer *playv1.HeldRollOffer, attack *playv1.RollAttackResponse) *playv1.RollAttackResponse {
+	p.declineHeldWith(offer, func(answer *playv1.AnswerHeldRollResponse) {
+		if r := answer.GetAttack(); r != nil {
+			attack = r
+		}
+	})
+	return attack
+}
+
+// declineHeldWith answers every held roll question with no and gives each answer to take, to read the roll from its result.
+func (p *playRun) declineHeldWith(offer *playv1.HeldRollOffer, take func(*playv1.AnswerHeldRollResponse)) {
 	for offer != nil {
 		p.h.afterThePlayersChance()
 		req := &playv1.AnswerHeldRollRequest{CampaignId: p.camp, HoldId: offer.GetHoldId(), IdempotencyKey: newKey()}
 		declineInto(req, offer)
 		answer := playCall(p, p.master.resource.AnswerHeldRoll, req)
-		if r := answer.GetAttack(); r != nil {
-			attack = r
-		}
+		p.held++
+		take(answer)
 		offer = answer.GetNext()
 	}
-	return attack
 }
 
 // declineInto sets the answer that uses nothing, for the question of the offer.

@@ -169,7 +169,8 @@ It fails when no `runs` row names `TestSheetScenarios`, or none names `TestItemS
 `TestPlayScenariosCombat`, `TestPlayScenariosCreatures` and `TestPlayScenariosMap` (`backend/internal/play/playscenarios_test.go`) prove what a rule row changes in a game.
 Each plays the scenarios of one folder of `backend/internal/play/testdata/scenarios/` on the real services and a real database.
 The folders are the families: `combat`, `spells`, `rules`, `creatures`, `map` and `outside-combat`.
-Each family has one top-level test named `TestPlayScenarios` and the family's name in camel case.
+A family that holds scenario files has one top-level test named `TestPlayScenarios` and the family's name in camel case.
+A family folder with no file has none.
 `backend/internal/platform/scenariotest` parses the files, and only tests import it.
 Without `MEURPG_TEST_DATABASE_URL` the family tests skip, and with `MEURPG_REQUIRE_DB=1` they fail.
 
@@ -182,17 +183,19 @@ A top-level field it names replaces the case's whole, and each `setup` key it na
 `null` removes a field.
 At least one read of the contrast must differ from the case's, unless the contrast says `"same": true`, and then every read must be equal.
 Only the reads a scenario lists are checked.
+The parse refuses a scenario that breaks the format before any service runs:
+an act with an input it does not take, in a combat or outside one (a table of each act's inputs), an act that leaves out an input it needs (a null counts as left out), an act of the other table (an act outside a combat in a combat, an act of a combat outside one), an effect duration of a kind or with fields the mode does not have (a duration needs its kind; a duration of kind rounds runs 1 to 600 rounds in a combat and 1 s to 24 h outside one), a read with a selector it does not take or lacks, a selector with a value outside its closed set (a damage type, a condition, a sense, a `spell:` key, the shape of `count`), a wanted field the read does not answer, and a contrast that changes nothing of the case.
+The parse compares wanted values as decoded JSON, so `"1"` is not `1` and `["a b"]` is not `["a","b"]`.
 
 ##### The strict dice
 
 The `dice` list holds every die the `before` steps and the `act` roll, in order, each as `d<sides>:<face>`, such as `d20:20`.
 The harness gives the services one strict roller, and the services roll in the app.
 Every die of the scenario is rolled there, and the runner types none of them.
-The runner's own setup dice are the initiative faces below.
+The runner's own setup dice are not on the list: it queues the d20 each creature rolls as it joins the combat, and the `dice` list stays the strict list of the scenario's own dice.
 A die rolled with other sides than the next one, a die past the list and a die left over each fail the scenario.
 A face is kept between 1 and the die's sides.
-The runner's initiative faces are not on the list.
-The runner checks them apart, and a setup die outside them fails the scenario.
+The initiative faces typed in the setup (below) are not dice: the master types them, and nothing rolls them.
 
 ##### The setup
 
@@ -233,10 +236,14 @@ An act is `{"<act>": {…}}`.
 The format has a table of acts for a combat and one for outside it, and the runner plays each of them with its own call.
 `TestPlayActsHoldEveryAct` fails when the runner's table lacks an act of the format or holds one that is not in it.
 An act that is not in the table fails the scenario and names the act.
-An act of a character is made as that character's player, with the character's own limits.
+An act of a character is made as that character's player, with the character's own limits, except `fire_readied` and `confirm_cast`, which are the master's.
 An act of a creature and every master's step is made as the master.
 The act runs its whole chain: a hit rolls its damage in the app, and damage to a character lands only when the master applies it.
 A prompt an act opens is declined unless a step answers it.
+A move's opportunity offer stays open when a later step of the same side (a `before` step after the move, or the act) names that mover and reactor in `decline_opportunity`, `skip_opportunity` or an `attack` with `answers_offer`; every other offer is declined at once.
+An act sends every field it names, a 0 included (`temp_hp: 0`, `spent.pact_slots: 0`).
+An act that would make no call fails: `adjust_vitals` that names nothing, `end_effect` with no target.
+The `count` read `quantity:<item key>` counts the sheet's magic-item entries of that key (a consumable's units are its entries); plain gear has no read.
 Every `before` step must be accepted: a refused one fails the scenario with its name.
 The refusal of the `act` is a result to read.
 
@@ -248,7 +255,7 @@ A wanted field the read did not answer fails and says `not read`.
 A wanted `change` is the value after the act minus the value before it.
 The reads are `result`, `attacks_left`, `economy`, `conditions`, `movement`, `roll`, `damage`, `hit_points`, `defeated`, `condition_source`, `exhaustion`, `effects`, `concentration`, `position`, `speed`, `terrain`, `move_cost`, `sees`, `zone`, `creature`, `count`, `state`, `death_saves`, `door`, `hidden`, `armor_class` and `hit_die`.
 Each takes its facts from what the app answers to its clients.
-A read of the combat is taken as the master reads it.
+A read of the combat is taken as the master reads it, except the rolls of the act itself (an attack, a check, a death save, a hit die), which come from the act's own response to its caller.
 The read `sees` is taken as the player of the character it names, who sees through the fog.
 
 The `result` read tells whether the act was accepted.
@@ -260,7 +267,7 @@ A refusal with no such detail has the lower-case name of its code (`aborted`).
 ##### The proof
 
 The contrast is the first proof, and the strict dice are the second.
-The removal is the third, and it runs when the content holds effects or resistances of the row, or when the runner cannot tell.
+The removal is the third, and it always runs.
 The runner plays each case again on `Content.WithoutEffectsOf(row)`.
 It lists the reads that moved.
 It lists `dice` for a die that broke the list and `run` for a case that failed to run.
@@ -271,7 +278,7 @@ row <row>: proof: removal (moved: <reads>)
 row <row>: proof: contrast alone
 ```
 
-`contrast alone` means that the content holds nothing of the row to remove, or that no read moved.
+`contrast alone` means that no read moved, which includes a row the content holds nothing of to remove.
 Read the line in the output of `go test -v`.
 
 ##### The self-tests
@@ -309,7 +316,8 @@ A key that names no scenario of its family fails the family's test.
 It fails for a folder of `testdata/scenarios/` that is not one of the six families.
 It fails for a family folder with no top-level test.
 A family's test is listed in `playFamilyTests` of that file.
-The tie below reads the family folders of `testdata/scenarios/` itself and skips a folder with no file.
+The tie below reads the family folders of `testdata/scenarios/` itself.
+A folder with no file fails it: `LoadPlay` fails on a folder with no scenario file.
 A folder that is not one of `PlayFamilies` fails it.
 
 ##### The manifest tie

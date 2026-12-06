@@ -74,16 +74,11 @@ func (p *playRun) keepCast(caster string, cast *playv1.SpellCast) {
 
 // declineHeldCast answers every held roll question of a cast with no and returns the cast the last answer gave.
 func (p *playRun) declineHeldCast(offer *playv1.HeldRollOffer, cast *playv1.CastSpellResponse) *playv1.CastSpellResponse {
-	for offer != nil {
-		p.h.afterThePlayersChance()
-		req := &playv1.AnswerHeldRollRequest{CampaignId: p.camp, HoldId: offer.GetHoldId(), IdempotencyKey: newKey()}
-		declineInto(req, offer)
-		answer := playCall(p, p.master.resource.AnswerHeldRoll, req)
+	p.declineHeldWith(offer, func(answer *playv1.AnswerHeldRollResponse) {
 		if r := answer.GetSpellCast(); r != nil {
 			cast = r
 		}
-		offer = answer.GetNext()
-	}
+	})
 	return cast
 }
 
@@ -101,7 +96,8 @@ func (p *playRun) landCast(u *user, pendings []*playv1.PendingDamage) {
 	}
 }
 
-// move walks, jumps long or jumps high as the combatant's player, then declines every opportunity offer the move made.
+// move walks, jumps long or jumps high as the combatant's player, then declines each opportunity offer the move made
+// that no later step of the side answers.
 func (p *playRun) move(a scenariotest.ActArgs) {
 	p.inCombat("move")
 	req := &playv1.MoveCombatantRequest{
@@ -123,10 +119,29 @@ func (p *playRun) move(a scenariotest.ActArgs) {
 	}
 	made := p.offersOf(a.Who)
 	for _, id := range slices.Sorted(maps.Keys(made)) {
-		if _, old := known[id]; !old {
+		if _, old := known[id]; !old && !answersOffer(p.later, a.Who, made[id]) {
 			p.declineOffer(id, made[id])
 		}
 	}
+}
+
+// answersOffer says whether a later step names the mover and the reactor of an offer to answer it: the reactor's
+// decline, the master's skip or the reactor's attack that answers the offer.
+func answersOffer(later []scenariotest.Act, mover, reactor string) bool {
+	for _, step := range later {
+		a := step.Args
+		switch step.Name {
+		case "decline_opportunity", "skip_opportunity":
+			if a.Mover == mover && a.Reactor == reactor {
+				return true
+			}
+		case "attack":
+			if a.AnswersOffer == mover && a.Who == reactor {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // offersOf are the opportunity offers that wait for the mover's label, by id, to the reactor's label.

@@ -36,7 +36,7 @@ type PlaySetup struct {
 // PlaySpent is the counts a character has already spent.
 type PlaySpent struct {
 	SpellSlots map[string]int `json:"spell_slots"`
-	PactSlots  int            `json:"pact_slots"`
+	PactSlots  *int           `json:"pact_slots"`
 	HitDice    map[string]int `json:"hit_dice"`
 	Resources  map[string]int `json:"resources"`
 }
@@ -47,7 +47,7 @@ type PartyMember struct {
 	Label      string     `json:"label"`
 	At         *[2]int    `json:"at"`
 	HP         *int       `json:"hp"`
-	TempHP     int        `json:"temp_hp"`
+	TempHP     *int       `json:"temp_hp"`
 	Conditions []string   `json:"conditions"`
 	Exhaustion int        `json:"exhaustion"`
 	Spent      *PlaySpent `json:"spent"`
@@ -173,6 +173,13 @@ func validatePlaySide(s PlaySide) error {
 		return fmt.Errorf("before: %w", err)
 	}
 	if err := checkActLabels([]Act{s.Act}, known); err != nil {
+		return fmt.Errorf("act: %w", err)
+	}
+	combat := *s.Setup.Combat
+	if err := checkActModes(s.Before, combat); err != nil {
+		return fmt.Errorf("before: %w", err)
+	}
+	if err := checkActModes([]Act{s.Act}, combat); err != nil {
 		return fmt.Errorf("act: %w", err)
 	}
 	if err := checkExpectLabels(s.Expect, known); err != nil {
@@ -343,7 +350,10 @@ func checkMember(m PartyMember, pm *PlayMap) error {
 }
 
 func checkVitals(m PartyMember) error {
-	err := errors.Join(inRange("exhaustion", m.Exhaustion, 0, 6), inRange("temp_hp", m.TempHP, 0, 999))
+	err := inRange("exhaustion", m.Exhaustion, 0, 6)
+	if m.TempHP != nil {
+		err = errors.Join(err, inRange("temp_hp", *m.TempHP, 0, 999))
+	}
 	if m.HP != nil {
 		err = errors.Join(err, inRange("hp", *m.HP, 0, 9999))
 	}
@@ -360,7 +370,10 @@ func checkSpent(s *PlaySpent) error {
 	if s == nil {
 		return nil
 	}
-	err := inRange("pact_slots", s.PactSlots, 0, maxPactSlots)
+	var err error
+	if s.PactSlots != nil {
+		err = inRange("pact_slots", *s.PactSlots, 0, maxPactSlots)
+	}
 	for k, n := range s.SpellSlots {
 		if l, e := strconv.Atoi(k); e != nil || l < 1 || l > 9 {
 			err = errors.Join(err, fmt.Errorf("spell_slots key %q is a level from 1 to 9", k))

@@ -93,12 +93,18 @@ func (p *playRun) hide(a scenariotest.ActArgs) {
 	if p.refused(err) {
 		return
 	}
-	if res.Msg.GetHeldRollOffer() != nil {
-		playFail("the Stealth check of %s opened a held roll", a.Who)
+	attempt := res.Msg.GetAttempt()
+	p.declineHeldWith(res.Msg.GetHeldRollOffer(), func(answer *playv1.AnswerHeldRollResponse) {
+		if h := answer.GetHide().GetAttempt(); h != nil {
+			attempt = h
+		}
+	})
+	if attempt == nil {
+		playFail("the Stealth check of %s gave no attempt", a.Who)
 	}
-	p.checks = append(p.checks, ownedRoll[*playv1.CheckRoll]{a.Who, res.Msg.GetAttempt().GetRoll()})
+	p.checks = append(p.checks, ownedRoll[*playv1.CheckRoll]{a.Who, attempt.GetRoll()})
 	_, err = p.master.contests.ResolveHide(p.ctx, connect.NewRequest(&playv1.ResolveHideRequest{
-		CampaignId: p.camp, EncounterId: p.encID, IdempotencyKey: newKey(), AttemptId: res.Msg.GetAttempt().GetId(),
+		CampaignId: p.camp, EncounterId: p.encID, IdempotencyKey: newKey(), AttemptId: attempt.GetId(),
 	}))
 	p.refused(err)
 }
@@ -113,10 +119,16 @@ func (p *playRun) deathSave(a scenariotest.ActArgs) {
 	if p.refused(err) {
 		return
 	}
-	if res.Msg.GetHeldRollOffer() != nil {
-		playFail("the death save of %s opened a held roll", a.Who)
+	save := res.Msg.GetDeathSave()
+	p.declineHeldWith(res.Msg.GetHeldRollOffer(), func(answer *playv1.AnswerHeldRollResponse) {
+		if d := answer.GetDeathSave().GetDeathSave(); d != nil {
+			save = d
+		}
+	})
+	if save == nil {
+		playFail("the death save of %s gave no roll", a.Who)
 	}
-	p.saves = append(p.saves, ownedRoll[*playv1.DeathSave]{a.Who, res.Msg.GetDeathSave()})
+	p.saves = append(p.saves, ownedRoll[*playv1.DeathSave]{a.Who, save})
 }
 
 // setConditionsAct replaces the combatant's conditions with the list.
@@ -131,13 +143,9 @@ func (p *playRun) setConditionsAct(a scenariotest.ActArgs) {
 
 // adjustVitals is the master's correction of a character's vitals.
 func (p *playRun) adjustVitals(a scenariotest.ActArgs) {
-	m := scenariotest.PartyMember{Label: a.Who, HP: a.HP, Spent: a.Spent}
-	if a.TempHP != nil {
-		m.TempHP = *a.TempHP
-	}
-	req := vitalsRequest(m)
+	req := vitalsRequest(scenariotest.PartyMember{Label: a.Who, HP: a.HP, TempHP: a.TempHP, Spent: a.Spent})
 	if req == nil {
-		return
+		playFail("adjust_vitals of %s names no hit points, temporary hit points or spent count", a.Who)
 	}
 	req.CampaignId, req.CharacterId, req.IdempotencyKey = p.camp, p.chars[a.Who].GetId(), newKey()
 	req.ExpectedRevision = p.revision(req.CharacterId)

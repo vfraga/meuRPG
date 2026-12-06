@@ -245,15 +245,22 @@ func playReadArmorClass(p *playRun, sel map[string]any) observed {
 	return observed{"value": compared[rollIndex(sel, len(compared), "attack against "+who)]}
 }
 
-// countQuantity is the quantity of the sheet's equipment item of that name.
+// countQuantity is the quantity of an item: the sheet's magic-item entries of that key.
+// A consumable's units are its entries; plain gear has no read.
 func countQuantity(p *playRun, who, arg string) (left, total int) {
-	for _, i := range p.sheetOf(who).GetEquipment() {
-		if i.GetName() == arg {
-			return int(max(i.GetQuantity(), 1)), int(max(i.GetQuantity(), 1))
+	n := quantityOf(p.sheetOf(who).GetMagicItems(), arg)
+	return n, n
+}
+
+// quantityOf counts the entries of the key.
+func quantityOf(items []*charactersv1.SheetMagicItem, key string) int {
+	n := 0
+	for _, m := range items {
+		if m.GetKey() == key {
+			n++
 		}
 	}
-	playFail("%s carries no item %q", who, arg)
-	return 0, 0
+	return n
 }
 
 // playReadHitDie reads the hit die the act spent: its face, the Constitution modifier and the hit points regained.

@@ -179,6 +179,9 @@ func (p *playRun) attune(a scenariotest.ActArgs) {
 
 // endCharacterEffect ends the effect of the key on each target character, by the id the list gives it.
 func (p *playRun) endCharacterEffect(a scenariotest.ActArgs) {
+	if len(a.Targets) == 0 {
+		playFail("end_effect %s names no target", a.Key)
+	}
 	for _, t := range a.Targets {
 		_, err := p.master.lasting.EndLastingEffect(p.ctx, connect.NewRequest(&playv1.EndLastingEffectRequest{
 			CampaignId: p.camp, IdempotencyKey: newKey(), EffectId: p.characterEffectID(t.Label, a.Key),

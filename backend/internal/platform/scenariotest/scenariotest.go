@@ -1,13 +1,20 @@
-// Package scenariotest reads the sheet scenarios (internal/rules/testdata/scenarios/sheet) and the
-// rule-coverage manifest rows (internal/rules/srd51/coverage), and ties the files of both scenario runners
-// (the sheet scenarios and the item scenarios) to the manifest.
+// Package scenariotest reads the scenario files of three runners and ties them to the rule-coverage manifest
+// rows (internal/rules/srd51/coverage): the sheet runner (internal/rules/testdata/scenarios/sheet), the item
+// runner and the play runner (internal/play/testdata/scenarios, one folder for each family in PlayFamilies).
 // Only tests import it.
 //
-// A scenario file has a row and either one scenario or a list of cases.
+// A sheet or item scenario file has a row and either one scenario or a list of cases.
 // A scenario is a character (its setup), a contrast (the same character with fields replaced or removed) and
 // the reads that must differ between them. Setups are merged at the JSON level, so that a null in the
 // contrast removes a field. The package knows nothing of the rules engine: the runner maps a Setup to a
 // Build and the reads to a Derived.
+//
+// A play scenario file has the same shape, with a setup of a whole game (a party, creatures, a map), steps
+// (before and act), the dice the services roll and the reads to expect after the act. The package parses it
+// without the services: it checks the vocabulary of the acts and of the reads (the inputs each act takes, the
+// selectors each read needs and the values each may have), the labels, the setup, and that the contrast
+// changes the case and, unless it is marked same, a read. The play runner (internal/play) plays what the
+// parse accepts.
 package scenariotest
 
 import (

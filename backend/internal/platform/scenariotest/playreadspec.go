@@ -1,0 +1,219 @@
+package scenariotest
+
+// The reads of the play vocabulary: the selectors each takes, which of them it needs, the values a selector
+// may have and the fields a read answers. The parse refuses a read that breaks them, so that a selector that
+// is missing or misspelled never becomes a default answer or a wanted field.
+
+import (
+	"fmt"
+	"regexp"
+	"slices"
+	"sort"
+	"strings"
+)
+
+// selSpec is one selector of a read. A set, when given, lists the values it may have; a prefix is what a
+// value must start with.
+type selSpec struct {
+	name   string
+	opt    bool
+	set    []string
+	prefix string
+}
+
+// readSpec is the selectors a read takes and the fields it answers.
+type readSpec struct {
+	sels    []selSpec
+	answers []string
+}
+
+var (
+	playSenses    = []string{"darkvision", "blindsight", "tremorsense", "truesight"}
+	playAbilities = []string{"str", "dex", "con", "int", "wis", "cha"}
+	playResources = []string{
+		"action_surge", "arcane_recovery", "bardic_inspiration", "breath_weapon", "channel_divinity",
+		"cleansing_touch", "dark_ones_own_luck", "divine_sense", "hurl_through_hell", "indomitable",
+		"infernal_legacy", "ki", "lay_on_hands", "natural_recovery", "rage", "relentless_endurance", "second_wind",
+		"sorcery_points", "stroke_of_luck", "wholeness_of_body", "wild_shape",
+	}
+	playCoins = []string{"copper", "silver", "electrum", "gold", "platinum"}
+)
+
+func sel(name string) selSpec                   { return selSpec{name: name} }
+func optSel(name string) selSpec                { return selSpec{name: name, opt: true} }
+func setSel(name string, set ...string) selSpec { return selSpec{name: name, set: set} }
+
+var (
+	valueOnly   = []string{"value"}
+	valueChange = []string{"value", "change"}
+	rollFields  = []string{"faces", "modifier", "total", "mode", "outcome", "dc", "successes", "failures"}
+)
+
+// playReadSpecs holds every read of playReads.
+var playReadSpecs = map[string]readSpec{
+	"result":           {nil, []string{"value", "reason"}},
+	"attacks_left":     {[]selSpec{sel("who")}, valueOnly},
+	"economy":          {[]selSpec{sel("who"), setSel("which", "action", "bonus_action", "reaction", "object_interaction")}, valueOnly},
+	"conditions":       {[]selSpec{sel("who")}, valueOnly},
+	"movement":         {[]selSpec{sel("who"), setSel("which", "used", "left", "speed")}, valueChange},
+	"roll":             {[]selSpec{sel("who"), setSel("kind", "attack", "saving_throw", "ability_check", "initiative", "death_save"), optSel("index")}, rollFields},
+	"damage":           {[]selSpec{sel("target"), {name: "type", opt: true, set: playDamageTypes}}, []string{"rolled", "amount", "flat", "step", "before", "after", "absent"}},
+	"hit_points":       {[]selSpec{sel("who"), setSel("which", "current", "max", "temporary")}, valueChange},
+	"defeated":         {[]selSpec{sel("who")}, valueOnly},
+	"condition_source": {[]selSpec{sel("who"), {name: "condition", set: playConditions}}, []string{"from", "ends", "of", "absent"}},
+	"exhaustion":       {[]selSpec{sel("who")}, valueChange},
+	"effects":          {[]selSpec{sel("who")}, valueOnly},
+	"concentration":    {[]selSpec{sel("who")}, valueOnly},
+	"position":         {[]selSpec{sel("who")}, valueOnly},
+	"speed":            {[]selSpec{sel("who"), setSel("kind", "walk", "fly", "swim", "climb", "burrow")}, valueChange},
+	"terrain":          {[]selSpec{sel("at")}, []string{"difficult", "wall", "no_pass", "cover", "surface", "door"}},
+	"move_cost":        {[]selSpec{sel("who"), sel("to")}, []string{"cost", "path", "swim", "climb", "crawl", "left_after", "refused"}},
+	"sees":             {[]selSpec{sel("who"), sel("target")}, valueOnly},
+	"zone":             {[]selSpec{{name: "spell", prefix: "spell:"}, optSel("owner")}, []string{"shape", "size_ft", "squares", "occupants", "absent"}},
+	"creature":         {[]selSpec{sel("monster"), setSel("which", creatureWhich...), optSel("kind"), optSel("key"), optSel("ability"), optSel("name")}, []string{"value", "bonus", "damage", "type"}},
+	"count":            {[]selSpec{sel("who"), sel("count"), setSel("which", "left", "total")}, valueChange},
+	"state":            {[]selSpec{sel("who")}, valueOnly},
+	"death_saves":      {[]selSpec{sel("who"), setSel("which", "successes", "failures")}, valueChange},
+	"door":             {[]selSpec{sel("at")}, valueOnly},
+	"hidden":           {[]selSpec{sel("who")}, valueOnly},
+	"armor_class":      {[]selSpec{sel("who"), setSel("which", "compared"), optSel("index")}, valueOnly},
+	"hit_die":          {[]selSpec{sel("who")}, []string{"face", "constitution_modifier", "healed", "song_of_rest_sides", "song_of_rest_face"}},
+}
+
+var creatureWhich = []string{
+	"armor_class", "hit_points", "speed", "sense", "saving_throw", "skill", "resistances", "immunities",
+	"vulnerabilities", "condition_immunities", "attack",
+}
+
+// creatureNeeds is the one extra selector a creature read needs for some of its `which`, with the values it may have.
+var creatureNeeds = map[string]selSpec{
+	"speed":        {name: "kind", set: []string{"walk", "fly", "swim", "climb", "burrow"}},
+	"sense":        {name: "key", set: playSenses},
+	"saving_throw": {name: "ability", set: playAbilities},
+	"skill":        {name: "key", prefix: "skill:"},
+	"attack":       {name: "name"},
+}
+
+// checkReadSpec fails on a read that names a selector it does not take, lacks one it needs, gives one a value
+// outside its set, or wants a field the read does not answer.
+func checkReadSpec(e PlayExpect) error {
+	spec, ok := playReadSpecs[e.Read]
+	if !ok {
+		return fmt.Errorf("%q is no read of the vocabulary", e.Read)
+	}
+	for _, k := range sortedKeys(e.Want) {
+		if !slices.Contains(spec.answers, k) {
+			return fmt.Errorf("read %s does not answer %q (it answers %s)", e.Read, k, strings.Join(spec.answers, ", "))
+		}
+	}
+	sels := spec.sels
+	if e.Read == "creature" {
+		sels = creatureSelectors(e, sels)
+	}
+	for _, k := range sortedKeys(e.Sel) {
+		if !slices.ContainsFunc(sels, func(s selSpec) bool { return s.name == k }) {
+			return fmt.Errorf("read %s does not take the selector %q", e.Read, k)
+		}
+	}
+	for _, s := range sels {
+		if err := checkSelector(e, s); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// creatureSelectors narrows a creature read's selectors to the ones its `which` takes.
+func creatureSelectors(e PlayExpect, sels []selSpec) []selSpec {
+	out := slices.Clone(sels[:2])
+	if need, ok := creatureNeeds[fmt.Sprint(e.Sel["which"])]; ok {
+		out = append(out, need)
+	}
+	return out
+}
+
+func checkSelector(e PlayExpect, s selSpec) error {
+	v, has := e.Sel[s.name]
+	if !has {
+		if s.opt {
+			return nil
+		}
+		return fmt.Errorf("read %s needs the selector %q", e.Read, s.name)
+	}
+	if err := checkSelectorShape(s.name, v); err != nil {
+		return fmt.Errorf("read %s: %w", e.Read, err)
+	}
+	str, _ := v.(string)
+	switch {
+	case s.set != nil && !slices.Contains(s.set, str):
+		return fmt.Errorf("read %s: %s %q is not one of %s", e.Read, s.name, str, strings.Join(s.set, ", "))
+	case s.prefix != "" && !strings.HasPrefix(str, s.prefix):
+		return fmt.Errorf("read %s: %s %q must start with %q", e.Read, s.name, str, s.prefix)
+	}
+	if s.name == "count" {
+		return checkCountShape(str)
+	}
+	return nil
+}
+
+// checkSelectorShape checks the JSON type of a selector: a square, an index, or a text that is not empty.
+func checkSelectorShape(name string, v any) error {
+	switch name {
+	case "at", "to":
+		sq, ok := v.([]any)
+		if !ok || len(sq) != 2 || !isWhole(sq[0]) || !isWhole(sq[1]) {
+			return fmt.Errorf("%s is a square [column, row]", name)
+		}
+	case "index":
+		if f, ok := v.(float64); !ok || !isWhole(v) || f < 0 {
+			return fmt.Errorf("index is a whole number from 0")
+		}
+	default:
+		if s, ok := v.(string); !ok || s == "" {
+			return fmt.Errorf("%s is a text that is not empty", name)
+		}
+	}
+	return nil
+}
+
+func isWhole(v any) bool {
+	f, ok := v.(float64)
+	return ok && f == float64(int(f))
+}
+
+var (
+	slotCount = regexp.MustCompile(`^spell_slots:[1-9]$`)
+	diceCount = regexp.MustCompile(`^hit_dice:d(6|8|10|12)$`)
+)
+
+// checkCountShape checks the `count` selector of a count read: a name, and for most the key it counts.
+func checkCountShape(c string) error {
+	name, arg, has := strings.Cut(c, ":")
+	switch name {
+	case "pact_slots", "legendary_actions", "legendary_resistance":
+		if has {
+			return fmt.Errorf("count %q takes no key", c)
+		}
+		return nil
+	case "spell_slots":
+		return shapeIf(slotCount.MatchString(c), c, "spell_slots:<1 to 9>")
+	case "hit_dice":
+		return shapeIf(diceCount.MatchString(c), c, "hit_dice:d<6, 8, 10 or 12>")
+	case "resource":
+		return shapeIf(slices.Contains(playResources, arg), c, "resource:<one of "+strings.Join(playResources, ", ")+">")
+	case "coins":
+		return shapeIf(slices.Contains(playCoins, arg), c, "coins:<copper, silver, electrum, gold or platinum>")
+	case "charges", "quantity", "ammunition":
+		return shapeIf(has && arg != "", c, name+":<key>")
+	}
+	names := []string{"spell_slots", "pact_slots", "resource", "hit_dice", "legendary_actions", "legendary_resistance", "charges", "quantity", "ammunition", "coins"}
+	sort.Strings(names)
+	return fmt.Errorf("count %q is none of %s", c, strings.Join(names, ", "))
+}
+
+func shapeIf(ok bool, c, want string) error {
+	if !ok {
+		return fmt.Errorf("count %q: want %s", c, want)
+	}
+	return nil
+}

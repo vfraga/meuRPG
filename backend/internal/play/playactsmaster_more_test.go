@@ -102,6 +102,9 @@ func (p *playRun) endEffect(a scenariotest.ActArgs) {
 		p.endCharacterEffect(a)
 		return
 	}
+	if len(a.Targets) == 0 {
+		playFail("end_effect %s names no target", a.Key)
+	}
 	for _, t := range a.Targets {
 		id := p.effectIDOf(t.Label, a.Key)
 		_, err := p.master.lasting.EndLastingEffect(p.ctx, connect.NewRequest(&playv1.EndLastingEffectRequest{

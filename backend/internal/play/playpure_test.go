@@ -139,8 +139,9 @@ func TestPlayVitalsRequest(t *testing.T) {
 		t.Error("a member with nothing to correct asks nothing")
 	}
 	hp := 3
-	m := scenariotest.PartyMember{HP: &hp, TempHP: 2, Spent: &scenariotest.PlaySpent{
-		SpellSlots: map[string]int{"1": 2}, PactSlots: 1, HitDice: map[string]int{"d10": 1}, Resources: map[string]int{"resource:ki": 1},
+	temp, pact := 2, 1
+	m := scenariotest.PartyMember{HP: &hp, TempHP: &temp, Spent: &scenariotest.PlaySpent{
+		SpellSlots: map[string]int{"1": 2}, PactSlots: &pact, HitDice: map[string]int{"d10": 1}, Resources: map[string]int{"resource:ki": 1},
 	}}
 	r := vitalsRequest(m)
 	if r.GetHitPointsCurrent() != 3 || r.GetHitPointsTemporary() != 2 || r.GetSpellSlotsUsed()[0].GetLevel() != 1 || r.GetPactSlotsUsed() != 1 ||
@@ -149,17 +150,37 @@ func TestPlayVitalsRequest(t *testing.T) {
 	}
 }
 
-func TestPlayHoldsEffectsOf(t *testing.T) {
+func TestPlayVitalsRequestSendsAZero(t *testing.T) {
 	t.Parallel()
-	c, err := testRules()
-	if err != nil {
-		t.Fatal(err)
+	zero := 0
+	r := vitalsRequest(scenariotest.PartyMember{TempHP: &zero, Spent: &scenariotest.PlaySpent{PactSlots: &zero}})
+	if r == nil || r.HitPointsTemporary == nil || r.GetHitPointsTemporary() != 0 || r.PactSlotsUsed == nil || r.GetPactSlotsUsed() != 0 {
+		t.Errorf("a 0 the setup names is sent: %v", r)
 	}
-	if holdsEffectsOf(c, "rule:no-such-row") {
-		t.Error("the content holds no effects of a row that is not there")
+	if r := vitalsRequest(scenariotest.PartyMember{TempHP: &zero}); r == nil || r.HitPointsCurrent != nil || r.PactSlotsUsed != nil {
+		t.Errorf("a field the setup does not name is not sent: %v", r)
 	}
-	if !holdsEffectsOf(c, "feature:rage") {
-		t.Error("the content holds the effects of Rage")
+}
+
+// TestPlayActWithNoCallFails needs no database: an act that would make no call fails and is not accepted.
+func TestPlayActWithNoCallFails(t *testing.T) {
+	t.Parallel()
+	named := scenariotest.ActArgs{Who: "hero", Key: "effect:x"}
+	emptySpent := scenariotest.ActArgs{Who: "hero", Spent: &scenariotest.PlaySpent{}}
+	for name, tc := range map[string]struct {
+		p    *playRun
+		act  func(*playRun, scenariotest.ActArgs)
+		args scenariotest.ActArgs
+	}{
+		"adjust_vitals naming no field":     {&playRun{}, (*playRun).adjustVitals, named},
+		"adjust_vitals with an empty spent": {&playRun{}, (*playRun).adjustVitals, emptySpent},
+		"end_effect outside a combat":       {&playRun{}, (*playRun).endEffect, named},
+		"end_effect in a combat":            {&playRun{encID: "e"}, (*playRun).endEffect, named},
+	} {
+		err := guard(func() { tc.act(tc.p, tc.args) })
+		if err == nil || tc.p.actErr != nil {
+			t.Errorf("%s: error %v, result %v, want a failed run", name, err, tc.p.actErr)
+		}
 	}
 }
 
@@ -243,5 +264,125 @@ func TestPlayNumbersAreRangeChecked(t *testing.T) {
 	}
 	if err := guard(func() { keyNumber("dx", "d") }); err == nil {
 		t.Error("a key that is no number did not fail")
+	}
+}
+
+func TestPlayActResultIsItsFirstRefusal(t *testing.T) {
+	t.Parallel()
+	first := connect.NewError(connect.CodeFailedPrecondition, errors.New("x"))
+	p := &playRun{}
+	if !p.refused(first) || p.refused(nil) {
+		t.Fatal("refused did not say which call was refused")
+	}
+	if got := readResult(p, nil); got["value"] != "refused" || got["reason"] != "failed_precondition" {
+		t.Errorf("result after a refused link and an accepted one = %v, want the first refusal", got)
+	}
+	p.refused(connect.NewError(connect.CodeAborted, errors.New("y")))
+	if got := readResult(p, nil); got["reason"] != "failed_precondition" {
+		t.Errorf("a second refusal replaced the first: %v", got)
+	}
+}
+
+func damageLine(typ string, total int32) *playv1.CombatLogDamage {
+	return &playv1.CombatLogDamage{DamageTypeKey: typ, Amount: total, Roll: &playv1.DiceRoll{Faces: []int32{total}}}
+}
+
+func TestPlayReadDamageOfTwoLines(t *testing.T) {
+	t.Parallel()
+	lines := []*playv1.CombatLogDamage{damageLine("fire", 6), damageLine("cold", 3)}
+	for typ, want := range map[string]int{"fire": 6, "cold": 3} {
+		if got := readDamageLines(lines, typ)["rolled"]; got != want {
+			t.Errorf("%s: rolled = %v, want %d", typ, got, want)
+		}
+	}
+	if got := readDamageLines(lines, "acid"); got["absent"] != true {
+		t.Errorf("a type no line holds = %v, want absent", got)
+	}
+	if err := guard(func() { readDamageLines(lines, "") }); err == nil {
+		t.Error("a read without a type of two lines did not fail")
+	}
+	same := []*playv1.CombatLogDamage{damageLine("fire", 6), damageLine("fire", 2)}
+	if err := guard(func() { readDamageLines(same, "fire") }); err == nil {
+		t.Error("a read of a type two lines hold did not fail")
+	}
+	if got := readDamageLines(lines[:1], ""); got["amount"] != 6 {
+		t.Errorf("a read without a type of one line = %v", got)
+	}
+}
+
+func TestPlaySelfRunFailsOnStrictDice(t *testing.T) {
+	t.Parallel()
+	r := &scriptedRoller{}
+	r.queueDice(scriptedDie{20, 3}, scriptedDie{20, 4})
+	_, _ = r.Roll(20)
+	p := &playRun{h: &harness{roller: r}}
+	err := guard(p.failOnStrictDice)
+	if err == nil || !strings.Contains(err.Error(), "1 dice left over") {
+		t.Errorf("a die left over: error = %v", err)
+	}
+	r.strictReset()
+	if err := guard(p.failOnStrictDice); err != nil {
+		t.Errorf("a roller with no problem failed: %v", err)
+	}
+}
+
+func TestPlayRemovalRunThatFailsPrintsItsText(t *testing.T) {
+	t.Parallel()
+	moved := movedFrom(nil, errors.New("the step x was refused"))
+	if got := proofText(moved); !strings.Contains(got, "run (the step x was refused)") {
+		t.Errorf("proof line = %q, want the error's text", got)
+	}
+	if got := movedFrom([]playProblem{{read: "hit_points"}, {read: "dice"}}, nil); !slices.Equal(got, []string{"hit_points", "dice"}) {
+		t.Errorf("a run that played moved %v, want its problems' reads", got)
+	}
+}
+
+func TestPlayQuantityCountsEntries(t *testing.T) {
+	t.Parallel()
+	items := []*charactersv1.SheetMagicItem{{Key: "item:potion"}, {Key: "item:rope"}, {Key: "item:potion"}}
+	if got := quantityOf(items, "item:potion"); got != 2 {
+		t.Errorf("two entries of one consumable count %d, want 2", got)
+	}
+	if got := quantityOf(items, "item:none"); got != 0 {
+		t.Errorf("no entry counts %d, want 0", got)
+	}
+}
+
+func TestPlayAnswersOffer(t *testing.T) {
+	t.Parallel()
+	act := func(name string, a scenariotest.ActArgs) scenariotest.Act {
+		return scenariotest.Act{Name: name, Args: a}
+	}
+	cases := map[string]struct {
+		later []scenariotest.Act
+		want  bool
+	}{
+		"nothing later": {nil, false},
+		"decline":       {[]scenariotest.Act{act("decline_opportunity", scenariotest.ActArgs{Mover: "m", Reactor: "r"})}, true},
+		"skip":          {[]scenariotest.Act{act("skip_opportunity", scenariotest.ActArgs{Mover: "m", Reactor: "r"})}, true},
+		"attack":        {[]scenariotest.Act{act("attack", scenariotest.ActArgs{Who: "r", AnswersOffer: "m"})}, true},
+		"other reactor": {[]scenariotest.Act{act("decline_opportunity", scenariotest.ActArgs{Mover: "m", Reactor: "x"})}, false},
+		"plain attack":  {[]scenariotest.Act{act("attack", scenariotest.ActArgs{Who: "r", Target: "m"})}, false},
+	}
+	for name, c := range cases {
+		if got := answersOffer(c.later, "m", "r"); got != c.want {
+			t.Errorf("%s: %v, want %v", name, got, c.want)
+		}
+	}
+}
+
+func TestPlayExcludedButRun(t *testing.T) {
+	t.Parallel()
+	files := []scenariotest.PlayFile{{Name: "f", Row: "rule:x", Scenarios: []scenariotest.PlayScenario{{Name: "f"}}}}
+	rows := []scenariotest.ManifestRow{{Key: "rule:x", Status: "runs", Proof: []string{"TestPlayScenariosCombat"}}}
+	if got := excludedButRun("combat", files, map[string]string{"combat/f": "why"}, rows); len(got) != 1 {
+		t.Errorf("an excluded scenario of a runs row: %v, want one problem", got)
+	}
+	if got := excludedButRun("combat", files, nil, rows); len(got) != 0 {
+		t.Errorf("no exclusion: %v", got)
+	}
+	rows[0].Status = "gap"
+	if got := excludedButRun("combat", files, map[string]string{"combat/f": "why"}, rows); len(got) != 0 {
+		t.Errorf("a row that is not runs: %v", got)
 	}
 }
