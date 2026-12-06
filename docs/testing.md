@@ -79,6 +79,7 @@ Without items, neither fixed character has a resistance, a condition immunity, a
 Nor has it an advantage hint on Stealth, Perception, Investigation or all saving throws.
 Every row must also fail without its data: the test repeats the check on `Content.WithoutEffectsOf(row)` and fails when the expectations still hold.
 A row of `magic-items.tsv` that is `runs` or `part` for these items names `TestItemScenarios` as its proof.
+The repeated-key walk guards these files too: a key repeated in any object, in any letter case, fails the parse.
 
 #### The sheet runner
 
@@ -163,6 +164,7 @@ A row of the manifest whose scenario passes is `runs`, with the runner as its `p
 It fails for a scenario whose row is no manifest row.
 It fails for a `runs` row that names `TestSheetScenarios` or `TestItemScenarios` and has no file of that runner.
 It fails when no `runs` row names `TestSheetScenarios`, or none names `TestItemScenarios`.
+The repeated-key walk guards the sheet files too: a key repeated in any object, in any letter case, fails the parse.
 
 #### The play runner
 
@@ -181,15 +183,19 @@ The test plays the case and then the contrast, each in a new campaign of one har
 The contrast names only the fields that differ.
 A top-level field it names replaces the case's whole, and each `setup` key it names replaces that key's whole value.
 `null` removes a field.
-At least one read of the contrast must differ from the case's, unless the contrast says `"same": true`, and then every read must be equal.
-A difference counts only on a read both sides list (the same read and selectors) with other wanted values: a read only the contrast lists is checked when the contrast plays and does not count.
+At least one read of the contrast must differ from the case's, unless the contrast says `"same": true`, and then no shared read may differ, and it must share at least one read (the same read and selectors) with the case, or the parse refuses it.
+Each side merges the wanted fields of all its reads with one key (the read and its selectors).
+A shared read differs only when a field both sides want has another value, or when exactly one side wants the read's other form: the `absent: true` of `damage`, `zone` and `condition_source`, and the `refused` of `move_cost`.
+A field only one side wants is checked when that side plays and is no difference, and a `same: true` contrast is compared on the same shared fields.
+One read cannot want a field with two values, so the parse refuses a side that lists one key with two values for a field.
+A read only the contrast lists is checked when the contrast plays and does not count.
 Only the reads a scenario lists are checked.
 The parse refuses a scenario that breaks the format before any service runs:
-an act with an input it does not take, in a combat or outside one (a table of each act's inputs), an act that leaves out an input it needs (a null counts as left out), an act of the other table (an act outside a combat in a combat, an act of a combat outside one), an act whose rule the inputs alone break (`adjust_hit_points` takes exactly one of `damage`, `heal` and `set`; a `ready` slot takes no `pact`, in any letter case; a `cast` target outside a combat takes no `darts`), an effect duration of a kind or with fields the kind and the mode do not have, even where the mode has the field (a duration needs its kind; a duration of kind rounds runs 1 to 600 rounds in a combat and 1 s to 24 h outside one), a read with a selector it does not take or lacks, a selector with a value outside its closed set (a damage type, a condition, a sense, the shape of `count`), a `quantity:` or `charges:` key that is not a `magic_items` key of the read's `who` in the side's setup, a `skill:` key outside the closed list of skills, a wanted field the read does not answer, and a contrast whose setup, `before` steps, act and dice equal the case's, and a key repeated in any object of the file, at any depth and in an array too, a key written in another letter case counting as the same key in every object, map keys included (the decode matches a struct field without case) (the walk runs on the raw bytes before the decode, and names the key; a test that decodes a scenario file by itself calls `scenariotest.RefuseRepeatedKeys` first).
-An error in a `before` step names it: `before: step 1: ...`, counted from 1.
+an act with an input it does not take, in a combat or outside one (a table of each act's inputs), an act that leaves out an input it needs (a null counts as left out), an act of the other table (an act outside a combat in a combat, an act of a combat outside one), an act whose rule the inputs alone break (`adjust_hit_points` takes exactly one of `damage`, `heal` and `set`; a `ready` slot with a `pact` is refused, in any letter case (`"pact": false` is no pact); a `cast` target outside a combat takes no `darts`), an effect duration of a kind or with fields the kind and the mode do not have, even where the mode has the field (a duration needs its kind; a duration of kind rounds runs 1 to 600 rounds in a combat and 1 s to 24 h outside one), a read with a selector it does not take or lacks, a selector with a value outside its closed set (a damage type, a condition, a sense, the shape of `count`), a `quantity:` or `charges:` key that is not a `magic_items` key of the read's `who` in the side's setup, a `skill:` key outside the closed list of skills, a wanted field the read does not answer, and a contrast whose setup, `before` steps, act and dice equal the case's, and a key repeated in any object of the file, at any depth and in an array too, a key written in another letter case counting as the same key in every object, map keys included (the decode matches a struct field without case; the walk runs on the raw bytes before the decode, and names the key; a test that decodes a scenario file by itself calls `scenariotest.RefuseRepeatedKeys` first), and two labels of a setup that differ only in letter case.
+A parse error in a `before` step names it: `before: step 1: ...`, counted from 1.
 The parse checks the `spell:` key of a `zone` read for its prefix only, and the runner fails the read when the key is no spell of the content.
 The contrast comparison compares the value of each input of an act, not which inputs it names, so `"as_reaction": false` equals leaving it out; it compares a cast target's `darts` value, not whether the target writes the key; it counts an empty list or map as absent at every depth (so is a map entry whose value is empty, and a struct or pointer holding only empty things); and it does not look at `expect` or `same`.
-A restated default (`"side": "enemy"`, `"light": {}`, `"fog": {"on": false}`, `"temp_hp": 0`) counts as a change, and so does an object whose fields are restated at zero.
+A restated default counts as a change when the field can be absent or its default is not zero (`"side": "enemy"`, `"size": "medium"`, `"light": {}`, `"fog": {"on": false}`, `"temp_hp": 0`), and so does an object whose fields are restated at zero; a plain `false` or `0` restated equals leaving it out (`"hidden": false`, `"exhaustion": 0`, `"initiative_bonus": 0`).
 The parse compares wanted values as decoded JSON, so `"1"` is not `1` and `["a b"]` is not `["a","b"]`.
 
 ##### The strict dice

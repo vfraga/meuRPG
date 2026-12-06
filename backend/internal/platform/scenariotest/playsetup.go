@@ -188,6 +188,9 @@ func validatePlaySide(s PlaySide) error {
 	if err := checkCountItems(s.Expect, s.Setup); err != nil {
 		return fmt.Errorf("expect: %w", err)
 	}
+	if _, err := mergeExpects(s.Expect); err != nil {
+		return fmt.Errorf("expect: %w", err)
+	}
 	return nil
 }
 
@@ -242,13 +245,17 @@ func checkCombatFlag(s PlaySetup) error {
 }
 
 func checkLabels(s PlaySetup) error {
-	seen := map[string]bool{}
+	seen := map[string]string{}
 	var err error
 	for _, l := range playLabels(s) {
-		if seen[l] {
+		switch first, ok := seen[foldKey(l)]; {
+		case ok && first == l:
 			err = errors.Join(err, fmt.Errorf("label %q is not unique", l))
+		case ok:
+			err = errors.Join(err, fmt.Errorf("labels %q and %q differ only in letter case", first, l))
+		default:
+			seen[foldKey(l)] = l
 		}
-		seen[l] = true
 	}
 	for _, m := range s.Party {
 		err = errors.Join(err, checkLabelLength(m.Label, maxPartyLabel))

@@ -6,10 +6,9 @@ import (
 	"testing"
 )
 
-// withExpect swaps the case's read for the given one, keeping the contrast's own.
+// withExpect swaps the case's read for the given one. The contrast is same: true and inherits the case's reads.
 func withExpect(read string) string {
 	src := strings.Replace(playFile(goodSetup(), ``), `{"read":"result","value":"accepted"}`, read, 1)
-	// The contrast keeps the read, so that no read of it is one the case lacks.
 	return strings.Replace(src, `"expect":[{"read":"result","value":"refused","reason":"not_your_turn"}],"why":"w"`, `"same":true,"why":"w"`, 1)
 }
 

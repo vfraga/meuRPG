@@ -343,6 +343,8 @@ func checkPlayScenario(s PlayScenario) error {
 	switch {
 	case s.Same && differ:
 		return errors.New("contrast: same is true but its reads differ")
+	case s.Same && !expectsShare(s.Case.Expect, s.Contrast.Expect):
+		return errors.New("contrast: same is true but it shares no read with the case's")
 	case !s.Same && !differ:
 		return errors.New("contrast: no read differs from the case's and the contrast is not same")
 	}

@@ -1,6 +1,7 @@
 package scenariotest
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 )
@@ -217,19 +218,31 @@ func TestPlayChangeBelongsToTheReadsOfANumberTheActCanChange(t *testing.T) {
 
 func TestPlayBeforeStepsNameTheirStep(t *testing.T) {
 	t.Parallel()
-	tests := []struct{ name, setup, bad, good string }{
-		{"darts outside a combat", outsideSetup(), `{"cast":{"who":"hero","spell":"spell:x","targets":[{"label":"hero","darts":2}]}}`, `{"dawn":{}}`},
+	const dawn = `{"dawn":{}}`
+	tests := []struct{ name, setup, act, bad, good, reason string }{
 		{
-			"concentration with rounds in a combat", goodSetup(),
-			`{"add_effect":{"targets":["hero"],"key":"spell:bless","duration":{"kind":"concentration","rounds":3}}}`, `{"end_turn":{"who":"hero"}}`,
+			"darts outside a combat", outsideSetup(), dawn, `{"cast":{"who":"hero","spell":"spell:x","targets":[{"label":"hero","darts":2}]}}`, dawn,
+			"darts",
 		},
-		{"rest in a combat", goodSetup(), `{"rest":{"kind":"long"}}`, `{"end_turn":{"who":"hero"}}`},
+		{
+			"concentration with rounds in a combat", goodSetup(), "", `{"add_effect":{"targets":["hero"],"key":"spell:bless","duration":{"kind":"concentration","rounds":3}}}`,
+			`{"end_turn":{"who":"hero"}}`, "rounds",
+		},
+		{"rest in a combat", goodSetup(), "", `{"rest":{"kind":"long"}}`, `{"end_turn":{"who":"hero"}}`, "rest"},
+		{"a label not in the setup", goodSetup(), "", `{"end_turn":{"who":"ghost"}}`, `{"end_turn":{"who":"hero"}}`, `names "ghost", which is no label of the setup`},
 	}
 	for _, tc := range tests {
-		src := strings.Replace(playFile(tc.setup, ``), `"act":`, `"before":[`+tc.bad+`,`+tc.good+`],"act":`, 1)
-		_, err := ParsePlay("rule-x", []byte(src))
-		if err == nil || !strings.Contains(err.Error(), "before: step 1: ") {
-			t.Errorf("%s: error %v", tc.name, err)
+		for step, steps := range []string{tc.bad + `,` + tc.good, tc.good + `,` + tc.bad} {
+			src := playFile(tc.setup, ``)
+			if tc.act != "" {
+				src = actFile(tc.setup, tc.act)
+			}
+			src = strings.Replace(src, `"act":`, `"before":[`+steps+`],"act":`, 1)
+			_, err := ParsePlay("rule-x", []byte(src))
+			prefix := fmt.Sprintf("before: step %d: ", step+1)
+			if err == nil || !strings.Contains(err.Error(), prefix) || !strings.Contains(err.Error(), tc.reason) {
+				t.Errorf("%s: error %v, want %q and %q", tc.name, err, prefix, tc.reason)
+			}
 		}
 	}
 }

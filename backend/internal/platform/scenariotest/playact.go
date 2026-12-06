@@ -292,19 +292,6 @@ func (e PlayExpect) key() string {
 	return e.Read + string(sel)
 }
 
-func wantEqual(a, b map[string]json.RawMessage) bool {
-	if len(a) != len(b) {
-		return false
-	}
-	for k, va := range a {
-		vb, ok := b[k]
-		if !ok || !jsonEqual(va, vb) {
-			return false
-		}
-	}
-	return true
-}
-
 // jsonEqual says whether two JSON values decode to the same value: a string is not a number and a list of one
 // text is not a list of two.
 func jsonEqual(a, b []byte) bool {
@@ -315,15 +302,73 @@ func jsonEqual(a, b []byte) bool {
 	return reflect.DeepEqual(x, y)
 }
 
-// expectsDiffer says whether a read both sides list has other wanted values in the contrast. A read only the
-// contrast lists is checked when the contrast plays, and is no difference.
-func expectsDiffer(base, over []PlayExpect) bool {
-	have := map[string]PlayExpect{}
-	for _, e := range base {
-		have[e.key()] = e
+// mergedRead is the wanted fields of every read of one key (the read and its selectors) on one side.
+type mergedRead struct {
+	read string
+	want map[string]json.RawMessage
+}
+
+// mergeExpects merges the wanted fields of the reads that share a key. One read cannot want a field with two
+// values, so a key whose reads do is an error.
+func mergeExpects(list []PlayExpect) (map[string]mergedRead, error) {
+	out := map[string]mergedRead{}
+	for _, e := range list {
+		m, ok := out[e.key()]
+		if !ok {
+			m = mergedRead{read: e.Read, want: map[string]json.RawMessage{}}
+			out[e.key()] = m
+		}
+		for f, v := range e.Want {
+			if old, dup := m.want[f]; dup && !jsonEqual(old, v) {
+				return nil, fmt.Errorf("read %s wants %q with two values", e.key(), f)
+			}
+			m.want[f] = v
+		}
 	}
-	for _, e := range over {
-		if c, ok := have[e.key()]; ok && !wantEqual(c.Want, e.Want) {
+	return out, nil
+}
+
+// otherForms names, for the reads that have one, the field that asks for the read's other form: the read of a
+// thing that is not there (absent) or of a move that is refused.
+var otherForms = map[string]string{"damage": "absent", "zone": "absent", "condition_source": "absent", "move_cost": "refused"}
+
+func wantsForm(want map[string]json.RawMessage, field string) bool {
+	v, ok := want[field]
+	return ok && !jsonEqual(v, []byte("false"))
+}
+
+// readsDiffer says whether two merged reads of one key differ: a field both want has another value, or exactly
+// one of them wants the read's other form. A field only one side wants is no difference.
+func readsDiffer(read string, a, b map[string]json.RawMessage) bool {
+	for f, va := range a {
+		if vb, ok := b[f]; ok && !jsonEqual(va, vb) {
+			return true
+		}
+	}
+	f, ok := otherForms[read]
+	return ok && wantsForm(a, f) != wantsForm(b, f)
+}
+
+// expectsDiffer says whether a read both sides list differs between them, after the reads of one key are merged
+// on each side. A read only one side lists is checked when that side plays, and is no difference. A side that
+// wants one field with two values is refused by validatePlaySide before this runs.
+func expectsDiffer(base, over []PlayExpect) bool {
+	mb, _ := mergeExpects(base)
+	mo, _ := mergeExpects(over)
+	for k, o := range mo {
+		if b, ok := mb[k]; ok && readsDiffer(o.read, b.want, o.want) {
+			return true
+		}
+	}
+	return false
+}
+
+// expectsShare says whether the two sides list at least one read of the same key.
+func expectsShare(base, over []PlayExpect) bool {
+	mb, _ := mergeExpects(base)
+	mo, _ := mergeExpects(over)
+	for k := range mo {
+		if _, ok := mb[k]; ok {
 			return true
 		}
 	}

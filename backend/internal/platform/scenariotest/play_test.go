@@ -219,6 +219,17 @@ func TestPlayRefusesBadInput(t *testing.T) {
 		{"a key repeated in a nested object", strings.Replace(playFile(goodSetup(), ``), `"who":"hero"}}`, `"who":"hero","who":"hero"}}`, 1), "the key \"who\" is repeated"},
 		{"a key repeated in an array of objects", strings.Replace(playFile(goodSetup(), ``), `"label":"foe"`, `"label":"foe","label":"foe"`, 1), "the key \"label\" is repeated"},
 		{"a key repeated in another letter case", actFile(goodSetup(), `{"ready":{"who":"hero","trigger":"t","kind":"spell","spell":"spell:x","slot":{"level":1,"pact":true,"Pact":false}}}`), "is repeated"},
+		{"a key repeated in the folded letter case of a long s", strings.Replace(playFile(goodSetup(), ``), `"label":"foe"`, `"label":"foe","side":"enemy","\u017fide":"enemy"`, 1), "is repeated"},
+		{"two labels that differ in letter case", playFile(strings.Replace(goodSetup(), `"label":"foe"`, `"label":"Hero"`, 1), ``), "differ only in letter case"},
+		{"combat false with surprised and no creatures", playFile(`{"combat":false,"surprised":["hero"],"party":[`+strings.Replace(hero, `,"at":[2,2]`, ``, 1)+`]}`, ``), "need combat true"},
+		{
+			"a roll contrast that adds a field only it wants",
+			withExpects(`{"read":"roll","who":"hero","kind":"attack","outcome":"hit"}`, `{"read":"roll","who":"hero","kind":"attack","outcome":"hit","total":21}`), "no read differs",
+		},
+		{
+			"a read listed twice with one field of two values",
+			withExpects(`{"read":"damage","target":"foe","amount":5},{"read":"damage","target":"foe","amount":6}`, `{"read":"result","value":"refused"}`), "wants \"amount\" with two values",
+		},
 		{"no row", strings.Replace(playFile(goodSetup(), ``), `"row":"rule:x",`, ``, 1), "no row"},
 	}
 	for _, tc := range tests {
@@ -241,6 +252,11 @@ func TestPlaySameNeedsEqualReads(t *testing.T) {
 	bad := strings.Replace(playFile(goodSetup(), ``), `"why":"w"`, `"same":true,"why":"w"`, 1)
 	if _, err := ParsePlay("rule-x", []byte(bad)); err == nil || !strings.Contains(err.Error(), "same is true") {
 		t.Errorf("same with other reads: %v", err)
+	}
+	strangers := withExpects(`{"read":"result","value":"accepted"}`, `{"read":"defeated","who":"foe","value":true}`)
+	strangers = strings.Replace(strangers, `"why":"w"`, `"same":true,"why":"w"`, 1)
+	if _, err := ParsePlay("rule-x", []byte(strangers)); err == nil || !strings.Contains(err.Error(), "shares no read") {
+		t.Errorf("same with no read of the case's: %v", err)
 	}
 }
 
@@ -272,6 +288,44 @@ func TestPlayActInputs(t *testing.T) {
 
 func TestPlayExpectsDiffer(t *testing.T) {
 	t.Parallel()
+	list := func(reads ...string) []PlayExpect {
+		out := make([]PlayExpect, len(reads))
+		for i, r := range reads {
+			if err := json.Unmarshal([]byte(r), &out[i]); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return out
+	}
+	const (
+		hit      = `{"read":"roll","who":"hero","kind":"attack","outcome":"hit"}`
+		hitTotal = `{"read":"roll","who":"hero","kind":"attack","outcome":"hit","total":21}`
+		amount5  = `{"read":"damage","target":"foe","amount":5}`
+		rolled3  = `{"read":"damage","target":"foe","rolled":3}`
+		rolled4  = `{"read":"damage","target":"foe","rolled":4}`
+		absent   = `{"read":"damage","target":"foe","absent":true}`
+		cost     = `{"read":"move_cost","who":"hero","to":[3,2],"cost":5}`
+		refused  = `{"read":"move_cost","who":"hero","to":[3,2],"refused":"wall"}`
+	)
+	forms := []struct {
+		name       string
+		base, over []PlayExpect
+		want       bool
+	}{
+		{"a field only the contrast wants", list(hit), list(hitTotal), false},
+		{"a field only the case wants", list(hitTotal), list(hit), false},
+		{"a read listed twice, the second compared", list(amount5, rolled3), list(rolled4), true},
+		{"a read listed twice, the first compared", list(amount5, rolled3), list(amount5), false},
+		{"a read listed twice on both sides", list(amount5, rolled3), list(rolled3, amount5), false},
+		{"the absent form against another", list(absent), list(rolled4), true},
+		{"the absent form on both", list(absent), list(absent), false},
+		{"the refused form against a cost", list(cost), list(refused), true},
+	}
+	for _, tc := range forms {
+		if got := expectsDiffer(tc.base, tc.over); got != tc.want {
+			t.Errorf("%s: %v, want %v", tc.name, got, tc.want)
+		}
+	}
 	read := func(who, want string) PlayExpect {
 		return PlayExpect{Read: "hit_points", Sel: map[string]any{"who": who}, Want: map[string]json.RawMessage{"value": json.RawMessage(want)}}
 	}
@@ -364,8 +418,8 @@ func TestPlayBeforeStepErrorsNameTheirStep(t *testing.T) {
 	const first = `{"end_turn":{"who":"hero"}}`
 	tests := []struct{ name, step, want string }{
 		{"unknown input", `{"end_turn":{"who":"hero","bogus":1}}`, `before: step 2: end_turn does not take "bogus"`},
-		{"missing input", `{"end_turn":{}}`, `before: step 2: `},
-		{"adjust_hit_points with two", `{"adjust_hit_points":{"who":"hero","damage":1,"heal":1}}`, `before: step 2: `},
+		{"missing input", `{"end_turn":{}}`, `before: step 2: end_turn needs "who"`},
+		{"adjust_hit_points with two", `{"adjust_hit_points":{"who":"hero","damage":1,"heal":1}}`, `before: step 2: adjust_hit_points takes exactly one of damage, heal and set`},
 		{"ready with a pact", `{"ready":{"who":"hero","trigger":"t","kind":"spell","spell":"spell:x","slot":{"level":1,"pact":true}}}`, `before: step 2: ready takes a slot of a level only`},
 	}
 	for _, tc := range tests {
@@ -404,4 +458,10 @@ func TestPlayActRequiresItsInputs(t *testing.T) {
 			t.Errorf("%s names its inputs: %v", act, err)
 		}
 	}
+}
+
+// withExpects swaps the case's reads and the contrast's for the given lists of reads.
+func withExpects(caseReads, contrastReads string) string {
+	src := strings.Replace(playFile(goodSetup(), ``), `"expect":[{"read":"result","value":"refused","reason":"not_your_turn"}]`, `"expect":[`+contrastReads+`]`, 1)
+	return strings.Replace(src, `"expect":[{"read":"result","value":"accepted"}]`, `"expect":[`+caseReads+`]`, 1)
 }

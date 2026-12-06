@@ -200,6 +200,9 @@ func refuseRepeatedKeys(raw []byte) error {
 	}
 }
 
+// foldKey folds letter case the way the decoder matches a key, so that "ſ" and "s" are one letter.
+func foldKey(s string) string { return strings.ToLower(strings.ToUpper(s)) }
+
 // stepJSON takes one token of the walk: it opens or closes a frame, or notes a key or a value.
 func stepJSON(stack []*jsonFrame, tok json.Token) ([]*jsonFrame, error) {
 	var top *jsonFrame
@@ -210,7 +213,7 @@ func stepJSON(stack []*jsonFrame, tok json.Token) ([]*jsonFrame, error) {
 		return stack[:len(stack)-1], nil
 	}
 	if s, ok := tok.(string); ok && top != nil && top.keys != nil && top.expectKey {
-		folded := strings.ToLower(s)
+		folded := foldKey(s)
 		if top.keys[folded] {
 			return stack, fmt.Errorf("the key %q is repeated in an object (a key matches without its letter case)", s)
 		}
