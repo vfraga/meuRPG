@@ -5,6 +5,8 @@ package scenariotest
 // is missing or misspelled never becomes a default answer or a wanted field.
 
 import (
+	"encoding/json"
+	"errors"
 	"fmt"
 	"regexp"
 	"slices"
@@ -116,6 +118,9 @@ func checkReadSpec(e PlayExpect) error {
 			return fmt.Errorf("read %s does not answer %q (it answers %s)", e.Read, k, strings.Join(spec.answers, ", "))
 		}
 	}
+	if err := checkWantedForms(e); err != nil {
+		return err
+	}
 	sels := spec.sels
 	if e.Read == "creature" {
 		sels = creatureSelectors(e, sels)
@@ -129,6 +134,57 @@ func checkReadSpec(e PlayExpect) error {
 		if err := checkSelector(e, s); err != nil {
 			return err
 		}
+	}
+	return nil
+}
+
+// checkWantedForms fails on a wanted field the read's form never answers or gives a value the field cannot
+// have: a result read wants `value` and takes `reason` only beside "refused"; a damage read takes `amount`
+// only without a type and the step fields only with one; `absent` takes only true, and `refused` of move_cost
+// a text that is not empty.
+func checkWantedForms(e PlayExpect) error {
+	if err := checkResultForm(e); err != nil {
+		return err
+	}
+	if err := checkDamageForm(e); err != nil {
+		return err
+	}
+	if v, ok := e.Want["absent"]; ok && !jsonEqual(v, []byte("true")) {
+		return fmt.Errorf("read %s: absent takes only true", e.Read)
+	}
+	if v, ok := e.Want["refused"]; ok && e.Read == "move_cost" {
+		var s string
+		if json.Unmarshal(v, &s) != nil || s == "" {
+			return errors.New("read move_cost: refused takes a text that is not empty")
+		}
+	}
+	return nil
+}
+
+// checkDamageForm fails on a damage read that wants `amount` with a type or a step field without one.
+func checkDamageForm(e PlayExpect) error {
+	if e.Read != "damage" {
+		return nil
+	}
+	_, typed := e.Sel["type"]
+	for _, f := range []string{"amount", "flat", "step", "before", "after", "absent"} {
+		if _, ok := e.Want[f]; ok && typed != (f != "amount") {
+			return fmt.Errorf("read damage %s a type: it does not answer %q", map[bool]string{true: "with", false: "without"}[typed], f)
+		}
+	}
+	return nil
+}
+
+func checkResultForm(e PlayExpect) error {
+	if e.Read != "result" {
+		return nil
+	}
+	v, ok := e.Want["value"]
+	if !ok {
+		return errors.New("read result wants value: reason only comes beside it")
+	}
+	if _, has := e.Want["reason"]; has && !jsonEqual(v, []byte(`"refused"`)) {
+		return errors.New(`read result takes reason only beside "value": "refused"`)
 	}
 	return nil
 }

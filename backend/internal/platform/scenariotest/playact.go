@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"reflect"
 	"regexp"
 	"slices"
@@ -287,8 +288,18 @@ func (e *PlayExpect) UnmarshalJSON(data []byte) error {
 }
 
 // key identifies the read and its selectors, to match an expect of the contrast with the case's.
+// A read the runner reads with an unnamed index as 0 (roll, but not an initiative roll, which takes no index,
+// and armor_class) has the same key with "index": 0.
 func (e PlayExpect) key() string {
-	sel, _ := json.Marshal(e.Sel)
+	sels := e.Sel
+	if _, has := sels["index"]; !has && (e.Read == "armor_class" || (e.Read == "roll" && sels["kind"] != "initiative")) {
+		sels = maps.Clone(sels)
+		if sels == nil {
+			sels = map[string]any{}
+		}
+		sels["index"] = float64(0)
+	}
+	sel, _ := json.Marshal(sels)
 	return e.Read + string(sel)
 }
 
@@ -363,16 +374,27 @@ func expectsDiffer(base, over []PlayExpect) bool {
 	return false
 }
 
-// expectsShare says whether the two sides list at least one read of the same key.
+// expectsShare says whether the two sides list a read of the same key on which both want a common field, or
+// both want the read's other form.
 func expectsShare(base, over []PlayExpect) bool {
 	mb, _ := mergeExpects(base)
 	mo, _ := mergeExpects(over)
-	for k := range mo {
-		if _, ok := mb[k]; ok {
+	for k, o := range mo {
+		if b, ok := mb[k]; ok && readsOverlap(o.read, b.want, o.want) {
 			return true
 		}
 	}
 	return false
+}
+
+func readsOverlap(read string, a, b map[string]json.RawMessage) bool {
+	for f := range a {
+		if _, ok := b[f]; ok {
+			return true
+		}
+	}
+	f, ok := otherForms[read]
+	return ok && wantsForm(a, f) && wantsForm(b, f)
 }
 
 // checkActLabels fails on a step that has no act or names a label the setup does not have; the error names the step from 1.

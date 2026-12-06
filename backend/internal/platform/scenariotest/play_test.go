@@ -230,6 +230,22 @@ func TestPlayRefusesBadInput(t *testing.T) {
 			"a read listed twice with one field of two values",
 			withExpects(`{"read":"damage","target":"foe","amount":5},{"read":"damage","target":"foe","amount":6}`, `{"read":"result","value":"refused"}`), "wants \"amount\" with two values",
 		},
+		{"result reason without value", withExpects(`{"read":"result","value":"accepted"}`, `{"read":"result","reason":"x"}`), "wants value"},
+		{"result reason beside accepted", withExpects(`{"read":"result","value":"accepted"}`, `{"read":"result","value":"accepted","reason":"x"}`), "only beside"},
+		{"same contrast with a result reason and no value", strings.Replace(withExpects(`{"read":"result","value":"accepted"}`, `{"read":"result","reason":"not_your_turn"}`), `"why":"w"`, `"same":true,"why":"w"`, 1), "wants value"},
+		{
+			"an unnamed index and index 0 on one side",
+			withExpects(`{"read":"roll","who":"hero","kind":"attack","outcome":"hit"},{"read":"roll","who":"hero","kind":"attack","index":0,"outcome":"miss"}`, `{"read":"result","value":"refused"}`), "two values",
+		},
+		{"absent without a type is no damage field", withExpects(`{"read":"damage","target":"foe","absent":true}`, `{"read":"result","value":"refused"}`), `does not answer "absent"`},
+		{"amount with a type", withExpects(`{"read":"damage","target":"foe","type":"damage-type:fire","amount":5}`, `{"read":"result","value":"refused"}`), `does not answer "amount"`},
+		{"absent null", withExpects(`{"read":"damage","target":"foe","type":"damage-type:fire","absent":null}`, `{"read":"result","value":"refused"}`), "absent takes only true"},
+		{"absent false", withExpects(`{"read":"zone","spell":"spell:x","absent":false}`, `{"read":"result","value":"refused"}`), "absent takes only true"},
+		{"refused null", withExpects(`{"read":"move_cost","who":"hero","to":[3,2],"refused":null}`, `{"read":"result","value":"refused"}`), "refused takes a text"},
+		{
+			"a same contrast sharing a read but no field",
+			strings.Replace(withExpects(`{"read":"roll","who":"hero","kind":"attack","outcome":"hit"}`, `{"read":"roll","who":"hero","kind":"attack","total":21}`), `"why":"w"`, `"same":true,"why":"w"`, 1), "shares no read",
+		},
 		{"no row", strings.Replace(playFile(goodSetup(), ``), `"row":"rule:x",`, ``, 1), "no row"},
 	}
 	for _, tc := range tests {
@@ -252,6 +268,11 @@ func TestPlaySameNeedsEqualReads(t *testing.T) {
 	bad := strings.Replace(playFile(goodSetup(), ``), `"why":"w"`, `"same":true,"why":"w"`, 1)
 	if _, err := ParsePlay("rule-x", []byte(bad)); err == nil || !strings.Contains(err.Error(), "same is true") {
 		t.Errorf("same with other reads: %v", err)
+	}
+	onlyAbsent := `{"read":"damage","target":"foe","type":"damage-type:fire","absent":true}`
+	shared := strings.Replace(withExpects(onlyAbsent, onlyAbsent), `"why":"w"`, `"same":true,"why":"w"`, 1)
+	if _, err := ParsePlay("rule-x", []byte(shared)); err != nil {
+		t.Errorf("a same contrast sharing only the absent form: %v", err)
 	}
 	strangers := withExpects(`{"read":"result","value":"accepted"}`, `{"read":"defeated","who":"foe","value":true}`)
 	strangers = strings.Replace(strangers, `"why":"w"`, `"same":true,"why":"w"`, 1)
@@ -303,7 +324,13 @@ func TestPlayExpectsDiffer(t *testing.T) {
 		amount5  = `{"read":"damage","target":"foe","amount":5}`
 		rolled3  = `{"read":"damage","target":"foe","rolled":3}`
 		rolled4  = `{"read":"damage","target":"foe","rolled":4}`
-		absent   = `{"read":"damage","target":"foe","absent":true}`
+		rolledF  = `{"read":"damage","target":"foe","type":"damage-type:fire","rolled":4}`
+		absent   = `{"read":"damage","target":"foe","type":"damage-type:fire","absent":true}`
+		amount6  = `{"read":"damage","target":"foe","amount":6}`
+		rollOne  = `{"read":"roll","who":"hero","kind":"attack","outcome":"hit"}`
+		initOne  = `{"read":"roll","who":"hero","kind":"initiative","total":5}`
+		initZero = `{"read":"roll","who":"hero","kind":"initiative","index":0,"total":6}`
+		rollZero = `{"read":"roll","who":"hero","kind":"attack","index":0,"outcome":"miss"}`
 		cost     = `{"read":"move_cost","who":"hero","to":[3,2],"cost":5}`
 		refused  = `{"read":"move_cost","who":"hero","to":[3,2],"refused":"wall"}`
 	)
@@ -317,7 +344,10 @@ func TestPlayExpectsDiffer(t *testing.T) {
 		{"a read listed twice, the second compared", list(amount5, rolled3), list(rolled4), true},
 		{"a read listed twice, the first compared", list(amount5, rolled3), list(amount5), false},
 		{"a read listed twice on both sides", list(amount5, rolled3), list(rolled3, amount5), false},
-		{"the absent form against another", list(absent), list(rolled4), true},
+		{"the absent form against another", list(absent), list(rolledF), true},
+		{"a read listed twice, the first differs", list(amount5, rolled3), list(amount6), true},
+		{"an unnamed index against index 0", list(rollOne), list(rollZero), true},
+		{"an unnamed index against index 0 on an initiative roll", list(initOne), list(initZero), false},
 		{"the absent form on both", list(absent), list(absent), false},
 		{"the refused form against a cost", list(cost), list(refused), true},
 	}
