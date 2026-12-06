@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -339,6 +340,9 @@ func checkPlayScenario(s PlayScenario) error {
 	if playedEqual(s.Case, s.Contrast) {
 		return errors.New("contrast: the contrast changes nothing of the case's setup, before, act and dice: it plays the case again")
 	}
+	if err := checkZoneOwners(s.Case.Expect, s.Contrast.Expect); err != nil {
+		return fmt.Errorf("contrast: %w", err)
+	}
 	differ := expectsDiffer(s.Case.Expect, s.Contrast.Expect)
 	switch {
 	case s.Same && differ:
@@ -347,6 +351,37 @@ func checkPlayScenario(s PlayScenario) error {
 		return errors.New("contrast: same is true but it shares no read with the case's")
 	case !s.Same && !differ:
 		return errors.New("contrast: no read differs from the case's and the contrast is not same")
+	}
+	return nil
+}
+
+// zoneOwnerNaming lists, for each spell a zone read names, whether the reads of it name an owner.
+func zoneOwnerNaming(list []PlayExpect) map[string]map[bool]bool {
+	out := map[string]map[bool]bool{}
+	for _, e := range list {
+		if e.Read != "zone" {
+			continue
+		}
+		spell, _ := e.Sel["spell"].(string)
+		_, named := e.Sel["owner"]
+		if out[spell] == nil {
+			out[spell] = map[bool]bool{}
+		}
+		out[spell][named] = true
+	}
+	return out
+}
+
+// checkZoneOwners fails when the zone reads of one spell name an owner on one side and not on the other (a side
+// reading the spell with and without an owner needs both kinds on the other side too): an
+// unnamed owner reads the one zone of the spell, so the two reads would never be compared. Two named owners are
+// two zones and stay allowed.
+func checkZoneOwners(caseReads, contrastReads []PlayExpect) error {
+	c, k := zoneOwnerNaming(caseReads), zoneOwnerNaming(contrastReads)
+	for _, spell := range sortedKeys(c) {
+		if other, ok := k[spell]; ok && !maps.Equal(c[spell], other) {
+			return fmt.Errorf("the zone reads of %s name an owner on both sides or on neither", spell)
+		}
 	}
 	return nil
 }

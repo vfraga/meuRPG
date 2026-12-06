@@ -289,7 +289,8 @@ func (e *PlayExpect) UnmarshalJSON(data []byte) error {
 
 // key identifies the read and its selectors, to match an expect of the contrast with the case's.
 // A read the runner reads with an unnamed index as 0 (roll and armor_class) has the same key with "index": 0, and
-// a named index is written as the whole number it stands for, so that -0, 0 and 0.0 are one read.
+// every number of a selector (an index, the columns and rows of a square) is written as the whole number it
+// stands for, so that -0, 0 and 0.0 are one read.
 func (e PlayExpect) key() string {
 	sels := maps.Clone(e.Sel)
 	if sels == nil {
@@ -298,11 +299,26 @@ func (e PlayExpect) key() string {
 	if _, has := sels["index"]; !has && (e.Read == "armor_class" || e.Read == "roll") {
 		sels["index"] = float64(0)
 	}
-	if f, ok := sels["index"].(float64); ok {
-		sels["index"] = float64(int(f))
+	for k, v := range sels {
+		sels[k] = wholeNumbers(v)
 	}
 	sel, _ := json.Marshal(sels)
 	return e.Read + string(sel)
+}
+
+// wholeNumbers writes every number of a selector value, or of a list of them, as the whole number it stands for.
+func wholeNumbers(v any) any {
+	switch x := v.(type) {
+	case float64:
+		return float64(int(x))
+	case []any:
+		out := make([]any, len(x))
+		for i, e := range x {
+			out[i] = wholeNumbers(e)
+		}
+		return out
+	}
+	return v
 }
 
 // jsonEqual says whether two JSON values decode to the same value: a string is not a number and a list of one
@@ -432,6 +448,28 @@ func checkExpectLabels(expects []PlayExpect, known map[string]bool) error {
 		for _, k := range labelSelectors {
 			if l, ok := e.Sel[k].(string); ok && !known[l] {
 				return fmt.Errorf("read %s names %q, which is no label of the setup", e.Read, l)
+			}
+		}
+	}
+	return nil
+}
+
+// checkExpectSquares fails on a read whose at or to square lies outside the map of the side. A side with no map
+// has no grid to check against, and the runner fails a square read there.
+func checkExpectSquares(expects []PlayExpect, m *PlayMap) error {
+	if m == nil {
+		return nil
+	}
+	for _, e := range expects {
+		for _, k := range []string{"at", "to"} {
+			sq, ok := e.Sel[k].([]any)
+			if !ok || len(sq) != 2 {
+				continue
+			}
+			col, _ := sq[0].(float64)
+			row, _ := sq[1].(float64)
+			if err := m.inGrid("read "+e.Read+" "+k, [2]int{int(col), int(row)}); err != nil {
+				return err
 			}
 		}
 	}

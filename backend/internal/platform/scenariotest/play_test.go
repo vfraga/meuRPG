@@ -247,6 +247,19 @@ func TestPlayRefusesBadInput(t *testing.T) {
 		{"a field a death save never answers", withExpects(`{"read":"roll","who":"hero","kind":"death_save","mode":"normal"}`, `{"read":"result","value":"refused"}`), `does not answer "mode"`},
 		{"an untyped damage read wanting step", withExpects(`{"read":"damage","target":"foe","step":"resistance"}`, `{"read":"result","value":"refused"}`), `does not answer "step"`},
 		{"an untyped damage read wanting flat", withExpects(`{"read":"damage","target":"foe","flat":2}`, `{"read":"result","value":"refused"}`), `does not answer "flat"`},
+		{"an untyped damage read wanting before", withExpects(`{"read":"damage","target":"foe","before":10}`, `{"read":"result","value":"refused"}`), `does not answer "before"`},
+		{"an untyped damage read wanting after", withExpects(`{"read":"damage","target":"foe","after":5}`, `{"read":"result","value":"refused"}`), `does not answer "after"`},
+		{"index a half", withExpects(`{"read":"roll","who":"hero","kind":"attack","index":0.5,"outcome":"hit"}`, `{"read":"result","value":"refused"}`), "index is a whole number"},
+		{"terrain at the column past the grid", withExpects(`{"read":"terrain","at":[20,0],"wall":true},{"read":"result","value":"accepted"}`, `{"read":"result","value":"refused"}`), "outside the 20 by 10 grid"},
+		{"move_cost to the row past the grid", withExpects(`{"read":"move_cost","who":"hero","to":[0,10],"cost":5},{"read":"result","value":"accepted"}`, `{"read":"result","value":"refused"}`), "outside the 20 by 10 grid"},
+		{
+			"a zone owner named by the contrast only",
+			withExpects(`{"read":"zone","spell":"spell:x","shape":"sphere"},{"read":"result","value":"accepted"}`, `{"read":"zone","spell":"spell:x","owner":"foe","shape":"cube"},{"read":"result","value":"refused"}`), "an owner on both sides or on neither",
+		},
+		{
+			"a zone without an owner read by the case only",
+			withExpects(`{"read":"zone","spell":"spell:x","shape":"sphere"},{"read":"zone","spell":"spell:x","owner":"foe","shape":"sphere"},{"read":"result","value":"accepted"}`, `{"read":"zone","spell":"spell:x","owner":"foe","shape":"cube"},{"read":"result","value":"refused"}`), "an owner on both sides or on neither",
+		},
 		{"refused empty", withExpects(`{"read":"move_cost","who":"hero","to":[3,2],"refused":""}`, `{"read":"result","value":"refused"}`), "refused takes a text"},
 		{"absent without a type is no damage field", withExpects(`{"read":"damage","target":"foe","absent":true}`, `{"read":"result","value":"refused"}`), `does not answer "absent"`},
 		{"amount with a type", withExpects(`{"read":"damage","target":"foe","type":"damage-type:fire","amount":5}`, `{"read":"result","value":"refused"}`), `does not answer "amount"`},
@@ -345,6 +358,8 @@ func TestPlayExpectsDiffer(t *testing.T) {
 		rollZero = `{"read":"roll","who":"hero","kind":"attack","index":0,"outcome":"miss"}`
 		cost     = `{"read":"move_cost","who":"hero","to":[3,2],"cost":5}`
 		refused  = `{"read":"move_cost","who":"hero","to":[3,2],"refused":"wall"}`
+		costZero = `{"read":"move_cost","who":"hero","to":[0,2],"cost":5}`
+		costNegZ = `{"read":"move_cost","who":"hero","to":[-0,2],"cost":10}`
 	)
 	forms := []struct {
 		name       string
@@ -363,6 +378,7 @@ func TestPlayExpectsDiffer(t *testing.T) {
 		{"an unnamed armor class index against index 0", list(acOne), list(acZero), true},
 		{"the absent form on both", list(absent), list(absent), false},
 		{"the refused form against a cost", list(cost), list(refused), true},
+		{"a square of 0 against a square of -0", list(costZero), list(costNegZ), true},
 	}
 	for _, tc := range forms {
 		if got := expectsDiffer(tc.base, tc.over); got != tc.want {
@@ -507,4 +523,40 @@ func TestPlayActRequiresItsInputs(t *testing.T) {
 func withExpects(caseReads, contrastReads string) string {
 	src := strings.Replace(playFile(goodSetup(), ``), `"expect":[{"read":"result","value":"refused","reason":"not_your_turn"}]`, `"expect":[`+contrastReads+`]`, 1)
 	return strings.Replace(src, `"expect":[{"read":"result","value":"accepted"}]`, `"expect":[`+caseReads+`]`, 1)
+}
+
+// TestPlayRollKindsAnswerTheirFieldsOnly checks every kind of roll against every field a roll read can want: the
+// fields rollAnswers lists for the kind parse, every other field is refused.
+func TestPlayRollKindsAnswerTheirFieldsOnly(t *testing.T) {
+	t.Parallel()
+	kinds := []string{"attack", "saving_throw", "ability_check", "initiative", "death_save"}
+	fields := []string{"faces", "modifier", "total", "mode", "outcome", "dc", "successes", "failures"}
+	if !slices.Equal(fields, rollFields) {
+		t.Fatalf("the test tries %v, a roll read takes %v", fields, rollFields)
+	}
+	if len(rollAnswers) != len(kinds) {
+		t.Fatalf("rollAnswers has %d kinds, the test %d", len(rollAnswers), len(kinds))
+	}
+	for _, kind := range kinds {
+		for _, f := range fields {
+			checkRollPair(t, kind, f, slices.Contains(rollAnswers[kind], f))
+		}
+		for _, f := range rollAnswers[kind] {
+			if !slices.Contains(fields, f) {
+				t.Errorf("%s answers %s, which the test does not try", kind, f)
+			}
+		}
+	}
+}
+
+func checkRollPair(t *testing.T, kind, field string, listed bool) {
+	t.Helper()
+	var e PlayExpect
+	err := json.Unmarshal([]byte(`{"read":"roll","who":"hero","kind":"`+kind+`","`+field+`":1}`), &e)
+	switch {
+	case listed && err != nil:
+		t.Errorf("%s %s: %v, want it parsed", kind, field, err)
+	case !listed && (err == nil || !strings.Contains(err.Error(), "does not answer")):
+		t.Errorf("%s %s: %v, want it refused", kind, field, err)
+	}
 }
