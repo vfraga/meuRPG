@@ -237,6 +237,17 @@ func TestPlayRefusesBadInput(t *testing.T) {
 			"an unnamed index and index 0 on one side",
 			withExpects(`{"read":"roll","who":"hero","kind":"attack","outcome":"hit"},{"read":"roll","who":"hero","kind":"attack","index":0,"outcome":"miss"}`, `{"read":"result","value":"refused"}`), "two values",
 		},
+		{"index null", withExpects(`{"read":"roll","who":"hero","kind":"attack","index":null,"outcome":"hit"}`, `{"read":"result","value":"refused"}`), "index is a whole number"},
+		{"index a string", withExpects(`{"read":"roll","who":"hero","kind":"attack","index":"0","outcome":"hit"}`, `{"read":"result","value":"refused"}`), "index is a whole number"},
+		{"index on an initiative roll", withExpects(`{"read":"roll","who":"hero","kind":"initiative","index":0,"modifier":1}`, `{"read":"result","value":"refused"}`), "takes no index"},
+		{"a field an attack roll never answers", withExpects(`{"read":"roll","who":"hero","kind":"attack","dc":15}`, `{"read":"result","value":"refused"}`), `does not answer "dc"`},
+		{"a field a saving throw never answers", withExpects(`{"read":"roll","who":"hero","kind":"saving_throw","successes":1}`, `{"read":"result","value":"refused"}`), `does not answer "successes"`},
+		{"a field an ability check never answers", withExpects(`{"read":"roll","who":"hero","kind":"ability_check","outcome":"hit"}`, `{"read":"result","value":"refused"}`), `does not answer "outcome"`},
+		{"a field an initiative roll never answers", withExpects(`{"read":"roll","who":"hero","kind":"initiative","total":5}`, `{"read":"result","value":"refused"}`), `does not answer "total"`},
+		{"a field a death save never answers", withExpects(`{"read":"roll","who":"hero","kind":"death_save","mode":"normal"}`, `{"read":"result","value":"refused"}`), `does not answer "mode"`},
+		{"an untyped damage read wanting step", withExpects(`{"read":"damage","target":"foe","step":"resistance"}`, `{"read":"result","value":"refused"}`), `does not answer "step"`},
+		{"an untyped damage read wanting flat", withExpects(`{"read":"damage","target":"foe","flat":2}`, `{"read":"result","value":"refused"}`), `does not answer "flat"`},
+		{"refused empty", withExpects(`{"read":"move_cost","who":"hero","to":[3,2],"refused":""}`, `{"read":"result","value":"refused"}`), "refused takes a text"},
 		{"absent without a type is no damage field", withExpects(`{"read":"damage","target":"foe","absent":true}`, `{"read":"result","value":"refused"}`), `does not answer "absent"`},
 		{"amount with a type", withExpects(`{"read":"damage","target":"foe","type":"damage-type:fire","amount":5}`, `{"read":"result","value":"refused"}`), `does not answer "amount"`},
 		{"absent null", withExpects(`{"read":"damage","target":"foe","type":"damage-type:fire","absent":null}`, `{"read":"result","value":"refused"}`), "absent takes only true"},
@@ -328,8 +339,9 @@ func TestPlayExpectsDiffer(t *testing.T) {
 		absent   = `{"read":"damage","target":"foe","type":"damage-type:fire","absent":true}`
 		amount6  = `{"read":"damage","target":"foe","amount":6}`
 		rollOne  = `{"read":"roll","who":"hero","kind":"attack","outcome":"hit"}`
-		initOne  = `{"read":"roll","who":"hero","kind":"initiative","total":5}`
-		initZero = `{"read":"roll","who":"hero","kind":"initiative","index":0,"total":6}`
+		rollNegZ = `{"read":"roll","who":"hero","kind":"attack","index":-0,"outcome":"miss"}`
+		acOne    = `{"read":"armor_class","who":"hero","which":"compared","value":12}`
+		acZero   = `{"read":"armor_class","who":"hero","which":"compared","index":0,"value":13}`
 		rollZero = `{"read":"roll","who":"hero","kind":"attack","index":0,"outcome":"miss"}`
 		cost     = `{"read":"move_cost","who":"hero","to":[3,2],"cost":5}`
 		refused  = `{"read":"move_cost","who":"hero","to":[3,2],"refused":"wall"}`
@@ -347,7 +359,8 @@ func TestPlayExpectsDiffer(t *testing.T) {
 		{"the absent form against another", list(absent), list(rolledF), true},
 		{"a read listed twice, the first differs", list(amount5, rolled3), list(amount6), true},
 		{"an unnamed index against index 0", list(rollOne), list(rollZero), true},
-		{"an unnamed index against index 0 on an initiative roll", list(initOne), list(initZero), false},
+		{"an unnamed index against index -0", list(rollOne), list(rollNegZ), true},
+		{"an unnamed armor class index against index 0", list(acOne), list(acZero), true},
 		{"the absent form on both", list(absent), list(absent), false},
 		{"the refused form against a cost", list(cost), list(refused), true},
 	}

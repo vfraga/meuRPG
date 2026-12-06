@@ -61,6 +61,16 @@ var (
 	rollFields  = []string{"faces", "modifier", "total", "mode", "outcome", "dc", "successes", "failures"}
 )
 
+// rollAnswers are the fields a roll read of each kind answers, as the runner reads them: an initiative roll
+// answers its modifier only, and an ability check has no outcome.
+var rollAnswers = map[string][]string{
+	"attack":        {"faces", "modifier", "total", "mode", "outcome"},
+	"saving_throw":  {"faces", "modifier", "total", "mode", "outcome", "dc"},
+	"ability_check": {"faces", "modifier", "total", "mode"},
+	"initiative":    {"modifier"},
+	"death_save":    {"faces", "modifier", "total", "outcome", "successes", "failures"},
+}
+
 // playReadSpecs holds every read of playReads.
 var playReadSpecs = map[string]readSpec{
 	"result":           {nil, []string{"value", "reason"}},
@@ -140,13 +150,17 @@ func checkReadSpec(e PlayExpect) error {
 
 // checkWantedForms fails on a wanted field the read's form never answers or gives a value the field cannot
 // have: a result read wants `value` and takes `reason` only beside "refused"; a damage read takes `amount`
-// only without a type and the step fields only with one; `absent` takes only true, and `refused` of move_cost
-// a text that is not empty.
+// only without a type and the step fields only with one; a roll read wants only the fields its kind answers
+// and an initiative roll takes no index; `absent` takes only true, and `refused` of move_cost a text that is not
+// empty.
 func checkWantedForms(e PlayExpect) error {
 	if err := checkResultForm(e); err != nil {
 		return err
 	}
 	if err := checkDamageForm(e); err != nil {
+		return err
+	}
+	if err := checkRollForm(e); err != nil {
 		return err
 	}
 	if v, ok := e.Want["absent"]; ok && !jsonEqual(v, []byte("true")) {
@@ -170,6 +184,28 @@ func checkDamageForm(e PlayExpect) error {
 	for _, f := range []string{"amount", "flat", "step", "before", "after", "absent"} {
 		if _, ok := e.Want[f]; ok && typed != (f != "amount") {
 			return fmt.Errorf("read damage %s a type: it does not answer %q", map[bool]string{true: "with", false: "without"}[typed], f)
+		}
+	}
+	return nil
+}
+
+// checkRollForm fails on a roll read of an initiative roll that names an index, and on a wanted field the kind of
+// roll never answers (rollAnswers).
+func checkRollForm(e PlayExpect) error {
+	if e.Read != "roll" {
+		return nil
+	}
+	kind, _ := e.Sel["kind"].(string)
+	answers, ok := rollAnswers[kind]
+	if !ok {
+		return nil
+	}
+	if _, has := e.Sel["index"]; has && kind == "initiative" {
+		return errors.New("read roll of kind initiative takes no index")
+	}
+	for _, k := range sortedKeys(e.Want) {
+		if !slices.Contains(answers, k) {
+			return fmt.Errorf("read roll of kind %s does not answer %q (it answers %s)", kind, k, strings.Join(answers, ", "))
 		}
 	}
 	return nil
