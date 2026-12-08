@@ -50,8 +50,11 @@ type senseCorridor struct {
 	// door is a square between the caster and the pit; offLine and onLine are squares for one more wall, off the
 	// line from the caster to the pit and on it.
 	door, offLine, onLine grid.Square
-	// areaWall is a square on the row of the pit, two squares before the 3 x 3 block that a pit of area 3 would cover.
+	// areaWall is a square on the row of the pit, next to the 3 x 3 block that a pit of area 3 would cover and two squares before its point.
 	areaWall grid.Square
+	// oldest, nearest and farthest are the squares of the three traps of the many-traps world of the caster's whole reads: they share no square
+	// with the pit, and differ from it in distance, direction and area.
+	oldest, nearest, farthest grid.Square
 	// edge is the column of the 120 ft limit on the caster's row: a trap point on it is exactly 120 ft away.
 	edge int
 }
@@ -62,12 +65,14 @@ var (
 	wideCorridor = senseCorridor{
 		g: grid.Grid{Columns: 60, Rows: 16}, caster: sqAt(20, 8), pit: sqAt(28, 8), pit2: sqAt(24, 10), wall: sqAt(14, 8), statue: sqAt(8, 8),
 		needle: sqAt(50, 8), hasNeedle: true, disarmed: sqAt(20, 2), door: sqAt(24, 8), offLine: sqAt(24, 12), onLine: sqAt(24, 8), areaWall: sqAt(26, 8), edge: 44,
+		oldest: sqAt(20, 3), nearest: sqAt(23, 9), farthest: sqAt(4, 12),
 	}
 	// caveCorridor is the cave's map (24 x 16 squares): row 7 is open from column 0 to 18 in the combat's own terrain. The caster at (1, 7),
 	// the pit at (9, 7) (40 ft), the second pit at (5, 7) (20 ft), the wall at (11, 7) and the statue at (13, 7) (60 ft), the disarmed trap at (1, 1) (30 ft).
 	caveCorridor = senseCorridor{
 		g: caveGridSize, caster: sqAt(1, 7), pit: sqAt(9, 7), pit2: sqAt(5, 7), wall: sqAt(11, 7), statue: sqAt(13, 7), disarmed: sqAt(1, 1),
 		offLine: sqAt(2, 5), onLine: sqAt(2, 7),
+		oldest: sqAt(6, 11), nearest: sqAt(3, 9), farthest: sqAt(9, 11),
 	}
 )
 
@@ -909,27 +914,42 @@ func TestST1485_CombatTheCasterSensesThePresenceAndTheNature(t *testing.T) {
 }
 
 // TestST1485_CombatAFogCloudOnTheLineBlocksIt: in a combat the clouds the fog treats as blocking block the line. Toren, a player, casts
-// Fog Cloud at (5, 9), open floor of the cave (rubble), so that his point is taken as asked (a player's point that a wall hides comes
-// into being on the near side). The sphere is the squares within 4 of it, and lies across the row between Silvia (1, 7) and the pit
-// (9, 7), covering (2..8, 7) and neither end; the test asserts it from the map's zones before Silvia casts, so a cloud that lands
-// elsewhere is a failed setup, not a verdict. Silvia's cast then senses nothing. The contrast row has no cloud and senses the pit.
+// Fog Cloud on open floor of the cave (so that his point is taken as asked: a player's point that a wall hides comes into being on the
+// near side). The sphere is the squares within 4 of it. On the line it is at (5, 9): it covers (2..8, 7) and neither end of the line from
+// Silvia (1, 7) to the pit (9, 7), and Silvia's cast senses nothing. Off the line it is at (9, 12): it covers (9, 8) at most of row 8 and
+// nothing of row 7 between the ends, and the pit is sensed (a fix that answers "none" whenever there is a cloud fails). The contrast row
+// has no cloud. The test asserts each cloud from the map's zones before Silvia casts, so a cloud that lands elsewhere is a failed setup.
 func TestST1485_CombatAFogCloudOnTheLineBlocksIt(t *testing.T) {
 	t.Parallel()
-	for name, cloud := range map[string]bool{"no cloud (a contrast)": false, "a cloud on the line": true} {
+	for name, tc := range map[string]struct {
+		cloud    bool
+		at       *playv1.SpellOrigin
+		onTheRow bool
+	}{
+		"no cloud (a contrast)": {false, nil, false},
+		"a cloud on the line":   {true, at(5, 9), true},
+		"a cloud off the line":  {true, at(9, 12), false},
+	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			r, e, ts := senseFight(t)
-			if cloud {
+			if tc.cloud {
 				r.passTo(t, e, "Toren")
-				r.mustCastArea(t, r.caio, "Toren", fogCloudKey, slotOfLevel(1), at(5, 9), nil)
+				r.mustCastArea(t, r.caio, "Toren", fogCloudKey, slotOfLevel(1), tc.at, nil)
 				zs := zonesOf(r.get(t, r.master), fogCloudKey)
-				if len(zs) != 1 || !zoneHas(zs[0], 5, 7) || !zoneHas(zs[0], 3, 7) || !zoneHas(zs[0], 7, 7) || zoneHas(zs[0], 1, 7) || zoneHas(zs[0], 9, 7) {
-					t.Fatalf("setup: the cloud = %v, want one zone across (3..7, 7) and holding neither (1, 7) nor (9, 7)", zs)
+				if len(zs) != 1 || !zoneHas(zs[0], tc.at.GetCol(), tc.at.GetRow()) {
+					t.Fatalf("setup: the cloud = %v, want one zone holding %v", zs, tc.at)
+				}
+				for col := int32(1); col <= 9; col++ {
+					inside := zoneHas(zs[0], col, 7)
+					if inside != (tc.onTheRow && col >= 2 && col <= 8) {
+						t.Fatalf("setup: (%d, 7) inside the cloud = %v, want %v", col, inside, tc.onTheRow && col >= 2 && col <= 8)
+					}
 				}
 				r.passTo(t, e, "Silvia")
 			}
 			read := combatRead(t, r.castInCombat(t, r.ana, e).GetCast())
-			if cloud {
+			if tc.onTheRow {
 				read.wantSense(t, name, false, nil)
 				return
 			}
@@ -1063,6 +1083,31 @@ func TestST1485_OutsideTheLineToASquareOfTheAreaIsEnough(t *testing.T) {
 	}
 }
 
+// onePitWorld is the world of one trap: the pit, on the corridor's pit square, of area 1 and find DC 15, which is the oldest, the nearest and
+// the farthest trap in sight.
+func onePitWorld(t *testing.T) func(r *senseRig) {
+	t.Helper()
+	return func(r *senseRig) { r.trapAt(t, nameFirstPit, r.l.pit, pitEffect()) }
+}
+
+// manyTrapsWorld is the world of three traps of the same danger as the pit, in sight, on no square of the pit's: the oldest (area 4, find
+// DC 25, preset "trap:simple-pit"), the nearest (area 3, find DC 8) and the farthest (area 2, find DC 30), in other directions and at other
+// distances than the pit, which differ from each other too.
+func manyTrapsWorld(t *testing.T) func(r *senseRig) {
+	t.Helper()
+	return func(r *senseRig) {
+		r.trapAt(t, nameFirstPit, r.l.oldest, pitEffect(), func(s *mapsv1.TrapSpec) { s.FindDc, s.AreaSize, s.PresetKey = 25, 4, "trap:simple-pit" })
+		r.trapAt(t, nameSecondPit, r.l.nearest, pitEffect(), func(s *mapsv1.TrapSpec) { s.FindDc, s.AreaSize = 8, 3 })
+		r.trapAt(t, nameStatue, r.l.farthest, pitEffect(), func(s *mapsv1.TrapSpec) { s.FindDc, s.AreaSize = 30, 2 })
+	}
+}
+
+// blockedWorld is the world where nothing is in sight: the statue behind the wall, and a trap that is not on the map's square line.
+func blockedWorld(t *testing.T) func(r *senseRig) {
+	t.Helper()
+	return func(r *senseRig) { r.trapAt(t, nameStatue, r.l.statue, statueEffect()) }
+}
+
 // casterReadsOutside is what Silvia's player reads in a world outside a combat after the cast: the cast's response, her casts and
 // her trap activity, as shapes (ids and times set aside).
 func casterReadsOutside(t *testing.T, build func(r *senseRig)) []string {
@@ -1074,43 +1119,48 @@ func casterReadsOutside(t *testing.T, build func(r *senseRig)) []string {
 	return []string{senseShape(res), senseShape(r.casts(t, r.ana)), senseShape(r.trapActivity(t, r.ana))}
 }
 
-// TestST1485_OutsideTheCasterReadsTheSameWhateverTheTrapsAre: the caster's whole reads (the cast's response, her casts, her trap activity)
-// are the same in two worlds that differ in the number of traps, their find DC, their preset and their area, with the same danger names:
-// so nothing of a count, a DC, a preset or a size is in what she reads. Another world with nothing in sight and a map with no trap at
-// all read the same "none". A contrast on main (nothing is told there); after the fix it holds only if the answer carries nothing else.
-func TestST1485_OutsideTheCasterReadsTheSameWhateverTheTrapsAre(t *testing.T) {
-	t.Parallel()
-	one := casterReadsOutside(t, func(r *senseRig) { r.trapAt(t, nameFirstPit, r.l.pit, pitEffect()) })
-	many := casterReadsOutside(t, func(r *senseRig) {
-		r.trapAt(t, nameFirstPit, r.l.pit, pitEffect(), func(s *mapsv1.TrapSpec) { s.FindDc, s.PresetKey = 25, "trap:simple-pit" })
-		r.trapAt(t, nameSecondPit, r.l.pit2, pitEffect(), func(s *mapsv1.TrapSpec) { s.FindDc, s.AreaSize, s.NoticeDc = 8, 2, 9 })
-	})
-	wantSameReads(t, "one trap and two traps of other DCs, preset and area", one, many)
-	nothing := casterReadsOutside(t, func(*senseRig) {})
-	blocked := casterReadsOutside(t, func(r *senseRig) {
-		r.trapAt(t, nameStatue, r.l.statue, statueEffect())
-		r.trapAt(t, nameNeedle, r.l.needle, needleEffect(), func(s *mapsv1.TrapSpec) { s.FindDc = 30 })
-	})
-	wantSameReads(t, "nothing in sight and no trap at all", blocked, nothing)
+// casterReadsInCombat is the same in a combat: the cast's response, the combat's log, her casts and her trap activity.
+func casterReadsInCombat(t *testing.T, build func(r *senseRig)) []string {
+	t.Helper()
+	r := newSenseRig(t, caveCorridor)
+	build(r)
+	e := r.fightOf(t, false, false)
+	res := r.castInCombat(t, r.ana, e)
+	return []string{senseShape(res), senseShape(r.log(t, r.ana, e)), senseShape(r.casts(t, r.ana)), senseShape(r.trapActivity(t, r.ana))}
 }
 
-// TestST1485_CombatTheCasterReadsTheSameWhateverTheTrapsAre is the same in a combat: the cast's response, the combat's log and Silvia's
-// casts and trap activity do not change with the number of traps, their find DC, their preset and their area. A contrast on main.
+// TestST1485_OutsideTheCasterReadsTheSameWhateverTheTrapsAre: the caster's whole reads (the cast's response, her casts, her trap activity)
+// are the same in two worlds that differ in the number of traps, in every trap's square, find DC, preset and area, and in the distance and
+// direction of the oldest, the nearest and the farthest, with the same danger names and every trap in sight: so nothing of a count, a square,
+// a direction, a distance, a DC, a preset or a size is in what she reads. A contrast on main (nothing is told there); after the fix it holds
+// only if the answer carries nothing else.
+func TestST1485_OutsideTheCasterReadsTheSameWhateverTheTrapsAre(t *testing.T) {
+	t.Parallel()
+	one := casterReadsOutside(t, onePitWorld(t))
+	many := casterReadsOutside(t, manyTrapsWorld(t))
+	wantSameReads(t, "one trap and three traps", one, many)
+}
+
+// TestST1485_OutsideTheNoneReadsTheSameWhateverIsOnTheMap: the caster's whole reads after a cast that senses nothing in sight (the statue
+// behind the wall) are those on a map with no trap at all. A contrast on main.
+func TestST1485_OutsideTheNoneReadsTheSameWhateverIsOnTheMap(t *testing.T) {
+	t.Parallel()
+	wantSameReads(t, "nothing in sight and no trap at all", casterReadsOutside(t, blockedWorld(t)), casterReadsOutside(t, func(*senseRig) {}))
+}
+
+// TestST1485_CombatTheCasterReadsTheSameWhateverTheTrapsAre is the same in a combat, through the same reads (the cast's response, the
+// combat's log, her casts and her trap activity). On main it fails at mustCast of the first world (the cast is refused); after the fix it
+// compares the reads.
 func TestST1485_CombatTheCasterReadsTheSameWhateverTheTrapsAre(t *testing.T) {
 	t.Parallel()
-	reads := func(build func(r *senseRig)) []string {
-		r := newSenseRig(t, caveCorridor)
-		build(r)
-		e := r.fightOf(t, false, false)
-		res := r.castInCombat(t, r.ana, e)
-		return []string{senseShape(res), senseShape(r.log(t, r.ana, e)), senseShape(r.casts(t, r.ana)), senseShape(r.trapActivity(t, r.ana))}
-	}
-	one := reads(func(r *senseRig) { r.trapAt(t, nameFirstPit, r.l.pit, pitEffect()) })
-	many := reads(func(r *senseRig) {
-		r.trapAt(t, nameFirstPit, r.l.pit, pitEffect(), func(s *mapsv1.TrapSpec) { s.FindDc, s.PresetKey = 25, "trap:simple-pit" })
-		r.trapAt(t, nameSecondPit, r.l.pit2, pitEffect(), func(s *mapsv1.TrapSpec) { s.FindDc, s.AreaSize, s.NoticeDc = 8, 2, 9 })
-	})
-	wantSameReads(t, "one trap and two traps of other DCs, preset and area, in a combat", one, many)
+	wantSameReads(t, "one trap and three traps, in a combat", casterReadsInCombat(t, onePitWorld(t)), casterReadsInCombat(t, manyTrapsWorld(t)))
+}
+
+// TestST1485_CombatTheNoneReadsTheSameWhateverIsOnTheMap: in a combat too, the caster's whole reads after a cast that senses nothing in
+// sight equal those on a map with no trap at all. On main it fails at mustCast of the first world.
+func TestST1485_CombatTheNoneReadsTheSameWhateverIsOnTheMap(t *testing.T) {
+	t.Parallel()
+	wantSameReads(t, "nothing in sight and no trap at all, in a combat", casterReadsInCombat(t, blockedWorld(t)), casterReadsInCombat(t, func(*senseRig) {}))
 }
 
 // TestST1485_CombatARetryOfTheKeyGivesTheStoredAnswer: in a combat too, the same key again gives the caster the stored answer: the master
