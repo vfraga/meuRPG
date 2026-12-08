@@ -123,10 +123,8 @@ func TestST1360_ACastWithNoTargetIsAccepted(t *testing.T) {
 			if got := who.GetConcentrationSpell() == c.spell; got != c.concentrates {
 				t.Errorf("%s: the caster concentrates on it = %v, want %v", c.spell, got, c.concentrates)
 			}
-			for _, tg := range res.GetCast().GetTargets() {
-				if tg.GetCombatantId() != a.id(t, c.caster) {
-					t.Errorf("%s: the cast lists %q, want no creature but the caster", c.spell, tg.GetCombatantId())
-				}
+			if got := res.GetCast().GetTargets(); len(got) != 1 || got[0].GetCombatantId() != a.id(t, c.caster) {
+				t.Errorf("%s: the cast lists %v, want exactly one target, the caster", c.spell, got)
 			}
 		})
 	}
