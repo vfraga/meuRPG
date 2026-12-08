@@ -18,18 +18,20 @@ import (
 // map, a caster with no square) carries none and is the master's to narrate. sensed says that at least one trap was
 // sensed: the answer is "presence" and not "none". names are the names of the danger of the sensed traps, as the
 // answer writes them (each damage type and each condition once, in the order of the SRD's own lists, damage types
-// first), with no count, no trap name, no square and no id. Nothing else of the traps is in the answer.
-func seamCombatSense(t *testing.T, cast *playv1.SpellCast) (answered, sensed bool, names []string) {
+// first), with no count, no trap name, no square and no id. raw is the answer, and only the answer, serialized
+// deterministically (the bytes the player receives for it), nil when there is none. Nothing else of the traps is in
+// the answer.
+func seamCombatSense(t *testing.T, cast *playv1.SpellCast) (answered, sensed bool, names []string, raw []byte) {
 	t.Helper()
-	t.Fatalf("seam: the fix must add, to the cast the caster's player reads from CastSpell, the answer of Find Traps (whether it carries an answer, whether a trap is sensed, the names of the danger); read it here")
+	t.Fatalf("seam: the fix must add, to the cast the caster's player reads from CastSpell, the answer of Find Traps (whether it carries an answer, whether a trap is sensed, the names of the danger, the answer's bytes); read it here")
 	return
 }
 
 // seamOutsideSense is seamCombatSense for a Find Traps cast made outside a combat: what the player of the caster
 // reads of the OutsideCast that CastSpellOutsideCombat answers.
-func seamOutsideSense(t *testing.T, cast *playv1.OutsideCast) (answered, sensed bool, names []string) {
+func seamOutsideSense(t *testing.T, cast *playv1.OutsideCast) (answered, sensed bool, names []string, raw []byte) {
 	t.Helper()
-	t.Fatalf("seam: the fix must add, to the OutsideCast the caster's player reads from CastSpellOutsideCombat, the answer of Find Traps (whether it carries an answer, whether a trap is sensed, the names of the danger); read it here")
+	t.Fatalf("seam: the fix must add, to the OutsideCast the caster's player reads from CastSpellOutsideCombat, the answer of Find Traps (whether it carries an answer, whether a trap is sensed, the names of the danger, the answer's bytes); read it here")
 	return
 }
 
@@ -39,5 +41,13 @@ func seamOutsideSense(t *testing.T, cast *playv1.OutsideCast) (answered, sensed 
 func seamMasterSense(t *testing.T, cast *playv1.SpellCast) (count int, names []string) {
 	t.Helper()
 	t.Fatalf("seam: the fix must add, to the cast the master reads from CastSpell, the number of traps Find Traps sensed and their names on the map; read it here")
+	return
+}
+
+// seamMasterOutsideSense is what the master reads of a player's Find Traps cast made outside a combat, in the
+// OutsideCast the master gets from ListSpellCasts: the same count and names as seamMasterSense.
+func seamMasterOutsideSense(t *testing.T, cast *playv1.OutsideCast) (count int, names []string) {
+	t.Helper()
+	t.Fatalf("seam: the fix must add, to the OutsideCast the master reads from ListSpellCasts, the number of traps Find Traps sensed and their names on the map; read it here")
 	return
 }

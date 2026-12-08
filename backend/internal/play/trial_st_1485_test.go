@@ -1,8 +1,10 @@
 package play
 
 import (
+	"bytes"
 	"encoding/json"
 	"os"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -23,8 +25,8 @@ import (
 // the danger each trap poses. The app answers two facts and nothing else: whether a trap is sensed, and the names of
 // the danger (the damage types and the conditions of the sensed traps' effects, each once, in the order of the SRD's
 // own lists). These tests need the database (MEURPG_TEST_DATABASE_URL). The caster is Silvia, a ranger of level 5
-// (two 2nd-level slots) with Find Traps; the master's traps carry names with "Zq" so that a leak is found by name.
-// A square is 5 ft, and the map's distances along a row or a column are exact.
+// (two 2nd-level slots) with Find Traps; Toren is a ranger of level 5 with Fog Cloud; the master's traps carry names
+// with "Zq" so that a leak is found by name. A square is 5 ft, and the map's distances along a row or a column are exact.
 
 const (
 	findTraps = "spell:find-traps"
@@ -34,31 +36,36 @@ const (
 	nameStatue    = "Estatua Zq-Fogo"
 	nameNeedle    = "Agulha Zq-Veneno"
 	nameDisarmed  = "Laco Zq-Desarmado"
+	nameTriggered = "Laco Zq-Disparado"
 )
 
-// corridor is where the traps and the caster stand: the caster at one end of a row, a pit 40 ft ahead in a clear line, a second pit
-// nearer on the same row, a fire-breathing statue 60 ft away behind a wall, a poison needle 150 ft away in a clear line (-1 column: none), and
-// a disarmed trap 30 ft away.
+// senseCorridor is where the traps and the caster stand: the caster at one end of a row, a pit 40 ft ahead in a clear line, a second
+// pit nearer, a fire-breathing statue 60 ft away behind a wall, a poison needle 150 ft away in a clear line (when hasNeedle), and a
+// disarmed trap 30 ft away.
 type senseCorridor struct {
 	g                               grid.Grid
 	caster, pit, pit2, wall, statue grid.Square
 	needle, disarmed                grid.Square
 	hasNeedle                       bool
-	nearEdgePit, outsideEdgePit     grid.Square // a pit 120 ft away and one 125 ft away
-	door                            grid.Square // between the caster and the pit
+	// door is a square between the caster and the pit; offLine and onLine are squares for one more wall, off the
+	// line from the caster to the pit and on it.
+	door, offLine, onLine grid.Square
+	// edge is the column of the 120 ft limit on the caster's row: a trap point on it is exactly 120 ft away.
+	edge int
 }
 
 var (
 	// wideCorridor is a map of 60 x 16 squares (3000 x 800 px): the caster at (20, 8), the pit at (28, 8) (40 ft), the second pit at (24, 10)
-	// (about 20.6 ft), the wall at (14, 8) and the statue at (8, 8) (60 ft), the needle at (50, 8) (150 ft), the disarmed trap at (20, 2) (30 ft).
+	// (about 22.4 ft), the wall at (14, 8) and the statue at (8, 8) (60 ft), the needle at (50, 8) (150 ft), the disarmed trap at (20, 2) (30 ft).
 	wideCorridor = senseCorridor{
 		g: grid.Grid{Columns: 60, Rows: 16}, caster: sqAt(20, 8), pit: sqAt(28, 8), pit2: sqAt(24, 10), wall: sqAt(14, 8), statue: sqAt(8, 8),
-		needle: sqAt(50, 8), hasNeedle: true, disarmed: sqAt(20, 2), nearEdgePit: sqAt(44, 8), outsideEdgePit: sqAt(45, 8), door: sqAt(24, 8),
+		needle: sqAt(50, 8), hasNeedle: true, disarmed: sqAt(20, 2), door: sqAt(24, 8), offLine: sqAt(24, 12), onLine: sqAt(24, 8), edge: 44,
 	}
 	// caveCorridor is the cave's map (24 x 16 squares): row 7 is open from column 0 to 18 in the combat's own terrain. The caster at (1, 7),
 	// the pit at (9, 7) (40 ft), the second pit at (5, 7) (20 ft), the wall at (11, 7) and the statue at (13, 7) (60 ft), the disarmed trap at (1, 1) (30 ft).
 	caveCorridor = senseCorridor{
 		g: caveGridSize, caster: sqAt(1, 7), pit: sqAt(9, 7), pit2: sqAt(5, 7), wall: sqAt(11, 7), statue: sqAt(13, 7), disarmed: sqAt(1, 1),
+		offLine: sqAt(2, 5), onLine: sqAt(2, 7),
 	}
 )
 
@@ -67,7 +74,7 @@ func sqAt(col, row int) grid.Square { return grid.Square{Col: col, Row: row} }
 // bpOf is a square's center in basis points on the grid.
 func bpOf(g grid.Grid, s grid.Square) (x, y int32) {
 	xBP, yBP := g.CenterOf(s)
-	return int32(xBP), int32(yBP) //nolint:gosec // G115: at most 10000
+	return int32Of(xBP), int32Of(yBP)
 }
 
 // senseRig is the cave rig with the ranger Silvia (Ana's) in the place of the wizard, a corridor on its map and the traps of the master.
@@ -81,13 +88,15 @@ type corridorTraps struct {
 	pit, pit2, statue, needle, disarmed *mapsv1.MapPoint
 }
 
-// newSenseRig is the party of Toren (a fighter, Caio's), Silvia (a ranger of level 5, Ana's, a.pens) and Brisa (a cleric, Bia's) on the cave's map
-// (or, for the wide corridor, a map of 60 columns that is the session's current map), with the corridor's wall painted.
+// newSenseRig is the party of Toren (a ranger of level 5 with Fog Cloud, Caio's), Silvia (a ranger of level 5, Ana's, a.pens) and Brisa (a
+// cleric, Bia's) on the cave's map (or, for the wide corridor, a map of 60 columns that is the session's current map), with the
+// corridor's wall painted.
 func newSenseRig(t *testing.T, l senseCorridor) *senseRig {
 	t.Helper()
 	c := newCaveFrom(t, func(a *armed) {
-		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 5,
-			&rulesv1.AbilityScores{Strength: 16, Dexterity: 13, Constitution: 14, Intelligence: 10, Wisdom: 10, Charisma: 8}, []string{battleaxe}, nil)
+		a.toren = a.caio.caster(t, a.campaignID, "Toren", "class:ranger", "race:human", 5,
+			&rulesv1.AbilityScores{Strength: 14, Dexterity: 14, Constitution: 14, Intelligence: 10, Wisdom: 14, Charisma: 8}, nil, nil,
+			[]string{fogCloudKey}, []string{fogCloudKey})
 		a.pens = a.ana.caster(t, a.campaignID, "Silvia", "class:ranger", "race:human", 5,
 			&rulesv1.AbilityScores{Strength: 10, Dexterity: 16, Constitution: 14, Intelligence: 10, Wisdom: 16, Charisma: 8}, nil, nil,
 			[]string{findTraps}, []string{findTraps})
@@ -102,9 +111,16 @@ func newSenseRig(t *testing.T, l senseCorridor) *senseRig {
 			t.Fatalf("SetCurrentMap() error = %v", err)
 		}
 	}
-	r.paint(t, mapsv1.MapLayer_MAP_LAYER_WALL, 1, l.wall)
-	c.terrain.addWalls(l.wall) // the combat's own terrain source (a fake in these tests) holds the same wall
+	r.wall(t, l.wall)
 	return r
+}
+
+// wall paints a wall on a square of the map, and in the combat's own terrain source (a fake in these tests), so that a fix that reads
+// the walls from either one senses the same; the real service reads the map's layer.
+func (r *senseRig) wall(t *testing.T, s grid.Square) {
+	t.Helper()
+	r.paint(t, mapsv1.MapLayer_MAP_LAYER_WALL, 1, s)
+	r.terrain.addWalls(s)
 }
 
 // paint paints squares of a layer of the map as the master.
@@ -112,36 +128,37 @@ func (r *senseRig) paint(t *testing.T, layer mapsv1.MapLayer, value int32, squar
 	t.Helper()
 	req := &mapsv1.PaintMapCellsRequest{CampaignId: r.campaignID, MapId: r.mapID, Layer: layer, Value: value}
 	for _, s := range squares {
-		req.Squares = append(req.Squares, &mapsv1.MapSquare{Col: int32(s.Col), Row: int32(s.Row)}) //nolint:gosec // G115: a small grid
+		req.Squares = append(req.Squares, &mapsv1.MapSquare{Col: int32Of(s.Col), Row: int32Of(s.Row)})
 	}
 	if _, err := r.mc(r.master).PaintMapCells(t.Context(), connect.NewRequest(req)); err != nil {
 		t.Fatalf("PaintMapCells(layer %v) error = %v", layer, err)
 	}
 }
 
-// fog sets the map's fog and base light as the master.
-func (r *senseRig) fog(t *testing.T, light mapsv1.LightLevel) {
-	t.Helper()
-	if _, err := r.mc(r.master).SetMapFog(t.Context(), connect.NewRequest(&mapsv1.SetMapFogRequest{
-		CampaignId: r.campaignID, MapId: r.mapID, FogEnabled: proto.Bool(true), BaseLight: &light,
-	})); err != nil {
-		t.Fatalf("SetMapFog() error = %v", err)
-	}
-}
-
 // trapAt creates an armed trap of the master's on a square, with the effect, its name and no notice DC (a search is the only
-// way a character finds it).
-func (r *senseRig) trapAt(t *testing.T, name string, s grid.Square, effect *rulesv1.TrapEffect) *mapsv1.MapPoint {
+// way a character finds it); the edits change its spec.
+func (r *senseRig) trapAt(t *testing.T, name string, s grid.Square, effect *rulesv1.TrapEffect, edit ...func(*mapsv1.TrapSpec)) *mapsv1.MapPoint {
 	t.Helper()
 	x, y := bpOf(r.l.g, s)
+	spec := &mapsv1.TrapSpec{FindDc: 15, AreaSize: 1, Trigger: rulesv1.TrapTrigger_TRAP_TRIGGER_ENTER, Effect: effect}
+	for _, e := range edit {
+		e(spec)
+	}
 	res, err := r.mc(r.master).CreateMapPoint(t.Context(), connect.NewRequest(&mapsv1.CreateMapPointRequest{
-		CampaignId: r.campaignID, MapId: r.mapID, Kind: mapsv1.MapPointKind_MAP_POINT_KIND_TRAP, Name: name, XBp: x, YBp: y,
-		Trap: &mapsv1.TrapSpec{FindDc: 15, AreaSize: 1, Trigger: rulesv1.TrapTrigger_TRAP_TRIGGER_ENTER, Effect: effect},
+		CampaignId: r.campaignID, MapId: r.mapID, Kind: mapsv1.MapPointKind_MAP_POINT_KIND_TRAP, Name: name, XBp: x, YBp: y, Trap: spec,
 	}))
 	if err != nil {
 		t.Fatalf("CreateMapPoint(%s) error = %v", name, err)
 	}
 	return res.Msg.GetPoint()
+}
+
+// disarm disarms a trap as the master.
+func (r *senseRig) disarm(t *testing.T, p *mapsv1.MapPoint) {
+	t.Helper()
+	if _, err := r.mc(r.master).DisarmTrap(t.Context(), connect.NewRequest(&mapsv1.DisarmTrapRequest{CampaignId: r.campaignID, MapId: r.mapID, PointId: p.GetId()})); err != nil {
+		t.Fatalf("DisarmTrap() error = %v", err)
+	}
 }
 
 func damage(dice, key string) *rulesv1.TrapDamage {
@@ -171,6 +188,11 @@ func needleEffect() *rulesv1.TrapEffect {
 	return &rulesv1.TrapEffect{Damage: []*rulesv1.TrapDamage{damage("1", "damage-type:poison")}}
 }
 
+// thunderEffect is a danger no other trap of the corridor has: thunder damage and stunned.
+func thunderEffect() *rulesv1.TrapEffect {
+	return &rulesv1.TrapEffect{Damage: []*rulesv1.TrapDamage{damage("1d8", "damage-type:thunder")}, Conditions: []*rulesv1.TrapCondition{condition("condition:stunned")}}
+}
+
 // traps puts the corridor's traps on the map: the pit and the second pit (when withPit2), the statue behind the wall, the needle
 // out of range and a disarmed trap in range with a danger of its own (thunder and stunned).
 func (r *senseRig) traps(t *testing.T, withPit2 bool) corridorTraps {
@@ -184,12 +206,8 @@ func (r *senseRig) traps(t *testing.T, withPit2 bool) corridorTraps {
 	if r.l.hasNeedle {
 		ts.needle = r.trapAt(t, nameNeedle, r.l.needle, needleEffect())
 	}
-	ts.disarmed = r.trapAt(t, nameDisarmed, r.l.disarmed, &rulesv1.TrapEffect{
-		Damage: []*rulesv1.TrapDamage{damage("1d8", "damage-type:thunder")}, Conditions: []*rulesv1.TrapCondition{condition("condition:stunned")},
-	})
-	if _, err := r.mc(r.master).DisarmTrap(t.Context(), connect.NewRequest(&mapsv1.DisarmTrapRequest{CampaignId: r.campaignID, MapId: r.mapID, PointId: ts.disarmed.GetId()})); err != nil {
-		t.Fatalf("DisarmTrap() error = %v", err)
-	}
+	ts.disarmed = r.trapAt(t, nameDisarmed, r.l.disarmed, thunderEffect())
+	r.disarm(t, ts.disarmed)
 	return ts
 }
 
@@ -208,19 +226,39 @@ func (r *senseRig) placeCaster(t *testing.T) {
 type senseRead struct {
 	answered, sensed bool
 	names            []string
+	raw              []byte
 }
 
-// castOutside casts Find Traps with the 2nd-level slot outside a combat as Silvia's player; the edits change the request.
+// castOutsideFull casts Find Traps with the 2nd-level slot outside a combat as Silvia's player; the edits change the request.
+func (r *senseRig) castOutsideFull(t *testing.T, edit ...func(*playv1.CastSpellOutsideCombatRequest)) *playv1.CastSpellOutsideCombatResponse {
+	t.Helper()
+	return r.mustCastOut(t, r.ana, r.pens, findTraps, slotOfLevel(2), false, nil, edit...)
+}
+
+// castOutside is castOutsideFull's cast.
 func (r *senseRig) castOutside(t *testing.T, edit ...func(*playv1.CastSpellOutsideCombatRequest)) *playv1.OutsideCast {
 	t.Helper()
-	return r.mustCastOut(t, r.ana, r.pens, findTraps, slotOfLevel(2), false, nil, edit...).GetCast()
+	return r.castOutsideFull(t, edit...).GetCast()
+}
+
+// outsideRead reads the answer of an outside cast.
+func outsideRead(t *testing.T, cast *playv1.OutsideCast) senseRead {
+	t.Helper()
+	answered, sensed, names, raw := seamOutsideSense(t, cast)
+	return senseRead{answered, sensed, names, raw}
 }
 
 // readOutside casts outside a combat and reads the answer.
 func (r *senseRig) readOutside(t *testing.T) senseRead {
 	t.Helper()
-	answered, sensed, names := seamOutsideSense(t, r.castOutside(t))
-	return senseRead{answered, sensed, names}
+	return outsideRead(t, r.castOutside(t))
+}
+
+// combatRead reads the answer of a combat cast.
+func combatRead(t *testing.T, cast *playv1.SpellCast) senseRead {
+	t.Helper()
+	answered, sensed, names, raw := seamCombatSense(t, cast)
+	return senseRead{answered, sensed, names, raw}
 }
 
 // wantSense checks a read: an answer, whether a trap is sensed, and the names of the danger in this order.
@@ -228,6 +266,14 @@ func (g senseRead) wantSense(t *testing.T, what string, sensed bool, names []str
 	t.Helper()
 	if !g.answered || g.sensed != sensed || !sameNames(g.names, names) {
 		t.Errorf("%s: answered %v, sensed %v, names %q; want an answer, sensed %v, names %q", what, g.answered, g.sensed, g.names, sensed, names)
+	}
+}
+
+// wantSame checks that two reads are the same answer, byte for byte.
+func (g senseRead) wantSame(t *testing.T, what string, other senseRead) {
+	t.Helper()
+	if g.answered != other.answered || g.sensed != other.sensed || !slices.Equal(g.names, other.names) || !bytes.Equal(g.raw, other.raw) {
+		t.Errorf("%s: %+v and %+v, want the same answer byte for byte", what, g, other)
 	}
 }
 
@@ -316,9 +362,18 @@ func (r *senseRig) dangerNames(t *testing.T, points ...*mapsv1.MapPoint) []strin
 	return slices.Concat(orderedNames(t, "damage-types.json", damages), orderedNames(t, "conditions.json", conditions))
 }
 
-// TestST1485_OutsideCastAsksNoCreatureAndSpendsTheSlot is a contrast: outside a combat a narrated spell needs no target,
+// trapNames are the names the master gave the traps.
+func trapNames(points ...*mapsv1.MapPoint) []string {
+	out := make([]string, len(points))
+	for i, p := range points {
+		out[i] = p.GetName()
+	}
+	return out
+}
+
+// TestST1485_OutsideACastWithNoTargetIsAcceptedAndSpendsTheSlot is a contrast: outside a combat a narrated spell needs no target,
 // so the cast with none is accepted today and must stay so, and it spends the slot of the cast.
-func TestST1485_OutsideCastAsksNoCreatureAndSpendsTheSlot(t *testing.T) {
+func TestST1485_OutsideACastWithNoTargetIsAcceptedAndSpendsTheSlot(t *testing.T) {
 	t.Parallel()
 	r := newSenseRig(t, wideCorridor)
 	r.placeCaster(t)
@@ -328,14 +383,18 @@ func TestST1485_OutsideCastAsksNoCreatureAndSpendsTheSlot(t *testing.T) {
 	}
 }
 
-// TestST1485_OutsideACreatureNamedIsRefused: Find Traps targets no creature, so naming one is refused and spends nothing.
-// The rule: SRD 5.1, the spell is cast on no creature ("the caster senses that a trap is present").
+// TestST1485_OutsideACreatureNamedIsRefused: Find Traps targets no creature, so naming one is refused with the reason that the spell
+// reaches the caster alone, and spends nothing. The rule: SRD 5.1, the spell is cast on no creature ("the caster senses that a trap is
+// present").
 func TestST1485_OutsideACreatureNamedIsRefused(t *testing.T) {
 	t.Parallel()
 	r := newSenseRig(t, wideCorridor)
 	r.placeCaster(t)
 	_, err := r.castOut(t, r.ana, r.pens, findTraps, slotOfLevel(2), false, []*charactersv1.Character{r.toren})
 	wantCode(t, "a creature named for Find Traps", err, connect.CodeInvalidArgument)
+	if !strings.Contains(err.Error(), "reaches the caster alone") {
+		t.Errorf("refused with %q, want the reason that the spell reaches the caster alone", err)
+	}
 	if got := usedSlots(r.vitals(t, r.pens), 2); got != 0 {
 		t.Errorf("slots of level 2 used = %d after a refused cast, want 0", got)
 	}
@@ -370,7 +429,7 @@ func TestST1485_OutsideTheFogAndTheLightChangeNothing(t *testing.T) {
 }
 
 // TestST1485_OutsideTwoPitsReadAsOne: the answer carries no count, so a second pit of the same danger in sight gives the same
-// answer as one pit, and the danger is named once.
+// answer as one pit, byte for byte, and the danger is named once.
 func TestST1485_OutsideTwoPitsReadAsOne(t *testing.T) {
 	t.Parallel()
 	one := newSenseRig(t, wideCorridor)
@@ -383,39 +442,40 @@ func TestST1485_OutsideTwoPitsReadAsOne(t *testing.T) {
 	first, second := one.readOutside(t), two.readOutside(t)
 	first.wantSense(t, "one pit", true, wantOne)
 	second.wantSense(t, "two pits", true, wantTwo)
-	if first.answered != second.answered || first.sensed != second.sensed || !slices.Equal(first.names, second.names) {
-		t.Errorf("one pit read %+v, two pits read %+v; want the same answer", first, second)
-	}
+	first.wantSame(t, "one pit and two pits", second)
 }
 
 // TestST1485_OutsideTheNamesFollowTheSRDListsNotTheTraps: the names come in the order of the SRD's own lists of damage types and of
 // conditions, never the order of the traps, their distance or their creation. The near trap is poison and prone, the far one
 // bludgeoning and poisoned: by distance poison comes first and prone before poisoned; by the SRD lists bludgeoning, poison, poisoned,
-// prone. Two worlds create the traps in opposite orders and read the same.
+// prone. Two worlds create the traps in opposite orders and read the same answer, byte for byte.
 func TestST1485_OutsideTheNamesFollowTheSRDListsNotTheTraps(t *testing.T) {
 	t.Parallel()
 	near := &rulesv1.TrapEffect{Damage: []*rulesv1.TrapDamage{damage("1", "damage-type:poison")}, Conditions: []*rulesv1.TrapCondition{condition("condition:prone")}}
 	far := &rulesv1.TrapEffect{Damage: []*rulesv1.TrapDamage{damage("1d6", "damage-type:bludgeoning")}, Conditions: []*rulesv1.TrapCondition{condition("condition:poisoned")}}
-	for name, nearFirst := range map[string]bool{"the near trap made first": true, "the far trap made first": false} {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-			r := newSenseRig(t, wideCorridor)
-			var a, b *mapsv1.MapPoint
-			if nearFirst {
-				a = r.trapAt(t, nameFirstPit, r.l.pit2, near)
-				b = r.trapAt(t, nameSecondPit, r.l.pit, far)
-			} else {
-				b = r.trapAt(t, nameSecondPit, r.l.pit, far)
-				a = r.trapAt(t, nameFirstPit, r.l.pit2, near)
-			}
-			r.placeCaster(t)
-			want := r.dangerNames(t, a, b)
-			if len(want) != 4 {
-				t.Fatalf("the expected names are %q, want four", want)
-			}
-			r.readOutside(t).wantSense(t, name, true, want)
-		})
+	world := func(nearFirst bool) (*senseRig, []*mapsv1.MapPoint) {
+		r := newSenseRig(t, wideCorridor)
+		var a, b *mapsv1.MapPoint
+		if nearFirst {
+			a = r.trapAt(t, nameFirstPit, r.l.pit2, near)
+			b = r.trapAt(t, nameSecondPit, r.l.pit, far)
+		} else {
+			b = r.trapAt(t, nameSecondPit, r.l.pit, far)
+			a = r.trapAt(t, nameFirstPit, r.l.pit2, near)
+		}
+		r.placeCaster(t)
+		return r, []*mapsv1.MapPoint{a, b}
 	}
+	r1, pts1 := world(true)
+	r2, pts2 := world(false)
+	want := r1.dangerNames(t, pts1...)
+	if len(want) != 4 {
+		t.Fatalf("the expected names are %q, want four", want)
+	}
+	first, second := r1.readOutside(t), r2.readOutside(t)
+	first.wantSense(t, "the near trap made first", true, want)
+	second.wantSense(t, "the far trap made first", true, r2.dangerNames(t, pts2...))
+	first.wantSame(t, "the two creation orders", second)
 }
 
 // TestST1485_OutsideNothingInSightSaysNone: with every trap hidden by the wall, out of range or disarmed, the answer is "none"
@@ -425,12 +485,18 @@ func TestST1485_OutsideNothingInSightSaysNone(t *testing.T) {
 	r := newSenseRig(t, wideCorridor)
 	r.trapAt(t, nameStatue, r.l.statue, statueEffect())
 	r.trapAt(t, nameNeedle, r.l.needle, needleEffect())
-	gone := r.trapAt(t, nameDisarmed, r.l.disarmed, pitEffect())
-	if _, err := r.mc(r.master).DisarmTrap(t.Context(), connect.NewRequest(&mapsv1.DisarmTrapRequest{CampaignId: r.campaignID, MapId: r.mapID, PointId: gone.GetId()})); err != nil {
-		t.Fatalf("DisarmTrap() error = %v", err)
-	}
+	r.disarm(t, r.trapAt(t, nameDisarmed, r.l.disarmed, pitEffect()))
 	r.placeCaster(t)
 	r.readOutside(t).wantSense(t, "no trap in sight", false, nil)
+}
+
+// TestST1485_OutsideAMapWithNoTrapAtAllSaysNone: the answer comes from the same code path whether the map holds traps or not: on a map with
+// no trap point at all, the caster placed, the answer is the same "none": an answer, not sensed, no names.
+func TestST1485_OutsideAMapWithNoTrapAtAllSaysNone(t *testing.T) {
+	t.Parallel()
+	r := newSenseRig(t, wideCorridor)
+	r.placeCaster(t)
+	r.readOutside(t).wantSense(t, "no trap on the map", false, nil)
 }
 
 // TestST1485_OutsideEveryPartOfTheEffectNamesItsDanger: the nature of the danger is read from every part of a trap's effect: an attack's
@@ -470,21 +536,35 @@ func TestST1485_OutsideATrapWithNoStructuredEffectNamesNothing(t *testing.T) {
 	r.readOutside(t).wantSense(t, "a trap with no effect", true, nil)
 }
 
-// TestST1485_OutsideTheRangeIsOneHundredTwentyFeet: a trap whose square is 24 squares (120 ft) from the caster is within range, one 25
-// squares (125 ft) away is not.
-func TestST1485_OutsideTheRangeIsOneHundredTwentyFeet(t *testing.T) {
+// TestST1485_OutsideOnlyAnArmedTrapIsSensed: a trap that was triggered, in sight and in range, with a danger of its own, adds nothing: only
+// an armed trap is sensed.
+func TestST1485_OutsideOnlyAnArmedTrapIsSensed(t *testing.T) {
+	t.Parallel()
+	r := newSenseRig(t, wideCorridor)
+	pit := r.trapAt(t, nameFirstPit, r.l.pit, pitEffect())
+	r.trapAt(t, nameTriggered, r.l.pit2, thunderEffect(), func(s *mapsv1.TrapSpec) { s.State = mapsv1.TrapState_TRAP_STATE_TRIGGERED })
+	r.placeCaster(t)
+	r.readOutside(t).wantSense(t, "an armed pit and a triggered trap", true, r.dangerNames(t, pit))
+}
+
+// TestST1485_OutsideTheRangeCountsASquareOfTheTrapsArea: a trap is within range when a square of its area is within 120 ft of the caster's
+// square. A single square at 24 squares (120 ft) is within, one at 25 (125 ft) is not; a block of 3 x 3 squares around the point (as
+// the maps module lays it: the point's square in the middle) is within when its nearest square is at 120 ft, and not when it is at 125 ft.
+func TestST1485_OutsideTheRangeCountsASquareOfTheTrapsArea(t *testing.T) {
 	t.Parallel()
 	for name, tc := range map[string]struct {
-		at   func(senseCorridor) grid.Square
-		want bool
+		colOffset, size int
+		want            bool
 	}{
-		"120 ft": {func(l senseCorridor) grid.Square { return l.nearEdgePit }, true},
-		"125 ft": {func(l senseCorridor) grid.Square { return l.outsideEdgePit }, false},
+		"one square at 120 ft":            {0, 1, true},
+		"one square at 125 ft":            {1, 1, false},
+		"a block whose nearest is 120 ft": {1, 3, true},
+		"a block whose nearest is 125 ft": {2, 3, false},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			r := newSenseRig(t, wideCorridor)
-			p := r.trapAt(t, nameFirstPit, tc.at(r.l), pitEffect())
+			p := r.trapAt(t, nameFirstPit, sqAt(r.l.edge+tc.colOffset, r.l.caster.Row), pitEffect(), func(s *mapsv1.TrapSpec) { s.AreaSize = int32Of(tc.size) })
 			r.placeCaster(t)
 			var want []string
 			if tc.want {
@@ -495,28 +575,29 @@ func TestST1485_OutsideTheRangeIsOneHundredTwentyFeet(t *testing.T) {
 	}
 }
 
-// TestST1485_OutsideADoorBlocksTheLineWhenClosed: the sight is blocked by walls and by closed doors, not by an open one.
+// TestST1485_OutsideADoorBlocksTheLineWhenClosed: the sight is blocked by walls and by closed doors, not by an open one, with the fog off and
+// with the fog on.
 func TestST1485_OutsideADoorBlocksTheLineWhenClosed(t *testing.T) {
 	t.Parallel()
-	for name, tc := range map[string]struct {
-		door mapsv1.DoorState
-		want bool
-	}{
-		"a closed door": {mapsv1.DoorState_DOOR_STATE_CLOSED, false},
-		"an open door":  {mapsv1.DoorState_DOOR_STATE_OPEN, true},
-	} {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-			r := newSenseRig(t, wideCorridor)
-			p := r.trapAt(t, nameFirstPit, r.l.pit, pitEffect())
-			r.paint(t, mapsv1.MapLayer_MAP_LAYER_DOORS, int32(tc.door), r.l.door)
-			r.placeCaster(t)
-			var want []string
-			if tc.want {
-				want = r.dangerNames(t, p)
-			}
-			r.readOutside(t).wantSense(t, name, tc.want, want)
-		})
+	for _, fog := range []bool{false, true} {
+		for name, door := range map[string]mapsv1.DoorState{"a closed door": mapsv1.DoorState_DOOR_STATE_CLOSED, "an open door": mapsv1.DoorState_DOOR_STATE_OPEN} {
+			fogName := map[bool]string{false: "fog off", true: "fog on"}[fog]
+			t.Run(name+", "+fogName, func(t *testing.T) {
+				t.Parallel()
+				r := newSenseRig(t, wideCorridor)
+				p := r.trapAt(t, nameFirstPit, r.l.pit, pitEffect())
+				r.paint(t, mapsv1.MapLayer_MAP_LAYER_DOORS, int32(door), r.l.door)
+				if fog {
+					r.fog(t, mapsv1.LightLevel_LIGHT_LEVEL_BRIGHT)
+				}
+				r.placeCaster(t)
+				var want []string
+				if door == mapsv1.DoorState_DOOR_STATE_OPEN {
+					want = r.dangerNames(t, p)
+				}
+				r.readOutside(t).wantSense(t, name+", "+fogName, door == mapsv1.DoorState_DOOR_STATE_OPEN, want)
+			})
+		}
 	}
 }
 
@@ -530,64 +611,178 @@ func TestST1485_OutsideACasterOnNoMapGetsNoAnswer(t *testing.T) {
 	if got := usedSlots(r.vitals(t, r.pens), 2); got != 1 {
 		t.Errorf("slots of level 2 used = %d, want 1", got)
 	}
-	if answered, _, _ := seamOutsideSense(t, cast); answered {
-		t.Errorf("the cast of a caster on no map carries an answer, want none")
+	if got := outsideRead(t, cast); got.answered {
+		t.Errorf("the cast of a caster on no map carries an answer %+v, want none", got)
 	}
 }
 
-// TestST1485_OutsideARetryOfTheKeyGivesTheSameAnswer: the same key again returns the answer the first cast gave, and spends one slot.
-func TestST1485_OutsideARetryOfTheKeyGivesTheSameAnswer(t *testing.T) {
+// TestST1485_OutsideARetryOfTheKeyGivesTheStoredAnswer: the same key again returns the answer the first cast gave, from the event the cast
+// stored: the master disarms the pit between the cast and its retry, and the retry still reads the pit's names, and spends no second slot.
+func TestST1485_OutsideARetryOfTheKeyGivesTheStoredAnswer(t *testing.T) {
 	t.Parallel()
 	r := newSenseRig(t, wideCorridor)
 	ts := r.traps(t, false)
 	r.placeCaster(t)
 	key := newKey()
 	withKey := func(q *playv1.CastSpellOutsideCombatRequest) { q.IdempotencyKey = key }
-	first, again := r.castOutside(t, withKey), r.castOutside(t, withKey)
+	want := r.dangerNames(t, ts.pit)
+	first := r.castOutside(t, withKey)
+	r.disarm(t, ts.pit)
+	again := r.castOutside(t, withKey)
 	if got := usedSlots(r.vitals(t, r.pens), 2); got != 1 {
 		t.Errorf("slots of level 2 used = %d after the cast and its retry, want 1", got)
 	}
-	want := r.dangerNames(t, ts.pit)
-	for what, cast := range map[string]*playv1.OutsideCast{"the first cast": first, "the retry": again} {
-		answered, sensed, names := seamOutsideSense(t, cast)
-		(senseRead{answered, sensed, names}).wantSense(t, what, true, want)
+	a, b := outsideRead(t, first), outsideRead(t, again)
+	a.wantSense(t, "the first cast", true, want)
+	b.wantSense(t, "the retry after the disarm", true, want)
+	a.wantSame(t, "the cast and its retry", b)
+}
+
+// TestST1485_OutsideTheMasterReadsThePlayersCast: after a player's cast the master's read of that cast (in the casts of the session) gives
+// the number of traps it sensed and their names: the two pits, neither the statue behind the wall nor the disarmed trap.
+func TestST1485_OutsideTheMasterReadsThePlayersCast(t *testing.T) {
+	t.Parallel()
+	r := newSenseRig(t, wideCorridor)
+	ts := r.traps(t, true)
+	r.placeCaster(t)
+	id := r.castOutside(t).GetId()
+	list := r.casts(t, r.master)
+	i := slices.IndexFunc(slices.Concat(list.GetActive(), list.GetLog()), func(c *playv1.OutsideCast) bool { return c.GetId() == id })
+	if i < 0 {
+		t.Fatalf("the master's casts hold no cast %s", id)
+	}
+	count, names := seamMasterOutsideSense(t, slices.Concat(list.GetActive(), list.GetLog())[i])
+	slices.Sort(names)
+	want := trapNames(ts.pit, ts.pit2)
+	slices.Sort(want)
+	if count != 2 || !slices.Equal(names, want) {
+		t.Errorf("the master reads %d traps %q, want 2 traps %q", count, names, want)
 	}
 }
 
-// leakProbe is what the other players and the master's silence are checked against: the names of the master's traps, their ids, the
-// names of the pit's danger and the two sentences of the answer, none of which another player may read anywhere.
+// leakProbe is what the other players are checked against: the names of the master's traps, their ids, the names of the pit's danger and
+// the two sentences of the answer, none of which another player may read anywhere. The count is not probed by text: the same-reads
+// tests compare what the others read after a cast that senses a trap with what they read after one that senses none.
 func (r *senseRig) leakProbe(t *testing.T, ts corridorTraps) []string {
 	t.Helper()
-	forbidden := []string{nameFirstPit, nameSecondPit, nameStatue, nameNeedle, nameDisarmed, "presença de uma armadilha", "nenhuma armadilha ao alcance"}
+	forbidden := slices.Concat(r.traceProbe(ts), []string{"presença de uma armadilha", "nenhuma armadilha ao alcance"})
+	return append(forbidden, r.dangerNames(t, ts.pit)...)
+}
+
+// traceProbe is what not even the caster's own reads carry: the names of the master's traps and their ids.
+func (r *senseRig) traceProbe(ts corridorTraps) []string {
+	forbidden := []string{nameFirstPit, nameSecondPit, nameStatue, nameNeedle, nameDisarmed}
 	for _, p := range []*mapsv1.MapPoint{ts.pit, ts.pit2, ts.statue, ts.needle, ts.disarmed} {
 		if p != nil {
 			forbidden = append(forbidden, p.GetId())
 		}
 	}
-	return append(forbidden, r.dangerNames(t, ts.pit)...)
+	return forbidden
 }
 
-// wantNoLeak fails for each forbidden text a message carries.
+// wantNoTrapText fails for each forbidden text a message carries.
 func wantNoTrapText(t *testing.T, what string, forbidden []string, msg proto.Message) {
 	t.Helper()
 	text := strings.ToLower(protojson.Format(msg))
 	for _, f := range forbidden {
 		if strings.Contains(text, strings.ToLower(f)) {
-			t.Errorf("%s carries %q, which no other player may read", what, f)
+			t.Errorf("%s carries %q, which it may not read", what, f)
 		}
 	}
 }
 
+// idOrTime matches the ids and the times of a message, which differ from one world to another.
+var idOrTime = regexp.MustCompile(`[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\d{4}-\d\d-\d\dT[\d:.]+Z`)
+
+// senseShape is a message as text with the ids and the times set aside and the spaces collapsed.
+func senseShape(msg proto.Message) string {
+	return strings.Join(strings.Fields(idOrTime.ReplaceAllString(protojson.Format(msg), "#")), " ")
+}
+
+// eventShapes are the shapes of the events a stream heard, sorted, and their number first.
+func eventShapes(evs []*playv1.WatchGameSessionResponse) []string {
+	out := make([]string, len(evs))
+	for i, ev := range evs {
+		out[i] = senseShape(ev)
+	}
+	slices.Sort(out)
+	return out
+}
+
+// wantSameReads fails unless two lists of shapes are the same: what the others read after a cast that senses a trap is what they read after
+// one that senses none.
+func wantSameReads(t *testing.T, what string, sensed, none []string) {
+	t.Helper()
+	if len(sensed) != len(none) {
+		t.Errorf("%s: %d reads after a cast that senses a trap, %d after one that senses none", what, len(sensed), len(none))
+		return
+	}
+	for i := range sensed {
+		if sensed[i] != none[i] {
+			t.Errorf("%s: read %d differs between a cast that senses a trap and one that senses none:\n%s\n%s", what, i, sensed[i], none[i])
+		}
+	}
+}
+
+// listeners are the streams of Caio and Bia, listening before the cast.
+func (r *senseRig) listeners(t *testing.T) map[string]heardBy {
+	t.Helper()
+	return map[string]heardBy{"Caio": listen(t, r.h, r.campaignID, r.caio.id, false), "Bia": listen(t, r.h, r.campaignID, r.bia.id, false)}
+}
+
+// othersOutside is what Caio and Bia read after Silvia's cast outside a combat, as shapes: the casts, the map, the live session and the
+// events of the stream. The extra wall is the one square the worlds differ by.
+func othersOutside(t *testing.T, extraWall func(senseCorridor) grid.Square) []string {
+	t.Helper()
+	r := newSenseRig(t, wideCorridor)
+	r.traps(t, false)
+	r.wall(t, extraWall(r.l))
+	r.placeCaster(t)
+	streams := r.listeners(t)
+	r.castOutside(t)
+	var out []string
+	for _, name := range []string{"Caio", "Bia"} {
+		u := map[string]*user{"Caio": r.caio, "Bia": r.bia}[name]
+		out = append(out, senseShape(r.casts(t, u)), senseShape(r.getMap(t, u)), senseShape(u.liveSession(t, r.campaignID)))
+		out = append(out, eventShapes(streams[name].heard(t, r.h))...)
+	}
+	return out
+}
+
+// TestST1485_OutsideTheOthersReadTheSameWhetherATrapIsSensedOrNot: what the other players read after a cast that senses a trap (their casts,
+// map, live session and the events of their stream, in their fields and their number) is what they read after a cast that senses none,
+// with the ids and the times set aside; so no read tells how many traps there are, or whether there is one. A contrast on main.
+func TestST1485_OutsideTheOthersReadTheSameWhetherATrapIsSensedOrNot(t *testing.T) {
+	t.Parallel()
+	sensed := othersOutside(t, func(l senseCorridor) grid.Square { return l.offLine })
+	none := othersOutside(t, func(l senseCorridor) grid.Square { return l.onLine })
+	wantSameReads(t, "the others outside a combat", sensed, none)
+}
+
+// TestST1485_OutsideTheCasterReadsNoTrapButTheAnswer: the caster's own reads carry nothing of the traps but the answer: the response of the
+// cast and the casts of Silvia's player hold no trap name and no point id (a contrast on main; the answer's own bytes are compared in
+// the tests of one pit and two pits and of the two creation orders).
+func TestST1485_OutsideTheCasterReadsNoTrapButTheAnswer(t *testing.T) {
+	t.Parallel()
+	r := newSenseRig(t, wideCorridor)
+	ts := r.traps(t, true)
+	r.placeCaster(t)
+	forbidden := r.traceProbe(ts)
+	wantNoTrapText(t, "Silvia's cast response", forbidden, r.castOutsideFull(t))
+	wantNoTrapText(t, "Silvia's casts", forbidden, r.casts(t, r.ana))
+	wantNoTrapText(t, "Silvia's map", forbidden, r.getMap(t, r.ana))
+}
+
 // TestST1485_OutsideNoOtherPlayerReadsTheTraps is a leak test, a contrast on main (it finds nothing there): after Silvia's cast another
-// player's reads of the casts, of the map, of the live session and of the stream carry no name, id, count or danger of the master's
-// traps; the cast reveals nothing on the map: the pit stays unknown to Silvia's player and unrevealed on the master's card.
+// player's reads of the casts, of the map, of the live session and of the stream carry no name, id or danger of the master's traps, nor
+// the answer's sentences; the cast reveals nothing on the map: the pit stays unknown to Silvia's player and unrevealed on the master's card.
 func TestST1485_OutsideNoOtherPlayerReadsTheTraps(t *testing.T) {
 	t.Parallel()
 	r := newSenseRig(t, wideCorridor)
 	ts := r.traps(t, true)
 	r.placeCaster(t)
 	forbidden := r.leakProbe(t, ts)
-	streams := map[string]heardBy{"Caio": listen(t, r.h, r.campaignID, r.caio.id, false), "Bia": listen(t, r.h, r.campaignID, r.bia.id, false)}
+	streams := r.listeners(t)
 	r.castOutside(t)
 	for name, u := range map[string]*user{"Caio": r.caio, "Bia": r.bia} {
 		wantNoTrapText(t, name+"'s casts", forbidden, r.casts(t, u))
@@ -603,18 +798,31 @@ func TestST1485_OutsideNoOtherPlayerReadsTheTraps(t *testing.T) {
 	}
 }
 
-// senseFight is a combat on the cave's map with Silvia on turn at the corridor's caster square, and the corridor's traps (the second
-// pit too: the master's read counts two).
-func senseFight(t *testing.T) (*senseRig, *playv1.Encounter, corridorTraps) {
+// senseFightOf is a combat on the cave's map with Silvia on turn at the corridor's caster square, and the corridor's traps (the second
+// pit too: the master's read counts two). tokenFirst puts Silvia's token on the session's map before the combat starts; theatre starts
+// the combat with no map.
+func senseFightOf(t *testing.T, tokenFirst, theatre bool) (*senseRig, *playv1.Encounter, corridorTraps) {
 	t.Helper()
 	r := newSenseRig(t, caveCorridor)
 	ts := r.traps(t, true)
-	e := r.start(t, plan{
-		npcs: []*playv1.Participant{{CharacterId: r.goblin.GetId()}}, npcRolls: []int{3},
+	if tokenFirst {
+		r.placeCaster(t)
+	}
+	p := plan{
+		npcs: []*playv1.Participant{{CharacterId: r.goblin.GetId()}}, npcRolls: []int{3}, theatre: theatre,
 		players: map[string]int32{"Silvia": 20, "Toren": 10, "Brisa": 1}, reveal: []string{"Goblin"},
-		at: map[string][2]int32{"Silvia": {int32(r.l.caster.Col), int32(r.l.caster.Row)}, "Toren": {0, 8}, "Brisa": {1, 8}, "Goblin": {18, 8}}, //nolint:gosec // G115: a small grid
-	})
+	}
+	if !theatre {
+		p.at = map[string][2]int32{"Silvia": {int32Of(r.l.caster.Col), int32Of(r.l.caster.Row)}, "Toren": {0, 8}, "Brisa": {1, 8}, "Goblin": {18, 8}}
+	}
+	e := r.start(t, p)
 	return r, e, ts
+}
+
+// senseFight is senseFightOf on the map with no token.
+func senseFight(t *testing.T) (*senseRig, *playv1.Encounter, corridorTraps) {
+	t.Helper()
+	return senseFightOf(t, false, false)
 }
 
 // castInCombat casts Find Traps with the 2nd-level slot as u for Silvia, with no target.
@@ -631,6 +839,9 @@ func TestST1485_CombatTheOptionsListOnlyTheCaster(t *testing.T) {
 	st := spellTargetsOf(r.mustOptions(t, r.ana, e, "Silvia"), findTraps)
 	if st == nil || st.GetMaxTargets() != 0 || len(st.GetTargets()) != 1 {
 		t.Fatalf("Find Traps targets = %v, want an entry that lists only the caster and takes no creature", st)
+	}
+	if got := st.GetTargets()[0].GetCombatantId(); got != r.id(t, "Silvia") {
+		t.Errorf("Find Traps lists %q, want the caster %q", got, r.id(t, "Silvia"))
 	}
 	if st.GetPlacement() != playv1.AreaPlacement_AREA_PLACEMENT_UNSPECIFIED {
 		t.Errorf("Find Traps is placed on the map: %v", st.GetPlacement())
@@ -676,8 +887,43 @@ func TestST1485_CombatACreatureNamedIsRefused(t *testing.T) {
 func TestST1485_CombatTheCasterSensesThePresenceAndTheNature(t *testing.T) {
 	t.Parallel()
 	r, e, ts := senseFight(t)
-	answered, sensed, names := seamCombatSense(t, r.castInCombat(t, r.ana, e).GetCast())
-	(senseRead{answered, sensed, names}).wantSense(t, "the combat's corridor", true, r.dangerNames(t, ts.pit, ts.pit2))
+	combatRead(t, r.castInCombat(t, r.ana, e).GetCast()).wantSense(t, "the combat's corridor", true, r.dangerNames(t, ts.pit, ts.pit2))
+}
+
+// TestST1485_CombatAFogCloudOnTheLineBlocksIt: in a combat the clouds the fog treats as blocking block the line: Toren casts Fog Cloud
+// on the line from Silvia to the pit, a sphere of 4 squares centered 3 squares off the row at (5, 4), which holds squares of the row
+// and neither Silvia's square (1, 7) nor the pit's (9, 7); Silvia's cast then senses nothing there. The contrast row has no cloud and
+// senses the pit.
+func TestST1485_CombatAFogCloudOnTheLineBlocksIt(t *testing.T) {
+	t.Parallel()
+	for name, cloud := range map[string]bool{"no cloud (a contrast)": false, "a cloud on the line": true} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			r, e, ts := senseFight(t)
+			if cloud {
+				r.passTo(t, e, "Toren")
+				r.mustCastArea(t, r.caio, "Toren", fogCloudKey, slotOfLevel(1), at(5, 4), nil)
+				r.passTo(t, e, "Silvia")
+			}
+			read := combatRead(t, r.castInCombat(t, r.ana, e).GetCast())
+			if cloud {
+				read.wantSense(t, name, false, nil)
+				return
+			}
+			read.wantSense(t, name, true, r.dangerNames(t, ts.pit, ts.pit2))
+		})
+	}
+}
+
+// TestST1485_CombatTheCasterReadsNoTrapButTheAnswer: in a combat the caster's own reads carry nothing of the traps but the answer: the
+// cast's response and the combat and log Silvia's player reads hold no trap name and no point id.
+func TestST1485_CombatTheCasterReadsNoTrapButTheAnswer(t *testing.T) {
+	t.Parallel()
+	r, e, ts := senseFight(t)
+	forbidden := r.traceProbe(ts)
+	wantNoTrapText(t, "Silvia's cast response", forbidden, r.castInCombat(t, r.ana, e))
+	wantNoTrapText(t, "Silvia's combat", forbidden, r.get(t, r.ana))
+	wantNoTrapText(t, "Silvia's log", forbidden, r.log(t, r.ana, e))
 }
 
 // TestST1485_CombatTheMasterReadsTheCountAndTheNames: the master casts for Silvia and reads the number of traps the cast sensed and
@@ -695,21 +941,29 @@ func TestST1485_CombatTheMasterReadsTheCountAndTheNames(t *testing.T) {
 }
 
 // TestST1485_CombatWithoutAMapGetsNoAnswer: in a combat with no map nobody has a square: the cast is accepted, spends the slot, and
-// carries no answer: the master narrates it (RN-25).
+// carries no answer: the master narrates it (RN-25). Silvia's token stands on the session's map, so that a cast that falls back to the
+// token (and answers from it) fails.
 func TestST1485_CombatWithoutAMapGetsNoAnswer(t *testing.T) {
 	t.Parallel()
-	r := newSenseRig(t, caveCorridor)
-	r.traps(t, false)
-	e := r.start(t, plan{
-		npcs: []*playv1.Participant{{CharacterId: r.goblin.GetId()}}, npcRolls: []int{3}, theatre: true,
-		players: map[string]int32{"Silvia": 20, "Toren": 10, "Brisa": 1}, reveal: []string{"Goblin"},
-	})
+	r, e, _ := senseFightOf(t, true, true)
 	res := r.castInCombat(t, r.ana, e)
 	if got := usedSlots(r.vitals(t, r.pens), 2); got != 1 {
 		t.Errorf("slots of level 2 used = %d, want 1", got)
 	}
-	if answered, _, _ := seamCombatSense(t, res.GetCast()); answered {
-		t.Errorf("the cast of a combat with no map carries an answer, want none")
+	if got := combatRead(t, res.GetCast()); got.answered {
+		t.Errorf("the cast of a combat with no map carries an answer %+v, want none", got)
+	}
+}
+
+// TestST1485_CombatACombatantWithNoSquareGetsNoAnswer: a caster whose combatant has no square on a map with a grid is answered as no map:
+// the cast is accepted and carries no answer, though Silvia's token stands on the session's map.
+func TestST1485_CombatACombatantWithNoSquareGetsNoAnswer(t *testing.T) {
+	t.Parallel()
+	r, e, _ := senseFightOf(t, true, false)
+	r.execTrapSearchSQL(t, `UPDATE combatants SET grid_col = NULL, grid_row = NULL WHERE id = $1`, r.id(t, "Silvia"))
+	res := r.castInCombat(t, r.ana, e)
+	if got := combatRead(t, res.GetCast()); got.answered {
+		t.Errorf("the cast of a combatant with no square carries an answer %+v, want none", got)
 	}
 }
 
@@ -719,7 +973,7 @@ func TestST1485_CombatNoOtherPlayerReadsTheTraps(t *testing.T) {
 	t.Parallel()
 	r, e, ts := senseFight(t)
 	forbidden := r.leakProbe(t, ts)
-	streams := map[string]heardBy{"Caio": listen(t, r.h, r.campaignID, r.caio.id, false), "Bia": listen(t, r.h, r.campaignID, r.bia.id, false)}
+	streams := r.listeners(t)
 	r.castInCombat(t, r.ana, e)
 	for name, u := range map[string]*user{"Caio": r.caio, "Bia": r.bia} {
 		wantNoTrapText(t, name+"'s combat", forbidden, r.get(t, u))
@@ -730,4 +984,31 @@ func TestST1485_CombatNoOtherPlayerReadsTheTraps(t *testing.T) {
 		}
 	}
 	r.wantKnows(t, "Silvia's player", r.ana, ts.pit.GetId(), false)
+}
+
+// othersInCombat is what Caio and Bia read after Silvia's cast in a combat, as shapes: the combat, its log, the live session and the events
+// of the stream. The extra wall is the one square the worlds differ by.
+func othersInCombat(t *testing.T, extraWall func(senseCorridor) grid.Square) []string {
+	t.Helper()
+	r, e, _ := senseFight(t)
+	r.wall(t, extraWall(r.l))
+	streams := r.listeners(t)
+	r.castInCombat(t, r.ana, e)
+	var out []string
+	for _, name := range []string{"Caio", "Bia"} {
+		u := map[string]*user{"Caio": r.caio, "Bia": r.bia}[name]
+		out = append(out, senseShape(r.get(t, u)), senseShape(r.log(t, u, e)), senseShape(u.liveSession(t, r.campaignID)))
+		out = append(out, eventShapes(streams[name].heard(t, r.h))...)
+	}
+	return out
+}
+
+// TestST1485_CombatTheOthersReadTheSameWhetherATrapIsSensedOrNot: in a combat, what the other players read after a cast that senses traps
+// (the combat, its log, the live session and the events of their stream, in their fields and their number) is what they read after a cast
+// that senses none, with the ids and the times set aside.
+func TestST1485_CombatTheOthersReadTheSameWhetherATrapIsSensedOrNot(t *testing.T) {
+	t.Parallel()
+	sensed := othersInCombat(t, func(l senseCorridor) grid.Square { return l.offLine })
+	none := othersInCombat(t, func(l senseCorridor) grid.Square { return l.onLine })
+	wantSameReads(t, "the others in a combat", sensed, none)
 }

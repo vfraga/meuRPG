@@ -89,6 +89,9 @@ func TestST1360_ASpellOfAPlaceListsOnlyTheCaster(t *testing.T) {
 			if st == nil || st.GetMaxTargets() != 0 || len(st.GetTargets()) != 1 {
 				t.Fatalf("%s targets = %v, want an entry that lists only the caster and takes no creature", c.spell, st)
 			}
+			if got := st.GetTargets()[0].GetCombatantId(); got != a.id(t, c.caster) {
+				t.Errorf("%s lists %q, want the caster %q", c.spell, got, a.id(t, c.caster))
+			}
 			if st.GetPlacement() != playv1.AreaPlacement_AREA_PLACEMENT_UNSPECIFIED {
 				t.Errorf("%s is placed on the map: %v", c.spell, st.GetPlacement())
 			}
@@ -139,6 +142,12 @@ func TestST1360_ACreatureNamedIsRefused(t *testing.T) {
 			t.Parallel()
 			a, e := c.fight(t)
 			u, ch := c.character(a)
+			// Next to the caster, so that no range (Touch, 10 feet) is what refuses the cast.
+			if c.caster == "Druida" {
+				a.put(t, "Goblin 1", 2, 6)
+			} else {
+				a.put(t, "Goblin 1", 2, 4)
+			}
 			_, err := a.cast(t, u, e, c.caster, c.spell, slotOfLevel(c.slot), a.at(t, "Goblin 1"), noCastRoll)
 			wantCode(t, "a creature named for "+c.spell, err, connect.CodeInvalidArgument)
 			if !strings.Contains(err.Error(), "reaches the caster alone") {
