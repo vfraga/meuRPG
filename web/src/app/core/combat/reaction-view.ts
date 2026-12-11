@@ -32,6 +32,10 @@ export interface PromptView {
   readonly question: string;
   readonly costs: readonly string[];
   readonly note: string;
+  /** A window on a creature of the reader's own side: the line under the subtitle, after the ally mark ("a 9 m de você · Rodada 3"). */
+  readonly allyLine?: string;
+  /** A quiet second paragraph under the note. */
+  readonly quiet?: string;
   /** The words of "Usar ...". */
   readonly useLabel: string;
   /** The alert dialog's name. */

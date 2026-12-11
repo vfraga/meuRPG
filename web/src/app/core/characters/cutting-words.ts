@@ -52,10 +52,20 @@ export function cuttingWordsSentence(ask: CuttingWordsAsk, allies: boolean): str
   return allies && effectiveAsk(ask) !== CuttingWordsAsk.NEVER ? `${base} · aliados também` : base;
 }
 
+/** The line of the master's row: "Palavras de Interrupção: pergunta só em ataques · aliados também". */
+export function cuttingWordsLine(ask: CuttingWordsAsk, allies: boolean): string {
+  const s = cuttingWordsSentence(ask, allies);
+  return `${CUTTING_WORDS_NAME}: ${s.charAt(0).toLowerCase()}${s.slice(1)}`;
+}
+
 /** What the visually hidden status says when the master changed the setting. */
 export function masterChangedNote(ask: CuttingWordsAsk, allies: boolean): string {
-  const s = cuttingWordsSentence(ask, allies).replace(' · ', ', ');
-  return `O mestre mudou ${CUTTING_WORDS_NAME}: ${s.charAt(0).toLowerCase()}${s.slice(1)}.`;
+  return `O mestre mudou ${cuttingWordsLine(ask, allies).replace(' · ', ', ')}.`;
+}
+
+/** Why the settings do not change: the bard is dead (the control and the master's row say it the same way). */
+export function cuttingWordsDeadReason(label: string): string {
+  return `${label} morreu: os ajustes não mudam.`;
 }
 
 /** The two settings a call changes: only what changed is set. */

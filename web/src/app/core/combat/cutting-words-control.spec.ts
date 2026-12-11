@@ -171,4 +171,36 @@ describe('CuttingWordsControl', () => {
     await second;
     expect(control.ask()).toBe(CuttingWordsAsk.NEVER);
   });
+
+  it("shows a master's change made during the user's call once the call ends, and names the real value on a refusal", async () => {
+    const { control, serverSays, answer } = setup(CuttingWordsAsk.ONLY_ATTACKS, false);
+    const done = control.change({ ask: CuttingWordsAsk.ALL });
+    serverSays({ ask: CuttingWordsAsk.NEVER });
+    answer().reject(new Error('down'));
+    await done;
+    expect(control.ask()).toBe(CuttingWordsAsk.NEVER);
+    expect(control.error()).toBe(
+      'Não deu para salvar. O servidor não respondeu, e "Perguntar" voltou a "Nunca". Tente de novo.',
+    );
+  });
+
+  it("does not hide a master's change made while the user's call is in the air", async () => {
+    const { control, serverSays, answer } = setup(CuttingWordsAsk.ONLY_ATTACKS, false);
+    const done = control.change({ allies: true });
+    serverSays({ ask: CuttingWordsAsk.NEVER });
+    answer().resolve();
+    await done;
+    expect(control.ask()).toBe(CuttingWordsAsk.NEVER);
+  });
+
+  it('keeps no sent value after the last call: a later master change is said', async () => {
+    const { control, serverSays, answer } = setup(CuttingWordsAsk.ONLY_ATTACKS, false);
+    const done = control.change({ ask: CuttingWordsAsk.ALL });
+    answer().resolve();
+    await done;
+    serverSays({ ask: CuttingWordsAsk.ALL });
+    serverSays({ ask: CuttingWordsAsk.NEVER });
+    serverSays({ ask: CuttingWordsAsk.ALL });
+    expect(control.masterNote()).toContain('O mestre mudou');
+  });
 });

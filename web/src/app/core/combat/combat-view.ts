@@ -52,6 +52,13 @@ export function isPlayer(c: Combatant): boolean {
   return c.kind === CombatantKind.PLAYER;
 }
 
+/** The labels of the encounter's player characters: the names that take no article. */
+export function playerLabels(
+  e: { combatants: readonly Combatant[] } | null | undefined,
+): ReadonlySet<string> {
+  return new Set((e?.combatants ?? []).filter(isPlayer).map((c) => c.label));
+}
+
 /** The initiative as the master reads it: `1d20 (15) + 4 = 19`. `null`
  * until it is rolled. */
 export function initiativeFormula(c: Combatant): string | null {

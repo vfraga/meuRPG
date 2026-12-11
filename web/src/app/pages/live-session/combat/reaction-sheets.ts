@@ -7,6 +7,7 @@ import type {
 } from '../../../../gen/meurpg/play/v1/combat_pb';
 import { reactorAttacks } from '../../../core/combat/opportunity';
 import { tradesOf } from '../../../core/combat/power-attack-trade';
+import { playerLabels } from '../../../core/combat/combat-view';
 import { openWindows, promptView } from '../../../core/combat/reactions';
 import { featureWindowView, isFeatureWindow } from '../../../core/combat/reaction-feature';
 import {
@@ -102,7 +103,7 @@ export class ReactionSheets {
         ReactionSheet,
         {
           data,
-          ariaLabel: promptView(window, e.round)?.ariaLabel ?? 'Reação',
+          ariaLabel: promptView(window, e.round, playerLabels(e))?.ariaLabel ?? 'Reação',
           alert: true,
         },
       ),

@@ -2,6 +2,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { CuttingWordsAsk } from '../../../../../gen/meurpg/characters/v1/characters_pb';
+import { CombatantKind } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import { CuttingWordsClient } from '../../../../core/characters/cutting-words';
 import { combatant, encounter, reactionWindow } from '../../../../core/combat/combat-testing';
 import { OrderList } from './order-list';
@@ -150,5 +151,32 @@ describe('Palavras de Interrupção in the master order', () => {
     all[0].click();
     await f.whenStable();
     expect(calls).toEqual([]);
+  });
+
+  it('closes the menu on a tap on an item', async () => {
+    const f = mount(bard({ ask: CuttingWordsAsk.ONLY_ATTACKS, allies: false }));
+    items(f)
+      .find((i) => i.getAttribute('role') === 'menuitemcheckbox' && flat(i)?.includes('aliados'))!
+      .click();
+    await f.whenStable();
+    f.detectChanges();
+    const more = (f.nativeElement as HTMLElement).querySelector(
+      'button[aria-label="Mais ações para Brisa"]',
+    );
+    expect(more?.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('leaves the rest of a defeated player\'s row as it was: no "Condições", only "Mais"', () => {
+    const f = mount(
+      bard(
+        { ask: CuttingWordsAsk.ONLY_ATTACKS, allies: false },
+        { state: 8, kind: CombatantKind.PLAYER, defeated: true },
+      ),
+    );
+    const root = f.nativeElement as HTMLElement;
+    expect(root.querySelector<HTMLElement>('button[aria-label="Condições de Brisa"]')?.hidden).toBe(
+      true,
+    );
+    expect(root.querySelector('button[aria-label="Mais ações para Brisa"]')).not.toBeNull();
   });
 });

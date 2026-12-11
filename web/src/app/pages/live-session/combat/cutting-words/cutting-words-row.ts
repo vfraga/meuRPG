@@ -16,7 +16,11 @@ import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { filter } from 'rxjs';
 
 import type { Combatant } from '../../../../../gen/meurpg/play/v1/combat_pb';
-import { CUTTING_WORDS_NAME, CuttingWordsClient } from '../../../../core/characters/cutting-words';
+import {
+  CUTTING_WORDS_NAME,
+  CuttingWordsClient,
+  cuttingWordsDeadReason,
+} from '../../../../core/characters/cutting-words';
 import { isDead, isDown } from '../../../../core/combat/combat-view';
 import { CuttingWordsControl } from '../../../../core/combat/cutting-words-control';
 import { PHONE_QUERY, mediaQuery } from '../../../../shared/map-view/media-query';
@@ -94,7 +98,7 @@ export class CuttingWordsRow {
   protected readonly reason = computed(() => {
     const me = this.own();
     if (isDead(me)) {
-      return `${me.label} morreu: os ajustes não mudam.`;
+      return cuttingWordsDeadReason(me.label);
     }
     if ((me.cuttingWords?.usesLeft ?? 0) <= 0) {
       return 'Sem usos de Inspiração de Bardo';

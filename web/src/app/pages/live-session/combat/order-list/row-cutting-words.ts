@@ -12,7 +12,8 @@ import {
   CUTTING_WORDS_NAME,
   type CuttingWordsChange,
   CuttingWordsClient,
-  cuttingWordsSentence,
+  cuttingWordsDeadReason,
+  cuttingWordsLine,
   effectiveAsk,
 } from '../../../../core/characters/cutting-words';
 import { cuttingWordsWindowOpen } from '../../../../core/combat/reactions';
@@ -62,8 +63,7 @@ export class RowCuttingWords {
 
   /** "Palavras de Interrupção: pergunta só em ataques · aliados também", with " · vale na próxima jogada" while a window is open. */
   line(c: Combatant): string {
-    const s = cuttingWordsSentence(this.ask(c), this.allies(c));
-    const text = `${CUTTING_WORDS_NAME}: ${s.charAt(0).toLowerCase()}${s.slice(1)}`;
+    const text = cuttingWordsLine(this.ask(c), this.allies(c));
     return cuttingWordsWindowOpen(this.encounter(), c.id)
       ? `${text} · vale na próxima jogada`
       : text;
@@ -71,7 +71,7 @@ export class RowCuttingWords {
 
   /** Why the items do not change; empty while the bard lives. */
   deadNote(c: Combatant): string {
-    return this.dead(c) ? `${c.label} morreu: os ajustes não mudam.` : '';
+    return this.dead(c) ? cuttingWordsDeadReason(c.label) : '';
   }
 
   /** The four items of the menu group: the three of "Perguntar" and the allies switch. */

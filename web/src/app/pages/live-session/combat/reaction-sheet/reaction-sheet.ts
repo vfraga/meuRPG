@@ -41,7 +41,7 @@ import {
   playerRollingText,
   playerSecondsLeft,
 } from '../../../../core/combat/reaction-autopass';
-import { isPlayer } from '../../../../core/combat/combat-view';
+import { isPlayer, playerLabels } from '../../../../core/combat/combat-view';
 import { FavorSpend, circumstancesOfPrompt } from '../../../../core/play/favor-spend';
 import { FavorState } from '../../../../core/play/favor-state';
 import { ResourceClient } from '../../../../core/resources/resources-client';
@@ -182,7 +182,7 @@ export class ReactionSheet {
     effectivePreference(this.data.diceMode, this.data.preference) === DicePreference.APP;
 
   protected readonly view = computed<PromptView | null>(() =>
-    promptView(this.asked(), this.data.round),
+    promptView(this.asked(), this.data.round, playerLabels(this.data.state.encounter())),
   );
   protected readonly isConcentration = computed(
     () => this.asked().prompt.case === 'concentrationSave',

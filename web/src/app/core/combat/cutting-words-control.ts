@@ -34,6 +34,8 @@ export class CuttingWordsControl {
   private readonly inFlight = signal(0);
   private readonly savedFlag = signal(false);
   private last: Settings | null = null;
+  /** What the combatant showed before the first change of the calls now in flight: a value other than it and the user's is the master's. */
+  private base: Partial<Settings> = {};
   /** The values the user sent and the server has not echoed yet, oldest first: a late echo of one is not the master's change. */
   private readonly sent: { ask: CuttingWordsAsk[]; allies: boolean[] } = { ask: [], allies: [] };
 
@@ -86,6 +88,7 @@ export class CuttingWordsControl {
     this.error.set('');
     this.masterNote.set('');
     this.savedFlag.set(false);
+    this.base = { ...before, ...this.base };
     this.mine.update((m) => ({ ...m, ...asked }));
     if (asked.ask !== undefined) {
       this.sent.ask.push(asked.ask);
@@ -94,10 +97,12 @@ export class CuttingWordsControl {
       this.sent.allies.push(asked.allies);
     }
     this.inFlight.update((n) => n + 1);
+    let refused = false;
     try {
       await this.save(asked);
       this.savedFlag.set(true);
     } catch {
+      refused = true;
       // Only a value still shown goes back: a newer change of the same setting is in the air and keeps its own value.
       const mine = this.mine();
       const reverted = KEYS.filter((k) => k in asked && mine[k] === asked[k]);
@@ -108,10 +113,32 @@ export class CuttingWordsControl {
       }
       if (reverted.length > 0) {
         this.mine.set(without(mine, reverted));
-        this.error.set(refusal(asked, before));
+        this.error.set(refusal(asked, { ask: this.ask(), allies: this.allies() }));
       }
     } finally {
       this.inFlight.update((n) => n - 1);
+      if (this.inFlight() === 0) {
+        this.settleAfterCalls(refused);
+      }
+    }
+  }
+
+  /** The last call is over: what is shown is the server's current value. Only a value the user sent that the combat has not
+   * echoed yet (the server still shows what it showed before) stays, so it never flickers back; a master's change made
+   * meanwhile is shown, and no sent value is kept to swallow a later one. */
+  private settleAfterCalls(refused: boolean): void {
+    const now = this.read();
+    const base = this.base;
+    this.base = {};
+    const mine = this.mine();
+    const awaiting = KEYS.filter(
+      (k) => !refused && mine[k] !== undefined && now[k] === base[k] && now[k] !== mine[k],
+    );
+    this.mine.set(awaiting.length > 0 ? pick(mine, awaiting) : {});
+    for (const k of KEYS) {
+      if (!awaiting.includes(k)) {
+        this.sent[k].length = 0;
+      }
     }
   }
 
@@ -172,6 +199,16 @@ function forget(sent: unknown[], value: unknown): void {
   if (at >= 0) {
     sent.splice(at, 1);
   }
+}
+
+function pick(
+  m: { ask?: CuttingWordsAsk; allies?: boolean },
+  keys: readonly Key[],
+): { ask?: CuttingWordsAsk; allies?: boolean } {
+  return without(
+    m,
+    KEYS.filter((k) => !keys.includes(k)),
+  );
 }
 
 function without(

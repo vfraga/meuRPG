@@ -12,9 +12,21 @@
   }
 }
 
+.ally {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  mat-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
 .small {
   margin: 0;
-  white-space: pre-line;
   font-size: var(--mr-font-14);
   line-height: 19px;
   color: var(--mr-ink-muted);

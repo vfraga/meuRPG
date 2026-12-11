@@ -262,13 +262,13 @@ describe('the prompt of each reaction', () => {
         rollerAlly: true,
       }),
       3,
+      new Set(['Tor', 'Pensantus']),
     )!;
     expect(v.title).toBe('Tor vai atacar');
-    const [first, second] = v.subtitle.split('\n');
-    expect(first).toBe('Tor, do seu lado, ataca Pensantus');
-    expect(second).toMatch(/^Aliado.+de você.+Rodada 3$/);
+    expect(v.subtitle).toBe('Tor, do seu lado, ataca Pensantus');
+    expect(v.allyLine).toMatch(/^.+de você.+Rodada 3$/);
     expect(v.question).toContain('(d8) da rolagem de ataque de Tor contra Pensantus.');
-    expect(v.note.split('\n')[1]).toBe('Pergunta ligada em "Também nas jogadas de aliados".');
+    expect(v.quiet).toBe('Pergunta ligada em "Também nas jogadas de aliados".');
     expect(v.note).toContain('O total da rolagem e a CA do alvo não aparecem.');
     const test = promptView(
       win('cuttingWords', {
@@ -279,9 +279,34 @@ describe('the prompt of each reaction', () => {
         rollerAlly: true,
       }),
       1,
+      new Set(['Tor']),
     )!;
-    expect(test.subtitle.split('\n')[0]).toBe('Tor, do seu lado');
+    expect(test.subtitle).toBe('Tor, do seu lado');
     expect(test.question).toContain('do teste de Tor. O resultado');
+  });
+
+  it('Palavras de Interrupção: a player character takes no article, a creature of the master does', () => {
+    const players = new Set(['Tor', 'Pensantus']);
+    const w = (rollerLabel: string, targetLabel: string, rollerAlly: boolean) =>
+      win('cuttingWords', {
+        rollKind: ReactionRollKind.ATTACK,
+        rollerLabel,
+        targetLabel,
+        dieSides: 8,
+        usesLeft: 2,
+        rollerAlly,
+      });
+    const npcAlly = promptView(w('Goblin 2', 'Goblin 1', true), 1, players)!;
+    expect(npcAlly.title).toBe('O Goblin 2 vai atacar');
+    expect(npcAlly.subtitle).toBe('O Goblin 2, do seu lado, ataca o Goblin 1');
+    expect(npcAlly.question).toContain('da rolagem de ataque do Goblin 2 contra o Goblin 1.');
+    const pcAlly = promptView(w('Tor', 'Goblin 1', true), 1, players)!;
+    expect(pcAlly.title).toBe('Tor vai atacar');
+    expect(pcAlly.subtitle).toBe('Tor, do seu lado, ataca o Goblin 1');
+    const pcTarget = promptView(w('Goblin 1', 'Pensantus', false), 1, players)!;
+    expect(pcTarget.subtitle).toContain('Goblin 1 ataca Pensantus');
+    const npcTarget = promptView(w('Tor', 'Goblin 1', true), 1, new Set(['Tor']))!;
+    expect(npcTarget.subtitle).toContain('ataca o Goblin 1');
   });
 
   it('Defletir Projéteis: 1d10 plus the Destreza and the monk level', () => {
