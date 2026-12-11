@@ -284,12 +284,13 @@
                   <mat-icon aria-hidden="true">favorite_border</mat-icon>Dano/Cura
                 </button>
               }
-              @if (npc(c) || !c.defeated || cutting.has(c)) {
+              @let more = menuOf(c);
+              @if (more.edit || cutting.has(c)) {
                 <button
                   matButton="outlined"
                   type="button"
                   class="row__conditions"
-                  [hidden]="c.defeated && !npc(c)"
+                  [hidden]="!more.edit"
                   [attr.aria-label]="'Condições de ' + c.label"
                   (click)="conditions.emit(c.id)"
                 >
@@ -305,12 +306,12 @@
                   <mat-icon aria-hidden="true">more_vert</mat-icon>Mais
                 </button>
                 <mat-menu #menu="matMenu" xPosition="before">
-                  @if (c.challengeRating) {
+                  @if (more.fact) {
                     <button mat-menu-item type="button" disabled class="row__menu-fact">
                       <mat-icon aria-hidden="true">pest_control</mat-icon>ND&nbsp;{{ c.challengeRating }}
                     </button>
                   }
-                  @if (aid(c) > 0) {
+                  @if (more.aid) {
                     <button mat-menu-item type="button" (click)="endingAid.set(c.id)">
                       <mat-icon aria-hidden="true">favorite_border</mat-icon>Encerrar Ajuda em {{ c.label }}
                     </button>
@@ -320,7 +321,7 @@
                       <mat-icon aria-hidden="true">{{ c.hidden ? 'visibility' : 'visibility_off' }}</mat-icon>{{ c.hidden ? 'Revelar aos jogadores' : 'Esconder' }}
                     </button>
                   }
-                  @if (favor.canGive(c)) {
+                  @if (more.favor) {
                     <!-- The master's Inspiração (RN-43, 581-01): only on a player's row, in an open session; dashed with the reason when it already has it. -->
                     <button
                       mat-menu-item
@@ -338,13 +339,15 @@
                       </span>
                     </button>
                   }
-                  <button mat-menu-item type="button" (click)="conditions.emit(c.id)">
-                    <mat-icon aria-hidden="true">edit</mat-icon>Mudar condições
-                  </button>
-                  <button mat-menu-item type="button" (click)="theatre() ? coverEdit.emit(c.id) : marking.set(c.id)">
-                    <mat-icon aria-hidden="true">shield</mat-icon>Marcar cobertura
-                  </button>
-                  @if (c.parryAsk !== undefined) {
+                  @if (more.edit) {
+                    <button mat-menu-item type="button" (click)="conditions.emit(c.id)">
+                      <mat-icon aria-hidden="true">edit</mat-icon>Mudar condições
+                    </button>
+                    <button mat-menu-item type="button" (click)="theatre() ? coverEdit.emit(c.id) : marking.set(c.id)">
+                      <mat-icon aria-hidden="true">shield</mat-icon>Marcar cobertura
+                    </button>
+                  }
+                  @if (more.parry) {
                     <button mat-menu-item type="button" role="menuitemcheckbox" [attr.aria-checked]="c.parryAsk" (click)="parryAsk.emit({ id: c.id, ask: !c.parryAsk })">
                       <mat-icon aria-hidden="true">{{ c.parryAsk ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>Aparar: perguntar a cada golpe
                     </button>
@@ -365,8 +368,6 @@
                     <button mat-menu-item type="button" (click)="side.emit({ id: c.id, side: c.side === Party ? Enemy : Party })">
                       <mat-icon aria-hidden="true">{{ c.side === Party ? 'undo' : 'handshake' }}</mat-icon>{{ c.side === Party ? 'Voltar a ser inimigo' : 'Marcar como aliado' }}
                     </button>
-                  }
-                  @if (npc(c)) {
                     <button mat-menu-item type="button" (click)="ask(c.id)">
                       <mat-icon aria-hidden="true">close</mat-icon>Remover do combate
                     </button>

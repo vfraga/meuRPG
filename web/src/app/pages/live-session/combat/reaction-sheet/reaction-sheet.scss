@@ -17,6 +17,10 @@
   align-items: center;
   gap: 6px;
 
+  &[hidden] {
+    display: none;
+  }
+
   mat-icon {
     flex: none;
     width: 18px;

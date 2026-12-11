@@ -44,8 +44,7 @@ import { RowStateLine } from './row-state-line';
 import { RowCuttingWordsLine } from './row-cutting-words-line';
 import { rowCuttingWords } from './row-cutting-words';
 import { NudgeButton } from '../../nudge-button/nudge-button';
-import { tieNumbers } from '../../../../core/format/text';
-import { joinDots } from '../../../../core/format/text';
+import { joinDots, tieNumbers } from '../../../../core/format/text';
 import { conditionTags } from '../../../../core/combat/conditions';
 import { holdsReadied } from '../../../../core/combat/ready-card';
 import { type Pool, combatPool } from '../../../../core/combat/form-pool';
@@ -73,7 +72,7 @@ import { EndAidQuestion } from './end-aid-question';
 import { LoseQuestion } from './lose-question';
 import { OrderLegend } from './order-legend';
 import { RowCover } from './row-cover';
-import { isDown, isDying, rowDetail, rowFacts, rowState } from './row-words';
+import { isDown, isDying, moreMenu, rowDetail, rowFacts, rowState } from './row-words';
 import { rowsBelow } from './rows-below';
 import { ShieldWatch } from './shield-watch';
 import { DeathRow } from '../death-saves/death-marks';
@@ -318,6 +317,8 @@ export class OrderList {
   protected initial(c: Combatant): string {
     return combatantInitial(c.label);
   }
+
+  protected readonly menuOf = (c: Combatant) => moreMenu(c, this.npc(c), this.aid(c), this.favor);
 
   /** An NPC (the rounded square); a player's creature is its own shape. */
   protected npc(c: Combatant): boolean {

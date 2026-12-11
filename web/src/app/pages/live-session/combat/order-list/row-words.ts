@@ -8,6 +8,7 @@ import { isCreature, kindWord, ofOwner } from '../../../../core/combat/creature-
 import { combatPool, ownPool } from '../../../../core/combat/form-pool';
 import { article } from '../../../../core/format/article';
 import { joinDots } from '../../../../core/format/text';
+import type { RowFavor } from './row-favor';
 import type { CombatantInfo } from '../combat-info';
 
 /** A player's character at 0 hit points that is still in the story. */
@@ -83,4 +84,16 @@ export function rowFacts(c: Combatant, shield: number, aidTag: string): string {
   const hp = pool ? `${pool.current} de ${pool.max} PV${beast}${aidTag ? ` · ${aidTag}` : ''}` : '';
   const druid = own ? `${article(c.label)} ${c.label} tem ${own.current} de ${own.max}` : '';
   return joinDots([ac, hp, druid].filter(Boolean));
+}
+
+/** Which of the pre-existing items the "Mais" menu holds: a defeated player's holds none (only the Palavras group is added). */
+export function moreMenu(c: Combatant, npc: boolean, aid: number, favor: RowFavor) {
+  const live = npc || !c.defeated;
+  return {
+    fact: live && !!c.challengeRating,
+    aid: live && aid > 0,
+    favor: live && favor.canGive(c),
+    edit: live,
+    parry: live && c.parryAsk !== undefined,
+  };
 }

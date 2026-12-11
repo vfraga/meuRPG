@@ -24,19 +24,24 @@ interface Settings {
   readonly allies: boolean;
 }
 
+type Key = 'ask' | 'allies';
+const KEYS: readonly Key[] = ['ask', 'allies'];
+type Mine = { ask?: CuttingWordsAsk; allies?: boolean };
+
 /**
  * The state of one bard's Cutting Words settings in the combat view: what the sheet and the row show (the combatant's value,
- * or the user's own change while it is in the air), the status line, the refusal and the master's change. The combatant's
- * value is the truth; the control only holds the user's change until the server answers and the combat says it.
+ * or the user's own change until the combat echoes it), the status line, the refusal and the master's change. The combatant's
+ * value is the truth; the control only holds what the user sent, so it never flickers back and a late echo of it is not read
+ * as the master's change.
  */
 export class CuttingWordsControl {
-  private readonly mine = signal<{ ask?: CuttingWordsAsk; allies?: boolean }>({});
+  private readonly mine = signal<Mine>({});
   private readonly inFlight = signal(0);
   private readonly savedFlag = signal(false);
   private last: Settings | null = null;
-  /** What the combatant showed before the first change of the calls now in flight: a value other than it and the user's is the master's. */
-  private base: Partial<Settings> = {};
-  /** The values the user sent and the server has not echoed yet, oldest first: a late echo of one is not the master's change. */
+  /** What the combatant showed before the user's first change not echoed yet: the value that means "not echoed yet". */
+  private readonly base: Mine = {};
+  /** The values the user sent and the combat has not echoed yet, oldest first: an echo of one is not the master's change. */
   private readonly sent: { ask: CuttingWordsAsk[]; allies: boolean[] } = { ask: [], allies: [] };
 
   /** The refusal, worded with the real value the control went back to; empty when there is none. */
@@ -75,70 +80,70 @@ export class CuttingWordsControl {
 
   /** The user changes a setting: it shows at once, the call goes, and a refusal puts it back. */
   async change(change: CuttingWordsChange): Promise<void> {
-    const before: Settings = { ask: this.ask(), allies: this.allies() };
-    const asked = {
-      ...(change.ask !== undefined && change.ask !== before.ask ? { ask: change.ask } : {}),
-      ...(change.allies !== undefined && change.allies !== before.allies
-        ? { allies: change.allies }
-        : {}),
-    };
+    const shown: Settings = { ask: this.ask(), allies: this.allies() };
+    const server = this.read();
+    const asked: Mine = {};
+    for (const k of KEYS) {
+      if (change[k] !== undefined && change[k] !== shown[k]) {
+        Object.assign(asked, { [k]: change[k] });
+        (this.sent[k] as unknown[]).push(change[k]);
+        Object.assign(this.base, { [k]: this.base[k] ?? server[k] });
+      }
+    }
     if (Object.keys(asked).length === 0) {
       return;
     }
     this.error.set('');
     this.masterNote.set('');
     this.savedFlag.set(false);
-    this.base = { ...before, ...this.base };
     this.mine.update((m) => ({ ...m, ...asked }));
-    if (asked.ask !== undefined) {
-      this.sent.ask.push(asked.ask);
-    }
-    if (asked.allies !== undefined) {
-      this.sent.allies.push(asked.allies);
-    }
     this.inFlight.update((n) => n + 1);
-    let refused = false;
     try {
       await this.save(asked);
       this.savedFlag.set(true);
     } catch {
-      refused = true;
-      // Only a value still shown goes back: a newer change of the same setting is in the air and keeps its own value.
-      const mine = this.mine();
-      const reverted = KEYS.filter((k) => k in asked && mine[k] === asked[k]);
-      for (const k of KEYS) {
-        if (k in asked) {
-          forget(this.sent[k], asked[k]);
-        }
-      }
-      if (reverted.length > 0) {
-        this.mine.set(without(mine, reverted));
-        this.error.set(refusal(asked, { ask: this.ask(), allies: this.allies() }));
-      }
+      this.refuse(asked);
     } finally {
       this.inFlight.update((n) => n - 1);
       if (this.inFlight() === 0) {
-        this.settleAfterCalls(refused);
+        this.settleAfterCalls();
       }
     }
   }
 
-  /** The last call is over: what is shown is the server's current value. Only a value the user sent that the combat has not
-   * echoed yet (the server still shows what it showed before) stays, so it never flickers back; a master's change made
-   * meanwhile is shown, and no sent value is kept to swallow a later one. */
-  private settleAfterCalls(refused: boolean): void {
-    const now = this.read();
-    const base = this.base;
-    this.base = {};
+  /** A refusal: the value goes back to the combatant's, unless a newer change of the same setting is in the air. */
+  private refuse(asked: Mine): void {
     const mine = this.mine();
-    const awaiting = KEYS.filter(
-      (k) => !refused && mine[k] !== undefined && now[k] === base[k] && now[k] !== mine[k],
-    );
-    this.mine.set(awaiting.length > 0 ? pick(mine, awaiting) : {});
-    for (const k of KEYS) {
-      if (!awaiting.includes(k)) {
-        this.sent[k].length = 0;
+    const reverted = KEYS.filter((k) => k in asked && mine[k] === asked[k]);
+    for (const k of KEYS.filter((key) => key in asked)) {
+      const at = (this.sent[k] as unknown[]).lastIndexOf(asked[k]);
+      if (at >= 0) {
+        this.sent[k].splice(at, 1);
       }
+    }
+    if (reverted.length > 0) {
+      this.mine.set(without(mine, reverted));
+      this.error.set(refusal(asked, { ask: this.ask(), allies: this.allies() }));
+    }
+  }
+
+  /** The last call is over. A value the user sent and the combat has not echoed yet stays (the combat still shows what it showed
+   * before, or an earlier value the user sent); anything else the combat shows, the master's change included, is shown. */
+  private settleAfterCalls(): void {
+    const now = this.read();
+    const mine = this.mine();
+    const dropped = KEYS.filter((k) => {
+      const sent: unknown[] = this.sent[k];
+      return !(sent.length > 0 && (sent.includes(now[k]) || now[k] === this.base[k]));
+    });
+    this.release(dropped);
+    this.mine.set(without(mine, dropped));
+  }
+
+  private release(keys: readonly Key[]): void {
+    for (const k of keys) {
+      this.sent[k].length = 0;
+      delete this.base[k];
     }
   }
 
@@ -150,71 +155,35 @@ export class CuttingWordsControl {
       const prev = this.last;
       this.last = now;
       const mine = this.mine();
-      const settled = this.settle(mine, now, prev);
-      if (settled.foreign) {
+      const gone: Key[] = [];
+      let foreign = false;
+      for (const k of KEYS) {
+        const sent: unknown[] = this.sent[k];
+        if (mine[k] !== undefined && mine[k] === now[k]) {
+          gone.push(k);
+        } else if (prev === null || prev[k] === now[k]) {
+          continue;
+        } else if (sent.includes(now[k])) {
+          // An echo of an earlier value the user sent: neither the master's nor a reason to flicker back.
+          sent.splice(0, sent.indexOf(now[k]) + 1);
+        } else if (mine[k] === undefined || !this.busy()) {
+          gone.push(k);
+          foreign = true;
+        }
+      }
+      this.release(gone);
+      if (gone.length > 0) {
+        this.mine.set(without(mine, gone));
+      }
+      if (foreign) {
         this.masterNote.set(masterChangedNote(now.ask, now.allies));
         this.savedFlag.set(false);
       }
-      if (settled.keep !== mine) {
-        this.mine.set(settled.keep);
-      }
     });
   }
-
-  private settle(
-    mine: { ask?: CuttingWordsAsk; allies?: boolean },
-    now: Settings,
-    prev: Settings | null,
-  ): { keep: { ask?: CuttingWordsAsk; allies?: boolean }; foreign: boolean } {
-    let keep = mine;
-    let foreign = false;
-    for (const key of KEYS) {
-      const changed = prev !== null && prev[key] !== now[key];
-      const sent: unknown[] = this.sent[key];
-      if (mine[key] !== undefined && mine[key] === now[key]) {
-        keep = without(keep, [key]);
-        sent.length = 0;
-      } else if (!changed) {
-        continue;
-      } else if (sent.includes(now[key])) {
-        // A late echo of the user's own earlier change: neither the master's nor a reason to flicker back.
-        sent.splice(0, sent.indexOf(now[key]) + 1);
-      } else if (mine[key] === undefined) {
-        foreign = true;
-      } else if (!this.busy()) {
-        keep = without(keep, [key]);
-        foreign = true;
-      }
-    }
-    return { keep, foreign };
-  }
 }
 
-type Key = 'ask' | 'allies';
-const KEYS: readonly Key[] = ['ask', 'allies'];
-
-/** Drops the last sent value equal to `value` (its call was refused: no echo will come). */
-function forget(sent: unknown[], value: unknown): void {
-  const at = sent.lastIndexOf(value);
-  if (at >= 0) {
-    sent.splice(at, 1);
-  }
-}
-
-function pick(
-  m: { ask?: CuttingWordsAsk; allies?: boolean },
-  keys: readonly Key[],
-): { ask?: CuttingWordsAsk; allies?: boolean } {
-  return without(
-    m,
-    KEYS.filter((k) => !keys.includes(k)),
-  );
-}
-
-function without(
-  m: { ask?: CuttingWordsAsk; allies?: boolean },
-  keys: readonly Key[],
-): { ask?: CuttingWordsAsk; allies?: boolean } {
+function without(m: Mine, keys: readonly Key[]): Mine {
   const rest = { ...m };
   for (const k of keys) {
     delete rest[k];

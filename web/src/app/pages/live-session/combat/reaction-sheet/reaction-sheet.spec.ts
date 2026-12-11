@@ -586,6 +586,42 @@ describe('ReactionSheet', () => {
     });
   });
 
+  describe('Palavras de Interrupção of an ally', () => {
+    const allyWords = () =>
+      win(
+        'cuttingWords',
+        {
+          rollKind: ReactionRollKind.ATTACK,
+          rollerLabel: 'Goblin 1',
+          rollerAlly: true,
+          targetLabel: 'Capitão Goblin',
+          distanceFt: 20,
+          dieSides: 8,
+          usesLeft: 3,
+        },
+        { kind: ReactionKind.CUTTING_WORDS },
+      );
+
+    it('reads the subtitle with no space before the comma and shows the ally line', () => {
+      const { el } = setup(allyWords());
+      expect(el.querySelector('.frame__sub')?.textContent?.trim()).toBe(
+        'O Goblin 1, do seu lado, ataca o Capitão Goblin',
+      );
+      expect(el.querySelector<HTMLElement>('.ally')?.hidden).toBe(false);
+    });
+
+    it('hides the ally line in a window of an enemy', () => {
+      const { el } = setup(
+        win(
+          'cuttingWords',
+          { rollKind: ReactionRollKind.ATTACK, rollerLabel: 'Hobgoblin', dieSides: 8, usesLeft: 3 },
+          { kind: ReactionKind.CUTTING_WORDS },
+        ),
+      );
+      expect(el.querySelector<HTMLElement>('.ally')?.hidden).toBe(true);
+    });
+  });
+
   describe('Queda Suave', () => {
     const fall = () =>
       win(

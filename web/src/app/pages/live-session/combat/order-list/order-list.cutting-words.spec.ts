@@ -179,4 +179,16 @@ describe('Palavras de Interrupção in the master order', () => {
     );
     expect(root.querySelector('button[aria-label="Mais ações para Brisa"]')).not.toBeNull();
   });
+
+  it('holds only the Palavras group in a defeated player\'s "Mais" menu', () => {
+    const f = mount(
+      bard(
+        { ask: CuttingWordsAsk.ONLY_ATTACKS, allies: false },
+        { state: 8, kind: CombatantKind.PLAYER, defeated: true, parryAsk: true },
+      ),
+    );
+    const labels = items(f).map((i) => flat(i));
+    expect(labels.length).toBe(4);
+    expect(labels.join('|')).not.toMatch(/condições|cobertura|Aparar|Inspiração/);
+  });
 });

@@ -203,4 +203,50 @@ describe('CuttingWordsControl', () => {
     serverSays({ ask: CuttingWordsAsk.ALL });
     expect(control.masterNote()).toContain('O mestre mudou');
   });
+
+  it('takes the late echo of a saved change and then the next one as no change of the master', async () => {
+    const { control, serverSays, finishes } = setup();
+    const first = control.change({ ask: CuttingWordsAsk.ALL });
+    serverSays({ ask: CuttingWordsAsk.ALL });
+    const second = control.change({ ask: CuttingWordsAsk.NEVER });
+    finishes[0].resolve();
+    await first;
+    expect(control.status()).toBe('Salvando...');
+    finishes[1].resolve();
+    await second;
+    expect(control.ask()).toBe(CuttingWordsAsk.NEVER);
+    serverSays({ ask: CuttingWordsAsk.ALL });
+    serverSays({ ask: CuttingWordsAsk.NEVER });
+    expect(control.masterNote()).toBe('');
+    expect(control.status()).toBe('Com "Nunca", nenhuma janela abre.');
+  });
+
+  it('says "Salvo" for a second quick change whose echo of the first comes after both calls ended', async () => {
+    const { control, serverSays, finishes } = setup();
+    const first = control.change({ ask: CuttingWordsAsk.ALL });
+    finishes[0].resolve();
+    await first;
+    const second = control.change({ allies: true });
+    finishes[1].resolve();
+    await second;
+    serverSays({ ask: CuttingWordsAsk.ALL });
+    serverSays({ allies: true });
+    expect(control.masterNote()).toBe('');
+    expect(control.status()).toBe('Salvo. Vale a partir da próxima jogada.');
+  });
+
+  it("keeps the first setting's saved change when the call of the second one is refused", async () => {
+    const { control, serverSays, finishes } = setup();
+    const first = control.change({ ask: CuttingWordsAsk.ALL });
+    const second = control.change({ allies: true });
+    finishes[0].resolve();
+    finishes[1].reject(new Error('down'));
+    await first;
+    await second;
+    expect(control.ask()).toBe(CuttingWordsAsk.ALL);
+    expect(control.allies()).toBe(false);
+    serverSays({ ask: CuttingWordsAsk.ALL });
+    expect(control.masterNote()).toBe('');
+    expect(control.ask()).toBe(CuttingWordsAsk.ALL);
+  });
 });
