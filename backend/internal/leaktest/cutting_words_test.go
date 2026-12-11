@@ -30,6 +30,19 @@ func (w *world) cuttingFight() {
 func TestABardsCuttingWordsReachItsOwnerAndTheMasterAlone(t *testing.T) {
 	w := newWorld(t)
 	w.cuttingFight()
+	w.wantCuttingWordsRead(t, 1)
+}
+
+// A dead bard keeps the field (default 8: its row reads the settings, disabled), for its owner and the master.
+func TestADeadBardsCuttingWordsStillReachItsOwnerAndTheMaster(t *testing.T) {
+	w := newWorld(t)
+	w.cuttingFight()
+	must(w.master.characters.MarkCharacterDead(t.Context(), rq(&charactersv1.MarkCharacterDeadRequest{CampaignId: w.campaign, CharacterId: w.toren.GetId()})))
+	w.wantCuttingWordsRead(t, 0) // the dead have no vitals to count the uses on
+}
+
+func (w *world) wantCuttingWordsRead(t *testing.T, uses int32) {
+	t.Helper()
 	toren := w.combatant(w.toren)
 	for _, p := range []*person{w.master, w.caio} {
 		enc := must(p.combat.GetEncounter(t.Context(), rq(&playv1.GetEncounterRequest{CampaignId: w.campaign}))).GetEncounter()
@@ -40,8 +53,8 @@ func TestABardsCuttingWordsReachItsOwnerAndTheMasterAlone(t *testing.T) {
 			}
 		}
 		cw := got.GetCuttingWords()
-		if cw == nil || cw.GetAsk() != charactersv1.CuttingWordsAsk_CUTTING_WORDS_ASK_NEVER || !cw.GetAllies() || cw.GetUsesLeft() != 1 {
-			t.Errorf("%s reads %v on Toren, want the settings (never, allies, 1 use: Charisma 8 gives the minimum)", p.name, cw)
+		if cw == nil || cw.GetAsk() != charactersv1.CuttingWordsAsk_CUTTING_WORDS_ASK_NEVER || !cw.GetAllies() || cw.GetUsesLeft() != uses {
+			t.Errorf("%s reads %v on Toren, want the settings (never, allies, %d uses left)", p.name, cw, uses)
 		}
 	}
 	for _, r := range w.reads(w.ana) {

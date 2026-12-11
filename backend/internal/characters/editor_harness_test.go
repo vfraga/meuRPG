@@ -367,6 +367,8 @@ func (*gearHostSpy) InfusionChanged(context.Context, pgx.Tx, string, string, []l
 
 func (*gearHostSpy) PublishEncounterChanged(context.Context, string, string) {}
 
+func (*gearHostSpy) PublishOpenEncounterChanged(context.Context, string) {}
+
 // editorClone is a copy of a sheet changed by edit.
 func editorClone(sheet *charactersv1.CharacterSheet, edit func(f *charactersv1.FullSheet)) *charactersv1.CharacterSheet {
 	out := proto.CloneOf(sheet)

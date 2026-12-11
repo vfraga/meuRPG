@@ -85,7 +85,6 @@ What a player may see and change is then decided from the character's row (`canS
 | `CompleteCharacterChoices` | Yes | Yes, their own | `not_found` | `not_found` | `unauthenticated` | `not_found` |
 | `SetEquipped` | Yes | Yes, their own, locked sheet included | `not_found` | `not_found` | `unauthenticated` | `not_found` |
 | `SetCuttingWords` | Yes | Yes, their own, locked sheet and running combat included | `not_found` | `not_found` | `unauthenticated` | `not_found` |
-| `ResetCuttingWordsAllies` (play's `CombatRoster`, no RPC) | The combat's transaction | Turns the allies switch off on the stored sheet when a combat that held the bard ends or the bard leaves it, as `SetCuttingWords` writes it (the revision rises). Nothing is written when the switch is off, the sheet is basic or the character is gone |
 | `GetCampaignOpenChoices` | Yes | `not_found` | `not_found` | `not_found` | `unauthenticated` | `not_found` |
 | `GetAbilityRolls`, `RollAbilityScores` | `permission_denied` | Yes | Yes | `not_found` | `unauthenticated` | Yes |
 | `GetLevelUpOptions`, `PreviewLevelUp` (while `can_level_up`) | Yes | Yes | `not_found` | `not_found` | `unauthenticated` | `not_found` |
@@ -100,6 +99,11 @@ What a player may see and change is then decided from the character's row (`canS
 | `ContentService.ListSpells`, `ListMagicItems`, `ListCreatures`, `GetCreature`, `ListTrapPresets`, `ListLightPresets` | Yes | Yes | Yes | `not_found` | `unauthenticated` | `not_found` |
 | `TableContentService.ListTableEntries` | All entries and the counts | Only the entries a player may see, in full, never a count | Same | `not_found` | `unauthenticated` | `not_found` |
 | `TableContentService` writes, switches, packs, `GetClassTableDefaults`, `GetEffectMenu` | Yes | `permission_denied` | `permission_denied` | `not_found` | `unauthenticated` | `not_found` |
+
+`ResetCuttingWordsAllies` is not an RPC but a method of play's `CombatRoster`, called in the combat's transaction.
+It turns the allies switch off on the stored sheet when a combat that held the bard ends or the bard leaves it, as `SetCuttingWords` writes it (the revision rises).
+Nothing is written when the switch is off, the sheet is basic or the character is gone.
+After its transaction commits, a `SetCuttingWords` that changed something tells the open combat of the campaign through `ReviewHost.PublishOpenEncounterChanged`, so every stream reads the combat again as its own role.
 
 A member who may not see a character (another player's, or any NPC for a player) gets `not_found` with the same message as a character that does not exist, so nobody discovers NPC IDs.
 `TestAuthorizationMatrix` calls each method as each role and fails if a new method appears without a row.

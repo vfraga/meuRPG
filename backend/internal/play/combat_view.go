@@ -17,6 +17,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/db"
+	"github.com/PuraFome/meuRPG/backend/internal/play/cutting"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
@@ -1032,5 +1033,22 @@ func (s *Service) publishCombatantMoved(ctx context.Context, campaignID string, 
 func shareInitiativeMinimum(out *playv1.Combatant, c playdb.Combatant) {
 	if c.InitiativeCountedAs != nil {
 		out.InitiativeTreatedAs, out.InitiativeTreatedAsSource = c.InitiativeCountedAs, c.InitiativeCountedBy
+	}
+}
+
+// cuttingWordsView sets Combatant.cutting_words on a player's bard, dead or alive, for its owner and the master (readsHitPointsOf).
+func (s *Service) cuttingWordsView(ctx context.Context, m authz.Membership, d *encounterData, v combatViewer, vitals map[string]*playv1.CharacterVitals, out *playv1.Encounter) {
+	for _, c := range d.cs {
+		if c.Kind != kindPlayer || !v.readsHitPointsOf(c) {
+			continue
+		}
+		st, err := s.roster.ReactionStatsWithDead(ctx, m.CampaignID, c.CharacterID)
+		i := slices.IndexFunc(out.Combatants, func(p *playv1.Combatant) bool { return p.GetId() == c.ID })
+		if err != nil || !st.CuttingWords || i < 0 {
+			continue
+		}
+		out.Combatants[i].CuttingWords = &playv1.CombatantCuttingWords{
+			Ask: cutting.AskEnum(st.CuttingAsk), Allies: st.CuttingAllies, UsesLeft: kit{who: c, vit: vitals[c.CharacterID]}.resourceLeft(resBardic),
+		}
 	}
 }

@@ -65,6 +65,12 @@ func (*hostSpy) EquipInCombat(context.Context, pgx.Tx, string, string, string, E
 
 func (*hostSpy) PublishEncounterChanged(context.Context, string, string) {}
 
+func (h *hostSpy) PublishOpenEncounterChanged(_ context.Context, campaignID string) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.events = append(h.events, "open-encounter:"+campaignID)
+}
+
 func (h *hostSpy) told() []string {
 	h.mu.Lock()
 	defer h.mu.Unlock()

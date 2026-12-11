@@ -108,3 +108,31 @@ func TestAnOwnersSaveOfADraftSheetKeepsTheStoredCuttingWordsSwitch(t *testing.T)
 		t.Error("an owner's save of a draft sheet changed cutting_words_allies")
 	}
 }
+
+func TestSetCuttingWordsTellsTheOpenCombatOnlyWhenItChangesSomething(t *testing.T) {
+	t.Parallel()
+	h := newHarness(t)
+	master, player := h.newUser("Samuel"), h.newUser("Dona")
+	campaign := h.newCampaign(master, "Mirathel", player)
+	bard := player.create(t, campaign, charactersv1.CharacterKind_CHARACTER_KIND_PLAYER, "Lira", loreBardSheet())
+	spy := &hostSpy{}
+	h.svc.SetReviewHost(spy)
+	want := "open-encounter:" + campaign
+	for i, step := range []struct {
+		by      *user
+		allies  bool
+		changed bool
+	}{{master, true, true}, {player, true, false}, {player, false, true}} {
+		before := len(spy.told())
+		if _, err := step.by.cutting(t, campaign, bard.GetId(), nil, proto.Bool(step.allies)); err != nil {
+			t.Fatalf("step %d: SetCuttingWords error = %v", i, err)
+		}
+		told := spy.told()[before:]
+		if step.changed && (len(told) != 1 || told[0] != want) {
+			t.Errorf("step %d: told %v, want [%s]", i, told, want)
+		}
+		if !step.changed && len(told) != 0 {
+			t.Errorf("step %d: told %v, want nothing for a request that changed nothing", i, told)
+		}
+	}
+}

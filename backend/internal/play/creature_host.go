@@ -230,6 +230,13 @@ func (s *Service) PublishEncounterChanged(ctx context.Context, campaignID, encou
 	s.tellEncounterByID(ctx, s.sayNow, campaignID, encounterID)
 }
 
+// PublishOpenEncounterChanged implements characters.ReviewHost: PublishEncounterChanged for the campaign's open combat, if any.
+func (s *Service) PublishOpenEncounterChanged(ctx context.Context, campaignID string) {
+	if _, enc, found, err := openCombatOf(ctx, s.queries, campaignID); err == nil && found {
+		s.PublishEncounterChanged(ctx, campaignID, enc.ID)
+	}
+}
+
 // tellEncounterByID is PublishEncounterChanged through say: an after-commit step of Service.tx tells it with the session's number.
 func (s *Service) tellEncounterByID(ctx context.Context, say sayFn, campaignID, encounterID string) {
 	enc, err := s.queries.GetEncounterByID(ctx, encounterID)

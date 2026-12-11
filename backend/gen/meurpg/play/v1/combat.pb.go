@@ -7824,7 +7824,7 @@ func (x *Combatant) GetCuttingWords() *CombatantCuttingWords {
 // The Cutting Words settings of one bard, as the combat reads them (Combatant.cutting_words).
 type CombatantCuttingWords struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Which rolls the bard is asked about. Unspecified reads as only attacks.
+	// Which rolls the bard is asked about. Never unspecified.
 	Ask v11.CuttingWordsAsk `protobuf:"varint,1,opt,name=ask,proto3,enum=meurpg.characters.v1.CuttingWordsAsk" json:"ask,omitempty"`
 	// The switch "Também nas jogadas de aliados": a roll of the bard's own side opens the window too. It goes off when a combat ends.
 	Allies bool `protobuf:"varint,2,opt,name=allies,proto3" json:"allies,omitempty"`

@@ -3256,7 +3256,7 @@ message Combatant {
 
 // The Cutting Words settings of one bard, as the combat reads them (Combatant.cutting_words).
 message CombatantCuttingWords {
-  // Which rolls the bard is asked about. Unspecified reads as only attacks.
+  // Which rolls the bard is asked about. Never unspecified.
   meurpg.characters.v1.CuttingWordsAsk ask = 1;
   // The switch "Também nas jogadas de aliados": a roll of the bard's own side opens the window too. It goes off when a combat ends.
   bool allies = 2;

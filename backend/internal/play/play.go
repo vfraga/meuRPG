@@ -298,6 +298,8 @@ type CombatRoster interface {
 	// ReactionStats is what the sheet (or the stat block of an NPC made from a
 	// creature) says about the combatant's reactions.
 	ReactionStats(ctx context.Context, tx pgx.Tx, campaignID, characterID string) (link.ReactionStats, error)
+	// ReactionStatsWithDead is ReactionStats for the combat view: it also answers for a dead character.
+	ReactionStatsWithDead(ctx context.Context, campaignID, characterID string) (link.ReactionStats, error)
 	// MarkDead marks a player's character dead inside tx, as the master's
 	// MarkCharacterDead does (RN-03): the master confirmed its death in a combat.
 	// It is idempotent.
@@ -315,8 +317,7 @@ type CombatRoster interface {
 	// MarkRevivifyBlocked sets the master's switch "Revivificar não funciona nesta morte" on
 	// a dead player's character inside tx; `failed_precondition` when it is not dead.
 	MarkRevivifyBlocked(ctx context.Context, tx pgx.Tx, campaignID, characterID string, blocked bool) error
-	// ResetCuttingWordsAllies turns a bard's Cutting Words allies switch off inside tx when a combat that held it ends or it leaves
-	// the combat; nothing is written when it is already off or the sheet has none.
+	// ResetCuttingWordsAllies turns a bard's Cutting Words allies switch off inside tx; nothing is written when it is off.
 	ResetCuttingWordsAllies(ctx context.Context, tx pgx.Tx, campaignID, characterID string) error
 	// SceneOptions returns, for each key of a scene's checks, the character's
 	// bonus and passive value (the rules engine's SceneOptions), in the order of

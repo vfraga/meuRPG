@@ -20,12 +20,21 @@ import (
 // Spellcasting trait of its stat block (slots) and the uses of its Innate
 // Spellcasting; any other basic sheet has none.
 func (s *Service) ReactionStats(ctx context.Context, tx pgx.Tx, campaignID, characterID string) (link.ReactionStats, error) {
-	_, d, content, err := s.fighter(ctx, tx, campaignID, characterID)
+	return s.reactionStats(ctx, tx, campaignID, characterID, false)
+}
+
+// ReactionStatsWithDead implements play.CombatRoster: ReactionStats that also answers for a character that died, for the combat view.
+func (s *Service) ReactionStatsWithDead(ctx context.Context, campaignID, characterID string) (link.ReactionStats, error) {
+	return s.reactionStats(ctx, nil, campaignID, characterID, true)
+}
+
+func (s *Service) reactionStats(ctx context.Context, tx pgx.Tx, campaignID, characterID string, withDead bool) (link.ReactionStats, error) {
+	_, d, content, err := s.fighterOf(ctx, tx, campaignID, characterID, withDead)
 	if err != nil {
 		return link.ReactionStats{}, err
 	}
 	id, _ := uid.Canonical(characterID)
-	rows, err := s.queriesIn(tx).ListCombatCharacters(ctx, charactersdb.ListCombatCharactersParams{CampaignID: campaignID, Ids: []string{id}})
+	rows, err := s.queriesIn(tx).ListCombatCharactersWithDead(ctx, charactersdb.ListCombatCharactersWithDeadParams{CampaignID: campaignID, Ids: []string{id}})
 	if err != nil {
 		return link.ReactionStats{}, s.dbError(ctx, "read a character for a combat", err)
 	}

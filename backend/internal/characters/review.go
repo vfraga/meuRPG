@@ -400,6 +400,8 @@ type ReviewHost interface {
 	// PublishEncounterChanged tells every stream that the combat changed. Call it after the
 	// commit.
 	PublishEncounterChanged(ctx context.Context, campaignID, encounterID string)
+	// PublishOpenEncounterChanged tells every stream of the campaign's open combat, if any, that it changed. Call it after the commit.
+	PublishOpenEncounterChanged(ctx context.Context, campaignID string)
 }
 
 // EquipKind is the kind of gear a change moves; it is package link's type, which play shares.

@@ -122,9 +122,6 @@ The mode is the key `parry_ask` (1) in `combatants.creature_spent`, so it ends w
 Only an NPC whose stat block has a Parry has a mode: any other combatant is refused with `invalid_argument`.
 The master reads the mode in `Combatant.parry_ask` of the creature; a player's copy never has the field.
 
-The bard's Cutting Words settings are `Combatant.cutting_words` (`ask`, `allies`, `uses_left`) of a player's character with the feature, dead or alive, in the copy of its owner and of the master (`cuttingWordsView`); another player's copy never has the field.
-`CuttingWordsPrompt.roller_ally` is true when the roller is on the reactor's side.
-The allies switch ends with the combat: `resetCuttingWords` calls `CombatRoster.ResetCuttingWordsAllies` for each player's character when the combat ends and for a character that leaves in setup.
 A melee weapon attack that hits a creature in "Perguntar" waits in a window of kind `parry` (`parryWindows`, `combat_reaction_parry.go`).
 The window belongs to the master, who answers for the creature: "Aparar (+N CA)" or "Deixar passar".
 The hit is held as the Shield's is: its pending damage is born `AWAITING_REACTION`, and the d20 is kept in it (`attack_total`, `attack_armor_class`).
@@ -158,6 +155,15 @@ The prompt carries the attacker and the protected creature only when the reader 
 
 The replayed attack's event keeps `protected_by`; the undo of that attack (the used window's own event never closes the undo chain, `chainProtection`) gives the bearers' reaction back, and the master can make the attack again.
 A spell attack cast from a slot (`CastSpell`) opens no Protection window.
+
+## The bard's Cutting Words settings
+
+The bard's Cutting Words settings are `Combatant.cutting_words` (`ask`, `allies`, `uses_left`).
+A player's character with the feature has the field, dead or alive (`ReactionStatsWithDead`), in the copy of its owner and of the master (`cuttingWordsView`).
+Another player's copy never has the field.
+`CuttingWordsPrompt.roller_ally` is true when the roller is on the reactor's side.
+The allies switch ends with the combat: `resetCuttingWords` calls `CombatRoster.ResetCuttingWordsAllies` for each player's character when the combat ends and for a character that leaves in setup.
+A change of the settings by the owner or the master tells the open combat (`PublishOpenEncounterChanged`), so the other one's view reads it live.
 
 ## Cutting Words on a check
 

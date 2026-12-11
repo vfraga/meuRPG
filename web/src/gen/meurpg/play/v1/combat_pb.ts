@@ -2469,7 +2469,7 @@ export const CombatantSchema: GenMessage<Combatant> = /*@__PURE__*/
  */
 export type CombatantCuttingWords = Message<"meurpg.play.v1.CombatantCuttingWords"> & {
   /**
-   * Which rolls the bard is asked about. Unspecified reads as only attacks.
+   * Which rolls the bard is asked about. Never unspecified.
    *
    * @generated from field: meurpg.characters.v1.CuttingWordsAsk ask = 1;
    */
