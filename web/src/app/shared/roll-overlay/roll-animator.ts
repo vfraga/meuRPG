@@ -342,7 +342,7 @@ export function showOfCheck(
 
 /**
  * The reaction a player (or the master, for an NPC) just answered, tumbling the dice its result sheet shows: the aggressor's
- * save of Repreensão Infernal, the check of Contramágica (none when the slot was high enough), the die of Palavras Cortantes
+ * save of Repreensão Infernal, the check of Contramágica (none when the slot was high enough), the die of Palavras de Interrupção
  * (only when it changed the roll; never the total or the armor class) and the reduction of Defletir Projéteis.
  */
 export function showOfReaction(res: ReactionResult | undefined): RollShow | null {
@@ -355,7 +355,7 @@ export function showOfReaction(res: ReactionResult | undefined): RollShow | null
         outcome: { word: r.value.countered ? 'Anulada' : 'Não anulada', good: r.value.countered },
       });
     case 'cuttingWords':
-      return r.value.effective ? showOfDice('Palavras Cortantes', r.value.die) : null;
+      return r.value.effective ? showOfDice('Palavras de Interrupção', r.value.die) : null;
     case 'deflectMissiles':
       return showOfDice('Defletir Projéteis', r.value.reduction, { withTotal: true });
     default:

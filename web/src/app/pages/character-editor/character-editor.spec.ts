@@ -1,3 +1,4 @@
+import { CuttingWordsClient } from '../../core/characters/cutting-words';
 import { Injectable } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
@@ -3219,17 +3220,32 @@ interface EditorProbe {
   };
   cuttingWordsOptions: readonly { label: string }[];
   submitting: { submit(): Promise<void> };
+  picks: { cuttingWordsAllies: { (): boolean } };
+  state: { (): { revision?: number } };
 }
 
 describe('CharacterEditor, the bard\'s "Perguntar" setting for Palavras de Interrupção', () => {
   let fake: FakeCharacterEditorSource;
+  let changeCalls: { campaignId: string; characterId: string; change: object }[];
+  let changeFn: () => Promise<number>;
 
   function configure(): void {
+    changeCalls = [];
+    changeFn = () => Promise.resolve(9);
     TestBed.configureTestingModule({
       imports: [CharacterEditor],
       providers: [
         provideRouter([]),
         { provide: CharacterEditorSource, useClass: FakeCharacterEditorSource },
+        {
+          provide: CuttingWordsClient,
+          useValue: {
+            change: (campaignId: string, characterId: string, change: object) => {
+              changeCalls.push({ campaignId, characterId, change });
+              return changeFn();
+            },
+          },
+        },
         {
           provide: ActivatedRoute,
           useValue: { paramMap: of(convertToParamMap({ id: 'camp-1', characterId: 'char-1' })) },
@@ -3260,10 +3276,64 @@ describe('CharacterEditor, the bard\'s "Perguntar" setting for Palavras de Inter
     expect(el.querySelector('mat-select[formcontrolname="cuttingWordsAsk"]')).not.toBeNull();
     expect(cmp.fullForm.getRawValue().cuttingWordsAsk).toBe('only-attacks');
     expect(cmp.cuttingWordsOptions.map((o) => o.label)).toEqual([
-      'Em todos os testes do inimigo',
+      'Em ataques, testes e dano',
       'Só em ataques',
       'Nunca',
     ]);
+  });
+
+  it('says the hint and the three lines of the allies switch, in order', async () => {
+    const { el } = await render(['feature:cutting-words']);
+    expect(el.querySelector('mat-hint')?.textContent?.trim()).toBe(
+      'Quando o combate pergunta se você usa Palavras de Interrupção.',
+    );
+    const sw = el.querySelector('.cutting__allies') as HTMLElement;
+    expect(sw.textContent).toContain('Também nas jogadas de aliados');
+    const lines = Array.from(sw.querySelectorAll('.cutting__line, .cutting__quiet')).map((p) =>
+      p.textContent?.trim(),
+    );
+    expect(lines).toEqual([
+      'Um aliado dominado, por exemplo.',
+      'Na sessão, os dois mudam no combate, na linha de Palavras de Interrupção.',
+      'Desliga sozinho no fim de cada combate.',
+    ]);
+    expect(el.textContent).not.toContain('Vale só para este combate');
+  });
+
+  function allies(el: HTMLElement): HTMLButtonElement {
+    return el.querySelector('.cutting__allies button[role="switch"]') as HTMLButtonElement;
+  }
+
+  it('calls SetCuttingWords with only allies at once and keeps the revision in step', async () => {
+    const { fixture, el, cmp } = await render(['feature:cutting-words'], {});
+    expect(allies(el).disabled).toBe(false);
+    allies(el).click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(changeCalls).toEqual([
+      { campaignId: 'camp-1', characterId: 'char-1', change: { allies: true } },
+    ]);
+    expect(cmp.picks.cuttingWordsAllies()).toBe(true);
+    expect(cmp.state().revision).toBe(9);
+    await cmp.submitting.submit();
+    expect(fake.updateCharacterCalls[0].revision).toBe(9);
+    expect(fake.updateCharacterCalls[0].full).not.toHaveProperty('cuttingWordsAllies');
+  });
+
+  it('puts the switch back with a notice when the server refuses', async () => {
+    const { fixture, el, cmp } = await render(['feature:cutting-words']);
+    changeFn = () => Promise.reject(new Error('no'));
+    allies(el).click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(cmp.picks.cuttingWordsAllies()).toBe(false);
+    expect(el.querySelector('.cutting__refused')?.textContent).toContain('Não deu para salvar');
+  });
+
+  it('shows the stored allies value', async () => {
+    const { el, cmp } = await render(['feature:cutting-words'], {});
+    expect(cmp.picks.cuttingWordsAllies()).toBe(false);
+    expect(allies(el).getAttribute('aria-checked')).toBe('false');
   });
 
   it('leaves the setting out for a character without the feature', async () => {
