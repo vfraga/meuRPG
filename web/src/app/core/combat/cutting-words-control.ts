@@ -186,7 +186,7 @@ function without(
 }
 
 /** The danger notice: what was not saved and the real value the control went back to. */
-function refusal(asked: CuttingWordsChange, before: Settings): string {
+export function refusal(asked: CuttingWordsChange, before: Settings): string {
   const name =
     asked.ask !== undefined
       ? `"Perguntar" voltou a "${askLabel(before.ask)}"`

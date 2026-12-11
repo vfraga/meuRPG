@@ -48,9 +48,12 @@ import { ClassBlockFields } from './class-block/class-block';
 import { GrantedSpells } from './granted-spells/granted-spells';
 import type { ClassBlock } from './class-blocks';
 import { subclassWaits, weaponDetail } from './catalog-views';
+import { SwitchField } from '../../shared/form-fields/switch-field';
 import { CUTTING_WORDS_OPTIONS } from './editor-options';
 import { EditorLoader } from './editor-loader';
 import { type PageState, startingXp } from './editor-state';
+import { CuttingWordsClient } from '../../core/characters/cutting-words';
+import { EditorCuttingWords } from './editor-cutting-words';
 import { EditorStepper } from './editor-stepper/editor-stepper';
 import { HitPointsRolls } from './hit-points-rolls/hit-points-rolls';
 import { EDITOR_STEP_LABELS } from './editor-labels';
@@ -144,6 +147,7 @@ import { EditorSpellDetails } from './editor-spell-details';
     RouterLink,
     SkillPicker,
     SpellPicker,
+    SwitchField,
   ],
   providers: [ContentWatcher, LiveSessionSourceLive],
   templateUrl: './character-editor.html',
@@ -250,6 +254,12 @@ export class CharacterEditor {
   });
 
   protected readonly cuttingWordsOptions = CUTTING_WORDS_OPTIONS;
+  /** The allies switch of Palavras de Interrupção (`EditorCuttingWords`). */
+  protected readonly cutting = new EditorCuttingWords({
+    state: this.state,
+    picks: this.picks,
+    client: inject(CuttingWordsClient),
+  });
   protected readonly isFullSheetKind = isFullSheetKind;
   protected readonly weaponDetail = weaponDetail;
   protected readonly stepLabels = EDITOR_STEP_LABELS;

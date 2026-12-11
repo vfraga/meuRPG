@@ -224,6 +224,7 @@ export class EditorLoader {
     spellPicks.load(full.cantrips, full.spellsKnown, full.spellsPrepared);
     picks.preparedMaxByClass.set(existing.preparedMax ?? {});
     picks.hasCuttingWords.set((existing.featureKeys ?? []).includes('feature:cutting-words'));
+    picks.cuttingWordsAllies.set(existing.cuttingWordsAllies === true);
     // What the sheet has from outside the form is told once, as the sheet has it: a spell of the subclass it
     // has now stays out of this list, and stays out when the subclass is changed (the save drops it with the subclass).
     const granted = new Set(existing.grantedSpellKeys ?? []);

@@ -413,17 +413,32 @@
                 @if (picks.hasCuttingWords()) {
                   <section class="subsection" aria-labelledby="cutting-words-title">
                     <h3 class="subsection__title" id="cutting-words-title">Palavras de Interrupção</h3>
-                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                      <mat-label>Perguntar</mat-label>
-                      <mat-select formControlName="cuttingWordsAsk">
-                        @for (o of cuttingWordsOptions; track o.value) {
-                          <mat-option [value]="o.value">{{ o.label }}</mat-option>
-                        }
-                      </mat-select>
-                      <mat-hint>
-                        Quando o combate pergunta se você usa Palavras de Interrupção contra o inimigo.
-                      </mat-hint>
-                    </mat-form-field>
+                    <div class="cutting">
+                      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="cutting__ask">
+                        <mat-label>Perguntar</mat-label>
+                        <mat-select formControlName="cuttingWordsAsk">
+                          @for (o of cuttingWordsOptions; track o.value) {
+                            <mat-option [value]="o.value">{{ o.label }}</mat-option>
+                          }
+                        </mat-select>
+                        <mat-hint>Quando o combate pergunta se você usa Palavras de Interrupção.</mat-hint>
+                      </mat-form-field>
+                      <div class="cutting__allies">
+                        <app-switch-field
+                          label="Também nas jogadas de aliados"
+                          describedby="cutting-words-lines"
+                          [checked]="picks.cuttingWordsAllies()"
+                          [disabled]="!cutting.canSet()"
+                          (toggled)="cutting.toggle($event)"
+                        />
+                        <div id="cutting-words-lines">
+                          <p class="cutting__line">Um aliado dominado, por exemplo.</p>
+                          <p class="cutting__quiet">Na sessão, os dois mudam no combate, na linha de Palavras de Interrupção.</p>
+                          <p class="cutting__quiet">Desliga sozinho no fim de cada combate.</p>
+                        </div>
+                        <p class="cutting__refused mr-notice mr-notice--danger" role="alert">{{ cutting.error() }}</p>
+                      </div>
+                    </div>
                   </section>
                 }
               </cdk-step>

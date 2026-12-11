@@ -70,13 +70,23 @@ export interface CuttingWordsChange {
 export class CuttingWordsClient {
   private readonly characters = createClient(CharacterService, inject(CONNECT_TRANSPORT));
 
-  /** Sends only the settings the change names; a refusal is a `ConnectError`. */
-  async set(campaignId: string, characterId: string, change: CuttingWordsChange): Promise<void> {
-    await this.characters.setCuttingWords({
+  /** Sends only the settings the change names; a refusal is a `ConnectError`. Resolves with the sheet's new revision. */
+  async change(
+    campaignId: string,
+    characterId: string,
+    change: CuttingWordsChange,
+  ): Promise<number> {
+    const res = await this.characters.setCuttingWords({
       campaignId,
       characterId,
       ...(change.ask !== undefined ? { ask: change.ask } : {}),
       ...(change.allies !== undefined ? { allies: change.allies } : {}),
     });
+    return res.revision;
+  }
+
+  /** `change`, for a caller that has no use for the revision. */
+  async set(campaignId: string, characterId: string, change: CuttingWordsChange): Promise<void> {
+    await this.change(campaignId, characterId, change);
   }
 }

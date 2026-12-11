@@ -47,6 +47,8 @@ export class EditorPicks {
   readonly grantedSpells = signal<readonly SpellOptionVm[]>([]);
   /** The saved sheet has Palavras de Interrupção (a College of Lore bard): its "Perguntar" setting shows. Known on an edit. */
   readonly hasCuttingWords = signal(false);
+  /** The stored "Também nas jogadas de aliados", as the editor's switch shows it (it calls `SetCuttingWords` at once). */
+  readonly cuttingWordsAllies = signal(false);
   /** How many spells each casting class prepares, from the saved sheet's derived numbers (an edit only). */
   readonly preparedMaxByClass = signal<Readonly<Record<string, number>>>({});
 
@@ -69,6 +71,7 @@ export class EditorPicks {
     this.featSlots.set({});
     this.grantedSpells.set([]);
     this.hasCuttingWords.set(false);
+    this.cuttingWordsAllies.set(false);
     this.preparedMaxByClass.set({});
   }
 

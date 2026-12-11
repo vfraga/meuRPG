@@ -347,3 +347,49 @@
 .editor__reserved {
   margin-bottom: var(--mr-space-4);
 }
+
+/* Palavras de Interrupção: "Perguntar" and the allies switch, one under the other at 390 px and side by side from 768 px. */
+.cutting {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mr-space-4);
+}
+
+.cutting__ask {
+  min-width: 0;
+}
+
+.cutting__allies {
+  min-width: 0;
+}
+
+.cutting__line,
+.cutting__quiet {
+  margin: 0;
+  font-size: var(--mr-font-14);
+  line-height: 19px;
+  color: var(--mr-ink-muted);
+}
+
+.cutting__refused {
+  margin: var(--mr-space-2) 0 0;
+
+  &:empty {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .cutting {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .cutting__ask {
+    flex: 0 1 320px;
+  }
+
+  .cutting__allies {
+    flex: 1 1 0;
+  }
+}

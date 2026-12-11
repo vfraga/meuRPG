@@ -167,6 +167,8 @@ export class CharacterEditorSourceLive implements CharacterEditorSource {
       sheetLocked:
         character.state === GenCharacterState.LOCKED || character.state === GenCharacterState.DEAD,
       reserved: character.reserved,
+      cuttingWordsAllies:
+        sheetCase === 'full' && this.loadedFullSheets.get(characterId)?.cuttingWordsAllies === true,
       preparedMax: Object.fromEntries(
         (character.derived?.spellcasting ?? [])
           .filter((c) => c.preparedMax > 0)
