@@ -1,5 +1,6 @@
 import { create } from '@bufbuild/protobuf';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 
 import { CuttingWordsAsk } from '../../../../../gen/meurpg/characters/v1/characters_pb';
 import {
@@ -9,6 +10,7 @@ import {
   type Combatant,
 } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import { CuttingWordsClient } from '../../../../core/characters/cutting-words';
+import { PHONE_QUERY } from '../../../../shared/map-view/media-query';
 import { CuttingWordsRow } from './cutting-words-row';
 
 function bard(
@@ -35,7 +37,7 @@ describe('CuttingWordsRow', () => {
   let set: ReturnType<typeof vi.fn>;
   let fixture: ComponentFixture<CuttingWordsRow>;
 
-  function setup(own: Combatant, windowOpen = false) {
+  function setup(own: Combatant, windowOpen = false, show = true) {
     set = vi.fn().mockResolvedValue(undefined);
     TestBed.configureTestingModule({
       providers: [{ provide: CuttingWordsClient, useValue: { set } }],
@@ -44,6 +46,7 @@ describe('CuttingWordsRow', () => {
     fixture.componentRef.setInput('own', own);
     fixture.componentRef.setInput('campaignId', 'camp');
     fixture.componentRef.setInput('windowOpen', windowOpen);
+    fixture.componentRef.setInput('show', show);
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
@@ -143,5 +146,55 @@ describe('CuttingWordsRow', () => {
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     expect(gear(el).getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(gear(el));
+  });
+
+  it("draws nothing, and no status region, when it is not the row's place or the character is no bard", () => {
+    expect(setup(bard(), false, false).querySelector('app-action-row, [role="status"]')).toBeNull();
+    TestBed.resetTestingModule();
+    const plain = setup(bard({ cuttingWords: undefined }));
+    expect(plain.querySelector('app-action-row, [role="status"]')).toBeNull();
+  });
+
+  it.each([
+    [200, '200px'],
+    [520, '360px'],
+  ])('sizes its panel to a column %i px wide, never past 360 px: %s', (width, expected) => {
+    const column = document.createElement('div');
+    column.className = 'player__blocks';
+    // No layout in the test run: the column says its width.
+    column.getBoundingClientRect = () => ({ width }) as DOMRect;
+    document.body.append(column);
+    const el = setup(bard());
+    column.append(el);
+    gear(el).click();
+    fixture.detectChanges();
+    expect(document.querySelector<HTMLElement>('.cdk-overlay-pane')!.style.width).toBe(expected);
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    column.remove();
+  });
+
+  describe('on a phone', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('opens a bottom sheet named by its title, not by a label', async () => {
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: query === PHONE_QUERY,
+        media: query,
+        addEventListener: () => undefined,
+        addListener: () => undefined,
+        removeListener: () => undefined,
+        removeEventListener: () => undefined,
+      }));
+      const el = setup(bard());
+      gear(el).click();
+      fixture.detectChanges();
+      await flush();
+      const sheet = document.querySelector('mat-bottom-sheet-container')!;
+      expect(sheet).not.toBeNull();
+      expect(sheet.getAttribute('aria-labelledby')).toBe('cw-title');
+      expect(sheet.getAttribute('aria-label')).toBeNull();
+      expect(document.getElementById('cw-title')!.textContent).toContain('Palavras de Interrupção');
+      expect(gear(el).getAttribute('aria-expanded')).toBe('true');
+    });
   });
 });

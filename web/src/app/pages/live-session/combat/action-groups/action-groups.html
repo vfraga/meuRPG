@@ -375,8 +375,8 @@
 
 <!-- A feature of the class: "Transformar" for Wild Shape, "Usar" for the rest, nothing to press for a reaction (it asks when its trigger happens). -->
 <ng-template #featureRow let-f>
-  @if (f.action?.key === 'feature:cutting-words' && own().cuttingWords) {
-    <app-cutting-words-row [own]="own()" [campaignId]="cuttingWords()?.campaignId ?? ''" [windowOpen]="!!cuttingWords()?.windowOpen" />
+  @if (f.action?.key === cuttingWordsKey && own().cuttingWords) {
+    <app-cutting-words-row [own]="own()" [campaignId]="campaignId()" [windowOpen]="cuttingWindow()" />
   } @else if (isWild(f)) {
     <app-action-row
       class="wild"

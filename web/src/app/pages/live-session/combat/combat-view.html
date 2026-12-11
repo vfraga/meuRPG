@@ -313,6 +313,7 @@
                 <app-turn-panel
                   [encounter]="e"
                   [campaignId]="campaignId()"
+                  [cuttingWindow]="cuttingWindow()"
                   [busy]="busy()"
                   [attacksLeft]="attacksLeft()"
                   [optionsSettling]="turn.settling()"
@@ -1167,7 +1168,8 @@
               [gearFlow]="gearFlow"
               [choosing]="targeting.mode.session()?.key ?? ''"
               [own]="me"
-              [cuttingWords]="{ campaignId: campaignId(), windowOpen: cuttingWindow() }"
+              [campaignId]="campaignId()"
+              [cuttingWindow]="cuttingWindow()"
               [combatants]="encounter()?.combatants ?? []"
               [attacksLeft]="attacksLeft()"
               [attacksPerAction]="attacksPerAction()"

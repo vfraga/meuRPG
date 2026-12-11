@@ -31,7 +31,14 @@ function setup(ask = CuttingWordsAsk.ONLY_ATTACKS, allies = false) {
     source.update((s) => create(CombatantCuttingWordsSchema, { ...s!, ...next }));
     control.sync();
   };
-  return { control, calls, open, serverSays, answer: () => finishes[finishes.length - 1], finishes };
+  return {
+    control,
+    calls,
+    open,
+    serverSays,
+    answer: () => finishes[finishes.length - 1],
+    finishes,
+  };
 }
 
 describe('CuttingWordsControl', () => {
@@ -142,7 +149,7 @@ describe('CuttingWordsControl', () => {
     expect(control.masterNote()).toBe('');
   });
 
-  it('still says a value the user never sent as the master\'s, with no call in flight', async () => {
+  it("still says a value the user never sent as the master's, with no call in flight", async () => {
     const { control, serverSays, answer } = setup();
     const done = control.change({ ask: CuttingWordsAsk.ALL });
     answer().resolve();

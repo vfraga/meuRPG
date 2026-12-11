@@ -47,6 +47,7 @@ import {
   type SpentGroups,
   actionCounts,
   actionTabs,
+  CUTTING_WORDS_FEATURE,
   WILD_SHAPE_TAB,
   classTabName,
   featureGroup,
@@ -142,7 +143,9 @@ import { offersWeaponAttack } from './weapon-offer';
 export class ActionGroups {
   readonly options = input.required<TurnOptions>();
   /** The combat's campaign and whether a Cutting Words window of this bard is open, for its row. */
-  readonly cuttingWords = input<{ campaignId: string; windowOpen: boolean } | null>(null);
+  readonly campaignId = input('');
+  readonly cuttingWindow = input(false);
+  protected readonly cuttingWordsKey = CUTTING_WORDS_FEATURE;
   /** The player's gear in the combat (`GearFlow`), for "Sacar ou guardar" under the attacks; none outside the player's own turn screen. */
   readonly gearFlow = input<GearFlow | null>(null);
 
@@ -485,9 +488,7 @@ export class ActionGroups {
   }
 
   /** A reaction (Escudo) keeps a dashed, disabled "Conjurar": it asks when its trigger happens. */
-  protected spellButton(): string {
-    return 'Conjurar';
-  }
+  protected readonly spellButton = () => 'Conjurar';
 
   /** "Usar" on a bonus action feature: Fúria of a Berserker asks about the frenzy first (in place); the others act. */
   protected pressFeature(f: ActionOption): void {
@@ -531,7 +532,5 @@ export class ActionGroups {
   }
 
   /** A save cantrip (Chama Sagrada) is in the attacks, but it is cast. */
-  protected asksSave(a: Attack): boolean {
-    return a.saveDc > 0;
-  }
+  protected readonly asksSave = (a: Attack): boolean => a.saveDc > 0;
 }

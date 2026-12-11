@@ -9,12 +9,15 @@ import { type EconomyGroup, groupOf } from './combat-options';
 /** The tabs of "O que você pode fazer": what the character attacks with, casts, its class's abilities, the potions and scrolls it carries, and the actions everyone has. */
 export type ActionTabId = 'attacks' | 'spells' | 'class' | 'items' | 'other';
 
+/** The key of the Cutting Words feature (a bard's reaction), whose row is the settings row and not an action. */
+export const CUTTING_WORDS_FEATURE = 'feature:cutting-words';
+
 /** The name of the tab that holds a class's abilities, by the feature that grants them; the class itself is not in the turn options. */
 const CLASS_TAB_BY_FEATURE: readonly (readonly [prefix: string, tab: string])[] = [
   ['feature:rage', 'Bárbaro'],
   ['feature:reckless-attack', 'Bárbaro'],
   ['feature:bardic-inspiration', 'Bardo'],
-  ['feature:cutting-words', 'Bardo'],
+  [CUTTING_WORDS_FEATURE, 'Bardo'],
   ['feature:channel-divinity-sacred-weapon', 'Paladino'],
   ['feature:channel-divinity-turn-the-unholy', 'Paladino'],
   ['feature:channel-divinity', 'Clérigo'],

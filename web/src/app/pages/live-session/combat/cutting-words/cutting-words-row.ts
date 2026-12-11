@@ -20,6 +20,7 @@ import { CUTTING_WORDS_NAME, CuttingWordsClient } from '../../../../core/charact
 import { isDead, isDown } from '../../../../core/combat/combat-view';
 import { CuttingWordsControl } from '../../../../core/combat/cutting-words-control';
 import { PHONE_QUERY, mediaQuery } from '../../../../shared/map-view/media-query';
+import { openBottomSheet } from '../../../../shared/sheet/sheet-host';
 import { ActionRow } from '../action-groups/action-row';
 import {
   CUTTING_WORDS_SHEET,
@@ -54,9 +55,9 @@ const VIEWPORT_MARGIN = 8;
       [settingsDead]="dead()"
       (settingsPress)="toggle()"
     />
-    }
-    <!-- On the page from the start, so a screen reader announces what the master changed. -->
+    <!-- On the page from the start for the one row that shows (a bard's), so a screen reader announces what the master changed. -->
     <span class="mr-visually-hidden" role="status">{{ control.masterNote() }}</span>
+    }
   `,
   host: { style: 'display: block' },
 })
@@ -123,13 +124,15 @@ export class CuttingWordsRow {
   }
 
   private openBottomSheet(): void {
-    const ref = this.bottomSheet.open<CuttingWordsSheet, CuttingWordsSheetData>(CuttingWordsSheet, {
-      data: { control: this.control, close: () => ref.dismiss(), panel: false },
-      ariaLabel: this.name,
-      autoFocus: 'first-heading',
-      panelClass: 'mr-sheet',
-      restoreFocus: true,
-    });
+    const ref = openBottomSheet<CuttingWordsSheet, CuttingWordsSheetData, void>(
+      this.bottomSheet,
+      CuttingWordsSheet,
+      {
+        data: { control: this.control, close: () => ref.dismiss(), panel: false },
+        ariaLabel: this.name,
+        labelledBy: 'cw-title',
+      },
+    );
     this.closeSheet = () => ref.dismiss();
     this.open.set(true);
     ref.afterDismissed().subscribe(() => this.opened(false));

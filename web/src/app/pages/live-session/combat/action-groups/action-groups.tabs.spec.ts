@@ -1,7 +1,10 @@
 import { create } from '@bufbuild/protobuf';
 import { TestBed } from '@angular/core/testing';
 
-import { CombatantSchema } from '../../../../../gen/meurpg/play/v1/combat_pb';
+import {
+  CombatantCuttingWordsSchema,
+  CombatantSchema,
+} from '../../../../../gen/meurpg/play/v1/combat_pb';
 import {
   ActionEconomy,
   ActionOptionSchema,
@@ -10,6 +13,8 @@ import {
   SpellOptionSchema,
   TurnOptionsSchema,
 } from '../../../../../gen/meurpg/rules/v1/rules_pb';
+import { CuttingWordsAsk } from '../../../../../gen/meurpg/characters/v1/characters_pb';
+import { CuttingWordsClient } from '../../../../core/characters/cutting-words';
 import { ActionGroups } from './action-groups';
 
 const attack = (key: string, namePt: string) =>
@@ -224,5 +229,54 @@ describe('ActionGroups: the action tabs (C4-03, C4-04, C6-07)', () => {
       'auto_fix_high',
       'more_horiz',
     ]);
+  });
+});
+
+describe("ActionGroups: the bard's Palavras de Interrupção row in the Bardo tab", () => {
+  const words = create(CombatantCuttingWordsSchema, {
+    ask: CuttingWordsAsk.ONLY_ATTACKS,
+    allies: false,
+    usesLeft: 2,
+  });
+  function setup(own: Parameters<typeof create<typeof CombatantSchema>>[1]) {
+    TestBed.configureTestingModule({
+      providers: [{ provide: CuttingWordsClient, useValue: { set: async () => undefined } }],
+    });
+    const fixture = TestBed.createComponent(ActionGroups);
+    fixture.componentRef.setInput(
+      'options',
+      create(TurnOptionsSchema, {
+        featureActions: [
+          feature(
+            'feature:cutting-words',
+            'Palavras de Interrupção',
+            ActionEconomy.REACTION,
+            false,
+          ),
+        ],
+        standardActions: [standard('dash', 'Disparada')],
+      }),
+    );
+    fixture.componentRef.setInput('own', create(CombatantSchema, { id: 'b', ...own }));
+    fixture.componentRef.setInput('campaignId', 'camp');
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('is the settings row of the Bardo tab, with its sentence, one gear and one status region', () => {
+    const el = setup({ cuttingWords: words });
+    const panel = el.querySelector('[role="tabpanel"][aria-labelledby$="-tab-class"]')!;
+    const row = panel.querySelector('app-cutting-words-row')!;
+    expect(row.textContent).toContain('Pergunta só em ataques');
+    expect(row.querySelector('button.row__gear')!.getAttribute('aria-label')).toBe(
+      'Ajustes de Palavras de Interrupção',
+    );
+    expect(el.querySelectorAll('app-cutting-words-row [role="status"]')).toHaveLength(1);
+  });
+
+  it('draws no settings row (and no status region) for a character without the feature', () => {
+    const el = setup({});
+    expect(el.querySelector('app-cutting-words-row app-action-row')).toBeNull();
+    expect(el.querySelector('app-cutting-words-row [role="status"]')).toBeNull();
   });
 });

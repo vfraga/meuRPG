@@ -11,6 +11,49 @@ import type { Observable, Observer } from 'rxjs';
 
 import { PHONE_QUERY } from '../map-view/media-query';
 
+/** What a sheet or dialog is opened with: one config for both containers. */
+export interface SheetConfig<D> {
+  data: D;
+  ariaLabel: string;
+  labelledBy?: string;
+  width?: string;
+  tall?: boolean;
+  /** The bottom sheet's own panel class, instead of `mr-sheet` / `mr-sheet-tall` (a sheet with its own distance from the top). */
+  panelClass?: string;
+  /** An alert that must be answered (Escudo): Esc and the backdrop do not close it. */
+  alert?: boolean;
+  /** A form's first field (a CSS selector inside the sheet), instead of the title. */
+  focus?: string;
+  /** `false`: the sheet does not put the focus back on its opener when it closes (the opener does it,
+   * with the focus ring: the browser draws none for a focus a dialog restores). */
+  restoreFocus?: boolean;
+}
+
+/**
+ * The phone's half of `openSheet`: the bottom sheet, its reference returned (a caller that must close it from outside needs it).
+ * With `labelledBy` the sheet is named by that element's id (its title) and not by `ariaLabel`.
+ */
+export function openBottomSheet<C, D, R>(
+  bottomSheet: MatBottomSheet,
+  component: ComponentType<C>,
+  config: SheetConfig<D>,
+): MatBottomSheetRef<C, R> {
+  return bottomSheet.open<C, D, R>(component, {
+    data: config.data,
+    ariaLabel: config.labelledBy ? undefined : config.ariaLabel,
+    // The title first (README-A): a stray Enter can't roll or confirm.
+    // An alert starts on its safe button (`data-initial-focus`), the others on the title.
+    autoFocus: config.alert ? '[data-initial-focus]' : (config.focus ?? 'first-heading'),
+    panelClass: config.panelClass ?? (config.tall ? 'mr-sheet-tall' : 'mr-sheet'),
+    disableClose: config.alert,
+    restoreFocus: config.restoreFocus ?? true,
+    // MatBottomSheet hands its whole config to the CDK dialog, which knows `role` and `ariaLabelledBy`;
+    // the sheet's own type does not list them.
+    ...(config.labelledBy ? { ariaLabelledBy: config.labelledBy } : {}),
+    ...(config.alert ? { role: 'alertdialog' } : {}),
+  } as MatBottomSheetConfig<D>);
+}
+
 /**
  * One component, two containers (the pattern of "Ajustar", E5-05): the
  * attack sheet, the NPC's "Dano/Cura" and the log are a bottom sheet on a
@@ -22,40 +65,15 @@ export function openSheet<C, D, R>(
   dialog: MatDialog,
   bottomSheet: MatBottomSheet,
   component: ComponentType<C>,
-  config: {
-    data: D;
-    ariaLabel: string;
-    labelledBy?: string;
-    width?: string;
-    tall?: boolean;
-    /** The bottom sheet's own panel class, instead of `mr-sheet` / `mr-sheet-tall` (a sheet with its own distance from the top). */
-    panelClass?: string;
-    /** An alert that must be answered (Escudo): Esc and the backdrop do not close it. */
-    alert?: boolean;
-    /** A form's first field (a CSS selector inside the sheet), instead of the title. */
-    focus?: string;
-    /** `false`: the sheet does not put the focus back on its opener when it closes (the opener does it,
-     * with the focus ring: the browser draws none for a focus a dialog restores). */
-    restoreFocus?: boolean;
-  },
+  config: SheetConfig<D>,
 ): Observable<R | undefined> {
   const phone = typeof matchMedia === 'function' && matchMedia(PHONE_QUERY).matches;
   if (phone) {
-    return bottomSheet
-      .open<C, D, R>(component, {
-        data: config.data,
-        ariaLabel: config.ariaLabel,
-        // The title first (README-A): a stray Enter can't roll or confirm.
-        // An alert starts on its safe button (`data-initial-focus`), the others on the title.
-        autoFocus: config.alert ? '[data-initial-focus]' : (config.focus ?? 'first-heading'),
-        panelClass: config.panelClass ?? (config.tall ? 'mr-sheet-tall' : 'mr-sheet'),
-        disableClose: config.alert,
-        restoreFocus: config.restoreFocus ?? true,
-        // MatBottomSheet hands its whole config to the CDK dialog, which knows
-        // `role`; the sheet's own type does not list it.
-        ...(config.alert ? { role: 'alertdialog' } : {}),
-      } as MatBottomSheetConfig<D>)
-      .afterDismissed();
+    // The existing sheets keep their aria-label on a phone; a sheet that asks for it calls `openBottomSheet` itself.
+    return openBottomSheet<C, D, R>(bottomSheet, component, {
+      ...config,
+      labelledBy: undefined,
+    }).afterDismissed();
   }
   return dialog
     .open<C, D, R>(component, {
