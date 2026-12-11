@@ -3247,6 +3247,21 @@ message Combatant {
   // The rider already mounted or dismounted in this move (once per move; the start of its turn clears it). Same audience as
   // the economy fields (`action_used`).
   bool mount_move_used = 123;
+
+  // The bard's Cutting Words settings (SetCuttingWords), for the bard's owner and the master only: another player's copy never has the
+  // field, not even empty. Set only for a player's character with Cutting Words ("Palavras de Interrupção"), dead or alive; never
+  // for a creature. It gives the combat view what its row and the master's line read without the turn options.
+  CombatantCuttingWords cutting_words = 124;
+}
+
+// The Cutting Words settings of one bard, as the combat reads them (Combatant.cutting_words).
+message CombatantCuttingWords {
+  // Which rolls the bard is asked about. Unspecified reads as only attacks.
+  meurpg.characters.v1.CuttingWordsAsk ask = 1;
+  // The switch "Também nas jogadas de aliados": a roll of the bard's own side opens the window too. It goes off when a combat ends.
+  bool allies = 2;
+  // The uses of Bardic Inspiration the bard has left.
+  int32 uses_left = 3;
 }
 
 // What a readied action holds (SRD 5.1, "Ready").
@@ -7483,6 +7498,8 @@ message CuttingWordsPrompt {
   optional int32 distance_ft = 4;
   int32 die_sides = 5;
   int32 uses_left = 6;
+  // The roller is on the reactor's side (a creature of the bard's own side, other than the bard); false for an enemy's roll.
+  bool roller_ally = 7;
 }
 
 // ManeuverReducePrompt: a melee attack hit the reactor; each option is a table maneuver
