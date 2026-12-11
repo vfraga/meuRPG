@@ -29,26 +29,29 @@ const KEYS: readonly Key[] = ['ask', 'allies'];
 type Mine = { ask?: CuttingWordsAsk; allies?: boolean };
 
 /**
- * The state of one bard's Cutting Words settings in the combat view: what the sheet and the row show (the combatant's value,
- * or the user's own change until the combat echoes it), the status line, the refusal and the master's change. The combatant's
- * value is the truth; the control only holds what the user sent, so it never flickers back and a late echo of it is not read
- * as the master's change.
+ * The state of one bard's Cutting Words settings in the combat view: what the sheet and the row show, the status line, the
+ * refusal and the master's change. The calls go one at a time (a change made while one is in the air waits, and only the latest
+ * value of each setting is sent next), so the server's last write is the user's last change. While any call is in the air or
+ * waiting the user's latest value shows and the snapshots of the combat are ignored; when the last call ends the combat is read
+ * again, and that snapshot is the truth: what it says that the user did not send last is the master's change.
  */
 export class CuttingWordsControl {
   private readonly mine = signal<Mine>({});
-  private readonly inFlight = signal(0);
+  private readonly calling = signal(false);
   private readonly savedFlag = signal(false);
   private last: Settings | null = null;
-  /** What the combatant showed before the user's first change not echoed yet, or the last echo of one: the value that means "the rest is not echoed yet". */
-  private readonly base: Mine = {};
-  /** The values the user sent and the combat has not echoed yet, oldest first: an echo of one is not the master's change. */
-  private readonly sent: { ask: CuttingWordsAsk[]; allies: boolean[] } = { ask: [], allies: [] };
+  /** The latest value of each setting that the server took from the user, until the combat is read after the calls. */
+  private readonly sent: Mine = {};
+  /** The latest value of each setting asked while a call is in the air: the next call. */
+  private pending: Mine | null = null;
+  /** The calls and the read after them are running. */
+  private running: Promise<void> | null = null;
 
   /** The refusal, worded with the real value the control went back to; empty when there is none. */
   readonly error = signal('');
   /** What the master changed, for the visually hidden status; empty until they do. */
   readonly masterNote = signal('');
-  readonly busy = computed(() => this.inFlight() > 0);
+  readonly busy = computed(() => this.calling());
 
   readonly ask = computed(() => this.mine().ask ?? this.read().ask);
   readonly allies = computed(() => this.mine().allies ?? this.read().allies);
@@ -71,6 +74,8 @@ export class CuttingWordsControl {
     private readonly source: () => CombatantCuttingWords | undefined,
     private readonly save: (change: CuttingWordsChange) => Promise<void>,
     private readonly windowOpen: () => boolean,
+    /** Reads the combat again, from a request that starts now; answers once that read is applied. */
+    private readonly reread: () => Promise<void> = () => Promise.resolve(),
   ) {}
 
   private read(): Settings {
@@ -78,16 +83,14 @@ export class CuttingWordsControl {
     return { ask: effectiveAsk(s?.ask ?? CuttingWordsAsk.UNSPECIFIED), allies: s?.allies ?? false };
   }
 
-  /** The user changes a setting: it shows at once, the call goes, and a refusal puts it back. */
+  /** The user changes a setting: it shows at once and goes to the server after the calls before it; the answer of the last one
+   * is followed by a read of the combat. */
   async change(change: CuttingWordsChange): Promise<void> {
     const shown: Settings = { ask: this.ask(), allies: this.allies() };
-    const server = this.read();
     const asked: Mine = {};
     for (const k of KEYS) {
       if (change[k] !== undefined && change[k] !== shown[k]) {
         Object.assign(asked, { [k]: change[k] });
-        (this.sent[k] as unknown[]).push(change[k]);
-        Object.assign(this.base, { [k]: this.base[k] ?? server[k] });
       }
     }
     if (Object.keys(asked).length === 0) {
@@ -97,86 +100,82 @@ export class CuttingWordsControl {
     this.masterNote.set('');
     this.savedFlag.set(false);
     this.mine.update((m) => ({ ...m, ...asked }));
-    this.inFlight.update((n) => n + 1);
-    try {
-      await this.save(asked);
-      this.savedFlag.set(true);
-    } catch {
-      this.refuse(asked);
-    } finally {
-      this.inFlight.update((n) => n - 1);
-      if (this.inFlight() === 0) {
-        this.settleAfterCalls();
-      }
-    }
+    this.pending = { ...this.pending, ...asked };
+    this.running ??= this.drain();
+    await this.running;
   }
 
-  /** A refusal: the value goes back to the combatant's, unless a newer change of the same setting is in the air. */
-  private refuse(asked: Mine): void {
-    const mine = this.mine();
-    const reverted = KEYS.filter((k) => k in asked && mine[k] === asked[k]);
-    for (const k of KEYS.filter((key) => key in asked)) {
-      const at = (this.sent[k] as unknown[]).lastIndexOf(asked[k]);
-      if (at >= 0) {
-        this.sent[k].splice(at, 1);
+  private async drain(): Promise<void> {
+    do {
+      this.calling.set(true);
+      while (this.pending) {
+        const batch = this.pending;
+        this.pending = null;
+        try {
+          await this.save(batch);
+          Object.assign(this.sent, batch);
+          this.savedFlag.set(true);
+        } catch {
+          this.refuse(batch);
+        }
       }
-    }
-    if (reverted.length > 0) {
-      this.mine.set(without(mine, reverted));
-      this.error.set(refusal(asked, { ask: this.ask(), allies: this.allies() }));
-    }
+      this.calling.set(false);
+      try {
+        await this.reread();
+      } catch {
+        // The snapshot the screen has is the best there is.
+      }
+    } while (this.pending);
+    this.adopt();
+    this.running = null;
   }
 
-  /** The last call is over. A value the user sent and the combat has not echoed yet stays (the combat still shows what it showed
-   * before, or an earlier value the user sent); anything else the combat shows, the master's change included, is shown. */
-  private settleAfterCalls(): void {
+  /** A refusal: the settings go back to the combatant's latest value, the calls waiting are dropped. */
+  private refuse(batch: Mine): void {
+    const asked = { ...batch, ...this.pending };
+    this.pending = null;
+    this.mine.set(
+      without(
+        this.mine(),
+        KEYS.filter((k) => k in asked),
+      ),
+    );
+    this.error.set(refusal(asked, { ask: this.ask(), allies: this.allies() }));
+  }
+
+  /** The combat was read after the last call: its value is the truth. */
+  private adopt(): void {
     const now = this.read();
-    const mine = this.mine();
-    const dropped = KEYS.filter((k) => {
-      const sent: unknown[] = this.sent[k];
-      return !(sent.length > 0 && (sent.includes(now[k]) || now[k] === this.base[k]));
+    untracked(() => {
+      if (this.compare(now, (k) => this.sent[k])) {
+        this.masterNote.set(masterChangedNote(now.ask, now.allies));
+        this.savedFlag.set(false);
+      }
+      this.mine.set({});
+      delete this.sent.ask;
+      delete this.sent.allies;
     });
-    this.release(dropped);
-    this.mine.set(without(mine, dropped));
   }
 
-  private release(keys: readonly Key[]): void {
-    for (const k of keys) {
-      this.sent[k].length = 0;
-      delete this.base[k];
-    }
+  /** Whether a setting of `now` differs from what the control expected: the user's last sent value, else the last snapshot. */
+  private compare(now: Settings, sent: (k: Key) => unknown): boolean {
+    const prev = this.last;
+    this.last = now;
+    return KEYS.some((k) => {
+      const expected = sent(k) ?? prev?.[k];
+      return prev !== null && expected !== undefined && expected !== now[k];
+    });
   }
 
-  /** Reads the combatant's value again: the user's own change is dropped once the combat says it, and a change the user did not
-   * make is the master's, said in place. Call it whenever the combatant's value may have changed. */
+  /** Reads the combatant's value again: a change the user did not make is the master's, said in place. Call it whenever the
+   * combatant's value may have changed. While the calls and the read after them run it does nothing: that read says it. */
   sync(): void {
     const now = this.read();
     untracked(() => {
-      const prev = this.last;
-      this.last = now;
-      const mine = this.mine();
-      const gone: Key[] = [];
-      let foreign = false;
-      for (const k of KEYS) {
-        const sent: unknown[] = this.sent[k];
-        if (mine[k] !== undefined && mine[k] === now[k]) {
-          gone.push(k);
-        } else if (prev === null || prev[k] === now[k]) {
-          continue;
-        } else if (sent.includes(now[k])) {
-          // An echo of an earlier value the user sent: neither the master's nor a reason to flicker back.
-          sent.splice(0, sent.indexOf(now[k]) + 1);
-          Object.assign(this.base, { [k]: now[k] });
-        } else if (mine[k] === undefined || !this.busy()) {
-          gone.push(k);
-          foreign = true;
-        }
+      if (this.running) {
+        return;
       }
-      this.release(gone);
-      if (gone.length > 0) {
-        this.mine.set(without(mine, gone));
-      }
-      if (foreign) {
+      if (this.compare(now, () => undefined)) {
         this.masterNote.set(masterChangedNote(now.ask, now.allies));
         this.savedFlag.set(false);
       }

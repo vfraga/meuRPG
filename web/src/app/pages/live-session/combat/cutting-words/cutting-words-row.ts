@@ -22,6 +22,7 @@ import {
   cuttingWordsDeadReason,
 } from '../../../../core/characters/cutting-words';
 import { isDead, isDown } from '../../../../core/combat/combat-view';
+import { CombatReread } from '../../../../core/combat/combat-reread';
 import { CuttingWordsControl } from '../../../../core/combat/cutting-words-control';
 import { PHONE_QUERY, mediaQuery } from '../../../../shared/map-view/media-query';
 import { openBottomSheet } from '../../../../shared/sheet/sheet-host';
@@ -76,6 +77,7 @@ export class CuttingWordsRow {
 
   protected readonly name = CUTTING_WORDS_NAME;
   private readonly client = inject(CuttingWordsClient);
+  private readonly reread = inject(CombatReread);
   private readonly overlay = inject(Overlay);
   private readonly bottomSheet = inject(MatBottomSheet);
   private readonly injector = inject(Injector);
@@ -88,6 +90,7 @@ export class CuttingWordsRow {
     () => this.own().cuttingWords,
     (change) => this.client.set(this.campaignId(), this.own().characterId, change),
     () => this.windowOpen(),
+    () => this.reread.run(),
   );
   protected readonly dead = computed(() => isDead(this.own()));
   protected readonly detail = computed(() => {

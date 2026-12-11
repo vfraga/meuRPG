@@ -316,6 +316,11 @@ export class LiveSessionLoader {
     }
   }
 
+  /** A read of the combat that begins now, for the page that needs the server's value after a call of its own. */
+  rereadCombat(): Promise<void> {
+    return this.loadCombat(this.generation);
+  }
+
   /** The session's combat, as this person may see it (best effort: the
    * screen keeps the copy it has until the next event or `ready`). */
   async loadCombat(generation: number, attempt = 0): Promise<void> {

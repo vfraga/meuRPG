@@ -1,4 +1,4 @@
-import { Component, TemplateRef, computed, effect, signal, viewChild } from '@angular/core';
+import { Component, TemplateRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { MapPointKind } from '../../../gen/meurpg/maps/v1/maps_pb';
@@ -20,6 +20,7 @@ import { wireLiveSessionEffects } from './live-session-effects';
 import { CALLING_NOTICE_MS, LiveSessionEvents } from './live-session-events';
 import { LiveSessionParts, injectLiveSessionServices } from './live-session-deps';
 import { LIVE_SESSION_IMPORTS } from './live-session-imports';
+import { CombatReread } from '../../core/combat/combat-reread';
 import { LiveSessionLoader } from './live-session-loader';
 import { LiveSessionSheets } from './live-session-sheets';
 import { LiveSessionState } from './live-session-state';
@@ -218,7 +219,10 @@ export class LiveSession {
     route.queryParamMap
       .pipe(takeUntilDestroyed())
       .subscribe((params) => this.state.openPuzzle.set(params.get('puzzle')));
+    const reread = inject(CombatReread);
+    reread.plug(() => this.loader.rereadCombat());
     this.services.destroyRef.onDestroy(() => {
+      reread.plug(null);
       this.parts.toasts.clear();
       this.events.dispose();
       this.loader.dispose();
