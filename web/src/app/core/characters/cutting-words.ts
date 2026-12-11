@@ -7,6 +7,9 @@ import { CONNECT_TRANSPORT } from '../connect/transport';
 /** The name of the feature, as the glossary has it. */
 export const CUTTING_WORDS_NAME = 'Palavras de Interrupção';
 
+/** The label of the allies switch (menu, sheet, editor). */
+export const ALLIES_SWITCH = 'Também nas jogadas de aliados';
+
 /** The three values of "Perguntar": its label (menu, sheet, editor) and the row's sentence. */
 export interface CuttingWordsAskOption {
   readonly value: CuttingWordsAsk;

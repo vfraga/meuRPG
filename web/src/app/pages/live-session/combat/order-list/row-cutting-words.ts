@@ -7,6 +7,7 @@ import {
   type Encounter,
 } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import {
+  ALLIES_SWITCH,
   CUTTING_WORDS_ASKS,
   CUTTING_WORDS_NAME,
   type CuttingWordsChange,
@@ -90,7 +91,7 @@ export class RowCuttingWords {
     const allies = this.allies(c);
     const toggle: MenuItem = {
       role: 'menuitemcheckbox',
-      label: 'Também nas jogadas de aliados',
+      label: ALLIES_SWITCH,
       icon: allies ? 'check_box' : 'check_box_outline_blank',
       checked: allies,
       disabled: off,

@@ -230,6 +230,11 @@ describe('the prompt of each reaction', () => {
     )!;
     expect(v.title).toBe('O Hobgoblin vai atacar');
     expect(v.subtitle).toContain('Hobgoblin ataca o Toren');
+    expect(v.note).toMatch(
+      /^O total da rolagem e a CA do alvo não aparecem\. Vale para uma jogada/,
+    );
+    expect(v.note).not.toContain('Pergunta ligada');
+    expect(v.question).toContain('da rolagem de ataque. O resultado');
     expect(v.question).toContain('dado de Inspiração de Bardo (d8) da rolagem de ataque');
     expect(v.costs).toContain('Inspiração de Bardo: 3 usos');
     const test = promptView(
@@ -243,6 +248,40 @@ describe('the prompt of each reaction', () => {
     )!;
     expect(test.title).toBe('O Goblin 2 vai fazer um teste');
     expect(test.costs).toContain('Inspiração de Bardo: 1 uso');
+  });
+
+  it("Palavras de Interrupção on an ally's roll: who rolls, against whom, and the switch it came from", () => {
+    const v = promptView(
+      win('cuttingWords', {
+        rollKind: ReactionRollKind.ATTACK,
+        rollerLabel: 'Tor',
+        targetLabel: 'Pensantus',
+        distanceFt: 30,
+        dieSides: 8,
+        usesLeft: 2,
+        rollerAlly: true,
+      }),
+      3,
+    )!;
+    expect(v.title).toBe('Tor vai atacar');
+    const [first, second] = v.subtitle.split('\n');
+    expect(first).toBe('Tor, do seu lado, ataca Pensantus');
+    expect(second).toMatch(/^Aliado.+de você.+Rodada 3$/);
+    expect(v.question).toContain('(d8) da rolagem de ataque de Tor contra Pensantus.');
+    expect(v.note.split('\n')[1]).toBe('Pergunta ligada em "Também nas jogadas de aliados".');
+    expect(v.note).toContain('O total da rolagem e a CA do alvo não aparecem.');
+    const test = promptView(
+      win('cuttingWords', {
+        rollKind: ReactionRollKind.TEST,
+        rollerLabel: 'Tor',
+        dieSides: 6,
+        usesLeft: 1,
+        rollerAlly: true,
+      }),
+      1,
+    )!;
+    expect(test.subtitle.split('\n')[0]).toBe('Tor, do seu lado');
+    expect(test.question).toContain('do teste de Tor. O resultado');
   });
 
   it('Defletir Projéteis: 1d10 plus the Destreza and the monk level', () => {

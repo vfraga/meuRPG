@@ -4,6 +4,7 @@ import {
   type ReactionWindow,
 } from '../../../gen/meurpg/play/v1/combat_pb';
 import type { SlotChoice } from '../../../gen/meurpg/rules/v1/rules_pb';
+import { ALLIES_SWITCH } from '../characters/cutting-words';
 import { dcLabel } from '../format/save-dc';
 import { joinDots, upFirst } from '../format/text';
 import { metersText } from '../units';
@@ -98,27 +99,50 @@ function counterspellPrompt(c: PromptOf<'counterspell'>, rodada: string): Prompt
   };
 }
 
+/** Who rolls and against whom, as the window says it: a creature of the bard's own side is named as it is ("Tor"), an enemy with its article. */
+function cuttingWho(c: PromptOf<'cuttingWords'>): { roller: string; target: string } {
+  return c.rollerAlly
+    ? { roller: c.rollerLabel, target: c.targetLabel }
+    : { roller: theName(c.rollerLabel), target: c.targetLabel ? theName(c.targetLabel) : '' };
+}
+
+/** The note under the question; on an ally's roll a quiet second paragraph says which switch asked it. */
+function cuttingNote(c: PromptOf<'cuttingWords'>): string {
+  const note =
+    'O total da rolagem e a CA do alvo não aparecem. Vale para uma jogada de ataque, um teste de habilidade ou uma jogada de dano de uma criatura que você vê e que pode ouvir você.';
+  return c.rollerAlly ? `${note}\nPergunta ligada em "${ALLIES_SWITCH}".` : note;
+}
+
 function cuttingWordsPrompt(c: PromptOf<'cuttingWords'>, rodada: string): PromptView {
   const name = REACTION_NAMES.cuttingWords;
   const what = ofRollKind(c.rollKind);
+  const who = cuttingWho(c);
+  const against = who.target ? ` contra ${who.target}` : '';
+  const distance = c.distanceFt !== undefined ? [`${reach(c.distanceFt)} de você`] : [];
+  const subtitle = c.rollerAlly
+    ? `${c.rollerLabel}, do seu lado${c.targetLabel ? `, ataca ${c.targetLabel}` : ''}\n${joinDots(['Aliado', ...distance, rodada])}`
+    : joinDots([
+        c.targetLabel ? `${c.rollerLabel} ataca ${who.target}` : c.rollerLabel,
+        ...distance,
+        rodada,
+      ]);
+  const rolled = c.rollerAlly
+    ? `da rolagem ${what.noun} de ${who.roller}${against}`
+    : `da rolagem ${what.noun}`;
   return {
-    title: `${upFirst(theName(c.rollerLabel))} ${what.verb}`,
-    subtitle: joinDots([
-      c.targetLabel ? `${c.rollerLabel} ataca ${theName(c.targetLabel)}` : c.rollerLabel,
-      ...(c.distanceFt !== undefined ? [`${reach(c.distanceFt)} de você`] : []),
-      rodada,
-    ]),
+    title: `${upFirst(who.roller)} ${what.verb}`,
+    subtitle,
     icon: 'record_voice_over',
     name,
-    question: `Usar ${name}? Você subtrai o dado de Inspiração de Bardo (d${c.dieSides}) da rolagem ${what.noun}. O resultado ainda não foi dito. ${REACTION_SPENT}`,
+    question: `Usar ${name}? Você subtrai o dado de Inspiração de Bardo (d${c.dieSides}) ${rolled}. O resultado ainda não foi dito. ${REACTION_SPENT}`,
     costs: [
       'Reação',
       `Inspiração de Bardo: ${c.usesLeft} ${c.usesLeft === 1 ? 'uso' : 'usos'}`,
       reachChip(c.distanceFt),
     ],
-    note: 'O total e a CA do NPC não aparecem. Vale para uma jogada de ataque, um teste de habilidade ou uma jogada de dano de uma criatura que você vê e que pode ouvir você.',
+    note: cuttingNote(c),
     useLabel: `Usar ${name}`,
-    ariaLabel: `${upFirst(theName(c.rollerLabel))} ${what.verb}: usar ${name}?`,
+    ariaLabel: `${upFirst(who.roller)} ${what.verb}: usar ${name}?`,
   };
 }
 

@@ -3,6 +3,7 @@ import { computed, signal, untracked } from '@angular/core';
 import { CuttingWordsAsk } from '../../../gen/meurpg/characters/v1/characters_pb';
 import type { CombatantCuttingWords } from '../../../gen/meurpg/play/v1/combat_pb';
 import {
+  ALLIES_SWITCH,
   type CuttingWordsChange,
   askLabel,
   cuttingWordsSentence,
@@ -189,6 +190,6 @@ function refusal(asked: CuttingWordsChange, before: Settings): string {
   const name =
     asked.ask !== undefined
       ? `"Perguntar" voltou a "${askLabel(before.ask)}"`
-      : `"Também nas jogadas de aliados" voltou a ${before.allies ? 'ligado' : 'desligado'}`;
+      : `"${ALLIES_SWITCH}" voltou a ${before.allies ? 'ligado' : 'desligado'}`;
   return `Não deu para salvar. O servidor não respondeu, e ${name}. Tente de novo.`;
 }
