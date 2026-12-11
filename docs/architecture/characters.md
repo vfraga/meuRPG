@@ -85,6 +85,7 @@ What a player may see and change is then decided from the character's row (`canS
 | `CompleteCharacterChoices` | Yes | Yes, their own | `not_found` | `not_found` | `unauthenticated` | `not_found` |
 | `SetEquipped` | Yes | Yes, their own, locked sheet included | `not_found` | `not_found` | `unauthenticated` | `not_found` |
 | `SetCuttingWords` | Yes | Yes, their own, locked sheet and running combat included | `not_found` | `not_found` | `unauthenticated` | `not_found` |
+| `ResetCuttingWordsAllies` (play's `CombatRoster`, no RPC) | The combat's transaction | Turns the allies switch off on the stored sheet when a combat that held the bard ends or the bard leaves it, as `SetCuttingWords` writes it (the revision rises). Nothing is written when the switch is off, the sheet is basic or the character is gone |
 | `GetCampaignOpenChoices` | Yes | `not_found` | `not_found` | `not_found` | `unauthenticated` | `not_found` |
 | `GetAbilityRolls`, `RollAbilityScores` | `permission_denied` | Yes | Yes | `not_found` | `unauthenticated` | Yes |
 | `GetLevelUpOptions`, `PreviewLevelUp` (while `can_level_up`) | Yes | Yes | `not_found` | `not_found` | `unauthenticated` | `not_found` |

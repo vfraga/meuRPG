@@ -121,6 +121,10 @@ The master can switch a creature to "Perguntar" with `SetMonsterReactionMode` (m
 The mode is the key `parry_ask` (1) in `combatants.creature_spent`, so it ends with the combat; the event is `monster_reaction_mode_set` (secret, no log line).
 Only an NPC whose stat block has a Parry has a mode: any other combatant is refused with `invalid_argument`.
 The master reads the mode in `Combatant.parry_ask` of the creature; a player's copy never has the field.
+
+The bard's Cutting Words settings are `Combatant.cutting_words` (`ask`, `allies`, `uses_left`) of a player's character with the feature, dead or alive, in the copy of its owner and of the master (`cuttingWordsView`); another player's copy never has the field.
+`CuttingWordsPrompt.roller_ally` is true when the roller is on the reactor's side.
+The allies switch ends with the combat: `resetCuttingWords` calls `CombatRoster.ResetCuttingWordsAllies` for each player's character when the combat ends and for a character that leaves in setup.
 A melee weapon attack that hits a creature in "Perguntar" waits in a window of kind `parry` (`parryWindows`, `combat_reaction_parry.go`).
 The window belongs to the master, who answers for the creature: "Aparar (+N CA)" or "Deixar passar".
 The hit is held as the Shield's is: its pending damage is born `AWAITING_REACTION`, and the d20 is kept in it (`attack_total`, `attack_armor_class`).
