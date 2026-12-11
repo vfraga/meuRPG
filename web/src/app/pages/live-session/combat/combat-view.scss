@@ -430,6 +430,11 @@
   line-height: 22px;
 }
 
+.offturn[hidden],
+.offturn__note[hidden] {
+  display: none;
+}
+
 .offturn__note {
   margin: 0;
   font-size: var(--mr-font-14);

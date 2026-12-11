@@ -5,6 +5,7 @@ import { CheckRow } from '../../../shared/form-fields/check-row';
 import { EconomyMark } from '../../../shared/economy-shapes/economy-shapes';
 import { RailPanel, SessionRail } from '../../../shared/session-rail/session-rail';
 import { ActionGroups } from './action-groups/action-groups';
+import { CuttingWordsRow } from './cutting-words/cutting-words-row';
 import { DeathQuestion } from './death-question/death-question';
 import { DeathSaves } from './death-saves/death-saves';
 import { DeathSaveDue } from './death-save-due/death-save-due';
@@ -78,6 +79,7 @@ export const COMBAT_VIEW_IMPORTS = [
   CheckRow,
   EconomyMark,
   ActionGroups,
+  CuttingWordsRow,
   BeastTraits,
   CreatureBar,
   CreatureBlock,

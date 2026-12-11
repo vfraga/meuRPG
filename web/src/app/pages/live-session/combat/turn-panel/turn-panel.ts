@@ -61,7 +61,9 @@ import { type OwnHitPoints, OwnNumbers, type OwnSlots } from './own-numbers';
 import { OrderStrip } from './order-strip';
 import { ConcentrationLine, TurnReaction } from './turn-extras';
 import { MasterWait } from '../../../../shared/master-wait/master-wait';
-import { isMasterWait } from '../../../../core/combat/reactions';
+import { cuttingWordsWindowOpen, isMasterWait } from '../../../../core/combat/reactions';
+import { EconomyMark } from '../../../../shared/economy-shapes/economy-shapes';
+import { CuttingWordsRow } from '../cutting-words/cutting-words-row';
 
 /**
  * What a player sees at the top of a running combat (E6-05, E6-06): whose
@@ -81,6 +83,8 @@ import { isMasterWait } from '../../../../core/combat/reactions';
   selector: 'app-turn-panel',
   imports: [
     CombatantTags,
+    CuttingWordsRow,
+    EconomyMark,
     CombatantToken,
     ConcentrationLine,
     EndPart,
@@ -104,6 +108,8 @@ import { isMasterWait } from '../../../../core/combat/reactions';
 })
 export class TurnPanel {
   readonly encounter = input.required<Encounter>();
+  /** The campaign of the combat, for the bard's Palavras de Interrupção settings. */
+  readonly campaignId = input('');
   readonly busy = input(false);
   /** Extra Attack: how many attacks remain after the first spent the action
    * (`TurnEconomy`), and how many the Attack action makes. */
@@ -171,6 +177,11 @@ export class TurnPanel {
   });
   protected readonly round = computed(() => roundLabel(this.encounter().round));
   protected readonly own = computed(() => ownCombatant(this.encounter()));
+  /** A Cutting Words window of the player's own bard is open. */
+  protected readonly cuttingWindow = computed(() => {
+    const me = this.own();
+    return !!me && cuttingWordsWindowOpen(this.encounter(), me.id);
+  });
   /** The action the player's character holds for its trigger, read off its turn (#582): the master decides when it happens. */
   protected readonly readied = computed(() => {
     const me = this.own();

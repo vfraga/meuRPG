@@ -1,0 +1,71 @@
+:host {
+  display: block;
+}
+
+// From 768 px the sheet is a 360 px panel under the settings button; the rail's column may be narrower.
+:host(.cw-panel) {
+  box-sizing: border-box;
+  width: min(360px, 100%);
+  border: 1px solid var(--mr-control-line);
+  border-radius: var(--mr-radius-lg);
+  background: var(--mr-surface);
+  color: var(--mr-ink);
+}
+
+.cw__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mr-space-2);
+}
+
+.cw__caption {
+  font-size: var(--mr-font-14);
+  font-weight: 700;
+  color: var(--mr-ink-muted);
+}
+
+// A 44 px row: the whole label is the target of its radio.
+.cw__option {
+  display: flex;
+  align-items: center;
+  gap: var(--mr-space-3);
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 var(--mr-space-3);
+  border: 1px solid var(--mr-control-line);
+  border-radius: var(--mr-radius-md);
+  font-size: var(--mr-font-16);
+  cursor: pointer;
+
+  input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--mr-ink);
+  }
+
+  &:has(input:focus-visible) {
+    outline: 2px solid var(--mr-focus);
+    outline-offset: 2px;
+  }
+}
+
+.cw__option--on {
+  border-color: var(--mr-ink);
+  font-weight: 700;
+}
+
+.cw__hint,
+.cw__status {
+  margin: 0;
+  font-size: var(--mr-font-14);
+  line-height: 19px;
+  color: var(--mr-ink-muted);
+}
+
+.cw__stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mr-space-3);
+}

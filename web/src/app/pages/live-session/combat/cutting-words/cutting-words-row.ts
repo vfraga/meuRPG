@@ -1,0 +1,196 @@
+import { Overlay } from '@angular/cdk/overlay';
+import { ComponentPortal } from '@angular/cdk/portal';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  Injector,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
+import { filter } from 'rxjs';
+
+import type { Combatant } from '../../../../../gen/meurpg/play/v1/combat_pb';
+import { CUTTING_WORDS_NAME, CuttingWordsClient } from '../../../../core/characters/cutting-words';
+import { isDead, isDown } from '../../../../core/combat/combat-view';
+import { CuttingWordsControl } from '../../../../core/combat/cutting-words-control';
+import { PHONE_QUERY, mediaQuery } from '../../../../shared/map-view/media-query';
+import { ActionRow } from '../action-groups/action-row';
+import {
+  CUTTING_WORDS_SHEET,
+  CuttingWordsSheet,
+  type CuttingWordsSheetData,
+} from './cutting-words-sheet';
+
+/** The widest the anchored panel is. */
+const PANEL_WIDTH = 360;
+/** The panel keeps this far from the viewport's edge. */
+const VIEWPORT_MARGIN = 8;
+
+/**
+ * The bard's row of Palavras de Interrupção (#1524), read from the own combatant's `cuttingWords` (never the turn options): the
+ * sentence of what it is set to and the button of the settings sheet. There is no action button: the window opens by itself.
+ */
+@Component({
+  selector: 'app-cutting-words-row',
+  imports: [ActionRow],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    @if (show() && own().cuttingWords) {
+    <app-action-row
+      [name]="name"
+      economy="reaction"
+      [detail]="detail()"
+      [sentence]="control.sentence()"
+      [off]="!!reason()"
+      [reason]="reason()"
+      settings="Ajustes de Palavras de Interrupção"
+      [settingsOpen]="open()"
+      [settingsDead]="dead()"
+      (settingsPress)="toggle()"
+    />
+    }
+    <!-- On the page from the start, so a screen reader announces what the master changed. -->
+    <span class="mr-visually-hidden" role="status">{{ control.masterNote() }}</span>
+  `,
+  host: { style: 'display: block' },
+})
+export class CuttingWordsRow {
+  /** The player's own combatant: its `cuttingWords` is the row's value. */
+  readonly own = input.required<Combatant>();
+  readonly campaignId = input.required<string>();
+  /** A Cutting Words window of this bard is open now (the view's open reaction windows). */
+  readonly windowOpen = input(false);
+  /** The place is the row's now (a phone's turn card or the rail from 1024 px): one place at a time. */
+  readonly show = input(true);
+
+  protected readonly name = CUTTING_WORDS_NAME;
+  private readonly client = inject(CuttingWordsClient);
+  private readonly overlay = inject(Overlay);
+  private readonly bottomSheet = inject(MatBottomSheet);
+  private readonly injector = inject(Injector);
+  private readonly phone = mediaQuery(PHONE_QUERY);
+  private readonly row = viewChild(ActionRow);
+  private closeSheet: (() => void) | null = null;
+
+  protected readonly open = signal(false);
+  protected readonly control = new CuttingWordsControl(
+    () => this.own().cuttingWords,
+    (change) => this.client.set(this.campaignId(), this.own().characterId, change),
+    () => this.windowOpen(),
+  );
+  protected readonly dead = computed(() => isDead(this.own()));
+  protected readonly detail = computed(() => {
+    const n = this.own().cuttingWords?.usesLeft ?? 0;
+    return `${n} ${n === 1 ? 'uso' : 'usos'}`;
+  });
+  /** Why no window can open now, or `''`: the row goes to its unavailable look, the settings button stays live. */
+  protected readonly reason = computed(() => {
+    const me = this.own();
+    if (isDead(me)) {
+      return `${me.label} morreu: os ajustes não mudam.`;
+    }
+    if ((me.cuttingWords?.usesLeft ?? 0) <= 0) {
+      return 'Sem usos de Inspiração de Bardo';
+    }
+    if (me.reactionUsed) {
+      return 'Reação já usada';
+    }
+    return isDown(me) ? 'Você está com 0 PV' : '';
+  });
+
+  constructor() {
+    effect(() => this.control.sync());
+    inject(DestroyRef).onDestroy(() => this.closeSheet?.());
+  }
+
+  protected toggle(): void {
+    if (this.dead()) {
+      return;
+    }
+    if (this.closeSheet) {
+      this.closeSheet();
+    } else if (this.phone()) {
+      this.openBottomSheet();
+    } else {
+      this.openPanel();
+    }
+  }
+
+  private openBottomSheet(): void {
+    const ref = this.bottomSheet.open<CuttingWordsSheet, CuttingWordsSheetData>(CuttingWordsSheet, {
+      data: { control: this.control, close: () => ref.dismiss(), panel: false },
+      ariaLabel: this.name,
+      autoFocus: 'first-heading',
+      panelClass: 'mr-sheet',
+      restoreFocus: true,
+    });
+    this.closeSheet = () => ref.dismiss();
+    this.open.set(true);
+    ref.afterDismissed().subscribe(() => this.opened(false));
+  }
+
+  /** From 768 px: a panel under the button, never wider than the rail's column it sits in. */
+  private openPanel(): void {
+    const gear = this.row()?.gear()?.nativeElement;
+    if (!gear) {
+      return;
+    }
+    const column = gear.closest('.player__blocks')?.getBoundingClientRect().width ?? PANEL_WIDTH;
+    const ref = this.overlay.create({
+      positionStrategy: this.overlay
+        .position()
+        .flexibleConnectedTo(gear)
+        .withPositions([
+          { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: 4 },
+          { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom', offsetY: -4 },
+        ])
+        .withPush(true)
+        .withViewportMargin(VIEWPORT_MARGIN),
+      scrollStrategy: this.overlay.scrollStrategies.reposition(),
+      hasBackdrop: true,
+      backdropClass: 'cdk-overlay-transparent-backdrop',
+      width: Math.min(PANEL_WIDTH, column),
+    });
+    const close = () => {
+      ref.dispose();
+      this.opened(false);
+      gear.focus();
+    };
+    const data: CuttingWordsSheetData = { control: this.control, close, panel: true };
+    const sheet = ref.attach(
+      new ComponentPortal(
+        CuttingWordsSheet,
+        null,
+        Injector.create({
+          parent: this.injector,
+          providers: [{ provide: CUTTING_WORDS_SHEET, useValue: data }],
+        }),
+      ),
+    );
+    sheet.changeDetectorRef.detectChanges();
+    ref.backdropClick().subscribe(close);
+    ref
+      .keydownEvents()
+      .pipe(filter((e) => e.key === 'Escape'))
+      .subscribe((e) => {
+        e.preventDefault();
+        close();
+      });
+    this.closeSheet = close;
+    this.open.set(true);
+    ref.overlayElement.querySelector<HTMLElement>('h2')?.focus();
+  }
+
+  private opened(open: boolean): void {
+    this.open.set(open);
+    if (!open) {
+      this.closeSheet = null;
+    }
+  }
+}

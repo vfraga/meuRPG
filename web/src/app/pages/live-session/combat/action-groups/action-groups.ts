@@ -1,3 +1,4 @@
+import { CuttingWordsRow } from '../cutting-words/cutting-words-row';
 import { MASTER_WAIT_NOTE_ID, isMasterWait } from '../../../../core/combat/reactions';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input, output, signal } from '@angular/core';
@@ -112,12 +113,12 @@ import { offersWeaponAttack } from './weapon-offer';
  * "Usar" (`feature`, a TakeAction); Escudo, a reaction, has none: it asks when a
  * hit lands, and on the character's own turn it says "Só fora da sua vez".
  * With Extra Attack the Ação header says how many attacks are left and the
- * attacks stay enabled. Disabled options keep their place with the reason, by
- * code (`reasonText`).
+ * attacks stay enabled. Disabled options keep their place with the reason (`reasonText`).
  */
 @Component({
   selector: 'app-action-groups',
   imports: [
+    CuttingWordsRow,
     EconomyMark,
     EconomyShapes,
     ActionRow,
@@ -140,6 +141,8 @@ import { offersWeaponAttack } from './weapon-offer';
 })
 export class ActionGroups {
   readonly options = input.required<TurnOptions>();
+  /** The combat's campaign and whether a Cutting Words window of this bard is open, for its row. */
+  readonly cuttingWords = input<{ campaignId: string; windowOpen: boolean } | null>(null);
   /** The player's gear in the combat (`GearFlow`), for "Sacar ou guardar" under the attacks; none outside the player's own turn screen. */
   readonly gearFlow = input<GearFlow | null>(null);
 

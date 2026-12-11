@@ -271,3 +271,48 @@ app-spell-help {
     justify-self: end;
   }
 }
+
+// What the feature is set to: the detail's line with the voice icon before it.
+.row__sentence {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+
+  .mat-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    font-size: var(--mr-font-18);
+  }
+}
+
+// The settings button: outlined, 44 x 44, at the right end of the row.
+.row__gear {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--mr-control-line);
+  border-radius: var(--mr-radius-md);
+  background: transparent;
+  color: var(--mr-ink);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--mr-focus);
+    outline-offset: 2px;
+  }
+}
+
+.row__gear--dead {
+  border-style: dashed;
+  color: var(--mr-ink-muted);
+  cursor: default;
+}

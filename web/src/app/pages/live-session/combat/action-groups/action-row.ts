@@ -1,4 +1,4 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, ElementRef, computed, input, output, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 
@@ -79,6 +79,9 @@ let nextId = 0;
       @if (versatile()) {
         <span class="row__detail row__versatile" data-testid="versatile-line">{{ versatile() }}</span>
       }
+      @if (sentence()) {
+        <span class="row__detail row__sentence" data-testid="row-sentence"><mat-icon aria-hidden="true">record_voice_over</mat-icon><span>{{ sentence() }}</span></span>
+      }
       @if (note()) {
         <span class="row__detail row__note">{{ note() }}</span>
       }
@@ -116,6 +119,22 @@ let nextId = 0;
           <mat-icon aria-hidden="true">{{ icon() }}</mat-icon>
         }
         {{ button() }}
+      </button>
+    }
+    @if (settings()) {
+      <button
+        #gear
+        type="button"
+        class="row__gear"
+        [class.row__gear--dead]="settingsDead()"
+        aria-haspopup="dialog"
+        [attr.aria-label]="settings()"
+        [attr.aria-expanded]="settingsOpen()"
+        [attr.aria-disabled]="settingsDead() ? 'true' : null"
+        [attr.aria-describedby]="settingsDead() ? whyId : null"
+        (click)="settingsPressed()"
+      >
+        <mat-icon aria-hidden="true">tune</mat-icon>
       </button>
     }
   `,
@@ -167,6 +186,18 @@ export class ActionRow {
   /** The player is choosing this action's target on the map (C7-05): the pill takes the button's place. */
   readonly choosing = input(false);
 
+  /** A line of its own under the detail, with the voice icon: what the feature is set to ("Pergunta só em ataques"). */
+  readonly sentence = input('');
+  /** The accessible name of the outlined 44 px icon button at the right end that opens the row's settings; empty for a row with none. */
+  readonly settings = input('');
+  /** The settings sheet is open: `aria-expanded`. */
+  readonly settingsOpen = input(false);
+  /** The settings cannot change (a dead character): the button is dashed, `aria-disabled`, and points to the row's reason. */
+  readonly settingsDead = input(false);
+  readonly settingsPress = output<void>();
+  /** The settings button: the sheet anchors under it and the focus returns to it. */
+  readonly gear = viewChild<ElementRef<HTMLButtonElement>>('gear');
+
   readonly press = output<void>();
   /** The "?": open the spell's details. */
   readonly help = output<void>();
@@ -183,6 +214,12 @@ export class ActionRow {
 
   protected word(e: RowEconomy): string {
     return ECONOMY_WORD[e];
+  }
+
+  protected settingsPressed(): void {
+    if (!this.settingsDead()) {
+      this.settingsPress.emit();
+    }
   }
 
   /** A disabled option keeps its focus stop but does nothing. */

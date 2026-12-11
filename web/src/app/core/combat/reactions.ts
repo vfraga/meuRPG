@@ -52,6 +52,11 @@ export function openWindows(e: Encounter): readonly ReactionWindow[] {
   );
 }
 
+/** A Cutting Words window of this reactor (the bard) is open: the settings sheet says a change waits for the next roll. */
+export function cuttingWordsWindowOpen(e: Encounter, reactorId: string): boolean {
+  return openWindows(e).some((w) => w.prompt.case === 'cuttingWords' && w.reactorId === reactorId);
+}
+
 /** The contests that wait (windows of kind CONTEST that are open), as the caller may read them: the ones the caller answers
  * have `forYou`, and `contest.contestId` names the contest (read with `GetContestState`). */
 export function contestWindows(e: Encounter): readonly ReactionWindow[] {

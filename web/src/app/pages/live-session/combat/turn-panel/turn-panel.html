@@ -163,7 +163,7 @@
       } @else {
         @if (!banner().ownEnded) {
           <p class="turn__react">
-            <mat-icon aria-hidden="true">{{ me.reactionUsed ? 'cancel' : 'radio_button_unchecked' }}</mat-icon>
+            <app-economy-mark kind="reaction" [spent]="me.reactionUsed" />
             Sua reação: {{ me.reactionUsed ? 'Usada até o começo do seu próximo turno' : 'Disponível' }}.
           </p>
         }
@@ -173,6 +173,8 @@
         }
         <app-turn-reaction [opportunities]="opportunities()" (opportunity)="opportunity.emit($event)" />
       }
+      <!-- Under 1024 px there is no rail: the bard's row stands under the reaction line (from 1024 px the rail has it). -->
+      <app-cutting-words-row [own]="me" [campaignId]="campaignId()" [windowOpen]="cuttingWindow()" [show]="!desktop()" />
     }
   }
 

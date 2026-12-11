@@ -41,7 +41,7 @@ import {
   trapNote,
   unactedPlayerOnTurn,
 } from '../../../core/combat/combat-derived';
-import { reactionWait } from '../../../core/combat/reactions';
+import { cuttingWordsWindowOpen, reactionWait } from '../../../core/combat/reactions';
 import { legendaryLeftLine } from '../../../core/combat/legendary-left';
 import type { CombatantInfo } from './combat-info';
 import { heldWait, revealWhy } from '../../../core/combat/hidden-reveal';
@@ -262,11 +262,23 @@ export abstract class CombatViewDerivedDirective extends CombatViewStateDirectiv
       : null;
   });
   /** From 1024px, off turn, the rail still has the character's reaction to say (C6-07). */
-  protected readonly offRail = computed(() => {
+  protected readonly offReaction = computed(() => {
     const own = this.own();
     return own && !this.myTurn() && !this.creatureTab() && !this.ownDown() && !isDead(own)
       ? own
       : null;
+  });
+  /** The rail off turn: the reaction line, and from 1024px a bard's Palavras de Interrupção row (kept while down or dead). */
+  protected readonly offRail = computed(() => {
+    const own = this.own();
+    const bard = !!own?.cuttingWords && this.laptop() && !this.myTurn() && !this.creatureTab();
+    return this.offReaction() ?? (bard ? own : null);
+  });
+  /** A Cutting Words window of the player's own bard is open. */
+  protected readonly cuttingWindow = computed(() => {
+    const e = this.encounter();
+    const own = this.own();
+    return !!e && !!own && cuttingWordsWindowOpen(e, own.id);
   });
   /** The actions column is a rail: on the player's turn with its options, a creature's page, or off turn with a reaction to say, and with the conversation in it. */
   protected readonly railOn = computed(

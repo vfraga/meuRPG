@@ -312,6 +312,7 @@
               } @else {
                 <app-turn-panel
                   [encounter]="e"
+                  [campaignId]="campaignId()"
                   [busy]="busy()"
                   [attacksLeft]="attacksLeft()"
                   [optionsSettling]="turn.settling()"
@@ -1166,6 +1167,7 @@
               [gearFlow]="gearFlow"
               [choosing]="targeting.mode.session()?.key ?? ''"
               [own]="me"
+              [cuttingWords]="{ campaignId: campaignId(), windowOpen: cuttingWindow() }"
               [combatants]="encounter()?.combatants ?? []"
               [attacksLeft]="attacksLeft()"
               [attacksPerAction]="attacksPerAction()"
@@ -1222,17 +1224,18 @@
     } @else if (offRail(); as me) {
       <!-- Off turn, from 1024px: the rail says what the player still has (C6-07). -->
       <div class="player__blocks">
-        <p class="offturn">
+        <p class="offturn" [hidden]="!offReaction()">
           <app-economy-mark kind="reaction" [spent]="me.reactionUsed" />
           Reação · {{ me.reactionUsed ? 'Usada' : 'Disponível' }}
         </p>
-        <p class="offturn__note">
+        <p class="offturn__note" [hidden]="!offReaction()">
           {{
             me.reactionUsed
               ? 'Volta no começo da sua próxima vez.'
               : 'Se algo acontecer, você escolhe se reage.'
           }}
         </p>
+        <app-cutting-words-row [own]="me" [campaignId]="campaignId()" [windowOpen]="cuttingWindow()" [show]="laptop()" />
       </div>
     }
   }

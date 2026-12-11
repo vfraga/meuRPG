@@ -1,0 +1,128 @@
+import { create } from '@bufbuild/protobuf';
+import { signal } from '@angular/core';
+
+import { CuttingWordsAsk } from '../../../gen/meurpg/characters/v1/characters_pb';
+import {
+  type CombatantCuttingWords,
+  CombatantCuttingWordsSchema,
+} from '../../../gen/meurpg/play/v1/combat_pb';
+import type { CuttingWordsChange } from '../characters/cutting-words';
+import { CuttingWordsControl } from './cutting-words-control';
+
+function setup(ask = CuttingWordsAsk.ONLY_ATTACKS, allies = false) {
+  const source = signal<CombatantCuttingWords | undefined>(
+    create(CombatantCuttingWordsSchema, { ask, allies, usesLeft: 3 }),
+  );
+  const open = signal(false);
+  const calls: CuttingWordsChange[] = [];
+  let finish: { resolve: () => void; reject: (e: Error) => void } | null = null;
+  const control = new CuttingWordsControl(
+    () => source(),
+    (change) => {
+      calls.push(change);
+      return new Promise<void>((resolve, reject) => {
+        finish = { resolve, reject };
+      });
+    },
+    () => open(),
+  );
+  control.sync();
+  const serverSays = (next: Partial<{ ask: CuttingWordsAsk; allies: boolean }>) => {
+    source.update((s) => create(CombatantCuttingWordsSchema, { ...s!, ...next }));
+    control.sync();
+  };
+  return { control, calls, open, serverSays, answer: () => finish! };
+}
+
+describe('CuttingWordsControl', () => {
+  it('rests with the combatant value and the rest status', () => {
+    const { control } = setup();
+    expect(control.sentence()).toBe('Pergunta só em ataques');
+    expect(control.status()).toBe('Vale a partir da próxima jogada.');
+    expect(control.busy()).toBe(false);
+    expect(control.error()).toBe('');
+  });
+
+  it('shows a change at once, sends only it, is busy until the answer and then says it saved', async () => {
+    const { control, calls, answer } = setup();
+    const done = control.change({ ask: CuttingWordsAsk.ALL });
+    expect(control.ask()).toBe(CuttingWordsAsk.ALL);
+    expect(control.busy()).toBe(true);
+    expect(control.status()).toBe('Salvando...');
+    expect(calls).toEqual([{ ask: CuttingWordsAsk.ALL }]);
+    answer().resolve();
+    await done;
+    expect(control.busy()).toBe(false);
+    expect(control.status()).toBe('Salvo. Vale a partir da próxima jogada.');
+  });
+
+  it('does not call for a value it already shows', async () => {
+    const { control, calls } = setup();
+    await control.change({ ask: CuttingWordsAsk.ONLY_ATTACKS, allies: false });
+    expect(calls).toEqual([]);
+  });
+
+  it('says the window stays as it opened while a window of this bard is open', async () => {
+    const { control, open, answer } = setup();
+    open.set(true);
+    const done = control.change({ allies: true });
+    answer().resolve();
+    await done;
+    expect(control.status()).toBe(
+      'Salvo. A janela aberta agora fica como abriu: o ajuste vale a partir da próxima jogada.',
+    );
+  });
+
+  it('says no window opens with "Nunca"', async () => {
+    const { control, answer } = setup(CuttingWordsAsk.NEVER);
+    expect(control.status()).toBe('Com "Nunca", nenhuma janela abre.');
+    const done = control.change({ allies: true });
+    answer().resolve();
+    await done;
+    expect(control.status()).toBe('Com "Nunca", nenhuma janela abre.');
+    expect(control.sentence()).toBe('Não pergunta');
+  });
+
+  it('puts "Perguntar" back and names the real value when the server refuses', async () => {
+    const { control, answer } = setup();
+    const done = control.change({ ask: CuttingWordsAsk.NEVER });
+    answer().reject(new Error('down'));
+    await done;
+    expect(control.ask()).toBe(CuttingWordsAsk.ONLY_ATTACKS);
+    expect(control.error()).toBe(
+      'Não deu para salvar. O servidor não respondeu, e "Perguntar" voltou a "Só em ataques". Tente de novo.',
+    );
+    expect(control.busy()).toBe(false);
+  });
+
+  it('puts the switch back when the server refuses it', async () => {
+    const { control, answer } = setup(CuttingWordsAsk.ALL, false);
+    const done = control.change({ allies: true });
+    expect(control.allies()).toBe(true);
+    answer().reject(new Error('down'));
+    await done;
+    expect(control.allies()).toBe(false);
+    expect(control.error()).toBe(
+      'Não deu para salvar. O servidor não respondeu, e "Também nas jogadas de aliados" voltou a desligado. Tente de novo.',
+    );
+  });
+
+  it('takes its own change echoed by the combat as no change of the master', async () => {
+    const { control, serverSays, answer } = setup();
+    const done = control.change({ ask: CuttingWordsAsk.ALL });
+    serverSays({ ask: CuttingWordsAsk.ALL });
+    answer().resolve();
+    await done;
+    expect(control.masterNote()).toBe('');
+    expect(control.ask()).toBe(CuttingWordsAsk.ALL);
+  });
+
+  it("says the master's change in place", () => {
+    const { control, serverSays } = setup();
+    serverSays({ allies: true });
+    expect(control.sentence()).toBe('Pergunta só em ataques · aliados também');
+    expect(control.masterNote()).toBe(
+      'O mestre mudou Palavras de Interrupção: pergunta só em ataques, aliados também.',
+    );
+  });
+});
