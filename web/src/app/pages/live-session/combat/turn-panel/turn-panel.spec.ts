@@ -8,6 +8,9 @@ import {
   ReadiedKind,
   ReadiedStatus,
 } from '../../../../../gen/meurpg/play/v1/combat_pb';
+import { create } from '@bufbuild/protobuf';
+import { CuttingWordsAsk } from '../../../../../gen/meurpg/characters/v1/characters_pb';
+import { CombatantCuttingWordsSchema } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import { combatant, encounter } from '../../../../core/combat/combat-testing';
 import { TurnPanel } from './turn-panel';
 
@@ -184,6 +187,38 @@ describe('TurnPanel', () => {
     expect(
       text({ currentCombatantId: 'pen' }).querySelector('[data-testid="familiar-blind"]'),
     ).toBeNull();
+  });
+
+  describe("a bard's Palavras de Interrupção row off turn", () => {
+    const words = create(CombatantCuttingWordsSchema, {
+      ask: CuttingWordsAsk.ONLY_ATTACKS,
+      allies: true,
+      usesLeft: 2,
+    });
+    const asBard = (over: Record<string, unknown> = {}) =>
+      order.map((c) => (c.id === 'pen' ? { ...c, cuttingWords: words, ...over } : c));
+
+    it('stands under the reaction line, drawn with the economy mark, a phone having no rail', () => {
+      const el = text({ currentCombatantId: 'cap', combatants: asBard() });
+      const react = el.querySelector('.turn__react')!;
+      expect(react.querySelector('app-economy-mark')).not.toBeNull();
+      expect(react.textContent).not.toContain('radio_button_unchecked');
+      const row = el.querySelector('app-cutting-words-row')!;
+      expect(row.textContent).toContain('Pergunta só em ataques · aliados também');
+      expect(react.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it('is kept for a dead bard and absent for a character without the feature', () => {
+      const dead = text({
+        currentCombatantId: 'cap',
+        combatants: asBard({ state: CombatantState.DEAD, defeated: true }),
+      });
+      expect(dead.querySelector('app-cutting-words-row')!.textContent).toContain(
+        'Pensantus morreu: os ajustes não mudam.',
+      );
+      const plain = text({ currentCombatantId: 'cap' });
+      expect(plain.querySelector('app-cutting-words-row app-action-row')).toBeNull();
+    });
   });
 });
 
