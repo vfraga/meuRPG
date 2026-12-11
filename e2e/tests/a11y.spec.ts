@@ -18462,6 +18462,8 @@ async function cuttingSheetStates(p: Page, scan: (page: Page, screen: string) =>
   await expect(sheet.getByRole('alert')).toContainText('voltou a "Nunca"');
   await scan(p, 'a folha, o ajuste recusado');
   await p.unroute(CUTTING_CALL);
+  // Two changes at once: the late echo of the first is not read as the master's change.
+  await sheet.getByText('Em ataques, testes e dano', { exact: true }).click();
   await sheet.getByText('Só em ataques', { exact: true }).click();
   await expect(sheet.getByRole('status')).toContainText('Salvo. Vale a partir da próxima jogada.');
   await sheet.getByRole('button', { name: 'Fechar' }).first().click();

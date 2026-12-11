@@ -39,7 +39,7 @@ export class CuttingWordsControl {
   private readonly inFlight = signal(0);
   private readonly savedFlag = signal(false);
   private last: Settings | null = null;
-  /** What the combatant showed before the user's first change not echoed yet: the value that means "not echoed yet". */
+  /** What the combatant showed before the user's first change not echoed yet, or the last echo of one: the value that means "the rest is not echoed yet". */
   private readonly base: Mine = {};
   /** The values the user sent and the combat has not echoed yet, oldest first: an echo of one is not the master's change. */
   private readonly sent: { ask: CuttingWordsAsk[]; allies: boolean[] } = { ask: [], allies: [] };
@@ -166,6 +166,7 @@ export class CuttingWordsControl {
         } else if (sent.includes(now[k])) {
           // An echo of an earlier value the user sent: neither the master's nor a reason to flicker back.
           sent.splice(0, sent.indexOf(now[k]) + 1);
+          Object.assign(this.base, { [k]: now[k] });
         } else if (mine[k] === undefined || !this.busy()) {
           gone.push(k);
           foreign = true;

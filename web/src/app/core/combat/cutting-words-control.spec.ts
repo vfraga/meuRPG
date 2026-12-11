@@ -249,4 +249,25 @@ describe('CuttingWordsControl', () => {
     expect(control.masterNote()).toBe('');
     expect(control.ask()).toBe(CuttingWordsAsk.ALL);
   });
+
+  it('says "Salvo" when the echo of the first change comes while the second call is in the air', async () => {
+    const { control, serverSays, finishes } = setup();
+    const first = control.change({ ask: CuttingWordsAsk.ALL });
+    finishes[0].resolve();
+    await first;
+    const second = control.change({ ask: CuttingWordsAsk.NEVER });
+    serverSays({ ask: CuttingWordsAsk.ALL });
+    finishes[1].resolve();
+    await second;
+    expect(control.ask()).toBe(CuttingWordsAsk.NEVER);
+    serverSays({ ask: CuttingWordsAsk.NEVER });
+    expect(control.masterNote()).toBe('');
+    expect(control.status()).toBe('Com "Nunca", nenhuma janela abre.');
+    const third = control.change({ ask: CuttingWordsAsk.ONLY_ATTACKS });
+    finishes[2].resolve();
+    await third;
+    serverSays({ ask: CuttingWordsAsk.ONLY_ATTACKS });
+    expect(control.masterNote()).toBe('');
+    expect(control.status()).toBe('Salvo. Vale a partir da próxima jogada.');
+  });
 });
