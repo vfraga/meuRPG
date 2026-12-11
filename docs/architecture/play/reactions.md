@@ -163,7 +163,7 @@ A player's character with the feature has the field, dead or alive (`ReactionSta
 Another player's copy never has the field.
 `CuttingWordsPrompt.roller_ally` is true when the roller is on the reactor's side.
 The allies switch ends with the combat: `resetCuttingWords` calls `CombatRoster.ResetCuttingWordsAllies` for each player's character when the combat ends and for a character that leaves in setup.
-A change of the settings by the owner or the master tells the open combat (`PublishOpenEncounterChanged`), so the other one's view reads it live.
+A change of the settings by the owner or the master tells the open combat (`PublishOpenEncounterChanged`), with a revision-0 hint (the combat's own revision does not change), so every view reads it again live.
 
 ## Cutting Words on a check
 

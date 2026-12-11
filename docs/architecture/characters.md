@@ -103,7 +103,7 @@ What a player may see and change is then decided from the character's row (`canS
 `ResetCuttingWordsAllies` is not an RPC but a method of play's `CombatRoster`, called in the combat's transaction.
 It turns the allies switch off on the stored sheet when a combat that held the bard ends or the bard leaves it, as `SetCuttingWords` writes it (the revision rises).
 Nothing is written when the switch is off, the sheet is basic or the character is gone.
-After its transaction commits, a `SetCuttingWords` that changed something tells the open combat of the campaign through `ReviewHost.PublishOpenEncounterChanged`, so every stream reads the combat again as its own role.
+After its transaction commits, a `SetCuttingWords` that changed something tells the open combat of the campaign through `ReviewHost.PublishOpenEncounterChanged`, with a hint that carries no revision (0, "no number to compare"), because the settings do not move the combat's revision; every stream reads the combat again as its own role.
 
 A member who may not see a character (another player's, or any NPC for a player) gets `not_found` with the same message as a character that does not exist, so nobody discovers NPC IDs.
 `TestAuthorizationMatrix` calls each method as each role and fails if a new method appears without a row.
