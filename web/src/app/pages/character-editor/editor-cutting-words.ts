@@ -1,8 +1,6 @@
 import { signal } from '@angular/core';
 
-import { type CuttingWordsClient } from '../../core/characters/cutting-words';
-import { refusal } from '../../core/combat/cutting-words-control';
-import { CuttingWordsAsk } from '../../../gen/meurpg/characters/v1/characters_pb';
+import { type CuttingWordsClient, alliesRefusal } from '../../core/characters/cutting-words';
 import type { EditorPicks } from './editor-picks';
 import type { PageState } from './editor-state';
 import type { WritableSignal } from '@angular/core';
@@ -10,7 +8,7 @@ import type { WritableSignal } from '@angular/core';
 /**
  * The editor's "Também nas jogadas de aliados": a saved sheet that has Palavras de Interrupção changes it at once through
  * `SetCuttingWords` (only `allies`), and the editor keeps its sheet revision in step with the answer, so the next save is
- * no conflict. A new sheet, or one without the feature, shows the switch off and disabled. The save never sends the value.
+ * no conflict. The subsection shows only for a stored sheet that has the feature. The save never sends the value.
  */
 export class EditorCuttingWords {
   readonly busy = signal(false);
@@ -29,20 +27,9 @@ export class EditorCuttingWords {
     return this.host.picks.cuttingWordsAllies();
   }
 
-  /** Only a saved sheet whose stored sheet has the feature can change it, one call at a time. */
-  canSet(): boolean {
-    const s = this.host.state();
-    return (
-      s.status === 'ready' &&
-      s.characterId !== null &&
-      this.host.picks.hasCuttingWords() &&
-      !this.busy()
-    );
-  }
-
   async toggle(on: boolean): Promise<void> {
     const s = this.host.state();
-    if (s.status !== 'ready' || s.characterId === null || !this.canSet()) {
+    if (s.status !== 'ready' || s.characterId === null || this.busy()) {
       return;
     }
     const before = this.allies;
@@ -54,7 +41,7 @@ export class EditorCuttingWords {
       this.host.state.update((cur) => (cur.status === 'ready' ? { ...cur, revision } : cur));
     } catch {
       this.host.picks.cuttingWordsAllies.set(before);
-      this.error.set(refusal({ allies: on }, { ask: CuttingWordsAsk.UNSPECIFIED, allies: before }));
+      this.error.set(alliesRefusal(before));
     } finally {
       this.busy.set(false);
     }

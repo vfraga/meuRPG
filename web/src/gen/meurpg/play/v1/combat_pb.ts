@@ -2483,7 +2483,7 @@ export type CombatantCuttingWords = Message<"meurpg.play.v1.CombatantCuttingWord
   allies: boolean;
 
   /**
-   * The uses of Bardic Inspiration the bard has left.
+   * The uses of Bardic Inspiration the bard has left; 0 for a dead bard.
    *
    * @generated from field: int32 uses_left = 3;
    */

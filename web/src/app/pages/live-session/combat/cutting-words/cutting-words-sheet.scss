@@ -37,14 +37,6 @@
   font-size: var(--mr-font-16);
   cursor: pointer;
 
-  input {
-    flex: none;
-    width: 20px;
-    height: 20px;
-    margin: 0;
-    accent-color: var(--mr-ink);
-  }
-
   &:has(input:focus-visible) {
     outline: 2px solid var(--mr-focus);
     outline-offset: 2px;

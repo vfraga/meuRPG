@@ -10,6 +10,11 @@ export const CUTTING_WORDS_NAME = 'Palavras de Interrupção';
 /** The label of the allies switch (menu, sheet, editor). */
 export const ALLIES_SWITCH = 'Também nas jogadas de aliados';
 
+/** The refusal of the allies switch (combat sheet and editor): what was not saved and the value the switch went back to. */
+export function alliesRefusal(before: boolean): string {
+  return `Não deu para salvar. O servidor não respondeu, e "${ALLIES_SWITCH}" voltou a ${before ? 'ligado' : 'desligado'}. Tente de novo.`;
+}
+
 /** The three values of "Perguntar": its label (menu, sheet, editor) and the row's sentence. */
 export interface CuttingWordsAskOption {
   readonly value: CuttingWordsAsk;

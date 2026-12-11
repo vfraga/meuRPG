@@ -155,7 +155,6 @@ export class CuttingWordsRow {
         .flexibleConnectedTo(gear)
         .withPositions([
           { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: 4 },
-          { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom', offsetY: -4 },
         ])
         .withPush(true)
         .withViewportMargin(VIEWPORT_MARGIN),
@@ -181,6 +180,7 @@ export class CuttingWordsRow {
       ),
     );
     sheet.changeDetectorRef.detectChanges();
+    this.scrollRoomBelow(ref.overlayElement, gear, () => ref.updatePosition());
     ref.backdropClick().subscribe(close);
     ref
       .keydownEvents()
@@ -192,6 +192,15 @@ export class CuttingWordsRow {
     this.closeSheet = close;
     this.open.set(true);
     ref.overlayElement.querySelector<HTMLElement>('h2')?.focus();
+  }
+
+  /** The panel always opens under the button: with no room below, the page or the rail scrolls the button up instead of the panel flipping. */
+  private scrollRoomBelow(panel: HTMLElement, gear: HTMLElement, update: () => void): void {
+    if (panel.getBoundingClientRect().top >= gear.getBoundingClientRect().bottom) {
+      return;
+    }
+    gear.scrollIntoView({ block: 'start', behavior: 'instant' });
+    update();
   }
 
   private opened(open: boolean): void {

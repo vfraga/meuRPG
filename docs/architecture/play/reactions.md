@@ -121,7 +121,6 @@ The master can switch a creature to "Perguntar" with `SetMonsterReactionMode` (m
 The mode is the key `parry_ask` (1) in `combatants.creature_spent`, so it ends with the combat; the event is `monster_reaction_mode_set` (secret, no log line).
 Only an NPC whose stat block has a Parry has a mode: any other combatant is refused with `invalid_argument`.
 The master reads the mode in `Combatant.parry_ask` of the creature; a player's copy never has the field.
-
 A melee weapon attack that hits a creature in "Perguntar" waits in a window of kind `parry` (`parryWindows`, `combat_reaction_parry.go`).
 The window belongs to the master, who answers for the creature: "Aparar (+N CA)" or "Deixar passar".
 The hit is held as the Shield's is: its pending damage is born `AWAITING_REACTION`, and the d20 is kept in it (`attack_total`, `attack_armor_class`).

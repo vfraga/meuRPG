@@ -428,7 +428,7 @@
                           label="Também nas jogadas de aliados"
                           describedby="cutting-words-lines"
                           [checked]="picks.cuttingWordsAllies()"
-                          [disabled]="!cutting.canSet()"
+                          [disabled]="cutting.busy()"
                           (toggled)="cutting.toggle($event)"
                         />
                         <div id="cutting-words-lines">

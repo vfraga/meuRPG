@@ -50,7 +50,7 @@ export const CUTTING_WORDS_SHEET = new InjectionToken<CuttingWordsSheetData>('CU
           <span class="cw__caption" id="cw-ask">Perguntar</span>
           @for (o of asks; track o.value) {
             <label class="cw__option" [class.cw__option--on]="control.ask() === o.value">
-              <input type="radio" name="cw-ask" [value]="o.value" [checked]="control.ask() === o.value" (change)="control.change({ ask: o.value })" />
+              <input type="radio" class="mr-check-input" name="cw-ask" [value]="o.value" [checked]="control.ask() === o.value" (change)="control.change({ ask: o.value })" />
               <span>{{ o.label }}</span>
             </label>
           }

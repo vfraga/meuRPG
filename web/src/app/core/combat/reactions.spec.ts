@@ -304,7 +304,8 @@ describe('the prompt of each reaction', () => {
     expect(pcAlly.title).toBe('Tor vai atacar');
     expect(pcAlly.subtitle).toBe('Tor, do seu lado, ataca o Goblin 1');
     const pcTarget = promptView(w('Goblin 1', 'Pensantus', false), 1, players)!;
-    expect(pcTarget.subtitle).toContain('Goblin 1 ataca Pensantus');
+    expect(pcTarget.title).toBe('O Goblin 1 vai atacar');
+    expect(pcTarget.subtitle).toContain('Goblin 1 ataca o Pensantus');
     const npcTarget = promptView(w('Tor', 'Goblin 1', true), 1, new Set(['Tor']))!;
     expect(npcTarget.subtitle).toContain('ataca o Goblin 1');
   });

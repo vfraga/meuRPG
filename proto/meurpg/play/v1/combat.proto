@@ -3260,7 +3260,7 @@ message CombatantCuttingWords {
   meurpg.characters.v1.CuttingWordsAsk ask = 1;
   // The switch "Também nas jogadas de aliados": a roll of the bard's own side opens the window too. It goes off when a combat ends.
   bool allies = 2;
-  // The uses of Bardic Inspiration the bard has left.
+  // The uses of Bardic Inspiration the bard has left; 0 for a dead bard.
   int32 uses_left = 3;
 }
 

@@ -3,7 +3,7 @@ import { computed, signal, untracked } from '@angular/core';
 import { CuttingWordsAsk } from '../../../gen/meurpg/characters/v1/characters_pb';
 import type { CombatantCuttingWords } from '../../../gen/meurpg/play/v1/combat_pb';
 import {
-  ALLIES_SWITCH,
+  alliesRefusal,
   type CuttingWordsChange,
   askLabel,
   cuttingWordsSentence,
@@ -194,9 +194,8 @@ function without(m: Mine, keys: readonly Key[]): Mine {
 
 /** The danger notice: what was not saved and the real value the control went back to. */
 export function refusal(asked: CuttingWordsChange, before: Settings): string {
-  const name =
-    asked.ask !== undefined
-      ? `"Perguntar" voltou a "${askLabel(before.ask)}"`
-      : `"${ALLIES_SWITCH}" voltou a ${before.allies ? 'ligado' : 'desligado'}`;
-  return `Não deu para salvar. O servidor não respondeu, e ${name}. Tente de novo.`;
+  if (asked.ask === undefined) {
+    return alliesRefusal(before.allies);
+  }
+  return `Não deu para salvar. O servidor não respondeu, e "Perguntar" voltou a "${askLabel(before.ask)}". Tente de novo.`;
 }

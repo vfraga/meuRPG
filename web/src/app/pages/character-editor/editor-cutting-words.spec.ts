@@ -6,41 +6,38 @@ import { EditorCuttingWords } from './editor-cutting-words';
 import { EditorPicks } from './editor-picks';
 import type { PageState } from './editor-state';
 
-function make(state: Partial<PageState> & { status: string }, hasFeature: boolean) {
+function make(change: () => Promise<number>) {
   const picks = new EditorPicks(() => new Map());
-  picks.hasCuttingWords.set(hasFeature);
-  const change = vi.fn(() => Promise.resolve(5));
+  picks.hasCuttingWords.set(true);
+  const state = signal({
+    status: 'ready',
+    campaignId: 'c',
+    characterId: 'x',
+    revision: 4,
+  } as never as PageState);
   const cw = new EditorCuttingWords({
-    state: signal(state as PageState),
+    state,
     picks,
-    client: { change } as unknown as CuttingWordsClient,
+    client: { change: vi.fn(change) } as unknown as CuttingWordsClient,
   });
-  return { cw, change, picks };
+  return { cw, picks, state };
 }
 
 describe('EditorCuttingWords', () => {
-  it('is disabled on a new character', async () => {
-    const { cw, change } = make(
-      { status: 'ready', campaignId: 'c', characterId: null } as never,
-      true,
-    );
-    expect(cw.canSet()).toBe(false);
+  it('changes the switch at once and keeps the revision of the answer', async () => {
+    const { cw, picks, state } = make(() => Promise.resolve(5));
     await cw.toggle(true);
-    expect(change).not.toHaveBeenCalled();
+    expect(picks.cuttingWordsAllies()).toBe(true);
+    expect((state() as { revision: number }).revision).toBe(5);
+    expect(cw.error()).toBe('');
   });
 
-  it('is disabled when the stored sheet has no Palavras de Interrupção', async () => {
-    const { cw, change } = make(
-      { status: 'ready', campaignId: 'c', characterId: 'x' } as never,
-      false,
-    );
-    expect(cw.canSet()).toBe(false);
+  it('puts the switch back and says it in its own words when the server does not answer', async () => {
+    const { cw, picks } = make(() => Promise.reject(new Error('down')));
     await cw.toggle(true);
-    expect(change).not.toHaveBeenCalled();
-  });
-
-  it('is enabled on a saved sheet with the feature', () => {
-    const { cw } = make({ status: 'ready', campaignId: 'c', characterId: 'x' } as never, true);
-    expect(cw.canSet()).toBe(true);
+    expect(picks.cuttingWordsAllies()).toBe(false);
+    expect(cw.error()).toBe(
+      'Não deu para salvar. O servidor não respondeu, e "Também nas jogadas de aliados" voltou a desligado. Tente de novo.',
+    );
   });
 });

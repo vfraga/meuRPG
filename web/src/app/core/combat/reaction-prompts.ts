@@ -128,12 +128,14 @@ function cuttingWordsPrompt(
   const who = cuttingWho(c, players);
   const against = who.target ? ` contra ${who.target}` : '';
   const distance = c.distanceFt !== undefined ? [`${reach(c.distanceFt)} de você`] : [];
-  const attacks = c.targetLabel ? `${c.rollerLabel} ataca ${who.target}` : c.rollerLabel;
+  const attacks = c.targetLabel
+    ? `${c.rollerLabel} ataca ${theName(c.targetLabel)}`
+    : c.rollerLabel;
   const rolled = c.rollerAlly
     ? `da rolagem ${what.noun} ${who.rollerOf}${against}`
     : `da rolagem ${what.noun}`;
   return {
-    title: `${upFirst(who.roller)} ${what.verb}`,
+    title: `${upFirst(c.rollerAlly ? who.roller : theName(c.rollerLabel))} ${what.verb}`,
     subtitle: c.rollerAlly
       ? `${upFirst(who.roller)}, do seu lado${c.targetLabel ? `, ataca ${who.target}` : ''}`
       : joinDots([attacks, ...distance, rodada]),
@@ -149,7 +151,7 @@ function cuttingWordsPrompt(
     note: CUTTING_NOTE,
     ...(c.rollerAlly ? { quiet: `Pergunta ligada em "${ALLIES_SWITCH}".` } : {}),
     useLabel: `Usar ${name}`,
-    ariaLabel: `${upFirst(who.roller)} ${what.verb}: usar ${name}?`,
+    ariaLabel: `${upFirst(c.rollerAlly ? who.roller : theName(c.rollerLabel))} ${what.verb}: usar ${name}?`,
   };
 }
 
