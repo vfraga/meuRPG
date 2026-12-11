@@ -33,6 +33,8 @@ export class CuttingWordsControl {
   private readonly inFlight = signal(0);
   private readonly savedFlag = signal(false);
   private last: Settings | null = null;
+  /** The values the user sent and the server has not echoed yet, oldest first: a late echo of one is not the master's change. */
+  private readonly sent: { ask: CuttingWordsAsk[]; allies: boolean[] } = { ask: [], allies: [] };
 
   /** The refusal, worded with the real value the control went back to; empty when there is none. */
   readonly error = signal('');
@@ -84,13 +86,29 @@ export class CuttingWordsControl {
     this.masterNote.set('');
     this.savedFlag.set(false);
     this.mine.update((m) => ({ ...m, ...asked }));
+    if (asked.ask !== undefined) {
+      this.sent.ask.push(asked.ask);
+    }
+    if (asked.allies !== undefined) {
+      this.sent.allies.push(asked.allies);
+    }
     this.inFlight.update((n) => n + 1);
     try {
       await this.save(asked);
       this.savedFlag.set(true);
     } catch {
-      this.mine.update((m) => without(m, ['ask', 'allies'].filter((k) => k in asked) as Key[]));
-      this.error.set(refusal(asked, before));
+      // Only a value still shown goes back: a newer change of the same setting is in the air and keeps its own value.
+      const mine = this.mine();
+      const reverted = KEYS.filter((k) => k in asked && mine[k] === asked[k]);
+      for (const k of KEYS) {
+        if (k in asked) {
+          forget(this.sent[k], asked[k]);
+        }
+      }
+      if (reverted.length > 0) {
+        this.mine.set(without(mine, reverted));
+        this.error.set(refusal(asked, before));
+      }
     } finally {
       this.inFlight.update((n) => n - 1);
     }
@@ -122,13 +140,20 @@ export class CuttingWordsControl {
   ): { keep: { ask?: CuttingWordsAsk; allies?: boolean }; foreign: boolean } {
     let keep = mine;
     let foreign = false;
-    for (const key of ['ask', 'allies'] as const) {
+    for (const key of KEYS) {
       const changed = prev !== null && prev[key] !== now[key];
-      if (mine[key] === undefined) {
-        foreign ||= changed;
-      } else if (mine[key] === now[key]) {
+      const sent: unknown[] = this.sent[key];
+      if (mine[key] !== undefined && mine[key] === now[key]) {
         keep = without(keep, [key]);
-      } else if (changed && !this.busy()) {
+        sent.length = 0;
+      } else if (!changed) {
+        continue;
+      } else if (sent.includes(now[key])) {
+        // A late echo of the user's own earlier change: neither the master's nor a reason to flicker back.
+        sent.splice(0, sent.indexOf(now[key]) + 1);
+      } else if (mine[key] === undefined) {
+        foreign = true;
+      } else if (!this.busy()) {
         keep = without(keep, [key]);
         foreign = true;
       }
@@ -138,6 +163,15 @@ export class CuttingWordsControl {
 }
 
 type Key = 'ask' | 'allies';
+const KEYS: readonly Key[] = ['ask', 'allies'];
+
+/** Drops the last sent value equal to `value` (its call was refused: no echo will come). */
+function forget(sent: unknown[], value: unknown): void {
+  const at = sent.lastIndexOf(value);
+  if (at >= 0) {
+    sent.splice(at, 1);
+  }
+}
 
 function without(
   m: { ask?: CuttingWordsAsk; allies?: boolean },

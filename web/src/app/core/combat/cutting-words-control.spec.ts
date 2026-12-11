@@ -15,13 +15,13 @@ function setup(ask = CuttingWordsAsk.ONLY_ATTACKS, allies = false) {
   );
   const open = signal(false);
   const calls: CuttingWordsChange[] = [];
-  let finish: { resolve: () => void; reject: (e: Error) => void } | null = null;
+  const finishes: { resolve: () => void; reject: (e: Error) => void }[] = [];
   const control = new CuttingWordsControl(
     () => source(),
     (change) => {
       calls.push(change);
       return new Promise<void>((resolve, reject) => {
-        finish = { resolve, reject };
+        finishes.push({ resolve, reject });
       });
     },
     () => open(),
@@ -31,7 +31,7 @@ function setup(ask = CuttingWordsAsk.ONLY_ATTACKS, allies = false) {
     source.update((s) => create(CombatantCuttingWordsSchema, { ...s!, ...next }));
     control.sync();
   };
-  return { control, calls, open, serverSays, answer: () => finish! };
+  return { control, calls, open, serverSays, answer: () => finishes[finishes.length - 1], finishes };
 }
 
 describe('CuttingWordsControl', () => {
@@ -124,5 +124,44 @@ describe('CuttingWordsControl', () => {
     expect(control.masterNote()).toBe(
       'O mestre mudou Palavras de Interrupção: pergunta só em ataques, aliados também.',
     );
+  });
+
+  it('takes the late echoes of two quick changes as no change of the master and never flickers back', async () => {
+    const { control, serverSays, finishes } = setup();
+    const first = control.change({ ask: CuttingWordsAsk.ALL });
+    const second = control.change({ ask: CuttingWordsAsk.NEVER });
+    finishes[0].resolve();
+    finishes[1].resolve();
+    await first;
+    await second;
+    serverSays({ ask: CuttingWordsAsk.ALL });
+    expect(control.ask()).toBe(CuttingWordsAsk.NEVER);
+    expect(control.masterNote()).toBe('');
+    serverSays({ ask: CuttingWordsAsk.NEVER });
+    expect(control.ask()).toBe(CuttingWordsAsk.NEVER);
+    expect(control.masterNote()).toBe('');
+  });
+
+  it('still says a value the user never sent as the master\'s, with no call in flight', async () => {
+    const { control, serverSays, answer } = setup();
+    const done = control.change({ ask: CuttingWordsAsk.ALL });
+    answer().resolve();
+    await done;
+    serverSays({ ask: CuttingWordsAsk.NEVER });
+    expect(control.ask()).toBe(CuttingWordsAsk.NEVER);
+    expect(control.masterNote()).toContain('O mestre mudou');
+  });
+
+  it('keeps the newer change when the refusal of the older one comes after', async () => {
+    const { control, finishes } = setup();
+    const first = control.change({ ask: CuttingWordsAsk.ALL });
+    const second = control.change({ ask: CuttingWordsAsk.NEVER });
+    finishes[0].reject(new Error('down'));
+    await first;
+    expect(control.ask()).toBe(CuttingWordsAsk.NEVER);
+    expect(control.error()).toBe('');
+    finishes[1].resolve();
+    await second;
+    expect(control.ask()).toBe(CuttingWordsAsk.NEVER);
   });
 });
