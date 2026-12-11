@@ -40,12 +40,20 @@ async function shootWindow(t: BardTable, width: number, scheme: Scheme): Promise
   if (shotsPhase === 'depois') {
     await setCuttingWords(t, { allies: true });
     await t.attack();
+    await shootAndRelease(t, 'janela', width, scheme);
+    await t.attack('Goblin 2', 'Brisa');
+    await shootAndRelease(t, 'janela-inimigo', width, scheme);
   } else {
     await t.attack('Goblin 2', 'Brisa');
+    await shootAndRelease(t, 'janela', width, scheme);
   }
+}
+
+/** Shoots the open window of Cutting Words and lets the roll pass. */
+async function shootAndRelease(t: BardTable, screen: string, width: number, scheme: Scheme): Promise<void> {
   const window = t.p.getByRole('alertdialog');
   await expect(window).toBeVisible();
-  await shootCutting(t.p, 'janela', width, scheme);
+  await shootCutting(t.p, screen, width, scheme);
   await window.getByRole('button', { name: 'Deixar passar' }).click();
   await expect(window).toHaveCount(0);
 }

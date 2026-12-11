@@ -1,6 +1,6 @@
 import { expect, type Browser, type Page } from '@playwright/test';
 
-import { combatRPC, getEncounterRPC } from './combat-support';
+import { combatRPC, getEncounterRPC, passTurnsTo } from './combat-support';
 import { rollsTable, type RollsTable } from './combat-rolls-support';
 import { brisaBard } from './npc-check-support';
 import { openSessionPage } from './live-session-support';
@@ -24,7 +24,7 @@ export interface BardTable extends RollsTable {
   encounterId: string;
   /** The id of a combatant of the combat, by its label. */
   id: (label: string) => string;
-  /** A creature hits another as a reaction (so it works off its turn); the answer is the roll's, held or not. */
+  /** A creature hits another on its own turn (the turns are ended until it is its turn); the answer is the roll's, held or not. */
   attack: (attacker?: string, target?: string) => Promise<RollAnswer>;
 }
 
@@ -38,6 +38,7 @@ export async function bardTable(browser: Browser, look: BardLook = {}, ally = tr
   }
   await openSessionPage(t.p, t.campaignId);
   const attack = async (attacker = 'Goblin 1', target = 'Capitão Goblin'): Promise<RollAnswer> => {
+    await passTurnsTo(t.m, t.campaignId, attacker);
     const res = await callRPC(t.m, 'meurpg.play.v1.CombatService/RollAttack', {
       campaignId: t.campaignId,
       encounterId: enc.id,
@@ -45,7 +46,6 @@ export async function bardTable(browser: Browser, look: BardLook = {}, ally = tr
       attackKey: 'basic:0',
       targetId: id(target),
       d20Face: 15,
-      asReaction: true,
       idempotencyKey: crypto.randomUUID(),
     });
     expect(res.ok(), await res.text()).toBeTruthy();
