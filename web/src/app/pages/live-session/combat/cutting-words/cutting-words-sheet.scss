@@ -10,6 +10,9 @@
   border-radius: var(--mr-radius-lg);
   background: var(--mr-surface);
   color: var(--mr-ink);
+  // With little room under the button the panel shrinks and scrolls inside, never flips over the rail.
+  max-height: 100%;
+  overflow-y: auto;
 }
 
 .cw__group {

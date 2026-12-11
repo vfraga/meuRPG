@@ -156,7 +156,8 @@ export class CuttingWordsRow {
         .withPositions([
           { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: 4 },
         ])
-        .withPush(true)
+        .withPush(false)
+        .withFlexibleDimensions(true)
         .withViewportMargin(VIEWPORT_MARGIN),
       scrollStrategy: this.overlay.scrollStrategies.reposition(),
       hasBackdrop: true,
