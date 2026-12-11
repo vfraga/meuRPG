@@ -193,6 +193,10 @@ func (s *Service) settleEndedCombatants(ctx context.Context, c *combatTx, cs []p
 	if err := s.effectsToCharacters(ctx, c, cs, nil); err != nil {
 		return err
 	}
+	// The bards' switch for their allies' rolls lasts only for the combat.
+	if err := s.resetCuttingWords(ctx, c, cs); err != nil {
+		return err
+	}
 	// The concentration the combatants carried goes back to the casts (casting_combat.go).
 	return s.endCarriedCasts(ctx, c, cs)
 }

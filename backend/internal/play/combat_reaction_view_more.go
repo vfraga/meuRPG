@@ -127,7 +127,7 @@ func (wv *windowView) cuttingWordsPrompt(f promptFacts, out *playv1.ReactionWind
 	k, t := f.k, f.t
 	p := &playv1.CuttingWordsPrompt{
 		RollerLabel: f.attacker, DieSides: clamp32(reaction.CuttingWordsDie(k.st.BardLevel), 0, math.MaxInt32), UsesLeft: k.resourceLeft(resBardic),
-		RollKind: rollKindOf(t.Roll),
+		RollKind: rollKindOf(t.Roll), RollerAlly: wv.byID[t.Actor].Side == k.who.Side,
 	}
 	if tg, ok := wv.byID[t.Target]; ok && (wv.v.master || wv.v.sees(tg)) {
 		p.TargetLabel = tg.Label

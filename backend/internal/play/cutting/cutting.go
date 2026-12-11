@@ -7,6 +7,7 @@ package cutting
 import (
 	"slices"
 
+	charactersv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/characters/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
 )
@@ -48,6 +49,17 @@ func AsksRoll(ask, roll string) bool {
 		return true
 	}
 	return roll == "attack" // "attacks", the default
+}
+
+// AskEnum is the bard's "Perguntar" setting as the sheet stores it, from the text a combat reads ("all", "never", else "attacks").
+func AskEnum(ask string) charactersv1.CuttingWordsAsk {
+	switch ask {
+	case "all":
+		return charactersv1.CuttingWordsAsk_CUTTING_WORDS_ASK_ALL
+	case "never":
+		return charactersv1.CuttingWordsAsk_CUTTING_WORDS_ASK_NEVER
+	}
+	return charactersv1.CuttingWordsAsk_CUTTING_WORDS_ASK_ONLY_ATTACKS
 }
 
 // Die is the size of the bard's die at the bard level (the Bardic Inspiration die).

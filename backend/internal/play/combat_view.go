@@ -755,6 +755,7 @@ func (s *Service) viewFor(ctx context.Context, m authz.Membership, d *encounterD
 	if err != nil {
 		return nil, err
 	}
+	s.cuttingWordsView(ctx, m, d, v, byCharacter, out)
 	if err := s.decorateCreatureRiders(ctx, m, out); err != nil {
 		return nil, s.dbError(ctx, "read the creature riders", err)
 	}

@@ -758,6 +758,8 @@ func (noRoster) MarkRevivifyBlocked(context.Context, pgx.Tx, string, string, boo
 	return errors.New("not in this test")
 }
 
+func (noRoster) ResetCuttingWordsAllies(context.Context, pgx.Tx, string, string) error { return nil }
+
 func (noRoster) Conditions() []link.Named { return nil }
 
 func (noRoster) RestoreEquipped(context.Context, pgx.Tx, string, string, string, bool, sessiontell.Tell) error {

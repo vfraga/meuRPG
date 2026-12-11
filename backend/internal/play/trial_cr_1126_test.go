@@ -36,6 +36,8 @@ type allyPlan struct {
 	// pensCastsAcidArrow makes Pensantus a wizard of the 3rd level with Acid Arrow known and prepared: a spell attack cast
 	// from a slot, at the same +3 to hit as at the 1st level (the proficiency bonus is +2 at both).
 	pensCastsAcidArrow bool
+	// setup leaves the combat in SETUP.
+	setup bool
 }
 
 // newAllyPlan is the usual placing: Brisa and the Goblin next to Toren and Pensantus.
@@ -77,6 +79,7 @@ func allyFight(t *testing.T, p allyPlan) (*armed, *playv1.Encounter) {
 		players: map[string]int32{"Toren": 18, "Pensantus": 10, "Brisa": 6},
 		reveal:  []string{"Goblin"},
 		at:      map[string][2]int32{"Toren": {3, 3}, "Pensantus": {4, 3}, "Brisa": p.bard, "Goblin": p.goblin},
+		setup:   p.setup,
 	})
 	return a, e
 }
