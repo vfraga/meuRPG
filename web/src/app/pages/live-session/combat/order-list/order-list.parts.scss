@@ -338,3 +338,17 @@
   width: 36px;
   margin-top: 6px;
 }
+
+/* The caption of a group in the "Mais" menu, and the line that says why its items do not change. */
+.row__menu-caption {
+  display: block;
+  padding: 6px 16px;
+  font-size: var(--mr-font-14);
+  line-height: 19px;
+  color: var(--mr-ink-muted);
+}
+
+.mat-mdc-menu-item[aria-disabled='true'] {
+  cursor: not-allowed;
+  color: var(--mr-ink-muted);
+}

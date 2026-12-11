@@ -172,6 +172,12 @@
           @if (facts(c); as line) {
             <span class="row__facts">{{ line }}</span>
           }
+          @if (cutting.has(c)) {
+            <span class="row__limit" data-testid="order-cutting-words"><mat-icon aria-hidden="true">record_voice_over</mat-icon>{{ cutting.line(c) }}</span>
+            @if (cutting.refused().has(c.id)) {
+              <div class="mr-notice mr-notice--warning" role="alert">{{ cutting.name }} não mudou. O servidor não respondeu: tente de novo.</div>
+            }
+          }
           @if (limits(c); as lines) {
             @for (l of lines; track l.key) {
               <span class="row__limit" data-testid="order-limit"><mat-icon aria-hidden="true">{{ l.icon }}</mat-icon>{{ l.text }}</span>
@@ -300,7 +306,7 @@
                   <mat-icon aria-hidden="true">favorite_border</mat-icon>Dano/Cura
                 </button>
               }
-              @if (npc(c) || !c.defeated) {
+              @if (npc(c) || !c.defeated || cutting.has(c)) {
                 <button
                   matButton="outlined"
                   type="button"
@@ -363,6 +369,23 @@
                     <button mat-menu-item type="button" role="menuitemcheckbox" [attr.aria-checked]="c.parryAsk" (click)="parryAsk.emit({ id: c.id, ask: !c.parryAsk })">
                       <mat-icon aria-hidden="true">{{ c.parryAsk ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>Aparar: perguntar a cada golpe
                     </button>
+                  }
+                  @if (cutting.has(c)) {
+                    <mat-divider />
+                    <div role="group" aria-labelledby="cw-cap-{{ c.id }}" [attr.aria-describedby]="cutting.dead(c) ? 'cw-dead-' + c.id : null">
+                      <span class="row__menu-caption" [id]="'cw-cap-' + c.id">{{ cutting.name }} · Perguntar</span>
+                      @for (o of cutting.asks; track o.value) {
+                        <button mat-menu-item type="button" role="menuitemradio" [attr.aria-checked]="cutting.ask(c) === o.value" [disabled]="cutting.dead(c)" (click)="cutting.change(c, { ask: o.value })">
+                          <mat-icon aria-hidden="true">{{ cutting.ask(c) === o.value ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon>{{ o.label }}
+                        </button>
+                      }
+                      <button mat-menu-item type="button" role="menuitemcheckbox" [attr.aria-checked]="cutting.allies(c)" [disabled]="cutting.dead(c)" (click)="cutting.change(c, { allies: !cutting.allies(c) })">
+                        <mat-icon aria-hidden="true">{{ cutting.allies(c) ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>Também nas jogadas de aliados
+                      </button>
+                      @if (cutting.dead(c)) {
+                        <span class="row__menu-caption" [id]="'cw-dead-' + c.id">{{ cutting.deadNote(c) }}</span>
+                      }
+                    </div>
                   }
                   @if (npc(c)) {
                     <button mat-menu-item type="button" (click)="side.emit({ id: c.id, side: c.side === Party ? Enemy : Party })">

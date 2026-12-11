@@ -15,6 +15,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 
@@ -40,6 +41,8 @@ import {
 import { FavorChip } from '../../../../shared/favor-chip/favor-chip';
 import { FavorState } from '../../../../core/play/favor-state';
 import { RowFavor } from './row-favor';
+import { RowCuttingWords } from './row-cutting-words';
+import { CuttingWordsClient } from '../../../../core/characters/cutting-words';
 import { NudgeButton } from '../../nudge-button/nudge-button';
 import { tieNumbers } from '../../../../core/format/text';
 import { joinDots } from '../../../../core/format/text';
@@ -107,6 +110,7 @@ function concentrationOf(c: Combatant): string {
     RowCover,
     DeathRow,
     MatButtonModule,
+    MatDividerModule,
     MatIconModule,
     MatMenuModule,
     NgTemplateOutlet,
@@ -337,6 +341,12 @@ export class OrderList {
   protected readonly player = isPlayer;
   protected readonly favor = new RowFavor(inject(FavorState));
   protected readonly word = stateWordOf;
+  /** The master's Palavras de Interrupção of a bard: the line, the menu items and the refusal. */
+  protected readonly cutting = new RowCuttingWords(
+    inject(CuttingWordsClient),
+    () => this.campaignId(),
+    () => this.encounter(),
+  );
 
   /** The legend of the three shapes, once a player's creature is in the order. */
   protected readonly hasCreatures = computed(() => this.rows().some(isCreature));
