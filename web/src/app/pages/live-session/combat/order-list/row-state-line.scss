@@ -1,0 +1,27 @@
+:host {
+  display: contents;
+}
+
+.row__state-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+}
+
+.row__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  .mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: var(--mr-font-16);
+  }
+}
+
+.row__state--out {
+  color: var(--mr-danger-ink);
+  font-weight: 700;
+}

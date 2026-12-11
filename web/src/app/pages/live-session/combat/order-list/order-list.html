@@ -150,34 +150,12 @@
 
       @if (isOpen(c)) {
         <div class="row__open" [id]="'row-' + c.id">
-          @if (c.defeated || down(c) || c.hidden || ally(c)) {
-            <span class="row__state-line">
-              @if (c.defeated && player(c)) {
-                <span class="row__state row__state--out"><mat-icon aria-hidden="true">close</mat-icon>{{ word(c) }}</span>
-              } @else if (c.defeated) {
-                <span class="row__state row__state--out"><mat-icon aria-hidden="true">close</mat-icon>Derrotado</span>
-              } @else if (down(c)) {
-                <span class="row__state" [class.row__state--out]="c.state !== Stable">
-                  <mat-icon aria-hidden="true">{{ dying(c) ? 'skull' : 'favorite_border' }}</mat-icon>{{ downText(c) }}
-                </span>
-              } @else if (c.hidden) {
-                <span class="row__state"><mat-icon aria-hidden="true">visibility_off</mat-icon>Escondido</span>
-              }
-              @if (ally(c)) {
-                <span class="row__state"><mat-icon aria-hidden="true">handshake</mat-icon>Aliado</span>
-              }
-            </span>
-          }
+          <app-row-state-line [c]="c" />
           <!-- The board's first line of an opened row: "CA 13 · 14 de 24 PV". -->
           @if (facts(c); as line) {
             <span class="row__facts">{{ line }}</span>
           }
-          @if (cutting.has(c)) {
-            <span class="row__limit" data-testid="order-cutting-words"><mat-icon aria-hidden="true">record_voice_over</mat-icon>{{ cutting.line(c) }}</span>
-            @if (cutting.refused().has(c.id)) {
-              <div class="mr-notice mr-notice--warning" role="alert">{{ cutting.name }} não mudou. O servidor não respondeu: tente de novo.</div>
-            }
-          }
+          <app-row-cutting-words [text]="cutting.has(c) ? cutting.line(c) : ''" [name]="cutting.name" [refused]="cutting.refused().has(c.id)" />
           @if (limits(c); as lines) {
             @for (l of lines; track l.key) {
               <span class="row__limit" data-testid="order-limit"><mat-icon aria-hidden="true">{{ l.icon }}</mat-icon>{{ l.text }}</span>
@@ -372,19 +350,14 @@
                   }
                   @if (cutting.has(c)) {
                     <mat-divider />
-                    <div role="group" aria-labelledby="cw-cap-{{ c.id }}" [attr.aria-describedby]="cutting.dead(c) ? 'cw-dead-' + c.id : null">
+                    <div role="group" [attr.aria-labelledby]="'cw-cap-' + c.id" [attr.aria-describedby]="'cw-dead-' + c.id">
                       <span class="row__menu-caption" [id]="'cw-cap-' + c.id">{{ cutting.name }} · Perguntar</span>
-                      @for (o of cutting.asks; track o.value) {
-                        <button mat-menu-item type="button" role="menuitemradio" [attr.aria-checked]="cutting.ask(c) === o.value" [disabled]="cutting.dead(c)" (click)="cutting.change(c, { ask: o.value })">
-                          <mat-icon aria-hidden="true">{{ cutting.ask(c) === o.value ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon>{{ o.label }}
+                      @for (i of cutting.items(c); track i.label) {
+                        <button mat-menu-item type="button" [role]="i.role" [attr.aria-checked]="i.checked" [disabled]="i.disabled" (click)="i.run()">
+                          <mat-icon aria-hidden="true">{{ i.icon }}</mat-icon>{{ i.label }}
                         </button>
                       }
-                      <button mat-menu-item type="button" role="menuitemcheckbox" [attr.aria-checked]="cutting.allies(c)" [disabled]="cutting.dead(c)" (click)="cutting.change(c, { allies: !cutting.allies(c) })">
-                        <mat-icon aria-hidden="true">{{ cutting.allies(c) ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>Também nas jogadas de aliados
-                      </button>
-                      @if (cutting.dead(c)) {
-                        <span class="row__menu-caption" [id]="'cw-dead-' + c.id">{{ cutting.deadNote(c) }}</span>
-                      }
+                      <span class="row__menu-caption" [id]="'cw-dead-' + c.id">{{ cutting.deadNote(c) }}</span>
                     </div>
                   }
                   @if (npc(c)) {

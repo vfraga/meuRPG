@@ -144,30 +144,6 @@
   }
 }
 
-.row__state-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 12px;
-}
-
-.row__state {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-
-  .mat-icon {
-    width: 16px;
-    height: 16px;
-    font-size: var(--mr-font-16);
-  }
-}
-
-.row__state--out {
-  color: var(--mr-danger-ink);
-  font-weight: 700;
-}
-
 .row__aid,
 .row__effect {
   display: inline-flex;
@@ -346,6 +322,10 @@
   font-size: var(--mr-font-14);
   line-height: 19px;
   color: var(--mr-ink-muted);
+
+  &:empty {
+    display: none;
+  }
 }
 
 .mat-mdc-menu-item[aria-disabled='true'] {

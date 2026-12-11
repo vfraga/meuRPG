@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { inject, signal } from '@angular/core';
 
 import { CuttingWordsAsk } from '../../../../../gen/meurpg/characters/v1/characters_pb';
 import {
@@ -10,11 +10,21 @@ import {
   CUTTING_WORDS_ASKS,
   CUTTING_WORDS_NAME,
   type CuttingWordsChange,
-  type CuttingWordsClient,
+  CuttingWordsClient,
   cuttingWordsSentence,
   effectiveAsk,
 } from '../../../../core/characters/cutting-words';
 import { cuttingWordsWindowOpen } from '../../../../core/combat/reactions';
+
+/** One item of the menu group. */
+export interface MenuItem {
+  readonly role: 'menuitemradio' | 'menuitemcheckbox';
+  readonly label: string;
+  readonly icon: string;
+  readonly checked: boolean;
+  readonly disabled: boolean;
+  readonly run: () => void;
+}
 
 /**
  * The master's view of a bard's Cutting Words on the order list (#1524): the line of the opened row, the items of the "Mais"
@@ -58,8 +68,35 @@ export class RowCuttingWords {
       : text;
   }
 
+  /** Why the items do not change; empty while the bard lives. */
   deadNote(c: Combatant): string {
-    return `${c.label} morreu: os ajustes não mudam.`;
+    return this.dead(c) ? `${c.label} morreu: os ajustes não mudam.` : '';
+  }
+
+  /** The four items of the menu group: the three of "Perguntar" and the allies switch. */
+  items(c: Combatant): readonly MenuItem[] {
+    const off = this.dead(c);
+    const asks = this.asks.map((o): MenuItem => {
+      const on = this.ask(c) === o.value;
+      return {
+        role: 'menuitemradio',
+        label: o.label,
+        icon: on ? 'radio_button_checked' : 'radio_button_unchecked',
+        checked: on,
+        disabled: off,
+        run: () => void this.change(c, { ask: o.value }),
+      };
+    });
+    const allies = this.allies(c);
+    const toggle: MenuItem = {
+      role: 'menuitemcheckbox',
+      label: 'Também nas jogadas de aliados',
+      icon: allies ? 'check_box' : 'check_box_outline_blank',
+      checked: allies,
+      disabled: off,
+      run: () => void this.change(c, { allies: !allies }),
+    };
+    return [...asks, toggle];
   }
 
   /** The tap: only what differs from the combatant's value is sent; a refusal shows in the row. */
@@ -92,4 +129,12 @@ export class RowCuttingWords {
       return next;
     });
   }
+}
+
+/** The master's settings of the order list, on the calls of the injection context it is made in. */
+export function rowCuttingWords(
+  campaignId: () => string,
+  encounter: () => Encounter,
+): RowCuttingWords {
+  return new RowCuttingWords(inject(CuttingWordsClient), campaignId, encounter);
 }
