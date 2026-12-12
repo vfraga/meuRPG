@@ -3304,7 +3304,7 @@ describe('CharacterEditor, the bard\'s "Perguntar" setting for Palavras de Inter
     return el.querySelector('.cutting__allies button[role="switch"]') as HTMLButtonElement;
   }
 
-  it('calls SetCuttingWords with only allies at once and keeps the revision in step', async () => {
+  it('calls SetCuttingWords with only allies at once and never moves the revision the editor holds', async () => {
     const { fixture, el, cmp } = await render(['feature:cutting-words'], {});
     expect(allies(el).disabled).toBe(false);
     allies(el).click();
@@ -3314,9 +3314,9 @@ describe('CharacterEditor, the bard\'s "Perguntar" setting for Palavras de Inter
       { campaignId: 'camp-1', characterId: 'char-1', change: { allies: true } },
     ]);
     expect(cmp.picks.cuttingWordsAllies()).toBe(true);
-    expect(cmp.state().revision).toBe(9);
+    expect(cmp.state().revision).toBe(7);
     await cmp.submitting.submit();
-    expect(fake.updateCharacterCalls[0].revision).toBe(9);
+    expect(fake.updateCharacterCalls[0].revision).toBe(7);
     expect(fake.updateCharacterCalls[0].full).not.toHaveProperty('cuttingWordsAllies');
   });
 
