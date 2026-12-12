@@ -1172,7 +1172,61 @@ for (const [scheme, width] of [['light', 1440], ['dark', 1728]] as const) {
  * attack sheet (typed roll empty, wrong, valid; the result), the log sheet on a
  * phone, and the master's card with the armor class, "Aplicar" and its
  * questions, "Desfazer última ação" and "Dano/Cura". */
-async function scanActionScreens(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+type RaceProof = 'no-wait' | 'wait' | 'second';
+
+/**
+ * Proof of the race in "agir no combate": the master's card keeps its roll button busy (aria-disabled) until the turn options
+ * read after "Aplicar dano" arrive. The response of that read is held with page.route and released while axe analyses the page, so
+ * the button flips during the scan. `no-wait` scans right after "Dano aplicado" (the step before the wait), `wait` waits for the
+ * button to leave busy first, `second` lets the first read through, waits for the button to be idle and holds the second read.
+ */
+async function raceAfterApply(m: Page, proof: RaceProof): Promise<void> {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let reads = 0;
+  await m.route('**/meurpg.play.v1.CombatService/GetTurnOptions', async (route) => {
+    reads += 1;
+    if (proof === 'second' && reads === 1) {
+      await route.continue();
+      return;
+    }
+    const response = await route.fetch();
+    await gate;
+    await route.fulfill({ response });
+  });
+  const busy = m.locator('app-npc-card app-roll-picker button[aria-disabled="true"]');
+  const scan = async () => {
+    const results = await new AxeBuilder({ page: m }).withTags(wcag).analyze();
+    return results.violations
+      .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+      .map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
+  };
+  await m.getByRole('button', { name: /Aplicar \d+ de dano/ }).click();
+  await expect(m.getByText(/Dano de \d+ aplicado\./).first()).toBeVisible();
+  if (proof === 'second') {
+    await expect(busy).toHaveCount(0);
+    expect(reads).toBeGreaterThanOrEqual(2);
+    const running = scan();
+    release();
+    expect(await running).toEqual([]);
+    return;
+  }
+  // The picker waits on the held read: the button is busy for as long as it is held.
+  await expect(busy).toHaveCount(1);
+  if (proof === 'no-wait') {
+    const running = scan();
+    release();
+    expect(await running).toEqual([]);
+    return;
+  }
+  release();
+  await expect(busy).toHaveCount(0);
+  expect(await scan()).toEqual([]);
+}
+
+async function scanActionScreens(browser: Browser, colorScheme: 'light' | 'dark', width: number, proof?: RaceProof): Promise<void> {
   const viewport = { width, height: 900 };
   const master = await browser.newContext({ storageState: authStatePath('Mestre Teste'), colorScheme, viewport, ...featShotScale });
   const player = await browser.newContext({ storageState: authStatePath('Jogador Teste'), colorScheme, viewport });
@@ -1270,6 +1324,10 @@ async function scanActionScreens(browser: Browser, colorScheme: 'light' | 'dark'
     await expect(m.getByText('Há dano sem aplicar. Passar o turno mesmo assim?')).toBeVisible();
     await expectScreenPasses(m, `Próximo turno com dano sem aplicar ${where}`);
     await m.getByRole('button', { name: 'Voltar' }).click();
+    if (proof) {
+      await raceAfterApply(m, proof);
+      return;
+    }
     await m.getByRole('button', { name: /Aplicar \d+ de dano/ }).click();
     await expect(m.getByText(/Dano de \d+ aplicado\./).first()).toBeVisible();
     // The card's roll button stays busy (aria-disabled) until the damage reread lands; axe must not run while it flips.
@@ -1304,6 +1362,21 @@ async function scanActionScreens(browser: Browser, colorScheme: 'light' | 'dark'
 test('agir no combate passa no axe e nas conferências de layout no tema claro, no desktop', { tag: ['@a11y', '@MR-014'] }, async ({ browser }) => {
   test.setTimeout(240_000);
   await scanActionScreens(browser, 'light', 1280);
+});
+
+test('proof-race no-wait', async ({ browser }) => {
+  test.setTimeout(240_000);
+  await scanActionScreens(browser, 'light', 1280, 'no-wait');
+});
+
+test('proof-race wait', async ({ browser }) => {
+  test.setTimeout(240_000);
+  await scanActionScreens(browser, 'light', 1280, 'wait');
+});
+
+test('proof-race second', async ({ browser }) => {
+  test.setTimeout(240_000);
+  await scanActionScreens(browser, 'light', 1280, 'second');
 });
 
 test('agir no combate passa no axe e nas conferências de layout no tema escuro, no celular', { tag: ['@a11y', '@MR-014'] }, async ({ browser }) => {
