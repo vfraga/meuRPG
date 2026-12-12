@@ -1,4 +1,4 @@
-import { expect, type Browser, type Page } from '@playwright/test';
+import { expect, type Browser, type Locator, type Page } from '@playwright/test';
 
 import { combatRPC, getEncounterRPC, passTurnsTo } from './combat-support';
 import { rollsTable, type RollsTable } from './combat-rolls-support';
@@ -70,4 +70,20 @@ export async function allyRollsOn(p: Page): Promise<void> {
   await expect(sheet.getByRole('status')).toContainText('Salvo. Vale a partir da próxima jogada.');
   await sheet.getByRole('button', { name: 'Fechar' }).first().click();
   await expect(sheet).toHaveCount(0);
+}
+
+/** The call that answers a reaction window ("Usar" or "Deixar passar"). */
+export const ANSWER_REACTION = '**/meurpg.play.v1.CombatService/AnswerReaction';
+
+/**
+ * "Deixar passar" on the bard's window, then the wait for the app's own signal: the window closes when the answer comes
+ * back, so the test waits for that answer (registered before the click) and only then for the window to be gone. The answer
+ * may be as slow as the server makes it: the time it takes is not what the step asserts.
+ */
+export async function passWindow(p: Page, window: Locator): Promise<void> {
+  const answered = p.waitForResponse((res) => res.url().endsWith('CombatService/AnswerReaction'));
+  await window.getByRole('button', { name: 'Deixar passar' }).click();
+  const res = await answered;
+  expect(res.ok(), await res.text()).toBeTruthy();
+  await expect(window).toHaveCount(0);
 }
