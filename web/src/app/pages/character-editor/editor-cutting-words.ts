@@ -7,8 +7,10 @@ import type { WritableSignal } from '@angular/core';
 
 /**
  * The editor's "Também nas jogadas de aliados": a saved sheet that has Palavras de Interrupção changes it at once through
- * `SetCuttingWords` (only `allies`). The sheet revision the editor holds moves only by its own saves: the revision the call
- * returns is not taken, so a write of someone else in between still shows as a conflict at the next save. The subsection shows only for a stored sheet that has the feature. The save never sends the value.
+ * `SetCuttingWords` (only `allies`). The sheet revision the editor holds moves only by its own writes: the revision the call
+ * returns is taken when it is the held one plus one (only the switch wrote) or the held one (nothing changed); a higher one
+ * means someone else wrote in between, so the editor keeps its own and the next save shows the conflict. The subsection shows
+ * only for a stored sheet that has the feature. The save never sends the value.
  */
 export class EditorCuttingWords {
   readonly busy = signal(false);
@@ -37,8 +39,13 @@ export class EditorCuttingWords {
     this.busy.set(true);
     this.host.picks.cuttingWordsAllies.set(on);
     try {
-      // The revision the call returns is not adopted: the editor's own writes are what move the revision it holds.
-      await this.host.client.change(s.campaignId, s.characterId, { allies: on });
+      const revision = await this.host.client.change(s.campaignId, s.characterId, { allies: on });
+      // Held+1: only this write happened, so the next save must send it. Anything higher is a foreign write: keep ours.
+      this.host.state.update((cur) =>
+        cur.status === 'ready' && (revision === cur.revision + 1 || revision === cur.revision)
+          ? { ...cur, revision }
+          : cur,
+      );
     } catch {
       this.host.picks.cuttingWordsAllies.set(before);
       this.error.set(alliesRefusal(before));

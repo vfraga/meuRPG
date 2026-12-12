@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { CuttingWordsAsk } from '../../../gen/meurpg/characters/v1/characters_pb';
 import { nextTurn } from '../../../test-settle';
-import { setup } from './cutting-words-control.testing';
+import { setup } from './cutting-words-control-testing';
 
 const SAVED = 'Salvo. Vale a partir da próxima jogada.';
 const ALLIES_OFF =
@@ -96,5 +96,20 @@ describe('CuttingWordsControl refusal of two calls', () => {
     control.sync();
     expect(control.error()).toContain('voltou a "Nunca"');
     expect(control.status()).not.toContain('Salvo');
+  });
+
+  it('names what the server holds after an accepted call whose read failed', async () => {
+    const { control, finishes, read } = setup();
+    read.result = 'throws';
+    const a = control.change({ ask: CuttingWordsAsk.ALL });
+    finishes[0].resolve();
+    await a;
+    control.sync();
+    const b = control.change({ ask: CuttingWordsAsk.NEVER });
+    finishes[1].reject(new Error('down'));
+    await b;
+    control.sync();
+    expect(control.ask()).toBe(CuttingWordsAsk.ALL);
+    expect(control.error()).toContain('voltou a "Em ataques, testes e dano"');
   });
 });

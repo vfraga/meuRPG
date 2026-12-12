@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { CuttingWordsAsk } from '../../../gen/meurpg/characters/v1/characters_pb';
 import { nextTurn } from '../../../test-settle';
-import { setup } from './cutting-words-control.testing';
+import { setup } from './cutting-words-control-testing';
 
 describe('CuttingWordsControl', () => {
   it('rests with the combatant value and the rest status', () => {

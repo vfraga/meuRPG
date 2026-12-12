@@ -43,7 +43,7 @@ export class CuttingWordsControl {
   private last: Settings | null = null;
   /** The latest value of each setting that the server took from the user, until the combat is read after the calls. */
   private readonly sent: Mine = {};
-  /** What the server took from the user in these calls, until a read of the combat is applied: what a refusal puts back. */
+  /** What the server took from the user in the calls, across drains, until a read of the combat is applied: what a refusal puts back. */
   private accepted: Mine = {};
   /** The latest value of each setting asked while a call is in the air: the next call. */
   private pending: Mine | null = null;
@@ -119,7 +119,6 @@ export class CuttingWordsControl {
     // The snapshot the screen had before the calls: one that arrives while they run is compared when they end.
     const before = this.source();
     this.unconfirmed = null;
-    this.accepted = {};
     do {
       this.calling.set(true);
       while (this.pending) {
