@@ -35,12 +35,10 @@ import {
   type CuttingWordsSheetData,
 } from './cutting-words-sheet';
 
-/** The widest the anchored panel is. */
-const PANEL_WIDTH = 360;
 /** The panel sits this far under the row. */
 const PANEL_GAP = 4;
-/** The radio list keeps at least one row's height when it scrolls. */
-const MIN_LIST = 44;
+/** The radio list shows at least this many whole options when it has to scroll. */
+const MIN_OPTIONS = 2;
 /** The panel keeps this far from the viewport's edge. */
 const VIEWPORT_MARGIN = 8;
 
@@ -162,23 +160,22 @@ export class CuttingWordsRow {
     ref.afterDismissed().subscribe(() => this.opened(false));
   }
 
-  /** From 768 px: a panel under the whole row, anchored on its bottom edge, never wider than the rail's column it sits in. */
+  /** From 768 px: a panel under the whole row, its left and right edges the row's. */
   private openPanel(): void {
     const gear = this.row()?.gear()?.nativeElement;
     if (!gear) {
       return;
     }
     const anchor = this.host.nativeElement;
-    const column = gear.closest('.player__blocks')?.getBoundingClientRect().width ?? PANEL_WIDTH;
     const ref = this.overlay.create({
       positionStrategy: this.overlay
         .position()
         .flexibleConnectedTo(anchor)
         .withPositions([
           {
-            originX: 'end',
+            originX: 'start',
             originY: 'bottom',
-            overlayX: 'end',
+            overlayX: 'start',
             overlayY: 'top',
             offsetY: PANEL_GAP,
           },
@@ -189,7 +186,7 @@ export class CuttingWordsRow {
       scrollStrategy: this.overlay.scrollStrategies.reposition(),
       hasBackdrop: true,
       backdropClass: 'cdk-overlay-transparent-backdrop',
-      width: Math.min(PANEL_WIDTH, column),
+      width: anchor.getBoundingClientRect().width,
     });
     const close = () => {
       ref.dispose();
@@ -240,9 +237,19 @@ export class CuttingWordsRow {
     const list = sheet?.querySelector<HTMLElement>('.cw__group');
     const over = (sheet?.offsetHeight ?? 0) - room();
     if (list && over > 0) {
-      list.style.setProperty('--cw-list-max', `${Math.max(list.offsetHeight - over, MIN_LIST)}px`);
+      list.style.setProperty(
+        '--cw-list-max',
+        `${Math.max(list.offsetHeight - over, this.minList(list))}px`,
+      );
       update();
     }
+  }
+
+  /** The height that shows the caption and `MIN_OPTIONS` whole options. */
+  private minList(list: HTMLElement): number {
+    const options = list.querySelectorAll<HTMLElement>('.cw__option');
+    const last = options[Math.min(MIN_OPTIONS, options.length) - 1];
+    return last ? last.offsetTop - list.offsetTop + last.offsetHeight : 0;
   }
 
   private opened(open: boolean): void {

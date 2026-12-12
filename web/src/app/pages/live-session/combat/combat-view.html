@@ -421,7 +421,7 @@
                 <app-inspiration-card class="player__die" [die]="die" [round]="e.round" />
               }
             </div>
-            <div class="player" [class.player--mine]="railOn()">
+            <div class="player" [class.player--mine]="railOn()" [class.player--bar]="stickyTurn()">
               @if (wideLayout()) {
                 <app-order-column
                   class="player__order"

@@ -201,22 +201,14 @@ describe('CuttingWordsRow', () => {
     expect(plain.querySelector('app-action-row, [role="status"]')).toBeNull();
   });
 
-  it.each([
-    [200, '200px'],
-    [520, '360px'],
-  ])('sizes its panel to a column %i px wide, never past 360 px: %s', (width, expected) => {
-    const column = document.createElement('div');
-    column.className = 'player__blocks';
-    // No layout in the test run: the column says its width.
-    column.getBoundingClientRect = () => ({ width }) as DOMRect;
-    document.body.append(column);
+  it("gives its panel the row's width and anchors it on the row's left edge", () => {
     const el = setup(bard());
-    column.append(el);
+    // No layout in the test run: the row says its width.
+    el.getBoundingClientRect = () => ({ width: 368 }) as DOMRect;
     gear(el).click();
     fixture.detectChanges();
-    expect(document.querySelector<HTMLElement>('.cdk-overlay-pane')!.style.width).toBe(expected);
+    expect(document.querySelector<HTMLElement>('.cdk-overlay-pane')!.style.width).toBe('368px');
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    column.remove();
   });
 
   describe('on a phone', () => {
