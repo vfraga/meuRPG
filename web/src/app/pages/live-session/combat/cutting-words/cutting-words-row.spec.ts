@@ -98,12 +98,7 @@ describe('CuttingWordsRow', () => {
     'goes unavailable with its reason with %s and keeps the settings button live',
     (_n, own, why) => {
       const el = setup(own);
-      expect(
-        el
-          .querySelector('.row__why')!
-          .textContent!.replace(/^block/, '')
-          .trim(),
-      ).toBe(why);
+      expect(el.querySelector('.row__why')!.lastChild!.textContent).toBe(why);
       expect(gear(el).getAttribute('aria-disabled')).toBeNull();
       expect(gear(el).getAttribute('aria-describedby')).toBeNull();
       gear(el).click();
@@ -137,9 +132,7 @@ describe('CuttingWordsRow', () => {
   it("keeps a dead bard's row with a dashed, aria-disabled button that says why and opens nothing", () => {
     const el = setup(bard({ state: CombatantState.DEAD }));
     const why = el.querySelector('.row__why')!;
-    expect(why.textContent!.replace(/^block/, '').trim()).toBe(
-      'Brisa morreu: os ajustes não mudam.',
-    );
+    expect(why.lastChild!.textContent).toBe('Brisa morreu: os ajustes não mudam.');
     expect(gear(el).getAttribute('aria-disabled')).toBe('true');
     expect(gear(el).getAttribute('aria-describedby')).toBe(why.id);
     expect(gear(el).classList).toContain('mr-button--off');
@@ -154,12 +147,14 @@ describe('CuttingWordsRow', () => {
     const el = setup(bard());
     const scroll = vi.mocked(Element.prototype.scrollIntoView);
     scroll.mockClear();
+    document.documentElement.style.setProperty('--mr-app-bar-height', '64px');
     gear(el).click();
     fixture.detectChanges();
-    // No layout in the test run: the row reads as under the bar (top 0 < 72 px).
+    // No layout in the test run: the row reads as under the bar (top 0 < the token's 64 px).
     expect(scroll).toHaveBeenCalledTimes(1);
     expect(scroll.mock.contexts[0]).toBe(el);
-    expect(el.style.scrollMarginTop).toBe('72px');
+    expect(el.style.scrollMarginTop).toBe('var(--mr-app-bar-height)');
+    document.documentElement.style.removeProperty('--mr-app-bar-height');
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   });
 

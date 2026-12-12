@@ -37,8 +37,10 @@ import {
 
 /** The widest the anchored panel is. */
 const PANEL_WIDTH = 360;
-/** The app bar's height: the row never sits under it when the panel opens. */
-const APP_BAR = 72;
+/** The panel sits this far under the row. */
+const PANEL_GAP = 4;
+/** The radio list keeps at least one row's height when it scrolls. */
+const MIN_LIST = 44;
 /** The panel keeps this far from the viewport's edge. */
 const VIEWPORT_MARGIN = 8;
 
@@ -68,7 +70,7 @@ const VIEWPORT_MARGIN = 8;
     <span class="mr-visually-hidden" role="status">{{ control.masterNote() }}</span>
     }
   `,
-  host: { style: 'display: block; scroll-margin-top: 72px' },
+  host: { style: 'display: block; scroll-margin-top: var(--mr-app-bar-height)' },
 })
 export class CuttingWordsRow {
   /** The player's own combatant: its `cuttingWords` is the row's value. */
@@ -173,7 +175,13 @@ export class CuttingWordsRow {
         .position()
         .flexibleConnectedTo(anchor)
         .withPositions([
-          { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: 4 },
+          {
+            originX: 'end',
+            originY: 'bottom',
+            overlayX: 'end',
+            overlayY: 'top',
+            offsetY: PANEL_GAP,
+          },
         ])
         .withPush(false)
         .withFlexibleDimensions(true)
@@ -215,18 +223,26 @@ export class CuttingWordsRow {
   }
 
   /**
-   * The row and the panel are both in view: when the row is under the app bar, or the room under the row is less than the panel
-   * needs (the panel shrinks to the room, so its own height cannot say it), the row scrolls to just under the bar (`scroll-margin-top`).
+   * The row and the whole panel are in view. When the row is under the app bar, or the room under it is less than the panel needs,
+   * the row scrolls to just under the bar (`scroll-margin-top`); when the page cannot give more room (a sticky rail), the radio list
+   * takes the room that is left and scrolls inside, so the note and the status are never behind a scroll.
    */
-  private showWithRow(panel: HTMLElement, row: HTMLElement, update: () => void): void {
-    const rect = row.getBoundingClientRect();
-    const needed = panel.firstElementChild?.scrollHeight ?? 0;
-    const room = window.innerHeight - VIEWPORT_MARGIN - rect.bottom;
-    if (rect.top >= APP_BAR && needed <= room) {
-      return;
+  private showWithRow(pane: HTMLElement, row: HTMLElement, update: () => void): void {
+    // The app bar's height has one source, the token that sizes the bar and sets this row's `scroll-margin-top`.
+    const bar = parseFloat(getComputedStyle(row).getPropertyValue('--mr-app-bar-height')) || 0;
+    const sheet = pane.firstElementChild as HTMLElement | null;
+    const room = () =>
+      window.innerHeight - VIEWPORT_MARGIN - row.getBoundingClientRect().bottom - PANEL_GAP;
+    if (row.getBoundingClientRect().top < bar || (sheet?.offsetHeight ?? 0) > room()) {
+      row.scrollIntoView({ block: 'start', behavior: 'instant' });
+      update();
     }
-    row.scrollIntoView({ block: 'start', behavior: 'instant' });
-    update();
+    const list = sheet?.querySelector<HTMLElement>('.cw__group');
+    const over = (sheet?.offsetHeight ?? 0) - room();
+    if (list && over > 0) {
+      list.style.setProperty('--cw-list-max', `${Math.max(list.offsetHeight - over, MIN_LIST)}px`);
+      update();
+    }
   }
 
   private opened(open: boolean): void {
