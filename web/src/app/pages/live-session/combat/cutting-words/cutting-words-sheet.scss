@@ -2,10 +2,10 @@
   display: block;
 }
 
-// From 768 px the sheet is a 360 px panel under the settings button; the rail's column may be narrower.
+// From 768 px the sheet is a panel under the whole row: the row's code gives the pane the row's width.
 :host(.cw-panel) {
   box-sizing: border-box;
-  width: min(360px, 100%);
+  width: 100%;
   border: 1px solid var(--mr-control-line);
   border-radius: var(--mr-radius-lg);
   background: var(--mr-surface);

@@ -66,6 +66,24 @@ for (const width of [768, 1280]) {
       const panelBox = await boxOf(panel);
       expect(panelBox.y, 'the panel starts at or under the row bottom').toBeGreaterThanOrEqual(rowBox.y + rowBox.height);
       expect(rowBox.y, 'the row is in view').toBeGreaterThanOrEqual(0);
+      expect(Math.abs(panelBox.x - rowBox.x), "the panel's left edge is the row's").toBeLessThanOrEqual(1);
+      expect(
+        Math.abs(panelBox.x + panelBox.width - (rowBox.x + rowBox.width)),
+        "the panel's right edge is the row's",
+      ).toBeLessThanOrEqual(1);
+      // Every option of the list is whole inside the panel and the viewport, with no inner scroll at this size.
+      const options = panel.getByRole('radio');
+      await expect(options).toHaveCount(3);
+      for (let i = 0; i < 3; i++) {
+        const label = options.nth(i).locator('xpath=ancestor::label');
+        const box = await boxOf(label);
+        expect(box.y, `option ${i + 1} starts inside the panel`).toBeGreaterThanOrEqual(panelBox.y);
+        expect(box.y + box.height, `option ${i + 1} ends inside the panel`).toBeLessThanOrEqual(panelBox.y + panelBox.height);
+        expect(box.y + box.height, `option ${i + 1} ends inside the viewport`).toBeLessThanOrEqual(view.height);
+        await expect(label, `option ${i + 1} is whole in view`).toBeInViewport({ ratio: 1 });
+      }
+      const list = panel.getByRole('radiogroup');
+      expect(await list.evaluate((el) => el.scrollHeight - el.clientHeight), 'the list has no inner scroll').toBeLessThanOrEqual(0);
       expect(panelBox.y + panelBox.height, 'the whole panel is in view').toBeLessThanOrEqual(view.height);
       expect(panelBox.x + panelBox.width, 'the panel is within the width').toBeLessThanOrEqual(view.width);
       // The note and the status are never behind an inner scroll: the panel does not scroll as a whole.
@@ -78,3 +96,17 @@ for (const width of [768, 1280]) {
     }
   });
 }
+
+test('fora da vez, a coluna de ações cola sob a barra do app, sem vão acima das abas, em 1280', { tag: ['@PM-04'] }, async ({ browser }) => {
+  test.setTimeout(240_000);
+  const t = await bardTable(browser);
+  try {
+    await showRow(t.p, 1280);
+    // Off turn no bar sticks above the rail: scrolled down, it sticks under the app bar, with no empty room above its tabs.
+    await t.p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const rail = await boxOf(t.p.getByRole('complementary', { name: 'Ações' }));
+    expect(rail.y, 'the rail starts under the app bar, not far below it').toBeLessThanOrEqual(96);
+  } finally {
+    await t.done();
+  }
+});

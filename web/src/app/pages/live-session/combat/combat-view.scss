@@ -249,6 +249,8 @@
 
 .player {
   display: contents;
+  // Where the actions rail sticks when no turn bar sticks above it (off turn, a creature's page, the bard down): under the app bar.
+  --rail-top-bare: calc(var(--mr-app-bar-height) + var(--mr-space-4));
 }
 
 .player__turn {
@@ -325,6 +327,10 @@
     --mr-rail-top: 270px;
   }
 
+  .player:not(.player--bar) {
+    --mr-rail-top: var(--rail-top-bare);
+  }
+
   .player--mine {
     grid-template-areas:
       'map actions'
@@ -343,6 +349,10 @@
       'order log side';
     grid-template-rows: auto 1fr;
     --mr-rail-top: 216px;
+  }
+
+  .player:not(.player--bar) {
+    --mr-rail-top: var(--rail-top-bare);
   }
 
   .player--mine {
