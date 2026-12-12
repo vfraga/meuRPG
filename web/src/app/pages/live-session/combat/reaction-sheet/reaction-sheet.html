@@ -2,6 +2,7 @@
       [title]="title()"
       [subtitle]="subtitle()"
       [subtitleIcon]="view()?.allyLine ? 'handshake' : ''"
+      [subtitleMore]="view()?.allyLine ?? ''"
       [icon]="icon()"
       [phone]="inSheet"
       [closable]="false"
@@ -26,7 +27,6 @@
               (answer)="held.answer($event)"
             />
           } @else if (view(); as v) {
-            <p class="small ally" [hidden]="!v.allyLine">{{ v.allyLine }}</p>
             <p class="what">{{ v.question }}</p>
             @if (isFeatherFall()) {
               <ng-container *ngTemplateOutlet="falling" />

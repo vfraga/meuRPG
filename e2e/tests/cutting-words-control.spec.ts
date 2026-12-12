@@ -17,9 +17,20 @@ test(
       const answer = await t.attack();
       expect(answer.roll.heldForReaction, 'the roll waits for the bard').toBe(true);
       const window = t.p.getByRole('alertdialog');
-      await expect(window.locator('.frame__sub')).toHaveText('handshakeO Goblin 1, do seu lado, ataca o Capitão Goblin');
+      await expect(window.locator('.frame__sub')).toHaveText('handshakeO Goblin 1, do seu lado, ataca o Capitão Goblina 1,5 m de você · Rodada 1');
       await expect(window.locator('.frame__sub mat-icon')).toHaveText('handshake');
-      await expect(window.locator('.ally')).toHaveText(/^a\s\d+(,\d)?\sm\sde\svocê\s·\sRodada \d+$/);
+      const more = window.locator('.frame__sub .frame__sub-more');
+      expect((await more.textContent())?.replace(/\u00a0/g, ' ')).toBe('a 1,5 m de você · Rodada 1');
+      // The two header lines read as a pair: line 2 starts at most 4 px under the text of line 1.
+      const gap = await window.locator('.frame__sub').evaluate((sub) => {
+        const more = sub.lastElementChild!;
+        const range = document.createRange();
+        range.selectNodeContents(sub);
+        range.setEndBefore(more);
+        const rects = [...range.getClientRects()].filter((x) => x.width > 0);
+        return more.getBoundingClientRect().top - Math.max(...rects.map((x) => x.bottom));
+      });
+      expect(gap, 'gap between the two header lines').toBeLessThanOrEqual(4);
       await expect(window.locator('.quiet')).toContainText('Pergunta ligada em "Também nas jogadas de aliados".');
       await expect(window).not.toContainText('Aliado');
       await window.getByRole('button', { name: 'Deixar passar' }).click();

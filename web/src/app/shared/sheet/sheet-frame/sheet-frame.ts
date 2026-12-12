@@ -45,7 +45,7 @@ import { MatIconModule } from '@angular/material/icon';
         }
       </div>
       @if (subtitle()) {
-        <p class="frame__sub">@if (subtitleIcon()) {<mat-icon class="frame__sub-icon" aria-hidden="true">{{ subtitleIcon() }}</mat-icon>}@if (lead(); as word) {<span class="frame__mark" aria-hidden="true"></span><b>{{ word }}</b>{{ subtitle().slice(word.length) }}} @else {{{ subtitle() }}}</p>
+        <p class="frame__sub">@if (subtitleIcon()) {<mat-icon class="frame__sub-icon" aria-hidden="true">{{ subtitleIcon() }}</mat-icon>}@if (lead(); as word) {<span class="frame__mark" aria-hidden="true"></span><b>{{ word }}</b>{{ subtitle().slice(word.length) }}} @else {{{ subtitle() }}}@if (subtitleMore()) {<span class="frame__sub-more">{{ subtitleMore() }}</span>}</p>
       }
       <div #body class="frame__body" [class.frame__body--scrolls]="scrolls()" [attr.tabindex]="focusableBody() && scrolls() ? 0 : null"><ng-content /></div>
       <div class="frame__foot"><ng-content select="[foot]" /></div>
@@ -61,6 +61,8 @@ export class SheetFrame {
   readonly subtitleLead = input('');
   /** An icon at the start of the subtitle (the ally's mark on the window of an ally's roll). */
   readonly subtitleIcon = input('');
+  /** A second line under the subtitle, in the same paragraph so the two read as a pair (the ally window's distance and round). */
+  readonly subtitleMore = input('');
   protected readonly lead = computed(() =>
     this.subtitleLead() && this.subtitle().startsWith(this.subtitleLead())
       ? this.subtitleLead()
