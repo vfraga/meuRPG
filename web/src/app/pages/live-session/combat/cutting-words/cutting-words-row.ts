@@ -214,11 +214,15 @@ export class CuttingWordsRow {
     ref.overlayElement.querySelector<HTMLElement>('h2')?.focus();
   }
 
-  /** The row and the panel are both in view: when the row is under the app bar or the panel runs past the viewport, the row scrolls to just under the bar (`scroll-margin-top`). */
+  /**
+   * The row and the panel are both in view: when the row is under the app bar, or the room under the row is less than the panel
+   * needs (the panel shrinks to the room, so its own height cannot say it), the row scrolls to just under the bar (`scroll-margin-top`).
+   */
   private showWithRow(panel: HTMLElement, row: HTMLElement, update: () => void): void {
-    const hidden = row.getBoundingClientRect().top < APP_BAR;
-    const cut = panel.getBoundingClientRect().bottom > window.innerHeight - VIEWPORT_MARGIN;
-    if (!hidden && !cut) {
+    const rect = row.getBoundingClientRect();
+    const needed = panel.firstElementChild?.scrollHeight ?? 0;
+    const room = window.innerHeight - VIEWPORT_MARGIN - rect.bottom;
+    if (rect.top >= APP_BAR && needed <= room) {
       return;
     }
     row.scrollIntoView({ block: 'start', behavior: 'instant' });
