@@ -317,7 +317,7 @@ type CombatRoster interface {
 	// MarkRevivifyBlocked sets the master's switch "Revivificar não funciona nesta morte" on
 	// a dead player's character inside tx; `failed_precondition` when it is not dead.
 	MarkRevivifyBlocked(ctx context.Context, tx pgx.Tx, campaignID, characterID string, blocked bool) error
-	// ResetCuttingWordsAllies turns a bard's Cutting Words allies switch off inside tx; nothing is written when it is off.
+	// ResetCuttingWordsAllies turns the Cutting Words allies switch of a character (a player's or an NPC's) off inside tx; nothing is written when it is off.
 	ResetCuttingWordsAllies(ctx context.Context, tx pgx.Tx, campaignID, characterID string) error
 	// SceneOptions returns, for each key of a scene's checks, the character's
 	// bonus and passive value (the rules engine's SceneOptions), in the order of

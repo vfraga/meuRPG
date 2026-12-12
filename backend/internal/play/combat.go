@@ -251,10 +251,10 @@ func (s *Service) endOpenEncounter(ctx context.Context, tx pgx.Tx, q *playdb.Que
 	return cs, c.told, visionMap, insertEvent(ctx, c, eventEncounterEnded, &actorUserID, nil, map[string]any{"round": c.enc.Round, "reason": "session_ended"})
 }
 
-// resetCuttingWords turns the allies switch off on each player's character among who: it lasts for the combat.
+// resetCuttingWords turns the allies switch off on each character among who, whoever controls it: the switch lasts while the combat holds the bard.
 func (s *Service) resetCuttingWords(ctx context.Context, c *combatTx, who []playdb.Combatant) error {
 	for _, w := range who {
-		if w.Kind != kindPlayer {
+		if !backedByCharacter(w) {
 			continue
 		}
 		if err := s.roster.ResetCuttingWordsAllies(ctx, c.tx, c.session.CampaignID, w.CharacterID); err != nil {

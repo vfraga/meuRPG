@@ -2476,7 +2476,7 @@ export type CombatantCuttingWords = Message<"meurpg.play.v1.CombatantCuttingWord
   ask: CuttingWordsAsk;
 
   /**
-   * The switch "Também nas jogadas de aliados": a roll of the bard's own side opens the window too. It goes off when a combat ends.
+   * The switch "Também nas jogadas de aliados": a roll of the bard's own side opens the window too. It goes off when a combat that held the bard ends or the bard leaves it.
    *
    * @generated from field: bool allies = 2;
    */
