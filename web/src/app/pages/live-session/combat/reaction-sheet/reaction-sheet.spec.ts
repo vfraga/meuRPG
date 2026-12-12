@@ -604,11 +604,15 @@ describe('ReactionSheet', () => {
 
     it('reads the subtitle with no space before the comma and shows the ally line', () => {
       const { el } = setup(allyWords());
-      expect(el.querySelector('.frame__sub')?.textContent?.trim()).toBe(
-        'handshakeO Goblin 1, do seu lado, ataca o Capitão Goblin',
+      expect(
+        el
+          .querySelector('.frame__sub')
+          ?.textContent?.replace(/\u00a0/g, ' ')
+          .trim(),
+      ).toBe(
+        'handshakeO Goblin 1, do seu lado, ataca o Capitão Goblin' + 'a 6 m de você · Rodada 2',
       );
-      const ally = el.querySelector<HTMLElement>('.ally');
-      expect(ally?.hidden).toBe(false);
+      const ally = el.querySelector<HTMLElement>('.frame__sub .frame__sub-more');
       expect(ally?.textContent?.trim().replace(/\u00a0/g, ' ')).toBe('a 6 m de você · Rodada 2');
       expect(el.querySelector('.frame__sub mat-icon')?.textContent?.trim()).toBe('handshake');
       expect(el.querySelector('.quiet')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
@@ -617,7 +621,7 @@ describe('ReactionSheet', () => {
       expect(el.textContent).not.toContain('Aliado');
     });
 
-    it('hides the ally line in a window of an enemy', () => {
+    it('draws no ally line in a window of an enemy', () => {
       const { el } = setup(
         win(
           'cuttingWords',
@@ -625,7 +629,7 @@ describe('ReactionSheet', () => {
           { kind: ReactionKind.CUTTING_WORDS },
         ),
       );
-      expect(el.querySelector<HTMLElement>('.ally')?.hidden).toBe(true);
+      expect(el.querySelector('.frame__sub-more')).toBeNull();
       expect(el.querySelector('.frame__sub mat-icon')).toBeNull();
       expect(el.querySelector<HTMLElement>('.quiet')?.hidden).toBe(true);
     });
