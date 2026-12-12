@@ -263,3 +263,14 @@ func (s *Service) resetCuttingWords(ctx context.Context, c *combatTx, who []play
 	}
 	return nil
 }
+
+// resetWhenLast resets the switch of the character behind target, unless another copy of the same NPC stays: it goes off with the
+// last combatant of the character.
+func (s *Service) resetWhenLast(ctx context.Context, c *combatTx, cs []playdb.Combatant, target playdb.Combatant) error {
+	if slices.ContainsFunc(cs, func(o playdb.Combatant) bool {
+		return o.ID != target.ID && backedByCharacter(o) && o.CharacterID == target.CharacterID
+	}) {
+		return nil
+	}
+	return s.resetCuttingWords(ctx, c, []playdb.Combatant{target})
+}

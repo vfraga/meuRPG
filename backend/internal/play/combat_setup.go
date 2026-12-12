@@ -637,7 +637,7 @@ func (s *Service) removeWrite(ctx context.Context, c *combatTx, m authz.Membersh
 	if err := s.effectRowsToCharacters(ctx, c, cs, []playdb.Combatant{target}); err != nil {
 		return nil, err
 	}
-	if err := s.resetCuttingWords(ctx, c, []playdb.Combatant{target}); err != nil {
+	if err := s.resetWhenLast(ctx, c, cs, target); err != nil {
 		return nil, err
 	}
 	if err := c.ownerGone(ctx, target.ID); err != nil {

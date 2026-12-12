@@ -3512,7 +3512,9 @@ type FullSheet struct {
 	// The switch "também nas jogadas de aliados" of Cutting Words: whether a roll of a creature of the
 	// bard's own side, other than the bard, opens the window too, for the kinds of roll "Perguntar" picks.
 	// False by default. A play setting: the owner and the master change it on a locked sheet with
-	// SetCuttingWords, and a save of the sheet keeps the stored value.
+	// SetCuttingWords, and a save of the sheet keeps the stored value. It goes off by itself when a
+	// combat that held the bard ends or the bard leaves it (the play module writes it then), for a
+	// player's bard and for an NPC's; "Perguntar" stays.
 	CuttingWordsAllies bool `protobuf:"varint,49,opt,name=cutting_words_allies,json=cuttingWordsAllies,proto3" json:"cutting_words_allies,omitempty"`
 	// The size the player picked among the ones the race offers (Race.sizes: "Small" or
 	// "Medium"); empty is the race's own size. A size the race does not offer is an issue
