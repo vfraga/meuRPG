@@ -135,3 +135,28 @@ test('na vez dela, a coluna de ações fica sob a barra da vez, sem se sobrepor 
     await t.done();
   }
 });
+
+test('em tela baixa, o painel de ajustes mostra ao menos duas opções inteiras, a nota e o estado à vista, em 1280x560', { tag: ['@PM-04'] }, async ({ browser }) => {
+  test.setTimeout(240_000);
+  const t = await bardTable(browser);
+  try {
+    await showRow(t.p, 1280, 560);
+    await t.p.getByRole('button', { name: 'Ajustes de Palavras de Interrupção' }).click();
+    const panel = t.p.getByRole('dialog', { name: 'Palavras de Interrupção' });
+    await expect(panel).toBeVisible();
+    const options = panel.getByRole('radio');
+    await expect(options).toHaveCount(3);
+    const panelBox = await boxOf(panel);
+    const insides: boolean[] = [];
+    for (let i = 0; i < 3; i++) {
+      const box = await boxOf(options.nth(i).locator('xpath=ancestor::label'));
+      insides.push(box.y >= panelBox.y && box.y + box.height <= Math.min(panelBox.y + panelBox.height, 560));
+    }
+    const whole = insides.filter(Boolean).length;
+    expect(whole, 'at least two options are whole in the panel and the viewport').toBeGreaterThanOrEqual(2);
+    await expect(panel.getByText('Vale só para este combate.')).toBeInViewport({ ratio: 1 });
+    await expect(panel.getByRole('status')).toBeInViewport();
+  } finally {
+    await t.done();
+  }
+});
