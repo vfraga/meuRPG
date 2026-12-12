@@ -287,32 +287,30 @@ app-spell-help {
   }
 }
 
-// The settings button: outlined, 44 x 44, at the right end of the row.
-.row__gear {
-  grid-column: 3;
-  grid-row: 1;
-  justify-self: end;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 1px solid var(--mr-control-line);
-  border-radius: var(--mr-radius-md);
-  background: transparent;
-  color: var(--mr-ink);
-  cursor: pointer;
+// A row with a settings button has two columns, the text and the button: the words run up to it, with no empty column between.
+:host(.row--settings) {
+  grid-template-columns: minmax(0, 1fr) 44px;
 
-  &:focus-visible {
-    outline: 2px solid var(--mr-focus);
-    outline-offset: 2px;
+  .row__text {
+    grid-column: 1;
   }
 }
 
-.row__gear--dead {
-  border-style: dashed;
-  color: var(--mr-ink-muted);
-  cursor: default;
+// The settings button: a Material outlined button, 44 x 44, at the right end of the row (dashed through `mr-button--off` when it cannot change).
+.row__gear.mat-mdc-button-base {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  box-sizing: border-box;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  --mat-button-outlined-outline-color: var(--mr-control-line);
+  --mat-button-outlined-label-text-color: var(--mr-ink);
+  --mat-button-outlined-container-shape: var(--mr-radius-md);
+
+  .mat-icon {
+    margin: 0;
+  }
 }

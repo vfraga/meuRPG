@@ -83,14 +83,27 @@ describe('CuttingWordsRow', () => {
   });
 
   it.each([
-    ['no use left', bard({}, { usesLeft: 0 }), 'Sem usos de Inspiração de Bardo'],
-    ['the reaction used', bard({ reactionUsed: true }), 'Reação já usada'],
-    ['0 PV', bard({ state: CombatantState.DOWN }), 'Você está com 0 PV'],
+    [
+      'no use left',
+      bard({}, { usesLeft: 0 }),
+      'Sem usos de Inspiração de Bardo: nenhuma janela abre até um descanso.',
+    ],
+    [
+      'the reaction used',
+      bard({ reactionUsed: true }),
+      'Reação usada: nenhuma janela abre até a sua próxima vez.',
+    ],
+    ['0 PV', bard({ state: CombatantState.DOWN }), 'Brisa está a 0 PV: nenhuma janela abre agora.'],
   ])(
     'goes unavailable with its reason with %s and keeps the settings button live',
     (_n, own, why) => {
       const el = setup(own);
-      expect(el.querySelector('.row__why')!.textContent).toContain(why);
+      expect(
+        el
+          .querySelector('.row__why')!
+          .textContent!.replace(/^block/, '')
+          .trim(),
+      ).toBe(why);
       expect(gear(el).getAttribute('aria-disabled')).toBeNull();
       expect(gear(el).getAttribute('aria-describedby')).toBeNull();
       gear(el).click();
@@ -99,17 +112,55 @@ describe('CuttingWordsRow', () => {
     },
   );
 
+  it.each([
+    ['no use left', bard({}, { usesLeft: 0 })],
+    ['dead', bard({ state: CombatantState.DEAD })],
+  ])('draws no uses line with %s', (_n, own) => {
+    const el = setup(own);
+    expect(el.textContent).not.toMatch(/\d+ usos?/);
+    expect(el.querySelector('.row__detail:not(.row__sentence)')).toBeNull();
+  });
+
+  it('keeps the uses line at 1 uso and with the reaction used', () => {
+    expect(setup(bard({}, { usesLeft: 1 })).textContent).toContain('1 uso');
+    TestBed.resetTestingModule();
+    expect(setup(bard({ reactionUsed: true })).textContent).toContain('3 usos');
+  });
+
+  it('keeps the settings button a 44 px Material outlined button with its aria wiring', () => {
+    const el = setup(bard());
+    expect(gear(el).classList).toContain('mat-mdc-outlined-button');
+    expect(gear(el).getAttribute('aria-expanded')).toBe('false');
+    expect(el.querySelector('app-action-row')!.classList).toContain('row--settings');
+  });
+
   it("keeps a dead bard's row with a dashed, aria-disabled button that says why and opens nothing", () => {
     const el = setup(bard({ state: CombatantState.DEAD }));
     const why = el.querySelector('.row__why')!;
-    expect(why.textContent).toContain('Brisa morreu: os ajustes não mudam.');
+    expect(why.textContent!.replace(/^block/, '').trim()).toBe(
+      'Brisa morreu: os ajustes não mudam.',
+    );
     expect(gear(el).getAttribute('aria-disabled')).toBe('true');
     expect(gear(el).getAttribute('aria-describedby')).toBe(why.id);
-    expect(gear(el).classList).toContain('row__gear--dead');
+    expect(gear(el).classList).toContain('mr-button--off');
+    expect(gear(el).classList).toContain('mat-mdc-button-base');
     gear(el).click();
     fixture.detectChanges();
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     expect(gear(el).getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('scrolls the whole row below the app bar when the panel opens, so the row and the panel are both in view', () => {
+    const el = setup(bard());
+    const scroll = vi.mocked(Element.prototype.scrollIntoView);
+    scroll.mockClear();
+    gear(el).click();
+    fixture.detectChanges();
+    // No layout in the test run: the row reads as under the bar (top 0 < 72 px).
+    expect(scroll).toHaveBeenCalledTimes(1);
+    expect(scroll.mock.contexts[0]).toBe(el);
+    expect(el.style.scrollMarginTop).toBe('72px');
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   });
 
   it('updates the sentence in place and says in a status what the master changed', () => {

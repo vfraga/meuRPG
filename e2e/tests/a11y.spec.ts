@@ -18557,18 +18557,20 @@ async function scanCuttingWordsPlayer(browser: Browser, colorScheme: 'light' | '
     await scan(t.p, 'a mudança do mestre');
     await cuttingWindowOpenStates(t, scan, width < 768);
     await adjustVitalsRPC(t.m, t.campaignId, t.table.characterId, { resourcesUsed: [{ key: 'bardic_inspiration', used: 3 }] });
-    await expect(row).toContainText('Sem usos de Inspiração de Bardo');
+    await expect(row).toContainText('Sem usos de Inspiração de Bardo: nenhuma janela abre até um descanso.');
+    await expect(row).not.toContainText('0 usos');
     await expect(t.p.getByRole('button', { name: 'Ajustes de Palavras de Interrupção' })).not.toHaveAttribute('aria-disabled', 'true');
     await scan(t.p, 'sem janela possível');
     await cuttingBardDies(t);
     await expect(row).toContainText('Brisa morreu: os ajustes não mudam.');
+    await expect(row).not.toContainText('0 usos');
     await expect(t.p.getByRole('button', { name: 'Ajustes de Palavras de Interrupção' })).toHaveAttribute('aria-disabled', 'true');
     await scan(t.p, 'a linha de quem morreu');
     await openSessionPage(t.m, t.campaignId);
     await openOrderRow(t.m, 'Brisa');
-    await t.m.getByRole('button', { name: 'Mais ações para Brisa' }).click();
-    await expect(t.m.getByRole('menuitemradio', { name: 'Nunca' })).toHaveAttribute('aria-disabled', 'true');
-    await scan(t.m, 'o grupo desativado do bardo morto no menu do mestre');
+    await expect(t.m.getByRole('button', { name: 'Mais ações para Brisa' })).toHaveCount(0);
+    await expect(t.m.getByRole('button', { name: 'Condições de Brisa' })).toHaveCount(0);
+    await scan(t.m, 'a linha do bardo morto na ordem do mestre, sem "Mais" nem "Condições"');
   } finally {
     await t.done();
   }

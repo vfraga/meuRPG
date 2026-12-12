@@ -124,13 +124,15 @@ let nextId = 0;
     @if (settings()) {
       <button
         #gear
+        matButton="outlined"
         type="button"
         class="row__gear"
-        [class.row__gear--dead]="settingsDead()"
+        [class.mr-button--off]="settingsDead()"
+        [disabled]="settingsDead()"
+        disabledInteractive
         aria-haspopup="dialog"
         [attr.aria-label]="settings()"
         [attr.aria-expanded]="settingsOpen()"
-        [attr.aria-disabled]="settingsDead() ? 'true' : null"
         [attr.aria-describedby]="settingsDead() ? whyId : null"
         (click)="settingsPressed()"
       >
@@ -143,6 +145,7 @@ let nextId = 0;
     '[class.row--off]': 'off()',
     '[class.row--help]': '!!helpName()',
     '[class.row--choose]': 'choosing()',
+    '[class.row--settings]': '!!settings()',
   },
 })
 export class ActionRow {
@@ -196,7 +199,7 @@ export class ActionRow {
   readonly settingsDead = input(false);
   readonly settingsPress = output<void>();
   /** The settings button: the sheet anchors under it and the focus returns to it. */
-  readonly gear = viewChild<ElementRef<HTMLButtonElement>>('gear');
+  readonly gear = viewChild('gear', { read: ElementRef<HTMLButtonElement> });
 
   readonly press = output<void>();
   /** The "?": open the spell's details. */

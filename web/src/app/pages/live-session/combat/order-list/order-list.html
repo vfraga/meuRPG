@@ -284,13 +284,11 @@
                   <mat-icon aria-hidden="true">favorite_border</mat-icon>Dano/Cura
                 </button>
               }
-              @let more = menuOf(c);
-              @if (more.edit || cutting.has(c)) {
+              @if (npc(c) || !c.defeated) {
                 <button
                   matButton="outlined"
                   type="button"
                   class="row__conditions"
-                  [hidden]="!more.edit"
                   [attr.aria-label]="'Condições de ' + c.label"
                   (click)="conditions.emit(c.id)"
                 >
@@ -306,12 +304,12 @@
                   <mat-icon aria-hidden="true">more_vert</mat-icon>Mais
                 </button>
                 <mat-menu #menu="matMenu" xPosition="before">
-                  @if (more.fact) {
+                  @if (c.challengeRating) {
                     <button mat-menu-item type="button" disabled class="row__menu-fact">
                       <mat-icon aria-hidden="true">pest_control</mat-icon>ND&nbsp;{{ c.challengeRating }}
                     </button>
                   }
-                  @if (more.aid) {
+                  @if (aid(c) > 0) {
                     <button mat-menu-item type="button" (click)="endingAid.set(c.id)">
                       <mat-icon aria-hidden="true">favorite_border</mat-icon>Encerrar Ajuda em {{ c.label }}
                     </button>
@@ -321,7 +319,7 @@
                       <mat-icon aria-hidden="true">{{ c.hidden ? 'visibility' : 'visibility_off' }}</mat-icon>{{ c.hidden ? 'Revelar aos jogadores' : 'Esconder' }}
                     </button>
                   }
-                  @if (more.favor) {
+                  @if (favor.canGive(c)) {
                     <!-- The master's Inspiração (RN-43, 581-01): only on a player's row, in an open session; dashed with the reason when it already has it. -->
                     <button
                       mat-menu-item
@@ -339,29 +337,26 @@
                       </span>
                     </button>
                   }
-                  @if (more.edit) {
-                    <button mat-menu-item type="button" (click)="conditions.emit(c.id)">
-                      <mat-icon aria-hidden="true">edit</mat-icon>Mudar condições
-                    </button>
-                    <button mat-menu-item type="button" (click)="theatre() ? coverEdit.emit(c.id) : marking.set(c.id)">
-                      <mat-icon aria-hidden="true">shield</mat-icon>Marcar cobertura
-                    </button>
-                  }
-                  @if (more.parry) {
+                  <button mat-menu-item type="button" (click)="conditions.emit(c.id)">
+                    <mat-icon aria-hidden="true">edit</mat-icon>Mudar condições
+                  </button>
+                  <button mat-menu-item type="button" (click)="theatre() ? coverEdit.emit(c.id) : marking.set(c.id)">
+                    <mat-icon aria-hidden="true">shield</mat-icon>Marcar cobertura
+                  </button>
+                  @if (c.parryAsk !== undefined) {
                     <button mat-menu-item type="button" role="menuitemcheckbox" [attr.aria-checked]="c.parryAsk" (click)="parryAsk.emit({ id: c.id, ask: !c.parryAsk })">
                       <mat-icon aria-hidden="true">{{ c.parryAsk ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>Aparar: perguntar a cada golpe
                     </button>
                   }
                   @if (cutting.has(c)) {
                     <mat-divider />
-                    <div role="group" [attr.aria-labelledby]="'cw-cap-' + c.id" [attr.aria-describedby]="'cw-dead-' + c.id">
+                    <div role="group" [attr.aria-labelledby]="'cw-cap-' + c.id">
                       <span class="row__menu-caption" [id]="'cw-cap-' + c.id">{{ cutting.name }} · Perguntar</span>
                       @for (i of cutting.items(c); track i.label) {
-                        <button mat-menu-item type="button" [role]="i.role" [attr.aria-checked]="i.checked" [disabled]="i.disabled" (click)="i.run()">
+                        <button mat-menu-item type="button" [role]="i.role" [attr.aria-checked]="i.checked" (click)="i.run()">
                           <mat-icon aria-hidden="true">{{ i.icon }}</mat-icon>{{ i.label }}
                         </button>
                       }
-                      <span class="row__menu-caption" [id]="'cw-dead-' + c.id">{{ cutting.deadNote(c) }}</span>
                     </div>
                   }
                   @if (npc(c)) {

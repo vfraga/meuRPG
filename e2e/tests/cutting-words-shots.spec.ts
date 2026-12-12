@@ -4,7 +4,7 @@ import { test } from './diagnostics';
 import { combatRPC, passTurnsToAndWait } from './combat-support';
 import { openOrderRow } from './combat-layout';
 import { bardTable, setCuttingWords, type BardTable } from './cutting-words-support';
-import { SHOT_WIDTHS, shootCutting, shotViewport, shotsAsked, shotsPhase } from './cutting-words-shots-support';
+import { SHOT_WIDTHS, shootCutting, shootCuttingAsIs, shotViewport, shotsAsked, shotsPhase } from './cutting-words-shots-support';
 import { openSessionPage } from './live-session-support';
 import { openActionTab } from './support';
 
@@ -20,6 +20,7 @@ async function shootSheet(t: BardTable, width: number, scheme: Scheme): Promise<
   await t.p.getByRole('button', { name: 'Ajustes de Palavras de Interrupção' }).click();
   const sheet = t.p.getByRole('dialog', { name: 'Palavras de Interrupção' });
   await expect(sheet).toBeVisible();
+  await shootCuttingAsIs(t.p, 'ajustes-aberto', width, scheme);
   await shootCutting(t.p, 'ajustes', width, scheme, sheet);
   await sheet.getByRole('button', { name: 'Fechar' }).first().click();
   await expect(sheet).toHaveCount(0);

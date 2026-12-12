@@ -33,3 +33,12 @@ export async function shootCutting(page: Page, screen: string, width: number, sc
   }
   await page.screenshot({ path: join(shotsDir, `1524-${screen}-${shotsPhase}-${width}-${scheme === 'light' ? 'claro' : 'escuro'}.png`) });
 }
+
+/** Saves the viewport as it is (no scrolling): what the person sees the moment a panel has opened. */
+export async function shootCuttingAsIs(page: Page, screen: string, width: number, scheme: 'light' | 'dark'): Promise<void> {
+  if (!shotsDir || !shotsPhase) {
+    return;
+  }
+  mkdirSync(shotsDir, { recursive: true });
+  await page.screenshot({ path: join(shotsDir, `1524-${screen}-${shotsPhase}-${width}-${scheme === 'light' ? 'claro' : 'escuro'}.png`) });
+}
