@@ -1172,7 +1172,7 @@ for (const [scheme, width] of [['light', 1440], ['dark', 1728]] as const) {
  * attack sheet (typed roll empty, wrong, valid; the result), the log sheet on a
  * phone, and the master's card with the armor class, "Aplicar" and its
  * questions, "Desfazer última ação" and "Dano/Cura". */
-type RaceProof = 'no-wait' | 'wait' | 'second';
+type RaceProof = 'no-wait' | 'wait' | 'second' | 'inrun';
 
 /**
  * Proof of the race in "agir no combate": the master's card keeps its roll button busy (aria-disabled) until the turn options
@@ -1215,6 +1215,41 @@ async function raceAfterApply(m: Page, proof: RaceProof): Promise<void> {
   }
   // The picker waits on the held read: the button is busy for as long as it is held.
   await expect(busy).toHaveCount(1);
+  if (proof === 'inrun') {
+    // The release comes from inside the page, right after axe.run starts, and the page records when the button left busy.
+    await m.route('**/__release', async (route) => {
+      release();
+      await route.fulfill({ status: 204 });
+    });
+    await new AxeBuilder({ page: m }).include('app-npc-card').analyze();
+    const out = await m.evaluate(async (tags) => {
+      type Axe = { run: (c: Document, o: unknown) => Promise<{ violations: { id: string; impact: string | null; nodes: { target: unknown[] }[] }[] }> };
+      const axe = (window as unknown as { axe: Axe }).axe;
+      const button = document.querySelector('app-npc-card app-roll-picker button.pick__main')!;
+      const marks = { start: performance.now(), flip: -1, end: -1, busyAtStart: button.getAttribute('aria-disabled') };
+      const watcher = new MutationObserver(() => {
+        if (marks.flip < 0 && button.getAttribute('aria-disabled') !== 'true') {
+          marks.flip = performance.now();
+        }
+      });
+      watcher.observe(button, { attributes: true, attributeFilter: ['aria-disabled'] });
+      const running = axe.run(document, { runOnly: { type: 'tag', values: tags } });
+      await fetch('/__release');
+      const results = await running;
+      marks.end = performance.now();
+      watcher.disconnect();
+      const serious = results.violations
+        .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+        .map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
+      return { marks, serious };
+    }, wcag);
+    // The flip happened inside the run: after it started, before it ended.
+    expect(out.marks.busyAtStart).toBe('true');
+    expect(out.marks.flip).toBeGreaterThan(out.marks.start);
+    expect(out.marks.flip).toBeLessThan(out.marks.end);
+    expect(out.serious).toEqual([]);
+    return;
+  }
   if (proof === 'no-wait') {
     const running = scan();
     release();
@@ -1367,6 +1402,11 @@ test('agir no combate passa no axe e nas conferências de layout no tema claro, 
 test('proof-race no-wait', async ({ browser }) => {
   test.setTimeout(240_000);
   await scanActionScreens(browser, 'light', 1280, 'no-wait');
+});
+
+test('proof-race inrun', async ({ browser }) => {
+  test.setTimeout(240_000);
+  await scanActionScreens(browser, 'light', 1280, 'inrun');
 });
 
 test('proof-race wait', async ({ browser }) => {
