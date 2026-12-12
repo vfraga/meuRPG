@@ -7,6 +7,7 @@ import { test } from './diagnostics';
 import { canvasJpeg, newCampaign, uploadThroughPicker } from './gallery-support';
 import { saveDocumentRPC, tableWithDocumentParts } from './document-support';
 import { exportThroughScreen, joinAsPlayer, tableForPackage, zipWithManifest } from './campaign-package-support';
+import { pickerState, watchReads, type ReadAges } from './a11y-diagnostics';
 import { expectAligned } from './layout';
 import { expectLoaded } from './loaded';
 import { diceTable, openDice, stepModifier } from './free-dice-support';
@@ -173,7 +174,13 @@ async function expectScreenPasses(page: Page, screen: string): Promise<void> {
   const results = await new AxeBuilder({ page }).withTags(wcag).analyze();
   const serious = results.violations
     .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-    .map((v) => `${screen}: ${v.id} (${v.impact}) ${v.help}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
+    .map(
+      (v) =>
+        `${screen}: ${v.id} (${v.impact}) ${v.help}: ${v.nodes
+          .slice(0, 3)
+          .map((n) => `${n.target.join(' ')} ${n.html.slice(0, 160)} ${JSON.stringify([...n.any, ...n.all, ...n.none].map((c) => c.data))}`)
+          .join(' | ')}`,
+    );
   expect(serious).toEqual([]);
   await expectAligned(page, screen);
 }
@@ -1167,6 +1174,18 @@ for (const [scheme, width] of [['light', 1440], ['dark', 1728]] as const) {
   });
 }
 
+/** The scan of the master's card with what would explain a red one: the roll buttons and the reads' answers, before and after. */
+async function expectScreenPassesExplained(page: Page, screen: string, reads: ReadAges): Promise<void> {
+  const before = { buttons: await pickerState(page), readAgesMs: reads() };
+  try {
+    await expectScreenPasses(page, screen);
+  } catch (error) {
+    const after = { buttons: await pickerState(page), readAgesMs: reads() };
+    await test.info().attach('roll-picker-state', { body: JSON.stringify({ screen, before, after }, null, 2), contentType: 'application/json' });
+    throw error;
+  }
+}
+
 /** Acting in a combat (Etapa 6, slice 6.5b; E6-06, E6-07, E6-08, E6-15, E6-11):
  * the player's "Sua vez" groups, the end-turn question, every step of the
  * attack sheet (typed roll empty, wrong, valid; the result), the log sheet on a
@@ -1177,6 +1196,7 @@ async function scanActionScreens(browser: Browser, colorScheme: 'light' | 'dark'
   const master = await browser.newContext({ storageState: authStatePath('Mestre Teste'), colorScheme, viewport, ...featShotScale });
   const player = await browser.newContext({ storageState: authStatePath('Jogador Teste'), colorScheme, viewport });
   const m = await master.newPage();
+  const reads = watchReads(m);
   const p = await player.newPage();
   const where = `(${colorScheme}, ${width}px)`;
   let campaignId = '';
@@ -1276,7 +1296,7 @@ async function scanActionScreens(browser: Browser, colorScheme: 'light' | 'dark'
     await expect(m.locator('app-npc-card app-roll-picker button[aria-disabled="true"]')).toHaveCount(0);
     // "Mais do combate": the rows open in place in the rail.
     await openCombatPanel(m, 'Efeitos');
-    await expectScreenPasses(m, `Mais do combate, Efeitos aberto ${where}`);
+    await expectScreenPassesExplained(m, `Mais do combate, Efeitos aberto ${where}`, reads);
     await openCombatPanel(m, 'Registro');
     await expectScreenPasses(m, `Mais do combate, Registro aberto ${where}`);
     // One "Desfazer última ação" in the open log, and its title on one line.
