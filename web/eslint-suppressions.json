@@ -1368,7 +1368,7 @@
   },
   "src/app/pages/live-session/combat/order-list/order-list.html": {
     "@angular-eslint/template/cyclomatic-complexity": {
-      "count": 36
+      "count": 35
     }
   },
   "src/app/pages/live-session/combat/order-list/order-list.ts": {

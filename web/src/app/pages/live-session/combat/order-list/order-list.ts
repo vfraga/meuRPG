@@ -72,7 +72,7 @@ import { EndAidQuestion } from './end-aid-question';
 import { LoseQuestion } from './lose-question';
 import { OrderLegend } from './order-legend';
 import { RowCover } from './row-cover';
-import { isDown, isDying, moreMenu, rowDetail, rowFacts, rowState } from './row-words';
+import { isDown, isDying, rowDetail, rowFacts, rowState } from './row-words';
 import { rowsBelow } from './rows-below';
 import { ShieldWatch } from './shield-watch';
 import { DeathRow } from '../death-saves/death-marks';
@@ -317,8 +317,6 @@ export class OrderList {
   protected initial(c: Combatant): string {
     return combatantInitial(c.label);
   }
-
-  protected readonly menuOf = (c: Combatant) => moreMenu(c, this.npc(c), this.aid(c), this.favor);
 
   /** An NPC (the rounded square); a player's creature is its own shape. */
   protected npc(c: Combatant): boolean {

@@ -18568,9 +18568,9 @@ async function scanCuttingWordsPlayer(browser: Browser, colorScheme: 'light' | '
     await scan(t.p, 'a linha de quem morreu');
     await openSessionPage(t.m, t.campaignId);
     await openOrderRow(t.m, 'Brisa');
-    await t.m.getByRole('button', { name: 'Mais ações para Brisa' }).click();
-    await expect(t.m.getByRole('menuitemradio', { name: 'Nunca' })).toHaveAttribute('aria-disabled', 'true');
-    await scan(t.m, 'o grupo desativado do bardo morto no menu do mestre');
+    await expect(t.m.getByRole('button', { name: 'Mais ações para Brisa' })).toHaveCount(0);
+    await expect(t.m.getByRole('button', { name: 'Condições de Brisa' })).toHaveCount(0);
+    await scan(t.m, 'a linha do bardo morto na ordem do mestre, sem "Mais" nem "Condições"');
   } finally {
     await t.done();
   }

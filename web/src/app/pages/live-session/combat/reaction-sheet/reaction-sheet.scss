@@ -13,6 +13,14 @@
 }
 
 .ally {
+  margin-top: -8px;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.quiet {
   display: flex;
   align-items: center;
   gap: 6px;

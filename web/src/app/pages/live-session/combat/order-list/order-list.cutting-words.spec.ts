@@ -139,20 +139,6 @@ describe('Palavras de Interrupção in the master order', () => {
     );
   });
 
-  it('disables the four items of a dead bard and says why', async () => {
-    const f = mount(bard({ ask: CuttingWordsAsk.ONLY_ATTACKS, allies: false }, { state: 8 }));
-    const all = items(f).filter(
-      (i) =>
-        i.getAttribute('role')?.startsWith('menuitem') && i.getAttribute('role') !== 'menuitem',
-    );
-    expect(all.length).toBe(4);
-    expect(all.every((i) => i.getAttribute('aria-disabled') === 'true')).toBe(true);
-    expect(document.body.textContent).toContain('Brisa morreu: os ajustes não mudam.');
-    all[0].click();
-    await f.whenStable();
-    expect(calls).toEqual([]);
-  });
-
   it('closes the menu on a tap on an item', async () => {
     const f = mount(bard({ ask: CuttingWordsAsk.ONLY_ATTACKS, allies: false }));
     items(f)
@@ -166,7 +152,7 @@ describe('Palavras de Interrupção in the master order', () => {
     expect(more?.getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('leaves the rest of a defeated player\'s row as it was: no "Condições", only "Mais"', () => {
+  it('gives a defeated bard\'s row no "Mais" and no "Condições", as on the list without the feature', () => {
     const f = mount(
       bard(
         { ask: CuttingWordsAsk.ONLY_ATTACKS, allies: false },
@@ -174,21 +160,7 @@ describe('Palavras de Interrupção in the master order', () => {
       ),
     );
     const root = f.nativeElement as HTMLElement;
-    expect(root.querySelector<HTMLElement>('button[aria-label="Condições de Brisa"]')?.hidden).toBe(
-      true,
-    );
-    expect(root.querySelector('button[aria-label="Mais ações para Brisa"]')).not.toBeNull();
-  });
-
-  it('holds only the Palavras group in a defeated player\'s "Mais" menu', () => {
-    const f = mount(
-      bard(
-        { ask: CuttingWordsAsk.ONLY_ATTACKS, allies: false },
-        { state: 8, kind: CombatantKind.PLAYER, defeated: true, parryAsk: true },
-      ),
-    );
-    const labels = items(f).map((i) => flat(i));
-    expect(labels.length).toBe(4);
-    expect(labels.join('|')).not.toMatch(/condições|cobertura|Aparar|Inspiração/);
+    expect(root.querySelector('button[aria-label="Mais ações para Brisa"]')).toBeNull();
+    expect(root.querySelector('button[aria-label="Condições de Brisa"]')).toBeNull();
   });
 });

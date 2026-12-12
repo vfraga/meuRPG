@@ -1,6 +1,7 @@
     <app-sheet-frame
       [title]="title()"
       [subtitle]="subtitle()"
+      [subtitleIcon]="view()?.allyLine ? 'handshake' : ''"
       [icon]="icon()"
       [phone]="inSheet"
       [closable]="false"
@@ -25,7 +26,7 @@
               (answer)="held.answer($event)"
             />
           } @else if (view(); as v) {
-            <p class="small ally" [hidden]="!v.allyLine"><mat-icon aria-hidden="true">handshake</mat-icon>Aliado · {{ v.allyLine }}</p>
+            <p class="small ally" [hidden]="!v.allyLine">{{ v.allyLine }}</p>
             <p class="what">{{ v.question }}</p>
             @if (isFeatherFall()) {
               <ng-container *ngTemplateOutlet="falling" />
@@ -74,7 +75,7 @@
             @if (v.note) {
               <p class="small">{{ v.note }}</p>
             }
-            <p class="small" [hidden]="!v.quiet">{{ v.quiet }}</p>
+            <p class="small quiet" [hidden]="!v.quiet"><mat-icon aria-hidden="true">tune</mat-icon>{{ v.quiet }}</p>
             @if (concentrating()) {
               <app-favor-spend [control]="fav" [busy]="busy()" />
             }

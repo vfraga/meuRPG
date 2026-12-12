@@ -266,7 +266,8 @@ describe('the prompt of each reaction', () => {
     )!;
     expect(v.title).toBe('Tor vai atacar');
     expect(v.subtitle).toBe('Tor, do seu lado, ataca Pensantus');
-    expect(v.allyLine).toMatch(/^.+de você.+Rodada 3$/);
+    expect(v.allyLine).toBe('a\u00a09\u00a0m de você · Rodada 3');
+    expect(v.subtitle).not.toContain('Aliado');
     expect(v.question).toContain('(d8) da rolagem de ataque de Tor contra Pensantus.');
     expect(v.quiet).toBe('Pergunta ligada em "Também nas jogadas de aliados".');
     expect(v.note).toContain('O total da rolagem e a CA do alvo não aparecem.');

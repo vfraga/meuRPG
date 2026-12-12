@@ -1,18 +1,13 @@
 import { inject, signal } from '@angular/core';
 
 import { CuttingWordsAsk } from '../../../../../gen/meurpg/characters/v1/characters_pb';
-import {
-  type Combatant,
-  CombatantState,
-  type Encounter,
-} from '../../../../../gen/meurpg/play/v1/combat_pb';
+import { type Combatant, type Encounter } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import {
   ALLIES_SWITCH,
   CUTTING_WORDS_ASKS,
   CUTTING_WORDS_NAME,
   type CuttingWordsChange,
   CuttingWordsClient,
-  cuttingWordsDeadReason,
   cuttingWordsLine,
   effectiveAsk,
 } from '../../../../core/characters/cutting-words';
@@ -24,7 +19,6 @@ export interface MenuItem {
   readonly label: string;
   readonly icon: string;
   readonly checked: boolean;
-  readonly disabled: boolean;
   readonly run: () => void;
 }
 
@@ -49,10 +43,6 @@ export class RowCuttingWords {
     return c.cuttingWords !== undefined && !!c.characterId;
   }
 
-  dead(c: Combatant): boolean {
-    return c.state === CombatantState.DEAD;
-  }
-
   ask(c: Combatant): CuttingWordsAsk {
     return effectiveAsk(c.cuttingWords?.ask ?? CuttingWordsAsk.UNSPECIFIED);
   }
@@ -69,14 +59,8 @@ export class RowCuttingWords {
       : text;
   }
 
-  /** Why the items do not change; empty while the bard lives. */
-  deadNote(c: Combatant): string {
-    return this.dead(c) ? cuttingWordsDeadReason(c.label) : '';
-  }
-
   /** The four items of the menu group: the three of "Perguntar" and the allies switch. */
   items(c: Combatant): readonly MenuItem[] {
-    const off = this.dead(c);
     const asks = this.asks.map((o): MenuItem => {
       const on = this.ask(c) === o.value;
       return {
@@ -84,7 +68,6 @@ export class RowCuttingWords {
         label: o.label,
         icon: on ? 'radio_button_checked' : 'radio_button_unchecked',
         checked: on,
-        disabled: off,
         run: () => void this.change(c, { ask: o.value }),
       };
     });
@@ -94,7 +77,6 @@ export class RowCuttingWords {
       label: ALLIES_SWITCH,
       icon: allies ? 'check_box' : 'check_box_outline_blank',
       checked: allies,
-      disabled: off,
       run: () => void this.change(c, { allies: !allies }),
     };
     return [...asks, toggle];
@@ -108,7 +90,7 @@ export class RowCuttingWords {
         ? { allies: change.allies }
         : {}),
     };
-    if (this.dead(c) || Object.keys(asked).length === 0) {
+    if (Object.keys(asked).length === 0) {
       return;
     }
     this.mark(c.id, false);
