@@ -19,7 +19,7 @@ test(
       const window = t.p.getByRole('alertdialog');
       await expect(window.locator('.frame__sub')).toHaveText('handshakeO Goblin 1, do seu lado, ataca o Capitão Goblin');
       await expect(window.locator('.frame__sub mat-icon')).toHaveText('handshake');
-      await expect(window.locator('.ally')).toHaveText(/^a\s\d+(,\d)?\sm de você · Rodada \d+$/);
+      await expect(window.locator('.ally')).toHaveText(/^a\s\d+(,\d)?\sm\sde\svocê\s·\sRodada \d+$/);
       await expect(window.locator('.quiet')).toContainText('Pergunta ligada em "Também nas jogadas de aliados".');
       await expect(window).not.toContainText('Aliado');
       await window.getByRole('button', { name: 'Deixar passar' }).click();
