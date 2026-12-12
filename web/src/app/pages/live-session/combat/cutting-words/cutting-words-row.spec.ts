@@ -211,18 +211,22 @@ describe('CuttingWordsRow', () => {
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   });
 
-  it("opens the bottom sheet instead when the panel's note and status do not fit under the row, even with the shortest list", async () => {
+  it('caps the panel to the room under the row, still a panel under it, when even the shortest list does not fit', async () => {
     // No layout in the test run: the sheet says it holds more than the screen has room for.
     vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(5000);
     const el = setup(bard());
-    el.getBoundingClientRect = () => ({ width: 368, top: 0, bottom: 0 }) as DOMRect;
+    el.getBoundingClientRect = () => ({ width: 368, top: 0, bottom: 100 }) as DOMRect;
     gear(el).click();
     fixture.detectChanges();
     await flush();
-    expect(document.querySelector('.cdk-overlay-pane .cw-panel')).toBeNull();
-    expect(document.querySelector('mat-bottom-sheet-container')).not.toBeNull();
-    expect(gear(el).getAttribute('aria-expanded')).toBe('true');
+    const panel = document.querySelector<HTMLElement>('.cdk-overlay-pane .cw-panel');
+    expect(panel).not.toBeNull();
+    expect(document.querySelector('mat-bottom-sheet-container')).toBeNull();
+    expect(panel!.style.getPropertyValue('--cw-panel-height')).toBe(
+      `${window.innerHeight - 8 - 100 - 4}px`,
+    );
     vi.restoreAllMocks();
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   });
 
   describe('on a phone', () => {

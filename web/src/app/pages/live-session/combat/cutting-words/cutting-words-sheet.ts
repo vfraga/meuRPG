@@ -1,5 +1,12 @@
 import { A11yModule } from '@angular/cdk/a11y';
-import { ChangeDetectionStrategy, Component, InjectionToken, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  InjectionToken,
+  effect,
+  inject,
+} from '@angular/core';
 import { MAT_BOTTOM_SHEET_DATA } from '@angular/material/bottom-sheet';
 import { MatIconModule } from '@angular/material/icon';
 
@@ -35,6 +42,7 @@ export const CUTTING_WORDS_SHEET = new InjectionToken<CuttingWordsSheetData>('CU
         titleId="cw-title"
         [phone]="!data.panel"
         [small]="data.panel"
+        [height]="data.panel ? 'var(--cw-panel-height, auto)' : ''"
         (closed)="data.close()"
       >
         <div class="cw__stack">
@@ -82,4 +90,23 @@ export class CuttingWordsSheet {
   protected readonly control = this.data.control;
   protected readonly asks = CUTTING_WORDS_ASKS;
   protected readonly name = CUTTING_WORDS_NAME;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  constructor() {
+    // A panel capped to a short screen scrolls inside: a status or a refusal that appears is brought into its view.
+    let first = true;
+    effect(() => {
+      const shown = this.control.error() || this.control.status();
+      const el = this.host.nativeElement.querySelector<HTMLElement>(
+        this.control.error() ? '.cw__alert' : '.cw__status',
+      );
+      if (first) {
+        first = false;
+        return;
+      }
+      if (shown && this.data.panel && el) {
+        el.scrollIntoView({ block: 'nearest' });
+      }
+    });
+  }
 }
