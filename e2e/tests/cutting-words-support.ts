@@ -1,6 +1,6 @@
 import { expect, type Browser, type Locator, type Page } from '@playwright/test';
 
-import { combatRPC, getEncounterRPC, passTurnsTo } from './combat-support';
+import { adjustVitalsRPC, combatRPC, getEncounterRPC, passTurnsTo, passTurnsToAndWait } from './combat-support';
 import { rollsTable, type RollsTable } from './combat-rolls-support';
 import { brisaBard } from './npc-check-support';
 import { openSessionPage } from './live-session-support';
@@ -86,4 +86,15 @@ export async function passWindow(p: Page, window: Locator): Promise<void> {
   const res = await answered;
   expect(res.ok(), await res.text()).toBeTruthy();
   await expect(window).toHaveCount(0);
+}
+
+/** Brisa dies: down at 0 PV, three failed death saves on her turns, the master confirms. */
+export async function cuttingBardDies(t: BardTable): Promise<void> {
+  await adjustVitalsRPC(t.m, t.campaignId, t.table.characterId, { hitPointsCurrent: 0 });
+  for (let save = 1; save <= 3; save++) {
+    await passTurnsTo(t.m, t.campaignId, 'Brisa');
+    await combatRPC(t.m, 'RollDeathSave', { campaignId: t.campaignId, encounterId: t.encounterId, combatantId: t.id('Brisa'), d20Face: 5 });
+    await passTurnsToAndWait(t.m, t.campaignId, 'Capitão Goblin', t.p);
+  }
+  await combatRPC(t.m, 'ConfirmDeath', { campaignId: t.campaignId, encounterId: t.encounterId, combatantId: t.id('Brisa') });
 }

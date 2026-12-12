@@ -122,7 +122,7 @@ import {
   lockAndMilestone,
   skillTraitRaceBody,
 } from './table-sheet-support';
-import { bardTable, passWindow, setCuttingWords, type BardTable } from './cutting-words-support';
+import { bardTable, cuttingBardDies, passWindow, setCuttingWords, type BardTable } from './cutting-words-support';
 import { masterLog, openCombatPanel, openMap, openOrderRow, openTurn } from './combat-layout';
 import { waitForEncounterRevision } from './revision-support';
 import { fireReadied, freezeLiveUpdates, heldSpell, longReactor, masterQueue, mapSquares, moveWindow, pickFireballPoint, placeFireball, readyMapTable, releaseSheet, releaseTexts, scrollToLegend, spellWindow, undoFire } from './ready-map-support';
@@ -18491,17 +18491,6 @@ async function cuttingWindowOpenStates(t: BardTable, scan: (page: Page, screen: 
     await sheet.getByRole('button', { name: 'Fechar' }).first().click();
     await expect(sheet).toHaveCount(0);
   }
-}
-
-/** Brisa dies: down at 0 PV, three failed death saves on her turns, the master confirms. */
-async function cuttingBardDies(t: BardTable): Promise<void> {
-  await adjustVitalsRPC(t.m, t.campaignId, t.table.characterId, { hitPointsCurrent: 0 });
-  for (let save = 1; save <= 3; save++) {
-    await passTurnsTo(t.m, t.campaignId, 'Brisa');
-    await combatRPC(t.m, 'RollDeathSave', { campaignId: t.campaignId, encounterId: t.encounterId, combatantId: t.id('Brisa'), d20Face: 5 });
-    await passTurnsToAndWait(t.m, t.campaignId, 'Capitão Goblin', t.p);
-  }
-  await combatRPC(t.m, 'ConfirmDeath', { campaignId: t.campaignId, encounterId: t.encounterId, combatantId: t.id('Brisa') });
 }
 
 /** Brisa's own turn: her row in the "Bardo" tab, where the Reação mark and the sentence sit with the other features. */

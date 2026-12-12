@@ -1,9 +1,9 @@
 import { expect } from '@playwright/test';
 import { test } from './diagnostics';
 
-import { combatRPC, passTurnsToAndWait } from './combat-support';
+import { adjustVitalsRPC, combatRPC, passTurnsToAndWait } from './combat-support';
 import { openOrderRow } from './combat-layout';
-import { bardTable, passWindow, setCuttingWords, type BardTable } from './cutting-words-support';
+import { bardTable, cuttingBardDies, passWindow, setCuttingWords, type BardTable } from './cutting-words-support';
 import { SHOT_WIDTHS, shootCutting, shootCuttingAsIs, shotViewport, shotsAsked, shotsPhase } from './cutting-words-shots-support';
 import { openSessionPage } from './live-session-support';
 import { openActionTab } from './support';
@@ -26,7 +26,7 @@ async function shootSheet(t: BardTable, width: number, scheme: Scheme): Promise<
   await expect(sheet).toHaveCount(0);
 }
 
-/** The settings panel on a short desktop screen (1280x560), where it opens as the bottom sheet; the viewport goes back after. */
+/** The settings panel on a short desktop screen (1280x560), under the row with its body scrolling; the viewport goes back after. */
 async function shootShortSheet(t: BardTable, width: number, scheme: Scheme): Promise<void> {
   await t.p.setViewportSize({ width, height: 560 });
   await t.p.getByRole('button', { name: 'Ajustes de Palavras de Interrupção' }).click();
@@ -78,6 +78,36 @@ async function shootEditor(t: BardTable, width: number, scheme: Scheme): Promise
   await shootCutting(t.m, 'editor', width, scheme, subsection);
 }
 
+/** The bard's row in each state that says no window opens now (0 PV, reaction used, no uses, dead), shot in place of the row. */
+async function shootUnavailable(t: BardTable, width: number, scheme: Scheme): Promise<void> {
+  const row = t.p.locator('app-cutting-words-row:has(app-action-row)');
+  await adjustVitalsRPC(t.m, t.campaignId, t.table.characterId, { hitPointsCurrent: 0 });
+  await expect(row).toContainText('está a 0 PV: nenhuma janela abre agora.');
+  await shootCutting(t.p, 'linha-0-pv', width, scheme, row);
+  await adjustVitalsRPC(t.m, t.campaignId, t.table.characterId, { hitPointsCurrent: 20 });
+  await expect(row).not.toContainText('está a 0 PV');
+  // The reaction is spent on a window (an enemy's roll against her), "Usar" rolls the die and the window says it was used.
+  await t.attack('Goblin 2', 'Brisa');
+  const window = t.p.getByRole('alertdialog');
+  await expect(window).toBeVisible();
+  await window.locator('.pair__btn').first().click();
+  await expect(window).toContainText('Reação usada');
+  await window.getByRole('button', { name: 'Fechar' }).click();
+  await expect(window).toHaveCount(0);
+  // The roll of the die shows in its own dialog: it closes before the row is shot.
+  const dice = t.p.locator('app-roll-overlay');
+  await dice.getByRole('button', { name: 'Fechar' }).click();
+  await expect(dice.locator('.result')).toBeHidden();
+  await expect(row).toContainText('Reação usada: nenhuma janela abre até a sua próxima vez.');
+  await shootCutting(t.p, 'linha-reacao-usada', width, scheme, row);
+  await adjustVitalsRPC(t.m, t.campaignId, t.table.characterId, { resourcesUsed: [{ key: 'bardic_inspiration', used: 3 }] });
+  await expect(row).toContainText('Sem usos de Inspiração de Bardo: nenhuma janela abre até um descanso.');
+  await shootCutting(t.p, 'linha-sem-usos', width, scheme, row);
+  await cuttingBardDies(t);
+  await expect(row).toContainText('Brisa morreu: os ajustes não mudam.');
+  await shootCutting(t.p, 'linha-morto', width, scheme, row);
+}
+
 async function shoots(t: BardTable, width: number, scheme: Scheme): Promise<void> {
   const view = shotViewport(width);
   await t.m.setViewportSize(view);
@@ -97,6 +127,9 @@ async function shoots(t: BardTable, width: number, scheme: Scheme): Promise<void
   const tab = await openActionTab(t.p, 'Bardo');
   await shootCutting(t.p, 'linha-na-vez', width, scheme, tab);
   await combatRPC(t.m, 'EndTurn', { campaignId: t.campaignId, encounterId: t.encounterId, expectedCombatantId: t.id('Brisa'), discardPendingDamage: true });
+  if (shotsPhase === 'depois' && width !== 768) {
+    await shootUnavailable(t, width, scheme);
+  }
 }
 
 if (shotsAsked) {

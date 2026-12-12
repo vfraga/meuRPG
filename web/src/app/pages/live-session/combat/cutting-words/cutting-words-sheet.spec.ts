@@ -69,6 +69,19 @@ describe('CuttingWordsSheet', () => {
     expect(el.querySelector('[role="alert"]')!.textContent!.trim()).toBe('');
   });
 
+  it('brings the status into the panel view when it changes, and not when it first draws', () => {
+    setup();
+    const scroll = vi.mocked(Element.prototype.scrollIntoView);
+    scroll.mockClear();
+    fixture.detectChanges();
+    expect(scroll).not.toHaveBeenCalled();
+    radios()[0].click();
+    fixture.detectChanges();
+    expect(status()).toBe('Salvando...');
+    expect(scroll).toHaveBeenCalledWith({ block: 'nearest' });
+    expect(scroll.mock.contexts.at(-1)).toBe(el.querySelector('.cw__status'));
+  });
+
   it('is busy with "Salvando..." until the answer, then says it saved', async () => {
     setup();
     radios()[0].click();

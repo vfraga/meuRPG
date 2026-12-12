@@ -136,26 +136,33 @@ test('na vez dela, a coluna de ações fica sob a barra da vez, sem se sobrepor 
   }
 });
 
-test('em tela baixa, o painel de ajustes mostra ao menos duas opções inteiras, a nota e o estado à vista, em 1280x560', { tag: ['@PM-04'] }, async ({ browser }) => {
+test('em tela baixa, o painel de ajustes abre sob a linha, sem cobri-la, com o cabeçalho fixo e o resto rolando dentro, em 1280x560', { tag: ['@PM-04'] }, async ({ browser }) => {
   test.setTimeout(240_000);
   const t = await bardTable(browser);
   try {
-    await showRow(t.p, 1280, 560);
+    const row = await showRow(t.p, 1280, 560);
     await t.p.getByRole('button', { name: 'Ajustes de Palavras de Interrupção' }).click();
     const panel = t.p.getByRole('dialog', { name: 'Palavras de Interrupção' });
     await expect(panel).toBeVisible();
-    const options = panel.getByRole('radio');
-    await expect(options).toHaveCount(3);
+    const rowBox = await boxOf(row);
     const panelBox = await boxOf(panel);
-    const insides: boolean[] = [];
-    for (let i = 0; i < 3; i++) {
-      const box = await boxOf(options.nth(i).locator('xpath=ancestor::label'));
-      insides.push(box.y >= panelBox.y && box.y + box.height <= Math.min(panelBox.y + panelBox.height, 560));
+    expect(panelBox.y, 'the panel starts at or under the row bottom, not over its sentence').toBeGreaterThanOrEqual(rowBox.y + rowBox.height);
+    expect(rowBox.y, 'the row starts inside the viewport').toBeGreaterThanOrEqual(0);
+    expect(rowBox.y + rowBox.height, 'the row ends inside the viewport').toBeLessThanOrEqual(560);
+    expect(panelBox.y + panelBox.height, 'the panel ends inside the viewport').toBeLessThanOrEqual(560);
+    await expect(row).toBeInViewport({ ratio: 1 });
+    await expect(panel.getByRole('button', { name: 'Fechar' })).toBeInViewport({ ratio: 1 });
+    // The header stays where it is while the body scrolls: the selected option and the status are reachable inside the panel.
+    const titleBefore = await boxOf(panel.getByRole('heading', { name: 'Palavras de Interrupção' }));
+    for (const target of [panel.getByRole('radio', { checked: true }).locator('xpath=ancestor::label'), panel.getByRole('status')]) {
+      await target.evaluate((el) => el.scrollIntoView({ block: 'nearest' }));
+      const box = await boxOf(target);
+      const inner = await boxOf(panel);
+      expect(box.y, 'the target starts inside the panel').toBeGreaterThanOrEqual(inner.y);
+      expect(box.y + box.height, 'the target ends inside the panel and the viewport').toBeLessThanOrEqual(Math.min(inner.y + inner.height, 560));
     }
-    const whole = insides.filter(Boolean).length;
-    expect(whole, 'at least two options are whole in the panel and the viewport').toBeGreaterThanOrEqual(2);
-    await expect(panel.getByText('Vale só para este combate.')).toBeInViewport({ ratio: 1 });
-    await expect(panel.getByRole('status')).toBeInViewport();
+    const titleAfter = await boxOf(panel.getByRole('heading', { name: 'Palavras de Interrupção' }));
+    expect(titleAfter.y, 'the title does not scroll away').toBe(titleBefore.y);
   } finally {
     await t.done();
   }
