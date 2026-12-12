@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { test } from './diagnostics';
 
+import { passTurnsToAndWait } from './combat-support';
 import { bardTable } from './cutting-words-support';
 import { viewportOf } from './recharge-support';
 
@@ -26,8 +27,8 @@ function rowOf(page: Page): Locator {
   return page.locator('app-cutting-words-row:has(app-action-row)');
 }
 
-async function showRow(page: Page, width: number): Promise<Locator> {
-  await page.setViewportSize(viewportOf(width));
+async function showRow(page: Page, width: number, height?: number): Promise<Locator> {
+  await page.setViewportSize(height ? { width, height } : viewportOf(width));
   await expect(page.getByText('Sua reação: Disponível.').first()).toBeVisible();
   return rowOf(page);
 }
@@ -97,15 +98,39 @@ for (const width of [768, 1280]) {
   });
 }
 
-test('fora da vez, a coluna de ações cola sob a barra do app, sem vão acima das abas, em 1280', { tag: ['@PM-04'] }, async ({ browser }) => {
+const SIZES = [
+  { width: 1280, height: 800 },
+  { width: 1024, height: 768 },
+];
+
+for (const { width, height } of SIZES) {
+  test(`fora da vez, a coluna de ações cola sob a barra do app, sem vão acima das abas, em ${width}`, { tag: ['@PM-04'] }, async ({ browser }) => {
+    test.setTimeout(240_000);
+    const t = await bardTable(browser);
+    try {
+      await showRow(t.p, width, height);
+      // Off turn no bar sticks above the rail: scrolled down, it sticks under the app bar, with no empty room above its tabs.
+      await t.p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      const rail = await boxOf(t.p.getByRole('complementary', { name: 'Ações' }));
+      expect(rail.y, 'the rail starts under the app bar, not far below it').toBeLessThanOrEqual(96);
+    } finally {
+      await t.done();
+    }
+  });
+}
+
+test('na vez dela, a coluna de ações fica sob a barra da vez, sem se sobrepor a ela, em 1280', { tag: ['@PM-04'] }, async ({ browser }) => {
   test.setTimeout(240_000);
   const t = await bardTable(browser);
   try {
     await showRow(t.p, 1280);
-    // Off turn no bar sticks above the rail: scrolled down, it sticks under the app bar, with no empty room above its tabs.
-    await t.p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await passTurnsToAndWait(t.m, t.campaignId, 'Brisa', t.p);
+    const bar = t.p.locator('app-turn-panel .banner');
+    await expect(bar).toBeVisible();
+    await t.p.evaluate(() => window.scrollTo(0, 300));
+    const barBox = await boxOf(bar);
     const rail = await boxOf(t.p.getByRole('complementary', { name: 'Ações' }));
-    expect(rail.y, 'the rail starts under the app bar, not far below it').toBeLessThanOrEqual(96);
+    expect(rail.y, 'the rail starts under the sticky turn bar, with no overlap').toBeGreaterThanOrEqual(barBox.y + barBox.height - 1);
   } finally {
     await t.done();
   }

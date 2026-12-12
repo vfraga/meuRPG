@@ -9,7 +9,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 )
 
-// The bard's switch "Também nas jogadas de aliados" lasts for the combat: it goes off when the combat ends and when the bard leaves
+// The bard's switch "Também nas jogadas de aliados" lasts while the combat holds the bard: it goes off when the combat ends and when the bard leaves
 // it, and "Perguntar" stays.
 
 // brisaSettings reads Brisa's stored sheet: the switch, "Perguntar" and the revision.

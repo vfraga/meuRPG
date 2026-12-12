@@ -41,6 +41,8 @@ export class EditorCuttingWords {
     try {
       const revision = await this.host.client.change(s.campaignId, s.characterId, { allies: on });
       // Held+1: only this write happened, so the next save must send it. Anything higher is a foreign write: keep ours.
+      // The API returns only a revision, so a foreign write landing at exactly held+1 while this call changes nothing
+      // cannot be told from this editor's own write: it is read as ours.
       this.host.state.update((cur) =>
         cur.status === 'ready' && (revision === cur.revision + 1 || revision === cur.revision)
           ? { ...cur, revision }
