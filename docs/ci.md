@@ -359,7 +359,7 @@ Two scans look for known vulnerabilities, and they answer different questions.
 
 A finding is fixed by a dependency bump. When the parent pins the package exactly, or the parent's range has no fixed version, `overrides` in `web/package.json` or `e2e/lint/package.json` force a fixed one (the ones there now are listed below); remove an override once the parent ships the fix, and regenerate the lockfile with `npm install`, never by hand. An override that crosses a major version is kept only while lint, format, depcruise, tests and the build still pass with it. Only a finding with no installable fix goes in `osv-scanner.toml`, with its `id`, a `reason` and an `ignoreUntil` date, so the finding returns for a decision when the date passes. Nothing is accepted today.
 
-`web/package.json` overrides: `vite` under `@angular/build`; `@modelcontextprotocol/sdk` and `zod` under `@angular/cli`; `minimatch` `^11.0.1` under `eslint`, `@eslint/config-array`, `@typescript-eslint/typescript-estree`, `glob`, `ignore-walk` and `@tufjs/models`; `glob` `^14.0.2` under `@npmcli/package-json` and `cacache`; `tar` `^8.0.2` under `node-gyp` and `pacote`.
+`web/package.json` overrides: `vite` under `@angular/build`; `@modelcontextprotocol/sdk` and `zod` under `@angular/cli`; `minimatch` `^11.0.1` under `eslint`, `@eslint/config-array`, `@typescript-eslint/typescript-estree`, `glob`, `ignore-walk` and `@tufjs/models`; `glob` `^14.0.2` under `@npmcli/package-json` and `cacache`; `tar` `^8.0.2` under `node-gyp` and `pacote`; `css-what` `^8.1.0` under `beasties`.
 
 `e2e/lint/package.json` overrides: `minimatch` `^11.0.1` under `eslint`, `@eslint/config-array` and `@typescript-eslint/typescript-estree`.
 

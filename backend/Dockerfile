@@ -14,7 +14,7 @@
 # image; a digest cannot. Refresh them with:
 #   docker buildx imagetools inspect <image:tag> --format '{{.Manifest.Digest}}'
 # The Node major (22) must match .node-version, and the Go version
-# (1.27.4) must match backend/go.mod: CI tests on the versions in those two
+# (1.27.5) must match backend/go.mod: CI tests on the versions in those two
 # files and ships what is pinned here. The `# syntax` line above is pinned
 # by digest too, so the build does not depend on a moving frontend image.
 
@@ -34,7 +34,7 @@ COPY web/ .
 RUN npm run build
 
 # ---- build stage: compile static binaries -----------------------------------
-FROM golang:1.27.4-trixie@sha256:b54b2639de8c1bfe538ec5ffc45f29b1932235ac5f6d63c059853646677112d9 AS build
+FROM golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c AS build
 
 WORKDIR /src
 
