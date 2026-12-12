@@ -1225,18 +1225,20 @@ async function raceAfterApply(m: Page, proof: RaceProof): Promise<void> {
     const out = await m.evaluate(async (tags) => {
       type Axe = { run: (c: Document, o: unknown) => Promise<{ violations: { id: string; impact: string | null; nodes: { target: unknown[] }[] }[] }> };
       const axe = (window as unknown as { axe: Axe }).axe;
-      const button = document.querySelector('app-npc-card app-roll-picker button.pick__main')!;
-      const marks = { start: performance.now(), flip: -1, end: -1, busyAtStart: button.getAttribute('aria-disabled') };
+      const card = document.querySelector('app-npc-card')!;
+      const busyNow = () => card.querySelectorAll('app-roll-picker button[aria-disabled="true"]').length;
+      const marks = { start: performance.now(), flip: -1, end: -1, busyAtStart: busyNow(), busyAtEnd: -1 };
       const watcher = new MutationObserver(() => {
-        if (marks.flip < 0 && button.getAttribute('aria-disabled') !== 'true') {
+        if (marks.flip < 0 && busyNow() === 0) {
           marks.flip = performance.now();
         }
       });
-      watcher.observe(button, { attributes: true, attributeFilter: ['aria-disabled'] });
+      watcher.observe(card, { attributes: true, childList: true, subtree: true });
       const running = axe.run(document, { runOnly: { type: 'tag', values: tags } });
       await fetch('/__release');
       const results = await running;
       marks.end = performance.now();
+      marks.busyAtEnd = busyNow();
       watcher.disconnect();
       const serious = results.violations
         .filter((v) => v.impact === 'serious' || v.impact === 'critical')
@@ -1244,9 +1246,10 @@ async function raceAfterApply(m: Page, proof: RaceProof): Promise<void> {
       return { marks, serious };
     }, wcag);
     // The flip happened inside the run: after it started, before it ended.
-    expect(out.marks.busyAtStart).toBe('true');
-    expect(out.marks.flip).toBeGreaterThan(out.marks.start);
-    expect(out.marks.flip).toBeLessThan(out.marks.end);
+    const seen = JSON.stringify(out.marks);
+    expect(out.marks.busyAtStart, seen).toBe(1);
+    expect(out.marks.flip, seen).toBeGreaterThan(out.marks.start);
+    expect(out.marks.flip, seen).toBeLessThan(out.marks.end);
     expect(out.serious).toEqual([]);
     return;
   }
