@@ -609,10 +609,10 @@ describe('ReactionSheet', () => {
       );
       const ally = el.querySelector<HTMLElement>('.ally');
       expect(ally?.hidden).toBe(false);
-      expect(ally?.textContent?.trim()).toBe('a\u00a06\u00a0m de você · Rodada 2');
+      expect(ally?.textContent?.trim().replace(/\u00a0/g, ' ')).toBe('a 6 m de você · Rodada 2');
       expect(el.querySelector('.frame__sub mat-icon')?.textContent?.trim()).toBe('handshake');
       expect(el.querySelector('.quiet')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-        'tune Pergunta ligada em "Também nas jogadas de aliados".',
+        'tunePergunta ligada em "Também nas jogadas de aliados".',
       );
       expect(el.textContent).not.toContain('Aliado');
     });

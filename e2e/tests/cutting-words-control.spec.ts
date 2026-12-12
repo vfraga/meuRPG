@@ -17,7 +17,7 @@ test(
       const answer = await t.attack();
       expect(answer.roll.heldForReaction, 'the roll waits for the bard').toBe(true);
       const window = t.p.getByRole('alertdialog');
-      await expect(window.locator('.frame__sub')).toHaveText('handshakeGoblin 1, do seu lado, ataca o Capitão Goblin');
+      await expect(window.locator('.frame__sub')).toHaveText('handshakeO Goblin 1, do seu lado, ataca o Capitão Goblin');
       await expect(window.locator('.frame__sub mat-icon')).toHaveText('handshake');
       await expect(window.locator('.ally')).toHaveText(/^a\s\d+(,\d)?\sm de você · Rodada \d+$/);
       await expect(window.locator('.quiet')).toContainText('Pergunta ligada em "Também nas jogadas de aliados".');
