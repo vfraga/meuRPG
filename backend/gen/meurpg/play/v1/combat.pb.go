@@ -7826,7 +7826,7 @@ type CombatantCuttingWords struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Which rolls the bard is asked about. Never unspecified.
 	Ask v11.CuttingWordsAsk `protobuf:"varint,1,opt,name=ask,proto3,enum=meurpg.characters.v1.CuttingWordsAsk" json:"ask,omitempty"`
-	// The switch "Também nas jogadas de aliados": a roll of the bard's own side opens the window too. It goes off when a combat ends.
+	// The switch "Também nas jogadas de aliados": a roll of the bard's own side opens the window too. It goes off when a combat that held the bard ends or the bard leaves it.
 	Allies bool `protobuf:"varint,2,opt,name=allies,proto3" json:"allies,omitempty"`
 	// The uses of Bardic Inspiration the bard has left; 0 for a dead bard.
 	UsesLeft      int32 `protobuf:"varint,3,opt,name=uses_left,json=usesLeft,proto3" json:"uses_left,omitempty"`
