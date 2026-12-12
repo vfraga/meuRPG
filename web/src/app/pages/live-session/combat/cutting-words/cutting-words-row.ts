@@ -10,6 +10,7 @@ import {
   inject,
   input,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
@@ -114,6 +115,12 @@ export class CuttingWordsRow {
 
   constructor() {
     effect(() => this.control.sync());
+    // Three copies of the row exist, one shown: a hidden one saw the user's own change as the master's.
+    effect(() => {
+      if (this.show()) {
+        untracked(() => this.control.rebase());
+      }
+    });
     inject(DestroyRef).onDestroy(() => this.closeSheet?.());
   }
 

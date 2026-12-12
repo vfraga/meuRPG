@@ -316,22 +316,30 @@ export class LiveSessionLoader {
     }
   }
 
-  /** A read of the combat that begins now, for the page that needs the server's value after a call of its own: it answers once
-   * a read that began after the ask has been applied (a read an event or an answer overtook is asked again, a bounded number of
-   * times), or when the read failed. */
-  async rereadCombat(): Promise<void> {
+  /** A read of the combat that begins now, for the page that needs the server's value after a call of its own. It answers `true`
+   * once a read that began after the ask has been applied (a read that something replaced the copy under is asked again, a bounded
+   * number of times, as `loadCombat` does), and `false` when none was: the read failed, the page changed or the attempts ran out. */
+  async rereadCombat(): Promise<boolean> {
     const generation = this.generation;
     for (let attempt = 0; attempt <= COMBAT_REREADS; attempt++) {
-      const ticket = this.parts.combat.beginRead();
+      const { combat } = this.parts;
+      const ticket = combat.beginRead();
       try {
         const encounter = await this.services.combatApi.turn.get(this.state.campaignId());
-        if (generation !== this.generation || this.parts.combat.applyRead(ticket, encounter)) {
-          return;
+        if (generation !== this.generation) {
+          return false;
+        }
+        if (combat.applyRead(ticket, encounter)) {
+          return true;
+        }
+        if (!combat.changedSince(ticket)) {
+          return false;
         }
       } catch {
-        return;
+        return false;
       }
     }
+    return false;
   }
 
   /** The session's combat, as this person may see it (best effort: the

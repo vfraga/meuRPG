@@ -220,9 +220,9 @@ export class LiveSession {
       .pipe(takeUntilDestroyed())
       .subscribe((params) => this.state.openPuzzle.set(params.get('puzzle')));
     const reread = inject(CombatReread);
-    reread.plug(() => this.loader.rereadCombat());
+    const unplug = reread.plug(() => this.loader.rereadCombat());
     this.services.destroyRef.onDestroy(() => {
-      reread.plug(null);
+      unplug();
       this.parts.toasts.clear();
       this.events.dispose();
       this.loader.dispose();

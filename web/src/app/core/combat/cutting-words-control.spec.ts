@@ -21,6 +21,8 @@ function setup(ask = CuttingWordsAsk.ONLY_ATTACKS, allies = false) {
   /** What the combat says when it is read after the last call (the next one is taken; none: the server holds what the calls sent). */
   const reads: Partial<{ ask: CuttingWordsAsk; allies: boolean }>[] = [];
   let rereads = 0;
+  /** What the page's read answers: applied, not applied or failed. */
+  const read = { result: 'applied' as 'applied' | 'dropped' | 'throws' };
   const control = new CuttingWordsControl(
     () => source(),
     (change) => {
@@ -38,9 +40,15 @@ function setup(ask = CuttingWordsAsk.ONLY_ATTACKS, allies = false) {
     () => open(),
     () => {
       rereads++;
+      if (read.result === 'throws') {
+        return Promise.reject(new Error('read failed'));
+      }
+      if (read.result === 'dropped') {
+        return Promise.resolve(false);
+      }
       const next = reads.shift() ?? Object.assign({}, ...taken);
       source.update((s) => create(CombatantCuttingWordsSchema, { ...s!, ...next }));
-      return Promise.resolve();
+      return Promise.resolve(true);
     },
   );
   control.sync();
@@ -55,6 +63,7 @@ function setup(ask = CuttingWordsAsk.ONLY_ATTACKS, allies = false) {
     serverSays,
     answer: () => finishes[finishes.length - 1],
     reads,
+    read,
     rereads: () => rereads,
     finishes,
   };
@@ -310,4 +319,37 @@ describe('CuttingWordsControl', () => {
     expect(control.allies()).toBe(false);
     expect(control.masterNote()).toBe('');
   });
+
+  describe.each([['dropped'], ['throws']] as const)(
+    'when the read after the calls is %s',
+    (result) => {
+      it('keeps the values the user sent, says no master change and is idle', async () => {
+        const { control, serverSays, read, answer } = setup();
+        read.result = result;
+        const done = control.change({ ask: CuttingWordsAsk.ALL });
+        answer().resolve();
+        await done;
+        control.sync();
+        expect(control.busy()).toBe(false);
+        expect(control.ask()).toBe(CuttingWordsAsk.ALL);
+        expect(control.masterNote()).toBe('');
+        expect(control.error()).toBe('');
+        expect(control.status()).toBe('Salvo. Vale a partir da próxima jogada.');
+        serverSays({ ask: CuttingWordsAsk.ALL });
+        expect(control.masterNote()).toBe('');
+        expect(control.ask()).toBe(CuttingWordsAsk.ALL);
+      });
+
+      it('compares the next snapshot that differs from what is shown as the master change', async () => {
+        const { control, serverSays, read, answer } = setup();
+        read.result = result;
+        const done = control.change({ ask: CuttingWordsAsk.ALL });
+        answer().resolve();
+        await done;
+        serverSays({ ask: CuttingWordsAsk.NEVER });
+        expect(control.ask()).toBe(CuttingWordsAsk.NEVER);
+        expect(control.masterNote()).toContain('O mestre mudou');
+      });
+    },
+  );
 });

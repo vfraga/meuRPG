@@ -1,19 +1,25 @@
 import { Injectable } from '@angular/core';
 
 /**
- * Asks the page for a read of the combat that begins now, and answers when that read has been applied (or failed). The session
- * page plugs its loader in; with no page (a spec, a screen without one) it answers at once.
+ * Asks the page for a read of the combat that begins now, and answers whether a read that began after the ask was applied. The
+ * session page plugs its loader in; with no page (a spec, a screen without one) it answers `true` at once: the copy the screen has
+ * is all there is.
  */
 @Injectable({ providedIn: 'root' })
 export class CombatReread {
-  private reader: (() => Promise<void>) | null = null;
+  private reader: (() => Promise<boolean>) | null = null;
 
-  /** The page's reader; `null` unplugs it. */
-  plug(reader: (() => Promise<void>) | null): void {
+  /** The page's reader; the function it returns unplugs it, and only it (a later page's reader stays). */
+  plug(reader: () => Promise<boolean>): () => void {
     this.reader = reader;
+    return () => {
+      if (this.reader === reader) {
+        this.reader = null;
+      }
+    };
   }
 
-  run(): Promise<void> {
-    return this.reader ? this.reader() : Promise.resolve();
+  run(): Promise<boolean> {
+    return this.reader ? this.reader() : Promise.resolve(true);
   }
 }
