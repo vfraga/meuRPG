@@ -316,9 +316,22 @@ export class LiveSessionLoader {
     }
   }
 
-  /** A read of the combat that begins now, for the page that needs the server's value after a call of its own. */
-  rereadCombat(): Promise<void> {
-    return this.loadCombat(this.generation);
+  /** A read of the combat that begins now, for the page that needs the server's value after a call of its own: it answers once
+   * a read that began after the ask has been applied (a read an event or an answer overtook is asked again, a bounded number of
+   * times), or when the read failed. */
+  async rereadCombat(): Promise<void> {
+    const generation = this.generation;
+    for (let attempt = 0; attempt <= COMBAT_REREADS; attempt++) {
+      const ticket = this.parts.combat.beginRead();
+      try {
+        const encounter = await this.services.combatApi.turn.get(this.state.campaignId());
+        if (generation !== this.generation || this.parts.combat.applyRead(ticket, encounter)) {
+          return;
+        }
+      } catch {
+        return;
+      }
+    }
   }
 
   /** The session's combat, as this person may see it (best effort: the

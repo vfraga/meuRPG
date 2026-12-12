@@ -46,6 +46,10 @@ export class CuttingWordsControl {
   private pending: Mine | null = null;
   /** The calls and the read after them are running. */
   private running: Promise<void> | null = null;
+  /** The calls and the read after them are over: the next `sync` takes the snapshot as the truth. */
+  private adopting = false;
+  /** Goes up when the calls end, so that `sync` runs again even when the snapshot says what the control already read. */
+  private readonly settled = signal(0);
 
   /** The refusal, worded with the real value the control went back to; empty when there is none. */
   readonly error = signal('');
@@ -126,8 +130,11 @@ export class CuttingWordsControl {
         // The snapshot the screen has is the best there is.
       }
     } while (this.pending);
-    this.adopt();
+    // The page's copy of the combat is applied, but the value the control reads reaches it with the next change detection:
+    // `sync` takes the snapshot then (`settled` asks for it).
+    this.adopting = true;
     this.running = null;
+    this.settled.update((n) => n + 1);
   }
 
   /** A refusal: the settings go back to the combatant's latest value, the calls waiting are dropped. */
@@ -143,20 +150,6 @@ export class CuttingWordsControl {
     this.error.set(refusal(asked, { ask: this.ask(), allies: this.allies() }));
   }
 
-  /** The combat was read after the last call: its value is the truth. */
-  private adopt(): void {
-    const now = this.read();
-    untracked(() => {
-      if (this.compare(now, (k) => this.sent[k])) {
-        this.masterNote.set(masterChangedNote(now.ask, now.allies));
-        this.savedFlag.set(false);
-      }
-      this.mine.set({});
-      delete this.sent.ask;
-      delete this.sent.allies;
-    });
-  }
-
   /** Whether a setting of `now` differs from what the control expected: the user's last sent value, else the last snapshot. */
   private compare(now: Settings, sent: (k: Key) => unknown): boolean {
     const prev = this.last;
@@ -168,16 +161,26 @@ export class CuttingWordsControl {
   }
 
   /** Reads the combatant's value again: a change the user did not make is the master's, said in place. Call it whenever the
-   * combatant's value may have changed. While the calls and the read after them run it does nothing: that read says it. */
+   * combatant's value may have changed (and after the calls end: it reads `settled`). While the calls and the read after them run
+   * it does nothing; the first call after them takes the snapshot as the truth: what it says that the user did not send last is the
+   * master's change. */
   sync(): void {
+    this.settled();
     const now = this.read();
     untracked(() => {
       if (this.running) {
         return;
       }
-      if (this.compare(now, () => undefined)) {
+      const adopting = this.adopting;
+      this.adopting = false;
+      if (this.compare(now, (k) => (adopting ? this.sent[k] : undefined))) {
         this.masterNote.set(masterChangedNote(now.ask, now.allies));
         this.savedFlag.set(false);
+      }
+      if (adopting) {
+        this.mine.set({});
+        delete this.sent.ask;
+        delete this.sent.allies;
       }
     });
   }

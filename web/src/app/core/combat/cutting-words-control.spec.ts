@@ -78,6 +78,7 @@ describe('CuttingWordsControl', () => {
     expect(calls).toEqual([{ ask: CuttingWordsAsk.ALL }]);
     answer().resolve();
     await done;
+    control.sync();
     expect(control.busy()).toBe(false);
     expect(control.status()).toBe('Salvo. Vale a partir da próxima jogada.');
   });
@@ -94,6 +95,7 @@ describe('CuttingWordsControl', () => {
     const done = control.change({ allies: true });
     answer().resolve();
     await done;
+    control.sync();
     expect(control.status()).toBe(
       'Salvo. A janela aberta agora fica como abriu: o ajuste vale a partir da próxima jogada.',
     );
@@ -105,6 +107,7 @@ describe('CuttingWordsControl', () => {
     const done = control.change({ allies: true });
     answer().resolve();
     await done;
+    control.sync();
     expect(control.status()).toBe('Com "Nunca", nenhuma janela abre.');
     expect(control.sentence()).toBe('Não pergunta');
   });
@@ -114,6 +117,7 @@ describe('CuttingWordsControl', () => {
     const done = control.change({ ask: CuttingWordsAsk.NEVER });
     answer().reject(new Error('down'));
     await done;
+    control.sync();
     expect(control.ask()).toBe(CuttingWordsAsk.ONLY_ATTACKS);
     expect(control.error()).toBe(
       'Não deu para salvar. O servidor não respondeu, e "Perguntar" voltou a "Só em ataques". Tente de novo.',
@@ -127,6 +131,7 @@ describe('CuttingWordsControl', () => {
     expect(control.allies()).toBe(true);
     answer().reject(new Error('down'));
     await done;
+    control.sync();
     expect(control.allies()).toBe(false);
     expect(control.error()).toBe(
       'Não deu para salvar. O servidor não respondeu, e "Também nas jogadas de aliados" voltou a desligado. Tente de novo.',
@@ -139,6 +144,7 @@ describe('CuttingWordsControl', () => {
     reads.push({ ask: CuttingWordsAsk.ALL });
     answer().resolve();
     await done;
+    control.sync();
     expect(control.masterNote()).toBe('');
     expect(control.ask()).toBe(CuttingWordsAsk.ALL);
   });
@@ -166,6 +172,7 @@ describe('CuttingWordsControl', () => {
     reads.push({ ask: CuttingWordsAsk.ONLY_ATTACKS, allies: true });
     finishes[1].resolve();
     await Promise.all([a, b, c]);
+    control.sync();
     expect(rereads()).toBe(1);
     expect(control.busy()).toBe(false);
     expect(control.masterNote()).toBe('');
@@ -182,7 +189,9 @@ describe('CuttingWordsControl', () => {
     finishes[1].resolve();
     reads.push({ ask: CuttingWordsAsk.ALL }); // the master wrote ALL after the user's last write
     await a;
+    control.sync();
     await b;
+    control.sync();
     expect(control.masterNote()).toContain('O mestre mudou');
     expect(control.ask()).toBe(CuttingWordsAsk.ALL);
   });
@@ -203,7 +212,9 @@ describe('CuttingWordsControl', () => {
     reads.push({ ask: CuttingWordsAsk.NEVER });
     finishes[1].resolve();
     await b;
+    control.sync();
     await c;
+    control.sync();
     watch();
     expect(seen).toEqual(Array(4).fill(CuttingWordsAsk.NEVER));
     expect(control.masterNote()).toBe('');
@@ -216,6 +227,7 @@ describe('CuttingWordsControl', () => {
     answer().resolve();
     serverSays({ ask: CuttingWordsAsk.NEVER }); // before the read has been applied
     await done;
+    control.sync();
     expect(control.ask()).toBe(CuttingWordsAsk.ALL);
     expect(control.masterNote()).toBe('');
   });
@@ -225,6 +237,7 @@ describe('CuttingWordsControl', () => {
     const done = control.change({ ask: CuttingWordsAsk.ALL });
     answer().resolve();
     await done;
+    control.sync();
     serverSays({ ask: CuttingWordsAsk.NEVER });
     expect(control.ask()).toBe(CuttingWordsAsk.NEVER);
     expect(control.masterNote()).toContain('O mestre mudou');
@@ -237,7 +250,9 @@ describe('CuttingWordsControl', () => {
     serverSays({ ask: CuttingWordsAsk.ONLY_ATTACKS });
     finishes[0].reject(new Error('down'));
     await a;
+    control.sync();
     await b;
+    control.sync();
     expect(calls.length).toBe(1);
     expect(control.ask()).toBe(CuttingWordsAsk.ONLY_ATTACKS);
     expect(control.error()).toContain('voltou a "Só em ataques"');
@@ -251,6 +266,7 @@ describe('CuttingWordsControl', () => {
     reads.push({ ask: CuttingWordsAsk.NEVER });
     answer().reject(new Error('down'));
     await done;
+    control.sync();
     expect(control.ask()).toBe(CuttingWordsAsk.NEVER);
     expect(control.masterNote()).toContain('O mestre mudou');
   });
@@ -261,6 +277,7 @@ describe('CuttingWordsControl', () => {
     reads.push({ ask: CuttingWordsAsk.NEVER, allies: true });
     answer().resolve();
     await done;
+    control.sync();
     expect(control.ask()).toBe(CuttingWordsAsk.NEVER);
     expect(control.masterNote()).toContain('O mestre mudou');
   });
@@ -270,6 +287,7 @@ describe('CuttingWordsControl', () => {
     const done = control.change({ ask: CuttingWordsAsk.ALL });
     answer().resolve();
     await done;
+    control.sync();
     serverSays({ ask: CuttingWordsAsk.ALL });
     expect(control.masterNote()).toBe('');
     serverSays({ ask: CuttingWordsAsk.NEVER });
@@ -285,7 +303,9 @@ describe('CuttingWordsControl', () => {
     reads.push({ ask: CuttingWordsAsk.ALL });
     finishes[1].reject(new Error('down'));
     await first;
+    control.sync();
     await second;
+    control.sync();
     expect(control.ask()).toBe(CuttingWordsAsk.ALL);
     expect(control.allies()).toBe(false);
     expect(control.masterNote()).toBe('');
