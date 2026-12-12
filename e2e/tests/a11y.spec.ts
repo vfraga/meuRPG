@@ -122,7 +122,7 @@ import {
   lockAndMilestone,
   skillTraitRaceBody,
 } from './table-sheet-support';
-import { bardTable, setCuttingWords, type BardTable } from './cutting-words-support';
+import { bardTable, passWindow, setCuttingWords, type BardTable } from './cutting-words-support';
 import { masterLog, openCombatPanel, openMap, openOrderRow, openTurn } from './combat-layout';
 import { waitForEncounterRevision } from './revision-support';
 import { fireReadied, freezeLiveUpdates, heldSpell, longReactor, masterQueue, mapSquares, moveWindow, pickFireballPoint, placeFireball, readyMapTable, releaseSheet, releaseTexts, scrollToLegend, spellWindow, undoFire } from './ready-map-support';
@@ -18486,8 +18486,7 @@ async function cuttingWindowOpenStates(t: BardTable, scan: (page: Page, screen: 
     await expect(t.p.locator('.cw__status')).toContainText('A janela aberta agora fica como abriu');
   }
   await scan(t.p, 'a janela aberta');
-  await window.getByRole('button', { name: 'Deixar passar' }).click();
-  await expect(window).toHaveCount(0);
+  await passWindow(t.p, window);
   if (!phone) {
     await sheet.getByRole('button', { name: 'Fechar' }).first().click();
     await expect(sheet).toHaveCount(0);
@@ -18529,8 +18528,7 @@ async function cuttingMasterChanges(t: BardTable, scan: (page: Page, screen: str
   await t.m.getByRole('menuitemradio', { name: 'Em ataques, testes e dano' }).click();
   await expect(t.m.getByTestId('order-cutting-words')).toContainText('vale na próxima jogada');
   await scan(t.m, 'a linha do mestre com a janela aberta');
-  await window.getByRole('button', { name: 'Deixar passar' }).click();
-  await expect(window).toHaveCount(0);
+  await passWindow(t.p, window);
 }
 
 /** An enemy rolls against the bard: the window keeps its copy, with the note. */
@@ -18539,8 +18537,7 @@ async function cuttingEnemyWindow(t: BardTable, scan: (page: Page, screen: strin
   const window = t.p.getByRole('alertdialog');
   await expect(window).toContainText('Goblin 2 ataca');
   await scan(t.p, 'a janela da jogada de um inimigo');
-  await window.getByRole('button', { name: 'Deixar passar' }).click();
-  await expect(window).toHaveCount(0);
+  await passWindow(t.p, window);
 }
 
 async function scanCuttingWordsPlayer(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {

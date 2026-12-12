@@ -3,7 +3,7 @@ import { test } from './diagnostics';
 
 import { combatRPC, passTurnsToAndWait } from './combat-support';
 import { openOrderRow } from './combat-layout';
-import { bardTable, setCuttingWords, type BardTable } from './cutting-words-support';
+import { bardTable, passWindow, setCuttingWords, type BardTable } from './cutting-words-support';
 import { SHOT_WIDTHS, shootCutting, shootCuttingAsIs, shotViewport, shotsAsked, shotsPhase } from './cutting-words-shots-support';
 import { openSessionPage } from './live-session-support';
 import { openActionTab } from './support';
@@ -55,8 +55,7 @@ async function shootAndRelease(t: BardTable, screen: string, width: number, sche
   const window = t.p.getByRole('alertdialog');
   await expect(window).toBeVisible();
   await shootCutting(t.p, screen, width, scheme);
-  await window.getByRole('button', { name: 'Deixar passar' }).click();
-  await expect(window).toHaveCount(0);
+  await passWindow(t.p, window);
 }
 
 /** The editor's subsection "Palavras de Interrupção", opened by the master (the sheet is locked once the campaign plays). */
