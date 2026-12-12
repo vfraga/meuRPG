@@ -205,7 +205,12 @@ export class CuttingWordsRow {
       ),
     );
     sheet.changeDetectorRef.detectChanges();
-    this.showWithRow(ref.overlayElement, anchor, () => ref.updatePosition());
+    if (!this.showWithRow(ref.overlayElement, anchor, () => ref.updatePosition())) {
+      // Even the shortest list leaves no room under the row (a short screen): the bottom sheet has the screen's width and bottom.
+      ref.dispose();
+      this.openBottomSheet();
+      return;
+    }
     ref.backdropClick().subscribe(close);
     ref
       .keydownEvents()
@@ -222,9 +227,10 @@ export class CuttingWordsRow {
   /**
    * The row and the whole panel are in view. When the row is under the app bar, or the room under it is less than the panel needs,
    * the row scrolls to just under the bar (`scroll-margin-top`); when the page cannot give more room (a sticky rail), the radio list
-   * takes the room that is left and scrolls inside, so the note and the status are never behind a scroll.
+   * takes the room that is left and scrolls inside, so the note and the status are never behind a scroll. It answers whether the
+   * panel fits then, with its list at the shortest (`MIN_OPTIONS` whole options).
    */
-  private showWithRow(pane: HTMLElement, row: HTMLElement, update: () => void): void {
+  private showWithRow(pane: HTMLElement, row: HTMLElement, update: () => void): boolean {
     // The app bar's height has one source, the token that sizes the bar and sets this row's `scroll-margin-top`.
     const bar = parseFloat(getComputedStyle(row).getPropertyValue('--mr-app-bar-height')) || 0;
     const sheet = pane.firstElementChild as HTMLElement | null;
@@ -243,6 +249,8 @@ export class CuttingWordsRow {
       );
       update();
     }
+    // `scrollHeight`: the pane may cut the sheet to the room it has, and its content then overflows.
+    return (sheet?.scrollHeight ?? 0) <= room();
   }
 
   /** The height that shows the caption and `MIN_OPTIONS` whole options. */

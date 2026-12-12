@@ -204,11 +204,25 @@ describe('CuttingWordsRow', () => {
   it("gives its panel the row's width and anchors it on the row's left edge", () => {
     const el = setup(bard());
     // No layout in the test run: the row says its width.
-    el.getBoundingClientRect = () => ({ width: 368 }) as DOMRect;
+    el.getBoundingClientRect = () => ({ width: 368, top: 0, bottom: 0 }) as DOMRect;
     gear(el).click();
     fixture.detectChanges();
     expect(document.querySelector<HTMLElement>('.cdk-overlay-pane')!.style.width).toBe('368px');
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  });
+
+  it("opens the bottom sheet instead when the panel's note and status do not fit under the row, even with the shortest list", async () => {
+    // No layout in the test run: the sheet says it holds more than the screen has room for.
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(5000);
+    const el = setup(bard());
+    el.getBoundingClientRect = () => ({ width: 368, top: 0, bottom: 0 }) as DOMRect;
+    gear(el).click();
+    fixture.detectChanges();
+    await flush();
+    expect(document.querySelector('.cdk-overlay-pane .cw-panel')).toBeNull();
+    expect(document.querySelector('mat-bottom-sheet-container')).not.toBeNull();
+    expect(gear(el).getAttribute('aria-expanded')).toBe('true');
+    vi.restoreAllMocks();
   });
 
   describe('on a phone', () => {
