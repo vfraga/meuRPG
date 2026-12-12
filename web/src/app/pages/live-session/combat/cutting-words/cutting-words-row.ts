@@ -175,7 +175,13 @@ export class CuttingWordsRow {
         .position()
         .flexibleConnectedTo(anchor)
         .withPositions([
-          { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: PANEL_GAP },
+          {
+            originX: 'end',
+            originY: 'bottom',
+            overlayX: 'end',
+            overlayY: 'top',
+            offsetY: PANEL_GAP,
+          },
         ])
         .withPush(false)
         .withFlexibleDimensions(true)
@@ -225,7 +231,8 @@ export class CuttingWordsRow {
     // The app bar's height has one source, the token that sizes the bar and sets this row's `scroll-margin-top`.
     const bar = parseFloat(getComputedStyle(row).getPropertyValue('--mr-app-bar-height')) || 0;
     const sheet = pane.firstElementChild as HTMLElement | null;
-    const room = () => window.innerHeight - VIEWPORT_MARGIN - row.getBoundingClientRect().bottom - PANEL_GAP;
+    const room = () =>
+      window.innerHeight - VIEWPORT_MARGIN - row.getBoundingClientRect().bottom - PANEL_GAP;
     if (row.getBoundingClientRect().top < bar || (sheet?.offsetHeight ?? 0) > room()) {
       row.scrollIntoView({ block: 'start', behavior: 'instant' });
       update();
