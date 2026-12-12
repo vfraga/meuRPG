@@ -12,7 +12,12 @@ export const ALLIES_SWITCH = 'Também nas jogadas de aliados';
 
 /** The refusal of the allies switch (combat sheet and editor): what was not saved and the value the switch went back to. */
 export function alliesRefusal(before: boolean): string {
-  return `Não deu para salvar. O servidor não respondeu, e "${ALLIES_SWITCH}" voltou a ${before ? 'ligado' : 'desligado'}. Tente de novo.`;
+  return `Não deu para salvar. O servidor não respondeu, e ${alliesBack(before)}. Tente de novo.`;
+}
+
+/** The part of the refusal that names the allies switch and its value. */
+export function alliesBack(before: boolean): string {
+  return `"${ALLIES_SWITCH}" voltou a ${before ? 'ligado' : 'desligado'}`;
 }
 
 /** The three values of "Perguntar": its label (menu, sheet, editor) and the row's sentence. */

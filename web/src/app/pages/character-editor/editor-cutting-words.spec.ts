@@ -24,12 +24,22 @@ function make(change: () => Promise<number>) {
 }
 
 describe('EditorCuttingWords', () => {
-  it('changes the switch at once and keeps the revision of the answer', async () => {
-    const { cw, picks, state } = make(() => Promise.resolve(5));
+  it('keeps the revision it holds when the switch returns more than the next one (another write came in)', async () => {
+    const { cw, picks, state } = make(() => Promise.resolve(6));
+    // The editor holds 4; another write made 5; the switch call returns 6; the next save must still send 4.
     await cw.toggle(true);
     expect(picks.cuttingWordsAllies()).toBe(true);
-    expect((state() as { revision: number }).revision).toBe(5);
+    expect((state() as { revision: number }).revision).toBe(4);
     expect(cw.error()).toBe('');
+  });
+
+  it('takes the revision when the switch returns the next one or the same one', async () => {
+    const next = make(() => Promise.resolve(5));
+    await next.cw.toggle(true);
+    expect((next.state() as { revision: number }).revision).toBe(5);
+    const same = make(() => Promise.resolve(4));
+    await same.cw.toggle(true);
+    expect((same.state() as { revision: number }).revision).toBe(4);
   });
 
   it('puts the switch back and says it in its own words when the server does not answer', async () => {

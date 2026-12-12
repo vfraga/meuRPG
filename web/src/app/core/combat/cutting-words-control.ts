@@ -3,6 +3,7 @@ import { computed, signal, untracked } from '@angular/core';
 import { CuttingWordsAsk } from '../../../gen/meurpg/characters/v1/characters_pb';
 import type { CombatantCuttingWords } from '../../../gen/meurpg/play/v1/combat_pb';
 import {
+  alliesBack,
   alliesRefusal,
   type CuttingWordsChange,
   askLabel,
@@ -42,6 +43,8 @@ export class CuttingWordsControl {
   private last: Settings | null = null;
   /** The latest value of each setting that the server took from the user, until the combat is read after the calls. */
   private readonly sent: Mine = {};
+  /** What the server took from the user in the calls, across drains, until a read of the combat is applied: what a refusal puts back. */
+  private accepted: Mine = {};
   /** The latest value of each setting asked while a call is in the air: the next call. */
   private pending: Mine | null = null;
   /** The calls and the read after them are running. */
@@ -124,6 +127,7 @@ export class CuttingWordsControl {
         try {
           await this.save(batch);
           Object.assign(this.sent, batch);
+          Object.assign(this.accepted, batch);
           this.savedFlag.set(true);
         } catch {
           this.refuse(batch);
@@ -131,6 +135,9 @@ export class CuttingWordsControl {
       }
       this.calling.set(false);
       applied = await this.reread().catch(() => false);
+      if (applied) {
+        this.accepted = {};
+      }
     } while (this.pending);
     if (applied) {
       // The page's copy of the combat is applied, but the value the control reads reaches it with the next change detection:
@@ -146,17 +153,23 @@ export class CuttingWordsControl {
     this.settled.update((n) => n + 1);
   }
 
-  /** A refusal: the settings go back to the combatant's latest value, the calls waiting are dropped. */
+  /** A refusal: each refused setting goes back to what the server holds (the last value it took from the user, else the combat
+   * as read last) and the text names it; the calls waiting are dropped; no "Salvo." stays beside it. */
   private refuse(batch: Mine): void {
     const asked = { ...batch, ...this.pending };
     this.pending = null;
-    this.mine.set(
-      without(
-        this.mine(),
-        KEYS.filter((k) => k in asked),
-      ),
-    );
-    this.error.set(refusal(asked, { ask: this.ask(), allies: this.allies() }));
+    const now = this.read();
+    const back: Settings = {
+      ask: this.accepted.ask ?? now.ask,
+      allies: this.accepted.allies ?? now.allies,
+    };
+    const held: Mine = {};
+    for (const k of KEYS.filter((key) => key in asked)) {
+      Object.assign(held, { [k]: back[k] });
+    }
+    this.mine.update((m) => ({ ...m, ...held }));
+    this.savedFlag.set(false);
+    this.error.set(refusal(asked, back));
   }
 
   /** Whether a setting of `now` differs from what the control expected: the user's last sent value, else the last snapshot. */
@@ -207,18 +220,12 @@ export class CuttingWordsControl {
   }
 }
 
-function without(m: Mine, keys: readonly Key[]): Mine {
-  const rest = { ...m };
-  for (const k of keys) {
-    delete rest[k];
-  }
-  return rest;
-}
-
-/** The danger notice: what was not saved and the real value the control went back to. */
+/** The danger notice: what was not saved and the real value each refused setting went back to. */
 export function refusal(asked: CuttingWordsChange, before: Settings): string {
   if (asked.ask === undefined) {
     return alliesRefusal(before.allies);
   }
-  return `Não deu para salvar. O servidor não respondeu, e "Perguntar" voltou a "${askLabel(before.ask)}". Tente de novo.`;
+  const ask = `"Perguntar" voltou a "${askLabel(before.ask)}"`;
+  const both = asked.allies === undefined ? '' : ` e ${alliesBack(before.allies)}`;
+  return `Não deu para salvar. O servidor não respondeu, e ${ask}${both}. Tente de novo.`;
 }

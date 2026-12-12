@@ -3221,6 +3221,7 @@ interface EditorProbe {
   cuttingWordsOptions: readonly { label: string }[];
   submitting: { submit(): Promise<void> };
   picks: { cuttingWordsAllies: { (): boolean } };
+  saving: { state(): { status: string; message?: string } };
   state: { (): { revision?: number } };
 }
 
@@ -3304,7 +3305,15 @@ describe('CharacterEditor, the bard\'s "Perguntar" setting for Palavras de Inter
     return el.querySelector('.cutting__allies button[role="switch"]') as HTMLButtonElement;
   }
 
-  it('calls SetCuttingWords with only allies at once and keeps the revision in step', async () => {
+  /** The server of the sheet: a save of a revision that is not the current one is refused as the backend does. */
+  function serverAt(current: number): void {
+    fake.updateCharacterFn = (input) =>
+      input.revision === current
+        ? Promise.resolve({ revision: current + 1 })
+        : Promise.reject(new ConnectError('stale', Code.Aborted));
+  }
+
+  it('calls SetCuttingWords with only allies at once', async () => {
     const { fixture, el, cmp } = await render(['feature:cutting-words'], {});
     expect(allies(el).disabled).toBe(false);
     allies(el).click();
@@ -3314,10 +3323,37 @@ describe('CharacterEditor, the bard\'s "Perguntar" setting for Palavras de Inter
       { campaignId: 'camp-1', characterId: 'char-1', change: { allies: true } },
     ]);
     expect(cmp.picks.cuttingWordsAllies()).toBe(true);
-    expect(cmp.state().revision).toBe(9);
     await cmp.submitting.submit();
-    expect(fake.updateCharacterCalls[0].revision).toBe(9);
     expect(fake.updateCharacterCalls[0].full).not.toHaveProperty('cuttingWordsAllies');
+  });
+
+  it('keeps its own revision when another write came in between, so the save shows the conflict', async () => {
+    const { fixture, el, cmp } = await render(['feature:cutting-words'], {});
+    // The editor holds 7; another write made 8; the switch makes 9.
+    serverAt(9);
+    changeFn = () => Promise.resolve(9);
+    allies(el).click();
+    await fixture.whenStable();
+    expect(cmp.state().revision).toBe(7);
+    await cmp.submitting.submit();
+    expect(fake.updateCharacterCalls[0].revision).toBe(7);
+    expect(cmp.saving.state()).toEqual({
+      status: 'error',
+      message: 'A ficha mudou enquanto você editava. Recarregue a página e tente de novo.',
+    });
+  });
+
+  it('takes the revision of the switch when it is the next one, so switch then save works', async () => {
+    const { fixture, el, cmp } = await render(['feature:cutting-words'], {});
+    serverAt(8);
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    changeFn = () => Promise.resolve(8);
+    allies(el).click();
+    await fixture.whenStable();
+    expect(cmp.state().revision).toBe(8);
+    await cmp.submitting.submit();
+    expect(fake.updateCharacterCalls[0].revision).toBe(8);
+    expect(cmp.saving.state().status).not.toBe('error');
   });
 
   it('puts the switch back with a notice when the server refuses', async () => {
