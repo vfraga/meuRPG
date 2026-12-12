@@ -86,13 +86,18 @@ async function shootUnavailable(t: BardTable, width: number, scheme: Scheme): Pr
   await shootCutting(t.p, 'linha-0-pv', width, scheme, row);
   await adjustVitalsRPC(t.m, t.campaignId, t.table.characterId, { hitPointsCurrent: 20 });
   await expect(row).not.toContainText('está a 0 PV');
-  // The reaction is spent on a window (an enemy's roll against her), "Usar" with the roll made in the app.
+  // The reaction is spent on a window (an enemy's roll against her), "Usar" rolls the die and the window says it was used.
   await t.attack('Goblin 2', 'Brisa');
   const window = t.p.getByRole('alertdialog');
   await expect(window).toBeVisible();
   await window.locator('.pair__btn').first().click();
-  await window.getByRole('button', { name: 'Rolar no app' }).click();
+  await expect(window).toContainText('Reação usada');
+  await window.getByRole('button', { name: 'Fechar' }).click();
   await expect(window).toHaveCount(0);
+  // The roll of the die shows in its own dialog: it closes before the row is shot.
+  const dice = t.p.locator('app-roll-overlay');
+  await dice.getByRole('button', { name: 'Fechar' }).click();
+  await expect(dice.locator('.result')).toBeHidden();
   await expect(row).toContainText('Reação usada: nenhuma janela abre até a sua próxima vez.');
   await shootCutting(t.p, 'linha-reacao-usada', width, scheme, row);
   await adjustVitalsRPC(t.m, t.campaignId, t.table.characterId, { resourcesUsed: [{ key: 'bardic_inspiration', used: 3 }] });
