@@ -288,18 +288,34 @@ app-spell-help {
 }
 
 // A row with a settings button has two columns, the text and the button: the words run up to it, with no empty column between.
+// The text's lines are the grid's own rows (`display: contents`), so the sentence and the button share one row, the line centred on
+// the button; what follows the sentence (the reason) goes under both.
 :host(.row--settings) {
   grid-template-columns: minmax(0, 1fr) 44px;
+  row-gap: 2px;
 
   .row__text {
+    display: contents;
+  }
+
+  .row__text > * {
+    grid-column: 1 / -1;
+  }
+
+  .row__text > .row__sentence {
     grid-column: 1;
+    order: 1;
+  }
+
+  .row__text > .row__sentence ~ * {
+    order: 3;
   }
 }
 
 // The settings button: a Material outlined button, 44 x 44, at the right end of the row (dashed through `mr-button--off` when it cannot change).
 .row__gear.mat-mdc-button-base {
   grid-column: 2;
-  grid-row: 1;
+  order: 2;
   justify-self: end;
   box-sizing: border-box;
   width: 44px;

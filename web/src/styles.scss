@@ -191,6 +191,12 @@ html {
     --mr-gutter: var(--mr-space-8);
   }
 
+  // The sticky app bar's height: 56px on a phone, 64px from a tablet up. Its min-height and what scrolls a row below it read this.
+  --mr-app-bar-height: 56px;
+  @media (min-width: 768px) {
+    --mr-app-bar-height: 64px;
+  }
+
   // Material's system tokens, with its colours and corners pointed at ours,
   // so every Material component (buttons, fields, the stepper, menus,
   // dialogs) speaks the same palette. The overrides go in the same call so

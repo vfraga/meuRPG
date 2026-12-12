@@ -10,8 +10,12 @@
   border-radius: var(--mr-radius-lg);
   background: var(--mr-surface);
   color: var(--mr-ink);
-  // With little room under the button the panel shrinks and scrolls inside, never flips over the rail.
-  max-height: 100%;
+}
+
+// With little room under the row (a sticky rail cannot scroll for more) the row's code names the room the radio list may take (`--cw-list-max`):
+// the list scrolls inside, the note and the status stay in view.
+:host(.cw-panel) .cw__group {
+  max-height: var(--cw-list-max, none);
   overflow-y: auto;
 }
 

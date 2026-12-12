@@ -117,6 +117,7 @@ Sizes the shared classes fix (the rest belong to their component):
 | --- | --- |
 | `--mr-space-1` to `-6` | 4, 8, 12, 16, 20, 24 px (`-1`, `-2`, `-3`, `-4`, `-5`, `-6`) |
 | `--mr-space-8` | 48 px |
+| `--mr-app-bar-height` | the sticky app bar's height: 56 px, 64 px from 768 px; the bar's `min-height` and what scrolls a row below the bar read it |
 | `--mr-gutter` | the page's side margin: `--mr-space-4` (16 px), `--mr-space-8` (48 px) from 768 px |
 | `--mr-radius-sm` | 8 px: buttons, fields, Material extra-small and small corners |
 | `--mr-radius-md` | 10 px: notices |
