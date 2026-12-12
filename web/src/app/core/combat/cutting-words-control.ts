@@ -48,7 +48,7 @@ export class CuttingWordsControl {
   private running: Promise<void> | null = null;
   /** The calls and the read after them are over: the next `sync` takes the snapshot as the truth. */
   private adopting = false;
-  /** The last read did not come: the snapshot the screen had then (it says nothing about the server), until another one arrives. */
+  /** No read came after the calls: the snapshot the screen had before them says nothing about the server; the next one that is not it is compared. */
   private unconfirmed: { readonly snapshot: CombatantCuttingWords | undefined } | null = null;
   /** Goes up when the calls end, so that `sync` runs again even when the snapshot says what the control already read. */
   private readonly settled = signal(0);
@@ -113,6 +113,8 @@ export class CuttingWordsControl {
 
   private async drain(): Promise<void> {
     let applied: boolean;
+    // The snapshot the screen had before the calls: one that arrives while they run is compared when they end.
+    const before = this.source();
     this.unconfirmed = null;
     do {
       this.calling.set(true);
@@ -137,7 +139,7 @@ export class CuttingWordsControl {
     } else {
       // No read came: the user's values stay as shown, the snapshot the screen has is not the server's word, and the next one
       // that differs from what is shown is compared as any other (`sync`).
-      this.unconfirmed = { snapshot: this.source() };
+      this.unconfirmed = { snapshot: before };
       this.last = { ask: this.ask(), allies: this.allies() };
     }
     this.running = null;
