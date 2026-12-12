@@ -35,7 +35,7 @@ export async function shootCutting(page: Page, screen: string, width: number, sc
 }
 
 /** Saves the viewport as it is (no scrolling): what the person sees the moment a panel has opened. */
-export async function shootCuttingAsIs(page: Page, screen: string, width: number, scheme: 'light' | 'dark'): Promise<void> {
+export async function shootCuttingAsIs(page: Page, screen: string, width: number | string, scheme: 'light' | 'dark'): Promise<void> {
   if (!shotsDir || !shotsPhase) {
     return;
   }

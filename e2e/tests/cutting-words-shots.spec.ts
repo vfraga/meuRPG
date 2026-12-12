@@ -26,6 +26,18 @@ async function shootSheet(t: BardTable, width: number, scheme: Scheme): Promise<
   await expect(sheet).toHaveCount(0);
 }
 
+/** The settings panel on a short desktop screen (1280x560), where it opens as the bottom sheet; the viewport goes back after. */
+async function shootShortSheet(t: BardTable, width: number, scheme: Scheme): Promise<void> {
+  await t.p.setViewportSize({ width, height: 560 });
+  await t.p.getByRole('button', { name: 'Ajustes de Palavras de Interrupção' }).click();
+  const sheet = t.p.getByRole('dialog', { name: 'Palavras de Interrupção' });
+  await expect(sheet).toBeVisible();
+  await shootCuttingAsIs(t.p, 'ajustes-aberto', `${width}x560`, scheme);
+  await sheet.getByRole('button', { name: 'Fechar' }).first().click();
+  await expect(sheet).toHaveCount(0);
+  await t.p.setViewportSize(shotViewport(width));
+}
+
 /** The master's row of Brisa with its "Mais" menu open. */
 async function shootMasterMenu(t: BardTable, width: number, scheme: Scheme): Promise<void> {
   await openSessionPage(t.m, t.campaignId);
@@ -74,6 +86,9 @@ async function shoots(t: BardTable, width: number, scheme: Scheme): Promise<void
   await shootCutting(t.p, 'linha-fora-da-vez', width, scheme);
   if (shotsPhase === 'depois') {
     await shootSheet(t, width, scheme);
+    if (width === 1280) {
+      await shootShortSheet(t, width, scheme);
+    }
   }
   await shootMasterMenu(t, width, scheme);
   await shootWindow(t, width, scheme);
