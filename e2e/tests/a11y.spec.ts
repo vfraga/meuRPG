@@ -18557,11 +18557,13 @@ async function scanCuttingWordsPlayer(browser: Browser, colorScheme: 'light' | '
     await scan(t.p, 'a mudança do mestre');
     await cuttingWindowOpenStates(t, scan, width < 768);
     await adjustVitalsRPC(t.m, t.campaignId, t.table.characterId, { resourcesUsed: [{ key: 'bardic_inspiration', used: 3 }] });
-    await expect(row).toContainText('Sem usos de Inspiração de Bardo');
+    await expect(row).toContainText('Sem usos de Inspiração de Bardo: nenhuma janela abre até um descanso.');
+    await expect(row).not.toContainText('0 usos');
     await expect(t.p.getByRole('button', { name: 'Ajustes de Palavras de Interrupção' })).not.toHaveAttribute('aria-disabled', 'true');
     await scan(t.p, 'sem janela possível');
     await cuttingBardDies(t);
     await expect(row).toContainText('Brisa morreu: os ajustes não mudam.');
+    await expect(row).not.toContainText('0 usos');
     await expect(t.p.getByRole('button', { name: 'Ajustes de Palavras de Interrupção' })).toHaveAttribute('aria-disabled', 'true');
     await scan(t.p, 'a linha de quem morreu');
     await openSessionPage(t.m, t.campaignId);
