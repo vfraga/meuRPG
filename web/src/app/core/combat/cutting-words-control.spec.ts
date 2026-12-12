@@ -350,6 +350,53 @@ describe('CuttingWordsControl', () => {
         expect(control.ask()).toBe(CuttingWordsAsk.NEVER);
         expect(control.masterNote()).toContain('O mestre mudou');
       });
+
+      it("compares the master's snapshot that is applied while the control still runs the read after its calls", async () => {
+        const { control, serverSays, read, answer } = setup();
+        read.result = result;
+        const done = control.change({ ask: CuttingWordsAsk.ALL });
+        answer().resolve();
+        // The master's read lands before the read after the calls ends: the control runs, so it is ignored for now.
+        serverSays({ ask: CuttingWordsAsk.NEVER });
+        await done;
+        control.sync();
+        expect(control.masterNote()).toContain('O mestre mudou');
+        expect(control.ask()).toBe(CuttingWordsAsk.NEVER);
+      });
     },
   );
+
+  describe('rebase', () => {
+    it('clears the master note', () => {
+      const { control, serverSays } = setup();
+      serverSays({ ask: CuttingWordsAsk.ALL });
+      expect(control.masterNote()).toContain('O mestre mudou');
+      control.rebase();
+      expect(control.masterNote()).toBe('');
+      expect(control.ask()).toBe(CuttingWordsAsk.ALL);
+    });
+
+    it('takes the shown value as the baseline: the next snapshot is compared to it', () => {
+      const { control, serverSays } = setup();
+      serverSays({ ask: CuttingWordsAsk.ALL });
+      control.rebase();
+      serverSays({ ask: CuttingWordsAsk.ALL });
+      expect(control.masterNote()).toBe('');
+      serverSays({ ask: CuttingWordsAsk.NEVER });
+      expect(control.masterNote()).toContain('O mestre mudou');
+    });
+
+    it('clears the note but leaves the baseline while the calls run', async () => {
+      const { control, serverSays, answer, reads } = setup();
+      serverSays({ ask: CuttingWordsAsk.ALL });
+      const done = control.change({ allies: true });
+      control.rebase();
+      expect(control.masterNote()).toBe('');
+      reads.push({ ask: CuttingWordsAsk.NEVER, allies: true });
+      answer().resolve();
+      await done;
+      control.sync();
+      expect(control.masterNote()).toContain('O mestre mudou');
+    });
+  });
 });
