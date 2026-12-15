@@ -178,3 +178,28 @@ func TestFavorWithAPendingPassAtTheReplayRollsTheCombatCheckWithoutIt(t *testing
 		})
 	}
 }
+
+// The line of a roll made with the Inspiration, or of one made without it, is read by the master and the roller, never by another player.
+func TestFavorLineIsReadOnlyByTheMasterAndTheRoller(t *testing.T) {
+	t.Parallel()
+	owner, other := "owner", "other"
+	actor := playdb.Combatant{Label: "Toren", UserID: &owner}
+	viewers := map[string]combatViewer{"the master": {master: true}, "the roller": {userID: owner}, "another player": {userID: other}}
+	for name, c := range map[string]struct {
+		ev   actionEvent
+		want string
+	}{
+		"used": {actionEvent{Favor: true}, "Toren usou a Inspiração."},
+		"gone": {actionEvent{FavorLost: favorLostGone}, "Toren não tinha mais a Inspiração: a rolagem foi feita sem ela."},
+	} {
+		for who, v := range viewers {
+			want := c.want
+			if who == "another player" {
+				want = ""
+			}
+			if got := favorLine(c.ev, v, actor); got != want {
+				t.Errorf("favorLine(%s) for %s = %q, want %q", name, who, got, want)
+			}
+		}
+	}
+}

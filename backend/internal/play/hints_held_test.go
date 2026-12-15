@@ -1,7 +1,9 @@
 package play
 
 import (
+	"reflect"
 	"slices"
+	"sync"
 	"testing"
 
 	"connectrpc.com/connect"
@@ -10,6 +12,7 @@ import (
 	mapsv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/maps/v1"
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/db"
+	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 )
 
 // A held roll is a row of the session (a kept d20, a question waiting), so the write that keeps it or forgets it moves the session's
@@ -248,5 +251,29 @@ func TestForgettingAStaleQuestionReadsTheSameToTheOtherPlayers(t *testing.T) {
 	}
 	if !slices.Contains(forgotMaster, kHeldRollsChanged) || slices.Contains(freshMaster, kHeldRollsChanged) {
 		t.Errorf("the master heard %v (forgotten) and %v (none): the control is gone", forgotMaster, freshMaster)
+	}
+}
+
+// With no open session, the hint goes to the master as the master and to each listed user once, sorted, as a player.
+func TestAHeldChangeWithNoOpenSessionTellsTheMasterAndEachPlayerOnce(t *testing.T) {
+	t.Parallel()
+	r := newTrapRig(t)
+	r.master.end(t, r.master.liveSession(t, r.campaignID).GetGameSession())
+	var mu sync.Mutex
+	var sent []live.Audience
+	r.h.svc.setDropSend(func(_ string, ev live.Event) bool {
+		if ev.Message.GetHeldRollsChanged() != nil {
+			mu.Lock()
+			sent = append(sent, ev.Audience)
+			mu.Unlock()
+		}
+		return false
+	})
+	r.h.svc.heldRollsChangedNoSession(t.Context(), r.campaignID, "u2", "u1", "", "u2")
+	mu.Lock()
+	defer mu.Unlock()
+	want := []live.Audience{{Master: true}, {UserID: "u1", NotMaster: true}, {UserID: "u2", NotMaster: true}}
+	if !slices.EqualFunc(sent, want, func(a, b live.Audience) bool { return reflect.DeepEqual(a, b) }) {
+		t.Errorf("HeldRollsChanged audiences = %+v, want %+v", sent, want)
 	}
 }

@@ -383,3 +383,27 @@ func TestCombatWriteRacingEndGameSessionIsConsistentWhicheverWins(t *testing.T) 
 		})
 	}
 }
+
+// A write only the master hears of stores one number, and the master's events carry that number.
+func TestAHiddenWriteNumbersTheMastersEventsWithTheStoredNumber(t *testing.T) {
+	t.Parallel()
+	x := newCoreFixture(t)
+	g := newHintRig(t, x.h, x.campaignID, x.master, nil)
+	before := g.seq()
+	if err := x.hide(t, "Goblin 2", true); err != nil {
+		t.Fatalf("SetCombatantHidden() error = %v", err)
+	}
+	stored := g.seq()
+	if stored != before+1 {
+		t.Errorf("hint_seq = %d after the hidden write, want %d (once)", stored, before+1)
+	}
+	heard := g.drain()["master"]
+	if len(heard) == 0 {
+		t.Fatal("the master heard nothing of the hidden write")
+	}
+	for _, ev := range heard {
+		if ev.GetSessionSeq() != stored {
+			t.Errorf("the master heard %T with number %d, want the stored %d", ev.GetEvent(), ev.GetSessionSeq(), stored)
+		}
+	}
+}
