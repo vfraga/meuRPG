@@ -25,6 +25,9 @@ function onPhone() {
 }
 
 describe('TurnPanel', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
   beforeEach(onPhone);
   const order = [
     combatant({ id: 'brisa', label: 'Brisa', kind: CombatantKind.PLAYER }),
@@ -267,6 +270,9 @@ describe('TurnPanel as a beast (MR-037, E9-11 state 3)', () => {
 });
 
 describe('TurnPanel, the wait line (PM-04)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
   beforeEach(onPhone);
   const order = [
     combatant({ id: 'cap', label: 'Capitão Goblin' }),

@@ -17,6 +17,9 @@ const plain = (t: string | null | undefined) =>
 
 /** The words of the jump card and of the page around it, square by square, for what the main spec does not choose. */
 describe('MovePage: the jump card and the lines of the page', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
   beforeEach(() => {
     // A phone: jsdom answers for a 1024px window, where the page has its rail and the map fits the width.
     vi.stubGlobal('matchMedia', (query: string) => ({

@@ -62,6 +62,7 @@ describe('StagePlayer', () => {
 
   const figures = (el: HTMLElement) => Array.from(el.querySelectorAll<HTMLElement>('.stage__btn'));
   afterEach(() => {
+    vi.unstubAllGlobals();
     document.body.querySelectorAll('app-stage-player').forEach((e) => e.remove());
   });
 

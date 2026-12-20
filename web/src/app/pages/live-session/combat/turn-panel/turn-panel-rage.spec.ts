@@ -20,6 +20,9 @@ function onPhone() {
 }
 
 describe("TurnPanel: the player's own states and rage", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
   beforeEach(onPhone);
   function setup(rage: boolean) {
     const toren = combatant({

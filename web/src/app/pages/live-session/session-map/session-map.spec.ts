@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { MapState, tokenKey } from '../../../core/maps/map-state';
 import { MapsClient } from '../../../core/maps/maps-client';
@@ -369,6 +369,9 @@ describe("SessionMap: the master's tool tabs (C6-05)", () => {
 });
 
 describe('SessionMap, the player on a phone (C5-01)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
   const asPhone = (matches: boolean) => {
     vi.stubGlobal('matchMedia', () => ({
       matches,

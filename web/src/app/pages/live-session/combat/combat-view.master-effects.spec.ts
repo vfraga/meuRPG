@@ -41,6 +41,9 @@ function onPhone() {
 }
 
 describe('the panel of effects in the combat page', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
   const list = vi.fn();
   beforeEach(onPhone);
 

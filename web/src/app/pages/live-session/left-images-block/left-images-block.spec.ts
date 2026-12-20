@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { ShownImageVm } from '../../../core/play/live-session.types';
 import { LeftImagesBlock } from './left-images-block';
@@ -15,6 +15,9 @@ const tower: ShownImageVm = {
 const hall: ShownImageVm = { ...tower, id: 'img-3', name: 'O porão', url: '/images/img-3' };
 
 describe('LeftImagesBlock (C5-02, C6-08)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
   const asPhone = (matches: boolean) => {
     vi.stubGlobal('matchMedia', () => ({
       matches,

@@ -130,6 +130,9 @@ function setup(
 }
 
 describe('MovePage', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
   beforeEach(() => {
     // A phone: jsdom answers for a 1024px window, where the page has its rail and the map fits the width.
     vi.stubGlobal('matchMedia', (query: string) => ({
