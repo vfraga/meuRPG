@@ -232,7 +232,7 @@ ESLint's bulk suppressions list the old violations as a count per file and rule 
 
 ### The web bundle budget
 
-`web/angular.json` fails the production build when the initial chunks pass 510 kB (the "Initial total" line, raw size) and warns from 500 kB; a component's styles warn from 4 kB and fail from 8 kB.
+`web/angular.json` fails the production build when the initial chunks pass 510 kB (the "Initial total" line, raw size) and warns from 505 kB; a component's styles warn from 4 kB and fail from 8 kB.
 What a first screen needs stays in the initial chunks (Angular, the router, protobuf-es and Connect, the shell); everything else is a lazy route, a `@defer` or a dynamic `import()`.
 The first load holds Connect's WebSocket transport though the app makes no streaming call, because `createConnectTransport` imports it statically.
 In the shell, the dice overlay and the footer are `@defer (on idle)`: a new part of the shell that the first screen does not need goes the same way.

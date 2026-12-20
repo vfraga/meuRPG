@@ -31,7 +31,7 @@ How the deployed numbers add up against the memory limit is in [Operations](arch
 | One formula | 1,024 bytes and 256 syntax nodes | `MaxSourceBytes`, `MaxNodes` in `backend/internal/rules/formula/formula.go` |
 | Database pool | 10 connections in production | `defaultMaxConns` in `backend/internal/platform/db/db.go` |
 | Dungeon size | 15 to 199 wide, 15 to 399 high | `Options` in `backend/internal/rules/dungeon/options.go` |
-| Web initial bundle | 510 kB raw (warning from 500 kB); sent as brotli or gzip | `web/angular.json`; see [CI](ci.md#the-web-bundle-budget) and [Served compressed](#served-compressed) |
+| Web initial bundle | 510 kB raw (warning from 505 kB); sent as brotli or gzip | `web/angular.json`; see [CI](ci.md#the-web-bundle-budget) and [Served compressed](#served-compressed) |
 
 Request rate limits and per-account caps are in [Architecture](architecture/api.md#abuse-limits).
 Nothing the tile and scene caches hold is stored on disk or in the database: a restart empties them and they rebuild themselves.
