@@ -1,0 +1,90 @@
+# A proof run of one branch, which never merges: what making the migrated test database costs one job, and what restoring
+# it costs another. The steps are those of the `go-db` jobs of backend.yml.
+name: proof-test-db
+
+on:
+  push:
+    branches: [proof/test-db-once]
+
+permissions:
+  contents: read
+
+env:
+  MEURPG_TEST_DATABASE_URL: postgresql://root@localhost:26257/defaultdb?sslmode=disable
+  MEURPG_REQUIRE_DB: "1"
+
+jobs:
+  maker:
+    name: make the database (run ${{ matrix.repeat }})
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        repeat: [1, 2, 3]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: ./.github/actions/go-modules
+
+      - name: Pull the image
+        run: .github/scripts/database-image.sh pull cockroach "$RUNNER_TEMP/cockroach.tar.gz"
+
+      - name: Start CockroachDB
+        run: TEST_COCKROACH_IMAGE=meurpg-test-db:cockroach .github/scripts/start-cockroach.sh
+
+      - name: Compile the maker
+        working-directory: backend
+        run: go test -run '^$' ./internal/platform/dbtest
+
+      - name: Migrate the template and back it up
+        working-directory: backend
+        run: go test -count=1 -v -run '^TestBuildTemplateFindsTheMigratedTemplate$' ./internal/platform/dbtest
+
+      - name: Take the backup out of the container
+        run: |
+          docker exec cockroach sh -c 'cd /cockroach-io && tar -cf - meurpg_tpl_*' > "$RUNNER_TEMP/template.tar"
+          ls -l "$RUNNER_TEMP/template.tar"
+
+      - name: Hand it over
+        if: ${{ matrix.repeat == 1 }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-template
+          path: ${{ runner.temp }}/template.tar
+          retention-days: 1
+          if-no-files-found: error
+
+  restore:
+    name: restore it (run ${{ matrix.repeat }})
+    needs: maker
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        repeat: [1, 2, 3]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download the backup
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: test-template
+          path: ${{ runner.temp }}/template
+
+      - name: Start CockroachDB and restore
+        run: |
+          .github/scripts/start-cockroach.sh
+          docker exec -i cockroach sh -c 'mkdir -p /cockroach-io/seed && tar -C /cockroach-io/seed -xf -' < "$RUNNER_TEMP/template/template.tar"
+          name=$(tar -tf "$RUNNER_TEMP/template/template.tar" | head -1 | cut -d/ -f1)
+          sql() { docker exec cockroach cockroach sql --insecure --host=localhost:26257 -e "$1"; }
+          echo "restore"; time sql "RESTORE DATABASE $name FROM LATEST IN 'nodelocal://1/seed/$name'"
+          echo "backup"; time sql "BACKUP DATABASE $name INTO 'nodelocal://1/$name'"
+          echo "copy"; time sql "RESTORE DATABASE $name FROM LATEST IN 'nodelocal://1/$name' WITH new_db_name = 'copy_one'"
+          docker stats --no-stream cockroach
