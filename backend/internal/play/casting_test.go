@@ -45,6 +45,8 @@ func (u *user) castingHero(t *testing.T, campaignID, name string, cl *characters
 
 // newCastingParty is the fixture of this file.
 func newCastingParty(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 5,

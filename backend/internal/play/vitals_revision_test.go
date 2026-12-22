@@ -26,6 +26,8 @@ type revisionTable struct {
 }
 
 func newRevisionTable(t *testing.T) *revisionTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	h := newHarness(t)
 	master, player := h.newUser("Mestre"), h.newUser("Jogadora")

@@ -22,6 +22,8 @@ const (
 // newGraceParty is newCasters with a table feat the wizard has: Bênção (Bless, once a long rest,
 // Charisma), and Luz (Light, at will, Intelligence), both with no slot.
 func newGraceParty(t *testing.T) (a *armed, feat string) {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newGracePartyWith(t, []*rulesv1.TableEffect{
 		{Type: "resource", Resource: graceUses, Max: "1", Recharge: "long_rest"},
@@ -32,6 +34,8 @@ func newGraceParty(t *testing.T) (a *armed, feat string) {
 
 // newGracePartyWith is newGraceParty with the effects of the feat the wizard has.
 func newGracePartyWith(t *testing.T, effects []*rulesv1.TableEffect) (a *armed, feat string) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a = newArmedWith(t, func(a *armed) {
 		res, err := a.master.table.CreateTableEntry(t.Context(), connect.NewRequest(&rulesv1.CreateTableEntryRequest{

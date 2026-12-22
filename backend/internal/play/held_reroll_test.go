@@ -27,6 +27,8 @@ func d20RerollEffects(pool string, atMost int32, cost string) []*rulesv1.TableEf
 
 // d20RerollTable is the casters' party with the feat on Toren; on is the switch.
 func d20RerollTable(t *testing.T, on bool, effects []*rulesv1.TableEffect) *rerollTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	r := &rerollTable{}
 	r.armed = newArmedWith(t, func(a *armed) {
@@ -47,6 +49,8 @@ func d20RerollTable(t *testing.T, on bool, effects []*rulesv1.TableEffect) *rero
 
 // usualD20RerollTable is the table with the usual feat: two uses, at most 2, one use each.
 func usualD20RerollTable(t *testing.T, on bool) *rerollTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	return d20RerollTable(t, on, d20RerollEffects("2", 2, "1"))
 }

@@ -26,6 +26,8 @@ func weaponEffects() []*rulesv1.TableEffect {
 // weaponRig is a fight with a Toren whose Strength modifier is 0 and whose Charisma modifier is +3 (the
 // proficiency bonus of level 5 is +3).
 func weaponRig(t *testing.T) *stanceRig {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newStanceRigOf(t, weaponEffects(), abilities(10, 13, 14, 10, 16))
 }

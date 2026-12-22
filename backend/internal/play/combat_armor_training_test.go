@@ -43,6 +43,8 @@ func (u *user) armorHero(t *testing.T, campaignID, name, class string, level int
 // newUntrainedTable is the party: Toren, a wizard in chain mail (no proficiency in armor);
 // Pensantus, a wizard with a shield alone; Brisa, a fighter in chain mail with a shield (trained).
 func newUntrainedTable(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.armorHero(t, a.campaignID, "Toren", "class:wizard", 3, "equipment:chain-mail", false)

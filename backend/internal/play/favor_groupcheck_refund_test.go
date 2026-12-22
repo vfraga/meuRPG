@@ -21,6 +21,8 @@ type groupRefund struct {
 }
 
 func newGroupRefund(t *testing.T, withDie ...func(*armed) *charactersv1.Character) *groupRefund {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newArmed(t)
 	f := &favorFight{favorParty: favorPartyOf(t, a)}

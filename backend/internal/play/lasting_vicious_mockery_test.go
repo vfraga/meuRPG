@@ -19,6 +19,8 @@ const viciousMockeryKey = "spell:vicious-mockery"
 // = 13) who knows Vicious Mockery, Toren and Pensantus, against the goblin of the fixture (a basic
 // sheet: its saving throws have no bonus; its scimitar is +4).
 func newMockers(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 5,

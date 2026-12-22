@@ -43,12 +43,16 @@ func grantFeature(name, economy, resource string, u *rulesv1.FeatureUse) *rulesv
 }
 
 func newFeatureTable(t *testing.T) *featureTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newFeatureTableOf(t, nil)
 }
 
 // newFeatureTableOf is newFeatureTable with only the given features on Pensantus's subclass (nil: the usual ones).
 func newFeatureTableOf(t *testing.T, only []*rulesv1.TableFeature) *featureTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	m := &featureTable{keys: map[string]string{}}
 	tempHP := func(v int32) *rulesv1.TableSpellEffect {

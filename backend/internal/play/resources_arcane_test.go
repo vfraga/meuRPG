@@ -16,6 +16,8 @@ import (
 // newRecoveryTable (Arcane and Natural Recovery) is a campaign with a master, Ana (whose character the test makes) and Bia, a
 // fighter, with a session open.
 func newRecoveryTable(t *testing.T) *restTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	h := newHarness(t)
 	r := &restTable{h: h, master: h.newUser("Mestre"), ana: h.newUser("Ana"), bia: h.newUser("Bia")}

@@ -18,6 +18,8 @@ const kindFeature = playv1.ReactionKind_REACTION_KIND_FEATURE
 // haloTable is a table where Pensantus has the reaction feature "Halo": 2 uses a combat, one enemy within 10 ft, triggered by an
 // enemy that starts its turn or moves to within 10 ft of her.
 func haloTable(t *testing.T, kinds ...rulesv1.FeatureTriggerKind) *featureTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	return haloTableOf(t, "2", kinds, nil)
 }
@@ -29,6 +31,8 @@ const (
 
 // haloTableOf is haloTable with the uses of the combat, the moments (both when none) and the other features Pensantus has.
 func haloTableOf(t *testing.T, uses string, kinds []rulesv1.FeatureTriggerKind, others []*rulesv1.TableFeature) *featureTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	if len(kinds) == 0 {
 		kinds = []rulesv1.FeatureTriggerKind{whenItStarts, whenItMoves}
@@ -385,6 +389,8 @@ func TestAHiddenCreaturesFeatureWindowIsTheMastersAlone(t *testing.T) {
 // glowTable is a table where Pensantus has "Brilho", a reaction that is aimed at no creature (it gives her temporary hit points):
 // 2 uses a combat, triggered by an enemy that starts its turn or moves to within 10 ft of her.
 func glowTable(t *testing.T) *featureTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	u := useOf(rulesv1.UseScope_USE_SCOPE_COMBAT, "2", nil, &rulesv1.FeatureApplies{TempHp: "4"})
 	u.Trigger = &rulesv1.FeatureTrigger{Kinds: []rulesv1.FeatureTriggerKind{whenItStarts, whenItMoves}, RangeFt: 10}

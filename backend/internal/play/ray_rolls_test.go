@@ -18,6 +18,8 @@ import (
 
 // newRayCasters is newCasters with Scorching Ray for Pensantus.
 func newRayCasters(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		twin := tableSpell("Dardo Duplo", 1, "class:wizard", rulesv1.SpellRangeKind_SPELL_RANGE_KIND_RANGED, &rulesv1.TableSpellTarget{

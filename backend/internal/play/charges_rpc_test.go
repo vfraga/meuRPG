@@ -36,6 +36,8 @@ type charged struct {
 }
 
 func newCharged(t *testing.T, keys ...string) *charged {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newArmed(t)
 	a.pens = a.withItems(t, a.pens, keys...)

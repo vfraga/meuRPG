@@ -28,6 +28,8 @@ func TestUndoKindActionTakenRageEndsAConcentrationAndTheUndoGivesItBack(t *testi
 // newHeroismCasters is a party with a bard who knows Heroism (a concentration spell whose
 // temporary hit points go with it) and Bane (another concentration spell).
 func newHeroismCasters(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 5,

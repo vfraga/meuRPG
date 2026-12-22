@@ -39,6 +39,8 @@ func loreSheet(t *testing.T, u *user, campaignID, name string, ask charactersv1.
 }
 
 func newNpcTable(t *testing.T, ask charactersv1.CuttingWordsAsk) *npcTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	h := newHarness(t)
 	a := &armed{h: h, master: h.newUser("Samuel"), caio: h.newUser("Caio"), ana: h.newUser("Ana"), bia: h.newUser("Bia")}

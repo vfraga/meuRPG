@@ -37,6 +37,8 @@ func castersTable(goblins int32) castTable {
 }
 
 func theatreTable(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newCasters(t)
 	enc := a.theatreCasters(t, 1)
@@ -44,6 +46,8 @@ func theatreTable(t *testing.T) (*armed, *playv1.Encounter) {
 }
 
 func hiddenTable(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newCasters(t)
 	enc := a.hiddenCapitaoFight(t)
@@ -51,6 +55,8 @@ func hiddenTable(t *testing.T) (*armed, *playv1.Encounter) {
 }
 
 func mageTable(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a, e := mageFight(t)
 	a.pensantusTurn(t, e)
@@ -68,6 +74,8 @@ func sorcererTable(metamagic ...string) castTable {
 }
 
 func summonersTable(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newSummoners(t)
 	enc := a.summonersFight(t)
@@ -75,6 +83,8 @@ func summonersTable(t *testing.T) (*armed, *playv1.Encounter) {
 }
 
 func salviaTable(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a, e := summonersTable(t)
 	enc := a.toSalvia(t, e)
@@ -82,6 +92,8 @@ func salviaTable(t *testing.T) (*armed, *playv1.Encounter) {
 }
 
 func rangersTable(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newRangers(t)
 	e := a.castersFight(t, 1)
@@ -693,6 +705,8 @@ func tableTarget4(t *testing.T) (*armed, *playv1.Encounter) {
 }
 
 func mortuaryTable(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a, e := newMortuary(t)
 	a.dies(t, e, "Toren", a.toren)
@@ -701,6 +715,8 @@ func mortuaryTable(t *testing.T) (*armed, *playv1.Encounter) {
 }
 
 func hpTable(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newHPCasters(t)
 	enc := a.castersFight(t, 1)
@@ -708,6 +724,8 @@ func hpTable(t *testing.T) (*armed, *playv1.Encounter) {
 }
 
 func tempHPTable(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newTempHPCasters(t)
 	enc := a.castersFight(t, 1)
@@ -715,6 +733,8 @@ func tempHPTable(t *testing.T) (*armed, *playv1.Encounter) {
 }
 
 func shieldOfFaithTable(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newCastersWithShieldOfFaith(t)
 	a.castersFight(t, 1)
@@ -723,6 +743,8 @@ func shieldOfFaithTable(t *testing.T) (*armed, *playv1.Encounter) {
 }
 
 func mageArmorTable(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newCastersWithMageArmor(t)
 	enc := a.castersFight(t, 1)
@@ -730,6 +752,8 @@ func mageArmorTable(t *testing.T) (*armed, *playv1.Encounter) {
 }
 
 func mockersTable(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newMockers(t)
 	enc := a.mockFight(t, false)
@@ -737,6 +761,8 @@ func mockersTable(t *testing.T) (*armed, *playv1.Encounter) {
 }
 
 func effectsTable(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newEffectsParty(t)
 	a.castersFight(t, 1)
@@ -745,6 +771,8 @@ func effectsTable(t *testing.T) (*armed, *playv1.Encounter) {
 }
 
 func blessersTable(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newBlessersParty(t)
 	e := a.start(t, plan{
@@ -849,6 +877,8 @@ func spellsRestOffMap(label string) func(t *testing.T, a *armed, e *playv1.Encou
 
 // spellsRestTableCasters is the fight of the casters with the table's spells, Pensantus holding a spell for the caster alone.
 func spellsRestTableCasters(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newTableCasters(t)
 	e := a.castersFight(t, 1)

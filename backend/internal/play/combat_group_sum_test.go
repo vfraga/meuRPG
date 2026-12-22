@@ -23,12 +23,16 @@ type groupHit struct {
 }
 
 func newGroupHit(t *testing.T, sum int32) *groupHit {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newGroupHitWith(t, sum, nil)
 }
 
 // newGroupHitWith is newGroupHit with a step before the roll (a state of the target the damage depends on).
 func newGroupHitWith(t *testing.T, sum int32, before func(g *groupHit)) *groupHit {
+	defer costBuild(t)()
+
 	t.Helper()
 	a, _, shrub := partsFight(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:rogue", "race:human", 3, abilities(16, 16, 14, 12, 10), []string{rapier}, nil)

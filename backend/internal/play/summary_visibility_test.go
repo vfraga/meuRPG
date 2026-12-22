@@ -16,6 +16,8 @@ import (
 // endedSummaryTable plays one combat where Toren kills the goblin with a critical and
 // ends the session.
 func endedSummaryTable(t *testing.T) (*armed, *playv1.GameSession) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newArmed(t)
 	e := a.start(t, plan{

@@ -31,6 +31,8 @@ type restTable struct {
 }
 
 func newRestTable(t *testing.T) *restTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	h := newHarness(t)
 	r := &restTable{h: h, master: h.newUser("Mestre"), ana: h.newUser("Ana"), bia: h.newUser("Bia"), caio: h.newUser("Caio")}

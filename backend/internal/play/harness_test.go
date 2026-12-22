@@ -211,6 +211,8 @@ type harnessOptions struct {
 // the API's real HTTP stack (httpserver: request logging, cross-origin
 // protection), as cmd/api does. live, when given, sets the stream's timing.
 func newHarness(t *testing.T, live ...LiveConfig) *harness {
+	defer costBuild(t)()
+
 	t.Helper()
 	var opts harnessOptions
 	if len(live) > 0 {
@@ -224,6 +226,8 @@ func newHarness(t *testing.T, live ...LiveConfig) *harness {
 // The characters service rolls with the same strict roller as play.
 // The real maps service gives the maps terrain, fog and doors.
 func newScenarioHarness(t *testing.T, content *rules.Content) *harness {
+	defer costBuild(t)()
+
 	t.Helper()
 	return buildHarness(t, harnessOptions{content: content, sharedRoller: true, realMaps: true})
 }
@@ -234,6 +238,8 @@ func (h *harness) mapsAs(u *user) mapsv1connect.MapServiceClient {
 }
 
 func buildHarness(t *testing.T, opts harnessOptions) *harness {
+	defer costBuild(t)()
+
 	t.Helper()
 	pool := dbtest.NewPool(t, "meurpg_play_test")
 	h := &harness{t: t, pool: pool, users: identity.NewPostgresStore(pool), roller: &scriptedRoller{}}

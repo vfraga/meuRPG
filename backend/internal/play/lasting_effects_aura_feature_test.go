@@ -27,6 +27,8 @@ func protectionAura(radius int32) []*rulesv1.TableEffect {
 
 // auraRig is the party of the flag tests with Toren's charisma set: the master gives Toren the feature.
 func newAuraRig(t *testing.T, cha int32, effects []*rulesv1.TableEffect) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		res, err := a.master.table.CreateTableEntry(t.Context(), connect.NewRequest(&rulesv1.CreateTableEntryRequest{

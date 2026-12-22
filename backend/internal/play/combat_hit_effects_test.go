@@ -59,6 +59,8 @@ type hitParty struct {
 // newHitCasters is the party with the spell Marca de Nanquim, a self spell for a minute of concentration (shape
 // reshapes it) that carries the modifiers.
 func newHitCasters(t *testing.T, shape func(*rulesv1.TableSpell), mods ...*tableMod) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newHitParty(t, hitParty{spells: []hitSpellOf{{name: "Marca de Nanquim", key: tableMark, shape: shape, mods: mods}}})
 }
@@ -84,6 +86,8 @@ func createHitSpell(t *testing.T, a *armed, class string, h hitSpellOf) {
 // newHitParty is the party of the fixture: Pensantus casts the spells (a wizard 9 unless the party says), with a battleaxe, a
 // shortbow and a handaxe.
 func newHitParty(t *testing.T, p hitParty) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	p.class, p.level = cmp.Or(p.class, "class:wizard"), cmp.Or(p.level, 9)
 	p.str, p.cha = cmp.Or(p.str, 16), cmp.Or(p.cha, 8)

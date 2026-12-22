@@ -17,6 +17,8 @@ import (
 
 // strokeTable is the party of this file; race is Pipo's ("" for a human), level his rogue level.
 func strokeTable(t *testing.T, race string, level int32) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	if race == "" {
 		race = "race:human"
@@ -453,6 +455,8 @@ func TestACheckWithNoDCIsNotAskedAboutStrokeOfLuck(t *testing.T) {
 // Stealth +3, Cunning Action). With elf true he is a high elf with Fire Bolt, the one way a rogue of level 20 makes a
 // spell attack: his levels leave no room for a spellcasting class.
 func strokeArenaTable(t *testing.T, elf bool) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		sheet := &charactersv1.FullSheet{

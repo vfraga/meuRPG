@@ -31,6 +31,8 @@ type hintTable struct {
 }
 
 func newHintTable(t *testing.T) *hintTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	h := newHarness(t)
 	master := h.newUser("Mestra")

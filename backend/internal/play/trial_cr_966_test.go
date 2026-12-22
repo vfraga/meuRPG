@@ -39,6 +39,8 @@ func tieflingFive(t *testing.T, a *armed) *charactersv1.Character {
 
 // tieflingParty is a party, with no combat, whose Ana plays the tiefling Reator (a.pens).
 func tieflingParty(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 5, abilities(16, 13, 14, 10, 8), []string{battleaxe}, nil)

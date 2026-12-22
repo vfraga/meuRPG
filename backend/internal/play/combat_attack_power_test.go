@@ -44,18 +44,24 @@ type powerTable struct {
 }
 
 func newPowerTable(t *testing.T) *powerTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newPowerTableWith(t, false)
 }
 
 // newPowerTableWith is newPowerTable, and with withDie also a maneuver die of the attack that spends the trades' pool.
 func newPowerTableWith(t *testing.T, withDie bool) *powerTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newPowerTableRecharging(t, withDie, "short_rest")
 }
 
 // newPowerTableRecharging is newPowerTableWith with the pool coming back at the given rest ("short_rest", "long_rest").
 func newPowerTableRecharging(t *testing.T, withDie bool, recharge string) *powerTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	g := &powerTable{}
 	g.armed = newArmedWith(t, func(a *armed) {

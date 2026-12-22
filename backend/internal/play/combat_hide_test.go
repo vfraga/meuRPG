@@ -28,6 +28,8 @@ func sneakScores() *rulesv1.AbilityScores {
 
 // newSneaks is the party of the hide tests: a rogue, a wizard with Magic Missile, a fighter.
 func newSneaks(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:rogue", "race:human", 3, sneakScores(), []string{rapier}, nil)

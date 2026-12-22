@@ -30,6 +30,8 @@ type potionFight struct {
 }
 
 func newPotionFight(t *testing.T, keys ...string) *potionFight {
+	defer costBuild(t)()
+
 	t.Helper()
 	s := newStocked(t, keys...)
 	s.bri = s.withItems(t, s.bri, keys...)

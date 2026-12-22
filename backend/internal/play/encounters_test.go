@@ -56,6 +56,8 @@ type mirathel struct {
 }
 
 func newMirathel(t *testing.T) *mirathel {
+	defer costBuild(t)()
+
 	t.Helper()
 	m := &mirathel{}
 	m.armed = newArmedWith(t, func(a *armed) {

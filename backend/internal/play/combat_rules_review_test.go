@@ -17,6 +17,8 @@ import (
 
 // newMonkArena is the arena with a monk 3 as Toren (Strength 10, Dexterity 16).
 func newMonkArena(t *testing.T) (*armed, *cx) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.heroWith(t, a.campaignID, "Toren", classLevel("class:monk", 3, ""), abilities(10, 16, 14, 14, 8), nil, nil, nil)
@@ -30,6 +32,8 @@ func newMonkArena(t *testing.T) (*armed, *cx) {
 // newMailArena is the arena with a fighter in chain mail (armor that gives disadvantage on
 // Stealth) as Toren.
 func newMailArena(t *testing.T) (*armed, *cx) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newArmedWith(t, func(a *armed) {
 		sheet := &charactersv1.CharacterSheet{Content: &charactersv1.CharacterSheet_Full{Full: &charactersv1.FullSheet{

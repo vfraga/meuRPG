@@ -30,6 +30,8 @@ func cutWith(face int32) func(*playv1.AnswerReactionRequest) {
 // bardTable is the party of newLuckyTable (Pipo the halfling, Caio's; Toren, Ana's; Orla the bard, Bia's) against an enemy lore bard, Bardo,
 // next to Pipo, on Pipo's turn. Bardo's armor class is 12; Pipo's battleaxe adds 5.
 func bardTable(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	fighter := &rulesv1.AbilityScores{Strength: 16, Dexterity: 12, Constitution: 14, Intelligence: 10, Wisdom: 10, Charisma: 10}
 	var bard *charactersv1.Character

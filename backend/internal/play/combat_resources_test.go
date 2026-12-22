@@ -28,11 +28,15 @@ const (
 // 25), Nael the sorcerer 5 (Charisma 16, 5 sorcery points, Twinned Spell and Careful
 // Spell) and Orla the bard 5 (Charisma 16, a d8, 3 uses), with a goblin, all revealed.
 func newResourceTable(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newResourceTableWith(t, []string{rules.MetamagicTwinned, rules.MetamagicCareful})
 }
 
 func newResourceTableWith(t *testing.T, metamagic []string) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Tavo", "class:paladin", "race:human", 5,

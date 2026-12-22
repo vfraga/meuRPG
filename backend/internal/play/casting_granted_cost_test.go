@@ -17,6 +17,8 @@ import (
 // newCostParty is newCasters with a feat that grants Bless for two of three uses of a resource,
 // with no material components.
 func newCostParty(t *testing.T) (a *armed, feat string) {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newGracePartyWith(t, []*rulesv1.TableEffect{
 		{Type: "resource", Resource: graceUses, Max: "3", Recharge: "long_rest"},
@@ -81,6 +83,8 @@ func TestMR025_AGrantedSpellCostIsSpentAndGivenBackInCombat(t *testing.T) {
 // newCostSummoner is newCasters with a feat that grants Conjure Animals (a summoning spell of the third circle) for two of
 // three uses of a resource.
 func newCostSummoner(t *testing.T) (a *armed, feat string) {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newGracePartyWith(t, []*rulesv1.TableEffect{
 		{Type: "resource", Resource: graceUses, Max: "3", Recharge: "long_rest"},

@@ -26,6 +26,8 @@ const (
 )
 
 func silenceCave(t *testing.T) *cave {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newCaveOf(t, 9, []string{thunderwave, burningHands, hypnoticPatternKey, silenceKey}, func(a *armed) *charactersv1.Character {
 		return a.caio.caster(t, a.campaignID, "Toren", "class:cleric", "race:human", 7, abilities(14, 12, 14, 16, 10),

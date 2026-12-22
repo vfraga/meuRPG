@@ -27,6 +27,8 @@ var (
 
 // healerCave is the cave with Brisa a cleric of level 3 who prepared Healing Word and Cure Wounds, and no combat.
 func healerCave(t *testing.T) *cave {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newCaveFrom(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 2,

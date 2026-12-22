@@ -43,6 +43,8 @@ func poolSum(n int32) func(*playv1.CastSpellRequest) {
 // high spells: Pensantus a level 17 wizard (the 8th and 9th circle) and Brisa a
 // level 11 cleric (the 6th), with Estabilizar.
 func newHPCasters(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 5,
@@ -480,6 +482,8 @@ func TestRN18_PoolSpellsFollowTheDiceMode(t *testing.T) {
 // Palavra de Poder Matar, and Sálvia, a level 5 druid (38 hit points) already in
 // the wolf form (11 hit points). Pensantus is on turn.
 func newBeastFormCasters(t *testing.T) (a *armed, e *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a = newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 5,
@@ -556,6 +560,8 @@ func TestPowerWordKillOnADruidInBeastFormEndsTheForm(t *testing.T) {
 // the usual spells: Pensantus (level 3) knows False Life, and Brisa (level 3) has
 // Aid prepared.
 func newTempHPCasters(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 5,

@@ -13,6 +13,8 @@ import (
 // measuredTable is a table whose current map has the creature and both bards within 60 feet of each other, and a scene on that map open
 // to the players given (Lia is Ana's, Brisa is Bia's).
 func measuredTable(t *testing.T, audience ...func(n *npcTable) *user) *npcTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	n := newNpcTable(t, charactersv1.CuttingWordsAsk_CUTTING_WORDS_ASK_ALL)
 	mapID := n.mapWith(t, gridColumns)

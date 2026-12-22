@@ -11,6 +11,8 @@ import (
 
 // newFavorFightOf is newFavorFight with the three heroes of one race.
 func newFavorFightOf(t *testing.T, race string) *favorFight {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newCastersOf(t, 3, race)
 	e := a.start(t, plan{

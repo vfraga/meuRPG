@@ -83,6 +83,8 @@ func (h *harness) mapsServiceOn(t *testing.T, content *rules.Content) (*maps.Ser
 // maps service paints the walls, the rubble and the cover, and Toren carries a
 // torch. The base light is dark and no other light shines.
 func newFogCave(t *testing.T) *fogCave {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newFogCaveWith(t, newCave(t))
 }

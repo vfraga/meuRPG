@@ -22,6 +22,8 @@ const indomitableDC = 10
 
 // fighterTable is the casters' table with Toren a fighter of level 9 (one use of Indomitable).
 func fighterTable(t *testing.T, race string) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	raceOr := func(own string) string {
 		if race == "" {
@@ -60,6 +62,8 @@ func (a *armed) holdOnToren(t *testing.T) (*playv1.Encounter, *playv1.ReactionWi
 
 // indomitableTable is a fighter table that shows the DC of a save, so the question comes only when the save failed.
 func indomitableTable(t *testing.T, race string) (*armed, *playv1.Encounter, *playv1.ReactionWindow) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := fighterTable(t, race)
 	a.setRules(t, showSaveDC)
@@ -543,6 +547,8 @@ func dyingFighter(t *testing.T, race string) (*armed, *playv1.Encounter) {
 // multiclassTable is the casters' table with Pensantus a wizard 3 and a fighter 9, who concentrates on a spell and
 // has Indomitable.
 func multiclassTable(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 5,

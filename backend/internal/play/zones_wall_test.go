@@ -188,6 +188,8 @@ func TestWallReachOfARingIsInsideOrOutside(t *testing.T) {
 
 // wallCave is the zone cave with Pensantus (wizard 9) knowing Wall of Fire.
 func wallCave(t *testing.T) *cave {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newCaveOf(t, 9, []string{wallOfFireKey, cloudkillKey, thunderwave}, func(a *armed) *charactersv1.Character {
 		return a.caio.caster(t, a.campaignID, "Toren", "class:cleric", "race:human", 7, abilities(14, 12, 14, 16, 10),

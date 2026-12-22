@@ -21,6 +21,8 @@ type upperHeldCast struct {
 }
 
 func newUpperHeldCast(t *testing.T) *upperHeldCast {
+	defer costBuild(t)()
+
 	t.Helper()
 	f := newFavorFight(t)
 	p := favorPaths[1]

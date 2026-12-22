@@ -124,6 +124,8 @@ type sceneTable struct {
 }
 
 func newSceneTable(t *testing.T) *sceneTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newArmed(t)
 	pt, actions := a.h.newScene(a.mapID, "A carroça", true, 3, sceneSpec{"skill:investigation", new(int32(12))})

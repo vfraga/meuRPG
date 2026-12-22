@@ -83,6 +83,8 @@ func TestIssue1475_ASpellAttackIsNotRefusedByTheMark(t *testing.T) {
 
 // outsideParty is a wizard (Pensantus, Hold Person prepared) and a fighter, with no token on the map.
 func outsideParty(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 5,

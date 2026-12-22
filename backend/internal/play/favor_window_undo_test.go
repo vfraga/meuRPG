@@ -50,6 +50,8 @@ type windowRefund struct {
 
 // newWindowRefund holds Toren's attack with a window, spends the Inspiração in the replay and leaves the question unanswered.
 func newWindowRefund(t *testing.T, q windowQuestion) *windowRefund {
+	defer costBuild(t)()
+
 	t.Helper()
 	p := favorPaths[0]
 	f, faces := newFavorFight(t), []int{4, 15}

@@ -62,10 +62,15 @@ func (u *user) caster(t *testing.T, campaignID, name, class, race string, level 
 }
 
 // newCasters is the fixture of this file: see the comment at the top.
-func newCasters(t *testing.T) *armed { return newCastersAt(t, 3) }
+func newCasters(t *testing.T) *armed {
+	defer costBuild(t)()
+	return newCastersAt(t, 3)
+}
 
 // newCastersAt is newCasters with Pensantus at the given wizard level.
 func newCastersAt(t *testing.T, wizardLevel int32) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newCastersOf(t, wizardLevel, "")
 }
@@ -73,12 +78,16 @@ func newCastersAt(t *testing.T, wizardLevel int32) *armed {
 // newCastersOf is newCastersAt with the three heroes of one race (a halfling party for the Lucky
 // tests); "" keeps each one's own.
 func newCastersOf(t *testing.T, wizardLevel int32, race string) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newCastersGear(t, wizardLevel, race, []string{battleaxe})
 }
 
 // newCastersGear is newCastersOf with the weapons Toren carries.
 func newCastersGear(t *testing.T, wizardLevel int32, race string, torenWeapons []string) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	raceOr := func(own string) string {
 		if race == "" {

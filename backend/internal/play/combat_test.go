@@ -77,6 +77,8 @@ func (h *harness) placeToken(mapID, characterID string, xBP, yBP int) {
 }
 
 func newFight(t *testing.T) *fight {
+	defer costBuild(t)()
+
 	t.Helper()
 	h := newHarness(t)
 	f := &fight{h: h, master: h.newUser("Samuel"), caio: h.newUser("Caio"), ana: h.newUser("Ana")}
@@ -95,6 +97,8 @@ func newFight(t *testing.T) *fight {
 // startFight starts a combat with the party and count goblins (hidden, the
 // default, unless hidden says otherwise).
 func (f *fight) startFight(t *testing.T, count int32, hidden ...bool) *playv1.Encounter {
+	defer costFight(t)
+
 	t.Helper()
 	p := &playv1.Participant{CharacterId: f.goblin.GetId(), Count: count}
 	if len(hidden) > 0 {

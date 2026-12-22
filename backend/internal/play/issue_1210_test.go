@@ -21,6 +21,8 @@ import (
 // ownTargetTable is a sorcerer (Pensantus, Fire Bolt), a cleric (Brisa, Guiding Bolt) and a fighter (Toren, a battleaxe)
 // in the usual start of threeAndAGoblin: Toren, Pensantus, the goblin, then Brisa.
 func ownTargetTable(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 2,

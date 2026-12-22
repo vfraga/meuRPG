@@ -38,6 +38,8 @@ func (u *user) ilaria(t *testing.T, campaignID string) *charactersv1.Character {
 // newMortuary is the table, with the combat started: Toren (18), Ilaria (12), Brisa (1) and a
 // goblin (3 + its bonus). Toren and Ilaria stand next to each other, Brisa far.
 func newMortuary(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 4,
@@ -525,6 +527,8 @@ func TestRN03_RevivifyIsRefusedWhileThePlayerHasAnotherLivingCharacter(t *testin
 // newVigil is the table without a combat: the session is open, Toren is dead and Ilaria can
 // cast Revivify.
 func newVigil(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 4,

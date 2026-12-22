@@ -167,6 +167,8 @@ const (
 // newHasters is newCasters with Pensantus a level 5 wizard who knows Haste (two
 // 3rd-level slots).
 func newHasters(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 5,

@@ -159,6 +159,8 @@ func (a *armed) takeActionReport(t *testing.T, e *playv1.Encounter, after int, r
 
 // takeActionFighters is the usual fight: Toren (fighter 2) acts first, next to the goblin.
 func takeActionFighters(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newArmed(t)
 	e := a.threeAndAGoblin(t)
@@ -167,6 +169,8 @@ func takeActionFighters(t *testing.T) (*armed, *playv1.Encounter) {
 
 // takeActionTheatre is the usual fight without a map.
 func takeActionTheatre(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newArmed(t)
 	e := a.theatreThree(t)
@@ -175,6 +179,8 @@ func takeActionTheatre(t *testing.T) (*armed, *playv1.Encounter) {
 
 // takeActionUnrevealed is the usual fight with the goblin still hidden from the players.
 func takeActionUnrevealed(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newArmed(t)
 	e := a.start(t, plan{

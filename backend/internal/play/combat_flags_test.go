@@ -27,6 +27,8 @@ type flagRig struct {
 }
 
 func newFlagRig(t *testing.T, effects []*rulesv1.TableEffect) *flagRig {
+	defer costBuild(t)()
+
 	t.Helper()
 	r := &flagRig{}
 	r.a = newArmedWith(t, func(a *armed) {
@@ -175,6 +177,8 @@ func TestTheSurpriseSuggestionNeverSuggestsACharacterThatIsNeverSurprised(t *tes
 // hostileRig is a fight where Toren, with a ranged line of his own (the ray of the weapon tests) and the flag, stands next
 // to the goblin.
 func hostileRig(t *testing.T, flag string) *stanceRig {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newStanceRigOf(t, append(weaponEffects(), flagEffect(flag)...), abilities(10, 13, 14, 10, 16))
 }

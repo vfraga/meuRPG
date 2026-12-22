@@ -33,12 +33,16 @@ type archery struct {
 }
 
 func newArchery(t *testing.T) *archery {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArcheryOf(t, "race:human")
 }
 
 // newArcheryOf is the same party with Toren of the race.
 func newArcheryOf(t *testing.T, race string) *archery {
+	defer costBuild(t)()
+
 	t.Helper()
 	return &archery{newArmedWith(t, func(a *armed) {
 		scores := func(str, dex, con, intl int32) *rulesv1.AbilityScores {

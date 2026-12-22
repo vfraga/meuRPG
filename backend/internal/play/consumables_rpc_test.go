@@ -31,6 +31,8 @@ const (
 type stocked struct{ *armed }
 
 func newStocked(t *testing.T, keys ...string) *stocked {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newArmed(t)
 	a.toren = a.withItems(t, a.toren, keys...)

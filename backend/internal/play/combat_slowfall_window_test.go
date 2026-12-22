@@ -23,6 +23,8 @@ func use(r *playv1.AnswerReactionRequest) { r.Answer = playv1.ReactionChoice_REA
 // slowFallRig is the cave with a pit on (9, 7) that deals dice, Toren a monk of the level, the combat
 // begun and the dice of the fall queued. The wizard has no Feather Fall unless feather is set.
 func slowFallRig(t *testing.T, level int32, dice string, feather bool, faces ...int) (*trapRig, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	spells := []string{burningHands, magicMissileSpell, shieldSpell}
 	if feather {
@@ -376,6 +378,8 @@ func TestSlowFallOfTwoMonksIsIndependent(t *testing.T) {
 // Feather Fall prepared, and the combat begun with the dice of the fall queued: one reactor with the two
 // windows of one fall. CreateCharacter refuses the multiclass, so the sheet is the monk's rewritten.
 func multiclassRig(t *testing.T) (*trapRig, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	c := newCaveOf(t, 3, []string{burningHands, magicMissileSpell, shieldSpell}, func(a *armed) *charactersv1.Character {
 		toren := a.caio.hero(t, a.campaignID, "Toren", "class:monk", "race:human", 4, abilities(12, 16, 14, 14, 8), nil, nil)

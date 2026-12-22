@@ -129,6 +129,8 @@ func (f *favorParty) outsideAdvantage(t *testing.T, characterID string) {
 // --- the paths ---
 
 func newSceneCheckEnv(t *testing.T) *checkEnv {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newArmed(t)
 	f := favorPartyOf(t, a)
@@ -180,6 +182,8 @@ func sceneRolledOf(r *playv1.RollSceneCheckResponse) checkRolled {
 }
 
 func newGroupCheckEnv(t *testing.T) *checkEnv {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newArmed(t)
 	f := favorPartyOf(t, a)
@@ -230,6 +234,8 @@ func groupRolledOf(r *playv1.RollGroupCheckResponse, characterID string) checkRo
 }
 
 func newTrapSearchEnv(t *testing.T) *checkEnv {
+	defer costBuild(t)()
+
 	t.Helper()
 	r := newTrapRig(t)
 	f := favorPartyOf(t, r.armed)
@@ -280,6 +286,8 @@ func trapRolledOf(r *playv1.SearchForTrapsResponse) checkRolled {
 }
 
 func newHintTryEnv(t *testing.T) *checkEnv {
+	defer costBuild(t)()
+
 	t.Helper()
 	p := newPuzzleTable(t)
 	f := favorPartyOf(t, p.armed)
@@ -335,6 +343,8 @@ func contestFight(t *testing.T) (*favorFight, *cx) {
 }
 
 func newContestStartEnv(t *testing.T) *checkEnv {
+	defer costBuild(t)()
+
 	t.Helper()
 	f, c := contestFight(t)
 	roll := func(t *testing.T, key string, spend bool, in *playv1.CheckRollInput) (checkRolled, error) {
@@ -398,6 +408,8 @@ func (c *cx) goblinGrapple(t *testing.T) string {
 }
 
 func newContestAnswerEnv(t *testing.T) *checkEnv {
+	defer costBuild(t)()
+
 	t.Helper()
 	f, c := contestFight(t)
 	contestID := c.goblinGrapple(t)
@@ -451,6 +463,8 @@ func newContestAnswerEnv(t *testing.T) *checkEnv {
 }
 
 func newHideEnv(t *testing.T) *checkEnv {
+	defer costBuild(t)()
+
 	t.Helper()
 	f, c := contestFight(t)
 	roll := func(t *testing.T, key string, spend bool, in *playv1.CheckRollInput) (checkRolled, error) {

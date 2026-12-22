@@ -23,6 +23,8 @@ const (
 
 // newBeastPowerTable is a table with a Druid 5 of a subclass that has the three trades; heavyKey is the key of the heavy one.
 func newBeastPowerTable(t *testing.T) (a *armed, heavyKey string) {
+	defer costBuild(t)()
+
 	t.Helper()
 	trade := func(name string, e *rulesv1.TableEffect) *rulesv1.TableFeature {
 		e.Type, e.AttackPenalty, e.DamageBonus, e.Weapon = "power_attack", 2, 4, "melee"

@@ -13,6 +13,8 @@ import (
 
 // newEvasionCave is the cone cave with Toren a character of class at level, Dexterity 16.
 func newEvasionCave(t *testing.T, class string, level int32) *cave {
+	defer costBuild(t)()
+
 	t.Helper()
 	spells := []string{fireball, lightningBolt, burningHands, thunderwave, sleepSpell}
 	c := newCaveOf(t, 5, spells, func(a *armed) *charactersv1.Character {

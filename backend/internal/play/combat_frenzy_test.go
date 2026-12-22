@@ -18,6 +18,8 @@ var blockedFrenzyUnavailable = playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_R
 // berserkerTable starts the fight with Brisa the barbarian in the order's first place, next to the
 // goblin. level and subclass are the barbarian's.
 func berserkerTable(t *testing.T, level int32, subclass string) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:rogue", "race:human", 3, abilities(16, 16, 14, 12, 8), []string{rapier}, nil)

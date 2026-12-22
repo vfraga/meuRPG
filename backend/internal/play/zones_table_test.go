@@ -49,6 +49,8 @@ func addTableSpell(t *testing.T, a *armed, s *rulesv1.TableSpell) error {
 
 // tableZoneCave is the cave with Pensantus a wizard of level 5 who knows the three table zone spells.
 func tableZoneCave(t *testing.T) *cave {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newCaveOf(t, 5, []string{tableDryZone, tableSaveZone, tableFollowing}, func(a *armed) *charactersv1.Character {
 		both, entry := rulesv1.TableZoneTrigger_TABLE_ZONE_TRIGGER_BOTH, rulesv1.TableZoneTrigger_TABLE_ZONE_TRIGGER_FIRST_ENTRY

@@ -42,6 +42,8 @@ type puzzleTable struct {
 }
 
 func newPuzzleTable(t *testing.T) *puzzleTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newArmed(t)
 	content, err := testRules()

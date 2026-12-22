@@ -34,12 +34,16 @@ func fxPool(key, limit, recharge string) *rulesv1.TableEffect {
 // fxTable is a campaign whose Ragna (a level 5 fighter, Caio's) is of an invented race with the traits; the
 // session is open and nothing else has started.
 func fxTable(t *testing.T, traits ...*rulesv1.TableFeature) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return fxTableOf(t, "class:fighter", traits...)
 }
 
 // fxTableOf is fxTable with Ragna of the class (a caster, for the slots).
 func fxTableOf(t *testing.T, class string, traits ...*rulesv1.TableFeature) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		res, err := a.master.table.CreateTableEntry(t.Context(), connect.NewRequest(&rulesv1.CreateTableEntryRequest{
@@ -558,6 +562,8 @@ func TestDroppingToZeroRunsTheHookExceptForMassiveDamage(t *testing.T) {
 // stubbornTable is the table of a "drop_to_zero" hook: Ragna has one use of a once-per-long-rest resource and, dropped to 0 hit
 // points by damage, stands with a quarter of the maximum instead.
 func stubbornTable(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return fxTable(t, fxTrait("Teimosia da Mesa",
 		fxPool("teimosia", "1", "long_rest"),

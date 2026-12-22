@@ -24,6 +24,8 @@ import (
 // newEffectsParty is newCastingParty with Toren in leather armor, so that Mage Armor takes no
 // hold of him (SRD 5.1: the target is a willing creature who is not wearing armor).
 func newEffectsParty(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.castingHero(t, a.campaignID, "Toren", classLevel("class:fighter", 5, ""),

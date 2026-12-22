@@ -55,6 +55,8 @@ type featureSummoners struct {
 }
 
 func newFeatureSummoners(t *testing.T, castingTime ...*rulesv1.TableSpellCastingTime) *featureSummoners {
+	defer costBuild(t)()
+
 	t.Helper()
 	f := &featureSummoners{}
 	f.armed = newArmedWith(t, func(a *armed) {

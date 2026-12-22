@@ -21,6 +21,8 @@ const keepDC = 16
 // concentrationTable is a party whose Pensantus (a wizard of the 8th level, so she survives it)
 // concentrates on Teia and is hurt, with the rule on or off: the damage that asks her the save.
 func concentrationTable(t *testing.T, on bool) (*armed, *playv1.Encounter, *playv1.ReactionWindow) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newCastersAt(t, 8)
 	if on {

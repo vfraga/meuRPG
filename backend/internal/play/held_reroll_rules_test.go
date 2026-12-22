@@ -22,6 +22,8 @@ const otherReroll = "dado_de_reserva"
 // d20RerollParty is the casters' party (of one race when given) with the feat on Toren and, for each of the others named
 // (Pensantus or Brisa), on them too; on is the switch.
 func d20RerollParty(t *testing.T, on bool, effects []*rulesv1.TableEffect, race string, others ...string) *rerollTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	r := &rerollTable{armed: newCastersOf(t, 3, race)}
 	r.feat = r.rerollFeat(t, effects...)
@@ -180,6 +182,8 @@ func TestAConcentrationSaveAtTheLimitAsksToRollAgain(t *testing.T) {
 
 // usualD20RerollParty is d20RerollParty with the usual feat (two uses, at most 2, one use each) on Toren.
 func usualD20RerollParty(t *testing.T) *rerollTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	return d20RerollParty(t, true, d20RerollEffects("2", 2, "1"), "")
 }

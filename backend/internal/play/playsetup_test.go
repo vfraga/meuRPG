@@ -164,6 +164,8 @@ func abilityScores(m map[string]int) *rulesv1.AbilityScores {
 
 // build sets the side's situation up: the campaign, its characters, the map and the combat.
 func (p *playRun) build() {
+	defer costBuild(p.h.t)()
+
 	s := p.side.Setup
 	if s.Combat == nil {
 		playFail("the setup does not say whether it is a combat")

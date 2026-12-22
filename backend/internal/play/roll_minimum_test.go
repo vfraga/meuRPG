@@ -96,6 +96,8 @@ func TestAFloorCountsTheDieThatCountsAndKeepsTheFaces(t *testing.T) {
 // minimumTable is the fighters' table (Toren a fighter of level 9, Pensantus a wizard, Brisa a cleric) with a feat that gives one of them a roll_minimum of the rolls.
 // It shows the DC of a save.
 func minimumTable(t *testing.T, who string, rolls []string, value string) (a *armed, feat string) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a = fighterTable(t, "")
 	feat = a.rerollFeat(t, &rulesv1.TableEffect{Type: "roll_minimum", Rolls: rolls, Value: value})
@@ -337,6 +339,8 @@ func TestAConcentrationSaveCountsTheMinimum(t *testing.T) {
 
 // dyingTable is the fighters' table with Toren at 0 hit points, a death save due on his turn and a minimum of the saves.
 func dyingTable(t *testing.T, value string) (*armed, *playv1.Encounter, string) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a, feat := minimumTable(t, "Toren", []string{"save"}, value)
 	e := a.castersFight(t, 1)

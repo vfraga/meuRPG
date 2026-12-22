@@ -18,6 +18,8 @@ import (
 // cast levels: each feat grants Prayer of Healing at that level, twice a long rest (the resource prayerUses(level)),
 // through Wisdom. It returns the feat keys in order.
 func newClericGrants(t *testing.T, castLevels ...int32) (a *armed, feats []string) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a = newCastingParty(t)
 	for _, lvl := range castLevels {

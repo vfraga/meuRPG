@@ -20,6 +20,8 @@ const (
 
 // newReadierOf is the table of newCasters with Pensantus as a caster of another class, who knows and prepares the spells.
 func newReadierOf(t *testing.T, class string, level int32, spells ...string) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 5,

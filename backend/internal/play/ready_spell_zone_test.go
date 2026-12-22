@@ -27,6 +27,8 @@ func tableCasterSphere() *rulesv1.TableSpell {
 
 // newTableReadier is Pensantus, a wizard 5, who knows Web, Grease and the table spells below.
 func newTableReadier(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		for _, s := range []*rulesv1.TableSpell{tableCasterSphere(), tableZoneSpell("Zona de Teste", true, rulesv1.TableZoneTrigger_TABLE_ZONE_TRIGGER_FIRST_ENTRY, false)} {

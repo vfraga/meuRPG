@@ -64,6 +64,8 @@ type shownTable struct {
 }
 
 func newShownTable(t *testing.T) *shownTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	h := newHarness(t)
 	master, ana := h.newUser("Mestre"), h.newUser("Ana")

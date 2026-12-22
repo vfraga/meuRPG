@@ -29,6 +29,8 @@ func init() {
 
 // cloudCave is the cave with Toren a druid of level 3 (Moonbeam) and Pensantus a wizard of level 9 (Cloudkill, Web).
 func cloudCave(t *testing.T) *cave {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newCaveOf(t, 9, []string{cloudkillKey, webKey, noSaveSpell}, func(a *armed) *charactersv1.Character {
 		return a.caio.caster(t, a.campaignID, "Toren", "class:druid", "race:human", 3, abilities(12, 12, 14, 16, 10), nil, nil, nil, []string{moonbeamKey})

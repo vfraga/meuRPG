@@ -43,12 +43,16 @@ type stanceRig struct {
 func (r *stanceRig) stateKey(name string) string { return r.feature + "#" + name }
 
 func newStanceRig(t *testing.T, effects []*rulesv1.TableEffect) *stanceRig {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newStanceRigOf(t, effects, abilities(16, 13, 14, 10, 8))
 }
 
 // newStanceRigOf is newStanceRig for a Toren with the scores.
 func newStanceRigOf(t *testing.T, effects []*rulesv1.TableEffect, scores *rulesv1.AbilityScores) *stanceRig {
+	defer costBuild(t)()
+
 	t.Helper()
 	r := &stanceRig{}
 	r.a = newArmedWith(t, func(a *armed) {

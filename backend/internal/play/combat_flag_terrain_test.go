@@ -23,6 +23,8 @@ type terrainRig struct {
 }
 
 func newTerrainRig(t *testing.T, flag string) *terrainRig {
+	defer costBuild(t)()
+
 	t.Helper()
 	r := &terrainRig{}
 	r.c = newCaveOf(t, 9, []string{webKey}, func(a *armed) *charactersv1.Character {

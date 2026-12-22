@@ -18,6 +18,8 @@ const commandSpell = "spell:command"
 // commandTable is a cleric of level 11 (Brisa, Wisdom 16, Command prepared) with a Zumbi (undead), an Armadura animada
 // (a construct) and a Goblin next to her. Brisa has the turn.
 func commandTable(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 5,

@@ -18,6 +18,8 @@ import (
 // distantTable is a sorcerer (Nael, level 5, with the given Metamagic) in a combat on a map of 40 columns: Nael at
 // column 1, the goblin at column 25 (120 ft away) and the Capitao at column 27 (130 ft away), Hold Person range 60 ft.
 func distantTable(t *testing.T, metamagic ...string) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newResourceTableWith(t, metamagic)
 	wide := a.h.newMap(a.campaignID, 40)

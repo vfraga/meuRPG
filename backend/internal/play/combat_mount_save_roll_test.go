@@ -81,6 +81,8 @@ func (c *cave) saveRowOf(t *testing.T, label string) saveRow {
 
 // rogueCave is the ridden cave with a rogue Toren: Dexterity 16 with the human's +1 (+3) and the proficiency in Dexterity saving throws (+2).
 func rogueCave(t *testing.T) *cave {
+	defer costBuild(t)()
+
 	t.Helper()
 	c := newCaveOf(t, 3, nil, func(a *armed) *charactersv1.Character {
 		return a.caio.hero(t, a.campaignID, "Toren", "class:rogue", "race:human", 2,
@@ -91,6 +93,8 @@ func rogueCave(t *testing.T) *cave {
 }
 
 func riddenCave(t *testing.T) *cave {
+	defer costBuild(t)()
+
 	t.Helper()
 	c := newCave(t)
 	c.ridden(t)

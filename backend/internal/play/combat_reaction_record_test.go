@@ -367,6 +367,8 @@ func TestTheUndoOfAReactionGivesTheRecordBack(t *testing.T) {
 // jointCasters is the casters' table with Brisa, Toren and Pensantus tied in one joint turn, on turn, and the
 // Capitão Goblin and the Goblin after them.
 func jointCasters(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newCasters(t)
 	e := a.start(t, plan{

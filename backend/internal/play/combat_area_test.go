@@ -30,6 +30,8 @@ func toward(dx, dy int32) *playv1.SpellDirection { return &playv1.SpellDirection
 
 // newAreaCave is the cave with Pensantus, a level 5 wizard, and the area spells.
 func newAreaCave(t *testing.T) *cave {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newCaveWith(t, 5, []string{fireball, lightningBolt, burningHands, thunderwave, sleepSpell})
 }

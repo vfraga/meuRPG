@@ -23,6 +23,8 @@ func minimumDamage(value string, damageType string) *rulesv1.TableEffect {
 // newMinimumTable is the reroll table (Toren, a Fighter, against the Capitão Goblin) with the weapon given, and the effects
 // in one feat Toren has.
 func newMinimumTable(t *testing.T, weapon string, effects ...*rulesv1.TableEffect) *rerollTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	r := &rerollTable{}
 	r.armed = newArmedWith(t, func(a *armed) {

@@ -137,6 +137,8 @@ func (c actionsRestOption) read(t *testing.T, a *armed, e *playv1.Encounter) (*c
 
 // actionsRestCasters is the fight of casters: Pensantus (wizard 3) acts first, with the Capitão and a goblin.
 func actionsRestCasters(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newCasters(t)
 	e := a.castersFight(t, 1)
@@ -165,6 +167,8 @@ func actionsRestPack(t *testing.T) (*armed, *playv1.Encounter) {
 
 // actionsRestTheatreCasters is the fight of casters without a map.
 func actionsRestTheatreCasters(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newCasters(t)
 	e := a.theatreCasters(t, 1)

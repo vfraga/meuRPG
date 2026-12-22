@@ -55,6 +55,8 @@ func (a *armed) readsOf(t *testing.T, u *user, e *playv1.Encounter, label string
 // rollsTable is a table with a rogue (Toren), a wizard (Pensantus) and a barbarian
 // (Brisa) beside a goblin: Brisa stands next to it and plays first.
 func rollsTable(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	scores := &rulesv1.AbilityScores{Strength: 16, Dexterity: 16, Constitution: 14, Intelligence: 12, Wisdom: 10, Charisma: 8}
 	a := newArmedWith(t, func(a *armed) {
@@ -530,6 +532,8 @@ func TestPM06_RollCallsAreAuthorized(t *testing.T) {
 // smiteTable is a table with a paladin (Toren), who plays first next to a skeleton (an
 // undead) and a bandit (not one), both revealed.
 func smiteTable(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	scores := &rulesv1.AbilityScores{Strength: 16, Dexterity: 12, Constitution: 14, Intelligence: 10, Wisdom: 10, Charisma: 14}
 	a := newArmedWith(t, func(a *armed) {

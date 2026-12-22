@@ -17,6 +17,8 @@ import (
 
 // newLevelParty is newGracePartyWith one use of a resource and a grant of spell at castLevel (0: its own level).
 func newLevelParty(t *testing.T, spell string, castLevel int32, edit ...func(*rulesv1.TableEffect)) (a *armed, feat string) {
+	defer costBuild(t)()
+
 	t.Helper()
 	grant := &rulesv1.TableEffect{Type: "granted_spell", Spell: spell, Ability: "cha", Uses: graceUses, CastLevel: castLevel}
 	for _, e := range edit {

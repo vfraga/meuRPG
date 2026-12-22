@@ -43,6 +43,8 @@ var noCreatureSpells = []noCreatureSpell{
 // noCreatureSpells, Clerigo is only there to be a player of the combat. Mago plays first in a combat of
 // srdFight (the labels and the squares are that file's).
 func newNoCreatureParty(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	wizardSpells := []string{"spell:gate", "spell:demiplane", "spell:floating-disk", "spell:rope-trick", "spell:sending", "spell:move-earth"}
 	druidSpells := []string{"spell:goodberry", "spell:transport-via-plants", "spell:move-earth"}

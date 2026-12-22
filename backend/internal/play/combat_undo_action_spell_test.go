@@ -570,6 +570,8 @@ func TestUndoKindSpellCastLasting(t *testing.T) {
 
 // newRangers is newCasters with Brisa a ranger of level 5 who knows Hunter's Mark.
 func newRangers(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 5,

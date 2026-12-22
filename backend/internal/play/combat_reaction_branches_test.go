@@ -302,6 +302,8 @@ func TestFeatherFallRefusalsKeepTheirWords(t *testing.T) {
 
 // openPitRig is fallingRig before anyone fell: the cave, the pit on (9, 7) and the combat begun.
 func openPitRig(t *testing.T) (*trapRig, *playv1.Encounter, *mapsv1.MapPoint) {
+	defer costBuild(t)()
+
 	t.Helper()
 	r := newTrapRig(t)
 	pt := r.trap(t, "Fosso", 9, 7, pit("1d6"), func(s *mapsv1.TrapSpec) { s.PresetKey = "trap:simple-pit" })

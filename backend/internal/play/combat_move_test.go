@@ -177,24 +177,32 @@ type cave struct {
 }
 
 func newCave(t *testing.T) *cave {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newCaveWith(t, 3, []string{burningHands, magicMissileSpell, shieldSpell, featherFallSpell})
 }
 
 // newCaveWith is newCave with Pensantus at the given wizard level and spells.
 func newCaveWith(t *testing.T, wizardLevel int32, spells []string) *cave {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newCaveSubclass(t, wizardLevel, "", spells)
 }
 
 // newCaveOf is newCaveWith with the hero Toren made by toren (the first player's character).
 func newCaveOf(t *testing.T, wizardLevel int32, spells []string, toren func(a *armed) *charactersv1.Character) *cave {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newCaveSubclassOf(t, wizardLevel, "", spells, toren)
 }
 
 // newCaveSubclass is newCaveWith with Pensantus in a wizard subclass ("" for none).
 func newCaveSubclass(t *testing.T, wizardLevel int32, subclass string, spells []string) *cave {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newCaveSubclassOf(t, wizardLevel, subclass, spells, func(a *armed) *charactersv1.Character {
 		return a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 2, &rulesv1.AbilityScores{Strength: 15, Dexterity: 13, Constitution: 14, Intelligence: 10, Wisdom: 10, Charisma: 8}, []string{battleaxe}, nil) // Strength 16 with the human's +1
@@ -203,6 +211,8 @@ func newCaveSubclass(t *testing.T, wizardLevel int32, subclass string, spells []
 
 // newCaveSubclassOf is newCaveSubclass with the hero Toren made by toren.
 func newCaveSubclassOf(t *testing.T, wizardLevel int32, subclass string, spells []string, toren func(a *armed) *charactersv1.Character) *cave {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newCaveFrom(t, func(a *armed) {
 		scores := func(str, dex, con, intl int32) *rulesv1.AbilityScores {
@@ -221,6 +231,8 @@ func newCaveSubclassOf(t *testing.T, wizardLevel int32, subclass string, spells 
 
 // newCaveFrom is the cave with the three heroes (a.toren, a.pens, a.bri) made by heroes.
 func newCaveFrom(t *testing.T, heroes func(a *armed)) *cave {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newArmedWith(t, heroes)
 	c := &cave{armed: a, terrain: &caveTerrain{}}

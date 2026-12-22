@@ -18,6 +18,8 @@ const castEndProtoGolden = "testdata/cast_proto.golden"
 
 // castEndIceStormTable is the casters' fight with Pensantus a level 7 wizard who knows Ice Storm (two damage types).
 func castEndIceStormTable(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	const iceStorm = "spell:ice-storm"
 	a := newArmedWith(t, func(a *armed) {

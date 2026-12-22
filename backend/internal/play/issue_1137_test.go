@@ -17,6 +17,8 @@ const viciousMockery = "spell:vicious-mockery"
 
 // mockeryCave is the silence cave with Pensantus a bard of level 5 (Charisma 16) who knows Vicious Mockery.
 func mockeryCave(t *testing.T) *cave {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newCaveFrom(t, func(a *armed) {
 		a.toren = a.caio.caster(t, a.campaignID, "Toren", "class:cleric", "race:human", 7, abilities(14, 12, 14, 16, 10),

@@ -54,6 +54,8 @@ type stampTable struct {
 }
 
 func newStampTable(t *testing.T) *stampTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	a, e := smiteTable(t)
 	cs, err := a.h.svc.queries.ListCombatantsWithDismissed(t.Context(), e.GetId())

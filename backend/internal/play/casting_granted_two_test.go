@@ -18,6 +18,8 @@ const secondUses = "usos_da_segunda_graca"
 // newTwoGrants is newLevelParty (a grant of Burning Hands at the 2nd level, one use of graceUses) with a second feat the
 // wizard also has: Burning Hands at the 4th level, one use of its own resource.
 func newTwoGrants(t *testing.T) (a *armed, first, second string) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a, first = newLevelParty(t, burningHands, 2)
 	res, err := a.master.table.CreateTableEntry(t.Context(), connect.NewRequest(&rulesv1.CreateTableEntryRequest{

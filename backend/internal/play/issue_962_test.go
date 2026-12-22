@@ -18,6 +18,8 @@ const spearColumns = 80
 // spearTable is a warlock of level 5 (Pensantus, two beams, Eldritch Blast), with the invocation when spear is true,
 // and two fighters, on a map of spearColumns. Pensantus plays first at (2,10); the goblin stands at (52,10), 250 ft away.
 func spearTable(t *testing.T, spear bool) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	var choices []string
 	if spear {

@@ -83,6 +83,8 @@ func TestUndoLastActionAnswersAnotherAction(t *testing.T) {
 // partEditTable is a hit of Toren on the restrained goblin, with the damage rolled with
 // Sneak Attack, ready for the master to take the extra out.
 func partEditTable(t *testing.T) (a *armed, e *playv1.Encounter, pendingID string) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a, e = rollsTable(t)
 	e = a.passTo(t, e, "Toren")

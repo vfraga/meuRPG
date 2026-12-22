@@ -46,6 +46,8 @@ func leaksOfEffect(text string) []string {
 }
 
 func newRowsFight(t *testing.T, audience rulesv1.TableEffectAudience) (*armed, *playv1.Encounter, *playv1.PendingDamage) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newHitCasters(t, func(s *rulesv1.TableSpell) { s.Effect.Visibility = audience },
 		hitMod(trigEach, func(m *tableMod) { m.Die, m.Dice, m.MaxDice = 12, 2, 13 }))

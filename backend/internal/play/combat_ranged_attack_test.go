@@ -34,6 +34,8 @@ type sniperTable struct {
 // level 3 wizard with Fire Bolt and Scorching Ray (120 ft each); Toren and Brisa,
 // fighters with a shortbow (80 ft, 320 ft long). The fight is on a 40-column map.
 func newSniperTable(t *testing.T) *sniperTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	s := &sniperTable{}
 	s.armed = newArmedWith(t, func(a *armed) {

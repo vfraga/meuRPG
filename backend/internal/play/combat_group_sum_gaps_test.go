@@ -159,6 +159,8 @@ type sumSmiteHit struct {
 }
 
 func newSumSmiteHit(t *testing.T, target string, smite bool) *sumSmiteHit {
+	defer costBuild(t)()
+
 	t.Helper()
 	a, _, shrub := partsFight(t, func(a *armed) { a.toren = a.caio.paladinRogue(t, a.campaignID, "Toren") }, "monster:awakened-shrub")
 	if target == "" { // the awakened shrub: an NPC, so the damage lands at once

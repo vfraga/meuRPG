@@ -24,6 +24,8 @@ const (
 
 // greaseCave is the zone cave with Pensantus knowing Grease.
 func greaseCave(t *testing.T) *cave {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newCaveOf(t, 9, []string{greaseKey, thunderwave, webKey}, func(a *armed) *charactersv1.Character {
 		return a.caio.caster(t, a.campaignID, "Toren", "class:cleric", "race:human", 7, abilities(14, 12, 14, 16, 10),
@@ -33,6 +35,8 @@ func greaseCave(t *testing.T) *cave {
 
 // entangleCave is the cave with Toren a druid of level 3 who prepared Entangle (Wisdom 16: save DC 13).
 func entangleCave(t *testing.T) *cave {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newCaveOf(t, 5, []string{thunderwave}, func(a *armed) *charactersv1.Character {
 		return a.caio.caster(t, a.campaignID, "Toren", "class:druid", "race:human", 3, abilities(12, 12, 14, 16, 10),

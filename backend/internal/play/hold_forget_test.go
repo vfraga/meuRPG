@@ -17,6 +17,8 @@ import (
 
 // newHalflingFavorFight is the favor fight with a halfling party: a 1 on a d20 asks the Lucky question, which needs no die.
 func newHalflingFavorFight(t *testing.T) *favorFight {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newCastersOf(t, 3, "race:halfling")
 	e := a.start(t, plan{

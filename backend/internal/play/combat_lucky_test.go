@@ -20,6 +20,8 @@ import (
 
 // newLuckyTable is the party of this file, with the goblin and the map of newArmedWith.
 func newLuckyTable(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	fighter := &rulesv1.AbilityScores{Strength: 16, Dexterity: 12, Constitution: 14, Intelligence: 10, Wisdom: 10, Charisma: 10}
 	return newArmedWith(t, func(a *armed) {

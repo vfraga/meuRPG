@@ -53,12 +53,16 @@ type rerollTable struct {
 
 // newRerollTable gives Toren the usual feat plus the extra effects.
 func newRerollTable(t *testing.T, more ...*rulesv1.TableEffect) *rerollTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newRerollTableWith(t, append(rerollEffects(), more...))
 }
 
 // newRerollTableWith gives Toren a feat with exactly these effects, on a theatre-less combat with the Capitão Goblin.
 func newRerollTableWith(t *testing.T, effects []*rulesv1.TableEffect) *rerollTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	r := &rerollTable{}
 	r.armed = newArmedWith(t, func(a *armed) {

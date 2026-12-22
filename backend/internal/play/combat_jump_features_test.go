@@ -16,6 +16,8 @@ import (
 // monkCave is the cave with Toren a monk of level 2 (Strength 16 with the human's +1, so the
 // same jumps as the fighter of newCave: 16 ft running, 8 ft standing).
 func monkCave(t *testing.T) *cave {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newCaveOf(t, 3, nil, func(a *armed) *charactersv1.Character {
 		return a.caio.hero(t, a.campaignID, "Toren", "class:monk", "race:human", 2, abilities(15, 16, 14, 14, 8), nil, nil)

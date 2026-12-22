@@ -15,6 +15,8 @@ const shieldOfFaithKey = "spell:shield-of-faith"
 
 // newCastersWithShieldOfFaith is newCasters with Shield of Faith among Brisa's prepared spells.
 func newCastersWithShieldOfFaith(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 5,

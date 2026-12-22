@@ -27,6 +27,8 @@ type dropWorld struct {
 }
 
 func newDropWorld(t *testing.T) *dropWorld {
+	defer costBuild(t)()
+
 	t.Helper()
 	w := &dropWorld{coreFixture: newCoreFixture(t)}
 	w.h.svc.live.Heartbeat = 10 * time.Millisecond // before any stream is open

@@ -64,6 +64,8 @@ type rollDiceTable struct {
 }
 
 func newRollDiceTable(t *testing.T) *rollDiceTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	g := &rollDiceTable{}
 	g.armed = newArmedWith(t, func(a *armed) {

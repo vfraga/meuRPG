@@ -203,6 +203,8 @@ type optionTable struct{ *armed }
 // newOptionTable makes a table subclass of the Wizard whose level 2 feature has the effects, and Pensantus, a Wizard 3
 // who has it (Burning Hands, 3d6 of fire, and two levels of slots), with Toren and Brisa as in newCasters.
 func newOptionTable(t *testing.T, effects ...*rulesv1.TableEffect) *optionTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	g := &optionTable{}
 	g.armed = newArmedWith(t, func(a *armed) {

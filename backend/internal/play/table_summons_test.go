@@ -31,6 +31,8 @@ func tableSummonSpell(name string, s *rulesv1.TableSummon) *rulesv1.TableSpell {
 
 // newTableSummoners is the party of newSummoners with the table's two summoning spells, known and prepared by Pensantus.
 func newTableSummoners(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		if _, err := a.master.table.CreateTableEntry(t.Context(), connect.NewRequest(&rulesv1.CreateTableEntryRequest{

@@ -10,6 +10,8 @@ import (
 
 // bardTableWith is bardTable with Pipo (Caio's) made by pipo, to give him a feature that asks about the roll.
 func bardTableWith(t *testing.T, pipo func(a *armed) *charactersv1.Character) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	fighter := &rulesv1.AbilityScores{Strength: 16, Dexterity: 12, Constitution: 14, Intelligence: 10, Wisdom: 10, Charisma: 10}
 	var bard *charactersv1.Character

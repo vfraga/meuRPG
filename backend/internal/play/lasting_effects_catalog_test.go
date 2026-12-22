@@ -344,6 +344,8 @@ func TestADefeatedPlayersCheckReadsItsCombatEffects(t *testing.T) {
 
 // newBlessersParty is a cleric who knows Guidance and prepares Enhance Ability.
 func newBlessersParty(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 5,

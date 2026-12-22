@@ -21,12 +21,16 @@ func actionsRestRageHit(face int32) actionsRestHit {
 
 // actionsRestHalfOrcWorld is raceFight with a half-orc fighter, Ragna.
 func actionsRestHalfOrcWorld(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	return raceFight(t, "race:half-orc", "class:fighter", 1)
 }
 
 // actionsRestShapeWorld is the druid Sálvia as a wolf in her fight.
 func actionsRestShapeWorld(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	s := newShapers(t)
 	s.fight(t)
@@ -77,6 +81,8 @@ func actionsRestOpportunity(taken bool) actionsRestHit {
 
 // actionsRestHeldHit is the goblin's hit on the rogue Reator, whose damage waits for his Uncanny Dodge.
 func actionsRestHeldHit(t *testing.T) (*armed, *playv1.Encounter, string) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a, e := reactorFight(t, rogueFive)
 	hit := a.mustAttack(t, a.master, e, "Goblin", sword, "Reator", d20(15))
@@ -200,6 +206,8 @@ func actionsRestDiscards() []goldenScenario {
 
 // actionsRestHeal is Brisa's Cure Wounds on Toren, which waits for its roll.
 func actionsRestHeal(t *testing.T) (*armed, *playv1.Encounter, string) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a, e, id := healFight(t, "Toren", nil)
 	return a, e, id

@@ -37,6 +37,8 @@ type trapRig struct {
 }
 
 func newTrapRig(t *testing.T) *trapRig {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newTrapRigOn(t, newCave(t))
 }

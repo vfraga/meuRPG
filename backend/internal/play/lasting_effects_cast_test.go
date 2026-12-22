@@ -32,6 +32,8 @@ func selfShape(s *rulesv1.TableSpell) {
 
 // newSelfMark is Pensantus with a self spell that gives +2 armor class and 5 temporary hit points for a minute.
 func newSelfMark(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newMarkCastersWith(t, selfShape, &tableMod{Kind: modAC, Value: 2}, &tableMod{Kind: modTemp, Value: 5})
 }
@@ -185,6 +187,8 @@ func TestATableSpellTempHPUndoRestoresThePreviousPool(t *testing.T) {
 
 // Two effects on one creature: the one that raised the pool last owns it, so the older ending leaves it be.
 func newTwoMarks(t *testing.T, firstTemp, secondTemp int32) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		add := func(name string, value int32, concentration bool) string {

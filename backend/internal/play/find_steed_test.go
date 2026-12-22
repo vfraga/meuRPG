@@ -24,6 +24,8 @@ const (
 
 // newRiders is the party of this file: Aurélio, a level 9 paladin (three 2nd circle slots) who has Find Steed prepared, and Toren.
 func newRiders(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 5,

@@ -281,12 +281,16 @@ type giantTable struct {
 // newGiantTable makes a table subclass of the Fighter whose level 3 feature adds 3 damage to a weapon hit
 // once per turn, against `applies`, spending a use of a pool of two, and Pensantus, Fighter 5, who has it.
 func newGiantTable(t *testing.T, applies string) *giantTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newGiantTableWith(t, &rulesv1.TableEffect{Type: "extra_damage", Applies: applies, Value: "3", Resource: giantUses, TextPt: "Só contra maiores."})
 }
 
 // newGiantTableWith is newGiantTable with the extra_damage effect the test gives.
 func newGiantTableWith(t *testing.T, extra *rulesv1.TableEffect, more ...*rulesv1.TableEffect) *giantTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	g := &giantTable{}
 	g.armed = newArmedWith(t, func(a *armed) {

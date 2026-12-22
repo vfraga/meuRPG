@@ -28,6 +28,8 @@ type frostTable struct {
 // newFrostTable makes the race and the feats, and the party: Ragna (the race, Small, +2 Strength and +1
 // Dexterity), Pensantus and Brisa.
 func newFrostTable(t *testing.T) (*frostTable, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	f := &frostTable{}
 	f.armed = newArmedWith(t, func(a *armed) {

@@ -24,6 +24,8 @@ const (
 // fighter (Toren) and a wizard (Pensantus), and the zombies asked for, at the squares given by label. Brisa has the
 // first turn.
 func channelTable(t *testing.T, zombies map[string][2]int32) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 5,

@@ -22,6 +22,8 @@ const (
 
 // newRiderCasters is the fixture of the casters with the spells that ask a creature of a kind.
 func newRiderCasters(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 5,

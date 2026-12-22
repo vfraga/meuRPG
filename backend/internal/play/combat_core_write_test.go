@@ -21,6 +21,8 @@ type coreFixture struct {
 }
 
 func newCoreFixture(t *testing.T) *coreFixture {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newArmed(t)
 	e := a.start(t, plan{

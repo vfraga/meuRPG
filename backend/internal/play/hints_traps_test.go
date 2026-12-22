@@ -30,6 +30,8 @@ func trapRigHints(t *testing.T, r *trapRig, quiet ...string) *hintRig {
 // setupFire is the table with a pit Toren stands on, and the writer's call (repeatable: one key; the dice are rolled once) and
 // its key used for another request.
 func setupFire(t *testing.T) (r *trapRig, g *hintRig, call, other func() error) {
+	defer costBuild(t)()
+
 	t.Helper()
 	r = newTrapRig(t)
 	pitA := r.trap(t, "Poço A", 12, 7, pit("1d6"), manualTrap)
@@ -101,6 +103,8 @@ func TestTokenDroppedFiresWithHints(t *testing.T) {
 // setupSearch is the table with a hidden trap next to Toren, and the writer's call (repeatable: one key) and its key used for
 // another request. Only the searcher and the master hear of a search; the other players hear nothing.
 func setupSearch(t *testing.T) (g *hintRig, call, other func() error) {
+	defer costBuild(t)()
+
 	t.Helper()
 	r := newTrapRig(t)
 	r.trap(t, "Fosso Dourado", 7, 7, func(s *mapsv1.TrapSpec) { s.NoticeDc = 10 })
@@ -146,6 +150,8 @@ func TestSearchForTrapsRefusedTellsNothing(t *testing.T) {
 // setupSettle is the table with a trap damage that waits for the master, and the writer's call (repeatable: one key) and its key
 // used for another request (another amount).
 func setupSettle(t *testing.T) (r *trapRig, g *hintRig, call, other func() error) {
+	defer costBuild(t)()
+
 	t.Helper()
 	r = newTrapRig(t)
 	pitA := r.trap(t, "Poço A", 12, 7, pit("1d6"), manualTrap)

@@ -36,6 +36,8 @@ const (
 // in two columns of five squares, 20 ft from the first to the last; the Capitão stands
 // 50 ft or more away. first plays first.
 func newSrdTargets(t *testing.T, first string, nGoblins int32) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newSrdParty(t)
 	e := a.srdFight(t, first, nGoblins)
@@ -44,6 +46,8 @@ func newSrdTargets(t *testing.T, first string, nGoblins int32) (*armed, *playv1.
 
 // newSrdParty is the party of newSrdTargets with no combat yet.
 func newSrdParty(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	wizardSpells := []string{
 		"spell:fire-shield", "spell:dimension-door", waterBreathing, chainLightning, disintegrate, wallOfIce, slowSpell, seemingSpell, "spell:animate-objects", "spell:passwall",

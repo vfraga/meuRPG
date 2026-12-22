@@ -47,6 +47,8 @@ func tableTarget(kind rulesv1.TableSpellTargetKind) *rulesv1.TableSpellTarget {
 // (Raio, Sopro, Eco, Vigia and the cantrip Faísca, next to the SRD's), Brisa a cleric 3 with
 // the Cura.
 func newTableCasters(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		add := func(s *rulesv1.TableSpell) {

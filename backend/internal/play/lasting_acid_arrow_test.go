@@ -27,6 +27,8 @@ const (
 // newAcidWizards is the party of these tests: Pensantus, a 5th-level wizard who knows Acid Arrow
 // (three 2nd-level and two 3rd-level slots), and an ogre with 60 hit points that plays last, after the party.
 func newAcidWizards(t *testing.T) (*armed, *charactersv1.Character) {
+	defer costBuild(t)()
+
 	t.Helper()
 	var ogre *charactersv1.Character
 	a := newArmedWith(t, func(a *armed) {

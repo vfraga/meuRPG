@@ -28,6 +28,8 @@ type favorParty struct {
 }
 
 func newFavorParty(t *testing.T) *favorParty {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newEffectsParty(t)
 	open, err := a.h.svc.queries.GetOpenGameSession(t.Context(), a.campaignID)

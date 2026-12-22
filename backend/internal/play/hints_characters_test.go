@@ -207,6 +207,8 @@ func TestLevelUpCharacterHints(t *testing.T) {
 
 // partyTable is a table whose master made a reserved character of the party (for a player who has not claimed it yet).
 func partyTable(t *testing.T) (*armed, *charactersv1.Character) {
+	defer costBuild(t)()
+
 	t.Helper()
 	var reserved *charactersv1.Character
 	a := newArmedWith(t, func(a *armed) {

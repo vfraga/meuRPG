@@ -29,6 +29,8 @@ var (
 // newDoorCave is the cave with the fog off, the fight started and a door at
 // (8, 7) in the state given.
 func newDoorCave(t *testing.T, door mapsv1.DoorState) *fogCave {
+	defer costBuild(t)()
+
 	t.Helper()
 	f := newFogCave(t)
 	if _, err := f.h.pool.Exec(t.Context(), `UPDATE maps SET fog_enabled = false WHERE id = $1`, f.mapID); err != nil {

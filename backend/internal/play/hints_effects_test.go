@@ -22,6 +22,8 @@ func partyHints(t *testing.T) (*armed, *hintRig) {
 
 // setupAddEffect is the table, and the writer's call (repeatable: one key) and its key used for another request.
 func setupAddEffect(t *testing.T) (g *hintRig, call, other func() error) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a, g := partyHints(t)
 	key := newKey()
@@ -64,6 +66,8 @@ func TestAddCharacterEffectRefusedTellsNothing(t *testing.T) {
 // setupEndEffect is the table with an effect on Pensantus, and the writer's call (repeatable: one key) and its key used for another
 // request.
 func setupEndEffect(t *testing.T) (g *hintRig, call, other func() error) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a, g := partyHints(t)
 	made, err := a.giveRaw(t, a.master, onCharacters(a.pens.GetId()))
@@ -111,6 +115,8 @@ func TestEndCharacterEffectRefusedTellsNothing(t *testing.T) {
 // setupAdvance is the table with an effect that ends in the minute, and the writer's call (repeatable: one key) and its key used
 // for another request.
 func setupAdvance(t *testing.T) (g *hintRig, call, other func() error) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a, g := partyHints(t)
 	if _, err := a.giveRaw(t, a.master, func(r *playv1.AddCharacterEffectRequest) {

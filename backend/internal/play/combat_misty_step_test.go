@@ -26,6 +26,8 @@ var (
 )
 
 func newMistyCave(t *testing.T) *cave {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newCaveWith(t, 5, []string{mistyStep, burningHands})
 }

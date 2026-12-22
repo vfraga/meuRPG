@@ -15,6 +15,8 @@ import (
 
 // newSculptCave is the area cave with Pensantus an evocation wizard (level 5).
 func newSculptCave(t *testing.T) *cave {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newCaveSubclass(t, 5, "subclass:evocation", []string{fireball, lightningBolt, burningHands, thunderwave, sleepSpell})
 }

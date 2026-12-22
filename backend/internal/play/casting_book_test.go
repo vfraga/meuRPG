@@ -103,6 +103,8 @@ func TestCastingOutside_TheBookOfAncientSecretsCastsItsRitualsWithNoSlot(t *test
 // bookParty is Toren the fighter and "Livro", a warlock with the book: the second ritual picks Alarm and
 // Detect Magic. The warlock is complete at level 3, with 2,700 XP for level 4.
 func bookParty(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 2,

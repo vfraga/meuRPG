@@ -302,6 +302,8 @@ var heldKinds = []struct {
 // attackRig is Pipo, a halfling fighter, attacking the goblin with the battleaxe; with a die it is
 // Orla's d8.
 func attackRig(t *testing.T, die bool) heldRig {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newLuckyTable(t)
 	var e *playv1.Encounter
@@ -360,6 +362,8 @@ func attackRig(t *testing.T, die bool) heldRig {
 // spellAttackRig is Brisa, a halfling cleric far from the goblin (no disadvantage, one d20), casting
 // Guiding Bolt; with a die it is on her combatant.
 func spellAttackRig(t *testing.T, die bool) heldRig {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newCastersOf(t, 3, "race:halfling")
 	e := a.start(t, plan{
@@ -384,6 +388,8 @@ func spellAttackRig(t *testing.T, die bool) heldRig {
 
 // concentrationRig is Pensantus, a halfling wizard, hit while he concentrates on Teia: the save is his.
 func concentrationRig(t *testing.T, die bool) heldRig {
+	defer costBuild(t)()
+
 	t.Helper()
 	a, e := concentratingHitOn(t, newCastersOf(t, 3, "race:halfling"), 6)
 	if die {
@@ -406,6 +412,8 @@ func concentrationRig(t *testing.T, die bool) heldRig {
 
 // effectSaveRig is Toren, a halfling, holding on to the Hold Person he is under, at the end of his turn.
 func effectSaveRig(t *testing.T, die bool) heldRig {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newCastersOf(t, 3, "race:halfling")
 	e := a.closeFight(t)
@@ -435,6 +443,8 @@ func effectSaveRig(t *testing.T, die bool) heldRig {
 // sceneCheckRig is Dalila, a halfling rogue, trying Athletics (no Reliable Talent: no proficiency)
 // on a wall too high to climb; with a die it is Orla's d8.
 func sceneCheckRig(t *testing.T, die bool) heldRig {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newResourceTable(t)
 	dalila, dalilaID := joinDalila(t, a.h, a.master, a.campaignID)
@@ -459,6 +469,8 @@ func sceneCheckRig(t *testing.T, die bool) heldRig {
 
 // groupCheckRig is Dalila rolling her own part of the party's group check.
 func groupCheckRig(t *testing.T, die bool) heldRig {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newResourceTable(t)
 	dalila, dalilaID := joinDalila(t, a.h, a.master, a.campaignID)
@@ -482,6 +494,8 @@ func groupCheckRig(t *testing.T, die bool) heldRig {
 
 // trapSearchRig is Dalila searching a cave, out of a combat, with Investigation.
 func trapSearchRig(t *testing.T, die bool) heldRig {
+	defer costBuild(t)()
+
 	t.Helper()
 	r := newTrapRig(t)
 	r.trap(t, "Fosso Dourado", 9, 7, func(s *mapsv1.TrapSpec) { s.NoticeDc, s.FindDc = 0, 14 })
@@ -504,6 +518,8 @@ func trapSearchRig(t *testing.T, die bool) heldRig {
 
 // hintTryRig is Dalila trying for a hint of a riddle with Investigation.
 func hintTryRig(t *testing.T, die bool) heldRig {
+	defer costBuild(t)()
+
 	t.Helper()
 	p := newPuzzleTable(t)
 	dalila, dalilaID := joinDalila(t, p.h, p.master, p.campaignID)

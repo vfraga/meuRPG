@@ -14,6 +14,8 @@ import (
 // newReliableSneaks is the party of newSneaks with a rogue of level 11 for Toren: proficient and expert in Acrobatics,
 // Investigation, Perception and Stealth, and not in Athletics.
 func newReliableSneaks(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.rogue(t, a.campaignID, "Toren", 11)

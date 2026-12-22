@@ -24,12 +24,16 @@ func rollKinds(kinds ...rulesv1.TableEffectRollKind) []rulesv1.TableEffectRollKi
 
 // newMarkCasters is the party of newTableCasters with the one spell Marca de Nanquim, which leaves the modifiers.
 func newMarkCasters(t *testing.T, mods ...*tableMod) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newMarkCastersWith(t, nil, mods...)
 }
 
 // newMarkCastersWith lets the test reshape the spell (a self target, a save, an attack) before it is written.
 func newMarkCastersWith(t *testing.T, shape func(*rulesv1.TableSpell), mods ...*tableMod) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		mark := tableSpell("Marca de Nanquim", 1, "class:wizard", rulesv1.SpellRangeKind_SPELL_RANGE_KIND_RANGED, tableTarget(rulesv1.TableSpellTargetKind_TABLE_SPELL_TARGET_KIND_CREATURE))

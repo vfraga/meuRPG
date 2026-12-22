@@ -26,6 +26,8 @@ const (
 // zoneCave is the cave with Toren a cleric of level 7 who prepared Spirit Guardians and Bless (Wisdom 16:
 // save DC 14), and Pensantus a wizard of level 9 who knows Cloudkill, Web and Thunderwave.
 func zoneCave(t *testing.T) *cave {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newCaveOf(t, 9, []string{cloudkillKey, webKey, thunderwave}, func(a *armed) *charactersv1.Character {
 		return a.caio.caster(t, a.campaignID, "Toren", "class:cleric", "race:human", 7, abilities(14, 12, 14, 16, 10),
@@ -35,6 +37,8 @@ func zoneCave(t *testing.T) *cave {
 
 // druidCave is the cave with Toren a druid of level 3 who prepared Moonbeam (Wisdom 16: save DC 13).
 func druidCave(t *testing.T) *cave {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newCaveOf(t, 5, []string{thunderwave}, func(a *armed) *charactersv1.Character {
 		return a.caio.caster(t, a.campaignID, "Toren", "class:druid", "race:human", 3, abilities(12, 12, 14, 16, 10),

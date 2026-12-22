@@ -20,6 +20,8 @@ import (
 // Domain (Supreme Healing, Blessed Healer and the 6th-circle Heal), for the healing cases the
 // level 3 Brisa cannot reach.
 func newCastingHighParty(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 5,

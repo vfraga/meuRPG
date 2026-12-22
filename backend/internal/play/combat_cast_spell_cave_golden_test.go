@@ -22,6 +22,8 @@ func caveCast(name string, build func(t *testing.T) *cave, cast func(t *testing.
 }
 
 func coneCave(t *testing.T) *cave {
+	defer costBuild(t)()
+
 	t.Helper()
 	c := newSculptCave(t)
 	c.coneFight(t)
@@ -29,6 +31,8 @@ func coneCave(t *testing.T) *cave {
 }
 
 func areaCave(t *testing.T) *cave {
+	defer costBuild(t)()
+
 	t.Helper()
 	c := newAreaCave(t)
 	c.areaFight(t)
@@ -36,6 +40,8 @@ func areaCave(t *testing.T) *cave {
 }
 
 func askCave(t *testing.T) *cave {
+	defer costBuild(t)()
+
 	t.Helper()
 	c := newAreaCave(t)
 	c.askFight(t)
@@ -43,6 +49,8 @@ func askCave(t *testing.T) *cave {
 }
 
 func revealCave(t *testing.T) *cave {
+	defer costBuild(t)()
+
 	t.Helper()
 	c := newAreaCave(t)
 	c.areaFight(t)

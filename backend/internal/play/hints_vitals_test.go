@@ -252,6 +252,8 @@ func (g *hintRig) keyed(call, again, other func() error) {
 
 // setupAdjust is the table, and the writer's call (repeatable: one key) and its key used for another request.
 func setupAdjust(t *testing.T) (g *hintRig, call, other func() error) {
+	defer costBuild(t)()
+
 	t.Helper()
 	r := newRestTable(t)
 	req := &playv1.AdjustCharacterVitalsRequest{
@@ -285,6 +287,8 @@ func TestAdjustCharacterVitalsStaleTellsNothing(t *testing.T) {
 
 // setupTakeRest is the table, and the writer's call (repeatable: one key) and its key used for another request.
 func setupTakeRest(t *testing.T) (g *hintRig, call, other func() error) {
+	defer costBuild(t)()
+
 	t.Helper()
 	r := newRestTable(t)
 	r.use(t, r.fighter, func(q *playv1.AdjustCharacterVitalsRequest) {
@@ -305,6 +309,8 @@ func setupTakeRest(t *testing.T) (g *hintRig, call, other func() error) {
 
 // setupSpendHitDice is the table, and the writer's call (repeatable: one key) and its key used for another request.
 func setupSpendHitDice(t *testing.T) (g *hintRig, call, other func() error) {
+	defer costBuild(t)()
+
 	t.Helper()
 	r := newRestTable(t)
 	r.use(t, r.fighter, func(q *playv1.AdjustCharacterVitalsRequest) { q.HitPointsCurrent = proto.Int32(2) })
@@ -327,6 +333,8 @@ func setupSpendHitDice(t *testing.T) (g *hintRig, call, other func() error) {
 
 // setupArcane is the table, and the writer's call (repeatable: one key) and its key used for another request.
 func setupArcane(t *testing.T) (g *hintRig, call, other func() error) {
+	defer costBuild(t)()
+
 	t.Helper()
 	r := newRecoveryTable(t)
 	mage := r.wizard(t, r.ana, "Elora", 3)
@@ -367,6 +375,8 @@ func TestUseArcaneRecoveryRefusedAfterTheWriteTellsNothing(t *testing.T) {
 
 // setupGive is the table, and the writer's call (repeatable: one key) and its key used for another request.
 func setupGive(t *testing.T) (g *hintRig, call, other func() error) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newResourceTable(t)
 	req := &playv1.GiveBardicInspirationOutsideRequest{CampaignId: a.campaignID, TargetCharacterId: a.toren.GetId(), IdempotencyKey: newKey()}
@@ -384,6 +394,8 @@ func setupGive(t *testing.T) (g *hintRig, call, other func() error) {
 
 // setupRequest is the table, and the writer's call (repeatable: one key) and its key used for another request.
 func setupRequest(t *testing.T) (g *hintRig, call, other func() error) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newVigil(t)
 	key := newKey()
@@ -399,6 +411,8 @@ func setupRequest(t *testing.T) (g *hintRig, call, other func() error) {
 
 // setupConfirm is the table, and the writer's call (repeatable: one key) and its key used for another request.
 func setupConfirm(t *testing.T) (g *hintRig, call, other func() error) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newVigil(t)
 	asked, err := a.ask(a.ana, a.pens, a.toren, newKey())

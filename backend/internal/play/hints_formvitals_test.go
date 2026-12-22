@@ -47,6 +47,8 @@ func shapeCall(t *testing.T, a *armed, u *user, charID, beast, key string) func(
 
 // setupShape is the Wild Shape table (in the fight, or not), the druid already in her form when the test is about leaving it.
 func setupShape(t *testing.T, inFight, leave bool) (g *hintRig, call, other func() error) {
+	defer costBuild(t)()
+
 	t.Helper()
 	s := newShapers(t)
 	if inFight {
@@ -116,6 +118,8 @@ func TestLeaveWildShapeOutsideACombatLostHints(t *testing.T) {
 
 // setupSetExhaustion is the master's SetExhaustion on Toren, in a fight, with a fixed key.
 func setupSetExhaustion(t *testing.T) (g *hintRig, call, other func() error) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newEffectsParty(t)
 	e := a.closeFight(t)
@@ -147,6 +151,8 @@ func TestSetExhaustionLostHints(t *testing.T) {
 
 // setupFrenzyEnd is Brisa in a frenzied rage, and the call that ends it (the exhaustion is the level the frenzy leaves).
 func setupFrenzyEnd(t *testing.T, endEncounter bool) (g *hintRig, call, other func() error) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a, e := berserkerTable(t, 3, "subclass:berserker")
 	if _, err := a.rage(t, e, true); err != nil {

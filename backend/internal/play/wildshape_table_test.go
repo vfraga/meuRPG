@@ -17,6 +17,8 @@ import (
 const direWolfKey = "monster:dire-wolf"
 
 func newWildTable(t *testing.T, effects ...*rulesv1.TableEffect) (*armed, *charactersv1.Character) {
+	defer costBuild(t)()
+
 	t.Helper()
 	var druid *charactersv1.Character
 	a := newArmedWith(t, func(a *armed) {

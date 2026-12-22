@@ -14,6 +14,8 @@ import (
 const spikeGrowthKey = "spell:spike-growth"
 
 func spikeCave(t *testing.T) *cave {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newCaveOf(t, 9, []string{thunderwave, spikeGrowthKey}, func(a *armed) *charactersv1.Character {
 		return a.caio.caster(t, a.campaignID, "Toren", "class:druid", "race:human", 7, abilities(12, 12, 14, 16, 10),

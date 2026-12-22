@@ -118,6 +118,8 @@ const (
 )
 
 func newArmed(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		scores := func(str, dex, con, intl int32) *rulesv1.AbilityScores {
@@ -132,6 +134,8 @@ func newArmed(t *testing.T) *armed {
 // newArmedWith is newArmed with the three heroes made by heroes: the NPCs, the
 // map and the open session are the same.
 func newArmedWith(t *testing.T, heroes func(a *armed)) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	h := newHarness(t)
 	a := &armed{h: h, master: h.newUser("Samuel"), caio: h.newUser("Caio"), ana: h.newUser("Ana"), bia: h.newUser("Bia")}
@@ -184,6 +188,8 @@ func (a *armed) forceDice(t *testing.T, mode campaignsv1.DiceMode) {
 // start runs the whole setup of a combat and begins it, and returns the master's
 // copy.
 func (a *armed) start(t *testing.T, p plan) *playv1.Encounter {
+	defer costFight(t)
+
 	t.Helper()
 	ctx := t.Context()
 	a.h.roller.queue(p.npcRolls...)

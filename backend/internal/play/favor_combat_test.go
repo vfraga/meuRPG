@@ -21,6 +21,8 @@ type favorFight struct {
 }
 
 func newFavorFight(t *testing.T) *favorFight {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newCasters(t)
 	e := a.start(t, plan{

@@ -45,6 +45,8 @@ type shapers struct {
 // newShapers builds the table: Sálvia is Bia's (a.bri), Pensantus Ana's, Toren Caio's
 // and Irmã Dani's.
 func newShapers(t *testing.T) *shapers {
+	defer costBuild(t)()
+
 	t.Helper()
 	var irma *charactersv1.Character
 	var dani *user

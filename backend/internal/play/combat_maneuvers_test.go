@@ -28,6 +28,8 @@ type maneuverTable struct {
 // newManeuverTable makes the table's subclass (two damage golpes and one grapple golpe,
 // a pool of `uses` dice) and Pensantus, Fighter 5, who picked the two damage ones.
 func newManeuverTable(t *testing.T, uses string) *maneuverTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	m := &maneuverTable{}
 	m.armed = newArmedWith(t, func(a *armed) {

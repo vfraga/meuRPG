@@ -404,6 +404,8 @@ func TestTheDieIsAddedToTheCountedD20OfADisadvantage(t *testing.T) {
 
 // strokeDieTable is a Rogue 20 (Stroke of Luck) of a subclass with an attack die, and two other heroes.
 func newStrokeDieTable(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		res, err := a.master.table.CreateTableEntry(t.Context(), connect.NewRequest(&rulesv1.CreateTableEntryRequest{

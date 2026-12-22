@@ -23,6 +23,8 @@ func damageMod(kind rulesv1.TableResistanceKind, types ...string) *tableMod {
 
 // wardCave is the zone cave where Toren prepared a table spell whose effect is mods.
 func wardCave(t *testing.T, mods ...*tableMod) *cave {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newCaveFrom(t, func(a *armed) {
 		ward := tableSpell("Guarda de Nanquim", 1, "class:cleric", rulesv1.SpellRangeKind_SPELL_RANGE_KIND_RANGED, tableTarget(rulesv1.TableSpellTargetKind_TABLE_SPELL_TARGET_KIND_CREATURE))

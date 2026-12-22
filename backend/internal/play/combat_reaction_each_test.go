@@ -289,6 +289,8 @@ func (a *armed) fallOf(t *testing.T, label string) (status string, amount int32)
 // fallingRig is the cave with a simple pit on (9, 7), the combat begun and Toren
 // walking into it: the fall waits for the wizard's Feather Fall.
 func fallingRig(t *testing.T) (*trapRig, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	r := newTrapRig(t)
 	r.trap(t, "Fosso", 9, 7, pit("1d6"), func(s *mapsv1.TrapSpec) { s.PresetKey = "trap:simple-pit" })

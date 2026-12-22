@@ -24,6 +24,8 @@ const (
 // 20, so the save DC is 19) with a Zumbi (undead), an Armadura (construct) and an Arbusto (plant) next to each, and Toren, a
 // character with no type. Brisa has the turn.
 func typeTable(t *testing.T) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	return typeTableFor(t, false)
 }

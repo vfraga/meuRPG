@@ -14,6 +14,8 @@ import (
 
 // setupWithToren starts a combat with an NPC and leaves every player without an initiative.
 func setupWithToren(t *testing.T, race string) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	a := newCastersOf(t, 3, race)
 	a.h.roller.queue(1)

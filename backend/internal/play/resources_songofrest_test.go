@@ -24,6 +24,8 @@ type songTable struct {
 }
 
 func newSongTable(t *testing.T, bardLevel int32) *songTable {
+	defer costBuild(t)()
+
 	t.Helper()
 	h := newHarness(t)
 	r := &restTable{h: h, master: h.newUser("Mestre"), ana: h.newUser("Ana"), bia: h.newUser("Bia")}

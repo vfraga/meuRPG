@@ -164,6 +164,8 @@ func TestThePendingLineOfACutIsTheSameForEveryQuestion(t *testing.T) {
 // spellBardTable is a table of a gnome or halfling wizard (Pensantus, Ana's) who casts Acid Arrow at an enemy lore bard, Bardo, whose
 // window holds the cast. Bardo's armor class is 12.
 func spellBardTable(t *testing.T, race string) (*armed, *playv1.Encounter) {
+	defer costBuild(t)()
+
 	t.Helper()
 	var bard *charactersv1.Character
 	a := newArmedWith(t, func(a *armed) {

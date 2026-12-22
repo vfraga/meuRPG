@@ -13,6 +13,8 @@ import (
 
 // newLightCasters is newCasters with Light, a cantrip of the wizard's and the cleric's, known to both.
 func newLightCasters(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 5,

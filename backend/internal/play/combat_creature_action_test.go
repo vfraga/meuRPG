@@ -70,6 +70,8 @@ func creatureFight(t *testing.T, theatre bool, key string, hidden bool) (*armed,
 
 // dwarfParty is the casting party with Toren a dwarf: resistant to poison.
 func dwarfParty(t *testing.T) *armed {
+	defer costBuild(t)()
+
 	t.Helper()
 	return newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:dwarf", 5,
