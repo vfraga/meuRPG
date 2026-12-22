@@ -40,7 +40,7 @@ func (s *Service) outsideModeOf(ctx context.Context, tx pgx.Tx, campaignID, char
 	of.creature.Exhaustion, of.creature.ArmorUntrained = level, untrained
 	of.creature = advantage.Down(of.creature, down)
 	sources := combat.SaveMode(combat.SaveScene{Creature: of.creature, Ability: ability, Check: check, EffectVisible: true})
-	hide := hideFor(of.hiddenConds, of.hiddenAny)
+	hide := advantage.HideFor(of.hiddenConds, of.hiddenAny)
 	fail := advantage.AutoFail(of.creature, ability, check, down, s.conditionNames, hide)
 	return checkMode{Mode: combat.Resolve(sources), Sources: sources, Dice: of.dice, Bonuses: of.bonuses, hide: hide, Fail: fail}, nil
 }
@@ -58,8 +58,8 @@ func (s *Service) outsideVitals(ctx context.Context, tx pgx.Tx, campaignID, char
 }
 
 // outsideTrapCreature is what a trap reads about a character out of a combat: its effects' conditions
-// and the down fact, with the conditions a hidden effect gives (never the unconscious of 0 hit points).
-func (s *Service) outsideTrapCreature(ctx context.Context, tx pgx.Tx, campaignID, characterID string) (combat.Creature, []string, error) {
+// and the down fact, with the sources of a hidden effect (never the unconscious of 0 hit points).
+func (s *Service) outsideTrapCreature(ctx context.Context, tx pgx.Tx, campaignID, characterID string) (combat.Creature, func(combat.Source) bool, error) {
 	rows, err := s.queriesIn(tx).ListCharacterEffects(ctx, []string{characterID})
 	if err != nil {
 		return combat.Creature{}, nil, fmt.Errorf("list the character's effects: %w", err)
@@ -70,7 +70,7 @@ func (s *Service) outsideTrapCreature(ctx context.Context, tx pgx.Tx, campaignID
 	}
 	of := outsideEffectsOf(rows, "", false)
 	of.hiddenConds = slices.DeleteFunc(of.hiddenConds, func(k string) bool { return down && k == unconscious })
-	return advantage.Down(of.creature, down), of.hiddenConds, nil
+	return advantage.Down(of.creature, down), advantage.HideFor(of.hiddenConds, of.hiddenAny), nil
 }
 
 // wearsUntrainedArmor says the character wears armor or a shield it is not proficient with, which
@@ -138,21 +138,6 @@ func addAbilityEffects(c *combat.Creature, mods []rules.EffectModifier) {
 	}
 }
 
-// hideFor says which sources the roller may not read the origin of: those that come from an effect the master hides,
-// and the sun's.
-func hideFor(conds []string, anyHidden bool) func(combat.Source) bool {
-	return func(src combat.Source) bool {
-		if advantage.IsSunlight(src) {
-			return true // the sun and its trait are the master's (RN-20, RN-29): the roller reads "Outra fonte"
-		}
-		switch src.Kind {
-		case combat.SourceOutlinedTarget, combat.SourceEffectSave, combat.SourceEffectCheck:
-			return anyHidden
-		}
-		return src.Condition != "" && slices.Contains(conds, src.Condition)
-	}
-}
-
 // modifiersOf reads the modifiers of an effect's record.
 func modifiersOf(body []byte) []rules.EffectModifier {
 	st := playdb.CombatantState{Modifiers: body}
@@ -178,10 +163,15 @@ func (s *Service) withEffectDice(in rollInput, typed []int32, cm *checkMode, bon
 }
 
 // shownCheck writes the sources of a check or a saving throw: the mode's, and each die an
-// effect added ("Bênção +1d4: 3"). What an effect the master hides gives reads "Outra fonte".
-func (cm checkMode) shownCheck(names func(string) string) []*playv1.AdvantageSource {
-	out := append(advantage.ShownSourcesHiding(cm.Sources, names, cm.hide), bonusSources(cm.Bonuses, names, false, true)...)
-	return append(out, effectDieSources(cm.Rolled, names, false)...)
+// effect added ("Bênção +1d4: 3"). What an effect the master hides gives reads "Outra fonte" to a
+// player; the master, who may answer a player's held roll, reads everything.
+func (cm checkMode) shownCheck(names func(string) string, master bool) []*playv1.AdvantageSource {
+	hide := cm.hide
+	if master {
+		hide = nil
+	}
+	out := append(advantage.ShownSourcesHiding(cm.Sources, names, hide), bonusSources(cm.Bonuses, names, master, true)...)
+	return append(out, effectDieSources(cm.Rolled, names, master)...)
 }
 
 // effectDieSources writes the dice an effect added to a roll as sources ("Bênção +1d4: 3"). What an

@@ -889,6 +889,40 @@ describe('the log of spells, reactions, the fallen and conditions', () => {
     expect(logLine(down)?.text).toContain(', uma falha no teste contra a morte');
   });
 
+  const atZero = (damage: object) =>
+    logLine(
+      entry({
+        kind: CombatLogKind.ATTACK,
+        outcome: AttackOutcome.HIT,
+        actorLabel: 'Goblin 3',
+        targetLabel: 'Brisa',
+        key: 'equipment:shortbow',
+        keyNamePt: 'Arco curto',
+        damage: { status: PendingDamageStatus.APPLIED, ...damage },
+      } as never),
+    )?.text;
+
+  it.each([
+    [1, 'uma falha'],
+    [2, 'duas falhas'],
+    [3, 'três falhas'],
+  ])('says the %i death save failures the server sent', (deathFailuresAdded, words) => {
+    expect(atZero({ amount: 9, deathFailuresAdded })).toBe(
+      ` atira na Brisa com o Arco curto: acertou, 9 de dano, ${words} no teste contra a morte`,
+    );
+  });
+
+  it('says what the temporary hit points of a character at 0 took', () => {
+    const line = ' atira na Brisa com o Arco curto: acertou';
+    expect(atZero({ amount: 3, tempHpAbsorbed: 3 })).toBe(
+      `${line}, 3 de dano, tudo nos PV temporários`,
+    );
+    expect(atZero({ amount: 8, tempHpAbsorbed: 5, deathFailuresAdded: 1 })).toBe(
+      `${line}, 8 de dano (5 nos PV temporários), uma falha no teste contra a morte`,
+    );
+    expect(atZero({ amount: 3 })).toBe(`${line}, 3 de dano`);
+  });
+
   it('says the half-orc stayed on its feet with Relentless Endurance', () => {
     const saved = entry({
       kind: CombatLogKind.ATTACK,

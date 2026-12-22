@@ -4968,7 +4968,8 @@ ON CONFLICT (character_id) DO UPDATE SET
     death_successes = CASE WHEN character_vitals.hit_points_current = 0 AND excluded.hit_points_current = 0
         THEN character_vitals.death_successes ELSE 0 END,
     death_failures = CASE WHEN character_vitals.hit_points_current = 0 AND excluded.hit_points_current = 0
-        THEN character_vitals.death_failures ELSE 0 END,
+        THEN character_vitals.death_failures
+        WHEN excluded.hit_points_current = 0 AND character_vitals.exhaustion_level >= 6 THEN 3 ELSE 0 END,
     revision = character_vitals.revision + 1,
     updated_at = excluded.updated_at
 RETURNING revision, updated_at
@@ -4995,7 +4996,9 @@ type UpsertVitalsRow struct {
 // Saves a character's vitals: the first save creates the row with revision
 // 1, and every later one adds 1. A NULL hit_points_current is "never set":
 // full hit points, whatever the maximum is. The death save counts stay only
-// while the character was at 0 hit points and stays there.
+// while the character was at 0 hit points and stays there: a fall to 0 starts them
+// over, and at exhaustion 6, which is death, with three failures (SRD 5.1). This is
+// the one place that says what a fall leaves: the combatant copies it (followKeptCounts).
 func (q *Queries) UpsertVitals(ctx context.Context, arg UpsertVitalsParams) (UpsertVitalsRow, error) {
 	row := q.db.QueryRow(ctx, upsertVitals,
 		arg.CharacterID,

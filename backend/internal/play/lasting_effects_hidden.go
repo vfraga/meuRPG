@@ -49,28 +49,8 @@ func hasUnreadEffect(states map[string][]playdb.CombatantState, c playdb.Combata
 	})
 }
 
-// hiddenFrom says which sources of a roll between two combatants a viewer may not read the
-// origin of. The master reads everything.
-func (f modeFacts) hiddenFrom(v combatViewer, a, b playdb.Combatant) func(combat.Source) bool {
-	if v.master {
-		return nil
-	}
-	// Even the player whose character it is on reads "Outra fonte" on the roll: what the effect is
-	// stays the master's (the card of their own character is another matter).
-	var conds []string
-	anyHidden := false
-	for _, c := range []playdb.Combatant{a, b} {
-		conds = append(conds, hiddenConditionsOf(f.states, c)...)
-		anyHidden = anyHidden || hasUnreadEffect(f.states, c, v)
-	}
-	return func(src combat.Source) bool {
-		if advantage.IsSunlight(src) {
-			return true // the sun and its trait are the master's (RN-20, RN-29)
-		}
-		switch src.Kind {
-		case combat.SourceOutlinedTarget, combat.SourceEffectSave, combat.SourceEffectCheck, combat.SourceEffectAttack:
-			return anyHidden
-		}
-		return src.Condition != "" && slices.Contains(conds, src.Condition)
-	}
+// hiddenToRoller says which sources of its own roll a combatant's player may not read the origin of: advantage.HideFor over the
+// effects it carries.
+func hiddenToRoller(states map[string][]playdb.CombatantState, who playdb.Combatant) func(combat.Source) bool {
+	return advantage.HideFor(hiddenConditionsOf(states, who), hasHiddenEffect(states, who.ID))
 }

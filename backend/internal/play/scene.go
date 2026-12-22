@@ -1207,7 +1207,7 @@ func (c *sceneRollCall) modeAndBonus(ctx context.Context, sessionID string, acti
 	if bonus, err = c.s.withEffectDice(c.in, c.in.extraFaces, &cm, bonus); err != nil {
 		return cm, 0, err
 	}
-	c.out.shown = cm.shownCheck(names)
+	c.out.shown = cm.shownCheck(names, heldViewerIsMaster(ctx, c.m))
 	return cm, bonus, nil
 }
 

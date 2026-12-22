@@ -1,6 +1,7 @@
 package play
 
 import (
+	"strings"
 	"testing"
 
 	"connectrpc.com/connect"
@@ -342,4 +343,38 @@ func (a *armed) listHeldRolls(t *testing.T, u *user) []*playv1.HeldRollOffer {
 		t.Fatalf("ListHeldRolls() error = %v", err)
 	}
 	return res.Msg.GetOffers()
+}
+
+// The sources of a player's held check, when the master answers it, are the master's to read whole; when the player does, what a
+// hidden effect gives reads "Outra fonte", the condition and the advantage alike.
+func TestTheAnswerOfAHeldCheckWritesItsSourcesForWhoAnswers(t *testing.T) {
+	t.Parallel()
+	a := newResourceTable(t)
+	dalila, dalilaID := joinDalila(t, a.h, a.master, a.campaignID)
+	a.execSQL(t, `INSERT INTO character_effects (campaign_id, character_id, group_id, source_key, source_kind, condition_keys, modifiers, duration_kind, player_visible)
+		VALUES ($1, $2, gen_random_uuid(), 'effect:held-check', 'master', ARRAY['condition:poisoned'], '[{"kind":"check_advantage","abilities":["str"]}]', 'until_dismissed', false)`, a.campaignID, dalilaID)
+	point, actions := a.h.newScene(a.mapID, "O muro do pátio", true, 3, sceneSpec{key: "skill:athletics", dc: new(int32(25))})
+	a.openScene(t, point)
+	if _, err := a.giveOutside(t, a.bia, dalilaID); err != nil { // the die stays in her hand: neither answer spends it
+		t.Fatalf("GiveBardicInspirationOutside() error = %v", err)
+	}
+	for _, who := range []struct {
+		name  string
+		u     *user
+		named bool
+	}{{"the player", dalila, false}, {"the master", a.master, true}} {
+		held, err := a.rollSceneTyped(t, dalila, actions[0], newKey(), 14)
+		if err != nil || held.GetHeldRollOffer() == nil {
+			t.Fatalf("RollSceneCheck() = %v, %v; want the die's question", held, err)
+		}
+		a.h.afterThePlayersChance()
+		res, err := a.answerHeldRoll(t, who.u, held.GetHeldRollOffer().GetHoldId(), dieAnswer(false))
+		if err != nil {
+			t.Fatalf("%s answers: %v", who.name, err)
+		}
+		texts := strings.Join(sourceTexts(res.GetSceneCheck().GetRoll().GetSources()), ", ")
+		if hidden := strings.Count(texts, "Outra fonte"); texts == "" || who.named && hidden != 0 || !who.named && hidden != 2 {
+			t.Errorf("%s reads the sources %q", who.name, texts)
+		}
+	}
 }

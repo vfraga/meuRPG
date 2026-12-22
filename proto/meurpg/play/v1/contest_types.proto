@@ -149,8 +149,10 @@ message CheckRoll {
   // Stunned fails Strength and Dexterity saving throws, and a player's character at 0 hit points is Unconscious).
   // Then `faces` is empty and `total`, `physical` and `mode` say nothing. Read by whoever reads this roll.
   bool auto_failed = 21;
-  // Why, when `auto_failed`: the condition's name in Portuguese ("Paralisado"), or "A 0 pontos de vida" for a character at 0. A
-  // condition of an effect the master hides reads "Outra fonte" to a player (RN-10). Empty otherwise.
+  // Why, when `auto_failed`: the first the character has of
+  // "Paralisado", "Atordoado", "Inconsciente", "Petrificado" and "A 0 pontos de vida" (no "Inconsciente" for 0 hit points alone).
+  // A player reads the first they may know, or "Outra fonte" when only an effect the master hides gives it (RN-10). Empty
+  // otherwise.
   string auto_fail_reason_pt = 22;
 }
 
@@ -560,7 +562,9 @@ message GroupCheckMemberView {
   // conditions as they are when the check is read. Unset while a d20 of the member's save for this check waits for an
   // answer: that d20 decides.
   bool auto_fail = 7;
-  // Why, when `auto_fail`: the condition's name in Portuguese ("Paralisado"), or "A 0 pontos de vida" for a character at 0. Empty
+  // Why, when `auto_fail`: the first the character has of
+  // "Paralisado", "Atordoado", "Inconsciente", "Petrificado" and "A 0 pontos de vida" (no "Inconsciente" for 0 hit points alone).
+  // A player reads the first they may know, or "Outra fonte" when only an effect the master hides gives it (RN-10). Empty
   // otherwise.
   string auto_fail_reason_pt = 8;
 }

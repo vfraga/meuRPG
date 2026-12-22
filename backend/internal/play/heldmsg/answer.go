@@ -2,6 +2,7 @@ package heldmsg
 
 import (
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/reflect/protoreflect"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 )
@@ -24,12 +25,23 @@ func Answered(out proto.Message) *playv1.AnswerHeldRollResponse {
 	case *playv1.RollGroupCheckResponse:
 		res.Result, res.Next = &playv1.AnswerHeldRollResponse_GroupCheck{GroupCheck: o}, o.GetHeldRollOffer()
 	case *playv1.RollForPlayerResponse: // the master's roll for a player is a group check's, in the same arm
-		g := &playv1.RollGroupCheckResponse{GroupCheck: o.GetGroupCheck(), InspirationOffer: o.GetInspirationOffer(), LuckyOffer: o.GetLuckyOffer(), HeldRollOffer: o.GetHeldRollOffer()}
+		g := asGroupCheck(o)
 		res.Result, res.Next = &playv1.AnswerHeldRollResponse_GroupCheck{GroupCheck: g}, g.GetHeldRollOffer()
 	default:
 		answeredCheck(out, res)
 	}
 	return res
+}
+
+// asGroupCheck is the master's roll for a player as a group check's answer: the two messages have the same fields.
+func asGroupCheck(o *playv1.RollForPlayerResponse) *playv1.RollGroupCheckResponse {
+	g := &playv1.RollGroupCheckResponse{}
+	to := g.ProtoReflect()
+	o.ProtoReflect().Range(func(f protoreflect.FieldDescriptor, v protoreflect.Value) bool {
+		to.Set(to.Descriptor().Fields().ByName(f.Name()), v)
+		return true
+	})
+	return g
 }
 
 // answeredCheck fills res for the checks outside the attack and save family: either side of a contest, Hide,

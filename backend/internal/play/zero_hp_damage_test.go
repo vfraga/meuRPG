@@ -67,12 +67,13 @@ func TestZeroHPDamageGoesThroughTemporaryHitPoints(t *testing.T) {
 		amount int32
 		want   deathTally
 		added  int32
+		took   int32 // what the log says the temporary hit points took
 	}{
-		{"absorbed in full", false, 3, deathTally{temp: 2}, 0},
-		{"absorbed to the last point", false, 5, deathTally{}, 0},
-		{"partly absorbed", false, 8, deathTally{failures: 1}, 1},
-		{"partly absorbed, critical", true, 8, deathTally{failures: 2}, 2},
-		{"absorbed in full, critical", true, 4, deathTally{temp: 1}, 0},
+		{"absorbed in full", false, 3, deathTally{temp: 2}, 0, 3},
+		{"absorbed to the last point", false, 5, deathTally{}, 0, 5},
+		{"partly absorbed", false, 8, deathTally{failures: 1}, 1, 5},
+		{"partly absorbed, critical", true, 8, deathTally{failures: 2}, 2, 5},
+		{"absorbed in full, critical", true, 4, deathTally{temp: 1}, 0, 4},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			t.Parallel()
@@ -83,7 +84,21 @@ func TestZeroHPDamageGoesThroughTemporaryHitPoints(t *testing.T) {
 			if line.GetAmount() != c.amount || line.GetDeathFailuresAdded() != c.added {
 				t.Errorf("the log line = amount %d, %d failures added; want %d and %d", line.GetAmount(), line.GetDeathFailuresAdded(), c.amount, c.added)
 			}
+			if got := line.GetTempHpAbsorbed(); got != c.took {
+				t.Errorf("the log line says the temporary hit points took %d, want %d", got, c.took)
+			}
 		})
+	}
+}
+
+// Guard: above 0 hit points the line says nothing of the temporary hit points.
+func TestZeroHPGuardTheLineAboveZeroIsSilentAboutTemporaryHitPoints(t *testing.T) {
+	t.Parallel()
+	a, e, id := zeroHPHit(t, false, 9, 5)
+	zeroHPApply(t, a, e, id, 8)
+	wantTally(t, a, "Toren", deathTally{hp: 6})
+	if line := appliedLine(t, a, a.master, e); line.GetAmount() != 8 || line.GetTempHpAbsorbed() != 0 {
+		t.Errorf("the log line = %v, want 8 of damage and nothing of the temporary hit points", line)
 	}
 }
 

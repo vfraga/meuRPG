@@ -121,23 +121,17 @@ type sourceRec struct {
 	Effect    int    `json:"e"`
 	Condition string `json:"c,omitempty"`
 	Hidden    bool   `json:"h,omitempty"` // a player reads "Outra fonte": the master hides the effect (RN-10)
+	Shown     bool   `json:"s,omitempty"` // an effect's own advantage or disadvantage the player may read; with neither flag it reads as hidden
 }
 
-func sourceRecs(sources []combat.Source) []sourceRec {
+// sourceRecs are the circumstances of a roll as its event keeps them, the ones hide says marked (RN-10).
+func sourceRecs(sources []combat.Source, hide func(combat.Source) bool) []sourceRec {
 	var out []sourceRec
 	for _, s := range sources {
-		out = append(out, sourceRec{Kind: s.Kind, Effect: int(s.Effect), Condition: s.Condition})
+		hidden := hide != nil && hide(s)
+		out = append(out, sourceRec{Kind: s.Kind, Effect: int(s.Effect), Condition: s.Condition, Hidden: hidden, Shown: !hidden && advantage.FromEffect(s)})
 	}
 	return out
-}
-
-// markedRecs are the circumstances of a roll with the ones of a condition in hidden marked (RN-10).
-func markedRecs(sources []combat.Source, hidden []string) []sourceRec {
-	recs := sourceRecs(sources)
-	for i := range recs {
-		recs[i].Hidden = slices.Contains(hidden, recs[i].Condition)
-	}
-	return recs
 }
 
 // shownRecs writes the circumstances for the viewer who may read them.
@@ -146,7 +140,7 @@ func shownRecs(recs []sourceRec, names func(string) string, master bool) []*play
 	hidden := map[combat.Source]bool{}
 	for _, r := range recs {
 		src := combat.Source{Kind: r.Kind, Effect: combat.RollMode(r.Effect), Condition: r.Condition}
-		sources, hidden[src] = append(sources, src), r.Hidden
+		sources, hidden[src] = append(sources, src), r.Hidden || !r.Shown && advantage.FromEffect(src)
 	}
 	hide := func(src combat.Source) bool { return !master && (hidden[src] || advantage.HidesFromPlayers(src)) }
 	return advantage.ShownSourcesHiding(sources, names, hide)
@@ -324,10 +318,10 @@ func (s *Service) trapFallWindows(ctx context.Context, c *combatTx, prev maplink
 func (s *Service) caughtInCombat(ctx context.Context, c *combatTx, pointID string, who playdb.Combatant, o trapOutcome, hold bool) (trapCaughtEvent, error) {
 	cc := trapCaughtEvent{Target: who.ID, Character: who.CharacterID, Player: who.Kind == kindPlayer, Hidden: who.Hidden}
 	for _, a := range o.attacks {
-		cc.Attacks = append(cc.Attacks, trapAttackEventOf(a, o.target.attackSources, o.target.hiddenConds))
+		cc.Attacks = append(cc.Attacks, trapAttackEventOf(a, o.target))
 	}
 	cc.Saves = savesEventOf(o.saves)
-	cc.SaveSources = markedRecs(o.target.saveSources, o.target.hiddenConds)
+	cc.SaveSources = sourceRecs(o.target.saveSources, o.target.hide)
 	if err := giveTrapConditions(ctx, c, &cc, &who, o.conditions); err != nil {
 		return trapCaughtEvent{}, err
 	}
@@ -386,11 +380,11 @@ func attackOutcome(a trapAttackRoll) string {
 	return outcomeMiss
 }
 
-// trapAttackEventOf is an attack roll as the event keeps it; hidden are the conditions whose origin no player reads.
-func trapAttackEventOf(a trapAttackRoll, sources []combat.Source, hidden []string) trapAttackEvent {
+// trapAttackEventOf is an attack roll at the target as the event keeps it.
+func trapAttackEventOf(a trapAttackRoll, t trapTarget) trapAttackEvent {
 	return trapAttackEvent{
 		D20: conv.Int32(a.d20), Modifier: conv.Int32(a.bonus), Total: conv.Int32(a.total), Outcome: attackOutcome(a), TargetAC: conv.Int32(a.armorClass),
-		D20B: conv.Int32(a.other), Counted: conv.Int32(a.counted), Mode: advantage.ModeKey(a.mode), Sources: markedRecs(sources, hidden),
+		D20B: conv.Int32(a.other), Counted: conv.Int32(a.counted), Mode: advantage.ModeKey(a.mode), Sources: sourceRecs(t.attackSources, t.hide),
 	}
 }
 
@@ -925,7 +919,7 @@ func (s *Service) trapModesOf(ctx context.Context, tx pgx.Tx, campaignID string,
 	if err != nil {
 		return err
 	}
-	out.facts, out.hiddenConds = creature, hiddenConditionsOf(states, c)
+	out.facts, out.hide = creature, hiddenToRoller(states, c)
 	attack := combat.AttackMode(combat.AttackScene{Target: creature, Ranged: true})
 	out.attackSources = attack.Sources
 	out.attackMode = combat.Resolve(attack.Sources)

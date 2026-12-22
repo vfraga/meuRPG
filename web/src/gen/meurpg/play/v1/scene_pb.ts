@@ -672,8 +672,10 @@ export type SceneActionView = Message<"meurpg.play.v1.SceneActionView"> & {
   autoFail: boolean;
 
   /**
-   * Why, when `auto_fail`: the condition's name in Portuguese ("Paralisado"), or "A 0 pontos de vida" for a character at 0. A
-   * condition of an effect the master hides reads "Outra fonte" to the player (RN-10). Empty otherwise.
+   * Why, when `auto_fail`: the first the character has of
+   * "Paralisado", "Atordoado", "Inconsciente", "Petrificado" and "A 0 pontos de vida" (no "Inconsciente" for 0 hit points alone).
+   * A player reads the first they may know, or "Outra fonte" when only an effect the master hides gives it (RN-10). Empty
+   * otherwise.
    *
    * @generated from field: string auto_fail_reason_pt = 12;
    */
@@ -783,7 +785,7 @@ export type SceneRoll = Message<"meurpg.play.v1.SceneRoll"> & {
 
   /**
    * The character failed with no die (as SceneActionView.auto_fail): `roll` is unset and `passed`, when it is set, is
-   * false, even for a DC of 1. The master's roll for a player follows the same rule. The same readers as the roll.
+   * false, even for a DC of 1. The same readers as the roll.
    *
    * @generated from field: bool auto_failed = 12;
    */

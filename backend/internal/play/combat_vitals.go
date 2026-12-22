@@ -10,7 +10,6 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/vitalsdiff"
-	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
 
 // How a combat changes a player's character's vitals (RN-02): the hit points
@@ -20,9 +19,9 @@ import (
 // after the session's row is locked.
 
 // changeVitals applies a change to a character's vitals and, when it takes the
-// character from 0 hit points (RN-03: any healing above 0, an undo included) or drops it there, resets the death save
-// counts of its combatant in the session's combat (countsStartOver). A drop on the character's own turn holds its death
-// save to its next turn. It returns the vitals before and after.
+// character from 0 hit points (RN-03: any healing above 0, an undo included) or drops it there, gives its combatant in the
+// session's combat the death save counts the vitals keep then (followKeptCounts). A drop on the character's own turn holds
+// its death save to its next turn. It returns the vitals before and after.
 func (s *Service) changeVitals(ctx context.Context, q *playdb.Queries, tx pgx.Tx, sessionID, campaignID, characterID string, req *playv1.AdjustCharacterVitalsRequest) (before, after *playv1.CharacterVitals, err error) {
 	before, after, err = s.vitals.AdjustVitals(ctx, tx, campaignID, characterID, req)
 	if err != nil {
@@ -40,18 +39,25 @@ func (s *Service) changeVitals(ctx context.Context, q *playdb.Queries, tx pgx.Tx
 			return nil, nil, fmt.Errorf("hold the death save to the next turn: %w", err)
 		}
 	}
-	if countsStartOver(before, after) {
-		if err := q.ResetDeathSavesOfCharacter(ctx, playdb.ResetDeathSavesOfCharacterParams{CharacterID: characterID, GameSessionID: sessionID}); err != nil {
-			return nil, nil, fmt.Errorf("reset the death saves: %w", err)
-		}
-	}
-	return before, after, nil
+	return before, after, s.followKeptCounts(ctx, q, tx, sessionID, characterID, before, after)
 }
 
-// countsStartOver says the change leaves 0 hit points or falls there; a fall at exhaustion 6 (death) keeps the counts.
-func countsStartOver(before, after *playv1.CharacterVitals) bool {
-	was, is := before.GetHitPointsCurrent(), after.GetHitPointsCurrent()
-	return was == 0 && is > 0 || was > 0 && is == 0 && after.GetExhaustionLevel() < combat.MaxExhaustion
+// followKeptCounts gives the character's combatant the counts its vitals keep, when the change left 0 hit points or fell
+// there: the vitals say what starts over and what a fall at exhaustion 6 leaves (UpsertVitals), so the two always agree.
+func (s *Service) followKeptCounts(ctx context.Context, q *playdb.Queries, tx pgx.Tx, sessionID, characterID string, before, after *playv1.CharacterVitals) error {
+	if (before.GetHitPointsCurrent() == 0) == (after.GetHitPointsCurrent() == 0) {
+		return nil
+	}
+	successes, failures, err := s.vitals.KeptDeathSaves(ctx, tx, characterID)
+	if err != nil {
+		return err
+	}
+	if err := q.CopyDeathSavesToCombatant(ctx, playdb.CopyDeathSavesToCombatantParams{
+		CharacterID: characterID, GameSessionID: sessionID, DeathSuccesses: successes, DeathFailures: failures,
+	}); err != nil {
+		return fmt.Errorf("copy the death saves to the combatant: %w", err)
+	}
+	return nil
 }
 
 // vitalsOf changes a character's vitals inside the combat's transaction.

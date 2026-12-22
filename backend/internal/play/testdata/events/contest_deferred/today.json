@@ -779,7 +779,8 @@
                 "k": "x",
                 "e": 1,
                 "c": "x",
-                "h": true
+                "h": true,
+                "s": true
               }
             ]
           }
@@ -825,7 +826,8 @@
             "k": "x",
             "e": 1,
             "c": "x",
-            "h": true
+            "h": true,
+            "s": true
           }
         ],
         "damages": [
@@ -915,7 +917,8 @@
       "k": "x",
       "e": 1,
       "c": "x",
-      "h": true
+      "h": true,
+      "s": true
     }
   ],
   "counted": 1,
@@ -1308,6 +1311,9 @@
     "land_row": 1,
     "no_room": true,
     "saved_ids": [
+      "x"
+    ],
+    "saved_hidden": [
       "x"
     ],
     "reduction": 1

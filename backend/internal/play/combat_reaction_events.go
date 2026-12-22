@@ -90,6 +90,8 @@ type reactionEvent struct {
 	NoRoom   bool   `json:"no_room,omitempty"`
 	// Feather Fall: the creatures saved.
 	Saved2 []string `json:"saved_ids,omitempty"`
+	// SavedHidden are the ones of Saved2 the master had hidden when it was cast (RN-10).
+	SavedHidden []string `json:"saved_hidden,omitempty"`
 	// Slow Fall: the points taken off the fall (Before and After are the damage around it). On an Asked Cutting Words, its own
 	// die; the completed line's Before and After are cutting.Chain's.
 	Reduction int32 `json:"reduction,omitempty"`

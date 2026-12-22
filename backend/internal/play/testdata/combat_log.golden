@@ -1157,21 +1157,21 @@ build:
   ff/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:05Z","id":"ff/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: Aria, Lobo Sombrio e Bruno não sofrem dano de queda.","round":1}
   ff/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:06Z","id":"ff/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Queda Suave: Aria, Lobo Sombrio e Bruno não sofrem dano de queda.","round":1}
   ff/2: {"actor_id":"npc-lobo","actor_label":"Lobo Sombrio","at":"2026-01-02T03:06:07Z","hidden":true,"id":"ff/2","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Lobo Sombrio usou Queda Suave: Aria, Lobo Sombrio e Bruno não sofrem dano de queda.","round":1}
-  ff/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:08Z","hidden":true,"id":"ff/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: Aria, Lobo Sombrio e Bruno não sofrem dano de queda.","round":1}
+  ff/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:08Z","id":"ff/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: Aria, Lobo Sombrio e Bruno não sofrem dano de queda.","round":1}
   ff/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:09Z","id":"ff/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Suave: Aria, Lobo Sombrio e Bruno não sofrem dano de queda.","round":1}
   ff/5: {"at":"2026-01-02T03:06:10Z","id":"ff/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Queda Suave: Aria, Lobo Sombrio e Bruno não sofrem dano de queda.","round":1}
   ff-one/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:11Z","id":"ff-one/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: Bruno não sofre dano de queda.","round":1}
   ff-one/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:12Z","id":"ff-one/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Queda Suave: Bruno não sofre dano de queda.","round":1}
   ff-one/2: {"actor_id":"npc-lobo","actor_label":"Lobo Sombrio","at":"2026-01-02T03:06:13Z","hidden":true,"id":"ff-one/2","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Lobo Sombrio usou Queda Suave: Bruno não sofre dano de queda.","round":1}
-  ff-one/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:14Z","hidden":true,"id":"ff-one/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: Bruno não sofre dano de queda.","round":1}
+  ff-one/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:14Z","id":"ff-one/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: Bruno não sofre dano de queda.","round":1}
   ff-one/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:15Z","id":"ff-one/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Suave: Bruno não sofre dano de queda.","round":1}
   ff-one/5: {"at":"2026-01-02T03:06:16Z","id":"ff-one/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Queda Suave: Bruno não sofre dano de queda.","round":1}
-  ff-none/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:17Z","id":"ff-none/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: Lobo Sombrio não sofre dano de queda.","round":1}
-  ff-none/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:18Z","id":"ff-none/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Queda Suave: Lobo Sombrio não sofre dano de queda.","round":1}
+  ff-none/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:17Z","hidden":true,"id":"ff-none/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: Lobo Sombrio não sofre dano de queda.","round":1}
+  ff-none/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:18Z","hidden":true,"id":"ff-none/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Queda Suave: Lobo Sombrio não sofre dano de queda.","round":1}
   ff-none/2: {"actor_id":"npc-lobo","actor_label":"Lobo Sombrio","at":"2026-01-02T03:06:19Z","hidden":true,"id":"ff-none/2","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Lobo Sombrio usou Queda Suave: Lobo Sombrio não sofre dano de queda.","round":1}
   ff-none/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:20Z","hidden":true,"id":"ff-none/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: Lobo Sombrio não sofre dano de queda.","round":1}
-  ff-none/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:21Z","id":"ff-none/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Suave: Lobo Sombrio não sofre dano de queda.","round":1}
-  ff-none/5: {"at":"2026-01-02T03:06:22Z","id":"ff-none/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Queda Suave: Lobo Sombrio não sofre dano de queda.","round":1}
+  ff-none/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:21Z","hidden":true,"id":"ff-none/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Suave: Lobo Sombrio não sofre dano de queda.","round":1}
+  ff-none/5: {"at":"2026-01-02T03:06:22Z","hidden":true,"id":"ff-none/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Queda Suave: Lobo Sombrio não sofre dano de queda.","round":1}
   sf/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:23Z","id":"sf/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Lenta: -20 no dano da queda (de 30 para 10).","round":1}
   sf/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:24Z","id":"sf/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Queda Lenta: -20 no dano da queda (de 30 para 10).","round":1}
   sf/2: {"actor_id":"npc-lobo","actor_label":"Lobo Sombrio","at":"2026-01-02T03:06:25Z","hidden":true,"id":"sf/2","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Lobo Sombrio usou Queda Lenta: -20 no dano da queda (de 30 para 10).","round":1}
@@ -1347,12 +1347,12 @@ build:
   ff-one/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:14Z","id":"ff-one/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: Bruno não sofre dano de queda.","round":1}
   ff-one/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:15Z","id":"ff-one/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Suave: Bruno não sofre dano de queda.","round":1}
   ff-one/5: {"at":"2026-01-02T03:06:16Z","id":"ff-one/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Queda Suave: Bruno não sofre dano de queda.","round":1}
-  ff-none/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:17Z","id":"ff-none/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: ninguém sofre dano de queda.","round":1}
-  ff-none/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:18Z","id":"ff-none/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Queda Suave: ninguém sofre dano de queda.","round":1}
+  ff-none/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:17Z","id":"ff-none/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave.","round":1}
+  ff-none/1: -
   ff-none/2: -
-  ff-none/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:20Z","id":"ff-none/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: ninguém sofre dano de queda.","round":1}
-  ff-none/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:21Z","id":"ff-none/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Suave: ninguém sofre dano de queda.","round":1}
-  ff-none/5: {"at":"2026-01-02T03:06:22Z","id":"ff-none/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Queda Suave: ninguém sofre dano de queda.","round":1}
+  ff-none/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:20Z","id":"ff-none/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave.","round":1}
+  ff-none/4: -
+  ff-none/5: -
   sf/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:23Z","id":"sf/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Lenta: -20 no dano da queda.","round":1}
   sf/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:24Z","id":"sf/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Queda Lenta.","round":1}
   sf/2: -
@@ -1519,21 +1519,21 @@ build:
   ff/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:05Z","id":"ff/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: Aria e Bruno não sofrem dano de queda.","round":1}
   ff/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:06Z","id":"ff/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Queda Suave: Aria e Bruno não sofrem dano de queda.","round":1}
   ff/2: -
-  ff/3: -
+  ff/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:08Z","id":"ff/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: Aria e Bruno não sofrem dano de queda.","round":1}
   ff/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:09Z","id":"ff/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Suave: Aria e Bruno não sofrem dano de queda.","round":1}
   ff/5: {"at":"2026-01-02T03:06:10Z","id":"ff/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Queda Suave: Aria e Bruno não sofrem dano de queda.","round":1}
   ff-one/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:11Z","id":"ff-one/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: Bruno não sofre dano de queda.","round":1}
   ff-one/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:12Z","id":"ff-one/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Queda Suave: Bruno não sofre dano de queda.","round":1}
   ff-one/2: -
-  ff-one/3: -
+  ff-one/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:14Z","id":"ff-one/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: Bruno não sofre dano de queda.","round":1}
   ff-one/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:15Z","id":"ff-one/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Suave: Bruno não sofre dano de queda.","round":1}
   ff-one/5: {"at":"2026-01-02T03:06:16Z","id":"ff-one/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Queda Suave: Bruno não sofre dano de queda.","round":1}
-  ff-none/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:17Z","id":"ff-none/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: ninguém sofre dano de queda.","round":1}
-  ff-none/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:18Z","id":"ff-none/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Queda Suave: ninguém sofre dano de queda.","round":1}
+  ff-none/0: -
+  ff-none/1: -
   ff-none/2: -
   ff-none/3: -
-  ff-none/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:21Z","id":"ff-none/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Suave: ninguém sofre dano de queda.","round":1}
-  ff-none/5: {"at":"2026-01-02T03:06:22Z","id":"ff-none/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Queda Suave: ninguém sofre dano de queda.","round":1}
+  ff-none/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:21Z","id":"ff-none/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Suave.","round":1}
+  ff-none/5: -
   sf/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:23Z","id":"sf/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Lenta.","round":1}
   sf/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:24Z","id":"sf/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Queda Lenta.","round":1}
   sf/2: -
@@ -1700,21 +1700,21 @@ build:
   ff/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:05Z","id":"ff/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: Aria e Bruno não sofrem dano de queda.","round":1}
   ff/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:06Z","id":"ff/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Queda Suave: Aria e Bruno não sofrem dano de queda.","round":1}
   ff/2: -
-  ff/3: -
+  ff/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:08Z","id":"ff/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: Aria e Bruno não sofrem dano de queda.","round":1}
   ff/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:09Z","id":"ff/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Suave: Aria e Bruno não sofrem dano de queda.","round":1}
   ff/5: {"at":"2026-01-02T03:06:10Z","id":"ff/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Queda Suave: Aria e Bruno não sofrem dano de queda.","round":1}
   ff-one/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:11Z","id":"ff-one/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: Bruno não sofre dano de queda.","round":1}
   ff-one/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:12Z","id":"ff-one/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Queda Suave: Bruno não sofre dano de queda.","round":1}
   ff-one/2: -
-  ff-one/3: -
+  ff-one/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:14Z","id":"ff-one/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: Bruno não sofre dano de queda.","round":1}
   ff-one/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:15Z","id":"ff-one/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Suave: Bruno não sofre dano de queda.","round":1}
   ff-one/5: {"at":"2026-01-02T03:06:16Z","id":"ff-one/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Queda Suave: Bruno não sofre dano de queda.","round":1}
-  ff-none/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:17Z","id":"ff-none/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: ninguém sofre dano de queda.","round":1}
-  ff-none/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:18Z","id":"ff-none/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Queda Suave: ninguém sofre dano de queda.","round":1}
+  ff-none/0: -
+  ff-none/1: -
   ff-none/2: -
   ff-none/3: -
-  ff-none/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:21Z","id":"ff-none/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Suave: ninguém sofre dano de queda.","round":1}
-  ff-none/5: {"at":"2026-01-02T03:06:22Z","id":"ff-none/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Queda Suave: ninguém sofre dano de queda.","round":1}
+  ff-none/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:21Z","id":"ff-none/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Suave.","round":1}
+  ff-none/5: -
   sf/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:23Z","id":"sf/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Lenta.","round":1}
   sf/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:24Z","id":"sf/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Queda Lenta.","round":1}
   sf/2: -

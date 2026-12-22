@@ -90,7 +90,7 @@ func (wv *windowView) reactorSave(p *playv1.EffectSavePrompt, windowID string, r
 		sources = append(sources, combat.Source{Kind: combat.SourceEffectSave, Effect: combat.ModeAdvantage})
 	}
 	p.Mode = advantage.ModeKey(combat.Resolve(sources))
-	for _, src := range advantage.ShownSources(sources, wv.names, wv.v.master) {
+	for _, src := range advantage.ShownSourcesHiding(sources, wv.names, wv.v.hidesSource(states, reactor)) {
 		p.ModeSourcesPt = append(p.ModeSourcesPt, src.GetTextPt())
 	}
 	waiting := wv.s.waitingSaves(wv.ctx, wv.m.CampaignID, reactor.CharacterID, heldEffectSave)

@@ -37,6 +37,12 @@ func (w *world) putHiddenCheckEffect(target *playv1.Combatant) {
 // putHiddenTableEffect puts the effect of a spell the table wrote on the combatant, hidden from the players.
 func (w *world) putHiddenTableEffect(target *playv1.Combatant, effect *rulesv1.TableSpellEffect) {
 	w.t.Helper()
+	w.putTableEffect(target, effect, false)
+}
+
+// putTableEffect puts the effect of a spell the table wrote on the combatant; visible says whether the players may read it.
+func (w *world) putTableEffect(target *playv1.Combatant, effect *rulesv1.TableSpellEffect, visible bool) {
+	w.t.Helper()
 	ctx := w.t.Context()
 	spell := &rulesv1.TableSpell{
 		NamePt: "Marca de teste", Level: 1, SchoolKey: "school:evocation",
@@ -51,12 +57,11 @@ func (w *world) putHiddenTableEffect(target *playv1.Combatant, effect *rulesv1.T
 	entry := must(w.master.table.CreateTableEntry(ctx, rq(&rulesv1.CreateTableEntryRequest{
 		CampaignId: w.campaign, Body: &rulesv1.CreateTableEntryRequest_TableSpell{TableSpell: spell},
 	}))).GetEntry()
-	hidden := false
 	must(w.master.lasting.AddLastingEffect(ctx, rq(&playv1.AddLastingEffectRequest{
 		CampaignId: w.campaign, EncounterId: w.encounter.GetId(), IdempotencyKey: newKey(), CatalogKey: entry.GetKey(),
 		TargetIds: []string{target.GetId()}, CasterId: w.combatant(w.pens).GetId(),
 		Duration:      &playv1.EffectDurationChoice{Kind: playv1.EffectDurationKind_EFFECT_DURATION_KIND_ROUNDS, Rounds: 10, AnchorCombatantId: w.combatant(w.pens).GetId()},
-		PlayerVisible: &hidden,
+		PlayerVisible: &visible,
 	})))
 }
 

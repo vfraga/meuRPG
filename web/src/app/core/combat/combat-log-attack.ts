@@ -64,6 +64,22 @@ export function damageText(d: CombatLogDamage): string {
   return `${baseDamageText(d)}${temp}${hook}`;
 }
 
+/** What the temporary hit points of a target at 0 took: ", tudo nos PV temporários" or " (5 nos PV temporários)". */
+function absorbedText(d: CombatLogDamage): string {
+  if (!(d.tempHpAbsorbed > 0)) {
+    return '';
+  }
+  return d.tempHpAbsorbed >= d.amount
+    ? ', tudo nos PV temporários'
+    : ` (${d.tempHpAbsorbed} nos PV temporários)`;
+}
+
+/** The death save failures the damage added, as many as the server says: ", três falhas no teste contra a morte". */
+function failuresText(d: CombatLogDamage): string {
+  const words = ['', 'uma falha', 'duas falhas', 'três falhas'][d.deathFailuresAdded];
+  return words ? `, ${words} no teste contra a morte` : '';
+}
+
 function baseDamageText(d: CombatLogDamage): string {
   if (d.healing) {
     return ` recupera ${d.amount} PV`;
@@ -84,14 +100,10 @@ function baseDamageText(d: CombatLogDamage): string {
           ? ` (o dado deu ${d.rolledAmount})`
           : '';
       const half = d.half ? ' (metade)' : '';
-      const failures =
-        d.deathFailuresAdded > 0
-          ? `, ${d.deathFailuresAdded === 1 ? 'uma falha' : 'duas falhas'} no teste contra a morte`
-          : '';
       const words = appliedWords(d);
       // The half-orc's Relentless Endurance kept the target on its feet (SRD 5.1).
       const relentless = d.relentlessEndurance ? '. Resistência Implacável: fica com 1 PV' : '';
-      return `${words}${half}${other}${failures}${relentless}`;
+      return `${words}${half}${other}${absorbedText(d)}${failuresText(d)}${relentless}`;
     }
   }
 }

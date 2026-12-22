@@ -853,7 +853,7 @@ const (
 	// MoveCombatant: the master asked for a square that is a wall. Nobody stands in
 	// a wall, and a creature in one is seen by no player.
 	EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_WALL_ON_SQUARE EncounterBlockedReason = 68
-	// A healing or a stabilizing (CastSpell, TakeAction with Spare the Dying, Preserve
+	// A healing or a stabilizing (CastSpell, Spare the Dying included, Preserve
 	// Life or a feature that heals, UseLayOnHands, a potion) aimed at a character that
 	// died, or that has failed three death saves, in a combat or outside one (a hit
 	// die too). A dead creature regains no hit points (SRD 5.1, "Dropping to 0 Hit
@@ -24469,9 +24469,13 @@ type CombatLogDamage struct {
 	TempHpGained int32 `protobuf:"varint,20,opt,name=temp_hp_gained,json=tempHpGained,proto3" json:"temp_hp_gained,omitempty"`
 	// APPLIED to a player's character with an on_event "drop_to_zero" hook that ran: the damage did not drop the character to 0
 	// (the hook healed it). Only the master and the target's own player.
-	Hook          *HookResult `protobuf:"bytes,21,opt,name=hook,proto3" json:"hook,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Hook *HookResult `protobuf:"bytes,21,opt,name=hook,proto3" json:"hook,omitempty"`
+	// APPLIED to a player's character that was already at 0 hit points: how much of `amount` its temporary hit points took,
+	// before the rest became a death save failure (SRD 5.1). 0 for a character above 0 hit points. Only the master and the
+	// target's own player.
+	TempHpAbsorbed int32 `protobuf:"varint,22,opt,name=temp_hp_absorbed,json=tempHpAbsorbed,proto3" json:"temp_hp_absorbed,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *CombatLogDamage) Reset() {
@@ -24649,6 +24653,13 @@ func (x *CombatLogDamage) GetHook() *HookResult {
 		return x.Hook
 	}
 	return nil
+}
+
+func (x *CombatLogDamage) GetTempHpAbsorbed() int32 {
+	if x != nil {
+		return x.TempHpAbsorbed
+	}
+	return 0
 }
 
 // GetCombatHighlightsRequest names the combat.
@@ -32496,7 +32507,7 @@ const file_meurpg_play_v1_combat_proto_rawDesc = "" +
 	"\x05dying\x18\x06 \x01(\bR\x05dying\x12.\n" +
 	"\x04hook\x18\a \x01(\v2\x1a.meurpg.play.v1.HookResultR\x04hook\x12,\n" +
 	"\x04mode\x18\b \x01(\x0e2\x18.meurpg.play.v1.RollModeR\x04mode\x129\n" +
-	"\asources\x18\t \x03(\v2\x1f.meurpg.play.v1.AdvantageSourceR\asources\"\xc1\a\n" +
+	"\asources\x18\t \x03(\v2\x1f.meurpg.play.v1.AdvantageSourceR\asources\"\xeb\a\n" +
 	"\x0fCombatLogDamage\x12;\n" +
 	"\x06status\x18\x01 \x01(\x0e2#.meurpg.play.v1.PendingDamageStatusR\x06status\x12,\n" +
 	"\x04roll\x18\x02 \x01(\v2\x18.meurpg.play.v1.DiceRollR\x04roll\x12\x16\n" +
@@ -32520,7 +32531,8 @@ const file_meurpg_play_v1_combat_proto_rawDesc = "" +
 	"\x05steps\x18\x12 \x03(\v2\x1a.meurpg.play.v1.DamageStepR\x05steps\x121\n" +
 	"\x14relentless_endurance\x18\x13 \x01(\bR\x13relentlessEndurance\x12$\n" +
 	"\x0etemp_hp_gained\x18\x14 \x01(\x05R\ftempHpGained\x12.\n" +
-	"\x04hook\x18\x15 \x01(\v2\x1a.meurpg.play.v1.HookResultR\x04hookB\x10\n" +
+	"\x04hook\x18\x15 \x01(\v2\x1a.meurpg.play.v1.HookResultR\x04hook\x12(\n" +
+	"\x10temp_hp_absorbed\x18\x16 \x01(\x05R\x0etempHpAbsorbedB\x10\n" +
 	"\x0e_rolled_amountB\x13\n" +
 	"\x11_concentration_dc\"`\n" +
 	"\x1aGetCombatHighlightsRequest\x12\x1f\n" +

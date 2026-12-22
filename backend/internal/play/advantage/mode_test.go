@@ -39,14 +39,14 @@ func TestSourceProtoHidesWhatTheViewerMayNotKnow(t *testing.T) {
 	if got := SourceProto(sun, ctx, nil); got.GetTextPt() != "Luz do sol (Fraqueza à Luz do Sol)" {
 		t.Errorf("the master reads %q", got.GetTextPt())
 	}
-	hidden := SourceProto(sun, ctx, HideUnlessMaster(false))
+	hidden := SourceProto(sun, ctx, HidesFromPlayers)
 	if hidden.GetTextPt() != "Outra fonte: desvantagem" || hidden.GetKind() != playv1.AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_OTHER_SOURCE {
 		t.Errorf("a player reads %q (%v), want the anonymous source", hidden.GetTextPt(), hidden.GetKind())
 	}
-	if shown := ShownSources([]combat.Source{sun}, names, true); len(shown) != 1 || shown[0].GetTextPt() != "Luz do sol (Fraqueza à Luz do Sol)" {
+	if shown := ShownSourcesHiding([]combat.Source{sun}, names, nil); len(shown) != 1 || shown[0].GetTextPt() != "Luz do sol (Fraqueza à Luz do Sol)" {
 		t.Errorf("ShownSources for the master = %v", shown)
 	}
-	if shown := ShownSources([]combat.Source{sun}, names, false); shown[0].GetTextPt() != "Outra fonte: desvantagem" {
+	if shown := ShownSourcesHiding([]combat.Source{sun}, names, HidesFromPlayers); shown[0].GetTextPt() != "Outra fonte: desvantagem" {
 		t.Errorf("ShownSources for a player = %v", shown)
 	}
 }
@@ -57,11 +57,11 @@ func TestSourceOfTheTargetCreatureTypeIsTheMastersAlone(t *testing.T) {
 	names := func(key string) string { return key }
 	ctx := TextContext{Self: true, Names: names}
 	plant := combat.Source{Kind: combat.SourceTargetCreatureType, Effect: combat.ModeDisadvantage, Condition: "plant"}
-	master := SourceProto(plant, ctx, HideUnlessMaster(true))
+	master := SourceProto(plant, ctx, nil)
 	if master.GetTextPt() != "Criatura do tipo planta: desvantagem no teste de resistência" || master.GetKind() != playv1.AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_TARGET_CREATURE_TYPE {
 		t.Errorf("the master reads %q (%v)", master.GetTextPt(), master.GetKind())
 	}
-	player := SourceProto(plant, ctx, HideUnlessMaster(false))
+	player := SourceProto(plant, ctx, HidesFromPlayers)
 	if player.GetTextPt() != "Outra fonte: desvantagem" || player.GetKind() != playv1.AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_OTHER_SOURCE || player.GetEffect() != playv1.RollMode_ROLL_MODE_DISADVANTAGE {
 		t.Errorf("a player reads %q (%v), want the anonymous source with the same mode", player.GetTextPt(), player.GetKind())
 	}

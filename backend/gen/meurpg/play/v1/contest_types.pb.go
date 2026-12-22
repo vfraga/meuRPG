@@ -1154,8 +1154,10 @@ type CheckRoll struct {
 	// Stunned fails Strength and Dexterity saving throws, and a player's character at 0 hit points is Unconscious).
 	// Then `faces` is empty and `total`, `physical` and `mode` say nothing. Read by whoever reads this roll.
 	AutoFailed bool `protobuf:"varint,21,opt,name=auto_failed,json=autoFailed,proto3" json:"auto_failed,omitempty"`
-	// Why, when `auto_failed`: the condition's name in Portuguese ("Paralisado"), or "A 0 pontos de vida" for a character at 0. A
-	// condition of an effect the master hides reads "Outra fonte" to a player (RN-10). Empty otherwise.
+	// Why, when `auto_failed`: the first the character has of
+	// "Paralisado", "Atordoado", "Inconsciente", "Petrificado" and "A 0 pontos de vida" (no "Inconsciente" for 0 hit points alone).
+	// A player reads the first they may know, or "Outra fonte" when only an effect the master hides gives it (RN-10). Empty
+	// otherwise.
 	AutoFailReasonPt string `protobuf:"bytes,22,opt,name=auto_fail_reason_pt,json=autoFailReasonPt,proto3" json:"auto_fail_reason_pt,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
@@ -2936,7 +2938,9 @@ type GroupCheckMemberView struct {
 	// conditions as they are when the check is read. Unset while a d20 of the member's save for this check waits for an
 	// answer: that d20 decides.
 	AutoFail bool `protobuf:"varint,7,opt,name=auto_fail,json=autoFail,proto3" json:"auto_fail,omitempty"`
-	// Why, when `auto_fail`: the condition's name in Portuguese ("Paralisado"), or "A 0 pontos de vida" for a character at 0. Empty
+	// Why, when `auto_fail`: the first the character has of
+	// "Paralisado", "Atordoado", "Inconsciente", "Petrificado" and "A 0 pontos de vida" (no "Inconsciente" for 0 hit points alone).
+	// A player reads the first they may know, or "Outra fonte" when only an effect the master hides gives it (RN-10). Empty
 	// otherwise.
 	AutoFailReasonPt string `protobuf:"bytes,8,opt,name=auto_fail_reason_pt,json=autoFailReasonPt,proto3" json:"auto_fail_reason_pt,omitempty"`
 	unknownFields    protoimpl.UnknownFields

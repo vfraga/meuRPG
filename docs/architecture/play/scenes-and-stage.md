@@ -89,7 +89,7 @@ Total = d20 + the `SceneOptions` bonus, with the advantage rules and the held-ro
 - **A save that fails with no die** (SRD 5.1, `combat.AutoFailsSave`, [Death and revival](death-and-revival.md#the-fallen)): a Strength or Dexterity save of a character that is Unconscious, Paralyzed, Petrified or Stunned, or at 0 HP.
   `RollSceneCheck` takes either form of `roll` whatever the dice mode, draws no die, asks no question and spends no die, Help, maneuver or one-time effect; `spend_favor` is refused with `NOTHING_TO_ROLL`.
   The roll uses one attempt and is stored with why (`auto_fail`), so every later read says the same: `auto_failed`, `auto_fail_reason_pt`, no `roll`, and `passed` false whatever the DC.
-  The reason is "A 0 pontos de vida" at 0 HP, else the condition's name; a condition only an effect the master hides gives reads "Outra fonte" to a player and by name to the master (`advantage.AutoFail`).
+  The reason is the first the creature has of Paralisado, Atordoado, Inconsciente, Petrificado and "A 0 pontos de vida"; the unconsciousness that 0 HP alone gives is the last one's. The player reads the first they may know; with only conditions an effect the master hides gives, "Outra fonte". The master reads the first by name (`advantage.AutoFail`).
   `SceneActionView.auto_fail` says it to the player before the roll, on each read.
   A d20 already drawn and held for an answer stands: only a new roll fails with no die, and the answer settles the drawn one ([Held rolls](held-rolls.md)); meanwhile `auto_fail` is false for that action.
 - **Attempts.** Each character rolls each action up to its limit (`scene_actions.max_attempts`: 1 by default, 1 to 5, or 0 for unlimited), counting rolls and granted attempts since the last `scene_opened`.

@@ -371,11 +371,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [play-1, play-2, play-3, play-4, play-5, play-6, play-7, play-8, play-9, play-10, play-11, play-12, play-13, play-14, maps, characters, migrations-1, migrations-2, migrations-3, rules-1, rules-2, rules-3, dungeon, leak-1, leak-2, leak-3, leak-4, leak-5, leak-6, leak-7, leak-8, rest]
+        group: [play-1, play-2, play-3, play-4, play-5, play-6, play-7, play-8, play-9, play-10, play-11, play-12, play-13, play-14, rules-3, leak-1, leak-2, leak-3, leak-4, leak-5, leak-6, leak-7, leak-8, rest]
     defaults:
       run:
         working-directory: backend
-    steps:
+    steps: &go-db-shard-steps
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -454,6 +454,25 @@ jobs:
           path: backend/cover-${{ matrix.group }}.out
           if-no-files-found: ignore
           retention-days: 3
+
+  # The shortest groups, a second wave that starts when the lint job ends, whatever its result. GitHub runs a limited
+  # number of jobs at once and picks among the waiting ones in no order, so the only way to give the long groups and the
+  # browser tests the first places is to ask for the short ones later (docs/ci.md, "Two waves of groups").
+  # go-db-shard.sh --check reads both lists.
+  go-db-shard-late:
+    name: go-db ${{ matrix.group }} (tests against CockroachDB)
+    needs: [changes, database-image, go]
+    if: ${{ !cancelled() && needs.changes.outputs.go == 'true' && needs.database-image.result == 'success' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [dungeon, migrations-1, characters, migrations-2, maps, rules-2, migrations-3, rules-1]
+    defaults:
+      run:
+        working-directory: backend
+    steps: *go-db-shard-steps
 
 
   # The groups cover the packages and the tests of the split packages (play, leaktest) exactly once
@@ -535,7 +554,7 @@ jobs:
   # matrix jobs' own names carry the group.
   go-db:
     name: go (integration tests against CockroachDB)
-    needs: [changes, database-image, go-db-shard, go-db-groups, cockroach-only-list]
+    needs: [changes, database-image, go-db-shard, go-db-shard-late, go-db-groups, cockroach-only-list]
     # Not on a fork's push: `changes` is skipped there, and a skipped `changes` would fail the check below.
     if: ${{ always() && (github.repository == 'PuraFome/meuRPG' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-26.04
@@ -549,15 +568,16 @@ jobs:
           GO: ${{ needs.changes.outputs.go }}
           IMAGE: ${{ needs.database-image.result }}
           RESULT: ${{ needs.go-db-shard.result }}
+          LATE: ${{ needs.go-db-shard-late.result }}
           LIST: ${{ needs.cockroach-only-list.result }}
           GROUPS_CHECK: ${{ needs.go-db-groups.result }}
         run: |
-          echo "changes: $CHANGES, go: $GO, database image: $IMAGE, go-db groups: $RESULT, group check: $GROUPS_CHECK, cockroach-only list: $LIST"
+          echo "changes: $CHANGES, go: $GO, database image: $IMAGE, go-db groups: $RESULT and $LATE, group check: $GROUPS_CHECK, cockroach-only list: $LIST"
           [ "$CHANGES" = success ] || exit 1
           if [ "$GO" = true ]; then
-            [ "$IMAGE" = success ] && [ "$RESULT" = success ] && [ "$LIST" = success ] && [ "$GROUPS_CHECK" = success ]
+            [ "$IMAGE" = success ] && [ "$RESULT" = success ] && [ "$LATE" = success ] && [ "$LIST" = success ] && [ "$GROUPS_CHECK" = success ]
           else
-            [ "$IMAGE" = skipped ] && [ "$RESULT" = skipped ] && [ "$LIST" = skipped ] && [ "$GROUPS_CHECK" = skipped ]
+            [ "$IMAGE" = skipped ] && [ "$RESULT" = skipped ] && [ "$LATE" = skipped ] && [ "$LIST" = skipped ] && [ "$GROUPS_CHECK" = skipped ]
           fi
 
   # Merges the groups' coverage profiles into one total and a per-package
@@ -566,8 +586,9 @@ jobs:
   # the floor is judged on a full set of profiles, never on a partial one.
   go-coverage:
     name: go (coverage)
-    needs: [changes, go-db-shard]
-    if: ${{ needs.go-db-shard.result == 'success' }}
+    needs: [changes, go-db-shard, go-db-shard-late]
+    # !cancelled(): without it a red lint job, which the late groups wait for, would skip this one.
+    if: ${{ !cancelled() && needs.go-db-shard.result == 'success' && needs.go-db-shard-late.result == 'success' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     defaults:
@@ -596,7 +617,7 @@ jobs:
   # so a red main or nightly does not go unnoticed.
   report:
     name: report (issue when main is red)
-    needs: [proto, changes, go-modules, go, govulncheck, go-db-shard, go-db, go-coverage]
+    needs: [proto, changes, go-modules, go, govulncheck, go-db-shard, go-db-shard-late, go-db, go-coverage]
     # Only the upstream repository has issues: a fork's red main (synced from upstream) has nowhere to report.
     if: ${{ always() && github.repository == 'PuraFome/meuRPG' && github.event_name != 'pull_request' && contains(needs.*.result, 'failure') }}
     runs-on: ubuntu-26.04

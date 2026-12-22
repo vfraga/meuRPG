@@ -693,10 +693,8 @@ func (s *Service) spendHitDieRolled(ctx context.Context, tx pgx.Tx, q *playdb.Qu
 		return resourceError(err)
 	}
 	// A character that gets up while a fight is being prepared has no death save counted there either.
-	if before.GetHitPointsCurrent() == 0 && afterVitals.GetHitPointsCurrent() > 0 {
-		if err := q.ResetDeathSavesOfCharacter(ctx, playdb.ResetDeathSavesOfCharacterParams{CharacterID: call.charText, GameSessionID: sessionID}); err != nil {
-			return fmt.Errorf("reset the death saves: %w", err)
-		}
+	if err := s.followKeptCounts(ctx, q, tx, sessionID, call.charText, before, afterVitals); err != nil {
+		return err
 	}
 	run.after = afterVitals
 	run.ev = hitDieEvent{

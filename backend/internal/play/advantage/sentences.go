@@ -2,6 +2,7 @@ package advantage
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -99,12 +100,27 @@ func HidesFromPlayers(src combat.Source) bool {
 	return IsSunlight(src) || src.Kind == combat.SourceTargetCreatureType
 }
 
-// HideUnlessMaster is HidesFromPlayers for a viewer: nil for the master, who reads everything.
-func HideUnlessMaster(master bool) func(combat.Source) bool {
-	if master {
-		return nil
+// FromEffect says the source is the advantage or disadvantage an effect gives by itself, with no condition.
+func FromEffect(src combat.Source) bool {
+	switch src.Kind {
+	case combat.SourceOutlinedTarget, combat.SourceEffectSave, combat.SourceEffectCheck, combat.SourceEffectAttack:
+		return true
 	}
-	return HidesFromPlayers
+	return false
+}
+
+// HideFor is HidesFromPlayers with what an effect the master hides gives (RN-10): the conditions only such effects put on the
+// creatures of the roll and, when any of them is there (anyHidden), the advantage or disadvantage an effect gives by itself.
+func HideFor(conditions []string, anyHidden bool) func(combat.Source) bool {
+	return func(src combat.Source) bool {
+		if HidesFromPlayers(src) {
+			return true
+		}
+		if FromEffect(src) {
+			return anyHidden
+		}
+		return src.Condition != "" && slices.Contains(conditions, src.Condition)
+	}
 }
 
 // attackerSentence writes a source that comes from the one who attacks.

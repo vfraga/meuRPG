@@ -218,7 +218,7 @@ func (f modeFacts) attackMode(attacker, target playdb.Combatant, attackerTraits 
 		ctx.Helper = h.Label
 	}
 	// What an effect the master hides gives is "Outra fonte" to a player (RN-10).
-	hide := f.hiddenFrom(v, attacker, target)
+	hide := v.hidesSource(f.states, attacker, target)
 	out.Hide = hide
 	for _, src := range shown.Sources {
 		out.Shown = append(out.Shown, advantage.SourceProto(src, ctx, hide))

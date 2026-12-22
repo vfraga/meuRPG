@@ -605,7 +605,7 @@ func (s *Service) spellSave(ctx context.Context, c *combatTx, m authz.Membership
 	})
 	bonuses := rollBonusesOf(modes.in.states, target.ID, rules.RollAppliesSave)
 	save.Bonus += bonusTotal(bonuses)
-	modes.save[target.ID] = append(advantage.ShownSourcesHiding(sources, modes.names, advantage.HideUnlessMaster(modes.v.master)), bonusSources(bonuses, modes.names, modes.v.master, modes.v.owns(target))...)
+	modes.save[target.ID] = append(advantage.ShownSourcesHiding(sources, modes.names, modes.v.hidesSource(modes.in.states, target)), bonusSources(bonuses, modes.names, modes.v.master, modes.v.owns(target))...)
 	// Cover adds to a Dexterity save (SRD): half +2, three-quarters +5. The bonus
 	// the save shows already has it.
 	if sp.SaveAbility == "dex" && !cover.total() && !sp.IgnoresCover { // Chama Sagrada: no benefit from cover (SRD)

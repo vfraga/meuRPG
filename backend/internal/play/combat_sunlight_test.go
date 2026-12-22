@@ -424,8 +424,10 @@ func TestSunlight_ThePromptsNameTheSunToTheMasterAlone(t *testing.T) {
 	sources := []combat.Source{{Kind: combat.SourceSunlightSave, Effect: combat.ModeDisadvantage, Condition: combat.TraitSunlightWeakness}}
 	const sun = "Luz do sol (Fraqueza à Luz do Sol)"
 	for what, shown := range map[string]func(master bool) []*playv1.AdvantageSource{
-		"advantage.ShownSources": func(m bool) []*playv1.AdvantageSource { return advantage.ShownSources(sources, names, m) },
-		"shownRecs":              func(m bool) []*playv1.AdvantageSource { return shownRecs(sourceRecs(sources), names, m) },
+		"hidesSource": func(m bool) []*playv1.AdvantageSource {
+			return advantage.ShownSourcesHiding(sources, names, combatViewer{master: m}.hidesSource(nil, playdb.Combatant{}))
+		},
+		"shownRecs": func(m bool) []*playv1.AdvantageSource { return shownRecs(sourceRecs(sources, nil), names, m) },
 	} {
 		if got := shown(true); len(got) != 1 || got[0].GetTextPt() != sun {
 			t.Errorf("%s for the master = %v, want %q", what, got, sun)

@@ -45,9 +45,10 @@ stateDiagram-v2
   A heal that lands on a character who is dead by then (a healing roll that was waiting, the heal of a drain spell) heals nothing and leaves the counts, and the roll and the damage settle as usual (`healCombatant`).
 - **Stable.** A character that becomes stable has both counts back at zero (`tally` clears the failures and keeps the three successes as the stable marker); damage to a stable character (`combat.DamageAtZero`) starts the counts over, so it counts one failure (two on a critical hit, three when it kills outright).
 - **Healing.** Any heal above 0 resets both counts: a spell, Second Wind, the natural 20, the master's HP correction (`AdjustCharacterVitals`) and an undo, all through `changeVitals`.
-- **What the counts mean.** A combatant's counts mean something only while its character is at 0 HP. A fall from above 0 to 0 starts them at 0 and 0 (`changeVitals`), and the undo of the fall puts back what the combatant had.
+- **What the counts mean.** A combatant's counts mean something only while its character is at 0 HP. A fall from above 0 to 0 starts them at 0 and 0, and the undo of the fall puts back what the combatant had.
   A level gained, a sheet edit or a revival gives hit points without touching the combatant, so `isDead`, `ConfirmDeath`, the creatures a feature picks and the receivers of a consumable believe its three failures only at 0 HP (`combat.DeadByFailures`).
-  Exhaustion level 6 is the one exception: it is death whatever the hit points, so its failures stand and a fall keeps them.
+  Exhaustion level 6 is the one exception: it is death whatever the hit points, so a fall at that level leaves three failures.
+  The vitals query decides what a fall leaves (`UpsertVitals`) and the combatant copies it (`followKeptCounts`), so the combatant and the character always hold the same counts at 0 HP.
 - **`EndTurn`.** Anyone who tries it with the save still to roll gets `DEATH_SAVE_DUE`, the master included: he rolls the save for the character first (`RollDeathSave` accepts the master, in the app or with a typed d20), and the turn ends after it.
 - **Dying.** With three failures the character is dying: the master sees "Morrendo" and confirms with `ConfirmDeath`, which calls `MarkCharacterDead` (the character becomes `dead` and the player may create another), marks the combatant out of the order and passes the turn if it was theirs.
   For the players the word stays "Caído", with the counts (public, unless the table hides them from everyone but the owner and the master: see [Table rules in combat](table-rules.md#hidden-death-saves)).
@@ -55,8 +56,8 @@ stateDiagram-v2
   `ConfirmDeath` cannot be undone: the character is already dead in `characters`.
 - **Kept counts.** The counts stay on the combatant's row, and the ended combat keeps them for the summary ("Caída: 1 sucesso, 1 falha").
   A player's character keeps them with its vitals too (`character_vitals.death_successes`, `death_failures`) while it is at 0 HP, so they last from one fight to the next.
-  `writeDeathSaves` is the one function of `play` that writes both.
-  Every vitals query that changes the current HP zeroes the kept counts, unless the HP were 0 and stay 0.
+  `writeDeathSaves` writes both when a save, a blow or a stabilising changes them at 0 HP, and `followKeptCounts` copies the kept ones to the combatant when the HP reach or leave 0.
+  Every vitals query that changes the current HP zeroes the kept counts, unless the HP were 0 and stay 0, or fall to 0 at exhaustion level 6 (three failures).
   Between fights the kept counts hold the death: at three failures a healing spell, Aid, any item given to the character, Spare the Dying and a hit die answer `TARGET_DEAD` with nothing spent (`isDead`, `castOnTheDying`), and a rest gives the character nothing.
   Spare the Dying on a character at 0 with fewer failures keeps it stable (three successes, no failure). Cast from outside a fight on a character that stands in an open or prepared one, it writes the combatant's counts too (`keepStable`).
   The master's correction of the hit points is never refused: it is how the master overrules a death.

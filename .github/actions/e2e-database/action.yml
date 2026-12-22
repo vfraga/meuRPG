@@ -1,0 +1,132 @@
+# The browser tests' migrated database, as a CockroachDB BACKUP in a folder (docs/ci.md, "The browser tests' database").
+# It takes one of three roads, and says which and why in the log:
+#   fits     main's copy, from the Actions cache, holds these migrations: no Go, no compile, no server;
+#   older    main's copy holds the first of them: restore it, run the others, back it up;
+#   scratch  no copy to use: migrate an empty database, back it up.
+# A copy that does not restore sends the job down the third road, with a warning. New migrations that fail on the older
+# copy but pass on an empty database fail the job: production runs them on top of what it has.
+# The cache is saved only when the caller says so (input `save`). Needs a checkout and Docker.
+name: The browser tests' database
+description: A backup of the migrated database, from main's copy when it fits, made otherwise.
+inputs:
+  save:
+    description: "'true' to save the copy this job made in the Actions cache. Only main's push and schedule pass it."
+    default: "false"
+  cache-prefix:
+    description: The start of the cache's keys. A run that must not touch the copy the gate reads passes its own.
+    default: "e2e-db"
+outputs:
+  directory:
+    description: The folder of the backup, as an E2E_DB_DIR value.
+    value: ${{ runner.temp }}/database-copy/backup
+  road:
+    description: "'fits', 'older' or 'scratch'."
+    value: ${{ steps.make.outputs.road || steps.check.outputs.road }}
+runs:
+  using: composite
+  steps:
+    - name: Key of the database copy
+      id: id
+      shell: bash
+      env:
+        PREFIX: ${{ inputs.cache-prefix }}
+        RUN: ${{ github.run_id }}-${{ github.run_attempt }}
+      run: |
+        set -euo pipefail
+        ids=$(.github/scripts/e2e-db-copy.sh id)
+        tool=$(sed -n 's/^tool=//p' <<<"$ids")
+        migrations=$(sed -n 's/^migrations=//p' <<<"$ids")
+        # A key of its own per run: a cache entry is never overwritten, so a bad one is replaced by a newer one.
+        {
+          echo "key=$PREFIX-$tool-$migrations-$RUN"
+          echo "same=$PREFIX-$tool-$migrations-"
+          echo "any=$PREFIX-$tool-"
+        } >> "$GITHUB_OUTPUT"
+
+    # The newest copy of these migrations, else the newest of any. A run reads the caches of its own ref and of main.
+    - name: Look for a copy of the database
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      continue-on-error: true
+      with:
+        path: ${{ runner.temp }}/database-copy
+        key: ${{ steps.id.outputs.key }}
+        restore-keys: |
+          ${{ steps.id.outputs.same }}
+          ${{ steps.id.outputs.any }}
+
+    - name: Does the copy fit
+      id: check
+      shell: bash
+      env:
+        COPY: ${{ runner.temp }}/database-copy
+      run: |
+        set -euo pipefail
+        verdict=$(.github/scripts/e2e-db-copy.sh check "$COPY")
+        echo "$verdict" >> "$GITHUB_OUTPUT"
+        echo "::notice::browser tests' database: $(sed -n 's/^road=//p' <<<"$verdict") ($(sed -n 's/^reason=//p' <<<"$verdict"))"
+
+    - name: Set up Go
+      if: ${{ steps.check.outputs.road != 'fits' }}
+      uses: ./.github/actions/go-modules
+
+    - name: Build migrate
+      if: ${{ steps.check.outputs.road != 'fits' }}
+      working-directory: backend
+      shell: bash
+      run: go build -o "$RUNNER_TEMP/migrate" ./cmd/migrate
+
+    - name: Migrate and back up
+      id: make
+      if: ${{ steps.check.outputs.road != 'fits' }}
+      shell: bash
+      env:
+        COPY: ${{ runner.temp }}/database-copy
+        ROAD: ${{ steps.check.outputs.road }}
+        DATABASE_URL: postgresql://root@127.0.0.1:26257/meurpg?sslmode=disable
+      run: |
+        set -euo pipefail
+        # compose.ci-db.yaml mounts the backup's folder into CockroachDB. A later step that runs `docker compose` (to
+        # show the log of a failure) reads both variables from the job's environment.
+        export COMPOSE_FILE="$PWD/deploy/local/compose.yaml:$PWD/deploy/local/compose.ci.yaml:$PWD/deploy/local/compose.ci-db.yaml"
+        export E2E_DB_DIR="$COPY/backup"
+        { echo "COMPOSE_FILE=$COMPOSE_FILE"; echo "E2E_DB_DIR=$E2E_DB_DIR"; } >> "$GITHUB_ENV"
+        sql() { docker compose exec -T cockroach cockroach sql --insecure --host=localhost:26257 "$@"; }
+        empty() { sql -e "DROP DATABASE IF EXISTS meurpg CASCADE" -e "CREATE DATABASE meurpg"; }
+        mkdir -p "$E2E_DB_DIR"
+        docker compose up --detach --wait cockroach
+        if [ "$ROAD" = older ]; then
+          if ! sql -e "DROP DATABASE IF EXISTS meurpg CASCADE" -e "RESTORE DATABASE meurpg FROM LATEST IN 'nodelocal://1/e2e'"; then
+            echo "::warning::browser tests' database: scratch (the copy does not restore)"
+            ROAD=scratch
+            empty
+          elif ! "$RUNNER_TEMP/migrate" up; then
+            # The migrations or the copy? From an empty database: if that fails too, the step ends here with its error.
+            empty
+            "$RUNNER_TEMP/migrate" up
+            echo "::error::the new migrations work only on an empty database: production would fail"
+            exit 1
+          fi
+        fi
+        if [ "$ROAD" = scratch ]; then "$RUNNER_TEMP/migrate" up; fi
+        # The old copy goes, from inside the folder CockroachDB mounts, so the new one holds one backup.
+        rm -f "$COPY/manifest"
+        sudo find "$E2E_DB_DIR" -mindepth 1 -delete
+        sql -e "BACKUP DATABASE meurpg INTO 'nodelocal://1/e2e'"
+        # CockroachDB runs as root: the runner needs to read the files to keep and upload them.
+        sudo chown -R "$(id -u):$(id -g)" "$COPY"
+        .github/scripts/e2e-db-copy.sh manifest "$COPY"
+        # A copy is kept only after it has been restored once.
+        if sql -e "RESTORE DATABASE meurpg FROM LATEST IN 'nodelocal://1/e2e' WITH new_db_name = 'meurpg_check'"; then
+          echo "verified=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "::warning::browser tests' database: the new backup does not restore, so it is not kept"
+        fi
+        echo "road=$ROAD" >> "$GITHUB_OUTPUT"
+
+    - name: Keep the copy for later runs
+      if: ${{ inputs.save == 'true' && steps.make.outputs.verified == 'true' }}
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      continue-on-error: true
+      with:
+        path: ${{ runner.temp }}/database-copy
+        key: ${{ steps.id.outputs.key }}

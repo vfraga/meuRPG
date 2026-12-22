@@ -114,10 +114,10 @@ func TestFavorSentenceIsNeverHidden(t *testing.T) {
 	names := func(k string) string { return k }
 	hides := map[string]func(combat.Source) bool{
 		"no hide":                    nil,
-		"advantage.HideUnlessMaster": advantage.HideUnlessMaster(false),
+		"advantage.HidesFromPlayers": advantage.HidesFromPlayers,
 		"advantage.HidesSunlight":    advantage.HidesSunlight,
-		"hiddenFrom":                 modeFacts{}.hiddenFrom(combatViewer{}, playdb.Combatant{}, playdb.Combatant{}),
-		"hideFor":                    hideFor([]string{"condition:poisoned"}, true),
+		"hidesSource":                combatViewer{}.hidesSource(nil, playdb.Combatant{}, playdb.Combatant{}),
+		"advantage.HideFor":          advantage.HideFor([]string{"condition:poisoned"}, true),
 	}
 	for name, hide := range hides {
 		t.Run(name, func(t *testing.T) {
@@ -135,12 +135,12 @@ func TestFavorSentenceIsNeverHidden(t *testing.T) {
 	// A hidden effect makes the anyHidden branch run: the effect's own source is "Outra fonte", the Inspiration still is not.
 	hiddenEffect := playdb.CombatantState{Kind: stateEffect, PlayerVisible: false}
 	facts := modeFacts{states: map[string][]playdb.CombatantState{"a": {hiddenEffect}}}
-	hideEffects := facts.hiddenFrom(combatViewer{}, playdb.Combatant{ID: "a"}, playdb.Combatant{ID: "b"})
+	hideEffects := combatViewer{}.hidesSource(facts.states, playdb.Combatant{ID: "a"}, playdb.Combatant{ID: "b"})
 	if !hideEffects(combat.Source{Kind: combat.SourceEffectAttack}) {
-		t.Error("hiddenFrom with a hidden effect does not hide an effect's source: the branch under test did not run")
+		t.Error("hidesSource with a hidden effect does not hide an effect's source: the branch under test did not run")
 	}
 	if hideEffects(favorSource) {
-		t.Error("hiddenFrom with a hidden effect hides the Inspiration")
+		t.Error("hidesSource with a hidden effect hides the Inspiration")
 	}
 	if shown := advantage.SourceProto(favorSource, advantage.TextContext{Self: true, Names: names}, hideEffects); shown.GetTextPt() != "Inspiração" {
 		t.Errorf("advantage.SourceProto of the Inspiration beside a hidden effect = %v, want the sentence Inspiração", shown)

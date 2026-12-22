@@ -116,7 +116,7 @@ func (s *Service) AnswerReaction(
 	}
 	out, err := s.finish(ctx, m, res, func(ctx context.Context, d *encounterData) {
 		s.publishEncounterChanged(ctx, m.CampaignID, d.enc)
-		s.publishLogChanged(ctx, m.CampaignID, d.enc.ID, !ev.Secret && (!ev.AttackerHidden || ev.Reaction.Kind == string(reaction.CuttingWords)))
+		s.publishLogChanged(ctx, m.CampaignID, d.enc.ID, !ev.Secret && !ev.otherSideHidden(nil))
 		for _, v := range got.vitals {
 			s.publishVitals(ctx, m.CampaignID, v)
 		}

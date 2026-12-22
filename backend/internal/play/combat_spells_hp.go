@@ -533,9 +533,6 @@ func (s *Service) raiseCharacterMaxHP(ctx context.Context, c *combatTx, t fxTarg
 	h.HPAfter, h.MaxAfter = new(a.GetHitPointsCurrent()), new(a.GetHitPointsMax())
 	if b.GetHitPointsCurrent() == 0 && a.GetHitPointsCurrent() > 0 {
 		h.Gain = gainCurrent
-		if err := c.q.ResetDeathSavesOfCharacter(ctx, playdb.ResetDeathSavesOfCharacterParams{CharacterID: t.c.CharacterID, GameSessionID: c.session.ID}); err != nil {
-			return nil, fmt.Errorf("reset the death saves: %w", err)
-		}
 	}
-	return a, nil
+	return a, s.followKeptCounts(ctx, c.q, c.tx, c.session.ID, t.c.CharacterID, b, a)
 }

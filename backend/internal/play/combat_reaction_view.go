@@ -577,7 +577,7 @@ func (wv *windowView) concentrationMode(reactor *playdb.Combatant, p *playv1.Con
 	}
 	sources := concentrationSources(creature)
 	p.Mode = advantage.ModeKey(combat.Resolve(sources))
-	for _, src := range advantage.ShownSources(sources, wv.names, wv.v.master) {
+	for _, src := range advantage.ShownSourcesHiding(sources, wv.names, wv.v.hidesSource(wv.statesAtRoll(), *reactor)) {
 		p.ModeSourcesPt = append(p.ModeSourcesPt, src.GetTextPt())
 	}
 	return nil

@@ -55,17 +55,21 @@ A pull request that touches no file of a workflow still starts it, and its jobs 
 | `go (lint)` | `golangci-lint` as a ratchet, the [complexity limits](#complexity-limits), the [`//nolint` cap](#the-nolint-cap) and the [`play` size cap](#the-play-size-cap). It runs no `go test`: `go-db` runs every package |
 | `govulncheck (called vulnerabilities)` | `govulncheck ./...` (version pinned): fails on a known vulnerability in a module or in the Go standard library that the code actually calls. See [Vulnerability scans](#vulnerability-scans) |
 | `go-db <group>` | `go test -race -covermode=atomic -coverpkg=./...` for one group of packages against its own in-memory database, with `MEURPG_REQUIRE_DB=1`: [PostgreSQL or CockroachDB, by the event](#which-database-the-tests-run-on). Each package has a 25-minute `-timeout` inside the job's 30 |
-| `go-db groups` | Checks once per run that the groups hold every package and every test of the split packages (`play`, `leaktest`, `rules`) exactly once, and that the tests read from the source are the ones `go test -list` prints. The groups do not wait for it |
+| `go-db groups` | Checks once per run that the groups hold every package and every test of the split packages (`play`, `leaktest`, `rules`, `migrations`) exactly once, that the matrices name every group exactly once, and that the tests read from the source are the ones `go test -list` prints. The groups do not wait for it |
 | `go-db cockroach-only list` | Checks the [list of the tests that need CockroachDB](#which-database-the-tests-run-on): every listed test exists and, on PostgreSQL, fails |
 | `go (integration tests against CockroachDB)` | Waits for every group, the group check and the list check; the stable check for a branch protection rule. The name is stable for a branch protection rule; a preflight runs it on PostgreSQL |
 | `go (coverage)` | Merges the groups' profiles and enforces the [coverage floor](#coverage-floors) |
 
 **The groups** are defined in `.github/scripts/go-db-shard.sh`: `play-1` to `play-14`, `maps`, `characters`, `migrations-1` to `migrations-3`, `rules-1` to `rules-3`, `dungeon` (with `rules/puzzle` and the pure subpackages of `play`, `play/advantage`, `play/damagesteps`), `leak-1` to `leak-8`, and `rest`.
 The heavy packages are named by hand and `rest` holds everything else, so a new package lands in `rest` and is never skipped.
-The `play`, `leaktest`, `rules` and `migrations` packages are split by test: each part that is not pinned runs the tests whose name hashes (`cksum`) to it, so a new test lands in a part by itself and adding one never moves the others.
-A test that takes more than about a sixth of the 25-minute `-timeout` on CockroachDB is pinned: `pinned_tests` in the script lists "test part" lines per split package, a pinned part runs its pinned tests and no hashed one, and may hold several, and the other tests are hashed over the parts that are not pinned.
-`play-13` and `play-14` hold the slowest frozen tests of `play`, `leak-4` holds `TestAHiddenWriteMovesThePlayersNumberAndNothingElse`, and `migrations-1` holds `TestMigrationsUpDownUp`, which migrates a database up, down and up again through every migration.
-To pin another test, add its line to `pinned_tests`, to a pinned part with room or to a new part (raise `split_parts` and add the part to the matrices of `backend.yml` and `nightly-hunt.yml`); `--check` fails for a pinned test that does not exist, a part outside the package's parts, and a package with every part pinned.
+The `play`, `leaktest`, `rules` and `migrations` packages are split by test: the tests that are not pinned are hashed (`cksum`) over the parts, so a new test lands in a part by itself and adding one never moves the others.
+`pinned_tests` in the script lists "test part" lines per split package: a pinned test is in that part and no other.
+In `play` and `migrations` a pin keeps a test that takes more than about a sixth of the 25-minute `-timeout` on CockroachDB away from the others: a part with a pin runs its pinned tests and no hashed one.
+`play-13` and `play-14` hold the slowest frozen tests of `play`, and `migrations-1` holds `TestMigrationsUpDownUp`, which migrates a database up, down and up again through every migration.
+In `leaktest` the pins even the shares: every part takes hashed tests too, and the pins move tests from the heavy parts to the light ones.
+`leak-4` holds `TestAHiddenWriteMovesThePlayersNumberAndNothingElse`, by far the longest.
+To pin a test, add its line to `pinned_tests`; in a package whose pins reserve their part, use a pinned part with room or a new one (raise `split_parts` and add the part to the matrices of `backend.yml` and `nightly-hunt.yml`).
+`--check` fails for a pinned test that does not exist, a part outside the package's parts, and a package with every part reserved.
 
 A test's time is in the artifact `nightly-go-json-<group>` of a [nightly hunt](#the-nightly-hunt) run; this lists the slowest top-level tests, in seconds:
 
@@ -74,6 +78,24 @@ gh run download <run-id> -p 'nightly-go-json-play-*' -D times
 jq -r 'select(.Action == "pass" and .Test and (.Test | contains("/") | not)) | "\(.Elapsed) \(.Test)"' times/*/*.json | sort -rn | head -20
 ```
 
+**Evening the shares of `leaktest`.**
+Its tests run one after another, so a part's time is the sum of its tests' times plus the compile.
+With the JSON of a green nightly hunt in `times/` (`gh run download <run-id> -p 'nightly-go-json-leak-*' -D times`), this prints each part's test seconds, run from `backend/` (the hunt runs each test three times).
+A test's time is the clock between its `run` and `pass` events, not its `Elapsed`, which leaves out its parallel subtests; the tests of `leaktest` run one after another, so the clock is the test's own.
+
+```sh
+cat ../times/*/*.json > /tmp/leak.json
+for n in $(seq 1 8); do
+  jq -rs --arg re "$(../.github/scripts/go-db-shard.sh --run "leak-$n")" '
+    def seconds: capture("^(?<s>[^.Z]+)(?<f>[.][0-9]+)?Z$") | (.s + "Z" | fromdate) + ("0" + (.f // "") | tonumber);
+    [.[] | select((.Action == "run" or .Action == "pass") and .Test and (.Test | test($re)))
+      | (.Time | seconds) * (if .Action == "run" then -1 else 1 end)] | add / 3' /tmp/leak.json
+done
+```
+
+Pin tests from the heaviest part to the lightest, the largest that does not overshoot first, until the heaviest is within about a tenth of the mean.
+Average the runs of several nights: in one night, the runners' speed moves a part as much as its tests do.
+
 The tests of a split package are independent (each builds its own world, or reads nothing but its own input), so any split of them is sound.
 A group reads those tests from the `func` lines of the package's `_test.go` files, so it needs no compile to get its `-run`.
 `go-db-shard.sh --check` fails unless the groups together are exactly `go list ./...` and the parts of each split package together are exactly the tests read from the source.
@@ -81,6 +103,21 @@ A group reads those tests from the `func` lines of the package's `_test.go` file
 The `go-db groups` job runs both once per run.
 If a group nears its timeout, move a package between groups in that script, or split another package by test.
 The architecture test (`internal/archtest`) runs in `rest`.
+
+### Two waves of groups
+
+GitHub runs a limited number of the repository's jobs at once, and picks among the waiting ones in no order.
+The long groups and the browser tests decide when a run ends, so the shortest groups ask for their places later: the job `go-db-shard-late` starts them when `go (lint)` ends, whatever its result.
+`go-db-shard` holds every other group and starts them as soon as the database image is ready.
+Both jobs run the same steps, written once (a YAML anchor), and `go-db`, `go (coverage)` and `report` wait for both.
+`go-db-shard.sh --check` fails when a group is in neither matrix or in two (also `nightly-hunt.yml`'s), and `workflows-lint` runs that check.
+To move a group between the waves, move its name between the two `group:` lines of `backend.yml`; keep each list on one line.
+The late wave holds the groups with the shortest jobs; compare the jobs of a few green runs of `main`:
+
+```sh
+gh api 'repos/PuraFome/meuRPG/actions/runs/<run-id>/jobs?per_page=100' \
+  -q '.jobs[] | select(.name | test("^go-db .*tests against")) | "\((.completed_at | fromdate) - (.started_at | fromdate)) \(.name)"' | sort -n
+```
 
 ### Which database the tests run on
 
@@ -265,14 +302,7 @@ The `e2e` workflow runs the Playwright suite against the local stack.
 - `plan` chooses the shards: three plain shards (`--grep-invert @a11y`) always, and six accessibility shards (`--grep @a11y`) on `main`, nightly, manual runs, and pull requests that touch `web/`, `e2e/`, `deploy/local/`, the workflow, the split script or its reporter.
 - `lint and typecheck` needs no Docker, so a mistake fails in about a minute.
 - `images` builds the production image and the devidp image once (with the GitHub Actions layer cache) and hands both over as an artifact; each shard runs `docker load`, so a broken Dockerfile fails before any shard.
-- `database` migrates an empty CockroachDB once, beside `images`: it builds `migrate` from the checkout, runs it against the in-memory database of `compose.ci.yaml`, and backs the database up (`BACKUP DATABASE`, to the folder `compose.ci-db.yaml` mounts) as the artifact `e2e-database`.
-  The backup holds the state right after the migrations, seed rows included.
-  It runs beside `images`, not inside it, so neither waits for the other.
-  It builds `migrate` itself because the one in the image exists only after `images` has built it, which would put the whole migration after the image build.
-- Every shard but the one the plan marks `fresh` (plain 1/3) restores that backup (`RESTORE DATABASE`) instead of running the migrations; `migrate` then finds every migration applied and changes nothing.
-  The `fresh` shard starts from an empty database and runs every migration, so a broken migration still fails `e2e`.
-  It waits for `database` but runs even when that job failed; the shards that restore then fail at the download of `e2e-database`.
-  The other workflows that start the stack (`repeat-changed`, `flake-check`, `nightly-hunt`) migrate from an empty database.
+- `database` hands the shards the migrated database as a backup, the artifact `e2e-database`, beside `images` ([The browser tests' database](#the-browser-tests-database)).
 - Each shard runs a list of tests balanced by measured time, not Playwright's own `--shard`, which counts tests.
   `e2e-shards.mjs list <n>/<count> <grep flags>` (in `.github/scripts`) splits the tests the flags select, and the shard runs its list with `--test-list`.
   The split uses the durations in `e2e/timings.json`, so the shards of a group finish together.
@@ -307,6 +337,37 @@ The `e2e` workflow runs the Playwright suite against the local stack.
   The last step of the action waits for it, and a stack that fails to start fails the job with its log.
   One shard then checks that the production image does not contain the devidp, and every shard runs the tests on Chromium.
   A failed shard shows the stack logs and keeps them (`stack-logs/stack.log`, with timestamps) with its Playwright report in the artifact `playwright-report-<n>`.
+
+### The browser tests' database
+
+The shards restore one backup of the migrated database instead of each running the migrations.
+The `database` job gets it through the action `.github/actions/e2e-database`, and `main` keeps a copy of it in the Actions cache.
+A copy is the backup (`BACKUP DATABASE`, seed rows included) and a manifest: the CockroachDB image, the database name, a hash of what makes the database, and the hash of every migration and every file of the backup.
+`.github/scripts/e2e-db-copy.sh check` compares it with the checkout, and the job takes one of three roads.
+It says which and why in a notice.
+
+| Road | When | What the job does |
+| --- | --- | --- |
+| `fits` | The copy holds exactly these migrations | Hands the copy over: no Go, no compile, no server |
+| `older` | Every migration of the copy is in the checkout, unchanged and before all the others | Restores the copy, runs the others, backs the database up |
+| `scratch` | No copy, or one that does not fit, is damaged or does not restore | Migrates an empty database and backs it up |
+| `older`, failed | The new migrations fail on the restored copy and pass on an empty database | **Fails** with "the new migrations work only on an empty database: production would fail": production runs them on top of what it has |
+
+A copy does not fit when a migration was changed, removed or renamed, when a new one sorts before one the copy holds, when the CockroachDB image, the database name or the hash of the tool differs (the script, the action, `compose.yaml`, `compose.ci.yaml`, `compose.ci-db.yaml`, `cmd/migrate`, the Go code of `migrations` and goose), or when a file of it is not the one the manifest names.
+A copy that cannot be used never fails the job: a failure of the `older` road is the migrations', not the copy's.
+A repository whose `main` has saved no copy, a fork included, has none: `scratch` is the normal road there.
+The image line of `compose.ci.yaml` is `image: <name>@sha256:<digest>` and nothing else; the script fails on any other form.
+A shard whose restore fails migrates from an empty database too, with a warning.
+
+Only `main`'s push and scheduled runs save the copy, after restoring the new backup once.
+Every other run only reads it, a manual run included.
+GitHub keeps the caches of a ref apart: a run reads those of its own ref and of `main`, so nothing a branch writes is read by `main`, whatever its workflow says.
+The key holds the hash of the tool, the hash of the migrations and the run, so a new copy never overwrites one, and the newest is read.
+
+Every shard but the one the plan marks `fresh` (plain 1/3) restores the backup (`RESTORE DATABASE`); `migrate` then finds every migration applied and changes nothing.
+The `fresh` shard starts from an empty database and runs every migration in every run, so a broken migration fails `e2e` whatever the copy holds.
+It waits for `database` but runs even when that job failed; the shards that restore then fail at the download of `e2e-database`.
+The other workflows that start the stack (`repeat-changed`, `flake-check`, `nightly-hunt`) migrate from an empty database.
 
 ### The mobile job
 
@@ -393,6 +454,7 @@ What a change can reach from CI, and why a pull request from anywhere can run it
   `flake-check` runs refs that are not `main`'s and writes no cache ([flake-check](#flake-check)).
 - **Only the `go modules` job saves the Go module cache, and only on `main`.**
   Every other job that uses the cache restores it only ([The Go module cache](#the-go-module-cache)).
+- **Only `main`'s push and scheduled runs save the copy of the browser tests' database** ([The browser tests' database](#the-browser-tests-database)).
 
 ## Pinning and dependencies
 

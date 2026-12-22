@@ -763,13 +763,13 @@ func (s *Service) outsideTargets(ctx context.Context, c *combatTx, effect *rules
 func (s *Service) outsideCharacterTarget(ctx context.Context, c *combatTx, effect *rulesv1.TrapEffect, ability string, ch link.Character) (trapTarget, error) {
 	campaignID := c.session.CampaignID
 	t := trapTarget{id: ch.ID}
-	creature, hidden, err := s.outsideTrapCreature(ctx, c.tx, campaignID, ch.ID)
+	creature, hide, err := s.outsideTrapCreature(ctx, c.tx, campaignID, ch.ID)
 	if err != nil {
 		return trapTarget{}, err
 	}
 	if trapNeedsAC(effect) {
 		attack := combat.AttackMode(combat.AttackScene{Target: creature, Ranged: true})
-		t.attackSources, t.attackMode, t.hiddenConds = attack.Sources, combat.Resolve(attack.Sources), hidden
+		t.attackSources, t.attackMode, t.hide = attack.Sources, combat.Resolve(attack.Sources), hide
 		sheet, err := s.roster.CombatSheet(ctx, c.tx, campaignID, ch.ID)
 		if err != nil {
 			return trapTarget{}, err
@@ -843,7 +843,7 @@ func outsideWho(caught []link.Character, creatures []maplink.MapCreature, i int)
 func (s *Service) caughtOutside(ctx context.Context, c *combatTx, pointID, fireID string, ch link.Character, character string, o trapOutcome) (trapCaughtEvent, error) {
 	cc := trapCaughtEvent{Target: ch.ID, Character: character, Player: ch.Player, Conditions: o.conditions, Saves: savesEventOf(o.saves)}
 	for _, a := range o.attacks {
-		cc.Attacks = append(cc.Attacks, trapAttackEventOf(a, o.target.attackSources, o.target.hiddenConds))
+		cc.Attacks = append(cc.Attacks, trapAttackEventOf(a, o.target))
 	}
 	for _, d := range o.damages {
 		if d.amount <= 0 && !d.half {

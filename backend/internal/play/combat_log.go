@@ -436,7 +436,7 @@ func (ev actionEvent) heardBy(v combatViewer) bool {
 	return v.master || (!ev.Secret && ev.seenByViewer(v) && !ev.Trap.addsNothingFor(v))
 }
 
-// names says the entry has the combatant as its actor, its target or one of its hits, or as a creature of a firing the viewer is given. These are the only fields the visibility rules
+// names says the entry has the combatant as its actor, its target or one of its hits, or as a creature of a firing the viewer is given, or one a Feather Fall saved. These are the only fields the visibility rules
 // read today; a rule that reads another combatant of the line (an area's caught list, a rider's target) must extend it.
 func (e *logEntry) names(id string, v combatViewer) bool {
 	if e.ev.Actor == id || e.ev.Target == id {
@@ -445,6 +445,9 @@ func (e *logEntry) names(id string, v combatViewer) bool {
 	// A creature a firing caught: its being shown or hidden changes the line, but only for a viewer the line gives it to. One hidden
 	// when the trap fired, or that this viewer did not see, is not in their line, and a toggle of it must tell them nothing.
 	if e.ev.Trap != nil && slices.ContainsFunc(e.ev.Trap.Caught, func(cc trapCaughtEvent) bool { return cc.Target == id && !cc.hiddenFrom(v) }) {
+		return true
+	}
+	if re := e.ev.Reaction; re != nil && slices.Contains(re.Saved2, id) && !slices.Contains(re.SavedHidden, id) { // the same for a Feather Fall
 		return true
 	}
 	return slices.ContainsFunc(e.ev.Hits, func(h castHit) bool { return h.Target == id })
@@ -1840,6 +1843,7 @@ func (d *damageLog) viewApplied(out *playv1.CombatLogDamage, v combatViewer, tar
 	out.RelentlessEndurance = ap.Relentless
 	if v.master || v.owns(target) {
 		out.Hook = hookProto(ap.Hook, "") // what a drop_to_zero hook gave is the target's player's and the master's
+		out.TempHpAbsorbed = ap.absorbedAtZero()
 	}
 	if !v.hiddenFrom(ap.DeathHidden, target) { // a hit at 0 is a death save failure (RN-24)
 		out.DeathFailuresAdded = ap.FailuresAdded
@@ -1909,6 +1913,7 @@ func (e *logEntry) damageApplied(d *playv1.CombatLogDamage, master, targetsOwn, 
 	d.RelentlessEndurance = ap.Relentless
 	if master || targetsOwn {
 		d.Hook = hookProto(ap.Hook, "")
+		d.TempHpAbsorbed = ap.absorbedAtZero()
 	}
 	if !ap.DeathHidden || targetsOwn { // a hit at 0 is a death save failure, which the table may keep to the owner and the master (RN-24)
 		d.DeathFailuresAdded = ap.FailuresAdded
@@ -1920,6 +1925,14 @@ func (e *logEntry) damageApplied(d *playv1.CombatLogDamage, master, targetsOwn, 
 	if dc := ap.ConcentrationDC; dc > 0 && showDC {
 		d.ConcentrationDc = &dc
 	}
+}
+
+// absorbedAtZero is how much of an applied damage the temporary hit points of a character already at 0 took.
+func (ev actionEvent) absorbedAtZero() int32 {
+	if ev.Before == nil || ev.After == nil || ev.Before.HP > 0 || ev.Before.Shape != nil {
+		return 0
+	}
+	return ev.Before.Temp - ev.After.Temp
 }
 
 // trapEntry is the firing as the viewer gets it: everyone gets the trap (it is

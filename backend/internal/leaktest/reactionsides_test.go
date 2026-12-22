@@ -83,12 +83,18 @@ func (w *world) withoutFog() {
 // the master and Caio always, Ana only when the other side was shown. The table screen shows no line of a reaction.
 func (w *world) checkReactionLine(t *testing.T, other *playv1.Combatant, hidden bool, line string, answer func()) {
 	t.Helper()
+	w.checkReactionLineOf(t, other, hidden, !hidden, line, answer)
+}
+
+// checkReactionLineOf is checkReactionLine with what Ana reads and is told said apart.
+func (w *world) checkReactionLineOf(t *testing.T, other *playv1.Combatant, hidden, anaReads bool, line string, answer func()) {
+	t.Helper()
 	setHidden := func(h bool) {
 		must(w.master.combat.SetCombatantHidden(t.Context(), rq(&playv1.SetCombatantHiddenRequest{CampaignId: w.campaign, EncounterId: w.encounter.GetId(), CombatantId: other.GetId(), IdempotencyKey: newKey(), Hidden: h})))
 	}
 	check := func(when string) {
 		t.Helper()
-		for p, want := range map[*person]bool{w.master: true, w.caio: true, w.ana: !hidden} {
+		for p, want := range map[*person]bool{w.master: true, w.caio: true, w.ana: anaReads} {
 			if got := contains(w.reads(p)[1].body, line); got != want {
 				t.Errorf("%s: %s reads the line = %v, want %v", when, p.name, got, want)
 			}
@@ -100,10 +106,48 @@ func (w *world) checkReactionLine(t *testing.T, other *playv1.Combatant, hidden 
 	n := ana.count()
 	answer()
 	w.settle(ana)
-	if told := slices.ContainsFunc(ana.since(n), func(ev *playv1.WatchGameSessionResponse) bool { return ev.GetCombatLogChanged() != nil }); told == hidden {
+	if told := slices.ContainsFunc(ana.since(n), func(ev *playv1.WatchGameSessionResponse) bool { return ev.GetCombatLogChanged() != nil }); told != anaReads {
 		t.Errorf("Ana is told the log changed = %v", told)
 	}
 	check("at the answer")
 	setHidden(false)
 	check("after the other side is shown")
+}
+
+// Cutting Words is the exception: its line names the bard alone, so the others read it, and are told of it, whatever the master
+// hides of the roller.
+func TestRN10_ACuttingWordsLineAndHintReachEveryoneWhateverTheRollerHides(t *testing.T) {
+	for _, hidden := range []bool{false, true} {
+		t.Run("roller hidden "+strconv.FormatBool(hidden), func(t *testing.T) { cuttingWordsLineOf(t, hidden) })
+	}
+}
+
+func cuttingWordsLineOf(t *testing.T, hidden bool) {
+	t.Helper()
+	w := newWorld(t)
+	ctx := t.Context()
+	w.withoutFog()
+	toren, bandit := w.banditsTurn()
+	sheet := w.fullSheet("class:bard", "race:human", 3)
+	sheet.GetFull().Classes[0].Subclass = &charactersv1.ClassLevel_SubclassKey{SubclassKey: "subclass:lore"}
+	now := must(w.master.characters.GetCharacter(ctx, rq(&charactersv1.GetCharacterRequest{CampaignId: w.campaign, CharacterId: w.toren.GetId()}))).GetCharacter()
+	must(w.master.characters.UpdateCharacter(ctx, rq(&charactersv1.UpdateCharacterRequest{
+		CampaignId: w.campaign, CharacterId: now.GetId(), Revision: now.GetRevision(), Name: now.GetName(), Sheet: sheet,
+	})))
+	ask := charactersv1.CuttingWordsAsk_CUTTING_WORDS_ASK_ALL
+	must(w.master.characters.SetCuttingWords(ctx, rq(&charactersv1.SetCuttingWordsRequest{CampaignId: w.campaign, CharacterId: w.toren.GetId(), Ask: &ask})))
+	must(w.master.combat.RollAttack(ctx, rq(&playv1.RollAttackRequest{
+		CampaignId: w.campaign, EncounterId: w.encounter.GetId(), AttackerId: bandit.GetId(), AttackKey: w.firstAttack(bandit), TargetId: toren.GetId(), IdempotencyKey: newKey(),
+		Roll: &playv1.RollAttackRequest_D20Face{D20Face: 15},
+	})))
+	win := windowOfKind(w.caio, w, playv1.ReactionKind_REACTION_KIND_CUTTING_WORDS)
+	if win == nil {
+		t.Fatal("Caio has no Cutting Words window")
+	}
+	w.checkReactionLineOf(t, bandit, hidden, true, "Palavras de Interrupção", func() {
+		must(w.caio.combat.AnswerReaction(ctx, rq(&playv1.AnswerReactionRequest{
+			CampaignId: w.campaign, EncounterId: w.encounter.GetId(), WindowId: win.GetId(), Answer: playv1.ReactionChoice_REACTION_CHOICE_USE,
+			Roll: &playv1.AnswerReactionRequest_RollInApp{RollInApp: true}, IdempotencyKey: newKey(),
+		})))
+	})
 }

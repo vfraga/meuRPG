@@ -22,9 +22,11 @@ on:
       - "Makefile"
       - ".github/workflows/e2e.yml"
       - ".github/scripts/e2e-no-retries.sh"
+      - ".github/scripts/e2e-db-copy.sh"
       - ".github/scripts/*.mjs"
       - ".github/scripts/install-browser.sh"
       - ".github/actions/build-e2e-images/**"
+      - ".github/actions/e2e-database/**"
       - ".github/actions/start-e2e-stack/**"
       - ".github/actions/go-modules/**"
       - ".node-version"
@@ -93,7 +95,7 @@ jobs:
         if: env.DIFF == 'true'
         uses: ./.github/actions/select
         with:
-          pattern: '^(backend/|proto/|web/|e2e/|deploy/local/|\.dockerignore$|Makefile$|\.github/workflows/e2e\.yml$|\.github/scripts/(e2e-no-retries\.sh|install-browser\.sh|[^/]+\.mjs)$|\.github/actions/(build-e2e-images|start-e2e-stack|go-modules)/|\.node-version$)'
+          pattern: '^(backend/|proto/|web/|e2e/|deploy/local/|\.dockerignore$|Makefile$|\.github/workflows/e2e\.yml$|\.github/scripts/(e2e-no-retries\.sh|e2e-db-copy\.sh|install-browser\.sh|[^/]+\.mjs)$|\.github/actions/(build-e2e-images|e2e-database|start-e2e-stack|go-modules)/|\.node-version$)'
           ignore-md: "true"
 
       - name: Are the accessibility shards selected
@@ -202,9 +204,10 @@ jobs:
           artifact: e2e-images
           cache-write: "true"
 
-  # Migrates an empty CockroachDB once and backs it up (BACKUP to a folder, uploaded as an artifact), so the shards
-  # RESTORE it instead of each running every migration. It runs beside `image`, not inside it: `migrate` is built here
-  # from the same checkout, because the image's exists only after the image build, so neither job waits for the other.
+  # Gives the shards the migrated database as a backup (artifact e2e-database), so they RESTORE it instead of each running
+  # every migration (docs/ci.md, "The browser tests' database"). The action takes it from the copy main keeps in the
+  # Actions cache when the copy holds this checkout's migrations, adds the new migrations to an older copy, and makes it
+  # from an empty database otherwise. Only main's push and schedule save the copy.
   # One shard (the `fresh` one, plain 1/3) migrates from an empty database and does not need this job, so a broken
   # migration still fails e2e whatever happens here.
   database:
@@ -213,42 +216,20 @@ jobs:
     name: database (migrated once, backed up)
     runs-on: ubuntu-26.04
     timeout-minutes: 15
-    env:
-      # The files of every `docker compose` call of the job. compose.ci-db.yaml needs E2E_DB_DIR (set by the first step
-      # that starts CockroachDB), so a step that runs before it cannot use compose.
-      COMPOSE_FILE: deploy/local/compose.yaml:deploy/local/compose.ci.yaml:deploy/local/compose.ci-db.yaml
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Set up Go
-        uses: ./.github/actions/go-modules
-
-      - name: Build migrate
-        working-directory: backend
-        run: go build -o "$RUNNER_TEMP/migrate" ./cmd/migrate
-
-      - name: Start CockroachDB
-        run: |
-          # compose.ci-db.yaml mounts this folder into CockroachDB, for BACKUP.
-          echo "E2E_DB_DIR=$RUNNER_TEMP/database" >> "$GITHUB_ENV"
-          mkdir -p "$RUNNER_TEMP/database"
-          E2E_DB_DIR="$RUNNER_TEMP/database" docker compose up --detach --wait cockroach
-
-      - name: Migrate and back up
-        env:
-          DATABASE_URL: postgresql://root@127.0.0.1:26257/meurpg?sslmode=disable
-        run: |
-          "$RUNNER_TEMP/migrate" up
-          docker compose exec -T cockroach \
-            cockroach sql --insecure --host=localhost:26257 -e "BACKUP DATABASE meurpg INTO 'nodelocal://1/e2e'"
-          # CockroachDB runs as root: the runner needs to read the files to upload them.
-          sudo chown -R "$(id -u):$(id -g)" "$E2E_DB_DIR"
+      - name: Get the migrated database
+        id: copy
+        uses: ./.github/actions/e2e-database
+        with:
+          save: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule') }}
 
       - name: Show the database log
-        # E2E_DB_DIR exists once "Start CockroachDB" began: an earlier failure has no database to show.
+        # E2E_DB_DIR is set once the action began to start CockroachDB: an earlier failure has no database to show.
         if: ${{ failure() && env.E2E_DB_DIR != '' }}
         run: docker compose logs --no-color
 
@@ -256,7 +237,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: e2e-database
-          path: ${{ runner.temp }}/database
+          path: ${{ steps.copy.outputs.directory }}
           retention-days: 1
           if-no-files-found: error
 

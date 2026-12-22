@@ -1241,8 +1241,10 @@ type SceneActionView struct {
 	// attempt and spends no die, Help, maneuver or one-time effect; `spend_favor` is refused. False while a d20 of the
 	// character's save for this action waits for an answer: that d20 decides.
 	AutoFail bool `protobuf:"varint,11,opt,name=auto_fail,json=autoFail,proto3" json:"auto_fail,omitempty"`
-	// Why, when `auto_fail`: the condition's name in Portuguese ("Paralisado"), or "A 0 pontos de vida" for a character at 0. A
-	// condition of an effect the master hides reads "Outra fonte" to the player (RN-10). Empty otherwise.
+	// Why, when `auto_fail`: the first the character has of
+	// "Paralisado", "Atordoado", "Inconsciente", "Petrificado" and "A 0 pontos de vida" (no "Inconsciente" for 0 hit points alone).
+	// A player reads the first they may know, or "Outra fonte" when only an effect the master hides gives it (RN-10). Empty
+	// otherwise.
 	AutoFailReasonPt string `protobuf:"bytes,12,opt,name=auto_fail_reason_pt,json=autoFailReasonPt,proto3" json:"auto_fail_reason_pt,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
@@ -1401,7 +1403,7 @@ type SceneRoll struct {
 	// The Bardic Inspiration die the player added after the d20 (already in `roll`'s total).
 	BonusDice []*BonusDie `protobuf:"bytes,11,rep,name=bonus_dice,json=bonusDice,proto3" json:"bonus_dice,omitempty"`
 	// The character failed with no die (as SceneActionView.auto_fail): `roll` is unset and `passed`, when it is set, is
-	// false, even for a DC of 1. The master's roll for a player follows the same rule. The same readers as the roll.
+	// false, even for a DC of 1. The same readers as the roll.
 	AutoFailed bool `protobuf:"varint,12,opt,name=auto_failed,json=autoFailed,proto3" json:"auto_failed,omitempty"`
 	// Why, when `auto_failed`, in the words of SceneActionView.auto_fail_reason_pt. Empty otherwise.
 	AutoFailReasonPt string `protobuf:"bytes,13,opt,name=auto_fail_reason_pt,json=autoFailReasonPt,proto3" json:"auto_fail_reason_pt,omitempty"`

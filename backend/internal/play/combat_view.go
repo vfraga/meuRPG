@@ -17,6 +17,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/db"
+	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/cutting"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
@@ -84,6 +85,22 @@ func (v combatViewer) deathHiddenFrom(c playdb.Combatant) bool {
 // shownRecs writes a roll's circumstances as the viewer reads them.
 func (v combatViewer) shownRecs(recs []sourceRec, names func(string) string) []*playv1.AdvantageSource {
 	return shownRecs(recs, names, v.master)
+}
+
+// hidesSource says which sources of a roll of cs a viewer may not read the origin of. The master reads everything. Even the player
+// whose character the effect is on reads "Outra fonte" on the roll: what it is stays the master's (the card of their own character
+// is another matter).
+func (v combatViewer) hidesSource(states map[string][]playdb.CombatantState, cs ...playdb.Combatant) func(combat.Source) bool {
+	if v.master {
+		return nil
+	}
+	var conds []string
+	unread := false
+	for _, c := range cs {
+		conds = append(conds, hiddenConditionsOf(states, c)...)
+		unread = unread || hasUnreadEffect(states, c, v)
+	}
+	return advantage.HideFor(conds, unread)
 }
 
 // hiddenFrom is deathHiddenFrom for an event that was stamped when it was written:
