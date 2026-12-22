@@ -1,7 +1,7 @@
 """The medians of a play-cost run. Usage: play-cost-summary.py <folder of result-<variant>-<group>-<repeat> folders>
 
 A timed unit is a parallel subtest, or a top-level test without one. "summed" adds the units' Elapsed (it leaves out
-the waiting of t.Parallel); "package" is the test binary's Elapsed; "step" is the go test command, compile included.
+the waiting of t.Parallel and the units that waited for the database template); "package" is the test binary's Elapsed; "step" is the go test command, compile included.
 "world" is the time inside the outermost builders; "before" is, per unit, the larger of that and the time from the
 first builder's start to the first combat start. Both shares are over the units that built a world.
 """
@@ -16,6 +16,7 @@ import sys
 
 FROZEN = ["TestRollDamageIsFrozen", "TestCastSpellIsFrozen", "TestActionsRestIsFrozen", "TestTakeActionIsFrozen",
           "TestTurnOptionsAreFrozen", "TestRollAttackIsFrozen", "TestCastEndProtoIsFrozen"]
+TEMPLATE_WAIT = 30  # seconds: no builder comes near it once the template exists
 COST = re.compile(r"PLAYCOST (world|fight) (\S+) (\d+)")
 
 
@@ -69,11 +70,17 @@ def read(folder):
         return (len(names), total, 100 * sum(built[u] for u in names) / total,
                 100 * sum(max(built[u], fought.get(u, 0)) for u in names) / total)
 
+    # The first test binary to need a database migrates the template (about two minutes on CockroachDB) while the first
+    # tests wait inside their builder: once per job, not a cost of building a table, so those units are left out.
+    waited = [u for u in built if built[u] > TEMPLATE_WAIT]
+    template = max((built[u] for u in waited), default=0)
+    for u in waited:
+        del units[u], built[u]
     by_frozen = {f: shares([u for u in built if u.split("/")[0] == f]) for f in FROZEN}
     step = os.path.join(folder, "step-seconds")
     return {
         "package": package, "summed": sum(units.values()), "step": int(open(step).read()), "failed": failed,
-        "units": len(units), "orphan": orphan,
+        "units": len(units), "waited": len(waited), "template": template, "orphan": orphan,
         "nproc": open(os.path.join(folder, "nproc")).read().strip(),
         "all": shares(list(built)),
         "fights": shares([u for u in built if u in fought and u.split("/")[0] not in FROZEN]),
@@ -98,7 +105,7 @@ for folder in sorted(glob.glob(os.path.join(sys.argv[1], "result-*"))):
     r = read(folder)
     runs[name.group(1), name.group(2)].append(r)
     print(f"job {os.path.basename(folder)}: package {r['package']} s, summed {r['summed']:.0f} s, step {r['step']} s, "
-          f"units {r['units']}, failed {r['failed']}, world outside units {r['orphan']:.1f} s, nproc {r['nproc']}")
+          f"units {r['units']}, left out {r['waited']} that waited {r['template']:.0f} s for the template, failed {r['failed']}, world outside units {r['orphan']:.1f} s, nproc {r['nproc']}")
 
 print("\n## Times, seconds (median [min..max])")
 for key in sorted(runs):
