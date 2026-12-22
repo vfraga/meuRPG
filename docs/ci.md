@@ -92,7 +92,7 @@ done
 
 Pin tests from the heaviest part to the lightest, the largest that does not overshoot first, until the heaviest is within about a tenth of the mean.
 A test with parallel subtests reports no time of its own: count the whole part that holds it alone (the package line of its JSON).
-Use more than one night when they disagree: the runners differ in speed.
+Average the runs of several nights: in one night, the runners' speed moves a part as much as its tests do.
 
 The tests of a split package are independent (each builds its own world, or reads nothing but its own input), so any split of them is sound.
 A group reads those tests from the `func` lines of the package's `_test.go` files, so it needs no compile to get its `-run`.

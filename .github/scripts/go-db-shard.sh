@@ -111,28 +111,26 @@ pinned_tests() {
   case "$1" in
     play) printf '%s\n' "TestRollDamageIsFrozen 13" "TestRollAttackIsFrozen 13" "TestActionsRestIsFrozen 13" "TestCastSpellIsFrozen 14" "TestTurnOptionsAreFrozen 14" "TestTakeActionIsFrozen 14" "TestCastEndProtoIsFrozen 14" ;;
     leak) printf '%s\n' \
-      "TestAnXPAwardMovesAThirdPlayersNumberOnceWhoeverItGoesTo 1" \
-      "TestTheTargetsOfAHeldSpellAreTheOwnersAndTheMasters 1" \
-      "TestAnArchivedOrSwitchedOffCreatureOfASpellIsNotOfferedToThePlayer 1" \
-      "TestAGearChangeMovesAThirdPlayersNumberOnceWhoseGearItIs 1" \
-      "TestFavorPassAndRefundReachOnlyWhoTheyAreFor 1" \
+      "TestTheControllerOfACreatureReadsItsLimitsAndNoOtherPlayerDoes 1" \
+      "TestACreatureGrappleShowsThePlayersNeitherTheEscapeDCNorTheStatBlock 1" \
+      "TestTurnUndeadStoredWithoutRecordsListsWhatItsMarkSays 1" \
+      "TestAHitEffectOfAPublicSpellKeepsItsNumbersFromThePlayers 1" \
       "TestTheMastersAnswerToAHeldCastReadsTheSameToThePlayersWhateverItWas 2" \
-      "TestAnEffectLineOfTargetsAReaderMayNotReadIsNeitherHeardNorCounted 2" \
       "TestAMountsDismountNeverNamesAHiddenCreature 2" \
-      "TestAPassedAndAResistedSaveReadTheSameToThePlayers 2" \
-      "TestAPlayersSinceSeqAnswerIgnoresWhatTheyCannotSee 2" \
-      "TestTheConcentrationAReadiedSpellEndedIsTheOwnersAndTheMasters 2" \
-      "TestAHitEffectOfAPublicSpellKeepsItsNumbersFromThePlayers 2" \
+      "TestATableCreatureInTheCombatShowsThePlayersNoStatBlock 2" \
+      "TestTheTargetsOfAHeldSpellAreTheOwnersAndTheMasters 2" \
+      "TestAnEffectTheMasterHidesReachesNoPlayer 2" \
       "TestAHiddenWriteMovesThePlayersNumberAndNothingElse 4" \
-      "TestAHeldSearchMovesAThirdPlayersNumberLikeOneThatIsNot 5" \
-      "TestATableCreatureInTheCombatShowsThePlayersNoStatBlock 5" \
       "TestHeldRollsReachOnlyWhoMayReadThem 5" \
-      "TestTheControllerOfACreatureReadsItsLimitsAndNoOtherPlayerDoes 7" \
-      "TestACreatureGrappleShowsThePlayersNeitherTheEscapeDCNorTheStatBlock 7" \
-      "TestTurnUndeadStoredWithoutRecordsListsWhatItsMarkSays 7" \
-      "TestAZonesLegendaryResistanceIsTheMastersAlone 7" \
-      "TestAChoiceIsCompleteWithAsManyPicksAsAPlayerMayMakeToday 7" \
-      "TestRN10_AnImageLeftAgainKeepsTheWidestAudience 7" ;;
+      "TestFavorPassAndRefundReachOnlyWhoTheyAreFor 5" \
+      "TestAHiddenNPCsReadiedActionIsTheMastersAlone 5" \
+      "TestAGearChangeMovesAThirdPlayersNumberOnceWhoseGearItIs 6" \
+      "TestAZonesLegendaryResistanceIsTheMastersAlone 6" \
+      "TestAPlayersSinceSeqAnswerIgnoresWhatTheyCannotSee 6" \
+      "TestAHeldSearchMovesAThirdPlayersNumberLikeOneThatIsNot 7" \
+      "TestAnEffectLineOfTargetsAReaderMayNotReadIsNeitherHeardNorCounted 7" \
+      "TestAPassedAndAResistedSaveReadTheSameToThePlayers 7" \
+      "TestAChoiceIsCompleteWithAsManyPicksAsAPlayerMayMakeToday 7" ;;
     migrations) echo "TestMigrationsUpDownUp 1" ;;
     *) ;;
   esac
