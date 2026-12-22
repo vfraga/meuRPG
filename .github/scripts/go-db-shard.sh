@@ -10,6 +10,9 @@
 #                                 `go list ./...` (nothing skipped, nothing
 #                                 twice) and the parts of each split package
 #                                 together are exactly that package's tests
+#   go-db-shard.sh --check-matrix [workflow...]
+#                                 fail unless the `group: [...]` lines of each workflow (backend.yml and nightly-hunt.yml
+#                                 by default) name every group exactly once. --check runs it.
 #   go-db-shard.sh --verify-scan  fail unless the tests read from each split
 #                                 package's source are exactly the tests
 #                                 `go test -list` prints (compiles the test
@@ -25,8 +28,8 @@
 # The play package is split by test: play-1 to play-14,
 # each with `-run '^(TestA|TestB)$'`; play-13 and play-14 hold the pinned heavy
 # tests and the others the tests whose name hashes (cksum) to them. The leaktest package is split the same way, in
-# leak-1 to leak-8: every test builds its own world, so no test needs another
-# to run first. The rules package (pure, CPU-bound under -race and coverage)
+# leak-1 to leak-8, except that its pinned tests even the parts' times and share them with hashed tests: every test
+# builds its own world, so no test needs another to run first. The rules package (pure, CPU-bound under -race and coverage)
 # is split in rules-1 to rules-3: whole, it reached the 25-minute -timeout. The
 # migrations package is split in migrations-1 to migrations-3: every test
 # migrates its own fresh database, and whole it neared the -timeout too. A
@@ -101,25 +104,54 @@ split_tests_compiled() {
 }
 
 # The tests of a split package that are pinned to a part: "<test> <part>" lines. A pinned part runs its pinned tests and no hashed
-# one, and may hold several. Pin a test that takes over about a sixth of the 25-minute -timeout on CockroachDB (hashed with the
+# one (leaktest's pins aside, see reserves_pinned_parts), and may hold several. Pin a test that takes over about a sixth of the 25-minute -timeout on CockroachDB (hashed with the
 # package's other tests, two or three such tests can meet in one part and fill its budget); any other test is hashed over the parts
 # that are not pinned. A test's time is in the nightly hunt's JSON (docs/ci.md, "Backend").
 pinned_tests() {
   case "$1" in
     play) printf '%s\n' "TestRollDamageIsFrozen 13" "TestRollAttackIsFrozen 13" "TestActionsRestIsFrozen 13" "TestCastSpellIsFrozen 14" "TestTurnOptionsAreFrozen 14" "TestTakeActionIsFrozen 14" "TestCastEndProtoIsFrozen 14" ;;
-    leak) echo "TestAHiddenWriteMovesThePlayersNumberAndNothingElse 4" ;;
+    leak) printf '%s\n' \
+      "TestAnXPAwardMovesAThirdPlayersNumberOnceWhoeverItGoesTo 1" \
+      "TestTheTargetsOfAHeldSpellAreTheOwnersAndTheMasters 1" \
+      "TestAnArchivedOrSwitchedOffCreatureOfASpellIsNotOfferedToThePlayer 1" \
+      "TestAGearChangeMovesAThirdPlayersNumberOnceWhoseGearItIs 1" \
+      "TestFavorPassAndRefundReachOnlyWhoTheyAreFor 1" \
+      "TestTheMastersAnswerToAHeldCastReadsTheSameToThePlayersWhateverItWas 2" \
+      "TestAnEffectLineOfTargetsAReaderMayNotReadIsNeitherHeardNorCounted 2" \
+      "TestAMountsDismountNeverNamesAHiddenCreature 2" \
+      "TestAPassedAndAResistedSaveReadTheSameToThePlayers 2" \
+      "TestAPlayersSinceSeqAnswerIgnoresWhatTheyCannotSee 2" \
+      "TestTheConcentrationAReadiedSpellEndedIsTheOwnersAndTheMasters 2" \
+      "TestAHitEffectOfAPublicSpellKeepsItsNumbersFromThePlayers 2" \
+      "TestAHiddenWriteMovesThePlayersNumberAndNothingElse 4" \
+      "TestAHeldSearchMovesAThirdPlayersNumberLikeOneThatIsNot 5" \
+      "TestATableCreatureInTheCombatShowsThePlayersNoStatBlock 5" \
+      "TestHeldRollsReachOnlyWhoMayReadThem 5" \
+      "TestTheControllerOfACreatureReadsItsLimitsAndNoOtherPlayerDoes 7" \
+      "TestACreatureGrappleShowsThePlayersNeitherTheEscapeDCNorTheStatBlock 7" \
+      "TestTurnUndeadStoredWithoutRecordsListsWhatItsMarkSays 7" \
+      "TestAZonesLegendaryResistanceIsTheMastersAlone 7" \
+      "TestAChoiceIsCompleteWithAsManyPicksAsAPlayerMayMakeToday 7" \
+      "TestRN10_AnImageLeftAgainKeepsTheWidestAudience 7" ;;
     migrations) echo "TestMigrationsUpDownUp 1" ;;
     *) ;;
   esac
 }
 
-# The parts of package $1 that no test is pinned to, one number per line: the tests that are not pinned are hashed over these.
+# Whether a part of package $1 that holds a pinned test runs its pinned tests only. leaktest's pins do not reserve a part:
+# they move tests from the heavy parts to the light ones, and every part also takes its share of the hashed tests.
+reserves_pinned_parts() { [ "$1" != leak ]; }
+
+# The parts of package $1 that tests are hashed over (those no test is pinned to, or all of them when
+# pins reserve none), one number per line.
 hashed_parts() {
   local prefix=$1 n pname ppart
   local -A taken=()
-  while read -r pname ppart; do
-    if [ -n "$pname" ]; then taken[$ppart]=1; fi
-  done < <(pinned_tests "$prefix")
+  if reserves_pinned_parts "$prefix"; then
+    while read -r pname ppart; do
+      if [ -n "$pname" ]; then taken[$ppart]=1; fi
+    done < <(pinned_tests "$prefix")
+  fi
   for n in $(seq 1 "$(split_parts "$prefix")"); do
     if [ -z "${taken[$n]:-}" ]; then echo "$n"; fi
   done
@@ -160,6 +192,44 @@ run_regex() {
   echo "^($tests)\$"
 }
 
+# Every group there is, sorted.
+all_groups() {
+  local prefix g
+  {
+    for prefix in $split_prefixes; do
+      seq -f "$prefix-%g" 1 "$(split_parts "$prefix")"
+    done
+    for g in $named_groups; do
+      case "$g" in *-1) ;; *) echo "$g" ;; esac
+    done
+    echo rest
+  } | sort
+}
+
+# A group in none of a workflow's matrices runs nowhere, and one in two runs twice: each workflow of "$@" must name every
+# group exactly once across its `group: [...]` lines.
+check_matrix() {
+  local workflow listed
+  for workflow in "$@"; do
+    listed=$(sed -nE 's/^ +group: \[(.*)\]$/\1/p' "$workflow" | tr ',' '\n' | tr -d ' ' | sort)
+    if [ "$listed" != "$(all_groups)" ]; then
+      echo "::error::the go-db matrices of ${workflow##*/} do not name every group exactly once (<: missing, >: unknown or repeated):" >&2
+      diff <(all_groups) <(echo "$listed") >&2 || true
+      return 1
+    fi
+  done
+}
+
+workflows_dir=$(cd "$(dirname "$0")/../workflows" && pwd)
+
+if [ "${1:-}" = "--check-matrix" ]; then
+  shift
+  if [ "$#" -eq 0 ]; then set -- "$workflows_dir/backend.yml" "$workflows_dir/nightly-hunt.yml"; fi
+  check_matrix "$@"
+  echo "OK: every group is named exactly once in the matrices of: ${*##*/}."
+  exit 0
+fi
+
 if [ "${1:-}" = "--run" ]; then
   group=${2:?usage: go-db-shard.sh --run <group>}
   case "$group" in
@@ -190,6 +260,7 @@ if [ "${1:-}" = "--verify-scan" ]; then
 fi
 
 if [ "${1:-}" = "--check" ]; then
+  check_matrix "$workflows_dir/backend.yml" "$workflows_dir/nightly-hunt.yml"
   all=$(all_packages)
   named=$(named_packages)
   # A named package that no longer exists (renamed, deleted) would silently
@@ -271,7 +342,7 @@ if [ "${1:-}" = "--check" ]; then
   exit 0
 fi
 
-group=${1:?usage: go-db-shard.sh <group>|--run <group>|--check|--verify-scan}
+group=${1:?usage: go-db-shard.sh <group>|--run <group>|--check|--check-matrix|--verify-scan}
 if [ "$group" = rest ]; then
   comm -23 <(all_packages) <(named_packages)
 else

@@ -6,7 +6,8 @@
 # With `chromium: "false"` the action installs no Chromium.
 # With `browser-cache` Chromium and its system packages come from a cache that only `main` writes (docs/ci.md, "Browsers
 # from a cache").
-# With `database-artifact` it restores the migrated database instead of migrating.
+# With `database-artifact` it restores the migrated database instead of migrating, and migrates when the backup does not
+# restore.
 # The action names the compose files once (the outputs `compose-file` and `database-dir`): a later step that runs
 # `docker compose` takes them as COMPOSE_FILE and E2E_DB_DIR, so it uses the files the stack started with, and none of
 # them can recreate CockroachDB without the restored folder.
@@ -86,8 +87,12 @@ runs:
             # The migrated database replaces the empty one CockroachDB creates on its first boot; `migrate` then finds
             # every migration applied and changes nothing.
             docker compose up --no-build --detach --wait cockroach
-            docker compose exec -T cockroach cockroach sql --insecure --host=localhost:26257 \
-              -e "DROP DATABASE IF EXISTS meurpg CASCADE" -e "RESTORE DATABASE meurpg FROM LATEST IN 'nodelocal://1/e2e'"
+            # A copy that does not restore is left: `migrate` then fills the empty database.
+            sql() { docker compose exec -T cockroach cockroach sql --insecure --host=localhost:26257 "$@"; }
+            if ! sql -e "DROP DATABASE IF EXISTS meurpg CASCADE" -e "RESTORE DATABASE meurpg FROM LATEST IN 'nodelocal://1/e2e'"; then
+              echo "::warning::the backup of the migrated database does not restore: this stack migrates from an empty database"
+              sql -e "DROP DATABASE IF EXISTS meurpg CASCADE" -e "CREATE DATABASE meurpg"
+            fi
           fi
           docker compose up --no-build --detach
         ) >"$STACK_DIR/log" 2>&1
