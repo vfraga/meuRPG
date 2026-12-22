@@ -98,7 +98,7 @@ jobs:
           .github/scripts/proof-db-dump.sh meurpg_check > copy.txt
           .github/scripts/proof-db-dump.sh from_nothing > nothing.txt
           wc -l copy.txt nothing.txt
-          grep -c '^CREATE TABLE' copy.txt
+          grep -c 'CREATE TABLE' copy.txt
           awk '/^== ROWS/{t=$3; next} t{n[t]++} END{for(k in n) if(n[k]>1) print k, n[k]-1 " rows"}' copy.txt
           diff -u nothing.txt copy.txt && echo "EQUAL: schema and rows"
 
