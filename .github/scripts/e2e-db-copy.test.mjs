@@ -23,6 +23,7 @@ function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'e2e-db-copy-'));
   t.after(() => fs.rmSync(root, { recursive: true }));
   write(root, 'deploy/local/compose.ci.yaml', `services:\n  cockroach:\n    image: ${image}\n`);
+  for (const file of ['deploy/local/compose.yaml', 'deploy/local/compose.ci-db.yaml', '.github/actions/e2e-database/action.yml']) write(root, file, `# ${file}\n`);
   write(root, 'backend/go.mod', 'require github.com/pressly/goose/v3 v3.0.0\n');
   write(root, 'backend/cmd/migrate/main.go', 'package main\n');
   write(root, 'backend/migrations/migrations.go', 'package migrations\n');
@@ -52,6 +53,12 @@ const cases = [
   ['another CockroachDB version', ({ root }) => write(root, 'deploy/local/compose.ci.yaml', `    image: ${image.replace('v1.0.0', 'v1.0.1')}\n`), 'scratch', /another cockroach/],
   ['another goose', ({ root }) => write(root, 'backend/go.mod', 'require github.com/pressly/goose/v3 v3.1.0\n'), 'scratch', /another tool/],
   ['another migrate command', ({ root }) => write(root, 'backend/cmd/migrate/main.go', 'package main // other\n'), 'scratch', /another tool/],
+  ...['.github/actions/e2e-database/action.yml', 'deploy/local/compose.yaml', 'deploy/local/compose.ci.yaml', 'deploy/local/compose.ci-db.yaml'].map((file) => [
+    `a changed ${file}`,
+    ({ root }) => fs.appendFileSync(path.join(root, file), '# other\n'),
+    'scratch',
+    /another tool/,
+  ]),
   ['another database name', ({ copy }) => edit(copy, /^database meurpg$/m, 'database other'), 'scratch', /another database/],
   ['a damaged file', ({ copy }) => write(copy, 'backup/e2e/2026/data', 'row'), 'scratch', /damaged/],
   ['a missing file', ({ copy }) => fs.rmSync(path.join(copy, 'backup/e2e/LATEST')), 'scratch', /damaged/],
@@ -84,6 +91,29 @@ test('the id changes with the tool and with the migrations, each on its own', (t
   assert.notEqual(id()[1], migrations);
   write(root, 'backend/go.mod', 'require github.com/pressly/goose/v3 v3.1.0\n');
   assert.notEqual(id()[0], tool);
+});
+
+for (const [name, line] of [
+  ['quoted', `    image: "${image}"`],
+  ['followed by a comment', `    image: ${image} # pinned`],
+  ['without a digest', '    image: registry.example/cockroach:v1.0.0'],
+]) {
+  test(`an image line that is ${name} fails every command, with no output`, (t) => {
+    const made = fixture(t);
+    write(made.root, 'deploy/local/compose.ci.yaml', `services:\n  cockroach:\n${line}\n`);
+    const manifest = fs.readFileSync(path.join(made.copy, 'manifest'), 'utf8');
+    for (const args of [['id'], ['manifest', made.copy], ['check', made.copy], ['check', path.join(made.root, 'none')]]) {
+      const result = spawnSync('bash', [script, ...args], { env: { ...process.env, E2E_DB_COPY_ROOT: made.root }, encoding: 'utf8' });
+      assert.notEqual(result.status, 0, args[0]);
+      assert.equal(result.stdout, '', args[0]);
+      assert.match(result.stderr, /no one CockroachDB image pinned by digest/, args[0]);
+    }
+    assert.equal(fs.readFileSync(path.join(made.copy, 'manifest'), 'utf8'), manifest);
+  });
+}
+
+test('the real compose.ci.yaml has a line the script reads', () => {
+  execFileSync('bash', [script, 'id'], { encoding: 'utf8' });
 });
 
 const shard = path.join(scripts, 'go-db-shard.sh');

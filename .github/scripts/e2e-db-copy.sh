@@ -20,6 +20,8 @@ format=1
 hash_of() { sha256sum <"$1" | cut -d' ' -f1; }
 
 # The CockroachDB image of the CI stack, by digest: compose.ci.yaml is the one place the browser tests take it from.
+# The line is `image: <name>@sha256:<digest>` and nothing else (no quotes, no comment). Every command reads it first, in
+# the script's own shell, so a line it cannot read fails the command: a failure inside `echo "$(...)"` would be lost.
 cockroach_image() {
   local image
   image=$(sed -nE 's/^ +image: +([^ ]*cockroach[^ ]*@sha256:[0-9a-f]+) *$/\1/p' "$root/deploy/local/compose.ci.yaml")
@@ -30,13 +32,17 @@ cockroach_image() {
   echo "$image"
 }
 
-# What turns the migration files into a database: this script, the command that runs them, its Go code and goose.
+# What turns the migration files into a database: this script, the action that restores, migrates and backs up, the
+# compose files of its server, the command that runs the migrations, its Go code and goose.
 tool_hash() {
   local file
   {
-    cockroach_image
+    echo "$image"
     echo "$database $format"
     hash_of "$0"
+    for file in .github/actions/e2e-database/action.yml deploy/local/compose.yaml deploy/local/compose.ci.yaml deploy/local/compose.ci-db.yaml; do
+      echo "$file $(hash_of "$root/$file")"
+    done
     for file in "$root"/backend/cmd/migrate/*.go "$root"/backend/migrations/*.go; do
       case "$file" in *_test.go) ;; *) echo "${file##*/} $(hash_of "$file")" ;; esac
     done
@@ -70,7 +76,7 @@ write_manifest() {
   fi
   {
     echo "format $format"
-    echo "cockroach $(cockroach_image)"
+    echo "cockroach $image"
     echo "database $database"
     echo "tool $(tool_hash)"
     migrations | sed 's/^/migration /'
@@ -87,12 +93,12 @@ verdict() {
 
 check() {
   local dir=$1 manifest=$1/manifest kind want got cached current count new
-  if [ ! -f "$manifest" ]; then verdict scratch "there is no copy of main's"; return; fi
+  if [ ! -f "$manifest" ]; then verdict scratch "no copy yet: the normal case where main has saved none, as on a fork"; return; fi
   if [ "$(tail -n 1 "$manifest")" != end ]; then verdict scratch "the copy's manifest is half-written"; return; fi
   for kind in format cockroach database tool; do
     case "$kind" in
       format) want=$format ;;
-      cockroach) want=$(cockroach_image) ;;
+      cockroach) want=$image ;;
       database) want=$database ;;
       tool) want=$(tool_hash) ;;
     esac
@@ -121,6 +127,10 @@ check() {
     verdict older "the copy holds the first $count migrations; $new to run"
   fi
 }
+
+case "${1:-}" in
+  id | manifest | check) image=$(cockroach_image) ;;
+esac
 
 case "${1:-}" in
   id)

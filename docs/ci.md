@@ -80,18 +80,20 @@ jq -r 'select(.Action == "pass" and .Test and (.Test | contains("/") | not)) | "
 
 **Evening the shares of `leaktest`.**
 Its tests run one after another, so a part's time is the sum of its tests' times plus the compile.
-With the JSON of a nightly hunt in `times/` (`gh run download <run-id> -p 'nightly-go-json-leak-*' -D times`), this prints each part's test seconds, run from `backend/` (the hunt runs each test three times):
+With the JSON of a green nightly hunt in `times/` (`gh run download <run-id> -p 'nightly-go-json-leak-*' -D times`), this prints each part's test seconds, run from `backend/` (the hunt runs each test three times).
+A test's time is the clock between its `run` and `pass` events, not its `Elapsed`, which leaves out its parallel subtests; the tests of `leaktest` run one after another, so the clock is the test's own.
 
 ```sh
 cat ../times/*/*.json > /tmp/leak.json
 for n in $(seq 1 8); do
-  jq -rs --arg re "$(../.github/scripts/go-db-shard.sh --run "leak-$n")" \
-    '[.[] | select(.Action == "pass" and .Test and (.Test | test($re))) | .Elapsed] | add / 3' /tmp/leak.json
+  jq -rs --arg re "$(../.github/scripts/go-db-shard.sh --run "leak-$n")" '
+    def seconds: capture("^(?<s>[^.Z]+)(?<f>[.][0-9]+)?Z$") | (.s + "Z" | fromdate) + ("0" + (.f // "") | tonumber);
+    [.[] | select((.Action == "run" or .Action == "pass") and .Test and (.Test | test($re)))
+      | (.Time | seconds) * (if .Action == "run" then -1 else 1 end)] | add / 3' /tmp/leak.json
 done
 ```
 
 Pin tests from the heaviest part to the lightest, the largest that does not overshoot first, until the heaviest is within about a tenth of the mean.
-A test with parallel subtests reports no time of its own: count the whole part that holds it alone (the package line of its JSON).
 Average the runs of several nights: in one night, the runners' speed moves a part as much as its tests do.
 
 The tests of a split package are independent (each builds its own world, or reads nothing but its own input), so any split of them is sound.
@@ -340,7 +342,7 @@ The `e2e` workflow runs the Playwright suite against the local stack.
 
 The shards restore one backup of the migrated database instead of each running the migrations.
 The `database` job gets it through the action `.github/actions/e2e-database`, and `main` keeps a copy of it in the Actions cache.
-A copy is the backup (`BACKUP DATABASE`, seed rows included) and a manifest: the CockroachDB image, the database name, a hash of what runs the migrations, and the hash of every migration and every file of the backup.
+A copy is the backup (`BACKUP DATABASE`, seed rows included) and a manifest: the CockroachDB image, the database name, a hash of what makes the database, and the hash of every migration and every file of the backup.
 `.github/scripts/e2e-db-copy.sh check` compares it with the checkout, and the job takes one of three roads.
 It says which and why in a notice.
 
@@ -349,9 +351,12 @@ It says which and why in a notice.
 | `fits` | The copy holds exactly these migrations | Hands the copy over: no Go, no compile, no server |
 | `older` | Every migration of the copy is in the checkout, unchanged and before all the others | Restores the copy, runs the others, backs the database up |
 | `scratch` | No copy, or one that does not fit, is damaged or does not restore | Migrates an empty database and backs it up |
+| `older`, failed | The new migrations fail on the restored copy and pass on an empty database | **Fails** with "the new migrations work only on an empty database: production would fail": production runs them on top of what it has |
 
-A copy does not fit when a migration was changed, removed or renamed, when a new one sorts before one the copy holds, when the CockroachDB image, the database name or the hash of the tool differs (`cmd/migrate`, the Go code of `migrations`, goose and the script), or when a file of it is not the one the manifest names.
-No copy fails the job.
+A copy does not fit when a migration was changed, removed or renamed, when a new one sorts before one the copy holds, when the CockroachDB image, the database name or the hash of the tool differs (the script, the action, `compose.yaml`, `compose.ci.yaml`, `compose.ci-db.yaml`, `cmd/migrate`, the Go code of `migrations` and goose), or when a file of it is not the one the manifest names.
+A copy that cannot be used never fails the job: a failure of the `older` road is the migrations', not the copy's.
+A repository whose `main` has saved no copy, a fork included, has none: `scratch` is the normal road there.
+The image line of `compose.ci.yaml` is `image: <name>@sha256:<digest>` and nothing else; the script fails on any other form.
 A shard whose restore fails migrates from an empty database too, with a warning.
 
 Only `main`'s push and scheduled runs save the copy, after restoring the new backup once.

@@ -3,7 +3,8 @@
 #   fits     main's copy, from the Actions cache, holds these migrations: no Go, no compile, no server;
 #   older    main's copy holds the first of them: restore it, run the others, back it up;
 #   scratch  no copy to use: migrate an empty database, back it up.
-# A copy that does not restore sends the job down the third road; nothing about a copy fails it.
+# A copy that does not restore sends the job down the third road, with a warning. New migrations that fail on the older
+# copy but pass on an empty database fail the job: production runs them on top of what it has.
 # The cache is saved only when the caller says so (input `save`). Needs a checkout and Docker.
 name: The browser tests' database
 description: A backup of the migrated database, from main's copy when it fits, made otherwise.
@@ -99,9 +100,11 @@ runs:
             ROAD=scratch
             empty
           elif ! "$RUNNER_TEMP/migrate" up; then
-            echo "::warning::browser tests' database: scratch (the new migrations fail on top of the copy)"
-            ROAD=scratch
+            # The migrations or the copy? From an empty database: if that fails too, the step ends here with its error.
             empty
+            "$RUNNER_TEMP/migrate" up
+            echo "::error::the new migrations work only on an empty database: production would fail"
+            exit 1
           fi
         fi
         if [ "$ROAD" = scratch ]; then "$RUNNER_TEMP/migrate" up; fi
