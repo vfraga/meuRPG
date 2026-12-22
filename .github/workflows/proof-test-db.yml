@@ -271,4 +271,4 @@ jobs:
           docker compose logs --no-color migrate | grep 'up to date' | tee up.txt
           want=0
           if [ "$BACKUP" != e2e-database ]; then want="[1-9][0-9]*"; fi
-          grep -Eq "\"applied\":$want[,}]" up.txt
+          grep -Eq "\"applied\":${want}[,}]" up.txt
