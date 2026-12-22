@@ -1,5 +1,6 @@
-# A proof run of one branch, which never merges: what making the migrated test database costs one job, and what restoring
-# it costs another. The steps are those of the `go-db` jobs of backend.yml.
+# A proof run of one branch, which never merges: the three roads of .github/actions/e2e-database, what it refuses, the
+# copy with new migrations on top against a database migrated from nothing, and the stack's restore. Every cache key
+# starts with a prefix of this run.
 name: proof-test-db
 
 on:
@@ -10,81 +11,264 @@ permissions:
   contents: read
 
 env:
-  MEURPG_TEST_DATABASE_URL: postgresql://root@localhost:26257/defaultdb?sslmode=disable
-  MEURPG_REQUIRE_DB: "1"
+  PREFIX: proof-${{ github.run_id }}
+  COMPOSE: deploy/local/compose.yaml:deploy/local/compose.ci.yaml:deploy/local/compose.ci-db.yaml
 
 jobs:
-  maker:
-    name: make the database (run ${{ matrix.repeat }})
+  checks:
+    name: linters and script tests
     runs-on: ubuntu-26.04
-    timeout-minutes: 15
-    strategy:
-      matrix:
-        repeat: [1, 2, 3]
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
       - name: Set up Go
         uses: ./.github/actions/go-modules
-
-      - name: Pull the image
-        run: .github/scripts/database-image.sh pull cockroach "$RUNNER_TEMP/cockroach.tar.gz"
-
-      - name: Start CockroachDB
-        run: TEST_COCKROACH_IMAGE=meurpg-test-db:cockroach .github/scripts/start-cockroach.sh
-
-      - name: Compile the maker
-        working-directory: backend
-        run: go test -run '^$' ./internal/platform/dbtest
-
-      - name: Migrate the template and back it up
-        working-directory: backend
-        run: go test -count=1 -v -run '^TestBuildTemplateFindsTheMigratedTemplate$' ./internal/platform/dbtest
-
-      - name: Take the backup out of the container
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - name: actionlint and zizmor, the versions workflows-lint pins
         run: |
-          docker exec cockroach sh -c 'cd /cockroach-io && tar -cf - meurpg_tpl_*' > "$RUNNER_TEMP/template.tar"
-          ls -l "$RUNNER_TEMP/template.tar"
+          pin() { sed -nE "s/^  $1: \"?([^\"]+)\"?$/\1/p" .github/workflows/workflows-lint.yml; }
+          curl -fsSL -o /tmp/al.tgz "https://github.com/rhysd/actionlint/releases/download/v$(pin ACTIONLINT_VERSION)/actionlint_$(pin ACTIONLINT_VERSION)_linux_amd64.tar.gz"
+          echo "$(pin ACTIONLINT_SHA256)  /tmp/al.tgz" | sha256sum --check --strict
+          curl -fsSL -o /tmp/zz.tgz "https://github.com/zizmorcore/zizmor/releases/download/v$(pin ZIZMOR_VERSION)/zizmor-x86_64-unknown-linux-gnu.tar.gz"
+          echo "$(pin ZIZMOR_SHA256)  /tmp/zz.tgz" | sha256sum --check --strict
+          mkdir /tmp/tools && tar -xzf /tmp/al.tgz -C /tmp/tools actionlint && tar -xzf /tmp/zz.tgz -C /tmp/tools
+          /tmp/tools/actionlint -color
+          /tmp/tools/zizmor --offline .github
+      - name: Script tests
+        run: |
+          (cd e2e/lint && npm ci --ignore-scripts)
+          node --test .github/scripts/*.test.mjs
+      - name: The go-db groups
+        working-directory: backend
+        run: ../.github/scripts/go-db-shard.sh --check
 
-      - name: Hand it over
-        if: ${{ matrix.repeat == 1 }}
+  seed:
+    name: road scratch (main's copy, three migrations behind)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Leave out the last three migrations
+        run: find backend/migrations -name '*.sql' | sort | tail -n 3 | xargs rm -v
+      - name: Get the database
+        id: copy
+        uses: ./.github/actions/e2e-database
+        with:
+          save: "true"
+          cache-prefix: ${{ env.PREFIX }}
+      - name: It was made from nothing
+        env:
+          ROAD: ${{ steps.copy.outputs.road }}
+        run: test "$ROAD" = scratch
+
+  older:
+    name: road older, and equal to a database from nothing
+    needs: seed
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Get the database
+        id: copy
+        uses: ./.github/actions/e2e-database
+        with:
+          save: "true"
+          cache-prefix: ${{ env.PREFIX }}
+      - name: It restored the older copy
+        env:
+          ROAD: ${{ steps.copy.outputs.road }}
+        run: test "$ROAD" = older
+      - name: Migrate a database from nothing and compare
+        # meurpg_check is the RESTORE of the new backup the action just made: what a shard gets.
+        run: |
+          docker compose exec -T cockroach cockroach sql --insecure --host=localhost:26257 -e "CREATE DATABASE from_nothing"
+          DATABASE_URL="postgresql://root@127.0.0.1:26257/from_nothing?sslmode=disable" "$RUNNER_TEMP/migrate" up >/dev/null
+          .github/scripts/proof-db-dump.sh meurpg_check > copy.txt
+          .github/scripts/proof-db-dump.sh from_nothing > nothing.txt
+          wc -l copy.txt nothing.txt
+          grep -c '^CREATE TABLE' copy.txt
+          awk '/^== ROWS/{t=$3; next} t{n[t]++} END{for(k in n) if(n[k]>1) print k, n[k]-1 " rows"}' copy.txt
+          diff -u nothing.txt copy.txt && echo "EQUAL: schema and rows"
+
+  fits:
+    name: road fits
+    needs: older
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Get the database
+        id: copy
+        uses: ./.github/actions/e2e-database
+        with:
+          cache-prefix: ${{ env.PREFIX }}
+      - name: No Go, no server
+        env:
+          ROAD: ${{ steps.copy.outputs.road }}
+        run: |
+          test "$ROAD" = fits
+          test -z "$(docker ps --all --quiet)"
+          test ! -e "$RUNNER_TEMP/migrate"
+      - name: Upload it, as e2e.yml does
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: test-template
-          path: ${{ runner.temp }}/template.tar
+          name: e2e-database
+          path: ${{ steps.copy.outputs.directory }}
           retention-days: 1
           if-no-files-found: error
 
-  restore:
-    name: restore it (run ${{ matrix.repeat }})
-    needs: maker
+  refusals:
+    name: refusals on the real copy
+    needs: older
     runs-on: ubuntu-26.04
     timeout-minutes: 10
-    strategy:
-      matrix:
-        repeat: [1, 2, 3]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      - name: Download the backup
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - name: Take the copy from the cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          name: test-template
-          path: ${{ runner.temp }}/template
-
-      - name: Start CockroachDB and restore
+          path: ${{ runner.temp }}/database-copy
+          key: ${{ env.PREFIX }}-none
+          restore-keys: ${{ env.PREFIX }}-
+          fail-on-cache-miss: true
+      - name: Each change must send the checkout down the third road
         run: |
-          .github/scripts/start-cockroach.sh
-          docker exec -i cockroach sh -c 'mkdir -p /cockroach-io/seed && tar -C /cockroach-io/seed -xf -' < "$RUNNER_TEMP/template/template.tar"
-          name=$(tar -tf "$RUNNER_TEMP/template/template.tar" | head -1 | cut -d/ -f1)
-          sql() { docker exec cockroach cockroach sql --insecure --host=localhost:26257 -e "$1"; }
-          echo "restore"; time sql "RESTORE DATABASE $name FROM LATEST IN 'nodelocal://1/seed/$name'"
-          echo "backup"; time sql "BACKUP DATABASE $name INTO 'nodelocal://1/$name'"
-          echo "copy"; time sql "RESTORE DATABASE $name FROM LATEST IN 'nodelocal://1/$name' WITH new_db_name = 'copy_one'"
-          docker stats --no-stream cockroach
+          copy=$RUNNER_TEMP/database-copy
+          refuse() {
+            local name=$1 verdict
+            verdict=$(.github/scripts/e2e-db-copy.sh check "$2")
+            echo "$name: $(tr '\n' ' ' <<<"$verdict")"
+            grep -qx 'road=scratch' <<<"$verdict"
+            git checkout -q -- backend deploy
+            git clean -qfd backend
+          }
+          .github/scripts/e2e-db-copy.sh check "$copy"
+          first=$(find backend/migrations -name '*.sql' | sort | sed -n 5p)
+          echo "-- changed" >>"$first"
+          refuse "changed migration" "$copy"
+          echo "-- +goose Up" >backend/migrations/00118_in_the_middle.sql
+          refuse "new migration in the middle" "$copy"
+          sed -i -E 's/(cockroach:v[0-9.]+@sha256:)[0-9a-f]{8}/\100000000/' deploy/local/compose.ci.yaml
+          refuse "another CockroachDB" "$copy"
+          cp -R "$copy" "$RUNNER_TEMP/damaged"
+          file=$(find "$RUNNER_TEMP/damaged/backup" -type f -name '*.sst' | head -n 1)
+          truncate -s -1 "$file"
+          refuse "damaged file" "$RUNNER_TEMP/damaged"
+          cp -R "$copy" "$RUNNER_TEMP/half"
+          truncate -s 1000 "$RUNNER_TEMP/half/manifest"
+          refuse "half-written manifest" "$RUNNER_TEMP/half"
+
+  unrestorable:
+    name: a copy that fits on paper and does not restore
+    needs: fits
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Take the copy from the cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/database-copy
+          key: ${{ env.PREFIX }}-none
+          restore-keys: ${{ env.PREFIX }}-
+          fail-on-cache-miss: true
+      - name: Delete its data and write a manifest that matches what is left
+        id: broken
+        run: |
+          find "$RUNNER_TEMP/database-copy/backup" -type f -name '*.sst' -print -delete
+          last=$(find backend/migrations -name '*.sql' | sort | tail -n 1)
+          mv "$last" "$RUNNER_TEMP/last.sql"
+          .github/scripts/e2e-db-copy.sh manifest "$RUNNER_TEMP/database-copy"
+          mv "$RUNNER_TEMP/last.sql" "$last"
+          .github/scripts/e2e-db-copy.sh check "$RUNNER_TEMP/database-copy"
+          tool=$(.github/scripts/e2e-db-copy.sh id | sed -n 's/^tool=//p')
+          echo "key=$PREFIX-broken-$tool-1-1" >>"$GITHUB_OUTPUT"
+      - name: Keep it under a prefix of its own
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/database-copy
+          key: ${{ steps.broken.outputs.key }}
+      - name: Upload the broken backup, for the stack
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-database-broken
+          path: ${{ runner.temp }}/database-copy/backup
+          retention-days: 1
+      - name: Forget the local one
+        run: rm -rf "$RUNNER_TEMP/database-copy"
+      - name: Get the database
+        id: copy
+        uses: ./.github/actions/e2e-database
+        with:
+          cache-prefix: ${{ env.PREFIX }}-broken
+      - name: It went on to migrate from nothing
+        env:
+          ROAD: ${{ steps.copy.outputs.road }}
+        run: test "$ROAD" = scratch
+
+  images:
+    name: images
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and upload the images
+        uses: ./.github/actions/build-e2e-images
+        with:
+          artifact: e2e-images
+
+  stack:
+    name: the stack restores ${{ matrix.backup }}
+    needs: [images, fits, unrestorable]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        backup: [e2e-database, e2e-database-broken]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Start the local stack
+        id: stack
+        uses: ./.github/actions/start-e2e-stack
+        with:
+          artifact: e2e-images
+          database-artifact: ${{ matrix.backup }}
+          chromium: "false"
+      - name: What migrate found
+        env:
+          COMPOSE_FILE: ${{ steps.stack.outputs.compose-file }}
+          E2E_DB_DIR: ${{ steps.stack.outputs.database-dir }}
+          BACKUP: ${{ matrix.backup }}
+        run: |
+          docker compose logs --no-color migrate | grep 'up to date' | tee up.txt
+          want=0
+          if [ "$BACKUP" != e2e-database ]; then want="[1-9][0-9]*"; fi
+          grep -Eq "\"applied\":$want[,}]" up.txt
