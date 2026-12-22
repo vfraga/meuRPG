@@ -258,6 +258,11 @@ func (w *world) hurtToren(toren, bandit *playv1.Combatant) {
 
 // banditHitsToren has the bandit hit Toren and the master apply the amount of damage.
 func (w *world) banditHitsToren(toren, bandit *playv1.Combatant, amount int32) {
+	w.applyBlow(w.banditsBlow(toren, bandit), amount)
+}
+
+// banditsBlow has the bandit hit Toren and roll the damage, which waits for the master: it returns the pending damage.
+func (w *world) banditsBlow(toren, bandit *playv1.Combatant) string {
 	ctx := w.t.Context()
 	m := w.master
 	opts := must(m.combat.GetTurnOptions(ctx, rq(&playv1.GetTurnOptionsRequest{CampaignId: w.campaign, EncounterId: w.encounter.GetId(), CombatantId: bandit.GetId()})))
@@ -279,8 +284,14 @@ func (w *world) banditHitsToren(toren, bandit *playv1.Combatant, amount int32) {
 		w.t.Fatalf("the bandit's attack = %v, want a hit", hit.GetRoll())
 	}
 	must(m.combat.RollDamage(ctx, rq(&playv1.RollDamageRequest{CampaignId: w.campaign, EncounterId: w.encounter.GetId(), PendingDamageId: hit.GetPendingDamage().GetId(), IdempotencyKey: newKey(), Roll: &playv1.RollDamageRequest_RollInApp{RollInApp: true}})))
-	must(m.combat.ApplyPendingDamage(ctx, rq(&playv1.ApplyPendingDamageRequest{
-		CampaignId: w.campaign, EncounterId: w.encounter.GetId(), PendingDamageId: hit.GetPendingDamage().GetId(), IdempotencyKey: newKey(), Amount: proto.Int32(amount),
+	return hit.GetPendingDamage().GetId()
+}
+
+// applyBlow is the master's apply of a pending damage with the amount.
+func (w *world) applyBlow(id string, amount int32) {
+	w.t.Helper()
+	must(w.master.combat.ApplyPendingDamage(w.t.Context(), rq(&playv1.ApplyPendingDamageRequest{
+		CampaignId: w.campaign, EncounterId: w.encounter.GetId(), PendingDamageId: id, IdempotencyKey: newKey(), Amount: proto.Int32(amount),
 	})))
 }
 

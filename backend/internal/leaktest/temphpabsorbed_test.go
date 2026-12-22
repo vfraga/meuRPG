@@ -11,15 +11,16 @@ import (
 // How much of a blow the temporary hit points of a character at 0 took is the master's and its own player's: another player reads
 // the line with the field empty, and the table screen reads nothing of it.
 func TestWhatTemporaryHitPointsTookIsTheOwnersAndTheMasters(t *testing.T) {
-	const temp, blow = 4327, 4331
+	const temp, blow = 817, 821
 	w := newWorld(t)
 	w.withoutFog()
 	toren, bandit := w.banditsTurn()
+	hit := w.banditsBlow(toren, bandit) // while he stands: one d20
 	must(w.master.play.AdjustCharacterVitals(t.Context(), rq(&playv1.AdjustCharacterVitalsRequest{
 		CampaignId: w.campaign, CharacterId: w.toren.GetId(), IdempotencyKey: newKey(), ExpectedRevision: w.master.revisionOf(w, w.toren.GetId()),
 		HitPointsCurrent: proto.Int32(0), HitPointsTemporary: proto.Int32(temp),
 	})))
-	w.banditHitsToren(toren, bandit, blow)
+	w.applyBlow(hit, blow)
 
 	for p, want := range map[*person]int32{w.master: temp, w.caio: temp, w.ana: 0} {
 		line := w.appliedTo(p, toren)
