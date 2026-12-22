@@ -297,16 +297,21 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: The action and the script as they were before the fix
-        if: matrix.code == 'before'
-        run: git checkout -q 616aa9ea5 -- .github/actions/e2e-database .github/scripts/e2e-db-copy.sh
+      # The older job's copy, not the broken one: its key holds the tool of the head.
+      - name: The head's tool
+        id: head
+        run: |
+          echo "tool=$(.github/scripts/e2e-db-copy.sh id | sed -n 's/^tool=//p')" >>"$GITHUB_OUTPUT"
       - name: Take the copy from the cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/database-copy
           key: ${{ env.PREFIX }}-none
-          restore-keys: ${{ env.PREFIX }}-
+          restore-keys: ${{ env.PREFIX }}-${{ steps.head.outputs.tool }}-
           fail-on-cache-miss: true
+      - name: The action and the script as they were before the fix
+        if: matrix.code == 'before'
+        run: git checkout -q 616aa9ea5 -- .github/actions/e2e-database .github/scripts/e2e-db-copy.sh
       - name: Put in the copy a table that no migration of it made
         id: made
         run: |
