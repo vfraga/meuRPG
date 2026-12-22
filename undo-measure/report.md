@@ -159,7 +159,7 @@ No read of the master or of a player differs because of these, except where the 
 | The refund question of a roll, kept as answered | 7 | 0 | The Inspiration is back, so there is nothing to return; the master's question is closed, as `favor.md` describes. |
 | The mark of a table feature used in an earlier turn is gone | 1 | 0 | The mark counts for its own turn only, and that turn is over. |
 | The roll that waited for a die or an answer (Bardic Inspiration, a new roll, Protection, Legendary Resistance) does not wait again | 25 | 3 | Here people do see a difference: the question is gone. The undo goes back past it, to before the roll was made, with the uses given back. The table was in that state, so it is no cause. The lines left are cause 13. |
-| Times only: when a hiding began (6 and 30), when a canceled pass closed (1 and 5) | 7 | 35 | No screen shows them and no query sorts by them. |
+| Times only: when a hiding began (6 and 30), when a canceled pass closed (1 and 5) | 7 | 35 | No screen shows them. One query lists the hidings by that time, but its readers only look a hiding up by its creatures, so the order changes nothing. No query sorts by when a pass closed. |
 
 Two more differences come from tests that write the database by hand between the action and the undo (a level lowered, an old event without its cost). No call of the app makes them.
 A row can hold more than one of these, so the columns add up to more than the undos with a difference.
