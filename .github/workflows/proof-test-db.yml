@@ -24,6 +24,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Set up Go
         uses: ./.github/actions/go-modules
       - name: Set up Node
@@ -44,6 +45,12 @@ jobs:
         run: |
           (cd e2e/lint && npm ci --ignore-scripts)
           node --test .github/scripts/*.test.mjs
+      - name: The new tests without the fix
+        run: |
+          git checkout -q 616aa9ea5 -- .github/scripts/e2e-db-copy.sh
+          if node --test --test-reporter=tap .github/scripts/e2e-db-copy.test.mjs >without.txt; then exit 1; fi
+          grep -E '^not ok|^# (pass|fail) ' without.txt
+          git checkout -q HEAD -- .github/scripts/e2e-db-copy.sh
       - name: The go-db groups
         working-directory: backend
         run: ../.github/scripts/go-db-shard.sh --check
@@ -272,3 +279,70 @@ jobs:
           want=0
           if [ "$BACKUP" != e2e-database ]; then want="[1-9][0-9]*"; fi
           grep -Eq "\"applied\":${want}[,}]" up.txt
+
+  on-top:
+    name: a migration that fails only on top (${{ matrix.code }})
+    needs: [fits, refusals, unrestorable]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        code: [head, before]
+    env:
+      OWN: ontop-${{ matrix.code }}-${{ github.run_id }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: The action and the script as they were before the fix
+        if: matrix.code == 'before'
+        run: git checkout -q 616aa9ea5 -- .github/actions/e2e-database .github/scripts/e2e-db-copy.sh
+      - name: Take the copy from the cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/database-copy
+          key: ${{ env.PREFIX }}-none
+          restore-keys: ${{ env.PREFIX }}-
+          fail-on-cache-miss: true
+      - name: Put in the copy a table that no migration of it made
+        id: made
+        run: |
+          export COMPOSE_FILE=$COMPOSE E2E_DB_DIR="$RUNNER_TEMP/database-copy/backup"
+          sql() { docker compose exec -T cockroach cockroach sql --insecure --host=localhost:26257 "$@"; }
+          docker compose up --detach --wait cockroach
+          sql -e "DROP DATABASE IF EXISTS meurpg CASCADE" -e "RESTORE DATABASE meurpg FROM LATEST IN 'nodelocal://1/e2e'"
+          sql --database=meurpg -e "CREATE TABLE proof_only_on_top (x INT)"
+          rm "$RUNNER_TEMP/database-copy/manifest"
+          sudo find "$E2E_DB_DIR" -mindepth 1 -delete
+          sql -e "BACKUP DATABASE meurpg INTO 'nodelocal://1/e2e'"
+          sudo chown -R "$(id -u):$(id -g)" "$RUNNER_TEMP/database-copy"
+          .github/scripts/e2e-db-copy.sh manifest "$RUNNER_TEMP/database-copy"
+          docker compose down
+          tool=$(.github/scripts/e2e-db-copy.sh id | sed -n 's/^tool=//p')
+          echo "key=$OWN-$tool-1-1" >>"$GITHUB_OUTPUT"
+      - name: Keep it under a prefix of its own
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/database-copy
+          key: ${{ steps.made.outputs.key }}
+      - name: Forget the local one, and add the migration
+        run: |
+          rm -rf "$RUNNER_TEMP/database-copy"
+          printf -- '-- +goose Up\nCREATE TABLE proof_only_on_top (x INT);\n' >backend/migrations/99999_proof_only_on_top.sql
+      - name: Get the database
+        id: copy
+        continue-on-error: true
+        uses: ./.github/actions/e2e-database
+        with:
+          cache-prefix: ${{ env.OWN }}
+      - name: Before the fix it passed, after it fails
+        env:
+          CODE: ${{ matrix.code }}
+          OUTCOME: ${{ steps.copy.outcome }}
+          ROAD: ${{ steps.copy.outputs.road }}
+        run: |
+          echo "outcome=$OUTCOME road=$ROAD"
+          if [ "$CODE" = head ]; then test "$OUTCOME" = failure; else test "$OUTCOME" = success && test "$ROAD" = scratch; fi
