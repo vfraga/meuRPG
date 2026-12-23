@@ -37,9 +37,10 @@ function eat(jar, res) {
 const cookie = (jar) => Object.entries(jar).map(([k, v]) => `${k}=${v}`).join('; ');
 
 /** Signs in through the provider's page, one device. */
-async function signIn(name) {
+async function signIn(name, tries = 0) {
   const jar = {};
   let res = await fetch(`${BASE}/auth/login?return_to=/`, { redirect: 'manual' });
+  for (let i = 0; res.status === 429 && i < 12; i++) { await sleep(3200); res = await fetch(`${BASE}/auth/login?return_to=/`, { redirect: 'manual' }); }
   eat(jar, res);
   const authorize = res.headers.get('location');
   const idpJar = {};
@@ -63,6 +64,7 @@ async function signIn(name) {
   if (!back) throw new Error(`sign-in of ${name}: ${res.status}`);
   res = await fetch(back, { redirect: 'manual', headers: { cookie: cookie(jar) } });
   eat(jar, res);
+  if (!Object.keys(jar).some((k) => k.includes('session'))) { if (tries > 8) throw new Error(`${name}: the callback answered ${res.status}`); await sleep(5000); return signIn(name, tries + 1); }
   return jar;
 }
 
@@ -121,9 +123,10 @@ export async function people(spec) {
   const kept = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : {};
   const out = {};
   for (const [who, name] of Object.entries(spec)) {
-    let p = kept[who] && new Person(who, name, kept[who]);
+    let p = kept[`${who}:${name}`] && new Person(who, name, kept[`${who}:${name}`]);
     if (!p || !(await p.call('identity.v1.IdentityService/GetMe', {}, { quiet: true })).ok) p = new Person(who, name, await signIn(name));
-    kept[who] = p.jar;
+    kept[`${who}:${name}`] = p.jar;
+    fs.writeFileSync(file, JSON.stringify(kept), { mode: 0o600 });
     out[who] = p;
   }
   fs.writeFileSync(file, JSON.stringify(kept), { mode: 0o600 });
