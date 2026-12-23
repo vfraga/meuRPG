@@ -1,0 +1,101 @@
+[
+ {
+  "who": "M",
+  "method": "TakeRest",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "kind": "REST_KIND_SHORT",
+   "characterIds": [
+    "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+    "a61783e6-eb76-416f-ae08-7c50d93daf7a"
+   ],
+   "idempotencyKey": "9c60480e-d0f4-45b3-a178-872e152ee1b2"
+  },
+  "status": 200,
+  "answer": {}
+ },
+ {
+  "who": "M",
+  "method": "TakeRest",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "kind": "REST_KIND_LONG",
+   "characterIds": [
+    "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+    "a61783e6-eb76-416f-ae08-7c50d93daf7a"
+   ],
+   "idempotencyKey": "9fb14d02-609f-4d33-a547-4607befac09d"
+  },
+  "status": 200,
+  "answer": {
+   "vitals": [
+    {
+     "characterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+     "name": "Fagulha",
+     "playerUserId": "dd59e1b1-0eab-4612-b1fe-5f0ef58d43c4",
+     "hitPointsCurrent": 28,
+     "hitPointsMax": 28,
+     "spellSlots": [
+      {
+       "level": 1,
+       "total": 3
+      }
+     ],
+     "hitDice": [
+      {
+       "faces": 10,
+       "count": 3
+      }
+     ],
+     "hitDiceTotal": 3,
+     "revision": 6,
+     "updatedAt": "2026-12-23T02:31:25.369106Z",
+     "resources": [
+      {
+       "key": "faisca_guardada",
+       "namePt": "Faísca Guardada",
+       "total": 4,
+       "recharge": "RECHARGE_LONG_REST"
+      }
+     ],
+     "attunementOpen": true
+    },
+    {
+     "characterId": "a61783e6-eb76-416f-ae08-7c50d93daf7a",
+     "name": "Bigorna",
+     "playerUserId": "8e91cb8b-b1c9-4629-bb67-2c17e101b9ac",
+     "hitPointsCurrent": 44,
+     "hitPointsMax": 44,
+     "spellSlots": [
+      {
+       "level": 1,
+       "total": 4
+      },
+      {
+       "level": 2,
+       "total": 2
+      }
+     ],
+     "hitDice": [
+      {
+       "faces": 10,
+       "count": 5
+      }
+     ],
+     "hitDiceTotal": 5,
+     "revision": 9,
+     "updatedAt": "2026-12-23T02:31:25.372746Z",
+     "resources": [
+      {
+       "key": "faisca_guardada",
+       "namePt": "Faísca Guardada",
+       "total": 4,
+       "recharge": "RECHARGE_LONG_REST"
+      }
+     ],
+     "attunementOpen": true
+    }
+   ]
+  }
+ }
+]

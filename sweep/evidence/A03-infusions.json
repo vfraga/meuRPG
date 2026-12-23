@@ -1,0 +1,350 @@
+[
+ {
+  "who": "J",
+  "method": "ListCharacterInfusions",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "characterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f"
+  },
+  "status": 200,
+  "answer": {
+   "known": [
+    {
+     "infusionKey": "feature:class-artifice-de-bras-bbad99--liga-do-escudo@mesa",
+     "namePt": "Liga do Escudo",
+     "descriptionPt": "Liga do Escudo: texto da mesa.",
+     "accepts": "INFUSION_ACCEPTS_ARMOR_OR_SHIELD",
+     "computed": true
+    },
+    {
+     "infusionKey": "feature:class-artifice-de-bras-bbad99--liga-da-lamina@mesa",
+     "namePt": "Liga da Lâmina",
+     "descriptionPt": "Liga da Lâmina: texto da mesa.",
+     "accepts": "INFUSION_ACCEPTS_WEAPON",
+     "computed": true
+    },
+    {
+     "infusionKey": "feature:class-artifice-de-bras-bbad99--liga-do-foco@mesa",
+     "namePt": "Liga do Foco",
+     "descriptionPt": "Liga do Foco: texto da mesa.",
+     "accepts": "INFUSION_ACCEPTS_ANY_OBJECT"
+    }
+   ],
+   "limit": 2
+  }
+ },
+ {
+  "who": "J",
+  "method": "InfuseItem",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "characterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+   "infusionKey": "feature:class-artifice-de-bras-bbad99--liga-do-escudo@mesa",
+   "holderCharacterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+   "itemKey": "equipment:scale-mail",
+   "idempotencyKey": "cbd04a36-7e26-48e2-830b-410aa7c10965"
+  },
+  "status": 200,
+  "answer": {
+   "infusion": {
+    "id": "6a76b929-9256-469a-941c-6e68afd9cc47",
+    "infusionKey": "feature:class-artifice-de-bras-bbad99--liga-do-escudo@mesa",
+    "namePt": "Liga do Escudo",
+    "holderCharacterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+    "itemKind": "INFUSION_ITEM_KIND_GEAR",
+    "itemKey": "equipment:scale-mail",
+    "itemNamePt": "Brunea",
+    "since": "2026-12-23T02:26:57.491127Z",
+    "computed": true,
+    "validNow": true,
+    "bonus": 1
+   },
+   "revision": 2
+  }
+ },
+ {
+  "who": "M",
+  "method": "StartGameSession",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "idempotencyKey": "d648693a-c412-4400-b29a-ce242ee563a2"
+  },
+  "status": 200,
+  "answer": {
+   "gameSession": {
+    "id": "bd27133b-a892-4ca3-acb1-e07db3b4d0f3",
+    "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+    "sessionNumber": 1,
+    "startedAt": "2026-12-23T02:26:57.515241Z"
+   },
+   "lockedSheetCount": 2
+  }
+ },
+ {
+  "who": "J",
+  "method": "ListInfusionTargets",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "characterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+   "infusionKey": "feature:class-artifice-de-bras-bbad99--liga-do-escudo@mesa",
+   "holderCharacterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f"
+  },
+  "status": 200,
+  "answer": {
+   "targets": [
+    {
+     "itemKey": "equipment:scale-mail",
+     "namePt": "Brunea",
+     "kindPt": "armadura",
+     "copies": 1,
+     "reason": "INFUSION_TARGET_REASON_TAKEN",
+     "reasonPt": "Já tem Liga do Escudo: um item guarda uma infusão só."
+    },
+    {
+     "itemKey": "equipment:shield",
+     "namePt": "Escudo",
+     "kindPt": "escudo",
+     "copies": 1
+    },
+    {
+     "itemKey": "weapon:malho-de-brasa@mesa",
+     "namePt": "Malho de Brasa",
+     "kindPt": "arma",
+     "copies": 1,
+     "reason": "INFUSION_TARGET_REASON_WRONG_KIND",
+     "reasonPt": "Pede uma armadura ou um escudo."
+    },
+    {
+     "itemKey": "equipment:dagger",
+     "namePt": "Adaga",
+     "kindPt": "arma",
+     "copies": 1,
+     "reason": "INFUSION_TARGET_REASON_WRONG_KIND",
+     "reasonPt": "Pede uma armadura ou um escudo."
+    }
+   ]
+  }
+ },
+ {
+  "who": "J",
+  "method": "ListInfusionTargets",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "characterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+   "infusionKey": "feature:class-artifice-de-bras-bbad99--liga-da-lamina@mesa",
+   "holderCharacterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f"
+  },
+  "status": 200,
+  "answer": {
+   "targets": [
+    {
+     "itemKey": "equipment:scale-mail",
+     "namePt": "Brunea",
+     "kindPt": "armadura",
+     "copies": 1,
+     "reason": "INFUSION_TARGET_REASON_WRONG_KIND",
+     "reasonPt": "Pede uma arma."
+    },
+    {
+     "itemKey": "equipment:shield",
+     "namePt": "Escudo",
+     "kindPt": "escudo",
+     "copies": 1,
+     "reason": "INFUSION_TARGET_REASON_WRONG_KIND",
+     "reasonPt": "Pede uma arma."
+    },
+    {
+     "itemKey": "weapon:malho-de-brasa@mesa",
+     "namePt": "Malho de Brasa",
+     "kindPt": "arma",
+     "copies": 1
+    },
+    {
+     "itemKey": "equipment:dagger",
+     "namePt": "Adaga",
+     "kindPt": "arma",
+     "copies": 1
+    }
+   ]
+  }
+ },
+ {
+  "who": "J",
+  "method": "InfuseItem",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "characterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+   "infusionKey": "feature:class-artifice-de-bras-bbad99--liga-do-escudo@mesa",
+   "holderCharacterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+   "itemKey": "equipment:scale-mail",
+   "idempotencyKey": "47112bbc-6f40-4e26-b2f2-fb5e2bf96b35"
+  },
+  "status": 400,
+  "answer": {
+   "error": "failed_precondition",
+   "message": "the item or the infusion changed since you chose: choose again",
+   "details": [
+    {
+     "reason": "INFUSION_BLOCKED_REASON_ITEM_CHANGED"
+    }
+   ]
+  }
+ },
+ {
+  "who": "J",
+  "method": "InfuseItem",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "characterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+   "infusionKey": "feature:class-artifice-de-bras-bbad99--liga-da-lamina@mesa",
+   "holderCharacterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+   "itemKey": "weapon:malho-de-brasa@mesa",
+   "idempotencyKey": "1cf9e98f-b264-4df9-81f7-e35ffe2eddf0"
+  },
+  "status": 200,
+  "answer": {
+   "infusion": {
+    "id": "664a5e17-3fb2-415f-9bee-50073ec0d2b7",
+    "infusionKey": "feature:class-artifice-de-bras-bbad99--liga-da-lamina@mesa",
+    "namePt": "Liga da Lâmina",
+    "holderCharacterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+    "itemKind": "INFUSION_ITEM_KIND_GEAR",
+    "itemKey": "weapon:malho-de-brasa@mesa",
+    "itemNamePt": "Malho de Brasa",
+    "since": "2026-12-23T02:26:57.565187Z",
+    "computed": true,
+    "validNow": true,
+    "bonus": 1
+   },
+   "revision": 3
+  }
+ },
+ {
+  "who": "J",
+  "method": "InfuseItem",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "characterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+   "infusionKey": "feature:class-artifice-de-bras-bbad99--liga-do-foco@mesa",
+   "holderCharacterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+   "itemKey": "",
+   "idempotencyKey": "2021a410-3bd5-47c4-87ed-b0f4ead1ee73",
+   "objectNamePt": "Lanterna velha"
+  },
+  "status": 200,
+  "answer": {
+   "infusion": {
+    "id": "b5d6500a-565f-4871-b596-e1f50d306ab3",
+    "infusionKey": "feature:class-artifice-de-bras-bbad99--liga-do-foco@mesa",
+    "namePt": "Liga do Foco",
+    "holderCharacterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+    "itemKind": "INFUSION_ITEM_KIND_OBJECT",
+    "objectNamePt": "Lanterna velha",
+    "itemNamePt": "Lanterna velha",
+    "since": "2026-12-23T02:26:57.597079Z",
+    "validNow": true
+   },
+   "endedInfusionId": "6a76b929-9256-469a-941c-6e68afd9cc47",
+   "revision": 4
+  }
+ },
+ {
+  "who": "J",
+  "method": "InfuseItem",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "characterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+   "infusionKey": "feature:class-artifice-de-bras-bbad99--liga-do-escudo@mesa",
+   "holderCharacterId": "a61783e6-eb76-416f-ae08-7c50d93daf7a",
+   "itemKey": "equipment:scale-mail",
+   "idempotencyKey": "1efcbd17-4b49-4474-abdb-741f20a464b9"
+  },
+  "status": 400,
+  "answer": {
+   "error": "invalid_argument",
+   "message": "holder_character_id must be the character that infuses",
+   "details": [
+    {
+     "field": "holder_character_id"
+    }
+   ]
+  }
+ },
+ {
+  "who": "J",
+  "method": "ListCharacterInfusions",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "characterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f"
+  },
+  "status": 200,
+  "answer": {
+   "active": [
+    {
+     "id": "664a5e17-3fb2-415f-9bee-50073ec0d2b7",
+     "infusionKey": "feature:class-artifice-de-bras-bbad99--liga-da-lamina@mesa",
+     "namePt": "Liga da Lâmina",
+     "holderCharacterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+     "itemKind": "INFUSION_ITEM_KIND_GEAR",
+     "itemKey": "weapon:malho-de-brasa@mesa",
+     "itemNamePt": "Malho de Brasa",
+     "since": "2026-12-23T02:26:57.565187Z",
+     "computed": true,
+     "validNow": true,
+     "bonus": 1
+    },
+    {
+     "id": "b5d6500a-565f-4871-b596-e1f50d306ab3",
+     "infusionKey": "feature:class-artifice-de-bras-bbad99--liga-do-foco@mesa",
+     "namePt": "Liga do Foco",
+     "holderCharacterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+     "itemKind": "INFUSION_ITEM_KIND_OBJECT",
+     "objectNamePt": "Lanterna velha",
+     "itemNamePt": "Lanterna velha",
+     "since": "2026-12-23T02:26:57.597079Z",
+     "validNow": true
+    }
+   ],
+   "known": [
+    {
+     "infusionKey": "feature:class-artifice-de-bras-bbad99--liga-do-escudo@mesa",
+     "namePt": "Liga do Escudo",
+     "descriptionPt": "Liga do Escudo: texto da mesa.",
+     "accepts": "INFUSION_ACCEPTS_ARMOR_OR_SHIELD",
+     "computed": true
+    }
+   ],
+   "limit": 2,
+   "used": 2
+  }
+ },
+ {
+  "who": "M",
+  "method": "TakeRest",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "kind": "REST_KIND_LONG",
+   "characterIds": [
+    "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+    "a61783e6-eb76-416f-ae08-7c50d93daf7a"
+   ],
+   "idempotencyKey": "1cc9ab65-1630-41f3-a3b4-5df700e3ee65"
+  },
+  "status": 200,
+  "answer": {}
+ },
+ {
+  "who": "O",
+  "method": "ListCharacterInfusions",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "characterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f"
+  },
+  "status": 404,
+  "answer": {
+   "error": "not_found",
+   "message": "character not found",
+   "details": []
+  }
+ }
+]

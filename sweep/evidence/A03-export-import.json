@@ -1,0 +1,4084 @@
+[
+ {
+  "who": "M",
+  "method": "ImportTableContent",
+  "body": {
+   "campaignId": "0d633885-5af3-4515-be28-536bb76ac4c0",
+   "pack": {
+    "format": "meurpg.table-content",
+    "version": 1,
+    "name": "Varredura A03",
+    "entries": [
+     {
+      "key": "class:artifice-de-brasa@mesa",
+      "kind": "TABLE_CONTENT_KIND_CLASS",
+      "namePt": "Artífice de Brasa",
+      "tableClass": {
+       "namePt": "Artífice de Brasa",
+       "hitDie": 10,
+       "savingThrows": [
+        "ABILITY_CONSTITUTION",
+        "ABILITY_INTELLIGENCE"
+       ],
+       "skillChoose": 2,
+       "skillFrom": [
+        "skill:arcana",
+        "skill:history",
+        "skill:investigation",
+        "skill:medicine",
+        "skill:nature",
+        "skill:perception"
+       ],
+       "proficiencies": [
+        "proficiency:light-armor",
+        "proficiency:medium-armor",
+        "proficiency:shields",
+        "proficiency:simple-weapons",
+        "proficiency:smiths-tools"
+       ],
+       "minimums": {
+        "intelligence": 13
+       },
+       "multiclassProficiencies": [
+        "proficiency:light-armor"
+       ],
+       "subclassLevel": 3,
+       "asiLevels": [
+        4,
+        8,
+        12,
+        16,
+        19
+       ],
+       "casting": {
+        "kind": "half",
+        "ability": "ABILITY_INTELLIGENCE",
+        "preparation": "prepared",
+        "preparedMax": "max(1, mod(\"int\") + floor(level() / 2))",
+        "startLevel": 1,
+        "ritual": true,
+        "srdSpellKeys": [
+         "spell:cure-wounds",
+         "spell:fire-bolt",
+         "spell:mending",
+         "spell:light",
+         "spell:faerie-fire",
+         "spell:grease",
+         "spell:web",
+         "spell:heat-metal"
+        ]
+       },
+       "levels": [
+        {
+         "profBonus": 2,
+         "features": [
+          {
+           "key": "feature:class-artifice-de-bras-bbad99--faisca-guardada@mesa",
+           "namePt": "Faísca Guardada",
+           "descPt": [
+            "Faísca Guardada: texto da mesa."
+           ],
+           "effects": [
+            {
+             "type": "resource",
+             "resource": "faisca_guardada",
+             "max": "max(1, mod(\"int\")) + 1",
+             "recharge": "long_rest"
+            },
+            {
+             "type": "grant_action",
+             "resource": "faisca_guardada",
+             "economy": "bonus_action",
+             "cost": "1",
+             "heal": "1d6"
+            }
+           ]
+          }
+         ],
+         "cantripsKnown": 2,
+         "slots": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 2,
+         "features": [
+          {
+           "key": "feature:class-artifice-de-bras-bbad99--ligas-de-brasa@mesa",
+           "namePt": "Ligas de Brasa",
+           "descPt": [
+            "Ligas de Brasa: texto da mesa."
+           ],
+           "effects": [
+            {
+             "type": "choice",
+             "choice": "feature",
+             "count": 3
+            }
+           ],
+           "options": [
+            {
+             "key": "feature:class-artifice-de-bras-bbad99--liga-do-escudo@mesa",
+             "namePt": "Liga do Escudo",
+             "descPt": [
+              "Liga do Escudo: texto da mesa."
+             ],
+             "infusion": {
+              "accepts": "INFUSION_ACCEPTS_ARMOR_OR_SHIELD",
+              "effect": "INFUSION_EFFECT_ITEM_BONUS",
+              "bonusSteps": [
+               {
+                "classLevel": 2,
+                "bonus": 1
+               }
+              ]
+             }
+            },
+            {
+             "key": "feature:class-artifice-de-bras-bbad99--liga-da-lamina@mesa",
+             "namePt": "Liga da Lâmina",
+             "descPt": [
+              "Liga da Lâmina: texto da mesa."
+             ],
+             "infusion": {
+              "accepts": "INFUSION_ACCEPTS_WEAPON",
+              "effect": "INFUSION_EFFECT_ITEM_BONUS",
+              "bonusSteps": [
+               {
+                "classLevel": 2,
+                "bonus": 1
+               }
+              ]
+             }
+            },
+            {
+             "key": "feature:class-artifice-de-bras-bbad99--liga-do-foco@mesa",
+             "namePt": "Liga do Foco",
+             "descPt": [
+              "Liga do Foco: texto da mesa."
+             ],
+             "infusion": {
+              "accepts": "INFUSION_ACCEPTS_ANY_OBJECT",
+              "effect": "INFUSION_EFFECT_NONE"
+             }
+            },
+            {
+             "key": "feature:class-artifice-de-bras-bbad99--liga-do-resguardo@mesa",
+             "namePt": "Liga do Resguardo",
+             "descPt": [
+              "Liga do Resguardo: texto da mesa."
+             ],
+             "infusion": {
+              "accepts": "INFUSION_ACCEPTS_ANY_OBJECT",
+              "requiresAttunement": true,
+              "effect": "INFUSION_EFFECT_NONE"
+             }
+            }
+           ],
+           "infusionRule": {
+            "limitSteps": [
+             {
+              "classLevel": 2,
+              "active": 2
+             },
+             {
+              "classLevel": 6,
+              "active": 3
+             }
+            ]
+           }
+          }
+         ],
+         "cantripsKnown": 2,
+         "slots": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 2,
+         "cantripsKnown": 2,
+         "slots": [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 2,
+         "cantripsKnown": 2,
+         "slots": [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 3,
+         "features": [
+          {
+           "key": "feature:class-artifice-de-bras-bbad99--golpe-duplo@mesa",
+           "namePt": "Golpe Duplo",
+           "descPt": [
+            "Golpe Duplo: texto da mesa."
+           ],
+           "effects": [
+            {
+             "type": "extra_attack",
+             "count": 2
+            }
+           ]
+          }
+         ],
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 3,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 3,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 3,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 4,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 4,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 4,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 4,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 5,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 5,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 5,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 5,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 6,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 6,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 6,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 6,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "key": "classfeature:olhar-da-forja@mesa",
+      "kind": "TABLE_CONTENT_KIND_CLASS_FEATURE",
+      "namePt": "Olhar da Forja",
+      "tableClassFeature": {
+       "namePt": "Olhar da Forja",
+       "descPt": [
+        "Vê o defeito da peça."
+       ],
+       "classKey": "class:wizard",
+       "level": 3,
+       "effects": [
+        {
+         "type": "resource",
+         "resource": "olhar",
+         "max": "prof()",
+         "recharge": "long_rest"
+        }
+       ]
+      }
+     },
+     {
+      "key": "creature:fole-ambulante@mesa",
+      "kind": "TABLE_CONTENT_KIND_CREATURE",
+      "namePt": "Fole Ambulante",
+      "tableCreature": {
+       "namePt": "Fole Ambulante",
+       "baseKey": "monster:wolf",
+       "hitPoints": 25,
+       "armorClass": 16,
+       "traits": [
+        {
+         "namePt": "Fole",
+         "textPt": "Sopra ar quente."
+        }
+       ],
+       "damageBonusFormula": "prof()",
+       "attackBonusFormula": "mod(\"int\") + prof()",
+       "attacks": [
+        {
+         "namePt": "Sopro",
+         "melee": true,
+         "reachFt": 5,
+         "diceCount": 1,
+         "diceSides": 6,
+         "damageType": "damage-type:fire"
+        }
+       ]
+      }
+     },
+     {
+      "key": "feat:maos-de-ferreiro@mesa",
+      "kind": "TABLE_CONTENT_KIND_FEAT",
+      "namePt": "Mãos de Ferreiro",
+      "tableFeat": {
+       "namePt": "Mãos de Ferreiro",
+       "descPt": [
+        "Mãos que não queimam."
+       ],
+       "effects": [
+        {
+         "type": "modifier",
+         "target": "hp.max",
+         "mode": "add",
+         "value": "level()"
+        }
+       ]
+      }
+     },
+     {
+      "key": "race:corujeiro@mesa",
+      "kind": "TABLE_CONTENT_KIND_RACE",
+      "namePt": "Corujeiro",
+      "tableRace": {
+       "namePt": "Corujeiro",
+       "size": "Medium",
+       "speedFt": 30,
+       "abilityBonuses": {
+        "dexterity": 1,
+        "intelligence": 2
+       },
+       "darkvisionFt": 60,
+       "languages": [
+        "language:common"
+       ],
+       "traits": [
+        {
+         "key": "trait:race-corujeiro-402f4a--olhos-de-cacador@mesa",
+         "namePt": "Olhos de caçador",
+         "descPt": [
+          "Olhos de caçador: texto inventado da mesa."
+         ],
+         "effects": [
+          {
+           "type": "proficiency",
+           "proficiency": "skill:perception"
+          }
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "key": "spell:manto-de-cinzas@mesa",
+      "kind": "TABLE_CONTENT_KIND_SPELL",
+      "namePt": "Manto de Cinzas",
+      "tableSpell": {
+       "namePt": "Manto de Cinzas",
+       "level": 1,
+       "schoolKey": "school:evocation",
+       "castingTime": {
+        "unit": "CASTING_TIME_UNIT_ACTION",
+        "amount": 1
+       },
+       "range": {
+        "kind": "SPELL_RANGE_KIND_RANGED",
+        "distanceFt": 60
+       },
+       "duration": {
+        "kind": "SPELL_DURATION_KIND_TIMED",
+        "amount": 1,
+        "unit": "SPELL_DURATION_UNIT_MINUTE",
+        "upTo": true
+       },
+       "components": {
+        "verbal": true,
+        "somatic": true
+       },
+       "concentration": true,
+       "classKeys": [
+        "class:artifice-de-brasa@mesa",
+        "class:wizard"
+       ],
+       "descPt": [
+        "Manto de Cinzas: texto inventado da mesa."
+       ],
+       "target": {
+        "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+       },
+       "effect": {
+        "applies": "TABLE_EFFECT_APPLIES_ALL",
+        "modifiers": [
+         {
+          "kind": "TABLE_EFFECT_MODIFIER_KIND_AC_BONUS",
+          "value": 2
+         }
+        ],
+        "playerLabelPt": "Coberto de cinzas",
+        "visibility": "TABLE_EFFECT_AUDIENCE_PUBLIC"
+       }
+      }
+     },
+     {
+      "key": "spell:remendo-morno@mesa",
+      "kind": "TABLE_CONTENT_KIND_SPELL",
+      "namePt": "Remendo Morno",
+      "tableSpell": {
+       "namePt": "Remendo Morno",
+       "level": 1,
+       "schoolKey": "school:evocation",
+       "castingTime": {
+        "unit": "CASTING_TIME_UNIT_ACTION",
+        "amount": 1
+       },
+       "range": {
+        "kind": "SPELL_RANGE_KIND_TOUCH"
+       },
+       "duration": {
+        "kind": "SPELL_DURATION_KIND_INSTANTANEOUS"
+       },
+       "components": {
+        "verbal": true,
+        "somatic": true
+       },
+       "classKeys": [
+        "class:artifice-de-brasa@mesa",
+        "class:wizard"
+       ],
+       "descPt": [
+        "Remendo Morno: texto inventado da mesa."
+       ],
+       "target": {
+        "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+       },
+       "heal": {
+        "dice": "2d4",
+        "perSlotLevel": "1d4",
+        "addsModifier": true
+       }
+      }
+     },
+     {
+      "key": "spell:remendo-quente@mesa",
+      "kind": "TABLE_CONTENT_KIND_SPELL",
+      "namePt": "Remendo Quente",
+      "tableSpell": {
+       "namePt": "Remendo Quente",
+       "level": 1,
+       "schoolKey": "school:evocation",
+       "castingTime": {
+        "unit": "CASTING_TIME_UNIT_ACTION",
+        "amount": 1
+       },
+       "range": {
+        "kind": "SPELL_RANGE_KIND_TOUCH"
+       },
+       "duration": {
+        "kind": "SPELL_DURATION_KIND_INSTANTANEOUS"
+       },
+       "components": {
+        "verbal": true,
+        "somatic": true
+       },
+       "classKeys": [
+        "class:artifice-de-brasa@mesa",
+        "class:wizard"
+       ],
+       "descPt": [
+        "Remendo Quente: texto inventado da mesa."
+       ],
+       "target": {
+        "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+       },
+       "heal": {
+        "dice": "2d4"
+       }
+      }
+     },
+     {
+      "key": "spell:risco-de-fuligem@mesa",
+      "kind": "TABLE_CONTENT_KIND_SPELL",
+      "namePt": "Risco de Fuligem",
+      "tableSpell": {
+       "namePt": "Risco de Fuligem",
+       "level": 1,
+       "schoolKey": "school:evocation",
+       "castingTime": {
+        "unit": "CASTING_TIME_UNIT_ACTION",
+        "amount": 1
+       },
+       "range": {
+        "kind": "SPELL_RANGE_KIND_RANGED",
+        "distanceFt": 60
+       },
+       "duration": {
+        "kind": "SPELL_DURATION_KIND_INSTANTANEOUS"
+       },
+       "components": {
+        "verbal": true,
+        "somatic": true
+       },
+       "classKeys": [
+        "class:artifice-de-brasa@mesa",
+        "class:wizard"
+       ],
+       "descPt": [
+        "Risco de Fuligem: texto inventado da mesa."
+       ],
+       "target": {
+        "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+       },
+       "attack": "ranged",
+       "damage": [
+        {
+         "damageTypeKey": "damage-type:necrotic",
+         "dice": "2d8",
+         "perSlotLevel": "1d8"
+        }
+       ]
+      }
+     },
+     {
+      "key": "spell:sopro-de-brasas@mesa",
+      "kind": "TABLE_CONTENT_KIND_SPELL",
+      "namePt": "Sopro de Brasas",
+      "tableSpell": {
+       "namePt": "Sopro de Brasas",
+       "level": 2,
+       "schoolKey": "school:evocation",
+       "castingTime": {
+        "unit": "CASTING_TIME_UNIT_ACTION",
+        "amount": 1
+       },
+       "range": {
+        "kind": "SPELL_RANGE_KIND_RANGED",
+        "distanceFt": 60
+       },
+       "duration": {
+        "kind": "SPELL_DURATION_KIND_INSTANTANEOUS"
+       },
+       "components": {
+        "verbal": true,
+        "somatic": true
+       },
+       "classKeys": [
+        "class:artifice-de-brasa@mesa",
+        "class:wizard"
+       ],
+       "descPt": [
+        "Sopro de Brasas: texto inventado da mesa."
+       ],
+       "target": {
+        "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+       },
+       "save": {
+        "ability": "ABILITY_DEXTERITY",
+        "onSuccess": "SPELL_SAVE_SUCCESS_HALF"
+       },
+       "damage": [
+        {
+         "damageTypeKey": "damage-type:fire",
+         "dice": "4d6",
+         "perSlotLevel": "1d6"
+        }
+       ]
+      }
+     },
+     {
+      "key": "subclass:forja-errante@mesa",
+      "kind": "TABLE_CONTENT_KIND_SUBCLASS",
+      "namePt": "Forja Errante",
+      "tableSubclass": {
+       "namePt": "Forja Errante",
+       "classKey": "class:artifice-de-brasa@mesa",
+       "level": 3,
+       "descPt": [
+        "Quem anda com a forja nas costas."
+       ],
+       "levels": [
+        {
+         "level": 3,
+         "features": [
+          {
+           "key": "feature:subclass-forja-errante-f4e7f5--pele-de-fuligem@mesa",
+           "namePt": "Pele de Fuligem",
+           "descPt": [
+            "Pele de Fuligem: texto inventado da mesa."
+           ],
+           "effects": [
+            {
+             "type": "modifier",
+             "target": "ac",
+             "mode": "add",
+             "value": "1"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "level": 5,
+         "features": [
+          {
+           "key": "feature:subclass-forja-errante-f4e7f5--brasa-viva@mesa",
+           "namePt": "Brasa Viva",
+           "descPt": [
+            "Brasa Viva: texto inventado da mesa."
+           ],
+           "effects": [
+            {
+             "type": "extra_damage",
+             "applies": "any_target",
+             "dice": "1",
+             "diceSides": 6,
+             "damageType": "damage-type:fire",
+             "weapon": "any",
+             "frequency": "once_per_turn"
+            }
+           ]
+          }
+         ]
+        }
+       ],
+       "alwaysPrepared": [
+        {
+         "classLevel": 3,
+         "spellKey": "spell:burning-hands"
+        },
+        {
+         "classLevel": 3,
+         "spellKey": "spell:shield"
+        },
+        {
+         "classLevel": 5,
+         "spellKey": "spell:scorching-ray"
+        }
+       ]
+      }
+     },
+     {
+      "key": "weapon:malho-de-brasa@mesa",
+      "kind": "TABLE_CONTENT_KIND_WEAPON",
+      "namePt": "Malho de Brasa",
+      "tableWeapon": {
+       "namePt": "Malho de Brasa",
+       "descPt": [
+        "Um malho curto."
+       ],
+       "category": "WEAPON_CATEGORY_SIMPLE",
+       "damage": "1d8",
+       "damageType": "damage-type:bludgeoning",
+       "weightOz": 64,
+       "priceCp": 1000
+      }
+     }
+    ]
+   },
+   "mode": "TABLE_IMPORT_MODE_APPLY",
+   "idempotencyKey": "933d210e-7cce-476d-b746-5f701ca02a3c"
+  },
+  "status": 200,
+  "answer": {
+   "mode": "TABLE_IMPORT_MODE_APPLY",
+   "packName": "Varredura A03",
+   "entries": [
+    {
+     "key": "class:artifice-de-brasa@mesa",
+     "kind": "TABLE_CONTENT_KIND_CLASS",
+     "namePt": "Artífice de Brasa",
+     "status": "TABLE_IMPORT_STATUS_NEW"
+    },
+    {
+     "key": "classfeature:olhar-da-forja@mesa",
+     "kind": "TABLE_CONTENT_KIND_CLASS_FEATURE",
+     "namePt": "Olhar da Forja",
+     "status": "TABLE_IMPORT_STATUS_NEW"
+    },
+    {
+     "key": "creature:fole-ambulante@mesa",
+     "kind": "TABLE_CONTENT_KIND_CREATURE",
+     "namePt": "Fole Ambulante",
+     "status": "TABLE_IMPORT_STATUS_NEW"
+    },
+    {
+     "key": "feat:maos-de-ferreiro@mesa",
+     "kind": "TABLE_CONTENT_KIND_FEAT",
+     "namePt": "Mãos de Ferreiro",
+     "status": "TABLE_IMPORT_STATUS_NEW"
+    },
+    {
+     "key": "race:corujeiro@mesa",
+     "kind": "TABLE_CONTENT_KIND_RACE",
+     "namePt": "Corujeiro",
+     "status": "TABLE_IMPORT_STATUS_NEW"
+    },
+    {
+     "key": "spell:manto-de-cinzas@mesa",
+     "kind": "TABLE_CONTENT_KIND_SPELL",
+     "namePt": "Manto de Cinzas",
+     "status": "TABLE_IMPORT_STATUS_NEW"
+    },
+    {
+     "key": "spell:remendo-morno@mesa",
+     "kind": "TABLE_CONTENT_KIND_SPELL",
+     "namePt": "Remendo Morno",
+     "status": "TABLE_IMPORT_STATUS_NEW"
+    },
+    {
+     "key": "spell:remendo-quente@mesa",
+     "kind": "TABLE_CONTENT_KIND_SPELL",
+     "namePt": "Remendo Quente",
+     "status": "TABLE_IMPORT_STATUS_NEW"
+    },
+    {
+     "key": "spell:risco-de-fuligem@mesa",
+     "kind": "TABLE_CONTENT_KIND_SPELL",
+     "namePt": "Risco de Fuligem",
+     "status": "TABLE_IMPORT_STATUS_NEW"
+    },
+    {
+     "key": "spell:sopro-de-brasas@mesa",
+     "kind": "TABLE_CONTENT_KIND_SPELL",
+     "namePt": "Sopro de Brasas",
+     "status": "TABLE_IMPORT_STATUS_NEW"
+    },
+    {
+     "key": "subclass:forja-errante@mesa",
+     "kind": "TABLE_CONTENT_KIND_SUBCLASS",
+     "namePt": "Forja Errante",
+     "status": "TABLE_IMPORT_STATUS_NEW"
+    },
+    {
+     "key": "weapon:malho-de-brasa@mesa",
+     "kind": "TABLE_CONTENT_KIND_WEAPON",
+     "namePt": "Malho de Brasa",
+     "status": "TABLE_IMPORT_STATUS_NEW"
+    }
+   ],
+   "totals": {
+    "new": 12
+   },
+   "tableRevision": 1
+  }
+ },
+ {
+  "who": "M",
+  "method": "ListTableEntries",
+  "body": {
+   "campaignId": "0d633885-5af3-4515-be28-536bb76ac4c0"
+  },
+  "status": 200,
+  "answer": {
+   "entries": [
+    {
+     "key": "class:artifice-de-brasa@mesa",
+     "kind": "TABLE_CONTENT_KIND_CLASS",
+     "namePt": "Artífice de Brasa",
+     "revision": 1,
+     "createdAt": "2026-12-23T02:30:30.375358Z",
+     "updatedAt": "2026-12-23T02:30:30.375358Z",
+     "tableClass": {
+      "namePt": "Artífice de Brasa",
+      "hitDie": 10,
+      "savingThrows": [
+       "ABILITY_CONSTITUTION",
+       "ABILITY_INTELLIGENCE"
+      ],
+      "skillChoose": 2,
+      "skillFrom": [
+       "skill:arcana",
+       "skill:history",
+       "skill:investigation",
+       "skill:medicine",
+       "skill:nature",
+       "skill:perception"
+      ],
+      "proficiencies": [
+       "proficiency:light-armor",
+       "proficiency:medium-armor",
+       "proficiency:shields",
+       "proficiency:simple-weapons",
+       "proficiency:smiths-tools"
+      ],
+      "minimums": {
+       "intelligence": 13
+      },
+      "multiclassProficiencies": [
+       "proficiency:light-armor"
+      ],
+      "subclassLevel": 3,
+      "asiLevels": [
+       4,
+       8,
+       12,
+       16,
+       19
+      ],
+      "casting": {
+       "kind": "half",
+       "ability": "ABILITY_INTELLIGENCE",
+       "preparation": "prepared",
+       "preparedMax": "max(1, mod(\"int\") + floor(level() / 2))",
+       "startLevel": 1,
+       "ritual": true,
+       "srdSpellKeys": [
+        "spell:cure-wounds",
+        "spell:fire-bolt",
+        "spell:mending",
+        "spell:light",
+        "spell:faerie-fire",
+        "spell:grease",
+        "spell:web",
+        "spell:heat-metal"
+       ]
+      },
+      "levels": [
+       {
+        "profBonus": 2,
+        "features": [
+         {
+          "key": "feature:class-artifice-de-bras-bbad99--faisca-guardada@mesa",
+          "namePt": "Faísca Guardada",
+          "descPt": [
+           "Faísca Guardada: texto da mesa."
+          ],
+          "effects": [
+           {
+            "type": "resource",
+            "resource": "faisca_guardada",
+            "max": "max(1, mod(\"int\")) + 1",
+            "recharge": "long_rest"
+           },
+           {
+            "type": "grant_action",
+            "resource": "faisca_guardada",
+            "economy": "bonus_action",
+            "cost": "1",
+            "heal": "1d6"
+           }
+          ]
+         }
+        ],
+        "cantripsKnown": 2,
+        "slots": [
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 2,
+        "features": [
+         {
+          "key": "feature:class-artifice-de-bras-bbad99--ligas-de-brasa@mesa",
+          "namePt": "Ligas de Brasa",
+          "descPt": [
+           "Ligas de Brasa: texto da mesa."
+          ],
+          "effects": [
+           {
+            "type": "choice",
+            "choice": "feature",
+            "count": 3
+           }
+          ],
+          "options": [
+           {
+            "key": "feature:class-artifice-de-bras-bbad99--liga-do-escudo@mesa",
+            "namePt": "Liga do Escudo",
+            "descPt": [
+             "Liga do Escudo: texto da mesa."
+            ],
+            "infusion": {
+             "accepts": "INFUSION_ACCEPTS_ARMOR_OR_SHIELD",
+             "effect": "INFUSION_EFFECT_ITEM_BONUS",
+             "bonusSteps": [
+              {
+               "classLevel": 2,
+               "bonus": 1
+              }
+             ]
+            }
+           },
+           {
+            "key": "feature:class-artifice-de-bras-bbad99--liga-da-lamina@mesa",
+            "namePt": "Liga da Lâmina",
+            "descPt": [
+             "Liga da Lâmina: texto da mesa."
+            ],
+            "infusion": {
+             "accepts": "INFUSION_ACCEPTS_WEAPON",
+             "effect": "INFUSION_EFFECT_ITEM_BONUS",
+             "bonusSteps": [
+              {
+               "classLevel": 2,
+               "bonus": 1
+              }
+             ]
+            }
+           },
+           {
+            "key": "feature:class-artifice-de-bras-bbad99--liga-do-foco@mesa",
+            "namePt": "Liga do Foco",
+            "descPt": [
+             "Liga do Foco: texto da mesa."
+            ],
+            "infusion": {
+             "accepts": "INFUSION_ACCEPTS_ANY_OBJECT",
+             "effect": "INFUSION_EFFECT_NONE"
+            }
+           },
+           {
+            "key": "feature:class-artifice-de-bras-bbad99--liga-do-resguardo@mesa",
+            "namePt": "Liga do Resguardo",
+            "descPt": [
+             "Liga do Resguardo: texto da mesa."
+            ],
+            "infusion": {
+             "accepts": "INFUSION_ACCEPTS_ANY_OBJECT",
+             "requiresAttunement": true,
+             "effect": "INFUSION_EFFECT_NONE"
+            }
+           }
+          ],
+          "infusionRule": {
+           "limitSteps": [
+            {
+             "classLevel": 2,
+             "active": 2
+            },
+            {
+             "classLevel": 6,
+             "active": 3
+            }
+           ]
+          }
+         }
+        ],
+        "cantripsKnown": 2,
+        "slots": [
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 2,
+        "cantripsKnown": 2,
+        "slots": [
+         3,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 2,
+        "cantripsKnown": 2,
+        "slots": [
+         3,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 3,
+        "features": [
+         {
+          "key": "feature:class-artifice-de-bras-bbad99--golpe-duplo@mesa",
+          "namePt": "Golpe Duplo",
+          "descPt": [
+           "Golpe Duplo: texto da mesa."
+          ],
+          "effects": [
+           {
+            "type": "extra_attack",
+            "count": 2
+           }
+          ]
+         }
+        ],
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 3,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 3,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 3,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 4,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 4,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 4,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 4,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 5,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 5,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 5,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 5,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 6,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 6,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 6,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 6,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "key": "subclass:forja-errante@mesa",
+     "kind": "TABLE_CONTENT_KIND_SUBCLASS",
+     "namePt": "Forja Errante",
+     "revision": 1,
+     "createdAt": "2026-12-23T02:30:30.375358Z",
+     "updatedAt": "2026-12-23T02:30:30.375358Z",
+     "tableSubclass": {
+      "namePt": "Forja Errante",
+      "classKey": "class:artifice-de-brasa@mesa",
+      "level": 3,
+      "descPt": [
+       "Quem anda com a forja nas costas."
+      ],
+      "levels": [
+       {
+        "level": 3,
+        "features": [
+         {
+          "key": "feature:subclass-forja-errante-f4e7f5--pele-de-fuligem@mesa",
+          "namePt": "Pele de Fuligem",
+          "descPt": [
+           "Pele de Fuligem: texto inventado da mesa."
+          ],
+          "effects": [
+           {
+            "type": "modifier",
+            "target": "ac",
+            "mode": "add",
+            "value": "1"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "level": 5,
+        "features": [
+         {
+          "key": "feature:subclass-forja-errante-f4e7f5--brasa-viva@mesa",
+          "namePt": "Brasa Viva",
+          "descPt": [
+           "Brasa Viva: texto inventado da mesa."
+          ],
+          "effects": [
+           {
+            "type": "extra_damage",
+            "applies": "any_target",
+            "dice": "1",
+            "diceSides": 6,
+            "damageType": "damage-type:fire",
+            "weapon": "any",
+            "frequency": "once_per_turn"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "alwaysPrepared": [
+       {
+        "classLevel": 3,
+        "spellKey": "spell:burning-hands"
+       },
+       {
+        "classLevel": 3,
+        "spellKey": "spell:shield"
+       },
+       {
+        "classLevel": 5,
+        "spellKey": "spell:scorching-ray"
+       }
+      ]
+     }
+    },
+    {
+     "key": "race:corujeiro@mesa",
+     "kind": "TABLE_CONTENT_KIND_RACE",
+     "namePt": "Corujeiro",
+     "revision": 1,
+     "createdAt": "2026-12-23T02:30:30.375358Z",
+     "updatedAt": "2026-12-23T02:30:30.375358Z",
+     "tableRace": {
+      "namePt": "Corujeiro",
+      "size": "Medium",
+      "speedFt": 30,
+      "abilityBonuses": {
+       "dexterity": 1,
+       "intelligence": 2
+      },
+      "darkvisionFt": 60,
+      "languages": [
+       "language:common"
+      ],
+      "traits": [
+       {
+        "key": "trait:race-corujeiro-402f4a--olhos-de-cacador@mesa",
+        "namePt": "Olhos de caçador",
+        "descPt": [
+         "Olhos de caçador: texto inventado da mesa."
+        ],
+        "effects": [
+         {
+          "type": "proficiency",
+          "proficiency": "skill:perception"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "key": "spell:manto-de-cinzas@mesa",
+     "kind": "TABLE_CONTENT_KIND_SPELL",
+     "namePt": "Manto de Cinzas",
+     "revision": 1,
+     "createdAt": "2026-12-23T02:30:30.375358Z",
+     "updatedAt": "2026-12-23T02:30:30.375358Z",
+     "tableSpell": {
+      "namePt": "Manto de Cinzas",
+      "level": 1,
+      "schoolKey": "school:evocation",
+      "castingTime": {
+       "unit": "CASTING_TIME_UNIT_ACTION",
+       "amount": 1
+      },
+      "range": {
+       "kind": "SPELL_RANGE_KIND_RANGED",
+       "distanceFt": 60
+      },
+      "duration": {
+       "kind": "SPELL_DURATION_KIND_TIMED",
+       "amount": 1,
+       "unit": "SPELL_DURATION_UNIT_MINUTE",
+       "upTo": true
+      },
+      "components": {
+       "verbal": true,
+       "somatic": true
+      },
+      "concentration": true,
+      "classKeys": [
+       "class:artifice-de-brasa@mesa",
+       "class:wizard"
+      ],
+      "descPt": [
+       "Manto de Cinzas: texto inventado da mesa."
+      ],
+      "target": {
+       "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+      },
+      "effect": {
+       "applies": "TABLE_EFFECT_APPLIES_ALL",
+       "modifiers": [
+        {
+         "kind": "TABLE_EFFECT_MODIFIER_KIND_AC_BONUS",
+         "value": 2
+        }
+       ],
+       "playerLabelPt": "Coberto de cinzas",
+       "visibility": "TABLE_EFFECT_AUDIENCE_PUBLIC"
+      }
+     }
+    },
+    {
+     "key": "spell:remendo-morno@mesa",
+     "kind": "TABLE_CONTENT_KIND_SPELL",
+     "namePt": "Remendo Morno",
+     "revision": 1,
+     "createdAt": "2026-12-23T02:30:30.375358Z",
+     "updatedAt": "2026-12-23T02:30:30.375358Z",
+     "tableSpell": {
+      "namePt": "Remendo Morno",
+      "level": 1,
+      "schoolKey": "school:evocation",
+      "castingTime": {
+       "unit": "CASTING_TIME_UNIT_ACTION",
+       "amount": 1
+      },
+      "range": {
+       "kind": "SPELL_RANGE_KIND_TOUCH"
+      },
+      "duration": {
+       "kind": "SPELL_DURATION_KIND_INSTANTANEOUS"
+      },
+      "components": {
+       "verbal": true,
+       "somatic": true
+      },
+      "classKeys": [
+       "class:artifice-de-brasa@mesa",
+       "class:wizard"
+      ],
+      "descPt": [
+       "Remendo Morno: texto inventado da mesa."
+      ],
+      "target": {
+       "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+      },
+      "heal": {
+       "dice": "2d4",
+       "perSlotLevel": "1d4",
+       "addsModifier": true
+      }
+     }
+    },
+    {
+     "key": "spell:remendo-quente@mesa",
+     "kind": "TABLE_CONTENT_KIND_SPELL",
+     "namePt": "Remendo Quente",
+     "revision": 1,
+     "createdAt": "2026-12-23T02:30:30.375358Z",
+     "updatedAt": "2026-12-23T02:30:30.375358Z",
+     "tableSpell": {
+      "namePt": "Remendo Quente",
+      "level": 1,
+      "schoolKey": "school:evocation",
+      "castingTime": {
+       "unit": "CASTING_TIME_UNIT_ACTION",
+       "amount": 1
+      },
+      "range": {
+       "kind": "SPELL_RANGE_KIND_TOUCH"
+      },
+      "duration": {
+       "kind": "SPELL_DURATION_KIND_INSTANTANEOUS"
+      },
+      "components": {
+       "verbal": true,
+       "somatic": true
+      },
+      "classKeys": [
+       "class:artifice-de-brasa@mesa",
+       "class:wizard"
+      ],
+      "descPt": [
+       "Remendo Quente: texto inventado da mesa."
+      ],
+      "target": {
+       "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+      },
+      "heal": {
+       "dice": "2d4"
+      }
+     }
+    },
+    {
+     "key": "spell:risco-de-fuligem@mesa",
+     "kind": "TABLE_CONTENT_KIND_SPELL",
+     "namePt": "Risco de Fuligem",
+     "revision": 1,
+     "createdAt": "2026-12-23T02:30:30.375358Z",
+     "updatedAt": "2026-12-23T02:30:30.375358Z",
+     "tableSpell": {
+      "namePt": "Risco de Fuligem",
+      "level": 1,
+      "schoolKey": "school:evocation",
+      "castingTime": {
+       "unit": "CASTING_TIME_UNIT_ACTION",
+       "amount": 1
+      },
+      "range": {
+       "kind": "SPELL_RANGE_KIND_RANGED",
+       "distanceFt": 60
+      },
+      "duration": {
+       "kind": "SPELL_DURATION_KIND_INSTANTANEOUS"
+      },
+      "components": {
+       "verbal": true,
+       "somatic": true
+      },
+      "classKeys": [
+       "class:artifice-de-brasa@mesa",
+       "class:wizard"
+      ],
+      "descPt": [
+       "Risco de Fuligem: texto inventado da mesa."
+      ],
+      "target": {
+       "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+      },
+      "attack": "ranged",
+      "damage": [
+       {
+        "damageTypeKey": "damage-type:necrotic",
+        "dice": "2d8",
+        "perSlotLevel": "1d8"
+       }
+      ]
+     }
+    },
+    {
+     "key": "spell:sopro-de-brasas@mesa",
+     "kind": "TABLE_CONTENT_KIND_SPELL",
+     "namePt": "Sopro de Brasas",
+     "revision": 1,
+     "createdAt": "2026-12-23T02:30:30.375358Z",
+     "updatedAt": "2026-12-23T02:30:30.375358Z",
+     "tableSpell": {
+      "namePt": "Sopro de Brasas",
+      "level": 2,
+      "schoolKey": "school:evocation",
+      "castingTime": {
+       "unit": "CASTING_TIME_UNIT_ACTION",
+       "amount": 1
+      },
+      "range": {
+       "kind": "SPELL_RANGE_KIND_RANGED",
+       "distanceFt": 60
+      },
+      "duration": {
+       "kind": "SPELL_DURATION_KIND_INSTANTANEOUS"
+      },
+      "components": {
+       "verbal": true,
+       "somatic": true
+      },
+      "classKeys": [
+       "class:artifice-de-brasa@mesa",
+       "class:wizard"
+      ],
+      "descPt": [
+       "Sopro de Brasas: texto inventado da mesa."
+      ],
+      "target": {
+       "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+      },
+      "save": {
+       "ability": "ABILITY_DEXTERITY",
+       "onSuccess": "SPELL_SAVE_SUCCESS_HALF"
+      },
+      "damage": [
+       {
+        "damageTypeKey": "damage-type:fire",
+        "dice": "4d6",
+        "perSlotLevel": "1d6"
+       }
+      ]
+     }
+    },
+    {
+     "key": "feat:maos-de-ferreiro@mesa",
+     "kind": "TABLE_CONTENT_KIND_FEAT",
+     "namePt": "Mãos de Ferreiro",
+     "revision": 1,
+     "createdAt": "2026-12-23T02:30:30.375358Z",
+     "updatedAt": "2026-12-23T02:30:30.375358Z",
+     "tableFeat": {
+      "namePt": "Mãos de Ferreiro",
+      "descPt": [
+       "Mãos que não queimam."
+      ],
+      "effects": [
+       {
+        "type": "modifier",
+        "target": "hp.max",
+        "mode": "add",
+        "value": "level()"
+       }
+      ]
+     }
+    },
+    {
+     "key": "classfeature:olhar-da-forja@mesa",
+     "kind": "TABLE_CONTENT_KIND_CLASS_FEATURE",
+     "namePt": "Olhar da Forja",
+     "revision": 1,
+     "createdAt": "2026-12-23T02:30:30.375358Z",
+     "updatedAt": "2026-12-23T02:30:30.375358Z",
+     "tableClassFeature": {
+      "namePt": "Olhar da Forja",
+      "descPt": [
+       "Vê o defeito da peça."
+      ],
+      "classKey": "class:wizard",
+      "level": 3,
+      "effects": [
+       {
+        "type": "resource",
+        "resource": "olhar",
+        "max": "prof()",
+        "recharge": "long_rest"
+       }
+      ]
+     }
+    },
+    {
+     "key": "creature:fole-ambulante@mesa",
+     "kind": "TABLE_CONTENT_KIND_CREATURE",
+     "namePt": "Fole Ambulante",
+     "revision": 1,
+     "createdAt": "2026-12-23T02:30:30.375358Z",
+     "updatedAt": "2026-12-23T02:30:30.375358Z",
+     "tableCreature": {
+      "namePt": "Fole Ambulante",
+      "baseKey": "monster:wolf",
+      "hitPoints": 25,
+      "armorClass": 16,
+      "traits": [
+       {
+        "namePt": "Fole",
+        "textPt": "Sopra ar quente."
+       }
+      ],
+      "damageBonusFormula": "prof()",
+      "attackBonusFormula": "mod(\"int\") + prof()",
+      "attacks": [
+       {
+        "namePt": "Sopro",
+        "melee": true,
+        "reachFt": 5,
+        "diceCount": 1,
+        "diceSides": 6,
+        "damageType": "damage-type:fire"
+       }
+      ]
+     }
+    },
+    {
+     "key": "weapon:malho-de-brasa@mesa",
+     "kind": "TABLE_CONTENT_KIND_WEAPON",
+     "namePt": "Malho de Brasa",
+     "revision": 1,
+     "createdAt": "2026-12-23T02:30:30.375358Z",
+     "updatedAt": "2026-12-23T02:30:30.375358Z",
+     "tableWeapon": {
+      "namePt": "Malho de Brasa",
+      "descPt": [
+       "Um malho curto."
+      ],
+      "category": "WEAPON_CATEGORY_SIMPLE",
+      "damage": "1d8",
+      "damageType": "damage-type:bludgeoning",
+      "weightOz": 64,
+      "priceCp": 1000
+     }
+    }
+   ],
+   "tableRevision": 1,
+   "contentVersion": "srd51@a8abc93b235c+fx.70+mesa.1"
+  }
+ },
+ {
+  "who": "M",
+  "method": "ImportTableContent",
+  "body": {
+   "campaignId": "0d633885-5af3-4515-be28-536bb76ac4c0",
+   "pack": {
+    "format": "meurpg.table-content",
+    "version": 1,
+    "name": "Varredura A03",
+    "entries": [
+     {
+      "key": "class:artifice-de-brasa@mesa",
+      "kind": "TABLE_CONTENT_KIND_CLASS",
+      "namePt": "Artífice de Brasa",
+      "tableClass": {
+       "namePt": "Artífice de Brasa",
+       "hitDie": 10,
+       "savingThrows": [
+        "ABILITY_CONSTITUTION",
+        "ABILITY_INTELLIGENCE"
+       ],
+       "skillChoose": 2,
+       "skillFrom": [
+        "skill:arcana",
+        "skill:history",
+        "skill:investigation",
+        "skill:medicine",
+        "skill:nature",
+        "skill:perception"
+       ],
+       "proficiencies": [
+        "proficiency:light-armor",
+        "proficiency:medium-armor",
+        "proficiency:shields",
+        "proficiency:simple-weapons",
+        "proficiency:smiths-tools"
+       ],
+       "minimums": {
+        "intelligence": 13
+       },
+       "multiclassProficiencies": [
+        "proficiency:light-armor"
+       ],
+       "subclassLevel": 3,
+       "asiLevels": [
+        4,
+        8,
+        12,
+        16,
+        19
+       ],
+       "casting": {
+        "kind": "half",
+        "ability": "ABILITY_INTELLIGENCE",
+        "preparation": "prepared",
+        "preparedMax": "max(1, mod(\"int\") + floor(level() / 2))",
+        "startLevel": 1,
+        "ritual": true,
+        "srdSpellKeys": [
+         "spell:cure-wounds",
+         "spell:fire-bolt",
+         "spell:mending",
+         "spell:light",
+         "spell:faerie-fire",
+         "spell:grease",
+         "spell:web",
+         "spell:heat-metal"
+        ]
+       },
+       "levels": [
+        {
+         "profBonus": 2,
+         "features": [
+          {
+           "key": "feature:class-artifice-de-bras-bbad99--faisca-guardada@mesa",
+           "namePt": "Faísca Guardada",
+           "descPt": [
+            "Faísca Guardada: texto da mesa."
+           ],
+           "effects": [
+            {
+             "type": "resource",
+             "resource": "faisca_guardada",
+             "max": "max(1, mod(\"int\")) + 1",
+             "recharge": "long_rest"
+            },
+            {
+             "type": "grant_action",
+             "resource": "faisca_guardada",
+             "economy": "bonus_action",
+             "cost": "1",
+             "heal": "1d6"
+            }
+           ]
+          }
+         ],
+         "cantripsKnown": 2,
+         "slots": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 2,
+         "features": [
+          {
+           "key": "feature:class-artifice-de-bras-bbad99--ligas-de-brasa@mesa",
+           "namePt": "Ligas de Brasa",
+           "descPt": [
+            "Ligas de Brasa: texto da mesa."
+           ],
+           "effects": [
+            {
+             "type": "choice",
+             "choice": "feature",
+             "count": 3
+            }
+           ],
+           "options": [
+            {
+             "key": "feature:class-artifice-de-bras-bbad99--liga-do-escudo@mesa",
+             "namePt": "Liga do Escudo",
+             "descPt": [
+              "Liga do Escudo: texto da mesa."
+             ],
+             "infusion": {
+              "accepts": "INFUSION_ACCEPTS_ARMOR_OR_SHIELD",
+              "effect": "INFUSION_EFFECT_ITEM_BONUS",
+              "bonusSteps": [
+               {
+                "classLevel": 2,
+                "bonus": 1
+               }
+              ]
+             }
+            },
+            {
+             "key": "feature:class-artifice-de-bras-bbad99--liga-da-lamina@mesa",
+             "namePt": "Liga da Lâmina",
+             "descPt": [
+              "Liga da Lâmina: texto da mesa."
+             ],
+             "infusion": {
+              "accepts": "INFUSION_ACCEPTS_WEAPON",
+              "effect": "INFUSION_EFFECT_ITEM_BONUS",
+              "bonusSteps": [
+               {
+                "classLevel": 2,
+                "bonus": 1
+               }
+              ]
+             }
+            },
+            {
+             "key": "feature:class-artifice-de-bras-bbad99--liga-do-foco@mesa",
+             "namePt": "Liga do Foco",
+             "descPt": [
+              "Liga do Foco: texto da mesa."
+             ],
+             "infusion": {
+              "accepts": "INFUSION_ACCEPTS_ANY_OBJECT",
+              "effect": "INFUSION_EFFECT_NONE"
+             }
+            },
+            {
+             "key": "feature:class-artifice-de-bras-bbad99--liga-do-resguardo@mesa",
+             "namePt": "Liga do Resguardo",
+             "descPt": [
+              "Liga do Resguardo: texto da mesa."
+             ],
+             "infusion": {
+              "accepts": "INFUSION_ACCEPTS_ANY_OBJECT",
+              "requiresAttunement": true,
+              "effect": "INFUSION_EFFECT_NONE"
+             }
+            }
+           ],
+           "infusionRule": {
+            "limitSteps": [
+             {
+              "classLevel": 2,
+              "active": 2
+             },
+             {
+              "classLevel": 6,
+              "active": 3
+             }
+            ]
+           }
+          }
+         ],
+         "cantripsKnown": 2,
+         "slots": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 2,
+         "cantripsKnown": 2,
+         "slots": [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 2,
+         "cantripsKnown": 2,
+         "slots": [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 3,
+         "features": [
+          {
+           "key": "feature:class-artifice-de-bras-bbad99--golpe-duplo@mesa",
+           "namePt": "Golpe Duplo",
+           "descPt": [
+            "Golpe Duplo: texto da mesa."
+           ],
+           "effects": [
+            {
+             "type": "extra_attack",
+             "count": 2
+            }
+           ]
+          }
+         ],
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 3,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 3,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 3,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 4,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 4,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 4,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 4,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 5,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 5,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 5,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 5,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 6,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 6,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 6,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "profBonus": 6,
+         "cantripsKnown": 2,
+         "slots": [
+          4,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "key": "classfeature:olhar-da-forja@mesa",
+      "kind": "TABLE_CONTENT_KIND_CLASS_FEATURE",
+      "namePt": "Olhar da Forja",
+      "tableClassFeature": {
+       "namePt": "Olhar da Forja",
+       "descPt": [
+        "Vê o defeito da peça."
+       ],
+       "classKey": "class:wizard",
+       "level": 3,
+       "effects": [
+        {
+         "type": "resource",
+         "resource": "olhar",
+         "max": "prof()",
+         "recharge": "long_rest"
+        }
+       ]
+      }
+     },
+     {
+      "key": "creature:fole-ambulante@mesa",
+      "kind": "TABLE_CONTENT_KIND_CREATURE",
+      "namePt": "Fole Ambulante",
+      "tableCreature": {
+       "namePt": "Fole Ambulante",
+       "baseKey": "monster:wolf",
+       "hitPoints": 25,
+       "armorClass": 16,
+       "traits": [
+        {
+         "namePt": "Fole",
+         "textPt": "Sopra ar quente."
+        }
+       ],
+       "damageBonusFormula": "prof()",
+       "attackBonusFormula": "mod(\"int\") + prof()",
+       "attacks": [
+        {
+         "namePt": "Sopro",
+         "melee": true,
+         "reachFt": 5,
+         "diceCount": 1,
+         "diceSides": 6,
+         "damageType": "damage-type:fire"
+        }
+       ]
+      }
+     },
+     {
+      "key": "feat:maos-de-ferreiro@mesa",
+      "kind": "TABLE_CONTENT_KIND_FEAT",
+      "namePt": "Mãos de Ferreiro",
+      "tableFeat": {
+       "namePt": "Mãos de Ferreiro",
+       "descPt": [
+        "Mãos que não queimam."
+       ],
+       "effects": [
+        {
+         "type": "modifier",
+         "target": "hp.max",
+         "mode": "add",
+         "value": "level()"
+        }
+       ]
+      }
+     },
+     {
+      "key": "race:corujeiro@mesa",
+      "kind": "TABLE_CONTENT_KIND_RACE",
+      "namePt": "Corujeiro",
+      "tableRace": {
+       "namePt": "Corujeiro",
+       "size": "Medium",
+       "speedFt": 30,
+       "abilityBonuses": {
+        "dexterity": 1,
+        "intelligence": 2
+       },
+       "darkvisionFt": 60,
+       "languages": [
+        "language:common"
+       ],
+       "traits": [
+        {
+         "key": "trait:race-corujeiro-402f4a--olhos-de-cacador@mesa",
+         "namePt": "Olhos de caçador",
+         "descPt": [
+          "Olhos de caçador: texto inventado da mesa."
+         ],
+         "effects": [
+          {
+           "type": "proficiency",
+           "proficiency": "skill:perception"
+          }
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "key": "spell:manto-de-cinzas@mesa",
+      "kind": "TABLE_CONTENT_KIND_SPELL",
+      "namePt": "Manto de Cinzas",
+      "tableSpell": {
+       "namePt": "Manto de Cinzas",
+       "level": 1,
+       "schoolKey": "school:evocation",
+       "castingTime": {
+        "unit": "CASTING_TIME_UNIT_ACTION",
+        "amount": 1
+       },
+       "range": {
+        "kind": "SPELL_RANGE_KIND_RANGED",
+        "distanceFt": 60
+       },
+       "duration": {
+        "kind": "SPELL_DURATION_KIND_TIMED",
+        "amount": 1,
+        "unit": "SPELL_DURATION_UNIT_MINUTE",
+        "upTo": true
+       },
+       "components": {
+        "verbal": true,
+        "somatic": true
+       },
+       "concentration": true,
+       "classKeys": [
+        "class:artifice-de-brasa@mesa",
+        "class:wizard"
+       ],
+       "descPt": [
+        "Manto de Cinzas: texto inventado da mesa."
+       ],
+       "target": {
+        "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+       },
+       "effect": {
+        "applies": "TABLE_EFFECT_APPLIES_ALL",
+        "modifiers": [
+         {
+          "kind": "TABLE_EFFECT_MODIFIER_KIND_AC_BONUS",
+          "value": 2
+         }
+        ],
+        "playerLabelPt": "Coberto de cinzas",
+        "visibility": "TABLE_EFFECT_AUDIENCE_PUBLIC"
+       }
+      }
+     },
+     {
+      "key": "spell:remendo-morno@mesa",
+      "kind": "TABLE_CONTENT_KIND_SPELL",
+      "namePt": "Remendo Morno",
+      "tableSpell": {
+       "namePt": "Remendo Morno",
+       "level": 1,
+       "schoolKey": "school:evocation",
+       "castingTime": {
+        "unit": "CASTING_TIME_UNIT_ACTION",
+        "amount": 1
+       },
+       "range": {
+        "kind": "SPELL_RANGE_KIND_TOUCH"
+       },
+       "duration": {
+        "kind": "SPELL_DURATION_KIND_INSTANTANEOUS"
+       },
+       "components": {
+        "verbal": true,
+        "somatic": true
+       },
+       "classKeys": [
+        "class:artifice-de-brasa@mesa",
+        "class:wizard"
+       ],
+       "descPt": [
+        "Remendo Morno: texto inventado da mesa."
+       ],
+       "target": {
+        "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+       },
+       "heal": {
+        "dice": "2d4",
+        "perSlotLevel": "1d4",
+        "addsModifier": true
+       }
+      }
+     },
+     {
+      "key": "spell:remendo-quente@mesa",
+      "kind": "TABLE_CONTENT_KIND_SPELL",
+      "namePt": "Remendo Quente",
+      "tableSpell": {
+       "namePt": "Remendo Quente",
+       "level": 1,
+       "schoolKey": "school:evocation",
+       "castingTime": {
+        "unit": "CASTING_TIME_UNIT_ACTION",
+        "amount": 1
+       },
+       "range": {
+        "kind": "SPELL_RANGE_KIND_TOUCH"
+       },
+       "duration": {
+        "kind": "SPELL_DURATION_KIND_INSTANTANEOUS"
+       },
+       "components": {
+        "verbal": true,
+        "somatic": true
+       },
+       "classKeys": [
+        "class:artifice-de-brasa@mesa",
+        "class:wizard"
+       ],
+       "descPt": [
+        "Remendo Quente: texto inventado da mesa."
+       ],
+       "target": {
+        "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+       },
+       "heal": {
+        "dice": "2d4"
+       }
+      }
+     },
+     {
+      "key": "spell:risco-de-fuligem@mesa",
+      "kind": "TABLE_CONTENT_KIND_SPELL",
+      "namePt": "Risco de Fuligem",
+      "tableSpell": {
+       "namePt": "Risco de Fuligem",
+       "level": 1,
+       "schoolKey": "school:evocation",
+       "castingTime": {
+        "unit": "CASTING_TIME_UNIT_ACTION",
+        "amount": 1
+       },
+       "range": {
+        "kind": "SPELL_RANGE_KIND_RANGED",
+        "distanceFt": 60
+       },
+       "duration": {
+        "kind": "SPELL_DURATION_KIND_INSTANTANEOUS"
+       },
+       "components": {
+        "verbal": true,
+        "somatic": true
+       },
+       "classKeys": [
+        "class:artifice-de-brasa@mesa",
+        "class:wizard"
+       ],
+       "descPt": [
+        "Risco de Fuligem: texto inventado da mesa."
+       ],
+       "target": {
+        "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+       },
+       "attack": "ranged",
+       "damage": [
+        {
+         "damageTypeKey": "damage-type:necrotic",
+         "dice": "2d8",
+         "perSlotLevel": "1d8"
+        }
+       ]
+      }
+     },
+     {
+      "key": "spell:sopro-de-brasas@mesa",
+      "kind": "TABLE_CONTENT_KIND_SPELL",
+      "namePt": "Sopro de Brasas",
+      "tableSpell": {
+       "namePt": "Sopro de Brasas",
+       "level": 2,
+       "schoolKey": "school:evocation",
+       "castingTime": {
+        "unit": "CASTING_TIME_UNIT_ACTION",
+        "amount": 1
+       },
+       "range": {
+        "kind": "SPELL_RANGE_KIND_RANGED",
+        "distanceFt": 60
+       },
+       "duration": {
+        "kind": "SPELL_DURATION_KIND_INSTANTANEOUS"
+       },
+       "components": {
+        "verbal": true,
+        "somatic": true
+       },
+       "classKeys": [
+        "class:artifice-de-brasa@mesa",
+        "class:wizard"
+       ],
+       "descPt": [
+        "Sopro de Brasas: texto inventado da mesa."
+       ],
+       "target": {
+        "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+       },
+       "save": {
+        "ability": "ABILITY_DEXTERITY",
+        "onSuccess": "SPELL_SAVE_SUCCESS_HALF"
+       },
+       "damage": [
+        {
+         "damageTypeKey": "damage-type:fire",
+         "dice": "4d6",
+         "perSlotLevel": "1d6"
+        }
+       ]
+      }
+     },
+     {
+      "key": "subclass:forja-errante@mesa",
+      "kind": "TABLE_CONTENT_KIND_SUBCLASS",
+      "namePt": "Forja Errante",
+      "tableSubclass": {
+       "namePt": "Forja Errante",
+       "classKey": "class:artifice-de-brasa@mesa",
+       "level": 3,
+       "descPt": [
+        "Quem anda com a forja nas costas."
+       ],
+       "levels": [
+        {
+         "level": 3,
+         "features": [
+          {
+           "key": "feature:subclass-forja-errante-f4e7f5--pele-de-fuligem@mesa",
+           "namePt": "Pele de Fuligem",
+           "descPt": [
+            "Pele de Fuligem: texto inventado da mesa."
+           ],
+           "effects": [
+            {
+             "type": "modifier",
+             "target": "ac",
+             "mode": "add",
+             "value": "1"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "level": 5,
+         "features": [
+          {
+           "key": "feature:subclass-forja-errante-f4e7f5--brasa-viva@mesa",
+           "namePt": "Brasa Viva",
+           "descPt": [
+            "Brasa Viva: texto inventado da mesa."
+           ],
+           "effects": [
+            {
+             "type": "extra_damage",
+             "applies": "any_target",
+             "dice": "1",
+             "diceSides": 6,
+             "damageType": "damage-type:fire",
+             "weapon": "any",
+             "frequency": "once_per_turn"
+            }
+           ]
+          }
+         ]
+        }
+       ],
+       "alwaysPrepared": [
+        {
+         "classLevel": 3,
+         "spellKey": "spell:burning-hands"
+        },
+        {
+         "classLevel": 3,
+         "spellKey": "spell:shield"
+        },
+        {
+         "classLevel": 5,
+         "spellKey": "spell:scorching-ray"
+        }
+       ]
+      }
+     },
+     {
+      "key": "weapon:malho-de-brasa@mesa",
+      "kind": "TABLE_CONTENT_KIND_WEAPON",
+      "namePt": "Malho de Brasa",
+      "tableWeapon": {
+       "namePt": "Malho de Brasa",
+       "descPt": [
+        "Um malho curto."
+       ],
+       "category": "WEAPON_CATEGORY_SIMPLE",
+       "damage": "1d8",
+       "damageType": "damage-type:bludgeoning",
+       "weightOz": 64,
+       "priceCp": 1000
+      }
+     }
+    ]
+   },
+   "mode": "TABLE_IMPORT_MODE_APPLY",
+   "idempotencyKey": "11dc47da-befc-41b4-9536-dfe72f7266ae"
+  },
+  "status": 200,
+  "answer": {
+   "mode": "TABLE_IMPORT_MODE_APPLY",
+   "packName": "Varredura A03",
+   "entries": [
+    {
+     "key": "class:artifice-de-brasa@mesa",
+     "kind": "TABLE_CONTENT_KIND_CLASS",
+     "namePt": "Artífice de Brasa",
+     "status": "TABLE_IMPORT_STATUS_UNCHANGED"
+    },
+    {
+     "key": "classfeature:olhar-da-forja@mesa",
+     "kind": "TABLE_CONTENT_KIND_CLASS_FEATURE",
+     "namePt": "Olhar da Forja",
+     "status": "TABLE_IMPORT_STATUS_UNCHANGED"
+    },
+    {
+     "key": "creature:fole-ambulante@mesa",
+     "kind": "TABLE_CONTENT_KIND_CREATURE",
+     "namePt": "Fole Ambulante",
+     "status": "TABLE_IMPORT_STATUS_UNCHANGED"
+    },
+    {
+     "key": "feat:maos-de-ferreiro@mesa",
+     "kind": "TABLE_CONTENT_KIND_FEAT",
+     "namePt": "Mãos de Ferreiro",
+     "status": "TABLE_IMPORT_STATUS_UNCHANGED"
+    },
+    {
+     "key": "race:corujeiro@mesa",
+     "kind": "TABLE_CONTENT_KIND_RACE",
+     "namePt": "Corujeiro",
+     "status": "TABLE_IMPORT_STATUS_UNCHANGED"
+    },
+    {
+     "key": "spell:manto-de-cinzas@mesa",
+     "kind": "TABLE_CONTENT_KIND_SPELL",
+     "namePt": "Manto de Cinzas",
+     "status": "TABLE_IMPORT_STATUS_UNCHANGED"
+    },
+    {
+     "key": "spell:remendo-morno@mesa",
+     "kind": "TABLE_CONTENT_KIND_SPELL",
+     "namePt": "Remendo Morno",
+     "status": "TABLE_IMPORT_STATUS_UNCHANGED"
+    },
+    {
+     "key": "spell:remendo-quente@mesa",
+     "kind": "TABLE_CONTENT_KIND_SPELL",
+     "namePt": "Remendo Quente",
+     "status": "TABLE_IMPORT_STATUS_UNCHANGED"
+    },
+    {
+     "key": "spell:risco-de-fuligem@mesa",
+     "kind": "TABLE_CONTENT_KIND_SPELL",
+     "namePt": "Risco de Fuligem",
+     "status": "TABLE_IMPORT_STATUS_UNCHANGED"
+    },
+    {
+     "key": "spell:sopro-de-brasas@mesa",
+     "kind": "TABLE_CONTENT_KIND_SPELL",
+     "namePt": "Sopro de Brasas",
+     "status": "TABLE_IMPORT_STATUS_UNCHANGED"
+    },
+    {
+     "key": "subclass:forja-errante@mesa",
+     "kind": "TABLE_CONTENT_KIND_SUBCLASS",
+     "namePt": "Forja Errante",
+     "status": "TABLE_IMPORT_STATUS_UNCHANGED"
+    },
+    {
+     "key": "weapon:malho-de-brasa@mesa",
+     "kind": "TABLE_CONTENT_KIND_WEAPON",
+     "namePt": "Malho de Brasa",
+     "status": "TABLE_IMPORT_STATUS_UNCHANGED"
+    }
+   ],
+   "totals": {
+    "unchanged": 12
+   },
+   "tableRevision": 1
+  }
+ },
+ {
+  "who": "M",
+  "method": "ListTableEntries",
+  "body": {
+   "campaignId": "0d633885-5af3-4515-be28-536bb76ac4c0"
+  },
+  "status": 200,
+  "answer": {
+   "entries": [
+    {
+     "key": "class:artifice-de-brasa@mesa",
+     "kind": "TABLE_CONTENT_KIND_CLASS",
+     "namePt": "Artífice de Brasa",
+     "revision": 1,
+     "createdAt": "2026-12-23T02:30:30.375358Z",
+     "updatedAt": "2026-12-23T02:30:30.375358Z",
+     "tableClass": {
+      "namePt": "Artífice de Brasa",
+      "hitDie": 10,
+      "savingThrows": [
+       "ABILITY_CONSTITUTION",
+       "ABILITY_INTELLIGENCE"
+      ],
+      "skillChoose": 2,
+      "skillFrom": [
+       "skill:arcana",
+       "skill:history",
+       "skill:investigation",
+       "skill:medicine",
+       "skill:nature",
+       "skill:perception"
+      ],
+      "proficiencies": [
+       "proficiency:light-armor",
+       "proficiency:medium-armor",
+       "proficiency:shields",
+       "proficiency:simple-weapons",
+       "proficiency:smiths-tools"
+      ],
+      "minimums": {
+       "intelligence": 13
+      },
+      "multiclassProficiencies": [
+       "proficiency:light-armor"
+      ],
+      "subclassLevel": 3,
+      "asiLevels": [
+       4,
+       8,
+       12,
+       16,
+       19
+      ],
+      "casting": {
+       "kind": "half",
+       "ability": "ABILITY_INTELLIGENCE",
+       "preparation": "prepared",
+       "preparedMax": "max(1, mod(\"int\") + floor(level() / 2))",
+       "startLevel": 1,
+       "ritual": true,
+       "srdSpellKeys": [
+        "spell:cure-wounds",
+        "spell:fire-bolt",
+        "spell:mending",
+        "spell:light",
+        "spell:faerie-fire",
+        "spell:grease",
+        "spell:web",
+        "spell:heat-metal"
+       ]
+      },
+      "levels": [
+       {
+        "profBonus": 2,
+        "features": [
+         {
+          "key": "feature:class-artifice-de-bras-bbad99--faisca-guardada@mesa",
+          "namePt": "Faísca Guardada",
+          "descPt": [
+           "Faísca Guardada: texto da mesa."
+          ],
+          "effects": [
+           {
+            "type": "resource",
+            "resource": "faisca_guardada",
+            "max": "max(1, mod(\"int\")) + 1",
+            "recharge": "long_rest"
+           },
+           {
+            "type": "grant_action",
+            "resource": "faisca_guardada",
+            "economy": "bonus_action",
+            "cost": "1",
+            "heal": "1d6"
+           }
+          ]
+         }
+        ],
+        "cantripsKnown": 2,
+        "slots": [
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 2,
+        "features": [
+         {
+          "key": "feature:class-artifice-de-bras-bbad99--ligas-de-brasa@mesa",
+          "namePt": "Ligas de Brasa",
+          "descPt": [
+           "Ligas de Brasa: texto da mesa."
+          ],
+          "effects": [
+           {
+            "type": "choice",
+            "choice": "feature",
+            "count": 3
+           }
+          ],
+          "options": [
+           {
+            "key": "feature:class-artifice-de-bras-bbad99--liga-do-escudo@mesa",
+            "namePt": "Liga do Escudo",
+            "descPt": [
+             "Liga do Escudo: texto da mesa."
+            ],
+            "infusion": {
+             "accepts": "INFUSION_ACCEPTS_ARMOR_OR_SHIELD",
+             "effect": "INFUSION_EFFECT_ITEM_BONUS",
+             "bonusSteps": [
+              {
+               "classLevel": 2,
+               "bonus": 1
+              }
+             ]
+            }
+           },
+           {
+            "key": "feature:class-artifice-de-bras-bbad99--liga-da-lamina@mesa",
+            "namePt": "Liga da Lâmina",
+            "descPt": [
+             "Liga da Lâmina: texto da mesa."
+            ],
+            "infusion": {
+             "accepts": "INFUSION_ACCEPTS_WEAPON",
+             "effect": "INFUSION_EFFECT_ITEM_BONUS",
+             "bonusSteps": [
+              {
+               "classLevel": 2,
+               "bonus": 1
+              }
+             ]
+            }
+           },
+           {
+            "key": "feature:class-artifice-de-bras-bbad99--liga-do-foco@mesa",
+            "namePt": "Liga do Foco",
+            "descPt": [
+             "Liga do Foco: texto da mesa."
+            ],
+            "infusion": {
+             "accepts": "INFUSION_ACCEPTS_ANY_OBJECT",
+             "effect": "INFUSION_EFFECT_NONE"
+            }
+           },
+           {
+            "key": "feature:class-artifice-de-bras-bbad99--liga-do-resguardo@mesa",
+            "namePt": "Liga do Resguardo",
+            "descPt": [
+             "Liga do Resguardo: texto da mesa."
+            ],
+            "infusion": {
+             "accepts": "INFUSION_ACCEPTS_ANY_OBJECT",
+             "requiresAttunement": true,
+             "effect": "INFUSION_EFFECT_NONE"
+            }
+           }
+          ],
+          "infusionRule": {
+           "limitSteps": [
+            {
+             "classLevel": 2,
+             "active": 2
+            },
+            {
+             "classLevel": 6,
+             "active": 3
+            }
+           ]
+          }
+         }
+        ],
+        "cantripsKnown": 2,
+        "slots": [
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 2,
+        "cantripsKnown": 2,
+        "slots": [
+         3,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 2,
+        "cantripsKnown": 2,
+        "slots": [
+         3,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 3,
+        "features": [
+         {
+          "key": "feature:class-artifice-de-bras-bbad99--golpe-duplo@mesa",
+          "namePt": "Golpe Duplo",
+          "descPt": [
+           "Golpe Duplo: texto da mesa."
+          ],
+          "effects": [
+           {
+            "type": "extra_attack",
+            "count": 2
+           }
+          ]
+         }
+        ],
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 3,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 3,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 3,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 4,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 4,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 4,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 4,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 5,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 5,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 5,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 5,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 6,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 6,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 6,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "profBonus": 6,
+        "cantripsKnown": 2,
+        "slots": [
+         4,
+         2,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "key": "subclass:forja-errante@mesa",
+     "kind": "TABLE_CONTENT_KIND_SUBCLASS",
+     "namePt": "Forja Errante",
+     "revision": 1,
+     "createdAt": "2026-12-23T02:30:30.375358Z",
+     "updatedAt": "2026-12-23T02:30:30.375358Z",
+     "tableSubclass": {
+      "namePt": "Forja Errante",
+      "classKey": "class:artifice-de-brasa@mesa",
+      "level": 3,
+      "descPt": [
+       "Quem anda com a forja nas costas."
+      ],
+      "levels": [
+       {
+        "level": 3,
+        "features": [
+         {
+          "key": "feature:subclass-forja-errante-f4e7f5--pele-de-fuligem@mesa",
+          "namePt": "Pele de Fuligem",
+          "descPt": [
+           "Pele de Fuligem: texto inventado da mesa."
+          ],
+          "effects": [
+           {
+            "type": "modifier",
+            "target": "ac",
+            "mode": "add",
+            "value": "1"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "level": 5,
+        "features": [
+         {
+          "key": "feature:subclass-forja-errante-f4e7f5--brasa-viva@mesa",
+          "namePt": "Brasa Viva",
+          "descPt": [
+           "Brasa Viva: texto inventado da mesa."
+          ],
+          "effects": [
+           {
+            "type": "extra_damage",
+            "applies": "any_target",
+            "dice": "1",
+            "diceSides": 6,
+            "damageType": "damage-type:fire",
+            "weapon": "any",
+            "frequency": "once_per_turn"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "alwaysPrepared": [
+       {
+        "classLevel": 3,
+        "spellKey": "spell:burning-hands"
+       },
+       {
+        "classLevel": 3,
+        "spellKey": "spell:shield"
+       },
+       {
+        "classLevel": 5,
+        "spellKey": "spell:scorching-ray"
+       }
+      ]
+     }
+    },
+    {
+     "key": "race:corujeiro@mesa",
+     "kind": "TABLE_CONTENT_KIND_RACE",
+     "namePt": "Corujeiro",
+     "revision": 1,
+     "createdAt": "2026-12-23T02:30:30.375358Z",
+     "updatedAt": "2026-12-23T02:30:30.375358Z",
+     "tableRace": {
+      "namePt": "Corujeiro",
+      "size": "Medium",
+      "speedFt": 30,
+      "abilityBonuses": {
+       "dexterity": 1,
+       "intelligence": 2
+      },
+      "darkvisionFt": 60,
+      "languages": [
+       "language:common"
+      ],
+      "traits": [
+       {
+        "key": "trait:race-corujeiro-402f4a--olhos-de-cacador@mesa",
+        "namePt": "Olhos de caçador",
+        "descPt": [
+         "Olhos de caçador: texto inventado da mesa."
+        ],
+        "effects": [
+         {
+          "type": "proficiency",
+          "proficiency": "skill:perception"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "key": "spell:manto-de-cinzas@mesa",
+     "kind": "TABLE_CONTENT_KIND_SPELL",
+     "namePt": "Manto de Cinzas",
+     "revision": 1,
+     "createdAt": "2026-12-23T02:30:30.375358Z",
+     "updatedAt": "2026-12-23T02:30:30.375358Z",
+     "tableSpell": {
+      "namePt": "Manto de Cinzas",
+      "level": 1,
+      "schoolKey": "school:evocation",
+      "castingTime": {
+       "unit": "CASTING_TIME_UNIT_ACTION",
+       "amount": 1
+      },
+      "range": {
+       "kind": "SPELL_RANGE_KIND_RANGED",
+       "distanceFt": 60
+      },
+      "duration": {
+       "kind": "SPELL_DURATION_KIND_TIMED",
+       "amount": 1,
+       "unit": "SPELL_DURATION_UNIT_MINUTE",
+       "upTo": true
+      },
+      "components": {
+       "verbal": true,
+       "somatic": true
+      },
+      "concentration": true,
+      "classKeys": [
+       "class:artifice-de-brasa@mesa",
+       "class:wizard"
+      ],
+      "descPt": [
+       "Manto de Cinzas: texto inventado da mesa."
+      ],
+      "target": {
+       "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+      },
+      "effect": {
+       "applies": "TABLE_EFFECT_APPLIES_ALL",
+       "modifiers": [
+        {
+         "kind": "TABLE_EFFECT_MODIFIER_KIND_AC_BONUS",
+         "value": 2
+        }
+       ],
+       "playerLabelPt": "Coberto de cinzas",
+       "visibility": "TABLE_EFFECT_AUDIENCE_PUBLIC"
+      }
+     }
+    },
+    {
+     "key": "spell:remendo-morno@mesa",
+     "kind": "TABLE_CONTENT_KIND_SPELL",
+     "namePt": "Remendo Morno",
+     "revision": 1,
+     "createdAt": "2026-12-23T02:30:30.375358Z",
+     "updatedAt": "2026-12-23T02:30:30.375358Z",
+     "tableSpell": {
+      "namePt": "Remendo Morno",
+      "level": 1,
+      "schoolKey": "school:evocation",
+      "castingTime": {
+       "unit": "CASTING_TIME_UNIT_ACTION",
+       "amount": 1
+      },
+      "range": {
+       "kind": "SPELL_RANGE_KIND_TOUCH"
+      },
+      "duration": {
+       "kind": "SPELL_DURATION_KIND_INSTANTANEOUS"
+      },
+      "components": {
+       "verbal": true,
+       "somatic": true
+      },
+      "classKeys": [
+       "class:artifice-de-brasa@mesa",
+       "class:wizard"
+      ],
+      "descPt": [
+       "Remendo Morno: texto inventado da mesa."
+      ],
+      "target": {
+       "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+      },
+      "heal": {
+       "dice": "2d4",
+       "perSlotLevel": "1d4",
+       "addsModifier": true
+      }
+     }
+    },
+    {
+     "key": "spell:remendo-quente@mesa",
+     "kind": "TABLE_CONTENT_KIND_SPELL",
+     "namePt": "Remendo Quente",
+     "revision": 1,
+     "createdAt": "2026-12-23T02:30:30.375358Z",
+     "updatedAt": "2026-12-23T02:30:30.375358Z",
+     "tableSpell": {
+      "namePt": "Remendo Quente",
+      "level": 1,
+      "schoolKey": "school:evocation",
+      "castingTime": {
+       "unit": "CASTING_TIME_UNIT_ACTION",
+       "amount": 1
+      },
+      "range": {
+       "kind": "SPELL_RANGE_KIND_TOUCH"
+      },
+      "duration": {
+       "kind": "SPELL_DURATION_KIND_INSTANTANEOUS"
+      },
+      "components": {
+       "verbal": true,
+       "somatic": true
+      },
+      "classKeys": [
+       "class:artifice-de-brasa@mesa",
+       "class:wizard"
+      ],
+      "descPt": [
+       "Remendo Quente: texto inventado da mesa."
+      ],
+      "target": {
+       "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+      },
+      "heal": {
+       "dice": "2d4"
+      }
+     }
+    },
+    {
+     "key": "spell:risco-de-fuligem@mesa",
+     "kind": "TABLE_CONTENT_KIND_SPELL",
+     "namePt": "Risco de Fuligem",
+     "revision": 1,
+     "createdAt": "2026-12-23T02:30:30.375358Z",
+     "updatedAt": "2026-12-23T02:30:30.375358Z",
+     "tableSpell": {
+      "namePt": "Risco de Fuligem",
+      "level": 1,
+      "schoolKey": "school:evocation",
+      "castingTime": {
+       "unit": "CASTING_TIME_UNIT_ACTION",
+       "amount": 1
+      },
+      "range": {
+       "kind": "SPELL_RANGE_KIND_RANGED",
+       "distanceFt": 60
+      },
+      "duration": {
+       "kind": "SPELL_DURATION_KIND_INSTANTANEOUS"
+      },
+      "components": {
+       "verbal": true,
+       "somatic": true
+      },
+      "classKeys": [
+       "class:artifice-de-brasa@mesa",
+       "class:wizard"
+      ],
+      "descPt": [
+       "Risco de Fuligem: texto inventado da mesa."
+      ],
+      "target": {
+       "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+      },
+      "attack": "ranged",
+      "damage": [
+       {
+        "damageTypeKey": "damage-type:necrotic",
+        "dice": "2d8",
+        "perSlotLevel": "1d8"
+       }
+      ]
+     }
+    },
+    {
+     "key": "spell:sopro-de-brasas@mesa",
+     "kind": "TABLE_CONTENT_KIND_SPELL",
+     "namePt": "Sopro de Brasas",
+     "revision": 1,
+     "createdAt": "2026-12-23T02:30:30.375358Z",
+     "updatedAt": "2026-12-23T02:30:30.375358Z",
+     "tableSpell": {
+      "namePt": "Sopro de Brasas",
+      "level": 2,
+      "schoolKey": "school:evocation",
+      "castingTime": {
+       "unit": "CASTING_TIME_UNIT_ACTION",
+       "amount": 1
+      },
+      "range": {
+       "kind": "SPELL_RANGE_KIND_RANGED",
+       "distanceFt": 60
+      },
+      "duration": {
+       "kind": "SPELL_DURATION_KIND_INSTANTANEOUS"
+      },
+      "components": {
+       "verbal": true,
+       "somatic": true
+      },
+      "classKeys": [
+       "class:artifice-de-brasa@mesa",
+       "class:wizard"
+      ],
+      "descPt": [
+       "Sopro de Brasas: texto inventado da mesa."
+      ],
+      "target": {
+       "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+      },
+      "save": {
+       "ability": "ABILITY_DEXTERITY",
+       "onSuccess": "SPELL_SAVE_SUCCESS_HALF"
+      },
+      "damage": [
+       {
+        "damageTypeKey": "damage-type:fire",
+        "dice": "4d6",
+        "perSlotLevel": "1d6"
+       }
+      ]
+     }
+    },
+    {
+     "key": "feat:maos-de-ferreiro@mesa",
+     "kind": "TABLE_CONTENT_KIND_FEAT",
+     "namePt": "Mãos de Ferreiro",
+     "revision": 1,
+     "createdAt": "2026-12-23T02:30:30.375358Z",
+     "updatedAt": "2026-12-23T02:30:30.375358Z",
+     "tableFeat": {
+      "namePt": "Mãos de Ferreiro",
+      "descPt": [
+       "Mãos que não queimam."
+      ],
+      "effects": [
+       {
+        "type": "modifier",
+        "target": "hp.max",
+        "mode": "add",
+        "value": "level()"
+       }
+      ]
+     }
+    },
+    {
+     "key": "classfeature:olhar-da-forja@mesa",
+     "kind": "TABLE_CONTENT_KIND_CLASS_FEATURE",
+     "namePt": "Olhar da Forja",
+     "revision": 1,
+     "createdAt": "2026-12-23T02:30:30.375358Z",
+     "updatedAt": "2026-12-23T02:30:30.375358Z",
+     "tableClassFeature": {
+      "namePt": "Olhar da Forja",
+      "descPt": [
+       "Vê o defeito da peça."
+      ],
+      "classKey": "class:wizard",
+      "level": 3,
+      "effects": [
+       {
+        "type": "resource",
+        "resource": "olhar",
+        "max": "prof()",
+        "recharge": "long_rest"
+       }
+      ]
+     }
+    },
+    {
+     "key": "creature:fole-ambulante@mesa",
+     "kind": "TABLE_CONTENT_KIND_CREATURE",
+     "namePt": "Fole Ambulante",
+     "revision": 1,
+     "createdAt": "2026-12-23T02:30:30.375358Z",
+     "updatedAt": "2026-12-23T02:30:30.375358Z",
+     "tableCreature": {
+      "namePt": "Fole Ambulante",
+      "baseKey": "monster:wolf",
+      "hitPoints": 25,
+      "armorClass": 16,
+      "traits": [
+       {
+        "namePt": "Fole",
+        "textPt": "Sopra ar quente."
+       }
+      ],
+      "damageBonusFormula": "prof()",
+      "attackBonusFormula": "mod(\"int\") + prof()",
+      "attacks": [
+       {
+        "namePt": "Sopro",
+        "melee": true,
+        "reachFt": 5,
+        "diceCount": 1,
+        "diceSides": 6,
+        "damageType": "damage-type:fire"
+       }
+      ]
+     }
+    },
+    {
+     "key": "weapon:malho-de-brasa@mesa",
+     "kind": "TABLE_CONTENT_KIND_WEAPON",
+     "namePt": "Malho de Brasa",
+     "revision": 1,
+     "createdAt": "2026-12-23T02:30:30.375358Z",
+     "updatedAt": "2026-12-23T02:30:30.375358Z",
+     "tableWeapon": {
+      "namePt": "Malho de Brasa",
+      "descPt": [
+       "Um malho curto."
+      ],
+      "category": "WEAPON_CATEGORY_SIMPLE",
+      "damage": "1d8",
+      "damageType": "damage-type:bludgeoning",
+      "weightOz": 64,
+      "priceCp": 1000
+     }
+    }
+   ],
+   "tableRevision": 1,
+   "contentVersion": "srd51@a8abc93b235c+fx.70+mesa.1"
+  }
+ },
+ {
+  "who": "M",
+  "method": "CreateTableEntry",
+  "body": {
+   "campaignId": "0d633885-5af3-4515-be28-536bb76ac4c0",
+   "idempotencyKey": "3073a85c-dd28-4f2c-a03a-4e0d14831d00",
+   "tableSpell": {
+    "namePt": "Bola de Fogo",
+    "level": 3,
+    "schoolKey": "school:evocation",
+    "castingTime": {
+     "unit": "CASTING_TIME_UNIT_ACTION",
+     "amount": 1
+    },
+    "range": {
+     "kind": "SPELL_RANGE_KIND_RANGED",
+     "distanceFt": 60
+    },
+    "duration": {
+     "kind": "SPELL_DURATION_KIND_INSTANTANEOUS"
+    },
+    "components": {
+     "verbal": true
+    },
+    "classKeys": [
+     "class:wizard"
+    ],
+    "descPt": [
+     "Linha um\n\nLinha dois **negrito** \"aspas\" 🔥"
+    ],
+    "target": {
+     "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+    },
+    "attack": "ranged",
+    "damage": [
+     {
+      "damageTypeKey": "damage-type:fire",
+      "dice": "1d6"
+     }
+    ]
+   }
+  },
+  "status": 200,
+  "answer": {
+   "entry": {
+    "key": "spell:bola-de-fogo@mesa",
+    "kind": "TABLE_CONTENT_KIND_SPELL",
+    "namePt": "Bola de Fogo",
+    "revision": 2,
+    "createdAt": "2026-12-23T02:30:30.430680Z",
+    "updatedAt": "2026-12-23T02:30:30.430680Z",
+    "tableSpell": {
+     "namePt": "Bola de Fogo",
+     "level": 3,
+     "schoolKey": "school:evocation",
+     "castingTime": {
+      "unit": "CASTING_TIME_UNIT_ACTION",
+      "amount": 1
+     },
+     "range": {
+      "kind": "SPELL_RANGE_KIND_RANGED",
+      "distanceFt": 60
+     },
+     "duration": {
+      "kind": "SPELL_DURATION_KIND_INSTANTANEOUS"
+     },
+     "components": {
+      "verbal": true
+     },
+     "classKeys": [
+      "class:wizard"
+     ],
+     "descPt": [
+      "Linha um\n\nLinha dois **negrito** \"aspas\" 🔥"
+     ],
+     "target": {
+      "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+     },
+     "attack": "ranged",
+     "damage": [
+      {
+       "damageTypeKey": "damage-type:fire",
+       "dice": "1d6"
+      }
+     ]
+    }
+   },
+   "tableRevision": 2
+  }
+ },
+ {
+  "who": "M",
+  "method": "CreateTableEntry",
+  "body": {
+   "campaignId": "0d633885-5af3-4515-be28-536bb76ac4c0",
+   "idempotencyKey": "a24ae4a3-021f-4fcb-9096-83aad5d59b40",
+   "tableSpell": {
+    "namePt": "Lança 🔥 \"da\" **Aurora** muito comprida muito comprida muito comprida muito comprida muito comprida",
+    "level": 3,
+    "schoolKey": "school:evocation",
+    "castingTime": {
+     "unit": "CASTING_TIME_UNIT_ACTION",
+     "amount": 1
+    },
+    "range": {
+     "kind": "SPELL_RANGE_KIND_RANGED",
+     "distanceFt": 60
+    },
+    "duration": {
+     "kind": "SPELL_DURATION_KIND_INSTANTANEOUS"
+    },
+    "components": {
+     "verbal": true
+    },
+    "classKeys": [
+     "class:wizard"
+    ],
+    "descPt": [
+     "Linha um\n\nLinha dois **negrito** \"aspas\" 🔥"
+    ],
+    "target": {
+     "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+    },
+    "attack": "ranged",
+    "damage": [
+     {
+      "damageTypeKey": "damage-type:fire",
+      "dice": "1d6"
+     }
+    ]
+   }
+  },
+  "status": 400,
+  "answer": {
+   "error": "invalid_argument",
+   "message": "the table's content was refused: 1 violation(s), see the details",
+   "details": [
+    {
+     "violations": [
+      {
+       "field": "table_spell.name_pt",
+       "reason": "bad_name",
+       "message": "the name has more than 80 characters"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "CreateTableEntry",
+  "body": {
+   "campaignId": "0d633885-5af3-4515-be28-536bb76ac4c0",
+   "idempotencyKey": "32dfa39f-486b-4e38-add6-42c3f7411e97",
+   "tableSpell": {
+    "namePt": "A\nB",
+    "level": 3,
+    "schoolKey": "school:evocation",
+    "castingTime": {
+     "unit": "CASTING_TIME_UNIT_ACTION",
+     "amount": 1
+    },
+    "range": {
+     "kind": "SPELL_RANGE_KIND_RANGED",
+     "distanceFt": 60
+    },
+    "duration": {
+     "kind": "SPELL_DURATION_KIND_INSTANTANEOUS"
+    },
+    "components": {
+     "verbal": true
+    },
+    "classKeys": [
+     "class:wizard"
+    ],
+    "descPt": [
+     "Linha um\n\nLinha dois **negrito** \"aspas\" 🔥"
+    ],
+    "target": {
+     "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+    },
+    "attack": "ranged",
+    "damage": [
+     {
+      "damageTypeKey": "damage-type:fire",
+      "dice": "1d6"
+     }
+    ]
+   }
+  },
+  "status": 400,
+  "answer": {
+   "error": "invalid_argument",
+   "message": "the table's content was refused: 1 violation(s), see the details",
+   "details": [
+    {
+     "violations": [
+      {
+       "field": "table_spell.name_pt",
+       "reason": "bad_name",
+       "message": "the name must be one line, without control or invisible characters"
+      }
+     ]
+    }
+   ]
+  }
+ }
+]

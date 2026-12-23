@@ -1,0 +1,1326 @@
+[
+ {
+  "who": "M",
+  "method": "EndTurn",
+  "body": {
+   "campaignId": "ce859ae8-65ee-4df8-8734-bc16cbdbd28c",
+   "encounterId": "dac5ccc4-0470-42f0-936d-4414858ce5ac",
+   "idempotencyKey": "8a423c27-4555-49a6-bbe5-eca3177b8f28",
+   "expectedCombatantId": "a0594d30-6a12-410e-a0ec-c99f12f10ded",
+   "expectedRound": 10,
+   "discardPendingDamage": true
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "dac5ccc4-0470-42f0-936d-4414858ce5ac",
+    "name": "Briga",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 10,
+    "currentCombatantId": "639ff61b-20ff-40b6-a250-9b59ba310e2c",
+    "combatants": [
+     {
+      "id": "419824e8-293d-46cf-9e95-3e826f9a467a",
+      "label": "Fagulha",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "4e49f53a-0138-488a-a061-67eb40f3880a",
+      "initiative": 21,
+      "initiativeBonus": 1,
+      "initiativeFace": 20,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 36,
+      "hitPointsMax": 36,
+      "hitPointsTemporary": 0,
+      "armorClass": 18,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "a0594d30-6a12-410e-a0ec-c99f12f10ded",
+      "label": "Nanquim",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "6cc9abfc-c025-4618-b2f6-b0fc4327699e",
+      "initiative": 18,
+      "initiativeBonus": 2,
+      "initiativeFace": 16,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "actionUsed": true,
+      "hitPointsCurrent": 20,
+      "hitPointsMax": 32,
+      "hitPointsTemporary": 0,
+      "armorClass": 12,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "639ff61b-20ff-40b6-a250-9b59ba310e2c",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "ac1bc1bf-d6d0-42d4-bd76-391001e6bd48",
+      "initiative": 14,
+      "initiativeBonus": 2,
+      "initiativeFace": 12,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_HURT",
+      "hitPointsCurrent": 4,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "034f44e4-7420-4804-a810-e5bad415ef2e",
+      "label": "Bafo",
+      "kind": "COMBATANT_KIND_CREATURE",
+      "initiative": 10,
+      "initiativeBonus": 2,
+      "initiativeFace": 8,
+      "speedFt": 40,
+      "movementLeftFt": 40,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 25,
+      "hitPointsMax": 25,
+      "hitPointsTemporary": 0,
+      "armorClass": 16,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 400,
+      "movementLeftDft": 400,
+      "coverMark": "COVER_DEGREE_NONE",
+      "creatureId": "714069ac-4df4-4835-85cd-009a6ce9e1b1",
+      "ownerCharacterId": "4e49f53a-0138-488a-a061-67eb40f3880a",
+      "monsterKey": "creature:fole-ambulante@mesa",
+      "monsterNamePt": "Fole Ambulante",
+      "creatureAttack": "CREATURE_ATTACK_FULL",
+      "summonGroupId": "cd5d1002-0c0a-4542-b7de-ee56d77bfd08"
+     },
+     {
+      "id": "889c5642-3baa-45aa-9285-f83979edc1e9",
+      "label": "Ogro",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "de5313e8-3928-4244-a7ce-9dc1ac818a1f",
+      "initiative": 6,
+      "initiativeBonus": -1,
+      "initiativeFace": 7,
+      "speedFt": 40,
+      "movementLeftFt": 40,
+      "state": "COMBATANT_STATE_HURT",
+      "hitPointsCurrent": 36,
+      "hitPointsMax": 59,
+      "hitPointsTemporary": 0,
+      "armorClass": 11,
+      "xpValue": 450,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_LARGE",
+      "speedDft": 400,
+      "movementLeftDft": 400,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:ogre",
+      "challengeRating": "2"
+     }
+    ],
+    "revision": 75,
+    "startedAt": "2026-12-23T02:32:20.018448Z",
+    "turnGroupIds": [
+     "639ff61b-20ff-40b6-a250-9b59ba310e2c"
+    ],
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "EndTurn",
+  "body": {
+   "campaignId": "ce859ae8-65ee-4df8-8734-bc16cbdbd28c",
+   "encounterId": "dac5ccc4-0470-42f0-936d-4414858ce5ac",
+   "idempotencyKey": "9a13126d-6125-4daa-ba54-ff1e80a68e16",
+   "expectedCombatantId": "639ff61b-20ff-40b6-a250-9b59ba310e2c",
+   "expectedRound": 10,
+   "discardPendingDamage": true
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "dac5ccc4-0470-42f0-936d-4414858ce5ac",
+    "name": "Briga",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 10,
+    "currentCombatantId": "034f44e4-7420-4804-a810-e5bad415ef2e",
+    "combatants": [
+     {
+      "id": "419824e8-293d-46cf-9e95-3e826f9a467a",
+      "label": "Fagulha",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "4e49f53a-0138-488a-a061-67eb40f3880a",
+      "initiative": 21,
+      "initiativeBonus": 1,
+      "initiativeFace": 20,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 36,
+      "hitPointsMax": 36,
+      "hitPointsTemporary": 0,
+      "armorClass": 18,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "a0594d30-6a12-410e-a0ec-c99f12f10ded",
+      "label": "Nanquim",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "6cc9abfc-c025-4618-b2f6-b0fc4327699e",
+      "initiative": 18,
+      "initiativeBonus": 2,
+      "initiativeFace": 16,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "actionUsed": true,
+      "hitPointsCurrent": 20,
+      "hitPointsMax": 32,
+      "hitPointsTemporary": 0,
+      "armorClass": 12,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "639ff61b-20ff-40b6-a250-9b59ba310e2c",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "ac1bc1bf-d6d0-42d4-bd76-391001e6bd48",
+      "initiative": 14,
+      "initiativeBonus": 2,
+      "initiativeFace": 12,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_HURT",
+      "hitPointsCurrent": 4,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "034f44e4-7420-4804-a810-e5bad415ef2e",
+      "label": "Bafo",
+      "kind": "COMBATANT_KIND_CREATURE",
+      "initiative": 10,
+      "initiativeBonus": 2,
+      "initiativeFace": 8,
+      "speedFt": 40,
+      "movementLeftFt": 40,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 25,
+      "hitPointsMax": 25,
+      "hitPointsTemporary": 0,
+      "armorClass": 16,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 400,
+      "movementLeftDft": 400,
+      "coverMark": "COVER_DEGREE_NONE",
+      "creatureId": "714069ac-4df4-4835-85cd-009a6ce9e1b1",
+      "ownerCharacterId": "4e49f53a-0138-488a-a061-67eb40f3880a",
+      "monsterKey": "creature:fole-ambulante@mesa",
+      "monsterNamePt": "Fole Ambulante",
+      "creatureAttack": "CREATURE_ATTACK_FULL",
+      "summonGroupId": "cd5d1002-0c0a-4542-b7de-ee56d77bfd08"
+     },
+     {
+      "id": "889c5642-3baa-45aa-9285-f83979edc1e9",
+      "label": "Ogro",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "de5313e8-3928-4244-a7ce-9dc1ac818a1f",
+      "initiative": 6,
+      "initiativeBonus": -1,
+      "initiativeFace": 7,
+      "speedFt": 40,
+      "movementLeftFt": 40,
+      "state": "COMBATANT_STATE_HURT",
+      "hitPointsCurrent": 36,
+      "hitPointsMax": 59,
+      "hitPointsTemporary": 0,
+      "armorClass": 11,
+      "xpValue": 450,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_LARGE",
+      "speedDft": 400,
+      "movementLeftDft": 400,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:ogre",
+      "challengeRating": "2"
+     }
+    ],
+    "revision": 76,
+    "startedAt": "2026-12-23T02:32:20.018448Z",
+    "turnGroupIds": [
+     "034f44e4-7420-4804-a810-e5bad415ef2e"
+    ],
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "J",
+  "method": "GetTurnOptions",
+  "body": {
+   "campaignId": "ce859ae8-65ee-4df8-8734-bc16cbdbd28c",
+   "encounterId": "dac5ccc4-0470-42f0-936d-4414858ce5ac",
+   "idempotencyKey": "ea28d919-992d-44f7-b94d-5f1b83d26341",
+   "combatantId": "034f44e4-7420-4804-a810-e5bad415ef2e"
+  },
+  "status": 200,
+  "answer": {
+   "options": {
+    "economy": {
+     "action": {
+      "available": true
+     },
+     "bonusAction": {
+      "available": true
+     },
+     "reaction": {
+      "available": true
+     },
+     "movement": {
+      "speedFt": 40,
+      "leftFt": 40,
+      "speedDft": 400,
+      "leftDft": 400
+     },
+     "attacksPerAction": 1,
+     "attacksLeft": 1
+    },
+    "attacks": [
+     {
+      "attack": {
+       "key": "creature:fole-ambulante@mesa#bite",
+       "name": "Bite",
+       "namePt": "Mordida",
+       "attackBonus": 5,
+       "damage": "2d4+4",
+       "damageTypePt": "perfurante",
+       "kind": "ATTACK_KIND_WEAPON",
+       "rangeFt": 5,
+       "damageDice": {
+        "count": 2,
+        "sides": 4,
+        "bonus": 4
+       },
+       "damageTypeKey": "damage-type:piercing",
+       "melee": true,
+       "notes": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (2d4 + 2) piercing damage. If the target is a creature, it must succeed on a DC 11 Strength saving throw or be knocked prone."
+      },
+      "enabled": true
+     },
+     {
+      "attack": {
+       "key": "creature:fole-ambulante@mesa#sopro",
+       "name": "Sopro",
+       "namePt": "Sopro",
+       "attackBonus": 5,
+       "damage": "1d6+2",
+       "damageTypePt": "fogo",
+       "kind": "ATTACK_KIND_WEAPON",
+       "rangeFt": 5,
+       "damageDice": {
+        "count": 1,
+        "sides": 6,
+        "bonus": 2
+       },
+       "damageTypeKey": "damage-type:fire",
+       "melee": true,
+       "notes": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 5 (1d6+2) fire damage."
+      },
+      "enabled": true
+     }
+    ],
+    "standardActions": [
+     {
+      "action": {
+       "key": "standard:attack",
+       "namePt": "Atacar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "enabled": true
+     },
+     {
+      "action": {
+       "key": "standard:dash",
+       "namePt": "Disparada",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "enabled": true
+     },
+     {
+      "action": {
+       "key": "standard:disengage",
+       "namePt": "Desengajar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "enabled": true
+     },
+     {
+      "action": {
+       "key": "standard:dodge",
+       "namePt": "Esquivar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "enabled": true
+     },
+     {
+      "action": {
+       "key": "standard:help",
+       "namePt": "Ajudar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "enabled": true
+     },
+     {
+      "action": {
+       "key": "standard:hide",
+       "namePt": "Esconder",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "enabled": true
+     },
+     {
+      "action": {
+       "key": "standard:ready",
+       "namePt": "Preparar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "enabled": true,
+      "viaReadyAction": true
+     },
+     {
+      "action": {
+       "key": "standard:search",
+       "namePt": "Procurar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "enabled": true
+     },
+     {
+      "action": {
+       "key": "standard:use-an-object",
+       "namePt": "Usar um objeto",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "enabled": true
+     }
+    ]
+   },
+   "yourTurn": true,
+   "attackTargets": [
+    {
+     "attackKey": "creature:fole-ambulante@mesa#bite",
+     "targets": [
+      {
+       "combatantId": "419824e8-293d-46cf-9e95-3e826f9a467a",
+       "label": "Fagulha",
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      },
+      {
+       "combatantId": "a0594d30-6a12-410e-a0ec-c99f12f10ded",
+       "label": "Nanquim",
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      },
+      {
+       "combatantId": "639ff61b-20ff-40b6-a250-9b59ba310e2c",
+       "label": "Goblin",
+       "state": "COMBATANT_STATE_HURT",
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      },
+      {
+       "combatantId": "889c5642-3baa-45aa-9285-f83979edc1e9",
+       "label": "Ogro",
+       "state": "COMBATANT_STATE_HURT",
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      }
+     ]
+    },
+    {
+     "attackKey": "creature:fole-ambulante@mesa#sopro",
+     "targets": [
+      {
+       "combatantId": "419824e8-293d-46cf-9e95-3e826f9a467a",
+       "label": "Fagulha",
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      },
+      {
+       "combatantId": "a0594d30-6a12-410e-a0ec-c99f12f10ded",
+       "label": "Nanquim",
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      },
+      {
+       "combatantId": "639ff61b-20ff-40b6-a250-9b59ba310e2c",
+       "label": "Goblin",
+       "state": "COMBATANT_STATE_HURT",
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      },
+      {
+       "combatantId": "889c5642-3baa-45aa-9285-f83979edc1e9",
+       "label": "Ogro",
+       "state": "COMBATANT_STATE_HURT",
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      }
+     ]
+    }
+   ],
+   "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE",
+   "contestAttackOptions": [
+    {
+     "kind": "CONTEST_ATTACK_OPTION_KIND_GRAPPLE",
+     "replacesAttack": true,
+     "enabled": true,
+     "attacksLeft": 1,
+     "targets": [
+      {
+       "combatantId": "419824e8-293d-46cf-9e95-3e826f9a467a",
+       "size": "CREATURE_SIZE_MEDIUM",
+       "eligible": true
+      },
+      {
+       "combatantId": "a0594d30-6a12-410e-a0ec-c99f12f10ded",
+       "size": "CREATURE_SIZE_MEDIUM",
+       "eligible": true
+      },
+      {
+       "combatantId": "639ff61b-20ff-40b6-a250-9b59ba310e2c",
+       "size": "CREATURE_SIZE_SMALL",
+       "eligible": true
+      },
+      {
+       "combatantId": "889c5642-3baa-45aa-9285-f83979edc1e9",
+       "size": "CREATURE_SIZE_LARGE",
+       "eligible": true
+      }
+     ],
+     "rollOption": {
+      "modifier": 1,
+      "known": true,
+      "mode": "ROLL_MODE_KIND_NORMAL"
+     }
+    },
+    {
+     "kind": "CONTEST_ATTACK_OPTION_KIND_SHOVE",
+     "replacesAttack": true,
+     "enabled": true,
+     "attacksLeft": 1,
+     "targets": [
+      {
+       "combatantId": "419824e8-293d-46cf-9e95-3e826f9a467a",
+       "size": "CREATURE_SIZE_MEDIUM",
+       "eligible": true
+      },
+      {
+       "combatantId": "a0594d30-6a12-410e-a0ec-c99f12f10ded",
+       "size": "CREATURE_SIZE_MEDIUM",
+       "eligible": true
+      },
+      {
+       "combatantId": "639ff61b-20ff-40b6-a250-9b59ba310e2c",
+       "size": "CREATURE_SIZE_SMALL",
+       "eligible": true
+      },
+      {
+       "combatantId": "889c5642-3baa-45aa-9285-f83979edc1e9",
+       "size": "CREATURE_SIZE_LARGE",
+       "eligible": true
+      }
+     ],
+     "rollOption": {
+      "modifier": 1,
+      "known": true,
+      "mode": "ROLL_MODE_KIND_NORMAL"
+     }
+    }
+   ],
+   "contestState": {
+    "hideActions": [
+     {
+      "key": "standard:hide",
+      "economy": "ACTION_ECONOMY_ACTION",
+      "enabled": true
+     }
+    ],
+    "helpAction": {
+     "key": "standard:help",
+     "economy": "ACTION_ECONOMY_ACTION",
+     "enabled": true
+    },
+    "hideOption": {
+     "modifier": 4,
+     "known": true,
+     "mode": "ROLL_MODE_KIND_NORMAL"
+    }
+   }
+  }
+ },
+ {
+  "who": "J",
+  "method": "RollAttack",
+  "body": {
+   "campaignId": "ce859ae8-65ee-4df8-8734-bc16cbdbd28c",
+   "encounterId": "dac5ccc4-0470-42f0-936d-4414858ce5ac",
+   "idempotencyKey": "f3d91f61-809b-4f15-a0f6-c6fdb71f8d60",
+   "attackerId": "034f44e4-7420-4804-a810-e5bad415ef2e",
+   "attackKey": "creature:fole-ambulante@mesa#bite",
+   "targetId": "889c5642-3baa-45aa-9285-f83979edc1e9",
+   "d20Face": 18
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "dac5ccc4-0470-42f0-936d-4414858ce5ac",
+    "name": "Briga",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 10,
+    "currentCombatantId": "034f44e4-7420-4804-a810-e5bad415ef2e",
+    "combatants": [
+     {
+      "id": "419824e8-293d-46cf-9e95-3e826f9a467a",
+      "label": "Fagulha",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "4e49f53a-0138-488a-a061-67eb40f3880a",
+      "initiative": 21,
+      "initiativeBonus": 1,
+      "initiativeFace": 20,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true
+     },
+     {
+      "id": "a0594d30-6a12-410e-a0ec-c99f12f10ded",
+      "label": "Nanquim",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "6cc9abfc-c025-4618-b2f6-b0fc4327699e",
+      "initiative": 18,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "639ff61b-20ff-40b6-a250-9b59ba310e2c",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_HURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "034f44e4-7420-4804-a810-e5bad415ef2e",
+      "label": "Bafo",
+      "kind": "COMBATANT_KIND_CREATURE",
+      "initiative": 10,
+      "initiativeBonus": 2,
+      "initiativeFace": 8,
+      "speedFt": 40,
+      "movementLeftFt": 40,
+      "actionUsed": true,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 25,
+      "hitPointsMax": 25,
+      "hitPointsTemporary": 0,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 400,
+      "movementLeftDft": 400,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true,
+      "creatureId": "714069ac-4df4-4835-85cd-009a6ce9e1b1",
+      "ownerCharacterId": "4e49f53a-0138-488a-a061-67eb40f3880a",
+      "monsterKey": "creature:fole-ambulante@mesa",
+      "monsterNamePt": "Fole Ambulante",
+      "creatureAttack": "CREATURE_ATTACK_FULL",
+      "summonGroupId": "cd5d1002-0c0a-4542-b7de-ee56d77bfd08"
+     },
+     {
+      "id": "889c5642-3baa-45aa-9285-f83979edc1e9",
+      "label": "Ogro",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_HURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_LARGE",
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 77,
+    "startedAt": "2026-12-23T02:32:20.018448Z",
+    "turnGroupIds": [
+     "034f44e4-7420-4804-a810-e5bad415ef2e"
+    ],
+    "mode": "ENCOUNTER_MODE_THEATRE"
+   },
+   "roll": {
+    "attackerId": "034f44e4-7420-4804-a810-e5bad415ef2e",
+    "targetId": "889c5642-3baa-45aa-9285-f83979edc1e9",
+    "attackKey": "creature:fole-ambulante@mesa#bite",
+    "d20": {
+     "diceCount": 1,
+     "diceSides": 20,
+     "faces": [
+      18
+     ],
+     "modifier": 5,
+     "total": 23,
+     "physical": true
+    },
+    "outcome": "ATTACK_OUTCOME_HIT",
+    "cover": "COVER_DEGREE_NONE",
+    "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE",
+    "mode": "ROLL_MODE_NORMAL",
+    "suggestedMode": "ROLL_MODE_NORMAL"
+   },
+   "pendingDamage": {
+    "id": "32a0ab00-538e-4424-baed-2997b81bf60b",
+    "attackerId": "034f44e4-7420-4804-a810-e5bad415ef2e",
+    "targetId": "889c5642-3baa-45aa-9285-f83979edc1e9",
+    "attackKey": "creature:fole-ambulante@mesa#bite",
+    "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL",
+    "diceCount": 2,
+    "diceSides": 4,
+    "bonus": 4,
+    "damageTypeKey": "damage-type:piercing",
+    "damageTypePt": "perfurante"
+   }
+  }
+ },
+ {
+  "who": "J",
+  "method": "RollDamage",
+  "body": {
+   "campaignId": "ce859ae8-65ee-4df8-8734-bc16cbdbd28c",
+   "encounterId": "dac5ccc4-0470-42f0-936d-4414858ce5ac",
+   "idempotencyKey": "de36687e-4e1d-494f-ad56-e2d1d5e8493b",
+   "pendingDamageId": "32a0ab00-538e-4424-baed-2997b81bf60b",
+   "typedSum": 6
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "dac5ccc4-0470-42f0-936d-4414858ce5ac",
+    "name": "Briga",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 10,
+    "currentCombatantId": "034f44e4-7420-4804-a810-e5bad415ef2e",
+    "combatants": [
+     {
+      "id": "419824e8-293d-46cf-9e95-3e826f9a467a",
+      "label": "Fagulha",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "4e49f53a-0138-488a-a061-67eb40f3880a",
+      "initiative": 21,
+      "initiativeBonus": 1,
+      "initiativeFace": 20,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true
+     },
+     {
+      "id": "a0594d30-6a12-410e-a0ec-c99f12f10ded",
+      "label": "Nanquim",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "6cc9abfc-c025-4618-b2f6-b0fc4327699e",
+      "initiative": 18,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "639ff61b-20ff-40b6-a250-9b59ba310e2c",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_HURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "034f44e4-7420-4804-a810-e5bad415ef2e",
+      "label": "Bafo",
+      "kind": "COMBATANT_KIND_CREATURE",
+      "initiative": 10,
+      "initiativeBonus": 2,
+      "initiativeFace": 8,
+      "speedFt": 40,
+      "movementLeftFt": 40,
+      "actionUsed": true,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 25,
+      "hitPointsMax": 25,
+      "hitPointsTemporary": 0,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 400,
+      "movementLeftDft": 400,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true,
+      "creatureId": "714069ac-4df4-4835-85cd-009a6ce9e1b1",
+      "ownerCharacterId": "4e49f53a-0138-488a-a061-67eb40f3880a",
+      "monsterKey": "creature:fole-ambulante@mesa",
+      "monsterNamePt": "Fole Ambulante",
+      "creatureAttack": "CREATURE_ATTACK_FULL",
+      "summonGroupId": "cd5d1002-0c0a-4542-b7de-ee56d77bfd08"
+     },
+     {
+      "id": "889c5642-3baa-45aa-9285-f83979edc1e9",
+      "label": "Ogro",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_BADLY_HURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_LARGE",
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 78,
+    "startedAt": "2026-12-23T02:32:20.018448Z",
+    "turnGroupIds": [
+     "034f44e4-7420-4804-a810-e5bad415ef2e"
+    ],
+    "mode": "ENCOUNTER_MODE_THEATRE"
+   },
+   "pendingDamage": {
+    "id": "32a0ab00-538e-4424-baed-2997b81bf60b",
+    "attackerId": "034f44e4-7420-4804-a810-e5bad415ef2e",
+    "targetId": "889c5642-3baa-45aa-9285-f83979edc1e9",
+    "attackKey": "creature:fole-ambulante@mesa#bite",
+    "status": "PENDING_DAMAGE_STATUS_APPLIED",
+    "diceCount": 2,
+    "diceSides": 4,
+    "bonus": 4,
+    "damageTypeKey": "damage-type:piercing",
+    "damageTypePt": "perfurante",
+    "roll": {
+     "diceCount": 2,
+     "diceSides": 4,
+     "modifier": 4,
+     "total": 10,
+     "physical": true
+    },
+    "amount": 10
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "ApplyPendingDamage",
+  "body": {
+   "campaignId": "ce859ae8-65ee-4df8-8734-bc16cbdbd28c",
+   "encounterId": "dac5ccc4-0470-42f0-936d-4414858ce5ac",
+   "idempotencyKey": "71d01d84-080a-4f80-982e-68aba560929b",
+   "pendingDamageId": "32a0ab00-538e-4424-baed-2997b81bf60b"
+  },
+  "status": 400,
+  "answer": {
+   "error": "failed_precondition",
+   "message": "the damage was applied or discarded already",
+   "details": [
+    {
+     "reason": "ENCOUNTER_BLOCKED_REASON_DAMAGE_RESOLVED"
+    }
+   ]
+  }
+ },
+ {
+  "who": "O",
+  "method": "GetTurnOptions",
+  "body": {
+   "campaignId": "ce859ae8-65ee-4df8-8734-bc16cbdbd28c",
+   "encounterId": "dac5ccc4-0470-42f0-936d-4414858ce5ac",
+   "idempotencyKey": "1a966273-e8c4-4d07-9f53-6127a1cb9726",
+   "combatantId": "034f44e4-7420-4804-a810-e5bad415ef2e"
+  },
+  "status": 403,
+  "answer": {
+   "error": "permission_denied",
+   "message": "only the combatant's player or the master may do this",
+   "details": []
+  }
+ },
+ {
+  "who": "J",
+  "method": "EndTurn",
+  "body": {
+   "campaignId": "ce859ae8-65ee-4df8-8734-bc16cbdbd28c",
+   "encounterId": "dac5ccc4-0470-42f0-936d-4414858ce5ac",
+   "idempotencyKey": "cbff97cd-c64f-4bd8-af6f-b0f6595610d3",
+   "expectedCombatantId": "034f44e4-7420-4804-a810-e5bad415ef2e",
+   "expectedRound": 10,
+   "discardPendingDamage": true
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "dac5ccc4-0470-42f0-936d-4414858ce5ac",
+    "name": "Briga",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 10,
+    "currentCombatantId": "889c5642-3baa-45aa-9285-f83979edc1e9",
+    "combatants": [
+     {
+      "id": "419824e8-293d-46cf-9e95-3e826f9a467a",
+      "label": "Fagulha",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "4e49f53a-0138-488a-a061-67eb40f3880a",
+      "initiative": 21,
+      "initiativeBonus": 1,
+      "initiativeFace": 20,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true
+     },
+     {
+      "id": "a0594d30-6a12-410e-a0ec-c99f12f10ded",
+      "label": "Nanquim",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "6cc9abfc-c025-4618-b2f6-b0fc4327699e",
+      "initiative": 18,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "639ff61b-20ff-40b6-a250-9b59ba310e2c",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_HURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "034f44e4-7420-4804-a810-e5bad415ef2e",
+      "label": "Bafo",
+      "kind": "COMBATANT_KIND_CREATURE",
+      "initiative": 10,
+      "initiativeBonus": 2,
+      "initiativeFace": 8,
+      "speedFt": 40,
+      "movementLeftFt": 40,
+      "actionUsed": true,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 25,
+      "hitPointsMax": 25,
+      "hitPointsTemporary": 0,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 400,
+      "movementLeftDft": 400,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true,
+      "creatureId": "714069ac-4df4-4835-85cd-009a6ce9e1b1",
+      "ownerCharacterId": "4e49f53a-0138-488a-a061-67eb40f3880a",
+      "monsterKey": "creature:fole-ambulante@mesa",
+      "monsterNamePt": "Fole Ambulante",
+      "creatureAttack": "CREATURE_ATTACK_FULL",
+      "summonGroupId": "cd5d1002-0c0a-4542-b7de-ee56d77bfd08"
+     },
+     {
+      "id": "889c5642-3baa-45aa-9285-f83979edc1e9",
+      "label": "Ogro",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_BADLY_HURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_LARGE",
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 79,
+    "startedAt": "2026-12-23T02:32:20.018448Z",
+    "turnGroupIds": [
+     "889c5642-3baa-45aa-9285-f83979edc1e9"
+    ],
+    "mode": "ENCOUNTER_MODE_THEATRE"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "AdjustCombatantHitPoints",
+  "body": {
+   "campaignId": "ce859ae8-65ee-4df8-8734-bc16cbdbd28c",
+   "encounterId": "dac5ccc4-0470-42f0-936d-4414858ce5ac",
+   "idempotencyKey": "1d5e0bfe-3f47-4117-ab6c-3306a7073e98",
+   "combatantId": "889c5642-3baa-45aa-9285-f83979edc1e9",
+   "delta": -99,
+   "hitPointsDelta": -99,
+   "hitPoints": 0
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "dac5ccc4-0470-42f0-936d-4414858ce5ac",
+    "name": "Briga",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 10,
+    "currentCombatantId": "889c5642-3baa-45aa-9285-f83979edc1e9",
+    "combatants": [
+     {
+      "id": "419824e8-293d-46cf-9e95-3e826f9a467a",
+      "label": "Fagulha",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "4e49f53a-0138-488a-a061-67eb40f3880a",
+      "initiative": 21,
+      "initiativeBonus": 1,
+      "initiativeFace": 20,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 36,
+      "hitPointsMax": 36,
+      "hitPointsTemporary": 0,
+      "armorClass": 18,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "a0594d30-6a12-410e-a0ec-c99f12f10ded",
+      "label": "Nanquim",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "6cc9abfc-c025-4618-b2f6-b0fc4327699e",
+      "initiative": 18,
+      "initiativeBonus": 2,
+      "initiativeFace": 16,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "actionUsed": true,
+      "hitPointsCurrent": 20,
+      "hitPointsMax": 32,
+      "hitPointsTemporary": 0,
+      "armorClass": 12,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "639ff61b-20ff-40b6-a250-9b59ba310e2c",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "ac1bc1bf-d6d0-42d4-bd76-391001e6bd48",
+      "initiative": 14,
+      "initiativeBonus": 2,
+      "initiativeFace": 12,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_HURT",
+      "hitPointsCurrent": 4,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "034f44e4-7420-4804-a810-e5bad415ef2e",
+      "label": "Bafo",
+      "kind": "COMBATANT_KIND_CREATURE",
+      "initiative": 10,
+      "initiativeBonus": 2,
+      "initiativeFace": 8,
+      "speedFt": 40,
+      "movementLeftFt": 40,
+      "actionUsed": true,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 25,
+      "hitPointsMax": 25,
+      "hitPointsTemporary": 0,
+      "armorClass": 16,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 400,
+      "movementLeftDft": 400,
+      "coverMark": "COVER_DEGREE_NONE",
+      "creatureId": "714069ac-4df4-4835-85cd-009a6ce9e1b1",
+      "ownerCharacterId": "4e49f53a-0138-488a-a061-67eb40f3880a",
+      "monsterKey": "creature:fole-ambulante@mesa",
+      "monsterNamePt": "Fole Ambulante",
+      "creatureAttack": "CREATURE_ATTACK_FULL",
+      "summonGroupId": "cd5d1002-0c0a-4542-b7de-ee56d77bfd08"
+     },
+     {
+      "id": "889c5642-3baa-45aa-9285-f83979edc1e9",
+      "label": "Ogro",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "de5313e8-3928-4244-a7ce-9dc1ac818a1f",
+      "initiative": 6,
+      "initiativeBonus": -1,
+      "initiativeFace": 7,
+      "speedFt": 40,
+      "movementLeftFt": 40,
+      "state": "COMBATANT_STATE_DEFEATED",
+      "hitPointsCurrent": 0,
+      "hitPointsMax": 59,
+      "hitPointsTemporary": 0,
+      "defeated": true,
+      "armorClass": 11,
+      "xpValue": 450,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_LARGE",
+      "speedDft": 400,
+      "movementLeftDft": 400,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:ogre",
+      "challengeRating": "2"
+     }
+    ],
+    "revision": 80,
+    "startedAt": "2026-12-23T02:32:20.018448Z",
+    "turnGroupIds": [
+     "889c5642-3baa-45aa-9285-f83979edc1e9"
+    ],
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "deaths": [
+     {
+      "combatantId": "889c5642-3baa-45aa-9285-f83979edc1e9",
+      "name": "Ogro",
+      "deathRound": 10,
+      "fitsRevivify": true,
+      "revivifyBlocked": false
+     }
+    ],
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "EndEncounter",
+  "body": {
+   "campaignId": "ce859ae8-65ee-4df8-8734-bc16cbdbd28c",
+   "encounterId": "dac5ccc4-0470-42f0-936d-4414858ce5ac",
+   "idempotencyKey": "5df6e9ef-b71d-4f0d-adef-a1d99f2c0364"
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "dac5ccc4-0470-42f0-936d-4414858ce5ac",
+    "name": "Briga",
+    "status": "ENCOUNTER_STATUS_ENDED",
+    "round": 10,
+    "combatants": [
+     {
+      "id": "419824e8-293d-46cf-9e95-3e826f9a467a",
+      "label": "Fagulha",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "4e49f53a-0138-488a-a061-67eb40f3880a",
+      "initiative": 21,
+      "initiativeBonus": 1,
+      "initiativeFace": 20,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 36,
+      "hitPointsMax": 36,
+      "hitPointsTemporary": 0,
+      "armorClass": 18,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "a0594d30-6a12-410e-a0ec-c99f12f10ded",
+      "label": "Nanquim",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "6cc9abfc-c025-4618-b2f6-b0fc4327699e",
+      "initiative": 18,
+      "initiativeBonus": 2,
+      "initiativeFace": 16,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "actionUsed": true,
+      "hitPointsCurrent": 20,
+      "hitPointsMax": 32,
+      "hitPointsTemporary": 0,
+      "armorClass": 12,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "639ff61b-20ff-40b6-a250-9b59ba310e2c",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "ac1bc1bf-d6d0-42d4-bd76-391001e6bd48",
+      "initiative": 14,
+      "initiativeBonus": 2,
+      "initiativeFace": 12,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_HURT",
+      "hitPointsCurrent": 4,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "034f44e4-7420-4804-a810-e5bad415ef2e",
+      "label": "Bafo",
+      "kind": "COMBATANT_KIND_CREATURE",
+      "initiative": 10,
+      "initiativeBonus": 2,
+      "initiativeFace": 8,
+      "speedFt": 40,
+      "movementLeftFt": 40,
+      "actionUsed": true,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 25,
+      "hitPointsMax": 25,
+      "hitPointsTemporary": 0,
+      "armorClass": 16,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 400,
+      "movementLeftDft": 400,
+      "coverMark": "COVER_DEGREE_NONE",
+      "creatureId": "714069ac-4df4-4835-85cd-009a6ce9e1b1",
+      "ownerCharacterId": "4e49f53a-0138-488a-a061-67eb40f3880a",
+      "monsterKey": "creature:fole-ambulante@mesa",
+      "monsterNamePt": "Fole Ambulante",
+      "creatureAttack": "CREATURE_ATTACK_FULL",
+      "summonGroupId": "cd5d1002-0c0a-4542-b7de-ee56d77bfd08"
+     },
+     {
+      "id": "889c5642-3baa-45aa-9285-f83979edc1e9",
+      "label": "Ogro",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "de5313e8-3928-4244-a7ce-9dc1ac818a1f",
+      "initiative": 6,
+      "initiativeBonus": -1,
+      "initiativeFace": 7,
+      "speedFt": 40,
+      "movementLeftFt": 40,
+      "state": "COMBATANT_STATE_DEFEATED",
+      "hitPointsCurrent": 0,
+      "hitPointsMax": 59,
+      "hitPointsTemporary": 0,
+      "defeated": true,
+      "armorClass": 11,
+      "xpValue": 450,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_LARGE",
+      "speedDft": 400,
+      "movementLeftDft": 400,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:ogre",
+      "challengeRating": "2"
+     }
+    ],
+    "revision": 81,
+    "startedAt": "2026-12-23T02:32:20.018448Z",
+    "endedAt": "2026-12-23T02:33:35.808529Z",
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "deaths": [
+     {
+      "combatantId": "889c5642-3baa-45aa-9285-f83979edc1e9",
+      "name": "Ogro",
+      "deathRound": 10,
+      "fitsRevivify": true,
+      "revivifyBlocked": false
+     }
+    ],
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "AwardXP",
+  "body": {
+   "campaignId": "ce859ae8-65ee-4df8-8734-bc16cbdbd28c",
+   "mode": "XP_AWARD_MODE_ENEMIES",
+   "encounterId": "dac5ccc4-0470-42f0-936d-4414858ce5ac",
+   "characterIds": [
+    "6cc9abfc-c025-4618-b2f6-b0fc4327699e",
+    "4e49f53a-0138-488a-a061-67eb40f3880a"
+   ],
+   "idempotencyKey": "fdcd6b17-19f4-4bf8-9f26-5faca886c8eb"
+  },
+  "status": 400,
+  "answer": {
+   "error": "invalid_argument",
+   "message": "reason must not be empty",
+   "details": []
+  }
+ }
+]

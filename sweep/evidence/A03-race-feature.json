@@ -1,0 +1,336 @@
+[
+ {
+  "who": "M",
+  "method": "CreateTableEntry",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "idempotencyKey": "61d4c267-4ada-4f87-9573-6cf5fbf28699",
+   "tableRace": {
+    "namePt": "Cinzento",
+    "size": "Medium",
+    "speedFt": 25,
+    "darkvisionFt": 60,
+    "abilityBonuses": {
+     "intelligence": 2,
+     "constitution": 1
+    },
+    "languages": [
+     "language:common"
+    ],
+    "traits": [
+     {
+      "namePt": "Pele de Cinza",
+      "descPt": [
+       "Pele de Cinza: texto inventado da mesa."
+      ],
+      "effects": [
+       {
+        "type": "resistance",
+        "kind": "resist",
+        "damageTypes": [
+         "damage-type:fire"
+        ]
+       }
+      ]
+     },
+     {
+      "namePt": "Fagulha Nata",
+      "descPt": [
+       "Fagulha Nata: texto inventado da mesa."
+      ],
+      "effects": [
+       {
+        "type": "granted_spell",
+        "spell": "spell:light",
+        "ability": "int"
+       }
+      ]
+     },
+     {
+      "namePt": "Última Brasa",
+      "descPt": [
+       "Última Brasa: texto inventado da mesa."
+      ],
+      "effects": [
+       {
+        "type": "resource",
+        "resource": "ultima_brasa",
+        "max": "1",
+        "recharge": "long_rest"
+       },
+       {
+        "type": "on_event",
+        "event": "drop_to_zero",
+        "resource": "ultima_brasa",
+        "cost": "1",
+        "heal": "1d4"
+       }
+      ]
+     },
+     {
+      "namePt": "Velas",
+      "descPt": [
+       "Velas: texto inventado da mesa."
+      ],
+      "effects": [
+       {
+        "type": "note",
+        "textPt": "As velas acendem quando você entra."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "status": 200,
+  "answer": {
+   "entry": {
+    "key": "race:cinzento@mesa",
+    "kind": "TABLE_CONTENT_KIND_RACE",
+    "namePt": "Cinzento",
+    "revision": 18,
+    "createdAt": "2026-12-23T02:31:58.937329Z",
+    "updatedAt": "2026-12-23T02:31:58.937329Z",
+    "tableRace": {
+     "namePt": "Cinzento",
+     "size": "Medium",
+     "speedFt": 25,
+     "abilityBonuses": {
+      "constitution": 1,
+      "intelligence": 2
+     },
+     "darkvisionFt": 60,
+     "languages": [
+      "language:common"
+     ],
+     "traits": [
+      {
+       "key": "trait:race-cinzento-adfdd7--pele-de-cinza@mesa",
+       "namePt": "Pele de Cinza",
+       "descPt": [
+        "Pele de Cinza: texto inventado da mesa."
+       ],
+       "effects": [
+        {
+         "type": "resistance",
+         "damageTypes": [
+          "damage-type:fire"
+         ],
+         "kind": "resist"
+        }
+       ]
+      },
+      {
+       "key": "trait:race-cinzento-adfdd7--fagulha-nata@mesa",
+       "namePt": "Fagulha Nata",
+       "descPt": [
+        "Fagulha Nata: texto inventado da mesa."
+       ],
+       "effects": [
+        {
+         "type": "granted_spell",
+         "ability": "int",
+         "spell": "spell:light"
+        }
+       ]
+      },
+      {
+       "key": "trait:race-cinzento-adfdd7--ultima-brasa@mesa",
+       "namePt": "Última Brasa",
+       "descPt": [
+        "Última Brasa: texto inventado da mesa."
+       ],
+       "effects": [
+        {
+         "type": "resource",
+         "resource": "ultima_brasa",
+         "max": "1",
+         "recharge": "long_rest"
+        },
+        {
+         "type": "on_event",
+         "resource": "ultima_brasa",
+         "cost": "1",
+         "heal": "1d4",
+         "event": "drop_to_zero"
+        }
+       ]
+      },
+      {
+       "key": "trait:race-cinzento-adfdd7--velas@mesa",
+       "namePt": "Velas",
+       "descPt": [
+        "Velas: texto inventado da mesa."
+       ],
+       "effects": [
+        {
+         "type": "note",
+         "textPt": "As velas acendem quando você entra."
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "tableRevision": 18
+  }
+ },
+ {
+  "who": "M",
+  "method": "CreateTableEntry",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "idempotencyKey": "a0b7d33f-af9e-4c3a-b00f-b2a87cf99b42",
+   "tableFeat": {
+    "namePt": "Mente de Bigorna",
+    "descPt": [
+     "A forja não distrai."
+    ],
+    "prerequisite": {
+     "spellcasting": true
+    },
+    "effects": [
+     {
+      "type": "ability_increase",
+      "count": "1",
+      "from": [
+       "con"
+      ],
+      "value": "1"
+     },
+     {
+      "type": "roll_mode",
+      "roll": "advantage",
+      "targets": [
+       "save.con"
+      ],
+      "when": ""
+     }
+    ]
+   }
+  },
+  "status": 200,
+  "answer": {
+   "entry": {
+    "key": "feat:mente-de-bigorna@mesa",
+    "kind": "TABLE_CONTENT_KIND_FEAT",
+    "namePt": "Mente de Bigorna",
+    "revision": 19,
+    "createdAt": "2026-12-23T02:31:58.957189Z",
+    "updatedAt": "2026-12-23T02:31:58.957189Z",
+    "tableFeat": {
+     "namePt": "Mente de Bigorna",
+     "descPt": [
+      "A forja não distrai."
+     ],
+     "prerequisite": {
+      "spellcasting": true
+     },
+     "effects": [
+      {
+       "type": "ability_increase",
+       "value": "1",
+       "count": 1,
+       "from": [
+        "con"
+       ]
+      },
+      {
+       "type": "roll_mode",
+       "roll": "advantage",
+       "targets": [
+        "save.con"
+       ]
+      }
+     ]
+    }
+   },
+   "tableRevision": 19
+  }
+ },
+ {
+  "who": "O",
+  "method": "CreateCharacter",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "kind": "CHARACTER_KIND_PLAYER",
+   "name": "Nanquim",
+   "sheet": {
+    "full": {
+     "baseScores": {
+      "strength": 8,
+      "dexterity": 14,
+      "constitution": 14,
+      "intelligence": 15,
+      "wisdom": 12,
+      "charisma": 10
+     },
+     "raceKey": "race:cinzento@mesa",
+     "subraceKey": "",
+     "classes": [
+      {
+       "classKey": "class:wizard",
+       "level": 5,
+       "subclassKey": "subclass:evocation"
+      }
+     ],
+     "backgroundKey": "background:acolyte",
+     "skillProficiencyKeys": [
+      "skill:arcana",
+      "skill:investigation"
+     ],
+     "hitPoints": {
+      "method": "HIT_POINTS_METHOD_AVERAGE"
+     },
+     "weaponKeys": [
+      "equipment:dagger"
+     ],
+     "cantripKeys": [
+      "spell:fire-bolt",
+      "spell:light",
+      "spell:mage-hand",
+      "spell:ray-of-frost"
+     ],
+     "knownSpellKeys": [
+      "spell:magic-missile",
+      "spell:shield",
+      "spell:mage-armor",
+      "spell:sleep",
+      "spell:detect-magic",
+      "spell:burning-hands",
+      "spell:identify",
+      "spell:thunderwave",
+      "spell:scorching-ray",
+      "spell:misty-step",
+      "spell:web",
+      "spell:invisibility",
+      "spell:fireball",
+      "spell:counterspell"
+     ],
+     "preparedSpellKeys": [
+      "spell:magic-missile",
+      "spell:shield",
+      "spell:mage-armor",
+      "spell:sleep"
+     ],
+     "featureChoiceKeys": [
+      "background:acolyte#language=language:abyssal",
+      "background:acolyte#language=language:dwarvish"
+     ]
+    }
+   },
+   "idempotencyKey": "efb11756-55b4-4c42-837d-058c5da7539e"
+  },
+  "status": 400,
+  "answer": {
+   "error": "failed_precondition",
+   "message": "you already have a living character in this campaign",
+   "details": [
+    {
+     "reason": "CHARACTER_BLOCKED_REASON_LIVING_CHARACTER_EXISTS",
+     "characterId": "a61783e6-eb76-416f-ae08-7c50d93daf7a"
+    }
+   ]
+  }
+ }
+]

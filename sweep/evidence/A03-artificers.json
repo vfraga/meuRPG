@@ -1,0 +1,2116 @@
+[
+ {
+  "who": "M",
+  "method": "CreateTableEntry",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "idempotencyKey": "fc7f4ce6-5315-4cc5-8750-21122679d3dc",
+   "tableSubclass": {
+    "namePt": "Forja Errante",
+    "classKey": "class:artifice-de-brasa@mesa",
+    "level": 3,
+    "descPt": [
+     "Quem anda com a forja nas costas."
+    ],
+    "levels": [
+     {
+      "level": 3,
+      "features": [
+       {
+        "namePt": "Pele de Fuligem",
+        "descPt": [
+         "Pele de Fuligem: texto inventado da mesa."
+        ],
+        "effects": [
+         {
+          "type": "modifier",
+          "target": "ac",
+          "mode": "add",
+          "value": "1"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "level": 5,
+      "features": [
+       {
+        "namePt": "Brasa Viva",
+        "descPt": [
+         "Brasa Viva: texto inventado da mesa."
+        ],
+        "effects": [
+         {
+          "type": "extra_damage",
+          "applies": "any_target",
+          "dice": "1",
+          "diceSides": 6,
+          "damageType": "damage-type:fire",
+          "weapon": "any",
+          "frequency": "once_per_turn"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "alwaysPrepared": [
+     {
+      "classLevel": 3,
+      "spellKey": "spell:burning-hands"
+     },
+     {
+      "classLevel": 3,
+      "spellKey": "spell:shield"
+     },
+     {
+      "classLevel": 5,
+      "spellKey": "spell:scorching-ray"
+     }
+    ]
+   }
+  },
+  "status": 200,
+  "answer": {
+   "entry": {
+    "key": "subclass:forja-errante@mesa",
+    "kind": "TABLE_CONTENT_KIND_SUBCLASS",
+    "namePt": "Forja Errante",
+    "revision": 9,
+    "createdAt": "2026-12-23T02:26:42.598998Z",
+    "updatedAt": "2026-12-23T02:26:42.598998Z",
+    "tableSubclass": {
+     "namePt": "Forja Errante",
+     "classKey": "class:artifice-de-brasa@mesa",
+     "level": 3,
+     "descPt": [
+      "Quem anda com a forja nas costas."
+     ],
+     "levels": [
+      {
+       "level": 3,
+       "features": [
+        {
+         "key": "feature:subclass-forja-errante-f4e7f5--pele-de-fuligem@mesa",
+         "namePt": "Pele de Fuligem",
+         "descPt": [
+          "Pele de Fuligem: texto inventado da mesa."
+         ],
+         "effects": [
+          {
+           "type": "modifier",
+           "target": "ac",
+           "mode": "add",
+           "value": "1"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "level": 5,
+       "features": [
+        {
+         "key": "feature:subclass-forja-errante-f4e7f5--brasa-viva@mesa",
+         "namePt": "Brasa Viva",
+         "descPt": [
+          "Brasa Viva: texto inventado da mesa."
+         ],
+         "effects": [
+          {
+           "type": "extra_damage",
+           "applies": "any_target",
+           "dice": "1",
+           "diceSides": 6,
+           "damageType": "damage-type:fire",
+           "weapon": "any",
+           "frequency": "once_per_turn"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "alwaysPrepared": [
+      {
+       "classLevel": 3,
+       "spellKey": "spell:burning-hands"
+      },
+      {
+       "classLevel": 3,
+       "spellKey": "spell:shield"
+      },
+      {
+       "classLevel": 5,
+       "spellKey": "spell:scorching-ray"
+      }
+     ]
+    }
+   },
+   "tableRevision": 9
+  }
+ },
+ {
+  "who": "M",
+  "method": "CreateTableEntry",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "idempotencyKey": "63393eae-d496-437c-bc37-3cc158e36cb1",
+   "tableSpell": {
+    "namePt": "Sopro de Brasas",
+    "level": 2,
+    "schoolKey": "school:evocation",
+    "castingTime": {
+     "unit": "CASTING_TIME_UNIT_ACTION",
+     "amount": 1
+    },
+    "range": {
+     "kind": "SPELL_RANGE_KIND_RANGED",
+     "distanceFt": 60
+    },
+    "duration": {
+     "kind": "SPELL_DURATION_KIND_INSTANTANEOUS"
+    },
+    "components": {
+     "verbal": true,
+     "somatic": true
+    },
+    "classKeys": [
+     "class:artifice-de-brasa@mesa",
+     "class:wizard"
+    ],
+    "descPt": [
+     "Sopro de Brasas: texto inventado da mesa."
+    ],
+    "target": {
+     "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+    },
+    "save": {
+     "ability": "ABILITY_DEXTERITY",
+     "onSuccess": "SPELL_SAVE_SUCCESS_HALF"
+    },
+    "damage": [
+     {
+      "damageTypeKey": "damage-type:fire",
+      "dice": "4d6",
+      "perSlotLevel": "1d6"
+     }
+    ]
+   }
+  },
+  "status": 200,
+  "answer": {
+   "entry": {
+    "key": "spell:sopro-de-brasas@mesa",
+    "kind": "TABLE_CONTENT_KIND_SPELL",
+    "namePt": "Sopro de Brasas",
+    "revision": 10,
+    "createdAt": "2026-12-23T02:26:42.621830Z",
+    "updatedAt": "2026-12-23T02:26:42.621830Z",
+    "tableSpell": {
+     "namePt": "Sopro de Brasas",
+     "level": 2,
+     "schoolKey": "school:evocation",
+     "castingTime": {
+      "unit": "CASTING_TIME_UNIT_ACTION",
+      "amount": 1
+     },
+     "range": {
+      "kind": "SPELL_RANGE_KIND_RANGED",
+      "distanceFt": 60
+     },
+     "duration": {
+      "kind": "SPELL_DURATION_KIND_INSTANTANEOUS"
+     },
+     "components": {
+      "verbal": true,
+      "somatic": true
+     },
+     "classKeys": [
+      "class:artifice-de-brasa@mesa",
+      "class:wizard"
+     ],
+     "descPt": [
+      "Sopro de Brasas: texto inventado da mesa."
+     ],
+     "target": {
+      "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+     },
+     "save": {
+      "ability": "ABILITY_DEXTERITY",
+      "onSuccess": "SPELL_SAVE_SUCCESS_HALF"
+     },
+     "damage": [
+      {
+       "damageTypeKey": "damage-type:fire",
+       "dice": "4d6",
+       "perSlotLevel": "1d6"
+      }
+     ]
+    }
+   },
+   "tableRevision": 10
+  }
+ },
+ {
+  "who": "M",
+  "method": "CreateTableEntry",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "idempotencyKey": "1107cf5a-0e3e-42b3-a9f9-885a21e65961",
+   "tableSpell": {
+    "namePt": "Remendo Morno",
+    "level": 1,
+    "schoolKey": "school:evocation",
+    "castingTime": {
+     "unit": "CASTING_TIME_UNIT_ACTION",
+     "amount": 1
+    },
+    "range": {
+     "kind": "SPELL_RANGE_KIND_TOUCH"
+    },
+    "duration": {
+     "kind": "SPELL_DURATION_KIND_INSTANTANEOUS"
+    },
+    "components": {
+     "verbal": true,
+     "somatic": true
+    },
+    "classKeys": [
+     "class:artifice-de-brasa@mesa",
+     "class:wizard"
+    ],
+    "descPt": [
+     "Remendo Morno: texto inventado da mesa."
+    ],
+    "target": {
+     "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+    },
+    "heal": {
+     "dice": "2d4",
+     "addsModifier": true,
+     "perSlotLevel": "1d4"
+    }
+   }
+  },
+  "status": 200,
+  "answer": {
+   "entry": {
+    "key": "spell:remendo-morno@mesa",
+    "kind": "TABLE_CONTENT_KIND_SPELL",
+    "namePt": "Remendo Morno",
+    "revision": 11,
+    "createdAt": "2026-12-23T02:26:42.637372Z",
+    "updatedAt": "2026-12-23T02:26:42.637372Z",
+    "tableSpell": {
+     "namePt": "Remendo Morno",
+     "level": 1,
+     "schoolKey": "school:evocation",
+     "castingTime": {
+      "unit": "CASTING_TIME_UNIT_ACTION",
+      "amount": 1
+     },
+     "range": {
+      "kind": "SPELL_RANGE_KIND_TOUCH"
+     },
+     "duration": {
+      "kind": "SPELL_DURATION_KIND_INSTANTANEOUS"
+     },
+     "components": {
+      "verbal": true,
+      "somatic": true
+     },
+     "classKeys": [
+      "class:artifice-de-brasa@mesa",
+      "class:wizard"
+     ],
+     "descPt": [
+      "Remendo Morno: texto inventado da mesa."
+     ],
+     "target": {
+      "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+     },
+     "heal": {
+      "dice": "2d4",
+      "perSlotLevel": "1d4",
+      "addsModifier": true
+     }
+    }
+   },
+   "tableRevision": 11
+  }
+ },
+ {
+  "who": "M",
+  "method": "CreateTableEntry",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "idempotencyKey": "b9e8718e-7d23-4ba2-99b4-56840d2ff706",
+   "tableSpell": {
+    "namePt": "Manto de Cinzas",
+    "level": 1,
+    "schoolKey": "school:evocation",
+    "castingTime": {
+     "unit": "CASTING_TIME_UNIT_ACTION",
+     "amount": 1
+    },
+    "range": {
+     "kind": "SPELL_RANGE_KIND_RANGED",
+     "distanceFt": 60
+    },
+    "duration": {
+     "kind": "SPELL_DURATION_KIND_TIMED",
+     "amount": 1,
+     "unit": "SPELL_DURATION_UNIT_MINUTE",
+     "upTo": true
+    },
+    "components": {
+     "verbal": true,
+     "somatic": true
+    },
+    "classKeys": [
+     "class:artifice-de-brasa@mesa",
+     "class:wizard"
+    ],
+    "descPt": [
+     "Manto de Cinzas: texto inventado da mesa."
+    ],
+    "target": {
+     "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+    },
+    "concentration": true,
+    "effect": {
+     "applies": "TABLE_EFFECT_APPLIES_ALL",
+     "visibility": "TABLE_EFFECT_AUDIENCE_PUBLIC",
+     "playerLabelPt": "Coberto de cinzas",
+     "modifiers": [
+      {
+       "kind": "TABLE_EFFECT_MODIFIER_KIND_AC_BONUS",
+       "value": 2
+      }
+     ]
+    }
+   }
+  },
+  "status": 200,
+  "answer": {
+   "entry": {
+    "key": "spell:manto-de-cinzas@mesa",
+    "kind": "TABLE_CONTENT_KIND_SPELL",
+    "namePt": "Manto de Cinzas",
+    "revision": 12,
+    "createdAt": "2026-12-23T02:26:42.651356Z",
+    "updatedAt": "2026-12-23T02:26:42.651356Z",
+    "tableSpell": {
+     "namePt": "Manto de Cinzas",
+     "level": 1,
+     "schoolKey": "school:evocation",
+     "castingTime": {
+      "unit": "CASTING_TIME_UNIT_ACTION",
+      "amount": 1
+     },
+     "range": {
+      "kind": "SPELL_RANGE_KIND_RANGED",
+      "distanceFt": 60
+     },
+     "duration": {
+      "kind": "SPELL_DURATION_KIND_TIMED",
+      "amount": 1,
+      "unit": "SPELL_DURATION_UNIT_MINUTE",
+      "upTo": true
+     },
+     "components": {
+      "verbal": true,
+      "somatic": true
+     },
+     "concentration": true,
+     "classKeys": [
+      "class:artifice-de-brasa@mesa",
+      "class:wizard"
+     ],
+     "descPt": [
+      "Manto de Cinzas: texto inventado da mesa."
+     ],
+     "target": {
+      "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+     },
+     "effect": {
+      "applies": "TABLE_EFFECT_APPLIES_ALL",
+      "modifiers": [
+       {
+        "kind": "TABLE_EFFECT_MODIFIER_KIND_AC_BONUS",
+        "value": 2
+       }
+      ],
+      "playerLabelPt": "Coberto de cinzas",
+      "visibility": "TABLE_EFFECT_AUDIENCE_PUBLIC"
+     }
+    }
+   },
+   "tableRevision": 12
+  }
+ },
+ {
+  "who": "J",
+  "method": "CreateCharacter",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "kind": "CHARACTER_KIND_PLAYER",
+   "name": "Fagulha",
+   "sheet": {
+    "full": {
+     "baseScores": {
+      "strength": 8,
+      "dexterity": 13,
+      "constitution": 14,
+      "intelligence": 15,
+      "wisdom": 12,
+      "charisma": 10
+     },
+     "raceKey": "race:corujeiro@mesa",
+     "subraceKey": "",
+     "classes": [
+      {
+       "classKey": "class:artifice-de-brasa@mesa",
+       "level": 3,
+       "subclassKey": "subclass:forja-errante@mesa"
+      }
+     ],
+     "backgroundKey": "background:acolyte",
+     "skillProficiencyKeys": [
+      "skill:arcana",
+      "skill:investigation"
+     ],
+     "hitPoints": {
+      "method": "HIT_POINTS_METHOD_AVERAGE"
+     },
+     "armorKey": "equipment:scale-mail",
+     "shield": true,
+     "weaponKeys": [
+      "weapon:malho-de-brasa@mesa",
+      "equipment:dagger"
+     ],
+     "cantripKeys": [
+      "spell:fire-bolt",
+      "spell:mending"
+     ],
+     "preparedSpellKeys": [
+      "spell:risco-de-fuligem@mesa",
+      "spell:cure-wounds",
+      "spell:manto-de-cinzas@mesa",
+      "spell:remendo-morno@mesa"
+     ],
+     "featureChoiceKeys": [
+      "background:acolyte#language=language:abyssal",
+      "background:acolyte#language=language:dwarvish",
+      "feature:class-artifice-de-bras-bbad99--liga-do-escudo@mesa",
+      "feature:class-artifice-de-bras-bbad99--liga-da-lamina@mesa",
+      "feature:class-artifice-de-bras-bbad99--liga-do-foco@mesa"
+     ]
+    }
+   },
+   "idempotencyKey": "95041734-3f78-4432-9a0f-8bb5ce7e322a"
+  },
+  "status": 200,
+  "answer": {
+   "character": {
+    "id": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+    "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+    "kind": "CHARACTER_KIND_PLAYER",
+    "state": "CHARACTER_STATE_DRAFT",
+    "name": "Fagulha",
+    "playerUserId": "dd59e1b1-0eab-4612-b1fe-5f0ef58d43c4",
+    "sheet": {
+     "full": {
+      "baseScores": {
+       "strength": 8,
+       "dexterity": 13,
+       "constitution": 14,
+       "intelligence": 15,
+       "wisdom": 12,
+       "charisma": 10
+      },
+      "raceKey": "race:corujeiro@mesa",
+      "classes": [
+       {
+        "classKey": "class:artifice-de-brasa@mesa",
+        "level": 3,
+        "subclassKey": "subclass:forja-errante@mesa"
+       }
+      ],
+      "backgroundKey": "background:acolyte",
+      "skillProficiencyKeys": [
+       "skill:arcana",
+       "skill:investigation"
+      ],
+      "hitPoints": {
+       "method": "HIT_POINTS_METHOD_AVERAGE"
+      },
+      "armorKey": "equipment:scale-mail",
+      "shield": true,
+      "weaponKeys": [
+       "weapon:malho-de-brasa@mesa",
+       "equipment:dagger"
+      ],
+      "cantripKeys": [
+       "spell:fire-bolt",
+       "spell:mending"
+      ],
+      "preparedSpellKeys": [
+       "spell:risco-de-fuligem@mesa",
+       "spell:cure-wounds",
+       "spell:manto-de-cinzas@mesa",
+       "spell:remendo-morno@mesa"
+      ],
+      "featureChoiceKeys": [
+       "background:acolyte#language=language:abyssal",
+       "background:acolyte#language=language:dwarvish",
+       "feature:class-artifice-de-bras-bbad99--liga-do-escudo@mesa",
+       "feature:class-artifice-de-bras-bbad99--liga-da-lamina@mesa",
+       "feature:class-artifice-de-bras-bbad99--liga-do-foco@mesa"
+      ],
+      "contentRevision": 12
+     }
+    },
+    "story": {},
+    "derived": {
+     "contentVersion": "srd51@a8abc93b235c+fx.70+mesa.12",
+     "raceNamePt": "Corujeiro",
+     "backgroundNamePt": "Acólito",
+     "classes": [
+      {
+       "classKey": "class:artifice-de-brasa@mesa",
+       "namePt": "Artífice de Brasa",
+       "level": 3,
+       "subclassNamePt": "Forja Errante"
+      }
+     ],
+     "totalLevel": 3,
+     "proficiencyBonus": 2,
+     "abilities": [
+      {
+       "ability": "ABILITY_STRENGTH",
+       "namePt": "Força",
+       "base": 8,
+       "score": 8,
+       "modifier": -1
+      },
+      {
+       "ability": "ABILITY_DEXTERITY",
+       "namePt": "Destreza",
+       "base": 13,
+       "bonus": 1,
+       "score": 14,
+       "modifier": 2
+      },
+      {
+       "ability": "ABILITY_CONSTITUTION",
+       "namePt": "Constituição",
+       "base": 14,
+       "score": 14,
+       "modifier": 2
+      },
+      {
+       "ability": "ABILITY_INTELLIGENCE",
+       "namePt": "Inteligência",
+       "base": 15,
+       "bonus": 2,
+       "score": 17,
+       "modifier": 3
+      },
+      {
+       "ability": "ABILITY_WISDOM",
+       "namePt": "Sabedoria",
+       "base": 12,
+       "score": 12,
+       "modifier": 1
+      },
+      {
+       "ability": "ABILITY_CHARISMA",
+       "namePt": "Carisma",
+       "base": 10,
+       "score": 10
+      }
+     ],
+     "savingThrows": [
+      {
+       "ability": "ABILITY_STRENGTH",
+       "namePt": "Força",
+       "bonus": -1
+      },
+      {
+       "ability": "ABILITY_DEXTERITY",
+       "namePt": "Destreza",
+       "bonus": 2
+      },
+      {
+       "ability": "ABILITY_CONSTITUTION",
+       "namePt": "Constituição",
+       "proficient": true,
+       "bonus": 4
+      },
+      {
+       "ability": "ABILITY_INTELLIGENCE",
+       "namePt": "Inteligência",
+       "proficient": true,
+       "bonus": 5
+      },
+      {
+       "ability": "ABILITY_WISDOM",
+       "namePt": "Sabedoria",
+       "bonus": 1
+      },
+      {
+       "ability": "ABILITY_CHARISMA",
+       "namePt": "Carisma"
+      }
+     ],
+     "skills": [
+      {
+       "key": "skill:acrobatics",
+       "namePt": "Acrobacia",
+       "ability": "ABILITY_DEXTERITY",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 2
+      },
+      {
+       "key": "skill:animal-handling",
+       "namePt": "Adestrar Animais",
+       "ability": "ABILITY_WISDOM",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 1
+      },
+      {
+       "key": "skill:arcana",
+       "namePt": "Arcanismo",
+       "ability": "ABILITY_INTELLIGENCE",
+       "proficiency": "PROFICIENCY_LEVEL_PROFICIENT",
+       "bonus": 5
+      },
+      {
+       "key": "skill:athletics",
+       "namePt": "Atletismo",
+       "ability": "ABILITY_STRENGTH",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": -1
+      },
+      {
+       "key": "skill:performance",
+       "namePt": "Atuação",
+       "ability": "ABILITY_CHARISMA",
+       "proficiency": "PROFICIENCY_LEVEL_NONE"
+      },
+      {
+       "key": "skill:deception",
+       "namePt": "Enganação",
+       "ability": "ABILITY_CHARISMA",
+       "proficiency": "PROFICIENCY_LEVEL_NONE"
+      },
+      {
+       "key": "skill:stealth",
+       "namePt": "Furtividade",
+       "ability": "ABILITY_DEXTERITY",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 2
+      },
+      {
+       "key": "skill:history",
+       "namePt": "História",
+       "ability": "ABILITY_INTELLIGENCE",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 3
+      },
+      {
+       "key": "skill:intimidation",
+       "namePt": "Intimidação",
+       "ability": "ABILITY_CHARISMA",
+       "proficiency": "PROFICIENCY_LEVEL_NONE"
+      },
+      {
+       "key": "skill:insight",
+       "namePt": "Intuição",
+       "ability": "ABILITY_WISDOM",
+       "proficiency": "PROFICIENCY_LEVEL_PROFICIENT",
+       "bonus": 3
+      },
+      {
+       "key": "skill:investigation",
+       "namePt": "Investigação",
+       "ability": "ABILITY_INTELLIGENCE",
+       "proficiency": "PROFICIENCY_LEVEL_PROFICIENT",
+       "bonus": 5
+      },
+      {
+       "key": "skill:medicine",
+       "namePt": "Medicina",
+       "ability": "ABILITY_WISDOM",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 1
+      },
+      {
+       "key": "skill:nature",
+       "namePt": "Natureza",
+       "ability": "ABILITY_INTELLIGENCE",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 3
+      },
+      {
+       "key": "skill:perception",
+       "namePt": "Percepção",
+       "ability": "ABILITY_WISDOM",
+       "proficiency": "PROFICIENCY_LEVEL_PROFICIENT",
+       "bonus": 3
+      },
+      {
+       "key": "skill:persuasion",
+       "namePt": "Persuasão",
+       "ability": "ABILITY_CHARISMA",
+       "proficiency": "PROFICIENCY_LEVEL_NONE"
+      },
+      {
+       "key": "skill:sleight-of-hand",
+       "namePt": "Prestidigitação",
+       "ability": "ABILITY_DEXTERITY",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 2
+      },
+      {
+       "key": "skill:religion",
+       "namePt": "Religião",
+       "ability": "ABILITY_INTELLIGENCE",
+       "proficiency": "PROFICIENCY_LEVEL_PROFICIENT",
+       "bonus": 5
+      },
+      {
+       "key": "skill:survival",
+       "namePt": "Sobrevivência",
+       "ability": "ABILITY_WISDOM",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 1
+      }
+     ],
+     "passivePerception": 13,
+     "passiveInvestigation": 15,
+     "passiveInsight": 13,
+     "initiative": 2,
+     "armorClass": 19,
+     "armorClassDescription": "Brunea + escudo",
+     "hitPointsMax": 24,
+     "hitDice": [
+      {
+       "faces": 8,
+       "count": 3
+      }
+     ],
+     "speedWalkFt": 30,
+     "senses": [
+      {
+       "key": "race:corujeiro@mesa",
+       "namePt": "Visão no escuro",
+       "rangeFt": 60,
+       "sense": "darkvision"
+      }
+     ],
+     "spellcasting": [
+      {
+       "classKey": "class:artifice-de-brasa@mesa",
+       "classNamePt": "Artífice de Brasa",
+       "ability": "ABILITY_INTELLIGENCE",
+       "saveDc": 13,
+       "attackBonus": 5,
+       "cantripsKnown": 2,
+       "preparedMax": 4
+      }
+     ],
+     "spellSlots": [
+      {
+       "level": 1,
+       "count": 3
+      }
+     ],
+     "spells": [
+      {
+       "spell": {
+        "key": "spell:mending",
+        "name": "Mending",
+        "namePt": "Consertar",
+        "schoolKey": "school:transmutation",
+        "schoolNamePt": "Transmutação",
+        "classKeys": [
+         "class:cleric",
+         "class:bard",
+         "class:druid",
+         "class:sorcerer",
+         "class:wizard",
+         "class:artifice-de-brasa@mesa"
+        ]
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:fire-bolt",
+        "name": "Fire Bolt",
+        "namePt": "Raio de Fogo",
+        "schoolKey": "school:evocation",
+        "schoolNamePt": "Evocação",
+        "classKeys": [
+         "class:sorcerer",
+         "class:wizard",
+         "class:artifice-de-brasa@mesa"
+        ]
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:cure-wounds",
+        "name": "Cure Wounds",
+        "namePt": "Curar Ferimentos",
+        "level": 1,
+        "schoolKey": "school:evocation",
+        "schoolNamePt": "Evocação",
+        "classKeys": [
+         "class:bard",
+         "class:cleric",
+         "class:druid",
+         "class:paladin",
+         "class:ranger",
+         "class:artifice-de-brasa@mesa"
+        ]
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:shield",
+        "name": "Shield",
+        "namePt": "Escudo Arcano",
+        "level": 1,
+        "schoolKey": "school:abjuration",
+        "schoolNamePt": "Abjuração",
+        "classKeys": [
+         "class:sorcerer",
+         "class:wizard"
+        ],
+        "reaction": true
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:manto-de-cinzas@mesa",
+        "name": "Manto de Cinzas",
+        "namePt": "Manto de Cinzas",
+        "level": 1,
+        "schoolKey": "school:evocation",
+        "schoolNamePt": "Evocação",
+        "classKeys": [
+         "class:artifice-de-brasa@mesa",
+         "class:wizard"
+        ],
+        "concentration": true
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:burning-hands",
+        "name": "Burning Hands",
+        "namePt": "Mãos Flamejantes",
+        "level": 1,
+        "schoolKey": "school:evocation",
+        "schoolNamePt": "Evocação",
+        "classKeys": [
+         "class:sorcerer",
+         "class:wizard"
+        ]
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:remendo-morno@mesa",
+        "name": "Remendo Morno",
+        "namePt": "Remendo Morno",
+        "level": 1,
+        "schoolKey": "school:evocation",
+        "schoolNamePt": "Evocação",
+        "classKeys": [
+         "class:artifice-de-brasa@mesa",
+         "class:wizard"
+        ]
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:risco-de-fuligem@mesa",
+        "name": "Risco de Fuligem",
+        "namePt": "Risco de Fuligem",
+        "level": 1,
+        "schoolKey": "school:evocation",
+        "schoolNamePt": "Evocação",
+        "classKeys": [
+         "class:artifice-de-brasa@mesa",
+         "class:wizard"
+        ]
+       },
+       "prepared": true
+      }
+     ],
+     "attacks": [
+      {
+       "key": "weapon:malho-de-brasa@mesa",
+       "name": "Malho de Brasa",
+       "namePt": "Malho de Brasa",
+       "attackBonus": 1,
+       "damage": "1d8-1",
+       "damageTypePt": "concussão",
+       "kind": "ATTACK_KIND_WEAPON",
+       "rangeFt": 5,
+       "damageDice": {
+        "count": 1,
+        "sides": 8,
+        "bonus": -1
+       },
+       "damageTypeKey": "damage-type:bludgeoning",
+       "melee": true
+      },
+      {
+       "key": "equipment:dagger",
+       "name": "Dagger",
+       "namePt": "Adaga",
+       "attackBonus": 4,
+       "damage": "1d4+2",
+       "damageTypePt": "perfurante",
+       "kind": "ATTACK_KIND_WEAPON",
+       "rangeFt": 20,
+       "longRangeFt": 60,
+       "damageDice": {
+        "count": 1,
+        "sides": 4,
+        "bonus": 2
+       },
+       "damageTypeKey": "damage-type:piercing",
+       "melee": true,
+       "thrown": true
+      },
+      {
+       "key": "spell:fire-bolt",
+       "name": "Fire Bolt",
+       "namePt": "Raio de Fogo",
+       "attackBonus": 5,
+       "damage": "1d10",
+       "damageTypePt": "fogo",
+       "kind": "ATTACK_KIND_SPELL",
+       "rangeFt": 120,
+       "damageDice": {
+        "count": 1,
+        "sides": 10
+       },
+       "damageTypeKey": "damage-type:fire",
+       "beams": 1,
+       "spellDice": "1d10",
+       "magical": true
+      },
+      {
+       "key": "attack:unarmed-strike",
+       "name": "Unarmed Strike",
+       "namePt": "Golpe desarmado",
+       "attackBonus": 1,
+       "damage": "0",
+       "damageTypePt": "concussão",
+       "kind": "ATTACK_KIND_WEAPON",
+       "rangeFt": 5,
+       "damageTypeKey": "damage-type:bludgeoning",
+       "melee": true
+      }
+     ],
+     "features": [
+      {
+       "key": "trait:race-corujeiro-402f4a--olhos-de-cacador@mesa",
+       "name": "Olhos de caçador",
+       "namePt": "Olhos de caçador",
+       "sourcePt": "Corujeiro",
+       "description": "Olhos de caçador: texto inventado da mesa.",
+       "descriptionPt": "Olhos de caçador: texto inventado da mesa.",
+       "descriptionPtOnly": true
+      },
+      {
+       "key": "background-feature:shelter-of-the-faithful",
+       "name": "Shelter of the Faithful",
+       "namePt": "Abrigo dos Fiéis",
+       "sourcePt": "Acólito",
+       "description": "As an acolyte, you command the respect of those who share your faith, and you can perform the religious ceremonies of your deity. You and your adventuring companions can expect to receive free healing and care at a temple, shrine, or other established presence of your faith, though you must provide any material components needed for spells. Those who share your religion will support you (but only you) at a modest lifestyle.\n\nYou might also have ties to a specific temple dedicated to your chosen deity or pantheon, and you have a residence there. This could be the temple where you used to serve, if you remain on good terms with it, or a temple where you have found a new home. While near your temple, you can call upon the priests for assistance, provided the assistance you ask for is not hazardous and you remain in good standing with your temple.",
+       "descriptionPt": "Como acólito, você inspira o respeito daqueles que compartilham sua fé, e pode realizar as cerimônias religiosas de sua divindade. Você e seus companheiros de aventura podem esperar receber cura e cuidados gratuitos em um templo, santuário ou outra presença estabelecida de sua fé, embora você deva fornecer quaisquer componentes materiais necessários para magias. Aqueles que compartilham sua religião vão sustentar você (mas apenas você) com um estilo de vida modesto.\n\nVocê também pode ter laços com um templo específico dedicado à divindade ou panteão que escolheu, e ter uma residência ali. Pode ser o templo em que você servia, caso continue em boas relações com ele, ou um templo onde encontrou um novo lar. Enquanto estiver perto de seu templo, você pode pedir ajuda aos sacerdotes, desde que a ajuda solicitada não seja perigosa e você continue em boa posição perante o templo."
+      },
+      {
+       "key": "feature:class-artifice-de-brasa-spellcasting@mesa",
+       "name": "Conjuração",
+       "namePt": "Conjuração",
+       "sourcePt": "Artífice de Brasa 1",
+       "description": "Esta classe conjura magias: a ficha mostra a habilidade de conjuração, a CD, os espaços de magia e as magias.",
+       "descriptionPt": "Esta classe conjura magias: a ficha mostra a habilidade de conjuração, a CD, os espaços de magia e as magias.",
+       "descriptionPtOnly": true
+      },
+      {
+       "key": "feature:class-artifice-de-bras-bbad99--faisca-guardada@mesa",
+       "name": "Faísca Guardada",
+       "namePt": "Faísca Guardada",
+       "sourcePt": "Artífice de Brasa 1",
+       "description": "Faísca Guardada: texto da mesa.",
+       "descriptionPt": "Faísca Guardada: texto da mesa.",
+       "descriptionPtOnly": true
+      },
+      {
+       "key": "feature:class-artifice-de-bras-bbad99--ligas-de-brasa@mesa",
+       "name": "Ligas de Brasa",
+       "namePt": "Ligas de Brasa",
+       "sourcePt": "Artífice de Brasa 2",
+       "description": "Ligas de Brasa: texto da mesa.",
+       "descriptionPt": "Ligas de Brasa: texto da mesa.",
+       "descriptionPtOnly": true
+      },
+      {
+       "key": "feature:subclass-forja-errante-f4e7f5--pele-de-fuligem@mesa",
+       "name": "Pele de Fuligem",
+       "namePt": "Pele de Fuligem",
+       "sourcePt": "Forja Errante (Artífice de Brasa 3)",
+       "description": "Pele de Fuligem: texto inventado da mesa.",
+       "descriptionPt": "Pele de Fuligem: texto inventado da mesa.",
+       "descriptionPtOnly": true
+      },
+      {
+       "key": "feature:class-artifice-de-bras-bbad99--liga-do-escudo@mesa",
+       "name": "Liga do Escudo",
+       "namePt": "Liga do Escudo",
+       "sourcePt": "Artífice de Brasa 2",
+       "description": "Liga do Escudo: texto da mesa.",
+       "descriptionPt": "Liga do Escudo: texto da mesa.",
+       "descriptionPtOnly": true,
+       "optionOfPt": "Ligas de Brasa",
+       "optionOfKey": "feature:class-artifice-de-bras-bbad99--ligas-de-brasa@mesa"
+      },
+      {
+       "key": "feature:class-artifice-de-bras-bbad99--liga-da-lamina@mesa",
+       "name": "Liga da Lâmina",
+       "namePt": "Liga da Lâmina",
+       "sourcePt": "Artífice de Brasa 2",
+       "description": "Liga da Lâmina: texto da mesa.",
+       "descriptionPt": "Liga da Lâmina: texto da mesa.",
+       "descriptionPtOnly": true,
+       "optionOfPt": "Ligas de Brasa",
+       "optionOfKey": "feature:class-artifice-de-bras-bbad99--ligas-de-brasa@mesa"
+      },
+      {
+       "key": "feature:class-artifice-de-bras-bbad99--liga-do-foco@mesa",
+       "name": "Liga do Foco",
+       "namePt": "Liga do Foco",
+       "sourcePt": "Artífice de Brasa 2",
+       "description": "Liga do Foco: texto da mesa.",
+       "descriptionPt": "Liga do Foco: texto da mesa.",
+       "descriptionPtOnly": true,
+       "optionOfPt": "Ligas de Brasa",
+       "optionOfKey": "feature:class-artifice-de-bras-bbad99--ligas-de-brasa@mesa"
+      }
+     ],
+     "languages": [
+      "Comum",
+      "Abissal",
+      "Anão"
+     ],
+     "proficiencies": {
+      "armor": [
+       "Armaduras leves",
+       "Armaduras médias",
+       "Escudos"
+      ],
+      "weapons": [
+       "Armas simples"
+      ],
+      "tools": [
+       "Ferramentas de ferreiro"
+      ]
+     },
+     "hints": [
+      {
+       "sourceKey": "equipment:scale-mail",
+       "text": "Desvantagem em Furtividade com brunea."
+      }
+     ],
+     "resources": [
+      {
+       "key": "faisca_guardada",
+       "namePt": "Faísca Guardada",
+       "max": 3,
+       "recharge": "RECHARGE_LONG_REST",
+       "sourceKey": "feature:class-artifice-de-bras-bbad99--faisca-guardada@mesa"
+      }
+     ],
+     "actions": [
+      {
+       "key": "feature:class-artifice-de-bras-bbad99--faisca-guardada@mesa",
+       "namePt": "Faísca Guardada",
+       "economy": "ACTION_ECONOMY_BONUS_ACTION",
+       "resourceKey": "faisca_guardada",
+       "sourceKey": "feature:class-artifice-de-bras-bbad99--faisca-guardada@mesa",
+       "cost": 1,
+       "heal": {
+        "count": 1,
+        "sides": 6
+       }
+      }
+     ],
+     "standardActions": [
+      {
+       "key": "standard:attack",
+       "namePt": "Atacar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:cast-a-spell",
+       "namePt": "Conjurar uma magia",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:dash",
+       "namePt": "Disparada",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:disengage",
+       "namePt": "Desengajar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:dodge",
+       "namePt": "Esquivar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:help",
+       "namePt": "Ajudar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:hide",
+       "namePt": "Esconder",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:ready",
+       "namePt": "Preparar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:search",
+       "namePt": "Procurar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:use-an-object",
+       "namePt": "Usar um objeto",
+       "economy": "ACTION_ECONOMY_ACTION"
+      }
+     ],
+     "nextLevelXp": 2700,
+     "size": "Medium",
+     "gear": [
+      {
+       "key": "equipment:scale-mail",
+       "namePt": "Brunea",
+       "kind": "GEAR_KIND_ARMOR",
+       "equipped": true,
+       "armorClassIfToggled": 15,
+       "count": 1
+      },
+      {
+       "key": "equipment:shield",
+       "namePt": "Escudo",
+       "kind": "GEAR_KIND_SHIELD",
+       "equipped": true,
+       "armorClassIfToggled": 17,
+       "count": 1
+      },
+      {
+       "key": "weapon:malho-de-brasa@mesa",
+       "namePt": "Malho de Brasa",
+       "kind": "GEAR_KIND_WEAPON",
+       "equipped": true,
+       "count": 1
+      },
+      {
+       "key": "equipment:dagger",
+       "namePt": "Adaga",
+       "kind": "GEAR_KIND_WEAPON",
+       "equipped": true,
+       "count": 1
+      }
+     ],
+     "carryCapacityLb": 120
+    },
+    "revision": 1,
+    "createdAt": "2026-12-23T02:26:42.684163Z",
+    "updatedAt": "2026-12-23T02:26:42.684163Z",
+    "canEdit": true,
+    "canEditStory": true
+   }
+  }
+ },
+ {
+  "who": "O",
+  "method": "CreateCharacter",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "kind": "CHARACTER_KIND_PLAYER",
+   "name": "Bigorna",
+   "sheet": {
+    "full": {
+     "baseScores": {
+      "strength": 8,
+      "dexterity": 13,
+      "constitution": 14,
+      "intelligence": 15,
+      "wisdom": 12,
+      "charisma": 10
+     },
+     "raceKey": "race:corujeiro@mesa",
+     "subraceKey": "",
+     "classes": [
+      {
+       "classKey": "class:artifice-de-brasa@mesa",
+       "level": 5,
+       "subclassKey": "subclass:forja-errante@mesa"
+      }
+     ],
+     "backgroundKey": "background:acolyte",
+     "skillProficiencyKeys": [
+      "skill:arcana",
+      "skill:investigation"
+     ],
+     "hitPoints": {
+      "method": "HIT_POINTS_METHOD_AVERAGE"
+     },
+     "armorKey": "equipment:scale-mail",
+     "shield": true,
+     "weaponKeys": [
+      "weapon:malho-de-brasa@mesa",
+      "equipment:dagger"
+     ],
+     "cantripKeys": [
+      "spell:fire-bolt",
+      "spell:mending"
+     ],
+     "preparedSpellKeys": [
+      "spell:risco-de-fuligem@mesa",
+      "spell:cure-wounds",
+      "spell:manto-de-cinzas@mesa",
+      "spell:remendo-morno@mesa"
+     ],
+     "featureChoiceKeys": [
+      "background:acolyte#language=language:abyssal",
+      "background:acolyte#language=language:dwarvish",
+      "feature:class-artifice-de-bras-bbad99--liga-do-escudo@mesa",
+      "feature:class-artifice-de-bras-bbad99--liga-da-lamina@mesa",
+      "feature:class-artifice-de-bras-bbad99--liga-do-foco@mesa"
+     ]
+    }
+   },
+   "idempotencyKey": "b2c04fdf-a0ba-4bd3-92c2-9fc30a2cade8"
+  },
+  "status": 200,
+  "answer": {
+   "character": {
+    "id": "a61783e6-eb76-416f-ae08-7c50d93daf7a",
+    "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+    "kind": "CHARACTER_KIND_PLAYER",
+    "state": "CHARACTER_STATE_DRAFT",
+    "name": "Bigorna",
+    "playerUserId": "8e91cb8b-b1c9-4629-bb67-2c17e101b9ac",
+    "sheet": {
+     "full": {
+      "baseScores": {
+       "strength": 8,
+       "dexterity": 13,
+       "constitution": 14,
+       "intelligence": 15,
+       "wisdom": 12,
+       "charisma": 10
+      },
+      "raceKey": "race:corujeiro@mesa",
+      "classes": [
+       {
+        "classKey": "class:artifice-de-brasa@mesa",
+        "level": 5,
+        "subclassKey": "subclass:forja-errante@mesa"
+       }
+      ],
+      "backgroundKey": "background:acolyte",
+      "skillProficiencyKeys": [
+       "skill:arcana",
+       "skill:investigation"
+      ],
+      "hitPoints": {
+       "method": "HIT_POINTS_METHOD_AVERAGE"
+      },
+      "armorKey": "equipment:scale-mail",
+      "shield": true,
+      "weaponKeys": [
+       "weapon:malho-de-brasa@mesa",
+       "equipment:dagger"
+      ],
+      "cantripKeys": [
+       "spell:fire-bolt",
+       "spell:mending"
+      ],
+      "preparedSpellKeys": [
+       "spell:risco-de-fuligem@mesa",
+       "spell:cure-wounds",
+       "spell:manto-de-cinzas@mesa",
+       "spell:remendo-morno@mesa"
+      ],
+      "featureChoiceKeys": [
+       "background:acolyte#language=language:abyssal",
+       "background:acolyte#language=language:dwarvish",
+       "feature:class-artifice-de-bras-bbad99--liga-do-escudo@mesa",
+       "feature:class-artifice-de-bras-bbad99--liga-da-lamina@mesa",
+       "feature:class-artifice-de-bras-bbad99--liga-do-foco@mesa"
+      ],
+      "contentRevision": 12
+     }
+    },
+    "story": {},
+    "derived": {
+     "contentVersion": "srd51@a8abc93b235c+fx.70+mesa.12",
+     "raceNamePt": "Corujeiro",
+     "backgroundNamePt": "Acólito",
+     "classes": [
+      {
+       "classKey": "class:artifice-de-brasa@mesa",
+       "namePt": "Artífice de Brasa",
+       "level": 5,
+       "subclassNamePt": "Forja Errante"
+      }
+     ],
+     "totalLevel": 5,
+     "proficiencyBonus": 3,
+     "abilities": [
+      {
+       "ability": "ABILITY_STRENGTH",
+       "namePt": "Força",
+       "base": 8,
+       "score": 8,
+       "modifier": -1
+      },
+      {
+       "ability": "ABILITY_DEXTERITY",
+       "namePt": "Destreza",
+       "base": 13,
+       "bonus": 1,
+       "score": 14,
+       "modifier": 2
+      },
+      {
+       "ability": "ABILITY_CONSTITUTION",
+       "namePt": "Constituição",
+       "base": 14,
+       "score": 14,
+       "modifier": 2
+      },
+      {
+       "ability": "ABILITY_INTELLIGENCE",
+       "namePt": "Inteligência",
+       "base": 15,
+       "bonus": 2,
+       "score": 17,
+       "modifier": 3
+      },
+      {
+       "ability": "ABILITY_WISDOM",
+       "namePt": "Sabedoria",
+       "base": 12,
+       "score": 12,
+       "modifier": 1
+      },
+      {
+       "ability": "ABILITY_CHARISMA",
+       "namePt": "Carisma",
+       "base": 10,
+       "score": 10
+      }
+     ],
+     "savingThrows": [
+      {
+       "ability": "ABILITY_STRENGTH",
+       "namePt": "Força",
+       "bonus": -1
+      },
+      {
+       "ability": "ABILITY_DEXTERITY",
+       "namePt": "Destreza",
+       "bonus": 2
+      },
+      {
+       "ability": "ABILITY_CONSTITUTION",
+       "namePt": "Constituição",
+       "proficient": true,
+       "bonus": 5
+      },
+      {
+       "ability": "ABILITY_INTELLIGENCE",
+       "namePt": "Inteligência",
+       "proficient": true,
+       "bonus": 6
+      },
+      {
+       "ability": "ABILITY_WISDOM",
+       "namePt": "Sabedoria",
+       "bonus": 1
+      },
+      {
+       "ability": "ABILITY_CHARISMA",
+       "namePt": "Carisma"
+      }
+     ],
+     "skills": [
+      {
+       "key": "skill:acrobatics",
+       "namePt": "Acrobacia",
+       "ability": "ABILITY_DEXTERITY",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 2
+      },
+      {
+       "key": "skill:animal-handling",
+       "namePt": "Adestrar Animais",
+       "ability": "ABILITY_WISDOM",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 1
+      },
+      {
+       "key": "skill:arcana",
+       "namePt": "Arcanismo",
+       "ability": "ABILITY_INTELLIGENCE",
+       "proficiency": "PROFICIENCY_LEVEL_PROFICIENT",
+       "bonus": 6
+      },
+      {
+       "key": "skill:athletics",
+       "namePt": "Atletismo",
+       "ability": "ABILITY_STRENGTH",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": -1
+      },
+      {
+       "key": "skill:performance",
+       "namePt": "Atuação",
+       "ability": "ABILITY_CHARISMA",
+       "proficiency": "PROFICIENCY_LEVEL_NONE"
+      },
+      {
+       "key": "skill:deception",
+       "namePt": "Enganação",
+       "ability": "ABILITY_CHARISMA",
+       "proficiency": "PROFICIENCY_LEVEL_NONE"
+      },
+      {
+       "key": "skill:stealth",
+       "namePt": "Furtividade",
+       "ability": "ABILITY_DEXTERITY",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 2
+      },
+      {
+       "key": "skill:history",
+       "namePt": "História",
+       "ability": "ABILITY_INTELLIGENCE",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 3
+      },
+      {
+       "key": "skill:intimidation",
+       "namePt": "Intimidação",
+       "ability": "ABILITY_CHARISMA",
+       "proficiency": "PROFICIENCY_LEVEL_NONE"
+      },
+      {
+       "key": "skill:insight",
+       "namePt": "Intuição",
+       "ability": "ABILITY_WISDOM",
+       "proficiency": "PROFICIENCY_LEVEL_PROFICIENT",
+       "bonus": 4
+      },
+      {
+       "key": "skill:investigation",
+       "namePt": "Investigação",
+       "ability": "ABILITY_INTELLIGENCE",
+       "proficiency": "PROFICIENCY_LEVEL_PROFICIENT",
+       "bonus": 6
+      },
+      {
+       "key": "skill:medicine",
+       "namePt": "Medicina",
+       "ability": "ABILITY_WISDOM",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 1
+      },
+      {
+       "key": "skill:nature",
+       "namePt": "Natureza",
+       "ability": "ABILITY_INTELLIGENCE",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 3
+      },
+      {
+       "key": "skill:perception",
+       "namePt": "Percepção",
+       "ability": "ABILITY_WISDOM",
+       "proficiency": "PROFICIENCY_LEVEL_PROFICIENT",
+       "bonus": 4
+      },
+      {
+       "key": "skill:persuasion",
+       "namePt": "Persuasão",
+       "ability": "ABILITY_CHARISMA",
+       "proficiency": "PROFICIENCY_LEVEL_NONE"
+      },
+      {
+       "key": "skill:sleight-of-hand",
+       "namePt": "Prestidigitação",
+       "ability": "ABILITY_DEXTERITY",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 2
+      },
+      {
+       "key": "skill:religion",
+       "namePt": "Religião",
+       "ability": "ABILITY_INTELLIGENCE",
+       "proficiency": "PROFICIENCY_LEVEL_PROFICIENT",
+       "bonus": 6
+      },
+      {
+       "key": "skill:survival",
+       "namePt": "Sobrevivência",
+       "ability": "ABILITY_WISDOM",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 1
+      }
+     ],
+     "passivePerception": 14,
+     "passiveInvestigation": 16,
+     "passiveInsight": 14,
+     "initiative": 2,
+     "armorClass": 19,
+     "armorClassDescription": "Brunea + escudo",
+     "hitPointsMax": 38,
+     "hitDice": [
+      {
+       "faces": 8,
+       "count": 5
+      }
+     ],
+     "speedWalkFt": 30,
+     "senses": [
+      {
+       "key": "race:corujeiro@mesa",
+       "namePt": "Visão no escuro",
+       "rangeFt": 60,
+       "sense": "darkvision"
+      }
+     ],
+     "spellcasting": [
+      {
+       "classKey": "class:artifice-de-brasa@mesa",
+       "classNamePt": "Artífice de Brasa",
+       "ability": "ABILITY_INTELLIGENCE",
+       "saveDc": 14,
+       "attackBonus": 6,
+       "cantripsKnown": 2,
+       "preparedMax": 5
+      }
+     ],
+     "spellSlots": [
+      {
+       "level": 1,
+       "count": 4
+      },
+      {
+       "level": 2,
+       "count": 2
+      }
+     ],
+     "spells": [
+      {
+       "spell": {
+        "key": "spell:mending",
+        "name": "Mending",
+        "namePt": "Consertar",
+        "schoolKey": "school:transmutation",
+        "schoolNamePt": "Transmutação",
+        "classKeys": [
+         "class:cleric",
+         "class:bard",
+         "class:druid",
+         "class:sorcerer",
+         "class:wizard",
+         "class:artifice-de-brasa@mesa"
+        ]
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:fire-bolt",
+        "name": "Fire Bolt",
+        "namePt": "Raio de Fogo",
+        "schoolKey": "school:evocation",
+        "schoolNamePt": "Evocação",
+        "classKeys": [
+         "class:sorcerer",
+         "class:wizard",
+         "class:artifice-de-brasa@mesa"
+        ]
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:cure-wounds",
+        "name": "Cure Wounds",
+        "namePt": "Curar Ferimentos",
+        "level": 1,
+        "schoolKey": "school:evocation",
+        "schoolNamePt": "Evocação",
+        "classKeys": [
+         "class:bard",
+         "class:cleric",
+         "class:druid",
+         "class:paladin",
+         "class:ranger",
+         "class:artifice-de-brasa@mesa"
+        ]
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:shield",
+        "name": "Shield",
+        "namePt": "Escudo Arcano",
+        "level": 1,
+        "schoolKey": "school:abjuration",
+        "schoolNamePt": "Abjuração",
+        "classKeys": [
+         "class:sorcerer",
+         "class:wizard"
+        ],
+        "reaction": true
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:manto-de-cinzas@mesa",
+        "name": "Manto de Cinzas",
+        "namePt": "Manto de Cinzas",
+        "level": 1,
+        "schoolKey": "school:evocation",
+        "schoolNamePt": "Evocação",
+        "classKeys": [
+         "class:artifice-de-brasa@mesa",
+         "class:wizard"
+        ],
+        "concentration": true
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:burning-hands",
+        "name": "Burning Hands",
+        "namePt": "Mãos Flamejantes",
+        "level": 1,
+        "schoolKey": "school:evocation",
+        "schoolNamePt": "Evocação",
+        "classKeys": [
+         "class:sorcerer",
+         "class:wizard"
+        ]
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:remendo-morno@mesa",
+        "name": "Remendo Morno",
+        "namePt": "Remendo Morno",
+        "level": 1,
+        "schoolKey": "school:evocation",
+        "schoolNamePt": "Evocação",
+        "classKeys": [
+         "class:artifice-de-brasa@mesa",
+         "class:wizard"
+        ]
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:risco-de-fuligem@mesa",
+        "name": "Risco de Fuligem",
+        "namePt": "Risco de Fuligem",
+        "level": 1,
+        "schoolKey": "school:evocation",
+        "schoolNamePt": "Evocação",
+        "classKeys": [
+         "class:artifice-de-brasa@mesa",
+         "class:wizard"
+        ]
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:scorching-ray",
+        "name": "Scorching Ray",
+        "namePt": "Raio Ardente",
+        "level": 2,
+        "schoolKey": "school:evocation",
+        "schoolNamePt": "Evocação",
+        "classKeys": [
+         "class:sorcerer",
+         "class:wizard"
+        ]
+       },
+       "prepared": true
+      }
+     ],
+     "attacks": [
+      {
+       "key": "weapon:malho-de-brasa@mesa",
+       "name": "Malho de Brasa",
+       "namePt": "Malho de Brasa",
+       "attackBonus": 2,
+       "damage": "1d8-1",
+       "damageTypePt": "concussão",
+       "kind": "ATTACK_KIND_WEAPON",
+       "rangeFt": 5,
+       "damageDice": {
+        "count": 1,
+        "sides": 8,
+        "bonus": -1
+       },
+       "damageTypeKey": "damage-type:bludgeoning",
+       "melee": true
+      },
+      {
+       "key": "equipment:dagger",
+       "name": "Dagger",
+       "namePt": "Adaga",
+       "attackBonus": 5,
+       "damage": "1d4+2",
+       "damageTypePt": "perfurante",
+       "kind": "ATTACK_KIND_WEAPON",
+       "rangeFt": 20,
+       "longRangeFt": 60,
+       "damageDice": {
+        "count": 1,
+        "sides": 4,
+        "bonus": 2
+       },
+       "damageTypeKey": "damage-type:piercing",
+       "melee": true,
+       "thrown": true
+      },
+      {
+       "key": "spell:fire-bolt",
+       "name": "Fire Bolt",
+       "namePt": "Raio de Fogo",
+       "attackBonus": 6,
+       "damage": "2d10",
+       "damageTypePt": "fogo",
+       "kind": "ATTACK_KIND_SPELL",
+       "rangeFt": 120,
+       "damageDice": {
+        "count": 2,
+        "sides": 10
+       },
+       "damageTypeKey": "damage-type:fire",
+       "beams": 1,
+       "spellDice": "2d10",
+       "magical": true
+      },
+      {
+       "key": "attack:unarmed-strike",
+       "name": "Unarmed Strike",
+       "namePt": "Golpe desarmado",
+       "attackBonus": 2,
+       "damage": "0",
+       "damageTypePt": "concussão",
+       "kind": "ATTACK_KIND_WEAPON",
+       "rangeFt": 5,
+       "damageTypeKey": "damage-type:bludgeoning",
+       "melee": true
+      }
+     ],
+     "features": [
+      {
+       "key": "trait:race-corujeiro-402f4a--olhos-de-cacador@mesa",
+       "name": "Olhos de caçador",
+       "namePt": "Olhos de caçador",
+       "sourcePt": "Corujeiro",
+       "description": "Olhos de caçador: texto inventado da mesa.",
+       "descriptionPt": "Olhos de caçador: texto inventado da mesa.",
+       "descriptionPtOnly": true
+      },
+      {
+       "key": "background-feature:shelter-of-the-faithful",
+       "name": "Shelter of the Faithful",
+       "namePt": "Abrigo dos Fiéis",
+       "sourcePt": "Acólito",
+       "description": "As an acolyte, you command the respect of those who share your faith, and you can perform the religious ceremonies of your deity. You and your adventuring companions can expect to receive free healing and care at a temple, shrine, or other established presence of your faith, though you must provide any material components needed for spells. Those who share your religion will support you (but only you) at a modest lifestyle.\n\nYou might also have ties to a specific temple dedicated to your chosen deity or pantheon, and you have a residence there. This could be the temple where you used to serve, if you remain on good terms with it, or a temple where you have found a new home. While near your temple, you can call upon the priests for assistance, provided the assistance you ask for is not hazardous and you remain in good standing with your temple.",
+       "descriptionPt": "Como acólito, você inspira o respeito daqueles que compartilham sua fé, e pode realizar as cerimônias religiosas de sua divindade. Você e seus companheiros de aventura podem esperar receber cura e cuidados gratuitos em um templo, santuário ou outra presença estabelecida de sua fé, embora você deva fornecer quaisquer componentes materiais necessários para magias. Aqueles que compartilham sua religião vão sustentar você (mas apenas você) com um estilo de vida modesto.\n\nVocê também pode ter laços com um templo específico dedicado à divindade ou panteão que escolheu, e ter uma residência ali. Pode ser o templo em que você servia, caso continue em boas relações com ele, ou um templo onde encontrou um novo lar. Enquanto estiver perto de seu templo, você pode pedir ajuda aos sacerdotes, desde que a ajuda solicitada não seja perigosa e você continue em boa posição perante o templo."
+      },
+      {
+       "key": "feature:class-artifice-de-brasa-spellcasting@mesa",
+       "name": "Conjuração",
+       "namePt": "Conjuração",
+       "sourcePt": "Artífice de Brasa 1",
+       "description": "Esta classe conjura magias: a ficha mostra a habilidade de conjuração, a CD, os espaços de magia e as magias.",
+       "descriptionPt": "Esta classe conjura magias: a ficha mostra a habilidade de conjuração, a CD, os espaços de magia e as magias.",
+       "descriptionPtOnly": true
+      },
+      {
+       "key": "feature:class-artifice-de-bras-bbad99--faisca-guardada@mesa",
+       "name": "Faísca Guardada",
+       "namePt": "Faísca Guardada",
+       "sourcePt": "Artífice de Brasa 1",
+       "description": "Faísca Guardada: texto da mesa.",
+       "descriptionPt": "Faísca Guardada: texto da mesa.",
+       "descriptionPtOnly": true
+      },
+      {
+       "key": "feature:class-artifice-de-bras-bbad99--ligas-de-brasa@mesa",
+       "name": "Ligas de Brasa",
+       "namePt": "Ligas de Brasa",
+       "sourcePt": "Artífice de Brasa 2",
+       "description": "Ligas de Brasa: texto da mesa.",
+       "descriptionPt": "Ligas de Brasa: texto da mesa.",
+       "descriptionPtOnly": true
+      },
+      {
+       "key": "feature:subclass-forja-errante-f4e7f5--pele-de-fuligem@mesa",
+       "name": "Pele de Fuligem",
+       "namePt": "Pele de Fuligem",
+       "sourcePt": "Forja Errante (Artífice de Brasa 3)",
+       "description": "Pele de Fuligem: texto inventado da mesa.",
+       "descriptionPt": "Pele de Fuligem: texto inventado da mesa.",
+       "descriptionPtOnly": true
+      },
+      {
+       "key": "feature:class-artifice-de-brasa-ability-score-improvement-1@mesa",
+       "name": "Incremento no Valor de Habilidade",
+       "namePt": "Incremento no Valor de Habilidade",
+       "sourcePt": "Artífice de Brasa 4",
+       "description": "Aumente uma habilidade em 2 ou duas habilidades em 1, até o máximo de 20.",
+       "descriptionPt": "Aumente uma habilidade em 2 ou duas habilidades em 1, até o máximo de 20.",
+       "descriptionPtOnly": true
+      },
+      {
+       "key": "feature:class-artifice-de-bras-bbad99--golpe-duplo@mesa",
+       "name": "Golpe Duplo",
+       "namePt": "Golpe Duplo",
+       "sourcePt": "Artífice de Brasa 5",
+       "description": "Golpe Duplo: texto da mesa.",
+       "descriptionPt": "Golpe Duplo: texto da mesa.",
+       "descriptionPtOnly": true
+      },
+      {
+       "key": "feature:subclass-forja-errante-f4e7f5--brasa-viva@mesa",
+       "name": "Brasa Viva",
+       "namePt": "Brasa Viva",
+       "sourcePt": "Forja Errante (Artífice de Brasa 5)",
+       "description": "Brasa Viva: texto inventado da mesa.",
+       "descriptionPt": "Brasa Viva: texto inventado da mesa.",
+       "descriptionPtOnly": true
+      },
+      {
+       "key": "feature:class-artifice-de-bras-bbad99--liga-do-escudo@mesa",
+       "name": "Liga do Escudo",
+       "namePt": "Liga do Escudo",
+       "sourcePt": "Artífice de Brasa 2",
+       "description": "Liga do Escudo: texto da mesa.",
+       "descriptionPt": "Liga do Escudo: texto da mesa.",
+       "descriptionPtOnly": true,
+       "optionOfPt": "Ligas de Brasa",
+       "optionOfKey": "feature:class-artifice-de-bras-bbad99--ligas-de-brasa@mesa"
+      },
+      {
+       "key": "feature:class-artifice-de-bras-bbad99--liga-da-lamina@mesa",
+       "name": "Liga da Lâmina",
+       "namePt": "Liga da Lâmina",
+       "sourcePt": "Artífice de Brasa 2",
+       "description": "Liga da Lâmina: texto da mesa.",
+       "descriptionPt": "Liga da Lâmina: texto da mesa.",
+       "descriptionPtOnly": true,
+       "optionOfPt": "Ligas de Brasa",
+       "optionOfKey": "feature:class-artifice-de-bras-bbad99--ligas-de-brasa@mesa"
+      },
+      {
+       "key": "feature:class-artifice-de-bras-bbad99--liga-do-foco@mesa",
+       "name": "Liga do Foco",
+       "namePt": "Liga do Foco",
+       "sourcePt": "Artífice de Brasa 2",
+       "description": "Liga do Foco: texto da mesa.",
+       "descriptionPt": "Liga do Foco: texto da mesa.",
+       "descriptionPtOnly": true,
+       "optionOfPt": "Ligas de Brasa",
+       "optionOfKey": "feature:class-artifice-de-bras-bbad99--ligas-de-brasa@mesa"
+      }
+     ],
+     "languages": [
+      "Comum",
+      "Abissal",
+      "Anão"
+     ],
+     "proficiencies": {
+      "armor": [
+       "Armaduras leves",
+       "Armaduras médias",
+       "Escudos"
+      ],
+      "weapons": [
+       "Armas simples"
+      ],
+      "tools": [
+       "Ferramentas de ferreiro"
+      ]
+     },
+     "hints": [
+      {
+       "sourceKey": "equipment:scale-mail",
+       "text": "Desvantagem em Furtividade com brunea."
+      }
+     ],
+     "resources": [
+      {
+       "key": "faisca_guardada",
+       "namePt": "Faísca Guardada",
+       "max": 3,
+       "recharge": "RECHARGE_LONG_REST",
+       "sourceKey": "feature:class-artifice-de-bras-bbad99--faisca-guardada@mesa"
+      }
+     ],
+     "actions": [
+      {
+       "key": "feature:class-artifice-de-bras-bbad99--faisca-guardada@mesa",
+       "namePt": "Faísca Guardada",
+       "economy": "ACTION_ECONOMY_BONUS_ACTION",
+       "resourceKey": "faisca_guardada",
+       "sourceKey": "feature:class-artifice-de-bras-bbad99--faisca-guardada@mesa",
+       "cost": 1,
+       "heal": {
+        "count": 1,
+        "sides": 6
+       }
+      }
+     ],
+     "standardActions": [
+      {
+       "key": "standard:attack",
+       "namePt": "Atacar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:cast-a-spell",
+       "namePt": "Conjurar uma magia",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:dash",
+       "namePt": "Disparada",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:disengage",
+       "namePt": "Desengajar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:dodge",
+       "namePt": "Esquivar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:help",
+       "namePt": "Ajudar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:hide",
+       "namePt": "Esconder",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:ready",
+       "namePt": "Preparar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:search",
+       "namePt": "Procurar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:use-an-object",
+       "namePt": "Usar um objeto",
+       "economy": "ACTION_ECONOMY_ACTION"
+      }
+     ],
+     "nextLevelXp": 14000,
+     "size": "Medium",
+     "gear": [
+      {
+       "key": "equipment:scale-mail",
+       "namePt": "Brunea",
+       "kind": "GEAR_KIND_ARMOR",
+       "equipped": true,
+       "armorClassIfToggled": 15,
+       "count": 1
+      },
+      {
+       "key": "equipment:shield",
+       "namePt": "Escudo",
+       "kind": "GEAR_KIND_SHIELD",
+       "equipped": true,
+       "armorClassIfToggled": 17,
+       "count": 1
+      },
+      {
+       "key": "weapon:malho-de-brasa@mesa",
+       "namePt": "Malho de Brasa",
+       "kind": "GEAR_KIND_WEAPON",
+       "equipped": true,
+       "count": 1
+      },
+      {
+       "key": "equipment:dagger",
+       "namePt": "Adaga",
+       "kind": "GEAR_KIND_WEAPON",
+       "equipped": true,
+       "count": 1
+      }
+     ],
+     "carryCapacityLb": 120
+    },
+    "revision": 1,
+    "createdAt": "2026-12-23T02:26:42.719778Z",
+    "updatedAt": "2026-12-23T02:26:42.719778Z",
+    "canEdit": true,
+    "canEditStory": true
+   }
+  }
+ }
+]

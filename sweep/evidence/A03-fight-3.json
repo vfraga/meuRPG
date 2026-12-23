@@ -1,0 +1,1037 @@
+[
+ {
+  "who": "O",
+  "method": "CastSpell",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "encounterId": "22d04a91-d1bc-42fa-ac1e-44d5f4f9279a",
+   "idempotencyKey": "34230eb9-1ffb-43c9-b47b-6823f90ba2b8",
+   "casterId": "75f81646-0034-4f84-92f7-ee53f873c89c",
+   "spellKey": "spell:sopro-de-brasas@mesa",
+   "slot": {
+    "level": 2
+   },
+   "targets": [
+    {
+     "combatantId": "986c95a3-92c3-45e0-a816-39e0c11a6c55"
+    }
+   ],
+   "rollInApp": true
+  },
+  "status": 400,
+  "answer": {
+   "error": "invalid_argument",
+   "message": "spell_key is not one of the caster's spells",
+   "details": []
+  }
+ },
+ {
+  "who": "O",
+  "method": "CastSpell",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "encounterId": "22d04a91-d1bc-42fa-ac1e-44d5f4f9279a",
+   "idempotencyKey": "4db786cc-c10e-4a7c-9c3a-c9ea06bde52a",
+   "casterId": "75f81646-0034-4f84-92f7-ee53f873c89c",
+   "spellKey": "spell:remendo-morno@mesa",
+   "slot": {
+    "level": 1
+   },
+   "targets": [
+    {
+     "combatantId": "66feaeaa-2734-4e5a-8ece-3d643948f725"
+    }
+   ],
+   "rollInApp": true
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "22d04a91-d1bc-42fa-ac1e-44d5f4f9279a",
+    "name": "Briga",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 5,
+    "currentCombatantId": "75f81646-0034-4f84-92f7-ee53f873c89c",
+    "combatants": [
+     {
+      "id": "75f81646-0034-4f84-92f7-ee53f873c89c",
+      "label": "Bigorna",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "a61783e6-eb76-416f-ae08-7c50d93daf7a",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "actionUsed": true,
+      "concentrationSpell": "spell:manto-de-cinzas@mesa",
+      "concentrationSpellNamePt": "Manto de Cinzas",
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true
+     },
+     {
+      "id": "66feaeaa-2734-4e5a-8ece-3d643948f725",
+      "label": "Fagulha",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+      "initiative": 18,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE",
+      "effectLabels": [
+       {
+        "effectId": "5c2323d9-9c4c-4553-8782-2a92b54a0100",
+        "textPt": "Coberto de cinzas"
+       }
+      ]
+     },
+     {
+      "id": "99dc9a04-f300-4f75-b5f8-1075969e3090",
+      "label": "Fole Ambulante",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "d9c033e8-b174-42cd-b8d9-dd7a8a2add64",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "986c95a3-92c3-45e0-a816-39e0c11a6c55",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 50,
+    "startedAt": "2026-12-23T02:27:12.341370Z",
+    "turnGroupIds": [
+     "75f81646-0034-4f84-92f7-ee53f873c89c"
+    ],
+    "mode": "ENCOUNTER_MODE_THEATRE"
+   },
+   "cast": {
+    "castId": "3f22bfae-4432-4f85-ac68-404ae381e684",
+    "spellKey": "spell:remendo-morno@mesa",
+    "slot": {
+     "level": 1
+    },
+    "targets": [
+     {
+      "combatantId": "66feaeaa-2734-4e5a-8ece-3d643948f725",
+      "pendingDamageId": "a93fe9de-47b9-4cb2-99a1-04c5096a9b10",
+      "cover": "COVER_DEGREE_NONE",
+      "attackMode": "ROLL_MODE_NORMAL"
+     }
+    ],
+    "pendingDamages": [
+     {
+      "id": "a93fe9de-47b9-4cb2-99a1-04c5096a9b10",
+      "attackerId": "75f81646-0034-4f84-92f7-ee53f873c89c",
+      "targetId": "66feaeaa-2734-4e5a-8ece-3d643948f725",
+      "attackKey": "spell:remendo-morno@mesa",
+      "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL",
+      "diceCount": 2,
+      "diceSides": 4,
+      "bonus": 3,
+      "castId": "3f22bfae-4432-4f85-ac68-404ae381e684",
+      "healing": true
+     }
+    ]
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "EndTurn",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "encounterId": "22d04a91-d1bc-42fa-ac1e-44d5f4f9279a",
+   "idempotencyKey": "e1158b50-ae80-404e-83c1-6553d8ff009f",
+   "expectedCombatantId": "75f81646-0034-4f84-92f7-ee53f873c89c",
+   "expectedRound": 5,
+   "discardPendingDamage": true
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "22d04a91-d1bc-42fa-ac1e-44d5f4f9279a",
+    "name": "Briga",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 5,
+    "currentCombatantId": "66feaeaa-2734-4e5a-8ece-3d643948f725",
+    "combatants": [
+     {
+      "id": "75f81646-0034-4f84-92f7-ee53f873c89c",
+      "label": "Bigorna",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "a61783e6-eb76-416f-ae08-7c50d93daf7a",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "actionUsed": true,
+      "hitPointsCurrent": 18,
+      "hitPointsMax": 44,
+      "hitPointsTemporary": 0,
+      "concentrationSpell": "spell:manto-de-cinzas@mesa",
+      "armorClass": 19,
+      "concentrationSpellNamePt": "Manto de Cinzas",
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "66feaeaa-2734-4e5a-8ece-3d643948f725",
+      "label": "Fagulha",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+      "initiative": 18,
+      "initiativeBonus": 2,
+      "initiativeFace": 16,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 10,
+      "hitPointsMax": 28,
+      "hitPointsTemporary": 0,
+      "armorClass": 19,
+      "armorClassBonus": 2,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "effects": [
+       {
+        "id": "5c2323d9-9c4c-4553-8782-2a92b54a0100",
+        "groupId": "2c59e456-69ea-4d34-b1cd-9de08ea6c42f",
+        "encounterId": "22d04a91-d1bc-42fa-ac1e-44d5f4f9279a",
+        "targetIds": [
+         "66feaeaa-2734-4e5a-8ece-3d643948f725"
+        ],
+        "targetLabels": [
+         "Fagulha"
+        ],
+        "sourceKind": "EFFECT_SOURCE_KIND_SPELL",
+        "sourceKey": "spell:manto-de-cinzas@mesa",
+        "sourceNamePt": "Manto de Cinzas",
+        "casterId": "75f81646-0034-4f84-92f7-ee53f873c89c",
+        "originPt": "De Bigorna",
+        "concentration": true,
+        "modifiers": [
+         {
+          "kind": "EFFECT_MODIFIER_KIND_AC_BONUS",
+          "value": 2
+         }
+        ],
+        "durationKind": "EFFECT_DURATION_KIND_ROUNDS",
+        "endsAt": {
+         "round": 14,
+         "combatantId": "75f81646-0034-4f84-92f7-ee53f873c89c",
+         "phase": "EFFECT_PHASE_START"
+        },
+        "roundsLeft": 9,
+        "clockTextPt": "Restam 9 rodadas: acaba no turno de Bigorna, na rodada 14.",
+        "tagsPt": [
+         "CA +2"
+        ],
+        "playerVisible": true,
+        "audience": "EFFECT_AUDIENCE_ALL",
+        "endTextPt": "Restam 9 rodadas: acaba no turno de Bigorna, rodada 14.",
+        "playersSeePt": "Coberto de cinzas"
+       }
+      ],
+      "effectLabels": [
+       {
+        "effectId": "5c2323d9-9c4c-4553-8782-2a92b54a0100",
+        "textPt": "Coberto de cinzas"
+       }
+      ]
+     },
+     {
+      "id": "99dc9a04-f300-4f75-b5f8-1075969e3090",
+      "label": "Fole Ambulante",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "d4d9691a-8040-4e51-b788-718dd4ed1690",
+      "initiative": 14,
+      "initiativeBonus": 2,
+      "initiativeFace": 12,
+      "speedFt": 40,
+      "movementLeftFt": 40,
+      "actionUsed": true,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 11,
+      "hitPointsMax": 11,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 400,
+      "movementLeftDft": 400,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "creature:fole-ambulante@mesa",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "d9c033e8-b174-42cd-b8d9-dd7a8a2add64",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "94718ed0-6827-4639-8bd4-1628a57a73f0",
+      "initiative": 10,
+      "initiativeBonus": 2,
+      "initiativeFace": 8,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "986c95a3-92c3-45e0-a816-39e0c11a6c55",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "94718ed0-6827-4639-8bd4-1628a57a73f0",
+      "initiative": 6,
+      "initiativeBonus": 2,
+      "initiativeFace": 4,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "76889941-ade1-4134-8c74-5455e866a3c0",
+      "label": "Fole Ambulante 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "804fccc1-280d-4dc6-a275-2fb0ea75201a",
+      "hidden": true,
+      "initiative": 3,
+      "initiativeBonus": 2,
+      "initiativeFace": 1,
+      "speedFt": 40,
+      "movementLeftFt": 40,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 25,
+      "hitPointsMax": 25,
+      "hitPointsTemporary": 0,
+      "armorClass": 16,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 400,
+      "movementLeftDft": 400,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "creature:fole-ambulante@mesa",
+      "challengeRating": "1/4"
+     }
+    ],
+    "revision": 51,
+    "startedAt": "2026-12-23T02:27:12.341370Z",
+    "turnGroupIds": [
+     "66feaeaa-2734-4e5a-8ece-3d643948f725"
+    ],
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "J",
+  "method": "TakeAction",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "encounterId": "22d04a91-d1bc-42fa-ac1e-44d5f4f9279a",
+   "idempotencyKey": "b5bd464c-c3f2-4fdc-ab28-f0ad8f652061",
+   "combatantId": "66feaeaa-2734-4e5a-8ece-3d643948f725",
+   "actionKey": "feature:class-artifice-de-bras-bbad99--faisca-guardada@mesa",
+   "rollInApp": true
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "22d04a91-d1bc-42fa-ac1e-44d5f4f9279a",
+    "name": "Briga",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 5,
+    "currentCombatantId": "66feaeaa-2734-4e5a-8ece-3d643948f725",
+    "combatants": [
+     {
+      "id": "75f81646-0034-4f84-92f7-ee53f873c89c",
+      "label": "Bigorna",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "a61783e6-eb76-416f-ae08-7c50d93daf7a",
+      "initiative": 22,
+      "concentrationSpell": "spell:manto-de-cinzas@mesa",
+      "concentrationSpellNamePt": "Manto de Cinzas",
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "66feaeaa-2734-4e5a-8ece-3d643948f725",
+      "label": "Fagulha",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+      "initiative": 18,
+      "initiativeBonus": 2,
+      "initiativeFace": 16,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "bonusActionUsed": true,
+      "armorClassBonus": 2,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true,
+      "effects": [
+       {
+        "id": "5c2323d9-9c4c-4553-8782-2a92b54a0100",
+        "groupId": "5c2323d9-9c4c-4553-8782-2a92b54a0100",
+        "encounterId": "22d04a91-d1bc-42fa-ac1e-44d5f4f9279a",
+        "targetIds": [
+         "66feaeaa-2734-4e5a-8ece-3d643948f725"
+        ],
+        "targetLabels": [
+         "Fagulha"
+        ],
+        "sourceKind": "EFFECT_SOURCE_KIND_SPELL",
+        "sourceKey": "spell:manto-de-cinzas@mesa",
+        "sourceNamePt": "Manto de Cinzas",
+        "casterId": "75f81646-0034-4f84-92f7-ee53f873c89c",
+        "originPt": "De Bigorna",
+        "concentration": true,
+        "modifiers": [
+         {
+          "kind": "EFFECT_MODIFIER_KIND_AC_BONUS",
+          "value": 2
+         }
+        ],
+        "durationKind": "EFFECT_DURATION_KIND_ROUNDS",
+        "endsAt": {
+         "round": 14,
+         "combatantId": "75f81646-0034-4f84-92f7-ee53f873c89c",
+         "phase": "EFFECT_PHASE_START"
+        },
+        "roundsLeft": 9,
+        "clockTextPt": "Restam 9 rodadas: acaba no turno de Bigorna, na rodada 14.",
+        "tagsPt": [
+         "CA +2"
+        ]
+       }
+      ],
+      "effectLabels": [
+       {
+        "effectId": "5c2323d9-9c4c-4553-8782-2a92b54a0100",
+        "textPt": "Coberto de cinzas"
+       }
+      ]
+     },
+     {
+      "id": "99dc9a04-f300-4f75-b5f8-1075969e3090",
+      "label": "Fole Ambulante",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "d9c033e8-b174-42cd-b8d9-dd7a8a2add64",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "986c95a3-92c3-45e0-a816-39e0c11a6c55",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 52,
+    "startedAt": "2026-12-23T02:27:12.341370Z",
+    "turnGroupIds": [
+     "66feaeaa-2734-4e5a-8ece-3d643948f725"
+    ],
+    "mode": "ENCOUNTER_MODE_THEATRE"
+   },
+   "roll": {
+    "diceCount": 1,
+    "diceSides": 6,
+    "faces": [
+     6
+    ],
+    "total": 6
+   },
+   "healed": 6,
+   "spent": 1
+  }
+ },
+ {
+  "who": "J",
+  "method": "RollAttack",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "encounterId": "22d04a91-d1bc-42fa-ac1e-44d5f4f9279a",
+   "idempotencyKey": "688d686c-228a-4576-bd01-6a2c00160d04",
+   "attackerId": "66feaeaa-2734-4e5a-8ece-3d643948f725",
+   "attackKey": "weapon:malho-de-brasa@mesa",
+   "targetId": "986c95a3-92c3-45e0-a816-39e0c11a6c55",
+   "d20Face": 20
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "22d04a91-d1bc-42fa-ac1e-44d5f4f9279a",
+    "name": "Briga",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 5,
+    "currentCombatantId": "66feaeaa-2734-4e5a-8ece-3d643948f725",
+    "combatants": [
+     {
+      "id": "75f81646-0034-4f84-92f7-ee53f873c89c",
+      "label": "Bigorna",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "a61783e6-eb76-416f-ae08-7c50d93daf7a",
+      "initiative": 22,
+      "concentrationSpell": "spell:manto-de-cinzas@mesa",
+      "concentrationSpellNamePt": "Manto de Cinzas",
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "66feaeaa-2734-4e5a-8ece-3d643948f725",
+      "label": "Fagulha",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+      "initiative": 18,
+      "initiativeBonus": 2,
+      "initiativeFace": 16,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "actionUsed": true,
+      "bonusActionUsed": true,
+      "armorClassBonus": 2,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true,
+      "effects": [
+       {
+        "id": "5c2323d9-9c4c-4553-8782-2a92b54a0100",
+        "groupId": "5c2323d9-9c4c-4553-8782-2a92b54a0100",
+        "encounterId": "22d04a91-d1bc-42fa-ac1e-44d5f4f9279a",
+        "targetIds": [
+         "66feaeaa-2734-4e5a-8ece-3d643948f725"
+        ],
+        "targetLabels": [
+         "Fagulha"
+        ],
+        "sourceKind": "EFFECT_SOURCE_KIND_SPELL",
+        "sourceKey": "spell:manto-de-cinzas@mesa",
+        "sourceNamePt": "Manto de Cinzas",
+        "casterId": "75f81646-0034-4f84-92f7-ee53f873c89c",
+        "originPt": "De Bigorna",
+        "concentration": true,
+        "modifiers": [
+         {
+          "kind": "EFFECT_MODIFIER_KIND_AC_BONUS",
+          "value": 2
+         }
+        ],
+        "durationKind": "EFFECT_DURATION_KIND_ROUNDS",
+        "endsAt": {
+         "round": 14,
+         "combatantId": "75f81646-0034-4f84-92f7-ee53f873c89c",
+         "phase": "EFFECT_PHASE_START"
+        },
+        "roundsLeft": 9,
+        "clockTextPt": "Restam 9 rodadas: acaba no turno de Bigorna, na rodada 14.",
+        "tagsPt": [
+         "CA +2"
+        ]
+       }
+      ],
+      "effectLabels": [
+       {
+        "effectId": "5c2323d9-9c4c-4553-8782-2a92b54a0100",
+        "textPt": "Coberto de cinzas"
+       }
+      ]
+     },
+     {
+      "id": "99dc9a04-f300-4f75-b5f8-1075969e3090",
+      "label": "Fole Ambulante",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "d9c033e8-b174-42cd-b8d9-dd7a8a2add64",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "986c95a3-92c3-45e0-a816-39e0c11a6c55",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 53,
+    "startedAt": "2026-12-23T02:27:12.341370Z",
+    "turnGroupIds": [
+     "66feaeaa-2734-4e5a-8ece-3d643948f725"
+    ],
+    "mode": "ENCOUNTER_MODE_THEATRE"
+   },
+   "roll": {
+    "attackerId": "66feaeaa-2734-4e5a-8ece-3d643948f725",
+    "targetId": "986c95a3-92c3-45e0-a816-39e0c11a6c55",
+    "attackKey": "weapon:malho-de-brasa@mesa",
+    "d20": {
+     "diceCount": 1,
+     "diceSides": 20,
+     "faces": [
+      20
+     ],
+     "modifier": 2,
+     "total": 22,
+     "physical": true
+    },
+    "outcome": "ATTACK_OUTCOME_CRITICAL_HIT",
+    "cover": "COVER_DEGREE_NONE",
+    "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE",
+    "mode": "ROLL_MODE_NORMAL",
+    "suggestedMode": "ROLL_MODE_NORMAL"
+   },
+   "pendingDamage": {
+    "id": "a0d2901a-f83f-4fa3-8e07-f1fc85cfd143",
+    "attackerId": "66feaeaa-2734-4e5a-8ece-3d643948f725",
+    "targetId": "986c95a3-92c3-45e0-a816-39e0c11a6c55",
+    "attackKey": "weapon:malho-de-brasa@mesa",
+    "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL",
+    "critical": true,
+    "diceCount": 2,
+    "diceSides": 8,
+    "damageTypeKey": "damage-type:bludgeoning",
+    "damageTypePt": "concussão",
+    "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"
+   }
+  }
+ },
+ {
+  "who": "J",
+  "method": "RollDamage",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "encounterId": "22d04a91-d1bc-42fa-ac1e-44d5f4f9279a",
+   "idempotencyKey": "864bc8f4-6cb6-4240-bb39-f3e1c88e0e6d",
+   "pendingDamageId": "a0d2901a-f83f-4fa3-8e07-f1fc85cfd143",
+   "typedSum": 11
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "22d04a91-d1bc-42fa-ac1e-44d5f4f9279a",
+    "name": "Briga",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 5,
+    "currentCombatantId": "66feaeaa-2734-4e5a-8ece-3d643948f725",
+    "combatants": [
+     {
+      "id": "75f81646-0034-4f84-92f7-ee53f873c89c",
+      "label": "Bigorna",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "a61783e6-eb76-416f-ae08-7c50d93daf7a",
+      "initiative": 22,
+      "concentrationSpell": "spell:manto-de-cinzas@mesa",
+      "concentrationSpellNamePt": "Manto de Cinzas",
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "66feaeaa-2734-4e5a-8ece-3d643948f725",
+      "label": "Fagulha",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+      "initiative": 18,
+      "initiativeBonus": 2,
+      "initiativeFace": 16,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "actionUsed": true,
+      "bonusActionUsed": true,
+      "armorClassBonus": 2,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true,
+      "effects": [
+       {
+        "id": "5c2323d9-9c4c-4553-8782-2a92b54a0100",
+        "groupId": "5c2323d9-9c4c-4553-8782-2a92b54a0100",
+        "encounterId": "22d04a91-d1bc-42fa-ac1e-44d5f4f9279a",
+        "targetIds": [
+         "66feaeaa-2734-4e5a-8ece-3d643948f725"
+        ],
+        "targetLabels": [
+         "Fagulha"
+        ],
+        "sourceKind": "EFFECT_SOURCE_KIND_SPELL",
+        "sourceKey": "spell:manto-de-cinzas@mesa",
+        "sourceNamePt": "Manto de Cinzas",
+        "casterId": "75f81646-0034-4f84-92f7-ee53f873c89c",
+        "originPt": "De Bigorna",
+        "concentration": true,
+        "modifiers": [
+         {
+          "kind": "EFFECT_MODIFIER_KIND_AC_BONUS",
+          "value": 2
+         }
+        ],
+        "durationKind": "EFFECT_DURATION_KIND_ROUNDS",
+        "endsAt": {
+         "round": 14,
+         "combatantId": "75f81646-0034-4f84-92f7-ee53f873c89c",
+         "phase": "EFFECT_PHASE_START"
+        },
+        "roundsLeft": 9,
+        "clockTextPt": "Restam 9 rodadas: acaba no turno de Bigorna, na rodada 14.",
+        "tagsPt": [
+         "CA +2"
+        ]
+       }
+      ],
+      "effectLabels": [
+       {
+        "effectId": "5c2323d9-9c4c-4553-8782-2a92b54a0100",
+        "textPt": "Coberto de cinzas"
+       }
+      ]
+     },
+     {
+      "id": "99dc9a04-f300-4f75-b5f8-1075969e3090",
+      "label": "Fole Ambulante",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "d9c033e8-b174-42cd-b8d9-dd7a8a2add64",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "986c95a3-92c3-45e0-a816-39e0c11a6c55",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_DEFEATED",
+      "defeated": true,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 54,
+    "startedAt": "2026-12-23T02:27:12.341370Z",
+    "turnGroupIds": [
+     "66feaeaa-2734-4e5a-8ece-3d643948f725"
+    ],
+    "mode": "ENCOUNTER_MODE_THEATRE"
+   },
+   "pendingDamage": {
+    "id": "a0d2901a-f83f-4fa3-8e07-f1fc85cfd143",
+    "attackerId": "66feaeaa-2734-4e5a-8ece-3d643948f725",
+    "targetId": "986c95a3-92c3-45e0-a816-39e0c11a6c55",
+    "attackKey": "weapon:malho-de-brasa@mesa",
+    "status": "PENDING_DAMAGE_STATUS_APPLIED",
+    "critical": true,
+    "diceCount": 2,
+    "diceSides": 8,
+    "damageTypeKey": "damage-type:bludgeoning",
+    "damageTypePt": "concussão",
+    "roll": {
+     "diceCount": 2,
+     "diceSides": 8,
+     "total": 11,
+     "physical": true
+    },
+    "amount": 11,
+    "targetDefeated": true,
+    "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "ApplyPendingDamage",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "encounterId": "22d04a91-d1bc-42fa-ac1e-44d5f4f9279a",
+   "idempotencyKey": "b565b443-1b72-4739-b2d4-73a954ef5940",
+   "pendingDamageId": "a0d2901a-f83f-4fa3-8e07-f1fc85cfd143"
+  },
+  "status": 400,
+  "answer": {
+   "error": "failed_precondition",
+   "message": "the damage was applied or discarded already",
+   "details": [
+    {
+     "reason": "ENCOUNTER_BLOCKED_REASON_DAMAGE_RESOLVED"
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "EndEncounter",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "encounterId": "22d04a91-d1bc-42fa-ac1e-44d5f4f9279a",
+   "idempotencyKey": "d7456ea0-4622-449f-bf78-9436c24389b8"
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "22d04a91-d1bc-42fa-ac1e-44d5f4f9279a",
+    "name": "Briga",
+    "status": "ENCOUNTER_STATUS_ENDED",
+    "round": 5,
+    "combatants": [
+     {
+      "id": "75f81646-0034-4f84-92f7-ee53f873c89c",
+      "label": "Bigorna",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "a61783e6-eb76-416f-ae08-7c50d93daf7a",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "actionUsed": true,
+      "hitPointsCurrent": 18,
+      "hitPointsMax": 44,
+      "hitPointsTemporary": 0,
+      "concentrationSpell": "spell:manto-de-cinzas@mesa",
+      "armorClass": 19,
+      "concentrationSpellNamePt": "Manto de Cinzas",
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "66feaeaa-2734-4e5a-8ece-3d643948f725",
+      "label": "Fagulha",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+      "initiative": 18,
+      "initiativeBonus": 2,
+      "initiativeFace": 16,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "actionUsed": true,
+      "bonusActionUsed": true,
+      "hitPointsCurrent": 16,
+      "hitPointsMax": 28,
+      "hitPointsTemporary": 0,
+      "armorClass": 19,
+      "armorClassBonus": 2,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "99dc9a04-f300-4f75-b5f8-1075969e3090",
+      "label": "Fole Ambulante",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "d4d9691a-8040-4e51-b788-718dd4ed1690",
+      "initiative": 14,
+      "initiativeBonus": 2,
+      "initiativeFace": 12,
+      "speedFt": 40,
+      "movementLeftFt": 40,
+      "actionUsed": true,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 11,
+      "hitPointsMax": 11,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 400,
+      "movementLeftDft": 400,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "creature:fole-ambulante@mesa",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "d9c033e8-b174-42cd-b8d9-dd7a8a2add64",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "94718ed0-6827-4639-8bd4-1628a57a73f0",
+      "initiative": 10,
+      "initiativeBonus": 2,
+      "initiativeFace": 8,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "986c95a3-92c3-45e0-a816-39e0c11a6c55",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "94718ed0-6827-4639-8bd4-1628a57a73f0",
+      "initiative": 6,
+      "initiativeBonus": 2,
+      "initiativeFace": 4,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_DEFEATED",
+      "hitPointsCurrent": 0,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "defeated": true,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "76889941-ade1-4134-8c74-5455e866a3c0",
+      "label": "Fole Ambulante 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "804fccc1-280d-4dc6-a275-2fb0ea75201a",
+      "hidden": true,
+      "initiative": 3,
+      "initiativeBonus": 2,
+      "initiativeFace": 1,
+      "speedFt": 40,
+      "movementLeftFt": 40,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 25,
+      "hitPointsMax": 25,
+      "hitPointsTemporary": 0,
+      "armorClass": 16,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 400,
+      "movementLeftDft": 400,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "creature:fole-ambulante@mesa",
+      "challengeRating": "1/4"
+     }
+    ],
+    "revision": 55,
+    "startedAt": "2026-12-23T02:27:12.341370Z",
+    "endedAt": "2026-12-23T02:31:25.143692Z",
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "deaths": [
+     {
+      "combatantId": "986c95a3-92c3-45e0-a816-39e0c11a6c55",
+      "name": "Goblin 1",
+      "deathRound": 5,
+      "fitsRevivify": true,
+      "revivifyBlocked": false
+     }
+    ],
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ }
+]

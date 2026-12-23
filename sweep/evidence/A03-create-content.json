@@ -1,0 +1,700 @@
+[
+ {
+  "who": "M",
+  "method": "CreateTableEntry",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "idempotencyKey": "cba38ad5-e511-4220-987a-9dc04f2a472e",
+   "tableSubclass": {
+    "namePt": "Forja Errante",
+    "classKey": "class:artifice-de-brasa@mesa",
+    "level": 3,
+    "descPt": [
+     "Quem anda com a forja nas costas."
+    ],
+    "levels": [
+     {
+      "level": 3,
+      "features": [
+       {
+        "namePt": "Pele de Fuligem",
+        "descPt": [
+         "Pele de Fuligem: texto inventado da mesa."
+        ],
+        "effects": [
+         {
+          "type": "modifier",
+          "target": "ac",
+          "mode": "add",
+          "value": "1"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "level": 5,
+      "features": [
+       {
+        "namePt": "Brasa Viva",
+        "descPt": [
+         "Brasa Viva: texto inventado da mesa."
+        ],
+        "effects": [
+         {
+          "type": "extra_damage",
+          "applies": "any_target",
+          "dice": "1",
+          "diceSides": 6,
+          "damageType": "damage-type:fire",
+          "weapon": "any",
+          "frequency": "once_per_turn"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "alwaysPrepared": [
+     {
+      "classLevel": 3,
+      "spellKeys": [
+       "spell:burning-hands",
+       "spell:shield"
+      ]
+     },
+     {
+      "classLevel": 5,
+      "spellKeys": [
+       "spell:scorching-ray"
+      ]
+     }
+    ]
+   }
+  },
+  "status": 400,
+  "answer": {
+   "error": "invalid_argument",
+   "message": "the table's content was refused: 2 violation(s), see the details",
+   "details": [
+    {
+     "violations": [
+      {
+       "field": "table_subclass.always_prepared[0].spell_key",
+       "reason": "dangling_reference",
+       "message": "the spell \"\" does not exist"
+      },
+      {
+       "field": "table_subclass.always_prepared[1].spell_key",
+       "reason": "dangling_reference",
+       "message": "the spell \"\" does not exist"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "CreateTableEntry",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "idempotencyKey": "e8bf7dc2-19f9-443e-b51e-89a344b80d0a",
+   "tableRace": {
+    "namePt": "Corujeiro",
+    "size": "Medium",
+    "speedFt": 30,
+    "darkvisionFt": 60,
+    "abilityBonuses": {
+     "intelligence": 2,
+     "dexterity": 1
+    },
+    "languages": [
+     "language:common"
+    ],
+    "traits": [
+     {
+      "namePt": "Olhos de caçador",
+      "descPt": [
+       "Olhos de caçador: texto inventado da mesa."
+      ],
+      "effects": [
+       {
+        "type": "proficiency",
+        "proficiency": "skill:perception"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "status": 200,
+  "answer": {
+   "entry": {
+    "key": "race:corujeiro@mesa",
+    "kind": "TABLE_CONTENT_KIND_RACE",
+    "namePt": "Corujeiro",
+    "revision": 2,
+    "createdAt": "2026-12-23T02:26:27.612383Z",
+    "updatedAt": "2026-12-23T02:26:27.612383Z",
+    "tableRace": {
+     "namePt": "Corujeiro",
+     "size": "Medium",
+     "speedFt": 30,
+     "abilityBonuses": {
+      "dexterity": 1,
+      "intelligence": 2
+     },
+     "darkvisionFt": 60,
+     "languages": [
+      "language:common"
+     ],
+     "traits": [
+      {
+       "key": "trait:race-corujeiro-402f4a--olhos-de-cacador@mesa",
+       "namePt": "Olhos de caçador",
+       "descPt": [
+        "Olhos de caçador: texto inventado da mesa."
+       ],
+       "effects": [
+        {
+         "type": "proficiency",
+         "proficiency": "skill:perception"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "tableRevision": 2
+  }
+ },
+ {
+  "who": "M",
+  "method": "CreateTableEntry",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "idempotencyKey": "9eb96313-ec0c-4687-ab4e-42ae77aeb11f",
+   "tableSpell": {
+    "namePt": "Risco de Fuligem",
+    "level": 1,
+    "schoolKey": "school:evocation",
+    "castingTime": {
+     "unit": "CASTING_TIME_UNIT_ACTION",
+     "amount": 1
+    },
+    "range": {
+     "kind": "SPELL_RANGE_KIND_RANGED",
+     "distanceFt": 60
+    },
+    "duration": {
+     "kind": "SPELL_DURATION_KIND_INSTANTANEOUS"
+    },
+    "components": {
+     "verbal": true,
+     "somatic": true
+    },
+    "classKeys": [
+     "class:artifice-de-brasa@mesa",
+     "class:wizard"
+    ],
+    "descPt": [
+     "Risco de Fuligem: texto inventado da mesa."
+    ],
+    "target": {
+     "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+    },
+    "attack": "ranged",
+    "damage": [
+     {
+      "damageTypeKey": "damage-type:necrotic",
+      "dice": "2d8",
+      "perSlotLevel": "1d8"
+     }
+    ]
+   }
+  },
+  "status": 200,
+  "answer": {
+   "entry": {
+    "key": "spell:risco-de-fuligem@mesa",
+    "kind": "TABLE_CONTENT_KIND_SPELL",
+    "namePt": "Risco de Fuligem",
+    "revision": 3,
+    "createdAt": "2026-12-23T02:26:27.628849Z",
+    "updatedAt": "2026-12-23T02:26:27.628849Z",
+    "tableSpell": {
+     "namePt": "Risco de Fuligem",
+     "level": 1,
+     "schoolKey": "school:evocation",
+     "castingTime": {
+      "unit": "CASTING_TIME_UNIT_ACTION",
+      "amount": 1
+     },
+     "range": {
+      "kind": "SPELL_RANGE_KIND_RANGED",
+      "distanceFt": 60
+     },
+     "duration": {
+      "kind": "SPELL_DURATION_KIND_INSTANTANEOUS"
+     },
+     "components": {
+      "verbal": true,
+      "somatic": true
+     },
+     "classKeys": [
+      "class:artifice-de-brasa@mesa",
+      "class:wizard"
+     ],
+     "descPt": [
+      "Risco de Fuligem: texto inventado da mesa."
+     ],
+     "target": {
+      "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+     },
+     "attack": "ranged",
+     "damage": [
+      {
+       "damageTypeKey": "damage-type:necrotic",
+       "dice": "2d8",
+       "perSlotLevel": "1d8"
+      }
+     ]
+    }
+   },
+   "tableRevision": 3
+  }
+ },
+ {
+  "who": "M",
+  "method": "CreateTableEntry",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "idempotencyKey": "54c6555d-be74-46b4-a239-5c16ffed61c4",
+   "tableSpell": {
+    "namePt": "Sopro de Brasas",
+    "level": 2,
+    "schoolKey": "school:evocation",
+    "castingTime": {
+     "unit": "CASTING_TIME_UNIT_ACTION",
+     "amount": 1
+    },
+    "range": {
+     "kind": "SPELL_RANGE_KIND_RANGED",
+     "distanceFt": 60
+    },
+    "duration": {
+     "kind": "SPELL_DURATION_KIND_INSTANTANEOUS"
+    },
+    "components": {
+     "verbal": true,
+     "somatic": true
+    },
+    "classKeys": [
+     "class:artifice-de-brasa@mesa",
+     "class:wizard"
+    ],
+    "descPt": [
+     "Sopro de Brasas: texto inventado da mesa."
+    ],
+    "target": {
+     "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+    },
+    "save": {
+     "ability": "ABILITY_DEXTERITY",
+     "onSuccess": "half"
+    },
+    "damage": [
+     {
+      "damageTypeKey": "damage-type:fire",
+      "dice": "4d6",
+      "perSlotLevel": "1d6"
+     }
+    ]
+   }
+  },
+  "status": 400,
+  "answer": {
+   "error": "invalid_argument",
+   "message": "the table's content was refused: 1 violation(s), see the details",
+   "details": [
+    {
+     "violations": [
+      {
+       "field": "table_spell.save.on_success",
+       "reason": "bad_value",
+       "message": "on a successful save the spell does half or nothing"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "CreateTableEntry",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "idempotencyKey": "a87af249-a1e9-49c1-ba7d-05e47f0ea3f6",
+   "tableSpell": {
+    "namePt": "Remendo Quente",
+    "level": 1,
+    "schoolKey": "school:evocation",
+    "castingTime": {
+     "unit": "CASTING_TIME_UNIT_ACTION",
+     "amount": 1
+    },
+    "range": {
+     "kind": "SPELL_RANGE_KIND_TOUCH"
+    },
+    "duration": {
+     "kind": "SPELL_DURATION_KIND_INSTANTANEOUS"
+    },
+    "components": {
+     "verbal": true,
+     "somatic": true
+    },
+    "classKeys": [
+     "class:artifice-de-brasa@mesa",
+     "class:wizard"
+    ],
+    "descPt": [
+     "Remendo Quente: texto inventado da mesa."
+    ],
+    "target": {
+     "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+    },
+    "heal": {
+     "dice": "2d4",
+     "addAbility": true
+    }
+   }
+  },
+  "status": 200,
+  "answer": {
+   "entry": {
+    "key": "spell:remendo-quente@mesa",
+    "kind": "TABLE_CONTENT_KIND_SPELL",
+    "namePt": "Remendo Quente",
+    "revision": 4,
+    "createdAt": "2026-12-23T02:26:27.649888Z",
+    "updatedAt": "2026-12-23T02:26:27.649888Z",
+    "tableSpell": {
+     "namePt": "Remendo Quente",
+     "level": 1,
+     "schoolKey": "school:evocation",
+     "castingTime": {
+      "unit": "CASTING_TIME_UNIT_ACTION",
+      "amount": 1
+     },
+     "range": {
+      "kind": "SPELL_RANGE_KIND_TOUCH"
+     },
+     "duration": {
+      "kind": "SPELL_DURATION_KIND_INSTANTANEOUS"
+     },
+     "components": {
+      "verbal": true,
+      "somatic": true
+     },
+     "classKeys": [
+      "class:artifice-de-brasa@mesa",
+      "class:wizard"
+     ],
+     "descPt": [
+      "Remendo Quente: texto inventado da mesa."
+     ],
+     "target": {
+      "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+     },
+     "heal": {
+      "dice": "2d4"
+     }
+    }
+   },
+   "tableRevision": 4
+  }
+ },
+ {
+  "who": "M",
+  "method": "CreateTableEntry",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "idempotencyKey": "e09eaaeb-76fc-41b2-9b70-9408ee3054da",
+   "tableSpell": {
+    "namePt": "Manto de Cinzas",
+    "level": 1,
+    "schoolKey": "school:evocation",
+    "castingTime": {
+     "unit": "CASTING_TIME_UNIT_ACTION",
+     "amount": 1
+    },
+    "range": {
+     "kind": "SPELL_RANGE_KIND_RANGED",
+     "distanceFt": 60
+    },
+    "duration": {
+     "kind": "SPELL_DURATION_KIND_TIMED",
+     "amount": 1,
+     "unit": "SPELL_DURATION_UNIT_MINUTE",
+     "upTo": true
+    },
+    "components": {
+     "verbal": true,
+     "somatic": true
+    },
+    "classKeys": [
+     "class:artifice-de-brasa@mesa",
+     "class:wizard"
+    ],
+    "descPt": [
+     "Manto de Cinzas: texto inventado da mesa."
+    ],
+    "target": {
+     "kind": "TABLE_SPELL_TARGET_KIND_CREATURE"
+    },
+    "concentration": true,
+    "effect": {
+     "applies": "TABLE_EFFECT_APPLIES_ON_CAST",
+     "visibility": "TABLE_EFFECT_AUDIENCE_TABLE",
+     "modifiers": [
+      {
+       "kind": "TABLE_EFFECT_MODIFIER_KIND_ARMOR_CLASS",
+       "value": 2
+      }
+     ]
+    }
+   }
+  },
+  "status": 400,
+  "answer": {
+   "error": "invalid_argument",
+   "message": "the table's content was refused: 1 violation(s), see the details",
+   "details": [
+    {
+     "violations": [
+      {
+       "field": "table_spell.effect.modifiers[0].kind",
+       "reason": "bad_value",
+       "message": "unknown kind \"\""
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "CreateTableEntry",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "idempotencyKey": "568f2a5e-8ae2-461f-ac8e-59ba4df66313",
+   "tableFeat": {
+    "namePt": "Mãos de Ferreiro",
+    "descPt": [
+     "Mãos que não queimam."
+    ],
+    "effects": [
+     {
+      "type": "modifier",
+      "target": "hp.max",
+      "mode": "add",
+      "value": "level()"
+     }
+    ]
+   }
+  },
+  "status": 200,
+  "answer": {
+   "entry": {
+    "key": "feat:maos-de-ferreiro@mesa",
+    "kind": "TABLE_CONTENT_KIND_FEAT",
+    "namePt": "Mãos de Ferreiro",
+    "revision": 5,
+    "createdAt": "2026-12-23T02:26:27.667627Z",
+    "updatedAt": "2026-12-23T02:26:27.667627Z",
+    "tableFeat": {
+     "namePt": "Mãos de Ferreiro",
+     "descPt": [
+      "Mãos que não queimam."
+     ],
+     "effects": [
+      {
+       "type": "modifier",
+       "target": "hp.max",
+       "mode": "add",
+       "value": "level()"
+      }
+     ]
+    }
+   },
+   "tableRevision": 5
+  }
+ },
+ {
+  "who": "M",
+  "method": "CreateTableEntry",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "idempotencyKey": "33ee55c6-0dd2-444d-ae76-06a18429aa5a",
+   "tableWeapon": {
+    "namePt": "Malho de Brasa",
+    "descPt": [
+     "Um malho curto."
+    ],
+    "category": "WEAPON_CATEGORY_SIMPLE",
+    "damage": "1d8",
+    "damageType": "damage-type:bludgeoning",
+    "properties": [],
+    "weightOz": 64,
+    "priceCp": 1000
+   }
+  },
+  "status": 200,
+  "answer": {
+   "entry": {
+    "key": "weapon:malho-de-brasa@mesa",
+    "kind": "TABLE_CONTENT_KIND_WEAPON",
+    "namePt": "Malho de Brasa",
+    "revision": 6,
+    "createdAt": "2026-12-23T02:26:27.678402Z",
+    "updatedAt": "2026-12-23T02:26:27.678402Z",
+    "tableWeapon": {
+     "namePt": "Malho de Brasa",
+     "descPt": [
+      "Um malho curto."
+     ],
+     "category": "WEAPON_CATEGORY_SIMPLE",
+     "damage": "1d8",
+     "damageType": "damage-type:bludgeoning",
+     "weightOz": 64,
+     "priceCp": 1000
+    }
+   },
+   "tableRevision": 6
+  }
+ },
+ {
+  "who": "M",
+  "method": "CreateTableEntry",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "idempotencyKey": "593fc517-0709-4143-aa10-367867b9ffff",
+   "tableCreature": {
+    "namePt": "Fole Ambulante",
+    "baseKey": "monster:wolf",
+    "hitPoints": 0,
+    "hitPointsFormula": "4 + 4 * level()",
+    "armorClassFormula": "13 + prof()",
+    "damageBonusFormula": "prof()",
+    "attackBonusFormula": "mod(\"int\") + prof()",
+    "traits": [
+     {
+      "namePt": "Fole",
+      "textPt": "Sopra ar quente."
+     }
+    ],
+    "attacks": [
+     {
+      "namePt": "Sopro",
+      "melee": true,
+      "reachFt": 5,
+      "diceCount": 1,
+      "diceSides": 6,
+      "damageType": "damage-type:fire",
+      "toHit": "",
+      "damageBonus": ""
+     }
+    ]
+   }
+  },
+  "status": 200,
+  "answer": {
+   "entry": {
+    "key": "creature:fole-ambulante@mesa",
+    "kind": "TABLE_CONTENT_KIND_CREATURE",
+    "namePt": "Fole Ambulante",
+    "revision": 7,
+    "createdAt": "2026-12-23T02:26:27.692707Z",
+    "updatedAt": "2026-12-23T02:26:27.692707Z",
+    "tableCreature": {
+     "namePt": "Fole Ambulante",
+     "baseKey": "monster:wolf",
+     "traits": [
+      {
+       "namePt": "Fole",
+       "textPt": "Sopra ar quente."
+      }
+     ],
+     "hitPointsFormula": "4 + 4 * level()",
+     "armorClassFormula": "13 + prof()",
+     "damageBonusFormula": "prof()",
+     "attackBonusFormula": "mod(\"int\") + prof()",
+     "attacks": [
+      {
+       "namePt": "Sopro",
+       "melee": true,
+       "reachFt": 5,
+       "diceCount": 1,
+       "diceSides": 6,
+       "damageType": "damage-type:fire"
+      }
+     ]
+    }
+   },
+   "tableRevision": 7
+  }
+ },
+ {
+  "who": "M",
+  "method": "CreateTableEntry",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "idempotencyKey": "11d793ce-0151-40df-8ea3-bb7356a0bcf3",
+   "tableClassFeature": {
+    "namePt": "Olhar da Forja",
+    "descPt": [
+     "Vê o defeito da peça."
+    ],
+    "classKey": "class:wizard",
+    "level": 3,
+    "effects": [
+     {
+      "type": "resource",
+      "resource": "olhar",
+      "max": "prof()",
+      "recharge": "long_rest"
+     }
+    ]
+   }
+  },
+  "status": 200,
+  "answer": {
+   "entry": {
+    "key": "classfeature:olhar-da-forja@mesa",
+    "kind": "TABLE_CONTENT_KIND_CLASS_FEATURE",
+    "namePt": "Olhar da Forja",
+    "revision": 8,
+    "createdAt": "2026-12-23T02:26:27.704073Z",
+    "updatedAt": "2026-12-23T02:26:27.704073Z",
+    "tableClassFeature": {
+     "namePt": "Olhar da Forja",
+     "descPt": [
+      "Vê o defeito da peça."
+     ],
+     "classKey": "class:wizard",
+     "level": 3,
+     "effects": [
+      {
+       "type": "resource",
+       "resource": "olhar",
+       "max": "prof()",
+       "recharge": "long_rest"
+      }
+     ]
+    }
+   },
+   "tableRevision": 8
+  }
+ }
+]

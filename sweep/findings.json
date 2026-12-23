@@ -184,5 +184,168 @@
   "evidence": "sweep/evidence/A02-open-sheet.json, sweep/evidence/A02-open-sheet-stale-390.png",
   "by_hand": "Leave the page and come back, or reload.",
   "sure": "yes"
+ },
+ {
+  "id": "s4-A03-1",
+  "area": "A03",
+  "situation": 9,
+  "title": "After a concentration save is answered, \"Desfazer\" has nothing to undo: neither the save nor the hit comes back",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Fight: an artificer concentrates on a table spell that gives an ally +2 to armor class",
+   "A creature hits the artificer, 4 damage applied: at this point the log says the hit can be undone",
+   "The player answers the concentration save, once with a 2 (failed), once with a 19 (passed)",
+   "The master asks to undo"
+  ],
+  "got": "Both times: \"there is no action to undo\". The ally has lost the +2 (failed save) and the hit points stay down.",
+  "should": "The undo of what ended the spell brings its effects and the concentration back; then the hit can be undone.",
+  "source": "rules.md RN-22, Concentration: \"The master's \"Desfazer\" of what ended them brings them back.\"",
+  "evidence": "sweep/evidence/A03-undo-concentration.json",
+  "by_hand": "Hit points: \"Ajustar\" on the combatant (3 taps). The effect: \"Efeitos\", add an effect by hand (about 6 taps); the concentration does not hold it.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A03-2",
+  "area": "A03",
+  "situation": 23,
+  "title": "A table feature that adds damage to cantrips does nothing for the ones with an attack roll, such as Raio de Fogo",
+  "kind": "false",
+  "often": "each fight",
+  "steps": [
+   "Table feature of the wizard: \"Opção de magia\", applies to cantrips, add fixed damage, value the Intelligence modifier (+3)",
+   "Wizard 5 throws Raio de Fogo at an ogre, three times",
+   "The same wizard casts Borrifo Ácido (saving throw)"
+  ],
+  "got": "Raio de Fogo rolls 2d10 with no bonus and says nothing about the feature. Borrifo Ácido rolls 2d6 + 3.",
+  "should": "2d10 + 3, as the screen that writes the feature promises.",
+  "source": "The effect menu of the editor: \"as magias que a entrada escolhe (as que causam dano, os truques, ...)\" and \"Sem recurso, somar dano e somar dados valem sempre\"; stories.md, \"Opção de magia\": \"The cast rolls the damage with the option\".",
+  "evidence": "sweep/evidence/A03-cantrip-bonus.json, sweep/evidence/A03-cantrip-save-bonus.json",
+  "by_hand": "With physical dice the player adds 3 to what they type; with dice in the app the master takes 3 more hit points (3 taps) at each hit.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A03-3",
+  "area": "A03",
+  "situation": 5,
+  "title": "The artificer has no screen for infusions: the player can neither make one nor read which are active",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "Table class with four infusions, artificer 3",
+   "Open the sheet and the session on a phone",
+   "Infuse a weapon and an old lantern through the API, open the sheet again"
+  ],
+  "got": "The infusions exist only as text among the features. The +1 of the weapon shows on the sheet once it is made through the API; the infused lantern shows nowhere. There is no button to infuse, move or end.",
+  "should": "The player picks the infusion and the item after a long rest and reads the ones that are active.",
+  "source": "How a table plays with two artificers. RN-44 says it is not built (\"Not built: the screens\"): \"decided, and it hurts\".",
+  "evidence": "sweep/evidence/A03-infusions.json, sweep/evidence/A03-artificer-sheet-390.png",
+  "by_hand": "The master opens the sheet and gives the piece +1 with \"Bônus\" / \"Marcas\" (about 4 taps each, on and off); the rest on paper.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A03-4",
+  "area": "A03",
+  "situation": 5,
+  "title": "The artificer cannot infuse a friend's weapon or armor",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "InfuseItem with another player's character as the holder"
+  ],
+  "got": "Refused: \"holder_character_id must be the character that infuses\".",
+  "should": "The bonus is on the friend's item while the infusion lasts.",
+  "source": "How a table plays: the artificer arms the party. RN-44 decided it for this version (\"In this version the item is the artificer's own\"): \"decided, and it hurts\".",
+  "evidence": "sweep/evidence/A03-infusions.json",
+  "by_hand": "The master marks +1 on the friend's piece (about 4 taps) and takes it off later.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A03-5",
+  "area": "A03",
+  "situation": 3,
+  "title": "A feature with uses (\"Faísca Guardada\", heals 1d6) can be used only inside a fight",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "Artificer 4 with a table feature: bonus action, spend 1 use, heal 1d6",
+   "End the fight, open the session on the phone, tab \"Ficha\""
+  ],
+  "got": "The tab shows hit points, hit dice and spell slots; the feature and its uses are not there and there is no button. The full sheet only reads \"4 de 4\". In a fight the button is there and works.",
+  "should": "The player uses it between fights, or at least sees the uses left in the session.",
+  "source": "How a table plays: people heal after the fight. The rules do not limit it for a table feature.",
+  "evidence": "sweep/evidence/A03-artificer-session-sheet-390.png, sweep/evidence/A03-fight-3.json",
+  "by_hand": "The master rolls, then sets hit points and uses in \"Ajustar\" (about 6 taps).",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A03-6",
+  "area": "A03",
+  "situation": 11,
+  "title": "The master cannot write a magic item: a homemade ring or wand is a line of text",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "Open \"Conteúdo da mesa\" as the master",
+   "Look for items among the ten kinds of content"
+  ],
+  "got": "Classes, subclasses, races, backgrounds, spells, feats, options, class features, creatures and weapons. No magic items.",
+  "should": "An item with attunement, a bonus or charges that the sheet counts.",
+  "source": "How a table plays with homemade treasure. MR-044 decided it: \"Custom magic items are not part of the MVP.\" \"Decided, and it hurts\".",
+  "evidence": "sweep/evidence/A03-content-1280.png",
+  "by_hand": "Give the closest SRD item and write the difference in the notes, or an equipment line plus \"Bônus manuais\" (6 to 8 taps); charges on paper.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A03-7",
+  "area": "A03",
+  "situation": 13,
+  "title": "A homemade weapon cannot deal a second type of damage",
+  "kind": "by-hand",
+  "often": "rare",
+  "steps": [
+   "Master, \"Nova arma\": look for a second damage"
+  ],
+  "got": "One dice field and one type.",
+  "should": "1d8 thunder plus 1d6 fire on a hit.",
+  "source": "How a table plays; RN-23 lists the fields of a weapon and a second damage is not among them: \"decided, and it hurts\".",
+  "evidence": "sweep/evidence/A03-new-weapon-1280.png",
+  "by_hand": "The master takes the extra damage off by hand at each hit (3 taps), or writes a class feature with \"Dano extra\" for the wielder.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A03-8",
+  "area": "A03",
+  "situation": 14,
+  "title": "A homemade creature's attack cannot ask a saving throw or put a condition",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "Master, table creature, \"Adicionar ataque\": look for a saving throw or a condition"
+  ],
+  "got": "Name, melee or ranged, reach, dice, type, two formulas. No saving throw, no condition.",
+  "should": "\"On a hit, Constitution save or poisoned\", as the SRD's creatures have in the app.",
+  "source": "How a table plays; RN-23 limits an own attack to those fields: \"decided, and it hurts\".",
+  "evidence": "sweep/evidence/A03-creature-attack-1280.png",
+  "by_hand": "Ask the save aloud and mark the condition on the combatant (about 4 taps), or start from an SRD creature that has the attack.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A03-9",
+  "area": "A03",
+  "situation": 2,
+  "title": "In the class editor, one proficiency reads \"proficiency:light-armor\" in the middle of the Portuguese",
+  "kind": "confusing",
+  "often": "rare",
+  "steps": [
+   "A table class gives light armor to who enters it later (multiclass)",
+   "Master opens the class, section \"O que a classe dá a quem entra nela depois\""
+  ],
+  "got": "The chip reads \"proficiency:light-armor\", and the list to add from has no light armor, medium armor, shields or simple weapons.",
+  "should": "\"Armaduras leves\", and the same choices as in the section above.",
+  "source": "Untranslated text on a Portuguese screen. SRD 5.1, Multiclassing Proficiencies, gives light armor and shields to most classes.",
+  "evidence": "sweep/evidence/A03-class-editor-1280.png",
+  "by_hand": "none in this screen; the class works all the same",
+  "sure": "yes"
  }
 ]
