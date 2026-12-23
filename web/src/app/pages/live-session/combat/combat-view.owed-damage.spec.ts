@@ -72,15 +72,18 @@ interface Setup {
   readonly current?: string;
   readonly master?: boolean;
   readonly players?: ReturnType<typeof combatant>[];
+  readonly matches?: readonly string[];
 }
 
-async function mount({ mine = [], creature = [], current = 'g', master, players }: Setup) {
+async function mount(setup: Setup) {
+  const { mine = [], creature = [], current = 'g', master, players, matches } = setup;
   const view = mountCombatView({
     enc: encounter({
       combatants: players ?? [pen, toren, goblin, second, ...(creature.length ? [wolf] : [])],
       currentCombatantId: current,
     }),
     master: !!master,
+    matches,
     creatures: { statBlock: async () => ({ armorClass: 13 }) },
     turnOptions: (id) =>
       id === 'w'
@@ -311,9 +314,9 @@ describe('CombatView, a damage that waits off the player’s turn', () => {
     expect(plain(region(el)?.textContent)).toBe('');
   });
 
-  it('changes nothing on the player’s own turn', async () => {
+  it('says nothing of the character’s own on the player’s own turn', async () => {
     const { el } = await mount({ mine: [damage('a')], current: 'p' });
-    expect(region(el)).toBeNull();
+    expect(plain(region(el)?.textContent)).toBe('');
     expect(notices(el)).toEqual([]);
   });
 
@@ -326,6 +329,37 @@ describe('CombatView, a damage that waits off the player’s turn', () => {
     const { el } = await mount({ mine: [damage('a', { attackerId: 't' })] });
     expect(notices(el)).toEqual([]);
     expect(plain(region(el)?.textContent)).toBe('');
+  });
+});
+
+describe('CombatView, a damage of a creature that left the fight', () => {
+  // The wolf is gone from the order; the character's own options still list its bite.
+  const gone = damage('x', {
+    attackerId: 'gone-wolf',
+    targetId: 'g',
+    attackKey: 'attack:bite',
+    actionNamePt: 'Mordida',
+  });
+
+  it.each([
+    ['off the turn', 'g', []],
+    ['on the own turn, on a phone', 'p', []],
+    ['on the own turn, on a computer', 'p', ['(min-width: 1024px)']],
+  ])('says it %s and opens the sheet at it', async (_, current, matches) => {
+    const { el, opened } = await mount({ mine: [damage('a'), gone], current, matches });
+    const said = notices(el).map(texts);
+    expect(said).toContainEqual(['Falta rolar o dano', 'Mordida em Goblin 1']);
+    // The character's own is said by the actions on their turn, never a second time here.
+    expect(said).toHaveLength(current === 'p' ? 1 : 2);
+    button(notices(el).at(-1)!).click();
+    expect(opened).toHaveLength(1);
+    expect(opened[0].config.data['attackerId']).toBe('gone-wolf');
+    expect((opened[0].config.data['resume'] as { pending: PendingDamage }).pending.id).toBe('x');
+  });
+
+  it('is not the panel’s on the master’s page', async () => {
+    const { el } = await mount({ mine: [gone], master: true, current: 'p' });
+    expect(notices(el)).toEqual([]);
   });
 });
 

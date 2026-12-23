@@ -191,6 +191,7 @@
 </section>
 }
 <ng-template #notes>
+  <app-owed-damages [notices]="goneOwed()" [busy]="busy()" (roll)="rollOwed.emit($event)" />
   @for (s of states(); track s.tag) {
     <!-- W7-X: "Escondida" (the player reads only that, never from whom) and "Surpresa", a tag and the sentence under it. -->
     <div class="turn__state" role="status">

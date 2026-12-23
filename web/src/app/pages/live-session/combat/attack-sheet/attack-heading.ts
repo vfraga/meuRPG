@@ -28,13 +28,16 @@ export function headingTitle(h: Heading): string {
 export function headingSubtitle(h: Heading): string {
   const who = h.data.state.encounter()?.combatants.find((c) => c.id === h.data.attackerId)?.label;
   if (h.again) {
-    return `${who ?? ''} · ${h.name} no ${h.target}`;
+    return [who, `${h.name} no ${h.target}`].filter(Boolean).join(' · ');
   }
   if (h.typing) {
     return `${h.name} contra ${h.target} · Rodada ${h.data.round}`;
   }
   if (h.data.opportunity) {
     return who ? `${who} · gasta a sua reação` : 'Gasta a sua reação';
+  }
+  if (h.data.attackerGone) {
+    return `Em ${h.target}`;
   }
   return h.data.legendary?.subtitle ?? h.detail;
 }

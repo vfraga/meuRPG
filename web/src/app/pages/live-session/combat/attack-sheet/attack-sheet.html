@@ -312,7 +312,7 @@
             {{ line }}
           </p>
         }
-        <p class="sheet__note">
+        <p class="sheet__note" [hidden]="!spent()">
           <mat-icon aria-hidden="true">info</mat-icon>
           {{ spent() }}{{ cantrip ? ' Truque: nenhum espaço de magia foi gasto.' : '' }}
         </p>

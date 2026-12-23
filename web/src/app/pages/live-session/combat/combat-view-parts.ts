@@ -9,6 +9,7 @@ import { searchRoute } from '../../../core/traps/trap-search';
 import { acts } from '../../../core/combat/joint-turn';
 import { awaitsRoll, featureNote } from '../../../core/combat/combat-derived';
 import { sheetDamages } from '../../../core/combat/owed-damage';
+import { goneAttacker } from './attack-sheet/attack-sheet-data';
 import { CombatSheets } from './combat-sheets';
 import { pressedButton, revealMap } from './target-mode/reveal-map';
 import { TargetFlow } from './target-mode/target-flow';
@@ -438,7 +439,9 @@ export abstract class CombatViewPartsDirective extends CombatViewActingDirective
   /** "Rolar o dano" of a creature's hit: the attack sheet again, at the damage. */
   protected rollCreatureDamage(id: string, damage?: PendingDamage): void {
     const p = damage ?? this.creaturePending(id);
-    const who = this.encounter()?.combatants.find((c) => c.id === id);
+    const e = this.encounter();
+    // A creature that left the fight is in no order, but its damage still opens (the sheet reads it from the damage).
+    const who = e?.combatants.find((c) => c.id === id) ?? (damage && goneAttacker(id));
     if (p && who) {
       this.sheets.attack({
         key: p.attackKey,

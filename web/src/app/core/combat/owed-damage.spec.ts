@@ -252,3 +252,30 @@ describe('sheetDamages', () => {
     expect(ids([harm, heal], heal)).toEqual(['b']);
   });
 });
+
+describe('owedDamages: a creature of the character that left the fight', () => {
+  // Its attacker is no combatant of the page: the character's own options list it.
+  const bite = pending({ id: 'x', attackerId: 'gone', targetId: 'g', actionNamePt: 'Mordida' });
+
+  it('is said after the character’s own, with no creature’s name', () => {
+    const notices = owed([bite, pending({ id: 'a' })]);
+    expect(notices.map((n) => [n.damage.id, n.kind, n.creature, n.lines])).toEqual([
+      ['a', 'roll', '', ['Arco longo em Goblin 2']],
+      ['x', 'roll', '', ['Mordida em Goblin 1']],
+    ]);
+  });
+
+  it('waits for the master once rolled on a player’s character', () => {
+    const rolled = pending({ ...bite, targetId: 't', status: PendingDamageStatus.ROLLED });
+    expect(owed([rolled]).map((n) => n.kind)).toEqual(['wait']);
+  });
+
+  it('leaves out a damage with no attacker at all', () => {
+    expect(owed([pending({ id: 'z', attackerId: '' })])).toEqual([]);
+  });
+
+  it('takes nothing on a page with no character of the reader’s, as the master’s acting for one', () => {
+    const theirs = encounter({ combatants: [toren, goblin, second] });
+    expect(owed([bite], new Map(), theirs)).toEqual([]);
+  });
+});

@@ -4,7 +4,7 @@ import { test } from './diagnostics';
 import { brisa, brisaSheet, combatRPC, getEncounterRPC, passTurnsTo } from './combat-support';
 import { openOrderRow } from './combat-layout';
 import { lineOf, messageBoxOf, say } from './conversa-support';
-import { dalva, dalvaSheet, fightTable, joinRPC, latePlayer, nearTheSpikes, openAdding, readiedHealingRPC, readiedHitRPC, secondInTheSpikesRPC, spikesRPC } from './fight-goes-on-support';
+import { bittenGoblin, dalva, dalvaSheet, fightTable, joinRPC, latePlayer, nearTheSpikes, openAdding, readiedHealingRPC, readiedHitRPC, secondInTheSpikesRPC, spikesRPC } from './fight-goes-on-support';
 import { openSessionPage } from './live-session-support';
 import { waitForEncounterRevision } from './revision-support';
 import { tvRoute } from './table-screen-support';
@@ -279,6 +279,29 @@ test('o mestre vê quem falta rolar no fim da ordem e digita por ela, e a mesa v
     await expect(late.page.getByTestId('first-turn')).toContainText('Você age nesta rodada.');
   } finally {
     await late.close();
+    await t.done();
+  }
+});
+
+test('o dano da criatura conjurada que já saiu do combate é rolado pela jogadora dela', { tag: ['@MR-037', '@RN-02'] }, async ({ browser }) => {
+  test.setTimeout(240_000);
+  const t = await bittenGoblin(browser, 'Dano de quem saiu');
+  const { m, p, campaignId } = t;
+  try {
+    await openSessionPage(p, campaignId);
+    await expect(p.getByRole('dialog')).toHaveCount(0);
+    const notice = p.getByTestId('owed-damage');
+    await expect(notice).toContainText('Falta rolar o dano');
+    await expect(notice).toContainText('Goblin 1');
+    const before = await hitPointsOf(m, campaignId, 'Goblin 1');
+    await notice.getByRole('button', { name: 'Rolar o dano' }).click();
+    const sheet = p.getByRole('dialog');
+    await sheet.getByRole('button', { name: /^Rolar .+ no app$/ }).click();
+    await expect.poll(() => hitPointsOf(m, campaignId, 'Goblin 1')).toBeLessThan(before);
+    await sheet.getByRole('button', { name: 'Fechar' }).last().click();
+    await expect(sheet).toHaveCount(0);
+    await expect(notice).toHaveCount(0);
+  } finally {
     await t.done();
   }
 });

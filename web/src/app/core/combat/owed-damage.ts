@@ -99,10 +99,16 @@ interface Gathered {
   readonly targets: Map<string, { label: string; damages: PendingDamage[] }>;
 }
 
+/** Whose damages a list takes, and how it names them. */
+interface Source {
+  readonly from: (p: PendingDamage) => boolean;
+  readonly name: (p: PendingDamage) => string;
+}
+
 /** The damages of one combatant of the player's, gathered into notices: a cast's share one, and a healing never a damage's. */
 function gather(
   e: Encounter,
-  attacker: Combatant,
+  source: Source,
   opts: GetTurnOptionsResponse,
   said: ReadonlySet<string>,
 ): Gathered[] {
@@ -110,7 +116,7 @@ function gather(
   const casts = new Map<string, Gathered>();
   for (const p of opts.pendingDamages) {
     const target = e.combatants.find((c) => c.id === p.targetId);
-    const kind = target && p.attackerId === attacker.id ? kindOf(p, target) : null;
+    const kind = target && source.from(p) ? kindOf(p, target) : null;
     if (!target || !kind || said.has(p.id)) {
       continue;
     }
@@ -119,7 +125,7 @@ function gather(
     const key = cast ? `${kind}:${p.healing}:${cast}` : p.id;
     let notice = casts.get(key);
     if (!notice) {
-      notice = { kind, damage: p, name: nameOf(e, opts, p), targets: new Map() };
+      notice = { kind, damage: p, name: source.name(p), targets: new Map() };
       casts.set(key, notice);
       out.push(notice);
     }
@@ -133,18 +139,20 @@ function gather(
   return out;
 }
 
-/** The notices of one combatant of the player's. */
-function ofAttacker(
+/** Whether a damage's attacker is named but is no combatant of the page: a creature that left the fight. */
+export function attackerLeft(e: Encounter, p: PendingDamage): boolean {
+  return p.attackerId !== '' && !e.combatants.some((c) => c.id === p.attackerId);
+}
+
+/** The notices of one source of the player's damages. */
+function noticesOf(
   e: Encounter,
-  attacker: Combatant,
+  source: Source,
   creature: string,
-  opts: GetTurnOptionsResponse | null | undefined,
+  opts: GetTurnOptionsResponse,
   said: ReadonlySet<string>,
 ): OwedDamage[] {
-  if (!opts) {
-    return [];
-  }
-  return gather(e, attacker, opts, said).map(({ kind, damage, name, targets }) => ({
+  return gather(e, source, opts, said).map(({ kind, damage, name, targets }) => ({
     kind,
     damage,
     name,
@@ -156,8 +164,9 @@ function ofAttacker(
 }
 
 /**
- * The character's notices and then each creature's, each list in the server's order (oldest first). The options of a
- * combatant list its own damages only. `said` are the damages another place of the page already says.
+ * The character's notices, then those of its creatures that left the fight (the character's options list them), then
+ * each creature's, each list in the server's order (oldest first). The options of a creature list its own damages only.
+ * `said` are the damages another place of the page already says.
  */
 export function owedDamages(
   e: Encounter,
@@ -166,9 +175,21 @@ export function owedDamages(
   said: ReadonlySet<string> = new Set(),
 ): OwedDamage[] {
   const me = ownCombatant(e);
+  const of = (c: Combatant, creature: string, opts: GetTurnOptionsResponse | null | undefined) =>
+    opts
+      ? noticesOf(
+          e,
+          { from: (p) => p.attackerId === c.id, name: (p) => nameOf(e, opts, p) },
+          creature,
+          opts,
+          said,
+        )
+      : [];
+  const gone: Source = { from: (p) => attackerLeft(e, p), name: (p) => p.actionNamePt };
   return [
-    ...(me ? ofAttacker(e, me, '', own, said) : []),
-    ...ownCreatures(e).flatMap((c) => ofAttacker(e, c, c.label, creatures.get(c.id), said)),
+    ...(me ? of(me, '', own) : []),
+    ...(me && own ? noticesOf(e, gone, '', own, said) : []),
+    ...ownCreatures(e).flatMap((c) => of(c, c.label, creatures.get(c.id))),
   ];
 }
 

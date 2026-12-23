@@ -25,7 +25,7 @@ import type { ContestTurnState } from '../../../../../gen/meurpg/play/v1/contest
 import type { EffectNote } from '../../../../../gen/meurpg/play/v1/lasting_effects_pb';
 import { contestNotes } from '../../../../core/combat/contest-view';
 import { noteParts } from '../../../../core/effects/effects';
-import { owedDamages } from '../../../../core/combat/owed-damage';
+import { attackerLeft, owedDamages } from '../../../../core/combat/owed-damage';
 import { article } from '../../../../core/combat/combat-log';
 import {
   combatantInitial,
@@ -160,6 +160,10 @@ export class TurnPanel {
   readonly rollOwed = output<PendingDamage>();
   protected readonly owed = computed(() =>
     owedDamages(this.encounter(), this.options(), this.creatureOptions()),
+  );
+  /** Up on their own turn the actions say the character's damage; a creature that left the fight has only this place. */
+  protected readonly goneOwed = computed(() =>
+    this.owed().filter((n) => attackerLeft(this.encounter(), n.damage)),
   );
 
   readonly endTurn = output<void>();

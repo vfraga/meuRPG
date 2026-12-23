@@ -1,6 +1,7 @@
 import { expect, type Browser, type BrowserContextOptions, type Locator, type Page } from '@playwright/test';
 
 import { type CombatTable, type Encounter, attackCombatSquares, beginAttackCombatRPC, brisa, brisaSheet, combatRPC, getEncounterRPC, tableForCombat, toren, torenSheet } from './combat-support';
+import { beginCreatureCombat, tableForCreatureCombat, type CreatureCombatTable } from './creatures-combat-support';
 import { endOpenSessionRPC, openSessionPage } from './live-session-support';
 import { idOf, playRPC, rollDamageRPC } from './offturn-damage-support';
 import { goblinTrigger, readiedOf, readyRPC, readySpellRPC } from './ready-support';
@@ -193,4 +194,59 @@ export async function openAdding(m: Page, campaignId: string): Promise<Locator> 
   await expect(dialog.getByRole('heading', { name: 'Grupo' })).toBeVisible();
   await expect(dialog.getByText('Carregando...')).toHaveCount(0);
   return dialog;
+}
+
+/** Sálvia's conjured wolf hits Goblin 1 as a reaction and her concentration ends before the damage is rolled: the wolves are gone and it waits. */
+export async function bittenGoblin(browser: Browser, name: string): Promise<Pick<FightTable, 'm' | 'p' | 'campaignId' | 'done'>> {
+  const contexts = await Promise.all((['Mestre Teste', 'Jogador Teste', 'E-mail Não Verificado'] as const).map((who) => newSignedInContext(browser, who, { viewport: { width: 1280, height: 900 } })));
+  const [m, p, other] = await Promise.all(contexts.map((c) => c.newPage()));
+  const close = async () => {
+    for (const c of contexts) {
+      await c.close();
+    }
+  };
+  let table: CreatureCombatTable;
+  try {
+    await Promise.all([m, p, other].map((page) => page.goto('/')));
+    table = await tableForCreatureCombat(m, p, other, `${name} ${Date.now()}`);
+  } catch (err) {
+    await close();
+    throw err;
+  }
+  const { campaignId } = table;
+  const done = async () => {
+    await endOpenSessionRPC(m, campaignId);
+    await close();
+  };
+  try {
+    const enc = await beginCreatureCombat(m, table, { Sálvia: p, Toren: other }, { Sálvia: 20, Toren: 13, 'Capitão Goblin': 5, 'Goblin 1': 4, 'Goblin 2': 3 }, { 'Capitão Goblin': [21, 3], 'Goblin 1': [6, 6], 'Goblin 2': [20, 7] });
+    const scope = { campaignId, encounterId: enc.id };
+    const casterId = idOf(enc, 'Sálvia');
+    await playRPC(p, 'CastSpell', {
+      ...scope,
+      casterId,
+      spellKey: 'spell:conjure-animals',
+      slot: { level: 3 },
+      targets: [],
+      d20Face: 8,
+      summon: { option: 1, creatureKeys: ['monster:dire-wolf', 'monster:dire-wolf'] },
+      idempotencyKey: crypto.randomUUID(),
+    });
+    const wolfId = idOf(await getEncounterRPC(p, campaignId), 'Lobo atroz 1');
+    await combatRPC(m, 'MoveCombatant', { ...scope, combatantId: wolfId, col: 5, row: 7, forced: true });
+    await playRPC(m, 'RollAttack', {
+      ...scope,
+      attackerId: wolfId,
+      attackKey: 'monster:dire-wolf#bite',
+      targetId: idOf(enc, 'Goblin 1'),
+      asReaction: true,
+      d20Faces: [18, 3], // Pack Tactics: Toren stands beside the goblin
+      idempotencyKey: crypto.randomUUID(),
+    });
+    await combatRPC(p, 'EndConcentration', { ...scope, combatantId: casterId, idempotencyKey: crypto.randomUUID() });
+  } catch (err) {
+    await done();
+    throw err;
+  }
+  return { m, p, campaignId, done };
 }
