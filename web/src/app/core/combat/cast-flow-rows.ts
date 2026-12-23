@@ -93,7 +93,7 @@ const ENDS: Readonly<Record<string, string>> = {
 };
 
 /** What a spell that reads hit points did, as one live sentence for the whole
- * cast, in the past: "O Goblin 1 adormeceu. Sem efeito no Capitão Goblin."
+ * cast, in the past: "O Goblin 1 adormeceu por 1 minuto ou até sofrer dano."
  * A player's character has no article ("Brisa ficou estável"). Empty for any
  * other spell. */
 export function effectSentence(

@@ -4,7 +4,7 @@ import { test } from './diagnostics';
 import { pickChoice } from './casting-support';
 import { openOrderRow } from './combat-layout';
 import { spellsTellTable } from './spells-tell-support';
-import { openActionTab } from './support';
+import { openActionTab, viaTargetList } from './support';
 
 // MR-014: the caster picks the condition of Cegueira/Surdez, and the master reads the one picked on the target.
 
@@ -18,6 +18,7 @@ test(
       await openActionTab(t.p, 'Magias');
       await t.p.getByRole('button', { name: 'Conjurar Cegueira/Surdez' }).click();
       const sheet = t.p.getByRole('dialog', { name: 'Conjurar Cegueira/Surdez' });
+      await viaTargetList(t.p, sheet);
       await pickChoice(sheet, 'Sentinela Frágil');
       const go = sheet.getByRole('button', { name: 'Conjurar Cegueira/Surdez' });
       await expect(sheet).toContainText('Escolha Cego ou Surdo.');

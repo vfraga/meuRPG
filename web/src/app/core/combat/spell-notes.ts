@@ -58,7 +58,7 @@ export const SPELL_NOTES: Readonly<Record<string, readonly string[]>> = {
     'Outra criatura pode usar a ação para sacudir quem falhou e acabar com o efeito nela: o mestre aplica isso.',
   ],
   'spell:heat-metal': [
-    'Quem segura ou veste o objeto e sofre o dano faz um teste de resistência de Constituição para não o largar. Se não largar, tem desvantagem em jogadas de ataque e testes de atributo até o início do próximo turno de quem conjurou.',
+    'Quem segura ou veste o objeto e sofre o dano faz um teste de resistência de Constituição para não o largar. Se não largar, tem desvantagem em jogadas de ataque e testes de habilidade até o início do próximo turno de quem conjurou.',
     'Enquanto a magia durar, quem conjurou pode usar uma ação bônus, em cada turno seguinte, para causar o dano de novo.',
   ],
   'spell:call-lightning': [

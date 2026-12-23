@@ -10,7 +10,7 @@ import { SpellCatalog } from '../../../../core/combat/spell-catalog';
 import { CastSheet, type CastSheetData } from './cast-sheet';
 import { fakeCombatClient } from '../../../../core/combat/combat-client-testing';
 
-describe('CastSheet: several creatures with no count (Passos sem Rastro)', () => {
+describe('CastSheet: several creatures with no count (Passos sem Pegadas)', () => {
   async function open(spellKey: string, name: string) {
     TestBed.resetTestingModule();
     const castSpell = vi.fn().mockRejectedValue(new Error('stop'));
@@ -78,7 +78,7 @@ describe('CastSheet: several creatures with no count (Passos sem Rastro)', () =>
   it('takes the targets by hand, the caster included, and needs one', async () => {
     const { fixture, castSpell, el, button, pickSlot } = await open(
       'spell:pass-without-trace',
-      'Passos sem Rastro',
+      'Passos sem Pegadas',
     );
     pickSlot();
     const boxes = () =>

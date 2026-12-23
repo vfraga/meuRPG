@@ -6,7 +6,8 @@ export const CONDITION_CHOICES = [
   {
     id: 'condition:blinded',
     title: 'Cego',
-    detail: 'Não enxerga. Ataques contra ele têm vantagem, e os dele têm desvantagem.',
+    detail:
+      'Não enxerga e falha em testes de habilidade que dependem da visão. Ataques contra ele têm vantagem, e os dele têm desvantagem.',
     enabled: true,
     reason: '',
   },

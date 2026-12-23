@@ -6,10 +6,10 @@ import { pickChoice } from './casting-support';
 import { getEncounterRPC, passTurnsToAndWait } from './combat-support';
 import { openSessionPage } from './live-session-support';
 import { spellsTellTable } from './spells-tell-support';
-import { openActionTab } from './support';
+import { openActionTab, viaTargetList } from './support';
 import { castZoneRPC, moreZonesTable, zoneCard } from './zones-support';
 
-// The screens of the spells that tell the table what they do: the Cego or Surdo pick, the lines of a spell attack, the
+// The screens of the spells that tell the table what they do: the Cego or Surdo pick, the lines of a spell attack, a cast's result with its lines, the
 // card of a held creature with how to break free and the zone card's note. Light on a desktop, dark on a phone.
 
 async function scanSheets(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
@@ -19,6 +19,7 @@ async function scanSheets(browser: Browser, colorScheme: 'light' | 'dark', width
     await openActionTab(t.p, 'Magias');
     await t.p.getByRole('button', { name: 'Conjurar Cegueira/Surdez' }).click();
     const cast = t.p.getByRole('dialog', { name: 'Conjurar Cegueira/Surdez' });
+    await viaTargetList(t.p, cast);
     await pickChoice(cast, 'Surdo');
     await expectScreenPasses(t.p, `Cegueira/Surdez, Cego ou Surdo ${where}`);
     await cast.getByRole('button', { name: 'Cancelar' }).click();
@@ -27,9 +28,22 @@ async function scanSheets(browser: Browser, colorScheme: 'light' | 'dark', width
     await openActionTab(t.p, 'Ataques');
     await t.p.getByRole('button', { name: /^Atacar com Toque Arrepiante/ }).click();
     const attack = t.p.getByRole('dialog', { name: /Atacar com Toque Arrepiante/ });
+    await viaTargetList(t.p, attack);
+    await attack.locator('label', { hasText: 'Sentinela Frágil' }).click();
     await expect(attack).toContainText('o alvo não recupera PV');
     await expect(attack).toContainText('Se o alvo for morto-vivo');
     await expectScreenPasses(t.p, `Toque Arrepiante, as linhas do ataque ${where}`);
+    await attack.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(attack).toHaveCount(0);
+
+    await openActionTab(t.p, 'Magias');
+    await t.p.getByRole('button', { name: 'Conjurar Lentidão' }).click();
+    const slow = t.p.getByRole('dialog', { name: 'Conjurar Lentidão' });
+    await viaTargetList(t.p, slow);
+    await pickChoice(slow, 'Sentinela Frágil');
+    await slow.getByRole('button', { name: 'Conjurar Lentidão' }).click();
+    await expect(t.p.getByRole('heading', { name: 'Lentidão conjurado' })).toBeVisible();
+    await expectScreenPasses(t.p, `Lentidão, o resultado com as linhas da magia ${where}`);
   } finally {
     await t.done();
   }

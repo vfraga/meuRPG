@@ -219,7 +219,7 @@ export function reasonWords(
         ? 'acima do limite'
         : `${hitPoints ?? ''} PV, acima do limite de ${threshold}`.trim();
     case SpellEffectReason.SKIPPED:
-      return 'a magia não a afeta';
+      return 'já estava inconsciente ou a 0 PV';
     case SpellEffectReason.NOT_AT_ZERO:
       return 'não estava a 0 PV';
     default:

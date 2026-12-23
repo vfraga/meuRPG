@@ -101,7 +101,7 @@ export class LiveSessionView {
     const e = this.parts.combat.shown();
     return e !== null && (this.state.isMaster() || e.status !== EncounterStatus.ENDED);
   });
-  /** The Escudo Arcano's bonus on the player's own combatant while a combat is on; `null` outside one, so a combat that
+  /** The sum of the armor class bonuses on the player's own combatant while a combat is on; `null` outside one, so a combat that
    * ends is not read as the shield ending. */
   readonly ownArmorBonus = computed(() => {
     const e = this.parts.combat.encounter();

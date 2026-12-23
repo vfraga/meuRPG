@@ -60,7 +60,7 @@ import { SlotPicker } from '../../../shared/slot-picker/slot-picker';
 import { OverLimitLine } from '../../../shared/rule-warning/outside-rule-note';
 import { ChoiceCards } from './choice-cards';
 import { ConditionPicker } from './condition-picker/condition-picker';
-import { openSummonSheet } from './open-summon';
+import { openSummonSheet } from './cast-out-summon';
 import {
   castRequestOf,
   reachRowsOf,

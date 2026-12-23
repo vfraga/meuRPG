@@ -218,7 +218,6 @@ export interface TargetRule {
   readonly rays?: boolean;
 }
 
-/** Raio Ardente: its rays go to the targets as the caster shares them out, all to one if they want. */
 /** Passos sem Pegadas: the caster picks creatures one by one with no count, and at least one. No other spell with no maximum is so. */
 const PASS_WITHOUT_TRACE_KEY = 'spell:pass-without-trace';
 
@@ -227,6 +226,7 @@ export function picksCreatures(spellKey: string | undefined): boolean {
   return spellKey === PASS_WITHOUT_TRACE_KEY;
 }
 
+/** Raio Ardente: its rays go to the targets as the caster shares them out, all to one if they want. */
 const SCORCHING_RAY_KEY = 'spell:scorching-ray';
 
 export const MAX_CAST_TARGETS = 10;

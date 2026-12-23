@@ -97,8 +97,8 @@ export class PlayerVitals {
   readonly compact = input(false);
   /** The link to the whole sheet and the line about who changes the numbers, under the card; off where the page draws them itself. */
   readonly foot = input(true);
-  /** The Escudo Arcano's bonus on the character's own combatant while a combat runs (0 without the spell); `null`
-   * when there is no combat or no combatant, which is not the shield ending. */
+  /** The sum of the armor class bonuses on the character's own combatant while a combat runs (0 without one, negative
+   * under Lentidão); `null` when there is no combat or no combatant. */
   readonly armorClassBonus = input<number | null>(null);
   /** The Escudo Arcano is up (`arcaneShieldUp`); `null` outside a combat, which is not the shield ending. */
   readonly arcaneShield = input<boolean | null>(null);
@@ -157,13 +157,13 @@ export class PlayerVitals {
       ? this.beastAc()
       : betterArmorClass(this.sheet()?.armorClass ?? null, this.vitals().armorClassBase),
   );
-  /** What the shield shows: the armor class already summed with the Escudo Arcano ("18"). */
+  /** What the shield shows: the armor class already summed with the bonuses of the combat ("18"). */
   protected readonly armorClass = computed(() => {
     const base = this.baseArmorClass();
     return base === null ? null : armorClassWithShield(base, this.shieldBonus());
   });
   protected readonly shieldBonus = computed(() => this.armorClassBonus() ?? 0);
-  /** The small sum under the shield: "13 + 5"; empty without the spell. */
+  /** The small sum under the shield: "13 + 5", "13 − 2"; empty without a bonus. */
   protected readonly shieldSum = computed(() => {
     const base = this.baseArmorClass();
     return base !== null && this.shieldBonus() !== 0 ? shieldSum(base, this.shieldBonus()) : '';

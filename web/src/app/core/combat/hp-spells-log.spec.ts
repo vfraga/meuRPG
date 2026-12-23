@@ -139,7 +139,7 @@ describe('a creature Sono passed over (RN-20)', () => {
   });
 
   it('says only that the spell does not affect it when a line has no words', () => {
-    expect(row('').math).toBe('a magia não a afeta');
+    expect(row('').math).toBe('já estava inconsciente ou a 0 PV');
     expect(logLine(passed(true, ''), '', master)!.card!.summary).toContain(
       'Toren (12 PV) não é afetado.',
     );

@@ -780,7 +780,7 @@ describe('CastOutSheet (MR-048)', () => {
     expect(api.casts[0].req.conditionKey).toBeUndefined();
   });
 
-  const trace = castingSpell('spell:pass-without-trace', 'Passos sem Rastro', 2, {
+  const trace = castingSpell('spell:pass-without-trace', 'Passos sem Pegadas', 2, {
     maxTargets: 0,
     rangeKind: 'self',
     effect: CastingEffectKind.NARRATED,
@@ -788,8 +788,8 @@ describe('CastOutSheet (MR-048)', () => {
 
   it('asks at least one and at most 10 creatures of a spell with no count, the caster picked by hand', async () => {
     const { el, api, click } = await setup(withSpells(trace));
-    api.cast_ = outsideCast({ spellNamePt: 'Passos sem Rastro', status: OutsideCastStatus.ENDED });
-    await click('label.row', 'Passos sem Rastro');
+    api.cast_ = outsideCast({ spellNamePt: 'Passos sem Pegadas', status: OutsideCastStatus.ENDED });
+    await click('label.row', 'Passos sem Pegadas');
     await click('label.row', '2º nível');
     expect(plain(el.textContent)).toContain('Quem recebe (até 10 criaturas)');
     expect(el.querySelectorAll('input[type="checkbox"]:checked')).toHaveLength(0);
@@ -797,7 +797,7 @@ describe('CastOutSheet (MR-048)', () => {
       'Escolha em quem a magia age.',
     );
     await click('label.row', 'Ilaria');
-    await click('button', 'Conjurar Passos sem Rastro');
+    await click('button', 'Conjurar Passos sem Pegadas');
     expect(api.casts[0].req).toMatchObject({ targetIds: ['ilaria'] });
   });
 

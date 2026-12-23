@@ -8,7 +8,7 @@ import { characterRpcBody, createCharacterRPC, newSignedInContext, pensantus } f
 const archmage = { ...pensantus, level: 17 };
 
 /**
- * A combat in which Pensantus, on his turn, holds Cegueira/Surdez and Toque Arrepiante, next to an invented NPC too frail to
+ * A combat in which Pensantus, on his turn, holds Cegueira/Surdez, Lentidão and Toque Arrepiante, next to an invented NPC too frail to
  * pass the save ("Sentinela Frágil"). The master and the player are both on the session page.
  */
 export async function spellsTellTable(browser: Browser, name: string, width = 1280, colorScheme: 'light' | 'dark' = 'light') {
@@ -21,8 +21,9 @@ export async function spellsTellTable(browser: Browser, name: string, width = 12
   await p.goto('/');
   const sheet = {
     ...pensantusAttacks,
-    knownSpellKeys: [...pensantusAttacks.knownSpellKeys, 'spell:blindness-deafness', 'spell:chill-touch'],
-    preparedSpellKeys: [...pensantusAttacks.preparedSpellKeys, 'spell:blindness-deafness'],
+    cantripKeys: [...pensantusAttacks.cantripKeys, 'spell:chill-touch'],
+    knownSpellKeys: [...pensantusAttacks.knownSpellKeys, 'spell:blindness-deafness', 'spell:slow'],
+    preparedSpellKeys: [...pensantusAttacks.preparedSpellKeys, 'spell:blindness-deafness', 'spell:slow'],
   };
   const table = await tableForCombat(m, p, `${name} ${Date.now()}`, true, true, { build: archmage, sheet });
   const frail = await createCharacterRPC(
