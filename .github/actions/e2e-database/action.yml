@@ -4,7 +4,7 @@
 #   fits     main's copy, from the Actions cache, holds these migrations: no Go, no compile, no server;
 #   older    main's copy holds the first of them: restore it, run the others, back it up;
 #   scratch  no copy to use: migrate an empty database, back it up.
-# A copy that does not restore sends the job down the third road, with a warning. New migrations that fail on the older
+# A restore that answers with an error sends the job down the third road, with a warning. New migrations that fail on the older
 # copy but pass on an empty database fail the job: production runs them on top of what it has.
 # The cache is saved only when the caller says so (input `save`). Needs a checkout and Docker.
 name: The database main keeps

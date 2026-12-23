@@ -36,6 +36,8 @@ test('backend is selected by everything its database template step is made of', 
   const patterns = [...text.matchAll(/pattern: '(\^\(backend\/[^']+)'/g)].map((m) => new RegExp(m[1]));
   const paths = [...text.matchAll(/^ {6}- "([^"]+)"$/gm)].map((m) => m[1]);
   assert.equal(patterns.length, 2); // `run` and `go`
+  // The step also reads what the tool hash covers (compose.ci.yaml, the e2e-database action, ...). Those only decide
+  // whether the copy is used, and a change to them selects e2e, which makes the copy and fails on a line it cannot read.
   const parts = [
     '.github/scripts/go-db-template.sh',
     '.github/scripts/e2e-db-copy.sh',
