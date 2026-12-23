@@ -1,0 +1,19 @@
+=== pass
+ask to P2 who has ok {"pass":{"id":"ID","fromCharacterId":"ID","fromName":"Ilmar","toCharacterId":"ID","toName":"Nerissa","status":"FAVOR_PASS_STATUS_PENDING"}}
+ [asked]
+    M {"insp":{"h":["Ilmar","Nerissa"],"p":[["Ilmar","Nerissa","PENDING",true]]}}
+    P1 {"insp":{"h":["Ilmar"],"p":[["Ilmar","Nerissa","PENDING",null]]}}
+    P2 {"insp":{"h":["Nerissa"]}}
+    P3 {}
+    TV {"kind":"IDLE","b":"\"\"","rolls":[]}
+accept REFUSED failed_precondition: the receiver cannot take the inspiration FAVOR_BLOCKED_REASON_CANNOT_RECEIVE
+refuse ok {"pass":{"id":"ID","fromCharacterId":"ID","fromName":"Ilmar","toCharacterId":"ID","toName":"Neriss
+to P3 ok {"pass":{"id":"ID","fromCh
+spend while asked REFUSED failed_precondition: the inspiration waits in an ask the master has not answered FAVOR_BLOCKED_REASON_PASS_PENDING
+two master tabs, yes and no ["ok {\"pass\":{\"id\":\"ID\",\"fromCharacterId\":\"2f7e6dd6-22f9-4af0-a240-1c95","REFUSED failed_precondition: the ask was already answered or canceled FAVOR_BLOCKED_REASON_PASS_CLOSED"]
+ [after]
+    M {"group":{"sk":"Furtividade","open":true,"dc":10,"m":[["P1",null,null,"?"],["P3",null,null,"?"],["P2",null,null,"?"]],"n":"0/2","verdict":false},"insp":{"h":["Nerissa","Salvia"]}}
+    P1 {"group":{"sk":"Furtividade","open":true,"m":[["P1",null,null,"?"]],"n":"0/-","verdict":"?","me":true}}
+    P2 {"group":{"sk":"Furtividade","open":true,"m":[["P2",null,null,"?"]],"n":"0/-","verdict":"?","me":true},"insp":{"h":["Nerissa"]}}
+    P3 {"group":{"sk":"Furtividade","open":true,"m":[["P3",null,null,"?"]],"n":"0/-","verdict":"?","me":true},"insp":{"h":["Salvia"]}}
+    TV {"kind":"IDLE","b":"\"\"","rolls":[]}

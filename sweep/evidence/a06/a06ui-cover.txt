@@ -1,0 +1,13 @@
+=== cover
+P1 4 none
+P1 1633 veil
+P1 3244 veil
+P1 4855 veil
+P1 6465 veil
+P1 8077 veil
+P2 2 none
+P2 1644 veil
+P2 3254 veil
+P2 4865 veil
+P2 6478 veil
+P2 8091 veil

@@ -1,0 +1,20 @@
+=== phone
+ [asked]
+    P1 + Teste em grupo. O mestre pediu um teste de Furtividade de todo o grupo. ¦ Rolar o teste ¦ Teste em grupo ¦ Furtividade ¦ 1 ¦ Rolar ¦ 2 ¦ Resultado ¦ O mestre pediu um teste de Furtividade de todo o grupo. ¦ Seu teste: +2. ¦ Rolar no app ¦ Digitar o resultado 
+ [P1 is offline]
+    M + Teste em grupo: Furtividade, CD 10 ¦ 2 de 3 responderam. O grupo passa se ao menos metade dos convocados passar. ¦ Nerissa ¦ Furtividade +2 ¦ 16 Passou ¦ Ilmar ¦ Furtividade ¦ Não respondeu ¦ Rolar por Ilmar ¦ Salvia ¦ Furtividade +3 ¦ 7 Falhou ¦ Veredito do grupo (só o mestre): 1 de 3 passaram; precisa de 2. O grupo falhou. ¦ Encerrar o teste 
+       - Pedir teste em grupo
+    P2 + Esperando o mestre. O resultado do grupo aparece quando ele encerrar o teste de Furtividade. ¦ Abrir a folha ¦ Teste em grupo ¦ Furtividade ¦ Rolar ¦ 2 ¦ Resultado ¦ 14 ¦ 16 ¦ 1d20 (14) + 2 · dado físico ¦ Seu total: 16. 1d20 (14) + 2 · dado físico. ¦ Esperando o mestre. O resultado do grupo aparece quando ele encerrar o teste. ¦ Fechar a folha 
+ [P1 taps while offline]
+    P1 + Não deu para confirmar se a alteração foi salva. Confira na tela antes de tentar de novo. 
+ [M rolled for him, closed, spoke, showed an image]
+    M + Mostrando agora ¦ Sala do trono ¦ Deixar com os jogadores ¦ Fica com os jogadores ao parar ou trocar. ¦ Desligado ¦ Parar de mostrar ¦ Trocar imagem ¦ 2 de 3 passaram; precisa de 2. O grupo passou. ¦ Dispensar ¦ Pedir teste em grupo ¦ Narração · você ¦ Ouvir ¦ Vocês entram na sala do trono. ¦ Narração · você. Vocês entram na sala do trono. 
+       - Nenhuma imagem à mostra. ¦ Mostre aos jogadores uma imagem da galeria, como um retrato ou uma carta. ¦ Mostrar imagem ¦ 2 de 3 responderam. O grupo passa se ao menos metade dos convocados passar. ¦ Nerissa ¦ Furtividade +2 ¦ 16 Passou ¦ Ilmar ¦ Furtividade ¦ Não respondeu ¦ Rolar por Ilmar ¦ Salvia ¦ Furtividade +3 ¦ 7 Falhou ¦ Veredito do grupo (só o mestre): 1 de 3 passaram; precisa de 2. O grupo falhou. ¦ Encerrar o teste ¦ A conversa começa quando o mestre narrar a cena. Você pode escrever a
+    P1 + Conversa: 1 mensagem nova ¦ Abrir ¦ O mestre está mostrando ¦ Não deu para carregar a imagem. ¦ Tentar de novo ¦ Sala do trono ¦ Ver em tela cheia ¦ O mestre está mostrando Sala do trono. 
+    P2 + Teste em grupo: Furtividade. Passou. O grupo passou. ¦ Dispensar ¦ O mestre está mostrando ¦ Sala do trono ¦ Ver em tela cheia ¦ O mestre está mostrando Sala do trono. ¦ Narração ¦ Ouvir ¦ Vocês entram na sala do trono. ¦ Narração. Vocês entram na sala do trono. ¦ Passou ¦ O grupo passou. ¦ Fechar 
+       - Esperando o mestre. O resultado do grupo aparece quando ele encerrar o teste de Furtividade. ¦ Abrir a folha ¦ A conversa começa quando o mestre narrar a cena. Você pode escrever antes, se quiser. ¦ Esperando o mestre. O resultado do grupo aparece quando ele encerrar o teste. ¦ Fechar a folha
+caught up after ms 2
+ [P1 is back]
+ [next check]
+    P1 + Teste em grupo. O mestre pediu um teste de Arcanismo de todo o grupo. ¦ Arcanismo ¦ O mestre pediu um teste de Arcanismo de todo o grupo. ¦ Seu teste: +6. 
+       - Teste em grupo. O mestre pediu um teste de Furtividade de todo o grupo. ¦ Furtividade ¦ O mestre pediu um teste de Furtividade de todo o grupo. ¦ Seu teste: +2.

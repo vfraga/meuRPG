@@ -1,0 +1,24 @@
+=== chainB
+ [M asks everybody]
+    M + Teste em grupo: Percepção, CD 15 ¦ 0 de 3 responderam. O grupo passa se ao menos metade dos convocados passar. ¦ Ilmar ¦ Percepção ¦ Não respondeu ¦ Rolar por Ilmar ¦ Salvia ¦ Rolar por Salvia ¦ Nerissa ¦ Rolar por Nerissa ¦ Veredito do grupo (só o mestre): 0 de 3 passaram; precisa de 2. O grupo falhou. Os jogadores veem passou ou falhou só se você mostrar a CD. ¦ Encerrar o teste ¦ Teste em grupo pedido: Percepção. 
+       - Pedir teste em grupo
+    P2 + Teste em grupo. O mestre pediu um teste de Percepção de todo o grupo. ¦ Rolar o teste ¦ Teste em grupo ¦ Percepção ¦ 1 ¦ Rolar ¦ 2 ¦ Resultado ¦ O mestre pediu um teste de Percepção de todo o grupo. ¦ Seu teste: +1. ¦ Rolar no app ¦ Digitar o resultado 
+    P1 + Teste em grupo. O mestre pediu um teste de Percepção de todo o grupo. ¦ Rolar o teste ¦ Teste em grupo ¦ Percepção ¦ 1 ¦ Rolar ¦ 2 ¦ Resultado ¦ O mestre pediu um teste de Percepção de todo o grupo. ¦ Seu teste: +1. ¦ Rolar no app ¦ Digitar o resultado 
+P1 fields Fechar | Confirmar [off] | Rolar no app
+ [P1 types 25]
+    P1 + Role 1d20 para Percepção (+1) ¦ Role o seu dado e digite o número que saiu (1 a 20). ¦ + 1 de bônus ¦ Digite um número de 1 a 20 ¦ — ¦ O total aparece quando o número for de 1 a 20. ¦ Confirmar 
+       - Digitar o resultado
+cannot confirm
+ [P1 sends 25]
+ [P1 sends 18]
+    M + 1 de 3 responderam. O grupo passa se ao menos metade dos convocados passar. ¦ Percepção +1 ¦ 19 Passou ¦ Veredito do grupo (só o mestre): 1 de 3 passaram; precisa de 2. O grupo falhou. Os jogadores veem passou ou falhou só se você mostrar a CD. 
+       - 0 de 3 responderam. O grupo passa se ao menos metade dos convocados passar. ¦ Rolar por Ilmar ¦ Veredito do grupo (só o mestre): 0 de 3 passaram; precisa de 2. O grupo falhou. Os jogadores veem passou ou falhou só se você mostrar a CD.
+    P1 + Esperando o mestre. O resultado do grupo aparece quando ele encerrar o teste de Percepção. ¦ Abrir a folha ¦ 18 ¦ 19 ¦ 1d20 (18) + 1 · dado físico ¦ Seu total: 19. 1d20 (18) + 1 · dado físico. ¦ Esperando o mestre. O resultado do grupo aparece quando ele encerrar o teste. ¦ Fechar a folha 
+       - Teste em grupo. O mestre pediu um teste de Percepção de todo o grupo. ¦ Rolar o teste ¦ 1 ¦ O mestre pediu um teste de Percepção de todo o grupo. ¦ Seu teste: +1. ¦ Role 1d20 para Percepção (+1) ¦ Role o seu dado e digite o número que saiu (1 a 20). ¦ + 1 de bônus ¦ Digite um número de 1 a 20 ¦ — ¦ O total aparece quando o número for de 1 a 20. ¦ Confirmar ¦ Rolar no app
+ [M closes]
+    M + Pedir teste em grupo ¦ Teste em grupo encerrado. 
+       - Teste em grupo: Percepção, CD 15 ¦ 1 de 3 responderam. O grupo passa se ao menos metade dos convocados passar. ¦ Ilmar ¦ Percepção +1 ¦ 19 Passou ¦ Salvia ¦ Percepção ¦ Não respondeu ¦ Rolar por Salvia ¦ Nerissa ¦ Rolar por Nerissa ¦ Veredito do grupo (só o mestre): 1 de 3 passaram; precisa de 2. O grupo falhou. Os jogadores veem passou ou falhou só se você mostrar a CD. ¦ Encerrar o teste ¦ Teste em grupo pedido: Percepção.
+    P2 + O mestre encerrou o teste. ¦ Fechar 
+       - Teste em grupo. O mestre pediu um teste de Percepção de todo o grupo. ¦ Rolar o teste ¦ 1 ¦ O mestre pediu um teste de Percepção de todo o grupo. ¦ Seu teste: +1. ¦ Rolar no app ¦ Digitar o resultado
+    P1 + O mestre encerrou o teste. ¦ Fechar 
+       - Esperando o mestre. O resultado do grupo aparece quando ele encerrar o teste de Percepção. ¦ Abrir a folha ¦ Esperando o mestre. O resultado do grupo aparece quando ele encerrar o teste. ¦ Fechar a folha

@@ -1,0 +1,16 @@
+=== away
+RPCs with undo REFUSED undefined: undefined 
+M for P3, scene action REFUSED permission_denied: only the campaign's player can do this 
+asked ok {"groupCheck":{"id":"ID","skillKey":"skill:stealth","skillNamePt":
+M for P3, asked ok {"groupCheck":{"id":"ID","skillKey":"skill:ste
+ [rolled for the absent]
+    M {"scene":{"n":"A biblioteca","acts":[["Investigação",null,12,null,null]],"rolls":[["P1","3+6=9",false,"NORMAL"]],"hooks":"HOOKS"},"group":{"sk":"Furtividade","open":true,"dc":12,"m":[["P3",true,"12+3=15",true]],"n":"0/-","verdict":"?"}}
+    P1 {"scene":{"n":"A biblioteca","acts":[["Investigação",6,null,1,null]],"rolls":[["P1","3+6=9",null,"NORMAL"]]}}
+    P2 {"scene":{"n":"A biblioteca","acts":[["Investigação",0,null,2,null]],"rolls":[]}}
+    P3 {"scene":{"n":"A biblioteca","acts":[["Investigação",0,null,2,null]],"rolls":[]},"group":{"sk":"Furtividade","open":true,"m":[["P3",true,"12+3=15","?"]],"n":"0/-","verdict":"?"}}
+    TV {"kind":"SCENE","b":"{\"name\":\"A biblioteca\",\"description\":\"Estantes até o teto.\"}","rolls":[]}
+P3 comes back and answers REFUSED failed_precondition: the character answered already CONTEST_BLOCKED_REASON_ALREADY_ANSWERED
+ [wrong scene opened]
+    M {"scene":{"n":"Sala errada","acts":[["Investigação",null,15,null,null]],"rolls":[],"hooks":"HOOKS"},"group":{"sk":"Furtividade","open":true,"dc":12,"m":[["P3",true,"12+3=15",true]],"n":"0/-","verdict":"?"}}
+    P1 {"scene":{"n":"Sala errada","acts":[["Investigação",6,null,1,null]],"rolls":[]}}
+    TV {"kind":"SCENE","b":"{\"name\":\"Sala errada\",\"description\":\"Estantes até o teto.\"}","rolls":[]}

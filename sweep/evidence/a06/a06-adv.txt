@@ -1,0 +1,27 @@
+=== adv
+give ok {} again REFUSED failed_precondition: the character already has the inspiration FAVOR_BLOCKED_REASON_ALREADY_HAS
+ [given]
+    M {"scene":{"n":"A biblioteca","acts":[["Investigação",null,15,null,null],["Teste de resistência de Destreza",null,13,null,null]],"rolls":[],"hooks":"HOOKS"},"insp":{"h":["Ilmar"]}}
+    P1 {"scene":{"n":"A biblioteca","acts":[["Investigação",6,null,5,null],["Teste de resistência de Destreza",2,null,5,null]],"rolls":[]},"insp":{"h":["Ilmar"]}}
+    P2 {"scene":{"n":"A biblioteca","acts":[["Investigação",0,null,5,null],["Teste de resistência de Destreza",2,null,5,null]],"rolls":[]}}
+    P3 {"scene":{"n":"A biblioteca","acts":[["Investigação",0,null,5,null],["Teste de resistência de Destreza",3,null,5,null]],"rolls":[]}}
+    TV {"kind":"SCENE","b":"{\"name\":\"A biblioteca\",\"description\":\"Estantes até o teto.\"}","rolls":[]}
+one face REFUSED invalid_argument: the roll takes 2 d20: type 2 face(s) in d20_faces 
+ [refused one face]
+    P1 {"scene":{"n":"A biblioteca","acts":[["Investigação",6,null,5,null],["Teste de resistência de Destreza",2,null,5,null]],"rolls":[]},"insp":{"h":["Ilmar"]}}
+two tabs spend it ["REFUSED failed_precondition: the character has no inspiration FAVOR_BLOCKED_REASON_HAS_NONE","ok {\"roll\":{\"id\":\"ID\",\"actionId\":\"ID\",\"characterId\":\"ID\",\"characterName\":\"Ilmar\",\"roll\":{\"diceCount\":2,\"diceSides\":20,\"faces\":[7,16],\"modifier\":6,\"total\":22,\"physical\":true,\"countedIndex\":1},\"rolledAt\":\"2026-12-23T03:17:58.004917847Z\",\"mode\":\"ROLL_MODE_ADVANTAGE\",\"sources\":[{\"kind\":\"ADVANTAGE_SOURCE_KIND_FAVOR\",\"effect\":\"ROLL_MODE_ADVANTAGE\",\"textPt\":\"Inspiração\"}]}}"]
+ [spent]
+    M {"scene":{"n":"A biblioteca","acts":[["Investigação",null,15,null,null],["Teste de resistência de Destreza",null,13,null,null]],"rolls":[["P1","7,16+6=22",true,"ADVANTAGE"]],"hooks":"HOOKS"}}
+    P1 {"scene":{"n":"A biblioteca","acts":[["Investigação",6,null,4,null],["Teste de resistência de Destreza",2,null,5,null]],"rolls":[["P1","7,16+6=22",null,"ADVANTAGE"]]}}
+    P2 {"scene":{"n":"A biblioteca","acts":[["Investigação",0,null,5,null],["Teste de resistência de Destreza",2,null,5,null]],"rolls":[]}}
+    P3 {"scene":{"n":"A biblioteca","acts":[["Investigação",0,null,5,null],["Teste de resistência de Destreza",3,null,5,null]],"rolls":[]}}
+    TV {"kind":"SCENE","b":"{\"name\":\"A biblioteca\",\"description\":\"Estantes até o teto.\"}","rolls":[]}
+exhaust ok {"level":1,"hitPointsMax":38}
+dis + insp, one face ok {"roll":{"id":"ID","actionId":"ID","characterId":"ID","characterName":"Nerissa","roll":{"diceCount":1,"diceSides":20,"faces":[11],"total":11,"physical":true},"rolledAt":"2026-12-23T03:17:58.612527166Z","mode":"ROLL_MODE_NORMAL","sources":[{"kind":"ADVANTAGE_SOURCE_KIND_EXHAUSTION_CHECK","effect":"ROLL_MODE_DISADVANTAGE","textPt":"Exaustão: desvantagem em testes de habilidade"},{"kind":"ADVANTAGE
+ [cancelled]
+    M {"scene":{"n":"A biblioteca","acts":[["Investigação",null,15,null,null],["Teste de resistência de Destreza",null,13,null,null]],"rolls":[["P2","110=11",false,"NORMAL"],["P1","7,16+6=22",true,"ADVANTAGE"]],"hooks":"HOOKS"}}
+    P1 {"scene":{"n":"A biblioteca","acts":[["Investigação",6,null,4,null],["Teste de resistência de Destreza",2,null,5,null]],"rolls":[["P1","7,16+6=22",null,"ADVANTAGE"]]}}
+    P2 {"scene":{"n":"A biblioteca","acts":[["Investigação",0,null,4,null],["Teste de resistência de Destreza",2,null,5,null]],"rolls":[["P2","110=11",null,"NORMAL"]]}}
+    P3 {"scene":{"n":"A biblioteca","acts":[["Investigação",0,null,5,null],["Teste de resistência de Destreza",3,null,5,null]],"rolls":[]}}
+    TV {"kind":"SCENE","b":"{\"name\":\"A biblioteca\",\"description\":\"Estantes até o teto.\"}","rolls":[]}
+dis, one face REFUSED invalid_argument: the roll takes 2 d20: type 2 face(s) in d20_faces  two ok {"roll":{"id":"ID","actionId":"ID","characterId":"ID","characterName":"Nerissa","roll":{"diceCount":2,"diceSides":20,"faces":[18,3],"total":3,"physical":true,"countedIndex":1},"rolledAt":"2026-12-23

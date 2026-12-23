@@ -1,0 +1,3 @@
+master marks Ilmar hidden REFUSED invalid_argument: a player's combatant is never hidden 
+P1, 20 against passive 9, attacks ok {"encounter":{"id":"ID","n mode ["\"mode\":\"ENCOUNTER_MODE_THEATRE\"","\"mode\":\"ROLL_MODE_NORMAL\""] faces ["\"faces\":[12]"]
+null

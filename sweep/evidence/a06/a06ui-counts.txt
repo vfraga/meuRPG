@@ -1,0 +1,6 @@
+=== counts
+start ["forum Cena / ","map Mapa / ","groups Grupo / ","place Pontos 1 / Pontos 1, 1","person Tokens / ","warning Armadilhas / ","star Tesouro / ","swords Encontros / "]
+one answered the group check ["forum Cena / ","map Mapa / ","groups Grupo / ","place Pontos 1 / Pontos 1, 1","person Tokens / ","warning Armadilhas / ","star Tesouro / ","swords Encontros / "]
+one rolled in the scene ["forum Cena 1 / Cena 1, 1 rolagem nova","map Mapa / ","groups Grupo / ","place Pontos 1 / Pontos 1, 1","person Tokens / ","warning Armadilhas / ","star Tesouro / ","swords Encontros / "]
+Ficha []
+Cena []

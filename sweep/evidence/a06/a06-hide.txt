@@ -1,0 +1,15 @@
+=== hide
+ask without a DC, as a group ok {"groupCheck":{"id":"ID","skillKey":"skill:ste
+ [stealth]
+    M {"group":{"sk":"Furtividade","open":true,"m":[["P3",true,"12+3=15","?"],["P2",true,"3+2=5","?"],["P1",true,"18+2=20","?"]],"n":"0/2","verdict":"?"}}
+    P1 {"group":{"sk":"Furtividade","open":true,"m":[["P1",true,"18+2=20","?"]],"n":"0/-","verdict":"?"}}
+    P2 {"group":{"sk":"Furtividade","open":true,"m":[["P2",true,"3+2=5","?"]],"n":"0/-","verdict":"?"}}
+    P3 {"group":{"sk":"Furtividade","open":true,"m":[["P3",true,"12+3=15","?"]],"n":"0/-","verdict":"?"}}
+    TV {"kind":"IDLE","b":"\"\"","rolls":[]}
+M SETUP [["Ilmar",null,null,null,""],["Nerissa",null,null,null,""],["Salvia",null,null,null,""],["Goblin 2",null,null,null,""],["Goblin 1",null,null,null,""]]
+P1 SETUP [["Ilmar",null,null,null,""],["Nerissa",null,null,null,""],["Salvia",null,null,null,""],["Goblin 2",null,null,null,""],["Goblin 1",null,null,null,""]]
+P2 SETUP [["Ilmar",null,null,null,""],["Nerissa",null,null,null,""],["Salvia",null,null,null,""],["Goblin 2",null,null,null,""],["Goblin 1",null,null,null,""]]
+surprise suggestion ok {"suggestions":[{"combatantId":"ID","passivePerception":11,"reason":"SURPRISE_SUGGESTION_REASON_NO_HIDERS"},{"combatantId":"ID","passivePerception":11,"reason":"SURPRISE_SUGGESTION_REASON_NO_HIDERS"},{"combatantId":"ID","passivePerception":15,"reason":"SURPRISE_SUGGESTION_REASON_NO_HIDERS"},{"combatantId":"ID","passivePerception":9,"reason":"SURPRISE_SUGGESTION_REASON_NOTICES","hiders":[{"combatantId":"ID","stealthTotal":20,"b
+mark surprised ok {"encounter":{"id":"6f89341a-acbd-48e5-ad1b-abd834
+M [["Ilmar",null],["Nerissa",null],["Salvia",null],["Goblin 2",null],["Goblin 1",null]]
+P1 [["Ilmar",null],["Nerissa",null],["Salvia",null],["Goblin 2",null],["Goblin 1",null]]

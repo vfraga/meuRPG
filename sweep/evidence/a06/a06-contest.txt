@@ -1,0 +1,16 @@
+=== contest
+contest with no fight REFUSED not_found: encounter not found 
+ask with no DC ok {"groupCheck":{"id":"ID","
+guard ok {"check":{"creatureLabel":"Guarda","checkKey":"skill:athletics","checkName":"Atletismo","d20":{"diceCount":1,"diceSides":20,"faces":[16],"total":16},"settled":true,"total":16,"nobodyReason":"NPC_CHECK_NOBODY_REASON_NO_BARD_CAN_CUT"}}
+ [both rolled]
+    M {"group":{"sk":"Atletismo","open":true,"m":[["P2",true,"14-1=13","?"]],"n":"0/-","verdict":"?"}}
+    P1 {}
+    P2 {"group":{"sk":"Atletismo","open":true,"m":[["P2",true,"14-1=13","?"]],"n":"0/-","verdict":"?"}}
+    P3 {}
+    TV {"kind":"IDLE","b":"\"\"","rolls":[]}
+ [two players, a tie]
+    M {"group":{"sk":"Atletismo","open":true,"m":[["P2",true,"9-1=8","?"],["P1",true,"9-1=8","?"]],"n":"0/-","verdict":"?"}}
+    P1 {"group":{"sk":"Atletismo","open":true,"m":[["P1",true,"9-1=8","?"]],"n":"0/-","verdict":"?"}}
+    P2 {"group":{"sk":"Atletismo","open":true,"m":[["P2",true,"9-1=8","?"]],"n":"0/-","verdict":"?"}}
+    P3 {}
+    TV {"kind":"IDLE","b":"\"\"","rolls":[]}

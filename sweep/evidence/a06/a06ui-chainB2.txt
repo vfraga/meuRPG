@@ -1,0 +1,10 @@
+=== chainB2
+ [start]
+    P1 + Pular para o conteúdo ¦ MeuRPG ¦ Anotações ¦ Sessão 1 ¦ Ao vivo ¦ Dados ¦ Cena: A biblioteca ¦ Ações ¦ Mapa ¦ Estantes até o teto. ¦ O que você pode fazer ¦ Investigação ¦ Perícia ¦ 1 tentativa ¦ +6 ¦ Rolar ¦ O mestre vê cada resultado. Você vê só os seus. ¦ Rolagens da mesa ¦ Cena ¦ Ficha ¦ Conversa 
+ [P1 types with Inspiration]
+    P1 + Digite o resultado do dado ¦ Investigação · Investigação ¦ Inspiração do mestre ¦ Usar a Inspiração ¦ Vantagem nesta jogada · ela sai da sua ficha ¦ Role 1d20 para Investigação (+6) ¦ Role o seu dado e digite o número que saiu (1 a 20). ¦ + 6 de bônus ¦ — ¦ O total aparece quando o número for de 1 a 20. ¦ Confirmar ¦ Rolar no app 
+boxes 1
+ [one die only]
+    P1 + Esta rolagem leva 2 d20, com vantagem ou desvantagem. Digite os dois dados. ¦ Role os dois d20 e digite cada número (1 a 20), sem o bônus. ¦ Primeiro d20 ¦ 1 a 20 ¦ Segundo d20 
+       - Role 1d20 para Investigação (+6) ¦ Role o seu dado e digite o número que saiu (1 a 20). ¦ + 6 de bônus ¦ — ¦ O total aparece quando o número for de 1 a 20.
+ [both dice, double tap]

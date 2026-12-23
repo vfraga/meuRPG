@@ -1,0 +1,10 @@
+=== notes
+ok {"note":{"id":"ID","kind":"NOTE_KIND_NOTE","text":"O livro está no altar.","createdAt":"2026-12-23T03:22:37.923452Z","updatedAt":"2026-12-23T03:22:37.923452Z"}}
+with the scene ok {"note":{"id":"ID","kind":"NOTE_KIND_NOTE","text":"Sala com 3 portas","scenePointId":"ID","sceneName":"A biblioteca","createdAt":"20
+two devices save one note ["ok {\"note\":{\"id\":\"ID\",\"kind\":\"NOTE_KIND_NOTE\",\"text\":\"laptop: mudei A\",\"createdAt\":\"2026-","ok {\"note\":{\"id\":\"ID\",\"kind\":\"NOTE_KIND_NOTE\",\"text\":\"celular: mudei B\",\"createdAt\":\"2026"]
+reads [["laptop: mudei A",null],["Sala com 3 portas","A biblioteca"]]
+M REFUSED not_found: note not found  | update REFUSED not_found: note not found 
+P2 ok {"maxNotes":300} | update REFUSED not_found: note not found 
+2001 REFUSED invalid_argument: text must be at most 2000 characters, got 2001 
+master notes of an NPC ok {"notes":"é a traidora","updatedAt":"2026-12-23T03:22:38.039716Z"}
+P1 opens the NPC REFUSED not_found: character not found 

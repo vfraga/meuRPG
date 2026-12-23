@@ -1,0 +1,22 @@
+=== talk
+["ok {\"message\":{\"id\":\"60ce009e-d2c5-4066-b06","ok {\"message\":{\"id\":\"9960ae37-baba-4223-848","ok {\"message\":{\"id\":\"380625b4-0820-49bf-9c3"]
+npc ok {"message":{"id":"ID","gameSessionId":"ID","speakerKind":"SESSION_MESSAGE_SPEAKER_KIND_NPC","speakerId":"ID","speakerName":"Velha Marta","authorUserId":"ID","text":
+whisper ok {"message":{"id":"ID","gam
+ [talk]
+    M {"talk":["?: gente, pizza chegou","Ilmar: Eu abro o livro.","Salvia(p/ ?): Mestre, eu desconfio da Marta","?: A vela apaga.","Velha Marta: Quem está aí?","?(p/ 1): Você sente enxofre."]}
+    P1 {"talk":["?: gente, pizza chegou","Ilmar: Eu abro o livro.","?: A vela apaga.","Velha Marta: Quem está aí?"]}
+    P2 {"talk":["?: gente, pizza chegou","Ilmar: Eu abro o livro.","?: A vela apaga.","Velha Marta: Quem está aí?","?(p/ ?): Você sente enxofre."]}
+    P3 {"talk":["?: gente, pizza chegou","Ilmar: Eu abro o livro.","Salvia(p/ ?): Mestre, eu desconfio da Marta","?: A vela apaga.","Velha Marta: Quem está aí?"]}
+    TV {"kind":"IDLE","b":"\"\"","rolls":[]}
+odd ok {"message":{"id":"f827b035-96d 1967
+2001 REFUSED invalid_argument: text must have at most 2000 characters 
+emoji 2000 ok {"message":{"id":"1a428d88-063
+blank REFUSED invalid_argument: text must not be empty 
+as another REFUSED not_found: character not found 
+player to a player REFUSED permission_denied: only the master attaches an image or chooses readers 
+same key ["ok {\"message\":{\"id\":\"b87b6482-9ee","ok {\"message\":{\"id\":\"b87b6482-9ee"]
+ [after]
+    M {"talk":["?: gente, pizza chegou","Ilmar: Eu abro o livro.","Salvia(p/ ?): Mestre, eu desconfio da Marta","?: A vela apaga.","Velha Marta: Quem está aí?","?(p/ 1): Você sente enxofre.","Ilmar: linha 1\nlinha 2\n\n“aspas” <b>x</b> 🐉 https://exemplo.","Ilmar: 🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉\ud83d","Ilmar: uma vez"]}
+    P2 {"talk":["?: gente, pizza chegou","Ilmar: Eu abro o livro.","?: A vela apaga.","Velha Marta: Quem está aí?","?(p/ ?): Você sente enxofre.","Ilmar: linha 1\nlinha 2\n\n“aspas” <b>x</b> 🐉 https://exemplo.","Ilmar: 🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉\ud83d","Ilmar: uma vez"]}
+    P3 {"talk":["?: gente, pizza chegou","Ilmar: Eu abro o livro.","Salvia(p/ ?): Mestre, eu desconfio da Marta","?: A vela apaga.","Velha Marta: Quem está aí?","Ilmar: linha 1\nlinha 2\n\n“aspas” <b>x</b> 🐉 https://exemplo.","Ilmar: 🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉🐉\ud83d","Ilmar: uma vez"]}
+fast lines 60 undefined

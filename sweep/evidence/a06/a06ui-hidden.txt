@@ -1,0 +1,11 @@
+=== hidden
+ [start]
+    P1 + Pular para o conteúdo ¦ MeuRPG ¦ Anotações ¦ Sessão 1 ¦ Ao vivo ¦ Dados ¦ Cena: A biblioteca ¦ Ações ¦ Mapa ¦ Estantes até o teto. ¦ O que você pode fazer ¦ Arcanismo ¦ Perícia ¦ Sem mais tentativas ¦ Rolada às 03:23 ¦ 18 ¦ 12 + 6 = 18 ¦ O mestre vê cada resultado. Você vê só os seus. ¦ Rolagens da mesa ¦ Cena ¦ Ficha ¦ Conversa 
+ [M taps the hidden action]
+ [M taps the roll of Ilmar]
+    M + 03:23 ¦ Arcanismo · dado físico ¦ 12 + 6 = 18 ¦ Passou · CD 10 ¦ Tentativa 1 de 1 ¦ Dar mais uma tentativa 
+M Sair | tv expand_more Tela da mesa | Iniciar combate | Dados | Sessão | groups Quem está na cena | swap_horiz Trocar cena | close Fechar cena | add Pôr em cena | image Da galeria | Pedir teste em grupo | record_voice_over Teste de um NPC | Mostrar Intuição aos jogadores | Esconder Arcanismo dos jogadores | I Ilmar 18 check Passou | Dar mais uma tentativa a Ilmar em Arcanismo | lock Ganchos e anotações Só você vê expand_more | Rolagens da mesa expand_more | Todos group | image Imagem da galeria | Enviar
+ [P1 sheet panel]
+    P1 + Ilmar ¦ Mago 5, Humano ¦ Pontos de vida: 32 de 32 ¦ 32 ¦ de 32 ¦ pontos de vida ¦ CA ¦ Classe de Armadura ¦ 12 ¦ PV temporários ¦ 0 ¦ Dados de vida ¦ Restam 5 de 5d6 ¦ 5 de 5 livres ¦ Gastar dados de vida ¦ Espaços de magia ¦ 1º ¦ 4 livres de 4 ¦ 2º ¦ 3 livres de 3 ¦ 3º ¦ 2 livres de 2 ¦ Magias ¦ Nada sendo conjurado agora. Concentração: nenhuma. ¦ Conjurar fora do combate ¦ Nada foi conjurado nesta sessão ainda. ¦ Durante a sessão, só o mestre muda esses números, fora os dados de vida que você gasta. ¦ Abrir a ficha completa 
+       - Cena: A biblioteca ¦ Ações ¦ Mapa ¦ Estantes até o teto. ¦ O que você pode fazer ¦ Arcanismo ¦ Perícia ¦ Sem mais tentativas ¦ Rolada às 03:23 ¦ 18 ¦ 12 + 6 = 18 ¦ O mestre vê cada resultado. Você vê só os seus. ¦ Rolagens da mesa
+passive on the page []

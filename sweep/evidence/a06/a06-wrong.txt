@@ -1,0 +1,29 @@
+=== wrong
+ [wrong one asked]
+    M {"group":{"sk":"Percepção","open":true,"dc":15,"m":[["P2",null,null,"?"]],"n":"0/-","verdict":"?"}}
+    P1 {}
+    P2 {"group":{"sk":"Percepção","open":true,"m":[["P2",null,null,"?"]],"n":"0/-","verdict":"?","me":true}}
+    P3 {}
+    TV {"kind":"IDLE","b":"\"\"","rolls":[]}
+take back ok {"groupCheck":{"id":"ID","
+ [taken back]
+    M {"group":{"sk":"Percepção","dc":15,"m":[["P2",null,null,"?"]],"n":"0/-","verdict":"?"}}
+    P1 {}
+    P2 {"group":{"sk":"Percepção","m":[["P2",null,null,"?"]],"n":"0/-","verdict":"?"}}
+    P3 {}
+    TV {"kind":"IDLE","b":"\"\"","rolls":[]}
+ [right one, DC shown]
+    M {"group":{"sk":"Investigação","open":true,"dc":15,"m":[["P1",null,null,"?"]],"n":"0/-","verdict":"?"}}
+    P1 {"group":{"sk":"Investigação","open":true,"m":[["P1",null,null,"?"]],"n":"0/-","verdict":"?","me":true}}
+    P2 {}
+    P3 {}
+    TV {"kind":"IDLE","b":"\"\"","rolls":[]}
+late answer to the old REFUSED failed_precondition: the group check is closed CONTEST_BLOCKED_REASON_GROUP_CHECK_CLOSED
+P2 answers P1s REFUSED failed_precondition: the character is not in this check CONTEST_BLOCKED_REASON_NOT_IN_GROUP_CHECK
+P1 ok {"groupCheck":{"id":"ID","
+ [answered]
+    M {"group":{"sk":"Investigação","open":true,"dc":15,"m":[["P1",true,"11+6=17",true]],"n":"0/-","verdict":"?"}}
+    P1 {"group":{"sk":"Investigação","open":true,"m":[["P1",true,"11+6=17",true]],"n":"0/-","verdict":"?"}}
+    P2 {}
+    P3 {}
+    TV {"kind":"IDLE","b":"\"\"","rolls":[]}

@@ -1,0 +1,11 @@
+=== badge
+tab /Mapa/ map
+Mapa
+tab /Grupo/ groups
+Grupo
+tab /Cena/ forum
+Cena
+ [M on Mapa, one answered]
+ [M on Mapa, all answered]
+tabs ["forum\nCena","map\nMapa","groups\nGrupo"]
+P1 ["Pular para o conteúdo","MeuRPG","Anotações","Sessão 1","Ao vivo","Dados","Mapa","·","O mestre ainda não escolheu um mapa. Quando escolher, ele aparece aqui.","Rolagens da mesa","Cena","Ficha","Conversa"]

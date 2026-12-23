@@ -1,0 +1,35 @@
+=== group
+ok {"groupCheck":{"id":"ID","skillKey":"skill:stealth","skillNamePt":"Furtividade","open":true,"dc":12,"members":[{"characterId":"ID","
+ [asked]
+    M {"group":{"sk":"Furtividade","open":true,"dc":12,"m":[["P1",null,null,"?"],["P2",null,null,"?"],["P3",null,null,"?"]],"n":"0/2","verdict":false}}
+    P1 {"group":{"sk":"Furtividade","open":true,"m":[["P1",null,null,"?"]],"n":"0/-","verdict":"?","me":true}}
+    P2 {"group":{"sk":"Furtividade","open":true,"m":[["P2",null,null,"?"]],"n":"0/-","verdict":"?","me":true}}
+    P3 {"group":{"sk":"Furtividade","open":true,"m":[["P3",null,null,"?"]],"n":"0/-","verdict":"?","me":true}}
+    TV {"kind":"IDLE","b":"\"\"","rolls":[]}
+all at once, P1 twice ["ok {\"groupCheck\":{\"id\":\"2021385f-d22e-4d27-98c9-a6cff","REFUSED failed_precondition: the character answered already CONTEST_BLOCKED_REASON_ALREADY_ANSWERED","ok {\"groupCheck\":{\"id\":\"2021385f-d22e-4d27-98c9-a6cff","ok {\"groupCheck\":{\"id\":\"2021385f-d22e-4d27-98c9-a6cff"]
+ [all answered]
+    M {"group":{"sk":"Furtividade","open":true,"dc":12,"m":[["P1",true,"15+2=17",true],["P2",true,"4+2=6",false],["P3",true,"11+3=14",true]],"n":"2/2","verdict":true}}
+    P1 {"group":{"sk":"Furtividade","open":true,"m":[["P1",true,"15+2=17","?"]],"n":"0/-","verdict":"?"}}
+    P2 {"group":{"sk":"Furtividade","open":true,"m":[["P2",true,"4+2=6","?"]],"n":"0/-","verdict":"?"}}
+    P3 {"group":{"sk":"Furtividade","open":true,"m":[["P3",true,"11+3=14","?"]],"n":"0/-","verdict":"?"}}
+    TV {"kind":"IDLE","b":"\"\"","rolls":[]}
+close ok {"groupCheck":{"id":"ID","
+ [closed]
+    M {"group":{"sk":"Furtividade","dc":12,"m":[["P1",true,"15+2=17",true],["P2",true,"4+2=6",false],["P3",true,"11+3=14",true]],"n":"2/2","verdict":true}}
+    P1 {"group":{"sk":"Furtividade","m":[["P1",true,"15+2=17","?"]],"n":"0/-","verdict":"?"}}
+    P2 {"group":{"sk":"Furtividade","m":[["P2",true,"4+2=6","?"]],"n":"0/-","verdict":"?"}}
+    P3 {"group":{"sk":"Furtividade","m":[["P3",true,"11+3=14","?"]],"n":"0/-","verdict":"?"}}
+    TV {"kind":"IDLE","b":"\"\"","rolls":[]}
+one at 0
+ [P3 at 0 not answered]
+    M {"group":{"sk":"Atletismo","open":true,"dc":10,"m":[["P1",true,"18-1=17",true],["P2",true,"3-1=2",false],["P3",null,null,"?"]],"n":"1/2","verdict":false}}
+    P1 {"group":{"sk":"Atletismo","open":true,"m":[["P1",true,"18-1=17","?"]],"n":"0/-","verdict":"?"}}
+    P3 {"group":{"sk":"Atletismo","open":true,"m":[["P3",null,null,"?"]],"n":"0/-","verdict":"?","me":true}}
+P3 at 0 rolls ok {"groupCheck":{"id":"ID","skillKey":"skill:ath
+new one while open REFUSED failed_precondition: a group check is open already CONTEST_BLOCKED_REASON_GROUP_CHECK_OPEN
+ [closed]
+    M {"group":{"sk":"Atletismo","dc":10,"m":[["P1",true,"18-1=17",true],["P2",true,"3-1=2",false],["P3",true,"120=12",true]],"n":"2/2","verdict":true}}
+    P1 {"group":{"sk":"Atletismo","m":[["P1",true,"18-1=17","?"]],"n":"0/-","verdict":"?"}}
+    P2 {"group":{"sk":"Atletismo","m":[["P2",true,"3-1=2","?"]],"n":"0/-","verdict":"?"}}
+    P3 {"group":{"sk":"Atletismo","m":[["P3",true,"120=12","?"]],"n":"0/-","verdict":"?"}}
+    TV {"kind":"IDLE","b":"\"\"","rolls":[]}

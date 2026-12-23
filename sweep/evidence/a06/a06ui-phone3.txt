@@ -1,0 +1,13 @@
+=== phone3
+ [scene with the DC shown]
+    P3 + Pular para o conteúdo ¦ MeuRPG ¦ Anotações ¦ Sessão 1 ¦ Ao vivo ¦ Dados ¦ Cena: A biblioteca ¦ Ações ¦ Mapa ¦ Estantes até o teto. ¦ O que você pode fazer ¦ Investigação ¦ Perícia ¦ CD 12 ¦ 1 tentativa ¦ +0 ¦ Rolar ¦ Natureza ¦ +2 ¦ O mestre vê cada resultado. Você vê só os seus. ¦ Rolagens da mesa ¦ Cena ¦ Ficha ¦ Conversa 
+ [P3 rolled 12 against 12 and one with no DC]
+    P3 + Passou · CD 12 ¦ Sem mais tentativas ¦ 12 ¦ Rolada às 03:29 ¦ 5 ¦ 3 + 2 = 5 
+       - CD 12 ¦ 1 tentativa ¦ +0 ¦ Rolar ¦ +2
+    P1 + Pular para o conteúdo ¦ MeuRPG ¦ Anotações ¦ Sessão 1 ¦ Ao vivo ¦ Dados ¦ Cena: A biblioteca ¦ Ações ¦ Mapa ¦ Estantes até o teto. ¦ O que você pode fazer ¦ Investigação ¦ Perícia ¦ CD 12 ¦ 1 tentativa ¦ +6 ¦ Rolar ¦ Natureza ¦ +3 ¦ O mestre vê cada resultado. Você vê só os seus. ¦ Rolagens da mesa ¦ Cena ¦ Ficha ¦ Conversa 
+ [P3 wakes up: an image came and went]
+    P3 + Conversa: 1 mensagem nova ¦ Abrir ¦ O mestre está mostrando ¦ Não deu para carregar a imagem. ¦ Tentar de novo ¦ Carta do barao ¦ Ver em tela cheia ¦ O mestre está mostrando Carta do barao. ¦ 1 
+    P1 + Conversa: 1 mensagem nova ¦ Abrir ¦ O mestre está mostrando ¦ Carta do barao ¦ Ver em tela cheia ¦ O mestre está mostrando Carta do barao. ¦ 1 
+ [P3 opens Conversa]
+    P3 + A biblioteca ¦ Narração ¦ Ouvir ¦ Uma carta cai no chão. ¦ Como Salvia ¦ Fora do personagem ¦ Mensagem ¦ Só o mestre lê ¦ Enviar 
+       - Conversa: 1 mensagem nova ¦ Abrir ¦ 1

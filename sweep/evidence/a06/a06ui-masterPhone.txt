@@ -1,0 +1,23 @@
+=== masterPhone
+ [start]
+    M + Pular para o conteúdo ¦ MeuRPG ¦ Sessão 1 ¦ Ao vivo ¦ Dados ¦ Cena de RP ¦ Nenhuma cena aberta. ¦ Abra uma cena de RP do mapa atual para os jogadores rolarem testes, com o bônus de cada um. ¦ Abrir cena ¦ Imagem para os jogadores ¦ Nenhuma imagem à mostra. ¦ Mostre aos jogadores uma imagem da galeria, como um retrato ou uma carta. ¦ Mostrar imagem ¦ Teste de um NPC ¦ Pedir teste em grupo ¦ Mapa · Salão ¦ Rolagens da mesa ¦ Cena ¦ Grupo ¦ Conversa 
+Abrir o menu | Dados | Sessão | chat_bubble_outline Abrir cena | cast Mostrar imagem | record_voice_over Teste de um NPC | groups Pedir teste em grupo | Mapa · Salão expand_more | Rolagens da mesa expand_more | Cena | Grupo | Conversa
+   could not: Mapa locator.click: Timeout 8000ms exceeded.
+ [Mapa]
+    P2 + Pular para o conteúdo ¦ MeuRPG ¦ Início ¦ Minhas campanhas ¦ Anotações ¦ Minha conta ¦ Sair ¦ A06 mestre celular ¦ Sessão 1 ¦ Ao vivo ¦ desde 03:30 ¦ Dados ¦ Mapa ¦ · ¦ Salão · mapa atual ¦ Procurar armadilhas ¦ Rolagens da mesa ¦ Conversa ¦ Ficha ¦ A conversa começa quando o mestre narrar a cena. Você pode escrever antes, se quiser. ¦ Como Nerissa ¦ Fora do personagem ¦ Mensagem ¦ Só o mestre lê ¦ Enviar ¦ © 2026 MeuRPG ¦ Termos de uso ¦ Privacidade ¦ Créditos 
+ [Abrir cena]
+    M + Abrir uma cena ¦ Cenas do mapa Salão. Os jogadores veem a cena na hora, com as ações e o bônus de cada um. ¦ A taverna ¦ Escondido no mapa · 2 ações ¦ Abrir uma cena escondida não revela o ponto no mapa. ¦ Cancelar 
+Fechar | Cancelar | chat_bubble_outline Abrir cena
+ [confirm]
+    M + Aberta para os jogadores desde 03:30 ¦ Quem está na cena ¦ Cena: A taverna ¦ Mapa Salão · 2 ações · nenhuma rolagem ¦ Trocar cena ¦ Fechar cena ¦ Em cena ¦ 0 de 4 ¦ Pôr em cena ¦ Ninguém em cena. Ponha um NPC para os jogadores o verem. ¦ Imagens da cena ¦ 0 de 8 ¦ Da galeria ¦ Deixar com os jogadores ¦ Desligado ¦ Ações e rolagens ¦ Só você vê a CD ¦ Teste em grupo ¦ Percepção ¦ Perícia·CD 12·1 tentativa ¦ Intuição ¦ Perícia·CD 14·1 tentativa· ¦ Escondida ¦ Pistas ¦ 0 pistas ¦ Só quem você escolher recebe a pista. ¦ Esta cena não tem pistas. Adicione no editor do mapa. ¦ Ganchos e anotações ¦ Só você vê 
+       - Cena de RP ¦ Nenhuma cena aberta. ¦ Abra uma cena de RP do mapa atual para os jogadores rolarem testes, com o bônus de cada um. ¦ Abrir cena ¦ Imagem para os jogadores ¦ Nenhuma imagem à mostra. ¦ Mostre aos jogadores uma imagem da galeria, como um retrato ou uma carta. ¦ Mostrar imagem ¦ Pedir teste em grupo ¦ Abrir uma cena ¦ Cenas do mapa Salão. Os jogadores veem a cena na hora, com as ações e o bônus de cada um. ¦ A taverna ¦ Escondido no mapa · 2 ações ¦ Abrir uma cena escondida não revela 
+    P2 + O mestre abriu uma cena ¦ Cena: A taverna ¦ Estantes até o teto. ¦ O que você pode fazer ¦ Percepção ¦ Perícia ¦ 1 tentativa ¦ +1 ¦ Rolar ¦ O mestre vê cada resultado. Você vê só os seus. ¦ O mestre abriu uma cena: A taverna. 
+Abrir o menu | Dados | Sessão | groups Quem está na cena | swap_horiz Trocar cena | close Fechar cena | add Pôr em cena | image Da galeria | Pedir teste em grupo | record_voice_over Teste de um NPC | Esconder Percepção dos jogadores | Mostrar Intuição aos jogadores | lock Ganchos e anotações Só você vê expand_more | Mapa · Salão expand_more | Rolagens da mesa expand_more | Cena | Grupo | Conversa
+ [show the hidden action]
+    M + Perícia·CD 14·1 tentativa ¦ Os jogadores veem Intuição. 
+       - Perícia·CD 14·1 tentativa· ¦ Escondida
+    P2 + Intuição ¦ +4 
+ [Pôr em cena]
+    M + 0 de 4 em cena ¦ TA ¦ Taverneiro ¦ Minion · sem retrato ¦ Fechar 
+ [Taverneiro]
+Fechar | Pôr em cena: Taverneiro | Fechar

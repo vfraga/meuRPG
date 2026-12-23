@@ -1,0 +1,21 @@
+=== talk
+ [three at once]
+    P2 + Narração ¦ Ouvir ¦ A vela apaga. Tudo fica escuro. ¦ I ¦ Ilmar ¦ Abro o livro. ¦ Nerissa · você · só o mestre lê ¦ Mestre, isso é armadilha? ¦ Narração. A vela apaga. Tudo fica escuro. ¦ Ilmar. Abro o livro. 
+       - A conversa começa quando o mestre narrar a cena. Você pode escrever antes, se quiser.
+    M + Narração · você ¦ Ouvir ¦ A vela apaga. Tudo fica escuro. ¦ I ¦ Ilmar ¦ Abro o livro. ¦ Nerissa · só o mestre lê ¦ Mestre, isso é armadilha? ¦ Narração · você. A vela apaga. Tudo fica escuro. ¦ Ilmar. Abro o livro. ¦ Nerissa · só o mestre lê. Mestre, isso é armadilha? 
+       - A conversa começa quando o mestre narrar a cena. Você pode escrever antes, se quiser.
+    P1 + Narração ¦ Ouvir ¦ A vela apaga. Tudo fica escuro. ¦ Ilmar · você ¦ Abro o livro. ¦ Narração. A vela apaga. Tudo fica escuro. ¦ Escreva uma mensagem. 
+       - A conversa começa quando o mestre narrar a cena. Você pode escrever antes, se quiser.
+    P3 + Conversa: 2 mensagens novas ¦ Abrir ¦ 2 
+ [P2 presses Enter]
+P2 box com enter
+
+P1 Anotações | Abrir o menu | Dados | casino Rolagens da mesa expand_more | Voltar à sessão | Ouvir a narração | lock_open Só o mestre lê | send Enviar | Cena | Ficha | Conversa
+ [P1 reloads with half a line]
+    P2 + V ¦ Velha Marta ¦ Quem está aí? ¦ Velha Marta. Quem está aí? 
+    M + Velha Marta · você ¦ Quem está aí? ¦ V 
+    P1 +  
+       - Narração ¦ Ouvir ¦ A vela apaga. Tudo fica escuro. ¦ Ilmar · você ¦ Abro o livro. ¦ Narração. A vela apaga. Tudo fica escuro. ¦ Como Ilmar ¦ Fora do personagem ¦ Mensagem ¦ Escreva uma mensagem. ¦ Só o mestre lê ¦ Enviar
+    P3 + Conversa: 3 mensagens novas ¦ 3 
+       - Conversa: 2 mensagens novas ¦ 2
+P1 half line []

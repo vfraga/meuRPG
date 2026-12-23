@@ -1,0 +1,22 @@
+=== doubleSend
+ [P1 double taps Enviar]
+    P1 + Ilmar · você ¦ oi de P1 ¦ Escreva uma mensagem. 
+       - A conversa começa quando o mestre narrar a cena. Você pode escrever antes, se quiser.
+ [P2 double taps Enviar]
+    P2 + Nerissa · você ¦ oi de P2 
+ [M double taps Enviar]
+    M + Narração · você ¦ Ouvir ¦ oi de M ¦ Narração · você. oi de M 
+lines ["oi de P1","oi de P2","oi de M"]
+THROW locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for getByText('oi de M').last()
+    - locator resolved to <p _ngcontent-ng-c3676945187="">Narração · você. oi de M</p>
+  - attempting click action
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+    - <header class="panel__head" _ngcontent-ng-c3676945187="">…</header> intercepts pointer events
+  - retrying click action
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable

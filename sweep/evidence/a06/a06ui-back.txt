@@ -1,0 +1,11 @@
+=== back
+ [asked]
+    P1 + Teste em grupo. O mestre pediu um teste de Furtividade de todo o grupo. ¦ Rolar o teste ¦ Teste em grupo ¦ Furtividade ¦ 1 ¦ Rolar ¦ 2 ¦ Resultado ¦ O mestre pediu um teste de Furtividade de todo o grupo. ¦ Seu teste: +2. ¦ Rolar no app ¦ Digitar o resultado 
+ [closed while offline]
+    P1 + O mestre está mostrando ¦ Não deu para carregar a imagem. ¦ Tentar de novo ¦ Sala do trono ¦ Ver em tela cheia ¦ O mestre está mostrando Sala do trono. 
+ [+2 s]
+ [+8 s]
+    P1 + Teste em grupo: Furtividade. Passou. O grupo falhou. ¦ Dispensar ¦ 15 ¦ 17 ¦ 1d20 (15) + 2 · dado físico ¦ Seu total: 17. 1d20 (15) + 2 · dado físico. ¦ O mestre rolou por você. ¦ Passou ¦ O grupo falhou. ¦ Fechar 
+       - Teste em grupo. O mestre pediu um teste de Furtividade de todo o grupo. ¦ Rolar o teste ¦ 1 ¦ O mestre pediu um teste de Furtividade de todo o grupo. ¦ Seu teste: +2. ¦ Rolar no app ¦ Digitar o resultado
+ [+15 s]
+ [+15 s]

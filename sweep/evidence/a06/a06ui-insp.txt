@@ -1,0 +1,24 @@
+=== insp
+menu ["star_border\nDar Inspiração","notifications_active\nChamar a atenção"]
+ [given]
+    P1 + O mestre deu Inspiração a você. Use antes de rolar um d20 seu. 
+    M + Dar XP ¦ 1 com Inspiração ¦ I ¦ Ilmar ¦ Inspiração ¦ Mago 5 ¦ Ilmar ganhou Inspiração. ¦ 32 ¦ de 32 PV ¦ 1º ¦ 4 de 4 ¦ 2º ¦ 3 de 3 ¦ 3º ¦ 2 de 2 ¦ Ajustar ¦ N ¦ Nerissa ¦ Bruxo 5 ¦ 38 ¦ de 38 PV ¦ Pacto 3º ¦ S ¦ Salvia ¦ Druida 4 ¦ 31 ¦ de 31 PV ¦ Cargas e munição ¦ Amanhecer ¦ Corrija quando a mesa contou diferente. “Amanhecer” devolve as cargas de quem volta ao amanhecer, para a mesa toda, quando vocês não descansam. ¦ Nenhum item espera o amanhecer. ¦ Nenhum personagem do grupo tem itens com cargas nem munição. ¦ Ilmar, Nerissa e Salvia não têm itens com cargas nem munição. ¦ Descanso ¦ Você vê o que volta para cada um e confirma antes. ¦ Descanso curto ¦ Descanso longo ¦ Efeitos em jogo ¦ 0 · fora do combate ¦ Adicionar efeito ¦ Exaustão ¦ Nenhum efeito nos personagens agora. ¦ Passar o tempo ¦ 1 min ¦ 10 min ¦ 1 hora ¦ 8 horas ¦ Outro tempo ¦ Magias ¦ Conjurar como NPC ¦ Nada foi conjurado nesta sessão ainda. 
+       - Aberta para os jogadores desde 03:20 ¦ Quem está na cena ¦ Cena: A biblioteca ¦ Mapa Salão · 1 ação · nenhuma rolagem ¦ Trocar cena ¦ Fechar cena ¦ Em cena ¦ 0 de 4 ¦ Pôr em cena ¦ Ninguém em cena. Ponha um NPC para os jogadores o verem. ¦ Imagens da cena ¦ 0 de 8 ¦ Da galeria ¦ Deixar com os jogadores ¦ Desligado ¦ Ações e rolagens ¦ Só você vê a CD ¦ Teste em grupo ¦ Teste de um NPC ¦ Investigação ¦ Perícia·CD 12·3 tentativas ¦ Pistas ¦ 0 pistas ¦ a pista vai para as anotações de quem a recebe
+ [P1 opens the roll]
+    P1 + Perícia · bônus +6 ¦ 1d20 + 6 ¦ Role no app, ou role o seu dado e digite o número que saiu. ¦ O mestre vê o resultado e diz o que acontece. ¦ Inspiração do mestre ¦ Usar a Inspiração ¦ Vantagem nesta jogada · ela sai da sua ficha ¦ Rolar no app ¦ Digitar o resultado 
+switches 1
+ [P1 turns it on]
+ [spent]
+    P1 + Restam 2 de 3 tentativas ¦ 11 ¦ 1d20 (5) + 6 = 11 ¦ Som dos dados ¦ Perícia · rolado no app ¦ Seu total em Investigação ¦ Vantagem ¦ 5 ¦ não conta ¦ Vantagem: Inspiração ¦ O mestre vê o resultado. ¦ Voltar à cena 
+       - O mestre deu Inspiração a você. Use antes de rolar um d20 seu. ¦ Restam 3 de 3 tentativas ¦ +6 ¦ Perícia · bônus +6 ¦ 1d20 + 6 ¦ Role no app, ou role o seu dado e digite o número que saiu. ¦ O mestre vê o resultado e diz o que acontece. ¦ Inspiração do mestre ¦ Usar a Inspiração ¦ Vantagem nesta jogada · ela sai da sua ficha ¦ Rolar no app ¦ Digitar o resultado
+    M + 1 
+THROW locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /Voltar à cena/ }).first()
+    - locator resolved to <button type="button" matbutton="filled" _ngcontent-ng-c2793323378="" mat-ripple-loader-class-name="mat-mdc-button-ripple" class="mdc-button mat-mdc-button-base done mdc-button--unelevated mat-mdc-unelevated-button mat-unthemed cdk-focused cdk-program-focused">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div cla

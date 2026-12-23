@@ -1,0 +1,34 @@
+=== door
+ [P2 fails, P1 finds]
+    P1 + Sem mais tentativas ¦ Rolada às 03:27 ¦ 20 ¦ 14 + 6 = 20 
+       - +6
+    M + Mapa Salão · 2 ações · 2 rolagens ¦ 2 rolagens novas ¦ 1 rolagem nova ¦ N ¦ Nerissa ¦ 4 ¦ Não passou ¦ I ¦ Ilmar ¦ 20 ¦ Passou ¦ Ilmar: Investigação, 20, passou 
+       - Mapa Salão · 2 ações · nenhuma rolagem
+    P2 + Sem mais tentativas ¦ Rolada às 03:27 ¦ 4 ¦ 5 − 1 = 4 
+       - −1
+ [one more try]
+    M + 03:27 ¦ Atletismo · dado físico ¦ 5 − 1 = 4 ¦ Não passou · CD 15 ¦ Tentativa 1 de 2 ¦ Mais uma tentativa dada a Nerissa às 03:27. Agora são 2 tentativas em “Atletismo”; 1 já usada. 
+       - 2 rolagens novas
+    P2 + O mestre deu mais uma tentativa em Atletismo. 
+       - Sem mais tentativas ¦ Rolada às 03:27
+ [P2 rolls again, double tap]
+    M + Mapa Salão · 2 ações · 3 rolagens ¦ 2 rolagens novas ¦ 5 ¦ Nerissa: Atletismo, 5, não passou 
+       - Mapa Salão · 2 ações · 2 rolagens ¦ Mais uma tentativa dada a Nerissa às 03:27. Agora são 2 tentativas em “Atletismo”; 1 já usada. ¦ Ilmar: Investigação, 20, passou
+    P2 + Sem mais tentativas ¦ Rolada às 03:28 ¦ 5 ¦ 1d20 (6) − 1 = 5 ¦ Atletismo: 6. 6 − 1 = 5. ¦ 6 − 1 = 5 ¦ Toque para fechar ¦ Som dos dados ¦ Perícia · rolado no app ¦ Seu total em Atletismo ¦ O mestre vê o resultado. ¦ Voltar à cena 
+       - 4 ¦ 5 − 1 = 4
+ [scene closed]
+    P1 + Mapa · Salão ¦ Ver mapa ¦ Procurar armadilhas ¦ O mestre fechou a cena. 
+       - Cena: A porta de ferro ¦ Ações ¦ Mapa ¦ Estantes até o teto. ¦ O que você pode fazer ¦ Atletismo ¦ Perícia ¦ 1 tentativa ¦ −1 ¦ Rolar ¦ Investigação ¦ Sem mais tentativas ¦ Rolada às 03:27 ¦ 20 ¦ 14 + 6 = 20 ¦ O mestre vê cada resultado. Você vê só os seus.
+    M + Mapa atual ¦ Nenhum mapa ¦ Salão ¦ 20 × 20 · 1,5 m ¦ Editar o mapa ¦ Abrir mapa ¦ A porta de ferro ¦ Escondido ¦ P ¦ Personagem ¦ G1 ¦ NPC ¦ Escondido (só você vê) ¦ Vez ¦ Sem a névoa, as portas deste mapa se abrem, fecham e trancam no editor do mapa (“Editar o mapa”). ¦ Pontos ¦ 1 ¦ Tokens ¦ Armadilhas ¦ Tesouro ¦ Encontros ¦ Pontos do mapa ¦ Cena de RP ¦ Revelar aos jogadores ¦ Abrir cena 
+       - Aberta para os jogadores desde 03:27 ¦ Quem está na cena ¦ Cena: A porta de ferro ¦ Mapa Salão · 2 ações · 3 rolagens ¦ Trocar cena ¦ Fechar cena ¦ Em cena ¦ 0 de 4 ¦ Pôr em cena ¦ Ninguém em cena. Ponha um NPC para os jogadores o verem. ¦ Imagens da cena ¦ 0 de 8 ¦ Da galeria ¦ Deixar com os jogadores ¦ Desligado ¦ Ações e rolagens ¦ 2 rolagens novas ¦ Só você vê a CD ¦ Teste em grupo ¦ Teste de um NPC ¦ Atletismo ¦ 1 rolagem nova ¦ Perícia·CD 15·1 tentativa ¦ N ¦ Nerissa ¦ 5 ¦ Não passou ¦ 4 ¦
+    P2 + O mestre fechou a cena. 
+       - O mestre abriu uma cena ¦ Cena: A porta de ferro ¦ Estantes até o teto. ¦ O que você pode fazer ¦ Perícia ¦ Sem mais tentativas ¦ Rolada às 03:28 ¦ Investigação ¦ 1 tentativa ¦ +0 ¦ Rolar ¦ O mestre vê cada resultado. Você vê só os seus. ¦ O mestre deu mais uma tentativa em Atletismo.
+ [next scene]
+    P1 + Cena: O corredor ¦ Ações ¦ Mapa ¦ Estantes até o teto. ¦ O que você pode fazer ¦ Investigação ¦ Perícia ¦ 1 tentativa ¦ +6 ¦ Rolar ¦ O mestre vê cada resultado. Você vê só os seus. ¦ O mestre abriu uma cena: O corredor. 
+       - Mapa · Salão ¦ Ver mapa ¦ Procurar armadilhas ¦ O mestre fechou a cena.
+    M + Aberta para os jogadores desde 03:28 ¦ Quem está na cena ¦ Cena: O corredor ¦ Mapa Salão · 1 ação · nenhuma rolagem ¦ Trocar cena ¦ Fechar cena ¦ Em cena ¦ 0 de 4 ¦ Pôr em cena ¦ Ninguém em cena. Ponha um NPC para os jogadores o verem. ¦ Imagens da cena ¦ 0 de 8 ¦ Da galeria ¦ Deixar com os jogadores ¦ Desligado ¦ Ações e rolagens ¦ Só você vê a CD ¦ Teste em grupo ¦ Teste de um NPC ¦ Investigação ¦ Perícia·CD 15·1 tentativa ¦ Pistas ¦ 0 pistas ¦ a pista vai para as anotações de quem a recebe ¦ Esta cena não tem pistas. Adicione no editor do mapa. ¦ Ganchos e anotações ¦ Só você vê ¦ Nerissa: Atletismo, 5, não passou ¦ Rolagens da mesa 
+       - Mapa atual ¦ Nenhum mapa ¦ Salão ¦ 20 × 20 · 1,5 m ¦ Editar o mapa ¦ Abrir mapa ¦ A porta de ferro ¦ Escondido ¦ P ¦ Personagem ¦ G1 ¦ NPC ¦ Escondido (só você vê) ¦ Vez ¦ Sem a névoa, as portas deste mapa se abrem, fecham e trancam no editor do mapa (“Editar o mapa”). ¦ Pontos ¦ 1 ¦ Tokens ¦ Armadilhas ¦ Tesouro ¦ Encontros ¦ Pontos do mapa ¦ Cena de RP ¦ Revelar aos jogadores ¦ Abrir cena
+    P2 + O mestre abriu uma cena ¦ Cena: O corredor ¦ Estantes até o teto. ¦ O que você pode fazer ¦ Investigação ¦ Perícia ¦ 1 tentativa ¦ +0 ¦ Rolar ¦ O mestre vê cada resultado. Você vê só os seus. ¦ O mestre abriu uma cena: O corredor. 
+       - O mestre fechou a cena.
+ [P1 reloaded]
+    P1 + Pular para o conteúdo ¦ MeuRPG ¦ Anotações ¦ Sessão 1 ¦ Ao vivo ¦ Dados ¦ Cena: O corredor ¦ Ações ¦ Mapa ¦ Estantes até o teto. ¦ O que você pode fazer ¦ Investigação ¦ Perícia ¦ 1 tentativa ¦ +6 ¦ Rolar ¦ O mestre vê cada resultado. Você vê só os seus. ¦ Rolagens da mesa ¦ Cena ¦ Ficha ¦ Conversa 

@@ -1,0 +1,15 @@
+=== note
+ [notes open]
+    P1 + Pular para o conteúdo ¦ MeuRPG ¦ Anotações ¦ Sessão 1 ¦ Ao vivo ¦ Dados ¦ Mapa ¦ · ¦ O mestre ainda não escolheu um mapa. Quando escolher, ele aparece aqui. ¦ Rolagens da mesa ¦ Cena ¦ Ficha ¦ Conversa ¦ Só você lê as suas anotações. O mestre não vê. ¦ Todas as anotações · 1 ¦ O livro está no altar. ¦ Sem cena ¦ Hoje, 03:23 ¦ Nova anotação 
+    L + Pular para o conteúdo ¦ MeuRPG ¦ Início ¦ Minhas campanhas ¦ Anotações ¦ Minha conta ¦ Sair ¦ A06 nota tela ¦ Sessão 1 ¦ Ao vivo ¦ desde 03:23 ¦ Dados ¦ Mapa ¦ · ¦ O mestre ainda não escolheu um mapa. Quando escolher, ele aparece aqui. ¦ Rolagens da mesa ¦ Conversa ¦ Ficha ¦ A conversa começa quando o mestre narrar a cena. Você pode escrever antes, se quiser. ¦ Como Ilmar ¦ Fora do personagem ¦ Mensagem ¦ Só o mestre lê ¦ Enviar ¦ © 2026 MeuRPG ¦ Termos de uso ¦ Privacidade ¦ Créditos ¦ Só você lê as suas anotações. O mestre não vê. ¦ Cena ¦ Todas as anotações · 1 ¦ O livro está no altar. ¦ Sem cena ¦ Hoje, 03:23 ¦ Nova anotação 
+Fechar | Editar a anotação: O livro está no altar. | add Nova anotação
+ [phone saves]
+    P1 + O livro está no altar. CELULAR: a chave é azul. 
+       - O livro está no altar.
+    L + Editar anotação ¦ Anotação ¦ Só você lê. ¦ 46 de 2.000 ¦ Cena (opcional) ¦ Só aparecem as cenas que o grupo já descobriu. ¦ É ficção: não escreva dados reais de pessoas. ¦ Apagar anotação ¦ Cancelar ¦ Salvar anotação 
+       - Só você lê as suas anotações. O mestre não vê. ¦ Cena ¦ Todas as anotações · 1 ¦ O livro está no altar. ¦ Hoje, 03:23 ¦ Nova anotação
+ [laptop saves]
+    L + Só você lê as suas anotações. O mestre não vê. ¦ Cena ¦ Todas as anotações · 1 ¦ O livro está no altar. LAPTOP: o guarda mente. ¦ Hoje, 03:23 ¦ Nova anotação 
+       - Editar anotação ¦ Anotação ¦ Só você lê. ¦ 46 de 2.000 ¦ Cena (opcional) ¦ Só aparecem as cenas que o grupo já descobriu. ¦ É ficção: não escreva dados reais de pessoas. ¦ Apagar anotação ¦ Cancelar ¦ Salvar anotação
+kept ["O livro está no altar. LAPTOP: o guarda mente."]
+phone still editing 0

@@ -1,0 +1,42 @@
+=== traitor
+ [scene for P2 alone, with an NPC]
+    M {"scene":{"n":"O beco","acts":[["Enganação",null,12,null,null]],"rolls":[],"stage":["Encapuzado"],"hooks":"HOOKS"}}
+    P1 {}
+    P2 {"scene":{"n":"O beco","acts":[["Enganação",7,null,1,null]],"rolls":[],"stage":["Encapuzado"]}}
+    P3 {}
+    TV {"kind":"MAP","b":"\"\"","rolls":[]}
+ [whisper, roll, image, secret die]
+    M {"scene":{"n":"O beco","acts":[["Enganação",null,12,null,null]],"rolls":[["P2","15+7=22",true,"NORMAL"]],"stage":["Encapuzado"],"hooks":"HOOKS"},"talk":["?(p/ 1): Ele oferece ouro.","Nerissa(p/ some): Aceito. Não contem."],"dice":["Rolagem livre · Mestre: 1d20 = 6 (6) [só M]"],"img":"Contrato"}
+    P1 {}
+    P2 {"scene":{"n":"O beco","acts":[["Enganação",7,null,0,null]],"rolls":[["P2","15+7=22",null,"NORMAL"]],"stage":["Encapuzado"]},"talk":["?(p/ some): Ele oferece ouro.","Nerissa(p/ some): Aceito. Não contem."],"img":"Contrato"}
+    P3 {}
+    TV {"kind":"MAP","b":"\"\"","rolls":[]}
+P1 rolls the action REFUSED failed_precondition: no scene is open SCENE_BLOCKED_REASON_NO_OPEN_SCENE
+P1 joins REFUSED failed_precondition: no scene is open SCENE_BLOCKED_REASON_NO_OPEN_SCENE
+ [may join]
+    P1 {"scene":{"n":"O beco","acts":[],"rolls":[],"join":true}}
+    P3 {"scene":{"n":"O beco","acts":[],"rolls":[],"join":true}}
+    TV {"kind":"MAP","b":"\"\"","rolls":[]}
+P1 joins twice ["ok {\"scene\":{\"pointId\":\"ID\",\"","ok {\"scene\":{\"pointId\":\"ID\",\""]
+ [P1 is in]
+    M {"scene":{"n":"O beco","acts":[["Enganação",null,12,null,null]],"rolls":[["P2","15+7=22",true,"NORMAL"]],"stage":["Encapuzado"],"hooks":"HOOKS"},"talk":["?(p/ 1): Ele oferece ouro.","Nerissa(p/ some): Aceito. Não contem."],"dice":["Rolagem livre · Mestre: 1d20 = 6 (6) [só M]"],"img":"Contrato"}
+    P1 {"scene":{"n":"O beco","acts":[["Enganação",0,null,1,null]],"rolls":[],"stage":["Encapuzado"]},"img":"Contrato"}
+    P2 {"scene":{"n":"O beco","acts":[["Enganação",7,null,0,null]],"rolls":[["P2","15+7=22",null,"NORMAL"]],"stage":["Encapuzado"]},"talk":["?(p/ some): Ele oferece ouro.","Nerissa(p/ some): Aceito. Não contem."],"img":"Contrato"}
+    P3 {"scene":{"n":"O beco","acts":[],"rolls":[],"join":true}}
+    TV {"kind":"MAP","b":"\"\"","rolls":[]}
+group check of the scene ok {"groupCheck":{"id":"ID","
+ [asked]
+    P1 {"scene":{"n":"O beco","acts":[["Enganação",0,null,1,null]],"rolls":[],"stage":["Encapuzado"]},"group":{"sk":"Intuição","open":true,"m":[["P1",null,null,"?"]],"n":"0/-","verdict":"?","me":true},"img":"Contrato"}
+    P2 {"scene":{"n":"O beco","acts":[["Enganação",7,null,0,null]],"rolls":[["P2","15+7=22",null,"NORMAL"]],"stage":["Encapuzado"]},"group":{"sk":"Intuição","open":true,"m":[["P2",null,null,"?"]],"n":"0/-","verdict":"?","me":true},"talk":["?(p/ some): Ele oferece ouro.","Nerissa(p/ some): Aceito. Não contem."],"img":"Contrato"}
+    P3 {"scene":{"n":"O beco","acts":[],"rolls":[],"join":true}}
+ [P1 put out]
+    M {"scene":{"n":"O beco","acts":[["Enganação",null,12,null,null]],"rolls":[["P2","15+7=22",true,"NORMAL"]],"stage":["Encapuzado"],"hooks":"HOOKS"},"group":{"sk":"Intuição","open":true,"dc":12,"m":[["P2",null,null,"?"],["P1",null,null,"?"]],"n":"0/1","verdict":false},"talk":["?(p/ 1): Ele oferece ouro.","Nerissa(p/ some): Aceito. Não contem."],"dice":["Rolagem livre · Mestre: 1d20 = 6 (6) [só M]"],"img":"Contrato"}
+    P1 {"scene":{"n":"O beco","acts":[],"rolls":[],"join":true}}
+    TV {"kind":"MAP","b":"\"\"","rolls":[]}
+ [closed]
+    M {"group":{"sk":"Intuição","dc":12,"m":[["P2",null,null,"?"],["P1",null,null,"?"]],"n":"0/1","verdict":false},"talk":["?(p/ 1): Ele oferece ouro.","Nerissa(p/ some): Aceito. Não contem."],"dice":["Rolagem livre · Mestre: 1d20 = 6 (6) [só M]"],"img":"Contrato"}
+    P3 {}
+    TV {"kind":"MAP","b":"\"\"","rolls":[]}
+P2 summary 858 names it: ouro
+P1 summary 118 names it: no
+P3 summary 118 names it: no

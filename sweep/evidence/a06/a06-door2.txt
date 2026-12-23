@@ -1,0 +1,10 @@
+=== door2
+second try ok {"roll":{"id":"ID","action
+ [Orientação helped]
+    M {"scene":{"n":"A porta","acts":[["Investigação",null,15,null,null],["Atletismo",null,14,null,true]],"rolls":[["P1","9+8=17",true,"NORMAL"],["P1","2+6=8",false,"NORMAL"]],"hooks":"HOOKS"}}
+    P1 {"scene":{"n":"A porta","acts":[["Investigação",6,null,0,null]],"rolls":[["P1","9+8=17",null,"NORMAL"],["P1","2+6=8",null,"NORMAL"]]}}
+    P2 {"scene":{"n":"A porta","acts":[["Investigação",0,null,2,null]],"rolls":[]}}
+end ok {"gameSession":{"id":"ID",
+M summary "ok {\"summary\":{\"startedAt\":\"2026-12-23T03:29:36.770051Z\",\"endedAt\":\"2026-12-23T03:29:37.321751Z\",\"duration\":\"0.551700s\",\"scenesOpened\":1}}"
+P1 summary "ok {\"summary\":{\"startedAt\":\"2026-12-23T03:29:36.770051Z\",\"endedAt\":\"2026-12-23T03:29:37.321751Z\",\"duration\":\"0.551700s\"}}"
+P2 summary "ok {\"summary\":{\"startedAt\":\"2026-12-23T03:29:36.770051Z\",\"endedAt\":\"2026-12-23T03:29:37.321751Z\",\"duration\":\"0.551700s\"}}"

@@ -479,5 +479,239 @@
   "evidence": "sweep/evidence/a10/a10-dying.txt, sweep/evidence/a10/a10-stable8.txt",
   "by_hand": "\"Ajustar\", \"+1\", \"Salvar ajuste\" (3 taps in \"Grupo\").",
   "sure": "yes; the 8 hours with a character the master put at 0, the short rest with one that was stable"
+ },
+ {
+  "id": "s5-A06-1",
+  "area": "A06",
+  "situation": 5,
+  "title": "The master cannot roll on a hidden action of the scene, though the action is there for that.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "The scene has an action marked \"Escondida\" (Insight, DC 13).",
+   "The master opens the scene and looks for a way to roll it for the table."
+  ],
+  "got": "The hidden action offers only \"Mostrar Intuição aos jogadores\". The call answers \"only the campaign's player can do this\".",
+  "should": "The master rolls on the hidden action for the table.",
+  "source": "MR-015: \"the master still sees it, marked, rolls on it for the table and gives attempts on it\"",
+  "evidence": "sweep/evidence/a06/a06ui-hidden.txt, sweep/evidence/a06/a06-secret.txt, sweep/evidence/a06-acao-escondida.jpg",
+  "by_hand": "A secret free die (\"Dados\", d20, \"Só eu\"), adding the character's bonus from the sheet by head: about 4 taps.",
+  "sure": "yes, on the screen and by the API"
+ },
+ {
+  "id": "s5-A06-2",
+  "area": "A06",
+  "situation": 5,
+  "title": "The player never reads their passive Perception, Investigation and Insight with the scene.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "The master opens a scene with actions.",
+   "The player looks at the scene, and at \"Ficha\" in the session."
+  ],
+  "got": "Neither has a passive score; the word is not on the page.",
+  "should": "The scene shows the three passive scores.",
+  "source": "MR-015: \"The player also reads the point's name and description and their passive Perception, Investigation and Insight\"",
+  "evidence": "sweep/evidence/a06/a06ui-hidden.txt, sweep/evidence/a06/a06ui-counts.txt, sweep/evidence/a06-cena-celular.jpg",
+  "by_hand": "",
+  "sure": "yes, on a phone and a laptop"
+ },
+ {
+  "id": "s5-A06-3",
+  "area": "A06",
+  "situation": 11,
+  "title": "Outside a fight nobody can help a friend with a check, and the master has no way to give advantage.",
+  "kind": "missing",
+  "often": "each session",
+  "steps": [
+   "A scene is open, no fight is running.",
+   "The druid wants to help the wizard with Investigation.",
+   "The wizard's player rolls two physical dice."
+  ],
+  "got": "Help answers \"encounter not found\"; no page offers it; two typed faces are refused (\"the roll takes 1 d20\").",
+  "should": "The wizard rolls with advantage, and reads why.",
+  "source": "SRD 5.1, \"Working Together\"; RN-34: Help \"counts for every ability check of the ally for that task: scene checks, group checks...\"",
+  "evidence": "sweep/evidence/a06/a06-help.txt, sweep/evidence/a06/a06ui-first.txt",
+  "by_hand": "The player rolls two dice and types the higher; the app then says one die. Or the master gives and the player spends Inspiration.",
+  "sure": "yes"
+ },
+ {
+  "id": "s5-A06-4",
+  "area": "A06",
+  "situation": 14,
+  "title": "A party that hid before a fight is not hidden when it begins, and the master cannot mark it.",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "The master asks everybody for Stealth; all beat the goblin's passive Perception of 9.",
+   "A fight begins. The app suggests, from those same totals, that the goblin is surprised.",
+   "The wizard attacks first."
+  ],
+  "got": "The wizard rolls one die (normal). Marking them hidden is refused: \"a player's combatant is never hidden\".",
+  "should": "The first attack of who is hidden has advantage.",
+  "source": "SRD 5.1, \"Unseen Attackers and Targets\"; rules.md: \"A hidden attacker has advantage against a creature that has not noticed it\"",
+  "evidence": "sweep/evidence/a06/a06-ambush1.txt, sweep/evidence/a06/a06-ambush2.txt, sweep/evidence/a06/a06ui-ambush.txt",
+  "by_hand": "",
+  "sure": "yes, twice; whether another master control gives advantage in a fight was not searched"
+ },
+ {
+  "id": "s5-A06-5",
+  "area": "A06",
+  "situation": 20,
+  "title": "A line sent by mistake in the conversation can be neither corrected nor taken back, not even by the master.",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "The master writes a secret and sends it with \"Para: Todos\"."
+  ],
+  "got": "The line stays for everybody, and goes into the summary. It has only \"Ouvir\".",
+  "should": "The author can take it back, or is told beforehand that they cannot.",
+  "source": "How a table plays. MR-051 says nothing of it.",
+  "evidence": "sweep/evidence/a06/a06ui-reload.txt, sweep/evidence/a06/a06-talk.txt, sweep/evidence/a06-conversa-celular2.jpg",
+  "by_hand": "",
+  "sure": "yes: no button on the page and no call for it"
+ },
+ {
+  "id": "s5-A06-6",
+  "area": "A06",
+  "situation": 6,
+  "title": "The player is promised the group's result, and with the DC hidden it never comes; an empty card stays on the phone.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "The master asks for a group check and leaves the DC hidden (the default).",
+   "The players roll and wait.",
+   "The master ends the check; the player closes the sheet."
+  ],
+  "got": "\"O resultado do grupo aparece quando ele encerrar o teste\" while waiting; then only \"O mestre encerrou o teste.\" After \"Fechar\" a card with an icon and no text stays above the map.",
+  "should": "The waiting text promises only what will come, and no empty card stays.",
+  "source": "RN-34: a player reads \"only when the master shows the DC, passed or failed and the group verdict\"",
+  "evidence": "sweep/evidence/a06/a06ui-group2.txt, sweep/evidence/a06/a06ui-chainB.txt, sweep/evidence/a06/a06ui-badge.txt, sweep/evidence/a06-grupo-fechado-celular.jpg, sweep/evidence/a06-depois-do-grupo.jpg",
+  "by_hand": "",
+  "sure": "yes, three times"
+ },
+ {
+  "id": "s5-A06-7",
+  "area": "A06",
+  "situation": 4,
+  "title": "The switch \"Mostrar a CD aos jogadores\" of \"Pedir um teste\" does not show the DC.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "The master opens \"Pedir teste em grupo\" and turns the switch on."
+  ],
+  "got": "The text beneath says \"Eles leem passou ou falhou; a CD continua só sua\", and the players read no DC. The scene's switch with the same name does show it.",
+  "should": "The name says what it does.",
+  "source": "RN-34, and MR-015 for the scene's switch of the same name",
+  "evidence": "sweep/evidence/a06/a06ui-doorb.txt, sweep/evidence/a06/a06-wrong.txt, sweep/evidence/a06/a06ui-phone3.txt, sweep/evidence/a06-pedir-teste.jpg, sweep/evidence/a06-cd-mostrada.jpg",
+  "by_hand": "",
+  "sure": "yes"
+ },
+ {
+  "id": "s5-A06-8",
+  "area": "A06",
+  "situation": 3,
+  "title": "With Inspiration on, the player who types dice is asked for one die, and only after sending it for two.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "The player has Inspiration and opens the roll.",
+   "They turn \"Usar a Inspiração\" on and tap \"Digitar o resultado\".",
+   "They type 16 and confirm."
+  ],
+  "got": "\"Role 1d20 para Investigação (+6)\" with one box. After \"Confirmar\", two empty boxes: \"Esta rolagem leva 2 d20\". The 16 must be typed again.",
+  "should": "Two boxes from the start.",
+  "source": "RN-18 and RN-43: Inspiration gives advantage, two dice",
+  "evidence": "sweep/evidence/a06/a06ui-inspTyped.txt, sweep/evidence/a06/a06ui-insp2.txt, sweep/evidence/a06/a06ui-chainB2.txt, sweep/evidence/a06-inspiracao-digitada.jpg, sweep/evidence/a06-inspiracao-segundo-dado.jpg",
+  "by_hand": "Type both dice again.",
+  "sure": "yes, twice; nothing is spent or lost before the second sending"
+ },
+ {
+  "id": "s5-A06-9",
+  "area": "A06",
+  "situation": 18,
+  "title": "A double tap on \"Enviar\" on the phone sends the line and then shows an error in red.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "The player writes a line on the phone and taps the send button twice."
+  ],
+  "got": "The line is sent once, and the empty box turns red: \"Escreva uma mensagem.\"",
+  "should": "No error after a line that was sent.",
+  "source": "How a table plays: a double tap is common on a phone",
+  "evidence": "sweep/evidence/a06/a06ui-talk.txt, sweep/evidence/a06/a06ui-doubleSend.txt, sweep/evidence/a06-conversa-celular2.jpg",
+  "by_hand": "",
+  "sure": "yes, twice on the phone; on the laptop it did not happen"
+ },
+ {
+  "id": "s5-A06-10",
+  "area": "A06",
+  "situation": 6,
+  "title": "The master on \"Mapa\" or \"Grupo\" is not told that a check they asked for was answered.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "The master asks everybody for a check and goes to \"Mapa\".",
+   "One player answers, then all."
+  ],
+  "got": "Nothing changes on the page. A roll of a scene action, in the same place, puts the count \"1 rolagem nova\" on \"Cena\".",
+  "should": "\"Cena\" counts the answers too, or says that everybody answered.",
+  "source": "docs/design/session.md: \"\\\"Cena\\\" carries an amber count of new rolls while another tab is shown\"",
+  "evidence": "sweep/evidence/a06/a06ui-badge.txt, sweep/evidence/a06/a06ui-counts.txt, sweep/evidence/a06-abas-mestre.jpg",
+  "by_hand": "One tap on \"Cena\" to look.",
+  "sure": "yes, twice"
+ },
+ {
+  "id": "s5-A06-11",
+  "area": "A06",
+  "situation": 8,
+  "title": "A contest outside a fight (a rope, arm wrestling, a pickpocket) has no place; the players never read who won.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "No fight is running. The warlock pulls a rope against a guard.",
+   "Or two players arm wrestle."
+  ],
+  "got": "Contests need a fight. With two separate rolls each player reads only their own number; the master compares and says.",
+  "should": "Both roll, the higher wins, a tie changes nothing, and the two read it.",
+  "source": "SRD 5.1, \"Contests\". RN-34 speaks only of the contests of a combat.",
+  "evidence": "sweep/evidence/a06/a06-contest.txt",
+  "by_hand": "\"Pedir teste em grupo\" for the player without a DC, then \"Teste de um NPC\", compare and say: about 8 taps.",
+  "sure": "yes"
+ },
+ {
+  "id": "s5-A06-12",
+  "area": "A06",
+  "situation": 2,
+  "title": "A check with an unusual pair, such as Strength (Intimidation), or with a tool, cannot be asked.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "The master wants Strength (Intimidation), or Dexterity with thieves' tools."
+  ],
+  "got": "Only the 18 skills with their usual ability, the six abilities and the six saves. A plain Strength action adds no proficiency.",
+  "should": "The ability chosen plus proficiency when it applies.",
+  "source": "SRD 5.1, \"Variant: Skills with Different Abilities\" and \"Tools\". MR-015 lists \"a skill, an ability check or a saving throw\".",
+  "evidence": "sweep/evidence/a06/a06ui-doorb.txt, sweep/evidence/a06-pedir-teste.jpg",
+  "by_hand": "Ask for the plain ability without a DC and add the proficiency by head.",
+  "sure": "yes for what is offered; the pair was not tried by the API"
+ },
+ {
+  "id": "s5-A06-13",
+  "area": "A06",
+  "situation": 21,
+  "title": "A note saved on the phone is overwritten without a word by the same note open on the laptop.",
+  "kind": "stuck",
+  "often": "rare",
+  "steps": [
+   "The player opens the same note for editing on the phone and on the laptop.",
+   "The phone saves its addition; the laptop, still open, saves its own."
+  ],
+  "got": "The laptop's text is all that is left. Neither device says anything, and the phone's addition cannot be brought back.",
+  "should": "Neither text is lost, or the second is told that the note changed.",
+  "source": "Rule 3 of the brief: nothing is lost. MR-030 says nothing of it.",
+  "evidence": "sweep/evidence/a06/a06ui-note.txt, sweep/evidence/a06/a06-notes.txt, sweep/evidence/a06-notas-celular.jpg",
+  "by_hand": "",
+  "sure": "yes, twice"
  }
 ]

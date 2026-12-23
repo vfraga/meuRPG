@@ -1,0 +1,15 @@
+=== group
+ [asked Perception by mistake]
+    P1 + Teste em grupo. O mestre pediu um teste de Percepção de todo o grupo. ¦ Rolar o teste ¦ Teste em grupo ¦ Percepção ¦ 1 ¦ Rolar ¦ 2 ¦ Resultado ¦ O mestre pediu um teste de Percepção de todo o grupo. ¦ Seu teste: +1. ¦ Rolar no app ¦ Digitar o resultado 
+    P3 + Teste em grupo. O mestre pediu um teste de Percepção de todo o grupo. ¦ Rolar o teste ¦ Teste em grupo ¦ Percepção ¦ 1 ¦ Rolar ¦ 2 ¦ Resultado ¦ O mestre pediu um teste de Percepção de todo o grupo. ¦ Seu teste: +5. ¦ Rolar no app ¦ Digitar o resultado 
+    P2 + Teste em grupo. O mestre pediu um teste de Percepção de todo o grupo. ¦ Rolar o teste ¦ Teste em grupo ¦ Percepção ¦ 1 ¦ Rolar ¦ 2 ¦ Resultado ¦ O mestre pediu um teste de Percepção de todo o grupo. ¦ Seu teste: +1. ¦ Rolar no app ¦ Digitar o resultado 
+    P1b + Teste em grupo. O mestre pediu um teste de Percepção de todo o grupo. ¦ Rolar o teste ¦ Teste em grupo ¦ Percepção ¦ 1 ¦ Rolar ¦ 2 ¦ Resultado ¦ O mestre pediu um teste de Percepção de todo o grupo. ¦ Seu teste: +1. ¦ Rolar no app ¦ Digitar o resultado 
+M Sair | tv expand_more Na TV: Espera | Iniciar combate | Dados | Sessão | Todos group | image Imagem da galeria | Enviar
+P1 Fechar | casino Rolar no app | Digitar o resultado
+ [P2 answered]
+    P2 + Esperando o mestre. O resultado do grupo aparece quando ele encerrar o teste de Percepção. ¦ Abrir a folha ¦ 17 ¦ 18 ¦ 1d20 (17) + 1 · dado físico ¦ Seu total: 18. 1d20 (17) + 1 · dado físico. ¦ Esperando o mestre. O resultado do grupo aparece quando ele encerrar o teste. ¦ Fechar a folha 
+       - Teste em grupo. O mestre pediu um teste de Percepção de todo o grupo. ¦ Rolar o teste ¦ 1 ¦ O mestre pediu um teste de Percepção de todo o grupo. ¦ Seu teste: +1. ¦ Rolar no app ¦ Digitar o resultado
+THROW locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /Encerrar|Fechar o teste|Cancelar o teste|Encerrar o teste/ }).first()
+

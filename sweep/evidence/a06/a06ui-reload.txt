@@ -1,0 +1,9 @@
+=== reload
+P1 page back after ms 343
+P1 box after reload [""]
+P2 page back after ms 428
+P2 box after reload [""]
+Enter linha
+outra
+Ctrl+Enter  ["A vela apaga.","linha\noutra"]
+own line controls Anotações | Sair | Dados | casino Rolagens da mesa expand_more | Ouvir a narração | lock_open Só o mestre lê | send Enviar

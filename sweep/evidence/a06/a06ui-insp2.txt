@@ -1,0 +1,11 @@
+=== insp2
+ [sends the one die it asked for]
+    P1 + Digite o resultado do dado ¦ Investigação · Investigação ¦ Esta rolagem leva 2 d20, com vantagem ou desvantagem. Digite os dois dados. ¦ Role os dois d20 e digite cada número (1 a 20), sem o bônus. ¦ Primeiro d20 ¦ 1 a 20 ¦ Segundo d20 ¦ Confirmar 
+       - Perícia · bônus +6 ¦ 1d20 + 6 ¦ Role no app, ou role o seu dado e digite o número que saiu. ¦ O mestre vê o resultado e diz o que acontece. ¦ Digitar o resultado
+boxes now 2 ["",""]
+ [both, double tap]
+    P1 + Sem mais tentativas ¦ Rolada às 03:27 ¦ 22 ¦ 16 + 6 = 22 ¦ Perícia · dado físico ¦ Seu total em Investigação ¦ Vantagem ¦ 7 ¦ não conta ¦ 16 ¦ Vantagem: Inspiração ¦ O mestre vê o resultado. ¦ Voltar à cena 
+       - 1 tentativa ¦ +6 ¦ Rolar ¦ Digite o resultado do dado ¦ Investigação · Investigação ¦ Inspiração do mestre ¦ Usar a Inspiração ¦ Vantagem nesta jogada · ela sai da sua ficha ¦ Esta rolagem leva 2 d20, com vantagem ou desvantagem. Digite os dois dados. ¦ Role os dois d20 e digite cada número (1 a 20), sem o bônus. ¦ Primeiro d20 ¦ 1 a 20 ¦ Segundo d20 ¦ Confirmar ¦ Rolar no app
+ [end]
+    M {"scene":{"n":"A biblioteca","acts":[["Investigação",null,12,null,null]],"rolls":[["P1","7,16+6=22",true,"ADVANTAGE"]],"hooks":"HOOKS"}}
+    P1 {"scene":{"n":"A biblioteca","acts":[["Investigação",6,null,0,null]],"rolls":[["P1","7,16+6=22",null,"ADVANTAGE"]]}}

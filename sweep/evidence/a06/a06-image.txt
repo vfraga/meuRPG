@@ -1,0 +1,28 @@
+=== image
+all ok {"shownImage":{"id":"ID","name":"Carta","width":1000,"height":1000
+ [all]
+    M {"scene":{"n":"A biblioteca","acts":[["Investigação",null,15,null,null]],"rolls":[],"hooks":"HOOKS"},"img":"Carta"}
+    P1 {"scene":{"n":"A biblioteca","acts":[["Investigação",6,null,1,null]],"rolls":[]},"img":"Carta"}
+    P2 {"scene":{"n":"A biblioteca","acts":[["Investigação",0,null,1,null]],"rolls":[]},"img":"Carta"}
+    P3 {"scene":{"n":"A biblioteca","acts":[["Investigação",0,null,1,null]],"rolls":[]},"img":"Carta"}
+    TV {"kind":"IMAGE","b":"{\"name\":\"Carta\",\"url\":\"/images/ID\",\"width\":1000,\"height\":1000}","rolls":[]}
+P1:0=200 P1:1=404 P2:0=200 P2:1=404 P3:0=200 P3:1=404
+one ok {"shownImage":{"id":"ID","name":"Mapa secreto","width":1000,"height":1000,"url":"/images/ID","thumbnailUrl":"/images/f491d9e5-64d5-4
+ [one]
+    M {"scene":{"n":"A biblioteca","acts":[["Investigação",null,15,null,null]],"rolls":[],"hooks":"HOOKS"},"img":"Mapa secreto"}
+    P1 {"scene":{"n":"A biblioteca","acts":[["Investigação",6,null,1,null]],"rolls":[]}}
+    P2 {"scene":{"n":"A biblioteca","acts":[["Investigação",0,null,1,null]],"rolls":[]},"img":"Mapa secreto"}
+    P3 {"scene":{"n":"A biblioteca","acts":[["Investigação",0,null,1,null]],"rolls":[]}}
+    TV {"kind":"SCENE","b":"{\"name\":\"A biblioteca\",\"description\":\"Estantes até o teto.\"}","rolls":[]}
+P1:0=404 P1:1=404 P2:0=404 P2:1=200 P3:0=404 P3:1=404
+leave with P2 ok {"shownImage":{"id":"ID","
+stop ok {}
+ [stopped]
+    M {"scene":{"n":"A biblioteca","acts":[["Investigação",null,15,null,null]],"rolls":[],"hooks":"HOOKS"}}
+    P1 {"scene":{"n":"A biblioteca","acts":[["Investigação",6,null,1,null]],"rolls":[]}}
+    P2 {"scene":{"n":"A biblioteca","acts":[["Investigação",0,null,1,null]],"rolls":[]}}
+    P3 {"scene":{"n":"A biblioteca","acts":[["Investigação",0,null,1,null]],"rolls":[]}}
+    TV {"kind":"SCENE","b":"{\"name\":\"A biblioteca\",\"description\":\"Estantes até o teto.\"}","rolls":[]}
+P1:0=404 P1:1=404 P2:0=404 P2:1=200 P3:0=404 P3:1=404
+P1 left {}
+P2 left {"images":[{"id":"ID","name":"Mapa secreto","width":1000,"height":1000,"url":"/images/ID","thumbnailUrl":"/images/f491d9e5-64d5-4c86

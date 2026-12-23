@@ -1,0 +1,31 @@
+=== group2
+M start Sair | tv expand_more Tela da mesa | Iniciar combate | Dados | Sessão | Todos group | image Imagem da galeria | Enviar
+ [start]
+    M + Pular para o conteúdo ¦ MeuRPG ¦ Início ¦ Minhas campanhas ¦ Minha conta ¦ Sair ¦ A06 grupo tela 2 ¦ Sessão 1 ¦ Ao vivo ¦ desde 03:21 ¦ Tela da mesa ¦ Iniciar combate ¦ Dados ¦ Sessão ¦ Cena ¦ Mapa ¦ Grupo ¦ Mapa atual ¦ Nenhum mapa ¦ Nenhum mapa escolhido. Escolha um em "Mapa atual": ele aparece aqui para você e para os jogadores. ¦ Conversa ¦ 3 na mesa ¦ A conversa começa quando o mestre narrar a cena. Você pode escrever antes, se quiser. ¦ Falar como ¦ Narrador ¦ Para ¦ Todos ¦ Mensagem ¦ Imagem da galeria ¦ Enviar ¦ © 2026 MeuRPG ¦ Termos de uso ¦ Privacidade ¦ Créditos 
+tabs ["forum\nCena","map\nMapa","groups\nGrupo"]
+session menu ["content_copy\nCopiar link da sessão","flag\nEncerrar sessão…"]
+/Grupo/ Sair | tv expand_more Tela da mesa | Iniciar combate | Dados | Sessão | star Dar XP | Ajustar Ilmar | Mais ações de Ilmar | Ajustar Nerissa | Mais ações de Nerissa | Ajustar Salvia | Mais ações de Salvia | wb_twilight Amanhecer [off] | schedule Descanso curto | bedtime Descanso longo | add Adicionar efeito | battery_alert Exaustão | 1 min, passar 1 minuto | 10 min, passar 10 minutos | Passar 1 hora | Passar 8 horas | Outro tempo | Conjurar como NPC | Todos group | image Imagem da galeria | Enviar
+/Cena/ Sair | tv expand_more Tela da mesa | Iniciar combate | Dados | Sessão | cast Mostrar imagem | record_voice_over Teste de um NPC | groups Pedir teste em grupo | Rolagens da mesa expand_more | Todos group | image Imagem da galeria | Enviar
+ [asked]
+    P2 + Teste em grupo. O mestre pediu um teste de Percepção de todo o grupo. ¦ Rolar o teste ¦ Teste em grupo ¦ Percepção ¦ 1 ¦ Rolar ¦ 2 ¦ Resultado ¦ O mestre pediu um teste de Percepção de todo o grupo. ¦ Seu teste: +1. ¦ Rolar no app ¦ Digitar o resultado 
+    M + Teste em grupo: Percepção, CD 15 ¦ 0 de 3 responderam. O grupo passa se ao menos metade dos convocados passar. ¦ Ilmar ¦ Percepção ¦ Não respondeu ¦ Rolar por Ilmar ¦ Salvia ¦ Rolar por Salvia ¦ Nerissa ¦ Rolar por Nerissa ¦ Veredito do grupo (só o mestre): 0 de 3 passaram; precisa de 2. O grupo falhou. Os jogadores veem passou ou falhou só se você mostrar a CD. ¦ Encerrar o teste 
+       - Pedir teste em grupo
+    P1 + Teste em grupo. O mestre pediu um teste de Percepção de todo o grupo. ¦ Rolar o teste ¦ Teste em grupo ¦ Percepção ¦ 1 ¦ Rolar ¦ 2 ¦ Resultado ¦ O mestre pediu um teste de Percepção de todo o grupo. ¦ Seu teste: +1. ¦ Rolar no app ¦ Digitar o resultado 
+ [P1, P2 answered]
+    P2 + Esperando o mestre. O resultado do grupo aparece quando ele encerrar o teste de Percepção. ¦ Abrir a folha ¦ 16 ¦ 17 ¦ 1d20 (16) + 1 · dado físico ¦ Seu total: 17. 1d20 (16) + 1 · dado físico. ¦ Esperando o mestre. O resultado do grupo aparece quando ele encerrar o teste. ¦ Fechar a folha 
+       - Teste em grupo. O mestre pediu um teste de Percepção de todo o grupo. ¦ Rolar o teste ¦ 1 ¦ O mestre pediu um teste de Percepção de todo o grupo. ¦ Seu teste: +1. ¦ Rolar no app ¦ Digitar o resultado
+    M + 2 de 3 responderam. O grupo passa se ao menos metade dos convocados passar. ¦ Percepção +1 ¦ 18 Passou ¦ 17 Passou ¦ Veredito do grupo (só o mestre): 2 de 3 passaram; precisa de 2. O grupo passou. Os jogadores veem passou ou falhou só se você mostrar a CD. 
+       - 0 de 3 responderam. O grupo passa se ao menos metade dos convocados passar. ¦ Rolar por Ilmar ¦ Rolar por Nerissa ¦ Veredito do grupo (só o mestre): 0 de 3 passaram; precisa de 2. O grupo falhou. Os jogadores veem passou ou falhou só se você mostrar a CD.
+    P1 + Esperando o mestre. O resultado do grupo aparece quando ele encerrar o teste de Percepção. ¦ Abrir a folha ¦ 17 ¦ 18 ¦ 1d20 (17) + 1 · dado físico ¦ Seu total: 18. 1d20 (17) + 1 · dado físico. ¦ Esperando o mestre. O resultado do grupo aparece quando ele encerrar o teste. ¦ Fechar a folha 
+       - Teste em grupo. O mestre pediu um teste de Percepção de todo o grupo. ¦ Rolar o teste ¦ 1 ¦ O mestre pediu um teste de Percepção de todo o grupo. ¦ Seu teste: +1. ¦ Rolar no app ¦ Digitar o resultado
+M Sair | tv expand_more Tela da mesa | Iniciar combate | Dados | Sessão | cast Mostrar imagem | record_voice_over Teste de um NPC | Rolar por Salvia | Encerrar o teste | Rolagens da mesa expand_more | Todos group | image Imagem da galeria | Enviar
+close buttons 1
+ [M taps close]
+    P2 + O mestre encerrou o teste. ¦ Fechar 
+       - Esperando o mestre. O resultado do grupo aparece quando ele encerrar o teste de Percepção. ¦ Abrir a folha ¦ Esperando o mestre. O resultado do grupo aparece quando ele encerrar o teste. ¦ Fechar a folha
+    M + 2 de 3 passaram; precisa de 2. O grupo passou. ¦ Dispensar ¦ Pedir teste em grupo ¦ Teste em grupo encerrado. 
+       - 2 de 3 responderam. O grupo passa se ao menos metade dos convocados passar. ¦ Ilmar ¦ Percepção +1 ¦ 18 Passou ¦ Salvia ¦ Percepção ¦ Não respondeu ¦ Rolar por Salvia ¦ Nerissa ¦ 17 Passou ¦ Veredito do grupo (só o mestre): 2 de 3 passaram; precisa de 2. O grupo passou. Os jogadores veem passou ou falhou só se você mostrar a CD. ¦ Encerrar o teste
+    P1 + O mestre encerrou o teste. ¦ Fechar 
+       - Esperando o mestre. O resultado do grupo aparece quando ele encerrar o teste de Percepção. ¦ Abrir a folha ¦ Esperando o mestre. O resultado do grupo aparece quando ele encerrar o teste. ¦ Fechar a folha
+M Sair | tv expand_more Tela da mesa | Iniciar combate | Dados | Sessão | cast Mostrar imagem | record_voice_over Teste de um NPC | Dispensar | groups Pedir teste em grupo | Rolagens da mesa expand_more | Todos group | image Imagem da galeria | Enviar
+ [closed]

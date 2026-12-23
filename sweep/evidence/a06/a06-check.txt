@@ -1,0 +1,34 @@
+=== check
+{"skill:investigation":"ID","Ler as runas":"ID","Empurrar a estante":"ID","skill:perception":"ID"}
+ [opened]
+    M {"scene":{"n":"A biblioteca","acts":[["Investigação",null,15,null,null],["Ler as runas",null,10,null,null],["Empurrar a estante",null,12,null,null],["Percepção",null,14,null,true]],"rolls":[],"hooks":"HOOKS"}}
+    P1 {"scene":{"n":"A biblioteca","acts":[["Investigação",6,null,1,null],["Ler as runas",6,null,2,null],["Empurrar a estante",-1,null,1,null]],"rolls":[]}}
+    P2 {"scene":{"n":"A biblioteca","acts":[["Investigação",0,null,1,null],["Ler as runas",3,null,2,null],["Empurrar a estante",-1,null,1,null]],"rolls":[]}}
+    P3 {"scene":{"n":"A biblioteca","acts":[["Investigação",0,null,1,null],["Ler as runas",0,null,2,null],["Empurrar a estante",0,null,1,null]],"rolls":[]}}
+    TV {"kind":"SCENE","b":"{\"name\":\"A biblioteca\",\"description\":\"Estantes até o teto.\"}","rolls":[]}
+P1 12 ok {"roll":{"id":"ID","actionId":"ID","characterId":"ID","characterName":"Ilmar","roll":{"diceCount":1,"diceSides":20,"faces":[12],"modifier":6,"total":18,"physical":true},"rolledAt":"2026-12-23T03:17:57.747865650Z","mode":"ROLL_MODE_NORMAL"}}
+again REFUSED failed_precondition: no attempt left at this action; the master may grant one more SCENE_BLOCKED_REASON_ALREADY_ROLLED
+double tap, two keys ["ok {\"roll\":{\"id\":\"ID\",\"action","ok {\"roll\":{\"id\":\"ID\",\"action"]
+same key ["ok {\"roll\":{\"id\":\"ID\",\"action","ok {\"roll\":{\"id\":\"ID\",\"action"]
+21 REFUSED invalid_argument: d20_face must be 1 to 20 
+0 REFUSED invalid_argument: d20_face must be 1 to 20 
+nat 20 str ok {"roll":{"id":"ID","actionId":"ID","characterId":"ID","characterName":"Nerissa","roll":{"diceCount":1,"diceSides":20,"faces":[20],"modifier":-1,"total":19,"physical":true},"rolledAt":"2026-12-23T03:
+hidden REFUSED not_found: action not found  | none REFUSED not_found: action not found 
+ [after]
+    M {"scene":{"n":"A biblioteca","acts":[["Investigação",null,15,null,null],["Ler as runas",null,10,null,null],["Empurrar a estante",null,12,null,null],["Percepção",null,14,null,true]],"rolls":[["P2","20-1=19",true,"NORMAL"],["P2","9+3=12",true,"NORMAL"],["P1","9+6=15",true,"NORMAL"],["P1","9+6=15",true,"NORMAL"],["P1","12+6=18",true,"NORMAL"]],"hooks":"HOOKS"}}
+    P1 {"scene":{"n":"A biblioteca","acts":[["Investigação",6,null,0,null],["Ler as runas",6,null,0,null],["Empurrar a estante",-1,null,1,null]],"rolls":[["P1","9+6=15",null,"NORMAL"],["P1","9+6=15",null,"NORMAL"],["P1","12+6=18",null,"NORMAL"]]}}
+    P2 {"scene":{"n":"A biblioteca","acts":[["Investigação",0,null,1,null],["Ler as runas",3,null,1,null],["Empurrar a estante",-1,null,0,null]],"rolls":[["P2","20-1=19",null,"NORMAL"],["P2","9+3=12",null,"NORMAL"]]}}
+    P3 {"scene":{"n":"A biblioteca","acts":[["Investigação",0,null,1,null],["Ler as runas",0,null,2,null],["Empurrar a estante",0,null,1,null]],"rolls":[]}}
+    TV {"kind":"SCENE","b":"{\"name\":\"A biblioteca\",\"description\":\"Estantes até o teto.\"}","rolls":[]}
+grant ok {"scene":{"pointId":"ID","name":"A biblioteca"
+P1 again ok {"roll":{"id":"ID","action
+ [granted]
+    M {"scene":{"n":"A biblioteca","acts":[["Investigação",null,15,null,null],["Ler as runas",null,10,null,null],["Empurrar a estante",null,12,null,null],["Percepção",null,14,null,true]],"rolls":[["P1","14+6=20",true,"NORMAL"],["P2","20-1=19",true,"NORMAL"],["P2","9+3=12",true,"NORMAL"],["P1","9+6=15",true,"NORMAL"],["P1","9+6=15",true,"NORMAL"],["P1","12+6=18",true,"NORMAL"]],"hooks":"HOOKS"}}
+    P1 {"scene":{"n":"A biblioteca","acts":[["Investigação",6,null,0,null],["Ler as runas",6,null,0,null],["Empurrar a estante",-1,null,1,null]],"rolls":[["P1","14+6=20",null,"NORMAL"],["P1","9+6=15",null,"NORMAL"],["P1","9+6=15",null,"NORMAL"],["P1","12+6=18",null,"NORMAL"]]}}
+after close REFUSED failed_precondition: no scene is open SCENE_BLOCKED_REASON_NO_OPEN_SCENE
+ [closed]
+    M {}
+    P1 {}
+    P2 {}
+    P3 {}
+    TV {"kind":"MAP","b":"\"\"","rolls":[]}

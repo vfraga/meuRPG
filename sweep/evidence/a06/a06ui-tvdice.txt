@@ -1,0 +1,21 @@
+=== tvdice
+ [idle: P1 rolls 8d6]
+    P2 + Som dos dados 
+ [later]
+    P2 + Jogador rolou: 6, 6, 6, 6, 6, 5, 2, 2. 39 Rolagem livre · 8d6. ¦ Jogador rolou ¦ 39 ¦ Rolagem livre · 8d6 ¦ Toque para fechar 
+api {"choice":{"mirror":true,"pin":"TABLE_SCREEN_KIND_IDLE"},"stage":{"kind":"TABLE_SCREEN_KIND_IDLE","idle":{}},"campaignName":"A06 tv dados","sessionNumber":1,"party":["Ilmar","Nerissa","Salvia"],"options":[{"kind":"TABLE_SCREEN_KIND_IDLE","available":true},{"kind":"TABLE_SCREEN_KIND_MAP","unavailable":"TABLE_SCREEN_UNAVAILABLE_NO_MAP"},{"kind":"TABLE_SCREEN_KIND_IMAGE","unavailable":"TABLE_SCREEN_UNAVAILABLE_NO_IMAGE"},{"kind":"TABLE_SCREEN_KIND_SCENE","unavailable":"TABLE_SCREEN_UNAVAILABLE_NO_SCENE"},{"kind":"TABLE_SCREEN_KIND_COMBAT","unavailable":"TABLE_SCREEN_UNAVAILABLE_NO_COMBAT"}],"presence":{"open":true}}
+ [map: P1 rolls d20]
+    TV + Na tela: Salão ¦ Mapa · A06 tv dados · Sessão 1 ¦ Salão ¦ Rolagens da mesa ¦ Jogador rolou ¦ 1d20 · 20 ¦ 20 ¦ Jogador ¦ 8d6 ¦ 39 
+       - Na tela: Sessão 1 ¦ A06 tv dados ¦ Sessão 1 ¦ Nada à mostra ainda ¦ O que o mestre mostrar à mesa aparece aqui. ¦ Na mesa ¦ I ¦ Ilmar ¦ N ¦ Nerissa ¦ S ¦ Salvia
+api [{"who":"Jogador","expression":"1d20","total":20,"faces":[20]},{"who":"Jogador","expression":"8d6","total":39,"faces":[6,6,6,6,6,5,2,2]}]
+ [scene]
+    TV + Na tela: A biblioteca ¦ Cena · A06 tv dados · Sessão 1 ¦ A biblioteca ¦ A cena ¦ Estantes até o teto. 
+       - Na tela: Salão ¦ Mapa · A06 tv dados · Sessão 1 ¦ Salão ¦ Rolagens da mesa ¦ Jogador rolou ¦ 1d20 · 20 ¦ 20 ¦ Jogador ¦ 8d6 ¦ 39
+ [scene: P1 rolls d20]
+ [fight]
+    TV + Na tela: Combate sem mapa ¦ A06 tv dados · Sessão 1 ¦ Combate sem mapa ¦ Ordem ¦ Rodada 1 ¦ I ¦ Ilmar ¦ Vez ¦ N ¦ Nerissa ¦ S ¦ Salvia ¦ Rolagens da mesa ¦ Jogador rolou ¦ 1d20 · 19 ¦ 19 ¦ Jogador ¦ 1d20 ¦ 20 ¦ 8d6 ¦ 39 ¦ Último no combate ¦ O combate começou 
+       - Na tela: A biblioteca ¦ Cena · A06 tv dados · Sessão 1 ¦ A biblioteca ¦ A cena ¦ Estantes até o teto.
+ [fight: P1 rolls d20]
+    TV + 1d20 · 18 ¦ 18 
+       - 1d20 · 19 ¦ 8d6 ¦ 39
+api [{"who":"Jogador","expression":"1d20","total":18,"faces":[18]},{"who":"Jogador","expression":"1d20","total":19,"faces":[19]},{"who":"Jogador","expression":"1d20","total":20,"faces":[20]}]

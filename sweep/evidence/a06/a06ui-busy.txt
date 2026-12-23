@@ -1,0 +1,9 @@
+=== busy
+M lines 45 distinct 40
+P2 lines 45 distinct 40
+P1 lines 40 distinct 40
+server 40
+same order true true true
+M after reload 40 true
+P2 after reload 40 true
+P2 rolls listed 10

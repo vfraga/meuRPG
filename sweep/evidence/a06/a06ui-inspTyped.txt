@@ -1,0 +1,21 @@
+=== inspTyped
+ [the sheet]
+    P1 + Perícia · bônus +6 ¦ 1d20 + 6 ¦ Role no app, ou role o seu dado e digite o número que saiu. ¦ O mestre vê o resultado e diz o que acontece. ¦ Inspiração do mestre ¦ Usar a Inspiração ¦ Vantagem nesta jogada · ela sai da sua ficha ¦ Rolar no app ¦ Digitar o resultado 
+switch [[false,"Usar a Inspiração\nVantagem nesta jogada · ela sai da sua ficha"]]
+switch [[true,"Usar a Inspiração\nVantagem nesta jogada · ela sai da sua ficha"]]
+ [typed]
+    P1 + Digite o resultado do dado ¦ Investigação · Investigação ¦ Role 1d20 para Investigação (+6) ¦ Role o seu dado e digite o número que saiu (1 a 20). ¦ + 6 de bônus ¦ — ¦ O total aparece quando o número for de 1 a 20. ¦ Confirmar 
+       - Perícia · bônus +6 ¦ 1d20 + 6 ¦ Role no app, ou role o seu dado e digite o número que saiu. ¦ O mestre vê o resultado e diz o que acontece. ¦ Digitar o resultado
+switch [[true,"Usar a Inspiração\nVantagem nesta jogada · ela sai da sua ficha"]] [["checkbox","","on"],["text","roll-picker-0",""]]
+ [switch again]
+switch [[false,"Usar a Inspiração\nVantagem nesta jogada · ela sai da sua ficha"]] [["checkbox","","on"],["text","roll-picker-0",""]]
+ [filled]
+    P1 + 13 ¦ 7 + 6 = 13 · dado físico ¦ Total em Investigação ¦ Confirmar 7 
+       - — ¦ O total aparece quando o número for de 1 a 20. ¦ Confirmar
+ [confirmed twice]
+    P1 + Sem mais tentativas ¦ Rolada às 03:26 ¦ 7 + 6 = 13 ¦ Perícia · dado físico ¦ Seu total em Investigação ¦ O mestre vê o resultado. ¦ Voltar à cena 
+       - 1 tentativa ¦ +6 ¦ Rolar ¦ Digite o resultado do dado ¦ Investigação · Investigação ¦ Inspiração do mestre ¦ Usar a Inspiração ¦ Vantagem nesta jogada · ela sai da sua ficha ¦ Role 1d20 para Investigação (+6) ¦ Role o seu dado e digite o número que saiu (1 a 20). ¦ + 6 de bônus ¦ 7 + 6 = 13 · dado físico ¦ Total em Investigação ¦ Confirmar 7 ¦ Rolar no app
+API {}
+ [end]
+    M {"scene":{"n":"A biblioteca","acts":[["Investigação",null,12,null,null]],"rolls":[["P1","7+6=13",true,"NORMAL"]],"hooks":"HOOKS"},"insp":{"h":["Ilmar"]}}
+    P1 {"scene":{"n":"A biblioteca","acts":[["Investigação",6,null,0,null]],"rolls":[["P1","7+6=13",null,"NORMAL"]]},"insp":{"h":["Ilmar"]}}

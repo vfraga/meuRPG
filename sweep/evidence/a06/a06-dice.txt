@@ -1,0 +1,16 @@
+=== dice
+3d6+2 ok {"roll":{"id":"ID","rollerName":"Jogador","sides":6,"count":3,"modifier":2,"dice":[{"face":4},{"face":5},{"face":3}],"total":14,"formula":"3d6 + 2","logText":"Rolagem livre · Jogador: 3d6 + 2 = 14 (4, 5, 3)","createdAt":"2026-12-23T03:17:56.776337505Z"}}
+["ok {\"roll\":{\"id\":\"ID\",\"roller","ok {\"roll\":{\"id\":\"ID\",\"roller","ok {\"roll\":{\"id\":\"ID\",\"roller"]
+{"sides":7,"count":1} REFUSED invalid_argument: sides must be 4, 6, 8, 10, 12, 20 or 100 
+{"sides":6,"count":21} REFUSED invalid_argument: count must be 1 to 20 
+{"sides":6,"count":0} REFUSED invalid_argument: count must be 1 to 20 
+{"sides":6,"count":1,"modifier":21} REFUSED invalid_argument: modifier must be -20 to +20 
+{"sides":6,"count":1,"mode":"FREE_ROLL_MODE_ADVANTAGE"} REFUSED invalid_argument: advantage and disadvantage are for a single d20 only 
+ [dice]
+    M {}
+    P1 {}
+    P2 {}
+    P3 {}
+    TV {"kind":"IDLE","b":"\"\"","rolls":[]}
+same key [1,1]
+in a row 30 ok {"roll":{"id":"ID","rollerName":"Jogador","sides":4,"count":1,"dice":[{"face":2}],"total":2,"formula":"1d4","logText":"Rolagem

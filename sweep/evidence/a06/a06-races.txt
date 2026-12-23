@@ -1,0 +1,45 @@
+=== races
+two devices roll the last try ["ok {\"roll\":{\"id\":\"c9e2e3fa-046a-4752-95ce-9","REFUSED failed_precondition: no attempt left at this action; the master may grant one more SCENE_BLOCKED_REASON_ALREADY_ROLLED"]
+ [two devices roll the last try]
+    M {"scene":{"n":"A biblioteca","acts":[["Investigação",null,10,null,null],["Arcanismo",null,10,null,null]],"rolls":[["P1","7+6=13",true,"NORMAL"]],"hooks":"HOOKS"}}
+    P1 {"scene":{"n":"A biblioteca","acts":[["Investigação",6,null,0,null],["Arcanismo",6,null,1,null]],"rolls":[["P1","7+6=13",null,"NORMAL"]]}}
+    P2 {"scene":{"n":"A biblioteca","acts":[["Investigação",0,null,1,null],["Arcanismo",3,null,1,null]],"rolls":[]}}
+two more tries at once ["ok {\"scene\":{\"pointId\":\"837d57e4-1b87-4a7c-","ok {\"scene\":{\"pointId\":\"837d57e4-1b87-4a7c-"]
+ [two more tries at once]
+    M {"scene":{"n":"A biblioteca","acts":[["Investigação",null,10,null,null],["Arcanismo",null,10,null,null]],"rolls":[["P1","7+6=13",true,"NORMAL"]],"hooks":"HOOKS"}}
+    P1 {"scene":{"n":"A biblioteca","acts":[["Investigação",6,null,2,null],["Arcanismo",6,null,1,null]],"rolls":[["P1","7+6=13",null,"NORMAL"]]}}
+    P2 {"scene":{"n":"A biblioteca","acts":[["Investigação",0,null,1,null],["Arcanismo",3,null,1,null]],"rolls":[]}}
+hidden while P2 rolls it ["ok {\"action\":{\"id\":\"590b618c-13b3-494c-a018","ok {\"roll\":{\"id\":\"230e73ec-6185-4b93-8ae4-e"]
+ [hidden while P2 rolls it]
+    M {"scene":{"n":"A biblioteca","acts":[["Investigação",null,10,null,null],["Arcanismo",null,10,null,true]],"rolls":[["P2","12+3=15",true,"NORMAL"],["P1","7+6=13",true,"NORMAL"]],"hooks":"HOOKS"}}
+    P1 {"scene":{"n":"A biblioteca","acts":[["Investigação",6,null,2,null]],"rolls":[["P1","7+6=13",null,"NORMAL"]]}}
+    P2 {"scene":{"n":"A biblioteca","acts":[["Investigação",0,null,1,null]],"rolls":[]}}
+answered while the master rolls for him ["REFUSED failed_precondition: the character answered already CONTEST_BLOCKED_REASON_ALREADY_ANSWERED","ok {\"groupCheck\":{\"id\":\"9b0be4af-ee9b-437c-"]
+ [answered while the master rolls for him]
+    M {"scene":{"n":"A biblioteca","acts":[["Investigação",null,10,null,null],["Arcanismo",null,10,null,true]],"rolls":[["P2","12+3=15",true,"NORMAL"],["P1","7+6=13",true,"NORMAL"]],"hooks":"HOOKS"},"group":{"sk":"Furtividade","open":true,"dc":10,"m":[["P3",null,null,"?"],["P1",true,"2+2=4",false],["P2",null,null,"?"]],"n":"0/2","verdict":false}}
+    P1 {"scene":{"n":"A biblioteca","acts":[["Investigação",6,null,2,null]],"rolls":[["P1","7+6=13",null,"NORMAL"]]},"group":{"sk":"Furtividade","open":true,"m":[["P1",true,"2+2=4","?"]],"n":"0/-","verdict":"?"}}
+    P2 {"scene":{"n":"A biblioteca","acts":[["Investigação",0,null,1,null]],"rolls":[]},"group":{"sk":"Furtividade","open":true,"m":[["P2",null,null,"?"]],"n":"0/-","verdict":"?","me":true}}
+closed while P2 answers ["ok {\"groupCheck\":{\"id\":\"9b0be4af-ee9b-437c-","REFUSED failed_precondition: the group check is closed CONTEST_BLOCKED_REASON_GROUP_CHECK_CLOSED"]
+ [closed while P2 answers]
+    M {"scene":{"n":"A biblioteca","acts":[["Investigação",null,10,null,null],["Arcanismo",null,10,null,true]],"rolls":[["P2","12+3=15",true,"NORMAL"],["P1","7+6=13",true,"NORMAL"]],"hooks":"HOOKS"},"group":{"sk":"Furtividade","dc":10,"m":[["P3",null,null,"?"],["P1",true,"2+2=4",false],["P2",null,null,"?"]],"n":"0/2","verdict":false}}
+    P1 {"scene":{"n":"A biblioteca","acts":[["Investigação",6,null,2,null]],"rolls":[["P1","7+6=13",null,"NORMAL"]]},"group":{"sk":"Furtividade","m":[["P1",true,"2+2=4","?"]],"n":"0/-","verdict":"?"}}
+    P2 {"scene":{"n":"A biblioteca","acts":[["Investigação",0,null,1,null]],"rolls":[]},"group":{"sk":"Furtividade","m":[["P2",null,null,"?"]],"n":"0/-","verdict":"?"}}
+two group checks asked at once ["REFUSED failed_precondition: a group check is open already CONTEST_BLOCKED_REASON_GROUP_CHECK_OPEN","ok {\"groupCheck\":{\"id\":\"4fb2cd77-6e9a-412d-"]
+ [two group checks asked at once]
+    M {"scene":{"n":"A biblioteca","acts":[["Investigação",null,10,null,null],["Arcanismo",null,10,null,true]],"rolls":[["P2","12+3=15",true,"NORMAL"],["P1","7+6=13",true,"NORMAL"]],"hooks":"HOOKS"},"group":{"sk":"Natureza","open":true,"dc":12,"m":[["P3",null,null,"?"],["P1",null,null,"?"],["P2",null,null,"?"]],"n":"0/2","verdict":false}}
+    P1 {"scene":{"n":"A biblioteca","acts":[["Investigação",6,null,2,null]],"rolls":[["P1","7+6=13",null,"NORMAL"]]},"group":{"sk":"Natureza","open":true,"m":[["P1",null,null,"?"]],"n":"0/-","verdict":"?","me":true}}
+    P2 {"scene":{"n":"A biblioteca","acts":[["Investigação",0,null,1,null]],"rolls":[]},"group":{"sk":"Natureza","open":true,"m":[["P2",null,null,"?"]],"n":"0/-","verdict":"?","me":true}}
+scene closed while P2 rolls ["ok {}","REFUSED failed_precondition: no scene is open SCENE_BLOCKED_REASON_NO_OPEN_SCENE"]
+ [scene closed while P2 rolls]
+    M {"group":{"sk":"Natureza","open":true,"dc":12,"m":[["P3",null,null,"?"],["P1",null,null,"?"],["P2",null,null,"?"]],"n":"0/2","verdict":false}}
+    P1 {"group":{"sk":"Natureza","open":true,"m":[["P1",null,null,"?"]],"n":"0/-","verdict":"?","me":true}}
+    P2 {"group":{"sk":"Natureza","open":true,"m":[["P2",null,null,"?"]],"n":"0/-","verdict":"?","me":true}}
+session ended while P1 speaks ["ok {\"gameSession\":{\"id\":\"bb8707b2-4fb7-4336","ok {\"roll\":{\"id\":\"d0353ee6-72aa-47d3-847c-4"]
+ [session ended while P1 speaks]
+THROW Error: M Play/GetLiveSession 400 failed_precondition: the campaign has no open game session GAME_SESSION_BLOCKED_REASON_NO_OPEN_SESSION {"campaignId":"ID"}
+    at User.do (file:///home/user/meuRPG/sweep/scripts/lib.mjs:39:85)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async look (file:///home/user/meuRPG/sweep/scripts/a06.mjs:21:15)
+    at async same (file:///home/user/meuRPG/sweep/scripts/a06.mjs:52:314)
+    at async Object.races (file:///home/user/meuRPG/sweep/scripts/a06.mjs:52:1659)
+    at async file:///home/user/meuRPG/sweep/scripts/a06.mjs:54:122

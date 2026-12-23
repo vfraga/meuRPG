@@ -1,0 +1,20 @@
+=== tv
+ [Barão on stage]
+    TV + Em cena ¦ B ¦ Barão 
+    P1 + Barão ¦ (ver maior) ¦ Barão entrou na cena. 
+    P2 + Barão ¦ (ver maior) ¦ Barão entrou na cena. 
+ [hidden one on stage]
+ [P1 rolls 8d6]
+    P1 + Som dos dados 
+    P2 + Som dos dados 
+ [secret]
+    P1 + Jogador rolou: 4, 4, 4, 3, 1, 5, 2, 5. 28 Rolagem livre · 8d6. ¦ Jogador rolou ¦ 28 ¦ Rolagem livre · 8d6 ¦ Toque para fechar 
+    P2 + Jogador rolou: 4, 4, 4, 3, 1, 5, 2, 5. 28 Rolagem livre · 8d6. ¦ Jogador rolou ¦ 28 ¦ Rolagem livre · 8d6 ¦ Toque para fechar 
+ [P2 rolls the check]
+    P2 + Sem mais tentativas ¦ Rolada às 03:24 ¦ 14 
+       - 1 tentativa ¦ +0 ¦ Rolar
+ [group check asked]
+ [group passed]
+    P1 + Teste em grupo: Furtividade. Passou. O grupo passou. ¦ Dispensar ¦ Teste em grupo ¦ Furtividade ¦ 2 ¦ Resultado ¦ 12 ¦ 14 ¦ 1d20 (12) + 2 · dado físico ¦ Seu total: 14. 1d20 (12) + 2 · dado físico. ¦ Passou ¦ O grupo passou. ¦ Fechar 
+    P2 + Teste em grupo: Furtividade. Passou. O grupo passou. ¦ Dispensar ¦ Teste em grupo ¦ Furtividade ¦ Rolar ¦ 2 ¦ Resultado ¦ 12 ¦ 1d20 (12) + 2 · dado físico ¦ Seu total: 14. 1d20 (12) + 2 · dado físico. ¦ Passou ¦ O grupo passou. ¦ Fechar 
+ [fight, hidden goblin]
