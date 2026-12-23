@@ -5,6 +5,7 @@ import (
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -55,7 +56,7 @@ func (s *Service) holdSpellAttack(
 	spec := rollSpec{
 		Kind: heldSpellAttack, Key: key, Window: c.replay != nil, Request: req, Roller: heldRoller{CampaignID: m.CampaignID, CharacterID: caster.CharacterID, UserID: m.UserID},
 		In: in, Modifier: sp.ToHit, Lucky: modes.traits.Lucky, MayAsk: true, // a halfling: a d20 of 1 may be rolled again
-		Floor: floorFor(modes.traits, rules.RollAppliesAttack, false),
+		Floor: floors.For(modes.traits, rules.RollAppliesAttack, false),
 	}
 	// Stroke of Luck (held_stroke.go): the rogue of the 20th level is asked about a spell attack that missed.
 	blind := len(effectDiceFor(modes.in.states, caster.ID, rules.RollAppliesAttack)) > 0

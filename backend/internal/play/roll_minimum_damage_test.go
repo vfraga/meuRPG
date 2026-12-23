@@ -8,6 +8,7 @@ import (
 	charactersv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/characters/v1"
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 )
 
 // The table's roll_minimum on the damage dice (#757, damage_floor.go): a die of damage that shows less than the minimum
@@ -534,7 +535,7 @@ func TestHellishRebukeFireCountsTheMinimum(t *testing.T) {
 			if err := a.h.pool.QueryRow(t.Context(), `SELECT counted_dice, faces FROM pending_damages WHERE attack_key = $1`, spellHellishRebuke).Scan(&raw, &faces); err != nil {
 				t.Fatalf("read the fire's pending damage: %v", err)
 			}
-			got := readCountedDice(raw)
+			got := floors.ReadDice(raw)
 			if len(faces) != 3 || faces[0] != 2 || faces[1] != 9 || faces[2] != 1 {
 				t.Errorf("faces = %v, want 2, 9, 1 as they came up", faces)
 			}

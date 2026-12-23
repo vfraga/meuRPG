@@ -17,6 +17,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/dice"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/against"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
@@ -441,7 +442,7 @@ func (s *Service) spellAttackD20(ctx context.Context, c *combatTx, sp link.Spell
 	}
 	// This roll waits for nobody (MayAsk is false): the gate rolls the d20 and settles it.
 	r.step, err = s.heldGate(ctx, combatGate(c), rollSpec{
-		Kind: heldSpellAttack, In: in, Modifier: sp.ToHit, Mode: r.choice.Mode, Floor: floorFor(modes.traits, rules.RollAppliesAttack, false),
+		Kind: heldSpellAttack, In: in, Modifier: sp.ToHit, Mode: r.choice.Mode, Floor: floors.For(modes.traits, rules.RollAppliesAttack, false),
 	})
 	return r, err
 }

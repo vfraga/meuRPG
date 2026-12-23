@@ -38,10 +38,15 @@ func (b *hitBook) keep(w playdb.ReactionWindow) {
 	b.closed[*w.PendingDamageID] = windowTriggerOf(w).hitTerms
 }
 
-// hitEffectOf is the effect the attack of the key leaves on a creature it hits, if any.
+// hitEffectOf is the effect the attack of the key leaves on a creature it hits, if any. One that adds damage to the
+// caster's weapon hits is not one: the cast puts it on the caster (lasting_effects_hit.go).
 func hitEffectOf(content *rules.Content, key string) (*rules.EffectDef, bool) {
 	def, ok := content.CombatSpellEffect(key)
-	return def, ok && def.Applies == "hit"
+	if !ok || def.Applies != "hit" {
+		return nil, false
+	}
+	_, onCaster := hitModifierOf(def.Modifiers)
+	return def, !onCaster
 }
 
 // answerHit settles a hit a reaction was used against: stopped, or going on.
@@ -104,7 +109,9 @@ func reportHitEffects(c *combatTx, key string, made *actionEvent) {
 		if !ok {
 			continue
 		}
-		made.Hits[i].Lasting, made.Hits[i].NoEffectWhy = r.Hits[0].Lasting, r.Hits[0].NoEffectWhy
+		h, got := &made.Hits[i], r.Hits[0]
+		h.Lasting, h.NoEffectWhy = got.Lasting, got.NoEffectWhy
+		h.Restore, h.DeathBefore, h.Claims = got.Restore, got.DeathBefore, got.Claims // its temporary hit points, for the undo
 		if r.Lasting == nil {
 			continue
 		}

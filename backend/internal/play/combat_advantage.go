@@ -460,7 +460,7 @@ func d20Proto(ev actionEvent) *playv1.DiceRoll {
 	roll := diceRoll(clamp32(len(ev.d20Faces()), 1, 2), 20, ev.d20Faces(), ev.Modifier, ev.Total, ev.Physical)
 	roll.CountedIndex = ev.Counted
 	roll.Rerolled = strokeRerolls(ev.Lucky, ev.Stroke)
-	return ev.mark(roll)
+	return ev.Mark(roll)
 }
 
 // turnModes is what GetTurnOptions needs to write the mode of each attack against

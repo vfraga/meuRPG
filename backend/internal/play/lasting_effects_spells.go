@@ -53,7 +53,7 @@ func (s *Service) applyLastingSpell(
 	if !ok || len(targs) == 0 || len(made.Hits) != len(targs) {
 		return nil
 	}
-	if def.Applies == "hit" && len(sp.Damages) > 0 { // the hits put it where they stand (attack_hit_effect.go)
+	if _, onHit := hitEffectOf(content, sp.Key); onHit && len(sp.Damages) > 0 { // the hits put it where they stand (attack_hit_effect.go)
 		reportHitEffects(c, sp.Key, made)
 		return nil
 	}

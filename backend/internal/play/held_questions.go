@@ -12,6 +12,7 @@ import (
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 )
 
@@ -236,7 +237,7 @@ func heldD20Of(h heldRoll) *playv1.DiceRoll {
 		roll = diceRoll(pairDice, d20Sides, faces32(h.Faces), modifier, total, h.Physical)
 		roll.CountedIndex = clamp32(h.Counted, 0, 1)
 	}
-	markTreated(roll, modifier, total, h.CountedBy)
-	roll.Rerolled = rerolledOf(h).proto()
+	floors.MarkTreated(roll, modifier, total, h.CountedBy)
+	roll.Rerolled = rerolledOf(h).Proto()
 	return roll
 }

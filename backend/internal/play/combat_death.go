@@ -15,6 +15,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/deathsave"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -202,7 +203,7 @@ func (s *Service) deathSaveWrite(ctx context.Context, c *combatTx, call deathSav
 	gate, err := s.heldGate(ctx, s.inspirationGate(c), rollSpec{
 		Kind: heldDeathSave, Key: call.key, Request: call.msg, Roller: attackRoller(call.m, who, c.enc.Round), In: call.in,
 		Mode: mode, Lucky: sheet.Traits.Lucky, MayAsk: playedBy(who, call.m),
-		Save: &saveRule{Death: true}, Floor: floorFor(sheet.Traits, rules.RollAppliesSave, false),
+		Save: &saveRule{Death: true}, Floor: floors.For(sheet.Traits, rules.RollAppliesSave, false),
 	})
 	if err != nil {
 		return nil, err
@@ -328,7 +329,7 @@ func deathRoll(ev actionEvent) *playv1.DiceRoll {
 	roll := diceRoll(clamp32(len(faces), 1, 2), 20, faces, ev.Modifier, total, ev.Physical)
 	roll.CountedIndex = ev.Counted
 	roll.Rerolled = ev.rerolls()
-	return ev.mark(roll)
+	return ev.Mark(roll)
 }
 
 // deathSaveProto builds the DeathSave an event tells. "Dying" is the master's:

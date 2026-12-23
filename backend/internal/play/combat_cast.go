@@ -962,6 +962,7 @@ func (f *castFlow) bringSummons(ctx context.Context) error {
 func (f *castFlow) affect(ctx context.Context) error {
 	f.c.castID = f.out.made.CastID
 	f.c.hits.terms = hitTerms{SlotAbove: clamp32(f.slotLevel-f.sp.Level, 0, 9), CasterDC: clamp32(f.sp.CasterDC, 0, 40)}
+	defer func() { f.c.hits.terms = hitTerms{} }()
 	f.hidden = f.caster.Hidden
 	if f.sp.HP != nil {
 		return f.affectHitPoints(ctx)

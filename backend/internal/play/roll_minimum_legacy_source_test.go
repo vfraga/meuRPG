@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 )
 
@@ -33,13 +34,13 @@ func TestStoredCountedRollsWithoutASourceNameReliableTalent(t *testing.T) {
 	riderNumbersProto(&save, &rider, false)
 	checks := map[string]string{
 		"contest side":     contest.proto(true).GetTreatedAsSource(),
-		"attack or save":   ev.mark(&playv1.DiceRoll{}).GetTreatedAsSource(),
+		"attack or save":   ev.Mark(&playv1.DiceRoll{}).GetTreatedAsSource(),
 		"hit rider":        save.GetTreatedAsSource(),
 		"channel divinity": channelProto(&channel, readsAllEntries).GetTurns()[0].GetTreatedAsSource(),
 	}
 	for what, got := range checks {
-		if got != reliableTalentSource {
-			t.Errorf("%s names %q as the source of a stored counted_as with no counted_by, want %q", what, got, reliableTalentSource)
+		if got != floors.ReliableTalentSource {
+			t.Errorf("%s names %q as the source of a stored counted_as with no counted_by, want %q", what, got, floors.ReliableTalentSource)
 		}
 	}
 }

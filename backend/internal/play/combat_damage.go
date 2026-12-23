@@ -18,6 +18,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/dice"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/play/damagesteps"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
@@ -614,7 +615,7 @@ func (f *damageFlow) keepRoll(ctx context.Context, g playdb.PendingDamage, tgt p
 	}
 	if _, err := c.q.SetPendingDamageRolled(ctx, playdb.SetPendingDamageRolledParams{
 		ID: g.ID, Status: status, Faces: f.faces, Physical: f.roll.Physical, Amount: &amount, ResolvedAt: resolvedAt(status, c),
-		RollTotal: &f.rolledTotal, CountedDice: countedColumn(f.counted),
+		RollTotal: &f.rolledTotal, CountedDice: floors.Column(f.counted),
 	}); err != nil {
 		return fmt.Errorf("save the damage roll: %w", err)
 	}

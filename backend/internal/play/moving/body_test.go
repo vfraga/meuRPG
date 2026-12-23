@@ -105,3 +105,11 @@ func TestOnlyACreatureWithBothSpeedsThatDoesNotHoverMayChoose(t *testing.T) {
 		}
 	}
 }
+
+func TestASpeedTakenAwayStopsAtZero(t *testing.T) {
+	t.Parallel()
+	body := Body{WalkFt: 5, SpeedAddFt: -10, Dashed: true}
+	if got := body.At(body.WalkFt); got != 0 {
+		t.Errorf("At = %d, want 0", got)
+	}
+}

@@ -652,7 +652,12 @@ func (s *Service) releaseOne(ctx context.Context, c *combatTx, p playdb.PendingD
 	if err != nil || cur.Status != pendingAwaitingReaction {
 		return false, nil //nolint:nilerr // a hit that cannot be read, or that moved on already, is left alone
 	}
-	return true, s.hitGoesOn(ctx, c, cur, c.hits.closed[p.ID])
+	rows, lines := len(c.endedEffects), len(c.endedLines)
+	err = s.hitGoesOn(ctx, c, cur, c.hits.closed[p.ID])
+	if c.kind != eventReactionDeclined { // only its undo takes the landed effect away: another keeps no row it replaced
+		c.endedEffects, c.endedLines = c.endedEffects[:rows], c.endedLines[:lines]
+	}
+	return true, err
 }
 
 // errWindowDenied is the refusal for a window the caller may not answer, the same

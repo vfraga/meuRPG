@@ -138,6 +138,7 @@ func TestTableSpellEffectRefusals(t *testing.T) {
 		{"nine conditions", func(ts *TableSpell) { ts.Effect.Conditions = conds }, ".effect.conditions"},
 		{"nine modifiers", mods(many(9)...), ".effect.modifiers"},
 		{"a bad modifier value", mods(EffectModifier{Kind: ModifierRollBonus, Value: 0, AppliesTo: []string{"attack"}}), ".effect.modifiers[0].value"},
+		{"a speed taken away", mods(EffectModifier{Kind: ModifierSpeedAdd, Value: -10}), ".effect.modifiers[0].value"},
 		{"a bad modifier, second", mods(EffectModifier{Kind: ModifierTempHP, Value: 1}, EffectModifier{Kind: ModifierTempHP}), ".effect.modifiers[1].value"},
 		{"an unknown modifier kind", mods(EffectModifier{Kind: "fly"}), ".effect.modifiers[0].kind"},
 		{"an unknown damage type", mods(EffectModifier{Kind: ModifierResistance, DamageTypes: []string{"damage-type:boredom"}}), ".effect.modifiers[0].damage_types"},

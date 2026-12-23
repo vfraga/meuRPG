@@ -12,6 +12,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -417,14 +418,14 @@ func (h *hintTryTx) record(ctx context.Context, plan hintTryPlan, step gateResul
 // disadvantage, with the one that counts marked, and the die Lucky rolled again.
 func hintRollProto(t playdb.PuzzleHintTry) *playv1.DiceRoll {
 	if t.D20B == 0 {
-		out := treatedRoll(t.D20, t.Modifier, t.Total, t.Physical, t.CountedBy)
-		out.Rerolled = hintLucky(t).proto()
+		out := floors.TreatedRoll(t.D20, t.Modifier, t.Total, t.Physical, t.CountedBy)
+		out.Rerolled = hintLucky(t).Proto()
 		return out
 	}
 	out := diceRoll(2, 20, pairOf(t.D20, t.D20B, t.Counted), t.Modifier, t.Total, t.Physical)
 	out.CountedIndex = t.Counted
-	out.Rerolled = hintLucky(t).proto()
-	return markTreated(out, t.Modifier, t.Total, t.CountedBy)
+	out.Rerolled = hintLucky(t).Proto()
+	return floors.MarkTreated(out, t.Modifier, t.Total, t.CountedBy)
 }
 
 // hintFaces are the try's d20 in the order rolled: the pair, or the one.

@@ -22,6 +22,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/damagesteps"
 	"github.com/PuraFome/meuRPG/backend/internal/play/deathsave"
 	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -1538,7 +1539,7 @@ func (e *logEntry) attackDice(out *playv1.CombatLogEntry, v combatViewer, actor 
 		out.AttackRoll = diceRoll(2, 20, pairOf(e.ev.D20, e.ev.D20B, e.ev.Counted), e.ev.Modifier, e.ev.Total, e.ev.Physical)
 		out.AttackRoll.CountedIndex = e.ev.Counted
 	}
-	e.ev.mark(out.AttackRoll)
+	e.ev.Mark(out.AttackRoll)
 	out.ModeChange = e.modeChange(e.ev, e.ev.ByMaster)
 	out.FavorTextPt = favorLine(e.ev, v, actor)
 	out.Reason = e.rolls.reasonOf(e.ev)
@@ -1808,7 +1809,7 @@ func (d *damageLog) view(v combatViewer, caster, target playdb.Combatant) *playv
 	r := d.roll
 	if v.master || v.owns(caster) { // the caster's dice, as for an attack's damage
 		out.Roll = diceRoll(r.DiceCount, r.DiceSides, r.Faces, r.Modifier, r.Total, r.Physical)
-		out.Roll.CountedDice = countedProto(r.CountedDice) // with the faces: the roller's and the master's
+		out.Roll.CountedDice = floors.DiceProto(r.CountedDice) // with the faces: the roller's and the master's
 	}
 	if d.applied != nil { // the master's apply of a character's damage
 		d.viewApplied(out, v, target)
@@ -1888,7 +1889,7 @@ func (e *logEntry) damage(dice, master, targetsOwn, showDC bool, out *playv1.Com
 	if dice {
 		d.ExtraDiceCount, d.ExtraDiceNamePt = e.dmg.ExtraDice, extraDiceName(e.dmg.ExtraDice, e.dmg.SavageDice)
 		d.Roll = diceRoll(e.dmg.DiceCount, e.dmg.DiceSides, e.dmg.Faces, e.dmg.Modifier, e.dmg.Amount, e.dmg.Physical)
-		d.Roll.CountedDice = countedProto(e.dmg.CountedDice)
+		d.Roll.CountedDice = floors.DiceProto(e.dmg.CountedDice)
 	}
 	if e.applied != nil { // the master's apply of a character's damage
 		e.damageApplied(d, master, targetsOwn, showDC)

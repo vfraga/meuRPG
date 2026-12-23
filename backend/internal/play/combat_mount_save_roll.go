@@ -159,7 +159,7 @@ func mountSaveResultOf(ev actionEvent) *playv1.MountSaveResult {
 			faces = []int32{ev.D20B, ev.D20}
 		}
 	}
-	out.Save = ev.mark(diceRoll(clamp32(len(faces), 1, 2), 20, faces, re.SaveBonus, ev.Total, ev.Physical))
+	out.Save = ev.Mark(diceRoll(clamp32(len(faces), 1, 2), 20, faces, re.SaveBonus, ev.Total, ev.Physical))
 	out.Save.Rerolled = ev.rerolls()
 	out.BonusDice = bonusDiceOf(ev)
 	return out

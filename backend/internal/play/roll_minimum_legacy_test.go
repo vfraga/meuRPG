@@ -6,6 +6,7 @@ import (
 	"time"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 )
 
@@ -26,7 +27,7 @@ func TestALegacyStoredSceneRollNamesReliableTalent(t *testing.T) {
 		t.Fatalf("Unmarshal() error = %v", err)
 	}
 	out := sceneRollToProto("id", "c", "Toren", time.Time{}, ev, true)
-	wantLegacyTreated(t, "the scene roll", out.GetRoll(), 10, reliableTalentSource)
+	wantLegacyTreated(t, "the scene roll", out.GetRoll(), 10, floors.ReliableTalentSource)
 	if err := json.Unmarshal([]byte(`{"d20":13,"modifier":4,"total":17}`), &ev); err != nil {
 		t.Fatalf("Unmarshal() error = %v", err)
 	}
@@ -38,9 +39,9 @@ func TestALegacyStoredSceneRollNamesReliableTalent(t *testing.T) {
 func TestALegacyStoredHintTryNamesReliableTalent(t *testing.T) {
 	t.Parallel()
 	single := hintRollProto(playdb.PuzzleHintTry{D20: 3, Modifier: 4, Total: 14})
-	wantLegacyTreated(t, "the hint roll", single, 10, reliableTalentSource)
+	wantLegacyTreated(t, "the hint roll", single, 10, floors.ReliableTalentSource)
 	pair := hintRollProto(playdb.PuzzleHintTry{D20: 3, D20B: 6, Counted: 1, Modifier: 4, Total: 14})
-	wantLegacyTreated(t, "the hint pair", pair, 10, reliableTalentSource)
+	wantLegacyTreated(t, "the hint pair", pair, 10, floors.ReliableTalentSource)
 }
 
 func TestALegacyStoredPairSearchNamesReliableTalent(t *testing.T) {
@@ -50,7 +51,7 @@ func TestALegacyStoredPairSearchNamesReliableTalent(t *testing.T) {
 		t.Fatalf("Unmarshal() error = %v", err)
 	}
 	out := trapSearchAnswer(&trapSearch{ev: ev})
-	wantLegacyTreated(t, "the pair with no counted_by", out.GetRoll(), 10, reliableTalentSource)
+	wantLegacyTreated(t, "the pair with no counted_by", out.GetRoll(), 10, floors.ReliableTalentSource)
 }
 
 // A search stored with reliable_talent and a roll mode replays the source through floor(), not through floor_by.
@@ -61,5 +62,5 @@ func TestAStoredReliableTalentPairSearchReplaysTreatedAs(t *testing.T) {
 		t.Fatalf("Unmarshal() error = %v", err)
 	}
 	out := trapSearchAnswer(&trapSearch{ev: ev})
-	wantLegacyTreated(t, "the pair", out.GetRoll(), 10, reliableTalentSource)
+	wantLegacyTreated(t, "the pair", out.GetRoll(), 10, floors.ReliableTalentSource)
 }

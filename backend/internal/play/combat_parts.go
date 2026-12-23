@@ -18,6 +18,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/dice"
 	"github.com/PuraFome/meuRPG/backend/internal/play/damagesteps"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -649,7 +650,7 @@ func partRollProto(r partRoll, damageTypePT func(string) string) *playv1.DamageP
 	for _, rr := range r.Rerolled {
 		pr.Rerolled = append(pr.Rerolled, &playv1.Reroll{Index: rr.Index, From: rr.From, To: rr.To, SourceKey: rr.SourceKey})
 	}
-	pr.CountedDice = countedProto(r.CountedDice)
+	pr.CountedDice = floors.DiceProto(r.CountedDice)
 	_ = damageTypePT
 	return pr
 }

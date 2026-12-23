@@ -16,6 +16,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/rpcerr"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/tablerules"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
@@ -601,7 +602,7 @@ func (f *attackFlow) holdForWindow(ctx context.Context) (bool, error) {
 	f.spec = rollSpec{
 		Kind: heldWeaponAttack, Key: f.call.key, Window: f.c.replay != nil, Roller: attackRoller(f.m, f.attacker, f.c.enc.Round),
 		Lucky:  f.sheet.Traits.Lucky, // a halfling: a d20 of 1 may be rolled again (combat_lucky.go)
-		Floor:  floorFor(f.sheet.Traits, rules.RollAppliesAttack, false),
+		Floor:  floors.For(f.sheet.Traits, rules.RollAppliesAttack, false),
 		MayAsk: true,
 	}
 	if err := f.s.heldBlocked(ctx, combatGate(f.c), f.spec); err != nil {

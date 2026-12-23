@@ -606,14 +606,3 @@ func TestAHintTryKeepsTheLuckyReroll(t *testing.T) {
 		t.Error("a try without Lucky: want the typed 7 to match and nothing rolled again")
 	}
 }
-
-// The text log lines add "Sortudo: 1 → 14." for the d20 Lucky rolled again, and nothing otherwise.
-func TestLuckyNote(t *testing.T) {
-	t.Parallel()
-	if got := luckyNote(&luckyReroll{Index: 0, From: 1, To: 14}); got != " Sortudo: 1 → 14." {
-		t.Errorf("luckyNote = %q, want %q", got, " Sortudo: 1 → 14.")
-	}
-	if got := luckyNote(nil); got != "" {
-		t.Errorf("luckyNote(nil) = %q, want empty", got)
-	}
-}

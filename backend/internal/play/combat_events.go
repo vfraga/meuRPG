@@ -11,6 +11,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/damagesteps"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/wall"
@@ -120,7 +121,7 @@ type saveRoll struct {
 	// Extra are the dice effects added to the roll (Bênção, Perdição).
 	Extra []effectDie `json:"extra,omitempty"`
 	// Lucky is the d20 the app rolled again for a halfling player's character after it showed a 1
-	// (autoLucky, combat_lucky.go): D20, D20B and Counted are the dice after it. Nil when none was.
+	// (lucky.Auto): D20, D20B and Counted are the dice after it. Nil when none was.
 	Lucky *luckyReroll `json:"lucky,omitempty"`
 	// Unknown says the target is a basic-sheet NPC with no saving throw bonus:
 	// the roll is d20 + 0 and the master may overrule it.
@@ -1094,7 +1095,7 @@ type creatureActionEvent struct {
 // floor is the floor the check was rolled with.
 func (ev actionEvent) floor() rollFloor {
 	if ev.Floor == 0 && ev.ReliableTalent {
-		return rollFloor{Value: rules.ReliableTalentFloor, Source: reliableTalentSource}
+		return rollFloor{Value: rules.ReliableTalentFloor, Source: floors.ReliableTalentSource}
 	}
 	return rollFloor{Value: int(ev.Floor), Source: ev.FloorBy}
 }

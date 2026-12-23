@@ -25,7 +25,7 @@ The screen shows the hint from `PendingDamage.critical_rule` ("role os dados dua
 The browser does no arithmetic (`core/combat/critical.ts` writes the hint).
 The attack's rule goes in the event (`critical_max_rule`), so a repeat's response says the same as the first.
 
-A trap's critical attack (`resolveTrap`, rolled by the server at once) follows the same rule: it comes from the combat's rules or from the trigger's transaction outside it, and the maximum goes in `critical_max`, already added to the `DiceRoll`'s `roll_total` and `modifier`.
+A trap's critical attack (`traprolls.Resolve`, rolled by the server at once) follows the same rule: it comes from the combat's rules or from the trigger's transaction outside it, and the maximum goes in `critical_max`, already added to the `DiceRoll`'s `roll_total` and `modifier`.
 
 ## Hidden death saves
 

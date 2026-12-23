@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/jackc/pgx/v5"
 
@@ -11,6 +12,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
+	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
 
 // One function for each kind of event the master's Desfazer takes back (takeBack,
@@ -922,12 +924,28 @@ func (u *undoer) groupEffectsBack(ctx context.Context, group string) error {
 		if conv.OrZero(st.GroupID) != group {
 			continue
 		}
+		if err := u.pooledBack(ctx, rows, st); err != nil {
+			return err
+		}
 		if err := u.c.q.DeleteLastingEffect(ctx, st.ID); err != nil {
 			return fmt.Errorf("take the effects of the group away: %w", err)
 		}
 		who = append(who, st.CombatantID)
 	}
 	return u.s.refreshCombatants(ctx, u.c, who...)
+}
+
+// pooledBack takes off the temporary hit points the row of a group taken away put there, unless a row of another
+// group claims the pool.
+func (u *undoer) pooledBack(ctx context.Context, rows []playdb.CombatantState, st playdb.CombatantState) error {
+	claim := combat.TempHPClaim(effectModifiers(st))
+	who, ok := u.find(st.CombatantID)
+	if claim == 0 || !ok || slices.ContainsFunc(rows, func(o playdb.CombatantState) bool {
+		return o.CombatantID == st.CombatantID && conv.OrZero(o.GroupID) != conv.OrZero(st.GroupID) && combat.TempHPClaim(effectModifiers(o)) > 0
+	}) {
+		return nil
+	}
+	return u.s.clearTempHP(ctx, u.c, who, claim)
 }
 
 // marksBack puts back, with their IDs and rounds, the Hunter's Marks a cast took off: the

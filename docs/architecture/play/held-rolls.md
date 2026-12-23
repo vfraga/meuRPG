@@ -53,7 +53,7 @@ Whichever path rolls the d20 asks the same gate.
 
 One exception: a spell's save against a creature with Legendary Resistance and a use left is held for the master, whether it passed or failed, d20s kept ([Creatures](creatures.md#legendary-resistance)). A kept d20 stands: its target does not fail with no die for what changed while the cast or the hit rider waited, and a target that would now fail by itself is counted with the dice as they were drawn (`replayState.asDrawn`): a single d20 as a normal roll, a pair with the die that counted.
 
-For the saves rolled inside someone else's call, a halfling's Lucky is applied automatically: `autoLucky` (`combat_lucky.go`) rolls the first die showing a 1 again in the app, and the reroll is kept in `saveRoll.Lucky` or `actionEvent.Lucky`, shown as `DiceRoll.rerolled`.
+For the saves rolled inside someone else's call, a halfling's Lucky is applied automatically: `lucky.Auto` (`play/lucky`) rolls the first die showing a 1 again in the app, and the reroll is kept in `saveRoll.Lucky` or `actionEvent.Lucky`, shown as `DiceRoll.rerolled`.
 `luckySaver` gives it to a player's character only, never to an NPC.
 
 ## The gate

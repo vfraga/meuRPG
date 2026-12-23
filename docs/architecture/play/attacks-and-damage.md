@@ -156,7 +156,7 @@ The state goes `awaiting_reaction` → `awaiting_roll` → `rolled` (player char
 ### The damage minimum
 
 A table's [`roll_minimum`](../rules-table-content.md#roll-minimum) on `damage` makes a die of damage that shows less than the minimum count as the minimum, and a die smaller than the minimum counts as its own highest face.
-The highest applicable minimum counts; one with a `damage_type` applies only to the dice of that type (`damage_floor.go`).
+The highest applicable minimum counts; one with a `damage_type` applies only to the dice of that type (`play/floors`).
 The minimum counts the dice of the weapon and spell damage of a player's character that the app rolls (not a heal), and the fire of Hellish Rebuke (damage-type:fire) for the reactor's minimums.
 It counts every die of every part the app rolled, whether the part counts in the total or not: a part that does not count is floored too, so a line tells nothing about the target.
 A reroll runs first, on the face that came up, and the minimum counts the dice that stay.
