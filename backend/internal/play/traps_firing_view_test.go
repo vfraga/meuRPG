@@ -26,7 +26,7 @@ var updateTrapFiring = flag.Bool("update-trap-firing", false, "write the golden 
 
 // aFiringEvent is a firing that caught a player's character, an NPC and a hidden NPC.
 func aFiringEvent() *trapFireEvent {
-	srcs := []sourceRec{{Kind: combat.SourceProneTarget, Effect: int(combat.ModeAdvantage)}, {Kind: combat.SourceEffectSave, Effect: int(combat.ModeDisadvantage), Condition: "condition:poisoned"}}
+	srcs := []sourceRec{{Kind: combat.SourceProneTarget, Effect: int(combat.ModeAdvantage)}, {Kind: combat.SourceEffectSave, Effect: int(combat.ModeDisadvantage), Condition: "condition:poisoned", Shown: true}}
 	return &trapFireEvent{
 		PointID: "point-1", MapID: "map-1", Manual: true,
 		Caught: []trapCaughtEvent{
@@ -123,5 +123,23 @@ func TestFiringProtoGoldenOfEveryViewer(t *testing.T) {
 				t.Errorf("firingProto(%s) differs from %s:\n--- got\n%s\n--- want\n%s", tc.viewer, path, got, want)
 			}
 		})
+	}
+}
+
+// What an effect the master hides gives to a trap's roll reads "Outra fonte" to a player.
+func TestTheTrapsHiddenSourceReadsOtherSourceToAPlayer(t *testing.T) {
+	t.Parallel()
+	names := func(k string) string { return k }
+	recs := []sourceRec{{Kind: combat.SourceEffectSave, Effect: int(combat.ModeAdvantage), Condition: conditionParalyzed, Hidden: true}}
+	if got := shownRecs(recs, names, false); len(got) != 1 || got[0].GetTextPt() != otherSourceTx+": vantagem" {
+		t.Errorf("a player reads %v", got)
+	}
+	if got := shownRecs(recs, names, true); len(got) != 1 || got[0].GetKind() == playv1.AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_OTHER_SOURCE {
+		t.Errorf("the master reads %v", got)
+	}
+	// A record with neither flag says nothing of who may read it: a player reads another source.
+	recs[0].Hidden = false
+	if got := shownRecs(recs, names, false); len(got) != 1 || got[0].GetTextPt() != otherSourceTx+": vantagem" {
+		t.Errorf("a player reads %v with neither flag", got)
 	}
 }

@@ -398,6 +398,11 @@ func (s *Service) layOnHandsIn(ctx context.Context, c *combatTx, call layCall, r
 	if err := touchReach(c, f.v, f.who, target, meleeReachFt); err != nil {
 		return nil, err
 	}
+	if call.cure == "" { // a heal: the dead regain nothing, and no point is taken
+		if err := s.refuseTheDead(ctx, c, []playdb.Combatant{target}); err != nil {
+			return nil, err
+		}
+	}
 	spent, err := s.layOnHandsCost(ctx, c, f.who.CharacterID, call)
 	if err != nil {
 		return nil, err

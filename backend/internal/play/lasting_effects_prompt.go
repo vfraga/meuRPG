@@ -59,7 +59,7 @@ func (wv *windowView) effectSavePrompt(w playdb.ReactionWindow, reactor *playdb.
 	def, _ := wv.s.effectDef(content, key)
 	p.TextPt = effectSaveText(def, t.Phase, wv.names, st)
 	if reactor != nil {
-		if err := wv.reactorSave(p, *reactor, ability, against.EffectSave(key, def), t.OnDamage); err != nil {
+		if err := wv.reactorSave(p, w.ID, *reactor, ability, against.EffectSave(key, def), t.OnDamage); err != nil {
 			return err
 		}
 	}
@@ -69,7 +69,7 @@ func (wv *windowView) effectSavePrompt(w playdb.ReactionWindow, reactor *playdb.
 
 // reactorSave fills the part of an effect's save prompt that is the reactor's: the bonus, the mode with the
 // reasons for it (the racial advantages against what the effect is among them), the automatic failure and the dice.
-func (wv *windowView) reactorSave(p *playv1.EffectSavePrompt, reactor playdb.Combatant, ability string, against []string, onDamage bool) error {
+func (wv *windowView) reactorSave(p *playv1.EffectSavePrompt, windowID string, reactor playdb.Combatant, ability string, against []string, onDamage bool) error {
 	save, err := wv.s.saveOf(wv.ctx, nil, wv.m.CampaignID, reactor, ability)
 	if err != nil {
 		return wv.s.dbError(wv.ctx, "read a saving throw", err)
@@ -81,21 +81,23 @@ func (wv *windowView) reactorSave(p *playv1.EffectSavePrompt, reactor playdb.Com
 	if err != nil {
 		return wv.s.dbError(wv.ctx, "read the sheet", err)
 	}
-	sun, err := wv.s.sunlightOf(wv.ctx, wv.s.queries, wv.d.enc)
+	creature, _, err := wv.s.saveCreature(wv.ctx, nil, wv.m.CampaignID, reactor, wv.sun, states, sheet.Traits)
 	if err != nil {
-		return wv.s.dbError(wv.ctx, "read the sunlight", err)
+		return wv.s.dbError(wv.ctx, "read the circumstances of the save", err)
 	}
-	creature := sun.facts(creatureFacts(reactor, states, sheet.Traits), reactor)
 	sources := combat.SaveMode(combat.SaveScene{Creature: creature, Ability: ability, EffectVisible: true, Against: against})
 	if onDamage {
 		sources = append(sources, combat.Source{Kind: combat.SourceEffectSave, Effect: combat.ModeAdvantage})
 	}
 	p.Mode = advantage.ModeKey(combat.Resolve(sources))
-	for _, src := range advantage.ShownSources(sources, wv.names, wv.v.master) {
+	for _, src := range advantage.ShownSourcesHiding(sources, wv.names, wv.v.hidesSource(states, reactor)) {
 		p.ModeSourcesPt = append(p.ModeSourcesPt, src.GetTextPt())
 	}
-	p.AutoFail = combat.AutoFailsSave(creature, ability)
-	p.ExtraDice = extraDiceProto(effectDiceFor(states, reactor.ID, rules.RollAppliesSave), true, wv.names)
+	waiting := wv.s.waitingSaves(wv.ctx, wv.m.CampaignID, reactor.CharacterID, heldEffectSave)
+	if p.AutoFail, err = stillFails(combat.AutoFailsSave(creature, ability), waiting, windowID); err != nil {
+		return wv.s.dbError(wv.ctx, "find the waiting roll of the save", err)
+	}
+	p.ExtraDice = wv.v.extraDice(effectDiceFor(states, reactor.ID, rules.RollAppliesSave), wv.names)
 	return nil
 }
 

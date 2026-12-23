@@ -75,7 +75,7 @@
             @if (r.own; as own) {
               <span class="sc__total">{{ own.roll?.total }}</span>
               <span class="sc__formula"
-                >{{ formula(own) }}
+                >{{ own.autoFailed ? 'Sem rolagem.' : formula(own) }}
                 @if (mark(own)) {
                   <span class="mr-tag sc__natural" data-testid="natural-mark">{{ mark(own) }}</span>
                 }

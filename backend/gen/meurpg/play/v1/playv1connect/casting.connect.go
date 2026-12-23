@@ -152,7 +152,9 @@ type CastingServiceClient interface {
 	//     (EncounterBlocked, TARGET_COVER_TOTAL; the master is not checked); or a player's spell at a
 	//     target beyond its reach on the map, a spell attack included (CastingBlocked, TARGET_OUT_OF_REACH, with
 	//     missing_ft); or, where the map does not know the distance, a player's spell without an attack roll
-	//     and without an area at a target marked in `beyond_reach_ids` (the same reason, with no missing_ft).
+	//     and without an area at a target marked in `beyond_reach_ids` (the same reason, with no missing_ft);
+	//     or a healing or stabilizing spell aimed at a player's character that is dead, three failed death
+	//     saves at 0 hit points included (EncounterBlocked, TARGET_DEAD; nothing is spent).
 	CastSpellOutsideCombat(context.Context, *connect.Request[v1.CastSpellOutsideCombatRequest]) (*connect.Response[v1.CastSpellOutsideCombatResponse], error)
 	// ConfirmCastTimePassed ends a cast that is in the CASTING state: the master confirms the game
 	// time has passed ("Concluir conjuração"). Only the master may call it: a player gets
@@ -169,7 +171,8 @@ type CastingServiceClient interface {
 	//   - `invalid_argument`: as CastSpellOutsideCombat for the roll and the summoning choice.
 	//   - `failed_precondition`: no open session; the cast is not going (CastingBlocked,
 	//     CAST_NOT_GOING); no free slot (NO_SLOT); the caster is in a combat
-	//     (IN_COMBAT).
+	//     (IN_COMBAT); a target of a healing or stabilizing spell is dead (EncounterBlocked,
+	//     TARGET_DEAD).
 	ConfirmCastTimePassed(context.Context, *connect.Request[v1.ConfirmCastTimePassedRequest]) (*connect.Response[v1.ConfirmCastTimePassedResponse], error)
 	// AbandonCast fails a cast that is in the CASTING state: the concentration broke,
 	// or the caster gave up. The slot was never spent, so nothing is given back
@@ -401,7 +404,9 @@ type CastingServiceHandler interface {
 	//     (EncounterBlocked, TARGET_COVER_TOTAL; the master is not checked); or a player's spell at a
 	//     target beyond its reach on the map, a spell attack included (CastingBlocked, TARGET_OUT_OF_REACH, with
 	//     missing_ft); or, where the map does not know the distance, a player's spell without an attack roll
-	//     and without an area at a target marked in `beyond_reach_ids` (the same reason, with no missing_ft).
+	//     and without an area at a target marked in `beyond_reach_ids` (the same reason, with no missing_ft);
+	//     or a healing or stabilizing spell aimed at a player's character that is dead, three failed death
+	//     saves at 0 hit points included (EncounterBlocked, TARGET_DEAD; nothing is spent).
 	CastSpellOutsideCombat(context.Context, *connect.Request[v1.CastSpellOutsideCombatRequest]) (*connect.Response[v1.CastSpellOutsideCombatResponse], error)
 	// ConfirmCastTimePassed ends a cast that is in the CASTING state: the master confirms the game
 	// time has passed ("Concluir conjuração"). Only the master may call it: a player gets
@@ -418,7 +423,8 @@ type CastingServiceHandler interface {
 	//   - `invalid_argument`: as CastSpellOutsideCombat for the roll and the summoning choice.
 	//   - `failed_precondition`: no open session; the cast is not going (CastingBlocked,
 	//     CAST_NOT_GOING); no free slot (NO_SLOT); the caster is in a combat
-	//     (IN_COMBAT).
+	//     (IN_COMBAT); a target of a healing or stabilizing spell is dead (EncounterBlocked,
+	//     TARGET_DEAD).
 	ConfirmCastTimePassed(context.Context, *connect.Request[v1.ConfirmCastTimePassedRequest]) (*connect.Response[v1.ConfirmCastTimePassedResponse], error)
 	// AbandonCast fails a cast that is in the CASTING state: the concentration broke,
 	// or the caster gave up. The slot was never spent, so nothing is given back

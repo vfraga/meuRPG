@@ -2,7 +2,7 @@ import { AbstractControl } from '@angular/forms';
 
 import { abilityLabel, formatModifier } from '../../core/characters/character-labels';
 import { ABILITY_KEYS, AbilityKey } from '../../core/characters/characters.types';
-import { AbilityScoresInput } from './character-editor.types';
+import { AbilityScoresInput, ItemScoresInput } from './character-editor.types';
 import { upFirst } from '../../core/format/text';
 
 /**
@@ -52,6 +52,22 @@ export function describeBonusesInUse(bonuses: Partial<AbilityScoresInput>): stri
     .join(', ');
 }
 
+/** "Força 19, Destreza 12": the item scores typed, in sheet order, with no sign (a score, not a bonus). */
+export function describeItemScoresInUse(scores: Partial<ItemScoresInput>): string {
+  return ABILITY_KEYS.filter((key) => Number.isFinite(scores[key]))
+    .map((key) => `${abilityLabel(key)} ${scores[key]}`)
+    .join(', ');
+}
+
+/** A manual bonus is in use and no item score is typed: the bonus may hold what an item gives, from before the
+ * item had its own place. Read from the form only; nothing is guessed. */
+export function mayHoldItemPart(
+  bonuses: Partial<AbilityScoresInput>,
+  items: Partial<ItemScoresInput>,
+): boolean {
+  return describeBonusesInUse(bonuses) !== '' && ABILITY_KEYS.every((key) => items[key] == null);
+}
+
 /** "Nenhuma perícia marcada", "1 perícia marcada", "3 perícias marcadas". */
 export function countLabel(count: number, singular: string, plural: string, none: string): string {
   if (count === 0) {
@@ -80,6 +96,12 @@ const BONUS_FIELDS: readonly EditorField[] = ABILITY_KEYS.map((key) => ({
   step: 'atributos' as const,
 }));
 
+const ITEM_FIELDS: readonly EditorField[] = ABILITY_KEYS.map((key) => ({
+  path: `itemAbilityScores.${key}`,
+  label: `valor com item de ${abilityLabel(key)}`,
+  step: 'atributos' as const,
+}));
+
 /** Every validated control of the full sheet, in the order the steps show
  * them. */
 export const FULL_SHEET_FIELDS: readonly EditorField[] = [
@@ -95,6 +117,7 @@ export const FULL_SHEET_FIELDS: readonly EditorField[] = [
   { path: 'customBackgroundName', label: 'Nome do antecedente', step: 'basico' },
   ...ABILITY_FIELDS,
   ...BONUS_FIELDS,
+  ...ITEM_FIELDS,
   { path: 'equipmentText', label: 'Itens de equipamento', step: 'equipamento' },
   { path: 'languagesText', label: 'Idiomas', step: 'equipamento' },
   { path: 'toolProficienciesText', label: 'Proficiências em ferramentas', step: 'equipamento' },

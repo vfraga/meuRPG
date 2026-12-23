@@ -61,13 +61,13 @@ func (s *Service) readFxTarget(ctx context.Context, c *combatTx, t playdb.Combat
 	return fxTarget{c: t, hp: int(v.GetHitPointsCurrent()), max: int(v.GetHitPointsMax()), temp: int(v.GetHitPointsTemporary()), bonus: int(v.GetHitPointsMaxBonus())}, nil
 }
 
-// healsHitPoints says whether the spell gives hit points back: a healing, and Aid
-// on a target at 0, which wakes it with current hit points.
-func healsHitPoints(sp link.Spell) bool {
-	return sp.Heal != nil || (sp.HP != nil && (sp.HP.Kind == rules.SpellKindFlatHeal || sp.HP.Kind == rules.SpellKindMaxHP))
+// needsTheLiving says whether the dead are refused as the spell's targets: it gives hit points back (a healing, and Aid on a
+// target at 0, which wakes it with current hit points) or makes a creature at 0 stable.
+func needsTheLiving(sp link.Spell) bool {
+	return sp.Heal != nil || (sp.HP != nil && (sp.HP.Kind == rules.SpellKindFlatHeal || sp.HP.Kind == rules.SpellKindMaxHP || sp.HP.Kind == rules.SpellKindZeroHP))
 }
 
-// refuseTheDead refuses a healing aimed at a player's character that is dead: the
+// refuseTheDead refuses a healing or a stabilizing aimed at a player's character that is dead: the
 // master confirmed its death, it failed three death saves (SRD 5.1, "Dropping to 0
 // Hit Points": three failures and the creature dies), or its character was marked
 // dead. A dead creature can't regain hit points, so nothing is spent.
@@ -78,23 +78,36 @@ func (s *Service) refuseTheDead(ctx context.Context, c *combatTx, targs []playdb
 			return err
 		}
 		if dead {
-			return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_TARGET_DEAD, "the target is dead and regains no hit points")
+			return errTargetDead()
 		}
 	}
 	return nil
 }
 
-// isDead says whether a player's combatant is dead for a healing: the master confirmed its death, it failed three death
-// saves, or its character was marked dead (no longer an active character).
+// errTargetDead is the refusal of a healing or a stabilizing of the dead, in a fight and outside one.
+func errTargetDead() error {
+	return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_TARGET_DEAD, "the target is dead and regains no hit points")
+}
+
+// isDead says whether a player's combatant is dead: the master confirmed its death, its character was marked dead, or it
+// failed three death saves (on the combatant or kept with its vitals) and is at 0 hit points or at exhaustion 6.
 func (s *Service) isDead(ctx context.Context, tx pgx.Tx, campaignID string, t playdb.Combatant) (bool, error) {
 	if t.Kind != kindPlayer {
 		return false, nil
 	}
-	if t.Defeated || t.DeathFailures >= combat.DeathSaveGoal {
+	if t.Defeated {
 		return true, nil
 	}
-	_, err := s.vitals.GetVitalsTx(ctx, tx, campaignID, t.CharacterID)
-	return connect.CodeOf(err) == connect.CodeNotFound, nil // marked dead: no longer an active character
+	now, err := s.vitals.GetVitalsTx(ctx, tx, campaignID, t.CharacterID)
+	if connect.CodeOf(err) == connect.CodeNotFound {
+		return true, nil // marked dead: no longer an active character
+	}
+	hp, tired := int(now.GetHitPointsCurrent()), int(now.GetExhaustionLevel())
+	if err != nil || !combat.FailuresStand(hp, tired) {
+		return false, err
+	}
+	_, kept, err := s.vitals.KeptDeathSaves(ctx, tx, t.CharacterID) // what a fight that ended left
+	return combat.DeadByFailures(int(max(t.DeathFailures, kept)), hp, tired), err
 }
 
 // poolRoll rolls the dice of a pool: the server rolls them, or the player types
@@ -268,8 +281,8 @@ func (s *Service) hpZero(ctx context.Context, c *combatTx, k *hpCast) ([]*playv1
 		h.Fx = fxAffected
 		if t.c.Kind == kindPlayer { // an NPC at 0 is defeated and never a target
 			h.DeathBefore = deathOf(t.c)
-			if err := c.q.SetCombatantDeathSaves(ctx, playdb.SetCombatantDeathSavesParams{
-				ID: t.c.ID, DeathSuccesses: combat.DeathSaveGoal, DeathFailures: 0, DeathSaveRolled: t.c.DeathSaveRolled, Defeated: t.c.Defeated,
+			if err := s.writeDeathSaves(ctx, c, t.c, playdb.SetCombatantDeathSavesParams{
+				DeathSuccesses: combat.DeathSaveGoal, DeathFailures: 0, DeathSaveRolled: t.c.DeathSaveRolled, Defeated: t.c.Defeated,
 			}); err != nil {
 				return nil, fmt.Errorf("make the character stable: %w", err)
 			}
@@ -434,8 +447,8 @@ func (s *Service) dropToZero(ctx context.Context, c *combatTx, t fxTarget, h *ca
 	}
 	h.Restore = new(hpStateOf(before))
 	h.DeathBefore = deathOf(t.c)
-	if err := c.q.SetCombatantDeathSaves(ctx, playdb.SetCombatantDeathSavesParams{
-		ID: t.c.ID, DeathSuccesses: 0, DeathFailures: 3, DeathSaveRolled: t.c.DeathSaveRolled, Defeated: false,
+	if err := s.writeDeathSaves(ctx, c, t.c, playdb.SetCombatantDeathSavesParams{
+		DeathSuccesses: 0, DeathFailures: combat.DeathSaveGoal, DeathSaveRolled: t.c.DeathSaveRolled, Defeated: false,
 	}); err != nil {
 		return nil, fmt.Errorf("fail the death saves: %w", err)
 	}
@@ -520,9 +533,6 @@ func (s *Service) raiseCharacterMaxHP(ctx context.Context, c *combatTx, t fxTarg
 	h.HPAfter, h.MaxAfter = new(a.GetHitPointsCurrent()), new(a.GetHitPointsMax())
 	if b.GetHitPointsCurrent() == 0 && a.GetHitPointsCurrent() > 0 {
 		h.Gain = gainCurrent
-		if err := c.q.ResetDeathSavesOfCharacter(ctx, playdb.ResetDeathSavesOfCharacterParams{CharacterID: t.c.CharacterID, GameSessionID: c.session.ID}); err != nil {
-			return nil, fmt.Errorf("reset the death saves: %w", err)
-		}
 	}
-	return a, nil
+	return a, s.followKeptCounts(ctx, c.q, c.tx, c.session.ID, t.c.CharacterID, b, a)
 }

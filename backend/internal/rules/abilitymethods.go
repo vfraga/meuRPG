@@ -186,3 +186,15 @@ func PositiveManualBonus(b Build) int {
 	}
 	return n
 }
+
+// PlacedAbilityPoints is how many ability points the sheet places that the way its
+// scores were made does not give: the positive manual bonuses plus, per ability,
+// what a worn item's score lifts the total over the character's own score (RN-24).
+// A penalty, or an item under the own score, gives nothing back.
+func (c *Content) PlacedAbilityPoints(b Build) int {
+	n := PositiveManualBonus(b)
+	for _, s := range derive(b, c.c).Abilities {
+		n += s.itemLift()
+	}
+	return n
+}

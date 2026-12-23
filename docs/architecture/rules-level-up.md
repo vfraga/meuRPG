@@ -15,10 +15,11 @@ For the engine around them see [Rules module](rules.md).
 The only differences are:
 
 - one of the character's classes with one more level (or a new class at level 1, see [Multiclassing](#multiclassing-at-level-up));
-- the ability score improvement, only at a level that has one: +2 on one ability or +1 on two, none above 20;
+- the ability score improvement, only at a level that has one: +2 on one ability or +1 on two, none above 20 in the character's own score (without what a worn item gives), or above the feature's limit where one raises it;
 - a feat in place of the improvement (below);
 - the new hit points entry (1 up to the die) with the earlier levels equal;
 - exactly the cantrips and spells known or in the spellbook that the table gives (two per level for the Wizard), and new prepared spells, none removed;
+- one known spell and, for a Warlock, one invocation given up for another (see "Swapping a known spell or an invocation" below);
 - the subclass at its level;
 - exactly the options, skills and expertise the level's features give, and any choice an earlier level left open (`late_choice`).
 
@@ -41,16 +42,40 @@ What a chosen subclass adds (the Lore College's three skills, the Circle of the 
 - A plain option the level picks (the Pact of the Tome, the Book of Ancient Secrets) opens a choice of its own, and the level may leave it open: `checkChoiceProblems` lets a missing choice through when the sheet before did not ask it and the option that opens it is new.
   The next level lists it in `LateChoices` and refuses the level without its picks (`late_choice`).
 - The Bard's Magical Secrets (levels 10, 14 and 18) let some of the new spells come from any class's list (`AnyClassSpells`); `Derive` stops flagging those spells as off-list.
-- `MasterAdds` lists features of the level whose choice the guided level-up does not cover and the master adds in the editor.
-- **Not covered** by the guided level-up: a custom multiclass or subclass, and **swapping a known spell for another**, which the SRD allows Bard, Ranger, Sorcerer and Warlock.
-  Level-up only adds, never removes.
+- `MasterAdds` would list features of the level whose choice the guided level-up does not cover. It is empty today: the choice engine asks for Mystic Arcanum, Spell Mastery, Signature Spells and the Ranger's enemies and terrains, and `AnyClassSpells` covers Additional Magical Secrets.
+- **Not covered** by the guided level-up: a custom subclass, which the master types in the sheet editor.
 - A repeated key in any list is refused.
+
+**Swapping a known spell or an invocation.**
+`LevelUpOffer.KnownSpellSwap` (`levelup_knownswap.go`; `known_spell_swap` in the proto) and `LevelUpOffer.InvocationSwap` (`invocation_swap`) are each one group of `Picks` (what may go), `Pool` (what may come) and `Blocked` (what is out of reach, with why), and are empty where there is nothing to swap.
+
+- A known spell is swapped by a class that knows its spells, from the level after the first it casts at.
+  The picks are the class's known spells: with another class that keeps known spells or a spellbook, only those on this class's list or its patron's, and beside a spellbook none on the sheet's prepared list.
+  The pool is that list up to the new level's highest spell level, without the spells the sheet knows.
+  A new known or spellbook spell, the level's own or a swap's, is of a level the class that levels casts.
+- An invocation is swapped by a Warlock, and the pool is judged on the sheet at the new level.
+  Where the level asks for the Pact Boon, or the table's rule offers it for a swap, an invocation that lacks only a boon is in the pool, and the level's check judges it with the boon sent.
+  `WithoutPickSwaps` gives the pool of a table without that rule.
+- `LevelUpChoices.SwapKnownSpell` (`swap_known_spell_key`) is the spell given up; the one taken is one more entry of `known_spell_keys` than the level gives.
+  `SwapInvocation` (`swap_invocation_key`) is the invocation given up; the one taken is in `feature_choice_keys`.
+- A swap the level does not allow is refused with `SWAP_NOT_ALLOWED`, on the field `choices.swap_known_spell_key` or `choices.swap_invocation_key`.
+- A spell or an invocation is taken once in a level: the same one cannot be both the level's new pick and the swap's.
+- A pick whose prerequisite is unmet is refused with `FEATURE_CHOICE`; `issue_code` is "prerequisite" only for a pick made at this level.
+  A pick of a pool of options is judged by its key, past the number its choice takes or not: one the sheet already held without its prerequisite is no problem of the level.
+- A pool of options already past its number passes when it goes no further past, and with an invocation given up one comes in for it, beside the ones the level asks.
+- `hideFromPlayer` takes what the table retired or switched off out of both pools and the blocked options.
+- `ListLevelUps` names both given-up keys in `names_pt`.
+
+**Expanded spells.**
+`LevelUpOffer.ExpandedSpells` (`expanded_spell_keys`) holds the spells the patron's expanded list adds (The Fiend, or a table subclass with `SpellsExpanded`), up to the new level's highest spell level and without the ones the sheet knows.
+Each `LevelUpSubclass` carries the same for itself, known ones included.
+The level's check and the known-spell pool read the same list (`patronOf`), and a player's lists leave out a spell the table retired or switched off.
 
 **Feats at level-up.**
 A feat replaces the Ability Score Improvement (`LevelUpOffer.Feats` at those levels, `LevelUpChoices.Feat`).
-`CheckLevelUp` judges the prerequisite on the sheet with the level gained and without the feat, applies exactly the feat's own increase and keeps every ability at 20 or less.
-A feat that raises every ability it lists is still taken at 20: the increase just stops there and the other effects apply.
-A feat that lets the player choose never offers an ability at 20 (`FeatOption.Capped`).
+`CheckLevelUp` judges the prerequisite on the sheet with the level gained and without the feat, applies exactly the feat's own increase and keeps every ability at its limit or less: 20, or a feature's higher one, read on the sheet at the new level.
+A feat that raises every ability it lists is still taken at the limit: the increase just stops there and the other effects apply.
+A feat that lets the player choose never offers an ability at its limit (`FeatOption.Capped`).
 A feat taken in place of an improvement is recorded in `Build.FeatSlots`: the sheet lists it as "Talento · Classe nível" and no longer lists the improvement it replaced.
 Whether the table allows feats (`tablerules.Rules.FeatsAllowed`) is for the server to check.
 
@@ -94,6 +119,7 @@ The new class goes last in `Build.Classes`, so the first class stays the startin
   The skill (Bard: any; Ranger and Rogue: their list) is a pick checked against the list and what the character has (`proficiency_choice`).
   The Bard's musical instrument (`multiclass_corrections` in `effects/corrections.json`, since the snapshot lists the ten instruments but the importer keeps only the skill) is a pick written to the sheet's free-text `tool_proficiencies` (`instrument_choice`).
   A proficiency an armor, weapon or category already covers is shown as had.
+  A character that began as a bard has another pick, of three instruments: a `choice` effect of kind tool on the key `class:bard` (`effects/bard.json`), which `Derive` applies to the starting class only.
   No starting equipment, ever.
 - **Class features.** The level-1 features of the new class come as for any class.
   Extra Attack takes the larger count, Channel Divinity shares one pool with the larger maximum, and Unarmored Defense counts only the first of the Barbarian's and the Monk's.

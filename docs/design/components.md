@@ -34,6 +34,7 @@ The campaign import says its `--danger` cards that way, because each card replac
 | --- | --- |
 | `<app-footer>` (`shell/app-footer`) | The strip with the d20, the year and the legal links, after every page |
 | `<app-user-menu>` (`shell/user-menu`) | The account menu in the app bar ("Minha conta" until a name is set) |
+| `<app-instant-death-mark>` (`shared/instant-death-mark`) | The "Morte instantânea" mark of a damage card that waits for the master: the element is the card's one `role="status"` region, empty and taking no room until the amount to apply reaches the server's `instant_death`, then a danger notice with `skull`. The rule is `instantDeathMark` (`core/combat/instant-death.ts`). |
 | `<app-live-notice>` (`shell/live-notice`) | "A sessão 4 de Mirathel começou." for people who play in the campaign, under the app bar, outside that campaign's pages. A notice on `surface` with a 1.5 px `accent` border (a burgundy frame means "session"), `role="status"`, an outlined "Entrar na sessão" and a 44 px "Fechar aviso"; closing holds for the tab. One notice per open session, oldest on top; a new one enters below, so nothing moves under a finger |
 | `<app-session-header>` (`pages/live-session/session-header`) | The session bar: one row (60 px on a computer, 56 px on a phone) with the back link, "Sessão 3", "Ao vivo desde 20:12" and "Dados"; the master's "Iniciar combate" and "Sessão" menu. See [session.md](session.md) |
 | `<app-live-pill>` (`shared/live-pill`) | "Ao vivo": an 8 px `accent` dot and the word in a bordered pill; it does not blink. In the app bar it links to the newest open session (hidden on session pages); in "Minhas campanhas" it becomes the tag "Sessão ao vivo" |
@@ -56,6 +57,15 @@ The campaign import says its `--danger` cards that way, because each card replac
 - **Buttons:** the supporting buttons ("Dar a…", "Voltar", "Beber eu mesmo", "Usar" and "Guardar" on the sheet) are outlined in the ink (`mr-button--ink`); the accent stays for the one primary action. While a call is on its way the primary button reads "Usando…" with a turning ring in place of its icon, in the ink on the ground colour, never dashed.
 - **Refusals:** a bold lead for each ("Brisa morreu.", "Longe demais.", "Essa poção já foi usada."); the turn and the Ação are the ban line ("Só na sua vez.", "Ação já usada.") with the buttons dashed and described by it. After a refusal the sheet reads the list again; when it cannot read the sheet it says so ("Não conseguimos reler a ficha.", "Tentar de novo") and offers nothing until a read lands.
 - **The result:** `<app-consumable-notice>` is a box with the bold lead, the numbers and, when the item has a rarity or a text, one dashed box holding the rarity as its caption.
+
+## The level-up's pieces
+
+Two pieces of `pages/level-up` that are used by more than one of its steps.
+
+| Component | Use |
+| --- | --- |
+| `app-pick-list` (`pages/level-up/pick-list`) | One list of the level's choices (not the `<app-pick-list>` of `shared/form-fields`): a panel with its title, "1 de 2" and one row each, a radio when one is picked and a checkbox when several are. A search is optional (it shows only past four rows). A long list shows four rows, the picked ones too, then "Ver as outras N". A spell row may have the "?" details button. A row that cannot be picked is off, dashed, with why in its small line. A row may carry the tag "Da mesa" or "Do patrono". With `headingId` it is the rows alone, with no frame, title or count, named by the caller's heading (the swap panel's two lists) |
+| `app-swap-picker` (`pages/level-up/swap-picker`) | The panel "Trocar escolhas", in the ability step or, at a level without it, in "Escolhas". "Não trocar" and one radio box per group; a group with a whole swap has a check. "Trocas escolhidas" lists every whole swap ("Magia conhecida: X → Y") with "Vale ao confirmar o nível.". The open group has "Abrir mão de" and "Pegar no lugar" (side by side from 768 px), both frameless pick lists. Half a swap holds its step and says "Falta escolher.". Each class group ("Invocação mística", "Magia conhecida") and each table feature group takes a swap of its own; the groups of the table's rule share one |
 
 ## Sheets, dialogs and in-place questions
 
@@ -113,6 +123,8 @@ The campaign import says its `--danger` cards that way, because each card replac
 ## Map and combat pieces
 
 `app-group-sum-parts` (the notice, the parts with the taken one struck and the sums kept; the roller's sheet in the waiting state, #835) is drawn with `app-multi-roll` (its `formula` input writes "Dano: 4 + 3 + 6 de frio = 13") and, on the master's card, `app-damage-breakdown` (group head rows from `damage-rows.ts`, the confirm panel with its `.ask__list`, `.ask__banner` and dashed `.ask__off` buttons) and `app-roll-picker` (`typeLabel` "Digitar por Jabuti"); details in [combat.md](combat.md#rolling-and-results).
+
+`app-source-rows` (the circumstances behind a d20, one line each: the tag "Vantagem" or "Desvantagem" with its arrow, then the server's sentence) is drawn by "Como rolar o d20" (`app-roll-mode-picker`) and by the two death save cards. `app-multi-roll` with `typeLink` writes "Digitar o resultado" as the underlined link under the app's button.
 
 Documented with their screens: `map-view`, `map-layers`, `map-pins`, `fog-map`, `point-sheet`, `map-lists`, `dungeon-preview`, `door-crop` in [maps.md](maps.md); `combat-map`, `combatant-token`, `area-picker`, `start-combat`, `creature-pick`, `revive`, `familiar-eyes`, `wild-shape`, `summon-sheet` in [combat.md](combat.md); `roll-overlay`, `highlights`, `session-summary`, `xp`, `puzzle-boards`, `puzzles-panel`, `notes`, `trap-noticers`, `treasure-facts` in [session.md](session.md); `sheet` pieces in [sheet.md](sheet.md).
 

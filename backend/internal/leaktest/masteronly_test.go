@@ -113,6 +113,8 @@ var masterOnly = []masterOnlyField{
 	{"meurpg.play.v1.OpenSceneInfo", "hooks", "the master's private text (RN-20)", nil},
 	{"meurpg.play.v1.OpenSceneInfo", "clues", "the clues are in the player's notes, not on the scene", nil},
 	{"meurpg.play.v1.StageNpc", "character_id", "a player gets an NPC's name and portrait only (RN-20)", nil},
+	{"meurpg.play.v1.GroupCheckMemberView", "auto_fail", "who will fail with no die is the master's while unanswered", nil},
+	{"meurpg.play.v1.GroupCheckMemberView", "auto_fail_reason_pt", "why, the master's (RN-10)", nil},
 	{"meurpg.play.v1.SceneActionView", "dc", "the fixture never turns \"Mostrar a CD\" on (RN-20)", nil},
 
 	// --- the dead (RN-10, Revivify): the reasons a creature cannot be revived are the master's
@@ -136,6 +138,8 @@ var masterOnly = []masterOnlyField{
 	{"meurpg.play.v1.Combatant", "hidden", "a hidden combatant is not sent to a player", nil},
 	{"meurpg.play.v1.Combatant", "tie_unresolved", "the master's bookkeeping", nil},
 	{"meurpg.play.v1.Combatant", "armor_class", "a player never learns an armor class", nil},
+	{"meurpg.play.v1.Combatant", "death_save_mode", "how a character's death save rolls is its player's and the master's, at any table rule (RN-10)", own},
+	{"meurpg.play.v1.Combatant", "death_save_sources", "as death_save_mode", own},
 	{"meurpg.play.v1.Combatant", "xp_value", "what an NPC gives is the master's", nil},
 	{"meurpg.play.v1.Combatant", "portrait_url", "a player sees a portrait only on the stage", nil},
 	{"meurpg.play.v1.Combatant", "bestiary_creature_key", "which creature an NPC is", nil},
@@ -177,6 +181,8 @@ var masterOnly = []masterOnlyField{
 	{"meurpg.play.v1.Combatant", "death_successes", "the table keeps the death saves to the owner and the master (RN-24)", own},
 	{"meurpg.play.v1.PendingDamage", "steps", "an NPC's resistances are the master's; a player's character's go to its owner", func(w *world, _ *person, m protoreflect.Message) bool { return targetsPlayer(w, m) }},
 	{"meurpg.play.v1.PendingDamage", "amount_after_steps", "the damage after an NPC's resistances is the master's", func(w *world, _ *person, m protoreflect.Message) bool { return targetsPlayer(w, m) }},
+	{"meurpg.play.v1.PendingDamage", "instant_death", "from which amount the damage kills outright is the master's, the target's own player included", nil},
+	{"meurpg.play.v1.TrapDamage", "instant_death", "from which amount the damage kills outright is the master's", nil},
 	{"meurpg.play.v1.ReactionWindow", "trigger", "the numbers of what happened (total, armor class, damage) are the master's (RN-20); a FEATURE window names the creature and the feature to the reactor's player, and holds no number of an attack", featureWindow},
 	{"meurpg.play.v1.ReactionWindow", "answer_now", "the order the master answers in is his", nil},
 	{"meurpg.play.v1.Combatant", "death_failures", "the table keeps the death saves to the owner and the master (RN-24)", own},

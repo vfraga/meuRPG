@@ -346,8 +346,8 @@ func (c *combatTx) stamp(ctx context.Context, kind string, ev actionEvent) (acti
 	if kind == eventSpellCast && ev.Placed {
 		return c.stampPlacedCast(ev, cs), nil
 	}
-	if lastingLineNamesTargets(kind, ev) {
-		return c.stampEffectLine(kind, ev, cs), nil
+	if line, ok := c.stampNamed(kind, ev, cs); ok {
+		return line, nil
 	}
 	if len(npcSquares) == 0 {
 		return ev, nil
@@ -522,6 +522,18 @@ func (c *combatTx) markNPC(ev *actionEvent, s *fogSeen, npc playdb.Combatant, hi
 	return seenSome
 }
 
+// stampNamed is stamp for a line that names a list of creatures, each player reading the ones they saw: the line of an effect
+// and a Feather Fall's. It says false for any other.
+func (c *combatTx) stampNamed(kind string, ev actionEvent, cs []playdb.Combatant) (actionEvent, bool) {
+	switch {
+	case lastingLineNamesTargets(kind, ev):
+		return c.stampEffectLine(kind, ev, cs), true
+	case ev.Reaction != nil && len(ev.Reaction.Saved2) > 0:
+		return c.stampFeatherFall(kind, ev, cs), true
+	}
+	return ev, false
+}
+
 // lastingLineNamesTargets says the event is the line of an effect (added, changed or ended), which names
 // the creatures it is on in Lasting.Targets.
 func lastingLineNamesTargets(kind string, ev actionEvent) bool {
@@ -535,18 +547,36 @@ func lastingLineNamesTargets(kind string, ev actionEvent) bool {
 // A line with no NPC target is stamped as any line is, by its actor.
 func (c *combatTx) stampEffectLine(kind string, ev actionEvent, cs []playdb.Combatant) actionEvent {
 	l := *ev.Lasting
-	seenSome, anyNPC, anyChar := c.markEffectTargets(&ev, &l, cs)
+	ev, l.Seen = c.stampTargets(kind, ev, l.Targets, cs)
+	ev.Lasting = &l
+	return ev
+}
+
+// stampFeatherFall is stamp for the line of a Feather Fall, by the creatures it saved as stampEffectLine is by the targets
+// (Reaction.SavedSeen). The caster's player always has the line of their own spell.
+func (c *combatTx) stampFeatherFall(kind string, ev actionEvent, cs []playdb.Combatant) actionEvent {
+	re := *ev.Reaction
+	ev, re.SavedSeen = c.stampTargets(kind, ev, re.Saved2, cs)
+	ev.Reaction = &re
+	if i := slices.IndexFunc(cs, func(o playdb.Combatant) bool { return o.ID == ev.Actor }); ev.Fogged && i >= 0 && cs[i].UserID != nil && !slices.Contains(ev.SeenBy, *cs[i].UserID) {
+		ev.SeenBy = append(ev.SeenBy, *cs[i].UserID)
+	}
+	return ev
+}
+
+// stampTargets stamps a line that names the targets, and returns the record of each NPC among them.
+func (c *combatTx) stampTargets(kind string, ev actionEvent, targets []string, cs []playdb.Combatant) (actionEvent, []effectSeen) {
+	seen, seenSome, anyChar := c.markTargets(&ev, targets, cs)
 	actorSquares := npcSquaresOf(kind, actionEvent{Actor: ev.Actor}, cs)
-	if !anyNPC && len(actorSquares) == 0 {
-		return ev
+	if len(seen) == 0 && len(actorSquares) == 0 {
+		return ev, nil
 	}
 	ev.Fogged = true
 	byActor := c.seenByAll(actorSquares)
-	if !anyNPC {
+	if len(seen) == 0 {
 		ev.SeenBy = byActor
-		return ev
+		return ev, nil
 	}
-	ev.Lasting = &l
 	audience := seenSome
 	if anyChar {
 		audience = c.sight.sight.Users()
@@ -554,14 +584,13 @@ func (c *combatTx) stampEffectLine(kind string, ev actionEvent, cs []playdb.Comb
 	ev.SeenBy = slices.DeleteFunc(slices.Clone(audience), func(u string) bool {
 		return len(actorSquares) > 0 && !slices.Contains(byActor, u)
 	})
-	return ev
+	return ev, seen
 }
 
-// markEffectTargets writes into l.Seen the record of each NPC target (and into ev.CoverUsers the users its
-// masks count). It returns the players who saw some NPC target, and whether the targets hold an NPC and a character.
-func (c *combatTx) markEffectTargets(ev *actionEvent, l *lastingEvent, cs []playdb.Combatant) (seenSome []string, anyNPC, anyChar bool) {
-	l.Seen = nil
-	for _, id := range l.Targets {
+// markTargets makes the record of each NPC target (and writes into ev.CoverUsers the users its masks count). It returns
+// the records, the players who saw some NPC target, and whether the targets hold a character.
+func (c *combatTx) markTargets(ev *actionEvent, targets []string, cs []playdb.Combatant) (seen []effectSeen, seenSome []string, anyChar bool) {
+	for _, id := range targets {
 		j := slices.IndexFunc(cs, func(o playdb.Combatant) bool { return o.ID == id })
 		if j < 0 {
 			continue
@@ -570,12 +599,11 @@ func (c *combatTx) markEffectTargets(ev *actionEvent, l *lastingEvent, cs []play
 			anyChar = true
 			continue
 		}
-		anyNPC = true
 		h := effectSeen{Target: id}
 		seenSome = c.markNPC(ev, &h.fogSeen, cs[j], cs[j].Hidden, seenSome)
-		l.Seen = append(l.Seen, h)
+		seen = append(seen, h)
 	}
-	return seenSome, anyNPC, anyChar
+	return seen, seenSome, anyChar
 }
 
 // stampDoor writes into a door_opened event who may have the line, on a fog map,
@@ -642,7 +670,7 @@ func doorMoverOf(ev actionEvent, cs []playdb.Combatant) doorMover {
 }
 
 // combatantIDs lists the combatants an event is about: who did it, who it was done
-// to and every target of a spell or of a damage that settled several.
+// to, every target of a spell or of a damage that settled several, and every creature a Feather Fall saved.
 func (ev actionEvent) combatantIDs() []string {
 	var ids []string
 	add := func(id string) {
@@ -659,6 +687,13 @@ func (ev actionEvent) combatantIDs() []string {
 	}
 	for _, h := range ev.Settled {
 		add(h.Target)
+	}
+	if re := ev.Reaction; re != nil {
+		for _, id := range re.Saved2 {
+			if !slices.Contains(re.SavedHidden, id) {
+				add(id)
+			}
+		}
 	}
 	return ids
 }

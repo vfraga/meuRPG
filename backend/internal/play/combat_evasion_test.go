@@ -87,3 +87,15 @@ func TestEvasionIsLostWhileIncapacitated(t *testing.T) {
 		t.Errorf("incapacitated Toren: pending = %v, half = %v, want half damage on a pass", pending, half)
 	}
 }
+
+// A character at 0 hit points is unconscious, so Evasion does not work: a failed Dexterity save takes
+// the whole damage, where above 0 it takes half ("monk 7 fails").
+func TestEvasionIsLostAtZeroHitPoints(t *testing.T) {
+	t.Parallel()
+	c := newEvasionCave(t, "class:monk", 7)
+	c.correct(t, c.toren, hpIs(0))
+	pending, half := c.torenDamage(t, 1)
+	if !pending || half {
+		t.Errorf("Toren at 0: pending = %v, half = %v, want the whole damage", pending, half)
+	}
+}

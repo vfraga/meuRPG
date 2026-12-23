@@ -595,8 +595,11 @@ type TrapDamage struct {
 	// waits outlives its session, so the master can tell when it happened.
 	SessionNumber    int32                  `protobuf:"varint,17,opt,name=session_number,json=sessionNumber,proto3" json:"session_number,omitempty"`
 	SessionStartedAt *timestamppb.Timestamp `protobuf:"bytes,18,opt,name=session_started_at,json=sessionStartedAt,proto3" json:"session_started_at,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Where this damage kills the character outright, as PendingDamage.instant_death
+	// says. Set only for a damage in a combat that is still ROLLED, for the master.
+	InstantDeath  *InstantDeath `protobuf:"bytes,19,opt,name=instant_death,json=instantDeath,proto3" json:"instant_death,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *TrapDamage) Reset() {
@@ -751,6 +754,13 @@ func (x *TrapDamage) GetSessionNumber() int32 {
 func (x *TrapDamage) GetSessionStartedAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.SessionStartedAt
+	}
+	return nil
+}
+
+func (x *TrapDamage) GetInstantDeath() *InstantDeath {
+	if x != nil {
+		return x.InstantDeath
 	}
 	return nil
 }
@@ -1473,7 +1483,7 @@ const file_meurpg_play_v1_traps_proto_rawDesc = "" +
 	"\x0fidempotency_key\x18\x05 \x01(\tR\x0eidempotencyKey\x12(\n" +
 	"\x10extend_firing_id\x18\x06 \x01(\tR\x0eextendFiringId\"F\n" +
 	"\x10FireTrapResponse\x122\n" +
-	"\x06firing\x18\x01 \x01(\v2\x1a.meurpg.play.v1.TrapFiringR\x06firing\"\xd9\x05\n" +
+	"\x06firing\x18\x01 \x01(\v2\x1a.meurpg.play.v1.TrapFiringR\x06firing\"\x9c\x06\n" +
 	"\n" +
 	"TrapDamage\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12!\n" +
@@ -1495,7 +1505,8 @@ const file_meurpg_play_v1_traps_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12%\n" +
 	"\x0esession_number\x18\x11 \x01(\x05R\rsessionNumber\x12H\n" +
-	"\x12session_started_at\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampR\x10sessionStartedAtB\x11\n" +
+	"\x12session_started_at\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampR\x10sessionStartedAt\x12A\n" +
+	"\rinstant_death\x18\x13 \x01(\v2\x1c.meurpg.play.v1.InstantDeathR\finstantDeathB\x11\n" +
 	"\x0f_applied_amount\"9\n" +
 	"\x16ListTrapDamagesRequest\x12\x1f\n" +
 	"\vcampaign_id\x18\x01 \x01(\tR\n" +
@@ -1596,6 +1607,7 @@ var file_meurpg_play_v1_traps_proto_goTypes = []any{
 	(*TrapFiring)(nil),                // 24: meurpg.play.v1.TrapFiring
 	(PendingDamageStatus)(0),          // 25: meurpg.play.v1.PendingDamageStatus
 	(*timestamppb.Timestamp)(nil),     // 26: google.protobuf.Timestamp
+	(*InstantDeath)(nil),              // 27: meurpg.play.v1.InstantDeath
 }
 var file_meurpg_play_v1_traps_proto_depIdxs = []int32{
 	0,  // 0: meurpg.play.v1.SearchForTrapsRequest.skill:type_name -> meurpg.play.v1.TrapSearchSkill
@@ -1612,22 +1624,23 @@ var file_meurpg_play_v1_traps_proto_depIdxs = []int32{
 	17, // 11: meurpg.play.v1.TrapDamage.roll:type_name -> meurpg.play.v1.DiceRoll
 	26, // 12: meurpg.play.v1.TrapDamage.created_at:type_name -> google.protobuf.Timestamp
 	26, // 13: meurpg.play.v1.TrapDamage.session_started_at:type_name -> google.protobuf.Timestamp
-	5,  // 14: meurpg.play.v1.ListTrapDamagesResponse.damages:type_name -> meurpg.play.v1.TrapDamage
-	5,  // 15: meurpg.play.v1.ApplyTrapDamageResponse.damage:type_name -> meurpg.play.v1.TrapDamage
-	5,  // 16: meurpg.play.v1.DiscardTrapDamageResponse.damage:type_name -> meurpg.play.v1.TrapDamage
-	14, // 17: meurpg.play.v1.ListTrapActivityResponse.activity:type_name -> meurpg.play.v1.TrapActivity
-	26, // 18: meurpg.play.v1.TrapActivity.at:type_name -> google.protobuf.Timestamp
-	24, // 19: meurpg.play.v1.TrapActivity.firing:type_name -> meurpg.play.v1.TrapFiring
-	16, // 20: meurpg.play.v1.TrapActivity.search:type_name -> meurpg.play.v1.TrapSearchResult
-	15, // 21: meurpg.play.v1.TrapActivity.notice:type_name -> meurpg.play.v1.TrapNotice
-	0,  // 22: meurpg.play.v1.TrapSearchResult.skill:type_name -> meurpg.play.v1.TrapSearchSkill
-	17, // 23: meurpg.play.v1.TrapSearchResult.roll:type_name -> meurpg.play.v1.DiceRoll
-	17, // 24: meurpg.play.v1.TrapSearchResult.second_roll:type_name -> meurpg.play.v1.DiceRoll
-	25, // [25:25] is the sub-list for method output_type
-	25, // [25:25] is the sub-list for method input_type
-	25, // [25:25] is the sub-list for extension type_name
-	25, // [25:25] is the sub-list for extension extendee
-	0,  // [0:25] is the sub-list for field type_name
+	27, // 14: meurpg.play.v1.TrapDamage.instant_death:type_name -> meurpg.play.v1.InstantDeath
+	5,  // 15: meurpg.play.v1.ListTrapDamagesResponse.damages:type_name -> meurpg.play.v1.TrapDamage
+	5,  // 16: meurpg.play.v1.ApplyTrapDamageResponse.damage:type_name -> meurpg.play.v1.TrapDamage
+	5,  // 17: meurpg.play.v1.DiscardTrapDamageResponse.damage:type_name -> meurpg.play.v1.TrapDamage
+	14, // 18: meurpg.play.v1.ListTrapActivityResponse.activity:type_name -> meurpg.play.v1.TrapActivity
+	26, // 19: meurpg.play.v1.TrapActivity.at:type_name -> google.protobuf.Timestamp
+	24, // 20: meurpg.play.v1.TrapActivity.firing:type_name -> meurpg.play.v1.TrapFiring
+	16, // 21: meurpg.play.v1.TrapActivity.search:type_name -> meurpg.play.v1.TrapSearchResult
+	15, // 22: meurpg.play.v1.TrapActivity.notice:type_name -> meurpg.play.v1.TrapNotice
+	0,  // 23: meurpg.play.v1.TrapSearchResult.skill:type_name -> meurpg.play.v1.TrapSearchSkill
+	17, // 24: meurpg.play.v1.TrapSearchResult.roll:type_name -> meurpg.play.v1.DiceRoll
+	17, // 25: meurpg.play.v1.TrapSearchResult.second_roll:type_name -> meurpg.play.v1.DiceRoll
+	26, // [26:26] is the sub-list for method output_type
+	26, // [26:26] is the sub-list for method input_type
+	26, // [26:26] is the sub-list for extension type_name
+	26, // [26:26] is the sub-list for extension extendee
+	0,  // [0:26] is the sub-list for field type_name
 }
 
 func init() { file_meurpg_play_v1_traps_proto_init() }

@@ -327,11 +327,6 @@ func (u *undoer) hookBack(ctx context.Context, who playdb.Combatant, h *hookEven
 	return nil
 }
 
-// failedDeathSave says the outcome of a death save is a failure the hook answers (a natural 1 included).
-func failedDeathSave(outcome string) bool {
-	return outcome == deathFailure || outcome == deathCritical
-}
-
 // deathSaveHook runs the character's "death_save_failed" hook on a failed save, before the failure is added to the
 // count: it says whether the hook stood the character up (healed above 0), in which case the counts start over and
 // the failure is not added. A hook that cannot be paid does nothing.

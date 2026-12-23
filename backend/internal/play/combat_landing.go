@@ -6,6 +6,8 @@ import (
 	"math"
 	"time"
 
+	"connectrpc.com/connect"
+
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/damagesteps"
@@ -71,13 +73,13 @@ func (s *Service) landDamage(ctx context.Context, c *combatTx, p playdb.PendingD
 		}
 		before := hpOf(target)
 		hit.Before, hit.After, hit.Applied = &before, &after, true
-		hit.ConcentrationDC = concentrationDC(target, amount-clamp32(dmg.Absorbed, 0, math.MaxInt32))
+		hit.ConcentrationDC = concentrationDC(target, amount)
 	}
 	return hit, nil, nil
 }
 
 // healCombatant heals a combatant: an NPC's hit points, up to its maximum, or a player's character's through the vitals
-// (healed from 0 it gets up and its death saves reset, RN-03). A heal of 0 changes nothing. The hit says how much it
+// (healed from 0 it gets up and its death saves reset, RN-03). A heal of 0 changes nothing, and so does a heal of the dead. The hit says how much it
 // regained, with what an undo needs; the vitals are the character's after.
 func (s *Service) healCombatant(ctx context.Context, c *combatTx, target playdb.Combatant, amount int32) (damageHit, *playv1.CharacterVitals, error) {
 	hit := damageHit{Target: target.ID, Applied: true}
@@ -93,9 +95,18 @@ func (s *Service) healCombatant(ctx context.Context, c *combatTx, target playdb.
 		hit.Before, hit.After, hit.Amount = &before, &after, clamp32(r.Healed, 0, math.MaxInt32)
 		return hit, nil, nil
 	}
-	now, err := s.vitals.GetVitalsTx(ctx, c.tx, c.session.CampaignID, target.CharacterID)
+	dead, err := s.isDead(ctx, c.tx, c.session.CampaignID, target)
 	if err != nil {
 		return hit, nil, err
+	}
+	now, err := s.vitals.GetVitalsTx(ctx, c.tx, c.session.CampaignID, target.CharacterID)
+	switch {
+	case dead && connect.CodeOf(err) == connect.CodeNotFound: // no longer an active character
+		return hit, nil, nil
+	case err != nil:
+		return hit, nil, err
+	case dead:
+		amount = 0 // a heal that lands on the dead gives nothing back and leaves the counts
 	}
 	req, healed := vitalsdiff.HealRequest(now, amount)
 	before, after := now, now
@@ -110,8 +121,8 @@ func (s *Service) healCombatant(ctx context.Context, c *combatTx, target playdb.
 
 // concentrationDC is the Constitution save DC to keep concentrating after a
 // combatant took damage (RN-22): 0 when it does not concentrate or took none.
-// The damage it takes is what temporary hit points did not absorb, even when it
-// drops the combatant below 0.
+// The damage it takes is the whole blow: what temporary hit points absorbed and what
+// goes past 0 hit points count too.
 func concentrationDC(target playdb.Combatant, taken int32) int32 {
 	if target.ConcentrationSpell == nil || taken <= 0 {
 		return 0
@@ -119,8 +130,9 @@ func concentrationDC(target playdb.Combatant, taken int32) int32 {
 	return clamp32(combat.ConcentrationDC(int(taken)), 0, math.MaxInt32)
 }
 
-// takenBy is what a damage of amount cost a combatant: what temporary hit points
-// did not absorb, even when it drops the combatant below 0.
+// takenBy is what got through a combatant's temporary hit points of a damage of amount, even when
+// it drops the combatant below 0. It decides whether a reaction to being damaged is owed (rebukeOwed);
+// the concentration save counts the whole blow.
 func takenBy(amount int32, before, after *hpState) int32 {
 	if before == nil || after == nil {
 		return max(amount, 0)
@@ -128,13 +140,13 @@ func takenBy(amount int32, before, after *hpState) int32 {
 	return max(amount-max(before.Temp-after.Temp, 0), 0)
 }
 
-// castConcentrationDC notes what a damage of a spell cost its target (taken) and
+// castConcentrationDC notes the damage of a spell on its target (taken, the whole blow) and
 // gives the Constitution save DC the target owes for the whole cast (RN-22): the
 // SRD asks one save for each source of damage, and a spell is one source however
 // many damage types it deals. It is 0 while another pending damage of the cast is
 // still to be settled for the target, and when the target does not concentrate;
-// the pending damage that settles last carries the DC of the sum of what the
-// cast's damages cost the target.
+// the pending damage that settles last carries the DC of the sum of the cast's
+// damages on the target.
 func (s *Service) castConcentrationDC(ctx context.Context, c *combatTx, p playdb.PendingDamage, target playdb.Combatant, taken int32) (int32, error) {
 	if err := c.q.SetPendingDamageTaken(ctx, playdb.SetPendingDamageTakenParams{ID: p.ID, Taken: &taken}); err != nil {
 		return 0, fmt.Errorf("note what the damage cost: %w", err)

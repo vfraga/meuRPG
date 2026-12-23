@@ -87,6 +87,8 @@ type mapSnapshot struct {
 	points  []mapsdb.MapPoint
 	tokens  []mapsdb.MapToken
 	details pointDetails
+	// running says a combat runs on the map. It is read for a viewer who is not the master.
+	running bool
 }
 
 // readMapSnapshot reads the snapshot. A hidden map is "not found" to a player
@@ -110,6 +112,11 @@ func (s *Service) readMapSnapshot(ctx context.Context, campaignID, mapID string,
 		}
 		if snap.tokens, err = q.ListMapTokens(ctx, mapID); err != nil {
 			return fmt.Errorf("list a map's tokens: %w", err)
+		}
+		if !v.master { // a read that fails here fails the answer: no token goes out on a guess
+			if snap.running, err = s.combats.CombatRunsOnMap(ctx, tx, campaignID, mapID); err != nil {
+				return fmt.Errorf("find out whether a combat runs: %w", err)
+			}
 		}
 		snap.details, err = readPointDetails(ctx, q, mapID, v.master)
 		return err
@@ -159,7 +166,7 @@ func (s *Service) fillMapPoints(ctx context.Context, campaignID, mapID string, r
 // mapTokensFor lists the tokens the viewer may see: the characters' first, then the
 // creatures' (party tokens, never kept from a player, fog or not, MR-037).
 func (s *Service) mapTokensFor(ctx context.Context, campaignID, mapID string, snap mapSnapshot, v viewer, pv *playerView) ([]*mapsv1.MapToken, error) {
-	byCharacter, ids := tokensToAsk(snap.tokens, v, pv)
+	byCharacter, ids := tokensToAsk(snap.tokens)
 	// The characters come back in their own order (players' first), and
 	// only the living ones: a dead character's token stays on the map, but
 	// is not listed.
@@ -167,7 +174,7 @@ func (s *Service) mapTokensFor(ctx context.Context, campaignID, mapID string, sn
 	if err != nil {
 		return nil, s.dbError(ctx, "read the characters on a map", err)
 	}
-	out := characterTokens(characters, byCharacter, v, pv)
+	out := characterTokens(characters, byCharacter, v, pv, snap.running)
 	creatureTokens, err := s.creatureTokensOf(ctx, campaignID, mapID, v)
 	if err != nil {
 		return nil, s.dbError(ctx, "list a map's creature tokens", err)
@@ -175,24 +182,22 @@ func (s *Service) mapTokensFor(ctx context.Context, campaignID, mapID string, sn
 	return append(out, creatureTokens...), nil
 }
 
-// tokensToAsk picks the tokens whose characters are asked for, by character, and
-// their IDs. On a fog map the kind decides (a player character is always shown), so
-// the characters are asked for before the tokens are filtered.
-func tokensToAsk(tokens []mapsdb.MapToken, v viewer, pv *playerView) (map[string]mapsdb.MapToken, []string) {
+// tokensToAsk lists the tokens by character, and the characters to ask for. The
+// character's kind decides what a viewer reads, so the characters are asked for
+// before the tokens are filtered (characterTokens).
+func tokensToAsk(tokens []mapsdb.MapToken) (map[string]mapsdb.MapToken, []string) {
 	byCharacter := make(map[string]mapsdb.MapToken, len(tokens))
 	ids := make([]string, 0, len(tokens))
 	for _, t := range tokens {
-		if pv != nil || v.seesToken(t) {
-			byCharacter[t.CharacterID] = t
-			ids = append(ids, t.CharacterID)
-		}
+		byCharacter[t.CharacterID] = t
+		ids = append(ids, t.CharacterID)
 	}
 	return byCharacter, ids
 }
 
 // characterTokens is the tokens of the characters that came back, as the viewer
 // reads them.
-func characterTokens(characters []*charactersv1.CharacterSummary, byCharacter map[string]mapsdb.MapToken, v viewer, pv *playerView) []*mapsv1.MapToken {
+func characterTokens(characters []*charactersv1.CharacterSummary, byCharacter map[string]mapsdb.MapToken, v viewer, pv *playerView, running bool) []*mapsv1.MapToken {
 	var out []*mapsv1.MapToken
 	for _, c := range characters {
 		t, ok := byCharacter[c.GetId()]
@@ -203,6 +208,8 @@ func characterTokens(characters []*charactersv1.CharacterSummary, byCharacter ma
 			if t, ok = fogTokenOf(pv, t, c); !ok {
 				continue
 			}
+		} else if !v.seesToken(t, isPlayerCharacter(c), running) {
+			continue
 		}
 		out = append(out, tokenToProto(t, c, v))
 	}

@@ -184,7 +184,7 @@ export const REFUSAL_MAX = 120;
 
 /** The line under the group check's title: "4 de 5 responderam. O grupo passa se ao menos metade dos convocados passar.". */
 export function groupProgress(g: GroupCheckView): string {
-  const answered = g.members.filter((m) => m.answered).length;
+  const answered = g.members.filter((m) => m.answered || autoFailReason(m) !== null).length;
   const base = `${answered} de ${g.members.length} responderam.`;
   return g.group ? `${base} O grupo passa se ao menos metade dos convocados passar.` : base;
 }
@@ -217,8 +217,30 @@ export function groupVerdict(g: GroupCheckView): string {
   }`;
 }
 
+/** Why the member's save fails with no die: said of one who has not answered (`auto_fail`) and of one whose failure is written
+ * (`roll.auto_failed`); `null` for any other member. */
+export function autoFailReason(m: GroupCheckMemberView): string | null {
+  if (m.roll?.autoFailed) {
+    return m.roll.autoFailReasonPt;
+  }
+  return !m.answered && m.autoFail ? m.autoFailReasonPt : null;
+}
+
+/** What the master's screen reader hears of the members whose save fails by itself: "Toren: falha automática, Paralisado.". */
+export function autoFailSaid(g: GroupCheckView): string {
+  return g.members
+    .flatMap((m) => {
+      const reason = autoFailReason(m);
+      return reason === null ? [] : [`${m.name}: falha automática, ${reason}.`];
+    })
+    .join(' ');
+}
+
 /** What a member's row says of the roll: "Furtividade +7" is the first line, this is the second ("19 Passou", "Não respondeu"). */
 export function memberResult(m: GroupCheckMemberView): string {
+  if (autoFailReason(m) !== null) {
+    return 'Falha automática';
+  }
   if (!m.answered || !m.roll) {
     return 'Não respondeu';
   }
@@ -228,6 +250,10 @@ export function memberResult(m: GroupCheckMemberView): string {
 
 /** The bonus a member's row names: "Furtividade +7" (the roll's own once rolled). */
 export function memberBonus(g: GroupCheckView, m: GroupCheckMemberView): string {
+  const reason = autoFailReason(m);
+  if (reason !== null) {
+    return `${reason} · sem rolagem`;
+  }
   return m.roll ? `${g.skillNamePt} ${signed(m.roll.modifier)}` : g.skillNamePt;
 }
 

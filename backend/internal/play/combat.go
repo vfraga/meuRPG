@@ -103,12 +103,7 @@ func (s *Service) EndEncounter(
 		s.publishCreaturesOfCombat(m.CampaignID, d.cs)
 		s.publishEncounterChanged(ctx, m.CampaignID, d.enc)
 		s.publishLogChanged(ctx, m.CampaignID, d.enc.ID, true)
-		if d.enc.MapID != nil {
-			// The player characters' tokens moved with the combat's end.
-			s.tellMembers(m.CampaignID, true, &playv1.WatchGameSessionResponse{Event: &playv1.WatchGameSessionResponse_MapChanged_{
-				MapChanged: &playv1.WatchGameSessionResponse_MapChanged{MapId: *d.enc.MapID},
-			}})
-		}
+		s.tellCombatMap(m.CampaignID, d.enc.MapID)
 	})
 	if err != nil {
 		return nil, err

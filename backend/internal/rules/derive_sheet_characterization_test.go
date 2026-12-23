@@ -186,7 +186,8 @@ func sheetCases() map[string]func() Build {
 		"half-elf with a manual decrease":     halfElf(func(b *Build) { b.ExtraAbilityBonuses = map[Ability]int{DEX: -1} }),
 		"half-elf with picks off the list":    halfElf(func(b *Build) { b.FeatureChoices = []string{pick(CHA), pick(DEX), pick(DEX), pick(WIS), pick(STR)} }),
 		"a score above 20 without an item":    with(kit("class:fighter", 1), func(b *Build) { b.BaseScores[STR] = 20 }),
-		"a score above 20 with an item":       with(kit("class:fighter", 1), func(b *Build) { b.BaseScores[STR] = 20; b.ExtraAbilityBonuses = map[Ability]int{STR: 2} }),
+		"a score above 20 with an item":       with(kit("class:fighter", 1), func(b *Build) { b.BaseScores[STR] = 19; b.ItemAbilityScores = map[Ability]int{STR: 22} }),
+		"an own score above 20 under an item": with(kit("class:fighter", 1), func(b *Build) { b.BaseScores[STR] = 20; b.ItemAbilityScores = map[Ability]int{STR: 23} }),
 		"primal champion over 20":             with(kit("class:barbarian", 20), func(b *Build) { b.BaseScores[STR] = 20 }),
 		"a rock gnome with a +1 manual bonus": with(pensantus, func(b *Build) { b.ExtraAbilityBonuses = map[Ability]int{CHA: 1} }),
 

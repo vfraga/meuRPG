@@ -204,23 +204,23 @@ build:
   d8 kind=COMBAT_LOG_KIND_DEATH_CONFIRMED
   d9 kind=COMBAT_LOG_KIND_CHARACTER_REVIVED
 -- master
-  d1: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:05Z","death_save":{"outcome":"DEATH_SAVE_OUTCOME_SUCCESS","roll":{"dice_count":1,"dice_sides":20,"faces":[14],"total":14},"successes":1},"id":"d1","kind":"COMBAT_LOG_KIND_DEATH_SAVE","round":1}
-  d2: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:06Z","death_save":{"outcome":"DEATH_SAVE_OUTCOME_SUCCESS","roll":{"dice_count":1,"dice_sides":20,"faces":[14],"total":14},"successes":1},"id":"d2","kind":"COMBAT_LOG_KIND_DEATH_SAVE","round":1}
-  d3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:07Z","death_save":{"dying":true,"failures":3,"outcome":"DEATH_SAVE_OUTCOME_FAILURE","roll":{"dice_count":1,"dice_sides":20,"faces":[3],"total":3},"successes":1},"id":"d3","kind":"COMBAT_LOG_KIND_DEATH_SAVE","round":1}
-  d4: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:08Z","death_save":{"outcome":"DEATH_SAVE_OUTCOME_SUCCESS","roll":{"dice_count":1,"dice_sides":20,"faces":[16],"total":16},"stable":true,"successes":3},"id":"d4","kind":"COMBAT_LOG_KIND_DEATH_SAVE","round":1}
-  d5: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:09Z","death_save":{"outcome":"DEATH_SAVE_OUTCOME_REVIVED","roll":{"dice_count":1,"dice_sides":20,"faces":[10],"total":10},"stable":true,"successes":3},"id":"d5","kind":"COMBAT_LOG_KIND_DEATH_SAVE","round":1}
-  d6: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:10Z","death_save":{"outcome":"DEATH_SAVE_OUTCOME_CRITICAL_FAILURE","roll":{"dice_count":1,"dice_sides":20,"faces":[1],"total":1}},"id":"d6","kind":"COMBAT_LOG_KIND_DEATH_SAVE","round":1}
-  d7: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:11Z","death_save":{"outcome":"DEATH_SAVE_OUTCOME_SUCCESS","roll":{"dice_count":1,"dice_sides":20,"faces":[20],"total":20},"stable":true,"successes":3},"id":"d7","kind":"COMBAT_LOG_KIND_DEATH_SAVE","round":1}
+  d1: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:05Z","death_save":{"mode":"ROLL_MODE_NORMAL","outcome":"DEATH_SAVE_OUTCOME_SUCCESS","roll":{"dice_count":1,"dice_sides":20,"faces":[14],"total":14},"successes":1},"id":"d1","kind":"COMBAT_LOG_KIND_DEATH_SAVE","round":1}
+  d2: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:06Z","death_save":{"mode":"ROLL_MODE_NORMAL","outcome":"DEATH_SAVE_OUTCOME_SUCCESS","roll":{"dice_count":1,"dice_sides":20,"faces":[14],"total":14},"successes":1},"id":"d2","kind":"COMBAT_LOG_KIND_DEATH_SAVE","round":1}
+  d3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:07Z","death_save":{"dying":true,"failures":3,"mode":"ROLL_MODE_NORMAL","outcome":"DEATH_SAVE_OUTCOME_FAILURE","roll":{"dice_count":1,"dice_sides":20,"faces":[3],"total":3},"successes":1},"id":"d3","kind":"COMBAT_LOG_KIND_DEATH_SAVE","round":1}
+  d4: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:08Z","death_save":{"mode":"ROLL_MODE_NORMAL","outcome":"DEATH_SAVE_OUTCOME_SUCCESS","roll":{"dice_count":1,"dice_sides":20,"faces":[16],"total":16},"stable":true,"successes":3},"id":"d4","kind":"COMBAT_LOG_KIND_DEATH_SAVE","round":1}
+  d5: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:09Z","death_save":{"mode":"ROLL_MODE_NORMAL","outcome":"DEATH_SAVE_OUTCOME_REVIVED","roll":{"dice_count":1,"dice_sides":20,"faces":[10],"total":10},"stable":true,"successes":3},"id":"d5","kind":"COMBAT_LOG_KIND_DEATH_SAVE","round":1}
+  d6: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:10Z","death_save":{"mode":"ROLL_MODE_NORMAL","outcome":"DEATH_SAVE_OUTCOME_CRITICAL_FAILURE","roll":{"dice_count":1,"dice_sides":20,"faces":[1],"total":1}},"id":"d6","kind":"COMBAT_LOG_KIND_DEATH_SAVE","round":1}
+  d7: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:11Z","death_save":{"mode":"ROLL_MODE_NORMAL","outcome":"DEATH_SAVE_OUTCOME_SUCCESS","roll":{"dice_count":1,"dice_sides":20,"faces":[20],"total":20},"stable":true,"successes":3},"id":"d7","kind":"COMBAT_LOG_KIND_DEATH_SAVE","round":1}
   d8: {"at":"2026-01-02T03:04:12Z","id":"d8","kind":"COMBAT_LOG_KIND_DEATH_CONFIRMED","round":1,"target_id":"pc-aria","target_label":"Aria"}
   d9: {"at":"2026-01-02T03:04:13Z","id":"d9","kind":"COMBAT_LOG_KIND_CHARACTER_REVIVED","round":1,"target_id":"pc-aria","target_label":"Aria","undoable":true}
 -- acting player (Aria)
-  d1: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:05Z","death_save":{"outcome":"DEATH_SAVE_OUTCOME_SUCCESS","roll":{"dice_count":1,"dice_sides":20,"faces":[14],"total":14},"successes":1},"id":"d1","kind":"COMBAT_LOG_KIND_DEATH_SAVE","round":1}
-  d2: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:06Z","death_save":{"outcome":"DEATH_SAVE_OUTCOME_SUCCESS","roll":{"dice_count":1,"dice_sides":20,"faces":[14],"total":14},"successes":1},"id":"d2","kind":"COMBAT_LOG_KIND_DEATH_SAVE","round":1}
-  d3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:07Z","death_save":{"failures":3,"outcome":"DEATH_SAVE_OUTCOME_FAILURE","roll":{"dice_count":1,"dice_sides":20,"faces":[3],"total":3},"successes":1},"id":"d3","kind":"COMBAT_LOG_KIND_DEATH_SAVE","round":1}
-  d4: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:08Z","death_save":{"outcome":"DEATH_SAVE_OUTCOME_SUCCESS","roll":{"dice_count":1,"dice_sides":20,"faces":[16],"total":16},"stable":true,"successes":3},"id":"d4","kind":"COMBAT_LOG_KIND_DEATH_SAVE","round":1}
-  d5: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:09Z","death_save":{"outcome":"DEATH_SAVE_OUTCOME_REVIVED","roll":{"dice_count":1,"dice_sides":20,"faces":[10],"total":10},"stable":true,"successes":3},"id":"d5","kind":"COMBAT_LOG_KIND_DEATH_SAVE","round":1}
-  d6: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:10Z","death_save":{"outcome":"DEATH_SAVE_OUTCOME_CRITICAL_FAILURE","roll":{"dice_count":1,"dice_sides":20,"faces":[1],"total":1}},"id":"d6","kind":"COMBAT_LOG_KIND_DEATH_SAVE","round":1}
-  d7: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:11Z","death_save":{"outcome":"DEATH_SAVE_OUTCOME_SUCCESS","roll":{"dice_count":1,"dice_sides":20,"faces":[20],"total":20},"stable":true,"successes":3},"id":"d7","kind":"COMBAT_LOG_KIND_DEATH_SAVE","round":1}
+  d1: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:05Z","death_save":{"mode":"ROLL_MODE_NORMAL","outcome":"DEATH_SAVE_OUTCOME_SUCCESS","roll":{"dice_count":1,"dice_sides":20,"faces":[14],"total":14},"successes":1},"id":"d1","kind":"COMBAT_LOG_KIND_DEATH_SAVE","round":1}
+  d2: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:06Z","death_save":{"mode":"ROLL_MODE_NORMAL","outcome":"DEATH_SAVE_OUTCOME_SUCCESS","roll":{"dice_count":1,"dice_sides":20,"faces":[14],"total":14},"successes":1},"id":"d2","kind":"COMBAT_LOG_KIND_DEATH_SAVE","round":1}
+  d3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:07Z","death_save":{"failures":3,"mode":"ROLL_MODE_NORMAL","outcome":"DEATH_SAVE_OUTCOME_FAILURE","roll":{"dice_count":1,"dice_sides":20,"faces":[3],"total":3},"successes":1},"id":"d3","kind":"COMBAT_LOG_KIND_DEATH_SAVE","round":1}
+  d4: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:08Z","death_save":{"mode":"ROLL_MODE_NORMAL","outcome":"DEATH_SAVE_OUTCOME_SUCCESS","roll":{"dice_count":1,"dice_sides":20,"faces":[16],"total":16},"stable":true,"successes":3},"id":"d4","kind":"COMBAT_LOG_KIND_DEATH_SAVE","round":1}
+  d5: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:09Z","death_save":{"mode":"ROLL_MODE_NORMAL","outcome":"DEATH_SAVE_OUTCOME_REVIVED","roll":{"dice_count":1,"dice_sides":20,"faces":[10],"total":10},"stable":true,"successes":3},"id":"d5","kind":"COMBAT_LOG_KIND_DEATH_SAVE","round":1}
+  d6: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:10Z","death_save":{"mode":"ROLL_MODE_NORMAL","outcome":"DEATH_SAVE_OUTCOME_CRITICAL_FAILURE","roll":{"dice_count":1,"dice_sides":20,"faces":[1],"total":1}},"id":"d6","kind":"COMBAT_LOG_KIND_DEATH_SAVE","round":1}
+  d7: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:11Z","death_save":{"mode":"ROLL_MODE_NORMAL","outcome":"DEATH_SAVE_OUTCOME_SUCCESS","roll":{"dice_count":1,"dice_sides":20,"faces":[20],"total":20},"stable":true,"successes":3},"id":"d7","kind":"COMBAT_LOG_KIND_DEATH_SAVE","round":1}
   d8: {"at":"2026-01-02T03:04:12Z","id":"d8","kind":"COMBAT_LOG_KIND_DEATH_CONFIRMED","round":1,"target_id":"pc-aria","target_label":"Aria"}
   d9: {"at":"2026-01-02T03:04:13Z","id":"d9","kind":"COMBAT_LOG_KIND_CHARACTER_REVIVED","round":1,"target_id":"pc-aria","target_label":"Aria"}
 -- other player (Bruno)
@@ -1043,61 +1043,61 @@ build:
   cs-countered-check/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:05Z","id":"cs-countered-check/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Contramágica (espaço de 3º nível): a Bola de Fogo de Goblin 1 (3º nível) foi anulada, teste de habilidade 14 contra CD 13.","round":1}
   cs-countered-check/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:04:06Z","id":"cs-countered-check/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Contramágica (espaço de 3º nível): a Bola de Fogo de Aria (3º nível) foi anulada, teste de habilidade 14 contra CD 13.","round":1}
   cs-countered-check/2: {"actor_id":"npc-lobo","actor_label":"Lobo Sombrio","at":"2026-01-02T03:04:07Z","id":"cs-countered-check/2","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Lobo Sombrio usou Contramágica (espaço de 3º nível): a Bola de Fogo de Aria (3º nível) foi anulada, teste de habilidade 14 contra CD 13.","round":1}
-  cs-countered-check/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:08Z","id":"cs-countered-check/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Contramágica (espaço de 3º nível): a Bola de Fogo de Lobo Sombrio (3º nível) foi anulada, teste de habilidade 14 contra CD 13.","round":1}
+  cs-countered-check/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:08Z","hidden":true,"id":"cs-countered-check/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Contramágica (espaço de 3º nível): a Bola de Fogo de Lobo Sombrio (3º nível) foi anulada, teste de habilidade 14 contra CD 13.","round":1}
   cs-countered-check/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:04:09Z","id":"cs-countered-check/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Contramágica (espaço de 3º nível): a Bola de Fogo (3º nível) foi anulada, teste de habilidade 14 contra CD 13.","round":1}
   cs-countered-check/5: {"at":"2026-01-02T03:04:10Z","id":"cs-countered-check/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Contramágica (espaço de 3º nível): a Bola de Fogo de Aria (3º nível) foi anulada, teste de habilidade 14 contra CD 13.","round":1}
   cs-countered-nocheck/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:11Z","id":"cs-countered-nocheck/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Contramágica (espaço de 3º nível): a Bola de Fogo de Goblin 1 (3º nível) foi anulada, sem teste. (respondido pelo mestre)","round":1}
   cs-countered-nocheck/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:04:12Z","id":"cs-countered-nocheck/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Contramágica (espaço de 3º nível): a Bola de Fogo de Aria (3º nível) foi anulada, sem teste.","round":1}
   cs-countered-nocheck/2: {"actor_id":"npc-lobo","actor_label":"Lobo Sombrio","at":"2026-01-02T03:04:13Z","id":"cs-countered-nocheck/2","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Lobo Sombrio usou Contramágica (espaço de 3º nível): a Bola de Fogo de Aria (3º nível) foi anulada, sem teste.","round":1}
-  cs-countered-nocheck/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:14Z","id":"cs-countered-nocheck/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Contramágica (espaço de 3º nível): a Bola de Fogo de Lobo Sombrio (3º nível) foi anulada, sem teste. (respondido pelo mestre)","round":1}
+  cs-countered-nocheck/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:14Z","hidden":true,"id":"cs-countered-nocheck/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Contramágica (espaço de 3º nível): a Bola de Fogo de Lobo Sombrio (3º nível) foi anulada, sem teste. (respondido pelo mestre)","round":1}
   cs-countered-nocheck/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:04:15Z","id":"cs-countered-nocheck/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Contramágica (espaço de 3º nível): a Bola de Fogo (3º nível) foi anulada, sem teste. (respondido pelo mestre)","round":1}
   cs-countered-nocheck/5: {"at":"2026-01-02T03:04:16Z","id":"cs-countered-nocheck/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Contramágica (espaço de 3º nível): a Bola de Fogo de Aria (3º nível) foi anulada, sem teste.","round":1}
   cs-notcountered/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:17Z","id":"cs-notcountered/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Contramágica (espaço de 3º nível): a Bola de Fogo de Goblin 1 (3º nível) não foi anulada: teste de habilidade 8 contra CD 13.","round":1}
   cs-notcountered/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:04:18Z","id":"cs-notcountered/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Contramágica (espaço de 3º nível): a Bola de Fogo de Aria (3º nível) não foi anulada: teste de habilidade 8 contra CD 13.","round":1}
   cs-notcountered/2: {"actor_id":"npc-lobo","actor_label":"Lobo Sombrio","at":"2026-01-02T03:04:19Z","hidden":true,"id":"cs-notcountered/2","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Lobo Sombrio usou Contramágica (espaço de 3º nível): a Bola de Fogo de Aria (3º nível) não foi anulada: teste de habilidade 8 contra CD 13.","round":1}
-  cs-notcountered/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:20Z","id":"cs-notcountered/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Contramágica (espaço de 3º nível): a Bola de Fogo de Lobo Sombrio (3º nível) não foi anulada: teste de habilidade 8 contra CD 13.","round":1}
+  cs-notcountered/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:20Z","hidden":true,"id":"cs-notcountered/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Contramágica (espaço de 3º nível): a Bola de Fogo de Lobo Sombrio (3º nível) não foi anulada: teste de habilidade 8 contra CD 13.","round":1}
   cs-notcountered/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:04:21Z","id":"cs-notcountered/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Contramágica (espaço de 3º nível): a Bola de Fogo (3º nível) não foi anulada: teste de habilidade 8 contra CD 13.","round":1}
   cs-notcountered/5: {"at":"2026-01-02T03:04:22Z","id":"cs-notcountered/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Contramágica (espaço de 3º nível): a Bola de Fogo de Aria (3º nível) não foi anulada: teste de habilidade 8 contra CD 13.","round":1}
   cs-nospell/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:29Z","id":"cs-nospell/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Contramágica (espaço de ): a unknown:key de Goblin 1 (2º nível) foi anulada, sem teste.","round":1}
   cs-nospell/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:04:30Z","id":"cs-nospell/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Contramágica (espaço de ): a unknown:key de Aria (2º nível) foi anulada, sem teste.","round":1}
   cs-nospell/2: {"actor_id":"npc-lobo","actor_label":"Lobo Sombrio","at":"2026-01-02T03:04:31Z","id":"cs-nospell/2","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Lobo Sombrio usou Contramágica (espaço de ): a unknown:key de Aria (2º nível) foi anulada, sem teste.","round":1}
-  cs-nospell/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:32Z","id":"cs-nospell/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Contramágica (espaço de ): a unknown:key de Lobo Sombrio (2º nível) foi anulada, sem teste.","round":1}
+  cs-nospell/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:32Z","hidden":true,"id":"cs-nospell/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Contramágica (espaço de ): a unknown:key de Lobo Sombrio (2º nível) foi anulada, sem teste.","round":1}
   cs-nospell/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:04:33Z","id":"cs-nospell/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Contramágica (espaço de ): a unknown:key (2º nível) foi anulada, sem teste.","round":1}
   cs-nospell/5: {"at":"2026-01-02T03:04:34Z","id":"cs-nospell/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Contramágica (espaço de ): a unknown:key de Aria (2º nível) foi anulada, sem teste.","round":1}
   ud/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:35Z","id":"ud/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Esquiva Sobrenatural: o dano de Goblin 1 caiu de 10 para 5. (respondido pelo mestre)","round":1}
   ud/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:04:36Z","id":"ud/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Esquiva Sobrenatural: o dano de Aria caiu de 10 para 5.","round":1}
   ud/2: {"actor_id":"npc-lobo","actor_label":"Lobo Sombrio","at":"2026-01-02T03:04:37Z","hidden":true,"id":"ud/2","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Lobo Sombrio usou Esquiva Sobrenatural: o dano de Aria caiu de 10 para 5.","round":1}
-  ud/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:38Z","id":"ud/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Esquiva Sobrenatural: o dano de Lobo Sombrio caiu de 10 para 5. (respondido pelo mestre)","round":1}
+  ud/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:38Z","hidden":true,"id":"ud/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Esquiva Sobrenatural: o dano de Lobo Sombrio caiu de 10 para 5. (respondido pelo mestre)","round":1}
   ud/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:04:39Z","id":"ud/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Esquiva Sobrenatural: o dano de  caiu de 10 para 5. (respondido pelo mestre)","round":1}
   ud/5: {"at":"2026-01-02T03:04:40Z","id":"ud/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Esquiva Sobrenatural: o dano de Aria caiu de 10 para 5.","round":1}
   mr-die/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:41Z","id":"mr-die/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Aparar: 1d8 (4) reduziu o dano, de 9, a 5.","round":1}
   mr-die/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:04:42Z","id":"mr-die/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Aparar: 1d8 (4) reduziu o dano, de 9, a 5.","round":1}
   mr-die/2: {"actor_id":"npc-lobo","actor_label":"Lobo Sombrio","at":"2026-01-02T03:04:43Z","hidden":true,"id":"mr-die/2","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Lobo Sombrio usou Aparar: 1d8 (4) reduziu o dano, de 9, a 5.","round":1}
-  mr-die/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:44Z","id":"mr-die/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Aparar: 1d8 (4) reduziu o dano, de 9, a 5.","round":1}
+  mr-die/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:44Z","hidden":true,"id":"mr-die/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Aparar: 1d8 (4) reduziu o dano, de 9, a 5.","round":1}
   mr-die/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:04:45Z","id":"mr-die/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Aparar: 1d8 (4) reduziu o dano, de 9, a 5.","round":1}
   mr-die/5: {"at":"2026-01-02T03:04:46Z","id":"mr-die/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Aparar: 1d8 (4) reduziu o dano, de 9, a 5.","round":1}
   mr-noname/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:47Z","id":"mr-noname/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou uma manobra: o dano caiu.","round":1}
   mr-noname/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:04:48Z","id":"mr-noname/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou uma manobra: o dano caiu.","round":1}
   mr-noname/2: {"actor_id":"npc-lobo","actor_label":"Lobo Sombrio","at":"2026-01-02T03:04:49Z","hidden":true,"id":"mr-noname/2","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Lobo Sombrio usou uma manobra: o dano caiu.","round":1}
-  mr-noname/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:50Z","id":"mr-noname/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou uma manobra: o dano caiu.","round":1}
+  mr-noname/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:50Z","hidden":true,"id":"mr-noname/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou uma manobra: o dano caiu.","round":1}
   mr-noname/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:04:51Z","id":"mr-noname/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou uma manobra: o dano caiu.","round":1}
   mr-noname/5: {"at":"2026-01-02T03:04:52Z","id":"mr-noname/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou uma manobra: o dano caiu.","round":1}
   df-die/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:53Z","id":"df-die/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Defletir Projéteis: 1d10 (6) reduziu o dano, de 9, a 3; apanhou o projétil.","round":1}
   df-die/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:04:54Z","id":"df-die/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Defletir Projéteis: 1d10 (6) reduziu o dano, de 9, a 3; apanhou o projétil.","round":1}
   df-die/2: {"actor_id":"npc-lobo","actor_label":"Lobo Sombrio","at":"2026-01-02T03:04:55Z","hidden":true,"id":"df-die/2","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Lobo Sombrio usou Defletir Projéteis: 1d10 (6) reduziu o dano, de 9, a 3; apanhou o projétil.","round":1}
-  df-die/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:56Z","id":"df-die/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Defletir Projéteis: 1d10 (6) reduziu o dano, de 9, a 3; apanhou o projétil.","round":1}
+  df-die/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:56Z","hidden":true,"id":"df-die/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Defletir Projéteis: 1d10 (6) reduziu o dano, de 9, a 3; apanhou o projétil.","round":1}
   df-die/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:04:57Z","id":"df-die/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Defletir Projéteis: 1d10 (6) reduziu o dano, de 9, a 3; apanhou o projétil.","round":1}
   df-die/5: {"at":"2026-01-02T03:04:58Z","id":"df-die/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Defletir Projéteis: 1d10 (6) reduziu o dano, de 9, a 3; apanhou o projétil.","round":1}
   df-die-nocatch/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:59Z","id":"df-die-nocatch/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Defletir Projéteis: 1d10 (6) reduziu o dano, de 9, a 3.","round":1}
   df-die-nocatch/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:05:00Z","id":"df-die-nocatch/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Defletir Projéteis: 1d10 (6) reduziu o dano, de 9, a 3.","round":1}
   df-die-nocatch/2: {"actor_id":"npc-lobo","actor_label":"Lobo Sombrio","at":"2026-01-02T03:05:01Z","hidden":true,"id":"df-die-nocatch/2","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Lobo Sombrio usou Defletir Projéteis: 1d10 (6) reduziu o dano, de 9, a 3.","round":1}
-  df-die-nocatch/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:05:02Z","id":"df-die-nocatch/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Defletir Projéteis: 1d10 (6) reduziu o dano, de 9, a 3.","round":1}
+  df-die-nocatch/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:05:02Z","hidden":true,"id":"df-die-nocatch/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Defletir Projéteis: 1d10 (6) reduziu o dano, de 9, a 3.","round":1}
   df-die-nocatch/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:05:03Z","id":"df-die-nocatch/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Defletir Projéteis: 1d10 (6) reduziu o dano, de 9, a 3.","round":1}
   df-die-nocatch/5: {"at":"2026-01-02T03:05:04Z","id":"df-die-nocatch/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Defletir Projéteis: 1d10 (6) reduziu o dano, de 9, a 3.","round":1}
   df-catch/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:05:05Z","id":"df-catch/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Defletir Projéteis: o dano caiu a 0 e apanhou o projétil.","round":1}
   df-catch/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:05:06Z","id":"df-catch/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Defletir Projéteis: o dano caiu a 0 e apanhou o projétil.","round":1}
   df-catch/2: {"actor_id":"npc-lobo","actor_label":"Lobo Sombrio","at":"2026-01-02T03:05:07Z","hidden":true,"id":"df-catch/2","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Lobo Sombrio usou Defletir Projéteis: o dano caiu a 0 e apanhou o projétil.","round":1}
-  df-catch/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:05:08Z","id":"df-catch/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Defletir Projéteis: o dano caiu a 0 e apanhou o projétil.","round":1}
+  df-catch/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:05:08Z","hidden":true,"id":"df-catch/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Defletir Projéteis: o dano caiu a 0 e apanhou o projétil.","round":1}
   df-catch/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:05:09Z","id":"df-catch/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Defletir Projéteis: o dano caiu a 0 e apanhou o projétil.","round":1}
   df-catch/5: {"at":"2026-01-02T03:05:10Z","id":"df-catch/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Defletir Projéteis: o dano caiu a 0 e apanhou o projétil.","round":1}
   df-none/0: -
@@ -1139,13 +1139,13 @@ build:
   hr-failed/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:05:47Z","id":"hr-failed/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Repreensão Infernal (espaço de 2º nível) contra Goblin 1: teste de Destreza 1d20 (7) + 2 = 9 contra CD 13: falhou; 9 de fogo.","round":1}
   hr-failed/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:05:48Z","id":"hr-failed/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Repreensão Infernal (espaço de 2º nível) contra Aria: teste de Destreza 1d20 (7) + 2 = 9 contra CD 13: falhou; 9 de fogo.","round":1}
   hr-failed/2: {"actor_id":"npc-lobo","actor_label":"Lobo Sombrio","at":"2026-01-02T03:05:49Z","hidden":true,"id":"hr-failed/2","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Lobo Sombrio usou Repreensão Infernal (espaço de 2º nível) contra Aria: teste de Destreza 1d20 (7) + 2 = 9 contra CD 13: falhou; 9 de fogo.","round":1}
-  hr-failed/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:05:50Z","id":"hr-failed/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Repreensão Infernal (espaço de 2º nível) contra Lobo Sombrio: teste de Destreza 1d20 (7) + 2 = 9 contra CD 13: falhou; 9 de fogo.","round":1}
+  hr-failed/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:05:50Z","hidden":true,"id":"hr-failed/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Repreensão Infernal (espaço de 2º nível) contra Lobo Sombrio: teste de Destreza 1d20 (7) + 2 = 9 contra CD 13: falhou; 9 de fogo.","round":1}
   hr-failed/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:05:51Z","id":"hr-failed/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Repreensão Infernal (espaço de 2º nível) contra : teste de Destreza 1d20 (7) + 2 = 9 contra CD 13: falhou; 9 de fogo.","round":1}
   hr-failed/5: {"at":"2026-01-02T03:05:52Z","id":"hr-failed/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Repreensão Infernal (espaço de 2º nível) contra Aria: teste de Destreza 1d20 (7) + 2 = 9 contra CD 13: falhou; 9 de fogo.","round":1}
   hr-saved/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:05:53Z","id":"hr-saved/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Repreensão Infernal (3º nível, Legado Infernal) contra Goblin 1: teste de Destreza 1d20 (15) + 2 = 17 contra CD 13: passou; 5 de fogo. (respondido pelo mestre)","round":1}
   hr-saved/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:05:54Z","id":"hr-saved/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Repreensão Infernal (3º nível, Legado Infernal) contra Aria: teste de Destreza 1d20 (15) + 2 = 17 contra CD 13: passou; 5 de fogo.","round":1}
   hr-saved/2: {"actor_id":"npc-lobo","actor_label":"Lobo Sombrio","at":"2026-01-02T03:05:55Z","hidden":true,"id":"hr-saved/2","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Lobo Sombrio usou Repreensão Infernal (3º nível, Legado Infernal) contra Aria: teste de Destreza 1d20 (15) + 2 = 17 contra CD 13: passou; 5 de fogo.","round":1}
-  hr-saved/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:05:56Z","id":"hr-saved/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Repreensão Infernal (3º nível, Legado Infernal) contra Lobo Sombrio: teste de Destreza 1d20 (15) + 2 = 17 contra CD 13: passou; 5 de fogo. (respondido pelo mestre)","round":1}
+  hr-saved/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:05:56Z","hidden":true,"id":"hr-saved/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Repreensão Infernal (3º nível, Legado Infernal) contra Lobo Sombrio: teste de Destreza 1d20 (15) + 2 = 17 contra CD 13: passou; 5 de fogo. (respondido pelo mestre)","round":1}
   hr-saved/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:05:57Z","id":"hr-saved/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Repreensão Infernal (3º nível, Legado Infernal) contra : teste de Destreza 1d20 (15) + 2 = 17 contra CD 13: passou; 5 de fogo. (respondido pelo mestre)","round":1}
   hr-saved/5: {"at":"2026-01-02T03:05:58Z","id":"hr-saved/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Repreensão Infernal (3º nível, Legado Infernal) contra Aria: teste de Destreza 1d20 (15) + 2 = 17 contra CD 13: passou; 5 de fogo.","round":1}
   hr-nodc/0: -
@@ -1166,34 +1166,34 @@ build:
   ff-one/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:14Z","id":"ff-one/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: Bruno não sofre dano de queda.","round":1}
   ff-one/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:15Z","id":"ff-one/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Suave: Bruno não sofre dano de queda.","round":1}
   ff-one/5: {"at":"2026-01-02T03:06:16Z","id":"ff-one/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Queda Suave: Bruno não sofre dano de queda.","round":1}
-  ff-none/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:17Z","id":"ff-none/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: Lobo Sombrio não sofre dano de queda.","round":1}
-  ff-none/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:18Z","id":"ff-none/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Queda Suave: Lobo Sombrio não sofre dano de queda.","round":1}
+  ff-none/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:17Z","hidden":true,"id":"ff-none/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: Lobo Sombrio não sofre dano de queda.","round":1}
+  ff-none/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:18Z","hidden":true,"id":"ff-none/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Queda Suave: Lobo Sombrio não sofre dano de queda.","round":1}
   ff-none/2: {"actor_id":"npc-lobo","actor_label":"Lobo Sombrio","at":"2026-01-02T03:06:19Z","hidden":true,"id":"ff-none/2","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Lobo Sombrio usou Queda Suave: Lobo Sombrio não sofre dano de queda.","round":1}
-  ff-none/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:20Z","id":"ff-none/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: Lobo Sombrio não sofre dano de queda.","round":1}
-  ff-none/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:21Z","id":"ff-none/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Suave: Lobo Sombrio não sofre dano de queda.","round":1}
-  ff-none/5: {"at":"2026-01-02T03:06:22Z","id":"ff-none/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Queda Suave: Lobo Sombrio não sofre dano de queda.","round":1}
+  ff-none/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:20Z","hidden":true,"id":"ff-none/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: Lobo Sombrio não sofre dano de queda.","round":1}
+  ff-none/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:21Z","hidden":true,"id":"ff-none/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Suave: Lobo Sombrio não sofre dano de queda.","round":1}
+  ff-none/5: {"at":"2026-01-02T03:06:22Z","hidden":true,"id":"ff-none/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Queda Suave: Lobo Sombrio não sofre dano de queda.","round":1}
   sf/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:23Z","id":"sf/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Lenta: -20 no dano da queda (de 30 para 10).","round":1}
   sf/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:24Z","id":"sf/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Queda Lenta: -20 no dano da queda (de 30 para 10).","round":1}
   sf/2: {"actor_id":"npc-lobo","actor_label":"Lobo Sombrio","at":"2026-01-02T03:06:25Z","hidden":true,"id":"sf/2","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Lobo Sombrio usou Queda Lenta: -20 no dano da queda (de 30 para 10).","round":1}
-  sf/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:26Z","id":"sf/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Lenta: -20 no dano da queda (de 30 para 10).","round":1}
+  sf/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:26Z","hidden":true,"id":"sf/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Lenta: -20 no dano da queda (de 30 para 10).","round":1}
   sf/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:27Z","id":"sf/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Lenta: -20 no dano da queda (de 30 para 10).","round":1}
   sf/5: {"at":"2026-01-02T03:06:28Z","id":"sf/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Queda Lenta: -20 no dano da queda (de 30 para 10).","round":1}
   sf-by-master/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:29Z","id":"sf-by-master/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Lenta: -4 no dano da queda (de 4 para 0). (respondido pelo mestre)","round":1}
   sf-by-master/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:30Z","id":"sf-by-master/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Queda Lenta: -4 no dano da queda (de 4 para 0).","round":1}
   sf-by-master/2: {"actor_id":"npc-lobo","actor_label":"Lobo Sombrio","at":"2026-01-02T03:06:31Z","hidden":true,"id":"sf-by-master/2","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Lobo Sombrio usou Queda Lenta: -4 no dano da queda (de 4 para 0).","round":1}
-  sf-by-master/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:32Z","id":"sf-by-master/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Lenta: -4 no dano da queda (de 4 para 0). (respondido pelo mestre)","round":1}
+  sf-by-master/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:32Z","hidden":true,"id":"sf-by-master/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Lenta: -4 no dano da queda (de 4 para 0). (respondido pelo mestre)","round":1}
   sf-by-master/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:33Z","id":"sf-by-master/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Lenta: -4 no dano da queda (de 4 para 0). (respondido pelo mestre)","round":1}
   sf-by-master/5: {"at":"2026-01-02T03:06:34Z","id":"sf-by-master/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Queda Lenta: -4 no dano da queda (de 4 para 0).","round":1}
   conc-kept/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:35Z","id":"conc-kept/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria manteve a concentração em Bênção: 1d20 (12) + 3 = 15 contra CD 10. (respondido pelo mestre)","round":1}
   conc-kept/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:36Z","id":"conc-kept/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 manteve a concentração em Bênção: 1d20 (12) + 3 = 15 contra CD 10.","round":1}
   conc-kept/2: {"actor_id":"npc-lobo","actor_label":"Lobo Sombrio","at":"2026-01-02T03:06:37Z","hidden":true,"id":"conc-kept/2","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Lobo Sombrio manteve a concentração em Bênção: 1d20 (12) + 3 = 15 contra CD 10.","round":1}
-  conc-kept/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:38Z","id":"conc-kept/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria manteve a concentração em Bênção: 1d20 (12) + 3 = 15 contra CD 10. (respondido pelo mestre)","round":1}
+  conc-kept/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:38Z","hidden":true,"id":"conc-kept/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria manteve a concentração em Bênção: 1d20 (12) + 3 = 15 contra CD 10. (respondido pelo mestre)","round":1}
   conc-kept/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:39Z","id":"conc-kept/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno manteve a concentração em Bênção: 1d20 (12) + 3 = 15 contra CD 10. (respondido pelo mestre)","round":1}
   conc-kept/5: {"at":"2026-01-02T03:06:40Z","id":"conc-kept/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém manteve a concentração em Bênção: 1d20 (12) + 3 = 15 contra CD 10.","round":1}
   conc-kept-nod20/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:41Z","id":"conc-kept-nod20/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria manteve a concentração em Bênção.","round":1}
   conc-kept-nod20/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:42Z","id":"conc-kept-nod20/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 manteve a concentração em Bênção.","round":1}
   conc-kept-nod20/2: {"actor_id":"npc-lobo","actor_label":"Lobo Sombrio","at":"2026-01-02T03:06:43Z","hidden":true,"id":"conc-kept-nod20/2","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Lobo Sombrio manteve a concentração em Bênção.","round":1}
-  conc-kept-nod20/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:44Z","id":"conc-kept-nod20/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria manteve a concentração em Bênção.","round":1}
+  conc-kept-nod20/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:44Z","hidden":true,"id":"conc-kept-nod20/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria manteve a concentração em Bênção.","round":1}
   conc-kept-nod20/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:45Z","id":"conc-kept-nod20/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno manteve a concentração em Bênção.","round":1}
   conc-kept-nod20/5: {"at":"2026-01-02T03:06:46Z","id":"conc-kept-nod20/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém manteve a concentração em Bênção.","round":1}
   conc-failed/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:47Z","hidden":true,"id":"conc-failed/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria falhou no teste de concentração em Bênção: 1d20 (4) + 3 = 7 contra CD 10.","round":1}
@@ -1347,12 +1347,12 @@ build:
   ff-one/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:14Z","id":"ff-one/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: Bruno não sofre dano de queda.","round":1}
   ff-one/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:15Z","id":"ff-one/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Suave: Bruno não sofre dano de queda.","round":1}
   ff-one/5: {"at":"2026-01-02T03:06:16Z","id":"ff-one/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Queda Suave: Bruno não sofre dano de queda.","round":1}
-  ff-none/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:17Z","id":"ff-none/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: ninguém sofre dano de queda.","round":1}
-  ff-none/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:18Z","id":"ff-none/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Queda Suave: ninguém sofre dano de queda.","round":1}
+  ff-none/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:17Z","id":"ff-none/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave.","round":1}
+  ff-none/1: -
   ff-none/2: -
-  ff-none/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:20Z","id":"ff-none/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: ninguém sofre dano de queda.","round":1}
-  ff-none/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:21Z","id":"ff-none/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Suave: ninguém sofre dano de queda.","round":1}
-  ff-none/5: {"at":"2026-01-02T03:06:22Z","id":"ff-none/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Queda Suave: ninguém sofre dano de queda.","round":1}
+  ff-none/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:20Z","id":"ff-none/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave.","round":1}
+  ff-none/4: -
+  ff-none/5: -
   sf/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:23Z","id":"sf/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Lenta: -20 no dano da queda.","round":1}
   sf/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:24Z","id":"sf/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Queda Lenta.","round":1}
   sf/2: -
@@ -1405,61 +1405,61 @@ build:
   cs-countered-check/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:05Z","id":"cs-countered-check/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Contramágica: a Bola de Fogo de Goblin 1 foi anulada.","round":1}
   cs-countered-check/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:04:06Z","id":"cs-countered-check/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Contramágica: a Bola de Fogo de Aria foi anulada.","round":1}
   cs-countered-check/2: {"at":"2026-01-02T03:04:07Z","id":"cs-countered-check/2","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"A Bola de Fogo de Aria foi anulada.","round":1}
-  cs-countered-check/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:08Z","id":"cs-countered-check/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Contramágica: a Bola de Fogo foi anulada.","round":1}
+  cs-countered-check/3: -
   cs-countered-check/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:04:09Z","id":"cs-countered-check/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Contramágica: a Bola de Fogo foi anulada.","round":1}
   cs-countered-check/5: {"at":"2026-01-02T03:04:10Z","id":"cs-countered-check/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Contramágica: a Bola de Fogo de Aria foi anulada.","round":1}
   cs-countered-nocheck/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:11Z","id":"cs-countered-nocheck/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Contramágica: a Bola de Fogo de Goblin 1 foi anulada.","round":1}
   cs-countered-nocheck/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:04:12Z","id":"cs-countered-nocheck/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Contramágica: a Bola de Fogo de Aria foi anulada.","round":1}
   cs-countered-nocheck/2: {"at":"2026-01-02T03:04:13Z","id":"cs-countered-nocheck/2","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"A Bola de Fogo de Aria foi anulada.","round":1}
-  cs-countered-nocheck/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:14Z","id":"cs-countered-nocheck/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Contramágica: a Bola de Fogo foi anulada.","round":1}
+  cs-countered-nocheck/3: -
   cs-countered-nocheck/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:04:15Z","id":"cs-countered-nocheck/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Contramágica: a Bola de Fogo foi anulada. (respondido pelo mestre)","round":1}
   cs-countered-nocheck/5: {"at":"2026-01-02T03:04:16Z","id":"cs-countered-nocheck/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Contramágica: a Bola de Fogo de Aria foi anulada.","round":1}
   cs-notcountered/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:17Z","id":"cs-notcountered/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Contramágica, mas a Bola de Fogo de Goblin 1 não foi anulada.","round":1}
   cs-notcountered/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:04:18Z","id":"cs-notcountered/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Contramágica, mas a Bola de Fogo de Aria não foi anulada.","round":1}
   cs-notcountered/2: -
-  cs-notcountered/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:20Z","id":"cs-notcountered/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Contramágica, mas a Bola de Fogo não foi anulada.","round":1}
+  cs-notcountered/3: -
   cs-notcountered/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:04:21Z","id":"cs-notcountered/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Contramágica, mas a Bola de Fogo não foi anulada.","round":1}
   cs-notcountered/5: {"at":"2026-01-02T03:04:22Z","id":"cs-notcountered/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Contramágica, mas a Bola de Fogo de Aria não foi anulada.","round":1}
   cs-nospell/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:29Z","id":"cs-nospell/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Contramágica: a unknown:key de Goblin 1 foi anulada.","round":1}
   cs-nospell/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:04:30Z","id":"cs-nospell/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Contramágica: a unknown:key de Aria foi anulada.","round":1}
   cs-nospell/2: {"at":"2026-01-02T03:04:31Z","id":"cs-nospell/2","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"A unknown:key de Aria foi anulada.","round":1}
-  cs-nospell/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:32Z","id":"cs-nospell/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Contramágica: a unknown:key foi anulada.","round":1}
+  cs-nospell/3: -
   cs-nospell/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:04:33Z","id":"cs-nospell/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Contramágica: a unknown:key foi anulada.","round":1}
   cs-nospell/5: {"at":"2026-01-02T03:04:34Z","id":"cs-nospell/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Contramágica: a unknown:key de Aria foi anulada.","round":1}
   ud/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:35Z","id":"ud/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Esquiva Sobrenatural: o dano caiu pela metade.","round":1}
   ud/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:04:36Z","id":"ud/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Esquiva Sobrenatural: o dano caiu pela metade.","round":1}
   ud/2: -
-  ud/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:38Z","id":"ud/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Esquiva Sobrenatural: o dano caiu pela metade.","round":1}
+  ud/3: -
   ud/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:04:39Z","id":"ud/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Esquiva Sobrenatural: o dano caiu pela metade. (respondido pelo mestre)","round":1}
   ud/5: {"at":"2026-01-02T03:04:40Z","id":"ud/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Esquiva Sobrenatural: o dano caiu pela metade.","round":1}
   mr-die/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:41Z","id":"mr-die/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Aparar: o dano caiu.","round":1}
   mr-die/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:04:42Z","id":"mr-die/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Aparar: o dano caiu.","round":1}
   mr-die/2: -
-  mr-die/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:44Z","id":"mr-die/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Aparar: o dano caiu.","round":1}
+  mr-die/3: -
   mr-die/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:04:45Z","id":"mr-die/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Aparar: 1d8 (4) reduziu o dano, de 9, a 5.","round":1}
   mr-die/5: {"at":"2026-01-02T03:04:46Z","id":"mr-die/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Aparar: o dano caiu.","round":1}
   mr-noname/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:47Z","id":"mr-noname/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou uma manobra: o dano caiu.","round":1}
   mr-noname/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:04:48Z","id":"mr-noname/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou uma manobra: o dano caiu.","round":1}
   mr-noname/2: -
-  mr-noname/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:50Z","id":"mr-noname/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou uma manobra: o dano caiu.","round":1}
+  mr-noname/3: -
   mr-noname/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:04:51Z","id":"mr-noname/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou uma manobra: o dano caiu.","round":1}
   mr-noname/5: {"at":"2026-01-02T03:04:52Z","id":"mr-noname/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou uma manobra: o dano caiu.","round":1}
   df-die/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:53Z","id":"df-die/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Defletir Projéteis: o dano caiu a 0 e apanhou o projétil.","round":1}
   df-die/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:04:54Z","id":"df-die/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Defletir Projéteis: o dano caiu a 0 e apanhou o projétil.","round":1}
   df-die/2: -
-  df-die/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:56Z","id":"df-die/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Defletir Projéteis: o dano caiu a 0 e apanhou o projétil.","round":1}
+  df-die/3: -
   df-die/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:04:57Z","id":"df-die/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Defletir Projéteis: 1d10 (6) reduziu o dano, de 9, a 3; apanhou o projétil.","round":1}
   df-die/5: {"at":"2026-01-02T03:04:58Z","id":"df-die/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Defletir Projéteis: o dano caiu a 0 e apanhou o projétil.","round":1}
   df-die-nocatch/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:59Z","id":"df-die-nocatch/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Defletir Projéteis: o dano caiu.","round":1}
   df-die-nocatch/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:05:00Z","id":"df-die-nocatch/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Defletir Projéteis: o dano caiu.","round":1}
   df-die-nocatch/2: -
-  df-die-nocatch/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:05:02Z","id":"df-die-nocatch/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Defletir Projéteis: o dano caiu.","round":1}
+  df-die-nocatch/3: -
   df-die-nocatch/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:05:03Z","id":"df-die-nocatch/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Defletir Projéteis: 1d10 (6) reduziu o dano, de 9, a 3.","round":1}
   df-die-nocatch/5: {"at":"2026-01-02T03:05:04Z","id":"df-die-nocatch/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Defletir Projéteis: o dano caiu.","round":1}
   df-catch/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:05:05Z","id":"df-catch/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Defletir Projéteis: o dano caiu a 0 e apanhou o projétil.","round":1}
   df-catch/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:05:06Z","id":"df-catch/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Defletir Projéteis: o dano caiu a 0 e apanhou o projétil.","round":1}
   df-catch/2: -
-  df-catch/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:05:08Z","id":"df-catch/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Defletir Projéteis: o dano caiu a 0 e apanhou o projétil.","round":1}
+  df-catch/3: -
   df-catch/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:05:09Z","id":"df-catch/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Defletir Projéteis: o dano caiu a 0 e apanhou o projétil.","round":1}
   df-catch/5: {"at":"2026-01-02T03:05:10Z","id":"df-catch/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Defletir Projéteis: o dano caiu a 0 e apanhou o projétil.","round":1}
   df-none/0: -
@@ -1501,13 +1501,13 @@ build:
   hr-failed/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:05:47Z","id":"hr-failed/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Repreensão Infernal contra Goblin 1: Goblin 1 falhou no teste de resistência e sofreu fogo.","round":1}
   hr-failed/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:05:48Z","id":"hr-failed/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Repreensão Infernal contra Aria: Aria falhou no teste de resistência e sofreu fogo.","round":1}
   hr-failed/2: -
-  hr-failed/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:05:50Z","id":"hr-failed/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Repreensão Infernal.","round":1}
+  hr-failed/3: -
   hr-failed/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:05:51Z","id":"hr-failed/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Repreensão Infernal.","round":1}
   hr-failed/5: {"at":"2026-01-02T03:05:52Z","id":"hr-failed/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Repreensão Infernal contra Aria: Aria falhou no teste de resistência e sofreu fogo.","round":1}
   hr-saved/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:05:53Z","id":"hr-saved/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Repreensão Infernal contra Goblin 1: Goblin 1 passou no teste de resistência e sofreu metade do fogo.","round":1}
   hr-saved/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:05:54Z","id":"hr-saved/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Repreensão Infernal contra Aria: Aria passou no teste de resistência e sofreu metade do fogo.","round":1}
   hr-saved/2: -
-  hr-saved/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:05:56Z","id":"hr-saved/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Repreensão Infernal.","round":1}
+  hr-saved/3: -
   hr-saved/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:05:57Z","id":"hr-saved/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Repreensão Infernal. (respondido pelo mestre)","round":1}
   hr-saved/5: {"at":"2026-01-02T03:05:58Z","id":"hr-saved/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Repreensão Infernal contra Aria: Aria passou no teste de resistência e sofreu metade do fogo.","round":1}
   hr-nodc/0: -
@@ -1528,34 +1528,34 @@ build:
   ff-one/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:14Z","id":"ff-one/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: Bruno não sofre dano de queda.","round":1}
   ff-one/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:15Z","id":"ff-one/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Suave: Bruno não sofre dano de queda.","round":1}
   ff-one/5: {"at":"2026-01-02T03:06:16Z","id":"ff-one/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Queda Suave: Bruno não sofre dano de queda.","round":1}
-  ff-none/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:17Z","id":"ff-none/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: ninguém sofre dano de queda.","round":1}
-  ff-none/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:18Z","id":"ff-none/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Queda Suave: ninguém sofre dano de queda.","round":1}
+  ff-none/0: -
+  ff-none/1: -
   ff-none/2: -
-  ff-none/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:20Z","id":"ff-none/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: ninguém sofre dano de queda.","round":1}
-  ff-none/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:21Z","id":"ff-none/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Suave: ninguém sofre dano de queda.","round":1}
-  ff-none/5: {"at":"2026-01-02T03:06:22Z","id":"ff-none/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Queda Suave: ninguém sofre dano de queda.","round":1}
+  ff-none/3: -
+  ff-none/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:21Z","id":"ff-none/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Suave.","round":1}
+  ff-none/5: -
   sf/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:23Z","id":"sf/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Lenta.","round":1}
   sf/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:24Z","id":"sf/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Queda Lenta.","round":1}
   sf/2: -
-  sf/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:26Z","id":"sf/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Lenta.","round":1}
+  sf/3: -
   sf/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:27Z","id":"sf/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Lenta: -20 no dano da queda.","round":1}
   sf/5: {"at":"2026-01-02T03:06:28Z","id":"sf/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Queda Lenta.","round":1}
   sf-by-master/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:29Z","id":"sf-by-master/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Lenta.","round":1}
   sf-by-master/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:30Z","id":"sf-by-master/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Queda Lenta.","round":1}
   sf-by-master/2: -
-  sf-by-master/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:32Z","id":"sf-by-master/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Lenta.","round":1}
+  sf-by-master/3: -
   sf-by-master/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:33Z","id":"sf-by-master/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Lenta: -4 no dano da queda. (respondido pelo mestre)","round":1}
   sf-by-master/5: {"at":"2026-01-02T03:06:34Z","id":"sf-by-master/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Queda Lenta.","round":1}
   conc-kept/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:35Z","id":"conc-kept/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria manteve a concentração em Bênção.","round":1}
   conc-kept/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:36Z","id":"conc-kept/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 manteve a concentração em Bênção.","round":1}
   conc-kept/2: -
-  conc-kept/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:38Z","id":"conc-kept/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria manteve a concentração em Bênção.","round":1}
+  conc-kept/3: -
   conc-kept/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:39Z","id":"conc-kept/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno manteve a concentração em Bênção: 1d20 (12) + 3 = 15. (respondido pelo mestre)","round":1}
   conc-kept/5: {"at":"2026-01-02T03:06:40Z","id":"conc-kept/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém manteve a concentração em Bênção.","round":1}
   conc-kept-nod20/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:41Z","id":"conc-kept-nod20/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria manteve a concentração em Bênção.","round":1}
   conc-kept-nod20/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:42Z","id":"conc-kept-nod20/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 manteve a concentração em Bênção.","round":1}
   conc-kept-nod20/2: -
-  conc-kept-nod20/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:44Z","id":"conc-kept-nod20/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria manteve a concentração em Bênção.","round":1}
+  conc-kept-nod20/3: -
   conc-kept-nod20/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:45Z","id":"conc-kept-nod20/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno manteve a concentração em Bênção.","round":1}
   conc-kept-nod20/5: {"at":"2026-01-02T03:06:46Z","id":"conc-kept-nod20/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém manteve a concentração em Bênção.","round":1}
   conc-failed/0: -
@@ -1586,61 +1586,61 @@ build:
   cs-countered-check/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:05Z","id":"cs-countered-check/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Contramágica: a Bola de Fogo de Goblin 1 foi anulada.","round":1}
   cs-countered-check/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:04:06Z","id":"cs-countered-check/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Contramágica: a Bola de Fogo de Aria foi anulada.","round":1}
   cs-countered-check/2: {"at":"2026-01-02T03:04:07Z","id":"cs-countered-check/2","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"A Bola de Fogo de Aria foi anulada.","round":1}
-  cs-countered-check/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:08Z","id":"cs-countered-check/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Contramágica: a Bola de Fogo foi anulada.","round":1}
+  cs-countered-check/3: -
   cs-countered-check/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:04:09Z","id":"cs-countered-check/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Contramágica: a Bola de Fogo foi anulada.","round":1}
   cs-countered-check/5: {"at":"2026-01-02T03:04:10Z","id":"cs-countered-check/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Contramágica: a Bola de Fogo de Aria foi anulada.","round":1}
   cs-countered-nocheck/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:11Z","id":"cs-countered-nocheck/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Contramágica: a Bola de Fogo de Goblin 1 foi anulada.","round":1}
   cs-countered-nocheck/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:04:12Z","id":"cs-countered-nocheck/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Contramágica: a Bola de Fogo de Aria foi anulada.","round":1}
   cs-countered-nocheck/2: {"at":"2026-01-02T03:04:13Z","id":"cs-countered-nocheck/2","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"A Bola de Fogo de Aria foi anulada.","round":1}
-  cs-countered-nocheck/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:14Z","id":"cs-countered-nocheck/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Contramágica: a Bola de Fogo foi anulada.","round":1}
+  cs-countered-nocheck/3: -
   cs-countered-nocheck/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:04:15Z","id":"cs-countered-nocheck/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Contramágica: a Bola de Fogo foi anulada. (respondido pelo mestre)","round":1}
   cs-countered-nocheck/5: {"at":"2026-01-02T03:04:16Z","id":"cs-countered-nocheck/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Contramágica: a Bola de Fogo de Aria foi anulada.","round":1}
   cs-notcountered/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:17Z","id":"cs-notcountered/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Contramágica, mas a Bola de Fogo de Goblin 1 não foi anulada.","round":1}
   cs-notcountered/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:04:18Z","id":"cs-notcountered/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Contramágica, mas a Bola de Fogo de Aria não foi anulada.","round":1}
   cs-notcountered/2: -
-  cs-notcountered/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:20Z","id":"cs-notcountered/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Contramágica, mas a Bola de Fogo não foi anulada.","round":1}
+  cs-notcountered/3: -
   cs-notcountered/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:04:21Z","id":"cs-notcountered/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Contramágica, mas a Bola de Fogo não foi anulada.","round":1}
   cs-notcountered/5: {"at":"2026-01-02T03:04:22Z","id":"cs-notcountered/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Contramágica, mas a Bola de Fogo de Aria não foi anulada.","round":1}
   cs-nospell/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:29Z","id":"cs-nospell/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Contramágica: a unknown:key de Goblin 1 foi anulada.","round":1}
   cs-nospell/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:04:30Z","id":"cs-nospell/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Contramágica: a unknown:key de Aria foi anulada.","round":1}
   cs-nospell/2: {"at":"2026-01-02T03:04:31Z","id":"cs-nospell/2","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"A unknown:key de Aria foi anulada.","round":1}
-  cs-nospell/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:32Z","id":"cs-nospell/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Contramágica: a unknown:key foi anulada.","round":1}
+  cs-nospell/3: -
   cs-nospell/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:04:33Z","id":"cs-nospell/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Contramágica: a unknown:key foi anulada.","round":1}
   cs-nospell/5: {"at":"2026-01-02T03:04:34Z","id":"cs-nospell/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Contramágica: a unknown:key de Aria foi anulada.","round":1}
   ud/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:35Z","id":"ud/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Esquiva Sobrenatural: o dano caiu pela metade.","round":1}
   ud/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:04:36Z","id":"ud/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Esquiva Sobrenatural: o dano caiu pela metade.","round":1}
   ud/2: -
-  ud/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:38Z","id":"ud/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Esquiva Sobrenatural: o dano caiu pela metade.","round":1}
+  ud/3: -
   ud/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:04:39Z","id":"ud/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Esquiva Sobrenatural: o dano caiu pela metade. (respondido pelo mestre)","round":1}
   ud/5: {"at":"2026-01-02T03:04:40Z","id":"ud/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Esquiva Sobrenatural: o dano caiu pela metade.","round":1}
   mr-die/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:41Z","id":"mr-die/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Aparar: o dano caiu.","round":1}
   mr-die/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:04:42Z","id":"mr-die/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Aparar: o dano caiu.","round":1}
   mr-die/2: -
-  mr-die/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:44Z","id":"mr-die/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Aparar: o dano caiu.","round":1}
+  mr-die/3: -
   mr-die/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:04:45Z","id":"mr-die/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Aparar: 1d8 (4) reduziu o dano, de 9, a 5.","round":1}
   mr-die/5: {"at":"2026-01-02T03:04:46Z","id":"mr-die/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Aparar: o dano caiu.","round":1}
   mr-noname/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:47Z","id":"mr-noname/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou uma manobra: o dano caiu.","round":1}
   mr-noname/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:04:48Z","id":"mr-noname/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou uma manobra: o dano caiu.","round":1}
   mr-noname/2: -
-  mr-noname/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:50Z","id":"mr-noname/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou uma manobra: o dano caiu.","round":1}
+  mr-noname/3: -
   mr-noname/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:04:51Z","id":"mr-noname/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou uma manobra: o dano caiu.","round":1}
   mr-noname/5: {"at":"2026-01-02T03:04:52Z","id":"mr-noname/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou uma manobra: o dano caiu.","round":1}
   df-die/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:53Z","id":"df-die/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Defletir Projéteis: o dano caiu a 0 e apanhou o projétil.","round":1}
   df-die/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:04:54Z","id":"df-die/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Defletir Projéteis: o dano caiu a 0 e apanhou o projétil.","round":1}
   df-die/2: -
-  df-die/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:56Z","id":"df-die/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Defletir Projéteis: o dano caiu a 0 e apanhou o projétil.","round":1}
+  df-die/3: -
   df-die/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:04:57Z","id":"df-die/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Defletir Projéteis: 1d10 (6) reduziu o dano, de 9, a 3; apanhou o projétil.","round":1}
   df-die/5: {"at":"2026-01-02T03:04:58Z","id":"df-die/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Defletir Projéteis: o dano caiu a 0 e apanhou o projétil.","round":1}
   df-die-nocatch/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:04:59Z","id":"df-die-nocatch/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Defletir Projéteis: o dano caiu.","round":1}
   df-die-nocatch/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:05:00Z","id":"df-die-nocatch/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Defletir Projéteis: o dano caiu.","round":1}
   df-die-nocatch/2: -
-  df-die-nocatch/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:05:02Z","id":"df-die-nocatch/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Defletir Projéteis: o dano caiu.","round":1}
+  df-die-nocatch/3: -
   df-die-nocatch/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:05:03Z","id":"df-die-nocatch/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Defletir Projéteis: 1d10 (6) reduziu o dano, de 9, a 3.","round":1}
   df-die-nocatch/5: {"at":"2026-01-02T03:05:04Z","id":"df-die-nocatch/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Defletir Projéteis: o dano caiu.","round":1}
   df-catch/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:05:05Z","id":"df-catch/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Defletir Projéteis: o dano caiu a 0 e apanhou o projétil.","round":1}
   df-catch/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:05:06Z","id":"df-catch/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Defletir Projéteis: o dano caiu a 0 e apanhou o projétil.","round":1}
   df-catch/2: -
-  df-catch/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:05:08Z","id":"df-catch/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Defletir Projéteis: o dano caiu a 0 e apanhou o projétil.","round":1}
+  df-catch/3: -
   df-catch/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:05:09Z","id":"df-catch/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Defletir Projéteis: o dano caiu a 0 e apanhou o projétil.","round":1}
   df-catch/5: {"at":"2026-01-02T03:05:10Z","id":"df-catch/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Defletir Projéteis: o dano caiu a 0 e apanhou o projétil.","round":1}
   df-none/0: -
@@ -1682,13 +1682,13 @@ build:
   hr-failed/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:05:47Z","id":"hr-failed/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Repreensão Infernal contra Goblin 1: Goblin 1 falhou no teste de resistência e sofreu fogo.","round":1}
   hr-failed/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:05:48Z","id":"hr-failed/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Repreensão Infernal contra Aria: Aria falhou no teste de resistência e sofreu fogo.","round":1}
   hr-failed/2: -
-  hr-failed/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:05:50Z","id":"hr-failed/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Repreensão Infernal.","round":1}
+  hr-failed/3: -
   hr-failed/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:05:51Z","id":"hr-failed/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Repreensão Infernal.","round":1}
   hr-failed/5: {"at":"2026-01-02T03:05:52Z","id":"hr-failed/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Repreensão Infernal contra Aria: Aria falhou no teste de resistência e sofreu fogo.","round":1}
   hr-saved/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:05:53Z","id":"hr-saved/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Repreensão Infernal contra Goblin 1: Goblin 1 passou no teste de resistência e sofreu metade do fogo.","round":1}
   hr-saved/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:05:54Z","id":"hr-saved/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Repreensão Infernal contra Aria: Aria passou no teste de resistência e sofreu metade do fogo.","round":1}
   hr-saved/2: -
-  hr-saved/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:05:56Z","id":"hr-saved/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Repreensão Infernal.","round":1}
+  hr-saved/3: -
   hr-saved/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:05:57Z","id":"hr-saved/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Repreensão Infernal. (respondido pelo mestre)","round":1}
   hr-saved/5: {"at":"2026-01-02T03:05:58Z","id":"hr-saved/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Repreensão Infernal contra Aria: Aria passou no teste de resistência e sofreu metade do fogo.","round":1}
   hr-nodc/0: -
@@ -1709,34 +1709,34 @@ build:
   ff-one/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:14Z","id":"ff-one/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: Bruno não sofre dano de queda.","round":1}
   ff-one/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:15Z","id":"ff-one/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Suave: Bruno não sofre dano de queda.","round":1}
   ff-one/5: {"at":"2026-01-02T03:06:16Z","id":"ff-one/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Queda Suave: Bruno não sofre dano de queda.","round":1}
-  ff-none/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:17Z","id":"ff-none/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: ninguém sofre dano de queda.","round":1}
-  ff-none/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:18Z","id":"ff-none/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Queda Suave: ninguém sofre dano de queda.","round":1}
+  ff-none/0: -
+  ff-none/1: -
   ff-none/2: -
-  ff-none/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:20Z","id":"ff-none/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Suave: ninguém sofre dano de queda.","round":1}
-  ff-none/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:21Z","id":"ff-none/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Suave: ninguém sofre dano de queda.","round":1}
-  ff-none/5: {"at":"2026-01-02T03:06:22Z","id":"ff-none/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Queda Suave: ninguém sofre dano de queda.","round":1}
+  ff-none/3: -
+  ff-none/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:21Z","id":"ff-none/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Suave.","round":1}
+  ff-none/5: -
   sf/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:23Z","id":"sf/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Lenta.","round":1}
   sf/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:24Z","id":"sf/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Queda Lenta.","round":1}
   sf/2: -
-  sf/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:26Z","id":"sf/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Lenta.","round":1}
+  sf/3: -
   sf/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:27Z","id":"sf/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Lenta: -20 no dano da queda.","round":1}
   sf/5: {"at":"2026-01-02T03:06:28Z","id":"sf/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Queda Lenta.","round":1}
   sf-by-master/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:29Z","id":"sf-by-master/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Lenta.","round":1}
   sf-by-master/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:30Z","id":"sf-by-master/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 usou Queda Lenta.","round":1}
   sf-by-master/2: -
-  sf-by-master/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:32Z","id":"sf-by-master/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria usou Queda Lenta.","round":1}
+  sf-by-master/3: -
   sf-by-master/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:33Z","id":"sf-by-master/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno usou Queda Lenta: -4 no dano da queda. (respondido pelo mestre)","round":1}
   sf-by-master/5: {"at":"2026-01-02T03:06:34Z","id":"sf-by-master/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém usou Queda Lenta.","round":1}
   conc-kept/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:35Z","id":"conc-kept/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria manteve a concentração em Bênção.","round":1}
   conc-kept/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:36Z","id":"conc-kept/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 manteve a concentração em Bênção.","round":1}
   conc-kept/2: -
-  conc-kept/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:38Z","id":"conc-kept/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria manteve a concentração em Bênção.","round":1}
+  conc-kept/3: -
   conc-kept/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:39Z","id":"conc-kept/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno manteve a concentração em Bênção: 1d20 (12) + 3 = 15. (respondido pelo mestre)","round":1}
   conc-kept/5: {"at":"2026-01-02T03:06:40Z","id":"conc-kept/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém manteve a concentração em Bênção.","round":1}
   conc-kept-nod20/0: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:41Z","id":"conc-kept-nod20/0","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria manteve a concentração em Bênção.","round":1}
   conc-kept-nod20/1: {"actor_id":"npc-gob","actor_label":"Goblin 1","at":"2026-01-02T03:06:42Z","id":"conc-kept-nod20/1","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Goblin 1 manteve a concentração em Bênção.","round":1}
   conc-kept-nod20/2: -
-  conc-kept-nod20/3: {"actor_id":"pc-aria","actor_label":"Aria","at":"2026-01-02T03:06:44Z","id":"conc-kept-nod20/3","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Aria manteve a concentração em Bênção.","round":1}
+  conc-kept-nod20/3: -
   conc-kept-nod20/4: {"actor_id":"pc-bruno","actor_label":"Bruno","at":"2026-01-02T03:06:45Z","id":"conc-kept-nod20/4","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Bruno manteve a concentração em Bênção.","round":1}
   conc-kept-nod20/5: {"at":"2026-01-02T03:06:46Z","id":"conc-kept-nod20/5","kind":"COMBAT_LOG_KIND_REACTION_WINDOW","reaction_text_pt":"Alguém manteve a concentração em Bênção.","round":1}
   conc-failed/0: -

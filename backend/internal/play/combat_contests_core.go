@@ -213,7 +213,8 @@ type contestRoll struct {
 	// inspiration_lucky.go): Faces hold the new face, and this the 1 it replaced and where.
 	Lucky *luckyReroll `json:"lucky,omitempty"`
 	// Stroke is the use of Stroke of Luck on the check (held_stroke.go): Faces hold the 20, and this keeps the d20 it replaced.
-	Stroke *strokeUse `json:"stroke,omitempty"`
+	Stroke *strokeUse         `json:"stroke,omitempty"`
+	Fail   *advantage.Failure `json:"auto_fail,omitempty"` // the save failed with no die: no faces, total 0
 }
 
 // proto is the roll as a view reads it, with the skill's enum for a contest roll.
@@ -227,6 +228,9 @@ func (r contestRoll) proto(master bool) *playv1.CheckRoll {
 	}
 	if r.CountedAs != 0 {
 		out.TreatedAs, out.TreatedAsSource = new(r.CountedAs), legacySource(r.CountedBy)
+	}
+	if r.Fail != nil {
+		out.AutoFailed, out.AutoFailReasonPt = true, r.Fail.For(master)
 	}
 	return out
 }
@@ -451,7 +455,7 @@ func (s *Service) stateNotes(ctx context.Context, tx pgx.Tx, campaignID string, 
 		StealthArmor: skill == skillStealth && sheet.Traits.StealthDisadvantage, Perception: skill == skillPercept,
 	}
 	// What the roller may not read is told by the rule the other checks use (an effect the master hides, a condition it gives, the sun).
-	hide := hideFor(hiddenConditionsOf(states, who), hasHiddenEffect(states, who.ID))
+	hide := hiddenToRoller(states, who)
 	var out []rollNote
 	for _, src := range combat.SaveMode(scene) {
 		if note, ok := checkSourceNotes[src.Kind]; ok {

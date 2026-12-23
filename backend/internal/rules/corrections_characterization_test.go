@@ -37,7 +37,9 @@ func correctionsContent() *content {
 			"proficiency:flute":  {Key: "proficiency:flute", Kind: "tool"},
 			"proficiency:shield": {Key: "proficiency:shield", Kind: "armor"},
 		},
-		skills: map[string]*srd51.Skill{"skill:perception": {}},
+		skills:    map[string]*srd51.Skill{"skill:perception": {}},
+		equipment: map[string]*srd51.Equipment{"equipment:rope": {Key: "equipment:rope"}},
+		namesEN:   map[string]string{},
 		named: map[string]*srd51.Named{
 			"damage-type:fire": {}, "damage-type:cold": {}, "condition:deafened": {}, "damage-type:ghost": nil,
 		},
@@ -226,6 +228,18 @@ func correctionsCases() map[string]string {
 	sec("bad: multiclass option that is not a tool", mc, mcc(`"choose":1,"options":["proficiency:shield"]`))
 	sec("bad: multiclass option listed twice", mc, mcc(`"choose":1,"options":["proficiency:lute","proficiency:lute"]`))
 	sec("ok: multiclass", mc, mcc(`"choose":2,"options":["proficiency:lute","proficiency:flute"]`))
+
+	// equipment_corrections
+	const eq = "equipment_corrections"
+	piece := func(key, name, kind, source string) string {
+		return `{"key":"` + key + `","name":"` + name + `","kind":"` + kind + `","source":"` + source + `"}`
+	}
+	sec("bad: equipment of a key that is not equipment", eq, piece("proficiency:lute", "Lute", "tool", "SRD"))
+	sec("bad: equipment without a name", eq, piece("equipment:lute", "", "tool", "SRD"))
+	sec("bad: equipment of an unknown kind", eq, piece("equipment:lute", "Lute", "weapon", "SRD"))
+	sec("bad: equipment without a source", eq, piece("equipment:lute", "Lute", "tool", ""))
+	sec("bad: equipment the snapshot has", eq, piece("equipment:rope", "Rope", "tool", "SRD"))
+	sec("bad: equipment added twice", eq, piece("equipment:lute", "Lute", "tool", "SRD")+","+piece("equipment:lute", "Lute", "tool", "SRD"))
 
 	// expanded_list_corrections
 	const el = "expanded_list_corrections"

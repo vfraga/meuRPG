@@ -1,5 +1,10 @@
-import { DeathSaveOutcome, type DeathSave } from '../../../gen/meurpg/play/v1/combat_pb';
-import { rollText } from './combat-dice';
+import {
+  DeathSaveOutcome,
+  type DeathSave,
+  type DiceRoll,
+} from '../../../gen/meurpg/play/v1/combat_pb';
+import { RollMode } from '../../../gen/meurpg/play/v1/combat_rolls_pb';
+import { extraDiceText, modifierText, rollText, treatedSourceName } from './combat-dice';
 import { hookEffects } from './hook-text';
 
 /**
@@ -22,6 +27,54 @@ export function countsSentence(successes: number, failures: number): string {
   const s = `${successes} ${successes === 1 ? 'sucesso' : 'sucessos'}`;
   const f = `${failures} ${failures === 1 ? 'falha' : 'falhas'}`;
   return `${s}, ${f}`;
+}
+
+/** How a death save with advantage or disadvantage takes its two d20: which one counts, for the sum and for the words. */
+export interface SavePair {
+  readonly combine: 'higher' | 'lower';
+  readonly word: 'maior' | 'menor';
+}
+
+/** The pair of a mode, or `null` for a save of one d20. */
+export function pairOf(mode: RollMode): SavePair | null {
+  switch (mode) {
+    case RollMode.ADVANTAGE:
+      return { combine: 'higher', word: 'maior' };
+    case RollMode.DISADVANTAGE:
+      return { combine: 'lower', word: 'menor' };
+    default:
+      return null;
+  }
+}
+
+/** The two fields of a pair of physical d20, in the order they were rolled. */
+export const SAVE_PAIR_FIELDS = [
+  { key: 'd20-1', label: 'Primeiro d20', min: 1, max: 20 },
+  { key: 'd20-2', label: 'Segundo d20', min: 1, max: 20 },
+] as const;
+
+/** The line over the two fields. */
+export function savePairHint(pair: SavePair): string {
+  return `Role os dois d20 e digite os dois números, na ordem em que saíram (1 a 20 cada). Conta o ${pair.word}.`;
+}
+
+/** The d20 of a death save for a sentence: a pair reads both faces and the one that counts ("2d20 (17, 8), vale o menor: 8",
+ * with an added die "8 + 3 = 11"; a die a feature raised "5 → 10 (Olho Aguçado) = 10"), marked "dado físico" when typed; a
+ * single d20 reads as any roll. */
+export function saveRollText(roll: DiceRoll, mode: RollMode): string {
+  const pair = pairOf(mode);
+  if (!pair || roll.faces.length < 2) {
+    return rollText(roll);
+  }
+  const kept = roll.faces[roll.countedIndex] ?? roll.faces[0];
+  const raised =
+    roll.treatedAs === undefined || kept >= roll.treatedAs
+      ? ''
+      : ` → ${roll.treatedAs} (${treatedSourceName(roll.treatedAsSource, roll.treatedAsSourceName)})`;
+  const added = raised + modifierText(roll.modifier) + extraDiceText(roll).text;
+  const sum = added ? `${kept}${added} = ${roll.total}` : `${kept}`;
+  const typed = roll.physical ? ' · dado físico' : '';
+  return `2d20 (${roll.faces.join(', ')}), vale o ${pair.word}: ${sum}${typed}`;
 }
 
 /** A hook that stood the character up (a table feature, MR-025): the save's word, who acted, and that no failure counts. */
@@ -47,7 +100,7 @@ function hookTail(hook: DeathSave['hook']): string {
  * ("Brisa volta com 1 PV"); three successes make it stable. */
 export function saveAnnouncement(save: DeathSave, name: string): string {
   const roll = save.roll
-    ? `Teste contra a morte: ${rollText(save.roll)}.`
+    ? `Teste contra a morte: ${saveRollText(save.roll, save.mode)}.`
     : 'Teste contra a morte.';
   const stoodUp = standUpText(save);
   if (stoodUp) {

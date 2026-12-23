@@ -64,3 +64,45 @@ export async function tableWithOpenChoices(masterPage: Page, playerPage: Page, n
   await startSessionRPC(masterPage, campaignId);
   return { campaignId, characterId: character.id };
 }
+
+/** A level 1 bard, the starting class, with its three skills picked and no instrument named on the sheet. */
+export const bardWithoutInstruments: CharacterBuild = {
+  name: 'Cecília',
+  raceKey: 'race:human',
+  race: 'Humano',
+  classKey: 'class:bard',
+  class: 'Bardo',
+  level: 1,
+  background: 'Artista de feira',
+  backgroundSkillKeys: ['skill:history', 'skill:insight'],
+  backgroundSkills: ['História', 'Intuição'],
+  extraSkillKeys: ['skill:performance', 'skill:persuasion', 'skill:perception'],
+  extraSkills: ['Atuação', 'Persuasão', 'Percepção'],
+  scores: { for: 8, des: 14, con: 14, int: 12, sab: 10, car: 16 },
+};
+
+/** The bard's spells of level 1: the sheet is complete but for the three instruments. */
+export const bardSpells = {
+  cantripKeys: ['spell:vicious-mockery', 'spell:light'],
+  knownSpellKeys: ['spell:healing-word', 'spell:charm-person', 'spell:thunderwave', 'spell:faerie-fire'],
+};
+
+/**
+ * The master takes the bard's instruments out of the stored sheet: `createCharacterRPC` makes every open choice by
+ * default, and a tool choice only warns while open, so the server accepts the sheet without it.
+ */
+export async function takeOutInstrumentsRPC(master: Page, campaignId: string, characterId: string): Promise<void> {
+  const got = await callRPC(master, 'meurpg.characters.v1.CharacterService/GetCharacter', { campaignId, characterId });
+  expect(got.ok(), await got.text()).toBeTruthy();
+  const { name, revision, sheet } = (await got.json()).character;
+  const kept = (sheet.full.featureChoiceKeys as string[]).filter((k) => !k.startsWith('class:bard#tool='));
+  expect(kept.length, 'the sheet had instruments to take out').toBeLessThan(sheet.full.featureChoiceKeys.length);
+  const put = await callRPC(master, 'meurpg.characters.v1.CharacterService/UpdateCharacter', {
+    campaignId,
+    characterId,
+    revision,
+    name,
+    sheet: { full: { ...sheet.full, featureChoiceKeys: kept } },
+  });
+  expect(put.ok(), await put.text()).toBeTruthy();
+}

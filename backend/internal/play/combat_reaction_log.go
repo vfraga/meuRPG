@@ -3,6 +3,7 @@ package play
 import (
 	"context"
 	"fmt"
+	"slices"
 
 	"google.golang.org/protobuf/types/known/timestamppb"
 
@@ -28,9 +29,10 @@ func (e *logEntry) reactionEntry(ctx context.Context, v combatViewer, byID map[s
 	if text == "" {
 		return nil, false
 	}
-	// On a fogged map the line is for who saw it happen, also when it names nobody; a reactor's own
-	// player always has their line.
-	if !v.master && !e.ev.seenByViewer(v) && !v.owns(byID[e.ev.Actor]) {
+	// A player gets no line whose other side is hidden, then or now (RN-10), nor,
+	// on a fogged map, one they did not see happen, even one that names nobody; a reactor's own player always has their line.
+	otherHidden := e.ev.otherSideHidden(byID)
+	if !v.master && (otherHidden || e.ev.noneSavedFor(v, byID) || !e.ev.seenByViewer(v)) && !v.owns(byID[e.ev.Actor]) {
 		return nil, false
 	}
 	actor := byID[e.ev.Actor]
@@ -46,10 +48,48 @@ func (e *logEntry) reactionEntry(ctx context.Context, v combatViewer, byID map[s
 	if v.master {
 		// The players' line, if they get one: a line they do not get is marked.
 		playersText, _ := e.reactionLine(ctx, combatViewer{}, byID, names)
-		out.Hidden = playersText == ""
+		out.Hidden = playersText == "" || otherHidden
 		out.Undoable = false
 	}
 	return out, true
+}
+
+// otherSideHidden says every combatant the reaction was about, besides the reactor, is hidden: when it happened, or in byID, the
+// combatants as they are now (nil reads the event alone, as the live hint does). Its line and its hint are then the reactor's own
+// player's and the master's. The creatures a Feather Fall saved are its other side, and one of them in the open keeps the line for
+// everyone. Cutting Words names the bard alone, so nobody it was about takes its line away.
+func (ev actionEvent) otherSideHidden(byID map[string]playdb.Combatant) bool {
+	re := ev.Reaction
+	switch {
+	case re != nil && re.Kind == string(reaction.CuttingWords):
+		return false
+	case re != nil && len(re.Saved2) > 0:
+		return !slices.ContainsFunc(re.Saved2, func(id string) bool { return !re.savedHidden(byID[id], id) })
+	}
+	return ev.AttackerHidden || byID[ev.Target].Hidden
+}
+
+// savedHidden says a creature Feather Fall saved was hidden then or, as it is now, is.
+func (re *reactionEvent) savedHidden(now playdb.Combatant, id string) bool {
+	return now.Hidden || slices.Contains(re.SavedHidden, id)
+}
+
+// savedUnseen says a creature Feather Fall saved was an NPC in the fog that this player did not see then.
+func (ev actionEvent) savedUnseen(userID, id string) bool {
+	seen := ev.Reaction.SavedSeen
+	i := slices.IndexFunc(seen, func(s effectSeen) bool { return s.Target == id })
+	return i >= 0 && seen[i].unseenBy(ev.CoverUsers, userID)
+}
+
+// readsSaved says a player may read that Feather Fall saved the creature: not hidden, then or now, and seen when it was cast.
+func (ev actionEvent) readsSaved(v combatViewer, now playdb.Combatant, id string) bool {
+	return !ev.Reaction.savedHidden(now, id) && !ev.savedUnseen(v.userID, id)
+}
+
+// noneSavedFor says the line is a Feather Fall's and the player may read none of the creatures it saved.
+func (ev actionEvent) noneSavedFor(v combatViewer, byID map[string]playdb.Combatant) bool {
+	saved := ev.Reaction.Saved2
+	return len(saved) > 0 && !slices.ContainsFunc(saved, func(id string) bool { return ev.readsSaved(v, byID[id], id) })
 }
 
 // reactionFacts are what every reaction's line shares: who the reactor and the other
@@ -114,7 +154,7 @@ func (e *logEntry) reactionFacts(ctx context.Context, re *reactionEvent, v comba
 		// hid, now or when it happened, is not (RN-10).
 		seesReactor: v.master || (!reactor.Hidden && !e.ev.Secret) || v.owns(reactor),
 		// The other combatant of the line (the caster, the attacker, the aggressor) the same.
-		seesOther: v.master || (other.ID != "" && !other.Hidden),
+		seesOther: v.master || (other.ID != "" && !other.Hidden && !e.ev.AttackerHidden),
 		who:       reactor.Label,
 	}
 	if reactor.ID == "" {
@@ -284,7 +324,7 @@ func (f *reactionFacts) featherFall() (string, bool) {
 	if !f.re.Used || !f.seesReactor {
 		return "", false
 	}
-	return fmt.Sprintf("%s usou Queda Suave: %s.%s", f.who, fallText(f.re, f.byID, f.v), f.by), true
+	return fmt.Sprintf("%s usou Queda Suave%s.%s", f.who, fallText(f.e.ev, f.byID, f.v), f.by), true
 }
 
 func (f *reactionFacts) concentration() (string, bool) {
@@ -378,33 +418,22 @@ func rebukeCost(re *reactionEvent) string {
 	return fmt.Sprintf("espaço de %s", ordinalLevel(re.Level))
 }
 
-// fallText names the creatures a Feather Fall saved, the ones the reader sees.
-func fallText(re *reactionEvent, byID map[string]playdb.Combatant, v combatViewer) string {
+// fallText names the creatures a Feather Fall saved, the ones the reader may read of; with none of them it says nothing of the fall.
+func fallText(ev actionEvent, byID map[string]playdb.Combatant, v combatViewer) string {
 	var labels []string
-	for _, id := range re.Saved2 {
-		if x, ok := byID[id]; ok && (v.master || !x.Hidden) {
+	for _, id := range ev.Reaction.Saved2 {
+		if x, ok := byID[id]; ok && (v.master || v.owns(x) || ev.readsSaved(v, x, id)) {
 			labels = append(labels, x.Label)
 		}
 	}
 	switch len(labels) {
 	case 0:
-		return "ninguém sofre dano de queda"
-	case 1:
-		return labels[0] + " não sofre dano de queda"
-	}
-	return joinLabels(labels) + " não sofrem dano de queda"
-}
-
-func joinLabels(l []string) string {
-	if len(l) == 1 {
-		return l[0]
-	}
-	out := ""
-	for i, x := range l[:len(l)-1] {
-		if i > 0 {
-			out += ", "
+		if len(ev.Reaction.Saved2) == 0 {
+			return ": ninguém sofre dano de queda"
 		}
-		out += x
+		return ""
+	case 1:
+		return ": " + labels[0] + " não sofre dano de queda"
 	}
-	return out + " e " + l[len(l)-1]
+	return ": " + joinAnd(labels) + " não sofrem dano de queda"
 }

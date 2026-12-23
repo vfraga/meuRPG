@@ -111,7 +111,8 @@ type FeatUnmet struct {
 }
 
 // FeatIncrease is the feat's ability_increase effect: the player chooses Count
-// different abilities from From and adds Value to each, none above 20.
+// different abilities from From and adds Value to each, none above its ceiling (20, or
+// the limit of a feature that raises the ability).
 type FeatIncrease struct {
 	Count int
 	From  []Ability
@@ -148,9 +149,10 @@ type FeatOption struct {
 	Qualifies bool
 	Unmet     []FeatUnmet
 	// Capped are the abilities of the feat's list that cannot take its increase because
-	// they would pass 20 (SRD 5.1, Ability Score Improvement): a feat that lets the player
-	// choose never offers them. A feat that raises every ability it lists is still taken: the
-	// increase stops at 20 and its other effects apply.
+	// they would pass their ceiling (20, or a feature's limit; SRD 5.1, Ability Score
+	// Improvement): a feat that lets the player choose never offers them. A feat that raises
+	// every ability it lists is still taken: the increase stops at the ceiling and its other
+	// effects apply.
 	Capped []Ability
 }
 
@@ -276,14 +278,27 @@ func (c *content) lostFeats(b Build, d Derived) map[string]*LostPrerequisite {
 	return lost
 }
 
-// cappedAbilities are the abilities of an increase's list that would pass 20 with it.
+// increaseRoom is how much of an increase each ability can still take on d, the sheet at the new
+// level without the increase: its ceiling (20, or a feature's limit) less the character's own
+// score, never an item's. It is negative for a score already past the ceiling.
+func increaseRoom(d Derived) map[Ability]int {
+	room := map[Ability]int{}
+	for _, s := range d.Abilities {
+		own, ceiling := s.ownAndCeiling()
+		room[s.Ability] = ceiling - own
+	}
+	return room
+}
+
+// cappedAbilities are the abilities of an increase's list that would pass their ceiling with it.
 func cappedAbilities(inc *FeatIncrease, d Derived) []Ability {
 	if inc == nil {
 		return nil
 	}
 	var out []Ability
+	room := increaseRoom(d)
 	for _, s := range d.Abilities {
-		if slices.Contains(inc.From, s.Ability) && s.Score+inc.Value > MaxNormalScore {
+		if slices.Contains(inc.From, s.Ability) && inc.Value > room[s.Ability] {
 			out = append(out, s.Ability)
 		}
 	}

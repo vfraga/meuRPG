@@ -276,7 +276,7 @@ func refuseChoices(content *rules.Content, m authz.Membership, kind string, shee
 	if kind != kindPlayer || isMaster(m) || sheet == nil {
 		return nil
 	}
-	problems := content.Choices(buildOf(sheet)).ChoiceProblems(true)
+	problems := content.Choices(buildOf(sheet)).ChoiceProblemsSince(before.GetFeatureChoiceKeys(), true)
 	if before != nil {
 		type known struct {
 			code   string
@@ -681,7 +681,7 @@ func refuseNewChoiceProblems(content *rules.Content, before, after *charactersv1
 	for _, p := range content.Choices(buildOf(before)).ChoiceProblems(false) {
 		had[p.Code+"|"+p.ChoiceKey+"|"+p.OptionKey] = true
 	}
-	for _, p := range content.Choices(buildOf(after)).ChoiceProblems(false) {
+	for _, p := range content.Choices(buildOf(after)).ChoiceProblemsSince(before.GetFeatureChoiceKeys(), false) {
 		if !had[p.Code+"|"+p.ChoiceKey+"|"+p.OptionKey] {
 			return errChoices(choiceProblemReasons[p.Code], choiceIssueOf(p, "sheet."+p.Field))
 		}

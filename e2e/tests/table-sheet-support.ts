@@ -174,7 +174,8 @@ export function icaroSheetBody(classKey: string, experiencePoints = 300): Record
           featureText: 'Você sempre acha o ponto mais alto de um lugar.',
           equipment: 'Uma luneta, um rolo de corda e 10 PO.',
         },
-        skillProficiencyKeys: ['skill:athletics', 'skill:nature'],
+        // Nature is not on the Fighter's list, so the server refuses a Fighter who picks it.
+        skillProficiencyKeys: ['skill:athletics', classKey === 'class:fighter' ? 'skill:history' : 'skill:nature'],
         hitPoints: { method: 'HIT_POINTS_METHOD_AVERAGE' },
         experiencePoints,
       },
@@ -187,6 +188,26 @@ export async function createSheetRPC(player: Page, campaignId: string, body: Rec
   const res = await createCharacterRPC(player, campaignId, body);
   expect(res.ok(), await res.text()).toBeTruthy();
   return (await res.json()).character.id as string;
+}
+
+/** The master rewrites the manual bonuses and the item scores of a stored sheet (#1120). */
+export async function masterSetsAbilityPartsRPC(
+  master: Page,
+  campaignId: string,
+  characterId: string,
+  parts: { extraAbilityBonuses?: Record<string, number>; itemAbilityScores?: Record<string, number> },
+): Promise<void> {
+  const got = await callRPC(master, 'meurpg.characters.v1.CharacterService/GetCharacter', { campaignId, characterId });
+  expect(got.ok(), await got.text()).toBeTruthy();
+  const { name, revision, sheet } = (await got.json()).character;
+  const put = await callRPC(master, 'meurpg.characters.v1.CharacterService/UpdateCharacter', {
+    campaignId,
+    characterId,
+    revision,
+    name,
+    sheet: { full: { ...sheet.full, extraAbilityBonuses: parts.extraAbilityBonuses ?? {}, itemAbilityScores: parts.itemAbilityScores ?? {} } },
+  });
+  expect(put.ok(), await put.text()).toBeTruthy();
 }
 
 /** A session open (the sheet locks, RN-01) and the milestone that lets the character level up (RN-12). */

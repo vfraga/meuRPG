@@ -41,6 +41,15 @@ describe('CombatClient: roll modes, damage parts and requests', () => {
     expect(req.rollModeRequestId).toBe('r1');
   });
 
+  it('sends both typed faces of a death save and no single roll', async () => {
+    const rollDeathSave = vi.fn().mockResolvedValue({ encounter: {} });
+    const client = clientWith({ rollDeathSave });
+    await client.combatants.rollDeathSave('c', 'e', 'b', { faces: [17, 8] }, 'k');
+    const req = rollDeathSave.mock.calls[0][0];
+    expect(req.d20Faces).toEqual([17, 8]);
+    expect(req.roll).toEqual({ case: undefined });
+  });
+
   it('leaves the mode out when the suggestion stands and keeps the single typed face', async () => {
     const rollAttack = vi.fn().mockResolvedValue({ encounter: {}, roll: {} });
     const client = clientWith({ rollAttack });

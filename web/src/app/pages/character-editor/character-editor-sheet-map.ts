@@ -13,6 +13,7 @@ import {
   SheetMagicItem,
   WeaponMark,
 } from '../../../gen/meurpg/characters/v1/characters_pb';
+import { ABILITY_KEYS } from '../../core/characters/characters.types';
 import { damageTypeFromGen, damageTypeToGen } from '../../core/characters/damage-type-gen';
 import {
   AlignmentKey,
@@ -20,6 +21,7 @@ import {
   CharacterFormValue,
   CuttingWordsAskKey,
   HitPointsMethod,
+  ItemScoresInput,
 } from './character-editor.types';
 
 /** An ability score a sheet leaves out reads as the default 10. */
@@ -194,6 +196,7 @@ export function toFullSheetInit(v: CharacterFormValue) {
     // Nor for the magic items and their attunement: a new sheet has none, and a save of a loaded one keeps the list
     // as it was read (`SetAttunement` is the one call that changes who is attuned).
     magicItems: [] as SheetMagicItem[],
+    itemAbilityScores: itemScoresToWire(v.itemAbilityScores),
     ammunition: [] as SheetAmmunition[],
     // Nor for the infusions: the server fills them on every read and a save ignores them.
     infusions: [] as SheetInfusion[],
@@ -355,6 +358,34 @@ function backgroundFieldsOf(background: GenFullSheet['background']) {
   };
 }
 
+/** The "Valor com item" fields as the message: an empty one is 0 (no item), and six empty ones send nothing. */
+function itemScoresToWire(scores: ItemScoresInput) {
+  if (ABILITY_KEYS.every((key) => scores[key] === null)) {
+    return undefined;
+  }
+  return {
+    strength: scores.str ?? 0,
+    dexterity: scores.dex ?? 0,
+    constitution: scores.con ?? 0,
+    intelligence: scores.int ?? 0,
+    wisdom: scores.wis ?? 0,
+    charisma: scores.cha ?? 0,
+  };
+}
+
+/** The message's item scores as the form's fields: 0 or unset is an empty field. */
+function itemScoresFromWire(scores: GenFullSheet['itemAbilityScores']): ItemScoresInput {
+  const raw = scoresOf(scores, 0);
+  return {
+    str: raw.str || null,
+    dex: raw.dex || null,
+    con: raw.con || null,
+    int: raw.int || null,
+    wis: raw.wis || null,
+    cha: raw.cha || null,
+  };
+}
+
 /** The six scores of a message, `fallback` for one the message leaves out. */
 function scoresOf(scores: GenFullSheet['baseScores'], fallback: number) {
   return {
@@ -382,6 +413,7 @@ export function toFormFullSheet(name: string, full: GenFullSheet): CharacterForm
     featKeys: full.featKeys,
     featSlots: { ...full.featSlots },
     extraAbilityBonuses: scoresOf(full.extraAbilityBonuses, 0),
+    itemAbilityScores: itemScoresFromWire(full.itemAbilityScores),
     hitPointsMethod:
       HIT_POINTS_METHOD_FROM_GEN[full.hitPoints?.method ?? GenHitPointsMethod.AVERAGE],
     hitPointsRolls: full.hitPoints?.rolls ?? [],

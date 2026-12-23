@@ -8,6 +8,7 @@ import { applySnapshot } from '../../core/play/vitals';
 import type { CampaignInfoVm, ShownImageVm } from '../../core/play/live-session.types';
 import type { LiveSessionParts, LiveSessionServices } from './live-session-deps';
 import type { LiveSessionState } from './live-session-state';
+import { changeVitals } from './zero-hit-points';
 
 const MAGE_ARMOR_KEY = 'spell:mage-armor';
 
@@ -282,7 +283,7 @@ export class LiveSessionLoader {
     try {
       const snapshot = await this.services.source.getLiveSession(campaignId);
       if (generation === this.generation) {
-        this.state.vitals.update((list) => applySnapshot(list, snapshot.vitals));
+        changeVitals(this.state, this.parts, (list) => applySnapshot(list, snapshot.vitals));
       }
     } catch {
       // Keep what is on screen: the vitals event of the character, or the next connection, brings it.

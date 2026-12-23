@@ -267,7 +267,7 @@ describe('RestCard (PM-07b 9)', () => {
       expect(sw.getAttribute('aria-checked')).toBe('false');
       expect(flat(el.querySelector('.question__food'))).toContain('Sem comida ou bebida');
       expect(flat(el.querySelector('.question__food'))).toContain(
-        'Com comida e bebida, o descanso longo baixa 1 nível de exaustão de cada personagem.',
+        'Com comida e bebida, o descanso longo baixa 1 nível de exaustão de quem o começa com pelo menos 1 PV.',
       );
       button('Descansar').click();
       await settle();

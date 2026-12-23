@@ -519,9 +519,9 @@ type RestPreview struct {
 	// The resources that come back, with the uses spent now. Only those with
 	// something spent.
 	Resources []*RestResourceBack `protobuf:"bytes,3,rep,name=resources,proto3" json:"resources,omitempty"`
-	// A long rest of a character at 0 hit points gives nothing: "must have at least
-	// 1 hit point at the start of the rest" (SRD 5.1). The rest of the preview is
-	// empty then.
+	// A long rest of a character at 0 hit points gives nothing ("must have at least
+	// 1 hit point at the start of the rest", SRD 5.1), and no rest gives anything to
+	// one with three failed death saves there. The rest of the preview is empty then.
 	NoBenefit bool `protobuf:"varint,4,opt,name=no_benefit,json=noBenefit,proto3" json:"no_benefit,omitempty"`
 	// A long rest: the hit points now and the maximum they go back to.
 	HitPointsCurrent int32 `protobuf:"varint,5,opt,name=hit_points_current,json=hitPointsCurrent,proto3" json:"hit_points_current,omitempty"`
@@ -814,7 +814,7 @@ type TakeRestRequest struct {
 	// Long rest: which hit dice come back, for the characters whose player chose;
 	// a character without a choice gets the default (the largest dice first).
 	HitDiceChoices []*HitDiceChoice `protobuf:"bytes,4,rep,name=hit_dice_choices,json=hitDiceChoices,proto3" json:"hit_dice_choices,omitempty"`
-	// Long rest: a character with exhaustion loses one level when the rest had food and
+	// Long rest: a character with exhaustion, above 0 hit points, loses one level when the rest had food and
 	// drink (SRD 5.1, Resting: "Finishing a Long Rest"). True when the table had none.
 	WithoutFoodOrDrink bool `protobuf:"varint,100,opt,name=without_food_or_drink,json=withoutFoodOrDrink,proto3" json:"without_food_or_drink,omitempty"`
 	// Long rest: the dawn that ends it also restores the charges of the party's magic items, as ChargesService.Dawn

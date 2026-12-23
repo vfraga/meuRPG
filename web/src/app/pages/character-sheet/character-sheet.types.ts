@@ -27,6 +27,8 @@ export interface AbilityScoreVm {
   readonly key: AbilityKey;
   readonly score: number;
   readonly modifier: number;
+  /** The score a worn item gives the ability; 0 or absent when none does. */
+  readonly itemScore?: number;
 }
 
 export interface SavingThrowVm {
@@ -247,7 +249,7 @@ export interface FullSheetVm {
   readonly passivePerception: number;
   readonly passiveInvestigation: number;
   readonly passiveInsight: number;
-  /** The load the character can carry, in pounds (15 times Strength, then the table's modifiers). */
+  /** The load the character can carry, in pounds (15 times Strength, the size, then the table's modifiers). */
   readonly carryCapacityLb: number;
   readonly initiative: number;
   readonly armorClass: number;

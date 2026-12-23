@@ -193,6 +193,9 @@ type rollSpec struct {
 	// Stroke is set by a path whose d20 is an attack or an ability check of a player's character that may use Stroke of Luck
 	// (held_stroke.go): how the gate tells the attack missed or the check failed.
 	Stroke *strokeRule
+	// NoDie says the roll draws no d20 (a saving throw that fails by itself): the gate answers the question the request made
+	// or refuses while another roll of the roller waits, and otherwise gives nothing back.
+	NoDie bool
 	// MayAsk is the path's policy: false for the rolls that never wait for anybody (the master's rolls
 	// out of a combat, an NPC's saves). E4-10 changes it.
 	MayAsk bool
@@ -327,7 +330,8 @@ func encounterOf(r heldRoller) string {
 }
 
 // heldGate is the d20 of a roll that may wait: the answer to a question it kept, else the question, else
-// the settled d20 of a roll with nothing to ask, else nothing (the path rolls).
+// the settled d20 of a roll with nothing to ask, else nothing (the path rolls). A roll with no die (NoDie) stops at what
+// gateStanding gives.
 func (s *Service) heldGate(ctx context.Context, env gateEnv, spec rollSpec) (gateResult, error) {
 	if !spec.MayAsk {
 		return s.gateRoll(spec)
@@ -343,6 +347,10 @@ func (s *Service) heldGate(ctx context.Context, env gateEnv, spec rollSpec) (gat
 	}
 	if ae.st.Rerolls, err = s.rerollsLeft(ctx, env, spec); err != nil {
 		return gateResult{}, err
+	}
+	if spec.NoDie {
+		res, _, err := s.gateStanding(ctx, ae)
+		return res, err
 	}
 	if !st.Holds && !spec.Lucky && !st.Indom && !st.Stroke && len(ae.st.Rerolls) == 0 {
 		return s.gateRoll(spec)
@@ -383,28 +391,35 @@ func (s *Service) gateD20(spec rollSpec) (d20Roll, error) {
 // the gate's roll. The group check (rollCheck) and the trap search (the second die of a Perception search)
 // roll their own, and get nothing back.
 func (s *Service) gateRoll(spec rollSpec) (gateResult, error) {
-	if heldRegistry[spec.Kind].ownRoll {
+	if heldRegistry[spec.Kind].ownRoll || spec.NoDie {
 		return gateResult{}, nil
 	}
 	roll, err := s.gateD20(spec)
 	return gateResult{Settled: true, Roll: roll}, err
 }
 
-// gateAsk rolls the d20 of a roll that may wait and keeps it when a question is to be asked. A retry of the
-// request that made a question finds it, and rolls nothing again.
-func (s *Service) gateAsk(ctx context.Context, ae answering) (gateResult, error) {
+// gateStanding is what a new roll meets before anything is drawn or decided: the question the request with this key made,
+// which a retry reads again (found), or the refusal while another roll of the roller waits (gateOpen).
+func (s *Service) gateStanding(ctx context.Context, ae answering) (gateResult, bool, error) {
 	spec := ae.spec
 	stores := ae.stores()
 	h, found, err := stores.byKeyOf(ctx, spec.Kind, spec.Roller.in(ae.st), spec.Key)
 	if err != nil {
-		return gateResult{}, err
+		return gateResult{}, false, err
 	}
 	if found {
 		// A retry of the request that kept the question: no row changes, so the number stands, and the streams are told again with it.
-		return gateResult{Held: new(askedBy(h, ae.st))}, ae.heldRowReplayed(ctx, h)
+		return gateResult{Held: new(askedBy(h, ae.st))}, true, ae.heldRowReplayed(ctx, h)
 	}
-	if err := s.gateOpen(ctx, ae, stores); err != nil {
-		return gateResult{}, err
+	return gateResult{}, false, s.gateOpen(ctx, ae, stores)
+}
+
+// gateAsk rolls the d20 of a roll that may wait and keeps it when a question is to be asked. A retry of the
+// request that made a question finds it, and rolls nothing again.
+func (s *Service) gateAsk(ctx context.Context, ae answering) (gateResult, error) {
+	spec := ae.spec
+	if res, found, err := s.gateStanding(ctx, ae); found || err != nil {
+		return res, err
 	}
 	// The hold keeps the faces as they came up; the total counts the d20 by the floor (the offer
 	// shows it), and a Lucky answer counts the new d20 again.
@@ -419,7 +434,7 @@ func (s *Service) gateAsk(ctx context.Context, ae answering) (gateResult, error)
 	if !ae.st.Holds && luckyAt == nil && !ask && !strokeAsk && ae.rerollAt(roll, luckyAt) == nil {
 		return gateResult{Settled: true, Roll: roll}, nil
 	}
-	return s.gateInsert(ctx, ae, stores, roll, luckyAt)
+	return s.gateInsert(ctx, ae, ae.stores(), roll, luckyAt)
 }
 
 // gateOpen is one question at a time: a roll of the same roller that waits for its answer refuses this one,

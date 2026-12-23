@@ -88,7 +88,12 @@
                     >
                       <span class="chip__init" aria-hidden="true">{{ chip.initial }}</span>
                       <span class="chip__who">{{ chip.who }}</span>
-                      <b class="chip__total">{{ chip.total }}</b>
+                      @if (chip.roll.autoFailed) {
+                        <mat-icon aria-hidden="true">block</mat-icon>
+                        <span class="mr-visually-hidden">Falha automática</span>
+                      } @else {
+                        <b class="chip__total">{{ chip.total }}</b>
+                      }
                       @if (chip.verdict) {
                         <mat-icon aria-hidden="true">{{ chip.verdict === 'passed' ? 'check' : 'close' }}</mat-icon>
                         <span class="mr-visually-hidden">{{ chip.words }}</span>

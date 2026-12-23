@@ -278,6 +278,18 @@ message SceneActionView {
   // only on the master's copy: a player never gets a hidden action, so a
   // player's actions always carry false (RN-10).
   bool hidden = 10;
+  // The caller's own character would fail this action with no die (SRD 5.1: a creature that is Unconscious,
+  // Paralyzed, Petrified or Stunned fails Strength and Dexterity saving throws, and a character at 0 hit points is
+  // Unconscious). Said before the roll, to the player who reads it; false for the master and for a player with no
+  // living character. RollSceneCheck then takes either form of `roll`, whatever the table's dice rule, uses one
+  // attempt and spends no die, Help, maneuver or one-time effect; `spend_favor` is refused. False while a d20 of the
+  // character's save for this action waits for an answer: that d20 decides.
+  bool auto_fail = 11;
+  // Why, when `auto_fail`: the first the character has of
+  // "Paralisado", "Atordoado", "Inconsciente", "Petrificado" and "A 0 pontos de vida" (no "Inconsciente" for 0 hit points alone).
+  // A player reads the first they may know, or "Outra fonte" when only an effect the master hides gives it (RN-10). Empty
+  // otherwise.
+  string auto_fail_reason_pt = 12;
 }
 
 // SceneRoll is one check rolled in the scene.
@@ -317,6 +329,11 @@ message SceneRoll {
   repeated AdvantageSource sources = 10;
   // The Bardic Inspiration die the player added after the d20 (already in `roll`'s total).
   repeated BonusDie bonus_dice = 11;
+  // The character failed with no die (as SceneActionView.auto_fail): `roll` is unset and `passed`, when it is set, is
+  // false, even for a DC of 1. The same readers as the roll.
+  bool auto_failed = 12;
+  // Why, when `auto_failed`, in the words of SceneActionView.auto_fail_reason_pt. Empty otherwise.
+  string auto_fail_reason_pt = 13;
 }
 
 // OpenSceneRequest names the campaign and the point.

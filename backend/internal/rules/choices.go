@@ -541,5 +541,6 @@ func (x *deriver) checkPoolCount(p *optionPool) {
 	}
 	if n := len(names); n > p.allowed {
 		x.issue(IssueChoiceCount, "full.feature_choice_keys", "Há %d escolhas em %s; o personagem tem %d.", n, p.name, p.allowed)
+		x.countedPast(p.name, n-p.allowed)
 	}
 }

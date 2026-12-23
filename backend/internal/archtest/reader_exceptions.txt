@@ -243,7 +243,6 @@ internal/play/combat_reaction_rpc.go (*Service).answerShield flag 2
 internal/play/combat_reaction_rpc.go (*Service).answerShield mint 1
 internal/play/combat_reaction_rpc.go (*Service).markRolling role 1
 internal/play/combat_reaction_view.go (*Service).reactionView flag 1
-internal/play/combat_reaction_view.go (*windowView).concentrationMode flag 1
 internal/play/combat_reaction_view.go (*windowView).concentrationPrompt flag 1
 internal/play/combat_reaction_view.go (*windowView).offerWindows flag 1
 internal/play/combat_reaction_view.go (*windowView).openOne flag 1
@@ -289,7 +288,7 @@ internal/play/combat_speed.go surfaceUnder flag 1
 internal/play/combat_spell_targets.go spellTargetList flag 2
 internal/play/combat_spells.go (*Service).CastSpell role 1
 internal/play/combat_spells.go (*Service).checkTargets flag 1
-internal/play/combat_spells.go (*Service).spellSave flag 2
+internal/play/combat_spells.go (*Service).spellSave flag 1
 internal/play/combat_spells.go checkRays flag 1
 internal/play/combat_spells.go checkTargetCount flag 1
 internal/play/combat_spells_view.go (*Service).castProto flag 2
@@ -334,13 +333,17 @@ internal/play/combat_view.go (*encounterData).npcOnlyGroups flag 1
 internal/play/combat_view.go (*encounterData).turnFor flag 1
 internal/play/combat_view.go (*encounterData).viewOn flag 1
 internal/play/combat_view.go (combatViewer).deathHiddenFrom flag 1 # permanent: a combatViewer question
+internal/play/combat_view.go (combatViewer).extraDice flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).hiddenFrom flag 1 # permanent: a combatViewer question
+internal/play/combat_view.go (combatViewer).hidesSource flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).owns flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).readsHitPointsOf flag 1 # permanent: a combatViewer question
+internal/play/combat_view.go (combatViewer).readsInstantDeath flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).readsKnownWalls flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).saveDCFor flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).sees flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).seesAtAction flag 1 # permanent: a combatViewer question
+internal/play/combat_view.go (combatViewer).shownRecs flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatantReader).read flag 3
 internal/play/combat_view.go combatantToProto flag 3
 internal/play/combat_view.go identityFor flag 1
@@ -371,25 +374,24 @@ internal/play/features_options.go (*featureAnnotator).masterMayOverride flag 1
 internal/play/features_use.go (featureScene).candidates flag 1
 internal/play/form_change.go (*Service).playerCharacterOf role 1
 internal/play/form_change.go (*Service).spendAction flag 1
-internal/play/free_roll.go (freeRollEvent).visibleTo flag 1
 internal/play/free_roll_rpc.go (*Service).ListFreeRolls role 1
 internal/play/free_roll_rpc.go (*Service).freeRollTx role 1
 internal/play/free_roll_rpc.go (*Service).readFreeRollCall role 1
 internal/play/free_roll_rpc.go (*Service).readFreeRolls flag 1
+internal/play/free_roll_rpc.go freeRollVisibleTo flag 1
 internal/play/held_answer.go (*Service).mayAnswerHeld role 1
 internal/play/held_answer.go (*Service).mustRollAs role 1
 internal/play/held_answer.go (*Service).rollerOf mint 1
 internal/play/held_caller.go heldViewerIsMaster role 1
 internal/play/held_gate.go playedBy role 1
 internal/play/held_player_first.go (*Service).playerFirst role 1
-internal/play/held_registry.go rerunGroupCheck role 1
+internal/play/held_registry.go (*Service).heldGroupRequest role 1
 internal/play/held_rpc.go (*heldList).combatOffer flag 1
 internal/play/held_rpc.go (*heldList).offerOf role 1
 internal/play/held_rpc.go heldOfferOfCombatant flag 1
 internal/play/highlights.go (*Service).GetCombatHighlights role 2
 internal/play/inspiration_outside.go (*Service).GetOutsideInspiration role 1
 internal/play/lasting_effects_chars.go (*Service).ListCharacterEffects role 1
-internal/play/lasting_effects_hidden.go (modeFacts).hiddenFrom flag 1
 internal/play/lasting_effects_hit.go (*effectViewer).markedIDOf flag 1
 internal/play/lasting_effects_log.go (*Service).effectLogView flag 2
 internal/play/lasting_effects_log.go (*logEntry).forViewer flag 1
@@ -398,7 +400,6 @@ internal/play/lasting_effects_log.go effectLogRoll flag 2
 internal/play/lasting_effects_log.go readableTargets flag 1
 internal/play/lasting_effects_prompt.go (*windowView).effectSavePrompt flag 2
 internal/play/lasting_effects_prompt.go (*windowView).effectSaveWait flag 1
-internal/play/lasting_effects_prompt.go (*windowView).reactorSave flag 1
 internal/play/lasting_effects_rpc.go (*Service).addedCards mint 1
 internal/play/lasting_effects_rpc.go (*Service).cardAfter mint 1
 internal/play/lasting_effects_rpc.go (*Service).endLooseCondition mint 1
@@ -483,7 +484,6 @@ internal/play/traps_activity.go caughtShownTo flag 1
 internal/play/traps_activity.go noticeActivity flag 1
 internal/play/traps_activity.go searchActivity flag 1
 internal/play/traps_fire.go (*Service).caughtByHand mint 1
-internal/play/traps_search.go (*Service).prepareSearchRoll role 1
 internal/play/wildshape.go (*Service).shapeCost flag 1
 internal/play/zones_move.go (*Service).moveZoneIn flag 1
 internal/play/zones_move.go (*Service).zoneToMove flag 1

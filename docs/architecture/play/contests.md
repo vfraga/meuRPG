@@ -46,6 +46,9 @@ The group check is also how the master asks one, some or all living player chara
 - `character_ids` (empty: the whole party) are checked against `CombatParty` (living player characters of the campaign, no NPC, no repeat) and become `group_check_members` rows.
 - `group` (optional) becomes `group_checks.is_group`: unset it is true when no ids are named and false when some are; an explicit true needs two characters or more.
 - The roll path is the check's own (`rollMember`): `SceneOptions` gives the check or save bonus from the derived sheet, `checkModeOf` the advantage (with `check` false for a save), then the Bardic Inspiration and Lucky holds (see [Held rolls](held-rolls.md)), the physical dice and the Helps.
+- A save that fails with no die (as on a scene, [Rolling](scenes-and-stage.md#rolling)) is decided from the same `checkModeOf`: `rollMember`, and so `RollForPlayer`, keeps a roll with no faces and why, and the verdict counts it as failed whatever the DC.
+  While a d20 of the member's save for the check waits for an answer, that d20 decides: `rollMember`, `RollForPlayer`'s included, refuses another roll with the refusal of the question that waits, and neither `your_option` nor the row says `auto_fail`.
+  `your_option` says it to the member's player, and the unanswered row (`GroupCheckMemberView.auto_fail`) to the master alone; both are read from the character's conditions and hit points on each read, so it goes when they do. Closing the check keeps nothing about it.
 - `CloseGroupCheck` works out the half verdict only when `is_group`.
   The view sets `group`, `save` and (master only) `asked_count`, and leaves `passed_count`, `needed` and the verdict out for a request judged alone.
 - A player who was not asked gets no view (`GetGroupCheck` answers none) and cannot roll (`NOT_IN_GROUP_CHECK`).
@@ -57,9 +60,9 @@ The group check is also how the master asks one, some or all living player chara
 Both sides of a contest, and a Hide, add the flat bonuses of their lasting effects that apply to ability checks (`roll_bonus` of checks, `check_bonus` of the skill): `prepareCheck` and the answer options go through `withCheckBonus`, which reads them with `checkBonusesOf`, the reader the other checks use.
 A bonus to saves or to attacks never enters a contest.
 Each bonus is a note of the roll (`effect_bonus`, "Marca de Nanquim +3"; it says nothing of advantage, `notesMode` skips it); an effect the master hides reads "Outra fonte +3" to the player and by name to the master alone (RN-10), decided when the roll is read (`rollNote.proto(master)`), not when it is kept.
-The notes follow one hiding rule: a note whose source the master hides (`rollNote.Hidden`, set from `hideFor` when the notes are made and kept with the roll, beside `Shown` for a source judged readable) reads "Outra fonte" (kind `other`) to a reader but the master, keeps its advantage or disadvantage, and a bonus keeps its value. A note stored with neither flag reads as hidden, unless it is the roller's own act (an Inspiração, Palavras de Interrupção).
+The notes follow one hiding rule: a note whose source the master hides (`rollNote.Hidden`, set from `advantage.HideFor` when the notes are made and kept with the roll, beside `Shown` for a source judged readable) reads "Outra fonte" (kind `other`) to a reader but the master, keeps its advantage or disadvantage, and a bonus keeps its value. A note stored with neither flag reads as hidden, unless it is the roller's own act (an Inspiração, Palavras de Interrupção).
 The master reads every note in full.
-`TestTheNotesOfAContestRollFollowTheHidingRule` holds the rows for a contest start, a contest answer and a Hide.
+`TestTheNotesOfAContestRollFollowTheHidingRule` holds the rows for a contest start, a contest answer, a Hide and a group check.
 
 ## The floor of a check
 

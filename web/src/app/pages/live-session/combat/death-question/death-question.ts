@@ -17,14 +17,14 @@ import type { Combatant } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import { article } from '../../../../core/combat/combat-log';
 
 /**
- * "Brisa falhou três vezes no teste contra a morte. Confirmar a morte?" (RN-03,
+ * "Brisa está com três falhas. Confirmar a morte?" (RN-03,
  * E6-30): the master's question, asked in place at the top of the card for each
  * character at three failures (only he is told they are dying). Confirming marks
  * the character dead for good (the sheet is kept, the player may create another
  * character) and takes it out of the order; it cannot be undone, which the text
  * says. "Ainda não" puts the question away (the order's row keeps a "Confirmar a
- * morte" button), because a cure before the confirmation brings the character
- * back. The two buttons are outlined and the same height; focus lands on the
+ * morte" button). No cure works on a character at three failures: the master
+ * corrects the hit points to bring it back. The two buttons are outlined and the same height; focus lands on the
  * safe one, "Ainda não".
  */
 @Component({
@@ -36,9 +36,9 @@ import { article } from '../../../../core/combat/combat-log';
         <mat-icon aria-hidden="true">warning</mat-icon>
         <div class="ask__body">
           <p class="ask__text">
-            <strong>{{ c.label }} falhou três vezes no teste contra a morte.</strong>
+            <strong>{{ c.label }} está com três falhas.</strong>
             Confirmar a morte? A ficha fica guardada, e o jogador pode criar outro personagem. Isso não se desfaz.
-            Se alguém curar {{ the(c.label) }} antes, {{ article(c.label) === 'a' ? 'ela' : 'ele' }} volta.
+            Nenhuma cura funciona agora: para {{ c.label }} voltar, corrija os pontos de vida.
           </p>
           <div class="ask__btns">
             <button matButton="outlined" type="button" class="ask__btn ask__go" [disabled]="busy()" (click)="confirm.emit(c.id)">
@@ -137,9 +137,5 @@ export class DeathQuestion {
       }
       shown = n;
     });
-  }
-
-  protected the(label: string): string {
-    return `${article(label)} ${label}`;
   }
 }

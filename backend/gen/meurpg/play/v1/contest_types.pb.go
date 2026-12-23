@@ -1150,8 +1150,17 @@ type CheckRoll struct {
 	// The name of the feature in `treated_as_source`, for the roller's player and the master only; empty for anyone else and for
 	// an entry the master retired or switched off (RN-23).
 	TreatedAsSourceName string `protobuf:"bytes,20,opt,name=treated_as_source_name,json=treatedAsSourceName,proto3" json:"treated_as_source_name,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// The roller's side failed the check with no die (SRD 5.1: a creature that is Unconscious, Paralyzed, Petrified or
+	// Stunned fails Strength and Dexterity saving throws, and a player's character at 0 hit points is Unconscious).
+	// Then `faces` is empty and `total`, `physical` and `mode` say nothing. Read by whoever reads this roll.
+	AutoFailed bool `protobuf:"varint,21,opt,name=auto_failed,json=autoFailed,proto3" json:"auto_failed,omitempty"`
+	// Why, when `auto_failed`: the first the character has of
+	// "Paralisado", "Atordoado", "Inconsciente", "Petrificado" and "A 0 pontos de vida" (no "Inconsciente" for 0 hit points alone).
+	// A player reads the first they may know, or "Outra fonte" when only an effect the master hides gives it (RN-10). Empty
+	// otherwise.
+	AutoFailReasonPt string `protobuf:"bytes,22,opt,name=auto_fail_reason_pt,json=autoFailReasonPt,proto3" json:"auto_fail_reason_pt,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *CheckRoll) Reset() {
@@ -1324,6 +1333,20 @@ func (x *CheckRoll) GetTreatedAsSourceName() string {
 	return ""
 }
 
+func (x *CheckRoll) GetAutoFailed() bool {
+	if x != nil {
+		return x.AutoFailed
+	}
+	return false
+}
+
+func (x *CheckRoll) GetAutoFailReasonPt() string {
+	if x != nil {
+		return x.AutoFailReasonPt
+	}
+	return ""
+}
+
 // CheckOption is what a d20 check would roll for the caller: the modifier and the
 // circumstances that change the roll's mode. The faces typed with physical dice must
 // match the mode (one face, or two for advantage or disadvantage).
@@ -1331,11 +1354,16 @@ type CheckOption struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
 	Modifier int32                  `protobuf:"varint,1,opt,name=modifier,proto3" json:"modifier,omitempty"`
 	// False when no number is known (a basic-sheet NPC). Only the master.
-	Known         bool         `protobuf:"varint,2,opt,name=known,proto3" json:"known,omitempty"`
-	Mode          RollModeKind `protobuf:"varint,3,opt,name=mode,proto3,enum=meurpg.play.v1.RollModeKind" json:"mode,omitempty"`
-	Notes         []*RollNote  `protobuf:"bytes,4,rep,name=notes,proto3" json:"notes,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Known bool         `protobuf:"varint,2,opt,name=known,proto3" json:"known,omitempty"`
+	Mode  RollModeKind `protobuf:"varint,3,opt,name=mode,proto3,enum=meurpg.play.v1.RollModeKind" json:"mode,omitempty"`
+	Notes []*RollNote  `protobuf:"bytes,4,rep,name=notes,proto3" json:"notes,omitempty"`
+	// This roll would fail with no die (as CheckRoll.auto_failed): no face is asked and the answer is the failure. Said
+	// before the roll, to whoever reads this option. Unset while a d20 of this save waits for an answer: that d20 decides.
+	AutoFail bool `protobuf:"varint,5,opt,name=auto_fail,json=autoFail,proto3" json:"auto_fail,omitempty"`
+	// Why, when `auto_fail`, in the words of CheckRoll.auto_fail_reason_pt. Empty otherwise.
+	AutoFailReasonPt string `protobuf:"bytes,6,opt,name=auto_fail_reason_pt,json=autoFailReasonPt,proto3" json:"auto_fail_reason_pt,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *CheckOption) Reset() {
@@ -1394,6 +1422,20 @@ func (x *CheckOption) GetNotes() []*RollNote {
 		return x.Notes
 	}
 	return nil
+}
+
+func (x *CheckOption) GetAutoFail() bool {
+	if x != nil {
+		return x.AutoFail
+	}
+	return false
+}
+
+func (x *CheckOption) GetAutoFailReasonPt() string {
+	if x != nil {
+		return x.AutoFailReasonPt
+	}
+	return ""
 }
 
 // ContestSkillOption is what one of the two skills would roll for who answers a
@@ -2888,10 +2930,19 @@ type GroupCheckMemberView struct {
 	Roll *CheckRoll `protobuf:"bytes,4,opt,name=roll,proto3" json:"roll,omitempty"`
 	// Whether the roll passed the DC. Only the master, and the character's own player
 	// when the master shows the DC.
-	PassedKnown   bool `protobuf:"varint,5,opt,name=passed_known,json=passedKnown,proto3" json:"passed_known,omitempty"`
-	Passed        bool `protobuf:"varint,6,opt,name=passed,proto3" json:"passed,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	PassedKnown bool `protobuf:"varint,5,opt,name=passed_known,json=passedKnown,proto3" json:"passed_known,omitempty"`
+	Passed      bool `protobuf:"varint,6,opt,name=passed,proto3" json:"passed,omitempty"`
+	// The member will fail this saving throw with no die (SRD 5.1: a creature that is Unconscious, Paralyzed, Petrified
+	// or Stunned fails Strength and Dexterity saving throws, and a player's character at 0 hit points is Unconscious).
+	// Set for the master alone, while the member has not answered, from the mode the roll uses: it follows the
+	// conditions as they are when the check is read. Unset while a d20 of the member's save for this check waits for an
+	// answer: that d20 decides.
+	AutoFail bool `protobuf:"varint,7,opt,name=auto_fail,json=autoFail,proto3" json:"auto_fail,omitempty"`
+	// Why, when `auto_fail`, for the master alone as it is: by name, the first the character has of "Paralisado", "Atordoado",
+	// "Inconsciente", "Petrificado" and "A 0 pontos de vida" (no "Inconsciente" for 0 hit points alone). Empty otherwise.
+	AutoFailReasonPt string `protobuf:"bytes,8,opt,name=auto_fail_reason_pt,json=autoFailReasonPt,proto3" json:"auto_fail_reason_pt,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *GroupCheckMemberView) Reset() {
@@ -2964,6 +3015,20 @@ func (x *GroupCheckMemberView) GetPassed() bool {
 		return x.Passed
 	}
 	return false
+}
+
+func (x *GroupCheckMemberView) GetAutoFail() bool {
+	if x != nil {
+		return x.AutoFail
+	}
+	return false
+}
+
+func (x *GroupCheckMemberView) GetAutoFailReasonPt() string {
+	if x != nil {
+		return x.AutoFailReasonPt
+	}
+	return ""
 }
 
 // GroupCheckView is a group check as the caller reads it.
@@ -3211,7 +3276,7 @@ const file_meurpg_play_v1_contest_types_proto_rawDesc = "" +
 	"\bRollNote\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x19\n" +
 	"\blabel_pt\x18\x02 \x01(\tR\alabelPt\x12\x1c\n" +
-	"\tadvantage\x18\x03 \x01(\bR\tadvantage\"\xaa\x06\n" +
+	"\tadvantage\x18\x03 \x01(\bR\tadvantage\"\xfa\x06\n" +
 	"\tCheckRoll\x122\n" +
 	"\x05skill\x18\x01 \x01(\x0e2\x1c.meurpg.play.v1.ContestSkillR\x05skill\x12\x1b\n" +
 	"\tskill_key\x18\x02 \x01(\tR\bskillKey\x12\x14\n" +
@@ -3235,13 +3300,18 @@ const file_meurpg_play_v1_contest_types_proto_rawDesc = "" +
 	"\n" +
 	"treated_as\x18\x12 \x01(\x05H\x00R\ttreatedAs\x88\x01\x01\x12*\n" +
 	"\x11treated_as_source\x18\x13 \x01(\tR\x0ftreatedAsSource\x123\n" +
-	"\x16treated_as_source_name\x18\x14 \x01(\tR\x13treatedAsSourceNameB\r\n" +
-	"\v_treated_as\"\xa1\x01\n" +
+	"\x16treated_as_source_name\x18\x14 \x01(\tR\x13treatedAsSourceName\x12\x1f\n" +
+	"\vauto_failed\x18\x15 \x01(\bR\n" +
+	"autoFailed\x12-\n" +
+	"\x13auto_fail_reason_pt\x18\x16 \x01(\tR\x10autoFailReasonPtB\r\n" +
+	"\v_treated_as\"\xed\x01\n" +
 	"\vCheckOption\x12\x1a\n" +
 	"\bmodifier\x18\x01 \x01(\x05R\bmodifier\x12\x14\n" +
 	"\x05known\x18\x02 \x01(\bR\x05known\x120\n" +
 	"\x04mode\x18\x03 \x01(\x0e2\x1c.meurpg.play.v1.RollModeKindR\x04mode\x12.\n" +
-	"\x05notes\x18\x04 \x03(\v2\x18.meurpg.play.v1.RollNoteR\x05notes\"\xfa\x01\n" +
+	"\x05notes\x18\x04 \x03(\v2\x18.meurpg.play.v1.RollNoteR\x05notes\x12\x1b\n" +
+	"\tauto_fail\x18\x05 \x01(\bR\bautoFail\x12-\n" +
+	"\x13auto_fail_reason_pt\x18\x06 \x01(\tR\x10autoFailReasonPt\"\xfa\x01\n" +
 	"\x12ContestSkillOption\x122\n" +
 	"\x05skill\x18\x01 \x01(\x0e2\x1c.meurpg.play.v1.ContestSkillR\x05skill\x12\x1a\n" +
 	"\bmodifier\x18\x02 \x01(\x05R\bmodifier\x12\x14\n" +
@@ -3376,14 +3446,16 @@ const file_meurpg_play_v1_contest_types_proto_rawDesc = "" +
 	"\tsuggested\x18\x03 \x01(\bR\tsuggested\x12@\n" +
 	"\x06reason\x18\x04 \x01(\x0e2(.meurpg.play.v1.SurpriseSuggestionReasonR\x06reason\x122\n" +
 	"\x06hiders\x18\x05 \x03(\v2\x1a.meurpg.play.v1.HiderTotalR\x06hiders\x12\x1c\n" +
-	"\tsurprised\x18\x06 \x01(\bR\tsurprised\"\xd3\x01\n" +
+	"\tsurprised\x18\x06 \x01(\bR\tsurprised\"\x9f\x02\n" +
 	"\x14GroupCheckMemberView\x12!\n" +
 	"\fcharacter_id\x18\x01 \x01(\tR\vcharacterId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1a\n" +
 	"\banswered\x18\x03 \x01(\bR\banswered\x12-\n" +
 	"\x04roll\x18\x04 \x01(\v2\x19.meurpg.play.v1.CheckRollR\x04roll\x12!\n" +
 	"\fpassed_known\x18\x05 \x01(\bR\vpassedKnown\x12\x16\n" +
-	"\x06passed\x18\x06 \x01(\bR\x06passed\"\xc0\x04\n" +
+	"\x06passed\x18\x06 \x01(\bR\x06passed\x12\x1b\n" +
+	"\tauto_fail\x18\a \x01(\bR\bautoFail\x12-\n" +
+	"\x13auto_fail_reason_pt\x18\b \x01(\tR\x10autoFailReasonPt\"\xc0\x04\n" +
 	"\x0eGroupCheckView\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
 	"\tskill_key\x18\x02 \x01(\tR\bskillKey\x12\"\n" +

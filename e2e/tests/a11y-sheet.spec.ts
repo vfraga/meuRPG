@@ -5,8 +5,17 @@ import { tableForMaps } from './maps-support';
 import { beginAttackCombatRPC, tableForCombat, toren, torenSheet } from './combat-support';
 import { tableForScenes } from './scene-support';
 import { createNoteRPC } from './notes-support';
-import { tableWithOpenChoices } from './choices-support';
-import { classCard, markMilestoneRPC, passClassStep, tableForLevelUp } from './levelup-support';
+import { bardSpells, bardWithoutInstruments, tableWithOpenChoices, takeOutInstrumentsRPC } from './choices-support';
+import {
+  classCard,
+  markMilestoneRPC,
+  passClassStep,
+  tableForLevelUp,
+  toren as levelUpToren,
+  warlockBuild,
+  warlockSheet,
+} from './levelup-support';
+import { setTableRulesRPC } from './table-rules-support';
 import { allowRulePickSwapRPC, doran, postureSheetRPC } from './option-swap-support';
 import { spendForRestRPC } from './rests-support';
 import { pickRadio } from './move-support';
@@ -17,6 +26,7 @@ import { armorClassOf, bonusCombatSheet, bonusSheet, cropBonus, masterSetsBonuse
 import { createPrerequisiteFeatsRPC } from './feat-prerequisites-support';
 import { lostPrerequisiteTable, type LostKind, type LostTable } from './lost-prerequisite-support';
 import { expectScreenPasses, open, sizeOf } from './a11y-support';
+import { createSheetRPC, emptyTable, icaroSheetBody, masterSetsAbilityPartsRPC } from './table-sheet-support';
 
 /** The player's sheet: the game numbers first on a phone and a tablet (the combat block before the saves and the
  * skills, the notes last as one row), and the four-column paper sheet from 1200px (docs/design/README.md). */
@@ -248,6 +258,113 @@ test('o subir de nível passa no axe e nas conferências de layout no tema claro
   test.setTimeout(900_000);
   await scanLevelUpScreens(browser, 'light', 320);
 });
+
+// The level's ability step for a sheet with "Valor com item" (#1120): the row with the own score and the item's line, first
+// while the item is the higher ("Nada muda na ficha por enquanto"), then on a sheet whose own score passes it, then the
+// summary. Strength and Constitution have an item, so the longest names sit beside the item's line.
+async function scanItemScoreLevelUp(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  const where = `${colorScheme === 'light' ? 'no tema claro' : 'no tema escuro'}, a ${width} px`;
+  const height = width < 768 ? 844 : 800;
+  const master = await browser.newContext({ storageState: authStatePath('Mestre Teste'), colorScheme, viewport: { width, height } });
+  const player = await browser.newContext({ storageState: authStatePath('Jogador Teste'), colorScheme, viewport: { width, height } });
+  const m = await master.newPage();
+  const p = await player.newPage();
+  const row = (name: string) => p.locator('label.row').filter({ hasText: name });
+  const campaigns: string[] = [];
+  // The Human's +1 is on top of the base: an own Strength of 15, then of 18, beside an item's 19.
+  const cases = [
+    { base: 14, score: '15 → 17', sheet: 'na ficha continua 19, com o item', own: '17' },
+    { base: 17, score: '18 → 20', sheet: 'na ficha, 19 → 20', own: '20' },
+  ];
+  try {
+    await m.goto('/');
+    await p.goto('/');
+    for (const c of cases) {
+      const table = await tableForLevelUp(m, p, `Acessibilidade valor com item ${c.base} ${Date.now()}`, {
+        build: { ...levelUpToren, level: 3, scores: { ...levelUpToren.scores, for: c.base } },
+        sheet: { itemAbilityScores: { strength: 19, constitution: 19 } },
+      });
+      campaigns.push(table.campaignId);
+      await p.goto(`/campaigns/${table.campaignId}/characters/${table.characterId}/level-up`);
+      await passClassStep(p);
+      await expect(row('Força')).toContainText('na ficha continua 19, com o item');
+      await expectScreenPasses(p, `Habilidades com um valor de item, nada escolhido, próprio ${c.own} ${where}`);
+      await row('Força').click();
+      await expect(row('Força')).toContainText(c.score);
+      await expect(row('Força')).toContainText(c.sheet);
+      await expect(p.getByRole('heading', { name: `O que muda com Força ${c.own}` })).toBeVisible();
+      const nothing = p.getByText('Nada muda na ficha por enquanto: com o item, Força continua 19.');
+      await expect(nothing).toHaveCount(c.own === '17' ? 1 : 0);
+      await expectScreenPasses(p, `Habilidades com um valor de item, Força ${c.own} ${where}`);
+      await p.getByRole('button', { name: 'Próximo' }).click();
+      await p.getByRole('button', { name: 'Próximo' }).click();
+      const summary = p.getByRole('region', { name: 'O que muda', exact: true });
+      await expect(summary.locator('li').filter({ hasText: 'Força' }).first()).toContainText(c.own);
+      await expectScreenPasses(p, `Resumo com um valor de item, Força ${c.own} ${where}`);
+    }
+  } finally {
+    for (const campaignId of campaigns) {
+      await endOpenSessionRPC(m, campaignId);
+    }
+    await master.close();
+    await player.close();
+  }
+}
+
+for (const [scheme, width] of [['light', 1280], ['dark', 390], ['light', 768], ['dark', 1280]] as const) {
+  test(`o passo Habilidades do nível com um valor de item passa no axe e nas conferências de layout no tema ${scheme === 'light' ? 'claro' : 'escuro'}, a ${width} px`, { tag: ['@a11y', '@MR-040'] }, async ({ browser }) => {
+    test.setTimeout(300_000);
+    await scanItemScoreLevelUp(browser, scheme, width);
+  });
+}
+
+// The class's groups at a level with an Ability Score Improvement, beside the table rule's (lu-04, card 8): the one panel
+// sits in "Habilidades". A warlock from 3 to 4.
+async function scanClassSwapAbilityStep(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  const where = `${colorScheme === 'light' ? 'no tema claro' : 'no tema escuro'}, a ${width} px`;
+  const height = width < 768 ? 844 : 800;
+  const master = await browser.newContext({ storageState: authStatePath('Mestre Teste'), colorScheme, viewport: { width, height } });
+  const player = await browser.newContext({ storageState: authStatePath('Jogador Teste'), colorScheme, viewport: { width, height } });
+  const m = await master.newPage();
+  const p = await player.newPage();
+  let campaignId = '';
+  try {
+    await m.goto('/');
+    await p.goto('/');
+    const table = await tableForLevelUp(m, p, `Acessibilidade trocas no aumento ${Date.now()}`, {
+      build: warlockBuild(3),
+      sheet: warlockSheet[3],
+    });
+    campaignId = table.campaignId;
+    await allowRulePickSwapRPC(m, campaignId);
+    await p.goto(`/campaigns/${campaignId}/characters/${table.characterId}/level-up`);
+    await passClassStep(p);
+    await expect(p.getByText(/Passo 2 de \d+ · Habilidades/)).toBeVisible();
+    await p.locator('label.row').filter({ hasText: 'Carisma' }).click();
+    await expect(p.getByText('Escolha uma habilidade para ver o que muda.')).toBeHidden();
+    const panel = p.getByRole('region', { name: 'Trocar escolhas' });
+    await expect(panel.getByRole('radio', { name: 'Truque' })).toBeVisible();
+    await expect(panel.getByRole('radio', { name: 'Magia conhecida' })).toBeVisible();
+    await expectScreenPasses(p, `Habilidades, os conjuntos da classe ao lado dos da mesa ${where}`);
+    await panel.locator('label.opt').filter({ hasText: 'Magia conhecida' }).click();
+    await panel.getByRole('radiogroup', { name: 'Abrir mão de' }).getByText('Enfeitiçar Pessoa').click();
+    await expect(p.locator('#foot-reason')).toContainText('Falta escolher o que trocar em Magia conhecida.');
+    await expectScreenPasses(p, `Habilidades, a troca de um conjunto da classe pela metade ${where}`);
+  } finally {
+    if (campaignId) {
+      await endOpenSessionRPC(m, campaignId);
+    }
+    await master.close();
+    await player.close();
+  }
+}
+
+for (const [scheme, width] of [['light', 1280], ['dark', 390]] as const) {
+  test(`o passo Habilidades com os conjuntos da classe e os da mesa passa no axe e nas conferências de layout no tema ${scheme === 'light' ? 'claro' : 'escuro'}, a ${width} px`, { tag: ['@a11y', '@MR-040'] }, async ({ browser }) => {
+    test.setTimeout(300_000);
+    await scanClassSwapAbilityStep(browser, scheme, width);
+  });
+}
 
 // "Trocar escolhas" with a table feature's group (#715): at a level with no ability step the one panel sits in "Escolhas"
 // (closed, a group open, half chosen, whole, then the summary); at an Ability Score Improvement level it holds the table rule's
@@ -1223,3 +1340,303 @@ test('o chip "Falta escolher" do subir de nível e o passo a passo cabem no cart
   test.setTimeout(180_000);
   await scanLevelUpFeatChip(browser, 'light', 768);
 });
+
+/** "Habilidade acima de 20" on the sheet (#1240): the owner who can edit, an item score on the sheet, an item alone and a locked sheet. */
+async function scanScoreAbove20(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  const master = await browser.newContext({ storageState: authStatePath('Mestre Teste'), colorScheme, viewport: sizeOf(width) });
+  const player = await browser.newContext({ storageState: authStatePath('Jogador Teste'), colorScheme, viewport: sizeOf(width) });
+  const m = await master.newPage();
+  const p = await player.newPage();
+  const where = `(${colorScheme}, ${width}px)`;
+  const wayOut = 'O valor que um item dá vai em “Valor com item”, no editor.';
+  let campaignId = '';
+  try {
+    await Promise.all([m.goto('/'), p.goto('/')]);
+    campaignId = (await emptyTable(m, p, `Acessibilidade acima de 20 ${Date.now()}`)).campaignId;
+    const characterId = await createSheetRPC(p, campaignId, icaroSheetBody('class:fighter'));
+    const route = `/campaigns/${campaignId}/characters/${characterId}`;
+    const notice = p.getByRole('note', { name: 'Pendências de regra' });
+    const sixMore = { strength: 6 };
+
+    await masterSetsAbilityPartsRPC(m, campaignId, characterId, { extraAbilityBonuses: sixMore });
+    await open(p, route);
+    await expect(notice).toContainText('Habilidade acima de 20.');
+    await expect(notice).toContainText(wayOut);
+    await expectScreenPasses(p, `Ficha acima de 20, quem pode editar ${where}`);
+
+    await masterSetsAbilityPartsRPC(m, campaignId, characterId, { extraAbilityBonuses: sixMore, itemAbilityScores: { strength: 23 } });
+    await open(p, route);
+    await expect(notice).toContainText('Habilidade acima de 20.');
+    await expect(notice).not.toContainText(wayOut);
+    await expectScreenPasses(p, `Ficha acima de 20, com valor de item ${where}`);
+
+    await masterSetsAbilityPartsRPC(m, campaignId, characterId, { itemAbilityScores: { strength: 21 } });
+    await open(p, route);
+    await expect(p.locator('app-ability-medallions')).toContainText('21');
+    await expect(notice).toHaveCount(0);
+    await expectScreenPasses(p, `Ficha com 21 só pelo item, sem aviso ${where}`);
+
+    await masterSetsAbilityPartsRPC(m, campaignId, characterId, { extraAbilityBonuses: sixMore });
+    await startSessionRPC(m, campaignId);
+    await open(p, route);
+    await expect(notice).toContainText('Habilidade acima de 20.');
+    await expect(notice).not.toContainText(wayOut);
+    await expectScreenPasses(p, `Ficha travada acima de 20, só a primeira frase ${where}`);
+  } finally {
+    if (campaignId) {
+      await endOpenSessionRPC(m, campaignId);
+    }
+    await Promise.all([master.close(), player.close()]);
+  }
+}
+
+test('o aviso de habilidade acima de 20 passa no axe e nas conferências de layout no tema claro, no desktop', { tag: ['@a11y', '@MR-004'] }, async ({ browser }) => {
+  test.setTimeout(180_000);
+  await scanScoreAbove20(browser, 'light', 1280);
+});
+
+test('o aviso de habilidade acima de 20 passa no axe e nas conferências de layout no tema escuro, no celular', { tag: ['@a11y', '@MR-004'] }, async ({ browser }) => {
+  test.setTimeout(180_000);
+  await scanScoreAbove20(browser, 'dark', 390);
+});
+
+// "Trocar escolhas" with the class's own groups (#1241, #1124): a warlock from 5 to 6, at a level with no ability step, one
+// screen for each state of the panel, then the new spell's list and the summary.
+async function scanClassSwapScreens(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  const where = `${colorScheme === 'light' ? 'no tema claro' : 'no tema escuro'}, a ${width} px`;
+  const height = width < 768 ? 844 : 800;
+  const master = await browser.newContext({ storageState: authStatePath('Mestre Teste'), colorScheme, viewport: { width, height } });
+  const player = await browser.newContext({ storageState: authStatePath('Jogador Teste'), colorScheme, viewport: { width, height } });
+  const m = await master.newPage();
+  const p = await player.newPage();
+  let campaignId = '';
+  try {
+    await m.goto('/');
+    await p.goto('/');
+    const table = await tableForLevelUp(m, p, `Acessibilidade trocas da classe ${Date.now()}`, {
+      build: warlockBuild(5),
+      sheet: warlockSheet[5],
+    });
+    campaignId = table.campaignId;
+    await p.goto(`/campaigns/${campaignId}/characters/${table.characterId}/level-up`);
+    await passClassStep(p);
+    await p.getByRole('button', { name: 'Próximo' }).click();
+    const panel = p.getByRole('region', { name: 'Trocar escolhas' });
+    const from = panel.getByRole('radiogroup', { name: 'Abrir mão de' });
+    const to = panel.getByRole('radiogroup', { name: 'Pegar no lugar' });
+    const group = (name: string) => panel.locator('label.opt').filter({ hasText: name }).click();
+    await expect(panel).toBeVisible();
+    await expectScreenPasses(p, `Trocar escolhas com os conjuntos da classe, sem troca ${where}`);
+
+    await group('Invocação mística');
+    await from.getByText('Visão Diabólica').click();
+    await panel.getByRole('button', { name: /Ver as outras \d+ opções/ }).click();
+    await expectScreenPasses(p, `Troca de invocação pela metade, com as opções bloqueadas ${where}`);
+    await to.getByText('Encharcar a Mente').click();
+    await expectScreenPasses(p, `Troca de invocação escolhida ${where}`);
+
+    await group('Magia conhecida');
+    await panel.getByRole('button', { name: /Descrição de Enfeitiçar Pessoa/ }).first().click();
+    await expect(p.getByRole('dialog')).toBeVisible();
+    await expectScreenPasses(p, `Troca de magia, o texto de uma magia ${where}`);
+    await p.getByRole('dialog').getByRole('button', { name: 'Fechar' }).first().click();
+    await from.getByText('Enfeitiçar Pessoa').click();
+    await expectScreenPasses(p, `Troca de magia pela metade ${where}`);
+    const search = panel.getByRole('searchbox', { name: 'Buscar magia' });
+    await search.fill('nada disso');
+    await expectScreenPasses(p, `Troca de magia, busca sem resultado ${where}`);
+    await search.fill('Padrão');
+    await to.getByText('Padrão Hipnótico').click();
+    await expectScreenPasses(p, `Duas trocas escolhidas ${where}`);
+
+    await p.getByRole('button', { name: 'Próximo' }).click();
+    const spells = p.locator('#pick-spells');
+    await spells.getByRole('searchbox', { name: 'Buscar magia' }).fill('Padrão');
+    await expect(spells).toContainText('Já entra pela troca deste nível');
+    await expectScreenPasses(p, `Magias, a magia que já entra pela troca ${where}`);
+    await spells.getByRole('searchbox', { name: 'Buscar magia' }).fill('Voo');
+    await spells.locator('label.row__main').filter({ hasText: 'Voo' }).click();
+    await p.getByRole('button', { name: 'Próximo' }).click();
+    await expect(p.getByRole('region', { name: 'O que muda', exact: true })).toContainText('Padrão Hipnótico');
+    await expectScreenPasses(p, `Resumo com as duas trocas da classe ${where}`);
+
+    // Back at the panel with another spell swapped in: the one picked as new is off, with why.
+    await p.getByRole('button', { name: 'Voltar', exact: true }).click();
+    await p.getByRole('button', { name: 'Voltar', exact: true }).click();
+    await expect(panel).toBeVisible();
+    await panel.getByRole('searchbox', { name: 'Buscar magia' }).fill('Voo');
+    await expect(to).toContainText('Já escolhida como magia nova');
+    await expectScreenPasses(p, `Troca de magia, a magia já escolhida como nova ${where}`);
+  } finally {
+    await endOpenSessionRPC(m, campaignId);
+    await master.close();
+    await player.close();
+  }
+}
+
+for (const [scheme, width] of [['light', 1280], ['dark', 390], ['light', 390], ['dark', 1280]] as const) {
+  test(`o painel "Trocar escolhas" com os conjuntos da classe passa no axe e nas conferências de layout no tema ${scheme === 'light' ? 'claro' : 'escuro'}, a ${width} px`, { tag: ['@a11y', '@MR-040'] }, async ({ browser }) => {
+    test.setTimeout(300_000);
+    await scanClassSwapScreens(browser, scheme, width);
+  });
+}
+
+// The level-up's states that a refusal or a new class reaches: each row signs in the two of them at the theme and
+// width, makes its table and ends the session after.
+async function scanLevelUpState(
+  browser: Browser,
+  colorScheme: 'light' | 'dark',
+  width: number,
+  name: string,
+  options: Parameters<typeof tableForLevelUp>[3],
+  body: (m: Page, p: Page, campaignId: string, where: string) => Promise<void>,
+): Promise<void> {
+  const where = `${colorScheme === 'light' ? 'no tema claro' : 'no tema escuro'}, a ${width} px`;
+  const viewport = { width, height: width < 768 ? 844 : 800 };
+  const master = await browser.newContext({ storageState: authStatePath('Mestre Teste'), colorScheme, viewport });
+  const player = await browser.newContext({ storageState: authStatePath('Jogador Teste'), colorScheme, viewport });
+  const m = await master.newPage();
+  const p = await player.newPage();
+  let campaignId = '';
+  try {
+    await m.goto('/');
+    await p.goto('/');
+    const table = await tableForLevelUp(m, p, `${name} ${Date.now()}`, options);
+    campaignId = table.campaignId;
+    await p.goto(`/campaigns/${campaignId}/characters/${table.characterId}/level-up`);
+    await body(m, p, campaignId, where);
+  } finally {
+    if (campaignId) {
+      await endOpenSessionRPC(m, campaignId);
+    }
+    await master.close();
+    await player.close();
+  }
+}
+
+for (const [scheme, width] of [['light', 1280], ['dark', 390]] as const) {
+  const theme = `${scheme === 'light' ? 'claro' : 'escuro'}, a ${width} px`;
+
+  // SRD 5.1 "Multiclassing": Doran, a fighter with Carisma 14, takes the Bardo, whose multiclass table gives one instrument.
+  test(`o instrumento musical de um Bardo como classe nova passa no axe e nas conferências de layout no tema ${theme}`, { tag: ['@a11y', '@MR-040'] }, async ({ browser }) => {
+    test.setTimeout(300_000);
+    const build = { ...levelUpToren, name: 'Doran', level: 3, scores: { for: 15, des: 13, con: 13, int: 12, sab: 10, car: 14 } };
+    await scanLevelUpState(browser, scheme, width, 'Acessibilidade instrumento', { build }, async (_m, p, _campaignId, where) => {
+      await classCard(p, /^Uma classe nova/).click();
+      await classCard(p, /^Bardo/).click();
+      await expect(p.getByText('Doran · Guerreiro 3 → Guerreiro 3 · Bardo 1')).toBeAttached();
+      await p.getByRole('button', { name: 'Próximo' }).click();
+      await expect(p.getByRole('heading', { name: 'Pontos de vida de Bardo 1' })).toBeVisible();
+      await p.getByRole('button', { name: 'Próximo' }).click();
+      const instrument = p.locator('#pick-instrument');
+      await expect(instrument.getByRole('heading', { name: 'Instrumento musical' })).toBeVisible();
+      await expect(instrument).toContainText('Escolha 1 instrumento. A tabela de multiclasse do Bardo dá um instrumento à escolha.');
+      await showAllPicks(instrument);
+      await expect(instrument.getByRole('radio', { name: /^Alaúde/ })).not.toBeChecked();
+      await expectScreenPasses(p, `Escolhas, o instrumento musical aberto ${where}`);
+      await instrument.locator('label.row__main').filter({ hasText: 'Alaúde' }).click();
+      await expect(instrument.getByRole('radio', { name: /^Alaúde/ })).toBeChecked();
+      await expectScreenPasses(p, `Escolhas, o instrumento musical escolhido ${where}`);
+    });
+  });
+
+  // lu-04, card 3: the server judges the choices again at "Confirmar". The master turns the table's swap off after the
+  // page read its options (a rule of the table sends no hint to the page).
+  test(`a troca recusada ao confirmar o nível passa no axe e nas conferências de layout no tema ${theme}`, { tag: ['@a11y', '@MR-040'] }, async ({ browser }) => {
+    test.setTimeout(300_000);
+    const build = { ...levelUpToren, name: 'Doran', level: 3 };
+    const sheet = { featureChoiceKeys: ['feature:fighter-fighting-style-defense'] };
+    await scanLevelUpState(browser, scheme, width, 'Acessibilidade troca recusada', { build, sheet }, async (m, p, campaignId, where) => {
+      await allowRulePickSwapRPC(m, campaignId);
+      await p.reload();
+      await passClassStep(p);
+      await expect(p.getByText(/Passo 2 de \d+ · Habilidades/)).toBeVisible();
+      await p.locator('label.row').filter({ hasText: 'Força' }).click();
+      const panel = p.getByRole('region', { name: 'Trocar escolhas' });
+      await panel.locator('label.opt').filter({ hasText: 'Estilo de luta' }).click();
+      await panel.getByRole('radiogroup', { name: 'Abrir mão de' }).getByText('Defesa').click();
+      await panel.getByRole('radiogroup', { name: 'Pegar no lugar' }).getByText('Duelismo').click();
+      await expect(panel.getByRole('status')).toHaveText('Trocar Defesa por Duelismo');
+      await p.getByRole('button', { name: 'Próximo' }).click();
+      await p.getByRole('button', { name: 'Próximo' }).click();
+      await expect(p.getByRole('region', { name: 'O que muda', exact: true })).toContainText('Duelismo');
+      await setTableRulesRPC(m, campaignId, { pickSwapAllowed: false });
+      await p.getByRole('button', { name: 'Confirmar o nível 4' }).click();
+      await expect(p.getByRole('alert').filter({ hasText: 'Essa troca de escolha não vale neste nível ou nesta mesa. Tire a troca e confirme o nível.' })).toBeVisible();
+      await expect(p.getByRole('button', { name: 'Ir para Habilidades' })).toBeVisible();
+      await expectScreenPasses(p, `A troca recusada ao confirmar o nível ${where}`);
+    });
+  });
+
+  // #1241: a warlock from 2 to 3 asks for the Pacto da Lâmina and, by the swap, an invocation of another boon.
+  test(`o aviso da Dádiva e da invocação trocada passa no axe e nas conferências de layout no tema ${theme}`, { tag: ['@a11y', '@MR-040'] }, async ({ browser }) => {
+    test.setTimeout(300_000);
+    const options = { build: warlockBuild(2), sheet: warlockSheet[2] };
+    await scanLevelUpState(browser, scheme, width, 'Acessibilidade Dádiva e troca', options, async (_m, p, _campaignId, where) => {
+      await passClassStep(p);
+      await p.getByRole('button', { name: 'Próximo' }).click();
+      await p.locator('app-picks-step label.row__main').filter({ hasText: 'Pacto da Lâmina' }).click();
+      const panel = p.getByRole('region', { name: 'Trocar escolhas' });
+      await panel.locator('label.opt').filter({ hasText: 'Invocação mística' }).click();
+      await panel.getByRole('radiogroup', { name: 'Abrir mão de' }).getByText('Armadura de Sombras').click();
+      await panel.getByRole('button', { name: /Ver as outras \d+ opções/ }).click();
+      await panel.getByRole('radiogroup', { name: 'Pegar no lugar' }).getByText('Voz do Mestre das Correntes').click();
+      await p.getByRole('button', { name: 'Próximo' }).click();
+      await p.locator('#pick-spells label.row__main').first().click();
+      await p.getByRole('button', { name: 'Próximo' }).click();
+      await p.getByRole('button', { name: 'Confirmar o nível 3' }).click();
+      await expect(p.getByRole('alert').filter({ hasText: 'A invocação que entra pela troca exige outra Dádiva do Pacto. Mude uma das duas escolhas.' })).toBeVisible();
+      await expect(p.getByRole('button', { name: 'Ir para Escolhas' })).toBeVisible();
+      await expectScreenPasses(p, `O aviso da Dádiva e da invocação trocada ${where}`);
+    });
+  });
+}
+
+// A bard locked by a session without its three instruments (RN-33): the page "Completar escolhas pendentes" asks for
+// them. The level-up does not: its "Escolhas que ficaram para trás" leaves out the choices that only warn.
+async function scanLockedBardInstruments(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  const where = `${colorScheme === 'light' ? 'no tema claro' : 'no tema escuro'}, a ${width} px`;
+  const master = await browser.newContext({ storageState: authStatePath('Mestre Teste'), colorScheme, viewport: sizeOf(width) });
+  const player = await browser.newContext({ storageState: authStatePath('Jogador Teste'), colorScheme, viewport: sizeOf(width) });
+  const m = await master.newPage();
+  const p = await player.newPage();
+  let campaignId = '';
+  try {
+    await Promise.all([m.goto('/'), p.goto('/')]);
+    const table = await tableForLevelUp(m, p, `Acessibilidade bardo travado ${Date.now()}`, { build: bardWithoutInstruments, sheet: bardSpells, session: false, milestone: false });
+    campaignId = table.campaignId;
+    await takeOutInstrumentsRPC(m, campaignId, table.characterId);
+    await startSessionRPC(m, campaignId);
+    const sheet = `/campaigns/${campaignId}/characters/${table.characterId}`;
+
+    // Not `open`: with a session open the page keeps its stream, so the network is never idle.
+    await p.goto(`${sheet}/choices`);
+    await expect(p.getByRole('heading', { level: 1, name: 'Completar escolhas pendentes' })).toBeVisible();
+    const tools = p.getByRole('region', { name: /Ferramentas/ });
+    await expect(tools).toContainText('Falta escolher');
+    await expect(tools).toContainText('0 de 3');
+    await expectScreenPasses(p, `Completar escolhas, os três instrumentos do bardo em aberto ${where}`);
+    for (const name of ['Alaúde', 'Flauta', 'Tambor']) {
+      await tools.getByRole('checkbox', { name, exact: true }).click();
+    }
+    await expect(tools).toContainText('Feito');
+    await expect(tools).toContainText('Já escolheu 3');
+    // The counter and the button follow the server's answer to the picks.
+    await expect(p.getByText('Escolhas feitas: 4 de 4')).toBeVisible();
+    await expect(p.getByRole('button', { name: 'Salvar escolhas' })).toBeEnabled();
+    await expectScreenPasses(p, `Completar escolhas, os três instrumentos do bardo escolhidos ${where}`);
+  } finally {
+    if (campaignId) {
+      await endOpenSessionRPC(m, campaignId);
+    }
+    await master.close();
+    await player.close();
+  }
+}
+
+for (const [scheme, width] of [['light', 1280], ['dark', 390]] as const) {
+  test(`os instrumentos do bardo numa ficha travada passam no axe e nas conferências de layout no tema ${scheme === 'light' ? 'claro' : 'escuro'}, a ${width} px`, { tag: ['@a11y', '@RN-01', '@RN-33'] }, async ({ browser }) => {
+    test.setTimeout(180_000);
+    await scanLockedBardInstruments(browser, scheme, width);
+  });
+}

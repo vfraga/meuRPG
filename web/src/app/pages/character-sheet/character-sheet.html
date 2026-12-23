@@ -281,7 +281,7 @@
           <ul class="issues">
             @for (issue of ownIssues(full); track $index) {
               <li>
-                <strong>{{ issueTitle(issue) }}</strong> {{ issue.message }}
+                <strong>{{ issueTitle(issue) }}</strong> {{ issue.message }}{{ scoreAboveWayOut(issue, full.abilities, vm.canEdit) }}
               </li>
             }
           </ul>

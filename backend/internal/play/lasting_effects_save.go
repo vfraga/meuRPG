@@ -419,11 +419,9 @@ func (s *Service) readEffectSaveFacts(ctx context.Context, c *combatTx, x *effec
 	if f.sheet, err = s.sheetOf(ctx, c.tx, c.session.CampaignID, x.reactor); err != nil {
 		return f, err
 	}
-	sun, err := s.sunlightOf(ctx, c.q, c.enc)
-	if err != nil {
+	if f.creature, _, err = s.saveCreature(ctx, c.tx, c.session.CampaignID, x.reactor, s.sunOnce(ctx, c.q, c.enc), f.states, f.sheet.Traits); err != nil {
 		return f, err
 	}
-	f.creature = sun.facts(creatureFacts(x.reactor, f.states, f.sheet.Traits), x.reactor)
 	kinds := against.EffectSave(conv.OrZero(x.st.SourceKey), x.def)
 	if x.zone != nil { // a zone is a spell's: its save is against magic and what the spell imposes
 		kinds = against.Effect(x.zone.z.row.SpellKey, nil)
@@ -445,20 +443,21 @@ func (s *Service) rollEffectSaveD20(ctx context.Context, c *combatTx, x *effectS
 		return false, false, err
 	}
 	x.run.result = &playv1.EffectSaveResult{Modifier: conv.Int32(f.save.Bonus)}
-	if combat.AutoFailsSave(f.creature, x.ability) {
-		x.run.result.AutoFail, x.le.Change = true, "failed"
-		return false, false, s.refuseFavorOnAutoFail(x)
+	// A d20 already drawn and held for an answer stands: only a new roll fails with no die.
+	_, drawn := heldReplyOf(ctx)
+	fails := !drawn && combat.AutoFailsSave(f.creature, x.ability)
+	var fv favorUse
+	if !fails {
+		if fv, err = s.favorOnSave(ctx, s.inspirationGate(c), x.call.m, x.reactor, heldEffectSave, x.call.key, x.msg.GetSpendFavor(), f.states, f.sources, true); err != nil {
+			return false, false, err
+		}
+		f.mode, x.ev.Favor, x.ev.FavorPrompt = fv.Mode, fv.Used, fv.Prompt
 	}
-	fv, err := s.favorOnSave(ctx, s.inspirationGate(c), x.call.m, x.reactor, heldEffectSave, x.call.key, x.msg.GetSpendFavor(), f.states, f.sources, true)
-	if err != nil {
-		return false, false, err
-	}
-	f.mode, x.ev.Favor, x.ev.FavorPrompt = fv.Mode, fv.Used, fv.Prompt
 	// A player's character that holds a Bardic Inspiration die has the d20 kept until the player
 	// answers (no result is written yet, only the held row, which moves the number once); the answer brings it back with the die added. So
 	// has a halfling's d20 that shows a 1, for the Lucky question first.
 	spec := saveSpec(x.call.m, heldEffectSave, x.reactor, x.call.key, x.msg, x.call.in, f.save.Bonus, f.mode, f.sheet.Traits)
-	spec.FavorSpent, spec.FavorPrompt = fv.Used, fv.Prompt
+	spec.FavorSpent, spec.FavorPrompt, spec.NoDie = fv.Used, fv.Prompt, fails
 	// Indomitable (held_indomitable.go): the dice an effect adds after the gate move the total, so the roller may not
 	// know the result yet, as when the table hides the DC.
 	extras := len(effectDiceFor(f.states, x.reactor.ID, rules.RollAppliesSave)) > 0 || x.msg.GetManeuverKey() != ""
@@ -471,22 +470,31 @@ func (s *Service) rollEffectSaveD20(ctx context.Context, c *combatTx, x *effectS
 		x.run.offer, x.run.lucky, x.run.held = s.outsideOffers(ctx, c.tx, step.Held)
 		return false, true, nil
 	}
+	if fails {
+		x.run.result.AutoFail, x.le.Change = true, "failed"
+		return false, false, s.refuseFavorOnAutoFail(x)
+	}
+	saved, err = s.finishEffectSaveRoll(ctx, c, x, f, step)
+	return saved, false, err
+}
+
+// finishEffectSaveRoll rolls the dice the effects and a maneuver add to the settled d20, spends them and records the roll.
+func (s *Service) finishEffectSaveRoll(ctx context.Context, c *combatTx, x *effectSaveStep, f effectSaveFacts, step gateResult) (saved bool, err error) {
 	own, err := s.maneuverDice(ctx, c.tx, c.session.CampaignID, x.reactor.CharacterID, x.msg.GetManeuverKey(), rules.ManeuverSave, "", x.ability)
 	if err != nil {
-		return false, false, err
+		return false, err
 	}
 	extra, delta, err := s.rollEffectDice(x.call.in, append(effectDiceFor(f.states, x.reactor.ID, rules.RollAppliesSave), own...), x.call.typedExtra)
 	if err != nil {
-		return false, false, err
+		return false, err
 	}
 	if err := s.spendOnceEffects(ctx, c, extra); err != nil {
-		return false, false, err
+		return false, err
 	}
 	if x.ev.ManeuverSpent, err = s.spendManeuverDice(ctx, c, x.reactor.CharacterID, extra); err != nil {
-		return false, false, err
+		return false, err
 	}
-	saved, err = s.recordEffectSaveRoll(ctx, c, x, step, extra, delta)
-	return saved, false, err
+	return s.recordEffectSaveRoll(ctx, c, x, step, extra, delta)
 }
 
 // refuseFavorOnAutoFail is the answer to a spend on a save that fails by itself: there is no d20 to spend the Inspiration on.

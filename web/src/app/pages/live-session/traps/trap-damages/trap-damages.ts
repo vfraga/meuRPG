@@ -24,6 +24,7 @@ import { newKey } from '../../../../core/connect/idempotency';
 import { trapErrorMessage } from '../../../../core/traps/trap-errors';
 import { TrapsClient } from '../../../../core/traps/traps-client';
 import { joinDots } from '../../../../core/format/text';
+import { InstantDeathNotice } from '../../../../shared/instant-death-mark/instant-death-mark';
 import type { VitalsVm } from '../../../../core/play/live-session.types';
 
 /** A number typed for the damage to apply: a whole number from 0 to 1000 (what `ApplyTrapDamage` takes), or `null`. */
@@ -46,7 +47,7 @@ export function parseAmount(text: string): number | null {
  */
 @Component({
   selector: 'app-trap-damages',
-  imports: [MatButtonModule, MatIconModule],
+  imports: [InstantDeathNotice, MatButtonModule, MatIconModule],
   templateUrl: './trap-damages.html',
   styleUrl: './trap-damages.scss',
 })

@@ -195,7 +195,7 @@ func (f *takeActionFlow) neediest(ctx context.Context, may []playdb.Combatant, p
 }
 
 // preserveTarget finds a creature Preserve Life may restore: one of `may` (namable), within 30 ft of the cleric, that
-// is not an undead or a construct.
+// is not an undead, a construct or dead.
 func (f *takeActionFlow) preserveTarget(ctx context.Context, may []playdb.Combatant, id string) (playdb.Combatant, error) {
 	i := slices.IndexFunc(may, func(c playdb.Combatant) bool { return c.ID == id })
 	if i < 0 {
@@ -212,7 +212,7 @@ func (f *takeActionFlow) preserveTarget(ctx context.Context, may []playdb.Combat
 	if kind == "undead" || kind == "construct" {
 		return target, errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_CHANNEL_DIVINITY_TARGET, "Preserve Life cannot restore an undead or a construct")
 	}
-	return target, nil
+	return target, f.s.refuseTheDead(ctx, f.c, []playdb.Combatant{target})
 }
 
 // restore gives the creature the hit points asked, no further than half of its maximum.
@@ -263,11 +263,12 @@ func (f *takeActionFlow) turnUndead(ctx context.Context, sheet link.Sheet) error
 	dc := clamp32(sheet.ChannelDC, 0, math.MaxInt32)
 	ev := &channelEvent{DC: dc}
 	var turned []playdb.Combatant
+	sun := f.s.sunOnce(ctx, f.c.q, f.c.enc)
 	for _, target := range cs {
 		if target.ID == f.who.ID || target.Defeated || target.Dismissed || !f.hearsTheCleric(target) {
 			continue
 		}
-		undead, err := f.creatureSave(ctx, target, states, dc)
+		undead, err := f.creatureSave(ctx, target, sun, states, dc)
 		if err != nil || undead == nil {
 			if err != nil {
 				return err
@@ -293,7 +294,7 @@ func (f *takeActionFlow) hearsTheCleric(c playdb.Combatant) bool {
 }
 
 // creatureSave rolls the Wisdom saving throw of an undead against the DC; nil for a creature that is not one.
-func (f *takeActionFlow) creatureSave(ctx context.Context, target playdb.Combatant, states map[string][]playdb.CombatantState, dc int32) (*channelTurn, error) {
+func (f *takeActionFlow) creatureSave(ctx context.Context, target playdb.Combatant, sun sunReading, states map[string][]playdb.CombatantState, dc int32) (*channelTurn, error) {
 	sheet, err := f.s.sheetOf(ctx, f.c.tx, f.m.CampaignID, target)
 	if err != nil {
 		return nil, err
@@ -305,11 +306,10 @@ func (f *takeActionFlow) creatureSave(ctx context.Context, target playdb.Combata
 	if err != nil {
 		return nil, err
 	}
-	sun, err := f.s.sunlightOf(ctx, f.c.q, f.c.enc)
+	creature, _, err := f.s.saveCreature(ctx, f.c.tx, f.m.CampaignID, target, sun, states, sheet.Traits)
 	if err != nil {
 		return nil, err
 	}
-	creature := sun.facts(creatureFacts(target, states, sheet.Traits), target)
 	mode := combat.Resolve(combat.SaveMode(combat.SaveScene{Creature: creature, Ability: "wis", EffectVisible: true}))
 	d20, err := f.s.d20With(rollInput{inApp: true}, save.Bonus, mode)
 	if err != nil {

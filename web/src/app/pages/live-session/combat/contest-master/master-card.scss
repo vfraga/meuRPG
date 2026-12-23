@@ -193,6 +193,20 @@
     border-color: var(--mr-success-ink);
     color: var(--mr-success-ink);
   }
+
+  &--bad {
+    gap: 4px;
+    border-color: var(--mr-danger-ink);
+    background: var(--mr-danger-surface);
+    color: var(--mr-danger-ink);
+
+    .mat-icon {
+      flex: none;
+      width: 14px;
+      height: 14px;
+      font-size: var(--mr-font-14);
+    }
+  }
 }
 
 .field {

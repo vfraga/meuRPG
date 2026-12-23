@@ -4,7 +4,9 @@ import { Code, ConnectError } from '@connectrpc/connect';
 import {
   CharacterBlockedReason,
   CharacterBlockedSchema,
+  ChoiceGroupSchema,
   LevelUpRefusalReason,
+  LevelUpFeatureChoiceSchema,
   LevelUpRefusalSchema,
 } from '../../../gen/meurpg/characters/v1/characters_pb';
 import { XpMode } from '../../../gen/meurpg/campaigns/v1/campaigns_pb';
@@ -13,6 +15,7 @@ import {
   cannotLevelUpMessage,
   describeLevelUpFailure,
   refusalMessage,
+  boonBesideSwap,
   refusalStep,
 } from './levelup-errors';
 
@@ -163,6 +166,18 @@ describe('an option the master retired (RN-23, 10.1d)', () => {
     );
   });
 
+  it("sends a refused swap of the class's own to the step that holds the panel", () => {
+    for (const field of ['choices.swap_known_spell_key', 'choices.swap_invocation_key']) {
+      const err = refusedAt(LevelUpRefusalReason.SWAP_NOT_ALLOWED, field);
+      expect(describeLevelUpFailure(err, false)).toMatchObject({
+        step: 'picks',
+        message:
+          'Essa troca de escolha não vale neste nível ou nesta mesa. Tire a troca e confirme o nível.',
+      });
+      expect(describeLevelUpFailure(err, true)).toMatchObject({ step: 'abilities' });
+    }
+  });
+
   it('words the refusals of a feat and sends the player to the Habilidades step', () => {
     for (const reason of [
       LevelUpRefusalReason.FEAT,
@@ -178,6 +193,107 @@ describe('an option the master retired (RN-23, 10.1d)', () => {
       'O mestre não usa talentos nesta mesa. Aumente habilidades.',
     );
     expect(refusalMessage({ reason: LevelUpRefusalReason.FEAT })).toContain('Escolha outro');
+  });
+});
+
+describe('an invocation swap beside a Pact Boon that does not allow it (#1241)', () => {
+  const clash =
+    'A invocação que entra pela troca exige outra Dádiva do Pacto. Mude uma das duas escolhas.';
+  const plain = 'Escolha todas as opções das novas características.';
+  const boons = [
+    create(LevelUpFeatureChoiceSchema, {
+      feature: { key: 'feature:pact-boon' },
+      options: [{ key: 'feature:pact-of-the-blade' }],
+    }),
+  ];
+  const swapAndBoon = {
+    swapInvocationKey: 'o:held',
+    featureChoiceKeys: ['feature:pact-of-the-blade', 'o:taken'],
+  };
+  const failure = (
+    issueCode: string,
+    choices: Parameters<typeof boonBesideSwap>[1],
+    abilityStep = false,
+  ) =>
+    describeLevelUpFailure(
+      new ConnectError('x', Code.FailedPrecondition, undefined, [
+        {
+          desc: LevelUpRefusalSchema,
+          value: create(LevelUpRefusalSchema, {
+            reason: LevelUpRefusalReason.FEATURE_CHOICE,
+            field: 'full.feature_choice_keys',
+            issueCode,
+          }),
+        },
+      ]),
+      abilityStep,
+      boonBesideSwap(boons, choices),
+    );
+
+  it('says which two choices clash, and goes to "Escolhas"', () => {
+    expect(failure('prerequisite', swapAndBoon)).toMatchObject({ message: clash, step: 'picks' });
+    // The level asks for the boon in Escolhas, with or without the Habilidades step.
+    expect(failure('prerequisite', swapAndBoon, true)).toMatchObject({ step: 'picks' });
+  });
+
+  it('says the same when the boon comes by the table’s swap', () => {
+    const swapPick = {
+      group: 'pact_boon',
+      fromKey: 'feature:pact-of-the-chain',
+      toKey: 'feature:pact-of-the-blade',
+    };
+    // Both choices are in the panel "Trocar uma escolha": Habilidades where the level has it, else Escolhas.
+    const both = { swapInvocationKey: 'o:held', swapPick };
+    expect(failure('prerequisite', both, true)).toMatchObject({
+      message: clash,
+      step: 'abilities',
+    });
+    expect(failure('prerequisite', both)).toMatchObject({ message: clash, step: 'picks' });
+    expect(
+      failure('prerequisite', {
+        swapInvocationKey: 'o:held',
+        swapPick: { ...swapPick, group: 'cantrip' },
+      }),
+    ).toMatchObject({ message: plain });
+    expect(failure('prerequisite', { swapPick })).toMatchObject({ message: plain });
+  });
+
+  it('keeps the general words when a new invocation goes beside the swap’s', () => {
+    const invocations = create(LevelUpFeatureChoiceSchema, {
+      feature: { key: 'feature:eldritch-invocations' },
+      options: [{ key: 'o:taken' }, { key: 'o:new' }],
+    });
+    const late = [
+      create(ChoiceGroupSchema, {
+        choices: [
+          { featureKey: 'feature:eldritch-invocations', options: [{ storedKey: 'o:late' }] },
+        ],
+      }),
+    ];
+    const sent = (keys: string[], lateKeys: string[] = []) => ({
+      ...swapAndBoon,
+      featureChoiceKeys: ['feature:pact-of-the-blade', ...keys],
+      lateChoiceKeys: lateKeys,
+    });
+    const source = (choices: ReturnType<typeof sent>) =>
+      boonBesideSwap([...boons, invocations], choices, 'o:taken', late);
+
+    expect(source(sent(['o:taken']))).toBe('level');
+    expect(source(sent(['o:taken', 'o:new']))).toBeNull();
+    expect(source(sent(['o:taken'], ['o:late']))).toBeNull();
+  });
+
+  it('keeps the general words without the code', () => {
+    expect(failure('', swapAndBoon)).toMatchObject({ message: plain });
+  });
+
+  it('keeps the general words with the code and no boon sent, or no swap', () => {
+    expect(failure('prerequisite', { swapInvocationKey: 'o:held' })).toMatchObject({
+      message: plain,
+    });
+    expect(
+      failure('prerequisite', { featureChoiceKeys: ['feature:pact-of-the-blade'] }),
+    ).toMatchObject({ message: plain });
   });
 });
 

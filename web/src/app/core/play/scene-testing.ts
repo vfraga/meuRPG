@@ -48,6 +48,8 @@ export function sceneRoll(
     rolledAt?: Date;
     characterId?: string;
     bonusDice?: MessageInitShape<typeof BonusDieSchema>[];
+    autoFailed?: boolean;
+    autoFailReasonPt?: string;
   } = {},
 ): SceneRoll {
   const init: MessageInitShape<typeof SceneRollSchema> = {

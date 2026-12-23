@@ -170,7 +170,7 @@ func (s *Service) answerDeflect(ctx context.Context, c *combatTx, w playdb.React
 // stays off and nothing is thrown. It is "Guardar a flecha", and what a reactor who can no longer act is left with.
 func (s *Service) keepMissile(ctx context.Context, c *combatTx, w playdb.ReactionWindow, reactor playdb.Combatant, byMaster bool) (actionEvent, error) {
 	t := windowTriggerOf(w)
-	ev := actionEvent{Round: c.enc.Round, Secret: reactor.Hidden, Actor: reactor.ID, Reaction: &reactionEvent{Kind: w.Kind, Window: w.ID, Used: true, ByMaster: byMaster, Caught: true, Before: t.Damage, After: 0}}
+	ev := actionEvent{Round: c.enc.Round, Secret: reactor.Hidden, Actor: reactor.ID, Target: t.Actor, Reaction: &reactionEvent{Kind: w.Kind, Window: w.ID, Used: true, ByMaster: byMaster, Caught: true, Before: t.Damage, After: 0}}
 	_, err := s.closeWindow(ctx, c, w, windowAnswered, reaction.ReasonNone, windowOutcome{ByMaster: byMaster, Used: true, Reduction: t.Reduced, Before: t.Damage, After: 0}, "")
 	return ev, err
 }

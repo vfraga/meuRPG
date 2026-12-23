@@ -85,6 +85,8 @@ export class ChoiceGroups {
 
   /** The server's sentence for a pick it refused, by the stored key of the option; it shows under the options of its choice. */
   readonly problems = input<ReadonlyMap<string, string>>(new Map());
+  /** Options the page turns off for a reason of its own, by option key, with why. */
+  readonly offReasons = input<ReadonlyMap<string, string>>(new Map());
 
   readonly selected = output<ChoiceSelection>();
   readonly textEdited = output<ChoiceTextEdit>();
@@ -243,7 +245,10 @@ export class ChoiceGroups {
 
   /** Why an option cannot be taken, in one line. */
   protected reason(option: ChoiceOption): string {
-    return isBlocked(option) ? option.reasonPt : 'Você já escolheu esta opção.';
+    if (isBlocked(option)) {
+      return option.reasonPt;
+    }
+    return this.offReasons().get(option.key) ?? 'Você já escolheu esta opção.';
   }
 
   protected count(choice: Choice): number {
@@ -281,8 +286,15 @@ export class ChoiceGroups {
       return false;
     }
     return (
-      isBlocked(option) || this.isTaken(choice, option) || (this.isFull(choice) && !isRadio(choice))
+      this.cannotPick(option) ||
+      this.isTaken(choice, option) ||
+      (this.isFull(choice) && !isRadio(choice))
     );
+  }
+
+  /** Whether the server or the page says the option cannot be taken now. */
+  private cannotPick(option: ChoiceOption): boolean {
+    return isBlocked(option) || this.offReasons().has(option.key);
   }
 
   protected titleId(choice: Choice): string {
@@ -360,7 +372,7 @@ export class ChoiceGroups {
       return 0;
     }
     const picked = this.pickedKeys(choice);
-    const anchor = picked[0] ?? choice.options.find((o) => !isBlocked(o))?.key;
+    const anchor = picked[0] ?? choice.options.find((o) => !this.cannotPick(o))?.key;
     return option.key === anchor ? 0 : -1;
   }
 
@@ -416,7 +428,7 @@ export class ChoiceGroups {
     this.host.nativeElement
       .querySelector<HTMLElement>(`#${this.optionId(choice, target)}`)
       ?.focus();
-    if (!isBlocked(target)) {
+    if (!this.cannotPick(target)) {
       this.commit(choice, [target.key]);
     }
   }

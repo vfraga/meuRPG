@@ -63,7 +63,7 @@ import { OwnerChanges } from './owner-changes/owner-changes';
 import { OwnerResubmit } from './owner-resubmit/owner-resubmit';
 import { RejectConfirm } from './reject-confirm/reject-confirm';
 import { RequestChanges } from './request-changes/request-changes';
-import { formatWhen, issueTitle } from './sheet-format';
+import { formatWhen, issueTitle, scoreAboveWayOut } from './sheet-format';
 import { ownIssues } from './sheet-lost';
 import { SheetWrites, playerNameOf } from './character-sheet-writes';
 import { StoryPanel } from './story-panel/story-panel';
@@ -200,6 +200,7 @@ export class CharacterSheetPage {
 
   protected readonly formatModifier = formatModifier;
   protected readonly issueTitle = issueTitle;
+  protected readonly scoreAboveWayOut = scoreAboveWayOut;
 
   /** A tap on a spell of the list (or its "?"): its description, a bottom sheet on a phone and a dialog from a tablet up. */
   protected describeSpell(key: string): void {

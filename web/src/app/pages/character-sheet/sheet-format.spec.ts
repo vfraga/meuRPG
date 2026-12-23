@@ -1,3 +1,4 @@
+import { ABILITY_KEYS } from '../../core/characters/characters.types';
 import {
   coinEntries,
   formatDate,
@@ -10,6 +11,7 @@ import {
   pactSlotRow,
   pendingTag,
   spellGroups,
+  scoreAboveWayOut,
   spellSlotRows,
   spellStateSummary,
   stateTagLabel,
@@ -147,6 +149,26 @@ describe('sheet-format', () => {
       'Pré-requisito perdido.',
       'Escolha fora das listas.',
     ]);
+  });
+
+  it('says where an item score goes only while the sheet has none, for any ability', () => {
+    const issue = {
+      code: 'score_above_20',
+      field: 'full.base_scores.constitution',
+      message: 'Constituição passa de 20, o máximo normal de um personagem.',
+    };
+    const scores = (strItem: number) =>
+      ABILITY_KEYS.map((key) => ({
+        key,
+        score: key === 'con' ? 21 : 10,
+        modifier: 0,
+        itemScore: key === 'str' ? strItem : 0,
+      }));
+
+    expect(scoreAboveWayOut(issue, scores(0), true)).toBe(
+      ' O valor que um item dá vai em “Valor com item”, no editor.',
+    );
+    expect(scoreAboveWayOut(issue, scores(19), true)).toBe('');
   });
 
   it('lists one slot row per level that has slots, with an accessible count', () => {

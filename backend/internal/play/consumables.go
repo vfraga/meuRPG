@@ -18,6 +18,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/logging"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/uid"
 	"github.com/PuraFome/meuRPG/backend/internal/play/consumable"
+	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/vitalsdiff"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -29,9 +30,6 @@ import (
 // eventConsumableUsed: a consumable was used up. Like the charge events it is not an undoable kind, so it closes the
 // undo chain; its payload (consumableUsedEvent) holds ids, numbers and the catalog's names, never free text.
 const eventConsumableUsed = "consumable_used"
-
-// sourceKindItem is the source of the effect an item leaves when it is used up: the card of the effect names the item.
-const sourceKindItem = "item"
 
 // consumableUsedEvent is the payload of consumable_used (consumable.Used).
 type consumableUsedEvent = consumable.Used
@@ -108,6 +106,11 @@ func (s *Service) useConsumableTx(ctx context.Context, tx pgx.Tx, h *hints, sess
 	fight, err := s.openFight(ctx, tx, q, h, session, use, content.CostsAction(item.GetKey()))
 	if err != nil {
 		return err
+	}
+	if !use.bare && !fight.receives() { // no combatant to ask: any item is refused for the dead, and nothing is spent
+		if dead, err := s.isDead(ctx, tx, session.CampaignID, playdb.Combatant{Kind: kindPlayer, CharacterID: use.target}); err != nil || dead {
+			return cmp.Or(err, errTargetDead())
+		}
 	}
 	ev := startConsumableRun(session, use, item, fight, run)
 	if err := s.applyConsumable(ctx, tx, q, session, use, fight, content, run); err != nil {
@@ -293,7 +296,7 @@ func (s *Service) putPotionResistance(ctx context.Context, tx pgx.Tx, q *playdb.
 	}
 	seconds := consumable.Seconds(potion)
 	if _, err := q.InsertCharacterEffect(ctx, playdb.InsertCharacterEffectParams{
-		CampaignID: use.m.CampaignID, CharacterID: use.target, GroupID: group, SourceKey: key, SourceKind: sourceKindItem,
+		CampaignID: use.m.CampaignID, CharacterID: use.target, GroupID: group, SourceKey: key, SourceKind: effecttext.SourceItem,
 		ConditionKeys: []string{}, Modifiers: body, DurationKind: rules.EffectDurationRounds, SecondsLeft: &seconds,
 		PlayerVisible: true, Audience: audienceOwner, CreatedAt: s.now(),
 	}); err != nil {

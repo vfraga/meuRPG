@@ -1,5 +1,8 @@
 {
   "effects": {
+    "class:bard": [
+      {"type": "choice", "choice": "tool", "count": 3, "from": ["proficiency:bagpipes", "proficiency:drum", "proficiency:dulcimer", "proficiency:flute", "proficiency:lute", "proficiency:lyre", "proficiency:horn", "proficiency:pan-flute", "proficiency:shawm", "proficiency:viol"]}
+    ],
     "feature:spellcasting-bard": [
       {"type": "spellcasting", "ability": "cha", "progression": "full", "ritual": true}
     ],

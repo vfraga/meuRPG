@@ -113,6 +113,7 @@ func TestCoreConfirmDeathBeforeTheCombatRuns(t *testing.T) {
 	t.Parallel()
 	x := newCoreFixture(t)
 	id := x.label(t, "Toren")
+	x.correct(t, x.toren, hpIs(0))
 	if _, err := x.h.pool.Exec(t.Context(), `UPDATE combatants SET death_failures = 3 WHERE id = $1`, id); err != nil {
 		t.Fatalf("set the failures: %v", err)
 	}

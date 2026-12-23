@@ -467,6 +467,6 @@ func (s *Service) favorOfPlayerCheck(ctx context.Context, tx pgx.Tx, q *playdb.Q
 func (s *Service) favorOnSave(ctx context.Context, env gateEnv, m authz.Membership, reactor playdb.Combatant, kind heldKind, key string, want bool, states map[string][]playdb.CombatantState, sources []combat.Source, rolls bool) (favorUse, error) {
 	return s.useFavor(ctx, env, favorAsk{
 		Want: want, CampaignID: m.CampaignID, CharacterID: reactor.CharacterID, Own: ownsSave(m, reactor), Key: key, Kind: kind, Sources: sources,
-		Hide: hideFor(hiddenConditionsOf(states, reactor), hasHiddenEffect(states, reactor.ID)), Rolls: rolls,
+		Hide: hiddenToRoller(states, reactor), Rolls: rolls,
 	})
 }

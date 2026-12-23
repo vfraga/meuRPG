@@ -3833,8 +3833,8 @@ func (x *FeatClassLevel) GetLevel() int32 {
 
 // FeatIncrease is the ability increase a feat gives (its ability_increase effect):
 // the player chooses `count` different abilities from `from` and adds `value` to
-// each, none above 20 (SRD 5.1, Ability Score Improvement). A feat of +1 to one of
-// two abilities has count 1, two abilities in `from` and value 1.
+// each, none above 20, or above the limit of a feature that raises it (SRD 5.1,
+// Ability Score Improvement). A feat of +1 to one of two abilities has count 1, two abilities in `from` and value 1.
 type FeatIncrease struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Count         int32                  `protobuf:"varint,1,opt,name=count,proto3" json:"count,omitempty"`
@@ -4077,9 +4077,10 @@ type FeatOption struct {
 	// What it lacks; empty when `qualifies`. Every unmet condition is listed.
 	Unmet []*FeatUnmet `protobuf:"bytes,9,rep,name=unmet,proto3" json:"unmet,omitempty"`
 	// The abilities of `increase.from` that cannot take the increase because they would pass
-	// 20 (SRD 5.1, Ability Score Improvement). A feat that lets the player choose never offers
-	// them; a feat that raises every ability it lists is still taken, and its increase stops
-	// at 20. The feat is available either way.
+	// their limit: 20, or the higher one of a feature that raises the score (SRD 5.1, Ability
+	// Score Improvement), judged on the character's own score at the new level. A feat that
+	// lets the player choose never offers them; a feat that raises every ability it lists is
+	// still taken, and its increase stops at the limit. The feat is available either way.
 	CappedAbilities []Ability `protobuf:"varint,10,rep,packed,name=capped_abilities,json=cappedAbilities,proto3,enum=meurpg.rules.v1.Ability" json:"capped_abilities,omitempty"`
 	// `desc` in Portuguese, one paragraph per entry: our translation of the SRD 5.1
 	// English (effects/feats_pt.json); for a table feat, its own text, the same as `desc`.
@@ -4415,7 +4416,8 @@ type DerivedSheet struct {
 	// Only a minimum whose feature is in `features` is listed. The web previews the
 	// counted total of a typed d20 with them.
 	RollMinimums []*RollMinimum `protobuf:"bytes,53,rep,name=roll_minimums,json=rollMinimums,proto3" json:"roll_minimums,omitempty"`
-	// The load the character can carry, in pounds: 15 times the Strength score (SRD 5.1, "Carrying Capacity"), then the
+	// The load the character can carry, in pounds: 15 times the Strength score (SRD 5.1, "Carrying Capacity"), doubled
+	// for each size above Medium and halved, rounded down, for a Tiny creature (SRD 5.1, "Size and Strength"), then the
 	// `carry.capacity` modifiers of the table's features. Never below 0.
 	CarryCapacityLb int32 `protobuf:"varint,54,opt,name=carry_capacity_lb,json=carryCapacityLb,proto3" json:"carry_capacity_lb,omitempty"`
 	// The magic bonuses of the gear (FullSheet.item_bonuses) and where each comes from, in the order of the bonuses.
@@ -6225,13 +6227,18 @@ type DerivedAbility struct {
 	NamePt string `protobuf:"bytes,2,opt,name=name_pt,json=namePt,proto3" json:"name_pt,omitempty"`
 	// The base score from the sheet.
 	Base int32 `protobuf:"varint,3,opt,name=base,proto3" json:"base,omitempty"`
-	// Everything added to the base: race, subrace and the sheet's manual
-	// bonuses. Can be negative.
+	// What explains the score over the base: race, subrace, the sheet's manual
+	// bonuses, features, and what a worn item's score lifts it. Can be negative.
 	Bonus int32 `protobuf:"varint,4,opt,name=bonus,proto3" json:"bonus,omitempty"`
-	// base + bonus.
+	// base + bonus: the higher of own_score and item_score.
 	Score int32 `protobuf:"varint,5,opt,name=score,proto3" json:"score,omitempty"`
 	// The modifier for score, such as +4 for 18.
-	Modifier      int32 `protobuf:"varint,6,opt,name=modifier,proto3" json:"modifier,omitempty"`
+	Modifier int32 `protobuf:"varint,6,opt,name=modifier,proto3" json:"modifier,omitempty"`
+	// The score a worn magic item gives the ability, or 0 when none does.
+	ItemScore int32 `protobuf:"varint,7,opt,name=item_score,json=itemScore,proto3" json:"item_score,omitempty"`
+	// The character's own score, without the item's: base, race, subrace, manual
+	// bonuses and features. The 20 of an increase is about this one.
+	OwnScore      int32 `protobuf:"varint,8,opt,name=own_score,json=ownScore,proto3" json:"own_score,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -6304,6 +6311,20 @@ func (x *DerivedAbility) GetScore() int32 {
 func (x *DerivedAbility) GetModifier() int32 {
 	if x != nil {
 		return x.Modifier
+	}
+	return 0
+}
+
+func (x *DerivedAbility) GetItemScore() int32 {
+	if x != nil {
+		return x.ItemScore
+	}
+	return 0
+}
+
+func (x *DerivedAbility) GetOwnScore() int32 {
+	if x != nil {
+		return x.OwnScore
 	}
 	return 0
 }
@@ -6932,7 +6953,8 @@ type CharacterSpell struct {
 	Spell *Spell                 `protobuf:"bytes,1,opt,name=spell,proto3" json:"spell,omitempty"`
 	// Whether the character can cast it today: every cantrip, every spell of
 	// a class that knows its spells, and the spells on the sheet's prepared
-	// list.
+	// list. A cantrip that only a grant gives (the high elf's) is not prepared:
+	// the grant casts it.
 	Prepared      bool `protobuf:"varint,2,opt,name=prepared,proto3" json:"prepared,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -15130,14 +15152,17 @@ const file_meurpg_rules_v1_rules_proto_rawDesc = "" +
 	"\tclass_key\x18\x01 \x01(\tR\bclassKey\x12\x17\n" +
 	"\aname_pt\x18\x02 \x01(\tR\x06namePt\x12\x14\n" +
 	"\x05level\x18\x03 \x01(\x05R\x05level\x12(\n" +
-	"\x10subclass_name_pt\x18\x04 \x01(\tR\x0esubclassNamePt\"\xb9\x01\n" +
+	"\x10subclass_name_pt\x18\x04 \x01(\tR\x0esubclassNamePt\"\xf5\x01\n" +
 	"\x0eDerivedAbility\x122\n" +
 	"\aability\x18\x01 \x01(\x0e2\x18.meurpg.rules.v1.AbilityR\aability\x12\x17\n" +
 	"\aname_pt\x18\x02 \x01(\tR\x06namePt\x12\x12\n" +
 	"\x04base\x18\x03 \x01(\x05R\x04base\x12\x14\n" +
 	"\x05bonus\x18\x04 \x01(\x05R\x05bonus\x12\x14\n" +
 	"\x05score\x18\x05 \x01(\x05R\x05score\x12\x1a\n" +
-	"\bmodifier\x18\x06 \x01(\x05R\bmodifier\"\x90\x01\n" +
+	"\bmodifier\x18\x06 \x01(\x05R\bmodifier\x12\x1d\n" +
+	"\n" +
+	"item_score\x18\a \x01(\x05R\titemScore\x12\x1b\n" +
+	"\town_score\x18\b \x01(\x05R\bownScore\"\x90\x01\n" +
 	"\vSavingThrow\x122\n" +
 	"\aability\x18\x01 \x01(\x0e2\x18.meurpg.rules.v1.AbilityR\aability\x12\x17\n" +
 	"\aname_pt\x18\x02 \x01(\tR\x06namePt\x12\x1e\n" +

@@ -6,6 +6,7 @@ import {
   LevelUpOptionsSchema,
   LevelUpSwapGroupSchema,
 } from '../../../../gen/meurpg/characters/v1/characters_pb';
+import { SpellSchema } from '../../../../gen/meurpg/rules/v1/rules_pb';
 import { LevelUpSwap, plainName } from '../../../core/levelup/levelup-swap';
 import { SwapPicker } from './swap-picker';
 
@@ -85,10 +86,10 @@ describe('LevelUpSwap and SwapPicker', () => {
     const el = fixture.nativeElement as HTMLElement;
     radio(el, 'swap-group', 'Estilo de luta').click();
     fixture.detectChanges();
-    radio(el, 'swap-from', 'Defesa').click();
+    radio(el, 'pick-swap-from', 'Defesa').click();
     fixture.detectChanges();
     expect(swap.pick()).toBeUndefined();
-    radio(el, 'swap-to', 'Guarda Dupla').click();
+    radio(el, 'pick-swap-to', 'Guarda Dupla').click();
     fixture.detectChanges();
     expect(swap.pick()).toEqual({
       group: 'fighting_style',
@@ -213,8 +214,8 @@ describe('LevelUpSwap and SwapPicker', () => {
     expect(radio(el, 'swap-group', 'Infusões')).toBeDefined();
     radio(el, 'swap-group', 'Infusões').click();
     fixture.detectChanges();
-    radio(el, 'swap-from', 'Escudo').click();
-    radio(el, 'swap-to', 'Bumerangue').click();
+    radio(el, 'pick-swap-from', 'Escudo').click();
+    radio(el, 'pick-swap-to', 'Bumerangue').click();
     fixture.detectChanges();
     expect(el.querySelector('[role="status"]')?.textContent).toContain(
       'Trocar Escudo por Bumerangue',
@@ -256,7 +257,7 @@ describe('LevelUpSwap and SwapPicker', () => {
     expect(el.querySelector('#swap-chosen')?.textContent).toBe('Trocas escolhidas');
   });
 
-  it('checks a group only when it has a swap, marks an open group by border and fill, and tags what leaves and what comes', () => {
+  it('checks a group only when it has a swap, marks an open group by border and fill, and marks the two rows, with no tag', () => {
     const swap = bothOf();
     const fixture = render(swap);
     const el = fixture.nativeElement as HTMLElement;
@@ -268,15 +269,15 @@ describe('LevelUpSwap and SwapPicker', () => {
     expect(label('Infusões').classList.contains('opt--open')).toBe(true);
     expect(label('Infusões').classList.contains('opt--done')).toBe(false);
     expect(label('Não trocar').classList.contains('opt--done')).toBe(false);
-    radio(el, 'swap-from', 'Escudo').click();
-    radio(el, 'swap-to', 'Radiante').click();
+    radio(el, 'pick-swap-from', 'Escudo').click();
+    radio(el, 'pick-swap-to', 'Radiante').click();
     fixture.detectChanges();
     expect(label('Infusões').classList.contains('opt--done')).toBe(true);
-    const tag = (name: string, text: string) =>
-      label(text).closest(`[aria-labelledby="${name}"]`)?.querySelector('.opt__tag')?.textContent;
-    expect(tag('swap-from', 'Escudo')).toBe('sai');
-    expect(tag('swap-to', 'Radiante')).toBe('entra');
-    expect(label('Bumerangue').querySelector('.opt__tag')).toBeNull();
+    // The mark of the row says it: there is no "sai" or "entra" tag.
+    expect(radio(el, 'pick-swap-from', 'Escudo').checked).toBe(true);
+    expect(radio(el, 'pick-swap-to', 'Radiante').checked).toBe(true);
+    expect(radio(el, 'pick-swap-to', 'Bumerangue').checked).toBe(false);
+    expect(el.querySelector('app-pick-list .mr-tag')).toBeNull();
   });
 
   it('keeps the status region in the page before its text and gives the hint a bold lead', () => {
@@ -318,10 +319,10 @@ describe('LevelUpSwap and SwapPicker', () => {
     expect(swap.fromKey()).toBe('feature:b@mesa:p');
     const fixture = render(swap);
     const el = fixture.nativeElement as HTMLElement;
-    expect(radio(el, 'swap-from', 'Comum').disabled).toBe(true);
+    expect(radio(el, 'pick-swap-from', 'Comum').disabled).toBe(true);
     swap.setGroup('feature:a@mesa');
     fixture.detectChanges();
-    expect(radio(el, 'swap-from', 'Comum').disabled).toBe(false);
+    expect(radio(el, 'pick-swap-from', 'Comum').disabled).toBe(false);
   });
 
   it('drops the group name from the front of a pick name, in the lists and in the rows', () => {
@@ -373,5 +374,116 @@ describe('LevelUpSwap and SwapPicker', () => {
     fixture.detectChanges();
     expect(el.querySelector('[data-half]')).toBeNull();
     expect(swap.halfGroups()).toEqual([]);
+  });
+});
+
+describe('SwapPicker: the two lists as rows', () => {
+  const spell = (key: string, namePt: string, level: number) =>
+    create(SpellSchema, { key: `spell:${key}`, namePt, level, schoolNamePt: 'Ilusão' });
+  const spells = [
+    spell('a', 'Zumbido', 1),
+    spell('b', 'Alarme', 2),
+    spell('c', 'Comando', 1),
+    spell('d', 'Névoa', 2),
+    spell('e', 'Sono', 1),
+    spell('f', 'Voo', 3),
+    spell('g@mesa', 'Nanquim', 3),
+    spell('h', 'Zéfiro', 3),
+  ];
+  const keys = spells.map((s) => named(s.key, s.namePt));
+
+  function open(groups: ReturnType<typeof create<typeof LevelUpSwapGroupSchema>>[]) {
+    const swap = new LevelUpSwap(
+      create(LevelUpOptionsSchema, { swapGroups: groups, expandedSpellKeys: ['spell:c'] }),
+      spells,
+    );
+    swap.setGroup(groups[0].group);
+    const fixture = render(swap);
+    const el = fixture.nativeElement as HTMLElement;
+    const list = (id: string) => el.querySelector<HTMLElement>(`#pick-${id}`)!;
+    const names = (id: string) =>
+      Array.from(list(id).querySelectorAll('.row__name')).map((n) =>
+        n.firstChild?.textContent?.trim(),
+      );
+    return { swap, fixture, el, list, names };
+  }
+
+  const spellGroup = () =>
+    create(LevelUpSwapGroupSchema, {
+      group: 'cantrip',
+      namePt: 'Truque',
+      picks: [keys[1], keys[0]],
+      pool: keys.slice(2),
+    });
+
+  it('lists spells by level and name, with the level line, the "?" and the search on the pool only', () => {
+    const { swap, fixture, el, list, names } = open([spellGroup()]);
+    expect(names('swap-from')).toEqual(['Zumbido', 'Alarme']);
+    expect(names('swap-to')).toEqual(['Comando', 'Sono', 'Névoa', 'Nanquim']);
+    expect(list('swap-to').querySelector('.row__sub')?.textContent).toContain('1º nível');
+    expect(list('swap-to').textContent).toContain('Ver as outras 2 magias');
+    expect(list('swap-from').querySelector('input[type="search"]')).toBeNull();
+    expect(list('swap-to').textContent).toContain('Buscar magia');
+    const search = list('swap-to').querySelector<HTMLInputElement>('input[type="search"]')!;
+    expect(search.placeholder).toBe('Nome da magia');
+    const described: string[] = [];
+    swap.describe = (key, name) => described.push(`${key} ${name}`);
+    list('swap-from').querySelector<HTMLButtonElement>('.row__help')!.click();
+    expect(described).toEqual(['spell:a Zumbido']);
+    search.value = 'nada disso';
+    search.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Nenhum resultado para essa busca.');
+  });
+
+  it("tags the patron's spell and the table's spell", () => {
+    const { list } = open([spellGroup()]);
+    const tags = Array.from(list('swap-to').querySelectorAll('.row')).map((r) =>
+      r.querySelector('.mr-tag')?.textContent?.replace('bookmark', '').replace('menu_book', ''),
+    );
+    expect(tags).toEqual(['Do patrono', undefined, undefined, 'Da mesa']);
+  });
+
+  it('puts the blocked options last, off with the reason, and does not take them', () => {
+    const options = ['Um', 'Dois', 'Três', 'Quatro', 'Cinco'].map((n) => named(`o:${n}`, n));
+    const { swap, fixture, el, list, names } = open([
+      create(LevelUpSwapGroupSchema, {
+        group: 'invocation',
+        namePt: 'Invocação mística',
+        picks: [named('o:p', 'Visão')],
+        pool: options,
+        blocked: [{ option: named('o:x', 'Passo'), reasonPt: 'Exige o nível 9 de Bruxo.' }],
+      }),
+    ]);
+    expect(list('swap-to').querySelector('.row__help, input[type="search"]')).toBeNull();
+    const more = list('swap-to').querySelector<HTMLButtonElement>('.list__more')!;
+    expect(more.textContent?.trim()).toBe('Ver as outras 2 opções');
+    more.click();
+    fixture.detectChanges();
+    expect(names('swap-to')).toEqual(['Um', 'Dois', 'Três', 'Quatro', 'Cinco', 'Passo']);
+    expect(radio(el, 'pick-swap-to', 'Passo').disabled).toBe(true);
+    expect(radio(el, 'pick-swap-to', 'Passo').closest('label')?.textContent).toContain(
+      'Exige o nível 9 de Bruxo.',
+    );
+    swap.setTo('o:x');
+    expect(swap.toKey()).toBe('');
+  });
+
+  it('says why a pick given up in another group is off', () => {
+    const shared = named('s', 'Comum');
+    const group = (key: string) =>
+      create(LevelUpSwapGroupSchema, {
+        group: key,
+        namePt: key,
+        picks: [shared],
+        pool: [named(`${key}:q`, 'Q')],
+      });
+    const { swap, fixture, list } = open([group('feature:a'), group('feature:b')]);
+    swap.setFrom('s');
+    swap.setGroup('feature:b');
+    fixture.detectChanges();
+    expect(list('swap-from').querySelector('.row__sub')?.textContent).toBe(
+      'já sai em outro conjunto',
+    );
   });
 });

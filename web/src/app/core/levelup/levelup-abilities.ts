@@ -18,7 +18,7 @@ export interface AbilityPicks {
 
 /**
  * What the ability step makes of its picks: the increase of the SRD (+2 in one, +1 in two) or a feat (and the
- * abilities it raises, up to the 20 the server says a score stops at), as the Resumo and the request read them.
+ * abilities it raises, up to the limit of the character's own score: 20, or a feature's), as the Resumo and the request read them.
  */
 export class LevelUpAbilities {
   readonly abilityAsked = computed(() => (this.picks.abilityMode() === 'one' ? 1 : 2));
@@ -30,17 +30,17 @@ export class LevelUpAbilities {
   readonly taking = computed(() => this.hasFeats() && this.picks.asiMode() === 'feat');
   /** The picked feat, as the server lists it. */
   readonly feat = computed(() => this.feats().find((f) => f.key === this.picks.featKey()));
-  /** The feat raises every ability it lists: nothing to pick, and the server applies it (stopping each at 20). */
+  /** The feat raises every ability it lists: nothing to pick, and the server applies it (stopping each at its limit). */
   readonly featFixed = computed(() => {
     const inc = this.feat()?.increase;
     return inc !== undefined && inc.count >= inc.from.length;
   });
-  /** The abilities of the feat's list the server says would pass 20. */
+  /** The abilities of the feat's list the server says would pass their limit (20, or a feature's). */
   readonly featCapped = computed<readonly Ability[]>(() => {
     const feat = this.feat();
     return feat?.increase ? feat.cappedAbilities : [];
   });
-  /** How many abilities the player picks for a feat that gives a choice: the count, or fewer when too few are below 20. */
+  /** How many abilities the player picks for a feat that gives a choice: the count, or fewer when too few are below their limit. */
   readonly featAsked = computed(() => {
     const inc = this.feat()?.increase;
     if (!inc || this.featFixed()) {
@@ -76,7 +76,7 @@ export class LevelUpAbilities {
   });
   readonly abilityIncrease = computed<Partial<Record<AbilityKey, number>>>(() => {
     if (this.taking()) {
-      // A feat that raises every ability it lists sends no increase: the server applies it, stopping at 20.
+      // A feat that raises every ability it lists sends no increase: the server applies it, stopping at each limit.
       const inc = this.feat()?.increase;
       const picked = this.picks.featAbilities();
       if (!inc || this.featFixed() || picked.length !== this.featAsked()) {
@@ -124,7 +124,7 @@ export class LevelUpAbilities {
       : [...keys, key].slice(-this.abilityAsked());
   }
 
-  /** The feat abilities of an earlier draft that still stand for this feat: listed, below 20 and no more than asked. */
+  /** The feat abilities of an earlier draft that still stand for this feat: listed, below their limit and no more than asked. */
   adoptedFeatAbilities(was: readonly Ability[]): readonly Ability[] {
     const inc = this.feat()?.increase;
     return was

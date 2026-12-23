@@ -27,20 +27,50 @@ func (s *Service) outsideModeOf(ctx context.Context, tx pgx.Tx, campaignID, char
 	if err != nil {
 		return checkMode{}, fmt.Errorf("list the character's effects: %w", err)
 	}
-	level := 0
-	if v, err := s.vitals.GetVitalsTx(ctx, tx, campaignID, characterID); err == nil {
-		level = int(v.GetExhaustionLevel())
-	} else if connect.CodeOf(err) != connect.CodeNotFound {
+	level, down, err := s.outsideVitals(ctx, tx, campaignID, characterID)
+	if err != nil {
 		return checkMode{}, err
 	}
 	untrained := s.wearsUntrainedArmor(ctx, tx, campaignID, characterID)
-	if len(rows) == 0 && level == 0 && !untrained {
+	down = down && !check
+	if len(rows) == 0 && level == 0 && !untrained && !down {
 		return checkMode{}, nil
 	}
 	of := outsideEffectsOf(rows, skillKey, check)
 	of.creature.Exhaustion, of.creature.ArmorUntrained = level, untrained
+	of.creature = advantage.Down(of.creature, down)
 	sources := combat.SaveMode(combat.SaveScene{Creature: of.creature, Ability: ability, Check: check, EffectVisible: true})
-	return checkMode{Mode: combat.Resolve(sources), Sources: sources, Dice: of.dice, Bonuses: of.bonuses, hide: hideFor(of.hiddenConds, of.hiddenAny)}, nil
+	hide := advantage.HideFor(of.hiddenConds, of.hiddenAny)
+	fail := advantage.AutoFail(of.creature, ability, check, down, s.conditionNames, hide)
+	return checkMode{Mode: combat.Resolve(sources), Sources: sources, Dice: of.dice, Bonuses: of.bonuses, hide: hide, Fail: fail}, nil
+}
+
+// outsideVitals are a character's exhaustion level and whether it is at 0 hit points; no vitals, neither.
+func (s *Service) outsideVitals(ctx context.Context, tx pgx.Tx, campaignID, characterID string) (int, bool, error) {
+	v, err := s.vitalsRead(ctx, tx, campaignID, characterID)
+	if connect.CodeOf(err) == connect.CodeNotFound {
+		return 0, false, nil
+	}
+	if err != nil {
+		return 0, false, err
+	}
+	return int(v.GetExhaustionLevel()), isDownIn(v), nil
+}
+
+// outsideTrapCreature is what a trap reads about a character out of a combat: its effects' conditions
+// and the down fact, with the sources of a hidden effect (never the unconscious of 0 hit points).
+func (s *Service) outsideTrapCreature(ctx context.Context, tx pgx.Tx, campaignID, characterID string) (combat.Creature, func(combat.Source) bool, error) {
+	rows, err := s.queriesIn(tx).ListCharacterEffects(ctx, []string{characterID})
+	if err != nil {
+		return combat.Creature{}, nil, fmt.Errorf("list the character's effects: %w", err)
+	}
+	_, down, err := s.outsideVitals(ctx, tx, campaignID, characterID)
+	if err != nil {
+		return combat.Creature{}, nil, err
+	}
+	of := outsideEffectsOf(rows, "", false)
+	of.hiddenConds = slices.DeleteFunc(of.hiddenConds, func(k string) bool { return down && k == unconscious })
+	return advantage.Down(of.creature, down), advantage.HideFor(of.hiddenConds, of.hiddenAny), nil
 }
 
 // wearsUntrainedArmor says the character wears armor or a shield it is not proficient with, which
@@ -66,6 +96,7 @@ func outsideEffectsOf(rows []playdb.CharacterEffect, skillKey string, check bool
 	if check {
 		applies = rules.RollAppliesCheck
 	}
+	var shown []string // conditions a visible effect gives
 	for _, r := range rows {
 		mods := modifiersOf(r.Modifiers)
 		n := combat.RollBonus(mods, applies)
@@ -83,8 +114,11 @@ func outsideEffectsOf(rows []playdb.CharacterEffect, skillKey string, check bool
 		if !r.PlayerVisible {
 			of.hiddenAny = true
 			of.hiddenConds = append(of.hiddenConds, r.ConditionKeys...)
+		} else {
+			shown = append(shown, r.ConditionKeys...)
 		}
 	}
+	of.hiddenConds = onlyHidden(of.hiddenConds, shown)
 	return of
 }
 
@@ -101,21 +135,6 @@ func addAbilityEffects(c *combat.Creature, mods []rules.EffectModifier) {
 		case rules.ModifierCheckDisadvantage:
 			c.CheckDisadvantage = append(c.CheckDisadvantage, m.Abilities...)
 		}
-	}
-}
-
-// hideFor says which sources the roller may not read the origin of: those that come from an effect the master hides,
-// and the sun's.
-func hideFor(conds []string, anyHidden bool) func(combat.Source) bool {
-	return func(src combat.Source) bool {
-		if advantage.IsSunlight(src) {
-			return true // the sun and its trait are the master's (RN-20, RN-29): the roller reads "Outra fonte"
-		}
-		switch src.Kind {
-		case combat.SourceOutlinedTarget, combat.SourceEffectSave, combat.SourceEffectCheck:
-			return anyHidden
-		}
-		return src.Condition != "" && slices.Contains(conds, src.Condition)
 	}
 }
 
@@ -144,10 +163,15 @@ func (s *Service) withEffectDice(in rollInput, typed []int32, cm *checkMode, bon
 }
 
 // shownCheck writes the sources of a check or a saving throw: the mode's, and each die an
-// effect added ("Bênção +1d4: 3"). What an effect the master hides gives reads "Outra fonte".
-func (cm checkMode) shownCheck(names func(string) string) []*playv1.AdvantageSource {
-	out := append(advantage.ShownSourcesHiding(cm.Sources, names, cm.hide), bonusSources(cm.Bonuses, names, false, true)...)
-	return append(out, effectDieSources(cm.Rolled, names, false)...)
+// effect added ("Bênção +1d4: 3"). What an effect the master hides gives reads "Outra fonte" to a
+// player; the master, who may answer a player's held roll, reads everything.
+func (cm checkMode) shownCheck(names func(string) string, master bool) []*playv1.AdvantageSource {
+	hide := cm.hide
+	if master {
+		hide = nil
+	}
+	out := append(advantage.ShownSourcesHiding(cm.Sources, names, hide), bonusSources(cm.Bonuses, names, master, true)...)
+	return append(out, effectDieSources(cm.Rolled, names, master)...)
 }
 
 // effectDieSources writes the dice an effect added to a roll as sources ("Bênção +1d4: 3"). What an

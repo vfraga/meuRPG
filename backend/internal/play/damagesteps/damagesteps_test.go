@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
+	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
 
@@ -212,5 +213,20 @@ func TestAGroupIsStoredUnderTheSameKeys(t *testing.T) {
 	}
 	if len(keys) != 5 {
 		t.Errorf("the stored group has %d keys, want 5: %s", len(keys), raw)
+	}
+}
+
+func TestInstantDeathCountsTheBeastAndTheTemporaryHitPoints(t *testing.T) {
+	t.Parallel()
+	got := InstantDeath(&playv1.CharacterVitals{HitPointsCurrent: 20, HitPointsMax: 30, HitPointsTemporary: 4})
+	if got.GetFromAmount() != 54 || got.GetHitPointsMax() != 30 {
+		t.Errorf("InstantDeath() = %v, want from 54 with maximum 30", got)
+	}
+	form := InstantDeath(&playv1.CharacterVitals{HitPointsCurrent: 20, HitPointsMax: 30, WildShape: &playv1.WildShapeState{HitPointsCurrent: 10}})
+	if form.GetFromAmount() != 60 {
+		t.Errorf("InstantDeath() in a beast form = %v, want from 60", form)
+	}
+	if none := InstantDeath(nil); none != nil {
+		t.Errorf("InstantDeath(nil) = %v, want nil", none)
 	}
 }

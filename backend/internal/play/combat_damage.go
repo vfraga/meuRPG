@@ -629,7 +629,7 @@ func (f *damageFlow) keepRoll(ctx context.Context, g playdb.PendingDamage, tgt p
 	}
 	// A spell asks one concentration save of a target, not one per damage type.
 	var err error
-	hit.ConcentrationDC, err = f.s.castConcentrationDC(ctx, c, g, tgt, takenBy(hit.Amount, hit.Before, hit.After))
+	hit.ConcentrationDC, err = f.s.castConcentrationDC(ctx, c, g, tgt, hit.Amount)
 	return err
 }
 

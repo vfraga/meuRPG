@@ -347,7 +347,10 @@ WHERE c.campaign_id = sqlc.arg(campaign_id)::UUID AND c.id = sqlc.arg(id)
 -- name: UpsertVitals :one
 -- Saves a character's vitals: the first save creates the row with revision
 -- 1, and every later one adds 1. A NULL hit_points_current is "never set":
--- full hit points, whatever the maximum is.
+-- full hit points, whatever the maximum is. The death save counts stay only
+-- while the character was at 0 hit points and stays there: a fall to 0 starts them
+-- over, and at exhaustion 6, which is death, with three failures (SRD 5.1). This is
+-- the one place that says what a fall leaves: the combatant copies it (followKeptCounts).
 INSERT INTO character_vitals
     (character_id, hit_points_current, hit_points_temporary, spell_slots_used,
      pact_slots_used, hit_dice_used, hit_dice_used_by_die, spell_slots_created, resources_used, revision, updated_at)
@@ -366,6 +369,11 @@ ON CONFLICT (character_id) DO UPDATE SET
     hit_dice_used_by_die = excluded.hit_dice_used_by_die,
     spell_slots_created = excluded.spell_slots_created,
     resources_used = excluded.resources_used,
+    death_successes = CASE WHEN character_vitals.hit_points_current = 0 AND excluded.hit_points_current = 0
+        THEN character_vitals.death_successes ELSE 0 END,
+    death_failures = CASE WHEN character_vitals.hit_points_current = 0 AND excluded.hit_points_current = 0
+        THEN character_vitals.death_failures
+        WHEN excluded.hit_points_current = 0 AND character_vitals.exhaustion_level >= 6 THEN 3 ELSE 0 END,
     revision = character_vitals.revision + 1,
     updated_at = excluded.updated_at
 RETURNING revision, updated_at;
@@ -386,13 +394,17 @@ WHERE character_id = sqlc.arg(character_id);
 -- Sets a character's level of exhaustion (SRD, Conditions: Exhaustion) and, when the new
 -- hit point maximum cut the hit points, the hit points: the first call creates the row, as
 -- UpsertVitals does. A NULL hit_points_current stays "never set" (full), so only a cut
--- writes it.
+-- writes it. The death save counts stay only while the character stays at 0 hit points.
 INSERT INTO character_vitals
     (character_id, hit_points_current, exhaustion_level, revision, updated_at)
 VALUES (sqlc.arg(character_id), sqlc.narg(hit_points_current), sqlc.arg(exhaustion_level), 1, sqlc.arg(now))
 ON CONFLICT (character_id) DO UPDATE SET
     hit_points_current = COALESCE(excluded.hit_points_current, character_vitals.hit_points_current),
     exhaustion_level = excluded.exhaustion_level,
+    death_successes = CASE WHEN character_vitals.hit_points_current = 0 AND COALESCE(excluded.hit_points_current, character_vitals.hit_points_current) = 0
+        THEN character_vitals.death_successes ELSE 0 END,
+    death_failures = CASE WHEN character_vitals.hit_points_current = 0 AND COALESCE(excluded.hit_points_current, character_vitals.hit_points_current) = 0
+        THEN character_vitals.death_failures ELSE 0 END,
     revision = character_vitals.revision + 1,
     updated_at = excluded.updated_at
 RETURNING revision, updated_at;
@@ -758,9 +770,11 @@ UPDATE characters SET active_states = sqlc.arg(states)::JSONB WHERE id = sqlc.ar
 -- gained (gain, zero when it fell), so a wound stays a wound, and never ends
 -- above the new maximum. Both maximums are the sheet's, and Aid's bonus (the
 -- character's hit_points_max_bonus) rides on top of each. NULL is "full" and stays so. The revision moves only
--- when the number does.
+-- when the number does, and a number that moves ends the death save counts.
 UPDATE character_vitals
 SET hit_points_current = LEAST(LEAST(hit_points_current, sqlc.arg(old_max)::INT4 + hit_points_max_bonus) + sqlc.arg(gain)::INT4, sqlc.arg(new_max)::INT4 + hit_points_max_bonus),
+    death_successes = 0,
+    death_failures = 0,
     revision = revision + 1,
     updated_at = sqlc.arg(now)
 WHERE character_id = sqlc.arg(character_id)
@@ -772,15 +786,32 @@ WHERE character_id = sqlc.arg(character_id)
 -- current hit points that go with it: the first write creates the vitals row, as
 -- TouchVitals does (hit_points_current is only for that insert, and a NULL "full"
 -- stays full of the new maximum). A NULL hit_points_current argument leaves the
--- stored current hit points alone.
+-- stored current hit points alone. The death save counts stay only while the
+-- character stays at 0 hit points.
 INSERT INTO character_vitals (character_id, hit_points_current, hit_points_max_bonus, revision, updated_at)
 VALUES (sqlc.arg(character_id), sqlc.narg(hit_points_current), sqlc.arg(hit_points_max_bonus), 1, sqlc.arg(now))
 ON CONFLICT (character_id) DO UPDATE SET
     hit_points_max_bonus = excluded.hit_points_max_bonus,
     hit_points_current = COALESCE(excluded.hit_points_current, character_vitals.hit_points_current),
+    death_successes = CASE WHEN character_vitals.hit_points_current = 0 AND COALESCE(excluded.hit_points_current, character_vitals.hit_points_current) = 0
+        THEN character_vitals.death_successes ELSE 0 END,
+    death_failures = CASE WHEN character_vitals.hit_points_current = 0 AND COALESCE(excluded.hit_points_current, character_vitals.hit_points_current) = 0
+        THEN character_vitals.death_failures ELSE 0 END,
     revision = character_vitals.revision + 1,
     updated_at = excluded.updated_at
 RETURNING revision, updated_at;
+
+-- name: GetKeptDeathSaves :one
+-- The death save counts kept with a character at 0 hit points. No row when the character has
+-- no vitals row.
+SELECT death_successes, death_failures FROM character_vitals WHERE character_id = sqlc.arg(character_id);
+
+-- name: SetKeptDeathSaves :exec
+-- Keeps the death save counts with a character at 0 hit points; a character with hit points
+-- keeps none. It leaves the revision alone: the counts are no number of the vitals the API shows.
+UPDATE character_vitals
+SET death_successes = sqlc.arg(death_successes), death_failures = sqlc.arg(death_failures)
+WHERE character_id = sqlc.arg(character_id) AND hit_points_current = 0;
 
 -- name: TouchVitals :one
 -- Bumps a character's vitals revision for a change made on a table of its own (the

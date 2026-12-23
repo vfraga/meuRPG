@@ -515,8 +515,8 @@ message FeatClassLevel {
 
 // FeatIncrease is the ability increase a feat gives (its ability_increase effect):
 // the player chooses `count` different abilities from `from` and adds `value` to
-// each, none above 20 (SRD 5.1, Ability Score Improvement). A feat of +1 to one of
-// two abilities has count 1, two abilities in `from` and value 1.
+// each, none above 20, or above the limit of a feature that raises it (SRD 5.1,
+// Ability Score Improvement). A feat of +1 to one of two abilities has count 1, two abilities in `from` and value 1.
 message FeatIncrease {
   int32 count = 1;
   repeated Ability from = 2;
@@ -606,9 +606,10 @@ message FeatOption {
   // What it lacks; empty when `qualifies`. Every unmet condition is listed.
   repeated FeatUnmet unmet = 9;
   // The abilities of `increase.from` that cannot take the increase because they would pass
-  // 20 (SRD 5.1, Ability Score Improvement). A feat that lets the player choose never offers
-  // them; a feat that raises every ability it lists is still taken, and its increase stops
-  // at 20. The feat is available either way.
+  // their limit: 20, or the higher one of a feature that raises the score (SRD 5.1, Ability
+  // Score Improvement), judged on the character's own score at the new level. A feat that
+  // lets the player choose never offers them; a feat that raises every ability it lists is
+  // still taken, and its increase stops at the limit. The feat is available either way.
   repeated Ability capped_abilities = 10;
   // `desc` in Portuguese, one paragraph per entry: our translation of the SRD 5.1
   // English (effects/feats_pt.json); for a table feat, its own text, the same as `desc`.
@@ -829,7 +830,8 @@ message DerivedSheet {
   // Only a minimum whose feature is in `features` is listed. The web previews the
   // counted total of a typed d20 with them.
   repeated RollMinimum roll_minimums = 53;
-  // The load the character can carry, in pounds: 15 times the Strength score (SRD 5.1, "Carrying Capacity"), then the
+  // The load the character can carry, in pounds: 15 times the Strength score (SRD 5.1, "Carrying Capacity"), doubled
+  // for each size above Medium and halved, rounded down, for a Tiny creature (SRD 5.1, "Size and Strength"), then the
   // `carry.capacity` modifiers of the table's features. Never below 0.
   int32 carry_capacity_lb = 54;
   // The magic bonuses of the gear (FullSheet.item_bonuses) and where each comes from, in the order of the bonuses.
@@ -1173,13 +1175,18 @@ message DerivedAbility {
   string name_pt = 2;
   // The base score from the sheet.
   int32 base = 3;
-  // Everything added to the base: race, subrace and the sheet's manual
-  // bonuses. Can be negative.
+  // What explains the score over the base: race, subrace, the sheet's manual
+  // bonuses, features, and what a worn item's score lifts it. Can be negative.
   int32 bonus = 4;
-  // base + bonus.
+  // base + bonus: the higher of own_score and item_score.
   int32 score = 5;
   // The modifier for score, such as +4 for 18.
   int32 modifier = 6;
+  // The score a worn magic item gives the ability, or 0 when none does.
+  int32 item_score = 7;
+  // The character's own score, without the item's: base, race, subrace, manual
+  // bonuses and features. The 20 of an increase is about this one.
+  int32 own_score = 8;
 }
 
 // SavingThrow is one of the six saving throws.
@@ -1312,7 +1319,8 @@ message CharacterSpell {
   Spell spell = 1;
   // Whether the character can cast it today: every cantrip, every spell of
   // a class that knows its spells, and the spells on the sheet's prepared
-  // list.
+  // list. A cantrip that only a grant gives (the high elf's) is not prepared:
+  // the grant casts it.
   bool prepared = 2;
 }
 

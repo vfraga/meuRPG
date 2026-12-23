@@ -192,6 +192,9 @@ type spellSheet struct {
 	// grant (choicegroups.go): a bonus cantrip, the Pact of the Tome's cantrips
 	// and a Mystic Arcanum. They are known on top of the class's numbers.
 	grantedCantrips, grantedSpells []string
+	// ownGrantCantrips are the picked cantrips a grant casts (the high elf's): on the sheet and
+	// not prepared, so only the grant offers them unless the sheet has them another way.
+	ownGrantCantrips []string
 	// bookSpells are the rituals picked for the Book of Ancient Secrets: known, not
 	// prepared and outside the class's numbers.
 	bookSpells []string
@@ -285,13 +288,23 @@ func (s *spellSheet) collectPicks() {
 		}
 		s.granted[spell] = true
 		if sp := s.c.spells[spell]; sp != nil && sp.Level == 0 {
-			s.grantedCantrips = append(s.grantedCantrips, spell)
-			if len(s.c.effectChoices(strings.SplitN(choiceKey, textSeparator, 2)[0], "cantrip")) > 0 {
-				s.extraCantrips = max(s.extraCantrips-1, 0)
-			}
+			s.pickCantrip(choiceKey, spell)
 		} else {
 			s.grantedSpells = append(s.grantedSpells, spell)
 		}
+	}
+}
+
+// pickCantrip keeps a picked cantrip: it takes the place of an extra cantrip when its owner is a choice of
+// cantrip.
+func (s *spellSheet) pickCantrip(choiceKey, spell string) {
+	if s.x.grantedBy(choiceKey, spell) {
+		s.ownGrantCantrips = append(s.ownGrantCantrips, spell)
+	} else {
+		s.grantedCantrips = append(s.grantedCantrips, spell)
+	}
+	if len(s.c.effectChoices(strings.SplitN(choiceKey, textSeparator, 2)[0], "cantrip")) > 0 {
+		s.extraCantrips = max(s.extraCantrips-1, 0)
 	}
 }
 
@@ -472,6 +485,11 @@ func (s *spellSheet) addCantrips() {
 			s.addSpell(sp, true)
 		}
 	}
+	for _, spell := range s.ownGrantCantrips {
+		if sp := s.c.spells[spell]; sp != nil {
+			s.addSpell(sp, false)
+		}
+	}
 	for _, spell := range s.grantedSpells {
 		if sp := s.c.spells[spell]; sp != nil {
 			s.addSpell(sp, true)
@@ -618,6 +636,7 @@ func (s *spellSheet) checkKnownCount() {
 		subject, change := s.whoCasts("conhece", countPT(limit, "magia", "magias"), "magias conhecidas", limit, n, s.extraKnown > 0)
 		x.issueChange(IssueSpellCount, "full.known_spell_keys", subject, change,
 			fmt.Sprintf("Há %d magias conhecidas; o personagem conhece %d.", n, limit))
+		x.countedPast("", n-limit)
 	}
 	if n < s.knownMax {
 		x.d.OpenChoices = append(x.d.OpenChoices, OpenChoice{Kind: OpenChoiceSpellsKnown, Missing: s.knownMax - n})

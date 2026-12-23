@@ -1410,8 +1410,10 @@ type CombatServiceClient interface {
 	// (through the vitals; it may act, and both counts reset). Three successes
 	// make it stable: it stops rolling and stays at 0 ("Estável"). Three failures
 	// make it dying: the master confirms the death (ConfirmDeath); the engine
-	// never kills a character by itself. The counts stay on the combatant until the
-	// combat ends, and a new combat starts at 0 and 0.
+	// never kills a character by itself. While the character stays at 0 hit points
+	// the counts go on to its next combat (it joins stable or dying); hit points
+	// end them, and a new fall starts at 0 and 0. Three failures count only at 0 hit
+	// points, or at exhaustion level 6 (ConfirmDeath answers NOT_DYING otherwise).
 	//
 	// Any healing above 0 resets both counts (a spell, Retomar o fôlego, the
 	// master's AdjustCharacterVitals). A damage that hits a character at 0 is a
@@ -3730,8 +3732,10 @@ type CombatServiceHandler interface {
 	// (through the vitals; it may act, and both counts reset). Three successes
 	// make it stable: it stops rolling and stays at 0 ("Estável"). Three failures
 	// make it dying: the master confirms the death (ConfirmDeath); the engine
-	// never kills a character by itself. The counts stay on the combatant until the
-	// combat ends, and a new combat starts at 0 and 0.
+	// never kills a character by itself. While the character stays at 0 hit points
+	// the counts go on to its next combat (it joins stable or dying); hit points
+	// end them, and a new fall starts at 0 and 0. Three failures count only at 0 hit
+	// points, or at exhaustion level 6 (ConfirmDeath answers NOT_DYING otherwise).
 	//
 	// Any healing above 0 resets both counts (a spell, Retomar o fôlego, the
 	// master's AdjustCharacterVitals). A damage that hits a character at 0 is a

@@ -26,7 +26,7 @@ combatant Toren | <nil> | <nil> | false | 0 | 0 | - | false | - | - | false | 4 
 vitals Brisa | <nil> | 0 | {0,0,0,0,0,0,0,0,0} | 0 | {"rage": 1}
 damage equipment:battleaxe | applied | false | 1 | 10 | 3 | damage-type:slashing | {} | true | 9 | -1 | 9 | false | false | -1 | 0 | false | 0 | [{"available": true, "count": 1, "damage_type": "damage-type:slashing", "flat": 3, "key": "weapon", "kind": "weapon", "label": "Machado de batalha", "sides": 10}, {"available": true, "damage_type": "damage-type:slashing", "flat": 2, "key": "rage", "kind": "auto", "label": "Fúria", "reason": "Corpo a corpo com Força, em fúria (automático)", "selected": true, "source": "feature:rage"}] | [{"count": 1, "counted": true, "damage_type": "damage-type:slashing", "flat": 3, "key": "weapon", "label": "Machado de batalha", "physical": true, "sides": 10, "sum": 4}, {"counted": true, "damage_type": "damage-type:slashing", "flat": 2, "key": "rage", "label": "Fúria", "physical": true}] | null | -1 | {"hp": 7} | true | -
 == a critical hit on a raging barbarian ==
-pending {"amount":11,"amountAfterSteps":5,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"critical":true,"criticalRule":"CRITICAL_DAMAGE_RULE_DOUBLED_DICE","damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","diceCount":2,"diceSides":6,"roll":{"diceCount":2,"diceSides":6,"faces":[4,5],"modifier":2,"total":11},"status":"PENDING_DAMAGE_STATUS_ROLLED","steps":[{"after":5,"before":11,"damageTypeKey":"damage-type:slashing","kind":"DAMAGE_STEP_KIND_RESISTANCE","labelPt":"Resistência a cortante (fúria)","sourceKeys":["feature:rage"]}],"targetId":"Brisa"}
+pending {"amount":11,"amountAfterSteps":5,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"critical":true,"criticalRule":"CRITICAL_DAMAGE_RULE_DOUBLED_DICE","damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","diceCount":2,"diceSides":6,"instantDeath":{"fromAmount":64,"hitPointsMax":32},"roll":{"diceCount":2,"diceSides":6,"faces":[4,5],"modifier":2,"total":11},"status":"PENDING_DAMAGE_STATUS_ROLLED","steps":[{"after":5,"before":11,"damageTypeKey":"damage-type:slashing","kind":"DAMAGE_STEP_KIND_RESISTANCE","labelPt":"Resistência a cortante (fúria)","sourceKeys":["feature:rage"]}],"targetId":"Brisa"}
 event damage_rolled {"amount": 11, "combatant_id": "Goblin", "critical": true, "damage_type": "damage-type:slashing", "dice_count": 2, "dice_sides": 6, "faces": [4, 5], "hp_kept": true, "key": "basic:0", "modifier": 2, "pending_id": "?", "round": 1, "shown": 11, "steps": [{"before": 11, "damage_type": "damage-type:slashing", "mods": [{"DamageTypes": ["damage-type:slashing"], "Kind": "resistance", "Source": "feature:rage"}], "origin": {"attack": true, "weapon": true}}], "target_id": "Brisa", "total": 11}
 combatant Brisa | <nil> | <nil> | false | 0 | 0 | - | false | - | - | false | 3 | 3 | false | false
 combatant Goblin | 7 | 0 | false | 0 | 0 | - | false | - | - | false | 4 | 3 | false | false
@@ -342,7 +342,7 @@ combatant Pensantus | <nil> | <nil> | false | 0 | 0 | - | false | - | - | false 
 combatant Toren | <nil> | <nil> | false | 0 | 0 | - | false | - | - | false | 3 | 3 | false | false
 damage equipment:battleaxe | applied | false | 1 | 10 | 3 | damage-type:slashing | {3} | false | 6 | -1 | 6 | false | false | -1 | 0 | false | 0 | [] | null | null | -1 | {"hp": 7} | true | -
 == a hit on a raging barbarian ==
-pending {"amount":6,"amountAfterSteps":3,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","diceCount":1,"diceSides":6,"roll":{"diceCount":1,"diceSides":6,"faces":[4],"modifier":2,"total":6},"status":"PENDING_DAMAGE_STATUS_ROLLED","steps":[{"after":3,"before":6,"damageTypeKey":"damage-type:slashing","kind":"DAMAGE_STEP_KIND_RESISTANCE","labelPt":"Resistência a cortante (fúria)","sourceKeys":["feature:rage"]}],"targetId":"Brisa"}
+pending {"amount":6,"amountAfterSteps":3,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","diceCount":1,"diceSides":6,"instantDeath":{"fromAmount":64,"hitPointsMax":32},"roll":{"diceCount":1,"diceSides":6,"faces":[4],"modifier":2,"total":6},"status":"PENDING_DAMAGE_STATUS_ROLLED","steps":[{"after":3,"before":6,"damageTypeKey":"damage-type:slashing","kind":"DAMAGE_STEP_KIND_RESISTANCE","labelPt":"Resistência a cortante (fúria)","sourceKeys":["feature:rage"]}],"targetId":"Brisa"}
 event damage_rolled {"amount": 6, "combatant_id": "Goblin", "damage_type": "damage-type:slashing", "dice_count": 1, "dice_sides": 6, "faces": [4], "hp_kept": true, "key": "basic:0", "modifier": 2, "pending_id": "?", "round": 1, "shown": 6, "steps": [{"before": 6, "damage_type": "damage-type:slashing", "mods": [{"DamageTypes": ["damage-type:slashing"], "Kind": "resistance", "Source": "feature:rage"}], "origin": {"attack": true, "weapon": true}}], "target_id": "Brisa", "total": 6}
 combatant Brisa | <nil> | <nil> | false | 0 | 0 | - | false | - | - | false | 3 | 3 | false | false
 combatant Goblin | 7 | 0 | false | 0 | 0 | - | false | - | - | false | 4 | 3 | false | false
@@ -761,7 +761,7 @@ combatant Pensantus | <nil> | <nil> | false | 0 | 0 | - | false | - | - | false 
 combatant Toren | <nil> | <nil> | false | 0 | 0 | - | false | - | - | false | 4 | 4 | false | false
 damage equipment:rapier | applied | false | 1 | 8 | 3 | damage-type:piercing | {6} | false | 9 | -1 | 9 | false | false | -1 | 0 | false | 0 | [{"available": true, "count": 1, "damage_type": "damage-type:piercing", "flat": 3, "key": "weapon", "kind": "weapon", "label": "Rapieira", "sides": 8}] | [{"count": 1, "counted": true, "damage_type": "damage-type:piercing", "faces": [6], "flat": 3, "key": "weapon", "label": "Rapieira", "sides": 8, "sum": 6}] | null | -1 | {"hp": 7} | true | -
 == fire and radiant of Flame Strike on a character ==
-pending {"amount":8,"attackKey":"spell:flame-strike","attackerId":"Brisa","castId":"?","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"roll":{"diceCount":4,"diceSides":6,"faces":[2,2,2,2],"total":8},"status":"PENDING_DAMAGE_STATUS_ROLLED","targetId":"Toren"}
+pending {"amount":8,"attackKey":"spell:flame-strike","attackerId":"Brisa","castId":"?","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"instantDeath":{"fromAmount":88,"hitPointsMax":44},"roll":{"diceCount":4,"diceSides":6,"faces":[2,2,2,2],"total":8},"status":"PENDING_DAMAGE_STATUS_ROLLED","targetId":"Toren"}
 event damage_rolled {"amount": 8, "combatant_id": "Brisa", "damage_type": "damage-type:radiant", "dice_count": 4, "dice_sides": 6, "faces": [2, 2, 2, 2], "hp_kept": true, "key": "spell:flame-strike", "pending_id": "?", "round": 1, "settled": [{"amount": 8, "pending_id": "?", "shown": 8, "target_id": "Toren"}], "shown": 8, "target_id": "Toren", "total": 8}
 combatant Brisa | <nil> | <nil> | false | 0 | 0 | - | false | - | - | false | 5 | 6 | false | false
 combatant Capitão Goblin | 27 | 0 | false | 0 | 0 | - | false | - | - | false | 4 | 4 | false | false
@@ -796,7 +796,7 @@ damage spell:flame-strike | applied | false | 4 | 6 | 0 | damage-type:fire | {3,
 damage spell:flame-strike | applied | false | 4 | 6 | 0 | damage-type:radiant | {2,2,2,2} | false | 8 | -1 | 8 | false | false | 8 | 0 | false | 0 | [] | null | null | -1 | {"hp": 15} | true | -
 window concentration_save | open | - | 1 | {"actor": "Brisa", "key": "spell:flame-strike", "pending": "?", "spell": "spell:web", "taken": 20, "target": "Capitão Goblin"} | -
 == fire and radiant of Flame Strike on a concentrating character ==
-pending {"amount":8,"attackKey":"spell:flame-strike","attackerId":"Brisa","castId":"?","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"roll":{"diceCount":4,"diceSides":6,"faces":[2,2,2,2],"total":8},"status":"PENDING_DAMAGE_STATUS_ROLLED","targetId":"Toren"}
+pending {"amount":8,"attackKey":"spell:flame-strike","attackerId":"Brisa","castId":"?","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"instantDeath":{"fromAmount":88,"hitPointsMax":44},"roll":{"diceCount":4,"diceSides":6,"faces":[2,2,2,2],"total":8},"status":"PENDING_DAMAGE_STATUS_ROLLED","targetId":"Toren"}
 event damage_rolled {"amount": 8, "combatant_id": "Brisa", "damage_type": "damage-type:radiant", "dice_count": 4, "dice_sides": 6, "faces": [2, 2, 2, 2], "hp_kept": true, "key": "spell:flame-strike", "pending_id": "?", "round": 1, "settled": [{"amount": 8, "pending_id": "?", "shown": 8, "target_id": "Toren"}], "shown": 8, "target_id": "Toren", "total": 8}
 combatant Brisa | <nil> | <nil> | false | 0 | 0 | - | false | - | - | false | 5 | 6 | false | false
 combatant Capitão Goblin | 27 | 0 | false | 0 | 0 | - | false | - | - | false | 4 | 4 | false | false
@@ -923,7 +923,7 @@ damage equipment:battleaxe | applied | false | 1 | 10 | 3 | damage-type:slashing
 refused failed_precondition: this is not how the campaign has you roll your dice [ENCOUNTER_BLOCKED_REASON_WRONG_DICE_MODE]
 state unchanged
 == the goblin crits Toren at 0 hit points ==
-pending {"amount":14,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"critical":true,"criticalRule":"CRITICAL_DAMAGE_RULE_DOUBLED_DICE","damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","diceCount":2,"diceSides":6,"roll":{"diceCount":2,"diceSides":6,"faces":[6,6],"modifier":2,"total":14},"status":"PENDING_DAMAGE_STATUS_ROLLED","targetId":"Toren"}
+pending {"amount":14,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"critical":true,"criticalRule":"CRITICAL_DAMAGE_RULE_DOUBLED_DICE","damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","diceCount":2,"diceSides":6,"instantDeath":{"fromAmount":20,"hitPointsMax":20},"roll":{"diceCount":2,"diceSides":6,"faces":[6,6],"modifier":2,"total":14},"status":"PENDING_DAMAGE_STATUS_ROLLED","targetId":"Toren"}
 event damage_rolled {"amount": 14, "combatant_id": "Goblin", "critical": true, "damage_type": "damage-type:slashing", "dice_count": 2, "dice_sides": 6, "faces": [6, 6], "hp_kept": true, "key": "basic:0", "modifier": 2, "pending_id": "?", "round": 1, "shown": 14, "target_id": "Toren", "total": 14}
 combatant Brisa | <nil> | <nil> | false | 0 | 0 | - | false | - | - | false | 8 | 8 | false | false
 combatant Goblin | 7 | 0 | false | 0 | 0 | - | false | - | - | false | 4 | 3 | false | false
@@ -932,7 +932,7 @@ combatant Toren | <nil> | <nil> | false | 0 | 0 | - | false | - | - | false | 3 
 vitals Toren | 0 | 0 | {0,0,0,0,0,0,0,0,0} | 0 | {}
 damage basic:0 | rolled | true | 2 | 6 | 2 | damage-type:slashing | {6,6} | false | 14 | -1 | 14 | false | false | -1 | 0 | false | 0 | [] | [] | [] | -1 | - | false | -
 == the goblin crits Toren, rolled in the app ==
-pending {"amount":10,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"critical":true,"criticalRule":"CRITICAL_DAMAGE_RULE_DOUBLED_DICE","damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","diceCount":2,"diceSides":6,"roll":{"diceCount":2,"diceSides":6,"faces":[3,5],"modifier":2,"total":10},"status":"PENDING_DAMAGE_STATUS_ROLLED","targetId":"Toren"}
+pending {"amount":10,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"critical":true,"criticalRule":"CRITICAL_DAMAGE_RULE_DOUBLED_DICE","damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","diceCount":2,"diceSides":6,"instantDeath":{"fromAmount":40,"hitPointsMax":20},"roll":{"diceCount":2,"diceSides":6,"faces":[3,5],"modifier":2,"total":10},"status":"PENDING_DAMAGE_STATUS_ROLLED","targetId":"Toren"}
 event damage_rolled {"amount": 10, "combatant_id": "Goblin", "critical": true, "damage_type": "damage-type:slashing", "dice_count": 2, "dice_sides": 6, "faces": [3, 5], "hp_kept": true, "key": "basic:0", "modifier": 2, "pending_id": "?", "round": 1, "shown": 10, "target_id": "Toren", "total": 10}
 combatant Brisa | <nil> | <nil> | false | 0 | 0 | - | false | - | - | false | 8 | 8 | false | false
 combatant Goblin | 7 | 0 | false | 0 | 0 | - | false | - | - | false | 4 | 3 | false | false
@@ -943,7 +943,7 @@ damage basic:0 | rolled | true | 2 | 6 | 2 | damage-type:slashing | {3,5} | fals
 refused not_found: combatant not found
 state unchanged
 == the goblin hits Toren at 0 hit points ==
-pending {"amount":8,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","diceCount":1,"diceSides":6,"roll":{"diceCount":1,"diceSides":6,"faces":[6],"modifier":2,"total":8},"status":"PENDING_DAMAGE_STATUS_ROLLED","targetId":"Toren"}
+pending {"amount":8,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","diceCount":1,"diceSides":6,"instantDeath":{"fromAmount":20,"hitPointsMax":20},"roll":{"diceCount":1,"diceSides":6,"faces":[6],"modifier":2,"total":8},"status":"PENDING_DAMAGE_STATUS_ROLLED","targetId":"Toren"}
 event damage_rolled {"amount": 8, "combatant_id": "Goblin", "damage_type": "damage-type:slashing", "dice_count": 1, "dice_sides": 6, "faces": [6], "hp_kept": true, "key": "basic:0", "modifier": 2, "pending_id": "?", "round": 1, "shown": 8, "target_id": "Toren", "total": 8}
 combatant Brisa | <nil> | <nil> | false | 0 | 0 | - | false | - | - | false | 8 | 8 | false | false
 combatant Goblin | 7 | 0 | false | 0 | 0 | - | false | - | - | false | 4 | 3 | false | false
@@ -952,7 +952,7 @@ combatant Toren | <nil> | <nil> | false | 0 | 0 | - | false | - | - | false | 3 
 vitals Toren | 0 | 0 | {0,0,0,0,0,0,0,0,0} | 0 | {}
 damage basic:0 | rolled | false | 1 | 6 | 2 | damage-type:slashing | {6} | false | 8 | -1 | 8 | false | false | -1 | 0 | false | 0 | [] | [] | [] | -1 | - | false | -
 == the goblin hits Toren who concentrates ==
-pending {"amount":5,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","diceCount":1,"diceSides":6,"roll":{"diceCount":1,"diceSides":6,"modifier":2,"physical":true,"total":5},"status":"PENDING_DAMAGE_STATUS_ROLLED","targetId":"Toren"}
+pending {"amount":5,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","diceCount":1,"diceSides":6,"instantDeath":{"fromAmount":40,"hitPointsMax":20},"roll":{"diceCount":1,"diceSides":6,"modifier":2,"physical":true,"total":5},"status":"PENDING_DAMAGE_STATUS_ROLLED","targetId":"Toren"}
 event damage_rolled {"amount": 5, "combatant_id": "Goblin", "damage_type": "damage-type:slashing", "dice_count": 1, "dice_sides": 6, "hp_kept": true, "key": "basic:0", "modifier": 2, "pending_id": "?", "physical": true, "round": 1, "shown": 5, "target_id": "Toren", "total": 5}
 combatant Brisa | <nil> | <nil> | false | 0 | 0 | - | false | - | - | false | 8 | 8 | false | false
 combatant Goblin | 7 | 0 | false | 0 | 0 | - | false | - | - | false | 4 | 3 | false | false
@@ -969,7 +969,7 @@ state unchanged
 refused permission_denied: only the combatant's player or the master may do this
 state unchanged
 == the goblin hits Toren, rolled in the app ==
-pending {"amount":5,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","diceCount":1,"diceSides":6,"roll":{"diceCount":1,"diceSides":6,"faces":[3],"modifier":2,"total":5},"status":"PENDING_DAMAGE_STATUS_ROLLED","targetId":"Toren"}
+pending {"amount":5,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","diceCount":1,"diceSides":6,"instantDeath":{"fromAmount":40,"hitPointsMax":20},"roll":{"diceCount":1,"diceSides":6,"faces":[3],"modifier":2,"total":5},"status":"PENDING_DAMAGE_STATUS_ROLLED","targetId":"Toren"}
 event damage_rolled {"amount": 5, "combatant_id": "Goblin", "damage_type": "damage-type:slashing", "dice_count": 1, "dice_sides": 6, "faces": [3], "hp_kept": true, "key": "basic:0", "modifier": 2, "pending_id": "?", "round": 1, "shown": 5, "target_id": "Toren", "total": 5}
 combatant Brisa | <nil> | <nil> | false | 0 | 0 | - | false | - | - | false | 8 | 8 | false | false
 combatant Goblin | 7 | 0 | false | 0 | 0 | - | false | - | - | false | 4 | 3 | false | false
@@ -980,7 +980,7 @@ damage basic:0 | rolled | false | 1 | 6 | 2 | damage-type:slashing | {3} | false
 refused failed_precondition: the damage was rolled already [ENCOUNTER_BLOCKED_REASON_DAMAGE_ALREADY_ROLLED]
 state unchanged
 == the goblin hits Toren, rolled with a typed sum ==
-pending {"amount":6,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","diceCount":1,"diceSides":6,"roll":{"diceCount":1,"diceSides":6,"modifier":2,"physical":true,"total":6},"status":"PENDING_DAMAGE_STATUS_ROLLED","targetId":"Toren"}
+pending {"amount":6,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","diceCount":1,"diceSides":6,"instantDeath":{"fromAmount":40,"hitPointsMax":20},"roll":{"diceCount":1,"diceSides":6,"modifier":2,"physical":true,"total":6},"status":"PENDING_DAMAGE_STATUS_ROLLED","targetId":"Toren"}
 event damage_rolled {"amount": 6, "combatant_id": "Goblin", "damage_type": "damage-type:slashing", "dice_count": 1, "dice_sides": 6, "hp_kept": true, "key": "basic:0", "modifier": 2, "pending_id": "?", "physical": true, "round": 1, "shown": 6, "target_id": "Toren", "total": 6}
 combatant Brisa | <nil> | <nil> | false | 0 | 0 | - | false | - | - | false | 8 | 8 | false | false
 combatant Goblin | 7 | 0 | false | 0 | 0 | - | false | - | - | false | 4 | 3 | false | false

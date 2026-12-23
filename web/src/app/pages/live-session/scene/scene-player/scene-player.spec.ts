@@ -419,4 +419,15 @@ describe('ScenePlayer', () => {
       expect(row.querySelector('button')).not.toBeNull();
     });
   });
+
+  it('says "Sem rolagem." on the row of a save that failed with no die', () => {
+    const roll = sceneRoll('r1', 'a1', 'Pensantus', 0, {
+      roll: undefined,
+      autoFailed: true,
+      autoFailReasonPt: 'Paralisado',
+    });
+    const { el } = setup({ ...playerScene(), rolls: [roll] });
+    expect(flat(rows(el)[0].querySelector('.sc__formula'))).toBe('Sem rolagem.');
+    expect(flat(rows(el)[0].querySelector('.sc__total'))).toBe('');
+  });
 });

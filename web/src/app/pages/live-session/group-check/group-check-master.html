@@ -1,0 +1,195 @@
+@if (open(); as g) {
+  <section class="card" [attr.aria-labelledby]="uid + 't'" data-testid="group-open">
+    <h2 class="card__title" [id]="uid + 't'">{{ title() }}</h2>
+    <p class="card__sub">{{ progress() }}</p>
+    <ul class="rows">
+      @for (m of g.members; track m.characterId) {
+        <li class="row">
+          <span class="row__main">
+            <span class="row__name">{{ m.name }}</span>
+            <span class="row__sub">{{ bonus(m) }}</span>
+          </span>
+          <span class="tag" [class.tag--ok]="m.passedKnown && m.passed" [class.tag--bad]="noDie(m)">
+            @if (noDie(m)) {
+              <mat-icon aria-hidden="true">block</mat-icon>
+            }
+            {{ result(m) }}
+          </span>
+          @if (natural(m); as mark) {
+            <span class="tag" data-testid="natural-mark">{{ mark }}</span>
+          }
+          @if (lucky(m); as again) {
+            <span class="tag" data-testid="lucky">{{ again }}</span>
+          }
+          @if (!m.answered && !noDie(m)) {
+            <button
+              matButton="outlined"
+              type="button"
+              class="btn btn--small"
+              [disabled]="busy()"
+              (click)="rolling.set(rolling() === m.characterId ? '' : m.characterId)"
+            >
+              Rolar por {{ m.name }}
+            </button>
+          }
+          @if (rolling() === m.characterId && !noDie(m)) {
+            <div class="row__form">
+              <app-check-roll-form
+                [checkName]="g.skillNamePt + ' de ' + m.name"
+                [appLabel]="'Rolar por ' + m.name"
+                totalNote="Só o d20; o modificador entra depois"
+                [diceMode]="diceMode()"
+                [preference]="preference()"
+                [busy]="busy()"
+                (roll)="rollFor(m, $event)"
+              />
+            </div>
+          }
+        </li>
+      }
+    </ul>
+    @if (verdict()) {
+      <p class="card__text">
+        <b>Veredito do grupo (só o mestre):</b> {{ verdict() }}
+        @if (!g.showDc) {
+          Os jogadores veem passou ou falhou só se você mostrar a CD.
+        }
+      </p>
+    }
+    @if (error()) {
+      <div class="mr-notice mr-notice--danger" role="alert">
+        <mat-icon aria-hidden="true">error</mat-icon>
+        <p>{{ error() }}</p>
+      </div>
+    }
+    <div class="btns">
+      <button matButton="filled" type="button" class="btn" [disabled]="busy()" (click)="close(g.id)">
+        Encerrar o teste
+      </button>
+    </div>
+  </section>
+} @else {
+  @if (last(); as g) {
+    <section class="card" [attr.aria-labelledby]="uid + 'l'" data-testid="group-last">
+      <h2 class="card__title" [id]="uid + 'l'">{{ lastTitle() }}</h2>
+      <p class="card__text">{{ lastVerdict() }}</p>
+      <div class="btns">
+        <button matButton="outlined" type="button" class="btn" (click)="dismissed.set(g.id)">Dispensar</button>
+      </div>
+    </section>
+  }
+  @if (collapsible() && !asking() && askButton()) {
+    <button matButton="outlined" type="button" class="btn btn--ask" (click)="asking.set(true)">
+      <mat-icon aria-hidden="true">groups</mat-icon>Pedir teste em grupo
+    </button>
+  } @else if (!collapsible() || asking()) {
+  <section class="card" [attr.aria-labelledby]="uid + 'a'" data-testid="group-ask">
+    <h2 class="card__title" [id]="uid + 'a'">Pedir um teste</h2>
+    <p class="card__sub">
+      Peça a um, a alguns ou a todos os personagens um teste ou um teste de resistência, quando quiser, fora do combate.
+    </p>
+    <fieldset class="choices" data-testid="ask-who">
+      <legend class="choices__cap">Quem rola</legend>
+      <label class="choice" [class.choice--on]="everyone()">
+        <input
+          type="checkbox"
+          class="mr-visually-hidden"
+          [checked]="everyone()"
+          (change)="pickEveryone()"
+        />
+        <span class="choice__text">
+          <span class="choice__name">Todos</span>
+          <span class="choice__sub">Todos os personagens dos jogadores.</span>
+        </span>
+      </label>
+      @for (p of people(); track p.id) {
+        <label class="choice" [class.choice--on]="picked().has(p.id)">
+          <input
+            type="checkbox"
+            class="mr-visually-hidden"
+            [checked]="picked().has(p.id)"
+            (change)="togglePerson(p.id)"
+          />
+          <span class="choice__text">
+            <span class="choice__name">{{ p.name }}</span>
+            @if (p.sub) {
+              <span class="choice__sub">{{ p.sub }}</span>
+            }
+          </span>
+        </label>
+      }
+    </fieldset>
+    <div class="field">
+      <label [for]="uid + 's'">Teste</label>
+      <select [id]="uid + 's'" (change)="pickSkill($event)">
+        @for (g of taskGroups; track g.label) {
+          <optgroup [label]="g.label">
+            @for (t of g.tasks; track t.key) {
+              <option [value]="t.key" [selected]="t.key === skillKey()">{{ t.name }}</option>
+            }
+          </optgroup>
+        }
+      </select>
+    </div>
+    @if (canGroup()) {
+      <label class="choice" [class.choice--on]="wantGroup()">
+        <input
+          type="checkbox"
+          class="mr-visually-hidden"
+          [checked]="wantGroup()"
+          (change)="wantGroup.set(!wantGroup())"
+        />
+        <span class="choice__text">
+          <span class="choice__name">Teste em grupo (passa se ao menos metade passar)</span>
+          <span class="choice__sub">Sem isso, cada rolagem vale sozinha.</span>
+        </span>
+      </label>
+    }
+    <div class="field">
+      <label [for]="uid + 'd'">CD ({{ dcMin }} a {{ dcMax }}; vazio: sem CD)</label>
+      <input
+        [id]="uid + 'd'"
+        type="text"
+        inputmode="numeric"
+        autocomplete="off"
+        [value]="dcText()"
+        (input)="typeDc($event)"
+      />
+    </div>
+    <label class="choice" [class.choice--on]="showDc()">
+      <input
+        type="checkbox"
+        class="mr-visually-hidden"
+        [checked]="showDc()"
+        (change)="showDc.set(!showDc())"
+      />
+      <span class="choice__text">
+        <span class="choice__name">Mostrar a CD aos jogadores</span>
+        <span class="choice__sub">Eles leem passou ou falhou; a CD continua só sua.</span>
+      </span>
+    </label>
+    @if (error()) {
+      <div class="mr-notice mr-notice--danger" role="alert">
+        <mat-icon aria-hidden="true">error</mat-icon>
+        <p>{{ error() }}</p>
+      </div>
+    }
+    <div class="btns">
+      <button
+        matButton="filled"
+        type="button"
+        class="btn"
+        [disabled]="busy() || dc() === null"
+        (click)="request()"
+      >
+        Pedir o teste
+      </button>
+      @if (collapsible()) {
+        <button matButton="outlined" type="button" class="btn" (click)="asking.set(false)">Cancelar</button>
+      }
+    </div>
+  </section>
+  }
+}
+<span class="mr-visually-hidden" role="status" aria-live="polite">{{ said() }}</span>
+<span class="mr-visually-hidden" role="status" aria-live="polite" data-testid="auto-fail-said">{{ failing() }}</span>

@@ -66,9 +66,9 @@ The area a spell keeps on the map (Spirit Guardians, Moonbeam, Cloudkill, Web, G
 The master's table (`ListLastingEffects`: the rows, the loose conditions, the turn clock, the concentrations and the catalog) is built in `lasting_effects_table.go`; the commands on it are in `lasting_effects_rpc.go`.
 
 `effectViewer` (`lasting_effects_view.go`) decorates the combat the way every viewer may read it (`readsEffect`, `conditionHidden`, `decorate`).
-The master reads everything; a player reads the effects the master leaves visible on the creatures they see, with the owner-class conditions limited to the owner.
+The master reads everything; a player reads the effects the master leaves visible on the creatures they see, with the owner-class conditions limited to the owner. `ListCharacterEffects` gives a player no effect on an NPC.
 The label of an effect that gives conditions (`labelFor`, `labelForOthers`) and the log's `CONDITIONS_CHANGED` line (`withoutOwnerOnly`) leave out the ones the viewer may not read, and a log line whose readable conditions did not change is not sent.
-An effect the master hides turns, in the sources of a roll, into `OTHER_SOURCE` ("Outra fonte", `hiddenFrom`, `hideFor`).
+An effect the master hides turns, in the sources of a roll, into `OTHER_SOURCE` ("Outra fonte") for everyone but the master, the roller included, whether the source is a condition the effect gives or a modifier: `advantage.HideFor` is the one rule and `combatViewer.hidesSource`, `hiddenToRoller` and `checkMode.hide` put it on every road.
 The DC of an effect is the master's and the caster's player's, and the player's whose creature rolls the save when the table rule `show_save_dc` is on (`combatViewer.saveDCFor`).
 On a fog map, a player's copy of the line of an effect is the line as if its targets were only the ones the player may read.
 Those are the characters, and the NPCs the player saw when the line was written that the master has not hidden since.

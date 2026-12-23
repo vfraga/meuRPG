@@ -340,7 +340,7 @@ func (p *playersSeen) addToken(sub *subject, t mapsdb.MapToken, c *charactersv1.
 		if sq, ok := combat.Positions[t.CharacterID]; ok {
 			at = sq
 		}
-	} else if t.Hidden || combat.Running {
+	} else if t.Hidden || !combatKeeps(party, combat.Running) {
 		return
 	}
 	if view != nil && view.At(at) < vision.SeenGrey {

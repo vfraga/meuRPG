@@ -27,6 +27,7 @@ type correctionsFile struct {
 	Multiclass    []multiclassCorrection  `json:"multiclass_corrections"`
 	SpellLists    []spellListCorrection   `json:"spell_list_corrections"`
 	SubclassRows  []subclassRowCorrection `json:"subclass_feature_corrections"`
+	Equipment     []equipmentCorrection   `json:"equipment_corrections"`
 }
 
 // classRowCorrection sets a column of a class table at some levels.
@@ -92,6 +93,17 @@ type multiclassCorrection struct {
 	Options []string `json:"options"`
 }
 
+// equipmentCorrection adds a piece of equipment the snapshot lacks.
+type equipmentCorrection struct {
+	Key    string `json:"key"`
+	Name   string `json:"name"`
+	Kind   string `json:"kind"`
+	Source string `json:"source"`
+}
+
+// equipmentCorrectionKinds are the kinds of equipment a correction may add.
+var equipmentCorrectionKinds = []string{"tool"}
+
 // applyCorrections reads effects/corrections.json and writes its numbers over
 // the snapshot (data/ is never edited by hand, so a value the snapshot has
 // wrong against the SRD 5.1 is fixed here): class table rows, creature stat
@@ -114,6 +126,7 @@ func (c *content) applyCorrections(fsys fs.FS) error {
 		func() error { return c.correctMulticlass(name, f.Multiclass) },
 		func() error { return c.correctExpandedLists(name, f.ExpandedLists) },
 		func() error { return c.correctSubclassSpells(name, f.Subclasses) },
+		func() error { return c.correctEquipment(name, f.Equipment) },
 		func() error { return c.correctClassRows(name, f.Corrections) },
 	}
 	for _, section := range sections {
@@ -348,6 +361,26 @@ func (c *content) checkInstrumentChoice(name string, corr multiclassCorrection) 
 		if slices.Contains(corr.Options[:i], o) {
 			return fmt.Errorf("%s: %s: %q is listed twice", name, corr.Class, o)
 		}
+	}
+	return nil
+}
+
+// correctEquipment adds the pieces of equipment the snapshot lacks.
+func (c *content) correctEquipment(name string, corrections []equipmentCorrection) error {
+	for _, corr := range corrections {
+		switch {
+		case !strings.HasPrefix(corr.Key, "equipment:") || corr.Name == "":
+			return fmt.Errorf("%s: %q: a piece of equipment needs an equipment key and a name", name, corr.Key)
+		case !slices.Contains(equipmentCorrectionKinds, corr.Kind):
+			return fmt.Errorf("%s: %s: unknown equipment kind %q", name, corr.Key, corr.Kind)
+		case corr.Source == "":
+			return fmt.Errorf("%s: %s needs a source", name, corr.Key)
+		case c.equipment[corr.Key] != nil:
+			// The snapshot's rows and the ones added before this one: a key is added once.
+			return fmt.Errorf("%s: %s: the equipment exists already", name, corr.Key)
+		}
+		c.equipment[corr.Key] = &srd51.Equipment{Key: corr.Key, Name: corr.Name, Kind: corr.Kind}
+		c.namesEN[corr.Key] = corr.Name
 	}
 	return nil
 }

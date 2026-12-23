@@ -226,6 +226,7 @@ The name is "vitals" because a character's *state* already means the lifecycle.
 | `resources_used` | JSONB `{resource key: spent uses}`: Second Wind, Action Surge, Rage... |
 | `armor_class_base` | The base armor class an effect gives (Mage Armor), 1 to 60. |
 | `exhaustion_level` | 0 to 6. |
+| `death_successes`, `death_failures` | The death save counts of a character at 0 HP, 0 to 3 (`CHECK`), kept from one fight to the next. Every query that writes `hit_points_current` zeroes them unless the value was 0 and stays 0. The API has no field for them. |
 | `familiar_sight_creature_id`, `familiar_sight_in_combat`, `familiar_sight_conditions` | The player sees through the familiar (MR-036); the creature is `SET NULL`. |
 | `revision`, `updated_at` | `revision` goes up on each correction. |
 

@@ -127,3 +127,69 @@ export async function passClassStep(page: Page): Promise<void> {
 export function classCard(page: Page, name: RegExp): Locator {
   return page.locator('app-class-pick label.card').filter({ hasText: name }).first();
 }
+
+const invocation = (name: string) => `feature:eldritch-invocation-${name}`;
+
+/** A Fiend warlock of the Tome pact at `level`, with the invocations and known spells of the level, ready for the next one. */
+export function warlockBuild(level: number): CharacterBuild {
+  return {
+    name: 'Selene',
+    raceKey: 'race:human',
+    race: 'Humano',
+    classKey: 'class:warlock',
+    class: 'Bruxo',
+    subclassKey: 'subclass:fiend',
+    level,
+    background: 'Erudito',
+    backgroundSkillKeys: ['skill:history', 'skill:insight'],
+    backgroundSkills: ['História', 'Intuição'],
+    extraSkillKeys: ['skill:arcana', 'skill:deception'],
+    extraSkills: ['Arcanismo', 'Enganação'],
+    scores: { for: 8, des: 14, con: 14, int: 12, sab: 10, car: 16 },
+  };
+}
+
+export const warlockSheet = {
+  3: {
+    cantripKeys: ['spell:eldritch-blast', 'spell:mage-hand'],
+    knownSpellKeys: ['spell:charm-person', 'spell:hellish-rebuke', 'spell:invisibility', 'spell:misty-step'],
+    featureChoiceKeys: ['feature:pact-of-the-tome', invocation('agonizing-blast'), invocation('armor-of-shadows')],
+  },
+  2: {
+    cantripKeys: ['spell:eldritch-blast', 'spell:mage-hand'],
+    knownSpellKeys: ['spell:charm-person', 'spell:hellish-rebuke', 'spell:expeditious-retreat'],
+    featureChoiceKeys: [invocation('agonizing-blast'), invocation('armor-of-shadows')],
+  },
+  5: {
+    cantripKeys: ['spell:eldritch-blast', 'spell:mage-hand', 'spell:prestidigitation'],
+    knownSpellKeys: ['spell:charm-person', 'spell:hellish-rebuke', 'spell:invisibility', 'spell:misty-step', 'spell:hold-person', 'spell:counterspell'],
+    featureChoiceKeys: ['feature:pact-of-the-tome', invocation('agonizing-blast'), invocation('armor-of-shadows'), invocation('devils-sight')],
+  },
+  4: {
+    cantripKeys: ['spell:eldritch-blast', 'spell:mage-hand', 'spell:prestidigitation'],
+    knownSpellKeys: ['spell:charm-person', 'spell:hellish-rebuke', 'spell:invisibility', 'spell:misty-step', 'spell:hold-person'],
+    featureChoiceKeys: ['feature:pact-of-the-tome', invocation('agonizing-blast'), invocation('armor-of-shadows')],
+  },
+};
+
+export const sorcererBuild: CharacterBuild = {
+  ...warlockBuild(4),
+  name: 'Lira',
+  classKey: 'class:sorcerer',
+  class: 'Feiticeiro',
+  subclassKey: 'subclass:draconic',
+  extraSkillKeys: ['skill:arcana', 'skill:persuasion'],
+  extraSkills: ['Arcanismo', 'Persuasão'],
+};
+
+export const sorcererSheet = {
+  cantripKeys: ['spell:fire-bolt', 'spell:mage-hand', 'spell:light', 'spell:prestidigitation', 'spell:ray-of-frost'],
+  knownSpellKeys: ['spell:magic-missile', 'spell:shield', 'spell:sleep', 'spell:misty-step', 'spell:scorching-ray'],
+};
+
+/** The sheet as the server stored it. */
+export async function storedSheet(page: Page, campaignId: string, characterId: string): Promise<{ knownSpellKeys?: string[]; featureChoiceKeys?: string[] }> {
+  const res = await callRPC(page, 'meurpg.characters.v1.CharacterService/GetCharacter', { campaignId, characterId });
+  expect(res.ok(), await res.text()).toBeTruthy();
+  return (await res.json()).character.sheet.full;
+}

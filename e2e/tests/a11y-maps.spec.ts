@@ -651,9 +651,9 @@ async function scanTrapScreens(browser: Browser, colorScheme: 'light' | 'dark', 
     await p.goto('/');
     const table = await tableForCombat(m, p, `Acessibilidade armadilhas ${Date.now()}`, true, true);
     campaignId = table.campaignId;
-    await trapRPC(m, table, 'Fosso escondido', 6, 7, { noticeDc: 30, damage: '3' });
+    await trapRPC(m, table, 'Fosso escondido', 6, 7, { noticeDc: 30, damage: '60' });
     await trapRPC(m, table, 'Agulha envenenada', 15, 10, { manual: true, noticeDc: 0, findDc: 20 });
-    await trapRPC(m, table, 'Fosso fundo', 8, 7, { noticeDc: 30, damage: '3' });
+    await trapRPC(m, table, 'Fosso fundo', 8, 7, { noticeDc: 30, damage: '60' });
     await treasureRPC(m, table, 'Baú de moedas', 12, 7);
     await openSessionPage(m, campaignId);
     await openSessionPage(p, campaignId);
@@ -721,9 +721,10 @@ async function scanTrapScreens(browser: Browser, colorScheme: 'light' | 'dark', 
 
     // In a combat: the damage that waits for the master, and the player's note.
     await pensantusFirst(m, table);
-    await movePensantus(p, table, 9, 7);
     await openSessionPage(m, campaignId);
-    await expectScreenPasses(m, `Combate com o dano de armadilha esperando ${where}`);
+    await movePensantus(p, table, 9, 7);
+    await expect(m.getByRole('status').filter({ hasText: /Morte instantânea:/ }).first()).toBeVisible();
+    await expectScreenPasses(m, `Combate com o dano de armadilha esperando, com a marca de morte instantânea ${where}`);
     await expectScreenPasses(p, `Combate, a nota da queda, jogador ${where}`);
   } finally {
     if (campaignId) {

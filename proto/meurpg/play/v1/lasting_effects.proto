@@ -313,7 +313,7 @@ message EffectSavePrompt {
   // The dice effects add or take from the roll (Bênção, Perdição).
   repeated ExtraDie extra_dice = 11;
   // The saving throw fails by itself, with no d20 (a Strength or Dexterity save of a
-  // Paralisado creature).
+  // Paralisado creature). False while a d20 of this save waits for an answer: that d20 decides.
   bool auto_fail = 12;
   // What a pass does ("Se passar, você se liberta. Se falhar, continua Paralisada.").
   string text_pt = 13;

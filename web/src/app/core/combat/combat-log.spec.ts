@@ -889,6 +889,40 @@ describe('the log of spells, reactions, the fallen and conditions', () => {
     expect(logLine(down)?.text).toContain(', uma falha no teste contra a morte');
   });
 
+  const atZero = (damage: object) =>
+    logLine(
+      entry({
+        kind: CombatLogKind.ATTACK,
+        outcome: AttackOutcome.HIT,
+        actorLabel: 'Goblin 3',
+        targetLabel: 'Brisa',
+        key: 'equipment:shortbow',
+        keyNamePt: 'Arco curto',
+        damage: { status: PendingDamageStatus.APPLIED, ...damage },
+      } as never),
+    )?.text;
+
+  it.each([
+    [1, 'uma falha'],
+    [2, 'duas falhas'],
+    [3, 'três falhas'],
+  ])('says the %i death save failures the server sent', (deathFailuresAdded, words) => {
+    expect(atZero({ amount: 9, deathFailuresAdded })).toBe(
+      ` atira na Brisa com o Arco curto: acertou, 9 de dano, ${words} no teste contra a morte`,
+    );
+  });
+
+  it('says what the temporary hit points of a character at 0 took', () => {
+    const line = ' atira na Brisa com o Arco curto: acertou';
+    expect(atZero({ amount: 3, tempHpAbsorbed: 3 })).toBe(
+      `${line}, 3 de dano, tudo nos PV temporários`,
+    );
+    expect(atZero({ amount: 8, tempHpAbsorbed: 5, deathFailuresAdded: 1 })).toBe(
+      `${line}, 8 de dano (5 nos PV temporários), uma falha no teste contra a morte`,
+    );
+    expect(atZero({ amount: 3 })).toBe(`${line}, 3 de dano`);
+  });
+
   it('says the half-orc stayed on its feet with Relentless Endurance', () => {
     const saved = entry({
       kind: CombatLogKind.ATTACK,
@@ -937,6 +971,22 @@ describe('the log of spells, reactions, the fallen and conditions', () => {
     } as never);
     expect(logLine(back)?.text).toBe(
       ' rola o teste contra a morte: 1d20 (20) = 20, volta com 1 PV',
+    );
+  });
+
+  it('writes both d20 of a death save with disadvantage, and the one that counts', () => {
+    const line = entry({
+      kind: CombatLogKind.DEATH_SAVE,
+      actorLabel: 'Brisa',
+      deathSave: {
+        roll: { diceCount: 2, diceSides: 20, faces: [17, 8], countedIndex: 1, total: 8 },
+        mode: RollMode.DISADVANTAGE,
+        outcome: 2,
+        failures: 1,
+      },
+    } as never);
+    expect(logLine(line)?.text).toBe(
+      ' rola o teste contra a morte: 2d20 (17, 8), vale o menor: 8, falha (0 sucessos, 1 falha)',
     );
   });
 

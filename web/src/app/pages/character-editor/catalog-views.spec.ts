@@ -220,6 +220,12 @@ describe('finalConstitutionOf', () => {
     expect(finalConstitutionOf(14, race(), subrace({ replacesAbilityBonuses: true }), 2)).toBe(17);
   });
 
+  it("takes a worn item's score when it is the higher, and keeps the own one when it is not", () => {
+    expect(finalConstitutionOf(14, race(), subrace(), 2, 21)).toBe(21);
+    expect(finalConstitutionOf(14, race(), subrace(), 2, 12)).toBe(19);
+    expect(finalConstitutionOf(14, race(), subrace(), 2, null)).toBe(19);
+  });
+
   it('counts what is missing as 0', () => {
     expect(finalConstitutionOf(undefined, undefined, undefined, undefined)).toBe(0);
     expect(finalConstitutionOf(10, undefined, undefined, undefined)).toBe(10);

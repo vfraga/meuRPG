@@ -1,4 +1,4 @@
-import { FormBuilder, ValidatorFn, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, ValidatorFn, Validators } from '@angular/forms';
 
 import { type ClassBlock, MAX_TOTAL_LEVEL } from './class-blocks';
 import type {
@@ -32,6 +32,10 @@ const bonus = (): [number, ValidatorFn[]] => [
   0,
   [Validators.required, Validators.min(-MANUAL_BONUS_LIMIT), Validators.max(MANUAL_BONUS_LIMIT)],
 ];
+
+/** One score a worn item gives: empty (`null`) with no item. */
+const itemScore = (): FormControl<number | null> =>
+  new FormControl<number | null>(null, [Validators.min(1), Validators.max(ABILITY_SCORE_MAX)]);
 
 /** The form of a full sheet (player, enemy, boss): the controls the stepper's steps write. What is not a text, a
  * number or a choice of one (the picks, the class blocks, the rolls) lives in signals next to it. */
@@ -88,6 +92,14 @@ export function createFullForm(fb: FormBuilder) {
       wis: bonus(),
       cha: bonus(),
     }),
+    itemAbilityScores: fb.group({
+      str: itemScore(),
+      dex: itemScore(),
+      con: itemScore(),
+      int: itemScore(),
+      wis: itemScore(),
+      cha: itemScore(),
+    }),
   });
 }
 
@@ -126,6 +138,7 @@ export function fullFormValueOf(full: CharacterFormValue): FullFormRaw {
     hitPointsMethod: full.hitPointsMethod,
     abilities: full.abilities,
     extraAbilityBonuses: full.extraAbilityBonuses,
+    itemAbilityScores: full.itemAbilityScores,
   };
 }
 

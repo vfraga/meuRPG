@@ -138,9 +138,15 @@ type Choice struct {
 	Advisory bool
 
 	family string
+	// pool is the key of the first choice of the pool whose picks overflow into this one, "" for a choice that keeps
+	// its own.
+	pool string
 	// plain says the picks are options written as their own keys (a fighting style),
 	// which the level-up's feature choices carry; the others are scoped picks.
 	plain bool
+	// enemy are the picks of a free language choice that are a favored enemy's language: the sheet keeps them, and
+	// ChoiceProblemsSince refuses the ones taken after it.
+	enemy []string
 	// legacy counts the selections a sheet made before they were asked here (a
 	// bonus cantrip in the cantrip list) without saying which ones.
 	legacy int
@@ -296,6 +302,8 @@ type ChoiceProblem struct {
 	LabelPT          string
 	Picked, Required int
 	OptionKey        string
+	// pool names the pool of a pick past the number its choice takes (Choice.pool), "" for any other problem.
+	pool string
 }
 
 // The codes of a ChoiceProblem.
@@ -304,6 +312,37 @@ const (
 	ChoiceProblemPrerequisite = "prerequisite"
 	ChoiceProblemNotOffered   = "not_offered"
 )
+
+// ChoiceProblemsSince is ChoiceProblems of a sheet that is to replace the one whose stored picks (Build.FeatureChoices)
+// are stored: beside them, a free language pick the stored sheet did not hold is a pick of a language the character
+// speaks already when a favored enemy had given it there. Picks of both made at once are both offered, and stay.
+func (s ChoiceSet) ChoiceProblemsSince(stored []string, missing bool) []ChoiceProblem {
+	var out []ChoiceProblem
+	for _, g := range s.Groups {
+		for _, ch := range g.Choices {
+			for _, k := range ch.enemy {
+				if !slices.Contains(stored, ScopedChoice(ch.Key, k)) && s.enemyGave(stored, k) {
+					out = append(out, ch.unmet(k))
+				}
+			}
+		}
+	}
+	return append(out, s.ChoiceProblems(missing)...)
+}
+
+// enemyGave says the stored picks have the language as a favored enemy's.
+func (s ChoiceSet) enemyGave(stored []string, language string) bool {
+	return slices.ContainsFunc(s.Groups, func(g ChoiceGroup) bool {
+		return slices.ContainsFunc(g.Choices, func(ch Choice) bool {
+			return ch.Kind == ChoiceKindLanguage && isFavoredEnemy(ch.FeatureKey) && slices.Contains(stored, ScopedChoice(ch.Key, language))
+		})
+	})
+}
+
+// unmet is the problem of the pick k of the choice, which the sheet cannot take.
+func (ch Choice) unmet(k string) ChoiceProblem {
+	return ChoiceProblem{Code: ChoiceProblemPrerequisite, ChoiceKey: ch.Key, Field: choiceKeysField, LabelPT: ch.LabelPT, Picked: len(ch.Picked), Required: ch.Picks, OptionKey: k}
+}
 
 // ChoiceProblems lists what the rules refuse in the picks of a Build: a prerequisite
 // that is not met, a pick the sheet does not offer or past the number it takes,
@@ -335,15 +374,16 @@ func (s ChoiceSet) choiceProblems(out []ChoiceProblem, problemsOf func([]ChoiceP
 // unmetProblems are the picks of a choice whose prerequisite is not met.
 func unmetProblems(out []ChoiceProblem, ch Choice) []ChoiceProblem {
 	for _, k := range ch.Unmet {
-		out = append(out, ChoiceProblem{Code: ChoiceProblemPrerequisite, ChoiceKey: ch.Key, Field: choiceKeysField, LabelPT: ch.LabelPT, Picked: len(ch.Picked), Required: ch.Picks, OptionKey: k})
+		out = append(out, ch.unmet(k))
 	}
 	return out
 }
 
 // overflowProblems are the picks past the number a choice takes.
 func overflowProblems(out []ChoiceProblem, ch Choice) []ChoiceProblem {
+	pool := cmp.Or(ch.pool, ch.Key)
 	for _, k := range ch.Overflow {
-		out = append(out, ChoiceProblem{Code: ChoiceProblemNotOffered, ChoiceKey: ch.Key, Field: choiceKeysField, LabelPT: ch.LabelPT, Picked: len(ch.Picked), Required: ch.Picks, OptionKey: k})
+		out = append(out, ChoiceProblem{Code: ChoiceProblemNotOffered, ChoiceKey: ch.Key, Field: choiceKeysField, LabelPT: ch.LabelPT, Picked: len(ch.Picked), Required: ch.Picks, OptionKey: k, pool: pool})
 	}
 	return out
 }

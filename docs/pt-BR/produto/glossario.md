@@ -65,6 +65,10 @@ Onde um nível da magia puder ser confundido com o nível do personagem, o texto
 | Personagem | Character | Jogador, inimigo, boss, minion ou NPC de história. Um personagem de jogador que morre não é apagado; pode ser a base de outro personagem ou um NPC (RN-03, RN-04). |
 | Revisão do personagem | Character revision | Se o personagem mudou depois que o app o abriu, o salvamento é recusado e a pessoa recarrega. |
 | Trava da ficha | Sheet lock | O momento em que o jogador deixa de editar a ficha: o início da primeira sessão, ou da próxima sessão para um personagem criado depois. |
+| Troca de invocação | Invocation swap | Num nível de Bruxo, uma Invocação Mística deixada por outra cujo pré-requisito o personagem cumpre no nível novo (RN-01). |
+| Troca de magia conhecida | Known spell swap | Num nível de uma classe que conhece as suas magias, uma magia conhecida deixada por outra que a classe pode aprender (RN-01). |
+| Valor com item | Score with an item | O valor que uma habilidade tem com um item usado. A ficha mostra o maior entre ele e o valor próprio. |
+| Valor próprio | Own score | O valor do personagem sem item nenhum: base, raça, bônus manual e características. É o que conta para o máximo de 20. |
 
 ## Conteúdo de regras e termos do SRD
 
