@@ -262,7 +262,9 @@ message RollEffectSaveRequest {
     int32 d20_face = 6;
     // The player leaves it to the master: the window stays open as theirs to roll.
     bool delegate_to_master = 7;
-    // The master skips the saving throw (a table option, outside the SRD).
+    // Leaves the save unrolled and the effect in place: the master for any save (a table
+    // option, outside the SRD); the player of who saves only where the prompt's `skip_by_rule`
+    // is true.
     bool skip = 8;
   }
   // With physical dice and an effect that adds a die (Bênção, Perdição): the faces

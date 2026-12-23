@@ -1648,7 +1648,8 @@ type EffectSavePrompt struct {
 	TextPt string `protobuf:"bytes,13,opt,name=text_pt,json=textPt,proto3" json:"text_pt,omitempty"`
 	// The owner left the roll to the master.
 	HandedToMaster bool `protobuf:"varint,14,opt,name=handed_to_master,json=handedToMaster,proto3" json:"handed_to_master,omitempty"`
-	// Whether the effect is the master's to skip ("Pular o teste", a table option).
+	// Whether this reader may leave the save unrolled: the master always ("Pular o teste", a table
+	// option), and the player of who saves where `skip_by_rule` is true.
 	Skippable bool `protobuf:"varint,15,opt,name=skippable,proto3" json:"skippable,omitempty"`
 	// The save is the one an area a spell keeps on the map asks (Moonbeam, Spirit Guardians, Cloudkill,
 	// Web, Grease, Entangle): `effect_id` is then the zone's id. `zone_reason` is "zone_enter" (the creature came
@@ -1660,8 +1661,11 @@ type EffectSavePrompt struct {
 	// for none) and whether a pass halves it. The dice are not here.
 	DamageTypeNamePt string `protobuf:"bytes,18,opt,name=damage_type_name_pt,json=damageTypeNamePt,proto3" json:"damage_type_name_pt,omitempty"`
 	HalfOnSave       bool   `protobuf:"varint,19,opt,name=half_on_save,json=halfOnSave,proto3" json:"half_on_save,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// The effect's row says the save has a condition (who sees the caster does not repeat it):
+	// whoever rolls it may leave it unrolled. False for a reader who may not read the effect.
+	SkipByRule    bool `protobuf:"varint,20,opt,name=skip_by_rule,json=skipByRule,proto3" json:"skip_by_rule,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *EffectSavePrompt) Reset() {
@@ -1827,6 +1831,13 @@ func (x *EffectSavePrompt) GetHalfOnSave() bool {
 	return false
 }
 
+func (x *EffectSavePrompt) GetSkipByRule() bool {
+	if x != nil {
+		return x.SkipByRule
+	}
+	return false
+}
+
 // ExtraDie is a die an effect adds to (sign 1) or takes from (sign -1) a roll.
 type ExtraDie struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1927,7 +1938,8 @@ type EffectSaveResult struct {
 	AutoFail bool    `protobuf:"varint,7,opt,name=auto_fail,json=autoFail,proto3" json:"auto_fail,omitempty"`
 	// The dice the effects added, with the faces.
 	ExtraDice []*ExtraDie `protobuf:"bytes,8,rep,name=extra_dice,json=extraDice,proto3" json:"extra_dice,omitempty"`
-	// True when the master skipped the save (a table option).
+	// True when the save was left unrolled: by the master (a table option), or by whoever rolls it
+	// where the effect gives the save a condition (`EffectSavePrompt.skip_by_rule`).
 	Skipped bool `protobuf:"varint,9,opt,name=skipped,proto3" json:"skipped,omitempty"`
 	// Whether the effect ended on its target because of it.
 	EffectEnded bool `protobuf:"varint,10,opt,name=effect_ended,json=effectEnded,proto3" json:"effect_ended,omitempty"`
@@ -2605,7 +2617,7 @@ const file_meurpg_play_v1_lasting_effects_proto_rawDesc = "" +
 	"\tspell_key\x18\x03 \x01(\tR\bspellKey\x12\"\n" +
 	"\rspell_name_pt\x18\x04 \x01(\tR\vspellNamePt\x12\x1d\n" +
 	"\n" +
-	"effect_ids\x18\x05 \x03(\tR\teffectIds\"\xa1\x05\n" +
+	"effect_ids\x18\x05 \x03(\tR\teffectIds\"\xc3\x05\n" +
 	"\x10EffectSavePrompt\x12\x1b\n" +
 	"\teffect_id\x18\x01 \x01(\tR\beffectId\x12$\n" +
 	"\x0esource_name_pt\x18\x02 \x01(\tR\fsourceNamePt\x12\x18\n" +
@@ -2630,7 +2642,9 @@ const file_meurpg_play_v1_lasting_effects_proto_rawDesc = "" +
 	"zoneReason\x12-\n" +
 	"\x13damage_type_name_pt\x18\x12 \x01(\tR\x10damageTypeNamePt\x12 \n" +
 	"\fhalf_on_save\x18\x13 \x01(\bR\n" +
-	"halfOnSaveB\x05\n" +
+	"halfOnSave\x12 \n" +
+	"\fskip_by_rule\x18\x14 \x01(\bR\n" +
+	"skipByRuleB\x05\n" +
 	"\x03_dc\"\x8d\x01\n" +
 	"\bExtraDie\x12\x1d\n" +
 	"\n" +

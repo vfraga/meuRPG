@@ -1213,7 +1213,9 @@ type RollEffectSaveRequest_DelegateToMaster struct {
 }
 
 type RollEffectSaveRequest_Skip struct {
-	// The master skips the saving throw (a table option, outside the SRD).
+	// Leaves the save unrolled and the effect in place: the master for any save (a table
+	// option, outside the SRD); the player of who saves only where the prompt's `skip_by_rule`
+	// is true.
 	Skip bool `protobuf:"varint,8,opt,name=skip,proto3,oneof"`
 }
 
