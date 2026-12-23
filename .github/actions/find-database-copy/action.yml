@@ -7,7 +7,7 @@ description: Restores main's copy of the migrated database from the Actions cach
 inputs:
   cache-prefix:
     description: The start of the cache's keys. A run that must not touch the copy the gate reads passes its own.
-    default: "e2e-db"
+    default: "proof-go-copy"
 outputs:
   key:
     description: The key under which this run would save a copy it made.

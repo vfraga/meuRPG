@@ -1,0 +1,166 @@
+name: proof-go-copy
+on:
+  push:
+    branches: [proof/go-copy-2212]
+permissions:
+  contents: read
+env:
+  URL: postgresql://root@localhost:26257/defaultdb?sslmode=disable
+jobs:
+  save:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: ./.github/actions/e2e-database
+        with:
+          save: "true"
+          cache-prefix: proof-go-copy
+
+  scripts:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false, fetch-depth: 0}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version-file: .node-version}
+      - run: cd e2e && npm ci --ignore-scripts && npm run lint:install
+      - run: node --test .github/scripts/*.test.mjs
+      - run: cd e2e && node ../.github/scripts/e2e-shards.mjs check 8 --grep @a11y
+
+  group:
+    needs: save
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        road: [copy, today]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: ./.github/actions/go-modules
+      - uses: ./.github/actions/test-database
+      - if: matrix.road == 'copy'
+        uses: ./.github/actions/go-test-template
+      - name: go test (characters group)
+        working-directory: backend
+        env:
+          MEURPG_TEST_DATABASE_URL: ${{ env.URL }}
+          MEURPG_REQUIRE_DB: "1"
+        run: |
+          mapfile -t packages < <(../.github/scripts/go-db-shard.sh characters)
+          go test -race -timeout 25m -covermode=atomic -coverpkg=./... -coverprofile=cover.out "${packages[@]}"
+      - working-directory: backend
+        run: ../.github/scripts/go-db-template.sh report cockroach
+      - if: matrix.road == 'today'
+        working-directory: backend
+        run: go test -count=1 -v -run TestFingerprintMatchesTheScript ./migrations
+
+  equal:
+    needs: save
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: ./.github/actions/go-modules
+      - uses: ./.github/actions/test-database
+      - uses: ./.github/actions/go-test-template
+      - name: Dump the template from the copy, then build one from nothing and dump it
+        run: |
+          set -euo pipefail
+          sql() { docker exec cockroach cockroach sql --insecure --host=localhost:26257 "$@"; }
+          template=meurpg_tpl_$(.github/scripts/go-db-template.sh fingerprint)
+          .github/scripts/proof-dump.sh "$template" > copy.txt
+          sql -e "DROP DATABASE $template CASCADE"
+          docker exec cockroach rm -rf "/cockroach-io/$template"
+          (cd backend && MEURPG_TEST_DATABASE_URL="$URL" MEURPG_REQUIRE_DB=1 go test -count=1 ./internal/platform/dbtest)
+          sql -e "SHOW DATABASES" | grep "$template"
+          .github/scripts/proof-dump.sh "$template" > nothing.txt
+          wc -l copy.txt nothing.txt
+          echo "tables: $(grep -c 'CREATE TABLE' nothing.txt)"
+          echo "functions: $(grep -c 'CREATE FUNCTION' nothing.txt), triggers: $(grep -c 'CREATE TRIGGER' nothing.txt)"
+          echo "rows: $(sed -n '/^== rows/,$p' nothing.txt | wc -l)"
+          [ "$(grep -c 'CREATE FUNCTION' nothing.txt)" -ge 4 ]
+          [ "$(grep -c 'CREATE TRIGGER' nothing.txt)" -ge 1 ]
+          diff copy.txt nothing.txt
+          echo "EQUAL: the template from the copy is the one made from nothing"
+
+  unfit:
+    needs: save
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: ./.github/actions/go-modules
+      - uses: ./.github/actions/test-database
+      - uses: ./.github/actions/find-database-copy
+      - name: A copy that does not fit leaves the server as it was
+        env:
+          COPY: ${{ runner.temp }}/database-copy
+        run: |
+          set -euo pipefail
+          sql() { docker exec cockroach cockroach sql --insecure --host=localhost:26257 "$@"; }
+          none() {
+            if sql -e "SHOW DATABASES" | grep meurpg_tpl_; then exit 1; fi
+            [ -z "$(docker exec cockroach ls /cockroach-io)" ]
+            echo "no template, no backup"
+          }
+          test -f "$COPY/manifest"
+          echo "SELECT 1;" > backend/migrations/99999_proof.sql
+          .github/scripts/go-db-template.sh take "$COPY" cockroach
+          none
+          rm backend/migrations/99999_proof.sql
+          first=$(find backend/migrations -name '*.sql' | sort | head -n 1)
+          echo "-- proof" >> "$first"
+          .github/scripts/go-db-template.sh take "$COPY" cockroach
+          none
+          git checkout -q -- "$first"
+          sed -i 's/^\(  COCKROACH_IMAGE: .*sha256:\)./\10/' .github/workflows/backend.yml
+          .github/scripts/go-db-template.sh take "$COPY" cockroach
+          none
+          git checkout -q -- .github/workflows/backend.yml
+
+  halfway:
+    needs: save
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: ./.github/actions/go-modules
+      - uses: ./.github/actions/test-database
+      - uses: ./.github/actions/find-database-copy
+      - name: One data file is missing, the descriptors are whole
+        env:
+          COPY: ${{ runner.temp }}/database-copy
+        run: |
+          set -euo pipefail
+          sql() { docker exec cockroach cockroach sql --insecure --host=localhost:26257 "$@"; }
+          find "$COPY/backup" -type f | sed "s|$COPY/||" | sort
+          victim=$(find "$COPY/backup" -path '*data/*.sst' | sort | head -n 1)
+          echo "removing ${victim#"$COPY"/}"
+          rm "$victim"
+          # A manifest that names what is left: the check says fits, so the restore itself meets the missing file.
+          .github/scripts/e2e-db-copy.sh manifest "$COPY"
+          .github/scripts/e2e-db-copy.sh check "$COPY"
+          started=$SECONDS
+          .github/scripts/go-db-template.sh take "$COPY" cockroach
+          echo "take ended after $((SECONDS - started)) s"
+          sql -e "SHOW DATABASES"
+          sql -e "SELECT job_type, status, error FROM [SHOW JOBS] WHERE job_type IN ('RESTORE','BACKUP')" || true
+          if sql -e "SHOW DATABASES" | grep meurpg_tpl_; then exit 1; fi
+          [ -z "$(docker exec cockroach ls /cockroach-io)" ]
+          echo "NO template and NO backup after the half-way restore"
+      - name: The tests build the template as always
+        working-directory: backend
+        env:
+          MEURPG_TEST_DATABASE_URL: ${{ env.URL }}
+          MEURPG_REQUIRE_DB: "1"
+        run: |
+          go test -count=1 ./internal/platform/dbtest
+          ../.github/scripts/go-db-template.sh report cockroach
