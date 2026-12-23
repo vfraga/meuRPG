@@ -438,5 +438,245 @@
   "evidence": "sweep/evidence/A16-10-level-up.jsonl, sweep/evidence/A16-11-level-up.jsonl",
   "by_hand": "none, the master does not know",
   "sure": "yes, by taps with a 4 and through the API with a 3"
+ },
+ {
+  "id": "s3-A15-1",
+  "area": "A15",
+  "situation": 19,
+  "title": "A level taken while a fight runs: one of the open live pages keeps the old level and hit points until it is reloaded.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "A fight runs; two characters may go up; the master and the players have the live page open.",
+   "Both players confirm their level at the same moment, or a character at 0 hit points takes the level.",
+   "Read each page after 6 and after 17 seconds, then reload."
+  ],
+  "got": "The sheets are right, but one page, not always the same one, stays old. Seen: the player's own phone at \"36 de 36\" and level 4 after 17 seconds (44 and level 5 on the sheet); the master at \"31 de 31\" for a cleric with 38, and at 16 of 36 for a fighter with 24 of 44. After a level taken at 0 the player reads \"Caído\" beside \"7 de 31\", and the master \"Caído, 0 de 24\". A reload puts it right.",
+  "should": "Every page shows the new level and hit points by itself.",
+  "source": "RN-12: \"Current hit points follow the maximum\" and open sessions are told after the level-up; rule 3 of the brief: everybody's page ends the same.",
+  "evidence": "sweep/evidence/A15-20-which2.jsonl, sweep/evidence/A15-18-which.jsonl, sweep/evidence/A15-13-together.jsonl, sweep/evidence/A15-31-down.jsonl, sweep/evidence/a15-stale-dup.png, sweep/evidence/a15-level-at-0.png",
+  "by_hand": "Reload the page, once somebody notices.",
+  "sure": "not on every run: about half of the runs, four of those in A15-18 were all right"
+ },
+ {
+  "id": "s3-A15-2",
+  "area": "A15",
+  "situation": 22,
+  "title": "The player's open sheet does not follow what the master changes on it.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "A player has the full sheet open while the session runs.",
+   "The master changes the armor and a spell in the editor, adds a magic item, or attunes one.",
+   "Wait 10 seconds; then reload."
+  ],
+  "got": "The player's sheet still shows the old armor class (13, not 14), spells and items. Attuning on one's own second device does not reach the first one either. After a reload all is right.",
+  "should": "The open sheet follows, or says that it changed.",
+  "source": "Rule 3 of the brief: everybody's page ends the same. No sentence of the product was found that says the sheet waits for a reload; for the campaign page there is one.",
+  "evidence": "sweep/evidence/A15-19-open-sheet.jsonl, sweep/evidence/A15-15-wrong.jsonl, sweep/evidence/A15-26-amulet.jsonl",
+  "by_hand": "Reload the page.",
+  "sure": "yes, on three runs. After an infusion made on the player's own second device the sheet did follow"
+ },
+ {
+  "id": "s3-A15-3",
+  "area": "A15",
+  "situation": 13,
+  "title": "The master's \"O que mudou\" names the spell and the invocation that came in by a swap, not those that were given up.",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "A warlock goes from 3 to 4 and swaps a spell (Enfeitiçar Pessoa for Comando) and an invocation (Armadura de Sombras for Visão Diabólica).",
+   "The master opens \"O que mudou\"."
+  ],
+  "got": "Only the new ones are listed.",
+  "should": "It also says what is gone. The player's own summary does before confirming.",
+  "source": "No sentence of the product decides it. How a table plays: the master plans around what the party can do, and this card is where the master reads what a level changed.",
+  "evidence": "sweep/evidence/A15-10-warlock-done.jsonl, sweep/evidence/a15-warlock-summary.png",
+  "by_hand": "The master asks the player.",
+  "sure": "yes, once by taps"
+ },
+ {
+  "id": "s3-A15-4",
+  "area": "A15",
+  "situation": 3,
+  "title": "Taking experience back does not tell the master that somebody has already gone up with it.",
+  "kind": "confusing",
+  "often": "rare",
+  "steps": [
+   "The master gives too much experience; one character goes up a level.",
+   "The master taps \"Desfazer\" and reads the question, then confirms."
+  ],
+  "got": "The question names only who \"deixa de poder subir de nível\". The other stays level 4 with 0 XP and \"Faltam 6.500\", and nothing says so before or after.",
+  "should": "The question names who has already gone up and keeps the level.",
+  "source": "RN-09: \"the undo takes back what each sheet gained\", which says nothing of a level already taken. The same question for a milestone does warn (\"se ainda não subiram\"). Who is confused: the master.",
+  "evidence": "sweep/evidence/A15-4-put-right.jsonl, sweep/evidence/A15-2-mistake.jsonl, sweep/evidence/a15-undo-after-level.png, sweep/evidence/a15-level-4-with-0-xp.png",
+  "by_hand": "The master compares levels and experience, then lowers the level in the editor (s3-A15-5).",
+  "sure": "yes, twice"
+ },
+ {
+  "id": "s3-A15-5",
+  "area": "A15",
+  "situation": 21,
+  "title": "A level taken by mistake can only be taken off in the editor, which leaves the level's ability increase on the sheet without a word.",
+  "kind": "by-hand",
+  "often": "rare",
+  "steps": [
+   "A character went from 3 to 4 by mistake.",
+   "The master opens \"Editar ficha\" and sets the level back to 3."
+  ],
+  "got": "The editor warns of one cantrip and one spell too many. It does not say that the +2 to an ability came with level 4, and it stays.",
+  "should": "The level comes off as it went on, or the editor names everything the level brought.",
+  "source": "No sentence of the product decides it; rule 3 of the brief. The app knows what the level gave: the master reads it in \"O que mudou\".",
+  "evidence": "sweep/evidence/A15-4-put-right.jsonl",
+  "by_hand": "3 taps for the level, then the cantrip, the spell and the ability by hand, from memory. A wrong spell alone: 5 taps.",
+  "sure": "yes, once"
+ },
+ {
+  "id": "s3-A15-6",
+  "area": "A15",
+  "situation": 7,
+  "title": "A milestone that was taken back and is marked again gives a second level to whoever had already gone up.",
+  "kind": "confusing",
+  "often": "rare",
+  "steps": [
+   "Mark a milestone for three characters; Sálvia goes up to 4.",
+   "Undo the milestone; Sálvia keeps level 4.",
+   "Mark the same milestone again: everybody is ticked."
+  ],
+  "got": "Sálvia, level 4, \"Pode subir de nível\" again, for a milestone she already used.",
+  "should": "The sheet says that she has had this level, or leaves her unticked.",
+  "source": "MR-016: \"all the group's living characters come pre-checked\", so the ticks are decided; that one milestone may give two levels is not. Who is confused: the master, who only puts right a mark.",
+  "evidence": "sweep/evidence/A15-5-milestones.jsonl, sweep/evidence/A15-25-rest.jsonl, sweep/evidence/a15-milestone-again.png",
+  "by_hand": "The master unticks her, if they think of it.",
+  "sure": "yes, twice"
+ },
+ {
+  "id": "s3-A15-7",
+  "area": "A15",
+  "situation": 6,
+  "title": "Two milestones reached before anybody goes up give one level, and nobody is told that the second one was used up.",
+  "kind": "confusing",
+  "often": "rare",
+  "steps": [
+   "A party of level 3 reaches two milestones in one evening; the master marks both for all.",
+   "Brena goes up to 4 and tries to go up again."
+  ],
+  "got": "She stays at 4: \"Sem marco novo\". The history shows two milestones for her. The master read \"2 personagens podem subir de nível\" both times.",
+  "should": "Two levels, or the master is told at the second mark that it adds nothing.",
+  "source": "RN-12: a character may go up \"when a milestone mark exists whose level the sheet has not yet passed\", which allows this result, but no sentence says that a second mark is lost. Who is confused: the master and the player.",
+  "evidence": "sweep/evidence/A15-45-twomarks.jsonl, sweep/evidence/A15-43-miles.jsonl",
+  "by_hand": "The master marks one more milestone \"fora da lista\" after the first level.",
+  "sure": "yes for the result, once through the API; whether it is meant is for the owner"
+ },
+ {
+  "id": "s3-A15-8",
+  "area": "A15",
+  "situation": 12,
+  "title": "A magic item of a generated hoard cannot be handed to a character: the master searches for it again and adds it by hand.",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "The master generates a treasure with magic items.",
+   "Look for a way to give one of them to the wizard; put the treasure on the map and mark it found; look again."
+  ],
+  "got": "Only \"Pôr no mapa\" is offered, and a found treasure offers nothing either. On the sheet's editor the master searches the item by name.",
+  "should": "The item goes to the chosen character from the hoard.",
+  "source": "No sentence of the product decides it. How a table plays: found items are handed out the same evening. For coins see s3-A16-3.",
+  "evidence": "sweep/evidence/A15-24-hoard.jsonl, sweep/evidence/A15-15-wrong.jsonl, sweep/evidence/a15-hoard.png",
+  "by_hand": "\"Adicionar item mágico\", search, choose, add: 4 taps and the name typed, for each item.",
+  "sure": "yes"
+ },
+ {
+  "id": "s3-A15-9",
+  "area": "A15",
+  "situation": 20,
+  "title": "When a level was already taken on another device, the second one says \"subiu para o nível 4\" and drops its own choices without a word.",
+  "kind": "false",
+  "often": "rare",
+  "steps": [
+   "The same player stands at the last step of the level on the phone (Força) and on the laptop (Destreza).",
+   "Confirm on the phone, then on the laptop."
+  ],
+  "got": "The server refuses the second (409). The laptop reads \"Brena subiu para o nível 4. O mestre foi avisado.\" The sheet has Strength 18 and Dexterity 14: the laptop's choice is gone.",
+  "should": "The laptop says that the level was already taken with other choices.",
+  "source": "Rule 3 of the brief: nothing is lost unsaid. The sheet itself is right: one level only.",
+  "evidence": "sweep/evidence/A15-37-second.jsonl, sweep/evidence/A15-29-twotabs.jsonl, sweep/evidence/a15-second-tab-confirms.png",
+  "by_hand": "The player reads the sheet and asks the master to change it.",
+  "sure": "yes, three times"
+ },
+ {
+  "id": "s3-A15-10",
+  "area": "A15",
+  "situation": 14,
+  "title": "A cleric who takes a level of druid has the cleric's prepared spells counted in the druid's number.",
+  "kind": "false",
+  "often": "rare",
+  "steps": [
+   "A cleric of level 4 with three (and another with seven) spells prepared takes a first level of druid with a Wisdom modifier of +3.",
+   "Read the step \"Magias\"."
+  ],
+  "got": "The druid may prepare 4. With three cleric spells the page reads \"3 de 4\" and offers one; with seven it offers none.",
+  "should": "Four druid spells, whatever the cleric has prepared.",
+  "source": "RN-12: \"Spells known and prepared are each class's own\"; SRD, \"Multiclassing\": \"You determine what spells you know and can prepare for each class individually\".",
+  "evidence": "sweep/evidence/A15-30-druid.jsonl, sweep/evidence/A15-28-multi.jsonl, sweep/evidence/a15-druid-three.png",
+  "by_hand": "The master adds the druid's spells in the editor.",
+  "sure": "yes, with three and with seven. Met in chain C6, not in situation 14 itself"
+ },
+ {
+  "id": "s3-A15-11",
+  "area": "A15",
+  "situation": 1,
+  "title": "Experience of a fight that was put off with \"Agora não\" is named nowhere once the evening goes on.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "End a fight and tap \"Agora não\".",
+   "Go on: a second fight, the end of the session, next week.",
+   "Look for the first fight's experience on the live page, the campaign page, the evening's page and in \"Dar XP\"."
+  ],
+  "got": "\"Ainda não dado\" is read right after the tap. After a second fight, or the end of the session, no page names it. As long as there is no newer fight, a reload offers it again.",
+  "should": "The master finds the fight and gives its experience later.",
+  "source": "RN-09: \"'Agora não' leaves 'XP do combate ainda não dado'\". The server still accepts it: given through the API a week later, it counted once.",
+  "evidence": "sweep/evidence/A15-41-later.jsonl, sweep/evidence/A15-39-later.jsonl, sweep/evidence/a15-xp-not-now.png, sweep/evidence/a15-evening-page.png",
+  "by_hand": "The master adds up the enemies on paper and types the sum and a reason in \"Dar XP\".",
+  "sure": "yes, on two runs. Met in chain C13"
+ },
+ {
+  "id": "s3-A15-12",
+  "area": "A15",
+  "situation": 10,
+  "title": "When a treasure is marked as found while no map is on the table, no player is told.",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "A session runs without a map on the table.",
+   "The master marks a chest as found by Sálvia.",
+   "Read the players' live pages."
+  ],
+  "got": "Nothing appears for anybody. With the map on the table the players do see it.",
+  "should": "The players read who found what.",
+  "source": "MR-041: \"when a treasure is marked or unmarked, then it counts in that session's summary and the players read 'Brisa encontrou o Baú de moedas.'\"; it does not ask for a map on the table.",
+  "evidence": "sweep/evidence/A15-36-small.jsonl, sweep/evidence/A15-33-gold.jsonl",
+  "by_hand": "The master says it aloud.",
+  "sure": "yes, twice"
+ },
+ {
+  "id": "s3-A15-13",
+  "area": "A15",
+  "situation": 16,
+  "title": "After a long rest the wizard, the druid and the cleric cannot change their prepared spells; only the master can, in the editor.",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "A wizard learns Fireball at level 5; the prepared list is full.",
+   "The party takes a long rest in the session.",
+   "The player looks for a way to prepare Fireball, on the sheet and on the live page, then casts it."
+  ],
+  "got": "There is no control, and the server refuses the player's change because the sheet is locked. Casting Fireball is refused. The level-up itself lets the player prepare only as many as the level adds.",
+  "should": "After a long rest the player chooses the prepared spells again.",
+  "source": "SRD, \"Spellcasting\" of the wizard, the cleric and the druid: \"You can change your list of prepared spells when you finish a long rest.\" RN-01 locks the sheet for the player and names exceptions; prepared spells are not among them and no sentence says that they were left out on purpose.",
+  "evidence": "sweep/evidence/A15-44-morning.jsonl, sweep/evidence/A15-45-twomarks.jsonl",
+  "by_hand": "The player tells the master, who changes the list in \"Editar ficha\", step \"Magias\", for each caster, each morning (taps not counted).",
+  "sure": "yes for the wizard; the druid and the cleric follow from the same lock and were not tried"
  }
 ]
