@@ -1,0 +1,28 @@
+ [death save tapped on both devices]
+    J4L + É a sua vez, mas com 0 de 38 pontos de vida você não age. ¦ 1 de 3 ¦ Teste contra a morte: 1d20 (15) = 15. Sucesso. ¦ Encerrar turno ¦ 10 entradas ¦ Testes contra a morte: 1 sucesso, 0 falhas ¦ Teste contra a morte: 15. 15 = 15. Sucesso. ¦ Teste contra a morte ¦ 15 = 15 ¦ Sucesso ¦ Toque para fechar ¦ Som dos dados | - É a sua vez, mas com 0 de 38 pontos de vida você não age. Role o teste contra a morte. ¦ Rolar teste contra a morte ¦ Digitar o re
+    J4F + Não há teste contra a morte para rolar agora. A tela foi atualizada. ¦ É a sua vez, mas com 0 de 38 pontos de vida você não age. ¦ 1 de 3 ¦ Encerrar turno ¦ Nerissa rola o teste contra a morte: 1d20 (15) = 15, sucesso (1 sucesso, 0 falhas) ¦ Testes contra a morte: 1 sucesso, 0 falhas | - É a sua vez, mas com 0 de 38 pontos de vida você não age. Role o teste contra a morte. ¦ Rolar teste contra a morte ¦ Digitar o re
+    ML +  | - Falta o teste contra a morte ¦ 1 ¦ Nerissa está caída: teste contra a morte ¦ Bruxo 5 · 0 de 38 PV ¦ Sucessos ¦ 0 de 3 ¦ Falhas ¦ 
+    MF +  | - 1 ¦ N ¦ Nerissa está caída: teste contra a morte ¦ Bruxo 5 · 0 de 38 PV ¦ Sucessos ¦ 0 de 3 ¦ Falhas ¦ 1d20 sem modificador: 10 ou
+["\"deathSuccesses\":1,\"armorClass\":13,\"side\":\"COMBATANT_SIDE_PARTY\",\"size\":\"CREATURE_SIZE_MEDIUM\",\"speedDft\":300,\"movementLeftDft\":300,\"coverMark\":\"COVER_DEGREE_NONE\"}"]
+  end turn by J4 ok 
+  end turn by J5 ok 
+  end turn by J6 ok 
+  end turn by M ok 
+  end turn by J1 ok 
+  J3 casts healing-word on J4 ok {"encounter":{"id":"2d42d703-a552-44ab-b
+T44 M36 B38 S31 L10 L30 F38 L40 N0 L20 I32 | r5 turn Salvia | Ilmar 3rd used 1
+  damage rolled ok 
+T44 M36 B38 S31 L10 L30 F38 L40 N7 L20 I32 | r5 turn Salvia | Ilmar 3rd used 1
+ [Salvia heals her]
+    J4L + Combate · Rodada 5 ¦ Vez da Salvia ¦ Sua reação: Disponível. ¦ Ataque de oportunidade (Adaga) ¦ Ataque de oportunidade (Golpe desarmado) ¦ Quando um inimigo sair do seu alcance, ataque com a reação. Só ataques corpo a corpo. ¦ Você · 7 de 38 PV ¦ Reação · Disponível ¦ Se algo acontecer, você escolhe se reage. ¦ 11 entradas ¦ Pon | - Nerissa está caída ¦ É a sua vez, mas com 0 de 38 pontos de vida você não age. ¦ Você, caída · 0 de 38 PV ¦ Testes contra a morte 
+    J4F + Combate · Rodada 5 ¦ Vez da Salvia ¦ Sua reação: Disponível. ¦ Ataque de oportunidade (Adaga) ¦ Ataque de oportunidade (Golpe desarmado) ¦ Quando um inimigo sair do seu alcance, ataque com a reação. Só ataques corpo a corpo. ¦ Você ¦ Ações ¦ Reação · Disponível ¦ Se algo acontecer, você escolhe se reage. ¦ Salvia conjura Palavra | - Ordem ¦ Rodada 4 ¦ Caída ¦ Nerissa está caída ¦ É a sua vez, mas com 0 de 38 pontos de vida você não age. ¦ Testes contra a morte 
+    J3L + Combate · Lobos do moinho ¦ Rodada 5 ¦ Sua vez, Salvia ¦ Em seguida: Faísca ¦ Encerrar turno ¦ O que você pode fazer ¦ Ação ¦ Bônus ¦ Reação ¦ 9,0 m ¦ Mover ¦ Ataques ¦ 13 ¦ Bordão ¦ +2 para acertar · 1d8 de concussão · corpo a corpo ¦ Com duas mãos; com uma: 1d6 ¦ Atacar ¦ Criar Chamas ¦ Truque · +5 para acertar · 1d8 de fogo · | - Combate · Rodada 4 ¦ Vez da Nerissa ¦ Sua reação: Disponível. ¦ Ataque de oportunidade (Bordão) ¦ Ataque de oportunidade (Golpe de
+    J3F + Sua vez, Salvia ¦ Rodada 5 · Lobos do moinho · em seguida: Faísca ¦ PV 31 de 31 ¦ CA 14 ¦ 3/4 ¦ 3/3 ¦ O que você pode fazer ¦ Ação ¦ Bônus ¦ Reação ¦ 9,0 m ¦ Mover ¦ Ataques ¦ 5 ¦ 13 ¦ 1 ¦ 8 ¦ Bordão ¦ +2 para acertar · 1d8 de concussão · corpo a corpo ¦ Com duas mãos; com uma: 1d6 ¦ Atacar ¦ Criar Chamas ¦ Truque · +5 para acer | - Combate · Rodada 4 ¦ Vez da Nerissa ¦ Sua reação: Disponível. ¦ Ataque de oportunidade (Bordão) ¦ Ataque de oportunidade (Golpe de
+    ML + Rodada 5 ¦ Vez da Salvia ¦ Em seguida: Faísca ¦ Salvia, é a vez, 31 de 31 PV ¦ Inic. 6 · Bruxo 5 · CA 13 ¦ 7/38 ¦ Nerissa, 7 de 38 PV ¦ Alcance da Salvia ¦ Druida 4 · o jogador joga na tela dele ¦ Pontos de vida ¦ 31 de 31 ¦ CA ¦ 14 ¦ Deslocamento ¦ 9,0 m ¦ Ação ¦ Bônus ¦ Reação ¦ Esperando Salvia. Se o jogador não estiver, jogu | - Rodada 4 ¦ Vez da Nerissa ¦ Em seguida: Ilmar ¦ Salvia, 31 de 31 PV ¦ Caída · inic. 6 ¦ 0/38 ¦ Nerissa, é a vez, Caída, 0 de 38 PV
+    MF + Rodada 5 · Lobos do moinho · em seguida: Faísca ¦ S ¦ Vez da Salvia ¦ Druida 4 · o jogador joga na tela dele ¦ Pontos de vida ¦ 31 de 31 ¦ CA ¦ 14 ¦ Deslocamento ¦ 9,0 m ¦ Ação ¦ Bônus ¦ Reação ¦ Esperando Salvia. Se o jogador não estiver, jogue este turno por ele. ¦ Agir por Salvia ¦ Rodada 5 · um minuto são 10 rodadas ¦ NPC ·  | - Rodada 4 · Lobos do moinho · em seguida: Ilmar ¦ Rodada 4 · um minuto são 10 rodadas ¦ NPC · morreu na rodada 1 (há 3)
+  end turn by J3 ok 
+  end turn by J2 ok 
+  J4 attacks Moleiro (Adaga, d20 15) ok 
+  damage rolled ok 
+T44 M30 B38 S31 L10 L30 F38 L40 N7 L20 I32 | r5 turn Nerissa | Ilmar 3rd used 1
+(30.3 s)

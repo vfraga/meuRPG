@@ -1,0 +1,18 @@
+ghoul added hidden REFUSED invalid_argument: participants must list who fights 
+J3 ok 
+J4 ok 
+J5 ok 
+J6 ok 
+begin ok 
+ order as M round 1 ENCOUNTER_STATUS_ACTIVE
+    >Tico(22) 44/44 ; Esqueleto 1(21) 13/13 ; Esqueleto 2(20) 13/13 ; Nerissa(16) 13/38 ; Salvia(12) 31/31 ; Esqueleto 3(12) 13/13 ; Ilmar(8) 32/32 
+ order as J5 round 1 ENCOUNTER_STATUS_ACTIVE
+    >Tico(22) ?/? ; Esqueleto 1(?) ?/? ; Esqueleto 2(?) ?/? ; Nerissa(16) ?/? ; Salvia(12) ?/? ; Esqueleto 3(?) ?/? ; Ilmar(8) ?/? 
+ [the split party]
+    J1L + Combate · Rodada 1 ¦ Vez do Tico ¦ Ordem ¦ 1 ¦ Vez ¦ Jogador ¦ 2 ¦ E1 ¦ Esqueleto 1 ¦ Ileso ¦ 3 ¦ E2 ¦ Esqueleto 2 ¦ 4 ¦ 5 ¦ 6 ¦ E3 ¦ Esqueleto 3 ¦ 7 ¦ Ações ¦ Combate sem mapa ¦ Sem mapa, o app não sabe onde ninguém está. O mestre diz quem está ao alcance e a que distância; você diz quanto andou. ¦ Registro do combate ¦ 1 entra | - Mapa ¦ · ¦ Moinho, térreo · mapa atual ¦ B ¦ F ¦ Bento (você) ¦ Faísca ¦ Procurar armadilhas ¦ Arraste Bento no mapa ou use “Mover
+    J1F + Conversa: 2 mensagens novas ¦ Abrir ¦ 2 
+    J5L + Combate · Rodada 1 ¦ Vez do Tico ¦ Sua reação: Disponível. ¦ Ordem ¦ 1 ¦ Vez ¦ Jogador ¦ 2 ¦ E1 ¦ Esqueleto 1 ¦ Ileso ¦ 3 ¦ E2 ¦ Esqueleto 2 ¦ 4 ¦ 5 ¦ 6 ¦ E3 ¦ Esqueleto 3 ¦ 7 ¦ Você · 32 de 32 PV ¦ Ações ¦ Reação · Disponível ¦ Se algo acontecer, você escolhe se reage. ¦ Combate sem mapa ¦ Sem mapa, o app não sabe onde ninguém  | - Mapa ¦ · ¦ Moinho, térreo · mapa atual ¦ B ¦ F ¦ Ilmar (você) ¦ Bento ¦ Faísca ¦ Procurar armadilhas ¦ Arraste Ilmar no mapa ou us
+    J5F + Conversa: 3 mensagens novas ¦ Abrir ¦ Combate · Rodada 1 ¦ T ¦ Vez do Tico ¦ Sua reação: Disponível. ¦ Vez ¦ Tico ¦ Jogador ¦ E1 ¦ Esqueleto 1 ¦ Ileso ¦ E2 ¦ Esqueleto 2 ¦ N ¦ Nerissa ¦ S ¦ Salvia ¦ E3 ¦ Esqueleto 3 ¦ I ¦ Você ¦ Ilmar ¦ Ações ¦ Reação · Disponível ¦ Se algo acontecer, você escolhe se reage. ¦ Combate sem mapa ¦  | - Mapa · Moinho, térreo ¦ Ver mapa ¦ Procurar armadilhas
+    ML + Combate · Ossos na escada ¦ Rodada 1 ¦ Vez do Tico ¦ Em seguida: Esqueleto 1 ¦ Teatro da mente ¦ Próximo turno ¦ Encerrar combate ¦ Ordem ¦ Vez ¦ Inic. 22 · Guerreiro 5 · CA 17 ¦ 44/44 ¦ Tico, é a vez, 44 de 44 PV ¦ E1 ¦ Esqueleto 1 ¦ Inic. 21 · CA 13 ¦ 13/13 ¦ Esqueleto 1, 13 de 13 PV ¦ E2 ¦ Esqueleto 2 ¦ Inic. 20 · CA 13 ¦ Esq | - Iniciar combate ¦ Cena ¦ Mapa ¦ Grupo ¦ Dar XP ¦ Druida 4 ¦ 31 ¦ de 31 PV ¦ 1º ¦ 3 de 4 ¦ 2º ¦ 3 de 3 ¦ Ajustar ¦ Bruxo 5 ¦ 13 ¦ d
+    MF + Conversa: 1 mensagem nova ¦ Abrir ¦ Rodada 1 · Ossos na escada · em seguida: Esqueleto 1 ¦ Turno ¦ Ordem ¦ 7 ¦ T ¦ Vez do Tico ¦ Guerreiro 5 · o jogador joga na tela dele ¦ Pontos de vida ¦ 44 de 44 ¦ CA ¦ 17 ¦ Deslocamento ¦ 7,5 m ¦ Ação ¦ Bônus ¦ Reação ¦ Esperando Tico. Se o jogador não estiver, jogue este turno por ele. ¦ Ag | - Cena de RP ¦ Nenhuma cena aberta. ¦ Abra uma cena de RP do mapa atual para os jogadores rolarem testes, com o bônus de cada um. ¦ 
+(4.0 s)

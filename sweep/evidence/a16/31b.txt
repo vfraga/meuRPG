@@ -1,0 +1,7 @@
+ order as M round 1 ENCOUNTER_STATUS_ACTIVE
+    >Ogro(10) 19/59 ; Salvia(8) 41/41 ; Nerissa(6) 45/45 ; Ilmar(5) 25/38 
+question on the phone ["Encerrar a sessão 3? Ela não reabre depois.","Encerrar combate","Combate"]
+summary  às 04:03 ¦ Voltar à campanha ¦ Duração ¦ 1 min ¦ Combates ¦ 1 ¦ Cenas abertas ¦ 0 ¦ Testes passados fora do combate ¦ 0 de 0 ¦ Resumo da sessão ¦ Os jogadores veem os destaques e o resultado de cada um. ¦ Ninguém causou, curou, sofreu dano nem passou em testes nesta sessão. ¦ Mais tesouro encontrado ¦ Nenhum tesouro registrado nesta sessão. ¦ © 2026 MeuRPG ¦ Termos de uso ¦ Privacidade ¦ Créditos
+fight none
+campaign page ["Você é mestre nesta campanha. XP por inimigos derrotados.","Experiência","Dar XP","XP por inimigos derrotados.","XP","Faltam 8.955 XP","Faltam 8.992 XP","Faltam 100 XP","Histórico de XP (5)"]
+(6.2 s)

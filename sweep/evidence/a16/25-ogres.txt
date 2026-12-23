@@ -1,0 +1,22 @@
+sheet Atacar com Espada curta ¦ Ação · +6 para acertar · 1d6 + 3 perfurante · corpo a corpo ¦ close ¦ 1 ¦ Alvo ¦ 2 ¦ Rolar ¦ 3 ¦ Dano ¦ Escolha o alvo (quem você vê) ¦ O2 ¦ Ogro 2 ¦ Ileso ¦ I ¦ Ilmar ¦ Aliado ¦ O ¦ Orla ¦ Aliada ¦ N ¦ Nerissa ¦ Aliada ¦ F ¦ Faísca ¦ Aliada ¦ O1 ¦ Ogro 1 ¦ Ileso ¦ B ¦ Bento ¦ Aliado ¦ info ¦ O mestre decide quem está ao alcance. Sem mapa, o app não mostra distância. ¦ Ca
+after the roll Atacar com Espada curta ¦ Ação · +6 para acertar · 1d6 + 3 perfurante · corpo a corpo ¦ close ¦ check ¦ Alvo ¦ check ¦ Rolar ¦ 3 ¦ Dano ¦ check ¦ Alvo ¦ Ogro 2 ¦ check ¦ Rolar ¦ 15 ¦ 1d20 (9) + 6 = 15 ¦ check ¦ Acertou ¦ Acertou: role o dano. ¦ casino ¦ Rolar 1d6 no app ¦ Digitar o resultado
+  damage rolled ok 
+Tico back Sessão 2 ¦ Ao vivo ¦ Dados ¦ T ¦ Sua vez, Tico ¦ Rodada 1 · Ogros na ponte · em seguida: Ogro 2 ¦ PV 62 de 62 ¦ CA 17 ¦ O que você pode fazer ¦ Ação ¦ Bônus ¦ Reação ¦ 7,5 m ¦ Movimento ¦ Sem mapa, você diz quanto andou. O mestre decide se o caminho está livre. ¦ Gastar movimento ¦ Ataques ¦ 4 ¦ Guerreiro ¦ 2 ¦ Outras ¦ 8 ¦ Espada curta
+  end turn by J6 ok 
+now Ogro 2
+  Ogro 2 attacks Ilmar (Clava grande, d20 15) ok 
+  Orla lets pass CUTTING_WORDS ok 
+  Ilmar lets pass SHIELD ok 
+  damage rolled ok 
+  damage applied ok 
+  end turn by M ok 
+Ilmar 25
+  J5 casts fireball on Ogro 1,Ogro 2 ok {"encounter":{"id":"4fa88376-8d03-4629-8
+  damage rolled ok 
+  damage rolled REFUSED failed_precondition: the damage was applied or discarded already ENCOUNTER_BLOCKED_REASON_DAMAGE_RESOLVED
+ order as M round 1 ENCOUNTER_STATUS_ACTIVE
+    Tico(22) 62/62 ; Ogro 2(18) 36/59 ; >Ilmar(16) 25/38 ; Orla(15) 33/33 ; Nerissa(11) 45/45 ; Faísca(9) 45/45 ; Ogro 1(9) 41/59 ; Bento(7) 45/45 
+undo possible true
+  end turn by J5 ok 
+now Orla
+(45.6 s)

@@ -1,0 +1,4 @@
+row  Inic. 3 · Mago 5 · CA 12 20/32 expand_less | Dano/Cura: Ilmar | Condições de Ilmar | Mais ações para Ilmar | Chamar a atenção de Ilmar | fullscreen Ver mapa | person Agir por Tico | history Registro expand_more | hourglass_empty Efeitos expand_more | warning Armadilhas expand_more | star_outline Tesouro expand_more
+ [row of Ilmar open]
+    ML + CA 12 · 20 de 32 PV ¦ Dano/Cura ¦ Condições ¦ Mais | - Mais 5 abaixo
+(1.2 s)

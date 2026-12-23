@@ -1,0 +1,6 @@
+// Scene 29: the master has only a phone. Each step by hand; after each, what is cut or covered.
+await openAll(['M', 'J3', 'J5', 'J6']); const p = d.M.F; let taps = 0; const t = async (n, o = {}) => { try { await tap(p, n, { timeout: 2500, ...o }); taps++; } catch { out('CANNOT TAP', String(n), (await btns(p)).slice(0, 300)); } await sleep(350); };
+await t(/^Mapa/); out((await btns(p)).slice(0, 500)); await fit(p, 'map'); const s = p.locator('select:visible, [role=combobox]:visible'); out('selects', await s.count()); await U.shot(p, 'a16-mestre-celular-mapa');
+await t(/^Dados$/); await sleep(300); await fit(p, 'dice'); await U.shot(p, 'a16-mestre-celular-dados'); await p.keyboard.press('Escape'); await sleep(300);
+await t(/^Grupo/); await fit(p, 'group'); await U.shot(p, 'a16-mestre-celular-grupo'); await t(/Ajustar Ilmar/); await fit(p, 'adjust'); await U.shot(p, 'a16-mestre-celular-ajustar'); out((await p.locator('mat-bottom-sheet-container, [role=dialog]').last().innerText()).replace(/\n+/g, ' ¦ ').slice(0, 500)); await t(/^(close )?Fechar$/); await t(/^(star )?Dar XP$/); await fit(p, 'give XP'); await t(/Cancelar/);
+await t(/^(\w+ )?Cena$|^Sessão$/); out('taps', taps, (await btns(p)).slice(0, 600));

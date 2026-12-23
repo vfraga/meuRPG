@@ -1,0 +1,25 @@
+  J5 casts fireball on Lobo 1,Lobo 2,Lobo 3,Lobo 4,Moleiro ok {"encounter":{"id":"2d42d703-a552-44ab-b
+""
+ [fireball]
+    J5L + 6 entradas ¦ 1 livre de 2 ¦ O mestre ajustou: 32 de 32 pontos de vida, 0 temporários. | - 5 entradas ¦ 2 livres de 2
+    J5F + 1/2 ¦ Ilmar conjura Bola de Fogo (3º nível): o Moleiro falhou (CD 14), falta rolar o dano; o Lobo 1 falhou (CD 14), falta rolar o dano; o Lobo 3 falhou (CD 14), falta rolar o dano; o Lobo 4 falhou (CD 14), falta rolar o dano; o Lobo 2 resistiu (CD 14), falta rolar o dano; o Ilmar resistiu (CD 14), falta rolar o dano ¦ 1 livre de 2 ¦ O mestre ajustou: 32 de 32 pontos de vida, 0 temporários. | - 2/2 ¦ Lobo 3 encerrou a parte dele ¦ 2 livres de 2
+    J4L + 6 entradas | - 5 entradas
+    J4F + Ilmar conjura Bola de Fogo (3º nível): o Moleiro falhou, falta rolar o dano; o Lobo 1 falhou, falta rolar o dano; o Lobo 3 falhou, falta rolar o dano; o Lobo 4 falhou, falta rolar o dano; o Lobo 2 resistiu, falta rolar o dano; o Ilmar resistiu, falta rolar o dano | - Lobo 3 encerrou a parte dele
+pending 6 [["PENDING_DAMAGE_STATUS_AWAITING_ROLL","ece7",null],["PENDING_DAMAGE_STATUS_AWAITING_ROLL","53c5",null],["PENDING_DAMAGE_STATUS_AWAITING_ROLL","dc46",null],["PENDING_DAMAGE_STATUS_AWAITING_ROLL","88bd",true],["PENDING_DAMAGE_STATUS_AWAITING_ROLL","4484",true],["PENDING_DAMAGE_STATUS_AWAITING_ROLL","9cc2",null]]
+  damage rolled ok 
+  damage rolled REFUSED failed_precondition: the damage was applied or discarded already ENCOUNTER_BLOCKED_REASON_DAMAGE_RESOLVED
+  damage rolled REFUSED failed_precondition: the damage was applied or discarded already ENCOUNTER_BLOCKED_REASON_DAMAGE_RESOLVED
+  damage rolled REFUSED failed_precondition: the damage was rolled already ENCOUNTER_BLOCKED_REASON_DAMAGE_ALREADY_ROLLED
+  damage rolled REFUSED failed_precondition: the damage was applied or discarded already ENCOUNTER_BLOCKED_REASON_DAMAGE_RESOLVED
+  damage rolled REFUSED failed_precondition: the damage was applied or discarded already ENCOUNTER_BLOCKED_REASON_DAMAGE_RESOLVED
+  damage applied ok 
+ order as M round 1 ENCOUNTER_STATUS_ACTIVE
+    Tico(22) 44/44 ; Moleiro(20) 41/65 ; Bento(17) 38/38 ; Salvia(15) 31/31 ; Lobo 1(15) 0/11 ; Lobo 3(11) 0/11 ; Faísca(11) 38/38 ; Lobo 4(10) 0/11 ; Nerissa(6) 31/38 ; Lobo 2(4) 0/11 ; >Ilmar(3) 20/32 
+ [damage applied]
+    ML + 41/65 ¦ Moleiro, 41 de 65 PV ¦ Derrotado ¦ 0/11 ¦ Lobo 1, Derrotado, 0 de 11 PV ¦ Lobo 3, Derrotado, 0 de 11 PV ¦ Derrotado · inic. 10 ¦ Lobo 4, Derrotado, 0 de 11 PV ¦ Derrotado · inic. 4 ¦ Lobo 2, Derrotado, 0 de 11 PV ¦ 20/32 ¦ Ilmar, é a vez, 20 de 32 PV ¦ 20 de 32 ¦ Mortos nesta luta (4) ¦ Rodada 1 · um minuto são 10 rodada | - 65/65 ¦ Moleiro, 65 de 65 PV ¦ CA 13 ¦ 11/11 ¦ Lobo 1, 11 de 11 PV ¦ Lobo 3, 11 de 11 PV ¦ Inic. 10 · CA 13 ¦ Lobo 4, 11 de 11 PV 
+    MF + 20 de 32 ¦ Mortos nesta luta (4) ¦ Rodada 1 · um minuto são 10 rodadas ¦ L1 ¦ Lobo 1 ¦ NPC · morreu na rodada 1 (agora) ¦ Cabe em Revivificar ¦ Desligado ¦ Revivificar não funciona nesta morte ¦ Velhice, ou partes do corpo que faltam (as limitações do SRD). A criatura deixa de aparecer na lista de Revivificar do jogador, sem mot | - 32 de 32
+    J5L + Ferido ¦ Derrotado ¦ Você · 20 de 32 PV ¦ Ação · Usada ¦ Ação já usada ¦ Pontos de vida: 20 de 32 ¦ 20 ¦ O Ilmar acertou você: 12 de dano de fogo. 20 de 32 pontos de vida, 0 temporários. | - Ileso ¦ L1 ¦ L3 ¦ L4 ¦ L2 ¦ Você · 32 de 32 PV ¦ +5 para acertar · 1d4 + 2 perfurante · alcance 6 m ¦ Atacar ¦ Raio de Fogo ¦ Truq
+    J5F + PV 20 de 32 ¦ Ação · Usada ¦ Ação já usada ¦ Ferido ¦ Derrotado ¦ Ilmar conjura Bola de Fogo (3º nível): o Moleiro falhou (CD 14), 24 de dano; o Lobo 1 falhou (CD 14), 24 de dano; o Lobo 3 falhou (CD 14), 24 de dano; o Lobo 4 falhou (CD 14), 24 de dano; o Lobo 2 resistiu (CD 14), 12 de dano (metade); o Ilmar resistiu (CD 14), 12 | - PV 32 de 32 ¦ +5 para acertar · 1d4 + 2 perfurante · alcance 6 m ¦ Atacar ¦ Raio de Fogo ¦ Truque · +6 para acertar · 2d10 de fogo
+    J1L + Vez do Ilmar ¦ Ferido ¦ Derrotado ¦ 6 entradas | - Vez da Nerissa ¦ Ileso ¦ L1 ¦ L3 ¦ L4 ¦ L2 ¦ 5 entradas
+    J1F + Vez do Ilmar ¦ Ferido ¦ Derrotado ¦ Ilmar conjura Bola de Fogo (3º nível): o Moleiro falhou, 24 de dano; o Lobo 1 falhou, 24 de dano; o Lobo 3 falhou, 24 de dano; o Lobo 4 falhou, 24 de dano; o Lobo 2 resistiu, 12 de dano (metade); o Ilmar resistiu, 12 de dano (metade) | - Vez da Nerissa ¦ Ileso ¦ L1 ¦ L3 ¦ L4 ¦ L2 ¦ Lobo 3 encerrou a parte dele
+(10.9 s)

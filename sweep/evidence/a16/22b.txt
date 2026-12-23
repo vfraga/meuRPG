@@ -1,0 +1,14 @@
+spells offered ["Alarme","Armadura Arcana","Detectar Magia","Escudo Arcano","Mísseis Mágicos"] Fechar
+ [the map is back]
+    ML + 20 × 20 · 1,5 m ¦ Editar o mapa ¦ Abrir mapa ¦ S ¦ N ¦ I ¦ T ¦ B ¦ F ¦ O portão do moinho ¦ Escondido ¦ P ¦ Personagem ¦ G1 ¦ NPC ¦ Escondido (só você vê) ¦ Vez ¦ Sem a névoa, as portas deste mapa se abrem, fecham e trancam no editor do mapa (“Editar o mapa”). | - Nenhum mapa escolhido. Escolha um em "Mapa atual": ele aparece aqui para você e para os jogadores.
+    MF + Nenhuma cena aberta. ¦ Abra uma cena de RP do mapa atual para os jogadores rolarem testes, com o bônus de cada um. ¦ Abrir cena ¦ Mapa · Moinho, térreo | - Escolha o mapa da sessão para poder abrir uma cena de RP. ¦ Mapa · nenhum
+    J1L + Moinho, térreo · mapa atual ¦ S ¦ N ¦ I ¦ T ¦ B ¦ F ¦ Salvia ¦ Nerissa ¦ Ilmar ¦ Tico ¦ Bento (você) ¦ Faísca ¦ Procurar armadilhas ¦ Arraste Bento no mapa ou use “Mover Bento”. Os outros ficam com o mestre. ¦ Mover Bento | - O mestre ainda não escolheu um mapa. Quando escolher, ele aparece aqui.
+    J1F + Mapa · Moinho, térreo ¦ Ver mapa ¦ Procurar armadilhas | - Mapa ¦ · ¦ O mestre ainda não escolheu um mapa. Quando escolher, ele aparece aqui.
+    J3L + Moinho, térreo · mapa atual ¦ S ¦ N ¦ I ¦ T ¦ B ¦ F ¦ Salvia (você) ¦ Nerissa ¦ Ilmar ¦ Tico ¦ Bento ¦ Faísca ¦ Procurar armadilhas ¦ Arraste Salvia no mapa ou use “Mover Salvia”. Os outros ficam com o mestre. ¦ Mover Salvia | - O mestre ainda não escolheu um mapa. Quando escolher, ele aparece aqui.
+["gameSession","vitals","currentMapId"]
+accept true
+J7 campaign Pular para o conteúdo ¦ MeuRPG ¦ Ao vivo ¦ Minhas campanhas ¦ A cripta do moinho ¦ Você é jogador nesta campanha. XP por inimigos derrotados. ¦ Sessão ¦ Sessão 2 desde 03:56 ¦ Entrar na sessão ¦ Personagens ¦ Meus personagens ¦ Você ainda não tem personagem nesta campanha. ¦ Criar meu personagem ¦ Sessões anteriores ¦ 1 encerrada ¦ Sessão 1 ¦ 23/12 · 20 min ¦ Resumo ¦ Experiência ¦ XP por inimigos derrotados. O nível 7 pede 23.000 XP. ¦ Salvia ¦ nível 6 ¦ 14.045 ¦ de 23.000 ¦ XP ¦ Faltam 8.955 XP ¦ Nerissa ¦ Ilmar ¦ Tico ¦ Bento ¦ 14.008 ¦ Faltam 8.992 XP ¦ Faísca ¦ Histórico ¦ 23/12 às 03:52 ¦ Avulso ¦ O moinho foi salvo ¦ O mestre deu a Salvia, Nerissa, Ilmar, Tico, Bento e Faísca ¦ 13.900
+Abrir o menu | Salvar escolha [off]
+M ["Exigir aprovação do mestre"]
+ [master in the session]
+(13.3 s)

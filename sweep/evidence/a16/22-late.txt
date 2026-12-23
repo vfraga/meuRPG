@@ -1,0 +1,10 @@
+master Pular para o conteúdo ¦ MeuRPG ¦ Início ¦ Minhas campanhas ¦ Minha conta ¦ Sair ¦ A cripta do moinho ¦ Sessão 2 ¦ Ao vivo ¦ desde 03:56 ¦ Tela da mesa ¦ Iniciar combate ¦ Dados ¦ Sessão ¦ Cena ¦ Mapa ¦ Grupo ¦ Mapa atual ¦ Nenhum mapa ¦ Moinho, térreo ¦ Nenhum mapa escolhido. Escolha um em "Mapa atual": ele aparece aqui para você e para os jogadores. ¦ Conversa ¦ 6 na mesa ¦ A conversa começa quando o mestre narrar a cena. Você pode escrever antes, se quiser. ¦ Falar como ¦ Narrador ¦ Para ¦ Todos ¦ Mensagem ¦ Imagem da galeria ¦ Enviar ¦ © 2026 MeuRPG ¦ Termos de uso ¦ Privacidade ¦ Créditos
+set map REFUSED undefined: undefined 
+ [the map is back]
+J2 F before ["Engenhoqueiro 5, Humano","Pontos de vida: 38 de 38","PV temporários"]
+J2 L before ["Engenhoqueiro 5, Humano","Pontos de vida: 38 de 38","PV temporários"]
+class:engenhoqueiro@mesa 5
+J2 F after ["Engenhoqueiro 5, Humano","Pontos de vida: 45 de 45","PV temporários"]
+J2 L after ["Engenhoqueiro 5, Humano","Pontos de vida: 45 de 45","PV temporários"]
+ [others and the master]
+(29.7 s)

@@ -1,0 +1,11 @@
+undo ok 
+undone sheet + 145 XP ¦ 145 de 6.500 XP para o nível 5. Faltam 6.355 XP. - 14.045 XP ¦ Chegou aos 6.500 XP do nível 5. Suba o nível pelo botão abaixo. ¦ Salvia pode subir de nível ¦ Você chegou a 6.500 XP. Você pode subir para o nível 5. ¦ Subir para o nível 5
+undone campaign +  - 
+ [undone, session pages]
+again ok 
+given sheet + 14.045 XP ¦ Chegou aos 6.500 XP do nível 5. Suba o nível pelo botão abaixo. ¦ Salvia pode subir de nível ¦ Você chegou a 6.500 XP. Você pode subir para o nível 5. ¦ Subir para o nível 5 - 145 XP ¦ 145 de 6.500 XP para o nível 5. Faltam 6.355 XP.
+given campaign +  - 
+ [given, session pages]
+level-up page Pular para o conteúdo ¦ MeuRPG ¦ Ao vivo ¦ Voltar para a ficha ¦ Subir para o nível 5 ¦ Salvia · Druida 4 → Druida 5 ¦ 1 ¦ Classe ¦ 2 ¦ Vida ¦ 3 ¦ Magias ¦ 4 ¦ Resumo ¦ Passo 1 de 4 · Classe ¦ Subir em qual classe? ¦ Druida ¦ nível 4 → 5 · Círculo da Terra ¦ Uma classe nova ¦ Entra com o nível 1 da classe: o seu nível total vai a 5. ¦ Cancelar ¦ Próximo ¦ © 2026 MeuRPG ¦ Termos de uso ¦ Privacidade ¦ Créditos
+Abrir o menu | Cancelar | Próximo
+(4.6 s)

@@ -1,0 +1,25 @@
+["Nerissa subiu para o nível 6. O mestre foi avisado."]
+mage armor REFUSED undefined: undefined 
+longstrider REFUSED undefined: undefined 
+cure REFUSED undefined: undefined 
+Ilmar [] Tico []
+ vitals before the long rest as M
+    J3 {"hp":"41/41","slots":"1:2/4 2:0/3 3:0/3","res":"wild_shape:0/2 natural_recovery:0/1"}
+    J4 {"hp":"8/45","slots":"","pact":"0/2","dice":{"8":1},"res":"infernal_legacy_hellish_rebuke:0/1 infernal_legacy_darkness:0/1 dark_ones_own_luck:0/1"}
+    J5 {"hp":"38/38","slots":"1:0/4 2:0/3 3:0/3","res":"arcane_recovery:1/1"}
+    J6 {"hp":"62/62","slots":"","res":"second_wind:0/1 action_surge:0/1"}
+    J1 {"hp":"41/45","slots":"1:0/4 2:0/2","dice":{"8":2},"res":""}
+    J2 {"hp":"38/38","slots":"1:0/4 2:0/2","dice":{"8":2},"res":""}
+["Começar o descanso longo?","Pelo menos 8 horas. Volta, para quem estiver na campanha:","Todos os PV voltam ao máximo (e a Ajuda acaba).","Metade dos dados de vida gastos (no mínimo 1) voltam.","Recuperação Arcana: Ilmar 1 de 1.","espaços de magia: todos.","Desligado","Sem comida ou bebida","Com comida e bebida, o descanso longo baixa 1 nível de exaustão de quem o começa com pelo menos 1 PV. Ligue se a mesa não teve.","Descansar","Cancelar","Efeitos em jogo","0 · fora do combate","Adicionar efeito"]
+ [long rest]
+    ML + 45 ¦ Descanso longo feito. | - 2 de 4 ¦ 8 ¦ Abaixo da metade
+    J4F + Pontos de vida: 45 de 45 ¦ 45 ¦ Restam 6 de 6d8 ¦ 6 de 6 livres ¦ O mestre ajustou: 45 de 45 pontos de vida, 0 temporários. | - Pontos de vida: 8 de 45 ¦ 8 ¦ Restam 5 de 6d8 ¦ 5 de 6 livres ¦ O mestre ajustou: 8 de 45 pontos de vida, 0 temporários.
+ vitals after the long rest as M
+    J3 {"hp":"41/41","slots":"1:0/4 2:0/3 3:0/3","res":"wild_shape:0/2 natural_recovery:0/1"}
+    J4 {"hp":"45/45","slots":"","pact":"0/2","res":"infernal_legacy_hellish_rebuke:0/1 infernal_legacy_darkness:0/1 dark_ones_own_luck:0/1"}
+    J5 {"hp":"38/38","slots":"1:0/4 2:0/3 3:0/3","res":"arcane_recovery:0/1"}
+    J6 {"hp":"62/62","slots":"","res":"second_wind:0/1 action_surge:0/1"}
+    J1 {"hp":"45/45","slots":"1:0/4 2:0/2","res":""}
+    J2 {"hp":"38/38","slots":"1:0/4 2:0/2","res":""}
+Ilmar [] Tico []
+(4.9 s)

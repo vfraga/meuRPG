@@ -1,0 +1,9 @@
+Ilmar 3rd used 0
+ok 
+  time "sleeping pages catch up": first 33 ms, middle 34 ms, last 41 ms, never: none
+ [awake]
+    J3L + A pizza chegou. Voltamos já. ¦ Quero de queijo. ¦ Vocês descem a escada. ¦ Narração. A pizza chegou. Voltamos já. ¦ Bento. Quero de queijo. ¦ Narração. Vocês descem a escada. 
+    J3F + Conversa: 3 mensagens novas ¦ Abrir ¦ 3 
+    J6L + A pizza chegou. Voltamos já. ¦ Quero de queijo. ¦ Vocês descem a escada. ¦ Narração. A pizza chegou. Voltamos já. ¦ Bento. Quero de queijo. ¦ Narração. Vocês descem a escada. 
+    J6F + Conversa: 3 mensagens novas ¦ Abrir ¦ 3 
+(14.3 s)

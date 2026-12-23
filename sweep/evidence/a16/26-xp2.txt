@@ -1,0 +1,9 @@
+  time "a turn passes": first undefined ms, middle undefined ms, last undefined ms, never: none
+["GetEncounter 23 ms","GetLiveSession 8 ms","GetTurnOptions 166 ms","EndTurn 152 ms"]
+  time "Nerissa ends": first 261 ms, middle 261 ms, last 261 ms, never: MF,J1L,J1F,J2L,J2F,J3L,J3F,J4L,J4F,J5L,J5F,J6L,J6F
+one more page opened in 8281 ms (with the wait my helper adds)
+who may get XP 
+boxes []
+Grupo ["Salvia","Bento","Orla","Bardo 5","Salvia, Nerissa, Ilmar, Tico, Bento, Faísca e Orla não têm itens com cargas nem munição.","7 na mesa"]
+Grupo after a reload ["Orla","Bento","Marcar Orla","Bardo 5 · 0 XP agora","Marcar Bento","7 na mesa"]
+(28.9 s)

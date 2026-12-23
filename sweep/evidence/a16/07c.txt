@@ -1,0 +1,53 @@
+place J3 ok 
+place J4 ok 
+place J5 ok 
+place J6 ok 
+place J1 ok 
+place J2 ok 
+  Moleiro attacks J4 (Cimitarra, d20 19) ok {"encounter":{"id":"2d42d703-a552-44ab-b
+  damage rolled REFUSED invalid_argument: typed_sum must be 1 to 6 
+  damage applied REFUSED failed_precondition: the damage was not rolled yet ENCOUNTER_BLOCKED_REASON_DAMAGE_NOT_ROLLED
+  end turn by M REFUSED failed_precondition: a damage is still to roll or to apply ENCOUNTER_BLOCKED_REASON_PENDING_DAMAGE
+  end turn by M ok 
+  J1 attacks Lobo 1 (Adaga, d20 5) REFUSED invalid_argument: the roll takes 2 d20: type 2 face(s) in d20_faces 
+  end turn by J1 ok 
+  J3 casts entangle on  REFUSED invalid_argument: slot must be a spell slot of at least the spell's level 
+  end turn by J3 ok 
+  Lobo 1 attacks J4 (Mordida, d20 18) REFUSED invalid_argument: the roll takes 2 d20: type 2 face(s) in d20_faces 
+  end turn by M ok 
+  Lobo 3 attacks J4 (Mordida, d20 18) REFUSED failed_precondition: a reaction waits for its answer ENCOUNTER_BLOCKED_REASON_REACTION_PENDING
+  Bento lets pass FEATURE ok 
+  end turn by M ok 
+  end turn by J2 ok 
+  Lobo 4 attacks J4 (Mordida, d20 18) REFUSED failed_precondition: a reaction waits for its answer ENCOUNTER_BLOCKED_REASON_REACTION_PENDING
+  Bento lets pass FEATURE ok 
+  Faísca lets pass FEATURE ok 
+  end turn by M ok 
+ [Nerissa on her turn]
+    J4L + Combate · Lobos do moinho ¦ Rodada 1 ¦ Sua vez, Nerissa ¦ Em seguida: Lobo 2 ¦ Encerrar turno ¦ O que você pode fazer ¦ Ação ¦ Bônus ¦ 9,0 m ¦ Mover ¦ Ataques ¦ Magias ¦ Outras ¦ Adaga ¦ +5 para acertar · 1d4 + 2 perfurante · alcance 6 m ¦ Atacar ¦ Rajada Mística ¦ Truque · +7 para acertar · 1d10 + 4 energia · alcance 36 m ¦ Toque Arrepiante ¦ Truque · +7 para acertar · 2d8 de necrótico · alcance 36 m ¦ Golpe desarma | - Combate · Rodada 1 ¦ Vez do Moleiro ¦ Sua reação: Disponível. ¦ Reação · Disponível ¦ Se algo acontecer, você escolhe se reage. ¦ 
+    J4F + Sua vez, Nerissa ¦ Rodada 1 · Lobos do moinho · em seguida: Lobo 2 ¦ PV 31 de 38 ¦ CA 13 ¦ 3º pacto ¦ 2/2 ¦ O que você pode fazer ¦ Ação ¦ Bônus ¦ 9,0 m ¦ Mover ¦ Ataques ¦ Magias ¦ 10 ¦ Outras ¦ 8 ¦ Adaga ¦ +5 para acertar · 1d4 + 2 perfurante · alcance 6 m ¦ Atacar ¦ Rajada Mística ¦ Truque · +7 para acertar · 1d10 + 4 energia · alcance 36 m ¦ Toque Arrepiante ¦ Truque · +7 para acertar · 2d8 de necrótico · alcance | - Combate · Rodada 1 ¦ Vez do Moleiro ¦ Sua reação: Disponível. ¦ Você ¦ Ações ¦ Reação · Disponível ¦ Se algo acontecer, você escol
+    J1L + Vez da Nerissa ¦ Ataque de oportunidade (Adaga) ¦ Ataque de oportunidade (Golpe desarmado) ¦ Quando um inimigo sair do seu alcance, ataque com a reação. Só ataques corpo a corpo. ¦ Tico, coluna 7, linha 11 ¦ Bento, coluna 8, linha 11 ¦ Salvia, coluna 4, linha 11 ¦ Faísca, coluna 9, linha 11 ¦ Nerissa, coluna 5, linha 11 ¦ Ilmar, coluna 6, linha 11 ¦ 5 entradas ¦ Faísca de guarda ¦ Reação · Lobo 3 · Rodada 1 ¦ Você nã | - Vez do Tico ¦ Salvia, coluna 1, linha 1 ¦ 1 entrada
+    J1F + Vez da Nerissa ¦ Ataque de oportunidade (Adaga) ¦ Ataque de oportunidade (Golpe desarmado) ¦ Quando um inimigo sair do seu alcance, ataque com a reação. Só ataques corpo a corpo. ¦ Tico, coluna 7, linha 11 ¦ Bento, coluna 8, linha 11 ¦ Salvia, coluna 4, linha 11 ¦ Faísca, coluna 9, linha 11 ¦ Nerissa, coluna 5, linha 11 ¦ Ilmar, coluna 6, linha 11 ¦ Lobo 3 encerrou a parte dele ¦ Faísca de guarda ¦ Reação · Lobo 3 ·  | - Vez do Tico ¦ Salvia, coluna 1, linha 1 ¦ Combate iniciado: Lobos do moinho
+    ML + Vez da Nerissa ¦ Em seguida: Lobo 2 ¦ Moleiro, 65 de 65 PV ¦ Nerissa, é a vez, 31 de 38 PV ¦ Alcance da Nerissa ¦ Tico, coluna 7, linha 11 ¦ Bento, coluna 8, linha 11 ¦ Salvia, coluna 4, linha 11 ¦ Faísca, coluna 9, linha 11 ¦ Nerissa, coluna 5, linha 11 ¦ Ilmar, coluna 6, linha 11 ¦ Bruxo 5 · o jogador joga na tela dele ¦ 31 de 38 ¦ 13 ¦ Bônus ¦ Esperando Nerissa. Se o jogador não estiver, jogue este turno por ele.  | - Vez do Moleiro ¦ Em seguida: Bento ¦ Esperando a reação de Nerissa · passa sozinho em 12 s ¦ Moleiro, é a vez, 65 de 65 PV ¦ Neris
+    MF + Rodada 1 · Lobos do moinho · em seguida: Lobo 2 ¦ Vez da Nerissa ¦ Bruxo 5 · o jogador joga na tela dele ¦ 31 de 38 ¦ 13 ¦ 9,0 m ¦ Bônus ¦ Esperando Nerissa. Se o jogador não estiver, jogue este turno por ele. ¦ Agir por Nerissa ¦ Esperando Nerissa | - Rodada 1 · Lobos do moinho · em seguida: Bento ¦ 1 ¦ M ¦ Vez do Moleiro ¦ ND 2 ¦ Mais ações ¦ 65 de 65 ¦ 15 ¦ 9,0 m · 6 quadrados 
+  end turn by J4 ok 
+  Bento lets pass FEATURE ok 
+  Faísca lets pass FEATURE ok 
+  end turn by M ok 
+ order as M round 1 ENCOUNTER_STATUS_ACTIVE
+    Tico(22) 44/44 ; Moleiro(20) 65/65 ; Bento(17) 38/38 ; Salvia(15) 31/31 ; Lobo 1(15) 11/11 ; Lobo 3(11) 11/11 ; Faísca(11) 38/38 ; Lobo 4(10) 11/11 ; Nerissa(6) 31/38 ; Lobo 2(4) 11/11 ; >Ilmar(3) 32/32 
+ vitals before Ilmar as M
+    J3 {"hp":"31/31","slots":"1:0/4 2:0/3","res":"wild_shape:0/2 natural_recovery:0/1"}
+    J4 {"hp":"31/38","slots":"","pact":"0/2","res":"infernal_legacy_hellish_rebuke:0/1 infernal_legacy_darkness:0/1"}
+    J5 {"hp":"32/32","slots":"1:0/4 2:0/3 3:0/2","res":"arcane_recovery:0/1"}
+    J6 {"hp":"44/44","slots":"","res":"second_wind:0/1 action_surge:0/1"}
+    J1 {"hp":"38/38","slots":"1:0/4 2:0/2","res":""}
+    J2 {"hp":"38/38","slots":"1:0/4 2:0/2","res":""}
+ [Ilmar is on turn]
+    J4L + Combate · Rodada 1 ¦ Vez do Ilmar ¦ Sua reação: Disponível. ¦ Ataque de oportunidade (Adaga) ¦ Ataque de oportunidade (Golpe desarmado) ¦ Quando um inimigo sair do seu alcance, ataque com a reação. Só ataques corpo a corpo. ¦ Reação · Disponível ¦ Se | - Combate · Lobos do moinho ¦ Rodada 1 ¦ Sua vez, Nerissa ¦ Em seguida: Lobo 2 ¦ Encerrar turno ¦ O que você pode fazer ¦ Ação ¦ Bôn
+    J4F + Combate · Rodada 1 ¦ Vez do Ilmar ¦ Sua reação: Disponível. ¦ Ataque de oportunidade (Adaga) ¦ Ataque de oportunidade (Golpe desarmado) ¦ Quando um inimigo sair do seu alcance, ataque com a reação. Só ataques corpo a corpo. ¦ Você ¦ Ações ¦ Reação ·  | - Sua vez, Nerissa ¦ Rodada 1 · Lobos do moinho · em seguida: Lobo 2 ¦ PV 31 de 38 ¦ CA 13 ¦ 3º pacto ¦ 2/2 ¦ O que você pode fazer 
+    J5L + Combate · Lobos do moinho ¦ Rodada 1 ¦ Sua vez, Ilmar ¦ Em seguida: Tico ¦ Encerrar turno ¦ O que você pode fazer ¦ Ação ¦ Bônus ¦ Reação ¦ 9,0 m ¦ Mover ¦ Ataques ¦ Magias ¦ Outras ¦ Adaga ¦ +5 para acertar · 1d4 + 2 perfurante · alcance 6 m ¦ Ataca | - Combate · Rodada 1 ¦ Vez do Moleiro ¦ Esperando a reação de Nerissa. O turno continua quando responder. ¦ Sua reação: Disponível. 
+    J5F + Sua vez, Ilmar ¦ Rodada 1 · Lobos do moinho · em seguida: Tico ¦ PV 32 de 32 ¦ CA 12 ¦ 4/4 ¦ 3/3 ¦ 2/2 ¦ O que você pode fazer ¦ Ação ¦ Bônus ¦ Reação ¦ 9,0 m ¦ Mover ¦ Ataques ¦ Magias ¦ 10 ¦ Outras ¦ 8 ¦ Adaga ¦ +5 para acertar · 1d4 + 2 perfurante | - Combate · Rodada 1 ¦ Vez do Moleiro ¦ Esperando a reação de Nerissa. O turno continua quando responder. ¦ Sua reação: Disponível. 
+    ML + Vez do Ilmar ¦ Em seguida: Tico ¦ Nerissa, 31 de 38 PV ¦ Ilmar, é a vez, 32 de 32 PV ¦ Alcance do Ilmar ¦ Mago 5 · o jogador joga na tela dele ¦ 32 de 32 ¦ 12 ¦ Esperando Ilmar. Se o jogador não estiver, jogue este turno por ele. ¦ Agir por Ilmar | - Vez da Nerissa ¦ Em seguida: Lobo 2 ¦ Nerissa, é a vez, 31 de 38 PV ¦ Ilmar, 32 de 32 PV ¦ Alcance da Nerissa ¦ Bruxo 5 · o jogado
+    MF + Rodada 1 · Lobos do moinho · em seguida: Tico ¦ I ¦ Vez do Ilmar ¦ Mago 5 · o jogador joga na tela dele ¦ 32 de 32 ¦ 12 ¦ Esperando Ilmar. Se o jogador não estiver, jogue este turno por ele. ¦ Agir por Ilmar ¦ Esperando Ilmar | - Rodada 1 · Lobos do moinho · em seguida: Lobo 2 ¦ N ¦ Vez da Nerissa ¦ Bruxo 5 · o jogador joga na tela dele ¦ 31 de 38 ¦ 13 ¦ Esp
+(49.6 s)

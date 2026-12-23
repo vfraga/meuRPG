@@ -1,0 +1,11 @@
+fit the wolf's turn {"wide":0,"small":[],"cut":[]}
+5 ¦ Ao vivo ¦ Dados ¦ Rodada 1 · Lobo solitário · em seguida: Tico ¦ Turno ¦ Ordem ¦ 8 ¦ L ¦ Vez do Lobo ¦ ND 1/4 ¦ Mais ações ¦ Pontos de vida ¦ 11 de 11 ¦ CA ¦ 13 ¦ Deslocamento ¦ 12,0 m ¦ Ação ¦ Disponível ¦ Ação bônus ¦ Reação ¦ Movimento ¦ Restam 12,0 m ¦ Sem mapa: só o número ¦ Gastar, em passos de 1,5 m ¦ 1,5 m ¦ Gastar movimento ¦ Ataque ¦ Mordida +4 ¦ Alvo ¦ Salvia ¦ Como rolar o d20 ¦ Normal ¦ Vantagem ¦ Desvantagem ¦ Rolar ataque ¦ Digitar o resultado ¦ Agarrões ¦ Agarrar ou empurrar por um NPC ¦ Cobertura dos alvos ¦ Sem mapa, a cobertura é a que você marca. Que
+Abrir o menu | Dados | Sessão | Mais ações de Lobo | Menos 1,5 m [off] | Mais 1,5 m | Gastar movimento | casino Rolar ataque | Digitar o resultado | Agarrar ou empurrar por um NPC | Mudar a cobertura de Salvia | Mudar a cobertura de Orla | Mudar a cobertura de Ilmar | Mudar a cobertura de Bento | Mudar a cobertura de Nerissa | Mudar a cobertura de Tico | Mudar a cobertura de Faísca | more_horiz Mais 2 painéis expand_more | flag Encerrar combate | skip_next Próximo turno | Combate | Grupo | Conversa
+ order as J5 round 1 ENCOUNTER_STATUS_ACTIVE
+    Salvia(23) ?/? ; Orla(21) ?/? ; Ilmar(19) ?/? ; Bento(15) ?/? ; Nerissa(10) ?/? ; Tico(6) ?/? ; Faísca(6) ?/? 
+CANNOT /Revelar/ Abrir o menu | Dados | Sessão | Mais ações de Lobo | Menos 1,5 m [off] | Mais 1,5 m | Gastar movimento | casino Rolar ataque | Digitar o resultado | Agarrar ou empurrar por um NPC | Mudar a cobertura de Salvia | Mudar a cobertura de Orla | Mudar a cobertura de Ilmar | Mudar a cobertura de Bento | Mu
+CANNOT /^(\w+ )?Atacar/ Abrir o menu | Dados | Sessão | Mais ações de Lobo | Menos 1,5 m [off] | Mais 1,5 m | Gastar movimento | casino Rolar ataque | Digitar o resultado | Agarrar ou empurrar por um NPC | Mudar a cobertura de Salvia | Mudar a cobertura de Orla | Mudar a cobertura de Ilmar | Mudar a cobertura de Bento | Mu
+sheet 
+fit attack sheet {"wide":0,"small":[],"cut":[]}
+taps 0
+(15.1 s)

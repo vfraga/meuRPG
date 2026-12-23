@@ -1,0 +1,15 @@
+ [J5 answered on the phone]
+    J5L + Esperando o mestre. O resultado do grupo aparece quando ele encerrar o teste de Percepção. ¦ Abrir a folha ¦ 10 ¦ 11 ¦ 1d20 (10) + 1 ¦ Seu total: 11. 1d20 (10) + 1. ¦ Esperando o mestre. O resultado do grupo aparece quando ele encerrar o teste. ¦ Fechar a folha | - Teste em grupo. O mestre pediu um teste de Percepção de todo o grupo. ¦ Rolar o teste ¦ 1 ¦ O mestre pediu um teste de Percepção d
+    J5F + Esperando o mestre. O resultado do grupo aparece quando ele encerrar o teste de Percepção. ¦ Abrir a folha ¦ Som dos dados ¦ 10 ¦ 11 ¦ 1d20 (10) + 1 ¦ Seu total: 11. 1d20 (10) + 1. ¦ Esperando o mestre. O resultado do grupo aparece quando ele encerrar o teste. ¦ Fechar a folha | - Teste em grupo. O mestre pediu um teste de Percepção de todo o grupo. ¦ Rolar o teste ¦ 1 ¦ O mestre pediu um teste de Percepção d
+ [J6 tapped on both]
+    J6L + Esperando o mestre. O resultado do grupo aparece quando ele encerrar o teste de Percepção. ¦ Abrir a folha ¦ Som dos dados ¦ 14 ¦ 18 ¦ 1d20 (14) + 4 ¦ Seu total: 18. 1d20 (14) + 4. ¦ Esperando o mestre. O resultado do grupo aparece quando ele encerrar o teste. ¦ Fechar a folha | - Teste em grupo. O mestre pediu um teste de Percepção de todo o grupo. ¦ Rolar o teste ¦ 1 ¦ O mestre pediu um teste de Percepção d
+    J6F + Esperando o mestre. O resultado do grupo aparece quando ele encerrar o teste de Percepção. ¦ Abrir a folha ¦ Você já rolou esse teste. ¦ 14 ¦ 18 ¦ 1d20 (14) + 4 ¦ Seu total: 18. 1d20 (14) + 4. ¦ Esperando o mestre. O resultado do grupo aparece quando ele encerrar o teste. ¦ Fechar a folha | - Teste em grupo. O mestre pediu um teste de Percepção de todo o grupo. ¦ Rolar o teste ¦ 1 ¦ O mestre pediu um teste de Percepção d
+    ML + 2 de 6 responderam. O grupo passa se ao menos metade dos convocados passar. ¦ Percepção +4 ¦ 18 Passou ¦ Percepção +1 ¦ 11 Falhou ¦ Veredito do grupo (só o mestre): 1 de 6 passaram; precisa de 3. O grupo falhou. Os jogadores veem passou ou falhou só se você mostrar a CD. | - 0 de 6 responderam. O grupo passa se ao menos metade dos convocados passar. ¦ Rolar por Tico ¦ Rolar por Ilmar ¦ Veredito do grupo
+    MF + 2 de 6 responderam. O grupo passa se ao menos metade dos convocados passar. ¦ Percepção +4 ¦ 18 Passou ¦ Percepção +1 ¦ 11 Falhou ¦ Veredito do grupo (só o mestre): 1 de 6 passaram; precisa de 3. O grupo falhou. Os jogadores veem passou ou falhou só se você mostrar a CD. | - 0 de 6 responderam. O grupo passa se ao menos metade dos convocados passar. ¦ Rolar por Tico ¦ Rolar por Ilmar ¦ Veredito do grupo
+J1 ok 
+J2 ok 
+J3 ok 
+J4 ok 
+  time "group check closed": first 174 ms, middle 211 ms, last 284 ms, never: ML,MF
+members [["Nerissa",12],["Bento",12],["Salvia",16],["Tico",18],["Faísca",12],["Ilmar",11]]
+(15.8 s)

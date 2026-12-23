@@ -1,0 +1,33 @@
+  end turn by J6 ok 
+  end turn by M ok 
+  end turn by M ok 
+[]
+  J4 casts hold-person on Esqueleto 1 REFUSED invalid_argument: spell_key is not one of the caster's spells 
+  J4 casts eldritch-blast on Esqueleto 1,Esqueleto 2 REFUSED invalid_argument: this cantrip is an attack roll: use RollAttack 
+  undo REFUSED invalid_argument: expected_event_id must be a UUID 
+undo false
+  end turn by J4 ok 
+  end turn by J3 ok 
+  end turn by M ok 
+  end turn by J5 ok 
+J5 sees ["Tico","Esqueleto 1","Esqueleto 2","Nerissa","Salvia","Esqueleto 3","Ilmar"]
+ [hidden creature on turn]
+J5 laptop says ["Combate · Rodada 1","Vez do mestre","Avisar na minha vez (som e vibração)"] phone ["Combate · Rodada 1","Vez do mestre","Avisar na minha vez (som e vibração)"]
+reveal ok 
+ [revealed]
+    J5L + C ¦ Vez do Carniçal ¦ 8 ¦ Carniçal ¦ Vez | - M ¦ Vez do mestre
+    J5F + C ¦ Vez do Carniçal ¦ Vez ¦ Carniçal | - M ¦ Vez do mestre
+claws by hand REFUSED invalid_argument: a player's character keeps its hit points in its vitals: use AdjustCharacterVitals 
+ [Nerissa at 0]
+    J4L + C ¦ Vez do Carniçal ¦ Nerissa está caída. Na sua vez, role o teste contra a morte. ¦ Você, caída · 0 de 38 PV ¦ 8 ¦ Carniçal ¦ Vez ¦ Pontos de vida: 0 de 38 ¦ 0 ¦ Inconsciente ¦ Testes contra a morte: 0 sucessos, 0 falhas ¦ Você rola o teste contra a morte no  | - M ¦ Vez do mestre ¦ Sua reação: Disponível. ¦ Você · 13 de 38 PV ¦ Reação · Disponível ¦ Se algo acontecer, você escolhe se reage.
+    J4F + Pontos de vida: 0 de 38 ¦ Inconsciente ¦ Testes contra a morte: 0 sucessos, 0 falhas ¦ Você rola o teste contra a morte no começo da sua vez. ¦ O mestre ajustou: 0 de 38 pontos de vida, 0 temporários. | - Pontos de vida: 13 de 38 ¦ O mestre ajustou: 13 de 38 pontos de vida, 0 temporários.
+    ML + Caída · inic. 16 ¦ 0/38 ¦ Nerissa, Caída, 0 de 38 PV ¦ Inic. 2 · CA 12 ¦ Carniçal, é a vez, 22 de 22 PV | - Inic. 16 · Bruxo 5 · CA 13 ¦ 13/38 ¦ Nerissa, 13 de 38 PV ¦ Escondido · inic. 2 ¦ Carniçal, é a vez, Escondido, 22 de 22 PV
+    J3L + C ¦ Vez do Carniçal ¦ Caída ¦ 8 ¦ Carniçal ¦ Vez | - M ¦ Vez do mestre
+    J3F + C ¦ Vez do Carniçal ¦ Caída ¦ Vez ¦ Carniçal | - M ¦ Vez do mestre
+conditions at 0 [] as J3 []
+two join REFUSED invalid_argument: a player's character joins only before the combat begins, and once 
+ [they join]
+    J1L + C ¦ Vez do Carniçal ¦ Caída ¦ 8 ¦ Carniçal ¦ Vez | - M ¦ Vez do mestre
+ order as M round 1 ENCOUNTER_STATUS_ACTIVE
+    Tico(22) 44/44 ; Esqueleto 1(21) 4/13 ; Esqueleto 2(20) 13/13 ; Nerissa(16) 0/38 ; Salvia(12) 31/31 ; Esqueleto 3(12) 13/13 ; Ilmar(8) 32/32 ; >Carniçal(2) 22/22 
+(18.5 s)

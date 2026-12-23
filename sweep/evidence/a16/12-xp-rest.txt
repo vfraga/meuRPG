@@ -1,0 +1,8 @@
+phone offers true
+ [XP given on both devices]
+    ML + 650 XP dados: 108 para cada. 2 XP se perderam na divisão. ¦ 0 + 108 = 108 XP ¦ 108 de 6.500 XP ¦ 108 de 14.000 XP ¦ Para desfazer este XP, use "Experiência" na página da campanha. ¦ Ver Experiência da campanha | - Por inimigos derrotados. Marque quem recebe: por padrão, quem lutou e está vivo. ¦ Moleiro · ND 2 · 450 XP cada ¦ Lobo 1 a 4 · ND 
+    MF + 650 XP dados: 108 para cada. 2 XP se perderam na divisão. ¦ Recebeu 108 XP ¦ 108 de 6.500 XP ¦ 108 de 14.000 XP ¦ Para desfazer este XP, use "Experiência" na página da campanha. ¦ Ver Experiência da campanha | - Por inimigos derrotados. Marque quem recebe: por padrão, quem lutou e está vivo. ¦ Moleiro · ND 2 · 450 XP cada ¦ Lobo 1 a 4 · ND 
+awards 1 {"id":"ID","mode":"XP_AWARD_MODE_ENEMIES","reason":"Combate: Lobos do moinho","givenByUserId":"ID","createdAt":"2026-12-23T03:46:53.373308Z","encounterId":"ID","encounterName":"Lobos do moinho","tot
+session menu ["content_copy\nCopiar link da sessão","flag\nEncerrar sessão…"]
+Sair | tv expand_more Tela da mesa | Iniciar combate | Dados | Sessão | star Dar XP | Ajustar Salvia | Mais ações de Salvia | Ajustar Nerissa | Mais ações de Nerissa | Ajustar Ilmar | Mais ações de Ilmar | Ajustar Tico | Mais ações de Tico | Ajustar Bento | Mais ações de Bento | Ajustar Faísca | Mais ações de Faísca | wb_twilight Amanhecer [off] | schedule Descanso curto | bedtime Descanso longo | add Adicionar efeito | battery_alert Exaustão | 1 min, passar 1 minuto | 10 min, passar 10 minutos | Passar 1 hora | Passar 8 horas | Outro tempo | Conjurar como NPC | Ouvir a narração | Todos group | image Imagem da galeria | Enviar
+(4.9 s)

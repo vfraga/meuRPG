@@ -1,0 +1,1 @@
+const p = d.M.F; out((await btns(p)).slice(0, 700)); out(await p.getByRole('button', { name: /Rolar por Faísca/ }).evaluateAll((e) => e.map((i) => i.outerHTML.slice(0, 300)))); await p.getByRole('button', { name: /Rolar por Faísca/ }).click({ timeout: 1500 }).catch((x) => out(x.message.slice(0, 900))); await U.shot(p, 'a16-mestre-celular-rolar-por');

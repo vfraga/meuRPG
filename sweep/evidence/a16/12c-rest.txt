@@ -1,0 +1,6 @@
+["Começar o descanso curto?","Pelo menos 1 hora. Volta, para quem estiver na campanha:","Os jogadores podem gastar dados de vida para curar.","Descansar","Cancelar","Efeitos em jogo","0 · fora do combate","Adicionar efeito"]
+ [short rest]
+    ML + Descanso curto feito. 
+J1 phone Anotações | Abrir o menu | Dados | search Procurar armadilhas | casino Rolagens da mesa expand_more | Cena | Ficha | Conversa
+J5 laptop Anotações | Sair | Dados | Ilmar (você), visível | Reduzir [off] | Ampliar | Ajustar à tela [off] | Tela cheia | search Procurar armadilhas | open_with Mover Ilmar | casino Rolagens da mesa expand_more | Ouvir a narração | lock_open Só o mestre lê | send Enviar
+(1.6 s)

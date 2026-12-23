@@ -1,0 +1,20 @@
+save 20 ok 
+ [natural 20]
+    J4L + Combate · Ossos na escada ¦ Rodada 3 ¦ Sua vez, Nerissa ¦ Em seguida: Salvia ¦ Encerrar turno ¦ Você · 1 de 38 PV ¦ O que você pode fazer ¦ Ação ¦ Bônus ¦ Reação ¦ 9,0 m ¦ Movimento ¦ Sem mapa, você diz quanto andou. O mestre decide se o caminho está livre. ¦ Gastar movimento ¦ Ataques ¦ Magias ¦ 10 | - Nerissa está caída ¦ É a sua vez, mas com 0 de 38 pontos de vida você não age. Role o teste contra a morte. ¦ Você, caída · 0 de 3
+    J4F + Pontos de vida: 1 de 38 ¦ 1 ¦ O mestre ajustou: 1 de 38 pontos de vida, 0 temporários. | - Pontos de vida: 0 de 38 ¦ Inconsciente ¦ Testes contra a morte: 0 sucessos, 1 falha ¦ Você rola o teste contra a morte no começo d
+    ML + Inic. 16 · Bruxo 5 · CA 13 ¦ 1/38 ¦ Nerissa, é a vez, 1 de 38 PV ¦ Bruxo 5 · o jogador joga na tela dele ¦ Pontos de vida ¦ 1 de 38 ¦ CA ¦ 13 ¦ Deslocamento ¦ 9,0 m ¦ Ação ¦ Bônus ¦ Reação ¦ Esperando Nerissa. Se o jogador não estiver, jogue este turno por ele. ¦ Agir por Nerissa ¦ Movimento ¦ Sem m | - Falta o teste contra a morte ¦ Caída · inic. 16 ¦ 0/38 ¦ Nerissa, é a vez, Caída, 0 de 38 PV ¦ 1 ¦ Nerissa está caída: teste contr
+    MF + Vez da Nerissa ¦ Bruxo 5 · o jogador joga na tela dele ¦ Pontos de vida ¦ 1 de 38 ¦ CA ¦ 13 ¦ Deslocamento ¦ 9,0 m ¦ Ação ¦ Bônus ¦ Reação ¦ Esperando Nerissa. Se o jogador não estiver, jogue este turno por ele. ¦ Agir por Nerissa ¦ Movimento ¦ Sem mapa: só o número ¦ Gastar, em passos de 1,5 m ¦ 1, | - 1 ¦ Nerissa está caída: teste contra a morte ¦ Bruxo 5 · 0 de 38 PV ¦ Sucessos ¦ 0 de 3 ¦ Falhas ¦ 1 de 3 ¦ 1d20 sem modificador: 
+conditions []
+move {"economy":{"action":{"available":true},"bonusAction":{"available":true},"reaction":{"available":true},"movement":{"speedFt":30,"leftFt":30,"speedDft":300,"leftDft":300},"attacksPerAction":1,"attacksLeft":1},"attacks":[{"attack":{"key":"equipment:dagger","name
+Carniçal ok 
+Esqueleto 2 ok 
+Esqueleto 3 ok 
+Esqueleto 1 ok 
+T44 E10 E20 N1 S31 E30 I32 C0 | r3 turn Nerissa | Ilmar 3rd used 0
+no confirm 0
+fight ENCOUNTER_STATUS_ACTIVE
+Sair | tv expand_more Tela da mesa | Dados | Sessão | Cancelar | Encerrar combate | Adicionar combatente | Recolher a ordem de iniciativa | T Tico Inic. 22 · Guerreiro 5 · CA 17 44/44 expand_more | close Esqueleto 1 Derrotado · inic. 21 0/13 expand_more | close Esqueleto 2 Derrotado · inic. 20 0/13 expand_more | N Nerissa Vez Inic. 16 · Bruxo 5 · CA 13 1/38 expand_more | S Salvia Druida 4 · CA 14 
+ [over]
+    J1L + Derrotado ¦ 7 entradas | - E1 ¦ Muito ferido ¦ E2 ¦ Ileso ¦ Caída ¦ E3 ¦ C ¦ 6 entradas
+    ML + Encerrar o combate? ¦ Não dá para voltar ao combate. ¦ Cancelar ¦ Derrotado · inic. 21 ¦ 0/13 ¦ Esqueleto 1, Derrotado, 0 de 13 PV ¦ Derrotado · inic. 20 ¦ Esqueleto 2, Derrotado, 0 de 13 PV ¦ Derrotado ¦ Esqueleto 3, Derrotado, 0 de 13 PV ¦ Derrotado · inic. 2 ¦ 0/22 ¦ Carniçal, Derrotado, 0 de 22 PV ¦ Ninguém para mirar agora. ¦ Mortos nesta luta (4) ¦ Rodada 3 · um minuto são 10 rodadas ¦ NPC · | - Em seguida: Salvia e Esqueleto 3 ¦ Teatro da mente ¦ Próximo turno ¦ Inic. 21 · CA 13 ¦ 4/13 ¦ Esqueleto 1, 4 de 13 PV ¦ Inic. 20 
+(12.1 s)

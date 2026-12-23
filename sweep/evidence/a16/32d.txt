@@ -1,0 +1,6 @@
+control, before 15 hp, dice used {"8":6}
+control, one long rest 45 hp, dice used {"8":3}
+before 12 hp, dice used {"8":6}
+both devices at once 45 hp, dice used {}
+one device, double tap 45 hp, dice used {"8":3}
+(20.9 s)

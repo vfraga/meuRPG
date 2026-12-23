@@ -1,0 +1,13 @@
+warned ["Nenhuma sessão em andamento. Ao iniciar, a ficha dos jogadores trava.","Salvia: faltam 1 perícia e 1 idioma","Ilmar: faltam 1 idioma","Bento: faltam 2 magias preparadas e 1 idioma","Faísca: faltam 2 magias preparadas e 1 idioma","Iniciar mesmo assim?","Iniciar mesmo assim","Faltam 6.500 XP","Faltam 14.000 XP"]
+  time "the waiting pages open the session by themselves": first undefined ms, middle undefined ms, last undefined ms, never: J1L,J1F,J2L,J2F,J3L,J3F,J4L,J4F,J5L,J5F,J6L,J6F
+ [in the session]
+    ML + Sessão 1 ¦ Ao vivo ¦ desde 03:36 ¦ Tela da mesa ¦ Iniciar combate ¦ Dados ¦ Sessão ¦ Cena ¦ Mapa ¦ Grupo ¦ Mapa atual ¦ Nenhum mapa ¦ Nenhum mapa escolhido. Escolha um em | - Nenhuma sessão em andamento ¦ Quando o mestre iniciar, a sessão abre aqui. ¦ Voltar para a campanha
+    J1L + Nenhuma sessão em andamento ¦ A cripta do moinho ¦ Quando o mestre iniciar, a sessão abre aqui. ¦ Voltar para a campanha | - Sessão ¦ Abrindo a sessão...
+ vitals start as M
+    J3 {"hp":"31/31","slots":"1:0/4 2:0/3","res":"wild_shape:0/2 natural_recovery:0/1"}
+    J4 {"hp":"38/38","slots":"","pact":"0/2","res":"infernal_legacy_hellish_rebuke:0/1 infernal_legacy_darkness:0/1"}
+    J5 {"hp":"32/32","slots":"1:0/4 2:0/3 3:0/2","res":"arcane_recovery:0/1"}
+    J6 {"hp":"44/44","slots":"","res":"second_wind:0/1 action_surge:0/1"}
+    J1 {"hp":"38/38","slots":"1:0/4 2:0/2","res":""}
+    J2 {"hp":"38/38","slots":"1:0/4 2:0/2","res":""}
+(15.5 s)

@@ -1,0 +1,4 @@
+["Saiu 3 + Constituição +2 · de 38 para 43","Rolado no app: 3 no d6."]
+kept [[7,{"method":"LEVEL_UP_HIT_POINTS_METHOD_AVERAGE","value":4}],[6,{"method":"LEVEL_UP_HIT_POINTS_METHOD_AVERAGE","value":4}]]
+master reads ["9 personagens subiram de nível.","Pontos de vida","Média: 4, mais o modificador de Constituição"]
+(20.3 s)

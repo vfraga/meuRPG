@@ -1,0 +1,10 @@
+ order as M round 1 ENCOUNTER_STATUS_ACTIVE
+    >Ogro(18) 59/59 ; Salvia(8) 41/41 ; Nerissa(6) 45/45 ; Ilmar(5) 25/38 
+  Ogro attacks Ilmar (Clava grande, d20 13) ok 
+ [Ilmar is hit]
+    J5L + 2 entradas ¦ Você foi atingido ¦ Ogro · Clava grande · Rodada 1 ¦ Usar Escudo Arcano? A sua CA sobe 5 até o começo do seu próximo turno, e o ataque pode virar erro. Gasta a sua reação e um espaço de magia. ¦ Espaço de magia a gastar ¦ 1º nível ¦ 2º nível ¦ 3º nível ¦ Conjurar Escudo Arcano ¦ Deixar passar ¦ Se você não responder, passa sozinho em 29 s. | - 1 entrada
+    J5F + Ogro ataca o Ilmar com a Clava grande: acertou, falta rolar o dano ¦ Você foi atingido ¦ Ogro · Clava grande · Rodada 1 ¦ Usar Escudo Arcano? A sua CA sobe 5 até o começo do seu próximo turno, e o ataque pode virar erro. Gasta a sua reação e um espaço de magia. ¦ Espaço de magia a gastar ¦ 1º nível ¦ 2º nível ¦ 3º nível ¦ Conjurar Escudo Arcano ¦ Deixar passar ¦ Se você não responder, passa sozinh | - Combate iniciado: Último turno, sem mapa (teatro da mente)
+ [answered on the laptop]
+    J5L +  | - Você foi atingido ¦ Ogro · Clava grande · Rodada 1 ¦ Usar Escudo Arcano? A sua CA sobe 5 até o começo do seu próximo turno, e o at
+    J5F + O mestre respondeu por você: esta reação já não espera a sua resposta. ¦ Fechar | - Usar Escudo Arcano? A sua CA sobe 5 até o começo do seu próximo turno, e o ataque pode virar erro. Gasta a sua reação e um espaço 
+(8.8 s)

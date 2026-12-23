@@ -1,0 +1,28 @@
+asks first []
+  time "session started, seen on the campaign page": first 78 ms, middle 95 ms, last 95 ms, never: J1L,J1F,J2L,J2F,J3L,J3F,J4L,J4F,J5L,J5F,J6L,J6F
+ [campaign page, live]
+    ML + Estas fichas ainda têm escolhas em aberto e travam do jeito que estão: ¦ Salvia: faltam 1 perícia e 1 idioma ¦ Ilmar: faltam 1 idioma ¦ Bento: faltam 2 magias preparadas e 1 idioma ¦ Faísca: faltam 2 magias preparadas e 1 idioma ¦ Iniciar mesmo assim? ¦ Inicia | - Iniciar sessão
+ [in the session]
+    ML + Nenhuma sessão em andamento ¦ Quando o mestre iniciar, a sessão abre aqui. ¦ Voltar para a campanha | - Ao vivo ¦ Você é mestre nesta campanha. XP por inimigos derrotados. ¦ Sessão ¦ Nenhuma sessão em andamento. Ao iniciar, a ficha do
+    MF + Nenhuma sessão em andamento ¦ Quando o mestre iniciar, a sessão abre aqui. ¦ Voltar para a campanha | - Ao vivo ¦ Minhas campanhas ¦ Você é mestre nesta campanha. XP por inimigos derrotados. ¦ Sessão ¦ Nenhuma sessão em andamento. Ao 
+    J1L + Pular para o conteúdo ¦ MeuRPG ¦ Início ¦ Minhas campanhas ¦ Minha conta ¦ Sair ¦ Sessão ¦ Abrindo a sessão... ¦ © 2026 MeuRPG ¦ Termos de uso ¦ Privacidade ¦ C 
+    J1F + Pular para o conteúdo ¦ MeuRPG ¦ Nenhuma sessão em andamento ¦ A cripta do moinho ¦ Quando o mestre iniciar, a sessão abre aqui. ¦ Voltar para a campanha ¦ © 20 
+    J2L + Nenhuma sessão em andamento ¦ Quando o mestre iniciar, a sessão abre aqui. ¦ Voltar para a campanha | - Você é jogador nesta campanha. XP por inimigos derrotados. ¦ Personagens ¦ Meus personagens ¦ Faísca ¦ Engenhoqueiro 5 ¦ Rascunho 
+    J2F + Nenhuma sessão em andamento ¦ Quando o mestre iniciar, a sessão abre aqui. ¦ Voltar para a campanha | - Minhas campanhas ¦ Você é jogador nesta campanha. XP por inimigos derrotados. ¦ Personagens ¦ Meus personagens ¦ Faísca ¦ Engenhoq
+    J3L + Pular para o conteúdo ¦ MeuRPG ¦ Início ¦ Minhas campanhas ¦ Minha conta ¦ Sair ¦ Nenhuma sessão em andamento ¦ A cripta do moinho ¦ Quando o mestre iniciar, a  
+    J3F + Pular para o conteúdo ¦ MeuRPG ¦ Nenhuma sessão em andamento ¦ A cripta do moinho ¦ Quando o mestre iniciar, a sessão abre aqui. ¦ Voltar para a campanha ¦ © 20 
+    J4L + Pular para o conteúdo ¦ MeuRPG ¦ Início ¦ Minhas campanhas ¦ Minha conta ¦ Sair ¦ Nenhuma sessão em andamento ¦ A cripta do moinho ¦ Quando o mestre iniciar, a  
+    J4F + Pular para o conteúdo ¦ MeuRPG ¦ Nenhuma sessão em andamento ¦ A cripta do moinho ¦ Quando o mestre iniciar, a sessão abre aqui. ¦ Voltar para a campanha ¦ © 20 
+    J5L + Nenhuma sessão em andamento ¦ Quando o mestre iniciar, a sessão abre aqui. ¦ Voltar para a campanha | - Você é jogador nesta campanha. XP por inimigos derrotados. ¦ Personagens ¦ Meus personagens ¦ Ilmar ¦ Mago 5 ¦ Rascunho ¦ Experiên
+    J5F + Nenhuma sessão em andamento ¦ Quando o mestre iniciar, a sessão abre aqui. ¦ Voltar para a campanha | - Minhas campanhas ¦ Você é jogador nesta campanha. XP por inimigos derrotados. ¦ Personagens ¦ Meus personagens ¦ Ilmar ¦ Mago 5 ¦ 
+    J6L + Pular para o conteúdo ¦ MeuRPG ¦ Início ¦ Minhas campanhas ¦ Minha conta ¦ Sair ¦ Nenhuma sessão em andamento ¦ A cripta do moinho ¦ Quando o mestre iniciar, a  
+    J6F + Pular para o conteúdo ¦ MeuRPG ¦ Nenhuma sessão em andamento ¦ A cripta do moinho ¦ Quando o mestre iniciar, a sessão abre aqui. ¦ Voltar para a campanha ¦ © 20 
+sheets [["Salvia","CHARACTER_STATE_DRAFT"],["Nerissa","CHARACTER_STATE_DRAFT"],["Ilmar","CHARACTER_STATE_DRAFT"],["Tico","CHARACTER_STATE_DRAFT"],["Bento","CHARACTER_STATE_DRAFT"],["Faísca","CHARACTER_STATE_DRAFT"]]
+THROW Error: M Play/GetLiveSession 400 failed_precondition: the campaign has no open game session GAME_SESSION_BLOCKED_REASON_NO_OPEN_SESSION {"campaignId":"ID"}
+    at User.do (file:///home/user/meuRPG/sweep/scripts/lib.mjs:39:85)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async S.vit (file:///home/user/meuRPG/sweep/scripts/a16/table.mjs:19:50)
+    at async S.vits (file:///home/user/meuRPG/sweep/scripts/a16/table.mjs:20:47)
+    at async eval (eval at <anonymous> (file:///home/user/meuRPG/sweep/scripts/a16/table.mjs:36:246), <anonymous>:9:108)
+    at async file:///home/user/meuRPG/sweep/scripts/a16/table.mjs:36:240
+(16.0 s)

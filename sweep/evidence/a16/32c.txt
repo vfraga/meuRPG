@@ -1,0 +1,3 @@
+["Dados","Dados de vida","Gastar dados de vida","Durante a sessão, só o mestre muda esses números, fora os dados de vida que você gasta.","Qual dado","Cada dado cura o número rolado mais o seu modificador de Constituição. Você decide, depois de cada dado, se gasta outro.","Neste descanso você pode sintonizar ou encerrar um item."]
+no rest called 29 hp, dice used {"8":2} ["Rolou 7 + 2 = 9 · recuperou 9 PV","Neste descanso você pode sintonizar ou encerrar um item."]
+(18.3 s)

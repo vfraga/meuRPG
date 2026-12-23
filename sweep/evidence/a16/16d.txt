@@ -1,0 +1,19 @@
+dialog Rodada 2 ¦ Vez da Nerissa ¦ Em seguida: Salvia e Esqueleto 3 ¦ Falta o teste contra a morte ¦ Nerissa, é a vez, Caída, 0 de 38 PV ¦ Carniçal, 22 de 22 PV ¦ 2 ¦ Nerissa está caída: teste contra a morte ¦ Bruxo 5 · 0 de 38 PV ¦ Sucessos ¦ 0 de 3 ¦ Falhas ¦ 1d20 sem modificador: 10 ou mais é sucesso; 1 conta duas falhas; 20 levanta Nerissa com 1 PV. ¦ Rolar por Nerissa ¦ Digitar o resultado ¦ O turno de Nerissa só passa depois do teste. ¦ Adicionar combatentes ¦ Eles rolam a própria iniciativa e entram na ordem. A vez de agora não muda. ¦ NPCs da campanha ¦ 0 NPCs no combate · Escondido: ligado = só você vê ¦ Minion ¦ 0 ¦ Fora do combate ¦ Quem está escondido só você vê, até você revelar durante o combate. Cada NPC rola a própria iniciativa. ¦ Adicionar criatura ¦ Escolha quantos NPCs entram. ¦ Cancelar ¦ Adicionar
+death save ok 
+  end turn by J4 ok 
+  J3 casts healing-word on Nerissa ok {"encounter":{"id":"355ae7e2-2e2c-4244-8
+after the heal []
+ [healed]
+    J4L + Combate · Rodada 2 ¦ Vez de Salvia e Esqueleto 3 ¦ Turno conjunto ¦ A sua vez vem depois do Esqueleto 2. ¦ Faltam a Salvia e o Esqueleto 3 ¦ Nerissa está caída. Na sua vez, role o teste contra a morte. ¦ iniciativa 12 ¦ Ainda age ¦ 5 entradas ¦ Testes contra a morte: 0 sucessos, 1 falha ¦ Você rola o teste contra a morte no come | - Nerissa está caída ¦ É a sua vez, mas com 0 de 38 pontos de vida você não age. Role o teste contra a morte. ¦ Testes contra a mort
+    J4F + Testes contra a morte: 0 sucessos, 1 falha | - Testes contra a morte: 0 sucessos, 0 falhas
+  end turn by J3 REFUSED failed_precondition: a damage is still to roll or to apply ENCOUNTER_BLOCKED_REASON_PENDING_DAMAGE
+  end turn by M ok 
+  end turn by M ok 
+  end turn by J5 ok 
+  end turn by M ok 
+  end turn by J6 ok 
+  end turn by M ok 
+  end turn by M ok 
+Nerissa turn [] Anotações | Sair | Dados | casino Rolar teste contra a morte | Digitar o resultado | Registro do combate 6 entradas expand_more | casino Rolagens da mesa expand_more
+[]
+(17.3 s)

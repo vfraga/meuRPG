@@ -1,0 +1,8 @@
+may get XP ["check Marcar Tico","check Marcar Ilmar","check Marcar Orla","check Marcar Nerissa","check Marcar Faísca","check Marcar Bento"]
+J3 laptop 638 ms, 699 KB
+J3 phone 670 ms, 680 KB
+J3 phone slow net and processor 12608 ms, 656 KB
+  time "message 0": first 99 ms, middle 129 ms, last 155 ms, never: J2L
+  time "message 1": first 29 ms, middle 31 ms, last 95 ms, never: J2L
+  time "message 2": first 11 ms, middle 14 ms, last 61 ms, never: J2L
+(51.6 s)

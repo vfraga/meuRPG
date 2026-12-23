@@ -1,0 +1,25 @@
+  end turn by J1 ok 
+  end turn by J3 ok 
+  end turn by J2 ok 
+  end turn by J4 ok 
+  end turn by J5 ok 
+  end turn by J6 ok 
+  end turn by M ok 
+T44 M36 B38 S31 L10 L30 F38 L40 N31 L20 I32 | r3 turn Bento | Ilmar 3rd used 1
+  J1 attacks Moleiro (Adaga, d20 16) ok 
+  damage rolled ok 
+T44 M32 B38 S31 L10 L30 F38 L40 N31 L20 I32 | r3 turn Bento | Ilmar 3rd used 1
+ [Bento attacks on the laptop, his phone is off]
+    J1L + Muito ferido ¦ Ação · Usada ¦ Ação já usada ¦ 9 entradas | - Ferido ¦ +5 para acertar · 1d4 + 2 perfurante · alcance 6 m ¦ Atacar ¦ Raio de Fogo ¦ Truque · +6 para acertar · 2d10 de fogo · al
+phone Anotações | Abrir o menu | Dados | open_with Mover | Atacar com Adaga | Detalhes de Raio de Fogo | Atacar com Raio de Fogo | Atacar com Golpe desarmado | Agarrar: escolher o alvo | Empurrar: escolher o alvo | back_hand Sacar ou guardar CA 13 expand_less | Guardar grátis Adaga | Ver mapa | Abrir o re
+ [he taps Atacar on the phone without network]
+    J1F + Escolhendo o alvo ¦ Escolha o alvo · Adaga ¦ Toque num inimigo com anel. ¦ Escolher na lista ¦ Cancelar ¦ Confirmar | - Encerrar turno
+  undo ok 
+T44 M36 B38 S31 L10 L30 F38 L40 N31 L20 I32 | r3 turn Bento | Ilmar 3rd used 1
+  undo ok 
+T44 M36 B38 S31 L10 L30 F38 L40 N31 L20 I32 | r3 turn Bento | Ilmar 3rd used 1
+ [two undos]
+    J1L + Ferido ¦ +5 para acertar · 1d4 + 2 perfurante · alcance 6 m ¦ Atacar ¦ Raio de Fogo ¦ Truque · +6 para acertar · 2d10 de fogo · alcance 36 m ¦ Golpe desarmado ¦ +2 para acertar · 0 de concussão · corp | - Muito ferido ¦ Ação · Usada ¦ Ação já usada ¦ 9 entradas
+ [phone back]
+phone buttons Anotações | Abrir o menu | Dados | open_with Mover | Detalhes de Raio de Fogo | Atacar com Raio de Fogo | Atacar com Golpe desarmado | Agarrar: escolher o alvo | Empurrar: escolher o alvo | back_hand Sacar ou guardar CA 13 expand_less | Guardar grátis Adaga | Ver mapa | Escolher Tico como alvo | Escolher Moleiro como alvo | Escolher Salvia como alvo | Escolher Faísca como alvo | Escolher Nerissa como alvo | Escolher Ilmar como alvo | Abrir o registro do combate | checklist Escolher na lista | close Cancelar | check Confirmar [off] | casino Rolagens da mesa expand_more | Cena | Ficha | Conversa
+(36.1 s)

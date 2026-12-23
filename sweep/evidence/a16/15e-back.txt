@@ -1,0 +1,14 @@
+ [server back]
+    J6L +  | - Reconectando… Última atualização às 03:49. Não dá para rolar sem conexão.
+    J6F +  | - Reconectando… Não dá para rolar sem conexão.
+    J1L +  | - Reconectando… Última atualização às 03:49. Não dá para rolar sem conexão. ¦ Reconectando. As mensagens que chegaram enquanto isso 
+    J1F +  | - Reconectando… Não dá para rolar sem conexão.
+    ML +  | - Reconectando… Última atualização às 03:49. Não dá para rolar sem conexão.
+    MF +  | - Reconectando… Não dá para rolar sem conexão.
+    J5L +  | - Reconectando… Última atualização às 03:49. Não dá para rolar sem conexão.
+    J5F +  | - Reconectando… Não dá para rolar sem conexão.
+before {"st":"T44 E113 E213 N13 S31 E313 I32 C22 | r1 turn Tico | Ilmar 3rd used 0","pend":1,"talk":10}
+now    {"st":"T44 E113 E213 N13 S31 E313 I32 C22 | r1 turn Tico | Ilmar 3rd used 0","pend":1,"talk":10}
+half a line Eu ouço ossos rangendo lá em
+J6 phone Fechar | casino Rolar 1d6 no app | Digitar o resultado
+(5.9 s)

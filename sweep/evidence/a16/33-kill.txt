@@ -1,0 +1,4 @@
+before 6 rev 10
+after the kill 6 rev 10 ["Subir para o nível 7","Confira antes de confirmar. Depois, só o mestre muda a ficha.","Confirmar o nível 7"]
+tapped again 7 rev 11 ["Tico subiu para o nível 7. O mestre foi avisado."]
+(16.2 s)

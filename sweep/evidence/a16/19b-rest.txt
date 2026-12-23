@@ -1,0 +1,11 @@
+mage armor ok {"cast":{"id":"ID","spellKey":"spell:mage-armor","spellNamePt":"Armadura Arcana","cast
+longstrider REFUSED failed_precondition: a target is beyond the spell's reach CASTING_BLOCKED_REASON_TARGET_OUT_OF_REACH
+undefined: undefined
+["Começar o descanso longo?","Pelo menos 8 horas. Volta, para quem estiver na campanha:","Já houve um descanso longo nesta sessão. O SRD permite um a cada 24 horas de jogo: você decide.","Todos os PV voltam ao máximo (e a Ajuda acaba).","Metade dos dados de vida gastos (no mínimo 1) voltam.","espaços de magia: todos.","Desligado","Sem comida ou bebida","Com comida e bebida, o descanso longo baixa 1 nível de exaustão de quem o começa com pelo menos 1 PV. Ligue se a mesa não teve."]
+ [second long rest]
+    ML + O que foi conjurado nesta sessão · 1 | - CA 15 (efeito) ¦ 3 de 4 ¦ Nada foi conjurado nesta sessão ainda.
+    J5L + 12 ¦ 4 livres de 4 ¦ O que foi conjurado ¦ Ilmar conjurou Armadura Arcana em Ilmar (terminou no descanso.). | - 15 ¦ Seus efeitos ¦ Armadura Arcana ¦ por 8 horas · 8 h restantes ¦ CA base 13 + Destreza, sem armadura ¦ 3 livres de 4 ¦ Nada foi
+    J5F + 12 ¦ 4 livres de 4 ¦ O que foi conjurado ¦ Ilmar conjurou Armadura Arcana em Ilmar (terminou no descanso.). | - 15 ¦ Seus efeitos ¦ Armadura Arcana ¦ por 8 horas · 8 h restantes ¦ CA base 13 + Destreza, sem armadura ¦ 3 livres de 4 ¦ Nada foi
+undefined: undefined
+master reads ["Efeitos em jogo"]
+(2.6 s)

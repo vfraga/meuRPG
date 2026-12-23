@@ -1,0 +1,10 @@
+typed 11 Abrir o menu | Confirmar [off] | Rolar no app | Voltar | Próximo [off] []
+-- J6 summary Ao vivo ¦ Voltar para a ficha ¦ Subir para o nível 6 ¦ Tico · Guerreiro 5 → Guerreiro 6 ¦ Classe ¦ (feito) ¦ Habilidades ¦ Vida ¦ 4 ¦ Resumo ¦ Passo 4 de 4 · Resumo ¦ O que muda ¦ Confira antes de confirmar. Depois, só o mestre muda a ficha. ¦ Nível ¦ Guerreiro 5 ¦ → ¦ Guerreiro 6 ¦ Constituição ¦ Modificador +2 → +3 ¦ 14 ¦ 16 ¦ Pontos de vida ¦ Rolado 10 + Constituição +3 ¦ 44 ¦ 62 ¦ Dados de vida ¦ 5d10 ¦ 6d10 ¦ Teste de resistência de Constituição ¦ +5 ¦ +6 ¦ O resto da ficha não muda e continua travado. ¦ Voltar ¦ Confirmar o nível 6
+   buttons Abrir o menu | Voltar | Confirmar o nível 6
+THROW locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for getByText('Mãos Flamejantes', { exact: true }).first()
+
+    at eval (<anonymous>:5:66)
+    at async file:///home/user/meuRPG/sweep/scripts/a16/table.mjs:37:240
+(9.3 s)

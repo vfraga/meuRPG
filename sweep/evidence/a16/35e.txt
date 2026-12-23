@@ -1,0 +1,6 @@
+now free
+747 ms <div _ngcontent-ng-c2432240817="" aria-hidden="true" class="veil"></div>
+10404 ms free
+["Role ou aplique o dano do ataque anterior antes de rolar outro.","4d4 (4, 4, 4, 2) + 2 = 16 de dano perfurante","Aplicar 16 de dano","Não aplicar","Aplicar outro valor","Falta aplicar 16 de dano","Dano: 4, 4, 4, 2. 4 + 4 + 4 + 2 + 2 = 16 perfurante."]
+Abrir o menu | Dados | Sessão | Mais ações de Lobo | Menos 1,5 m [off] | Mais 1,5 m | Gastar movimento | casino Rolar ataque [off] | Digitar o resultado | Aplicar 16 de dano | Não aplicar | Aplicar outro valor | Agarrar ou empurrar por um NPC | Mudar a cobertura de Salvia | Mudar a cobertura de Orla | Mudar a cobertura de Ilmar | Mudar a cobertura de Bento | Mudar a cobertura de Nerissa | Mudar a 
+(10.5 s)

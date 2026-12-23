@@ -1,0 +1,17 @@
+T44 M41 B38 S31 L10 L30 F38 L40 N31 L20 I20 | r2 turn Tico | Ilmar 3rd used 1
+step in REFUSED failed_precondition: that is beyond your movement ENCOUNTER_BLOCKED_REASON_TOO_FAR
+  J6 attacks Moleiro (Espada curta, d20 17) REFUSED failed_precondition: the target is beyond the attack's range ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH
+  J6 attacks Moleiro (Espada curta, d20 12) REFUSED failed_precondition: the target is beyond the attack's range ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH
+T44 M41 B38 S31 L10 L30 F38 L40 N31 L20 I20 | r2 turn Tico | Ilmar 3rd used 1
+  undo REFUSED invalid_argument: expected_event_id must be a UUID 
+ [undone]
+ vitals undone as M
+    J3 {"hp":"31/31","slots":"1:0/4 2:0/3","res":"wild_shape:0/2 natural_recovery:0/1"}
+    J4 {"hp":"31/38","slots":"","pact":"0/2","res":"infernal_legacy_hellish_rebuke:0/1 infernal_legacy_darkness:0/1"}
+    J5 {"hp":"20/32","slots":"1:0/4 2:0/3 3:1/2","res":"arcane_recovery:0/1"}
+    J6 {"hp":"44/44","slots":"","res":"second_wind:0/1 action_surge:0/1"}
+    J1 {"hp":"38/38","slots":"1:0/4 2:0/2","res":""}
+    J2 {"hp":"38/38","slots":"1:0/4 2:0/2","res":""}
+  J5 casts fireball on Moleiro,Lobo 1,Lobo 2,Lobo 3,Lobo 4 REFUSED failed_precondition: it is not this combatant's turn ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN
+T44 M41 B38 S31 L10 L30 F38 L40 N31 L20 I20 | r2 turn Tico | Ilmar 3rd used 1
+(6.5 s)

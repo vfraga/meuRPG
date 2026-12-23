@@ -1,0 +1,7 @@
+ [rolled after the crash]
+    J6L + Muito ferido | - Falta rolar o dano do seu ataque. Role para poder encerrar o turno. ¦ Rolar o dano
+    J6F + Muito ferido ¦ Tico ataca o Esqueleto 1 com a Espada curta: acertou, 9 de dano ¦ Som dos dados ¦ 9 ¦ 1d6 (6) + 3 = 9 de dano perfurante ¦ Esqueleto 1: muito ferido ¦ Sua ação foi usada. ¦ Voltar à sua vez | - Falta rolar o dano do seu ataque. Role para poder encerrar o turno. ¦ Rolar o dano ¦ Tico ataca o Esqueleto 1 com a Espada curta: 
+    ML + 4/13 ¦ Esqueleto 1, 4 de 13 PV ¦ Guerreiro 5 · o jogador joga na tela dele ¦ Bônus ¦ Esperando Tico. Se o jogador não estiver, jogue este turno por ele. ¦ Agir por Tico | - Falta rolar o dano ¦ Esqueleto 1, 13 de 13 PV ¦ Usada ¦ Ação bônus ¦ Disponível ¦ Restam 7,5 m ¦ Esperando Tico rolar o dano em Es
+    MF + Guerreiro 5 · o jogador joga na tela dele ¦ Bônus ¦ Esperando Tico. Se o jogador não estiver, jogue este turno por ele. ¦ Agir por Tico ¦ Esperando Tico | - 1 ¦ Usada ¦ Ação bônus ¦ Disponível ¦ Restam 7,5 m ¦ Esperando Tico rolar o dano em Esqueleto 1. ¦ Falta rolar o dano
+pending [] T44 E14 E213 N13 S31 E313 I32 C22 | r1 turn Tico | Ilmar 3rd used 0
+(2.5 s)

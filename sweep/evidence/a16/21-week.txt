@@ -1,0 +1,14 @@
+before the new session {"id":"ID","campaignId":"ID","kind":"CHARACTER_KIND_PLAYER","state":"CHARACTER_STATE_LOCKED","name":"Salvia","playerUserId":"6e3460a
+start ok {"gameSession":{"id":"ID","campaignId":"ID","session
+ vitals week 2 as M
+    J3 {"hp":"41/41","slots":"1:0/4 2:0/3 3:0/3","res":"wild_shape:0/2 natural_recovery:0/1"}
+    J4 {"hp":"45/45","slots":"","pact":"0/2","res":"infernal_legacy_hellish_rebuke:0/1 infernal_legacy_darkness:0/1 dark_ones_own_luck:0/1"}
+    J5 {"hp":"38/38","slots":"1:0/4 2:0/3 3:0/3","res":"arcane_recovery:0/1"}
+    J6 {"hp":"62/62","slots":"","res":"second_wind:0/1 action_surge:0/1"}
+    J1 {"hp":"45/45","slots":"1:0/4 2:0/2","res":""}
+    J2 {"hp":"38/38","slots":"1:0/4 2:0/2","res":""}
+same numbers ["J3 true","J4 true","J5 true","J6 true","J1 true","J2 true"]
+J3 Sessão 2 ¦ Ao vivo ¦ Dados ¦ Salvia ¦ Druida 6, Alto Elfo ¦ Pontos de vida: 41 de 41 ¦ 41 ¦ de 41 ¦ pontos de vida ¦ CA ¦ Classe de Armadura ¦ 14 ¦ PV temporários ¦ 0 ¦ Dados de vida ¦ Restam 6 de 6d8 ¦ 6 de 6 livres ¦ Gastar dados de vida ¦ Espaços de magia ¦ 1º ¦ 4 livres de 4 ¦ 2º ¦ 3 livres de 3
+J5 Sessão 2 ¦ Ao vivo ¦ Dados ¦ Ilmar ¦ Mago 6, Humano ¦ Pontos de vida: 38 de 38 ¦ 38 ¦ de 38 ¦ pontos de vida ¦ CA ¦ Classe de Armadura ¦ 12 ¦ PV temporários ¦ 0 ¦ Dados de vida ¦ Restam 6 de 6d6 ¦ 6 de 6 livres ¦ Gastar dados de vida ¦ Espaços de magia ¦ 1º ¦ 4 livres de 4
+J1 laptop Pular para o conteúdo ¦ MeuRPG ¦ Início ¦ Minhas campanhas ¦ Anotações ¦ Minha conta ¦ Sair ¦ A cripta do moinho ¦ Sessão 2 ¦ Ao vivo ¦ desde 03:56 ¦ Dados ¦ Mapa ¦ · ¦ O mestre ainda não escolheu um mapa. Quando escolher, ele aparece aqui. ¦ Rolagens da mesa ¦ Conversa ¦ Ficha ¦ A conversa começa quando o mestre narrar a cena. Você pode escrever antes, se quiser. ¦ Como Bento ¦ Fora do personagem ¦ Mensagem ¦ Só o mestre lê ¦ Enviar ¦ © 2026 MeuRPG ¦ Termos de uso ¦ Privacidade ¦ Créditos
+(22.0 s)

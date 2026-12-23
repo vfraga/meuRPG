@@ -1,0 +1,11 @@
+sheet over the page shield ¦ Você foi atingido ¦ Ogro 2 · Clava grande · Rodada 1 ¦ O mestre respondeu por você: esta reação já não espera a sua resposta. ¦ Fechar
+fit Ilmar Cena {"wide":0,"covered":[],"small":[],"cut":[]}
+fit Ilmar Ficha {"wide":0,"covered":[],"small":[],"cut":[]}
+fit Ilmar Conversa {"wide":0,"covered":["MeuRPG < panel__title","Anotações < panel__head","Abrir o menu < panel__head","Voltar para a campanha A cripta do moinh < line line--narration line--car","Dados < listen"],"small":[],"cut":[]}
+fit Ilmar, whole sheet {"wide":0,"covered":[],"small":[],"cut":[]}
+last award O moinho foi salvo
+undo ok {"award":{"id":"ID","mode":"XP_AWARD_MODE_MANUAL","reason":"O moinho foi salvo","givenByUserId":"ID","createdAt":"2026-12-23T03:52:4
+Ilmar ["\"experiencePoints\":145"] [{"classKey":"class:wizard","level":6,"subclassKey":"subclass:evocation"}]
+Ilmar reads ["Mago 6","145 XP","145 de 23.000 XP para o nível 7. Faltam 22.855 XP.","Mago 1","Mago 2","Escola de Evocação (Mago 2)","Mago 4","Escola de Evocação (Mago 6)"]
+master reads ["Você é mestre nesta campanha. XP por inimigos derrotados.","7 personagens subiram de nível.","Subiu para o nível 6","Mago 6, de um jogador sem nome",". Em aberto: Idioma (Humano); Ferramentas (Bardo, nível 1).","Dar XP","XP por inimigos derrotados.","nível 6","XP","Faltam 22.855 XP","Faltam 22.892 XP","nível 5","Faltam 14.000 XP","Histórico de XP (4)"]
+(26.7 s)

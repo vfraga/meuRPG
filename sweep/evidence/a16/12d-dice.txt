@@ -1,0 +1,7 @@
+J4 reads ["Dados","Dados de vida","Gastar dados de vida","Durante a sessão, só o mestre muda esses números, fora os dados de vida que você gasta."]
+J5 Anotações | Sair | Dados | Ilmar (você), visível | Reduzir [off] | Ampliar | Ajustar à tela [off] | Tela cheia | search Procurar armadilhas | open_with Mover Ilmar | casino Rolagens da mesa expand_more | casino Gastar dados de vida | auto_fix_high Conjurar fora do combate
+ [dice sheet]
+    J4F + Nerissa · 7 de 38 PV ¦ Qual dado ¦ d8 ¦ Cada dado cura o número rolado mais o seu modificador de Constituição. Você decide, depois de cada dado, se gasta outro. ¦ Rolar d8 no app ¦ Digitar o resultado ¦ Sintonização ¦ Sintonizados: 0 de 3 ¦ Neste descanso você pode sintonizar ou encerrar um item. ¦ Nada nesta ficha pede sintoniz 
+    J1F + Bento · 20 de 38 PV ¦ Qual dado ¦ d8 ¦ Cada dado cura o número rolado mais o seu modificador de Constituição. Você decide, depois de cada dado, se gasta outro. ¦ Rolar d8 no app ¦ Digitar o resultado ¦ Sintonização ¦ Sintonizados: 0 de 3 ¦ Neste descanso você pode sintonizar ou encerrar um item. ¦ Nada nesta ficha pede sintoniza 
+Fechar | casino Rolar d8 no app | Digitar o resultado | Fechar
+(8.1 s)

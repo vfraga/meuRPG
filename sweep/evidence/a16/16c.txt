@@ -1,0 +1,17 @@
+master add buttons ["add"]
+Sair | tv expand_more Tela da mesa | Dados | Sessão | skip_next Próximo turno | flag Encerrar combate | Adicionar combatente | Recolher a ordem de iniciativa | T Tico Inic. 22 · Guerreiro 5 · CA 17 44/44 expand_more | E1 Esqueleto 1 Inic. 21 · CA 13 4/13 expand_more | E2 Esqueleto 2 Inic. 20 · CA 13 13/13 expand_more | N Nerissa Caída · inic. 16 0/38 expand_more | S Salvia Druida 4 · CA 14 31/31 expand_more | E3 Esqueleto 3 CA 13 13/13 expand_more | I Ilmar Inic. 8 · Mago 5 · CA 12 32/32 expand_more | C Carniçal Vez Inic. 2 · CA 12 22/22 expand_more | Mais ações de Carniçal | Menos 1,5 m [off] | Mais 1,5 m | Gastar movimento | Mudar a cobertura de Tico | Mudar a cobertura de Nerissa | Mudar a cobertura de Salvia | Mudar a cobertura de Ilmar | Agarrar ou empurrar por um NPC | history Registro expand_more | hourglass_empty Efeitos expand_more
+  end turn by M ok 
+  end turn by J6 ok 
+  end turn by M ok 
+  end turn by M ok 
+  end turn by J4 REFUSED failed_precondition: roll your death save before ending the turn ENCOUNTER_BLOCKED_REASON_DEATH_SAVE_DUE
+  end turn by M REFUSED failed_precondition: roll your death save before ending the turn ENCOUNTER_BLOCKED_REASON_DEATH_SAVE_DUE
+stuck at Nerissa
+ order as M round 2 ENCOUNTER_STATUS_ACTIVE
+    Tico(22) 44/44 ; Esqueleto 1(21) 4/13 ; Esqueleto 2(20) 13/13 ; >Nerissa(16) 0/38 ; Salvia(12) 31/31 ; Esqueleto 3(12) 13/13 ; Ilmar(8) 32/32 ; Carniçal(2) 22/22 
+  J3 casts healing-word on J4 REFUSED failed_precondition: it is not this combatant's turn ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN
+after the heal []
+ [healed]
+    J4L + Nerissa está caída ¦ É a sua vez, mas com 0 de 38 pontos de vida você não age. Role o teste contra a morte. ¦ Testes contra a morte ¦ Sucessos ¦ 0 de 3 ¦ Falhas ¦ Rolar teste contra a morte ¦ Digitar o resultado ¦ Role 1d20: 10 ou mais é um sucesso ¦ 3 sucessos: você se estabiliza. ¦ 3 falhas: o mestre confirma a morte. ¦ 20 no  | - Combate · Rodada 1 ¦ Vez do Carniçal ¦ Nerissa está caída. Na sua vez, role o teste contra a morte. ¦ Você rola o teste contra a m
+    J4F + Conversa: 5 mensagens novas ¦ 5 | - Conversa: 4 mensagens novas ¦ 4
+(7.9 s)

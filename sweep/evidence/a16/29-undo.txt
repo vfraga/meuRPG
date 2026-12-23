@@ -1,0 +1,5 @@
+give ok 
+question Faltam 8.992 XP ¦ nível 5 ¦ 13.900 ¦ de 14.000 ¦ Faltam 100 XP ¦ Histórico de XP (5) ¦ Desfazer o XP de “A ponte”? ¦ Salvia, Nerissa, Ilmar, Tico, Bento, Faísca e Orla perdem 13.900 XP cada. O histórico guarda o desfazer. ¦ Voltar ¦ Desfazer XP ¦ 23/12 às 03:52 ¦ Avulso ¦ Desfeito ¦ O moinho foi salvo ¦ O mestre deu a Salvia, Nerissa, Ilmar, Tico, Bento e Faísca ¦ Desfeito pelo mestre em 23/12 às 04:02. ¦ 13.900 XP para cada ¦ Total de 83.400 XP
+people who levelled ["7 personagens subiram de nível.","Subiu para o nível 6"]
+["Subiu para o nível 6","O que Faísca escolheu no nível 6",". Em aberto: Idioma (Humano); Ferramentas (Bardo, nível 1).","nível 6","nível 5"]
+(3.0 s)

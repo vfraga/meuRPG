@@ -1,0 +1,8 @@
+after the rest and the kill 3 hp, dice used {"8":3} ["Descanso","Descanso curto","Descanso longo","Começar o descanso longo?","Já houve um descanso longo nesta sessão. O SRD permite um a cada 24 horas de jogo: você decide.","Com comida e bebida, o descanso longo baixa 1 nível de exaustão de quem o começa com pelo menos 1 PV. Ligue se a mesa não teve.","Não deu para confirmar se a alteração foi salva. Confira na tela antes de tentar de novo."]
+session open
+ [after the end and the kill]
+    ML + Sessão 5 ¦ desde 04:04 ¦ Reconectando… Última atualização às 04:06. Não dá para rolar sem conexão. ¦ Encerrar a sessão 5? Ela não reabre depois. ¦ Cancelar ¦ Confirmar encerramento ¦ Não foi possível encerrar a sessão. Confira a conexão e tente de novo. ¦ Dar  | - Sessão 3 ¦ desde 04:03 ¦ Mapa atual ¦ Nenhum mapa ¦ Moinho, térreo ¦ Nenhum mapa escolhido. Escolha um em "Mapa atual": ele aparec
+    MF + Sessão 5 | - Sessão 3
+    J1L + Sessão 5 ¦ desde 04:04 ¦ Mapa ¦ · ¦ O mestre ainda não escolheu um mapa. Quando escolher, ele aparece aqui. ¦ Ficha ¦ A conversa começa quando o mestre narrar a cena. Você pode escrever antes, se quiser. ¦ Como Bento ¦ Fora do personagem ¦ Mensagem ¦ Só o mest | - Sessão 2 ¦ desde 03:56 ¦ Combate · Rodada 1 ¦ O ¦ Vez do Ogro ¦ Ordem ¦ 1 ¦ Ogro ¦ Vez ¦ Ileso ¦ 2 ¦ S ¦ Salvia ¦ Jogador ¦ 3 ¦ N 
+    J1F + Sessão 5 ¦ Mapa ¦ · ¦ O mestre ainda não escolheu um mapa. Quando escolher, ele aparece aqui. | - Sessão 2 ¦ Conversa: 3 mensagens novas ¦ Abrir ¦ Combate · Rodada 1 ¦ O ¦ Vez do Ogro ¦ Vez ¦ Ogro ¦ Ileso ¦ S ¦ Salvia ¦ Jogador 
+(29.2 s)

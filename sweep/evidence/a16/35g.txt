@@ -1,0 +1,10 @@
+browser true ["M","J5"] closed false
+ok 5 ¦ Ao vivo ¦ Dados ¦ Rodada 1 · Lobo solitário · em seguida: Tico ¦ Turno ¦ 1 ¦ Ordem ¦ 8 ¦ L ¦ Vez do Lobo ¦ ND 1/4 ¦ Mais ações ¦ Pontos de vida ¦ 11 de 11 ¦ CA ¦ 13 ¦ Deslocamento ¦ 12,0 m ¦ Ação ¦ Usada ¦ Ação bônus ¦ Disponível ¦ Reação ¦ Movimento ¦ Res
+menu ["swords\nOferecer ataque de oportunidade","open_in_new\nFicha da criatura"]
+no reveal here
+ [shown]
+fit fight over {"wide":0,"small":[],"cut":[]}
+["50 XP dados: 7 para cada. 1 XP se perdeu na divisão."]
+end Sessão 5 ¦ A cripta do moinho ¦ Sessão encerrada ¦ Sessão 5 · A cripta do moinho · das 04:04 às 04:14 ¦ Voltar à campanha ¦ Duração ¦ 10 min ¦ Combates ¦ 1 ¦ Cenas abertas ¦ 0 taps 7
+fit summary {"wide":0,"small":[],"cut":[]}
+(25.2 s)

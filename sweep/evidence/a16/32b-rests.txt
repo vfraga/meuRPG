@@ -1,0 +1,8 @@
+now 45 hp, dice used {"8":1}
+REFUSED failed_precondition: the character has no hit die of that size left RESOURCE_BLOCKED_REASON_NO_HIT_DICE_LEFT
+before 19 hp, dice used {"8":6}
+warned ["Já houve um descanso longo nesta sessão. O SRD permite um a cada 24 horas de jogo: você decide."]
+after both 45 hp, dice used {}
+die ok  rest ok  45 hp, dice used {}
+a die at full hit points, after the long rest ok {"vitals":{"characterId":"ID","name":"Bento","playerUserId":"ID","hitPointsCurrent":45,"hitP 45 hp, dice used {"8":1}
+(2.6 s)

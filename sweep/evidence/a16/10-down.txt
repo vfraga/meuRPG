@@ -1,0 +1,5 @@
+  end turn by J1 ok 
+  end turn by J3 ok 
+  end turn by J2 ok 
+T44 M36 B38 S31 L10 L30 F38 L40 N6 L20 I32 | r3 turn Nerissa | Ilmar 3rd used 1
+(9.5 s)

@@ -1,0 +1,2 @@
+await d.J6.L.context().close(); await d.J6.F.context().close(); delete d.J6; await sleep(300); await see('master phone', d.M.F, 600); await tap(d.M.F, /Agir por Tico/); await sleep(700); await see('acting for Tico', d.M.F, 900); await U.shot(d.M.F, 'a16-mestre-joga-por-celular');
+const b = d.M.F.getByRole('button', { name: /Espada curta|Atacar/ }); out('attack buttons', await b.count(), (await b.allInnerTexts()).map((x) => x.replace(/\n/g, ' ')).slice(0, 4)); if (await b.count()) { await b.first().click(); await sleep(500); await see('attack sheet', d.M.F, 700); }

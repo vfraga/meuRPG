@@ -1,0 +1,1 @@
+const p = d.M.F; await order(); out('reason', await p.locator('#begin-reason').innerText().catch(() => '')); out((await words(p)).filter((l) => /Esperando|Orla|Faísca|empat/i.test(l))); const e = await enc(); out('tie', e.combatants.filter((m) => m.tieUnresolved).map((m) => m.label));

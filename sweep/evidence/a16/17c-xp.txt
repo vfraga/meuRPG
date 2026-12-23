@@ -1,0 +1,8 @@
+["Você vê o que volta para cada um e confirma antes.","13.900 XP para cada","13.900 XP para cada."]
+  time "level up told": first undefined ms, middle undefined ms, last undefined ms, never: ML,MF,J1L,J1F,J2L,J2F,J3L,J3F,J4L,J4F,J5L,J5F,J6L,J6F
+ [XP given]
+    ML + 83.400 XP dados: 13.900 para cada. | - Campanha por inimigos. O XP vale a qualquer hora, dentro ou fora de um combate. ¦ Motivo ¦ O motivo aparece no histórico de XP. ¦ 
+awards [["O moinho foi salvo",83400,""],["Combate: Ossos na escada",150,""],["Combate: Lobos do moinho",650,""]]
+J3 [] []
+J4 [] []
+(15.1 s)

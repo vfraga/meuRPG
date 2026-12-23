@@ -1,0 +1,1 @@
+out('browser', S.browser.isConnected(), Object.keys(d), 'closed', d.M?.F?.isClosed()); if (!S.browser.isConnected()) await S.launch(); for (const w of ['M', 'J5']) { S.d[w] = {}; S.d[w].F = (await U.open(w, `/campaigns/${S.t.cid}/session`, { browser: S.browser, phone: true })).p; } delete S.d.J3; out('ok', (await words(d.M.F)).join(' ¦ ').slice(40, 300));

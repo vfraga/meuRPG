@@ -1,0 +1,11 @@
+Orla ok  CHARACTER_STATE_DRAFT
+ok 
+-- Orla enters Anotações ¦ Sessão 2 ¦ Ao vivo ¦ Dados ¦ Mapa · Moinho, térreo ¦ Ver mapa ¦ Procurar armadilhas ¦ Rolagens da mesa ¦ Cena ¦ Ficha ¦ Conversa
+   buttons Anotações | Abrir o menu | Dados | search Procurar armadilhas | casino Rolagens da mesa expand_more | Cena | Ficha | Conversa
+ [who is told]
+master Grupo ["6 na mesa"]
+[true,true,true,true,true,true]
+begin ok 
+ order as M round 1 ENCOUNTER_STATUS_ACTIVE
+    >Tico(22) 62/62 ; Ogro 2(18) 59/59 ; Ilmar(16) 38/38 ; Orla(15) 33/33 ; Nerissa(11) 45/45 ; Faísca(9) 45/45 ; Ogro 1(9) 59/59 ; Bento(7) 45/45 
+(7.0 s)

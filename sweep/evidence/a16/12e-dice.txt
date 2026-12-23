@@ -1,0 +1,15 @@
+["ok ","ok ","ok "]
+ [dice spent]
+    J4F + Pontos de vida: 13 de 38 ¦ Restam 4 de 5d8 ¦ 4 de 5 livres ¦ O mestre ajustou: 13 de 38 pontos de vida, 0 temporários. ¦ Dado de vida: 4. Rolou 4 + 2 = 6 · recuperou 6 PV. ¦ Dado de vida ¦ Rolou 4 + 2 = 6 · recuperou 6 PV ¦ Toque para fechar ¦ Som dos dados ¦  | - Pontos de vida: 7 de 38 ¦ 7 ¦ Restam 5 de 5d8 ¦ 5 de 5 livres ¦ O mestre ajustou: 7 de 38 pontos de vida, 0 temporários. ¦ Nerissa
+    J1F + Pontos de vida: 34 de 38 ¦ 34 ¦ Restam 3 de 5d8 ¦ 3 de 5 livres ¦ O mestre ajustou: 34 de 38 pontos de vida, 0 temporários. ¦ Dado de vida: 2. Rolou 2 + 2 = 4 · recuperou 4 PV. ¦ Dado de vida ¦ Rolou 2 + 2 = 4 · recuperou 4 PV ¦ Toque para fechar ¦ Som dos dad | - Pontos de vida: 20 de 38 ¦ 20 ¦ Restam 5 de 5d8 ¦ 5 de 5 livres ¦ O mestre ajustou: 20 de 38 pontos de vida, 0 temporários. ¦ Bent
+    ML + 13 ¦ 34 ¦ 38 | - 7 ¦ 20 ¦ 25
+ vitals dice spent as M
+    J3 {"hp":"31/31","slots":"1:1/4 2:0/3","res":"wild_shape:0/2 natural_recovery:0/1"}
+    J4 {"hp":"13/38","slots":"","pact":"0/2","dice":{"8":1},"res":"infernal_legacy_hellish_rebuke:0/1 infernal_legacy_darkness:0/1"}
+    J5 {"hp":"32/32","slots":"1:0/4 2:0/3 3:1/2","res":"arcane_recovery:0/1"}
+    J6 {"hp":"44/44","slots":"","res":"second_wind:0/1 action_surge:0/1"}
+    J1 {"hp":"34/38","slots":"1:0/4 2:0/2","dice":{"8":2},"res":""}
+    J2 {"hp":"38/38","slots":"1:0/4 2:0/2","dice":{"8":2},"res":""}
+Ilmar sheet ["Créditos","Ilmar · 32 de 32 PV","Qual dado","d6","Cada dado cura o número rolado mais o seu modificador de Constituição. Você decide, depois de cada dado, se gasta outro.","Rolar d6 no app","Digitar o resultado","Recuperação Arcana","Recupere espaços de magia que somem até 3 níveis; nenhum de 6º nível ou mais.","3º nível","1 gasto","Total: 0 de 3 níveis","Recuperar","Sintonização","Sintonizados: 0 de 3","Neste descanso você pode sintonizar ou encerrar um item.","Nada nesta ficha pede sintonização.","Fechar"]
+Fechar | casino Rolar d6 no app | Digitar o resultado | Recuperar menos um espaço de 3º nível [off] | Recuperar mais um espaço de 3º nível | Recuperar | Fechar
+(2.7 s)

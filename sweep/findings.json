@@ -713,5 +713,307 @@
   "evidence": "sweep/evidence/a06/a06ui-note.txt, sweep/evidence/a06/a06-notes.txt, sweep/evidence/a06-notas-celular.jpg",
   "by_hand": "",
   "sure": "yes, twice"
+ },
+ {
+  "id": "s5-A16-1",
+  "area": "A16",
+  "situation": 27,
+  "title": "The session is ended in the middle of a fight without a word about the fight, and next week the fight is gone.",
+  "kind": "stuck",
+  "often": "now and then",
+  "steps": [
+   "Third or fourth hour: a fight is running, the ogre has 19 of 59 hit points, a damage waits.",
+   "The master taps \"Encerrar sessão\", then \"Confirmar encerramento\" (once on the laptop, once on the phone).",
+   "Next week the master starts the session."
+  ],
+  "got": "The question is only \"Encerrar a sessão 2? Ela não reabre depois.\" The new session has no fight: the order, the enemies' hit points and the waiting damage are lost, and no XP is offered for it. The party's own numbers stay.",
+  "should": "The question says that a fight is running and will end, or the fight goes on next week.",
+  "source": "Rule 3 of the brief: nothing is lost. The rules and the stories say nothing of a session that ends with a fight running.",
+  "evidence": "sweep/evidence/a16/31-midnight.txt, sweep/evidence/a16/31b.txt, sweep/evidence/a16-encerrar-no-meio-da-luta.jpg",
+  "by_hand": "Write the order and the hit points on paper before ending; next week start the fight again, wait for every initiative and set each enemy's hit points.",
+  "sure": "yes, twice"
+ },
+ {
+  "id": "s5-A16-2",
+  "area": "A16",
+  "situation": 26,
+  "title": "The same long rest confirmed on the master's laptop and phone at once counts twice: all the spent hit dice come back instead of half.",
+  "kind": "stuck",
+  "often": "rare",
+  "steps": [
+   "Bento (level 6) has spent 6 of 6 hit dice.",
+   "The master has the question \"Começar o descanso longo?\" open on the laptop and on the phone, and \"Descansar\" is tapped on both at once."
+  ],
+  "got": "0 dice spent. One long rest alone gives back 3 of 6, and so does a double tap on one device. Both devices say \"Descanso longo feito.\"",
+  "should": "One rest: 3 dice still spent; the second device is told that the rest was just taken.",
+  "source": "Rule 3: nothing happens twice. RN-02: a long rest gives back half of the hit dice.",
+  "evidence": "sweep/evidence/a16/32d.txt, sweep/evidence/a16/32b-rests.txt",
+  "by_hand": "\"Ajustar\" the character, + on the hit dice, save: 5 taps for each who spent dice.",
+  "sure": "yes, twice, with a control"
+ },
+ {
+  "id": "s5-A16-3",
+  "area": "A16",
+  "situation": 26,
+  "title": "A player spends hit dice and heals at any moment of the session, with no rest called, and at full hit points too.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "A new session starts; the master calls no rest.",
+   "Bento, with 20 of 45 hit points, opens the sheet on the phone, \"Gastar dados de vida\", \"Rolar d8 no app\"."
+  ],
+  "got": "\"recuperou 9 PV\". Also accepted right after a long rest at 45 of 45: the die is spent and heals nothing. Nobody else is told.",
+  "should": "Hit dice are spent in a short rest, and a die that can heal nothing is not taken.",
+  "source": "RN-02, the table of rests: the hit dice are under \"Short\". SRD 5.1, \"Short Rest\": \"at the end of a short rest\".",
+  "evidence": "sweep/evidence/a16/32c.txt, sweep/evidence/a16/32b-rests.txt",
+  "by_hand": "The master sees the hit points change, asks, and puts them back with \"Ajustar\".",
+  "sure": "yes, by the page and by the API"
+ },
+ {
+  "id": "s5-A16-4",
+  "area": "A16",
+  "situation": 16,
+  "title": "A player's character cannot come into a fight that has begun: the friends who hear it and run down the stairs stay outside.",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "The party is split; four are in a fight.",
+   "In round 2 the other two arrive. The master taps \"Adicionar combatente\"."
+  ],
+  "got": "The dialog offers only the campaign's NPCs and creatures of the bestiary. The request is refused: \"a player's character joins only before the combat begins, and once\".",
+  "should": "The two roll initiative and enter the order, as any reinforcement.",
+  "source": "How a table plays, and SRD 5.1, \"Initiative\". The rules are silent; only the comment of AddCombatants says that player characters come in before the start.",
+  "evidence": "sweep/evidence/a16/16b.txt, sweep/evidence/a16/16d.txt, sweep/evidence/a16-reforco-mestre.jpg",
+  "by_hand": "End the fight and start another with everybody: initiatives rolled again, enemies' hit points set one by one, effects and turns lost. Or play the two outside the app.",
+  "sure": "yes"
+ },
+ {
+  "id": "s5-A16-5",
+  "area": "A16",
+  "situation": 16,
+  "title": "After a fight, whoever was not in it cannot be marked to receive its XP.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "The party was split, or one stayed with the horses.",
+   "The fight ends; the master reads \"Quem recebe\"."
+  ],
+  "got": "Only those who were in the fight are listed.",
+  "should": "Any living player character can be marked; those who fought come marked.",
+  "source": "RN-09, \"Who receives. A living player character of the campaign ... (by default those who fought and did not die)\".",
+  "evidence": "sweep/evidence/a16/17-xp.txt, sweep/evidence/a16/27-speed.txt, sweep/evidence/a16-xp-sem-salvia.jpg",
+  "by_hand": "\"Agora não\", then \"Dar XP\", type the reason and the total added by head, confirm: 5 taps and two texts.",
+  "sure": "yes, in two fights"
+ },
+ {
+  "id": "s5-A16-6",
+  "area": "A16",
+  "situation": 11,
+  "title": "A character created at level 4 or 5 starts with 0 XP, so the first fight says \"108 de 14.000 XP\".",
+  "kind": "by-hand",
+  "often": "rare",
+  "steps": [
+   "In a campaign by enemies' XP, the players make characters of level 4 and 5.",
+   "The first fight gives 108 XP to each."
+  ],
+  "got": "\"0 + 108 = 108 XP\", \"108 de 6.500 XP\" for the level 4 and \"108 de 14.000 XP\" for the level 5.",
+  "should": "A level 4 character starts at 2,700 XP and a level 5 at 6,500.",
+  "source": "SRD 5.1, the table \"Character Advancement\".",
+  "evidence": "sweep/evidence/a16/12-xp-rest.txt, sweep/evidence/a16/17b-xp.txt",
+  "by_hand": "One \"Dar XP\" for each level in the party, with the missing number typed.",
+  "sure": "yes"
+ },
+ {
+  "id": "s5-A16-7",
+  "area": "A16",
+  "situation": 12,
+  "title": "When the master calls a rest, no player is told: only the numbers move, and after a short rest most pages do not change at all.",
+  "kind": "missing",
+  "often": "each session",
+  "steps": [
+   "The master confirms a short rest, later a long one.",
+   "All thirteen pages are read."
+  ],
+  "got": "Only the master's laptop says \"Descanso curto feito.\" The players' pages say nothing; whoever wants to spend hit dice or use Arcane Recovery must think of opening the sheet.",
+  "should": "Each player reads that the party rests, and that hit dice can be spent now.",
+  "source": "How a table plays. MR-015's group check and every other call of the master are told; no rule speaks of the rest.",
+  "evidence": "sweep/evidence/a16/12c-rest.txt, sweep/evidence/a16/19b-rest.txt",
+  "by_hand": "The master says it aloud or writes it in the conversation.",
+  "sure": "yes, four rests"
+ },
+ {
+  "id": "s5-A16-8",
+  "area": "A16",
+  "situation": 17,
+  "title": "With the session page open nobody learns that XP came or that they can level up.",
+  "kind": "missing",
+  "often": "each session",
+  "steps": [
+   "The master gives 13,900 XP to each during the session.",
+   "The players' session pages are read, scene and sheet."
+  ],
+  "got": "Not a word on any player's page. The sheet inside the session has no XP and no \"Pode subir de nível\"; only the whole sheet, on another page, has them.",
+  "should": "The players are told, and the ones who can level up see it where they are.",
+  "source": "RN-09: \"players are told live when XP changes\". RN-12 names the campaign page and the sheet for the label.",
+  "evidence": "sweep/evidence/a16/17c-xp.txt, sweep/evidence/a16/17d-xp.txt, sweep/evidence/a16/17e-xp.txt",
+  "by_hand": "The master says it aloud; the player opens \"Abrir a ficha completa\".",
+  "sure": "yes, twice; the whole sheet, when open, does change by itself"
+ },
+ {
+  "id": "s5-A16-9",
+  "area": "A16",
+  "situation": 17,
+  "title": "After the level-up, the sheet in the session still says the old level: \"Engenhoqueiro 5\" with the hit points of level 6.",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "The session page is open on the laptop and on the phone, on \"Ficha\".",
+   "The player levels up on a third page."
+  ],
+  "got": "Hit points and slots change at once (38 to 45); the class line stays \"Engenhoqueiro 5, Humano\" until the page is loaded again.",
+  "should": "\"Engenhoqueiro 6\".",
+  "source": "Rule 3: everybody's page ends the same.",
+  "evidence": "sweep/evidence/a16/22-late.txt, sweep/evidence/a16/20b-end.txt, sweep/evidence/a16-ficha-nivel-velho.jpg",
+  "by_hand": "Reload the page.",
+  "sure": "yes: all the levelled players of the first evening, and again on purpose"
+ },
+ {
+  "id": "s5-A16-10",
+  "area": "A16",
+  "situation": 18,
+  "title": "The level confirmed on two devices with different choices: the one that lost also says \"subiu para o nível 5\", with choices the player did not make there.",
+  "kind": "confusing",
+  "often": "rare",
+  "steps": [
+   "Phone: average, Detect Magic. Laptop: the rolled 1, Jump.",
+   "\"Confirmar o nível 5\" on both at once."
+  ],
+  "got": "One level is taken, with the laptop's choices. The phone reads \"Salvia subiu para o nível 5. O mestre foi avisado.\" and nothing about its own choices being dropped.",
+  "should": "The second device is told that the level was already taken elsewhere, with other choices.",
+  "source": "Rule 3; \"Depois, só o mestre muda a ficha\", so the player cannot repair it.",
+  "evidence": "sweep/evidence/a16/18e-level.txt, sweep/evidence/a16/18f-level.txt",
+  "by_hand": "The master corrects the sheet in the editor.",
+  "sure": "yes, twice (levels 5 and 6)"
+ },
+ {
+  "id": "s5-A16-11",
+  "area": "A16",
+  "situation": 18,
+  "title": "After rolling a low hit die the player can still take the average, and the master reads only \"Média: 4\".",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "\"Rolar 1d6\", \"Rolar no app\": 3.",
+   "Tap \"Média: 4\" and confirm."
+  ],
+  "got": "The average is kept. \"O que mudou\" says \"Média: 4\" and not that a 3 had been rolled.",
+  "should": "The die binds: whoever rolls keeps the roll.",
+  "source": "SRD 5.1, \"Beyond 1st Level\": roll, or alternatively use the fixed value. MR-040: \"rolling again returns the same one\".",
+  "evidence": "sweep/evidence/a16/36-average.txt, sweep/evidence/a16/18d-level.txt",
+  "by_hand": "None: the master is not told. By asking.",
+  "sure": "yes for what the app does; that the choice comes before the die is my reading of the SRD"
+ },
+ {
+  "id": "s5-A16-12",
+  "area": "A16",
+  "situation": 17,
+  "title": "On the abilities step the note points to the wrong step: \"também muda os pontos de vida (passo 2)\", but step 2 is this one and the hit points are step 3.",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "A fighter goes to level 6; step 2 of 4 is \"Habilidades\"."
+  ],
+  "got": "\"Constituição, se fosse a escolhida, também muda os pontos de vida (passo 2).\"",
+  "should": "\"(passo 3)\".",
+  "source": "The page itself: 1 Classe, 2 Habilidades, 3 Vida, 4 Resumo.",
+  "evidence": "sweep/evidence/a16/18f-level.txt, sweep/evidence/a16-nivel-passo-errado.jpg",
+  "by_hand": "",
+  "sure": "yes"
+ },
+ {
+  "id": "s5-A16-13",
+  "area": "A16",
+  "situation": 17,
+  "title": "The level-up says \"Característica de Tradição Arcana\" and \"Característica de Patrono Transcendental\" and not which feature the character gets.",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "Ilmar (Evocation) and Nerissa (Fiend) go to level 6."
+  ],
+  "got": "The list of what the level gives has the generic name with \"Característica do nível\" under it, and the summary does not name it at all.",
+  "should": "The feature by its name and what it does (Potent Cantrip, Dark One's Own Luck).",
+  "source": "How a table plays: it is what the level is for. SRD 5.1, \"School of Evocation\" and \"The Fiend\".",
+  "evidence": "sweep/evidence/a16/18-level.txt, sweep/evidence/a16/18f-level.txt",
+  "by_hand": "Read the whole sheet after the level.",
+  "sure": "yes, both classes"
+ },
+ {
+  "id": "s5-A16-14",
+  "area": "A16",
+  "situation": 17,
+  "title": "The master's page counts levels as people: \"7 personagens subiram de nível\" when six did, and \"9\" when seven are in the campaign.",
+  "kind": "confusing",
+  "often": "rare",
+  "steps": [
+   "Salvia levels up twice; the others once."
+  ],
+  "got": "\"7 personagens subiram de nível.\", later \"9 personagens\" with seven characters.",
+  "should": "The number of characters.",
+  "source": "The words themselves.",
+  "evidence": "sweep/evidence/a16/28b-phone.txt, sweep/evidence/a16/29-undo.txt, sweep/evidence/a16/36-average.txt",
+  "by_hand": "",
+  "sure": "yes, twice"
+ },
+ {
+  "id": "s5-A16-15",
+  "area": "A16",
+  "situation": 7,
+  "title": "A player who answers a reaction on the laptop reads on their own phone \"O mestre respondeu por você\".",
+  "kind": "confusing",
+  "often": "each fight",
+  "steps": [
+   "Ilmar is hit; the question about Shield opens on both devices.",
+   "The player taps \"Deixar passar\" on the laptop."
+  ],
+  "got": "The phone: \"O mestre respondeu por você: esta reação já não espera a sua resposta.\", over the page until \"Fechar\", even after the fight is over.",
+  "should": "The question goes away on the other device, or says that it was answered there.",
+  "source": "Rule 3. docs/design/session.md keeps these words for when the master answered. The questions of a group check do go away.",
+  "evidence": "sweep/evidence/a16/30-night.txt, sweep/evidence/a16/28b-phone.txt, sweep/evidence/a16-reacao-respondida-celular.jpg",
+  "by_hand": "Tap \"Fechar\".",
+  "sure": "yes, three times"
+ },
+ {
+  "id": "s5-A16-16",
+  "area": "A16",
+  "situation": 1,
+  "title": "The campaign page does not follow the table: after the master takes the XP back it goes on saying \"Pode subir de nível\".",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "A player's campaign page is open. The master undoes the last award, then gives it again."
+  ],
+  "got": "Nothing on the page changes in either case; the whole sheet, open beside it, changes both times. The approval of a new character does not show either until a reload.",
+  "should": "The page follows, as the sheet does.",
+  "source": "RN-09: \"players are told live when XP changes\". Rule 3.",
+  "evidence": "sweep/evidence/a16/17e-xp.txt",
+  "by_hand": "Reload the page.",
+  "sure": "yes for the XP, twice; the approval once"
+ },
+ {
+  "id": "s5-A16-17",
+  "area": "A16",
+  "situation": 2,
+  "title": "\"Ilmar: faltam 1 idioma\": the plural is wrong when one thing is missing.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "Start a session with a character that lacks one language."
+  ],
+  "got": "\"Salvia: faltam 1 perícia e 1 idioma\", \"Ilmar: faltam 1 idioma\".",
+  "should": "\"falta 1 idioma\".",
+  "source": "Portuguese grammar.",
+  "evidence": "sweep/evidence/a16/02-start.txt",
+  "by_hand": "",
+  "sure": "yes"
  }
 ]
