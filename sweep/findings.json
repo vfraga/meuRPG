@@ -186,5 +186,115 @@
   "evidence": "sweep/evidence/A07-3-undo-asks-second.png",
   "by_hand": "Undo twice (2 more taps).",
   "sure": "yes"
+ },
+ {
+  "id": "s1-A07-11",
+  "area": "A07",
+  "situation": 24,
+  "title": "The master undoes a Passo Nebuloso that broke a grapple: Vela is back beside the goblin, but no longer grappled.",
+  "kind": "false",
+  "often": "rare",
+  "steps": [
+   "The goblin grapples Vela (contest won)",
+   "Vela casts Passo Nebuloso three squares away: the grapple ends (right)",
+   "The master taps 'Desfazer a magia Passo Nebuloso da Vela?' and confirms"
+  ],
+  "got": "The square, the slot and the bonus action come back. 'Agarrado' does not: her page offers 9,0 m of movement and no 'Escapar'; the server answers 'the combatant is not grappled'.",
+  "should": "The undo gives back everything the spell changed, the grapple too.",
+  "source": "MR-013 (stories.md): the master can 'undo the last action'; where the documents do not go further, an undo loses nothing (the brief's rule for undo).",
+  "evidence": "sweep/evidence/A07-24-undo-misty-step-not-grappled.png, sweep/evidence/A07-23.json",
+  "by_hand": "The master gives the condition Agarrado again in Condições (3 taps); who grapples is lost, so Escapar and dragging are too, unless the goblin grapples again on its turn.",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A07-12",
+  "area": "A07",
+  "situation": 24,
+  "title": "After Passo Nebuloso the player reads 'o mestre resolve o efeito', though the app has already moved them.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "Vela casts Passo Nebuloso on the phone, choosing the square"
+  ],
+  "got": "'Você conjurou Passo Nebuloso. A magia foi conjurada: o mestre resolve o efeito.' The token is already on the new square on all three screens.",
+  "should": "The sheet says that Vela is on the new square and nothing is left to do.",
+  "source": "RN-23/RN-21 (rules.md): the app moves the caster to the chosen square. How a table plays: the player now asks the master for something that is done.",
+  "evidence": "sweep/evidence/A07-24-misty-step-result.png",
+  "by_hand": "none needed; it only misleads.",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A07-13",
+  "area": "A07",
+  "situation": 23,
+  "title": "Every answered grapple or shove leaves a broken notice on top of the page: 'fechou.' for the player, 'de Vela fechou: o gatilho não vale mais.' for the master.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "The goblin grapples or shoves Vela",
+   "Vela answers the contest, or taps 'Deixar o mestre rolar por mim'"
+  ],
+  "got": "A card with the single word 'fechou.' and 'Entendi' on Vela's phone, which stays over the next turns; the master reads 'de Vela fechou: o gatilho não vale mais.' even while the contest is still waiting for the master's roll.",
+  "should": "No notice, or a whole sentence that is true.",
+  "source": "RN-31 (rules.md): a window 'closes by itself and says why, only to its own reactor (the reactor spent its reaction, can no longer act, or what it would react to is gone)'. Here it was answered.",
+  "evidence": "sweep/evidence/A07-22-contest-notice-master.png, sweep/evidence/A07-22-contest-notice-player.png, sweep/evidence/A07-23-notice-fechou.png",
+  "by_hand": "'Entendi' (1 tap each).",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A07-14",
+  "area": "A07",
+  "situation": 11,
+  "title": "Before their first turn a surprised player reads 'Sua reação: Disponível' and is told to attack with it.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "In the setup the master marks Vela 'Surpreso' and begins; the goblin has the first turn",
+   "Look at Vela's phone during the goblin's turn"
+  ],
+  "got": "'Sua reação: Disponível', 'Ataque de oportunidade (Adaga)', 'Se algo acontecer, você escolhe se reage'. Nothing on the page says she is surprised, and the master's order does not say it either. On her own turn the page is right ('Surpresa', everything off).",
+  "should": "The page says she is surprised and has no reaction until her first turn ends.",
+  "source": "SRD 5.1, Surprise: 'you can't take a reaction until that turn ends'; RN-34 says the same. (The server does hold it: no window opens for her.)",
+  "evidence": "sweep/evidence/A07-11-surprised-reaction-available.png",
+  "by_hand": "The master says it aloud.",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A07-15",
+  "area": "A07",
+  "situation": 12,
+  "title": "The same goblin has 'Percepção passiva 10' in the surprise panel and 'Percepção passiva desconhecida' when Vela hides.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "An NPC typed by the master with hit points, armor class and attacks only",
+   "Start the fight and read 'Quem está surpreso?'",
+   "In the fight Vela uses Esconder"
+  ],
+  "got": "10 in the first panel; 'desconhecida' in the second, with 'Não nota' already chosen for it.",
+  "should": "The same number, or the same 'desconhecida', in both.",
+  "source": "RN-34 (rules.md): 'The Stealth total is compared with each creature's passive Perception (10 plus the bonus...)'.",
+  "evidence": "sweep/evidence/A07-12-hide-passive-unknown.png",
+  "by_hand": "The master decides by eye (the buttons are there).",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A07-16",
+  "area": "A07",
+  "situation": 27,
+  "title": "A skill check asked just before a fight disappears from a reloaded page until the fight ends.",
+  "kind": "by-hand",
+  "often": "rare",
+  "steps": [
+   "The master asks the table for a Percepção check in a scene",
+   "The master starts and begins a fight while nobody has answered",
+   "Vela reloads the page (or her phone does)"
+  ],
+  "got": "Whoever kept the page open still has the check's sheet and can answer. After the reload Vela's page shows only the fight: no notice, no sheet. The master's fight page shows neither the check nor who owes it. When the fight ends the check is on Vela's page again.",
+  "should": "Whoever owes a roll finds it again after a reload.",
+  "source": "The brief's rule where the documents are silent: everybody's page ends the same, nothing is lost. The server still takes the answer during the fight.",
+  "evidence": "sweep/evidence/A07-27-check-gone-after-reload-player.png, sweep/evidence/A07-27-check-gone-after-reload-master.png",
+  "by_hand": "The player rolls with 'Dados' and says the number; or the check waits for the end of the fight.",
+  "sure": "yes, seen twice"
  }
 ]

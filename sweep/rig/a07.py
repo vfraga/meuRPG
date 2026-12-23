@@ -129,6 +129,7 @@ def s23():
     r=t.tcast('Vela','misty-step',2,destination={'col':3,'row':5}); print('misty',str(r)[:300]); t.show('Vela','Goblin'); t.logs(3); print('moves after',t.mv('Vela',2,5)); print(t.undo(),brief(t.cb('Vela'))); print(t.undo()[1],brief(t.cb('Vela')))
     ok,j=t.try_(v,'StartContest',initiatorId=t.id('Vela'),targetId=t.id('Goblin'),purpose='CONTEST_PURPOSE_ESCAPE',kind='CONTEST_KIND_CONTEST',skill='CONTEST_SKILL_ACROBATICS',roll={'d20Faces':{'faces':[15]}}); print('escape',ok,ok or why(j)); c=t.M('GetContestState',campaignId=t.c,encounterId=t.e); cc=[x for x in c.get('contests',[]) if 'youAnswer' in x]; print(J(cc,600)); 
     if cc: print(t.try_(t.M,'RespondContest',contestId=cc[0]['id'],skill='CONTEST_SKILL_ATHLETICS',roll={'rollInApp':True})[0]); t.show('Vela')
+    t.save('A07-23.json')
 def s25():
     'prone: set by master, attack modes, stand up'
     t=Table('A07-25'); t.start(2,at={'Goblin 1':(6,12)}); t.to('Goblin 1'); print(t.try_(t.M,'SetCombatantConditions',combatantId=t.id('Musgo'),conditions={'keys':['condition:prone']})[1].get('message')); r=t.atk('Goblin 1','basic:0','Musgo',[4,18]); print(J(r['roll'].get('sources'))); t.clear(); 
