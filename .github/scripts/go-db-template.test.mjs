@@ -54,16 +54,20 @@ function take({ root, copy }, fail = '') {
 
 const template = (root) => `meurpg_tpl_${execFileSync('bash', [script, 'fingerprint'], { env: { ...process.env, E2E_DB_COPY_ROOT: root }, encoding: 'utf8' }).trim()}`;
 
-test('a copy that fits is restored as the template, and its backup is taken after the restore', (t) => {
+test('a copy that fits is restored under another name, loses the lock table, takes the template\'s name and is backed up, in that order', (t) => {
   const made = fixture(t);
   const run = take(made);
   const name = template(made.root);
   assert.equal(run.status, 0);
   assert.match(run.out, /from main's copy in \d+ s/);
   assert.ok(run.taken);
-  const restore = run.calls.findIndex((call) => call.includes(`RESTORE DATABASE meurpg FROM LATEST IN 'nodelocal://1/main-copy/e2e' WITH new_db_name = '${name}'`));
-  const backup = run.calls.findIndex((call) => call.includes(`BACKUP DATABASE ${name} INTO 'nodelocal://1/${name}'`));
-  assert.ok(restore >= 0 && backup > restore, run.calls.join('\n'));
+  const steps = [
+    `RESTORE DATABASE meurpg FROM LATEST IN 'nodelocal://1/main-copy/e2e' WITH new_db_name = 'meurpg_copy'`,
+    'DROP TABLE IF EXISTS meurpg_copy.public.migration_lock',
+    `ALTER DATABASE meurpg_copy RENAME TO ${name}`,
+    `BACKUP DATABASE ${name} INTO 'nodelocal://1/${name}'`,
+  ].map((step) => run.calls.findIndex((call) => call.includes(step)));
+  assert.ok(steps.every((at, i) => at > (steps[i - 1] ?? -1)), run.calls.join('\n'));
   assert.ok(!run.calls.some((call) => call.includes('DROP DATABASE')));
 });
 
@@ -94,14 +98,14 @@ test("a copy made by another server than the group's is not used, though it fits
   assert.deepEqual(run.calls, []);
 });
 
-for (const [name, fail] of [['the restore', 'RESTORE DATABASE'], ['the backup', 'BACKUP DATABASE']]) {
+for (const [name, fail] of [['the restore', 'RESTORE DATABASE'], ['the drop of the lock table', 'DROP TABLE'], ['the rename', 'ALTER DATABASE'], ['the backup', 'BACKUP DATABASE']]) {
   test(`${name} fails: the template and its backup are removed, and the step passes`, (t) => {
     const made = fixture(t);
     const run = take(made, fail);
     const database = template(made.root);
     assert.equal(run.status, 0);
     assert.match(run.out, /does not restore/);
-    assert.ok(run.calls.some((call) => call.includes(`DROP DATABASE IF EXISTS ${database} CASCADE`)));
+    for (const dropped of ['meurpg_copy', database]) assert.ok(run.calls.some((call) => call.includes(`DROP DATABASE IF EXISTS ${dropped} CASCADE`)));
     assert.ok(run.calls.some((call) => call.includes(`rm -rf /cockroach-io/${database} `)));
     assert.ok(!run.taken);
   });
@@ -112,6 +116,20 @@ test('the files that do not reach the server: the step passes and nothing is res
   assert.equal(run.status, 0);
   assert.match(run.out, /did not reach the server/);
   assert.ok(!run.calls.some((call) => call.includes('RESTORE')));
+});
+
+test('a restore that fails never had the template\'s name', (t) => {
+  const made = fixture(t);
+  const run = take(made, 'RESTORE DATABASE');
+  const name = template(made.root);
+  assert.ok(!run.calls.some((call) => call.includes('RESTORE') && call.includes(name)));
+  assert.ok(!run.calls.some((call) => call.includes('RENAME')));
+});
+
+test('the tables the script takes out of the copy are the ones the migrate command makes beside the migrations', () => {
+  const made = [...read('backend/migrations/lock.go').matchAll(/CREATE TABLE IF NOT EXISTS (\w+)/g)].map((m) => m[1]);
+  const dropped = [...read('.github/scripts/go-db-template.sh').matchAll(/DROP TABLE IF EXISTS \$restored\.public\.(\w+)/g)].map((m) => m[1]);
+  assert.deepEqual(dropped, made);
 });
 
 test("the go-db groups' server and the browser tests' server are the same image", () => {
