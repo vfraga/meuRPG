@@ -25,3 +25,7 @@ for t in $tables; do
     q "SELECT * FROM public.\"$t\"" | sort | sed "s/^/$t /"
   fi
 done
+echo "== statistics"
+for t in $tables; do
+  q "SELECT DISTINCT column_names, row_count, distinct_count FROM [SHOW STATISTICS FOR TABLE public.\"$t\"] ORDER BY 1, 2" | sed "s/^/$t /"
+done

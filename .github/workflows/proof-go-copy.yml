@@ -34,6 +34,9 @@ jobs:
     needs: save
     runs-on: ubuntu-26.04
     timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
     strategy:
       fail-fast: false
       matrix:
@@ -73,24 +76,7 @@ jobs:
       - uses: ./.github/actions/go-test-template
       - run: test -f "$RUNNER_TEMP/go-db-template-seconds"
       - name: Dump the template from the copy, then build one from nothing and dump it
-        run: |
-          set -euo pipefail
-          sql() { docker exec cockroach cockroach sql --insecure --host=localhost:26257 "$@"; }
-          template=meurpg_tpl_$(.github/scripts/go-db-template.sh fingerprint)
-          .github/scripts/proof-dump.sh "$template" > copy.txt
-          sql -e "DROP DATABASE $template CASCADE"
-          docker exec cockroach rm -rf "/cockroach-io/$template"
-          (cd backend && MEURPG_TEST_DATABASE_URL="$URL" MEURPG_REQUIRE_DB=1 go test -count=1 ./internal/platform/dbtest)
-          sql -e "SHOW DATABASES" | grep "$template"
-          .github/scripts/proof-dump.sh "$template" > nothing.txt
-          wc -l copy.txt nothing.txt
-          echo "tables: $(grep -c 'CREATE TABLE' nothing.txt)"
-          echo "functions: $(grep -c 'CREATE FUNCTION' nothing.txt), triggers: $(grep -c 'CREATE TRIGGER' nothing.txt)"
-          echo "rows: $(sed -n '/^== rows/,$p' nothing.txt | wc -l)"
-          [ "$(grep -c 'CREATE FUNCTION' nothing.txt)" -ge 4 ]
-          [ "$(grep -c 'CREATE TRIGGER' nothing.txt)" -ge 1 ]
-          diff copy.txt nothing.txt
-          echo "EQUAL: the template from the copy is the one made from nothing"
+        run: .github/scripts/proof-equal.sh
 
   unfit:
     needs: save
@@ -167,3 +153,54 @@ jobs:
         run: |
           go test -count=1 ./internal/platform/dbtest
           ../.github/scripts/go-db-template.sh report cockroach
+
+  maker:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: ./.github/actions/e2e-database
+        with:
+          cache-prefix: proof-none-${{ github.run_id }}
+      - name: Statistics on the server that makes the copy, before and after the restore
+        env:
+          SQL: docker compose exec -T cockroach cockroach sql --insecure --host=localhost:26257
+        run: |
+          .github/scripts/proof-stats.sh meurpg
+          .github/scripts/proof-stats.sh meurpg_check
+
+  older:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - name: Hide the last three migrations
+        run: mkdir "$RUNNER_TEMP/hidden" && find backend/migrations -name "*.sql" | sort | tail -n 3 | xargs -I{} mv {} "$RUNNER_TEMP/hidden/"
+      - uses: ./.github/actions/e2e-database
+        with:
+          cache-prefix: proof-older-${{ github.run_id }}
+      - run: find "$RUNNER_TEMP/hidden" -name "*.sql" | sort | head -n 1 | xargs -I{} mv {} backend/migrations/
+      - uses: ./.github/actions/e2e-database
+        with:
+          cache-prefix: proof-older-${{ github.run_id }}
+      - run: mv "$RUNNER_TEMP"/hidden/*.sql backend/migrations/
+      - uses: ./.github/actions/e2e-database
+        id: last
+        with:
+          cache-prefix: proof-older-${{ github.run_id }}
+      - name: The last copy came by the older road, on a copy that did too
+        env:
+          ROAD: ${{ steps.last.outputs.road }}
+        run: |
+          echo "road: $ROAD"
+          [ "$ROAD" = older ]
+          git status --short
+          docker compose down
+      - uses: ./.github/actions/test-database
+      - name: Take the template from that copy and compare it with one from nothing
+        run: |
+          .github/scripts/go-db-template.sh take "$RUNNER_TEMP/database-copy" cockroach
+          test -f "$RUNNER_TEMP/go-db-template-seconds"
+          .github/scripts/proof-equal.sh
