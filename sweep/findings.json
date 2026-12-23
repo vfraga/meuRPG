@@ -1,0 +1,190 @@
+[
+ {
+  "id": "s1-A07-1",
+  "area": "A07",
+  "situation": 16,
+  "title": "A readied attack that hits deals no damage until the reactor's own next turn: no screen has a button to roll it.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Vela readies the dagger (Outras > Preparar > Ataque > Adaga) and ends the turn",
+   "On the goblin's turn the master taps Disparar",
+   "Vela, on the phone, picks the goblin and taps Atacar o Goblin; it hits",
+   "Vela's page and the master's page are looked at, then reloaded; the master taps Próximo turno"
+  ],
+  "got": "The log says 'acertou, falta rolar o dano'. Vela's page has no 'Rolar o dano' (nor after a reload), the master's page neither shows the damage nor says one is owed. The goblin plays its whole turn. Only when Vela's next turn begins does 'Falta rolar o dano do seu ataque' appear, and the turn is held for it.",
+  "should": "The damage is rolled right after the hit, as for an opportunity attack (there the same phone goes from the d20 to the damage in one sheet).",
+  "source": "SRD 5.1, Ready: 'you can either take your reaction right after the trigger finishes or ignore the trigger'; Damage Rolls: on a hit the damage is rolled and applied. RN-31 (rules.md): 'The turn waits for open windows.'",
+  "evidence": "sweep/evidence/A07-16-readied-hit-no-damage-button.png, sweep/evidence/A07-16-readied-hit-master-no-damage-button.png",
+  "by_hand": "The master asks for the damage aloud, takes it with Dano/Cura on the goblin (4 taps), and later has to discard the damage the app still holds.",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A07-2",
+  "area": "A07",
+  "situation": 16,
+  "title": "A readied attack rolls its d20 by itself: the player cannot type a physical die and never sees the number.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Table with 'Cada jogador escolhe' (the default)",
+   "Vela readies the dagger, the master fires it",
+   "Vela picks the goblin in 'Ação preparada' and taps Atacar o Goblin"
+  ],
+  "got": "The attack is rolled at once and the sheet closes. There was no 'Digitar o resultado'. Her page says only 'Vela ataca o Goblin com a Adaga: errou' (or 'acertou'), with no die and no total.",
+  "should": "'Rolar no app' or 'Digitar o resultado' is offered, and the roller reads their own roll, as in every other attack.",
+  "source": "RN-18 (rules.md): 'Cada jogador escolhe (the default) | Chosen at each roll: \"Rolar no app\" or \"Digitar o resultado\"', and 'The rule covers initiative, attack and damage rolls'.",
+  "evidence": "sweep/evidence/A07-16-readied-attack-no-typed-die.png, sweep/evidence/A07-16-readied-attack-after.png",
+  "by_hand": "none: the roll is made before anybody can speak; the master can undo it, not type it.",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A07-3",
+  "area": "A07",
+  "situation": 6,
+  "title": "A Shield nobody answers never passes by itself, though both screens count down to it: the fight waits for the master.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "A goblin hits Vela, who has Escudo Arcano",
+   "Vela does nothing; the master's page stays open",
+   "Wait more than 30 s"
+  ],
+  "got": "Vela reads 'Se você não responder, passa sozinho em 0 s.' and it stays there (or the sheet goes away, with nothing answered); the master's bar changes from 'passa sozinho em N s' to 'Falta responder por Vela'. The server still has the window open 50 s and minutes later. The turn cannot go on.",
+  "should": "The window passes after 30 seconds and the attack goes on.",
+  "source": "RN-31 (rules.md): 'An optional reaction a player does not answer passes after 30 seconds (Shield, ...)... The player's prompt reads \"Se você não responder, passa sozinho em N s.\"'. (MR-053 in stories.md says the question goes to the master after 10 s; it does not say that the 30 s stop. The two texts and the countdown on the screens disagree.)",
+  "evidence": "sweep/evidence/A07-shield-unanswered.json, sweep/evidence/A07-6-shield-after-30s-player.png, sweep/evidence/A07-6-shield-after-30s-master.png",
+  "by_hand": "The master taps 'Não usar' in Turno (1 tap), if they understand that it is waiting for them.",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A07-4",
+  "area": "A07",
+  "situation": 18,
+  "title": "A player's character can neither come into nor go out of a fight that has begun.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "Start a fight without Brasa (half the party is upstairs, or the player is late) and begin it",
+   "In Ordem tap + (Adicionar combatentes)",
+   "Try to take Vela out (the player goes home, the character runs away)"
+  ],
+  "got": "'Adicionar combatentes' lists only NPCs and creatures, and says nothing about the character left out; the server refuses it ('a player's character joins only before the combat begins, and once'). A player's row has no 'Remover do combate' (refused too: PLAYER_IN_COMBAT). Brasa's page reads the fight and has nothing to do in it.",
+  "should": "A character arrives in the fight, with an initiative, when they reach the room, and leaves it when they leave.",
+  "source": "RN-22 (rules.md) counts on it: 'A character that enters or leaves a combat takes its effects along, with no copy and no loss.' No document says that a character may not enter or leave. How a table plays: a split party meets again in the middle of a fight; people arrive late.",
+  "evidence": "sweep/evidence/A07-18.json, sweep/evidence/A07-28.json, sweep/evidence/A07-18-add-dialog.png",
+  "by_hand": "To bring someone in: end the combat, start it again with everybody, type every initiative again, put each creature's hit points, conditions and place back (some 6 taps to start and 3 to 5 for each creature). To take someone out: the master passes the turn each round.",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A07-5",
+  "area": "A07",
+  "situation": 19,
+  "title": "Removing a creature from the fight writes nothing in the log and cannot be undone.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "The master removes Goblin 1 (Mais > Remover do combate, confirm)",
+   "Read the log as master and as player",
+   "Try to undo"
+  ],
+  "got": "The goblin is gone from the order, the log has no line for anyone, and 'Desfazer' has nothing to undo (or offers the action before it). To get it back the master adds a new Goblin: full hit points, a new initiative, no place.",
+  "should": "The master reads what happened and can take back a mistaken removal.",
+  "source": "MR-013 (stories.md): 'Given the master, when they need to fix something, then they can edit an NPC's hit points (\"Dano/Cura\"), undo the last action and read the combat log.'",
+  "evidence": "sweep/evidence/A07-19.json",
+  "by_hand": "Add the NPC again, set its hit points, move its token (about 8 taps); the initiative is a new one.",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A07-6",
+  "area": "A07",
+  "situation": 26,
+  "title": "A concentration spell that outlives a fight is no longer concentrated on in the next one: no save on damage, and it stays even with the caster at 0 hit points.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "In a fight Vela casts Velocidade on Brasa; the master ends the fight and starts another at once",
+   "Brasa still has Velocidade (right); nobody reads that Vela is concentrating",
+   "A goblin deals 8 to Vela",
+   "Vela goes to 0 hit points"
+  ],
+  "got": "No concentration save is asked; at 0 hit points Brasa keeps Velocidade. (If Vela casts Teia instead, Velocidade does end, with Letargia: the app knows it is hers.) In a single fight the same hit asks the save, and a spell cast outside a fight before it begins asks it too.",
+  "should": "The save is asked in the second fight, and 0 hit points end the spell.",
+  "source": "RN-22 (rules.md): 'When a concentrating character takes damage, the game asks its owner for the concentration save' and 'the caster stopping (incapacitated, at 0 hit points, or casting another concentration spell) ends all of them together'; 'A character that enters or leaves a combat takes its effects along, with no copy and no loss.'",
+  "evidence": "sweep/evidence/A07-26b.json, sweep/evidence/A07-26d.json",
+  "by_hand": "The master remembers it, asks the save aloud and ends the effect in Efeitos > Encerrar (3 taps).",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A07-7",
+  "area": "A07",
+  "situation": 1,
+  "title": "On a laptop the initiative buttons 'Rolar por Vela' and 'Digitar pelo jogador' lie on top of each other and cannot be read.",
+  "kind": "confusing",
+  "often": "each fight",
+  "steps": [
+   "Start a fight; the players have not rolled yet",
+   "Look at 'Ordem de iniciativa' as the master at 1280, 1366 and 1440 px wide"
+  ],
+  "got": "The words of the two buttons run out of their boxes and over each other ('Rolar por VeDigitar pelo jogador'); the first button's die icon is outside it. At 1600 px it is fine.",
+  "should": "Both buttons can be read.",
+  "source": "How a table plays: the master uses these two buttons for every player who types a die or is away.",
+  "evidence": "sweep/evidence/A07-1-setup-buttons-1366.png",
+  "by_hand": "A wider window; or tap by position.",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A07-8",
+  "area": "A07",
+  "situation": 13,
+  "title": "A goblin the master hid attacks with 'Normal' suggested, and nothing tells the master that it is unseen.",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "A goblin is 'Escondido' (the default of 'Iniciar combate')",
+   "On its turn it attacks a character that does not see it"
+  ],
+  "got": "'Como rolar o d20: Normal, sugerido', with no reason or reminder. A player's character that hid with Esconder gets 'Atacante não visto' and advantage in the same place.",
+  "should": "The hidden attacker is suggested advantage, or the master is asked.",
+  "source": "RN-34 (rules.md): 'A hidden attacker has advantage against a creature that has not noticed it (\"Atacante não visto\")'; SRD 5.1, Unseen Attackers and Targets: 'When a creature can't see you, you have advantage on attack rolls against it.' (RN-37 leaves unruled only the creature a cloud or darkness hides.)",
+  "evidence": "sweep/evidence/A07-13-hidden-goblin-attack-mode.png",
+  "by_hand": "The master taps 'Vantagem' before rolling (1 tap), when they remember.",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A07-9",
+  "area": "A07",
+  "situation": 6,
+  "title": "In the opportunity attack's window the master reads 'Dano: Esperando o mestre' while the table is really waiting for Vela's Shield.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "Vela walks away from a goblin; the master taps 'Atacar com Cimitarra' and hits",
+   "Vela is asked about Escudo Arcano"
+  ],
+  "got": "The master's sheet ends in 'Dano: Esperando o mestre.' and 'Fechar'. It stayed so while the countdown ran out. The damage is rolled only after closing the sheet, in another card under Turno.",
+  "should": "The sheet says it waits for Vela, and goes on to the damage.",
+  "source": "How a table plays: the reader of that line is the master.",
+  "evidence": "sweep/evidence/A07-6-oa-sheet-waits-for-master.png",
+  "by_hand": "Close the sheet and look for the damage in Turno (2 taps).",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A07-10",
+  "area": "A07",
+  "situation": 3,
+  "title": "'Desfazer o ataque da Vela ao Goblin 1 (13 de dano)?' takes back only the damage; the attack stays until a second undo.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "Vela hits with Raio de Fogo and rolls 13",
+   "The master taps 'Desfazer última ação' and confirms the question"
+  ],
+  "got": "The goblin has its hit points back, but the hit is still in the log ('acertou, falta rolar o dano'), the action is still spent and Vela is told to roll the damage again. A second undo, whose question is 'Desfazer o ataque da Vela ao Goblin 1?', takes the attack back.",
+  "should": "The question names what goes back: the damage now, the attack the next time.",
+  "source": "MR-014 (stories.md): 'The master undoes the last action by name (\"Desfazer o ataque do Capitão Goblin ao Toren (5 de dano)?\").'",
+  "evidence": "sweep/evidence/A07-3-undo-asks-second.png",
+  "by_hand": "Undo twice (2 more taps).",
+  "sure": "yes"
+ }
+]

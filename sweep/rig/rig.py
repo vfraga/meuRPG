@@ -136,10 +136,10 @@ class Table:
         return p.try_(m, campaignId=t.c, encounterId=t.e, **b)
     def start(t, n=2, hidden=0, monsters=(), theatre=False, faces=None, at=None, begin=True):
         parts = []
-        if n: parts.append({'characterId': t.npc['Goblin'], 'count': n, 'hidden': False})
-        if hidden: parts.append({'characterId': t.npc['Goblin'], 'count': hidden, 'hidden': True})
+        if n + hidden: parts.append({'characterId': t.npc['Goblin'], 'count': n + hidden, 'hidden': False})
         r = t.M('StartEncounter', campaignId=t.c, idempotencyKey=str(uuid.uuid4()), name='Luta', participants=parts, mode='ENCOUNTER_MODE_THEATRE' if theatre else 'ENCOUNTER_MODE_GRID', **({'monsters': list(monsters), 'monstersHidden': False} if monsters else {}))
         t.e = r['encounter']['id']; e = r['encounter']
+        for c in [c for c in e['combatants'] if c['label'].startswith('Goblin')][n:n + hidden]: t(t.M, 'SetCombatantHidden', combatantId=c['id'], hidden=True)
         f = {'Vela': 17, 'Brasa': 15, 'Musgo': 12, 'Goblin 1': 9, 'Goblin 2': 6, 'Goblin 3': 4, 'Goblin 4': 2, **(faces or {})}
         for c in e['combatants']:
             t(t.M, 'SubmitInitiative', combatantId=c['id'], d20Face=f.get(c['label'], 1))

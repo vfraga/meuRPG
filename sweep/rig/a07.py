@@ -109,10 +109,11 @@ def s18():
     t.show(); print('own turn intact',t.mv('Vela',4,8)); seen=[]
     for _ in range(12): seen.append((t.enc()['round'],t.turn())); t.clear(); t.tend()
     print(seen)
+    t.save('A07-18.json')
 def s19():
     'leave: the current one; a player'
     t=Table('A07-19'); t.start(2); t.to('Goblin 1'); print(t.try_(t.M,'RemoveCombatant',combatantId=t.id('Goblin 1'))[0]); t.show(); print('undo remove',t.undo()); t.to('Brasa'); print('remove brasa on her turn',t.try_(t.M,'RemoveCombatant',combatantId=t.id('Brasa'))[0]); t.show(); print('back',why(t.try_(t.M,'AddCombatants',participants=[{'characterId':t.ch['Brasa'],'count':1}])[1])); t.show(); t.logs(4)
-
+    t.save('A07-19.json')
 def s16b():
     'readied attack never used: lost at next turn; readied move'
     t=Table('A07-16b'); t.start(2); t.to('Brasa'); b=t.P['Brasa']
@@ -162,4 +163,35 @@ def s29():
 def s27():
     'fight starts while a player owes a check'
     t=Table('A07-27'); print(J(t.M('RequestGroupCheck',campaignId=t.c,idempotencyKey=str(uuid.uuid4()),skillKey='skill:perception',dc=12,characterIds=list(t.ch.values())),300)); t.start(1); v=t.P['Vela']; g=v('GetGroupCheck',campaignId=t.c); print('vela reads',J(g,500)); gid=(g.get('check') or g.get('groupCheck') or {}).get('id'); print('rolls in the fight',why(v.try_('RollGroupCheck',campaignId=t.c,groupCheckId=gid,characterId=t.ch['Vela'],roll={'d20Faces':{'faces':[12]}},idempotencyKey=str(uuid.uuid4()))[1])); print('M',J(t.M('GetGroupCheck',campaignId=t.c),500)); print('new check in combat',why(t.M.try_('RequestGroupCheck',campaignId=t.c,idempotencyKey=str(uuid.uuid4()),skillKey='skill:perception',dc=12,characterIds=[t.ch['Vela'],t.ch['Brasa']])[1]))
+
+def s13b():
+    'hidden goblin attacks on its own turn'
+    t=Table('A07-13b'); t.start(1,hidden=1,faces={'Goblin 1':20,'Goblin 2':3}); L=t.turn(); print('turn of',L); t.show(); r=t.try_(t.M,'RollAttack',attackerId=t.id(L),attackKey='basic:1',targetId=t.id('Musgo'),d20Face=18); print(J(r[1].get('roll') or why(r[1]),1200)); t.show(L); t.logs(3); d=r[1].get('pendingDamage')
+    if d: t(t.M,'RollDamage',pendingDamageId=d['id'],rollInApp=True); print(t.try_(t.M,'ApplyPendingDamage',pendingDamageId=d['id'])[0]); t.logs(2,('Musgo','Vela'))
+    print('now hidden?',t.cb(L).get('hidden')); u=t.undo(); print('undo',u[0]); print('after undo hidden?',t.cb(L).get('hidden')); t.logs(3,('M','Musgo','Vela')); print('move seen?',t.mv(L,10,10)); t.show(L)
+def s02b():
+    'reorder a tie'
+    t=Table('A07-02b'); t.start(1,faces={'Goblin':20,'Vela':20,'Brasa':18},begin=False); e=t.enc(); ids=[c['id'] for c in e['combatants']]; print([(c['label'],c.get('initiative')) for c in e['combatants']]); g=[c['id'] for c in e['combatants'] if c.get('tieUnresolved')]; print('ties',len(g)); print(why(t.try_(t.M,'SetInitiativeOrder',combatantIds=ids[::-1])[1])); print(why(t.try_(t.M,'SetInitiativeOrder',combatantIds=ids)[1]))
+def s14b():
+    'dodge and a dexterity save'
+    t=Table('A07-14b'); t.start(1); t.to('Vela'); t.nxt('Musgo'); print(t.act('Musgo','dodge')); t.nxt('Vela'); r=t.tcast('Vela','fireball',3,origin={'col':6,'row':13}); print(r[0],str(r)[:400]); print([(w['kind'],J(w,900)) for w in t.wins()]); print(J(t.opt('Musgo').get('pendingSaves') or [k for k in t.opt('Musgo')],900)); t.logs(3,('M','Musgo','Brasa')); t.show('Musgo','Vela')
+def s22():
+    'shove: prone, push'
+    t=Table('A07-22'); t.start(1,at={'Goblin':(6,8)}); v=t.P['Vela']
+    ok,j=t.try_(v,'StartContest',initiatorId=t.id('Vela'),targetId=t.id('Goblin'),purpose='CONTEST_PURPOSE_SHOVE',shoveEffect='SHOVE_EFFECT_PRONE',kind='CONTEST_KIND_CONTEST',skill='CONTEST_SKILL_ATHLETICS',roll={'d20Faces':{'faces':[20]}}); print('prone',ok,ok or why(j)); c=t.M('GetContestState',campaignId=t.c,encounterId=t.e); cc=[x for x in c.get('contests',[]) if x.get('youAnswer')]; print(J(c,500)); print(t.try_(v,'EndTurn',**t.part())[1].get('message')); 
+    if cc: print(t.try_(t.M,'RespondContest',contestId=cc[0]['id'],skill='CONTEST_SKILL_ATHLETICS',roll={'d20Faces':{'faces':[2]}})[0]); 
+    t.show('Goblin','Vela'); t.logs(3)
+
+def s26c():
+    'a concentration spell cast before the fight begins: damage in the fight'
+    t=Table('A07-26c'); ok,j=t.P['Musgo'].try_('CastSpellOutsideCombat',campaignId=t.c,casterCharacterId=t.ch['Musgo'],spellKey='spell:barkskin',slot={'level':2},targetIds=[t.ch['Musgo']],rollInApp=True,idempotencyKey=str(uuid.uuid4())); print('cast outside',ok,ok or why(j))
+    t.start(1,at={'Goblin':(6,12)}); t.show('Musgo'); t.to('Goblin'); r=t.dmg('Goblin','basic:0','Musgo',19,sum=6); print('hit',r.get('ap',[None])[0],'windows',[w['kind'] for w in t.wins()]); 
+    for w in t.wins(): t.ans(w,d20Face=1)
+    t.show('Musgo'); t.set('Musgo',0); t.show('Musgo'); t.save('A07-26c.json')
+def s26d():
+    'haste over two fights, the caster drops to 0'
+    t=Table('A07-26d'); t.start(1); print(t.tcast('Vela','haste',3,['Brasa'])[0],'conc',t.cb('Vela').get('concentrationSpell')); t(t.M,'EndEncounter'); t.start(1); t.set('Vela',0); t.show('Vela','Brasa'); t.save('A07-26d.json')
+def s26e():
+    'control: one fight, the same hit asks the save'
+    t=Table('A07-26e'); t.start(1,at={'Goblin':(6,8)}); t.tcast('Vela','haste',3,['Brasa']); t.to('Goblin'); t.dmg('Goblin','basic:0','Vela',19,sum=6); print('windows',[w['kind'] for w in t.wins()])
 if __name__=='__main__': run(globals())
