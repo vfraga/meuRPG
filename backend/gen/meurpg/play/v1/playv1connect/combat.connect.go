@@ -1774,6 +1774,12 @@ type CombatServiceClient interface {
 	// `direction` as CastSpell places a spell, and the server takes who is inside; without a map the
 	// master names the `target_ids`. An action with no area takes the `target_ids` it lists.
 	//
+	// On a map, a target farther from the creature than the distance the action's text gives ("one creature it can see
+	// within 60 ft.") is warned (`MasterRuleWarning`, ACTION_RANGE, with `missing_ft` and the target) until
+	// `confirmed_rules` names it; nothing is written by the warned call. A creature with no square, a combat without a map
+	// and a text with no distance are the master's to judge. GetTurnOptions lists who is within it
+	// (`creature_action_targets`).
+	//
 	// Errors:
 	//   - `not_found`, `permission_denied`: as TakeAction. A player gets `permission_denied`.
 	//   - `invalid_argument`: no action key, a target repeated or too many, or an area chosen for an
@@ -4120,6 +4126,12 @@ type CombatServiceHandler interface {
 	// On a map, an action with an area (a cone, a line, a sphere) is placed with `origin` or
 	// `direction` as CastSpell places a spell, and the server takes who is inside; without a map the
 	// master names the `target_ids`. An action with no area takes the `target_ids` it lists.
+	//
+	// On a map, a target farther from the creature than the distance the action's text gives ("one creature it can see
+	// within 60 ft.") is warned (`MasterRuleWarning`, ACTION_RANGE, with `missing_ft` and the target) until
+	// `confirmed_rules` names it; nothing is written by the warned call. A creature with no square, a combat without a map
+	// and a text with no distance are the master's to judge. GetTurnOptions lists who is within it
+	// (`creature_action_targets`).
 	//
 	// Errors:
 	//   - `not_found`, `permission_denied`: as TakeAction. A player gets `permission_denied`.

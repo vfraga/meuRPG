@@ -632,9 +632,7 @@
             "ATTACKS_USED",
             "BONUS_ACTION_SPELL_LIMIT",
             "REACH",
-            "GRAPPLE_SIZE"
-          ],
-          "unsent": [
+            "GRAPPLE_SIZE",
             "ACTION_RANGE"
           ]
         }

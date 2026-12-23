@@ -387,7 +387,7 @@ var playSubpackages = map[string][]string{
 	"tvline":      {},       // the sentence of a combat log entry on the table screen
 	"reach":       {},       // how far a spell or an attack reaches, in a combat and out of one, the words that say a target is not in reach and the marking of the Distant Spell range
 	"sight":       {},       // whether a creature sees another now, over its senses, its conditions and the subject's, and the map's answer
-	"statblock":   {},       // the stat block action an attack of an NPC's basic sheet was made from, by its cut name and its numbers
+	"statblock":   {"reach"}, // the actions of a stat block over plain values: the one a sheet attack was made from, its texts and who it lists
 	"settling":    {},       // what a change made outside a combat's write read before its transaction, against what the transaction found
 	"zonedef":     {"wall"}, // the catalog of the spell zones: what each does and the form a zone row stores
 	"spellreason": {},       // the sentence of a disabled spell of a turn's options, with the spell's name

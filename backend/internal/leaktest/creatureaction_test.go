@@ -497,3 +497,33 @@ func TestACreatureRiderResistedDamageNeverReachesAnotherPlayer(t *testing.T) {
 	// Toren's player and the other one read no stat block either (the resisted amount is no needle: it is too small
 	// a number to be searched in every "amount" field without chance matches, so it is compared above).
 }
+
+// Who each action of a stat block can pick, with the distances (GetTurnOptionsResponse.creature_action_targets), is the
+// master's: another player, the player whose character is in the list and the table screen read none of it.
+func TestTheTargetsOfAStatBlockActionAreTheMasters(t *testing.T) {
+	w := newWorld(t)
+	mummy := w.monsterOnTurn("monster:mummy", w.secrets.public("mummy-name"), false)
+	options := func(combatantID string) *playv1.GetTurnOptionsRequest {
+		return &playv1.GetTurnOptionsRequest{CampaignId: w.campaign, EncounterId: w.encounter.GetId(), CombatantId: combatantID}
+	}
+	field := []byte("creatureActionTargets")
+
+	master := w.master.call(playv1connect.CombatServiceGetTurnOptionsProcedure, options(mummy.GetId()))
+	if !master.ok() || !bytes.Contains(master.body, field) || !bytes.Contains(master.body, []byte(w.combatant(w.toren).GetId())) {
+		t.Fatalf("the master's options of the mummy list no target: the rest proves nothing: %d %s", master.status, master.body)
+	}
+	for _, p := range []*person{w.ana, w.caio} {
+		if r := p.call(playv1connect.CombatServiceGetTurnOptionsProcedure, options(mummy.GetId())); r.ok() || bytes.Contains(r.body, field) {
+			t.Errorf("%s reads the options of the mummy: %d %s", p.name, r.status, shorten(r.body))
+		}
+	}
+	// Caio owns a character the list names: his own options carry no such list.
+	own := w.caio.call(playv1connect.CombatServiceGetTurnOptionsProcedure, options(w.combatant(w.toren).GetId()))
+	if !own.ok() || bytes.Contains(own.body, field) {
+		t.Errorf("Toren's player: status %d, body %s", own.status, shorten(own.body))
+	}
+	screen := must(w.master.screen.GetTableScreen(t.Context(), rq(&playv1.GetTableScreenRequest{CampaignId: w.campaign})))
+	if body := []byte(jsonOf(screen)); bytes.Contains(body, field) {
+		t.Errorf("the table screen carries the list: %s", shorten(body))
+	}
+}

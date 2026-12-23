@@ -1,4 +1,4 @@
-package play
+package statblock
 
 import (
 	"testing"
@@ -8,7 +8,7 @@ import (
 
 // The master's line under an attack option: the action's name, attack bonus, damage and reach in
 // meters (LegendaryOption.attack_detail_pt). Text and move options have none.
-func TestLegendaryAttackDetails(t *testing.T) {
+func TestLegendaryDetails(t *testing.T) {
 	t.Parallel()
 	c, err := rules.LoadSRD()
 	if err != nil {
@@ -26,7 +26,7 @@ func TestLegendaryAttackDetails(t *testing.T) {
 		if !ok || !pok {
 			t.Fatalf("%s: no profile or plan", tc.creature)
 		}
-		if got := legendaryAttackDetails(p, plan)[tc.option]; got != tc.want {
+		if got := LegendaryDetails(p, plan)[tc.option]; got != tc.want {
 			t.Errorf("%s %s = %q, want %q", tc.creature, tc.option, got, tc.want)
 		}
 	}

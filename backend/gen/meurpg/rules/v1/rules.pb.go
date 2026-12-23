@@ -14185,6 +14185,7 @@ type CreatureAction struct {
 	SpellAttack bool `protobuf:"varint,14,opt,name=spell_attack,json=spellAttack,proto3" json:"spell_attack,omitempty"`
 	// For an attack roll: the reach of a melee attack, and the normal and long
 	// range of a ranged attack or a thrown weapon, in feet; 0 when it has none.
+	// For an action that asks a saving throw and picks its targets, `range_ft` is the distance its text gives for them.
 	ReachFt     int32 `protobuf:"varint,15,opt,name=reach_ft,json=reachFt,proto3" json:"reach_ft,omitempty"`
 	RangeFt     int32 `protobuf:"varint,16,opt,name=range_ft,json=rangeFt,proto3" json:"range_ft,omitempty"`
 	LongRangeFt int32 `protobuf:"varint,17,opt,name=long_range_ft,json=longRangeFt,proto3" json:"long_range_ft,omitempty"`

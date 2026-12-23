@@ -13,6 +13,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/spellreason"
+	"github.com/PuraFome/meuRPG/backend/internal/play/statblock"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
@@ -92,6 +93,9 @@ func (s *Service) fillTurnLists(ctx context.Context, m authz.Membership, res *pl
 		return err
 	}
 	listAttackTargets(res, d, v, who, terrain, modes)
+	if err := s.listCreatureActionTargets(ctx, m, res, d, v, who, terrain); err != nil {
+		return err
+	}
 	if err := s.listSpellTargets(ctx, m, res, d, v, sight, who, terrain, modes, reads.distant); err != nil {
 		return err
 	}
@@ -112,6 +116,29 @@ func (s *Service) fillTurnLists(ctx context.Context, m authz.Membership, res *pl
 		return s.dbError(ctx, "work out the contests of the turn", err)
 	}
 	return s.markUnseenTargets(ctx, m, res, d, v, sight, who)
+}
+
+// listCreatureActionTargets lists, for the master, who each action of an NPC's stat block that has a distance can pick.
+// An action only the turn's economy turns off is listed too: the master is warned and may go ahead.
+func (s *Service) listCreatureActionTargets(ctx context.Context, m authz.Membership, res *playv1.GetTurnOptionsResponse, d *encounterData, v combatViewer, who playdb.Combatant, terrain grid.Terrain) error {
+	if !v.mayGoPast() || who.Kind != kindNPC {
+		return nil
+	}
+	key, err := s.monsterKeyIn(ctx, nil, m.CampaignID, who)
+	if err != nil || key == "" {
+		return err
+	}
+	content, err := s.roster.RulesContent(ctx, nil, m.CampaignID)
+	if err != nil {
+		return err
+	}
+	if plan, ok := content.MonsterPlan(key); ok {
+		res.CreatureActionTargets = statblock.ActionTargets(plan, func(a rules.ActionPlan) bool { return checkActionLimit(a, who) == nil },
+			func(rangeFt int32) []*playv1.TargetInReach {
+				return targetsFor(terrain, d.cs, who, v, rangeFt, targetScope{theatre: isTheatre(d.enc)})
+			})
+	}
+	return nil
 }
 
 // markUnseenTargets marks, for the master reading the turn of a player's character, the targets

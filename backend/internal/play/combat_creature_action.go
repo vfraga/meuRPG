@@ -15,6 +15,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rulewarn"
 	"github.com/PuraFome/meuRPG/backend/internal/play/statblock"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
@@ -253,8 +254,17 @@ func (f *creatureFlow) findTargets(context.Context) error {
 			return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_TARGET_DEFEATED, "a target is defeated")
 		}
 		f.targs = append(f.targs, t)
+		f.measure(t)
 	}
 	return nil
+}
+
+// measure notes ACTION_RANGE for a target past the distance the action's text gives, on a map (checkEconomy settles it).
+func (f *creatureFlow) measure(t playdb.Combatant) {
+	limit := conv.Int32(f.plan.RangeFt)
+	if dist, ok := distanceFt(f.actor, t); ok && limit > 0 && dist > limit && !isTheatre(f.c.enc) {
+		f.c.warn.Note(rulewarn.Break{Rule: playv1.MasterRule_MASTER_RULE_ACTION_RANGE, Breaker: f.actor.ID, Target: t.ID, MissingFt: dist - limit})
+	}
 }
 
 // readModes reads the combat for the d20 rolls of the saves.

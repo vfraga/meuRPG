@@ -3100,6 +3100,7 @@ message CreatureAction {
   bool spell_attack = 14;
   // For an attack roll: the reach of a melee attack, and the normal and long
   // range of a ranged attack or a thrown weapon, in feet; 0 when it has none.
+  // For an action that asks a saving throw and picks its targets, `range_ft` is the distance its text gives for them.
   int32 reach_ft = 15;
   int32 range_ft = 16;
   int32 long_range_ft = 17;

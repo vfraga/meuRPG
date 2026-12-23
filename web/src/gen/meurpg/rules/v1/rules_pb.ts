@@ -7372,6 +7372,7 @@ export type CreatureAction = Message<"meurpg.rules.v1.CreatureAction"> & {
   /**
    * For an attack roll: the reach of a melee attack, and the normal and long
    * range of a ranged attack or a thrown weapon, in feet; 0 when it has none.
+   * For an action that asks a saving throw and picks its targets, `range_ft` is the distance its text gives for them.
    *
    * @generated from field: int32 reach_ft = 15;
    */
