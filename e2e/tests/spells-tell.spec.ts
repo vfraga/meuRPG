@@ -24,7 +24,7 @@ test(
       await expect(sheet).toContainText('Escolha Cego ou Surdo.');
       await pickChoice(sheet, 'Surdo');
       await go.click();
-      await expect(t.p.getByRole('heading', { name: 'Cegueira/Surdez conjurado' })).toBeVisible();
+      await expect(t.p.getByRole('heading', { name: 'Você conjurou Cegueira/Surdez' })).toBeVisible();
 
       await openOrderRow(t.m, 'Sentinela Frágil');
       await expect(t.m.locator('app-order-list .row', { hasText: 'Sentinela Frágil' })).toContainText('Surdo');

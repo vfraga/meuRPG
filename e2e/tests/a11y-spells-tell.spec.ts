@@ -33,7 +33,7 @@ async function scanSheets(browser: Browser, colorScheme: 'light' | 'dark', width
     await expect(attack).toContainText('o alvo não recupera PV');
     await expect(attack).toContainText('Se o alvo for morto-vivo');
     await expectScreenPasses(t.p, `Toque Arrepiante, as linhas do ataque ${where}`);
-    await attack.getByRole('button', { name: 'Cancelar' }).click();
+    await attack.getByRole('button', { name: 'Fechar', exact: true }).first().click();
     await expect(attack).toHaveCount(0);
 
     await openActionTab(t.p, 'Magias');
@@ -42,7 +42,7 @@ async function scanSheets(browser: Browser, colorScheme: 'light' | 'dark', width
     await viaTargetList(t.p, slow);
     await pickChoice(slow, 'Sentinela Frágil');
     await slow.getByRole('button', { name: 'Conjurar Lentidão' }).click();
-    await expect(t.p.getByRole('heading', { name: 'Lentidão conjurado' })).toBeVisible();
+    await expect(t.p.getByRole('heading', { name: 'Você conjurou Lentidão' })).toBeVisible();
     await expectScreenPasses(t.p, `Lentidão, o resultado com as linhas da magia ${where}`);
   } finally {
     await t.done();
@@ -66,7 +66,7 @@ async function scanBreakFree(browser: Browser, colorScheme: 'light' | 'dark', wi
     await expect(save).toContainText('Falhou');
     await save.getByRole('button', { name: 'Fechar', exact: true }).last().click();
 
-    await expect(p.locator('app-effect-cards')).toContainText('Para se soltar: use a ação e faça um teste de Força contra a CD da magia.');
+    await expect(p.locator('app-effect-cards').filter({ visible: true }).first()).toContainText('Para se soltar: use a ação e faça um teste de Força contra a CD da magia.');
     await expectScreenPasses(p, `O cartão de quem está impedido, como se soltar ${where}`);
     await expect(zoneCard(m, 'Constrição · Druida')).toContainText('impedido; para se soltar');
     await expectScreenPasses(m, `A zona que impede, o mestre ${where}`);
