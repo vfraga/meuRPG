@@ -5995,8 +5995,10 @@ enum SpellEffectReason {
   SPELL_EFFECT_REASON_ABOVE_POOL = 1;
   // A threshold: its hit points were above the limit.
   SPELL_EFFECT_REASON_ABOVE_LIMIT = 2;
-  // A pool: it was unconscious already, or at 0 hit points, and the pool went
-  // past it.
+  // A pool: the pool went past it and spent nothing: it was unconscious already or
+  // at 0 hit points, or the spell does not touch it (Sleep: undead, charm immune,
+  // Fey Ancestry; Color Spray: whoever cannot see). `no_effect_reason` says which
+  // of these, to who may read it.
   SPELL_EFFECT_REASON_SKIPPED = 3;
   // A zero-hit-point spell: the target was not at 0.
   SPELL_EFFECT_REASON_NOT_AT_ZERO = 4;

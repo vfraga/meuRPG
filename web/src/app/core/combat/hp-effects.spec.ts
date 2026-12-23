@@ -127,9 +127,7 @@ describe('the spells that read hit points (E8-03)', () => {
     expect(reasonWords(SpellEffectReason.ABOVE_LIMIT, 27, undefined, 150)).toBe(
       '27 PV, acima do limite de 150',
     );
-    expect(reasonWords(SpellEffectReason.SKIPPED, 7, 8, undefined)).toBe(
-      'já estava inconsciente ou a 0 PV',
-    );
+    expect(reasonWords(SpellEffectReason.SKIPPED, 7, 8, undefined)).toBe('a magia não a afeta');
     expect(reasonWords(SpellEffectReason.NOT_AT_ZERO, 12, undefined, undefined)).toBe(
       'não estava a 0 PV',
     );

@@ -140,7 +140,7 @@
     "spell:sleep": {
       "applies": "pool",
       "per_target": true,
-      "ends_on_damage": true,
+      "ends_on_damage": "any",
       "visibility": "public",
       "tags_pt": ["Acorda se sofrer dano ou se alguém gastar a ação para acordar"]
     },
@@ -156,6 +156,27 @@
       "conditions": ["condition:paralyzed"],
       "end_save": {"ability": "wis", "on_pass": "end"}
     },
+    "spell:charm-person": {
+      "applies": "failed_save",
+      "target_type": "humanoid",
+      "fight_advantage": true,
+      "per_target": true,
+      "ends_on_damage": "caster_side",
+      "visibility": "owner",
+      "conditions": ["condition:charmed"],
+      "duration": {"kind": "until_dismissed"},
+      "tags_pt": ["Quando a magia acabar, saberá que foi enfeitiçado por quem conjurou"]
+    },
+    "spell:animal-friendship": {
+      "applies": "failed_save",
+      "target_type": "beast",
+      "max_intelligence": 3,
+      "per_target": true,
+      "ends_on_damage": "caster_side",
+      "visibility": "owner",
+      "conditions": ["condition:charmed"],
+      "duration": {"kind": "until_dismissed"}
+    },
     "spell:faerie-fire": {
       "applies": "failed_save",
       "visibility": "public",
@@ -166,7 +187,7 @@
       "applies": "failed_save",
       "visibility": "public",
       "conditions": ["condition:prone", "condition:incapacitated"],
-      "end_save": {"ability": "wis", "on_pass": "end", "on_damage": true}
+      "end_save": {"ability": "wis", "on_pass": "end", "on_damage": true, "damage_advantage": true}
     },
     "spell:web": {
       "applies": "all",

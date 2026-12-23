@@ -92,6 +92,9 @@ const (
 	// SourceTargetCreatureType is the advantage or disadvantage a spell gives a save because of the target's creature type
 	// (Blight: disadvantage for a plant); Source.Condition is the type's key.
 	SourceTargetCreatureType = "target_creature_type"
+	// SourceFightingCaster is the advantage a spell gives the save of a creature fighting the caster or its side
+	// (Charm Person).
+	SourceFightingCaster = "fighting_caster"
 	// SourceFavor is the roller's own Inspiration, spent for advantage before the d20 (RN-43).
 	SourceFavor = "favor"
 )
@@ -599,6 +602,9 @@ type SaveScene struct {
 	// is the type it reads.
 	TypeMode     RollMode
 	CreatureType string
+	// FightingCaster says the save is against a spell that gives advantage to a target fighting its caster, and this
+	// creature is.
+	FightingCaster bool
 }
 
 // SaveMode lists the circumstances of a saving throw or an ability check (SRD
@@ -611,6 +617,7 @@ func SaveMode(s SaveScene) []Source {
 	rs = append(rs, checkRules(s)...)
 	rs = append(rs, sourceRule{!s.Check && s.Creature.MagicResistance && slices.Contains(s.Against, AgainstMagic), SourceMagicResistance, ModeAdvantage, ""})
 	rs = append(rs, sourceRule{!s.Check && s.TypeMode != ModeNormal, SourceTargetCreatureType, s.TypeMode, s.CreatureType})
+	rs = append(rs, sourceRule{!s.Check && s.FightingCaster, SourceFightingCaster, ModeAdvantage, ""})
 	return append(appendRules(nil, rs), taggedSaveSources(s)...)
 }
 

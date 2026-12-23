@@ -18490,8 +18490,10 @@ export enum SpellEffectReason {
   ABOVE_LIMIT = 2,
 
   /**
-   * A pool: it was unconscious already, or at 0 hit points, and the pool went
-   * past it.
+   * A pool: the pool went past it and spent nothing: it was unconscious already or
+   * at 0 hit points, or the spell does not touch it (Sleep: undead, charm immune,
+   * Fey Ancestry; Color Spray: whoever cannot see). `no_effect_reason` says which
+   * of these, to who may read it.
    *
    * @generated from enum value: SPELL_EFFECT_REASON_SKIPPED = 3;
    */

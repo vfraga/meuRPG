@@ -506,7 +506,7 @@ describe('the spells that read hit points', () => {
             "icon": "block",
             "id": "Lobo",
             "label": "Lobo",
-            "math": "já estava inconsciente ou a 0 PV",
+            "math": "a magia não a afeta",
             "word": "Não afetado",
           },
           {

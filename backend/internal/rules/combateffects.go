@@ -245,8 +245,10 @@ type EffectSave struct {
 	OnPass string `json:"on_pass,omitempty"`
 	OnFail string `json:"on_fail,omitempty"`
 	// OnDamage says the save is asked again each time the target takes damage, with
-	// advantage (Hideous Laughter).
+	// advantage when DamageAdvantage says so (Hideous Laughter).
 	OnDamage bool `json:"on_damage,omitempty"`
+	// DamageAdvantage gives advantage on the save the damage asks; only with OnDamage.
+	DamageAdvantage bool `json:"damage_advantage,omitempty"`
 }
 
 // EffectTrigger is damage an effect deals to a creature, with no saving throw: at the start of
@@ -300,10 +302,15 @@ type EffectDef struct {
 	Applies string `json:"applies,omitempty"`
 	// PerTarget gives each creature of a pool an effect of its own, so that the master ends one alone.
 	PerTarget bool `json:"per_target,omitempty"`
-	// EndsOnDamage ends the effect on a creature that takes damage (Sleep), and on no other.
-	EndsOnDamage bool `json:"ends_on_damage,omitempty"`
-	// TargetType limits the targets to a creature type ("humanoid": Hold Person).
+	// EndsOnDamage ends the effect on a creature that takes damage, and on no other: EndsOnAnyDamage (Sleep) or
+	// EndsOnCasterSideDamage, only from someone on the caster's side (Charm Person).
+	EndsOnDamage string `json:"ends_on_damage,omitempty"`
+	// TargetType limits the targets to a creature type ("humanoid": Hold Person; "beast": Animal Friendship).
 	TargetType string `json:"target_type,omitempty"`
+	// MaxIntelligence is the highest Intelligence score the effect takes hold of; 0 is no limit.
+	MaxIntelligence int `json:"max_intelligence,omitempty"`
+	// FightAdvantage gives advantage on the save to a target fighting the caster or its side.
+	FightAdvantage bool `json:"fight_advantage,omitempty"`
 	// OnEnd is the effect that follows when this one ends (Haste's lethargy).
 	OnEnd string `json:"on_end,omitempty"`
 	// EndsEffectsOf are the effect keys that end on the target when this one ends
@@ -347,6 +354,21 @@ type combatEffects struct {
 	spells     map[string]*EffectDef
 	effects    map[string]*EffectDef
 }
+
+// What damage ends an effect (EffectDef.EndsOnDamage).
+const (
+	EndsOnAnyDamage        = "any"
+	EndsOnCasterSideDamage = "caster_side"
+)
+
+// The creature types an effect may be limited to (EffectDef.TargetType).
+const (
+	TargetTypeHumanoid = "humanoid"
+	TargetTypeBeast    = "beast"
+)
+
+// maxAbilityScore is the highest score an ability may have (SRD 5.1).
+const maxAbilityScore = 30
 
 // EffectAppliesPool is the applies of a pool spell's effect (Sleep, Color Spray).
 const EffectAppliesPool = "pool"
@@ -448,9 +470,6 @@ func (c *content) loadEffectSpells(f *combatEffectsFile, out *combatEffects) err
 // condition, which only effects/spells.json states.
 func (c *content) loadPoolEffect(def *EffectDef) error {
 	if def.Applies != EffectAppliesPool {
-		if def.PerTarget {
-			return errors.New("per_target goes with applies pool")
-		}
 		return nil
 	}
 	fx, ok := c.spellEffects[def.Key]
@@ -466,8 +485,8 @@ func (c *content) loadPoolEffect(def *EffectDef) error {
 
 // checkOnlySpells refuses on an entry that is not a spell's what only a spell's effect may say.
 func checkOnlySpells(_ *content, d *EffectDef, _ *combatEffects, bad effectFail) error {
-	if d.Kind != "spell" && (d.Applies == EffectAppliesPool || d.PerTarget || d.EndsOnDamage) {
-		return bad("applies pool, per_target and ends_on_damage are for a spell's effect")
+	if d.Kind != "spell" && (d.Applies == EffectAppliesPool || d.PerTarget || d.EndsOnDamage != "" || d.FightAdvantage || d.MaxIntelligence != 0) {
+		return bad("applies pool, per_target, ends_on_damage, fight_advantage and max_intelligence are for a spell's effect")
 	}
 	return nil
 }
@@ -513,9 +532,14 @@ func (c *content) checkEffectDefs(_ *combatEffectsFile, out *combatEffects) erro
 }
 
 // checkRiderDuration refuses a duration on a spell's entry, but for the rider of an instantaneous
-// spell, whose clock is its target's next turn (riderDurations).
+// spell, whose clock is its target's next turn (riderDurations), and until_dismissed on a spell of an hour or
+// more, whose time a fight does not count.
 func checkRiderDuration(sp *srd51.Spell, d *EffectDuration) error {
-	if parseDuration(sp.Duration, sp.Concentration).Kind != DurationInstantaneous {
+	own := parseDuration(sp.Duration, sp.Concentration)
+	if secs, timed := own.Seconds(); d.Kind == EffectDurationUntilDismissed && timed && secs >= secondsPerHour {
+		return nil
+	}
+	if own.Kind != DurationInstantaneous {
 		return errors.New("a spell's duration comes from the spell, leave duration out (only the rider of an instantaneous spell has its own)")
 	}
 	if !slices.Contains(riderDurations, d.Kind) {
@@ -595,8 +619,20 @@ func checkEffectHeader(_ *content, d *EffectDef, _ *combatEffects, bad effectFai
 	if d.Visibility != "" && d.Visibility != EffectVisibilityPublic && d.Visibility != EffectVisibilityOwner {
 		return bad("unknown visibility %q", d.Visibility)
 	}
-	if d.TargetType != "" && d.TargetType != "humanoid" {
-		return bad("the only target type limit is humanoid")
+	return checkEffectLimits(d, bad)
+}
+
+// checkEffectLimits checks what limits an effect's targets and what a fight does to it.
+func checkEffectLimits(d *EffectDef, bad effectFail) error {
+	switch {
+	case d.TargetType != "" && d.TargetType != TargetTypeHumanoid && d.TargetType != TargetTypeBeast:
+		return bad("the target type limit is humanoid or beast")
+	case d.EndsOnDamage != "" && d.EndsOnDamage != EndsOnAnyDamage && d.EndsOnDamage != EndsOnCasterSideDamage:
+		return bad("ends_on_damage must be any or caster_side")
+	case d.MaxIntelligence < 0 || d.MaxIntelligence > maxAbilityScore:
+		return bad("max_intelligence must be 1 to %d", maxAbilityScore)
+	case d.FightAdvantage && d.Applies != "failed_save":
+		return bad("fight_advantage goes with applies failed_save")
 	}
 	return nil
 }
@@ -681,6 +717,9 @@ func checkEffectSave(s *EffectSave, all *combatEffects, bad effectFail) error {
 	}
 	if !slices.Contains(saveAbilities, s.Ability) {
 		return bad("a save needs an ability")
+	}
+	if s.DamageAdvantage && !s.OnDamage {
+		return bad("damage_advantage goes with on_damage")
 	}
 	if s.OnPass != "" && s.OnPass != "end" {
 		return bad("on_pass can only be end")
@@ -1060,10 +1099,8 @@ func (c *Content) ConditionInfo(key string) (ConditionInfo, bool) {
 }
 
 // SpellEffectRounds is how many rounds a spell's effect lasts in a combat, from
-// the spell's own duration: ten for each minute; 0 for a spell that lasts an
-// hour or more (the app does not count that time: the effect lasts until the
-// master ends it or the concentration does), and for one that has no timed
-// duration.
+// the spell's own duration: ten for each minute, 600 for an hour; 0 for one
+// that has no timed duration.
 func (c *Content) SpellEffectRounds(spellKey string) int {
 	d, ok := c.c.spellDetails[spellKey]
 	if !ok {

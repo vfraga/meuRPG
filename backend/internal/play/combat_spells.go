@@ -601,8 +601,13 @@ func (s *Service) spellSave(ctx context.Context, c *combatTx, m authz.Membership
 	if err != nil || rule.NoEffect { // no save and no damage: the master reads why (SRD 5.1)
 		return err
 	}
+	fighting, err := s.fightingCaster(ctx, c, sp, caster, target)
+	if err != nil {
+		return err
+	}
 	sources := combat.SaveMode(combat.SaveScene{
 		Creature: creature, Ability: sp.SaveAbility, EffectVisible: true, Against: against, TypeMode: rule.Mode, CreatureType: rule.CreatureType,
+		FightingCaster: fighting,
 	})
 	bonuses := rollBonusesOf(modes.in.states, target.ID, rules.RollAppliesSave)
 	save.Bonus += bonusTotal(bonuses)
@@ -777,6 +782,17 @@ func (s *Service) spellSaveScene(ctx context.Context, c *combatTx, campaignID st
 	}
 	against, err := s.spellSaveAgainst(ctx, c, sp)
 	return targetSheet, creature, against, err
+}
+
+// fightingCaster says the spell gives advantage to a target fighting its caster, and this one is: on the other side,
+// in a combat under way (SRD 5.1, Charm Person).
+func (s *Service) fightingCaster(ctx context.Context, c *combatTx, sp link.Spell, caster, target playdb.Combatant) (bool, error) {
+	content, err := s.contentOf(ctx, c)
+	if err != nil {
+		return false, err
+	}
+	def, ok := content.CombatSpellEffect(sp.Key)
+	return ok && def.FightAdvantage && c.enc.Status == statusActive && oppositeSide(target, caster), nil
 }
 
 // spellSaveAgainst is what the saving throw against a spell is against: its own kinds (against.Spell) and the

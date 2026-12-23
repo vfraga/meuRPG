@@ -283,7 +283,7 @@ func (s *Service) dealEffectDamage(ctx context.Context, c *combatTx, who playdb.
 		return false, err
 	}
 	if hit.Applied {
-		return true, s.afterDamage(ctx, c, who, damageLanded{key: conv.OrZero(st.SourceKey), pending: p, hit: hit})
+		return true, s.afterDamage(ctx, c, who, damageLanded{dealer: conv.OrZero(st.SourceID), key: conv.OrZero(st.SourceKey), pending: p, hit: hit})
 	}
 	return true, nil
 }

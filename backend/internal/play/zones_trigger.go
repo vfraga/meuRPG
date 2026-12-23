@@ -161,7 +161,7 @@ func (s *Service) resolveCatch(ctx context.Context, c *combatTx, cs []playdb.Com
 	}
 	writeZoneCaught(c, k, owner, hit, dealt)
 	if dealt.landed {
-		return s.afterDamage(ctx, c, k.who, damageLanded{key: k.z.row.SpellKey, pending: dealt.pending, hit: dealt.hit})
+		return s.afterDamage(ctx, c, k.who, damageLanded{dealer: owner.ID, key: k.z.row.SpellKey, pending: dealt.pending, hit: dealt.hit})
 	}
 	return nil
 }

@@ -428,7 +428,7 @@ func (s *Service) readEffectSaveFacts(ctx context.Context, c *combatTx, x *effec
 		kinds = against.Effect(x.zone.z.row.SpellKey, nil)
 	}
 	sources := combat.SaveMode(combat.SaveScene{Creature: f.creature, Ability: x.ability, EffectVisible: true, Against: kinds})
-	if x.t.OnDamage { // Riso Histérico: advantage on the save the damage asks (SRD)
+	if x.t.OnDamage && x.def.EndSave.DamageAdvantage { // Riso Histérico: advantage on the save the damage asks (SRD)
 		sources = append(sources, combat.Source{Kind: combat.SourceEffectSave, Effect: combat.ModeAdvantage})
 	}
 	f.sources, f.mode = sources, combat.Resolve(sources)

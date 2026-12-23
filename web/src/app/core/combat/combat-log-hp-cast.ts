@@ -32,7 +32,9 @@ function clauses(e: CombatLogEntry, ctx: LogContext): string {
       const text =
         woke(spell.effectKind, t.effect, `${subject(label, ctx)}`) ??
         `${subject(label, ctx)} ${verb}.`;
-      return i === 0 ? text : upFirst(text);
+      // The server's words, sent only to who may read why (Ancestral Feérico, to the elf's player).
+      const why = !w.affected && t.noEffectReason ? ` ${t.noEffectReason}` : '';
+      return `${i === 0 ? text : upFirst(text)}${why}`;
     })
     .join(' ');
 }
@@ -109,14 +111,15 @@ function poolCard(e: CombatLogEntry): PoolCard | undefined {
   };
 }
 
-/** The arithmetic of a creature of the pool: what was left after it, or why it was not affected. */
-function poolMath(fx: CombatLogSpellTarget['effect'], affected: boolean): string {
+/** The arithmetic of a creature of the pool: what was left after it, or why it was not affected
+ * (`why`, the server's words, before the ones of the reason's code). */
+function poolMath(fx: CombatLogSpellTarget['effect'], affected: boolean, why: string): string {
   const hp = fx?.hitPointsBefore;
   const left = fx?.poolLeft;
   if (affected && hp !== undefined && left !== undefined) {
     return `${left + hp} − ${hp} = ${left} restam`;
   }
-  return fx && !affected ? reasonWords(fx.reason, hp, left, undefined) : '';
+  return fx && !affected ? why || reasonWords(fx.reason, hp, left, undefined) : '';
 }
 
 /** One creature of the pool card: its hit points, the sum that was left, and the word with the condition it got. */
@@ -131,7 +134,8 @@ function poolRow(spell: CastSpell, t: CombatLogSpellTarget, condition: string): 
     fx?.gain,
   );
   const hp = fx?.hitPointsBefore;
-  const math = poolMath(fx, w.affected);
+  const why = w.affected ? '' : t.noEffectReason;
+  const math = poolMath(fx, w.affected, why);
   return {
     id: t.targetId,
     label,
@@ -140,15 +144,19 @@ function poolRow(spell: CastSpell, t: CombatLogSpellTarget, condition: string): 
     word: w.affected ? `${w.past}${condition ? ` · ${condition}` : ''}` : 'Não afetado',
     icon: w.icon,
     affected: w.affected,
+    ...(why ? { why } : {}),
   };
 }
 
 /** The card in one paragraph, for a screen reader: "5d8 = 22 PV. Goblin 1 (7 PV) adormeceu, 22 − 7 = 15 restam." */
 function poolSummary(roll: string, physical: boolean, rows: readonly PoolCardRow[]): string {
-  const sentences = rows.map(
-    (r) =>
-      `${r.label}${r.hitPoints ? ` (${r.hitPoints})` : ''} ${r.affected ? `${r.word.toLowerCase()}${r.math ? `, ${r.math}` : ''}` : 'não é afetado'}.`,
-  );
+  const sentences = rows.map((r) => {
+    const who = `${r.label}${r.hitPoints ? ` (${r.hitPoints})` : ''}`;
+    if (r.affected) {
+      return `${who} ${r.word.toLowerCase()}${r.math ? `, ${r.math}` : ''}.`;
+    }
+    return `${who} não é afetado${r.why ? `: ${r.why.replace(/\.$/, '')}` : ''}.`;
+  });
   return `${roll} PV${physical ? ', dado físico' : ''}. ${sentences.join(' ')}`;
 }
 
@@ -166,7 +174,7 @@ function masterTargetText(spell: CastSpell, t: CombatLogSpellTarget, ctx: LogCon
     fx?.gain,
   );
   const prep = ctx.players.has(label) ? `em ${label}` : inThe(label);
-  return `${prep}${hitPointFacts(spell, fx)}: ${masterResult(spell, fx, w)}`;
+  return `${prep}${hitPointFacts(spell, fx)}: ${masterResult(spell, t, w)}`;
 }
 
 /** " (27 PV, limite de 150)": the hit points before and the limit of the spell, whichever the entry has. */
@@ -184,9 +192,10 @@ function hitPointFacts(spell: CastSpell, fx: CombatLogSpellTarget['effect']): st
 /** What happened to the creature: the healing, the condition it got, or why it was spared. */
 function masterResult(
   spell: CastSpell,
-  fx: CombatLogSpellTarget['effect'],
+  t: CombatLogSpellTarget,
   w: ReturnType<typeof effectWords>,
 ): string {
+  const fx = t.effect;
   const healed =
     fx?.healed !== undefined && w.affected ? gainWords(spell.effectKind, fx.healed, fx.gain) : '';
   if (healed) {
@@ -195,8 +204,8 @@ function masterResult(
   if (w.affected) {
     return w.present;
   }
-  const reason = fx
-    ? reasonWords(fx.reason, fx.hitPointsBefore, fx.poolLeft, spell.effectThreshold)
-    : '';
+  const reason =
+    t.noEffectReason ||
+    (fx ? reasonWords(fx.reason, fx.hitPointsBefore, fx.poolLeft, spell.effectThreshold) : '');
   return `${w.present}${reason ? `: ${reason}` : ''}`;
 }

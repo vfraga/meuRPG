@@ -1,11 +1,13 @@
 package play
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 
 	"connectrpc.com/connect"
 
@@ -38,6 +40,8 @@ const (
 	whyImmune      = "o alvo é imune à condição"
 	whyTooSimple   = "a Inteligência do alvo é 4 ou menos"
 	whyWearsArmor  = "o alvo veste armadura"
+	whyNotBeast    = "alvo não é uma fera"
+	whyTooClever   = "a Inteligência do alvo é %d ou mais"
 )
 
 // applyLastingSpell puts the effect of a spell on the targets it took hold of. targs and
@@ -310,6 +314,9 @@ func (s *Service) whyNoHold(content *rules.Content, def *rules.EffectDef, states
 	if key == "" {
 		key = kinds[t.CharacterID]
 	}
+	if why := beyondLimit(content, def, key, sheets[t.ID]); why != "" {
+		return why
+	}
 	if why := s.noEffectWhy(content, def, key, sheets[t.ID].Intelligence); why != "" {
 		return why
 	}
@@ -317,6 +324,20 @@ func (s *Service) whyNoHold(content *rules.Content, def *rules.EffectDef, states
 		return combat.ImmuneTo(effectModsOf(states, t.ID), k) || sheetImmuneTo(sheets[t.ID], k)
 	}) {
 		return whyImmune
+	}
+	return ""
+}
+
+// beyondLimit says why the target is outside the effect's own limits (Animal Friendship: a beast of Intelligence 3 or
+// less), "" when it is not. A character with no stat block and no creature type is not a beast.
+func beyondLimit(content *rules.Content, def *rules.EffectDef, monsterKey string, traits link.Traits) string {
+	creature, _ := content.CreatureByKey(monsterKey)
+	kind := cmp.Or(creature.Type, traits.CreatureType)
+	switch {
+	case def.TargetType == rules.TargetTypeBeast && !strings.EqualFold(kind, rules.TargetTypeBeast):
+		return whyNotBeast
+	case def.MaxIntelligence > 0 && steed.Intelligence(traits.Intelligence, creature.Abilities) > def.MaxIntelligence:
+		return fmt.Sprintf(whyTooClever, def.MaxIntelligence+1)
 	}
 	return ""
 }
@@ -420,7 +441,7 @@ func (s *Service) noEffectWhy(content *rules.Content, def *rules.EffectDef, mons
 	if !known {
 		return ""
 	}
-	if def.TargetType == "humanoid" && !combat.IsHumanoid(creature.Type) {
+	if def.TargetType == rules.TargetTypeHumanoid && !combat.IsHumanoid(creature.Type) {
 		return whyNotHumanoid
 	}
 	if slices.ContainsFunc(def.Conditions, func(k string) bool { return immuneCreature(creature, k) }) {

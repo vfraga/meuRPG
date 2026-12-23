@@ -395,6 +395,43 @@ func TestAPlayerReadsASkippedCreatureAsOneThePoolDidNotReach(t *testing.T) {
 	}
 }
 
+// wantNoReasonForTheOwner wants the master's log to say why the spell passed Toren over, and Toren's own player's none.
+func (a *armed) wantNoReasonForTheOwner(t *testing.T, e *playv1.Encounter, why string) {
+	t.Helper()
+	for _, c := range []struct {
+		u    *user
+		want string
+	}{{a.master, why}, {a.caio, ""}} {
+		targets := spellEntry(t, a.log(t, c.u, e)).GetSpell().GetTargets()
+		i := slices.IndexFunc(targets, func(tg *playv1.CombatLogSpellTarget) bool { return tg.GetTargetLabel() == "Toren" })
+		if i < 0 || targets[i].GetNoEffectReason() != c.want {
+			t.Errorf("the log's targets = %v, want %q on Toren", targets, c.want)
+		}
+	}
+}
+
+// Heroism's immunity is rewritten to the charmed one: no character of the table has it by its sheet.
+func TestACharmImmuneCharactersPlayerReadsNoReason(t *testing.T) {
+	t.Parallel()
+	a, e := spellTable(t, spellTableOptions{})
+	a.stand(t, squares{"Toren": {6, 3}, "Capitão Goblin": {14, 8}})
+	a.mustAddEffect(t, e, heroismKey, []string{"Toren"}, nil)
+	a.execSQL(t, `UPDATE combatant_states SET modifiers = '[{"kind":"condition_immunity","conditions":["condition:charmed"]}]' WHERE source_key = 'spell:heroism'`)
+	a.sleepOn(t, a.ana, e, 9, "Toren")
+	a.wantAwake(t, e, "after the cast", "Toren")
+	a.wantNoReasonForTheOwner(t, e, wordsCharmFree)
+}
+
+func TestABlindedCharactersPlayerReadsNoReason(t *testing.T) {
+	t.Parallel()
+	a, e := sprayTable(t)
+	a.stand(t, squares{"Goblin": {14, 0}})
+	a.stand(t, squares{"Toren": {4, 3}}) // alone in the cone
+	a.setConditions(t, e, "Toren", blindedC)
+	a.spray(t, a.master, e, "Toren")
+	a.wantNoReasonForTheOwner(t, e, wordsCannotSee)
+}
+
 // elfTable is spellTable with Toren an elf and Pensantus a half-elf, both with Fey Ancestry, next to the goblin.
 func elfTable(t *testing.T) (*armed, *playv1.Encounter) {
 	t.Helper()

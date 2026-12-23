@@ -203,6 +203,7 @@ var staticSentences = map[string]string{
 	combat.SourceArmorUntrained:   LabelArmorUntrained + ": desvantagem em testes, ataques e testes de resistência de Força e Destreza",
 	combat.SourceOutlinedTarget:   "Alvo delineado: vantagem se o atacante o vê",
 	combat.SourceFavor:            LabelFavor,
+	combat.SourceFightingCaster:   "Vantagem: o alvo está lutando contra o conjurador ou seus aliados",
 }
 
 // otherSentence writes, in Portuguese, a source of a saving throw or an ability check, or one an

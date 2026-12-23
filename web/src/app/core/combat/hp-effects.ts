@@ -201,7 +201,8 @@ export function effectWords(
   }
 }
 
-/** Why the master is told a target was not affected, in words (only he gets the reason). */
+/** Why the master is told a target was not affected, when the server sends no words of its own
+ * (only he gets the reason). */
 export function reasonWords(
   reason: SpellEffectReason,
   hitPoints: number | undefined,
@@ -218,7 +219,7 @@ export function reasonWords(
         ? 'acima do limite'
         : `${hitPoints ?? ''} PV, acima do limite de ${threshold}`.trim();
     case SpellEffectReason.SKIPPED:
-      return 'já estava inconsciente ou a 0 PV';
+      return 'a magia não a afeta';
     case SpellEffectReason.NOT_AT_ZERO:
       return 'não estava a 0 PV';
     default:

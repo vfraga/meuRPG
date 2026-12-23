@@ -67,6 +67,14 @@ A combatant with the `spell:faerie-fire` effect is outlined.
 `combat_advantage.go` reads it for the attack's sources (`combat.Creature.Outlined`) and for the hostile beside a ranged attacker (`hostileNear`), and `combat_sight.go` for the reactions (see [Who sees whom](reactions.md#who-sees-whom)).
 An outlined creature gets nothing from being invisible, as attacker or target; a hide still counts.
 
+## Charms and what limits a spell
+
+`target_type` (`humanoid`, `beast`) and `max_intelligence` limit whom an effect takes hold of (`beyondLimit`, `noEffectWhy`): the creature saves as any other, the hit reads "no effect" and only the master reads why.
+`ends_on_damage` is under [What damage ends](attacks-and-damage.md#what-damage-ends), and `fight_advantage` under [Roll modes](attacks-and-damage.md#roll-modes).
+A spell of an hour or more may state `duration: until_dismissed`: a combat counts no round for it, and it goes with its character out of the fight as such.
+`per_target` gives each creature an effect of its own, so the master ends one alone.
+The save a damage asks again has advantage when the row says `damage_advantage` (Hideous Laughter).
+
 ## What a player may read
 
 The area a spell keeps on the map (Spirit Guardians, Moonbeam, Cloudkill, Web, Grease, Entangle, Fog Cloud, Darkness, Stinking Cloud, Silence, Spike Growth, Wall of Fire) is not an effect on a creature; it is a zone with its own table and hooks, and the concentration, the clock and the web's effect it shares with the effects are described in [Spell zones](spell-zones.md).

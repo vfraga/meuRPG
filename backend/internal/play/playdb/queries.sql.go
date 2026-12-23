@@ -3571,6 +3571,26 @@ func (q *Queries) GetPendingDamage(ctx context.Context, arg GetPendingDamagePara
 	return i, err
 }
 
+const getPendingDamageCaster = `-- name: GetPendingDamageCaster :one
+SELECT (payload->'lasting'->>'caster')::TEXT AS caster FROM session_events
+WHERE encounter_id = $1 AND payload->>'pending_id' = $2::TEXT AND payload->'lasting'->>'caster' IS NOT NULL
+ORDER BY seq DESC
+LIMIT 1
+`
+
+type GetPendingDamageCasterParams struct {
+	EncounterID *string
+	PendingID   string
+}
+
+// The caster named by the line of a damage that a zone or an effect rolled, and that waited for the master.
+func (q *Queries) GetPendingDamageCaster(ctx context.Context, arg GetPendingDamageCasterParams) (string, error) {
+	row := q.db.QueryRow(ctx, getPendingDamageCaster, arg.EncounterID, arg.PendingID)
+	var caster string
+	err := row.Scan(&caster)
+	return caster, err
+}
+
 const getPendingFavorPassOfGiver = `-- name: GetPendingFavorPassOfGiver :one
 SELECT id, campaign_id, game_session_id, from_character_id, to_character_id, asked_by_user_id, status, ask_key, closed_key, created_at, closed_at FROM favor_passes WHERE from_character_id = $1 AND status = 'pending'
 `

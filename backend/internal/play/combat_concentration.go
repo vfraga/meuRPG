@@ -38,6 +38,9 @@ type damageLanded struct {
 	key      string // the attack or spell
 	pending  playdb.PendingDamage
 	hit      damageHit
+	// dealer is who dealt it when the pending damage and the events written so far do not say: the caster of the
+	// zone or of the effect that rolled it.
+	dealer string
 }
 
 // afterDamage opens what a landed damage asks of its target: the end of a
@@ -47,7 +50,14 @@ func (s *Service) afterDamage(ctx context.Context, c *combatTx, target playdb.Co
 	if d.pending.Healing || !d.hit.Applied {
 		return nil
 	}
-	if err := s.endEffectsOnDamage(ctx, c, &target, d.hit.Amount, d.attacker); err != nil {
+	dealer := d.dealer
+	if dealer == "" {
+		var err error
+		if dealer, err = s.dealerOf(ctx, c, d.pending); err != nil {
+			return err
+		}
+	}
+	if err := s.endEffectsOnDamage(ctx, c, &target, d.hit.Amount, dealer); err != nil {
 		return err
 	}
 	if isCreature(target) {

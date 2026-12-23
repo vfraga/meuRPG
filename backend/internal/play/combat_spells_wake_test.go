@@ -3,7 +3,11 @@ package play
 import (
 	"testing"
 
+	"connectrpc.com/connect"
+
+	mapsv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/maps/v1"
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
+	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
 )
 
 // Sleep ends on the creature that takes damage, on every road the damage lands by, and the undo of that damage puts it
@@ -58,6 +62,51 @@ func TestATrapsDamageWakesAndItsUndoPutsTheSleepBack(t *testing.T) {
 	r.wantAwake(t, e, "after the trap", "Goblin 1")
 	r.armed.undoLast(t, e)
 	r.wantSleeping(t, e, "after the undo", "Goblin 1")
+}
+
+// A trap's damage fired outside the combat waits for the master, and lands beside the combat's write (wakeCharacter).
+func TestATrapsDamageSettledBesideTheFightWakesACharacter(t *testing.T) {
+	t.Parallel()
+	r := newTrapRig(t)
+	hole := r.trap(t, "Fosso", 12, 7, pit("2d6"), func(s *mapsv1.TrapSpec) { s.Trigger = rulesv1.TrapTrigger_TRAP_TRIGGER_MANUAL })
+	r.place(t, r.pens.GetId(), 12, 7)
+	r.h.roller.queue(3, 4)
+	if _, err := r.fireByHand(t, hole); err != nil {
+		t.Fatalf("FireTrap() error = %v", err)
+	}
+	damages := r.trapDamages(t)
+	if len(damages) != 1 {
+		t.Fatalf("the trap damages = %v, want one on Pensantus", damages)
+	}
+	e := r.fight(t)
+	r.mustAddEffect(t, e, sleepSpell, []string{"Pensantus"}, nil)
+	r.wantSleeping(t, e, "before the damage is applied", "Pensantus")
+	if _, err := r.master.play.ApplyTrapDamage(t.Context(), connect.NewRequest(&playv1.ApplyTrapDamageRequest{
+		CampaignId: r.campaignID, TrapDamageId: damages[0].GetId(), IdempotencyKey: newKey(),
+	})); err != nil {
+		t.Fatalf("ApplyTrapDamage() error = %v", err)
+	}
+	r.wantAwake(t, e, "after the damage", "Pensantus")
+}
+
+func TestAFallsDamageWakesAndItsUndoPutsTheSleepBack(t *testing.T) {
+	t.Parallel()
+	r, e, hole := openPitRig(t)
+	r.mustAddEffect(t, e, sleepSpell, []string{"Toren"}, nil)
+	r.h.roller.queue(3)
+	if _, err := r.fireByHand(t, hole, r.id(t, "Toren")); err != nil {
+		t.Fatalf("FireTrap() error = %v", err)
+	}
+	if w := r.windowOf(t, r.ana, playv1.ReactionKind_REACTION_KIND_FEATHER_FALL); w != nil {
+		r.mustAnswer(t, r.ana, e, w.GetId(), passAnswer)
+	}
+	r.wantSleeping(t, e, "before the fall's damage lands", "Toren")
+	if _, err := r.armed.settle(t, r.master, e, r.torenFallID(t), true); err != nil {
+		t.Fatalf("ApplyPendingDamage() error = %v", err)
+	}
+	r.wantAwake(t, e, "after the fall", "Toren")
+	r.armed.undoLast(t, e)
+	r.wantSleeping(t, e, "after the undo", "Toren")
 }
 
 // Acid Arrow's later damage, put by the master, lands as the goblin's turn starts: after Brisa's, the one before it.

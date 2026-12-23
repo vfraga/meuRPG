@@ -131,7 +131,7 @@ func TestSpellTargetOverrides(t *testing.T) {
 			delete(kindOf, k)
 		}
 	}
-	want(TargetCreature, "spell:telekinesis", "spell:disintegrate", "spell:vampiric-touch", "spell:produce-flame", "spell:eyebite")
+	want(TargetCreature, "spell:animal-friendship", "spell:telekinesis", "spell:disintegrate", "spell:vampiric-touch", "spell:produce-flame", "spell:eyebite")
 	want(TargetSelf, "spell:detect-evil-and-good", "spell:detect-magic", "spell:detect-poison-and-disease", "spell:speak-with-plants",
 		"spell:branding-smite", "spell:divine-favor", "spell:flame-blade", "spell:contact-other-plane", "spell:magic-jar", "spell:scrying", "spell:wish",
 		"spell:fire-shield", "spell:dimension-door")

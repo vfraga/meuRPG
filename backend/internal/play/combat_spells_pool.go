@@ -2,17 +2,21 @@ package play
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"slices"
 
+	"github.com/jackc/pgx/v5"
+
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
 
 // What a pool spell (Sleep, Color Spray) asks of the creatures it may touch, what it leaves on the ones it
 // reached, and the end of an effect on a creature that takes damage (SRD 5.1, RN-20, RN-22). The rules are
-// rules/combat's (PoolSkip).
+// rules/combat's (PoolSkip). Which damage ends an effect is the effect's own (rules.EffectDef.EndsOnDamage).
 
 // poolSkip is why the spell does not touch a creature, for the master, and whether its player reads it too.
 type poolSkip struct {
@@ -82,11 +86,11 @@ func (f *castFlow) putPoolEffects(ctx context.Context) error {
 // endDamage is why an effect that ends when its creature takes damage ended.
 const endDamage = "damage"
 
-// endEffectsOnDamage ends the target's effects that end when it takes damage (Sleep), and no other
-// creature's. A damage of 0 ends nothing; one that temporary hit points absorbed does. It leaves on target
-// the conditions the combatant has now, so that what is written over them next does not bring one back. The
-// third argument is who dealt the damage, "" when nobody.
-func (s *Service) endEffectsOnDamage(ctx context.Context, c *combatTx, target *playdb.Combatant, amount int32, _ string) error {
+// endEffectsOnDamage ends the target's effects that end when it takes damage (Sleep) or takes it from the
+// caster's side (Charm Person), and no other creature's. A damage of 0 ends nothing; one that temporary hit
+// points absorbed does. It leaves on target the conditions the combatant has now, so that what is written over
+// them next does not bring one back. dealer is the combatant that dealt the damage, "" when nobody.
+func (s *Service) endEffectsOnDamage(ctx context.Context, c *combatTx, target *playdb.Combatant, amount int32, dealer string) error {
 	if amount <= 0 {
 		return nil
 	}
@@ -98,14 +102,14 @@ func (s *Service) endEffectsOnDamage(ctx context.Context, c *combatTx, target *p
 	if err != nil {
 		return fmt.Errorf("list the effects: %w", err)
 	}
-	ending := slices.DeleteFunc(rows, func(st playdb.CombatantState) bool {
-		def, ok := s.effectDef(content, conv.OrZero(st.SourceKey))
-		return st.CombatantID != target.ID || !ok || !def.EndsOnDamage
-	})
 	cs, err := listCombatants(ctx, c)
 	if err != nil {
 		return err
 	}
+	ending := slices.DeleteFunc(rows, func(st playdb.CombatantState) bool {
+		def, ok := s.effectDef(content, conv.OrZero(st.SourceKey))
+		return st.CombatantID != target.ID || !ok || !harmEnds(def.EndsOnDamage, cs, conv.OrZero(st.SourceID), dealer)
+	})
 	if len(ending) > 0 {
 		if err := s.endEffectRows(ctx, c, cs, ending, endDamage); err != nil {
 			return err
@@ -118,6 +122,33 @@ func (s *Service) endEffectsOnDamage(ctx context.Context, c *combatTx, target *p
 		target.Conditions, target.EffectConditions = now.Conditions, now.EffectConditions
 	}
 	return nil
+}
+
+// harmEnds says damage dealt by dealer ends an effect that source cast, by the effect's rule. Both sides are read
+// as they are now; a caster that left the fight has none, so only any damage ends its effect.
+func harmEnds(rule string, cs []playdb.Combatant, source, dealer string) bool {
+	if rule != rules.EndsOnCasterSideDamage {
+		return rule == rules.EndsOnAnyDamage
+	}
+	from, hurt := combatantByID(cs, dealer)
+	caster, here := combatantByID(cs, source)
+	return hurt && here && !oppositeSide(from, caster)
+}
+
+// dealerOf is who dealt a pending damage: its attacker, or, for what a zone or an effect rolled, the caster its
+// line names; "" for a trap's and a fall's.
+func (s *Service) dealerOf(ctx context.Context, c *combatTx, p playdb.PendingDamage) (string, error) {
+	if p.AttackerID != nil || p.EffectSourceKey == nil {
+		return conv.OrZero(p.AttackerID), nil
+	}
+	caster, err := c.q.GetPendingDamageCaster(ctx, playdb.GetPendingDamageCasterParams{EncounterID: &c.enc.ID, PendingID: p.ID})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("find who dealt the damage: %w", err)
+	}
+	return caster, nil
 }
 
 // wakeCharacter is endEffectsOnDamage for a character's damage settled beside the combat's write.
