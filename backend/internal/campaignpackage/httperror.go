@@ -50,6 +50,7 @@ func (s *Service) writeError(w http.ResponseWriter, r *http.Request, err error) 
 	if he.retryAfter > 0 {
 		header.Set("Retry-After", strconv.Itoa(he.retryAfter))
 	}
+	rpcerr.RecordBody(r.Context(), he.code, he.reason)
 	w.WriteHeader(he.status)
 	body, jerr := json.Marshal(map[string]string{"code": he.code.String(), "reason": he.reason.String(), "message": he.message})
 	if jerr != nil {

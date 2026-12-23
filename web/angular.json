@@ -51,6 +51,10 @@
                 }
               ],
               "outputHashing": "all",
+              // To read the line of an error report (docs/operations/logs.md#browser-errors). No script points at its
+              // map, and scripts/compress.mjs moves the maps out of what the server serves. A build without maps names
+              // its files differently, so they are part of every production build.
+              "sourceMap": { "scripts": true, "styles": false, "hidden": true },
               "optimization": {
                 "scripts": true,
                 "fonts": true,

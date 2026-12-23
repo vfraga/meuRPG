@@ -121,11 +121,12 @@ flowchart TD
     R["HTTP request"] --> L["logRequests: request id, one http request line"]
     L --> H["securityHeaders"]
     H --> S["slowclient.Middleware: body and write deadlines"]
-    S --> I["Per-IP rate limit, API prefixes only"]
+    S --> I["Per-IP rate limit, API prefixes and /browser-errors only"]
     I --> C["http.CrossOriginProtection: CSRF"]
     C --> M{"ServeMux"}
     M -->|"/meurpg.*"| CN["Connect handler"]
     M -->|"/auth/*"| AU["identity routes"]
+    M -->|"/browser-errors"| BE["browsererror handler"]
     M -->|"/images, /uploads, /downloads"| HR["Module HTTP routes"]
     M -->|"/healthz, /readyz"| P["Probes"]
     M -->|"anything else"| ST["Static handler: file, or index.html"]
@@ -141,6 +142,7 @@ The outermost layers are in `platform/httpserver`; the Connect options are in `c
 3. **CSRF.** `http.CrossOriginProtection` refuses a cross-origin state-changing request ([Identity](identity.md#csrf)).
 4. **Routing.** Connect services are mounted at `/meurpg.<module>.v1.<Service>/`.
    `/auth/*` is the sign-in flow; `/images/`, `/uploads/` and `/downloads/` are plain HTTP routes of the `maps` and `campaignpackage` modules.
+   `/browser-errors` takes the errors the web app reports ([Logs](logs.md#browser-errors)); it exists only when the server serves a web build.
    Every other path is the Angular build, with `index.html` as the fallback for the router.
 5. **Connect interceptors**, outermost first: `rpclog` (logs the final outcome), `WithRecover` (a panic becomes `internal`), the stream send deadline, then the service's own chain: the session interceptor finds the caller, the per-user rate limit runs, and `authz.Interceptor` prepares the per-request membership memo.
    Every unary call must carry `Connect-Protocol-Version: 1`.

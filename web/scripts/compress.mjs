@@ -2,8 +2,18 @@
 // The Go server (backend/internal/platform/httpserver/static.go) serves them to clients that accept them.
 // A copy is kept only when it is smaller than the original.
 // index.html is never compressed.
+// First it moves the source maps of the scripts to dist/web/sourcemaps: they are not served, and they are how a
+// frame of an error report becomes a source line (docs/operations/logs.md#browser-errors).
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
-import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -15,6 +25,15 @@ if (!existsSync(root)) {
     `compress.mjs: ${root} does not exist. The Angular build did not write its output; run it first (npm run build) and read its errors.`,
   );
   process.exit(1);
+}
+
+const maps = resolve(root, '..', 'sourcemaps');
+rmSync(maps, { recursive: true, force: true });
+mkdirSync(maps);
+for (const name of readdirSync(root)) {
+  if (name.endsWith('.js.map')) {
+    renameSync(join(root, name), join(maps, name));
+  }
 }
 
 const variants = [

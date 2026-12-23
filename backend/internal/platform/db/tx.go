@@ -10,6 +10,8 @@ import (
 	"github.com/cockroachdb/cockroach-go/v2/crdb"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
+
+	"github.com/PuraFome/meuRPG/backend/internal/platform/logging"
 )
 
 // TxStarter is anything that can begin a transaction. Both *pgxpool.Pool and
@@ -133,6 +135,7 @@ func runTx(ctx context.Context, conn TxStarter, opts pgx.TxOptions, policy crdb.
 		case <-ctx.Done():
 			return errors.Join(ctx.Err(), err)
 		}
+		logging.AddTxRetry(ctx)
 	}
 }
 

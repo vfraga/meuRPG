@@ -14,6 +14,7 @@ on:
     paths:
       - "web/**"
       - "proto/error-reasons.json"
+      - "backend/internal/platform/browsererror/lists.json"
       - ".github/workflows/web.yml"
       - ".node-version"
 
@@ -61,7 +62,7 @@ jobs:
         if: env.DIFF == 'true'
         uses: ./.github/actions/select
         with:
-          pattern: '^(web/|proto/error-reasons\.json$|\.github/workflows/web\.yml$|\.node-version$)'
+          pattern: '^(web/|proto/error-reasons\.json$|backend/internal/platform/browsererror/lists\.json$|\.github/workflows/web\.yml$|\.node-version$)'
 
   web:
     needs: select

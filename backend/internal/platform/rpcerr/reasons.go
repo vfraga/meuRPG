@@ -1,5 +1,13 @@
 package rpcerr
 
+import (
+	"context"
+
+	"connectrpc.com/connect"
+
+	"github.com/PuraFome/meuRPG/backend/internal/platform/logging"
+)
+
 // Reason is the machine word in the JSON body of an HTTP route's error
 // (`{"code": "...", "reason": "...", "message": "..."}`). The routes that are
 // not Connect calls (uploads, downloads, the voice of a line) cannot carry a
@@ -42,3 +50,20 @@ const (
 	// ReasonRefused means the service behind the route refused the content.
 	ReasonRefused Reason = "REFUSED"
 )
+
+// bodyReasons is the closed list of the reasons of a JSON body, the ones above.
+var bodyReasons = map[Reason]bool{
+	ReasonRateLimited: true, ReasonBusy: true, ReasonUnsupportedType: true, ReasonTooLarge: true,
+	ReasonDimensions: true, ReasonCorrupt: true, ReasonMalformedRequest: true, ReasonQuota: true,
+	ReasonImagesOff: true, ReasonWrongLength: true, ReasonOff: true, ReasonDailyLimitReached: true,
+	ReasonUnavailable: true, ReasonRefused: true,
+}
+
+// RecordBody records on the request's `http request` line the code and the reason of the JSON error a plain route
+// answers. Every writer of that body calls it. A reason outside the closed list is left out of the line.
+func RecordBody(ctx context.Context, code connect.Code, reason Reason) {
+	if !bodyReasons[reason] {
+		reason = ""
+	}
+	logging.SetOutcome(ctx, code.String(), reason.String())
+}

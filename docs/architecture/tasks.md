@@ -45,7 +45,7 @@ sequenceDiagram
 2. Anything else (no header, a bad token, another audience or account, an expired token, another method) answers `401` with an empty body and no detail; the token is never logged. After a valid token, an unknown kind is `404`.
 3. The handler runs with the request's context limited to the kind's deadline, so Cloud Run keeps the CPU while it runs. `nil` is `200`, `Permanent(err)` is `200`, any other error is `500`, a panic is recovered and is `500`. The body is capped at 64 KiB.
 
-The per-IP limit (`ratelimit.Middleware`) covers only the API prefixes, so Cloud Tasks is never refused with a `429`; the CSRF protection only judges requests that carry browser headers. The static app is mounted at `/`, and the more specific `/internal/tasks/` wins.
+The per-IP limit (`ratelimit.Middleware`) does not cover `/internal/tasks/`, so Cloud Tasks is never refused with a `429`; the CSRF protection only judges requests that carry browser headers. The static app is mounted at `/`, and the more specific `/internal/tasks/` wins.
 
 The call goes to the service's `run.app` URL, which the ingress `internal-and-cloud-load-balancing` accepts from Cloud Tasks of the same project ([operations](../operations/README.md#ingress-and-cloud-tasks)).
 

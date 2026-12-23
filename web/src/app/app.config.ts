@@ -13,6 +13,7 @@ import { routes } from './app.routes';
 import { AuthService } from './core/auth/auth.service';
 import { SESSION_REFRESHER } from './core/auth/session-refresher';
 import { ConfirmGuard } from './core/confirm-guard/confirm-guard';
+import { preloadBrowserReporter } from './core/system/browser-report-loader';
 import { ChunkReload, ChunkReloadErrorHandler } from './core/system/chunk-reload';
 import { PageTitleStrategy } from './core/title/page-title';
 
@@ -28,6 +29,8 @@ export const appConfig: ApplicationConfig = {
       inject(ChunkReload);
     }),
     provideRouter(routes),
+    // The error reporter is loaded ahead of any error: a tab older than a deploy cannot fetch it afterwards.
+    provideAppInitializer(preloadBrowserReporter),
     // The transport asks the auth state to read `GetMe` again when a call answers `unauthenticated`; it cannot
     // import `AuthService` (which injects the transport), so it asks for this token.
     { provide: SESSION_REFRESHER, useExisting: AuthService },
