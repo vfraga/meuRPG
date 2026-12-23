@@ -1,0 +1,2851 @@
+[
+ {
+  "who": "J",
+  "method": "CreateCharacter",
+  "body": {
+   "campaignId": "faaca9fa-5762-47a8-9ad6-7bcdaa41789a",
+   "kind": "CHARACTER_KIND_PLAYER",
+   "name": "Salgueiro",
+   "sheet": {
+    "full": {
+     "baseScores": {
+      "strength": 10,
+      "dexterity": 14,
+      "constitution": 14,
+      "intelligence": 12,
+      "wisdom": 15,
+      "charisma": 8
+     },
+     "raceKey": "race:dwarf",
+     "subraceKey": "subrace:hill-dwarf",
+     "classes": [
+      {
+       "classKey": "class:druid",
+       "level": 4,
+       "subclassKey": "subclass:land"
+      }
+     ],
+     "backgroundKey": "background:acolyte",
+     "skillProficiencyKeys": [
+      "skill:nature",
+      "skill:perception"
+     ],
+     "hitPoints": {
+      "method": "HIT_POINTS_METHOD_AVERAGE"
+     },
+     "armorKey": "equipment:leather-armor",
+     "shield": true,
+     "weaponKeys": [
+      "equipment:scimitar",
+      "equipment:quarterstaff"
+     ],
+     "cantripKeys": [
+      "spell:produce-flame",
+      "spell:guidance",
+      "spell:shillelagh"
+     ],
+     "preparedSpellKeys": [
+      "spell:cure-wounds",
+      "spell:entangle",
+      "spell:healing-word",
+      "spell:thunderwave"
+     ],
+     "featureChoiceKeys": [
+      "trait:tool-proficiency#tool=proficiency:smiths-tools",
+      "background:acolyte#language=language:abyssal",
+      "background:acolyte#language=language:celestial",
+      "feature:bonus-cantrip=spell:shillelagh",
+      "feature:circle-of-the-land-arctic"
+     ]
+    }
+   },
+   "idempotencyKey": "5315f359-3689-4905-b458-9f371e00b84f"
+  },
+  "status": 200,
+  "answer": {
+   "character": {
+    "id": "24d19429-7484-4ec4-9fc3-35df7942ade6",
+    "campaignId": "faaca9fa-5762-47a8-9ad6-7bcdaa41789a",
+    "kind": "CHARACTER_KIND_PLAYER",
+    "state": "CHARACTER_STATE_DRAFT",
+    "name": "Salgueiro",
+    "playerUserId": "dd59e1b1-0eab-4612-b1fe-5f0ef58d43c4",
+    "sheet": {
+     "full": {
+      "baseScores": {
+       "strength": 10,
+       "dexterity": 14,
+       "constitution": 14,
+       "intelligence": 12,
+       "wisdom": 15,
+       "charisma": 8
+      },
+      "raceKey": "race:dwarf",
+      "subraceKey": "subrace:hill-dwarf",
+      "classes": [
+       {
+        "classKey": "class:druid",
+        "level": 4,
+        "subclassKey": "subclass:land"
+       }
+      ],
+      "backgroundKey": "background:acolyte",
+      "skillProficiencyKeys": [
+       "skill:nature",
+       "skill:perception"
+      ],
+      "hitPoints": {
+       "method": "HIT_POINTS_METHOD_AVERAGE"
+      },
+      "armorKey": "equipment:leather-armor",
+      "shield": true,
+      "weaponKeys": [
+       "equipment:scimitar",
+       "equipment:quarterstaff"
+      ],
+      "cantripKeys": [
+       "spell:produce-flame",
+       "spell:guidance",
+       "spell:shillelagh"
+      ],
+      "preparedSpellKeys": [
+       "spell:cure-wounds",
+       "spell:entangle",
+       "spell:healing-word",
+       "spell:thunderwave"
+      ],
+      "featureChoiceKeys": [
+       "trait:tool-proficiency#tool=proficiency:smiths-tools",
+       "background:acolyte#language=language:abyssal",
+       "background:acolyte#language=language:celestial",
+       "feature:bonus-cantrip=spell:shillelagh",
+       "feature:circle-of-the-land-arctic"
+      ]
+     }
+    },
+    "story": {},
+    "derived": {
+     "contentVersion": "srd51@a8abc93b235c+fx.70",
+     "raceNamePt": "Anão",
+     "subraceNamePt": "Anão da Colina",
+     "backgroundNamePt": "Acólito",
+     "classes": [
+      {
+       "classKey": "class:druid",
+       "namePt": "Druida",
+       "level": 4,
+       "subclassNamePt": "Círculo da Terra"
+      }
+     ],
+     "totalLevel": 4,
+     "proficiencyBonus": 2,
+     "abilities": [
+      {
+       "ability": "ABILITY_STRENGTH",
+       "namePt": "Força",
+       "base": 10,
+       "score": 10
+      },
+      {
+       "ability": "ABILITY_DEXTERITY",
+       "namePt": "Destreza",
+       "base": 14,
+       "score": 14,
+       "modifier": 2
+      },
+      {
+       "ability": "ABILITY_CONSTITUTION",
+       "namePt": "Constituição",
+       "base": 14,
+       "bonus": 2,
+       "score": 16,
+       "modifier": 3
+      },
+      {
+       "ability": "ABILITY_INTELLIGENCE",
+       "namePt": "Inteligência",
+       "base": 12,
+       "score": 12,
+       "modifier": 1
+      },
+      {
+       "ability": "ABILITY_WISDOM",
+       "namePt": "Sabedoria",
+       "base": 15,
+       "bonus": 1,
+       "score": 16,
+       "modifier": 3
+      },
+      {
+       "ability": "ABILITY_CHARISMA",
+       "namePt": "Carisma",
+       "base": 8,
+       "score": 8,
+       "modifier": -1
+      }
+     ],
+     "savingThrows": [
+      {
+       "ability": "ABILITY_STRENGTH",
+       "namePt": "Força"
+      },
+      {
+       "ability": "ABILITY_DEXTERITY",
+       "namePt": "Destreza",
+       "bonus": 2
+      },
+      {
+       "ability": "ABILITY_CONSTITUTION",
+       "namePt": "Constituição",
+       "bonus": 3
+      },
+      {
+       "ability": "ABILITY_INTELLIGENCE",
+       "namePt": "Inteligência",
+       "proficient": true,
+       "bonus": 3
+      },
+      {
+       "ability": "ABILITY_WISDOM",
+       "namePt": "Sabedoria",
+       "proficient": true,
+       "bonus": 5
+      },
+      {
+       "ability": "ABILITY_CHARISMA",
+       "namePt": "Carisma",
+       "bonus": -1
+      }
+     ],
+     "skills": [
+      {
+       "key": "skill:acrobatics",
+       "namePt": "Acrobacia",
+       "ability": "ABILITY_DEXTERITY",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 2
+      },
+      {
+       "key": "skill:animal-handling",
+       "namePt": "Adestrar Animais",
+       "ability": "ABILITY_WISDOM",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 3
+      },
+      {
+       "key": "skill:arcana",
+       "namePt": "Arcanismo",
+       "ability": "ABILITY_INTELLIGENCE",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 1
+      },
+      {
+       "key": "skill:athletics",
+       "namePt": "Atletismo",
+       "ability": "ABILITY_STRENGTH",
+       "proficiency": "PROFICIENCY_LEVEL_NONE"
+      },
+      {
+       "key": "skill:performance",
+       "namePt": "Atuação",
+       "ability": "ABILITY_CHARISMA",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": -1
+      },
+      {
+       "key": "skill:deception",
+       "namePt": "Enganação",
+       "ability": "ABILITY_CHARISMA",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": -1
+      },
+      {
+       "key": "skill:stealth",
+       "namePt": "Furtividade",
+       "ability": "ABILITY_DEXTERITY",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 2
+      },
+      {
+       "key": "skill:history",
+       "namePt": "História",
+       "ability": "ABILITY_INTELLIGENCE",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 1
+      },
+      {
+       "key": "skill:intimidation",
+       "namePt": "Intimidação",
+       "ability": "ABILITY_CHARISMA",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": -1
+      },
+      {
+       "key": "skill:insight",
+       "namePt": "Intuição",
+       "ability": "ABILITY_WISDOM",
+       "proficiency": "PROFICIENCY_LEVEL_PROFICIENT",
+       "bonus": 5
+      },
+      {
+       "key": "skill:investigation",
+       "namePt": "Investigação",
+       "ability": "ABILITY_INTELLIGENCE",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 1
+      },
+      {
+       "key": "skill:medicine",
+       "namePt": "Medicina",
+       "ability": "ABILITY_WISDOM",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 3
+      },
+      {
+       "key": "skill:nature",
+       "namePt": "Natureza",
+       "ability": "ABILITY_INTELLIGENCE",
+       "proficiency": "PROFICIENCY_LEVEL_PROFICIENT",
+       "bonus": 3
+      },
+      {
+       "key": "skill:perception",
+       "namePt": "Percepção",
+       "ability": "ABILITY_WISDOM",
+       "proficiency": "PROFICIENCY_LEVEL_PROFICIENT",
+       "bonus": 5
+      },
+      {
+       "key": "skill:persuasion",
+       "namePt": "Persuasão",
+       "ability": "ABILITY_CHARISMA",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": -1
+      },
+      {
+       "key": "skill:sleight-of-hand",
+       "namePt": "Prestidigitação",
+       "ability": "ABILITY_DEXTERITY",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 2
+      },
+      {
+       "key": "skill:religion",
+       "namePt": "Religião",
+       "ability": "ABILITY_INTELLIGENCE",
+       "proficiency": "PROFICIENCY_LEVEL_PROFICIENT",
+       "bonus": 3
+      },
+      {
+       "key": "skill:survival",
+       "namePt": "Sobrevivência",
+       "ability": "ABILITY_WISDOM",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 3
+      }
+     ],
+     "passivePerception": 15,
+     "passiveInvestigation": 11,
+     "passiveInsight": 15,
+     "initiative": 2,
+     "armorClass": 15,
+     "armorClassDescription": "Armadura de couro + escudo",
+     "hitPointsMax": 39,
+     "hitDice": [
+      {
+       "faces": 8,
+       "count": 4
+      }
+     ],
+     "speedWalkFt": 25,
+     "senses": [
+      {
+       "key": "trait:darkvision",
+       "namePt": "Visão no escuro",
+       "rangeFt": 60,
+       "sense": "darkvision"
+      }
+     ],
+     "spellcasting": [
+      {
+       "classKey": "class:druid",
+       "classNamePt": "Druida",
+       "ability": "ABILITY_WISDOM",
+       "saveDc": 13,
+       "attackBonus": 5,
+       "cantripsKnown": 3,
+       "preparedMax": 7
+      }
+     ],
+     "spellSlots": [
+      {
+       "level": 1,
+       "count": 4
+      },
+      {
+       "level": 2,
+       "count": 3
+      }
+     ],
+     "spells": [
+      {
+       "spell": {
+        "key": "spell:shillelagh",
+        "name": "Shillelagh",
+        "namePt": "Bordão Místico",
+        "schoolKey": "school:transmutation",
+        "schoolNamePt": "Transmutação",
+        "classKeys": [
+         "class:druid"
+        ]
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:produce-flame",
+        "name": "Produce Flame",
+        "namePt": "Criar Chamas",
+        "schoolKey": "school:conjuration",
+        "schoolNamePt": "Conjuração",
+        "classKeys": [
+         "class:druid"
+        ]
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:guidance",
+        "name": "Guidance",
+        "namePt": "Orientação",
+        "schoolKey": "school:divination",
+        "schoolNamePt": "Adivinhação",
+        "classKeys": [
+         "class:cleric",
+         "class:druid"
+        ],
+        "concentration": true
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:entangle",
+        "name": "Entangle",
+        "namePt": "Constrição",
+        "level": 1,
+        "schoolKey": "school:conjuration",
+        "schoolNamePt": "Conjuração",
+        "classKeys": [
+         "class:druid"
+        ],
+        "concentration": true
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:cure-wounds",
+        "name": "Cure Wounds",
+        "namePt": "Curar Ferimentos",
+        "level": 1,
+        "schoolKey": "school:evocation",
+        "schoolNamePt": "Evocação",
+        "classKeys": [
+         "class:bard",
+         "class:cleric",
+         "class:druid",
+         "class:paladin",
+         "class:ranger"
+        ]
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:thunderwave",
+        "name": "Thunderwave",
+        "namePt": "Onda Trovejante",
+        "level": 1,
+        "schoolKey": "school:evocation",
+        "schoolNamePt": "Evocação",
+        "classKeys": [
+         "class:bard",
+         "class:druid",
+         "class:sorcerer",
+         "class:wizard"
+        ]
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:healing-word",
+        "name": "Healing Word",
+        "namePt": "Palavra Curativa",
+        "level": 1,
+        "schoolKey": "school:evocation",
+        "schoolNamePt": "Evocação",
+        "classKeys": [
+         "class:bard",
+         "class:cleric",
+         "class:druid"
+        ]
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:spike-growth",
+        "name": "Spike Growth",
+        "namePt": "Crescer Espinhos",
+        "level": 2,
+        "schoolKey": "school:transmutation",
+        "schoolNamePt": "Transmutação",
+        "classKeys": [
+         "class:druid",
+         "class:ranger"
+        ],
+        "concentration": true
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:hold-person",
+        "name": "Hold Person",
+        "namePt": "Imobilizar Pessoa",
+        "level": 2,
+        "schoolKey": "school:enchantment",
+        "schoolNamePt": "Encantamento",
+        "classKeys": [
+         "class:bard",
+         "class:cleric",
+         "class:druid",
+         "class:sorcerer",
+         "class:warlock",
+         "class:wizard"
+        ],
+        "concentration": true
+       },
+       "prepared": true
+      }
+     ],
+     "attacks": [
+      {
+       "key": "equipment:scimitar",
+       "name": "Scimitar",
+       "namePt": "Cimitarra",
+       "attackBonus": 4,
+       "damage": "1d6+2",
+       "damageTypePt": "cortante",
+       "kind": "ATTACK_KIND_WEAPON",
+       "rangeFt": 5,
+       "damageDice": {
+        "count": 1,
+        "sides": 6,
+        "bonus": 2
+       },
+       "damageTypeKey": "damage-type:slashing",
+       "melee": true
+      },
+      {
+       "key": "equipment:quarterstaff",
+       "name": "Quarterstaff",
+       "namePt": "Bordão",
+       "attackBonus": 2,
+       "damage": "1d6",
+       "damageTypePt": "concussão",
+       "kind": "ATTACK_KIND_WEAPON",
+       "versatileDamage": "1d8",
+       "rangeFt": 5,
+       "damageDice": {
+        "count": 1,
+        "sides": 6
+       },
+       "versatileDamageDice": {
+        "count": 1,
+        "sides": 8
+       },
+       "damageTypeKey": "damage-type:bludgeoning",
+       "melee": true,
+       "grip": "VERSATILE_GRIP_ONE_HAND_SHIELD"
+      },
+      {
+       "key": "spell:produce-flame",
+       "name": "Produce Flame",
+       "namePt": "Criar Chamas",
+       "attackBonus": 5,
+       "damage": "1d8",
+       "damageTypePt": "fogo",
+       "kind": "ATTACK_KIND_SPELL",
+       "rangeFt": 30,
+       "damageDice": {
+        "count": 1,
+        "sides": 8
+       },
+       "damageTypeKey": "damage-type:fire",
+       "beams": 1,
+       "spellDice": "1d8",
+       "magical": true
+      },
+      {
+       "key": "attack:unarmed-strike",
+       "name": "Unarmed Strike",
+       "namePt": "Golpe desarmado",
+       "attackBonus": 2,
+       "damage": "1",
+       "damageTypePt": "concussão",
+       "kind": "ATTACK_KIND_WEAPON",
+       "rangeFt": 5,
+       "damageDice": {
+        "bonus": 1
+       },
+       "damageTypeKey": "damage-type:bludgeoning",
+       "melee": true
+      }
+     ],
+     "features": [
+      {
+       "key": "trait:darkvision",
+       "name": "Darkvision",
+       "namePt": "Visão no Escuro",
+       "sourcePt": "Anão",
+       "description": "You have superior vision in dark and dim conditions. You can see in dim light within 60 feet of you as if it were bright light, and in darkness as if it were dim light. You cannot discern color in darkness, only shades of gray.",
+       "descriptionPt": "Você tem visão superior no escuro e na penumbra. Você enxerga na penumbra a até 18 metros de você como se fosse luz plena, e no escuro como se fosse penumbra. Você não distingue cores no escuro, apenas tons de cinza."
+      },
+      {
+       "key": "trait:dwarven-resilience",
+       "name": "Dwarven Resilience",
+       "namePt": "Resiliência Anã",
+       "sourcePt": "Anão",
+       "description": "You have advantage on saving throws against poison, and you have resistance against poison damage.",
+       "descriptionPt": "Você tem vantagem em testes de resistência contra veneno e tem resistência a dano de veneno."
+      },
+      {
+       "key": "trait:stonecunning",
+       "name": "Stonecunning",
+       "namePt": "Especialização em Rochas",
+       "sourcePt": "Anão",
+       "description": "Whenever you make an Intelligence (History) check related to the origin of stonework, you are considered proficient in the History skill and add double your proficiency bonus to the check, instead of your normal proficiency bonus.",
+       "descriptionPt": "Sempre que você fizer um teste de Inteligência (História) relacionado à origem de trabalhos em pedra, você é considerado proficiente na perícia História e soma o dobro do seu bônus de proficiência ao teste, em vez do seu bônus de proficiência normal."
+      },
+      {
+       "key": "trait:dwarven-combat-training",
+       "name": "Dwarven Combat Training",
+       "namePt": "Treinamento Anão em Combate",
+       "sourcePt": "Anão",
+       "description": "You have proficiency with the battleaxe, handaxe, light hammer, and warhammer.",
+       "descriptionPt": "Você tem proficiência com machado de batalha, machadinha, martelo leve e martelo de guerra."
+      },
+      {
+       "key": "trait:tool-proficiency",
+       "name": "Tool Proficiency",
+       "namePt": "Proficiência com Ferramentas",
+       "sourcePt": "Anão",
+       "description": "You gain proficiency with the artisan's tools of your choice: smith's tools, brewer's supplies, or mason's tools.",
+       "descriptionPt": "Você ganha proficiência com as ferramentas de artesão à sua escolha: ferramentas de ferreiro, suprimentos de cervejeiro ou ferramentas de pedreiro."
+      },
+      {
+       "key": "trait:dwarven-toughness",
+       "name": "Dwarven Toughness",
+       "namePt": "Tenacidade Anã",
+       "sourcePt": "Anão da Colina",
+       "description": "Your hit point maximum increases by 1, and it increases by 1 every time you gain a level.",
+       "descriptionPt": "Seu máximo de pontos de vida aumenta em 1, e aumenta em 1 novamente cada vez que você ganha um nível."
+      },
+      {
+       "key": "background-feature:shelter-of-the-faithful",
+       "name": "Shelter of the Faithful",
+       "namePt": "Abrigo dos Fiéis",
+       "sourcePt": "Acólito",
+       "description": "As an acolyte, you command the respect of those who share your faith, and you can perform the religious ceremonies of your deity. You and your adventuring companions can expect to receive free healing and care at a temple, shrine, or other established presence of your faith, though you must provide any material components needed for spells. Those who share your religion will support you (but only you) at a modest lifestyle.\n\nYou might also have ties to a specific temple dedicated to your chosen deity or pantheon, and you have a residence there. This could be the temple where you used to serve, if you remain on good terms with it, or a temple where you have found a new home. While near your temple, you can call upon the priests for assistance, provided the assistance you ask for is not hazardous and you remain in good standing with your temple.",
+       "descriptionPt": "Como acólito, você inspira o respeito daqueles que compartilham sua fé, e pode realizar as cerimônias religiosas de sua divindade. Você e seus companheiros de aventura podem esperar receber cura e cuidados gratuitos em um templo, santuário ou outra presença estabelecida de sua fé, embora você deva fornecer quaisquer componentes materiais necessários para magias. Aqueles que compartilham sua religião vão sustentar você (mas apenas você) com um estilo de vida modesto.\n\nVocê também pode ter laços com um templo específico dedicado à divindade ou panteão que escolheu, e ter uma residência ali. Pode ser o templo em que você servia, caso continue em boas relações com ele, ou um templo onde encontrou um novo lar. Enquanto estiver perto de seu templo, você pode pedir ajuda aos sacerdotes, desde que a ajuda solicitada não seja perigosa e você continue em boa posição perante o templo."
+      },
+      {
+       "key": "feature:spellcasting-druid",
+       "name": "Spellcasting: Druid",
+       "namePt": "Conjuração: Druida",
+       "sourcePt": "Druida 1",
+       "description": "Drawing on the divine essence of nature itself, you can cast spells to shape that essence to your will.",
+       "descriptionPt": "Valendo-se da essência divina da própria natureza, você pode conjurar magias para moldar essa essência à sua vontade."
+      },
+      {
+       "key": "feature:druidic",
+       "name": "Druidic",
+       "namePt": "Druídico",
+       "sourcePt": "Druida 1",
+       "description": "You know Druidic, the secret language of druids. You can speak the language and use it to leave hidden messages. You and others who know this language automatically spot such a message. Others spot the message's presence with a successful DC 15 Wisdom (Perception) check but can't decipher it without magic.",
+       "descriptionPt": "Você conhece o Druídico, o idioma secreto dos druidas. Você pode falá-lo e usá-lo para deixar mensagens ocultas. Você e outros que conheçam este idioma percebem automaticamente essas mensagens. Os demais percebem a presença da mensagem com um teste de Sabedoria (Percepção) CD 15 bem-sucedido, mas não conseguem decifrá-la sem magia."
+      },
+      {
+       "key": "feature:druid-circle",
+       "name": "Druid Circle",
+       "namePt": "Círculo Druídico",
+       "sourcePt": "Druida 2",
+       "description": "At 2nd level, you choose to identify with a circle of druids, such as the Circle of the Land. Your choice grants you features at 2nd level and again at 6th, 10th, and 14th level.",
+       "descriptionPt": "No 2º nível, você escolhe se identificar com um círculo de druidas, como o Círculo da Terra. Sua escolha concede características no 2º nível e novamente no 6º, 10º e 14º níveis."
+      },
+      {
+       "key": "feature:bonus-cantrip",
+       "name": "Bonus Cantrip",
+       "namePt": "Truque Adicional",
+       "sourcePt": "Círculo da Terra (Druida 2)",
+       "description": "When you choose this circle at 2nd level, you learn one additional druid cantrip of your choice.",
+       "descriptionPt": "Quando você escolhe este círculo, no 2º nível, você aprende um truque de druida adicional à sua escolha."
+      },
+      {
+       "key": "feature:natural-recovery",
+       "name": "Natural Recovery",
+       "namePt": "Recuperação Natural",
+       "sourcePt": "Círculo da Terra (Druida 2)",
+       "description": "Starting at 2nd level, you can regain some of your magical energy by sitting in meditation and communing with nature. During a short rest, you choose expended spell slots to recover. The spell slots can have a combined level that is equal to or less than half your druid level (rounded up), and none of the slots can be 6th level or higher. You can't use this feature again until you finish a long rest.\n\nFor example, when you are a 4th-level druid, you can recover up to two levels worth of spell slots. You can recover either a 2nd-level slot or two 1st-level slots.",
+       "descriptionPt": "A partir do 2º nível, você pode recuperar parte da sua energia mágica ao sentar-se em meditação e comungar com a natureza. Durante um descanso curto, você escolhe espaços de magia gastos para recuperar. Os espaços de magia podem ter um nível combinado igual ou menor que metade do seu nível de druida (arredondado para cima), e nenhum dos espaços pode ser de 6º nível ou superior. Você não pode usar esta característica novamente até terminar um descanso longo.\n\nPor exemplo, quando você é um druida de 4º nível, pode recuperar até dois níveis de espaços de magia. Você pode recuperar um espaço de 2º nível ou dois espaços de 1º nível."
+      },
+      {
+       "key": "feature:circle-of-the-land",
+       "name": "Circle of the Land",
+       "namePt": "Círculo da Terra",
+       "sourcePt": "Círculo da Terra (Druida 2)",
+       "description": "The Circle of the Land is made up of mystics and sages who safeguard ancient knowledge and rites through a vast oral tradition. These druids meet within sacred circles of trees or standing stones to whisper primal secrets in Druidic. The circle's wisest members preside as the chief priests of communities that hold to the Old Faith and serve as advisors to the rulers of those folk. As a member of this circle, your magic is influenced by the land where you were initiated into the circle's mysterious rites.",
+       "descriptionPt": "O Círculo da Terra é formado por místicos e sábios que guardam conhecimentos e ritos antigos por meio de uma vasta tradição oral. Esses druidas se reúnem em círculos sagrados de árvores ou pedras erguidas para sussurrar segredos primitivos em Druídico. Os membros mais sábios do círculo presidem como sumos sacerdotes das comunidades que seguem a Antiga Fé e servem de conselheiros aos governantes desses povos. Como membro deste círculo, sua magia é influenciada pela terra onde você foi iniciado nos ritos misteriosos do círculo."
+      },
+      {
+       "key": "feature:circle-spells-1",
+       "name": "Circle Spells",
+       "namePt": "Magias de Círculo",
+       "sourcePt": "Círculo da Terra (Druida 3)",
+       "description": "Your mystical connection to the land infuses you with the ability to cast certain spells. At 3rd, 5th, 7th, and 9th level you gain access to circle spells connected to the land where you became a druid.\n\nChoose that land--arctic, coast, desert, forest, grassland, mountain, or swamp--and consult the associated list of spells.\n\nOnce you gain access to a circle spell, you always have it prepared, and it doesn't count against the number of spells you can prepare each day. If you gain access to a spell that doesn't appear on the druid spell list, the spell is nonetheless a druid spell for you.",
+       "descriptionPt": "Sua conexão mística com a terra lhe infunde a capacidade de conjurar certas magias. No 3º, 5º, 7º e 9º níveis, você ganha acesso a magias de círculo ligadas à terra onde você se tornou druida.\n\nEscolha essa terra (ártico, costa, deserto, floresta, planície, montanha ou pântano) e consulte a lista de magias associada.\n\nDepois que você ganha acesso a uma magia de círculo, ela está sempre preparada e não conta no número de magias que você pode preparar a cada dia. Se você ganhar acesso a uma magia que não aparece na lista de magias de druida, ainda assim ela é uma magia de druida para você."
+      },
+      {
+       "key": "feature:wild-shape-cr-1-2-or-below-no-flying-speed",
+       "name": "Wild Shape (CR 1/2 or below, no flying speed)",
+       "namePt": "Forma Selvagem (ND 1/2 ou menor, sem voo)",
+       "sourcePt": "Druida 4",
+       "description": "Starting at 2nd level, you can use your action to magically assume the shape of a beast that you have seen before. You can use this feature twice. You regain expended uses when you finish a short or long rest.\n\nYour druid level determines the beasts you can transform into, as shown in the Beast Shapes table. At 2nd level, for example, you can transform into any beast that has a challenge rating of 1/4 or lower that doesn't have a flying or swimming speed.\n\nYou can stay in a beast shape for a number of hours equal to half your druid level (rounded down). You then revert to your normal form unless you expend another use of this feature. You can revert to your normal form earlier by using a bonus action on your turn. You automatically revert if you fall unconscious, drop to 0 hit points, or die.\n\nWhile you are transformed, the following rules apply:\n\n- Your game statistics are replaced by the statistics of the beast, but you retain your alignment, personality, and Intelligence, Wisdom, and Charisma scores. You also retain all of your skill and saving throw proficiencies, in addition to gaining those of the creature. If the creature has the same proficiency as you and the bonus in its stat block is higher than yours, use the creature's bonus instead of yours. If the creature has any legendary or lair actions, you can't use them.\n\n- When you transform, you assume the beast's hit points and Hit Dice. When you revert to your normal form, you return to the number of hit points you had before you transformed. However, if you revert as a result of dropping to 0 hit points, any excess damage carries over to your normal form. For example, if you take 10 damage in animal form and have only 1 hit point left, you revert and take 9 damage. As long as the excess damage doesn't reduce your normal form to 0 hit points, you aren't knocked unconscious.\n\n- You can't cast spells, and your ability to speak or take any action that requires hands is limited to the capabilities of your beast form. Transforming doesn't break your concentration on a spell you've already cast, however, or prevent you from taking actions that are part of a spell, such as call lightning, that you've already cast.\n\n- You retain the benefit of any features from your class, race, or other source and can use them if the new form is physically capable of doing so. However, you can't use any of your special senses, such as darkvision, unless your new form also has that sense.\n\n- You choose whether your equipment falls to the ground in your space, merges into your new form, or is worn by it. Worn equipment functions as normal, but the GM decides whether it is practical for the new form to wear a piece of equipment, based on the creature's shape and size. Your equipment doesn't change size or shape to match the new form, and any equipment that the new form can't wear must either fall to the ground or merge with it. Equipment that merges with the form has no effect until you leave the form.",
+       "descriptionPt": "A partir do 2º nível, você pode usar sua ação para assumir magicamente a forma de uma fera que já tenha visto. Você pode usar esta característica duas vezes. Você recupera os usos gastos quando termina um descanso curto ou longo.\n\nSeu nível de druida determina as feras nas quais você pode se transformar, conforme mostrado na tabela de Formas de Fera. No 2º nível, por exemplo, você pode se transformar em qualquer fera com nível de desafio 1/4 ou menor que não tenha deslocamento de voo ou de natação.\n\nVocê pode permanecer em forma de fera por um número de horas igual à metade do seu nível de druida (arredondado para baixo). Depois, você volta à sua forma normal, a menos que gaste outro uso desta característica. Você pode voltar à forma normal antes usando uma ação bônus no seu turno. Você volta automaticamente se cair Inconsciente, chegar a 0 pontos de vida ou morrer.\n\nEnquanto estiver transformado, aplicam-se as seguintes regras:\n\n- Suas estatísticas de jogo são substituídas pelas da fera, mas você mantém seu alinhamento, sua personalidade e seus valores de Inteligência, Sabedoria e Carisma. Você também mantém todas as suas proficiências em perícias e testes de resistência, além de receber as da criatura. Se a criatura tiver a mesma proficiência que você e o bônus em sua ficha for maior que o seu, use o bônus da criatura em vez do seu. Se a criatura tiver ações lendárias ou ações de covil, você não pode usá-las.\n\n- Quando você se transforma, assume os pontos de vida e os dados de vida da fera. Quando volta à sua forma normal, retorna ao número de pontos de vida que tinha antes de se transformar. No entanto, se você voltar por ter chegado a 0 pontos de vida, qualquer dano excedente passa para a sua forma normal. Por exemplo, se você sofre 10 de dano na forma animal e tem apenas 1 ponto de vida restante, você volta e sofre 9 de dano. Desde que o dano excedente não reduza sua forma normal a 0 pontos de vida, você não fica Inconsciente.\n\n- Você não pode conjurar magias, e sua capacidade de falar ou realizar qualquer ação que exija mãos é limitada às capacidades da sua forma de fera. No entanto, transformar-se não interrompe sua concentração em uma magia que você já conjurou, nem o impede de realizar ações que fazem parte de uma magia, como Convocar Relâmpagos, que você já conjurou.\n\n- Você mantém o benefício de quaisquer características da sua classe, raça ou outra fonte e pode usá-las se a nova forma for fisicamente capaz disso. No entanto, você não pode usar nenhum de seus sentidos especiais, como visão no escuro, a menos que a nova forma também tenha esse sentido.\n\n- Você escolhe se o seu equipamento cai no chão no seu espaço, se funde com a nova forma ou é vestido por ela. O equipamento vestido funciona normalmente, mas o Mestre decide se é prático para a nova forma vestir um item, com base no formato e no tamanho da criatura. Seu equipamento não muda de tamanho nem de formato para se ajustar à nova forma, e qualquer equipamento que a nova forma não possa vestir deve cair no chão ou se fundir a ela. O equipamento que se funde à forma não tem efeito até você sair dela."
+      },
+      {
+       "key": "feature:druid-ability-score-improvement-1",
+       "name": "Ability Score Improvement",
+       "namePt": "Incremento no Valor de Habilidade",
+       "sourcePt": "Druida 4",
+       "description": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+       "descriptionPt": "Quando você alcança o 4º nível, e novamente no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de habilidade à sua escolha em 2, ou aumentar dois valores de habilidade à sua escolha em 1. Como de costume, você não pode elevar um valor de habilidade acima de 20 com esta característica."
+      },
+      {
+       "key": "feature:circle-of-the-land-arctic",
+       "name": "Circle of the Land: Arctic",
+       "namePt": "Círculo da Terra: Ártico",
+       "sourcePt": "Círculo da Terra (Druida 2)",
+       "description": "The Circle of the Land is made up of mystics and sages who safeguard ancient knowledge and rites through a vast oral tradition. These druids meet within sacred circles of trees or standing stones to whisper primal secrets in Druidic. The circle's wisest members preside as the chief priests of communities that hold to the Old Faith and serve as advisors to the rulers of those folk. As a member of this circle, your magic is influenced by the land where you were initiated into the circle's mysterious rites.",
+       "descriptionPt": "O Círculo da Terra é formado por místicos e sábios que guardam conhecimentos e ritos antigos por meio de uma vasta tradição oral. Esses druidas se reúnem em círculos sagrados de árvores ou pedras erguidas para sussurrar segredos primitivos em Druídico. Os membros mais sábios do círculo presidem como sumos sacerdotes das comunidades que seguem a Antiga Fé e servem de conselheiros aos governantes desses povos. Como membro deste círculo, sua magia é influenciada pela terra onde você foi iniciado nos ritos misteriosos do círculo.",
+       "optionOfPt": "Círculo da Terra",
+       "optionOfKey": "feature:circle-of-the-land"
+      }
+     ],
+     "languages": [
+      "Comum",
+      "Anão",
+      "Abissal",
+      "Celestial"
+     ],
+     "proficiencies": {
+      "armor": [
+       "Armaduras leves",
+       "Armaduras médias",
+       "Escudos"
+      ],
+      "weapons": [
+       "Adagas",
+       "Azagaias",
+       "Bordões",
+       "Cimitarras",
+       "Dardos",
+       "Foices curtas",
+       "Fundas",
+       "Lanças",
+       "Maças",
+       "Machadinhas",
+       "Machados de batalha",
+       "Martelos de guerra",
+       "Martelos leves",
+       "Porretes"
+      ],
+      "tools": [
+       "Ferramentas de ferreiro",
+       "Kit de herbalismo"
+      ]
+     },
+     "hints": [
+      {
+       "sourceKey": "trait:dwarven-resilience",
+       "text": "Vantagem em testes de resistência contra veneno."
+      },
+      {
+       "sourceKey": "trait:dwarven-resilience",
+       "text": "Resistência a dano de veneno."
+      },
+      {
+       "sourceKey": "trait:stonecunning",
+       "text": "História +5 sobre a origem de trabalhos em pedra."
+      },
+      {
+       "sourceKey": "feature:natural-recovery",
+       "text": "Recuperação natural: uma vez por dia, num descanso curto, recupera espaços de magia que somem até 2 níveis (nenhum de 6º nível ou mais)."
+      }
+     ],
+     "resources": [
+      {
+       "key": "wild_shape",
+       "namePt": "Forma Selvagem",
+       "max": 2,
+       "recharge": "RECHARGE_SHORT_REST",
+       "sourceKey": "feature:wild-shape-cr-1-4-or-below-no-flying-or-swim-speed"
+      },
+      {
+       "key": "natural_recovery",
+       "namePt": "Recuperação Natural",
+       "max": 1,
+       "recharge": "RECHARGE_LONG_REST",
+       "sourceKey": "feature:natural-recovery"
+      }
+     ],
+     "actions": [
+      {
+       "key": "feature:wild-shape-cr-1-4-or-below-no-flying-or-swim-speed",
+       "namePt": "Forma Selvagem",
+       "economy": "ACTION_ECONOMY_ACTION",
+       "resourceKey": "wild_shape",
+       "sourceKey": "feature:wild-shape-cr-1-4-or-below-no-flying-or-swim-speed"
+      }
+     ],
+     "standardActions": [
+      {
+       "key": "standard:attack",
+       "namePt": "Atacar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:cast-a-spell",
+       "namePt": "Conjurar uma magia",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:dash",
+       "namePt": "Disparada",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:disengage",
+       "namePt": "Desengajar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:dodge",
+       "namePt": "Esquivar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:help",
+       "namePt": "Ajudar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:hide",
+       "namePt": "Esconder",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:ready",
+       "namePt": "Preparar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:search",
+       "namePt": "Procurar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:use-an-object",
+       "namePt": "Usar um objeto",
+       "economy": "ACTION_ECONOMY_ACTION"
+      }
+     ],
+     "nextLevelXp": 6500,
+     "hitPointsFromEffects": 4,
+     "resistances": [
+      {
+       "damageType": "damage-type:poison",
+       "damageTypeNamePt": "veneno",
+       "sourceKey": "trait:dwarven-resilience"
+      }
+     ],
+     "size": "Medium",
+     "gear": [
+      {
+       "key": "equipment:leather-armor",
+       "namePt": "Armadura de couro",
+       "kind": "GEAR_KIND_ARMOR",
+       "equipped": true,
+       "armorClassIfToggled": 14,
+       "count": 1
+      },
+      {
+       "key": "equipment:shield",
+       "namePt": "Escudo",
+       "kind": "GEAR_KIND_SHIELD",
+       "equipped": true,
+       "armorClassIfToggled": 13,
+       "count": 1
+      },
+      {
+       "key": "equipment:scimitar",
+       "namePt": "Cimitarra",
+       "kind": "GEAR_KIND_WEAPON",
+       "equipped": true,
+       "count": 1
+      },
+      {
+       "key": "equipment:quarterstaff",
+       "namePt": "Bordão",
+       "kind": "GEAR_KIND_WEAPON",
+       "equipped": true,
+       "count": 1
+      }
+     ],
+     "carryCapacityLb": 150
+    },
+    "revision": 1,
+    "createdAt": "2026-12-23T02:57:40.153015Z",
+    "updatedAt": "2026-12-23T02:57:40.153015Z",
+    "canEdit": true,
+    "canEditStory": true
+   }
+  }
+ },
+ {
+  "who": "O",
+  "method": "CreateCharacter",
+  "body": {
+   "campaignId": "faaca9fa-5762-47a8-9ad6-7bcdaa41789a",
+   "kind": "CHARACTER_KIND_PLAYER",
+   "name": "Brasido",
+   "sheet": {
+    "full": {
+     "baseScores": {
+      "strength": 8,
+      "dexterity": 14,
+      "constitution": 14,
+      "intelligence": 10,
+      "wisdom": 12,
+      "charisma": 15
+     },
+     "raceKey": "race:tiefling",
+     "classes": [
+      {
+       "classKey": "class:warlock",
+       "level": 4,
+       "subclassKey": "subclass:fiend"
+      }
+     ],
+     "backgroundKey": "background:acolyte",
+     "skillProficiencyKeys": [
+      "skill:arcana",
+      "skill:deception"
+     ],
+     "hitPoints": {
+      "method": "HIT_POINTS_METHOD_AVERAGE"
+     },
+     "armorKey": "equipment:leather-armor",
+     "weaponKeys": [
+      "equipment:dagger"
+     ],
+     "cantripKeys": [
+      "spell:eldritch-blast",
+      "spell:chill-touch",
+      "spell:mage-hand"
+     ],
+     "knownSpellKeys": [
+      "spell:hellish-rebuke",
+      "spell:charm-person",
+      "spell:burning-hands",
+      "spell:misty-step",
+      "spell:hold-person"
+     ],
+     "featureChoiceKeys": [
+      "background:acolyte#language=language:abyssal",
+      "background:acolyte#language=language:dwarvish",
+      "feature:eldritch-invocation-agonizing-blast",
+      "feature:eldritch-invocation-armor-of-shadows",
+      "feature:pact-of-the-chain"
+     ]
+    }
+   },
+   "idempotencyKey": "97878d34-fb10-483f-8636-986252a436e8"
+  },
+  "status": 200,
+  "answer": {
+   "character": {
+    "id": "800d64c6-f585-4483-8e92-cc2780d9a5b1",
+    "campaignId": "faaca9fa-5762-47a8-9ad6-7bcdaa41789a",
+    "kind": "CHARACTER_KIND_PLAYER",
+    "state": "CHARACTER_STATE_DRAFT",
+    "name": "Brasido",
+    "playerUserId": "8e91cb8b-b1c9-4629-bb67-2c17e101b9ac",
+    "sheet": {
+     "full": {
+      "baseScores": {
+       "strength": 8,
+       "dexterity": 14,
+       "constitution": 14,
+       "intelligence": 10,
+       "wisdom": 12,
+       "charisma": 15
+      },
+      "raceKey": "race:tiefling",
+      "classes": [
+       {
+        "classKey": "class:warlock",
+        "level": 4,
+        "subclassKey": "subclass:fiend"
+       }
+      ],
+      "backgroundKey": "background:acolyte",
+      "skillProficiencyKeys": [
+       "skill:arcana",
+       "skill:deception"
+      ],
+      "hitPoints": {
+       "method": "HIT_POINTS_METHOD_AVERAGE"
+      },
+      "armorKey": "equipment:leather-armor",
+      "weaponKeys": [
+       "equipment:dagger"
+      ],
+      "cantripKeys": [
+       "spell:eldritch-blast",
+       "spell:chill-touch",
+       "spell:mage-hand"
+      ],
+      "knownSpellKeys": [
+       "spell:hellish-rebuke",
+       "spell:charm-person",
+       "spell:burning-hands",
+       "spell:misty-step",
+       "spell:hold-person"
+      ],
+      "featureChoiceKeys": [
+       "background:acolyte#language=language:abyssal",
+       "background:acolyte#language=language:dwarvish",
+       "feature:eldritch-invocation-agonizing-blast",
+       "feature:eldritch-invocation-armor-of-shadows",
+       "feature:pact-of-the-chain"
+      ]
+     }
+    },
+    "story": {},
+    "derived": {
+     "contentVersion": "srd51@a8abc93b235c+fx.70",
+     "raceNamePt": "Tiefling",
+     "backgroundNamePt": "Acólito",
+     "classes": [
+      {
+       "classKey": "class:warlock",
+       "namePt": "Bruxo",
+       "level": 4,
+       "subclassNamePt": "O Corruptor"
+      }
+     ],
+     "totalLevel": 4,
+     "proficiencyBonus": 2,
+     "abilities": [
+      {
+       "ability": "ABILITY_STRENGTH",
+       "namePt": "Força",
+       "base": 8,
+       "score": 8,
+       "modifier": -1
+      },
+      {
+       "ability": "ABILITY_DEXTERITY",
+       "namePt": "Destreza",
+       "base": 14,
+       "score": 14,
+       "modifier": 2
+      },
+      {
+       "ability": "ABILITY_CONSTITUTION",
+       "namePt": "Constituição",
+       "base": 14,
+       "score": 14,
+       "modifier": 2
+      },
+      {
+       "ability": "ABILITY_INTELLIGENCE",
+       "namePt": "Inteligência",
+       "base": 10,
+       "bonus": 1,
+       "score": 11
+      },
+      {
+       "ability": "ABILITY_WISDOM",
+       "namePt": "Sabedoria",
+       "base": 12,
+       "score": 12,
+       "modifier": 1
+      },
+      {
+       "ability": "ABILITY_CHARISMA",
+       "namePt": "Carisma",
+       "base": 15,
+       "bonus": 2,
+       "score": 17,
+       "modifier": 3
+      }
+     ],
+     "savingThrows": [
+      {
+       "ability": "ABILITY_STRENGTH",
+       "namePt": "Força",
+       "bonus": -1
+      },
+      {
+       "ability": "ABILITY_DEXTERITY",
+       "namePt": "Destreza",
+       "bonus": 2
+      },
+      {
+       "ability": "ABILITY_CONSTITUTION",
+       "namePt": "Constituição",
+       "bonus": 2
+      },
+      {
+       "ability": "ABILITY_INTELLIGENCE",
+       "namePt": "Inteligência"
+      },
+      {
+       "ability": "ABILITY_WISDOM",
+       "namePt": "Sabedoria",
+       "proficient": true,
+       "bonus": 3
+      },
+      {
+       "ability": "ABILITY_CHARISMA",
+       "namePt": "Carisma",
+       "proficient": true,
+       "bonus": 5
+      }
+     ],
+     "skills": [
+      {
+       "key": "skill:acrobatics",
+       "namePt": "Acrobacia",
+       "ability": "ABILITY_DEXTERITY",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 2
+      },
+      {
+       "key": "skill:animal-handling",
+       "namePt": "Adestrar Animais",
+       "ability": "ABILITY_WISDOM",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 1
+      },
+      {
+       "key": "skill:arcana",
+       "namePt": "Arcanismo",
+       "ability": "ABILITY_INTELLIGENCE",
+       "proficiency": "PROFICIENCY_LEVEL_PROFICIENT",
+       "bonus": 2
+      },
+      {
+       "key": "skill:athletics",
+       "namePt": "Atletismo",
+       "ability": "ABILITY_STRENGTH",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": -1
+      },
+      {
+       "key": "skill:performance",
+       "namePt": "Atuação",
+       "ability": "ABILITY_CHARISMA",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 3
+      },
+      {
+       "key": "skill:deception",
+       "namePt": "Enganação",
+       "ability": "ABILITY_CHARISMA",
+       "proficiency": "PROFICIENCY_LEVEL_PROFICIENT",
+       "bonus": 5
+      },
+      {
+       "key": "skill:stealth",
+       "namePt": "Furtividade",
+       "ability": "ABILITY_DEXTERITY",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 2
+      },
+      {
+       "key": "skill:history",
+       "namePt": "História",
+       "ability": "ABILITY_INTELLIGENCE",
+       "proficiency": "PROFICIENCY_LEVEL_NONE"
+      },
+      {
+       "key": "skill:intimidation",
+       "namePt": "Intimidação",
+       "ability": "ABILITY_CHARISMA",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 3
+      },
+      {
+       "key": "skill:insight",
+       "namePt": "Intuição",
+       "ability": "ABILITY_WISDOM",
+       "proficiency": "PROFICIENCY_LEVEL_PROFICIENT",
+       "bonus": 3
+      },
+      {
+       "key": "skill:investigation",
+       "namePt": "Investigação",
+       "ability": "ABILITY_INTELLIGENCE",
+       "proficiency": "PROFICIENCY_LEVEL_NONE"
+      },
+      {
+       "key": "skill:medicine",
+       "namePt": "Medicina",
+       "ability": "ABILITY_WISDOM",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 1
+      },
+      {
+       "key": "skill:nature",
+       "namePt": "Natureza",
+       "ability": "ABILITY_INTELLIGENCE",
+       "proficiency": "PROFICIENCY_LEVEL_NONE"
+      },
+      {
+       "key": "skill:perception",
+       "namePt": "Percepção",
+       "ability": "ABILITY_WISDOM",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 1
+      },
+      {
+       "key": "skill:persuasion",
+       "namePt": "Persuasão",
+       "ability": "ABILITY_CHARISMA",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 3
+      },
+      {
+       "key": "skill:sleight-of-hand",
+       "namePt": "Prestidigitação",
+       "ability": "ABILITY_DEXTERITY",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 2
+      },
+      {
+       "key": "skill:religion",
+       "namePt": "Religião",
+       "ability": "ABILITY_INTELLIGENCE",
+       "proficiency": "PROFICIENCY_LEVEL_PROFICIENT",
+       "bonus": 2
+      },
+      {
+       "key": "skill:survival",
+       "namePt": "Sobrevivência",
+       "ability": "ABILITY_WISDOM",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 1
+      }
+     ],
+     "passivePerception": 11,
+     "passiveInvestigation": 10,
+     "passiveInsight": 13,
+     "initiative": 2,
+     "armorClass": 13,
+     "armorClassDescription": "Armadura de couro",
+     "hitPointsMax": 31,
+     "hitDice": [
+      {
+       "faces": 8,
+       "count": 4
+      }
+     ],
+     "speedWalkFt": 30,
+     "senses": [
+      {
+       "key": "trait:darkvision",
+       "namePt": "Visão no escuro",
+       "rangeFt": 60,
+       "sense": "darkvision"
+      }
+     ],
+     "spellcasting": [
+      {
+       "classKey": "class:warlock",
+       "classNamePt": "Bruxo",
+       "ability": "ABILITY_CHARISMA",
+       "saveDc": 13,
+       "attackBonus": 5,
+       "cantripsKnown": 3,
+       "spellsKnown": 5
+      }
+     ],
+     "pactMagic": {
+      "slotLevel": 2,
+      "count": 2
+     },
+     "spells": [
+      {
+       "spell": {
+        "key": "spell:mage-hand",
+        "name": "Mage Hand",
+        "namePt": "Mãos Mágicas",
+        "schoolKey": "school:conjuration",
+        "schoolNamePt": "Conjuração",
+        "classKeys": [
+         "class:bard",
+         "class:sorcerer",
+         "class:warlock",
+         "class:wizard"
+        ]
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:eldritch-blast",
+        "name": "Eldritch Blast",
+        "namePt": "Rajada Mística",
+        "schoolKey": "school:evocation",
+        "schoolNamePt": "Evocação",
+        "classKeys": [
+         "class:warlock"
+        ]
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:chill-touch",
+        "name": "Chill Touch",
+        "namePt": "Toque Arrepiante",
+        "schoolKey": "school:necromancy",
+        "schoolNamePt": "Necromancia",
+        "classKeys": [
+         "class:sorcerer",
+         "class:warlock",
+         "class:wizard"
+        ]
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:charm-person",
+        "name": "Charm Person",
+        "namePt": "Enfeitiçar Pessoa",
+        "level": 1,
+        "schoolKey": "school:enchantment",
+        "schoolNamePt": "Encantamento",
+        "classKeys": [
+         "class:bard",
+         "class:druid",
+         "class:sorcerer",
+         "class:warlock",
+         "class:wizard"
+        ]
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:burning-hands",
+        "name": "Burning Hands",
+        "namePt": "Mãos Flamejantes",
+        "level": 1,
+        "schoolKey": "school:evocation",
+        "schoolNamePt": "Evocação",
+        "classKeys": [
+         "class:sorcerer",
+         "class:wizard"
+        ]
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:hellish-rebuke",
+        "name": "Hellish Rebuke",
+        "namePt": "Repreensão Infernal",
+        "level": 1,
+        "schoolKey": "school:evocation",
+        "schoolNamePt": "Evocação",
+        "classKeys": [
+         "class:warlock"
+        ],
+        "reaction": true
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:hold-person",
+        "name": "Hold Person",
+        "namePt": "Imobilizar Pessoa",
+        "level": 2,
+        "schoolKey": "school:enchantment",
+        "schoolNamePt": "Encantamento",
+        "classKeys": [
+         "class:bard",
+         "class:cleric",
+         "class:druid",
+         "class:sorcerer",
+         "class:warlock",
+         "class:wizard"
+        ],
+        "concentration": true
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:misty-step",
+        "name": "Misty Step",
+        "namePt": "Passo Nebuloso",
+        "level": 2,
+        "schoolKey": "school:conjuration",
+        "schoolNamePt": "Conjuração",
+        "classKeys": [
+         "class:sorcerer",
+         "class:warlock",
+         "class:wizard"
+        ]
+       },
+       "prepared": true
+      }
+     ],
+     "attacks": [
+      {
+       "key": "equipment:dagger",
+       "name": "Dagger",
+       "namePt": "Adaga",
+       "attackBonus": 4,
+       "damage": "1d4+2",
+       "damageTypePt": "perfurante",
+       "kind": "ATTACK_KIND_WEAPON",
+       "rangeFt": 20,
+       "longRangeFt": 60,
+       "damageDice": {
+        "count": 1,
+        "sides": 4,
+        "bonus": 2
+       },
+       "damageTypeKey": "damage-type:piercing",
+       "melee": true,
+       "thrown": true
+      },
+      {
+       "key": "spell:eldritch-blast",
+       "name": "Eldritch Blast",
+       "namePt": "Rajada Mística",
+       "attackBonus": 5,
+       "damage": "1d10+3",
+       "damageTypePt": "energia",
+       "kind": "ATTACK_KIND_SPELL",
+       "rangeFt": 120,
+       "damageDice": {
+        "count": 1,
+        "sides": 10,
+        "bonus": 3
+       },
+       "damageTypeKey": "damage-type:force",
+       "beams": 1,
+       "spellDice": "1d10",
+       "magical": true
+      },
+      {
+       "key": "spell:chill-touch",
+       "name": "Chill Touch",
+       "namePt": "Toque Arrepiante",
+       "attackBonus": 5,
+       "damage": "1d8",
+       "damageTypePt": "necrótico",
+       "kind": "ATTACK_KIND_SPELL",
+       "rangeFt": 120,
+       "damageDice": {
+        "count": 1,
+        "sides": 8
+       },
+       "damageTypeKey": "damage-type:necrotic",
+       "beams": 1,
+       "spellDice": "1d8",
+       "magical": true
+      },
+      {
+       "key": "attack:unarmed-strike",
+       "name": "Unarmed Strike",
+       "namePt": "Golpe desarmado",
+       "attackBonus": 1,
+       "damage": "0",
+       "damageTypePt": "concussão",
+       "kind": "ATTACK_KIND_WEAPON",
+       "rangeFt": 5,
+       "damageTypeKey": "damage-type:bludgeoning",
+       "melee": true
+      }
+     ],
+     "features": [
+      {
+       "key": "trait:darkvision",
+       "name": "Darkvision",
+       "namePt": "Visão no Escuro",
+       "sourcePt": "Tiefling",
+       "description": "You have superior vision in dark and dim conditions. You can see in dim light within 60 feet of you as if it were bright light, and in darkness as if it were dim light. You cannot discern color in darkness, only shades of gray.",
+       "descriptionPt": "Você tem visão superior no escuro e na penumbra. Você enxerga na penumbra a até 18 metros de você como se fosse luz plena, e no escuro como se fosse penumbra. Você não distingue cores no escuro, apenas tons de cinza."
+      },
+      {
+       "key": "trait:hellish-resistance",
+       "name": "Hellish Resistance",
+       "namePt": "Resistência Infernal",
+       "sourcePt": "Tiefling",
+       "description": "You have resistance to fire damage.",
+       "descriptionPt": "Você tem resistência a dano de fogo."
+      },
+      {
+       "key": "trait:infernal-legacy",
+       "name": "Infernal Legacy",
+       "namePt": "Legado Infernal",
+       "sourcePt": "Tiefling",
+       "description": "You know the thaumaturgy cantrip. When you reach 3rd level, you can cast the hellish rebuke spell as a 2nd-level spell once with this trait and regain the ability to do so when you finish a long rest. When you reach 5th level, you can cast the darkness spell once with this trait and regain the ability to do so when you finish a long rest. Charisma is your spellcasting ability for these spells.",
+       "descriptionPt": "Você conhece o truque Taumaturgia. Ao alcançar o 3º nível, você pode conjurar a magia Repreensão Infernal como uma magia de 2º nível uma vez com esta característica, e recupera essa capacidade quando terminar um descanso longo. Ao alcançar o 5º nível, você pode conjurar a magia Escuridão uma vez com esta característica, e recupera essa capacidade quando terminar um descanso longo. Carisma é sua habilidade de conjuração para essas magias."
+      },
+      {
+       "key": "background-feature:shelter-of-the-faithful",
+       "name": "Shelter of the Faithful",
+       "namePt": "Abrigo dos Fiéis",
+       "sourcePt": "Acólito",
+       "description": "As an acolyte, you command the respect of those who share your faith, and you can perform the religious ceremonies of your deity. You and your adventuring companions can expect to receive free healing and care at a temple, shrine, or other established presence of your faith, though you must provide any material components needed for spells. Those who share your religion will support you (but only you) at a modest lifestyle.\n\nYou might also have ties to a specific temple dedicated to your chosen deity or pantheon, and you have a residence there. This could be the temple where you used to serve, if you remain on good terms with it, or a temple where you have found a new home. While near your temple, you can call upon the priests for assistance, provided the assistance you ask for is not hazardous and you remain in good standing with your temple.",
+       "descriptionPt": "Como acólito, você inspira o respeito daqueles que compartilham sua fé, e pode realizar as cerimônias religiosas de sua divindade. Você e seus companheiros de aventura podem esperar receber cura e cuidados gratuitos em um templo, santuário ou outra presença estabelecida de sua fé, embora você deva fornecer quaisquer componentes materiais necessários para magias. Aqueles que compartilham sua religião vão sustentar você (mas apenas você) com um estilo de vida modesto.\n\nVocê também pode ter laços com um templo específico dedicado à divindade ou panteão que escolheu, e ter uma residência ali. Pode ser o templo em que você servia, caso continue em boas relações com ele, ou um templo onde encontrou um novo lar. Enquanto estiver perto de seu templo, você pode pedir ajuda aos sacerdotes, desde que a ajuda solicitada não seja perigosa e você continue em boa posição perante o templo."
+      },
+      {
+       "key": "feature:otherworldly-patron",
+       "name": "Otherworldly Patron",
+       "namePt": "Patrono Transcendental",
+       "sourcePt": "Bruxo 1",
+       "description": "At 1st level, you have struck a bargain with an otherworldly being of your choice, such as the Fiend. Your choice grants you features at 1st level and again at 6th, 10th, and 14th level.",
+       "descriptionPt": "No 1º nível, você fez um acordo com um ser transcendental à sua escolha, como o Ínfero. Sua escolha concede características no 1º nível e novamente no 6º, 10º e 14º níveis."
+      },
+      {
+       "key": "feature:pact-magic",
+       "name": "Pact Magic",
+       "namePt": "Magia de Pacto",
+       "sourcePt": "Bruxo 1",
+       "description": "Your arcane research and the magic bestowed on you by your patron have given you facility with spells.",
+       "descriptionPt": "Suas pesquisas arcanas e a magia concedida por seu patrono lhe deram facilidade com magias."
+      },
+      {
+       "key": "feature:dark-ones-blessing",
+       "name": "Dark One's Blessing",
+       "namePt": "Bênção do Obscuro",
+       "sourcePt": "O Corruptor (Bruxo 1)",
+       "description": "Starting at 1st level, when you reduce a hostile creature to 0 hit points, you gain temporary hit points equal to your Charisma modifier + your warlock level (minimum of 1).",
+       "descriptionPt": "A partir do 1º nível, quando você reduz uma criatura hostil a 0 pontos de vida, você ganha pontos de vida temporários iguais ao seu modificador de Carisma + seu nível de bruxo (mínimo de 1)."
+      },
+      {
+       "key": "feature:eldritch-invocations",
+       "name": "Eldritch Invocations",
+       "namePt": "Invocações Místicas",
+       "sourcePt": "Bruxo 2",
+       "description": "In your study of occult lore, you have unearthed eldritch invocations, fragments of forbidden knowledge that imbue you with an abiding magical ability.\n\nAt 2nd level, you gain two eldritch invocations of your choice. Your invocation options are detailed at the end of the class description. When you gain certain warlock levels, you gain additional invocations of your choice, as shown in the Invocations Known column of the Warlock table.\n\nAdditionally, when you gain a level in this class, you can choose one of the invocations you know and replace it with another invocation that you could learn at that level.",
+       "descriptionPt": "Em seus estudos do conhecimento oculto, você desenterrou invocações místicas, fragmentos de saber proibido que lhe conferem uma habilidade mágica duradoura.\n\nNo 2º nível, você ganha duas invocações místicas à sua escolha. As opções de invocação estão detalhadas no final da descrição da classe. Ao alcançar certos níveis de bruxo, você ganha invocações adicionais à sua escolha, como mostrado na coluna Invocações Conhecidas da tabela do Bruxo.\n\nAlém disso, quando você ganha um nível nesta classe, pode escolher uma das invocações que conhece e substituí-la por outra que você possa aprender naquele nível."
+      },
+      {
+       "key": "feature:pact-boon",
+       "name": "Pact Boon",
+       "namePt": "Dádiva do Pacto",
+       "sourcePt": "Bruxo 3",
+       "description": "At 3rd level, your otherworldly patron bestows a gift upon you for your loyal service. You gain one of the following features of your choice.",
+       "descriptionPt": "No 3º nível, seu patrono transcendental lhe concede uma dádiva por seu serviço leal. Você ganha uma das seguintes características à sua escolha."
+      },
+      {
+       "key": "feature:warlock-ability-score-improvement-1",
+       "name": "Ability Score Improvement",
+       "namePt": "Incremento no Valor de Habilidade",
+       "sourcePt": "Bruxo 4",
+       "description": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+       "descriptionPt": "Quando você alcança o 4º nível, e novamente no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de habilidade à sua escolha em 2, ou aumentar dois valores de habilidade à sua escolha em 1. Como de costume, você não pode elevar um valor de habilidade acima de 20 com esta característica."
+      },
+      {
+       "key": "feature:eldritch-invocation-agonizing-blast",
+       "name": "Eldritch Invocation: Agonizing Blast",
+       "namePt": "Invocação Mística: Explosão Agonizante",
+       "sourcePt": "Bruxo 2",
+       "description": "When you cast eldritch blast, add your Charisma modifier to the damage it deals on a hit.",
+       "summaryPt": "Soma o Carisma ao dano de Rajada Mística.",
+       "descriptionPt": "Quando você conjura rajada mística, adicione seu modificador de Carisma ao dano causado em um acerto.",
+       "optionOfPt": "Invocações Místicas",
+       "optionOfKey": "feature:eldritch-invocations"
+      },
+      {
+       "key": "feature:eldritch-invocation-armor-of-shadows",
+       "name": "Eldritch Invocation: Armor of Shadows",
+       "namePt": "Invocação Mística: Armadura de Sombras",
+       "sourcePt": "Bruxo 2",
+       "description": "You can cast mage armor on yourself at will, without expending a spell slot or material components.",
+       "summaryPt": "Conjura Armadura Arcana em você à vontade.",
+       "descriptionPt": "Você pode conjurar armadura arcana em si mesmo à vontade, sem gastar espaço de magia ou componentes materiais.",
+       "optionOfPt": "Invocações Místicas",
+       "optionOfKey": "feature:eldritch-invocations"
+      },
+      {
+       "key": "feature:pact-of-the-chain",
+       "name": "Pact of the Chain",
+       "namePt": "Pacto da Corrente",
+       "sourcePt": "Bruxo 3",
+       "description": "You learn the find familiar spell and can cast it as a ritual. The spell doesn't count against your number of spells known.\n\nWhen you cast the spell, you can choose one of the normal forms for your familiar or one of the following special forms: imp, pseudodragon, quasit, or sprite.\n\nAdditionally, when you take the Attack action, you can forgo one of your own attacks to allow your familiar to make one attack of its own with its reaction.\n\nYour familiar is more cunning than a typical familiar. Its default form can be a reflection of your patron, with imps and quasits tied to the Fiend.",
+       "summaryPt": "Aprende Convocar Familiar e a conjura como ritual, fora da contagem de magias conhecidas. Formas extras: Diabrete, Pseudodragão, Quasit e Sprite. Pode abrir mão de um ataque para o familiar atacar.",
+       "descriptionPt": "Você aprende a magia convocar familiar e pode conjurá-la como ritual. A magia não conta no seu número de magias conhecidas.\n\nAo conjurar a magia, você pode escolher uma das formas normais para seu familiar ou uma das seguintes formas especiais: diabrete, pseudodragão, quasit ou sprite.\n\nAlém disso, quando você realiza a ação de Atacar, pode abrir mão de um dos seus próprios ataques para permitir que seu familiar faça um ataque próprio com a reação dele.\n\nSeu familiar é mais astuto que um familiar comum. Sua forma padrão pode ser um reflexo de seu patrono, com diabretes e quasits ligados ao Ínfero.",
+       "optionOfPt": "Dádiva do Pacto",
+       "optionOfKey": "feature:pact-boon"
+      }
+     ],
+     "languages": [
+      "Comum",
+      "Infernal",
+      "Abissal",
+      "Anão"
+     ],
+     "proficiencies": {
+      "armor": [
+       "Armaduras leves"
+      ],
+      "weapons": [
+       "Armas simples"
+      ]
+     },
+     "hints": [
+      {
+       "sourceKey": "trait:hellish-resistance",
+       "text": "Resistência a dano de fogo."
+      },
+      {
+       "sourceKey": "feature:dark-ones-blessing",
+       "text": "Ao reduzir uma criatura hostil a 0 PV, ganha 7 pontos de vida temporários."
+      }
+     ],
+     "resources": [
+      {
+       "key": "infernal_legacy_hellish_rebuke",
+       "namePt": "Legado Infernal: Repreensão Infernal",
+       "max": 1,
+       "recharge": "RECHARGE_LONG_REST",
+       "sourceKey": "trait:infernal-legacy"
+      }
+     ],
+     "standardActions": [
+      {
+       "key": "standard:attack",
+       "namePt": "Atacar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:cast-a-spell",
+       "namePt": "Conjurar uma magia",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:dash",
+       "namePt": "Disparada",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:disengage",
+       "namePt": "Desengajar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:dodge",
+       "namePt": "Esquivar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:help",
+       "namePt": "Ajudar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:hide",
+       "namePt": "Esconder",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:ready",
+       "namePt": "Preparar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:search",
+       "namePt": "Procurar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:use-an-object",
+       "namePt": "Usar um objeto",
+       "economy": "ACTION_ECONOMY_ACTION"
+      }
+     ],
+     "nextLevelXp": 6500,
+     "resistances": [
+      {
+       "damageType": "damage-type:fire",
+       "damageTypeNamePt": "fogo",
+       "sourceKey": "trait:hellish-resistance"
+      }
+     ],
+     "grantedSpells": [
+      {
+       "spell": {
+        "key": "spell:thaumaturgy",
+        "name": "Thaumaturgy",
+        "namePt": "Taumaturgia",
+        "schoolKey": "school:transmutation",
+        "schoolNamePt": "Transmutação",
+        "classKeys": [
+         "class:cleric"
+        ]
+       },
+       "sourceKey": "trait:infernal-legacy",
+       "sourceNamePt": "Legado Infernal",
+       "atWill": true,
+       "ability": "cha",
+       "attackBonus": 5,
+       "saveDc": 13,
+       "fromLevel": 1
+      },
+      {
+       "spell": {
+        "key": "spell:hellish-rebuke",
+        "name": "Hellish Rebuke",
+        "namePt": "Repreensão Infernal",
+        "level": 1,
+        "schoolKey": "school:evocation",
+        "schoolNamePt": "Evocação",
+        "classKeys": [
+         "class:warlock"
+        ],
+        "reaction": true
+       },
+       "sourceKey": "trait:infernal-legacy",
+       "sourceNamePt": "Legado Infernal",
+       "resource": "infernal_legacy_hellish_rebuke",
+       "ability": "cha",
+       "attackBonus": 5,
+       "saveDc": 13,
+       "fromLevel": 3,
+       "usesCost": 1,
+       "castLevel": 2
+      }
+     ],
+     "size": "Medium",
+     "gear": [
+      {
+       "key": "equipment:leather-armor",
+       "namePt": "Armadura de couro",
+       "kind": "GEAR_KIND_ARMOR",
+       "equipped": true,
+       "armorClassIfToggled": 12,
+       "count": 1
+      },
+      {
+       "key": "equipment:dagger",
+       "namePt": "Adaga",
+       "kind": "GEAR_KIND_WEAPON",
+       "equipped": true,
+       "count": 1
+      }
+     ],
+     "carryCapacityLb": 120
+    },
+    "revision": 1,
+    "createdAt": "2026-12-23T02:57:40.205342Z",
+    "updatedAt": "2026-12-23T02:57:40.205342Z",
+    "canEdit": true,
+    "canEditStory": true
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "StartGameSession",
+  "body": {
+   "campaignId": "faaca9fa-5762-47a8-9ad6-7bcdaa41789a",
+   "idempotencyKey": "3aa319d6-73cb-4dcc-810b-b05b0168332d"
+  },
+  "status": 200,
+  "answer": {
+   "gameSession": {
+    "id": "109d988c-71c9-468a-8b7e-fcf6aec9204d",
+    "campaignId": "faaca9fa-5762-47a8-9ad6-7bcdaa41789a",
+    "sessionNumber": 1,
+    "startedAt": "2026-12-23T02:57:40.232014Z"
+   },
+   "lockedSheetCount": 2
+  }
+ },
+ {
+  "who": "M",
+  "method": "StartEncounter",
+  "body": {
+   "campaignId": "faaca9fa-5762-47a8-9ad6-7bcdaa41789a",
+   "idempotencyKey": "211bcc7e-88ce-4440-afe8-7d7d779aafc7",
+   "name": "Emboscada",
+   "participants": [],
+   "mode": "ENCOUNTER_MODE_THEATRE",
+   "monsters": [
+    {
+     "creatureKey": "monster:goblin",
+     "count": 3
+    }
+   ],
+   "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE",
+   "monstersHidden": false
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "2bedb14d-9cfa-4cf1-8a3f-5d746541991e",
+    "name": "Emboscada",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "combatants": [
+     {
+      "id": "a0a66a9a-229b-47b4-963d-5c0d5c57a8ab",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "a4a5f04b-4c7f-4544-9638-c9c6e29983c5",
+      "initiative": 10,
+      "initiativeBonus": 2,
+      "initiativeFace": 8,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "06f2d61c-d43c-463c-88df-1e324e92b0d3",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "a4a5f04b-4c7f-4544-9638-c9c6e29983c5",
+      "initiative": 8,
+      "initiativeBonus": 2,
+      "initiativeFace": 6,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "0518b96e-6837-4d83-a8ae-107928f70926",
+      "label": "Goblin 3",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "a4a5f04b-4c7f-4544-9638-c9c6e29983c5",
+      "initiative": 7,
+      "initiativeBonus": 2,
+      "initiativeFace": 5,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "2ceaaa1e-34cc-4768-a800-967408afcc28",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "24d19429-7484-4ec4-9fc3-35df7942ade6",
+      "initiativeBonus": 2,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 39,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "dd09ef83-a9e5-47b7-a72f-9b0e723084ce",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "800d64c6-f585-4483-8e92-cc2780d9a5b1",
+      "initiativeBonus": 2,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 1,
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "J",
+  "method": "SubmitInitiative",
+  "body": {
+   "campaignId": "faaca9fa-5762-47a8-9ad6-7bcdaa41789a",
+   "encounterId": "2bedb14d-9cfa-4cf1-8a3f-5d746541991e",
+   "idempotencyKey": "1eded768-bb37-438d-ae0e-ba46ab3d0813",
+   "combatantId": "2ceaaa1e-34cc-4768-a800-967408afcc28",
+   "d20Face": 7
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "2bedb14d-9cfa-4cf1-8a3f-5d746541991e",
+    "name": "Emboscada",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "combatants": [
+     {
+      "id": "a0a66a9a-229b-47b4-963d-5c0d5c57a8ab",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "2ceaaa1e-34cc-4768-a800-967408afcc28",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "24d19429-7484-4ec4-9fc3-35df7942ade6",
+      "initiative": 9,
+      "initiativeBonus": 2,
+      "initiativeFace": 7,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true
+     },
+     {
+      "id": "06f2d61c-d43c-463c-88df-1e324e92b0d3",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "0518b96e-6837-4d83-a8ae-107928f70926",
+      "label": "Goblin 3",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "dd09ef83-a9e5-47b7-a72f-9b0e723084ce",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "800d64c6-f585-4483-8e92-cc2780d9a5b1",
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 2,
+    "mode": "ENCOUNTER_MODE_THEATRE"
+   }
+  }
+ },
+ {
+  "who": "J",
+  "method": "SubmitInitiative",
+  "body": {
+   "campaignId": "faaca9fa-5762-47a8-9ad6-7bcdaa41789a",
+   "encounterId": "2bedb14d-9cfa-4cf1-8a3f-5d746541991e",
+   "idempotencyKey": "49635e3d-20fb-4bc7-9f0a-9d7b23131dc9",
+   "combatantId": "dd09ef83-a9e5-47b7-a72f-9b0e723084ce",
+   "d20Face": 7
+  },
+  "status": 403,
+  "answer": {
+   "error": "permission_denied",
+   "message": "only the combatant's player or the master may do this",
+   "details": []
+  }
+ },
+ {
+  "who": "M",
+  "method": "BeginCombat",
+  "body": {
+   "campaignId": "faaca9fa-5762-47a8-9ad6-7bcdaa41789a",
+   "encounterId": "2bedb14d-9cfa-4cf1-8a3f-5d746541991e",
+   "idempotencyKey": "f5b9c6f4-1902-4df4-9efb-12c9e032dec9"
+  },
+  "status": 400,
+  "answer": {
+   "error": "failed_precondition",
+   "message": "missing the initiative of: [Brasido]",
+   "details": [
+    {
+     "reason": "ENCOUNTER_BLOCKED_REASON_INITIATIVE_MISSING",
+     "combatantIds": [
+      "dd09ef83-a9e5-47b7-a72f-9b0e723084ce"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "who": "J",
+  "method": "SubmitInitiative",
+  "body": {
+   "campaignId": "faaca9fa-5762-47a8-9ad6-7bcdaa41789a",
+   "encounterId": "2bedb14d-9cfa-4cf1-8a3f-5d746541991e",
+   "idempotencyKey": "5328a442-1853-4dd5-845d-2d1fd25aaf00",
+   "combatantId": "2ceaaa1e-34cc-4768-a800-967408afcc28",
+   "d20Face": 17
+  },
+  "status": 400,
+  "answer": {
+   "error": "failed_precondition",
+   "message": "your initiative is already set",
+   "details": [
+    {
+     "reason": "ENCOUNTER_BLOCKED_REASON_INITIATIVE_ALREADY_SET"
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "SubmitInitiative",
+  "body": {
+   "campaignId": "faaca9fa-5762-47a8-9ad6-7bcdaa41789a",
+   "encounterId": "2bedb14d-9cfa-4cf1-8a3f-5d746541991e",
+   "idempotencyKey": "ff240c3d-7d1a-4799-872f-ff240035a914",
+   "combatantId": "2ceaaa1e-34cc-4768-a800-967408afcc28",
+   "d20Face": 17
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "2bedb14d-9cfa-4cf1-8a3f-5d746541991e",
+    "name": "Emboscada",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "combatants": [
+     {
+      "id": "2ceaaa1e-34cc-4768-a800-967408afcc28",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "24d19429-7484-4ec4-9fc3-35df7942ade6",
+      "initiative": 19,
+      "initiativeBonus": 2,
+      "initiativeFace": 17,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 39,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "a0a66a9a-229b-47b4-963d-5c0d5c57a8ab",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "a4a5f04b-4c7f-4544-9638-c9c6e29983c5",
+      "initiative": 10,
+      "initiativeBonus": 2,
+      "initiativeFace": 8,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "06f2d61c-d43c-463c-88df-1e324e92b0d3",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "a4a5f04b-4c7f-4544-9638-c9c6e29983c5",
+      "initiative": 8,
+      "initiativeBonus": 2,
+      "initiativeFace": 6,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "0518b96e-6837-4d83-a8ae-107928f70926",
+      "label": "Goblin 3",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "a4a5f04b-4c7f-4544-9638-c9c6e29983c5",
+      "initiative": 7,
+      "initiativeBonus": 2,
+      "initiativeFace": 5,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "dd09ef83-a9e5-47b7-a72f-9b0e723084ce",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "800d64c6-f585-4483-8e92-cc2780d9a5b1",
+      "initiativeBonus": 2,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 3,
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "O",
+  "method": "SubmitInitiative",
+  "body": {
+   "campaignId": "faaca9fa-5762-47a8-9ad6-7bcdaa41789a",
+   "encounterId": "2bedb14d-9cfa-4cf1-8a3f-5d746541991e",
+   "idempotencyKey": "36a42d4e-cd25-479a-afa2-feae44afe8f0",
+   "combatantId": "dd09ef83-a9e5-47b7-a72f-9b0e723084ce",
+   "d20Face": 21
+  },
+  "status": 400,
+  "answer": {
+   "error": "invalid_argument",
+   "message": "d20_face must be 1 to 20",
+   "details": []
+  }
+ },
+ {
+  "who": "O",
+  "method": "SubmitInitiative",
+  "body": {
+   "campaignId": "faaca9fa-5762-47a8-9ad6-7bcdaa41789a",
+   "encounterId": "2bedb14d-9cfa-4cf1-8a3f-5d746541991e",
+   "idempotencyKey": "7419f69d-cc3c-4a28-9abe-034b13666f70",
+   "combatantId": "dd09ef83-a9e5-47b7-a72f-9b0e723084ce",
+   "d20Face": 12
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "2bedb14d-9cfa-4cf1-8a3f-5d746541991e",
+    "name": "Emboscada",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "combatants": [
+     {
+      "id": "2ceaaa1e-34cc-4768-a800-967408afcc28",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "24d19429-7484-4ec4-9fc3-35df7942ade6",
+      "initiative": 19,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "dd09ef83-a9e5-47b7-a72f-9b0e723084ce",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "800d64c6-f585-4483-8e92-cc2780d9a5b1",
+      "initiative": 14,
+      "initiativeBonus": 2,
+      "initiativeFace": 12,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true
+     },
+     {
+      "id": "a0a66a9a-229b-47b4-963d-5c0d5c57a8ab",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "06f2d61c-d43c-463c-88df-1e324e92b0d3",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "0518b96e-6837-4d83-a8ae-107928f70926",
+      "label": "Goblin 3",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 4,
+    "mode": "ENCOUNTER_MODE_THEATRE"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "GetSurpriseSuggestion",
+  "body": {
+   "campaignId": "faaca9fa-5762-47a8-9ad6-7bcdaa41789a",
+   "encounterId": "2bedb14d-9cfa-4cf1-8a3f-5d746541991e",
+   "idempotencyKey": "e6ccaa08-cb01-449c-a676-788341a3b160"
+  },
+  "status": 200,
+  "answer": {
+   "suggestions": [
+    {
+     "combatantId": "2ceaaa1e-34cc-4768-a800-967408afcc28",
+     "passivePerception": 15,
+     "reason": "SURPRISE_SUGGESTION_REASON_NO_HIDERS"
+    },
+    {
+     "combatantId": "dd09ef83-a9e5-47b7-a72f-9b0e723084ce",
+     "passivePerception": 11,
+     "reason": "SURPRISE_SUGGESTION_REASON_NO_HIDERS"
+    },
+    {
+     "combatantId": "a0a66a9a-229b-47b4-963d-5c0d5c57a8ab",
+     "passivePerception": 9,
+     "reason": "SURPRISE_SUGGESTION_REASON_NO_HIDERS"
+    },
+    {
+     "combatantId": "06f2d61c-d43c-463c-88df-1e324e92b0d3",
+     "passivePerception": 9,
+     "reason": "SURPRISE_SUGGESTION_REASON_NO_HIDERS"
+    },
+    {
+     "combatantId": "0518b96e-6837-4d83-a8ae-107928f70926",
+     "passivePerception": 9,
+     "reason": "SURPRISE_SUGGESTION_REASON_NO_HIDERS"
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "SetSurprised",
+  "body": {
+   "campaignId": "faaca9fa-5762-47a8-9ad6-7bcdaa41789a",
+   "encounterId": "2bedb14d-9cfa-4cf1-8a3f-5d746541991e",
+   "idempotencyKey": "8569891e-21dc-49eb-9be2-b17c0452c5bc",
+   "combatantId": "2ceaaa1e-34cc-4768-a800-967408afcc28",
+   "surprised": true
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "2bedb14d-9cfa-4cf1-8a3f-5d746541991e",
+    "name": "Emboscada",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "combatants": [
+     {
+      "id": "2ceaaa1e-34cc-4768-a800-967408afcc28",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "24d19429-7484-4ec4-9fc3-35df7942ade6",
+      "initiative": 19,
+      "initiativeBonus": 2,
+      "initiativeFace": 17,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 39,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "dd09ef83-a9e5-47b7-a72f-9b0e723084ce",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "800d64c6-f585-4483-8e92-cc2780d9a5b1",
+      "initiative": 14,
+      "initiativeBonus": 2,
+      "initiativeFace": 12,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "a0a66a9a-229b-47b4-963d-5c0d5c57a8ab",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "a4a5f04b-4c7f-4544-9638-c9c6e29983c5",
+      "initiative": 10,
+      "initiativeBonus": 2,
+      "initiativeFace": 8,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "06f2d61c-d43c-463c-88df-1e324e92b0d3",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "a4a5f04b-4c7f-4544-9638-c9c6e29983c5",
+      "initiative": 8,
+      "initiativeBonus": 2,
+      "initiativeFace": 6,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "0518b96e-6837-4d83-a8ae-107928f70926",
+      "label": "Goblin 3",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "a4a5f04b-4c7f-4544-9638-c9c6e29983c5",
+      "initiative": 7,
+      "initiativeBonus": 2,
+      "initiativeFace": 5,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     }
+    ],
+    "revision": 5,
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   },
+   "surprise": {
+    "combatantIds": [
+     "2ceaaa1e-34cc-4768-a800-967408afcc28"
+    ]
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "SetSurprised",
+  "body": {
+   "campaignId": "faaca9fa-5762-47a8-9ad6-7bcdaa41789a",
+   "encounterId": "2bedb14d-9cfa-4cf1-8a3f-5d746541991e",
+   "idempotencyKey": "e67a0ae5-b614-4e0a-a362-0dd6eb92cb46",
+   "combatantId": "a0a66a9a-229b-47b4-963d-5c0d5c57a8ab",
+   "surprised": true
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "2bedb14d-9cfa-4cf1-8a3f-5d746541991e",
+    "name": "Emboscada",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "combatants": [
+     {
+      "id": "2ceaaa1e-34cc-4768-a800-967408afcc28",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "24d19429-7484-4ec4-9fc3-35df7942ade6",
+      "initiative": 19,
+      "initiativeBonus": 2,
+      "initiativeFace": 17,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 39,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "dd09ef83-a9e5-47b7-a72f-9b0e723084ce",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "800d64c6-f585-4483-8e92-cc2780d9a5b1",
+      "initiative": 14,
+      "initiativeBonus": 2,
+      "initiativeFace": 12,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "a0a66a9a-229b-47b4-963d-5c0d5c57a8ab",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "a4a5f04b-4c7f-4544-9638-c9c6e29983c5",
+      "initiative": 10,
+      "initiativeBonus": 2,
+      "initiativeFace": 8,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "06f2d61c-d43c-463c-88df-1e324e92b0d3",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "a4a5f04b-4c7f-4544-9638-c9c6e29983c5",
+      "initiative": 8,
+      "initiativeBonus": 2,
+      "initiativeFace": 6,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "0518b96e-6837-4d83-a8ae-107928f70926",
+      "label": "Goblin 3",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "a4a5f04b-4c7f-4544-9638-c9c6e29983c5",
+      "initiative": 7,
+      "initiativeBonus": 2,
+      "initiativeFace": 5,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     }
+    ],
+    "revision": 6,
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   },
+   "surprise": {
+    "combatantIds": [
+     "2ceaaa1e-34cc-4768-a800-967408afcc28",
+     "a0a66a9a-229b-47b4-963d-5c0d5c57a8ab"
+    ]
+   }
+  }
+ },
+ {
+  "who": "J",
+  "method": "SetSurprised",
+  "body": {
+   "campaignId": "faaca9fa-5762-47a8-9ad6-7bcdaa41789a",
+   "encounterId": "2bedb14d-9cfa-4cf1-8a3f-5d746541991e",
+   "idempotencyKey": "213e1cc6-af82-4d4d-ae9d-a2cd439b2631",
+   "combatantId": "06f2d61c-d43c-463c-88df-1e324e92b0d3",
+   "surprised": true
+  },
+  "status": 403,
+  "answer": {
+   "error": "permission_denied",
+   "message": "only the campaign's master can do this",
+   "details": []
+  }
+ },
+ {
+  "who": "M",
+  "method": "BeginCombat",
+  "body": {
+   "campaignId": "faaca9fa-5762-47a8-9ad6-7bcdaa41789a",
+   "encounterId": "2bedb14d-9cfa-4cf1-8a3f-5d746541991e",
+   "idempotencyKey": "975a7cbc-3a9d-4403-8229-c86fed270bbc"
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "2bedb14d-9cfa-4cf1-8a3f-5d746541991e",
+    "name": "Emboscada",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 1,
+    "currentCombatantId": "2ceaaa1e-34cc-4768-a800-967408afcc28",
+    "combatants": [
+     {
+      "id": "2ceaaa1e-34cc-4768-a800-967408afcc28",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "24d19429-7484-4ec4-9fc3-35df7942ade6",
+      "initiative": 19,
+      "initiativeBonus": 2,
+      "initiativeFace": 17,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 39,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "dd09ef83-a9e5-47b7-a72f-9b0e723084ce",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "800d64c6-f585-4483-8e92-cc2780d9a5b1",
+      "initiative": 14,
+      "initiativeBonus": 2,
+      "initiativeFace": 12,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "a0a66a9a-229b-47b4-963d-5c0d5c57a8ab",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "a4a5f04b-4c7f-4544-9638-c9c6e29983c5",
+      "initiative": 10,
+      "initiativeBonus": 2,
+      "initiativeFace": 8,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "06f2d61c-d43c-463c-88df-1e324e92b0d3",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "a4a5f04b-4c7f-4544-9638-c9c6e29983c5",
+      "initiative": 8,
+      "initiativeBonus": 2,
+      "initiativeFace": 6,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "0518b96e-6837-4d83-a8ae-107928f70926",
+      "label": "Goblin 3",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "a4a5f04b-4c7f-4544-9638-c9c6e29983c5",
+      "initiative": 7,
+      "initiativeBonus": 2,
+      "initiativeFace": 5,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     }
+    ],
+    "revision": 7,
+    "startedAt": "2026-12-23T02:57:41.071521Z",
+    "turnGroupIds": [
+     "2ceaaa1e-34cc-4768-a800-967408afcc28"
+    ],
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "J",
+  "method": "SubmitInitiative",
+  "body": {
+   "campaignId": "faaca9fa-5762-47a8-9ad6-7bcdaa41789a",
+   "encounterId": "2bedb14d-9cfa-4cf1-8a3f-5d746541991e",
+   "idempotencyKey": "5e3e0140-cbd8-4ea4-b446-2268a1d93c7b",
+   "combatantId": "2ceaaa1e-34cc-4768-a800-967408afcc28",
+   "d20Face": 5
+  },
+  "status": 400,
+  "answer": {
+   "error": "failed_precondition",
+   "message": "initiative is rolled before the combat begins",
+   "details": [
+    {
+     "reason": "ENCOUNTER_BLOCKED_REASON_NOT_IN_SETUP"
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "SubmitInitiative",
+  "body": {
+   "campaignId": "faaca9fa-5762-47a8-9ad6-7bcdaa41789a",
+   "encounterId": "2bedb14d-9cfa-4cf1-8a3f-5d746541991e",
+   "idempotencyKey": "7b328e66-550f-46bb-9e41-dc02cbc0a957",
+   "combatantId": "2ceaaa1e-34cc-4768-a800-967408afcc28",
+   "d20Face": 5
+  },
+  "status": 400,
+  "answer": {
+   "error": "failed_precondition",
+   "message": "initiative is rolled before the combat begins",
+   "details": [
+    {
+     "reason": "ENCOUNTER_BLOCKED_REASON_NOT_IN_SETUP"
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "SetInitiativeOrder",
+  "body": {
+   "campaignId": "faaca9fa-5762-47a8-9ad6-7bcdaa41789a",
+   "encounterId": "2bedb14d-9cfa-4cf1-8a3f-5d746541991e",
+   "idempotencyKey": "ac012a82-4b62-44b6-80af-8eddbc6088a9",
+   "combatantIds": [
+    "0518b96e-6837-4d83-a8ae-107928f70926",
+    "06f2d61c-d43c-463c-88df-1e324e92b0d3",
+    "a0a66a9a-229b-47b4-963d-5c0d5c57a8ab",
+    "dd09ef83-a9e5-47b7-a72f-9b0e723084ce",
+    "2ceaaa1e-34cc-4768-a800-967408afcc28"
+   ]
+  },
+  "status": 400,
+  "answer": {
+   "error": "invalid_argument",
+   "message": "combatant_ids must be tied: the same initiative total and bonus",
+   "details": []
+  }
+ }
+]

@@ -1,0 +1,425 @@
+[
+ {
+  "who": "O",
+  "method": "ReadyAction",
+  "body": {
+   "campaignId": "c64c872d-d496-47bb-9b28-ad9912830dc6",
+   "encounterId": "847a3460-140f-41d7-9e86-4da224f4d2a3",
+   "idempotencyKey": "2746c83f-eec6-4c96-a34d-b5ce455c5051",
+   "combatantId": "9ae76c07-0626-480a-8616-2261d7848b68",
+   "kind": "READIED_KIND_SPELL",
+   "triggerText": "Se o goblin 1 atacar",
+   "spellKey": "spell:hold-person",
+   "slotLevel": 2
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "847a3460-140f-41d7-9e86-4da224f4d2a3",
+    "name": "Emboscada",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 1,
+    "currentCombatantId": "9ae76c07-0626-480a-8616-2261d7848b68",
+    "combatants": [
+     {
+      "id": "ba7d3657-fcb5-4ec5-876a-a1115fa643ee",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "afc82da4-b573-4000-8370-c573c3bf636f",
+      "initiative": 22,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "9ae76c07-0626-480a-8616-2261d7848b68",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "771c1b6d-773e-4ffe-9db5-10e8fb7efe8f",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "actionUsed": true,
+      "concentrationSpell": "spell:hold-person",
+      "concentrationSpellNamePt": "Imobilizar Pessoa",
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true,
+      "readied": {
+       "id": "4b099623-a6fa-4566-993a-71e495a65ca0",
+       "triggerText": "Se o goblin 1 atacar",
+       "kind": "READIED_KIND_SPELL",
+       "actionKey": "spell:hold-person",
+       "actionNamePt": "Imobilizar Pessoa",
+       "round": 1,
+       "status": "READIED_STATUS_WAITING",
+       "slotLevel": 2
+      }
+     },
+     {
+      "id": "b7cceae2-9f05-4085-a03e-3e113c49e718",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "17aed72d-40c4-4de8-bd70-8b62e42e753d",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 18,
+    "startedAt": "2026-12-23T02:58:03.786755Z",
+    "turnGroupIds": [
+     "9ae76c07-0626-480a-8616-2261d7848b68"
+    ],
+    "mode": "ENCOUNTER_MODE_THEATRE"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "FireReadied",
+  "body": {
+   "campaignId": "c64c872d-d496-47bb-9b28-ad9912830dc6",
+   "encounterId": "847a3460-140f-41d7-9e86-4da224f4d2a3",
+   "idempotencyKey": "6e476bf3-1ca1-4dd7-baca-8a5c3f236a6c",
+   "readiedId": "4b099623-a6fa-4566-993a-71e495a65ca0"
+  },
+  "status": 400,
+  "answer": {
+   "error": "failed_precondition",
+   "message": "the readier acts now; the trigger cannot come on its own turn",
+   "details": [
+    {
+     "reason": "ENCOUNTER_BLOCKED_REASON_READY_OWN_TURN"
+    }
+   ]
+  }
+ },
+ {
+  "who": "O",
+  "method": "EndTurn",
+  "body": {
+   "campaignId": "c64c872d-d496-47bb-9b28-ad9912830dc6",
+   "encounterId": "847a3460-140f-41d7-9e86-4da224f4d2a3",
+   "idempotencyKey": "322f6648-4280-4a40-8fea-2cf5dfa9b848",
+   "expectedCombatantId": "9ae76c07-0626-480a-8616-2261d7848b68",
+   "expectedRound": 1
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "847a3460-140f-41d7-9e86-4da224f4d2a3",
+    "name": "Emboscada",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 1,
+    "currentCombatantId": "b7cceae2-9f05-4085-a03e-3e113c49e718",
+    "combatants": [
+     {
+      "id": "ba7d3657-fcb5-4ec5-876a-a1115fa643ee",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "afc82da4-b573-4000-8370-c573c3bf636f",
+      "initiative": 22,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "9ae76c07-0626-480a-8616-2261d7848b68",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "771c1b6d-773e-4ffe-9db5-10e8fb7efe8f",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "actionUsed": true,
+      "concentrationSpell": "spell:hold-person",
+      "concentrationSpellNamePt": "Imobilizar Pessoa",
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true,
+      "readied": {
+       "id": "4b099623-a6fa-4566-993a-71e495a65ca0",
+       "triggerText": "Se o goblin 1 atacar",
+       "kind": "READIED_KIND_SPELL",
+       "actionKey": "spell:hold-person",
+       "actionNamePt": "Imobilizar Pessoa",
+       "round": 1,
+       "status": "READIED_STATUS_WAITING",
+       "slotLevel": 2
+      }
+     },
+     {
+      "id": "b7cceae2-9f05-4085-a03e-3e113c49e718",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "17aed72d-40c4-4de8-bd70-8b62e42e753d",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 19,
+    "startedAt": "2026-12-23T02:58:03.786755Z",
+    "turnGroupIds": [
+     "b7cceae2-9f05-4085-a03e-3e113c49e718"
+    ],
+    "mode": "ENCOUNTER_MODE_THEATRE"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "FireReadied",
+  "body": {
+   "campaignId": "c64c872d-d496-47bb-9b28-ad9912830dc6",
+   "encounterId": "847a3460-140f-41d7-9e86-4da224f4d2a3",
+   "idempotencyKey": "2631fa76-f813-4c7a-9944-5b374846c2af",
+   "readiedId": "667f6361-cfca-45ff-a614-9cea9bfefe48"
+  },
+  "status": 400,
+  "answer": {
+   "error": "failed_precondition",
+   "message": "the readied action was fired already",
+   "details": [
+    {
+     "reason": "ENCOUNTER_BLOCKED_REASON_REACTION_PENDING"
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "FireReadied",
+  "body": {
+   "campaignId": "c64c872d-d496-47bb-9b28-ad9912830dc6",
+   "encounterId": "847a3460-140f-41d7-9e86-4da224f4d2a3",
+   "idempotencyKey": "5db8b3d8-f704-4025-b435-1f613c761b5e",
+   "readiedId": "667f6361-cfca-45ff-a614-9cea9bfefe48"
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "847a3460-140f-41d7-9e86-4da224f4d2a3",
+    "name": "Emboscada",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 1,
+    "currentCombatantId": "b7cceae2-9f05-4085-a03e-3e113c49e718",
+    "combatants": [
+     {
+      "id": "ba7d3657-fcb5-4ec5-876a-a1115fa643ee",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "afc82da4-b573-4000-8370-c573c3bf636f",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "speedFt": 25,
+      "movementUsedFt": 10,
+      "movementLeftFt": 15,
+      "actionUsed": true,
+      "hitPointsCurrent": 39,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementUsedDft": 100,
+      "movementLeftDft": 150,
+      "coverMark": "COVER_DEGREE_NONE",
+      "readied": {
+       "id": "667f6361-cfca-45ff-a614-9cea9bfefe48",
+       "triggerText": "Se o goblin chegar perto de mim",
+       "kind": "READIED_KIND_ATTACK",
+       "actionKey": "equipment:quarterstaff",
+       "actionNamePt": "Bordão",
+       "targetCombatantId": "b7cceae2-9f05-4085-a03e-3e113c49e718",
+       "round": 1,
+       "status": "READIED_STATUS_WAITING"
+      }
+     },
+     {
+      "id": "9ae76c07-0626-480a-8616-2261d7848b68",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "771c1b6d-773e-4ffe-9db5-10e8fb7efe8f",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "actionUsed": true,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "concentrationSpell": "spell:hold-person",
+      "armorClass": 13,
+      "concentrationSpellNamePt": "Imobilizar Pessoa",
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "readied": {
+       "id": "4b099623-a6fa-4566-993a-71e495a65ca0",
+       "triggerText": "Se o goblin 1 atacar",
+       "kind": "READIED_KIND_SPELL",
+       "actionKey": "spell:hold-person",
+       "actionNamePt": "Imobilizar Pessoa",
+       "round": 1,
+       "status": "READIED_STATUS_WAITING",
+       "slotLevel": 2
+      }
+     },
+     {
+      "id": "b7cceae2-9f05-4085-a03e-3e113c49e718",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "57be29d0-1bb1-4904-a101-d7b19f268f8c",
+      "initiative": 5,
+      "initiativeBonus": 2,
+      "initiativeFace": 3,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "17aed72d-40c4-4de8-bd70-8b62e42e753d",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "57be29d0-1bb1-4904-a101-d7b19f268f8c",
+      "initiative": 4,
+      "initiativeBonus": 2,
+      "initiativeFace": 2,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     }
+    ],
+    "revision": 20,
+    "startedAt": "2026-12-23T02:58:03.786755Z",
+    "turnGroupIds": [
+     "b7cceae2-9f05-4085-a03e-3e113c49e718"
+    ],
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "reactionWindows": [
+     {
+      "id": "cc65b5a9-eae2-454e-b7e4-9cfeea076654",
+      "kind": "REACTION_KIND_READIED",
+      "status": "REACTION_WINDOW_STATUS_OPEN",
+      "groupId": "524d19c2-ef9c-44c8-81bd-2c6240b069ec",
+      "reactorId": "ba7d3657-fcb5-4ec5-876a-a1115fa643ee",
+      "reactorLabel": "Salgueiro",
+      "reactorIsPlayer": true,
+      "forYou": true,
+      "answerNow": true,
+      "trigger": {
+       "actorId": "ba7d3657-fcb5-4ec5-876a-a1115fa643ee",
+       "actorLabel": "Salgueiro",
+       "targetId": "b7cceae2-9f05-4085-a03e-3e113c49e718",
+       "targetLabel": "Goblin 1",
+       "actionKey": "equipment:quarterstaff",
+       "actionNamePt": "Bordão"
+      }
+     }
+    ],
+    "reactionWait": {
+     "titlePt": "Esperando a reação de Salgueiro"
+    },
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "J",
+  "method": "FireReadied",
+  "body": {
+   "campaignId": "c64c872d-d496-47bb-9b28-ad9912830dc6",
+   "encounterId": "847a3460-140f-41d7-9e86-4da224f4d2a3",
+   "idempotencyKey": "410200cd-0fa8-499e-ab77-2ef053966a16",
+   "readiedId": "667f6361-cfca-45ff-a614-9cea9bfefe48"
+  },
+  "status": 403,
+  "answer": {
+   "error": "permission_denied",
+   "message": "only the campaign's master can do this",
+   "details": []
+  }
+ },
+ {
+  "who": "M",
+  "method": "EndTurn",
+  "body": {
+   "campaignId": "c64c872d-d496-47bb-9b28-ad9912830dc6",
+   "encounterId": "847a3460-140f-41d7-9e86-4da224f4d2a3",
+   "idempotencyKey": "e4c4c692-ddd0-4a53-a4e5-89684a6e3d0a",
+   "expectedCombatantId": "b7cceae2-9f05-4085-a03e-3e113c49e718",
+   "expectedRound": 1
+  },
+  "status": 400,
+  "answer": {
+   "error": "failed_precondition",
+   "message": "a reaction waits for its answer",
+   "details": [
+    {
+     "reason": "ENCOUNTER_BLOCKED_REASON_REACTION_PENDING"
+    }
+   ]
+  }
+ }
+]

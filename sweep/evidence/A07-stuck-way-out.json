@@ -1,0 +1,23 @@
+[
+ {
+  "who": "M",
+  "method": "EndTurn",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "25d50bb6-6170-489c-8226-61a8e25e3c13",
+   "idempotencyKey": "bc73c599-cd13-4fb0-914a-8139a06679bd",
+   "expectedCombatantId": "829bb916-aa3a-4766-81ef-490a671e7cde",
+   "expectedRound": 1
+  },
+  "status": 400,
+  "answer": {
+   "error": "failed_precondition",
+   "message": "an opportunity attack of a readied move waits for its answer",
+   "details": [
+    {
+     "reason": "ENCOUNTER_BLOCKED_REASON_OPPORTUNITY_PENDING"
+    }
+   ]
+  }
+ }
+]

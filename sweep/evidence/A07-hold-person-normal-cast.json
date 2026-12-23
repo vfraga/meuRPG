@@ -1,0 +1,2157 @@
+[
+ {
+  "who": "M",
+  "method": "ListCharacters",
+  "body": {
+   "campaignId": "c0711418-83fa-4f70-bade-966f6b013def"
+  },
+  "status": 200,
+  "answer": {
+   "characters": [
+    {
+     "id": "b14cc6f1-4ded-4a65-a9d2-18321975b65d",
+     "kind": "CHARACTER_KIND_PLAYER",
+     "state": "CHARACTER_STATE_LOCKED",
+     "name": "Salgueiro",
+     "playerUserId": "dd59e1b1-0eab-4612-b1fe-5f0ef58d43c4",
+     "classSummary": "Druida 4",
+     "raceNamePt": "Anão da Colina",
+     "createdAt": "2026-12-23T02:58:39.125600Z",
+     "pendingChoiceCount": 0
+    },
+    {
+     "id": "d17bdcbb-9502-40bc-b6f6-9fd9fc1cf737",
+     "kind": "CHARACTER_KIND_PLAYER",
+     "state": "CHARACTER_STATE_LOCKED",
+     "name": "Brasido",
+     "playerUserId": "8e91cb8b-b1c9-4629-bb67-2c17e101b9ac",
+     "classSummary": "Bruxo 4",
+     "raceNamePt": "Tiefling",
+     "createdAt": "2026-12-23T02:58:39.164730Z",
+     "pendingChoiceCount": 0
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "EndEncounter",
+  "body": {
+   "campaignId": "c0711418-83fa-4f70-bade-966f6b013def",
+   "encounterId": "fc4645a9-86c1-4c8a-9e28-1aa168c07b17",
+   "idempotencyKey": "fb1e5bb6-e72f-4bbe-a07c-11168a587ed6"
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "fc4645a9-86c1-4c8a-9e28-1aa168c07b17",
+    "name": "goblins de novo",
+    "status": "ENCOUNTER_STATUS_ENDED",
+    "round": 1,
+    "combatants": [
+     {
+      "id": "bab85317-d333-4993-96d7-614280bf48f8",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "b14cc6f1-4ded-4a65-a9d2-18321975b65d",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 39,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "5c857cd8-4103-4288-ac10-9b2c385db2f1",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "d17bdcbb-9502-40bc-b6f6-9fd9fc1cf737",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "8d6dc62a-07dd-4037-b02a-de97a2107199",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "45b66fbe-4a4e-49e0-927e-af24dbf81960",
+      "initiative": 4,
+      "initiativeBonus": 2,
+      "initiativeFace": 2,
+      "tieUnresolved": true,
+      "speedFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "conditions": [
+       "condition:paralyzed"
+      ],
+      "armorClass": 15,
+      "conditionNamesPt": [
+       "Paralisado"
+      ],
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "d7b5a384-744a-4663-b357-58458a85d7ab",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "45b66fbe-4a4e-49e0-927e-af24dbf81960",
+      "initiative": 4,
+      "initiativeBonus": 2,
+      "initiativeFace": 2,
+      "tieUnresolved": true,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     }
+    ],
+    "revision": 7,
+    "startedAt": "2026-12-23T03:02:42.696726Z",
+    "endedAt": "2026-12-23T03:02:55.598629Z",
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "AdjustCharacterVitals",
+  "body": {
+   "campaignId": "c0711418-83fa-4f70-bade-966f6b013def",
+   "characterId": "d17bdcbb-9502-40bc-b6f6-9fd9fc1cf737",
+   "idempotencyKey": "a0739290-3c18-4414-997b-daee51bad150",
+   "expectedRevision": 2,
+   "hitPointsCurrent": 31,
+   "pactSlotsUsed": 0,
+   "pactUsed": 0
+  },
+  "status": 200,
+  "answer": {
+   "vitals": {
+    "characterId": "d17bdcbb-9502-40bc-b6f6-9fd9fc1cf737",
+    "name": "Brasido",
+    "playerUserId": "8e91cb8b-b1c9-4629-bb67-2c17e101b9ac",
+    "hitPointsCurrent": 31,
+    "hitPointsMax": 31,
+    "pactSlots": {
+     "slotLevel": 2,
+     "total": 2
+    },
+    "hitDice": [
+     {
+      "faces": 8,
+      "count": 4
+     }
+    ],
+    "hitDiceTotal": 4,
+    "revision": 3,
+    "updatedAt": "2026-12-23T03:02:55.724795Z",
+    "resources": [
+     {
+      "key": "infernal_legacy_hellish_rebuke",
+      "namePt": "Legado Infernal: Repreensão Infernal",
+      "total": 1,
+      "recharge": "RECHARGE_LONG_REST"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "TakeRest",
+  "body": {
+   "campaignId": "c0711418-83fa-4f70-bade-966f6b013def",
+   "restType": "REST_TYPE_LONG",
+   "type": "REST_TYPE_LONG",
+   "idempotencyKey": "0624662d-cc76-45ef-9886-341133ccc573"
+  },
+  "status": 400,
+  "answer": {
+   "error": "invalid_argument",
+   "message": "kind must be a short or a long rest",
+   "details": []
+  }
+ },
+ {
+  "who": "M",
+  "method": "StartEncounter",
+  "body": {
+   "campaignId": "c0711418-83fa-4f70-bade-966f6b013def",
+   "idempotencyKey": "89d84e54-d424-4ff7-8f3f-c4548139c6b6",
+   "name": "normal",
+   "participants": [],
+   "mode": "ENCOUNTER_MODE_THEATRE",
+   "monsters": [
+    {
+     "creatureKey": "monster:goblin",
+     "count": 2
+    }
+   ],
+   "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE",
+   "monstersHidden": false
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "daf9f49b-f092-4e8b-b11b-f358f9462e03",
+    "name": "normal",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "combatants": [
+     {
+      "id": "b97418c4-ce50-4639-9214-8edb70695730",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "45b66fbe-4a4e-49e0-927e-af24dbf81960",
+      "initiative": 12,
+      "initiativeBonus": 2,
+      "initiativeFace": 10,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "e9547144-38f3-486c-b1b6-beac8b6a3d4f",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "45b66fbe-4a4e-49e0-927e-af24dbf81960",
+      "initiative": 3,
+      "initiativeBonus": 2,
+      "initiativeFace": 1,
+      "speedFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "conditions": [
+       "condition:paralyzed"
+      ],
+      "armorClass": 15,
+      "conditionNamesPt": [
+       "Paralisado"
+      ],
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4",
+      "effects": [
+       {
+        "id": "0a76a8fe-5597-4dfc-a79d-eb6b224d2ca4",
+        "groupId": "c7a960b8-ec7b-41b9-8b9b-14ce76cc4c52",
+        "encounterId": "daf9f49b-f092-4e8b-b11b-f358f9462e03",
+        "targetIds": [
+         "e9547144-38f3-486c-b1b6-beac8b6a3d4f"
+        ],
+        "targetLabels": [
+         "Goblin 1"
+        ],
+        "sourceKind": "EFFECT_SOURCE_KIND_SPELL",
+        "sourceKey": "spell:hold-person",
+        "sourceNamePt": "Imobilizar Pessoa",
+        "casterId": "101c504c-7aec-4d1b-ba77-ab59ee972eb2",
+        "originPt": "De Brasido",
+        "concentration": true,
+        "conditionKeys": [
+         "condition:paralyzed"
+        ],
+        "conditionNamesPt": [
+         "Paralisado"
+        ],
+        "durationKind": "EFFECT_DURATION_KIND_ROUNDS",
+        "endsAt": {
+         "round": 11,
+         "combatantId": "101c504c-7aec-4d1b-ba77-ab59ee972eb2",
+         "phase": "EFFECT_PHASE_START"
+        },
+        "roundsLeft": 10,
+        "clockTextPt": "Restam 10 rodadas: acaba no turno de Brasido, na rodada 11.",
+        "endSave": {
+         "ability": "wis",
+         "abilityNamePt": "Sabedoria",
+         "phase": "EFFECT_PHASE_END",
+         "dc": 13
+        },
+        "changesPt": [
+         "Você não age nem se move, e não fala.",
+         "Falha em testes de resistência de Força e de Destreza.",
+         "Ataques contra você têm vantagem, e um acerto a 1,5 m é crítico."
+        ],
+        "playerVisible": true,
+        "audience": "EFFECT_AUDIENCE_ALL",
+        "endTextPt": "Restam 10 rodadas: acaba no turno de Brasido, rodada 11.",
+        "playersSeePt": "Paralisado"
+       }
+      ],
+      "effectLabels": [
+       {
+        "effectId": "0a76a8fe-5597-4dfc-a79d-eb6b224d2ca4",
+        "textPt": "Paralisado"
+       }
+      ]
+     },
+     {
+      "id": "07911abd-a277-4a1a-9fc3-6778c85d91b4",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "b14cc6f1-4ded-4a65-a9d2-18321975b65d",
+      "initiativeBonus": 2,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 39,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "101c504c-7aec-4d1b-ba77-ab59ee972eb2",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "d17bdcbb-9502-40bc-b6f6-9fd9fc1cf737",
+      "initiativeBonus": 2,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 1,
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "J",
+  "method": "SubmitInitiative",
+  "body": {
+   "campaignId": "c0711418-83fa-4f70-bade-966f6b013def",
+   "encounterId": "daf9f49b-f092-4e8b-b11b-f358f9462e03",
+   "idempotencyKey": "e8acb1ae-28fe-43cf-9cff-fde7f349e25f",
+   "combatantId": "07911abd-a277-4a1a-9fc3-6778c85d91b4",
+   "d20Face": 20
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "daf9f49b-f092-4e8b-b11b-f358f9462e03",
+    "name": "normal",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "combatants": [
+     {
+      "id": "07911abd-a277-4a1a-9fc3-6778c85d91b4",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "b14cc6f1-4ded-4a65-a9d2-18321975b65d",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true
+     },
+     {
+      "id": "b97418c4-ce50-4639-9214-8edb70695730",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "e9547144-38f3-486c-b1b6-beac8b6a3d4f",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "conditions": [
+       "condition:paralyzed"
+      ],
+      "conditionNamesPt": [
+       "Paralisado"
+      ],
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE",
+      "effectLabels": [
+       {
+        "effectId": "0a76a8fe-5597-4dfc-a79d-eb6b224d2ca4",
+        "textPt": "Paralisado"
+       }
+      ]
+     },
+     {
+      "id": "101c504c-7aec-4d1b-ba77-ab59ee972eb2",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "d17bdcbb-9502-40bc-b6f6-9fd9fc1cf737",
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 2,
+    "mode": "ENCOUNTER_MODE_THEATRE"
+   }
+  }
+ },
+ {
+  "who": "O",
+  "method": "SubmitInitiative",
+  "body": {
+   "campaignId": "c0711418-83fa-4f70-bade-966f6b013def",
+   "encounterId": "daf9f49b-f092-4e8b-b11b-f358f9462e03",
+   "idempotencyKey": "7886d4fd-cc97-4bcb-94b7-5a78c2d025d6",
+   "combatantId": "101c504c-7aec-4d1b-ba77-ab59ee972eb2",
+   "d20Face": 15
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "daf9f49b-f092-4e8b-b11b-f358f9462e03",
+    "name": "normal",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "combatants": [
+     {
+      "id": "07911abd-a277-4a1a-9fc3-6778c85d91b4",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "b14cc6f1-4ded-4a65-a9d2-18321975b65d",
+      "initiative": 22,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "101c504c-7aec-4d1b-ba77-ab59ee972eb2",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "d17bdcbb-9502-40bc-b6f6-9fd9fc1cf737",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true
+     },
+     {
+      "id": "b97418c4-ce50-4639-9214-8edb70695730",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "e9547144-38f3-486c-b1b6-beac8b6a3d4f",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "conditions": [
+       "condition:paralyzed"
+      ],
+      "conditionNamesPt": [
+       "Paralisado"
+      ],
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE",
+      "effectLabels": [
+       {
+        "effectId": "0a76a8fe-5597-4dfc-a79d-eb6b224d2ca4",
+        "textPt": "Paralisado"
+       }
+      ]
+     }
+    ],
+    "revision": 3,
+    "mode": "ENCOUNTER_MODE_THEATRE"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "SubmitInitiative",
+  "body": {
+   "campaignId": "c0711418-83fa-4f70-bade-966f6b013def",
+   "encounterId": "daf9f49b-f092-4e8b-b11b-f358f9462e03",
+   "idempotencyKey": "c6f2aff5-5669-42ec-b3c6-c7b576292e67",
+   "combatantId": "b97418c4-ce50-4639-9214-8edb70695730",
+   "d20Face": 6
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "daf9f49b-f092-4e8b-b11b-f358f9462e03",
+    "name": "normal",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "combatants": [
+     {
+      "id": "07911abd-a277-4a1a-9fc3-6778c85d91b4",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "b14cc6f1-4ded-4a65-a9d2-18321975b65d",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 39,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "101c504c-7aec-4d1b-ba77-ab59ee972eb2",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "d17bdcbb-9502-40bc-b6f6-9fd9fc1cf737",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "b97418c4-ce50-4639-9214-8edb70695730",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "45b66fbe-4a4e-49e0-927e-af24dbf81960",
+      "initiative": 8,
+      "initiativeBonus": 2,
+      "initiativeFace": 6,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "e9547144-38f3-486c-b1b6-beac8b6a3d4f",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "45b66fbe-4a4e-49e0-927e-af24dbf81960",
+      "initiative": 3,
+      "initiativeBonus": 2,
+      "initiativeFace": 1,
+      "speedFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "conditions": [
+       "condition:paralyzed"
+      ],
+      "armorClass": 15,
+      "conditionNamesPt": [
+       "Paralisado"
+      ],
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4",
+      "effects": [
+       {
+        "id": "0a76a8fe-5597-4dfc-a79d-eb6b224d2ca4",
+        "groupId": "c7a960b8-ec7b-41b9-8b9b-14ce76cc4c52",
+        "encounterId": "daf9f49b-f092-4e8b-b11b-f358f9462e03",
+        "targetIds": [
+         "e9547144-38f3-486c-b1b6-beac8b6a3d4f"
+        ],
+        "targetLabels": [
+         "Goblin 1"
+        ],
+        "sourceKind": "EFFECT_SOURCE_KIND_SPELL",
+        "sourceKey": "spell:hold-person",
+        "sourceNamePt": "Imobilizar Pessoa",
+        "casterId": "101c504c-7aec-4d1b-ba77-ab59ee972eb2",
+        "originPt": "De Brasido",
+        "concentration": true,
+        "conditionKeys": [
+         "condition:paralyzed"
+        ],
+        "conditionNamesPt": [
+         "Paralisado"
+        ],
+        "durationKind": "EFFECT_DURATION_KIND_ROUNDS",
+        "endsAt": {
+         "round": 11,
+         "combatantId": "101c504c-7aec-4d1b-ba77-ab59ee972eb2",
+         "phase": "EFFECT_PHASE_START"
+        },
+        "roundsLeft": 10,
+        "clockTextPt": "Restam 10 rodadas: acaba no turno de Brasido, na rodada 11.",
+        "endSave": {
+         "ability": "wis",
+         "abilityNamePt": "Sabedoria",
+         "phase": "EFFECT_PHASE_END",
+         "dc": 13
+        },
+        "changesPt": [
+         "Você não age nem se move, e não fala.",
+         "Falha em testes de resistência de Força e de Destreza.",
+         "Ataques contra você têm vantagem, e um acerto a 1,5 m é crítico."
+        ],
+        "playerVisible": true,
+        "audience": "EFFECT_AUDIENCE_ALL",
+        "endTextPt": "Restam 10 rodadas: acaba no turno de Brasido, rodada 11.",
+        "playersSeePt": "Paralisado"
+       }
+      ],
+      "effectLabels": [
+       {
+        "effectId": "0a76a8fe-5597-4dfc-a79d-eb6b224d2ca4",
+        "textPt": "Paralisado"
+       }
+      ]
+     }
+    ],
+    "revision": 4,
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "SubmitInitiative",
+  "body": {
+   "campaignId": "c0711418-83fa-4f70-bade-966f6b013def",
+   "encounterId": "daf9f49b-f092-4e8b-b11b-f358f9462e03",
+   "idempotencyKey": "cbd564f0-cac3-4812-9d49-c7b378591ce7",
+   "combatantId": "e9547144-38f3-486c-b1b6-beac8b6a3d4f",
+   "d20Face": 5
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "daf9f49b-f092-4e8b-b11b-f358f9462e03",
+    "name": "normal",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "combatants": [
+     {
+      "id": "07911abd-a277-4a1a-9fc3-6778c85d91b4",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "b14cc6f1-4ded-4a65-a9d2-18321975b65d",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 39,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "101c504c-7aec-4d1b-ba77-ab59ee972eb2",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "d17bdcbb-9502-40bc-b6f6-9fd9fc1cf737",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "b97418c4-ce50-4639-9214-8edb70695730",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "45b66fbe-4a4e-49e0-927e-af24dbf81960",
+      "initiative": 8,
+      "initiativeBonus": 2,
+      "initiativeFace": 6,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "e9547144-38f3-486c-b1b6-beac8b6a3d4f",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "45b66fbe-4a4e-49e0-927e-af24dbf81960",
+      "initiative": 7,
+      "initiativeBonus": 2,
+      "initiativeFace": 5,
+      "speedFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "conditions": [
+       "condition:paralyzed"
+      ],
+      "armorClass": 15,
+      "conditionNamesPt": [
+       "Paralisado"
+      ],
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4",
+      "effects": [
+       {
+        "id": "0a76a8fe-5597-4dfc-a79d-eb6b224d2ca4",
+        "groupId": "c7a960b8-ec7b-41b9-8b9b-14ce76cc4c52",
+        "encounterId": "daf9f49b-f092-4e8b-b11b-f358f9462e03",
+        "targetIds": [
+         "e9547144-38f3-486c-b1b6-beac8b6a3d4f"
+        ],
+        "targetLabels": [
+         "Goblin 1"
+        ],
+        "sourceKind": "EFFECT_SOURCE_KIND_SPELL",
+        "sourceKey": "spell:hold-person",
+        "sourceNamePt": "Imobilizar Pessoa",
+        "casterId": "101c504c-7aec-4d1b-ba77-ab59ee972eb2",
+        "originPt": "De Brasido",
+        "concentration": true,
+        "conditionKeys": [
+         "condition:paralyzed"
+        ],
+        "conditionNamesPt": [
+         "Paralisado"
+        ],
+        "durationKind": "EFFECT_DURATION_KIND_ROUNDS",
+        "endsAt": {
+         "round": 11,
+         "combatantId": "101c504c-7aec-4d1b-ba77-ab59ee972eb2",
+         "phase": "EFFECT_PHASE_START"
+        },
+        "roundsLeft": 10,
+        "clockTextPt": "Restam 10 rodadas: acaba no turno de Brasido, na rodada 11.",
+        "endSave": {
+         "ability": "wis",
+         "abilityNamePt": "Sabedoria",
+         "phase": "EFFECT_PHASE_END",
+         "dc": 13
+        },
+        "changesPt": [
+         "Você não age nem se move, e não fala.",
+         "Falha em testes de resistência de Força e de Destreza.",
+         "Ataques contra você têm vantagem, e um acerto a 1,5 m é crítico."
+        ],
+        "playerVisible": true,
+        "audience": "EFFECT_AUDIENCE_ALL",
+        "endTextPt": "Restam 10 rodadas: acaba no turno de Brasido, rodada 11.",
+        "playersSeePt": "Paralisado"
+       }
+      ],
+      "effectLabels": [
+       {
+        "effectId": "0a76a8fe-5597-4dfc-a79d-eb6b224d2ca4",
+        "textPt": "Paralisado"
+       }
+      ]
+     }
+    ],
+    "revision": 5,
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "BeginCombat",
+  "body": {
+   "campaignId": "c0711418-83fa-4f70-bade-966f6b013def",
+   "encounterId": "daf9f49b-f092-4e8b-b11b-f358f9462e03",
+   "idempotencyKey": "fa241066-e12c-4e29-9cb4-cc92c4248931"
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "daf9f49b-f092-4e8b-b11b-f358f9462e03",
+    "name": "normal",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 1,
+    "currentCombatantId": "07911abd-a277-4a1a-9fc3-6778c85d91b4",
+    "combatants": [
+     {
+      "id": "07911abd-a277-4a1a-9fc3-6778c85d91b4",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "b14cc6f1-4ded-4a65-a9d2-18321975b65d",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 39,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "101c504c-7aec-4d1b-ba77-ab59ee972eb2",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "d17bdcbb-9502-40bc-b6f6-9fd9fc1cf737",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "b97418c4-ce50-4639-9214-8edb70695730",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "45b66fbe-4a4e-49e0-927e-af24dbf81960",
+      "initiative": 8,
+      "initiativeBonus": 2,
+      "initiativeFace": 6,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "e9547144-38f3-486c-b1b6-beac8b6a3d4f",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "45b66fbe-4a4e-49e0-927e-af24dbf81960",
+      "initiative": 7,
+      "initiativeBonus": 2,
+      "initiativeFace": 5,
+      "speedFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "conditions": [
+       "condition:paralyzed"
+      ],
+      "armorClass": 15,
+      "conditionNamesPt": [
+       "Paralisado"
+      ],
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4",
+      "effects": [
+       {
+        "id": "0a76a8fe-5597-4dfc-a79d-eb6b224d2ca4",
+        "groupId": "c7a960b8-ec7b-41b9-8b9b-14ce76cc4c52",
+        "encounterId": "daf9f49b-f092-4e8b-b11b-f358f9462e03",
+        "targetIds": [
+         "e9547144-38f3-486c-b1b6-beac8b6a3d4f"
+        ],
+        "targetLabels": [
+         "Goblin 1"
+        ],
+        "sourceKind": "EFFECT_SOURCE_KIND_SPELL",
+        "sourceKey": "spell:hold-person",
+        "sourceNamePt": "Imobilizar Pessoa",
+        "casterId": "101c504c-7aec-4d1b-ba77-ab59ee972eb2",
+        "originPt": "De Brasido",
+        "concentration": true,
+        "conditionKeys": [
+         "condition:paralyzed"
+        ],
+        "conditionNamesPt": [
+         "Paralisado"
+        ],
+        "durationKind": "EFFECT_DURATION_KIND_ROUNDS",
+        "endsAt": {
+         "round": 11,
+         "combatantId": "101c504c-7aec-4d1b-ba77-ab59ee972eb2",
+         "phase": "EFFECT_PHASE_START"
+        },
+        "roundsLeft": 10,
+        "clockTextPt": "Restam 10 rodadas: acaba no turno de Brasido, na rodada 11.",
+        "endSave": {
+         "ability": "wis",
+         "abilityNamePt": "Sabedoria",
+         "phase": "EFFECT_PHASE_END",
+         "dc": 13
+        },
+        "changesPt": [
+         "Você não age nem se move, e não fala.",
+         "Falha em testes de resistência de Força e de Destreza.",
+         "Ataques contra você têm vantagem, e um acerto a 1,5 m é crítico."
+        ],
+        "playerVisible": true,
+        "audience": "EFFECT_AUDIENCE_ALL",
+        "endTextPt": "Restam 10 rodadas: acaba no turno de Brasido, rodada 11.",
+        "playersSeePt": "Paralisado"
+       }
+      ],
+      "effectLabels": [
+       {
+        "effectId": "0a76a8fe-5597-4dfc-a79d-eb6b224d2ca4",
+        "textPt": "Paralisado"
+       }
+      ]
+     }
+    ],
+    "revision": 6,
+    "startedAt": "2026-12-23T03:03:07.076731Z",
+    "turnGroupIds": [
+     "07911abd-a277-4a1a-9fc3-6778c85d91b4"
+    ],
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "J",
+  "method": "EndTurn",
+  "body": {
+   "campaignId": "c0711418-83fa-4f70-bade-966f6b013def",
+   "encounterId": "daf9f49b-f092-4e8b-b11b-f358f9462e03",
+   "idempotencyKey": "324f82ba-4b70-4e74-9f4c-d6921fa9ffbd",
+   "expectedCombatantId": "07911abd-a277-4a1a-9fc3-6778c85d91b4",
+   "expectedRound": 1
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "daf9f49b-f092-4e8b-b11b-f358f9462e03",
+    "name": "normal",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 1,
+    "currentCombatantId": "101c504c-7aec-4d1b-ba77-ab59ee972eb2",
+    "combatants": [
+     {
+      "id": "07911abd-a277-4a1a-9fc3-6778c85d91b4",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "b14cc6f1-4ded-4a65-a9d2-18321975b65d",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true
+     },
+     {
+      "id": "101c504c-7aec-4d1b-ba77-ab59ee972eb2",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "d17bdcbb-9502-40bc-b6f6-9fd9fc1cf737",
+      "initiative": 17,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "b97418c4-ce50-4639-9214-8edb70695730",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "e9547144-38f3-486c-b1b6-beac8b6a3d4f",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "conditions": [
+       "condition:paralyzed"
+      ],
+      "conditionNamesPt": [
+       "Paralisado"
+      ],
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE",
+      "effectLabels": [
+       {
+        "effectId": "0a76a8fe-5597-4dfc-a79d-eb6b224d2ca4",
+        "textPt": "Paralisado"
+       }
+      ]
+     }
+    ],
+    "revision": 7,
+    "startedAt": "2026-12-23T03:03:07.076731Z",
+    "turnGroupIds": [
+     "101c504c-7aec-4d1b-ba77-ab59ee972eb2"
+    ],
+    "mode": "ENCOUNTER_MODE_THEATRE"
+   }
+  }
+ },
+ {
+  "who": "O",
+  "method": "CastSpell",
+  "body": {
+   "campaignId": "c0711418-83fa-4f70-bade-966f6b013def",
+   "encounterId": "daf9f49b-f092-4e8b-b11b-f358f9462e03",
+   "idempotencyKey": "b4610a6f-8bbf-4a7b-9737-30158f6218ec",
+   "casterId": "101c504c-7aec-4d1b-ba77-ab59ee972eb2",
+   "spellKey": "spell:hold-person",
+   "slot": {
+    "level": 2
+   },
+   "targets": [
+    {
+     "combatantId": "b97418c4-ce50-4639-9214-8edb70695730"
+    }
+   ],
+   "rollInApp": true
+  },
+  "status": 400,
+  "answer": {
+   "error": "invalid_argument",
+   "message": "slot is not one the caster has free",
+   "details": []
+  }
+ },
+ {
+  "who": "M",
+  "method": "EndEncounter",
+  "body": {
+   "campaignId": "c0711418-83fa-4f70-bade-966f6b013def",
+   "encounterId": "daf9f49b-f092-4e8b-b11b-f358f9462e03",
+   "idempotencyKey": "c213ad0a-4e95-4589-91c5-2d7582d798a0"
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "daf9f49b-f092-4e8b-b11b-f358f9462e03",
+    "name": "normal",
+    "status": "ENCOUNTER_STATUS_ENDED",
+    "round": 1,
+    "combatants": [
+     {
+      "id": "07911abd-a277-4a1a-9fc3-6778c85d91b4",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "b14cc6f1-4ded-4a65-a9d2-18321975b65d",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 39,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "101c504c-7aec-4d1b-ba77-ab59ee972eb2",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "d17bdcbb-9502-40bc-b6f6-9fd9fc1cf737",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "b97418c4-ce50-4639-9214-8edb70695730",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "45b66fbe-4a4e-49e0-927e-af24dbf81960",
+      "initiative": 8,
+      "initiativeBonus": 2,
+      "initiativeFace": 6,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "e9547144-38f3-486c-b1b6-beac8b6a3d4f",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "45b66fbe-4a4e-49e0-927e-af24dbf81960",
+      "initiative": 7,
+      "initiativeBonus": 2,
+      "initiativeFace": 5,
+      "speedFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "conditions": [
+       "condition:paralyzed"
+      ],
+      "armorClass": 15,
+      "conditionNamesPt": [
+       "Paralisado"
+      ],
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     }
+    ],
+    "revision": 8,
+    "startedAt": "2026-12-23T03:03:07.076731Z",
+    "endedAt": "2026-12-23T03:03:07.715276Z",
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "StartEncounter",
+  "body": {
+   "campaignId": "c0711418-83fa-4f70-bade-966f6b013def",
+   "idempotencyKey": "3a474bd3-0e1f-4c31-b7e2-f189f4972932",
+   "name": "depois",
+   "participants": [],
+   "mode": "ENCOUNTER_MODE_THEATRE",
+   "monsters": [
+    {
+     "creatureKey": "monster:goblin",
+     "count": 2
+    }
+   ],
+   "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE",
+   "monstersHidden": false
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "1d76c58f-06a7-46f3-ac32-1aef6465dd59",
+    "name": "depois",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "combatants": [
+     {
+      "id": "5ab8ce29-731d-4c82-b40f-6bef23fcdeef",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "45b66fbe-4a4e-49e0-927e-af24dbf81960",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "speedFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "conditions": [
+       "condition:paralyzed"
+      ],
+      "armorClass": 15,
+      "conditionNamesPt": [
+       "Paralisado"
+      ],
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4",
+      "effects": [
+       {
+        "id": "0a76a8fe-5597-4dfc-a79d-eb6b224d2ca4",
+        "groupId": "c7a960b8-ec7b-41b9-8b9b-14ce76cc4c52",
+        "encounterId": "1d76c58f-06a7-46f3-ac32-1aef6465dd59",
+        "targetIds": [
+         "5ab8ce29-731d-4c82-b40f-6bef23fcdeef"
+        ],
+        "targetLabels": [
+         "Goblin 1"
+        ],
+        "sourceKind": "EFFECT_SOURCE_KIND_SPELL",
+        "sourceKey": "spell:hold-person",
+        "sourceNamePt": "Imobilizar Pessoa",
+        "casterId": "4ad6f8d7-e479-481d-8783-689977e90030",
+        "originPt": "De Brasido",
+        "concentration": true,
+        "conditionKeys": [
+         "condition:paralyzed"
+        ],
+        "conditionNamesPt": [
+         "Paralisado"
+        ],
+        "durationKind": "EFFECT_DURATION_KIND_ROUNDS",
+        "endsAt": {
+         "round": 11,
+         "combatantId": "4ad6f8d7-e479-481d-8783-689977e90030",
+         "phase": "EFFECT_PHASE_START"
+        },
+        "roundsLeft": 10,
+        "clockTextPt": "Restam 10 rodadas: acaba no turno de Brasido, na rodada 11.",
+        "endSave": {
+         "ability": "wis",
+         "abilityNamePt": "Sabedoria",
+         "phase": "EFFECT_PHASE_END",
+         "dc": 13
+        },
+        "changesPt": [
+         "Você não age nem se move, e não fala.",
+         "Falha em testes de resistência de Força e de Destreza.",
+         "Ataques contra você têm vantagem, e um acerto a 1,5 m é crítico."
+        ],
+        "playerVisible": true,
+        "audience": "EFFECT_AUDIENCE_ALL",
+        "endTextPt": "Restam 10 rodadas: acaba no turno de Brasido, rodada 11.",
+        "playersSeePt": "Paralisado"
+       }
+      ],
+      "effectLabels": [
+       {
+        "effectId": "0a76a8fe-5597-4dfc-a79d-eb6b224d2ca4",
+        "textPt": "Paralisado"
+       }
+      ]
+     },
+     {
+      "id": "722a17f5-c023-4ffa-8a0f-91e7212a3be2",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "45b66fbe-4a4e-49e0-927e-af24dbf81960",
+      "initiative": 5,
+      "initiativeBonus": 2,
+      "initiativeFace": 3,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "f21407e6-f27d-4812-ba09-d117aefd50d3",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "b14cc6f1-4ded-4a65-a9d2-18321975b65d",
+      "initiativeBonus": 2,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 39,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "4ad6f8d7-e479-481d-8783-689977e90030",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "d17bdcbb-9502-40bc-b6f6-9fd9fc1cf737",
+      "initiativeBonus": 2,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 1,
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "J",
+  "method": "SubmitInitiative",
+  "body": {
+   "campaignId": "c0711418-83fa-4f70-bade-966f6b013def",
+   "encounterId": "1d76c58f-06a7-46f3-ac32-1aef6465dd59",
+   "idempotencyKey": "81473333-81e7-40f0-af43-b69ee9540633",
+   "combatantId": "f21407e6-f27d-4812-ba09-d117aefd50d3",
+   "d20Face": 20
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "1d76c58f-06a7-46f3-ac32-1aef6465dd59",
+    "name": "depois",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "combatants": [
+     {
+      "id": "5ab8ce29-731d-4c82-b40f-6bef23fcdeef",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "conditions": [
+       "condition:paralyzed"
+      ],
+      "conditionNamesPt": [
+       "Paralisado"
+      ],
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE",
+      "effectLabels": [
+       {
+        "effectId": "0a76a8fe-5597-4dfc-a79d-eb6b224d2ca4",
+        "textPt": "Paralisado"
+       }
+      ]
+     },
+     {
+      "id": "f21407e6-f27d-4812-ba09-d117aefd50d3",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "b14cc6f1-4ded-4a65-a9d2-18321975b65d",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true
+     },
+     {
+      "id": "722a17f5-c023-4ffa-8a0f-91e7212a3be2",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "4ad6f8d7-e479-481d-8783-689977e90030",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "d17bdcbb-9502-40bc-b6f6-9fd9fc1cf737",
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 2,
+    "mode": "ENCOUNTER_MODE_THEATRE"
+   }
+  }
+ },
+ {
+  "who": "O",
+  "method": "SubmitInitiative",
+  "body": {
+   "campaignId": "c0711418-83fa-4f70-bade-966f6b013def",
+   "encounterId": "1d76c58f-06a7-46f3-ac32-1aef6465dd59",
+   "idempotencyKey": "89800721-5cee-491d-93d0-a455ac8c986f",
+   "combatantId": "4ad6f8d7-e479-481d-8783-689977e90030",
+   "d20Face": 15
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "1d76c58f-06a7-46f3-ac32-1aef6465dd59",
+    "name": "depois",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "combatants": [
+     {
+      "id": "5ab8ce29-731d-4c82-b40f-6bef23fcdeef",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "conditions": [
+       "condition:paralyzed"
+      ],
+      "conditionNamesPt": [
+       "Paralisado"
+      ],
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE",
+      "effectLabels": [
+       {
+        "effectId": "0a76a8fe-5597-4dfc-a79d-eb6b224d2ca4",
+        "textPt": "Paralisado"
+       }
+      ]
+     },
+     {
+      "id": "f21407e6-f27d-4812-ba09-d117aefd50d3",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "b14cc6f1-4ded-4a65-a9d2-18321975b65d",
+      "initiative": 22,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "4ad6f8d7-e479-481d-8783-689977e90030",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "d17bdcbb-9502-40bc-b6f6-9fd9fc1cf737",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true
+     },
+     {
+      "id": "722a17f5-c023-4ffa-8a0f-91e7212a3be2",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 3,
+    "mode": "ENCOUNTER_MODE_THEATRE"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "SubmitInitiative",
+  "body": {
+   "campaignId": "c0711418-83fa-4f70-bade-966f6b013def",
+   "encounterId": "1d76c58f-06a7-46f3-ac32-1aef6465dd59",
+   "idempotencyKey": "b0485f3b-bc33-4a68-8f6b-f251aabbabf2",
+   "combatantId": "5ab8ce29-731d-4c82-b40f-6bef23fcdeef",
+   "d20Face": 6
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "1d76c58f-06a7-46f3-ac32-1aef6465dd59",
+    "name": "depois",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "combatants": [
+     {
+      "id": "f21407e6-f27d-4812-ba09-d117aefd50d3",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "b14cc6f1-4ded-4a65-a9d2-18321975b65d",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 39,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "4ad6f8d7-e479-481d-8783-689977e90030",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "d17bdcbb-9502-40bc-b6f6-9fd9fc1cf737",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "5ab8ce29-731d-4c82-b40f-6bef23fcdeef",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "45b66fbe-4a4e-49e0-927e-af24dbf81960",
+      "initiative": 8,
+      "initiativeBonus": 2,
+      "initiativeFace": 6,
+      "speedFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "conditions": [
+       "condition:paralyzed"
+      ],
+      "armorClass": 15,
+      "conditionNamesPt": [
+       "Paralisado"
+      ],
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4",
+      "effects": [
+       {
+        "id": "0a76a8fe-5597-4dfc-a79d-eb6b224d2ca4",
+        "groupId": "c7a960b8-ec7b-41b9-8b9b-14ce76cc4c52",
+        "encounterId": "1d76c58f-06a7-46f3-ac32-1aef6465dd59",
+        "targetIds": [
+         "5ab8ce29-731d-4c82-b40f-6bef23fcdeef"
+        ],
+        "targetLabels": [
+         "Goblin 1"
+        ],
+        "sourceKind": "EFFECT_SOURCE_KIND_SPELL",
+        "sourceKey": "spell:hold-person",
+        "sourceNamePt": "Imobilizar Pessoa",
+        "casterId": "4ad6f8d7-e479-481d-8783-689977e90030",
+        "originPt": "De Brasido",
+        "concentration": true,
+        "conditionKeys": [
+         "condition:paralyzed"
+        ],
+        "conditionNamesPt": [
+         "Paralisado"
+        ],
+        "durationKind": "EFFECT_DURATION_KIND_ROUNDS",
+        "endsAt": {
+         "round": 11,
+         "combatantId": "4ad6f8d7-e479-481d-8783-689977e90030",
+         "phase": "EFFECT_PHASE_START"
+        },
+        "roundsLeft": 10,
+        "clockTextPt": "Restam 10 rodadas: acaba no turno de Brasido, na rodada 11.",
+        "endSave": {
+         "ability": "wis",
+         "abilityNamePt": "Sabedoria",
+         "phase": "EFFECT_PHASE_END",
+         "dc": 13
+        },
+        "changesPt": [
+         "Você não age nem se move, e não fala.",
+         "Falha em testes de resistência de Força e de Destreza.",
+         "Ataques contra você têm vantagem, e um acerto a 1,5 m é crítico."
+        ],
+        "playerVisible": true,
+        "audience": "EFFECT_AUDIENCE_ALL",
+        "endTextPt": "Restam 10 rodadas: acaba no turno de Brasido, rodada 11.",
+        "playersSeePt": "Paralisado"
+       }
+      ],
+      "effectLabels": [
+       {
+        "effectId": "0a76a8fe-5597-4dfc-a79d-eb6b224d2ca4",
+        "textPt": "Paralisado"
+       }
+      ]
+     },
+     {
+      "id": "722a17f5-c023-4ffa-8a0f-91e7212a3be2",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "45b66fbe-4a4e-49e0-927e-af24dbf81960",
+      "initiative": 5,
+      "initiativeBonus": 2,
+      "initiativeFace": 3,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     }
+    ],
+    "revision": 4,
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "SubmitInitiative",
+  "body": {
+   "campaignId": "c0711418-83fa-4f70-bade-966f6b013def",
+   "encounterId": "1d76c58f-06a7-46f3-ac32-1aef6465dd59",
+   "idempotencyKey": "8f7fa31b-a6ae-492f-9b3c-983ea9b060ca",
+   "combatantId": "722a17f5-c023-4ffa-8a0f-91e7212a3be2",
+   "d20Face": 5
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "1d76c58f-06a7-46f3-ac32-1aef6465dd59",
+    "name": "depois",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "combatants": [
+     {
+      "id": "f21407e6-f27d-4812-ba09-d117aefd50d3",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "b14cc6f1-4ded-4a65-a9d2-18321975b65d",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 39,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "4ad6f8d7-e479-481d-8783-689977e90030",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "d17bdcbb-9502-40bc-b6f6-9fd9fc1cf737",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "5ab8ce29-731d-4c82-b40f-6bef23fcdeef",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "45b66fbe-4a4e-49e0-927e-af24dbf81960",
+      "initiative": 8,
+      "initiativeBonus": 2,
+      "initiativeFace": 6,
+      "speedFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "conditions": [
+       "condition:paralyzed"
+      ],
+      "armorClass": 15,
+      "conditionNamesPt": [
+       "Paralisado"
+      ],
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4",
+      "effects": [
+       {
+        "id": "0a76a8fe-5597-4dfc-a79d-eb6b224d2ca4",
+        "groupId": "c7a960b8-ec7b-41b9-8b9b-14ce76cc4c52",
+        "encounterId": "1d76c58f-06a7-46f3-ac32-1aef6465dd59",
+        "targetIds": [
+         "5ab8ce29-731d-4c82-b40f-6bef23fcdeef"
+        ],
+        "targetLabels": [
+         "Goblin 1"
+        ],
+        "sourceKind": "EFFECT_SOURCE_KIND_SPELL",
+        "sourceKey": "spell:hold-person",
+        "sourceNamePt": "Imobilizar Pessoa",
+        "casterId": "4ad6f8d7-e479-481d-8783-689977e90030",
+        "originPt": "De Brasido",
+        "concentration": true,
+        "conditionKeys": [
+         "condition:paralyzed"
+        ],
+        "conditionNamesPt": [
+         "Paralisado"
+        ],
+        "durationKind": "EFFECT_DURATION_KIND_ROUNDS",
+        "endsAt": {
+         "round": 11,
+         "combatantId": "4ad6f8d7-e479-481d-8783-689977e90030",
+         "phase": "EFFECT_PHASE_START"
+        },
+        "roundsLeft": 10,
+        "clockTextPt": "Restam 10 rodadas: acaba no turno de Brasido, na rodada 11.",
+        "endSave": {
+         "ability": "wis",
+         "abilityNamePt": "Sabedoria",
+         "phase": "EFFECT_PHASE_END",
+         "dc": 13
+        },
+        "changesPt": [
+         "Você não age nem se move, e não fala.",
+         "Falha em testes de resistência de Força e de Destreza.",
+         "Ataques contra você têm vantagem, e um acerto a 1,5 m é crítico."
+        ],
+        "playerVisible": true,
+        "audience": "EFFECT_AUDIENCE_ALL",
+        "endTextPt": "Restam 10 rodadas: acaba no turno de Brasido, rodada 11.",
+        "playersSeePt": "Paralisado"
+       }
+      ],
+      "effectLabels": [
+       {
+        "effectId": "0a76a8fe-5597-4dfc-a79d-eb6b224d2ca4",
+        "textPt": "Paralisado"
+       }
+      ]
+     },
+     {
+      "id": "722a17f5-c023-4ffa-8a0f-91e7212a3be2",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "45b66fbe-4a4e-49e0-927e-af24dbf81960",
+      "initiative": 7,
+      "initiativeBonus": 2,
+      "initiativeFace": 5,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     }
+    ],
+    "revision": 5,
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "BeginCombat",
+  "body": {
+   "campaignId": "c0711418-83fa-4f70-bade-966f6b013def",
+   "encounterId": "1d76c58f-06a7-46f3-ac32-1aef6465dd59",
+   "idempotencyKey": "058305cd-39b3-41b8-8354-ad3741b37ba7"
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "1d76c58f-06a7-46f3-ac32-1aef6465dd59",
+    "name": "depois",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 1,
+    "currentCombatantId": "f21407e6-f27d-4812-ba09-d117aefd50d3",
+    "combatants": [
+     {
+      "id": "f21407e6-f27d-4812-ba09-d117aefd50d3",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "b14cc6f1-4ded-4a65-a9d2-18321975b65d",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 39,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "4ad6f8d7-e479-481d-8783-689977e90030",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "d17bdcbb-9502-40bc-b6f6-9fd9fc1cf737",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "5ab8ce29-731d-4c82-b40f-6bef23fcdeef",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "45b66fbe-4a4e-49e0-927e-af24dbf81960",
+      "initiative": 8,
+      "initiativeBonus": 2,
+      "initiativeFace": 6,
+      "speedFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "conditions": [
+       "condition:paralyzed"
+      ],
+      "armorClass": 15,
+      "conditionNamesPt": [
+       "Paralisado"
+      ],
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4",
+      "effects": [
+       {
+        "id": "0a76a8fe-5597-4dfc-a79d-eb6b224d2ca4",
+        "groupId": "c7a960b8-ec7b-41b9-8b9b-14ce76cc4c52",
+        "encounterId": "1d76c58f-06a7-46f3-ac32-1aef6465dd59",
+        "targetIds": [
+         "5ab8ce29-731d-4c82-b40f-6bef23fcdeef"
+        ],
+        "targetLabels": [
+         "Goblin 1"
+        ],
+        "sourceKind": "EFFECT_SOURCE_KIND_SPELL",
+        "sourceKey": "spell:hold-person",
+        "sourceNamePt": "Imobilizar Pessoa",
+        "casterId": "4ad6f8d7-e479-481d-8783-689977e90030",
+        "originPt": "De Brasido",
+        "concentration": true,
+        "conditionKeys": [
+         "condition:paralyzed"
+        ],
+        "conditionNamesPt": [
+         "Paralisado"
+        ],
+        "durationKind": "EFFECT_DURATION_KIND_ROUNDS",
+        "endsAt": {
+         "round": 11,
+         "combatantId": "4ad6f8d7-e479-481d-8783-689977e90030",
+         "phase": "EFFECT_PHASE_START"
+        },
+        "roundsLeft": 10,
+        "clockTextPt": "Restam 10 rodadas: acaba no turno de Brasido, na rodada 11.",
+        "endSave": {
+         "ability": "wis",
+         "abilityNamePt": "Sabedoria",
+         "phase": "EFFECT_PHASE_END",
+         "dc": 13
+        },
+        "changesPt": [
+         "Você não age nem se move, e não fala.",
+         "Falha em testes de resistência de Força e de Destreza.",
+         "Ataques contra você têm vantagem, e um acerto a 1,5 m é crítico."
+        ],
+        "playerVisible": true,
+        "audience": "EFFECT_AUDIENCE_ALL",
+        "endTextPt": "Restam 10 rodadas: acaba no turno de Brasido, rodada 11.",
+        "playersSeePt": "Paralisado"
+       }
+      ],
+      "effectLabels": [
+       {
+        "effectId": "0a76a8fe-5597-4dfc-a79d-eb6b224d2ca4",
+        "textPt": "Paralisado"
+       }
+      ]
+     },
+     {
+      "id": "722a17f5-c023-4ffa-8a0f-91e7212a3be2",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "45b66fbe-4a4e-49e0-927e-af24dbf81960",
+      "initiative": 7,
+      "initiativeBonus": 2,
+      "initiativeFace": 5,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     }
+    ],
+    "revision": 6,
+    "startedAt": "2026-12-23T03:03:08.409300Z",
+    "turnGroupIds": [
+     "f21407e6-f27d-4812-ba09-d117aefd50d3"
+    ],
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "SetCombatantConditions",
+  "body": {
+   "campaignId": "c0711418-83fa-4f70-bade-966f6b013def",
+   "encounterId": "1d76c58f-06a7-46f3-ac32-1aef6465dd59",
+   "idempotencyKey": "88e597ed-e050-4cee-a472-4d0d72e8a225",
+   "combatantId": "722a17f5-c023-4ffa-8a0f-91e7212a3be2",
+   "conditions": [
+    "condition:prone",
+    "condition:poisoned"
+   ],
+   "conditionKeys": [
+    "condition:prone",
+    "condition:poisoned"
+   ]
+  },
+  "status": 400,
+  "answer": {
+   "error": "invalid_argument",
+   "message": "unmarshal message: unmarshal into *playv1.SetCombatantConditionsRequest: proto: syntax error (line 1:229): unexpected token [",
+   "details": []
+  }
+ }
+]

@@ -1,0 +1,2691 @@
+[
+ {
+  "who": "M",
+  "method": "EndEncounter",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "25d50bb6-6170-489c-8226-61a8e25e3c13",
+   "idempotencyKey": "90e3aea8-a45a-480c-b652-471b9568b59f"
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "25d50bb6-6170-489c-8226-61a8e25e3c13",
+    "name": "Repetida",
+    "status": "ENCOUNTER_STATUS_ENDED",
+    "round": 1,
+    "mapId": "f501b117-eae4-4780-aca3-f69a9e868b9e",
+    "mapPointId": "d3318436-b4de-4401-b776-661f3cc32edf",
+    "gridColumns": 29,
+    "gridRows": 21,
+    "combatants": [
+     {
+      "id": "42ef2bae-fbd8-457a-b93a-0f88c976426f",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "placed": true,
+      "col": 4,
+      "row": 16,
+      "speedFt": 25,
+      "movementUsedFt": 20,
+      "movementLeftFt": 5,
+      "hitPointsCurrent": 27,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementUsedDft": 200,
+      "movementLeftDft": 50,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "829bb916-aa3a-4766-81ef-490a671e7cde",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "placed": true,
+      "col": 9,
+      "row": 12,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "a4f948db-fc72-414d-bc48-e910e8db8dec",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "026ae2fe-8931-41d9-81ba-999a546b36d6",
+      "initiative": 8,
+      "initiativeBonus": 2,
+      "initiativeFace": 6,
+      "placed": true,
+      "col": 5,
+      "row": 12,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "reactionUsed": true,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4",
+      "reactionKind": "REACTION_KIND_OPPORTUNITY",
+      "reactionRound": 1
+     },
+     {
+      "id": "57744795-c46e-426c-9ed4-27068d3dfd00",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "026ae2fe-8931-41d9-81ba-999a546b36d6",
+      "initiative": 7,
+      "initiativeBonus": 2,
+      "initiativeFace": 5,
+      "placed": true,
+      "col": 11,
+      "row": 16,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     }
+    ],
+    "revision": 14,
+    "startedAt": "2026-12-23T03:10:06.482874Z",
+    "endedAt": "2026-12-23T03:11:26.459453Z",
+    "mode": "ENCOUNTER_MODE_GRID",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "StartEncounter",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "idempotencyKey": "28057901-10b0-4822-b6fd-66f0fcabe74f",
+   "name": "Porta",
+   "participants": [],
+   "mapPointId": "d3318436-b4de-4401-b776-661f3cc32edf",
+   "monsters": [
+    {
+     "creatureKey": "monster:goblin",
+     "count": 1
+    }
+   ],
+   "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE",
+   "monstersHidden": false
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "dc0b93b2-4f8c-425d-b925-b5deae3060b8",
+    "name": "Porta",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "mapId": "f501b117-eae4-4780-aca3-f69a9e868b9e",
+    "mapPointId": "d3318436-b4de-4401-b776-661f3cc32edf",
+    "gridColumns": 29,
+    "gridRows": 21,
+    "combatants": [
+     {
+      "id": "3578a3c0-9f9d-4a37-a164-05a43988f991",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "026ae2fe-8931-41d9-81ba-999a546b36d6",
+      "initiative": 11,
+      "initiativeBonus": 2,
+      "initiativeFace": 9,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "e58af65c-bdc4-4650-b232-9b13ac909636",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiativeBonus": 2,
+      "placed": true,
+      "col": 4,
+      "row": 16,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 27,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "dd4780a5-008a-494d-a791-07d4ca95f936",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "initiativeBonus": 2,
+      "placed": true,
+      "col": 9,
+      "row": 12,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 1,
+    "mode": "ENCOUNTER_MODE_GRID",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "J",
+  "method": "SubmitInitiative",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "dc0b93b2-4f8c-425d-b925-b5deae3060b8",
+   "idempotencyKey": "44cfcd6a-dc34-497a-ba02-4a4dc2500e04",
+   "combatantId": "e58af65c-bdc4-4650-b232-9b13ac909636",
+   "d20Face": 20
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "dc0b93b2-4f8c-425d-b925-b5deae3060b8",
+    "name": "Porta",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "mapId": "f501b117-eae4-4780-aca3-f69a9e868b9e",
+    "gridColumns": 29,
+    "gridRows": 21,
+    "combatants": [
+     {
+      "id": "e58af65c-bdc4-4650-b232-9b13ac909636",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "placed": true,
+      "col": 4,
+      "row": 16,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true
+     },
+     {
+      "id": "dd4780a5-008a-494d-a791-07d4ca95f936",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "placed": true,
+      "col": 9,
+      "row": 12,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 3,
+    "mode": "ENCOUNTER_MODE_GRID"
+   }
+  }
+ },
+ {
+  "who": "O",
+  "method": "SubmitInitiative",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "dc0b93b2-4f8c-425d-b925-b5deae3060b8",
+   "idempotencyKey": "5c5c1cfd-6d35-4564-a683-d59d51703725",
+   "combatantId": "dd4780a5-008a-494d-a791-07d4ca95f936",
+   "d20Face": 15
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "dc0b93b2-4f8c-425d-b925-b5deae3060b8",
+    "name": "Porta",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "mapId": "f501b117-eae4-4780-aca3-f69a9e868b9e",
+    "gridColumns": 29,
+    "gridRows": 21,
+    "combatants": [
+     {
+      "id": "e58af65c-bdc4-4650-b232-9b13ac909636",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiative": 22,
+      "placed": true,
+      "col": 4,
+      "row": 16,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "dd4780a5-008a-494d-a791-07d4ca95f936",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "placed": true,
+      "col": 9,
+      "row": 12,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true
+     }
+    ],
+    "revision": 4,
+    "mode": "ENCOUNTER_MODE_GRID"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "MoveCombatant",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "dc0b93b2-4f8c-425d-b925-b5deae3060b8",
+   "idempotencyKey": "e6eba4c6-3ffc-49d3-9625-6ded832e7ed4",
+   "combatantId": "e58af65c-bdc4-4650-b232-9b13ac909636",
+   "col": 4,
+   "row": 12,
+   "forced": true
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "dc0b93b2-4f8c-425d-b925-b5deae3060b8",
+    "name": "Porta",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "mapId": "f501b117-eae4-4780-aca3-f69a9e868b9e",
+    "mapPointId": "d3318436-b4de-4401-b776-661f3cc32edf",
+    "gridColumns": 29,
+    "gridRows": 21,
+    "combatants": [
+     {
+      "id": "e58af65c-bdc4-4650-b232-9b13ac909636",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "placed": true,
+      "col": 4,
+      "row": 12,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 27,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "dd4780a5-008a-494d-a791-07d4ca95f936",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "placed": true,
+      "col": 9,
+      "row": 12,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "3578a3c0-9f9d-4a37-a164-05a43988f991",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "026ae2fe-8931-41d9-81ba-999a546b36d6",
+      "initiative": 11,
+      "initiativeBonus": 2,
+      "initiativeFace": 9,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     }
+    ],
+    "revision": 4,
+    "mode": "ENCOUNTER_MODE_GRID",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "J",
+  "method": "GetMoveOptions",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "dc0b93b2-4f8c-425d-b925-b5deae3060b8",
+   "idempotencyKey": "41ef3392-a4d4-4f35-a3d4-86fdeb742960",
+   "combatantId": "e58af65c-bdc4-4650-b232-9b13ac909636"
+  },
+  "status": 400,
+  "answer": {
+   "error": "failed_precondition",
+   "message": "the combat is not running",
+   "details": [
+    {
+     "reason": "ENCOUNTER_BLOCKED_REASON_NOT_ACTIVE"
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "GetMoveOptions",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "dc0b93b2-4f8c-425d-b925-b5deae3060b8",
+   "idempotencyKey": "9040b056-e430-4f9f-b9df-02dc220ad0ab",
+   "combatantId": "e58af65c-bdc4-4650-b232-9b13ac909636"
+  },
+  "status": 200,
+  "answer": {
+   "movementLeftDft": 250,
+   "reachable": [
+    {
+     "col": 1,
+     "row": 11,
+     "costDft": 158,
+     "pathDft": 158,
+     "leftAfterDft": 92
+    },
+    {
+     "col": 2,
+     "row": 11,
+     "costDft": 112,
+     "pathDft": 112,
+     "leftAfterDft": 138
+    },
+    {
+     "col": 3,
+     "row": 11,
+     "costDft": 71,
+     "pathDft": 71,
+     "leftAfterDft": 179
+    },
+    {
+     "col": 4,
+     "row": 11,
+     "costDft": 50,
+     "pathDft": 50,
+     "leftAfterDft": 200
+    },
+    {
+     "col": 5,
+     "row": 11,
+     "costDft": 71,
+     "pathDft": 71,
+     "leftAfterDft": 179
+    },
+    {
+     "col": 6,
+     "row": 11,
+     "costDft": 112,
+     "pathDft": 112,
+     "leftAfterDft": 138
+    },
+    {
+     "col": 7,
+     "row": 11,
+     "costDft": 158,
+     "pathDft": 158,
+     "leftAfterDft": 92
+    },
+    {
+     "col": 8,
+     "row": 11,
+     "costDft": 206,
+     "pathDft": 206,
+     "leftAfterDft": 44
+    },
+    {
+     "col": 3,
+     "row": 12,
+     "costDft": 50,
+     "pathDft": 50,
+     "leftAfterDft": 200
+    },
+    {
+     "col": 5,
+     "row": 12,
+     "costDft": 50,
+     "pathDft": 50,
+     "leftAfterDft": 200
+    },
+    {
+     "col": 6,
+     "row": 12,
+     "costDft": 100,
+     "pathDft": 100,
+     "leftAfterDft": 150
+    },
+    {
+     "col": 7,
+     "row": 12,
+     "costDft": 150,
+     "pathDft": 150,
+     "leftAfterDft": 100
+    },
+    {
+     "col": 8,
+     "row": 12,
+     "costDft": 200,
+     "pathDft": 200,
+     "leftAfterDft": 50
+    },
+    {
+     "col": 3,
+     "row": 13,
+     "costDft": 71,
+     "pathDft": 71,
+     "leftAfterDft": 179
+    },
+    {
+     "col": 4,
+     "row": 13,
+     "costDft": 50,
+     "pathDft": 50,
+     "leftAfterDft": 200
+    },
+    {
+     "col": 5,
+     "row": 13,
+     "costDft": 71,
+     "pathDft": 71,
+     "leftAfterDft": 179
+    },
+    {
+     "col": 6,
+     "row": 13,
+     "costDft": 112,
+     "pathDft": 112,
+     "leftAfterDft": 138
+    },
+    {
+     "col": 7,
+     "row": 13,
+     "costDft": 158,
+     "pathDft": 158,
+     "leftAfterDft": 92
+    },
+    {
+     "col": 8,
+     "row": 13,
+     "costDft": 206,
+     "pathDft": 206,
+     "leftAfterDft": 44
+    },
+    {
+     "col": 3,
+     "row": 14,
+     "costDft": 112,
+     "pathDft": 112,
+     "leftAfterDft": 138
+    },
+    {
+     "col": 4,
+     "row": 14,
+     "costDft": 100,
+     "pathDft": 100,
+     "leftAfterDft": 150
+    },
+    {
+     "col": 5,
+     "row": 14,
+     "costDft": 112,
+     "pathDft": 112,
+     "leftAfterDft": 138
+    },
+    {
+     "col": 6,
+     "row": 14,
+     "costDft": 141,
+     "pathDft": 141,
+     "leftAfterDft": 109
+    },
+    {
+     "col": 7,
+     "row": 14,
+     "costDft": 180,
+     "pathDft": 180,
+     "leftAfterDft": 70
+    },
+    {
+     "col": 8,
+     "row": 14,
+     "costDft": 224,
+     "pathDft": 224,
+     "leftAfterDft": 26
+    },
+    {
+     "col": 3,
+     "row": 15,
+     "costDft": 158,
+     "pathDft": 158,
+     "leftAfterDft": 92
+    },
+    {
+     "col": 4,
+     "row": 15,
+     "costDft": 150,
+     "pathDft": 150,
+     "leftAfterDft": 100
+    },
+    {
+     "col": 5,
+     "row": 15,
+     "costDft": 158,
+     "pathDft": 158,
+     "leftAfterDft": 92
+    },
+    {
+     "col": 6,
+     "row": 15,
+     "costDft": 180,
+     "pathDft": 180,
+     "leftAfterDft": 70
+    },
+    {
+     "col": 7,
+     "row": 15,
+     "costDft": 212,
+     "pathDft": 212,
+     "leftAfterDft": 38
+    },
+    {
+     "col": 8,
+     "row": 15,
+     "costDft": 250,
+     "pathDft": 250
+    },
+    {
+     "col": 3,
+     "row": 16,
+     "costDft": 206,
+     "pathDft": 206,
+     "leftAfterDft": 44
+    },
+    {
+     "col": 4,
+     "row": 16,
+     "costDft": 200,
+     "pathDft": 200,
+     "leftAfterDft": 50
+    },
+    {
+     "col": 5,
+     "row": 16,
+     "costDft": 206,
+     "pathDft": 206,
+     "leftAfterDft": 44
+    },
+    {
+     "col": 6,
+     "row": 16,
+     "costDft": 224,
+     "pathDft": 224,
+     "leftAfterDft": 26
+    },
+    {
+     "col": 7,
+     "row": 16,
+     "costDft": 250,
+     "pathDft": 250
+    },
+    {
+     "col": 4,
+     "row": 17,
+     "costDft": 250,
+     "pathDft": 250
+    }
+   ],
+   "refused": [
+    {
+     "col": 4,
+     "row": 7,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 1,
+     "row": 8,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 2,
+     "row": 8,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 3,
+     "row": 8,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 4,
+     "row": 8,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 5,
+     "row": 8,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 6,
+     "row": 8,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 7,
+     "row": 8,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "row": 9,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 1,
+     "row": 9,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 2,
+     "row": 9,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 3,
+     "row": 9,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 4,
+     "row": 9,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 5,
+     "row": 9,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 6,
+     "row": 9,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 7,
+     "row": 9,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 8,
+     "row": 9,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "row": 10,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 1,
+     "row": 10,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 2,
+     "row": 10,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 3,
+     "row": 10,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 4,
+     "row": 10,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 5,
+     "row": 10,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 6,
+     "row": 10,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 7,
+     "row": 10,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 8,
+     "row": 10,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "row": 11,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "row": 12,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 1,
+     "row": 12,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 2,
+     "row": 12,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 9,
+     "row": 12,
+     "reason": "MOVE_REFUSAL_OCCUPIED"
+    },
+    {
+     "row": 13,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 1,
+     "row": 13,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 2,
+     "row": 13,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "row": 14,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 1,
+     "row": 14,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 2,
+     "row": 14,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "row": 15,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 1,
+     "row": 15,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 2,
+     "row": 15,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 1,
+     "row": 16,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 2,
+     "row": 16,
+     "reason": "MOVE_REFUSAL_WALL"
+    }
+   ]
+  }
+ },
+ {
+  "who": "J",
+  "method": "GetMapLayers",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "mapId": "f501b117-eae4-4780-aca3-f69a9e868b9e"
+  },
+  "status": 200,
+  "answer": {
+   "gridColumns": 29,
+   "gridRows": 21,
+   "layersRevision": 1274552997,
+   "wall": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P8BAAAgAEAABAAIAAAAARAAIAACAARAAIAACABw/wEAAAAAAAAAAAA=",
+   "fogWithheld": true,
+   "doors": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+  }
+ },
+ {
+  "who": "J",
+  "method": "SubmitInitiative",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "dc0b93b2-4f8c-425d-b925-b5deae3060b8",
+   "idempotencyKey": "d33b6533-e006-43f4-a825-d35aa8cd96ea",
+   "combatantId": "e58af65c-bdc4-4650-b232-9b13ac909636",
+   "d20Face": 20
+  },
+  "status": 400,
+  "answer": {
+   "error": "failed_precondition",
+   "message": "your initiative is already set",
+   "details": [
+    {
+     "reason": "ENCOUNTER_BLOCKED_REASON_INITIATIVE_ALREADY_SET"
+    }
+   ]
+  }
+ },
+ {
+  "who": "O",
+  "method": "SubmitInitiative",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "dc0b93b2-4f8c-425d-b925-b5deae3060b8",
+   "idempotencyKey": "a7627f73-aaed-4a84-b2c3-b6432a38d580",
+   "combatantId": "dd4780a5-008a-494d-a791-07d4ca95f936",
+   "d20Face": 15
+  },
+  "status": 400,
+  "answer": {
+   "error": "failed_precondition",
+   "message": "your initiative is already set",
+   "details": [
+    {
+     "reason": "ENCOUNTER_BLOCKED_REASON_INITIATIVE_ALREADY_SET"
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "SubmitInitiative",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "dc0b93b2-4f8c-425d-b925-b5deae3060b8",
+   "idempotencyKey": "b464c715-d0be-42b4-abda-693c440ad258",
+   "combatantId": "3578a3c0-9f9d-4a37-a164-05a43988f991",
+   "d20Face": 6
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "dc0b93b2-4f8c-425d-b925-b5deae3060b8",
+    "name": "Porta",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "mapId": "f501b117-eae4-4780-aca3-f69a9e868b9e",
+    "mapPointId": "d3318436-b4de-4401-b776-661f3cc32edf",
+    "gridColumns": 29,
+    "gridRows": 21,
+    "combatants": [
+     {
+      "id": "e58af65c-bdc4-4650-b232-9b13ac909636",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "placed": true,
+      "col": 4,
+      "row": 12,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 27,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "dd4780a5-008a-494d-a791-07d4ca95f936",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "placed": true,
+      "col": 9,
+      "row": 12,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "3578a3c0-9f9d-4a37-a164-05a43988f991",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "026ae2fe-8931-41d9-81ba-999a546b36d6",
+      "initiative": 8,
+      "initiativeBonus": 2,
+      "initiativeFace": 6,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     }
+    ],
+    "revision": 5,
+    "mode": "ENCOUNTER_MODE_GRID",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "BeginCombat",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "dc0b93b2-4f8c-425d-b925-b5deae3060b8",
+   "idempotencyKey": "1043b299-e55e-4bd7-b7bf-93e1a860ce13"
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "dc0b93b2-4f8c-425d-b925-b5deae3060b8",
+    "name": "Porta",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 1,
+    "mapId": "f501b117-eae4-4780-aca3-f69a9e868b9e",
+    "mapPointId": "d3318436-b4de-4401-b776-661f3cc32edf",
+    "gridColumns": 29,
+    "gridRows": 21,
+    "currentCombatantId": "e58af65c-bdc4-4650-b232-9b13ac909636",
+    "combatants": [
+     {
+      "id": "e58af65c-bdc4-4650-b232-9b13ac909636",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "placed": true,
+      "col": 4,
+      "row": 12,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 27,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "dd4780a5-008a-494d-a791-07d4ca95f936",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "placed": true,
+      "col": 9,
+      "row": 12,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "3578a3c0-9f9d-4a37-a164-05a43988f991",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "026ae2fe-8931-41d9-81ba-999a546b36d6",
+      "initiative": 8,
+      "initiativeBonus": 2,
+      "initiativeFace": 6,
+      "placed": true,
+      "col": 8,
+      "row": 15,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     }
+    ],
+    "revision": 6,
+    "startedAt": "2026-12-23T03:11:39.750379Z",
+    "turnGroupIds": [
+     "e58af65c-bdc4-4650-b232-9b13ac909636"
+    ],
+    "mode": "ENCOUNTER_MODE_GRID",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "MoveCombatant",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "dc0b93b2-4f8c-425d-b925-b5deae3060b8",
+   "idempotencyKey": "db6edfc4-5b1b-4203-95c5-41837685cc89",
+   "combatantId": "e58af65c-bdc4-4650-b232-9b13ac909636",
+   "col": 4,
+   "row": 12,
+   "forced": true
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "dc0b93b2-4f8c-425d-b925-b5deae3060b8",
+    "name": "Porta",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 1,
+    "mapId": "f501b117-eae4-4780-aca3-f69a9e868b9e",
+    "mapPointId": "d3318436-b4de-4401-b776-661f3cc32edf",
+    "gridColumns": 29,
+    "gridRows": 21,
+    "currentCombatantId": "e58af65c-bdc4-4650-b232-9b13ac909636",
+    "combatants": [
+     {
+      "id": "e58af65c-bdc4-4650-b232-9b13ac909636",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "placed": true,
+      "col": 4,
+      "row": 12,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 27,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "dd4780a5-008a-494d-a791-07d4ca95f936",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "placed": true,
+      "col": 9,
+      "row": 12,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "3578a3c0-9f9d-4a37-a164-05a43988f991",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "026ae2fe-8931-41d9-81ba-999a546b36d6",
+      "initiative": 8,
+      "initiativeBonus": 2,
+      "initiativeFace": 6,
+      "placed": true,
+      "col": 8,
+      "row": 15,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     }
+    ],
+    "revision": 7,
+    "startedAt": "2026-12-23T03:11:39.750379Z",
+    "turnGroupIds": [
+     "e58af65c-bdc4-4650-b232-9b13ac909636"
+    ],
+    "mode": "ENCOUNTER_MODE_GRID",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "J",
+  "method": "GetMoveOptions",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "dc0b93b2-4f8c-425d-b925-b5deae3060b8",
+   "idempotencyKey": "d1f862ae-ad60-4ce9-8552-85a719fd258b",
+   "combatantId": "e58af65c-bdc4-4650-b232-9b13ac909636"
+  },
+  "status": 200,
+  "answer": {
+   "movementLeftDft": 250,
+   "reachable": [
+    {
+     "row": 10,
+     "costDft": 224,
+     "pathDft": 224,
+     "leftAfterDft": 26
+    },
+    {
+     "col": 1,
+     "row": 11,
+     "costDft": 158,
+     "pathDft": 158,
+     "leftAfterDft": 92
+    },
+    {
+     "col": 2,
+     "row": 11,
+     "costDft": 112,
+     "pathDft": 112,
+     "leftAfterDft": 138
+    },
+    {
+     "col": 3,
+     "row": 11,
+     "costDft": 71,
+     "pathDft": 71,
+     "leftAfterDft": 179
+    },
+    {
+     "col": 4,
+     "row": 11,
+     "costDft": 50,
+     "pathDft": 50,
+     "leftAfterDft": 200
+    },
+    {
+     "col": 5,
+     "row": 11,
+     "costDft": 71,
+     "pathDft": 71,
+     "leftAfterDft": 179
+    },
+    {
+     "col": 6,
+     "row": 11,
+     "costDft": 112,
+     "pathDft": 112,
+     "leftAfterDft": 138
+    },
+    {
+     "col": 7,
+     "row": 11,
+     "costDft": 158,
+     "pathDft": 158,
+     "leftAfterDft": 92
+    },
+    {
+     "col": 8,
+     "row": 11,
+     "costDft": 206,
+     "pathDft": 206,
+     "leftAfterDft": 44
+    },
+    {
+     "col": 3,
+     "row": 12,
+     "costDft": 50,
+     "pathDft": 50,
+     "leftAfterDft": 200
+    },
+    {
+     "col": 5,
+     "row": 12,
+     "costDft": 50,
+     "pathDft": 50,
+     "leftAfterDft": 200
+    },
+    {
+     "col": 6,
+     "row": 12,
+     "costDft": 100,
+     "pathDft": 100,
+     "leftAfterDft": 150
+    },
+    {
+     "col": 7,
+     "row": 12,
+     "costDft": 150,
+     "pathDft": 150,
+     "leftAfterDft": 100
+    },
+    {
+     "col": 8,
+     "row": 12,
+     "costDft": 200,
+     "pathDft": 200,
+     "leftAfterDft": 50
+    },
+    {
+     "col": 3,
+     "row": 13,
+     "costDft": 71,
+     "pathDft": 71,
+     "leftAfterDft": 179
+    },
+    {
+     "col": 4,
+     "row": 13,
+     "costDft": 50,
+     "pathDft": 50,
+     "leftAfterDft": 200
+    },
+    {
+     "col": 5,
+     "row": 13,
+     "costDft": 71,
+     "pathDft": 71,
+     "leftAfterDft": 179
+    },
+    {
+     "col": 6,
+     "row": 13,
+     "costDft": 112,
+     "pathDft": 112,
+     "leftAfterDft": 138
+    },
+    {
+     "col": 7,
+     "row": 13,
+     "costDft": 158,
+     "pathDft": 158,
+     "leftAfterDft": 92
+    },
+    {
+     "col": 8,
+     "row": 13,
+     "costDft": 206,
+     "pathDft": 206,
+     "leftAfterDft": 44
+    },
+    {
+     "col": 3,
+     "row": 14,
+     "costDft": 112,
+     "pathDft": 112,
+     "leftAfterDft": 138
+    },
+    {
+     "col": 4,
+     "row": 14,
+     "costDft": 100,
+     "pathDft": 100,
+     "leftAfterDft": 150
+    },
+    {
+     "col": 5,
+     "row": 14,
+     "costDft": 112,
+     "pathDft": 112,
+     "leftAfterDft": 138
+    },
+    {
+     "col": 6,
+     "row": 14,
+     "costDft": 141,
+     "pathDft": 141,
+     "leftAfterDft": 109
+    },
+    {
+     "col": 7,
+     "row": 14,
+     "costDft": 180,
+     "pathDft": 180,
+     "leftAfterDft": 70
+    },
+    {
+     "col": 8,
+     "row": 14,
+     "costDft": 224,
+     "pathDft": 224,
+     "leftAfterDft": 26
+    },
+    {
+     "col": 3,
+     "row": 15,
+     "costDft": 158,
+     "pathDft": 158,
+     "leftAfterDft": 92
+    },
+    {
+     "col": 4,
+     "row": 15,
+     "costDft": 150,
+     "pathDft": 150,
+     "leftAfterDft": 100
+    },
+    {
+     "col": 5,
+     "row": 15,
+     "costDft": 158,
+     "pathDft": 158,
+     "leftAfterDft": 92
+    },
+    {
+     "col": 6,
+     "row": 15,
+     "costDft": 180,
+     "pathDft": 180,
+     "leftAfterDft": 70
+    },
+    {
+     "col": 7,
+     "row": 15,
+     "costDft": 212,
+     "pathDft": 212,
+     "leftAfterDft": 38
+    },
+    {
+     "col": 3,
+     "row": 16,
+     "costDft": 206,
+     "pathDft": 206,
+     "leftAfterDft": 44
+    },
+    {
+     "col": 4,
+     "row": 16,
+     "costDft": 200,
+     "pathDft": 200,
+     "leftAfterDft": 50
+    },
+    {
+     "col": 5,
+     "row": 16,
+     "costDft": 206,
+     "pathDft": 206,
+     "leftAfterDft": 44
+    },
+    {
+     "col": 6,
+     "row": 16,
+     "costDft": 224,
+     "pathDft": 224,
+     "leftAfterDft": 26
+    },
+    {
+     "col": 7,
+     "row": 16,
+     "costDft": 250,
+     "pathDft": 250
+    },
+    {
+     "col": 4,
+     "row": 17,
+     "costDft": 250,
+     "pathDft": 250
+    }
+   ],
+   "refused": [
+    {
+     "col": 4,
+     "row": 7,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 1,
+     "row": 8,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 2,
+     "row": 8,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 3,
+     "row": 8,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 4,
+     "row": 8,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 5,
+     "row": 8,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 6,
+     "row": 8,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 7,
+     "row": 8,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "row": 9,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 1,
+     "row": 9,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 2,
+     "row": 9,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 3,
+     "row": 9,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 4,
+     "row": 9,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 5,
+     "row": 9,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 6,
+     "row": 9,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 7,
+     "row": 9,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 8,
+     "row": 9,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 1,
+     "row": 10,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 2,
+     "row": 10,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 3,
+     "row": 10,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 4,
+     "row": 10,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 5,
+     "row": 10,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 6,
+     "row": 10,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 7,
+     "row": 10,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 8,
+     "row": 10,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "row": 11,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "row": 12,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 1,
+     "row": 12,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 2,
+     "row": 12,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 9,
+     "row": 12,
+     "reason": "MOVE_REFUSAL_OCCUPIED"
+    },
+    {
+     "row": 13,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 1,
+     "row": 13,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 2,
+     "row": 13,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "row": 14,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 1,
+     "row": 14,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 2,
+     "row": 14,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "row": 15,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 1,
+     "row": 15,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 2,
+     "row": 15,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 8,
+     "row": 15,
+     "reason": "MOVE_REFUSAL_OCCUPIED"
+    },
+    {
+     "col": 1,
+     "row": 16,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 2,
+     "row": 16,
+     "reason": "MOVE_REFUSAL_WALL"
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "GetMoveOptions",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "dc0b93b2-4f8c-425d-b925-b5deae3060b8",
+   "idempotencyKey": "cf0cc430-fa62-43eb-b785-bc3ed7c1a3d8",
+   "combatantId": "e58af65c-bdc4-4650-b232-9b13ac909636"
+  },
+  "status": 200,
+  "answer": {
+   "movementLeftDft": 250,
+   "reachable": [
+    {
+     "col": 1,
+     "row": 11,
+     "costDft": 158,
+     "pathDft": 158,
+     "leftAfterDft": 92
+    },
+    {
+     "col": 2,
+     "row": 11,
+     "costDft": 112,
+     "pathDft": 112,
+     "leftAfterDft": 138
+    },
+    {
+     "col": 3,
+     "row": 11,
+     "costDft": 71,
+     "pathDft": 71,
+     "leftAfterDft": 179
+    },
+    {
+     "col": 4,
+     "row": 11,
+     "costDft": 50,
+     "pathDft": 50,
+     "leftAfterDft": 200
+    },
+    {
+     "col": 5,
+     "row": 11,
+     "costDft": 71,
+     "pathDft": 71,
+     "leftAfterDft": 179
+    },
+    {
+     "col": 6,
+     "row": 11,
+     "costDft": 112,
+     "pathDft": 112,
+     "leftAfterDft": 138
+    },
+    {
+     "col": 7,
+     "row": 11,
+     "costDft": 158,
+     "pathDft": 158,
+     "leftAfterDft": 92
+    },
+    {
+     "col": 8,
+     "row": 11,
+     "costDft": 206,
+     "pathDft": 206,
+     "leftAfterDft": 44
+    },
+    {
+     "col": 3,
+     "row": 12,
+     "costDft": 50,
+     "pathDft": 50,
+     "leftAfterDft": 200
+    },
+    {
+     "col": 5,
+     "row": 12,
+     "costDft": 50,
+     "pathDft": 50,
+     "leftAfterDft": 200
+    },
+    {
+     "col": 6,
+     "row": 12,
+     "costDft": 100,
+     "pathDft": 100,
+     "leftAfterDft": 150
+    },
+    {
+     "col": 7,
+     "row": 12,
+     "costDft": 150,
+     "pathDft": 150,
+     "leftAfterDft": 100
+    },
+    {
+     "col": 8,
+     "row": 12,
+     "costDft": 200,
+     "pathDft": 200,
+     "leftAfterDft": 50
+    },
+    {
+     "col": 3,
+     "row": 13,
+     "costDft": 71,
+     "pathDft": 71,
+     "leftAfterDft": 179
+    },
+    {
+     "col": 4,
+     "row": 13,
+     "costDft": 50,
+     "pathDft": 50,
+     "leftAfterDft": 200
+    },
+    {
+     "col": 5,
+     "row": 13,
+     "costDft": 71,
+     "pathDft": 71,
+     "leftAfterDft": 179
+    },
+    {
+     "col": 6,
+     "row": 13,
+     "costDft": 112,
+     "pathDft": 112,
+     "leftAfterDft": 138
+    },
+    {
+     "col": 7,
+     "row": 13,
+     "costDft": 158,
+     "pathDft": 158,
+     "leftAfterDft": 92
+    },
+    {
+     "col": 8,
+     "row": 13,
+     "costDft": 206,
+     "pathDft": 206,
+     "leftAfterDft": 44
+    },
+    {
+     "col": 3,
+     "row": 14,
+     "costDft": 112,
+     "pathDft": 112,
+     "leftAfterDft": 138
+    },
+    {
+     "col": 4,
+     "row": 14,
+     "costDft": 100,
+     "pathDft": 100,
+     "leftAfterDft": 150
+    },
+    {
+     "col": 5,
+     "row": 14,
+     "costDft": 112,
+     "pathDft": 112,
+     "leftAfterDft": 138
+    },
+    {
+     "col": 6,
+     "row": 14,
+     "costDft": 141,
+     "pathDft": 141,
+     "leftAfterDft": 109
+    },
+    {
+     "col": 7,
+     "row": 14,
+     "costDft": 180,
+     "pathDft": 180,
+     "leftAfterDft": 70
+    },
+    {
+     "col": 8,
+     "row": 14,
+     "costDft": 224,
+     "pathDft": 224,
+     "leftAfterDft": 26
+    },
+    {
+     "col": 3,
+     "row": 15,
+     "costDft": 158,
+     "pathDft": 158,
+     "leftAfterDft": 92
+    },
+    {
+     "col": 4,
+     "row": 15,
+     "costDft": 150,
+     "pathDft": 150,
+     "leftAfterDft": 100
+    },
+    {
+     "col": 5,
+     "row": 15,
+     "costDft": 158,
+     "pathDft": 158,
+     "leftAfterDft": 92
+    },
+    {
+     "col": 6,
+     "row": 15,
+     "costDft": 180,
+     "pathDft": 180,
+     "leftAfterDft": 70
+    },
+    {
+     "col": 7,
+     "row": 15,
+     "costDft": 212,
+     "pathDft": 212,
+     "leftAfterDft": 38
+    },
+    {
+     "col": 3,
+     "row": 16,
+     "costDft": 206,
+     "pathDft": 206,
+     "leftAfterDft": 44
+    },
+    {
+     "col": 4,
+     "row": 16,
+     "costDft": 200,
+     "pathDft": 200,
+     "leftAfterDft": 50
+    },
+    {
+     "col": 5,
+     "row": 16,
+     "costDft": 206,
+     "pathDft": 206,
+     "leftAfterDft": 44
+    },
+    {
+     "col": 6,
+     "row": 16,
+     "costDft": 224,
+     "pathDft": 224,
+     "leftAfterDft": 26
+    },
+    {
+     "col": 7,
+     "row": 16,
+     "costDft": 250,
+     "pathDft": 250
+    },
+    {
+     "col": 4,
+     "row": 17,
+     "costDft": 250,
+     "pathDft": 250
+    }
+   ],
+   "refused": [
+    {
+     "col": 4,
+     "row": 7,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 1,
+     "row": 8,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 2,
+     "row": 8,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 3,
+     "row": 8,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 4,
+     "row": 8,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 5,
+     "row": 8,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 6,
+     "row": 8,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 7,
+     "row": 8,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "row": 9,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 1,
+     "row": 9,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 2,
+     "row": 9,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 3,
+     "row": 9,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 4,
+     "row": 9,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 5,
+     "row": 9,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 6,
+     "row": 9,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 7,
+     "row": 9,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 8,
+     "row": 9,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "row": 10,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 1,
+     "row": 10,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 2,
+     "row": 10,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 3,
+     "row": 10,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 4,
+     "row": 10,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 5,
+     "row": 10,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 6,
+     "row": 10,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 7,
+     "row": 10,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 8,
+     "row": 10,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "row": 11,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "row": 12,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 1,
+     "row": 12,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 2,
+     "row": 12,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 9,
+     "row": 12,
+     "reason": "MOVE_REFUSAL_OCCUPIED"
+    },
+    {
+     "row": 13,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 1,
+     "row": 13,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 2,
+     "row": 13,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "row": 14,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 1,
+     "row": 14,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 2,
+     "row": 14,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "row": 15,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 1,
+     "row": 15,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 2,
+     "row": 15,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 8,
+     "row": 15,
+     "reason": "MOVE_REFUSAL_OCCUPIED"
+    },
+    {
+     "col": 1,
+     "row": 16,
+     "reason": "MOVE_REFUSAL_WALL"
+    },
+    {
+     "col": 2,
+     "row": 16,
+     "reason": "MOVE_REFUSAL_WALL"
+    }
+   ]
+  }
+ },
+ {
+  "who": "J",
+  "method": "GetMapLayers",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "mapId": "f501b117-eae4-4780-aca3-f69a9e868b9e"
+  },
+  "status": 200,
+  "answer": {
+   "gridColumns": 29,
+   "gridRows": 21,
+   "layersRevision": 1274552997,
+   "wall": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P8BAAAgAEAABAAIAAAAARAAIAACAARAAIAACABw/wEAAAAAAAAAAAA=",
+   "fogWithheld": true,
+   "doors": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+  }
+ },
+ {
+  "who": "M",
+  "method": "MoveCombatant",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "dc0b93b2-4f8c-425d-b925-b5deae3060b8",
+   "idempotencyKey": "568d1207-60f8-4ef8-83e0-9e00d4710a28",
+   "combatantId": "3578a3c0-9f9d-4a37-a164-05a43988f991",
+   "col": 5,
+   "row": 12,
+   "forced": true
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "dc0b93b2-4f8c-425d-b925-b5deae3060b8",
+    "name": "Porta",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 1,
+    "mapId": "f501b117-eae4-4780-aca3-f69a9e868b9e",
+    "mapPointId": "d3318436-b4de-4401-b776-661f3cc32edf",
+    "gridColumns": 29,
+    "gridRows": 21,
+    "currentCombatantId": "e58af65c-bdc4-4650-b232-9b13ac909636",
+    "combatants": [
+     {
+      "id": "e58af65c-bdc4-4650-b232-9b13ac909636",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "placed": true,
+      "col": 4,
+      "row": 12,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 27,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "dd4780a5-008a-494d-a791-07d4ca95f936",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "placed": true,
+      "col": 9,
+      "row": 12,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "3578a3c0-9f9d-4a37-a164-05a43988f991",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "026ae2fe-8931-41d9-81ba-999a546b36d6",
+      "initiative": 8,
+      "initiativeBonus": 2,
+      "initiativeFace": 6,
+      "placed": true,
+      "col": 5,
+      "row": 12,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     }
+    ],
+    "revision": 8,
+    "startedAt": "2026-12-23T03:11:39.750379Z",
+    "turnGroupIds": [
+     "e58af65c-bdc4-4650-b232-9b13ac909636"
+    ],
+    "mode": "ENCOUNTER_MODE_GRID",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "J",
+  "method": "MoveCombatant",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "dc0b93b2-4f8c-425d-b925-b5deae3060b8",
+   "idempotencyKey": "613a5d79-bfc1-4524-bf97-4537dfaad616",
+   "combatantId": "e58af65c-bdc4-4650-b232-9b13ac909636",
+   "col": 4,
+   "row": 15
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "dc0b93b2-4f8c-425d-b925-b5deae3060b8",
+    "name": "Porta",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 1,
+    "mapId": "f501b117-eae4-4780-aca3-f69a9e868b9e",
+    "gridColumns": 29,
+    "gridRows": 21,
+    "currentCombatantId": "e58af65c-bdc4-4650-b232-9b13ac909636",
+    "combatants": [
+     {
+      "id": "e58af65c-bdc4-4650-b232-9b13ac909636",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "placed": true,
+      "col": 4,
+      "row": 15,
+      "speedFt": 25,
+      "movementUsedFt": 15,
+      "movementLeftFt": 10,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementUsedDft": 150,
+      "movementLeftDft": 100,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true
+     },
+     {
+      "id": "dd4780a5-008a-494d-a791-07d4ca95f936",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "initiative": 17,
+      "placed": true,
+      "col": 9,
+      "row": 12,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "3578a3c0-9f9d-4a37-a164-05a43988f991",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "placed": true,
+      "col": 5,
+      "row": 12,
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 11,
+    "startedAt": "2026-12-23T03:11:39.750379Z",
+    "turnGroupIds": [
+     "e58af65c-bdc4-4650-b232-9b13ac909636"
+    ],
+    "opportunityOffers": [
+     {
+      "id": "ddaaf172-5f1c-4165-91ff-752c0775c953",
+      "moverId": "e58af65c-bdc4-4650-b232-9b13ac909636",
+      "moverLabel": "Salgueiro",
+      "reactorId": "3578a3c0-9f9d-4a37-a164-05a43988f991",
+      "reactorLabel": "Goblin"
+     }
+    ],
+    "mode": "ENCOUNTER_MODE_GRID",
+    "reactionWait": {
+     "titlePt": "Esperando o mestre",
+     "detailPt": "O turno continua quando ele responder."
+    }
+   },
+   "provoked": true
+  }
+ },
+ {
+  "who": "M",
+  "method": "RollAttack",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "dc0b93b2-4f8c-425d-b925-b5deae3060b8",
+   "idempotencyKey": "90009431-e4c4-4def-a697-bd4cb395c88b",
+   "attackerId": "3578a3c0-9f9d-4a37-a164-05a43988f991",
+   "attackKey": "basic:0",
+   "targetId": "e58af65c-bdc4-4650-b232-9b13ac909636",
+   "d20Face": 18,
+   "asReaction": true,
+   "opportunityOfferId": "ddaaf172-5f1c-4165-91ff-752c0775c953"
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "dc0b93b2-4f8c-425d-b925-b5deae3060b8",
+    "name": "Porta",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 1,
+    "mapId": "f501b117-eae4-4780-aca3-f69a9e868b9e",
+    "mapPointId": "d3318436-b4de-4401-b776-661f3cc32edf",
+    "gridColumns": 29,
+    "gridRows": 21,
+    "currentCombatantId": "e58af65c-bdc4-4650-b232-9b13ac909636",
+    "combatants": [
+     {
+      "id": "e58af65c-bdc4-4650-b232-9b13ac909636",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "placed": true,
+      "col": 4,
+      "row": 15,
+      "speedFt": 25,
+      "movementUsedFt": 15,
+      "movementLeftFt": 10,
+      "hitPointsCurrent": 27,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementUsedDft": 150,
+      "movementLeftDft": 100,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "dd4780a5-008a-494d-a791-07d4ca95f936",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "placed": true,
+      "col": 9,
+      "row": 12,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "3578a3c0-9f9d-4a37-a164-05a43988f991",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "026ae2fe-8931-41d9-81ba-999a546b36d6",
+      "initiative": 8,
+      "initiativeBonus": 2,
+      "initiativeFace": 6,
+      "placed": true,
+      "col": 5,
+      "row": 12,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "reactionUsed": true,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4",
+      "reactionKind": "REACTION_KIND_OPPORTUNITY",
+      "reactionRound": 1
+     }
+    ],
+    "revision": 10,
+    "startedAt": "2026-12-23T03:11:39.750379Z",
+    "turnGroupIds": [
+     "e58af65c-bdc4-4650-b232-9b13ac909636"
+    ],
+    "mode": "ENCOUNTER_MODE_GRID",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   },
+   "roll": {
+    "attackerId": "3578a3c0-9f9d-4a37-a164-05a43988f991",
+    "targetId": "e58af65c-bdc4-4650-b232-9b13ac909636",
+    "attackKey": "basic:0",
+    "d20": {
+     "diceCount": 1,
+     "diceSides": 20,
+     "faces": [
+      18
+     ],
+     "modifier": 4,
+     "total": 22,
+     "physical": true
+    },
+    "outcome": "ATTACK_OUTCOME_HIT",
+    "targetArmorClass": 15,
+    "cover": "COVER_DEGREE_NONE",
+    "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE",
+    "mode": "ROLL_MODE_NORMAL",
+    "suggestedMode": "ROLL_MODE_NORMAL"
+   },
+   "pendingDamage": {
+    "id": "e7679138-f558-4d15-af60-35afef6a17bd",
+    "attackerId": "3578a3c0-9f9d-4a37-a164-05a43988f991",
+    "targetId": "e58af65c-bdc4-4650-b232-9b13ac909636",
+    "attackKey": "basic:0",
+    "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL",
+    "diceCount": 1,
+    "diceSides": 6,
+    "bonus": 2,
+    "damageTypeKey": "damage-type:slashing",
+    "damageTypePt": "cortante"
+   }
+  }
+ },
+ {
+  "who": "J",
+  "method": "EndTurn",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "dc0b93b2-4f8c-425d-b925-b5deae3060b8",
+   "idempotencyKey": "131dc6d5-eb5c-46c4-a4eb-0730cff0c8d1",
+   "expectedCombatantId": "e58af65c-bdc4-4650-b232-9b13ac909636",
+   "expectedRound": 1
+  },
+  "status": 400,
+  "answer": {
+   "error": "failed_precondition",
+   "message": "an opportunity attack waits for its answer",
+   "details": [
+    {
+     "reason": "ENCOUNTER_BLOCKED_REASON_OPPORTUNITY_PENDING"
+    }
+   ]
+  }
+ },
+ {
+  "who": "J",
+  "method": "EndTurn",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "dc0b93b2-4f8c-425d-b925-b5deae3060b8",
+   "idempotencyKey": "7965c446-d0ad-482f-972e-3165d676a93d",
+   "expectedCombatantId": "e58af65c-bdc4-4650-b232-9b13ac909636",
+   "expectedRound": 1
+  },
+  "status": 400,
+  "answer": {
+   "error": "failed_precondition",
+   "message": "an opportunity attack waits for its answer",
+   "details": [
+    {
+     "reason": "ENCOUNTER_BLOCKED_REASON_OPPORTUNITY_PENDING"
+    }
+   ]
+  }
+ }
+]
