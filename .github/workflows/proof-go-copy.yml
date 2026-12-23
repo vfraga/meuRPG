@@ -204,3 +204,70 @@ jobs:
           .github/scripts/go-db-template.sh take "$RUNNER_TEMP/database-copy" cockroach
           test -f "$RUNNER_TEMP/go-db-template-seconds"
           .github/scripts/proof-equal.sh
+
+  second:
+    needs: save
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        stop: [missing-file, cut-late]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: ./.github/actions/go-modules
+      - uses: ./.github/actions/test-database
+      - uses: ./.github/actions/find-database-copy
+      - name: The trial restore passes and the second one is stopped
+        id: take
+        env:
+          STOP: ${{ matrix.stop }}
+          COPY: ${{ runner.temp }}/database-copy
+        run: |
+          # The lines of the shim are written unexpanded on purpose.
+          # shellcheck disable=SC2016
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/shim"
+          # shellcheck disable=SC2016
+          {
+            echo '#!/usr/bin/env bash'
+            echo "real=$(command -v docker)"
+            echo 'if [[ "$*" == *"new_db_name = '"'"'meurpg_tpl_"* ]]; then'
+            echo '  if [ "$STOP" = missing-file ]; then'
+            echo '    "$real" exec cockroach sh -c '"'"'f=$(find /cockroach-io/main-copy -path "*data/*.sst" | head -n 1); echo "removing $f"; rm "$f"'"'"''
+            echo '  else'
+            echo '    "$real" "$@"; echo "the server finished the restore; the client is kept waiting"; exec sleep 90'
+            echo '  fi'
+            echo 'fi'
+            echo 'exec "$real" "$@"'
+          } > "$RUNNER_TEMP/shim/docker"
+          chmod +x "$RUNNER_TEMP/shim/docker"
+          cat "$RUNNER_TEMP/shim/docker"
+          rc=0
+          started=$SECONDS
+          PATH="$RUNNER_TEMP/shim:$PATH" .github/scripts/go-db-template.sh take "$COPY" cockroach > take.log 2>&1 || rc=$?
+          cat take.log
+          echo "take exited $rc after $((SECONDS - started)) s"
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          sql() { docker exec cockroach cockroach sql --insecure --host=localhost:26257 "$@"; }
+          sql -e "SELECT job_type, status FROM [SHOW JOBS] WHERE job_type IN ('RESTORE','BACKUP')"
+          grep -q "does not restore\|still holds" take.log
+          if [ "$rc" = 0 ]; then
+            grep -q "the tests build it" take.log
+          else
+            grep -q "::error::go-db template: .*still holds meurpg_tpl_" take.log
+            if grep -q "the tests build it" take.log; then exit 1; fi
+            if sql -e "CREATE DATABASE meurpg_tpl_$(.github/scripts/go-db-template.sh fingerprint)"; then exit 1; fi
+            echo "RED AT THE STEP, and rightly: the name the tests need cannot be created"
+          fi
+      - name: The tests build the template, as the step said
+        if: steps.take.outputs.rc == '0'
+        working-directory: backend
+        env:
+          MEURPG_TEST_DATABASE_URL: ${{ env.URL }}
+          MEURPG_REQUIRE_DB: "1"
+        run: |
+          go test -count=1 ./internal/platform/dbtest
+          ../.github/scripts/go-db-template.sh report cockroach
+          echo "GREEN, on a database the tests built"
