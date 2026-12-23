@@ -140,7 +140,7 @@ class Table:
         if hidden: parts.append({'characterId': t.npc['Goblin'], 'count': hidden, 'hidden': True})
         r = t.M('StartEncounter', campaignId=t.c, idempotencyKey=str(uuid.uuid4()), name='Luta', participants=parts, mode='ENCOUNTER_MODE_THEATRE' if theatre else 'ENCOUNTER_MODE_GRID', **({'monsters': list(monsters), 'monstersHidden': False} if monsters else {}))
         t.e = r['encounter']['id']; e = r['encounter']
-        f = {'Vela': 18, 'Brasa': 15, 'Musgo': 12, 'Goblin 1': 9, 'Goblin 2': 6, 'Goblin 3': 4, 'Goblin 4': 2, **(faces or {})}
+        f = {'Vela': 17, 'Brasa': 15, 'Musgo': 12, 'Goblin 1': 9, 'Goblin 2': 6, 'Goblin 3': 4, 'Goblin 4': 2, **(faces or {})}
         for c in e['combatants']:
             t(t.M, 'SubmitInitiative', combatantId=c['id'], d20Face=f.get(c['label'], 1))
         if not theatre:
@@ -151,24 +151,75 @@ class Table:
         return t.enc()
     def enc(t, p=None): return (p or t.M)('GetEncounter', campaignId=t.c).get('encounter', {})
     def id(t, label): return next(c['id'] for c in t.enc()['combatants'] if c['label'] == label)
+    def dmg(t, a, key, b, face=15, p=None, sum=None, apply=True, **kw):
+        """An attack with its damage rolled (typed when sum is given) and applied by the master."""
+        r = t.atk(a, key, b, face, p, **kw); d = r.get('pendingDamage')
+        if not d: return r
+        for w in t.wins(): t.ans(w)
+        r = t(p or t.who(a), 'RollDamage', pendingDamageId=d['id'], **({'typedSum': sum} if sum else {'rollInApp': True}))
+        if apply: r['ap'] = t.try_(t.M, 'ApplyPendingDamage', pendingDamageId=d['id'])
+        r['pd'] = d['id']; return r
+    def vitals(t, label, p=None):
+        def find(o):
+            if isinstance(o, dict):
+                if o.get('characterId') == t.ch[label] and ('revision' in o or 'hitPointsMax' in o): return o
+                for v in o.values():
+                    r = find(v)
+                    if r: return r
+            if isinstance(o, list):
+                for v in o:
+                    r = find(v)
+                    if r: return r
+        return find((p or t.M)('GetLiveSession', campaignId=t.c))
+    def vit(t, label, **k):
+        ok, j = t.M.try_('AdjustCharacterVitals', campaignId=t.c, characterId=t.ch[label], idempotencyKey=str(uuid.uuid4()), expectedRevision=(t.vitals(label) or {}).get('revision', 0), **k)
+        if not ok: raise Err('vit ' + str(why(j)))
+        return j
+    def set(t, label, hp):
+        if label in t.ch: return t.vit(label, hitPointsCurrent=hp)
+        return t(t.M, 'AdjustCombatantHitPoints', combatantId=t.id(label), hitPoints=hp)
+    def mv(t, label, c, r, p=None, **k):
+        ok, j = t.try_(p or t.who(label), 'MoveCombatant', combatantId=t.id(label), col=c, row=r, **k); return (ok, {k: v for k, v in j.items() if k != 'encounter'} if ok else why(j))
+    def opt(t, label, p=None): return (p or t.who(label))('GetTurnOptions', campaignId=t.c, encounterId=t.e, combatantId=t.id(label))
+    def act(t, label, key, p=None, **k):
+        ok, j = t.try_(p or t.who(label), 'TakeAction', combatantId=t.id(label), actionKey='standard:' + key if ':' not in key else key, **k); return ok or why(j)
+    def tcast(t, *a, p=None, **k):
+        ok, j = t.try_(p or t.who(a[0]), 'CastSpell', **t.castbody(*a, **k)); return ok, ({x: y for x, y in j.items() if x != 'encounter'} if ok else why(j))
     def cb(t, label, p=None): return next((c for c in t.enc(p).get('combatants', []) if c['label'] == label), None)
     def turn(t):
         e = t.enc(); return next((c['label'] for c in e['combatants'] if c['id'] == e.get('currentCombatantId')), None)
-    def end(t, p=None): return t(p or t.M, 'EndTurn')
-    def to(t, label, cap=30):
+    def part(t, label=None):
+        e = t.enc(); done = {c['id'] for c in e['combatants'] if c.get('turnPartEnded')}
+        left = [x for x in (e.get('turnGroupIds') or [e.get('currentCombatantId')]) if x not in done]
+        return {'expectedCombatantId': t.id(label) if label else (left or [e.get('currentCombatantId')])[0], 'expectedRound': e.get('round', 0)}
+    def tend(t, p=None, label=None, **kw): return t.try_(p or t.M, 'EndTurn', **t.part(label), **kw)
+    def end(t, p=None, label=None):
+        ok, j = t.tend(p, label)
+        if not ok: raise Err('end ' + str(why(j)))
+        return True
+    def to(t, label, cap=30, part=False):
         """The master passes turns until it is label's; answers what holds the turn by passing."""
         for _ in range(cap):
             if t.turn() == label: return
-            t.clear(); ok, j = t.try_(t.M, 'EndTurn', discardPendingDamage=True)
+            t.clear(); ok, j = t.tend(discardPendingDamage=True)
             if not ok:
-                cur = t.turn(); ok2, j2 = t.try_(t.M, 'RollDeathSave', combatantId=t.id(cur), d20Face=12)
+                ok2, j2 = t.try_(t.M, 'RollDeathSave', combatantId=t.part()['expectedCombatantId'], d20Face=12)
                 if not ok2: raise Err('to: ' + str(why(j)))
         raise Err('never came to ' + label)
+    def nxt(t, label):
+        """Passes at least one turn, then on to label's."""
+        if t.turn() == label: t.clear(); t.tend(discardPendingDamage=True)
+        t.to(label)
+    def wins(t, p=None): return [w for w in t.enc(p).get('reactionWindows', []) if w.get('status', '').endswith('OPEN')]
+    def ans(t, w, use=False, p=None, **kw):
+        """Answers one window: a save rolls in the app (or takes d20Face), a reaction is used or passed."""
+        p = p or t.M; k = w['kind'][14:]
+        if k in ('CONCENTRATION_SAVE', 'EFFECT_SAVE'):
+            kw = kw or {'rollInApp': True}
+            return t.try_(p, 'ResolveConcentrationSave' if k[0] == 'C' else 'RollEffectSave', windowId=w['id'], **kw)
+        return t.try_(p, 'AnswerReaction', windowId=w['id'], answer='REACTION_CHOICE_' + ('USE' if use else 'PASS'), **kw)
     def clear(t):
-        for w in t.enc().get('reactionWindows', []):
-            if w.get('status', '').endswith('OPEN'):
-                if 'SAVE' in w['kind']: t.try_(t.M, 'ResolveConcentrationSave', windowId=w['id'], rollInApp=True) if 'CONC' in w['kind'] else t.try_(t.M, 'RollEffectSave', windowId=w['id'], rollInApp=True)
-                else: t.try_(t.M, 'AnswerReaction', windowId=w['id'], answer='REACTION_CHOICE_PASS')
+        for w in t.wins(): t.ans(w)
         for o in t.enc().get('opportunityOffers', []): t.try_(t.M, 'SkipOpportunity', opportunityOfferId=o['id'])
     def atk(t, a, key, b, face=15, p=None, **kw):
         return t(p or t.who(a), 'RollAttack', attackerId=t.id(a), attackKey=key, targetId=t.id(b), **({'d20Faces': face} if isinstance(face, list) else {'d20Face': face}), **kw)
@@ -191,15 +242,16 @@ class Table:
             print(f"[{tag}] {e.get('status','')[17:]} r{e.get('round')} vez={cur} wait={(e.get('reactionWait') or {}).get('titlePt')} win={[(w['kind'][14:], w.get('reactorLabel'), 'VOCÊ' if w.get('forYou') else '') for w in e.get('reactionWindows', []) if w.get('status','').endswith('OPEN')]} opp={[(o.get('moverLabel'), o.get('reactorLabel'), o.get('forYou')) for o in e.get('opportunityOffers', [])]} zones={[(z['spellNamePt'], len(z.get('squares', []))) for z in e.get('zones', [])]}")
             for c in e.get('combatants', []):
                 if labels and c['label'] not in labels: continue
-                print('    ', brief(c))
+                if labels or tag == 'M' or c.get('mine'): print('    ', brief(c))
     def lines(t, p=None, n=8):
         out = []
         for r in t.log(p).get('rounds', []):
             for x in r.get('entries', []): out.append((x.get('seq'), r.get('round'), entry(x)))
         out.sort(key=lambda x: int(x[0] or 0), reverse=True)
         return out[:n]
-    def logs(t, n=5):
+    def logs(t, n=5, who=('M', 'Vela', 'Brasa')):
         for tag, p in [('M', t.M)] + list(t.P.items()):
+            if tag not in who: continue
             print(f'--log {tag}'); [print('    ', a, b, c) for a, b, c in t.lines(p, n)]
     def undo(t, p=None):
         ev = t.log().get('undoableEventId')
@@ -208,11 +260,23 @@ class Table:
     def save(t, name):
         f = ROOT / 'sweep/evidence' / name; f.write_text(json.dumps(TRACE, ensure_ascii=False, indent=1)); return str(f)
 
+def run(ns):
+    import traceback
+    for n in sys.argv[1:]:
+        print('=====', n, (ns[n].__doc__ or '').strip())
+        try: ns[n]()
+        except Exception as x: traceback.print_exc(limit=-2, file=sys.stdout)
+
+def both(*calls):
+    """Runs the calls at the same moment, each in its own thread; returns their answers."""
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(len(calls)) as ex: return [f.result() for f in [ex.submit(c) for c in calls]]
+def J(x, n=400): return json.dumps(x, ensure_ascii=False)[:n]
 def brief(c):
     o = [c['label'], f"({c.get('col',0)},{c.get('row',0)})", c.get('state', '')[16:]]
     if 'hitPointsMax' in c: o.append(f"HP {c.get('hitPointsCurrent',0)}/{c['hitPointsMax']}" + (f"+{c['hitPointsTemporary']}" if c.get('hitPointsTemporary') else ''))
     if 'armorClass' in c: o.append(f"CA {c['armorClass']}+{c.get('armorClassBonus',0)}")
-    o.append(f"mov {c.get('movementUsedFt',0)}/{c.get('speedFt',0)} left {c.get('movementLeftFt',0)}")
+    if c.get('speedFt') or 'hitPointsMax' in c: o.append(f"mov {c.get('movementUsedFt',0)}/{c.get('speedFt',0)} left {c.get('movementLeftFt',0)}")
     o += [k for k in ('hidden', 'actionUsed', 'bonusActionUsed', 'reactionUsed', 'dashed', 'disengaged', 'defeated', 'deathSaveDue') if c.get(k)]
     if c.get('deathSuccesses') or c.get('deathFailures'): o.append(f"ds {c.get('deathSuccesses',0)}/{c.get('deathFailures',0)}")
     if c.get('conditions'): o.append('cond=' + ','.join(c['conditions']))
@@ -228,4 +292,4 @@ def entry(x):
         if isinstance(v, dict): return {k: cl(w) for k, w in v.items() if k not in drop and not (k.endswith('Key') and k[:-3] + 'NamePt' in v)}
         if isinstance(v, list): return [cl(w) for w in v]
         return v
-    return json.dumps(cl(x), ensure_ascii=False)[:520]
+    return re.sub(r'(COMBAT_LOG_KIND_|ATTACK_OUTCOME_|PENDING_DAMAGE_STATUS_|"damageTypeKey": "[^"]*", |"diceCount": \d+, |"cover": "COVER_DEGREE_NONE",? ?)', '', json.dumps(cl(x), ensure_ascii=False))[:420]
