@@ -1,0 +1,9 @@
+===== a01-next
+[P1 just after the end] para a campanha | Sessão 1 | A01 Volta | check | Sessão encerrada | close | A sessão acabou | Durou menos de 1 min | Ninguém causou, curou, sofreu dano nem passou em testes nesta sessão. | Fechar | © 2026 MeuRPG | Termos de uso | Privacidade | Créditos
+[P1 closed the card]  A01 Volta | flag | A sessão acabou. Os pontos de vida, os espaços de magia e os dados de vida ficam como estão até a próxima. | Voltar para a campanha | © 2026 MeuRPG | Termos de uso | Privacidade | Créditos
+seconds until "Sessão 2" shows by itself (nothing = not in 66 s) { campaign: 26 }
+[P1]  A01 Volta | flag | A sessão acabou. Os pontos de vida, os espaços de magia e os dados de vida ficam como estão até a próxima. | Voltar para a campanha | © 2026 MeuRPG | Termos de uso | Privacidade | Créditos
+[P2 card] para a campanha | Sessão 1 | A01 Volta | check | Sessão encerrada | close | A sessão acabou | Durou menos de 1 min | Ninguém causou, curou, sofreu dano nem passou em testes nesta sessão. | Fechar | © 2026 MeuRPG | Termos de uso | Privacidade | Créditos
+[P1 after coming back to the tab]  A01 Volta | flag | A sessão acabou. Os pontos de vida, os espaços de magia e os dados de vida ficam como estão até a próxima. | Voltar para a campanha | © 2026 MeuRPG | Termos de uso | Privacidade | Créditos
+[P1 reload] enu | chevron_left | Sessão 2 | Ao vivo | casino | Dados | map | Mapa | · | map | O mestre ainda não escolheu um mapa. Quando escolher, ele aparece aqui. | casino | Rolagens da mesa | expand_more | Cena | Ficha | Conversa
+P2 rolls for Pensantus: 403 permission_denied: only the combatant's player or the master may do this 

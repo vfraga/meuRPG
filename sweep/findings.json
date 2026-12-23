@@ -1,0 +1,331 @@
+[
+ {
+  "id": "s3-A01-1",
+  "area": "A01",
+  "situation": 4,
+  "title": "The master refuses a player, and the same player comes back in with the same invite link.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "The master makes an invite for 3 people that needs approval.",
+   "A player opens it and makes a character.",
+   "The master refuses the character.",
+   "The player opens the same link again."
+  ],
+  "got": "The link lets the player in again as somebody who waits for approval; the master is asked again.",
+  "should": "The link no longer works for that player, who needs a new invite.",
+  "source": "RN-15, docs/product/rules.md: refusing \"deletes the character and the pending membership, and the player needs a new invite\"; MR-024 says the same.",
+  "evidence": "sweep/evidence/A01-refused-returns.jsonl, sweep/evidence/refused-returns.png",
+  "by_hand": "The master revokes the invite and makes a new one for the others (about 5 taps).",
+  "sure": "yes"
+ },
+ {
+  "id": "s3-A01-2",
+  "area": "A01",
+  "situation": 3,
+  "title": "After the master approves or refuses a player, the player's campaign page goes on saying \"Esperando a aprovação do mestre\".",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "A player makes a character by an invite that needs approval and waits on the campaign page, on a phone.",
+   "The master approves (or refuses).",
+   "Wait 50 seconds; go to another tab and come back."
+  ],
+  "got": "The player's page still says that it waits for the master. Only a reload shows the campaign.",
+  "should": "The waiting page moves on by itself, or when the player comes back to it.",
+  "source": "No sentence decides; rule 3 of the brief: everybody's page ends the same. The page of the sheet itself does change when the player comes back to it.",
+  "evidence": "sweep/evidence/A01-approval-not-seen.jsonl, sweep/evidence/A01-approval-not-seen.png",
+  "by_hand": "The player reloads the page.",
+  "sure": "yes, on three runs; \"comes back to the tab\" was simulated in the browser, not done on a phone"
+ },
+ {
+  "id": "s3-A01-3",
+  "area": "A01",
+  "situation": 2,
+  "title": "Every player who joins is \"um jogador sem nome\", so the master cannot tell who asks to come in.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "Three people open the invite and each makes a character.",
+   "The master looks at the list of those who wait, at the members and at the table's dice."
+  ],
+  "got": "Each reads \"de um jogador sem nome\"; members read \"Sem nome no perfil\"; free dice read \"Jogador rolou\". The page of a player who waits offers nowhere to choose a name.",
+  "should": "The player is asked for a name when joining, and the master reads it beside the request.",
+  "source": "docs/product/glossary.md: \"Nome de exibição: The name other members see. The person types it in the app.\" That nobody is asked is how a table plays: the first question of the master is who this is.",
+  "evidence": "sweep/evidence/A01-names.jsonl, sweep/evidence/pending-without-names.png",
+  "by_hand": "Each player opens \"Minha conta\" and types a name (4 taps), once somebody tells them to.",
+  "sure": "yes"
+ },
+ {
+  "id": "s3-A01-4",
+  "area": "A01",
+  "situation": 5,
+  "title": "A player with a dead invite link reads only that it expired or was revoked, not what to do next.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Open an invite link that has expired, was revoked, was used up, or never existed, signed in, on a phone."
+  ],
+  "got": "\"Esse convite expirou.\" (or \"foi revogado.\") and an empty page.",
+  "should": "The page also says: \"Se o mestre separou um personagem para você, peça o link de assumir.\"",
+  "source": "MR-049, docs/product/stories.md, asks for that sentence on an invalid or expired invite. The page of a dead claim link has its own advice.",
+  "evidence": "sweep/evidence/invite-expired.png, invite-revoked.png, invite-used.png, invite-nonsense.png (same folder)",
+  "by_hand": "The player asks the master in the group chat.",
+  "sure": "yes"
+ },
+ {
+  "id": "s3-A01-5",
+  "area": "A01",
+  "situation": 14,
+  "title": "A player who arrives when a fight has begun cannot be put into it.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "Start a fight with two characters and begin it.",
+   "A third player joins and their character is approved.",
+   "The master opens \"+\" in \"Ordem\"."
+  ],
+  "got": "The dialog offers only NPCs and creatures. The late player sees the fight and has no turn. The server says that a player's character joins only before the combat begins.",
+  "should": "The master adds the late character, who rolls initiative and enters the order.",
+  "source": "No sentence decides that a character may not come in late. How a table plays: somebody is late on most evenings.",
+  "evidence": "sweep/evidence/add-dialog-no-late-player.png, sweep/evidence/late-player.png, sweep/evidence/A01-fight.jsonl",
+  "by_hand": "The master ends the fight and sets it up again with everybody: about 10 taps, then types again each initiative, creature hit points and condition. Or runs the late one on paper.",
+  "sure": "yes"
+ },
+ {
+  "id": "s3-A01-6",
+  "area": "A01",
+  "situation": 20,
+  "title": "\"Encerrar a sessão\" in the middle of a fight throws the fight away and does not say so.",
+  "kind": "stuck",
+  "often": "now and then",
+  "steps": [
+   "Begin a fight and hurt a character.",
+   "\"Sessão\", \"Encerrar sessão\": read the question, confirm.",
+   "Start the next session."
+  ],
+  "got": "The question is only \"Encerrar a sessão 1? Ela não reabre depois.\" The next session has no fight: order, round, creature hit points and conditions in the fight are gone. The characters' own hit points and slots stay.",
+  "should": "The question names the running fight, and the fight can go on in the next session, or its loss is the master's stated choice.",
+  "source": "MR-011 decides the question's words and says nothing of a fight. \"Encerrar combate\" beside it does warn: \"Não dá para voltar ao combate.\" Rule 3 of the brief: nothing is lost.",
+  "evidence": "sweep/evidence/end-session-in-fight.png, sweep/evidence/next-session-no-fight.png, sweep/evidence/A01-fight.jsonl",
+  "by_hand": "The master writes the order, hit points and conditions on paper before ending, and types all of it again next week.",
+  "sure": "yes"
+ },
+ {
+  "id": "s3-A01-7",
+  "area": "A01",
+  "situation": 23,
+  "title": "The master cannot take a player out of the campaign, and a player cannot leave it.",
+  "kind": "missing",
+  "often": "rare",
+  "steps": [
+   "A player is a member with an approved character.",
+   "Look for a way to remove them on the master's campaign page, and to leave on the player's."
+  ],
+  "got": "Neither exists. The only removal is for somebody who still waits without a character. The person goes on reading the campaign and their character stays in the group.",
+  "should": "The master removes a member, who from then on reads nothing of the campaign; the master decides about the character.",
+  "source": "No sentence decides it. How a table plays: people stop coming.",
+  "evidence": "sweep/evidence/A01-away-and-gone.jsonl",
+  "by_hand": "none",
+  "sure": "yes"
+ },
+ {
+  "id": "s3-A01-8",
+  "area": "A01",
+  "situation": 21,
+  "title": "A player whose page shows \"A sessão acabou\" is not told when the master starts the next session.",
+  "kind": "confusing",
+  "often": "rare",
+  "steps": [
+   "Two players have the live page open. The master ends the session by mistake and starts a new one.",
+   "One player has closed the card, the other has not. Wait 66 seconds."
+  ],
+  "got": "Both pages stay on the end of session 1, also after coming back to the tab. A page on the campaign says \"começou\" after 26 seconds; a session page opened between the two sessions follows after 29.",
+  "should": "The page of the ended session tells the player that session 2 has begun.",
+  "source": "RN-06, docs/product/rules.md: \"The app looks for open sessions every 30 seconds while the tab is visible\".",
+  "evidence": "sweep/evidence/A01-next-session.txt, sweep/evidence/ended-page-stays.png",
+  "by_hand": "The player reloads the page.",
+  "sure": "yes, twice"
+ },
+ {
+  "id": "s3-A06-1",
+  "area": "A06",
+  "situation": 13,
+  "title": "Guidance does nothing on a check the master asks for.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "The druid casts Orientação on the wizard, outside a fight. The wizard's sheet shows \"+1d4 em um teste de habilidade, uma vez\".",
+   "The master asks the wizard for an Investigação check (\"Pedir um teste\").",
+   "The wizard rolls in the app."
+  ],
+  "got": "The roll has no d4, nothing says that Guidance exists, and the effect stays unspent. The same character on the same skill as an action of the open scene does get \"Orientação +1d4: 3\" and spends it. Advantage from Enhance Ability and disadvantage from poison do count on both.",
+  "should": "The d4 is added to the asked check and Guidance ends.",
+  "source": "docs/product/rules.md, \"Rolls\": \"The effects on a character count in every roll it makes\"; Guidance is \"spent by the first roll they add to\". SRD, Guidance: \"the target can roll a d4 and add the number rolled to one ability check of its choice\".",
+  "evidence": "sweep/evidence/A06-effects-on-asked-checks.jsonl, sweep/evidence/A06-talk.jsonl",
+  "by_hand": "The player rolls a d4 in \"Dados\" and says the sum; the master judges it by head and ends the effect in \"Grupo\" (about 6 taps).",
+  "sure": "yes, three times"
+ },
+ {
+  "id": "s3-A06-2",
+  "area": "A06",
+  "situation": 12,
+  "title": "A poisoned player reads \"condition:poisoned: desvantagem em testes de habilidade\" under their roll.",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "The master puts Envenenado on a character.",
+   "The master asks for a check and the player rolls."
+  ],
+  "got": "The result says \"Desvantagem: condition:poisoned: desvantagem em testes de habilidade\". The same roll as a scene action says \"Envenenado: desvantagem ...\".",
+  "should": "\"Envenenado: desvantagem em testes de habilidade\".",
+  "source": "The product is in Portuguese; the scene's roll already has the right words.",
+  "evidence": "sweep/evidence/asked-check-raw-key.png",
+  "by_hand": "none needed: it is only the words",
+  "sure": "yes"
+ },
+ {
+  "id": "s3-A06-3",
+  "area": "A06",
+  "situation": 12,
+  "title": "A player asked for a check reads \"Desvantagem\" and not why until after the roll.",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "As above; read the sheet before rolling."
+  ],
+  "got": "Only the word \"Desvantagem\" stands over the button \"Rolar 2d20 no app\".",
+  "should": "The reason is beside it, as it is after the roll.",
+  "source": "No sentence found for the time before the roll. How a table plays: a player asks why before rolling two dice.",
+  "evidence": "sweep/evidence/disadvantage-no-reason.png",
+  "by_hand": "The player opens \"Ficha\" and looks at the conditions (2 taps).",
+  "sure": "yes"
+ },
+ {
+  "id": "s3-A06-4",
+  "area": "A06",
+  "situation": 3,
+  "title": "The master reads \"O grupo falhou\" before anybody has rolled the group check.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "The master asks the group for Furtividade, CD 12.",
+   "Look at the card while nobody has answered."
+  ],
+  "got": "\"0 de 3 responderam\" and, below, \"Veredito do grupo (só o mestre): 0 de 3 passaram; precisa de 2. O grupo falhou.\"",
+  "should": "No verdict while the missing rolls can still change it.",
+  "source": "RN-34: a character \"that did not roll when the master closes it counts as failed\": when it is closed, not before. SRD: \"If at least half the group succeeds, the whole group succeeds.\"",
+  "evidence": "sweep/evidence/group-failed-before-anybody-rolled.png",
+  "by_hand": "The master reads the count and ignores the sentence.",
+  "sure": "yes"
+ },
+ {
+  "id": "s3-A06-5",
+  "area": "A06",
+  "situation": 26,
+  "title": "A player healed by the druid's spell reads \"O mestre ajustou: 5 de 20 pontos de vida\".",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "Outside a fight a character has 2 of 20 hit points.",
+   "The druid casts Curar Ferimentos on them.",
+   "The healed player looks at \"Ficha\" in the session."
+  ],
+  "got": "The notice says that the master adjusted the hit points; the list below says rightly that Sálvia cast the spell.",
+  "should": "The notice says that the spell healed them, or nothing.",
+  "source": "No sentence decides the words; it is not true.",
+  "evidence": "sweep/evidence/healed-by-druid-says-master.png",
+  "by_hand": "none needed: the numbers are right",
+  "sure": "yes, twice"
+ },
+ {
+  "id": "s3-A06-6",
+  "area": "A06",
+  "situation": 6,
+  "title": "Outside a fight no character can help another: the helped player has no way to roll with advantage.",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "In a scene, one player says that they help the other to force a door.",
+   "Look for Help, or for a way for the master to give advantage to the check asked."
+  ],
+  "got": "Help exists only in a running fight; the request and the roll have no advantage to set.",
+  "should": "The helped character rolls the scene's or the asked check with two dice.",
+  "source": "RN-34: Help \"counts for every ability check of the ally for that task: scene checks, group checks, trap search and puzzle hints\". SRD, \"Working Together\": the one who leads \"can make an ability check with advantage\".",
+  "evidence": "sweep/evidence/A06-more.jsonl",
+  "by_hand": "The player rolls two d20 on the table and types the higher one, or the master gives Inspiration for it (3 taps), which fails if the character has it already.",
+  "sure": "yes"
+ },
+ {
+  "id": "s3-A06-7",
+  "area": "A06",
+  "situation": 7,
+  "title": "Outside a fight there is no contest: two sides cannot be compared, nor a tie read.",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "A character lies to a guard: Deception against Insight.",
+   "Two characters grab the same ring."
+  ],
+  "got": "The master rolls the guard's Insight in \"Teste de um NPC\", asks the player for Deception in another form that wants a DC, and compares by head. For two players each is judged against a DC, not against the other.",
+  "should": "Both sides are asked, the higher total wins, a tie changes nothing.",
+  "source": "SRD, \"Contests\": \"the participant with the higher check total wins the contest\". RN-34 decides only the contests of a fight.",
+  "evidence": "sweep/evidence/A06-more.jsonl",
+  "by_hand": "Two forms and a comparison by head, about 10 taps.",
+  "sure": "yes"
+ },
+ {
+  "id": "s3-A06-8",
+  "area": "A06",
+  "situation": 9,
+  "title": "The master cannot ask for a check with thieves' tools, nor for a skill with another ability, such as Constitution (Athletics).",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "Open \"Pedir um teste\", or add an action to a scene. Look for tools or for another ability."
+  ],
+  "got": "Only the 18 skills with their own ability, the six abilities and the six saves can be chosen.",
+  "should": "The master picks the tool or the ability, and the bonus counts the proficiency.",
+  "source": "MR-015 decides \"a skill, an ability check or a saving throw\" for a scene. SRD, \"Skills with Different Abilities\", and \"Thieves' Tools\": \"Proficiency with these tools lets you add your proficiency bonus to any ability checks you make to disarm traps or open locks\". The table has two artificers, who live by tools.",
+  "evidence": "sweep/evidence/A06-scene.jsonl",
+  "by_hand": "The player opens \"Dados\", sets 1d20 and the bonus worked out by head (about 6 taps); everybody at the table reads that roll.",
+  "sure": "yes"
+ },
+ {
+  "id": "s3-A06-9",
+  "area": "A06",
+  "situation": 19,
+  "title": "A note changed on the laptop is lost when the same note is saved from the phone.",
+  "kind": "false",
+  "often": "rare",
+  "steps": [
+   "Open the same note for editing on the phone and on the laptop.",
+   "Save on the laptop, then on the phone."
+  ],
+  "got": "The phone never shows the laptop's text, saves over it without a word, and the laptop goes on showing the text that no longer exists.",
+  "should": "The second save says that the note changed meanwhile, or both texts are kept.",
+  "source": "Rule 3 of the brief: nothing is lost, everybody's page ends the same. MR-030 says only that the note is kept.",
+  "evidence": "sweep/evidence/note-overwritten.png, sweep/evidence/A06-talk.jsonl",
+  "by_hand": "none, the text is gone",
+  "sure": "yes, twice"
+ },
+ {
+  "id": "s3-A06-10",
+  "area": "A06",
+  "situation": 17,
+  "title": "An NPC made during the session is not offered in \"Falar como\", even when it stands in the scene, until the master reloads.",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "The master has the live page open and makes an NPC in another tab.",
+   "The master puts it on the scene; everybody sees it.",
+   "The master opens \"Falar como\"."
+  ],
+  "got": "Only \"Narrador\" is offered, also 12 seconds later; after a reload \"Grumo · na cena\" is there.",
+  "should": "Whoever is on the scene can speak.",
+  "source": "MR-051 and RN-36: the master speaks \"as any NPC of the campaign\".",
+  "evidence": "sweep/evidence/speak-as-without-the-new-npc.png",
+  "by_hand": "Reload the page.",
+  "sure": "yes, twice; the NPC was made and staged through the API, as a second tab does"
+ }
+]

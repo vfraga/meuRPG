@@ -9,7 +9,7 @@ const { id, ch } = await party(ppl, 'A01 Combate', { who: ['P1', 'P2'] });
 const enc = async (p) => (await p.call(F + 'GetEncounter', { campaignId: id }, { quiet: true })).b.encounter;
 const order = (e) => e && `round ${e.round} rev ${e.revision} now ${e.combatants?.find((c) => c.id === e.currentCombatantId)?.label ?? (e.masterTurn ? 'master' : '?')} :: ` + e.combatants.map((c) => `${c.label}${c.hidden ? '(hidden)' : ''} ${c.initiative ?? '-'} ${c.hitPointsCurrent ?? c.state?.replace('COMBATANT_STATE_', '')} ${(c.conditions ?? []).join('/')}`).join('; ');
 const three = async (t, o = { M, P1, P2 }) => { note(t); for (const [n, p] of Object.entries(o)) console.log(`  ${n}: ${order(await enc(p))}`); };
-let e = (await M.must(F + 'StartEncounter', { campaignId: id, idempotencyKey: key(), name: 'Emboscada', participants: [{ characterId: ch.P1, count: 1 }, { characterId: ch.P2, count: 1 }], monsters: [{ creatureKey: 'monster:goblin', count: 2 }], mode: 'ENCOUNTER_MODE_THEATRE' })).encounter;
+let e = (await M.must(F + 'StartEncounter', { campaignId: id, idempotencyKey: key(), name: 'Emboscada', participants: [{ characterId: ch.P1, count: 1 }, { characterId: ch.P2, count: 1 }], monsters: [{ creatureKey: 'monster:goblin', count: 2 }], monstersHidden: false, mode: 'ENCOUNTER_MODE_THEATRE' })).encounter;
 const by = (l) => e.combatants.find((c) => c.label.startsWith(l));
 const [w, s] = [by('Pensantus').id, by('Sálvia').id];
 await P1.must(F + 'SubmitInitiative', { campaignId: id, encounterId: e.id, combatantId: w, idempotencyKey: key(), d20Face: 20 });

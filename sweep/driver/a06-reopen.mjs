@@ -1,0 +1,23 @@
+// A06-25, 3, 2: a scene closed and opened again: attempts and results; the master's page shows them; a request while the scene is closed.
+import { people, FOUR, key, evidence, note } from './lib.mjs';
+import { open, read, shot, close } from './ui.mjs';
+import { party } from './party.mjs';
+const P = 'play.v1.PlayService/', K = 'play.v1.ContestService/', MP = 'maps.v1.MapService/', D = 'maps.v1.DungeonService/';
+evidence('A06-scene-opened-again');
+const ppl = await people(FOUR); const { M, P1, P2 } = ppl;
+const { id, ch } = await party(ppl, 'A06 Reaberta'); const g = (o) => ({ campaignId: id, idempotencyKey: key(), ...o }), url = `/campaigns/${id}/session`;
+const map = (await M.must(D + 'CreateDungeonMap', g({ name: 'Cripta', seed: '7' }))).map;
+const pt = (await M.must(MP + 'CreateMapPoint', g({ mapId: map.id, kind: 'MAP_POINT_KIND_SCENE', name: 'Cripta', xBp: 5000, yBp: 5000 }))).point.id;
+const act = (await M.must(MP + 'AddSceneAction', g({ mapId: map.id, pointId: pt, key: 'skill:athletics', dc: 10, maxAttempts: 1 }))).action.id;
+const roll = async (n, d) => { const r = await P1.call(P + 'RollSceneCheck', g({ actionId: act, d20Face: d })); note(`${n}: ${r.status} ${r.why} total ${r.b.roll?.roll?.total ?? r.b.roll?.total}`); };
+const opened = () => M.must(P + 'OpenScene', { campaignId: id, pointId: pt, audience: { everyone: true } });
+await opened(); await roll('first try', 2); await roll('second try', 19); await M.must(P + 'CloseScene', { campaignId: id }); await opened(); await roll('after close and open', 19);
+const rolls = JSON.stringify(await M.must(P + 'GetOpenScene', { campaignId: id })).match(/"faces":\[\d+\]/g); note(`the master reads these rolls of the scene: ${rolls}`);
+const [m, p1] = await Promise.all([open(M, { url }), open(P1, { phone: true, url })]); await m.waitForTimeout(1200);
+console.log('[M]', (await read(m, 2600)).slice(200)); await shot(m, 'scene-opened-again-m', { keep: true }); console.log('[P1]', (await read(p1, 900)).slice(60));
+await m.getByText('Teste em grupo', { exact: true }).first().click(); await m.waitForTimeout(600); console.log('[M asks: form]', await m.getByRole('dialog').innerText().then((t) => t.replace(/\s+/g, ' ').slice(0, 900)).catch(() => read(m, 1500))); await shot(m, 'ask-form');
+await m.keyboard.press('Escape'); await m.getByText('Teste de um NPC', { exact: true }).first().click(); await m.waitForTimeout(600); console.log('[M NPC check form]', await m.getByRole('dialog').innerText().then((t) => t.replace(/\s+/g, ' ').slice(0, 900)).catch(() => 'no dialog'));
+await m.keyboard.press('Escape'); await M.must(K + 'RequestGroupCheck', g({ skillKey: 'skill:perception', dc: 12, group: true })); await P1.must(K + 'RollGroupCheck', g({ groupCheckId: (await M.must(K + 'GetGroupCheck', { campaignId: id })).groupCheck.id, roll: { rollInApp: true } }));
+await m.getByRole('button', { name: /Fechar cena/ }).click(); await m.waitForTimeout(500); console.log('[close asks]', await m.getByRole('dialog').or(m.getByRole('alertdialog')).innerText().then((t) => t.replace(/\s+/g, ' ')).catch(() => 'nothing')); const c = m.getByRole('button', { name: /^(close )?\s*(Fechar|Confirmar|Fechar a cena)/ }); if (await m.getByText(/Tentar assim|Cancelar/).count()) await c.last().click(); await m.waitForTimeout(1200);
+console.log('[M after closing, the check still open]', (await read(m, 1500)).slice(200)); await shot(m, 'closed-scene-open-check', { keep: true }); console.log('open check still there:', !!(await M.must(K + 'GetGroupCheck', { campaignId: id })).groupCheck);
+await close();
