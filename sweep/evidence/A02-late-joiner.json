@@ -1,0 +1,807 @@
+[
+ {
+  "who": "M",
+  "method": "ListCharacters",
+  "body": {
+   "campaignId": "31217546-cec1-47cf-80c5-370f84020f54"
+  },
+  "status": 200,
+  "answer": {
+   "characters": [
+    {
+     "id": "edcf9916-2d58-476a-892f-46599d5bdf83",
+     "kind": "CHARACTER_KIND_PLAYER",
+     "state": "CHARACTER_STATE_DEAD",
+     "name": "Meia-Luz",
+     "playerUserId": "dd59e1b1-0eab-4612-b1fe-5f0ef58d43c4",
+     "classSummary": "Bruxo 3",
+     "raceNamePt": "Meio-elfo",
+     "createdAt": "2026-12-23T02:21:53.260065Z"
+    },
+    {
+     "id": "fee3560b-7b1f-4991-a221-4b1f54904e27",
+     "kind": "CHARACTER_KIND_PLAYER",
+     "state": "CHARACTER_STATE_LOCKED",
+     "name": "Nanquim",
+     "playerUserId": "8e91cb8b-b1c9-4629-bb67-2c17e101b9ac",
+     "classSummary": "Mago 4",
+     "raceNamePt": "Alto Elfo",
+     "createdAt": "2026-12-23T02:21:53.303269Z",
+     "pendingChoiceCount": 0
+    },
+    {
+     "id": "b6a1b6ce-3a04-4057-8713-79fa3844407b",
+     "kind": "CHARACTER_KIND_PLAYER",
+     "state": "CHARACTER_STATE_DRAFT",
+     "name": "Tocha",
+     "playerUserId": "dd59e1b1-0eab-4612-b1fe-5f0ef58d43c4",
+     "classSummary": "Bruxo 4",
+     "raceNamePt": "Tiefling",
+     "createdAt": "2026-12-23T02:21:54.162133Z",
+     "pendingChoiceCount": 0
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "AddCombatants",
+  "body": {
+   "campaignId": "31217546-cec1-47cf-80c5-370f84020f54",
+   "encounterId": "2a4de1b9-9c82-480b-ab7b-3624613e65f6",
+   "idempotencyKey": "236cb2fd-b49b-4b83-a6cf-f409979e3e4c",
+   "participants": [
+    {
+     "characterId": "b6a1b6ce-3a04-4057-8713-79fa3844407b",
+     "count": 1
+    }
+   ]
+  },
+  "status": 400,
+  "answer": {
+   "error": "invalid_argument",
+   "message": "a player's character joins only before the combat begins, and once",
+   "details": []
+  }
+ },
+ {
+  "who": "M",
+  "method": "EndEncounter",
+  "body": {
+   "campaignId": "31217546-cec1-47cf-80c5-370f84020f54",
+   "encounterId": "2a4de1b9-9c82-480b-ab7b-3624613e65f6",
+   "idempotencyKey": "e0d0c691-87b1-4767-b222-06ebb703d797"
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "2a4de1b9-9c82-480b-ab7b-3624613e65f6",
+    "name": "Briga",
+    "status": "ENCOUNTER_STATUS_ENDED",
+    "round": 1,
+    "combatants": [
+     {
+      "id": "3b709692-3aa5-48d3-abaa-076c2a3f7fae",
+      "label": "Meia-Luz",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "edcf9916-2d58-476a-892f-46599d5bdf83",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "dd0988ca-85ca-4b01-ad17-d723030c9198",
+      "label": "Nanquim",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "fee3560b-7b1f-4991-a221-4b1f54904e27",
+      "initiative": 19,
+      "initiativeBonus": 3,
+      "initiativeFace": 16,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 26,
+      "hitPointsMax": 26,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "3751bbed-f15f-4dda-8fa0-a2c05d693144",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "329c47df-07da-4080-9651-48d9f4194fa0",
+      "initiative": 14,
+      "initiativeBonus": 2,
+      "initiativeFace": 12,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     }
+    ],
+    "revision": 6,
+    "startedAt": "2026-12-23T02:21:53.918851Z",
+    "endedAt": "2026-12-23T02:22:03.646889Z",
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "StartEncounter",
+  "body": {
+   "campaignId": "31217546-cec1-47cf-80c5-370f84020f54",
+   "idempotencyKey": "0995fcc2-d174-432a-96e3-515cb6d77dba",
+   "name": "Briga",
+   "participants": [],
+   "mode": "ENCOUNTER_MODE_THEATRE",
+   "monsters": [
+    {
+     "creatureKey": "monster:goblin",
+     "count": 1
+    }
+   ],
+   "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE",
+   "monstersHidden": false
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "f33dc3c5-742d-4efd-b909-7d7d4e658966",
+    "name": "Briga",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "combatants": [
+     {
+      "id": "f31ce2de-f110-43ca-b3b6-b7e2e4b478be",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "329c47df-07da-4080-9651-48d9f4194fa0",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "0e4876c8-c3de-457d-aa66-8d5b7183437b",
+      "label": "Nanquim",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "fee3560b-7b1f-4991-a221-4b1f54904e27",
+      "initiativeBonus": 3,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 26,
+      "hitPointsMax": 26,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "efb95152-5543-42b9-a962-7f2a06a99c16",
+      "label": "Tocha",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "b6a1b6ce-3a04-4057-8713-79fa3844407b",
+      "initiativeBonus": 2,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 1,
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "SubmitInitiative",
+  "body": {
+   "campaignId": "31217546-cec1-47cf-80c5-370f84020f54",
+   "encounterId": "f33dc3c5-742d-4efd-b909-7d7d4e658966",
+   "combatantId": "efb95152-5543-42b9-a962-7f2a06a99c16",
+   "idempotencyKey": "2de2ac1b-6309-4177-bbef-9c7660241567",
+   "d20Face": 20
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "f33dc3c5-742d-4efd-b909-7d7d4e658966",
+    "name": "Briga",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "combatants": [
+     {
+      "id": "efb95152-5543-42b9-a962-7f2a06a99c16",
+      "label": "Tocha",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "b6a1b6ce-3a04-4057-8713-79fa3844407b",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "f31ce2de-f110-43ca-b3b6-b7e2e4b478be",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "329c47df-07da-4080-9651-48d9f4194fa0",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "0e4876c8-c3de-457d-aa66-8d5b7183437b",
+      "label": "Nanquim",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "fee3560b-7b1f-4991-a221-4b1f54904e27",
+      "initiativeBonus": 3,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 26,
+      "hitPointsMax": 26,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 2,
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "SubmitInitiative",
+  "body": {
+   "campaignId": "31217546-cec1-47cf-80c5-370f84020f54",
+   "encounterId": "f33dc3c5-742d-4efd-b909-7d7d4e658966",
+   "combatantId": "0e4876c8-c3de-457d-aa66-8d5b7183437b",
+   "idempotencyKey": "4706396b-98ad-4923-b90f-222d3a5fdfc7",
+   "d20Face": 16
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "f33dc3c5-742d-4efd-b909-7d7d4e658966",
+    "name": "Briga",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "combatants": [
+     {
+      "id": "efb95152-5543-42b9-a962-7f2a06a99c16",
+      "label": "Tocha",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "b6a1b6ce-3a04-4057-8713-79fa3844407b",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "0e4876c8-c3de-457d-aa66-8d5b7183437b",
+      "label": "Nanquim",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "fee3560b-7b1f-4991-a221-4b1f54904e27",
+      "initiative": 19,
+      "initiativeBonus": 3,
+      "initiativeFace": 16,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 26,
+      "hitPointsMax": 26,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "f31ce2de-f110-43ca-b3b6-b7e2e4b478be",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "329c47df-07da-4080-9651-48d9f4194fa0",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     }
+    ],
+    "revision": 3,
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "SubmitInitiative",
+  "body": {
+   "campaignId": "31217546-cec1-47cf-80c5-370f84020f54",
+   "encounterId": "f33dc3c5-742d-4efd-b909-7d7d4e658966",
+   "combatantId": "f31ce2de-f110-43ca-b3b6-b7e2e4b478be",
+   "idempotencyKey": "be02d93a-64ef-455b-8501-3baeb6f2f6ec",
+   "d20Face": 12
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "f33dc3c5-742d-4efd-b909-7d7d4e658966",
+    "name": "Briga",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "combatants": [
+     {
+      "id": "efb95152-5543-42b9-a962-7f2a06a99c16",
+      "label": "Tocha",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "b6a1b6ce-3a04-4057-8713-79fa3844407b",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "0e4876c8-c3de-457d-aa66-8d5b7183437b",
+      "label": "Nanquim",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "fee3560b-7b1f-4991-a221-4b1f54904e27",
+      "initiative": 19,
+      "initiativeBonus": 3,
+      "initiativeFace": 16,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 26,
+      "hitPointsMax": 26,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "f31ce2de-f110-43ca-b3b6-b7e2e4b478be",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "329c47df-07da-4080-9651-48d9f4194fa0",
+      "initiative": 14,
+      "initiativeBonus": 2,
+      "initiativeFace": 12,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     }
+    ],
+    "revision": 4,
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "GetEncounter",
+  "body": {
+   "campaignId": "31217546-cec1-47cf-80c5-370f84020f54"
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "f33dc3c5-742d-4efd-b909-7d7d4e658966",
+    "name": "Briga",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "combatants": [
+     {
+      "id": "efb95152-5543-42b9-a962-7f2a06a99c16",
+      "label": "Tocha",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "b6a1b6ce-3a04-4057-8713-79fa3844407b",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "0e4876c8-c3de-457d-aa66-8d5b7183437b",
+      "label": "Nanquim",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "fee3560b-7b1f-4991-a221-4b1f54904e27",
+      "initiative": 19,
+      "initiativeBonus": 3,
+      "initiativeFace": 16,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 26,
+      "hitPointsMax": 26,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "f31ce2de-f110-43ca-b3b6-b7e2e4b478be",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "329c47df-07da-4080-9651-48d9f4194fa0",
+      "initiative": 14,
+      "initiativeBonus": 2,
+      "initiativeFace": 12,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     }
+    ],
+    "revision": 4,
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "BeginCombat",
+  "body": {
+   "campaignId": "31217546-cec1-47cf-80c5-370f84020f54",
+   "encounterId": "f33dc3c5-742d-4efd-b909-7d7d4e658966",
+   "idempotencyKey": "16ffd257-ed40-4f1c-9321-21185a0a29ce"
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "f33dc3c5-742d-4efd-b909-7d7d4e658966",
+    "name": "Briga",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 1,
+    "currentCombatantId": "efb95152-5543-42b9-a962-7f2a06a99c16",
+    "combatants": [
+     {
+      "id": "efb95152-5543-42b9-a962-7f2a06a99c16",
+      "label": "Tocha",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "b6a1b6ce-3a04-4057-8713-79fa3844407b",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "0e4876c8-c3de-457d-aa66-8d5b7183437b",
+      "label": "Nanquim",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "fee3560b-7b1f-4991-a221-4b1f54904e27",
+      "initiative": 19,
+      "initiativeBonus": 3,
+      "initiativeFace": 16,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 26,
+      "hitPointsMax": 26,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "f31ce2de-f110-43ca-b3b6-b7e2e4b478be",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "329c47df-07da-4080-9651-48d9f4194fa0",
+      "initiative": 14,
+      "initiativeBonus": 2,
+      "initiativeFace": 12,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     }
+    ],
+    "revision": 5,
+    "startedAt": "2026-12-23T02:22:04.172509Z",
+    "turnGroupIds": [
+     "efb95152-5543-42b9-a962-7f2a06a99c16"
+    ],
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "EndTurn",
+  "body": {
+   "campaignId": "31217546-cec1-47cf-80c5-370f84020f54",
+   "encounterId": "f33dc3c5-742d-4efd-b909-7d7d4e658966",
+   "idempotencyKey": "22db1be4-bb4f-4e97-948c-f454e5c6af0c",
+   "expectedCombatantId": "efb95152-5543-42b9-a962-7f2a06a99c16",
+   "expectedRound": 1,
+   "discardPendingDamage": true
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "f33dc3c5-742d-4efd-b909-7d7d4e658966",
+    "name": "Briga",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 1,
+    "currentCombatantId": "0e4876c8-c3de-457d-aa66-8d5b7183437b",
+    "combatants": [
+     {
+      "id": "efb95152-5543-42b9-a962-7f2a06a99c16",
+      "label": "Tocha",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "b6a1b6ce-3a04-4057-8713-79fa3844407b",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "0e4876c8-c3de-457d-aa66-8d5b7183437b",
+      "label": "Nanquim",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "fee3560b-7b1f-4991-a221-4b1f54904e27",
+      "initiative": 19,
+      "initiativeBonus": 3,
+      "initiativeFace": 16,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 26,
+      "hitPointsMax": 26,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "f31ce2de-f110-43ca-b3b6-b7e2e4b478be",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "329c47df-07da-4080-9651-48d9f4194fa0",
+      "initiative": 14,
+      "initiativeBonus": 2,
+      "initiativeFace": 12,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     }
+    ],
+    "revision": 6,
+    "startedAt": "2026-12-23T02:22:04.172509Z",
+    "turnGroupIds": [
+     "0e4876c8-c3de-457d-aa66-8d5b7183437b"
+    ],
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "O",
+  "method": "CastSpell",
+  "body": {
+   "campaignId": "31217546-cec1-47cf-80c5-370f84020f54",
+   "encounterId": "f33dc3c5-742d-4efd-b909-7d7d4e658966",
+   "idempotencyKey": "b178b66c-a7af-4e1b-8fc5-b6c93c2ea9f6",
+   "casterId": "0e4876c8-c3de-457d-aa66-8d5b7183437b",
+   "spellKey": "spell:burning-hands",
+   "slot": {
+    "level": 1
+   },
+   "targets": [
+    {
+     "combatantId": "efb95152-5543-42b9-a962-7f2a06a99c16"
+    },
+    {
+     "combatantId": "f31ce2de-f110-43ca-b3b6-b7e2e4b478be"
+    }
+   ],
+   "rollInApp": true
+  },
+  "status": 400,
+  "answer": {
+   "error": "invalid_argument",
+   "message": "spell_key is not one of the caster's spells",
+   "details": []
+  }
+ }
+]

@@ -1,0 +1,677 @@
+[
+ {
+  "who": "O",
+  "method": "CastSpell",
+  "body": {
+   "campaignId": "31217546-cec1-47cf-80c5-370f84020f54",
+   "encounterId": "f33dc3c5-742d-4efd-b909-7d7d4e658966",
+   "idempotencyKey": "a5b2f02a-ce29-4c41-b97a-248872b3d8e5",
+   "casterId": "0e4876c8-c3de-457d-aa66-8d5b7183437b",
+   "spellKey": "spell:fire-bolt",
+   "targets": [
+    {
+     "combatantId": "efb95152-5543-42b9-a962-7f2a06a99c16"
+    }
+   ],
+   "d20Face": 18
+  },
+  "status": 400,
+  "answer": {
+   "error": "invalid_argument",
+   "message": "this cantrip is an attack roll: use RollAttack",
+   "details": []
+  }
+ },
+ {
+  "who": "O",
+  "method": "GetTurnOptions",
+  "body": {
+   "campaignId": "31217546-cec1-47cf-80c5-370f84020f54",
+   "encounterId": "f33dc3c5-742d-4efd-b909-7d7d4e658966",
+   "idempotencyKey": "fa971455-adb0-4b43-bce8-b99e2c369a42",
+   "combatantId": "0e4876c8-c3de-457d-aa66-8d5b7183437b"
+  },
+  "status": 200,
+  "answer": {
+   "options": {
+    "economy": {
+     "action": {
+      "available": true
+     },
+     "bonusAction": {
+      "available": true
+     },
+     "reaction": {
+      "available": true
+     },
+     "movement": {
+      "speedFt": 30,
+      "leftFt": 30,
+      "speedDft": 300,
+      "leftDft": 300
+     },
+     "attacksPerAction": 1,
+     "attacksLeft": 1
+    },
+    "attacks": [
+     {
+      "attack": {
+       "key": "equipment:dagger",
+       "name": "Dagger",
+       "namePt": "Adaga",
+       "attackBonus": 5,
+       "damage": "1d4+3",
+       "damageTypePt": "perfurante",
+       "kind": "ATTACK_KIND_WEAPON",
+       "rangeFt": 20,
+       "longRangeFt": 60,
+       "damageDice": {
+        "count": 1,
+        "sides": 4,
+        "bonus": 3
+       },
+       "damageTypeKey": "damage-type:piercing",
+       "melee": true,
+       "thrown": true
+      },
+      "enabled": true
+     },
+     {
+      "attack": {
+       "key": "spell:fire-bolt",
+       "name": "Fire Bolt",
+       "namePt": "Raio de Fogo",
+       "attackBonus": 5,
+       "damage": "1d10",
+       "damageTypePt": "fogo",
+       "kind": "ATTACK_KIND_SPELL",
+       "rangeFt": 120,
+       "damageDice": {
+        "count": 1,
+        "sides": 10
+       },
+       "damageTypeKey": "damage-type:fire",
+       "beams": 1,
+       "spellDice": "1d10",
+       "magical": true
+      },
+      "enabled": true
+     },
+     {
+      "attack": {
+       "key": "spell:ray-of-frost",
+       "name": "Ray of Frost",
+       "namePt": "Raio de Gelo",
+       "attackBonus": 5,
+       "damage": "1d8",
+       "damageTypePt": "frio",
+       "kind": "ATTACK_KIND_SPELL",
+       "rangeFt": 60,
+       "damageDice": {
+        "count": 1,
+        "sides": 8
+       },
+       "damageTypeKey": "damage-type:cold",
+       "beams": 1,
+       "spellDice": "1d8",
+       "magical": true
+      },
+      "enabled": true
+     },
+     {
+      "attack": {
+       "key": "attack:unarmed-strike",
+       "name": "Unarmed Strike",
+       "namePt": "Golpe desarmado",
+       "attackBonus": 1,
+       "damage": "0",
+       "damageTypePt": "concussão",
+       "kind": "ATTACK_KIND_WEAPON",
+       "rangeFt": 5,
+       "damageTypeKey": "damage-type:bludgeoning",
+       "melee": true
+      },
+      "enabled": true
+     }
+    ],
+    "spells": [
+     {
+      "spell": {
+       "key": "spell:true-strike",
+       "name": "True Strike",
+       "namePt": "Ataque Certeiro",
+       "schoolKey": "school:divination",
+       "schoolNamePt": "Adivinhação",
+       "classKeys": [
+        "class:bard",
+        "class:sorcerer",
+        "class:warlock",
+        "class:wizard"
+       ],
+       "concentration": true
+      },
+      "economy": "ACTION_ECONOMY_ACTION",
+      "enabled": true
+     },
+     {
+      "spell": {
+       "key": "spell:light",
+       "name": "Light",
+       "namePt": "Luz",
+       "schoolKey": "school:evocation",
+       "schoolNamePt": "Evocação",
+       "classKeys": [
+        "class:bard",
+        "class:cleric",
+        "class:sorcerer",
+        "class:wizard"
+       ]
+      },
+      "economy": "ACTION_ECONOMY_ACTION",
+      "enabled": true,
+      "sculptSpells": true
+     },
+     {
+      "spell": {
+       "key": "spell:mage-hand",
+       "name": "Mage Hand",
+       "namePt": "Mãos Mágicas",
+       "schoolKey": "school:conjuration",
+       "schoolNamePt": "Conjuração",
+       "classKeys": [
+        "class:bard",
+        "class:sorcerer",
+        "class:warlock",
+        "class:wizard"
+       ]
+      },
+      "economy": "ACTION_ECONOMY_ACTION",
+      "enabled": true
+     },
+     {
+      "spell": {
+       "key": "spell:mage-armor",
+       "name": "Mage Armor",
+       "namePt": "Armadura Arcana",
+       "level": 1,
+       "schoolKey": "school:abjuration",
+       "schoolNamePt": "Abjuração",
+       "classKeys": [
+        "class:sorcerer",
+        "class:wizard"
+       ]
+      },
+      "economy": "ACTION_ECONOMY_ACTION",
+      "enabled": true,
+      "slots": [
+       {
+        "level": 1,
+        "free": 4,
+        "total": 4
+       },
+       {
+        "level": 2,
+        "free": 3,
+        "total": 3
+       }
+      ]
+     },
+     {
+      "spell": {
+       "key": "spell:magic-missile",
+       "name": "Magic Missile",
+       "namePt": "Mísseis Mágicos",
+       "level": 1,
+       "schoolKey": "school:evocation",
+       "schoolNamePt": "Evocação",
+       "classKeys": [
+        "class:sorcerer",
+        "class:wizard"
+       ]
+      },
+      "economy": "ACTION_ECONOMY_ACTION",
+      "enabled": true,
+      "slots": [
+       {
+        "level": 1,
+        "free": 4,
+        "total": 4
+       },
+       {
+        "level": 2,
+        "free": 3,
+        "total": 3
+       }
+      ],
+      "sculptSpells": true
+     },
+     {
+      "spell": {
+       "key": "spell:sleep",
+       "name": "Sleep",
+       "namePt": "Sono",
+       "level": 1,
+       "schoolKey": "school:enchantment",
+       "schoolNamePt": "Encantamento",
+       "classKeys": [
+        "class:bard",
+        "class:sorcerer",
+        "class:wizard"
+       ]
+      },
+      "economy": "ACTION_ECONOMY_ACTION",
+      "enabled": true,
+      "slots": [
+       {
+        "level": 1,
+        "free": 4,
+        "total": 4
+       },
+       {
+        "level": 2,
+        "free": 3,
+        "total": 3
+       }
+      ]
+     },
+     {
+      "spell": {
+       "key": "spell:shield",
+       "name": "Shield",
+       "namePt": "Escudo Arcano",
+       "level": 1,
+       "schoolKey": "school:abjuration",
+       "schoolNamePt": "Abjuração",
+       "classKeys": [
+        "class:sorcerer",
+        "class:wizard"
+       ],
+       "reaction": true
+      },
+      "economy": "ACTION_ECONOMY_REACTION",
+      "reason": {
+       "code": "DISABLED_REASON_CODE_REACTION_ONLY_WHEN_HIT"
+      },
+      "slots": [
+       {
+        "level": 1,
+        "free": 4,
+        "total": 4
+       },
+       {
+        "level": 2,
+        "free": 3,
+        "total": 3
+       }
+      ]
+     }
+    ],
+    "standardActions": [
+     {
+      "action": {
+       "key": "standard:attack",
+       "namePt": "Atacar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "enabled": true
+     },
+     {
+      "action": {
+       "key": "standard:cast-a-spell",
+       "namePt": "Conjurar uma magia",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "enabled": true
+     },
+     {
+      "action": {
+       "key": "standard:dash",
+       "namePt": "Disparada",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "enabled": true
+     },
+     {
+      "action": {
+       "key": "standard:disengage",
+       "namePt": "Desengajar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "enabled": true
+     },
+     {
+      "action": {
+       "key": "standard:dodge",
+       "namePt": "Esquivar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "enabled": true
+     },
+     {
+      "action": {
+       "key": "standard:help",
+       "namePt": "Ajudar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "enabled": true
+     },
+     {
+      "action": {
+       "key": "standard:hide",
+       "namePt": "Esconder",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "enabled": true
+     },
+     {
+      "action": {
+       "key": "standard:ready",
+       "namePt": "Preparar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "enabled": true,
+      "viaReadyAction": true
+     },
+     {
+      "action": {
+       "key": "standard:search",
+       "namePt": "Procurar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "enabled": true
+     },
+     {
+      "action": {
+       "key": "standard:use-an-object",
+       "namePt": "Usar um objeto",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "enabled": true
+     }
+    ],
+    "jumps": {
+     "longRunningDft": 80,
+     "longStandingDft": 40,
+     "highRunningDft": 20,
+     "highStandingDft": 10
+    }
+   },
+   "yourTurn": true,
+   "attackTargets": [
+    {
+     "attackKey": "equipment:dagger",
+     "targets": [
+      {
+       "combatantId": "efb95152-5543-42b9-a962-7f2a06a99c16",
+       "label": "Tocha",
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      },
+      {
+       "combatantId": "f31ce2de-f110-43ca-b3b6-b7e2e4b478be",
+       "label": "Goblin",
+       "state": "COMBATANT_STATE_UNHURT",
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      }
+     ]
+    },
+    {
+     "attackKey": "spell:fire-bolt",
+     "targets": [
+      {
+       "combatantId": "efb95152-5543-42b9-a962-7f2a06a99c16",
+       "label": "Tocha",
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      },
+      {
+       "combatantId": "0e4876c8-c3de-457d-aa66-8d5b7183437b",
+       "label": "Nanquim",
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      },
+      {
+       "combatantId": "f31ce2de-f110-43ca-b3b6-b7e2e4b478be",
+       "label": "Goblin",
+       "state": "COMBATANT_STATE_UNHURT",
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      }
+     ]
+    },
+    {
+     "attackKey": "spell:ray-of-frost",
+     "targets": [
+      {
+       "combatantId": "efb95152-5543-42b9-a962-7f2a06a99c16",
+       "label": "Tocha",
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      },
+      {
+       "combatantId": "0e4876c8-c3de-457d-aa66-8d5b7183437b",
+       "label": "Nanquim",
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      },
+      {
+       "combatantId": "f31ce2de-f110-43ca-b3b6-b7e2e4b478be",
+       "label": "Goblin",
+       "state": "COMBATANT_STATE_UNHURT",
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      }
+     ]
+    },
+    {
+     "attackKey": "attack:unarmed-strike",
+     "targets": [
+      {
+       "combatantId": "efb95152-5543-42b9-a962-7f2a06a99c16",
+       "label": "Tocha",
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      },
+      {
+       "combatantId": "f31ce2de-f110-43ca-b3b6-b7e2e4b478be",
+       "label": "Goblin",
+       "state": "COMBATANT_STATE_UNHURT",
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      }
+     ]
+    }
+   ],
+   "spellTargets": [
+    {
+     "spellKey": "spell:true-strike",
+     "targets": [
+      {
+       "combatantId": "efb95152-5543-42b9-a962-7f2a06a99c16",
+       "label": "Tocha",
+       "cover": "COVER_DEGREE_NONE"
+      },
+      {
+       "combatantId": "0e4876c8-c3de-457d-aa66-8d5b7183437b",
+       "label": "Nanquim",
+       "cover": "COVER_DEGREE_NONE"
+      },
+      {
+       "combatantId": "f31ce2de-f110-43ca-b3b6-b7e2e4b478be",
+       "label": "Goblin",
+       "state": "COMBATANT_STATE_UNHURT",
+       "cover": "COVER_DEGREE_NONE"
+      }
+     ],
+     "maxTargets": 1
+    },
+    {
+     "spellKey": "spell:light",
+     "targets": [
+      {
+       "combatantId": "0e4876c8-c3de-457d-aa66-8d5b7183437b",
+       "label": "Nanquim",
+       "cover": "COVER_DEGREE_NONE"
+      }
+     ]
+    },
+    {
+     "spellKey": "spell:mage-hand",
+     "targets": [
+      {
+       "combatantId": "0e4876c8-c3de-457d-aa66-8d5b7183437b",
+       "label": "Nanquim",
+       "cover": "COVER_DEGREE_NONE"
+      }
+     ]
+    },
+    {
+     "spellKey": "spell:mage-armor",
+     "targets": [
+      {
+       "combatantId": "efb95152-5543-42b9-a962-7f2a06a99c16",
+       "label": "Tocha",
+       "cover": "COVER_DEGREE_NONE"
+      },
+      {
+       "combatantId": "0e4876c8-c3de-457d-aa66-8d5b7183437b",
+       "label": "Nanquim",
+       "cover": "COVER_DEGREE_NONE"
+      },
+      {
+       "combatantId": "f31ce2de-f110-43ca-b3b6-b7e2e4b478be",
+       "label": "Goblin",
+       "state": "COMBATANT_STATE_UNHURT",
+       "cover": "COVER_DEGREE_NONE"
+      }
+     ],
+     "maxTargets": 1
+    },
+    {
+     "spellKey": "spell:magic-missile",
+     "targets": [
+      {
+       "combatantId": "efb95152-5543-42b9-a962-7f2a06a99c16",
+       "label": "Tocha",
+       "cover": "COVER_DEGREE_NONE"
+      },
+      {
+       "combatantId": "0e4876c8-c3de-457d-aa66-8d5b7183437b",
+       "label": "Nanquim",
+       "cover": "COVER_DEGREE_NONE"
+      },
+      {
+       "combatantId": "f31ce2de-f110-43ca-b3b6-b7e2e4b478be",
+       "label": "Goblin",
+       "state": "COMBATANT_STATE_UNHURT",
+       "cover": "COVER_DEGREE_NONE"
+      }
+     ],
+     "maxTargets": 3,
+     "extraTargetPerLevel": true,
+     "darts": [
+      {
+       "slotLevel": 1,
+       "darts": 3
+      },
+      {
+       "slotLevel": 2,
+       "darts": 4
+      }
+     ],
+     "targetsPerLevel": 1
+    },
+    {
+     "spellKey": "spell:sleep",
+     "targets": [
+      {
+       "combatantId": "efb95152-5543-42b9-a962-7f2a06a99c16",
+       "label": "Tocha",
+       "cover": "COVER_DEGREE_NONE"
+      },
+      {
+       "combatantId": "0e4876c8-c3de-457d-aa66-8d5b7183437b",
+       "label": "Nanquim",
+       "cover": "COVER_DEGREE_NONE"
+      },
+      {
+       "combatantId": "f31ce2de-f110-43ca-b3b6-b7e2e4b478be",
+       "label": "Goblin",
+       "state": "COMBATANT_STATE_UNHURT",
+       "cover": "COVER_DEGREE_NONE"
+      }
+     ]
+    }
+   ],
+   "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE",
+   "contestAttackOptions": [
+    {
+     "kind": "CONTEST_ATTACK_OPTION_KIND_GRAPPLE",
+     "replacesAttack": true,
+     "enabled": true,
+     "attacksLeft": 1,
+     "targets": [
+      {
+       "combatantId": "efb95152-5543-42b9-a962-7f2a06a99c16",
+       "size": "CREATURE_SIZE_MEDIUM",
+       "eligible": true
+      },
+      {
+       "combatantId": "f31ce2de-f110-43ca-b3b6-b7e2e4b478be",
+       "size": "CREATURE_SIZE_SMALL",
+       "eligible": true
+      }
+     ],
+     "rollOption": {
+      "modifier": -1,
+      "known": true,
+      "mode": "ROLL_MODE_KIND_NORMAL"
+     }
+    },
+    {
+     "kind": "CONTEST_ATTACK_OPTION_KIND_SHOVE",
+     "replacesAttack": true,
+     "enabled": true,
+     "attacksLeft": 1,
+     "targets": [
+      {
+       "combatantId": "efb95152-5543-42b9-a962-7f2a06a99c16",
+       "size": "CREATURE_SIZE_MEDIUM",
+       "eligible": true
+      },
+      {
+       "combatantId": "f31ce2de-f110-43ca-b3b6-b7e2e4b478be",
+       "size": "CREATURE_SIZE_SMALL",
+       "eligible": true
+      }
+     ],
+     "rollOption": {
+      "modifier": -1,
+      "known": true,
+      "mode": "ROLL_MODE_KIND_NORMAL"
+     }
+    }
+   ],
+   "contestState": {
+    "hideActions": [
+     {
+      "key": "standard:hide",
+      "economy": "ACTION_ECONOMY_ACTION",
+      "enabled": true
+     }
+    ],
+    "helpAction": {
+     "key": "standard:help",
+     "economy": "ACTION_ECONOMY_ACTION",
+     "enabled": true
+    },
+    "hideOption": {
+     "modifier": 3,
+     "known": true,
+     "mode": "ROLL_MODE_KIND_NORMAL"
+    }
+   }
+  }
+ }
+]

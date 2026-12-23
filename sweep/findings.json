@@ -1,0 +1,188 @@
+[
+ {
+  "id": "s4-A02-1",
+  "area": "A02",
+  "situation": 8,
+  "title": "After a long rest the druid and the wizard cannot change their prepared spells: only the master can",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "Campaign with an open session; the druid 5 is of a player",
+   "The master gives the table a long rest",
+   "The player opens the sheet: it is locked",
+   "UpdateCharacter as the player with another preparedSpellKeys list"
+  ],
+  "got": "The sheet says \"Ficha travada desde 23/12/2026, quando a sessão começou\" and the call is refused (sheet locked).",
+  "should": "The player picks the new list of prepared spells when the long rest ends.",
+  "source": "SRD 5.1, Druid and Wizard, Preparing and Casting Spells: \"You can change your list of prepared spells when you finish a long rest.\" rules.md RN-01 lists the exceptions of the lock and this one is not there.",
+  "evidence": "sweep/evidence/A02-session.json, sweep/evidence/A02-druid-locked-390.png",
+  "by_hand": "The master opens the sheet, \"Editar ficha\", step \"Magias\", ticks the spells the player dictates, \"Salvar ficha\": about 4 taps plus one per spell, per caster, per long rest.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A02-2",
+  "area": "A02",
+  "situation": 15,
+  "title": "No screen has a field for coins: the sheet always says \"Sem moedas\"",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "Create a character on a phone, step \"Equipamento\"",
+   "Edit the sheet as the player before the session, same step",
+   "Edit the sheet as the master, same step"
+  ],
+  "got": "None of the three shows a field for coins; the sheet reads \"Sem moedas\". The API takes and returns coins.",
+  "should": "The gold a character starts with, finds or spends can be written.",
+  "source": "stories.md MR-004: the equipment step names the coins (\"then the coins\").",
+  "evidence": "sweep/evidence/A02-create-equip-390.png, sweep/evidence/A02-master-edit-equip-1280.png",
+  "by_hand": "Write \"PO\" with a quantity as an equipment line in the edit form (about 5 taps); after the lock only the master can.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A02-3",
+  "area": "A02",
+  "situation": 15,
+  "title": "Once the first session starts, a player cannot note gold or an item on their own sheet",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "Session open; the player sends a sheet with one more equipment line, then with coins"
+  ],
+  "got": "Both refused: the sheet is locked. The page has no way to note either.",
+  "should": "A player who buys a rope or gets 20 gp notes it, or asks for it in the app.",
+  "source": "How a table plays. RN-01 decided the lock, so this is \"decided, and it hurts\": the master types the belongings of five people.",
+  "evidence": "sweep/evidence/A02-session.json",
+  "by_hand": "The master edits the sheet: about 6 taps for each item and person.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A02-4",
+  "area": "A02",
+  "situation": 10,
+  "title": "An attuned amulet of health changes nothing and does not say so: Constitution stays 16",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "The master gives a druid with Constitution 16 the amulet of health and attunes it",
+   "Read the sheet as master and player",
+   "Same with goggles of night on a dwarf"
+  ],
+  "got": "Constitution 16 and 48 hit points as before. The item reads only \"Sintonizado\", with no word that the table must apply it. The goggles leave darkvision at 18 m.",
+  "should": "Constitution 19 and the hit points that follow, or a notice that the app does not apply this item.",
+  "source": "SRD 5.1, Amulet of Health: \"Your Constitution score is 19 while you wear this amulet.\"; Goggles of Night: \"If you already have darkvision, wearing the goggles increases its range by 60 feet.\"",
+  "evidence": "sweep/evidence/A02-amulet-of-health.json, sweep/evidence/A02-master-sheet-1280.png",
+  "by_hand": "The master edits the sheet and types +3 in \"Bônus manuais\" (about 6 taps), and takes it away when the item comes off.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A02-5",
+  "area": "A02",
+  "situation": 1,
+  "title": "Creating a character at level 4 or 5 never asks for the level 4 ability improvement",
+  "kind": "confusing",
+  "often": "rare",
+  "steps": [
+   "Create a druid 5 on a phone",
+   "Look at the step \"Habilidades\" and at the list of what is missing",
+   "Save"
+  ],
+  "got": "The list of missing choices does not name it. The only trace is a closed section \"Bônus manuais: Incremento no Valor de Habilidade, item mágico. Nenhum em uso.\" The character is created with no notice.",
+  "should": "The step says that the class gave an improvement at level 4 and that it is not used yet.",
+  "source": "SRD 5.1, Druid, Ability Score Improvement: \"When you reach 4th level [...] you can increase one ability score of your choice by 2\". RN-33: a character is not created with a choice open.",
+  "evidence": "sweep/evidence/A02-create-abilities-390.png, sweep/evidence/A02-created-390.png",
+  "by_hand": "Open \"Bônus manuais\" and type +2 (4 taps), for who knows it.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A02-6",
+  "area": "A02",
+  "situation": 5,
+  "title": "Reloading the page while creating a character loses everything typed",
+  "kind": "stuck",
+  "often": "now and then",
+  "steps": [
+   "On a phone, fill the first steps of the creation",
+   "Reload the page (or let the phone drop the tab)"
+  ],
+  "got": "An empty form, with no warning before and nothing kept. A sheet with choices missing cannot be saved half way by a player (RN-33).",
+  "should": "What was typed is still there, or the page warns.",
+  "source": "Neither the rules nor the SRD speak: nothing is lost.",
+  "evidence": "sweep/evidence/A02-create-after-reload-390.png",
+  "by_hand": "none: type it again",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A02-7",
+  "area": "A02",
+  "situation": 8,
+  "title": "The druid reads \"8 magias preparadas. 8 preparadas.\" with four spells still to pick",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "Druid 5 of a circle with circle spells, 4 spells of their own prepared",
+   "Open the sheet, section of the spells"
+  ],
+  "got": "\"Até 3 truques e 8 magias preparadas. 8 preparadas.\" The 4 circle spells are in the count of what is prepared but not of the limit, so the druid looks full.",
+  "should": "4 of 8, plus 4 of the circle.",
+  "source": "SRD 5.1, Circle Spells: \"the spell doesn't count against the number of spells you can prepare each day.\"",
+  "evidence": "sweep/evidence/A02-druid-locked-390.png, sweep/evidence/A02-created-390.png",
+  "by_hand": "none: count the list by hand",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A02-8",
+  "area": "A02",
+  "situation": 3,
+  "title": "The server takes a player's sheet with Strength 19 before bonuses when no ability method is sent",
+  "kind": "false",
+  "often": "rare",
+  "steps": [
+   "CreateCharacter as a player with base Strength 19 and no ability method",
+   "UpdateCharacter to 19 on an unlocked sheet"
+  ],
+  "got": "Both accepted, with no notice. The screen always sends a method, so only a direct call gets there.",
+  "should": "Refused: no method gives 19.",
+  "source": "stories.md MR-025: \"the server accepts only those methods\"; rules.md RN-24.",
+  "evidence": "sweep/evidence/A02-session.json, sweep/evidence/A02-edits.json",
+  "by_hand": "The master sees the score on the sheet and edits it.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A02-9",
+  "area": "A02",
+  "situation": 20,
+  "title": "A character made to replace a dead one cannot join the fight that is running",
+  "kind": "by-hand",
+  "often": "rare",
+  "steps": [
+   "Fight running, the warlock is marked dead",
+   "The player creates another character in the same session (allowed)",
+   "The master adds it to the fight"
+  ],
+  "got": "Refused: \"a player's character joins only before the combat begins, and once\". The player watches until the fight ends.",
+  "should": "The new character, or a player who arrives late, enters at the next round.",
+  "source": "How a table plays: a late player or a new character walks in during the fight. No sentence of the rules forbids it.",
+  "evidence": "sweep/evidence/A02-late-joiner.json",
+  "by_hand": "End the fight and start another with everybody: hit points, conditions and initiative of the monsters are typed again.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A02-10",
+  "area": "A02",
+  "situation": 14,
+  "title": "A sheet that is open does not follow the master's edit until the page gets the focus again",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "The player has the sheet open on a phone",
+   "The master raises Constitution, 31 to 35 hit points",
+   "Wait 36 seconds without touching the phone"
+  ],
+  "got": "The sheet still reads 31; it reads 35 after leaving the tab and coming back.",
+  "should": "Every page ends the same without a touch.",
+  "source": "Neither speaks: everyone's page ends the same.",
+  "evidence": "sweep/evidence/A02-open-sheet.json, sweep/evidence/A02-open-sheet-stale-390.png",
+  "by_hand": "Leave the page and come back, or reload.",
+  "sure": "yes"
+ }
+]
