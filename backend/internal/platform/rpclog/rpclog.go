@@ -7,6 +7,8 @@
 // interceptor or handler made it, and the user and campaign that the inner
 // interceptors recorded on the request's log fields (platform/logging).
 //
+// A call that was refused or failed also records its code and reason for the `http request` line.
+//
 // It logs ids and codes, never messages: no request or response body, no
 // header. See docs/architecture/logs.md#logs.
 package rpclog
@@ -71,6 +73,7 @@ func (i *interceptor) WrapUnary(next connect.UnaryFunc) connect.UnaryFunc {
 			return next(ctx, req)
 		}
 		start := time.Now()
+		logging.MarkUnary(ctx)
 		noteCampaign(ctx, req.Any())
 		res, err := next(ctx, req)
 		err = i.finish(ctx, req.Spec().Procedure, false, start, err)
@@ -88,6 +91,7 @@ func (i *interceptor) WrapStreamingHandler(next connect.StreamingHandlerFunc) co
 	return func(ctx context.Context, conn connect.StreamingHandlerConn) error {
 		start := time.Now()
 		procedure := conn.Spec().Procedure
+		logging.MarkStream(ctx)
 		wrapped := &streamConn{StreamingHandlerConn: conn, onFirstMessage: func(msg any) {
 			noteCampaign(ctx, msg)
 			i.logger.LogAttrs(ctx, slog.LevelDebug, "stream opened", slog.String("procedure", procedure))
@@ -213,11 +217,14 @@ func (i *interceptor) finish(ctx context.Context, procedure string, stream bool,
 		slog.Bool("stream", stream),
 		slog.String("error", errorText(err)),
 	}
+	var reason string
 	if connectErr != nil {
-		if reason := reasonOf(connectErr); reason != "" {
-			attrs = append(attrs, slog.String("reason", reason))
-		}
+		reason = reasonOf(connectErr)
 	}
+	if reason != "" {
+		attrs = append(attrs, slog.String("reason", reason))
+	}
+	logging.SetOutcome(ctx, code.String(), reason)
 	i.logger.LogAttrs(ctx, level, "rpc", attrs...)
 	return out
 }

@@ -51,6 +51,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/multitracer"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	_ "github.com/jackc/pgx/v5/stdlib" // the "pgx" driver for database/sql, which goose needs
@@ -405,7 +406,7 @@ func guardPool(t testing.TB, conns int32) func(*pgxpool.Config) {
 		}
 		w := &acquireWatch{t: t}
 		t.Cleanup(w.finish)
-		cfg.ConnConfig.Tracer = w
+		cfg.ConnConfig.Tracer = multitracer.New(cfg.ConnConfig.Tracer, w)
 	}
 }
 

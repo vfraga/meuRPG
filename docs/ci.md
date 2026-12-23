@@ -9,7 +9,7 @@ How to run the same checks locally is in [CONTRIBUTING.md](../CONTRIBUTING.md); 
 | Workflow | Runs on | Jobs |
 | --- | --- | --- |
 | `backend` | PRs (all of a train) and pushes to `main` touching `backend/`, `proto/`, `web/`, the `Makefile`, `.node-version` or the Go CI files; nightly; manual | `changes`, `go modules`, `proto`, `go`, `govulncheck`, `go-db` (its [groups](#backend), a group check, a list check and a gate), `go-coverage`, `report` |
-| `web` | `web/`, `proto/error-reasons.json`, `.node-version`, the workflow; every pull request of a train | `test and build`, `coverage` |
+| `web` | `web/`, `proto/error-reasons.json`, `backend/internal/platform/browsererror/lists.json`, `.node-version`, the workflow; every pull request of a train | `test and build`, `coverage` |
 | `e2e` | `backend/`, `proto/`, `web/`, `e2e/`, `deploy/local/`, the `Makefile`, `.node-version`, the workflow; never for a Markdown-only change, except in a train; nightly; manual | `plan`, `lint and typecheck`, `images`, `database`, `playwright` shards, `playwright mobile`, `playwright (every shard passed)`, `report` |
 | `codeql` | PRs (all of a train) touching `backend/`, `web/src/`, `e2e/` or workflows; every push to `main`; weekly | Go (built from `backend/`), JavaScript/TypeScript and GitHub Actions, with the `security-extended` queries; findings go to the Security tab |
 | `osv-scan` | Every pull request of a train; changes to a lockfile (`backend/go.mod`, `backend/go.sum`, the `package-lock.json` of `web/`, `e2e/` and `e2e/lint/`), `osv-scanner.toml` or the workflow; pushes to `main`; nightly; manual | `osv-scanner (lockfiles)`, `report` |

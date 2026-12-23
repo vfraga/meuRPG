@@ -159,7 +159,64 @@ Run them from `backend/`, without `-race` (the detector multiplies time and memo
 | Image resizing and the worst-case crop | `MEURPG_MEASURE=1 go test -run 'TestShrinkMemory\|TestCropFitMemory' -v ./internal/maps/images` |
 | Image generation answers | `MEURPG_MEASURE=1 go test -run TestMeasureMemory -v ./internal/maps/images/gen` |
 | Treasure and encounter generators | `go test ./internal/rules -run '^$' -bench 'GenerateTreasure\|GenerateEncounter' -benchmem` |
+| A full table over the public API | `make load-table` from the repository's root, [below](#a-full-table) |
+| What counting a request's database use costs per statement | `go test ./internal/platform/db -run '^$' -bench Tracer -benchmem` |
 | Puzzle maths | `go test ./internal/rules/puzzle -run '^$' -bench .` |
+
+### A full table
+
+`make load-table` plays a table against a stack of its own and prints what each procedure cost.
+It needs the native CockroachDB (`make db-native-start`).
+`DURATION` (30m) is how long the fight lasts and `SEED` (1) is the seed of the table and of the fight.
+The seed fixes the characters' levels (the six are otherwise the same for every seed), the walls and starting squares of the map, the creatures, when each tab opens, the pauses and the picks.
+The dice are the server's, so two runs with one seed are alike, not equal.
+It is never run by CI.
+On Linux the API has to resolve `idp.localhost` (systemd-resolved does it; otherwise add it to `/etc/hosts`).
+
+The stack is `deploy/local/native.sh` on ports 8280 and 9290 with the database `meurpg_load`, stopped when the run ends.
+The script drops and creates that database and its images first, so every run starts on the same data.
+It runs with `GOMEMLIMIT=400MiB`, `GOMAXPROCS=2`, `LOG_LEVEL=info`, `RATE_LIMIT_MULTIPLIER=1`, `MAX_CAMPAIGNS_PER_USER=10` and seven invented accounts.
+The driver (`backend/cmd/tableload`) signs them in, then makes over the public API a campaign, six SRD characters, six creatures, a map with a grid, walls and fog, the tokens and a session.
+The driver refuses a `-base-url` whose host is not `localhost` or a loopback IP.
+
+What is played:
+
+- Each of the seven has two tabs, so there are 14 `WatchGameSession` streams.
+  Each tab opens at its own moment within one heartbeat (25 s), drawn from the seed, so their heartbeats are out of phase; the fight starts when all are open, and that time is not part of `DURATION`. If they are not all open after a minute, the run ends with an error and its report.
+- A tab makes the reads the live session page makes for its role: on open, after each hint and on a heartbeat that is ahead, with the page's debounces (vision 120 ms, the master's per-character vision 250 ms), its revision rule, and its one-in-the-air-plus-one-more for the Inspiration and the dark warning.
+  The reads the panels make once on open are made once, and each copy of the combat read or patched in place reads again what follows it (turn options, contests, the log, the lasting effects, the player's gear, the surprise suggestion).
+  The map picture and the fog tiles are downloaded once per URL and revision, as a browser's cache does.
+  A stream that ends is opened again with the page's backoff.
+  The table from hint to reads is `backend/cmd/tableload/internal/tabs/hints.go`; a new kind of hint fails a test until it has a row.
+- A combat with everyone in it, on a map with fog and bright light, so the whole party sees; the initiatives are rolled over some seconds.
+  Each turn starts from the master's read, the actor moves towards the closest foe and attacks or casts (a damage cantrip, a leveled damage spell or a heal), dashes or dodges when nobody is in reach, and ends the turn.
+  The master shows the creatures to the party, plays them, applies the damage that waits, passes reactions, rolls concentration saves and, after each turn, brings back the hit points of anyone under half of them, the fallen included; a death save that is due is rolled if it comes.
+  An opportunity offer is declined, and now and then taken; a taken one's damage is rolled and applied before anything else happens, and the master rolls it when the player who took it no longer sees the target.
+  A roll that waits for the halfling's Lucky is answered at once, rolled again or kept as the seed says.
+  If the master cannot end a turn either, the driver settles everything that waits and tries once more; each refusal is in the report.
+  Now and then a player tries to end somebody else's turn and is refused.
+- A turn lasts 20 to 40 s of thinking pauses drawn from the seed, whatever `DURATION` is: a shorter run draws the same pauses and picks, only fewer of them.
+
+What it does not reproduce:
+
+- The reads of single panels the page only makes when a panel is opened or used (the creatures' panels, the trap noticers, the move options the page reads by itself).
+- Area spells.
+- A hidden or background tab: every tab stays visible.
+- Cloud Run holds the requests over its concurrency in front of the instance; the driver passes every request, streams included, through 50 slots of its own.
+- Nothing enforces the 1 GiB of memory; the report says when the process passed it.
+- The calls go over HTTP/1.1 on the same machine, with no network and no TLS.
+- The database is a local CockroachDB, with its own speed.
+
+The report:
+
+- The rounds and turns played, the attacks, spells, dashes and dodges and the hit points brought back, the hints received, the streams opened again, the calls retried (`aborted` and `unavailable`, as the page does) and the refusals nobody planned, by reason.
+- One row per procedure, or per pattern of a plain route: calls, refused or failed, p50 and p95 (nearest rank) of the server's `duration_ms` and of the client's, the database share (sum of `db_ms` over sum of `duration_ms`), `db_queries` per call and `tx_retries`.
+  A client time starts when the call has its slot: the wait for a slot is in no column, it is on the `Slots` line.
+- The server's numbers come from its `http request` lines, joined by `request_id`; [`db_queries`](architecture/logs.md#the-request-line) counts `BEGIN`, `COMMIT` and `ROLLBACK` too.
+- The refusals by code and reason.
+- The API process's resident memory, sampled each second: peak and median.
+- The most streams open at once, the slots' peak (by streams and by calls), waits and how long every slot was taken, and the calls with no log line.
+- `Budgets`: a line for each one broken: memory over 1 GiB, all 50 slots taken, more than 40 streams, or a request refused by a rate limit or a quota.
 
 ### The map editor in the browser
 

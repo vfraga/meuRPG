@@ -11,7 +11,8 @@
 # Usage: deploy/local/native.sh up | down | logs | status
 #
 # Each process writes a PID file and a log under the stack's run folder
-# (~/.meurpg/run by default). `down` stops exactly those PIDs, nothing else.
+# (~/.meurpg/run by default). `down` signals such a PID only while it still runs
+# that binary of this stack, and nothing else.
 #
 # A second stack, for a second e2e run at the same time, takes other ports
 # and its own database, run folder and images, so the two never share test
@@ -19,6 +20,10 @@
 #   API_PORT=8180 IDP_PORT=9190 DB_NAME=meurpg_2 deploy/local/native.sh up
 # and its tests run with E2E_BASE_URL=http://localhost:8180
 # E2E_IDP_ORIGIN=http://idp.localhost:9190.
+#
+# RATE_LIMIT_MULTIPLIER (10), MAX_CAMPAIGNS_PER_USER (off), LOG_LEVEL (debug)
+# and DEVIDP_EXTRA_USERS (0) can be set from outside; the API also inherits
+# GOMEMLIMIT and GOMAXPROCS when they are set.
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
@@ -49,21 +54,32 @@ CLIENT_SECRET=meurpg-local-secret
 # PUBLIC_ORIGIN is the origin the browser opens when something in front of the API (e2e/tls-front.mjs) speaks https.
 REDIRECT_URL=${PUBLIC_ORIGIN:-http://localhost:$API_PORT}/auth/callback
 
-# is_running NAME: true when NAME's PID file names a live process.
+# is_running NAME: true when NAME's PID file names a live process. It is for
+# wait_for alone: between fork and exec the process's arguments are not yet
+# NAME's, so is_ours would say no.
 is_running() {
   local pid_file=$RUN_DIR/$1.pid
   [ -f "$pid_file" ] && kill -0 "$(cat "$pid_file")" 2>/dev/null
 }
 
-# stop NAME: stops the process in NAME's PID file, if it is alive.
+# is_ours NAME PID: true when PID runs NAME's binary of this stack, which up
+# starts by its path and with no argument. A number can pass to another process.
+is_ours() {
+  [ "$(ps -ww -p "$2" -o args= 2>/dev/null)" = "$BIN_DIR/$1" ]
+}
+
+# stop NAME: stops the process in NAME's PID file, if it is still NAME's.
 stop() {
-  local pid_file=$RUN_DIR/$1.pid
-  if is_running "$1"; then
-    local pid
+  local pid_file=$RUN_DIR/$1.pid pid
+  if [ -f "$pid_file" ]; then
     pid=$(cat "$pid_file")
-    kill "$pid"
-    while kill -0 "$pid" 2>/dev/null; do sleep 0.2; done
-    echo "$1 stopped"
+    if is_ours "$1" "$pid"; then
+      kill "$pid"
+      while is_ours "$1" "$pid"; do sleep 0.2; done
+      echo "$1 stopped"
+    elif ps -p "$pid" >/dev/null 2>&1; then
+      echo "PID $pid is not this stack's $1: no signal sent"
+    fi
   fi
   rm -f "$pid_file"
 }
@@ -138,9 +154,13 @@ up() {
   DATABASE_URL=$DATABASE_URL "$BIN_DIR/migrate" up
 
   # nohup and a PID file per process: they outlive this script, and `down`
-  # stops exactly them.
+  # stops exactly them. MEURPG_OWN_GROUP=1 also gives each its own process
+  # group (job control, which macOS's bash 3.2 has too), so a Ctrl-C at the
+  # terminal does not reach them.
+  if [ -n "${MEURPG_OWN_GROUP:-}" ]; then set -m; fi
   DEVIDP_ISSUER=$ISSUER DEVIDP_LISTEN=127.0.0.1:$IDP_PORT DEVIDP_CLIENT_ID=$CLIENT_ID \
     DEVIDP_CLIENT_SECRET=$CLIENT_SECRET DEVIDP_REDIRECT_URIS=$REDIRECT_URL \
+    DEVIDP_EXTRA_USERS=${DEVIDP_EXTRA_USERS:-0} \
     nohup "$BIN_DIR/devidp" >"$RUN_DIR/devidp.log" 2>&1 &
   echo $! >"$RUN_DIR/devidp.pid"
   wait_for "http://localhost:$IDP_PORT/.well-known/openid-configuration" devidp 30
@@ -148,9 +168,10 @@ up() {
   DATABASE_URL=$DATABASE_URL PORT=$API_PORT LISTEN_HOST=127.0.0.1 MAX_CAMPAIGNS_PER_USER=${MAX_CAMPAIGNS_PER_USER:-off} IMAGE_DAILY_LIMIT=${IMAGE_DAILY_LIMIT:-10000} LOG_LEVEL=${LOG_LEVEL:-debug} \
     OIDC_ISSUER=$ISSUER OIDC_CLIENT_ID=$CLIENT_ID OIDC_CLIENT_SECRET=$CLIENT_SECRET \
     OIDC_REDIRECT_URL=$REDIRECT_URL OIDC_MAX_AGE=1h \
-    BLOB_DIR=$BLOB_DIR WEB_DIR=$WEB_DIR IMAGE_GENERATOR=fake TTS_GENERATOR=fake RATE_LIMIT_MULTIPLIER=10 \
+    BLOB_DIR=$BLOB_DIR WEB_DIR=$WEB_DIR IMAGE_GENERATOR=fake TTS_GENERATOR=fake RATE_LIMIT_MULTIPLIER=${RATE_LIMIT_MULTIPLIER:-10} \
     nohup "$BIN_DIR/api" >"$RUN_DIR/api.log" 2>&1 &
   echo $! >"$RUN_DIR/api.pid"
+  set +m
   wait_for "http://localhost:$API_PORT/readyz" api 60
 
   echo "The app is on http://localhost:$API_PORT (devidp: $ISSUER, database $DB_NAME). Logs: make logs LOCAL_STACK=native. Stop: make down LOCAL_STACK=native (with the same API_PORT)"
@@ -167,7 +188,7 @@ logs() {
 
 status() {
   for name in api devidp; do
-    if is_running "$name"; then
+    if [ -f "$RUN_DIR/$name.pid" ] && is_ours "$name" "$(cat "$RUN_DIR/$name.pid")"; then
       echo "$name: running (PID $(cat "$RUN_DIR/$name.pid"))"
     else
       echo "$name: stopped"
