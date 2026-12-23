@@ -1,0 +1,629 @@
+[
+ {
+  "who": "M",
+  "method": "GetCampaignDocument",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0"
+  },
+  "status": 200,
+  "answer": {
+   "document": {
+    "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+    "body": "# Sessão 1\n\n**A chave** está com [Quitéria](x).\n\n- gancho: lobos no moinho\n- <b>teste</b>\n\n| a | b |\n|---|---|\n| 1 | 2 |",
+    "revision": 1,
+    "updatedAt": "2026-12-23T03:35:48.276526Z"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "ListGalleryImages",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0"
+  },
+  "status": 200,
+  "answer": {
+   "images": [
+    {
+     "id": "6a985d3d-4df3-48e2-943c-2e07e8b919c1",
+     "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+     "name": "Carta",
+     "contentType": "image/png",
+     "width": 900,
+     "height": 1200,
+     "byteSize": 20484,
+     "createdAt": "2026-12-23T03:36:15.461723Z",
+     "url": "/images/6a985d3d-4df3-48e2-943c-2e07e8b919c1",
+     "thumbnailUrl": "/images/6a985d3d-4df3-48e2-943c-2e07e8b919c1/thumb"
+    },
+    {
+     "id": "a69208e7-7ead-4ee4-bfb9-12f717338a88",
+     "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+     "name": "Retrato",
+     "contentType": "image/jpeg",
+     "width": 4000,
+     "height": 3000,
+     "byteSize": 201111,
+     "createdAt": "2026-12-23T03:36:15.307660Z",
+     "url": "/images/a69208e7-7ead-4ee4-bfb9-12f717338a88",
+     "thumbnailUrl": "/images/a69208e7-7ead-4ee4-bfb9-12f717338a88/thumb"
+    },
+    {
+     "id": "b5e6a014-6579-43c2-b14d-d1bc9086360e",
+     "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+     "name": "Cripta da chave (masmorra)",
+     "contentType": "image/png",
+     "width": 744,
+     "height": 504,
+     "byteSize": 977,
+     "createdAt": "2026-12-23T03:26:37.977521Z",
+     "url": "/images/b5e6a014-6579-43c2-b14d-d1bc9086360e",
+     "thumbnailUrl": "/images/b5e6a014-6579-43c2-b14d-d1bc9086360e/thumb",
+     "usedInMaps": [
+      {
+       "id": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+       "name": "Cripta da chave"
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "imageCount": 3,
+    "maxImages": 300,
+    "byteCount": 222572,
+    "maxBytes": 524288000,
+    "maxImageBytes": 10485760
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "GetMap",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353"
+  },
+  "status": 200,
+  "answer": {
+   "map": {
+    "id": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+    "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+    "name": "Cripta da chave",
+    "image": {
+     "id": "b5e6a014-6579-43c2-b14d-d1bc9086360e",
+     "url": "/images/b5e6a014-6579-43c2-b14d-d1bc9086360e",
+     "thumbnailUrl": "/images/b5e6a014-6579-43c2-b14d-d1bc9086360e/thumb",
+     "width": 744,
+     "height": 504,
+     "name": "Cripta da chave (masmorra)"
+    },
+    "revealed": true,
+    "current": true,
+    "pointCount": 5,
+    "revision": 1,
+    "createdAt": "2026-12-23T03:26:37.982802Z",
+    "updatedAt": "2026-12-23T03:28:59.334095Z",
+    "gridColumns": 31,
+    "gridRows": 21,
+    "fogEnabled": true,
+    "baseLight": "LIGHT_LEVEL_DIM",
+    "layersRevision": 1,
+    "drawnColumns": 31,
+    "drawnRows": 21,
+    "squareFactor": 1,
+    "generatedDungeon": true
+   },
+   "points": [
+    {
+     "id": "dc39fdd4-9e15-4048-a0ed-26ea634dda3a",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_SUBMAP",
+     "name": "Escada para cima",
+     "xBp": 7580,
+     "yBp": 4523,
+     "revealed": true,
+     "createdAt": "2026-12-23T03:26:38.003207Z",
+     "updatedAt": "2026-12-23T03:26:38.003207Z",
+     "stairs": "STAIR_DIRECTION_UP"
+    },
+    {
+     "id": "e8e158ac-2e97-4ba5-bedb-a939dc02958a",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_SUBMAP",
+     "name": "Escada para baixo",
+     "xBp": 8870,
+     "yBp": 1666,
+     "revealed": true,
+     "createdAt": "2026-12-23T03:26:38.009295Z",
+     "updatedAt": "2026-12-23T03:26:38.009295Z",
+     "stairs": "STAIR_DIRECTION_DOWN"
+    },
+    {
+     "id": "fe16d243-aaa0-4fcc-addb-71d0c203bfd2",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_BATTLE",
+     "name": "Nova batalha",
+     "xBp": 1459,
+     "yBp": 6433,
+     "createdAt": "2026-12-23T03:26:57.913055Z",
+     "updatedAt": "2026-12-23T03:26:57.913055Z"
+    },
+    {
+     "id": "828e0b9c-3d52-4904-9bab-1089eb17f522",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_TREASURE",
+     "name": "Tesouro de covil",
+     "description": "Moedas: 154 PC, 171 PP e 209 PO.\nGemas:\n- Quartzo-fumê (6 PO)\n- Sodalita (6 PO)\n- 2 × Ametista clara (18 PO cada)\nObras de arte:\n- Apito de osso de ave entalhado com ondas (9 PO)\n- Fivela de cobre martelado de um cinto de tropeiro (9 PO)\nItens mágicos:\n- Poção de envenenamento (item incomum)\n- Barco dobrável (item raro)",
+     "xBp": 8548,
+     "yBp": 4523,
+     "createdAt": "2026-12-23T03:28:20.514741Z",
+     "updatedAt": "2026-12-23T03:33:17.446514Z",
+     "treasureValuePo": 293
+    },
+    {
+     "id": "19c4529b-2f14-4b10-8086-bb9b3fd8946b",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_SCENE",
+     "name": "Sala 2",
+     "xBp": 2096,
+     "yBp": 3095,
+     "createdAt": "2026-12-23T03:36:22.882092Z",
+     "updatedAt": "2026-12-23T03:36:22.882092Z"
+    }
+   ],
+   "tokens": "[cut]"
+  }
+ },
+ {
+  "who": "M",
+  "method": "GetMap",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353"
+  },
+  "status": 200,
+  "answer": {
+   "map": {
+    "id": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+    "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+    "name": "Cripta da chave",
+    "image": {
+     "id": "b5e6a014-6579-43c2-b14d-d1bc9086360e",
+     "url": "/images/b5e6a014-6579-43c2-b14d-d1bc9086360e",
+     "thumbnailUrl": "/images/b5e6a014-6579-43c2-b14d-d1bc9086360e/thumb",
+     "width": 744,
+     "height": 504,
+     "name": "Cripta da chave (masmorra)"
+    },
+    "revealed": true,
+    "current": true,
+    "pointCount": 5,
+    "revision": 1,
+    "createdAt": "2026-12-23T03:26:37.982802Z",
+    "updatedAt": "2026-12-23T03:28:59.334095Z",
+    "gridColumns": 31,
+    "gridRows": 21,
+    "fogEnabled": true,
+    "baseLight": "LIGHT_LEVEL_DIM",
+    "layersRevision": 1,
+    "drawnColumns": 31,
+    "drawnRows": 21,
+    "squareFactor": 1,
+    "generatedDungeon": true
+   },
+   "points": [
+    {
+     "id": "dc39fdd4-9e15-4048-a0ed-26ea634dda3a",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_SUBMAP",
+     "name": "Escada para cima",
+     "xBp": 7580,
+     "yBp": 4523,
+     "revealed": true,
+     "createdAt": "2026-12-23T03:26:38.003207Z",
+     "updatedAt": "2026-12-23T03:26:38.003207Z",
+     "stairs": "STAIR_DIRECTION_UP"
+    },
+    {
+     "id": "e8e158ac-2e97-4ba5-bedb-a939dc02958a",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_SUBMAP",
+     "name": "Escada para baixo",
+     "xBp": 8870,
+     "yBp": 1666,
+     "revealed": true,
+     "createdAt": "2026-12-23T03:26:38.009295Z",
+     "updatedAt": "2026-12-23T03:26:38.009295Z",
+     "stairs": "STAIR_DIRECTION_DOWN"
+    },
+    {
+     "id": "fe16d243-aaa0-4fcc-addb-71d0c203bfd2",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_BATTLE",
+     "name": "Nova batalha",
+     "xBp": 1459,
+     "yBp": 6433,
+     "createdAt": "2026-12-23T03:26:57.913055Z",
+     "updatedAt": "2026-12-23T03:26:57.913055Z"
+    },
+    {
+     "id": "828e0b9c-3d52-4904-9bab-1089eb17f522",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_TREASURE",
+     "name": "Tesouro de covil",
+     "description": "Moedas: 154 PC, 171 PP e 209 PO.\nGemas:\n- Quartzo-fumê (6 PO)\n- Sodalita (6 PO)\n- 2 × Ametista clara (18 PO cada)\nObras de arte:\n- Apito de osso de ave entalhado com ondas (9 PO)\n- Fivela de cobre martelado de um cinto de tropeiro (9 PO)\nItens mágicos:\n- Poção de envenenamento (item incomum)\n- Barco dobrável (item raro)",
+     "xBp": 8548,
+     "yBp": 4523,
+     "createdAt": "2026-12-23T03:28:20.514741Z",
+     "updatedAt": "2026-12-23T03:33:17.446514Z",
+     "treasureValuePo": 293
+    },
+    {
+     "id": "19c4529b-2f14-4b10-8086-bb9b3fd8946b",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_SCENE",
+     "name": "Capela alagada",
+     "description": "Água até o joelho. Um altar partido.",
+     "xBp": 2096,
+     "yBp": 3095,
+     "createdAt": "2026-12-23T03:36:22.882092Z",
+     "updatedAt": "2026-12-23T03:37:05.122567Z",
+     "hooks": "**Gancho:** o sacristão viu a chave.",
+     "clues": [
+      {
+       "id": "a9a70f87-9428-4e99-b4cc-7c05b17256dc",
+       "text": "O sacristão mente: a chave está no poço."
+      }
+     ]
+    }
+   ],
+   "tokens": "[cut]"
+  }
+ },
+ {
+  "who": "M",
+  "method": "ListGalleryImages",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0"
+  },
+  "status": 200,
+  "answer": {
+   "images": [
+    {
+     "id": "6a985d3d-4df3-48e2-943c-2e07e8b919c1",
+     "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+     "name": "Carta",
+     "contentType": "image/png",
+     "width": 900,
+     "height": 1200,
+     "byteSize": 20484,
+     "createdAt": "2026-12-23T03:36:15.461723Z",
+     "url": "/images/6a985d3d-4df3-48e2-943c-2e07e8b919c1",
+     "thumbnailUrl": "/images/6a985d3d-4df3-48e2-943c-2e07e8b919c1/thumb"
+    },
+    {
+     "id": "a69208e7-7ead-4ee4-bfb9-12f717338a88",
+     "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+     "name": "Retrato",
+     "contentType": "image/jpeg",
+     "width": 4000,
+     "height": 3000,
+     "byteSize": 201111,
+     "createdAt": "2026-12-23T03:36:15.307660Z",
+     "url": "/images/a69208e7-7ead-4ee4-bfb9-12f717338a88",
+     "thumbnailUrl": "/images/a69208e7-7ead-4ee4-bfb9-12f717338a88/thumb"
+    },
+    {
+     "id": "b5e6a014-6579-43c2-b14d-d1bc9086360e",
+     "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+     "name": "Cripta da chave (masmorra)",
+     "contentType": "image/png",
+     "width": 744,
+     "height": 504,
+     "byteSize": 977,
+     "createdAt": "2026-12-23T03:26:37.977521Z",
+     "url": "/images/b5e6a014-6579-43c2-b14d-d1bc9086360e",
+     "thumbnailUrl": "/images/b5e6a014-6579-43c2-b14d-d1bc9086360e/thumb",
+     "usedInMaps": [
+      {
+       "id": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+       "name": "Cripta da chave"
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "imageCount": 3,
+    "maxImages": 300,
+    "byteCount": 222572,
+    "maxBytes": 524288000,
+    "maxImageBytes": 10485760
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "SetSceneImages",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+   "pointId": "19c4529b-2f14-4b10-8086-bb9b3fd8946b",
+   "imageIds": [
+    "6a985d3d-4df3-48e2-943c-2e07e8b919c1",
+    "a69208e7-7ead-4ee4-bfb9-12f717338a88"
+   ]
+  },
+  "status": 200,
+  "answer": {
+   "images": [
+    {
+     "id": "6a985d3d-4df3-48e2-943c-2e07e8b919c1",
+     "name": "Carta"
+    },
+    {
+     "id": "a69208e7-7ead-4ee4-bfb9-12f717338a88",
+     "name": "Retrato"
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "ListCharacters",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0"
+  },
+  "status": 200,
+  "answer": {
+   "characters": [
+    {
+     "id": "23ca6ebd-14cb-489c-8fa4-f6fe2136233f",
+     "kind": "CHARACTER_KIND_PLAYER",
+     "state": "CHARACTER_STATE_LOCKED",
+     "name": "Salgueiro",
+     "playerUserId": "dd59e1b1-0eab-4612-b1fe-5f0ef58d43c4",
+     "classSummary": "Druida 4",
+     "raceNamePt": "Anão da Colina",
+     "createdAt": "2026-12-23T03:25:13.492523Z",
+     "pendingChoiceCount": 0
+    },
+    {
+     "id": "965084c6-b93e-4613-b19c-d462f8a7d19d",
+     "kind": "CHARACTER_KIND_PLAYER",
+     "state": "CHARACTER_STATE_LOCKED",
+     "name": "Brasido",
+     "playerUserId": "8e91cb8b-b1c9-4629-bb67-2c17e101b9ac",
+     "classSummary": "Bruxo 4",
+     "raceNamePt": "Tiefling",
+     "createdAt": "2026-12-23T03:25:13.534129Z",
+     "pendingChoiceCount": 0
+    },
+    {
+     "id": "aa209a67-78cc-488b-a3c2-6e3f6ef1b675",
+     "kind": "CHARACTER_KIND_STORY",
+     "state": "CHARACTER_STATE_DRAFT",
+     "name": "Dona Quitéria",
+     "createdAt": "2026-12-23T03:25:42.559049Z"
+    },
+    {
+     "id": "bec066a9-dab5-47f2-b435-980b3bc8352a",
+     "kind": "CHARACTER_KIND_MINION",
+     "state": "CHARACTER_STATE_DRAFT",
+     "name": "Capitã Ilda",
+     "createdAt": "2026-12-23T03:26:17.803573Z"
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "PlaceMapToken",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+   "characterId": "23ca6ebd-14cb-489c-8fa4-f6fe2136233f",
+   "xBp": 2419,
+   "yBp": 5000
+  },
+  "status": 200,
+  "answer": {
+   "token": "[cut]"
+  }
+ },
+ {
+  "who": "M",
+  "method": "PlaceMapToken",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+   "characterId": "965084c6-b93e-4613-b19c-d462f8a7d19d",
+   "xBp": 1774,
+   "yBp": 5476
+  },
+  "status": 200,
+  "answer": {
+   "token": "[cut]"
+  }
+ },
+ {
+  "who": "J",
+  "method": "GetMap",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353"
+  },
+  "status": 200,
+  "answer": {
+   "map": {
+    "id": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+    "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+    "name": "Cripta da chave",
+    "image": {
+     "width": 744,
+     "height": 504
+    },
+    "revealed": true,
+    "current": true,
+    "pointCount": 2,
+    "revision": 1,
+    "createdAt": "2026-12-23T03:26:37.982802Z",
+    "updatedAt": "2026-12-23T03:28:59.334095Z",
+    "gridColumns": 31,
+    "gridRows": 21,
+    "fogEnabled": true,
+    "imageWithheld": true,
+    "drawnColumns": 31,
+    "drawnRows": 21,
+    "squareFactor": 1
+   },
+   "points": [
+    {
+     "id": "dc39fdd4-9e15-4048-a0ed-26ea634dda3a",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_SUBMAP",
+     "name": "Escada para cima",
+     "xBp": 7580,
+     "yBp": 4523,
+     "revealed": true,
+     "createdAt": "2026-12-23T03:26:38.003207Z",
+     "updatedAt": "2026-12-23T03:26:38.003207Z",
+     "remembered": true,
+     "stairs": "STAIR_DIRECTION_UP"
+    },
+    {
+     "id": "fe16d243-aaa0-4fcc-addb-71d0c203bfd2",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_BATTLE",
+     "name": "Nova batalha",
+     "xBp": 1459,
+     "yBp": 6433,
+     "revealed": true,
+     "createdAt": "2026-12-23T03:26:57.913055Z",
+     "updatedAt": "2026-12-23T03:37:27.722052Z"
+    }
+   ],
+   "tokens": "[cut]"
+  }
+ },
+ {
+  "who": "O",
+  "method": "GetMap",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353"
+  },
+  "status": 200,
+  "answer": {
+   "map": {
+    "id": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+    "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+    "name": "Cripta da chave",
+    "image": {
+     "width": 744,
+     "height": 504
+    },
+    "revealed": true,
+    "current": true,
+    "pointCount": 2,
+    "revision": 1,
+    "createdAt": "2026-12-23T03:26:37.982802Z",
+    "updatedAt": "2026-12-23T03:28:59.334095Z",
+    "gridColumns": 31,
+    "gridRows": 21,
+    "fogEnabled": true,
+    "imageWithheld": true,
+    "drawnColumns": 31,
+    "drawnRows": 21,
+    "squareFactor": 1
+   },
+   "points": [
+    {
+     "id": "dc39fdd4-9e15-4048-a0ed-26ea634dda3a",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_SUBMAP",
+     "name": "Escada para cima",
+     "xBp": 7580,
+     "yBp": 4523,
+     "revealed": true,
+     "createdAt": "2026-12-23T03:26:38.003207Z",
+     "updatedAt": "2026-12-23T03:26:38.003207Z",
+     "remembered": true,
+     "stairs": "STAIR_DIRECTION_UP"
+    },
+    {
+     "id": "fe16d243-aaa0-4fcc-addb-71d0c203bfd2",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_BATTLE",
+     "name": "Nova batalha",
+     "xBp": 1459,
+     "yBp": 6433,
+     "revealed": true,
+     "createdAt": "2026-12-23T03:26:57.913055Z",
+     "updatedAt": "2026-12-23T03:37:27.722052Z"
+    }
+   ],
+   "tokens": "[cut]"
+  }
+ },
+ {
+  "who": "J",
+  "method": "GetMap",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353"
+  },
+  "status": 200,
+  "answer": {
+   "map": {
+    "id": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+    "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+    "name": "Cripta da chave",
+    "image": {
+     "width": 744,
+     "height": 504
+    },
+    "revealed": true,
+    "current": true,
+    "pointCount": 1,
+    "revision": 1,
+    "createdAt": "2026-12-23T03:26:37.982802Z",
+    "updatedAt": "2026-12-23T03:28:59.334095Z",
+    "gridColumns": 31,
+    "gridRows": 21,
+    "fogEnabled": true,
+    "imageWithheld": true,
+    "drawnColumns": 31,
+    "drawnRows": 21,
+    "squareFactor": 1
+   },
+   "points": [
+    {
+     "id": "dc39fdd4-9e15-4048-a0ed-26ea634dda3a",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_SUBMAP",
+     "name": "Escada para cima",
+     "xBp": 7580,
+     "yBp": 4523,
+     "revealed": true,
+     "createdAt": "2026-12-23T03:26:38.003207Z",
+     "updatedAt": "2026-12-23T03:26:38.003207Z",
+     "remembered": true,
+     "stairs": "STAIR_DIRECTION_UP"
+    }
+   ],
+   "tokens": "[cut]"
+  }
+ },
+ {
+  "who": "J",
+  "method": "GetGameSession",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0"
+  },
+  "status": 405,
+  "answer": {
+   "error": 405,
+   "details": []
+  }
+ }
+]

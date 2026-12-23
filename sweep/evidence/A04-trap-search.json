@@ -1,0 +1,172 @@
+[
+ {
+  "who": "M",
+  "method": "CreateMapPoint",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+   "kind": "MAP_POINT_KIND_TRAP",
+   "name": "Fio 18",
+   "xBp": 2097,
+   "yBp": 5476,
+   "trap": {
+    "noticeDc": 18,
+    "findDc": 18,
+    "areaSize": 1,
+    "trigger": "TRAP_TRIGGER_MANUAL",
+    "effect": {
+     "targets": "TRAP_TARGETS_AREA"
+    },
+    "state": "TRAP_STATE_ARMED"
+   }
+  },
+  "status": 200,
+  "answer": {
+   "point": {
+    "id": "0cd428fb-3758-4b30-8667-9aed8c51f41b",
+    "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+    "kind": "MAP_POINT_KIND_TRAP",
+    "name": "Fio 18",
+    "xBp": 2097,
+    "yBp": 5476,
+    "createdAt": "2026-12-23T03:40:55.773068Z",
+    "updatedAt": "2026-12-23T03:40:55.773068Z",
+    "trap": {
+     "noticeDc": 18,
+     "findDc": 18,
+     "areaSize": 1,
+     "trigger": "TRAP_TRIGGER_MANUAL",
+     "effect": {
+      "targets": "TRAP_TARGETS_AREA"
+     },
+     "state": "TRAP_STATE_ARMED"
+    }
+   }
+  }
+ },
+ {
+  "who": "J",
+  "method": "SearchForTraps",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "characterId": "23ca6ebd-14cb-489c-8fa4-f6fe2136233f",
+   "skill": "TRAP_SEARCH_SKILL_PERCEPTION",
+   "mode": "DICE_MODE_PHYSICAL",
+   "d20Face": 15,
+   "d20Face2": 3,
+   "idempotencyKey": "bb1d91f6-a204-4ad1-b34b-1c6c32ded32a"
+  },
+  "status": 200,
+  "answer": {
+   "roll": {
+    "diceCount": 1,
+    "diceSides": 20,
+    "faces": [
+     15
+    ],
+    "modifier": 5,
+    "total": 20,
+    "physical": true
+   },
+   "foundPointIds": [
+    "0cd428fb-3758-4b30-8667-9aed8c51f41b"
+   ],
+   "secondRoll": {
+    "diceCount": 1,
+    "diceSides": 20,
+    "faces": [
+     3
+    ],
+    "modifier": 5,
+    "total": 8,
+    "physical": true
+   },
+   "mode": "ROLL_MODE_NORMAL"
+  }
+ },
+ {
+  "who": "M",
+  "method": "CreateMapPoint",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+   "kind": "MAP_POINT_KIND_TRAP",
+   "name": "Fio dois",
+   "xBp": 2097,
+   "yBp": 4524,
+   "trap": {
+    "noticeDc": 18,
+    "findDc": 18,
+    "areaSize": 1,
+    "trigger": "TRAP_TRIGGER_MANUAL",
+    "effect": {
+     "targets": "TRAP_TARGETS_AREA"
+    },
+    "state": "TRAP_STATE_ARMED"
+   }
+  },
+  "status": 200,
+  "answer": {
+   "point": {
+    "id": "894fa59f-42e3-4fad-bbba-648a82d5d26b",
+    "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+    "kind": "MAP_POINT_KIND_TRAP",
+    "name": "Fio dois",
+    "xBp": 2097,
+    "yBp": 4524,
+    "createdAt": "2026-12-23T03:41:05.674986Z",
+    "updatedAt": "2026-12-23T03:41:05.674986Z",
+    "trap": {
+     "noticeDc": 18,
+     "findDc": 18,
+     "areaSize": 1,
+     "trigger": "TRAP_TRIGGER_MANUAL",
+     "effect": {
+      "targets": "TRAP_TARGETS_AREA"
+     },
+     "state": "TRAP_STATE_ARMED"
+    }
+   }
+  }
+ },
+ {
+  "who": "J",
+  "method": "SearchForTraps",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "skill": "TRAP_SEARCH_SKILL_PERCEPTION",
+   "d20Face": 2,
+   "idempotencyKey": "68400d2b-9ece-4d46-b290-c4a5bec08b2b"
+  },
+  "status": 400,
+  "answer": {
+   "error": "failed_precondition",
+   "message": "a Perception search in dim light has disadvantage: roll a second die",
+   "details": [
+    {
+     "reason": "ENCOUNTER_BLOCKED_REASON_SEARCH_NEEDS_TWO_DICE"
+    }
+   ]
+  }
+ },
+ {
+  "who": "O",
+  "method": "SearchForTraps",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "skill": "TRAP_SEARCH_SKILL_PERCEPTION",
+   "d20Face": 2,
+   "idempotencyKey": "8bcafce4-1391-46ec-ba5b-413b7fa515c6"
+  },
+  "status": 400,
+  "answer": {
+   "error": "failed_precondition",
+   "message": "a Perception search in dim light has disadvantage: roll a second die",
+   "details": [
+    {
+     "reason": "ENCOUNTER_BLOCKED_REASON_SEARCH_NEEDS_TWO_DICE"
+    }
+   ]
+  }
+ }
+]

@@ -849,5 +849,365 @@
   "evidence": "sweep/evidence/A07-phone-back-1280.png",
   "by_hand": "It needs nothing.",
   "sure": "yes"
+ },
+ {
+  "id": "s4-A04-1",
+  "area": "A04",
+  "situation": "S17, chain C1",
+  "title": "What the master typed is lost without a word when they leave a map point or an NPC's notes: name, description, hook, master's notes.",
+  "kind": "stuck",
+  "often": "each session",
+  "steps": [
+   "In the map editor open the battle point, type a name, a description and a hook of 330 characters.",
+   "Tap \"Montar o encontro deste ponto\", or \"Voltar para a campanha\", without \"Salvar ponto\". Come back.",
+   "On an NPC's page type in \"Notas do mestre\" and tap \"Voltar para a campanha\" without \"Salvar notas\". Come back."
+  ],
+  "got": "No question. The point has its old name and an empty hook; the notes box is empty.",
+  "should": "The question that the campaign document asks (\"Sair sem salvar?\") and that the same map editor asks when another point is chosen (\"Salvar as mudanças em…\").",
+  "source": "neither rules nor stories speak of it; nothing lost.",
+  "evidence": "sweep/evidence/A04-point-form-1280.png, sweep/evidence/A04-point-switch-1280.png, sweep/evidence/A04-left-with-draft-1280.png, sweep/evidence/A04-ilda-1280.png, sweep/evidence/A04-npc-notes-lost-1280.png",
+  "by_hand": "Type it again.",
+  "sure": "yes, the point twice, the notes once"
+ },
+ {
+  "id": "s4-A04-2",
+  "area": "A04",
+  "situation": "S11, chain C2",
+  "title": "The master marks a treasure as found by two players and reads that all players see it, and neither of them sees anything.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "Dungeon with the fog on. A treasure lies in room 3, the characters stand elsewhere.",
+   "The master taps \"Marcar como encontrado\", ticks Salgueiro and Brasido.",
+   "Look at the three pages; then the master moves Salgueiro into room 3."
+  ],
+  "got": "The master reads \"Todos os jogadores veem o tesouro, o valor e o que tem dentro\". No player gets the point, a notice or a line. With Salgueiro in the room only Salgueiro reads it; Brasido, named as finder, still does not.",
+  "should": "Everyone reads the treasure, its description, its value and who found it, or the master reads who does not see it.",
+  "source": "docs/product/rules.md, treasure; stories.md, MR-041: marked as found, everyone who sees the map sees it with the description, the value and who found it.",
+  "evidence": "sweep/evidence/A04-treasure-found-master-1280.png, sweep/evidence/A04-treasure-found-session-390.png, sweep/evidence/A04-treasure-found-inroom-390.png, sweep/evidence/A04-treasure-found-fog.json",
+  "by_hand": "The master reads the list aloud, or copies it into the conversation.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A04-3",
+  "area": "A04",
+  "situation": "S10, S11",
+  "title": "A treasure's contents are read as one run-on line: \"Gemas: - Quartzo-fumê (6 PO) - Sodalita (6 PO)…\".",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "Generate a lair treasure, \"Pôr no mapa\", mark it as found.",
+   "Read it on the master's and the finder's page."
+  ],
+  "got": "The line breaks and the list are gone; coins, gems and magic items run into each other over many lines at 390.",
+  "should": "One item per line, as in the editor's text box.",
+  "source": "neither speaks of it; how a table reads loot aloud.",
+  "evidence": "sweep/evidence/A04-who-found-1280.png, sweep/evidence/A04-treasure-found-inroom-390.png, sweep/evidence/A04-treasure-edit-1280.png",
+  "by_hand": "Reading it slowly.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A04-4",
+  "area": "A04",
+  "situation": "S8",
+  "title": "Before a prepared fight starts, the page tells the master to place seven monsters by hand, and then places them itself.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "Start the encounter kept on a battle point; get to the initiative.",
+   "Read \"Sem quadrado no mapa. Coloque cada um onde ele começa.\" with one \"Colocar …\" button per monster.",
+   "Do nothing and start the fight."
+  ],
+  "got": "The app puts all seven around the point at the start.",
+  "should": "The page says that they will stand around the point, and that the master may place them otherwise.",
+  "source": "neither speaks of it; what the page says and what happens differ.",
+  "evidence": "sweep/evidence/A04-unplaced-warning-1280.png, sweep/evidence/A04-fight-started-1280.png, sweep/evidence/A04-fight-hidden-unplaced-1280.png",
+  "by_hand": "Not needed, if one knows.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A04-5",
+  "area": "A04",
+  "situation": "S8, S9",
+  "title": "A prepared encounter starts with all monsters hidden or none, and all of them or none come.",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "Encounter of 6 goblins and a bugbear on a battle point, party of three instead of five, two goblins should hide.",
+   "Open \"Começar este combate\"."
+  ],
+  "got": "One switch \"Escondidos no início\" for all and no number per monster. The dialog for the campaign's NPCs, right below, has both for each.",
+  "should": "A number and a hidden switch per kind of monster.",
+  "source": "how a table plays; stories.md, MR-043 speaks only of keeping and starting the encounter.",
+  "evidence": "sweep/evidence/A04-encounter-start-1280.png, sweep/evidence/A04-encounter-start.json, sweep/evidence/A04-goblin-card-1280.png",
+  "by_hand": "Start all hidden and reveal the others one by one: 2 taps each, 10 for five. Taking three out: 4 taps each, or editing the kept encounter.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A04-6",
+  "area": "A04",
+  "situation": "S8",
+  "title": "At the initiative the two buttons \"Rolar por Salgueiro\" and \"Digitar pelo jogador\" lie on top of each other at 1280 pixels.",
+  "kind": "confusing",
+  "often": "each fight",
+  "steps": [
+   "Start a fight at 1280 × 900 with players who have not rolled.",
+   "Read the rows of the order."
+  ],
+  "got": "The two texts overlap and cannot be read.",
+  "should": "Two readable buttons.",
+  "source": "neither speaks of it.",
+  "evidence": "sweep/evidence/A04-fight-started-1280.png",
+  "by_hand": "Tap and see which one opens.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A04-7",
+  "area": "A04",
+  "situation": "S18",
+  "title": "A player's phone opened the map completely black, zoomed on an empty corner.",
+  "kind": "confusing",
+  "often": "rare",
+  "steps": [
+   "Player at 390 in the session, map with fog, own token on it.",
+   "Reload, or open the map again."
+  ],
+  "got": "A black square: the map is zoomed twice into its top left corner, where nothing was seen. \"Ajustar à tela\" brings it back.",
+  "should": "The map opens around the own token.",
+  "source": "neither speaks of it.",
+  "evidence": "sweep/evidence/A04-map-after-reload-390.png, sweep/evidence/A04-room3-player-390.png, sweep/evidence/A04-map-fit-390.png",
+  "by_hand": "One tap on \"Ajustar à tela\".",
+  "sure": "no, because it came twice in about forty openings and the cause was not found"
+ },
+ {
+  "id": "s4-A04-8",
+  "area": "A04",
+  "situation": "S14, S16",
+  "title": "A stroke in the map editor cannot be undone.",
+  "kind": "missing",
+  "often": "each session",
+  "steps": [
+   "Editor, \"Pintar\", \"Parede\", draw over a corridor by mistake.",
+   "Look for undo; press Ctrl+Z."
+  ],
+  "got": "Each stroke is saved at once; there is no \"Desfazer\" and the keys do nothing.",
+  "should": "Undo for the last strokes.",
+  "source": "neither speaks of it; every drawing program has it.",
+  "evidence": "sweep/evidence/A04-paint-1280.png, sweep/evidence/A04-two-tabs-1280.png",
+  "by_hand": "Erase square by square and remember what was there; a door comes off with \"Tirar a porta\" and the wall closes.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A04-9",
+  "area": "A04",
+  "situation": "S20, S21",
+  "title": "A letter for one player can only be shown to the whole table first and be narrowed afterwards.",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "A scene with the image \"Carta\"; only Salgueiro should read it.",
+   "Tap \"Mostrar Carta aos jogadores\"."
+  ],
+  "got": "Both players have it at once; \"Mudar quem vê\" comes after. After stopping, the next image goes to everybody again.",
+  "should": "The audience is asked before the first showing.",
+  "source": "decided, and it hurts: stories.md, MR-028.",
+  "evidence": "sweep/evidence/A04-image-audience-1280.png, sweep/evidence/A04-show-from-gallery-1280.png",
+  "by_hand": "A line of the conversation to that player with the image from the gallery, about six taps.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A04-10",
+  "area": "A04",
+  "situation": "S18",
+  "title": "Searching for a trap in dim light, a player with darkvision types a second die that cannot count, and is not told which one counted.",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "A dwarf druid searches at 390 with physical dice in a dungeon in dim light; types 15, then is asked for a second die and types 3."
+  ],
+  "got": "The page asks for two dice and promises to say which one is worth; the result reads \"20 · 8\" and nothing more.",
+  "should": "One die for who sees well there, or a word on which die counted and why.",
+  "source": "docs/product/stories.md, MR-035: disadvantage in dim light; the darkvision of the character takes it away.",
+  "evidence": "sweep/evidence/A04-search-found-390.png, sweep/evidence/A04-search-result-390.png, sweep/evidence/A04-trap-search.json",
+  "by_hand": "Ask the master.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A04-11",
+  "area": "A04",
+  "situation": "S7, S10, S12",
+  "title": "The treasure and encounter generators name a seed and say that it gives the same result, and there is no field to type it.",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "Generate a treasure, note \"Semente 11397345992631066479\".",
+   "Reload the page, or tap \"Gerar outro\" and want the first one back."
+  ],
+  "got": "The first treasure is gone and the seed has no use. The dungeon generator has the field and gives the same dungeon.",
+  "should": "A field for the seed, or the last results.",
+  "source": "docs/product/stories.md, MR-043 and MR-044: the same seed and the same request give the same result.",
+  "evidence": "sweep/evidence/A04-treasure-1280.png, sweep/evidence/A04-generate-dialog-1280.png, sweep/evidence/A04-phone-treasure-made-390.png, sweep/evidence/A04-dungeon-form-1280.png",
+  "by_hand": "Copy the result by hand before going on.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A04-12",
+  "area": "A04",
+  "situation": "S12, chain C5",
+  "title": "When the master puts the party on a dungeon map, the small map shows no stairs, points or room numbers.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "Two dungeon levels; the party takes the stairs down.",
+   "Make level two the current map, \"Tokens\", \"Pôr o grupo no mapa\"."
+  ],
+  "got": "The small map shows only floor, walls and doors, and the square proposed is in the middle of a room. Confirmed as it is, the players see that room, and what was seen stays seen.",
+  "should": "The stairs are on the small map, or the party starts there.",
+  "source": "how a table plays: a party comes in by the stairs.",
+  "evidence": "sweep/evidence/A04-party-on-map-1280.png, sweep/evidence/A04-level2-party-1280.png, sweep/evidence/A04-level2-current-1280.png, sweep/evidence/A04-copy-party-phone-390.png",
+  "by_hand": "Cancel, look at the big map, count the squares, open again.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A04-13",
+  "area": "A04",
+  "situation": "S10, S11",
+  "title": "A poison that looks like a healing potion is named as poison to the players who find it.",
+  "kind": "missing",
+  "often": "rare",
+  "steps": [
+   "Generate treasures until \"Poção de envenenamento\" comes; put it on the map; mark it as found."
+  ],
+  "got": "The players read its name in the treasure's description.",
+  "should": "A word to the master that the name gives it away, or a name for the players.",
+  "source": "SRD 5.1, Potion of Poison: it looks like a potion of healing. Decided, and it hurts: MR-044 puts every item in the description.",
+  "evidence": "sweep/evidence/A04-treasure-found-inroom-390.png, sweep/evidence/A04-treasure-edit-1280.png",
+  "by_hand": "The master edits the description before marking it.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A04-14",
+  "area": "A04",
+  "situation": "S1",
+  "title": "The preparation page reads \"Ver todas as 1 imagens\".",
+  "kind": "confusing",
+  "often": "rare",
+  "steps": [
+   "Campaign with one image in the gallery; open \"Preparação\"."
+  ],
+  "got": "\"Ver todas as 1 imagens\".",
+  "should": "\"Ver a imagem\".",
+  "source": "neither speaks of it.",
+  "evidence": "sweep/evidence/A04-campaign-1280.png",
+  "by_hand": "Not needed.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A04-15",
+  "area": "A04",
+  "situation": "S23, chain C4",
+  "title": "After export and import, the scenes of the new campaign have lost their images.",
+  "kind": "missing",
+  "often": "rare",
+  "steps": [
+   "A scene point with two images of the gallery.",
+   "Export the campaign, import it as a second table.",
+   "Open the scene point in the new campaign."
+  ],
+  "got": "\"Imagens da cena 0 de 8\". The images themselves are in the new gallery. Neither the export page nor the summary of the import says so.",
+  "should": "The two images are on the scene, or the summary says what did not come.",
+  "source": "docs/product/stories.md, MR-050 (scenes come with the package) and MR-015 (images attached to a scene).",
+  "evidence": "sweep/evidence/A04-copy-map-1280.png, sweep/evidence/A04-export-import.json, sweep/evidence/A04-export-1280.png, sweep/evidence/A04-import-ok-1280.png",
+  "by_hand": "Attach them again, scene by scene, about four taps each.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A04-16",
+  "area": "A04",
+  "situation": "S23, chain C4",
+  "title": "After export and import, a generated dungeon has no list of rooms and no \"Redesenhar\" any more.",
+  "kind": "missing",
+  "often": "rare",
+  "steps": [
+   "Export and import a campaign with a generated dungeon.",
+   "Open the map in the new campaign."
+  ],
+  "got": "The cards \"Salas\" (each room's size, doors and \"Pôr uma cena nesta sala\") and \"Redesenhar\" are gone; walls painted there no longer reach the image.",
+  "should": "The dungeon is a dungeon also in the second campaign, or the summary says so.",
+  "source": "docs/product/stories.md, MR-010 (\"Redesenhar\") and MR-050 (the maps come).",
+  "evidence": "sweep/evidence/A04-copy-map-1280.png, sweep/evidence/A04-editor-now-1280.png, sweep/evidence/A04-export-import.json",
+  "by_hand": "No way back; the rooms are read off the original campaign.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A04-17",
+  "area": "A04",
+  "situation": "S2, chain C6",
+  "title": "The master corrects an NPC's sheet in the middle of a fight: armour and attack change in the fight, hit points do not, and the open fight page keeps the old armour.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Capitã Ilda (11 hit points, AC 16, Lança +3) is in the fight.",
+   "In a second tab \"Editar ficha\": 30 hit points, AC 18, Lança +6, save. Look at the fight page; reload it."
+  ],
+  "got": "The fight counts AC 18 at once and the attack is +6, the hit points stay 11 of 11. The open page goes on showing CA 16 until a reload or the next step; with 19 it still showed 18 after 8 seconds. No page says what the change does to a running fight.",
+  "should": "All of it or none of it, said on the sheet, and the open page shows the number that counts.",
+  "source": "neither speaks of it; everyone's page ends the same.",
+  "evidence": "sweep/evidence/A04-npc-old-numbers-1280.png, sweep/evidence/A04-npc-edited-in-fight-1280.png, sweep/evidence/A04-npc-turn-after-edit-1280.png, sweep/evidence/A04-npc-stale-ac-1280.png, sweep/evidence/A04-npc-edited-in-fight.json",
+  "by_hand": "Reload the fight page; heal or damage does not raise the maximum.",
+  "sure": "yes, twice"
+ },
+ {
+  "id": "s4-A04-18",
+  "area": "A04",
+  "situation": "S25",
+  "title": "The gallery says \"Ainda não usada\" of an image that is in a scene, in the conversation and on the players' screens at that moment, and deletes it without a warning.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "\"Carta\" is attached to a scene, was sent in the conversation and is being shown.",
+   "In the gallery read its card; tap \"Apagar Carta\", \"Apagar imagem\"."
+  ],
+  "got": "\"Ainda não usada\", \"Apagar Carta? Não dá para desfazer.\" The image leaves both players' screens, the scene and, after a reload, the line of the conversation.",
+  "should": "The card and the question say where it is used, as they do for a map.",
+  "source": "docs/product/stories.md, MR-019 (the card says where it is used, for maps); MR-028 decides that a deleted image stops being shown.",
+  "evidence": "sweep/evidence/A04-delete-shown-image-1280.png, sweep/evidence/A04-shown-before-delete-390.png, sweep/evidence/A04-shown-after-delete-390.png, sweep/evidence/A04-shown-after-delete-1280.png",
+  "by_hand": "Upload it again and attach it again.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A04-19",
+  "area": "A04",
+  "situation": "S25",
+  "title": "An NPC cannot be deleted or put away.",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "Make an NPC by mistake, or finish an adventure with twenty of them.",
+   "Look on its page, on \"Preparação\" and in the lists of a fight."
+  ],
+  "got": "The page offers only editing. Every NPC stays in the preparation list and in the dialogs \"Iniciar combate\" and \"Adicionar combatentes\" for ever.",
+  "should": "Delete, or put away.",
+  "source": "neither speaks of it; maps, points, images and encounters can be deleted.",
+  "evidence": "sweep/evidence/A04-ilda-1280.png, sweep/evidence/A04-ilda-start-1280.png, sweep/evidence/A04-add-ilda-1280.png",
+  "by_hand": "Rename it and use it for somebody else.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A04-20",
+  "area": "A04",
+  "situation": "S10, S11",
+  "title": "The master changes a treasure's value and marks it as found without saving: the page shows the new value as found, the players get the old one.",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "A treasure of 398 PO; type 500; tap \"Marcar como encontrado\", choose Salgueiro, confirm."
+  ],
+  "got": "The page reads 500 PO, \"Encontrado por Salgueiro\" and \"Todos veem o tesouro, o que há dentro e o valor\"; the treasure holds 398 until \"Salvar ponto\".",
+  "should": "It saves, or asks first.",
+  "source": "neither speaks of it.",
+  "evidence": "sweep/evidence/A04-treasure-found-unsaved-1280.png, sweep/evidence/A04-treasure-found-unsaved2-1280.png",
+  "by_hand": "One tap on \"Salvar ponto\", if one notices.",
+  "sure": "yes"
  }
 ]

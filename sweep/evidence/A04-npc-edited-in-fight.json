@@ -1,0 +1,54 @@
+{
+ "inTheFight": {
+  "label": "Capitã Ilda",
+  "hitPointsMax": 11,
+  "hitPointsCurrent": 11,
+  "armorClass": 19
+ },
+ "sheet": {
+  "id": "bec066a9-dab5-47f2-b435-980b3bc8352a",
+  "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+  "kind": "CHARACTER_KIND_MINION",
+  "state": "CHARACTER_STATE_DRAFT",
+  "name": "Capitã Ilda",
+  "sheet": {
+   "basic": {
+    "hitPointsMax": 30,
+    "armorClass": 19,
+    "speedFt": 30,
+    "description": "Baseado em Guarda (SRD 5.1).",
+    "initiativeBonus": 1,
+    "attacks": [
+     {
+      "name": "Lança",
+      "attackBonus": 6,
+      "damageDiceCount": 1,
+      "damageDiceSides": 6,
+      "damageBonus": 1,
+      "damageType": "DAMAGE_TYPE_PIERCING",
+      "rangeFt": 20
+     }
+    ],
+    "challengeRating": "1/8",
+    "xpValue": 25,
+    "size": "CREATURE_SIZE_MEDIUM",
+    "monsterKey": "monster:guard",
+    "abilityScores": {
+     "strength": 13,
+     "dexterity": 12,
+     "constitution": 12,
+     "intelligence": 10,
+     "wisdom": 11,
+     "charisma": 10
+    }
+   }
+  },
+  "story": {},
+  "revision": 3,
+  "createdAt": "2026-12-23T03:26:17.803573Z",
+  "updatedAt": "2026-12-23T03:51:33.104214Z",
+  "canEdit": true,
+  "canEditStory": true,
+  "canAccessMasterNotes": true
+ }
+}

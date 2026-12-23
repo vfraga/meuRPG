@@ -1,0 +1,1914 @@
+[
+ {
+  "who": "J",
+  "method": "GetCharacter",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "characterId": "23ca6ebd-14cb-489c-8fa4-f6fe2136233f"
+  },
+  "status": 200,
+  "answer": {
+   "character": {
+    "id": "23ca6ebd-14cb-489c-8fa4-f6fe2136233f",
+    "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+    "kind": "CHARACTER_KIND_PLAYER",
+    "state": "CHARACTER_STATE_LOCKED",
+    "name": "Salgueiro",
+    "playerUserId": "dd59e1b1-0eab-4612-b1fe-5f0ef58d43c4",
+    "sheet": {
+     "full": {
+      "baseScores": {
+       "strength": 10,
+       "dexterity": 14,
+       "constitution": 14,
+       "intelligence": 12,
+       "wisdom": 15,
+       "charisma": 8
+      },
+      "raceKey": "race:dwarf",
+      "subraceKey": "subrace:hill-dwarf",
+      "classes": [
+       {
+        "classKey": "class:druid",
+        "level": 4,
+        "subclassKey": "subclass:land"
+       }
+      ],
+      "backgroundKey": "background:acolyte",
+      "skillProficiencyKeys": [
+       "skill:nature",
+       "skill:perception"
+      ],
+      "hitPoints": {
+       "method": "HIT_POINTS_METHOD_AVERAGE"
+      },
+      "armorKey": "equipment:leather-armor",
+      "shield": true,
+      "weaponKeys": [
+       "equipment:scimitar",
+       "equipment:quarterstaff"
+      ],
+      "cantripKeys": [
+       "spell:produce-flame",
+       "spell:guidance",
+       "spell:shillelagh"
+      ],
+      "preparedSpellKeys": [
+       "spell:cure-wounds",
+       "spell:entangle",
+       "spell:healing-word",
+       "spell:thunderwave"
+      ],
+      "featureChoiceKeys": [
+       "trait:tool-proficiency#tool=proficiency:smiths-tools",
+       "background:acolyte#language=language:abyssal",
+       "background:acolyte#language=language:celestial",
+       "feature:bonus-cantrip=spell:shillelagh",
+       "feature:circle-of-the-land-arctic"
+      ]
+     }
+    },
+    "story": {},
+    "derived": {
+     "contentVersion": "srd51@a8abc93b235c+fx.70",
+     "raceNamePt": "Anão",
+     "subraceNamePt": "Anão da Colina",
+     "backgroundNamePt": "Acólito",
+     "classes": [
+      {
+       "classKey": "class:druid",
+       "namePt": "Druida",
+       "level": 4,
+       "subclassNamePt": "Círculo da Terra"
+      }
+     ],
+     "totalLevel": 4,
+     "proficiencyBonus": 2,
+     "abilities": [
+      {
+       "ability": "ABILITY_STRENGTH",
+       "namePt": "Força",
+       "base": 10,
+       "score": 10
+      },
+      {
+       "ability": "ABILITY_DEXTERITY",
+       "namePt": "Destreza",
+       "base": 14,
+       "score": 14,
+       "modifier": 2
+      },
+      {
+       "ability": "ABILITY_CONSTITUTION",
+       "namePt": "Constituição",
+       "base": 14,
+       "bonus": 2,
+       "score": 16,
+       "modifier": 3
+      },
+      {
+       "ability": "ABILITY_INTELLIGENCE",
+       "namePt": "Inteligência",
+       "base": 12,
+       "score": 12,
+       "modifier": 1
+      },
+      {
+       "ability": "ABILITY_WISDOM",
+       "namePt": "Sabedoria",
+       "base": 15,
+       "bonus": 1,
+       "score": 16,
+       "modifier": 3
+      },
+      {
+       "ability": "ABILITY_CHARISMA",
+       "namePt": "Carisma",
+       "base": 8,
+       "score": 8,
+       "modifier": -1
+      }
+     ],
+     "savingThrows": [
+      {
+       "ability": "ABILITY_STRENGTH",
+       "namePt": "Força"
+      },
+      {
+       "ability": "ABILITY_DEXTERITY",
+       "namePt": "Destreza",
+       "bonus": 2
+      },
+      {
+       "ability": "ABILITY_CONSTITUTION",
+       "namePt": "Constituição",
+       "bonus": 3
+      },
+      {
+       "ability": "ABILITY_INTELLIGENCE",
+       "namePt": "Inteligência",
+       "proficient": true,
+       "bonus": 3
+      },
+      {
+       "ability": "ABILITY_WISDOM",
+       "namePt": "Sabedoria",
+       "proficient": true,
+       "bonus": 5
+      },
+      {
+       "ability": "ABILITY_CHARISMA",
+       "namePt": "Carisma",
+       "bonus": -1
+      }
+     ],
+     "skills": [
+      {
+       "key": "skill:acrobatics",
+       "namePt": "Acrobacia",
+       "ability": "ABILITY_DEXTERITY",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 2
+      },
+      {
+       "key": "skill:animal-handling",
+       "namePt": "Adestrar Animais",
+       "ability": "ABILITY_WISDOM",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 3
+      },
+      {
+       "key": "skill:arcana",
+       "namePt": "Arcanismo",
+       "ability": "ABILITY_INTELLIGENCE",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 1
+      },
+      {
+       "key": "skill:athletics",
+       "namePt": "Atletismo",
+       "ability": "ABILITY_STRENGTH",
+       "proficiency": "PROFICIENCY_LEVEL_NONE"
+      },
+      {
+       "key": "skill:performance",
+       "namePt": "Atuação",
+       "ability": "ABILITY_CHARISMA",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": -1
+      },
+      {
+       "key": "skill:deception",
+       "namePt": "Enganação",
+       "ability": "ABILITY_CHARISMA",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": -1
+      },
+      {
+       "key": "skill:stealth",
+       "namePt": "Furtividade",
+       "ability": "ABILITY_DEXTERITY",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 2
+      },
+      {
+       "key": "skill:history",
+       "namePt": "História",
+       "ability": "ABILITY_INTELLIGENCE",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 1
+      },
+      {
+       "key": "skill:intimidation",
+       "namePt": "Intimidação",
+       "ability": "ABILITY_CHARISMA",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": -1
+      },
+      {
+       "key": "skill:insight",
+       "namePt": "Intuição",
+       "ability": "ABILITY_WISDOM",
+       "proficiency": "PROFICIENCY_LEVEL_PROFICIENT",
+       "bonus": 5
+      },
+      {
+       "key": "skill:investigation",
+       "namePt": "Investigação",
+       "ability": "ABILITY_INTELLIGENCE",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 1
+      },
+      {
+       "key": "skill:medicine",
+       "namePt": "Medicina",
+       "ability": "ABILITY_WISDOM",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 3
+      },
+      {
+       "key": "skill:nature",
+       "namePt": "Natureza",
+       "ability": "ABILITY_INTELLIGENCE",
+       "proficiency": "PROFICIENCY_LEVEL_PROFICIENT",
+       "bonus": 3
+      },
+      {
+       "key": "skill:perception",
+       "namePt": "Percepção",
+       "ability": "ABILITY_WISDOM",
+       "proficiency": "PROFICIENCY_LEVEL_PROFICIENT",
+       "bonus": 5
+      },
+      {
+       "key": "skill:persuasion",
+       "namePt": "Persuasão",
+       "ability": "ABILITY_CHARISMA",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": -1
+      },
+      {
+       "key": "skill:sleight-of-hand",
+       "namePt": "Prestidigitação",
+       "ability": "ABILITY_DEXTERITY",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 2
+      },
+      {
+       "key": "skill:religion",
+       "namePt": "Religião",
+       "ability": "ABILITY_INTELLIGENCE",
+       "proficiency": "PROFICIENCY_LEVEL_PROFICIENT",
+       "bonus": 3
+      },
+      {
+       "key": "skill:survival",
+       "namePt": "Sobrevivência",
+       "ability": "ABILITY_WISDOM",
+       "proficiency": "PROFICIENCY_LEVEL_NONE",
+       "bonus": 3
+      }
+     ],
+     "passivePerception": 15,
+     "passiveInvestigation": 11,
+     "passiveInsight": 15,
+     "initiative": 2,
+     "armorClass": 15,
+     "armorClassDescription": "Armadura de couro + escudo",
+     "hitPointsMax": 39,
+     "hitDice": [
+      {
+       "faces": 8,
+       "count": 4
+      }
+     ],
+     "speedWalkFt": 25,
+     "senses": [
+      {
+       "key": "trait:darkvision",
+       "namePt": "Visão no escuro",
+       "rangeFt": 60,
+       "sense": "darkvision"
+      }
+     ],
+     "spellcasting": [
+      {
+       "classKey": "class:druid",
+       "classNamePt": "Druida",
+       "ability": "ABILITY_WISDOM",
+       "saveDc": 13,
+       "attackBonus": 5,
+       "cantripsKnown": 3,
+       "preparedMax": 7
+      }
+     ],
+     "spellSlots": [
+      {
+       "level": 1,
+       "count": 4
+      },
+      {
+       "level": 2,
+       "count": 3
+      }
+     ],
+     "spells": [
+      {
+       "spell": {
+        "key": "spell:shillelagh",
+        "name": "Shillelagh",
+        "namePt": "Bordão Místico",
+        "schoolKey": "school:transmutation",
+        "schoolNamePt": "Transmutação",
+        "classKeys": [
+         "class:druid"
+        ]
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:produce-flame",
+        "name": "Produce Flame",
+        "namePt": "Criar Chamas",
+        "schoolKey": "school:conjuration",
+        "schoolNamePt": "Conjuração",
+        "classKeys": [
+         "class:druid"
+        ]
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:guidance",
+        "name": "Guidance",
+        "namePt": "Orientação",
+        "schoolKey": "school:divination",
+        "schoolNamePt": "Adivinhação",
+        "classKeys": [
+         "class:cleric",
+         "class:druid"
+        ],
+        "concentration": true
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:entangle",
+        "name": "Entangle",
+        "namePt": "Constrição",
+        "level": 1,
+        "schoolKey": "school:conjuration",
+        "schoolNamePt": "Conjuração",
+        "classKeys": [
+         "class:druid"
+        ],
+        "concentration": true
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:cure-wounds",
+        "name": "Cure Wounds",
+        "namePt": "Curar Ferimentos",
+        "level": 1,
+        "schoolKey": "school:evocation",
+        "schoolNamePt": "Evocação",
+        "classKeys": [
+         "class:bard",
+         "class:cleric",
+         "class:druid",
+         "class:paladin",
+         "class:ranger"
+        ]
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:thunderwave",
+        "name": "Thunderwave",
+        "namePt": "Onda Trovejante",
+        "level": 1,
+        "schoolKey": "school:evocation",
+        "schoolNamePt": "Evocação",
+        "classKeys": [
+         "class:bard",
+         "class:druid",
+         "class:sorcerer",
+         "class:wizard"
+        ]
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:healing-word",
+        "name": "Healing Word",
+        "namePt": "Palavra Curativa",
+        "level": 1,
+        "schoolKey": "school:evocation",
+        "schoolNamePt": "Evocação",
+        "classKeys": [
+         "class:bard",
+         "class:cleric",
+         "class:druid"
+        ]
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:spike-growth",
+        "name": "Spike Growth",
+        "namePt": "Crescer Espinhos",
+        "level": 2,
+        "schoolKey": "school:transmutation",
+        "schoolNamePt": "Transmutação",
+        "classKeys": [
+         "class:druid",
+         "class:ranger"
+        ],
+        "concentration": true
+       },
+       "prepared": true
+      },
+      {
+       "spell": {
+        "key": "spell:hold-person",
+        "name": "Hold Person",
+        "namePt": "Imobilizar Pessoa",
+        "level": 2,
+        "schoolKey": "school:enchantment",
+        "schoolNamePt": "Encantamento",
+        "classKeys": [
+         "class:bard",
+         "class:cleric",
+         "class:druid",
+         "class:sorcerer",
+         "class:warlock",
+         "class:wizard"
+        ],
+        "concentration": true
+       },
+       "prepared": true
+      }
+     ],
+     "attacks": [
+      {
+       "key": "equipment:scimitar",
+       "name": "Scimitar",
+       "namePt": "Cimitarra",
+       "attackBonus": 4,
+       "damage": "1d6+2",
+       "damageTypePt": "cortante",
+       "kind": "ATTACK_KIND_WEAPON",
+       "rangeFt": 5,
+       "damageDice": {
+        "count": 1,
+        "sides": 6,
+        "bonus": 2
+       },
+       "damageTypeKey": "damage-type:slashing",
+       "melee": true
+      },
+      {
+       "key": "equipment:quarterstaff",
+       "name": "Quarterstaff",
+       "namePt": "Bordão",
+       "attackBonus": 2,
+       "damage": "1d6",
+       "damageTypePt": "concussão",
+       "kind": "ATTACK_KIND_WEAPON",
+       "versatileDamage": "1d8",
+       "rangeFt": 5,
+       "damageDice": {
+        "count": 1,
+        "sides": 6
+       },
+       "versatileDamageDice": {
+        "count": 1,
+        "sides": 8
+       },
+       "damageTypeKey": "damage-type:bludgeoning",
+       "melee": true,
+       "grip": "VERSATILE_GRIP_ONE_HAND_SHIELD"
+      },
+      {
+       "key": "spell:produce-flame",
+       "name": "Produce Flame",
+       "namePt": "Criar Chamas",
+       "attackBonus": 5,
+       "damage": "1d8",
+       "damageTypePt": "fogo",
+       "kind": "ATTACK_KIND_SPELL",
+       "rangeFt": 30,
+       "damageDice": {
+        "count": 1,
+        "sides": 8
+       },
+       "damageTypeKey": "damage-type:fire",
+       "beams": 1,
+       "spellDice": "1d8",
+       "magical": true
+      },
+      {
+       "key": "attack:unarmed-strike",
+       "name": "Unarmed Strike",
+       "namePt": "Golpe desarmado",
+       "attackBonus": 2,
+       "damage": "1",
+       "damageTypePt": "concussão",
+       "kind": "ATTACK_KIND_WEAPON",
+       "rangeFt": 5,
+       "damageDice": {
+        "bonus": 1
+       },
+       "damageTypeKey": "damage-type:bludgeoning",
+       "melee": true
+      }
+     ],
+     "features": [
+      {
+       "key": "trait:darkvision",
+       "name": "Darkvision",
+       "namePt": "Visão no Escuro",
+       "sourcePt": "Anão",
+       "description": "You have superior vision in dark and dim conditions. You can see in dim light within 60 feet of you as if it were bright light, and in darkness as if it were dim light. You cannot discern color in darkness, only shades of gray.",
+       "descriptionPt": "Você tem visão superior no escuro e na penumbra. Você enxerga na penumbra a até 18 metros de você como se fosse luz plena, e no escuro como se fosse penumbra. Você não distingue cores no escuro, apenas tons de cinza."
+      },
+      {
+       "key": "trait:dwarven-resilience",
+       "name": "Dwarven Resilience",
+       "namePt": "Resiliência Anã",
+       "sourcePt": "Anão",
+       "description": "You have advantage on saving throws against poison, and you have resistance against poison damage.",
+       "descriptionPt": "Você tem vantagem em testes de resistência contra veneno e tem resistência a dano de veneno."
+      },
+      {
+       "key": "trait:stonecunning",
+       "name": "Stonecunning",
+       "namePt": "Especialização em Rochas",
+       "sourcePt": "Anão",
+       "description": "Whenever you make an Intelligence (History) check related to the origin of stonework, you are considered proficient in the History skill and add double your proficiency bonus to the check, instead of your normal proficiency bonus.",
+       "descriptionPt": "Sempre que você fizer um teste de Inteligência (História) relacionado à origem de trabalhos em pedra, você é considerado proficiente na perícia História e soma o dobro do seu bônus de proficiência ao teste, em vez do seu bônus de proficiência normal."
+      },
+      {
+       "key": "trait:dwarven-combat-training",
+       "name": "Dwarven Combat Training",
+       "namePt": "Treinamento Anão em Combate",
+       "sourcePt": "Anão",
+       "description": "You have proficiency with the battleaxe, handaxe, light hammer, and warhammer.",
+       "descriptionPt": "Você tem proficiência com machado de batalha, machadinha, martelo leve e martelo de guerra."
+      },
+      {
+       "key": "trait:tool-proficiency",
+       "name": "Tool Proficiency",
+       "namePt": "Proficiência com Ferramentas",
+       "sourcePt": "Anão",
+       "description": "You gain proficiency with the artisan's tools of your choice: smith's tools, brewer's supplies, or mason's tools.",
+       "descriptionPt": "Você ganha proficiência com as ferramentas de artesão à sua escolha: ferramentas de ferreiro, suprimentos de cervejeiro ou ferramentas de pedreiro."
+      },
+      {
+       "key": "trait:dwarven-toughness",
+       "name": "Dwarven Toughness",
+       "namePt": "Tenacidade Anã",
+       "sourcePt": "Anão da Colina",
+       "description": "Your hit point maximum increases by 1, and it increases by 1 every time you gain a level.",
+       "descriptionPt": "Seu máximo de pontos de vida aumenta em 1, e aumenta em 1 novamente cada vez que você ganha um nível."
+      },
+      {
+       "key": "background-feature:shelter-of-the-faithful",
+       "name": "Shelter of the Faithful",
+       "namePt": "Abrigo dos Fiéis",
+       "sourcePt": "Acólito",
+       "description": "As an acolyte, you command the respect of those who share your faith, and you can perform the religious ceremonies of your deity. You and your adventuring companions can expect to receive free healing and care at a temple, shrine, or other established presence of your faith, though you must provide any material components needed for spells. Those who share your religion will support you (but only you) at a modest lifestyle.\n\nYou might also have ties to a specific temple dedicated to your chosen deity or pantheon, and you have a residence there. This could be the temple where you used to serve, if you remain on good terms with it, or a temple where you have found a new home. While near your temple, you can call upon the priests for assistance, provided the assistance you ask for is not hazardous and you remain in good standing with your temple.",
+       "descriptionPt": "Como acólito, você inspira o respeito daqueles que compartilham sua fé, e pode realizar as cerimônias religiosas de sua divindade. Você e seus companheiros de aventura podem esperar receber cura e cuidados gratuitos em um templo, santuário ou outra presença estabelecida de sua fé, embora você deva fornecer quaisquer componentes materiais necessários para magias. Aqueles que compartilham sua religião vão sustentar você (mas apenas você) com um estilo de vida modesto.\n\nVocê também pode ter laços com um templo específico dedicado à divindade ou panteão que escolheu, e ter uma residência ali. Pode ser o templo em que você servia, caso continue em boas relações com ele, ou um templo onde encontrou um novo lar. Enquanto estiver perto de seu templo, você pode pedir ajuda aos sacerdotes, desde que a ajuda solicitada não seja perigosa e você continue em boa posição perante o templo."
+      },
+      {
+       "key": "feature:spellcasting-druid",
+       "name": "Spellcasting: Druid",
+       "namePt": "Conjuração: Druida",
+       "sourcePt": "Druida 1",
+       "description": "Drawing on the divine essence of nature itself, you can cast spells to shape that essence to your will.",
+       "descriptionPt": "Valendo-se da essência divina da própria natureza, você pode conjurar magias para moldar essa essência à sua vontade."
+      },
+      {
+       "key": "feature:druidic",
+       "name": "Druidic",
+       "namePt": "Druídico",
+       "sourcePt": "Druida 1",
+       "description": "You know Druidic, the secret language of druids. You can speak the language and use it to leave hidden messages. You and others who know this language automatically spot such a message. Others spot the message's presence with a successful DC 15 Wisdom (Perception) check but can't decipher it without magic.",
+       "descriptionPt": "Você conhece o Druídico, o idioma secreto dos druidas. Você pode falá-lo e usá-lo para deixar mensagens ocultas. Você e outros que conheçam este idioma percebem automaticamente essas mensagens. Os demais percebem a presença da mensagem com um teste de Sabedoria (Percepção) CD 15 bem-sucedido, mas não conseguem decifrá-la sem magia."
+      },
+      {
+       "key": "feature:druid-circle",
+       "name": "Druid Circle",
+       "namePt": "Círculo Druídico",
+       "sourcePt": "Druida 2",
+       "description": "At 2nd level, you choose to identify with a circle of druids, such as the Circle of the Land. Your choice grants you features at 2nd level and again at 6th, 10th, and 14th level.",
+       "descriptionPt": "No 2º nível, você escolhe se identificar com um círculo de druidas, como o Círculo da Terra. Sua escolha concede características no 2º nível e novamente no 6º, 10º e 14º níveis."
+      },
+      {
+       "key": "feature:bonus-cantrip",
+       "name": "Bonus Cantrip",
+       "namePt": "Truque Adicional",
+       "sourcePt": "Círculo da Terra (Druida 2)",
+       "description": "When you choose this circle at 2nd level, you learn one additional druid cantrip of your choice.",
+       "descriptionPt": "Quando você escolhe este círculo, no 2º nível, você aprende um truque de druida adicional à sua escolha."
+      },
+      {
+       "key": "feature:natural-recovery",
+       "name": "Natural Recovery",
+       "namePt": "Recuperação Natural",
+       "sourcePt": "Círculo da Terra (Druida 2)",
+       "description": "Starting at 2nd level, you can regain some of your magical energy by sitting in meditation and communing with nature. During a short rest, you choose expended spell slots to recover. The spell slots can have a combined level that is equal to or less than half your druid level (rounded up), and none of the slots can be 6th level or higher. You can't use this feature again until you finish a long rest.\n\nFor example, when you are a 4th-level druid, you can recover up to two levels worth of spell slots. You can recover either a 2nd-level slot or two 1st-level slots.",
+       "descriptionPt": "A partir do 2º nível, você pode recuperar parte da sua energia mágica ao sentar-se em meditação e comungar com a natureza. Durante um descanso curto, você escolhe espaços de magia gastos para recuperar. Os espaços de magia podem ter um nível combinado igual ou menor que metade do seu nível de druida (arredondado para cima), e nenhum dos espaços pode ser de 6º nível ou superior. Você não pode usar esta característica novamente até terminar um descanso longo.\n\nPor exemplo, quando você é um druida de 4º nível, pode recuperar até dois níveis de espaços de magia. Você pode recuperar um espaço de 2º nível ou dois espaços de 1º nível."
+      },
+      {
+       "key": "feature:circle-of-the-land",
+       "name": "Circle of the Land",
+       "namePt": "Círculo da Terra",
+       "sourcePt": "Círculo da Terra (Druida 2)",
+       "description": "The Circle of the Land is made up of mystics and sages who safeguard ancient knowledge and rites through a vast oral tradition. These druids meet within sacred circles of trees or standing stones to whisper primal secrets in Druidic. The circle's wisest members preside as the chief priests of communities that hold to the Old Faith and serve as advisors to the rulers of those folk. As a member of this circle, your magic is influenced by the land where you were initiated into the circle's mysterious rites.",
+       "descriptionPt": "O Círculo da Terra é formado por místicos e sábios que guardam conhecimentos e ritos antigos por meio de uma vasta tradição oral. Esses druidas se reúnem em círculos sagrados de árvores ou pedras erguidas para sussurrar segredos primitivos em Druídico. Os membros mais sábios do círculo presidem como sumos sacerdotes das comunidades que seguem a Antiga Fé e servem de conselheiros aos governantes desses povos. Como membro deste círculo, sua magia é influenciada pela terra onde você foi iniciado nos ritos misteriosos do círculo."
+      },
+      {
+       "key": "feature:circle-spells-1",
+       "name": "Circle Spells",
+       "namePt": "Magias de Círculo",
+       "sourcePt": "Círculo da Terra (Druida 3)",
+       "description": "Your mystical connection to the land infuses you with the ability to cast certain spells. At 3rd, 5th, 7th, and 9th level you gain access to circle spells connected to the land where you became a druid.\n\nChoose that land--arctic, coast, desert, forest, grassland, mountain, or swamp--and consult the associated list of spells.\n\nOnce you gain access to a circle spell, you always have it prepared, and it doesn't count against the number of spells you can prepare each day. If you gain access to a spell that doesn't appear on the druid spell list, the spell is nonetheless a druid spell for you.",
+       "descriptionPt": "Sua conexão mística com a terra lhe infunde a capacidade de conjurar certas magias. No 3º, 5º, 7º e 9º níveis, você ganha acesso a magias de círculo ligadas à terra onde você se tornou druida.\n\nEscolha essa terra (ártico, costa, deserto, floresta, planície, montanha ou pântano) e consulte a lista de magias associada.\n\nDepois que você ganha acesso a uma magia de círculo, ela está sempre preparada e não conta no número de magias que você pode preparar a cada dia. Se você ganhar acesso a uma magia que não aparece na lista de magias de druida, ainda assim ela é uma magia de druida para você."
+      },
+      {
+       "key": "feature:wild-shape-cr-1-2-or-below-no-flying-speed",
+       "name": "Wild Shape (CR 1/2 or below, no flying speed)",
+       "namePt": "Forma Selvagem (ND 1/2 ou menor, sem voo)",
+       "sourcePt": "Druida 4",
+       "description": "Starting at 2nd level, you can use your action to magically assume the shape of a beast that you have seen before. You can use this feature twice. You regain expended uses when you finish a short or long rest.\n\nYour druid level determines the beasts you can transform into, as shown in the Beast Shapes table. At 2nd level, for example, you can transform into any beast that has a challenge rating of 1/4 or lower that doesn't have a flying or swimming speed.\n\nYou can stay in a beast shape for a number of hours equal to half your druid level (rounded down). You then revert to your normal form unless you expend another use of this feature. You can revert to your normal form earlier by using a bonus action on your turn. You automatically revert if you fall unconscious, drop to 0 hit points, or die.\n\nWhile you are transformed, the following rules apply:\n\n- Your game statistics are replaced by the statistics of the beast, but you retain your alignment, personality, and Intelligence, Wisdom, and Charisma scores. You also retain all of your skill and saving throw proficiencies, in addition to gaining those of the creature. If the creature has the same proficiency as you and the bonus in its stat block is higher than yours, use the creature's bonus instead of yours. If the creature has any legendary or lair actions, you can't use them.\n\n- When you transform, you assume the beast's hit points and Hit Dice. When you revert to your normal form, you return to the number of hit points you had before you transformed. However, if you revert as a result of dropping to 0 hit points, any excess damage carries over to your normal form. For example, if you take 10 damage in animal form and have only 1 hit point left, you revert and take 9 damage. As long as the excess damage doesn't reduce your normal form to 0 hit points, you aren't knocked unconscious.\n\n- You can't cast spells, and your ability to speak or take any action that requires hands is limited to the capabilities of your beast form. Transforming doesn't break your concentration on a spell you've already cast, however, or prevent you from taking actions that are part of a spell, such as call lightning, that you've already cast.\n\n- You retain the benefit of any features from your class, race, or other source and can use them if the new form is physically capable of doing so. However, you can't use any of your special senses, such as darkvision, unless your new form also has that sense.\n\n- You choose whether your equipment falls to the ground in your space, merges into your new form, or is worn by it. Worn equipment functions as normal, but the GM decides whether it is practical for the new form to wear a piece of equipment, based on the creature's shape and size. Your equipment doesn't change size or shape to match the new form, and any equipment that the new form can't wear must either fall to the ground or merge with it. Equipment that merges with the form has no effect until you leave the form.",
+       "descriptionPt": "A partir do 2º nível, você pode usar sua ação para assumir magicamente a forma de uma fera que já tenha visto. Você pode usar esta característica duas vezes. Você recupera os usos gastos quando termina um descanso curto ou longo.\n\nSeu nível de druida determina as feras nas quais você pode se transformar, conforme mostrado na tabela de Formas de Fera. No 2º nível, por exemplo, você pode se transformar em qualquer fera com nível de desafio 1/4 ou menor que não tenha deslocamento de voo ou de natação.\n\nVocê pode permanecer em forma de fera por um número de horas igual à metade do seu nível de druida (arredondado para baixo). Depois, você volta à sua forma normal, a menos que gaste outro uso desta característica. Você pode voltar à forma normal antes usando uma ação bônus no seu turno. Você volta automaticamente se cair Inconsciente, chegar a 0 pontos de vida ou morrer.\n\nEnquanto estiver transformado, aplicam-se as seguintes regras:\n\n- Suas estatísticas de jogo são substituídas pelas da fera, mas você mantém seu alinhamento, sua personalidade e seus valores de Inteligência, Sabedoria e Carisma. Você também mantém todas as suas proficiências em perícias e testes de resistência, além de receber as da criatura. Se a criatura tiver a mesma proficiência que você e o bônus em sua ficha for maior que o seu, use o bônus da criatura em vez do seu. Se a criatura tiver ações lendárias ou ações de covil, você não pode usá-las.\n\n- Quando você se transforma, assume os pontos de vida e os dados de vida da fera. Quando volta à sua forma normal, retorna ao número de pontos de vida que tinha antes de se transformar. No entanto, se você voltar por ter chegado a 0 pontos de vida, qualquer dano excedente passa para a sua forma normal. Por exemplo, se você sofre 10 de dano na forma animal e tem apenas 1 ponto de vida restante, você volta e sofre 9 de dano. Desde que o dano excedente não reduza sua forma normal a 0 pontos de vida, você não fica Inconsciente.\n\n- Você não pode conjurar magias, e sua capacidade de falar ou realizar qualquer ação que exija mãos é limitada às capacidades da sua forma de fera. No entanto, transformar-se não interrompe sua concentração em uma magia que você já conjurou, nem o impede de realizar ações que fazem parte de uma magia, como Convocar Relâmpagos, que você já conjurou.\n\n- Você mantém o benefício de quaisquer características da sua classe, raça ou outra fonte e pode usá-las se a nova forma for fisicamente capaz disso. No entanto, você não pode usar nenhum de seus sentidos especiais, como visão no escuro, a menos que a nova forma também tenha esse sentido.\n\n- Você escolhe se o seu equipamento cai no chão no seu espaço, se funde com a nova forma ou é vestido por ela. O equipamento vestido funciona normalmente, mas o Mestre decide se é prático para a nova forma vestir um item, com base no formato e no tamanho da criatura. Seu equipamento não muda de tamanho nem de formato para se ajustar à nova forma, e qualquer equipamento que a nova forma não possa vestir deve cair no chão ou se fundir a ela. O equipamento que se funde à forma não tem efeito até você sair dela."
+      },
+      {
+       "key": "feature:druid-ability-score-improvement-1",
+       "name": "Ability Score Improvement",
+       "namePt": "Incremento no Valor de Habilidade",
+       "sourcePt": "Druida 4",
+       "description": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+       "descriptionPt": "Quando você alcança o 4º nível, e novamente no 8º, 12º, 16º e 19º níveis, você pode aumentar um valor de habilidade à sua escolha em 2, ou aumentar dois valores de habilidade à sua escolha em 1. Como de costume, você não pode elevar um valor de habilidade acima de 20 com esta característica."
+      },
+      {
+       "key": "feature:circle-of-the-land-arctic",
+       "name": "Circle of the Land: Arctic",
+       "namePt": "Círculo da Terra: Ártico",
+       "sourcePt": "Círculo da Terra (Druida 2)",
+       "description": "The Circle of the Land is made up of mystics and sages who safeguard ancient knowledge and rites through a vast oral tradition. These druids meet within sacred circles of trees or standing stones to whisper primal secrets in Druidic. The circle's wisest members preside as the chief priests of communities that hold to the Old Faith and serve as advisors to the rulers of those folk. As a member of this circle, your magic is influenced by the land where you were initiated into the circle's mysterious rites.",
+       "descriptionPt": "O Círculo da Terra é formado por místicos e sábios que guardam conhecimentos e ritos antigos por meio de uma vasta tradição oral. Esses druidas se reúnem em círculos sagrados de árvores ou pedras erguidas para sussurrar segredos primitivos em Druídico. Os membros mais sábios do círculo presidem como sumos sacerdotes das comunidades que seguem a Antiga Fé e servem de conselheiros aos governantes desses povos. Como membro deste círculo, sua magia é influenciada pela terra onde você foi iniciado nos ritos misteriosos do círculo.",
+       "optionOfPt": "Círculo da Terra",
+       "optionOfKey": "feature:circle-of-the-land"
+      }
+     ],
+     "languages": [
+      "Comum",
+      "Anão",
+      "Abissal",
+      "Celestial"
+     ],
+     "proficiencies": {
+      "armor": [
+       "Armaduras leves",
+       "Armaduras médias",
+       "Escudos"
+      ],
+      "weapons": [
+       "Adagas",
+       "Azagaias",
+       "Bordões",
+       "Cimitarras",
+       "Dardos",
+       "Foices curtas",
+       "Fundas",
+       "Lanças",
+       "Maças",
+       "Machadinhas",
+       "Machados de batalha",
+       "Martelos de guerra",
+       "Martelos leves",
+       "Porretes"
+      ],
+      "tools": [
+       "Ferramentas de ferreiro",
+       "Kit de herbalismo"
+      ]
+     },
+     "hints": [
+      {
+       "sourceKey": "trait:dwarven-resilience",
+       "text": "Vantagem em testes de resistência contra veneno."
+      },
+      {
+       "sourceKey": "trait:dwarven-resilience",
+       "text": "Resistência a dano de veneno."
+      },
+      {
+       "sourceKey": "trait:stonecunning",
+       "text": "História +5 sobre a origem de trabalhos em pedra."
+      },
+      {
+       "sourceKey": "feature:natural-recovery",
+       "text": "Recuperação natural: uma vez por dia, num descanso curto, recupera espaços de magia que somem até 2 níveis (nenhum de 6º nível ou mais)."
+      }
+     ],
+     "resources": [
+      {
+       "key": "wild_shape",
+       "namePt": "Forma Selvagem",
+       "max": 2,
+       "recharge": "RECHARGE_SHORT_REST",
+       "sourceKey": "feature:wild-shape-cr-1-4-or-below-no-flying-or-swim-speed"
+      },
+      {
+       "key": "natural_recovery",
+       "namePt": "Recuperação Natural",
+       "max": 1,
+       "recharge": "RECHARGE_LONG_REST",
+       "sourceKey": "feature:natural-recovery"
+      }
+     ],
+     "actions": [
+      {
+       "key": "feature:wild-shape-cr-1-4-or-below-no-flying-or-swim-speed",
+       "namePt": "Forma Selvagem",
+       "economy": "ACTION_ECONOMY_ACTION",
+       "resourceKey": "wild_shape",
+       "sourceKey": "feature:wild-shape-cr-1-4-or-below-no-flying-or-swim-speed"
+      }
+     ],
+     "standardActions": [
+      {
+       "key": "standard:attack",
+       "namePt": "Atacar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:cast-a-spell",
+       "namePt": "Conjurar uma magia",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:dash",
+       "namePt": "Disparada",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:disengage",
+       "namePt": "Desengajar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:dodge",
+       "namePt": "Esquivar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:help",
+       "namePt": "Ajudar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:hide",
+       "namePt": "Esconder",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:ready",
+       "namePt": "Preparar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:search",
+       "namePt": "Procurar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      {
+       "key": "standard:use-an-object",
+       "namePt": "Usar um objeto",
+       "economy": "ACTION_ECONOMY_ACTION"
+      }
+     ],
+     "nextLevelXp": 6500,
+     "hitPointsFromEffects": 4,
+     "resistances": [
+      {
+       "damageType": "damage-type:poison",
+       "damageTypeNamePt": "veneno",
+       "sourceKey": "trait:dwarven-resilience"
+      }
+     ],
+     "size": "Medium",
+     "gear": [
+      {
+       "key": "equipment:leather-armor",
+       "namePt": "Armadura de couro",
+       "kind": "GEAR_KIND_ARMOR",
+       "equipped": true,
+       "armorClassIfToggled": 14,
+       "count": 1
+      },
+      {
+       "key": "equipment:shield",
+       "namePt": "Escudo",
+       "kind": "GEAR_KIND_SHIELD",
+       "equipped": true,
+       "armorClassIfToggled": 13,
+       "count": 1
+      },
+      {
+       "key": "equipment:scimitar",
+       "namePt": "Cimitarra",
+       "kind": "GEAR_KIND_WEAPON",
+       "equipped": true,
+       "count": 1
+      },
+      {
+       "key": "equipment:quarterstaff",
+       "namePt": "Bordão",
+       "kind": "GEAR_KIND_WEAPON",
+       "equipped": true,
+       "count": 1
+      }
+     ],
+     "carryCapacityLb": 150
+    },
+    "revision": 1,
+    "sheetLockedAt": "2026-12-23T03:25:13.563017Z",
+    "createdAt": "2026-12-23T03:25:13.492523Z",
+    "updatedAt": "2026-12-23T03:25:13.492523Z"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "GetCampaignExport",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0"
+  },
+  "status": 200,
+  "answer": {
+   "export": {
+    "id": "[cut]",
+    "state": "CAMPAIGN_EXPORT_STATE_DONE",
+    "percent": 100,
+    "fileName": "Segunda_A04_mesa.meurpg.zip",
+    "byteSize": "229097",
+    "entryCount": 12,
+    "createdAt": "2026-12-23T03:41:17.920225Z",
+    "finishedAt": "2026-12-23T03:41:17.961303Z",
+    "expiresAt": "2026-12-24T03:41:17.961303Z",
+    "downloadPath": "/downloads/campaign-exports/[cut]"
+   },
+   "estimatedBytes": "1271169",
+   "limitBytes": "209715200"
+  }
+ },
+ {
+  "who": "M",
+  "method": "ListMaps",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0"
+  },
+  "status": 200,
+  "answer": {
+   "maps": [
+    {
+     "id": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+     "name": "Cripta da chave",
+     "image": {
+      "id": "a8daee01-2489-423e-8dfd-28735090df1f",
+      "url": "/images/a8daee01-2489-423e-8dfd-28735090df1f",
+      "thumbnailUrl": "/images/a8daee01-2489-423e-8dfd-28735090df1f/thumb",
+      "width": 744,
+      "height": 504,
+      "name": "Cripta da chave (masmorra)"
+     },
+     "revealed": true,
+     "current": true,
+     "pointCount": 8,
+     "revision": 2,
+     "createdAt": "2026-12-23T03:26:37.982802Z",
+     "updatedAt": "2026-12-23T03:40:07.272960Z",
+     "gridColumns": 31,
+     "gridRows": 21,
+     "fogEnabled": true,
+     "baseLight": "LIGHT_LEVEL_DIM",
+     "layersRevision": 4,
+     "drawnColumns": 31,
+     "drawnRows": 21,
+     "squareFactor": 1,
+     "generatedDungeon": true
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "GetMap",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353"
+  },
+  "status": 200,
+  "answer": {
+   "map": {
+    "id": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+    "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+    "name": "Cripta da chave",
+    "image": {
+     "id": "a8daee01-2489-423e-8dfd-28735090df1f",
+     "url": "/images/a8daee01-2489-423e-8dfd-28735090df1f",
+     "thumbnailUrl": "/images/a8daee01-2489-423e-8dfd-28735090df1f/thumb",
+     "width": 744,
+     "height": 504,
+     "name": "Cripta da chave (masmorra)"
+    },
+    "revealed": true,
+    "current": true,
+    "pointCount": 8,
+    "revision": 2,
+    "createdAt": "2026-12-23T03:26:37.982802Z",
+    "updatedAt": "2026-12-23T03:40:07.272960Z",
+    "gridColumns": 31,
+    "gridRows": 21,
+    "fogEnabled": true,
+    "baseLight": "LIGHT_LEVEL_DIM",
+    "layersRevision": 4,
+    "drawnColumns": 31,
+    "drawnRows": 21,
+    "squareFactor": 1,
+    "generatedDungeon": true
+   },
+   "points": [
+    {
+     "id": "dc39fdd4-9e15-4048-a0ed-26ea634dda3a",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_SUBMAP",
+     "name": "Escada para cima",
+     "xBp": 7580,
+     "yBp": 4523,
+     "revealed": true,
+     "createdAt": "2026-12-23T03:26:38.003207Z",
+     "updatedAt": "2026-12-23T03:26:38.003207Z",
+     "stairs": "STAIR_DIRECTION_UP"
+    },
+    {
+     "id": "e8e158ac-2e97-4ba5-bedb-a939dc02958a",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_SUBMAP",
+     "name": "Escada para baixo",
+     "xBp": 8870,
+     "yBp": 1666,
+     "revealed": true,
+     "createdAt": "2026-12-23T03:26:38.009295Z",
+     "updatedAt": "2026-12-23T03:26:38.009295Z",
+     "stairs": "STAIR_DIRECTION_DOWN"
+    },
+    {
+     "id": "fe16d243-aaa0-4fcc-addb-71d0c203bfd2",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_BATTLE",
+     "name": "Nova batalha",
+     "xBp": 1459,
+     "yBp": 6433,
+     "createdAt": "2026-12-23T03:26:57.913055Z",
+     "updatedAt": "2026-12-23T03:37:28.919815Z"
+    },
+    {
+     "id": "828e0b9c-3d52-4904-9bab-1089eb17f522",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_TREASURE",
+     "name": "Tesouro de covil",
+     "description": "Moedas: 154 PC, 171 PP e 209 PO.\nGemas:\n- Quartzo-fumê (6 PO)\n- Sodalita (6 PO)\n- 2 × Ametista clara (18 PO cada)\nObras de arte:\n- Apito de osso de ave entalhado com ondas (9 PO)\n- Fivela de cobre martelado de um cinto de tropeiro (9 PO)\nItens mágicos:\n- Poção de envenenamento (item incomum)\n- Barco dobrável (item raro)",
+     "xBp": 8548,
+     "yBp": 4523,
+     "createdAt": "2026-12-23T03:28:20.514741Z",
+     "updatedAt": "2026-12-23T03:33:17.446514Z",
+     "treasureValuePo": 293
+    },
+    {
+     "id": "19c4529b-2f14-4b10-8086-bb9b3fd8946b",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_SCENE",
+     "name": "Capela alagada",
+     "description": "Água até o joelho. Um altar partido.",
+     "xBp": 2096,
+     "yBp": 3095,
+     "createdAt": "2026-12-23T03:36:22.882092Z",
+     "updatedAt": "2026-12-23T03:37:05.122567Z",
+     "hooks": "**Gancho:** o sacristão viu a chave.",
+     "clues": [
+      {
+       "id": "a9a70f87-9428-4e99-b4cc-7c05b17256dc",
+       "text": "O sacristão mente: a chave está no poço.",
+       "revealedTo": [
+        {
+         "characterId": "23ca6ebd-14cb-489c-8fa4-f6fe2136233f",
+         "characterName": "Salgueiro",
+         "revealedAt": "2026-12-23T03:37:43.913481Z"
+        }
+       ]
+      }
+     ],
+     "images": [
+      {
+       "id": "6a985d3d-4df3-48e2-943c-2e07e8b919c1",
+       "name": "Carta"
+      },
+      {
+       "id": "a69208e7-7ead-4ee4-bfb9-12f717338a88",
+       "name": "Retrato"
+      }
+     ]
+    },
+    {
+     "id": "8cc19510-1949-4d14-b0fc-2c6f03ba2bdb",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_TRAP",
+     "name": "Fosso escondido",
+     "description": "Fosso com a tampa igual ao piso, que abre como um alçapão. Notar a tampa: Percepção CD 15; confirmar o fosso: Investigação CD 15. Queda de 6 m: 2d6 de concussão, e a pessoa fica Derrubada.",
+     "xBp": 1452,
+     "yBp": 5952,
+     "createdAt": "2026-12-23T03:40:11.422851Z",
+     "updatedAt": "2026-12-23T03:40:20.076359Z",
+     "trap": {
+      "presetKey": "trap:hidden-pit",
+      "noticeDc": 15,
+      "findDc": 15,
+      "areaSize": 2,
+      "trigger": "TRAP_TRIGGER_ENTER",
+      "effect": {
+       "damage": [
+        {
+         "dice": "2d6",
+         "damageTypeKey": "damage-type:bludgeoning",
+         "damageTypePt": "concussão"
+        }
+       ],
+       "conditions": [
+        {
+         "conditionKey": "condition:prone",
+         "conditionPt": "Derrubado"
+        }
+       ],
+       "targets": "TRAP_TARGETS_AREA"
+      },
+      "state": "TRAP_STATE_ARMED"
+     },
+     "trapRevealedTo": [
+      {
+       "characterId": "23ca6ebd-14cb-489c-8fa4-f6fe2136233f",
+       "characterName": "Salgueiro",
+       "how": "TRAP_REVEAL_HOW_NOTICED",
+       "at": "2026-12-23T03:40:32.700267Z"
+      }
+     ]
+    },
+    {
+     "id": "0cd428fb-3758-4b30-8667-9aed8c51f41b",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_TRAP",
+     "name": "Fio 18",
+     "xBp": 2097,
+     "yBp": 5476,
+     "createdAt": "2026-12-23T03:40:55.773068Z",
+     "updatedAt": "2026-12-23T03:40:55.773068Z",
+     "trap": {
+      "noticeDc": 18,
+      "findDc": 18,
+      "areaSize": 1,
+      "trigger": "TRAP_TRIGGER_MANUAL",
+      "effect": {
+       "targets": "TRAP_TARGETS_AREA"
+      },
+      "state": "TRAP_STATE_ARMED"
+     },
+     "trapRevealedTo": [
+      {
+       "characterId": "23ca6ebd-14cb-489c-8fa4-f6fe2136233f",
+       "characterName": "Salgueiro",
+       "how": "TRAP_REVEAL_HOW_SEARCHED",
+       "at": "2026-12-23T03:40:55.816429Z"
+      }
+     ]
+    },
+    {
+     "id": "894fa59f-42e3-4fad-bbba-648a82d5d26b",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_TRAP",
+     "name": "Fio dois",
+     "xBp": 2097,
+     "yBp": 4524,
+     "createdAt": "2026-12-23T03:41:05.674986Z",
+     "updatedAt": "2026-12-23T03:41:05.674986Z",
+     "trap": {
+      "noticeDc": 18,
+      "findDc": 18,
+      "areaSize": 1,
+      "trigger": "TRAP_TRIGGER_MANUAL",
+      "effect": {
+       "targets": "TRAP_TARGETS_AREA"
+      },
+      "state": "TRAP_STATE_ARMED"
+     },
+     "trapRevealedTo": [
+      {
+       "characterId": "23ca6ebd-14cb-489c-8fa4-f6fe2136233f",
+       "characterName": "Salgueiro",
+       "how": "TRAP_REVEAL_HOW_SEARCHED",
+       "at": "2026-12-23T03:41:07.789998Z"
+      }
+     ]
+    }
+   ],
+   "tokens": "[cut]"
+  }
+ },
+ {
+  "who": "M",
+  "method": "ListBattleEncounters",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353"
+  },
+  "status": 200,
+  "answer": {
+   "encounters": [
+    {
+     "mapPointId": "fe16d243-aaa0-4fcc-addb-71d0c203bfd2",
+     "creatureCount": 7,
+     "updatedAt": "2026-12-23T03:27:40.756844Z"
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "ListCharacters",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0"
+  },
+  "status": 200,
+  "answer": {
+   "characters": [
+    {
+     "id": "23ca6ebd-14cb-489c-8fa4-f6fe2136233f",
+     "kind": "CHARACTER_KIND_PLAYER",
+     "state": "CHARACTER_STATE_LOCKED",
+     "name": "Salgueiro",
+     "playerUserId": "dd59e1b1-0eab-4612-b1fe-5f0ef58d43c4",
+     "classSummary": "Druida 4",
+     "raceNamePt": "Anão da Colina",
+     "createdAt": "2026-12-23T03:25:13.492523Z",
+     "pendingChoiceCount": 0
+    },
+    {
+     "id": "965084c6-b93e-4613-b19c-d462f8a7d19d",
+     "kind": "CHARACTER_KIND_PLAYER",
+     "state": "CHARACTER_STATE_LOCKED",
+     "name": "Brasido",
+     "playerUserId": "8e91cb8b-b1c9-4629-bb67-2c17e101b9ac",
+     "classSummary": "Bruxo 4",
+     "raceNamePt": "Tiefling",
+     "createdAt": "2026-12-23T03:25:13.534129Z",
+     "pendingChoiceCount": 0
+    },
+    {
+     "id": "aa209a67-78cc-488b-a3c2-6e3f6ef1b675",
+     "kind": "CHARACTER_KIND_STORY",
+     "state": "CHARACTER_STATE_DRAFT",
+     "name": "Dona Quitéria",
+     "createdAt": "2026-12-23T03:25:42.559049Z"
+    },
+    {
+     "id": "bec066a9-dab5-47f2-b435-980b3bc8352a",
+     "kind": "CHARACTER_KIND_MINION",
+     "state": "CHARACTER_STATE_DRAFT",
+     "name": "Capitã Ilda",
+     "createdAt": "2026-12-23T03:26:17.803573Z"
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "GetDungeonRooms",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353"
+  },
+  "status": 200,
+  "answer": {
+   "rooms": [
+    {
+     "id": 1,
+     "floor": {
+      "x": 1,
+      "y": 9,
+      "width": 7,
+      "height": 9
+     },
+     "centerCol": 4,
+     "centerRow": 13,
+     "exits": [
+      {
+       "side": "DUNGEON_SIDE_NORTH",
+       "x": 3,
+       "y": 8,
+       "kind": "DUNGEON_DOOR_KIND_CLOSED"
+      },
+      {
+       "side": "DUNGEON_SIDE_NORTH",
+       "x": 7,
+       "y": 8,
+       "kind": "DUNGEON_DOOR_KIND_ARCHWAY",
+       "otherRoomId": 2
+      },
+      {
+       "side": "DUNGEON_SIDE_EAST",
+       "x": 8,
+       "y": 13,
+       "kind": "DUNGEON_DOOR_KIND_CLOSED"
+      },
+      {
+       "side": "DUNGEON_SIDE_SOUTH",
+       "x": 1,
+       "y": 18,
+       "kind": "DUNGEON_DOOR_KIND_SECRET"
+      }
+     ]
+    },
+    {
+     "id": 2,
+     "floor": {
+      "x": 5,
+      "y": 5,
+      "width": 3,
+      "height": 3
+     },
+     "centerCol": 6,
+     "centerRow": 6,
+     "exits": [
+      {
+       "side": "DUNGEON_SIDE_NORTH",
+       "x": 5,
+       "y": 4,
+       "kind": "DUNGEON_DOOR_KIND_CLOSED"
+      },
+      {
+       "side": "DUNGEON_SIDE_SOUTH",
+       "x": 7,
+       "y": 8,
+       "kind": "DUNGEON_DOOR_KIND_ARCHWAY",
+       "otherRoomId": 1
+      },
+      {
+       "side": "DUNGEON_SIDE_WEST",
+       "x": 4,
+       "y": 5,
+       "kind": "DUNGEON_DOOR_KIND_CLOSED"
+      }
+     ],
+     "scenePointIds": [
+      "19c4529b-2f14-4b10-8086-bb9b3fd8946b"
+     ]
+    },
+    {
+     "id": 3,
+     "floor": {
+      "x": 25,
+      "y": 5,
+      "width": 3,
+      "height": 9
+     },
+     "centerCol": 26,
+     "centerRow": 9,
+     "exits": [
+      {
+       "side": "DUNGEON_SIDE_NORTH",
+       "x": 25,
+       "y": 4,
+       "kind": "DUNGEON_DOOR_KIND_CLOSED"
+      },
+      {
+       "side": "DUNGEON_SIDE_SOUTH",
+       "x": 27,
+       "y": 14,
+       "kind": "DUNGEON_DOOR_KIND_SECRET"
+      },
+      {
+       "side": "DUNGEON_SIDE_WEST",
+       "x": 24,
+       "y": 13,
+       "kind": "DUNGEON_DOOR_KIND_BARRED"
+      }
+     ]
+    },
+    {
+     "id": 4,
+     "floor": {
+      "x": 15,
+      "y": 7,
+      "width": 5,
+      "height": 7
+     },
+     "centerCol": 17,
+     "centerRow": 10,
+     "exits": [
+      {
+       "side": "DUNGEON_SIDE_NORTH",
+       "x": 15,
+       "y": 6,
+       "kind": "DUNGEON_DOOR_KIND_ARCHWAY"
+      },
+      {
+       "side": "DUNGEON_SIDE_EAST",
+       "x": 20,
+       "y": 13,
+       "kind": "DUNGEON_DOOR_KIND_ARCHWAY"
+      },
+      {
+       "side": "DUNGEON_SIDE_SOUTH",
+       "x": 15,
+       "y": 14,
+       "kind": "DUNGEON_DOOR_KIND_CLOSED"
+      },
+      {
+       "side": "DUNGEON_SIDE_WEST",
+       "x": 14,
+       "y": 13,
+       "kind": "DUNGEON_DOOR_KIND_SECRET",
+       "otherRoomId": 5
+      }
+     ]
+    },
+    {
+     "id": 5,
+     "floor": {
+      "x": 11,
+      "y": 13,
+      "width": 3,
+      "height": 7
+     },
+     "centerCol": 12,
+     "centerRow": 16,
+     "exits": [
+      {
+       "side": "DUNGEON_SIDE_NORTH",
+       "x": 13,
+       "y": 12,
+       "kind": "DUNGEON_DOOR_KIND_ARCHWAY"
+      },
+      {
+       "side": "DUNGEON_SIDE_EAST",
+       "x": 14,
+       "y": 13,
+       "kind": "DUNGEON_DOOR_KIND_SECRET",
+       "otherRoomId": 4
+      },
+      {
+       "side": "DUNGEON_SIDE_WEST",
+       "x": 10,
+       "y": 13,
+       "kind": "DUNGEON_DOOR_KIND_ARCHWAY"
+      }
+     ]
+    }
+   ],
+   "options": {
+    "width": 31,
+    "height": 21,
+    "mask": "DUNGEON_MASK_NONE",
+    "maskHole": 40,
+    "roomSideMin": 3,
+    "roomSideMax": 9,
+    "aspectLimit": 3,
+    "roomDensity": 100,
+    "placement": "DUNGEON_PLACEMENT_SPREAD",
+    "corridorStyle": "DUNGEON_CORRIDOR_STYLE_MEANDERING",
+    "doorDensity": 100,
+    "doorMix": "DUNGEON_DOOR_MIX_TYPICAL",
+    "deadendRemoval": 60,
+    "stairs": 2,
+    "extraLoops": 0
+   },
+   "seed": "11157107331946520485",
+   "generatorVersion": 1,
+   "width": 31,
+   "height": 21,
+   "createdAt": "2026-12-23T03:26:38.010766Z",
+   "imageIsGenerated": true,
+   "doors": [
+    {
+     "x": 5,
+     "y": 4,
+     "kind": "DUNGEON_DOOR_KIND_CLOSED",
+     "axis": "DUNGEON_AXIS_HORIZONTAL_WALL"
+    },
+    {
+     "x": 25,
+     "y": 4,
+     "kind": "DUNGEON_DOOR_KIND_CLOSED",
+     "axis": "DUNGEON_AXIS_HORIZONTAL_WALL"
+    },
+    {
+     "x": 4,
+     "y": 5,
+     "kind": "DUNGEON_DOOR_KIND_CLOSED",
+     "axis": "DUNGEON_AXIS_VERTICAL_WALL"
+    },
+    {
+     "x": 15,
+     "y": 6,
+     "kind": "DUNGEON_DOOR_KIND_ARCHWAY",
+     "axis": "DUNGEON_AXIS_HORIZONTAL_WALL"
+    },
+    {
+     "x": 3,
+     "y": 8,
+     "kind": "DUNGEON_DOOR_KIND_CLOSED",
+     "axis": "DUNGEON_AXIS_HORIZONTAL_WALL"
+    },
+    {
+     "x": 7,
+     "y": 8,
+     "kind": "DUNGEON_DOOR_KIND_ARCHWAY",
+     "axis": "DUNGEON_AXIS_HORIZONTAL_WALL"
+    },
+    {
+     "x": 13,
+     "y": 12,
+     "kind": "DUNGEON_DOOR_KIND_ARCHWAY",
+     "axis": "DUNGEON_AXIS_HORIZONTAL_WALL"
+    },
+    {
+     "x": 8,
+     "y": 13,
+     "kind": "DUNGEON_DOOR_KIND_CLOSED",
+     "axis": "DUNGEON_AXIS_VERTICAL_WALL"
+    },
+    {
+     "x": 10,
+     "y": 13,
+     "kind": "DUNGEON_DOOR_KIND_ARCHWAY",
+     "axis": "DUNGEON_AXIS_VERTICAL_WALL"
+    },
+    {
+     "x": 14,
+     "y": 13,
+     "kind": "DUNGEON_DOOR_KIND_SECRET",
+     "axis": "DUNGEON_AXIS_VERTICAL_WALL"
+    },
+    {
+     "x": 20,
+     "y": 13,
+     "kind": "DUNGEON_DOOR_KIND_ARCHWAY",
+     "axis": "DUNGEON_AXIS_VERTICAL_WALL"
+    },
+    {
+     "x": 24,
+     "y": 13,
+     "kind": "DUNGEON_DOOR_KIND_BARRED",
+     "axis": "DUNGEON_AXIS_VERTICAL_WALL"
+    },
+    {
+     "x": 15,
+     "y": 14,
+     "kind": "DUNGEON_DOOR_KIND_CLOSED",
+     "axis": "DUNGEON_AXIS_HORIZONTAL_WALL"
+    },
+    {
+     "x": 27,
+     "y": 14,
+     "kind": "DUNGEON_DOOR_KIND_SECRET",
+     "axis": "DUNGEON_AXIS_HORIZONTAL_WALL"
+    },
+    {
+     "x": 1,
+     "y": 18,
+     "kind": "DUNGEON_DOOR_KIND_SECRET",
+     "axis": "DUNGEON_AXIS_HORIZONTAL_WALL"
+    }
+   ],
+   "stairs": [
+    {
+     "x": 23,
+     "y": 9,
+     "up": true,
+     "facing": "DUNGEON_SIDE_SOUTH"
+    },
+    {
+     "x": 27,
+     "y": 3,
+     "facing": "DUNGEON_SIDE_EAST"
+    }
+   ],
+   "entrance": {
+    "x": 23,
+    "y": 9,
+    "onStairs": true
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "GetMapLayers",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353"
+  },
+  "status": 200,
+  "answer": {
+   "gridColumns": 31,
+   "gridRows": 21,
+   "layersRevision": 4,
+   "wall": "/////wAACGD///W3AIAIWt3f1y2I4IhWfH1FI4KgonddV9GAKqhoQNV1NKAIIhrQBRcNAACA9hV9XwOKAoABRf3/gKICeH9R/T2ACAL+////Bw==",
+   "doors": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAgAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAFAAAAAAQAAAAAAAAAAAAAAgAAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+  }
+ },
+ {
+  "who": "M",
+  "method": "GetCampaignDocument",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0"
+  },
+  "status": 200,
+  "answer": {
+   "document": {
+    "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+    "body": "# Sessão 1\n\n**A chave** está com [Quitéria](x).\n\n- gancho: lobos no moinho\n- <b>teste</b>\n\n| a | b |\n|---|---|\n| 1 | 2 |",
+    "revision": 1,
+    "updatedAt": "2026-12-23T03:35:48.276526Z"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "ListMaps",
+  "body": {
+   "campaignId": "0b7ac410-946f-42cf-810e-97cfcafca4b7"
+  },
+  "status": 200,
+  "answer": {
+   "maps": [
+    {
+     "id": "e6e9d0c0-3885-468f-b0c1-a333db33f8ad",
+     "campaignId": "0b7ac410-946f-42cf-810e-97cfcafca4b7",
+     "name": "Cripta da chave",
+     "image": {
+      "id": "4a5a7821-1750-4632-af81-32ed307471d3",
+      "url": "/images/4a5a7821-1750-4632-af81-32ed307471d3",
+      "thumbnailUrl": "/images/4a5a7821-1750-4632-af81-32ed307471d3/thumb",
+      "width": 744,
+      "height": 504,
+      "name": "Cripta da chave (masmorra)"
+     },
+     "revealed": true,
+     "pointCount": 8,
+     "revision": 1,
+     "createdAt": "2026-12-23T03:41:53.456643Z",
+     "updatedAt": "2026-12-23T03:41:53.456643Z",
+     "gridColumns": 31,
+     "gridRows": 21,
+     "fogEnabled": true,
+     "baseLight": "LIGHT_LEVEL_DIM",
+     "drawnColumns": 31,
+     "drawnRows": 21,
+     "squareFactor": 1
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "GetMap",
+  "body": {
+   "campaignId": "0b7ac410-946f-42cf-810e-97cfcafca4b7",
+   "mapId": "e6e9d0c0-3885-468f-b0c1-a333db33f8ad"
+  },
+  "status": 200,
+  "answer": {
+   "map": {
+    "id": "e6e9d0c0-3885-468f-b0c1-a333db33f8ad",
+    "campaignId": "0b7ac410-946f-42cf-810e-97cfcafca4b7",
+    "name": "Cripta da chave",
+    "image": {
+     "id": "4a5a7821-1750-4632-af81-32ed307471d3",
+     "url": "/images/4a5a7821-1750-4632-af81-32ed307471d3",
+     "thumbnailUrl": "/images/4a5a7821-1750-4632-af81-32ed307471d3/thumb",
+     "width": 744,
+     "height": 504,
+     "name": "Cripta da chave (masmorra)"
+    },
+    "revealed": true,
+    "pointCount": 8,
+    "revision": 1,
+    "createdAt": "2026-12-23T03:41:53.456643Z",
+    "updatedAt": "2026-12-23T03:41:53.456643Z",
+    "gridColumns": 31,
+    "gridRows": 21,
+    "fogEnabled": true,
+    "baseLight": "LIGHT_LEVEL_DIM",
+    "drawnColumns": 31,
+    "drawnRows": 21,
+    "squareFactor": 1
+   },
+   "points": [
+    {
+     "id": "983f0683-6859-4b18-b415-605be7c3fcc1",
+     "mapId": "e6e9d0c0-3885-468f-b0c1-a333db33f8ad",
+     "kind": "MAP_POINT_KIND_SUBMAP",
+     "name": "Escada para cima",
+     "xBp": 7580,
+     "yBp": 4523,
+     "revealed": true,
+     "createdAt": "2026-12-23T03:41:53.456643Z",
+     "updatedAt": "2026-12-23T03:41:53.456643Z",
+     "stairs": "STAIR_DIRECTION_UP"
+    },
+    {
+     "id": "9328affd-2d9d-4028-8b15-ac96f91606ae",
+     "mapId": "e6e9d0c0-3885-468f-b0c1-a333db33f8ad",
+     "kind": "MAP_POINT_KIND_SUBMAP",
+     "name": "Escada para baixo",
+     "xBp": 8870,
+     "yBp": 1666,
+     "revealed": true,
+     "createdAt": "2026-12-23T03:41:53.456644Z",
+     "updatedAt": "2026-12-23T03:41:53.456644Z",
+     "stairs": "STAIR_DIRECTION_DOWN"
+    },
+    {
+     "id": "1fce33b1-bac5-47ee-8199-f6cde7cf52e4",
+     "mapId": "e6e9d0c0-3885-468f-b0c1-a333db33f8ad",
+     "kind": "MAP_POINT_KIND_BATTLE",
+     "name": "Nova batalha",
+     "xBp": 1459,
+     "yBp": 6433,
+     "createdAt": "2026-12-23T03:41:53.456645Z",
+     "updatedAt": "2026-12-23T03:41:53.456645Z"
+    },
+    {
+     "id": "be48fa4a-a92c-4f33-a7b3-1070104da2ff",
+     "mapId": "e6e9d0c0-3885-468f-b0c1-a333db33f8ad",
+     "kind": "MAP_POINT_KIND_TREASURE",
+     "name": "Tesouro de covil",
+     "description": "Moedas: 154 PC, 171 PP e 209 PO.\nGemas:\n- Quartzo-fumê (6 PO)\n- Sodalita (6 PO)\n- 2 × Ametista clara (18 PO cada)\nObras de arte:\n- Apito de osso de ave entalhado com ondas (9 PO)\n- Fivela de cobre martelado de um cinto de tropeiro (9 PO)\nItens mágicos:\n- Poção de envenenamento (item incomum)\n- Barco dobrável (item raro)",
+     "xBp": 8548,
+     "yBp": 4523,
+     "createdAt": "2026-12-23T03:41:53.456646Z",
+     "updatedAt": "2026-12-23T03:41:53.456646Z",
+     "treasureValuePo": 293
+    },
+    {
+     "id": "4960c213-bc38-43b1-8844-dc8f8d7d9747",
+     "mapId": "e6e9d0c0-3885-468f-b0c1-a333db33f8ad",
+     "kind": "MAP_POINT_KIND_SCENE",
+     "name": "Capela alagada",
+     "description": "Água até o joelho. Um altar partido.",
+     "xBp": 2096,
+     "yBp": 3095,
+     "createdAt": "2026-12-23T03:41:53.456647Z",
+     "updatedAt": "2026-12-23T03:41:53.456647Z",
+     "hooks": "**Gancho:** o sacristão viu a chave.",
+     "clues": [
+      {
+       "id": "c00bd730-ef53-486c-a319-c49596c2edd3",
+       "text": "O sacristão mente: a chave está no poço."
+      }
+     ]
+    },
+    {
+     "id": "e09e7db8-1f42-4300-8167-6866d86f2118",
+     "mapId": "e6e9d0c0-3885-468f-b0c1-a333db33f8ad",
+     "kind": "MAP_POINT_KIND_TRAP",
+     "name": "Fosso escondido",
+     "description": "Fosso com a tampa igual ao piso, que abre como um alçapão. Notar a tampa: Percepção CD 15; confirmar o fosso: Investigação CD 15. Queda de 6 m: 2d6 de concussão, e a pessoa fica Derrubada.",
+     "xBp": 1452,
+     "yBp": 5952,
+     "createdAt": "2026-12-23T03:41:53.456648Z",
+     "updatedAt": "2026-12-23T03:41:53.456648Z",
+     "trap": {
+      "presetKey": "trap:hidden-pit",
+      "noticeDc": 15,
+      "findDc": 15,
+      "areaSize": 2,
+      "trigger": "TRAP_TRIGGER_ENTER",
+      "effect": {
+       "damage": [
+        {
+         "dice": "2d6",
+         "damageTypeKey": "damage-type:bludgeoning",
+         "damageTypePt": "concussão"
+        }
+       ],
+       "conditions": [
+        {
+         "conditionKey": "condition:prone",
+         "conditionPt": "Derrubado"
+        }
+       ],
+       "targets": "TRAP_TARGETS_AREA"
+      },
+      "state": "TRAP_STATE_ARMED"
+     }
+    },
+    {
+     "id": "83689c2e-54ec-40eb-95dc-def32df267e3",
+     "mapId": "e6e9d0c0-3885-468f-b0c1-a333db33f8ad",
+     "kind": "MAP_POINT_KIND_TRAP",
+     "name": "Fio 18",
+     "xBp": 2097,
+     "yBp": 5476,
+     "createdAt": "2026-12-23T03:41:53.456649Z",
+     "updatedAt": "2026-12-23T03:41:53.456649Z",
+     "trap": {
+      "noticeDc": 18,
+      "findDc": 18,
+      "areaSize": 1,
+      "trigger": "TRAP_TRIGGER_MANUAL",
+      "effect": {
+       "targets": "TRAP_TARGETS_AREA"
+      },
+      "state": "TRAP_STATE_ARMED"
+     }
+    },
+    {
+     "id": "3a612504-482d-4b1a-b6aa-9eab0a2cac30",
+     "mapId": "e6e9d0c0-3885-468f-b0c1-a333db33f8ad",
+     "kind": "MAP_POINT_KIND_TRAP",
+     "name": "Fio dois",
+     "xBp": 2097,
+     "yBp": 4524,
+     "createdAt": "2026-12-23T03:41:53.456650Z",
+     "updatedAt": "2026-12-23T03:41:53.456650Z",
+     "trap": {
+      "noticeDc": 18,
+      "findDc": 18,
+      "areaSize": 1,
+      "trigger": "TRAP_TRIGGER_MANUAL",
+      "effect": {
+       "targets": "TRAP_TARGETS_AREA"
+      },
+      "state": "TRAP_STATE_ARMED"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "ListBattleEncounters",
+  "body": {
+   "campaignId": "0b7ac410-946f-42cf-810e-97cfcafca4b7",
+   "mapId": "e6e9d0c0-3885-468f-b0c1-a333db33f8ad"
+  },
+  "status": 200,
+  "answer": {
+   "encounters": [
+    {
+     "mapPointId": "1fce33b1-bac5-47ee-8199-f6cde7cf52e4",
+     "creatureCount": 7,
+     "updatedAt": "2026-12-23T03:41:53.456967Z"
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "ListCharacters",
+  "body": {
+   "campaignId": "0b7ac410-946f-42cf-810e-97cfcafca4b7"
+  },
+  "status": 200,
+  "answer": {
+   "characters": [
+    {
+     "id": "6af8cd97-cda0-4787-92f3-5d0bffe1d848",
+     "kind": "CHARACTER_KIND_PLAYER",
+     "state": "CHARACTER_STATE_DRAFT",
+     "name": "Salgueiro",
+     "classSummary": "Druida 4",
+     "raceNamePt": "Anão da Colina",
+     "createdAt": "2026-12-23T03:41:53.453918Z",
+     "openChoices": [
+      {
+       "kind": "OPEN_CHOICE_KIND_CANTRIPS",
+       "missing": 1
+      },
+      {
+       "kind": "OPEN_CHOICE_KIND_SPELLS_PREPARED",
+       "missing": 3
+      }
+     ],
+     "reserved": true,
+     "claimState": "CLAIM_STATE_NONE",
+     "pendingChoiceCount": 0
+    },
+    {
+     "id": "f7119451-99ad-4f5d-ada7-b12646009f77",
+     "kind": "CHARACTER_KIND_PLAYER",
+     "state": "CHARACTER_STATE_DRAFT",
+     "name": "Brasido",
+     "classSummary": "Bruxo 4",
+     "raceNamePt": "Tiefling",
+     "createdAt": "2026-12-23T03:41:53.454918Z",
+     "reserved": true,
+     "claimState": "CLAIM_STATE_NONE",
+     "pendingChoiceCount": 0
+    },
+    {
+     "id": "32f32dc8-b868-4cd0-ab6c-966bcc7f1888",
+     "kind": "CHARACTER_KIND_STORY",
+     "state": "CHARACTER_STATE_DRAFT",
+     "name": "Dona Quitéria",
+     "createdAt": "2026-12-23T03:41:53.451918Z"
+    },
+    {
+     "id": "00efa0ec-397a-4415-b5ea-d5cf5c04248b",
+     "kind": "CHARACTER_KIND_MINION",
+     "state": "CHARACTER_STATE_DRAFT",
+     "name": "Capitã Ilda",
+     "createdAt": "2026-12-23T03:41:53.452918Z"
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "GetDungeonRooms",
+  "body": {
+   "campaignId": "0b7ac410-946f-42cf-810e-97cfcafca4b7",
+   "mapId": "e6e9d0c0-3885-468f-b0c1-a333db33f8ad"
+  },
+  "status": 404,
+  "answer": {
+   "error": "not_found",
+   "message": "map not found",
+   "details": []
+  }
+ },
+ {
+  "who": "M",
+  "method": "GetMapLayers",
+  "body": {
+   "campaignId": "0b7ac410-946f-42cf-810e-97cfcafca4b7",
+   "mapId": "e6e9d0c0-3885-468f-b0c1-a333db33f8ad"
+  },
+  "status": 200,
+  "answer": {
+   "gridColumns": 31,
+   "gridRows": 21,
+   "wall": "/////wAACGD///W3AIAIWt3f1y2I4IhWfH1FI4KgonddV9GAKqhoQNV1NKAIIhrQBRcNAACA9hV9XwOKAoABRf3/gKICeH9R/T2ACAL+////Bw==",
+   "doors": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAgAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAFAAAAAAQAAAAAAAAAAAAAAgAAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+  }
+ },
+ {
+  "who": "M",
+  "method": "GetCampaignDocument",
+  "body": {
+   "campaignId": "0b7ac410-946f-42cf-810e-97cfcafca4b7"
+  },
+  "status": 200,
+  "answer": {
+   "document": {
+    "campaignId": "0b7ac410-946f-42cf-810e-97cfcafca4b7",
+    "body": "# Sessão 1\n\n**A chave** está com [Quitéria](x).\n\n- gancho: lobos no moinho\n- <b>teste</b>\n\n| a | b |\n|---|---|\n| 1 | 2 |",
+    "revision": 1,
+    "updatedAt": "2026-12-23T03:41:53.466647Z"
+   }
+  }
+ }
+]

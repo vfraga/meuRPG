@@ -1,0 +1,1015 @@
+[
+ {
+  "who": "M",
+  "method": "GetDungeonRooms",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353"
+  },
+  "status": 200,
+  "answer": {
+   "rooms": [
+    {
+     "id": 1,
+     "floor": {
+      "x": 1,
+      "y": 9,
+      "width": 7,
+      "height": 9
+     },
+     "centerCol": 4,
+     "centerRow": 13,
+     "exits": [
+      {
+       "side": "DUNGEON_SIDE_NORTH",
+       "x": 3,
+       "y": 8,
+       "kind": "DUNGEON_DOOR_KIND_CLOSED"
+      },
+      {
+       "side": "DUNGEON_SIDE_NORTH",
+       "x": 7,
+       "y": 8,
+       "kind": "DUNGEON_DOOR_KIND_ARCHWAY",
+       "otherRoomId": 2
+      },
+      {
+       "side": "DUNGEON_SIDE_EAST",
+       "x": 8,
+       "y": 13,
+       "kind": "DUNGEON_DOOR_KIND_CLOSED"
+      },
+      {
+       "side": "DUNGEON_SIDE_SOUTH",
+       "x": 1,
+       "y": 18,
+       "kind": "DUNGEON_DOOR_KIND_SECRET"
+      }
+     ]
+    },
+    {
+     "id": 2,
+     "floor": {
+      "x": 5,
+      "y": 5,
+      "width": 3,
+      "height": 3
+     },
+     "centerCol": 6,
+     "centerRow": 6,
+     "exits": [
+      {
+       "side": "DUNGEON_SIDE_NORTH",
+       "x": 5,
+       "y": 4,
+       "kind": "DUNGEON_DOOR_KIND_CLOSED"
+      },
+      {
+       "side": "DUNGEON_SIDE_SOUTH",
+       "x": 7,
+       "y": 8,
+       "kind": "DUNGEON_DOOR_KIND_ARCHWAY",
+       "otherRoomId": 1
+      },
+      {
+       "side": "DUNGEON_SIDE_WEST",
+       "x": 4,
+       "y": 5,
+       "kind": "DUNGEON_DOOR_KIND_CLOSED"
+      }
+     ]
+    },
+    {
+     "id": 3,
+     "floor": {
+      "x": 25,
+      "y": 5,
+      "width": 3,
+      "height": 9
+     },
+     "centerCol": 26,
+     "centerRow": 9,
+     "exits": [
+      {
+       "side": "DUNGEON_SIDE_NORTH",
+       "x": 25,
+       "y": 4,
+       "kind": "DUNGEON_DOOR_KIND_CLOSED"
+      },
+      {
+       "side": "DUNGEON_SIDE_SOUTH",
+       "x": 27,
+       "y": 14,
+       "kind": "DUNGEON_DOOR_KIND_SECRET"
+      },
+      {
+       "side": "DUNGEON_SIDE_WEST",
+       "x": 24,
+       "y": 13,
+       "kind": "DUNGEON_DOOR_KIND_BARRED"
+      }
+     ]
+    },
+    {
+     "id": 4,
+     "floor": {
+      "x": 15,
+      "y": 7,
+      "width": 5,
+      "height": 7
+     },
+     "centerCol": 17,
+     "centerRow": 10,
+     "exits": [
+      {
+       "side": "DUNGEON_SIDE_NORTH",
+       "x": 15,
+       "y": 6,
+       "kind": "DUNGEON_DOOR_KIND_ARCHWAY"
+      },
+      {
+       "side": "DUNGEON_SIDE_EAST",
+       "x": 20,
+       "y": 13,
+       "kind": "DUNGEON_DOOR_KIND_ARCHWAY"
+      },
+      {
+       "side": "DUNGEON_SIDE_SOUTH",
+       "x": 15,
+       "y": 14,
+       "kind": "DUNGEON_DOOR_KIND_CLOSED"
+      },
+      {
+       "side": "DUNGEON_SIDE_WEST",
+       "x": 14,
+       "y": 13,
+       "kind": "DUNGEON_DOOR_KIND_SECRET",
+       "otherRoomId": 5
+      }
+     ]
+    },
+    {
+     "id": 5,
+     "floor": {
+      "x": 11,
+      "y": 13,
+      "width": 3,
+      "height": 7
+     },
+     "centerCol": 12,
+     "centerRow": 16,
+     "exits": [
+      {
+       "side": "DUNGEON_SIDE_NORTH",
+       "x": 13,
+       "y": 12,
+       "kind": "DUNGEON_DOOR_KIND_ARCHWAY"
+      },
+      {
+       "side": "DUNGEON_SIDE_EAST",
+       "x": 14,
+       "y": 13,
+       "kind": "DUNGEON_DOOR_KIND_SECRET",
+       "otherRoomId": 4
+      },
+      {
+       "side": "DUNGEON_SIDE_WEST",
+       "x": 10,
+       "y": 13,
+       "kind": "DUNGEON_DOOR_KIND_ARCHWAY"
+      }
+     ]
+    }
+   ],
+   "options": {
+    "width": 31,
+    "height": 21,
+    "mask": "DUNGEON_MASK_NONE",
+    "maskHole": 40,
+    "roomSideMin": 3,
+    "roomSideMax": 9,
+    "aspectLimit": 3,
+    "roomDensity": 100,
+    "placement": "DUNGEON_PLACEMENT_SPREAD",
+    "corridorStyle": "DUNGEON_CORRIDOR_STYLE_MEANDERING",
+    "doorDensity": 100,
+    "doorMix": "DUNGEON_DOOR_MIX_TYPICAL",
+    "deadendRemoval": 60,
+    "stairs": 2,
+    "extraLoops": 0
+   },
+   "seed": "11157107331946520485",
+   "generatorVersion": 1,
+   "width": 31,
+   "height": 21,
+   "createdAt": "2026-12-23T03:26:38.010766Z",
+   "imageIsGenerated": true,
+   "doors": [
+    {
+     "x": 5,
+     "y": 4,
+     "kind": "DUNGEON_DOOR_KIND_CLOSED",
+     "axis": "DUNGEON_AXIS_HORIZONTAL_WALL"
+    },
+    {
+     "x": 25,
+     "y": 4,
+     "kind": "DUNGEON_DOOR_KIND_CLOSED",
+     "axis": "DUNGEON_AXIS_HORIZONTAL_WALL"
+    },
+    {
+     "x": 4,
+     "y": 5,
+     "kind": "DUNGEON_DOOR_KIND_CLOSED",
+     "axis": "DUNGEON_AXIS_VERTICAL_WALL"
+    },
+    {
+     "x": 15,
+     "y": 6,
+     "kind": "DUNGEON_DOOR_KIND_ARCHWAY",
+     "axis": "DUNGEON_AXIS_HORIZONTAL_WALL"
+    },
+    {
+     "x": 3,
+     "y": 8,
+     "kind": "DUNGEON_DOOR_KIND_CLOSED",
+     "axis": "DUNGEON_AXIS_HORIZONTAL_WALL"
+    },
+    {
+     "x": 7,
+     "y": 8,
+     "kind": "DUNGEON_DOOR_KIND_ARCHWAY",
+     "axis": "DUNGEON_AXIS_HORIZONTAL_WALL"
+    },
+    {
+     "x": 13,
+     "y": 12,
+     "kind": "DUNGEON_DOOR_KIND_ARCHWAY",
+     "axis": "DUNGEON_AXIS_HORIZONTAL_WALL"
+    },
+    {
+     "x": 8,
+     "y": 13,
+     "kind": "DUNGEON_DOOR_KIND_CLOSED",
+     "axis": "DUNGEON_AXIS_VERTICAL_WALL"
+    },
+    {
+     "x": 10,
+     "y": 13,
+     "kind": "DUNGEON_DOOR_KIND_ARCHWAY",
+     "axis": "DUNGEON_AXIS_VERTICAL_WALL"
+    },
+    {
+     "x": 14,
+     "y": 13,
+     "kind": "DUNGEON_DOOR_KIND_SECRET",
+     "axis": "DUNGEON_AXIS_VERTICAL_WALL"
+    },
+    {
+     "x": 20,
+     "y": 13,
+     "kind": "DUNGEON_DOOR_KIND_ARCHWAY",
+     "axis": "DUNGEON_AXIS_VERTICAL_WALL"
+    },
+    {
+     "x": 24,
+     "y": 13,
+     "kind": "DUNGEON_DOOR_KIND_BARRED",
+     "axis": "DUNGEON_AXIS_VERTICAL_WALL"
+    },
+    {
+     "x": 15,
+     "y": 14,
+     "kind": "DUNGEON_DOOR_KIND_CLOSED",
+     "axis": "DUNGEON_AXIS_HORIZONTAL_WALL"
+    },
+    {
+     "x": 27,
+     "y": 14,
+     "kind": "DUNGEON_DOOR_KIND_SECRET",
+     "axis": "DUNGEON_AXIS_HORIZONTAL_WALL"
+    },
+    {
+     "x": 1,
+     "y": 18,
+     "kind": "DUNGEON_DOOR_KIND_SECRET",
+     "axis": "DUNGEON_AXIS_HORIZONTAL_WALL"
+    }
+   ],
+   "stairs": [
+    {
+     "x": 23,
+     "y": 9,
+     "up": true,
+     "facing": "DUNGEON_SIDE_SOUTH"
+    },
+    {
+     "x": 27,
+     "y": 3,
+     "facing": "DUNGEON_SIDE_EAST"
+    }
+   ],
+   "entrance": {
+    "x": 23,
+    "y": 9,
+    "onStairs": true
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "ListMapPoints",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353"
+  },
+  "status": 405,
+  "answer": {
+   "error": 405,
+   "details": []
+  }
+ },
+ {
+  "who": "M",
+  "method": "GetMap",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353"
+  },
+  "status": 200,
+  "answer": {
+   "map": {
+    "id": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+    "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+    "name": "Cripta da chave",
+    "image": {
+     "id": "b5e6a014-6579-43c2-b14d-d1bc9086360e",
+     "url": "/images/b5e6a014-6579-43c2-b14d-d1bc9086360e",
+     "thumbnailUrl": "/images/b5e6a014-6579-43c2-b14d-d1bc9086360e/thumb",
+     "width": 744,
+     "height": 504,
+     "name": "Cripta da chave (masmorra)"
+    },
+    "pointCount": 3,
+    "revision": 1,
+    "createdAt": "2026-12-23T03:26:37.982802Z",
+    "updatedAt": "2026-12-23T03:26:37.991962Z",
+    "gridColumns": 31,
+    "gridRows": 21,
+    "fogEnabled": true,
+    "baseLight": "LIGHT_LEVEL_DIM",
+    "layersRevision": 1,
+    "drawnColumns": 31,
+    "drawnRows": 21,
+    "squareFactor": 1,
+    "generatedDungeon": true
+   },
+   "points": [
+    {
+     "id": "dc39fdd4-9e15-4048-a0ed-26ea634dda3a",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_SUBMAP",
+     "name": "Escada para cima",
+     "xBp": 7580,
+     "yBp": 4523,
+     "revealed": true,
+     "createdAt": "2026-12-23T03:26:38.003207Z",
+     "updatedAt": "2026-12-23T03:26:38.003207Z",
+     "stairs": "STAIR_DIRECTION_UP"
+    },
+    {
+     "id": "e8e158ac-2e97-4ba5-bedb-a939dc02958a",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_SUBMAP",
+     "name": "Escada para baixo",
+     "xBp": 8870,
+     "yBp": 1666,
+     "revealed": true,
+     "createdAt": "2026-12-23T03:26:38.009295Z",
+     "updatedAt": "2026-12-23T03:26:38.009295Z",
+     "stairs": "STAIR_DIRECTION_DOWN"
+    },
+    {
+     "id": "fe16d243-aaa0-4fcc-addb-71d0c203bfd2",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_BATTLE",
+     "name": "Nova batalha",
+     "xBp": 1459,
+     "yBp": 6433,
+     "createdAt": "2026-12-23T03:26:57.913055Z",
+     "updatedAt": "2026-12-23T03:26:57.913055Z"
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "GetMap",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353"
+  },
+  "status": 200,
+  "answer": {
+   "map": {
+    "id": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+    "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+    "name": "Cripta da chave",
+    "image": {
+     "id": "b5e6a014-6579-43c2-b14d-d1bc9086360e",
+     "url": "/images/b5e6a014-6579-43c2-b14d-d1bc9086360e",
+     "thumbnailUrl": "/images/b5e6a014-6579-43c2-b14d-d1bc9086360e/thumb",
+     "width": 744,
+     "height": 504,
+     "name": "Cripta da chave (masmorra)"
+    },
+    "pointCount": 3,
+    "revision": 1,
+    "createdAt": "2026-12-23T03:26:37.982802Z",
+    "updatedAt": "2026-12-23T03:26:37.991962Z",
+    "gridColumns": 31,
+    "gridRows": 21,
+    "fogEnabled": true,
+    "baseLight": "LIGHT_LEVEL_DIM",
+    "layersRevision": 1,
+    "drawnColumns": 31,
+    "drawnRows": 21,
+    "squareFactor": 1,
+    "generatedDungeon": true
+   },
+   "points": [
+    {
+     "id": "dc39fdd4-9e15-4048-a0ed-26ea634dda3a",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_SUBMAP",
+     "name": "Escada para cima",
+     "xBp": 7580,
+     "yBp": 4523,
+     "revealed": true,
+     "createdAt": "2026-12-23T03:26:38.003207Z",
+     "updatedAt": "2026-12-23T03:26:38.003207Z",
+     "stairs": "STAIR_DIRECTION_UP"
+    },
+    {
+     "id": "e8e158ac-2e97-4ba5-bedb-a939dc02958a",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_SUBMAP",
+     "name": "Escada para baixo",
+     "xBp": 8870,
+     "yBp": 1666,
+     "revealed": true,
+     "createdAt": "2026-12-23T03:26:38.009295Z",
+     "updatedAt": "2026-12-23T03:26:38.009295Z",
+     "stairs": "STAIR_DIRECTION_DOWN"
+    },
+    {
+     "id": "fe16d243-aaa0-4fcc-addb-71d0c203bfd2",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_BATTLE",
+     "name": "Nova batalha",
+     "xBp": 1459,
+     "yBp": 6433,
+     "createdAt": "2026-12-23T03:26:57.913055Z",
+     "updatedAt": "2026-12-23T03:26:57.913055Z"
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "ListBattleEncounters",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0"
+  },
+  "status": 404,
+  "answer": {
+   "error": "not_found",
+   "message": "map not found",
+   "details": []
+  }
+ },
+ {
+  "who": "M",
+  "method": "ListBattleEncounters",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353"
+  },
+  "status": 200,
+  "answer": {}
+ },
+ {
+  "who": "M",
+  "method": "ListBattleEncounters",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353"
+  },
+  "status": 200,
+  "answer": {}
+ },
+ {
+  "who": "M",
+  "method": "ListBattleEncounters",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353"
+  },
+  "status": 200,
+  "answer": {
+   "encounters": [
+    {
+     "mapPointId": "fe16d243-aaa0-4fcc-addb-71d0c203bfd2",
+     "creatureCount": 7,
+     "updatedAt": "2026-12-23T03:27:40.756844Z"
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "ListBattleEncounters",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353"
+  },
+  "status": 200,
+  "answer": {
+   "encounters": [
+    {
+     "mapPointId": "fe16d243-aaa0-4fcc-addb-71d0c203bfd2",
+     "creatureCount": 7,
+     "updatedAt": "2026-12-23T03:27:40.756844Z"
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "GetMap",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353"
+  },
+  "status": 200,
+  "answer": {
+   "map": {
+    "id": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+    "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+    "name": "Cripta da chave",
+    "image": {
+     "id": "b5e6a014-6579-43c2-b14d-d1bc9086360e",
+     "url": "/images/b5e6a014-6579-43c2-b14d-d1bc9086360e",
+     "thumbnailUrl": "/images/b5e6a014-6579-43c2-b14d-d1bc9086360e/thumb",
+     "width": 744,
+     "height": 504,
+     "name": "Cripta da chave (masmorra)"
+    },
+    "pointCount": 4,
+    "revision": 1,
+    "createdAt": "2026-12-23T03:26:37.982802Z",
+    "updatedAt": "2026-12-23T03:26:37.991962Z",
+    "gridColumns": 31,
+    "gridRows": 21,
+    "fogEnabled": true,
+    "baseLight": "LIGHT_LEVEL_DIM",
+    "layersRevision": 1,
+    "drawnColumns": 31,
+    "drawnRows": 21,
+    "squareFactor": 1,
+    "generatedDungeon": true
+   },
+   "points": [
+    {
+     "id": "dc39fdd4-9e15-4048-a0ed-26ea634dda3a",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_SUBMAP",
+     "name": "Escada para cima",
+     "xBp": 7580,
+     "yBp": 4523,
+     "revealed": true,
+     "createdAt": "2026-12-23T03:26:38.003207Z",
+     "updatedAt": "2026-12-23T03:26:38.003207Z",
+     "stairs": "STAIR_DIRECTION_UP"
+    },
+    {
+     "id": "e8e158ac-2e97-4ba5-bedb-a939dc02958a",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_SUBMAP",
+     "name": "Escada para baixo",
+     "xBp": 8870,
+     "yBp": 1666,
+     "revealed": true,
+     "createdAt": "2026-12-23T03:26:38.009295Z",
+     "updatedAt": "2026-12-23T03:26:38.009295Z",
+     "stairs": "STAIR_DIRECTION_DOWN"
+    },
+    {
+     "id": "fe16d243-aaa0-4fcc-addb-71d0c203bfd2",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_BATTLE",
+     "name": "Nova batalha",
+     "xBp": 1459,
+     "yBp": 6433,
+     "createdAt": "2026-12-23T03:26:57.913055Z",
+     "updatedAt": "2026-12-23T03:26:57.913055Z"
+    },
+    {
+     "id": "828e0b9c-3d52-4904-9bab-1089eb17f522",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_TREASURE",
+     "name": "Tesouro de covil",
+     "description": "Moedas: 154 PC, 171 PP e 209 PO.\nGemas:\n- Quartzo-fumê (6 PO)\n- Sodalita (6 PO)\n- 2 × Ametista clara (18 PO cada)\nObras de arte:\n- Apito de osso de ave entalhado com ondas (9 PO)\n- Fivela de cobre martelado de um cinto de tropeiro (9 PO)\nItens mágicos:\n- Poção de envenenamento (item incomum)\n- Barco dobrável (item raro)",
+     "xBp": 8548,
+     "yBp": 4523,
+     "createdAt": "2026-12-23T03:28:20.514741Z",
+     "updatedAt": "2026-12-23T03:28:20.514741Z",
+     "treasureValuePo": 293
+    }
+   ]
+  }
+ },
+ {
+  "who": "J",
+  "method": "GetMap",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353"
+  },
+  "status": 200,
+  "answer": {
+   "map": {
+    "id": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+    "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+    "name": "Cripta da chave",
+    "image": {
+     "width": 744,
+     "height": 504
+    },
+    "revealed": true,
+    "current": true,
+    "revision": 1,
+    "createdAt": "2026-12-23T03:26:37.982802Z",
+    "updatedAt": "2026-12-23T03:28:59.334095Z",
+    "gridColumns": 31,
+    "gridRows": 21,
+    "fogEnabled": true,
+    "imageWithheld": true,
+    "drawnColumns": 31,
+    "drawnRows": 21,
+    "squareFactor": 1
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "ListCampaigns",
+  "body": {},
+  "status": 405,
+  "answer": {
+   "error": 405,
+   "details": []
+  }
+ },
+ {
+  "who": "J",
+  "method": "ListLiveSessions",
+  "body": {},
+  "status": 405,
+  "answer": {
+   "error": 405,
+   "details": []
+  }
+ },
+ {
+  "who": "J",
+  "method": "GetMap",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353"
+  },
+  "status": 200,
+  "answer": {
+   "map": {
+    "id": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+    "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+    "name": "Cripta da chave",
+    "image": {
+     "width": 744,
+     "height": 504
+    },
+    "revealed": true,
+    "current": true,
+    "pointCount": 1,
+    "revision": 1,
+    "createdAt": "2026-12-23T03:26:37.982802Z",
+    "updatedAt": "2026-12-23T03:28:59.334095Z",
+    "gridColumns": 31,
+    "gridRows": 21,
+    "fogEnabled": true,
+    "imageWithheld": true,
+    "drawnColumns": 31,
+    "drawnRows": 21,
+    "squareFactor": 1
+   },
+   "points": [
+    {
+     "id": "dc39fdd4-9e15-4048-a0ed-26ea634dda3a",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_SUBMAP",
+     "name": "Escada para cima",
+     "xBp": 7580,
+     "yBp": 4523,
+     "revealed": true,
+     "createdAt": "2026-12-23T03:26:38.003207Z",
+     "updatedAt": "2026-12-23T03:26:38.003207Z",
+     "stairs": "STAIR_DIRECTION_UP"
+    }
+   ],
+   "tokens": "[cut]"
+  }
+ },
+ {
+  "who": "M",
+  "method": "GetMap",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353"
+  },
+  "status": 200,
+  "answer": {
+   "map": {
+    "id": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+    "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+    "name": "Cripta da chave",
+    "image": {
+     "id": "b5e6a014-6579-43c2-b14d-d1bc9086360e",
+     "url": "/images/b5e6a014-6579-43c2-b14d-d1bc9086360e",
+     "thumbnailUrl": "/images/b5e6a014-6579-43c2-b14d-d1bc9086360e/thumb",
+     "width": 744,
+     "height": 504,
+     "name": "Cripta da chave (masmorra)"
+    },
+    "revealed": true,
+    "current": true,
+    "pointCount": 4,
+    "revision": 1,
+    "createdAt": "2026-12-23T03:26:37.982802Z",
+    "updatedAt": "2026-12-23T03:28:59.334095Z",
+    "gridColumns": 31,
+    "gridRows": 21,
+    "fogEnabled": true,
+    "baseLight": "LIGHT_LEVEL_DIM",
+    "layersRevision": 1,
+    "drawnColumns": 31,
+    "drawnRows": 21,
+    "squareFactor": 1,
+    "generatedDungeon": true
+   },
+   "points": [
+    {
+     "id": "dc39fdd4-9e15-4048-a0ed-26ea634dda3a",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_SUBMAP",
+     "name": "Escada para cima",
+     "xBp": 7580,
+     "yBp": 4523,
+     "revealed": true,
+     "createdAt": "2026-12-23T03:26:38.003207Z",
+     "updatedAt": "2026-12-23T03:26:38.003207Z",
+     "stairs": "STAIR_DIRECTION_UP"
+    },
+    {
+     "id": "e8e158ac-2e97-4ba5-bedb-a939dc02958a",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_SUBMAP",
+     "name": "Escada para baixo",
+     "xBp": 8870,
+     "yBp": 1666,
+     "revealed": true,
+     "createdAt": "2026-12-23T03:26:38.009295Z",
+     "updatedAt": "2026-12-23T03:26:38.009295Z",
+     "stairs": "STAIR_DIRECTION_DOWN"
+    },
+    {
+     "id": "fe16d243-aaa0-4fcc-addb-71d0c203bfd2",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_BATTLE",
+     "name": "Nova batalha",
+     "xBp": 1459,
+     "yBp": 6433,
+     "createdAt": "2026-12-23T03:26:57.913055Z",
+     "updatedAt": "2026-12-23T03:26:57.913055Z"
+    },
+    {
+     "id": "828e0b9c-3d52-4904-9bab-1089eb17f522",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_TREASURE",
+     "name": "Tesouro de covil",
+     "description": "Moedas: 154 PC, 171 PP e 209 PO.\nGemas:\n- Quartzo-fumê (6 PO)\n- Sodalita (6 PO)\n- 2 × Ametista clara (18 PO cada)\nObras de arte:\n- Apito de osso de ave entalhado com ondas (9 PO)\n- Fivela de cobre martelado de um cinto de tropeiro (9 PO)\nItens mágicos:\n- Poção de envenenamento (item incomum)\n- Barco dobrável (item raro)",
+     "xBp": 8548,
+     "yBp": 4523,
+     "createdAt": "2026-12-23T03:28:20.514741Z",
+     "updatedAt": "2026-12-23T03:31:24.802294Z",
+     "treasureValuePo": 293,
+     "treasureFoundAt": "2026-12-23T03:31:24.802294Z",
+     "treasureFoundBy": [
+      {
+       "characterId": "23ca6ebd-14cb-489c-8fa4-f6fe2136233f",
+       "characterName": "Salgueiro"
+      },
+      {
+       "characterId": "965084c6-b93e-4613-b19c-d462f8a7d19d",
+       "characterName": "Brasido"
+      }
+     ]
+    }
+   ],
+   "tokens": "[cut]"
+  }
+ },
+ {
+  "who": "M",
+  "method": "ListCharacters",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0"
+  },
+  "status": 200,
+  "answer": {
+   "characters": [
+    {
+     "id": "23ca6ebd-14cb-489c-8fa4-f6fe2136233f",
+     "kind": "CHARACTER_KIND_PLAYER",
+     "state": "CHARACTER_STATE_LOCKED",
+     "name": "Salgueiro",
+     "playerUserId": "dd59e1b1-0eab-4612-b1fe-5f0ef58d43c4",
+     "classSummary": "Druida 4",
+     "raceNamePt": "Anão da Colina",
+     "createdAt": "2026-12-23T03:25:13.492523Z",
+     "pendingChoiceCount": 0
+    },
+    {
+     "id": "965084c6-b93e-4613-b19c-d462f8a7d19d",
+     "kind": "CHARACTER_KIND_PLAYER",
+     "state": "CHARACTER_STATE_LOCKED",
+     "name": "Brasido",
+     "playerUserId": "8e91cb8b-b1c9-4629-bb67-2c17e101b9ac",
+     "classSummary": "Bruxo 4",
+     "raceNamePt": "Tiefling",
+     "createdAt": "2026-12-23T03:25:13.534129Z",
+     "pendingChoiceCount": 0
+    },
+    {
+     "id": "aa209a67-78cc-488b-a3c2-6e3f6ef1b675",
+     "kind": "CHARACTER_KIND_STORY",
+     "state": "CHARACTER_STATE_DRAFT",
+     "name": "Dona Quitéria",
+     "createdAt": "2026-12-23T03:25:42.559049Z"
+    },
+    {
+     "id": "bec066a9-dab5-47f2-b435-980b3bc8352a",
+     "kind": "CHARACTER_KIND_MINION",
+     "state": "CHARACTER_STATE_DRAFT",
+     "name": "Capitã Ilda",
+     "createdAt": "2026-12-23T03:26:17.803573Z"
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "PlaceMapToken",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+   "characterId": "23ca6ebd-14cb-489c-8fa4-f6fe2136233f",
+   "xBp": 8548,
+   "yBp": 3571
+  },
+  "status": 200,
+  "answer": {
+   "token": "[cut]"
+  }
+ },
+ {
+  "who": "J",
+  "method": "GetMap",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353"
+  },
+  "status": 200,
+  "answer": {
+   "map": {
+    "id": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+    "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+    "name": "Cripta da chave",
+    "image": {
+     "width": 744,
+     "height": 504
+    },
+    "revealed": true,
+    "current": true,
+    "pointCount": 2,
+    "revision": 1,
+    "createdAt": "2026-12-23T03:26:37.982802Z",
+    "updatedAt": "2026-12-23T03:28:59.334095Z",
+    "gridColumns": 31,
+    "gridRows": 21,
+    "fogEnabled": true,
+    "imageWithheld": true,
+    "drawnColumns": 31,
+    "drawnRows": 21,
+    "squareFactor": 1
+   },
+   "points": [
+    {
+     "id": "dc39fdd4-9e15-4048-a0ed-26ea634dda3a",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_SUBMAP",
+     "name": "Escada para cima",
+     "xBp": 7580,
+     "yBp": 4523,
+     "revealed": true,
+     "createdAt": "2026-12-23T03:26:38.003207Z",
+     "updatedAt": "2026-12-23T03:26:38.003207Z",
+     "remembered": true,
+     "stairs": "STAIR_DIRECTION_UP"
+    },
+    {
+     "id": "828e0b9c-3d52-4904-9bab-1089eb17f522",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_TREASURE",
+     "name": "Tesouro de covil",
+     "description": "Moedas: 154 PC, 171 PP e 209 PO.\nGemas:\n- Quartzo-fumê (6 PO)\n- Sodalita (6 PO)\n- 2 × Ametista clara (18 PO cada)\nObras de arte:\n- Apito de osso de ave entalhado com ondas (9 PO)\n- Fivela de cobre martelado de um cinto de tropeiro (9 PO)\nItens mágicos:\n- Poção de envenenamento (item incomum)\n- Barco dobrável (item raro)",
+     "xBp": 8548,
+     "yBp": 4523,
+     "revealed": true,
+     "createdAt": "2026-12-23T03:28:20.514741Z",
+     "updatedAt": "2026-12-23T03:31:24.802294Z",
+     "treasureValuePo": 293,
+     "treasureFoundAt": "2026-12-23T03:31:24.802294Z",
+     "treasureFoundBy": [
+      {
+       "characterId": "23ca6ebd-14cb-489c-8fa4-f6fe2136233f",
+       "characterName": "Salgueiro"
+      },
+      {
+       "characterId": "965084c6-b93e-4613-b19c-d462f8a7d19d",
+       "characterName": "Brasido"
+      }
+     ]
+    }
+   ],
+   "tokens": "[cut]"
+  }
+ },
+ {
+  "who": "O",
+  "method": "GetMap",
+  "body": {
+   "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+   "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353"
+  },
+  "status": 200,
+  "answer": {
+   "map": {
+    "id": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+    "campaignId": "70e01f15-a875-43f8-b56a-2530990ef6d0",
+    "name": "Cripta da chave",
+    "image": {
+     "width": 744,
+     "height": 504
+    },
+    "revealed": true,
+    "current": true,
+    "pointCount": 1,
+    "revision": 1,
+    "createdAt": "2026-12-23T03:26:37.982802Z",
+    "updatedAt": "2026-12-23T03:28:59.334095Z",
+    "gridColumns": 31,
+    "gridRows": 21,
+    "fogEnabled": true,
+    "imageWithheld": true,
+    "drawnColumns": 31,
+    "drawnRows": 21,
+    "squareFactor": 1
+   },
+   "points": [
+    {
+     "id": "dc39fdd4-9e15-4048-a0ed-26ea634dda3a",
+     "mapId": "555bdb5b-a8eb-48a8-ac32-a1192cb48353",
+     "kind": "MAP_POINT_KIND_SUBMAP",
+     "name": "Escada para cima",
+     "xBp": 7580,
+     "yBp": 4523,
+     "revealed": true,
+     "createdAt": "2026-12-23T03:26:38.003207Z",
+     "updatedAt": "2026-12-23T03:26:38.003207Z",
+     "stairs": "STAIR_DIRECTION_UP"
+    }
+   ],
+   "tokens": "[cut]"
+  }
+ }
+]
