@@ -281,6 +281,16 @@ An area spell's damage is one roll for the whole cast: it settles every pending 
 
 The rays of Scorching Ray are not an area: each hit opens a pending damage with no `cast_id`, so several rays at one creature are several separate rolls, listed in `cast.pending_damages` in the order of the rays (the request's target order, a target's rays together).
 
+### The effect an attack leaves on whoever it hits
+
+An attack whose key has a lasting effect that applies on a hit (Ray of Frost, Shocking Grasp, Acid Arrow) puts it on the target once no reaction can turn the hit into a miss (`attack_hit_effect.go`).
+It lands as the damage opens when no window waits, else when the hit goes on (the last window closed, or a Shield or Parry that did not stop it).
+The rows' group is the id of the hit's pending damage.
+A Shield that stops an earlier hit takes its rows away with no line of its own, and the undo of the Shield gives them back.
+The undo of the attack or cast, and an undo that makes the hit wait again, delete the group.
+A wait keeps the cast's slot level and save DC in the window's trigger.
+The master discarding the damage of a hit that stands leaves the effect.
+
 ### A spell's hit effect
 
 A table spell can leave weapon damage on its caster's hits (the `weapon_hit_damage` modifier, [Table content: rules](../rules-table-content.md#the-lasting-effect-of-a-spell)).

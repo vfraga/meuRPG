@@ -53,6 +53,10 @@ func (s *Service) applyLastingSpell(
 	if !ok || len(targs) == 0 || len(made.Hits) != len(targs) {
 		return nil
 	}
+	if def.Applies == "hit" && len(sp.Damages) > 0 { // the hits put it where they stand (attack_hit_effect.go)
+		reportHitEffects(c, sp.Key, made)
+		return nil
+	}
 	if _, hits := hitModifierOf(def.Modifiers); hits { // the damage it adds to the caster's weapon hits (lasting_effects_hit.go)
 		return s.applyHitSpell(ctx, c, cs, sp, slotLevel, caster, targs, ability, def, made)
 	}
@@ -338,9 +342,13 @@ func spellEffectDuration(content *rules.Content, def *rules.EffectDef, spellKey 
 	switch {
 	case def.Duration != nil:
 		// The rider of an instantaneous spell keeps its own clock (Zombaria Viciosa: until the end
-		// of the target's next turn). With no anchor, endsOf anchors it on each target, at the
-		// target's next turn: this round when it has not acted yet, the next when it has.
-		return durationSpec{Kind: def.Duration.Kind}
+		// of the target's next turn). With no anchor (Ray of Frost anchors on the caster), endsOf
+		// anchors it on each target, at the target's next turn: this round when it has not acted yet, the next when it has.
+		d := durationSpec{Kind: def.Duration.Kind}
+		if def.Duration.Anchor == rules.EffectAnchorCaster {
+			d.Anchor = caster.ID
+		}
+		return d
 	case rounds > 0:
 		return durationSpec{Kind: rules.EffectDurationRounds, Rounds: int32(rounds), Anchor: caster.ID} //nolint:gosec // 10 rounds a minute
 	case def.Concentration:

@@ -56,9 +56,10 @@ func (a *armed) wantEffects(t *testing.T, e *playv1.Encounter, when, label, sour
 	}
 }
 
+// speedOf is the walking speed, in feet, that the effects leave the combatant now.
 func (a *armed) speedOf(t *testing.T, label string) int32 {
 	t.Helper()
-	return byLabel(t, a.get(t, a.master), label).GetSpeedFt()
+	return byLabel(t, a.get(t, a.master), label).GetSpeedsNow().GetWalkDft() / 10
 }
 
 // wantSlowed wants the target with n Ray of Frost effects and the speed it reads.

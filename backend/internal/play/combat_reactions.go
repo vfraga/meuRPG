@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"math"
 	"slices"
-	"time"
 
 	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
@@ -45,7 +44,7 @@ func playerAgainstEnemy(actor, target playdb.Combatant) bool {
 // plays "Sempre", the master's check of a player's hit on an enemy that nobody
 // answers otherwise. total and ac are the attack's, for the master's card.
 func (s *Service) hitWindows(ctx context.Context, c *combatTx, attacker, target playdb.Combatant, key string, critical, magic bool, total, ac int32) ([]windowSpec, error) {
-	trigger := windowTrigger{Actor: attacker.ID, Target: target.ID, Key: key, Total: total, AC: ac, Crit: critical, Magic: magic}
+	trigger := windowTrigger{Actor: attacker.ID, Target: target.ID, Key: key, Total: total, AC: ac, Crit: critical, Magic: magic, hitTerms: c.hits.terms}
 	if d, ok := distanceFt(attacker, target); ok {
 		trigger.Distance = d
 	}
@@ -117,6 +116,9 @@ func (s *Service) openHit(ctx context.Context, c *combatTx, attacker, target pla
 	}
 	if err := s.openPendingWindows(ctx, c, p, specs); err != nil {
 		return playdb.PendingDamage{}, err
+	}
+	if len(specs) == 0 { // the hit stands already
+		return p, s.landHitEffect(ctx, c, p, c.hits.terms)
 	}
 	return p, nil
 }
@@ -256,12 +258,8 @@ func (s *Service) useShield(ctx context.Context, c *combatTx, w playdb.ReactionW
 	if err != nil {
 		return none, nil, err
 	}
-	next := pendingAwaitingRoll
-	if stopped {
-		next = pendingDiscarded
-	}
-	if _, err := c.q.SetPendingDamageStatus(ctx, playdb.SetPendingDamageStatusParams{ID: p.ID, Status: next, ResolvedAt: resolvedWhen(next, c)}); err != nil {
-		return none, nil, fmt.Errorf("answer the pending damage: %w", err)
+	if err := s.answerHit(ctx, c, p, windowTriggerOf(w).hitTerms, stopped); err != nil {
+		return none, nil, err
 	}
 	// The bonus holds for every attack on the target until its next turn, so the
 	// other hits already made, still waiting for the reaction or for their damage,
@@ -433,18 +431,12 @@ func (s *Service) stopOtherHits(ctx context.Context, c *combatTx, answered playd
 		if _, err := c.q.SetPendingDamageStatus(ctx, playdb.SetPendingDamageStatusParams{ID: o.ID, Status: pendingDiscarded, ResolvedAt: &c.now}); err != nil {
 			return nil, fmt.Errorf("stop the other hit: %w", err)
 		}
+		if err := s.endHitEffect(ctx, c, o.ID); err != nil {
+			return nil, err
+		}
 		out = append(out, stoppedHit{Pending: o.ID, PrevStatus: o.Status})
 	}
 	return out, nil
-}
-
-// resolvedWhen is when a pending damage was settled by a reaction: now for one
-// that was stopped, not yet for one that goes on.
-func resolvedWhen(status string, c *combatTx) *time.Time {
-	if status == pendingDiscarded {
-		return &c.now
-	}
-	return nil
 }
 
 // DeclineReaction implements playv1connect.CombatServiceHandler.

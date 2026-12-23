@@ -170,6 +170,20 @@
       "player_label_pt": "Corroído por ácido",
       "tags_pt": ["Mais dano de ácido no fim do próximo turno"]
     },
+    "spell:ray-of-frost": {
+      "applies": "hit",
+      "visibility": "public",
+      "duration": {"kind": "until_start_of_turn_of", "anchor": "caster"},
+      "modifiers": [{"kind": "speed_add", "value": -10}],
+      "tags_pt": ["Deslocamento −3 m"]
+    },
+    "spell:shocking-grasp": {
+      "applies": "hit",
+      "visibility": "public",
+      "duration": {"kind": "until_start_of_turn_of"},
+      "modifiers": [{"kind": "no_reaction"}],
+      "tags_pt": ["Sem reações"]
+    },
     "spell:vicious-mockery": {
       "applies": "failed_save",
       "visibility": "owner",

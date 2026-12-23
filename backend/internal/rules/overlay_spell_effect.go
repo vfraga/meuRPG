@@ -158,6 +158,8 @@ func spellModifierRefusal(m EffectModifier, fromFeature bool) error {
 		return modifierField("value_ability", "only a feature's aura takes a bonus from an ability")
 	case fromFeature && m.Kind == ModifierWeaponHitDamage:
 		return modifierField("kind", "a feature's aura gives no next-hit effect")
+	case m.Kind == ModifierSpeedAdd && m.Value < 0: // only the SRD's own effects take speed away
+		return modifierField("value", "speed_add needs a value in feet")
 	case slices.Contains(refusedForTableSpell, m.Kind):
 		return modifierField("kind", "%s is not for a table spell", m.Kind)
 	case m.FromCaster:

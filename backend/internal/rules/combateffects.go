@@ -37,6 +37,8 @@ const (
 	EffectDurationUntilDismissed = "until_dismissed"
 	// EffectDurationLongRest lasts until a long rest.
 	EffectDurationLongRest = "long_rest"
+	// EffectAnchorCaster anchors a turn's duration on the caster.
+	EffectAnchorCaster = "caster"
 )
 
 // RoundsPerMinute is the SRD's length of a minute in rounds: a round is about
@@ -229,6 +231,8 @@ type EffectModifier struct {
 type EffectDuration struct {
 	Kind   string `json:"kind"`
 	Rounds int    `json:"rounds,omitempty"`
+	// Anchor is whose turn ends an effect that lasts until a turn: EffectAnchorCaster, or empty for the target's.
+	Anchor string `json:"anchor,omitempty"`
 }
 
 // EffectSave is the saving throw an effect asks again: at the end of the
@@ -569,6 +573,9 @@ func checkEffectDuration(dur *EffectDuration, bad effectFail) error {
 	if (dur.Kind == EffectDurationRounds) != (dur.Rounds > 0) {
 		return bad("rounds go with the rounds duration, and only with it")
 	}
+	if dur.Anchor != "" && dur.Anchor != EffectAnchorCaster {
+		return bad("the only anchor is caster")
+	}
 	return nil
 }
 
@@ -879,10 +886,10 @@ func checkBaseAC(m EffectModifier) error {
 }
 
 func checkSpeedAdd(m EffectModifier) error {
-	if m.Value > maxSpeedAdd {
+	if m.Value > maxSpeedAdd || m.Value < -maxSpeedAdd {
 		return modifierField("value", "speed_add is at most %d feet", maxSpeedAdd)
 	}
-	if m.Value < 1 {
+	if m.Value == 0 {
 		return modifierField("value", "speed_add needs a value in feet")
 	}
 	return nil

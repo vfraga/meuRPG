@@ -207,6 +207,8 @@ type combatTx struct {
 	kind string
 	// castID is the id the pending damages of the spell being cast share.
 	castID string
+	// hits is what the change knows of the effects its hits leave (attack_hit_effect.go).
+	hits hitBook
 	// meta is the Metamagic of the casting in progress (nil without it).
 	meta *castMeta
 	// sculpted are the creatures the caster's Sculpt Spells spares in the casting in
