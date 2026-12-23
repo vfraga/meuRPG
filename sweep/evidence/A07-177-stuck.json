@@ -1,0 +1,533 @@
+[
+ {
+  "who": "O",
+  "method": "EndTurn",
+  "body": {
+   "campaignId": "0cecef5d-3259-4c3c-8eb5-830dab56e9a9",
+   "encounterId": "d6b128b1-99fd-4f18-bdff-2f7d4dfc1638",
+   "idempotencyKey": "e9f8d52f-1135-4f4a-aebf-02322ad2337e",
+   "expectedCombatantId": "559d5240-39d7-4ac2-95d3-ed4b53ba2fc0",
+   "expectedRound": 1
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "d6b128b1-99fd-4f18-bdff-2f7d4dfc1638",
+    "name": "Trem 177",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 1,
+    "currentCombatantId": "7980e077-2ca5-40c4-893c-d7c819d1be3a",
+    "combatants": [
+     {
+      "id": "ca83542a-3a44-42d4-9abe-1cd00acc90a6",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "9f7a95ac-7dd6-4b97-9b51-5744ee5eb9f5",
+      "initiative": 22,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "559d5240-39d7-4ac2-95d3-ed4b53ba2fc0",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "a87edf50-517d-4dc1-a268-c59460e6c730",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true
+     },
+     {
+      "id": "7980e077-2ca5-40c4-893c-d7c819d1be3a",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "08352f83-d4d5-472e-b70b-3903d92d554d",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 14,
+    "startedAt": "2026-12-23T03:59:37.163599Z",
+    "turnGroupIds": [
+     "7980e077-2ca5-40c4-893c-d7c819d1be3a"
+    ],
+    "mode": "ENCOUNTER_MODE_THEATRE"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "EndTurn",
+  "body": {
+   "campaignId": "0cecef5d-3259-4c3c-8eb5-830dab56e9a9",
+   "encounterId": "d6b128b1-99fd-4f18-bdff-2f7d4dfc1638",
+   "idempotencyKey": "c5e5cfcd-dd43-4aa2-ad4c-ca029aef97d1",
+   "expectedCombatantId": "7980e077-2ca5-40c4-893c-d7c819d1be3a",
+   "expectedRound": 1
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "d6b128b1-99fd-4f18-bdff-2f7d4dfc1638",
+    "name": "Trem 177",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 1,
+    "currentCombatantId": "08352f83-d4d5-472e-b70b-3903d92d554d",
+    "combatants": [
+     {
+      "id": "ca83542a-3a44-42d4-9abe-1cd00acc90a6",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "9f7a95ac-7dd6-4b97-9b51-5744ee5eb9f5",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 39,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "559d5240-39d7-4ac2-95d3-ed4b53ba2fc0",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "a87edf50-517d-4dc1-a268-c59460e6c730",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "7980e077-2ca5-40c4-893c-d7c819d1be3a",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "b7afd511-7690-4057-978a-2d217c7c1784",
+      "initiative": 10,
+      "initiativeBonus": 2,
+      "initiativeFace": 8,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "08352f83-d4d5-472e-b70b-3903d92d554d",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "b7afd511-7690-4057-978a-2d217c7c1784",
+      "initiative": 5,
+      "initiativeBonus": 2,
+      "initiativeFace": 3,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     }
+    ],
+    "revision": 15,
+    "startedAt": "2026-12-23T03:59:37.163599Z",
+    "turnGroupIds": [
+     "08352f83-d4d5-472e-b70b-3903d92d554d"
+    ],
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "EndTurn",
+  "body": {
+   "campaignId": "0cecef5d-3259-4c3c-8eb5-830dab56e9a9",
+   "encounterId": "d6b128b1-99fd-4f18-bdff-2f7d4dfc1638",
+   "idempotencyKey": "c1e7c2bf-7f58-4bcf-b701-2741871ae92f",
+   "expectedCombatantId": "08352f83-d4d5-472e-b70b-3903d92d554d",
+   "expectedRound": 1
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "d6b128b1-99fd-4f18-bdff-2f7d4dfc1638",
+    "name": "Trem 177",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 2,
+    "currentCombatantId": "ca83542a-3a44-42d4-9abe-1cd00acc90a6",
+    "combatants": [
+     {
+      "id": "ca83542a-3a44-42d4-9abe-1cd00acc90a6",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "9f7a95ac-7dd6-4b97-9b51-5744ee5eb9f5",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 39,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "559d5240-39d7-4ac2-95d3-ed4b53ba2fc0",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "a87edf50-517d-4dc1-a268-c59460e6c730",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "7980e077-2ca5-40c4-893c-d7c819d1be3a",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "b7afd511-7690-4057-978a-2d217c7c1784",
+      "initiative": 10,
+      "initiativeBonus": 2,
+      "initiativeFace": 8,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "08352f83-d4d5-472e-b70b-3903d92d554d",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "b7afd511-7690-4057-978a-2d217c7c1784",
+      "initiative": 5,
+      "initiativeBonus": 2,
+      "initiativeFace": 3,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     }
+    ],
+    "revision": 16,
+    "startedAt": "2026-12-23T03:59:37.163599Z",
+    "turnGroupIds": [
+     "ca83542a-3a44-42d4-9abe-1cd00acc90a6"
+    ],
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "OfferOpportunity",
+  "body": {
+   "campaignId": "0cecef5d-3259-4c3c-8eb5-830dab56e9a9",
+   "encounterId": "d6b128b1-99fd-4f18-bdff-2f7d4dfc1638",
+   "idempotencyKey": "d974ea1a-7332-48c7-8f1d-b0c67a4ab686",
+   "moverId": "ca83542a-3a44-42d4-9abe-1cd00acc90a6",
+   "reactorId": "7980e077-2ca5-40c4-893c-d7c819d1be3a"
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "d6b128b1-99fd-4f18-bdff-2f7d4dfc1638",
+    "name": "Trem 177",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 2,
+    "currentCombatantId": "ca83542a-3a44-42d4-9abe-1cd00acc90a6",
+    "combatants": [
+     {
+      "id": "ca83542a-3a44-42d4-9abe-1cd00acc90a6",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "9f7a95ac-7dd6-4b97-9b51-5744ee5eb9f5",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 39,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "559d5240-39d7-4ac2-95d3-ed4b53ba2fc0",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "a87edf50-517d-4dc1-a268-c59460e6c730",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "7980e077-2ca5-40c4-893c-d7c819d1be3a",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "b7afd511-7690-4057-978a-2d217c7c1784",
+      "initiative": 10,
+      "initiativeBonus": 2,
+      "initiativeFace": 8,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "08352f83-d4d5-472e-b70b-3903d92d554d",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "b7afd511-7690-4057-978a-2d217c7c1784",
+      "initiative": 5,
+      "initiativeBonus": 2,
+      "initiativeFace": 3,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     }
+    ],
+    "revision": 17,
+    "startedAt": "2026-12-23T03:59:37.163599Z",
+    "turnGroupIds": [
+     "ca83542a-3a44-42d4-9abe-1cd00acc90a6"
+    ],
+    "opportunityOffers": [
+     {
+      "id": "1c87aa6f-ac2f-424c-a5d7-dc7fccfc54d4",
+      "moverId": "ca83542a-3a44-42d4-9abe-1cd00acc90a6",
+      "moverLabel": "Salgueiro",
+      "reactorId": "7980e077-2ca5-40c4-893c-d7c819d1be3a",
+      "reactorLabel": "Goblin 1",
+      "forYou": true,
+      "attacks": [
+       {
+        "key": "basic:0",
+        "namePt": "Cimitarra"
+       }
+      ],
+      "byHand": true
+     }
+    ],
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "reactionWindows": [
+     {
+      "id": "1c87aa6f-ac2f-424c-a5d7-dc7fccfc54d4",
+      "kind": "REACTION_KIND_OPPORTUNITY",
+      "status": "REACTION_WINDOW_STATUS_OPEN",
+      "groupId": "f808aae4-d3b3-48ef-b149-ef92e79406d6",
+      "reactorId": "7980e077-2ca5-40c4-893c-d7c819d1be3a",
+      "reactorLabel": "Goblin 1",
+      "forYou": true,
+      "answerNow": true,
+      "trigger": {
+       "actorId": "ca83542a-3a44-42d4-9abe-1cd00acc90a6",
+       "actorLabel": "Salgueiro",
+       "targetId": "7980e077-2ca5-40c4-893c-d7c819d1be3a",
+       "targetLabel": "Goblin 1"
+      }
+     }
+    ],
+    "reactionWait": {
+     "titlePt": "Esperando a sua reação"
+    },
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   },
+   "opportunityOfferId": "1c87aa6f-ac2f-424c-a5d7-dc7fccfc54d4"
+  }
+ },
+ {
+  "who": "J",
+  "method": "EndTurn",
+  "body": {
+   "campaignId": "0cecef5d-3259-4c3c-8eb5-830dab56e9a9",
+   "encounterId": "d6b128b1-99fd-4f18-bdff-2f7d4dfc1638",
+   "idempotencyKey": "5c734e70-2035-4c3c-a8d6-9e6d175675ae",
+   "expectedCombatantId": "ca83542a-3a44-42d4-9abe-1cd00acc90a6",
+   "expectedRound": 2
+  },
+  "status": 400,
+  "answer": {
+   "error": "failed_precondition",
+   "message": "an opportunity attack waits for its answer",
+   "details": [
+    {
+     "reason": "ENCOUNTER_BLOCKED_REASON_OPPORTUNITY_PENDING"
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "EndTurn",
+  "body": {
+   "campaignId": "0cecef5d-3259-4c3c-8eb5-830dab56e9a9",
+   "encounterId": "d6b128b1-99fd-4f18-bdff-2f7d4dfc1638",
+   "idempotencyKey": "68a0aef5-a68c-4bba-aac7-ece68fe6f730",
+   "expectedCombatantId": "559d5240-39d7-4ac2-95d3-ed4b53ba2fc0",
+   "expectedRound": 2
+  },
+  "status": 400,
+  "answer": {
+   "error": "failed_precondition",
+   "message": "an opportunity attack of a readied move waits for its answer",
+   "details": [
+    {
+     "reason": "ENCOUNTER_BLOCKED_REASON_OPPORTUNITY_PENDING"
+    }
+   ]
+  }
+ },
+ {
+  "who": "O",
+  "method": "EndTurn",
+  "body": {
+   "campaignId": "0cecef5d-3259-4c3c-8eb5-830dab56e9a9",
+   "encounterId": "d6b128b1-99fd-4f18-bdff-2f7d4dfc1638",
+   "idempotencyKey": "8c35bd78-d846-498e-b79c-16927214ac77",
+   "expectedCombatantId": "559d5240-39d7-4ac2-95d3-ed4b53ba2fc0",
+   "expectedRound": 2
+  },
+  "status": 400,
+  "answer": {
+   "error": "failed_precondition",
+   "message": "an opportunity attack of a readied move waits for its answer",
+   "details": [
+    {
+     "reason": "ENCOUNTER_BLOCKED_REASON_OPPORTUNITY_PENDING"
+    }
+   ]
+  }
+ }
+]

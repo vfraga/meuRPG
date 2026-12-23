@@ -586,12 +586,12 @@
    "The sheet now reads \"Esperando o mestre aplicar o dano\" to the master, with only \"Fechar\". Tap \"Fechar\" (or press Escape after the d20, or reload).",
    "The druid, then the next player, then the master try to end the turn."
   ],
-  "got": "No page has a button to roll or apply that damage; the druid keeps all hit points. The players read \"esperando o mestre aplicar\". \"Encerrar turno\" and \"Próximo turno\" are refused with \"Esperando a reação do mestre: um ataque de oportunidade ainda não foi respondido.\" The master's button can carry the turn past the mover, once; the next one does not end for anybody. Removing the goblin is refused too: \"Ainda falta rolar ou aplicar o dano do ataque antes de passar o turno.\" Only \"Encerrar combate\" is left, and an ended fight does not reopen.",
+  "got": "No page has a button to roll or apply that damage; the druid keeps all hit points. The players read \"esperando o mestre aplicar\". \"Encerrar turno\" and \"Próximo turno\" are refused with \"Esperando a reação do mestre: um ataque de oportunidade ainda não foi respondido.\" The master's button can carry the turn past the mover, once; the next one does not end for anybody. Removing the goblin is refused too: \"Ainda falta rolar ou aplicar o dano do ataque antes de passar o turno.\" After that only \"Encerrar combate\" is left (exceptions in by_hand), and an ended fight does not reopen.",
   "should": "The master applies (or refuses) the damage where they rolled it or in \"Turno\", also after a reload, and the turn goes on.",
   "source": "docs/product/rules.md, Opportunity attacks: the mover's turn waits until the offer and the damage of its attack are settled; glossary, Dano pendente: the master applies or discards.",
-  "evidence": "sweep/evidence/A07-master-own-damage-1280.png, sweep/evidence/A07-master-own-damage-after-1280.png, sweep/evidence/A07-turn-stuck-1280.png, sweep/evidence/A07-turn-stuck-390.png, sweep/evidence/A07-stuck-remove-1280.png, sweep/evidence/A07-npc-oa-damage.json, sweep/evidence/A07-turn-stuck.json, sweep/evidence/A07-oa2-stuck.json, sweep/evidence/A07-stuck-remove.json, sweep/evidence/A07-theatre-oa.json",
-  "by_hand": "No. \"Dano/Cura\" lowers the hit points but does not free the turn; ending the fight and starting it again is the only way.",
-  "sure": "yes, four fights: three on the map, one without"
+  "evidence": "sweep/evidence/A07-master-own-damage-1280.png, sweep/evidence/A07-master-own-damage-after-1280.png, sweep/evidence/A07-turn-stuck-1280.png, sweep/evidence/A07-turn-stuck-390.png, sweep/evidence/A07-stuck-remove-1280.png, sweep/evidence/A07-npc-oa-damage.json, sweep/evidence/A07-turn-stuck.json, sweep/evidence/A07-oa2-stuck.json, sweep/evidence/A07-stuck-remove.json, sweep/evidence/A07-theatre-oa.json, sweep/evidence/A07-177-sheet-closed-1280.png, sweep/evidence/A07-177-undone-1280.png, sweep/evidence/A07-177-undone-twice-1280.png, sweep/evidence/A07-177-undo-after-pass-1280.png, sweep/evidence/A07-177-stuck-1280.png, sweep/evidence/A07-177-goblin-turn-1280.png, sweep/evidence/A07-177-owl-sheet-1280.png, sweep/evidence/A07-177-undo.json, sweep/evidence/A07-177-stuck.json, sweep/evidence/A07-177-goblin-turn.json, sweep/evidence/A07-177-owl.json",
+  "by_hand": "Before anybody passes the turn, \"Desfazer última ação\" in \"Registro\" twice: the first takes back only the damage roll and leaves no button for it, the second takes back the attack and the offer returns; answered or declined, the fight goes on. After the master passed the turn there is nothing to undo, a reload offers nothing, and ending the fight is the only way. Only if the monster comes right after the mover in the order does its own turn offer \"Aplicar 7 de dano\", also after a reload, and that frees the fight; with anybody between them that turn is never reached. \"Dano/Cura\" lowers the hit points but does not free the turn.",
+  "sure": "yes, four fights on cfcfcd495 and three hits on 00e6cad01 (main 3908094c7, with train 177), where it is the same; a player's companion (an owl) is not touched: its damage applies at once and the turn goes on"
  },
  {
   "id": "s4-A07-2",
@@ -1208,6 +1208,96 @@
   "source": "neither speaks of it.",
   "evidence": "sweep/evidence/A04-treasure-found-unsaved-1280.png, sweep/evidence/A04-treasure-found-unsaved2-1280.png",
   "by_hand": "One tap on \"Salvar ponto\", if one notices.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A04-21",
+  "area": "A04",
+  "situation": "S15, chain C7",
+  "title": "The grid of an uploaded map cannot be moved, so it does not lie on the squares of a drawing with a margin.",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "Upload a photo of a hand drawn map with 20 × 15 squares and a margin around them.",
+   "\"Grade do mapa\": try 20, then 22 squares in the width."
+  ],
+  "got": "The page has only the number of squares in the width; the lines start at the corner of the photo. At 22 the size fits, and the lines lie up to a quarter of a square beside the drawn ones, with a margin that happens to be nearly one square wide.",
+  "should": "The grid can also be shifted, or the picture cropped.",
+  "source": "neither rules nor stories speak of a shift (RN-25 speaks of the size of a square); how a table plays: most drawn and scanned maps have a margin.",
+  "evidence": "sweep/evidence/A04-grid-1280.png, sweep/evidence/A04-grid-22-1280.png, sweep/evidence/A04-calibrate-1280.png",
+  "by_hand": "Crop the picture in another program and upload it again.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A04-22",
+  "area": "A04",
+  "situation": "S16, chain C7",
+  "title": "\"Mudar a grade\" in the dialog that starts a fight erases every painted wall and door without asking.",
+  "kind": "stuck",
+  "often": "now and then",
+  "steps": [
+   "A map with painted walls is the current one.",
+   "\"Iniciar combate\", \"Com mapa\", \"Mudar a grade\"; one square more in the width; \"Salvar grade\"."
+  ],
+  "got": "The page says nothing of the walls, saves, and goes back to the session. All walls are gone, there is no undo. \"Mudar a grade\" in the map editor warns (\"apaga o terreno, as paredes, a cobertura, a luz e as portas pintados\") and asks.",
+  "should": "The same question as in the editor.",
+  "source": "docs/product/rules.md, RN-25: another number of columns erases the layers and the memory, \"and the app asks first\".",
+  "evidence": "sweep/evidence/A04-start-grid-link-1280.png, sweep/evidence/A04-grid-lost-form-1280.png, sweep/evidence/A04-drawn-wall-1280.png, sweep/evidence/A04-grid-lost-after-1280.png, sweep/evidence/A04-grid-lost.json",
+  "by_hand": "Paint everything again.",
+  "sure": "yes, twice: from the dialog and from the page's own address"
+ },
+ {
+  "id": "s4-A04-23",
+  "area": "A04",
+  "situation": "S17, S18, chain C8",
+  "title": "A character falls into a trap and the master's page does not say so, although the damage waits for the master.",
+  "kind": "missing",
+  "often": "each session",
+  "steps": [
+   "The players may move their characters; the master looks at the tab \"Tokens\" (or the scene).",
+   "Brasido walks into the hidden pit on the phone."
+  ],
+  "got": "Nothing changes on the master's page: no notice, no mark on the tab \"Armadilhas\". Only inside that tab is the card \"Fosso escondido pegou Brasido … esperando você aplicar\". The player's sheet for moving says only \"Brasido andou 1 (1,5 m)\"; the fall is in the list behind it.",
+  "should": "The master reads at once who fell and that damage waits, wherever they are in the session.",
+  "source": "docs/product/stories.md, MR-035: the damage to a player character waits for the master.",
+  "evidence": "sweep/evidence/A04-trap-fell-1280.png, sweep/evidence/A04-trap-fell-390.png, sweep/evidence/A04-trap-tab-1280.png",
+  "by_hand": "The player says it aloud; the master opens \"Mapa\", \"Armadilhas\".",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A04-24",
+  "area": "A04",
+  "situation": "S18, chain C8",
+  "title": "After the master applied a trap's damage, the player's list still says that it waits for the master.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "Brasido fell, 7 damage; the master taps \"Aplicar 7 de dano\".",
+   "Look at the open page of the player."
+  ],
+  "got": "The hit points fall to 24, and the list goes on reading \"7 de concussão, esperando o mestre aplicar\" until a reload.",
+  "should": "The line says that it was applied.",
+  "source": "neither speaks of it; everyone's page ends the same.",
+  "evidence": "sweep/evidence/A04-trap-applied-390.png, sweep/evidence/A04-trap-sheet-390.png",
+  "by_hand": "Reload.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A04-25",
+  "area": "A04",
+  "situation": "S18, chain C8",
+  "title": "A companion who stands beside the pit does not read that somebody fell into it.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "Salgueiro stands two squares away and knows the trap; Brasido falls in.",
+   "Look at Salgueiro's page, also after a reload."
+  ],
+  "got": "Brasido's and the master's lists read \"A armadilha Fosso escondido foi disparada. Agora todos a veem.\"; Salgueiro's list has neither that line nor the fall.",
+  "should": "The line reaches everybody, as it says.",
+  "source": "docs/product/stories.md, MR-035: a fired trap becomes visible to all as \"Disparada\".",
+  "evidence": "sweep/evidence/A04-trap-fell-other-390.png, sweep/evidence/A04-trap-tab-1280.png",
+  "by_hand": "They are told at the table.",
   "sure": "yes"
  }
 ]
