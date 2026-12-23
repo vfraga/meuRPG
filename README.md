@@ -10,3 +10,5 @@
 | `1627-fora-linha`, `1627-fora-perdida` | Outside a combat; the concentration lost (new) |
 | `1627-armadilha-linha`, `1627-armadilha-perdida` | A trap's damage applied to somebody who concentrates; the concentration lost (new) |
 | `1166-armadilha-resistencia` | The card of a trap's damage on a character who resists it |
+| `1248-sem-descanso`, `1248-pv-no-maximo` | A hit die asked before any short rest, and at full hit points |
+| `1628-parou-jogador`, `1628-parou-mestre` | Outside a combat, a token walks into a trap: the player's own move, the master's |
