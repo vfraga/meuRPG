@@ -311,6 +311,11 @@ func (x *cx) answersContest(t *testing.T) {
 			x.mustRespond(t, x.master, c.GetId(), playv1.ContestSkill_CONTEST_SKILL_ATHLETICS, 20)
 		}
 	}
+	for _, c := range x.state(t, x.master).GetContests() {
+		if c.GetStatus() == playv1.ContestStatus_CONTEST_STATUS_AWAITING_OUTCOME {
+			x.mustShove(t, x.master, c.GetId(), playv1.ShoveOutcome_SHOVE_OUTCOME_PRONE)
+		}
+	}
 }
 
 // flatMap is a map of ten rows with the walls and the half cover a test paints.

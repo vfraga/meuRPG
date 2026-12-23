@@ -3,6 +3,8 @@ package play
 import (
 	"testing"
 
+	"connectrpc.com/connect"
+
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 )
 
@@ -84,6 +86,11 @@ func TestIssue1209_AHoldFromAHitPastTheSizeAsksNothing(t *testing.T) {
 	a.mustAddMonsters(t, e, func(r *playv1.AddMonstersRequest) {
 		r.CreatureKey, r.Count, r.Name, r.Hidden = "monster:hill-giant", 1, "Gigante", new(false)
 	})
+	if _, err := a.master.combat.SetCombatantSide(t.Context(), connect.NewRequest(&playv1.SetCombatantSideRequest{
+		CampaignId: a.campaignID, EncounterId: e.GetId(), CombatantId: a.id(t, "Gigante"), IdempotencyKey: newKey(), Side: playv1.CombatantSide_COMBATANT_SIDE_PARTY,
+	})); err != nil {
+		t.Fatalf("SetCombatantSide() error = %v", err)
+	}
 	a.bitten(t, e, crab, "basic:0", "Gigante")
 }
 
