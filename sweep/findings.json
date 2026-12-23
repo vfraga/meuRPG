@@ -717,5 +717,25 @@
   "evidence": "sweep/evidence/A14-20-no-initiative-in-the-menu.png, sweep/evidence/A14-20-initiative-cannot-be-corrected.json",
   "by_hand": "End the combat and set it up again, everybody rolling anew (a dozen taps or more), or play the wrong order.",
   "sure": "yes"
+ },
+ {
+  "id": "s1-A14-6",
+  "area": "A14",
+  "situation": 29,
+  "title": "In a fight the table screen (the TV) shows an empty map: no goblins, and Vela stays where she stood before the fight however far she walks.",
+  "kind": "false",
+  "often": "each fight",
+  "steps": [
+   "A fight on a map with three characters and two goblins everybody sees; the master opens 'Tela da mesa'",
+   "Look at the map on it, and reload it",
+   "Put Vela's token on the map by hand, then let her walk seven squares on her turn",
+   "Compare with the map on Vela's phone"
+  ],
+  "got": "The order, the round and 'Vela se moveu' are right. The map has no token of the fight. After Vela's own map token is placed, it is drawn, and it does not move when she walks in the fight.",
+  "should": "The map with the visible tokens where they stand, as each player has it.",
+  "source": "rules.md:426, what the TV receives under \"Mapa\": 'The map as the group sees it: revealed points, visible tokens and the squares the group sees or remembers.' MR-056 (stories.md:1778): 'so that everyone follows the map, the combat, the scene or the image without leaning over a phone.'",
+  "evidence": "sweep/evidence/A14-21-table-screen-map-without-tokens.png, sweep/evidence/A14-21-table-screen-after-velas-walk.png, sweep/evidence/A14-21-same-moment-on-velas-page.png, sweep/evidence/A14-21-table-screen-during-the-walk.json",
+  "by_hand": "Move each hero's map token a second time by hand, or everybody looks at their own phone.",
+  "sure": "yes"
  }
 ]

@@ -1,0 +1,29 @@
+[
+ {
+  "who": "M",
+  "call": "PlaceMapToken",
+  "body": {
+   "mapId": "f63e759f-feb2-44c9-b1f4-cb4844954aa1",
+   "characterId": "85cc558c-e10b-4f14-8c44-574c61557b6d",
+   "xBp": 2300,
+   "yBp": 4700
+  },
+  "status": 200
+ },
+ {
+  "who": "vela",
+  "call": "MoveCombatant",
+  "body": {
+   "combatantId": "421e0215-36ce-475f-9b10-607ec50dde97",
+   "col": 10,
+   "row": 5
+  },
+  "status": 200
+ },
+ {
+  "who": "M",
+  "call": "GetTableScreen",
+  "body": {},
+  "status": 200
+ }
+]
