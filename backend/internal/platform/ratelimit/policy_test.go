@@ -73,6 +73,10 @@ func TestMiddlewareLimitsTheAPIRoutesByIP(t *testing.T) {
 	if !strings.Contains(logs.String(), "rate limit hit") {
 		t.Fatalf("no WARN line: %q", logs.String())
 	}
+	// The error reports of the web app, which anyone may post, are behind the same bucket.
+	if rec := do("/browser-errors", "192.0.2.1:2500"); rec.Code != http.StatusTooManyRequests {
+		t.Fatalf("/browser-errors over the limit: status %d, want 429", rec.Code)
+	}
 	// Another IP, the static app and the probes are not touched.
 	if rec := do("/images/abc", "192.0.2.2:1"); rec.Code != http.StatusNoContent {
 		t.Fatalf("another IP: status %d", rec.Code)

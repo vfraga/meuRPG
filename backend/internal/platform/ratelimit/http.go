@@ -39,10 +39,10 @@ func IsRateLimited(err error) bool {
 }
 
 // limitedPrefixes are the routes that reach the database for a request that
-// may carry no valid session. /auth/ has its own, stricter limit
+// may carry no valid session, and /browser-errors, which anyone may post to. /auth/ has its own, stricter limit
 // (identity/login.go); the static app and /healthz touch none, and /readyz
 // shares one database ping per window (httpserver/health.go).
-var limitedPrefixes = []string{"/meurpg.", "/images/", "/uploads/", "/session-messages/"}
+var limitedPrefixes = []string{"/meurpg.", "/images/", "/uploads/", "/session-messages/", "/browser-errors"}
 
 // Middleware limits the API routes by client IP, before anything else
 // reads the session: the cheapest place to stop a script that sends
@@ -62,7 +62,7 @@ func Middleware(l *Limiter, trustedHops int, n *Notifier) func(http.Handler) htt
 				return
 			}
 			n.Hit(r.Context())
-			writeTooMany(w, wait)
+			writeTooMany(w, r, wait)
 		})
 	}
 }
@@ -80,7 +80,8 @@ func isLimited(path string) bool {
 // Connect error JSON for an RPC (a unary client reads the code from it; a
 // streaming one maps the 429 itself), and the upload route's JSON (code,
 // reason, message) for the rest.
-func writeTooMany(w http.ResponseWriter, wait time.Duration) {
+func writeTooMany(w http.ResponseWriter, r *http.Request, wait time.Duration) {
+	rpcerr.RecordBody(r.Context(), connect.CodeResourceExhausted, rpcerr.ReasonRateLimited)
 	secs := RetryAfterSeconds(wait)
 	h := w.Header()
 	h.Set("Retry-After", strconv.Itoa(secs))

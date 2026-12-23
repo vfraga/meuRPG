@@ -8,6 +8,8 @@ import (
 	"strconv"
 
 	"connectrpc.com/connect"
+
+	"github.com/PuraFome/meuRPG/backend/internal/platform/rpcerr"
 )
 
 // Why an upload was refused: the "reason" of an error body, which the app
@@ -123,6 +125,7 @@ func (s *Service) writeError(w http.ResponseWriter, r *http.Request, err error) 
 	if he.retryAfter > 0 {
 		header.Set("Retry-After", strconv.Itoa(he.retryAfter))
 	}
+	rpcerr.RecordBody(r.Context(), he.code, rpcerr.Reason(he.reason))
 	w.WriteHeader(he.status)
 	_ = json.NewEncoder(w).Encode(errorBody{Code: he.code.String(), Reason: he.reason, Message: he.message})
 }

@@ -15,6 +15,7 @@ The load balancer's own request log (client IP, user agent, URL, Cloud Armor dec
 `LOG_LEVEL` is `info` normally (one line per request) and can be raised to `debug` (every request, RPC, stream and game event); `debug` makes the log 5 to 10 times bigger. Change it with `gcloud run services update meurpg --region southamerica-east1 --update-env-vars LOG_LEVEL=info` (a new revision; secrets and other variables stay).
 
 The startup lines to look for after a deploy: `starting api` (with the commit), `client ip source` (with `trusted_proxy_hops`), `rules content loaded`, `sign-in is enabled`, `images are stored in Cloud Storage`, `the images bucket is reachable`, and `image generation is on` (with the model). The warnings `OIDC_ISSUER is not set`, `GEMINI_API_KEY is not set` and `the images bucket could not be reached at start` each name a missing or wrong setting.
+The warning `the web build loads no main script; browser errors are not taken` says that the build in `WEB_DIR` has no main script, so no `browser error` line is written.
 
 ### Queries
 
@@ -32,9 +33,52 @@ gcloud logging read 'resource.type="cloud_run_revision" AND jsonPayload.request_
 gcloud logging read 'resource.type="cloud_run_revision" AND jsonPayload.campaign_id="<id>"' --freshness=1d
 # Rate-limit hits (WARN, with the limit name and no IP)
 gcloud logging read 'resource.type="cloud_run_revision" AND jsonPayload.message="rate limit hit"' --freshness=1d
+# A query that counts or sorts takes no `--limit`: gcloud returns the newest lines first, so a limit cuts the period before the pipe reads it.
+# Refusals in the last day, counted by reason
+gcloud logging read 'resource.type="cloud_run_revision" AND jsonPayload.message="http request" AND jsonPayload.reason:*' \
+  --freshness=1d --format='value(jsonPayload.reason)' | sort | uniq -c | sort -rn
+# The 20 slowest calls by database time among those over 100 ms of it in the last day: db_ms, duration_ms, db_queries, tx_retries, path
+gcloud logging read 'resource.type="cloud_run_revision" AND jsonPayload.message="http request" AND jsonPayload.db_ms>100' \
+  --freshness=1d \
+  --format='value(jsonPayload.db_ms,jsonPayload.duration_ms,jsonPayload.db_queries,jsonPayload.tx_retries,jsonPayload.path)' | sort -rn | head -20
+# The web app's errors: class, page, browser and first frame
+gcloud logging read 'resource.type="cloud_run_revision" AND jsonPayload.message="browser error"' --freshness=1d \
+  --limit=200 --format='value(jsonPayload.class,jsonPayload.ng_code,jsonPayload.route,jsonPayload.browser,jsonPayload.frames[0])'
 # The migration job
 gcloud logging read 'resource.type="cloud_run_job" AND resource.labels.job_name="meurpg-migrate"' --freshness=1d
 ```
+
+### Browser errors
+
+A `browser error` line ([fields](../architecture/logs.md#browser-errors)) gives frames as `file:line:column` of the minified build.
+To read one, find the commit of the revision that wrote the line.
+The revision is the line's `resource.labels.revision_name`, and its `starting api` line has the `commit`:
+
+```bash
+gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.revision_name="<revision>" AND jsonPayload.message="starting api"' \
+  --freshness=30d --limit=1 --format='value(jsonPayload.commit)'
+```
+
+Check out that commit and build it again:
+
+```bash
+cd web && npm ci --ignore-scripts && npm run build
+```
+
+The build writes the files under the same names as the deployed one, in `dist/web/browser`, and their source maps in `dist/web/sourcemaps`, which the image does not carry.
+Every production build makes hidden maps, because a build without them names its files differently.
+Then, from `web/`, with the frame as the argument:
+
+```bash
+node -e '
+const [file, line, column] = process.argv[1].split(":");
+const map = JSON.parse(require("node:fs").readFileSync(`dist/web/sourcemaps/${file}.map`, "utf8"));
+const at = new (require("node:module").SourceMap)(map).findEntry(line - 1, column - 1);
+console.log(`${at.originalSource}:${at.originalLine + 1}:${at.originalColumn + 1}`);
+' main-ABCD1234.js:1:26768
+```
+
+A line with `build` `older` came from a tab of an earlier deploy and has no frames.
 
 ## Locally with ELK
 
@@ -65,13 +109,15 @@ The services start in order: `certs` (CA and TLS certificates, once), `es01`, `s
 | `duration_ms` | `event.duration`, in nanoseconds |
 | `error` | `error.message` |
 | `logging.googleapis.com/trace` | `trace.id` (what follows `/traces/`); the whole value stays in `meurpg.gcp_trace` |
-| everything else (`procedure`, `code`, `reason`, `stream`, `event`, `campaign_id`, `session_id`...) | `meurpg.<name>`; ids are `keyword`, `stream` is boolean, `messages` is a number |
+| everything else (`procedure`, `code`, `reason`, `class`, `ng_code`, `route`, `build`, `browser`, `browser_major`, `frames`, `stream`, `event`, `campaign_id`, `session_id`...) | `meurpg.<name>`; ids are `keyword`, `stream` is boolean, `db_ms` is a float, `db_queries`, `tx_retries`, `messages`, `ng_code` and `browser_major` are whole numbers |
 
 A key the contract does not foresee is kept in `meurpg.*` as `keyword`; nothing rejects the document, and a wrongly typed value is stored without indexing (`ignore_malformed`). A document whose pipeline step fails enters with the tag `meurpg_pipeline_failure`.
 
 ### Reading from the terminal
 
-`deploy/elk/logs.sh` (bash, curl and jq) prints one line per record: time, level, `req=`, message, procedure or event, `code=`, `status=`, duration and `error=`. It uses the read-only `meurpg_reader` user (`READER_PASSWORD` in `.env`).
+`deploy/elk/logs.sh` (bash, curl and jq) prints one line per record: time, level, `req=`, message, then the procedure, event, path or page route (the first the record has), `class=`, `code=`, `status=`, duration and `error=`.
+`class=`, `code=`, `status=`, the duration and `error=` are left out when the record does not have them.
+It uses the read-only `meurpg_reader` user (`READER_PASSWORD` in `.env`).
 
 | Command | What it shows |
 | --- | --- |

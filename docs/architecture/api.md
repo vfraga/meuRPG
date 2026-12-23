@@ -173,19 +173,22 @@ The limit sits on the operation that can hang (`platform/slowclient`):
 | Operation | Deadline |
 | --- | --- |
 | Each `Send` of a live stream | 30 s to reach the client (`streamSendTimeout`). A reader that stopped reading ends the stream as `client_gone`. |
-| The body of a unary RPC | 1 minute to arrive (`UnaryBodyTimeout`), cleared once read. A stream's request has none. |
+| The body of a `POST` with `application/json` or `application/proto`: the app's unary RPCs, and a delivery of Cloud Tasks | 1 minute to arrive (`UnaryBodyTimeout`); only the end of the body clears it. A stream's request has none. |
 | The body of an image upload | 2 minutes to arrive until the upload takes the processing slot, then 45 s for the file itself (`uploadSlotReadTimeout`): the slot is shared with fog tiles and other image jobs. |
 | The `POST /auth/login` form | 10 s (`slowclient.ReadBody`). |
 | The body of an image, thumbnail, fog tile or app file | 2 minutes to be written (`slowclient.WriteBody`, cleared when the handler ends). |
 | A part of a campaign import | 2 minutes (`partReadTimeout`). |
+| The body of a browser error report | 5 s to arrive (`readTimeout`). |
 
-Three routes read a body that a client can trickle and call `slowclient.ReadBody` before they read it: the image upload, the `POST /auth/login` form and a part of a campaign import. The rule for such a handler:
+Four routes read a body that a client can trickle and call `slowclient.ReadBody` before they read it: the image upload, the `POST /auth/login` form, a part of a campaign import and `POST /browser-errors`.
+The `slowclient` middleware calls the same `ReadBody` for every `POST` of the two content types in the table.
+The rule for such a handler:
 
 - Call `ReadBody` before any refusal (a missing session, a rate limit, a wrong media type), so a path that returns with the body unread keeps the deadline armed. The server has no `ReadTimeout`, and net/http discards what is left of an unread body (up to 256 KB, chunked or not) under the connection's deadline; with none, a client that keeps trickling holds the connection for the 35 minutes Cloud Run allows. The maps upload puts its `http.MaxBytesReader` first so that the deadline body stays the outermost one.
-- Never turn the deadline off by hand: the body does it when it ends, and remembers that it ended.
+- Never turn the deadline off by hand: only the end of the body clears it, and the body remembers that it ended.
 - A second `ReadBody` on a body that has not ended gives the rest of it a new deadline (the upload does this once it holds the processing slot, so the slot's own, shorter deadline replaces the form's); on a body that has ended it does nothing. It protects the request: a deadline set after the body has ended would fire on net/http's background read, the one that notices a client that left, and cancel the request while the handler still decodes or stores what it read.
 
-The other routes have no such deadline on their bodies; a unary RPC has the one in the table above.
+A route has a deadline on its body by one of these two ways, and by no other.
 
 `ReadHeaderTimeout` (10 s) and `IdleTimeout` (2 minutes) apply to every connection.
 A live stream ends by itself after `play.DefaultMaxLifetime` (10 minutes) and the app opens a new one.
@@ -293,7 +296,7 @@ The numbers are in `ratelimit.NewPolicy` and in the constants next to each limit
 
 | Limit | Key | Where | Answer |
 | --- | --- | --- | --- |
-| Every API request (`/meurpg.*`, `/images/`, `/uploads/`, `/session-messages/`) | Client IP | `ratelimit.Middleware`, before any session lookup | `429` with `Retry-After` and JSON `{"code":"resource_exhausted","reason":"RATE_LIMITED"}` |
+| Every API request (`/meurpg.*`, `/images/`, `/uploads/`, `/session-messages/`, `/browser-errors`) | Client IP | `ratelimit.Middleware`, before any session lookup | `429` with `Retry-After` and JSON `{"code":"resource_exhausted","reason":"RATE_LIMITED"}` |
 | Connect calls and stream opens | Signed-in user | Interceptor right after the session one (`limitedSessions` in `cmd/api`) | `resource_exhausted` with `Retry-After` |
 | Images, thumbnails and fog tiles (downloads) | User | `maps.Mount`, after the session | `429`, reason `RATE_LIMITED` |
 | Fog tiles that need rendering | User | `maps/tiles.go`, stricter than the download limit | the same |
@@ -304,6 +307,7 @@ The numbers are in `ratelimit.NewPolicy` and in the constants next to each limit
 | Free dice rolls (`RollFreeDice`) | User | `play`, right after the membership check | `resource_exhausted` with `Retry-After` |
 | The audio of a line (`GET /session-messages/{id}/audio`) | User | `play`, after the session | `429`, reason `RATE_LIMITED` |
 | `/auth/login` and `/auth/callback` | Client IP | `identity`, first thing in each handler ([Identity](identity.md#login-attempt-limit)) | `429` with `Retry-After`, plain text |
+| Error reports of the web app (`POST /browser-errors`): 10 in a row, then one each 30 s; 60 in a row for the server, then one each 2 s | Client IP | `platform/browsererror`, after the IP limit | `429` with `Retry-After`, no body |
 | `PreviewClaim` and `ClaimCharacter` | User, and client IP | `characters`, first thing in each handler ([Campaigns](campaigns.md#claim-links)) | `resource_exhausted` with `Retry-After` |
 
 - **The IP limit comes before the session** because a request with no session, or with an invented cookie, costs a database read to be refused.
@@ -324,6 +328,14 @@ The numbers are in `ratelimit.NewPolicy` and in the constants next to each limit
   The exceptions are images: a `<img>` cannot read `Retry-After`, so a fog tile answered `429` or `503` is asked again after 2, 4, 8, 16 and 30 s, and the map picture and gallery thumbnails do the same through the `appRetryImage` directive (`shared/retry-image`).
 - **One instance only:** the counters live in process memory.
   With two instances each would have its own.
+
+### The browser error route
+
+`POST /browser-errors` is plain HTTP with a JSON body, not an RPC, and exists only when the server serves a web build.
+It takes `class`, `route`, `build`, `browser`, `browser_major`, `frames` (`file`, `line`, `column`) and, when there is one, `ng_code`, with the values of [the log line](logs.md#browser-errors).
+It answers `204`, or with no body `400` (a field that is unknown, missing or not accepted), `405`, `413` (over 4 KiB), `415` (not `application/json`) or `429`.
+The shared per-address limit in front of it also answers `429`, with the usual JSON body.
+It reads no session, and cross-origin protection refuses a post from another site.
 
 ### What an account or a campaign may hold (RN-30)
 
