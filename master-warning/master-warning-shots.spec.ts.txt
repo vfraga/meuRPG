@@ -1,0 +1,377 @@
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, type Locator, type Page } from '@playwright/test';
+
+import { choiceCard, pickChoice, pickTargetOf } from './casting-support';
+import { beginAttackCombatRPC, combatRPC, passTurnsTo, pensantusCasting, tableForCombat } from './combat-support';
+import { openMap } from './combat-layout';
+import { createEntryRPC, giveFeatRPC } from './content-support';
+import { test } from './diagnostics';
+import { chamadosFeatBody, endSessionOf, haloSquares, markFeatBody } from './feature-use-support';
+import { openSessionPage } from './live-session-support';
+import {
+  actAsBrisa,
+  aimWightAtBrisa,
+  brisaTable,
+  castOutTable,
+  goblinAttacksFar,
+  idOf,
+  markTotalCover,
+  logOf,
+  npcCardOf,
+  npcTable,
+  openBane,
+  openCastOutAsNpc,
+  openGrapple,
+  openMace,
+  openNpcGrapple,
+  spendWightAction,
+  spendWightAttacks,
+  tapFarOnMap,
+  warning,
+  type WarningTable,
+} from './master-warning-support';
+import { newSignedInContext, openActionTab, openCombatLog, openSpentGroup } from './support';
+import { viewportOf, WIDTHS } from './sunlight-support';
+
+// The screenshots of the screens of the master's warning, at 390, 768 and 1280 px, light and dark, at 2x:
+// `<issue>-<state>-<antes|depois>-<width>-<claro|escuro>.png` in the folder `E2E_SHOTS_DIR` names; without it nothing runs.
+// With `E2E_BEFORE=1` the spec runs on the app from before the change, where no warning opens: it shoots the same moment
+// (the same list, the card just before the roll) and waits for no dialog.
+//
+//   E2E_SHOTS_DIR=/path/shots [E2E_BEFORE=1] npx playwright test master-warning-shots --project=chrome
+
+const shotsDir = process.env.E2E_SHOTS_DIR;
+const BEFORE = process.env.E2E_BEFORE === '1';
+
+/** The themes to shoot: none without a folder, so the file holds no test then. */
+const themes: readonly ('light' | 'dark')[] = shotsDir ? ['light', 'dark'] : [];
+
+/** Before the change a creature past the range cannot be picked: the near Goblin is picked instead. */
+const pickedTarget = BEFORE ? 'Goblin 1' : 'Capitão Goblin';
+
+/** The far target of the stat block action is ticked: its own rows are part of the change. */
+async function tickFarTarget(card: Locator): Promise<void> {
+  if (!BEFORE) {
+    await card.getByRole('checkbox', { name: /^Alvo: Brisa,.*fora do alcance/ }).check();
+  }
+}
+
+/** The log's line of the Goblin's attack: the rules it went past, which the app from before the change does not say. */
+const logLine = (log: Locator): Locator => log.getByText(BEFORE ? /Goblin 1/ : /O mestre seguiu mesmo assim/).first();
+
+/** Saves the viewport, scrolled to `at` first. */
+async function shoot(page: Page, issue: number, state: string, scheme: 'light' | 'dark', at?: Locator): Promise<void> {
+  mkdirSync(shotsDir!, { recursive: true });
+  if (at) {
+    await at.evaluate((el) => el.scrollIntoView({ block: el.getBoundingClientRect().height < innerHeight * 0.8 ? 'center' : 'start' }));
+  }
+  const side = BEFORE ? 'antes' : 'depois';
+  const theme = scheme === 'light' ? 'claro' : 'escuro';
+  await page.screenshot({ path: join(shotsDir!, `${issue}-${state}-${side}-${page.viewportSize()!.width}-${theme}.png`), animations: 'disabled' });
+}
+
+/** Sends the call the sheet or the card makes and shoots the warning; before the change there is none to wait for. */
+async function shootWarning(t: Pick<WarningTable, 'm'>, button: Locator, state: string, scheme: 'light' | 'dark'): Promise<void> {
+  if (BEFORE) {
+    await shoot(t.m, 1257, state, scheme, button);
+    return;
+  }
+  await button.click();
+  await expect(warning(t.m)).toBeVisible();
+  await shoot(t.m, 1257, state, scheme);
+  await t.m.keyboard.press('Escape');
+  await expect(warning(t.m)).toHaveCount(0);
+}
+
+/** Before the change the far creature is blocked on the map: the tap only says why. */
+async function tapBlockedOnMap(m: Page): Promise<Locator> {
+  await openActionTab(m, 'Ataques');
+  await m.getByRole('button', { name: 'Atacar com Maça' }).click();
+  const asking = m.getByRole('region', { name: 'Escolha do alvo' });
+  await expect(asking).toBeVisible();
+  await openMap(m);
+  await m.getByRole('button', { name: /^Capitão Goblin: / }).dispatchEvent('click');
+  return asking;
+}
+
+async function closeSheets(t: Pick<WarningTable, 'm'>): Promise<void> {
+  await t.m.keyboard.press('Escape');
+  await expect(t.m.getByRole('dialog')).toHaveCount(0);
+}
+
+for (const colorScheme of themes) {
+  const look = { ...viewportOf(WIDTHS[0]), colorScheme, deviceScaleFactor: 2 };
+
+  test(`fotografa o aviso, as listas de quem o mestre age e o alvo no mapa (${colorScheme})`, async ({ browser }) => {
+    test.setTimeout(600_000);
+    const t = await brisaTable(browser, 'Fotos do aviso', look);
+    try {
+      for (const width of WIDTHS) {
+        await t.m.setViewportSize(viewportOf(width));
+        await actAsBrisa(t);
+
+        const cast = await openBane(t.m);
+        await pickChoice(cast, pickedTarget);
+        await shoot(t.m, 1258, 'alvos-da-magia', colorScheme, cast.getByText('Capitão Goblin').first());
+        await shootWarning(t, cast.getByRole('button', { name: 'Conjurar Perdição' }), 'aviso-conjurar', colorScheme);
+        await closeSheets(t);
+
+        const attack = await openMace(t.m);
+        await shoot(t.m, 1257, 'alvos-do-ataque', colorScheme, attack.getByText('Capitão Goblin').first());
+        await closeSheets(t);
+
+        const grapple = await openGrapple(t.m);
+        await shoot(t.m, 1209, 'alvos-do-agarrao', colorScheme, grapple.getByText('Gigante do gelo').first());
+        await closeSheets(t);
+
+        const asking = BEFORE ? await tapBlockedOnMap(t.m) : await tapFarOnMap(t.m);
+        await shoot(t.m, 1257, 'alvo-no-mapa', colorScheme, asking);
+      }
+    } finally {
+      await t.done();
+    }
+  });
+
+  test(`fotografa o cartão do NPC, o agarrão, a ação do bloco e o registro (${colorScheme})`, async ({ browser }) => {
+    test.setTimeout(600_000);
+    const t = await npcTable(browser, 'Fotos do NPC', look);
+    try {
+      await spendWightAction(t);
+      for (const width of WIDTHS) {
+        await t.m.setViewportSize(viewportOf(width));
+        await openSessionPage(t.m, t.campaignId);
+        if (BEFORE) {
+          // With the action spent the card has no attack form: one picture of it is the before of all three.
+          await expect(npcCardOf(t.m, 'Wight')).toBeVisible();
+          await shoot(t.m, 1252, 'alvo-do-npc-fechado', colorScheme, npcCardOf(t.m, 'Wight'));
+        } else {
+          const card = await aimWightAtBrisa(t.m);
+          const aim = card.getByRole('combobox', { name: 'Alvo' });
+          await shoot(t.m, 1252, 'alvo-do-npc-fechado', colorScheme, aim);
+          await aim.click();
+          await expect(t.m.getByRole('listbox')).toBeVisible();
+          await shoot(t.m, 1252, 'alvo-do-npc-aberto', colorScheme);
+          await t.m.keyboard.press('Escape');
+          await expect(t.m.getByRole('listbox')).toHaveCount(0);
+          await shootWarning(t, card.getByRole('button', { name: 'Rolar ataque' }), 'aviso-cartao-do-npc', colorScheme);
+        }
+
+        const grapple = await openNpcGrapple(t.m);
+        await shoot(t.m, 1209, 'agarrao-do-npc', colorScheme, grapple.getByLabel('Alvo', { exact: true }));
+        await closeSheets(t);
+      }
+
+      await passTurnsTo(t.m, t.campaignId, 'Múmia');
+      for (const width of WIDTHS) {
+        await t.m.setViewportSize(viewportOf(width));
+        await openSessionPage(t.m, t.campaignId);
+        const use = npcCardOf(t.m, 'Múmia').getByRole('button', { name: 'Usar Olhar pavoroso' });
+        await expect(use).toBeVisible();
+        await tickFarTarget(npcCardOf(t.m, 'Múmia'));
+        await shoot(t.m, 1261, 'acao-do-bloco', colorScheme, use);
+      }
+
+      await goblinAttacksFar(t, BEFORE ? undefined : ['MASTER_RULE_REACH']);
+      for (const width of WIDTHS) {
+        await t.m.setViewportSize(viewportOf(width));
+        await openSessionPage(t.m, t.campaignId);
+        const log = await logOf(t.m);
+        const line = logLine(log);
+        await expect(line).toBeVisible();
+        await shoot(t.m, 1257, 'linha-no-registro', colorScheme, line);
+      }
+    } finally {
+      await t.done();
+    }
+  });
+
+  test(`fotografa o "Usar" gasto da folha de característica e o aviso dele (${colorScheme})`, async ({ browser }) => {
+    test.setTimeout(600_000);
+    const master = await newSignedInContext(browser, 'Mestre Teste', look);
+    const player = await newSignedInContext(browser, 'Jogador Teste', { viewport: viewportOf(WIDTHS[0]) });
+    const m = await master.newPage();
+    const p = await player.newPage();
+    let campaignId = '';
+    try {
+      await m.goto('/');
+      await p.goto('/');
+      const table = await tableForCombat(m, p, `Fotos da característica ${Date.now()}`, true, true, { sheet: pensantusCasting });
+      campaignId = table.campaignId;
+      for (const body of [chamadosFeatBody(), markFeatBody()]) {
+        await giveFeatRPC(m, campaignId, table.characterId, await createEntryRPC(m, campaignId, 'tableFeat', body));
+      }
+      await beginAttackCombatRPC(m, table, { Pensantus: 20, 'Capitão Goblin': 15, 'Goblin 1': 5, 'Goblin 2': 4 }, haloSquares);
+      await openSessionPage(m, campaignId);
+      await m.getByRole('button', { name: 'Agir por Pensantus' }).click();
+      await openActionTab(m, 'Habilidades');
+      await m.getByRole('button', { name: 'Usar Chamados de Teste' }).click();
+      const first = m.getByRole('dialog', { name: /Chamados de Teste/ });
+      await first.getByRole('button', { name: 'Usar', exact: true }).click();
+      await expect(first).toHaveCount(0);
+      for (const width of WIDTHS) {
+        await m.setViewportSize(viewportOf(width));
+        await openSessionPage(m, campaignId);
+        await m.getByRole('button', { name: 'Agir por Pensantus' }).click();
+        await openActionTab(m, 'Habilidades');
+        const row = (await openSpentGroup(m, 'Ação bônus')).getByRole('button', { name: /^Usar Marca de Teste/ });
+        await shoot(m, 1222, 'usar-gasta-na-lista', colorScheme, row);
+        await row.click();
+        const sheet = m.getByRole('dialog', { name: /Marca de Teste/ });
+        await sheet.locator('label', { hasText: 'Capitão Goblin' }).click();
+        const use = sheet.getByRole('button', { name: BEFORE ? /^Usar/ : /^Usar.* no Capitão Goblin$/ }).first();
+        await shoot(m, 1222, 'usar-gasta-na-folha', colorScheme, use);
+        if (!BEFORE) {
+          await use.click();
+          await expect(warning(m)).toBeVisible();
+          await shoot(m, 1257, 'aviso-usar', colorScheme);
+          await m.keyboard.press('Escape');
+          await expect(warning(m)).toHaveCount(0);
+        }
+        await sheet.getByRole('button', { name: 'Cancelar' }).click();
+        await expect(sheet).toHaveCount(0);
+      }
+    } finally {
+      await endSessionOf(m, campaignId);
+      await master.close();
+      await player.close();
+    }
+  });
+
+  test(`fotografa os alvos e o registro de fora do combate (${colorScheme})`, async ({ browser }) => {
+    test.setTimeout(600_000);
+    const t = await castOutTable(browser, 'Fotos fora do combate', look);
+    try {
+      for (const width of WIDTHS) {
+        await t.m.setViewportSize(viewportOf(width));
+        await openSessionPage(t.m, t.campaignId, 'grupo');
+        const sheet = await openCastOutAsNpc(t.m);
+        if (!BEFORE) {
+          await pickTargetOf(sheet, 'Pensantus');
+        }
+        await shoot(t.m, 1258, 'alvos-fora-do-combate', colorScheme, choiceCard(sheet, 'Pensantus'));
+        if (!BEFORE) {
+          await shootWarning(t, sheet.getByRole('button', { name: 'Conjurar Armadura Arcana em Pensantus' }), 'aviso-fora-do-combate', colorScheme);
+        }
+        await closeSheets(t);
+      }
+      if (BEFORE) {
+        return;
+      }
+      await openSessionPage(t.m, t.campaignId, 'grupo');
+      const sheet = await openCastOutAsNpc(t.m);
+      await pickTargetOf(sheet, 'Pensantus');
+      await sheet.getByRole('button', { name: 'Conjurar Armadura Arcana em Pensantus' }).click();
+      await warning(t.m).getByRole('button', { name: 'Fazer mesmo assim' }).click();
+      await expect(sheet.getByText(/CA \d+ \(13 \+ Destreza\)/)).toBeVisible();
+      for (const width of WIDTHS) {
+        await t.m.setViewportSize(viewportOf(width));
+        await openSessionPage(t.m, t.campaignId, 'grupo');
+        const panel = t.m.locator('app-casting-panel');
+        await panel.getByRole('button', { name: /O que foi conjurado nesta sessão/ }).click();
+        const line = panel.getByText(/O mestre seguiu mesmo assim/);
+        await expect(line).toBeVisible();
+        await shoot(t.m, 1257, 'linha-fora-do-combate', colorScheme, line);
+      }
+    } finally {
+      await t.done();
+    }
+  });
+
+  test(`fotografa a conta de alvos, a cobertura total com dois alvos e o registro do dono (${colorScheme})`, async ({ browser }) => {
+    test.setTimeout(600_000);
+    const t = await brisaTable(browser, 'Fotos dos alvos', look);
+    try {
+      // Before the change the sheet stops at the 3 targets of the slot.
+      const many = ['Goblin 1', 'Goblin 2', 'Wight', ...(BEFORE ? [] : ['Gigante do gelo'])];
+      for (const width of WIDTHS) {
+        await t.m.setViewportSize(viewportOf(width));
+        await actAsBrisa(t);
+        const sheet = await openBane(t.m);
+        for (const name of many) {
+          await pickChoice(sheet, name);
+        }
+        const count = sheet.getByRole('button', { name: 'Conjurar Perdição' });
+        await shoot(t.m, 1257, 'conta-de-alvos', colorScheme, count);
+        await closeSheets(t);
+      }
+      await markTotalCover(t, 'Goblin 1');
+      await markTotalCover(t, 'Goblin 2');
+      for (const width of WIDTHS) {
+        await t.m.setViewportSize(viewportOf(width));
+        await actAsBrisa(t);
+        const sheet = await openBane(t.m);
+        if (!BEFORE) {
+          await pickChoice(sheet, 'Goblin 1');
+          await pickChoice(sheet, 'Goblin 2');
+        }
+        await shoot(t.m, 1259, 'alvos-com-cobertura-total', colorScheme, sheet.getByText('Goblin 1').first());
+        if (!BEFORE) {
+          await shootWarning(t, sheet.getByRole('button', { name: 'Conjurar Perdição' }), 'aviso-cobertura-dois-alvos', colorScheme);
+        }
+        await closeSheets(t);
+      }
+
+      await combatRPC(t.m, 'RollAttack', {
+        campaignId: t.campaignId,
+        encounterId: t.encounter.id,
+        attackerId: idOf(t, 'Brisa'),
+        attackKey: 'equipment:mace',
+        targetId: idOf(t, 'Capitão Goblin'),
+        d20Face: 2,
+        ...(BEFORE ? {} : { confirmedRules: ['MASTER_RULE_REACH'] }),
+      });
+      for (const width of WIDTHS) {
+        await t.p.setViewportSize(viewportOf(width));
+        await openSessionPage(t.p, t.campaignId);
+        const log = await openCombatLog(t.p);
+        const line = log.getByText(BEFORE ? /Brisa/ : /O mestre seguiu mesmo assim/).first();
+        await expect(line).toBeVisible();
+        await shoot(t.p, 1257, 'linha-no-registro-do-dono', colorScheme, line);
+      }
+    } finally {
+      await t.done();
+    }
+  });
+
+  test(`fotografa o cartão do NPC depois dos ataques múltiplos e o "Usar" com a ação gasta (${colorScheme})`, async ({ browser }) => {
+    test.setTimeout(600_000);
+    const t = await npcTable(browser, 'Fotos da ação gasta', look);
+    try {
+      await spendWightAttacks(t);
+      for (const width of WIDTHS) {
+        await t.m.setViewportSize(viewportOf(width));
+        await openSessionPage(t.m, t.campaignId);
+        const card = npcCardOf(t.m, 'Wight');
+        await expect(card.getByText('Ataques múltiplos concluídos.')).toBeVisible();
+        await shoot(t.m, 1260, 'cartao-depois-dos-ataques', colorScheme, card.getByText('Ataques múltiplos concluídos.'));
+      }
+
+      await passTurnsTo(t.m, t.campaignId, 'Múmia');
+      for (const width of WIDTHS) {
+        await t.m.setViewportSize(viewportOf(width));
+        await openSessionPage(t.m, t.campaignId);
+        const mummy = npcCardOf(t.m, 'Múmia');
+        const use = mummy.getByRole('button', { name: 'Usar Olhar pavoroso' });
+        // The page counts the uses it saw, so each width uses the action once: the first is the turn's, the others are confirmed.
+        if (!BEFORE) {
+          await mummy.getByRole('checkbox', { name: /^Alvo: Capitão Goblin/ }).check();
+        }
+        if (!BEFORE || width === WIDTHS[0]) {
+          await use.click();
+        }
+        if (!BEFORE && width !== WIDTHS[0]) {
+          await warning(t.m).getByRole('button', { name: 'Fazer mesmo assim' }).click();
+        }
+        await expect(use).toHaveAccessibleDescription(/já foi usada/);
+        await expect(use).toBeVisible();
+        await shoot(t.m, 1261, 'usar-do-bloco-com-a-acao-gasta', colorScheme, use);
+        if (!BEFORE) {
+          await shootWarning(t, use, 'aviso-usar-do-bloco', colorScheme);
+        }
+      }
+    } finally {
+      await t.done();
+    }
+  });
+}
