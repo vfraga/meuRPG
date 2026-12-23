@@ -97,7 +97,7 @@ func (wv *windowView) reactorSave(p *playv1.EffectSavePrompt, windowID string, r
 	if p.AutoFail, err = stillFails(combat.AutoFailsSave(creature, ability), waiting, windowID); err != nil {
 		return wv.s.dbError(wv.ctx, "find the waiting roll of the save", err)
 	}
-	p.ExtraDice = extraDiceProto(effectDiceFor(states, reactor.ID, rules.RollAppliesSave), wv.v.master, wv.names)
+	p.ExtraDice = wv.v.extraDice(effectDiceFor(states, reactor.ID, rules.RollAppliesSave), wv.names)
 	return nil
 }
 

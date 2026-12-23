@@ -87,6 +87,11 @@ func (v combatViewer) shownRecs(recs []sourceRec, names func(string) string) []*
 	return shownRecs(recs, names, v.master)
 }
 
+// extraDice writes the dice an effect adds to a roll as the viewer reads them.
+func (v combatViewer) extraDice(dd []effectDie, names func(string) string) []*playv1.ExtraDie {
+	return extraDiceProto(dd, v.master, names)
+}
+
 // hidesSource says which sources of a roll of cs a viewer may not read the origin of. The master reads everything. Even the player
 // whose character the effect is on reads "Outra fonte" on the roll: what it is stays the master's (the card of their own character
 // is another matter).

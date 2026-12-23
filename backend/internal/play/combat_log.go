@@ -447,7 +447,7 @@ func (e *logEntry) names(id string, v combatViewer) bool {
 	if e.ev.Trap != nil && slices.ContainsFunc(e.ev.Trap.Caught, func(cc trapCaughtEvent) bool { return cc.Target == id && !cc.hiddenFrom(v) }) {
 		return true
 	}
-	if re := e.ev.Reaction; re != nil && slices.Contains(re.Saved2, id) && !slices.Contains(re.SavedHidden, id) && (v.master || !e.ev.savedUnseen(v.userID, id)) { // the same for a Feather Fall
+	if re := e.ev.Reaction; re != nil && slices.Contains(re.Saved2, id) && !slices.Contains(re.SavedHidden, id) && !e.ev.savedUnseen(v.userID, id) { // the same for a Feather Fall
 		return true
 	}
 	return slices.ContainsFunc(e.ev.Hits, func(h castHit) bool { return h.Target == id })

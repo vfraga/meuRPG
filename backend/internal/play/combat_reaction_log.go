@@ -32,10 +32,7 @@ func (e *logEntry) reactionEntry(ctx context.Context, v combatViewer, byID map[s
 	// A player gets no line whose other side is hidden, then or now (RN-10), nor,
 	// on a fogged map, one they did not see happen, even one that names nobody; a reactor's own player always has their line.
 	otherHidden := e.ev.otherSideHidden(byID)
-	if !v.master && len(e.ev.Reaction.Saved2) > 0 { // each player has the line with the ones they saw
-		otherHidden = !slices.ContainsFunc(e.ev.Reaction.Saved2, func(id string) bool { return e.ev.readsSaved(v, byID[id], id) })
-	}
-	if !v.master && (otherHidden || !e.ev.seenByViewer(v)) && !v.owns(byID[e.ev.Actor]) {
+	if !v.master && (otherHidden || e.ev.noneSavedFor(v, byID) || !e.ev.seenByViewer(v)) && !v.owns(byID[e.ev.Actor]) {
 		return nil, false
 	}
 	actor := byID[e.ev.Actor]
@@ -87,6 +84,12 @@ func (ev actionEvent) savedUnseen(userID, id string) bool {
 // readsSaved says a player may read that Feather Fall saved the creature: not hidden, then or now, and seen when it was cast.
 func (ev actionEvent) readsSaved(v combatViewer, now playdb.Combatant, id string) bool {
 	return !ev.Reaction.savedHidden(now, id) && !ev.savedUnseen(v.userID, id)
+}
+
+// noneSavedFor says the line is a Feather Fall's and the player may read none of the creatures it saved.
+func (ev actionEvent) noneSavedFor(v combatViewer, byID map[string]playdb.Combatant) bool {
+	saved := ev.Reaction.Saved2
+	return len(saved) > 0 && !slices.ContainsFunc(saved, func(id string) bool { return ev.readsSaved(v, byID[id], id) })
 }
 
 // reactionFacts are what every reaction's line shares: who the reactor and the other
