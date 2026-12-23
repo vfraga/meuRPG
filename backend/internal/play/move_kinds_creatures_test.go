@@ -60,25 +60,31 @@ func TestTremorsenseFeelsAFlierThatLandedUntilItTakesOff(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			c := tremorCave(t, tc.rider)
-			if tc.land {
-				if _, err := c.move(t, c.master, "Alvo", 10, 7, inMode(modeWalk)); err != nil {
-					t.Fatalf("the landing = %v", err)
-				}
-			}
-			opts, err := c.optionsInMode(t, "Alvo", tc.mode)
-			if err != nil {
-				t.Fatalf("GetMoveOptions error = %v", err)
-			}
-			if r := squareAt(opts, 12, 7); r == nil || (len(r.GetProvokesReactorIds()) > 0) != (len(tc.want) > 0) {
-				t.Errorf("the warning on (12,7) = %v, want an attack: %v", r, len(tc.want) > 0)
-			}
-			if _, err := c.move(t, c.master, "Alvo", 12, 7, inMode(tc.mode)); err != nil {
-				t.Fatalf("the move = %v", err)
-			}
-			c.wantOffered(t, tc.name, tc.want...)
+			runLandedTremor(t, tc.land, tc.rider, tc.mode, tc.want)
 		})
 	}
+}
+
+// runLandedTremor moves the eagle off beside the bulette, landed first or not, and checks the warning and the offers.
+func runLandedTremor(t *testing.T, land, rider bool, mode playv1.MoveMode, want []string) {
+	t.Helper()
+	c := tremorCave(t, rider)
+	if land {
+		if _, err := c.move(t, c.master, "Alvo", 10, 7, inMode(modeWalk)); err != nil {
+			t.Fatalf("the landing = %v", err)
+		}
+	}
+	opts, err := c.optionsInMode(t, "Alvo", mode)
+	if err != nil {
+		t.Fatalf("GetMoveOptions error = %v", err)
+	}
+	if r := squareAt(opts, 12, 7); r == nil || (len(r.GetProvokesReactorIds()) > 0) != (len(want) > 0) {
+		t.Errorf("the warning on (12,7) = %v, want an attack: %v", r, len(want) > 0)
+	}
+	if _, err := c.move(t, c.master, "Alvo", 12, 7, inMode(mode)); err != nil {
+		t.Fatalf("the move = %v", err)
+	}
+	c.wantOffered(t, "leaving the bulette", want...)
 }
 
 // optionsInMode are the move options the master reads for a way.
