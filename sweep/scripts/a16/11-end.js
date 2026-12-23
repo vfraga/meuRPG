@@ -1,0 +1,3 @@
+// Scene 11: the captain falls, the fight ends, XP and treasure; nobody's page stays in the fight.
+const e = await enc(); out('Moleiro at 1', R(await S.t.M.raw('Combat/AdjustCombatantHitPoints', { ...c(), encounterId: e.id, combatantId: who(e, 'Moleiro').id, idempotencyKey: key(), hitPoints: 1 }), 0)); S.eid1 = e.id; if ((await cur()).label !== 'Ilmar') await turns((m) => m.label === 'Ilmar'); await atk('J5', 'J5', 'Moleiro', 19, { i: 1 }); await dmg({ by: 'J5' }); out(await st()); await quiet();
+await tap(d.M.L, 'Encerrar combate'); await sleep(600); out('asks', (await words(d.M.L)).filter((l) => !(S.last.ML ?? []).includes(l)).join(' ¦ ').slice(0, 700)); out((await btns(d.M.L)).slice(-500)); await U.shot(d.M.L, 'a16-encerrar-mestre');

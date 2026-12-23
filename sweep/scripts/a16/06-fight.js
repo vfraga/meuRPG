@@ -1,0 +1,10 @@
+// Scene 6: the first fight, on the map: five wolves and a captain; two people type their initiative on the page, the rest by the app; the order is read on all.
+for (const w of W) for (const k of ['L', 'F']) S.last[w + k] = await words(d[w][k]);
+const st = await S.t.M.do('Combat/StartEncounter', { ...c(), idempotencyKey: key(), name: 'Lobos do moinho', mode: 'ENCOUNTER_MODE_GRID', monsters: [{ creatureKey: 'monster:wolf', count: 4, name: 'Lobo' }, { creatureKey: 'monster:bandit-captain', count: 1, name: 'Moleiro' }], monstersHidden: false, participants: Object.values(S.t.ch).map((q) => ({ characterId: q, count: 1 })) });
+await read('initiative asked', ['M', 'J5', 'J1'], { n: 260 }); out('J5 phone', await btns(d.J5.F));
+let e = await enc(); const ini = (w, face) => S.t[w].raw('Combat/SubmitInitiative', { ...c(), encounterId: e.id, combatantId: who(e, w).id, idempotencyKey: key(), ...(face ? { d20Face: face } : { rollInApp: true }) });
+await Promise.all([tap(d.J5.F, /Rolar no app|Rolar iniciativa|Rolar/), tap(d.J5.L, /Rolar no app|Rolar iniciativa|Rolar/)].map((q) => q.catch((x) => out('tap', x.message.split('\n')[0])))); await read('J5 tapped on both devices', ['J5'], { n: 260 });
+out('others', (await Promise.all([ini('J1', 15), ini('J2', 9), ini('J3', 12), ini('J4', 4), ini('J6', 19)])).map((r) => R(r, 0)));
+e = await enc(); if (e.combatants.some((m) => m.tieUnresolved)) out('tie', R(await S.t.M.raw('Combat/SetInitiativeOrder', { ...c(), encounterId: e.id, combatantIds: [...e.combatants].sort((a, b) => (b.initiative ?? 0) - (a.initiative ?? 0)).map((m) => m.id) }), 0));
+for (const [i, m] of e.combatants.filter((m) => !m.characterId || !Object.values(S.t.ch).includes(m.characterId)).entries()) out(m.label, R(await S.t.M.raw('Combat/MoveCombatant', { ...c(), encounterId: e.id, combatantId: m.id, idempotencyKey: key(), col: 3 + i, row: 9 }), 0));
+await lat('fight begun', () => S.t.M.do('Combat/BeginCombat', { ...c(), encounterId: e.id, idempotencyKey: key() }), /Rodada 1/); await order(); await order('J1'); await read('round 1', W, { n: 170 });

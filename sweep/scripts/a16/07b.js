@@ -1,0 +1,1 @@
+const e = await enc(); out(e.combatants.map((m) => [m.label, m.col, m.row, m.position, m.token && 1, m.cell])); out(JSON.stringify(who(e, 'J6')).slice(0, 700)); out(JSON.stringify(who(e, 'J4')).slice(0, 700)); out(Object.keys(e)); out('reactions', JSON.stringify(e.reactionWindows ?? e.openReactions ?? e.pendingReaction ?? '').slice(0, 400));

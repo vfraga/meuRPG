@@ -1,0 +1,4 @@
+await U.shot(J6F, 'a16-nivel-passo-errado'); await J6F.getByText('Constituição', { exact: true }).first().click(); await sleep(400); out('J6', (await words(J6F)).filter((l) => /passo|vida/i.test(l))); await tap(J6F, 'Próximo'); await see('J6 life', J6F, 420); await J6F.getByText('Rolar 1d10', { exact: true }).first().click(); await tap(J6F, 'Digitar o resultado'); await sleep(300); out('typed', JSON.stringify(await boxes(J6F)), (await btns(J6F)).slice(0, 260));
+for (const s of ['Alarme', 'Armadura Arcana', 'Mísseis Mágicos']) await J1L.getByText(s, { exact: true }).first().click(); await tap(J1L, 'Próximo'); await tap(J1L, 'Confirmar o nível 6'); 
+await tap(J4F, 'Próximo'); await see('J4 choices', J4F, 700); await tap(J4F, 'Próximo'); await see('J4 spells', J4F, 700); out(JSON.stringify((await boxes(J4F)).slice(0, 8)));
+await sleep(300); out('J1', (await words(J1L)).filter((l) => /subiu|Engenhoqueiro/.test(l)));

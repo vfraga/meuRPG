@@ -8,7 +8,7 @@ import zlib from 'node:zlib';
 export const { chromium, devices } = createRequire('/opt/node22/lib/node_modules/')('playwright');
 export const BASE = process.env.BASE ?? 'http://localhost:8080';
 const AUTH = path.join(os.homedir(), 'sweep-5-notes', 'auth'); fs.mkdirSync(AUTH, { recursive: true });
-export const NAMES = { M: 'Mestre Teste', P1: 'Jogador Teste', P2: 'E-mail Não Verificado', P3: 'Sessões Teste' };
+export const NAMES = { M: 'Mestre Teste', P1: 'Jogador Teste', P2: 'E-mail Não Verificado', P3: 'Sessões Teste', J1: 'Mesa 1', J2: 'Mesa 2', J3: 'Mesa 3', J4: 'Mesa 4', J5: 'Mesa 5', J6: 'Mesa 6', J7: 'Mesa 7' };
 const SVC = { identity: ['Identity'], campaigns: ['Campaign', 'CampaignDocument'], characters: ['Character', 'Infusion'], maps: ['Map', 'Dungeon', 'Gallery', 'Treasure', 'ImageGeneration'], notes: ['Note', 'Notes'], rules: ['Content', 'TableContent'], campaignpackage: ['CampaignPackage'], progression: ['Progression'] };
 const pkg = (s) => Object.entries(SVC).find(([, v]) => v.includes(s))?.[0] ?? 'play';
 export const statePath = (w) => path.join(AUTH, w + '.json');

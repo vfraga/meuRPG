@@ -1,0 +1,3 @@
+out('J3 phone page', (await words(d.J3.F)).slice(0, 40).join(' ¦ ')); out('awards seen by J3', JSON.stringify((await S.t.J3.do('Progression/ListXPAwards', c())).awards?.[0] ?? {}).slice(0, 300));
+S.x3 = (await U.open('J3', `/campaigns/${S.t.cid}/characters/${S.t.ch.J3}`, { browser: S.browser, phone: true })).p; S.c3 = (await U.open('J3', `/campaigns/${S.t.cid}`, { browser: S.browser, phone: true })).p; await sleep(1200); for (const [n, p] of [['sheet page', x3], ['campaign page', c3]]) out(n, (await words(p)).filter((l) => /XP|nível/i.test(l)));
+out('links', await x3.getByRole('link').evaluateAll((e) => e.map((i) => i.innerText.replace(/\n/g, ' ')).filter((t) => /nível/i.test(t)))); await U.shot(x3, 'a16-pode-subir-celular');

@@ -1,0 +1,2 @@
+await tap(d.M.L, /^(flag )?Encerrar( o)? combate$/, { i: 0 }).catch(() => {}); const dlg = d.M.L.locator('[role=dialog], [role=alertdialog]'); if (await dlg.count()) { const b = dlg.last().getByRole('button', { name: /Encerrar/ }); if (await b.count()) await lat('fight ended', () => b.last().click(), /Combate encerrado|O combate acabou/); }
+out((await enc().catch(() => null))?.status ?? 'no fight'); await read('fight over', W, { n: 260 }); out('M', (await btns(d.M.L)).slice(0, 900)); await U.shot(d.M.L, 'a16-fim-mestre'); await U.shot(d.J4.F, 'a16-fim-celular');

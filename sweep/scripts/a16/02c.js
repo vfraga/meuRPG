@@ -1,0 +1,1 @@
+for (let i = 0; i < 14; i++) { const n = {}; for (const w of W) for (const k of ['L', 'F']) { const x = await words(d[w][k]); n[w + k] = x.includes('Nenhuma sessão em andamento'); } out(new Date().toISOString().slice(14, 19), 'still waiting:', Object.keys(n).filter((q) => n[q]).join()); if (!Object.values(n).some(Boolean)) break; await sleep(5000); }

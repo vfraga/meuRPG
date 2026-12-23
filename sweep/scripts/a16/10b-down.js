@@ -1,0 +1,2 @@
+await end('J4'); await turns((m) => m.label === 'Nerissa', { Moleiro: async () => { await at('M', 'Moleiro', 'J4', 19); await read('Nerissa falls', ['M', 'J4', 'J1'], { n: 330 }); } }); out(await st());
+await read('her turn at 0', ['M', 'J4', 'J3'], { n: 420 }); out('J4 phone', (await btns(d.J4.F)).slice(0, 500)); out('M', (await btns(d.M.L)).split('Efeitos')[0].slice(-500)); await U.shot(d.J4.F, 'a16-morte-celular');

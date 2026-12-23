@@ -1,0 +1,6 @@
+// The same again with the campaign page and the sheet open beside the session: undo, then give again.
+await quiet(); S.last.x = await words(x3); S.last.c = await words(c3); const df = async (tag) => { for (const [n, p] of [['x', x3], ['c', c3]]) { const w = await words(p); out(tag, n === 'x' ? 'sheet' : 'campaign', '+', w.filter((l) => !S.last[n].includes(l)).join(' ¦ ').slice(0, 300), '-', S.last[n].filter((l) => !w.includes(l)).join(' ¦ ').slice(0, 300)); S.last[n] = w; } };
+const l = (await S.t.M.do('Progression/ListXPAwards', c())).awards; out('undo', R(await S.t.M.raw('Progression/UndoLastXPAward', { ...c(), awardId: l[0].id, expectedAwardId: l[0].id, idempotencyKey: key() }), 0)); await sleep(1500); await df('undone'); await read('undone, session pages', W, { n: 200, wait: 0 });
+out('again', R(await S.t.M.raw('Progression/AwardXP', { ...c(), mode: 'XP_AWARD_MODE_MANUAL', reason: 'O moinho foi salvo', amount: 83400, characterIds: Object.values(S.t.ch), idempotencyKey: key() }), 0)); await sleep(1500); await df('given'); await read('given, session pages', W, { n: 200, wait: 0 });
+// Level up while the session runs.
+await tap(x3, /Subir para o nível 5/, { role: 'link' }); await sleep(1200); out('level-up page', (await words(x3)).join(' ¦ ').slice(0, 1500)); out(await btns(x3)); await U.shot(x3, 'a16-nivel-celular-1');

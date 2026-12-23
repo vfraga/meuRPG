@@ -1,0 +1,1 @@
+const w = await words(d.M.L); const i = w.findIndex((l) => /Começar o descanso/.test(l)); out(w.slice(i, i + 8)); await tap(d.M.L, 'Descansar'); await sleep(800); await read('short rest', ['M', 'J4', 'J5', 'J1'], { n: 420 }); out('J1 phone', (await btns(d.J1.F)).slice(0, 500)); out('J5 laptop', (await btns(d.J5.L)).slice(0, 700));

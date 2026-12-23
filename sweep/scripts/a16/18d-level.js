@@ -1,0 +1,3 @@
+// A 1 on the die: may she go back to the average? Then two devices confirm at the same moment.
+await tap(x3, 'Voltar'); await x3.getByText(/Média: 5/).first().click(); await see('J3 back to the average', x3, 480); await tap(x3, 'Próximo'); await x3.getByText('Detectar Magia', { exact: true }).first().click(); await sleep(300); await tap(x3, 'Próximo'); await see('J3 summary', x3, 1000); await U.shot(x3, 'a16-nivel-celular-resumo');
+for (const s of ['Alarme', 'Convocar Familiar', 'Teia']) await J5L.getByText(s, { exact: true }).first().click(); await sleep(300); await tap(J5L, 'Próximo'); await see('J5 summary laptop', J5L, 1000);

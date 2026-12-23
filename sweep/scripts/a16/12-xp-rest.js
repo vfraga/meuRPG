@@ -1,0 +1,5 @@
+const before = (await btns(d.M.F)); out('phone offers', /Dar 108/.test(before)); await Promise.all(['L', 'F'].map((k) => tap(d.M[k], /Dar 108 XP/).catch((x) => out(k, 'tap did not land')))); await sleep(1000); await read('XP given on both devices', ['M', 'J3'], { n: 330 });
+const a = await S.t.M.do('Progression/ListXPAwards', c()).catch((e) => out(e.message.slice(0, 150))); out('awards', (a?.awards ?? []).length, JSON.stringify(a?.awards?.[0] ?? {}).slice(0, 300));
+for (const w of W) for (const k of ['L', 'F']) { await tap(d[w][k], /^Voltar à sessão|^Fechar$/, { timeout: 700 }).catch(() => {}); } await quiet();
+// Scene 12: a short rest, called by the master.
+await tap(d.M.L, 'Sessão', { exact: true }).catch((x) => out('no menu')); await sleep(300); out('session menu', await d.M.L.getByRole('menuitem').allInnerTexts()); await d.M.L.keyboard.press('Escape'); await d.M.L.getByRole('tab', { name: /Grupo/ }).click().catch(() => {}); await sleep(400); out((await btns(d.M.L)).slice(0, 900));

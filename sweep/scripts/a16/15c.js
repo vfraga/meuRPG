@@ -1,0 +1,1 @@
+const b = d.J1.L.locator('textarea:visible'); out('visible boxes', await b.count(), await d.J1.L.locator('textarea').first().getAttribute('placeholder').catch(() => '')); if (await b.count()) { await b.last().fill('Eu ouço ossos rangendo lá em'); } await quiet();

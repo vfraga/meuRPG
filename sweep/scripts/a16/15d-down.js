@@ -1,0 +1,2 @@
+// Played while the server is away: Tico taps "Rolar o dano" on the phone, Bento taps send, the master taps next.
+await quiet(); await tap(d.J6.F, /Rolar o dano/).catch((x) => out('no roll button')); await sleep(300); const inner = await btns(d.J6.F); out('J6 phone', inner.slice(0, 400)); await sleep(2500); await read('server away', ['J6', 'J1', 'M'], { n: 300 }); await U.shot(d.J6.F, 'a16-sem-servidor-celular'); await U.shot(d.M.L, 'a16-sem-servidor-mestre');

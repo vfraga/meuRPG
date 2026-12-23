@@ -1,0 +1,3 @@
+// Druid rolls and leaves the page by the reload; the wizard takes the average, goes to the spells and continues on the laptop.
+await d.J3.F.bringToFront(); await tap(x3.locator('body'), /Rolar 1d8/, { role: 'radio', timeout: 1500 }).catch(() => x3.getByText('Rolar 1d8', { exact: true }).first().click()); await see('J3 rolled', x3, 700); await tap(J5F, 'Próximo'); await see('J5 spells', J5F, 700); await x3.reload(); await sleep(800); await see('J3 after reload', x3, 400);
+S.J5L = (await U.open('J5', `/campaigns/${S.t.cid}/characters/${S.t.ch.J5}/level-up`, { browser: S.browser })).p; await see('J5 laptop, second device', J5L, 500);
