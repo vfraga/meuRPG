@@ -54,15 +54,18 @@ today() {
 }
 
 # Removes what a restore or a backup that did not finish can leave, and succeeds only when the tests can build the
-# template: no job on its name is alive, the name can be created as dbtest creates it, and no backup is under it. A
+# template: no job of the template is alive, the name can be created as dbtest creates it, and no backup is under it. A
 # restore that was canceled can stay "offline: restoring" for a long time and holds its name then: that is why a trial
 # restore comes first, under another name, whose job may stay.
 cleared() {
-  local alive
+  local alive=0
   sql -e "CANCEL JOBS (SELECT job_id FROM [SHOW JOBS] WHERE job_type IN ('RESTORE', 'BACKUP') AND status IN ('pending', 'running', 'paused'))" || true
   sql -e "DROP DATABASE IF EXISTS $trial CASCADE" || true
   for _ in $(seq 1 30); do
-    alive=$(sql --format=tsv -e "SELECT count(*) FROM [SHOW JOBS] WHERE job_type IN ('RESTORE', 'BACKUP') AND status NOT IN ('succeeded', 'failed', 'canceled') AND description LIKE '%$template%'" | tail -n 1) || alive=unknown
+    # Once the trial is over, every live restore or backup is one of the template's: the server has no other.
+    if [ "$step" = template ]; then
+      alive=$(value "SELECT count(*) FROM [SHOW JOBS] WHERE job_type IN ('RESTORE', 'BACKUP') AND status NOT IN ('succeeded', 'failed', 'canceled', 'revert-failed')") || alive=unknown
+    fi
     if [ "$alive" = 0 ] &&
       sql -e "DROP DATABASE IF EXISTS $template CASCADE" &&
       sql -e "CREATE DATABASE $template" &&
@@ -95,8 +98,10 @@ take() {
   # The trial restore shows that the copy restores whole before the template's name is taken: CockroachDB does not
   # rename a database whose functions read its tables. The lock table is the migrate command's (backend/migrations/lock.go):
   # a template built from the migrations has none. The backup the tests ask for comes last.
+  step=trial
   if ! { restore "$trial" &&
     sql -e "DROP DATABASE $trial CASCADE" &&
+    step=template &&
     restore "$template" &&
     sql -e "DROP TABLE IF EXISTS $template.public.migration_lock" &&
     forget_statistics "$template" &&

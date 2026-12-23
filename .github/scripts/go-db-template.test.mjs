@@ -158,6 +158,12 @@ test('every command on the server has a time limit', () => {
   for (const line of lines) assert.match(line, /timeout \d+ docker/, line);
 });
 
+test("a trial that fails leaves the template's name free: its own job may stay alive, and the step passes", (t) => {
+  const run = take(fixture(t), 'RESTORE DATABASE', '1');
+  assert.equal(run.status, 0);
+  assert.match(run.out, /the tests build it/);
+});
+
 test('the files that do not reach the server: the step passes and nothing is restored', (t) => {
   const run = take(fixture(t), '^cp ');
   assert.equal(run.status, 0);

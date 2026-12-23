@@ -382,7 +382,7 @@ A restore that stops half-way can hold its database name for a long time, so the
 
 The group uses a copy only when it `fits` and the image in its manifest is the one the group's server runs (`COCKROACH_IMAGE` in `backend.yml`, which a script test holds equal to the pin of `compose.ci.yaml`).
 In every other case the tests build the template from the migrations.
-When a restore or the backup stops half-way, the step cancels it and leaves the group to the tests only after it has created and dropped the template's name itself; when it cannot, the step is red and says that the name is still held, since the tests could not build their template.
+When a restore or the backup stops half-way, the step cancels it and leaves the group to the tests only after no restore or backup of the template is alive and the step has created and dropped the template's name itself; when it cannot, the step is red and says that the name is still held, since the tests could not build their template.
 Every command of the step has a time limit.
 An image line of `compose.ci.yaml` that `e2e-db-copy.sh` cannot read fails the group before the step, with the script's message.
 The log says which road the group took and why, and after the tests how long the template took.
