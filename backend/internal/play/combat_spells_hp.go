@@ -214,21 +214,18 @@ func (s *Service) hpPool(ctx context.Context, c *combatTx, k *hpCast) ([]*playv1
 	}
 	made.DiceCount, made.DiceSides, made.Faces = clamp32(fx.Pool.Count, 0, 100), clamp32(fx.Pool.Sides, 0, 100), faces32(roll.Faces)
 	made.Total, made.Physical = clamp32(roll.Total, 0, math.MaxInt32), roll.Physical
-	creatures := make([]combat.HPCreature, len(k.targets))
-	for i, t := range k.targets {
-		creatures[i] = combat.HPCreature{HP: t.hp, Unconscious: slices.Contains(t.c.Conditions, unconscious)}
+	creatures, skips, err := s.poolCreatures(ctx, c, k)
+	if err != nil {
+		return nil, err
 	}
 	for place, step := range combat.ResolvePool(roll.Total, creatures) {
 		h := &k.hits[step.Index]
 		h.Order, h.Left = clamp32(place+1, 0, 100), clamp32(step.Left, 0, math.MaxInt32)
 		if !step.Affected {
-			h.FxReason = step.Reason
+			h.FxReason, h.NoEffectWhy, h.NoEffectOwn = step.Reason, skips[step.Index].why, skips[step.Index].owner
 			continue
 		}
-		h.Fx = fxAffected
-		if err := s.giveCondition(ctx, c, k.targets[step.Index].c, fx.Condition, h); err != nil {
-			return nil, err
-		}
+		h.Fx = fxAffected // castFlow.putPoolEffects puts the effect on it
 	}
 	return nil, nil
 }

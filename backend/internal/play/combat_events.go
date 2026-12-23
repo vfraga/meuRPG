@@ -206,6 +206,8 @@ type castHit struct {
 	// only the master reads.
 	Lasting     string `json:"lasting,omitempty"`
 	NoEffectWhy string `json:"no_effect_why,omitempty"`
+	// NoEffectOwn says the target's own player reads NoEffectWhy too (Fey Ancestry).
+	NoEffectOwn bool `json:"no_effect_own,omitempty"`
 
 	// A spell that reads hit points (combat_spells_hp.go): whether it reached the
 	// target (the fx* values below), why not, the target's hit points when it did,

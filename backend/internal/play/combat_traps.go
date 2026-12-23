@@ -438,7 +438,7 @@ func (s *Service) trapDamageInCombat(ctx context.Context, c *combatTx, pointID s
 	var hit damageHit
 	if hold {
 		hit = damageHit{Pending: p.ID, Target: who.ID, Amount: amount, Half: p.Half}
-	} else if hit, _, err = s.landDamage(ctx, c, p, *who, amount); err != nil { // only an NPC or a creature takes it now
+	} else if hit, _, err = s.landDamage(ctx, c, p, who, amount); err != nil { // only an NPC or a creature takes it now
 		return trapDamageEvent{}, err
 	}
 	if hit.Applied && hit.After != nil {

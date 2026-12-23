@@ -118,7 +118,7 @@ func (s *Service) releaseFall(ctx context.Context, c *combatTx, p playdb.Pending
 	if _, err := c.q.SetPendingDamageStatus(ctx, playdb.SetPendingDamageStatusParams{ID: p.ID, Status: pendingApplied, ResolvedAt: &c.now}); err != nil {
 		return fmt.Errorf("apply a fall damage: %w", err)
 	}
-	hit, _, err := s.landDamage(ctx, c, p, who, *p.Amount)
+	hit, _, err := s.landDamage(ctx, c, p, &who, *p.Amount)
 	if err != nil {
 		return err
 	}

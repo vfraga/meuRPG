@@ -993,6 +993,11 @@ func (f *castFlow) affectHitPoints(ctx context.Context) error {
 	}
 	f.out.made.Hits = hits
 	f.out.vitals = append(f.out.vitals, changed...)
+	if f.sp.HP.Kind == rules.SpellKindHPPool {
+		if err := f.putPoolEffects(ctx); err != nil {
+			return err
+		}
+	}
 	for _, t := range f.targs {
 		f.hidden = f.hidden || t.Hidden
 	}

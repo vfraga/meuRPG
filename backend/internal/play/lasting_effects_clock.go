@@ -268,7 +268,7 @@ func (s *Service) dealEffectDamage(ctx context.Context, c *combatTx, who playdb.
 	if err != nil {
 		return false, fmt.Errorf("open the effect's damage: %w", err)
 	}
-	hit, _, err := s.landDamage(ctx, c, p, who, amount)
+	hit, _, err := s.landDamage(ctx, c, p, &who, amount)
 	if err != nil {
 		return false, err
 	}

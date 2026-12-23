@@ -121,6 +121,12 @@ func (s *Service) adjustHitPointsWrite(ctx context.Context, c *combatTx, m authz
 	if err := c.q.SetCombatantHitPoints(ctx, playdb.SetCombatantHitPointsParams{ID: target.ID, HpCurrent: &after.HP, HpTemp: &after.Temp, Defeated: after.Defeated}); err != nil {
 		return nil, fmt.Errorf("save the hit points: %w", err)
 	}
+	if call.mode == adjustDamage { // the master's damage wakes as any other; his set and heal are no damage
+		woken := target
+		if err := s.endEffectsOnDamage(ctx, c, &woken, call.amount, ""); err != nil {
+			return nil, err
+		}
+	}
 	if err := s.endConcentrationOfDownNPC(ctx, c, target, after); err != nil {
 		return nil, err
 	}

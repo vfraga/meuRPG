@@ -257,6 +257,9 @@ func targetResultProto(ev actionEvent, h castHit, v combatViewer, caster, target
 			r.NoEffectReasonMaster = h.NoEffectWhy
 		}
 	}
+	if h.NoEffectOwn {
+		r.NoEffectReasonMaster = v.noEffectReason(h, target)
+	}
 	coverKey, coverSource := h.coverFor(v, ev.CoverUsers)
 	r.Cover, r.CoverSource = coverDegreeProto(coverKey), coverSourceProto(coverSource)
 	return r

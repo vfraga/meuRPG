@@ -1223,8 +1223,11 @@ type CombatServiceClient interface {
 	//     effect at once, in the same transaction. A pool (Sono, Leque Cromático)
 	//     is rolled by the server (roll_in_app) or typed from physical dice
 	//     (pool_sum), RN-18; it goes through the targets in ascending order of
-	//     current hit points, skips the unconscious and those at 0, and gives the
-	//     condition to each one whose hit points fit in what is left. A threshold
+	//     current hit points, skips the unconscious, those at 0 and those it does not
+	//     touch (Sono: undead, the charm immune and Fey Ancestry; Leque Cromático: who
+	//     cannot see), and leaves a lasting effect with the condition on each one whose
+	//     hit points fit in what is left (Sono: a minute, ended by damage on that
+	//     creature; Leque Cromático: until the start of the caster's next turn). A threshold
 	//     (Palavra de Poder) affects a target at or below the limit: a condition,
 	//     or death (an NPC is defeated; a player's character drops to 0 hit points
 	//     with three death save failures, and the master confirms the death with
@@ -3570,8 +3573,11 @@ type CombatServiceHandler interface {
 	//     effect at once, in the same transaction. A pool (Sono, Leque Cromático)
 	//     is rolled by the server (roll_in_app) or typed from physical dice
 	//     (pool_sum), RN-18; it goes through the targets in ascending order of
-	//     current hit points, skips the unconscious and those at 0, and gives the
-	//     condition to each one whose hit points fit in what is left. A threshold
+	//     current hit points, skips the unconscious, those at 0 and those it does not
+	//     touch (Sono: undead, the charm immune and Fey Ancestry; Leque Cromático: who
+	//     cannot see), and leaves a lasting effect with the condition on each one whose
+	//     hit points fit in what is left (Sono: a minute, ended by damage on that
+	//     creature; Leque Cromático: until the start of the caster's next turn). A threshold
 	//     (Palavra de Poder) affects a target at or below the limit: a condition,
 	//     or death (an NPC is defeated; a player's character drops to 0 hit points
 	//     with three death save failures, and the master confirms the death with

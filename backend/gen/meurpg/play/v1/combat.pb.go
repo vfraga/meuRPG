@@ -19810,7 +19810,8 @@ type SpellTargetResult struct {
 	// Unspecified for the other spells.
 	LastingEffect LastingEffectOutcome `protobuf:"varint,100,opt,name=lasting_effect,json=lastingEffect,proto3,enum=meurpg.play.v1.LastingEffectOutcome" json:"lasting_effect,omitempty"`
 	// Only the master: why a spell had no effect ("alvo não é humanoide"). A player
-	// reads only "A magia não teve efeito." (RN-20).
+	// reads only "A magia não teve efeito." (RN-20), except the Fey Ancestry words, which
+	// the player of that character reads about it.
 	NoEffectReasonMaster string `protobuf:"bytes,101,opt,name=no_effect_reason_master,json=noEffectReasonMaster,proto3" json:"no_effect_reason_master,omitempty"`
 	// A spell attack: the Bardic Inspiration die the player added after the d20, already in
 	// the total of `attack_roll`.
@@ -23380,7 +23381,7 @@ type CombatLogEffect struct {
 	// EXHAUSTION: the level now, and the level before.
 	ExhaustionLevel  int32 `protobuf:"varint,12,opt,name=exhaustion_level,json=exhaustionLevel,proto3" json:"exhaustion_level,omitempty"`
 	ExhaustionBefore int32 `protobuf:"varint,13,opt,name=exhaustion_before,json=exhaustionBefore,proto3" json:"exhaustion_before,omitempty"`
-	// ENDED: why ("duration", "ended_by_master", "concentration", "saved", "caster_left").
+	// ENDED: why ("duration", "ended_by_master", "concentration", "saved", "caster_left", "damage").
 	// EXHAUSTION: "frenzy" when the level came from the end of a Berserker's frenzied rage.
 	Reason string `protobuf:"bytes,14,opt,name=reason,proto3" json:"reason,omitempty"`
 	// SAVED, the master's line alone: the save failed and the master turned it into a success (`d20`,
@@ -24449,9 +24450,13 @@ type CombatLogSpellTarget struct {
 	PushNoMap bool `protobuf:"varint,16,opt,name=push_no_map,json=pushNoMap,proto3" json:"push_no_map,omitempty"`
 	// The push of `pushed_ft` ended before its whole distance: a wall, a door, the edge of the
 	// grid or another creature stopped it.
-	PushStopped   bool `protobuf:"varint,17,opt,name=push_stopped,json=pushStopped,proto3" json:"push_stopped,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	PushStopped bool `protobuf:"varint,17,opt,name=push_stopped,json=pushStopped,proto3" json:"push_stopped,omitempty"`
+	// Why the spell did nothing to this target, as SpellTargetResult.no_effect_reason_master says it. The
+	// master reads it for every target the cast did nothing to; the player of the target's character only
+	// for Fey Ancestry, on that character alone. Empty for everybody else, and in a line written before.
+	NoEffectReason string `protobuf:"bytes,19,opt,name=no_effect_reason,json=noEffectReason,proto3" json:"no_effect_reason,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *CombatLogSpellTarget) Reset() {
@@ -24601,6 +24606,13 @@ func (x *CombatLogSpellTarget) GetPushStopped() bool {
 		return x.PushStopped
 	}
 	return false
+}
+
+func (x *CombatLogSpellTarget) GetNoEffectReason() string {
+	if x != nil {
+		return x.NoEffectReason
+	}
+	return ""
 }
 
 // CombatLogDeathSave is a death save in the log. When the table hides the death
@@ -32816,7 +32828,7 @@ const file_meurpg_play_v1_combat_proto_rawDesc = "" +
 	"\x0emetamagic_keys\x18\x1e \x03(\tR\rmetamagicKeys\x120\n" +
 	"\x14sorcery_points_spent\x18\x1f \x01(\x05R\x12sorceryPointsSpentB\x13\n" +
 	"\x11_effect_thresholdB\x16\n" +
-	"\x14_revived_death_round\"\x9e\x06\n" +
+	"\x14_revived_death_round\"\xc8\x06\n" +
 	"\x14CombatLogSpellTarget\x12\x1b\n" +
 	"\ttarget_id\x18\x01 \x01(\tR\btargetId\x12!\n" +
 	"\ftarget_label\x18\x02 \x01(\tR\vtargetLabel\x12\x14\n" +
@@ -32837,7 +32849,8 @@ const file_meurpg_play_v1_combat_proto_rawDesc = "" +
 	"\x06hidden\x18\x0e \x01(\bR\x06hidden\x12\x1b\n" +
 	"\tpushed_ft\x18\x0f \x01(\x05R\bpushedFt\x12\x1e\n" +
 	"\vpush_no_map\x18\x10 \x01(\bR\tpushNoMap\x12!\n" +
-	"\fpush_stopped\x18\x11 \x01(\bR\vpushStoppedB\x15\n" +
+	"\fpush_stopped\x18\x11 \x01(\bR\vpushStopped\x12(\n" +
+	"\x10no_effect_reason\x18\x13 \x01(\tR\x0enoEffectReasonB\x15\n" +
 	"\x13_target_armor_class\"\xff\x02\n" +
 	"\x12CombatLogDeathSave\x12,\n" +
 	"\x04roll\x18\x01 \x01(\v2\x18.meurpg.play.v1.DiceRollR\x04roll\x12:\n" +

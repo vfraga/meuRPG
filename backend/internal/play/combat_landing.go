@@ -57,23 +57,27 @@ func (s *Service) settleDamage(ctx context.Context, c *combatTx, target playdb.C
 // A heal lands at once on a player's character too, up to its maximum, through
 // the vitals (a character healed from 0 gets up and its death saves reset). A
 // damage on a player's character waits for the master: nothing lands. The hit
-// says what changed, with what an undo needs.
-func (s *Service) landDamage(ctx context.Context, c *combatTx, p playdb.PendingDamage, target playdb.Combatant, amount int32) (damageHit, *playv1.CharacterVitals, error) {
+// says what changed, with what an undo needs. A damage that lands ends what ends on damage, and leaves on
+// target the conditions it has then.
+func (s *Service) landDamage(ctx context.Context, c *combatTx, p playdb.PendingDamage, target *playdb.Combatant, amount int32) (damageHit, *playv1.CharacterVitals, error) {
 	hit := damageHit{Pending: p.ID, Target: target.ID, Amount: amount, Half: p.Half}
 	switch {
 	case p.Healing:
-		healed, vit, err := s.healCombatant(ctx, c, target, amount)
+		healed, vit, err := s.healCombatant(ctx, c, *target, amount)
 		healed.Pending, healed.Half = p.ID, p.Half
 		return healed, vit, err
-	case holdsHP(target): // an NPC and a creature take a damage at once
+	case holdsHP(*target): // an NPC and a creature take a damage at once
 		dmg := combat.ApplyDamage(int(conv.OrZero(target.HpCurrent)), int(conv.OrZero(target.HpTemp)), int(amount))
 		after := hpState{HP: clamp32(dmg.HP, 0, math.MaxInt32), Temp: clamp32(dmg.TempHP, 0, math.MaxInt32), Defeated: dmg.HP == 0}
 		if err := c.q.SetCombatantHitPoints(ctx, playdb.SetCombatantHitPointsParams{ID: target.ID, HpCurrent: &after.HP, HpTemp: &after.Temp, Defeated: after.Defeated}); err != nil {
 			return hit, nil, fmt.Errorf("apply the damage: %w", err)
 		}
-		before := hpOf(target)
+		before := hpOf(*target)
 		hit.Before, hit.After, hit.Applied = &before, &after, true
-		hit.ConcentrationDC = concentrationDC(target, amount)
+		hit.ConcentrationDC = concentrationDC(*target, amount)
+		if err := s.endEffectsOnDamage(ctx, c, target, amount, conv.OrZero(p.AttackerID)); err != nil {
+			return hit, nil, err
+		}
 	}
 	return hit, nil, nil
 }

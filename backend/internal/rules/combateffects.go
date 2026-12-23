@@ -295,8 +295,13 @@ type EffectDef struct {
 	Trigger   *EffectTrigger `json:"turn_trigger,omitempty"`
 	// Applies says which targets get the effect when a spell is cast: "all" (Bless,
 	// Haste), "failed_save" (Bane, Hold Person: the ones that failed the save the
-	// spell asks) or "hit" (Acid Arrow: the ones the spell attack hit).
+	// spell asks), "hit" (Acid Arrow: the ones the spell attack hit) or "pool" (Sleep: the ones the
+	// pool of hit points reached; the condition is the one effects/spells.json gives the spell).
 	Applies string `json:"applies,omitempty"`
+	// PerTarget gives each creature of a pool an effect of its own, so that the master ends one alone.
+	PerTarget bool `json:"per_target,omitempty"`
+	// EndsOnDamage ends the effect on a creature that takes damage (Sleep), and on no other.
+	EndsOnDamage bool `json:"ends_on_damage,omitempty"`
 	// TargetType limits the targets to a creature type ("humanoid": Hold Person).
 	TargetType string `json:"target_type,omitempty"`
 	// OnEnd is the effect that follows when this one ends (Haste's lethargy).
@@ -343,9 +348,12 @@ type combatEffects struct {
 	effects    map[string]*EffectDef
 }
 
+// EffectAppliesPool is the applies of a pool spell's effect (Sleep, Color Spray).
+const EffectAppliesPool = "pool"
+
 var (
 	effectKinds     = []string{"spell", "feature", "master"}
-	effectApplies   = []string{"all", "failed_save", "hit"}
+	effectApplies   = []string{"all", "failed_save", "hit", EffectAppliesPool}
 	effectDurations = []string{
 		EffectDurationRounds, EffectDurationUntilStartOfTurnOf, EffectDurationUntilEndOfTurnOf,
 		EffectDurationConcentration, EffectDurationUntilDismissed, EffectDurationLongRest,
@@ -428,7 +436,38 @@ func (c *content) loadEffectSpells(f *combatEffectsFile, out *combatEffects) err
 				return fmt.Errorf("%s: %s: %w", name, key, err)
 			}
 		}
+		if err := c.loadPoolEffect(def); err != nil {
+			return fmt.Errorf("%s: %s: %w", name, key, err)
+		}
 		out.spells[key] = def
+	}
+	return nil
+}
+
+// loadPoolEffect checks a spell's entry that goes with a pool of hit points and gives it the spell's
+// condition, which only effects/spells.json states.
+func (c *content) loadPoolEffect(def *EffectDef) error {
+	if def.Applies != EffectAppliesPool {
+		if def.PerTarget {
+			return errors.New("per_target goes with applies pool")
+		}
+		return nil
+	}
+	fx, ok := c.spellEffects[def.Key]
+	if !ok || fx.base.Kind != SpellKindHPPool {
+		return errors.New("applies pool is for a spell whose effects/spells.json row is hp_pool")
+	}
+	if len(def.Conditions) > 0 {
+		return errors.New("the condition of a pool spell is effects/spells.json's: leave conditions out")
+	}
+	def.Conditions = []string{fx.base.Condition}
+	return nil
+}
+
+// checkOnlySpells refuses on an entry that is not a spell's what only a spell's effect may say.
+func checkOnlySpells(_ *content, d *EffectDef, _ *combatEffects, bad effectFail) error {
+	if d.Kind != "spell" && (d.Applies == EffectAppliesPool || d.PerTarget || d.EndsOnDamage) {
+		return bad("applies pool, per_target and ends_on_damage are for a spell's effect")
 	}
 	return nil
 }
@@ -519,6 +558,7 @@ type effectDefCheck func(c *content, d *EffectDef, all *combatEffects, bad effec
 // is chosen.
 var effectDefChecks = []effectDefCheck{
 	checkEffectHeader,
+	checkOnlySpells,
 	checkEffectConditions,
 	checkEffectModifiers,
 	checkEffectSaves,
@@ -550,7 +590,7 @@ func checkEffectHeader(_ *content, d *EffectDef, _ *combatEffects, bad effectFai
 		return err
 	}
 	if d.Applies != "" && !slices.Contains(effectApplies, d.Applies) {
-		return bad("applies must be all, failed_save or hit")
+		return bad("applies must be all, failed_save, hit or pool")
 	}
 	if d.Visibility != "" && d.Visibility != EffectVisibilityPublic && d.Visibility != EffectVisibilityOwner {
 		return bad("unknown visibility %q", d.Visibility)

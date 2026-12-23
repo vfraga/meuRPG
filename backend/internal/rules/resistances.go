@@ -346,3 +346,13 @@ func LevelIn(d Derived, classKey string) int {
 	}
 	return 0
 }
+
+// RollModeText is the Portuguese words of the roll_mode effect of an owner (trait:fey-ancestry), "" without one.
+func (c *Content) RollModeText(key string) string {
+	for _, e := range c.c.effects[key] {
+		if e.Type == "roll_mode" && e.TextPT != "" {
+			return e.TextPT
+		}
+	}
+	return ""
+}

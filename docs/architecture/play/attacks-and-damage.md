@@ -419,6 +419,13 @@ The log has one line for each state that begins or ends.
   On the barbarian's turns after the one the rage began in, `combat.BonusAttack` returns `BonusFrenzy` for a melee weapon attack with no Attack action required (`BonusAttackTurn.FrenzyReady`); `ActionOption.offers_frenzy` tells the screen to ask.
   When a frenzied rage ends (`endRage`, `afterStatesEnded`, or `endEncounter` with reason `left`), `addExhaustionLevel` adds one level of exhaustion in the same transaction (level 6 goes to the death confirmation) and writes an `exhaustion` event with `Reason: "frenzy"`; the owner and master read "Frenesi: +1 nível de exaustão".
 
+## What damage ends
+
+An effect whose definition says `ends_on_damage` (Sleep) ends on the creature that takes damage, by `endEffectsOnDamage`, and the undo of the damage puts it back.
+A damage of 0 ends nothing; one that temporary hit points absorb does.
+An NPC's and a creature's damage passes through `landDamage`, a player's character's through `afterDamage` or, for a trap's damage settled beside the combat, `followVitalsInCombat`; the master's `AdjustCombatantHitPoints` in the damage mode does it too.
+Setting hit points, and the master's correction of a character's vitals, are not damage.
+
 ## Conditions and concentration
 
 Conditions are labels (`combatants.conditions`, SRD keys like `condition:poisoned`): `SetCombatantConditions` swaps the whole set (master only; a player may only end the concentration of their own character).

@@ -632,7 +632,7 @@ func (s *Service) takeBackCompanions(ctx context.Context, c *combatTx, run *undo
 func (s *Service) takeBackEndedConcentration(ctx context.Context, c *combatTx, run *undoRun, recent []playdb.ListRecentSessionEventsRow, last playdb.ListRecentSessionEventsRow, group string) error {
 	at := slices.IndexFunc(recent, func(e playdb.ListRecentSessionEventsRow) bool { return e.ID == last.ID })
 	for _, older := range recent[at+1:] {
-		if older.Kind == eventReadiedLost { // the readied actions the change ended are written after it (settleChange)
+		if older.Kind == eventReadiedLost || older.Kind == eventLastingEnded { // what else the change ended (the readied actions, a sleep)
 			continue
 		}
 		pe, ok := concentrationEndOf(older, group)

@@ -81,6 +81,22 @@ func ownOrAnyPlayerCharacter(w *world, p *person, m protoreflect.Message) bool {
 	return own(w, p, m) || playerCharacter(w, p, m)
 }
 
+// ownTarget is true for a spell's line or answer about the caller's own character, named by the id field.
+func ownTarget(id protoreflect.Name) func(*world, *person, protoreflect.Message) bool {
+	return func(w *world, p *person, m protoreflect.Message) bool {
+		fd := m.Descriptor().Fields().ByName(id)
+		if fd == nil || w.encounter == nil {
+			return false
+		}
+		for _, c := range w.encounter.GetCombatants() {
+			if c.GetId() == m.Get(fd).String() {
+				return c.GetCharacterId() != "" && c.GetCharacterId() == w.ownCharacter(p).GetId()
+			}
+		}
+		return false
+	}
+}
+
 var masterOnly = []masterOnlyField{
 	// --- maps
 	{"meurpg.maps.v1.Map", "base_light", "the light of an unlit square is the master's setting", nil},
@@ -151,7 +167,8 @@ var masterOnly = []masterOnlyField{
 	{"meurpg.play.v1.CombatLogEntry", "recharge", "the d6 the server rolls for a creature's Recharge action is the master's and the player's who controls the creature (RN-20, RN-29)", actorIsOwnCreature},
 	{"meurpg.play.v1.CombatLogEffect", "resisted", "a save the master made a success reads as a save that passed to a player (RN-20, RN-29)", nil},
 	{"meurpg.play.v1.CombatLogEffect", "resisted_left", "the uses of a creature's trait left are the master's (RN-20, RN-29)", nil},
-	{"meurpg.play.v1.SpellTargetResult", "no_effect_reason_master", "why a spell did nothing to a target (a creature's type, an immunity) is the master's: a player reads only that nothing happened (RN-10, RN-20)", nil},
+	{"meurpg.play.v1.SpellTargetResult", "no_effect_reason_master", "why a spell did nothing to a target (a creature's type, an immunity) is the master's: a player reads only that nothing happened (RN-10, RN-20), but for Fey Ancestry on their own character", ownTarget("combatant_id")},
+	{"meurpg.play.v1.CombatLogSpellTarget", "no_effect_reason", "as SpellTargetResult.no_effect_reason_master", ownTarget("target_id")},
 	{"meurpg.play.v1.SpellEffectResult", "reason", "why a spell that reads hit points did not reach a target is the master's (RN-10, RN-20)", nil},
 	{"meurpg.play.v1.SaveResult", "resisted", "only the master makes a save a success, and reads that he did", nil},
 	{"meurpg.play.v1.SaveResult", "resisted_left", "the uses of a creature's trait left are the master's", nil},

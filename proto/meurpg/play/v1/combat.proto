@@ -1141,8 +1141,11 @@ service CombatService {
   //     effect at once, in the same transaction. A pool (Sono, Leque Cromático)
   //     is rolled by the server (roll_in_app) or typed from physical dice
   //     (pool_sum), RN-18; it goes through the targets in ascending order of
-  //     current hit points, skips the unconscious and those at 0, and gives the
-  //     condition to each one whose hit points fit in what is left. A threshold
+  //     current hit points, skips the unconscious, those at 0 and those it does not
+  //     touch (Sono: undead, the charm immune and Fey Ancestry; Leque Cromático: who
+  //     cannot see), and leaves a lasting effect with the condition on each one whose
+  //     hit points fit in what is left (Sono: a minute, ended by damage on that
+  //     creature; Leque Cromático: until the start of the caster's next turn). A threshold
   //     (Palavra de Poder) affects a target at or below the limit: a condition,
   //     or death (an NPC is defeated; a player's character drops to 0 hit points
   //     with three death save failures, and the master confirms the death with
@@ -5936,7 +5939,8 @@ message SpellTargetResult {
   // Unspecified for the other spells.
   LastingEffectOutcome lasting_effect = 100;
   // Only the master: why a spell had no effect ("alvo não é humanoide"). A player
-  // reads only "A magia não teve efeito." (RN-20).
+  // reads only "A magia não teve efeito." (RN-20), except the Fey Ancestry words, which
+  // the player of that character reads about it.
   string no_effect_reason_master = 101;
   // A spell attack: the Bardic Inspiration die the player added after the d20, already in
   // the total of `attack_roll`.
@@ -6889,7 +6893,7 @@ message CombatLogEffect {
   // EXHAUSTION: the level now, and the level before.
   int32 exhaustion_level = 12;
   int32 exhaustion_before = 13;
-  // ENDED: why ("duration", "ended_by_master", "concentration", "saved", "caster_left").
+  // ENDED: why ("duration", "ended_by_master", "concentration", "saved", "caster_left", "damage").
   // EXHAUSTION: "frenzy" when the level came from the end of a Berserker's frenzied rage.
   string reason = 14;
   // SAVED, the master's line alone: the save failed and the master turned it into a success (`d20`,
@@ -7134,6 +7138,10 @@ message CombatLogSpellTarget {
   // The push of `pushed_ft` ended before its whole distance: a wall, a door, the edge of the
   // grid or another creature stopped it.
   bool push_stopped = 17;
+  // Why the spell did nothing to this target, as SpellTargetResult.no_effect_reason_master says it. The
+  // master reads it for every target the cast did nothing to; the player of the target's character only
+  // for Fey Ancestry, on that character alone. Empty for everybody else, and in a line written before.
+  string no_effect_reason = 19;
 }
 
 // CombatLogDeathSave is a death save in the log. When the table hides the death

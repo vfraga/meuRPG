@@ -169,6 +169,15 @@ func (v combatViewer) owns(c playdb.Combatant) bool {
 	return !v.master && c.UserID != nil && v.userID != "" && *c.UserID == v.userID
 }
 
+// noEffectReason is why a spell did nothing to the target, as the viewer may read it: the master always,
+// the target's own player for Fey Ancestry, "" for everybody else.
+func (v combatViewer) noEffectReason(h castHit, target playdb.Combatant) string {
+	if v.master || (h.NoEffectOwn && v.owns(target)) {
+		return h.NoEffectWhy
+	}
+	return ""
+}
+
 // mayJumpPastLimit says the caller is not held to the creature's jump limits.
 func (v combatViewer) mayJumpPastLimit() bool { return v.master }
 

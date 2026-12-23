@@ -16,18 +16,72 @@ type HPCreature struct {
 	// Unconscious says it already carries the Unconscious condition: Sono and
 	// Leque Cromático skip it.
 	Unconscious bool
+	// Skip says the spell does not touch this creature (PoolSkip).
+	Skip bool
 }
 
 // The Pool* constants say why a creature of a pool was not affected.
 const (
 	// PoolAffected: it was affected.
 	PoolAffected = ""
-	// PoolSkipped: already unconscious, or at 0 hit points: the pool goes past
-	// it without spending anything.
+	// PoolSkipped: already unconscious, at 0 hit points or one the spell does not
+	// touch: the pool goes past it without spending anything.
 	PoolSkipped = "skipped"
 	// PoolTooHigh: its hit points are more than what is left of the pool.
 	PoolTooHigh = "above_pool"
 )
+
+// PoolFacts is what a pool spell reads of a creature to say whether it touches it.
+type PoolFacts struct {
+	// CreatureType is a stat block's type ("undead"); empty for a character.
+	CreatureType string
+	CharmImmune  bool
+	// FeyAncestry is the words of the creature's Fey Ancestry trait; empty without it.
+	FeyAncestry string
+	// CannotSee says it is blinded already, or immune to being blinded.
+	CannotSee bool
+}
+
+// The master's words for a creature a pool spell does not touch; for Fey Ancestry they are the trait's own.
+const (
+	PoolWhyUndead      = "Sem efeito em mortos-vivos"
+	PoolWhyCharmImmune = "Sem efeito em quem é imune a ser enfeitiçado"
+	PoolWhyCannotSee   = "Sem efeito em quem não enxerga"
+)
+
+// poolRule answers why a spell does not touch a creature ("" when it does) and whether the creature's own
+// player reads that too.
+type poolRule func(PoolFacts) (why string, owner bool)
+
+// poolRules are what each pool spell asks (SRD 5.1), in the order the first reason is chosen.
+var poolRules = map[string][]poolRule{
+	"spell:sleep": {
+		func(f PoolFacts) (string, bool) { return when(f.CreatureType == "undead", PoolWhyUndead), false },
+		func(f PoolFacts) (string, bool) { return when(f.CharmImmune, PoolWhyCharmImmune), false },
+		func(f PoolFacts) (string, bool) { return f.FeyAncestry, true },
+	},
+	"spell:color-spray": {
+		func(f PoolFacts) (string, bool) { return when(f.CannotSee, PoolWhyCannotSee), false },
+	},
+}
+
+func when(yes bool, why string) string {
+	if yes {
+		return why
+	}
+	return ""
+}
+
+// PoolSkip says why the spell does not touch the creature, "" when it does, and whether the creature's own
+// player reads the reason. A creature it does not touch spends nothing of the pool.
+func PoolSkip(spell string, f PoolFacts) (why string, owner bool) {
+	for _, rule := range poolRules[spell] {
+		if why, owner = rule(f); why != "" {
+			return why, owner
+		}
+	}
+	return "", false
+}
 
 // PoolStep is what the pool did to one creature.
 type PoolStep struct {
@@ -46,7 +100,7 @@ type PoolStep struct {
 // ResolvePool goes through the creatures in ascending order of current hit
 // points (a tie keeps the order given) and affects each one whose hit points
 // fit in what is left of the total, which then goes down by them (Sono, Borrifo
-// de Cores). A creature that is unconscious or at 0 hit points is skipped. The
+// de Cores). A creature that is unconscious, at 0 hit points or marked Skip is skipped. The
 // result has one step per creature, in the order the pool went through them.
 func ResolvePool(total int, creatures []HPCreature) []PoolStep {
 	order := make([]int, len(creatures))
@@ -60,7 +114,7 @@ func ResolvePool(total int, creatures []HPCreature) []PoolStep {
 		c := creatures[i]
 		step := PoolStep{Index: i, HP: c.HP}
 		switch {
-		case c.Unconscious || c.HP <= 0:
+		case c.Unconscious || c.HP <= 0 || c.Skip:
 			step.Reason = PoolSkipped
 		case c.HP > left:
 			step.Reason = PoolTooHigh

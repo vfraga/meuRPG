@@ -1,5 +1,5 @@
 {
-  "source": "SRD 5.1 (CC BY 4.0): \"Conditions\" (the 15 conditions and exhaustion), \"Duration\", \"Concentration\", \"Combat\" (the Dodge action), and the spells Bless, Bane, Haste, Hold Person, Web, Entangle, Mage Armor, Pass without Trace, Longstrider, Guidance, Resistance, Enhance Ability, Heroism, Shield of Faith and Vicious Mockery. The texts shown to the table are ours.",
+  "source": "SRD 5.1 (CC BY 4.0): \"Conditions\" (the 15 conditions and exhaustion), \"Duration\", \"Concentration\", \"Combat\" (the Dodge action), and the spells Bless, Bane, Haste, Hold Person, Web, Entangle, Mage Armor, Pass without Trace, Longstrider, Guidance, Resistance, Enhance Ability, Heroism, Shield of Faith, Sleep, Color Spray and Vicious Mockery. The texts shown to the table are ours.",
   "conditions": {
     "condition:blinded": {
       "visibility": "public",
@@ -136,6 +136,18 @@
         {"kind": "turn_temp_hp", "from_caster": true}
       ],
       "tags_pt": ["Imune a Amedrontado", "PV temporários a cada turno seu"]
+    },
+    "spell:sleep": {
+      "applies": "pool",
+      "per_target": true,
+      "ends_on_damage": true,
+      "visibility": "public",
+      "tags_pt": ["Acorda se sofrer dano ou se alguém gastar a ação para acordar"]
+    },
+    "spell:color-spray": {
+      "applies": "pool",
+      "per_target": true,
+      "visibility": "public"
     },
     "spell:hold-person": {
       "applies": "failed_save",

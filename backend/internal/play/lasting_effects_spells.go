@@ -100,7 +100,7 @@ func (s *Service) putLastingOnTargets(
 	var rows []playdb.CombatantState
 	for i, g := range groups {
 		made1, err := s.addEffects(ctx, c, cs, effectSpec{
-			key: sp.Key, sourceKind: "spell", def: def, caster: &caster, group: made.CastID, targets: g, dur: dur,
+			key: sp.Key, sourceKind: "spell", def: def, caster: &caster, group: groupOf(def, made.CastID), targets: g, dur: dur,
 			concentration: def.Concentration, dc: dc, modifiers: mods[i],
 		})
 		if err != nil {
@@ -282,18 +282,11 @@ func (s *Service) markSpellHits(content *rules.Content, def *rules.EffectDef, st
 	var taken []playdb.Combatant
 	for i, t := range targs {
 		hit := &made.Hits[i]
-		key := conv.OrZero(t.MonsterKey)
-		if key == "" {
-			key = kinds[t.CharacterID]
+		if def.Applies == rules.EffectAppliesPool && hit.Fx != fxAffected {
+			continue // the pool did not reach it, or passed it over
 		}
-		if why := s.noEffectWhy(content, def, key, sheets[t.ID].Intelligence); why != "" {
+		if why := s.whyNoHold(content, def, states, kinds, sheets, t); why != "" {
 			hit.Lasting, hit.NoEffectWhy = lastingNoEffect, why
-			continue
-		}
-		if slices.ContainsFunc(def.Conditions, func(k string) bool {
-			return combat.ImmuneTo(effectModsOf(states, t.ID), k) || sheetImmuneTo(sheets[t.ID], k)
-		}) {
-			hit.Lasting, hit.NoEffectWhy = lastingNoEffect, whyImmune
 			continue
 		}
 		// The spell asks a saving throw and holds the ones that failed it.
@@ -308,6 +301,24 @@ func (s *Service) markSpellHits(content *rules.Content, def *rules.EffectDef, st
 		taken = append(taken, t)
 	}
 	return taken
+}
+
+// whyNoHold says why the effect takes no hold of the target by what it is: its stat block (noEffectWhy) or an
+// immunity of its sheet or of an effect it holds. "" when it may.
+func (s *Service) whyNoHold(content *rules.Content, def *rules.EffectDef, states map[string][]playdb.CombatantState, kinds map[string]string, sheets map[string]link.Traits, t playdb.Combatant) string {
+	key := conv.OrZero(t.MonsterKey)
+	if key == "" {
+		key = kinds[t.CharacterID]
+	}
+	if why := s.noEffectWhy(content, def, key, sheets[t.ID].Intelligence); why != "" {
+		return why
+	}
+	if slices.ContainsFunc(def.Conditions, func(k string) bool {
+		return combat.ImmuneTo(effectModsOf(states, t.ID), k) || sheetImmuneTo(sheets[t.ID], k)
+	}) {
+		return whyImmune
+	}
+	return ""
 }
 
 // dropWithoutHold takes out of the targets an effect that sets a base armor class cannot take hold
@@ -357,12 +368,28 @@ func spellEffectDuration(content *rules.Content, def *rules.EffectDef, spellKey 
 	return durationSpec{Kind: rules.EffectDurationUntilDismissed}
 }
 
+// groupOf is the group of an effect of a cast: the cast's, or one of its own for each creature (per_target).
+func groupOf(def *rules.EffectDef, castID string) string {
+	if def.PerTarget {
+		return "" // addEffects makes one
+	}
+	return castID
+}
+
 // spellEffectGroups are the targets that get the effect together, each group with the modifiers
 // it gets: all of them, or one by one for an effect that sets a base armor class.
 func (s *Service) spellEffectGroups(ctx context.Context, c *combatTx, def *rules.EffectDef, taken []playdb.Combatant, opts castOpts) ([][]playdb.Combatant, [][]rules.EffectModifier, error) {
 	common, _, err := s.modifiersFor(ctx, c, def, "", opts)
 	if err != nil {
 		return nil, nil, err
+	}
+	if def.PerTarget {
+		var groups [][]playdb.Combatant
+		var mods [][]rules.EffectModifier
+		for _, t := range taken {
+			groups, mods = append(groups, []playdb.Combatant{t}), append(mods, common)
+		}
+		return groups, mods, nil
 	}
 	if !hasBaseAC(def) {
 		return [][]playdb.Combatant{taken}, [][]rules.EffectModifier{common}, nil

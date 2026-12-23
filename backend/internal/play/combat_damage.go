@@ -594,7 +594,7 @@ func (f *damageFlow) originOf(ctx context.Context, g playdb.PendingDamage) (comb
 
 // landHit puts the damage or the heal on the target and notes the vitals it touched.
 func (f *damageFlow) landHit(ctx context.Context, g playdb.PendingDamage, tgt playdb.Combatant, amount, shown int32) (damageHit, error) {
-	hit, vit, err := f.s.landDamage(ctx, f.c, g, tgt, amount)
+	hit, vit, err := f.s.landDamage(ctx, f.c, g, &tgt, amount)
 	if err != nil {
 		return hit, err
 	}

@@ -534,7 +534,7 @@ func (s *Service) landRolled(ctx context.Context, c *combatTx, p playdb.PendingD
 	if err != nil {
 		return damageHit{}, nil, err
 	}
-	hit, vit, err := s.landDamage(ctx, c, p, target, amount)
+	hit, vit, err := s.landDamage(ctx, c, p, &target, amount)
 	if err != nil {
 		return hit, nil, err
 	}

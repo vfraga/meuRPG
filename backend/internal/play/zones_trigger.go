@@ -243,7 +243,7 @@ func (s *Service) dealZoneDamage(ctx context.Context, c *combatTx, k zoneCatch, 
 			return zoneDamageDealt{}, err
 		}
 	}
-	hit, _, err := s.landDamage(ctx, c, p, k.who, amount)
+	hit, _, err := s.landDamage(ctx, c, p, &k.who, amount)
 	if err != nil {
 		return zoneDamageDealt{}, err
 	}
