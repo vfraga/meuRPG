@@ -1,0 +1,49 @@
+=== readyLost
+  ready {"kind":"READIED_KIND_SPELL","spellKey":"spell:magic-missile","slotLevel":1} true 
+  end turn by P1 true 
+  end turn by M true 
+Ilmar:32/32  Nerissa:38/38  Salvia:31/31  Goblin:7/7 {"hp":32,"slots":"1:1/4 2:0/3 3:0/2"}
+   M wait: -  win: [] 
+        READIED_LOST | Ilmar
+        ACTION_READIED | Ilmar | {"slot":{"level":1},"concentrating":true}
+        COMBAT_BEGUN
+   P1 wait: -  win: [] 
+        READIED_LOST | Ilmar
+        ACTION_READIED | Ilmar | {"slot":{"level":1},"concentrating":true}
+        COMBAT_BEGUN
+   P2 wait: -  win: [] 
+        READIED_LOST | Ilmar
+        ACTION_READIED | Ilmar
+        COMBAT_BEGUN
+   P3 wait: -  win: [] 
+        READIED_LOST | Ilmar
+        ACTION_READIED | Ilmar
+        COMBAT_BEGUN
+  ready {"kind":"READIED_KIND_SPELL","spellKey":"spell:magic-missile","slotLevel":1} true 
+  end turn by P1 true 
+  Goblin attacks P1 d20=19 (Cimitarra) true 
+   answer M false true 
+  pending 1 [{"id":"5185449f-7ddf-462e-acd2-2e32640eb464","attackerId":"ec37e676-e496-4f4e-aff5-d14b7f6e6340","targetId":"e0307e82-9087-42a0-98d9-82bfd2546c42","attackKey":"basic:0","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","diceCount":1,"diceSides":6,"bonus":2,"dama
+  roll damage true 
+  apply true 
+   M wait: Esperando o teste de Constituição de Ilmar  win: ["CONCENTRATION_SAVE Ilmar FORYOU OPEN actionNamePt=Cimitarra,damageTaken=25 {\"spellKey\":\"spell:magic-missile\",\"spellNamePt\":\"Mísseis Mágicos\",\"damageTaken\":25,\"dc\":12,\"sourceLabel\":\"Cimitarra de Goblin\",\"saveBonus\":2,\"bonusKnown\":true,\"mode\":\"normal\"}"] 
+   P1 wait: -  win: ["CONCENTRATION_SAVE Ilmar FORYOU OPEN {\"spellKey\":\"spell:magic-missile\",\"spellNamePt\":\"Mísseis Mágicos\",\"damageTaken\":25,\"sourceLabel\":\"Cimitarra de Goblin\",\"saveBonus\":2,\"bonusKnown\":true,\"mode\":\"normal\"}"] 
+   P2 wait: Esperando o mestre O turno continua quando ele responder. win: [] 
+   answer P1 true false invalid_argument: a concentration save is answered with ResolveConcentrationSave
+   M wait: Esperando o teste de Constituição de Ilmar  win: ["CONCENTRATION_SAVE Ilmar FORYOU OPEN actionNamePt=Cimitarra,damageTaken=25 {\"spellKey\":\"spell:magic-missile\",\"spellNamePt\":\"Mísseis Mágicos\",\"damageTaken\":25,\"dc\":12,\"sourceLabel\":\"Cimitarra de Goblin\",\"saveBonus\":2,\"bonusKnown\":true,\"mode\":\"normal\"}"] 
+        ATTACK | Goblin>Ilmar | Cimitarra | HIT | d19=23 | dmg {"status":"PENDING_DAMAGE_STATUS_APPLIED","roll":{"diceCount":1,"diceSides":6,"faces":[3],"modifier":2,"total":5},"amount":25,"damageTypeKey":"damage-type:slash
+        ACTION_READIED | Ilmar | {"slot":{"level":1},"concentrating":true}
+        READIED_LOST | Ilmar
+   P1 wait: -  win: ["CONCENTRATION_SAVE Ilmar FORYOU OPEN {\"spellKey\":\"spell:magic-missile\",\"spellNamePt\":\"Mísseis Mágicos\",\"damageTaken\":25,\"sourceLabel\":\"Cimitarra de Goblin\",\"saveBonus\":2,\"bonusKnown\":true,\"mode\":\"normal\"}"] 
+        ATTACK | Goblin>Ilmar | Cimitarra | HIT | dmg {"status":"PENDING_DAMAGE_STATUS_APPLIED","amount":25,"damageTypeKey":"damage-type:slashing","damageTypePt":"cortante"}
+        ACTION_READIED | Ilmar | {"slot":{"level":1},"concentrating":true}
+        READIED_LOST | Ilmar
+   P2 wait: Esperando o mestre O turno continua quando ele responder. win: [] 
+        ATTACK | Goblin>Ilmar | Cimitarra | HIT | dmg {"status":"PENDING_DAMAGE_STATUS_APPLIED","amount":25,"damageTypeKey":"damage-type:slashing","damageTypePt":"cortante"}
+        ACTION_READIED | Ilmar
+        READIED_LOST | Ilmar
+   P3 wait: Esperando o mestre O turno continua quando ele responder. win: [] 
+        ATTACK | Goblin>Ilmar | Cimitarra | HIT | dmg {"status":"PENDING_DAMAGE_STATUS_APPLIED","amount":25,"damageTypeKey":"damage-type:slashing","damageTypePt":"cortante"}
+        ACTION_READIED | Ilmar
+        READIED_LOST | Ilmar
+Ilmar:7/32 A conc spell:magic-missile  Nerissa:38/38  Salvia:31/31  Goblin:7/7 A

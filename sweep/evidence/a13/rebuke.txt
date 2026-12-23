@@ -1,0 +1,54 @@
+=== rebuke
+  Ogro attacks P2 d20=12 (Clava grande) true 
+  pending 1 [{"id":"fe8ce61e-e3a2-4dce-b601-ee0f42942dc1","attackerId":"18ebf582-98be-4ffb-97ae-8d58ee398370","targetId":"a7eb4eec-9aa1-44ec-9391-bca807d2af9e","attackKey":"basic:0","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","diceCount":2,"diceSides":8,"bonus":4,"dama
+  roll damage true 
+   M wait: -  win: [] 
+   P2 wait: -  win: [] 
+  apply true 
+   M wait: Esperando a reação de Nerissa  win: ["HELLISH_REBUKE Nerissa FORYOU OPEN actionNamePt=Clava grande,damage=7 {\"aggressorLabel\":\"Ogro\",\"attackNamePt\":\"Clava grande\",\"saveDc\":15,\"options\":[{\"racial\":true,\"level\":2,\"diceCount\":3,\"usesLeft\":1},{\"slot\":{\"level\":3,\"pact\":true,\"free\":2,\"total\":2},\"level\":3,\"diceCount\":4}]}"] 
+   P1 wait: Esperando a reação de Nerissa O turno continua quando responder. win: [] 
+   P2 wait: -  win: ["HELLISH_REBUKE Nerissa FORYOU OPEN {\"aggressorLabel\":\"Ogro\",\"attackNamePt\":\"Clava grande\",\"saveDc\":15,\"options\":[{\"racial\":true,\"level\":2,\"diceCount\":3,\"usesLeft\":1},{\"slot\":{\"level\":3,\"pact\":true,\"free\":2,\"total\":2},\"level\":3,\"diceCount\":4}]}"] 
+   P3 wait: Esperando a reação de Nerissa O turno continua quando responder. win: [] 
+   answer P2 true true 
+   M wait: Esperando a reação de Nerissa  win: ["HELLISH_REBUKE Nerissa FORYOU OPEN actionNamePt=Clava grande,damage=7 {\"aggressorLabel\":\"Ogro\",\"saveDc\":15,\"saveBonus\":-1,\"bonusKnown\":true,\"diceCount\":4}"] 
+   P1 wait: Esperando a reação de Nerissa O turno continua quando responder. win: [] 
+   P2 wait: -  win: ["HELLISH_REBUKE Nerissa FORYOU OPEN {\"aggressorLabel\":\"Ogro\",\"saveDc\":15,\"diceCount\":4}"] 
+   P3 wait: Esperando a reação de Nerissa O turno continua quando responder. win: [] 
+   answer M true true 
+   M wait: -  win: [] 
+        REACTION_WINDOW | Nerissa
+        ATTACK | Ogro>Nerissa | Clava grande | HIT | d12=18 | dmg {"status":"PENDING_DAMAGE_STATUS_APPLIED","roll":{"diceCount":2,"diceSides":8,"faces":[2,1],"modifier":4,"total":7},"amount":7,"damageTypeKey":"damage-type:blud
+        COMBAT_BEGUN
+        MONSTERS_ADDED
+   P1 wait: -  win: [] 
+        REACTION_WINDOW | Nerissa
+        ATTACK | Ogro>Nerissa | Clava grande | HIT | dmg {"status":"PENDING_DAMAGE_STATUS_APPLIED","amount":7,"damageTypeKey":"damage-type:bludgeoning","damageTypePt":"concussão"}
+        COMBAT_BEGUN
+   P2 wait: -  win: [] 
+        REACTION_WINDOW | Nerissa
+        ATTACK | Ogro>Nerissa | Clava grande | HIT | dmg {"status":"PENDING_DAMAGE_STATUS_APPLIED","amount":7,"damageTypeKey":"damage-type:bludgeoning","damageTypePt":"concussão"}
+        COMBAT_BEGUN
+   P3 wait: -  win: [] 
+        REACTION_WINDOW | Nerissa
+        ATTACK | Ogro>Nerissa | Clava grande | HIT | dmg {"status":"PENDING_DAMAGE_STATUS_APPLIED","amount":7,"damageTypeKey":"damage-type:bludgeoning","damageTypePt":"concussão"}
+        COMBAT_BEGUN
+  pending 0 []
+   M wait: -  win: [] 
+        REACTION_WINDOW | Nerissa
+        ATTACK | Ogro>Nerissa | Clava grande | HIT | d12=18 | dmg {"status":"PENDING_DAMAGE_STATUS_APPLIED","roll":{"diceCount":2,"diceSides":8,"faces":[2,1],"modifier":4,"total":7},"amount":7,"damageTypeKey":"damage-type:blud
+        COMBAT_BEGUN
+   P1 wait: -  win: [] 
+        REACTION_WINDOW | Nerissa
+        ATTACK | Ogro>Nerissa | Clava grande | HIT | dmg {"status":"PENDING_DAMAGE_STATUS_APPLIED","amount":7,"damageTypeKey":"damage-type:bludgeoning","damageTypePt":"concussão"}
+        COMBAT_BEGUN
+   P2 wait: -  win: [] 
+        REACTION_WINDOW | Nerissa
+        ATTACK | Ogro>Nerissa | Clava grande | HIT | dmg {"status":"PENDING_DAMAGE_STATUS_APPLIED","amount":7,"damageTypeKey":"damage-type:bludgeoning","damageTypePt":"concussão"}
+        COMBAT_BEGUN
+   P3 wait: -  win: [] 
+        REACTION_WINDOW | Nerissa
+        ATTACK | Ogro>Nerissa | Clava grande | HIT | dmg {"status":"PENDING_DAMAGE_STATUS_APPLIED","amount":7,"damageTypeKey":"damage-type:bludgeoning","damageTypePt":"concussão"}
+        COMBAT_BEGUN
+Ilmar:32/32  Nerissa:31/38 R  Salvia:31/31  Ogro:51/59 A {"hp":31,"slots":"","pact":{"slotLevel":3,"total":2,"used":1}}
+  undo false invalid_argument: expected_event_id must be a UUID
+Ilmar:32/32  Nerissa:31/38 R  Salvia:31/31  Ogro:51/59 A {"hp":31,"slots":"","pact":{"slotLevel":3,"total":2,"used":1}}

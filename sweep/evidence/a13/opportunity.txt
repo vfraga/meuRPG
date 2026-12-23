@@ -1,0 +1,35 @@
+=== opportunity
+Ilmar:32/32  Nerissa:38/38  Salvia:31/31  Goblin:7/7
+  move P3 to 5,5 by M true  now 5 5 left 30
+  move P1 to 10,10 by M true  now 10 10 left 30
+  move P2 to 12,10 by M true  now 12 10 left 30
+  move Goblin to 11,10 by M true  now 11 10 left 30
+  move Goblin to 11,15 by M true  now 11 15 left 5
+   M wait: Esperando a reação de Ilmar e Nerissa  win: ["OPPORTUNITY Nerissa FORYOU OPEN {}","OPPORTUNITY Ilmar FORYOU OPEN {}"] OFFERS [{"id":"4dab5093-e19d-4712-a965-2140158d990e","moverId":"42f5ec6b-8c55-4cf0-9a4f-422473fdbcc7","moverLabel":"Goblin","reactorId":"ad10992f-29a0-4408-8f56-1f716e6ba113","reactorLabel":"Nerissa","forYou":true,"leftCol":11,"leftRow":11,"attacks":[{"key":"equipment:dagger","namePt":"Adaga"},{"key":"atta
+   P1 wait: -  win: ["OPPORTUNITY Ilmar FORYOU OPEN {}"] OFFERS [{"id":"f8386024-0747-40fb-94d1-6400213094fa","moverId":"42f5ec6b-8c55-4cf0-9a4f-422473fdbcc7","moverLabel":"Goblin","reactorId":"934e2f36-f0f7-406a-8877-4eb5e5127f42","reactorLabel":"Ilmar","forYou":true,"leftCol":11,"leftRow":11,"attacks":[{"key":"equipment:dagger","namePt":"Adaga"},{"key":"attack
+   P2 wait: -  win: ["OPPORTUNITY Nerissa FORYOU OPEN {}"] OFFERS [{"id":"4dab5093-e19d-4712-a965-2140158d990e","moverId":"42f5ec6b-8c55-4cf0-9a4f-422473fdbcc7","moverLabel":"Goblin","reactorId":"ad10992f-29a0-4408-8f56-1f716e6ba113","reactorLabel":"Nerissa","forYou":true,"leftCol":11,"leftRow":11,"attacks":[{"key":"equipment:dagger","namePt":"Adaga"},{"key":"atta
+   P3 wait: -  win: [] 
+  opp attack true 
+   M wait: Esperando a reação de Nerissa  win: ["OPPORTUNITY Nerissa FORYOU OPEN {}"] OFFERS [{"id":"4dab5093-e19d-4712-a965-2140158d990e","moverId":"42f5ec6b-8c55-4cf0-9a4f-422473fdbcc7","moverLabel":"Goblin","reactorId":"ad10992f-29a0-4408-8f56-1f716e6ba113","reactorLabel":"Nerissa","forYou":true,"leftCol":11,"leftRow":11,"attacks":[{"key":"equipment:dagger","namePt":"Adaga"},{"key":"atta
+   P1 wait: -  win: [] 
+   P2 wait: -  win: ["OPPORTUNITY Nerissa FORYOU OPEN {}"] OFFERS [{"id":"4dab5093-e19d-4712-a965-2140158d990e","moverId":"42f5ec6b-8c55-4cf0-9a4f-422473fdbcc7","moverLabel":"Goblin","reactorId":"ad10992f-29a0-4408-8f56-1f716e6ba113","reactorLabel":"Nerissa","forYou":true,"leftCol":11,"leftRow":11,"attacks":[{"key":"equipment:dagger","namePt":"Adaga"},{"key":"atta
+   P3 wait: -  win: [] 
+  pending 0 []
+  end turn by M true 
+   M wait: -  win: [] 
+        ATTACK | Ilmar>Goblin | Adaga | HIT | d18=23 | dmg {"status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL"}
+        MOVED | Goblin
+        COMBAT_BEGUN
+   P1 wait: -  win: [] 
+        ATTACK | Ilmar>Goblin | Adaga | HIT | d18=23 | dmg {"status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL"}
+        MOVED | Goblin
+        COMBAT_BEGUN
+   P2 wait: -  win: [] 
+        ATTACK | Ilmar>Goblin | Adaga | HIT | dmg {"status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL"}
+        MOVED | Goblin
+        COMBAT_BEGUN
+   P3 wait: -  win: [] 
+        ATTACK | Ilmar>Goblin | Adaga | HIT | dmg {"status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL"}
+        MOVED | Goblin
+        COMBAT_BEGUN
+Ilmar:32/32  Nerissa:38/38  Salvia:31/31  Goblin:7/7

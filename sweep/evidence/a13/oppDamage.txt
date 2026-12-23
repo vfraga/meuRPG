@@ -1,0 +1,25 @@
+=== oppDamage
+  move P3 to 3,3 by M true  now 3 3 left 30
+  move P2 to 4,3 by M true  now 4 3 left 30
+  move P1 to 10,10 by M true  now 10 10 left 30
+  move Ogro to 11,10 by M true  now 11 10 left 40
+  move Ogro to 11,15 by M true  now 11 15 left 15
+  P1 attacks Ogro d20=18 (Adaga) true 
+  end turn by M true 
+Ilmar:32/32  Nerissa:38/38  Salvia:31/31  Ogro:59/59
+  own pending P1 ["PENDING_DAMAGE_STATUS_AWAITING_ROLL 6473436f-9636-423f-ae4f-25e5237e04a2"]
+  own roll true 
+Ilmar:32/32  Nerissa:38/38  Salvia:31/31  Ogro:54/59
+   M wait: -  win: [] 
+        ATTACK | Ilmar>Ogro | Adaga | HIT | d18=23 | dmg {"status":"PENDING_DAMAGE_STATUS_APPLIED","roll":{"diceCount":1,"diceSides":4,"faces":[3],"modifier":2,"total":5},"amount":5,"damageTypeKey":"damage-type:pierci
+        MOVED | Ogro
+        COMBAT_BEGUN
+        MONSTERS_ADDED
+   P1 wait: -  win: [] 
+        ATTACK | Ilmar>Ogro | Adaga | HIT | d18=23 | dmg {"status":"PENDING_DAMAGE_STATUS_APPLIED","roll":{"diceCount":1,"diceSides":4,"faces":[3],"modifier":2,"total":5},"amount":5,"damageTypeKey":"damage-type:pierci
+        MOVED | Ogro
+        COMBAT_BEGUN
+   P2 wait: -  win: [] 
+        ATTACK | Ilmar>Ogro | Adaga | HIT | dmg {"status":"PENDING_DAMAGE_STATUS_APPLIED","amount":5,"damageTypeKey":"damage-type:piercing","damageTypePt":"perfurante"}
+        MOVED | Ogro
+        COMBAT_BEGUN

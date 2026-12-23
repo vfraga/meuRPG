@@ -1,0 +1,18 @@
+=== missile
+  Mago casts magic-missile on P1,P3 true  
+   M wait: Esperando a reação de Ilmar e Nerissa  win: ["COUNTERSPELL Ilmar FORYOU OPEN actionNamePt=Mísseis Mágicos,spellLevel=1,slotEffects=[object Object] {\"casterLabel\":\"Mago\",\"slotOptions\":[{\"level\":3,\"free\":2,\"total\":2}]}","COUNTERSPELL Nerissa FORYOU OPEN actionNamePt=Mísseis Mágicos,spellLevel=1,slotEffects=[object Object] {\"casterLabel\":\"Mago\",\"slotOptions\":[{\"level\":3,\"pact\":true,\"free\":2,\"total\":2}]}"] 
+   P1 wait: Esperando a reação de Nerissa O turno continua quando responder. win: ["COUNTERSPELL Ilmar FORYOU OPEN {\"casterLabel\":\"Mago\",\"slotOptions\":[{\"level\":3,\"free\":2,\"total\":2}]}"] 
+   P2 wait: Esperando a reação de Ilmar O turno continua quando responder. win: ["COUNTERSPELL Nerissa FORYOU OPEN {\"casterLabel\":\"Mago\",\"slotOptions\":[{\"level\":3,\"pact\":true,\"free\":2,\"total\":2}]}"] 
+   P3 wait: Esperando a reação de Ilmar e Nerissa O turno continua quando responder. win: [] 
+   answer P1 true false invalid_argument: slot is not one of the free slots the window offers
+   M wait: Esperando a reação de Ilmar e Nerissa  win: ["COUNTERSPELL Ilmar FORYOU OPEN actionNamePt=Mísseis Mágicos,spellLevel=1,slotEffects=[object Object] {\"casterLabel\":\"Mago\",\"slotOptions\":[{\"level\":3,\"free\":2,\"total\":2}]}","COUNTERSPELL Nerissa FORYOU OPEN actionNamePt=Mísseis Mágicos,spellLevel=1,slotEffects=[object Object] {\"casterLabel\":\"Mago\",\"slotOptions\":[{\"level\":3,\"pact\":true,\"free\":2,\"total\":2}]}"] 
+        COMBAT_BEGUN
+        MONSTERS_ADDED
+   P1 wait: Esperando a reação de Nerissa O turno continua quando responder. win: ["COUNTERSPELL Ilmar FORYOU OPEN {\"casterLabel\":\"Mago\",\"slotOptions\":[{\"level\":3,\"free\":2,\"total\":2}]}"] 
+        COMBAT_BEGUN
+   P2 wait: Esperando a reação de Ilmar O turno continua quando responder. win: ["COUNTERSPELL Nerissa FORYOU OPEN {\"casterLabel\":\"Mago\",\"slotOptions\":[{\"level\":3,\"pact\":true,\"free\":2,\"total\":2}]}"] 
+        COMBAT_BEGUN
+   P3 wait: Esperando a reação de Ilmar e Nerissa O turno continua quando responder. win: [] 
+        COMBAT_BEGUN
+  pending 0 []
+Ilmar:32/32  Nerissa:38/38  Salvia:31/31  Mago:40/40

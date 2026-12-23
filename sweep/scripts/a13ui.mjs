@@ -1,0 +1,11 @@
+import { L, G, start, atk, look, vit, slots, answer } from './a13.mjs'; import * as U from './ui.mjs';
+const t = await start('tela', { P1: L.CAST.mago(), P2: L.CAST.bruxo() }, { monsters: [G()] });
+await L.turnTo(t, 'Goblin');
+const b = await L.chromium.launch();
+const m = await U.open('M', `/campaigns/${t.cid}/bestiary`, { browser: b }); const p = await U.open('P1', `/campaigns/${t.cid}/session`, { browser: b, phone: true }); const q = await U.open('P2', `/campaigns/${t.cid}/session`, { browser: b });
+await atk(t, 'M', 'Goblin', 'P1', 10); const t0 = Date.now(); await U.sleep(1500);
+await U.shot(p.p, 'a13-escudo-celular'); console.log('P1:', await U.text(p.p, 1500)); await U.shot(q.p, 'a13-escudo-outro'); console.log('P2:', await U.text(q.p, 900));
+await U.sleep(36000 - (Date.now() - t0)); await U.shot(p.p, 'a13-escudo-36s'); console.log('P1 after 36 s:', (await U.text(p.p, 1200)));
+await look(t);
+await m.p.goto(`/campaigns/${t.cid}/session`); await U.sleep(2500); await U.shot(m.p, 'a13-escudo-mestre'); console.log('M:', await U.text(m.p, 3500));
+await b.close();

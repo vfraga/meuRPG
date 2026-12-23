@@ -1,0 +1,14 @@
+=== pass30
+  Goblin attacks P1 d20=10 (Cimitarra) true 
+  passed after 46.746
+   M wait: Esperando a reação de Ilmar  win: ["SHIELD Ilmar FORYOU OPEN actionNamePt=Cimitarra,attackTotal=14,targetArmorClass=12,armorClassWithShield=17 {\"pendingDamageId\":\"d1d64379-2146-4e65-ab46-1b7566127b7e\",\"attackerLabel\":\"Goblin\",\"attackNamePt\":\"Cimitarra\",\"slots\":[{\"level\":1,\"free\":4,\"total\":4},{\"level\":2,\"free\":3,\"total\":3},{\"level\":3,\"free\":2,\"total\":2}],\"spellN"] 
+        ATTACK | Goblin>Ilmar | Cimitarra | HIT | d10=14 | dmg {"status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL"}
+        COMBAT_BEGUN
+   P1 wait: -  win: ["SHIELD Ilmar FORYOU OPEN {\"pendingDamageId\":\"d1d64379-2146-4e65-ab46-1b7566127b7e\",\"attackerLabel\":\"Goblin\",\"attackNamePt\":\"Cimitarra\",\"slots\":[{\"level\":1,\"free\":4,\"total\":4},{\"level\":2,\"free\":3,\"total\":3},{\"level\":3,\"free\":2,\"total\":2}],\"spellN"] 
+        ATTACK | Goblin>Ilmar | Cimitarra | HIT | dmg {"status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL"}
+        COMBAT_BEGUN
+   P2 wait: Esperando a reação de Ilmar O turno continua quando responder. win: [] 
+        ATTACK | Goblin>Ilmar | Cimitarra | HIT | dmg {"status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL"}
+        COMBAT_BEGUN
+  pending 1 [{"id":"d1d64379-2146-4e65-ab46-1b7566127b7e","attackerId":"bec27036-6165-4d60-886a-588ae4b260ba","targetId":"52fa74b4-a6bb-4cc4-ae04-baadb424bea8","attackKey":"basic:0","status":"PENDING_DAMAGE_STATUS_AWAITING_REACTION","diceCount":1,"diceSides":6,"bonus":2,"
+Ilmar:32/32  Nerissa:38/38  Goblin:7/7 A

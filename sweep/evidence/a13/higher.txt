@@ -1,0 +1,39 @@
+=== higher
+  Mago casts cone-of-cold on P1,P2 true  
+   M wait: Esperando a reação de Ilmar e Nerissa  win: ["COUNTERSPELL Ilmar FORYOU OPEN actionNamePt=Cone de Frio,spellLevel=5,slotEffects=[object Object] {\"casterLabel\":\"Mago\",\"slotOptions\":[{\"level\":3,\"free\":2,\"total\":2}]}","COUNTERSPELL Nerissa FORYOU OPEN actionNamePt=Cone de Frio,spellLevel=5,slotEffects=[object Object] {\"casterLabel\":\"Mago\",\"slotOptions\":[{\"level\":3,\"pact\":true,\"free\":2,\"total\":2}]}"] 
+   P1 wait: Esperando a reação de Nerissa O turno continua quando responder. win: ["COUNTERSPELL Ilmar FORYOU OPEN {\"casterLabel\":\"Mago\",\"slotOptions\":[{\"level\":3,\"free\":2,\"total\":2}]}"] 
+   answer P1 true true 
+   M wait: Esperando a reação de Nerissa  win: ["COUNTERSPELL Nerissa FORYOU OPEN actionNamePt=Cone de Frio,spellLevel=5,slotEffects=[object Object] {\"casterLabel\":\"Mago\",\"slotOptions\":[{\"level\":3,\"pact\":true,\"free\":2,\"total\":2}]}"] 
+        REACTION_WINDOW | Ilmar
+        COMBAT_BEGUN
+        MONSTERS_ADDED
+   P1 wait: Esperando a reação de Nerissa O turno continua quando responder. win: [] 
+        REACTION_WINDOW | Ilmar
+        COMBAT_BEGUN
+   P2 wait: -  win: ["COUNTERSPELL Nerissa FORYOU OPEN {\"casterLabel\":\"Mago\",\"slotOptions\":[{\"level\":3,\"pact\":true,\"free\":2,\"total\":2}]}"] 
+        REACTION_WINDOW | Ilmar
+        COMBAT_BEGUN
+   P3 wait: Esperando a reação de Nerissa O turno continua quando responder. win: [] 
+        REACTION_WINDOW | Ilmar
+        COMBAT_BEGUN
+   answer P2 false true 
+   M wait: -  win: [] 
+        SPELL_CAST | Mago | Cone de Frio | {"slot":{"level":5},"targets":[{"targetId":"c439a110-9302-4998-b23c-8b07cdbda503","targetLabel":"Ilmar","save":{"outcome":"SAVE_OUTCOME_FAILED","roll":{"diceCount":1,"diceSides":20,"faces":[9],"modifier":2,"total":11},"bonusKnown":true,"dc":14,"mode":"ROLL_MOD
+        REACTION_WINDOW | Ilmar
+        COMBAT_BEGUN
+   P1 wait: -  win: [] 
+        SPELL_CAST | Mago | Cone de Frio | {"slot":{"level":5},"targets":[{"targetId":"c439a110-9302-4998-b23c-8b07cdbda503","targetLabel":"Ilmar","save":{"outcome":"SAVE_OUTCOME_FAILED","roll":{"diceCount":1,"diceSides":20,"faces":[9],"modifier":2,"total":11},"mode":"ROLL_MODE_NORMAL"},"damage":{"stat
+        REACTION_WINDOW | Ilmar
+        COMBAT_BEGUN
+   P2 wait: -  win: [] 
+        SPELL_CAST | Mago | Cone de Frio | {"slot":{"level":5},"targets":[{"targetId":"c439a110-9302-4998-b23c-8b07cdbda503","targetLabel":"Ilmar","save":{"outcome":"SAVE_OUTCOME_FAILED"},"damage":{"status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL"},"cover":"COVER_DEGREE_NONE"},{"targetId":"c9edeb28-744a-4
+        REACTION_WINDOW | Ilmar
+        COMBAT_BEGUN
+   P3 wait: -  win: [] 
+        SPELL_CAST | Mago | Cone de Frio | {"slot":{"level":5},"targets":[{"targetId":"c439a110-9302-4998-b23c-8b07cdbda503","targetLabel":"Ilmar","save":{"outcome":"SAVE_OUTCOME_FAILED"},"damage":{"status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL"},"cover":"COVER_DEGREE_NONE"},{"targetId":"c9edeb28-744a-4
+        REACTION_WINDOW | Ilmar
+        COMBAT_BEGUN
+  pending 2 [{"id":"adcce5a4-5ffe-4ffa-a89e-976f69491341","attackerId":"57278ba9-15d1-46cd-858c-ffe5f00e9d14","targetId":"c9edeb28-744a-4211-a69c-a33451e30a70","attackKey":"spell:cone-of-cold","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","diceCount":8,"diceSides":8,"dam
+  apply false failed_precondition: the damage was not rolled yet
+  apply false failed_precondition: the damage was not rolled yet
+Ilmar:32/32 R  Nerissa:38/38  Salvia:31/31  Mago:40/40 A

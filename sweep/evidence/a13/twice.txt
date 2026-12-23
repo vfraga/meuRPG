@@ -1,0 +1,18 @@
+=== twice
+  Goblin attacks P1 d20=10 (Cimitarra) true 
+   true 
+   false failed_precondition: the reaction was answered already
+   false failed_precondition: the reaction was answered already
+   M wait: -  win: [] 
+        REACTION | Ilmar | Escudo Arcano | {"slot":{"level":1}}
+        ATTACK | Goblin>Ilmar | Cimitarra | MISS | d10=14 | STOPPED
+   P1 wait: -  win: [] 
+        REACTION | Ilmar | Escudo Arcano | {"slot":{"level":1}}
+        ATTACK | Goblin>Ilmar | Cimitarra | MISS | STOPPED
+   P2 wait: -  win: [] 
+        REACTION | Ilmar | Escudo Arcano | {"slot":{"level":1}}
+        ATTACK | Goblin>Ilmar | Cimitarra | MISS | STOPPED
+   P3 wait: -  win: [] 
+        REACTION | Ilmar | Escudo Arcano | {"slot":{"level":1}}
+        ATTACK | Goblin>Ilmar | Cimitarra | MISS | STOPPED
+Ilmar:32/32 ac+5 R  Nerissa:38/38  Salvia:31/31  Goblin:7/7 A {"hp":32,"slots":"1:1/4 2:0/3 3:0/2"}

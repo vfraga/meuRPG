@@ -1,0 +1,22 @@
+=== cutting
+  Ogro attacks P2 d20=12 (Clava grande) true 
+   M wait: Esperando a reação de Orla  win: ["CUTTING_WORDS Orla FORYOU OPEN actionNamePt=Clava grande,rollKind=REACTION_ROLL_KIND_ATTACK {\"rollKind\":\"REACTION_ROLL_KIND_ATTACK\",\"rollerLabel\":\"Ogro\",\"targetLabel\":\"Tico\",\"dieSides\":8,\"usesLeft\":3}"] 
+   P1 wait: -  win: ["CUTTING_WORDS Orla FORYOU OPEN {\"rollKind\":\"REACTION_ROLL_KIND_ATTACK\",\"rollerLabel\":\"Ogro\",\"targetLabel\":\"Tico\",\"dieSides\":8,\"usesLeft\":3}"] 
+   P2 wait: Esperando a reação de Orla O turno continua quando responder. win: [] 
+   answer P1 true true 
+   M wait: -  win: [] 
+        REACTION_WINDOW | Orla
+        ATTACK | Ogro>Tico | Clava grande | MISS | d12=12
+        COMBAT_BEGUN
+   P1 wait: -  win: [] 
+        REACTION_WINDOW | Orla
+        ATTACK | Ogro>Tico | Clava grande | MISS
+        COMBAT_BEGUN
+   P2 wait: -  win: [] 
+        REACTION_WINDOW | Orla
+        ATTACK | Ogro>Tico | Clava grande | MISS
+        COMBAT_BEGUN
+Orla:33/33 R  Tico:44/44  Ogro:59/59 A
+  undo false invalid_argument: expected_event_id must be a UUID
+Orla:33/33 R  Tico:44/44  Ogro:59/59 A
+   M wait: -  win: [] 

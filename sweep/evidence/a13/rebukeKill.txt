@@ -1,0 +1,25 @@
+=== rebukeKill
+  Urso attacks P2 d20=12 (Mordida) true 
+  pending 1 [{"id":"5b8167fa-be95-490b-8e07-2b04c22b0f37","attackerId":"5cf898dd-e865-4bc5-bf1c-035028d8b3af","targetId":"5641a92a-abe6-4d71-97e9-cef6aef86bab","attackKey":"basic:0","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","diceCount":1,"diceSides":8,"bonus":4,"dama
+  roll damage true 
+  apply true 
+   answer P2 true true 
+   answer M true true 
+  pending 0 []
+Ilmar:32/32  Nerissa:32/38 R  Salvia:31/31  Urso:0/34 A DEFEATED
+   M wait: -  win: [] 
+        REACTION_WINDOW | Nerissa
+        ATTACK | Urso>Nerissa | Mordida | HIT | d12=17 | dmg {"status":"PENDING_DAMAGE_STATUS_APPLIED","roll":{"diceCount":1,"diceSides":8,"faces":[2],"modifier":4,"total":6},"amount":6,"damageTypeKey":"damage-type:pierci
+        HIT_POINTS_ADJUSTED | hp-31
+        COMBAT_BEGUN
+   P1 wait: -  win: [] 
+        REACTION_WINDOW | Nerissa
+        ATTACK | Urso>Nerissa | Mordida | HIT | dmg {"status":"PENDING_DAMAGE_STATUS_APPLIED","amount":6,"damageTypeKey":"damage-type:piercing","damageTypePt":"perfurante"}
+        COMBAT_BEGUN
+   P2 wait: -  win: [] 
+        REACTION_WINDOW | Nerissa
+        ATTACK | Urso>Nerissa | Mordida | HIT | dmg {"status":"PENDING_DAMAGE_STATUS_APPLIED","amount":6,"damageTypeKey":"damage-type:piercing","damageTypePt":"perfurante"}
+        COMBAT_BEGUN
+  Urso attacks P1 d20=15 (Garras) false failed_precondition: it is not this combatant's turn
+  end turn by M true 
+acd29455-b949-44f1-85af-5d64c798a453 Ilmar:32/32  Nerissa:32/38 R  Salvia:31/31  Urso:0/34 A DEFEATED

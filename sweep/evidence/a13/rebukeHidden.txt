@@ -1,0 +1,15 @@
+=== rebukeHidden
+  Ogro attacks P2 d20=12 (Clava grande) true 
+  pending 1 [{"id":"061e6dfb-082f-4484-b33c-c7c9decdf02c","attackerId":"8e1b008e-37af-471b-9cda-3d3478449694","targetId":"7baff56f-f104-4957-a352-aaec2440d2b5","attackKey":"basic:0","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","diceCount":2,"diceSides":8,"bonus":4,"dama
+  roll damage true 
+  apply true 
+   M wait: -  win: [] 
+        ATTACK | Ogro>Nerissa | Clava grande | HIT | d12=18 | dmg {"status":"PENDING_DAMAGE_STATUS_APPLIED","roll":{"diceCount":2,"diceSides":8,"faces":[5,2],"modifier":4,"total":11},"amount":11,"damageTypeKey":"damage-type:bl
+        COMBAT_BEGUN
+        MONSTERS_ADDED
+   P1 wait: -  win: [] 
+        COMBAT_BEGUN
+   P2 wait: -  win: [] 
+        COMBAT_BEGUN
+   P3 wait: -  win: [] 
+        COMBAT_BEGUN

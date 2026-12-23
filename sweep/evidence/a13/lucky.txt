@@ -1,0 +1,24 @@
+=== lucky
+  P2 attacks Ogro d20=1 (Espada curta) true 
+  offer {"holdId":"c658fd61-6ed1-4d86-8cfd-a0f07226090d","d20":{"diceCount":1,"diceSides":20,"faces":[1],"modifier":6,"total":7,"physical":true},"attackKey":"equipment:shortsword","targetId":"613a3881-b57e-4178-8e6a-32ab13e5886e"} {"holdId":"c658fd61-6ed1-4d86-8cfd-a0f07226090d","kind":"HELD_ROLL_KIND_WEAPON_ATTACK","combatantId":"ed1de369-9193-4c69-a927-136ab91cf3d8","characterId":"17467506-709b-46b6-accb-9282d257df88","rollerLabel":"Tico","d20":{"diceCount":1,"diceSides":20,"faces":[1],"modifier":6,"total":7,"physical":true},"lucky":{},"attackKey":"equipment:shortsword","targetId":"613a3881-b57e-4178-8e6a-32ab13e5886e","createdAt":"2026-12-23T02:22:37.379441Z"}
+   M wait: -  win: [] 
+        COMBAT_BEGUN
+        MONSTERS_ADDED
+   P1 wait: -  win: [] 
+        COMBAT_BEGUN
+   P2 wait: -  win: [] 
+        COMBAT_BEGUN
+  reroll true 
+   M wait: -  win: [] 
+        ATTACK | Tico>Ogro | Espada curta | HIT | d17=23 | dmg {"status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL"}
+        COMBAT_BEGUN
+        MONSTERS_ADDED
+   P1 wait: -  win: [] 
+        ATTACK | Tico>Ogro | Espada curta | HIT | dmg {"status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL"}
+        COMBAT_BEGUN
+   P2 wait: -  win: [] 
+        ATTACK | Tico>Ogro | Espada curta | HIT | d17=23 | dmg {"status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL"}
+        COMBAT_BEGUN
+  own pending P2 ["PENDING_DAMAGE_STATUS_AWAITING_ROLL 07155df5-1747-4984-b7a6-8bfc7c7ed7d0"]
+  own roll true 
+Orla:33/33  Tico:44/44 A  Ogro:54/59

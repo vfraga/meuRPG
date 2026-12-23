@@ -1,0 +1,31 @@
+=== inspiration
+  inspire P2 true 
+  inspire P2 false failed_precondition: the bonus action of this turn is used
+  end turn by P1 true 
+  P2 attacks Ogro d20=3 (Espada curta) true 
+  offer P2 {"holdId":"291a9e5d-0eff-497f-95b8-50079419c71f","die":{"sides":8,"fromCombatantId":"94bcbcee-8d2c-49d4-8b7a-b61ff097ac93","fromLabel":"Orla","expiresAtRound":101},"d20":{"diceCount":1,"diceSides":20,"faces":[3],"modifier":6,"total":9,"physical":true},"attackKey":"equipment:shortsword","targetId":"1c57e8c1-6698-4ecb-aec6-0f5592ee2299"} M {"holdId":"291a9e5d-0eff-497f-95b8-50079419c71f","die":{"sides":8,"fromCombatantId":"94bcbcee-8d2c-49d4-8b7a-b61ff097ac93","fromLabel":"Orla","expiresAtRound":101},"d20":{"diceCount":1,"diceSides":20,"faces":[3],"modifier":6,"total":9,"physical":true},"attackKey":"equipment:shortsword","targetId":"1c57e8c1-6698-4ecb-aec6-0f5592ee2299"} P1 undefined
+   M wait: -  win: [] 
+        RESOURCE | Orla>Tico | Inspiração de Bardo
+        COMBAT_BEGUN
+   P1 wait: -  win: [] 
+        RESOURCE | Orla>Tico | Inspiração de Bardo
+        COMBAT_BEGUN
+   P2 wait: -  win: [] 
+        RESOURCE | Orla>Tico | Inspiração de Bardo
+        COMBAT_BEGUN
+  use true 
+   M wait: -  win: [] 
+        ATTACK | Tico>Ogro | Espada curta | HIT | d3=15 | dmg {"status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL"}
+        RESOURCE | Orla>Tico | Inspiração de Bardo
+        COMBAT_BEGUN
+   P1 wait: -  win: [] 
+        ATTACK | Tico>Ogro | Espada curta | HIT | dmg {"status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL"}
+        RESOURCE | Orla>Tico | Inspiração de Bardo
+        COMBAT_BEGUN
+   P2 wait: -  win: [] 
+        ATTACK | Tico>Ogro | Espada curta | HIT | d3=15 | dmg {"status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL"}
+        RESOURCE | Orla>Tico | Inspiração de Bardo
+        COMBAT_BEGUN
+  undo true 
+  undo false invalid_argument: expected_event_id must be a UUID
+Orla:33/33 B  Tico:44/44  Ogro:59/59 {"sides":8,"fromCombatantId":"94bcbcee-8d2c-49d4-8b7a-b61ff097ac93","fromLabel":"Orla","expiresAtRound":101}

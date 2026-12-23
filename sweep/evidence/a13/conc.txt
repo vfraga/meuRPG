@@ -1,0 +1,18 @@
+=== conc
+  P1 casts detect-magic on  true  
+Ilmar:32/32 A conc spell:detect-magic  Goblin:7/7  Nerissa:38/38  Salvia:31/31
+  Goblin attacks P1 d20=10 (Cimitarra) true 
+   answer P1 true true 
+   M wait: -  win: [] 
+   P1 wait: -  win: [] 
+Ilmar:32/32 ac+5 R A conc spell:detect-magic  Goblin:7/7 A  Nerissa:38/38  Salvia:31/31
+  undo true 
+   answer P1 false true 
+  pending 1 [{"id":"7d2eb9ab-3bf6-41bc-8d0b-7db6f61e6042","attackerId":"d9f34bdc-3dd7-4828-aecd-525c6438eb5a","targetId":"01b003ea-d4b3-4c5a-975c-177c2e6f133b","attackKey":"basic:0","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","diceCount":1,"diceSides":6,"bonus":2,"dama
+  roll damage true 
+  apply true 
+   M wait: Esperando o teste de Constituição de Ilmar  win: ["CONCENTRATION_SAVE Ilmar FORYOU OPEN actionNamePt=Cimitarra,damageTaken=8 {\"spellKey\":\"spell:detect-magic\",\"spellNamePt\":\"Detectar Magia\",\"damageTaken\":8,\"dc\":10,\"sourceLabel\":\"Cimitarra de Goblin\",\"saveBonus\":2,\"bonusKnown\":true,\"mode\":\"normal\"}"] 
+   P1 wait: -  win: ["CONCENTRATION_SAVE Ilmar FORYOU OPEN {\"spellKey\":\"spell:detect-magic\",\"spellNamePt\":\"Detectar Magia\",\"damageTaken\":8,\"sourceLabel\":\"Cimitarra de Goblin\",\"saveBonus\":2,\"bonusKnown\":true,\"mode\":\"normal\"}"] 
+   P2 wait: Esperando o teste de Constituição de Ilmar O turno continua quando responder. win: [] 
+   P3 wait: Esperando o teste de Constituição de Ilmar O turno continua quando responder. win: [] 
+Ilmar:24/32 A conc spell:detect-magic  Goblin:7/7 A  Nerissa:38/38  Salvia:31/31

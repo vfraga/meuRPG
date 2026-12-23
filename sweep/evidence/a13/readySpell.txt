@@ -1,0 +1,42 @@
+=== readySpell
+  ready {"kind":"READIED_KIND_SPELL","spellKey":"spell:magic-missile","slotLevel":1} true 
+Ilmar:32/32 A conc spell:magic-missile  Goblin:7/7  Nerissa:38/38  Salvia:31/31 {"hp":32,"slots":"1:1/4 2:0/3 3:0/2"}
+   M wait: -  win: [] 
+        ACTION_READIED | Ilmar | {"slot":{"level":1},"concentrating":true}
+        COMBAT_BEGUN
+   P1 wait: -  win: [] 
+        ACTION_READIED | Ilmar | {"slot":{"level":1},"concentrating":true}
+        COMBAT_BEGUN
+   P2 wait: -  win: [] 
+        ACTION_READIED | Ilmar
+        COMBAT_BEGUN
+   P3 wait: -  win: [] 
+        ACTION_READIED | Ilmar
+        COMBAT_BEGUN
+  end turn by P1 true 
+  fire  true 
+   M wait: Esperando a reação de Ilmar  win: ["READIED Ilmar FORYOU OPEN actionNamePt=Mísseis Mágicos {}"] 
+   P1 wait: -  win: ["READIED Ilmar FORYOU OPEN {}"] 
+   P2 wait: Esperando a reação de Ilmar O turno continua quando responder. win: [] 
+   P3 wait: Esperando a reação de Ilmar O turno continua quando responder. win: [] 
+   answer P1 true true 
+   M wait: -  win: [] 
+        SPELL_CAST | Ilmar | Mísseis Mágicos | {"slot":{"level":1},"targets":[{"targetId":"9bac1cbd-2331-48d0-a4c5-6e1edb37bcfc","targetLabel":"Goblin","darts":3,"damage":{"status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL"},"cover":"COVER_DEGREE_NONE"}]}
+        READIED_FIRED | Ilmar
+        ACTION_READIED | Ilmar | {"slot":{"level":1},"concentrating":true}
+   P1 wait: -  win: [] 
+        SPELL_CAST | Ilmar | Mísseis Mágicos | {"slot":{"level":1},"targets":[{"targetId":"9bac1cbd-2331-48d0-a4c5-6e1edb37bcfc","targetLabel":"Goblin","darts":3,"damage":{"status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL"},"cover":"COVER_DEGREE_NONE"}]}
+        READIED_FIRED | Ilmar
+        ACTION_READIED | Ilmar | {"slot":{"level":1},"concentrating":true}
+   P2 wait: -  win: [] 
+        SPELL_CAST | Ilmar | Mísseis Mágicos | {"slot":{"level":1},"targets":[{"targetId":"9bac1cbd-2331-48d0-a4c5-6e1edb37bcfc","targetLabel":"Goblin","darts":3,"damage":{"status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL"},"cover":"COVER_DEGREE_NONE"}]}
+        READIED_FIRED | Ilmar
+        ACTION_READIED | Ilmar
+   P3 wait: -  win: [] 
+        SPELL_CAST | Ilmar | Mísseis Mágicos | {"slot":{"level":1},"targets":[{"targetId":"9bac1cbd-2331-48d0-a4c5-6e1edb37bcfc","targetLabel":"Goblin","darts":3,"damage":{"status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL"},"cover":"COVER_DEGREE_NONE"}]}
+        READIED_FIRED | Ilmar
+        ACTION_READIED | Ilmar
+  pending 0 []
+Ilmar:32/32 R A  Goblin:7/7  Nerissa:38/38  Salvia:31/31 {"hp":32,"slots":"1:1/4 2:0/3 3:0/2"}
+  undo true 
+Ilmar:32/32 A conc spell:magic-missile  Goblin:7/7  Nerissa:38/38  Salvia:31/31 {"hp":32,"slots":"1:1/4 2:0/3 3:0/2"}

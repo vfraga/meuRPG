@@ -1,0 +1,17 @@
+=== chainUndo
+  Ogro attacks P2 d20=12 (Clava grande) true 
+  pending 1 [{"id":"4e18b1b6-a3ab-4e1e-9651-0b71a46a4382","attackerId":"9b7a4e5a-a9cd-40ad-8d50-b1005da2cdc3","targetId":"0439368a-3219-4f82-83db-717c9ec0a5cc","attackKey":"basic:0","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","diceCount":2,"diceSides":8,"bonus":4,"dama
+  roll damage true 
+   M wait: -  win: [] 
+   P2 wait: -  win: [] 
+  apply true 
+   M wait: Esperando a reação de Nerissa  win: ["HELLISH_REBUKE Nerissa FORYOU OPEN actionNamePt=Clava grande,damage=13 {\"aggressorLabel\":\"Ogro\",\"attackNamePt\":\"Clava grande\",\"saveDc\":15,\"options\":[{\"racial\":true,\"level\":2,\"diceCount\":3,\"usesLeft\":1},{\"slot\":{\"level\":3,\"pact\":true,\"free\":2,\"total\":2},\"level\":3,\"diceCount\":4}]}"] 
+   P1 wait: Esperando a reação de Nerissa O turno continua quando responder. win: [] 
+   P2 wait: -  win: ["HELLISH_REBUKE Nerissa FORYOU OPEN {\"aggressorLabel\":\"Ogro\",\"attackNamePt\":\"Clava grande\",\"saveDc\":15,\"options\":[{\"racial\":true,\"level\":2,\"diceCount\":3,\"usesLeft\":1},{\"slot\":{\"level\":3,\"pact\":true,\"free\":2,\"total\":2},\"level\":3,\"diceCount\":4}]}"] 
+   P3 wait: Esperando a reação de Nerissa O turno continua quando responder. win: [] 
+   answer P2 true true 
+   answer M true true 
+  own pending P2 []
+Ilmar:32/32  Nerissa:25/38 R  Salvia:31/31  Ogro:37/59 A
+  undo false invalid_argument: expected_event_id must be a UUID
+undoable none

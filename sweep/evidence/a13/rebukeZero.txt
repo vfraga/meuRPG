@@ -1,0 +1,12 @@
+=== rebukeZero
+  Ogro attacks P2 d20=12 (Clava grande) true 
+  pending 1 [{"id":"7d91c4ae-47cb-4057-bab6-f5646efe2729","attackerId":"cc3e8623-5d65-4a0c-8a21-a45564c85204","targetId":"6bede97a-e8e7-46c8-ba4d-be3169a85fa0","attackKey":"basic:0","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","diceCount":2,"diceSides":8,"bonus":4,"dama
+  roll damage true 
+   M wait: -  win: [] 
+   P2 wait: -  win: [] 
+  apply true 
+   M wait: -  win: [] 
+   P1 wait: -  win: [] 
+   P2 wait: -  win: [] 
+   P3 wait: -  win: [] 
+Ilmar:32/32  Nerissa:0/38  Salvia:31/31  Ogro:59/59 A

@@ -1,0 +1,38 @@
+=== fireball
+  Mago casts fireball on P1,P2,P3 true  
+   M wait: Esperando a reação de Ilmar e Nerissa  win: ["COUNTERSPELL Ilmar FORYOU OPEN actionNamePt=Bola de Fogo,spellLevel=3,slotEffects=[object Object] {\"casterLabel\":\"Mago\",\"slotOptions\":[{\"level\":3,\"free\":2,\"total\":2}]}","COUNTERSPELL Nerissa FORYOU OPEN actionNamePt=Bola de Fogo,spellLevel=3,slotEffects=[object Object] {\"casterLabel\":\"Mago\",\"slotOptions\":[{\"level\":3,\"pact\":true,\"free\":2,\"total\":2}]}"] 
+   P1 wait: Esperando a reação de Nerissa O turno continua quando responder. win: ["COUNTERSPELL Ilmar FORYOU OPEN {\"casterLabel\":\"Mago\",\"slotOptions\":[{\"level\":3,\"free\":2,\"total\":2}]}"] 
+   P2 wait: Esperando a reação de Ilmar O turno continua quando responder. win: ["COUNTERSPELL Nerissa FORYOU OPEN {\"casterLabel\":\"Mago\",\"slotOptions\":[{\"level\":3,\"pact\":true,\"free\":2,\"total\":2}]}"] 
+   P3 wait: Esperando a reação de Ilmar e Nerissa O turno continua quando responder. win: [] 
+   answer P1 true true 
+   M wait: -  win: [] 
+   P1 wait: -  win: [] 
+   P2 wait: -  win: [] 
+   P3 wait: -  win: [] 
+   no window for P2
+   M wait: -  win: [] 
+        REACTION_WINDOW | Ilmar
+        SPELL_CAST | Mago | Bola de Fogo | {"slot":{"level":3}}
+        COMBAT_BEGUN
+        MONSTERS_ADDED
+   P1 wait: -  win: [] 
+        REACTION_WINDOW | Ilmar
+        SPELL_CAST | Mago | Bola de Fogo | {"slot":{"level":3}}
+        COMBAT_BEGUN
+   P2 wait: -  win: [] 
+        REACTION_WINDOW | Ilmar
+        SPELL_CAST | Mago | Bola de Fogo | {"slot":{"level":3}}
+        COMBAT_BEGUN
+   P3 wait: -  win: [] 
+        REACTION_WINDOW | Ilmar
+        SPELL_CAST | Mago | Bola de Fogo | {"slot":{"level":3}}
+        COMBAT_BEGUN
+Ilmar:32/32 R  Mago:40/40 A  Nerissa:38/38  Salvia:31/31
+{"hp":32,"slots":"1:0/4 2:0/3 3:1/2"} {"hp":38,"slots":"","pact":{"slotLevel":3,"total":2}}
+  undo false invalid_argument: expected_event_id must be a UUID
+   M wait: -  win: [] 
+   P1 wait: -  win: [] 
+   P2 wait: -  win: [] 
+   P3 wait: -  win: [] 
+  undo false invalid_argument: expected_event_id must be a UUID
+Ilmar:32/32 R  Mago:40/40 A  Nerissa:38/38  Salvia:31/31 {"hp":32,"slots":"1:0/4 2:0/3 3:1/2"}

@@ -1,0 +1,31 @@
+=== counterCounter
+  P1 casts fireball on Goblin 1,Goblin 2 true  
+   M wait: Esperando a sua reação  win: ["COUNTERSPELL Mago FORYOU OPEN actionNamePt=Bola de Fogo,spellLevel=3,slotEffects=[object Object],[object Object],[object Object] {\"casterLabel\":\"Ilmar\",\"slotOptions\":[{\"level\":3,\"free\":3,\"total\":3},{\"level\":4,\"free\":3,\"total\":3},{\"level\":5,\"free\":1,\"total\":1}]}"] 
+   P1 wait: Esperando o mestre A sua conjuração se resolve quando ele responder. win: [] 
+   P2 wait: Esperando o mestre O turno continua quando ele responder. win: [] 
+   P3 wait: Esperando o mestre O turno continua quando ele responder. win: [] 
+   answer M true true 
+   M wait: -  win: [] 
+   P1 wait: -  win: [] 
+   P2 wait: -  win: [] 
+   P3 wait: -  win: [] 
+   no window for P2
+   M wait: -  win: [] 
+        REACTION_WINDOW | Mago
+        SPELL_CAST | Ilmar | Bola de Fogo | {"slot":{"level":3}}
+        COMBAT_BEGUN
+        MONSTERS_ADDED
+   P1 wait: -  win: [] 
+        REACTION_WINDOW | Mago
+        SPELL_CAST | Ilmar | Bola de Fogo | {"slot":{"level":3}}
+        COMBAT_BEGUN
+   P2 wait: -  win: [] 
+        REACTION_WINDOW | Mago
+        SPELL_CAST | Ilmar | Bola de Fogo | {"slot":{"level":3}}
+        COMBAT_BEGUN
+   P3 wait: -  win: [] 
+        REACTION_WINDOW | Mago
+        SPELL_CAST | Ilmar | Bola de Fogo | {"slot":{"level":3}}
+        COMBAT_BEGUN
+  pending 0 []
+Ilmar:32/32 A  Goblin 2:7/7  Nerissa:38/38  Salvia:31/31  Mago:40/40 R  Goblin 1:7/7 {"hp":32,"slots":"1:0/4 2:0/3 3:1/2"} {"hp":38,"slots":"","pact":{"slotLevel":3,"total":2}}

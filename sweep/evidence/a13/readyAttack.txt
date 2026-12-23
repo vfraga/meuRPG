@@ -1,0 +1,30 @@
+=== readyAttack
+  ready {"kind":"READIED_KIND_ATTACK","actionKey":"equipment:quarterstaff"} true 
+  end turn by P3 true 
+  fire  true 
+   M wait: Esperando a reação de Salvia  win: ["READIED Salvia FORYOU OPEN actionNamePt=Bordão {}"] 
+   P1 wait: Esperando a reação de Salvia O turno continua quando responder. win: [] 
+   P2 wait: Esperando a reação de Salvia O turno continua quando responder. win: [] 
+   P3 wait: -  win: ["READIED Salvia FORYOU OPEN {}"] 
+   answer P3 true true 
+   no window for P3
+   M wait: -  win: [] 
+        ATTACK | Salvia>Goblin | Bordão | HIT | d15=17 | dmg {"status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL"}
+        READIED_FIRED | Salvia
+        ACTION_READIED | Salvia
+   P1 wait: -  win: [] 
+        ATTACK | Salvia>Goblin | Bordão | HIT | dmg {"status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL"}
+        READIED_FIRED | Salvia
+        ACTION_READIED | Salvia
+   P2 wait: -  win: [] 
+        ATTACK | Salvia>Goblin | Bordão | HIT | dmg {"status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL"}
+        READIED_FIRED | Salvia
+        ACTION_READIED | Salvia
+   P3 wait: -  win: [] 
+        ATTACK | Salvia>Goblin | Bordão | HIT | d15=17 | dmg {"status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL"}
+        READIED_FIRED | Salvia
+        ACTION_READIED | Salvia
+  pending 0 []
+Ilmar:32/32  Nerissa:38/38  Salvia:31/31 R A  Goblin:7/7
+  end turn by M true 
+Ilmar:32/32  Nerissa:38/38  Salvia:31/31 R A  Goblin:7/7

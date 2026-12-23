@@ -1,0 +1,57 @@
+[
+ {
+  "id": "s5-A13-1",
+  "area": "A13",
+  "situation": 3,
+  "title": "With the master on another page, a player's reaction counts down to \"passa sozinho em 0 s\" and never passes: the fight stays locked.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Combat running; the master's only page is the bestiary (or no page is open).",
+   "The goblin hits Ilmar (14 against AC 12); Ilmar's phone asks for Escudo Arcano and nobody taps.",
+   "Wait 36 s (46 s in the API run) and read the phone and the table."
+  ],
+  "got": "The phone reads \"Se você não responder, passa sozinho em 0 s.\", the window is still open, the turn still waits. When the master opens the session again the card says \"10 s sem resposta\" although more than 36 s went by.",
+  "should": "The reaction passes 30 seconds after it was asked, wherever the master is looking.",
+  "source": "rules.md RN-31: \"An optional reaction a player does not answer passes after 30 seconds\". docs/architecture/play/reactions.md says the pass is kept by the client side.",
+  "evidence": "sweep/evidence/a13-escudo-36s.jpg, sweep/evidence/a13-escudo-mestre.jpg, sweep/evidence/a13/pass30.txt",
+  "by_hand": "The master goes back to the session page and taps \"Não usar\" (2 taps), or the player taps \"Deixar passar\".",
+  "sure": "yes"
+ },
+ {
+  "id": "s5-A13-2",
+  "area": "A13",
+  "situation": 7,
+  "title": "When a monster counters the wizard's spell, no player is asked to counter that counterspell.",
+  "kind": "missing",
+  "often": "rare",
+  "steps": [
+   "Ilmar casts Bola de Fogo; the mage is asked Contramágica and uses it.",
+   "Nerissa knows Contramágica, has two free pact slots and her reaction, and stands in the same fight without a map."
+  ],
+  "got": "No window opens for Nerissa; the fireball is lost at once.",
+  "should": "Nerissa is asked, as for any spell cast within 60 feet that she can see.",
+  "source": "SRD 5.1, Counterspell: \"You attempt to interrupt a creature in the process of casting a spell\"; rules.md RN-31 lists Counterspell with no such limit and reactions.md says \"A cast by a creature the reactor sees within 60 ft\".",
+  "evidence": "sweep/evidence/a13/counterCounter.txt",
+  "by_hand": "none that keeps the counts: the spell is already lost and the cast cannot be undone; the master would adjust hit points and slots one by one.",
+  "sure": "yes"
+ },
+ {
+  "id": "s5-A13-3",
+  "area": "A13",
+  "situation": 5,
+  "title": "After a counterspell, a Hellish Rebuke or Cutting Words is resolved, \"Desfazer última ação\" has nothing to undo.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "A spell is countered; or Nerissa answers a hit with Repreensão Infernal and the save is rolled; or the bard cuts an attack.",
+   "The master asks to undo the last action."
+  ],
+  "got": "The combat log gives no event to undo: slots, reactions and hit points stay spent, and the action before it cannot be undone either.",
+  "should": "The master's undo takes back the last action.",
+  "source": "rules.md RN-02 detail: \"The master's \\\"Desfazer última ação\\\" undoes the last action\"; rules.md also says \"Undoing an attack, a spell attack or a Counterspell gives the use back\". docs/architecture/play/reactions.md states the opposite for a held action.",
+  "evidence": "sweep/evidence/a13/fireball.txt, sweep/evidence/a13/chainUndo.txt, sweep/evidence/a13/cutting.txt",
+  "by_hand": "The master corrects hit points and slots on each sheet; the spent reaction comes back only at the creature's next turn.",
+  "sure": "yes for the API; the button itself was not looked at yet"
+ }
+]
