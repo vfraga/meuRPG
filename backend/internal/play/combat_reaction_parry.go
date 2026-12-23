@@ -95,11 +95,9 @@ func (s *Service) answerParry(ctx context.Context, c *combatTx, w playdb.Reactio
 	if err != nil {
 		return err
 	}
-	attacker, err := findCombatant(cs, conv.OrZero(p.AttackerID), combatViewer{master: true})
+	attacker, err := attackerOf(ctx, c, cs, p)
 	if err != nil {
-		// Removing the attacker deletes its pending damage (ON DELETE CASCADE), so a window never outlives it;
-		// if it did, the answer goes on and the line names nobody.
-		attacker = playdb.Combatant{}
+		return err
 	}
 	if !use {
 		return s.passParry(ctx, c, w, p, reactor, got)

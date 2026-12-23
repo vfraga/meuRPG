@@ -141,6 +141,9 @@ func (s *Service) readPending(ctx context.Context, res combatResult, id string, 
 	if !pendingVisible(p, cs, v) {
 		return nil, nil
 	}
+	if cs, err = withAttackers(ctx, s.queries, res.encounterID, cs, p); err != nil {
+		return nil, s.dbError(ctx, "find who made the pending damage", err)
+	}
 	out := s.pendingView(ctx, res.session.CampaignID, p, cs, v)
 	if p.TrapPointID != nil && v.master && s.traps != nil { // a fired trap is public; its name is the master's card's
 		if names, err := s.traps.TrapNames(ctx, res.session.CampaignID, []string{*p.TrapPointID}); err == nil {

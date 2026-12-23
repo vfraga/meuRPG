@@ -50,15 +50,15 @@ function blowOf(e: Encounter, p: PendingDamage, applied: PendingDamage): number 
 
 /**
  * The damage the master owes a hit (E6-11, E6-12, RN-02): "Rolar dano" for
- * an NPC's hit whose damage is not rolled yet, and, once rolled on a
- * player's character, the damage with the target's hit points ("Toren: 26
- * de 31 PV, depois 21") and "Aplicar 5 de dano" / "Não aplicar". It lists
- * the damages it is given, also those a player rolled: the card of the one on
- * turn gets that combatant's, the `named` place every other open one of the
- * fight (there the master may roll a player's too). "Aplicar"
- * is a 2px accent outline, because "Próximo turno" owns the fill. "Não
- * aplicar" asks in place ("Descartar o dano de 5?"), the focus on "Voltar".
- * The page's `CombatState` gets each answer's combat.
+ * a hit whose damage is not rolled yet (a player's character's too, on any
+ * turn) and, once rolled on a player's character, the damage with the target's
+ * hit points ("Toren: 26 de 31 PV, depois 21") and "Aplicar 5 de dano" /
+ * "Não aplicar". It lists the damages it is given, also those a player rolled:
+ * the card of the one on turn gets that combatant's, the `named` place every
+ * other open one of the fight. "Aplicar" is a 2px accent outline, because
+ * "Próximo turno" owns the fill. "Não aplicar" asks in place ("Descartar o dano
+ * de 5?"), the focus on "Voltar". The page's `CombatState` gets each answer's
+ * combat.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -149,18 +149,16 @@ export class PendingDamages {
           p.status === PendingDamageStatus.AWAITING_GROUP_SUM,
       ),
       ...this.applied().filter((p) => p.status === PendingDamageStatus.APPLIED),
-    ].map((p) => {
-      const card = pendingCard(
+    ].map((p) =>
+      pendingCard(
         p,
         this.encounter(),
         this.pendings(),
         this.state().removals(),
         this.state().saves(),
         this.ignored()[p.id],
-      );
-      // Off their turn a player has no card to roll from: the master gets the roll, and the player may still be first.
-      return this.named() ? { ...card, waitsForPlayer: false } : card;
-    }),
+      ),
+    ),
   );
   /** A `named` place with no card and no note left to read. */
   protected readonly silent = computed(
@@ -195,7 +193,7 @@ export class PendingDamages {
     }
     this.tried.set(p);
     await runBusy(this.busy, this.error, work, (err) =>
-      this.error.set(combatErrorMessage(err, 'resolver o dano')),
+      this.error.set(combatErrorMessage(err, p.healing ? 'resolver a cura' : 'resolver o dano')),
     );
   }
 
@@ -222,7 +220,7 @@ export class PendingDamages {
       // The master's own dice roll for the NPC, as the damage line on this card shows it (never for a typed sum).
       const show =
         'inApp' in die
-          ? showOfDice('Dano', res.pending.roll, {
+          ? showOfDice(p.healing ? 'Cura' : 'Dano', res.pending.roll, {
               withTotal: true,
               note: res.pending.damageTypePt || undefined,
             })

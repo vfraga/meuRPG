@@ -115,21 +115,6 @@
   font-weight: 600;
 }
 
-.dmg__wait {
-  display: flex;
-  align-items: center;
-  gap: var(--mr-space-2);
-  margin: 0;
-  color: var(--mr-ink-muted);
-
-  .mat-icon {
-    flex: none;
-    width: 20px;
-    height: 20px;
-    font-size: var(--mr-font-20);
-  }
-}
-
 .ask {
   display: flex;
   flex-wrap: wrap;

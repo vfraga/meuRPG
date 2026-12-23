@@ -125,7 +125,7 @@ The master can also correct hit points, temporary hit points, spell slots (and p
     The master's log names the reason ("Resistência a perfurante de ataque não mágico nem prateado"). The player sees only the damage.
   - On a player character the rolled damage **waits for the master**, who applies it ("Aplicar 5 de dano") or discards it ("Não aplicar"). The master may apply a different amount (a resistance the app does not apply). The log keeps both numbers for the master, and the player sees only what they took.
     The master rolls, applies or discards it whoever's turn it is, one left by an opportunity attack, a legendary action or a readied action too.
-    A player character's damage still to roll, on any target, the master may roll too when it is not that character's turn; the player may still roll it first.
+    A player character's damage still to roll, on any target, the master may roll too, whoever's turn it is; the player may still roll it first.
   - What the character's own sheet protects is applied to the rolled damage as steps the master reads, before the master applies it: a race, feat or feature of the table with resistance, immunity or vulnerability to damage types (or, "from nonmagical attacks", to bludgeoning, piercing and slashing), and the barbarian's rage. Immunity makes it 0, then resistance halves it (rounded down), then vulnerability doubles it; the same protection from two sources counts once. An attack of a sheet or a stat block that is not marked magical counts as nonmagical.
   - A magic item on the sheet gives its resistances and immunities once it is attuned, when it asks for attunement. A listed item counts as worn. The step that names the item is read by the master and the target's owner.
   - A sheet that is immune to a condition takes none of the effects that give it (a spell's, a rider's, a trap's, a grapple or a shove that knocks prone); the master's own change of the conditions is not blocked.
@@ -767,6 +767,8 @@ The master's card reads "Teste de Constituição, 22 de dano, CD 11", with the w
 Casting a second concentration spell ends the first, and the log says which one ended.
 A readied spell holds the concentration until it is released or lost (RN-31): readying a spell ends another concentration, and the end of its concentration loses the spell.
 A spell or the master that ends concentration on a summoning spell (Conjure Animals) dismisses the creatures of that casting.
+A hit one of them already made keeps its damage: the same people roll, apply or discard it after the creature left, on whoever's turn.
+Nobody is asked for a reaction to a damage whose creature left.
 The master's undo gives the concentration and the same creatures back.
 A spell that forces a saving throw later (Flaming Sphere, Sleet Storm, Earthquake) rolls its saves and damage when it is cast; the master calls for the later ones. Spirit Guardians, Moonbeam, Cloudkill, Web, Grease, Entangle, Stinking Cloud, Spike Growth and Wall of Fire are the exception: the app keeps their area and calls for the later saves by itself (RN-37).
 Vampiric Touch attacks a creature in reach when it is cast, and heals the caster half the damage dealt.

@@ -44,7 +44,7 @@ describe('pending damage card', () => {
     expect(effectLine(druid, 5)).toContain('o resto (2) passa para Nina');
   });
 
-  it('builds the card of a rolled damage and of one that waits for the player', () => {
+  it('builds the card of a rolled damage and of one still to roll', () => {
     const e = encounter({
       combatants: [
         combatant({ id: 'a', label: 'Goblin' }),

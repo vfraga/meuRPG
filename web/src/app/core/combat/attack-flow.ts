@@ -270,14 +270,17 @@ export function pendingNote(
   if (pendings.some((p) => p.status === PendingDamageStatus.AWAITING_REACTION)) {
     return 'Falta a reação do alvo';
   }
-  const roll = pendings.find((p) => p.status === PendingDamageStatus.AWAITING_ROLL);
+  const rolls = pendings.filter((p) => p.status === PendingDamageStatus.AWAITING_ROLL);
   const sum = pendings.find((p) => p.status === PendingDamageStatus.AWAITING_GROUP_SUM);
-  if (sum && !roll) {
+  if (sum && rolls.length === 0) {
     // A take-out asked the attacker for the sum of one damage type again: whose it is.
     const who = attackerLabel(sum);
     return who ? `Falta a soma de ${who}` : 'Falta rolar o dano';
   }
-  return roll || sum ? 'Falta rolar o dano' : null;
+  if (rolls.length > 0 && rolls.every((p) => p.healing)) {
+    return 'Falta rolar a cura';
+  }
+  return rolls.length > 0 || sum ? 'Falta rolar o dano' : null;
 }
 
 /** The open damages of one attacker (or, with none, of one target), oldest first. */
@@ -322,19 +325,21 @@ export function ownDamages(
 }
 
 /** `pendingNote` of the damage of an attacker who is not the one on turn: it says whose ("… de dano de Goblin 1"), or,
- * with no attacker, on whom ("… de dano em Toren"). */
+ * with no attacker in the fight, on whom ("… de dano em Toren"), counting that target's damages alone. */
 function othersNote(
   others: readonly AttackerDamages[],
-  labelOf: (attackerId: string) => string | undefined,
+  labelOf: (combatantId: string) => string | undefined,
 ): string | null {
   const first = others.at(0);
   if (!first) {
     return null;
   }
   const who = labelOf(first.attackerId);
-  const note = pendingNote(first.pendings, () => who);
-  const unnamed = note?.startsWith('Falta aplicar') || note === 'Falta rolar o dano';
-  const on = first.attackerId ? undefined : labelOf(first.pendings[0].targetId);
+  const { targetId } = first.pendings[0];
+  const list = who ? first.pendings : first.pendings.filter((p) => p.targetId === targetId);
+  const note = pendingNote(list, () => who);
+  const unnamed = note?.startsWith('Falta aplicar') || note?.startsWith('Falta rolar ');
+  const on = who ? undefined : labelOf(targetId);
   const whose = on ? ` em ${on}` : who && ` de ${who}`;
   return whose && unnamed ? `${note}${whose}` : note;
 }

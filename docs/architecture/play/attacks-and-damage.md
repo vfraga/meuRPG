@@ -143,6 +143,10 @@ The state goes `awaiting_reaction` → `awaiting_roll` → `rolled` (player char
 - **`EndTurn` with open damage** of the combatant on turn refuses with `PENDING_DAMAGE`; only the master passes anyway (`discard_pending_damage`, "Passar o turno mesmo assim?"), and the open damage is discarded in the same transaction.
 - **Who reads an open damage** in `GetTurnOptions`: a player, their own combatant's; the master, every one of the fight, whichever combatant is asked about.
   So the master settles a damage whose attacker is not on turn.
+- **A damage whose creature left** keeps its attacker: a dismissed combatant's row stays whole, and `withAttackers` adds it to the list only for who asks for a damage's attacker.
+  Its player reads it with their character's `GetTurnOptions`, and whoever does not play it gets `not_found`.
+  No window opens for its damage.
+  A creature whose row goes (`DismissCreature`) has its damage discarded with it, and the log says "descartado" (`discardDamageOf`).
 - **A heal** is a pending damage that is a heal; `RollDamage` heals at once, up to the maximum, by NPC and by character (through `character_vitals`); whoever was at 0 rises and the death saves reset.
 - **Brutal Critical and Savage Attacks.** `pending_damages.extra_dice` carries the extra dice a melee critical adds: `Derived.BrutalCriticalDice` from the barbarian and `Derived.SavageAttacks` from the half-orc (`savage_dice` is the half-orc's share, used to name the extra die).
   A thrown weapon beyond its melee reach is not melee (`thrownAtRange`).

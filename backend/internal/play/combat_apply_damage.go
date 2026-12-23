@@ -576,7 +576,7 @@ func (s *Service) settling(ctx context.Context, c *combatTx, pendingID string) (
 	if p.AttackerID == nil {
 		return p, target, target, nil // a trap's damage (MR-035) has no attacker: the target stands in
 	}
-	attacker, err = findCombatant(cs, *p.AttackerID, master)
+	attacker, err = attackerOf(ctx, c, cs, p)
 	return p, attacker, target, err
 }
 

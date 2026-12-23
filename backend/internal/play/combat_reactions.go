@@ -213,7 +213,9 @@ func (s *Service) reactionTarget(ctx context.Context, c *combatTx, v combatViewe
 	if err = v.mayAct(target); err != nil {
 		return w, p, attacker, target, err
 	}
-	attacker, _ = findCombatant(cs, conv.OrZero(p.AttackerID), combatViewer{master: true})
+	if attacker, err = attackerOf(ctx, c, cs, p); err != nil {
+		return w, p, attacker, target, err
+	}
 	open, err := openWindowsOf(ctx, c)
 	if err != nil {
 		return w, p, attacker, target, err

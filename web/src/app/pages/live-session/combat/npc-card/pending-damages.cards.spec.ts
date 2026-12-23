@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { CombatantKind, PendingDamageStatus } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import { CombatClient } from '../../../../core/combat/combat-client';
 import { CombatState } from '../../../../core/combat/combat-state';
+import { masterDamages } from '../../../../core/combat/attack-flow';
 import { combatant, encounter } from '../../../../core/combat/combat-testing';
 import { PendingDamages } from './pending-damages';
 
@@ -159,12 +160,13 @@ describe('PendingDamages: the words of a card', () => {
     expect(gone.querySelector('.dmg__why')?.textContent).toContain('Espere a reação do alvo.');
   });
 
-  it('waits for the player who rolls the damage of their own attack', () => {
+  it("gives the master the roll of a player character's attack", () => {
     const el = open({ status: PendingDamageStatus.AWAITING_ROLL, attackerId: 'pen' }, [
       combatant({ id: 'pen', label: 'Pensantus', kind: CombatantKind.PLAYER }),
       combatant({ id: 'ana', label: 'Ana' } as never),
     ]);
-    expect(text(el)).toContain('Esperando Pensantus rolar o dano em Ana.');
+    expect(text(el)).toContain('Rolar dano');
+    expect(text(el)).not.toContain('Esperando Pensantus rolar');
   });
 
   it('asks the master for the roll of an NPC attack, with the dice of the hit', () => {
@@ -200,5 +202,62 @@ describe('PendingDamages: the words of a card', () => {
   it('uses the aria label with both names, empty when a combatant is gone', () => {
     const el = open({}, [goblin()]);
     expect(el.querySelector('.dmg')?.getAttribute('aria-label')).toBe('Dano de Goblin 1 em ');
+  });
+
+  const brisa = () => combatant({ id: 'brisa', label: 'Brisa', kind: CombatantKind.PLAYER });
+  const healing = {
+    status: PendingDamageStatus.AWAITING_ROLL,
+    attackerId: 'brisa',
+    healing: true,
+    diceCount: 1,
+    diceSides: 8,
+    criticalMax: 0,
+  };
+
+  it.each([
+    ['the card', {}, 'Cura de Brisa em Ana', 'Brisa em Ana'],
+    ['a card with no attacker', { attackerId: '' }, 'Cura em Ana', 'Cura em Ana'],
+  ])('names a healing on %s', (_, over, name, title) => {
+    const el = open({ ...healing, ...over }, [
+      brisa(),
+      combatant({ id: 'ana', label: 'Ana' } as never),
+    ]);
+    shown.componentRef.setInput('named', true);
+    shown.detectChanges();
+    expect(el.querySelector('[role="group"]')?.getAttribute('aria-label')).toBe(name);
+    expect(el.querySelector('.dmg__title')?.textContent?.trim()).toBe(title);
+    expect(text(el)).toContain('Rolar cura');
+    typeIt(el);
+    expect(text(el)).toContain('Role 1d8 para a cura');
+    const field = el.querySelector('input')!;
+    field.value = '5';
+    field.dispatchEvent(new Event('input'));
+    shown.detectChanges();
+    expect(text(el)).toContain('Cura total');
+    expect(text(el).toLowerCase()).not.toContain('dano');
+  });
+
+  it('names a held healing on its button', () => {
+    const el = open({ ...healing, status: PendingDamageStatus.AWAITING_REACTION }, [
+      brisa(),
+      combatant({ id: 'ana', label: 'Ana' } as never),
+    ]);
+    expect(el.querySelector('.dmg__off')?.textContent?.trim()).toBe('Rolar cura');
+  });
+
+  const cure = (id: string, attackerId: string, healed = true) =>
+    ({ ...base, ...healing, id, attackerId, healing: healed }) as never;
+
+  it.each([
+    ['of the one on turn', [cure('a', 'gob')], 'owed', 'Falta rolar a cura'],
+    ['of another', [cure('a', 'brisa')], 'otherOwed', 'Falta rolar a cura de Brisa'],
+    ['with no attacker', [cure('a', '')], 'otherOwed', 'Falta rolar a cura em Ana'],
+    ['beside a damage', [cure('a', 'gob'), cure('b', 'gob', false)], 'owed', 'Falta rolar o dano'],
+  ] as const)('has the bar say a healing %s', (_, pendings, field, note) => {
+    const e = encounter({
+      combatants: [goblin(), brisa(), combatant({ id: 'ana', label: 'Ana' } as never)],
+    } as never);
+    const read = masterDamages(e, { pendingDamages: pendings } as never, 'gob');
+    expect(read[field]).toBe(note);
   });
 });

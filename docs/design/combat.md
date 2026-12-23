@@ -65,7 +65,8 @@ The browser draws what the server sends (reach from `GetMoveOptions`, totals, ve
 - **Damage off turn:** the master's "Turno" draws the damage of one who is not on turn over the turn of whoever acts, below what blocks the table.
   Each card says who attacks whom ("Goblin 1 em Toren"), and the cards of one attacker stay together, the oldest first.
   A damage with no attacker (a web that burns, a spell's zone) is titled "Dano em Toren", grouped by target.
-  A player character's damage still to roll gives the master the roll here; inside the card of that character's own turn it reads "Esperando Toren rolar o dano".
+  A player character's damage still to roll gives the master the roll here, and the card of that character's own turn has the same roll.
+  A healing still to roll is named as one on the card and the bar ("Cura de Brisa em Toren", "Rolar cura", "Falta rolar a cura de Brisa").
   The bar shows this damage only when the one on turn owes nothing, and only the first group: "Falta aplicar 5 de dano de Goblin 1" (or "em Toren", with no attacker), "Falta rolar o dano de Goblin 1", or "Falta a reação do alvo", which names nobody.
   "Próximo turno" asks nothing about it, since passing the turn does not discard it.
   On a phone the tag shows, first that applies: what the one on turn owes, what the table waits for, this damage.

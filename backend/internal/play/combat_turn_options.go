@@ -329,9 +329,14 @@ func (s *Service) listPendingDamage(ctx context.Context, m authz.Membership, res
 	if err != nil {
 		return s.dbError(ctx, "list the pending damage", err)
 	}
+	cs, err := withAttackers(ctx, s.queries, d.enc.ID, d.cs, open...)
+	if err != nil {
+		return s.dbError(ctx, "list who made the pending damage", err)
+	}
 	for _, p := range open {
-		if v.listsDamageOf(conv.OrZero(p.AttackerID), who) && pendingVisible(p, d.cs, v) {
-			res.PendingDamages = append(res.PendingDamages, s.pendingView(ctx, m.CampaignID, p, d.cs, v))
+		attacker, _ := combatantByID(cs, conv.OrZero(p.AttackerID))
+		if v.listsDamageOf(attacker, who) && pendingVisible(p, d.cs, v) {
+			res.PendingDamages = append(res.PendingDamages, s.pendingView(ctx, m.CampaignID, p, cs, v))
 		}
 	}
 	if !v.master {

@@ -4,7 +4,9 @@ import { create } from '@bufbuild/protobuf';
 
 import {
   CombatantKind,
+  CombatantState,
   type Encounter,
+  EncounterMode,
   GetTurnOptionsResponseSchema,
   type GetTurnOptionsResponse,
   type PendingDamage,
@@ -115,12 +117,11 @@ describe("CombatView, the master and a player's damage still to roll off turn", 
     expect(callsOf('rollDamage')).toHaveLength(1);
   });
 
-  it("keeps today's words inside the card of the character's own turn", async () => {
-    const { el } = await mount(fight('t'), [hit]);
-    expect(plain(el.querySelector('app-npc-card')?.textContent)).toContain(
-      'Esperando Toren rolar o dano em Goblin 1.',
-    );
-    expect(offturn(el)).toBeNull();
+  it("heads a healing on the character's own turn as a healing", async () => {
+    const cure = create(PendingDamageSchema, { ...hit, targetId: 'b', healing: true });
+    const { el } = await mount(fight('t'), [cure]);
+    expect(el.querySelector('#npc-title')?.textContent?.trim()).toBe('Cura de Toren');
+    expect(button(el, 'Rolar cura')).toBeDefined();
   });
 
   it("moves on to Aplicar when the player rolls first, without the master's refused roll", async () => {
@@ -146,6 +147,101 @@ describe("CombatView, the master and a player's damage still to roll off turn", 
     await settle(fixture);
     expect(button(offturn(el)!, 'Aplicar 5 de dano')).toBeDefined();
     expect(offturn(el)!.querySelector('[role="alert"]')).toBeNull();
+  });
+});
+
+describe("CombatView, the master and a player's damage still to roll on that character's turn", () => {
+  const hit = damage('p1', 't', 'g', PendingDamageStatus.AWAITING_ROLL);
+  const states = [
+    ['up', {}],
+    ['at 0 hit points', { hitPointsCurrent: 0, state: CombatantState.DYING }],
+    ['marked dead', { hitPointsCurrent: 0, state: CombatantState.DEAD }],
+  ] as const;
+  const layouts = [
+    ['laptop', { matches: WIDE, over: {} }],
+    ['phone', { matches: [] as string[], over: {} }],
+    ['laptop without a map', { matches: WIDE, over: { mode: EncounterMode.THEATRE, mapId: '' } }],
+  ] as const;
+  const turnOf = (state: object, over: object) =>
+    fight('t', { combatants: [{ ...toren, ...state }, brisa, goblin, second], ...over });
+  const card = (el: HTMLElement) => el.querySelector<HTMLElement>('app-npc-card')!;
+
+  describe.each(layouts)('%s', (_, { matches, over }) => {
+    it.each(states)('rolls in the app and typed, the character %s', async (_, state) => {
+      const { el, fixture, callsOf } = await mount(turnOf(state, over), [hit], [...matches]);
+      expect(offturn(el)).toBeNull();
+      expect(plain(card(el).textContent)).not.toContain('Esperando Toren rolar');
+      button(card(el), 'Rolar dano')!.click();
+      await settle(fixture);
+      expect(callsOf('rollDamage').map((c) => [c.args[2], c.args[3]])).toEqual([
+        ['p1', { inApp: true }],
+      ]);
+      button(card(el), 'Digitar o resultado')!.click();
+      await settle(fixture);
+      const field = card(el).querySelector('input')!;
+      field.value = '4';
+      field.dispatchEvent(new Event('input'));
+      await settle(fixture);
+      field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      await settle(fixture);
+      expect(callsOf('rollDamage').map((c) => c.args[3])).toEqual([{ inApp: true }, { sum: 4 }]);
+    });
+  });
+
+  it.each(states)(
+    'then offers to apply the damage rolled on a player character, the character %s',
+    async (_, state) => {
+      let pendings = [damage('p1', 't', 'b', PendingDamageStatus.AWAITING_ROLL)];
+      const enc = turnOf(state, {});
+      const { el, fixture } = mountCombatView({
+        enc,
+        master: true,
+        matches: WIDE,
+        turnOptions: () => ({ pendingDamages: pendings }),
+        api: {
+          rollDamage: () => {
+            pendings = [damage('p1', 't', 'b')];
+            return { encounter: { ...enc, revision: 2 }, pending: pendings[0] };
+          },
+        },
+      });
+      await settle(fixture);
+      button(card(el), 'Rolar dano')!.click();
+      await settle(fixture);
+      expect(button(card(el), 'Aplicar 5 de dano')).toBeDefined();
+      expect(button(card(el), 'Não aplicar')).toBeDefined();
+    },
+  );
+
+  it('keeps the held text while a reaction is awaited', async () => {
+    const { el } = await mount(fight('t'), [
+      damage('p1', 't', 'b', PendingDamageStatus.AWAITING_REACTION),
+    ]);
+    expect(plain(card(el).querySelector('.dmg__why')?.textContent)).toContain(
+      'Espere a reação da Brisa.',
+    );
+  });
+});
+
+describe('CombatView, the master and a damage whose attacker left the fight', () => {
+  const left = damage('p1', 'gone', 'g', PendingDamageStatus.AWAITING_ROLL);
+  const bar = (el: HTMLElement) => plain(el.querySelector('app-combat-bar')?.textContent);
+
+  it('says on whom it waits for the roll, and offers it', async () => {
+    const { el } = await mount(fight('h'), [left]);
+    expect(bar(el)).toContain('Falta rolar o dano em Goblin 1');
+    expect(cards(offturn(el)!)).toEqual(['Dano em Goblin 1']);
+    expect(plain(offturn(el)!.querySelector('.dmg__title')?.textContent)).toBe('Dano em Goblin 1');
+    expect(button(offturn(el)!, 'Rolar dano')).toBeDefined();
+  });
+
+  it('says on whom each amount waits', async () => {
+    const { el } = await mount(fight('h'), [
+      damage('p1', 'gone', 't'),
+      damage('p2', 'gone', 'b'),
+      damage('p3', 'gone', 't'),
+    ]);
+    expect(bar(el)).toContain('Falta aplicar 10 de dano em Toren');
   });
 });
 

@@ -251,10 +251,10 @@ func (f *damageFlow) findParties(ctx context.Context) error {
 	f.cs = cs
 	v := f.c.viewer(f.m, cs) // the fog: an NPC the player does not see is not found
 	f.out.v = v
-	if f.attacker, err = findCombatant(cs, conv.OrZero(f.p.AttackerID), v); err != nil {
+	if f.attacker, err = attackerOf(ctx, f.c, cs, f.p); err != nil {
 		return err
 	}
-	if err := v.mayAct(f.attacker); err != nil {
+	if err := v.mayRollFor(f.attacker); err != nil {
 		return err
 	}
 	f.target, _ = findCombatant(cs, f.p.TargetID, combatViewer{master: true})

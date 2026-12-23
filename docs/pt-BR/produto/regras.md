@@ -125,7 +125,7 @@ O mestre também pode corrigir à mão, a qualquer momento da sessão, PV, PV te
     O registro do mestre diz o motivo ("Resistência a perfurante de ataque não mágico nem prateado"). O jogador vê só o dano.
   - Num personagem de jogador, o dano rolado **espera o mestre**, que o aplica ("Aplicar 5 de dano") ou o descarta ("Não aplicar"). O mestre pode aplicar um valor diferente (uma resistência que o app não aplica). O registro guarda os dois números para o mestre, e o jogador vê só o que sofreu.
     O mestre rola, aplica ou descarta esse dano na vez de quem for, também o que ficou de um ataque de oportunidade, de uma ação lendária ou de uma ação preparada.
-    O dano de um personagem de jogador que ainda falta rolar, em qualquer alvo, o mestre também pode rolar quando não é a vez desse personagem; o jogador ainda pode rolar primeiro.
+    O dano de um personagem de jogador que ainda falta rolar, em qualquer alvo, o mestre também pode rolar, seja de quem for a vez; o jogador ainda pode rolar primeiro.
   - O que a própria ficha do personagem protege é aplicado ao dano rolado como passos que o mestre lê, antes de o mestre aplicá-lo: uma raça, um talento ou uma característica da mesa com resistência, imunidade ou vulnerabilidade a tipos de dano (ou, "de ataques não mágicos", a contundente, perfurante e cortante), e a fúria do bárbaro. A imunidade leva a 0, depois a resistência divide por dois (arredondando para baixo), depois a vulnerabilidade dobra; a mesma proteção de duas fontes conta uma vez só. Um ataque de uma ficha ou de um bloco de estatísticas que não é marcado como mágico conta como não mágico.
   - Um item mágico da ficha dá as resistências e imunidades dele, depois de sintonizado quando o item pede sintonia. Um item listado conta como em uso. O passo que diz o nome do item é lido pelo mestre e pelo dono do alvo.
   - Uma ficha imune a uma condição não recebe nenhum dos efeitos que a dão (de uma magia, de um adicional, de uma armadilha, uma agarrada ou um empurrão que derruba); a mudança das condições feita pelo próprio mestre não é bloqueada.
@@ -767,6 +767,8 @@ O cartão do mestre diz "Teste de Constituição, 22 de dano, CD 11", com o dano
 Conjurar uma segunda magia de concentração encerra a primeira, e o registro diz qual terminou.
 Uma magia preparada mantém a concentração até ser liberada ou perdida (RN-31): preparar uma magia encerra outra concentração, e o fim da concentração faz perder a magia.
 Uma magia, ou o mestre, que encerra a concentração de uma magia de invocação (Conjurar Animais) dispensa as criaturas daquela conjuração.
+O acerto que uma delas já fez mantém o dano: as mesmas pessoas o rolam, aplicam ou descartam depois que a criatura saiu, seja de quem for a vez.
+Ninguém é perguntado se reage a um dano cuja criatura saiu.
 O "desfazer" do mestre devolve a concentração e as mesmas criaturas.
 Uma magia que força um teste de resistência mais tarde (Esfera Flamejante, Nevasca, Terremoto) rola os testes e o dano quando é conjurada; o mestre chama os testes seguintes. Espíritos Guardiões, Raio Lunar, Névoa Mortal, Teia, Área Escorregadia, Constrição, Névoa Fétida, Crescer Espinhos e Muralha de Fogo são a exceção: o app mantém a área delas e chama os testes seguintes sozinho (RN-37).
 O Toque Vampírico ataca uma criatura ao alcance quando é conjurado, e cura quem conjura em metade do dano causado.

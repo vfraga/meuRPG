@@ -451,6 +451,10 @@ func (s *Service) discardDamageOf(ctx context.Context, c *combatTx, cs, leaving 
 	if err != nil {
 		return fmt.Errorf("list the pending damage: %w", err)
 	}
+	attackers, err := withAttackers(ctx, c.q, c.enc.ID, cs, open...)
+	if err != nil {
+		return err
+	}
 	named := func(id string) bool {
 		return slices.ContainsFunc(leaving, func(o playdb.Combatant) bool { return o.ID == id })
 	}
@@ -461,7 +465,7 @@ func (s *Service) discardDamageOf(ctx context.Context, c *combatTx, cs, leaving 
 		if _, err := c.q.SetPendingDamageStatus(ctx, playdb.SetPendingDamageStatusParams{ID: p.ID, Status: pendingDiscarded, ResolvedAt: &c.now}); err != nil {
 			return fmt.Errorf("discard the pending damage: %w", err)
 		}
-		attacker, _ := findCombatant(cs, conv.OrZero(p.AttackerID), combatViewer{master: true})
+		attacker, _ := combatantByID(attackers, conv.OrZero(p.AttackerID))
 		target, _ := findCombatant(cs, p.TargetID, combatViewer{master: true})
 		if err := insertEvent(ctx, c, eventDamageDiscarded, &c.actorUserID, nil, actionEvent{
 			Round: c.enc.Round, Secret: secretOf(attacker, target), Actor: attacker.ID, Target: p.TargetID, Pending: p.ID, Key: p.AttackKey,

@@ -211,6 +211,11 @@ export class NpcCard {
   protected readonly own = computed(() => ownDamages(this.options(), this.subject().id));
   /** Those that wait: the applied one a take-out could undo holds nothing back. */
   protected readonly pendings = computed(() => this.own().waiting);
+  /** What heads the card of one who is not an NPC: "Cura" when all that waits is healing. */
+  protected readonly owedWord = computed(() => {
+    const waiting = this.pendings();
+    return waiting.length > 0 && waiting.every((p) => p.healing) ? 'Cura' : 'Dano';
+  });
   /** The NPC's spells whose area is placed on the map (none without a map): each one a "Conjurar" for the master's picker. */
   protected readonly areaSpells = computed(() => areaSpellsOf(this.options(), this.theatre()));
   /** A hit whose damage is still to roll or to apply holds the attacker's next attack: the server refuses it too. */
