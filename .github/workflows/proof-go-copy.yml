@@ -45,6 +45,8 @@ jobs:
       - uses: ./.github/actions/test-database
       - if: matrix.road == 'copy'
         uses: ./.github/actions/go-test-template
+      - if: matrix.road == 'copy'
+        run: test -f "$RUNNER_TEMP/go-db-template-seconds"
       - name: go test (characters group)
         working-directory: backend
         env:
@@ -69,6 +71,7 @@ jobs:
       - uses: ./.github/actions/go-modules
       - uses: ./.github/actions/test-database
       - uses: ./.github/actions/go-test-template
+      - run: test -f "$RUNNER_TEMP/go-db-template-seconds"
       - name: Dump the template from the copy, then build one from nothing and dump it
         run: |
           set -euo pipefail
