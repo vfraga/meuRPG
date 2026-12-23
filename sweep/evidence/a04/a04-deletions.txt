@@ -1,0 +1,10 @@
+=== deletions
+stairs {"id":"a3fb19b5-6371-43b4-812d-d2c5467ff765","mapId":"66a08c7b-a7fd-4ced-b519-af1bc1258e3b","kind":"MAP_POINT_KIND_SUBMAP","name":"Escada","xBp":3000,"yBp":3000,"targetMap":{"id":"08c70289-552c-4357-b060-73b8c4f0a9ac","name":"Porao"},"createdAt":"2026-12-23T02:31:33.133654Z","updatedAt":"2026-12-23T
+delete image REFUSED failed_precondition: a map uses this image; change the map's image first meurpg.maps.v1.ImageInUse
+delete linked map ok {}
+stairs after [["Emboscada",null],["Escada",null]]
+delete point in fight ok {}
+delete current map in fight REFUSED failed_precondition: a combat is running on this map: it cannot be changed or deleted MAP_BLOCKED_REASON_COMBAT_RUNNING
+grid in fight REFUSED failed_precondition: a combat is running on this map: it cannot be changed or deleted MAP_BLOCKED_REASON_COMBAT_RUNNING
+wall on a creature REFUSED invalid_argument: squares must have 1 to 400 squares 
+open fight after ["Ilmar 32","Nerissa 38","Salvia 31","Goblin 1 7","Goblin 2 7"]

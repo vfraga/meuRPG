@@ -1,0 +1,11 @@
+=== npc
+guard ok {"character":{"id":"f9757d59-9f93-4521-8d5a-9410035b87db","campaignId":"591c9e43-554a-4896-893d-99458404545e","kind":"CHARACTER_KIND_MINION","state":"CHARACTER_STATE_DRAFT","name":"Guarda Rui","sheet":{"basic":{"hitPointsMax":11,"armorClass":16,"speedFt":30,"attackBonus":3,"damage":"1d6+1","description":"Guarda de confiança."}},"story":{},"revision":1,"createdAt":"2026-12-23T02:30:55.523785Z","updatedAt":"2026-12-23T02:30:55.523785Z","canEdit":true,"canEditStory":true,"canAccessMasterNotes":true}}
+story ok {"character":{"id":"c0c11e1e-cfa9-4254-b653-f182b6869ff9","campaignId":"591c9e43-554a-4896-893d-99458404545e","kind":"CHARACTER_KIND_STORY","state":"CHARACTER_STATE_DRAFT","name":"Dona Celeste","sheet
+notes ok {"notes":"SEGREDO-DA-CELESTE","updatedAt":"2026-12-23T02:30:55.543422Z"}
+P1 lists guard/story: false false false
+P1 opens REFUSED not_found: character not found 
+guard side COMBATANT_SIDE_ENEMY COMBATANT_SIDE_ENEMY
+side ok {"encounter":{"id":"af0968d8-eea7-41ae-9aa0-77d7887f8d39","n
+P1 sees ["Ilmar ","Goblin ","Nerissa ","Salvia "]
+eval ok {"evaluation":{"party":[{"characterId":"9fe40e6e-e595-49f0-b631-5359a0ed909f","name":"Ilmar","level":5},{"characterId":"f4b835bf-84b5-460f-97db-daac8c46f356","name":"Nerissa","level":5},{"characterId":"1ccf5452-77f9-42d2-8f06-0a44ee973764","name":"Salvia","level":4},{"characterId":"f9757d59-9f93-4521-8d5a-9410035b87db","name":"Guarda Rui","level":2,"npc":true}],"budget":{"low":1350,"moderate":2025,"high":2900},"lines":[{"creature":{"key":"monster:goblin","name":"Goblin","namePt":"Goblin","size":"Small","sizePt":"Pequeno","type":"humanoid","typePt":"humanoide","subtype":"goblinoid","challengeRating":"1/4","xp":50,"armorClass":15,"hitPoints":7},"count":6,"subtotalXp":300}],"totalXp":300,"creatureCount":6,"band":"ENCOUNTER_BAND_LOW","maxCr":"5","lowestLevel":2}}
+delete NPC in a fight REFUSED undefined: undefined  REFUSED undefined: undefined 

@@ -1,0 +1,4 @@
+surface {"x":149.59375,"y":469.984375,"width":670.796875,"height":670.796875}
+just after Salvando
+walls kept {"gridColumns":20,"gridRows":20,"layersRevision":1,"wall":"AAAAAAAAAMAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}
+BTN Sair | edit Renomear | delete Apagar mapa | Revelar aos jogadores | Trocar imagem | auto_awesome Gerar imagem com IA | landscape Terreno difícil | waves Superfície | brick Parede | fence Cobertura | lightbulb Luz | block Não dá para passar | door_front Porta | ink_eraser Apagar | Reduzir | Ampliar | Ajustar à tela | straighten Calibrar o quadrado | grid_on Mudar a grade

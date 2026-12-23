@@ -1,0 +1,5 @@
+NEW http://localhost:8080/campaigns/89bf3f09-30c2-4a9e-8be4-69b5c6553ed5/npcs/new/story Pular para o conteúdo ¦ MeuRPG ¦ Ao vivo ¦ menu ¦ Criar NPC ¦ NPC de história: ficha curta, só com o que se usa na mesa. Só você vê os NPCs da campanha. ¦ Retrato ¦ ON ¦ Sem retrato: aparecem as iniciais. ¦ image ¦ Escolher retrato ¦ Nome do personagem ¦ Pontos de vida (máximo) ¦ Classe de Armadura ¦ Deslocamento (m) ¦ Na ficha: 9 m ¦ Tamanho ¦ Médio ¦ Decide quem passa por quem no mapa ¦ Iniciativa ¦ Somado ao d20. Aceita 2, +2 ou −1 ¦ Ataques ¦ Até 3. O app usa estes números quando o mestre rola o ataque do NPC. ¦ 0 de 3 ataques ¦ add ¦ Adicionar ataque ¦ info ¦ É ficção: não escreva dados reais de pessoas. ¦ Descrição ¦ Criar NPC ¦ Cancelar ¦ Cancelar volta para a campanha sem criar. ¦ © 2026 MeuRPG ¦ Termos de uso ¦ Privacidade ¦ Créditos
+Nome do personagem | Iniciativa | Descrição // menu | image
+Escolher retrato | add
+Adicionar ataque | Criar NPC
+after reload the name is: 

@@ -1,0 +1,11 @@
+=== creature
+make ok {"entry":{"key":"creature:goblin-de-brasa@mesa","kind":"TABLE_CONTENT_KIND_CREATURE","namePt":"Goblin de Brasa","revision":1,"createdAt":"2026-12-23T02:30:36.865749Z","updatedAt":"2026-12-23T02:30:36.865749Z","tableCreature":{"namePt":"Goblin de Brasa","baseKey":"monster:goblin","hitPoints":20,"damageBonus":3}},"tableRevision":1}
+from REFUSED invalid_argument: kind must be MINION or STORY meurpg.characters.v1.InvalidField
+goblin REFUSED undefined: undefined 
+urso REFUSED undefined: undefined 
+bear REFUSED undefined: undefined 
+dragão REFUSED undefined: undefined 
+dragao REFUSED undefined: undefined 
+brasa REFUSED undefined: undefined 
+["Ilmar 32","Nerissa 38","Salvia 31","Goblin de Brasa 20"]
+{"attack":{"key":"basic:0","name":"Cimitarra","namePt":"Cimitarra","attackBonus":4,"damage":"1d6+5","damageTypePt":"cortante","kind":"ATTACK_KIND_WEAPON","damageDice":{"count":1,"sides":6,"bonus":5},"damageTypeKey":"damage-type:slashing","melee":true},"reason":{"code":"DISABLED_REASON_CODE_NOT_YOUR_TURN"}}

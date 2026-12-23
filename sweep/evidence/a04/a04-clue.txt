@@ -1,0 +1,9 @@
+=== clue
+clue {"clue":{"id":"5136f636-fdd2-4447-9313-9c0867cdc1cb","text":"A chave é de prata."},"clues":[{"id":"5136f636-fdd2-4447-9313-9c0867cdc1cb","text":"A chave é de prata."}]}
+reveal twice ["ok {\"clue\":{\"id\":\"5136f636-fdd2-4447-9313-9c0867cdc1cb\",\"text\":\"A chave é de prata.\",\"revealedTo\":[{\"characterId\":\"e104c9f4-7571-4bc0-9614-5c5079fb385b\",\"characterName\":\"Ilmar\",\"revealedAt\":\"2026-12-23T0","ok {\"clue\":{\"id\":\"5136f636-fdd2-4447-9313-9c0867cdc1cb\",\"text\":\"A chave é de prata.\",\"revealedTo\":[{\"characterId\":\"e104c9f4-7571-4bc0-9614-5c5079fb385b\",\"characterName\":\"Ilmar\",\"revealedAt\":\"2026-12-23T0"]
+P1 notes ok {"notes":[{"id":"5eddb809-5238-45ab-8b27-37d605e6360f","kind":"NOTE_KIND_CLUE","text":"A chave é de prata.","createdAt":"2026-12-23T02:31:31.942980Z","updatedAt":"2026-12-23T02:31:31.942980Z"}],"maxNotes":300}
+P1 reads hook/clue on the map false false
+P2 notes ok {"maxNotes":300}
+P2 reads hook/clue on the map false false
+show point ok {"point":{"id":"f0c66c9f-fca2-4004-925c-64d521bbc625","mapId
+P1 now: description/hook true false

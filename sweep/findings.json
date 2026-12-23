@@ -110,5 +110,96 @@
   "evidence": "sweep/evidence/a13/artificer.txt",
   "by_hand": "For a save against a player's damage the master changes the damage before applying it (2 taps); for a condition the master takes it off the card.",
   "sure": "yes"
+ },
+ {
+  "id": "s5-A04-1",
+  "area": "A04",
+  "situation": 1,
+  "title": "A half-filled NPC form or a player's whole new character sheet is gone after a reload or a tap on a link, with no question asked.",
+  "kind": "stuck",
+  "often": "now and then",
+  "steps": [
+   "The master opens \"Criar NPC\" and types a name; a player opens \"Criar personagem\" on a phone and starts filling it.",
+   "Reload the page; or tap \"MeuRPG\", the browser's back or \"Cancelar\"."
+  ],
+  "got": "The page leaves at once and the fields are empty when it opens again. No warning and no draft.",
+  "should": "Nothing typed is lost without a question, as in the campaign document and the map's grid, which do ask.",
+  "source": "where neither the rules nor the stories speak: nothing is lost.",
+  "evidence": "sweep/evidence/a04/screen-leave.txt, sweep/evidence/a04/screen-leave2.txt",
+  "by_hand": "none: it is typed again.",
+  "sure": "yes"
+ },
+ {
+  "id": "s5-A04-2",
+  "area": "A04",
+  "situation": 22,
+  "title": "An NPC the master created can never be deleted or put away: every guard and test NPC stays in the list and in the \"Iniciar combate\" dialog.",
+  "kind": "missing",
+  "often": "each session",
+  "steps": [
+   "Create an NPC (\"Dona Celeste\", \"Guarda Rui\").",
+   "Open its sheet and the \"Preparação\" tab and look for delete or archive.",
+   "Try to mark it dead."
+  ],
+  "got": "The sheet offers only \"Editar ficha\", \"Editar história\" and \"Salvar notas\". There is no call that removes it; marking it dead is refused (\"only player characters die\").",
+  "should": "The master can take an NPC out of the lists.",
+  "source": "how a table plays: a campaign gathers dozens of them. No decision was found that they stay for ever.",
+  "evidence": "sweep/evidence/a04/screen-prep.txt, sweep/evidence/a04/a04-guard.txt",
+  "by_hand": "none; the master can only rename it.",
+  "sure": "yes"
+ },
+ {
+  "id": "s5-A04-3",
+  "area": "A04",
+  "situation": 1,
+  "title": "The campaign's \"Preparação\" tab says \"1 NPCs\".",
+  "kind": "confusing",
+  "often": "rare",
+  "steps": [
+   "Create one NPC.",
+   "Open \"Preparação\"."
+  ],
+  "got": "\"1 NPCs\"",
+  "should": "\"1 NPC\"",
+  "source": "Portuguese; the panels beside it count right (\"1 personagem\").",
+  "evidence": "sweep/evidence/a04/screen-prep.txt",
+  "by_hand": "none",
+  "sure": "yes"
+ },
+ {
+  "id": "s5-A04-4",
+  "area": "A04",
+  "situation": 5,
+  "title": "The encounter's difficulty always counts every player character; the master cannot take out the two who will not come tonight.",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "Open \"Encontros\": the group lists every living character.",
+   "Look for a way to take one out."
+  ],
+  "got": "The group can only gain NPCs (\"Pôr um NPC no grupo\"). The budget and the band stay those of the whole party. The start dialog does let the master untick who is absent.",
+  "should": "The band is the one of who plays.",
+  "source": "how a table plays. stories.md MR-043 says who is in the group and nothing of absent players.",
+  "evidence": "sweep/evidence/a04/screen-build.txt, sweep/evidence/a04/screen-begin.txt",
+  "by_hand": "The master compares the XP with a budget computed on paper.",
+  "sure": "yes"
+ },
+ {
+  "id": "s5-A04-5",
+  "area": "A04",
+  "situation": 25,
+  "title": "A guard who fights for the party enters the combat as an enemy that the players cannot see.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "Create \"Guarda Rui\" and include him in the combat.",
+   "Read what the players see."
+  ],
+  "got": "He starts on the enemies' side and hidden; making him an ally does not show him. The players see him only after the master also shows him.",
+  "should": "The master can say it once, when he enters.",
+  "source": "rules.md: \"An NPC's token is born hidden\"; stories say an NPC the master marks \"Aliado\" is of the party. Nothing asks for it at the start.",
+  "evidence": "sweep/evidence/a04/a04-guard.txt, sweep/evidence/a04/screen-begin.txt",
+  "by_hand": "In the start dialog turn off \"Escondido\" for him (1 tap); in the combat mark him \"Aliado\" (about 3 taps), in every combat.",
+  "sure": "yes for the behaviour; the taps of \"Aliado\" were not counted on the screen"
  }
 ]

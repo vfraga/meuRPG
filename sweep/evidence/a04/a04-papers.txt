@@ -1,0 +1,16 @@
+=== papers
+doc ok {"document":{"campaignId":"6be86feb-c1ad-4b34-9c0f-83f898d69056"}}
+two saves ["REFUSED aborted: the campaign document changed since it was read; reload it ","ok {\"document\":{\"campaignId\":\"6be86feb-c1ad-4b34-9c0f-83f898d69056\",\"body\":\"# Carta B\",\"revision\":1,\"updatedAt\":\"2026-12-23T02:31:31.124714Z\"}}"]
+P1 doc REFUSED permission_denied: only the campaign's master can do this 
+letter ok {"shownImage":{"id":"70c86e24-ba1f-4311-a2ca-87791285fe7b","name":"Carta","width":1000,"height":1000,"url":"/images/70c86e24-ba1f-4311-a2ca-87791285fe7b","thumbnailUrl":"/images/70c86e24-ba1f-4311-a2ca-87791285fe7b/thumb","audience":{"kind":"IMAGE_AUDIENCE_KIND_CHOSEN_PLAYERS","userIds":["a66c4e67-fd8a-4465-affa-44517d25d44f"]}},"keep":true}
+P1 shown {"id":"70c86e24-ba1f-4311-a2ca-87791285fe7b","name":"Carta","width":1000,"height":1000,"url":"/images/70c86e24-ba1f-4311-a2ca-87791285fe7b","thumbnailUrl":"/images/70c86e24-ba1f-4311-a2ca-87791285fe7b
+   fetches the picture 200
+P2 shown "none"
+   fetches the picture 404
+P3 shown "none"
+   fetches the picture 404
+left ok {}
+stop ok {}
+M left {"images":[{"id":"70c86e24-ba1f-4311-a2ca-87791285fe7b","name":"Carta","width":1000,"height":1000,"url":"/images/70c86e24-ba1f-4311-a2ca-87791285fe7b","thumbnailUrl":"/images/70c86e24-ba1f-4311-a2ca-87791285fe7b/thumb","audience":{"kind":"IMAGE_AUDIENCE_KIND_CHOSEN_PLAYERS","userIds":["a66c4e67-fd8a-4465-affa-44517d25d44f"]}}]}
+take back ok {}
+P1 left after ok {}

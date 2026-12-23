@@ -1,0 +1,12 @@
+=== images
+texto.png 21 400 {"code":"invalid_argument","reason":"UNSUPPORTED_TYPE","message":"only JPEG, PNG and WebP images are accepted"}
+
+foto.heic 12 400 {"code":"invalid_argument","reason":"UNSUPPORTED_TYPE","message":"only JPEG, PNG and WebP images are accepted"}
+
+enorme.png 11535251 413 {"code":"invalid_argument","reason":"TOO_LARGE","message":"the image is larger than 10 MiB"}
+
+larga.png 258639 400 {"code":"invalid_argument","reason":"DIMENSIONS","message":"the image has too many pixels"}
+
+foto.png 42263 201 {"id":"8895d8ef-23c3-45a0-bc93-fbfe9066a8d6", "campaignId":"a7b7bad2-765c-468e-b363-145243e69041", "name":"Foto", "contentType":"image/png", "width":4000, "height":3000, "byteSize":258535, "createdAt":"2026-12-23T02:31:3
+player uploads 403 {"code":"permission_denied","message":"only the campaign's master can do this"}
+

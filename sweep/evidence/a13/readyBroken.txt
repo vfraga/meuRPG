@@ -1,0 +1,26 @@
+=== readyBroken
+  ready {"kind":"READIED_KIND_SPELL","spellKey":"spell:magic-missile","slotLevel":1} true 
+  end turn by P1 true 
+  Goblin attacks P1 d20=19 (Cimitarra) true 
+   answer M false true 
+  pending 1 [{"id":"58f83a5c-28a6-4a0a-becf-321e33931d88","attackerId":"0fd006cb-1ac1-49eb-8e8d-2149a9029187","targetId":"06b872dd-1c38-4be8-98fd-5033de5be804","attackKey":"basic:0","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","diceCount":1,"diceSides":6,"bonus":2,"dama
+  roll damage true 
+  apply true 
+  save typed 1 true 
+   M wait: -  win: [] 
+        REACTION_WINDOW | Ilmar
+        READIED_LOST | Ilmar
+        CONDITIONS_CHANGED | endconc readied
+   P1 wait: -  win: [] 
+        REACTION_WINDOW | Ilmar
+        READIED_LOST | Ilmar
+        ATTACK | Goblin>Ilmar | Cimitarra | HIT | dmg {"status":"PENDING_DAMAGE_STATUS_APPLIED","amount":4,"damageTypeKey":"damage-type:slashing","damageTypePt":"cortante"}
+   P2 wait: -  win: [] 
+        READIED_LOST | Ilmar
+        ATTACK | Goblin>Ilmar | Cimitarra | HIT | dmg {"status":"PENDING_DAMAGE_STATUS_APPLIED","amount":4,"damageTypeKey":"damage-type:slashing","damageTypePt":"cortante"}
+        ACTION_READIED | Ilmar
+   P3 wait: -  win: [] 
+        READIED_LOST | Ilmar
+        ATTACK | Goblin>Ilmar | Cimitarra | HIT | dmg {"status":"PENDING_DAMAGE_STATUS_APPLIED","amount":4,"damageTypeKey":"damage-type:slashing","damageTypePt":"cortante"}
+        ACTION_READIED | Ilmar
+Ilmar:28/32 A  Nerissa:38/38  Salvia:31/31  Goblin:7/7 A {"hp":28,"slots":"1:1/4 2:0/3 3:0/2"}

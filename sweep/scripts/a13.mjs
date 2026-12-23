@@ -72,6 +72,7 @@ Object.assign(scenes, {
   async halo() { const t = await start('halo', { P1: L.CAST.mago(), P2: L.CAST.bruxo(), content: HALO }, { monsters: [G()], grid: true, mode: 'ENCOUNTER_MODE_GRID' }); },
 });
 Object.assign(scenes, { async secondDie() { const t = await start('segundo dado', { P1: L.CAST.barda(), P2: L.CAST.pequeno() }, { monsters: [G(1, 'ogre', 'Ogro')] }); await L.turnTo(t, t.ch.P1); await inspire(t, 'P2'); await end(t, 'P1'); await L.turnTo(t, 'Ogro'); await L.turnTo(t, t.ch.P1); await inspire(t, 'P2'); await inspire(t, 'P1'); await look(t, undefined, 2); } });
+Object.assign(scenes, { async readyBroken() { const t = await start('preparada e quebrada', undefined, { monsters: [G()] }); await L.turnTo(t, t.ch.P1); await ready(t, 'P1', { kind: 'READIED_KIND_SPELL', spellKey: 'spell:magic-missile', slotLevel: 1 }); await end(t, 'P1'); await L.turnTo(t, 'Goblin'); await atk(t, 'M', 'Goblin', 'P1', 19); await answer(t, 'M', false); await dmg(t); await applyAll(t); let e = await enc(t, 'P1'); const x = (e.reactionWindows ?? []).find((w) => /CONCENTRATION/.test(w.kind)); const r = await t.P1.raw('Combat/ResolveConcentrationSave', { campaignId: t.cid, encounterId: e.id, windowId: x?.id, combatantId: mine(e, t, 'P1').id, idempotencyKey: key(), d20Face: 1, d20Faces: [1] }); out('  save typed 1', r.ok, r.err ?? ''); await look(t, undefined, 3); out(await vit(t), await slots(t, 'P1')); } });
 const scenes0 = {
   async shield() {
     const t = await L.table('A13 escudo'); let e = await L.fight(t, { monsters: [G()] }); t.eid = e.id;

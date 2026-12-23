@@ -1,0 +1,7 @@
+Pular para o conteúdo ¦ MeuRPG ¦ Início ¦ Minhas campanhas ¦ Ao vivo ¦ account_circle ¦ Minha conta ¦ Sair ¦ arrow_back ¦ Voltar para a campanha ¦ Encontros ¦ A04 tela encontro ¦ O grupo e o orçamento ¦ add ¦ Pôr um NPC no grupo ¦ I ¦ Ilmar ¦ nível 5 ¦ N ¦ Nerissa ¦ nível 5 ¦ S ¦ Salvia ¦ nível 4 ¦ 1.250 ¦ 1.875 ¦ 2.700 ¦ 0 XP ¦ Baixa ¦ Moderada ¦ Alta ¦ Acima de alta ¦ Baixa · 0 de 1.250 XP ¦ Guia de dificuldade do SRD 5.2.1 (regras de 2024) · Créditos ¦ Com os monstros de 2014, o encontro tende a ficar um pouco mais fácil. ¦ A criatura mais forte pode ter ND 7: o menor nível do grupo (4) mais 3. ¦ Criaturas do encontro ¦ 0 criaturas ¦ Nenhuma criatura ainda. Procure uma no Bestiário abaixo, ou use “Gerar encontro”. ¦ Adicionar criatura ¦ search ¦ Total ¦ 0 XP ¦ Gerar encontro ¦ Diga a dificuldade e, se quiser, o tipo de criatura. O app monta um líder e um grupo dentro do orçamento. ¦ shuffle ¦ Gerar encontro ¦ Guardar ¦ O encontro fica num ponto de batalha de um mapa, e só você o vê. ¦ flag ¦ Guardar no ponto de batalha ¦ Ponha pelo menos uma criatura. ¦ © 2026 MeuRPG ¦ Termos de uso ¦ Privacidade ¦ Créditos
+BUTTONS [
+  'Sair',
+  'add\nPôr um NPC no grupo',
+  'shuffle\nGerar encontro',
+  'flag\nGuardar no ponto de batalha'
+]

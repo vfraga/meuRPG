@@ -1,0 +1,7 @@
+=== guard
+M reads him {"id":"aa80a4a9-5848-4fdf-87c2-4cf9077e5c21","label":"Guarda Rui","kind":"COMBATANT_KIND_NPC","characterId":"12b6a3d1-ef82-408f-aa5e-1fc3fd1609a9","hidden":true,"initiative":16,"initiativeBonus":0,"initiativeFace":16,"speedFt":30,"movementLeftFt":30,"state":"COMBATANT_STATE_UNHURT","hitPointsCurrent":11,"hitPointsMax":11,"hitPointsTemporary":0,"armorClass":16,"side":"COMBATANT_SIDE_ENEMY","size":"CREATURE_SIZE_MEDIUM","speedDft":300,"movementLeftDft":300,"coverMark":"COVER_DEGREE_NONE"}
+P1 ["Ilmar ","Nerissa ","Salvia ","Goblin "]
+P1 after side ["Ilmar ","Nerissa ","Salvia ","Goblin "]
+show ok {"encounter":{"id":"fcae9ab7-bec0-4ad8-a
+P1 after show ["Ilmar ","Nerissa ","Salvia ","Guarda Rui ","Goblin "]
+dead REFUSED invalid_argument: character_id is an NPC: only player characters die meurpg.characters.v1.InvalidField

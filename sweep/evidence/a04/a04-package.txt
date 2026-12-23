@@ -1,0 +1,5 @@
+=== package
+export in a fight ok {"export":{"id":"914faa23ef902308a2515f245817f344","state":"CAMPAIGN_EXPORT_STATE_RUNNING","createdAt":"2026-12-23T02:31:32.913284Z"}}
+{"id":"914faa23ef902308a2515f245817f344","state":"CAMPAIGN_EXPORT_STATE_DONE","percent":100,"fileName":"A04_pacote.meurpg.zip","byteSize":"23108","entryCount":8,"createdAt":"2026-12-23T02:31:32.913284Z","finishedAt":"2026-12-23T02:31:32.966210Z","expiresAt":"2026-12-24T02:31:32.966210Z","downloadPath":"/downloads/campaign-exports/(cut)"}
+download 200 23108
+player downloads 404

@@ -1,0 +1,4 @@
+[[null,"e46e1c1d-9bb4-4c3d-9ceb-5334e244b53d","ROLE_MASTER"],[null,"a66c4e67-fd8a-4465-affa-44517d25d44f","ROLE_PLAYER"],[null,"72ca8a4d-ae28-4a78-97ca-1ba0a55d2adc","ROLE_PLAYER"],[null,"b3588469-b030-4772-80d6-a96e2ec00588","ROLE_PLAYER"]]
+true 
+phone Carta ¦ fullscreen ¦ Ver em tela cheia  | other false
+after hiding false
