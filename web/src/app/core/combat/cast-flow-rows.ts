@@ -86,6 +86,12 @@ export function castRows(
   );
 }
 
+/** When what a pool spell put on a creature ends, said after who got it (SRD 5.1, Sleep and Color Spray). */
+const ENDS: Readonly<Record<string, string>> = {
+  'spell:sleep': ' por 1 minuto ou até sofrer dano',
+  'spell:color-spray': ' até o fim do próximo turno de quem conjurou',
+};
+
 /** What a spell that reads hit points did, as one live sentence for the whole
  * cast, in the past: "O Goblin 1 adormeceu. Sem efeito no Capitão Goblin."
  * A player's character has no article ("Brisa ficou estável"). Empty for any
@@ -115,7 +121,8 @@ export function effectSentence(
       t.effect.gain,
     );
     const who = isNpc(t.combatantId) ? `${article(label)} ${label}` : label;
-    const sentence = `${who} ${w.past.charAt(0).toLowerCase()}${w.past.slice(1)}.`;
+    const past = `${w.past.charAt(0).toLowerCase()}${w.past.slice(1)}`;
+    const sentence = `${who} ${past}${ENDS[cast.spellKey] ?? ''}.`;
     parts.push(`${sentence.charAt(0).toUpperCase()}${sentence.slice(1)}`);
   }
   return parts.join(' ');

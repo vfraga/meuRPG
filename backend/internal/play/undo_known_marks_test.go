@@ -22,7 +22,7 @@ var leftByDefeatingAGrappler = slices.Concat(
 	deltaOf("-", "caio master", "combat.combatants[0].", `speedsNow={}`),
 	deltaOf("+", "db", "combatants[#].", `conditions=[]`),
 	deltaOf("-", "ana bia caio master", "combat.combatants[0].", `conditionNamesPt[0]=Agarrado | conditions[0]=condition:grappled`),
-	deltaOf("-", "db", "", `combat_holds[.encounter_id=#,.escape_dc=14,.grappled_id=#,.grappler_id=#]={}`),
+	deltaOf("-", "db", "", `combat_holds[.encounter_id=#,.escape_dc=14,.grappled_id=#,.grappler_id=#,.taken_ft=0]={}`),
 	deltaOf("-", "db", "combatants[#].", `conditions[0]=condition:grappled`),
 )
 

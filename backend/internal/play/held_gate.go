@@ -250,6 +250,9 @@ type heldReply struct {
 	as *authz.Membership
 	// caller is who answered, when it is not the roller: the member the response is rendered for. Set with as.
 	caller *authz.Membership
+	// maker is who made the request of a path that runs as the answerer all the same (a weapon attack): its rules are
+	// judged as theirs (combatViewer.mayGoPast). Nil when the answerer made it.
+	maker *authz.Membership
 }
 
 type heldReplyKey struct{}
@@ -468,7 +471,11 @@ func (s *Service) gateOpen(ctx context.Context, ae answering, stores heldStores)
 // the question.
 func (s *Service) gateInsert(ctx context.Context, ae answering, stores heldStores, roll d20Roll, luckyAt *int32) (gateResult, error) {
 	def := heldRegistry[ae.spec.Kind]
-	body, err := def.pinned(ae.spec.Request, roll.Faces)
+	req := ae.spec.Request
+	if ae.c != nil { // the rules of the change alone: a confirmation that nothing needed is not kept for the answer
+		req = ae.c.warn.Keep(req)
+	}
+	body, err := def.pinned(req, roll.Faces)
 	if err != nil {
 		return gateResult{}, fmt.Errorf("keep the request: %w", err)
 	}

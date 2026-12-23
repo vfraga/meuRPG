@@ -899,6 +899,12 @@ type actionEvent struct {
 	// Reaction is what a reaction window did (PM-04), or marks the event that
 	// stands for a held action (combat_reaction_hold.go).
 	Reaction *reactionEvent `json:"reaction,omitempty"`
+	// RulesPassed are the rules the master went past in this action, and RuleBreaker the combatant that broke them (#1257).
+	RulesPassed []playv1.MasterRule `json:"rules_passed,omitempty"`
+	// RulesCoverRestricted says the total cover of RulesPassed is read only by who knows it: RulesCoverSeenBy (user IDs).
+	RulesCoverRestricted bool     `json:"rules_cover_restricted,omitempty"`
+	RulesCoverSeenBy     []string `json:"rules_cover_seen_by,omitempty"`
+	RuleBreaker          string   `json:"rule_breaker_id,omitempty"`
 }
 
 // markState is a Hunter's Mark as its row was (combatant_states, of the kind

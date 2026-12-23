@@ -1,3 +1,7 @@
+import { Code, ConnectError } from '@connectrpc/connect';
+
+import { HeldRollAsked } from '../held-rolls/held-roll-offer';
+
 /** A fresh idempotency key (a UUID). A screen makes one per action and sends
  * it again on a retry: a second call with the same key changes nothing and
  * answers with what the first one did. */
@@ -37,5 +41,42 @@ export class ActionKey {
 
   renew(): void {
     this.last = '';
+  }
+}
+
+/** The codes of a call that got no answer (a network failure reads as `Unknown`): the server may have made the change. */
+const NO_ANSWER: ReadonlySet<Code> = new Set([
+  Code.Unavailable,
+  Code.DeadlineExceeded,
+  Code.Unknown,
+  Code.Canceled,
+]);
+
+export function answerLost(err: unknown): boolean {
+  // The roll that waits for a question is the server's answer: nothing was lost.
+  return !(err instanceof HeldRollAsked) && NO_ANSWER.has(ConnectError.from(err).code);
+}
+
+/** How many unanswered requests are remembered; past it the oldest one is dropped. */
+const MAX_PENDING = 32;
+
+/** What to repeat for each request that is still waiting for its answer. */
+export class Pending<T> {
+  private readonly held = new Map<string, T>();
+
+  get(request: string): T | undefined {
+    return this.held.get(request);
+  }
+
+  set(request: string, what: T): void {
+    this.held.delete(request);
+    this.held.set(request, what);
+    if (this.held.size > MAX_PENDING) {
+      this.held.delete(this.held.keys().next().value!);
+    }
+  }
+
+  forget(request: string): void {
+    this.held.delete(request);
   }
 }

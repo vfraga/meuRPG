@@ -557,9 +557,10 @@ type MonsterSave struct {
 // the same stat block, how many times, and what it is ("melee", "ranged",
 // "ability" or "magic").
 //
-// Count is always the number the engine uses (at least 1). When the SRD's count
-// is not a number, Text keeps its words for the master: the hydra's "Number of
-// Heads" (Count 5, its five heads) and the violet fungus's "1d4" (Count 1).
+// Count is at least 1. When the SRD's count is not a number, Text keeps its
+// words for the master: the hydra's "Number of Heads" (Count 5, its five heads)
+// and the violet fungus's "1d4" (Count 1; the attacks per action are the most
+// the die gives, 4).
 type MonsterAttackCount struct {
 	Name  string `json:"name"`
 	Count int    `json:"count"`

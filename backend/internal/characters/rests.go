@@ -869,17 +869,32 @@ func (s *Service) UndoGiveSpellSlot(ctx context.Context, tx pgx.Tx, campaignID, 
 // level). link.ErrNoFreeSlot when the character has none free of that level. It returns the vitals after. It
 // implements play.RestKeeper.
 func (s *Service) SpendSpellSlot(ctx context.Context, tx pgx.Tx, campaignID, characterID string, level int) (*playv1.CharacterVitals, error) {
-	r, _, err := s.vitalsOfRow(ctx, tx, campaignID, characterID)
+	r, err := s.freeSlotRow(ctx, tx, campaignID, characterID, level)
 	if err != nil {
 		return nil, err
-	}
-	slot := slotOf(r.view, i32(level))
-	if slot == nil || slot.GetUsed() >= slot.GetTotal() {
-		return nil, link.ErrNoFreeSlot
 	}
 	after := proto.CloneOf(r.view)
 	slotOf(after, i32(level)).Used++
 	return s.saveView(ctx, tx, r, after)
+}
+
+// FreeSpellSlot is SpendSpellSlot's refusal with nothing written: play asks it before the master's warning. It
+// implements play.RestKeeper.
+func (s *Service) FreeSpellSlot(ctx context.Context, tx pgx.Tx, campaignID, characterID string, level int) error {
+	_, err := s.freeSlotRow(ctx, tx, campaignID, characterID, level)
+	return err
+}
+
+// freeSlotRow reads the character's vitals and checks it has a free slot of the level.
+func (s *Service) freeSlotRow(ctx context.Context, tx pgx.Tx, campaignID, characterID string, level int) (restRow, error) {
+	r, _, err := s.vitalsOfRow(ctx, tx, campaignID, characterID)
+	if err != nil {
+		return r, err
+	}
+	if slot := slotOf(r.view, i32(level)); slot == nil || slot.GetUsed() >= slot.GetTotal() {
+		return r, link.ErrNoFreeSlot
+	}
+	return r, nil
 }
 
 // UndoSpendSpellSlot makes the slot SpendSpellSlot expended free again. It implements play.RestKeeper.

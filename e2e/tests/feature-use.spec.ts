@@ -213,10 +213,11 @@ for (const reply of haloReplies) {
 
 /**
  * The master acts for Pensantus: the use of a rest resource says what it cost and what is left in the log ("gastou a ação bônus e 1 uso de
- * Chamados de Teste (restam 1 de 2)"); with the bonus action spent the next one is dashed with its reason, and the master may press it:
- * the sheet says why and asks "Usar mesmo assim". The options sheet heads a feature's choices with its own question.
+ * Chamados de Teste (restam 1 de 2)"); with the bonus action spent the next one stays on, marked with its reason: the sheet says why,
+ * "Usar" opens the warning, "Cancelar" writes nothing and "Fazer mesmo assim" uses it. The options sheet heads a feature's choices with
+ * its own question.
  */
-test('o mestre usa mesmo assim uma característica cuja ação bônus já foi gasta', { tag: ['@MR-014', '@RN-19'] }, async ({ browser }) => {
+test('o mestre usa uma característica com a ação bônus já gasta depois de ler o aviso, e "Cancelar" não muda nada', { tag: ['@MR-014', '@RN-19'] }, async ({ browser }) => {
   test.setTimeout(240_000);
   const master = await newSignedInContext(browser, 'Mestre Teste', {
     viewport: { width: 1280, height: 900 },
@@ -247,24 +248,34 @@ test('o mestre usa mesmo assim uma característica cuja ação bônus já foi ga
     await expect(element.getByText('Qual elemento', { exact: true })).toBeVisible();
     await element.getByRole('button', { name: 'Cancelar' }).click();
 
-    // The first bonus action: no override on an enabled row, "Usar" as always.
+    // The first bonus action: no mark on an enabled row, "Usar" as always.
     await m.getByRole('button', { name: 'Usar Chamados de Teste' }).click();
     const first = m.getByRole('dialog', { name: /Chamados de Teste/ });
-    await expect(first.getByText(/Usar mesmo assim/)).toHaveCount(0);
+    await expect(first.getByText(/O app avisa antes de usar/)).toHaveCount(0);
     await first.getByRole('button', { name: 'Usar', exact: true }).click();
     await expect(first).toHaveCount(0);
 
-    // The bonus action is spent: the row is dashed with its reason, and the master may press it.
+    // The bonus action is spent: the row has its reason, and the master may press it.
     const group = await openSpentGroup(m, 'Ação bônus');
     const spent = group.getByRole('button', {
-      name: /Usar Chamado de Teste: o mestre pode usar mesmo assim/,
+      name: /Usar Chamado de Teste: o app avisa antes de usar/,
     });
     await expect(spent).toBeEnabled();
     await spent.click();
     const over = m.getByRole('dialog', { name: /Chamado de Teste/ });
-    await expect(over.getByText(/O mestre pode usar mesmo assim\./)).toBeVisible();
+    await expect(over.getByText(/O app avisa antes de usar\./)).toBeVisible();
     await over.locator('label', { hasText: 'Goblin 1' }).click();
-    await over.getByRole('button', { name: 'Usar mesmo assim' }).click();
+    const use = over.getByRole('button', { name: 'Usar no Goblin 1' });
+    const before = (await getEncounterRPC(m, campaignId)).revision;
+    await use.click();
+    const warning = m.getByRole('alertdialog', { name: 'Isso quebra uma regra' });
+    await expect(warning).toContainText('A ação bônus deste turno já foi usada');
+    await warning.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(warning).toHaveCount(0);
+    await expect(use).toBeEnabled();
+    expect((await getEncounterRPC(m, campaignId)).revision).toBe(before);
+    await use.click();
+    await warning.getByRole('button', { name: 'Fazer mesmo assim' }).click();
     await expect(over).toHaveCount(0);
 
     await m.getByRole('heading', { name: 'Registro' }).getByRole('button').click();
@@ -273,10 +284,12 @@ test('o mestre usa mesmo assim uma característica cuja ação bônus já foi ga
       log.getByText(/Pensantus usou Chamados de Teste: 1 PV temporários · gastou a ação bônus e 1 uso de Chamados de Teste \(restam 1 de 2\)/),
     ).toBeVisible();
     await expect(
-      log.getByText(/Pensantus usou Chamado de Teste no Goblin 1: 1 PV temporários · gastou a ação bônus · o mestre usou mesmo assim/),
+      log.getByText(/Pensantus usou Chamado de Teste no Goblin 1: 1 PV temporários · gastou a ação bônus/),
     ).toBeVisible();
+    const past = log.getByRole('listitem').filter({ hasText: /Pensantus usou Chamado de Teste no Goblin 1/ });
+    await expect(past.getByText(/O mestre seguiu mesmo assim: a ação bônus deste turno já foi usada/)).toBeVisible();
     // Only the use the master let past is marked: the first one, made within the turn's economy, is not.
-    await expect(log.getByText(/o mestre usou mesmo assim/)).toHaveCount(1);
+    await expect(log.getByText(/O mestre seguiu mesmo assim/)).toHaveCount(1);
   } finally {
     await endSessionOf(m, campaignId);
     await master.close();

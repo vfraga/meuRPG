@@ -202,7 +202,7 @@ Where a spell level could be confused with the character's level, the text says 
 | Pintar | Paint | The editor mode in which the master paints layers with a brush (1×1 or 3×3). "Tudo salvo" says it arrived. Desktop only (MR-034). |
 | Porta | Door | A map layer: open, closed, locked, grate or secret. A closed one blocks sight, light and cover; a secret one is a wall to the players until revealed (RN-26). |
 | Parede | Wall | A square that blocks movement, sight and light. It is total cover (RN-21, MR-036). |
-| Cobertura | Cover | Half (+2 AC and Dexterity checks), three-quarters (+5) or total (cannot be targeted). Marked by the master and computed on every attack; degrees do not add up (MR-034). |
+| Cobertura | Cover | Half (+2 AC and Dexterity checks), three-quarters (+5) or total (cannot be targeted; the master is warned). Marked by the master and computed on every attack; degrees do not add up (MR-034). |
 | Terreno difícil | Difficult terrain | A square where each step costs double. A creature's space also counts (MR-034). |
 | Superfície | Surface | A map layer the master paints with two brushes, Água and Escalável (#589). Swimming or climbing there costs 1 extra foot per foot unless the creature has the matching speed (RN-21). |
 | Água | Water | A square of the Superfície layer that is swum. The cost doubles for a creature with no swimming speed. |
@@ -225,6 +225,7 @@ Where a spell level could be confused with the character's level, the text says 
 | Aba do combate | Combat tab | When a player plays several combatants, the turn bar has one tab per character and per group of creatures (MR-037). |
 | Ataque de oportunidade | Opportunity attack | A melee attack off turn that spends the reaction. Leaving an enemy's reach provokes it; the server offers it to whoever controls the enemy (RN-21). |
 | Ataque Extra | Extra Attack | The feature that lets the Attack action make more than one attack. |
+| Aviso do mestre | Master's warning | What the master reads when one of the master's calls breaks a rule: every rule broken, with "Fazer mesmo assim" and "Cancelar"; a player is refused (RN-29). |
 | Combatente | Combatant | A character inside an encounter. An NPC enters as copies ("Goblin 1", "Goblin 2"). |
 | Concentração | Concentration | Maintaining a spell that requires it. Casting another ends the first; when the character takes damage the app reminds the check (DC 10 or half the damage). The app reminds, the table rolls (RN-22, RN-32). |
 | Condição | Condition | An SRD label the master sets on a combatant: Agarrado, Amedrontado, Atordoado, Cego, Derrubado, Enfeitiçado, Envenenado, Exaustão, Impedido, Incapacitado, Inconsciente, Invisível, Paralisado, Petrificado, Surdo. The app shows and reminds and applies no effect, except where a spell grants it (Sono gives Inconsciente) (RN-22). |
@@ -276,6 +277,7 @@ Where a spell level could be confused with the character's level, the text says 
 | A pé, voando | On foot, flying | The two ways of moving of a creature that walks and flies: on a map it chooses one for each part of its move, and what it already moved counts against both speeds (MR-034). |
 | Rastejar | Crawl | How a Derrubado creature moves: each metre costs one more (MR-034). |
 | Movimento forçado | Forced movement | A move the master makes for a teleport, push or pull; it provokes nothing. The box "Movimento forçado" turns it on for one drag. |
+| Seguir mesmo assim | Go ahead anyway | The master sends the same call again past the rules the warning named (the button reads "Fazer mesmo assim"); the combat log says "O mestre seguiu mesmo assim" to the master and the rule breaker's player (RN-29). |
 | Teatro da mente | Theatre of the mind | Combat without a map or grid, chosen at the start: the master judges range (a player's spell without an attack roll is refused at a target marked as beyond its range), movement is a number ("Gastar movimento"), and the opportunity attack is offered by the master ("Oferecer ataque de oportunidade"). No fog, traps or summoned-creature position (RN-25). |
 
 ## Puzzles

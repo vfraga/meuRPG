@@ -2,7 +2,6 @@ package play
 
 import (
 	"context"
-	"math"
 	"slices"
 
 	"connectrpc.com/connect"
@@ -12,8 +11,10 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
+	"github.com/PuraFome/meuRPG/backend/internal/play/contestopts"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
 
@@ -21,9 +22,12 @@ import (
 // "Hide", "Help", "Surprise"): the special attacks under "Atacar", the facts of the
 // combatant's turn (grappled, holding, hidden, surprised) and the Hide and Help actions.
 
-// contestTargets lists who a grapple or a shove may aim at, as the viewer sees them: every combatant they see, not
-// defeated, within reachFt (the whole table without a map, where the master judges the reach); a creature more than one
-// size larger is listed with its reason. The master has the last word: nothing is refused to him.
+// contestTargets lists who a grapple or a shove may aim at, as the viewer sees them: every
+// combatant they see, not defeated (the whole table without a map, where the master judges
+// the reach). A creature more than one size larger is listed with its reason. One beyond the
+// reach, or with no square, is left out of a player's list; the master's lists the one beyond
+// the reach with its reason and the one with no square as eligible. eligible false refuses a
+// player and warns the master.
 func contestTargets(enc playdb.Encounter, cs []playdb.Combatant, who playdb.Combatant, v combatViewer, reachFt int) []*playv1.ContestTarget {
 	var out []*playv1.ContestTarget
 	for _, t := range cs {
@@ -31,18 +35,10 @@ func contestTargets(enc playdb.Encounter, cs []playdb.Combatant, who playdb.Comb
 			continue
 		}
 		target := &playv1.ContestTarget{CombatantId: t.ID, Size: sizeProto(t.Size), Eligible: true}
-		if !isTheatre(enc) {
-			dist, ok := distanceFt(who, t)
-			switch {
-			case !ok && !v.master:
-				continue // a player cannot reach what has no square
-			case ok && int(dist) > reachFt && !v.master:
-				continue
-			case ok:
-				target.DistanceFt = dist
-			}
+		if dist, ok := distanceFt(who, t); !isTheatre(enc) && !reach.ListHold(target, dist, ok, reachFt, v.mayGoPast()) {
+			continue
 		}
-		if !v.master && !combat.CanGrappleOrShove(who.Size, t.Size) {
+		if !combat.CanGrappleOrShove(who.Size, t.Size) {
 			target.Eligible, target.Reason = false, playv1.ContestTargetReason_CONTEST_TARGET_REASON_TOO_BIG
 		}
 		out = append(out, target)
@@ -60,10 +56,10 @@ func checkOptionOf(n checkNumbers, notes []rollNote, master bool) *playv1.CheckO
 }
 
 // escapeAvailability says whether the grappled combatant can escape now, and if not why: the
-// gate (it is not its turn...) or the action it spent (the master is never refused).
-func escapeAvailability(gate rulesv1.DisabledReasonCode, who playdb.Combatant, master bool) *rulesv1.DisabledReason {
+// gate (it is not its turn...) or the action it spent.
+func escapeAvailability(gate rulesv1.DisabledReasonCode, who playdb.Combatant) *rulesv1.DisabledReason {
 	reason := gateReason(gate)
-	if reason == nil && who.ActionUsed && !master {
+	if reason == nil && who.ActionUsed {
 		reason = &rulesv1.DisabledReason{Code: rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_ACTION_USED}
 	}
 	return reason
@@ -76,7 +72,7 @@ func (s *Service) fillGrappled(ctx context.Context, d *encounterData, v combatVi
 	if grappler, ok := combatantByID(d.cs, hold.GrapplerID); ok && (v.master || v.sees(grappler)) {
 		state.GrapplerId = grappler.ID
 	}
-	state.EscapeReason = escapeAvailability(gate, who, v.master)
+	state.EscapeReason = escapeAvailability(gate, who)
 	state.CanEscape = state.EscapeReason == nil
 	for _, sk := range []string{skillAthletics, skillAcrobat} {
 		n, notes, err := r.optionOf(ctx, who, sk)
@@ -143,17 +139,17 @@ func (s *Service) contestTurnState(ctx context.Context, m authz.Membership, d *e
 
 // attackBudget is how many attacks of the Attack action the combatant has left and why the
 // special attacks are off now (nil when they are on): the gate, or the action or attacks
-// spent. The master is never refused for the economy.
-func attackBudget(sheet link.Sheet, who playdb.Combatant, master bool, gate rulesv1.DisabledReasonCode) (int, *rulesv1.DisabledReason) {
+// spent.
+func attackBudget(sheet link.Sheet, who playdb.Combatant, gate rulesv1.DisabledReasonCode) (int, *rulesv1.DisabledReason) {
 	perAction := max(sheet.AttacksPerAction, 1)
 	last, hasLast := lastAttack(sheet, who)
 	castCantrip := hasLast && last.Spell
-	left := combat.AttacksLeft(perAction, combat.TurnState{ActionUsed: who.ActionUsed, AttacksMade: int(who.AttacksMade)})
+	left := combat.AttacksLeft(perAction, turnOfAttacks(who, sheet.AttacksReplaced))
 	if castCantrip {
 		left = 0
 	}
 	reason := gateReason(gate)
-	if reason == nil && left == 0 && !master {
+	if reason == nil && left == 0 {
 		code := rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_ACTION_USED
 		if !castCantrip && who.AttacksMade > 0 && perAction > 1 {
 			code = rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_ATTACKS_USED
@@ -170,25 +166,19 @@ func (s *Service) specialAttacks(ctx context.Context, m authz.Membership, d *enc
 		return nil, nil //nolint:nilerr // a combatant that cannot attack has no special attack to list; that is no failure
 	}
 	sheet, err := s.sheetOf(ctx, nil, m.CampaignID, who)
-	if err != nil {
-		if characterGone(err) { // a character that is gone attacks no more
-			return nil, nil
-		}
-		return nil, err
+	if err != nil { // a character that is gone attacks no more
+		return nil, ignoreGone(err)
 	}
-	left, reason := attackBudget(sheet, who, v.master, gate)
+	left, reason := attackBudget(sheet, who, gate)
 	roll, _, err := s.contestRollOption(ctx, r, who)
-	if err != nil {
-		if characterGone(err) { // a character that is gone attacks no more
-			return nil, nil
-		}
-		return nil, err
+	if err != nil { // a character that is gone attacks no more
+		return nil, ignoreGone(err)
 	}
 	targets, err := s.reachedTargets(ctx, m.CampaignID, d, who, v, sheet)
 	if err != nil {
 		return nil, err
 	}
-	maneuvers, err := s.grappleManeuverOptions(ctx, m.CampaignID, d.enc, who, sheet, gateReason(gate), v.master)
+	maneuvers, err := s.grappleManeuverOptions(ctx, m.CampaignID, d.enc, who, sheet, gateReason(gate))
 	if err != nil {
 		return nil, err
 	}
@@ -196,26 +186,7 @@ func (s *Service) specialAttacks(ctx context.Context, m authz.Membership, d *enc
 	if err != nil {
 		return nil, err
 	}
-	return specialOptions(handless, reason, left, targets, roll, maneuvers), nil
-}
-
-// specialOptions are the grapple and the shove over what was read of the combatant.
-func specialOptions(handless bool, reason *rulesv1.DisabledReason, left int, targets []*playv1.ContestTarget, roll *playv1.CheckOption, maneuvers []*playv1.ManeuverGrappleOption) []*playv1.ContestAttackOption {
-	var out []*playv1.ContestAttackOption
-	for _, kind := range []playv1.ContestAttackOptionKind{playv1.ContestAttackOptionKind_CONTEST_ATTACK_OPTION_KIND_GRAPPLE, playv1.ContestAttackOptionKind_CONTEST_ATTACK_OPTION_KIND_SHOVE} {
-		if handless && kind == playv1.ContestAttackOptionKind_CONTEST_ATTACK_OPTION_KIND_GRAPPLE {
-			continue // a beast form has no free hand to grapple; the shove needs none
-		}
-		opt := &playv1.ContestAttackOption{
-			Kind: kind, ReplacesAttack: true, Enabled: reason == nil, Reason: reason, AttacksLeft: clamp32(left, 0, math.MaxInt32),
-			Targets: targets, RollOption: roll,
-		}
-		if kind == playv1.ContestAttackOptionKind_CONTEST_ATTACK_OPTION_KIND_GRAPPLE {
-			opt.Maneuvers = maneuvers
-		}
-		out = append(out, opt)
-	}
-	return out
+	return contestopts.Special(handless, reason, left, targets, roll, maneuvers), nil
 }
 
 // reachedTargets are contestTargets within who's natural reach.
@@ -253,23 +224,6 @@ func (s *Service) contestRollOption(ctx context.Context, r *contestReader, who p
 	return checkOptionOf(n, notes, r.v.master), notes, nil
 }
 
-// contestActionOf is a standard or feature action as the contests list it.
-func contestActionOf(a *rulesv1.ActionOption) *playv1.ContestAction {
-	return &playv1.ContestAction{Key: a.GetAction().GetKey(), Economy: a.GetAction().GetEconomy(), Enabled: a.GetEnabled(), Reason: a.GetReason()}
-}
-
-// standardHideAndHelp lists the standard Hide and Help of the turn options.
-func standardHideAndHelp(opts *rulesv1.TurnOptions, state *playv1.ContestTurnState) {
-	for _, a := range opts.GetStandardActions() {
-		switch a.GetAction().GetKey() {
-		case actionHide:
-			state.HideActions = append(state.HideActions, contestActionOf(a))
-		case actionHelp:
-			state.HelpAction = contestActionOf(a)
-		}
-	}
-}
-
 // featureHideActions lists the features that give the Hide action (Cunning Action). It says
 // gone when the character is gone, and the rest of the actions are not listed.
 func (s *Service) featureHideActions(ctx context.Context, m authz.Membership, who playdb.Combatant, opts *rulesv1.TurnOptions, state *playv1.ContestTurnState) (gone bool, err error) {
@@ -282,7 +236,7 @@ func (s *Service) featureHideActions(ctx context.Context, m authz.Membership, wh
 	}
 	for _, a := range opts.GetFeatureActions() {
 		if i := slices.IndexFunc(sheet.FeatureActions, func(fa link.FeatureAction) bool { return fa.Key == a.GetAction().GetKey() }); i >= 0 && sheet.FeatureActions[i].Standard == actionHide && !a.GetViaUseFeature() {
-			state.HideActions = append(state.HideActions, contestActionOf(a))
+			state.HideActions = append(state.HideActions, contestopts.ActionOf(a))
 		}
 	}
 	return false, nil
@@ -316,7 +270,7 @@ func (s *Service) hideOptionOf(ctx context.Context, who playdb.Combatant, state 
 // and the features that give it (Cunning Action), the Help, each with its economy and
 // whether it can be taken now, and what a Hide would roll.
 func (s *Service) hideAndHelpActions(ctx context.Context, m authz.Membership, who playdb.Combatant, opts *rulesv1.TurnOptions, state *playv1.ContestTurnState, r *contestReader) error {
-	standardHideAndHelp(opts, state)
+	contestopts.Standard(opts, state, actionHide, actionHelp)
 	gone, err := s.featureHideActions(ctx, m, who, opts, state)
 	if err != nil || gone {
 		return err

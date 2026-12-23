@@ -388,6 +388,12 @@ A two-step answer (Hellish Rebuke against an NPC, Deflect Missiles' throw back) 
 
 Hellish Rebuke's second-step prompt carries the aggressor's modifier only for the master.
 
+## The master and a spent reaction
+
+An answer given now by the master for an NPC, a creature or a character whose reaction or action is spent is warned (`MasterRuleWarning`, [the master's warning](combat.md#the-masters-warning)) and goes once confirmed; the same holds for an opportunity offer made by hand and for `FireReadied` when the reactor is an NPC. For a player's character as reactor or readier, those two refuse as for a player, since the answer is the player's.
+If the window closed meanwhile, the confirmed call gets the window's own refusal and nothing is spent.
+A held action that runs again never asks: what it breaks by then goes through and is kept in its event with the rules confirmed before.
+
 ## The log and undo
 
 Each reaction is one line (`COMBAT_LOG_KIND_REACTION_WINDOW`) with the master's and the players' text; `reaction_answered` and `concentration_save_rolled` are the session event kinds.

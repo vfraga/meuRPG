@@ -76,6 +76,8 @@ import { ReleaseWatch, windowClosedRefusal } from '../../../../core/combat/relea
 import { focusSafeWhenGone } from '../release-focus';
 import type { CastMapData, CastRelease } from '../cast-sheet/cast-sheet';
 import { ReleaseBandView } from '../release-band/release-band';
+import { combatSubject, RULE_CANCELLED } from '../../../../core/combat/rule-warning';
+import { MasterWarning } from '../../../../shared/rule-warning/master-warning';
 
 /** What the page hands the master's area cast. */
 export interface MasterAreaCastData {
@@ -126,6 +128,7 @@ export interface MasterAreaCastData {
 })
 export class MasterAreaCast {
   private readonly api = inject(CombatClient);
+  private readonly masterWarning = inject(MasterWarning);
   private readonly rules = inject(TableRulesClient);
   private readonly catalog = inject(SpellCatalog);
   private readonly injector = inject(Injector);
@@ -354,26 +357,35 @@ export class MasterAreaCast {
       const revealHidden = this.hidden().length > 0 ? this.reveal() : undefined;
       const die =
         spellKind(this.data.spellKey, this.details()) === 'pool' ? { inApp: true as const } : null;
-      const res = await this.api.casts.castSpell(
-        this.data.campaignId,
-        this.data.encounterId,
-        this.data.caster.id,
-        this.data.spellKey,
-        this.data.slot,
-        [],
-        die,
+      const res = await this.masterWarning.send(
+        () => combatSubject(this.data.state.encounter(), this.data.caster.id, this.data.name),
         this.key.keyFor([this.data.slot, area, this.flow.wall(), revealHidden]),
-        undefined,
-        '',
-        undefined,
-        [],
-        {
-          area,
-          revealHidden,
-          ...(this.flow.wall() ? { wall: this.flow.wall() } : {}),
-          ...(this.data.grantedBy ? { grantedBy: this.data.grantedBy } : {}),
-        },
+        (confirmedRules, key) =>
+          this.api.casts.castSpell(
+            this.data.campaignId,
+            this.data.encounterId,
+            this.data.caster.id,
+            this.data.spellKey,
+            this.data.slot,
+            [],
+            die,
+            key,
+            undefined,
+            '',
+            undefined,
+            [],
+            {
+              area,
+              revealHidden,
+              confirmedRules,
+              ...(this.flow.wall() ? { wall: this.flow.wall() } : {}),
+              ...(this.data.grantedBy ? { grantedBy: this.data.grantedBy } : {}),
+            },
+          ),
       );
+      if (res === RULE_CANCELLED) {
+        return;
+      }
       this.data.state.apply(res.encounter);
       this.sheet.close(true);
     } catch (err) {

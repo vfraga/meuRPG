@@ -320,14 +320,14 @@ func (a *armed) srdTheatre(t *testing.T, first string, nGoblins int32) *playv1.E
 	})
 }
 
-// TestSRDMasterIsNotHeldToTheTargets: the master casts for a creature with more targets than the spell takes
-// and with targets farther apart than it allows.
+// TestSRDMasterIsNotHeldToTheTargets: the master casts for a creature with more targets than the spell takes,
+// confirming the warning (TARGET_COUNT), and with targets farther apart than it allows.
 func TestSRDMasterIsNotHeldToTheTargets(t *testing.T) {
 	t.Parallel()
 	t.Run("Slow with seven", func(t *testing.T) {
 		t.Parallel()
 		a, e := newSrdTargets(t, "Mago", 8)
-		got := a.mustCast(t, a.master, e, "Mago", slowSpell, slotOfLevel(3), a.at(t, goblins(7)...), noCastRoll).GetCast()
+		got := a.mustCast(t, a.master, e, "Mago", slowSpell, slotOfLevel(3), a.at(t, goblins(7)...), confirmingCast(noCastRoll, []playv1.MasterRule{ruleTargetCount})).GetCast()
 		if len(got.GetTargets()) != 7 {
 			t.Errorf("Slow hit %d targets, want 7", len(got.GetTargets()))
 		}

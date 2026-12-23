@@ -375,6 +375,12 @@ html {
   --mdc-dialog-container-shape: 28px 28px 0 0;
 }
 
+// Its content is the phone's sheet frame, which leaves the margin to the container: the same as Material's bottom sheet.
+.mr-sheet-over--framed .mat-mdc-dialog-surface {
+  box-sizing: border-box;
+  padding: var(--mr-space-2) var(--mr-space-4);
+}
+
 // The weapons list of the sheet editor (board 580-16, state 4): the name at the left and
 // the category and damage at the right of each row, quiet.
 .mr-weapons-panel.mat-mdc-select-panel {

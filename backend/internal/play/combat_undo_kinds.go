@@ -852,6 +852,11 @@ func (u *undoer) castCounters(ctx context.Context, who playdb.Combatant, ev acti
 	if err := u.setRun(ctx, who, ev.RunBefore); err != nil {
 		return err
 	}
+	if ev.CreatureAct != nil { // a step of a Multiattack marked the action
+		if err := u.setAttackState(ctx, who, ev.AttackKeyBefore, ev.FlurryBefore); err != nil {
+			return err
+		}
+	}
 	if err := u.c.q.SetCombatantSpellsCast(ctx, playdb.SetCombatantSpellsCastParams{ID: who.ID, SpellCast: ev.SpellCastBefore, BonusSpellCast: ev.BonusSpellBefore}); err != nil {
 		return fmt.Errorf("put back the spells cast: %w", err)
 	}

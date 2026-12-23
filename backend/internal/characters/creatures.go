@@ -431,6 +431,7 @@ func creatureActionToProto(a rules.CreatureAction) *rulesv1.CreatureAction {
 	}
 	if p := a.Plan; p != nil {
 		act.Key, act.Kind, act.PlanClass = p.Key, creatureActionKindToProto[p.Kind], creatureActionClassToProto[p.Class]
+		act.RangeFt = i32(p.RangeFt) // a save action that picks its targets; an attack sets its own below
 		if at := p.Attack; at != nil {
 			act.Melee, act.SpellAttack = at.Melee, at.Spell
 			act.ReachFt, act.RangeFt, act.LongRangeFt = i32(at.ReachFt), i32(at.RangeFt), i32(at.LongRangeFt)

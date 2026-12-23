@@ -173,6 +173,8 @@ export interface ReadiedTargetRow {
   readonly sub: string;
   /** Why it cannot be aimed at, written in its card; `''` when it can. */
   readonly blocked: string;
+  /** The master's: the rule this target breaks; the card stays pickable and the server warns. */
+  readonly warn?: string;
 }
 
 /** The creatures of the list, from the attack's targets as the server sent them: how hurt, how far, and its reason against one. */
@@ -180,6 +182,7 @@ export function readiedTargetRows(
   targets: readonly TargetInReach[],
   namedId: string,
   reachFt: number,
+  master = false,
 ): ReadiedTargetRow[] {
   return targets.map((t) => {
     const parts: string[] = [];
@@ -193,18 +196,20 @@ export function readiedTargetRows(
     if (t.distanceFt !== undefined) {
       parts.push(`a ${metersFixed(t.distanceFt)}`);
     }
-    const blocked = t.untargetable
-      ? 'Cobertura total: não dá para mirar'
-      : t.tooFar
-        ? `Fora de alcance: até ${metersText(reachFt)}`
-        : '';
-    return { id: t.combatantId, title: t.label, sub: tight(joinDots(parts)), blocked };
+    const sub = tight(joinDots(parts));
+    const far = t.tooFar ? `Fora de alcance: até ${metersText(reachFt)}` : '';
+    if (master && !t.notSeen) {
+      const warn = t.untargetable ? 'Cobertura total' : far;
+      return { id: t.combatantId, title: t.label, sub, blocked: '', ...(warn ? { warn } : {}) };
+    }
+    const blocked = t.untargetable ? 'Cobertura total: não dá para mirar' : far;
+    return { id: t.combatantId, title: t.label, sub, blocked };
   });
 }
 
 /** "Em quem · 1 criatura ao alcance". */
 export function readiedLegend(rows: readonly ReadiedTargetRow[]): string {
-  const n = rows.filter((r) => !r.blocked).length;
+  const n = rows.filter((r) => !r.blocked && !r.warn).length;
   return `Em quem · ${n === 0 ? 'ninguém' : `${n} ${n === 1 ? 'criatura' : 'criaturas'}`} ao alcance`;
 }
 

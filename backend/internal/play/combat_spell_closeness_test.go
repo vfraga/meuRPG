@@ -7,6 +7,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rulewarn"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
@@ -72,7 +73,7 @@ func TestSpellClosenessOfLegalCasts(t *testing.T) {
 			for i, col := range tc.targets {
 				targets[i] = onRow(fmt.Sprintf("t%d", i), col)
 			}
-			err := (&Service{}).checkTargets(combatViewer{}, openRow, nil, srdSpellOf(t, tc.spell), caster, targets, nil, 0, tc.slot, false)
+			err := (&Service{}).checkTargets(&rulewarn.Collector{}, combatViewer{}, openRow, nil, srdSpellOf(t, tc.spell), caster, targets, nil, 0, tc.slot, false)
 			if tc.missing == 0 {
 				if err != nil {
 					t.Fatalf("a legal cast was refused: %v", err)
@@ -92,10 +93,10 @@ func TestSpellClosenessIsNotCheckedForTheMasterOrTheatre(t *testing.T) {
 	t.Parallel()
 	targets := []playdb.Combatant{onRow("a", 3), onRow("b", 19)}
 	sp := srdSpellOf(t, "spell:mass-cure-wounds")
-	if err := (&Service{}).checkTargets(combatViewer{master: true}, openRow, nil, sp, onRow("caster", 0), targets, nil, 0, 5, false); err != nil {
+	if err := (&Service{}).checkTargets(&rulewarn.Collector{}, combatViewer{master: true}, openRow, nil, sp, onRow("caster", 0), targets, nil, 0, 5, false); err != nil {
 		t.Errorf("the master was held to it: %v", err)
 	}
-	if err := (&Service{}).checkTargets(combatViewer{}, openRow, nil, sp, onRow("caster", 0), targets, nil, 0, 5, true); err != nil {
+	if err := (&Service{}).checkTargets(&rulewarn.Collector{}, combatViewer{}, openRow, nil, sp, onRow("caster", 0), targets, nil, 0, 5, true); err != nil {
 		t.Errorf("a combat without a map was held to it: %v", err)
 	}
 }

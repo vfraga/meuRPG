@@ -129,7 +129,11 @@ func TestTheLogLineOfAnOverriddenUseSaysSo(t *testing.T) {
 	e := m.fight(t)
 	m.h.roller.queue(3, 3)
 	m.mustUse(t, m.ana, e, "Pensantus", "Brado", m.validArgs(t, "Brado"))
-	m.mustUse(t, m.master, e, "Pensantus", "Brado", m.validArgs(t, "Brado")) // the bonus action is spent: the master's override
+	valid := m.validArgs(t, "Brado")
+	m.mustUse(t, m.master, e, "Pensantus", "Brado", func(r *playv1.UseFeatureRequest) { // the bonus action is spent: the master confirms it
+		valid(r)
+		r.ConfirmedRules = []playv1.MasterRule{ruleBonusActionUsed}
+	})
 	for name, u := range map[string]*user{"the master": m.master, "Pensantus's player": m.ana, "another player": m.caio} {
 		lines := logLinesOf(t, m.armed, u, e, playv1.CombatLogKind_COMBAT_LOG_KIND_FEATURE_USED)
 		if len(lines) != 2 {

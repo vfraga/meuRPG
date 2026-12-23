@@ -2,6 +2,7 @@ import {
   AreaPlacement,
   AttackOutcome,
   type AttackRoll,
+  CoverDegree,
   type Combatant,
   type Encounter,
   type GetTurnOptionsResponse,
@@ -198,6 +199,40 @@ export function rollLabelOf(a: Attack | null): string {
 export function coverNoteOf(t: TargetInReach): string {
   const text = coverText(t.cover, t.coverSource);
   return text ? ` · ${text}` : '';
+}
+
+/** The part of the turn the attack would spend past, as the server counts it for an NPC, or `''`. */
+function turnPartOf(options: GetTurnOptionsResponse | null, attackKey: string): string {
+  const off = options?.options?.attacks.find((a) => !a.enabled && a.attack?.key === attackKey);
+  switch (off?.reason?.code) {
+    case DisabledReasonCode.ACTION_USED:
+      return 'Ação já usada';
+    case DisabledReasonCode.BONUS_ACTION_USED:
+      return 'Ação bônus já usada';
+    case DisabledReasonCode.ATTACKS_USED:
+      return 'Ataques já feitos';
+    default:
+      return '';
+  }
+}
+
+/** A target the roll cannot reach by the rules: beyond the range, or behind total cover. */
+export function breaksRule(t: TargetInReach): boolean {
+  return t.tooFar || t.untargetable;
+}
+
+/** The line under "Alvo": what the roll the card has now breaks, which the server will warn about; `''` in legal play. */
+export function ruleLineOf(
+  options: GetTurnOptionsResponse | null,
+  attackKey: string,
+  t: TargetInReach | null,
+): string {
+  const reasons = [
+    t?.tooFar ? 'Fora do alcance' : '',
+    t?.untargetable ? coverText(CoverDegree.TOTAL, t.coverSource) : '',
+    turnPartOf(options, attackKey),
+  ].filter(Boolean);
+  return reasons.length ? `${reasons.join(' · ')}. O app avisa antes de rolar.` : '';
 }
 
 /** "a 9 m, fora do alcance": how far a target is and whether the attack reaches it. */

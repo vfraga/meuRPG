@@ -72,7 +72,7 @@ state unchanged
 == Cunning Action twice as the master ==
 ok
 roll 
-event action_taken {"bonus_before": true, "combatant_id": "Toren", "dashed_before": true, "hp_kept": true, "key": "feature:cunning-action:disengage", "round": 1}
+event action_taken {"bonus_before": true, "combatant_id": "Toren", "dashed_before": true, "hp_kept": true, "key": "feature:cunning-action:disengage", "round": 1, "rule_breaker_id": "Toren", "rules_passed": [5]}
 combatant Brisa | false | false | false | false | false | 0 | false | false | false | 0 | - | <nil> | <nil> | false | false | 0
 combatant Goblin | false | false | false | false | false | 0 | false | false | false | 0 | - | 7 | 0 | false | false | 0
 combatant Pensantus | false | false | false | false | false | 0 | false | false | false | 0 | - | <nil> | <nil> | false | false | 0
@@ -360,7 +360,7 @@ combatant Ragna | false | true | false | false | true | 0 | false | false | fals
 == Nimble Escape :disengage as the master twice ==
 ok
 roll 
-event action_taken {"bonus_before": true, "combatant_id": "Ragna", "disengaged_before": true, "hp_kept": true, "key": "trait:race-goblin-multivers-8b54fb--fuga-agil@mesa:disengage", "round": 1}
+event action_taken {"bonus_before": true, "combatant_id": "Ragna", "disengaged_before": true, "hp_kept": true, "key": "trait:race-goblin-multivers-8b54fb--fuga-agil@mesa:disengage", "round": 1, "rule_breaker_id": "Ragna", "rules_passed": [5]}
 combatant Brisa | false | false | false | false | false | 0 | false | false | false | 0 | - | <nil> | <nil> | false | false | 0
 combatant Goblin | false | false | false | false | false | 0 | false | false | false | 0 | - | 7 | 0 | false | false | 0
 combatant Pensantus | false | false | false | false | false | 0 | false | false | false | 0 | - | <nil> | <nil> | false | false | 0
@@ -475,7 +475,7 @@ vitals Toren | <nil> | 0 | {0,0,0,0,0,0,0,0,0} | 0 | {"rage": 1}
 == Rage twice as the master ==
 ok
 roll 
-event action_taken {"bonus_before": true, "combatant_id": "Toren", "hp_kept": true, "key": "feature:rage", "resource": "rage", "round": 1, "state_id": "?"}
+event action_taken {"bonus_before": true, "combatant_id": "Toren", "hp_kept": true, "key": "feature:rage", "resource": "rage", "round": 1, "rule_breaker_id": "Toren", "rules_passed": [5], "state_id": "?"}
 combatant Brisa | false | false | false | false | false | 0 | false | false | false | 0 | - | <nil> | <nil> | false | false | 0
 combatant Goblin | false | false | false | false | false | 0 | false | false | false | 0 | - | 7 | 0 | false | false | 0
 combatant Pensantus | false | false | false | false | false | 0 | false | false | false | 0 | - | <nil> | <nil> | false | false | 0
@@ -802,7 +802,7 @@ state unchanged
 == Slow Fall twice on a fall that waits as the master ==
 ok
 roll 
-event action_taken {"amount": 10, "combatant_id": "Toren", "fall_cuts": [{"before": 10, "pending_id": "?", "prev": "awaiting_reaction"}], "hp_kept": true, "key": "feature:slow-fall", "reaction_before": true, "round": 1}
+event action_taken {"amount": 10, "combatant_id": "Toren", "fall_cuts": [{"before": 10, "pending_id": "?", "prev": "awaiting_reaction"}], "hp_kept": true, "key": "feature:slow-fall", "reaction_before": true, "round": 1, "rule_breaker_id": "Toren", "rules_passed": [6]}
 combatant Brisa | false | false | false | false | false | 0 | false | false | false | 0 | - | <nil> | <nil> | false | false | 0
 combatant Capitão Goblin | false | false | false | false | false | 0 | false | false | false | 0 | - | 27 | 0 | false | false | 0
 combatant Escudeiro | false | false | false | false | false | 0 | false | false | false | 0 | - | 11 | 0 | false | false | 0
@@ -941,7 +941,7 @@ state Toren | dodging | 0 | start_of_turn | - | 1 | Toren
 == a Search after a Search as the master ==
 ok
 roll 
-event action_taken {"action_before": true, "combatant_id": "Toren", "hp_kept": true, "key": "standard:search", "round": 1}
+event action_taken {"action_before": true, "combatant_id": "Toren", "hp_kept": true, "key": "standard:search", "round": 1, "rule_breaker_id": "Toren", "rules_passed": [4]}
 combatant Brisa | false | false | false | false | false | 0 | false | false | false | 0 | - | <nil> | <nil> | false | false | 0
 combatant Goblin | false | false | false | false | false | 0 | false | false | false | 0 | - | 7 | 0 | false | false | 0
 combatant Pensantus | false | false | false | false | false | 0 | false | false | false | 0 | - | <nil> | <nil> | false | false | 0
@@ -1006,7 +1006,7 @@ state unchanged
 == a second Dash as the master ==
 ok
 roll 
-event action_taken {"action_before": true, "combatant_id": "Toren", "dashed_before": true, "hp_kept": true, "key": "standard:dash", "round": 1}
+event action_taken {"action_before": true, "combatant_id": "Toren", "dashed_before": true, "hp_kept": true, "key": "standard:dash", "round": 1, "rule_breaker_id": "Toren", "rules_passed": [4]}
 combatant Brisa | false | false | false | false | false | 0 | false | false | false | 0 | - | <nil> | <nil> | false | false | 0
 combatant Goblin | false | false | false | false | false | 0 | false | false | false | 0 | - | 7 | 0 | false | false | 0
 combatant Pensantus | false | false | false | false | false | 0 | false | false | false | 0 | - | <nil> | <nil> | false | false | 0
@@ -1017,7 +1017,7 @@ state unchanged
 == a second Dodge as the master ==
 ok
 roll 
-event action_taken {"action_before": true, "combatant_id": "Toren", "hp_kept": true, "key": "standard:dodge", "round": 1, "state_id": "?"}
+event action_taken {"action_before": true, "combatant_id": "Toren", "hp_kept": true, "key": "standard:dodge", "round": 1, "rule_breaker_id": "Toren", "rules_passed": [4], "state_id": "?"}
 combatant Brisa | false | false | false | false | false | 0 | false | false | false | 0 | - | <nil> | <nil> | false | false | 0
 combatant Goblin | false | false | false | false | false | 0 | false | false | false | 0 | - | 7 | 0 | false | false | 0
 combatant Pensantus | false | false | false | false | false | 0 | false | false | false | 0 | - | <nil> | <nil> | false | false | 0

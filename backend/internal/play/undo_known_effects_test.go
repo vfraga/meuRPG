@@ -228,7 +228,7 @@ func TestUndoOfDamageThatEndsAFrenziedRage(t *testing.T) {
 	}
 	a.hurt(t, a.bri, 5)
 	w := newUndoWatch(t, a)
-	hit := a.mustAttack(t, a.master, e, "Goblin", sword, "Brisa", d20(20))
+	hit := a.mustAttack(t, a.master, e, "Goblin", sword, "Brisa", confirmingAttack(d20(20), []playv1.MasterRule{ruleActionUsed}))
 	id := hit.GetPendingDamage().GetId()
 	a.h.roller.queue(6, 6)
 	a.mustDamage(t, a.master, e, id, inAppDamage) // halved by the rage, still more than 5

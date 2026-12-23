@@ -14,6 +14,9 @@ import { metersText } from '../../../core/units';
 import type { PickMark } from '../../../shared/combat-map/combat-map';
 import type { CombatantInfo } from './combat-info';
 import { type MasterAnswer } from './opportunity/opportunity-card';
+import { combatSubject } from '../../../core/combat/rule-warning';
+import { MasterWarning } from '../../../shared/rule-warning/master-warning';
+import { inject } from '@angular/core';
 
 /** What `CombatOffers` reads from the screen it serves. */
 export interface CombatOffersContext {
@@ -123,6 +126,8 @@ export class CombatOffers {
   /** One idempotency key per form and reactor: a repeated tap never offers twice, a new form is a new offer. */
   private keys = new Map<string, string>();
 
+  private readonly warning = inject(MasterWarning);
+
   constructor(private readonly ctx: CombatOffersContext) {}
 
   /** Reads an NPC reactor's own options (its attacks with their numbers) for the master's prompt. */
@@ -189,12 +194,18 @@ export class CombatOffers {
       this.keys.set(reactorId, key);
     }
     const ok = await this.ctx.calls.run((current) =>
-      this.ctx.api.moves.offerOpportunity(
-        this.ctx.campaignId(),
-        current.id,
-        mover.id,
-        reactorId,
+      this.warning.send(
+        () => combatSubject(current, reactorId, 'Ataque de oportunidade'),
         key,
+        (rules, sent) =>
+          this.ctx.api.moves.offerOpportunity(
+            this.ctx.campaignId(),
+            current.id,
+            mover.id,
+            reactorId,
+            sent,
+            ...(rules ? ([rules] as const) : ([] as const)),
+          ),
       ),
     );
     if (ok) {

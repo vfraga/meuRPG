@@ -10,6 +10,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
+	"github.com/PuraFome/meuRPG/backend/internal/play/spellreason"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
 
@@ -41,11 +42,11 @@ type spellTargetScene struct {
 
 // spellsToList are the spells the options list targets for: the ones that can be cast now, then the save
 // cantrips among the attacks. Spells that cannot be cast now are left out: they carry their reason and need
-// no targets.
-func spellsToList(opts *rulesv1.TurnOptions) []spellTargetEntry {
+// no targets. past says the viewer may cast past the economy (the master): what the economy alone turns off is listed.
+func spellsToList(opts *rulesv1.TurnOptions, past bool) []spellTargetEntry {
 	var spells []spellTargetEntry
 	for _, sp := range opts.GetSpells() {
-		if sp.GetEnabled() {
+		if sp.GetEnabled() || (past && spellreason.OnlyEconomy(sp)) {
 			level, slots := int(sp.GetSpell().GetLevel()), sp.GetSlots()
 			if cl := sp.GetGrant().GetCastLevel(); cl > 0 { // a cast through a grant with no slot is read at its cast level
 				level, slots = int(cl), append(slices.Clone(slots), &rulesv1.SlotChoice{Level: cl})
@@ -54,7 +55,7 @@ func spellsToList(opts *rulesv1.TurnOptions) []spellTargetEntry {
 		}
 	}
 	for _, a := range opts.GetAttacks() {
-		if a.GetEnabled() && a.GetAttack().GetKind() == rulesv1.AttackKind_ATTACK_KIND_SPELL && a.GetAttack().GetSaveDc() > 0 {
+		if (a.GetEnabled() || (past && spellreason.ByEconomy(a.GetReason().GetCode()))) && a.GetAttack().GetKind() == rulesv1.AttackKind_ATTACK_KIND_SPELL && a.GetAttack().GetSaveDc() > 0 {
 			spells = append(spells, spellTargetEntry{key: a.GetAttack().GetKey()})
 		}
 	}
@@ -142,7 +143,7 @@ func spellTargetList(terrain grid.Terrain, cs []playdb.Combatant, caster playdb.
 		}
 		cover := coverAgainst(terrain, caster, t, pool)
 		target := withCover(&playv1.TargetInReach{CombatantId: t.ID, Label: t.Label, State: stateOf(t)}, cover)
-		target.Untargetable = cover.total() && !v.master && !sp.Area && t.ID != caster.ID
+		target.Untargetable = cover.total() && !sp.Area && t.ID != caster.ID
 		if theatre {
 			out = append(out, target)
 			continue

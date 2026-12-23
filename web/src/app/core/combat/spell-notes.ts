@@ -54,6 +54,7 @@ export const SPELL_NOTES: Readonly<Record<string, readonly string[]>> = {
     'Se essa criatura conjurar uma magia de 1 ação, role 1d20: com 11 ou mais, a magia só acontece no turno seguinte dela, que gasta a ação para completá-la; se não puder, a magia se perde.',
   ],
   'spell:hypnotic-pattern': [
+    'Só afeta quem vê o padrão.',
     'Outra criatura pode usar a ação para sacudir quem falhou e acabar com o efeito nela: o mestre aplica isso.',
   ],
   'spell:heat-metal': [

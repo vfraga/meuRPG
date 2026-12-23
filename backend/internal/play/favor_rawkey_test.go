@@ -125,7 +125,7 @@ func TestRetryOfAHeldCastSentWithAnUpperCaseKeyDoesNotSpendAgain(t *testing.T) {
 
 // A weapon attack that spent the Inspiração and waits for a die's question is answered, and the client sends the request again with its key in
 // upper case, as the first time: the retry gives the attack the answer wrote and spends nothing more. What it guards: the retry of an answered
-// hold under a key as typed. It cannot be red on the lookup alone: retryOfHeldAttack (held_registry.go) reads the hold by the key as typed, and
+// hold under a key as typed. It cannot be red on the lookup alone: retryOfHeld (held_registry.go) reads the hold by the key as typed, and
 // inspiration_holds.idempotency_key is a UUID column (00244), so the database reads an upper-case key as the parsed one and finds the hold. The
 // hash of the retry differs from the stored one (the hold pinned the mode), so the retry does reach that lookup.
 func TestRetryOfAnAnsweredWeaponAttackSentWithAnUpperCaseKeyGivesTheWrittenAttack(t *testing.T) {

@@ -80,6 +80,8 @@ type RestKeeper interface {
 	GiveSpellSlot(ctx context.Context, tx pgx.Tx, campaignID, characterID string, level int) (*playv1.CharacterVitals, error)
 	UndoGiveSpellSlot(ctx context.Context, tx pgx.Tx, campaignID, characterID string, level int) (*playv1.CharacterVitals, error)
 	SpendSpellSlot(ctx context.Context, tx pgx.Tx, campaignID, characterID string, level int) (*playv1.CharacterVitals, error)
+	// FreeSpellSlot is SpendSpellSlot's refusal alone, with nothing written.
+	FreeSpellSlot(ctx context.Context, tx pgx.Tx, campaignID, characterID string, level int) error
 	UndoSpendSpellSlot(ctx context.Context, tx pgx.Tx, campaignID, characterID string, level int) (*playv1.CharacterVitals, error)
 }
 

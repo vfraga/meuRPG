@@ -100,3 +100,12 @@ ORDER BY started_at, id;
 -- The game time a cast has left, when a combat gives back the rounds an effect had left
 -- (6 seconds each).
 UPDATE spell_casts SET duration_seconds = $2 WHERE id = $1;
+
+-- name: ListCastRuleEvents :many
+-- The events that record the casts which went past a rule (`rules_passed`), for OutsideCast.rules_passed.
+SELECT payload FROM session_events
+WHERE game_session_id = ANY(sqlc.arg(session_ids)::UUID[])
+  AND kind IN ('spell_cast_outside', 'spell_cast_started')
+  AND payload->'rules_passed' IS NOT NULL
+  AND payload->>'cast_id' = ANY(sqlc.arg(cast_ids)::TEXT[])
+ORDER BY game_session_id, seq;

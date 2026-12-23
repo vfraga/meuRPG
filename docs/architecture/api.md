@@ -109,7 +109,7 @@ The `reason` in identity's sign-in log line is for the log and never reaches the
 | `campaigns` | `InviteUnusable` (its `state`), `CampaignCreationRefused`; `XpModeChangeBlocked` carries counts | the redirect to `/invite/error` | n/a |
 | `campaignpackage` | `CampaignPackageBlocked`; `PackageProblem` in a response | package upload | yes |
 | `maps` | `TreasureBlocked`, `MapBlocked`, `ImageGenerationBlocked`; `ImageInUse`, `DungeonOptionRefused` and the invalid-field details name what they refuse | image upload, image and tile downloads | no: spelled as constants and literals, named in `unmigratedBodyReasons` |
-| `play` | `EncounterBlocked` (and its familiar-sight reason), `EncounterBuildBlocked`, `SceneBlocked`, `PuzzleBlocked`, `PuzzleInvalid`, `GameSessionBlocked`, `ResourceBlocked`, `ContestBlocked`, `CastingBlocked` | the voice of a line | no: literals, named in `unmigratedBodyReasons` |
+| `play` | `EncounterBlocked` (and its familiar-sight reason), `EncounterBuildBlocked`, `SceneBlocked`, `PuzzleBlocked`, `PuzzleInvalid`, `GameSessionBlocked`, `ResourceBlocked`, `ContestBlocked`, `CastingBlocked`, `MasterRuleWarning` | the voice of a line | no: literals, named in `unmigratedBodyReasons` |
 | `progression` | `XPBlocked` | none | n/a |
 | `rules` | `TableContentBlocked`; the violations of `TableContentRefusal` | none | n/a |
 | `platform` | `RequestRefused` (any call; its sentences are in `core/connect/connect-errors.ts`) | the rate limit of every API route | yes |

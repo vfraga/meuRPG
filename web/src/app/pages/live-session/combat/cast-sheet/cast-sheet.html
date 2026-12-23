@@ -65,6 +65,7 @@
       @if (ch.asksAbility) {
         <app-ability-picker [chosen]="s.ability()" (pick)="ch.pickAbility($event)" />
       }
+      <app-condition-picker [asks]="ch.asksCondition" [chosen]="s.condition()" (pick)="ch.pickCondition($event)" />
       @if (ch.damageChoices().length) {
         <app-damage-type-picker
           [choices]="ch.damageChoices()"
@@ -180,6 +181,7 @@
           [chosen]="s.chosen()"
           [dealt]="s.dealt()"
           [total]="ch.dartsTotal()"
+          [footLine]="footLine()"
           [npcs]="ch.npcs()"
           [creatures]="ch.creatures()"
           [area]="ch.hpArea()"
@@ -439,7 +441,7 @@
       }
     </div>
   }
-  @if (!s.done() && !gone() && !ar.flow && ch.kind() !== 'attack' && !(ch.kind() === 'pool' && ch.usesPicker())) {
+  @if (foot() === 'plain') {
     <div foot>
       @if (tx.endsConcentration(); as ends) {
         <!-- A concentration spell cast over another one: what it ends, and what goes with it (the combat's own data). -->
@@ -450,6 +452,7 @@
       } @else if (ch.dartsLine()) {
         <p class="missing" role="status"><mat-icon aria-hidden="true">check_circle</mat-icon>{{ ch.dartsLine() }}</p>
       }
+      <app-over-limit [id]="overLineId" [text]="overLimit()" />
       @if (s.listAsking()) {
         <div class="actions actions--stack">
           <button matButton="filled" type="button" class="cast" [disabled]="s.busy()" (click)="caller.castAnyway()">
@@ -480,5 +483,8 @@
     <div foot>
       <button #back matButton="filled" type="button" class="cast" (click)="close()">{{ doneLabel }}</button>
     </div>
+  } @else if (foot() === 'count') {
+    <!-- An attack spell's buttons are in its roll; its foot holds only the count of the rays past the slot. -->
+    <div foot><app-over-limit [id]="overLineId" [text]="overLimit()" /></div>
   }
 </app-sheet-frame>

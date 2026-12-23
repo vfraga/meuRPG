@@ -7,6 +7,7 @@ import { CastingClient } from '../../../core/casting/casting-client';
 import { FakeCastingClient, outsideCast } from '../../../core/casting/casting-testing';
 import { RosterClient } from '../../../core/maps/roster-client';
 import { CastingPanel } from './casting-panel';
+import { MasterRule } from '../../../../gen/meurpg/play/v1/rule_warning_pb';
 import { nextTurn } from '../../../../test-settle';
 
 const plain = (s: string | null | undefined) => (s ?? '').replace(/\s+/g, ' ').trim();
@@ -212,5 +213,34 @@ describe('CastingPanel (MR-048)', () => {
   it('says nothing was cast when the log is empty', async () => {
     const { el } = await setup(false, () => undefined);
     expect(plain(el.textContent)).toContain('Nada foi conjurado nesta sessão ainda.');
+  });
+
+  const past = (el: HTMLElement) =>
+    Array.from(el.querySelectorAll('app-rules-past-line'), (l) => plain(l.textContent));
+  const cast = (extra: Parameters<typeof outsideCast>[0]) =>
+    outsideCast({ id: 'r', casterName: 'Brisa', spellNamePt: 'Perdição', ...extra });
+
+  it('the master reads the rules a cast went past, and who else does', async () => {
+    const { el, press } = await setup(true, (a) => {
+      a.log = [
+        cast({ rulesPassed: [MasterRule.SPELL_RANGE] }),
+        cast({ id: 'n', casterIsNpc: true, rulesPassed: [MasterRule.TARGET_COUNT] }),
+        cast({ id: 'none' }),
+      ];
+    });
+    await press('O que foi conjurado nesta sessão');
+    expect(past(el)).toEqual([
+      'gavel O mestre seguiu mesmo assim: fora do alcance da magia visibilityVocê e o dono de Brisa veem',
+      'gavel O mestre seguiu mesmo assim: alvos demais para este espaço visibility_offSó você vê',
+    ]);
+  });
+
+  it("the caster's player reads it, and a cast with none has no line", async () => {
+    const { el } = await setup(false, (a) => {
+      a.log = [cast({ rulesPassed: [MasterRule.SPELL_RANGE] }), cast({ id: 'none' })];
+    });
+    expect(past(el)).toEqual([
+      'gavel O mestre seguiu mesmo assim: fora do alcance da magia visibilitySó você e o mestre veem',
+    ]);
   });
 });

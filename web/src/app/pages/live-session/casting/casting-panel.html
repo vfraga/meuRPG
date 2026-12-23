@@ -111,22 +111,28 @@
     <p class="casting__note">{{ note }}</p>
   }
 
+  <!-- One list for both readers: each gets the lines the server sends them. -->
+  <ng-template #logList>
+    <ul class="casting__log">
+      @for (l of lines(); track l.id) {
+        <li [class.casting__log--failed]="l.failed">
+          {{ l.text }}
+          @if (l.past; as past) {
+            <app-rules-past-line [past]="past" />
+          }
+        </li>
+      }
+    </ul>
+  </ng-template>
+
   @if (lines().length) {
     @if (master()) {
       <app-fold [title]="'O que foi conjurado nesta sessão · ' + lines().length" appearance="flush" [level]="3">
-        <ul class="casting__log">
-          @for (l of lines(); track l.id) {
-            <li [class.casting__log--failed]="l.failed">{{ l.text }}</li>
-          }
-        </ul>
+        <ng-container *ngTemplateOutlet="logList" />
       </app-fold>
     } @else {
       <h3 class="casting__sub">O que foi conjurado</h3>
-      <ul class="casting__log">
-        @for (l of lines(); track l.id) {
-          <li [class.casting__log--failed]="l.failed">{{ l.text }}</li>
-        }
-      </ul>
+      <ng-container *ngTemplateOutlet="logList" />
     }
   } @else if (loaded() && !going().length && !lasting().length) {
     <p class="casting__empty">Nada foi conjurado nesta sessão ainda.</p>

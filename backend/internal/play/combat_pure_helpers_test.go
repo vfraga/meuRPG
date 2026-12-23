@@ -45,11 +45,11 @@ func TestAttackEconomyFreezesWhatEachAttackCosts(t *testing.T) {
 		{"all the attacks of the Attack action made", playdb.Combatant{ActionUsed: true, AttacksMade: 2, ActionAttackKey: strp("sword")}, sheet(2, sword), sword, false, combat.BonusNone, "the Attack action made all its attacks"},
 		{"a weapon after a cantrip took the action", playdb.Combatant{ActionUsed: true, AttacksMade: 1, ActionAttackKey: strp("ray")}, sheet(2, cantrip, sword), sword, false, combat.BonusNone, "the action of this turn is used"},
 		{"two-weapon fighting with the bonus action free", playdb.Combatant{ActionUsed: true, AttacksMade: 1, ActionAttackKey: strp("dagger")}, sheet(1, dagger, second), second, false, combat.BonusTwoWeapon, ""},
-		{"two-weapon fighting with the bonus action used", playdb.Combatant{ActionUsed: true, AttacksMade: 1, BonusActionUsed: true, ActionAttackKey: strp("dagger")}, sheet(1, dagger, second), second, false, combat.BonusNone, "the bonus action of this turn is used"},
+		{"two-weapon fighting with the bonus action used", playdb.Combatant{ActionUsed: true, AttacksMade: 1, BonusActionUsed: true, ActionAttackKey: strp("dagger")}, sheet(1, dagger, second), second, false, combat.BonusTwoWeapon, "the bonus action of this turn is used"},
 		{"a martial arts strike after the Attack action", playdb.Combatant{ActionUsed: true, AttacksMade: 1, ActionAttackKey: strp("fist")}, sheet(1, fist), fist, false, combat.BonusMartialArts, ""},
 		{"a flurry strike does not need the bonus action", playdb.Combatant{ActionUsed: true, AttacksMade: 1, BonusActionUsed: true, BonusAttacksLeft: 1, ActionAttackKey: strp("fist")}, sheet(1, fist), fist, false, combat.BonusFlurry, ""},
 		{"a frenzy attack follows no Attack action", playdb.Combatant{ActionUsed: true, AttacksMade: 1, ActionAttackKey: strp("sword")}, sheet(1, sword), sword, true, combat.BonusFrenzy, ""},
-		{"a frenzy attack with the bonus action used", playdb.Combatant{ActionUsed: true, AttacksMade: 1, BonusActionUsed: true, ActionAttackKey: strp("sword")}, sheet(1, sword), sword, true, combat.BonusNone, "the bonus action of this turn is used"},
+		{"a frenzy attack with the bonus action used", playdb.Combatant{ActionUsed: true, AttacksMade: 1, BonusActionUsed: true, ActionAttackKey: strp("sword")}, sheet(1, sword), sword, true, combat.BonusFrenzy, "the bonus action of this turn is used"},
 	}
 	// reasons are the blocked reasons a refusal carries, for the rows that name one.
 	reasons := map[string]playv1.EncounterBlockedReason{

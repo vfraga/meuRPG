@@ -116,6 +116,9 @@ func withoutStates(d rules.Derived) rules.Derived {
 	return d
 }
 
+// basicAttackPrefix starts the key of an attack of a basic sheet.
+const basicAttackPrefix = "basic:"
+
 // basicDerived is the little of rules.Derived that a combat reads, for a
 // basic sheet: the numbers as written, its attacks with a key of their own
 // ("basic:0", "basic:1"...), and the standard actions.
@@ -156,20 +159,19 @@ func basicDerived(content *rules.Content, b *charactersv1.BasicSheet) rules.Deri
 		typeKey := "damage-type:" + strings.ToLower(strings.TrimPrefix(a.GetDamageType().String(), "DAMAGE_TYPE_"))
 		dice := rules.DiceFormula{Count: int(a.GetDamageDiceCount()), Sides: int(a.GetDamageDiceSides()), Bonus: int(a.GetDamageBonus())}
 		attack := rules.Attack{
-			Key: fmt.Sprintf("basic:%d", i), Name: a.GetName(), NamePT: a.GetName(), Kind: "weapon",
+			Key: fmt.Sprintf("%s%d", basicAttackPrefix, i), Name: a.GetName(), NamePT: a.GetName(), Kind: "weapon",
 			AttackBonus: int(a.GetAttackBonus()), DamageDice: dice, Damage: diceText(dice),
 			DamageType: typeKey, DamageTypeNamePT: content.NamePT(typeKey), RangeFt: int(a.GetRangeFt()),
 			Melee: a.GetRangeFt() <= 5, // a basic sheet's attack that reaches 5 ft or less is a melee one
 		}
 		// The sheet writes a reach or a range in one number, so a melee attack with
 		// a longer reach (a giant's club) or a throwing range (a guard's spear)
-		// looks like a ranged one. The creature's stat block says which it is.
+		// looks like a ranged one. The creature's stat block says which it is, and
+		// gives the long range of a ranged one too (a goblin's shortbow, 80/320).
 		// It also says whether the attack is magical; an attack the stat block does not have is not.
 		if from, ok := creatureAttackNamed(creature, a.GetName()); ok {
 			attack.Magical = from.Magical
-			if from.Melee {
-				attack.Melee, attack.LongRangeFt = true, from.LongRangeFt
-			}
+			attack.Melee, attack.LongRangeFt = attack.Melee || from.Melee, from.LongRangeFt
 		}
 		d.Attacks = append(d.Attacks, attack)
 	}
@@ -357,7 +359,7 @@ func (s *Service) CombatTurnOptions(ctx context.Context, tx pgx.Tx, campaignID, 
 	d.SpeedWalkFt = turn.SpeedFt
 	opts := combat.Options(d, combat.TurnState{
 		ActionUsed: turn.ActionUsed, BonusActionUsed: turn.BonusActionUsed, ReactionUsed: turn.ReactionUsed,
-		MovementUsedFt: turn.MovementUsedFt, Dashed: turn.Dashed, AttacksMade: turn.AttacksMade, LastAttackKey: turn.AttackKey, FlurryLeft: turn.FlurryLeft, FrenzyReady: turn.FrenzyReady, ActionSurged: turn.ActionSurged, SpellCast: turn.SpellCast, BonusSpellCast: turn.BonusSpellCast,
+		MovementUsedFt: turn.MovementUsedFt, Dashed: turn.Dashed, AttacksMade: turn.AttacksMade, AttacksReplaced: turn.AttacksReplaced, LastAttackKey: turn.AttackKey, FlurryLeft: turn.FlurryLeft, FrenzyReady: turn.FrenzyReady, ActionSurged: turn.ActionSurged, SpellCast: turn.SpellCast, BonusSpellCast: turn.BonusSpellCast,
 	}, usage)
 	out := turnOptionsToProto(opts)
 	if kind == "player" {
@@ -488,6 +490,7 @@ func turnOptionsToProto(o combat.TurnOptions) *rulesv1.TurnOptions {
 		Action: slot(o.Economy.Action), BonusAction: slot(o.Economy.BonusAction), Reaction: slot(o.Economy.Reaction),
 		Movement:         &rulesv1.MovementLeft{SpeedFt: i32(o.Economy.Movement.SpeedFt), UsedFt: i32(o.Economy.Movement.UsedFt), LeftFt: i32(o.Economy.Movement.LeftFt)},
 		AttacksPerAction: i32(o.Economy.AttacksPerAction), AttacksLeft: i32(o.Economy.AttacksLeft),
+		AttacksReplaced: i32(o.Economy.AttacksReplaced),
 	}}
 	for _, a := range o.Attacks {
 		out.Attacks = append(out.Attacks, &rulesv1.AttackOption{

@@ -41,6 +41,8 @@ const die = create(HeldRollOfferSchema, {
   question: { case: 'die', value: { sides: 8, fromName: 'Orla' } },
 });
 
+import { UNWARNED } from '../../../../shared/rule-warning/rule-warning-testing';
+
 describe('the question of a held attack roll', () => {
   let played: unknown[];
   let held: string[];
@@ -68,6 +70,7 @@ describe('the question of a held attack roll', () => {
       settle: () => undefined,
     });
     rolls = new AttackRolls(s, {} as AttackDamage, question, {
+      warning: UNWARNED,
       api: {} as never,
       animator: { play: (show) => played.push(show) },
       attack: {} as never,

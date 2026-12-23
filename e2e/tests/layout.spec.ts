@@ -158,3 +158,35 @@ test('a linha de ação com o "?" e o botão guarda 96px para o nome na largura 
   expect(name.width, 'the name beside the "?" and the button').toBeGreaterThanOrEqual(96);
   await expectAligned(page, 'Linha de ação com o "?", a 320px');
 });
+
+test('uma lista aberta sobre o seu campo não é comparada com as palavras do campo, e um ícone sobre as palavras da mesma camada é achado', async ({ page }) => {
+  // A field 320px wide with its words at the bottom; the open list ends above them, and its last row is scrolled out of it.
+  const field = (parts: { fieldIcon?: string; rowIcon: string }) => `
+    <style>${css}
+      mat-form-field { display: block; position: relative; width: 320px; height: 150px; }
+      .words { position: absolute; left: 0; top: 112px; width: 320px; white-space: nowrap; }
+      .list { position: absolute; left: 0; top: 0; width: 320px; height: 100px; overflow-y: auto; background: #fff; }
+      .option { position: relative; height: 56px; line-height: 56px; }
+      mat-icon { position: absolute; width: 24px; height: 24px; overflow: hidden; line-height: 24px; }
+    </style>
+    <mat-form-field>
+      <span class="words">Brisa, fora do alcance e com cobertura total</span>${parts.fieldIcon ?? ''}
+      <div class="list" role="listbox">
+        <div class="option" role="option">Goblin 1<mat-icon style="right: 8px; top: 16px">gavel</mat-icon></div>
+        <div class="option" role="option">Goblin 2<mat-icon style="${parts.rowIcon}; top: 16px">gavel</mat-icon></div>
+        <div class="option" role="option">Gigante do gelo<mat-icon style="right: 8px; top: 0">gavel</mat-icon></div>
+      </div>
+    </mat-form-field>`;
+  await page.setContent(field({ rowIcon: 'left: 200px' }));
+  const words = (await page.locator('.words').boundingBox())!;
+  const hidden = (await page.locator('mat-icon').last().boundingBox())!;
+  expect(hidden.y, 'the box of the icon scrolled out of the list falls on the words of the field').toBeLessThan(words.y + words.height - 2);
+  expect(hidden.y + hidden.height).toBeGreaterThan(words.y + 2);
+  await expectAligned(page, 'Lista aberta sobre o campo');
+
+  await page.setContent(field({ rowIcon: 'left: 20px' }));
+  expect((await layoutIssues(page, 'Ícone sobre as palavras da opção')).join('\n')).toMatch(/overlap .*"Goblin 2" runs \d+px over the icon "gavel"/);
+
+  await page.setContent(field({ rowIcon: 'left: 200px', fieldIcon: '<mat-icon style="left: 60px; top: 112px">search</mat-icon>' }));
+  expect((await layoutIssues(page, 'Ícone sobre as palavras do campo')).join('\n')).toMatch(/overlap .*"Brisa, fora do alcance e com c" runs \d+px over the icon "search"/);
+});

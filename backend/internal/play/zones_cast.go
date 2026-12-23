@@ -7,13 +7,14 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/zonedef"
 )
 
 // affectZone is what the cast of a spell that keeps an area does: the area goes on the map as a
 // zone. Web also keeps what it always did to the creatures inside (the effect on each), so the
 // targets are hit as for any placed area; the other three hit nobody at the cast.
-func (f *castFlow) affectZone(ctx context.Context, def zoneDef) error {
-	if def.keepsCastHits {
+func (f *castFlow) affectZone(ctx context.Context, def zonedef.Def) error {
+	if def.KeepsCastHits {
 		for i, t := range f.targs {
 			if err := f.hitTarget(ctx, i, t, f.call.in); err != nil {
 				return err
@@ -33,7 +34,7 @@ func (f *castFlow) affectZone(ctx context.Context, def zoneDef) error {
 // catchWhoIsInside catches each creature standing in the area of a zone that has just been cast, when the zone
 // asks for it (Grease and Entangle): the ones that come in later are the business of the other triggers.
 func (s *Service) catchWhoIsInside(ctx context.Context, c *combatTx, z *zone, made *actionEvent) error {
-	if !z.def.onCast {
+	if !z.def.OnCast {
 		return nil
 	}
 	cs, err := listCombatants(ctx, c)
@@ -55,7 +56,7 @@ func (s *Service) catchWhoIsInside(ctx context.Context, c *combatTx, z *zone, ma
 // createZone puts the area of the cast on the map. It runs after the concentration is set, so the zone
 // the caster held before has already gone with it.
 func (s *Service) createZone(ctx context.Context, c *combatTx, owner playdb.Combatant, sp link.Spell, slotLevel int, castID string, plan areaPlan) (*zone, error) {
-	def, ok := zoneDefOfSpell(sp)
+	def, ok := zonedef.OfSpell(sp)
 	if !ok {
 		return nil, nil
 	}
@@ -69,10 +70,10 @@ func (s *Service) createZone(ctx context.Context, c *combatTx, owner playdb.Comb
 	}
 	dice, dtype := zoneDamageOf(sp)
 	switch {
-	case !def.burns() && def.kind != zoneSpikes: // no damage: the web's fire is the master's to light
+	case !def.Burns() && def.Kind != zonedef.Spikes: // no damage: the web's fire is the master's to light
 		dice, dtype = "", ""
 	case dice == "":
-		dice, dtype = def.dice, def.dtype
+		dice, dtype = def.Dice, def.DType
 	}
 	wall := storedWall(plan.wall)
 	dc := sp.CasterDC
@@ -82,8 +83,8 @@ func (s *Service) createZone(ctx context.Context, c *combatTx, owner playdb.Comb
 	row, err := c.q.InsertSpellZone(ctx, playdb.InsertSpellZoneParams{
 		EncounterID: c.enc.ID, OwnerID: owner.ID, SpellKey: sp.Key, CastID: castID, SlotLevel: clamp32(slotLevel, 0, 9),
 		OriginCol: clamp32(plan.origin.Col, 0, 1<<30), OriginRow: clamp32(plan.origin.Row, 0, 1<<30), Squares: squaresToJSON(plan.squares),
-		SaveAbility: def.save, SaveDc: clamp32(dc, 0, 40), DamageDice: dice, DamageType: dtype,
-		Concentration: sp.Concentration, StartedRound: c.enc.Round, EndsRound: ends, CreatedAt: c.now, Def: storedDef(sp.Key, def),
+		SaveAbility: def.Save, SaveDc: clamp32(dc, 0, 40), DamageDice: dice, DamageType: dtype,
+		Concentration: sp.Concentration, StartedRound: c.enc.Round, EndsRound: ends, CreatedAt: c.now, Def: zonedef.Stored(sp.Key, def),
 		WallSide: wall.side, WallDx: wall.dx, WallDy: wall.dy, WallLengthFt: wall.lengthFt,
 	})
 	if err != nil {

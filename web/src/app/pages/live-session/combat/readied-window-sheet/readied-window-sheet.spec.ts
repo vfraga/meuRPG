@@ -27,6 +27,8 @@ import { fakeCombatClient } from '../../../../core/combat/combat-client-testing'
 import { CombatState as State } from '../../../../core/combat/combat-state';
 import { combatant, encounter, reactionWindow } from '../../../../core/combat/combat-testing';
 import { ReadiedWindowSheet, type ReadiedWindowSheetData } from './readied-window-sheet';
+import { answerWarnings, warningError } from '../../../../shared/rule-warning/rule-warning-testing';
+import { MasterRule } from '../../../../../gen/meurpg/play/v1/rule_warning_pb';
 
 const flat = (n: Element | null | undefined) =>
   n?.textContent?.replace(/\s+/g, ' ').replace(/ /g, ' ').trim() ?? '';
@@ -162,7 +164,7 @@ describe('ReadiedWindowSheet (#582, boards 582-06 to 582-08)', () => {
     };
     const button = (text: string) =>
       Array.from(el.querySelectorAll('button')).find((b) => flat(b).startsWith(text))!;
-    return { el, settle, button, state };
+    return { fixture, el, settle, button, state };
   }
 
   beforeEach(() => {
@@ -723,5 +725,33 @@ describe('ReadiedWindowSheet (#582, boards 582-06 to 582-08)', () => {
     expect(Array.from(el.querySelectorAll('.pair button')).map((b) => flat(b))[0]).toBe(
       'Deixar passar',
     );
+  });
+
+  it('asks the master first about an answer past a rule: "Cancelar" keeps the sheet', async () => {
+    const { fixture } = setup();
+    const warned = warningError([MasterRule.REACTION_USED]);
+    answerReaction
+      .mockReset()
+      .mockRejectedValueOnce(warned)
+      .mockRejectedValueOnce(warned)
+      .mockResolvedValue({ encounter: encounter({} as never) });
+    close.mockClear();
+    answerWarnings(false, true);
+    const cmp = fixture.componentInstance as unknown as {
+      answer(use: boolean): Promise<void>;
+      busy(): boolean;
+    };
+
+    await cmp.answer(false);
+    expect(answerReaction).toHaveBeenCalledTimes(1);
+    expect(close).not.toHaveBeenCalled();
+    expect(cmp.busy()).toBe(false);
+
+    await cmp.answer(false);
+    expect(answerReaction.mock.lastCall?.[3]).toEqual({
+      use: false,
+      confirmedRules: [MasterRule.REACTION_USED],
+    });
+    expect(close).toHaveBeenCalled();
   });
 });

@@ -754,6 +754,10 @@ func (noRoster) DeadCharacters(context.Context, pgx.Tx, string) ([]link.DeadChar
 	return nil, errors.New("not in this test")
 }
 
+func (noRoster) MayRevive(context.Context, pgx.Tx, string, string) error {
+	return errors.New("not in this test")
+}
+
 func (noRoster) ReviveDead(context.Context, pgx.Tx, string, string, time.Time) (string, error) {
 	return "", errors.New("not in this test")
 }

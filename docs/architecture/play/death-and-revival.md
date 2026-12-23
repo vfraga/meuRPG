@@ -92,7 +92,7 @@ Everything `PreviewRevivify` offered is checked again in the cast's transaction:
 - its minute has not run out (`windowOf`: `window_rounds` of the `revive` kind in `effects/spells.json`, 10; in the tenth round only up to the place in the order where it died);
 - the master did not mark it.
 
-A player gets one `failed_precondition` for all of these, for a target that is not dead and for one that does not exist, so nothing tells a far creature from a hidden or marked one (RN-10); the master is held to the window and his own switch only.
+A player gets one `failed_precondition` for all of these, for a target that is not dead and for one that does not exist, so nothing tells a far creature from a hidden or marked one (RN-10); the master is refused for the window and his own switch only, and warned for a creature past the touch on a map (`SPELL_RANGE`).
 `PreviewRevivify` lists for a player only the targets, and for the master also `unavailable` with `TOO_FAR`, `TOO_LONG_AGO`, `NOT_SEEN`, `HIDDEN` or `MASTER_BLOCKED`.
 The cast event is a `spell_cast` with `fx_kind = revive`, `material` and the hit's `revived_character_id` and `death_round`; the log shows the diamonds to the master and the caster, and the round only to the master.
 

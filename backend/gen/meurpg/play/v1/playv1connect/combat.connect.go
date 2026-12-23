@@ -667,6 +667,8 @@ type CombatServiceClient interface {
 	//     defeated, hidden or took the Disengage action, or the same offer already
 	//     waits (NO_OPPORTUNITY), also when a move made it; the reactor is a creature
 	//     that may not attack (CREATURE_CANNOT_ATTACK).
+	// For an NPC reactor with its reaction spent the master is warned instead (MasterRuleWarning): confirmed, the offer
+	// waits for its attack, which keeps the rule without asking again.
 	OfferOpportunity(context.Context, *connect.Request[v1.OfferOpportunityRequest]) (*connect.Response[v1.OfferOpportunityResponse], error)
 	// WithdrawOpportunity is the master's "Retirar a oferta": he takes back an
 	// opportunity offer that nobody answered (he offered it by mistake). The offer
@@ -922,8 +924,12 @@ type CombatServiceClient interface {
 	// way round. With Extra Attack the first weapon attack spends
 	// it and the next ones of the same Attack action (2 at level 5) are allowed
 	// while options.economy.attacks_left is above 0 (ATTACKS_USED after; a
-	// single-attack combatant gets ACTION_USED). An NPC's multiattack is the
-	// master's, who may attack again. With as_reaction the attack is an
+	// single-attack combatant gets ACTION_USED). The master's call past the action,
+	// the attacks, the bonus action or the reaction is warned (MasterRuleWarning)
+	// and goes with the rule in confirmed_rules. A line of a stat block is never a
+	// bonus action attack. A step of an NPC's Multiattack that is no attack
+	// (UseCreatureAction) may take the action first: the routine's attacks are all
+	// still to make. With as_reaction the attack is an
 	// opportunity attack: a melee attack off turn that spends the reaction
 	// instead of the action. Without an opportunity_offer_id the server does not
 	// check the trigger: any target within reach, an ally included, is accepted,
@@ -947,8 +953,12 @@ type CombatServiceClient interface {
 	//
 	// A player must be in reach: the target at most the attack's range (a
 	// melee attack: its reach, 5 ft unless the weapon says more) from them.
-	// Disadvantage at long range or next to an enemy is not applied yet. The
-	// master is never held to the reach.
+	// A ranged attack beyond its normal range (past the long range too, for a shot the
+	// master confirmed) or next to a hostile creature rolls with disadvantage. On a map
+	// the master past the attack's range is warned and may go ahead (`REACH` in
+	// `MasterRuleWarning`, `SPELL_RANGE` for a spell's line); a creature with no
+	// square is refused to a player only. An answer to an opportunity attack
+	// offer asks no distance.
 	//
 	// Every stream gets `encounter_changed`; the master's, and a player's when
 	// no hidden combatant is involved, `combat_log_changed`.
@@ -966,11 +976,9 @@ type CombatServiceClient interface {
 	//     as_reaction is set for an attack that is not melee or on the
 	//     attacker's own turn.
 	//   - `failed_precondition` (EncounterBlocked): NOT_ACTIVE, NOT_YOUR_TURN
-	//     (the attacker is not on turn; not for as_reaction), ACTION_USED or
-	//     ATTACKS_USED (a player), ATTACKS_USED (the master's NPC made as many
-	//     attacks as its creature's Multiattack has; other NPCs are not held to a
-	//     count), REACTION_USED (as_reaction, a player),
-	//     COMBATANT_DOWN,
+	//     (the attacker is not on turn; not for as_reaction), ACTION_USED,
+	//     BONUS_ACTION_USED, ATTACKS_USED or REACTION_USED (as_reaction), these four
+	//     for a player, COMBATANT_DOWN,
 	//     TARGET_DEFEATED, NOT_PLACED (a player without a square, or a target
 	//     without one), TARGET_OUT_OF_REACH (with missing_ft) and WRONG_DICE_MODE.
 	//     With opportunity_offer_id, also REACTION_PENDING while another attack
@@ -1083,8 +1091,8 @@ type CombatServiceClient interface {
 	// spends the action and no points: the master keeps the pool.
 	//
 	// The combatant must be on turn. Its player may act for their own
-	// character, and the master for any (the master may act again with the
-	// action used).
+	// character, and the master for any (with the action, the bonus action or the
+	// reaction used, the master is warned: MasterRuleWarning).
 	//
 	// Errors:
 	//   - `not_found`: the combat or the combatant is not in this campaign's
@@ -1186,8 +1194,10 @@ type CombatServiceClient interface {
 	//
 	// targets are who it touches, as the caller sees them, in range (the spell's
 	// range from the caster, a king's move at 5 ft a square; Self is the caster
-	// alone, Touch is 5 ft; the master is never held to the range, and the caster
-	// may target itself). A spell that targets one creature takes one; one with
+	// alone, Touch is 5 ft; on a map the master's target, point of origin, teleport
+	// destination or Revivify touch beyond it is warned, `SPELL_RANGE` in
+	// `MasterRuleWarning`; the caster may target itself). A spell
+	// that targets one creature takes one; one with
 	// "an additional creature" per slot level takes one more for each level above
 	// the spell's; an area spell takes any number, even none. A spell with no
 	// target but the caster (Self) takes none. A cast takes at most 10 targets, the
@@ -1291,7 +1301,7 @@ type CombatServiceClient interface {
 	// connected to the origin instead. A point the caster does not see because a wall
 	// is in the way comes into being on the near side of the wall (SRD, "Targets"):
 	// `origin` of the answer is the effective one (the master is not held to this,
-	// and nor to the range).
+	// and the preview does not hold the master to the range: the cast warns).
 	//
 	// The cover of each target is measured from the point of origin, not from the
 	// caster, and counts only when the spell's saving throw is a Dexterity one
@@ -1392,7 +1402,8 @@ type CombatServiceClient interface {
 	//   - `invalid_argument`: the slot does not fit Escudo (below the 1st level, or
 	//     not one of the character's).
 	//   - `failed_precondition` (EncounterBlocked): ENCOUNTER_ENDED,
-	//     NOT_AWAITING_REACTION, NO_SLOT (with min_level) and REACTION_USED.
+	//     NOT_AWAITING_REACTION, NO_SLOT (with min_level) and REACTION_USED (a player;
+	//     the master is warned instead, MasterRuleWarning).
 	UseReaction(context.Context, *connect.Request[v1.UseReactionRequest]) (*connect.Response[v1.UseReactionResponse], error)
 	// DeclineReaction lets the hit go ("Não usar"): the pending damage goes on to
 	// AWAITING_ROLL. The target's player may call it for their own character, and
@@ -1563,6 +1574,8 @@ type CombatServiceClient interface {
 	//     NOT_YOUR_TURN_TO_ANSWER (out of order, or already answered or closed),
 	//     NO_SLOT (with min_level), REACTION_USED, REACTION_NEEDS_ROLL,
 	//     WRONG_DICE_MODE.
+	// REACTION_USED is a player's: the master is warned instead (MasterRuleWarning). A READIED window alone refuses
+	// both, unless the master confirmed the spent reaction when they fired it.
 	AnswerReaction(context.Context, *connect.Request[v1.AnswerReactionRequest]) (*connect.Response[v1.AnswerReactionResponse], error)
 	// MarkReactionRolling says the reactor's player is using an optional reaction and
 	// is rolling its die now (a physical die takes a while to type). It sets
@@ -1772,18 +1785,30 @@ type CombatServiceClient interface {
 	// spell's save, opens the damage the save governs as pending damage (half for a target that saves
 	// when the action says so; roll them with RollDamage) and gives the condition to a target that
 	// fails. An action with no roll spends the action and writes the line, nothing else. The action
-	// is spent, as a spell's is. The master alone: the stat block's numbers never reach a player,
+	// is spent, as a spell's is. An action the NPC's Multiattack names as a step (a Frightful
+	// Presence) is part of that one action: it goes before, between or after the routine's attacks,
+	// as many times a turn as the step's count, once when the step has no number. With the action
+	// spent and no such step left, the call is refused with `MasterRuleWarning` (ACTION_USED) until
+	// `confirmed_rules` names it. The master alone: the stat block's numbers never reach a player,
 	// who reads the save they made and the damage they take (RN-20).
 	//
 	// On a map, an action with an area (a cone, a line, a sphere) is placed with `origin` or
 	// `direction` as CastSpell places a spell, and the server takes who is inside; without a map the
 	// master names the `target_ids`. An action with no area takes the `target_ids` it lists.
 	//
+	// On a map, a target farther from the creature than the distance the action's text gives ("one creature it can see
+	// within 60 ft.") is warned (`MasterRuleWarning`, ACTION_RANGE, with `missing_ft` and the target) until
+	// `confirmed_rules` names it; nothing is written by the warned call. A creature with no square, a combat without a map
+	// and a text with no distance are the master's to judge. GetTurnOptions lists who is within it
+	// (`creature_action_targets`).
+	//
 	// Errors:
 	//   - `not_found`, `permission_denied`: as TakeAction. A player gets `permission_denied`.
 	//   - `invalid_argument`: no action key, a target repeated or too many, or an area chosen for an
 	//     action that has none (or none for one that needs it).
-	//   - `failed_precondition` (EncounterBlocked): NOT_YOUR_TURN, ACTION_USED, INCAPACITATED,
+	//   - `failed_precondition` (MasterRuleWarning): ACTION_USED and ACTION_RANGE, as above.
+	//   - `failed_precondition` (EncounterBlocked): NOT_YOUR_TURN, INCAPACITATED,
+	//     CREATURE_ACTION_RECHARGING, CREATURE_ACTION_NO_USES_LEFT,
 	//     TARGET_DEFEATED, and CREATURE_ACTION_UNAVAILABLE (the combatant is no NPC, its stat block
 	//     has no such action, or the action is an attack roll or a Multiattack: those are made with
 	//     TakeAction).
@@ -3017,6 +3042,8 @@ type CombatServiceHandler interface {
 	//     defeated, hidden or took the Disengage action, or the same offer already
 	//     waits (NO_OPPORTUNITY), also when a move made it; the reactor is a creature
 	//     that may not attack (CREATURE_CANNOT_ATTACK).
+	// For an NPC reactor with its reaction spent the master is warned instead (MasterRuleWarning): confirmed, the offer
+	// waits for its attack, which keeps the rule without asking again.
 	OfferOpportunity(context.Context, *connect.Request[v1.OfferOpportunityRequest]) (*connect.Response[v1.OfferOpportunityResponse], error)
 	// WithdrawOpportunity is the master's "Retirar a oferta": he takes back an
 	// opportunity offer that nobody answered (he offered it by mistake). The offer
@@ -3272,8 +3299,12 @@ type CombatServiceHandler interface {
 	// way round. With Extra Attack the first weapon attack spends
 	// it and the next ones of the same Attack action (2 at level 5) are allowed
 	// while options.economy.attacks_left is above 0 (ATTACKS_USED after; a
-	// single-attack combatant gets ACTION_USED). An NPC's multiattack is the
-	// master's, who may attack again. With as_reaction the attack is an
+	// single-attack combatant gets ACTION_USED). The master's call past the action,
+	// the attacks, the bonus action or the reaction is warned (MasterRuleWarning)
+	// and goes with the rule in confirmed_rules. A line of a stat block is never a
+	// bonus action attack. A step of an NPC's Multiattack that is no attack
+	// (UseCreatureAction) may take the action first: the routine's attacks are all
+	// still to make. With as_reaction the attack is an
 	// opportunity attack: a melee attack off turn that spends the reaction
 	// instead of the action. Without an opportunity_offer_id the server does not
 	// check the trigger: any target within reach, an ally included, is accepted,
@@ -3297,8 +3328,12 @@ type CombatServiceHandler interface {
 	//
 	// A player must be in reach: the target at most the attack's range (a
 	// melee attack: its reach, 5 ft unless the weapon says more) from them.
-	// Disadvantage at long range or next to an enemy is not applied yet. The
-	// master is never held to the reach.
+	// A ranged attack beyond its normal range (past the long range too, for a shot the
+	// master confirmed) or next to a hostile creature rolls with disadvantage. On a map
+	// the master past the attack's range is warned and may go ahead (`REACH` in
+	// `MasterRuleWarning`, `SPELL_RANGE` for a spell's line); a creature with no
+	// square is refused to a player only. An answer to an opportunity attack
+	// offer asks no distance.
 	//
 	// Every stream gets `encounter_changed`; the master's, and a player's when
 	// no hidden combatant is involved, `combat_log_changed`.
@@ -3316,11 +3351,9 @@ type CombatServiceHandler interface {
 	//     as_reaction is set for an attack that is not melee or on the
 	//     attacker's own turn.
 	//   - `failed_precondition` (EncounterBlocked): NOT_ACTIVE, NOT_YOUR_TURN
-	//     (the attacker is not on turn; not for as_reaction), ACTION_USED or
-	//     ATTACKS_USED (a player), ATTACKS_USED (the master's NPC made as many
-	//     attacks as its creature's Multiattack has; other NPCs are not held to a
-	//     count), REACTION_USED (as_reaction, a player),
-	//     COMBATANT_DOWN,
+	//     (the attacker is not on turn; not for as_reaction), ACTION_USED,
+	//     BONUS_ACTION_USED, ATTACKS_USED or REACTION_USED (as_reaction), these four
+	//     for a player, COMBATANT_DOWN,
 	//     TARGET_DEFEATED, NOT_PLACED (a player without a square, or a target
 	//     without one), TARGET_OUT_OF_REACH (with missing_ft) and WRONG_DICE_MODE.
 	//     With opportunity_offer_id, also REACTION_PENDING while another attack
@@ -3433,8 +3466,8 @@ type CombatServiceHandler interface {
 	// spends the action and no points: the master keeps the pool.
 	//
 	// The combatant must be on turn. Its player may act for their own
-	// character, and the master for any (the master may act again with the
-	// action used).
+	// character, and the master for any (with the action, the bonus action or the
+	// reaction used, the master is warned: MasterRuleWarning).
 	//
 	// Errors:
 	//   - `not_found`: the combat or the combatant is not in this campaign's
@@ -3536,8 +3569,10 @@ type CombatServiceHandler interface {
 	//
 	// targets are who it touches, as the caller sees them, in range (the spell's
 	// range from the caster, a king's move at 5 ft a square; Self is the caster
-	// alone, Touch is 5 ft; the master is never held to the range, and the caster
-	// may target itself). A spell that targets one creature takes one; one with
+	// alone, Touch is 5 ft; on a map the master's target, point of origin, teleport
+	// destination or Revivify touch beyond it is warned, `SPELL_RANGE` in
+	// `MasterRuleWarning`; the caster may target itself). A spell
+	// that targets one creature takes one; one with
 	// "an additional creature" per slot level takes one more for each level above
 	// the spell's; an area spell takes any number, even none. A spell with no
 	// target but the caster (Self) takes none. A cast takes at most 10 targets, the
@@ -3641,7 +3676,7 @@ type CombatServiceHandler interface {
 	// connected to the origin instead. A point the caster does not see because a wall
 	// is in the way comes into being on the near side of the wall (SRD, "Targets"):
 	// `origin` of the answer is the effective one (the master is not held to this,
-	// and nor to the range).
+	// and the preview does not hold the master to the range: the cast warns).
 	//
 	// The cover of each target is measured from the point of origin, not from the
 	// caster, and counts only when the spell's saving throw is a Dexterity one
@@ -3742,7 +3777,8 @@ type CombatServiceHandler interface {
 	//   - `invalid_argument`: the slot does not fit Escudo (below the 1st level, or
 	//     not one of the character's).
 	//   - `failed_precondition` (EncounterBlocked): ENCOUNTER_ENDED,
-	//     NOT_AWAITING_REACTION, NO_SLOT (with min_level) and REACTION_USED.
+	//     NOT_AWAITING_REACTION, NO_SLOT (with min_level) and REACTION_USED (a player;
+	//     the master is warned instead, MasterRuleWarning).
 	UseReaction(context.Context, *connect.Request[v1.UseReactionRequest]) (*connect.Response[v1.UseReactionResponse], error)
 	// DeclineReaction lets the hit go ("Não usar"): the pending damage goes on to
 	// AWAITING_ROLL. The target's player may call it for their own character, and
@@ -3913,6 +3949,8 @@ type CombatServiceHandler interface {
 	//     NOT_YOUR_TURN_TO_ANSWER (out of order, or already answered or closed),
 	//     NO_SLOT (with min_level), REACTION_USED, REACTION_NEEDS_ROLL,
 	//     WRONG_DICE_MODE.
+	// REACTION_USED is a player's: the master is warned instead (MasterRuleWarning). A READIED window alone refuses
+	// both, unless the master confirmed the spent reaction when they fired it.
 	AnswerReaction(context.Context, *connect.Request[v1.AnswerReactionRequest]) (*connect.Response[v1.AnswerReactionResponse], error)
 	// MarkReactionRolling says the reactor's player is using an optional reaction and
 	// is rolling its die now (a physical die takes a while to type). It sets
@@ -4122,18 +4160,30 @@ type CombatServiceHandler interface {
 	// spell's save, opens the damage the save governs as pending damage (half for a target that saves
 	// when the action says so; roll them with RollDamage) and gives the condition to a target that
 	// fails. An action with no roll spends the action and writes the line, nothing else. The action
-	// is spent, as a spell's is. The master alone: the stat block's numbers never reach a player,
+	// is spent, as a spell's is. An action the NPC's Multiattack names as a step (a Frightful
+	// Presence) is part of that one action: it goes before, between or after the routine's attacks,
+	// as many times a turn as the step's count, once when the step has no number. With the action
+	// spent and no such step left, the call is refused with `MasterRuleWarning` (ACTION_USED) until
+	// `confirmed_rules` names it. The master alone: the stat block's numbers never reach a player,
 	// who reads the save they made and the damage they take (RN-20).
 	//
 	// On a map, an action with an area (a cone, a line, a sphere) is placed with `origin` or
 	// `direction` as CastSpell places a spell, and the server takes who is inside; without a map the
 	// master names the `target_ids`. An action with no area takes the `target_ids` it lists.
 	//
+	// On a map, a target farther from the creature than the distance the action's text gives ("one creature it can see
+	// within 60 ft.") is warned (`MasterRuleWarning`, ACTION_RANGE, with `missing_ft` and the target) until
+	// `confirmed_rules` names it; nothing is written by the warned call. A creature with no square, a combat without a map
+	// and a text with no distance are the master's to judge. GetTurnOptions lists who is within it
+	// (`creature_action_targets`).
+	//
 	// Errors:
 	//   - `not_found`, `permission_denied`: as TakeAction. A player gets `permission_denied`.
 	//   - `invalid_argument`: no action key, a target repeated or too many, or an area chosen for an
 	//     action that has none (or none for one that needs it).
-	//   - `failed_precondition` (EncounterBlocked): NOT_YOUR_TURN, ACTION_USED, INCAPACITATED,
+	//   - `failed_precondition` (MasterRuleWarning): ACTION_USED and ACTION_RANGE, as above.
+	//   - `failed_precondition` (EncounterBlocked): NOT_YOUR_TURN, INCAPACITATED,
+	//     CREATURE_ACTION_RECHARGING, CREATURE_ACTION_NO_USES_LEFT,
 	//     TARGET_DEFEATED, and CREATURE_ACTION_UNAVAILABLE (the combatant is no NPC, its stat block
 	//     has no such action, or the action is an attack roll or a Multiattack: those are made with
 	//     TakeAction).

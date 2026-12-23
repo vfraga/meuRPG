@@ -11,6 +11,7 @@ import (
 
 	"github.com/PuraFome/meuRPG/backend/internal/play/against"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/zonedef"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
 )
@@ -36,7 +37,7 @@ func (s *Service) askZoneSave(ctx context.Context, c *combatTx, k zoneCatch, own
 	trigger := windowTrigger{Actor: owner.ID, Target: k.who.ID, Key: k.z.row.SpellKey, Zone: k.z.row.ID, Phase: k.why}
 	if k.made != nil { // a catch at the cast: the cast records the creature, with the conditions the answer may change
 		h := castHit{Target: k.who.ID}
-		if k.z.def.kind == zoneProne {
+		if k.z.def.Kind == zonedef.Prone {
 			h.CondSet, h.CondBefore = true, slices.Clone(k.who.Conditions)
 		}
 		k.made.Hits = append(k.made.Hits, h)
@@ -246,13 +247,13 @@ func (wv *windowView) zoneOfWindow(id string) *zone {
 // zoneSaveText says what the save asks, without a number.
 func zoneSaveText(z *zone, names func(string) string) string {
 	ability := names("ability:" + z.row.SaveAbility)
-	if z.def.kind == zoneProne {
+	if z.def.Kind == zonedef.Prone {
 		return "Teste de resistência de " + ability + ". Se falhar, você cai no chão."
 	}
-	if z.def.kind == zoneRetch {
+	if z.def.Kind == zonedef.Retch {
 		return "Teste de resistência de " + ability + ". Se falhar, você passa a ação deste turno enjoado e cambaleando."
 	}
-	if z.def.kind == zoneRestrain {
+	if z.def.Kind == zonedef.Restrain {
 		return "Teste de resistência de " + ability + ". Se falhar, você fica impedido até se soltar."
 	}
 	return "Teste de resistência de " + ability + ". Se falhar, você sofre dano de " + names(z.row.DamageType) + ". Se passar, metade do dano."

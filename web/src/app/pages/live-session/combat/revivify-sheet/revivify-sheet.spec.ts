@@ -11,6 +11,8 @@ import {
 } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import {
   PreviewRevivifyResponseSchema,
+  RevivifyUnavailableReason,
+  RevivifyUnavailableSchema,
   RevivifyRequestSchema,
   RevivifyRequestStatus,
   RevivifyTargetSchema,
@@ -22,6 +24,8 @@ import { RevivifyClient } from '../../../../core/revivify/revivify-client';
 import { RevivifySheet, type RevivifySheetData } from './revivify-sheet';
 import { nextTurn } from '../../../../../test-settle';
 import { fakeCombatClient } from '../../../../core/combat/combat-client-testing';
+import { MasterRule } from '../../../../../gen/meurpg/play/v1/rule_warning_pb';
+import { answerWarnings, warningError } from '../../../../shared/rule-warning/rule-warning-testing';
 
 const text = (el: Element | null | undefined) =>
   (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
@@ -332,6 +336,87 @@ describe('RevivifySheet in a combat', () => {
     expect(text(h.el.querySelector('[role=alert]'))).toContain(
       'Sua ação já foi usada neste turno.',
     );
+  });
+});
+
+describe('RevivifySheet for the master', () => {
+  const unavailable = (targetId: string, name: string, reason: RevivifyUnavailableReason) =>
+    create(RevivifyUnavailableSchema, {
+      targetId,
+      name,
+      reason,
+      deathRound: 4,
+      roundsSinceDeath: 4,
+    });
+  const farPreview = create(PreviewRevivifyResponseSchema, {
+    targets: [],
+    unavailable: [
+      unavailable('far', 'Capitão Goblin', RevivifyUnavailableReason.TOO_FAR),
+      unavailable('late', 'Goblin 1', RevivifyUnavailableReason.TOO_LONG_AGO),
+    ],
+    slot: create(SpellSlotSchema, { level: 3 }),
+    slotsFree: 2,
+    countsTime: true,
+  });
+  const preview = () => Promise.resolve(farPreview);
+
+  it('lists a creature that is only too far, pickable, with the gavel and the reason', async () => {
+    const h = await mount(true, { preview });
+    const rows = Array.from(h.el.querySelectorAll('.row'));
+    expect(rows.map((r) => text(r.querySelector('.row__title')))).toEqual(['Capitão Goblin']);
+    expect(text(rows[0].querySelector('app-row-reason'))).toBe(
+      'gavelLonge demais: alcance de 1,5 m',
+    );
+    const radio = rows[0].querySelector('input')!;
+    expect(radio.disabled).toBe(false);
+    expect(radio.getAttribute('aria-describedby')).toBe(
+      rows[0].querySelector('app-row-reason')!.id,
+    );
+    expect(text(h.el.querySelector('app-outside-rule-note'))).toContain('Fora da regra:');
+    expect(text(h.el)).not.toContain('Só aparece quem a magia pode alcançar agora.');
+    expect(text(rows[0])).not.toContain('Ao lado');
+  });
+
+  it('warns, and a yes sends the same cast with the rules', async () => {
+    const warned = warningError([MasterRule.REACH]);
+    const answer = {
+      encounter: encounter({ id: 'enc', currentCombatantId: 'i' }),
+      cast: {},
+      summoned: [],
+    };
+    const h = await mount(true, {
+      preview,
+      cast: vi.fn().mockRejectedValueOnce(warned).mockResolvedValue(answer),
+    });
+    const dialog = answerWarnings(true);
+    h.el.querySelector<HTMLInputElement>('.row input')!.click();
+    await settle(h);
+    await click(h, 'Próximo');
+    await tick(h);
+    await click(h, 'Conjurar Revivificar');
+    expect(dialog.opened[0].subtitle).toBe('Ilaria · Revivificar');
+    expect(h.cast).toHaveBeenCalledTimes(2);
+    const [first, second] = h.cast.mock.calls;
+    expect(second.slice(0, 5)).toEqual(first.slice(0, 5));
+    expect(second[4]).toBe('far');
+    expect(second[6]).toEqual([MasterRule.REACH]);
+    expect(text(h.el)).toContain('Capitão Goblin voltou à vida.');
+  });
+
+  it('"Cancelar" leaves the sheet on the confirmation with no error', async () => {
+    const h = await mount(true, {
+      preview,
+      cast: () => Promise.reject(warningError([MasterRule.REACH])),
+    });
+    answerWarnings(false);
+    h.el.querySelector<HTMLInputElement>('.row input')!.click();
+    await settle(h);
+    await click(h, 'Próximo');
+    await tick(h);
+    await click(h, 'Conjurar Revivificar');
+    expect(h.cast).toHaveBeenCalledTimes(1);
+    expect(button(h, 'Conjurar Revivificar')).toBeDefined();
+    expect(h.el.querySelector('.mr-notice--danger')).toBeNull();
   });
 });
 

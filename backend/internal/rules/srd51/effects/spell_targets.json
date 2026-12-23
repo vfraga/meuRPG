@@ -83,7 +83,7 @@
     "spell:chain-lightning": { "kind": "creatures", "count": 4, "per_slot_level": 1, "within_ft": 30, "within_of": "first", "label_pt": "Um alvo e até 3 outros a até 9 m do primeiro, mais 1 por nível acima do 6º" },
     "spell:wall-of-ice": { "kind": "creatures", "count": 10, "label_pt": "Até 10 criaturas cortadas pela muralha; o mestre aplica às demais" },
     "spell:slow": { "kind": "creatures", "count": 6 },
-    "spell:pass-without-trace": { "kind": "creatures", "reach_ft": 30, "label_pt": "Quantas criaturas quiser, a até 9 m de você" },
+    "spell:pass-without-trace": { "kind": "creatures", "reach_ft": 30, "label_pt": "Até 10 criaturas, a até 9 m de você" },
     "spell:seeming": { "kind": "creatures", "count": 10, "label_pt": "Até 10 criaturas; o mestre aplica às demais" }
   }
 }

@@ -16,6 +16,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
 
@@ -110,6 +111,8 @@ type helpPlan struct {
 	allyID   string
 	targetID string // a Help with an attack
 	taskKey  string // a Help with a check
+	// confirmed are the rules the master confirms going past (#1257).
+	confirmed []playv1.MasterRule
 }
 
 // parseHelpPlan reads the ids and the form of a Help, refusing a request whose form does not fit its
@@ -123,7 +126,7 @@ func parseHelpPlan(msg *playv1.HelpRequest) (helpPlan, error) {
 	if p.allyID, err = parseCombatID(msg.GetAllyId(), "combatant"); err != nil {
 		return p, err
 	}
-	p.kind, p.taskKey = msg.GetKind(), msg.GetTaskKey()
+	p.kind, p.taskKey, p.confirmed = msg.GetKind(), msg.GetTaskKey(), msg.GetConfirmedRules()
 	switch p.kind {
 	case playv1.HelpKind_HELP_KIND_CHECK:
 		err = checkHelpWithACheck(msg)
@@ -159,6 +162,9 @@ func (s *Service) Help(
 	ctx context.Context,
 	req *connect.Request[playv1.HelpRequest],
 ) (*connect.Response[playv1.HelpResponse], error) {
+	if err := refuseConfirmed(ctx, req.Msg); err != nil {
+		return nil, err
+	}
 	m, key, encID, err := memberCall(ctx, req.Msg.GetCampaignId(), req.Msg.GetIdempotencyKey(), req.Msg.GetEncounterId())
 	if err != nil {
 		return nil, err
@@ -224,10 +230,13 @@ func (s *Service) giveHelp(ctx context.Context, c *combatTx, m authz.Membership,
 	if err := s.aimHelp(ctx, c, v, cs, helper, p, &row); err != nil {
 		return actionEvent{}, err
 	}
+	if err := c.settleRules(ctx, helper.ID, p.confirmed); err != nil {
+		return actionEvent{}, err
+	}
 	if _, err := breakRun(ctx, c, helper); err != nil {
 		return actionEvent{}, err
 	}
-	if err := spendAction(ctx, c, helper, v.master); err != nil {
+	if err := spendAction(ctx, c, helper); err != nil {
 		return actionEvent{}, err
 	}
 	inserted, err := c.q.InsertHelp(ctx, row)
@@ -266,7 +275,7 @@ func (s *Service) helpParties(ctx context.Context, c *combatTx, v combatViewer, 
 }
 
 // mustHaveHelpAction checks that Help is an action of the helper's sheet and that the action is
-// free (the master is not stopped by a spent action).
+// free (a spent one warns the master).
 func (s *Service) mustHaveHelpAction(ctx context.Context, c *combatTx, m authz.Membership, v combatViewer, helper playdb.Combatant) error {
 	opts, err := s.optionsOf(ctx, c.tx, m.CampaignID, helper)
 	if err != nil {
@@ -277,8 +286,8 @@ func (s *Service) mustHaveHelpAction(ctx context.Context, c *combatTx, m authz.M
 	switch {
 	case i < 0:
 		return errContest(playv1.ContestBlockedReason_CONTEST_BLOCKED_REASON_NOT_AVAILABLE, "the combatant has no Help action")
-	case !list[i].GetEnabled() && !v.master:
-		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_ACTION_USED, "the action of this turn is used")
+	case !list[i].GetEnabled():
+		return c.takeEconomy(v, helper.ID, spentActionError(list[i], v.master))
 	}
 	return nil
 }
@@ -301,8 +310,8 @@ func (s *Service) aimHelp(ctx context.Context, c *combatTx, v combatViewer, cs [
 	return nil
 }
 
-// helpTarget finds the creature a Help with an attack aims at: a standing enemy of the helper's
-// side, within 5 feet of the helper unless the master gives it or the combat is a theatre.
+// helpTarget finds the creature a Help with an attack aims at: a standing enemy of the helper's side, within 5 feet of
+// the helper on a map (a player is refused, the master is warned: takeReach).
 func helpTarget(c *combatTx, v combatViewer, cs []playdb.Combatant, helper playdb.Combatant, targetID string) (playdb.Combatant, error) {
 	target, err := findCombatant(cs, targetID, v)
 	if err != nil {
@@ -311,22 +320,9 @@ func helpTarget(c *combatTx, v combatViewer, cs []playdb.Combatant, helper playd
 	if target.Defeated || target.Side == helper.Side || target.ID == helper.ID {
 		return target, errContest(playv1.ContestBlockedReason_CONTEST_BLOCKED_REASON_NOT_AN_ALLY, "the target is not a creature the ally can attack")
 	}
-	if !v.master && !isTheatre(c.enc) {
-		return target, mustBeWithinHelpReach(helper, target)
-	}
-	return target, nil
-}
-
-// mustBeWithinHelpReach checks that both are on the map and the helper is within 5 feet of the target.
-func mustBeWithinHelpReach(helper, target playdb.Combatant) error {
-	if !placed(helper) || !placed(target) {
-		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_NOT_PLACED, "the combatants must be on the map")
-	}
-	if dist, _ := distanceFt(helper, target); dist > combat.MeleeReachFt {
-		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH, "the target is beyond 5 feet of the helper",
-			func(b *playv1.EncounterBlocked) { b.MissingFt = dist - combat.MeleeReachFt })
-	}
-	return nil
+	return target, c.takeReach(v.mayGoPast(), helper, target, "the target is beyond 5 feet of the helper", func(dist int32) (int32, error) {
+		return reach.Past(combat.MeleeReachFt, dist), nil
+	})
 }
 
 // mustBeATask checks that a Help with a check names a check the app knows (a skill or an

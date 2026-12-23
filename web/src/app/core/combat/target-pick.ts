@@ -3,7 +3,7 @@ import type { Attack } from '../../../gen/meurpg/rules/v1/rules_pb';
 import { tight } from '../format/text';
 import { listing } from './cover';
 import { damageText } from './combat-options';
-import type { TargetRule } from './cast-flow';
+import { type TargetRule, pickLimit } from './cast-flow';
 
 /**
  * Choosing the target on the map (C7-04, C7-05): the pure part. The rows are the ones the server already offers for the
@@ -17,6 +17,8 @@ export interface PickRow {
   readonly label: string;
   /** Why the creature cannot be chosen, short ("cobertura total", "fora de alcance"); `''` when it can. */
   readonly reason: string;
+  /** The master's: the rule a tappable creature breaks ("fora de alcance"); the server warns. */
+  readonly warn?: string;
   /** A valid target with a catch: "Longe: desvantagem". */
   readonly note: string;
 }
@@ -25,12 +27,15 @@ export interface PickRow {
 export const NOT_SEEN = 'não vê este alvo';
 
 /** The server's word on a target that cannot be chosen, as the map says it. */
-export function reasonOf(t: TargetInReach): string {
+export function reasonOf(t: TargetInReach, master = false): string {
   // The master acting for a character: a creature the character does not see is listed and dimmed (C8-01).
   if (t.notSeen) {
     return NOT_SEEN;
   }
-  const cover = listing(t);
+  const cover = listing(t, master);
+  if (cover.kind === 'warned' || master) {
+    return '';
+  }
   if (cover.kind === 'blocked') {
     return cover.text;
   }
@@ -38,6 +43,14 @@ export function reasonOf(t: TargetInReach): string {
     return 'cobertura total';
   }
   return t.tooFar ? 'fora de alcance' : '';
+}
+
+/** What the master is warned about on a creature he may still tap; `''` within the rules. */
+export function warnOf(t: TargetInReach, master: boolean): string {
+  if (!master || t.notSeen) {
+    return '';
+  }
+  return t.untargetable ? 'cobertura total' : t.tooFar ? 'fora de alcance' : '';
 }
 
 /** A weapon thrown or fired past its normal range, within the long one, still hits: with disadvantage (the server's reach says
@@ -55,11 +68,14 @@ export function attackPickRows(
   targets: readonly TargetInReach[],
   attack: Pick<Attack, 'rangeFt' | 'longRangeFt'>,
   casterId = '',
+  master = false,
 ): PickRow[] {
   return targets.map((t) => {
-    const reason = reasonOf(t);
+    const reason = reasonOf(t, master);
+    const warn = warnOf(t, master);
     const label = t.combatantId === casterId ? `${t.label} (você)` : t.label;
-    return { id: t.combatantId, label, reason, note: reason ? '' : farNote(t, attack) };
+    const note = reason || t.tooFar ? '' : farNote(t, attack);
+    return { id: t.combatantId, label, reason, note, ...(warn ? { warn } : {}) };
   });
 }
 
@@ -68,29 +84,32 @@ export function castPickRows(
   targets: readonly TargetInReach[],
   casterId: string,
   self: boolean,
+  master = false,
 ): PickRow[] {
   return targets
     .filter((t) => self || t.combatantId !== casterId)
     .map((t) => ({
       id: t.combatantId,
       label: t.combatantId === casterId ? `${t.label} (você)` : t.label,
-      reason: reasonOf(t),
+      reason: reasonOf(t, master),
+      ...(warnOf(t, master) ? { warn: warnOf(t, master) } : {}),
       note: '',
     }));
 }
 
-/** The picks after a tap on a valid creature: one target replaces; several toggle up to the limit; darts add one each. */
+/** The picks after a tap on a valid creature: one target replaces; several toggle up to the limit; darts add one each.
+ * The limit is the slot's number, or the master's cap. */
 export function tapped(rule: TargetRule, picks: readonly string[], id: string): string[] {
   switch (rule.kind) {
     case 'single':
       return [id];
     case 'darts':
-      return picks.length < rule.max ? [...picks, id] : [...picks];
+      return picks.length < pickLimit(rule) ? [...picks, id] : [...picks];
     default:
       if (picks.includes(id)) {
         return picks.filter((p) => p !== id);
       }
-      return picks.length < rule.max ? [...picks, id] : [...picks];
+      return picks.length < pickLimit(rule) ? [...picks, id] : [...picks];
   }
 }
 
@@ -105,7 +124,11 @@ export function counts(picks: readonly string[]): Map<string, number> {
 
 /** Whether the picks are enough to confirm: every dart placed, or at least the rule's minimum of targets. */
 export function enough(rule: TargetRule, picks: readonly string[]): boolean {
-  return rule.kind === 'darts' ? picks.length === rule.max : picks.length >= Math.max(rule.min, 1);
+  if (rule.kind !== 'darts') {
+    return picks.length >= Math.max(rule.min, 1);
+  }
+  // The master may hand out rays past the slot's number.
+  return rule.cap ? picks.length >= rule.max : picks.length === rule.max;
 }
 
 /** The words of the bar: its title and the line under it. */
@@ -132,9 +155,15 @@ export function pickWords(i: {
       hint: `Cada toque põe um ${unit[0]}; um alvo pode levar vários.`,
     };
   }
-  if (rule.kind === 'multi') {
+  // A spell of one target that the master may go past reads as a choice of one until a second creature is tapped.
+  if (rule.kind === 'multi' && (rule.max > 1 || picks.length > 1)) {
+    // Past the number the slot takes (the master's) there is no "até".
+    const of =
+      picks.length > rule.max
+        ? `de ${rule.max} ${rule.max === 1 ? 'alvo' : 'alvos'}`
+        : `de até ${rule.max} alvos`;
     return {
-      title: `${name} · ${picks.length} de até ${rule.max} alvos`,
+      title: `${name} · ${picks.length} ${of}`,
       hint: 'Toque em quem a magia atinge; toque de novo para tirar.',
     };
   }
@@ -147,7 +176,14 @@ export function pickWords(i: {
   }
   return {
     title: `${name} em ${i.labels.get(first) ?? ''}`,
-    hint: tight([i.detail, 'toque em outro anel para trocar'].filter(Boolean).join(' · ')),
+    hint: tight(
+      [
+        i.detail,
+        rule.kind === 'multi' ? 'toque de novo para tirar' : 'toque em outro anel para trocar',
+      ]
+        .filter(Boolean)
+        .join(' · '),
+    ),
   };
 }
 

@@ -89,13 +89,13 @@ func bowHit(t *testing.T, a *armed, e *playv1.Encounter) {
 	bowBlow(t, a, e, 3)
 }
 
-// bowBlow is bowHit with the amount the master applies.
-func bowBlow(t *testing.T, a *armed, e *playv1.Encounter, amount int32) {
+// bowBlow is bowHit with the amount the master applies, and the rules the master confirms going past.
+func bowBlow(t *testing.T, a *armed, e *playv1.Encounter, amount int32, past ...playv1.MasterRule) {
 	t.Helper()
 	a.passTo(t, e, "Capitão Goblin")
 	a.put(t, "Pensantus", 1, 1)
 	a.h.roller.queue(15, 15)
-	hit := a.mustAttack(t, a.master, e, "Capitão Goblin", shortBow, "Toren", inAppRoll)
+	hit := a.mustAttack(t, a.master, e, "Capitão Goblin", shortBow, "Toren", confirmingAttack(inAppRoll, past))
 	id := hit.GetPendingDamage().GetId()
 	a.mustDamage(t, a.master, e, id, typedDamage(3))
 	zeroHPApply(t, a, e, id, amount)

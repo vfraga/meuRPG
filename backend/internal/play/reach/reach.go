@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 
+	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
@@ -68,4 +69,17 @@ func BehindCover(t grid.Terrain, pos map[string]grid.Square, casterID string) fu
 		to, ok := pos[id]
 		return placed && ok && id != casterID && t.CoverBetween(from, to, nil) == grid.CoverTotal
 	}
+}
+
+// WhyNot is why the spell does not reach a target other than its caster, or "" when it does.
+func WhyNot(spell *playv1.CastingSpell, t *playv1.CastingTarget, limit int32, limited, behind bool) string {
+	switch {
+	case limited && spell.GetCasterOnly():
+		return "Só quem conjura."
+	case limited && t.GetDistanceKnown() && Beyond(t.GetDistanceFt(), limit, NoSlack):
+		return OutOfReach(spell.GetRangeKind(), limit)
+	case behind && spell.GetMaxTargets() > 0:
+		return Behind
+	}
+	return ""
 }

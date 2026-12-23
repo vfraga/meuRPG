@@ -107,9 +107,11 @@ func TestALegendarySpendIsTheMastersAlone(t *testing.T) {
 	if !text.ok() {
 		t.Fatalf("the text spend: status %d %s", text.status, text.body)
 	}
+	// A wall of the cave stands between the dragon and Toren, out of its tail's reach: the master goes past both.
 	strike := w.master.call(playv1connect.CombatServiceRollAttackProcedure, &playv1.RollAttackRequest{
 		CampaignId: w.campaign, EncounterId: w.encounter.GetId(), AttackerId: dragon.GetId(), AttackKey: "basic:2", TargetId: w.combatant(w.toren).GetId(),
 		IdempotencyKey: newKey(), D20Faces: []int32{20, 20}, LegendaryOption: "tail-attack",
+		ConfirmedRules: []playv1.MasterRule{playv1.MasterRule_MASTER_RULE_TOTAL_COVER, playv1.MasterRule_MASTER_RULE_REACH},
 	})
 	if !strike.ok() {
 		t.Fatalf("the legendary attack: status %d %s", strike.status, strike.body)

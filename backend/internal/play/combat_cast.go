@@ -1,6 +1,7 @@
 package play
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -18,7 +19,9 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
 	"github.com/PuraFome/meuRPG/backend/internal/play/rollbonus"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rulewarn"
 	"github.com/PuraFome/meuRPG/backend/internal/play/wall"
+	"github.com/PuraFome/meuRPG/backend/internal/play/zonedef"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
@@ -199,7 +202,7 @@ func (s *Service) castSpell(ctx context.Context, m authz.Membership, req *connec
 		return nil, err
 	}
 	out := &castOut{v: viewerOf(heldViewer(ctx, m))}
-	res, err := s.write(ctx, combatWrite{m: m, key: call.key, hash: idem.Hash(req.Msg), kind: eventSpellCast, altKind: eventTrapTriggered, encounterID: call.encounterID}, func(c *combatTx) (any, error) {
+	res, err := s.write(ctx, combatWrite{m: m, key: call.key, hash: idem.Hash(req.Msg), kind: eventSpellCast, altKind: eventTrapTriggered, encounterID: call.encounterID, sameHeld: retryOfHeld(req.Msg)}, func(c *combatTx) (any, error) {
 		return newCastFlow(s, c, m, req.Msg, call, out).run(ctx)
 	})
 	if err != nil {
@@ -270,6 +273,9 @@ func (f *castFlow) run(ctx context.Context) (any, error) {
 	if err := f.prepare(ctx); err != nil {
 		return nil, err
 	}
+	if err := f.c.settleRules(ctx, f.caster.ID, f.req.GetConfirmedRules()); err != nil {
+		return nil, err
+	}
 	// A Counterspell, or the master's check of the table rule "Reações dos inimigos", can change the cast: it
 	// waits for the windows and happens when they are answered (PM-04, combat_reaction_hold.go).
 	if held, err := f.holdForWindow(ctx); err != nil {
@@ -316,7 +322,7 @@ func (f *castFlow) prepare(ctx context.Context) error {
 	}
 	f.aimAtCaster()
 	f.aimAtSteed()
-	for _, phase := range []func(context.Context) error{f.checkHitTargets, f.checkReleaseDice, f.checkPool, f.readModes, f.checkSpellAttack, f.checkFavor} {
+	for _, phase := range []func(context.Context) error{f.checkHitTargets, f.checkReleaseDice, f.checkPool, f.readModes, f.checkSpellAttack, f.checkFavor, f.heldBlocked, f.checkFavorHeld} {
 		if err := phase(ctx); err != nil {
 			return err
 		}
@@ -399,7 +405,7 @@ func (f *castFlow) pickSpell(ctx context.Context) error {
 	return nil
 }
 
-// checkEnabled refuses a spell the caster may not cast now. The master has the last word on the economy only.
+// checkEnabled refuses a spell the caster may not cast now. A spent economy warns the master (#1260).
 func (f *castFlow) checkEnabled(ctx context.Context) error {
 	if f.cast.enabled || f.readied != nil { // a readied spell was checked when it was cast, at Ready
 		return nil
@@ -412,7 +418,18 @@ func (f *castFlow) checkEnabled(ctx context.Context) error {
 				"this spell takes too long to cast in a fight: cast it outside the combat")
 		}
 	}
-	return castError(f.cast.reason, f.v.master)
+	return cmp.Or(f.c.takeEconomy(f.v, f.caster.ID, castError(f.cast.reason, false)), f.behindEconomy(ctx))
+}
+
+// behindEconomy is what the options' one reason hides: the bonus action spell limit (warned too) and a spent grant.
+func (f *castFlow) behindEconomy(ctx context.Context) error {
+	if combat.SpellLimited(combat.TurnState{SpellCast: f.caster.SpellCast, BonusSpellCast: f.caster.BonusSpellCast}, economyWordOf(f.cast.economy), int(f.cast.level)) {
+		f.c.warn.Note(rulewarn.Break{Rule: playv1.MasterRule_MASTER_RULE_BONUS_ACTION_SPELL_LIMIT, Breaker: f.caster.ID})
+	}
+	if g := f.cast.grant; f.req.GetSlot() == nil {
+		return f.s.spentUses(ctx, f.c, f.caster, g.GetResource(), g.GetUsesLeft(), g.GetUsesCost())
+	}
+	return nil
 }
 
 // pickSlot checks the slot the caster chose and reads the spell as it is at that level, with the damage type
@@ -510,9 +527,9 @@ func (f *castFlow) placeArea(ctx context.Context) error {
 	}
 	// A spell that keeps its area on the map lays it only when the request chooses a point: a cast without one is the
 	// spell as it was before the zones (its targets, its effects), and lays nothing.
-	if _, ok := zoneDefOfSpell(f.sp); ok && f.req.GetOrigin() != nil && !isTheatre(f.c.enc) {
+	if _, ok := zonedef.OfSpell(f.sp); ok && f.req.GetOrigin() != nil && !isTheatre(f.c.enc) {
 		f.sp.ZoneLaid = true
-		f.sp = withZoneSize(f.sp, f.slotLevel)
+		f.sp = zonedef.WithSize(f.sp, f.slotLevel)
 	}
 	f.placedArea = placementOf(f.sp) != playv1.AreaPlacement_AREA_PLACEMENT_UNSPECIFIED && !isTheatre(f.c.enc)
 	switch {
@@ -553,6 +570,9 @@ func (f *castFlow) planPlacedArea(ctx context.Context) error {
 	}); err != nil {
 		return err
 	}
+	if f.plan.missingFt > 0 {
+		f.c.warn.Note(rulewarn.Break{Rule: playv1.MasterRule_MASTER_RULE_SPELL_RANGE, Breaker: f.caster.ID, MissingFt: f.plan.missingFt})
+	}
 	f.targs, f.targets = make([]playdb.Combatant, len(f.plan.targets)), make([]castAim, len(f.plan.targets))
 	for i, t := range f.plan.targets {
 		f.targs[i], f.targets[i] = t.who, castAim{id: t.who.ID}
@@ -573,7 +593,7 @@ func (f *castFlow) checkMembers(context.Context) error {
 
 // checkTargetList checks who the spell may touch: a summoning spell takes none, and the others are held to
 // their number, their darts and their range.
-func (f *castFlow) checkTargetList(context.Context) error {
+func (f *castFlow) checkTargetList(ctx context.Context) error {
 	if f.sp.Summon != (f.req.GetSummon() != nil) {
 		return connect.NewError(connect.CodeInvalidArgument, errors.New("summon is for a summoning spell, and a summoning spell needs it"))
 	}
@@ -591,10 +611,28 @@ func (f *castFlow) checkTargetList(context.Context) error {
 		dartList[i] = t.darts
 	}
 	theatre := isTheatre(f.c.enc)
-	if err := f.s.checkMetaTargets(f.meta, f.v, planOn(f.v, f.terrain, f.known), f.cs, f.sp, f.caster, f.targs, dartList, f.sp.DartsAt(f.slotLevel), f.slotLevel, theatre); err != nil {
+	if err := f.s.checkMetaTargets(&f.c.warn, f.meta, f.v, planOn(f.v, f.terrain, f.known), f.cs, f.sp, f.caster, f.targs, dartList, f.sp.DartsAt(f.slotLevel), f.slotLevel, theatre); err != nil {
+		return err
+	}
+	if err := f.noteCovers(ctx); err != nil {
 		return err
 	}
 	return f.checkMarks(theatre)
+}
+
+// noteCovers reads who knows each total cover checkTargetList noted against the master's cast.
+func (f *castFlow) noteCovers(ctx context.Context) error {
+	for _, t := range f.targs {
+		if !f.c.warn.Broke(playv1.MasterRule_MASTER_RULE_TOTAL_COVER, t.ID) {
+			continue
+		}
+		cp, err := f.c.coverOf(ctx, f.v, f.terrain, nil, f.caster, t, f.cs)
+		if err != nil {
+			return err
+		}
+		f.c.warn.NoteCover(cp.restricted, cp.seenBy)
+	}
+	return nil
 }
 
 // checkMarks refuses a player's spell without an attack roll at a target the table marks beyond its reach, where no grid says how far it is (#1475); the master is not held (readsKnownWalls: the player).
@@ -719,7 +757,7 @@ func (f *castFlow) checkFavor(context.Context) error {
 	return favorRefusal(favorAsk{Own: ownsCharacter(f.v, f.caster)})
 }
 
-// checkFavorHeld validates the spend of a cast a reaction window holds: the replay makes the roll that spends it (and is no hold, so it
+// checkFavorHeld validates the spend of a cast a reaction window holds, before anything is asked or held: the replay makes the roll that spends it (and is no hold, so it
 // has nothing to validate: if the Inspiration cannot be spent by then, the roll is made without it).
 func (f *castFlow) checkFavorHeld(ctx context.Context) error {
 	if !f.req.GetSpendFavor() || f.c.replay != nil {
@@ -734,12 +772,6 @@ func (f *castFlow) checkFavorHeld(ctx context.Context) error {
 func (f *castFlow) holdForWindow(ctx context.Context) (bool, error) {
 	if f.sp.FeatureSummon {
 		return false, nil // a feature's summon is no spell to counter
-	}
-	if err := f.heldBlocked(ctx); err != nil {
-		return false, err
-	}
-	if err := f.checkFavorHeld(ctx); err != nil { // the replay would refuse it: refuse it now, before anything is held
-		return false, err
 	}
 	held, ok, err := f.s.holdCast(ctx, f.c, f.m, f.req, f.cs, f.caster, f.call.spellKey, int32(f.slotLevel), f.targs, f.sp.AttackType != "") //nolint:gosec // a slot level, 0 to 9
 	if err != nil {
@@ -971,7 +1003,7 @@ func (f *castFlow) affect(ctx context.Context) error {
 	if f.sp.HP != nil {
 		return f.affectHitPoints(ctx)
 	}
-	if def, ok := zoneDefOfSpell(f.sp); ok && f.sp.ZoneLaid { // the area stays on the map (zones_cast.go)
+	if def, ok := zonedef.OfSpell(f.sp); ok && f.sp.ZoneLaid { // the area stays on the map (zones_cast.go)
 		return f.affectZone(ctx, def)
 	}
 	for k, i := range raysAt(f.sp, f.targets) { // a ray of Scorching Ray is an attack of its own

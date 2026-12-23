@@ -14,6 +14,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rulewarn"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
@@ -99,7 +100,8 @@ func (s *Service) prepareMetamagic(
 	if err != nil {
 		return nil, err
 	}
-	if err := meta.checkQuickened(v, caster, sp); err != nil {
+	take := func(refusal error) error { return c.takeEconomy(v, caster.ID, refusal) }
+	if err := meta.checkQuickened(take, caster, sp); err != nil {
 		return nil, err
 	}
 	if err := s.checkSorceryPoints(ctx, c, m, caster, meta); err != nil {
@@ -137,18 +139,20 @@ func (s *Service) takeMetamagic(
 }
 
 // checkQuickened checks the casting time Quickened Spell turns into a bonus action: it must be free, and
-// a bonus action spell leaves no other spell in the turn but a cantrip of 1 action (SRD 5.1). The master
-// is not held to it.
-func (m *castMeta) checkQuickened(v combatViewer, caster playdb.Combatant, sp link.Spell) error {
-	if !m.quickened || v.master {
+// a bonus action spell leaves no other spell in the turn but a cantrip of 1 action (SRD 5.1). take asks each
+// refusal of who casts (combatTx.takeEconomy).
+func (m *castMeta) checkQuickened(take func(error) error, caster playdb.Combatant, sp link.Spell) error {
+	if !m.quickened {
 		return nil
 	}
 	if caster.BonusActionUsed {
-		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_BONUS_ACTION_USED, "the bonus action of this turn is used")
+		if err := take(errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_BONUS_ACTION_USED, "the bonus action of this turn is used")); err != nil {
+			return err
+		}
 	}
 	if combat.SpellLimited(combat.TurnState{SpellCast: caster.SpellCast, BonusSpellCast: caster.BonusSpellCast}, rules.EconomyBonusAction, sp.Level) {
-		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_BONUS_ACTION_SPELL_LIMIT,
-			"a spell cast with a bonus action leaves no other spell this turn but a cantrip of 1 action")
+		return take(errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_BONUS_ACTION_SPELL_LIMIT,
+			"a spell cast with a bonus action leaves no other spell this turn but a cantrip of 1 action"))
 	}
 	return nil
 }
@@ -254,12 +258,12 @@ func (m *castMeta) membersIn(targs []playdb.Combatant) error {
 // checkMetaTargets checks the targets of a casting. With Twinned Spell each of the two is
 // checked on its own, as the spell's one target: the spell takes one, and the second
 // comes from the Metamagic.
-func (s *Service) checkMetaTargets(meta *castMeta, v combatViewer, terrain grid.Terrain, cs []playdb.Combatant, sp link.Spell, caster playdb.Combatant, targs []playdb.Combatant, dartList []int, darts, slotLevel int, theatre bool) error {
+func (s *Service) checkMetaTargets(warn *rulewarn.Collector, meta *castMeta, v combatViewer, terrain grid.Terrain, cs []playdb.Combatant, sp link.Spell, caster playdb.Combatant, targs []playdb.Combatant, dartList []int, darts, slotLevel int, theatre bool) error {
 	if meta == nil || meta.second.ID == "" {
-		return s.checkTargets(v, terrain, cs, sp, caster, targs, dartList, darts, slotLevel, theatre)
+		return s.checkTargets(warn, v, terrain, cs, sp, caster, targs, dartList, darts, slotLevel, theatre)
 	}
 	for i, t := range targs {
-		if err := s.checkTargets(v, terrain, cs, sp, caster, []playdb.Combatant{t}, dartList[i:i+1], darts, slotLevel, theatre); err != nil {
+		if err := s.checkTargets(warn, v, terrain, cs, sp, caster, []playdb.Combatant{t}, dartList[i:i+1], darts, slotLevel, theatre); err != nil {
 			return err
 		}
 	}

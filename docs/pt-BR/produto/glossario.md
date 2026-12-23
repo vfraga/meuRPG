@@ -202,7 +202,7 @@ Onde um nível da magia puder ser confundido com o nível do personagem, o texto
 | Pintar | Paint | O modo do editor em que o mestre pinta camadas com um pincel (1×1 ou 3×3). "Tudo salvo" diz que chegou. Só no computador (MR-034). |
 | Porta | Door | Uma camada do mapa: aberta, fechada, trancada, grade ou secreta. Uma fechada bloqueia vista, luz e cobertura; uma secreta é uma parede para os jogadores até ser revelada (RN-26). |
 | Parede | Wall | Um quadrado que bloqueia movimento, vista e luz. É cobertura total (RN-21, MR-036). |
-| Cobertura | Cover | Meia (+2 na CA e nos testes de Destreza), três quartos (+5) ou total (não pode ser alvo). Marcada pelo mestre e calculada em cada ataque; os graus não se somam (MR-034). |
+| Cobertura | Cover | Meia (+2 na CA e nos testes de Destreza), três quartos (+5) ou total (não pode ser alvo; o mestre é avisado). Marcada pelo mestre e calculada em cada ataque; os graus não se somam (MR-034). |
 | Terreno difícil | Difficult terrain | Um quadrado em que cada passo custa o dobro. O espaço de uma criatura também conta (MR-034). |
 | Superfície | Surface | Uma camada do mapa que o mestre pinta com dois pincéis, Água e Escalável (#589). Nadar ou escalar ali custa 1 pé a mais por pé, a menos que a criatura tenha o deslocamento certo (RN-21). |
 | Água | Water | Um quadrado da camada Superfície em que se nada. O custo dobra para quem não tem deslocamento de natação. |
@@ -225,6 +225,7 @@ Onde um nível da magia puder ser confundido com o nível do personagem, o texto
 | Aba do combate | Combat tab | Quando um jogador joga vários combatentes, a barra do turno tem uma aba por personagem e por grupo de criaturas (MR-037). |
 | Ataque de oportunidade | Opportunity attack | Um ataque corpo a corpo fora da vez que gasta a reação. Sair do alcance de um inimigo o provoca; o servidor o oferece a quem controla o inimigo (RN-21). |
 | Ataque Extra | Extra Attack | A característica que deixa a ação de Atacar fazer mais de um ataque. |
+| Aviso do mestre | Master's warning | O que o mestre lê quando uma chamada dele quebra uma regra: toda regra quebrada, com "Fazer mesmo assim" e "Cancelar"; o jogador é recusado (RN-29). |
 | Combatente | Combatant | Um personagem dentro de um encontro. Um NPC entra em cópias ("Goblin 1", "Goblin 2"). |
 | Concentração | Concentration | Manter uma magia que a exige. Conjurar outra termina a primeira; quando o personagem leva dano, o app lembra o teste (CD 10 ou metade do dano). O app lembra, a mesa rola (RN-22, RN-32). |
 | Condição | Condition | Um rótulo do SRD que o mestre marca num combatente: Agarrado, Amedrontado, Atordoado, Cego, Derrubado, Enfeitiçado, Envenenado, Exaustão, Impedido, Incapacitado, Inconsciente, Invisível, Paralisado, Petrificado, Surdo. O app mostra e lembra e não aplica efeito, salvo onde uma magia a concede (Sono dá Inconsciente) (RN-22). |
@@ -276,6 +277,7 @@ Onde um nível da magia puder ser confundido com o nível do personagem, o texto
 | A pé, voando | On foot, flying | Os dois jeitos de andar de uma criatura que anda e voa: num mapa ela escolhe um para cada parte do movimento, e o que já se moveu conta contra os dois deslocamentos (MR-034). |
 | Rastejar | Crawl | Como se move uma criatura Derrubada: cada metro custa um a mais (MR-034). |
 | Movimento forçado | Forced movement | Um movimento que o mestre faz para um teletransporte, empurrão ou puxão; não provoca nada. A caixa "Movimento forçado" o liga para um arrasto. |
+| Seguir mesmo assim | Go ahead anyway | O mestre manda a mesma chamada de novo, passando pelas regras que o aviso nomeou (o botão diz "Fazer mesmo assim"); o registro do combate diz "O mestre seguiu mesmo assim" ao mestre e ao jogador de quem quebrou a regra (RN-29). |
 | Teatro da mente | Theatre of the mind | Combate sem mapa nem grade, escolhido no início: o mestre julga o alcance (a magia de um jogador sem ataque, num alvo marcado como além do alcance, é recusada), o movimento é um número ("Gastar movimento") e o ataque de oportunidade é oferecido pelo mestre ("Oferecer ataque de oportunidade"). Sem névoa, armadilhas nem posição das criaturas convocadas (RN-25). |
 
 ## Quebra-cabeças

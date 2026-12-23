@@ -115,3 +115,13 @@ describe('TargetBar in the rail', () => {
     expect(button('Escolher na lista')).toBeDefined();
   });
 });
+
+describe('TargetBar on a laptop, past a rule', () => {
+  it('says why a tapped target is out of the rules, with the gavel, as the phone bar does', () => {
+    const { fixture, el, mode } = mount('card');
+    mode.note.set({ id: 'g2', text: 'Goblin 2: fora de alcance', warn: true });
+    fixture.detectChanges();
+    expect(el.querySelector('.head__hint')?.textContent).toContain('Goblin 2: fora de alcance');
+    expect(el.querySelector('.head__gavel')).not.toBeNull();
+  });
+});

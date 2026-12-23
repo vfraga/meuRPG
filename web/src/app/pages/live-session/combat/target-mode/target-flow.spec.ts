@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { create } from '@bufbuild/protobuf';
 import { vi } from 'vitest';
 
@@ -19,6 +20,7 @@ import { AttackSchema, SlotChoiceSchema } from '../../../../../gen/meurpg/rules/
 import type { AttackSheetData } from '../attack-sheet/attack-sheet-types';
 import type { CastSheetData } from '../cast-sheet/cast-sheet-types';
 import { TargetFlow, type TargetFlowDeps } from './target-flow';
+import { TargetBar } from './target-bar';
 import { TargetMode } from './target-mode';
 
 const who = (id: string, over: Record<string, unknown> = {}) =>
@@ -228,4 +230,77 @@ describe('TargetFlow: a grapple or a shove', () => {
     mode.confirm();
     expect(open).toHaveBeenCalledWith('1');
   });
+});
+
+describe('TargetFlow and the bar: a target out of the rules', () => {
+  // jsdom's window is 1024 px wide, where target-bar.ts hides the phone bar.
+  let phoneStyle: HTMLStyleElement;
+  beforeEach(() => {
+    phoneStyle = document.createElement('style');
+    phoneStyle.textContent = '.bar { display: block !important; }';
+    document.head.appendChild(phoneStyle);
+  });
+  afterEach(() => phoneStyle.remove());
+
+  const grapple = () =>
+    create(ContestAttackOptionSchema, {
+      kind: ContestAttackOptionKind.GRAPPLE,
+      targets: [
+        create(ContestTargetSchema, { combatantId: '1', eligible: true }),
+        create(ContestTargetSchema, { combatantId: '2', eligible: false }),
+      ],
+    });
+  const starts = {
+    'an attack': (f: TargetFlow) => f.attack(attackData(), vi.fn()),
+    'a grapple': (f: TargetFlow) =>
+      f.contest(grapple(), 'Agarrar', (id) => `Goblin ${id}`, vi.fn()),
+  };
+  const why = { 'an attack': 'fora de alcance', 'a grapple': 'grande demais' };
+
+  function bar(mode: TargetMode) {
+    const fixture = TestBed.createComponent(TargetBar);
+    fixture.componentRef.setInput('mode', mode);
+    fixture.componentRef.setInput('variant', 'bar');
+    const draw = () => {
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      return {
+        hint: el.querySelector('.head__hint')!.textContent!.replace(/\s+/g, ' ').trim(),
+        confirm: Array.from(el.querySelectorAll('button')).find((b) =>
+          b.textContent?.includes('Confirmar'),
+        )!,
+      };
+    };
+    return draw;
+  }
+
+  for (const name of ['an attack', 'a grapple'] as const) {
+    it(`lets the master tap the target of ${name}, and the bar has the gavel and the rule`, () => {
+      const { flow: f, mode } = flow({ master: () => true });
+      starts[name](f);
+      const draw = bar(mode);
+      mode.tap('2');
+      const drawn = draw();
+      expect(drawn.hint).toBe(`gavel Goblin 2: ${why[name]}`);
+      expect(drawn.confirm.getAttribute('aria-disabled')).not.toBe('true');
+    });
+
+    it(`draws no gavel for the master's legal target of ${name}`, () => {
+      const { flow: f, mode } = flow({ master: () => true });
+      starts[name](f);
+      const draw = bar(mode);
+      mode.tap('1');
+      expect(draw().hint).not.toContain('gavel');
+    });
+
+    it(`leaves the target of ${name} off for a player, with today's words`, () => {
+      const { flow: f, mode } = flow();
+      starts[name](f);
+      const draw = bar(mode);
+      mode.tap('2');
+      const drawn = draw();
+      expect(drawn.hint).toBe(`Goblin 2: ${why[name]}`);
+      expect(drawn.confirm.getAttribute('aria-disabled')).toBe('true');
+    });
+  }
 });

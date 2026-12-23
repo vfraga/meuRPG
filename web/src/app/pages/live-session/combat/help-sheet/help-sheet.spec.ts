@@ -15,6 +15,8 @@ import { ContestClient } from '../../../../core/combat/contest-client';
 import { FakeContestClient, textOf } from '../../../../core/combat/contest-testing';
 import type { HelpAlly, HelpTarget } from '../../../../core/combat/help-view';
 import { HelpSheet, type HelpSheetData } from './help-sheet';
+import { answerWarnings, warningError } from '../../../../shared/rule-warning/rule-warning-testing';
+import { MasterRule } from '../../../../../gen/meurpg/play/v1/rule_warning_pb';
 
 const alien = combatant({ id: 'h', label: 'Hobgoblin' });
 const goblin = combatant({ id: 'g', label: 'Goblin 1' });
@@ -212,5 +214,52 @@ describe('HelpSheet (board W7-Xc 9)', () => {
   it('says so when there is nobody to help', () => {
     const { text } = setup({ allies: [] });
     expect(text()).toContain('Não há nenhum aliado para ajudar.');
+  });
+});
+
+describe('HelpSheet: the master’s warning', () => {
+  it('"Cancelar" keeps the ally and the target, a yes sends the listed rules', async () => {
+    Element.prototype.scrollTo = vi.fn() as never;
+    const api = new FakeContestClient();
+    const warned = warningError([MasterRule.ACTION_USED]);
+    const help = vi.spyOn(api, 'help').mockRejectedValueOnce(warned).mockRejectedValueOnce(warned);
+    const state = new CombatState();
+    state.encounter.set(encounter({ combatants: [alien] }));
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ContestClient, useValue: api.as() },
+        {
+          provide: MAT_DIALOG_DATA,
+          useValue: {
+            campaignId: 'c',
+            encounterId: 'enc',
+            helperId: 'o',
+            allies: [tavo],
+            targets: [near],
+            state,
+          },
+        },
+        { provide: MatDialogRef, useValue: { close: vi.fn(), disableClose: false } },
+      ],
+    });
+    answerWarnings(false, true);
+    const fixture = TestBed.createComponent(HelpSheet);
+    fixture.detectChanges();
+    const cmp = fixture.componentInstance as unknown as {
+      setKind(kind: 'attack'): void;
+      next(): void;
+      help(): Promise<void>;
+      stage(): string;
+      targetId(): string | null;
+    };
+    cmp.setKind('attack');
+    cmp.next();
+
+    await cmp.help();
+    expect(help).toHaveBeenCalledTimes(1);
+    expect([cmp.stage(), cmp.targetId()]).toEqual(['what', 'h']);
+
+    await cmp.help();
+    expect(help.mock.lastCall?.[0].confirmedRules).toEqual([MasterRule.ACTION_USED]);
   });
 });

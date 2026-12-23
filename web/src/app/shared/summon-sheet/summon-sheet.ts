@@ -59,6 +59,9 @@ import {
   subtitleOf,
   type SummonSheetResult,
 } from './summon-views';
+import { RULE_CANCELLED } from '../../core/combat/rule-warning';
+import { MasterWarning } from '../rule-warning/master-warning';
+import { castSummonInCombat } from './summon-combat-cast';
 
 export type { SummonSheetResult };
 
@@ -116,6 +119,7 @@ export interface SummonSheetData {
 export class SummonSheet {
   private readonly client = inject(CreaturesClient);
   private readonly combatApi = inject(CombatClient);
+  private readonly warning = inject(MasterWarning);
   private readonly sheet = injectSheet<SummonSheetData, SummonSheetResult>();
   protected readonly data = this.sheet.data;
   /** Set when the spell is cast in a combat. */
@@ -437,23 +441,18 @@ export class SummonSheet {
     if (!combat || (!slot && !spell.grantedBy)) {
       return;
     }
-    const face = this.face();
-    const die = this.needsFace() && face !== null ? { face } : { inApp: true as const };
-    const res = await this.combatApi.casts.castSpell(
-      this.data.campaignId,
-      combat.encounterId,
-      combat.casterId,
-      spell.spellKey,
-      slot ? { level: slot.level, pact: slot.pact } : null,
-      [],
-      die,
-      this.key,
-      { option: this.option(), creatureKeys: keys, names },
-      '',
-      undefined,
-      [],
-      spell.grantedBy ? { grantedBy: spell.grantedBy } : {},
-    );
+    const res = await castSummonInCombat(this.warning, this.combatApi.casts, {
+      campaignId: this.data.campaignId,
+      combat,
+      spell,
+      slot,
+      face: this.needsFace() ? this.face() : null,
+      summon: { option: this.option(), creatureKeys: keys, names },
+      key: this.key,
+    });
+    if (res === RULE_CANCELLED) {
+      return;
+    }
     combat.state.apply(res.encounter);
     const made = summonResult(res.encounter, res.summoned);
     this.result.set({

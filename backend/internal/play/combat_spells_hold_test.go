@@ -284,9 +284,11 @@ func TestFearsEndSaveSaysItIsForWhoDoesNotSeeTheCaster(t *testing.T) {
 	if len(card) != 1 {
 		t.Fatalf("the effects = %v, want Fear", card)
 	}
-	text := asJSON(t, card[0]) + asJSON(t, a.endOfTurnSave(t, e, "Bandido", 1))
-	if !strings.Contains(text, "não vê") {
-		t.Errorf("neither the effect nor the save says it is for who does not see the caster: %s", text)
+	if text := asJSON(t, card[0]); !strings.Contains(text, "não vê") {
+		t.Errorf("the card does not say the save is for who does not see the caster: %s", text)
+	}
+	if text := a.endOfTurnSave(t, e, "Bandido", 1).GetEffectSave().GetTextPt(); !strings.Contains(text, "não vê") {
+		t.Errorf("the save window reads %q, want it to say who repeats the save", text)
 	}
 }
 

@@ -260,12 +260,13 @@ func (s *Service) answerCounterspell(ctx context.Context, c *combatTx, w playdb.
 	return nil
 }
 
-// counterspellSlotOf is the reactor's kit and the slot its answer spends: the reaction must be free,
+// counterspellSlotOf is the reactor's kit and the slot its answer spends: a spent reaction refuses a player and is noted for the master,
 // and a free slot of the 3rd level or above must be the one chosen.
 func (s *Service) counterspellSlotOf(ctx context.Context, c *combatTx, reactor playdb.Combatant, req *playv1.AnswerReactionRequest) (kit, slotRef, error) {
-	if reactor.ReactionUsed {
-		return kit{}, slotRef{}, errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_REACTION_USED, "the reaction is already used")
+	if err := c.takeSpent(c.masterMakes(ctx), reactor, "the reaction is already used"); err != nil {
+		return kit{}, slotRef{}, err
 	}
+	reactor.ReactionUsed = false // asked above: the kit judges the rest
 	k, ok, err := s.kitOf(ctx, c.tx, c.session.CampaignID, reactor)
 	if err != nil {
 		return kit{}, slotRef{}, err
@@ -297,12 +298,14 @@ type counterspellOutcome struct {
 func (s *Service) counterspellCheck(ctx context.Context, c *combatTx, req *playv1.AnswerReactionRequest, reactor playdb.Combatant, k kit, slot slotRef, t windowTrigger, re *reactionEvent) (counterspellOutcome, error) {
 	auto, dc := reaction.Counterspell(int(slot.Level), int(t.Level))
 	out := counterspellOutcome{countered: auto, dc: dc}
-	if auto {
-		return out, nil
+	var in rollInput
+	var err error
+	if !auto { // the spell is above the slot: an ability check with the spellcasting ability
+		if in, err = s.reactionRoll(ctx, c, req, 20, reactor); err != nil {
+			return out, err
+		}
 	}
-	// The spell is above the slot: an ability check with the spellcasting ability.
-	in, err := s.reactionRoll(ctx, c, req, 20, reactor)
-	if err != nil {
+	if err := c.settleRules(ctx, reactor.ID, nil); err != nil || auto {
 		return out, err
 	}
 	step, err := s.counterspellD20(ctx, c, req, reactor, k, in, dc)

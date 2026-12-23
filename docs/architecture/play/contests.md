@@ -8,7 +8,7 @@ The service is `play/combat_contests*.go` (start, answer, shove choice, close, r
 | Call | Who may | What it does |
 | --- | --- | --- |
 | `GetContestState` | Any member; the player reads what concerns their characters | The contests the caller is in, the hide attempts, who is hidden (for the master), the Helps and grapples, with the surprise |
-| `StartContest` | The player on their own character, on their turn; the master on any | Grapple, shove or escape: spends the attack (or the action of an escape) and rolls the initiator's check in one transaction. An escape against a fixed DC, and a grapple that came from an attack, settle at once |
+| `StartContest` | The player on their own character, on their turn; the master on any | Grapple, shove or escape: spends the attack (or the action of an escape) and rolls the initiator's check in one transaction. An escape against a fixed DC, and a grapple that came from an attack, settle at once. A grapple or a shove past the reach or the size limit, or with the action or attacks spent, refuses a player and warns the master ([the master's warning](combat.md#the-masters-warning)) |
 | `RespondContest` | The defender's player; the master, for an NPC or to roll for a player | The defender's skill and roll (or "deixar para o mestre"); compares the totals; a tie changes nothing |
 | `ResolveShove` | The winner's controller; the master | Knock prone or push 1.5 m (`stays` when there is no free square) |
 | `CloseContest`, `ReleaseGrapple` | The master | Closes a waiting contest; lets a creature go |
@@ -37,16 +37,19 @@ The service is `play/combat_contests*.go` (start, answer, shove choice, close, r
   The square is chosen on what the caller sees; one it may not really end on is `MOVE_BLOCKED`, with no other square chosen.
   The dragged creature is not a reactor against its grappler (`opportunityReactors` skips it), while the other enemies the pair leaves still get their opportunity attacks.
   `pruneHolds` ends a grapple whose grappler is incapacitated or out of the fight, or whose target left the reach.
+  A grapple the master confirmed from past the reach keeps the distance it was taken at (`combat_holds.taken_ft`) and holds there or nearer: it ends when the two go farther apart than that. So does the hold of a creature's rider when its attack was confirmed from past the reach. A grapple the master makes by an escape DC has the natural reach alone.
 - **Who makes a hold.** A won grapple, a grapple the master starts with an escape DC and the grapple rider of a creature's hit (`grapplingRider`) all go through `applyGrapple`.
   A target already held passes to the new grappler.
 - **Natural reach.** A grapple, a shove and a hold reach `naturalReachFt` (`reach.NaturalFor`), never under 5 ft.
   A combatant whose monster key the content knows reaches as the longest melee attack of its stat block's plan, reach weapons apart, whatever its sheet holds or names (a basic sheet keeps only three damaging attacks, and they can be renamed).
   Otherwise the sheet decides (`reach.Natural`): a character's unarmed strike, or the longest melee attack that is not a reach weapon. A Wild Shape form has no monster key; its sheet carries every attack of the beast's stat block, with its keys.
   `beyondReachFt` reads the sheet only past 5 ft, and a sheet that is gone reaches 5 ft.
-  The Help action and the consumables keep 5 ft.
+  The Help action and the consumables keep 5 ft; a Help past it on a map warns the master (`REACH`).
+  A grapple or a shove measures the size and the reach for every initiator (`mustBeInReach`); a grapple that came from a creature's hit (`ESCAPE_DC`) checks neither, as its size is the stat block's, and the list of targets marks a too big or too far one for the master too.
 - **Surprise.** A surprised creature's turn options are all disabled with `SURPRISED`, and an opportunity attack skips it. A character whose sheet has the `never_surprised` flag is never surprised: `surprisedIDs` and `surprisedNow` ignore a mark made before the flag came, `SetSurprised` refuses to mark it (`FAILED_PRECONDITION`) and `GetSurpriseSuggestion` does not suggest it. A character with no readable sheet is not immune.
 - **Privacy.** The escape DC, who noticed a hider, an NPC's roll and another player's total never reach a player: the views build the player's copy apart, and the leak tests cover each read and write.
   Contest events are not undoable and close the undo chain.
+- **Rules passed.** A contest's start event keeps the rules the master went past, and the line of its resolution shows them ([who reads](combat.md#the-masters-warning)).
 
 ## Asking for a roll: the group check
 

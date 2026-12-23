@@ -1880,8 +1880,10 @@ type ContestTarget struct {
 	Size v1.CreatureSize `protobuf:"varint,2,opt,name=size,proto3,enum=meurpg.rules.v1.CreatureSize" json:"size,omitempty"`
 	// The distance in feet; 0 with no map.
 	DistanceFt int32 `protobuf:"varint,3,opt,name=distance_ft,json=distanceFt,proto3" json:"distance_ft,omitempty"`
-	// False when the target is not allowed; then `reason` says why. Only the size
-	// and the reach count: the master has the last word.
+	// False when the target breaks a rule; then `reason` says why. Only the size
+	// and the reach count. false refuses a player and warns the master
+	// (`GRAPPLE_SIZE`, `REACH` in `MasterRuleWarning`). A player's list has no
+	// target out of reach; the master's has it, with `OUT_OF_REACH`.
 	Eligible      bool                `protobuf:"varint,4,opt,name=eligible,proto3" json:"eligible,omitempty"`
 	Reason        ContestTargetReason `protobuf:"varint,5,opt,name=reason,proto3,enum=meurpg.play.v1.ContestTargetReason" json:"reason,omitempty"`
 	unknownFields protoimpl.UnknownFields

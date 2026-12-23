@@ -40,6 +40,8 @@ import { poolShortMessage, tradesOf } from '../../../../core/combat/power-attack
 import { resourceBlocked } from '../../../../core/resources/resources-errors';
 import { ResourceBlockedReason } from '../../../../../gen/meurpg/play/v1/resources_pb';
 import { rerollShow } from '../../../../shared/held-roll-prompt/held-roll-shows';
+import { combatSubject, RULE_CANCELLED } from '../../../../core/combat/rule-warning';
+import type { MasterWarning } from '../../../../shared/rule-warning/master-warning';
 import type { RollAnimator, RollShow } from '../../../../shared/roll-overlay/roll-animator';
 import { runBusy } from '../../../../shared/sheet/run-busy';
 import type { AttackDamage } from './attack-damage';
@@ -95,6 +97,8 @@ export class AttackRolls {
     private readonly host: {
       readonly api: CombatClient;
       readonly animator: Pick<RollAnimator, 'play'>;
+      /** The catch of the master's warning. */
+      readonly warning: MasterWarning;
       readonly attack: Attack;
       readonly name: string;
       readonly modeChoice: () => ModeChoice | undefined;
@@ -133,29 +137,41 @@ export class AttackRolls {
       async () => {
         const spend = this.host.fav?.spend() ?? false;
         const mode = spend ? undefined : this.host.modeChoice();
-        const res = await this.host.api.attacks.rollAttack(
-          data.campaignId,
-          data.encounterId,
-          data.attackerId,
-          this.host.attack.key,
+        const key = this.attackKeys.keyFor({
           id,
           die,
-          this.attackKeys.keyFor({
-            id,
-            die,
-            mode,
-            extra,
-            spend: data.useExtraAction,
-            maneuver: maneuverKey,
-            power: trade?.key ?? '',
-            favor: spend,
-          }),
-          data.asReaction ?? false,
-          data.opportunity?.offerId ?? '',
           mode,
-          data.catchWindowId ?? '',
-          this.effectsOf(extra, maneuverKey, trade, spend),
+          extra,
+          spend: data.useExtraAction,
+          maneuver: maneuverKey,
+          power: trade?.key ?? '',
+          favor: spend,
+        });
+        const res = await this.host.warning.send(
+          () =>
+            combatSubject(data.state.encounter(), data.attackerId, this.host.name, {
+              targets: data.targets,
+            }),
+          key,
+          (confirmedRules, sendKey) =>
+            this.host.api.attacks.rollAttack(
+              data.campaignId,
+              data.encounterId,
+              data.attackerId,
+              this.host.attack.key,
+              id,
+              die,
+              sendKey,
+              data.asReaction ?? false,
+              data.opportunity?.offerId ?? '',
+              mode,
+              data.catchWindowId ?? '',
+              { ...this.effectsOf(extra, maneuverKey, trade, spend), confirmedRules },
+            ),
         );
+        if (res === RULE_CANCELLED) {
+          return;
+        }
         data.state.apply(res.encounter);
         this.host.trade.made.set(trade ?? null);
         // The roll is made (or held for a question): the Inspiração is spent, so the box unticks and who has it is read again.

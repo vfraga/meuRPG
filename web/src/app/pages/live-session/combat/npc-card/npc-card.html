@@ -107,9 +107,9 @@
           } @else {
             <p class="multi__line">Ataques múltiplos: {{ r.label }}</p>
           }
-          @if (made() > 0) {
+          @if (made() > 0 || underWay()) {
             <p class="offer__why" role="status">
-              {{ routineDone() ? (ended() ? 'Ataques encerrados.' : 'Ataques múltiplos concluídos.') : made() + ' de ' + r.total + ' ataques feitos' }}
+              {{ routineDone() ? (ended() ? 'Ataques encerrados.' : 'Ataques múltiplos concluídos.') : made() + ' de ' + of() + ' ataques feitos' }}
             </p>
           }
           @if (underWay()) {
@@ -119,7 +119,6 @@
           }
         </div>
       }
-      @if (!routineDone()) {
       <p class="card__cap">Ataque</p>
       <app-attack-choice [attacks]="attacks()" [selected]="attackKey()" (pick)="pickAttack($event)" />
 
@@ -130,10 +129,14 @@
             @for (t of targets(); track t.combatantId) {
               <mat-option [value]="t.combatantId">
                 {{ t.label }}{{ distance(t.distanceFt, t.tooFar) ? ' · ' + distance(t.distanceFt, t.tooFar) : '' }}{{ coverNote(t) }}
+                @if (breaksRule(t)) {
+                  <mat-icon class="aim__gavel" aria-hidden="true">gavel</mat-icon>
+                }
               </mat-option>
             }
           </mat-select>
         </mat-form-field>
+        <app-rule-line lineId="rule-warn" [text]="ruleLine()" />
         @if (targetId()) {
           <app-roll-mode-picker
             class="aim__mode"
@@ -160,6 +163,7 @@
             [modifier]="attack()?.attackBonus ?? 0"
             appLabel="Rolar ataque"
             [busy]="!canRoll()"
+            [describedBy]="ruleLineId()"
             (app)="rollApp()"
             (typed)="rollTyped($event)"
           />
@@ -174,6 +178,7 @@
             appLabel="Rolar 2d20 no app"
             [hint]="pairHint()"
             [busy]="!canRoll()"
+            [describedBy]="ruleLineId()"
             (app)="rollApp()"
             (typed)="rollTypedPair($event)"
           />
@@ -181,7 +186,6 @@
       </div>
       @if (rollWhy()) {
         <p class="offer__why" id="roll-why">{{ rollWhy() }}</p>
-      }
       }
     } @else {
       <p class="card__cap">Este combatente não tem ataques na ficha. Use "Dano/Cura" na ordem para ajustar os PV.</p>
@@ -197,6 +201,8 @@
         [blockState]="blockState()"
         (retry)="statBlock.retry()"
         [theatre]="theatre()"
+        [targetLists]="options()?.creatureActionTargets"
+        [turn]="options()?.options"
         [turnBusy]="turnBusy()"
         (damageOpened)="creatureDamageIds.set($event)"
         (pickArea)="creatureArea.emit($event)"

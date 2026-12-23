@@ -246,8 +246,8 @@ const noValidTargetText = "Sem alvo válido."
 // reason is why the feature cannot be used now, in the order the use checks it after the gate: the economy and the
 // feature's own resource (the row the rules worked out), the uses of its scope, the targets. nil when it can.
 //
-// The master has the last word on the economy (TakeAction lets him use an action the turn spent): with master set, a row
-// disabled only by the economy goes on to the uses and the targets, which stop him too.
+// With master set, a row disabled only by the turn's economy (masterMayOverride) goes on to the uses and the targets,
+// which stop him too: a spent part of the turn warns him, and a use once a turn passes.
 func (sc featureScene) reason(fa link.FeatureAction, row *rulesv1.ActionOption, master bool) *rulesv1.DisabledReason {
 	if !row.GetEnabled() && (!master || !masterMayOverride(row.GetReason().GetCode())) {
 		return row.GetReason()

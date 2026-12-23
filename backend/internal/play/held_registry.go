@@ -189,22 +189,42 @@ func rerunAttack(ctx context.Context, s *Service, h heldRoll, key string) (proto
 	return out.Msg, nil
 }
 
-// retryOfHeldAttack says the request is the retry of a weapon attack that was held and answered: the attack was written under
-// the request's key from the request the hold kept, which the gate pinned (the mode and its reason, both d20 of a pair), so
-// the stored hash is that one's. The retry is the same request when pinning it as the hold did gives that hash.
-func retryOfHeldAttack(msg *playv1.RollAttackRequest) func(ctx context.Context, q *playdb.Queries, stored *string) bool {
+// retryOfHeld says the request is the retry of one that was held for a die and answered: its event was written under the
+// request's key from the request the hold kept, which differs from the one sent only in what the gate pinned (the mode and
+// its reason, both d20 of a pair) and in the confirmations it left out. The retry is the same request when the kept one gives
+// the stored hash.
+func retryOfHeld(msg interface {
+	proto.Message
+	GetCampaignId() string
+	GetIdempotencyKey() string
+},
+) func(ctx context.Context, q *playdb.Queries, stored *string) bool {
 	return func(ctx context.Context, q *playdb.Queries, stored *string) bool {
 		row, err := q.GetInspirationHoldByKey(ctx, playdb.GetInspirationHoldByKeyParams{CampaignID: msg.GetCampaignId(), IdempotencyKey: msg.GetIdempotencyKey()})
 		if err != nil {
 			return false
 		}
-		h := heldOfInspirationHold(row)
-		var pinned playv1.RollAttackRequest
-		if h.Kind != heldWeaponAttack || h.Window || proto.Unmarshal(h.Request, &pinned) != nil {
+		pinned := msg.ProtoReflect().New().Interface()
+		if row.WindowHold || unmarshalKept(row.Request, pinned) != nil {
 			return false
 		}
-		return !hashDiffers(stored, idem.Hash(&pinned)) && heldmsg.SameApartFromPins(msg, &pinned)
+		return !hashDiffers(stored, idem.Hash(pinned)) && heldmsg.SameApartFromPins(msg, pinned)
 	}
+}
+
+// unmarshalKept reads the request a hold kept into req, which a hold that two paths share keeps with its type (keptAs).
+func unmarshalKept(body []byte, req proto.Message) error {
+	var kept anypb.Any
+	if proto.Unmarshal(body, &kept) == nil && kept.MessageName() == req.ProtoReflect().Descriptor().FullName() {
+		if err := kept.UnmarshalTo(req); err != nil {
+			return fmt.Errorf("read the kept request with its type: %w", err)
+		}
+		return nil
+	}
+	if err := proto.Unmarshal(body, req); err != nil {
+		return fmt.Errorf("read the kept request: %w", err)
+	}
+	return nil
 }
 
 // attackOfRequest is the attack and the target of the request a weapon attack's hold kept.

@@ -15,10 +15,12 @@ import {
   SpellDetailsSchema,
 } from '../../../../gen/meurpg/rules/v1/rules_pb';
 import { combatant, encounter } from '../../../core/combat/combat-testing';
-import { settle } from '../../../../test-settle';
+import { nextTurn, settle } from '../../../../test-settle';
 import { PHONE_QUERY } from '../../../shared/map-view/media-query';
 import { mountCombatView } from './combat-view-testing';
 import { ReadySheet } from './ready-sheet/ready-sheet';
+import { answerWarnings, warningError } from '../../../shared/rule-warning/rule-warning-testing';
+import { MasterRule } from '../../../../gen/meurpg/play/v1/rule_warning_pb';
 
 // "Preparar" (#582) is the Ready action of "Outras": its row opens the sheet, never `TakeAction`; the card of the held action
 // has "Desistir", which calls `CancelReadied`.
@@ -236,6 +238,45 @@ describe('CombatView: Preparar (#582)', () => {
       await settle(m.fixture, 2);
       expect(m.callsOf('fireReadied')).toHaveLength(1);
       expect(m.callsOf('fireReadied')[0].args).toEqual(['c', 'enc', 'r1', expect.any(String)]);
+    });
+
+    it('asks the master before firing, offering or taking an action past a rule, and sends the rules on a yes', async () => {
+      const warned = warningError([MasterRule.REACTION_USED]);
+      // Each call is refused once without the rules, as the server does.
+      const past = (...args: unknown[]) => {
+        if (!args.some((a) => Array.isArray(a) && a[0] === MasterRule.REACTION_USED)) {
+          throw warned;
+        }
+        return table({ readied: undefined });
+      };
+      const m = await setup({
+        enc: table(),
+        master: true,
+        api: { fireReadied: past, offerOpportunity: past, takeAction: past },
+      });
+      answerWarnings(false, true, true, true);
+      const fire = async () => {
+        (m.fixture.nativeElement.querySelector('button.row__fire') as HTMLButtonElement).click();
+        await nextTurn();
+        await settle(m.fixture, 2);
+      };
+      await fire();
+      expect(m.callsOf('fireReadied')).toHaveLength(1);
+      expect(m.fixture.nativeElement.querySelector('button.row__fire')).toBeTruthy();
+      await fire();
+      expect(m.callsOf('fireReadied').at(-1)!.args[4]).toEqual([MasterRule.REACTION_USED]);
+
+      const { offers } = m.fixture.componentInstance as unknown as {
+        offers: { make(reactorId: string): Promise<void> };
+      };
+      await offers.make('t');
+      expect(m.callsOf('offerOpportunity').at(-1)!.args[5]).toEqual([MasterRule.REACTION_USED]);
+
+      const page = m.fixture.componentInstance as unknown as {
+        takeActionFor(id: string, key: string): Promise<boolean>;
+      };
+      await page.takeActionFor('t', 'standard:dash');
+      expect(m.callsOf('takeAction').at(-1)!.args[11]).toEqual([MasterRule.REACTION_USED]);
     });
 
     it('marks the order row of whoever holds one and not the others', async () => {

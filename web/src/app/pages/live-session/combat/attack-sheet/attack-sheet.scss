@@ -323,3 +323,7 @@
   gap: 4px var(--mr-space-2);
   margin-top: 4px;
 }
+
+.sheet__note[hidden] {
+  display: none;
+}

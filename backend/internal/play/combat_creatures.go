@@ -56,6 +56,9 @@ func (s *Service) sheetOf(ctx context.Context, tx pgx.Tx, campaignID string, c p
 		if err == nil && c.MageArmorAc != nil && int(*c.MageArmorAc) > sheet.ArmorClass {
 			sheet.ArmorClass = int(*c.MageArmorAc)
 		}
+		if err == nil {
+			sheet.AttacksReplaced, err = s.attacksReplaced(ctx, tx, campaignID, c)
+		}
 		return sheet, err
 	}
 	sheet, ok, err := s.roster.CreatureSheet(ctx, tx, campaignID, conv.OrZero(c.CreatureID), conv.OrZero(c.MonsterKey), conv.OrZero(c.SummonAttack))
@@ -76,6 +79,9 @@ func (s *Service) optionsOf(ctx context.Context, tx pgx.Tx, campaignID string, c
 		turn := turnOf(c)
 		var err error
 		if turn.FrenzyReady, err = s.frenzyReadyIn(ctx, tx, c); err != nil {
+			return nil, err
+		}
+		if turn.AttacksReplaced, err = s.attacksReplaced(ctx, tx, campaignID, c); err != nil {
 			return nil, err
 		}
 		if opts, err = s.roster.CombatTurnOptions(ctx, tx, campaignID, c.CharacterID, turn); err != nil {

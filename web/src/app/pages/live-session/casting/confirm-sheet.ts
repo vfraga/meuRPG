@@ -39,6 +39,17 @@ export function openCastConfirm(
   );
 }
 
+/** `openCastConfirm` as a promise: `true` only on a yes. */
+export function askCastConfirm(
+  dialog: MatDialog,
+  bottomSheet: MatBottomSheet,
+  data: CastConfirmData,
+): Promise<boolean> {
+  return new Promise((resolve) => {
+    openCastConfirm(dialog, bottomSheet, data).subscribe((r) => resolve(r === true));
+  });
+}
+
 /**
  * The danger confirmation of the casts ("Isso encerra Bênção", "Encerrar a Bênção de Ilaria?"): an alert dialog that
  * Esc and the backdrop do not dismiss, with the danger outline on the button that does the thing and the focus on

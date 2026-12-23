@@ -99,6 +99,7 @@
         <app-choice-cards
           [label]="targetTitle()"
           [rows]="targetChoices()"
+          [overLine]="overTargets() ? overLineId : ''"
           [chosen]="chosen()"
           [mode]="rule().kind === 'one' ? 'radio' : 'check'"
           [under]="reachRows().length ? reachUnder : null"
@@ -111,6 +112,7 @@
       @if (asksAbility()) {
         <app-ability-picker [chosen]="ability()" (pick)="ability.set($event)" />
       }
+      <app-condition-picker [asks]="asksCondition()" [chosen]="condition()" (pick)="condition.set($event)" />
       @if (rollsDice()) {
         <app-roll-picker
           [compact]="true"
@@ -147,6 +149,7 @@
         <button matButton="filled" type="button" class="cast" (click)="openSummon()">Escolher a criatura</button>
       </div>
     } @else if (spell()) {
+      <app-over-limit [id]="overLineId" [text]="overTargets()" />
       @if (missing()) {
         <p class="missing" role="status"><mat-icon aria-hidden="true">block</mat-icon>{{ missing() }}</p>
       }

@@ -15,6 +15,9 @@ import type { CombatState } from '../../../../core/combat/combat-state';
 import { RollPicker } from '../../../../shared/roll-picker/roll-picker';
 import { SheetFrame } from '../../../../shared/sheet/sheet-frame/sheet-frame';
 import { injectSheet } from '../../../../shared/sheet/sheet-host';
+import { combatSubject, RULE_CANCELLED } from '../../../../core/combat/rule-warning';
+import { MasterWarning } from '../../../../shared/rule-warning/master-warning';
+import { pastRulesArgs } from '../../../../core/combat/combat-client-turn';
 
 /** What the page hands the feature sheet. */
 export interface FeatureSheetData {
@@ -122,6 +125,7 @@ export class FeatureSheet {
   protected readonly used = signal(false);
   protected readonly healed = signal(0);
   private readonly key = new ActionKey();
+  private readonly warning = inject(MasterWarning);
   private readonly back = viewChild('back', { read: ElementRef<HTMLButtonElement> });
 
   protected readonly canApp = this.data.diceMode !== DiceMode.PHYSICAL;
@@ -149,14 +153,27 @@ export class FeatureSheet {
     this.busy.set(true);
     this.error.set('');
     try {
-      const res = await this.api.turn.takeAction(
-        this.data.campaignId,
-        this.data.encounterId,
-        this.data.combatantId,
-        this.data.actionKey,
-        die,
+      const res = await this.warning.send(
+        () => combatSubject(this.data.state.encounter(), this.data.combatantId, this.data.name),
         this.key.keyFor([this.data.actionKey, die]),
+        (rules, key) =>
+          this.api.turn.takeAction(
+            ...pastRulesArgs(
+              [
+                this.data.campaignId,
+                this.data.encounterId,
+                this.data.combatantId,
+                this.data.actionKey,
+                die,
+                key,
+              ],
+              rules,
+            ),
+          ),
       );
+      if (res === RULE_CANCELLED) {
+        return;
+      }
       this.key.renew();
       this.data.state.apply(res.encounter);
       this.roll.set(res.roll ?? null);

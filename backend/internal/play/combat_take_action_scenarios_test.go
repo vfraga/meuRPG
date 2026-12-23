@@ -10,12 +10,18 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 )
 
-// takeActionRepeat takes an action n times first, as the master, who is not stopped by the economy.
+// takeActionRepeat takes a bonus action n times first, as the master, who confirms going past the spent bonus action.
 func takeActionRepeat(n int, who, key string, edit func(*playv1.TakeActionRequest)) func(t *testing.T, a *armed, e *playv1.Encounter) {
 	return func(t *testing.T, a *armed, e *playv1.Encounter) {
 		t.Helper()
+		confirmed := func(r *playv1.TakeActionRequest) {
+			if edit != nil {
+				edit(r)
+			}
+			r.ConfirmedRules = []playv1.MasterRule{ruleBonusActionUsed}
+		}
 		for range n {
-			if _, err := a.takeActionRaw(t, a.master, e, who, key, edit); err != nil {
+			if _, err := a.takeActionRaw(t, a.master, e, who, key, confirmed); err != nil {
 				t.Fatalf("TakeAction(%s %s) as the master before the scenario error = %v", who, key, err)
 			}
 		}
@@ -120,7 +126,7 @@ func takeActionRogueAndMonk() []goldenScenario {
 		{name: "Cunning Action: Dash after the action is used", key: "feature:cunning-action:dash", fight: rogue, prep: takeActionFirst("Toren", "standard:dodge", nil)},
 		{name: "Cunning Action: Disengage after a Dash", key: "feature:cunning-action:disengage", fight: rogue, prep: takeActionFirst("Toren", "standard:dash", nil)},
 		{name: "Cunning Action twice in the same turn", key: "feature:cunning-action:disengage", fight: rogue, prep: takeActionFirst("Toren", "feature:cunning-action:dash", nil)},
-		{name: "Cunning Action twice as the master", key: "feature:cunning-action:disengage", fight: rogue, as: takeActionAsMaster, prep: takeActionFirst("Toren", "feature:cunning-action:dash", nil)},
+		{name: "Cunning Action twice as the master", key: "feature:cunning-action:disengage", edit: takeActionConfirms(ruleBonusActionUsed), fight: rogue, as: takeActionAsMaster, prep: takeActionFirst("Toren", "feature:cunning-action:dash", nil)},
 		{name: "a Dash after Cunning Action: Dash", key: "standard:dash", fight: rogue, prep: takeActionFirst("Toren", "feature:cunning-action:dash", nil)},
 		{name: "Cunning Action with the extra action", key: "feature:cunning-action:dash", fight: rogue, edit: takeActionExtra},
 		{name: "Patient Defense", key: "feature:patient-defense", fight: monk},
@@ -185,7 +191,7 @@ func takeActionBarbarians() []goldenScenario {
 		{name: "Rage without Frenzy by a Berserker", key: "feature:rage", fight: berserk},
 		{name: "Rage with Frenzy by a Berserker as the master", key: "feature:rage", fight: berserk, edit: takeActionFrenzy, as: takeActionAsMaster},
 		{name: "Rage twice in the same turn", key: "feature:rage", fight: barb, prep: takeActionFirst("Toren", "feature:rage", nil)},
-		{name: "Rage twice as the master", key: "feature:rage", fight: barb, as: takeActionAsMaster, prep: takeActionFirst("Toren", "feature:rage", nil)},
+		{name: "Rage twice as the master", key: "feature:rage", edit: takeActionConfirms(ruleBonusActionUsed), fight: barb, as: takeActionAsMaster, prep: takeActionFirst("Toren", "feature:rage", nil)},
 		{name: "Rage with the uses spent", key: "feature:rage", fight: barb, prep: takeActionRepeat(3, "Toren", "feature:rage", nil)},
 		{name: "Rage with the uses spent as the master", key: "feature:rage", fight: barb, as: takeActionAsMaster, prep: takeActionRepeat(3, "Toren", "feature:rage", nil)},
 		{name: "Rage with the extra action", key: "feature:rage", fight: barb, edit: takeActionExtra},
@@ -234,7 +240,7 @@ func takeActionOtherClasses() []goldenScenario {
 
 // takeActionNimble are the actions of a race trait: the goblin's Fuga Ágil.
 func takeActionNimble() []goldenScenario {
-	nimble := func(suffix string, master, twice bool) goldenScenario {
+	nimble := func(suffix string, master, twice bool, edit func(*playv1.TakeActionRequest)) goldenScenario {
 		name := "Nimble Escape " + suffix
 		if master {
 			name += " as the master"
@@ -264,16 +270,16 @@ func takeActionNimble() []goldenScenario {
 				u = a.master
 			}
 			before := a.markCall(t)
-			res, err := a.takeActionRaw(t, u, e, "Ragna", key, nil)
+			res, err := a.takeActionRaw(t, u, e, "Ragna", key, edit)
 			return a.takeActionReport(t, e, before, res, err)
 		}}
 	}
 	return []goldenScenario{
-		nimble(":disengage", false, false),
-		nimble(":hide", false, false),
-		nimble(":disengage", true, false),
-		nimble(":disengage", false, true),
-		nimble(":disengage", true, true),
+		nimble(":disengage", false, false, nil),
+		nimble(":hide", false, false, nil),
+		nimble(":disengage", true, false, nil),
+		nimble(":disengage", false, true, nil),
+		nimble(":disengage", true, true, takeActionConfirms(ruleBonusActionUsed)),
 	}
 }
 
@@ -350,7 +356,7 @@ func takeActionWorldScenarios() []goldenScenario {
 				t.Fatalf("TakeAction(Slow Fall) error = %v", err)
 			}
 			before := r.markCall(t)
-			res, err := r.takeActionRaw(t, r.master, e, "Toren", "feature:slow-fall", nil)
+			res, err := r.takeActionRaw(t, r.master, e, "Toren", "feature:slow-fall", takeActionConfirms(ruleReactionUsed))
 			return r.armed, e, before, res, err
 		}),
 		takeActionOnce("a Dodge in a combat that ended", func(t *testing.T) (*armed, *playv1.Encounter, int, *playv1.TakeActionResponse, error) {

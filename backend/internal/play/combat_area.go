@@ -15,6 +15,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/statblock"
 	"github.com/PuraFome/meuRPG/backend/internal/play/wall"
+	"github.com/PuraFome/meuRPG/backend/internal/play/zonedef"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
@@ -38,7 +39,8 @@ import (
 //     (the master's mark still counts).
 //   - A player's point that a wall hides comes into being on the near side of it
 //     (SRD, "Targets"); the master's does not. A player's range is the spell's,
-//     measured to the point they asked for; the master is never held to it.
+//     measured to the point they asked for; the master's point past it is warned
+//     (SPELL_RANGE).
 
 // placementOf says how a spell's area is set on a grid. A sphere or a cylinder is
 // centered on a point within range, or on the caster when the spell's range is
@@ -47,8 +49,8 @@ import (
 // with a range of sight or Touch) stays on the caster's list: the SRD gives the
 // shape a point of origin the table does not lay out here.
 func placementOf(sp link.Spell) playv1.AreaPlacement {
-	if z, ok := zoneDefOfSpell(sp); ok && laidAsZone(sp, z) { // a cast that lays its area on the map as a zone: laid out as the zone says
-		return z.placement
+	if z, ok := zonedef.OfSpell(sp); ok && laidAsZone(sp, z) { // a cast that lays its area on the map as a zone: laid out as the zone says
+		return z.Placement
 	}
 	shape := grid.Shape(sp.AreaShape)
 	switch shape {
@@ -69,12 +71,12 @@ func placementOf(sp link.Spell) playv1.AreaPlacement {
 
 // laidAsZone says whether the spell's area is the zone's: a cast that lays it on the map, and always a spell that lays a
 // wall, whose line is not the one the spell's own data give (the turn options must say it is placed on a point).
-func laidAsZone(sp link.Spell, z zoneDef) bool { return sp.ZoneLaid || z.kind == zoneWall }
+func laidAsZone(sp link.Spell, z zonedef.Def) bool { return sp.ZoneLaid || z.Kind == zonedef.Wall }
 
 // areaOf is the grid shape of a spell's area.
 func areaOf(sp link.Spell) grid.Area {
-	if z, ok := zoneDefOfSpell(sp); ok && laidAsZone(sp, z) {
-		a := z.area()
+	if z, ok := zonedef.OfSpell(sp); ok && laidAsZone(sp, z) {
+		a := z.Area()
 		if sp.ZoneSizeFt > 0 {
 			a.SizeFt = sp.ZoneSizeFt
 		}
@@ -142,6 +144,8 @@ type areaPlan struct {
 	corners       bool
 	// wall is how a wall was laid (Wall of Fire); nil for any other area.
 	wall *wall.Spec
+	// missingFt is how far the master's point is past the spell's range; 0 within it.
+	missingFt int32
 }
 
 // areaCoverFn is the cover a target has against an origin: a combatant standing on
@@ -216,18 +220,24 @@ func (p *areaPlan) place(in areaInput, placement playv1.AreaPlacement, from grid
 	}
 }
 
-// settleOrigin works out the origin of an area placed at a point: a player's point must be within
-// range, and one a wall hides comes into being on the near side; the master's is taken as asked.
+// settleOrigin works out the origin of an area placed at a point. A player's point must be within range; the master's past
+// it is not refused: the feet missed are kept in missingFt, for the cast to note (SPELL_RANGE). The master's point is taken as
+// asked, and a player's one that a wall hides comes into being on the near side.
 func (p *areaPlan) settleOrigin(in areaInput, from grid.Square) error {
+	// The point must be within the spell's range, measured to the square they
+	// chose, even when a wall hides it (SRD, "Spell Range").
+	if over := int32(grid.RangeFt(from, p.asked)) - placedRangeFt(in.sp); over > 0 { //nolint:gosec // a distance on a grid
+		if !in.v.mayGoPast() {
+			return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH, "the point is beyond the spell's range",
+				func(b *playv1.EncounterBlocked) { b.MissingFt = over })
+		}
+		if _, limited := reachOf(in.sp); limited { // sight and unlimited ranges are the table's to judge
+			p.missingFt = over
+		}
+	}
 	if in.v.master {
 		p.origin = p.asked
 		return nil
-	}
-	// The point must be within the spell's range, measured to the square they
-	// chose, even when a wall hides it (SRD, "Spell Range").
-	if dist := int32(grid.RangeFt(from, p.asked)); dist > placedRangeFt(in.sp) { //nolint:gosec // a distance on a grid
-		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH, "the point is beyond the spell's range",
-			func(b *playv1.EncounterBlocked) { b.MissingFt = dist - placedRangeFt(in.sp) })
 	}
 	p.origin = in.terrain.NearSide(from, p.asked) // a point behind a wall comes into being on the near side
 	return nil
@@ -392,9 +402,9 @@ func (s *Service) previewSpell(ctx context.Context, m authz.Membership, msg *pla
 	if err != nil {
 		return link.Spell{}, s.dbError(ctx, "read the spell", err)
 	}
-	if _, ok := zoneDefOfSpell(sp); ok && msg.GetOrigin() != nil {
+	if _, ok := zonedef.OfSpell(sp); ok && msg.GetOrigin() != nil {
 		sp.ZoneLaid = true // the preview of a cast that would lay the area as a zone
-		sp = withZoneSize(sp, slotLevel)
+		sp = zonedef.WithSize(sp, slotLevel)
 	}
 	return sp, nil
 }
@@ -494,9 +504,9 @@ func (s *Service) areaProto(ctx context.Context, res combatResult, ev actionEven
 	if err != nil {
 		return nil, s.dbError(ctx, "read the spell", err)
 	}
-	if _, ok := zoneDefOfSpell(sp); ok && ev.Placed {
+	if _, ok := zonedef.OfSpell(sp); ok && ev.Placed {
 		sp.ZoneLaid = true // a placed cast of a spell that keeps its area laid it out as the zone says
-		sp = withZoneSize(sp, slotLevelOf(ev))
+		sp = zonedef.WithSize(sp, slotLevelOf(ev))
 	}
 	terrain, err := s.terrainOf(ctx, nil, res.session.CampaignID, enc)
 	if err != nil {

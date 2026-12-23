@@ -106,7 +106,7 @@ func actionsRestApplies() []goldenScenario {
 	}
 	halfOrc := actionsRestGoblinHits(actionsRestHalfOrcWorld, "Ragna", 15, nil)
 	wolf := actionsRestGoblinHits(actionsRestShapeWorld, "Sálvia", 15, nil)
-	onPens := actionsRestGoblinHits(actionsRestUsual, "Pensantus", 15, nil)
+	onPens := actionsRestGoblinHits(actionsRestUsual, "Pensantus", 15, actionsRestByTheWizard)
 	spent := actionsRestSQL(`UPDATE character_vitals SET resources_used = '{"relentless_endurance": 1}'::JSONB`)
 	cases := []actionsRestSettle{
 		{name: "apply a plain hit"},
@@ -177,6 +177,12 @@ func actionsRestApplies() []goldenScenario {
 	return actionsRestSettleScenarios(cases)
 }
 
+// actionsRestByTheWizard puts the goblin beside Pensantus, within the reach of its sword.
+func actionsRestByTheWizard(t *testing.T, a *armed, _ *playv1.Encounter) {
+	t.Helper()
+	a.put(t, "Goblin", 9, 3)
+}
+
 // actionsRestDiscards are the hits the master discards.
 func actionsRestDiscards() []goldenScenario {
 	cases := []actionsRestSettle{
@@ -184,7 +190,7 @@ func actionsRestDiscards() []goldenScenario {
 		{name: "discard a hit not rolled yet", discard: true, unrolled: true},
 		{name: "discard a critical hit", discard: true, hit: actionsRestOnToren(true), sum: 6},
 		{name: "discard a hit of a hidden goblin", discard: true, prep: actionsRestHidden},
-		{name: "discard a hit on the wizard", discard: true, hit: actionsRestGoblinHits(actionsRestUsual, "Pensantus", 15, nil)},
+		{name: "discard a hit on the wizard", discard: true, hit: actionsRestGoblinHits(actionsRestUsual, "Pensantus", 15, actionsRestByTheWizard)},
 		{name: "discard Toren's hit on the goblin", discard: true, hit: actionsRestHitOnGoblin, unrolled: true},
 		{name: "discard a raging barbarian's hit", discard: true, hit: actionsRestRageHit(18)},
 		{name: "discard the fire of Flame Strike", discard: true, hit: actionsRestFlame(0, false)},

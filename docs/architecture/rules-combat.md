@@ -55,7 +55,7 @@ The first reason that applies wins: what the spell is, then the economy, then th
 | `NO_USES` | The feature's resource ran out. | `recharge`: when it returns (`short_rest`, `long_rest`...) |
 | `REACTION_ONLY_WHEN_HIT` | Shield: only cast when an attack hits the caster. | none |
 | `REACTION_ONLY` | The other reaction spells (Counterspell, Feather Fall, Hellish Rebuke). | none |
-| `BONUS_ACTION_SPELL_LIMIT` | A spell cast with a bonus action leaves no other spell for the turn, in either order, except a cantrip with a casting time of 1 action (SRD 5.1, Casting Time). The master may cast it anyway, like the economy. | none |
+| `BONUS_ACTION_SPELL_LIMIT` | A spell cast with a bonus action leaves no other spell for the turn, in either order, except a cantrip with a casting time of 1 action (SRD 5.1, Casting Time). The master is warned and may cast it once the rule is confirmed, like the economy. | none |
 | `CASTING_TIME_TOO_LONG` | Casting time of 1 minute or more. | none |
 
 **Spell order.**

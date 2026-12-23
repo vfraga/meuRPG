@@ -118,7 +118,10 @@ type ContestServiceClient interface {
 	// when it is the first), an escape spends the action, in the same transaction that
 	// opens the contest. The player starts it for their own combatant on its turn; the
 	// master for any combatant (an NPC's turn too). An ESCAPE with a fixed DC resolves at
-	// once; any other contest waits for the defender (RespondContest).
+	// once; any other contest waits for the defender (RespondContest). A grapple or a shove
+	// of the master's past the reach on a map (`REACH`), or of a target too big, with or
+	// without a map (`GRAPPLE_SIZE`), is warned in `MasterRuleWarning` where a player's is
+	// refused; without a map or a square no reach is measured. ESCAPE_DC is asked neither.
 	//
 	// Errors:
 	//   - `not_found`: the combat, the combatant or the target is not found for the
@@ -198,7 +201,8 @@ type ContestServiceClient interface {
 	// Help is the Help action in its two forms (SRD 5.1, "Help"): advantage on an ally's
 	// next check of a task, or on the ally's first attack on a creature within 5 feet of
 	// the helper. It spends the action. The player helps with their own combatant on its
-	// turn; the master with any.
+	// turn; the master with any. On a map a helper past the 5 feet is refused to a player
+	// and warns the master (`REACH` in `MasterRuleWarning`).
 	//
 	// Errors: `failed_precondition`: EncounterBlocked (NOT_ACTIVE, NOT_YOUR_TURN,
 	// ACTION_USED, TARGET_OUT_OF_REACH with `missing_ft`) or ContestBlocked (NOT_AVAILABLE,
@@ -508,7 +512,10 @@ type ContestServiceHandler interface {
 	// when it is the first), an escape spends the action, in the same transaction that
 	// opens the contest. The player starts it for their own combatant on its turn; the
 	// master for any combatant (an NPC's turn too). An ESCAPE with a fixed DC resolves at
-	// once; any other contest waits for the defender (RespondContest).
+	// once; any other contest waits for the defender (RespondContest). A grapple or a shove
+	// of the master's past the reach on a map (`REACH`), or of a target too big, with or
+	// without a map (`GRAPPLE_SIZE`), is warned in `MasterRuleWarning` where a player's is
+	// refused; without a map or a square no reach is measured. ESCAPE_DC is asked neither.
 	//
 	// Errors:
 	//   - `not_found`: the combat, the combatant or the target is not found for the
@@ -588,7 +595,8 @@ type ContestServiceHandler interface {
 	// Help is the Help action in its two forms (SRD 5.1, "Help"): advantage on an ally's
 	// next check of a task, or on the ally's first attack on a creature within 5 feet of
 	// the helper. It spends the action. The player helps with their own combatant on its
-	// turn; the master with any.
+	// turn; the master with any. On a map a helper past the 5 feet is refused to a player
+	// and warns the master (`REACH` in `MasterRuleWarning`).
 	//
 	// Errors: `failed_precondition`: EncounterBlocked (NOT_ACTIVE, NOT_YOUR_TURN,
 	// ACTION_USED, TARGET_OUT_OF_REACH with `missing_ft`) or ContestBlocked (NOT_AVAILABLE,

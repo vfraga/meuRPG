@@ -16,6 +16,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/zonedef"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
 )
 
@@ -79,7 +80,7 @@ func (f *readyFlow) checkReadyReleasable(cf *castFlow) func(context.Context) err
 // laysZoneOnMap says casting the spell lays a zone on the map: it keeps one and the combat has a map. The answer of a
 // window refuses such a spell (it carries no point); CastSpell lays it.
 func laysZoneOnMap(sp link.Spell, enc playdb.Encounter) bool {
-	_, keepsZone := zoneDefOfSpell(sp)
+	_, keepsZone := zonedef.OfSpell(sp)
 	return keepsZone && !isTheatre(enc)
 }
 
@@ -265,6 +266,7 @@ func (s *Service) useReadiedSpell(ctx context.Context, m authz.Membership, in an
 	req := &playv1.CastSpellRequest{
 		CampaignId: msg.GetCampaignId(), EncounterId: in.encID, CasterId: row.CombatantID, SpellKey: conv.OrZero(row.ActionKey),
 		IdempotencyKey: in.key, Roll: &playv1.CastSpellRequest_RollInApp{RollInApp: true},
+		ConfirmedRules: msg.GetConfirmedRules(),
 	}
 	if len(msg.GetTargets()) > 0 && len(msg.GetCreatureIds()) > 0 {
 		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("name the targets of a readied spell in targets or in creature_ids, not both"))

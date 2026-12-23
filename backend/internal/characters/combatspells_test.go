@@ -162,3 +162,23 @@ func TestSpellCasterNumbersWithoutADCCarriesNoSave(t *testing.T) {
 		}
 	}
 }
+
+// Pass without Trace's creatures are picked one by one, with no count: it is no area, so it needs a target and cover
+// counts. The spells whose text alone says "creatures of your choice" keep what they had.
+func TestPickedCreaturesWithNoCountAreNotAnArea(t *testing.T) {
+	t.Parallel()
+	s := offlineService(t)
+	for key, want := range map[string]struct{ area, picks bool }{
+		"spell:pass-without-trace": {false, true}, "spell:spirit-guardians": {true, false}, "spell:fireball": {true, false},
+	} {
+		det, ok := s.srd.SpellDetails(key)
+		if !ok {
+			t.Fatalf("%s is not in the content", key)
+		}
+		var sp link.Spell
+		spellTargets(&sp, det)
+		if sp.Area != want.area || (sp.MaxTargetsAt(2) == 0 && !sp.Area && !sp.SelfOnly()) != want.picks {
+			t.Errorf("%s: area %v, self only %v, max %d; want area %v, picked %v", key, sp.Area, sp.SelfOnly(), sp.MaxTargetsAt(2), want.area, want.picks)
+		}
+	}
+}

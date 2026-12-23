@@ -63,7 +63,7 @@ func TestAnNPCInArmorItsSheetDoesNotListIsNeverPenalized(t *testing.T) {
 	}
 	// And it casts.
 	goal := []*playv1.SpellTarget{{CombatantId: a.id(t, "Toren"), Darts: 3}}
-	if _, err := a.cast(t, a.master, e, "Garrick", magicMissileSpell, slotOfLevel(1), goal, noCastRoll); err != nil {
+	if _, err := a.cast(t, a.master, e, "Garrick", magicMissileSpell, slotOfLevel(1), goal, confirmingCast(noCastRoll, []playv1.MasterRule{ruleActionUsed})); err != nil {
 		t.Fatalf("the NPC's cast error = %v, want none", err)
 	}
 	for _, sp := range a.mustOptions(t, a.master, e, "Garrick").GetOptions().GetSpells() {

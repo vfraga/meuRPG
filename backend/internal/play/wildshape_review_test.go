@@ -228,7 +228,7 @@ func TestMR036_EveryChangeOfAFormOrASightTellsTheFog(t *testing.T) {
 	s := newShapers(t)
 	a := s.armed
 	s.nanquim(t)
-	e := s.pensantusFirst(t, nil)
+	e := s.pensantusFirst(t, map[string][2]int32{"Capitão Goblin": {5, 5}}) // within his sword's reach of Sálvia
 	e = a.passTo(t, a.mustEndTurn(t, s.ana, e), "Sálvia")
 	told := func(what string, do func()) {
 		t.Helper()

@@ -27,7 +27,7 @@ interface ReactionTable {
 }
 
 /** A combat with Pensantus (casting), the Capitão and two Goblins, begun with Pensantus first; with `withMage`, the SRD Mago too. */
-async function reactionTable(browser: Browser, name: string, withMage = false): Promise<ReactionTable> {
+async function reactionTable(browser: Browser, name: string, withMage = false, squares = attackCombatSquares): Promise<ReactionTable> {
   const master: BrowserContext = await newSignedInContext(browser, 'Mestre Teste', { viewport: { width: 1280, height: 900 } });
   const player: BrowserContext = await newSignedInContext(browser, 'Jogador Teste', { viewport: { width: 390, height: 844 } });
   const m = await master.newPage();
@@ -35,7 +35,7 @@ async function reactionTable(browser: Browser, name: string, withMage = false): 
   await m.goto('/');
   await p.goto('/');
   const table = await tableForCombat(m, p, `${name} ${Date.now()}`, true, true, { sheet: pensantusCasting });
-  const begun = await beginAttackCombatRPC(m, table, playerFirst, withMage ? { ...attackCombatSquares, Mago: [8, 8] } : undefined, [], withMage ? ['monster:mage'] : []);
+  const begun = await beginAttackCombatRPC(m, table, playerFirst, withMage ? { ...squares, Mago: [8, 8] } : squares, [], withMage ? ['monster:mage'] : []);
   return {
     m,
     mage: begun.combatants.find((c) => c.label.startsWith('Mago'))?.label ?? '',
@@ -149,7 +149,8 @@ for (const showDC of [false, true]) {
     { tag: ['@PM-04', '@RN-22'] },
     async ({ browser }) => {
       test.setTimeout(240_000);
-      const { m, p, campaignId, done } = await reactionTable(browser, 'Concentração');
+      // The Capitão beside Pensantus (who stands on 5, 7), within the reach of its scimitar.
+      const { m, p, campaignId, done } = await reactionTable(browser, 'Concentração', false, { ...attackCombatSquares, 'Capitão Goblin': [6, 7] });
       try {
         await setTableRulesRPC(m, campaignId, { showSaveDc: showDC });
         await openSessionPage(m, campaignId);

@@ -76,6 +76,9 @@ func (s *Service) AnswerReaction(
 	ctx context.Context,
 	req *connect.Request[playv1.AnswerReactionRequest],
 ) (*connect.Response[playv1.AnswerReactionResponse], error) {
+	if err := refuseConfirmed(ctx, req.Msg); err != nil {
+		return nil, err
+	}
 	m, in, err := parseAnswerInput(ctx, req.Msg)
 	if err != nil {
 		return nil, err
@@ -96,7 +99,7 @@ func (s *Service) AnswerReaction(
 	}
 
 	var got answered
-	res, err := s.write(ctx, combatWrite{m: m, key: in.key, hash: idem.Hash(req.Msg), kind: eventReactionAnswered, altKind: eventReactionUsed, encounterID: in.encID}, func(c *combatTx) (any, error) {
+	res, err := s.write(ctx, combatWrite{m: m, key: in.key, hash: idem.Hash(req.Msg), kind: eventReactionAnswered, altKind: eventReactionUsed, encounterID: in.encID, sameHeld: retryOfHeld(req.Msg)}, func(c *combatTx) (any, error) {
 		got = answered{}
 		return s.answerWindow(ctx, c, m, in, req.Msg, &got)
 	})
@@ -157,6 +160,7 @@ func (s *Service) answerWindow(ctx context.Context, c *combatTx, m authz.Members
 		return nil, err
 	}
 	use := in.choice == playv1.ReactionChoice_REACTION_CHOICE_USE
+	c.warn.Confirm(msg.GetConfirmedRules()...) // the reactions ask with settleRules, after their checks
 	switch reaction.Kind(w.Kind) {
 	case reaction.Contest:
 		return nil, errContestWindow()

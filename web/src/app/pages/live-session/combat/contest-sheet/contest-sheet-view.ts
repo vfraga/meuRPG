@@ -1,3 +1,6 @@
+import type { DiceMode, DicePreference } from '../../../../../gen/meurpg/campaigns/v1/campaigns_pb';
+import type { CombatState } from '../../../../core/combat/combat-state';
+import type { ContestState } from '../../../../core/combat/contest-state';
 import type { Combatant } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import {
   type CheckOption,
@@ -20,12 +23,43 @@ import {
   sheetTitleWith,
   isSettled,
   named,
+  proneLine,
+  pushLine,
   sizeWord,
   whoIs,
 } from '../../../../core/combat/contest-view';
 import type { Who } from '../../../../core/combat/contest-view';
 import { joinDots, tight } from '../../../../core/format/text';
 import { metersText } from '../../../../core/units';
+import { combatSubject, type RuleSubject } from '../../../../core/combat/rule-warning';
+import type { Encounter } from '../../../../../gen/meurpg/play/v1/combat_pb';
+import { ShoveBlockedReason } from '../../../../../gen/meurpg/play/v1/contest_types_pb';
+
+/** What the page hands the initiator's sheet: a grapple, a shove or an escape. */
+export interface ContestSheetData {
+  readonly campaignId: string;
+  readonly encounterId: string;
+  readonly initiatorId: string;
+  readonly purpose: ContestPurpose;
+  /** A grapple or a shove: the targets and what the Strength (Athletics) check rolls (`contest_attack_options`). */
+  readonly attack?: ContestAttackOption;
+  /** The creature the player tapped on the map: the sheet opens with it chosen, warned or not. */
+  readonly target?: string;
+  /** An escape: what each of the two skills rolls (`contest_state.escape_options`). */
+  readonly escape?: readonly ContestSkillOption[];
+  /** An escape: who holds the player (`contest_state.grappler_id`), when they see that creature. */
+  readonly holderId?: string;
+  /** The master acts for the character: a target out of the rules stays pickable, and the server warns. */
+  readonly master?: boolean;
+  readonly diceMode: DiceMode;
+  readonly preference: DicePreference;
+  /** Where each answer's combat goes (the page's copy of the combat). */
+  readonly state: CombatState;
+  /** The contests the player is in, read again by the page on every change of the combat. */
+  readonly contests: ContestState;
+  /** Opens at a contest that already exists: the wait, the result or the shove's choice. */
+  readonly contestId?: string;
+}
 
 /** Where the sheet is: choosing the target, rolling, waiting for the other side, choosing what a won shove does, or the result. */
 export type Stage = 'target' | 'roll' | 'wait' | 'choice' | 'result';
@@ -72,19 +106,26 @@ export function stageOf(c: ContestView): Stage {
   return 'wait';
 }
 
-/** The creatures the player can pick (those out of reach or off the map are not listed), the ones too big dashed. */
+/** The creatures the player can pick (those out of reach or off the map are not listed), the ones too big dashed.
+ * The master's list keeps every one the server sent, out of the rules or not: each stays pickable, with its reason. */
 export function targetRowsOf(
   attack: ContestAttackOption | undefined,
   people: readonly Combatant[],
+  master = false,
 ) {
   return (attack?.targets ?? [])
     .filter(
       (t) =>
-        t.reason !== ContestTargetReason.OUT_OF_REACH &&
-        t.reason !== ContestTargetReason.NOT_PLACED,
+        t.reason !== ContestTargetReason.NOT_PLACED &&
+        (master || t.reason !== ContestTargetReason.OUT_OF_REACH),
     )
     .map((t) => {
       const c = people.find((x) => x.id === t.combatantId);
+      const why = t.eligible
+        ? ''
+        : t.reason === ContestTargetReason.OUT_OF_REACH
+          ? 'Fora do alcance'
+          : 'Grande demais: no máximo um tamanho acima do seu.';
       return {
         id: t.combatantId,
         who: whoIs(c),
@@ -96,7 +137,8 @@ export function targetRowsOf(
             ),
           ),
         ),
-        blocked: t.eligible ? '' : 'Grande demais: no máximo um tamanho acima do seu.',
+        blocked: master ? '' : why,
+        warn: master ? why : '',
       };
     });
 }
@@ -173,4 +215,28 @@ export function startInputOf(
     ...(maneuverKey ? { maneuverKey, maneuverFace } : {}),
     ...(spendFavor ? { spendFavor } : {}),
   };
+}
+
+/** What the won shove's choice says: the lead, the two cards' sentences and whether the push is out. */
+export function shoveTextOf(contest: ContestView | undefined, other: Who) {
+  const c = contest?.shoveChoice;
+  return {
+    lead: `Escolha o que fazer com ${named(other)}.`,
+    prone: proneLine(other),
+    push: pushLine(c?.pushBlocked ?? ShoveBlockedReason.UNSPECIFIED),
+    pushOff: !c || !c.pushAvailable,
+  };
+}
+
+/** Who and what the master's warning is about, with the target's size when there is one. */
+export function warningSubjectOf(
+  encounter: Encounter | null | undefined,
+  initiatorId: string,
+  purpose: ContestPurpose,
+  targetId: string,
+): RuleSubject {
+  return combatSubject(encounter, initiatorId, sheetTitle(purpose), {
+    picked: targetId ? 1 : 0,
+    size: (id) => sizeWord(encounter?.combatants.find((c) => c.id === id)?.size ?? 0),
+  });
 }

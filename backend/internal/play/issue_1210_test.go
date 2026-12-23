@@ -10,6 +10,7 @@ import (
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rulewarn"
 )
 
 // #1210: a spell attack may take its own caster as the target. SRD 5.1, Spellcasting, "Targeting Yourself": a spell
@@ -126,15 +127,15 @@ func TestIssue1210_ACasterOnlyAttackSpellWithNoTargetIsRefusedNotAimed(t *testin
 		t.Errorf("a spell with no attack roll was not aimed at its caster: %v", f.targs)
 	}
 
-	err := checkTargetCount(combatViewer{}, attackSpell, caster, nil, nil, 0, 1)
+	err := checkTargetCount(&rulewarn.Collector{}, combatViewer{}, attackSpell, caster, nil, nil, 0, 1)
 	wantCode(t, "a caster-only attack spell with no target", err, connect.CodeInvalidArgument)
 	if err == nil || !strings.Contains(err.Error(), "needs a target") {
 		t.Errorf("error = %v, want the reason \"this spell needs a target\"", err)
 	}
-	if err := checkTargetCount(combatViewer{}, attackSpell, caster, []playdb.Combatant{caster}, nil, 0, 1); err != nil {
+	if err := checkTargetCount(&rulewarn.Collector{}, combatViewer{}, attackSpell, caster, []playdb.Combatant{caster}, nil, 0, 1); err != nil {
 		t.Errorf("a caster-only attack spell that names its caster = %v, want it taken", err)
 	}
-	if err := checkTargetCount(combatViewer{}, plainSpell, caster, nil, nil, 0, 1); err != nil {
+	if err := checkTargetCount(&rulewarn.Collector{}, combatViewer{}, plainSpell, caster, nil, nil, 0, 1); err != nil {
 		t.Errorf("a caster-only spell with no attack roll and no target = %v, want it taken", err)
 	}
 }

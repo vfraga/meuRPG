@@ -1,3 +1,4 @@
+import { nextTurn } from '../../../../../test-settle';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
@@ -120,6 +121,8 @@ async function open(over: { castSpell?: ReturnType<typeof vi.fn> } = {}) {
       fixture.detectChanges();
       await fixture.whenStable();
     }
+    // A refusal passes through the warning's catch: drain every turn before looking.
+    await nextTurn();
     fixture.detectChanges();
   };
   await settle();

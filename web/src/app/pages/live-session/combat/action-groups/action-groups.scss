@@ -313,3 +313,8 @@ app-item-row + app-item-row {
   flex: none;
   font-size: var(--mr-font-20);
 }
+
+// A rule the master may go past: the gavel in the warning ink.
+.group__gavel {
+  color: var(--mr-warning-ink);
+}

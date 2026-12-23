@@ -103,7 +103,10 @@ func (s *Service) SpendDismissal(ctx context.Context, tx pgx.Tx, campaignID, act
 	if err != nil {
 		return err
 	}
-	return spendAction(ctx, c, cs[i], false)
+	if cs[i].ActionUsed {
+		return errActionUsed()
+	}
+	return spendAction(ctx, c, cs[i])
 }
 
 // openCombatOf is the campaign's open session, locked, and its open combat; false when

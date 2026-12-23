@@ -966,8 +966,8 @@ for (const [colorScheme, theme] of [['light', 'claro'], ['dark', 'escuro']] as c
 
 /**
  * The feature window and the master's override (#743, boards 743-02 and 743-06): the master uses a rest resource (the log says what it cost
- * and what is left), the bonus action is spent and its next row is dashed with the reason but pressable, and the confirmation says why and asks
- * "Usar mesmo assim". The Capitão then starts its turn 10 feet from Pensantus: her player's prompt, the master's card, and the prompt after the
+ * and what is left), the bonus action is spent and its next row stays on with the reason, the sheet says why and "Usar" opens the
+ * warning. The Capitão then starts its turn 10 feet from Pensantus: her player's prompt, the master's card, and the prompt after the
  * master let the window pass (the time ran out). Saves screenshots when `E2E_SHOTS_DIR`.
  */
 async function scanFeatureWindowScreens(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
@@ -1003,7 +1003,7 @@ async function scanFeatureWindowScreens(browser: Browser, colorScheme: 'light' |
     const begun = await beginAttackCombatRPC(m, table, { Pensantus: 20, 'Capitão Goblin': 15, 'Goblin 1': 5, 'Goblin 2': 4 }, haloSquares);
     const shoot = async (page: Page, screen: string): Promise<void> => shootFeat(page, screen, width, colorScheme);
 
-    // The master acts for Pensantus: the resource is used, the bonus action is spent, and the next row can be used anyway.
+    // The master acts for Pensantus: the resource is used, the bonus action is spent, and the next use is warned about.
     await openSessionPage(m, campaignId);
     await m.getByRole('button', { name: 'Agir por Pensantus' }).click();
     await openActionTab(m, 'Habilidades');
@@ -1013,18 +1013,32 @@ async function scanFeatureWindowScreens(browser: Browser, colorScheme: 'light' |
       .getByRole('button', { name: 'Usar', exact: true })
       .click();
     const spent = (await openSpentGroup(m, 'Ação bônus')).getByRole('button', {
-      name: /Usar Marca de Teste: o mestre pode usar mesmo assim/,
+      name: /Usar Marca de Teste: o app avisa antes de usar/,
     });
     await expect(spent).toBeEnabled();
-    await expectScreenPasses(m, `Usar característica, a linha que o mestre pode usar mesmo assim ${where}`);
+    await expectScreenPasses(m, `Usar característica, a linha que o app avisa antes de usar ${where}`);
     await shoot(m, 'usar-linha-assim');
     await spent.click();
     const over = m.getByRole('dialog', { name: /Marca de Teste/ });
-    await over.locator('label', { hasText: 'Goblin 1' }).click();
-    await expect(over.getByRole('button', { name: 'Usar mesmo assim' })).toBeEnabled();
-    await expectScreenPasses(m, `Usar característica, o mestre confirma Usar mesmo assim ${where}`);
+    // The Capitão is within the mark's 9 m of Pensantus, so the spent bonus action is the one rule in the way.
+    await over.locator('label', { hasText: 'Capitão Goblin' }).click();
+    const use = over.getByRole('button', { name: 'Usar no Capitão Goblin' });
+    await expect(over.getByText(/O app avisa antes de usar\./)).toBeVisible();
+    await expect(use).toBeEnabled();
+    await expectScreenPasses(m, `Usar característica, a folha com a frase do aviso ${where}`);
     await shoot(m, 'usar-confirma-assim');
-    await over.getByRole('button', { name: 'Cancelar' }).click();
+    const unused = (await getEncounterRPC(m, campaignId)).revision;
+    await use.click();
+    const warning = m.getByRole('alertdialog', { name: 'Isso quebra uma regra' });
+    await expect(warning).toContainText('A ação bônus deste turno já foi usada');
+    await expectScreenPasses(m, `Usar característica, o aviso sobre a folha ${where}`);
+    await shoot(m, 'usar-aviso');
+    await warning.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(warning).toHaveCount(0);
+    await expect(use).toBeEnabled();
+    expect((await getEncounterRPC(m, campaignId)).revision).toBe(unused);
+    await use.click();
+    await warning.getByRole('button', { name: 'Fazer mesmo assim' }).click();
     await expect(over).toHaveCount(0);
 
     // The Capitão starts its turn near Pensantus: the window opens for her player and the master reads its card.
@@ -1080,7 +1094,7 @@ for (const [colorScheme, theme] of [
 ] as const) {
   for (const width of [390, 768, 1280]) {
     test(
-      `a janela do Halo e o Usar mesmo assim passam no axe e nas conferências de layout no tema ${theme}, em ${width}`,
+      `a janela do Halo e o uso que o app avisa passam no axe e nas conferências de layout no tema ${theme}, em ${width}`,
       { tag: ['@a11y', '@MR-014'] },
       async ({ browser }) => {
         test.setTimeout(300_000);

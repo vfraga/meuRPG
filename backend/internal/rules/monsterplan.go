@@ -196,6 +196,9 @@ type ActionPlan struct {
 	Save         *ActionSave
 	HitCondition *ActionHitCondition
 	Area         *ActionArea
+	// RangeFt is how far a creature the action picks as its target may be, as the text gives it ("one creature it can see
+	// within 60 ft."): 0 for an action with an attack roll or an area, and for a text that gives no distance.
+	RangeFt int
 	// Routines are the Multiattack action's routines: the creature makes one.
 	Routines [][]MultiattackStep
 	// Text is the SRD's text of the action, in English.
@@ -262,6 +265,8 @@ var (
 	areaRe             = regexp.MustCompile(`(\d+)-foot(?:-radius)? (cone|line|sphere|cube|cylinder|radius)`)
 	lineWidthRe        = regexp.MustCompile(`line that is (\d+) (?:feet|ft\.) wide`)
 	withinRe           = regexp.MustCompile(`within (\d+) (?:feet|ft\.)`)
+	// sentenceEndRe finds the end of a sentence: the SRD's "ft. of it" goes on in lower case.
+	sentenceEndRe = regexp.MustCompile(`\.\s+[A-Z]`)
 	// everyCreatureRe tells an area from a single target.
 	everyCreatureRe = regexp.MustCompile(`(?i)\b(?:each|every|any) (?:living )?(?:creature|humanoid)`)
 	atkHeadRe       = regexp.MustCompile(`^(Melee|Ranged|Melee or Ranged) (Weapon|Spell) Attack:`)
@@ -422,6 +427,20 @@ func areaOf(text string) *ActionArea {
 	return nil
 }
 
+// targetRangeOf reads the distance of an action that picks its targets from the first sentence of its text, which is the
+// one that names them. A later "within N feet" is something else (where Swallow's creature lands, where an engulfed one
+// escapes to).
+func targetRangeOf(text string) int {
+	if end := sentenceEndRe.FindStringIndex(text); end != nil {
+		text = text[:end[0]]
+	}
+	ft := 0
+	if m := withinRe.FindStringSubmatch(text); m != nil {
+		ft, _ = strconv.Atoi(m[1])
+	}
+	return ft
+}
+
 // dataDamage is the damage parts the data states for an action.
 func (c *content) dataDamage(a srd51.MonsterAction) ([]ActionDamage, error) {
 	var out []ActionDamage
@@ -508,7 +527,9 @@ func (c *content) planAction(m *srd51.Monster, a srd51.MonsterAction) (ActionPla
 		c.planSave(a, &p, damage)
 	}
 	if p.Kind == ActionKindSave {
-		p.Area = areaOf(a.Desc)
+		if p.Area = areaOf(a.Desc); p.Area == nil {
+			p.RangeFt = targetRangeOf(a.Desc)
+		}
 	}
 	if len(a.Multiattack) > 0 {
 		p.Kind, p.Routines = ActionKindMultiattack, planRoutines(m, a)

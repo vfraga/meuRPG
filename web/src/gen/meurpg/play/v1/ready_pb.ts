@@ -14,13 +14,15 @@ import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegen
 import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Encounter, ReadiedKind } from "./combat_pb";
 import { file_meurpg_play_v1_combat } from "./combat_pb";
+import type { MasterRule } from "./rule_warning_pb";
+import { file_meurpg_play_v1_rule_warning } from "./rule_warning_pb";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file meurpg/play/v1/ready.proto.
  */
 export const file_meurpg_play_v1_ready: GenFile = /*@__PURE__*/
-  fileDesc("ChptZXVycGcvcGxheS92MS9yZWFkeS5wcm90bxIObWV1cnBnLnBsYXkudjEingIKElJlYWR5QWN0aW9uUmVxdWVzdBITCgtjYW1wYWlnbl9pZBgBIAEoCRIUCgxlbmNvdW50ZXJfaWQYAiABKAkSFAoMY29tYmF0YW50X2lkGAMgASgJEhcKD2lkZW1wb3RlbmN5X2tleRgEIAEoCRIUCgx0cmlnZ2VyX3RleHQYBSABKAkSKQoEa2luZBgGIAEoDjIbLm1ldXJwZy5wbGF5LnYxLlJlYWRpZWRLaW5kEhIKCmFjdGlvbl9rZXkYByABKAkSGwoTdGFyZ2V0X2NvbWJhdGFudF9pZBgIIAEoCRIRCglzcGVsbF9rZXkYCSABKAkSEgoKc2xvdF9sZXZlbBgKIAEoBRIVCg1jb25kaXRpb25fa2V5GAwgASgJIkMKE1JlYWR5QWN0aW9uUmVzcG9uc2USLAoJZW5jb3VudGVyGAEgASgLMhkubWV1cnBnLnBsYXkudjEuRW5jb3VudGVyImwKEkZpcmVSZWFkaWVkUmVxdWVzdBITCgtjYW1wYWlnbl9pZBgBIAEoCRIUCgxlbmNvdW50ZXJfaWQYAiABKAkSEgoKcmVhZGllZF9pZBgDIAEoCRIXCg9pZGVtcG90ZW5jeV9rZXkYBCABKAkiQwoTRmlyZVJlYWRpZWRSZXNwb25zZRIsCgllbmNvdW50ZXIYASABKAsyGS5tZXVycGcucGxheS52MS5FbmNvdW50ZXIibgoUQ2FuY2VsUmVhZGllZFJlcXVlc3QSEwoLY2FtcGFpZ25faWQYASABKAkSFAoMZW5jb3VudGVyX2lkGAIgASgJEhIKCnJlYWRpZWRfaWQYAyABKAkSFwoPaWRlbXBvdGVuY3lfa2V5GAQgASgJIkUKFUNhbmNlbFJlYWRpZWRSZXNwb25zZRIsCgllbmNvdW50ZXIYASABKAsyGS5tZXVycGcucGxheS52MS5FbmNvdW50ZXIynAIKDFJlYWR5U2VydmljZRJWCgtSZWFkeUFjdGlvbhIiLm1ldXJwZy5wbGF5LnYxLlJlYWR5QWN0aW9uUmVxdWVzdBojLm1ldXJwZy5wbGF5LnYxLlJlYWR5QWN0aW9uUmVzcG9uc2USVgoLRmlyZVJlYWRpZWQSIi5tZXVycGcucGxheS52MS5GaXJlUmVhZGllZFJlcXVlc3QaIy5tZXVycGcucGxheS52MS5GaXJlUmVhZGllZFJlc3BvbnNlElwKDUNhbmNlbFJlYWRpZWQSJC5tZXVycGcucGxheS52MS5DYW5jZWxSZWFkaWVkUmVxdWVzdBolLm1ldXJwZy5wbGF5LnYxLkNhbmNlbFJlYWRpZWRSZXNwb25zZUK4AQoSY29tLm1ldXJwZy5wbGF5LnYxQgpSZWFkeVByb3RvUAFaPGdpdGh1Yi5jb20vUHVyYUZvbWUvbWV1UlBHL2JhY2tlbmQvZ2VuL21ldXJwZy9wbGF5L3YxO3BsYXl2MaICA01QWKoCDk1ldXJwZy5QbGF5LlYxygIOTWV1cnBnXFBsYXlcVjHiAhpNZXVycGdcUGxheVxWMVxHUEJNZXRhZGF0YeoCEE1ldXJwZzo6UGxheTo6VjFiBnByb3RvMw", [file_meurpg_play_v1_combat]);
+  fileDesc("ChptZXVycGcvcGxheS92MS9yZWFkeS5wcm90bxIObWV1cnBnLnBsYXkudjEingIKElJlYWR5QWN0aW9uUmVxdWVzdBITCgtjYW1wYWlnbl9pZBgBIAEoCRIUCgxlbmNvdW50ZXJfaWQYAiABKAkSFAoMY29tYmF0YW50X2lkGAMgASgJEhcKD2lkZW1wb3RlbmN5X2tleRgEIAEoCRIUCgx0cmlnZ2VyX3RleHQYBSABKAkSKQoEa2luZBgGIAEoDjIbLm1ldXJwZy5wbGF5LnYxLlJlYWRpZWRLaW5kEhIKCmFjdGlvbl9rZXkYByABKAkSGwoTdGFyZ2V0X2NvbWJhdGFudF9pZBgIIAEoCRIRCglzcGVsbF9rZXkYCSABKAkSEgoKc2xvdF9sZXZlbBgKIAEoBRIVCg1jb25kaXRpb25fa2V5GAwgASgJIkMKE1JlYWR5QWN0aW9uUmVzcG9uc2USLAoJZW5jb3VudGVyGAEgASgLMhkubWV1cnBnLnBsYXkudjEuRW5jb3VudGVyIqEBChJGaXJlUmVhZGllZFJlcXVlc3QSEwoLY2FtcGFpZ25faWQYASABKAkSFAoMZW5jb3VudGVyX2lkGAIgASgJEhIKCnJlYWRpZWRfaWQYAyABKAkSFwoPaWRlbXBvdGVuY3lfa2V5GAQgASgJEjMKD2NvbmZpcm1lZF9ydWxlcxgFIAMoDjIaLm1ldXJwZy5wbGF5LnYxLk1hc3RlclJ1bGUiQwoTRmlyZVJlYWRpZWRSZXNwb25zZRIsCgllbmNvdW50ZXIYASABKAsyGS5tZXVycGcucGxheS52MS5FbmNvdW50ZXIibgoUQ2FuY2VsUmVhZGllZFJlcXVlc3QSEwoLY2FtcGFpZ25faWQYASABKAkSFAoMZW5jb3VudGVyX2lkGAIgASgJEhIKCnJlYWRpZWRfaWQYAyABKAkSFwoPaWRlbXBvdGVuY3lfa2V5GAQgASgJIkUKFUNhbmNlbFJlYWRpZWRSZXNwb25zZRIsCgllbmNvdW50ZXIYASABKAsyGS5tZXVycGcucGxheS52MS5FbmNvdW50ZXIynAIKDFJlYWR5U2VydmljZRJWCgtSZWFkeUFjdGlvbhIiLm1ldXJwZy5wbGF5LnYxLlJlYWR5QWN0aW9uUmVxdWVzdBojLm1ldXJwZy5wbGF5LnYxLlJlYWR5QWN0aW9uUmVzcG9uc2USVgoLRmlyZVJlYWRpZWQSIi5tZXVycGcucGxheS52MS5GaXJlUmVhZGllZFJlcXVlc3QaIy5tZXVycGcucGxheS52MS5GaXJlUmVhZGllZFJlc3BvbnNlElwKDUNhbmNlbFJlYWRpZWQSJC5tZXVycGcucGxheS52MS5DYW5jZWxSZWFkaWVkUmVxdWVzdBolLm1ldXJwZy5wbGF5LnYxLkNhbmNlbFJlYWRpZWRSZXNwb25zZUK4AQoSY29tLm1ldXJwZy5wbGF5LnYxQgpSZWFkeVByb3RvUAFaPGdpdGh1Yi5jb20vUHVyYUZvbWUvbWV1UlBHL2JhY2tlbmQvZ2VuL21ldXJwZy9wbGF5L3YxO3BsYXl2MaICA01QWKoCDk1ldXJwZy5QbGF5LlYxygIOTWV1cnBnXFBsYXlcVjHiAhpNZXVycGdcUGxheVxWMVxHUEJNZXRhZGF0YeoCEE1ldXJwZzo6UGxheTo6VjFiBnByb3RvMw", [file_meurpg_play_v1_combat, file_meurpg_play_v1_rule_warning]);
 
 /**
  * @generated from message meurpg.play.v1.ReadyActionRequest
@@ -144,6 +146,15 @@ export type FireReadiedRequest = Message<"meurpg.play.v1.FireReadiedRequest"> & 
    * @generated from field: string idempotency_key = 4;
    */
   idempotencyKey: string;
+
+  /**
+   * The rules of `MasterRuleWarning` that the master goes past: the call refused with that warning, sent again with them.
+   * It covers only the rules it names: a call that breaks another is refused with the warning again.
+   * The master's alone: a player's call that carries it is `permission_denied`.
+   *
+   * @generated from field: repeated meurpg.play.v1.MasterRule confirmed_rules = 5;
+   */
+  confirmedRules: MasterRule[];
 };
 
 /**
@@ -286,6 +297,8 @@ export const ReadyService: GenService<{
    *   - `failed_precondition` (EncounterBlocked): NOT_ACTIVE; COMBATANT_DOWN (the readier is defeated or at 0 hit
    *     points); CANNOT_ACT (incapacitated, or an effect takes its reactions); REACTION_USED (the reaction was spent
    *     since); REACTION_PENDING (its READIED window is open already). Surprise is refused as a contest's SURPRISED.
+   * For an NPC with its reaction spent the master is warned instead (MasterRuleWarning): confirmed, the window opens,
+   * and its use keeps the rule without asking again.
    *
    * @generated from rpc meurpg.play.v1.ReadyService.FireReadied
    */

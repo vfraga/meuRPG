@@ -10,7 +10,8 @@ import { expect, type Page } from '@playwright/test';
 //    icon's middle lines up with the middle of the capitals, within 1px
 //    (with the first line, in a row aligned to the top). A button's or a
 //    chip's content sits in the middle of it, within 2px.
-// 2. No text runs over an icon by more than 2px.
+// 2. No text runs over an icon by more than 2px. An open list lies over its field: what is in the list is compared with
+//    the list's own words, never with the words under it.
 // 3. A radio or checkbox drawn as a tile (it has a border): its words keep
 //    at least 6px from the tile's top and bottom edges. Centred or
 //    aligned to the top are both fine (the design decides); words stuck to
@@ -235,7 +236,11 @@ function auditLayout(): LayoutIssue[] {
     const ir = icon.getBoundingClientRect();
     const scope = icon.closest('mat-form-field, button, label, li') ?? icon.parentElement;
     if (!scope) return [];
-    return textNodesOf(scope).flatMap((n) => overIcon(n, scope, icon, ir));
+    // A select draws its open list inside its own field, as a layer over it: the two do not share a surface.
+    const list = icon.closest('[role="listbox"]');
+    return textNodesOf(scope)
+      .filter((n) => n.parentElement!.closest('[role="listbox"]') === list)
+      .flatMap((n) => overIcon(n, scope, icon, ir));
   };
 
   // 3. Radio and checkbox tiles: the words keep clear of the edges. Measured

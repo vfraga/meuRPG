@@ -128,6 +128,9 @@ type windowTrigger struct {
 	Before [][2]int32 `json:"before,omitempty"`
 	// Readied is the readied action (readied_actions.id) a READIED window was fired for.
 	Readied string `json:"readied,omitempty"`
+	// Passed are the rules the master confirmed to fire a READIED window (#1260): its use keeps them and is not asked for
+	// them again. Never sent to anybody.
+	Passed []playv1.MasterRule `json:"rules_passed,omitempty"`
 	// Moment is what triggered a FEATURE window: a rules.FeatureTrigger* kind. Key is then the feature, Actor the creature
 	// that triggered it and Distance how far it stands from the reactor.
 	Moment string `json:"moment,omitempty"`
@@ -315,6 +318,9 @@ func (s *Service) factsOf(ctx context.Context, c *combatTx, w playdb.ReactionWin
 		} else {
 			f.SecondStep = w.Step == stepSecond
 			f.ReactionUsed = r.ReactionUsed && !f.SecondStep // a second step comes after the reaction was spent
+			if slices.Contains(windowTriggerOf(w).Passed, playv1.MasterRule_MASTER_RULE_REACTION_USED) {
+				f.ReactionUsed = false // the master fired it knowing the reaction was spent
+			}
 			f.Incapacitated = r.Defeated || r.EffectNoReaction || slices.ContainsFunc(r.Conditions, func(k string) bool { return slices.Contains(incapacitating, k) })
 			if !f.Incapacitated && r.Kind == kindPlayer {
 				down, err := s.isDown(ctx, c.tx, c.session.CampaignID, r)

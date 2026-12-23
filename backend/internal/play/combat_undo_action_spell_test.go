@@ -779,7 +779,7 @@ func TestUndoKindReactionUsedStoppingOtherHits(t *testing.T) {
 	if _, err := a.declineReaction(t, a.ana, e, first.GetPendingDamage().GetId()); err != nil { // the first hit waits for its damage
 		t.Fatalf("DeclineReaction() error = %v", err)
 	}
-	second := a.mustAttack(t, a.master, e, "Capitão Goblin", sword, "Pensantus", d20(9))
+	second := a.mustAttack(t, a.master, e, "Capitão Goblin", sword, "Pensantus", confirmingAttack(d20(9), []playv1.MasterRule{ruleActionUsed}))
 	w := newUndoWatch(t, a)
 
 	w.run(t, "Escudo with another hit waiting", nil, func() {

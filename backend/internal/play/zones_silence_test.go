@@ -11,6 +11,7 @@ import (
 	charactersv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/characters/v1"
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/zonedef"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
 
@@ -344,9 +345,9 @@ func TestSilenceTakesTheVerbalReactionsAway(t *testing.T) {
 const shatterZoneKey = "spell:shatter"
 
 func init() {
-	zoneDefs[shatterZoneKey] = zoneDef{
-		kind: zoneDamage, shape: grid.ShapeSphere, sizeFt: 10, save: "con", onEnter: true,
-		placement: playv1.AreaPlacement_AREA_PLACEMENT_POINT, movement: playv1.SpellZoneMovement_SPELL_ZONE_MOVEMENT_FIXED,
+	zonedef.Defs[shatterZoneKey] = zonedef.Def{
+		Kind: zonedef.Damage, Shape: grid.ShapeSphere, SizeFt: 10, Save: "con", OnEnter: true,
+		Placement: playv1.AreaPlacement_AREA_PLACEMENT_POINT, Movement: playv1.SpellZoneMovement_SPELL_ZONE_MOVEMENT_FIXED,
 	}
 }
 

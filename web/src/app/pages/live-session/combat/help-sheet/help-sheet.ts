@@ -33,6 +33,8 @@ import { Segmented, type Segment } from '../../../../shared/segmented/segmented'
 import { AttackSteps } from '../attack-sheet/attack-steps';
 import { SheetFrame } from '../../../../shared/sheet/sheet-frame/sheet-frame';
 import { injectSheet, openSheet } from '../../../../shared/sheet/sheet-host';
+import { combatSubject, RULE_CANCELLED } from '../../../../core/combat/rule-warning';
+import { MasterWarning } from '../../../../shared/rule-warning/master-warning';
 
 /** What the page hands the Help sheet. */
 export interface HelpSheetData {
@@ -99,6 +101,7 @@ export class HelpSheet {
   protected readonly targetId = signal<string | null>(null);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
+  private readonly warning = inject(MasterWarning);
   private readonly keys = new ActionKey();
   private readonly frame = viewChild(SheetFrame);
   private readonly done = viewChild('done', { read: ElementRef<HTMLButtonElement> });
@@ -200,7 +203,14 @@ export class HelpSheet {
         taskKey: this.kind() === 'check' ? (this.taskKey() ?? '') : '',
         targetId: this.kind() === 'attack' ? (this.targetId() ?? '') : '',
       };
-      const res = await this.api.help(input, this.keys.keyFor(input));
+      const res = await this.warning.send(
+        () => combatSubject(this.data.state.encounter(), this.data.helperId, this.title()),
+        this.keys.keyFor(input),
+        (confirmedRules, key) => this.api.help({ ...input, confirmedRules }, key),
+      );
+      if (res === RULE_CANCELLED) {
+        return;
+      }
       this.data.state.apply(res.encounter);
       this.stage.set('done');
     } catch (err) {

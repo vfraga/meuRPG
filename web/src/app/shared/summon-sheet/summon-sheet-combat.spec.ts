@@ -16,21 +16,29 @@ import {
 import { SummonSheet, type SummonSheetData } from './summon-sheet';
 import { nextTurn } from '../../../test-settle';
 import { fakeCombatClient } from '../../core/combat/combat-client-testing';
+import { MasterRule } from '../../../gen/meurpg/play/v1/rule_warning_pb';
+import { answerWarnings, warningError } from '../rule-warning/rule-warning-testing';
 
 /** Conjurar Animais in a combat (E9-12): the group's one initiative d20 follows the campaign's dice (RN-18). */
 describe("SummonSheet in a combat: the group's initiative die", () => {
-  async function setup(diceMode: DiceMode, preference: DicePreference) {
+  async function setup(
+    diceMode: DiceMode,
+    preference: DicePreference,
+    send?: ReturnType<typeof vi.fn>,
+  ) {
     const api = new FakeCreaturesClient();
     api.options = summonAnswer([beastSpell()], [[3, 2, 2]]);
     api.catalog = [summary('monster:wolf', 'Lobo', { challengeRating: '1/4' })];
-    const castSpell = vi.fn(async () => ({
-      encounter: encounter({
-        combatants: [combatant({ id: 'w1', label: 'Lobo 1', monsterKey: 'monster:wolf' })],
-      }),
-      cast: {},
-      summoned: ['w1'],
-    }));
-    const state = { apply: vi.fn() };
+    const castSpell =
+      send ??
+      vi.fn(async () => ({
+        encounter: encounter({
+          combatants: [combatant({ id: 'w1', label: 'Lobo 1', monsterKey: 'monster:wolf' })],
+        }),
+        cast: {},
+        summoned: ['w1'],
+      }));
+    const state = { apply: vi.fn(), encounter: () => encounter() };
     const data: SummonSheetData = {
       campaignId: 'camp',
       characterId: 'char-1',
@@ -134,5 +142,33 @@ describe("SummonSheet in a combat: the group's initiative die", () => {
     el.querySelector<HTMLButtonElement>('.setup__edit')!.click();
     await settle();
     expect(el.querySelector('app-slot-picker')).not.toBeNull();
+  });
+
+  it('the warning: "Cancelar" summons nothing and keeps the choice, a yes sends the same cast with the listed rules', async () => {
+    const warned = warningError([MasterRule.ACTION_USED]);
+    const send = vi
+      .fn()
+      .mockRejectedValueOnce(warned)
+      .mockRejectedValueOnce(warned)
+      .mockResolvedValue({ encounter: encounter(), cast: {}, summoned: [] });
+    const { el, go, choose, settle } = await setup(DiceMode.APP, DicePreference.UNSPECIFIED, send);
+    answerWarnings(false, true);
+    await choose();
+    const chosen = flat(el.querySelector('.setup'));
+
+    go().click();
+    await settle();
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(el.querySelector('[role="alert"]')).toBeNull();
+    expect(flat(el.querySelector('.setup'))).toBe(chosen);
+    expect(isOff(go())).toBe(false);
+
+    go().click();
+    await settle();
+    expect(send).toHaveBeenCalledTimes(3);
+    const [asked, sent] = [send.mock.calls[1], send.mock.calls[2]];
+    expect(sent.slice(0, 7)).toEqual(asked.slice(0, 7));
+    expect(sent.slice(8, 12)).toEqual(asked.slice(8, 12));
+    expect(sent[12]).toEqual({ ...asked[12], confirmedRules: [MasterRule.ACTION_USED] });
   });
 });

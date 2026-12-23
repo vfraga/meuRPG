@@ -26,7 +26,7 @@
   @switch (s.stage()) {
     @case ('target') {
       <p class="sheet__ask" id="target-label">{{ theatre() ? 'Escolha o alvo (quem você vê)' : 'Escolha o alvo (só quem você vê)' }}</p>
-      <div class="targets" role="radiogroup" aria-labelledby="target-label">
+      <div class="targets" role="radiogroup" aria-labelledby="target-label" aria-describedby="attack-outside">
         @for (t of rows(); track t.id) {
           <label class="target" [class.target--off]="t.blocked" (pointerdown)="pointed = true">
             <input
@@ -35,6 +35,7 @@
               name="attack-target"
               [value]="t.id"
               [disabled]="!!t.blocked"
+              [attr.aria-describedby]="'attack-warn-' + t.id"
               [checked]="s.targetId() === t.id"
               (change)="pick(t.id)"
               (click)="clicked(t)"
@@ -56,19 +57,21 @@
               @if (t.blocked) {
                 <span class="target__why"><mat-icon aria-hidden="true">block</mat-icon>{{ t.blocked }}</span>
               }
+              <app-row-reason [id]="'attack-warn-' + t.id" [warn]="t.warn" />
             </span>
           </label>
         } @empty {
           <p class="sheet__note">{{ theatre() ? 'Não há ninguém para atacar.' : 'Não há ninguém ao alcance para atacar.' }}</p>
         }
       </div>
+      <app-outside-rule-note #outside id="attack-outside" [rows]="rows()" />
       @if (theatre()) {
         <p class="sheet__note">
           <mat-icon aria-hidden="true">info</mat-icon>
           <span><b>O mestre decide quem está ao alcance.</b> Sem mapa, o app não mostra distância.</span>
         </p>
       } @else {
-        <p class="sheet__note">
+        <p class="sheet__note" [hidden]="outside.shown()">
           <mat-icon aria-hidden="true">info</mat-icon>
           Um alvo fora do alcance de {{ rangeText }} aparece desabilitado, com “Longe demais”.
         </p>

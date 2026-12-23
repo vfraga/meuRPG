@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 
+import { OutsideRuleNote } from '../../../../shared/rule-warning/outside-rule-note';
+
 /** A radio card of a resource dialog's list. */
 export interface PickRow {
   readonly id: string;
@@ -8,6 +10,8 @@ export interface PickRow {
   readonly sub: string;
   /** Why it cannot be chosen, written in the card; empty when it can. */
   readonly blocked: string;
+  /** The rule a pickable card breaks (the master's lists): written with the gavel. */
+  readonly warn?: string;
   /** The card is off with nothing written in it (a limit reached: the count says it); the others stay as they are. */
   readonly off?: boolean;
 }
@@ -28,9 +32,9 @@ const SCROLLS_FROM = 8;
 @Component({
   selector: 'app-resource-pick',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatIconModule],
+  imports: [MatIconModule, OutsideRuleNote],
   template: `
-    <fieldset class="pick">
+    <fieldset class="pick" [attr.aria-describedby]="outside() ? name + '-out' : null">
       <legend class="pick__legend" [class.mr-visually-hidden]="legendHidden()">{{ label() }}</legend>
       <div class="pick__list" [class.pick__list--scrolls]="scrolls()" [attr.tabindex]="scrolls() ? 0 : null">
         @for (r of rows(); track r.id) {
@@ -41,6 +45,7 @@ const SCROLLS_FROM = 8;
               [name]="name"
               [checked]="isOn(r.id)"
               [disabled]="!!r.blocked || !!r.off"
+              [attr.aria-describedby]="r.warn ? name + '-w-' + r.id : null"
               (change)="pick.emit(r.id)"
             />
             <span class="opt__radio" [class.opt__radio--box]="multi()" aria-hidden="true">
@@ -56,12 +61,18 @@ const SCROLLS_FROM = 8;
               @if (r.blocked) {
                 <span class="opt__why"><mat-icon aria-hidden="true">block</mat-icon>{{ r.blocked }}</span>
               }
+              @if (r.warn) {
+                <span class="opt__why opt__why--warn" [id]="name + '-w-' + r.id"><mat-icon aria-hidden="true">gavel</mat-icon>{{ r.warn }}</span>
+              }
             </span>
           </label>
         } @empty {
           <p class="pick__empty">{{ empty() }}</p>
         }
       </div>
+      @if (outside()) {
+        <app-outside-rule-note [id]="name + '-out'" />
+      }
     </fieldset>
   `,
   styleUrl: './resource-pick.scss',
@@ -82,6 +93,7 @@ export class ResourcePick {
   /** A long list scrolls inside itself, so the buttons under it stay in reach. */
   protected readonly scrolls = computed(() => this.rows().length >= SCROLLS_FROM);
   protected readonly name = `resource-pick-${nextId++}`;
+  protected readonly outside = computed(() => this.rows().some((r) => !!r.warn));
 
   protected isOn(id: string): boolean {
     return this.multi() ? this.picked().includes(id) : id === this.chosen();

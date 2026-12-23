@@ -6,6 +6,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/wall"
+	"github.com/PuraFome/meuRPG/backend/internal/play/zonedef"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
 
@@ -15,8 +16,8 @@ import (
 
 // needsWall says the spell lays a wall: the cast must say its shape and its damaging side.
 func needsWall(sp link.Spell) bool {
-	d, ok := zoneDefOfSpell(sp)
-	return ok && d.kind == zoneWall
+	d, ok := zonedef.OfSpell(sp)
+	return ok && d.Kind == zonedef.Wall
 }
 
 // wallFor reads the wall of a cast or a preview on a map.

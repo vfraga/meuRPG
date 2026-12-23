@@ -104,10 +104,18 @@ func (s *Service) flowActionOf(ctx context.Context, c *combatTx, m authz.Members
 	return action, nil
 }
 
+// startRefusal is the refusal of an action the options show disabled, which a spent economy is not for the master.
+func startRefusal(v combatViewer, action *rulesv1.ActionOption) error {
+	if action.GetEnabled() || (v.mayGoPast() && masterMayOverride(action.GetReason().GetCode())) {
+		return nil
+	}
+	return featureError(action.GetReason(), v.master)
+}
+
 // startFlow does what every flow begins with inside the change: the combatant is the
 // caller's, it is its turn, the feature action is one it has and may take (the master
-// is held to nothing of the economy), and the action is spent. It returns the event
-// to fill in.
+// is held to nothing of the economy: these requests confirm no rule), and the action
+// is spent. It returns the event to fill in.
 func (s *Service) startFlow(ctx context.Context, c *combatTx, m authz.Membership, actorID, actionKey string) (*resourceFlow, error) {
 	cs, err := listCombatants(ctx, c)
 	if err != nil {
@@ -132,10 +140,8 @@ func (s *Service) startFlow(ctx context.Context, c *combatTx, m authz.Membership
 	if err := s.mustActNow(ctx, c, who); err != nil {
 		return nil, err
 	}
-	if !action.GetEnabled() {
-		if err := featureError(action.GetReason(), v.master); err != nil {
-			return nil, err
-		}
+	if err := startRefusal(v, action); err != nil {
+		return nil, err
 	}
 	run, err := breakRun(ctx, c, who)
 	if err != nil {

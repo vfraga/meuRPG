@@ -305,3 +305,10 @@
   --mat-button-outlined-label-text-color: var(--mr-ink);
   --mat-button-outlined-outline-color: var(--mr-control-line);
 }
+
+// The gavel of a target out of the rules stands at the end of its option, in the warning ink.
+.aim__gavel {
+  order: 1;
+  margin: 0 0 0 auto;
+  color: var(--mr-warning-ink);
+}

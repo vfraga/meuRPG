@@ -1,4 +1,5 @@
 import type { LegendaryNames } from './legendary-card';
+import type { RulesPast } from './rules-past';
 
 /** One line of the log, ready to draw: an icon, the actor in bold, and the
  * rest of the sentence. */
@@ -20,6 +21,8 @@ export interface LogLine {
   readonly roll?: LogRoll;
   /** Lines under the sentence: the mode of the roll, the parts of the damage, the resistance steps, a reason. */
   readonly notes?: readonly string[];
+  /** The rules the master went past in the call, for who may read them (`rules_passed`). */
+  readonly past?: RulesPast;
 }
 
 /** The two d20 of a roll with advantage or disadvantage. */
@@ -72,6 +75,8 @@ export interface LogContext {
   readonly theatre?: boolean;
   /** The legendary options' names per creature (`legendaryNames`), to write a spend in Portuguese. */
   readonly legendaryNames?: LegendaryNames;
+  /** `ruleOwners`: who also reads a rule each combatant broke; the master's screen only needs it. */
+  readonly owners?: ReadonlyMap<string, string>;
 }
 
 export const NO_CONTEXT: LogContext = { master: false, players: new Set() };

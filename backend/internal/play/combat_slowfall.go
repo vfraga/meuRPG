@@ -47,12 +47,24 @@ func errNoFall() error {
 // parts of one fall share the reduction in the order they were rolled. It refuses
 // when there is no fall damage to reduce, so the reaction is not spent for nothing.
 func (s *Service) slowFall(ctx context.Context, c *combatTx, who playdb.Combatant, monkLevel int) ([]fallCut, int32, error) {
-	if s.traps == nil || c.enc.MapID == nil || monkLevel < 1 {
+	fall, err := s.waitingFall(ctx, c, who)
+	if err != nil {
+		return nil, 0, err
+	}
+	if monkLevel < 1 {
 		return nil, 0, errNoFall()
+	}
+	return reduceFall(ctx, c, fall, monkLevel)
+}
+
+// waitingFall is the damage of the combatant's last fall that still waits; errNoFall when there is none.
+func (s *Service) waitingFall(ctx context.Context, c *combatTx, who playdb.Combatant) ([]playdb.PendingDamage, error) {
+	if s.traps == nil || c.enc.MapID == nil {
+		return nil, errNoFall()
 	}
 	traps, err := s.traps.Traps(ctx, c.tx, c.session.CampaignID, *c.enc.MapID)
 	if err != nil {
-		return nil, 0, err
+		return nil, err
 	}
 	pits := map[string]bool{}
 	for _, t := range traps {
@@ -62,13 +74,13 @@ func (s *Service) slowFall(ctx context.Context, c *combatTx, who playdb.Combatan
 	}
 	open, err := c.q.ListOpenPendingDamages(ctx, c.enc.ID)
 	if err != nil {
-		return nil, 0, fmt.Errorf("list the pending damage: %w", err)
+		return nil, fmt.Errorf("list the pending damage: %w", err)
 	}
 	fall := lastFallOf(open, who, pits)
 	if len(fall) == 0 {
-		return nil, 0, errNoFall()
+		return nil, errNoFall()
 	}
-	return reduceFall(ctx, c, fall, monkLevel)
+	return fall, nil
 }
 
 // lastFallOf is the damages of the combatant's last fall: what still waits, from a

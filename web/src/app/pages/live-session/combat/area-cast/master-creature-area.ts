@@ -22,8 +22,10 @@ import { AreaFlow } from '../../../../core/combat/area-flow';
 import { shapeText, stepOneTitle } from '../../../../core/combat/area-text';
 import { CombatClient } from '../../../../core/combat/combat-client';
 import { combatErrorMessage } from '../../../../core/combat/combat-errors';
+import { combatSubject, RULE_CANCELLED } from '../../../../core/combat/rule-warning';
 import type { CombatState } from '../../../../core/combat/combat-state';
 import { actionName, areaShapeOf } from '../../../../core/combat/creature-action';
+import { MasterWarning } from '../../../../shared/rule-warning/master-warning';
 import { AreaMap } from '../../../../shared/area-picker/area-map';
 import { AreaStep } from '../../../../shared/area-picker/area-step';
 import { SheetFrame } from '../../../../shared/sheet/sheet-frame/sheet-frame';
@@ -143,6 +145,7 @@ export interface CreatureActionOutcome {
 })
 export class MasterCreatureArea {
   private readonly api = inject(CombatClient);
+  private readonly warning = inject(MasterWarning);
   private readonly sheet = injectSheet<MasterCreatureAreaData, CreatureActionOutcome | null>();
   protected readonly data = this.sheet.data;
   protected readonly inSheet = this.sheet.inSheet;
@@ -182,14 +185,26 @@ export class MasterCreatureArea {
     this.busy.set(true);
     this.error.set('');
     try {
-      const res = await this.api.casts.useCreatureAction(
-        this.data.campaignId,
-        this.data.encounterId,
-        this.data.actor.id,
-        this.data.action.key,
-        this.data.targetIds,
-        area,
+      const res = await this.warning.send(
+        () => combatSubject(this.data.state.encounter(), this.data.actor.id, this.name),
+        '',
+        (confirmedRules) => {
+          const base = [
+            this.data.campaignId,
+            this.data.encounterId,
+            this.data.actor.id,
+            this.data.action.key,
+            this.data.targetIds,
+            area,
+          ] as const;
+          return confirmedRules
+            ? this.api.casts.useCreatureAction(...base, confirmedRules)
+            : this.api.casts.useCreatureAction(...base);
+        },
       );
+      if (res === RULE_CANCELLED) {
+        return;
+      }
       this.data.state.apply(res.encounter);
       this.sheet.close({ action: this.data.action, result: res.result });
     } catch (err) {

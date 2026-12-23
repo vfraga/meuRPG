@@ -19,6 +19,9 @@ import { SpellCatalog } from '../../../../core/combat/spell-catalog';
 import { AreaMap } from '../../../../shared/area-picker/area-map';
 import { MasterAreaCast, type MasterAreaCastData } from './master-area-cast';
 import { fakeCombatClient } from '../../../../core/combat/combat-client-testing';
+import { MasterRule } from '../../../../../gen/meurpg/play/v1/rule_warning_pb';
+import { answerWarnings, warningError } from '../../../../shared/rule-warning/rule-warning-testing';
+import { nextTurn } from '../../../../../test-settle';
 
 const plain = (t: string | null | undefined) =>
   (t ?? '').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
@@ -32,9 +35,11 @@ async function open(
   hiddenInside: boolean,
   grantedBy = '',
   slotless = false,
+  send?: ReturnType<typeof vi.fn>,
 ) {
   TestBed.resetTestingModule();
-  const castSpell = vi.fn().mockResolvedValue({ encounter: encounter(), cast: { targets: [] } });
+  const castSpell =
+    send ?? vi.fn().mockResolvedValue({ encounter: encounter(), cast: { targets: [] } });
   const previewSpellArea = vi.fn().mockResolvedValue(
     create(PreviewSpellAreaResponseSchema, {
       origin: { col: 6, row: 4 },
@@ -188,5 +193,43 @@ describe("MasterAreaCast: the master casts an NPC's area spell", () => {
     button('Conjurar Bola de Fogo').click();
     await settle();
     expect(castSpell.mock.calls[0][4]).toBeNull();
+  });
+
+  it('the warning: "Cancelar" casts nothing and keeps the list, a yes sends the same cast with the listed rules', async () => {
+    const warned = warningError([MasterRule.ACTION_USED]);
+    const send = vi
+      .fn()
+      .mockRejectedValueOnce(warned)
+      .mockRejectedValueOnce(warned)
+      .mockResolvedValue({ encounter: encounter(), cast: { targets: [] } });
+    const { el, button, settle, close } = await open(
+      HiddenAreaHitRule.KEEP_HIDDEN,
+      true,
+      '',
+      false,
+      send,
+    );
+    answerWarnings(false, true);
+    const sw = () => el.querySelector<HTMLButtonElement>('[role="switch"]')!;
+    sw().click();
+    await settle();
+
+    button('Conjurar Bola de Fogo').click();
+    await nextTurn();
+    await settle();
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(el.querySelector('[role="alert"]')).toBeNull();
+    expect(sw().getAttribute('aria-checked')).toBe('true');
+    expect(close).not.toHaveBeenCalled();
+
+    button('Conjurar Bola de Fogo').click();
+    await nextTurn();
+    await settle();
+    expect(send).toHaveBeenCalledTimes(3);
+    const [asked, sent] = [send.mock.calls[1], send.mock.calls[2]];
+    expect(sent.slice(0, 7)).toEqual(asked.slice(0, 7));
+    expect(sent.slice(8, 12)).toEqual(asked.slice(8, 12));
+    expect(sent[12]).toEqual({ ...asked[12], confirmedRules: [MasterRule.ACTION_USED] });
+    expect(close).toHaveBeenCalledWith(true);
   });
 });

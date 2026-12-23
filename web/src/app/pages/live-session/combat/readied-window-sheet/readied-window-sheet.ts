@@ -39,6 +39,9 @@ import { ActionKey } from '../../../../core/connect/idempotency';
 import { SheetFrame } from '../../../../shared/sheet/sheet-frame/sheet-frame';
 import { injectSheet } from '../../../../shared/sheet/sheet-host';
 import { ReadiedAimList } from '../readied-aim/readied-aim';
+import { RULE_CANCELLED } from '../../../../core/combat/rule-warning';
+import { MasterWarning } from '../../../../shared/rule-warning/master-warning';
+import { answerWarned } from '../answer-warned';
 
 /** What the page hands the prompt of a readied action's window. */
 export interface ReadiedWindowSheetData {
@@ -117,6 +120,7 @@ export interface ReadiedWindowSheetData {
 })
 export class ReadiedWindowSheet {
   private readonly api = inject(CombatClient);
+  private readonly warning = inject(MasterWarning);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly sheet = injectSheet<ReadiedWindowSheetData, void>();
@@ -347,13 +351,23 @@ export class ReadiedWindowSheet {
     this.busy.set(true);
     this.error.set('');
     try {
-      const res = await this.api.attacks.answerReaction(
-        this.data.campaignId,
-        this.data.encounterId,
-        this.data.window.id,
-        answer,
-        this.key.keyFor({ window: this.data.window.id, answer }),
+      const res = await answerWarned(
+        this.warning,
+        this.api.attacks,
+        () => this.data.state.encounter(),
+        'Ação preparada',
+        {
+          campaignId: this.data.campaignId,
+          encounterId: this.data.encounterId,
+          window: this.data.window,
+          answer,
+          key: this.key.keyFor({ window: this.data.window.id, answer }),
+        },
       );
+      if (res === RULE_CANCELLED) {
+        this.busy.set(false);
+        return;
+      }
       this.key.renew();
       this.data.state.apply(res.encounter);
       this.busy.set(false);

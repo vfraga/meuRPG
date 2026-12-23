@@ -18,7 +18,7 @@ A save that 5e-database leaves only in the text ("Força CD 11 ou cai Derrubado"
 | Function (`rules.Content`) | What it does |
 | --- | --- |
 | `ListCreatures(filter)`, `CreatureByKey(key)` | The list and one creature's sheet with Portuguese labels. The filter has a name query (Portuguese or English, without accents), type, size, minimum and maximum CR, no flying and no swimming; the list is sorted by Portuguese name. It refuses a CR that is not in the SRD, a minimum above the maximum and a size that does not exist. |
-| `MonsterDerived(key)` | The creature as a `Derived` that combat already reads: abilities and modifiers, saves and skills, armor class, hit points, the walking speed in `SpeedWalkFt` and the others (`SpeedFlyFt`, `SpeedSwimFt`, `SpeedClimbFt`, `SpeedBurrowFt`, `Hover`), senses, passive Perception, the attacks (bonus and the first damage part; the full text goes in `Attack.Notes` for the master), Multiattack as `AttacksPerAction` (the largest routine) and the save actions in `SaveActions` with their DC. No spellcasting. |
+| `MonsterDerived(key)` | The creature as a `Derived` that combat already reads: abilities and modifiers, saves and skills, armor class, hit points, the walking speed in `SpeedWalkFt` and the others (`SpeedFlyFt`, `SpeedSwimFt`, `SpeedClimbFt`, `SpeedBurrowFt`, `Hover`), senses, passive Perception, the attacks (bonus and the first damage part; the full text goes in `Attack.Notes` for the master), Multiattack as `AttacksPerAction` (the largest routine, counting the entries whose action has an attack roll, and the most a die gives for a count that is a die) and the save actions in `SaveActions` with their DC. No spellcasting. |
 | `SummonOptions(spell, level, build)`, `CheckSummon(...)` | What a summoning spell lets the caster pick with that slot, and the check of a choice (`ErrSummonCreature`, `ErrSummonCount`, `ErrSummonOption`, `ErrSummonCircle`, `ErrSummonType`, `ErrNotSummonSpell`). Casting time, ritual and concentration come from the spell's data. |
 | `WildShapeLimitFor(build)`, `WildShapeForms(build)`, `WildShapeAllows(build, beast)`, `WildShapeDerived(sheet, beast)`, `CastsInBeastForm(derived)` | See [Wild Shape](#wild-shape). |
 
@@ -29,7 +29,7 @@ Its numbers can be formulas of its owner, resolved by `ResolveCreature` and writ
 
 **Multiattack corrections.**
 The Multiattack count (`MonsterDerived(...).AttacksPerAction`, the same number the character's creatures use on their turn) applies to any basic sheet linked to a creature, so a monster's turn options count the attacks of the Attack action, and NPCs made by "Criar NPC" follow it.
-The master plays the monsters and has the last word, so no extra attack is refused to them.
+An attack past that count warns the master, who may go on ([the master's warning](play/combat.md#the-masters-warning)).
 The number comes from SRD 5.1 and not from the snapshot, which gets some wrong: `effects/corrections.json` corrects it (`creature_corrections`, a closed type: a known creature and field).
 The same file corrects other stat-block fields, a spell's attack, saving throw and damage by slot level, and the spells a subclass always has, all applied over the snapshot at load (see [Rules content](../rules-content.md)).
 `TestMultiattackCountsFollowTheSRDText` reads the Multiattack text of every creature and checks the number the engine uses, with an explicit list of the creatures whose text it cannot read, each with the reason.

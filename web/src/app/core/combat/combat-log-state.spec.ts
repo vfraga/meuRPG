@@ -7,7 +7,10 @@ import {
   type ListCombatLogResponse,
 } from '../../../gen/meurpg/play/v1/combat_pb';
 import type { CombatClient } from './combat-client';
+import { logGroups } from './combat-log';
 import { CombatLogState } from './combat-log-state';
+import { CombatLogKind } from '../../../gen/meurpg/play/v1/combat_pb';
+import { MasterRule } from '../../../gen/meurpg/play/v1/rule_warning_pb';
 
 function entry(id: string, seq: number, extra: { undoable?: boolean; actorLabel?: string } = {}) {
   return create(CombatLogEntrySchema, { id, seq: BigInt(seq), ...extra });
@@ -71,6 +74,30 @@ describe('CombatLogState (since_seq)', () => {
     answers.push(answer([], { lastSeq: 60 }));
     await log.load(api, 'c1', 'e1');
     expect(asked[2]).toBe(60n);
+  });
+
+  it('draws the rules of a call the same from a delta and from the whole log read again', async () => {
+    const past = () =>
+      logGroups(log.rounds(), 1, '', { master: false, players: new Set() })[0].lines.map(
+        (l) => l.past?.text,
+      );
+    const call = create(CombatLogEntrySchema, {
+      id: 'b',
+      seq: 20n,
+      kind: CombatLogKind.ATTACK,
+      rulesPassed: [MasterRule.REACH],
+    });
+    answers.push(
+      answer([[1, [entry('a', 10)]]], { lastSeq: 10, full: true }),
+      answer([[1, [call]]], { lastSeq: 20 }),
+      answer([[1, [call]]], { lastSeq: 20, full: true }),
+    );
+    await log.load(api, 'c', 'e');
+    await log.load(api, 'c', 'e');
+    const live = past();
+    await log.load(api, 'c', 'e', true);
+    expect(live).toContain('O mestre seguiu mesmo assim: fora do alcance');
+    expect(past()).toEqual([live[0]]);
   });
 
   it('puts an entry that comes again where it stands, whatever its seq is now', async () => {

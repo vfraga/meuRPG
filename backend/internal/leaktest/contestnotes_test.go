@@ -65,6 +65,13 @@ func (w *world) putTableEffect(target *playv1.Combatant, effect *rulesv1.TableSp
 	})))
 }
 
+// besidePens brings Toren to the square beside Pensantus, by the master: a contest of the two is within reach.
+func (w *world) besidePens() {
+	w.t.Helper()
+	pens := w.combatantOf(w.encounterOf(w.master), w.pens.GetId())
+	w.placeForced(w.master, w.encounter.GetId(), placement{id: w.combatant(w.toren).GetId(), col: pens.GetCol(), row: pens.GetRow() + 1})
+}
+
 func TestTheNotesOfAContestRollFollowTheHidingRule(t *testing.T) {
 	contests := []string{"/meurpg.play.v1.ContestService/", "/meurpg.play.v1.CombatService/ListCombatLog"}
 	// healPens gets Pensantus up (the fixture left her down), as the favor rows do before she starts a contest.
@@ -73,6 +80,7 @@ func TestTheNotesOfAContestRollFollowTheHidingRule(t *testing.T) {
 			CampaignId: w.campaign, CharacterId: w.pens.GetId(), IdempotencyKey: newKey(), ExpectedRevision: w.master.revisionOf(w, w.pens.GetId()), HitPointsCurrent: proto.Int32(5),
 		})))
 	}
+
 	paths := []struct {
 		name string
 		// only limits the sweep to the reads of these services (healing Pensantus, which the other rows do not expect).
@@ -84,9 +92,7 @@ func TestTheNotesOfAContestRollFollowTheHidingRule(t *testing.T) {
 	}{
 		{"a contest start", contests, func(w *world) *person { return w.ana }, func(w *world) *playv1.Combatant { return w.combatant(w.pens) }, func(w *world, key string) (string, proto.Message) {
 			healPens(w)
-			// A player's start needs the target within reach: the master brings Toren to the square beside her.
-			pens := w.combatantOf(must(w.master.combat.GetEncounter(w.t.Context(), rq(&playv1.GetEncounterRequest{CampaignId: w.campaign}))).GetEncounter(), w.pens.GetId())
-			w.placeForced(w.master, w.encounter.GetId(), placement{id: w.combatant(w.toren).GetId(), col: pens.GetCol(), row: pens.GetRow() + 1})
+			w.besidePens()
 			w.toTurnOf(w.pens.GetId())
 			return playv1connect.ContestServiceStartContestProcedure, &playv1.StartContestRequest{
 				CampaignId: w.campaign, EncounterId: w.encounter.GetId(), IdempotencyKey: key, Roll: appRoll(),
@@ -95,6 +101,7 @@ func TestTheNotesOfAContestRollFollowTheHidingRule(t *testing.T) {
 		}},
 		{"a contest answer", contests, func(w *world) *person { return w.caio }, func(w *world) *playv1.Combatant { return w.combatant(w.toren) }, func(w *world, key string) (string, proto.Message) {
 			healPens(w)
+			w.besidePens()
 			w.toTurnOf(w.pens.GetId())
 			started := must(w.master.contests.StartContest(w.t.Context(), rq(&playv1.StartContestRequest{
 				CampaignId: w.campaign, EncounterId: w.encounter.GetId(), IdempotencyKey: newKey(), Roll: appRoll(),

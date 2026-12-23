@@ -91,3 +91,8 @@
     color: var(--mr-accent);
   }
 }
+
+// A rule the master may go past: the gavel in the warning ink; the row stays on.
+.row__why--warn .mat-icon {
+  color: var(--mr-warning-ink);
+}

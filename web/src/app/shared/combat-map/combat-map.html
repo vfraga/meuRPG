@@ -212,7 +212,7 @@
       }
       @if (layer.note(); as n) {
         @if (layer.whyAt(); as at) {
-          <span [class]="'cm__fl cm__why cm__fl--' + at.side" aria-hidden="true" [style.left.%]="layer.left(n.c, at)" [style.top.%]="layer.top(n.c, at)"><mat-icon>block</mat-icon>{{ n.text }}</span>
+          <span [class]="'cm__fl cm__why cm__fl--' + at.side" aria-hidden="true" [style.left.%]="layer.left(n.c, at)" [style.top.%]="layer.top(n.c, at)"><mat-icon>{{ n.warn ? 'gavel' : 'block' }}</mat-icon>{{ n.text }}</span>
         }
       }
       <span class="mr-visually-hidden" role="status">{{ pickNote()?.text }}</span>

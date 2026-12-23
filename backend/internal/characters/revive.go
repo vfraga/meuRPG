@@ -142,14 +142,8 @@ func reviveReplayed(row charactersdb.Character, key, hash *string) (bool, error)
 // as it is now.
 func (s *Service) revivedRow(ctx context.Context, tx pgx.Tx, row charactersdb.Character, key, hash *string, at time.Time) (charactersdb.Character, error) {
 	q := s.queries.WithTx(tx)
-	if row.PlayerUserID != nil && row.CampaignID != nil {
-		other, err := q.GetLivingPlayerCharacterID(ctx, charactersdb.GetLivingPlayerCharacterIDParams{CampaignID: *row.CampaignID, PlayerUserID: *row.PlayerUserID})
-		switch {
-		case err == nil:
-			return row, s.livingExists(ctx, q, *row.CampaignID, other)
-		case !errors.Is(err, pgx.ErrNoRows):
-			return row, wrap("read the living character", err)
-		}
+	if err := s.otherLiving(ctx, q, row); err != nil {
+		return row, err
 	}
 	revived, err := q.ReviveCharacter(ctx, charactersdb.ReviveCharacterParams{
 		CampaignID: conv.OrZero(row.CampaignID), ID: row.ID, Now: at, ReviveKey: key, ReviveHash: hash,
@@ -162,6 +156,32 @@ func (s *Service) revivedRow(ctx context.Context, tx pgx.Tx, row charactersdb.Ch
 		return row, err
 	}
 	return revived, nil
+}
+
+// MayRevive is the refusal ReviveDead gives for the player's other living character (RN-03), with nothing written: play
+// asks it before the master's warning.
+func (s *Service) MayRevive(ctx context.Context, tx pgx.Tx, campaignID, characterID string) error {
+	q := s.queries.WithTx(tx)
+	row, err := q.GetCharacterForUpdate(ctx, charactersdb.GetCharacterForUpdateParams{CampaignID: campaignID, ID: characterID})
+	if err != nil {
+		return wrap("read character", err)
+	}
+	return s.otherLiving(ctx, q, row)
+}
+
+// otherLiving is livingExists when the character's player has another living character in the campaign, nil when not.
+func (s *Service) otherLiving(ctx context.Context, q *charactersdb.Queries, row charactersdb.Character) error {
+	if row.PlayerUserID == nil || row.CampaignID == nil {
+		return nil
+	}
+	other, err := q.GetLivingPlayerCharacterID(ctx, charactersdb.GetLivingPlayerCharacterIDParams{CampaignID: *row.CampaignID, PlayerUserID: *row.PlayerUserID})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return wrap("read the living character", err)
+	}
+	return s.livingExists(ctx, q, *row.CampaignID, other)
 }
 
 // livingExists is the refusal of RN-03: the player has another living character. The error

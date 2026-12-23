@@ -422,7 +422,8 @@ export function featureUsedText(e: CombatLogEntry, ctx: LogContext): string {
   const details = f ? featureUsedDetails(f) : [];
   const name = f?.namePt || e.keyNamePt || 'uma característica';
   const cost = f ? featureCostText(f) : '';
-  const past = f?.overridden ? ' · o mestre usou mesmo assim' : '';
+  // The small line under the sentence says it when the entry carries the rules; never twice.
+  const past = f?.overridden && e.rulesPassed.length === 0 ? ' · o mestre usou mesmo assim' : '';
   return ` usou ${name}${target}${details.length > 0 ? `: ${details.join(', ')}` : ''}${cost ? ` · ${cost}` : ''}${past}`;
 }
 

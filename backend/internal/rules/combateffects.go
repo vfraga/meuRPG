@@ -259,6 +259,8 @@ type EffectSave struct {
 	OnDamage bool `json:"on_damage,omitempty"`
 	// DamageAdvantage gives advantage on the save the damage asks; only with OnDamage.
 	DamageAdvantage bool `json:"damage_advantage,omitempty"`
+	// NotePT is a sentence the save's window adds, for what the app does not judge (Fear: who sees the caster).
+	NotePT string `json:"note_pt,omitempty"`
 }
 
 // EffectTrigger is damage an effect deals to a creature, with no saving throw: at the start of

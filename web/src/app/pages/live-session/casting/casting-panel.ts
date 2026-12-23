@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -35,7 +36,9 @@ import { formatClock } from '../../../shared/session-time/session-time';
 import { RosterClient } from '../../../core/maps/roster-client';
 import { CastingClient } from '../../../core/casting/casting-client';
 import { castingErrorText } from '../../../core/casting/casting-errors';
+import { rulesPast } from '../../../core/combat/rules-past';
 import { ActionKey } from '../../../core/connect/idempotency';
+import { RulesPastLine } from '../../../shared/rules-past/rules-past-line';
 import { openCastOut } from './cast-out-sheet';
 import { openCastConfirm } from './confirm-sheet';
 
@@ -52,7 +55,7 @@ const LOG_LINES = 8;
 @Component({
   selector: 'app-casting-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Fold, MatButtonModule, MatIconModule],
+  imports: [Fold, MatButtonModule, MatIconModule, NgTemplateOutlet, RulesPastLine],
   templateUrl: './casting-panel.html',
   styleUrl: './casting-panel.scss',
 })
@@ -94,7 +97,12 @@ export class CastingPanel {
   protected readonly lines = computed(() =>
     this.log()
       .slice(0, LOG_LINES)
-      .map((c) => ({ id: c.id, text: logLine(c), failed: c.status === OutsideCastStatus.FAILED })),
+      .map((c) => ({
+        id: c.id,
+        text: logLine(c),
+        failed: c.status === OutsideCastStatus.FAILED,
+        past: rulesPast(c.rulesPassed, this.master(), c.casterIsNpc ? '' : c.casterName),
+      })),
   );
 
   /** How many casts wait for the master to finish them: the master's "Grupo" tab counts it. */

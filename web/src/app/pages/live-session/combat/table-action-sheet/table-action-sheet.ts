@@ -32,6 +32,9 @@ import { RollPicker } from '../../../../shared/roll-picker/roll-picker';
 import { SheetFrame } from '../../../../shared/sheet/sheet-frame/sheet-frame';
 import { injectSheet } from '../../../../shared/sheet/sheet-host';
 import { type PickRow, ResourcePick } from '../resource-pick/resource-pick';
+import { combatSubject, RULE_CANCELLED } from '../../../../core/combat/rule-warning';
+import { MasterWarning } from '../../../../shared/rule-warning/master-warning';
+import { pastRulesArgs } from '../../../../core/combat/combat-client-turn';
 
 /** What the page hands the sheet of a table feature's action. */
 export interface TableActionSheetData {
@@ -205,6 +208,7 @@ export class TableActionSheet {
   /** "11 (3d6)": the dice the heal rolled, once used. */
   protected readonly rolled = signal('');
   private readonly key = new ActionKey();
+  private readonly warning = inject(MasterWarning);
 
   protected async use(die: DamageDie | undefined): Promise<void> {
     if (this.busy()) {
@@ -216,18 +220,31 @@ export class TableActionSheet {
     const spend = this.asks() ? this.n() : 0;
     const target = this.target();
     try {
-      const res = await this.api.turn.takeAction(
-        this.data.campaignId,
-        this.data.encounterId,
-        this.data.combatantId,
-        this.data.option.action?.key ?? '',
-        die,
+      const res = await this.warning.send(
+        () => combatSubject(this.data.state.encounter(), this.data.combatantId, this.name()),
         this.key.keyFor([this.data.option.action?.key, die, spend, target]),
-        false,
-        false,
-        spend,
-        target,
+        (rules, key) =>
+          this.api.turn.takeAction(
+            ...pastRulesArgs(
+              [
+                this.data.campaignId,
+                this.data.encounterId,
+                this.data.combatantId,
+                this.data.option.action?.key ?? '',
+                die,
+                key,
+                false,
+                false,
+                spend,
+                target,
+              ],
+              rules,
+            ),
+          ),
       );
+      if (res === RULE_CANCELLED) {
+        return;
+      }
       this.key.renew();
       this.data.state.apply(res.encounter);
       this.healed.set(res.healed ?? res.roll?.total ?? 0);

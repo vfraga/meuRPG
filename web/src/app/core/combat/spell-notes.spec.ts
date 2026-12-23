@@ -122,6 +122,7 @@ describe('the notes of a spell', () => {
     [
       'hypnotic-pattern',
       [
+        'Só afeta quem vê o padrão.',
         'Outra criatura pode usar a ação para sacudir quem falhou e acabar com o efeito nela: o mestre aplica isso.',
       ],
     ],

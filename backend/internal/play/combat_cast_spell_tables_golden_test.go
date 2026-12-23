@@ -372,7 +372,7 @@ func castHeldScenarios() []goldenScenario {
 		castSteps("a bardic die on a spell attack at two targets", castBardTable("race:human", true), func(t *testing.T, a *armed, e *playv1.Encounter) (*playv1.CastSpellResponse, error) {
 			t.Helper()
 			a.h.roller.queue(5, 6)
-			return bolt(t, a, e, a.master, poolInApp, "Goblin", "Capitão Goblin")
+			return bolt(t, a, e, a.master, together(poolInApp, castConfirms(ruleTargetCount)), "Goblin", "Capitão Goblin")
 		}),
 		castSteps("a bardic die and the master casting", castBardTable("race:human", true), func(t *testing.T, a *armed, e *playv1.Encounter) (*playv1.CastSpellResponse, error) {
 			t.Helper()
@@ -526,7 +526,7 @@ func castOtherScenarios() []goldenScenario {
 		}),
 		castSteps("hunter's mark with two targets", rangersTable, func(t *testing.T, a *armed, e *playv1.Encounter) (*playv1.CastSpellResponse, error) {
 			t.Helper()
-			return a.cast(t, a.master, e, "Brisa", huntersMark, slotOfLevel(1), a.at(t, "Goblin", "Capitão Goblin"), noCastRoll)
+			return a.cast(t, a.master, e, "Brisa", huntersMark, slotOfLevel(1), a.at(t, "Goblin", "Capitão Goblin"), castConfirms(ruleTargetCount))
 		}),
 		castSteps("a spell cast in a combat without a map", theatreTable, func(t *testing.T, a *armed, e *playv1.Encounter) (*playv1.CastSpellResponse, error) {
 			t.Helper()

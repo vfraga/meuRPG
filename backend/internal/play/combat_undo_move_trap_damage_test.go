@@ -628,11 +628,11 @@ func TestUndoKindDamageDiscarded(t *testing.T) {
 	e = a.nextTurnOf(t, e, "Capitão Goblin")
 
 	// Toren has no reaction: the hit waits for the roll.
-	unrolled := a.mustAttack(t, a.master, e, "Capitão Goblin", sword, "Toren", d20(19)).GetPendingDamage()
+	unrolled := a.mustAttack(t, a.master, e, "Capitão Goblin", sword, "Toren", confirmingAttack(d20(19), []playv1.MasterRule{ruleReach})).GetPendingDamage()
 	w.run(t, "discarding a damage that waits for the roll", nil, discard(unrolled.GetId()))
 	e = a.nextTurnOf(t, e, "Capitão Goblin")
 
-	rolled := a.mustAttack(t, a.master, e, "Capitão Goblin", sword, "Toren", d20(19)).GetPendingDamage()
+	rolled := a.mustAttack(t, a.master, e, "Capitão Goblin", sword, "Toren", confirmingAttack(d20(19), []playv1.MasterRule{ruleReach})).GetPendingDamage()
 	a.h.roller.queue(3)
 	a.mustDamage(t, a.master, e, rolled.GetId(), inAppDamage)
 	w.run(t, "discarding a rolled damage", nil, discard(rolled.GetId()))

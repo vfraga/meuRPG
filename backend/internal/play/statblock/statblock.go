@@ -107,6 +107,9 @@ func Spell(plan rules.ActionPlan) link.Spell {
 			sp.Damages = append(sp.Damages, diceOfPlan(d))
 		}
 	}
+	if plan.RangeFt > 0 {
+		sp.RangeKind, sp.RangeFt = rules.RangeRanged, plan.RangeFt
+	}
 	if a := plan.Area; a != nil {
 		sp.Area, sp.AreaSizeFt, sp.AreaWidthFt = true, a.SizeFt, a.WidthFt
 		sp.AreaShape = a.Shape

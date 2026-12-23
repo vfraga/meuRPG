@@ -39,6 +39,10 @@ type UseFeatureRequest struct {
 	IdempotencyKey string `protobuf:"bytes,7,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
 	// True: spend the extra action an effect gives instead of the Action, as TakeActionRequest.use_extra_action.
 	UseExtraAction bool `protobuf:"varint,8,opt,name=use_extra_action,json=useExtraAction,proto3" json:"use_extra_action,omitempty"`
+	// The rules of `MasterRuleWarning` that the master goes past: the call refused with that warning, sent again with them.
+	// It covers only the rules it names: a call that breaks another is refused with the warning again.
+	// The master's alone: a player's call that carries it is `permission_denied`.
+	ConfirmedRules []MasterRule `protobuf:"varint,9,rep,packed,name=confirmed_rules,json=confirmedRules,proto3,enum=meurpg.play.v1.MasterRule" json:"confirmed_rules,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -129,6 +133,13 @@ func (x *UseFeatureRequest) GetUseExtraAction() bool {
 	return false
 }
 
+func (x *UseFeatureRequest) GetConfirmedRules() []MasterRule {
+	if x != nil {
+		return x.ConfirmedRules
+	}
+	return nil
+}
+
 type UseFeatureResponse struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	Encounter *Encounter             `protobuf:"bytes,1,opt,name=encounter,proto3" json:"encounter,omitempty"`
@@ -195,7 +206,7 @@ var File_meurpg_play_v1_features_proto protoreflect.FileDescriptor
 
 const file_meurpg_play_v1_features_proto_rawDesc = "" +
 	"\n" +
-	"\x1dmeurpg/play/v1/features.proto\x12\x0emeurpg.play.v1\x1a\x1bmeurpg/play/v1/combat.proto\"\xa3\x02\n" +
+	"\x1dmeurpg/play/v1/features.proto\x12\x0emeurpg.play.v1\x1a\x1bmeurpg/play/v1/combat.proto\x1a!meurpg/play/v1/rule_warning.proto\"\xe8\x02\n" +
 	"\x11UseFeatureRequest\x12\x1f\n" +
 	"\vcampaign_id\x18\x01 \x01(\tR\n" +
 	"campaignId\x12!\n" +
@@ -207,7 +218,8 @@ const file_meurpg_play_v1_features_proto_rawDesc = "" +
 	"target_ids\x18\x05 \x03(\tR\ttargetIds\x12\x16\n" +
 	"\x06choice\x18\x06 \x01(\tR\x06choice\x12'\n" +
 	"\x0fidempotency_key\x18\a \x01(\tR\x0eidempotencyKey\x12(\n" +
-	"\x10use_extra_action\x18\b \x01(\bR\x0euseExtraAction\"~\n" +
+	"\x10use_extra_action\x18\b \x01(\bR\x0euseExtraAction\x12C\n" +
+	"\x0fconfirmed_rules\x18\t \x03(\x0e2\x1a.meurpg.play.v1.MasterRuleR\x0econfirmedRules\"~\n" +
 	"\x12UseFeatureResponse\x127\n" +
 	"\tencounter\x18\x01 \x01(\v2\x19.meurpg.play.v1.EncounterR\tencounter\x12\x16\n" +
 	"\x06healed\x18\x02 \x01(\x05R\x06healed\x12\x17\n" +
@@ -233,17 +245,19 @@ var file_meurpg_play_v1_features_proto_msgTypes = make([]protoimpl.MessageInfo, 
 var file_meurpg_play_v1_features_proto_goTypes = []any{
 	(*UseFeatureRequest)(nil),  // 0: meurpg.play.v1.UseFeatureRequest
 	(*UseFeatureResponse)(nil), // 1: meurpg.play.v1.UseFeatureResponse
-	(*Encounter)(nil),          // 2: meurpg.play.v1.Encounter
+	(MasterRule)(0),            // 2: meurpg.play.v1.MasterRule
+	(*Encounter)(nil),          // 3: meurpg.play.v1.Encounter
 }
 var file_meurpg_play_v1_features_proto_depIdxs = []int32{
-	2, // 0: meurpg.play.v1.UseFeatureResponse.encounter:type_name -> meurpg.play.v1.Encounter
-	0, // 1: meurpg.play.v1.FeatureService.UseFeature:input_type -> meurpg.play.v1.UseFeatureRequest
-	1, // 2: meurpg.play.v1.FeatureService.UseFeature:output_type -> meurpg.play.v1.UseFeatureResponse
-	2, // [2:3] is the sub-list for method output_type
-	1, // [1:2] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	2, // 0: meurpg.play.v1.UseFeatureRequest.confirmed_rules:type_name -> meurpg.play.v1.MasterRule
+	3, // 1: meurpg.play.v1.UseFeatureResponse.encounter:type_name -> meurpg.play.v1.Encounter
+	0, // 2: meurpg.play.v1.FeatureService.UseFeature:input_type -> meurpg.play.v1.UseFeatureRequest
+	1, // 3: meurpg.play.v1.FeatureService.UseFeature:output_type -> meurpg.play.v1.UseFeatureResponse
+	3, // [3:4] is the sub-list for method output_type
+	2, // [2:3] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_meurpg_play_v1_features_proto_init() }
@@ -252,6 +266,7 @@ func file_meurpg_play_v1_features_proto_init() {
 		return
 	}
 	file_meurpg_play_v1_combat_proto_init()
+	file_meurpg_play_v1_rule_warning_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

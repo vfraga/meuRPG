@@ -3,6 +3,7 @@ package play
 import (
 	"testing"
 
+	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
 )
 
@@ -44,7 +45,7 @@ func TestTheMastersRowOfASpentReactionMayBeOverridden(t *testing.T) {
 	if row := m.row(t, m.ana, e, "Pensantus", "Alerta"); row.GetMasterMayOverride() {
 		t.Error("Pensantus's player's row of Alerta is overridable")
 	}
-	if _, err := m.use(t, m.master, e, "Pensantus", "Alerta", nil); err != nil {
+	if _, err := m.use(t, m.master, e, "Pensantus", "Alerta", func(r *playv1.UseFeatureRequest) { r.ConfirmedRules = []playv1.MasterRule{ruleReactionUsed} }); err != nil {
 		t.Errorf("the master's second Alerta, the row said overridable: %v", err)
 	}
 }
@@ -57,7 +58,10 @@ func TestTheMastersRowBlockedForAnotherReasonIsNotOverridable(t *testing.T) {
 	e := m.fight(t)
 	m.h.roller.queue(3, 3)
 	m.mustUse(t, m.master, e, "Pensantus", "Brado", m.validArgs(t, "Brado"))
-	m.mustUse(t, m.master, e, "Pensantus", "Brado", m.validArgs(t, "Brado")) // his override: the bonus action is spent, the second use is not
+	m.mustUse(t, m.master, e, "Pensantus", "Brado", func(r *playv1.UseFeatureRequest) {
+		m.validArgs(t, "Brado")(r)
+		r.ConfirmedRules = []playv1.MasterRule{ruleBonusActionUsed}
+	}) // his override: the bonus action is spent, the second use is not
 	if row := m.row(t, m.master, e, "Pensantus", "Brado"); row.GetEnabled() || row.GetMasterMayOverride() {
 		t.Errorf("the master's row of Brado with the uses spent = enabled %v (%v), override %v, want disabled and not overridable", row.GetEnabled(), row.GetReason().GetCode(), row.GetMasterMayOverride())
 	}

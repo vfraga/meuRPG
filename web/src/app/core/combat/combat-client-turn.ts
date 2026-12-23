@@ -16,8 +16,9 @@ import {
   type ActionResult,
   type InitiativeResult,
 } from './combat-client-types';
-import { toHitPoints, toParticipant, need } from './combat-client-wire';
+import { confirmedBody, toHitPoints, toParticipant, need } from './combat-client-wire';
 import { type CombatClientBase } from './combat-client-base';
+import type { MasterRule } from '../../../gen/meurpg/play/v1/rule_warning_pb';
 
 /** The calls that set a combat up, pass its turns and end it, the action menu, undo, the log and the highlights. */
 export class CombatTurnCalls {
@@ -237,6 +238,7 @@ export class CombatTurnCalls {
     spend = 0,
     healTarget = '',
     endState = false,
+    confirmedRules?: readonly MasterRule[],
   ): Promise<ActionResult> {
     const res = await this.base.keyed(
       [
@@ -252,8 +254,9 @@ export class CombatTurnCalls {
         healTarget,
         endState,
       ],
-      (sent) =>
+      (sent, rules) =>
         this.base.client.takeAction({
+          ...confirmedBody(rules),
           campaignId,
           encounterId,
           combatantId,
@@ -276,6 +279,7 @@ export class CombatTurnCalls {
               : { case: 'typedSum', value: die.sum },
         }),
       key,
+      confirmedRules,
     );
     return {
       encounter: need(res.encounter, 'TakeAction'),
@@ -322,4 +326,17 @@ export class CombatTurnCalls {
     );
     return need(res.encounter, 'EndEncounter');
   }
+}
+
+/** The arguments of `takeAction`, with the rules the master confirmed in their place (the last one). */
+export function pastRulesArgs(
+  args: Parameters<CombatTurnCalls['takeAction']>,
+  rules: readonly MasterRule[] | undefined,
+): Parameters<CombatTurnCalls['takeAction']> {
+  if (!rules) {
+    return args;
+  }
+  const full: unknown[] = [...args];
+  full.length = 11;
+  return [...full, rules] as unknown as Parameters<CombatTurnCalls['takeAction']>;
 }

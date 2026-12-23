@@ -31,5 +31,9 @@
   "dismissed": [
     "x"
   ],
-  "reason": "x"
+  "reason": "x",
+  "rules_passed": [
+    1
+  ],
+  "cover_unknown": true
 }

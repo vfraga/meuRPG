@@ -854,7 +854,7 @@ func shieldMissStopsTheAttack(t *testing.T) {
 
 	// Every attack meanwhile uses the +5: a second hit with the same total (13)
 	// misses at once, and no prompt rises (the reaction is used).
-	again := a.mustAttack(t, a.master, e, "Capitão Goblin", sword, "Pensantus", d20(9))
+	again := a.mustAttack(t, a.master, e, "Capitão Goblin", sword, "Pensantus", confirmingAttack(d20(9), []playv1.MasterRule{ruleActionUsed}))
 	if again.GetRoll().GetOutcome() != playv1.AttackOutcome_ATTACK_OUTCOME_MISS || again.GetPendingDamage() != nil {
 		t.Errorf("the second attack = %v, want a miss against the armor class of 17", again.GetRoll())
 	}
@@ -999,7 +999,7 @@ func shieldMissStillAHit(t *testing.T) {
 		t.Errorf("the damage = %v, want 5 rolled, waiting for the master", d)
 	}
 	// With the reaction spent, Escudo cannot be used again, and a master's try is refused too.
-	again := a.mustAttack(t, a.master, e, "Capitão Goblin", sword, "Pensantus", d20(18))
+	again := a.mustAttack(t, a.master, e, "Capitão Goblin", sword, "Pensantus", confirmingAttack(d20(18), []playv1.MasterRule{ruleActionUsed}))
 	if again.GetPendingDamage().GetStatus() != playv1.PendingDamageStatus_PENDING_DAMAGE_STATUS_AWAITING_ROLL {
 		t.Errorf("a hit with the reaction used = %v, want it to wait for its roll, with no prompt", again.GetPendingDamage())
 	}
@@ -1016,7 +1016,7 @@ func shieldMissDeclining(t *testing.T) {
 	if _, err := a.settle(t, a.master, e, crit.GetPendingDamage().GetId(), false); err != nil {
 		t.Fatalf("DiscardPendingDamage() error = %v", err)
 	}
-	hit := a.mustAttack(t, a.master, e, "Capitão Goblin", sword, "Pensantus", d20(9))
+	hit := a.mustAttack(t, a.master, e, "Capitão Goblin", sword, "Pensantus", confirmingAttack(d20(9), []playv1.MasterRule{ruleActionUsed}))
 	if _, err := a.declineReaction(t, a.ana, e, hit.GetPendingDamage().GetId()); err != nil {
 		t.Fatalf("DeclineReaction() error = %v", err)
 	}
@@ -1204,7 +1204,7 @@ func TestRN03_DeathSavesAndTheMasterConfirms(t *testing.T) {
 	// A critical hit is two failures: three in all, and he is dying for the master;
 	// for the players the word is still "Caído" (never "morrendo").
 	a.h.roller.queue(2, 2)
-	crit := a.mustAttack(t, a.master, e, "Capitão Goblin", sword, "Toren", func(r *playv1.RollAttackRequest) { r.D20Faces = []int32{20, 5} })
+	crit := a.mustAttack(t, a.master, e, "Capitão Goblin", sword, "Toren", confirmingAttack(func(r *playv1.RollAttackRequest) { r.D20Faces = []int32{20, 5} }, []playv1.MasterRule{ruleReach}))
 	a.mustDamage(t, a.master, e, crit.GetPendingDamage().GetId(), inAppDamage)
 	applied, err = a.settle(t, a.master, e, crit.GetPendingDamage().GetId(), true)
 	if err != nil || applied.GetDeathFailuresAdded() != 2 {
@@ -1424,7 +1424,7 @@ func TestRN22_ConditionsAndTheConcentrationReminder(t *testing.T) {
 		t.Fatalf("Hold Person's cast = %v, want Pensantus concentrating on it", held.GetCast())
 	}
 	// A second concentration spell replaces it (the master casts again for him: the action is used).
-	web := a.mustCast(t, a.master, e, "Pensantus", webSpell, slotOfLevel(2), a.at(t, "Capitão Goblin"), noCastRoll)
+	web := a.mustCast(t, a.master, e, "Pensantus", webSpell, slotOfLevel(2), a.at(t, "Capitão Goblin"), confirmingCast(noCastRoll, []playv1.MasterRule{ruleActionUsed}))
 	if web.GetCast().GetConcentrationEndedSpellKey() != holdPerson || byLabel(t, web.GetEncounter(), "Pensantus").GetConcentrationSpell() != webSpell {
 		t.Errorf("Teia's cast = %v, concentration %q; want Hold Person ended and Teia on", web.GetCast(), byLabel(t, web.GetEncounter(), "Pensantus").GetConcentrationSpell())
 	}
@@ -1479,7 +1479,7 @@ func TestRN22_ConditionsAndTheConcentrationReminder(t *testing.T) {
 		t.Errorf("concentration after the undo = %q, want Teia again", got)
 	}
 
-	hit = a.mustAttack(t, a.master, e, "Capitão Goblin", sword, "Pensantus", d20(9))
+	hit = a.mustAttack(t, a.master, e, "Capitão Goblin", sword, "Pensantus", confirmingAttack(d20(9), []playv1.MasterRule{ruleActionUsed}))
 	if _, err := a.declineReaction(t, a.ana, e, hit.GetPendingDamage().GetId()); err != nil {
 		t.Fatalf("DeclineReaction() error = %v", err)
 	}
@@ -1585,8 +1585,8 @@ func TestExtraAttackAllowsTwoAttacks(t *testing.T) {
 		t.Errorf("after both attacks: %v, want none left, ATTACKS_USED", attackOption(o, battleaxe))
 	}
 
-	// The master may attack again, and a single-attack character gets ACTION_USED.
-	if _, err := a.attack(t, a.master, e, "Toren", battleaxe, "Goblin", d20(15)); err != nil {
+	// The master may attack again, past the warning that the attacks are used.
+	if _, err := a.attack(t, a.master, e, "Toren", battleaxe, "Goblin", confirmingAttack(d20(15), []playv1.MasterRule{ruleAttacksUsed})); err != nil {
 		t.Errorf("the master's third attack for Toren: %v, want it allowed", err)
 	}
 	if _, err := a.endTurn(t, a.master, e, true); err != nil { // the pending damages of Toren's drop with the turn
@@ -1683,7 +1683,7 @@ func TestMasterAppliesADifferentAmount(t *testing.T) {
 	a := newCasters(t)
 	e := a.castersFightNPCFirst(t) // the Capitão first
 	a.h.roller.queue(4)            // 1d6 (4) + 2 = 6
-	hit := a.mustAttack(t, a.master, e, "Capitão Goblin", sword, "Toren", d20(15))
+	hit := a.mustAttack(t, a.master, e, "Capitão Goblin", sword, "Toren", confirmingAttack(d20(15), []playv1.MasterRule{ruleReach}))
 	pid := hit.GetPendingDamage().GetId()
 	a.mustDamage(t, a.master, e, pid, inAppDamage)
 
@@ -1875,7 +1875,7 @@ func TestCombatUndoTakesBackEveryNewAction(t *testing.T) {
 		if _, err := a.attackAs(t, a.master, e, "Pensantus", fireBolt, "Goblin", d20(15), true); err == nil {
 			t.Fatal("a ranged opportunity attack worked")
 		}
-		if _, err := a.attackAs(t, a.master, e, "Brisa", maceKey, "Goblin", advantageRequest(15), true); err != nil {
+		if _, err := a.attackAs(t, a.master, e, "Brisa", maceKey, "Goblin", confirmingAttack(advantageRequest(15), []playv1.MasterRule{ruleReach}), true); err != nil {
 			t.Fatalf("RollAttack(as_reaction) error = %v", err)
 		}
 	})
@@ -1932,7 +1932,7 @@ func TestCombatUndoTakesBackEveryNewAction(t *testing.T) {
 	// And a damage at 0 hit points: a failure that the undo takes away.
 	b.correct(t, b.toren, hpIs(0))
 	b.h.roller.queue(3)
-	crit := b.mustAttack(t, b.master, eb, "Capitão Goblin", sword, "Toren", func(r *playv1.RollAttackRequest) { r.D20Faces = []int32{20, 5} }) // advantage: Toren is unconscious
+	crit := b.mustAttack(t, b.master, eb, "Capitão Goblin", sword, "Toren", confirmingAttack(func(r *playv1.RollAttackRequest) { r.D20Faces = []int32{20, 5} }, []playv1.MasterRule{ruleActionUsed, ruleReach})) // advantage: Toren is unconscious
 	b.mustDamage(t, b.master, eb, crit.GetPendingDamage().GetId(), inAppDamage)
 	b.undoes(t, "a damage at 0 hit points", func() {
 		if _, err := b.settle(t, b.master, eb, crit.GetPendingDamage().GetId(), true); err != nil {
@@ -2026,7 +2026,9 @@ func TestRN20_PlayersNeverReceiveSpellAndReactionSecrets(t *testing.T) {
 	// keeps the Capitão hidden: the players' line lists the goblin alone.
 	a.stand(t, map[string][2]int32{"Toren": {5, 3}, "Capitão Goblin": {7, 4}, "Goblin": {7, 5}})
 	a.h.roller.queue(5, 6)
-	a.mustCast(t, a.master, e, "Pensantus", burningHands, slotOfLevel(1), a.at(t, "Capitão Goblin", "Goblin"), func(r *playv1.CastSpellRequest) { r.RevealHidden = new(false) })
+	a.mustCast(t, a.master, e, "Pensantus", burningHands, slotOfLevel(1), a.at(t, "Capitão Goblin", "Goblin"), func(r *playv1.CastSpellRequest) {
+		r.RevealHidden, r.ConfirmedRules = new(false), []playv1.MasterRule{ruleActionUsed}
+	})
 	note("Toren's player", a.get(t, a.caio), a.log(t, a.caio, e))
 	var line *playv1.CombatLogEntry
 	for _, r := range a.log(t, a.caio, e).GetRounds() {
@@ -2319,7 +2321,7 @@ func TestCombatSpellEventsPerAudience(t *testing.T) {
 	// A cast at the visible Capitão, then the master's cast for Pensantus at the Capitão again (the master
 	// acting for a character picks only what the character's player sees, so not the hidden goblin).
 	a.mustCast(t, a.ana, e, "Pensantus", holdPerson, slotOfLevel(2), a.at(t, "Capitão Goblin"), noCastRoll)
-	a.mustCast(t, a.master, e, "Pensantus", holdPerson, slotOfLevel(2), a.at(t, "Capitão Goblin"), noCastRoll)
+	a.mustCast(t, a.master, e, "Pensantus", holdPerson, slotOfLevel(2), a.at(t, "Capitão Goblin"), confirmingCast(noCastRoll, []playv1.MasterRule{ruleActionUsed}))
 	a.mustEndTurn(t, a.master, e) // the sentinel: Toren's turn
 
 	count := func(who string) (logHints, vitals, encounters int) {
@@ -2365,7 +2367,7 @@ func TestMagicMissileDartIsAlways1d4Plus1(t *testing.T) {
 		t.Errorf("4 darts at the 2nd level = %vd%v+%v, want 4d4+4", d.GetDiceCount(), d.GetDiceSides(), d.GetBonus())
 	}
 	// The 4th-level slot: 6 darts, shared 4 and 2 (the master casts again).
-	cast = a.mustCast(t, a.master, e, "Pensantus", magicMissileSpell, slotOfLevel(4), []*playv1.SpellTarget{darts(a, t, "Goblin", 4), darts(a, t, "Capitão Goblin", 2)}, noCastRoll)
+	cast = a.mustCast(t, a.master, e, "Pensantus", magicMissileSpell, slotOfLevel(4), []*playv1.SpellTarget{darts(a, t, "Goblin", 4), darts(a, t, "Capitão Goblin", 2)}, confirmingCast(noCastRoll, []playv1.MasterRule{ruleActionUsed}))
 	got := cast.GetCast().GetPendingDamages()
 	if len(got) != 2 || got[0].GetDiceCount() != 4 || got[0].GetBonus() != 4 || got[1].GetDiceCount() != 2 || got[1].GetBonus() != 2 || got[1].GetDiceSides() != 4 {
 		t.Errorf("6 darts at the 4th level = %v, want 4d4+4 and 2d4+2", got)
@@ -2622,7 +2624,7 @@ func TestShieldAlsoStopsTheOtherHitsAwaitingTheReaction(t *testing.T) {
 	if res.GetOutcome() != playv1.ReactionOutcome_REACTION_OUTCOME_STOPPED {
 		t.Fatalf("outcome = %v, want stopped", res.GetOutcome())
 	}
-	second := a.mustAttack(t, a.master, e, "Capitão Goblin", sword, "Pensantus", d20(9))
+	second := a.mustAttack(t, a.master, e, "Capitão Goblin", sword, "Pensantus", confirmingAttack(d20(9), []playv1.MasterRule{ruleActionUsed}))
 	if second.GetRoll().GetOutcome() != playv1.AttackOutcome_ATTACK_OUTCOME_MISS || second.GetPendingDamage() != nil {
 		t.Errorf("the second attack = %v, want a miss against the Escudo's AC 17", second.GetRoll())
 	}
@@ -2969,8 +2971,8 @@ func TestBonusActionSpellLeavesNoOtherSpellButACantrip(t *testing.T) {
 	if _, err := a.cast(t, a.bia, e, "Brisa", sacredFlame, nil, a.at(t, "Goblin"), noCastRoll); err != nil {
 		t.Errorf("Sacred Flame (a cantrip of 1 action) after Healing Word error = %v, want it allowed", err)
 	}
-	// The master has the last word on the economy.
-	if _, err := a.cast(t, a.master, e, "Brisa", cureWounds, slotOfLevel(1), a.at(t, "Toren"), noCastRoll); err != nil {
+	// The master goes past the limit once he confirms it.
+	if _, err := a.cast(t, a.master, e, "Brisa", cureWounds, slotOfLevel(1), a.at(t, "Toren"), confirmingCast(noCastRoll, []playv1.MasterRule{ruleActionUsed, ruleBonusSpellLimit})); err != nil {
 		t.Errorf("the master's Cure Wounds after Healing Word error = %v, want it allowed", err)
 	}
 }

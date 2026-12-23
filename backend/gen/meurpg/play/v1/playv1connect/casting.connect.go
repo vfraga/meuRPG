@@ -138,8 +138,9 @@ type CastingServiceClient interface {
 	//   - `invalid_argument`: the spell is not one of the caster's, or a cantrip with
 	//     a slot, a slot that does not fit or is not free, `as_ritual` for a spell that is
 	//     not a ritual or a caster that cannot cast it as one, a ritual with a slot, no
-	//     roll for a spell that rolls dice, more targets than the spell takes (the
-	//     master is not held to the number) or a repeated one, more than 10 targets,
+	//     roll for a spell that rolls dice, a player's cast at more targets than the
+	//     spell takes (the master's is warned instead, `TARGET_COUNT` in `MasterRuleWarning`) or a repeated one, more than 10 targets (so a
+	//     spell of creatures with no count, Pass without Trace, takes "até 10"), no target for such a spell,
 	//     `summon` for a spell that does not summon, or not for one that does; a
 	//     `beyond_reach_ids` id that is not among the `target_ids`.
 	//   - `aborted`: the session's map kept changing while the cast was written: try again.
@@ -149,9 +150,11 @@ type CastingServiceClient interface {
 	//     level (NO_SLOT) or is in a beast form (EncounterBlocked, WILD_SHAPE_NO_SPELLS);
 	//     a Mage Armor target wears armor (TARGET_WEARS_ARMOR); or a player's target of a spell that is
 	//     not an area is behind total cover on the session's map, on the walls the player knows
-	//     (EncounterBlocked, TARGET_COVER_TOTAL; the master is not checked); or a player's spell at a
+	//     (EncounterBlocked, TARGET_COVER_TOTAL; the master's, behind the map's walls, is warned instead,
+	//     `TOTAL_COVER` in `MasterRuleWarning`, asked when the cast starts); or a player's spell at a
 	//     target beyond its reach on the map, a spell attack included (CastingBlocked, TARGET_OUT_OF_REACH, with
-	//     missing_ft); or, where the map does not know the distance, a player's spell without an attack roll
+	//     missing_ft; the master's is warned instead, `SPELL_RANGE` in `MasterRuleWarning`, asked when the cast
+	//     starts); or, where the map does not know the distance, a player's spell without an attack roll
 	//     and without an area at a target marked in `beyond_reach_ids` (the same reason, with no missing_ft);
 	//     or a healing or stabilizing spell aimed at a player's character that is dead, three failed death
 	//     saves at 0 hit points included (EncounterBlocked, TARGET_DEAD; nothing is spent).
@@ -390,8 +393,9 @@ type CastingServiceHandler interface {
 	//   - `invalid_argument`: the spell is not one of the caster's, or a cantrip with
 	//     a slot, a slot that does not fit or is not free, `as_ritual` for a spell that is
 	//     not a ritual or a caster that cannot cast it as one, a ritual with a slot, no
-	//     roll for a spell that rolls dice, more targets than the spell takes (the
-	//     master is not held to the number) or a repeated one, more than 10 targets,
+	//     roll for a spell that rolls dice, a player's cast at more targets than the
+	//     spell takes (the master's is warned instead, `TARGET_COUNT` in `MasterRuleWarning`) or a repeated one, more than 10 targets (so a
+	//     spell of creatures with no count, Pass without Trace, takes "até 10"), no target for such a spell,
 	//     `summon` for a spell that does not summon, or not for one that does; a
 	//     `beyond_reach_ids` id that is not among the `target_ids`.
 	//   - `aborted`: the session's map kept changing while the cast was written: try again.
@@ -401,9 +405,11 @@ type CastingServiceHandler interface {
 	//     level (NO_SLOT) or is in a beast form (EncounterBlocked, WILD_SHAPE_NO_SPELLS);
 	//     a Mage Armor target wears armor (TARGET_WEARS_ARMOR); or a player's target of a spell that is
 	//     not an area is behind total cover on the session's map, on the walls the player knows
-	//     (EncounterBlocked, TARGET_COVER_TOTAL; the master is not checked); or a player's spell at a
+	//     (EncounterBlocked, TARGET_COVER_TOTAL; the master's, behind the map's walls, is warned instead,
+	//     `TOTAL_COVER` in `MasterRuleWarning`, asked when the cast starts); or a player's spell at a
 	//     target beyond its reach on the map, a spell attack included (CastingBlocked, TARGET_OUT_OF_REACH, with
-	//     missing_ft); or, where the map does not know the distance, a player's spell without an attack roll
+	//     missing_ft; the master's is warned instead, `SPELL_RANGE` in `MasterRuleWarning`, asked when the cast
+	//     starts); or, where the map does not know the distance, a player's spell without an attack roll
 	//     and without an area at a target marked in `beyond_reach_ids` (the same reason, with no missing_ft);
 	//     or a healing or stabilizing spell aimed at a player's character that is dead, three failed death
 	//     saves at 0 hit points included (EncounterBlocked, TARGET_DEAD; nothing is spent).

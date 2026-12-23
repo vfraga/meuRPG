@@ -15,19 +15,6 @@
   color: var(--mr-ink-muted);
 }
 
-.acts__sub {
-  margin: 0;
-  font-size: var(--mr-font-14);
-  color: var(--mr-ink-muted);
-}
-
-.targets {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mr-space-1);
-}
-
-.targets__list,
 .acts__list,
 .done__list {
   display: flex;
@@ -36,14 +23,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.targets__row {
-  display: flex;
-  align-items: center;
-  gap: var(--mr-space-2);
-  min-height: 44px;
-  font-size: var(--mr-font-15);
 }
 
 .act {
@@ -311,4 +290,9 @@
 // announced when it arrives): empty, it takes no room.
 .acts__live:empty {
   position: absolute;
+}
+
+// A rule the master may go past: the gavel and the warning ink, the button stays on.
+.act__why--warn {
+  color: var(--mr-warning-ink);
 }

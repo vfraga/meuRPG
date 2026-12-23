@@ -39,13 +39,13 @@ func newSneaks(t *testing.T) *armed {
 }
 
 // hide calls Hide as u with the d20 the roller will give.
-func (c *cx) hide(t *testing.T, u *user, label, actionKey string, face int) (*playv1.HideResponse, error) {
+func (c *cx) hide(t *testing.T, u *user, label, actionKey string, face int, confirmed ...playv1.MasterRule) (*playv1.HideResponse, error) {
 	t.Helper()
 	if face > 0 { // 0: the test queued the dice itself
 		c.h.roller.queue(face)
 	}
 	res, err := u.contests.Hide(t.Context(), connect.NewRequest(&playv1.HideRequest{
-		CampaignId: c.campaignID, EncounterId: c.e.GetId(), IdempotencyKey: newKey(), CombatantId: c.id(t, label), ActionKey: actionKey, Roll: rollIn(),
+		CampaignId: c.campaignID, EncounterId: c.e.GetId(), IdempotencyKey: newKey(), CombatantId: c.id(t, label), ActionKey: actionKey, Roll: rollIn(), ConfirmedRules: confirmed,
 	}))
 	if err != nil {
 		return nil, err
@@ -53,9 +53,9 @@ func (c *cx) hide(t *testing.T, u *user, label, actionKey string, face int) (*pl
 	return res.Msg, nil
 }
 
-func (c *cx) mustHide(t *testing.T, u *user, label, actionKey string, face int) *playv1.HideAttemptView {
+func (c *cx) mustHide(t *testing.T, u *user, label, actionKey string, face int, confirmed ...playv1.MasterRule) *playv1.HideAttemptView {
 	t.Helper()
-	res, err := c.hide(t, u, label, actionKey, face)
+	res, err := c.hide(t, u, label, actionKey, face, confirmed...)
 	if err != nil {
 		t.Fatalf("Hide(%s) error = %v", label, err)
 	}

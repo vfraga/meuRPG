@@ -115,10 +115,11 @@ func TestMR032_HighlightsOfTheAmbush(t *testing.T) {
 
 	// An attack and, when it hits, its damage: the NPC takes it at once, a
 	// player's character when the master applies it.
+	var past []playv1.MasterRule // what the master confirms on an attack from past its reach
 	attackAndApply := func(u *user, attacker, key, target string, d20, die int) {
 		t.Helper()
 		a.h.roller.queue(d20, die)
-		hit := a.mustAttack(t, u, e, attacker, key, target, inAppRoll)
+		hit := a.mustAttack(t, u, e, attacker, key, target, confirmingAttack(inAppRoll, past))
 		if hit.GetPendingDamage() == nil {
 			t.Fatalf("%s's attack on %s = %v, want a hit", attacker, target, hit.GetRoll())
 		}
@@ -151,7 +152,9 @@ func TestMR032_HighlightsOfTheAmbush(t *testing.T) {
 		t.Fatalf("TakeAction(hide) error = %v", err)
 	}
 	end(a.bia)
+	past = []playv1.MasterRule{ruleReach}
 	attackAndApply(a.master, "Capitão Goblin", sword, "Toren", 15, 3) // 5 to Toren
+	past = nil
 	end(a.master)
 	end(a.ana)
 	end(a.master)
@@ -178,7 +181,7 @@ func TestMR032_HighlightsOfTheAmbush(t *testing.T) {
 		t.Fatalf("SetCombatantHidden() error = %v", err)
 	}
 	a.h.roller.queue(20, 5, 4)
-	crit := a.mustAttack(t, a.master, e, "Goblin 3", sword, "Brisa", inAppRoll) // an NPC's critical: 11 to Brisa
+	crit := a.mustAttack(t, a.master, e, "Goblin 3", sword, "Brisa", confirmingAttack(inAppRoll, []playv1.MasterRule{ruleReach})) // an NPC's critical: 11 to Brisa
 	dmg := a.mustDamage(t, a.master, e, crit.GetPendingDamage().GetId(), inAppDamage).GetPendingDamage()
 	if _, err := a.settle(t, a.master, e, dmg.GetId(), true); err != nil {
 		t.Fatalf("ApplyPendingDamage() error = %v", err)
@@ -290,10 +293,11 @@ func TestMR032_HighlightsSkipTheUndoneAndCountWhatHappened(t *testing.T) {
 	master := a.master
 	// hit is an attack that hits, and its damage rolled; a player's character's
 	// damage is applied by the master.
+	var past []playv1.MasterRule // what the master confirms on an attack from past its reach
 	hit := func(attacker, key, target string, d20 int, dice ...int) {
 		t.Helper()
 		a.h.roller.queue(append([]int{d20}, dice...)...)
-		res := a.mustAttack(t, master, e, attacker, key, target, inAppRoll)
+		res := a.mustAttack(t, master, e, attacker, key, target, confirmingAttack(inAppRoll, past))
 		if res.GetPendingDamage() == nil {
 			t.Fatalf("%s's attack on %s = %v, want a hit", attacker, target, res.GetRoll())
 		}
@@ -318,7 +322,9 @@ func TestMR032_HighlightsSkipTheUndoneAndCountWhatHappened(t *testing.T) {
 	next()
 	hit("Brisa", rapier, "Capitão Goblin", 15, 5) // 8
 	next()
+	past = []playv1.MasterRule{ruleReach}
 	hit("Capitão Goblin", sword, "Toren", 15, 3) // 5 to Toren, applied by the master
+	past = nil
 	next()
 	if cur := a.get(t, master); cur.GetRound() != 2 || cur.GetCurrentCombatantId() != a.id(t, "Toren") {
 		t.Fatalf("round %d, on turn %s; want round 2 and Toren", cur.GetRound(), cur.GetCurrentCombatantId())
@@ -330,7 +336,9 @@ func TestMR032_HighlightsSkipTheUndoneAndCountWhatHappened(t *testing.T) {
 		t.Fatalf("Retomar o fôlego = %v, %v; want 5 healed", res.GetHealed(), err)
 	}
 	// An attack that hits, its damage, and the master takes both back.
+	past = []playv1.MasterRule{ruleReach}
 	hit("Toren", battleaxe, "Capitão Goblin", 15, 6)
+	past = nil
 	undoLast() // the damage
 	undoLast() // the attack
 	if cur, _, _ := a.hp(t, "Capitão Goblin"); cur != 12 {

@@ -11,6 +11,7 @@ import {
 import { joinDots, tight } from '../format/text';
 import { CHOICE_ASKS, type CastChoice } from './ready-choices';
 import type { ReadyArgs } from './combat-client-ready';
+import { conditionMissing, needsCondition } from '../effects/condition-choice';
 import { circleLabel } from './combat-grid';
 import { THEATRE_WHY } from './theatre';
 import {
@@ -311,6 +312,8 @@ export interface ReadyPick {
   /** The creature the trigger names, or `''`. */
   readonly targetId: string;
   readonly trigger: string;
+  /** Cego or Surdo, for Cegueira/Surdez; `''` until picked. */
+  readonly conditionKey?: string;
 }
 
 /** The arguments of `ReadyAction`, as the call takes them: the key goes to `action_key` or to `spell_key` by the kind. */
@@ -318,7 +321,13 @@ export function readyArgs(
   pick: ReadyPick,
 ): Pick<
   ReadyArgs,
-  'kind' | 'actionKey' | 'spellKey' | 'slotLevel' | 'targetCombatantId' | 'triggerText'
+  | 'kind'
+  | 'actionKey'
+  | 'spellKey'
+  | 'slotLevel'
+  | 'targetCombatantId'
+  | 'triggerText'
+  | 'conditionKey'
 > {
   const spell = pick.kind === 'spell';
   return {
@@ -328,6 +337,7 @@ export function readyArgs(
     slotLevel: spell ? pick.slotLevel : 0,
     targetCombatantId: pick.targetId,
     triggerText: pick.trigger.trim(),
+    ...(spell && needsCondition(pick.key) ? { conditionKey: pick.conditionKey } : {}),
   };
 }
 
@@ -345,6 +355,11 @@ export function readyMissing(
   }
   if (pick.kind === 'spell' && row && row.level > 0 && pick.slotLevel === 0) {
     return 'Escolha o espaço de magia.';
+  }
+  const condition =
+    pick.kind === 'spell' ? conditionMissing(pick.key, pick.conditionKey ?? '') : '';
+  if (condition) {
+    return condition;
   }
   const t = triggerState(pick.trigger, true);
   return t.count === 0 ? EMPTY_TRIGGER_TEXT : t.error;

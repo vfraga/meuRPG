@@ -10,6 +10,8 @@ export interface PickMark {
   readonly label: string;
   /** Why it cannot be the target ("cobertura total"); `''` for a ringed one. */
   readonly reason: string;
+  /** A tappable creature that breaks a rule (the master's): said with the gavel. */
+  readonly warn?: string;
   /** A valid target with a catch, written over it ("Longe: desvantagem"). */
   readonly note: string;
   /** The marks it has: the chosen target is 1, a missile's darts are as many as it took. */
@@ -22,6 +24,8 @@ export interface PickMark {
 export interface PickNote {
   readonly id: string;
   readonly text: string;
+  /** A rule the master may go past, not a refusal: the chip has the gavel. */
+  readonly warn?: boolean;
 }
 
 /** The room the chips and tags take, in px (12 and 13px bold type): the check mark and "Alvo", "×2", a word of "Longe", the reason's icon and text. */
@@ -52,7 +56,7 @@ export class PickLayer {
   readonly note = computed(() => {
     const note = this.chip();
     const c = note ? this.shown().find((x) => x.id === note.id) : undefined;
-    return note && c ? { text: note.text, c } : null;
+    return note && c ? { text: note.text, warn: !!note.warn, c } : null;
   });
   private readonly plan = computed<PickPlan>(() => {
     const unit = this.unit();
@@ -127,7 +131,8 @@ export class PickLayer {
       m.mode === 'darts' && m.count > 0
         ? `Pôr outro dardo em ${m.label} (${m.count} agora)`
         : `Escolher ${m.label} como alvo`;
-    return m.note ? `${base}. ${m.note}` : base;
+    const said = [base, m.note, m.warn].filter(Boolean);
+    return said.join('. ');
   }
 
   /** The "Longe" of "Longe: desvantagem". */

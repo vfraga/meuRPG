@@ -1,9 +1,13 @@
-import { TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
+import { Subject } from 'rxjs';
 
 import {
   AreaPlacement,
   CombatantKind,
   CombatantSide,
+  CoverDegree,
+  CoverSource,
   PendingDamageStatus,
 } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import { AdvantageSourceKind, RollMode } from '../../../../../gen/meurpg/play/v1/combat_rolls_pb';
@@ -12,6 +16,10 @@ import { CombatClient } from '../../../../core/combat/combat-client';
 import { CombatState } from '../../../../core/combat/combat-state';
 import { combatant, encounter } from '../../../../core/combat/combat-testing';
 import { NpcCard } from './npc-card';
+import { DisabledReasonCode } from '../../../../../gen/meurpg/rules/v1/rules_pb';
+import { MasterRule } from '../../../../../gen/meurpg/play/v1/rule_warning_pb';
+import { answerWarnings, warningError } from '../../../../shared/rule-warning/rule-warning-testing';
+import { nextTurn, settle } from '../../../../../test-settle';
 import { fakeCombatClient } from '../../../../core/combat/combat-client-testing';
 
 describe('NpcCard: the idempotency key follows the target', () => {
@@ -684,5 +692,161 @@ describe('NpcCard: the target an NPC attack starts on (G3)', () => {
   it('aims at an ally only when no other creature exists', async () => {
     const { card } = await mount(withDistances([['espada', 5, false]]));
     expect(card.targetId()).toBe('espada');
+  });
+});
+
+describe('NpcCard: a roll out of the rules', () => {
+  const options = (tooFar: boolean, untargetable: boolean, spent: boolean) =>
+    ({
+      options: {
+        attacks: [
+          {
+            enabled: !spent,
+            reason: spent ? { code: DisabledReasonCode.ACTION_USED } : undefined,
+            attack: {
+              key: 'a1',
+              saveDc: 0,
+              attackBonus: 4,
+              namePt: 'Espada longa',
+              damage: '1d8',
+              damageTypePt: 'cortante',
+              rangeFt: 5,
+              longRangeFt: 0,
+            },
+          },
+        ],
+      },
+      attackTargets: [
+        {
+          attackKey: 'a1',
+          targets: [
+            {
+              combatantId: 'toren',
+              label: 'Toren',
+              tooFar,
+              untargetable,
+              cover: untargetable ? CoverDegree.TOTAL : CoverDegree.UNSPECIFIED,
+              coverSource: untargetable ? CoverSource.MAP : CoverSource.UNSPECIFIED,
+            },
+          ],
+        },
+      ],
+      pendingDamages: [],
+    }) as never;
+
+  async function mount(opts: never, rollAttack = vi.fn()) {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [{ provide: CombatClient, useValue: fakeCombatClient({ rollAttack }) }],
+    });
+    const fixture = TestBed.createComponent(NpcCard);
+    const wight = combatant({ id: 'npc', label: 'Wight', side: CombatantSide.ENEMY });
+    const toren = combatant({ id: 'toren', label: 'Toren', side: CombatantSide.PARTY });
+    fixture.componentRef.setInput('campaignId', 'c');
+    fixture.componentRef.setInput('encounter', encounter({ combatants: [wight, toren] }));
+    fixture.componentRef.setInput('subject', wight);
+    fixture.componentRef.setInput('state', {
+      apply: vi.fn(),
+      removals: () => [],
+      saves: () => [],
+    } as unknown as CombatState);
+    fixture.componentRef.setInput('options', opts);
+    await settle(fixture);
+    return { fixture, root: fixture.nativeElement as HTMLElement };
+  }
+
+  const line = (root: HTMLElement) => root.querySelector('#rule-warn')?.textContent?.trim();
+  const rollButton = (root: HTMLElement) =>
+    [...root.querySelectorAll('button')].find((b) => b.textContent?.includes('Rolar ataque'))!;
+
+  async function openTargets(fixture: ComponentFixture<NpcCard>, root: HTMLElement) {
+    root.querySelector<HTMLElement>('.aim .mat-mdc-select-trigger')!.click();
+    await settle(fixture);
+    return document.querySelector('mat-option')!;
+  }
+
+  it('says nothing in legal play', async () => {
+    const { fixture, root } = await mount(options(false, false, false));
+    expect(line(root)).toBeUndefined();
+    expect(rollButton(root).getAttribute('aria-describedby')).toBeNull();
+    expect((await openTargets(fixture, root)).querySelector('.aim__gavel')).toBeNull();
+  });
+
+  it('says what a far target in total cover breaks, with the gavel on its option', async () => {
+    const { fixture, root } = await mount(options(true, true, false));
+    expect(line(root)).toContain(
+      'Fora do alcance · Cobertura total (do mapa). O app avisa antes de rolar.',
+    );
+    expect(rollButton(root).getAttribute('aria-describedby')).toBe('rule-warn');
+    const option = await openTargets(fixture, root);
+    expect(option.querySelector('.aim__gavel')).not.toBeNull();
+    // The closed field keeps the words of the option, never the icon's ligature.
+    expect(root.querySelector('.mat-mdc-select-value')?.textContent).not.toContain('gavel');
+  });
+
+  it('says the action is spent', async () => {
+    const { root } = await mount(options(false, false, true));
+    expect(line(root)).toContain('Ação já usada. O app avisa antes de rolar.');
+  });
+
+  it('says the bonus action is spent', async () => {
+    const opts = options(false, false, true) as unknown as {
+      options: { attacks: { reason: { code: DisabledReasonCode } }[] };
+    };
+    opts.options.attacks[0].reason.code = DisabledReasonCode.BONUS_ACTION_USED;
+    const { root } = await mount(opts as never);
+    expect(line(root)).toContain('Ação bônus já usada. O app avisa antes de rolar.');
+  });
+
+  it('a result answered after the turn moved is not shown under the other creature', async () => {
+    const rollAttack = vi
+      .fn()
+      .mockRejectedValueOnce(warningError([MasterRule.ACTION_USED]))
+      .mockResolvedValue({ encounter: encounter(), roll: { targetId: 'toren' } });
+    const { fixture, root } = await mount(options(false, false, true), rollAttack);
+    const answer = new Subject<boolean>();
+    vi.spyOn(TestBed.inject(MatDialog), 'open').mockReturnValue({
+      afterClosed: () => answer,
+    } as never);
+    rollButton(root).click();
+    await nextTurn();
+    fixture.componentRef.setInput(
+      'subject',
+      combatant({ id: 'other', label: 'Orc', side: CombatantSide.ENEMY }),
+    );
+    await settle(fixture);
+    answer.next(true);
+    answer.complete();
+    await nextTurn();
+    await settle(fixture);
+
+    expect(rollAttack).toHaveBeenCalledTimes(2);
+    expect(rollAttack.mock.lastCall?.[2]).toBe('npc');
+    expect(root.querySelector('.res')).toBeNull();
+  });
+
+  it('the warning: "Cancelar" rolls nothing, a yes sends the listed rules', async () => {
+    const warned = warningError([MasterRule.ACTION_USED]);
+    const rollAttack = vi
+      .fn()
+      .mockRejectedValueOnce(warned)
+      .mockRejectedValueOnce(warned)
+      .mockRejectedValue(new Error('lost'));
+    const { fixture, root } = await mount(options(false, false, true), rollAttack);
+    const { opened } = answerWarnings(false, true);
+    const roll = async () => {
+      rollButton(root).click();
+      await nextTurn();
+      await settle(fixture);
+    };
+
+    await roll();
+    expect(rollAttack).toHaveBeenCalledTimes(1);
+    expect(opened).toHaveLength(1);
+    expect(root.querySelector('[role="alert"]')).toBeNull();
+
+    await roll();
+    expect(rollAttack).toHaveBeenCalledTimes(3);
+    expect(rollAttack.mock.lastCall?.at(-1)).toEqual({ confirmedRules: [MasterRule.ACTION_USED] });
   });
 });

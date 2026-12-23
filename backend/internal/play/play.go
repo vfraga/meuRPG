@@ -315,6 +315,8 @@ type CombatRoster interface {
 	// has another living character). It returns its name. `failed_precondition` for a
 	// character that is not dead.
 	ReviveDead(ctx context.Context, tx pgx.Tx, campaignID, characterID string, at time.Time) (name string, err error)
+	// MayRevive is ReviveDead's RN-03 refusal alone, with nothing written.
+	MayRevive(ctx context.Context, tx pgx.Tx, campaignID, characterID string) error
 	// MarkRevivifyBlocked sets the master's switch "Revivificar não funciona nesta morte" on
 	// a dead player's character inside tx; `failed_precondition` when it is not dead.
 	MarkRevivifyBlocked(ctx context.Context, tx pgx.Tx, campaignID, characterID string, blocked bool) error

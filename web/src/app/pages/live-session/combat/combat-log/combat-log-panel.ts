@@ -39,6 +39,7 @@ import {
 } from '../../../../core/combat/combat-log';
 import { isPlayer } from '../../../../core/combat/combat-view';
 import { type Lapse, LapseNotices, lapseNoticeText } from '../../../../core/combat/lapse-notice';
+import { ruleOwners } from '../../../../core/combat/rules-past';
 import { isTheatre } from '../../../../core/combat/theatre';
 import { PHONE_QUERY, mediaQuery } from '../../../../shared/map-view/media-query';
 import { Fold } from '../../../../shared/fold/fold';
@@ -124,6 +125,7 @@ export class CombatLogPanel {
       players: this.players(),
       theatre: isTheatre(this.encounter()),
       legendaryNames: this.legendaryNames(),
+      owners: ruleOwners(this.encounter().combatants),
     }),
   );
   protected readonly shown = computed(() =>

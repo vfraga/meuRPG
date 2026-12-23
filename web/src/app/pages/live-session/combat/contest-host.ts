@@ -48,7 +48,7 @@ export interface ContestHostDeps {
   readonly target?: () => TargetFlow;
 }
 
-/** The creature the player tapped on the map goes first in the sheet's list, where the sheet starts its choice (C7-04). */
+/** The creature the player tapped on the map goes first in the sheet's list (C7-04). */
 function tappedFirst(option: ContestAttackOption, id: string): ContestAttackOption {
   const tapped = option.targets.filter((t) => t.combatantId === id);
   return { ...option, targets: [...tapped, ...option.targets.filter((t) => t.combatantId !== id)] };
@@ -197,11 +197,13 @@ export class ContestHost {
         campaignId: this.deps.campaignId(),
         encounterId,
         initiatorId,
+        master: this.deps.isMaster(),
         purpose:
           option.kind === ContestAttackOptionKind.SHOVE
             ? ContestPurpose.SHOVE
             : ContestPurpose.GRAPPLE,
         attack: target ? tappedFirst(option, target) : option,
+        ...(target ? { target } : {}),
         diceMode: this.deps.diceMode(),
         preference: this.deps.preference(),
         state: this.deps.state(),

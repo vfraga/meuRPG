@@ -95,7 +95,7 @@ func (s *Service) useFeatureWindowTx(ctx context.Context, c *combatTx, m authz.M
 	}
 	call, err := readUseFeatureCall(&playv1.UseFeatureRequest{
 		CampaignId: m.CampaignID, EncounterId: in.encID, CombatantId: reactor.ID, ActionKey: windowTriggerOf(w).Key,
-		TargetIds: msg.GetCreatureIds(), IdempotencyKey: in.key,
+		TargetIds: msg.GetCreatureIds(), IdempotencyKey: in.key, ConfirmedRules: msg.GetConfirmedRules(),
 	})
 	if err != nil {
 		return nil, err
@@ -129,7 +129,7 @@ func (f *featureFlow) answerWindow(ctx context.Context) error {
 
 // steps are the checks and the writes of the use, in order: the window's own go after the feature is found and at the end.
 func (f *featureFlow) steps() []func(context.Context) error {
-	steps := []func(context.Context) error{f.locate, f.findFeature, f.gate, f.mayUse, f.aim, f.pick, f.begin, f.spend, f.apply, f.remember}
+	steps := []func(context.Context) error{f.locate, f.findFeature, f.gate, f.mayUse, f.aim, f.pick, f.askRules, f.begin, f.spend, f.apply, f.remember}
 	if f.win == nil {
 		return steps
 	}

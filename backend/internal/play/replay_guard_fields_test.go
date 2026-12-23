@@ -14,6 +14,7 @@ import (
 var replayRestoredBy = map[string]string{
 	"tx":            "not changed by a replay: nothing assigns it after openTx, and the savepoint is the guard's own sp",
 	"q":             "not changed by a replay: nothing assigns it, and it holds no state of its own",
+	"by":            "not changed by a replay: the viewer of who makes the change, which nothing assigns after write",
 	"hints":         "marked by guardReplay and rewound by undo (hints.rewind): a replay only appends to it and sets its flags",
 	"characterID":   "a replay assigns a new pointer and never writes through it: the copy and writeAmbient put the old one back",
 	"meta":          "applyMetamagic assigns a new castMeta (combat_cast.go) and nothing writes into the old one",
@@ -46,6 +47,7 @@ var replayRestoredBy = map[string]string{
 	"enc":           "a struct value: a replay assigns a whole new Encounter and never writes through its pointers or into SunlightSquares",
 	"now":           "a time.Time value: nothing writes through its location",
 	"rules":         "a struct value: a replay never writes into Reminders",
+	"warn":          "writeAmbient gives the replayed action a new empty collector, which every replay writes through, and puts the old one back",
 }
 
 // A field of combatTx that a shallow copy does not give back whole must say how a refused replay restores it.

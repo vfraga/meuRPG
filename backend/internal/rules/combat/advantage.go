@@ -571,14 +571,15 @@ func attackerEffectSources(s AttackScene) []Source {
 	return out
 }
 
-// rangedSources are the disadvantages of a ranged attack: beyond the normal range, and
+// rangedSources are the disadvantages of a ranged attack: beyond the normal range (past the
+// long range too, for a shot the master confirmed), and
 // with a hostile creature within 5 ft of the attacker (SRD 5.1, "Ranged Attacks").
 func rangedSources(s AttackScene) []Source {
 	var out []Source
 	if !s.Ranged {
 		return out
 	}
-	if !s.NoLongRangeDisadvantage && s.DistanceKnown && s.ReachFt > 0 && s.DistanceFt > s.ReachFt && (s.LongRangeFt == 0 || s.DistanceFt <= s.LongRangeFt) {
+	if !s.NoLongRangeDisadvantage && s.DistanceKnown && s.ReachFt > 0 && s.DistanceFt > s.ReachFt {
 		out = append(out, Source{Kind: SourceLongRange, Effect: ModeDisadvantage})
 	}
 	if s.HostileNearAttacker {

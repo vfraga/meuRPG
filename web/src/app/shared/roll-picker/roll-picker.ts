@@ -75,6 +75,8 @@ export class RollPicker {
   /** "Digitar o resultado" is the outlined button beside the filled one, never the underlined link (the attack sheet). */
   readonly typeOutlined = input(false);
   readonly busy = input(false);
+  /** The id of a line the roll buttons are described by (the master's warning), or `''`. */
+  readonly describedBy = input('');
   /** The buttons stick to the bottom of the sheet that scrolls (the attack sheet). */
   readonly sticky = input(false);
   /** With `sticky`, the typed error still stands under the field instead of in the sticky

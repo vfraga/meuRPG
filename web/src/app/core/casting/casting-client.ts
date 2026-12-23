@@ -12,6 +12,8 @@ import {
   type AbandonCastResponse,
 } from '../../../gen/meurpg/play/v1/casting_pb';
 import { CONNECT_TRANSPORT } from '../connect/transport';
+import type { MasterRule } from '../../../gen/meurpg/play/v1/rule_warning_pb';
+import { confirmedBody } from '../combat/combat-client-wire';
 
 /** How the dice of a cast come: the app rolls them, or the sum of the physical dice (without the modifier). */
 export type CastDice = { readonly inApp: true } | { readonly typedSum: number };
@@ -34,10 +36,14 @@ export interface OutsideCastRequest {
   readonly targetIds: readonly string[];
   /** The targets the player marks as beyond the spell's reach, where no map says how far they are (#1475). */
   readonly beyondIds?: readonly string[];
+  /** The rules the master confirmed after a warning. */
+  readonly confirmedRules?: readonly MasterRule[];
   readonly dice: CastDice | null;
   readonly summon?: CastSummon;
   /** Aprimorar Habilidade only: the ability it is cast for ("str" to "cha"). */
   readonly abilityKey?: string;
+  /** Cegueira/Surdez only: `condition:blinded` or `condition:deafened`. */
+  readonly conditionKey?: string;
   /** The trait, feat or feature whose granted spell effect casts the spell; empty for a spell of the classes. */
   readonly grantedBy?: string;
 }
@@ -73,8 +79,10 @@ export class CastingClient {
       targetIds: [...req.targetIds],
       ...(req.beyondIds?.length ? { beyondReachIds: [...req.beyondIds] } : {}),
       idempotencyKey,
+      ...confirmedBody(req.confirmedRules),
       ...(req.dice ? { roll: diceOf(req.dice) } : {}),
       ...(req.abilityKey ? { abilityKey: req.abilityKey } : {}),
+      ...(req.conditionKey ? { conditionKey: req.conditionKey } : {}),
       ...(req.grantedBy ? { grantedBy: req.grantedBy } : {}),
       ...(req.summon
         ? {

@@ -57,6 +57,9 @@ let nextId = 0;
                 @if (c.clock) {
                   <p class="fx__row"><mat-icon aria-hidden="true">schedule</mat-icon><span>{{ c.clock }}</span></p>
                 }
+                @if (c.breakFree) {
+                  <p class="fx__row"><mat-icon aria-hidden="true">lock_open</mat-icon><span>{{ c.breakFree }}</span></p>
+                }
                 @if (c.save) {
                   <p class="fx__row"><mat-icon aria-hidden="true">casino</mat-icon><span>{{ c.save }}</span></p>
                 }

@@ -62,18 +62,25 @@ export function coverMark(cover: CoverDegree): 'half' | 'three' | null {
       : null;
 }
 
-/** What a target list does with a target: list it, list it disabled with the
+/** What a target list does with a target: list it (for the master, `warned`: pickable, with the reason), list it disabled with the
  * reason (total cover the master marked, on a target the player sees), or leave
  * it out (total cover from the map: a wall on the line, which the list never
  * explains, so as not to say what stands behind it). */
 export type CoverListing =
   | { readonly kind: 'listed'; readonly text: string; readonly mark: 'half' | 'three' | null }
   | { readonly kind: 'blocked'; readonly text: string }
+  | { readonly kind: 'warned'; readonly text: string }
   | { readonly kind: 'left-out' };
 
 export function listing(
-  t: Pick<TargetInReach, 'cover' | 'coverSource' | 'untargetable'>,
+  t: Pick<TargetInReach, 'cover' | 'coverSource' | 'untargetable'> &
+    Partial<Pick<TargetInReach, 'notSeen'>>,
+  master = false,
 ): CoverListing {
+  // The master may aim past total cover and is warned; a creature the acted-for character does not see is not that.
+  if (t.untargetable && master && !t.notSeen) {
+    return { kind: 'warned', text: coverText(CoverDegree.TOTAL, t.coverSource) };
+  }
   if (t.untargetable) {
     return t.coverSource === CoverSource.MARK
       ? {

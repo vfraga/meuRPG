@@ -82,6 +82,7 @@ func favorPaths() []favorPath {
 			must(w.master.play.AdjustCharacterVitals(w.t.Context(), rq(&playv1.AdjustCharacterVitalsRequest{
 				CampaignId: w.campaign, CharacterId: w.pens.GetId(), IdempotencyKey: newKey(), ExpectedRevision: w.master.revisionOf(w, w.pens.GetId()), HitPointsCurrent: proto.Int32(5),
 			}))) // the fixture left her down
+			w.besidePens()
 			w.toTurnOf(w.pens.GetId())
 			started := must(w.master.contests.StartContest(w.t.Context(), rq(&playv1.StartContestRequest{
 				CampaignId: w.campaign, EncounterId: w.encounter.GetId(), IdempotencyKey: newKey(), Roll: appRoll(),

@@ -37,7 +37,7 @@ func (s *Service) FireReadied(
 	}
 	var made actionEvent
 	res, err := s.write(ctx, combatWrite{m: m, key: key, hash: idem.Hash(req.Msg), kind: eventReadiedFired, encounterID: encID}, func(c *combatTx) (any, error) {
-		ev, err := s.fireReadiedTx(ctx, c, id)
+		ev, err := s.fireReadiedTx(ctx, c, id, req.Msg.GetConfirmedRules())
 		made = ev
 		return ev, err
 	})
@@ -53,7 +53,7 @@ func (s *Service) FireReadied(
 
 // fireReadiedTx checks the row and its readier and opens the window. Its event writes no line (Opened): the line is the
 // answer's.
-func (s *Service) fireReadiedTx(ctx context.Context, c *combatTx, id string) (actionEvent, error) {
+func (s *Service) fireReadiedTx(ctx context.Context, c *combatTx, id string, confirmed []playv1.MasterRule) (actionEvent, error) {
 	if err := notEnded(c.enc); err != nil {
 		return actionEvent{}, err
 	}
@@ -78,7 +78,12 @@ func (s *Service) fireReadiedTx(ctx context.Context, c *combatTx, id string) (ac
 	if err := s.mayFire(ctx, c, who, row.ID); err != nil {
 		return actionEvent{}, err
 	}
-	ws, err := s.openWindows(ctx, c, newGroup(), nil, []windowSpec{{kind: reaction.Readied, reactor: &who, trigger: readiedTriggerOf(row)}})
+	if err := c.settleRules(ctx, who.ID, confirmed); err != nil {
+		return actionEvent{}, err
+	}
+	trigger := readiedTriggerOf(row)
+	trigger.Passed = c.warn.Past()
+	ws, err := s.openWindows(ctx, c, newGroup(), nil, []windowSpec{{kind: reaction.Readied, reactor: &who, trigger: trigger}})
 	if err != nil {
 		return actionEvent{}, err
 	}
@@ -92,7 +97,7 @@ func (s *Service) fireReadiedTx(ctx context.Context, c *combatTx, id string) (ac
 }
 
 // mayFire refuses a readier that cannot use its reaction now: out of the fight, down, surprised, acting on its own turn,
-// incapacitated, with its reaction spent, or already asked.
+// incapacitated, or already asked; and a player's character with its reaction spent, where an NPC's is noted for the warning.
 func (s *Service) mayFire(ctx context.Context, c *combatTx, who playdb.Combatant, rowID string) error {
 	if who.Defeated {
 		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_COMBATANT_DOWN, "the readier is out of the fight")
@@ -109,8 +114,9 @@ func (s *Service) mayFire(ctx context.Context, c *combatTx, who playdb.Combatant
 	if who.EffectNoReaction || slices.ContainsFunc(who.Conditions, func(k string) bool { return slices.Contains(incapacitating, k) }) {
 		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_CANNOT_ACT, "the readier cannot react now")
 	}
-	if who.ReactionUsed {
-		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_REACTION_USED, "the readier's reaction is used")
+	// An NPC's release is the master's to make past it (#1260); a player's answer is theirs.
+	if err := c.takeSpent(who.Kind == kindNPC, who, "the readier's reaction is used"); err != nil {
+		return err
 	}
 	open, err := openWindowsOf(ctx, c)
 	if err != nil {

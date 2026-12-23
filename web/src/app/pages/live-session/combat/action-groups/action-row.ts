@@ -92,7 +92,7 @@ let nextId = 0;
         <span class="row__rider" lang="en">{{ rider() }}</span>
       }
       @if (off() && reason() && !masterWait()) {
-        <span class="row__why" [id]="whyId"><mat-icon aria-hidden="true">block</mat-icon>{{ reason() }}</span>
+        <span class="row__why" [class.row__why--warn]="warned()" [id]="whyId"><mat-icon aria-hidden="true">{{ warned() ? 'gavel' : 'block' }}</mat-icon>{{ reason() }}</span>
       }
     </div>
     @if (helpName()) {
@@ -107,9 +107,9 @@ let nextId = 0;
         type="button"
         class="row__btn"
         [style.display]="choosing() ? 'none' : null"
-        [class.row__btn--off]="off()"
-        [class.mr-button--off]="off()"
-        [disabled]="(off() && !overridable()) || busy()"
+        [class.row__btn--off]="dashed()"
+        [class.mr-button--off]="dashed()"
+        [disabled]="(dashed() && !overridable()) || busy()"
         disabledInteractive
         [attr.aria-label]="buttonLabel()"
         [attr.aria-describedby]="describedBy()"
@@ -142,7 +142,7 @@ let nextId = 0;
   `,
   styleUrl: './action-row.scss',
   host: {
-    '[class.row--off]': 'off()',
+    '[class.row--off]': 'dashed()',
     '[class.row--help]': '!!helpName()',
     '[class.row--choose]': 'choosing()',
     '[class.row--settings]': '!!settings()',
@@ -184,6 +184,8 @@ export class ActionRow {
   readonly off = input(false);
   /** The row is off for the economy of the turn alone and the master may press it anyway (`ActionOption.master_may_override`): it stays dashed, with its reason, and its button works. */
   readonly overridable = input(false);
+  /** The master's: what turns the row off is a rule the server warns about. The button stays on, the reason has the gavel. */
+  readonly warned = input(false);
   readonly reason = input('');
   readonly busy = input(false);
   /** The player is choosing this action's target on the map (C7-05): the pill takes the button's place. */
@@ -205,6 +207,8 @@ export class ActionRow {
   /** The "?": open the spell's details. */
   readonly help = output<void>();
 
+  /** Drawn off: not a row the master may go past with a warning. */
+  protected readonly dashed = computed(() => this.off() && !this.warned());
   protected readonly whyId = `row-why-${nextId++}`;
   /** The wait is the master's: the turn card says it once, and the row points to it instead of repeating it. */
   protected readonly masterWait = computed(() => this.off() && isMasterWait(this.reason()));
@@ -227,7 +231,7 @@ export class ActionRow {
 
   /** A disabled option keeps its focus stop but does nothing. */
   protected pressed(): void {
-    if ((!this.off() || this.overridable()) && !this.busy()) {
+    if ((!this.dashed() || this.overridable()) && !this.busy()) {
       this.press.emit();
     }
   }

@@ -88,6 +88,7 @@ erDiagram
         uuid grappled_id PK,FK
         uuid encounter_id FK
         uuid grappler_id FK
+        int4 taken_ft
     }
     combat_hide_attempts {
         uuid id PK
@@ -367,8 +368,9 @@ No other player does (RN-10).
 
 - **`combat_contests`**: a grapple, shove or escape.
   `kind` is `contest` (both roll) or `escape_dc` (against a fixed `escape_dc`: the master's, or the stat block's of a rider); `purpose` is `grapple`, `shove` or `escape`; `status` is `awaiting_defender`, `awaiting_outcome`, `resolved` or `closed`; `initiator_roll` and `defender_roll` are JSON; `winner` is `initiator`, `defender` or `tie`; `shove_outcome` is `prone`, `push` or `stays`; `round` is the combat round.
-- **`combat_holds`**: who holds whom, one row per grappled creature (`grappled_id` is the primary key), with the `grappler_id` and `escape_dc`.
+- **`combat_holds`**: who holds whom, one row per grappled creature (`grappled_id` is the primary key), with the `grappler_id`, `escape_dc` and `taken_ft`.
   A won contest, a master's grapple by DC and a creature's grapple rider write it; `escape_dc` is the DC of the latter two, `NULL` for a contest.
+  `taken_ft` is how far apart the two were when the master confirmed from past the reach the contested grapple, or the attack whose hit gave the hold, else 0: past the reach the hold ends only when they are farther apart than that.
 - **`combat_hide_attempts`**: a Stealth attempt: `hider_id`, `status` (`pending`, `applied`, `refused`), the `roll` (JSON), `refusal` text of 1 to 120 characters, `round`.
 - **`combat_hiding`**: per `(hider_id, observer_id)`, whether the observer `noticed` the hider, the Stealth `total` and the observer's `passive` Perception.
   The master's.
@@ -383,3 +385,4 @@ No other player does (RN-10).
 - Players read their own combatant's turn state, the log lines allowed to them, the pending damage and reactions addressed to them, and the public combat order; they never read `xp_value`, `attack_armor_class`, an NPC's HP numbers, `escape_dc`, `noticed`, `passive` or another player's roll.
 - Death saves follow the table rule `death_saves` (`visible_to_all` or `owner_and_master`), on the combatant, the log, the stream, the highlights and the summary.
 - The master reads everything in this page.
+- The rules a master's call went past (`rules_passed`, with the combatant that broke them) are in the payload of the action's session event, and in a `READIED` window's `trigger`; the master and that combatant's player read them ([the master's warning](../architecture/play/combat.md#the-masters-warning)).

@@ -22,6 +22,8 @@ import {
 } from '../../../core/casting/casting-testing';
 import { CastOutSheet, type CastOutData } from './cast-out-sheet';
 import { nextTurn } from '../../../../test-settle';
+import { answerWarnings, warningError } from '../../../shared/rule-warning/rule-warning-testing';
+import { MasterRule } from '../../../../gen/meurpg/play/v1/rule_warning_pb';
 
 const plain = (s: string | null | undefined) => (s ?? '').replace(/\s+/g, ' ').trim();
 
@@ -132,6 +134,72 @@ describe('CastOutSheet (MR-048)', () => {
     );
     expect(brisa?.classList.contains('row--off')).toBe(true);
     expect(plain(brisa?.textContent)).toContain('Fora do alcance do toque');
+  });
+
+  describe('the target cards for the master', () => {
+    const card = (el: HTMLElement, name: string) =>
+      Array.from(el.querySelectorAll('label.row')).find((r) => r.textContent?.includes(name))!;
+    const described = (el: HTMLElement, n: Element) =>
+      el.querySelector(`[id="${n.getAttribute('aria-describedby')}"]`);
+    const gavels = (el: HTMLElement) =>
+      Array.from(el.querySelectorAll('mat-icon')).filter((i) => plain(i.textContent) === 'gavel');
+
+    it('keeps a target out of reach pickable, with the gavel, its reason and the sentence', async () => {
+      const { el, click } = await setup(withSpells(cure), { master: true });
+      await click('label.row', 'Curar Ferimentos');
+      const input = card(el, 'Brisa').querySelector('input')!;
+      expect(input.disabled).toBe(false);
+      expect(plain(described(el, input)?.textContent)).toBe(
+        'gavelFora do alcance do toque (1,5 m).',
+      );
+      const group = input.closest('[role="radiogroup"]')!;
+      expect(plain(described(el, group)?.textContent)).toContain('Fora da regra:');
+    });
+
+    it('draws no gavel and no sentence while every target is in reach', async () => {
+      const reachable = castingSpell('spell:cure-wounds', 'Curar Ferimentos', 1, {
+        effect: CastingEffectKind.HEAL,
+        maxTargets: 1,
+        rangeKind: 'touch',
+        reach: [create(CastingReachSchema, { characterId: 'brisa', inRange: true })],
+      });
+      const { el, click } = await setup(withSpells(reachable), { master: true });
+      await click('label.row', 'Curar Ferimentos');
+      expect(card(el, 'Brisa').querySelector('input')!.disabled).toBe(false);
+      expect(gavels(el)).toEqual([]);
+      expect(plain(el.textContent)).not.toContain('Fora da regra');
+    });
+
+    it("leaves a player's target off, with no gavel and no sentence", async () => {
+      const { el, click } = await setup(withSpells(cure));
+      await click('label.row', 'Curar Ferimentos');
+      expect(card(el, 'Brisa').querySelector('input')!.disabled).toBe(true);
+      expect(plain(card(el, 'Brisa').textContent)).toContain('blockFora do alcance do toque');
+      expect(gavels(el)).toEqual([]);
+      expect(plain(el.textContent)).not.toContain('Fora da regra');
+    });
+  });
+
+  it('says the count past the slot at the foot, over the buttons, once', async () => {
+    const longer = castingSpell('spell:longstrider', 'Passos Longos', 1, {
+      maxTargets: 1,
+      targetsPerLevel: 1,
+      rangeKind: 'touch',
+      reach: ['brisa', 'toren'].map((characterId) =>
+        create(CastingReachSchema, { characterId, inRange: true }),
+      ),
+    });
+    const { el, click } = await setup(withSpells(longer), { master: true });
+    await click('label.row', 'Passos Longos');
+    await click('label.row', '1º nível');
+    await click('label.row', 'Brisa');
+    await click('label.row', 'Toren');
+    const lines = [...el.querySelectorAll('app-over-limit')];
+    expect(lines).toHaveLength(1);
+    expect(lines[0].closest('[foot]')).not.toBeNull();
+    expect(plain(lines[0].textContent)).toContain('Alvos demais para este espaço: no máximo 1');
+    const group = el.querySelector('app-choice-cards [role="group"]')!;
+    expect(group.getAttribute('aria-describedby')).toContain(lines[0].id);
   });
 
   it('casts with the slot and the target under one key, and shows what it did', async () => {
@@ -665,5 +733,83 @@ describe('CastOutSheet (MR-048)', () => {
     expect(plain(el.querySelector('.frame__title')?.textContent)).toBe('Conjurar: como NPC');
     await click('label.row', 'Lich');
     expect(plain(el.querySelector('.frame__title')?.textContent)).toBe('Conjurar: Lich');
+  });
+
+  it('asks the master first: "Cancelar" keeps the picks, a yes sends the listed rules', async () => {
+    const { el, api, click } = await setup(withSpells(cure), { master: true });
+    const warned = warningError([MasterRule.SPELL_RANGE]);
+    const cast = vi.spyOn(api, 'cast').mockRejectedValueOnce(warned).mockRejectedValueOnce(warned);
+    api.cast_ = outsideCast({ spellNamePt: 'Curar Ferimentos', status: OutsideCastStatus.ENDED });
+    const dialog = answerWarnings(false, true);
+    await click('label.row', 'Curar Ferimentos');
+    await click('label.row', '1º nível');
+    await click('label.row', 'Toren');
+
+    await click('.roll-picker, button', 'Conjurar e rolar no app');
+    expect(dialog.opened[0].subtitle).toBe('Ilaria · Curar Ferimentos');
+    expect(cast).toHaveBeenCalledTimes(1);
+    expect(el.querySelector('.mr-notice--danger')).toBeNull();
+
+    await click('.roll-picker, button', 'Conjurar e rolar no app');
+    expect(cast.mock.lastCall?.[0].confirmedRules).toEqual([MasterRule.SPELL_RANGE]);
+    expect(cast.mock.lastCall?.[0].targetIds).toEqual(['toren']);
+  });
+
+  it('asks Cego or Surdo for Cegueira/Surdez and casts with it', async () => {
+    const blind = castingSpell('spell:blindness-deafness', 'Cegueira/Surdez', 2, {
+      maxTargets: 1,
+    });
+    const { el, api, click } = await setup(withSpells(blind));
+    api.cast_ = outsideCast({ spellNamePt: 'Cegueira/Surdez', status: OutsideCastStatus.ENDED });
+    await click('label.row', 'Cegueira/Surdez');
+    await click('label.row', '2º nível');
+    await click('label.row', 'Toren');
+    expect(plain(el.querySelector('.missing')?.textContent)).toContain('Escolha Cego ou Surdo.');
+    await click('label.row', 'Surdo');
+    await click('button', 'Conjurar Cegueira/Surdez');
+    expect(api.casts[0].req).toMatchObject({ conditionKey: 'condition:deafened' });
+  });
+
+  it('sends no condition for a spell that does not ask for one', async () => {
+    const { api, click } = await setup(withSpells(cure));
+    api.cast_ = outsideCast({ spellNamePt: 'Curar Ferimentos', status: OutsideCastStatus.ENDED });
+    await click('label.row', 'Curar Ferimentos');
+    await click('label.row', '1º nível');
+    await click('label.row', 'Toren');
+    await click('.roll-picker, button', 'Conjurar e rolar no app');
+    expect(api.casts[0].req.conditionKey).toBeUndefined();
+  });
+
+  const trace = castingSpell('spell:pass-without-trace', 'Passos sem Rastro', 2, {
+    maxTargets: 0,
+    rangeKind: 'self',
+    effect: CastingEffectKind.NARRATED,
+  });
+
+  it('asks at least one and at most 10 creatures of a spell with no count, the caster picked by hand', async () => {
+    const { el, api, click } = await setup(withSpells(trace));
+    api.cast_ = outsideCast({ spellNamePt: 'Passos sem Rastro', status: OutsideCastStatus.ENDED });
+    await click('label.row', 'Passos sem Rastro');
+    await click('label.row', '2º nível');
+    expect(plain(el.textContent)).toContain('Quem recebe (até 10 criaturas)');
+    expect(el.querySelectorAll('input[type="checkbox"]:checked')).toHaveLength(0);
+    expect(plain(el.querySelector('.missing')?.textContent)).toContain(
+      'Escolha em quem a magia age.',
+    );
+    await click('label.row', 'Ilaria');
+    await click('button', 'Conjurar Passos sem Rastro');
+    expect(api.casts[0].req).toMatchObject({ targetIds: ['ilaria'] });
+  });
+
+  it('still asks no target of an area with no count', async () => {
+    const fog = castingSpell('spell:fog-cloud', 'Névoa', 1, {
+      maxTargets: 0,
+      effect: CastingEffectKind.NARRATED,
+    });
+    const { el, click } = await setup(withSpells(fog));
+    await click('label.row', 'Névoa');
+    await click('label.row', '1º nível');
+    expect(el.querySelectorAll('input[type="checkbox"]')).toHaveLength(0);
+    expect(el.querySelector('.missing')).toBeNull();
   });
 });

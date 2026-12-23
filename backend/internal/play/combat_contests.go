@@ -16,6 +16,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rulewarn"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
@@ -50,26 +51,27 @@ func mustBeRunning(c *combatTx) error {
 	return nil
 }
 
-// spendAttack spends one attack of the Attack action for a grapple or a shove: the action
-// when it is the first, the next attack of the Attack action when Extra Attack leaves one
-// (SRD 5.1, "Grappling": the special attack replaces one of them). A player is held to
-// it; the master has the last word on an NPC and runs its attacks as he wants, as
-// RollAttack does.
-func spendAttack(ctx context.Context, c *combatTx, who playdb.Combatant, sheet link.Sheet, master bool) error {
+// attackRefusal is why the turn has no attack of the Attack action left for a grapple or a shove, nil when it has one: it
+// is the action when it is the first, the next attack of the Attack action when Extra Attack leaves one (SRD 5.1,
+// "Grappling": the special attack replaces one of them).
+func attackRefusal(who playdb.Combatant, sheet link.Sheet) error {
 	perAction := max(sheet.AttacksPerAction, 1)
 	last, hasLast := lastAttack(sheet, who)
 	castCantrip := hasLast && last.Spell // the action went to a cantrip: no Attack action attacks left
-	turn := combat.TurnState{ActionUsed: who.ActionUsed, AttacksMade: int(who.AttacksMade)}
-	if !master && (castCantrip || combat.AttacksLeft(perAction, turn) == 0) {
-		if !castCantrip && who.AttacksMade > 0 && perAction > 1 {
-			return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_ATTACKS_USED, "the Attack action made all its attacks")
-		}
-		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_ACTION_USED, "the action of this turn is used")
+	turn := turnOfAttacks(who, sheet.AttacksReplaced)
+	switch {
+	case !castCantrip && combat.AttacksLeft(perAction, turn) > 0:
+		return nil
+	case !castCantrip && who.AttacksMade > 0 && perAction > 1:
+		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_ATTACKS_USED, "the Attack action made all its attacks")
 	}
-	if err := c.q.SetCombatantEconomy(ctx, playdb.SetCombatantEconomyParams{
-		ID: who.ID, ActionUsed: true, BonusActionUsed: who.BonusActionUsed, ReactionUsed: who.ReactionUsed, Dashed: who.Dashed,
-	}); err != nil {
-		return fmt.Errorf("spend the action: %w", err)
+	return errActionUsed()
+}
+
+// spendAttack spends the attack that attackRefusal asked about.
+func spendAttack(ctx context.Context, c *combatTx, who playdb.Combatant) error {
+	if err := spendAction(ctx, c, who); err != nil {
+		return err
 	}
 	if err := c.q.SetCombatantAttacksMade(ctx, playdb.SetCombatantAttacksMadeParams{ID: who.ID, AttacksMade: who.AttacksMade + 1}); err != nil {
 		return fmt.Errorf("count the attack: %w", err)
@@ -85,12 +87,8 @@ func spendAttack(ctx context.Context, c *combatTx, who playdb.Combatant, sheet l
 	return nil
 }
 
-// spendAction spends the action of a combatant that tries to escape; a player with the
-// action spent is refused.
-func spendAction(ctx context.Context, c *combatTx, who playdb.Combatant, master bool) error {
-	if who.ActionUsed && !master {
-		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_ACTION_USED, "the action of this turn is used")
-	}
+// spendAction marks the action of a combatant used; the caller asked whether it was free.
+func spendAction(ctx context.Context, c *combatTx, who playdb.Combatant) error {
 	if err := c.q.SetCombatantEconomy(ctx, playdb.SetCombatantEconomyParams{
 		ID: who.ID, ActionUsed: true, BonusActionUsed: who.BonusActionUsed, ReactionUsed: who.ReactionUsed, Dashed: who.Dashed,
 	}); err != nil {
@@ -99,14 +97,14 @@ func spendAction(ctx context.Context, c *combatTx, who playdb.Combatant, master 
 	return nil
 }
 
-// applyGrapple makes the target Grappled by the grappler, and keeps who holds it and the
-// escape DC of a grapple that came from an attack.
-func applyGrapple(ctx context.Context, c *combatTx, grappler, target playdb.Combatant, escapeDC *int32) error {
+// applyGrapple makes the target Grappled by the grappler and keeps who holds it; UpsertHold says when taken_ft is not 0.
+func applyGrapple(ctx context.Context, c *combatTx, grappler, target playdb.Combatant, escapeDC *int32, madeBy string) error {
 	if err := setConditionsOf(ctx, c, target, withCondition(target.Conditions, condGrappled)); err != nil {
 		return err
 	}
+	ft, _ := distanceFt(grappler, target)
 	if err := c.q.UpsertHold(ctx, playdb.UpsertHoldParams{
-		GrappledID: target.ID, EncounterID: c.enc.ID, GrapplerID: grappler.ID, EscapeDc: escapeDC, CreatedAt: c.now,
+		GrappledID: target.ID, EncounterID: c.enc.ID, GrapplerID: grappler.ID, EscapeDc: escapeDC, CreatedAt: c.now, MadeBy: madeBy, ReachRule: int32(playv1.MasterRule_MASTER_RULE_REACH), Feet: ft,
 	}); err != nil {
 		return fmt.Errorf("keep the hold: %w", err)
 	}
@@ -149,7 +147,7 @@ func settleContest(ctx context.Context, c *combatTx, row playdb.CombatContest, w
 		if immune, err := c.immuneToCondition(ctx, defender, "condition:grappled"); err != nil || immune {
 			return contestResolved, contestLineGrappleFailed, err
 		}
-		return contestResolved, contestLineGrappled, applyGrapple(ctx, c, initiator, defender, row.EscapeDc)
+		return contestResolved, contestLineGrappled, applyGrapple(ctx, c, initiator, defender, row.EscapeDc, row.ID)
 	case purposeEscape:
 		if !won {
 			return contestResolved, contestLineEscapeFailed, nil
@@ -348,19 +346,30 @@ func (s *Service) resolveEscape(ctx context.Context, r *contestRun) error {
 	return nil
 }
 
-// spendContestAttack pays for a grapple or a shove: one attack of the Attack action, or the
-// bonus action and a use when a table maneuver starts the grapple.
-func (s *Service) spendContestAttack(ctx context.Context, r *contestRun, sheet link.Sheet) error {
-	if r.st.maneuverKey == "" {
-		return spendAttack(ctx, r.c, r.initiator, sheet, r.v.master)
+// checkContestCost asks, before anything is rolled or spent, whether the turn still has what the contest costs: the action
+// of an escape, the attack of a grapple or a shove, or the bonus action and a use of the maneuver that starts a grapple.
+// A player is refused and the master is warned (#1260).
+func (s *Service) checkContestCost(ctx context.Context, r *contestRun) error {
+	switch {
+	case r.st.purpose == playv1.ContestPurpose_CONTEST_PURPOSE_ESCAPE:
+		if r.initiator.ActionUsed {
+			return r.c.takeEconomy(r.v, r.initiator.ID, errActionUsed())
+		}
+		return nil
+	case r.st.byAttack:
+		return nil // the attack was rolled already: nothing is spent
 	}
-	// A table maneuver after a melee hit: the bonus action and a use, not an attack.
-	man, err := s.useGrappleManeuver(ctx, r.c, r.st.m.CampaignID, r.initiator, sheet, r.st.maneuverKey, r.v.master)
+	sheet, err := s.sheetOf(ctx, r.c.tx, r.st.m.CampaignID, r.initiator)
 	if err != nil {
 		return err
 	}
-	r.man, r.usedMan = man, true
-	return nil
+	if r.st.maneuverKey == "" {
+		return r.c.takeEconomy(r.v, r.initiator.ID, attackRefusal(r.initiator, sheet))
+	}
+	// A table maneuver after a melee hit: the bonus action and a use, not an attack.
+	r.man, err = s.checkGrappleManeuver(ctx, r.c, r.st.m.CampaignID, r.initiator, sheet, r.st.maneuverKey, r.v)
+	r.usedMan = err == nil
+	return err
 }
 
 // noteContestAttack records that a grapple or a shove is an attack on the target: it keeps
@@ -415,20 +424,20 @@ func (s *Service) resolveAttackContest(ctx context.Context, r *contestRun) error
 	return mayAttack(r.initiator, false)
 }
 
-// spendContest spends what the contest costs the initiator, once nothing holds the roll: the
-// action of an escape, the attack of a grapple or a shove (or the maneuver that starts it).
+// spendContest spends what checkContestCost asked about, once nothing holds the roll.
 func (s *Service) spendContest(ctx context.Context, r *contestRun) error {
-	if r.st.purpose == playv1.ContestPurpose_CONTEST_PURPOSE_ESCAPE {
-		return spendAction(ctx, r.c, r.initiator, r.v.master)
-	}
-	if r.st.byAttack {
+	var err error
+	switch {
+	case r.st.purpose == playv1.ContestPurpose_CONTEST_PURPOSE_ESCAPE:
+		return spendAction(ctx, r.c, r.initiator)
+	case r.st.byAttack:
 		return nil // the attack was rolled already: nothing is spent
+	case r.usedMan:
+		err = s.spendGrappleManeuver(ctx, r.c, r.initiator, r.man)
+	default:
+		err = spendAttack(ctx, r.c, r.initiator)
 	}
-	sheet, err := s.sheetOf(ctx, r.c.tx, r.st.m.CampaignID, r.initiator)
 	if err != nil {
-		return err
-	}
-	if err := s.spendContestAttack(ctx, r, sheet); err != nil {
 		return err
 	}
 	return s.noteContestAttack(ctx, r)
@@ -450,7 +459,7 @@ func (s *Service) gateContestInitiator(ctx context.Context, r *contestRun) (prep
 	if p, err = s.favorOnCheck(ctx, r.c, p, r.initiatorFavor()); err != nil {
 		return preparedCheck{}, gateResult{}, err
 	}
-	gate, err := s.gateCheck(ctx, r.c, p, checkHold{kind: heldContest, key: r.st.key, req: keptAs(r.st.req), m: r.st.m, who: r.initiator, in: r.st.in})
+	gate, err := s.gateCheck(ctx, r.c, p, checkHold{kind: heldContest, key: r.st.key, req: keptAs(r.c.warn.Keep(r.st.req)), m: r.st.m, who: r.initiator, in: r.st.in})
 	return p, gate, err
 }
 
@@ -577,6 +586,12 @@ func (s *Service) startContestTx(ctx context.Context, c *combatTx, st contestSta
 		return actionEvent{}, err
 	}
 	r.row.DefenderID = r.defender.ID
+	if err := s.checkContestCost(ctx, r); err != nil {
+		return actionEvent{}, err
+	}
+	if err := c.settleRules(ctx, r.initiator.ID, st.req.GetConfirmedRules()); err != nil {
+		return actionEvent{}, err
+	}
 	// A Cutting Words can take a die off the initiator's roll: the roll waits for the windows, with
 	// nothing spent (combat_cutting_checks.go).
 	if held, ok, err := s.holdContestRoll(ctx, r); err != nil || ok {
@@ -610,6 +625,9 @@ func (s *Service) StartContest(
 	ctx context.Context,
 	req *connect.Request[playv1.StartContestRequest],
 ) (*connect.Response[playv1.StartContestResponse], error) {
+	if err := refuseConfirmed(ctx, req.Msg); err != nil {
+		return nil, err
+	}
 	// The member first, so a stranger or a pending member gets not_found (from authz) before any id is parsed.
 	m, err := heldMember(ctx, req.Msg.GetCampaignId()) // a held roll's answer runs this again as the roller
 	if err != nil {
@@ -628,7 +646,7 @@ func (s *Service) startContest(ctx context.Context, m authz.Membership, msg *pla
 		made actionEvent
 		held *playv1.HeldRollOffer
 	)
-	res, err := s.write(ctx, combatWrite{m: st.m, key: st.key, hash: idem.Hash(msg), kind: eventContestStarted, encounterID: st.encID}, func(c *combatTx) (any, error) {
+	res, err := s.write(ctx, combatWrite{m: st.m, key: st.key, hash: idem.Hash(msg), kind: eventContestStarted, encounterID: st.encID, sameHeld: retryOfHeld(msg)}, func(c *combatTx) (any, error) {
 		made, held = actionEvent{}, nil
 		var err error
 		if made, err = s.startContestTx(ctx, c, st, &held); err != nil {
@@ -674,28 +692,18 @@ func (s *Service) beyondReachFt(ctx context.Context, tx pgx.Tx, campaignID strin
 	return reach.Past(ft, dist), err
 }
 
-// mustBeInReach checks, for a player, that the target is a size the combatant may grapple or shove and within its reach
-// (SRD 5.1, "Grappling"). The master has the last word, and judges the reach without a map.
+// mustBeInReach checks that the target is a size the combatant may grapple or shove and then within its reach (SRD 5.1,
+// "Grappling"), for every initiator: a player is refused and the master is warned (#1209, #1252).
 func (s *Service) mustBeInReach(ctx context.Context, c *combatTx, v combatViewer, who, target playdb.Combatant) error {
-	if v.master {
-		return nil
-	}
 	if !combat.CanGrappleOrShove(who.Size, target.Size) {
-		return errContest(playv1.ContestBlockedReason_CONTEST_BLOCKED_REASON_TARGET_TOO_BIG, "the target is more than one size larger")
+		big := rulewarn.Break{Rule: playv1.MasterRule_MASTER_RULE_GRAPPLE_SIZE, Breaker: who.ID, Target: target.ID}
+		if err := c.warn.Take(v.mayGoPast(), big, errContest(playv1.ContestBlockedReason_CONTEST_BLOCKED_REASON_TARGET_TOO_BIG, "the target is more than one size larger")); err != nil {
+			return err
+		}
 	}
-	if isTheatre(c.enc) {
-		return nil
-	}
-	if !placed(who) || !placed(target) {
-		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_NOT_PLACED, "the combatants must be on the map")
-	}
-	dist, _ := distanceFt(who, target)
-	missing, err := s.beyondReachFt(ctx, c.tx, c.session.CampaignID, who, dist)
-	if err != nil || missing == 0 {
-		return err
-	}
-	return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH, "the target is beyond your reach",
-		func(b *playv1.EncounterBlocked) { b.MissingFt = missing })
+	return c.takeReach(v.mayGoPast(), who, target, "the target is beyond your reach", func(dist int32) (int32, error) {
+		return s.beyondReachFt(ctx, c.tx, c.session.CampaignID, who, dist)
+	})
 }
 
 // contestAnswer is a RespondContest request read and checked: everything the transaction
@@ -1455,7 +1463,7 @@ func (s *Service) playerDown(ctx context.Context, c *combatTx, pair ...playdb.Co
 }
 
 // holdEnds says whether a hold no longer holds: it is broken, a player's character is down,
-// or the grappled creature is out of the grappler's reach.
+// or the grappled creature is out of the grappler's reach and farther than it was taken.
 func (s *Service) holdEnds(ctx context.Context, c *combatTx, by map[string]playdb.Combatant, h playdb.CombatHold) (bool, error) {
 	if holdBroken(by, h) {
 		return true, nil
@@ -1470,7 +1478,7 @@ func (s *Service) holdEnds(ctx context.Context, c *combatTx, by map[string]playd
 	}
 	dist, _ := distanceFt(grappler, grappled)
 	missing, err := s.beyondReachFt(ctx, c.tx, c.session.CampaignID, grappler, dist)
-	return missing > 0, err
+	return missing > 0 && dist > h.TakenFt, err
 }
 
 // pruneHolds ends the grapples that no longer hold, after any change of a combat (SRD 5.1,

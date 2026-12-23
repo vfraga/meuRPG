@@ -39,7 +39,7 @@
         </span>
       </label>
       }
-      <div class="list" role="radiogroup" aria-label="Alvo">
+      <div class="list" role="radiogroup" aria-label="Alvo" aria-describedby="contest-outside">
         @for (t of rows(); track t.id) {
           <label class="card" [class.card--on]="targetId() === t.id" [class.card--off]="t.blocked">
             <input
@@ -48,6 +48,7 @@
               name="contest-target"
               [value]="t.id"
               [disabled]="!!t.blocked"
+              [attr.aria-describedby]="'contest-warn-' + t.id"
               [checked]="targetId() === t.id"
               (change)="pick(t.id)"
             />
@@ -57,12 +58,14 @@
               @if (t.blocked) {
                 <span class="card__why"><mat-icon aria-hidden="true">lock</mat-icon>{{ t.blocked }}</span>
               }
+              <app-row-reason [id]="'contest-warn-' + t.id" [warn]="t.warn" />
             </span>
           </label>
         } @empty {
           <p class="note-line">Não há ninguém ao alcance.</p>
         }
       </div>
+      <app-outside-rule-note id="contest-outside" [rows]="rows()" />
       @if (maneuvers().length) {
         <div class="list" role="radiogroup" aria-label="Golpe">
           <label class="card" [class.card--on]="maneuverKey() === ''">
@@ -73,12 +76,14 @@
             </span>
           </label>
           @for (o of maneuvers(); track o.key) {
-            <label class="card" [class.card--on]="maneuverKey() === o.key" [class.card--off]="!o.enabled">
+            @let warned = maneuverWarned(o);
+            <label class="card" [class.card--on]="maneuverKey() === o.key" [class.card--off]="!o.enabled && !warned">
               <input
                 type="radio"
                 class="mr-check-input"
                 name="contest-maneuver"
-                [disabled]="!o.enabled"
+                [disabled]="!o.enabled && !warned"
+                [attr.aria-describedby]="warned ? 'contest-maneuver-' + o.key : null"
                 [checked]="maneuverKey() === o.key"
                 (change)="pickManeuver(o.key)"
               />
@@ -86,6 +91,8 @@
                 <span class="card__name">{{ o.namePt }}</span>
                 @if (o.enabled) {
                   <span class="card__sub">{{ maneuverWhy(o) }}</span>
+                } @else if (warned) {
+                  <app-row-reason [id]="'contest-maneuver-' + o.key" [warn]="maneuverWhy(o)" />
                 } @else {
                   <span class="card__why"><mat-icon aria-hidden="true">lock</mat-icon>{{ maneuverWhy(o) }}</span>
                 }

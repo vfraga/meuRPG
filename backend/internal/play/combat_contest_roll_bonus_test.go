@@ -30,7 +30,7 @@ type contestRolls struct{ player, master *playv1.CheckRoll }
 func markedContest(t *testing.T, side string, hide bool, mod *tableMod) contestRolls {
 	t.Helper()
 	a := newMarkCasters(t, mod)
-	c := a.arena(t, arenaPlan{toren: 10, brisa: 11, pens: 20})
+	c := a.arena(t, arenaPlan{toren: 10, brisa: 11, pens: 20, at: map[string][2]int32{"Brisa": {5, 3}}})
 	target := map[string]string{"initiator": "Toren", "defender": "Brisa"}[side]
 	a.mustCast(t, a.ana, c.e, "Pensantus", tableMark, slotOfLevel(1), a.at(t, target), noCastRoll)
 	if hide {
@@ -230,7 +230,7 @@ func TestTheAnswerOptionsOfAContestCountTheCheckBonus(t *testing.T) {
 	t.Parallel()
 	options := func(mod *tableMod, hide bool, reader func(*armed) *user) []*playv1.ContestSkillOption {
 		a := newMarkCasters(t, mod)
-		c := a.arena(t, arenaPlan{toren: 10, brisa: 11, pens: 20})
+		c := a.arena(t, arenaPlan{toren: 10, brisa: 11, pens: 20, at: map[string][2]int32{"Brisa": {5, 3}}})
 		a.mustCast(t, a.ana, c.e, "Pensantus", tableMark, slotOfLevel(1), a.at(t, "Brisa"), noCastRoll)
 		if hide {
 			hideEffect(t, a, c.refresh(t), "Brisa")

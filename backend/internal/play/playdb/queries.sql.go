@@ -3296,6 +3296,26 @@ func (q *Queries) GetNPCSpellUse(ctx context.Context, characterID string) ([]byt
 	return slots_used, err
 }
 
+const getOfferRulesEvent = `-- name: GetOfferRulesEvent :one
+SELECT payload FROM session_events
+WHERE encounter_id = $1 AND kind = 'opportunity_offered'
+  AND payload->>'offer_id' = $2::TEXT
+  AND payload->'rules_passed' IS NOT NULL
+`
+
+type GetOfferRulesEventParams struct {
+	EncounterID *string
+	OfferID     string
+}
+
+// The event of an offer by hand that went past a rule (`rules_passed`), for the attack that answers it.
+func (q *Queries) GetOfferRulesEvent(ctx context.Context, arg GetOfferRulesEventParams) ([]byte, error) {
+	row := q.db.QueryRow(ctx, getOfferRulesEvent, arg.EncounterID, arg.OfferID)
+	var payload []byte
+	err := row.Scan(&payload)
+	return payload, err
+}
+
 const getOnScreen = `-- name: GetOnScreen :one
 SELECT current_map_id, shown_image_id FROM game_sessions
 WHERE campaign_id = $1 AND ended_at IS NULL

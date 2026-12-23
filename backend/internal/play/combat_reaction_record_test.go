@@ -411,7 +411,7 @@ func TestAJointTurnPartnerReadsReactionUsedNotTheRecord(t *testing.T) {
 	t.Run("an NPC out of the group", func(t *testing.T) {
 		t.Parallel()
 		a, e := jointCasters(t)
-		if _, err := a.attackAs(t, a.master, e, "Capitão Goblin", sword, "Toren", d20(15), true); err != nil {
+		if _, err := a.attackAs(t, a.master, e, "Capitão Goblin", sword, "Toren", confirmingAttack(d20(15), []playv1.MasterRule{ruleReach}), true); err != nil {
 			t.Fatalf("RollAttack(the Capitão as a reaction) error = %v", err)
 		}
 		a.wantViewRecord(t, a.master, "Capitão Goblin", playv1.ReactionKind_REACTION_KIND_OPPORTUNITY, a.get(t, a.master).GetRound())

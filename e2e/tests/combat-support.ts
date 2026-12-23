@@ -117,6 +117,17 @@ export async function beginAttackCombatRPC(
   return combatRPC(master, 'BeginCombat', { campaignId: table.campaignId, encounterId: enc.id });
 }
 
+/**
+ * The master answers yes to the warning about an action already used this turn (a second attack of the same turn). The
+ * title says one rule, and the text says which: any other rule fails here.
+ */
+export async function confirmActionUsed(master: Page): Promise<void> {
+  const warning = master.getByRole('alertdialog', { name: 'Isso quebra uma regra' });
+  await expect(warning).toContainText('A ação deste turno já foi usada');
+  await warning.getByRole('button', { name: 'Fazer mesmo assim' }).click();
+  await expect(warning).toHaveCount(0);
+}
+
 export async function setGridRPC(page: Page, campaignId: string, mapId: string, columns: number): Promise<void> {
   const res = await callRPC(page, 'meurpg.maps.v1.MapService/SetMapGrid', { campaignId, mapId, columns });
   expect(res.ok(), await res.text()).toBeTruthy();

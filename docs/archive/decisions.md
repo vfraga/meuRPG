@@ -456,6 +456,7 @@ These decisions used to open and close the roadmap page.
 - **RN-28** — The isometric view and the scene art made from a map show only what the players see now. Vinicius decided 06/10/2026.
 - **RN-29** — Monsters in combat as hidden NPCs, with RN-20 unchanged. Vinicius decided 05/10/2026.
 - **RN-29** — Average hit points for monsters (question 81) accepted. Vinicius answered 05/10/2026, question 81.
+- **RN-29 (the master and the rules)** — Decided on 28/11/2026, for #1257: the master's creatures, the master's own casts and a player's character the master acts for are checked by the rules a player is checked by, and when one breaks one the master is warned with the rule and may go ahead with one confirmation; a player stays refused. It narrows signed Question 70 for the master (behind total cover a creature of the master's is a warning, not a refusal).
 - **RN-30** — Status "Proposta" (security audit of 07/10/2026, items S3 and S4): the numbers (10 campaigns per account, 100 images per day, the `CAMPAIGN_CREATORS` list) are ours; Samuel confirms or changes them. Still open. Origin: security audit 07/10/2026.
 
 ### Product: rules RN-31 to RN-44

@@ -22,6 +22,7 @@ import type { ReachAsk } from '../../../../core/combat/reach-mark';
 import { asksDamageType } from '../../../../core/combat/ready-choices';
 import { groupFeminine, groupName, isCreature } from '../../../../core/combat/creature-names';
 import { abilityMissing } from '../../../../core/effects/ability-choice';
+import { conditionMissing } from '../../../../core/effects/condition-choice';
 import { type MetamagicPicks, metamagicMissing } from '../../../../core/resources/metamagic';
 import type { Pool } from '../../../../core/resources/pools';
 import type { SculptRow } from './sculpt-picker';
@@ -69,10 +70,11 @@ export function castRowsOf(
   casterId: string,
   reachFt: number | null,
   distant = false,
+  master = false,
 ): CastTargetRow[] {
   const self = kind === 'heal' || kind === 'plain' || kind === 'attack';
   const list = (targets?.targets ?? []).filter((t) => self || t.combatantId !== casterId);
-  return castTargetRows(list, casterId, reachFt, distant);
+  return castTargetRows(list, casterId, reachFt, distant, master);
 }
 
 /** Whether the sheet asks, for each target, if it is beyond the spell's reach (#1475): a player's ranged or touch spell with no
@@ -143,6 +145,12 @@ export function concentrationEnd(
   };
 }
 
+/** Nothing is ticked yet: a choice of one (the master may go past it) asks for the target, a list for at least one. */
+function askTargets(rule: TargetRule): string {
+  const one = rule.kind === 'single' || (!!rule.cap && rule.max === 1);
+  return one ? 'Escolha o alvo.' : 'Escolha pelo menos um alvo.';
+}
+
 /** What the target step still needs, in words; `''` when it is complete. */
 export function targetsMissingText(
   rule: TargetRule,
@@ -155,7 +163,9 @@ export function targetsMissingText(
   canApp: boolean,
 ): string {
   if (rule.kind === 'darts') {
-    if (dartsPlaced(have.dealt) !== have.darts) {
+    // The master may hand out rays past the slot's number (`rule.cap`).
+    const placed = dartsPlaced(have.dealt);
+    if (rule.cap ? placed < have.darts : placed !== have.darts) {
       return dartsStatus(have.darts, have.dealt, rule.rays);
     }
     // One typed d20 stands for one attack: several rays are rolled in the app.
@@ -164,7 +174,7 @@ export function targetsMissingText(
       : '';
   }
   if ((rule.kind === 'single' || rule.kind === 'multi') && have.chosen < rule.min) {
-    return rule.kind === 'single' ? 'Escolha o alvo.' : 'Escolha pelo menos um alvo.';
+    return askTargets(rule);
   }
   if (kind === 'attack' && have.chosen > 1 && !canApp) {
     return 'Com dados físicos, escolha um alvo por vez.';
@@ -180,6 +190,8 @@ export function castMissing(i: {
   readonly slotChosen: boolean;
   readonly spellKey: string;
   readonly ability: string;
+  /** The condition picked; `null` when the cast asks for none. */
+  readonly condition?: string | null;
   /** A placed area takes no target: the server works out who is inside from the point. */
   readonly placedArea: boolean;
   /** A teleport spell on the map, cast by a player, still without the square the caster lands on. */
@@ -202,6 +214,10 @@ export function castMissing(i: {
   const ability = abilityMissing(i.spellKey, i.ability);
   if (ability) {
     return ability;
+  }
+  const condition = i.condition == null ? '' : conditionMissing(i.spellKey, i.condition);
+  if (condition) {
+    return condition;
   }
   if (i.destinationMissing) {
     return 'Escolha no mapa o espaço para onde você vai.';
@@ -267,6 +283,7 @@ export function dartsAfterChange(
   reachable: readonly string[],
   total: number,
   cast: boolean,
+  cap = total,
 ): Map<string, number> | null {
   let next: ReadonlyMap<string, number> = dealt;
   let changed = false;
@@ -274,7 +291,7 @@ export function dartsAfterChange(
     next = new Map([[reachable[0], total]]);
     changed = true;
   }
-  if (dartsPlaced(next) > total) {
+  if (dartsPlaced(next) > cap) {
     next = new Map();
     changed = true;
   }

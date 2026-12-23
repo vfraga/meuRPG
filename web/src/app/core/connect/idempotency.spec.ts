@@ -1,4 +1,22 @@
-import { ActionKey, newKey } from './idempotency';
+import { create } from '@bufbuild/protobuf';
+import { Code, ConnectError } from '@connectrpc/connect';
+
+import { EncounterSchema, HeldRollOfferSchema } from '../../../gen/meurpg/play/v1/combat_pb';
+import { HeldRollAsked } from '../held-rolls/held-roll-offer';
+import { ActionKey, answerLost, newKey } from './idempotency';
+
+describe('answerLost', () => {
+  it('is true for a call that got no answer', () => {
+    expect(answerLost(new ConnectError('gone', Code.Unavailable))).toBe(true);
+    expect(answerLost(new TypeError('Failed to fetch'))).toBe(true);
+  });
+
+  it('is false for a refusal and for a roll that waits for its question', () => {
+    expect(answerLost(new ConnectError('no', Code.FailedPrecondition))).toBe(false);
+    const asked = new HeldRollAsked(create(HeldRollOfferSchema), create(EncounterSchema));
+    expect(answerLost(asked)).toBe(false);
+  });
+});
 
 describe('ActionKey', () => {
   it('makes UUIDs', () => {

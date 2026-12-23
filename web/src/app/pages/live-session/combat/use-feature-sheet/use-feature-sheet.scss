@@ -108,3 +108,8 @@
     font-size: var(--mr-font-18);
   }
 }
+
+// A rule the app warns about: the whole line in the warning ink.
+.override--warn {
+  color: var(--mr-warning-ink);
+}

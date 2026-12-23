@@ -275,9 +275,11 @@ func (w *world) hiddenBanditHitsToren(bandit, toren *playv1.Combatant) {
 	if key == "" {
 		w.t.Fatal("the bandit has no attack to make")
 	}
+	// The bandit is far from Toren, with a wall of the cave between them: the master goes past the reach and the total cover.
 	hit := must(m.combat.RollAttack(ctx, rq(&playv1.RollAttackRequest{
 		CampaignId: w.campaign, EncounterId: w.encounter.GetId(), AttackerId: bandit.GetId(), AttackKey: key, TargetId: toren.GetId(), IdempotencyKey: newKey(),
 		D20Faces: []int32{19, 18}, AsReaction: true, // Toren is down at this point of the script: the roll takes two d20
+		ConfirmedRules: []playv1.MasterRule{playv1.MasterRule_MASTER_RULE_REACH, playv1.MasterRule_MASTER_RULE_TOTAL_COVER},
 	})))
 	if hit.GetPendingDamage().GetId() == "" {
 		w.t.Fatalf("the bandit's attack = %v, want a hit", hit.GetRoll())

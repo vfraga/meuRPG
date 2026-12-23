@@ -224,6 +224,19 @@ describe('CombatView: choosing the target on the map, on a phone', () => {
     expect(reaction.view.targeting.mode.active()).toBe(false);
   });
 
+  it('ends the master’s choice when he stops acting for the character, so it cannot be sent for another', async () => {
+    const m = await mount([PHONE_QUERY], true, true);
+    m.view.actFor.set('p');
+    m.fixture.detectChanges();
+    await settle(m.fixture);
+    m.view.openAttack('equipment:dagger');
+    expect(m.view.targeting.mode.active()).toBe(true);
+    m.view.actFor.set(null);
+    m.fixture.detectChanges();
+    await settle(m.fixture);
+    expect(m.view.targeting.mode.active()).toBe(false);
+  });
+
   it('ends the choice when the turn passes', async () => {
     const m = await mount();
     await m.press('Atacar com Adaga');

@@ -35,11 +35,12 @@ import { HeldRollController } from '../../../../core/held-rolls/held-roll-contro
 import { heldOfferOf } from '../../../../core/held-rolls/held-roll-offer';
 import { HeldVanishWatch } from '../../../../core/held-rolls/held-vanish';
 import { ResourceClient } from '../../../../core/resources/resources-client';
-import { metersText } from '../../../../core/units';
 import { FavorSpendBox } from '../../../../shared/favor-spend/favor-spend';
 import { CombatantToken } from '../../../../shared/combatant-token/combatant-token';
 import { HeldRollPrompt } from '../../../../shared/held-roll-prompt/held-roll-prompt';
 import { RollDieOffer } from '../../../../shared/roll-die-offer/roll-die-offer';
+import { MasterWarning } from '../../../../shared/rule-warning/master-warning';
+import { OutsideRuleNote, RowReason } from '../../../../shared/rule-warning/outside-rule-note';
 import { RollAnimator } from '../../../../shared/roll-overlay/roll-animator';
 import { RollPicker } from '../../../../shared/roll-picker/roll-picker';
 import { injectSheet } from '../../../../shared/sheet/sheet-host';
@@ -48,7 +49,7 @@ import { DamageParts } from '../damage-parts/damage-parts';
 import { GroupSumParts } from './group-sum-parts';
 import { watchGroupSum } from './group-sum-follow';
 import { headingSubtitle, headingTitle } from './attack-heading';
-import { MultiRoll, type RollField } from '../../../../shared/multi-roll/multi-roll';
+import { MultiRoll } from '../../../../shared/multi-roll/multi-roll';
 import { RollModePicker } from '../roll-mode/roll-mode-picker';
 import { AttackDamage } from './attack-damage';
 import { attackFavor } from './attack-favor';
@@ -61,6 +62,8 @@ import { AttackRolls } from './attack-rolls';
 import type { AttackSheetData } from './attack-sheet-types';
 import {
   attackTargetRows,
+  D20_PAIR,
+  rangeTextOf,
   heldWait,
   outcomeOf,
   signedBonus,
@@ -96,6 +99,8 @@ export type { AttackSheetData } from './attack-sheet-types';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-attack-sheet',
   imports: [
+    OutsideRuleNote,
+    RowReason,
     AttackResult,
     SpellLines,
     WeaponTags,
@@ -176,6 +181,7 @@ export class AttackSheet {
     api: this.api,
     trade: this.trade,
     animator: this.animator,
+    warning: inject(MasterWarning),
     attack: this.attack,
     name: this.name,
     modeChoice: () => this.mode.choice(),
@@ -227,13 +233,7 @@ export class AttackSheet {
       ? `Reação · ${attackDetail({ ...this.attack, rangeFt: REACTION_REACH_FT, longRangeFt: 0 })}`
       : `${this.data.useExtraAction ? 'Ação extra' : 'Ação'} · ${attackDetail(this.attack)}`;
   protected readonly cantrip = isCantrip(this.attack);
-  protected readonly rangeText = metersText(
-    this.thrown
-      ? this.attack.longRangeFt
-      : this.data.asReaction
-        ? REACTION_REACH_FT
-        : this.attack.rangeFt,
-  );
+  protected readonly rangeText = rangeTextOf(this.attack, this.thrown, !!this.data.asReaction);
   /** An opportunity attack reaches 5 ft, whatever range the weapon has when thrown. */
   protected readonly rows = computed(() =>
     withAllies(
@@ -244,15 +244,13 @@ export class AttackSheet {
         targets: this.data.targets,
         attack: this.attack,
         casterId: this.data.attackerId,
+        master: this.data.master,
       }),
       this.data.state.encounter()?.combatants ?? [],
       this.data.attackerId,
     ),
   );
-  protected readonly d20Fields: readonly RollField[] = [
-    { key: 'd20-1', label: 'Primeiro d20', min: 1, max: 20 },
-    { key: 'd20-2', label: 'Segundo d20', min: 1, max: 20 },
-  ];
+  protected readonly d20Fields = D20_PAIR;
   protected readonly stepList = computed(() => steps(this.s.stage()));
   protected readonly target = computed(() => {
     const id = this.s.targetId();

@@ -1,20 +1,23 @@
 import type { Encounter } from '../../../../../gen/meurpg/play/v1/combat_pb';
+import { arcaneShieldUp } from '../../../../core/combat/combat-effects';
 
-/** Remembers each combatant's shield between two states of the combat, to name the ones that ended. */
+/** Remembers each combatant's Escudo Arcano between two states of the combat, to name the ones that ended. */
 export class ShieldWatch {
-  private seen = new Map<string, number>();
+  private seen = new Set<string>();
   private encounterId = '';
 
-  /** The labels whose shield went from above 0 to 0 on a combatant that is still there (not one that left the combat, or another combat). */
+  /** The labels whose Escudo Arcano ended on a combatant that is still there (not one that left the combat, or another combat). */
   update(e: Encounter): string[] {
     const ended: string[] = [];
-    const seen = new Map<string, number>();
+    const seen = new Set<string>();
     for (const c of e.combatants) {
-      const before = this.seen.get(c.id) ?? 0;
-      if (e.id === this.encounterId && before > 0 && c.armorClassBonus === 0) {
+      const up = arcaneShieldUp(c);
+      if (e.id === this.encounterId && this.seen.has(c.id) && !up) {
         ended.push(c.label);
       }
-      seen.set(c.id, c.armorClassBonus);
+      if (up) {
+        seen.add(c.id);
+      }
     }
     this.seen = seen;
     this.encounterId = e.id;

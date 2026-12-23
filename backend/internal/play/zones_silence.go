@@ -50,7 +50,7 @@ func (z *zone) holds(c playdb.Combatant) bool {
 // silencedBy says the combatant is entirely inside a Silence among the zones.
 func silencedBy(zs []*zone, c playdb.Combatant) bool {
 	for _, z := range zs {
-		if z.def.silences && z.holds(c) {
+		if z.def.Silences && z.holds(c) {
 			return true
 		}
 	}

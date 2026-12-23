@@ -4,6 +4,7 @@ package heldmsg
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"google.golang.org/protobuf/proto"
@@ -11,14 +12,28 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 )
 
-// SameApartFromPins says two attack requests are the same but for what the gate pins in a held one.
-func SameApartFromPins(a, b *playv1.RollAttackRequest) bool {
-	unpin := func(r *playv1.RollAttackRequest) *playv1.RollAttackRequest {
-		c, _ := proto.Clone(r).(*playv1.RollAttackRequest)
-		c.RollMode, c.ModeReason, c.D20Faces, c.PowerAttackPin = 0, "", nil, nil
+// SameApartFromPins says the request sent is the one the hold kept but for what the gate pins in a held one, and for the
+// confirmed rules it leaves out: every one the kept request has must be among those sent.
+func SameApartFromPins(sent, kept proto.Message) bool {
+	unpin := func(m proto.Message) proto.Message {
+		c := proto.Clone(m)
+		if r, ok := c.(*playv1.RollAttackRequest); ok {
+			r.RollMode, r.ModeReason, r.D20Faces, r.PowerAttackPin = 0, "", nil, nil
+		}
+		if f := c.ProtoReflect().Descriptor().Fields().ByName("confirmed_rules"); f != nil {
+			c.ProtoReflect().Clear(f)
+		}
 		return c
 	}
-	return proto.Equal(unpin(a), unpin(b))
+	rules := func(m proto.Message) []playv1.MasterRule {
+		c, _ := m.(interface{ GetConfirmedRules() []playv1.MasterRule })
+		if c == nil {
+			return nil
+		}
+		return c.GetConfirmedRules()
+	}
+	named := rules(sent)
+	return proto.Equal(unpin(sent), unpin(kept)) && !slices.ContainsFunc(rules(kept), func(r playv1.MasterRule) bool { return !slices.Contains(named, r) })
 }
 
 // PinFaces keeps both d20 of a weapon attack rolled with advantage or disadvantage in the request, so that the answer settles this

@@ -2,6 +2,7 @@ import { Component, input, output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 
 import type { LogGroup } from '../../../../core/combat/combat-log';
+import { RulesPastLine } from '../../../../shared/rules-past/rules-past-line';
 import { PoolCardView } from './pool-card';
 
 /**
@@ -13,7 +14,7 @@ import { PoolCardView } from './pool-card';
  */
 @Component({
   selector: 'app-log-list',
-  imports: [MatIconModule, PoolCardView],
+  imports: [MatIconModule, PoolCardView, RulesPastLine],
   template: `
     <div class="log" role="log" tabindex="0" [attr.aria-label]="'Registro do combate'">
       @for (g of groups(); track g.round) {
@@ -51,6 +52,9 @@ import { PoolCardView } from './pool-card';
                         <li>{{ n }}</li>
                       }
                     </ul>
+                  }
+                  @if (l.past; as past) {
+                    <app-rules-past-line [past]="past" />
                   }
                 </div>
                 <!-- The card has the whole width of the line, under it, not the text's column. -->

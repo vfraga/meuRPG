@@ -46,6 +46,8 @@ type world struct {
 	// The people. pending waits for the master's approval; stranger is no member.
 	master, ana, caio, pending, stranger *person
 	campaign                             string
+	// breaker is the player of the combatant that broke the rules of an action, in a fixture that has one (masterrules_test.go).
+	breaker *person
 	// The stored spells the rules refuse (buildTableContent): the live one and the one the master retired, with their names.
 	leftOutKey, retiredLeftOutKey, retiredLeftOutName string
 	// unofferedKey is an option of a feature of a retired subclass (buildTableContent), unofferedLabel its text: no level offers it.

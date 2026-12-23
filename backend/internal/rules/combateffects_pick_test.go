@@ -89,3 +89,11 @@ func TestThePickedEffectGivesTheConditionAndItsAudience(t *testing.T) {
 		t.Error("another condition changed the effect, or the catalog's was written")
 	}
 }
+
+func TestATableSpellCannotLimitARollBonusToSaveAbilities(t *testing.T) {
+	t.Parallel()
+	m := EffectModifier{Kind: ModifierRollBonus, Value: 2, AppliesTo: []string{RollAppliesSave}, SaveAbilities: []string{"dex"}}
+	if spellModifierRefusal(m, false) == nil {
+		t.Error("a table spell's save_abilities was accepted")
+	}
+}

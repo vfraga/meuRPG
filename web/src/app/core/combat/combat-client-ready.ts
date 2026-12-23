@@ -4,7 +4,8 @@ import { createClient } from '@connectrpc/connect';
 import type { Encounter, ReadiedKind } from '../../../gen/meurpg/play/v1/combat_pb';
 import { ReadyService } from '../../../gen/meurpg/play/v1/ready_pb';
 import { CONNECT_TRANSPORT } from '../connect/transport';
-import { need } from './combat-client-wire';
+import { confirmedBody, need } from './combat-client-wire';
+import type { MasterRule } from '../../../gen/meurpg/play/v1/rule_warning_pb';
 
 /** What the player picked to send with `ReadyAction` (#582). */
 export interface ReadyArgs {
@@ -18,6 +19,8 @@ export interface ReadyArgs {
   readonly actionKey: string;
   /** SPELL: the spell and the slot level (0 for a cantrip); empty and 0 otherwise. */
   readonly spellKey: string;
+  /** Cegueira/Surdez only: `condition:blinded` or `condition:deafened`. */
+  readonly conditionKey?: string;
   readonly slotLevel: number;
   /** The creature the trigger names, or empty. */
   readonly targetCombatantId: string;
@@ -39,8 +42,10 @@ export class CombatReadyCalls {
     encounterId: string,
     readiedId: string,
     key: string,
+    confirmedRules?: readonly MasterRule[],
   ): Promise<Encounter> {
     const res = await this.client.fireReadied({
+      ...confirmedBody(confirmedRules),
       campaignId,
       encounterId,
       readiedId,

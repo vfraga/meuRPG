@@ -168,22 +168,25 @@ func TestAWallInACombatWithoutAMapIsRefused(t *testing.T) {
 	}
 }
 
-func TestAPlayersWallBeyondTheRangeIsRefusedAndTheMastersIsNot(t *testing.T) {
+// A wall past the spell's range is refused for a player; the master is warned (SPELL_RANGE) and goes once it confirms.
+func TestAPlayersWallBeyondTheRangeIsRefusedAndTheMastersIsWarned(t *testing.T) {
 	t.Parallel()
 	c := wallCave(t)
 	c.wallFight(t)
 	// The map is 24 squares wide, so the encounter is widened to put a point past the 120 ft of the spell.
 	c.execSQL(t, `UPDATE encounters SET grid_columns = 48`)
-	far := func(u *user) error {
-		_, err := c.castArea(t, u, "Pensantus", wallOfFireKey, slotOfLevel(4), at(40, 7), nil, northWall(playv1.WallSide_WALL_SIDE_LEFT))
+	far := func(u *user, confirmed ...playv1.MasterRule) error {
+		_, err := c.castArea(t, u, "Pensantus", wallOfFireKey, slotOfLevel(4), at(40, 7), nil, northWall(playv1.WallSide_WALL_SIDE_LEFT),
+			func(r *playv1.CastSpellRequest) { r.ConfirmedRules = confirmed })
 		return err
 	}
 	wantBlockedBy(t, "CastSpell", far(c.ana), blockedOutOfReach)
 	if byLabel(t, c.get(t, c.master), "Pensantus").GetActionUsed() {
 		t.Error("the refused cast spent the action")
 	}
-	if err := far(c.master); err != nil {
-		t.Errorf("the master's cast was held to the range: %v", err)
+	wantOnlyRule(t, "the master's wall past the range", far(c.master), ruleSpellRange)
+	if err := far(c.master, ruleSpellRange); err != nil {
+		t.Errorf("the master's confirmed wall past the range: %v", err)
 	}
 }
 

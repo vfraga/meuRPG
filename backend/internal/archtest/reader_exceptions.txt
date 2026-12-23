@@ -6,7 +6,6 @@
 #   queue: no reason. It can only shrink: turn the place into a reader question and delete or lower the line.
 #   permanent: "# permanent: <reason>" is the reader's own function. It is still listed, so that a new place in it is noticed.
 # A line whose count no longer matches fails the test, new place or fewer: the count is part of the entry.
-internal/play/casting.go (*Service).checkCastTargets role 1
 internal/play/casting.go (*Service).guardCast role 2
 internal/play/casting.go mayCastFor role 1
 internal/play/casting.go stageMapOf scene 1
@@ -16,6 +15,7 @@ internal/play/casting_view.go (*Service).castTargetsFor role 1
 internal/play/casting_view.go (*Service).castsAbout role 1
 internal/play/casting_view.go (*Service).lensFor role 1
 internal/play/casting_view.go (castLens).idOf flag 1
+internal/play/casting_view.go (castLens).readsRulesOf flag 1 # permanent: a reader question of the casts
 internal/play/casting_view.go (castLens).sees flag 1
 internal/play/casting_view.go (castLens).view flag 4
 internal/play/casting_view.go filterVitals role 1
@@ -30,12 +30,9 @@ internal/play/combat_area.go (*Service).fogKnown mint 1
 internal/play/combat_area.go (*areaPlan).settleOrigin flag 1
 internal/play/combat_area.go previewTarget flag 1
 internal/play/combat_attack.go (*Service).attackRollOf flag 2
-internal/play/combat_attack.go (*attackFlow).checkEconomy flag 1
 internal/play/combat_attack.go (*attackFlow).checkTiming flag 1
 internal/play/combat_attack.go (*attackFlow).closeThrow flag 1
-internal/play/combat_attack.go (*attackFlow).readCover flag 1
 internal/play/combat_cast.go (*Service).castReply flag 1
-internal/play/combat_cast.go (*castFlow).checkEnabled flag 1
 internal/play/combat_cast.go (*castFlow).checkSpellAttack flag 1
 internal/play/combat_cast.go (*castFlow).findCaster flag 1
 internal/play/combat_concentration.go (*Service).rollConcentration role 1
@@ -43,20 +40,15 @@ internal/play/combat_concentration.go (*Service).writeConcentrationSave role 1
 internal/play/combat_conditions.go (*Service).conditionsWrite flag 1
 internal/play/combat_contests.go (*Service).gateContestDefender flag 1
 internal/play/combat_contests.go (*Service).gateContestInitiator flag 1
-internal/play/combat_contests.go (*Service).mustBeInReach flag 1
 internal/play/combat_contests.go (*Service).readAnswerRun flag 1
 internal/play/combat_contests.go (*Service).rollContestInitiator flag 1
 internal/play/combat_contests.go (*Service).rollDefender flag 1
-internal/play/combat_contests.go (*Service).spendContest flag 1
-internal/play/combat_contests.go (*Service).spendContestAttack flag 2
 internal/play/combat_contests.go checkContestKind role 1
 internal/play/combat_contests.go parseContestAnswer role 1
 internal/play/combat_contests.go sidesOfContest flag 1
 internal/play/combat_contests_options.go (*Service).contestRollOption flag 1
-internal/play/combat_contests_options.go (*Service).fillGrappled flag 4
+internal/play/combat_contests_options.go (*Service).fillGrappled flag 3
 internal/play/combat_contests_options.go (*Service).hideOptionOf flag 1
-internal/play/combat_contests_options.go (*Service).specialAttacks flag 2
-internal/play/combat_contests_options.go contestTargets flag 3
 internal/play/combat_contests_options.go helpTargetOf flag 1
 internal/play/combat_contests_options.go holdingOf flag 1
 internal/play/combat_contests_view.go (*contestReader).answerOptions flag 3
@@ -108,12 +100,9 @@ internal/play/combat_groupcheck.go (*Service).addGroupMembers flag 2
 internal/play/combat_groupcheck.go (*Service).buildGroupCheckView flag 2
 internal/play/combat_groupcheck.go (*Service).groupViewerOf flag 1
 internal/play/combat_groupcheck.go (*Service).groupViewerOf role 1
-internal/play/combat_help.go (*Service).giveHelp flag 1
 internal/play/combat_help.go (*Service).mustHaveHelpAction flag 1
-internal/play/combat_help.go helpTarget flag 1
 internal/play/combat_hide.go (*Service).hider flag 1
 internal/play/combat_hide.go (*Service).recordHide flag 1
-internal/play/combat_hide.go (*Service).spendHide flag 2
 internal/play/combat_hit_effects.go (*Service).hitTargetGone mint 1
 internal/play/combat_inspiration.go inspirationOfferView flag 1
 internal/play/combat_legendary.go (*Service).creatureLimits flag 2
@@ -161,7 +150,6 @@ internal/play/combat_log_rolls.go (*logEntry).dressParts flag 2
 internal/play/combat_log_rolls.go (*logEntry).removalView flag 1
 internal/play/combat_lucky.go luckyOfferView flag 1
 internal/play/combat_maneuvers.go (*Service).answerManeuverReduce flag 3
-internal/play/combat_metamagic.go (*castMeta).checkQuickened flag 1
 internal/play/combat_mount.go mountFor flag 1
 internal/play/combat_mount_calls.go (*Service).dismountSquare mint 1
 internal/play/combat_mount_calls.go (*Service).ridersOf mint 1
@@ -262,10 +250,10 @@ internal/play/combat_reactions.go (*Service).reactionTarget mint 1
 internal/play/combat_reactions.go (*Service).useShield flag 2
 internal/play/combat_resources.go (*Service).inspirationRefusal flag 1
 internal/play/combat_resources.go (*Service).layOnHandsAnswer flag 1
-internal/play/combat_resources.go (*Service).startFlow flag 1
 internal/play/combat_resources.go inspirationDieView flag 1
 internal/play/combat_resources.go layOnHandsLogView flag 2
 internal/play/combat_resources.go resourceLogView flag 2
+internal/play/combat_resources.go startRefusal flag 1
 internal/play/combat_resources.go touchReach flag 1
 internal/play/combat_reveal.go (*Service).hiddenRevealsView flag 1
 internal/play/combat_reveal.go (*Service).settleHidden flag 2
@@ -283,12 +271,9 @@ internal/play/combat_slowfall_window.go (*Service).answerSlowFall flag 4
 internal/play/combat_slowfall_window.go (*reactionFacts).slowFall flag 1
 internal/play/combat_speed.go (*Service).standingSurfaces flag 1
 internal/play/combat_speed.go surfaceUnder flag 1
-internal/play/combat_spell_targets.go spellTargetList flag 2
+internal/play/combat_spell_targets.go spellTargetList flag 1
 internal/play/combat_spells.go (*Service).CastSpell role 1
-internal/play/combat_spells.go (*Service).checkTargets flag 1
 internal/play/combat_spells.go (*Service).spellSave flag 1
-internal/play/combat_spells.go checkRays flag 1
-internal/play/combat_spells.go checkTargetCount flag 1
 internal/play/combat_spells_view.go (*Service).castProto flag 2
 internal/play/combat_spells_view.go attackRollView flag 3
 internal/play/combat_spells_view.go creatureSaveView flag 1
@@ -321,7 +306,7 @@ internal/play/combat_turn_options.go (*Service).listPendingDamage flag 1
 internal/play/combat_turn_options.go (*Service).locateTurnOptions mint 1
 internal/play/combat_turn_options.go (*Service).markUnseenTargets flag 2
 internal/play/combat_turn_options.go (*Service).weighTurnModes flag 1
-internal/play/combat_turn_options.go targetsFor flag 2
+internal/play/combat_turn_options.go targetsFor flag 1
 internal/play/combat_view.go (*Service).armorClasses role 1
 internal/play/combat_view.go (*Service).npcDetails mint 2
 internal/play/combat_view.go (*Service).npcDetails role 1
@@ -330,10 +315,12 @@ internal/play/combat_view.go (*encounterData).encounterHeader flag 1
 internal/play/combat_view.go (*encounterData).npcOnlyGroups flag 1
 internal/play/combat_view.go (*encounterData).turnFor flag 1
 internal/play/combat_view.go (*encounterData).viewOn flag 1
+internal/play/combat_view.go (combatViewer).answersForPlayer flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).deathHiddenFrom flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).extraDice flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).hiddenFrom flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).hidesSource flag 1 # permanent: a combatViewer question
+internal/play/combat_view.go (combatViewer).mayGoPast flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).mayJumpPastLimit flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).mustStandUpFirst flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).noEffectReason flag 1 # permanent: a combatViewer question
@@ -341,6 +328,7 @@ internal/play/combat_view.go (combatViewer).owns flag 1 # permanent: a combatVie
 internal/play/combat_view.go (combatViewer).readsHitPointsOf flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).readsInstantDeath flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).readsKnownWalls flag 1 # permanent: a combatViewer question
+internal/play/combat_view.go (combatViewer).readsRulesOf flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).saveDCFor flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).sees flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).seesAtAction flag 1 # permanent: a combatViewer question
@@ -454,7 +442,6 @@ internal/play/revivify.go (*Service).bringBack flag 1
 internal/play/revivify.go (*Service).deathsOf flag 1
 internal/play/revivify.go (*Service).previewSees flag 1
 internal/play/revivify.go (*Service).previewSees mint 1
-internal/play/revivify.go (*Service).revivifyCaster flag 1
 internal/play/revivify.go (*Service).revivifyTarget flag 1
 internal/play/revivify.go combatDeathOf flag 1
 internal/play/revivify.go deadInOrder flag 1

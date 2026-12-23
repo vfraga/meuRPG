@@ -22,6 +22,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
 	"github.com/PuraFome/meuRPG/backend/internal/play/rollbonus"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rulewarn"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
@@ -142,6 +143,9 @@ func (s *Service) RollAttack(
 	req *connect.Request[playv1.RollAttackRequest],
 ) (*connect.Response[playv1.RollAttackResponse], error) {
 	req.Msg.PowerAttackPin = nil // only the server pins a trade (rerunAttack, a replay), never the caller
+	if err := refuseConfirmed(ctx, req.Msg); err != nil {
+		return nil, err
+	}
 	return s.rollAttackAgain(ctx, req)
 }
 
@@ -162,7 +166,7 @@ func (s *Service) rollAttack(ctx context.Context, m authz.Membership, req *conne
 		return nil, err
 	}
 	out := &attackOut{v: viewerOf(m)}
-	res, err := s.write(ctx, combatWrite{m: m, key: call.key, hash: idem.Hash(req.Msg), kind: eventAttackRolled, encounterID: call.encounterID, sameHeld: retryOfHeldAttack(req.Msg)}, func(c *combatTx) (any, error) {
+	res, err := s.write(ctx, combatWrite{m: m, key: call.key, hash: idem.Hash(req.Msg), kind: eventAttackRolled, encounterID: call.encounterID, sameHeld: retryOfHeld(req.Msg)}, func(c *combatTx) (any, error) {
 		return newAttackFlow(s, c, m, req.Msg, call, out).run(ctx)
 	})
 	if err != nil {
@@ -234,6 +238,12 @@ func newAttackFlow(s *Service, c *combatTx, m authz.Membership, req *playv1.Roll
 func (f *attackFlow) run(ctx context.Context) (any, error) {
 	f.out.held = nil
 	if err := f.prepare(ctx); err != nil {
+		return nil, err
+	}
+	if err := f.checkHeld(ctx); err != nil {
+		return nil, err
+	}
+	if err := f.c.settleRules(ctx, f.attacker.ID, f.req.GetConfirmedRules()); err != nil {
 		return nil, err
 	}
 	if held, err := f.holdForWindow(ctx); err != nil {
@@ -311,6 +321,9 @@ func (f *attackFlow) findAttacker(ctx context.Context) error {
 	}
 	f.cs = cs
 	f.v = f.c.viewer(f.m, cs)
+	if a, ok := heldReplyOf(ctx); ok && a.maker != nil {
+		f.v.makerIsMaster = new(viewerOf(*a.maker).mayGoPast())
+	}
 	f.out.v = f.v
 	if f.attacker, err = findCombatant(cs, f.call.attackerID, f.v); err != nil {
 		return err
@@ -368,9 +381,15 @@ func (f *attackFlow) checkOffer(ctx context.Context) error {
 	if offer.ReactorID != f.attacker.ID || !offerTargets(f.cs, offer, f.target.ID) {
 		return f.onOffer(connect.NewError(connect.CodeInvalidArgument, errors.New("an opportunity attack is made by the offer's reactor on its mover or the mover's rider")))
 	}
-	if f.attacker.ReactionUsed {
+	// The master's side is warned by the economy (checkEconomy), unless the offer was confirmed for it.
+	if f.attacker.ReactionUsed && !f.v.mayGoPast() {
 		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_REACTION_USED, "the reaction is used")
 	}
+	rules, err := offerRules(ctx, f.c, offer.ID)
+	if err != nil {
+		return err
+	}
+	f.c.warn.Inherit(f.attacker.ID, rules...)
 	// One offer is one attack. The answer to the question of the held one is that attack, as its retry and its replay are (they
 	// carry its key).
 	if _, answering := heldReplyOf(ctx); answering {
@@ -461,9 +480,9 @@ func (f *attackFlow) checkAttack(context.Context) error {
 	return nil
 }
 
-// checkEconomy is RN-18, then the economy: a player has one action a turn (the Attack action's attacks, with
-// Extra Attack), or the reaction for an opportunity attack, and the reach. The master has the last word, and
-// an NPC with several attacks is his to run.
+// checkEconomy is RN-18, then the economy, and the reach: a turn has one action (the Attack action's attacks, with Extra
+// Attack or a Multiattack), or the reaction. A player is refused past it and the master is warned (#1260). A legendary
+// attack has a count of its own (checkLegendary).
 func (f *attackFlow) checkEconomy(ctx context.Context) error {
 	f.bonusKind = combat.BonusNone
 	if f.call.useExtra {
@@ -471,28 +490,12 @@ func (f *attackFlow) checkEconomy(ctx context.Context) error {
 			return err
 		}
 	}
-	if f.v.master {
-		return f.routineLeft()
-	}
-	if err := f.playerEconomy(ctx); err != nil {
-		return err
+	if f.call.legendary == "" {
+		if err := f.c.takeEconomy(f.v, f.attacker.ID, f.turnEconomy(ctx)); err != nil {
+			return err
+		}
 	}
 	return f.checkReach()
-}
-
-// routineLeft holds the master to the Multiattack of a creature he runs (SRD 5.1): once the Attack
-// action made as many attacks as the longest routine has, one more is refused. A creature with no
-// Multiattack (one attack per action), an attack that is not of the Attack action (a reaction, the extra
-// action) and a player's character the master acts for stay as they were: the master has the last word.
-func (f *attackFlow) routineLeft() error {
-	a := f.attacker
-	if a.Kind != kindNPC || f.call.asReaction || f.call.useExtra || f.attack.Spell || f.call.legendary != "" {
-		return nil
-	}
-	if f.sheet.AttacksPerAction > 1 && a.ActionUsed && int(a.AttacksMade) >= f.sheet.AttacksPerAction {
-		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_ATTACKS_USED, "the Multiattack has no attacks left this turn")
-	}
-	return nil
 }
 
 // checkLimit reads the action of a stat block the attack is and refuses it when it is spent (a Recharge
@@ -522,8 +525,9 @@ func (f *attackFlow) checkExtraAction(ctx context.Context) error {
 	return f.s.mustHaveExtraAction(ctx, f.c, f.attacker, "attack")
 }
 
-// playerEconomy is what the attack spends of a player's turn and what it says about the bonus action.
-func (f *attackFlow) playerEconomy(ctx context.Context) error {
+// turnEconomy is what the attack spends of the turn and what it says about the bonus action, or the refusal of a turn
+// that has none of it left.
+func (f *attackFlow) turnEconomy(ctx context.Context) error {
 	switch {
 	case f.call.asReaction && f.attacker.ReactionUsed && f.call.catchID == "": // the throw is the reaction already spent
 		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_REACTION_USED, "the reaction is used")
@@ -540,26 +544,44 @@ func (f *attackFlow) playerEconomy(ctx context.Context) error {
 	return nil
 }
 
-// checkReach is RN-21: the reach is a player's limit on a map. Without one (RN-25) nobody has a square and
-// the master judges the reach, so nothing is checked. An opportunity attack comes right before the mover
-// leaves the reach, so it asks no reach check (the mover has moved already).
+// checkReach is RN-21: on a map a player is refused past the attack's reach and the master is warned (REACH, or
+// SPELL_RANGE for a spell's line, #1252). A creature with no square is refused to a player alone. The master answering the
+// die of a request a player made is asked and refused nothing about the reach: the player's request passed it when it was
+// made, and the same holds for any rule checked here later.
 func (f *attackFlow) checkReach() error {
-	if isTheatre(f.c.enc) {
+	missing, refusal := f.reachRefusal()
+	master := f.v.mayGoPast()
+	if f.v.answersForPlayer() || (master && missing == 0) {
 		return nil
 	}
+	rule := playv1.MasterRule_MASTER_RULE_REACH
+	if f.attack.Spell {
+		rule = playv1.MasterRule_MASTER_RULE_SPELL_RANGE
+	}
+	return f.c.warn.Take(master, rulewarn.Break{Rule: rule, Breaker: f.attacker.ID, Target: f.target.ID, MissingFt: missing}, refusal)
+}
+
+// reachRefusal is what a player gets for the attack's reach, and how far it is missed (0 when the distance is not what
+// refuses). Without a map (RN-25) nobody has a square and the master judges the reach, so nothing is checked. An
+// opportunity attack comes right before the mover leaves the reach, so it asks no distance (the mover has moved already).
+func (f *attackFlow) reachRefusal() (int32, error) {
+	if isTheatre(f.c.enc) {
+		return 0, nil
+	}
 	if !placed(f.attacker) || !placed(f.target) {
-		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_NOT_PLACED, "the attacker and the target must be on the map")
+		return 0, errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_NOT_PLACED, "the attacker and the target must be on the map")
 	}
 	dist, _ := distanceFt(f.attacker, f.target)
 	if limit := reach.Attack(f.attack, f.call.opportunity()); f.call.offerID == "" && dist > limit {
-		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH, "the target is beyond the attack's range",
+		return dist - limit, errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH, "the target is beyond the attack's range",
 			func(b *playv1.EncounterBlocked) { b.MissingFt = dist - limit })
 	}
-	return nil
+	return 0, nil
 }
 
 // readCover is D4: the cover the target has against this attacker. Total cover (a wall on the line, or the
-// master's mark) makes it untargetable for a player; the master has the last word. An opportunity attack
+// master's mark) makes it untargetable for a player; the master's attack is noted (TOTAL_COVER, #1259), measured on
+// the real cover, and the master answering the die of a player's request is asked nothing. An opportunity attack
 // comes right before the mover leaves the reach: the cover is measured with it on the square it left the
 // reach at, not where it stands now (a door it walked through is not between the two).
 func (f *attackFlow) readCover(ctx context.Context) error {
@@ -589,10 +611,42 @@ func (f *attackFlow) readCover(ctx context.Context) error {
 		cp = cp.ignoring(ignoresCover(f.sheet.Traits, shape, shape.rangedAt(dist, placedBoth && !isTheatre(f.c.enc))))
 	}
 	f.cp = cp
-	if cp.shown.total() && !f.v.master {
-		return errCoverTotal()
+	return f.checkTotalCover()
+}
+
+// checkTotalCover asks readCover's rule of the cover it left in f.cp.
+func (f *attackFlow) checkTotalCover() error {
+	cover := f.cp.shown
+	if f.v.mayGoPast() { // the master is measured by what stands there, whoever answers the die
+		cover = f.cp.real
 	}
+	if !cover.total() || f.v.answersForPlayer() {
+		return nil
+	}
+	covered := rulewarn.Break{Rule: playv1.MasterRule_MASTER_RULE_TOTAL_COVER, Breaker: f.attacker.ID, Target: f.target.ID}
+	if err := f.c.warn.Take(f.v.mayGoPast(), covered, errCoverTotal()); err != nil {
+		return err
+	}
+	f.c.warn.NoteCover(f.cp.restricted, f.cp.seenBy)
 	return nil
+}
+
+// checkHeld refuses, before the master's warning asks anything, what would refuse the roll all the same: a question of the
+// attacker that is open and, for the master, an Inspiration the roll cannot take. It makes the roll's spec.
+func (f *attackFlow) checkHeld(ctx context.Context) error {
+	f.spec = rollSpec{
+		Kind: heldWeaponAttack, Key: f.call.key, Window: f.c.replay != nil, Roller: attackRoller(f.m, f.attacker, f.c.enc.Round),
+		Lucky:  f.sheet.Traits.Lucky, // a halfling: a d20 of 1 may be rolled again (combat_lucky.go)
+		Floor:  floors.For(f.sheet.Traits, rules.RollAppliesAttack, false),
+		MayAsk: true,
+	}
+	if err := f.s.heldBlocked(ctx, combatGate(f.c), f.spec); err != nil {
+		return err
+	}
+	if _, answering := heldReplyOf(ctx); answering || f.c.replay != nil || !f.v.mayGoPast() {
+		return nil
+	}
+	return f.checkFavor(ctx)
 }
 
 // holdForWindow is what comes before a roll can be held or rolled. A Cutting Words can change the roll: it
@@ -601,15 +655,6 @@ func (f *attackFlow) readCover(ctx context.Context) error {
 // is answered, and the answer does not open the windows again (they were answered before the d20 was kept,
 // combat_inspiration.go). It says the roll is held by a window.
 func (f *attackFlow) holdForWindow(ctx context.Context) (bool, error) {
-	f.spec = rollSpec{
-		Kind: heldWeaponAttack, Key: f.call.key, Window: f.c.replay != nil, Roller: attackRoller(f.m, f.attacker, f.c.enc.Round),
-		Lucky:  f.sheet.Traits.Lucky, // a halfling: a d20 of 1 may be rolled again (combat_lucky.go)
-		Floor:  floors.For(f.sheet.Traits, rules.RollAppliesAttack, false),
-		MayAsk: true,
-	}
-	if err := f.s.heldBlocked(ctx, combatGate(f.c), f.spec); err != nil {
-		return false, err
-	}
 	if _, answering := heldReplyOf(ctx); answering {
 		return false, nil
 	}

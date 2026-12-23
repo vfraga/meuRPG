@@ -229,6 +229,13 @@ export { passTurnsTo, passTurnsToAndWait } from './combat-support';
 export async function hitAndApply(master: Page, campaignId: string, attackerLabel: string, targetLabel: string, amount: number): Promise<void> {
   const enc = await getEncounterRPC(master, campaignId);
   const id = (label: string) => enc.combatants.find((c) => c.label === label)!.id;
+  // The attacker first steps to a free square beside the target, within its melee reach.
+  const target = enc.combatants.find((c) => c.label === targetLabel)!;
+  const taken = new Set(enc.combatants.map((c) => `${c.col ?? 0},${c.row ?? 0}`));
+  const [col, row] = [[-1, 0], [0, -1], [1, 0], [0, 1]]
+    .map(([dc, dr]) => [(target.col ?? 0) + dc, (target.row ?? 0) + dr])
+    .find(([c, r]) => floorAt(c, r) && !taken.has(`${c},${r}`))!;
+  await combatRPC(master, 'MoveCombatant', { campaignId, encounterId: enc.id, combatantId: id(attackerLabel), col, row, forced: true });
   const hit = await callRPC(master, 'meurpg.play.v1.CombatService/RollAttack', {
     campaignId,
     encounterId: enc.id,

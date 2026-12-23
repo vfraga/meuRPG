@@ -12,6 +12,8 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/spellreason"
+	"github.com/PuraFome/meuRPG/backend/internal/play/statblock"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
@@ -91,6 +93,9 @@ func (s *Service) fillTurnLists(ctx context.Context, m authz.Membership, res *pl
 		return err
 	}
 	listAttackTargets(res, d, v, who, terrain, modes)
+	if err := s.listCreatureActionTargets(ctx, m, res, d, v, who, terrain); err != nil {
+		return err
+	}
 	if err := s.listSpellTargets(ctx, m, res, d, v, sight, who, terrain, modes, reads.distant); err != nil {
 		return err
 	}
@@ -111,6 +116,29 @@ func (s *Service) fillTurnLists(ctx context.Context, m authz.Membership, res *pl
 		return s.dbError(ctx, "work out the contests of the turn", err)
 	}
 	return s.markUnseenTargets(ctx, m, res, d, v, sight, who)
+}
+
+// listCreatureActionTargets lists, for the master, who each action of an NPC's stat block that has a distance can pick.
+// An action only the turn's economy turns off is listed too: the master is warned and may go ahead.
+func (s *Service) listCreatureActionTargets(ctx context.Context, m authz.Membership, res *playv1.GetTurnOptionsResponse, d *encounterData, v combatViewer, who playdb.Combatant, terrain grid.Terrain) error {
+	if !v.mayGoPast() || who.Kind != kindNPC {
+		return nil
+	}
+	key, err := s.monsterKeyIn(ctx, nil, m.CampaignID, who)
+	if err != nil || key == "" {
+		return err
+	}
+	content, err := s.roster.RulesContent(ctx, nil, m.CampaignID)
+	if err != nil {
+		return err
+	}
+	if plan, ok := content.MonsterPlan(key); ok {
+		res.CreatureActionTargets = statblock.ActionTargets(plan, func(a rules.ActionPlan) bool { return checkActionLimit(a, who) == nil },
+			func(rangeFt int32) []*playv1.TargetInReach {
+				return targetsFor(terrain, d.cs, who, v, rangeFt, targetScope{theatre: isTheatre(d.enc)})
+			})
+	}
+	return nil
 }
 
 // markUnseenTargets marks, for the master reading the turn of a player's character, the targets
@@ -196,7 +224,7 @@ func (s *Service) workOutOptions(ctx context.Context, m authz.Membership, d *enc
 		disableAll(opts, code)
 		s.explainEffectReason(d, who, v, opts, code, s.namesFor(ctx, m.CampaignID))
 	} else {
-		explainSpellReasons(opts)
+		spellreason.Explain(opts)
 	}
 	return opts, code, nil
 }
@@ -260,7 +288,7 @@ func listAttackTargets(res *playv1.GetTurnOptionsResponse, d *encounterData, v c
 func (s *Service) listSpellTargets(ctx context.Context, m authz.Membership, res *playv1.GetTurnOptionsResponse, d *encounterData, v combatViewer, sight *fogSight, who playdb.Combatant, terrain grid.Terrain, modes turnModes, distant map[string]bool) error {
 	scene := spellTargetScene{terrain: terrain, who: who, cs: d.cs, v: v, theatre: isTheatre(d.enc), modes: modes, distant: distant}
 	var err error
-	if res.SpellTargets, err = s.spellTargetsFor(ctx, m.CampaignID, scene, spellsToList(res.GetOptions())); err != nil {
+	if res.SpellTargets, err = s.spellTargetsFor(ctx, m.CampaignID, scene, spellsToList(res.GetOptions(), v.mayGoPast())); err != nil {
 		return s.dbError(ctx, "work out the spell targets", err)
 	}
 	if !actsNow(d.enc, who) { // the window opens off the turn, and on it an ordinary entry of the same spell could be listed too
@@ -393,7 +421,7 @@ func targetsFor(terrain grid.Terrain, cs []playdb.Combatant, attacker playdb.Com
 		}
 		cover := coverAgainst(terrain, attacker, t, pool)
 		target := withCover(&playv1.TargetInReach{CombatantId: t.ID, Label: t.Label, State: stateOf(t)}, cover)
-		target.Untargetable = cover.total() && !v.master
+		target.Untargetable = cover.total()
 		if scope.theatre {
 			out = append(out, target)
 			continue

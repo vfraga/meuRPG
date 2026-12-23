@@ -1,15 +1,17 @@
-package play
+// Package spellreason reads the reason of a disabled spell of a turn's options: its sentence, with the spell's name in
+// it, and whether the turn's economy alone is why.
+package spellreason
 
 import (
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
 )
 
-// explainSpellReasons writes, on every disabled spell line of the turn, the sentence of its reason
+// Explain writes, on every disabled spell line of the turn, the sentence of its reason
 // with the spell's name in it. NO_SLOT, REACTION_ONLY_WHEN_HIT and REACTION_ONLY keep the short words of
 // the screen: NO_SLOT repeats on every spell row (the slot rows above the list are the one explanation), and
 // a reaction row already says that the app asks when the trigger happens. The sentence is the same for the
 // master and for a player: nothing in it is a cause a player may not read (RN-20).
-func explainSpellReasons(o *rulesv1.TurnOptions) {
+func Explain(o *rulesv1.TurnOptions) {
 	for _, sp := range o.GetSpells() {
 		if text := spellReasonSentence(sp.GetReason().GetCode(), spellNameOf(sp.GetSpell()), sp.GetEconomy()); text != "" {
 			sp.Reason.TextPt = text
@@ -56,4 +58,26 @@ func spellReasonSentence(code rulesv1.DisabledReasonCode, name string, economy r
 		return "Armadura ou escudo sem proficiência: " + name + " não pode ser conjurada."
 	}
 	return ""
+}
+
+// ByEconomy says the reason is one of the turn's economy, which the master may go past.
+func ByEconomy(code rulesv1.DisabledReasonCode) bool {
+	switch code {
+	case rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_ACTION_USED, rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_BONUS_ACTION_USED,
+		rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_BONUS_ACTION_SPELL_LIMIT:
+		return true
+	}
+	return false
+}
+
+// OnlyEconomy says the turn's economy alone turns the spell off: its reason is one of it, and there is still a slot or a
+// grant to cast it with. The reason names the economy before the slots and the grant, so those are read here.
+func OnlyEconomy(sp *rulesv1.SpellOption) bool {
+	if !ByEconomy(sp.GetReason().GetCode()) {
+		return false
+	}
+	if g := sp.GetGrant(); g != nil {
+		return g.GetAtWill() || g.GetUsesLeft() >= max(g.GetUsesCost(), 1) || len(sp.GetSlots()) > 0
+	}
+	return sp.GetSpell().GetLevel() == 0 || len(sp.GetSlots()) > 0
 }

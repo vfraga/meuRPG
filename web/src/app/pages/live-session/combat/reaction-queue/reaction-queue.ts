@@ -78,6 +78,9 @@ import { ParryOffer } from './parry-offer';
 import { ResistanceBox } from './resistance-box';
 import { ResistanceOffer } from './resistance-offer';
 import { RollPicker } from '../../../../shared/roll-picker/roll-picker';
+import { RULE_CANCELLED } from '../../../../core/combat/rule-warning';
+import { MasterWarning } from '../../../../shared/rule-warning/master-warning';
+import { answerWarned, spentSlotAnswer } from '../answer-warned';
 
 let nextId = 0;
 
@@ -111,6 +114,7 @@ let nextId = 0;
 })
 export class ReactionQueue {
   private readonly api = inject(CombatClient);
+  private readonly warning = inject(MasterWarning);
   private readonly effects = inject(EffectsClient);
   private readonly animator = inject(RollAnimator);
   private readonly injector = inject(Injector);
@@ -277,19 +281,7 @@ export class ReactionQueue {
       const answer = this.aim.answerOf(row);
       return answer ? this.answer(w, answer) : Promise.resolve();
     }
-    const chosen = this.slotOf(row);
-    if (chosen) {
-      return this.answer(w, {
-        use: true,
-        slot: { level: chosen.slot.level, pact: chosen.slot.pact, resource: chosen.slot.resource },
-      });
-    }
-    const shield = w.prompt.case === 'shield' ? w.prompt.value.slots : [];
-    const slot = [...shield].filter((s) => s.free > 0).sort((a, b) => a.level - b.level)[0];
-    return this.answer(w, {
-      use: true,
-      ...(slot ? { slot: { level: slot.level, pact: slot.pact, resource: slot.resource } } : {}),
-    });
+    return this.answer(w, spentSlotAnswer(w, this.slotOf(row)));
   }
 
   protected pass(w: ReactionWindow): Promise<void> {
@@ -303,13 +295,22 @@ export class ReactionQueue {
     this.busy.set(true);
     this.error.set('');
     try {
-      const res = await this.api.attacks.answerReaction(
-        this.campaignId(),
-        this.encounter().id,
-        w.id,
-        answer,
-        this.keys.keyFor({ window: w.id, answer }),
+      const res = await answerWarned(
+        this.warning,
+        this.api.attacks,
+        () => this.encounter(),
+        'Reação',
+        {
+          campaignId: this.campaignId(),
+          encounterId: this.encounter().id,
+          window: w,
+          answer,
+          key: this.keys.keyFor({ window: w.id, answer }),
+        },
       );
+      if (res === RULE_CANCELLED) {
+        return;
+      }
       this.state().apply(res.encounter);
       this.said.set(sayAnswer(w, answer, res.result?.result));
       this.play(() => showOfReaction(res.result));

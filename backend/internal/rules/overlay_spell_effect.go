@@ -164,10 +164,19 @@ func spellModifierRefusal(m EffectModifier, fromFeature bool) error {
 		return modifierField("value", "speed_add needs a value in feet")
 	case slices.Contains(refusedForTableSpell, m.Kind):
 		return modifierField("kind", "%s is not for a table spell", m.Kind)
+	case len(m.SaveAbilities) > 0:
+		return modifierField("save_abilities", "a table spell's roll_bonus counts on every saving throw")
 	case m.FromCaster:
 		return modifierField("from_caster", "a table spell cannot take its value from the caster")
 	case m.Choose:
 		return modifierField("choose", "a table spell cannot ask the caster to choose an ability")
+	}
+	return tableDisadvantageRefusal(m)
+}
+
+// tableDisadvantageRefusal refuses what only the SRD's own attack_disadvantage may say.
+func tableDisadvantageRefusal(m EffectModifier) error {
+	switch {
 	case m.Kind == ModifierAttackDisadvantage && m.Once:
 		return modifierField("once", "attack_disadvantage of a table spell lasts as the effect does, not for one roll")
 	case m.Kind == ModifierAttackDisadvantage && m.ExceptSource:

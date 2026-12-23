@@ -15,6 +15,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/zonedef"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
 
@@ -119,10 +120,10 @@ func (s *Service) zoneToMove(ctx context.Context, c *combatTx, m authz.Membershi
 	if err := c.viewer(m, cs).mayAct(owner); err != nil {
 		return nil, playdb.Combatant{}, err
 	}
-	if z.def.kind == zoneWall {
+	if z.def.Kind == zonedef.Wall {
 		return nil, playdb.Combatant{}, connect.NewError(connect.CodeFailedPrecondition, errors.New("a wall is not moved: end it and cast the spell again"))
 	}
-	if z.def.movement != playv1.SpellZoneMovement_SPELL_ZONE_MOVEMENT_ACTION && !c.master {
+	if z.def.Movement != playv1.SpellZoneMovement_SPELL_ZONE_MOVEMENT_ACTION && !c.master {
 		return nil, playdb.Combatant{}, connect.NewError(connect.CodeInvalidArgument, errors.New("this zone is not moved by an action"))
 	}
 	return z, owner, nil
@@ -137,9 +138,9 @@ func (s *Service) mayMoveByAction(ctx context.Context, c *combatTx, z *zone, own
 	if owner.ActionUsed {
 		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_ACTION_USED, "the action of this turn is used")
 	}
-	if dist := grid.RangeFt(z.origin(), to); dist > moveRangeFt {
+	if dist := grid.RangeFt(z.origin(), to); dist > zonedef.MoveRangeFt {
 		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH, "the area moves up to 60 feet",
-			func(b *playv1.EncounterBlocked) { b.MissingFt = clamp32(dist-moveRangeFt, 0, math.MaxInt32) })
+			func(b *playv1.EncounterBlocked) { b.MissingFt = clamp32(dist-zonedef.MoveRangeFt, 0, math.MaxInt32) })
 	}
 	if err := c.q.SetCombatantEconomy(ctx, playdb.SetCombatantEconomyParams{
 		ID: owner.ID, ActionUsed: true, BonusActionUsed: owner.BonusActionUsed, ReactionUsed: owner.ReactionUsed, Dashed: owner.Dashed,

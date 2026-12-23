@@ -1,6 +1,10 @@
 import { opensSheet } from '../../../core/combat/action-spend';
 import { afterNextRender, computed, inject, Directive } from '@angular/core';
-import { EncounterStatus, type PendingDamage } from '../../../../gen/meurpg/play/v1/combat_pb';
+import {
+  type Encounter,
+  EncounterStatus,
+  type PendingDamage,
+} from '../../../../gen/meurpg/play/v1/combat_pb';
 import { searchRoute } from '../../../core/traps/trap-search';
 import { acts } from '../../../core/combat/joint-turn';
 import { awaitsRoll, featureNote } from '../../../core/combat/combat-derived';
@@ -26,6 +30,9 @@ import { pendingCountText } from '../../../core/held-rolls/held-text';
 import { GearClient } from '../../../core/characters/gear';
 import { GearFlow } from '../../../core/combat/gear-flow';
 import { ResourceClient } from '../../../core/resources/resources-client';
+import { MasterWarning } from '../../../shared/rule-warning/master-warning';
+import { type CombatTurnCalls } from '../../../core/combat/combat-client-turn';
+import { actionName, takeWarned } from './combat-take';
 
 /** The parts the screen is composed of (`CombatSheets`, `MoveFlow`, `ContestHost`) and the calls of the turn, the
  * actions and the attacks. */
@@ -80,6 +87,7 @@ export abstract class CombatViewPartsDirective extends CombatViewActingDirective
       reveal: () => revealMap(this.host.nativeElement, this.injector, this.laptop()),
       origin: () => pressedButton(this.host.nativeElement),
       by: () => this.acting()?.label ?? '',
+      master: () => this.isMaster(),
     },
   );
   protected readonly attackSheetOpen = this.sheets.attackOpen;
@@ -243,9 +251,17 @@ export abstract class CombatViewPartsDirective extends CombatViewActingDirective
 
   /** The same for a combatant of the player's: their character, or one of their creatures. */
   protected takeActionFor(id: string, key: string): Promise<boolean> {
-    return this.calls.run(
-      async (e) => (await this.api.turn.takeAction(this.campaignId(), e.id, id, key)).encounter,
-    );
+    return this.calls.run((e) => this.take(e, [this.campaignId(), e.id, id, key]));
+  }
+
+  private readonly warning = inject(MasterWarning);
+
+  /** `TakeAction` of `args`, with the master's warning. */
+  private take(e: Encounter, args: Parameters<CombatTurnCalls['takeAction']>) {
+    const id = args[2];
+    const turn = id === this.own()?.id ? this.options() : this.creatureOptions.data().get(id);
+    const name = actionName(turn?.options, args[3]);
+    return takeWarned(this.warning, this.api.turn, e, name, args);
   }
 
   /** A standard action of one of the player's creatures: "Ajudar" and "Esconder" open the same sheets as the character's,
@@ -316,23 +332,20 @@ export abstract class CombatViewPartsDirective extends CombatViewActingDirective
       return;
     }
     if (
-      await this.calls.run(
-        async (current) =>
-          (
-            await this.api.turn.takeAction(
-              this.campaignId(),
-              current.id,
-              own.id,
-              key,
-              undefined,
-              undefined,
-              false,
-              frenzy,
-              0,
-              '',
-              option.action?.stateActive === true,
-            )
-          ).encounter,
+      await this.calls.run((current) =>
+        this.take(current, [
+          this.campaignId(),
+          current.id,
+          own.id,
+          key,
+          undefined,
+          undefined,
+          false,
+          frenzy,
+          0,
+          '',
+          option.action?.stateActive === true,
+        ]),
       )
     ) {
       this.actionNote.set(featureNote(name, option.action.resourceKey, frenzy));
@@ -374,19 +387,8 @@ export abstract class CombatViewPartsDirective extends CombatViewActingDirective
   protected takeExtra(key: string): void {
     const own = this.own();
     if (own) {
-      void this.calls.run(
-        async (e) =>
-          (
-            await this.api.turn.takeAction(
-              this.campaignId(),
-              e.id,
-              own.id,
-              key,
-              undefined,
-              undefined,
-              true,
-            )
-          ).encounter,
+      void this.calls.run((e) =>
+        this.take(e, [this.campaignId(), e.id, own.id, key, undefined, undefined, true]),
       );
     }
   }

@@ -148,7 +148,7 @@ func TestAnAuraOfEnemiesGivesTheOtherSideDisadvantage(t *testing.T) {
 		t.Errorf("the save of the Capitão inside the aura = %v, want disadvantage from the aura", sv)
 	}
 	a.h.roller.queue(15)
-	cast = a.mustCast(t, a.master, e, "Brisa", sacredFlame, nil, a.at(t, "Goblin"), noCastRoll)
+	cast = a.mustCast(t, a.master, e, "Brisa", sacredFlame, nil, a.at(t, "Goblin"), confirmingCast(noCastRoll, []playv1.MasterRule{ruleActionUsed}))
 	if sv := cast.GetCast().GetTargets()[0].GetSave(); sv.GetMode() != playv1.RollMode_ROLL_MODE_NORMAL {
 		t.Errorf("the save of the Goblin outside the aura = %v, want a normal roll", sv)
 	}

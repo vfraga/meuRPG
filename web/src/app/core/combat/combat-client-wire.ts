@@ -1,3 +1,4 @@
+import type { MasterRule } from '../../../gen/meurpg/play/v1/rule_warning_pb';
 import { type MessageInitShape, create } from '@bufbuild/protobuf';
 import {
   MonsterHitPoints,
@@ -18,6 +19,11 @@ import {
 import { wallBody } from './spell-wall';
 import { heldOfferOf } from '../held-rolls/held-roll-offer';
 
+/** `confirmed_rules` of a request: left out unless the master confirmed some after a warning. */
+export function confirmedBody(rules: readonly MasterRule[] | undefined) {
+  return rules?.length ? { confirmedRules: [...rules] } : {};
+}
+
 /** The optional fields of a cast request; each is left out unless it was set. */
 export function castExtrasBody(extras: CastExtras) {
   return {
@@ -25,6 +31,7 @@ export function castExtrasBody(extras: CastExtras) {
     // Left out unless the master chose: the table rule decides then.
     ...(extras.revealHidden === undefined ? {} : { revealHidden: extras.revealHidden }),
     ...(extras.abilityKey ? { abilityKey: extras.abilityKey } : {}),
+    ...(extras.conditionKey ? { conditionKey: extras.conditionKey } : {}),
     ...(extras.sculptedIds?.length ? { sculptedIds: [...extras.sculptedIds] } : {}),
     ...(extras.destination ? { destination: { ...extras.destination } } : {}),
     ...(extras.spellOptions?.length
@@ -32,6 +39,7 @@ export function castExtrasBody(extras: CastExtras) {
       : {}),
     ...(extras.grantedBy ? { grantedBy: extras.grantedBy } : {}),
     ...(extras.spendFavor ? { spendFavor: true } : {}),
+    ...confirmedBody(extras.confirmedRules),
   };
 }
 

@@ -199,7 +199,7 @@ func (s *Service) mustNotWaitForReadiedOffers(ctx context.Context, c *combatTx) 
 
 // pruneOffers skips the pending offers nobody can answer any more, after any
 // change: the mover is defeated, or the reactor is gone, defeated, down,
-// incapacitated or has no reaction left (spent on another offer, or on anything).
+// incapacitated or has no reaction left (spent on another offer, or on anything), unless the master confirmed the offer for that.
 // A mover is never held by an offer nobody can answer. The question of its attack goes
 // with it (pruneQuestions); an attack held for a window stays, and its replay drops it. (A mover or a reactor
 // that left the combat takes its offers with it: the foreign keys cascade.)
@@ -236,18 +236,36 @@ func (s *Service) pruneOffers(ctx context.Context, c *combatTx) error {
 }
 
 // nobodyCanAnswer says a pending offer is dead: its mover or reactor is gone or
-// defeated, the reactor has no reaction left or cannot react or sense the mover, or is down.
+// defeated, the reactor has no reaction left (and the offer was not confirmed for that) or cannot react or sense the
+// mover, or is down.
 func (s *Service) nobodyCanAnswer(ctx context.Context, c *combatTx, byID map[string]playdb.Combatant, o playdb.OpportunityOffer) (bool, error) {
 	mover, okM := byID[o.MoverID]
 	r, okR := byID[o.ReactorID]
-	if !okM || !okR || mover.Defeated || r.Defeated || r.ReactionUsed || r.EffectNoReaction || cannotReact(r) {
+	if !okM || !okR || mover.Defeated || r.Defeated || r.EffectNoReaction || cannotReact(r) {
 		return true, nil
+	}
+	if spent, err := spentFor(ctx, c, r, o); err != nil || spent {
+		return true, err
 	}
 	down, err := s.isDown(ctx, c.tx, c.session.CampaignID, r)
 	if err != nil || down || !slices.Contains(r.Conditions, "condition:blinded") {
 		return down, err
 	}
-	// A blinded reactor keeps the offer while it still senses the mover on the square it left; what the mover did after it drops none.
+	return s.losesMover(ctx, c, byID, mover, r, o)
+}
+
+// spentFor says the reactor's reaction is spent and the master did not confirm the offer for that.
+func spentFor(ctx context.Context, c *combatTx, r playdb.Combatant, o playdb.OpportunityOffer) (bool, error) {
+	if !r.ReactionUsed || o.ID == c.offered {
+		return false, nil
+	}
+	rules, err := offerRules(ctx, c, o.ID)
+	return !slices.Contains(rules, playv1.MasterRule_MASTER_RULE_REACTION_USED), err
+}
+
+// losesMover says a blinded reactor no longer senses the mover: it keeps the offer while it still does on the square the
+// mover left; what the mover did after it drops none.
+func (s *Service) losesMover(ctx context.Context, c *combatTx, byID map[string]playdb.Combatant, mover, r playdb.Combatant, o playdb.OpportunityOffer) (bool, error) {
 	if o.LeftCol != nil {
 		mover.GridCol, mover.GridRow = o.LeftCol, o.LeftRow
 	}

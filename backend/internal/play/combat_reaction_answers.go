@@ -44,11 +44,22 @@ func (s *Service) dieRoll(in rollInput, sides int) (int, dice.Result, error) {
 	return in.typed, r, nil
 }
 
-// reactorKit reads the reactor's kit and refuses a reactor that cannot react now.
-func (s *Service) reactorKit(ctx context.Context, c *combatTx, reactor playdb.Combatant) (kit, error) {
-	if reactor.ReactionUsed {
-		return kit{}, errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_REACTION_USED, "the reaction is already used")
+// askedRoll is reactionRoll and then the question of the rules (settleRules), before the die is rolled.
+func (s *Service) askedRoll(ctx context.Context, c *combatTx, req *playv1.AnswerReactionRequest, sides int, reactor playdb.Combatant) (rollInput, error) {
+	in, err := s.reactionRoll(ctx, c, req, sides, reactor)
+	if err != nil {
+		return in, err
 	}
+	return in, c.settleRules(ctx, reactor.ID, nil)
+}
+
+// reactorKit reads the reactor's kit and refuses a reactor that cannot react now. A spent reaction is asked of the
+// master (takeSpent): the caller calls settleRules after its other checks.
+func (s *Service) reactorKit(ctx context.Context, c *combatTx, reactor playdb.Combatant) (kit, error) {
+	if err := c.takeSpent(c.masterMakes(ctx), reactor, "the reaction is already used"); err != nil {
+		return kit{}, err
+	}
+	reactor.ReactionUsed = false // asked above: the kit judges the rest
 	k, ok, err := s.kitOf(ctx, c.tx, c.session.CampaignID, reactor)
 	if err != nil {
 		return kit{}, err
@@ -81,6 +92,9 @@ func (s *Service) answerUncannyDodge(ctx context.Context, c *combatTx, w playdb.
 	}
 	t := windowTriggerOf(w)
 	after := clamp32(reaction.UncannyDodge(int(t.Damage)), 0, math.MaxInt32)
+	if err := c.settleRules(ctx, reactor.ID, nil); err != nil {
+		return err
+	}
 	if err := s.spendReaction(ctx, c, reactor, reaction.UncannyDodgeKind); err != nil {
 		return err
 	}
@@ -122,7 +136,7 @@ func (s *Service) answerDeflect(ctx context.Context, c *combatTx, w playdb.React
 	if err != nil {
 		return err
 	}
-	in, err := s.reactionRoll(ctx, c, req, reaction.DeflectDie, reactor)
+	in, err := s.askedRoll(ctx, c, req, reaction.DeflectDie, reactor)
 	if err != nil {
 		return err
 	}
@@ -193,7 +207,7 @@ func (s *Service) answerCuttingWords(ctx context.Context, c *combatTx, w playdb.
 	}
 	t := windowTriggerOf(w)
 	sides := reaction.CuttingWordsDie(k.st.BardLevel)
-	in, err := s.reactionRoll(ctx, c, req, sides, reactor)
+	in, err := s.askedRoll(ctx, c, req, sides, reactor)
 	if err != nil {
 		return err
 	}
@@ -308,6 +322,9 @@ func (s *Service) answerHellishRebuke(ctx context.Context, c *combatTx, m authz.
 	}
 	level, racial, slot, err := rebukePayment(k, req)
 	if err != nil {
+		return err
+	}
+	if err := c.settleRules(ctx, reactor.ID, nil); err != nil {
 		return err
 	}
 	if err := s.spendRebuke(ctx, c, reactor, racial, slot, k.st.LegacyResource, got); err != nil {
@@ -470,6 +487,11 @@ func (s *Service) rebukeSave(ctx context.Context, c *combatTx, reactor, aggresso
 	if err != nil {
 		return sv, err
 	}
+	states, err := s.readStatesAt(ctx, c.tx, c.enc.ID, nil)
+	if err != nil {
+		return sv, err
+	}
+	save = withRollBonus(save, states, aggressor.ID, "dex")
 	sv.bonus = save.Bonus
 	in := rollInput{inApp: true}
 	if aggressor.Kind != kindPlayer {

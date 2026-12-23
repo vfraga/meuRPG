@@ -69,6 +69,8 @@ export class MultiRoll {
   /** Fields that fill the row side by side (a phone stacks them) and the buttons side by side, for fields with a hint. */
   readonly wide = input(false);
   readonly busy = input(false);
+  /** The id of a line the roll buttons are described by (the master's warning), or `''`. */
+  readonly describedBy = input('');
   readonly typing = model(false);
 
   readonly app = output<void>();

@@ -896,11 +896,11 @@ options
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].rollOption.mode = "ROLL_MODE_KIND_NORMAL"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Capitão Goblin].combatantId = "Capitão Goblin"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Capitão Goblin].distanceFt = 10
-.contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Capitão Goblin].eligible = true
+.contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Capitão Goblin].reason = "CONTEST_TARGET_REASON_OUT_OF_REACH"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Capitão Goblin].size = "CREATURE_SIZE_MEDIUM"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin].combatantId = "Goblin"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin].distanceFt = 10
-.contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin].eligible = true
+.contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin].reason = "CONTEST_TARGET_REASON_OUT_OF_REACH"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin].size = "CREATURE_SIZE_MEDIUM"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Pensantus].combatantId = "Pensantus"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Pensantus].distanceFt = 5
@@ -918,11 +918,11 @@ options
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].rollOption.mode = "ROLL_MODE_KIND_NORMAL"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Capitão Goblin].combatantId = "Capitão Goblin"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Capitão Goblin].distanceFt = 10
-.contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Capitão Goblin].eligible = true
+.contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Capitão Goblin].reason = "CONTEST_TARGET_REASON_OUT_OF_REACH"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Capitão Goblin].size = "CREATURE_SIZE_MEDIUM"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin].combatantId = "Goblin"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin].distanceFt = 10
-.contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin].eligible = true
+.contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin].reason = "CONTEST_TARGET_REASON_OUT_OF_REACH"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin].size = "CREATURE_SIZE_MEDIUM"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Pensantus].combatantId = "Pensantus"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Pensantus].distanceFt = 5
@@ -1770,6 +1770,8 @@ options as options of Pensantus to her player
 state unchanged
 == options of Pensantus in a combat without a map to the master ==
 options as options of Pensantus to the master
++ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin].eligible = true
++ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin].eligible = true
 - .attackTargets[attack:unarmed-strike].targets[Brisa].distanceFt
 - .attackTargets[attack:unarmed-strike].targets[Capitão Goblin].distanceFt
 - .attackTargets[attack:unarmed-strike].targets[Goblin].coverSource
@@ -1800,10 +1802,12 @@ options as options of Pensantus to the master
 - .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Brisa].distanceFt
 - .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Capitão Goblin].distanceFt
 - .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin].distanceFt
+- .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin].reason
 - .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Toren].distanceFt
 - .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Brisa].distanceFt
 - .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Capitão Goblin].distanceFt
 - .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin].distanceFt
+- .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin].reason
 - .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Toren].distanceFt
 - .options.mount.mounts[Capitão Goblin].combatantId
 - .options.mount.mounts[Capitão Goblin].costDft
@@ -2045,21 +2049,23 @@ options as options of Pensantus to the master
 + .attackTargets[spell:fire-bolt].targets[Goblin 2].label = "Goblin 2"
 + .attackTargets[spell:fire-bolt].targets[Goblin 2].rollMode = "ROLL_MODE_NORMAL"
 + .attackTargets[spell:fire-bolt].targets[Goblin 2].state = "COMBATANT_STATE_UNHURT"
++ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Capitão Goblin].reason = "CONTEST_TARGET_REASON_OUT_OF_REACH"
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin 1].combatantId = "Goblin 1"
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin 1].distanceFt = 10
-+ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin 1].eligible = true
++ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin 1].reason = "CONTEST_TARGET_REASON_OUT_OF_REACH"
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin 1].size = "CREATURE_SIZE_MEDIUM"
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin 2].combatantId = "Goblin 2"
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin 2].distanceFt = 10
-+ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin 2].eligible = true
++ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin 2].reason = "CONTEST_TARGET_REASON_OUT_OF_REACH"
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin 2].size = "CREATURE_SIZE_MEDIUM"
++ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Capitão Goblin].reason = "CONTEST_TARGET_REASON_OUT_OF_REACH"
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin 1].combatantId = "Goblin 1"
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin 1].distanceFt = 10
-+ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin 1].eligible = true
++ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin 1].reason = "CONTEST_TARGET_REASON_OUT_OF_REACH"
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin 1].size = "CREATURE_SIZE_MEDIUM"
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin 2].combatantId = "Goblin 2"
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin 2].distanceFt = 10
-+ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin 2].eligible = true
++ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin 2].reason = "CONTEST_TARGET_REASON_OUT_OF_REACH"
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin 2].size = "CREATURE_SIZE_MEDIUM"
 + .spellTargets[0].targets[Goblin 1].combatantId = "Goblin 1"
 + .spellTargets[0].targets[Goblin 1].cover = "COVER_DEGREE_NONE"
@@ -2141,13 +2147,15 @@ options as options of Pensantus to the master
 - .attackTargets[spell:fire-bolt].targets[Toren].sources[ADVANTAGE_SOURCE_KIND_HOSTILE_NEARBY].effect
 - .attackTargets[spell:fire-bolt].targets[Toren].sources[ADVANTAGE_SOURCE_KIND_HOSTILE_NEARBY].kind
 - .attackTargets[spell:fire-bolt].targets[Toren].sources[ADVANTAGE_SOURCE_KIND_HOSTILE_NEARBY].textPt
+- .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Capitão Goblin].eligible
 - .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin].combatantId
 - .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin].distanceFt
-- .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin].eligible
+- .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin].reason
 - .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin].size
+- .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Capitão Goblin].eligible
 - .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin].combatantId
 - .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin].distanceFt
-- .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin].eligible
+- .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin].reason
 - .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin].size
 - .options.mount.mounts[Capitão Goblin].combatantId
 - .options.mount.mounts[Capitão Goblin].costDft
@@ -2613,27 +2621,27 @@ state unchanged
 options as options of Pensantus out of turn to her player
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Brisa].combatantId = "Brisa"
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Brisa].distanceFt = 25
-+ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Brisa].eligible = true
++ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Brisa].reason = "CONTEST_TARGET_REASON_OUT_OF_REACH"
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Brisa].size = "CREATURE_SIZE_MEDIUM"
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin].combatantId = "Goblin"
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin].distanceFt = 30
-+ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin].eligible = true
++ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin].reason = "CONTEST_TARGET_REASON_OUT_OF_REACH"
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin].size = "CREATURE_SIZE_MEDIUM"
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Toren].combatantId = "Toren"
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Toren].distanceFt = 35
-+ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Toren].eligible = true
++ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Toren].reason = "CONTEST_TARGET_REASON_OUT_OF_REACH"
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Toren].size = "CREATURE_SIZE_MEDIUM"
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Brisa].combatantId = "Brisa"
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Brisa].distanceFt = 25
-+ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Brisa].eligible = true
++ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Brisa].reason = "CONTEST_TARGET_REASON_OUT_OF_REACH"
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Brisa].size = "CREATURE_SIZE_MEDIUM"
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin].combatantId = "Goblin"
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin].distanceFt = 30
-+ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin].eligible = true
++ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin].reason = "CONTEST_TARGET_REASON_OUT_OF_REACH"
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin].size = "CREATURE_SIZE_MEDIUM"
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Toren].combatantId = "Toren"
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Toren].distanceFt = 35
-+ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Toren].eligible = true
++ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Toren].reason = "CONTEST_TARGET_REASON_OUT_OF_REACH"
 + .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Toren].size = "CREATURE_SIZE_MEDIUM"
 state unchanged
 == options of Pensantus to her player ==
@@ -3158,7 +3166,7 @@ options
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Capitão Goblin].size = "CREATURE_SIZE_MEDIUM"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin].combatantId = "Goblin"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin].distanceFt = 10
-.contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin].eligible = true
+.contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin].reason = "CONTEST_TARGET_REASON_OUT_OF_REACH"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin].size = "CREATURE_SIZE_MEDIUM"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Toren].combatantId = "Toren"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Toren].distanceFt = 5
@@ -3180,7 +3188,7 @@ options
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Capitão Goblin].size = "CREATURE_SIZE_MEDIUM"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin].combatantId = "Goblin"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin].distanceFt = 10
-.contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin].eligible = true
+.contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin].reason = "CONTEST_TARGET_REASON_OUT_OF_REACH"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin].size = "CREATURE_SIZE_MEDIUM"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Toren].combatantId = "Toren"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Toren].distanceFt = 5
@@ -4258,6 +4266,10 @@ options as options of Toren on his turn to his player
 state unchanged
 == options of Toren in a combat without a map to the master ==
 options as options of Toren on his turn to the master
++ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Brisa].eligible = true
++ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Pensantus].eligible = true
++ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Brisa].eligible = true
++ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Pensantus].eligible = true
 - .attackTargets[attack:unarmed-strike].targets[Brisa].distanceFt
 - .attackTargets[attack:unarmed-strike].targets[Brisa].tooFar
 - .attackTargets[attack:unarmed-strike].targets[Goblin].distanceFt
@@ -4271,11 +4283,15 @@ options as options of Toren on his turn to the master
 - .attackTargets[equipment:battleaxe].targets[Pensantus].distanceFt
 - .attackTargets[equipment:battleaxe].targets[Pensantus].tooFar
 - .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Brisa].distanceFt
+- .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Brisa].reason
 - .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin].distanceFt
 - .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Pensantus].distanceFt
+- .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Pensantus].reason
 - .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Brisa].distanceFt
+- .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Brisa].reason
 - .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin].distanceFt
 - .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Pensantus].distanceFt
+- .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Pensantus].reason
 - .options.mount.mounts[Goblin].combatantId
 - .options.mount.mounts[Goblin].costDft
 - .options.mount.mounts[Goblin].refusal
@@ -4564,7 +4580,7 @@ options
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].rollOption.modifier = 3
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Brisa].combatantId = "Brisa"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Brisa].distanceFt = 35
-.contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Brisa].eligible = true
+.contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Brisa].reason = "CONTEST_TARGET_REASON_OUT_OF_REACH"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Brisa].size = "CREATURE_SIZE_MEDIUM"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin].combatantId = "Goblin"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin].distanceFt = 5
@@ -4572,7 +4588,7 @@ options
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Goblin].size = "CREATURE_SIZE_MEDIUM"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Pensantus].combatantId = "Pensantus"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Pensantus].distanceFt = 35
-.contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Pensantus].eligible = true
+.contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Pensantus].reason = "CONTEST_TARGET_REASON_OUT_OF_REACH"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Pensantus].size = "CREATURE_SIZE_SMALL"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].attacksLeft = 1
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].enabled = true
@@ -4583,7 +4599,7 @@ options
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].rollOption.modifier = 3
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Brisa].combatantId = "Brisa"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Brisa].distanceFt = 35
-.contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Brisa].eligible = true
+.contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Brisa].reason = "CONTEST_TARGET_REASON_OUT_OF_REACH"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Brisa].size = "CREATURE_SIZE_MEDIUM"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin].combatantId = "Goblin"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin].distanceFt = 5
@@ -4591,7 +4607,7 @@ options
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Goblin].size = "CREATURE_SIZE_MEDIUM"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Pensantus].combatantId = "Pensantus"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Pensantus].distanceFt = 35
-.contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Pensantus].eligible = true
+.contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Pensantus].reason = "CONTEST_TARGET_REASON_OUT_OF_REACH"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Pensantus].size = "CREATURE_SIZE_SMALL"
 .contestState.helpAction.economy = "ACTION_ECONOMY_ACTION"
 .contestState.helpAction.enabled = true
@@ -5196,6 +5212,8 @@ options as options of Toren on his turn to his player
 state unchanged
 == options of Toren with a damage waiting to the master ==
 options as options of Toren on his turn to the master
++ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].reason.code = "DISABLED_REASON_CODE_ACTION_USED"
++ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].reason.code = "DISABLED_REASON_CODE_ACTION_USED"
 + .contestState.helpAction.reason.code = "DISABLED_REASON_CODE_ACTION_USED"
 + .contestState.hideActions[standard:hide].reason.code = "DISABLED_REASON_CODE_ACTION_USED"
 + .options.attacks[attack:unarmed-strike].reason.code = "DISABLED_REASON_CODE_ACTION_USED"
@@ -5222,7 +5240,9 @@ options as options of Toren on his turn to the master
 + .pendingDamages[equipment:battleaxe].status = "PENDING_DAMAGE_STATUS_AWAITING_ROLL"
 + .pendingDamages[equipment:battleaxe].targetId = "Goblin"
 - .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].attacksLeft
+- .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].enabled
 - .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].attacksLeft
+- .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].enabled
 - .contestState.helpAction.enabled
 - .contestState.hideActions[standard:hide].enabled
 - .options.attacks[attack:unarmed-strike].enabled
@@ -5470,6 +5490,8 @@ options as options of Toren on his turn to the master
 + .attackTargets[attack:unarmed-strike].targets[Goblin].untargetable = true
 + .attackTargets[equipment:battleaxe].targets[Goblin].notSeen = true
 + .attackTargets[equipment:battleaxe].targets[Goblin].untargetable = true
++ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].reason.code = "DISABLED_REASON_CODE_ACTION_USED"
++ .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].reason.code = "DISABLED_REASON_CODE_ACTION_USED"
 + .contestState.helpAction.reason.code = "DISABLED_REASON_CODE_ACTION_USED"
 + .contestState.hideActions[standard:hide].reason.code = "DISABLED_REASON_CODE_ACTION_USED"
 + .options.attacks[attack:unarmed-strike].reason.code = "DISABLED_REASON_CODE_ACTION_USED"
@@ -5498,7 +5520,9 @@ options as options of Toren on his turn to the master
 - .attackTargets[attack:unarmed-strike].targets[Pensantus].coverSource
 - .attackTargets[equipment:battleaxe].targets[Pensantus].coverSource
 - .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].attacksLeft
+- .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].enabled
 - .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].attacksLeft
+- .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].enabled
 - .contestState.helpAction.enabled
 - .contestState.hideActions[standard:hide].enabled
 - .options.attacks[attack:unarmed-strike].enabled
@@ -5791,11 +5815,11 @@ options
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].rollOption.mode = "ROLL_MODE_KIND_NORMAL"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Brisa].combatantId = "Brisa"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Brisa].distanceFt = 30
-.contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Brisa].eligible = true
+.contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Brisa].reason = "CONTEST_TARGET_REASON_OUT_OF_REACH"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Brisa].size = "CREATURE_SIZE_MEDIUM"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Pensantus].combatantId = "Pensantus"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Pensantus].distanceFt = 30
-.contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Pensantus].eligible = true
+.contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Pensantus].reason = "CONTEST_TARGET_REASON_OUT_OF_REACH"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Pensantus].size = "CREATURE_SIZE_SMALL"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Toren].combatantId = "Toren"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_GRAPPLE].targets[Toren].distanceFt = 5
@@ -5808,11 +5832,11 @@ options
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].rollOption.mode = "ROLL_MODE_KIND_NORMAL"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Brisa].combatantId = "Brisa"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Brisa].distanceFt = 30
-.contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Brisa].eligible = true
+.contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Brisa].reason = "CONTEST_TARGET_REASON_OUT_OF_REACH"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Brisa].size = "CREATURE_SIZE_MEDIUM"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Pensantus].combatantId = "Pensantus"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Pensantus].distanceFt = 30
-.contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Pensantus].eligible = true
+.contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Pensantus].reason = "CONTEST_TARGET_REASON_OUT_OF_REACH"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Pensantus].size = "CREATURE_SIZE_SMALL"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Toren].combatantId = "Toren"
 .contestAttackOptions[CONTEST_ATTACK_OPTION_KIND_SHOVE].targets[Toren].distanceFt = 5

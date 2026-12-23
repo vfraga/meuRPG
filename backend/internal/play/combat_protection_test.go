@@ -223,7 +223,7 @@ func TestProtectionSpendsTheReactionOncePerRound(t *testing.T) {
 	a.mustAttack(t, a.master, e, "Goblin", sword, "Toren", d20(15))
 	a.h.roller.queue(4)
 	a.mustAnswer(t, a.ana, e, a.protectionWindow(t).GetId(), useAnswer(0))
-	again := a.mustAttack(t, a.master, e, "Goblin", sword, "Toren", d20(15))
+	again := a.mustAttack(t, a.master, e, "Goblin", sword, "Toren", confirmingAttack(d20(15), []playv1.MasterRule{ruleActionUsed}))
 	if again.GetRoll().GetHeldForReaction() || a.protectionWindow(t) != nil {
 		t.Errorf("the second attack = %v: Protection was offered with the reaction spent", again.GetRoll())
 	}

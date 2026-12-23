@@ -430,7 +430,7 @@ window concentration_save | open | - | 1 | {"actor": "Goblin", "key": "basic:0",
 pending {"amount":6,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","diceCount":1,"diceSides":6,"roll":{"diceCount":1,"diceSides":6,"modifier":2,"physical":true,"total":6},"status":"PENDING_DAMAGE_STATUS_APPLIED","targetId":"Pensantus"}
 event damage_applied {"after": {"hp": 1}, "amount": 6, "before": {"hp": 7}, "combatant_id": "Goblin", "damage_type": "damage-type:slashing", "death_before": {}, "holds": {"Pensantus": {"hp": 1}}, "hp_kept": true, "key": "basic:0", "pending_id": "?", "rolled": 6, "round": 1, "target_id": "Pensantus"}
 combatant Brisa | <nil> | <nil> | false | 0 | 0 | - | false | false | 8 | 8 | false | false | false
-combatant Goblin | 7 | 0 | false | 0 | 0 | - | false | false | 4 | 3 | false | false | false
+combatant Goblin | 7 | 0 | false | 0 | 0 | - | false | false | 9 | 3 | false | false | false
 combatant Pensantus | <nil> | <nil> | false | 0 | 0 | - | false | false | 10 | 3 | false | false | false
 combatant Toren | <nil> | <nil> | false | 0 | 0 | - | false | false | 3 | 3 | false | false | false
 vitals Pensantus | active | 1 | 0 | {0,0,0,0,0,0,0,0,0} | 0 | {}
@@ -867,7 +867,7 @@ damage basic:0 | discarded | false | damage-type:slashing | 6 | -1 | false | -1 
 pending {"amount":6,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","diceCount":1,"diceSides":6,"roll":{"diceCount":1,"diceSides":6,"modifier":2,"physical":true,"total":6},"status":"PENDING_DAMAGE_STATUS_DISCARDED","targetId":"Pensantus"}
 event damage_discarded {"amount": 6, "combatant_id": "Goblin", "key": "basic:0", "pending_id": "?", "prev_status": "rolled", "round": 1, "target_id": "Pensantus"}
 combatant Brisa | <nil> | <nil> | false | 0 | 0 | - | false | false | 8 | 8 | false | false | false
-combatant Goblin | 7 | 0 | false | 0 | 0 | - | false | false | 4 | 3 | false | false | false
+combatant Goblin | 7 | 0 | false | 0 | 0 | - | false | false | 9 | 3 | false | false | false
 combatant Pensantus | <nil> | <nil> | false | 0 | 0 | - | false | false | 10 | 3 | false | false | false
 combatant Toren | <nil> | <nil> | false | 0 | 0 | - | false | false | 3 | 3 | false | false | false
 damage basic:0 | discarded | false | damage-type:slashing | 6 | -1 | false | -1 | [] | -1 | true | false

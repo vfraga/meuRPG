@@ -165,13 +165,14 @@ func TestIssue1180_TheCastSheetOnTheFogMapDoesNotRevealAnUnseenWall(t *testing.T
 	}
 }
 
-// The master is not held to cover: the same cast through the wall is accepted when the master makes it.
-func TestIssue1180_TheMastersCastThroughAWallIsNotRefused(t *testing.T) {
+// The master is warned of the cover: the same cast through the wall goes once the master confirms TOTAL_COVER.
+func TestIssue1180_TheMastersCastThroughAWallIsWarned(t *testing.T) {
 	t.Parallel()
 	c := walledPair(t)
-	_, err := c.castOut(t, c.master, c.bri, healingWord, slotOfLevel(1), false, []*charactersv1.Character{c.toren})
-	if err != nil {
-		t.Errorf("the master's Healing Word through a wall error = %v, want it accepted", err)
+	through := c.outsideCall(t, c.bri, healingWord, c.toren)
+	wantOnlyRule(t, "the master's Healing Word through a wall", through(), ruleTotalCover)
+	if err := through(ruleTotalCover); err != nil {
+		t.Errorf("the master's confirmed Healing Word through a wall error = %v, want it accepted", err)
 	}
 }
 

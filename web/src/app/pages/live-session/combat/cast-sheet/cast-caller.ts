@@ -7,9 +7,11 @@ import {
   type PoolDie,
 } from '../../../../core/combat/combat-client-types';
 import { newKey } from '../../../../core/connect/idempotency';
+import { combatSubject, RULE_CANCELLED } from '../../../../core/combat/rule-warning';
 import { releaseRefusal } from '../../../../core/combat/release-text';
 import { windowClosedRefusal } from '../../../../core/combat/release-watch';
 import { metamagicChoices } from '../../../../core/resources/metamagic';
+import type { MasterWarning } from '../../../../shared/rule-warning/master-warning';
 import type { RollAnimator } from '../../../../shared/roll-overlay/roll-animator';
 import type { FavorSpend } from '../../../../core/play/favor-spend';
 import { runBusy } from '../../../../shared/sheet/run-busy';
@@ -36,6 +38,8 @@ export class CastCaller {
     private readonly host: {
       readonly api: CombatClient;
       readonly animator: Pick<RollAnimator, 'play'>;
+      /** The catch of the master's warning. */
+      readonly warning: MasterWarning;
       /** The box of the master's Inspiração: ticked, the cast spends it and sends no mode of its own. */
       readonly fav?: FavorSpend;
       /** A release the server refused as a closed window: the sheet shows the gone state instead of the refusal. */
@@ -104,30 +108,41 @@ export class CastCaller {
         const picked = this.s.picked();
         const spend = this.host.fav?.spend() ?? false;
         const destination = this.s.teleportFt > 0 ? this.s.destination() : null;
-        const res = await this.host.api.casts.castSpell(
-          data.campaignId,
-          data.encounterId,
-          data.casterId,
-          data.spellKey,
-          slot,
-          castTargetsOf(
-            !!flow,
-            this.choices.rule(),
-            () => dartTargets(this.s.dealt()),
-            this.s.chosen(),
-            this.choices.beyondIds(),
-          ),
-          // A pool is always rolled by someone: the server does it when the app rolls every die.
-          roll,
-          key,
-          undefined,
-          this.choices.damageType(),
-          this.choices.kind() === 'attack' && picked !== null && !spend
-            ? { mode: picked, reason: this.s.reason().trim() }
-            : undefined,
-          metamagicChoices(this.s.chosenMeta(), this.s.picks(), this.choices.beyondIds()),
-          this.extras(sculpted, destination, spend),
+        const targets = castTargetsOf(
+          !!flow,
+          this.choices.rule(),
+          () => dartTargets(this.s.dealt()),
+          this.s.chosen(),
+          this.choices.beyondIds(),
         );
+        const subject = () =>
+          combatSubject(data.state.encounter(), data.casterId, data.name, {
+            targets: data.targets?.targets,
+            picked: targets.reduce((n, t) => n + (t.darts || 1), 0),
+          });
+        const res = await this.host.warning.send(subject, key, (confirmedRules, sendKey) =>
+          this.host.api.casts.castSpell(
+            data.campaignId,
+            data.encounterId,
+            data.casterId,
+            data.spellKey,
+            slot,
+            targets,
+            // A pool is always rolled by someone: the server does it when the app rolls every die.
+            roll,
+            sendKey,
+            undefined,
+            this.choices.damageType(),
+            this.choices.kind() === 'attack' && picked !== null && !spend
+              ? { mode: picked, reason: this.s.reason().trim() }
+              : undefined,
+            metamagicChoices(this.s.chosenMeta(), this.s.picks(), this.choices.beyondIds()),
+            { ...this.extras(sculpted, destination, spend), confirmedRules },
+          ),
+        );
+        if (res === RULE_CANCELLED) {
+          return;
+        }
         this.host.fav?.spent();
         this.show(res.encounter, res.cast);
       },
@@ -157,6 +172,7 @@ export class CastCaller {
     return {
       ...this.area.extras(),
       ...(this.choices.asksAbility ? { abilityKey: this.s.ability() } : {}),
+      ...(this.choices.asksCondition ? { conditionKey: this.s.condition() } : {}),
       ...(sculpted.length ? { sculptedIds: sculpted } : {}),
       ...(this.s.tablePicks().length ? { spellOptions: this.s.tablePicks() } : {}),
       ...(destination ? { destination } : {}),

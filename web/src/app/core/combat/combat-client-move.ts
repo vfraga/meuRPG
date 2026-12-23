@@ -13,8 +13,9 @@ import {
   type SpendJump,
   type SpendResult,
 } from './combat-client-types';
-import { toParticipant, need } from './combat-client-wire';
+import { confirmedBody, toParticipant, need } from './combat-client-wire';
 import { type CombatClientBase } from './combat-client-base';
+import type { MasterRule } from '../../../gen/meurpg/play/v1/rule_warning_pb';
 
 /** The calls of movement, sides, cover, opportunity offers and the roster. */
 export class CombatMoveCalls {
@@ -252,8 +253,10 @@ export class CombatMoveCalls {
     moverId: string,
     reactorId: string,
     idempotencyKey: string,
+    confirmedRules?: readonly MasterRule[],
   ): Promise<Encounter> {
     const res = await this.base.client.offerOpportunity({
+      ...confirmedBody(confirmedRules),
       campaignId,
       encounterId,
       moverId,

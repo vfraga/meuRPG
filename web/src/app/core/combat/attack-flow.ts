@@ -110,6 +110,8 @@ export interface TargetRow {
   readonly sub: string;
   /** Why it can't be chosen: "Longe demais: alcance de 36 m". */
   readonly blocked: string;
+  /** The master's: the rule this target breaks; the row stays pickable and the server warns before the roll. */
+  readonly warn?: string;
   /** The cover it has against this attacker, with its source ("Meia cobertura
    * (do mapa)"), or `''`; and the pictogram that goes with it. */
   readonly cover: string;
@@ -122,24 +124,23 @@ export function targetRows(
   targets: readonly TargetInReach[],
   rangeFt: number,
   casterId = '',
+  master = false,
 ): TargetRow[] {
   return targets.flatMap((t) => {
-    const cover = listing(t);
+    const cover = listing(t, master);
     // Total cover from the map leaves the target out: the list never says what stands in the way.
     if (cover.kind === 'left-out') {
       return [];
     }
+    const far = t.tooFar ? tight(`Longe demais: alcance de ${metersText(rangeFt)}`) : '';
+    const warn = cover.kind === 'warned' ? cover.text : master ? far : '';
     return [
       {
         id: t.combatantId,
         label: t.label,
         sub: tight(joinDots(targetSubParts(t, casterId))),
-        blocked:
-          cover.kind === 'blocked'
-            ? cover.text
-            : t.tooFar
-              ? tight(`Longe demais: alcance de ${metersText(rangeFt)}`)
-              : '',
+        blocked: cover.kind === 'blocked' ? cover.text : master ? '' : far,
+        ...(warn ? { warn } : {}),
         cover: cover.kind === 'listed' ? cover.text : '',
         coverMark: cover.kind === 'listed' ? cover.mark : null,
       },

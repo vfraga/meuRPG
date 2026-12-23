@@ -24,6 +24,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/tablerules"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rulewarn"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
 )
 
@@ -231,14 +232,19 @@ type combatTx struct {
 	// master says the master makes the change: the turn that waits for an
 	// opportunity attack's answer never stops him.
 	master bool
+	// by is who makes the change, as a viewer (takeSpent).
+	by combatViewer
+	// offered is the offer this change makes by hand, whose event is not written yet: pruneOffers leaves it.
+	offered string
 	// sight is what the players see of the combat's map, read before the
 	// transaction opened (nil without the fog of war): it filters what the change
 	// tells its caller and stamps who could see the event (combat_fog.go).
 	sight *fogSight
 	eyes  *eyes // read once by eyesOf
 	// mapSight is what the players see of the session's map, read before a player's cast outside a combat opened its transaction
-	// (nil for the master and for a map without the fog).
-	mapSight maplink.CombatSight
+	// (nil for a map without the fog). sightLost says a master's cast could not read it.
+	mapSight  maplink.CombatSight
+	sightLost bool
 	// unseated are the riders the dismissals of the change took off their mounts; the next event that names the dismissed creatures
 	// keeps them for the undo (insertEventID).
 	unseated []unseat
@@ -294,6 +300,8 @@ type combatTx struct {
 	// cutCheck and cutCheckTotal are the group and total of a check a Cutting Words die came off in this change.
 	cutCheck      string
 	cutCheckTotal int32
+	// warn collects the rules a master's change breaks (combat_warning.go).
+	warn rulewarn.Collector
 }
 
 // combatResult is what a change leaves for the handler: the session, and
@@ -641,7 +649,7 @@ func (s *Service) replayOfKey(ctx context.Context, q *playdb.Queries, session pl
 // openChange builds the change's transaction state: the table's rules and the combat
 // the change is about, found in the session and checked against the sight.
 func (s *Service) openChange(ctx context.Context, tx pgx.Tx, h *hints, q *playdb.Queries, session playdb.GameSession, w combatWrite, sight *fogSight) (*combatTx, error) {
-	c := &combatTx{tx: tx, q: q, session: session, now: s.now(), kind: w.kind, actorUserID: w.m.UserID, svc: s, master: w.m.Role == authz.RoleMaster, sight: sight, hash: w.hash, key: w.key, hints: h}
+	c := &combatTx{tx: tx, q: q, session: session, now: s.now(), kind: w.kind, actorUserID: w.m.UserID, svc: s, master: w.m.Role == authz.RoleMaster, by: viewerOf(w.m), sight: sight, hash: w.hash, key: w.key, hints: h}
 	var err error
 	if c.rules, err = s.tableRules(ctx, tx, w.m.CampaignID); err != nil {
 		return nil, err
@@ -713,7 +721,7 @@ func (r *changeRun) record(ctx context.Context, c *combatTx, w combatWrite, payl
 	if err != nil {
 		return err
 	}
-	if err := insertEvent(ctx, c, c.kind, &w.m.UserID, &w.key, withEndedEffects(c, payload)); err != nil {
+	if err := insertEvent(ctx, c, c.kind, &w.m.UserID, &w.key, c.keepRules(withEndedEffects(c, payload))); err != nil {
 		return err
 	}
 	r.last = c.stamped

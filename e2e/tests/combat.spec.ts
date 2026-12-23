@@ -8,6 +8,7 @@ import {
   brisaAidSheet,
   brisaSheet,
   combatRPC,
+  confirmActionUsed,
   endTurnOf,
   getEncounterRPC,
   passTurnsTo,
@@ -277,6 +278,8 @@ async function actingTable(
 
 const playerFirst = { Pensantus: 20, 'Capitão Goblin': 15, 'Goblin 1': 5, 'Goblin 2': 4 };
 const captainFirst = { Pensantus: 15, 'Capitão Goblin': 20, 'Goblin 1': 5, 'Goblin 2': 4 };
+/** The Capitão beside Pensantus (who stands on 5, 7): within the reach of its scimitar. */
+const captainAdjacent = { 'Capitão Goblin': [6, 7], 'Goblin 1': [9, 9], 'Goblin 2': [14, 10] } as Record<string, [number, number]>;
 
 test('o jogador ataca com dados físicos: digita o d20 e a soma do dano, e o goblin é derrotado', { tag: ['@MR-012', '@MR-014', '@RN-18', '@RN-20'] }, async ({ browser }) => {
   test.setTimeout(180_000);
@@ -406,7 +409,7 @@ test('o jogador encerra o turno: pergunta com a ação livre, e a Disparada dobr
 
 test('o goblin do mestre ataca: ele vê a CA, aplica o dano (os PV do jogador mudam), descarta outro e desfaz', { tag: ['@MR-012', '@MR-014', '@RN-02', '@RN-20'] }, async ({ browser }) => {
   test.setTimeout(180_000);
-  const { m, p, campaignId, done } = await actingTable(browser, 'Ataque do mestre', captainFirst);
+  const { m, p, campaignId, done } = await actingTable(browser, 'Ataque do mestre', captainFirst, [], undefined, {}, captainAdjacent);
   try {
     await openSessionPage(m, campaignId);
     await openSessionPage(p, campaignId);
@@ -443,6 +446,7 @@ test('o goblin do mestre ataca: ele vê a CA, aplica o dano (os PV do jogador mu
     await card.getByRole('button', { name: 'Digitar o resultado' }).click();
     await card.getByLabel(/Role 1d20 para Cimitarra/).fill('20');
     await card.getByRole('button', { name: 'Confirmar 20' }).click();
+    await confirmActionUsed(m);
     await card.getByRole('button', { name: 'Rolar dano' }).click();
     await card.getByRole('button', { name: 'Não aplicar' }).click();
     await expect(card.getByText(/Descartar o dano de \d+\?/)).toBeVisible();
@@ -465,7 +469,11 @@ test('o goblin do mestre ataca: ele vê a CA, aplica o dano (os PV do jogador mu
 
 test('o mestre ajusta os PV de um NPC em "Dano/Cura", e o jogador não vê um goblin escondido no registro', { tag: ['@MR-012', '@RN-02', '@RN-20'] }, async ({ browser }) => {
   test.setTimeout(180_000);
-  const { m, p, campaignId, table, done } = await actingTable(browser, 'Dano e cura', { Pensantus: 15, 'Capitão Goblin': 12, 'Goblin 1': 20, 'Goblin 2': 4 }, ['Goblin 1']);
+  const { m, p, campaignId, table, done } = await actingTable(browser, 'Dano e cura', { Pensantus: 15, 'Capitão Goblin': 12, 'Goblin 1': 20, 'Goblin 2': 4 }, ['Goblin 1'], undefined, {}, {
+    'Capitão Goblin': [11, 5],
+    'Goblin 1': [6, 7], // beside Pensantus, within the reach of its attack
+    'Goblin 2': [14, 10],
+  });
   try {
     await openSessionPage(m, campaignId);
     await openSessionPage(p, campaignId);
@@ -521,7 +529,7 @@ test('o mestre ajusta os PV de um NPC em "Dano/Cura", e o jogador não vê um go
 
 test('o jogador pode conjurar Escudo: o mestre responde por ele, o acerto vira erro, ou segue sem Escudo', { tag: ['@MR-012', '@MR-014', '@RN-22'] }, async ({ browser }) => {
   test.setTimeout(180_000);
-  const { m, p, campaignId, done } = await actingTable(browser, 'Escudo', captainFirst);
+  const { m, p, campaignId, done } = await actingTable(browser, 'Escudo', captainFirst, [], undefined, {}, captainAdjacent);
   try {
     await openSessionPage(m, campaignId);
     await openSessionPage(p, campaignId);
@@ -555,6 +563,7 @@ test('o jogador pode conjurar Escudo: o mestre responde por ele, o acerto vira e
 
     // Another attack: 11 + 3 = 14 reaches 13, but not 18: Escudo (+5 na CA) stops it.
     await roll('11');
+    await confirmActionUsed(m);
     await expect(card.getByText('Espere a reação de Pensantus.')).toBeVisible();
     await queue.getByRole('button', { name: 'Usar pelo jogador' }).click();
     await expect(card.locator('.pill', { hasText: 'Errou: o Escudo Arcano segurou' })).toBeVisible();
@@ -777,7 +786,7 @@ test('caído: o teste contra a morte (sucesso), e com três falhas só o mestre 
 
 test('o Escudo: o jogador decide num aviso, o cartão do mestre troca ao vivo, e o mestre responde por ele se o jogador não responde', { tag: ['@MR-014', '@RN-22'] }, async ({ browser }) => {
   test.setTimeout(240_000);
-  const { m, p, campaignId, done } = await actingTable(browser, 'Escudo do jogador', captainFirst, [], undefined, casting);
+  const { m, p, campaignId, done } = await actingTable(browser, 'Escudo do jogador', captainFirst, [], undefined, casting, captainAdjacent);
   try {
     await openSessionPage(m, campaignId);
     await openSessionPage(p, campaignId);
@@ -815,6 +824,7 @@ test('o Escudo: o jogador decide num aviso, o cartão do mestre troca ao vivo, e
 
     // 2. The reaction is spent for this turn: the next hit goes straight on, no prompt.
     await roll('20'); // a critical hit is not stopped by Escudo and never asks
+    await confirmActionUsed(m);
     await expect(card.getByRole('button', { name: 'Rolar dano' })).toBeVisible();
     await expect(p.getByRole('alertdialog')).toHaveCount(0);
   } finally {
@@ -824,7 +834,7 @@ test('o Escudo: o jogador decide num aviso, o cartão do mestre troca ao vivo, e
 
 test('o Escudo: o mestre responde pelo jogador enquanto o aviso está aberto, e o aviso diz isso', { tag: ['@MR-014', '@RN-22'] }, async ({ browser }) => {
   test.setTimeout(240_000);
-  const { m, p, campaignId, done } = await actingTable(browser, 'Escudo do mestre', captainFirst, [], undefined, casting);
+  const { m, p, campaignId, done } = await actingTable(browser, 'Escudo do mestre', captainFirst, [], undefined, casting, captainAdjacent);
   try {
     await openSessionPage(m, campaignId);
     await openSessionPage(p, campaignId);
@@ -845,6 +855,7 @@ test('o Escudo: o mestre responde pelo jogador enquanto o aviso está aberto, e 
     await card.getByRole('button', { name: 'Digitar o resultado' }).click();
     await card.getByLabel(/Role 1d20 para Cimitarra/).fill('11');
     await card.getByRole('button', { name: 'Confirmar 11' }).click();
+    await confirmActionUsed(m);
     const again = p.getByRole('alertdialog', { name: 'Você foi atingido: usar Escudo Arcano?' });
     await expect(again).toBeVisible();
     await again.getByRole('button', { name: 'Deixar passar' }).click();
@@ -916,7 +927,7 @@ test('condições e concentração: o mestre marca no menu, o jogador vê as eti
 
 test('o mestre aplica outro valor de dano, e o lembrete da concentração mostra a CD do teste de Constituição', { tag: ['@MR-012', '@RN-02', '@RN-22'] }, async ({ browser }) => {
   test.setTimeout(240_000);
-  const { m, p, campaignId, done } = await actingTable(browser, 'Outro valor', playerFirst, [], undefined, casting);
+  const { m, p, campaignId, done } = await actingTable(browser, 'Outro valor', playerFirst, [], undefined, casting, captainAdjacent);
   try {
     await openSessionPage(m, campaignId);
     await openSessionPage(p, campaignId);

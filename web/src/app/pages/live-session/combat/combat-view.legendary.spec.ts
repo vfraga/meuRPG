@@ -304,6 +304,7 @@ describe("CombatView, the master's legendary offers", () => {
         actorLabel: 'Dragão vermelho adulto',
         hidden: true,
         undoable: true,
+        rulesPassed: [],
         legendarySpent: { optionName: 'Wing Attack', cost: 2 },
       };
       const { fixture, el } = mountCombatView({

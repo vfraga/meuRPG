@@ -5,6 +5,7 @@ import type { Encounter } from '../../../gen/meurpg/play/v1/combat_pb';
 import type { CombatClient } from './combat-client';
 import { combatErrorMessage } from './combat-errors';
 import type { CombatState } from './combat-state';
+import { RULE_CANCELLED, type RuleCancelled } from './rule-warning';
 
 /** What `CombatCalls` reads from the screen it serves. */
 export interface CombatCallsContext {
@@ -36,8 +37,8 @@ export class CombatCalls {
   constructor(private readonly ctx: CombatCallsContext) {}
 
   /** Runs a call that answers with the combat: applies it, or says why not. A refusal that means the screen is stale reads the
-   * combat again. `false` when it was not made (no combat, or another call in the air) or failed. */
-  async run(call: (e: Encounter) => Promise<Encounter>): Promise<boolean> {
+   * combat again. `false` when it was not made (no combat, another call in the air, or the master's "Cancelar") or failed. */
+  async run(call: (e: Encounter) => Promise<Encounter | RuleCancelled>): Promise<boolean> {
     const e = this.ctx.encounter();
     if (!e || this.busy()) {
       return false;
@@ -45,7 +46,11 @@ export class CombatCalls {
     this.busy.set(true);
     this.error.set('');
     try {
-      this.ctx.state().apply(await call(e));
+      const answer = await call(e);
+      if (answer === RULE_CANCELLED) {
+        return false;
+      }
+      this.ctx.state().apply(answer);
       return true;
     } catch (err) {
       this.error.set(combatErrorMessage(err));

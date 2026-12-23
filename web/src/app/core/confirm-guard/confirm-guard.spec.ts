@@ -59,6 +59,24 @@ describe('ConfirmGuard, a double-click never confirms a destructive inline actio
     expect(onDanger).toHaveBeenCalledTimes(1);
   });
 
+  it('guards a button drawn again inside the confirmation, until the same time', async () => {
+    const { danger } = await open();
+    await vi.advanceTimersByTimeAsync(100);
+    const redrawn = document.createElement('button');
+    redrawn.className = 'danger';
+    const onRedrawn = vi.fn();
+    redrawn.addEventListener('click', onRedrawn);
+    danger.replaceWith(redrawn);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(redrawn.getAttribute('aria-disabled')).toBe('true');
+    redrawn.click();
+    expect(onRedrawn).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(CONFIRM_GUARD_MS - 100 + 1);
+    expect(redrawn.hasAttribute('aria-disabled')).toBe(false);
+    redrawn.click();
+    expect(onRedrawn).toHaveBeenCalledTimes(1);
+  });
+
   it('does not touch a field inside the confirmation', async () => {
     const { ask } = await open();
     const input = document.createElement('input');

@@ -729,7 +729,7 @@ func hasTrait(m *srd51.Monster, names ...string) bool {
 // and skills (the bonuses the stat block lists, the ability modifier for the
 // rest), armor class, hit points, the speeds, the senses, the passive Perception,
 // the attacks (each action with an attack bonus: the to-hit and the first damage
-// part; the rest of the text in Attack.Notes), the Multiattack count as
+// part; the rest of the text in Attack.Notes), the attacks a Multiattack makes as
 // AttacksPerAction, and the actions with a saving throw in SaveActions.
 // A creature casts no spells here.
 func (c *Content) MonsterDerived(key string) (Derived, bool) {
@@ -840,8 +840,12 @@ func (c *content) monsterSkills(m *srd51.Monster, mods map[Ability]int, d *Deriv
 }
 
 // monsterActions writes the attacks, the actions with a save and the most
-// weapon attacks a Multiattack routine makes.
+// attacks a Multiattack routine makes.
 func (c *content) monsterActions(m *srd51.Monster, mods map[Ability]int, d *Derived) {
+	rolled := map[string]bool{} // the actions that make an attack roll
+	for _, a := range m.Actions {
+		rolled[a.Name] = a.HasAttack
+	}
 	for _, a := range m.Actions {
 		actionKey := m.Key + "#" + slugOf(a.Name)
 		if a.HasAttack {
@@ -854,16 +858,24 @@ func (c *content) monsterActions(m *srd51.Monster, mods map[Ability]int, d *Deri
 			})
 		}
 		for _, routine := range a.Multiattack {
-			d.AttacksPerAction = max(d.AttacksPerAction, routineWeaponAttacks(routine))
+			d.AttacksPerAction = max(d.AttacksPerAction, routineAttacks(routine, rolled))
 		}
 	}
 }
 
-// routineWeaponAttacks counts the melee and ranged attacks of a routine.
-func routineWeaponAttacks(routine []srd51.MonsterAttackCount) int {
+// routineAttacks counts the attacks of a routine: the entries whose action has
+// an attack roll. An action with none (a saving throw, the tentacles of a chuul)
+// is a step of the routine and no attack. A count that is a die ("1d4") gives
+// the most the die gives.
+func routineAttacks(routine []srd51.MonsterAttackCount, rolled map[string]bool) int {
 	n := 0
 	for _, x := range routine {
-		if x.Kind == "melee" || x.Kind == "ranged" {
+		if !rolled[x.Name] {
+			continue
+		}
+		if dice, faces, ok := parseDice(x.Text); ok {
+			n += dice * faces
+		} else {
 			n += x.Count
 		}
 	}

@@ -40,6 +40,7 @@ func (e *logEntry) reactionEntry(ctx context.Context, v combatViewer, byID map[s
 	actor := byID[e.ev.Actor]
 	out := &playv1.CombatLogEntry{
 		Id: e.id, Kind: e.kind, At: timestamppb.New(e.at), Round: e.ev.Round, ReactionTextPt: text,
+		RulesPassed: e.ev.rulesRead(v, byID),
 	}
 	if reaction.Kind(e.ev.Reaction.Kind) == reaction.Concentration && (v.master || v.owns(actor)) { // with the roll's dice: the master's and its own player's
 		out.FavorTextPt = favorLine(e.ev, v, actor)

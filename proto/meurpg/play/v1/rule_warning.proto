@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+// This file is the warning the master reads when one of the master's calls breaks a rule of the game.
+// The master's creatures, the master's own casts and a player's character the master acts for are held to the rules a
+// player's are.
+// A player's call that breaks a rule is refused; the master's is refused with `MasterRuleWarning`, and the master may send
+// it again naming the rules to go past (`confirmed_rules` on the request).
+package meurpg.play.v1;
+
+// MasterRule is a rule the master may go past after a warning.
+enum MasterRule {
+  MASTER_RULE_UNSPECIFIED = 0;
+  // A target, the point of origin of an area or the destination of a teleport is beyond the spell's range (SRD 5.1,
+  // "Spellcasting", "Range").
+  // A touch spell needs the caster to touch the target.
+  MASTER_RULE_SPELL_RANGE = 1;
+  // A target is beyond the attacker's reach, or beyond a ranged attack's long range (SRD 5.1, "Making an Attack").
+  // A grapple or a shove needs the target within reach, and Help with an attack needs the helper within 5 feet of it
+  // (SRD 5.1, "Grappling", "Shoving a Creature", "Help").
+  MASTER_RULE_REACH = 2;
+  // A target has total cover, so it cannot be targeted directly (SRD 5.1, "Cover").
+  MASTER_RULE_TOTAL_COVER = 3;
+  // The action of this turn is already used (SRD 5.1, "Actions in Combat").
+  MASTER_RULE_ACTION_USED = 4;
+  // The bonus action of this turn is already used: there is only one a turn (SRD 5.1, "Bonus Actions").
+  MASTER_RULE_BONUS_ACTION_USED = 5;
+  // The reaction is already used: it comes back at the start of the creature's next turn (SRD 5.1, "Reactions").
+  MASTER_RULE_REACTION_USED = 6;
+  // The attacks the Attack action or the Multiattack gives are all made (SRD 5.1, "Making an Attack").
+  MASTER_RULE_ATTACKS_USED = 7;
+  // A turn with a bonus action spell has no other spell but a 1-action cantrip, whichever comes first (SRD 5.1,
+  // "Spellcasting", "Bonus Action").
+  MASTER_RULE_BONUS_ACTION_SPELL_LIMIT = 8;
+  // A target is beyond the distance the text of a stat block action gives (SRD 5.1, "Monsters", "Actions").
+  MASTER_RULE_ACTION_RANGE = 9;
+  // The target of a grapple or a shove is more than one size larger than the creature (SRD 5.1, "Grappling",
+  // "Shoving a Creature").
+  MASTER_RULE_GRAPPLE_SIZE = 10;
+  // More targets, or rays, than the spell takes with this slot (SRD 5.1, "Spellcasting", "Targets").
+  MASTER_RULE_TARGET_COUNT = 11;
+}
+
+// MasterRuleWarning is the error detail of a `failed_precondition` of a master's call that breaks rules the request does
+// not name in `confirmed_rules`.
+// Nothing is written, spent or rolled.
+// It names every rule the call breaks, those the request names included; a rule the answered offer, or the fired
+// readied action, was confirmed for is not named.
+// Only the master receives it.
+message MasterRuleWarning {
+  // Each rule the call breaks, once, in the order of the enum.
+  repeated MasterRule rules = 1;
+  // What is broken: one entry for each rule and target.
+  repeated MasterRuleBreak breaks = 2;
+}
+
+// MasterRuleBreak is one rule the call breaks, with what the warning says about it.
+message MasterRuleBreak {
+  MasterRule rule = 1;
+  // SPELL_RANGE, REACH, ACTION_RANGE: how many feet the target, the point of origin or the destination of a teleport
+  // is beyond the distance allowed.
+  // 0 for the other rules.
+  int32 missing_ft = 2;
+  // The target the break concerns: a combatant's id in a combat, a character's id outside one.
+  // Empty when the rule is about no target (the economy, the number of targets, the point of origin of an area, the
+  // destination of a teleport).
+  string target_id = 3;
+  // TARGET_COUNT: the most targets, or rays, the spell takes. 0 for the other rules.
+  int32 limit = 4;
+}

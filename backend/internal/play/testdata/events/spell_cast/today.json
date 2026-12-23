@@ -1337,5 +1337,13 @@
       }
     ],
     "reduction": 1
-  }
+  },
+  "rules_passed": [
+    1
+  ],
+  "rules_cover_restricted": true,
+  "rules_cover_seen_by": [
+    "x"
+  ],
+  "rule_breaker_id": "x"
 }

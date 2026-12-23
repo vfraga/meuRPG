@@ -27,7 +27,7 @@ func TestJointTurnLeftoversDoNotFollowTheSurvivorIntoTheNextRound(t *testing.T) 
 	}
 	for _, g := range []string{"Goblin 1", "Goblin 2"} {
 		a.h.roller.queue(2)
-		a.mustAttack(t, a.master, e, g, sword, "Toren", inAppRoll) // each spends its action
+		a.mustAttack(t, a.master, e, g, sword, "Toren", confirmingAttack(inAppRoll, []playv1.MasterRule{ruleReach})) // each spends its action
 	}
 	a.mustEndPart(t, a.master, e, "Goblin 2")
 	a.mustEndPart(t, a.master, e, "Goblin 1")

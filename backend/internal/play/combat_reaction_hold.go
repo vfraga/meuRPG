@@ -16,6 +16,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/rpcerr"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rulewarn"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
 )
 
@@ -118,8 +119,9 @@ func (*ambientDoneError) Error() string { return "the held action was replayed" 
 func (s *Service) writeAmbient(ctx context.Context, a *ambient, w combatWrite, do func(c *combatTx) (any, error)) (combatResult, error) {
 	c := a.c
 	kind, stamped, characterID := c.kind, c.stamped, c.characterID
-	defer func() { c.kind, c.stamped, c.characterID = kind, stamped, characterID }()
-	c.kind, c.characterID = w.kind, nil
+	warn := c.warn // the replayed action has rules of its own
+	defer func() { c.kind, c.stamped, c.characterID, c.warn = kind, stamped, characterID, warn }()
+	c.kind, c.characterID, c.warn = w.kind, nil, rulewarn.Collector{}
 	payload, err := do(c)
 	if err != nil {
 		return combatResult{}, err
@@ -137,7 +139,7 @@ func (s *Service) writeAmbient(ctx context.Context, a *ambient, w combatWrite, d
 	}
 	// The event of the replayed action carries no key: the request's own key
 	// belongs to the event that held it.
-	if err := insertEvent(ctx, c, w.kind, &w.m.UserID, nil, ev); err != nil {
+	if err := insertEvent(ctx, c, w.kind, &w.m.UserID, nil, c.keepRules(ev)); err != nil {
 		return combatResult{}, err
 	}
 	return combatResult{}, connect.NewError(connect.CodeUnknown, &ambientDoneError{event: ev})
@@ -147,7 +149,7 @@ func (s *Service) writeAmbient(ctx context.Context, a *ambient, w combatWrite, d
 // event that stands for the held change: it carries the request's idempotency key
 // (a retry answers with it) and never reaches the log.
 func (s *Service) holdAction(ctx context.Context, c *combatTx, m authz.Membership, kind string, actor playdb.Combatant, msg proto.Message, data holdData, specs []windowSpec, ev actionEvent) (actionEvent, error) {
-	body, err := proto.Marshal(msg)
+	body, err := proto.Marshal(c.warn.Keep(msg))
 	if err != nil {
 		return ev, fmt.Errorf("keep the held request: %w", err)
 	}

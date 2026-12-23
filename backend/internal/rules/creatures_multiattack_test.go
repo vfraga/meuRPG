@@ -2,6 +2,7 @@ package rules
 
 import (
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -19,12 +20,14 @@ var (
 	firstPattern = regexp.MustCompile(`\bmakes ` + numWord + ` [a-z ]*?attacks?\b(.*)`)
 	moreAttack   = regexp.MustCompile(`\b(?:and|also)(?: makes| make)? ` + numWord + ` [a-z ]*?attacks?\b`)
 	alsoMake     = regexp.MustCompile(`\bcan also make ` + numWord + ` [a-z ]*?attacks?\b`)
+	diePattern   = regexp.MustCompile(`\bmakes (\d+)d(\d+) [A-Za-z ]*?attacks?\b`)
 )
 
 // textCount reads the number of attacks a Multiattack text gives: "makes three
 // attacks: ..." is three, "makes three claw attacks and one bite attack" is four,
-// "makes two ... attacks. ... can also make a ... attack" is three. ok is false
-// when the text does not fit these shapes.
+// "makes two ... attacks. ... can also make a ... attack" is three, and "makes 1d4
+// ... attacks" is four, the most the die gives. ok is false when the text does
+// not fit these shapes.
 func textCount(desc string) (n int, ok bool) {
 	var sentence string
 	for s := range strings.SplitSeq(strings.ReplaceAll(desc, "\n", " "), ". ") {
@@ -32,6 +35,11 @@ func textCount(desc string) (n int, ok bool) {
 			sentence = s
 			break
 		}
+	}
+	if m := diePattern.FindStringSubmatch(sentence); m != nil {
+		dice, _ := strconv.Atoi(m[1])
+		faces, _ := strconv.Atoi(m[2])
+		return dice * faces, true
 	}
 	if m := totalPattern.FindStringSubmatch(sentence); m != nil {
 		return numberWords[m[1]], true
@@ -57,11 +65,9 @@ var notReadable = map[string]struct {
 	count  int
 	reason string
 }{
-	"monster:chuul":         {3, "two pincers, and the tentacles once more when it grapples: the count is the most it can make"},
-	"monster:grick":         {2, "one tentacle attack and, if it hits, one beak attack: the most it can make"},
-	"monster:hydra":         {5, "as many bites as it has heads: the engine counts its five"},
-	"monster:medusa":        {3, "three melee attacks or two ranged: the most it can make"},
-	"monster:violet-fungus": {1, "1d4 touches: the engine counts one, and the die stays in the count text"},
+	"monster:grick":  {2, "one tentacle attack and, if it hits, one beak attack: the most it can make"},
+	"monster:hydra":  {5, "as many bites as it has heads: the engine counts its five"},
+	"monster:medusa": {3, "three melee attacks or two ranged: the most it can make"},
 }
 
 func TestMultiattackCountsFollowTheSRDText(t *testing.T) {

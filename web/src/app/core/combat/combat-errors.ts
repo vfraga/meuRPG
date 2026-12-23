@@ -17,6 +17,7 @@ import {
   type ContestBlocked,
   ContestBlockedSchema,
 } from '../../../gen/meurpg/play/v1/contest_types_pb';
+import { MasterRule } from '../../../gen/meurpg/play/v1/rule_warning_pb';
 import { describeConnectError } from '../connect/connect-errors';
 import { Recharge } from '../../../gen/meurpg/rules/v1/rules_pb';
 import { CLASS_BLOCKED_TEXT } from './combat-errors-class';
@@ -135,6 +136,24 @@ export function rechargeText(recharge: Recharge): string {
       return 'só o mestre devolve';
   }
 }
+
+/** What the master's warning (`MasterRuleWarning`) calls each rule a call of the master breaks, by rule. */
+export const MASTER_RULE_TEXT: ReadonlyMap<MasterRule, string> = new Map([
+  [MasterRule.SPELL_RANGE, 'Fora do alcance da magia'],
+  [MasterRule.REACH, 'Fora do alcance'],
+  [MasterRule.ACTION_RANGE, 'Fora do alcance da ação'],
+  [MasterRule.GRAPPLE_SIZE, 'Grande demais: no máximo um tamanho acima'],
+  [MasterRule.TOTAL_COVER, 'O alvo está atrás de cobertura total'],
+  [MasterRule.TARGET_COUNT, 'Alvos demais para este espaço'],
+  [MasterRule.ACTION_USED, 'A ação deste turno já foi usada'],
+  [MasterRule.BONUS_ACTION_USED, 'A ação bônus deste turno já foi usada'],
+  [MasterRule.REACTION_USED, 'A reação já foi usada'],
+  [MasterRule.ATTACKS_USED, 'Os ataques da ação Atacar já foram feitos'],
+  [
+    MasterRule.BONUS_ACTION_SPELL_LIMIT,
+    'Depois de uma magia de ação bônus, só um truque de 1 ação',
+  ],
+]);
 
 /** What each refusal of the combat says when the words do not depend on a number: the Portuguese sentence, by reason. */
 const BLOCKED_TEXT: ReadonlyMap<EncounterBlockedReason, string> = new Map([

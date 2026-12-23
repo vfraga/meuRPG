@@ -1,3 +1,4 @@
+import type { MasterRule } from '../../../gen/meurpg/play/v1/rule_warning_pb';
 import {
   type CreatureActionResult,
   type Encounter,
@@ -17,7 +18,13 @@ import {
   type CastExtras,
   type SummonRequest,
 } from './combat-client-types';
-import { castExtrasBody, castRollOneof, areaOneof, need } from './combat-client-wire';
+import {
+  confirmedBody,
+  castExtrasBody,
+  castRollOneof,
+  areaOneof,
+  need,
+} from './combat-client-wire';
 import type { Square } from './combat-grid';
 import { wallBody, type WallChoice } from './spell-wall';
 import { HeldRollAsked, heldOfferOf } from '../held-rolls/held-roll-offer';
@@ -106,6 +113,7 @@ export class CombatCastCalls {
     slot: SlotRef,
     deadTargetId: string,
     key: string,
+    confirmedRules?: MasterRule[],
   ): Promise<CastResult> {
     const res = await this.base.client.castSpell({
       campaignId,
@@ -116,6 +124,7 @@ export class CombatCastCalls {
       targets: [{ deadTargetId }],
       materialConfirmed: true,
       idempotencyKey: key,
+      ...confirmedBody(confirmedRules),
     });
     return {
       encounter: need(res.encounter, 'CastSpell'),
@@ -214,6 +223,7 @@ export class CombatCastCalls {
     actionKey: string,
     targetIds: readonly string[],
     area?: AreaChoice | null,
+    confirmedRules: readonly MasterRule[] = [],
   ): Promise<{
     readonly encounter: Encounter;
     readonly result: CreatureActionResult;
@@ -234,7 +244,7 @@ export class CombatCastCalls {
         targetIds.join(','),
         ...places,
       ],
-      (sent) =>
+      (sent, rules) =>
         this.base.client.useCreatureAction({
           campaignId,
           encounterId,
@@ -243,7 +253,10 @@ export class CombatCastCalls {
           targetIds: [...targetIds],
           area: areaOneof(area),
           idempotencyKey: sent,
+          ...confirmedBody(rules),
         }),
+      undefined,
+      confirmedRules,
     );
     return {
       encounter: need(res.encounter, 'UseCreatureAction'),

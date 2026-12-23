@@ -70,11 +70,15 @@ func (s *Service) answerHeld(ctx context.Context, m authz.Membership, req answer
 			return nil, err
 		}
 	}
-	if a.as, err = s.rollerOf(ctx, m, h); err != nil {
+	maker, err := s.rollerOf(ctx, m, h)
+	if err != nil {
 		return nil, err
 	}
-	if a.as != nil {
-		a.caller = &m
+	switch {
+	case h.Kind == heldWeaponAttack: // the one path that runs as the answerer
+		a.maker = maker
+	case maker != nil:
+		a.as, a.caller = maker, &m
 	}
 	out, err := s.rerunHeld(ctx, h, a, state)
 	if err != nil {
@@ -239,10 +243,10 @@ func (s *Service) isMyCharacter(ctx context.Context, m authz.Membership, charact
 
 // rollerOf is the membership the roll is run again as when another than the roller answers it: the roller's own, so
 // that the path finds the roll's character and combatant as it did the first time, and nobody gets a power they
-// did not have. Nil when the roller answers, and for a weapon attack, whose path takes the answerer (the master may
-// act for any combatant). A combatant that no player plays rolls as the master.
+// did not have. Nil when the roller answers. A weapon attack's path takes the answerer all the same (the master may
+// act for any combatant) and reads from this one who made the request. A combatant that no player plays rolls as the master.
 func (s *Service) rollerOf(ctx context.Context, m authz.Membership, h heldRoll) (*authz.Membership, error) {
-	if h.Kind == heldWeaponAttack || h.UserID == "" || h.UserID == m.UserID {
+	if h.UserID == "" || h.UserID == m.UserID {
 		return nil, nil
 	}
 	role, err := s.holdRollerRole(ctx, h)

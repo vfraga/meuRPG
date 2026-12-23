@@ -47,6 +47,7 @@ import { TeleportMap } from '../../../../shared/area-picker/teleport-map';
 import { HeldFollow } from '../../../../core/held-rolls/held-follow';
 import { heldOfferOf } from '../../../../core/held-rolls/held-roll-offer';
 import { HeldRollPrompt } from '../../../../shared/held-roll-prompt/held-roll-prompt';
+import { MasterWarning } from '../../../../shared/rule-warning/master-warning';
 import { RollAnimator } from '../../../../shared/roll-overlay/roll-animator';
 import { RollPicker } from '../../../../shared/roll-picker/roll-picker';
 import { SheetFrame } from '../../../../shared/sheet/sheet-frame/sheet-frame';
@@ -58,6 +59,7 @@ import {
   withoutMaterial,
 } from '../../../../shared/spell-details/spell-details-map';
 import { SpellHelp } from '../../../../shared/spell-details/spell-help';
+import { ConditionPicker } from '../../casting/condition-picker/condition-picker';
 import { AbilityPicker } from '../../effects/ability-picker/ability-picker';
 import { ReleaseBandView } from '../release-band/release-band';
 import { CheckRow } from '../../../../shared/form-fields/check-row';
@@ -80,7 +82,8 @@ import { CastQuestions } from './cast-questions';
 import { CastResult, CastSlots } from './cast-result';
 import type { CastSheetData } from './cast-sheet-types';
 import { CastState } from './cast-state';
-import { CastTargets } from './cast-targets';
+import { OverLimitLine } from '../../../../shared/rule-warning/outside-rule-note';
+import { CastTargets, listOverLimit } from './cast-targets';
 import { CastTexts } from './cast-texts';
 import { DamageTypePicker } from './damage-type-picker';
 import { MetamagicPicker } from './metamagic-picker';
@@ -88,6 +91,8 @@ import { SculptPicker } from './sculpt-picker';
 import { TableOptionPicker } from './table-option-picker';
 
 export type { CastMapData, CastRelease, CastSheetData } from './cast-sheet-types';
+
+let nextId = 0;
 
 /**
  * "Conjurar Mísseis Mágicos" (MR-014, E6-09): the player's cast in a bottom
@@ -108,6 +113,7 @@ export type { CastMapData, CastRelease, CastSheetData } from './cast-sheet-types
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-cast-sheet',
   imports: [
+    ConditionPicker,
     AreaList,
     AreaNotice,
     AreaMap,
@@ -116,6 +122,7 @@ export type { CastMapData, CastRelease, CastSheetData } from './cast-sheet-types
     CastResult,
     CastSlots,
     CastTargets,
+    OverLimitLine,
     AbilityPicker,
     CheckRow,
     DamageTypePicker,
@@ -219,6 +226,23 @@ export class CastSheet {
     this.canApp,
     this.canTypeDamage,
   );
+  /** The count past the slot, said at the foot, over the buttons; the target list points to this id. */
+  protected readonly overLineId = `cast-over-${nextId++}`;
+  /** The sheet's foot: `plain` has the buttons; an attack spell's are in its roll, so its foot is only the count,
+   * when there is one. An area draws its own; a typed pool has its button in its roll. */
+  protected readonly foot = computed(() => {
+    if (this.s.done() || this.gone()) {
+      return '';
+    }
+    if (this.ch.kind() === 'attack') {
+      return this.overLimit() ? 'count' : '';
+    }
+    return this.ar.flow || (this.ch.kind() === 'pool' && this.ch.usesPicker()) ? '' : 'plain';
+  });
+  protected readonly footLine = computed(() => (this.foot() ? this.overLineId : ''));
+  protected readonly overLimit = computed(() =>
+    listOverLimit(this.ch.rule(), this.s.chosen(), this.s.dealt(), this.ch.dartsTotal()),
+  );
   /** The master's Inspiração (RN-43): one spell attack at one target, by a player's character; the master's own cast reads
    * "O mestre agindo por …". */
   protected readonly fav: FavorSpend = new FavorSpend({
@@ -269,6 +293,7 @@ export class CastSheet {
     {
       api: this.api,
       animator: this.animator,
+      warning: inject(MasterWarning),
       fav: this.fav,
       // Only a release has a window to lose: an ordinary cast shows every refusal's sentence.
       windowClosed: this.release ? () => this.watch?.closedByServer() : undefined,

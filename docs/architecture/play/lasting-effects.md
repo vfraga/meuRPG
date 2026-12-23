@@ -58,7 +58,15 @@ A row with `condition_choice` (Blindness/Deafness) takes `condition_key` on `Cas
 `Content.PickedEffect` makes the cast's copy of the definition, with that condition and its audience.
 A readied spell keeps the pick in the event of its Ready (`heldPickOf`), and a held cast keeps it in its stored request.
 `AddLastingEffect` refuses such a spell: the master adds the condition.
-A `roll_bonus` with `save_abilities` counts only on a saving throw of those abilities (`combat.RollBonus`), and `hit` rows of an attack that deals no damage (Ray of Enfeeblement) land at the cast.
+A `roll_bonus` with `save_abilities` counts only on a saving throw of those abilities (`combat.RollBonus`; every road that rolls or previews a save asks `withRollBonus` with the ability, and a table's spell may not write it), and `hit` rows of an attack that deals no damage (Ray of Enfeeblement) land at the cast.
+
+Slow, Fear and Ray of Enfeeblement are `public` rows with a `player_label_pt`: who does not play the creature reads that label alone (the card is the master's and the owner's), a hidden creature or effect gives them nothing, and the table screen shows no effect of anybody (`leaktest/holdrows_test.go`).
+Fear's `end_save.note_pt` is added to the save window's text: the app asks nothing about sight.
+
+Speed multipliers: the highest increase times the lowest reduction (`combat.SpeedPercent`), so Haste and Slow give 100.
+
+A `creatures` target with a `reach_ft` and no count (Pass without Trace, `SpellTarget.Picked`) is no area: it needs at least one target, cover counts, and a readied release names them.
+The other spells with no count (read from the text) are handled as areas.
 
 ## Regaining no hit points
 

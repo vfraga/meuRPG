@@ -330,3 +330,8 @@ app-spell-help {
     margin: 0;
   }
 }
+
+// A rule the master may go past: the gavel in the warning ink.
+.row__why--warn .mat-icon {
+  color: var(--mr-warning-ink);
+}

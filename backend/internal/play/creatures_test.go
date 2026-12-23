@@ -206,11 +206,12 @@ func (a *armed) summonersFight(t *testing.T) *playv1.Encounter {
 // summonWolves casts Conjurar Animais in a combat as the druid's player: two
 // dire wolves (the option of two creatures of challenge rating 1), with the
 // given d20 for their initiative.
-func (a *armed) summonWolves(t *testing.T, u *user, e *playv1.Encounter, face int32) (*playv1.CastSpellResponse, error) {
+func (a *armed) summonWolves(t *testing.T, u *user, e *playv1.Encounter, face int32, confirmed ...playv1.MasterRule) (*playv1.CastSpellResponse, error) {
 	t.Helper()
 	return a.cast(t, u, e, "Sálvia", conjureAnimals, slotOfLevel(3), nil, func(r *playv1.CastSpellRequest) {
 		r.Roll = &playv1.CastSpellRequest_D20Face{D20Face: face}
 		r.Summon = &playv1.SummonChoice{Option: 1, CreatureKeys: []string{direWolf, direWolf}}
+		r.ConfirmedRules = confirmed
 	})
 }
 
@@ -628,10 +629,14 @@ func TestMR037_ConcentrationEndingDismissesTheCastingsCreatures(t *testing.T) {
 	}
 
 	// Casting another concentration spell ends it too: the master casts Conjurar
-	// Animais again (the master has the last word on the economy), and the first
+	// Animais again (past the warning that the action is used), and the first
 	// casting's wolves go, the new ones come.
 	first := byLabel(t, a.get(t, a.master), "Lobo atroz 1").GetCreatureId()
-	if _, err := a.summonWolves(t, a.master, e, 4); err != nil {
+	again := confirmingCast(func(r *playv1.CastSpellRequest) {
+		r.Roll = &playv1.CastSpellRequest_D20Face{D20Face: 4}
+		r.Summon = &playv1.SummonChoice{Option: 1, CreatureKeys: []string{direWolf, direWolf}}
+	}, []playv1.MasterRule{ruleActionUsed})
+	if _, err := a.cast(t, a.master, e, "Sálvia", conjureAnimals, slotOfLevel(3), nil, again); err != nil {
 		t.Fatalf("CastSpell() again error = %v", err)
 	}
 	list := a.mustCreatures(t, a.bia, a.bri)
@@ -1348,7 +1353,7 @@ func TestMR037_UndoChainSurvivesTheCreaturesEvents(t *testing.T) {
 	if _, err := a.summonWolves(t, a.bia, e, 11); err != nil {
 		t.Fatalf("CastSpell() error = %v", err)
 	}
-	if _, err := a.summonWolves(t, a.master, e, 4); err != nil {
+	if _, err := a.summonWolves(t, a.master, e, 4, ruleActionUsed); err != nil {
 		t.Fatalf("CastSpell() again error = %v", err)
 	}
 	a.undoLast(t, e)
@@ -1453,6 +1458,7 @@ func TestMR037_RenamingACreatureRenamesItsCombatantAndFriendlyFireIsNotAHighligh
 		t.Error("the combatant must take the creature's new name")
 	}
 	// Toren hits Sálvia's wolf with a critical: friendly fire, nobody's highlight.
+	a.standBeside(t, e, "Toren", "Sombra")
 	hit, err := a.attackAs(t, a.master, e, "Toren", "equipment:battleaxe", "Sombra", d20(20), true)
 	if err != nil {
 		t.Fatalf("RollAttack() error = %v", err)
@@ -1465,6 +1471,20 @@ func TestMR037_RenamingACreatureRenamesItsCombatantAndFriendlyFireIsNotAHighligh
 	if err != nil || len(h.GetCategories()) != 0 {
 		t.Errorf("highlights = %v, %v, want none: friendly fire counts nowhere", h, err)
 	}
+}
+
+// standBeside moves the combatant, as the master, to a free square that touches the other's.
+func (a *armed) standBeside(t *testing.T, e *playv1.Encounter, label, other string) {
+	t.Helper()
+	at := byLabel(t, a.get(t, a.master), other)
+	for _, d := range [][2]int32{{-1, 0}, {0, -1}, {-1, -1}, {-1, 1}, {1, -1}} {
+		if _, err := a.master.combat.MoveCombatant(t.Context(), connect.NewRequest(&playv1.MoveCombatantRequest{
+			CampaignId: a.campaignID, EncounterId: e.GetId(), CombatantId: a.id(t, label), IdempotencyKey: newKey(), Col: at.GetCol() + d[0], Row: at.GetRow() + d[1],
+		})); err == nil {
+			return
+		}
+	}
+	t.Fatalf("no free square beside %s", other)
 }
 
 // wolfFight starts the cave fight with Toren's wolf "Presa" (the master's gift,

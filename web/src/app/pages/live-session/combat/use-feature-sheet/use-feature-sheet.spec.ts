@@ -22,6 +22,9 @@ import { CombatClient } from '../../../../core/combat/combat-client';
 import { CombatState } from '../../../../core/combat/combat-state';
 import { encounter } from '../../../../core/combat/combat-testing';
 import { UseFeatureSheet, type UseFeatureSheetData } from './use-feature-sheet';
+import { nextTurn } from '../../../../../test-settle';
+import { answerWarnings, warningError } from '../../../../shared/rule-warning/rule-warning-testing';
+import { MasterRule } from '../../../../../gen/meurpg/play/v1/rule_warning_pb';
 
 const flat = (n: Element | null | undefined) =>
   n?.textContent?.replace(/\s+/g, ' ').replace(/ /g, ' ').trim() ?? '';
@@ -88,6 +91,7 @@ describe('UseFeatureSheet (#743)', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     const settle = async () => {
+      await nextTurn();
       await fixture.whenStable();
       fixture.detectChanges();
     };
@@ -388,24 +392,25 @@ describe('UseFeatureSheet (#743)', () => {
         { namePt: 'Entidade simbiótica', economy: ActionEconomy.ACTION },
       );
 
-    it('says why it is spent and asks "Usar mesmo assim"', () => {
+    it('says why it is spent and keeps "Usar": the app warns first', () => {
       const { el, button } = render({ master: true, userLabel: 'Sálvia', option: spent() });
-      expect(flat(el.querySelector('.override')).replace(/^info ?/, '')).toBe(
-        'Reação já usada. O mestre pode usar mesmo assim.',
+      expect(flat(el.querySelector('.override')).replace(/^gavel ?/, '')).toBe(
+        'Reação já usada. O app avisa antes de usar.',
       );
       expect(el.querySelector('.override')?.getAttribute('role')).toBe('status');
-      expect(flat(button('Usar mesmo assim'))).toBe('Usar mesmo assim');
-      expect(button('Usar mesmo assim').getAttribute('aria-disabled')).toBeNull();
+      expect(el.querySelector('.override')?.classList).toContain('override--warn');
+      expect(flat(button('Usar'))).toBe('Usar');
+      expect(button('Usar').getAttribute('aria-disabled')).toBeNull();
     });
 
-    it('calls UseFeature as any use: the server lets the master through', async () => {
+    it('calls UseFeature as any use: the server warns the master before it lets the use through', async () => {
       useFeature.mockResolvedValue({
         encounter: create(EncounterSchema, { id: 'enc', revision: 3 }),
         healed: 0,
         tempHp: 0,
       });
       const { button, click, settle } = render({ master: true, option: spent() });
-      click(button('Usar mesmo assim'));
+      click(button('Usar'));
       await settle();
       expect(useFeature).toHaveBeenCalledWith(
         {
@@ -428,5 +433,54 @@ describe('UseFeatureSheet (#743)', () => {
       const player = render({ master: false, option: spent() });
       expect(player.el.querySelector('.override')).toBeNull();
     });
+  });
+});
+
+describe('UseFeatureSheet: the master’s warning', () => {
+  it('"Cancelar" keeps the sheet, a yes sends the listed rules', async () => {
+    const warned = warningError([MasterRule.ACTION_USED]);
+    const useFeature = vi
+      .fn()
+      .mockRejectedValueOnce(warned)
+      .mockRejectedValueOnce(warned)
+      .mockResolvedValue({
+        encounter: create(EncounterSchema, { id: 'enc' }),
+        healed: 0,
+        tempHp: 0,
+      });
+    const close = vi.fn();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: CombatClient, useValue: { features: { useFeature } } },
+        {
+          provide: MAT_DIALOG_DATA,
+          useValue: {
+            campaignId: 'camp',
+            encounterId: 'enc',
+            combatantId: 'a',
+            userLabel: 'Sálvia',
+            option: create(ActionOptionSchema, { action: { key: 'feature:x', namePt: 'Marca' } }),
+            targets: [],
+            resource: undefined,
+            master: true,
+            state: new CombatState(),
+          },
+        },
+        { provide: MatDialogRef, useValue: { close, disableClose: false } },
+      ],
+    });
+    const dialog = answerWarnings(false, true);
+    const fixture = TestBed.createComponent(UseFeatureSheet);
+    fixture.detectChanges();
+    const cmp = fixture.componentInstance as unknown as { use(): Promise<void>; busy(): boolean };
+
+    await cmp.use();
+    expect(dialog.opened[0].subtitle).toBe('Marca');
+    expect(cmp.busy()).toBe(false);
+    expect(close).not.toHaveBeenCalled();
+
+    await cmp.use();
+    expect(useFeature.mock.lastCall?.[0].confirmedRules).toEqual([MasterRule.ACTION_USED]);
+    expect(close).toHaveBeenCalled();
   });
 });

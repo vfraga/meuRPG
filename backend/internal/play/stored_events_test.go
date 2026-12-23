@@ -413,6 +413,7 @@ var sqlPayloadPaths = map[string][]sqlPath{
 	"scene_attempt_granted": {{"ListSceneAttemptGrantEvents", "action_id", "string"}},
 	"rest_taken":            {{"HasLongRestInSession", "kind", "string"}, {"GetLatestRestKindInSession", "kind", "string"}},
 	"hit_dice_spent":        {{"HasSongOfRestSinceLatestRest", "song_sides", "number"}},
+	"opportunity_offered":   {{"GetOfferRulesEvent", "offer_id", "string"}, {"GetOfferRulesEvent", "rules_passed", "array"}},
 	"free_roll_rolled":      {{"ListFreeRollEvents", "secret", "bool"}},
 }
 

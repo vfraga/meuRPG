@@ -86,6 +86,7 @@ func TestLastingCoreASpellsEffectKeepsItsClockAndDC(t *testing.T) {
 	t.Parallel()
 	a := newRiderCasters(t)
 	e := a.closeFight(t)
+	a.put(t, "Pensantus", 3, 4) // Mage Armor is a touch spell: next to Toren and Brisa
 	var l coreLog
 	cast := func(caster, spell string, slot int32, targets ...string) {
 		t.Helper()

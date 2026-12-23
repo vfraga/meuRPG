@@ -36,9 +36,11 @@ import {
   readyMoveText,
 } from '../../../../core/combat/ready-text';
 import type { CastChoice } from '../../../../core/combat/ready-choices';
+import { needsCondition } from '../../../../core/effects/condition-choice';
 import { ActionKey } from '../../../../core/connect/idempotency';
 import { SheetFrame } from '../../../../shared/sheet/sheet-frame/sheet-frame';
 import { injectSheet } from '../../../../shared/sheet/sheet-host';
+import { ConditionPicker } from '../../casting/condition-picker/condition-picker';
 import { ResourcePick } from '../resource-pick/resource-pick';
 
 /** What the page hands the Ready sheet. */
@@ -78,7 +80,7 @@ export interface ReadySheetData {
 @Component({
   selector: 'app-ready-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, MatIconModule, ResourcePick, SheetFrame],
+  imports: [ConditionPicker, MatButtonModule, MatIconModule, ResourcePick, SheetFrame],
   templateUrl: './ready-sheet.html',
   styleUrls: ['../resource-pick/resource-sheet.scss', './ready-sheet.scss'],
 })
@@ -119,6 +121,10 @@ export class ReadySheet {
     }
   });
   protected readonly row = computed(() => this.rows().find((r) => r.id === this.key()));
+  protected readonly conditionKey = signal('');
+  protected readonly asksCondition = computed(
+    () => this.kind() === 'spell' && needsCondition(this.key()),
+  );
   protected readonly slots = computed(() =>
     this.kind() === 'spell' ? (this.row()?.slots ?? []) : [],
   );
@@ -142,6 +148,7 @@ export class ReadySheet {
     slotLevel: this.slotLevel(),
     targetId: this.targetId(),
     trigger: this.triggerText(),
+    conditionKey: this.conditionKey(),
   }));
   protected readonly missing = computed(() =>
     readyMissing(this.pick(), this.row(), this.kindBlocked()),

@@ -19,12 +19,12 @@ import (
 const revivify = "spell:revivify"
 
 // ilaria is a cleric of the Life domain at level 5, with Revivify prepared.
-func (u *user) ilaria(t *testing.T, campaignID string) *charactersv1.Character {
+func (u *user) ilaria(t *testing.T, campaignID string, more ...string) *charactersv1.Character {
 	t.Helper()
 	sheet := &charactersv1.CharacterSheet{Content: &charactersv1.CharacterSheet_Full{Full: &charactersv1.FullSheet{
 		BaseScores: &rulesv1.AbilityScores{Strength: 10, Dexterity: 12, Constitution: 14, Intelligence: 10, Wisdom: 16, Charisma: 10},
 		RaceKey:    "race:human", Classes: []*charactersv1.ClassLevel{classLevel("class:cleric", 5, "subclass:life")},
-		WeaponKeys: []string{maceKey}, CantripKeys: []string{sacredFlame}, PreparedSpellKeys: []string{cureWounds, revivify},
+		WeaponKeys: []string{maceKey}, CantripKeys: []string{sacredFlame}, PreparedSpellKeys: append([]string{cureWounds, revivify}, more...),
 	}}}
 	res, err := u.characters.CreateCharacter(t.Context(), connect.NewRequest(&charactersv1.CreateCharacterRequest{
 		CampaignId: campaignID, Kind: charactersv1.CharacterKind_CHARACTER_KIND_PLAYER, Name: "Ilaria", Sheet: sheet,
@@ -43,13 +43,13 @@ func newMortuary(t *testing.T) (*armed, *playv1.Encounter) {
 }
 
 // newMortuaryWithout is newMortuary with one character left out of the combat, which the master
-// takes out during the set-up: a player's combatant cannot leave a combat that is running.
-func newMortuaryWithout(t *testing.T, out string) (*armed, *playv1.Encounter) {
+// takes out during the set-up: a player's combatant cannot leave a combat that is running. more are spells Ilaria prepares too.
+func newMortuaryWithout(t *testing.T, out string, more ...string) (*armed, *playv1.Encounter) {
 	t.Helper()
 	a := newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 4,
 			&rulesv1.AbilityScores{Strength: 16, Dexterity: 13, Constitution: 14, Intelligence: 10, Wisdom: 10, Charisma: 8}, []string{battleaxe}, nil)
-		a.pens = a.ana.ilaria(t, a.campaignID)
+		a.pens = a.ana.ilaria(t, a.campaignID, more...)
 		a.bri = a.bia.hero(t, a.campaignID, "Brisa", "class:fighter", "race:human", 2,
 			&rulesv1.AbilityScores{Strength: 10, Dexterity: 16, Constitution: 14, Intelligence: 10, Wisdom: 10, Charisma: 8}, []string{rapier}, nil)
 	})

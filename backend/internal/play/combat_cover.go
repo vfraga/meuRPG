@@ -16,7 +16,8 @@ import (
 // degree, another creature in between half: grid.Terrain.CoverBetween) and the
 // master's manual mark on the target. Degrees never add. Half cover is +2 to AC
 // and to Dexterity saves, three-quarters +5; a target with total cover cannot be
-// targeted by an attack or a single-target spell.
+// targeted by an attack or a single-target spell: a player is refused, and the
+// master is warned (TOTAL_COVER) and may go ahead.
 //
 // The cover depends on who attacks, so it is worked out for each attacker and
 // never stored; only the master's mark is a column. The armor class it changes
@@ -74,8 +75,8 @@ func coverPool(cs []playdb.Combatant, v combatViewer) []playdb.Combatant {
 
 // bonus is what the cover adds to the target's armor class and Dexterity saves:
 // 2 for half, 5 for three-quarters. Total cover adds nothing: it makes the
-// target untargetable, and where the master lets an attack through anyway the
-// armor class is the sheet's.
+// target untargetable, and where the master confirms the warning and goes ahead
+// the armor class is the sheet's.
 func (c coverView) bonus() int {
 	switch c.degree {
 	case grid.CoverHalf:

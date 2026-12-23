@@ -32,6 +32,8 @@ export interface EffectCardView {
   readonly clock: string;
   /** "No fim de cada turno seu: teste de resistência de Sabedoria." */
   readonly save: string;
+  /** "Para se soltar: ..." on the card of a creature a spell holds; empty on any other. */
+  readonly breakFree?: string;
   /** The lines of "O que isso muda". */
   readonly changes: readonly string[];
 }
@@ -51,6 +53,13 @@ function saveLine(effect: LastingEffect): string {
     return `No começo de cada turno seu: teste de resistência de ${saveWords(effect.startSave)}.`;
   }
   return '';
+}
+
+/** How the bearer gets free: the action and the ability; the player never reads the DC. */
+function breakFreeLine(effect: LastingEffect): string {
+  return effect.breakFreeAbility
+    ? `Para se soltar: use a ação e faça um teste de ${abilityName(effect.breakFreeAbility, '')} contra a CD da magia.`
+    : '';
 }
 
 /** What a pending hit effect does, as the sentence of its card; empty for any other row and for one a hit already spent. */
@@ -73,6 +82,7 @@ export function combatCards(
     tags: [...e.tagsPt],
     clock: e.clockTextPt,
     save: saveLine(e),
+    breakFree: breakFreeLine(e),
     changes: [...hitLines(e, markNameOf), ...e.changesPt],
   }));
 }
@@ -110,6 +120,7 @@ export function characterCards(effects: readonly CharacterEffect[]): EffectCardV
       tags: [...e.tagsPt],
       clock: timed ? '' : upFirst(e.durationTextPt),
       save: '',
+      breakFree: '',
       changes: [],
     };
   });

@@ -6,13 +6,28 @@ import {
   type Dealt,
   type TargetRule,
   dartsPlaced,
+  overLimitText,
+  pickLimit,
 } from '../../../../core/combat/cast-flow';
 import { combatantInitial } from '../../../../core/combat/combat-view';
 import { reachChoices, reachLabel, type ReachAsk } from '../../../../core/combat/reach-mark';
 import { ChoiceRow } from '../../../../shared/choice-row/choice-row';
 import { CombatantToken } from '../../../../shared/combatant-token/combatant-token';
+import { OutsideRuleNote, OverLimitLine } from '../../../../shared/rule-warning/outside-rule-note';
 
 let nextId = 0;
+
+/** The count's line of a target list: darts or rays placed, else creatures ticked, past what the slot takes; else `''`. */
+export function listOverLimit(
+  rule: TargetRule,
+  chosen: readonly string[],
+  dealt: Dealt,
+  total: number,
+): string {
+  return rule.kind === 'darts'
+    ? overLimitText(rule, dartsPlaced(dealt), total)
+    : overLimitText(rule, chosen.length);
+}
 
 /**
  * The target step of the cast sheet (E6-09): who the spell touches. One
@@ -24,11 +39,11 @@ let nextId = 0;
  */
 @Component({
   selector: 'app-cast-targets',
-  imports: [ChoiceRow, CombatantToken, MatIconModule],
+  imports: [ChoiceRow, CombatantToken, MatIconModule, OutsideRuleNote, OverLimitLine],
   template: `
     <span class="cap" [id]="id + '-l'">{{ caption() }}</span>
     @if (rule().kind === 'darts') {
-      <ul class="darts" [attr.aria-labelledby]="id + '-l'">
+      <ul class="darts" [attr.aria-labelledby]="id + '-l'" [attr.aria-describedby]="describedBy()">
         @for (t of rows(); track t.id) {
           <li class="dart" [class.dart--off]="t.blocked">
             <app-combatant-token [initial]="initial(t.label)" [npc]="isNpc(t.id) && !isCreature(t.id)" [creature]="isCreature(t.id)" [size]="30" />
@@ -38,12 +53,16 @@ let nextId = 0;
               @if (t.blocked) {
                 <span class="why"><mat-icon aria-hidden="true">block</mat-icon>{{ t.blocked }}</span>
               }
+              @if (t.warn) {
+                <span class="why why--warn" [id]="id + '-w-' + t.id"><mat-icon aria-hidden="true">gavel</mat-icon>{{ t.warn }}</span>
+              }
             </span>
             <span class="step" role="group" [attr.aria-label]="(rays() ? 'Raios em ' : 'Dardos em ') + t.label">
               <button
                 type="button"
                 class="step__btn"
                 [attr.aria-label]="(rays() ? 'Tirar um raio de ' : 'Tirar um dardo de ') + t.label"
+                [attr.aria-describedby]="t.warn ? id + '-w-' + t.id : null"
                 [disabled]="!!t.blocked"
                 [attr.aria-disabled]="!t.blocked && (dealt().get(t.id) ?? 0) === 0 ? 'true' : null"
                 (click)="step(t.id, -1)"
@@ -55,8 +74,9 @@ let nextId = 0;
                 type="button"
                 class="step__btn"
                 [attr.aria-label]="(rays() ? 'Pôr um raio em ' : 'Pôr um dardo em ') + t.label"
+                [attr.aria-describedby]="t.warn ? id + '-w-' + t.id : null"
                 [disabled]="!!t.blocked"
-                [attr.aria-disabled]="!t.blocked && placed() >= total() ? 'true' : null"
+                [attr.aria-disabled]="!t.blocked && placed() >= limit() ? 'true' : null"
                 (click)="step(t.id, 1)"
               >
                 <mat-icon aria-hidden="true">add</mat-icon>
@@ -79,15 +99,23 @@ let nextId = 0;
         }
       </ul>
     } @else {
-      <div class="targets" [attr.role]="rule().kind === 'single' ? 'radiogroup' : 'group'" [attr.aria-labelledby]="id + '-l'">
-        @for (t of rows(); track t.id) {
+      <div
+        class="targets"
+        [attr.role]="rule().kind === 'single' ? 'radiogroup' : 'group'"
+        [attr.aria-labelledby]="id + '-l'"
+        [attr.aria-describedby]="describedBy()"
+      >
+        <!-- Drawn again when the list turns into a choice of one: a box that becomes a radio in place loses its tick. -->
+        @for (o of options(); track o.key) {
+          @let t = o.row;
           <label class="target" [class.target--off]="t.blocked || (!chosen().includes(t.id) && full())">
             <input
               [type]="rule().kind === 'single' ? 'radio' : 'checkbox'"
               class="mr-visually-hidden"
               [name]="id"
-              [checked]="chosen().includes(t.id)"
+              [checked]="ticked().includes(t.id)"
               [disabled]="!!t.blocked || (!chosen().includes(t.id) && full())"
+              [attr.aria-describedby]="t.warn ? id + '-w-' + t.id : null"
               (change)="toggle.emit(t.id)"
             />
             <app-combatant-token [initial]="initial(t.label)" [npc]="isNpc(t.id) && !isCreature(t.id)" [creature]="isCreature(t.id)" [size]="30" />
@@ -104,6 +132,9 @@ let nextId = 0;
               }
               @if (t.blocked) {
                 <span class="why"><mat-icon aria-hidden="true">block</mat-icon>{{ t.blocked }}</span>
+              }
+              @if (t.warn) {
+                <span class="why why--warn" [id]="id + '-w-' + t.id"><mat-icon aria-hidden="true">gavel</mat-icon>{{ t.warn }}</span>
               }
             </span>
             <!-- The same mark as the slot cards: a check circle when chosen, an empty one when not. -->
@@ -128,6 +159,12 @@ let nextId = 0;
         <p class="note">O mestre confere quem está na área. Você não vê os pontos de vida dos inimigos.</p>
       }
     }
+    @if (outside()) {
+      <app-outside-rule-note [id]="id + '-out'" />
+    }
+    @if (!footLine()) {
+      <app-over-limit [id]="id + '-over'" [text]="overLimit()" />
+    }
   `,
   styleUrl: './cast-targets.scss',
 })
@@ -138,6 +175,8 @@ export class CastTargets {
   readonly dealt = input<Dealt>(new Map());
   /** Magic Missile: how many darts the slot makes. */
   readonly total = input(0);
+  /** The id of the count's line when the sheet draws it at its foot; empty: the list draws it under its rows. */
+  readonly footLine = input('');
   /** The ids of the NPCs, drawn as squares. */
   readonly npcs = input<ReadonlySet<string>>(new Set());
   /** The targets that are a player's creatures: the round dashed token, not the NPC's rounded square. */
@@ -160,6 +199,27 @@ export class CastTargets {
   readonly deal = output<{ id: string; delta: 1 | -1 }>();
 
   protected readonly id = `cast-targets-${nextId++}`;
+  protected readonly outside = computed(() => this.rows().some((r) => !!r.warn));
+  /** The master picked past the slot's number: the line under the list, or at the sheet's foot, says it. */
+  protected readonly overLimit = computed(() =>
+    listOverLimit(this.rule(), this.chosen(), this.dealt(), this.total()),
+  );
+  /** What says more about the picker: the note on the marked rows and the line past the number. */
+  protected readonly describedBy = computed(
+    () =>
+      [
+        this.outside() ? `${this.id}-out` : '',
+        this.overLimit() ? this.footLine() || `${this.id}-over` : '',
+      ]
+        .filter(Boolean)
+        .join(' ') || null,
+  );
+  /** What shows as ticked: never more than the list holds, or a radio of the same group would untick the one kept. */
+  protected readonly ticked = computed(() => this.chosen().slice(0, pickLimit(this.rule())));
+  /** The list's rows, keyed by the kind of choice too: a box that becomes a radio in place loses its tick. */
+  protected readonly options = computed(() =>
+    this.rows().map((row) => ({ row, key: `${this.rule().kind}:${row.id}` })),
+  );
   protected readonly reachLabel = reachLabel;
   protected readonly reachChoices = computed(() =>
     reachChoices(this.reachAsk() ?? 'ranged', this.distant()),
@@ -167,8 +227,10 @@ export class CastTargets {
   protected readonly rays = computed(() => this.rule().rays === true);
   protected readonly placed = computed(() => dartsPlaced(this.dealt()));
   protected readonly full = computed(
-    () => this.rule().kind === 'multi' && this.chosen().length >= this.rule().max,
+    () => this.rule().kind === 'multi' && this.chosen().length >= pickLimit(this.rule()),
   );
+  /** The most darts or rays to hand out. */
+  protected readonly limit = computed(() => pickLimit(this.rule(), this.total()));
   protected readonly caption = computed(() => {
     const r = this.rule();
     switch (r.kind) {
@@ -179,6 +241,9 @@ export class CastTargets {
       default:
         if (this.area()) {
           return 'Quem está na área da magia';
+        }
+        if (r.max === 1) {
+          return 'Escolha o alvo (só quem você vê)';
         }
         return r.min === 0
           ? 'Quem a magia atinge (pode ser ninguém)'
@@ -193,7 +258,7 @@ export class CastTargets {
    */
   protected step(id: string, delta: 1 | -1): void {
     const now = this.dealt().get(id) ?? 0;
-    if (delta > 0 ? this.placed() >= this.total() : now === 0) {
+    if (delta > 0 ? this.placed() >= this.limit() : now === 0) {
       return;
     }
     this.deal.emit({ id, delta });

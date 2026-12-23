@@ -23,6 +23,8 @@ import {
 } from '../../../gen/meurpg/play/v1/contest_types_pb';
 import { CONNECT_TRANSPORT } from '../connect/transport';
 import { asksLucky, heldOfferOf } from '../held-rolls/held-roll-offer';
+import { confirmedBody } from './combat-client-wire';
+import type { MasterRule } from '../../../gen/meurpg/play/v1/rule_warning_pb';
 
 /** How a check's d20 comes: the app rolls it, or the faces typed from the physical dice (one face, or the pair for a roll with
  * advantage or disadvantage). */
@@ -55,6 +57,8 @@ export interface StartContestInput {
   readonly maneuverFace?: number;
   /** The initiator spends the master's Inspiração on the d20 (`StartContestRequest.spend_favor`). */
   readonly spendFavor?: boolean;
+  /** The rules the master confirmed after a warning. */
+  readonly confirmedRules?: readonly MasterRule[];
 }
 
 /** What the defender answers (`RespondContest`): the skill and the roll, or the roll left to the master. */
@@ -80,6 +84,8 @@ export interface HelpInput {
   readonly taskKey: string;
   /** The creature an ATTACK help is aimed at; empty for a check. */
   readonly targetId: string;
+  /** The rules the master confirmed after a warning. */
+  readonly confirmedRules?: readonly MasterRule[];
 }
 
 /** The master's decision on a Hide (`ResolveHide`). */
@@ -152,6 +158,7 @@ export class ContestClient {
       ...(input.maneuverKey ? { maneuverKey: input.maneuverKey } : {}),
       ...(input.maneuverFace ? { maneuverFace: input.maneuverFace } : {}),
       ...(input.spendFavor ? { spendFavor: true } : {}),
+      ...confirmedBody(input.confirmedRules),
     });
     return {
       encounter: need(res.encounter, 'StartContest'),
@@ -210,6 +217,7 @@ export class ContestClient {
     die: CheckDie,
     key: string,
     spendFavor = false,
+    confirmedRules?: readonly MasterRule[],
   ): Promise<{
     readonly encounter: Encounter;
     readonly attempt: HideAttemptView | undefined;
@@ -223,6 +231,7 @@ export class ContestClient {
       actionKey,
       roll: rollInput(die),
       ...(spendFavor ? { spendFavor: true } : {}),
+      ...confirmedBody(confirmedRules),
     });
     return {
       encounter: need(res.encounter, 'Hide'),
@@ -245,6 +254,7 @@ export class ContestClient {
       allyId: input.allyId,
       taskKey: input.taskKey,
       targetId: input.targetId,
+      ...confirmedBody(input.confirmedRules),
     });
     return { encounter: need(res.encounter, 'Help'), help: need(res.help, 'Help') };
   }

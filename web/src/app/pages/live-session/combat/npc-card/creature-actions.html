@@ -32,17 +32,7 @@
   }
 
   @if (needsTargets()) {
-    <div class="targets" role="group" aria-labelledby="acts-targets">
-      <p class="acts__sub" id="acts-targets">{{ theatre() ? 'Quem a ação atinge (você decide quem está ao alcance)' : 'Quem a ação atinge' }}</p>
-      <ul class="targets__list">
-        @for (c of candidates(); track c.id) {
-          <li class="targets__row">
-            <app-check-box [checked]="chosen().has(c.id)" [label]="'Alvo: ' + c.label" (toggle)="toggle(c.id)" />
-            <span aria-hidden="true">{{ c.label }}</span>
-          </li>
-        }
-      </ul>
-    </div>
+    <app-action-target-rows headingId="acts-targets" [heading]="targetsTitle()" [rows]="sharedRows()" (picked)="toggle($event)" />
   }
 
   <ul class="acts__list">
@@ -90,6 +80,9 @@
         @if (c.text && textOpen().has(c.action.key)) {
           <p class="act__text" [id]="'act-text-' + $index"><span class="act__tag">Texto do SRD, em inglês</span><span lang="en">{{ c.text }}</span></p>
         }
+        @if (c.rows) {
+          <app-action-target-rows [headingId]="'act-targets-' + $index" [heading]="targetsTitle()" [rows]="c.rows" (picked)="toggle($event, c.action)" />
+        }
         <div class="act__use">
           <button
             matButton="outlined"
@@ -97,7 +90,7 @@
             class="offer"
             [class.mr-button--off]="!!c.why"
             [attr.aria-label]="'Usar ' + c.name"
-            [attr.aria-describedby]="c.why ? 'act-why-' + $index : null"
+            [attr.aria-describedby]="c.why || c.warn ? 'act-why-' + $index : null"
             [disabled]="busy() || turnBusy() || !!c.why"
             disabledInteractive
             (click)="use(c.action)"
@@ -106,6 +99,8 @@
           </button>
           @if (c.why) {
             <p class="act__why" [id]="'act-why-' + $index"><mat-icon aria-hidden="true">block</mat-icon>{{ c.why }}</p>
+          } @else if (c.warn) {
+            <p class="act__why act__why--warn" [id]="'act-why-' + $index"><mat-icon aria-hidden="true">gavel</mat-icon>{{ c.warn }}</p>
           }
         </div>
       </li>

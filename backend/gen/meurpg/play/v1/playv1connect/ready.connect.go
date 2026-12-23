@@ -99,6 +99,8 @@ type ReadyServiceClient interface {
 	//   - `failed_precondition` (EncounterBlocked): NOT_ACTIVE; COMBATANT_DOWN (the readier is defeated or at 0 hit
 	//     points); CANNOT_ACT (incapacitated, or an effect takes its reactions); REACTION_USED (the reaction was spent
 	//     since); REACTION_PENDING (its READIED window is open already). Surprise is refused as a contest's SURPRISED.
+	// For an NPC with its reaction spent the master is warned instead (MasterRuleWarning): confirmed, the window opens,
+	// and its use keeps the rule without asking again.
 	FireReadied(context.Context, *connect.Request[v1.FireReadiedRequest]) (*connect.Response[v1.FireReadiedResponse], error)
 	// CancelReadied gives up a readied action that waits: its row ends, and the action spent to ready it does not come
 	// back. Only on the readier's own turn, by its player or the master.
@@ -213,6 +215,8 @@ type ReadyServiceHandler interface {
 	//   - `failed_precondition` (EncounterBlocked): NOT_ACTIVE; COMBATANT_DOWN (the readier is defeated or at 0 hit
 	//     points); CANNOT_ACT (incapacitated, or an effect takes its reactions); REACTION_USED (the reaction was spent
 	//     since); REACTION_PENDING (its READIED window is open already). Surprise is refused as a contest's SURPRISED.
+	// For an NPC with its reaction spent the master is warned instead (MasterRuleWarning): confirmed, the window opens,
+	// and its use keeps the rule without asking again.
 	FireReadied(context.Context, *connect.Request[v1.FireReadiedRequest]) (*connect.Response[v1.FireReadiedResponse], error)
 	// CancelReadied gives up a readied action that waits: its row ends, and the action spent to ready it does not come
 	// back. Only on the readier's own turn, by its player or the master.

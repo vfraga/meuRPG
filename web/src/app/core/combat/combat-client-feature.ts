@@ -4,7 +4,8 @@ import { createClient } from '@connectrpc/connect';
 import type { Encounter } from '../../../gen/meurpg/play/v1/combat_pb';
 import { FeatureService } from '../../../gen/meurpg/play/v1/features_pb';
 import { CONNECT_TRANSPORT } from '../connect/transport';
-import { need } from './combat-client-wire';
+import { confirmedBody, need } from './combat-client-wire';
+import type { MasterRule } from '../../../gen/meurpg/play/v1/rule_warning_pb';
 
 /** What one use of a feature did: the combat as it is now, and what it healed and gave (the master's and the user's player's; 0 for the others). */
 export interface FeatureUseResult {
@@ -24,6 +25,8 @@ export interface FeatureUseArgs {
   readonly targetIds?: readonly string[];
   /** One of the keys the feature offers; none when it offers none. */
   readonly choice?: string;
+  /** The rules the master confirmed after a warning. */
+  readonly confirmedRules?: readonly MasterRule[];
 }
 
 /** The call that uses a feature of a combatant (`FeatureService.UseFeature`): a table feature whose action declares a `use`. */
@@ -40,6 +43,7 @@ export class CombatFeatureCalls {
       targetIds: [...(args.targetIds ?? [])],
       choice: args.choice ?? '',
       idempotencyKey: key,
+      ...confirmedBody(args.confirmedRules),
     });
     return {
       encounter: need(res.encounter, 'UseFeature'),

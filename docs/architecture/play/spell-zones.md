@@ -11,14 +11,14 @@ A lasting effect belongs to one target and has its own clock; a zone has no sing
 Its life has three points, each a single call: the cast makes it (`createZone`), the end of a concentration deletes it (`endZonesOf`, called by `endConcentrationEffects`, so every way a concentration ends reaches it, `stopConcentrating` and `endConcentrationAtZero` included), and the start of the caster's turn deletes it when its round is out (`endZonesOutOfTime`).
 The foreign keys delete it with the combat or the caster.
 
-`zoneDefs` (`zones_catalog.go`) is the table of the twelve spells: kind (damage, restrain, prone, open, retch, spikes or wall), shape and size (`growsFt` is what a slot above the spell's level adds to the radius, `sizeAt`), how the cast places it (`AreaPlacement`), how it moves, the save, when it catches (`onEnter`, `onStart`, `onCast`, `onTurnEnd`), the effect a restraint puts on a creature (`restrainKey`), whether it spares the caster's side, whether the cast still hits the creatures inside, and what it does to sight (`sight`: none, cloud or dark).
+`zonedef.Defs` (`play/zonedef`) is the table of the twelve spells: kind (damage, restrain, prone, open, retch, spikes or wall), shape and size (`growsFt` is what a slot above the spell's level adds to the radius, `SizeAt`), how the cast places it (`AreaPlacement`), how it moves, the save, when it catches (`OnEnter`, `OnStart`, `OnCast`, `OnTurnEnd`), the effect a restraint puts on a creature (`RestrainKey`), whether it spares the caster's side, whether the cast still hits the creatures inside, and what it does to sight (`Sight`: none, cloud or dark).
 Another spell with a lingering area is another row, plus its entry in the catalogue of lasting effects if it also puts an effect on its targets.
 `placementOf`, `areaOf` and the area fields of the turn options read the row first, so the preview, the cast and the options lay the area out as the zone does.
 A cube is centred on its point (`Area.FromPoint`, an even side puts the extra square on the larger side).
 
 ## The table's own spell
 
-A table spell with `TableSpell.zone` (`rules/v1/table_content.proto`: a trigger and `follows_caster`) keeps its area through the same code. `rules` checks it in `checkSpellZone` (`overlay_spell.go`: refusals at `zone`, `zone.trigger` and `zone.follows_caster`, one sentence each) and keeps it as `Content.SpellZone`; `characters` fills `link.Spell.Zone`; `zoneDefOfSpell` returns the SRD row or `zoneDefOfRule`, one `zoneDef` value either way. A table zone's definition is kept in the row (`spell_zones.def`, JSON, migration 00268) so that it outlives an edit of the spell; an SRD zone keeps none, its row of `zoneDefs` is the truth. The trigger is `onEnter` and `onStart` of the definition, read by `zone.asks`. A table zone has the shape, size, save, damage and time of the spell; with no save the damage is the offered roll (`catchWithoutSave`).
+A table spell with `TableSpell.zone` (`rules/v1/table_content.proto`: a trigger and `follows_caster`) keeps its area through the same code. `rules` checks it in `checkSpellZone` (`overlay_spell.go`: refusals at `zone`, `zone.trigger` and `zone.follows_caster`, one sentence each) and keeps it as `Content.SpellZone`; `characters` fills `link.Spell.Zone`; `zonedef.OfSpell` returns the SRD row or the zone of the table spell's rule, one `zonedef.Def` value either way. A table zone's definition is kept in the row (`spell_zones.def`, JSON, migration 00268) so that it outlives an edit of the spell; an SRD zone keeps none, its row of `zonedef.Defs` is the truth. The trigger is `OnEnter` and `OnStart` of the definition, read by `zone.asks`. A table zone has the shape, size, save, damage and time of the spell; with no save the damage is the offered roll (`catchWithoutSave`).
 
 ## The cast
 
@@ -27,10 +27,10 @@ A zone is laid only when the request chooses a point (`origin`): `placeArea` the
 `castFlow.affect` hands a placed cast of a zone spell to `affectZone`.
 Moonbeam, Spirit Guardians and Cloudkill hit nobody at the cast.
 Grease and Entangle catch the creatures standing in the area once the zone exists (`catchWhoIsInside`, reason `zone_cast`).
-Fog Cloud, Darkness and Silence (`zoneOpen`) catch nobody.
-Stinking Cloud (`zoneRetch`) catches at the start of a turn only.
-Spike Growth (`zoneSpikes`) catches nobody at the cast.
-Wall of Fire (`zoneWall`) catches the creatures inside the wall at the cast.
+Fog Cloud, Darkness and Silence (`zonedef.open`) catch nobody.
+Stinking Cloud (`zonedef.Retch`) catches at the start of a turn only.
+Spike Growth (`zonedef.Spikes`) catches nobody at the cast.
+Wall of Fire (`zonedef.Wall`) catches the creatures inside the wall at the cast.
 Web runs `hitTarget` and `applyLastingSpell`, so the creatures inside get the web's effect.
 `createZone` keeps `plan.origin` and `plan.squares` (what `planArea` worked out, walls included), the caster's DC, the damage at the cast's slot level and the end round (`SpellEffectRounds`).
 The cast's event records every creature a catch at the cast caught, whatever its save: `made.Hits` holds one `castHit` for each, with the save of an NPC the server rolled at once (none for a creature whose save waits), and the conditions a player's character had before for Grease.
@@ -62,7 +62,7 @@ The undo of a move, of a push or of a shove puts the creature back and re-evalua
 1. The checks: the creature is on the map and standing; it is not spared (Spirit Guardians leaves the caster and the caster's `side` alone); the zone has not caught it on this turn (`hit_marks`, below). A restraining zone also skips a creature the spell holds or asks a save of already (`heldByZone`). The cast's catch has its own mark (`"<mark>:cast"`), so a creature caught at the cast is asked again if it leaves and comes back on that turn.
 2. The turn is written first: `hit_marks[creature] = "<round>:<first combatant of the turn>"`. At a turn start the mark is built from the turn that starts; in the middle of a change it is built from the encounter's current turn.
 3. The saving throw: `zoneSave` calls `spellSave` with a `link.Spell` made of the zone's save, so it is the cast's save (modes, auto-fail, Lucky, effect dice).
-4. The effect: `dealZoneDamage` rolls the dice and halves them on a pass, applies the target's resistances, immunities and vulnerabilities through `settleDamage` (the reader of an attack's damage, `settleLanding`: the target's own, the lasting effects' and Silence's thunder), and inserts an effect pending damage (`InsertEffectPendingDamage`, `effect_source_key` the spell), with the steps kept (`pending_damages.steps`) when any applied, so the master reads them in the pending damage (a hidden effect's step shows its name to the master alone, RN-10); landed by `landDamage` (an NPC or creature takes it, a character's waits for the master); `afterDamage` then opens the concentration save as for any damage. A restraining zone instead adds its `restrainKey` effect on a failure (`restrainInZone`: `effect:web-restrained`, `effect:entangle-restrained`; both are broken by a Strength check), and a prone zone gives `condition:prone` (`knockProne`), which lasts until the creature stands up.
+4. The effect: `dealZoneDamage` rolls the dice and halves them on a pass, applies the target's resistances, immunities and vulnerabilities through `settleDamage` (the reader of an attack's damage, `settleLanding`: the target's own, the lasting effects' and Silence's thunder), and inserts an effect pending damage (`InsertEffectPendingDamage`, `effect_source_key` the spell), with the steps kept (`pending_damages.steps`) when any applied, so the master reads them in the pending damage (a hidden effect's step shows its name to the master alone, RN-10); landed by `landDamage` (an NPC or creature takes it, a character's waits for the master); `afterDamage` then opens the concentration save as for any damage. A restraining zone instead adds its `RestrainKey` effect on a failure (`restrainInZone`: `effect:web-restrained`, `effect:entangle-restrained`; both are broken by a Strength check), and a prone zone gives `condition:prone` (`knockProne`), which lasts until the creature stands up.
 5. One event, `spell_zone_triggered`, with a `lastingEvent` (change `saved` or `failed`, reason `zone_enter`, `zone_start`, `zone_cast`, `zone_end` or `zone_move`, the roll, the DC and the damage).
 
 The events a zone leaves (`spell_zone_triggered`, `spell_zone_moved`, and the `lasting_effect_ended` of a zone that timed out) are held on the change (`combatTx.zoneOut`) and written by `record` right after the change's own event, so the log reads the move and then what it brought.
@@ -72,12 +72,12 @@ None of the three is undoable (`undoableKinds`), so a move that caught someone c
 ## Moving a zone
 
 - Spirit Guardians follows its caster (`followCaster`).
-- Cloudkill drifts at the start of its caster's turn (`driftZones`): `moving.PlanPush` from the caster's square, `driftFt` (10) long, so it stops at a wall; a cloud on the caster's own square stays.
-- Moonbeam is moved by `MoveSpellZone` (`zones_move.go`), a keyed `write` of kind `spell_zone_moved`. A player must be the caster's player, on the caster's turn (`mustActNow`), with the action free (it is spent), and within `moveRangeFt` (60) of the zone's origin (`TARGET_OUT_OF_REACH` with `missing_ft`); the square must be on the map and not a wall. The master moves any zone but a wall, with none of that. A wall is not moved (`failed_precondition`): the master ends it and the spell is cast again. A zone the caller does not read is `not_found`, as one that does not exist. The creatures the new area reaches are caught by `relocate`, the same step that follows and drifts.
+- Cloudkill drifts at the start of its caster's turn (`driftZones`): `moving.PlanPush` from the caster's square, `zonedef.DriftFt` (10) long, so it stops at a wall; a cloud on the caster's own square stays.
+- Moonbeam is moved by `MoveSpellZone` (`zones_move.go`), a keyed `write` of kind `spell_zone_moved`. A player must be the caster's player, on the caster's turn (`mustActNow`), with the action free (it is spent), and within `zonedef.MoveRangeFt` (60) of the zone's origin (`TARGET_OUT_OF_REACH` with `missing_ft`); the square must be on the map and not a wall. The master moves any zone but a wall, with none of that. A wall is not moved (`failed_precondition`): the master ends it and the spell is cast again. A zone the caller does not read is `not_found`, as one that does not exist. The creatures the new area reaches are caught by `relocate`, the same step that follows and drifts.
 
 ## Zones that block sight
 
-Fog Cloud, Stinking Cloud and Wall of Fire are clouds (`sightCloud`); Darkness is magical darkness (`sightDark`).
+Fog Cloud, Stinking Cloud and Wall of Fire are clouds (`sightCloud`); Darkness is magical darkness (`zonedef.SightDark`).
 The squares of these zones reach the fog through `CombatPositions` (`mapseam.go`, `sightZonesOn`): `Clouds` and `MagicDark`.
 `vision.Scene.Clouds` and `MagicDark` are layers of the map's grid; the rules are in [Fog of war](../maps/fog.md#zones-that-block-sight).
 The scene's cache key (`litKeyOf`) hashes both lists, so a zone with other squares is another scene.
@@ -94,7 +94,7 @@ The text a player reads when asked is in `zoneSaveText` (`zones_save.go`).
 
 ## Silence
 
-Silence (`zoneOpen`, `silences`) asks nobody and the cast hits nobody; the zone is a sphere of 20 feet that does not spread around corners.
+Silence (`zonedef.open`, `Silences`) asks nobody and the cast hits nobody; the zone is a sphere of 20 feet that does not spread around corners.
 Its three effects are read where they matter, from the zones of the combat; none is stored on a creature.
 Creatures occupy one square, so "entirely inside" is the creature's square in the sphere.
 `occupiedSquares` (`zones_silence.go`) is the one place that says which squares a creature covers, and `zone.holds` asks that all of them are in the zone.
@@ -122,7 +122,7 @@ Creatures occupy one square, so "entirely inside" is the creature's square in th
 
 ## Spike Growth
 
-Spike Growth (`zoneSpikes`) is a cylinder of 20 feet of radius at a point, difficult terrain, concentration up to 10 minutes (100 rounds).
+Spike Growth (`zonedef.Spikes`) is a cylinder of 20 feet of radius at a point, difficult terrain, concentration up to 10 minutes (100 rounds).
 It asks no saving throw and the cast hits nobody.
 A creature that moves through the area takes 2d4 piercing damage for every square it enters inside it (`spikeCatch`).
 The damage is a pending damage awaiting its roll, with the caster as attacker, rolled by whoever rolls the caster's damage (`catchWithoutSave`).
@@ -141,7 +141,7 @@ The Perception check that lets a creature see the camouflaged ground is not rule
 
 ## Wall of Fire
 
-Wall of Fire (`zoneWall`, `zones_wall.go`, with the wall and its geometry in `play/wall`) is a wall of fire laid from a point, concentration up to 1 minute (10 rounds).
+Wall of Fire (`zonedef.Wall`, `zones_wall.go`, with the wall and its geometry in `play/wall`) is a wall of fire laid from a point, concentration up to 1 minute (10 rounds).
 The caster says the wall in `CastSpellRequest.wall` and `PreviewSpellAreaRequest.wall` (`SpellWall`), with the point in `origin`.
 
 - **The request.** A straight wall has a `direction` (one of the eight) and the side `LEFT` or `RIGHT`; a ring has no direction and the side `INNER` or `OUTER`.
@@ -224,7 +224,7 @@ Whether an NPC attacks a player it cannot see with disadvantage is not ruled, no
   A zone's save counts the spell as magic: advantages against magic apply, as for any save against a spell.
 - **No save.** A zone whose row has no save ability inserts a pending damage awaiting its roll with the caster as attacker (`catchWithoutSave`), rolled and applied by the paths of any damage.
 - **Ending.** `endZonesOf` writes an `ended` line for each zone (reason `concentration` or `concentration_replaced`), the clock writes `duration`, `EndSpellZone` (master only) writes `ended_by_master`. They are written at once, not held, because a concentration also ends outside the changes that flush the zone lines.
-- **Speed and terrain.** A zone with `slows` adds `effect:spirit-guardians-slowed` (speed 50%, until the end of the creature's turn) when it catches a creature. A zone with `difficult` is added to a layer of its own in `terrainOf` (`withZoneTerrain`), so the map's `Difficult` layer is untouched: `ZoneAir` for one that fills its volume (`fillsAir`, Web) and `ZoneDifficult` for one on the ground (Grease, Entangle, Spike Growth). `Terrain.DifficultFor` reads them all: a flier pays only `ZoneAir`, and a mover with `Mover.IgnoresMapDifficult` (the `ignore_difficult_terrain` flag, set by `moverWith`) skips the map's layer and still pays for a zone's.
+- **Speed and terrain.** A zone with `Slows` adds `effect:spirit-guardians-slowed` (speed 50%, until the end of the creature's turn) when it catches a creature. A zone with `Difficult` is added to a layer of its own in `terrainOf` (`withZoneTerrain`), so the map's `Difficult` layer is untouched: `ZoneAir` for one that fills its volume (`FillsAir`, Web) and `ZoneDifficult` for one on the ground (Grease, Entangle, Spike Growth). `Terrain.DifficultFor` reads them all: a flier pays only `ZoneAir`, and a mover with `Mover.IgnoresMapDifficult` (the `ignore_difficult_terrain` flag, set by `moverWith`) skips the map's layer and still pays for a zone's.
 
 ## The view and the privacy
 
@@ -249,7 +249,7 @@ The grid cube is in `rules/grid/area_test.go`.
 
 The zones ride on `Encounter.zones`: a change arrives as the usual `encounter_changed` hint (the master alone when the caster is hidden) and the combat is read again, so a refresh carries them too and nothing else is wired.
 `core/combat/zones.ts` turns each `SpellZone` into a `ZoneView` (label, detail pieces, rounds left, concentration, occupants, the "Só você vê" flag, `canMove`, `canEnd`); a zone with `details_hidden` reads name, area, caster, concentration and occupants only, even if a field slipped through, and the client never fills what the server left out.
-`zone-move.ts` holds the move range copy (`ZONE_MOVE_RANGE_FT`, the server's `moveRangeFt`) and `zoneMovePreview`, which draws the open-floor squares with `sphereSquares`; no wall cuts the preview, the server cuts the area on commit.
+`zone-move.ts` holds the move range copy (`ZONE_MOVE_RANGE_FT`, the server's `zonedef.MoveRangeFt`) and `zoneMovePreview`, which draws the open-floor squares with `sphereSquares`; no wall cuts the preview, the server cuts the area on commit.
 `MoveSpellZone` and `EndSpellZone` are in `CombatCastCalls`, one idempotency key per request kept across retries and renewed after success; `zone-errors.ts` words their refusals.
 The log lines for `ZONE_MOVED`, the `zone_enter`, `zone_start`, `zone_cast`, `zone_end` and `zone_move` catches and the end reasons are in `combat-log-effects.ts`.
 

@@ -155,6 +155,25 @@ describe('ContestSheet: the maneuver, and the rows of the targets', () => {
     expect(radios[1].disabled).toBe(true);
   });
 
+  it('keeps a maneuver the economy turns off pickable for the master, with the gavel', async () => {
+    const off = (code: DisabledReasonCode, key: string) =>
+      maneuver({ key, enabled: false, reason: create(DisabledReasonSchema, { code }) });
+    const attack = option([
+      off(DisabledReasonCode.BONUS_ACTION_USED, 'maneuver:grab'),
+      off(DisabledReasonCode.INCAPACITATED, 'm2'),
+    ]);
+    const { el, settle } = setup(attack, undefined, { master: true });
+    const radios = el.querySelectorAll<HTMLInputElement>('[aria-label="Golpe"] input');
+    expect([radios[1].disabled, radios[2].disabled]).toEqual([false, true]);
+    const [, first, second] = [...el.querySelectorAll('[aria-label="Golpe"] .card')];
+    expect(first.querySelector('app-row-reason mat-icon')?.textContent?.trim()).toBe('gavel');
+    expect(textOf(first as HTMLElement)).toContain('Ação bônus já usada');
+    expect(second.querySelector('app-row-reason')).toBeNull();
+    radios[1].click();
+    await settle();
+    expect(radios[1].checked).toBe(true);
+  });
+
   it('asks for the die of the maneuver once picked, and sends its key and face with the roll', async () => {
     const { el, settle, button } = setup(option([maneuver({})]));
     el.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click();

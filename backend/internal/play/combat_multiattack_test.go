@@ -24,8 +24,8 @@ func (a *armed) attacksLeft(t *testing.T, e *playv1.Encounter, label string) int
 }
 
 // MR-042: a creature with a Multiattack (the animated armor's two slams) makes the attacks of the
-// routine one after another, each with its own target; the server counts them and refuses one more
-// than the routine has, to the master too.
+// routine one after another, each with its own target; the server counts them and asks the master
+// before one more than the routine has.
 func TestMR042_MultiattackAllowsTheRoutineAndRefusesOneMore(t *testing.T) {
 	t.Parallel()
 	a, e := multiattackFight(t, "monster:animated-armor", "Armadura")
@@ -41,7 +41,7 @@ func TestMR042_MultiattackAllowsTheRoutineAndRefusesOneMore(t *testing.T) {
 		t.Fatalf("attacks left after the second slam = %d, want 0", left)
 	}
 	_, err := a.attack(t, a.master, e, "Armadura", sword, "Toren", d20(1))
-	wantBlockedBy(t, "a third slam", err, playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_ATTACKS_USED)
+	wantMasterWarned(t, "a third slam", err, brk(ruleAttacksUsed, 0, ""))
 }
 
 // The log says each attack of the routine, and the undo takes back the last one only: the second
@@ -77,12 +77,16 @@ func TestMR042_MultiattackLogsEachAttackAndUndoTakesBackTheLast(t *testing.T) {
 	a.mustAttack(t, a.master, e, "Armadura", sword, "Toren", d20(1)) // the second slam again
 }
 
-// A creature without a Multiattack works as before: the master is not held to a count.
-func TestMR042_NoMultiattackLeavesTheMasterFree(t *testing.T) {
+// A creature without a Multiattack has one attack with its action: the master is warned past it and goes on once confirmed.
+func TestMR042_NoMultiattackTheMasterConfirmsPastTheAction(t *testing.T) {
 	t.Parallel()
 	a, e := multiattackFight(t, "monster:skeleton", "Esqueleto")
 	for i := 1; i <= 3; i++ {
-		if _, err := a.attack(t, a.master, e, "Esqueleto", sword, "Toren", d20(1)); err != nil {
+		var past []playv1.MasterRule
+		if i > 1 {
+			past = []playv1.MasterRule{ruleActionUsed}
+		}
+		if _, err := a.attack(t, a.master, e, "Esqueleto", sword, "Toren", confirmingAttack(d20(1), past)); err != nil {
 			t.Fatalf("attack %d of a creature with no Multiattack error = %v, want none", i, err)
 		}
 	}

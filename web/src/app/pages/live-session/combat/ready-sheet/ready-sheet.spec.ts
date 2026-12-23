@@ -437,4 +437,48 @@ describe('ReadySheet (#582)', () => {
     expect(close).toHaveBeenCalledTimes(1);
     expect(readyAction).not.toHaveBeenCalled();
   });
+
+  const blindness = {
+    spell: {
+      key: 'spell:blindness-deafness',
+      name: 'Blindness/Deafness',
+      namePt: 'Cegueira/Surdez',
+      level: 2,
+    },
+    economy: ActionEconomy.ACTION,
+    enabled: true,
+    slots: [{ level: 2, free: 1, total: 2 }],
+  };
+
+  it('offers Cegueira/Surdez, asks Cego or Surdo, and readies it with the one picked', async () => {
+    readyAction.mockResolvedValue(encounter());
+    const { el, button, click, type, choose, settle } = render({
+      options: options({ spells: [blindness, missiles] }),
+    });
+    click(button('Magia'));
+    choose('Cegueira/Surdez');
+    type('Quando o goblin chegar');
+    expect(button('Preparar Cegueira/Surdez').getAttribute('aria-disabled')).toBe('true');
+    click(button('Preparar Cegueira/Surdez'));
+    expect(flat(el.querySelector('#ready-missing'))).toContain('Escolha Cego ou Surdo.');
+    expect(readyAction).not.toHaveBeenCalled();
+    choose('Surdo');
+    click(button('Preparar Cegueira/Surdez'));
+    await settle();
+    expect(readyAction.mock.calls[0][0]).toMatchObject({ conditionKey: 'condition:deafened' });
+  });
+
+  it('sends no condition with another readied spell', async () => {
+    readyAction.mockResolvedValue(encounter());
+    const { el, button, click, type, choose, settle } = render({
+      options: options({ spells: [blindness, missiles] }),
+    });
+    click(button('Magia'));
+    choose('Mísseis Mágicos');
+    expect(el.textContent).not.toContain('Cego ou Surdo');
+    type('Quando o goblin chegar');
+    click(button('Preparar Mísseis Mágicos'));
+    await settle();
+    expect(readyAction.mock.calls[0][0].conditionKey).toBeUndefined();
+  });
 });

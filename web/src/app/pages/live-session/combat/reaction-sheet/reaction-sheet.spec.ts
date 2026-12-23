@@ -18,6 +18,8 @@ import { heldAnswer, heldDie } from '../../../../core/held-rolls/held-roll-testi
 import { ResourceClient } from '../../../../core/resources/resources-client';
 import { ReactionSheet, type ReactionSheetData } from './reaction-sheet';
 import { fakeCombatClient } from '../../../../core/combat/combat-client-testing';
+import { answerWarnings, warningError } from '../../../../shared/rule-warning/rule-warning-testing';
+import { MasterRule } from '../../../../../gen/meurpg/play/v1/rule_warning_pb';
 
 const plain = (text: string | null | undefined) =>
   (text ?? '').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
@@ -936,6 +938,27 @@ describe('ReactionSheet', () => {
         'não espera a sua resposta agora',
       );
     });
+  });
+
+  it('asks the master first about a reaction past a rule: "Cancelar" leaves it to answer', async () => {
+    const { fixture } = setup();
+    const warned = warningError([MasterRule.REACTION_USED]);
+    api.answerReaction
+      .mockRejectedValueOnce(warned)
+      .mockRejectedValueOnce(warned)
+      .mockResolvedValue({ encounter: encounter({} as never) });
+    answerWarnings(false, true);
+    const { flow } = fixture.componentInstance as unknown as {
+      flow: { send(a: { use: boolean }): Promise<void> };
+    };
+
+    await flow.send({ use: false });
+    expect(api.answerReaction).toHaveBeenCalledTimes(1);
+    expect(closed).toEqual([]);
+
+    await flow.send({ use: false });
+    expect(sent()[3]).toEqual({ use: false, confirmedRules: [MasterRule.REACTION_USED] });
+    expect(closed).toHaveLength(1);
   });
 });
 

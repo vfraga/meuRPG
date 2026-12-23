@@ -368,6 +368,7 @@
         <ng-container *ngTemplateOutlet="slotsTpl; context: { row: row }" />
         @if (row.readied?.aims && row.answerNow && aim.held(row); as held) {
           <app-readied-aim
+            [master]="true"
             [campaignId]="campaignId()"
             [encounterId]="encounter().id"
             [reactorId]="row.window.reactorId"

@@ -245,6 +245,9 @@ func (s *Service) useShield(ctx context.Context, c *combatTx, w playdb.ReactionW
 	if err != nil {
 		return none, nil, err
 	}
+	if err := c.settleRules(ctx, target.ID, nil); err != nil {
+		return none, nil, err
+	}
 	vitals, err := s.spendSlotOf(ctx, c, target, *slot)
 	if err != nil {
 		return none, nil, err
@@ -283,8 +286,8 @@ func (s *Service) useShield(ctx context.Context, c *combatTx, w playdb.ReactionW
 
 // shieldSlots reads the free slots Escudo can be cast with and refuses a target that cannot cast it.
 func (s *Service) shieldSlots(ctx context.Context, c *combatTx, target playdb.Combatant) ([]*rulesv1.SlotChoice, error) {
-	if target.ReactionUsed {
-		return nil, errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_REACTION_USED, "the reaction is already used")
+	if err := c.takeSpent(c.masterMakes(ctx), target, "the reaction is already used"); err != nil {
+		return nil, err
 	}
 	k, ok, err := s.kitOf(ctx, c.tx, c.session.CampaignID, target)
 	if err != nil {
@@ -335,6 +338,9 @@ func (s *Service) UseReaction(
 	ctx context.Context,
 	req *connect.Request[playv1.UseReactionRequest],
 ) (*connect.Response[playv1.UseReactionResponse], error) {
+	if err := refuseConfirmed(ctx, req.Msg); err != nil {
+		return nil, err
+	}
 	m, key, encID, pendingID, err := parseReactionCall(ctx, req.Msg.GetCampaignId(), req.Msg.GetIdempotencyKey(), req.Msg.GetEncounterId(), req.Msg.GetPendingDamageId())
 	if err != nil {
 		return nil, err
@@ -345,6 +351,7 @@ func (s *Service) UseReaction(
 	var vitals *playv1.CharacterVitals
 	res, err := s.write(ctx, combatWrite{m: m, key: key, hash: idem.Hash(req.Msg), kind: eventReactionUsed, encounterID: encID}, func(c *combatTx) (any, error) {
 		vitals = nil
+		c.warn.Confirm(req.Msg.GetConfirmedRules()...)
 		var err error
 		if made, vitals, err = s.shieldChange(ctx, c, v, pendingID, req.Msg.GetSlot()); err != nil {
 			return nil, err

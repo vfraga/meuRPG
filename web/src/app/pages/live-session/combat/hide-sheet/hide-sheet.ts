@@ -47,6 +47,8 @@ import { injectSheet, openSheet } from '../../../../shared/sheet/sheet-host';
 import { FavorSpend, circumstancesOfNotes } from '../../../../core/play/favor-spend';
 import { FavorState } from '../../../../core/play/favor-state';
 import { isPlayer } from '../../../../core/combat/combat-view';
+import { combatSubject, RULE_CANCELLED } from '../../../../core/combat/rule-warning';
+import { MasterWarning } from '../../../../shared/rule-warning/master-warning';
 
 /** What the page hands the Hide sheet. */
 export interface HideSheetData {
@@ -119,6 +121,7 @@ export class HideSheet {
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   private readonly started = signal(this.data.attemptId ?? '');
+  private readonly warning = inject(MasterWarning);
   private readonly injector = inject(Injector);
   /** The question of the Stealth roll when the d20 was kept for one: Lucky's 1, then the Bardic Inspiration die. */
   protected readonly held = new HeldRollController({
@@ -192,20 +195,29 @@ export class HideSheet {
     this.error.set('');
     const spend = this.fav.spend();
     try {
-      const res = await this.api.hide(
-        this.data.campaignId,
-        this.data.encounterId,
-        this.data.combatantId,
-        this.data.actionKey,
-        die,
+      const res = await this.warning.send(
+        () => combatSubject(this.data.state.encounter(), this.data.combatantId, 'Esconder-se'),
         this.keys.keyFor({
           who: this.data.combatantId,
           action: this.data.actionKey,
           die,
           favor: spend,
         }),
-        spend,
+        (rules, key) =>
+          this.api.hide(
+            this.data.campaignId,
+            this.data.encounterId,
+            this.data.combatantId,
+            this.data.actionKey,
+            die,
+            key,
+            spend,
+            ...(rules ? ([rules] as const) : ([] as const)),
+          ),
       );
+      if (res === RULE_CANCELLED) {
+        return;
+      }
       this.fav.spent();
       this.data.state.apply(res.encounter);
       if (!res.attempt) {

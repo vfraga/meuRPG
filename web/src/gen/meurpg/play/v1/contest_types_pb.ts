@@ -573,8 +573,10 @@ export type ContestTarget = Message<"meurpg.play.v1.ContestTarget"> & {
   distanceFt: number;
 
   /**
-   * False when the target is not allowed; then `reason` says why. Only the size
-   * and the reach count: the master has the last word.
+   * False when the target breaks a rule; then `reason` says why. Only the size
+   * and the reach count. false refuses a player and warns the master
+   * (`GRAPPLE_SIZE`, `REACH` in `MasterRuleWarning`). A player's list has no
+   * target out of reach; the master's has it, with `OUT_OF_REACH`.
    *
    * @generated from field: bool eligible = 4;
    */

@@ -212,6 +212,10 @@ type FireReadiedRequest struct {
 	// ReadiedAction.id.
 	ReadiedId      string `protobuf:"bytes,3,opt,name=readied_id,json=readiedId,proto3" json:"readied_id,omitempty"`
 	IdempotencyKey string `protobuf:"bytes,4,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
+	// The rules of `MasterRuleWarning` that the master goes past: the call refused with that warning, sent again with them.
+	// It covers only the rules it names: a call that breaks another is refused with the warning again.
+	// The master's alone: a player's call that carries it is `permission_denied`.
+	ConfirmedRules []MasterRule `protobuf:"varint,5,rep,packed,name=confirmed_rules,json=confirmedRules,proto3,enum=meurpg.play.v1.MasterRule" json:"confirmed_rules,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -272,6 +276,13 @@ func (x *FireReadiedRequest) GetIdempotencyKey() string {
 		return x.IdempotencyKey
 	}
 	return ""
+}
+
+func (x *FireReadiedRequest) GetConfirmedRules() []MasterRule {
+	if x != nil {
+		return x.ConfirmedRules
+	}
+	return nil
 }
 
 type FireReadiedResponse struct {
@@ -435,7 +446,7 @@ var File_meurpg_play_v1_ready_proto protoreflect.FileDescriptor
 
 const file_meurpg_play_v1_ready_proto_rawDesc = "" +
 	"\n" +
-	"\x1ameurpg/play/v1/ready.proto\x12\x0emeurpg.play.v1\x1a\x1bmeurpg/play/v1/combat.proto\"\xa8\x03\n" +
+	"\x1ameurpg/play/v1/ready.proto\x12\x0emeurpg.play.v1\x1a\x1bmeurpg/play/v1/combat.proto\x1a!meurpg/play/v1/rule_warning.proto\"\xa8\x03\n" +
 	"\x12ReadyActionRequest\x12\x1f\n" +
 	"\vcampaign_id\x18\x01 \x01(\tR\n" +
 	"campaignId\x12!\n" +
@@ -453,14 +464,15 @@ const file_meurpg_play_v1_ready_proto_rawDesc = "" +
 	" \x01(\x05R\tslotLevel\x12#\n" +
 	"\rcondition_key\x18\f \x01(\tR\fconditionKey\"N\n" +
 	"\x13ReadyActionResponse\x127\n" +
-	"\tencounter\x18\x01 \x01(\v2\x19.meurpg.play.v1.EncounterR\tencounter\"\xa0\x01\n" +
+	"\tencounter\x18\x01 \x01(\v2\x19.meurpg.play.v1.EncounterR\tencounter\"\xe5\x01\n" +
 	"\x12FireReadiedRequest\x12\x1f\n" +
 	"\vcampaign_id\x18\x01 \x01(\tR\n" +
 	"campaignId\x12!\n" +
 	"\fencounter_id\x18\x02 \x01(\tR\vencounterId\x12\x1d\n" +
 	"\n" +
 	"readied_id\x18\x03 \x01(\tR\treadiedId\x12'\n" +
-	"\x0fidempotency_key\x18\x04 \x01(\tR\x0eidempotencyKey\"N\n" +
+	"\x0fidempotency_key\x18\x04 \x01(\tR\x0eidempotencyKey\x12C\n" +
+	"\x0fconfirmed_rules\x18\x05 \x03(\x0e2\x1a.meurpg.play.v1.MasterRuleR\x0econfirmedRules\"N\n" +
 	"\x13FireReadiedResponse\x127\n" +
 	"\tencounter\x18\x01 \x01(\v2\x19.meurpg.play.v1.EncounterR\tencounter\"\xa2\x01\n" +
 	"\x14CancelReadiedRequest\x12\x1f\n" +
@@ -501,23 +513,25 @@ var file_meurpg_play_v1_ready_proto_goTypes = []any{
 	(*CancelReadiedResponse)(nil), // 5: meurpg.play.v1.CancelReadiedResponse
 	(ReadiedKind)(0),              // 6: meurpg.play.v1.ReadiedKind
 	(*Encounter)(nil),             // 7: meurpg.play.v1.Encounter
+	(MasterRule)(0),               // 8: meurpg.play.v1.MasterRule
 }
 var file_meurpg_play_v1_ready_proto_depIdxs = []int32{
 	6, // 0: meurpg.play.v1.ReadyActionRequest.kind:type_name -> meurpg.play.v1.ReadiedKind
 	7, // 1: meurpg.play.v1.ReadyActionResponse.encounter:type_name -> meurpg.play.v1.Encounter
-	7, // 2: meurpg.play.v1.FireReadiedResponse.encounter:type_name -> meurpg.play.v1.Encounter
-	7, // 3: meurpg.play.v1.CancelReadiedResponse.encounter:type_name -> meurpg.play.v1.Encounter
-	0, // 4: meurpg.play.v1.ReadyService.ReadyAction:input_type -> meurpg.play.v1.ReadyActionRequest
-	2, // 5: meurpg.play.v1.ReadyService.FireReadied:input_type -> meurpg.play.v1.FireReadiedRequest
-	4, // 6: meurpg.play.v1.ReadyService.CancelReadied:input_type -> meurpg.play.v1.CancelReadiedRequest
-	1, // 7: meurpg.play.v1.ReadyService.ReadyAction:output_type -> meurpg.play.v1.ReadyActionResponse
-	3, // 8: meurpg.play.v1.ReadyService.FireReadied:output_type -> meurpg.play.v1.FireReadiedResponse
-	5, // 9: meurpg.play.v1.ReadyService.CancelReadied:output_type -> meurpg.play.v1.CancelReadiedResponse
-	7, // [7:10] is the sub-list for method output_type
-	4, // [4:7] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	8, // 2: meurpg.play.v1.FireReadiedRequest.confirmed_rules:type_name -> meurpg.play.v1.MasterRule
+	7, // 3: meurpg.play.v1.FireReadiedResponse.encounter:type_name -> meurpg.play.v1.Encounter
+	7, // 4: meurpg.play.v1.CancelReadiedResponse.encounter:type_name -> meurpg.play.v1.Encounter
+	0, // 5: meurpg.play.v1.ReadyService.ReadyAction:input_type -> meurpg.play.v1.ReadyActionRequest
+	2, // 6: meurpg.play.v1.ReadyService.FireReadied:input_type -> meurpg.play.v1.FireReadiedRequest
+	4, // 7: meurpg.play.v1.ReadyService.CancelReadied:input_type -> meurpg.play.v1.CancelReadiedRequest
+	1, // 8: meurpg.play.v1.ReadyService.ReadyAction:output_type -> meurpg.play.v1.ReadyActionResponse
+	3, // 9: meurpg.play.v1.ReadyService.FireReadied:output_type -> meurpg.play.v1.FireReadiedResponse
+	5, // 10: meurpg.play.v1.ReadyService.CancelReadied:output_type -> meurpg.play.v1.CancelReadiedResponse
+	8, // [8:11] is the sub-list for method output_type
+	5, // [5:8] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_meurpg_play_v1_ready_proto_init() }
@@ -526,6 +540,7 @@ func file_meurpg_play_v1_ready_proto_init() {
 		return
 	}
 	file_meurpg_play_v1_combat_proto_init()
+	file_meurpg_play_v1_rule_warning_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

@@ -116,7 +116,7 @@ func TestCounterspellCheckPassedInTheAppCountersTheSpell(t *testing.T) {
 	}
 }
 
-// What blocks a use: the reaction already spent and no free slot, checked in that order; passing still works.
+// What blocks a use: no free slot, which comes before the question about a spent reaction (#1260); passing still works.
 func TestCounterspellAnswerRefusalsOfTheReaction(t *testing.T) {
 	t.Parallel()
 	a, e := mageFight(t)
@@ -142,13 +142,14 @@ func TestCounterspellAnswerRefusalsOfTheReaction(t *testing.T) {
 	if err.Error() != "failed_precondition: there is no free spell slot for Contramágica" {
 		t.Errorf("no slot message = %q", err)
 	}
-	// The reaction already used comes before the slots.
+	// With the reaction spent too, the refusal that comes anyway comes first.
 	exec(`UPDATE combatants SET reaction_used = true WHERE id = $1`)
 	_, err = a.answerReaction(t, a.master, e, w.GetId(), useAnswer(3))
-	wantBlockedBy(t, "reaction used", err, playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_REACTION_USED)
-	if err.Error() != "failed_precondition: the reaction is already used" {
-		t.Errorf("reaction used message = %q", err)
-	}
+	wantBlockedBy(t, "no slot and reaction used", err, playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_NO_SLOT)
+	// With a free slot, the spent reaction is what the master is asked about.
+	exec(`UPDATE combatants SET slots_used = '{}'::JSONB WHERE id = $1`)
+	_, err = a.answerReaction(t, a.master, e, w.GetId(), useAnswer(3))
+	wantMasterWarned(t, "reaction used", err, brk(ruleReactionUsed, 0, ""))
 	// Passing is not a use: it asks neither.
 	res := a.mustAnswer(t, a.master, e, w.GetId(), passAnswer)
 	if r := res.GetResult(); r.GetUsed() || r.GetCounterspell() != nil {

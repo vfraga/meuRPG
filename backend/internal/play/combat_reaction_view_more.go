@@ -177,6 +177,7 @@ func (wv *windowView) hellishSavePrompt(f promptFacts, out *playv1.ReactionWindo
 	// reads an NPC's number (RN-20).
 	if a, ok := wv.byID[t.Actor]; ok && wv.v.master {
 		if save, err := wv.s.saveOf(wv.ctx, nil, wv.m.CampaignID, a, "dex"); err == nil {
+			save = withRollBonus(save, wv.statesAtRoll(), a.ID, "dex")
 			p.SaveBonus, p.BonusKnown = conv.Int32(save.Bonus), save.Known
 		}
 	}

@@ -72,6 +72,7 @@ func (w *world) shovePushes(mount *playv1.Combatant) {
 	started := must(w.master.contests.StartContest(ctx, rq(&playv1.StartContestRequest{
 		CampaignId: w.campaign, EncounterId: e, IdempotencyKey: newKey(), Roll: appRoll(),
 		InitiatorId: w.combatant(w.pens).GetId(), TargetId: mount.GetId(), Purpose: playv1.ContestPurpose_CONTEST_PURPOSE_SHOVE,
+		ConfirmedRules: []playv1.MasterRule{playv1.MasterRule_MASTER_RULE_GRAPPLE_SIZE}, // a Large mount, two sizes over a Small character
 	}))).GetContest()
 	view := must(w.master.contests.RespondContest(ctx, rq(&playv1.RespondContestRequest{
 		CampaignId: w.campaign, EncounterId: e, IdempotencyKey: newKey(), ContestId: started.GetId(), Skill: playv1.ContestSkill_CONTEST_SKILL_ATHLETICS, Roll: appRoll(),

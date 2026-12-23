@@ -32,7 +32,7 @@ func (c *cx) readOptions(t *testing.T, u *user, label string) *playv1.GetTurnOpt
 func TestContestViewNamesNoCreatureThePlayerDoesNotSee(t *testing.T) {
 	t.Parallel()
 	a := newArmed(t)
-	c := a.arena(t, arenaPlan{at: map[string][2]int32{"Brisa": {5, 3}, "Goblin": {3, 4}}})
+	c := a.arena(t, arenaPlan{at: map[string][2]int32{"Brisa": {4, 4}, "Goblin": {3, 4}}})
 	c.hideFromPlayers(t, "Goblin")
 
 	// The hidden Goblin grapples Brisa: she reads her side only.
@@ -186,7 +186,7 @@ func TestContestStateReadsTwoShovesWaitingForTheirWinners(t *testing.T) {
 
 // TestTurnOptionsOfAGrappledCombatantReadTheGateAndTheSpentAction freezes the state of a
 // grappled creature's turn: Escape is offered with the reason it cannot be taken now (it is not
-// her turn; the action is spent), and the master is never refused.
+// her turn; the action is spent), which the master reads too.
 func TestTurnOptionsOfAGrappledCombatantReadTheGateAndTheSpentAction(t *testing.T) {
 	t.Parallel()
 	a := newArmed(t)
@@ -215,8 +215,8 @@ func TestTurnOptionsOfAGrappledCombatantReadTheGateAndTheSpentAction(t *testing.
 	if !st.GetGrappled() || st.GetCanEscape() || st.GetEscapeReason().GetCode() != rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_ACTION_USED {
 		t.Errorf("Brisa's state with the action spent = %v, want no escape for ACTION_USED", st)
 	}
-	if st := c.readOptions(t, a.master, "Brisa").GetContestState(); !st.GetCanEscape() || st.GetEscapeReason() != nil {
-		t.Errorf("the master reads Brisa's state as %v, want an escape he may always take", st)
+	if st := c.readOptions(t, a.master, "Brisa").GetContestState(); st.GetCanEscape() || st.GetEscapeReason().GetCode() != rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_ACTION_USED {
+		t.Errorf("the master reads Brisa's state as %v, want no escape for ACTION_USED", st)
 	}
 	for _, o := range st.GetEscapeOptions() {
 		if o.GetSkill() != answerSkillAthletics && o.GetSkill() != answerSkillAcrobats {
@@ -297,12 +297,12 @@ func TestTurnOptionsOfTheSpecialAttacksReadTheEconomy(t *testing.T) {
 	if opt.GetEnabled() || opt.GetAttacksLeft() != 0 || opt.GetReason().GetCode() != rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_ACTION_USED {
 		t.Errorf("Pensantus's grapple after a cantrip = %v, want it off for ACTION_USED with no attack left", opt)
 	}
-	// The master has the last word: nothing is refused to him, whatever the action spent.
-	if opt := grappleOption(c.readOptions(t, a.master, "Pensantus"), shove); !opt.GetEnabled() || opt.GetReason() != nil || opt.GetAttacksLeft() != 0 {
-		t.Errorf("the master reads the shove of Pensantus after a cantrip as %v, want it on", opt)
+	// The master reads why too.
+	if opt := grappleOption(c.readOptions(t, a.master, "Pensantus"), shove); opt.GetEnabled() || opt.GetReason().GetCode() != rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_ACTION_USED || opt.GetAttacksLeft() != 0 {
+		t.Errorf("the master reads the shove of Pensantus after a cantrip as %v, want it off for ACTION_USED", opt)
 	}
 
-	// Not Toren's turn: the options are off with the gate's reason; the master reads them on.
+	// Not Toren's turn: the options are off with the gate's reason, for the master too.
 	o = c.readOptions(t, a.caio, "Toren")
 	if opt := grappleOption(o, grapple); opt.GetEnabled() || opt.GetReason().GetCode() != rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_NOT_YOUR_TURN {
 		t.Errorf("Toren's grapple out of turn = %v, want it off for NOT_YOUR_TURN", opt)

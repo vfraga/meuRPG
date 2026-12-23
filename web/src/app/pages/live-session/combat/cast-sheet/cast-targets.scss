@@ -212,3 +212,8 @@
 .reach {
   margin: -4px 0 0 12px;
 }
+
+// A rule the master may go past: the gavel in the warning ink; the row stays on.
+.why--warn .mat-icon {
+  color: var(--mr-warning-ink);
+}

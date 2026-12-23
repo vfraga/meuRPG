@@ -114,7 +114,7 @@ func TestViciousMockeryGivesTheNextAttackRollDisadvantage(t *testing.T) {
 
 	// The roll spent it: the next attack roll has none, and the card stays, used, until its end.
 	a.h.roller.queue(2)
-	again := a.mustAttack(t, a.master, e, "Goblin", sword, "Orla", inAppRoll)
+	again := a.mustAttack(t, a.master, e, "Goblin", sword, "Orla", confirmingAttack(inAppRoll, []playv1.MasterRule{ruleActionUsed}))
 	if again.GetRoll().GetMode() != playv1.RollMode_ROLL_MODE_NORMAL || effectAttackSource(again.GetRoll().GetSources()) != nil {
 		t.Errorf("the goblin's second attack = mode %v, sources %v; want a normal roll", again.GetRoll().GetMode(), again.GetRoll().GetSources())
 	}

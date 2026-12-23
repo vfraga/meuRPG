@@ -75,7 +75,7 @@ func (wv *windowView) reactorSave(p *playv1.EffectSavePrompt, windowID string, r
 		return wv.s.dbError(wv.ctx, "read a saving throw", err)
 	}
 	states := wv.statesAtRoll()
-	save = withRollBonus(save, states, reactor.ID, rules.RollAppliesSave)
+	save = withRollBonus(save, states, reactor.ID, ability)
 	p.Modifier, p.BonusKnown = conv.Int32(save.Bonus), save.Known
 	sheet, err := wv.s.sheetOf(wv.ctx, nil, wv.m.CampaignID, reactor)
 	if err != nil {
@@ -112,7 +112,11 @@ func effectSaveText(def *rules.EffectDef, phase string, names func(string) strin
 	case phase == combat.PhaseStart && def != nil && def.StartSave != nil && def.StartSave.OnFail != "":
 		return "Você começa o turno dentro do efeito. Teste de resistência de " + ability + ". Se falhar, o efeito prende você: " + names(def.StartSave.OnFail) + "."
 	case def != nil && def.EndSave != nil && def.EndSave.OnPass == "end":
-		return "Teste de resistência de " + ability + ". Se passar, o efeito acaba sobre você. Se falhar, ele continua."
+		text := "Teste de resistência de " + ability + ". Se passar, o efeito acaba sobre você. Se falhar, ele continua."
+		if note := def.EndSave.NotePT; note != "" && phase != combat.PhaseStart {
+			text += " " + note + "."
+		}
+		return text
 	}
 	return "Teste de resistência de " + ability + "."
 }

@@ -95,6 +95,10 @@ type castEvent struct {
 	Created   []string     `json:"created,omitempty"`
 	Dismissed []string     `json:"dismissed,omitempty"`
 	Reason    string       `json:"reason,omitempty"`
+	// RulesPassed are the rules the master went past in the cast, on the event that records it; the breaker is the caster.
+	RulesPassed []playv1.MasterRule `json:"rules_passed,omitempty"`
+	// CoverUnknown says the caster's player does not know the total cover of RulesPassed, and reads the rules without it.
+	CoverUnknown bool `json:"cover_unknown,omitempty"`
 }
 
 func readCastEvent(payload []byte) (castEvent, error) {
@@ -315,6 +319,9 @@ func (s *Service) CastSpellOutsideCombat(
 	ctx context.Context,
 	req *connect.Request[playv1.CastSpellOutsideCombatRequest],
 ) (*connect.Response[playv1.CastSpellOutsideCombatResponse], error) {
+	if err := refuseConfirmed(ctx, req.Msg); err != nil {
+		return nil, err
+	}
 	m, err := authz.RequireCampaignMember(ctx, req.Msg.GetCampaignId())
 	if err != nil {
 		return nil, err
@@ -356,6 +363,10 @@ func (s *Service) castOutside(ctx context.Context, c *combatTx, m authz.Membersh
 	if err != nil {
 		return castOutcome{}, err
 	}
+	// The range is asked here, at the start of a casting that takes time too: finishing it asks nothing.
+	if err := c.settleRules(ctx, plan.g.caster.ID, msg.GetConfirmedRules()); err != nil {
+		return castOutcome{}, err
+	}
 	long := plan.minutes > 0
 	spent, err := s.spendGrantUse(ctx, c, plan)
 	if err != nil {
@@ -375,6 +386,8 @@ func (s *Service) castOutside(ctx context.Context, c *combatTx, m authz.Membersh
 	if long {
 		made, err := s.startLongCast(ctx, c, plan, closed)
 		made.vitals = append(spent, made.vitals...)
+		made.ev.RulesPassed = c.warn.Past()
+		made.ev.CoverUnknown, _ = c.warn.CoverWithheld()
 		return made, err
 	}
 	out, err := s.takeEffect(ctx, c, m, plan)
@@ -383,6 +396,8 @@ func (s *Service) castOutside(ctx context.Context, c *combatTx, m authz.Membersh
 	}
 	out.vitals = append(spent, out.vitals...)
 	out.guard = plan.g
+	out.ev.RulesPassed = c.warn.Past()
+	out.ev.CoverUnknown, _ = c.warn.CoverWithheld()
 	c.characterID = &plan.g.caster.ID
 	return out, nil
 }
@@ -769,9 +784,9 @@ func (p *castPlan) planSlotted(in *playv1.SpellSlot) error {
 	return nil
 }
 
-// checkCastTargets checks how many targets the spell takes. The master is not held to the
-// number; a spell that reaches only the caster takes the caster by itself.
-func (s *Service) checkCastTargets(_ context.Context, _ *combatTx, m authz.Membership, plan castPlan) error {
+// checkCastTargets checks how many targets the spell takes: a player is held to the number and the master's cast past it
+// is noted (checkCount); a spell that reaches only the caster takes the caster by itself.
+func (s *Service) checkCastTargets(_ context.Context, c *combatTx, m authz.Membership, plan castPlan) error {
 	sp := plan.osp.Spell
 	switch {
 	case plan.osp.Effect == link.EffectSummon && !plan.osp.NPC:
@@ -783,12 +798,12 @@ func (s *Service) checkCastTargets(_ context.Context, _ *combatTx, m authz.Membe
 			return badCast("this spell reaches the caster alone: leave the targets out")
 		}
 	default:
-		if !sp.Area && len(plan.g.targets) == 0 && plan.osp.Effect != link.EffectNarrated {
+		if !sp.Area && len(plan.g.targets) == 0 && (plan.osp.Effect != link.EffectNarrated || sp.Picked) {
 			return badCast("this spell needs a target")
 		}
-		if limit := sp.MaxTargetsAt(levelOf(plan)); limit > 0 && len(plan.g.targets) > limit && m.Role != authz.RoleMaster {
-			return badCast(fmt.Sprintf("this spell takes at most %d targets with this slot", limit))
-		}
+		limit := sp.MaxTargetsAt(levelOf(plan))
+		refusal := badCast(fmt.Sprintf("this spell takes at most %d targets with this slot", limit))
+		return checkCount(&c.warn, viewerOf(m), plan.g.caster.ID, len(plan.g.targets), limit, refusal)
 	}
 	return nil
 }

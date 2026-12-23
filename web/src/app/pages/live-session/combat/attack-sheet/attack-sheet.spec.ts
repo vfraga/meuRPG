@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { create } from '@bufbuild/protobuf';
 
 import { DiceMode, DicePreference } from '../../../../../gen/meurpg/campaigns/v1/campaigns_pb';
 import {
@@ -10,13 +11,18 @@ import {
   CriticalDamageRule,
   EncounterMode,
   PendingDamageStatus,
+  AttackRollSchema,
+  TargetInReachSchema,
 } from '../../../../../gen/meurpg/play/v1/combat_pb';
+import { MasterRule } from '../../../../../gen/meurpg/play/v1/rule_warning_pb';
 import type { Attack } from '../../../../../gen/meurpg/rules/v1/rules_pb';
 import { CombatClient } from '../../../../core/combat/combat-client';
 import { CombatState } from '../../../../core/combat/combat-state';
 import { combatant, encounter } from '../../../../core/combat/combat-testing';
 import { AttackSheet, type AttackSheetData } from './attack-sheet';
 import { fakeCombatClient } from '../../../../core/combat/combat-client-testing';
+import { answerWarnings, warningError } from '../../../../shared/rule-warning/rule-warning-testing';
+import { nextTurn, settle } from '../../../../../test-settle';
 
 const plain = (t: string | null | undefined) => (t ?? '').replace(/\s+/g, ' ').trim();
 const longsword = {
@@ -52,6 +58,7 @@ function setup(opts: {
   targets?: unknown[];
   mode?: EncounterMode;
   api?: unknown;
+  master?: boolean;
 }) {
   const state = new CombatState();
   state.apply(
@@ -85,6 +92,7 @@ function setup(opts: {
     diceMode: opts.diceMode,
     preference: DicePreference.APP,
     state,
+    master: opts.master,
     resume: pending ? { pending, targetLabel: 'Capitão Goblin' } : undefined,
   };
   TestBed.configureTestingModule({
@@ -383,5 +391,98 @@ describe('AttackSheet: the list as the fallback of the map (C7-04)', () => {
     fixture.detectChanges();
     expect(plain(el.textContent)).not.toContain('Escolha o alvo');
     expect(el.querySelector('app-roll-picker')).not.toBeNull();
+  });
+});
+
+describe("AttackSheet: the master's target list", () => {
+  const far = create(TargetInReachSchema, { combatantId: 'cap', label: 'Capitão', tooFar: true });
+  const near = create(TargetInReachSchema, { combatantId: 'b', label: 'Brisa' });
+  const open = (targets: unknown[], master: boolean, api?: unknown) => {
+    TestBed.resetTestingModule();
+    return setup({
+      diceMode: DiceMode.APP,
+      mode: EncounterMode.GRID,
+      targets,
+      master,
+      api,
+    });
+  };
+  const rowOf = (el: HTMLElement, label: string) =>
+    Array.from(el.querySelectorAll<HTMLElement>('label.target')).find((l) =>
+      plain(l.textContent).includes(label),
+    )!;
+  const described = (el: HTMLElement, n: Element) =>
+    el.querySelector(`[id="${n.getAttribute('aria-describedby')}"]`);
+  const sentence = (el: HTMLElement) =>
+    plain(el.querySelector<HTMLElement>('app-outside-rule-note:not([style*="none"])')?.textContent);
+  const gavels = (el: HTMLElement) =>
+    Array.from(el.querySelectorAll('mat-icon')).filter((i) => plain(i.textContent) === 'gavel');
+
+  it('keeps a target out of reach pickable for the master, with the gavel and the sentence', () => {
+    const { el } = open([near, far], true);
+    const input = rowOf(el, 'Capitão').querySelector('input')!;
+    expect(input.disabled).toBe(false);
+    expect(plain(described(el, input)?.textContent)).toBe('gavelLonge demais: alcance de 1,5 m');
+    const group = el.querySelector('[role="radiogroup"]')!;
+    expect(plain(described(el, group)?.textContent)).toContain('Fora da regra:');
+    expect(sentence(el)).toContain('como mestre, você pode escolher mesmo assim.');
+  });
+
+  it('draws no gavel and no sentence for the master in legal play', () => {
+    const { el } = open([near], true);
+    const input = rowOf(el, 'Brisa').querySelector('input')!;
+    expect(input.disabled).toBe(false);
+    expect(described(el, input)).not.toBeNull();
+    expect(gavels(el)).toEqual([]);
+    expect(sentence(el)).toBe('');
+  });
+
+  it("leaves a player's target out of reach off, with today's words", () => {
+    const { el } = open([near, far], false);
+    const row = rowOf(el, 'Capitão');
+    expect(row.querySelector('input')!.disabled).toBe(true);
+    expect(plain(row.textContent)).toContain('blockLonge demais: alcance de 1,5 m');
+    expect(gavels(el)).toEqual([]);
+    expect(sentence(el)).toBe('');
+  });
+
+  it('the warning: "Cancelar" rolls nothing and stays on the roll, a yes sends the same attack with the listed rules', async () => {
+    const warned = warningError([MasterRule.REACH]);
+    const rollAttack = vi
+      .fn()
+      .mockRejectedValueOnce(warned)
+      .mockRejectedValueOnce(warned)
+      .mockResolvedValue({
+        encounter: encounter({ combatants: [toren] }),
+        roll: create(AttackRollSchema, {}),
+        pending: undefined,
+      });
+    const { fixture, el } = open([near, far], true, { rollAttack });
+    answerWarnings(false, true);
+    rowOf(el, 'Capitão')
+      .querySelector('input')!
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await settle(fixture);
+    const roll = () =>
+      Array.from(el.querySelectorAll('button')).find((b) =>
+        plain(b.textContent).includes('Rolar no app'),
+      )!;
+
+    roll().click();
+    await nextTurn();
+    await settle(fixture);
+    expect(rollAttack).toHaveBeenCalledTimes(1);
+    expect(el.querySelector('[role="alert"]')).toBeNull();
+    expect(plain(el.querySelector('.chosen')?.textContent)).toContain('Capitão');
+    expect(roll()).toBeTruthy();
+
+    roll().click();
+    await nextTurn();
+    await settle(fixture);
+    expect(rollAttack).toHaveBeenCalledTimes(3);
+    const [asked, sent] = [rollAttack.mock.calls[1], rollAttack.mock.calls[2]];
+    expect(sent.slice(0, 6)).toEqual(asked.slice(0, 6));
+    expect(sent.slice(7, 11)).toEqual(asked.slice(7, 11));
+    expect(sent[11]).toEqual({ ...asked[11], confirmedRules: [MasterRule.REACH] });
   });
 });

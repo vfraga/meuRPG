@@ -43,6 +43,8 @@ import {
   textOf,
 } from '../../../../core/combat/contest-testing';
 import { ContestSheet, type ContestSheetData } from './contest-sheet';
+import { answerWarnings, warningError } from '../../../../shared/rule-warning/rule-warning-testing';
+import { MasterRule } from '../../../../../gen/meurpg/play/v1/rule_warning_pb';
 
 const plain = (s: string | null | undefined) =>
   (s ?? '').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
@@ -657,5 +659,134 @@ describe('ContestSheet', () => {
       expect(text()).toContain('Esperando o mestre. O turno continua quando ele responder.');
       expect(state.encounter()?.reactionWait?.titlePt).toBe('Esperando o mestre');
     });
+  });
+});
+
+describe('ContestSheet: the master’s warning', () => {
+  it('asks first; "Cancelar" keeps the picks, a yes sends the listed rules', async () => {
+    Element.prototype.scrollTo = vi.fn() as never;
+    const api = new FakeContestClient();
+    const warned = warningError([MasterRule.GRAPPLE_SIZE]);
+    const start = vi
+      .spyOn(api, 'start')
+      .mockRejectedValueOnce(warned)
+      .mockRejectedValueOnce(warned);
+    const state = new CombatState();
+    state.encounter.set(table());
+    const close = vi.fn();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ContestClient, useValue: api.as() },
+        {
+          provide: MAT_DIALOG_DATA,
+          useValue: {
+            campaignId: 'c',
+            encounterId: 'enc',
+            initiatorId: 't',
+            purpose: ContestPurpose.GRAPPLE,
+            attack: grappleOption(),
+            diceMode: DiceMode.PLAYERS_CHOOSE,
+            preference: DicePreference.APP,
+            state,
+            contests: new ContestState(),
+          },
+        },
+        { provide: MatDialogRef, useValue: { close, disableClose: false } },
+      ],
+    });
+    const dialog = answerWarnings(false, true);
+    const fixture = TestBed.createComponent(ContestSheet);
+    fixture.detectChanges();
+    const cmp = fixture.componentInstance as unknown as {
+      roll(die: { faces: number[] }): Promise<void>;
+      targetId(): string | null;
+      error(): string;
+    };
+
+    await cmp.roll({ faces: [14] });
+    expect(dialog.opened[0].subtitle).toBe('Toren · Agarrar');
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(cmp.targetId()).toBe('h');
+    expect(cmp.error()).toBe('');
+
+    await cmp.roll({ faces: [14] });
+    expect(start.mock.lastCall?.[0].confirmedRules).toEqual([MasterRule.GRAPPLE_SIZE]);
+    expect(start.mock.lastCall?.[0].die).toEqual({ faces: [14] });
+  });
+});
+
+describe("ContestSheet: the master's targets out of the rules", () => {
+  beforeEach(() => {
+    Element.prototype.scrollTo = vi.fn() as never;
+  });
+
+  function open(targets: ReturnType<typeof target>[], master: boolean) {
+    const enc = table();
+    const state = new CombatState();
+    state.encounter.set(enc);
+    const data: ContestSheetData = {
+      campaignId: 'c',
+      encounterId: 'enc',
+      initiatorId: 't',
+      purpose: ContestPurpose.GRAPPLE,
+      attack: create(ContestAttackOptionSchema, { ...grappleOption(), targets }),
+      diceMode: DiceMode.PLAYERS_CHOOSE,
+      preference: DicePreference.APP,
+      state,
+      contests: new ContestState(),
+      master,
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ContestClient, useValue: new FakeContestClient().as() },
+        { provide: MAT_DIALOG_DATA, useValue: data },
+        { provide: MatDialogRef, useValue: { close: vi.fn(), disableClose: false } },
+      ],
+    });
+    const fixture = TestBed.createComponent(ContestSheet);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const radios = () =>
+      Array.from(el.querySelectorAll<HTMLInputElement>('input[name="contest-target"]'));
+    const described = (n: Element) =>
+      el.querySelector(`[id="${n.getAttribute('aria-describedby')}"]`);
+    const gavels = () =>
+      Array.from(el.querySelectorAll('mat-icon')).filter((i) => plain(i.textContent) === 'gavel');
+    const sentence = () =>
+      plain(el.querySelector('app-outside-rule-note:not([style*="none"])')?.textContent);
+    return { el, radios, described, gavels, sentence };
+  }
+
+  const medium = target('h', CreatureSize.MEDIUM);
+  const huge = target('x', CreatureSize.HUGE, false);
+
+  it('keeps a creature that is too big pickable, with the gavel and the sentence', () => {
+    const { el, radios, described, sentence } = open([medium, huge], true);
+    const big = radios()[1];
+    expect(big.disabled).toBe(false);
+    expect(plain(described(big)?.textContent)).toBe(
+      'gavelGrande demais: no máximo um tamanho acima do seu.',
+    );
+    const group = el.querySelector('[role="radiogroup"][aria-label="Alvo"]')!;
+    expect(plain(described(group)?.textContent)).toContain('Fora da regra:');
+    expect(sentence()).toContain('Fora da regra:');
+  });
+
+  it('draws no gavel and no sentence for the master in legal play', () => {
+    const { radios, described, gavels, sentence } = open([medium], true);
+    expect(radios()[0].disabled).toBe(false);
+    expect(described(radios()[0])).not.toBeNull();
+    expect(gavels()).toEqual([]);
+    expect(sentence()).toBe('');
+  });
+
+  it("leaves a player's creature that is too big off, with today's words", () => {
+    const { el, radios, gavels, sentence } = open([medium, huge], false);
+    expect(radios()[1].disabled).toBe(true);
+    expect(plain(el.textContent)).toContain(
+      'lockGrande demais: no máximo um tamanho acima do seu.',
+    );
+    expect(gavels()).toEqual([]);
+    expect(sentence()).toBe('');
   });
 });

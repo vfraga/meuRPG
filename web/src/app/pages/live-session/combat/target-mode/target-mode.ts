@@ -1,7 +1,7 @@
 import { computed, signal } from '@angular/core';
 
 import type { PickMark, PickNote } from '../../../../shared/combat-map/combat-map';
-import type { TargetRule } from '../../../../core/combat/cast-flow';
+import { type TargetRule, overLimitText } from '../../../../core/combat/cast-flow';
 import {
   type PickRow,
   type PickWords,
@@ -78,7 +78,13 @@ export class TargetMode {
   /** Several marks to place or take back: "Desfazer" is on the bar. */
   readonly several = computed(() => {
     const kind = this.session()?.rule.kind;
-    return kind === 'darts' || kind === 'multi';
+    const max = this.session()?.rule.max ?? 0;
+    return kind === 'darts' || (kind === 'multi' && (max > 1 || this.picks().length > 1));
+  });
+  /** The master tapped past the number the slot takes: the bar says it. */
+  readonly over = computed(() => {
+    const s = this.session();
+    return s ? overLimitText(s.rule, this.picks().length) : '';
   });
   /** The spoken counter ("2 de 3 dardos"), for the polite live status. */
   readonly status = computed(() => {
@@ -114,14 +120,26 @@ export class TargetMode {
       this.note.set({ id, text });
       return;
     }
-    this.note.set(null);
     this.picks.update((p) => tapped(s.rule, p, id));
+    this.note.set(this.warnedNote(id));
   }
 
   /** "Desfazer": the last dart (or mark) goes. */
   undo(): void {
-    this.note.set(null);
     this.picks.update((p) => p.slice(0, -1));
+    this.note.set(this.warnedNote());
+  }
+
+  /** The chip of a warned creature that is picked: `latest`, else the one the chip already names, else any. */
+  private warnedNote(latest = ''): PickNote | null {
+    const warned = new Map(
+      this.session()
+        ?.rows.filter((r) => r.warn && this.picks().includes(r.id))
+        .map((r) => [r.id, r]),
+    );
+    const shown = this.note()?.id ?? '';
+    const row = warned.get(latest) ?? warned.get(shown) ?? [...warned.values()][0];
+    return row ? { id: row.id, text: `${row.label}: ${row.warn}`, warn: true } : null;
   }
 
   /** "Cancelar": back to the list of actions, the focus on the button that started it. */

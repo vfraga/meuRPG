@@ -381,7 +381,12 @@ func aimToward(dx, dy int32) func(*playv1.CastSpellRequest) {
 	}
 }
 
-// both applies the edits to the request, one after the other.
+// castConfirms has the master confirm the one rule the scenario goes past.
+func castConfirms(rule playv1.MasterRule) func(*playv1.CastSpellRequest) {
+	return func(r *playv1.CastSpellRequest) { r.ConfirmedRules = []playv1.MasterRule{rule} }
+}
+
+// together applies the edits to the request, one after the other.
 func together(edits ...func(*playv1.CastSpellRequest)) func(*playv1.CastSpellRequest) {
 	return func(r *playv1.CastSpellRequest) {
 		for _, e := range edits {
@@ -548,7 +553,7 @@ func castThroughScenarios() []goldenScenario {
 		brisa(guidingBolt, slotOfLevel(1), together(d20Faces(17, 3), rollMode(playv1.RollMode_ROLL_MODE_DISADVANTAGE, "Brisa está cansada"))).scenario("guiding bolt with disadvantage asked and a reason"),
 		brisa(guidingBolt, slotOfLevel(1), together(poolInApp, rollMode(playv1.RollMode_ROLL_MODE_ADVANTAGE, "a bênção"))).by(asMasterOf).first(queued(4, 16)).scenario("guiding bolt with advantage rolled in the app"),
 		brisa(guidingBolt, slotOfLevel(1), d20Face(11)).to("Capitão Goblin").scenario("guiding bolt against armor class 18"),
-		brisa(guidingBolt, slotOfLevel(1), poolInApp).to("Goblin", "Capitão Goblin").by(asMasterOf).first(queued(14, 9)).scenario("guiding bolt at two targets as the master"),
+		brisa(guidingBolt, slotOfLevel(1), together(poolInApp, castConfirms(ruleTargetCount))).to("Goblin", "Capitão Goblin").by(asMasterOf).first(queued(14, 9)).scenario("guiding bolt at two targets as the master"),
 		brisa(guidingBolt, slotOfLevel(1), d20Face(14)).by(asMasterOf).scenario("guiding bolt as the master with a face"),
 		brisa(cureWounds, slotOfLevel(1), nil).to("Toren").first(hurtTo("Toren", 5)).scenario("cure wounds"),
 		brisa(cureWounds, slotOfLevel(2), nil).to("Toren").first(hurtTo("Toren", 5)).scenario("cure wounds from a second level slot"),

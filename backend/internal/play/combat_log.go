@@ -548,6 +548,7 @@ func buildLog(events []playdb.ListEncounterEventsRow) []*logEntry {
 		byCut:     map[string][]*logEntry{},
 		finals:    map[string]cutFinal{},
 		dropped:   map[string]string{},
+		ruled:     map[string]actionEvent{},
 	}
 	var out []*logEntry
 	for _, e := range events {
@@ -597,6 +598,8 @@ type logBuilder struct {
 	byCut   map[string][]*logEntry
 	finals  map[string]cutFinal
 	dropped map[string]string
+	// ruled are the events that started a contest past a rule and wrote no line: the line of its end shows the rules.
+	ruled map[string]actionEvent
 }
 
 // logHandler fills the entry of an event of one kind and says whether the event is a line
@@ -781,8 +784,21 @@ func effectLine(_ *logBuilder, e playdb.ListEncounterEventsRow, entry *logEntry)
 
 // contestLine is the handler of grapple, shove, escape, Hide and Help (combat_contests.go):
 // a line when the event says one.
-func contestLine(_ *logBuilder, _ playdb.ListEncounterEventsRow, entry *logEntry) bool {
+func contestLine(b *logBuilder, _ playdb.ListEncounterEventsRow, entry *logEntry) bool {
+	b.carryRules(&entry.ev)
 	return contestLogEntry(entry, entry.ev)
+}
+
+// carryRules keeps the rules of a contest that waits for its defender, from its start to the line of its end (#1257).
+func (b *logBuilder) carryRules(ev *actionEvent) {
+	if ev.Contest == nil || ev.Contest.ContestID == "" {
+		return
+	}
+	if ev.Contest.Line == "" && len(ev.RulesPassed) > 0 {
+		b.ruled[ev.Contest.ContestID] = *ev
+	} else if start, ok := b.ruled[ev.Contest.ContestID]; ok {
+		ev.RulesPassed, ev.RuleBreaker = start.RulesPassed, start.RuleBreaker
+	}
 }
 
 func (b *logBuilder) moved(_ playdb.ListEncounterEventsRow, entry *logEntry) bool {
@@ -1267,6 +1283,7 @@ func (e *logEntry) commonFields(c *logViewing, visible bool, lastID string) *pla
 		Key: shownKey(c.v, c.actor, e.ev.Key),
 	}
 	out.ByMaster = e.byMasterFor(c.actor)
+	out.RulesPassed = e.ev.rulesRead(c.v, c.byID)
 	if c.v.master {
 		out.Hidden = !visible || (e.ev.Fogged && len(e.ev.SeenBy) == 0)
 		out.Undoable = slices.Contains(e.hosts, lastID)

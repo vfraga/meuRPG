@@ -163,6 +163,8 @@ export interface TargetRow {
   readonly enabled: boolean;
   /** Why it cannot be picked ("Fora do alcance do toque (1,5 m)."); empty when it can. */
   readonly reason: string;
+  /** The master's: the rule this target breaks; the card stays pickable and the server warns. */
+  readonly warn?: string;
   readonly self: boolean;
 }
 
@@ -170,12 +172,16 @@ export interface TargetRow {
 export interface TargetRuleOut {
   readonly kind: 'none' | 'one' | 'many';
   readonly max: number;
+  /** The master's list of several for a spell whose slot takes one: the heading still says one creature. */
+  readonly takesOne?: boolean;
 }
 
 /**
  * How many targets the spell takes with the slot chosen: `maxTargets` at its own level and `targetsPerLevel` more for
  * each level above it (SRD 5.1, each spell's text). A spell that reaches only the caster, or one the server only
- * records (nothing to apply), asks for nobody. The master is not held to the number, only to the 10 a cast takes.
+ * records (nothing to apply), asks for nobody. The master may pick past the number, up to the 10 a cast takes: a spell
+ * of one target at every level stays a choice of one, a spell whose number grows with the slot is a list of several. He is
+ * held to the reach only where the server refuses (`targetRows`).
  */
 export function targetRuleOf(
   spell: CastingSpell,
@@ -191,14 +197,37 @@ export function targetRuleOf(
   if (spell.effect === CastingEffectKind.NARRATED && spell.maxTargets === 0) {
     return { kind: 'many', max: MAX_OUTSIDE_TARGETS };
   }
-  return master && base > 0
-    ? { kind: base === 1 ? 'one' : 'many', max: MAX_OUTSIDE_TARGETS }
-    : { kind: max === 1 ? 'one' : 'many', max };
+  if (!master || base <= 0) {
+    return { kind: max === 1 ? 'one' : 'many', max };
+  }
+  if (base > 1) {
+    return { kind: 'many', max: MAX_OUTSIDE_TARGETS };
+  }
+  return spell.targetsPerLevel > 0
+    ? { kind: 'many', max: MAX_OUTSIDE_TARGETS, takesOne: true }
+    : { kind: 'one', max: MAX_OUTSIDE_TARGETS };
+}
+
+/** The status line once the master picked past what the slot takes (the server warns); else `''`. */
+export function overTargetsText(
+  spell: CastingSpell | null,
+  slotLevel: number,
+  master: boolean,
+  picked: number,
+): string {
+  if (!spell) {
+    return '';
+  }
+  const own = targetRuleOf(spell, slotLevel, false);
+  return master && spell.maxTargets > 0 && picked > own.max
+    ? `Alvos demais para este espaço: no máximo ${own.max}`
+    : '';
 }
 
 /** "Quem você toca (uma criatura, até 1,5 m)": the heading of the target step. */
 export function targetHeading(spell: CastingSpell, rule: TargetRuleOut): string {
-  const who = rule.kind === 'one' ? 'uma criatura' : `até ${rule.max} criaturas`;
+  const one = rule.kind === 'one' || rule.takesOne;
+  const who = one ? 'uma criatura' : `até ${rule.max} criaturas`;
   let far = '';
   if (spell.rangeKind === 'touch') {
     far = ', até 1,5 m';
@@ -213,6 +242,7 @@ export function targetRows(
   spell: CastingSpell,
   targets: readonly CastingTarget[],
   casterId: string,
+  master = false,
 ): TargetRow[] {
   const reach = new Map<string, CastingReach>(spell.reach.map((r) => [r.characterId, r]));
   return targets.map((t) => {
@@ -222,17 +252,25 @@ export function targetRows(
     const detail = joinDots(
       [t.npc ? 'NPC que o mestre mostrou' : '', distance].filter((x) => x !== ''),
     );
+    const why = r && !r.inRange ? r.reasonPt : '';
+    const warn = master && why !== WEARS_ARMOR ? why : '';
     return {
       id: t.characterId,
       name: t.name,
       npc: t.npc,
       detail,
-      enabled: r?.inRange ?? true,
-      reason: r && !r.inRange ? r.reasonPt : '',
+      enabled: warn !== '' || (r?.inRange ?? true),
+      reason: warn ? '' : why,
+      ...(warn ? { warn } : {}),
       self,
     };
   });
 }
+
+/** The server's reason for a row it refuses, the master's too: Mage Armor on somebody in armor. Every other reason is of a
+ * rule it only warns him about (the reach, total cover). An armored target reads this one to the master before the distance
+ * or the cover: backend/internal/play/issue_1258_reach_test.go pins it. */
+const WEARS_ARMOR = 'Está de armadura: a Armadura Arcana não funciona.';
 
 /** Whether the cast needs a target before it can go: a spell the server applies to someone does. */
 export function needsTarget(spell: CastingSpell): boolean {

@@ -289,6 +289,7 @@ type offerCall struct {
 	m                              authz.Membership
 	key, encID, moverID, reactorID string
 	hash                           *string
+	confirmed                      []playv1.MasterRule
 }
 
 // offerRun is what the change of OfferOpportunity leaves for after the commit.
@@ -314,7 +315,7 @@ func readOfferCall(ctx context.Context, req *playv1.OfferOpportunityRequest) (of
 	if moverID == reactorID {
 		return offerCall{}, connect.NewError(connect.CodeInvalidArgument, errors.New("a combatant cannot leave its own reach"))
 	}
-	return offerCall{m: m, key: key, encID: encID, moverID: moverID, reactorID: reactorID, hash: idem.Hash(req)}, nil
+	return offerCall{m: m, key: key, encID: encID, moverID: moverID, reactorID: reactorID, hash: idem.Hash(req), confirmed: req.GetConfirmedRules()}, nil
 }
 
 // OfferOpportunity implements playv1connect.CombatServiceHandler.
@@ -367,6 +368,9 @@ func (s *Service) offerWrite(ctx context.Context, c *combatTx, call offerCall, r
 	if slices.ContainsFunc(pending, func(o playdb.OpportunityOffer) bool { return o.MoverID == mover.ID && o.ReactorID == reactor.ID }) {
 		return nil, errNoOpportunity("the same offer already waits")
 	}
+	if err := c.settleRules(ctx, reactor.ID, call.confirmed); err != nil {
+		return nil, err
+	}
 	return s.insertOffer(ctx, c, mover, reactor, run)
 }
 
@@ -404,6 +408,7 @@ func (s *Service) insertOffer(ctx context.Context, c *combatTx, mover, reactor p
 	if err != nil {
 		return nil, fmt.Errorf("offer the opportunity attack: %w", err)
 	}
+	c.offered = offer.ID
 	if err := touch(ctx, c); err != nil {
 		return nil, err
 	}
@@ -424,8 +429,8 @@ func errNoOpportunity(msg string) error {
 
 // checkReactor says whether the reactor may be offered an opportunity attack on the
 // mover, by the rules a move's offers follow (opportunityReactors): hostile to the
-// mover, awake, with its reaction, able to attack with it and holding a melee
-// attack, not surprised; and a mover that is still there to be attacked (not defeated,
+// mover, awake, with its reaction (an NPC's spent one is noted for the warning), able to attack with it and holding
+// a melee attack, not surprised; and a mover that is still there to be attacked (not defeated,
 // not hidden, not after the Disengage action). The reactor must sense the mover, the ranges
 // counting on a map; it does not look at reach, light, walls or fog: the master says who left whose reach.
 func (s *Service) checkReactor(ctx context.Context, c *combatTx, cs []playdb.Combatant, reactor, mover playdb.Combatant) error {
@@ -442,8 +447,10 @@ func (s *Service) checkReactor(ctx context.Context, c *combatTx, cs []playdb.Com
 		return errNoOpportunity("the reactor is not hostile to the mover")
 	case cannotReact(reactor), reactor.EffectNoReaction:
 		return errNoOpportunity("the reactor cannot react now")
-	case reactor.ReactionUsed:
-		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_REACTION_USED, "the reaction is used")
+	}
+	// An NPC's attack is the master's to make past a spent reaction (#1260); a player's answer is theirs.
+	if err := c.takeSpent(reactor.Kind == kindNPC, reactor, "the reaction is used"); err != nil {
+		return err
 	}
 	if err := mayAttack(reactor, true); err != nil {
 		return err

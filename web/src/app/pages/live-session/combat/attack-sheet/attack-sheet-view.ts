@@ -39,6 +39,7 @@ import { reactionWait } from '../../../../core/combat/reactions';
 import { liveRequest } from '../../../../core/combat/roll-mode';
 import { type ExtraDieField, missingDice } from '../../../../core/effects/effects';
 import { joinDots, tight } from '../../../../core/format/text';
+import { metersText } from '../../../../core/units';
 import type { HeldRolled } from '../../../../core/held-rolls/held-roll-offer';
 import {
   type RollShow,
@@ -85,6 +86,8 @@ export function attackTargetRows(i: {
   readonly attack: Pick<Attack, 'rangeFt' | 'longRangeFt'>;
   /** The attacker, listed as a target of its own spell attack. */
   readonly casterId?: string;
+  /** The master rolls: a target out of the rules stays pickable. */
+  readonly master?: boolean;
 }): ReturnType<typeof targetRows> {
   if (i.opportunity) {
     return [
@@ -110,6 +113,7 @@ export function attackTargetRows(i: {
       ),
       long,
       i.casterId,
+      i.master,
     );
   }
   if (i.asReaction) {
@@ -118,14 +122,32 @@ export function attackTargetRows(i: {
         (t) =>
           ({
             ...t,
-            tooFar: t.distanceFt === undefined || t.distanceFt > REACTION_REACH_FT,
+            // A creature with no square breaks no rule for the master: the server's word stands.
+            tooFar:
+              t.distanceFt === undefined ? !i.master || t.tooFar : t.distanceFt > REACTION_REACH_FT,
           }) as typeof t,
       ),
       REACTION_REACH_FT,
       i.casterId,
+      i.master,
     );
   }
-  return targetRows(i.targets, i.attack.rangeFt, i.casterId);
+  return targetRows(i.targets, i.attack.rangeFt, i.casterId, i.master);
+}
+
+/** The two d20s typed for advantage or disadvantage. */
+export const D20_PAIR = [
+  { key: 'd20-1', label: 'Primeiro d20', min: 1, max: 20 },
+  { key: 'd20-2', label: 'Segundo d20', min: 1, max: 20 },
+];
+
+/** How far the sheet's attack goes, as its note says it: the long range of a throw, 5 ft for a reaction. */
+export function rangeTextOf(
+  attack: Pick<Attack, 'rangeFt' | 'longRangeFt'>,
+  thrown: boolean,
+  asReaction: boolean,
+): string {
+  return metersText(thrown ? attack.longRangeFt : asReaction ? REACTION_REACH_FT : attack.rangeFt);
 }
 
 /** The request of this attack as the combat shows it now (waiting, answered), or none. */

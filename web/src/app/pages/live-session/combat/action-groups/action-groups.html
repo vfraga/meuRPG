@@ -103,6 +103,7 @@
           button="Escapar"
           buttonLabel="Escapar do agarrão"
           [off]="!contest()?.canEscape || !!locked()"
+          [warned]="past.row({ enabled: !!contest()?.canEscape, reason: contest()?.escapeReason })"
           [reason]="locked() || escapeWhy()"
           [busy]="busy()"
           (press)="escape.emit()"
@@ -130,6 +131,7 @@
             [button]="special(o).name"
             [buttonLabel]="special(o).name + ': escolher o alvo'"
             [off]="!o.enabled || !!locked()"
+            [warned]="past.row(o)"
             [reason]="locked() || reasonText(o.reason)"
             [busy]="busy()"
             [choosing]="choosing() === special(o).name"
@@ -347,6 +349,7 @@
       [icon]="asksSave(atk) ? 'auto_fix_high' : 'swords'"
       [buttonLabel]="(asksSave(atk) ? 'Conjurar ' : 'Atacar com ') + attackName(atk)"
       [off]="!a.enabled || !!locked() || !!ammo.empty(atk)"
+      [warned]="past.attack(a)"
       [reason]="locked() || reasonText(a.reason) || ammo.empty(atk)"
       [busy]="busy()"
       [choosing]="choosing() === atk.key"
@@ -365,6 +368,7 @@
     icon="auto_fix_high"
     [buttonLabel]="'Conjurar ' + spellName(s)"
     [off]="!s.enabled || !!locked()"
+    [warned]="past.spell(s)"
     [reason]="locked() || reasonText(s.reason)"
     [busy]="busy()"
     [choosing]="choosing() === castRef(s)"
@@ -405,9 +409,10 @@
       [economy]="featureEconomy(f)"
       [detail]="featureDetail(f)"
       [button]="featureVerb(f)"
-      [buttonLabel]="featureVerb(f) + ' ' + (f.action?.namePt ?? '') + (overridable(f) ? ': o mestre pode usar mesmo assim' : '')"
+      [buttonLabel]="featureVerb(f) + ' ' + (f.action?.namePt ?? '') + (past.overridable(f) ? past.words(f) : '')"
       [off]="featureOff(f) || !!locked()"
-      [overridable]="overridable(f)"
+      [overridable]="past.overridable(f)"
+      [warned]="past.feature(f)"
       [reason]="locked() || featureWhy(f)"
       [busy]="busy()"
       (press)="pressFeature(f)"
@@ -459,7 +464,7 @@
     />
   }
   @if (standardReason()) {
-    <p class="group__why" id="std-why"><mat-icon aria-hidden="true">block</mat-icon>{{ standardReason() }}</p>
+    <p class="group__why" id="std-why"><mat-icon aria-hidden="true" [class.group__gavel]="past.icon(standardButtons()) === 'gavel'">{{ past.icon(standardButtons()) }}</mat-icon>{{ standardReason() }}</p>
   }
   <div class="std" role="group" aria-label="Ações padrão">
     @for (a of standardButtons(); track a.action?.key) {
@@ -467,12 +472,12 @@
         matButton="outlined"
         type="button"
         class="std__btn"
-        [class.std__btn--off]="!a.enabled || !!locked()"
-        [class.mr-button--off]="!a.enabled || !!locked()"
-        [disabled]="!a.enabled || !!locked() || busy()"
+        [class.std__btn--off]="!past.usable(a) || !!locked()"
+        [class.mr-button--off]="!past.usable(a) || !!locked()"
+        [disabled]="!past.usable(a) || !!locked() || busy()"
         disabledInteractive
         [attr.aria-describedby]="masterWait() ? waitNoteId : !a.enabled || locked() ? 'std-why' : null"
-        (click)="a.enabled && !locked() && action.emit(a.action?.key ?? '')"
+        (click)="past.usable(a) && !locked() && action.emit(a.action?.key ?? '')"
       >
         {{ a.action?.namePt }}
       </button>

@@ -561,8 +561,10 @@ func TestCastingOutside_ReachIsMeasuredOnTheMapAndTheMasterJudgesWithoutOne(t *t
 		t.Errorf("missing = %d ft, want 10", b.GetMissingFt())
 	}
 	a.mustCastOut(t, a.bia, a.bri, cureWounds, slotOfLevel(1), false, tor)
-	// The master is never held to the reach.
-	a.mustCastOut(t, a.master, a.bri, cureWounds, slotOfLevel(1), false, []*charactersv1.Character{a.pens})
+	// The master's cast past the reach is warned, and goes once confirmed.
+	past := a.outsideCall(t, a.bri, cureWounds, a.pens)
+	wantMasterWarned(t, "the master's touch spell three squares away", past(), brk(ruleSpellRange, 10, a.pens.GetId()))
+	wantGoes(t, "the master's confirmed cast", past(ruleSpellRange))
 }
 
 // TestCastingOutside_DamageAsksForTheConcentrationSaveAndZeroEndsIt: the master's correction of

@@ -352,7 +352,8 @@ func TestRevivifyFrozen_CastRefusals(t *testing.T) {
 }
 
 // The master casts for a player's character: he is held to the window and to his switch, and to
-// nothing else (not the range, not what is hidden, not the action already used).
+// nothing else (not what is hidden, not the action already used; past the touch he is warned and
+// confirms SPELL_RANGE).
 func TestRevivifyFrozen_TheMastersCastIsHeldToTheWindowAndHisSwitchOnly(t *testing.T) {
 	t.Parallel()
 	a, e := newMortuary(t)
@@ -386,7 +387,10 @@ func TestRevivifyFrozen_TheMastersCastIsHeldToTheWindowAndHisSwitchOnly(t *testi
 	a.execSQL(t, `UPDATE combatants SET action_used = true WHERE id = $1`, a.id(t, "Ilaria"))
 
 	// The master revives the hidden goblin from afar with the action already used.
-	if _, err := a.castRevivifyRaw(t, a.master, a.revivifyBase(t, "Goblin", nil)); err != nil {
+	pastTouch := func(r *playv1.CastSpellRequest) {
+		r.ConfirmedRules = []playv1.MasterRule{ruleActionUsed, playv1.MasterRule_MASTER_RULE_SPELL_RANGE}
+	}
+	if _, err := a.castRevivifyRaw(t, a.master, a.revivifyBase(t, "Goblin", pastTouch)); err != nil {
 		t.Fatalf("the master's Revivify on the hidden goblin from afar error = %v", err)
 	}
 	if cur, _, defeated := a.hp(t, "Goblin"); cur != 1 || defeated {
@@ -420,7 +424,7 @@ func TestRevivifyFrozen_TheMastersCastIsHeldToTheWindowAndHisSwitchOnly(t *testi
 	_, err = a.castRevivifyRaw(t, a.master, a.revivifyBase(t, "Toren", nil))
 	wantRefusal(t, "the master's cast past the window", err, connect.CodeFailedPrecondition, revivifyTargetMsg)
 	a.execSQL(t, `UPDATE encounters SET round = 3 WHERE id = $1`, e.GetId())
-	if _, err := a.castRevivifyRaw(t, a.master, a.revivifyBase(t, "Toren", nil)); err != nil {
+	if _, err := a.castRevivifyRaw(t, a.master, a.revivifyBase(t, "Toren", pastTouch)); err != nil {
 		t.Fatalf("the master's Revivify on Toren from afar error = %v", err)
 	}
 	if v := a.vitals(t, a.toren); v.GetHitPointsCurrent() != 1 {

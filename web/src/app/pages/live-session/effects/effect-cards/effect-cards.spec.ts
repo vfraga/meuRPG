@@ -12,6 +12,7 @@ const hold: EffectCardView = {
   tags: [],
   clock: 'Resta o tempo da magia: acaba no turno de quem a conjurou, na rodada 12.',
   save: 'No fim de cada turno seu: teste de resistência de Sabedoria.',
+  breakFree: '',
   changes: [
     'Você não age nem se move, e não fala.',
     'Falha em testes de resistência de Força e de Destreza.',
@@ -25,6 +26,7 @@ const bless: EffectCardView = {
   tags: ['+1d4 em ataques e resistências'],
   clock: 'Restam 8 rodadas: acaba no turno de Tavo, na rodada 11.',
   save: '',
+  breakFree: '',
   changes: [],
 };
 
@@ -112,5 +114,30 @@ describe('EffectCards', () => {
     fixture.detectChanges();
     expect(live()).toBe('Exaustão nível 2.');
     expect(el.querySelector('[role="status"]')?.getAttribute('aria-live')).toBe('polite');
+  });
+});
+
+describe('EffectCards: what ends a hold', () => {
+  it.each([
+    [
+      'how to break free',
+      {
+        breakFree: 'Para se soltar: use a ação e faça um teste de Força contra a CD da magia.',
+        tags: [],
+      },
+      'Para se soltar: use a ação e faça um teste de Força contra a CD da magia.',
+    ],
+    [
+      'what wakes a sleeper, the server’s tag',
+      { breakFree: '', tags: ['Acorda se sofrer dano ou se alguém gastar a ação para acordar'] },
+      'Acorda se sofrer dano ou se alguém gastar a ação para acordar',
+    ],
+  ])('says %s', (_name, over, text) => {
+    const fixture = TestBed.createComponent(EffectCards);
+    fixture.componentRef.setInput('cards', [{ ...hold, ...over }]);
+    fixture.detectChanges();
+    expect(
+      plain((fixture.nativeElement as HTMLElement).querySelector('.fx__card')?.textContent),
+    ).toContain(text);
   });
 });

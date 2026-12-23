@@ -348,6 +348,41 @@ func (q *Queries) ListCarriedSpellCasts(ctx context.Context, carriedEncounterID 
 	return items, nil
 }
 
+const listCastRuleEvents = `-- name: ListCastRuleEvents :many
+SELECT payload FROM session_events
+WHERE game_session_id = ANY($1::UUID[])
+  AND kind IN ('spell_cast_outside', 'spell_cast_started')
+  AND payload->'rules_passed' IS NOT NULL
+  AND payload->>'cast_id' = ANY($2::TEXT[])
+ORDER BY game_session_id, seq
+`
+
+type ListCastRuleEventsParams struct {
+	SessionIds []string
+	CastIds    []string
+}
+
+// The events that record the casts which went past a rule (`rules_passed`), for OutsideCast.rules_passed.
+func (q *Queries) ListCastRuleEvents(ctx context.Context, arg ListCastRuleEventsParams) ([][]byte, error) {
+	rows, err := q.db.Query(ctx, listCastRuleEvents, arg.SessionIds, arg.CastIds)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items [][]byte
+	for rows.Next() {
+		var payload []byte
+		if err := rows.Scan(&payload); err != nil {
+			return nil, err
+		}
+		items = append(items, payload)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listLiveSpellCasts = `-- name: ListLiveSpellCasts :many
 SELECT id, campaign_id, game_session_id, caster_id, spell_key, ritual, slot_level, slot_pact, status, end_reason, concentrating, casting_minutes, lasts, duration_seconds, rest_ends, secret, targets, dice_count, dice_sides, roll_faces, roll_total, physical, creature_ids, carried_encounter_id, started_at, cast_at, ended_at, grant_source FROM spell_casts
 WHERE campaign_id = $1 AND status IN ('casting', 'active')

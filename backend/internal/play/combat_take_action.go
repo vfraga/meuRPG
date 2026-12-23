@@ -1,6 +1,7 @@
 package play
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -44,6 +45,8 @@ type takeActionCall struct {
 	rolled bool
 	// useExtra says the action uses the extra action Haste gives (SRD 5.1, Haste).
 	useExtra bool
+	// confirmed are the rules the master confirms going past (#1257).
+	confirmed []playv1.MasterRule
 	// frenzy says the rage is a frenzy (SRD 5.1, Path of the Berserker).
 	frenzy bool
 	// preserveLife is who Preserve Life restores and by how much.
@@ -66,7 +69,7 @@ func readTakeActionCall(req *playv1.TakeActionRequest) (takeActionCall, error) {
 	if call.combatantID, err = parseCombatID(req.GetCombatantId(), "combatant"); err != nil {
 		return call, err
 	}
-	call.actionKey = req.GetActionKey()
+	call.actionKey, call.confirmed = req.GetActionKey(), req.GetConfirmedRules()
 	if call.actionKey == standardAttack || call.actionKey == standardCast {
 		return call, connect.NewError(connect.CodeInvalidArgument, errors.New("an attack is rolled with RollAttack, and a spell is cast with CastSpell"))
 	}
@@ -116,6 +119,9 @@ func (s *Service) TakeAction(
 	ctx context.Context,
 	req *connect.Request[playv1.TakeActionRequest],
 ) (*connect.Response[playv1.TakeActionResponse], error) {
+	if err := refuseConfirmed(ctx, req.Msg); err != nil {
+		return nil, err
+	}
 	m, err := authz.RequireCampaignMember(ctx, req.Msg.GetCampaignId())
 	if err != nil {
 		return nil, err
@@ -244,6 +250,9 @@ func (f *takeActionFlow) run(ctx context.Context) (any, error) {
 	if err := f.mayTake(ctx); err != nil {
 		return nil, err
 	}
+	if err := f.c.settleRules(ctx, f.who.ID, f.call.confirmed); err != nil {
+		return nil, err
+	}
 	if err := f.begin(ctx); err != nil {
 		return nil, err
 	}
@@ -351,16 +360,41 @@ func (f *takeActionFlow) mayTake(ctx context.Context) error {
 	if err := f.s.mustBeDirected(ctx, f.c, f.v, f.who, key); err != nil {
 		return err
 	}
-	// The master has the last word: he may act again with the action used.
 	if f.call.useExtra {
 		if err := f.mayUseExtra(ctx); err != nil {
 			return err
 		}
 	}
 	if !f.action.GetEnabled() && !f.call.useExtra {
-		return f.disabledError()
+		if err := f.c.takeEconomy(f.v, f.who.ID, f.disabledError()); err != nil {
+			return err
+		}
+		return f.refusedAnyway(ctx)
 	}
 	return nil
+}
+
+// refusedAnyway is what refuses the master too, checked before the question: a Slow Fall with no fall, a healing aimed at
+// the dead, a slot the sheet has none free of and a spent resource.
+func (f *takeActionFlow) refusedAnyway(ctx context.Context) error {
+	if f.call.actionKey == slowFallAction {
+		if _, err := f.s.waitingFall(ctx, f.c, f.who); err != nil {
+			return err
+		}
+	}
+	healed := []string{f.call.healTarget}
+	for _, h := range f.call.preserveLife {
+		healed = append(healed, h.target)
+	}
+	cs, err := listCombatants(ctx, f.c)
+	if err != nil {
+		return err
+	}
+	cs = slices.DeleteFunc(cs, func(c playdb.Combatant) bool { return !slices.Contains(healed, c.ID) })
+	if err := cmp.Or(f.s.refuseTheDead(ctx, f.c, cs), f.noFreeSlot(ctx)); err != nil {
+		return err
+	}
+	return f.s.spentUses(ctx, f.c, f.who, f.action.GetAction().GetResourceKey(), f.action.GetUsesLeft(), f.action.GetAction().GetCost())
 }
 
 // mayUseExtra checks the extra action: it takes a standard action, the combatant has it and may spend it on
@@ -373,15 +407,21 @@ func (f *takeActionFlow) mayUseExtra(ctx context.Context) error {
 }
 
 // disabledError is the refusal of an action the options show disabled: a feature's own reason, or the
-// action used. The master has the last word on the economy.
+// action used.
 func (f *takeActionFlow) disabledError() error {
 	if f.feature {
 		return featureError(f.action.GetReason(), f.v.master)
 	}
-	if !f.v.master {
-		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_ACTION_USED, "the action of this turn is used")
+	return spentActionError(f.action, f.v.master)
+}
+
+// spentActionError is the refusal of a standard action the options show disabled. The master is asked about the action
+// used and nothing else.
+func spentActionError(option *rulesv1.ActionOption, master bool) error {
+	if master && option.GetReason().GetCode() != rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_ACTION_USED {
+		return nil
 	}
-	return nil
+	return errActionUsed()
 }
 
 // begin starts the event, with the state of the turn the undo puts back.
@@ -687,22 +727,17 @@ const (
 )
 
 // featureError is the failed_precondition for a reason a feature action is
-// disabled with. The master has the last word on the economy only: a spent
-// resource stops him too (he corrects the uses).
+// disabled with. A spent economy is refused to whoever asks, and combatTx.takeEconomy
+// warns the master instead; a spent resource stops him too (he corrects the uses), and
+// the use once a turn and the Attack action first pass for him.
 func featureError(r *rulesv1.DisabledReason, master bool) error {
 	switch r.GetCode() {
 	case rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_ACTION_USED:
-		if !master {
-			return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_ACTION_USED, "the action of this turn is used")
-		}
+		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_ACTION_USED, "the action of this turn is used")
 	case rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_BONUS_ACTION_USED:
-		if !master {
-			return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_BONUS_ACTION_USED, "the bonus action of this turn is used")
-		}
+		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_BONUS_ACTION_USED, "the bonus action of this turn is used")
 	case rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_REACTION_USED:
-		if !master {
-			return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_REACTION_USED, "the reaction is used")
-		}
+		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_REACTION_USED, "the reaction is used")
 	case rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_ALREADY_USED_THIS_TURN:
 		if !master {
 			return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_ALREADY_USED_THIS_TURN, "already used in this turn")
@@ -718,6 +753,17 @@ func featureError(r *rulesv1.DisabledReason, master bool) error {
 		return errFeatureTarget(nil)
 	}
 	return nil
+}
+
+// spentUses refuses a spent resource, which a spent economy hides and no confirmation goes past. After takeEconomy.
+func (s *Service) spentUses(ctx context.Context, c *combatTx, who playdb.Combatant, resource string, left, cost int32) (err error) {
+	if resource == "" || left >= max(cost, 1) {
+		return nil
+	}
+	if who.Kind == kindPlayer { // the spend that cannot be made says when the uses come back
+		_, err = s.spendResource(ctx, c, who.CharacterID, resource, max(cost, 1))
+	}
+	return cmp.Or(err, errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_NO_USES, "no uses left"))
 }
 
 // secondWindDieSides is the die Second Wind rolls: a d10.

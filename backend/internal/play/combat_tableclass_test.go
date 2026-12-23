@@ -145,7 +145,7 @@ func TestMR025_AThirdCasterOfTheTableCastsATableSpell(t *testing.T) {
 	// The save DC of a spell that asks for one is the subclass's too: 8 + 3 + 3 = 14, as the
 	// caster's player reads it (the outcome and the DC, never an NPC's dice).
 	a.h.roller.queue(3)
-	grip := a.mustCast(t, a.master, e, "Pensantus", inkGripSpell, slotOfLevel(1), a.at(t, "Goblin"), noCastRoll)
+	grip := a.mustCast(t, a.master, e, "Pensantus", inkGripSpell, slotOfLevel(1), a.at(t, "Goblin"), confirmingCast(noCastRoll, []playv1.MasterRule{ruleActionUsed}))
 	if sv := grip.GetCast().GetTargets()[0].GetSave(); sv.GetDc() != 14 || sv.GetOutcome() != playv1.SaveOutcome_SAVE_OUTCOME_FAILED {
 		t.Errorf("the save = %v, want a failure against DC 14 (Intelligence +3, proficiency +3)", sv)
 	}

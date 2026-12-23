@@ -9,6 +9,7 @@ import (
 
 	"github.com/PuraFome/meuRPG/backend/internal/maps/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/zonedef"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
 
@@ -111,8 +112,8 @@ func (s *Service) CombatPositions(ctx context.Context, tx pgx.Tx, campaignID, ma
 // magical darkness, whoever cast them (a hidden caster's cloud blocks sight all the same).
 func sightZonesOn(ctx context.Context, conn playdb.DBTX, campaignID, mapID string, out *link.CombatPositions) error {
 	var keys []string
-	for key, def := range zoneDefs {
-		if def.sight != sightNone {
+	for key, def := range zonedef.Defs {
+		if def.Sight != zonedef.SightNone {
 			keys = append(keys, key)
 		}
 	}
@@ -132,7 +133,7 @@ func sightZonesOn(ctx context.Context, conn playdb.DBTX, campaignID, mapID strin
 		if err := rows.Scan(&key, &squares); err != nil {
 			return fmt.Errorf("read a zone's squares: %w", err)
 		}
-		if zoneDefs[key].sight == sightDark {
+		if zonedef.Defs[key].Sight == zonedef.SightDark {
 			out.MagicDark = append(out.MagicDark, squaresOfJSON(squares)...)
 		} else {
 			out.Clouds = append(out.Clouds, squaresOfJSON(squares)...)

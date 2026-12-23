@@ -89,11 +89,15 @@ func TestCastingOutside_TheLifeDomainHealsAtHighLevels(t *testing.T) {
 		t.Errorf("second target = %v, want the caster's Blessed Healer line of 3, from 1 to 4", tg)
 	}
 
-	// The caster is also a listed target (the master is not held to the number of targets): Blessed
-	// Healer merges into the caster's own line.
+	// The caster is also a listed target (two where the slot takes one: the master is warned and confirms TARGET_COUNT):
+	// Blessed Healer merges into the caster's own line.
 	a.hurt(t, hiero, 1)
 	a.hurt(t, a.toren, 1)
-	res = a.mustCastOut(t, a.master, hiero, cureWounds, slotOfLevel(1), false, []*charactersv1.Character{a.toren, hiero})
+	both := []*charactersv1.Character{a.toren, hiero}
+	_, err := a.castOut(t, a.master, hiero, cureWounds, slotOfLevel(1), false, both)
+	wantOnlyRule(t, "the master's Cure Wounds at two", err, ruleTargetCount)
+	res = a.mustCastOut(t, a.master, hiero, cureWounds, slotOfLevel(1), false, both,
+		func(r *playv1.CastSpellOutsideCombatRequest) { r.ConfirmedRules = []playv1.MasterRule{ruleTargetCount} })
 	got := a.castByID(t, a.master, res.GetCast().GetId()).GetTargets()
 	if len(got) != 2 {
 		t.Fatalf("targets = %v, want Toren and the caster in one line each", got)
@@ -113,7 +117,7 @@ func TestCastingOutside_TheLifeDomainHealsAtHighLevels(t *testing.T) {
 
 	// Heal restores a fixed 70 and rolls no dice (the roll is not asked for).
 	a.hurt(t, a.toren, 2)
-	res, err := a.castOut(t, a.bia, hiero, healSpell, slotOfLevel(6), false, []*charactersv1.Character{a.toren}, func(r *playv1.CastSpellOutsideCombatRequest) { r.Roll = nil })
+	res, err = a.castOut(t, a.bia, hiero, healSpell, slotOfLevel(6), false, []*charactersv1.Character{a.toren}, func(r *playv1.CastSpellOutsideCombatRequest) { r.Roll = nil })
 	if err != nil {
 		t.Fatalf("Heal error = %v", err)
 	}

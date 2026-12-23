@@ -28,6 +28,8 @@ import {
 } from '../../../../core/combat/contest-testing';
 import { heldDie } from '../../../../core/held-rolls/held-roll-testing';
 import { HideSheet, type HideSheetData } from './hide-sheet';
+import { answerWarnings, warningError } from '../../../../shared/rule-warning/rule-warning-testing';
+import { MasterRule } from '../../../../../gen/meurpg/play/v1/rule_warning_pb';
 
 function table() {
   return encounter({
@@ -233,5 +235,52 @@ describe('HideSheet (board W7-Xc 8)', () => {
     contests.applyAttempt(hideAttempt({ id: 'hd1', status: HideAttemptStatus.APPLIED }));
     const { text } = setup({ attemptId: 'hd1', contests });
     expect(text()).toContain('Você está escondida.');
+  });
+});
+
+describe('HideSheet: the master’s warning', () => {
+  it('"Cancelar" leaves the sheet as it was, a yes sends the listed rules', async () => {
+    Element.prototype.scrollTo = vi.fn() as never;
+    const api = new FakeContestClient();
+    const warned = warningError([MasterRule.ACTION_USED]);
+    const hide = vi.spyOn(api, 'hide').mockRejectedValueOnce(warned).mockRejectedValueOnce(warned);
+    const state = new CombatState();
+    state.encounter.set(table());
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ContestClient, useValue: api.as() },
+        {
+          provide: MAT_DIALOG_DATA,
+          useValue: {
+            campaignId: 'c',
+            encounterId: 'enc',
+            combatantId: 'b',
+            actionKey: 'standard:hide',
+            economy: 'Ação',
+            option: undefined,
+            diceMode: DiceMode.PLAYERS_CHOOSE,
+            preference: DicePreference.APP,
+            state,
+            contests: new ContestState(),
+          },
+        },
+        { provide: MatDialogRef, useValue: { close: vi.fn(), disableClose: false } },
+      ],
+    });
+    const dialog = answerWarnings(false, true);
+    const fixture = TestBed.createComponent(HideSheet);
+    fixture.detectChanges();
+    const cmp = fixture.componentInstance as unknown as {
+      roll(die: { faces: number[] }): Promise<void>;
+      error(): string;
+    };
+
+    await cmp.roll({ faces: [9] });
+    expect(dialog.opened[0].subtitle).toBe('Brisa · Esconder-se');
+    expect(hide).toHaveBeenCalledTimes(1);
+    expect(cmp.error()).toBe('');
+
+    await cmp.roll({ faces: [9] });
+    expect((hide.mock.lastCall as unknown[])[7]).toEqual([MasterRule.ACTION_USED]);
   });
 });

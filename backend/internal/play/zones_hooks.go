@@ -9,6 +9,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/moving"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/zonedef"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
 
@@ -75,10 +76,10 @@ func withRiders(cs []playdb.Combatant, steps []zoneStep) []zoneStep {
 // Spike Growth hurts it for the squares it crossed instead. A creature that comes down enters an area that lies on the
 // ground where it lands (moving.Step.Lands); an area that fills the air held it already.
 func (s *Service) zoneAfterStep(ctx context.Context, c *combatTx, z *zone, st zoneStep, mark string) error {
-	if !z.def.onGround() {
+	if !z.def.OnGround() {
 		st.Lands = nil
 	}
-	if z.def.kind == zoneSpikes {
+	if z.def.Kind == zonedef.Spikes {
 		return s.spikeCatch(ctx, c, z, st)
 	}
 	if !st.Enters(z.has) {
@@ -103,8 +104,8 @@ func (s *Service) catchByID(ctx context.Context, c *combatTx, k zoneCatch, id st
 
 // zoneSquares are the squares a zone covers with its origin at the square, after the walls cut it.
 func zoneSquares(z *zone, terrain grid.Terrain, origin grid.Square) []grid.Square {
-	area := grid.Area{Shape: z.def.shape, SizeFt: z.sizeFt()}
-	return terrain.OpenArea(origin, area.FromPoint(origin), z.def.corners)
+	area := grid.Area{Shape: z.def.Shape, SizeFt: z.sizeFt()}
+	return terrain.OpenArea(origin, area.FromPoint(origin), z.def.Corners)
 }
 
 // followCaster moves the zones centered on a combatant that moved to where it stands, and catches the
@@ -112,7 +113,7 @@ func zoneSquares(z *zone, terrain grid.Terrain, origin grid.Square) []grid.Squar
 func (s *Service) followCaster(ctx context.Context, c *combatTx, zs []*zone, ownerID, mark string, round int32) error {
 	var mine []*zone
 	for _, z := range owned(zs, ownerID) {
-		if z.def.movement == playv1.SpellZoneMovement_SPELL_ZONE_MOVEMENT_FOLLOWS_CASTER {
+		if z.def.Movement == playv1.SpellZoneMovement_SPELL_ZONE_MOVEMENT_FOLLOWS_CASTER {
 			mine = append(mine, z)
 		}
 	}
@@ -186,7 +187,7 @@ func (s *Service) zonesAtTurnStart(ctx context.Context, c *combatTx, ids []strin
 // endsOn says whether a creature that ends its turn on the square is caught by the zone.
 // It is inside the zone, or for a wall also within 10 feet of its damaging side.
 func (z *zone) endsOn(sq grid.Square) bool {
-	if z.def.kind == zoneWall {
+	if z.def.Kind == zonedef.Wall {
 		return z.hurtsAtEnd(sq)
 	}
 	return z.has(sq)
@@ -204,7 +205,7 @@ func (s *Service) zonesAtTurnEnd(ctx context.Context, c *combatTx, who playdb.Co
 	}
 	mark := currentMark(c) + ":end"
 	for _, z := range zs {
-		if !z.def.onTurnEnd || !z.endsOn(squareOfCombatant(who)) {
+		if !z.def.OnTurnEnd || !z.endsOn(squareOfCombatant(who)) {
 			continue
 		}
 		if err := s.catchByID(ctx, c, zoneCatch{z: z, why: zoneWhyEnd, mark: mark, round: c.enc.Round}, who.ID); err != nil {
@@ -245,7 +246,7 @@ func (s *Service) driftZones(ctx context.Context, c *combatTx, zs []*zone, ids [
 	var drifting []*zone
 	for _, id := range ids {
 		for _, z := range owned(zs, id) {
-			if z.def.movement == playv1.SpellZoneMovement_SPELL_ZONE_MOVEMENT_DRIFTS {
+			if z.def.Movement == playv1.SpellZoneMovement_SPELL_ZONE_MOVEMENT_DRIFTS {
 				drifting = append(drifting, z)
 			}
 		}
@@ -275,7 +276,7 @@ func (s *Service) drift(ctx context.Context, c *combatTx, z *zone, cs []playdb.C
 	if !ok || !placed(owner) {
 		return nil
 	}
-	to := moving.PlanPush(terrain, grid.OccupantMap{}, grid.Mover{Flier: true}, squareOfCombatant(owner), z.origin(), driftFt).To
+	to := moving.PlanPush(terrain, grid.OccupantMap{}, grid.Mover{Flier: true}, squareOfCombatant(owner), z.origin(), zonedef.DriftFt).To
 	if to == z.origin() {
 		return nil
 	}

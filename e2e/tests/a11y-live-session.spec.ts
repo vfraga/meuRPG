@@ -1713,6 +1713,8 @@ async function scanContestScreens(browser: Browser, colorScheme: 'light' | 'dark
     // The player's end of turn lands first: passing the turns before it would end Vex's turn twice.
     await expect(p.getByRole('heading', { name: 'Sua vez, Vex' })).toHaveCount(0);
     const enc = await passTurnsToAndWait(m, campaignId, 'Goblin 2', [m, p]);
+    // Goblin 2 steps beside Vex (on 8, 9), within the reach of a grapple.
+    await combatRPC(m, 'MoveCombatant', { campaignId, encounterId: enc.id, combatantId: idOf(enc, 'Goblin 2'), col: 8, row: 8, forced: true });
     await contestRPC(m, 'StartContest', {
       campaignId,
       encounterId: enc.id,

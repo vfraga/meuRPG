@@ -50,6 +50,7 @@ async function scanCreatureScreens(browser: Browser, colorScheme: 'light' | 'dar
     await expectScreenPasses(p, `Convocar Familiar, pronto ${where}`);
     await sheet.getByRole('button', { name: 'Convocar o familiar' }).click();
     await expect(panel.getByText('Nanquim chegou.')).toBeVisible();
+    await expect(panel.locator('app-creature-card')).toContainText('magia de toque pelo familiar');
     await expectScreenPasses(p, `Criaturas, com o Nanquim e o aviso ${where}`);
 
     await panel.getByRole('button', { name: 'Renomear' }).click();
@@ -826,7 +827,8 @@ for (const [colorScheme, theme] of [['light', 'claro'], ['dark', 'escuro']] as c
       await openSessionPage(m, fight.campaignId);
       const spores = acts.locator('li.act').filter({ hasText: 'Esporos' });
       await expect(spores.getByText('Gasta')).toBeVisible();
-      await expect(spores.getByText('A ação deste turno já foi usada.')).toBeVisible();
+      // The recharge keeps it off, so its reason is the one told; the spent action alone would leave "Usar" on.
+      await expect(spores.getByText(/Volta com 6 no d6 que o app rola no começo de cada turno do/)).toBeVisible();
       await expect(spores.getByRole('button', { name: /^Usar Esporos/ })).toHaveAttribute('aria-disabled', 'true');
       await everyWidth(m, 'recarga-gasta', 'Recarga: Esporos gasta no turno', () => spores);
     });

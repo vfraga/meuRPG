@@ -6,6 +6,7 @@ import {
   type SlotRow,
   dartsAt,
   dartsStatus,
+  pickLimit,
   dealOne,
   defaultSlot,
   lastSlotWarning,
@@ -20,10 +21,12 @@ import { isCreature } from '../../../../core/combat/creature-names';
 import { withMark } from '../../../../core/combat/reach-mark';
 import { poolDice } from '../../../../core/combat/hp-effects';
 import { needsAbility } from '../../../../core/effects/ability-choice';
+import { needsCondition } from '../../../../core/effects/condition-choice';
 import {
   DISTANT_KEY,
   type MetamagicPicks,
   NO_PICKS,
+  TWINNED_KEY,
   chosenLine,
   metamagicCost,
   metamagicRows,
@@ -63,6 +66,8 @@ export interface CastHooks {
  * Metamagic options and the creatures Sculpt Spells spares; and what is still missing for the button. */
 export class CastChoices {
   readonly asksAbility: boolean;
+  /** A release carries no choice: the window's answer has no field for one. */
+  readonly asksCondition: boolean;
   readonly metaOptions: NonNullable<CastState['data']['metamagic']>;
   readonly sorceryPoints: Pool | null;
   readonly sculptOffered: boolean;
@@ -88,7 +93,14 @@ export class CastChoices {
   /** A spell that reads hit points says its area: who is in it is for the caster to say. */
   readonly hpArea = computed(() => this.kind() === 'pool');
   readonly rule = computed(() =>
-    targetRule(this.s.data.targets, this.s.data.casterId, this.s.entryLevel(), this.s.slotLevel()),
+    targetRule(
+      this.s.data.targets,
+      this.s.data.casterId,
+      this.s.entryLevel(),
+      this.s.slotLevel(),
+      // With Twinned Spell the spell keeps its own number: the server refuses a second target, the master's too.
+      !!this.s.data.master && !this.s.chosenMeta().includes(TWINNED_KEY),
+    ),
   );
   readonly dartsTotal = computed(() =>
     dartsAt(this.s.data.targets?.darts ?? [], this.s.slotLevel()),
@@ -103,6 +115,7 @@ export class CastChoices {
       this.s.data.casterId,
       this.reachFt(),
       this.distant(),
+      !!this.s.data.master,
     ),
   );
   /** #1475: without a map the sheet asks, for a ranged or touch spell with no attack roll, whether each target is beyond reach. */
@@ -177,6 +190,7 @@ export class CastChoices {
       slotChosen: !!this.s.slot() || this.viaGrant() || !!this.s.data.release,
       spellKey: this.s.data.spellKey,
       ability: this.s.ability(),
+      condition: this.asksCondition ? this.s.condition() : null,
       placedArea: !!this.area.flow,
       destinationMissing:
         this.s.teleportFt > 0 && !this.s.data.master && this.s.destination() === null,
@@ -211,6 +225,7 @@ export class CastChoices {
   ) {
     this.grant = s.data.grant ?? null;
     this.asksAbility = needsAbility(s.data.spellKey);
+    this.asksCondition = needsCondition(s.data.spellKey) && !s.data.release;
     this.metaOptions = s.data.metamagic ?? [];
     this.sorceryPoints = s.data.sorceryPoints ?? null;
     this.sculptOffered = s.data.sculptSpells ?? false;
@@ -231,13 +246,22 @@ export class CastChoices {
         .filter((t) => !t.blocked)
         .map((t) => t.id),
     );
-    const kept = keptTargets(this.s.chosen(), ok, r.max);
+    const kept = keptTargets(this.s.chosen(), ok, pickLimit(r));
     if (kept) {
       this.s.chosen.set(kept);
       untracked(() => this.hooks.changed());
     }
     if (r.kind === 'darts') {
-      const dealt = dartsAfterChange(this.s.dealt(), [...ok], this.dartsTotal(), !!this.s.cast());
+      // Darts place themselves only on a creature within the rules: a warned one is the master's to pick.
+      const dealt = dartsAfterChange(
+        this.s.dealt(),
+        this.targetRows()
+          .filter((t) => !t.blocked && !t.warn)
+          .map((t) => t.id),
+        this.dartsTotal(),
+        !!this.s.cast(),
+        pickLimit(this.rule(), this.dartsTotal()),
+      );
       if (dealt) {
         this.s.dealt.set(dealt);
         untracked(() => this.hooks.changed());
@@ -268,6 +292,11 @@ export class CastChoices {
 
   pickAbility(key: string): void {
     this.s.ability.set(key);
+    this.chose();
+  }
+
+  pickCondition(key: string): void {
+    this.s.condition.set(key);
     this.chose();
   }
 
@@ -329,7 +358,9 @@ export class CastChoices {
   }
 
   deal(change: { id: string; delta: 1 | -1 }): void {
-    this.s.dealt.set(dealOne(this.s.dealt(), change.id, change.delta, this.dartsTotal()));
+    this.s.dealt.set(
+      dealOne(this.s.dealt(), change.id, change.delta, pickLimit(this.rule(), this.dartsTotal())),
+    );
     this.chose();
   }
 }

@@ -1,6 +1,7 @@
 package play
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -17,6 +18,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/db"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rulewarn"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
 )
@@ -105,8 +107,8 @@ func windowOf(spec rules.ReviveSpec, enc playdb.Encounter, cs []playdb.Combatant
 
 // revivifyVerdict says why the caster cannot revive t now, or REVIVIFY_UNAVAILABLE_REASON_UNSPECIFIED
 // when it can, and how many rounds ago t died. sees is the caster's player's viewer (what they
-// see); the master casting for them is held to the spell's window and to his own switch only: he
-// is never held to the range or to what is seen.
+// see); the master casting for them is refused for the spell's window and his own switch only, never
+// for the range (revivifyTarget warns him) or for what is seen.
 func revivifyVerdict(spec rules.ReviveSpec, enc playdb.Encounter, cs []playdb.Combatant, caster, t playdb.Combatant, sees combatViewer, master bool) (playv1.RevivifyUnavailableReason, int32) {
 	since, fits := windowOf(spec, enc, cs, t)
 	switch {
@@ -277,6 +279,9 @@ func revivifyShape(in *playv1.CastSpellRequest) (string, error) {
 	if in.GetRoll() != nil || in.GetSummon() != nil || in.GetDamageTypeKey() != "" || len(in.GetRayRolls()) > 0 {
 		return "", bad("Revivify rolls nothing and takes no summon, damage type or ray_rolls")
 	}
+	if in.GetConditionKey() != "" {
+		return "", bad("Revivify takes no condition_key")
+	}
 	return targetID, nil
 }
 
@@ -360,6 +365,14 @@ func (s *Service) revivifyWrite(ctx context.Context, c *combatTx, m authz.Member
 	}
 	target, err := s.revivifyTarget(ctx, c, m, out.v, cs, caster, in.targetID)
 	if err != nil {
+		return nil, err
+	}
+	if target.Kind == kindPlayer && c.replay == nil && c.warn.Warning() != nil { // only the master is asked: RN-03 first
+		if err := s.roster.MayRevive(ctx, c.tx, m.CampaignID, target.CharacterID); err != nil {
+			return nil, err
+		}
+	}
+	if err := c.settleRules(ctx, caster.ID, msg.GetConfirmedRules()); err != nil {
 		return nil, err
 	}
 	// A Counterspell can answer this cast like any other: it waits for the windows and
@@ -497,7 +510,8 @@ func (s *Service) revivifyCaster(ctx context.Context, c *combatTx, m authz.Membe
 		return caster, nil, err
 	}
 	if !cast.enabled {
-		if err := castError(cast.reason, v.master); err != nil {
+		f := &castFlow{s: s, c: c, caster: caster, cast: cast, req: &playv1.CastSpellRequest{Slot: in}}
+		if err := cmp.Or(c.takeEconomy(v, caster.ID, castError(cast.reason, false)), f.behindEconomy(ctx)); err != nil {
 			return caster, nil, err
 		}
 	}
@@ -512,7 +526,7 @@ func (s *Service) revivifyCaster(ctx context.Context, c *combatTx, m authz.Membe
 }
 
 // revivifyTarget finds the dead creature the caster touches. Whatever is wrong with it, a
-// player reads the same answer (RN-10); the master is held to the window and to his switch only.
+// player reads the same answer (RN-10); the master is refused for the window and his switch only, and warned past the touch.
 func (s *Service) revivifyTarget(ctx context.Context, c *combatTx, m authz.Membership, v combatViewer, cs []playdb.Combatant, caster playdb.Combatant, targetID string) (playdb.Combatant, error) {
 	i := slices.IndexFunc(cs, func(o playdb.Combatant) bool { return o.ID == targetID })
 	if i < 0 || !canBeDead(cs[i]) || cs[i].ID == caster.ID || !v.sees(cs[i]) {
@@ -524,6 +538,10 @@ func (s *Service) revivifyTarget(ctx context.Context, c *combatTx, m authz.Membe
 	}
 	if reason, _ := revivifyVerdict(spec, c.enc, cs, caster, cs[i], v, v.master); reason != playv1.RevivifyUnavailableReason_REVIVIFY_UNAVAILABLE_REASON_UNSPECIFIED {
 		return playdb.Combatant{}, errRevivifyTarget()
+	}
+	// The verdict holds a player to the touch; the master's reach past it on a map is noted (SPELL_RANGE).
+	if dist, ok := distanceFt(caster, cs[i]); ok && v.mayGoPast() && !isTheatre(c.enc) && dist > meleeReachFt {
+		c.warn.Note(rulewarn.Break{Rule: playv1.MasterRule_MASTER_RULE_SPELL_RANGE, Breaker: caster.ID, Target: cs[i].ID, MissingFt: dist - meleeReachFt})
 	}
 	return cs[i], nil
 }

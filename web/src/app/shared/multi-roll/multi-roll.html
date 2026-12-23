@@ -5,6 +5,7 @@
         matButton="filled"
         type="button"
         class="pick__main"
+        [attr.aria-describedby]="describedBy() || null"
         [class.pick__main--quiet]="!preferApp() && canType()"
         [disabled]="busy()"
         disabledInteractive
@@ -20,6 +21,7 @@
         matButton="filled"
         type="button"
         class="pick__main"
+        [attr.aria-describedby]="describedBy() || null"
         [class.pick__main--quiet]="preferApp() && canApp()"
         (click)="startTyping()"
       >
@@ -81,6 +83,7 @@
         matButton="filled"
         type="submit"
         class="pick__main"
+        [attr.aria-describedby]="describedBy() || null"
         [class.pick__main--off]="!complete()"
         [disabled]="!complete() || busy()"
         disabledInteractive

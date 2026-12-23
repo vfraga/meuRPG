@@ -15,6 +15,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/zonedef"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
@@ -146,7 +147,7 @@ func anyTrue(m map[string]bool) bool {
 
 // laysZone says the cast keeps an area on the map: the saves of the creatures it catches are another path.
 func (f *castFlow) laysZone() bool {
-	_, ok := zoneDefOfSpell(f.sp)
+	_, ok := zonedef.OfSpell(f.sp)
 	return ok && f.sp.ZoneLaid
 }
 

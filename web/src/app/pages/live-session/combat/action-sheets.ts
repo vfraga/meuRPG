@@ -33,6 +33,9 @@ import { ActionKey } from '../../../core/connect/idempotency';
 import { openBardicInspiration, openFlexibleCasting, openLayOnHands } from './resource-sheets';
 import { SpendSheet, type SpendSheetData } from './theatre/spend-sheet';
 import type { CombatSheetsContext } from './combat-sheets-context';
+import { combatSubject, RULE_CANCELLED } from '../../../core/combat/rule-warning';
+import { MasterWarning } from '../../../shared/rule-warning/master-warning';
+import { inject } from '@angular/core';
 
 /** The dialogs of one purpose the combat screen opens: the door, a spell's description, the conditions, the adjust of an
  * NPC, the movement spent, the search for traps, a class feature, a class resource, the familiar's eyes and Wild Shape. */
@@ -326,16 +329,27 @@ export class ActionSheets {
   }
 
   private readonly fireKey = new ActionKey();
+  private readonly warning = inject(MasterWarning);
 
   /** "Disparar" (#582): the master says the trigger of a readied action happened; `FireReadied` opens the readier's window. */
   fire(readiedId: string): Promise<boolean> {
     return this.ctx.calls.run(async (e) => {
-      const enc = await this.ctx.api.ready.fireReadied(
-        this.ctx.campaignId(),
-        e.id,
-        readiedId,
+      const readier = e.combatants.find((c) => c.readied?.id === readiedId);
+      const enc = await this.warning.send(
+        () => combatSubject(e, readier?.id ?? '', 'Ação preparada'),
         this.fireKey.keyFor({ readied: readiedId }),
+        (rules, key) =>
+          this.ctx.api.ready.fireReadied(
+            this.ctx.campaignId(),
+            e.id,
+            readiedId,
+            key,
+            ...(rules ? ([rules] as const) : ([] as const)),
+          ),
       );
+      if (enc === RULE_CANCELLED) {
+        return enc;
+      }
       this.fireKey.renew();
       return enc;
     });

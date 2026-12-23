@@ -8,6 +8,8 @@ import { combatant, encounter, reactionWindow } from '../../../../core/combat/co
 import { nextTurn } from '../../../../../test-settle';
 import { ReactionQueue } from './reaction-queue';
 import { fakeCombatClient } from '../../../../core/combat/combat-client-testing';
+import { answerWarnings, warningError } from '../../../../shared/rule-warning/rule-warning-testing';
+import { MasterRule } from '../../../../../gen/meurpg/play/v1/rule_warning_pb';
 
 const plain = (text: string | null | undefined) =>
   (text ?? '').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
@@ -526,5 +528,27 @@ describe("ReactionQueue, the master's side of the reaction windows", () => {
   it('draws nothing when no window is open', () => {
     const { el } = setup([]);
     expect(el.querySelector('.card')).toBeNull();
+  });
+
+  it('asks the master first about an answer past a rule: "Cancelar" keeps the window', async () => {
+    const window = reactionWindow({ id: 'w1' });
+    const { fixture } = setup([window]);
+    const warned = warningError([MasterRule.REACTION_USED]);
+    api.answerReaction.mockRejectedValueOnce(warned).mockRejectedValueOnce(warned);
+    answerWarnings(false, true);
+    const cmp = fixture.componentInstance as unknown as {
+      answer(w: typeof window, a: { use: boolean }): Promise<void>;
+      error(): string;
+    };
+
+    await cmp.answer(window, { use: true });
+    expect(api.answerReaction).toHaveBeenCalledTimes(1);
+    expect(cmp.error()).toBe('');
+
+    await cmp.answer(window, { use: true });
+    expect(api.answerReaction.mock.lastCall?.[3]).toEqual({
+      use: true,
+      confirmedRules: [MasterRule.REACTION_USED],
+    });
   });
 });

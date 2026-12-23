@@ -336,8 +336,10 @@ message ContestTarget {
   meurpg.rules.v1.CreatureSize size = 2;
   // The distance in feet; 0 with no map.
   int32 distance_ft = 3;
-  // False when the target is not allowed; then `reason` says why. Only the size
-  // and the reach count: the master has the last word.
+  // False when the target breaks a rule; then `reason` says why. Only the size
+  // and the reach count. false refuses a player and warns the master
+  // (`GRAPPLE_SIZE`, `REACH` in `MasterRuleWarning`). A player's list has no
+  // target out of reach; the master's has it, with `OUT_OF_REACH`.
   bool eligible = 4;
   ContestTargetReason reason = 5;
 }

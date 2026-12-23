@@ -268,3 +268,22 @@
 .row__form {
   flex: 1 1 100%;
 }
+
+// The master's warning under a field: the gavel and the warning ink.
+.field__warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--mr-font-14);
+  line-height: 20px;
+  color: var(--mr-warning-ink);
+
+  .mat-icon {
+    flex: none;
+    width: 16px;
+    height: 20px;
+    font-size: var(--mr-font-16);
+    line-height: 20px;
+  }
+}

@@ -6,7 +6,7 @@ import { centered, rangeFt, sphereSquares } from './spell-area';
 
 /**
  * How far a player's caster moves an area with an action, in feet (18 m). The server owns the number
- * (`moveRangeFt` in backend/internal/play/zones_catalog.go) and sends it in no field, so the client keeps a copy
+ * (`MoveRangeFt` in backend/internal/play/zonedef/catalog.go) and sends it in no field, so the client keeps a copy
  * to dim the squares beyond it; the server's `TARGET_OUT_OF_REACH` (with `missing_ft`) is the rule. The master has
  * no limit.
  */

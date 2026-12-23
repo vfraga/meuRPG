@@ -82,7 +82,7 @@ func TestZeroHPTheUndoOfAFallAtExhaustionSixRestoresBothPlaces(t *testing.T) {
 	if err := a.h.pool.QueryRow(t.Context(), `SELECT death_successes + death_failures FROM character_vitals WHERE character_id = $1`, a.toren.GetId()).Scan(&kept); err != nil || kept != 0 {
 		t.Errorf("the counts kept above 0 hit points = %d, %v; want none", kept, err)
 	}
-	bowBlow(t, a, e, 3)
+	bowBlow(t, a, e, 3, ruleActionUsed) // the undo gave back the damage, not the action
 	wantSameCounts(t, a, "after the blow made again", 0, 3)
 }
 
@@ -110,8 +110,8 @@ func TestZeroHPTheTwoPlacesOfTheCountsAgreeOnEachRoad(t *testing.T) {
 			wantSameCounts(t, a, "the blow at 0", 1, 2)
 			undoLast(t, a, e)
 			wantSameCounts(t, a, "the undo of the blow", 1, 1)
-			undoLast(t, a, e) // the damage's roll
-			bowBlow(t, a, e, torenMax(t, a))
+			undoLast(t, a, e)                                     // the damage's roll
+			bowBlow(t, a, e, torenMax(t, a), ruleActionUsed)      // the attack itself stands, so the action is spent
 			wantSameCounts(t, a, "the blow of the maximum", 0, 3) // killed outright: no success is left
 		},
 		"a blow that kills outright": func(t *testing.T, a *armed, e *playv1.Encounter) {

@@ -22,6 +22,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
 	"github.com/PuraFome/meuRPG/backend/internal/play/rollbonus"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rulewarn"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
@@ -139,8 +140,8 @@ func castableOf(opts *rulesv1.TurnOptions, key, grantedBy string) (castable, err
 }
 
 // castError is the failed_precondition (or invalid_argument) for a reason a
-// spell option is disabled with. The master has the last word on the economy:
-// an action already used does not stop him (ignoreEconomy).
+// spell option is disabled with. Outside a combat the economy does not count
+// (ignoreEconomy); inside one, combatTx.takeEconomy asks it of who casts.
 func castError(r *rulesv1.DisabledReason, ignoreEconomy bool) error {
 	switch r.GetCode() {
 	case rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_ACTION_USED:
@@ -219,6 +220,9 @@ func (s *Service) CastSpell(
 	ctx context.Context,
 	req *connect.Request[playv1.CastSpellRequest],
 ) (*connect.Response[playv1.CastSpellResponse], error) {
+	if err := refuseConfirmed(ctx, req.Msg); err != nil {
+		return nil, err
+	}
 	m, err := heldMember(ctx, req.Msg.GetCampaignId())
 	if err != nil {
 		return nil, err
@@ -232,37 +236,57 @@ func (s *Service) CastSpell(
 	return s.castSpell(ctx, m, req, false)
 }
 
-// checkTargets checks, for a player, who a spell may touch.
-// The number of targets is checked for everyone but the master, and Magic Missile's darts must add up.
-// Each target must be on the map and in range (link.Spell.HoldsToRange), and as close as the spell says (checkTargetsClose); the master is never held to the range, and nobody is without a grid (RN-25).
-// A spell attack may take its caster as a target (SRD 5.1, Targeting Yourself), and no target of a single-target spell may have total cover (D4).
+// checkTargets checks who a spell may touch.
+// A player is held to the number of targets, the master's past it is noted in warn (TARGET_COUNT, #1222), and Magic Missile's darts
+// must add up for everyone.
+// Each target must be on the map and in range (link.Spell.HoldsToRange), and as close as the spell says (checkTargetsClose).
+// The master's target beyond the range is noted in warn instead (#1258), one with no square is the master's to judge, and nobody is held to the range without a grid (RN-25).
+// The closeness is not asked of the master.
+// A spell attack may take its caster as a target (SRD 5.1, Targeting Yourself), and no target of a single-target spell may have total
+// cover (D4): a player is refused, the master's is noted in warn (TOTAL_COVER, #1259). The master's viewer comes with the real terrain and every creature, a player's with what they know.
 // It does not read the database.
-func (s *Service) checkTargets(v combatViewer, terrain grid.Terrain, cs []playdb.Combatant, sp link.Spell, caster playdb.Combatant, targs []playdb.Combatant, darts []int, dartsTotal, slotLevel int, theatre bool) error {
-	if err := checkTargetCount(v, sp, caster, targs, darts, dartsTotal, slotLevel); err != nil {
+func (s *Service) checkTargets(warn *rulewarn.Collector, v combatViewer, terrain grid.Terrain, cs []playdb.Combatant, sp link.Spell, caster playdb.Combatant, targs []playdb.Combatant, darts []int, dartsTotal, slotLevel int, theatre bool) error {
+	if err := checkTargetCount(warn, v, sp, caster, targs, darts, dartsTotal, slotLevel); err != nil {
 		return err
 	}
-	if v.master {
-		return nil
-	}
-	if err := checkTargetsClose(sp, targs, theatre); err != nil {
-		return err
+	if !v.mayGoPast() {
+		if err := checkTargetsClose(sp, targs, theatre); err != nil {
+			return err
+		}
 	}
 	limit, limited := reachOf(sp)
 	for i, t := range targs {
-		// A target behind total cover (a wall on the line, or the master's mark)
-		// cannot be targeted directly; an area spell may still include it and the
-		// master judges.
-		if t.ID != caster.ID && !sp.Area && coverAgainst(terrain, caster, t, coverPool(cs, v)).total() {
-			return errCoverTotal()
+		if err := checkTargetCover(warn, v, terrain, cs, sp, caster, t); err != nil {
+			return err
 		}
 		if t.ID == caster.ID || !limited || theatre || !sp.HoldsToRange(i) { // without a grid the master judges the range (RN-25)
 			continue
 		}
-		if err := checkTargetReach(caster, t, limit, clamp32(sp.RangeExtraFt, 0, math.MaxInt32)); err != nil {
+		if err := checkTargetRange(warn, v, caster, t, limit, clamp32(sp.RangeExtraFt, 0, math.MaxInt32)); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// checkTargetCover checks that a target is not behind total cover (a wall on the line, or the master's mark), where it
+// cannot be targeted directly; an area spell may still include it, as its own walls decide.
+func checkTargetCover(warn *rulewarn.Collector, v combatViewer, terrain grid.Terrain, cs []playdb.Combatant, sp link.Spell, caster, t playdb.Combatant) error {
+	if t.ID == caster.ID || sp.Area || !coverAgainst(terrain, caster, t, coverPool(cs, v)).total() {
+		return nil
+	}
+	return warn.Take(v.mayGoPast(), rulewarn.Break{Rule: playv1.MasterRule_MASTER_RULE_TOTAL_COVER, Breaker: caster.ID, Target: t.ID}, errCoverTotal())
+}
+
+// checkTargetRange is checkTargetReach for a listed target: the master's one beyond the range is noted in warn, and one with no
+// square is the master's to judge.
+func checkTargetRange(warn *rulewarn.Collector, v combatViewer, caster, t playdb.Combatant, limit, slack int32) error {
+	if v.mayGoPast() && (!placed(caster) || !placed(t)) {
+		return nil
+	}
+	dist, _ := distanceFt(caster, t)
+	over := rulewarn.Break{Rule: playv1.MasterRule_MASTER_RULE_SPELL_RANGE, Breaker: caster.ID, Target: t.ID, MissingFt: dist - limit - slack}
+	return warn.Take(v.mayGoPast(), over, checkTargetReach(caster, t, limit, slack))
 }
 
 // checkTargetsClose checks, on a map, how close the targets are (link.Spell.ClosePairs).
@@ -289,12 +313,12 @@ func badTargets(msg string) error {
 }
 
 // checkTargetCount checks how many targets a spell takes and how the darts of Magic Missile are shared.
-func checkTargetCount(v combatViewer, sp link.Spell, caster playdb.Combatant, targs []playdb.Combatant, darts []int, dartsTotal, slotLevel int) error {
+func checkTargetCount(warn *rulewarn.Collector, v combatViewer, sp link.Spell, caster playdb.Combatant, targs []playdb.Combatant, darts []int, dartsTotal, slotLevel int) error {
 	switch {
 	case sp.SelfOnly():
 		return checkSelfOnly(sp, caster, targs)
 	case sp.Key == scorchingRay:
-		return checkRays(v, sp, targs, darts, slotLevel)
+		return checkRays(warn, v, sp, caster, targs, darts, slotLevel)
 	case dartsTotal > 0:
 		return checkDarts(targs, darts, dartsTotal)
 	default:
@@ -304,11 +328,9 @@ func checkTargetCount(v combatViewer, sp link.Spell, caster playdb.Combatant, ta
 		if !sp.Area && len(targs) == 0 {
 			return badTargets("this spell needs a target")
 		}
-		if limit := sp.MaxTargetsAt(slotLevel); limit > 0 && len(targs) > limit && !v.master {
-			return badTargets(fmt.Sprintf("this spell takes at most %d targets with this slot", limit))
-		}
+		limit := sp.MaxTargetsAt(slotLevel)
+		return checkCount(warn, v, caster.ID, len(targs), limit, badTargets(fmt.Sprintf("this spell takes at most %d targets with this slot", limit)))
 	}
-	return nil
 }
 
 // checkSelfOnly checks the targets of a spell that reaches the caster alone: no other creature, and an attack spell names its
@@ -323,9 +345,19 @@ func checkSelfOnly(sp link.Spell, caster playdb.Combatant, targs []playdb.Combat
 	return nil
 }
 
-// checkRays checks the rays of Scorching Ray: a target to aim at, and no more rays than the slot makes. The
-// master is held to the most targets a cast takes instead, which keeps the cast's event small.
-func checkRays(v combatViewer, sp link.Spell, targs []playdb.Combatant, rays []int, slotLevel int) error {
+// checkCount measures the targets, or rays, of a cast against what the slot takes (no limit when 0): a player gets refusal,
+// the master's cast is noted in warn (TARGET_COUNT).
+func checkCount(warn *rulewarn.Collector, v combatViewer, casterID string, n, limit int, refusal error) error {
+	if limit <= 0 || n <= limit {
+		return nil
+	}
+	over := rulewarn.Break{Rule: playv1.MasterRule_MASTER_RULE_TARGET_COUNT, Breaker: casterID, Limit: clamp32(limit, 0, math.MaxInt32)}
+	return warn.Take(v.mayGoPast(), over, refusal)
+}
+
+// checkRays checks the rays of Scorching Ray: a target to aim at, and the rays the slot makes (checkCount). The most
+// targets a cast takes bounds everyone, which keeps the cast's event small.
+func checkRays(warn *rulewarn.Collector, v combatViewer, sp link.Spell, caster playdb.Combatant, targs []playdb.Combatant, rays []int, slotLevel int) error {
 	if len(targs) == 0 {
 		return badTargets("this spell needs a target")
 	}
@@ -333,14 +365,14 @@ func checkRays(v combatViewer, sp link.Spell, targs []playdb.Combatant, rays []i
 	for _, n := range rays {
 		total += max(n, 1)
 	}
-	limit := sp.ScorchingRays(slotLevel)
-	if v.master {
-		limit = maxSpellTargets
-	}
-	if total > limit {
+	tooMany := func(limit int) error {
 		return badTargets(fmt.Sprintf("this spell takes at most %d rays with this slot", limit))
 	}
-	return nil
+	if v.mayGoPast() && total > maxSpellTargets {
+		return tooMany(maxSpellTargets)
+	}
+	limit := sp.ScorchingRays(slotLevel)
+	return checkCount(warn, v, caster.ID, total, limit, tooMany(limit))
 }
 
 // checkDarts checks that every target of Magic Missile gets a dart and that the darts add up.

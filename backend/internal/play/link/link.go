@@ -161,6 +161,8 @@ type Sheet struct {
 	// AttacksPerAction is how many attacks the Attack action makes: 1, or more
 	// with Extra Attack.
 	AttacksPerAction int
+	// AttacksReplaced is how many of them the steps of an NPC's Multiattack took the place of this turn.
+	AttacksReplaced int
 	// CriticalRange is the lowest natural d20 that is a critical hit with a
 	// weapon attack: 20, 19 with Improved Critical, 18 with Superior Critical, or lower with a table
 	// feature's critical_range modifier (15 at the least).
@@ -644,6 +646,8 @@ type Spell struct {
 	// above its own.
 	Area                bool
 	ExtraTargetPerLevel bool
+	// Picked says the caster names one creature or more, with no limit of count (rules.SpellTarget.Picked).
+	Picked bool
 	// AreaTarget says the spell's target is an area itself (Area also holds for "creatures of your choice" with no count).
 	AreaTarget bool
 	// Evocation says the spell is of the school of evocation, and Sculpts that the
@@ -838,6 +842,8 @@ type Turn struct {
 	Spent Spent
 	// AttacksMade is how many attacks the Attack action made this turn.
 	AttacksMade int
+	// AttacksReplaced is how many attacks the steps of an NPC's Multiattack took the place of this turn.
+	AttacksReplaced int
 	// AttackKey is the attack the Attack action made last this turn ("" if none)
 	// and FlurryLeft the unarmed strikes of Flurry of Blows left: what the bonus
 	// action attacks read.

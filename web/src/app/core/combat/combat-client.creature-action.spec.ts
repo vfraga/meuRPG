@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Code, ConnectError } from '@connectrpc/connect';
 
 import { EncounterBlockedReason } from '../../../gen/meurpg/play/v1/combat_pb';
+import { MasterRule } from '../../../gen/meurpg/play/v1/rule_warning_pb';
 import { CONNECT_TRANSPORT } from '../connect/transport';
 import { CombatClient } from './combat-client';
 import { blockedMessage } from './combat-errors';
@@ -14,6 +15,11 @@ function withRequests() {
   const requests: Record<string, unknown>[] = [];
   const answers: (Error | null)[] = [];
   (client as unknown as { base: { client: unknown } }).base.client = {
+    takeAction: (req: Record<string, unknown>) => {
+      requests.push(req);
+      const failure = answers.shift();
+      return failure ? Promise.reject(failure) : Promise.resolve({ encounter: { id: 'enc' } });
+    },
     useCreatureAction: (req: Record<string, unknown>) => {
       requests.push(req);
       const failure = answers.shift();
@@ -71,6 +77,71 @@ describe('CombatClient.useCreatureAction', () => {
     await client.casts.useCreatureAction('c', 'e', 'hound', 'm#b', ['t1']);
     expect(requests[1]['idempotencyKey']).toBe(requests[0]['idempotencyKey']);
     expect(requests[2]['idempotencyKey']).not.toBe(requests[0]['idempotencyKey']);
+  });
+});
+
+describe('a confirmed call of the client whose answer was lost', () => {
+  const rules = [MasterRule.REACH];
+  const lost = () => new ConnectError('lost', Code.Unavailable);
+  type Client = ReturnType<typeof withRequests>['client'];
+  const calls = [
+    [
+      'useCreatureAction',
+      (c: Client, confirmed?: MasterRule[], action = 'm#a') =>
+        c.casts.useCreatureAction('c', 'e', 'hound', action, ['t1'], null, confirmed),
+    ],
+    [
+      'takeAction',
+      (c: Client, confirmed?: MasterRule[], action = 'standard:dash') =>
+        c.turn.takeAction(
+          'c',
+          'e',
+          'hound',
+          action,
+          undefined,
+          undefined,
+          false,
+          false,
+          0,
+          '',
+          false,
+          confirmed,
+        ),
+    ],
+  ] as const;
+
+  describe.each(calls)('%s', (_name, call) => {
+    const sent = (r: Record<string, unknown>) => [r['confirmedRules'], r['idempotencyKey']];
+
+    it('repeats the confirmed request with the same key, until it is answered', async () => {
+      const { client, requests, answers } = withRequests();
+      answers.push(lost(), new ConnectError('x', Code.DeadlineExceeded));
+      await expect(call(client, rules)).rejects.toThrow();
+      await expect(call(client)).rejects.toThrow();
+      await call(client);
+      expect(sent(requests[1])).toEqual(sent(requests[0]));
+      expect(sent(requests[2])).toEqual(sent(requests[0]));
+      await call(client);
+      expect(requests[3]['confirmedRules'] ?? []).toEqual([]);
+      expect(requests[3]['idempotencyKey']).not.toBe(requests[0]['idempotencyKey']);
+    });
+
+    it('leaves another action unconfirmed', async () => {
+      const { client, requests, answers } = withRequests();
+      answers.push(lost());
+      await expect(call(client, rules)).rejects.toThrow();
+      await call(client, undefined, 'm#other');
+      expect(requests[1]['confirmedRules'] ?? []).toEqual([]);
+    });
+
+    it('is forgotten after a refusal of the server', async () => {
+      const { client, requests, answers } = withRequests();
+      answers.push(lost(), new ConnectError('no', Code.FailedPrecondition));
+      await expect(call(client, rules)).rejects.toThrow();
+      await expect(call(client)).rejects.toThrow();
+      await call(client);
+      expect(requests[2]['confirmedRules'] ?? []).toEqual([]);
+    });
   });
 });
 

@@ -64,6 +64,7 @@ export function readiedAim(
   r: ReadiedAction,
   e: Encounter | null,
   reactorId: string,
+  master = false,
 ): ReadiedAim {
   const named = r.targetCombatantId;
   // Only an attack that rolls to hit has a list of targets: a cantrip with a saving throw is released as a spell.
@@ -74,8 +75,9 @@ export function readiedAim(
       aimed?.targets ?? [],
       named,
       attack ? attackReachFt(attack) : MELEE_REACH_FT,
+      master,
     );
-    const mine = rows.find((x) => x.id === named && !x.blocked);
+    const mine = rows.find((x) => x.id === named && !x.blocked && !x.warn);
     return {
       need: 'required',
       rows,
@@ -84,7 +86,7 @@ export function readiedAim(
       plan: null,
     };
   }
-  const plan = releasePlan(res, r, reactorId, !isTheatre(e));
+  const plan = releasePlan(res, r, reactorId, !isTheatre(e), master);
   if (plan) {
     return { need: 'optional', rows: [], legend: '', chosen: null, plan };
   }

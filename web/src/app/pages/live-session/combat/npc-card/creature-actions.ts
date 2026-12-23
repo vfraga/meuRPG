@@ -6,6 +6,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
   untracked,
@@ -17,6 +18,7 @@ import { MatIconModule } from '@angular/material/icon';
 import {
   AreaPlacement,
   type Combatant,
+  type CreatureActionTargets,
   type Encounter,
   type PendingDamage,
 } from '../../../../../gen/meurpg/play/v1/combat_pb';
@@ -24,6 +26,7 @@ import {
   type Creature,
   type CreatureAction,
   SpellSaveSuccess,
+  type TurnOptions,
 } from '../../../../../gen/meurpg/rules/v1/rules_pb';
 import { isHostile } from '../../../../core/combat/attack-flow';
 import { CombatUndone } from '../../../../core/combat/combat-undone';
@@ -44,9 +47,13 @@ import {
   targetLines,
   usageText,
 } from '../../../../core/combat/creature-action';
-import { CheckBox } from '../../../../shared/check-box/check-box';
+import { ActionTargetRows } from './action-target-rows';
 import type { CreatureActionOutcome } from '../area-cast/master-creature-area';
 import { PendingDamages } from './pending-damages';
+import { freeStep } from './multiattack';
+import { coverNoteOf, distanceText } from './npc-card-view';
+import { combatSubject, RULE_CANCELLED } from '../../../../core/combat/rule-warning';
+import { MasterWarning } from '../../../../shared/rule-warning/master-warning';
 
 /** "Usar" on an action placed on the map: the page opens the picker and answers with what the action did (or `null`: nothing was used). */
 export interface CreatureAreaRequest {
@@ -65,7 +72,7 @@ export interface CreatureAreaRequest {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-creature-actions',
-  imports: [CheckBox, MatButtonModule, MatIconModule, PendingDamages],
+  imports: [ActionTargetRows, MatButtonModule, MatIconModule, PendingDamages],
   templateUrl: './creature-actions.html',
   styleUrl: './creature-actions.scss',
 })
@@ -87,6 +94,10 @@ export class CreatureActions {
   private readonly title = viewChild<ElementRef<HTMLElement>>('title');
   /** The combat has no map: the master names the targets, even for an area. */
   readonly theatre = input(false);
+  /** Who each action that has a distance can pick, from the turn's options: the ones beyond it are `too_far`. */
+  readonly targetLists = input<readonly CreatureActionTargets[] | undefined>(undefined);
+  /** The turn's options, for what took the action (a step of a Multiattack is no rule broken). */
+  readonly turn = input<TurnOptions | undefined>(undefined);
   /** The page's own call (the turn passing) is in flight. */
   readonly turnBusy = input(false);
 
@@ -99,13 +110,18 @@ export class CreatureActions {
 
   protected readonly actions = computed(() => usableActions(this.creature()?.actions));
   private readonly undone = inject(CombatUndone);
+  private readonly warning = inject(MasterWarning);
   /** What the last use did: its result stays under the list until the turn changes or the use is undone. */
   protected readonly outcome = signal<CreatureActionOutcome | null>(null);
+  /** The actions used here this turn, one entry a use. */
+  private readonly used = signal<readonly string[]>([]);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   /** The creatures the actions that name targets go to: the hostile ones to start with, the master changes them. */
   protected readonly chosen = signal<ReadonlySet<string>>(new Set());
   private pickedByHand = false;
+  /** The master's own picks of the actions with a list of their own, by action key. */
+  private readonly picks = signal<ReadonlyMap<string, ReadonlySet<string>>>(new Map());
 
   /** Everyone who can be named: not the creature itself, not who is down. */
   protected readonly candidates = computed(() =>
@@ -114,9 +130,22 @@ export class CreatureActions {
   protected readonly labels = computed(
     () => new Map(this.encounter().combatants.map((c) => [c.id, c.label])),
   );
-  /** Some action needs the master to name targets. */
+  /** Some action with no list of its own needs the master to name targets: the rows they share. */
   protected readonly needsTargets = computed(() =>
-    this.actions().some((a) => this.takesTargets(a)),
+    this.actions().some((a) => this.takesTargets(a) && !this.listOf(a)),
+  );
+  /** The rows the actions with no list of their own share. */
+  protected readonly sharedRows = computed(() =>
+    this.candidates().map((c) => ({
+      id: c.id,
+      label: c.label,
+      note: '',
+      far: false,
+      checked: this.chosen().has(c.id),
+    })),
+  );
+  protected readonly targetsTitle = computed(() =>
+    this.theatre() ? 'Quem a ação atinge (você decide quem está ao alcance)' : 'Quem a ação atinge',
   );
   /** The creature keeps what it spent after the combat (a persistent NPC's uses a day or rest action). */
   protected readonly keeps = computed(() => this.subject().limitedActions.some((l) => l.kept));
@@ -131,6 +160,9 @@ export class CreatureActions {
       usage: usageText(a.usage),
       limit: this.limitOf(a),
       why: this.whyNot(a),
+      rows: this.rowsOf(a),
+      // A spent action is a rule the master may go past: the button stays on and says so (`gavel`).
+      warn: this.warnOf(a),
     })),
   );
   protected readonly shown = computed(() => {
@@ -150,6 +182,8 @@ export class CreatureActions {
   });
 
   constructor() {
+    // Read as they come, so that none is missed before its action is spent.
+    effect(() => this.lists());
     // The targets start on the hostile creatures (the party against the enemies) until the master picks his own.
     effect(() => {
       const side = this.subject().side;
@@ -179,9 +213,11 @@ export class CreatureActions {
         untracked(() => {
           if (newTurn) {
             this.pickedByHand = false;
+            this.picks.set(new Map());
           }
           this.error.set('');
           this.outcome.set(null);
+          this.used.set([]);
         });
       }
     });
@@ -197,6 +233,64 @@ export class CreatureActions {
       return false;
     }
     return this.theatre() || areaPlacementOf(a) === null;
+  }
+
+  /** The last list each creature's action was sent: the server sends none for one that is spent or recharging. */
+  private readonly lists = linkedSignal<
+    { id: string; lists: readonly CreatureActionTargets[] },
+    ReadonlyMap<string, CreatureActionTargets>
+  >({
+    source: () => ({ id: this.subject().id, lists: this.targetLists() ?? [] }),
+    computation: ({ id, lists }, previous) =>
+      new Map([
+        ...(previous?.value ?? []),
+        ...lists.map((l) => [`${id}:${l.actionKey}`, l] as const),
+      ]),
+  });
+
+  /** The list of an action that picks its targets within a distance, or `null`. A spent one keeps the last it had. */
+  private listOf(a: CreatureAction) {
+    if (!this.takesTargets(a)) {
+      return null;
+    }
+    const sent = this.targetLists()?.find((l) => l.actionKey === a.key);
+    const kept = this.limitOf(a).why
+      ? this.lists().get(`${this.subject().id}:${a.key}`)
+      : undefined;
+    return (sent ?? kept)?.targets ?? null;
+  }
+
+  /** Who the action goes to: with a list, the hostile ones within the distance until the master picks his own. */
+  private chosenFor(a: CreatureAction): ReadonlySet<string> {
+    const list = this.listOf(a);
+    if (!list) {
+      return this.chosen();
+    }
+    const picked = this.picks().get(a.key);
+    const foes = new Set(
+      this.candidates()
+        .filter((c) => isHostile(this.subject().side, c.side))
+        .map((c) => c.id),
+    );
+    return new Set(
+      list
+        .filter((t) => (picked ? picked.has(t.combatantId) : !t.tooFar && foes.has(t.combatantId)))
+        .map((t) => t.combatantId),
+    );
+  }
+
+  /** The action's own target rows: the distance, what is too far, and the cover (told, it stops no such action). */
+  private rowsOf(a: CreatureAction) {
+    const chosen = this.chosenFor(a);
+    return (
+      this.listOf(a)?.map((t) => ({
+        id: t.combatantId,
+        label: t.label,
+        note: `${distanceText(t.distanceFt, t.tooFar)}${coverNoteOf(t)}`.replace(/^ · /, ''),
+        far: t.tooFar,
+        checked: chosen.has(t.combatantId),
+      })) ?? null
+    );
   }
 
   /** "Tentar de novo": the button goes with the error, so the focus moves to the section's heading first and stays there. */
@@ -229,30 +323,44 @@ export class CreatureActions {
     return limitView(copy, this.subject().label);
   }
 
+  /** What the server will warn about on "Usar", or `''`. */
+  private warnOf(a: CreatureAction): string {
+    const times = this.used().filter((key) => key === a.key).length;
+    return this.spent() && !freeStep(this.creature(), a.key, this.turn(), times)
+      ? 'A ação deste turno já foi usada.'
+      : '';
+  }
+
+  /** What a use did: its result stays under the list, and it counts against the routine's steps. */
+  private record(outcome: CreatureActionOutcome): void {
+    this.used.update((keys) => [...keys, outcome.action.key]);
+    this.outcome.set(outcome);
+  }
+
   /** Why "Usar" cannot be pressed now, or `''`. */
   private whyNot(a: CreatureAction): string {
-    if (this.spent()) {
-      return 'A ação deste turno já foi usada.';
-    }
     const limit = this.limitOf(a).why;
     if (limit) {
       return limit;
     }
-    if (this.takesTargets(a) && this.chosen().size === 0) {
+    if (this.takesTargets(a) && this.chosenFor(a).size === 0) {
       return 'Escolha ao menos um alvo.';
     }
     return '';
   }
 
-  protected toggle(id: string): void {
+  /** Ticks or unticks a row: of the action's own list, or of the shared rows. */
+  protected toggle(id: string, a?: CreatureAction): void {
+    const next = new Set(a ? this.chosenFor(a) : this.chosen());
+    if (!next.delete(id)) {
+      next.add(id);
+    }
+    if (a) {
+      this.picks.update((m) => new Map(m).set(a.key, next));
+      return;
+    }
     this.pickedByHand = true;
-    this.chosen.update((s) => {
-      const next = new Set(s);
-      if (!next.delete(id)) {
-        next.add(id);
-      }
-      return next;
-    });
+    this.chosen.set(next);
   }
 
   protected async use(a: CreatureAction): Promise<void> {
@@ -260,6 +368,8 @@ export class CreatureActions {
       return;
     }
     this.error.set('');
+    // The turn may move before the answer: it is the creature's that was asked about.
+    const actorId = this.subject().id;
     const placement = areaPlacementOf(a);
     if (
       !this.theatre() &&
@@ -273,25 +383,34 @@ export class CreatureActions {
         placement,
         done: (outcome) => {
           this.busy.set(false);
-          if (outcome) {
-            this.outcome.set(outcome);
+          if (outcome && this.subject().id === actorId) {
+            this.record(outcome);
           }
         },
       });
       return;
     }
     this.busy.set(true);
+    // The turn may move while the warning is open: the yes is for the request that was asked about.
+    const encounter = this.encounter();
+    const targetIds = this.takesTargets(a) ? [...this.chosenFor(a)] : [];
+    const base = [this.campaignId(), encounter.id, actorId, a.key, targetIds] as const;
     try {
-      const targetIds = this.takesTargets(a) ? [...this.chosen()] : [];
-      const res = await this.api.casts.useCreatureAction(
-        this.campaignId(),
-        this.encounter().id,
-        this.subject().id,
-        a.key,
-        targetIds,
+      const res = await this.warning.send(
+        () => combatSubject(encounter, actorId, actionName(a)),
+        '',
+        (confirmedRules) =>
+          confirmedRules
+            ? this.api.casts.useCreatureAction(...base, null, confirmedRules)
+            : this.api.casts.useCreatureAction(...base),
       );
+      if (res === RULE_CANCELLED) {
+        return;
+      }
       this.state().apply(res.encounter);
-      this.outcome.set({ action: a, result: res.result });
+      if (this.subject().id === actorId) {
+        this.record({ action: a, result: res.result });
+      }
     } catch (err) {
       this.error.set(combatErrorMessage(err, 'usar a ação'));
     } finally {

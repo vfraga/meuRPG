@@ -9,6 +9,7 @@ import (
 
 	charactersv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/characters/v1"
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
+	"github.com/PuraFome/meuRPG/backend/internal/play/zonedef"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
 
@@ -21,9 +22,9 @@ import (
 const noSaveSpell = "spell:silent-image"
 
 func init() {
-	zoneDefs[noSaveSpell] = zoneDef{
-		kind: zoneDamage, shape: grid.ShapeCube, sizeFt: 5, dice: "4d4", dtype: "damage-type:slashing", onEnter: true, onStart: true,
-		placement: playv1.AreaPlacement_AREA_PLACEMENT_POINT, movement: playv1.SpellZoneMovement_SPELL_ZONE_MOVEMENT_FIXED,
+	zonedef.Defs[noSaveSpell] = zonedef.Def{
+		Kind: zonedef.Damage, Shape: grid.ShapeCube, SizeFt: 5, Dice: "4d4", DType: "damage-type:slashing", OnEnter: true, OnStart: true,
+		Placement: playv1.AreaPlacement_AREA_PLACEMENT_POINT, Movement: playv1.SpellZoneMovement_SPELL_ZONE_MOVEMENT_FIXED,
 	}
 }
 
@@ -381,26 +382,10 @@ func (c *cave) passRaw(t *testing.T, label string) {
 	t.Fatalf("%s never came on turn", label)
 }
 
-// The master's calls ride the zone's notes (the web shows them on the master's card alone, RN-37).
-func TestZoneDefsNameTheMastersCalls(t *testing.T) {
+func TestASaveThatRestrainsSaysTheConditionsName(t *testing.T) {
 	t.Parallel()
-	for key, want := range map[string]string{"spell:darkness": "master_light", "spell:fog-cloud": "master_wind", "spell:stinking-cloud": "master_breath",
-		"spell:moonbeam": "master_moonlight", "spell:web": "master_webs"} {
-		if !slices.Contains(zoneDefs[key].notes(true), want) {
-			t.Errorf("%s notes = %v, want %s", key, zoneDefs[key].notes(true), want)
-		}
-	}
-	for key := range map[string]bool{"spell:darkness": true, "spell:fog-cloud": true, "spell:stinking-cloud": true, "spell:moonbeam": true, "spell:web": true} {
-		for _, n := range zoneDefs[key].notes(false) {
-			if strings.HasPrefix(n, "master_") {
-				t.Errorf("%s notes for a player = %v, want no master call", key, zoneDefs[key].notes(false))
-			}
-		}
-	}
-	if text := zoneSaveText(&zone{def: zoneDefs["spell:web"]}, func(string) string { return "Destreza" }); !strings.Contains(text, "impedido até se soltar") {
+	text := zoneSaveText(&zone{def: zonedef.Defs["spell:web"]}, func(string) string { return "Destreza" })
+	if !strings.Contains(text, "impedido até se soltar") {
 		t.Errorf("Web's save says %q, want the condition's own name", text)
-	}
-	if slices.Contains(zoneDefs["spell:silence"].notes(true), "master_wind") || len(zoneDefs["spell:silence"].notes(true)) != 0 {
-		t.Errorf("silence notes = %v, want none", zoneDefs["spell:silence"].notes(true))
 	}
 }

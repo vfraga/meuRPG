@@ -41,6 +41,7 @@ import {
   spellLine,
   spellTags,
 } from '../../../../core/combat/combat-options';
+import { MasterRows } from '../../../../core/combat/master-warns';
 import { tradeLinesOf } from '../../../../core/combat/power-attack-trade';
 import {
   type ActionTabId,
@@ -142,6 +143,8 @@ import { offersWeaponAttack } from './weapon-offer';
 })
 export class ActionGroups {
   readonly options = input.required<TurnOptions>();
+  /** The master acts for the character: what only the turn's economy turns off stays on, marked, and the server warns. */
+  readonly master = input(false);
   /** The combat's campaign and whether a Cutting Words window of this bard is open, for its row. */
   readonly campaignId = input('');
   readonly cuttingWindow = input(false);
@@ -510,10 +513,8 @@ export class ActionGroups {
   /** Whether a feature is off, why, and the line under its name: what a use costs and what is left (the server's reason, or "Faltam usos"). */
   protected readonly featureOff = featureIsOff;
   protected readonly featureWhy = featureWhy;
-  /** The master may use the feature although its part of the turn is spent: the server marked the row, and nothing locks it. */
-  protected overridable(a: ActionOption): boolean {
-    return a.masterMayOverride && !this.locked();
-  }
+  /** The master's rows past a part of the turn already spent. */
+  protected readonly past = new MasterRows(this.master, this.locked);
   /** The line under a feature's name: a feature taken with `UseFeature` says its scope, whom it takes and what it spends. */
   protected featureDetail(a: ActionOption): string {
     return a.viaUseFeature ? useLine(a, resourceOf(a, this.resources())) : featureLine(a);

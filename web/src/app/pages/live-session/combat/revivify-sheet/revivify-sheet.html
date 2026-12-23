@@ -39,13 +39,16 @@
 
     @if (step() === 'target' && !loading() && rows().length > 0) {
         <span class="cap" id="revivify-who">Quem morreu por perto</span>
-        <div class="rows" role="radiogroup" aria-labelledby="revivify-who">
+        <div class="rows" role="radiogroup" aria-labelledby="revivify-who" [attr.aria-describedby]="outside() ? 'revivify-outside' : null">
           @for (r of rows(); track r.id) {
             <label class="row">
-              <input type="radio" class="mr-visually-hidden" name="revivify-target" [checked]="chosen() === r.id" (change)="pick(r.id)" />
+              <input type="radio" class="mr-visually-hidden" name="revivify-target" [attr.aria-describedby]="r.warn ? 'revivify-warn-' + r.id : null" [checked]="chosen() === r.id" (change)="pick(r.id)" />
               <span class="row__text">
                 <b class="row__title">{{ r.name }}</b>
                 <span class="row__detail">{{ r.detail }}</span>
+                @if (r.warn) {
+                  <app-row-reason [id]="'revivify-warn-' + r.id" [warn]="r.warn" />
+                }
               </span>
               @if (r.tag) {
                 <span class="tag"><mat-icon aria-hidden="true">check</mat-icon>{{ r.tag }}</span>
@@ -53,6 +56,9 @@
             </label>
           }
         </div>
+        @if (outside()) {
+          <app-outside-rule-note id="revivify-outside" />
+        }
         @if (waitsMaster()) {
           <div class="mr-notice mr-notice--warning">
             <mat-icon aria-hidden="true">schedule</mat-icon>
@@ -62,7 +68,7 @@
             </p>
           </div>
         }
-        @if (!waitsMaster()) {
+        @if (!waitsMaster() && !outside()) {
           <p class="small">Só aparece quem a magia pode alcançar agora.</p>
         }
     }

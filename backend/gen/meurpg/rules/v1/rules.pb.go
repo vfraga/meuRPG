@@ -11557,9 +11557,12 @@ type TurnEconomy struct {
 	// How many of them remain this turn: all of them while the action is free,
 	// the rest after the first attack spent it, 0 when something else spent the
 	// action. The attacks stay enabled while this is above 0.
-	AttacksLeft   int32 `protobuf:"varint,6,opt,name=attacks_left,json=attacksLeft,proto3" json:"attacks_left,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	AttacksLeft int32 `protobuf:"varint,6,opt,name=attacks_left,json=attacksLeft,proto3" json:"attacks_left,omitempty"`
+	// How many attacks of the routine a step that is no attack took the place of
+	// this turn; 0 for a player's.
+	AttacksReplaced int32 `protobuf:"varint,7,opt,name=attacks_replaced,json=attacksReplaced,proto3" json:"attacks_replaced,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *TurnEconomy) Reset() {
@@ -11630,6 +11633,13 @@ func (x *TurnEconomy) GetAttacksPerAction() int32 {
 func (x *TurnEconomy) GetAttacksLeft() int32 {
 	if x != nil {
 		return x.AttacksLeft
+	}
+	return 0
+}
+
+func (x *TurnEconomy) GetAttacksReplaced() int32 {
+	if x != nil {
+		return x.AttacksReplaced
 	}
 	return 0
 }
@@ -14195,6 +14205,7 @@ type CreatureAction struct {
 	SpellAttack bool `protobuf:"varint,14,opt,name=spell_attack,json=spellAttack,proto3" json:"spell_attack,omitempty"`
 	// For an attack roll: the reach of a melee attack, and the normal and long
 	// range of a ranged attack or a thrown weapon, in feet; 0 when it has none.
+	// For an action that asks a saving throw and picks its targets, `range_ft` is the distance its text gives for them.
 	ReachFt     int32 `protobuf:"varint,15,opt,name=reach_ft,json=reachFt,proto3" json:"reach_ft,omitempty"`
 	RangeFt     int32 `protobuf:"varint,16,opt,name=range_ft,json=rangeFt,proto3" json:"range_ft,omitempty"`
 	LongRangeFt int32 `protobuf:"varint,17,opt,name=long_range_ft,json=longRangeFt,proto3" json:"long_range_ft,omitempty"`
@@ -15638,14 +15649,15 @@ const file_meurpg_rules_v1_rules_proto_rawDesc = "" +
 	"missingDft\"1\n" +
 	"\vMountSquare\x12\x10\n" +
 	"\x03col\x18\x01 \x01(\x05R\x03col\x12\x10\n" +
-	"\x03row\x18\x02 \x01(\x05R\x03row\"\xcd\x02\n" +
+	"\x03row\x18\x02 \x01(\x05R\x03row\"\xf8\x02\n" +
 	"\vTurnEconomy\x125\n" +
 	"\x06action\x18\x01 \x01(\v2\x1d.meurpg.rules.v1.EconomyStateR\x06action\x12@\n" +
 	"\fbonus_action\x18\x02 \x01(\v2\x1d.meurpg.rules.v1.EconomyStateR\vbonusAction\x129\n" +
 	"\breaction\x18\x03 \x01(\v2\x1d.meurpg.rules.v1.EconomyStateR\breaction\x129\n" +
 	"\bmovement\x18\x04 \x01(\v2\x1d.meurpg.rules.v1.MovementLeftR\bmovement\x12,\n" +
 	"\x12attacks_per_action\x18\x05 \x01(\x05R\x10attacksPerAction\x12!\n" +
-	"\fattacks_left\x18\x06 \x01(\x05R\vattacksLeft\"@\n" +
+	"\fattacks_left\x18\x06 \x01(\x05R\vattacksLeft\x12)\n" +
+	"\x10attacks_replaced\x18\a \x01(\x05R\x0fattacksReplaced\"@\n" +
 	"\fEconomyState\x12\x12\n" +
 	"\x04used\x18\x01 \x01(\bR\x04used\x12\x1c\n" +
 	"\tavailable\x18\x02 \x01(\bR\tavailable\"\xae\x01\n" +

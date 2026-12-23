@@ -348,9 +348,13 @@ type StartContestRequest struct {
 	// Only the roller (the owner of the player character) may set it, and the master cannot spend it for an absent player.
 	// It is refused with NOT_THE_HOLDER, HAS_NONE, ADDS_NOTHING, NOTHING_TO_ROLL, or AFTER_THE_ROLL (a retry that adds the spend after the d20 was rolled).
 	// A refusal spends nothing: the Inspiration is spent only when the roll is made, in the same transaction as its write.
-	SpendFavor    bool `protobuf:"varint,13,opt,name=spend_favor,json=spendFavor,proto3" json:"spend_favor,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	SpendFavor bool `protobuf:"varint,13,opt,name=spend_favor,json=spendFavor,proto3" json:"spend_favor,omitempty"`
+	// The rules of `MasterRuleWarning` that the master goes past: the call refused with that warning, sent again with them.
+	// It covers only the rules it names: a call that breaks another is refused with the warning again.
+	// The master's alone: a player's call that carries it is `permission_denied`.
+	ConfirmedRules []MasterRule `protobuf:"varint,14,rep,packed,name=confirmed_rules,json=confirmedRules,proto3,enum=meurpg.play.v1.MasterRule" json:"confirmed_rules,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *StartContestRequest) Reset() {
@@ -472,6 +476,13 @@ func (x *StartContestRequest) GetSpendFavor() bool {
 		return x.SpendFavor
 	}
 	return false
+}
+
+func (x *StartContestRequest) GetConfirmedRules() []MasterRule {
+	if x != nil {
+		return x.ConfirmedRules
+	}
+	return nil
 }
 
 // StartContestResponse returns the combat after it and the contest.
@@ -1086,9 +1097,13 @@ type HideRequest struct {
 	// Only the roller (the owner of the player character) may set it, and the master cannot spend it for an absent player.
 	// It is refused with NOT_THE_HOLDER, HAS_NONE, ADDS_NOTHING, NOTHING_TO_ROLL, or AFTER_THE_ROLL (a retry that adds the spend after the d20 was rolled).
 	// A refusal spends nothing: the Inspiration is spent only when the roll is made, in the same transaction as its write.
-	SpendFavor    bool `protobuf:"varint,7,opt,name=spend_favor,json=spendFavor,proto3" json:"spend_favor,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	SpendFavor bool `protobuf:"varint,7,opt,name=spend_favor,json=spendFavor,proto3" json:"spend_favor,omitempty"`
+	// The rules of `MasterRuleWarning` that the master goes past: the call refused with that warning, sent again with them.
+	// It covers only the rules it names: a call that breaks another is refused with the warning again.
+	// The master's alone: a player's call that carries it is `permission_denied`.
+	ConfirmedRules []MasterRule `protobuf:"varint,8,rep,packed,name=confirmed_rules,json=confirmedRules,proto3,enum=meurpg.play.v1.MasterRule" json:"confirmed_rules,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *HideRequest) Reset() {
@@ -1168,6 +1183,13 @@ func (x *HideRequest) GetSpendFavor() bool {
 		return x.SpendFavor
 	}
 	return false
+}
+
+func (x *HideRequest) GetConfirmedRules() []MasterRule {
+	if x != nil {
+		return x.ConfirmedRules
+	}
+	return nil
 }
 
 // HideResponse returns the combat and the attempt, which waits for the master.
@@ -1516,9 +1538,13 @@ type HelpRequest struct {
 	TaskKey string `protobuf:"bytes,7,opt,name=task_key,json=taskKey,proto3" json:"task_key,omitempty"`
 	// ATTACK: the creature within 5 feet of the helper that the ally's first attack aims
 	// at. Not for CHECK.
-	TargetId      string `protobuf:"bytes,8,opt,name=target_id,json=targetId,proto3" json:"target_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	TargetId string `protobuf:"bytes,8,opt,name=target_id,json=targetId,proto3" json:"target_id,omitempty"`
+	// The rules of `MasterRuleWarning` that the master goes past: the call refused with that warning, sent again with them.
+	// It covers only the rules it names: a call that breaks another is refused with the warning again.
+	// The master's alone: a player's call that carries it is `permission_denied`.
+	ConfirmedRules []MasterRule `protobuf:"varint,9,rep,packed,name=confirmed_rules,json=confirmedRules,proto3,enum=meurpg.play.v1.MasterRule" json:"confirmed_rules,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *HelpRequest) Reset() {
@@ -1605,6 +1631,13 @@ func (x *HelpRequest) GetTargetId() string {
 		return x.TargetId
 	}
 	return ""
+}
+
+func (x *HelpRequest) GetConfirmedRules() []MasterRule {
+	if x != nil {
+		return x.ConfirmedRules
+	}
+	return nil
 }
 
 // HelpResponse returns the combat and the help.
@@ -2680,7 +2713,7 @@ var File_meurpg_play_v1_contests_proto protoreflect.FileDescriptor
 
 const file_meurpg_play_v1_contests_proto_rawDesc = "" +
 	"\n" +
-	"\x1dmeurpg/play/v1/contests.proto\x12\x0emeurpg.play.v1\x1a\x1bmeurpg/play/v1/combat.proto\x1a\"meurpg/play/v1/contest_types.proto\" \n" +
+	"\x1dmeurpg/play/v1/contests.proto\x12\x0emeurpg.play.v1\x1a\x1bmeurpg/play/v1/combat.proto\x1a\"meurpg/play/v1/contest_types.proto\x1a!meurpg/play/v1/rule_warning.proto\" \n" +
 	"\bD20Faces\x12\x14\n" +
 	"\x05faces\x18\x01 \x03(\x05R\x05faces\"\\\n" +
 	"\x16GetContestStateRequest\x12\x1f\n" +
@@ -2698,7 +2731,7 @@ const file_meurpg_play_v1_contests_proto_rawDesc = "" +
 	"\x0eCheckRollInput\x12 \n" +
 	"\vroll_in_app\x18\x01 \x01(\bH\x00R\trollInApp\x127\n" +
 	"\td20_faces\x18\x02 \x01(\v2\x18.meurpg.play.v1.D20FacesH\x00R\bd20FacesB\x06\n" +
-	"\x04roll\"\x9b\x04\n" +
+	"\x04roll\"\xe0\x04\n" +
 	"\x13StartContestRequest\x12\x1f\n" +
 	"\vcampaign_id\x18\x01 \x01(\tR\n" +
 	"campaignId\x12!\n" +
@@ -2715,7 +2748,8 @@ const file_meurpg_play_v1_contests_proto_rawDesc = "" +
 	"\fmaneuver_key\x18\v \x01(\tR\vmaneuverKey\x12#\n" +
 	"\rmaneuver_face\x18\f \x01(\x05R\fmaneuverFace\x12\x1f\n" +
 	"\vspend_favor\x18\r \x01(\bR\n" +
-	"spendFavor\"\xcd\x01\n" +
+	"spendFavor\x12C\n" +
+	"\x0fconfirmed_rules\x18\x0e \x03(\x0e2\x1a.meurpg.play.v1.MasterRuleR\x0econfirmedRules\"\xcd\x01\n" +
 	"\x14StartContestResponse\x127\n" +
 	"\tencounter\x18\x01 \x01(\v2\x19.meurpg.play.v1.EncounterR\tencounter\x125\n" +
 	"\acontest\x18\x02 \x01(\v2\x1b.meurpg.play.v1.ContestViewR\acontest\x12E\n" +
@@ -2764,7 +2798,7 @@ const file_meurpg_play_v1_contests_proto_rawDesc = "" +
 	"\vgrappled_id\x18\x04 \x01(\tR\n" +
 	"grappledId\"Q\n" +
 	"\x16ReleaseGrappleResponse\x127\n" +
-	"\tencounter\x18\x01 \x01(\v2\x19.meurpg.play.v1.EncounterR\tencounter\"\x91\x02\n" +
+	"\tencounter\x18\x01 \x01(\v2\x19.meurpg.play.v1.EncounterR\tencounter\"\xd6\x02\n" +
 	"\vHideRequest\x12\x1f\n" +
 	"\vcampaign_id\x18\x01 \x01(\tR\n" +
 	"campaignId\x12!\n" +
@@ -2775,7 +2809,8 @@ const file_meurpg_play_v1_contests_proto_rawDesc = "" +
 	"action_key\x18\x05 \x01(\tR\tactionKey\x122\n" +
 	"\x04roll\x18\x06 \x01(\v2\x1e.meurpg.play.v1.CheckRollInputR\x04roll\x12\x1f\n" +
 	"\vspend_favor\x18\a \x01(\bR\n" +
-	"spendFavor\"\xc9\x01\n" +
+	"spendFavor\x12C\n" +
+	"\x0fconfirmed_rules\x18\b \x03(\x0e2\x1a.meurpg.play.v1.MasterRuleR\x0econfirmedRules\"\xc9\x01\n" +
 	"\fHideResponse\x127\n" +
 	"\tencounter\x18\x01 \x01(\v2\x19.meurpg.play.v1.EncounterR\tencounter\x129\n" +
 	"\aattempt\x18\x02 \x01(\v2\x1f.meurpg.play.v1.HideAttemptViewR\aattempt\x12E\n" +
@@ -2800,7 +2835,7 @@ const file_meurpg_play_v1_contests_proto_rawDesc = "" +
 	"\x0fidempotency_key\x18\x03 \x01(\tR\x0eidempotencyKey\x12!\n" +
 	"\fcombatant_id\x18\x04 \x01(\tR\vcombatantId\"N\n" +
 	"\x13RevealHiderResponse\x127\n" +
-	"\tencounter\x18\x01 \x01(\v2\x19.meurpg.play.v1.EncounterR\tencounter\"\x9c\x02\n" +
+	"\tencounter\x18\x01 \x01(\v2\x19.meurpg.play.v1.EncounterR\tencounter\"\xe1\x02\n" +
 	"\vHelpRequest\x12\x1f\n" +
 	"\vcampaign_id\x18\x01 \x01(\tR\n" +
 	"campaignId\x12!\n" +
@@ -2810,7 +2845,8 @@ const file_meurpg_play_v1_contests_proto_rawDesc = "" +
 	"\x04kind\x18\x05 \x01(\x0e2\x18.meurpg.play.v1.HelpKindR\x04kind\x12\x17\n" +
 	"\aally_id\x18\x06 \x01(\tR\x06allyId\x12\x19\n" +
 	"\btask_key\x18\a \x01(\tR\ataskKey\x12\x1b\n" +
-	"\ttarget_id\x18\b \x01(\tR\btargetId\"u\n" +
+	"\ttarget_id\x18\b \x01(\tR\btargetId\x12C\n" +
+	"\x0fconfirmed_rules\x18\t \x03(\x0e2\x1a.meurpg.play.v1.MasterRuleR\x0econfirmedRules\"u\n" +
 	"\fHelpResponse\x127\n" +
 	"\tencounter\x18\x01 \x01(\v2\x19.meurpg.play.v1.EncounterR\tencounter\x12,\n" +
 	"\x04help\x18\x02 \x01(\v2\x18.meurpg.play.v1.HelpViewR\x04help\"\x98\x01\n" +
@@ -2975,14 +3011,15 @@ var file_meurpg_play_v1_contests_proto_goTypes = []any{
 	(ContestPurpose)(0),                   // 43: meurpg.play.v1.ContestPurpose
 	(ContestKind)(0),                      // 44: meurpg.play.v1.ContestKind
 	(ContestSkill)(0),                     // 45: meurpg.play.v1.ContestSkill
-	(*Encounter)(nil),                     // 46: meurpg.play.v1.Encounter
-	(*HeldRollOffer)(nil),                 // 47: meurpg.play.v1.HeldRollOffer
-	(ShoveOutcome)(0),                     // 48: meurpg.play.v1.ShoveOutcome
-	(HelpKind)(0),                         // 49: meurpg.play.v1.HelpKind
-	(*SurpriseSuggestion)(nil),            // 50: meurpg.play.v1.SurpriseSuggestion
-	(*GroupCheckView)(nil),                // 51: meurpg.play.v1.GroupCheckView
-	(*OutsideInspirationOffer)(nil),       // 52: meurpg.play.v1.OutsideInspirationOffer
-	(*LuckyOffer)(nil),                    // 53: meurpg.play.v1.LuckyOffer
+	(MasterRule)(0),                       // 46: meurpg.play.v1.MasterRule
+	(*Encounter)(nil),                     // 47: meurpg.play.v1.Encounter
+	(*HeldRollOffer)(nil),                 // 48: meurpg.play.v1.HeldRollOffer
+	(ShoveOutcome)(0),                     // 49: meurpg.play.v1.ShoveOutcome
+	(HelpKind)(0),                         // 50: meurpg.play.v1.HelpKind
+	(*SurpriseSuggestion)(nil),            // 51: meurpg.play.v1.SurpriseSuggestion
+	(*GroupCheckView)(nil),                // 52: meurpg.play.v1.GroupCheckView
+	(*OutsideInspirationOffer)(nil),       // 53: meurpg.play.v1.OutsideInspirationOffer
+	(*LuckyOffer)(nil),                    // 54: meurpg.play.v1.LuckyOffer
 }
 var file_meurpg_play_v1_contests_proto_depIdxs = []int32{
 	38, // 0: meurpg.play.v1.GetContestStateResponse.contests:type_name -> meurpg.play.v1.ContestView
@@ -2995,87 +3032,90 @@ var file_meurpg_play_v1_contests_proto_depIdxs = []int32{
 	44, // 7: meurpg.play.v1.StartContestRequest.kind:type_name -> meurpg.play.v1.ContestKind
 	45, // 8: meurpg.play.v1.StartContestRequest.skill:type_name -> meurpg.play.v1.ContestSkill
 	3,  // 9: meurpg.play.v1.StartContestRequest.roll:type_name -> meurpg.play.v1.CheckRollInput
-	46, // 10: meurpg.play.v1.StartContestResponse.encounter:type_name -> meurpg.play.v1.Encounter
-	38, // 11: meurpg.play.v1.StartContestResponse.contest:type_name -> meurpg.play.v1.ContestView
-	47, // 12: meurpg.play.v1.StartContestResponse.held_roll_offer:type_name -> meurpg.play.v1.HeldRollOffer
-	45, // 13: meurpg.play.v1.RespondContestRequest.skill:type_name -> meurpg.play.v1.ContestSkill
-	3,  // 14: meurpg.play.v1.RespondContestRequest.roll:type_name -> meurpg.play.v1.CheckRollInput
-	46, // 15: meurpg.play.v1.RespondContestResponse.encounter:type_name -> meurpg.play.v1.Encounter
-	38, // 16: meurpg.play.v1.RespondContestResponse.contest:type_name -> meurpg.play.v1.ContestView
-	47, // 17: meurpg.play.v1.RespondContestResponse.held_roll_offer:type_name -> meurpg.play.v1.HeldRollOffer
-	48, // 18: meurpg.play.v1.ResolveShoveRequest.outcome:type_name -> meurpg.play.v1.ShoveOutcome
-	46, // 19: meurpg.play.v1.ResolveShoveResponse.encounter:type_name -> meurpg.play.v1.Encounter
-	38, // 20: meurpg.play.v1.ResolveShoveResponse.contest:type_name -> meurpg.play.v1.ContestView
-	46, // 21: meurpg.play.v1.CloseContestResponse.encounter:type_name -> meurpg.play.v1.Encounter
-	46, // 22: meurpg.play.v1.ReleaseGrappleResponse.encounter:type_name -> meurpg.play.v1.Encounter
-	3,  // 23: meurpg.play.v1.HideRequest.roll:type_name -> meurpg.play.v1.CheckRollInput
-	46, // 24: meurpg.play.v1.HideResponse.encounter:type_name -> meurpg.play.v1.Encounter
-	39, // 25: meurpg.play.v1.HideResponse.attempt:type_name -> meurpg.play.v1.HideAttemptView
-	47, // 26: meurpg.play.v1.HideResponse.held_roll_offer:type_name -> meurpg.play.v1.HeldRollOffer
-	46, // 27: meurpg.play.v1.ResolveHideResponse.encounter:type_name -> meurpg.play.v1.Encounter
-	39, // 28: meurpg.play.v1.ResolveHideResponse.attempt:type_name -> meurpg.play.v1.HideAttemptView
-	46, // 29: meurpg.play.v1.RevealHiderResponse.encounter:type_name -> meurpg.play.v1.Encounter
-	49, // 30: meurpg.play.v1.HelpRequest.kind:type_name -> meurpg.play.v1.HelpKind
-	46, // 31: meurpg.play.v1.HelpResponse.encounter:type_name -> meurpg.play.v1.Encounter
-	40, // 32: meurpg.play.v1.HelpResponse.help:type_name -> meurpg.play.v1.HelpView
-	46, // 33: meurpg.play.v1.ClearHelpResponse.encounter:type_name -> meurpg.play.v1.Encounter
-	46, // 34: meurpg.play.v1.SetSurprisedResponse.encounter:type_name -> meurpg.play.v1.Encounter
-	42, // 35: meurpg.play.v1.SetSurprisedResponse.surprise:type_name -> meurpg.play.v1.SurpriseView
-	50, // 36: meurpg.play.v1.GetSurpriseSuggestionResponse.suggestions:type_name -> meurpg.play.v1.SurpriseSuggestion
-	51, // 37: meurpg.play.v1.GetGroupCheckResponse.group_check:type_name -> meurpg.play.v1.GroupCheckView
-	51, // 38: meurpg.play.v1.RequestGroupCheckResponse.group_check:type_name -> meurpg.play.v1.GroupCheckView
-	3,  // 39: meurpg.play.v1.RollGroupCheckRequest.roll:type_name -> meurpg.play.v1.CheckRollInput
-	51, // 40: meurpg.play.v1.RollGroupCheckResponse.group_check:type_name -> meurpg.play.v1.GroupCheckView
-	52, // 41: meurpg.play.v1.RollGroupCheckResponse.inspiration_offer:type_name -> meurpg.play.v1.OutsideInspirationOffer
-	53, // 42: meurpg.play.v1.RollGroupCheckResponse.lucky_offer:type_name -> meurpg.play.v1.LuckyOffer
-	47, // 43: meurpg.play.v1.RollGroupCheckResponse.held_roll_offer:type_name -> meurpg.play.v1.HeldRollOffer
-	3,  // 44: meurpg.play.v1.RollForPlayerRequest.roll:type_name -> meurpg.play.v1.CheckRollInput
-	51, // 45: meurpg.play.v1.RollForPlayerResponse.group_check:type_name -> meurpg.play.v1.GroupCheckView
-	52, // 46: meurpg.play.v1.RollForPlayerResponse.inspiration_offer:type_name -> meurpg.play.v1.OutsideInspirationOffer
-	53, // 47: meurpg.play.v1.RollForPlayerResponse.lucky_offer:type_name -> meurpg.play.v1.LuckyOffer
-	47, // 48: meurpg.play.v1.RollForPlayerResponse.held_roll_offer:type_name -> meurpg.play.v1.HeldRollOffer
-	51, // 49: meurpg.play.v1.CloseGroupCheckResponse.group_check:type_name -> meurpg.play.v1.GroupCheckView
-	1,  // 50: meurpg.play.v1.ContestService.GetContestState:input_type -> meurpg.play.v1.GetContestStateRequest
-	4,  // 51: meurpg.play.v1.ContestService.StartContest:input_type -> meurpg.play.v1.StartContestRequest
-	6,  // 52: meurpg.play.v1.ContestService.RespondContest:input_type -> meurpg.play.v1.RespondContestRequest
-	8,  // 53: meurpg.play.v1.ContestService.ResolveShove:input_type -> meurpg.play.v1.ResolveShoveRequest
-	10, // 54: meurpg.play.v1.ContestService.CloseContest:input_type -> meurpg.play.v1.CloseContestRequest
-	12, // 55: meurpg.play.v1.ContestService.ReleaseGrapple:input_type -> meurpg.play.v1.ReleaseGrappleRequest
-	14, // 56: meurpg.play.v1.ContestService.Hide:input_type -> meurpg.play.v1.HideRequest
-	16, // 57: meurpg.play.v1.ContestService.ResolveHide:input_type -> meurpg.play.v1.ResolveHideRequest
-	18, // 58: meurpg.play.v1.ContestService.RevealHider:input_type -> meurpg.play.v1.RevealHiderRequest
-	20, // 59: meurpg.play.v1.ContestService.Help:input_type -> meurpg.play.v1.HelpRequest
-	22, // 60: meurpg.play.v1.ContestService.ClearHelp:input_type -> meurpg.play.v1.ClearHelpRequest
-	24, // 61: meurpg.play.v1.ContestService.SetSurprised:input_type -> meurpg.play.v1.SetSurprisedRequest
-	26, // 62: meurpg.play.v1.ContestService.GetSurpriseSuggestion:input_type -> meurpg.play.v1.GetSurpriseSuggestionRequest
-	28, // 63: meurpg.play.v1.ContestService.GetGroupCheck:input_type -> meurpg.play.v1.GetGroupCheckRequest
-	30, // 64: meurpg.play.v1.ContestService.RequestGroupCheck:input_type -> meurpg.play.v1.RequestGroupCheckRequest
-	32, // 65: meurpg.play.v1.ContestService.RollGroupCheck:input_type -> meurpg.play.v1.RollGroupCheckRequest
-	34, // 66: meurpg.play.v1.ContestService.RollForPlayer:input_type -> meurpg.play.v1.RollForPlayerRequest
-	36, // 67: meurpg.play.v1.ContestService.CloseGroupCheck:input_type -> meurpg.play.v1.CloseGroupCheckRequest
-	2,  // 68: meurpg.play.v1.ContestService.GetContestState:output_type -> meurpg.play.v1.GetContestStateResponse
-	5,  // 69: meurpg.play.v1.ContestService.StartContest:output_type -> meurpg.play.v1.StartContestResponse
-	7,  // 70: meurpg.play.v1.ContestService.RespondContest:output_type -> meurpg.play.v1.RespondContestResponse
-	9,  // 71: meurpg.play.v1.ContestService.ResolveShove:output_type -> meurpg.play.v1.ResolveShoveResponse
-	11, // 72: meurpg.play.v1.ContestService.CloseContest:output_type -> meurpg.play.v1.CloseContestResponse
-	13, // 73: meurpg.play.v1.ContestService.ReleaseGrapple:output_type -> meurpg.play.v1.ReleaseGrappleResponse
-	15, // 74: meurpg.play.v1.ContestService.Hide:output_type -> meurpg.play.v1.HideResponse
-	17, // 75: meurpg.play.v1.ContestService.ResolveHide:output_type -> meurpg.play.v1.ResolveHideResponse
-	19, // 76: meurpg.play.v1.ContestService.RevealHider:output_type -> meurpg.play.v1.RevealHiderResponse
-	21, // 77: meurpg.play.v1.ContestService.Help:output_type -> meurpg.play.v1.HelpResponse
-	23, // 78: meurpg.play.v1.ContestService.ClearHelp:output_type -> meurpg.play.v1.ClearHelpResponse
-	25, // 79: meurpg.play.v1.ContestService.SetSurprised:output_type -> meurpg.play.v1.SetSurprisedResponse
-	27, // 80: meurpg.play.v1.ContestService.GetSurpriseSuggestion:output_type -> meurpg.play.v1.GetSurpriseSuggestionResponse
-	29, // 81: meurpg.play.v1.ContestService.GetGroupCheck:output_type -> meurpg.play.v1.GetGroupCheckResponse
-	31, // 82: meurpg.play.v1.ContestService.RequestGroupCheck:output_type -> meurpg.play.v1.RequestGroupCheckResponse
-	33, // 83: meurpg.play.v1.ContestService.RollGroupCheck:output_type -> meurpg.play.v1.RollGroupCheckResponse
-	35, // 84: meurpg.play.v1.ContestService.RollForPlayer:output_type -> meurpg.play.v1.RollForPlayerResponse
-	37, // 85: meurpg.play.v1.ContestService.CloseGroupCheck:output_type -> meurpg.play.v1.CloseGroupCheckResponse
-	68, // [68:86] is the sub-list for method output_type
-	50, // [50:68] is the sub-list for method input_type
-	50, // [50:50] is the sub-list for extension type_name
-	50, // [50:50] is the sub-list for extension extendee
-	0,  // [0:50] is the sub-list for field type_name
+	46, // 10: meurpg.play.v1.StartContestRequest.confirmed_rules:type_name -> meurpg.play.v1.MasterRule
+	47, // 11: meurpg.play.v1.StartContestResponse.encounter:type_name -> meurpg.play.v1.Encounter
+	38, // 12: meurpg.play.v1.StartContestResponse.contest:type_name -> meurpg.play.v1.ContestView
+	48, // 13: meurpg.play.v1.StartContestResponse.held_roll_offer:type_name -> meurpg.play.v1.HeldRollOffer
+	45, // 14: meurpg.play.v1.RespondContestRequest.skill:type_name -> meurpg.play.v1.ContestSkill
+	3,  // 15: meurpg.play.v1.RespondContestRequest.roll:type_name -> meurpg.play.v1.CheckRollInput
+	47, // 16: meurpg.play.v1.RespondContestResponse.encounter:type_name -> meurpg.play.v1.Encounter
+	38, // 17: meurpg.play.v1.RespondContestResponse.contest:type_name -> meurpg.play.v1.ContestView
+	48, // 18: meurpg.play.v1.RespondContestResponse.held_roll_offer:type_name -> meurpg.play.v1.HeldRollOffer
+	49, // 19: meurpg.play.v1.ResolveShoveRequest.outcome:type_name -> meurpg.play.v1.ShoveOutcome
+	47, // 20: meurpg.play.v1.ResolveShoveResponse.encounter:type_name -> meurpg.play.v1.Encounter
+	38, // 21: meurpg.play.v1.ResolveShoveResponse.contest:type_name -> meurpg.play.v1.ContestView
+	47, // 22: meurpg.play.v1.CloseContestResponse.encounter:type_name -> meurpg.play.v1.Encounter
+	47, // 23: meurpg.play.v1.ReleaseGrappleResponse.encounter:type_name -> meurpg.play.v1.Encounter
+	3,  // 24: meurpg.play.v1.HideRequest.roll:type_name -> meurpg.play.v1.CheckRollInput
+	46, // 25: meurpg.play.v1.HideRequest.confirmed_rules:type_name -> meurpg.play.v1.MasterRule
+	47, // 26: meurpg.play.v1.HideResponse.encounter:type_name -> meurpg.play.v1.Encounter
+	39, // 27: meurpg.play.v1.HideResponse.attempt:type_name -> meurpg.play.v1.HideAttemptView
+	48, // 28: meurpg.play.v1.HideResponse.held_roll_offer:type_name -> meurpg.play.v1.HeldRollOffer
+	47, // 29: meurpg.play.v1.ResolveHideResponse.encounter:type_name -> meurpg.play.v1.Encounter
+	39, // 30: meurpg.play.v1.ResolveHideResponse.attempt:type_name -> meurpg.play.v1.HideAttemptView
+	47, // 31: meurpg.play.v1.RevealHiderResponse.encounter:type_name -> meurpg.play.v1.Encounter
+	50, // 32: meurpg.play.v1.HelpRequest.kind:type_name -> meurpg.play.v1.HelpKind
+	46, // 33: meurpg.play.v1.HelpRequest.confirmed_rules:type_name -> meurpg.play.v1.MasterRule
+	47, // 34: meurpg.play.v1.HelpResponse.encounter:type_name -> meurpg.play.v1.Encounter
+	40, // 35: meurpg.play.v1.HelpResponse.help:type_name -> meurpg.play.v1.HelpView
+	47, // 36: meurpg.play.v1.ClearHelpResponse.encounter:type_name -> meurpg.play.v1.Encounter
+	47, // 37: meurpg.play.v1.SetSurprisedResponse.encounter:type_name -> meurpg.play.v1.Encounter
+	42, // 38: meurpg.play.v1.SetSurprisedResponse.surprise:type_name -> meurpg.play.v1.SurpriseView
+	51, // 39: meurpg.play.v1.GetSurpriseSuggestionResponse.suggestions:type_name -> meurpg.play.v1.SurpriseSuggestion
+	52, // 40: meurpg.play.v1.GetGroupCheckResponse.group_check:type_name -> meurpg.play.v1.GroupCheckView
+	52, // 41: meurpg.play.v1.RequestGroupCheckResponse.group_check:type_name -> meurpg.play.v1.GroupCheckView
+	3,  // 42: meurpg.play.v1.RollGroupCheckRequest.roll:type_name -> meurpg.play.v1.CheckRollInput
+	52, // 43: meurpg.play.v1.RollGroupCheckResponse.group_check:type_name -> meurpg.play.v1.GroupCheckView
+	53, // 44: meurpg.play.v1.RollGroupCheckResponse.inspiration_offer:type_name -> meurpg.play.v1.OutsideInspirationOffer
+	54, // 45: meurpg.play.v1.RollGroupCheckResponse.lucky_offer:type_name -> meurpg.play.v1.LuckyOffer
+	48, // 46: meurpg.play.v1.RollGroupCheckResponse.held_roll_offer:type_name -> meurpg.play.v1.HeldRollOffer
+	3,  // 47: meurpg.play.v1.RollForPlayerRequest.roll:type_name -> meurpg.play.v1.CheckRollInput
+	52, // 48: meurpg.play.v1.RollForPlayerResponse.group_check:type_name -> meurpg.play.v1.GroupCheckView
+	53, // 49: meurpg.play.v1.RollForPlayerResponse.inspiration_offer:type_name -> meurpg.play.v1.OutsideInspirationOffer
+	54, // 50: meurpg.play.v1.RollForPlayerResponse.lucky_offer:type_name -> meurpg.play.v1.LuckyOffer
+	48, // 51: meurpg.play.v1.RollForPlayerResponse.held_roll_offer:type_name -> meurpg.play.v1.HeldRollOffer
+	52, // 52: meurpg.play.v1.CloseGroupCheckResponse.group_check:type_name -> meurpg.play.v1.GroupCheckView
+	1,  // 53: meurpg.play.v1.ContestService.GetContestState:input_type -> meurpg.play.v1.GetContestStateRequest
+	4,  // 54: meurpg.play.v1.ContestService.StartContest:input_type -> meurpg.play.v1.StartContestRequest
+	6,  // 55: meurpg.play.v1.ContestService.RespondContest:input_type -> meurpg.play.v1.RespondContestRequest
+	8,  // 56: meurpg.play.v1.ContestService.ResolveShove:input_type -> meurpg.play.v1.ResolveShoveRequest
+	10, // 57: meurpg.play.v1.ContestService.CloseContest:input_type -> meurpg.play.v1.CloseContestRequest
+	12, // 58: meurpg.play.v1.ContestService.ReleaseGrapple:input_type -> meurpg.play.v1.ReleaseGrappleRequest
+	14, // 59: meurpg.play.v1.ContestService.Hide:input_type -> meurpg.play.v1.HideRequest
+	16, // 60: meurpg.play.v1.ContestService.ResolveHide:input_type -> meurpg.play.v1.ResolveHideRequest
+	18, // 61: meurpg.play.v1.ContestService.RevealHider:input_type -> meurpg.play.v1.RevealHiderRequest
+	20, // 62: meurpg.play.v1.ContestService.Help:input_type -> meurpg.play.v1.HelpRequest
+	22, // 63: meurpg.play.v1.ContestService.ClearHelp:input_type -> meurpg.play.v1.ClearHelpRequest
+	24, // 64: meurpg.play.v1.ContestService.SetSurprised:input_type -> meurpg.play.v1.SetSurprisedRequest
+	26, // 65: meurpg.play.v1.ContestService.GetSurpriseSuggestion:input_type -> meurpg.play.v1.GetSurpriseSuggestionRequest
+	28, // 66: meurpg.play.v1.ContestService.GetGroupCheck:input_type -> meurpg.play.v1.GetGroupCheckRequest
+	30, // 67: meurpg.play.v1.ContestService.RequestGroupCheck:input_type -> meurpg.play.v1.RequestGroupCheckRequest
+	32, // 68: meurpg.play.v1.ContestService.RollGroupCheck:input_type -> meurpg.play.v1.RollGroupCheckRequest
+	34, // 69: meurpg.play.v1.ContestService.RollForPlayer:input_type -> meurpg.play.v1.RollForPlayerRequest
+	36, // 70: meurpg.play.v1.ContestService.CloseGroupCheck:input_type -> meurpg.play.v1.CloseGroupCheckRequest
+	2,  // 71: meurpg.play.v1.ContestService.GetContestState:output_type -> meurpg.play.v1.GetContestStateResponse
+	5,  // 72: meurpg.play.v1.ContestService.StartContest:output_type -> meurpg.play.v1.StartContestResponse
+	7,  // 73: meurpg.play.v1.ContestService.RespondContest:output_type -> meurpg.play.v1.RespondContestResponse
+	9,  // 74: meurpg.play.v1.ContestService.ResolveShove:output_type -> meurpg.play.v1.ResolveShoveResponse
+	11, // 75: meurpg.play.v1.ContestService.CloseContest:output_type -> meurpg.play.v1.CloseContestResponse
+	13, // 76: meurpg.play.v1.ContestService.ReleaseGrapple:output_type -> meurpg.play.v1.ReleaseGrappleResponse
+	15, // 77: meurpg.play.v1.ContestService.Hide:output_type -> meurpg.play.v1.HideResponse
+	17, // 78: meurpg.play.v1.ContestService.ResolveHide:output_type -> meurpg.play.v1.ResolveHideResponse
+	19, // 79: meurpg.play.v1.ContestService.RevealHider:output_type -> meurpg.play.v1.RevealHiderResponse
+	21, // 80: meurpg.play.v1.ContestService.Help:output_type -> meurpg.play.v1.HelpResponse
+	23, // 81: meurpg.play.v1.ContestService.ClearHelp:output_type -> meurpg.play.v1.ClearHelpResponse
+	25, // 82: meurpg.play.v1.ContestService.SetSurprised:output_type -> meurpg.play.v1.SetSurprisedResponse
+	27, // 83: meurpg.play.v1.ContestService.GetSurpriseSuggestion:output_type -> meurpg.play.v1.GetSurpriseSuggestionResponse
+	29, // 84: meurpg.play.v1.ContestService.GetGroupCheck:output_type -> meurpg.play.v1.GetGroupCheckResponse
+	31, // 85: meurpg.play.v1.ContestService.RequestGroupCheck:output_type -> meurpg.play.v1.RequestGroupCheckResponse
+	33, // 86: meurpg.play.v1.ContestService.RollGroupCheck:output_type -> meurpg.play.v1.RollGroupCheckResponse
+	35, // 87: meurpg.play.v1.ContestService.RollForPlayer:output_type -> meurpg.play.v1.RollForPlayerResponse
+	37, // 88: meurpg.play.v1.ContestService.CloseGroupCheck:output_type -> meurpg.play.v1.CloseGroupCheckResponse
+	71, // [71:89] is the sub-list for method output_type
+	53, // [53:71] is the sub-list for method input_type
+	53, // [53:53] is the sub-list for extension type_name
+	53, // [53:53] is the sub-list for extension extendee
+	0,  // [0:53] is the sub-list for field type_name
 }
 
 func init() { file_meurpg_play_v1_contests_proto_init() }
@@ -3085,6 +3125,7 @@ func file_meurpg_play_v1_contests_proto_init() {
 	}
 	file_meurpg_play_v1_combat_proto_init()
 	file_meurpg_play_v1_contest_types_proto_init()
+	file_meurpg_play_v1_rule_warning_proto_init()
 	file_meurpg_play_v1_contests_proto_msgTypes[3].OneofWrappers = []any{
 		(*CheckRollInput_RollInApp)(nil),
 		(*CheckRollInput_D20Faces)(nil),

@@ -30,7 +30,7 @@ func TestUndoKindAttackRolled(t *testing.T) {
 	})
 	w.run(t, "a miss", nil, func() { a.mustAttack(t, a.caio, e, "Toren", battleaxe, "Goblin", d20(2)) })
 	w.run(t, "an opportunity attack", nil, func() {
-		if _, err := a.attackAs(t, a.master, e, "Brisa", maceKey, "Goblin", d20(15), true); err != nil {
+		if _, err := a.attackAs(t, a.master, e, "Brisa", maceKey, "Goblin", confirmingAttack(d20(15), []playv1.MasterRule{ruleReach}), true); err != nil {
 			t.Fatalf("RollAttack(as_reaction) error = %v", err)
 		}
 	})

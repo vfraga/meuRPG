@@ -11,6 +11,8 @@ import {
   beginAttackCombatRPC,
   combatRPC,
   getEncounterRPC,
+  waitTurnLeaves,
+  passTurnsTo,
   passTurnsToAndWait,
   pensantusCasting,
   tableForCombat,
@@ -330,6 +332,10 @@ async function scanActionScreens(browser: Browser, colorScheme: 'light' | 'dark'
 
     // The master: the captain's card, the roll with the armor class, the damage and the questions.
     await p.getByRole('button', { name: 'Encerrar turno' }).click();
+    // The Capitão steps beside Pensantus, within the reach of its scimitar; only now, so that no foe stood beside her for her shot.
+    await waitTurnLeaves(m, campaignId, 'Pensantus');
+    const shot = await getEncounterRPC(m, campaignId);
+    await combatRPC(m, 'MoveCombatant', { campaignId, encounterId: shot.id, combatantId: shot.combatants.find((c) => c.label === 'Capitão Goblin')!.id, col: 6, row: 7, forced: true });
     await openSessionPage(m, campaignId);
     await expect(m.getByRole('heading', { name: /Ações do Capitão Goblin|Vez do Capitão Goblin/ })).toBeVisible();
     await expectScreenPasses(m, `Cartão do mestre, antes de rolar ${where}`);
@@ -2387,7 +2393,8 @@ async function scanInstantDeath(browser: Browser, colorScheme: 'light' | 'dark',
     await p.goto('/');
     const table = await tableForCombat(m, p, `Acessibilidade morte instantânea ${Date.now()}`, true, true, { build: frail, sheet: {} });
     campaignId = table.campaignId;
-    await beginAttackCombatRPC(m, table, { 'Capitão Goblin': 20, Pensantus: 10, 'Goblin 1': 5, 'Goblin 2': 4 });
+    // The Capitão starts beside Pensantus (who stands on 5, 7), within the reach of its scimitar.
+    await beginAttackCombatRPC(m, table, { 'Capitão Goblin': 20, Pensantus: 10, 'Goblin 1': 5, 'Goblin 2': 4 }, { 'Capitão Goblin': [6, 7], 'Goblin 1': [9, 9], 'Goblin 2': [14, 10] });
     await openSessionPage(m, campaignId);
     await m.getByRole('button', { name: 'Digitar o resultado' }).click();
     await m.getByLabel(/Role 1d20/).fill('18');
@@ -2489,4 +2496,67 @@ test('o teste contra a morte com dois d20 passa no axe e nas conferências de la
 test('o teste contra a morte com dois d20 passa no axe e nas conferências de layout no tema escuro, no celular', { tag: ['@a11y', '@MR-014', '@RN-03'] }, async ({ browser }) => {
   test.setTimeout(240_000);
   await scanDeathSavePairScreens(browser, 'dark', 390);
+});
+
+/** The log's line of a call that went past a rule (mw-06, MR-014): the master's two readings (an NPC's call, a character's) and the
+ * owner's. The calls are made through the API with the rules confirmed; the server keeps only the ones really broken. */
+async function scanRulesPassedLog(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  const viewport = sizeOf(width);
+  const master = await browser.newContext({ storageState: authStatePath('Mestre Teste'), colorScheme, viewport });
+  const player = await browser.newContext({ storageState: authStatePath('Jogador Teste'), colorScheme, viewport });
+  const m = await master.newPage();
+  const p = await player.newPage();
+  const where = `(${colorScheme}, ${width}px)`;
+  let campaignId = '';
+  try {
+    await m.goto('/');
+    await p.goto('/');
+    const table = await tableForCombat(m, p, `Acessibilidade regra no registro ${Date.now()}`, true, true);
+    campaignId = table.campaignId;
+    const enc = await beginAttackCombatRPC(m, table, { 'Goblin 1': 20, Pensantus: 15, 'Capitão Goblin': 5, 'Goblin 2': 4 });
+    const idOf = (label: string) => enc.combatants.find((c) => c.label === label)!.id;
+    const confirmedRules = ['MASTER_RULE_REACH', 'MASTER_RULE_ACTION_USED', 'MASTER_RULE_ATTACKS_USED'];
+    for (let i = 0; i < 2; i++) {
+      await combatRPC(m, 'RollAttack', {
+        campaignId,
+        encounterId: enc.id,
+        attackerId: idOf('Goblin 1'),
+        attackKey: 'basic:0',
+        targetId: idOf('Pensantus'),
+        d20Face: 2,
+        confirmedRules,
+      });
+    }
+    await passTurnsTo(m, campaignId, 'Pensantus');
+    for (const actionKey of ['standard:dodge', 'standard:dash']) {
+      await combatRPC(m, 'TakeAction', { campaignId, encounterId: enc.id, combatantId: idOf('Pensantus'), actionKey, confirmedRules });
+    }
+
+    await openSessionPage(m, campaignId);
+    await openCombatPanel(m, 'Registro');
+    await expect(m.getByText('Só você vê').first()).toBeVisible();
+    await expect(m.getByText('Você e o dono de Pensantus veem')).toBeVisible();
+    await expectScreenPasses(m, `Registro do combate, o mestre seguiu mesmo assim, visto pelo mestre ${where}`);
+
+    await openSessionPage(p, campaignId);
+    await openCombatLog(p);
+    await expect(p.getByText('Só você e o mestre veem')).toBeVisible();
+    await expectScreenPasses(p, `Registro do combate, o mestre seguiu mesmo assim, visto pelo dono ${where}`);
+  } finally {
+    if (campaignId) {
+      await endOpenSessionRPC(m, campaignId);
+    }
+    await master.close();
+    await player.close();
+  }
+}
+
+test('o registro de uma chamada que passou de uma regra passa no axe e nas conferências de layout no tema claro, no desktop', { tag: ['@a11y', '@MR-014'] }, async ({ browser }) => {
+  test.setTimeout(240_000);
+  await scanRulesPassedLog(browser, 'light', 1280);
+});
+
+test('o registro de uma chamada que passou de uma regra passa no axe e nas conferências de layout no tema escuro, no celular', { tag: ['@a11y', '@MR-014'] }, async ({ browser }) => {
+  test.setTimeout(240_000);
+  await scanRulesPassedLog(browser, 'dark', 390);
 });

@@ -366,6 +366,7 @@ func reachable(edges map[string]map[string]string, from string) map[string]bool 
 // with the other play subpackages it may import. A subpackage that is not here, and is not one of
 // playSeamPackages, fails the test, so a new one is added on purpose with its place in the order.
 var playSubpackages = map[string][]string{
+	"contestopts": {},                  // the grapple, shove, Hide and Help of a combatant's turn options
 	"against":     {},                  // what a saving throw is against, from its source: a spell, an effect that lasts or a trap
 	"advantage":   {},                  // the modes, the source kinds of the API and the sentence of each source
 	"consumable":  {},                  // the dice, the healing, the resistance and the payload of the use of a consumable
@@ -385,6 +386,14 @@ var playSubpackages = map[string][]string{
 	"wall":        {},                  // a wall (Wall of Fire) over plain values: the line or ring a caster lays, its geometry and the reading of a request's or a row's wall
 	"heldmsg":     {},                  // the messages of a held action: what its kept request says, the response of its answer
 	"vitalsdiff":  {},                  // what a change of a character's vitals asks and ends, and the payload of a correction's event
+	"tvline":      {},                  // the sentence of a combat log entry on the table screen
+	"reach":       {},                  // how far a spell or an attack reaches, in a combat and out of one, the words that say a target is not in reach and the marking of the Distant Spell range
+	"sight":       {},                  // whether a creature sees another now, over its senses, its conditions and the subject's, and the map's answer
+	"statblock":   {"reach"},           // the actions of a stat block over plain values: the one a sheet attack was made from, its texts and who it lists
+	"settling":    {},                  // what a change made outside a combat's write read before its transaction, against what the transaction found
+	"zonedef":     {"wall"},            // the catalog of the spell zones: what each does and the form a zone row stores
+	"spellreason": {},                  // the sentence of a disabled spell of a turn's options, with the spell's name
+	"rulewarn":    {},                  // the master's warning over plain values: the rules a call breaks, the ones confirmed and what the event keeps
 	"floors":      {},                  // the lowest number a die counts as: Reliable Talent and the table's minimum on a d20 and on the damage dice
 	"lucky":       {},                  // the die the halfling's Lucky rolls again, over plain values
 	"traprolls":   {"floors", "lucky"}, // what a fired trap rolls against the creatures it caught, over plain values
@@ -392,11 +401,6 @@ var playSubpackages = map[string][]string{
 	"favorwords":  {},                  // the words of the combat log's lines about the Inspiration, for each reader
 	"nudge":       {},                  // when each character was last nudged by the master, and the cooldown
 	"rollbonus":   {"damagesteps"},     // the fixed bonuses effects add to a roll: their sum and the sources that show them
-	"tvline":      {},                  // the sentence of a combat log entry on the table screen
-	"reach":       {},                  // how far a spell or an attack reaches, in a combat and out of one, the words that say a target is not in reach and the marking of the Distant Spell range
-	"sight":       {},                  // whether a creature sees another now, over its senses, its conditions and the subject's, and the map's answer
-	"statblock":   {},                  // the stat block action an attack of an NPC's basic sheet was made from, by its cut name and its numbers
-	"settling":    {},                  // what a change made outside a combat's write read before its transaction, against what the transaction found
 }
 
 // playSeamPackages are the subpackages of play that are not moved logic: the seam to other modules, the live hub, the

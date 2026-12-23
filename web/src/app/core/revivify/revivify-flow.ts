@@ -1,6 +1,8 @@
 import {
   type RevivifyRequest,
   type RevivifyTarget,
+  type RevivifyUnavailable,
+  RevivifyUnavailableReason,
   RevivifyRequestStatus,
 } from '../../../gen/meurpg/play/v1/revivify_pb';
 import {
@@ -66,6 +68,39 @@ export interface TargetRow {
   readonly tag: string;
   /** Outside a combat: the line that says the master confirms the time. */
   readonly waitsMaster: boolean;
+  /** The rule a row of the master's breaks: written with the gavel. */
+  readonly warn?: string;
+}
+
+export const TOO_FAR_TEXT = 'Longe demais: alcance de 1,5 m';
+
+/** "morreu na rodada 3, há 5 rodadas". */
+function deathWords(t: {
+  readonly deathRound?: number;
+  readonly roundsSinceDeath?: number;
+}): string {
+  if (t.deathRound === undefined) {
+    return 'morreu há pouco';
+  }
+  const ago = t.roundsSinceDeath === undefined ? '' : `, ${roundsAgo(t.roundsSinceDeath)}`;
+  return `morreu na rodada ${t.deathRound}${ago}`;
+}
+
+/**
+ * The master's rows past the reach. The server gives `TOO_FAR` only when no other reason holds (it is the last one it
+ * looks at), and only the master's answer has `unavailable`.
+ */
+export function farRows(unavailable: readonly RevivifyUnavailable[]): TargetRow[] {
+  return unavailable
+    .filter((u) => u.reason === RevivifyUnavailableReason.TOO_FAR)
+    .map((u) => ({
+      id: u.targetId,
+      name: u.name,
+      detail: deathWords(u),
+      tag: '',
+      waitsMaster: false,
+      warn: TOO_FAR_TEXT,
+    }));
 }
 
 /** "há 1 rodada", "há 5 rodadas"; "nesta rodada" when it just happened. */
@@ -77,16 +112,7 @@ export function roundsAgo(n: number): string {
 export function targetRows(targets: readonly RevivifyTarget[]): TargetRow[] {
   return targets.map((t) => {
     const waitsMaster = t.needsMasterConfirmation;
-    const detail = waitsMaster
-      ? joinDots(['Ao lado', 'morreu fora de combate'])
-      : joinDots([
-          'Ao lado',
-          t.deathRound === undefined
-            ? 'morreu há pouco'
-            : `morreu na rodada ${t.deathRound}${
-                t.roundsSinceDeath === undefined ? '' : `, ${roundsAgo(t.roundsSinceDeath)}`
-              }`,
-        ]);
+    const detail = joinDots(['Ao lado', waitsMaster ? 'morreu fora de combate' : deathWords(t)]);
     return {
       id: t.targetId,
       name: t.name,

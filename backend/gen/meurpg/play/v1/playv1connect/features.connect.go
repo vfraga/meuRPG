@@ -46,7 +46,8 @@ type FeatureServiceClient interface {
 	// UseFeature uses a feature of the combatant: a `grant_action` of a table feature that declares `use`
 	// (rules.v1.ActionOption.via_use_feature is true). The combatant must be on turn, except for a feature that spends
 	// the reaction, which may be used on any turn. Its player may use their own character's features, and the master any
-	// combatant's (the master may act again with the economy used).
+	// combatant's (with the economy used, the master is warned:
+	// MasterRuleWarning).
 	//
 	// It checks, in the transaction of the use and in this order: that the combatant is the caller's to act for, that the
 	// feature is the combatant's and declares a use, the combat and the turn (and that nothing holds the turn: a
@@ -105,7 +106,8 @@ type FeatureServiceHandler interface {
 	// UseFeature uses a feature of the combatant: a `grant_action` of a table feature that declares `use`
 	// (rules.v1.ActionOption.via_use_feature is true). The combatant must be on turn, except for a feature that spends
 	// the reaction, which may be used on any turn. Its player may use their own character's features, and the master any
-	// combatant's (the master may act again with the economy used).
+	// combatant's (with the economy used, the master is warned:
+	// MasterRuleWarning).
 	//
 	// It checks, in the transaction of the use and in this order: that the combatant is the caller's to act for, that the
 	// feature is the combatant's and declares a use, the combat and the turn (and that nothing holds the turn: a

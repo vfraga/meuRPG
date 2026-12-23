@@ -15,6 +15,7 @@ import "meurpg/characters/v1/characters.proto";
 import "meurpg/play/v1/combat_rolls.proto";
 import "meurpg/play/v1/contest_types.proto";
 import "meurpg/play/v1/lasting_effects.proto";
+import "meurpg/play/v1/rule_warning.proto";
 import "meurpg/rules/v1/rules.proto";
 
 // CombatService runs a combat (an "encounter") inside the campaign's open
@@ -560,6 +561,8 @@ service CombatService {
   //     defeated, hidden or took the Disengage action, or the same offer already
   //     waits (NO_OPPORTUNITY), also when a move made it; the reactor is a creature
   //     that may not attack (CREATURE_CANNOT_ATTACK).
+  // For an NPC reactor with its reaction spent the master is warned instead (MasterRuleWarning): confirmed, the offer
+  // waits for its attack, which keeps the rule without asking again.
   rpc OfferOpportunity(OfferOpportunityRequest) returns (OfferOpportunityResponse);
 
   // WithdrawOpportunity is the master's "Retirar a oferta": he takes back an
@@ -833,8 +836,12 @@ service CombatService {
   // way round. With Extra Attack the first weapon attack spends
   // it and the next ones of the same Attack action (2 at level 5) are allowed
   // while options.economy.attacks_left is above 0 (ATTACKS_USED after; a
-  // single-attack combatant gets ACTION_USED). An NPC's multiattack is the
-  // master's, who may attack again. With as_reaction the attack is an
+  // single-attack combatant gets ACTION_USED). The master's call past the action,
+  // the attacks, the bonus action or the reaction is warned (MasterRuleWarning)
+  // and goes with the rule in confirmed_rules. A line of a stat block is never a
+  // bonus action attack. A step of an NPC's Multiattack that is no attack
+  // (UseCreatureAction) may take the action first: the routine's attacks are all
+  // still to make. With as_reaction the attack is an
   // opportunity attack: a melee attack off turn that spends the reaction
   // instead of the action. Without an opportunity_offer_id the server does not
   // check the trigger: any target within reach, an ally included, is accepted,
@@ -858,8 +865,12 @@ service CombatService {
   //
   // A player must be in reach: the target at most the attack's range (a
   // melee attack: its reach, 5 ft unless the weapon says more) from them.
-  // Disadvantage at long range or next to an enemy is not applied yet. The
-  // master is never held to the reach.
+  // A ranged attack beyond its normal range (past the long range too, for a shot the
+  // master confirmed) or next to a hostile creature rolls with disadvantage. On a map
+  // the master past the attack's range is warned and may go ahead (`REACH` in
+  // `MasterRuleWarning`, `SPELL_RANGE` for a spell's line); a creature with no
+  // square is refused to a player only. An answer to an opportunity attack
+  // offer asks no distance.
   //
   // Every stream gets `encounter_changed`; the master's, and a player's when
   // no hidden combatant is involved, `combat_log_changed`.
@@ -877,11 +888,9 @@ service CombatService {
   //     as_reaction is set for an attack that is not melee or on the
   //     attacker's own turn.
   //   - `failed_precondition` (EncounterBlocked): NOT_ACTIVE, NOT_YOUR_TURN
-  //     (the attacker is not on turn; not for as_reaction), ACTION_USED or
-  //     ATTACKS_USED (a player), ATTACKS_USED (the master's NPC made as many
-  //     attacks as its creature's Multiattack has; other NPCs are not held to a
-  //     count), REACTION_USED (as_reaction, a player),
-  //     COMBATANT_DOWN,
+  //     (the attacker is not on turn; not for as_reaction), ACTION_USED,
+  //     BONUS_ACTION_USED, ATTACKS_USED or REACTION_USED (as_reaction), these four
+  //     for a player, COMBATANT_DOWN,
   //     TARGET_DEFEATED, NOT_PLACED (a player without a square, or a target
   //     without one), TARGET_OUT_OF_REACH (with missing_ft) and WRONG_DICE_MODE.
   //     With opportunity_offer_id, also REACTION_PENDING while another attack
@@ -998,8 +1007,8 @@ service CombatService {
   // spends the action and no points: the master keeps the pool.
   //
   // The combatant must be on turn. Its player may act for their own
-  // character, and the master for any (the master may act again with the
-  // action used).
+  // character, and the master for any (with the action, the bonus action or the
+  // reaction used, the master is warned: MasterRuleWarning).
   //
   // Errors:
   //   - `not_found`: the combat or the combatant is not in this campaign's
@@ -1104,8 +1113,10 @@ service CombatService {
   //
   // targets are who it touches, as the caller sees them, in range (the spell's
   // range from the caster, a king's move at 5 ft a square; Self is the caster
-  // alone, Touch is 5 ft; the master is never held to the range, and the caster
-  // may target itself). A spell that targets one creature takes one; one with
+  // alone, Touch is 5 ft; on a map the master's target, point of origin, teleport
+  // destination or Revivify touch beyond it is warned, `SPELL_RANGE` in
+  // `MasterRuleWarning`; the caster may target itself). A spell
+  // that targets one creature takes one; one with
   // "an additional creature" per slot level takes one more for each level above
   // the spell's; an area spell takes any number, even none. A spell with no
   // target but the caster (Self) takes none. A cast takes at most 10 targets, the
@@ -1210,7 +1221,7 @@ service CombatService {
   // connected to the origin instead. A point the caster does not see because a wall
   // is in the way comes into being on the near side of the wall (SRD, "Targets"):
   // `origin` of the answer is the effective one (the master is not held to this,
-  // and nor to the range).
+  // and the preview does not hold the master to the range: the cast warns).
   //
   // The cover of each target is measured from the point of origin, not from the
   // caster, and counts only when the spell's saving throw is a Dexterity one
@@ -1315,7 +1326,8 @@ service CombatService {
   //   - `invalid_argument`: the slot does not fit Escudo (below the 1st level, or
   //     not one of the character's).
   //   - `failed_precondition` (EncounterBlocked): ENCOUNTER_ENDED,
-  //     NOT_AWAITING_REACTION, NO_SLOT (with min_level) and REACTION_USED.
+  //     NOT_AWAITING_REACTION, NO_SLOT (with min_level) and REACTION_USED (a player;
+  //     the master is warned instead, MasterRuleWarning).
   rpc UseReaction(UseReactionRequest) returns (UseReactionResponse);
 
   // DeclineReaction lets the hit go ("Não usar"): the pending damage goes on to
@@ -1495,6 +1507,8 @@ service CombatService {
   //     NOT_YOUR_TURN_TO_ANSWER (out of order, or already answered or closed),
   //     NO_SLOT (with min_level), REACTION_USED, REACTION_NEEDS_ROLL,
   //     WRONG_DICE_MODE.
+  // REACTION_USED is a player's: the master is warned instead (MasterRuleWarning). A READIED window alone refuses
+  // both, unless the master confirmed the spent reaction when they fired it.
   rpc AnswerReaction(AnswerReactionRequest) returns (AnswerReactionResponse);
 
   // MarkReactionRolling says the reactor's player is using an optional reaction and
@@ -1720,18 +1734,30 @@ service CombatService {
   // spell's save, opens the damage the save governs as pending damage (half for a target that saves
   // when the action says so; roll them with RollDamage) and gives the condition to a target that
   // fails. An action with no roll spends the action and writes the line, nothing else. The action
-  // is spent, as a spell's is. The master alone: the stat block's numbers never reach a player,
+  // is spent, as a spell's is. An action the NPC's Multiattack names as a step (a Frightful
+  // Presence) is part of that one action: it goes before, between or after the routine's attacks,
+  // as many times a turn as the step's count, once when the step has no number. With the action
+  // spent and no such step left, the call is refused with `MasterRuleWarning` (ACTION_USED) until
+  // `confirmed_rules` names it. The master alone: the stat block's numbers never reach a player,
   // who reads the save they made and the damage they take (RN-20).
   //
   // On a map, an action with an area (a cone, a line, a sphere) is placed with `origin` or
   // `direction` as CastSpell places a spell, and the server takes who is inside; without a map the
   // master names the `target_ids`. An action with no area takes the `target_ids` it lists.
   //
+  // On a map, a target farther from the creature than the distance the action's text gives ("one creature it can see
+  // within 60 ft.") is warned (`MasterRuleWarning`, ACTION_RANGE, with `missing_ft` and the target) until
+  // `confirmed_rules` names it; nothing is written by the warned call. A creature with no square, a combat without a map
+  // and a text with no distance are the master's to judge. GetTurnOptions lists who is within it
+  // (`creature_action_targets`).
+  //
   // Errors:
   //   - `not_found`, `permission_denied`: as TakeAction. A player gets `permission_denied`.
   //   - `invalid_argument`: no action key, a target repeated or too many, or an area chosen for an
   //     action that has none (or none for one that needs it).
-  //   - `failed_precondition` (EncounterBlocked): NOT_YOUR_TURN, ACTION_USED, INCAPACITATED,
+  //   - `failed_precondition` (MasterRuleWarning): ACTION_USED and ACTION_RANGE, as above.
+  //   - `failed_precondition` (EncounterBlocked): NOT_YOUR_TURN, INCAPACITATED,
+  //     CREATURE_ACTION_RECHARGING, CREATURE_ACTION_NO_USES_LEFT,
   //     TARGET_DEFEATED, and CREATURE_ACTION_UNAVAILABLE (the combatant is no NPC, its stat block
   //     has no such action, or the action is an attack roll or a Multiattack: those are made with
   //     TakeAction).
@@ -1834,7 +1860,7 @@ enum CombatantSide {
 // CoverDegree is how much a combatant is covered against an attack (SRD 5.1,
 // D4): half gives +2 to armor class and Dexterity saves, three-quarters +5, and
 // a target with total cover cannot be targeted by an attack or a single-target
-// spell. UNSPECIFIED is "not worked out" (for example a combatant with no
+// spell (the master is warned and may go ahead). UNSPECIFIED is "not worked out" (for example a combatant with no
 // square): read it as NONE.
 enum CoverDegree {
   COVER_DEGREE_UNSPECIFIED = 0;
@@ -2023,7 +2049,8 @@ enum EncounterBlockedReason {
   // creature two sizes apart can be passed).
   ENCOUNTER_BLOCKED_REASON_ENEMY_IN_THE_WAY = 36;
   // RollAttack, CastSpell: the target has total cover against the attacker, from
-  // a wall on the line or the master's mark, so it cannot be targeted.
+  // a wall on the line or the master's mark, so it cannot be targeted. A player's
+  // call only: the master's is warned instead (TOTAL_COVER in MasterRuleWarning).
   ENCOUNTER_BLOCKED_REASON_TARGET_COVER_TOTAL = 37;
   // CastSpell, CastSummon: the spell takes longer than the place it is cast
   // allows ("Leva 1 hora: conjure fora do combate"). In a combat only a spell
@@ -2053,7 +2080,7 @@ enum EncounterBlockedReason {
   // an answered offer made still has its damage to roll, apply or discard
   // ("Esperando a reação do mestre"). The master never gets it. The screen reads
   // Encounter.opportunity_offers to say who it waits for. (RollAttack with
-  // `opportunity_offer_id` refuses a used reaction with REACTION_USED, and a
+  // `opportunity_offer_id` refuses a player's used reaction with REACTION_USED, and a
   // defeated or down reactor with the usual reasons.)
   ENCOUNTER_BLOCKED_REASON_OPPORTUNITY_PENDING = 46;
   // MoveCombatant, RollAttack, TakeAction, CastSpell, EndTurn: the turn waits for
@@ -2121,8 +2148,8 @@ enum EncounterBlockedReason {
   ENCOUNTER_BLOCKED_REASON_ALREADY_USED_THIS_TURN = 65;
   // CastSpell: the caster cast a spell with a bonus action this turn, or this
   // spell is cast with a bonus action and another spell was cast: the turn allows
-  // nothing more than a cantrip with a casting time of 1 action. The master may
-  // cast it anyway (they correct the economy).
+  // nothing more than a cantrip with a casting time of 1 action. The master is
+  // warned instead (MasterRuleWarning) and casts with the rule confirmed.
   ENCOUNTER_BLOCKED_REASON_BONUS_ACTION_SPELL_LIMIT = 66;
   // TakeAction (Flurry of Blows): it comes right after the Attack action, taken
   // with a weapon or an unarmed strike, and that action has not been taken yet
@@ -2728,7 +2755,7 @@ message UseHitRiderResponse {
 message UseCreatureActionRequest {
   string campaign_id = 1;
   string encounter_id = 2;
-  // The NPC that acts (a UUID): its turn, with its action not spent.
+  // The NPC that acts (a UUID), on its turn.
   string combatant_id = 3;
   // The action's key in the stat block, "monster:hell-hound#fire-breath" (the key of its
   // CreatureAction/CreatureSave).
@@ -2743,6 +2770,11 @@ message UseCreatureActionRequest {
     SpellDirection direction = 7;
   }
   string idempotency_key = 8;
+
+  // The rules of `MasterRuleWarning` that the master goes past: the call refused with that warning, sent again with them.
+  // It covers only the rules it names: a call that breaks another is refused with the warning again.
+  // The master's alone: a player's call that carries it is `permission_denied`.
+  repeated MasterRule confirmed_rules = 9;
 }
 
 // CreatureActionTarget is what an action did to one creature it affected.
@@ -3824,6 +3856,11 @@ message OfferOpportunityRequest {
   // The combatant whose reach it left, who may attack (a UUID): the one the
   // master chose ("Saiu do alcance de: Toren").
   string reactor_id = 5;
+
+  // The rules of `MasterRuleWarning` that the master goes past: the call refused with that warning, sent again with them.
+  // It covers only the rules it names: a call that breaks another is refused with the warning again.
+  // The master's alone: a player's call that carries it is `permission_denied`.
+  repeated MasterRule confirmed_rules = 6;
 }
 
 // OfferOpportunityResponse returns the combat with the offer in it
@@ -4571,6 +4608,12 @@ message GetTurnOptionsResponse {
   // player cannot see is never listed (RN-10); the master gets all. No entry can be picked: the action carries
   // DISABLED_REASON_CODE_NO_VALID_TARGET.
   repeated ResourceTargets feature_targets = 103;
+
+  // For each action of the combatant's stat block that picks its targets, whose text gives a distance and that is neither
+  // recharging nor out of uses, who it can pick, with the distance, the cover and `too_far` as in `attack_targets`.
+  // `untargetable` is never set: total cover stops an attack and a spell, not such an action.
+  // The master's alone: empty for a player.
+  repeated CreatureActionTargets creature_action_targets = 104;
 }
 
 // ManeuverDieOption is a weapon-attack table die the combatant can add to an attack roll.
@@ -4644,7 +4687,8 @@ message SpellTargets {
   int32 area_size_ft = 9;
   int32 area_width_ft = 10;
   // How far the point of origin may be from the caster, in feet, for POINT; 0 for
-  // the others. The master is not held to it.
+  // the others. The preview does not refuse the master past it; the cast warns
+  // (MasterRule SPELL_RANGE).
   int32 range_ft = 11;
   // A teleport spell (Passo Nebuloso) on a map with a grid: how far it takes the
   // caster, in feet. The screen asks the player for the square (CastSpellRequest.
@@ -4683,6 +4727,14 @@ message AttackTargets {
   repeated TargetInReach targets = 2;
 }
 
+// CreatureActionTargets lists who one action of a stat block can pick.
+message CreatureActionTargets {
+  // The action's key in the stat block, as in UseCreatureActionRequest.action_key.
+  string action_key = 1;
+  // The combatants it can pick, each with its distance from the creature; one beyond the distance is `too_far`.
+  repeated TargetInReach targets = 2;
+}
+
 // TargetInReach is a possible target of an attack.
 message TargetInReach {
   string combatant_id = 1;
@@ -4694,8 +4746,9 @@ message TargetInReach {
   // has no square on the grid, and always unset in THEATRE mode.
   optional int32 distance_ft = 4;
   // True when the attack cannot reach it: the distance is beyond its range,
-  // or unknown for a player (RollAttack refuses it). Never true for the
-  // master when the distance is unknown: the master is not held to the reach.
+  // or unknown for a player. RollAttack refuses a player and warns the master
+  // past the range. Never true for the
+  // master when the distance is unknown: the master is not held to a square.
   // Always false in THEATRE mode, where the server never measures the reach: the
   // master judges, and the list holds every target the rules allow.
   bool too_far = 5;
@@ -4709,15 +4762,17 @@ message TargetInReach {
   // The cover it has against this attacker (D4): the larger of what the map
   // gives along the line (a painted cover square, a creature in between, a wall)
   // and the master's mark. TOTAL means it cannot be targeted (RollAttack and
-  // CastSpell refuse a player with TARGET_COVER_TOTAL); for an area spell it is
+  // CastSpell refuse a player with TARGET_COVER_TOTAL and warn the master); for an area spell it is
   // only a note. Never an armor class: a player never gets one (RN-20).
   CoverDegree cover = 6;
   // Where `cover` comes from. Unset when there is none.
   CoverSource cover_source = 7;
-  // True when this caller cannot target it: total cover against the attacker
-  // (an attack, or a single-target spell). The app offers it as no target, with
-  // the reason, and does no cover math of its own. Never true for the master,
-  // who has the last word, and never for an area spell.
+  // True when the rules let nobody target it: total cover against the attacker
+  // (an attack, or a single-target spell), as this caller reads the cover. The app
+  // does no cover math of its own: it offers it to a player as no target, with
+  // the reason; for an attack or spell target, the master may still pick it and
+  // is asked to confirm (TOTAL_COVER), except a `not_seen` one. Never true for
+  // an area spell.
   bool untargetable = 8;
   // The mode the attack rolls with against this target, worked out by the server
   // (SRD 5.1, "Advantage and Disadvantage"), and the circumstances behind it as the
@@ -4755,9 +4810,9 @@ message RollAttackRequest {
     int32 d20_face = 8;
   }
   // True: an opportunity attack. A melee attack off the attacker's turn that
-  // spends its reaction instead of its action (a player: the reaction must be
-  // unused; the master may for anyone). Other reaction spells stay the
-  // table's.
+  // spends its reaction instead of its action. The reaction must be unused: the
+  // master goes past a spent one by naming the rule in `confirmed_rules`. Other
+  // reaction spells stay the table's.
   bool as_reaction = 9;
   // Answers an opportunity offer (Encounter.opportunity_offers) with this attack:
   // the attacker must be the offer's reactor and the target its mover. It
@@ -4767,7 +4822,8 @@ message RollAttackRequest {
   // reactor and mover, or an attack that is not melee; an offer that is gone
   // (the move was undone, the turn passed, nobody can answer it any more) or
   // answered is `aborted`; the wrong player `permission_denied`; a used reaction
-  // is `failed_precondition` (REACTION_USED). The cover is measured with the
+  // is `failed_precondition` (REACTION_USED) for a player, and warns the master (MasterRuleWarning) unless the offer
+  // was confirmed for it. The cover is measured with the
   // mover on the square it left the reach at, not where it stands now.
   string opportunity_offer_id = 10;
   // Deflect Missiles' throw back: the reaction window (kind DEFLECT_MISSILES, at its
@@ -4835,6 +4891,11 @@ message RollAttackRequest {
   // It is refused with NOT_THE_HOLDER, HAS_NONE, ADDS_NOTHING, NOTHING_TO_ROLL, or AFTER_THE_ROLL (a retry that adds the spend after the d20 was rolled).
   // A refusal spends nothing: the Inspiration is spent only when the roll is made, in the same transaction as its write.
   bool spend_favor = 106;
+
+  // The rules of `MasterRuleWarning` that the master goes past: the call refused with that warning, sent again with them.
+  // It covers only the rules it names: a call that breaks another is refused with the warning again.
+  // The master's alone: a player's call that carries it is `permission_denied`.
+  repeated MasterRule confirmed_rules = 107;
 }
 
 // PowerAttackPin is the numbers of a power attack trade when its roll was held.
@@ -5311,6 +5372,11 @@ message TakeActionRequest {
   // STATE_ALREADY_ON), and so is ending one that is not (STATE_NOT_ON); nothing is spent.
   // Ignored by an action that is not a state's.
   bool end_state = 105;
+
+  // The rules of `MasterRuleWarning` that the master goes past: the call refused with that warning, sent again with them.
+  // It covers only the rules it names: a call that breaks another is refused with the warning again.
+  // The master's alone: a player's call that carries it is `permission_denied`.
+  repeated MasterRule confirmed_rules = 106;
 }
 
 // PreserveLifeHeal is the hit points the cleric gives one creature with Preserve Life.
@@ -5582,7 +5648,8 @@ message CastSpellRequest {
   // token. The server checks it before anything is spent: a
   // square of the grid (otherwise `invalid_argument`), within the spell's reach
   // (30 ft, 6 squares, by the grid's own distance; otherwise `failed_precondition`
-  // with TELEPORT_TOO_FAR), free of any creature and of walls and, for a player,
+  // with TELEPORT_TOO_FAR for a player, and `SPELL_RANGE` in `MasterRuleWarning`
+  // for the master), free of any creature and of walls and, for a player,
   // seen by the caster (otherwise `failed_precondition` with DESTINATION_UNAVAILABLE,
   // which never says whether a creature the player does not see is the reason, RN-10).
   // The master is not held to sight and gets SQUARE_OCCUPIED or WALL_ON_SQUARE. The
@@ -5636,6 +5703,11 @@ message CastSpellRequest {
   // Required for that spell; no pick, another key, or the field on a spell that asks none is invalid_argument, and nothing
   // is spent.
   string condition_key = 44;
+
+  // The rules of `MasterRuleWarning` that the master goes past: the call refused with that warning, sent again with them.
+  // It covers only the rules it names: a call that breaks another is refused with the warning again.
+  // The master's alone: a player's call that carries it is `permission_denied`.
+  repeated MasterRule confirmed_rules = 40;
 }
 
 // RayRoll is the physical d20s of one ray of a spell: one face, or two for advantage or disadvantage under the request's roll_mode.
@@ -6145,6 +6217,11 @@ message UseReactionRequest {
   // The slot Escudo is cast with: one of the prompt's.
   SpellSlot slot = 4;
   string idempotency_key = 5;
+
+  // The rules of `MasterRuleWarning` that the master goes past: the call refused with that warning, sent again with them.
+  // It covers only the rules it names: a call that breaks another is refused with the warning again.
+  // The master's alone: a player's call that carries it is `permission_denied`.
+  repeated MasterRule confirmed_rules = 6;
 }
 
 // ReactionOutcome is what Escudo did to the hit.
@@ -6804,6 +6881,12 @@ message CombatLogEntry {
   // COMBATANT_MOVED: the creature was in the air and landed where it stands, with no distance ("pousou"). Whoever
   // reads that creature's moves gets it; a creature the reader takes for hidden lands with no line at all.
   bool landed = 133;
+
+  // The rules the master went past in the call the line tells of (`confirmed_rules`); empty when none.
+  // Read by the master and by the player who owns the combatant that broke the rule, who is not always the actor of the line.
+  // Every other reader gets the line without it.
+  // Of those readers, a player gets TOTAL_COVER only when they know the cover (see `cover`).
+  repeated MasterRule rules_passed = 134;
 }
 
 // CombatLogMountSave is the line of a rider's save to stay on its mount, or of its fall.
@@ -7966,6 +8049,12 @@ message AnswerReactionRequest {
   // target takes). Copied one to one into the request the release builds, which checks it as it does. `invalid_argument` on a
   // pass, on another kind of window, or on a row that is not a spell.
   repeated RayRoll ray_rolls = 21;
+
+  // The rules of `MasterRuleWarning` that the master goes past: the call refused with that warning, sent again with them.
+  // It covers only the rules it names: a call that breaks another is refused with the warning again.
+  // The master's alone: a player's call that carries it is `permission_denied`.
+  // An answer that releases an attack or a spell passes them to it; one that releases another action takes none.
+  repeated MasterRule confirmed_rules = 23;
 }
 
 // MarkReactionRollingRequest marks a window as being rolled, or, from the master on a READIED window, begins its wait.

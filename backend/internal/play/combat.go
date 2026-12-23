@@ -15,6 +15,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/zonedef"
 )
 
 // The combat (MR-013): CombatService, in the same Service as
@@ -150,7 +151,7 @@ func (s *Service) closeEncounter(ctx context.Context, c *combatTx, cs []playdb.C
 	if err != nil {
 		return err
 	}
-	if slices.ContainsFunc(zs, func(z *zone) bool { return z.def.sight != sightNone }) {
+	if slices.ContainsFunc(zs, func(z *zone) bool { return z.def.Sight != zonedef.SightNone }) {
 		c.zonesMoved = true // the clouds and the darkness go with the combat: the fog is read again
 	}
 	ended := c.now

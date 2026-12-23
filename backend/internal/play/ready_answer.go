@@ -39,7 +39,7 @@ type readiedUse struct {
 }
 
 // readiedUseOf checks that the window is the open READIED window of who, for a readied action of the kind that waits,
-// and that who's reaction is free. A window that is not who's is refused as one that does not exist.
+// and that who's reaction is free, or was confirmed as spent when the window opened. A window that is not who's is refused as one that does not exist.
 func readiedUseOf(ctx context.Context, c *combatTx, windowID string, who playdb.Combatant, kind string) (*readiedUse, error) {
 	w, err := c.q.GetReactionWindowForUpdate(ctx, playdb.GetReactionWindowForUpdateParams{EncounterID: c.enc.ID, ID: windowID})
 	if errors.Is(err, pgx.ErrNoRows) || (err == nil && (reaction.Kind(w.Kind) != reaction.Readied || conv.OrZero(w.ReactorID) != who.ID)) {
@@ -64,9 +64,11 @@ func readiedUseOf(ctx context.Context, c *combatTx, windowID string, who playdb.
 	if usedAs(row) != kind {
 		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("the readied action holds another kind of action"))
 	}
-	if who.ReactionUsed {
+	passed := windowTriggerOf(w).Passed
+	if who.ReactionUsed && !slices.Contains(passed, playv1.MasterRule_MASTER_RULE_REACTION_USED) {
 		return nil, errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_REACTION_USED, "the reaction is used")
 	}
+	c.warn.Inherit(who.ID, passed...)
 	return &readiedUse{w: w, row: row}, nil
 }
 
@@ -293,6 +295,7 @@ func (s *Service) useReadiedAttack(ctx context.Context, m authz.Membership, in a
 	req := &playv1.RollAttackRequest{
 		CampaignId: msg.GetCampaignId(), EncounterId: in.encID, AttackerId: row.CombatantID, AttackKey: conv.OrZero(row.ActionKey),
 		TargetId: target, IdempotencyKey: in.key, CatchWindowId: w.ID, Roll: &playv1.RollAttackRequest_RollInApp{RollInApp: true},
+		ConfirmedRules: msg.GetConfirmedRules(),
 	}
 	if typed, ok := msg.GetRoll().(*playv1.AnswerReactionRequest_Typed); ok {
 		req.Roll = &playv1.RollAttackRequest_D20Face{D20Face: typed.Typed}

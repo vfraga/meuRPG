@@ -808,7 +808,7 @@ func TestRN02_DamageToAPlayerWaitsForTheMaster(t *testing.T) {
 	// rolled, nor rolled twice; "Não aplicar" drops it and the hit points stay.
 	pens := a.vitals(t, a.pens)
 	a.h.roller.queue(15, 6)
-	hit = a.mustAttack(t, a.master, e, "Capitão Goblin", sword, "Pensantus", inAppRoll)
+	hit = a.mustAttack(t, a.master, e, "Capitão Goblin", sword, "Pensantus", confirmingAttack(inAppRoll, []playv1.MasterRule{ruleActionUsed, ruleReach}))
 	id := hit.GetPendingDamage().GetId()
 	_, err = a.settle(t, a.master, e, id, true)
 	wantBlockedBy(t, "applying before rolling", err, blockedNotRolled)
@@ -824,7 +824,7 @@ func TestRN02_DamageToAPlayerWaitsForTheMaster(t *testing.T) {
 	}
 
 	// A third one is left open: the master passes the turn anyway, which drops it.
-	hit = a.mustAttack(t, a.master, e, "Capitão Goblin", sword, "Brisa", inAppRoll)
+	hit = a.mustAttack(t, a.master, e, "Capitão Goblin", sword, "Brisa", confirmingAttack(inAppRoll, []playv1.MasterRule{ruleActionUsed, ruleReach}))
 	left := hit.GetPendingDamage().GetId()
 	if _, err := a.endTurn(t, a.master, e, true); err != nil {
 		t.Fatalf("EndTurn(discard_pending_damage) error = %v", err)
@@ -855,7 +855,7 @@ func TestRN02_DamageToAPlayerWaitsForTheMaster(t *testing.T) {
 	a.mustEndTurn(t, a.ana, e) // Pensantus
 	a.mustEndTurn(t, a.bia, e) // Brisa -> the Capitão, round 2
 	a.h.roller.queue(15, 6)    // 1d6 (6) + 2 = 8, more than the 3 she has
-	hit = a.mustAttack(t, a.master, e, "Capitão Goblin", sword, "Pensantus", inAppRoll)
+	hit = a.mustAttack(t, a.master, e, "Capitão Goblin", sword, "Pensantus", confirmingAttack(inAppRoll, []playv1.MasterRule{ruleReach}))
 	id = hit.GetPendingDamage().GetId()
 	a.mustDamage(t, a.master, e, id, inAppDamage)
 	if _, err := a.settle(t, a.master, e, id, true); err != nil {
@@ -929,7 +929,7 @@ func TestRN20_PlayersNeverReceiveCAOrHiddenLogEntries(t *testing.T) {
 
 	// The Capitão hits Pensantus: 1d20 (16) + 4 = 20; 1d6 (5) + 2 = 7, applied by the master.
 	a.h.roller.queue(16, 5)
-	capHit := a.mustAttack(t, a.master, e, "Capitão Goblin", sword, "Pensantus", inAppRoll)
+	capHit := a.mustAttack(t, a.master, e, "Capitão Goblin", sword, "Pensantus", confirmingAttack(inAppRoll, []playv1.MasterRule{ruleReach}))
 	capID := capHit.GetPendingDamage().GetId()
 	a.mustDamage(t, a.master, e, capID, inAppDamage)
 	if _, err := a.settle(t, a.master, e, capID, true); err != nil {
@@ -1387,10 +1387,10 @@ func TestTimelineRound1And2Log(t *testing.T) {
 	// attackAndApply is one attack by label: the d20 and the damage die are
 	// queued, the damage is applied at once for an NPC, by the master for a
 	// player's character.
-	attackAndApply := func(u *user, attacker, key, target string, d20, die int) {
+	attackAndApply := func(u *user, attacker, key, target string, d20, die int, past ...playv1.MasterRule) {
 		t.Helper()
 		a.h.roller.queue(d20, die)
-		hit := a.mustAttack(t, u, e, attacker, key, target, inAppRoll)
+		hit := a.mustAttack(t, u, e, attacker, key, target, confirmingAttack(inAppRoll, past))
 		if hit.GetPendingDamage() == nil {
 			t.Fatalf("%s's attack on %s = %v, want a hit", attacker, target, hit.GetRoll())
 		}
@@ -1408,7 +1408,7 @@ func TestTimelineRound1And2Log(t *testing.T) {
 		t.Fatalf("TakeAction(hide) error = %v", err)
 	}
 	end(a.bia)
-	attackAndApply(a.master, "Capitão Goblin", sword, "Toren", 15, 3) // 2. Capitão acerta o Toren: 5 de dano
+	attackAndApply(a.master, "Capitão Goblin", sword, "Toren", 15, 3, ruleReach) // 2. Capitão acerta o Toren: 5 de dano
 	end(a.master)
 	end(a.ana)                                                     // 3. Pensantus (Sono: a próxima fatia)
 	end(a.master)                                                  // 4. Goblin 1 dorme; Goblin 2 tem o mesmo 12 e joga no mesmo turno conjunto
@@ -1491,7 +1491,7 @@ func TestTimelineRound1And2Log(t *testing.T) {
 		t.Fatalf("SetCombatantHidden() error = %v", err)
 	}
 	a.h.roller.queue(20, 5, 4)
-	crit := a.mustAttack(t, a.master, e, "Goblin 3", sword, "Brisa", inAppRoll)
+	crit := a.mustAttack(t, a.master, e, "Goblin 3", sword, "Brisa", confirmingAttack(inAppRoll, []playv1.MasterRule{ruleReach}))
 	if crit.GetRoll().GetOutcome() != playv1.AttackOutcome_ATTACK_OUTCOME_CRITICAL_HIT || crit.GetPendingDamage().GetDiceCount() != 2 {
 		t.Fatalf("Goblin 3's attack = %v, want a critical hit with 2 dice", crit)
 	}
@@ -1814,7 +1814,7 @@ func TestCombatActionsAreIdempotent(t *testing.T) {
 		t.Errorf("Toren = %d after the apply and its retry, want %d: applied once", got, torenHP-5)
 	}
 	a.h.roller.queue(15, 3)
-	hit = a.mustAttack(t, a.master, e, "Goblin", sword, "Toren", inAppRoll)
+	hit = a.mustAttack(t, a.master, e, "Goblin", sword, "Toren", confirmingAttack(inAppRoll, []playv1.MasterRule{ruleActionUsed}))
 	a.mustDamage(t, a.master, e, hit.GetPendingDamage().GetId(), inAppDamage)
 	once("DiscardPendingDamage", func(key string) error {
 		_, err := a.master.combat.DiscardPendingDamage(ctx, connect.NewRequest(&playv1.DiscardPendingDamageRequest{

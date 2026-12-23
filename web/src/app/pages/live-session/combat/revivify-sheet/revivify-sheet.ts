@@ -22,6 +22,7 @@ import type { PreviewRevivifyResponse } from '../../../../../gen/meurpg/play/v1/
 import { CombatClient } from '../../../../core/combat/combat-client';
 import { combatErrorMessage, encounterBlocked } from '../../../../core/combat/combat-errors';
 import type { CombatState } from '../../../../core/combat/combat-state';
+import { combatSubject, RULE_CANCELLED } from '../../../../core/combat/rule-warning';
 import { describeConnectError } from '../../../../core/connect/connect-errors';
 import { ActionKey } from '../../../../core/connect/idempotency';
 import {
@@ -36,6 +37,7 @@ import {
   type RevivifyStep,
   canCast,
   costLine,
+  farRows,
   requestOutcome,
   resultLines,
   sheetSubtitle,
@@ -43,6 +45,8 @@ import {
   targetRows,
 } from '../../../../core/revivify/revivify-flow';
 import { RevivifyClient } from '../../../../core/revivify/revivify-client';
+import { MasterWarning } from '../../../../shared/rule-warning/master-warning';
+import { OutsideRuleNote, RowReason } from '../../../../shared/rule-warning/outside-rule-note';
 import { SheetFrame } from '../../../../shared/sheet/sheet-frame/sheet-frame';
 import { injectSheet, openSheet } from '../../../../shared/sheet/sheet-host';
 
@@ -90,12 +94,13 @@ const WAITS_MASTER_TEXT =
  * combat the cast is `CombatService.CastSpell` and the result is read at once, with "Encerrar turno". Outside one
  * the app does not record when the creature died: the cast is a request that waits for the master ("Esperando o mestre", nothing
  * spent), and the answer comes back by the stream's hint, as "voltou à vida" or only "O mestre disse que não dá.".
- * A refused target is always the same sentence. Focus goes to the title at each step, so a screen reader reads where
+ * A refused target is always the same sentence. The master also has the creatures that are only too far, with the gavel:
+ * the server warns before that cast. Focus goes to the title at each step, so a screen reader reads where
  * it is; the results are `role="status"`.
  */
 @Component({
   selector: 'app-revivify-sheet',
-  imports: [MatButtonModule, MatIconModule, SheetFrame],
+  imports: [MatButtonModule, MatIconModule, OutsideRuleNote, RowReason, SheetFrame],
   templateUrl: './revivify-sheet.html',
   styleUrl: './revivify-sheet.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -103,6 +108,7 @@ const WAITS_MASTER_TEXT =
 export class RevivifySheet {
   private readonly combatApi = inject(CombatClient);
   private readonly api = inject(RevivifyClient);
+  private readonly warning = inject(MasterWarning);
   private readonly sheet = injectSheet<RevivifySheetData, boolean>();
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
@@ -138,7 +144,11 @@ export class RevivifySheet {
   protected readonly lockWhileBusy = effect(() => this.sheet.lock(this.busy()));
 
   protected readonly marks = computed(() => stepMarks(this.step()));
-  protected readonly rows = computed(() => targetRows(this.preview()?.targets ?? []));
+  protected readonly rows = computed(() => [
+    ...targetRows(this.preview()?.targets ?? []),
+    ...farRows(this.preview()?.unavailable ?? []),
+  ]);
+  protected readonly outside = computed(() => this.rows().some((r) => !!r.warn));
   protected readonly waitsMaster = computed(() => this.rows().some((r) => r.waitsMaster));
   protected readonly hasTarget = computed(() => this.chosen() !== '');
   protected readonly target = computed(() => this.rows().find((r) => r.id === this.chosen()));
@@ -207,7 +217,7 @@ export class RevivifySheet {
         return;
       }
       this.preview.set(res);
-      const still = res.targets.some((t) => t.targetId === this.chosen());
+      const still = this.rows().some((r) => r.id === this.chosen());
       this.chosen.set(still ? this.chosen() : (res.targets.at(0)?.targetId ?? ''));
     } catch (err) {
       if (seq === this.seq) {
@@ -251,14 +261,23 @@ export class RevivifySheet {
       const key = this.keys.keyFor({ target: target.id, slot: [slot.level, slot.pact] });
       const c = this.data.combat;
       if (c) {
-        const res = await this.combatApi.casts.castRevivify(
-          this.data.campaignId,
-          c.encounterId,
-          c.casterId,
-          { level: slot.level, pact: slot.pact },
-          target.id,
+        const res = await this.warning.send(
+          () => combatSubject(c.state.encounter(), c.casterId, 'Revivificar'),
           key,
+          (rules, sentKey) =>
+            this.combatApi.casts.castRevivify(
+              this.data.campaignId,
+              c.encounterId,
+              c.casterId,
+              { level: slot.level, pact: slot.pact },
+              target.id,
+              sentKey,
+              rules,
+            ),
         );
+        if (res === RULE_CANCELLED) {
+          return;
+        }
         c.state.apply(res.encounter);
         this.lines.set(resultLines(target.name, slot.level, this.free() - 1, this.free(), true));
       } else {

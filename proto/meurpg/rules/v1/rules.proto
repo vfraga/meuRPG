@@ -2435,6 +2435,9 @@ message TurnEconomy {
   // the rest after the first attack spent it, 0 when something else spent the
   // action. The attacks stay enabled while this is above 0.
   int32 attacks_left = 6;
+  // How many attacks of the routine a step that is no attack took the place of
+  // this turn; 0 for a player's.
+  int32 attacks_replaced = 7;
 }
 
 // EconomyState says whether an action, bonus action or reaction is spent.
@@ -3103,6 +3106,7 @@ message CreatureAction {
   bool spell_attack = 14;
   // For an attack roll: the reach of a melee attack, and the normal and long
   // range of a ranged attack or a thrown weapon, in feet; 0 when it has none.
+  // For an action that asks a saving throw and picks its targets, `range_ft` is the distance its text gives for them.
   int32 reach_ft = 15;
   int32 range_ft = 16;
   int32 long_range_ft = 17;

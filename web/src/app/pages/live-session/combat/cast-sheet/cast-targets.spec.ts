@@ -1,7 +1,15 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { create } from '@bufbuild/protobuf';
 
-import type { CastTargetRow, Dealt, TargetRule } from '../../../../core/combat/cast-flow';
+import { TargetInReachSchema } from '../../../../../gen/meurpg/play/v1/combat_pb';
+
+import {
+  castTargetRows,
+  type CastTargetRow,
+  type Dealt,
+  type TargetRule,
+} from '../../../../core/combat/cast-flow';
 import type { ReachAsk } from '../../../../core/combat/reach-mark';
 import { CastTargets } from './cast-targets';
 
@@ -159,5 +167,58 @@ describe('CastTargets: the mark "beyond reach" without a map (#1475)', () => {
     host.ask.set(null);
     fixture.detectChanges();
     expect(el.querySelector('[aria-label^="Distância de"]')).toBeNull();
+  });
+});
+
+describe("CastTargets: the master's rows out of the rules", () => {
+  const near = create(TargetInReachSchema, { combatantId: 's', label: 'Sombra' });
+  const far = create(TargetInReachSchema, { combatantId: 'w', label: 'Wight', tooFar: true });
+
+  function mount(targets: (typeof near)[], master: boolean, rule: TargetRule) {
+    const fixture = TestBed.createComponent(CastTargets);
+    fixture.componentRef.setInput('rows', castTargetRows(targets, 'me', 30, false, master));
+    fixture.componentRef.setInput('rule', rule);
+    fixture.componentRef.setInput('total', 3);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+  const described = (el: HTMLElement, n: Element) =>
+    el.querySelector(`[id="${n.getAttribute('aria-describedby')}"]`);
+  const text = (n: Element | null | undefined) =>
+    (n?.textContent ?? '').replace(/\s+/g, ' ').trim();
+  const gavels = (el: HTMLElement) =>
+    Array.from(el.querySelectorAll('mat-icon')).filter((i) => text(i) === 'gavel');
+  const MULTI: TargetRule = { kind: 'multi', max: 3, min: 1 };
+  const DARTS: TargetRule = { kind: 'darts', max: 3, min: 1 };
+
+  it('keeps the far target pickable, with the gavel, its reason and the sentence', () => {
+    const el = mount([near, far], true, MULTI);
+    const input = el.querySelectorAll('input')[1];
+    expect(input.disabled).toBe(false);
+    expect(text(described(el, input))).toContain('gavelLonge demais: alcance de 9');
+    expect(text(described(el, el.querySelector('[role="group"]')!))).toContain('Fora da regra:');
+  });
+
+  it('keeps the darts steppers of a far target on, described by the reason, under the sentence', () => {
+    const el = mount([far], true, DARTS);
+    const plus = el.querySelector<HTMLButtonElement>('button[aria-label="Pôr um dardo em Wight"]')!;
+    expect(plus.disabled).toBe(false);
+    expect(text(described(el, plus))).toContain('gavelLonge demais');
+    expect(text(described(el, el.querySelector('ul')!))).toContain('Fora da regra:');
+  });
+
+  it('draws no gavel and no sentence for the master in legal play', () => {
+    const el = mount([near], true, MULTI);
+    expect(el.querySelector('input')!.disabled).toBe(false);
+    expect(gavels(el)).toEqual([]);
+    expect(text(el)).not.toContain('Fora da regra');
+  });
+
+  it("leaves a player's far target off, with today's words", () => {
+    const el = mount([near, far], false, MULTI);
+    expect(el.querySelectorAll('input')[1].disabled).toBe(true);
+    expect(text(el)).toContain('blockLonge demais: alcance de 9');
+    expect(gavels(el)).toEqual([]);
+    expect(text(el)).not.toContain('Fora da regra');
   });
 });

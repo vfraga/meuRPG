@@ -18,7 +18,9 @@ import { CombatClient } from '../../../../core/combat/combat-client';
 import { fakeCombatClient } from '../../../../core/combat/combat-client-testing';
 import { combatant, creatureAction, encounter } from '../../../../core/combat/combat-testing';
 import { AreaMap } from '../../../../shared/area-picker/area-map';
-import { settle } from '../../../../../test-settle';
+import { nextTurn, settle } from '../../../../../test-settle';
+import { MasterRule } from '../../../../../gen/meurpg/play/v1/rule_warning_pb';
+import { answerWarnings, warningError } from '../../../../shared/rule-warning/rule-warning-testing';
 import { MasterCreatureArea, type MasterCreatureAreaData } from './master-creature-area';
 
 const plain = (t: string | null | undefined) => (t ?? '').replace(/\s+/g, ' ').trim();
@@ -34,12 +36,18 @@ const breath = creatureAction({
   save: { ability: Ability.DEXTERITY, dc: 13, onSuccess: SpellSaveSuccess.HALF, damage: [] },
 } as never);
 
-async function open(placement = AreaPlacement.DIRECTION, fail = false) {
+async function open(
+  placement = AreaPlacement.DIRECTION,
+  fail = false,
+  send?: ReturnType<typeof vi.fn>,
+) {
   TestBed.resetTestingModule();
   const result = create(CreatureActionResultSchema, { castId: 'cast' });
-  const useCreatureAction = fail
-    ? vi.fn().mockRejectedValue(new Error('lost'))
-    : vi.fn().mockResolvedValue({ encounter: encounter(), result, area: null });
+  const useCreatureAction =
+    send ??
+    (fail
+      ? vi.fn().mockRejectedValue(new Error('lost'))
+      : vi.fn().mockResolvedValue({ encounter: encounter(), result, area: null }));
   const close = vi.fn();
   const apply = vi.fn();
   const data: MasterCreatureAreaData = {
@@ -126,6 +134,32 @@ describe('MasterCreatureArea: the master places the area of a creature action', 
     await settle(fixture);
     expect(el.querySelector('[role="alert"]')).not.toBeNull();
     expect(close).not.toHaveBeenCalled();
+  });
+
+  it('the warning: "Cancelar" uses nothing and keeps the dialog, a yes sends the listed rules', async () => {
+    const warned = warningError([MasterRule.ACTION_USED]);
+    const send = vi
+      .fn()
+      .mockRejectedValueOnce(warned)
+      .mockRejectedValueOnce(warned)
+      .mockResolvedValue({ encounter: encounter(), result: {}, area: null });
+    const { fixture, el, use, map, close } = await open(AreaPlacement.DIRECTION, false, send);
+    answerWarnings(false, true);
+    map.place.emit({ kind: 'direction', direction: { dx: 1, dy: 0 } });
+    await settle(fixture);
+
+    use().click();
+    await nextTurn();
+    await settle(fixture);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(el.querySelector('[role="alert"]')).toBeNull();
+    expect(close).not.toHaveBeenCalled();
+
+    use().click();
+    await nextTurn();
+    await settle(fixture);
+    expect(send.mock.lastCall?.at(-1)).toEqual([MasterRule.ACTION_USED]);
+    expect(close).toHaveBeenCalled();
   });
 
   it('closes with nothing on "Cancelar"', async () => {

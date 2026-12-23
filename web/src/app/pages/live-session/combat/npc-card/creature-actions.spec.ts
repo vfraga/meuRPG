@@ -1,10 +1,15 @@
 import { TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { create, type MessageInitShape } from '@bufbuild/protobuf';
+import { Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
   AreaPlacement,
   CombatantSide,
+  CoverDegree,
+  CoverSource,
+  CreatureActionTargetsSchema,
   CreatureActionResultSchema,
   LimitedActionSchema,
   PendingDamageSchema,
@@ -17,7 +22,9 @@ import {
   CreatureActionKind,
   CreatureAreaShape,
   CreatureSchema,
+  DisabledReasonCode,
   SpellSaveSuccess,
+  TurnOptionsSchema,
 } from '../../../../../gen/meurpg/rules/v1/rules_pb';
 import { CombatClient } from '../../../../core/combat/combat-client';
 import { fakeCombatClient } from '../../../../core/combat/combat-client-testing';
@@ -25,6 +32,9 @@ import type { CombatState } from '../../../../core/combat/combat-state';
 import { combatant, creatureAction, encounter } from '../../../../core/combat/combat-testing';
 import { settle } from '../../../../../test-settle';
 import { CreatureActions, type CreatureAreaRequest } from './creature-actions';
+import { answerWarnings, warningError } from '../../../../shared/rule-warning/rule-warning-testing';
+import { MasterRule } from '../../../../../gen/meurpg/play/v1/rule_warning_pb';
+import { nextTurn } from '../../../../../test-settle';
 
 const breath = () =>
   creatureAction({
@@ -258,11 +268,13 @@ describe('CreatureActions: using a save action', () => {
     expect(button.getAttribute('aria-describedby')).toBe('act-why-0');
   });
 
-  it('is off once the action of the turn is spent', async () => {
-    const { root, use, useCreatureAction } = await open({ spent: true, theatre: true });
-    use('Sopro de fogo').click();
-    expect(useCreatureAction).not.toHaveBeenCalled();
-    expect(text(root)).toContain('A ação deste turno já foi usada.');
+  it('stays on once the action of the turn is spent, with the reason and the gavel: the server warns', async () => {
+    const { root, use } = await open({ spent: true, theatre: true });
+    expect(use('Sopro de fogo').getAttribute('aria-disabled')).not.toBe('true');
+    expect(use('Sopro de fogo').classList).not.toContain('mr-button--off');
+    const line = root.querySelector('.act__why--warn');
+    expect(line?.querySelector('mat-icon')?.textContent?.trim()).toBe('gavel');
+    expect(line?.textContent).toContain('A ação deste turno já foi usada.');
   });
 
   it('says the refusal in words and keeps the actions', async () => {
@@ -452,5 +464,199 @@ describe('CreatureActions: reading the stat block', () => {
     expect(root.querySelector('button.offer')).toBeNull();
     expect(document.activeElement).toBe(root.querySelector('#acts-title'));
     expect(document.activeElement?.tagName).not.toBe('BODY');
+  });
+});
+
+describe('CreatureActions: the master’s warning', () => {
+  it('"Cancelar" uses nothing, a yes sends the listed rules', async () => {
+    const warned = warningError([MasterRule.ACTION_USED]);
+    const useCreatureAction = vi
+      .fn()
+      .mockRejectedValueOnce(warned)
+      .mockRejectedValueOnce(warned)
+      .mockResolvedValue({ encounter: encounter({}), result: sentResult(), area: null });
+    const { fixture, root } = await open({ useCreatureAction, theatre: true });
+    answerWarnings(false, true);
+    const use = async () => {
+      root.querySelector<HTMLButtonElement>('button[aria-label^="Usar "]')!.click();
+      await nextTurn();
+      await settle(fixture);
+    };
+
+    await use();
+    expect(useCreatureAction).toHaveBeenCalledTimes(1);
+    expect(root.querySelector('[role="alert"]')).toBeNull();
+
+    await use();
+    expect(useCreatureAction.mock.lastCall?.at(-1)).toEqual([MasterRule.ACTION_USED]);
+  });
+});
+
+describe('CreatureActions: an action with a distance', () => {
+  const listed = () =>
+    create(CreatureActionTargetsSchema, {
+      actionKey: 'monster:ghost#horrifying-visage',
+      targets: [
+        { combatantId: 'toren', label: 'Toren', distanceFt: 30 },
+        {
+          combatantId: 'brisa',
+          label: 'Brisa',
+          distanceFt: 70,
+          tooFar: true,
+          cover: CoverDegree.TOTAL,
+          coverSource: CoverSource.MAP,
+        },
+        { combatantId: 'orc', label: 'Orc', distanceFt: 5 },
+      ],
+    });
+  const boxes = (li: HTMLElement) => [
+    ...li.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'),
+  ];
+  const visage = (root: HTMLElement) =>
+    [...root.querySelectorAll<HTMLElement>('li.act')].find((li) =>
+      li.textContent?.includes('Semblante horripilante'),
+    )!;
+
+  async function withList() {
+    const opened = await open({ theatre: true });
+    opened.fixture.componentRef.setInput('targetLists', [listed()]);
+    await settle(opened.fixture);
+    return opened;
+  }
+
+  it('lists who it can pick with the distance, leaving the far one unticked with the gavel', async () => {
+    const { root } = await withList();
+    const li = visage(root);
+    expect(text(li)).toContain('a 9,0 m');
+    expect(text(li)).toContain('a 21,0 m, fora do alcance · Cobertura total (do mapa)');
+    expect(li.querySelectorAll('.targets__note--warn mat-icon')).toHaveLength(1);
+    expect(boxes(li).map((b) => b.checked)).toEqual([true, false, false]);
+  });
+
+  it('lets the master tick the far one, and sends the picks of this action only', async () => {
+    const { fixture, root, use, useCreatureAction } = await withList();
+    boxes(visage(root))[1].click();
+    await settle(fixture);
+    use('Semblante horripilante').click();
+    await settle(fixture);
+    expect(useCreatureAction.mock.lastCall?.[4]).toEqual(['toren', 'brisa']);
+  });
+
+  it('keeps the shared rows for an action with no list', async () => {
+    const { root } = await withList();
+    expect(root.querySelector('#acts-targets')).not.toBeNull();
+    expect(visage(root).querySelector('.targets')).not.toBeNull();
+  });
+});
+
+describe('CreatureActions: the request the master answered for', () => {
+  it('a yes sends for the creature that was asked about, even if the turn moved under the dialog', async () => {
+    const useCreatureAction = vi
+      .fn()
+      .mockRejectedValueOnce(warningError([MasterRule.ACTION_USED]))
+      .mockResolvedValue({ encounter: encounter({}), result: sentResult(), area: null });
+    const { fixture, root } = await open({ useCreatureAction, theatre: true, spent: true });
+    const answer = new Subject<boolean>();
+    vi.spyOn(TestBed.inject(MatDialog), 'open').mockReturnValue({
+      afterClosed: () => answer,
+    } as never);
+
+    root.querySelector<HTMLButtonElement>('button[aria-label^="Usar "]')!.click();
+    await nextTurn();
+    fixture.componentRef.setInput('subject', orc);
+    await settle(fixture);
+    answer.next(true);
+    answer.complete();
+    await nextTurn();
+    await settle(fixture);
+
+    expect(useCreatureAction).toHaveBeenCalledTimes(2);
+    expect(useCreatureAction.mock.lastCall?.[2]).toBe('hound');
+    expect(root.querySelector('[data-testid="creature-action-result"]')).toBeNull();
+  });
+});
+
+describe('CreatureActions: a step of the Multiattack', () => {
+  const withStep = () =>
+    create(CreatureSchema, {
+      actions: [
+        { key: 'm', name: 'Multiattack', multiattack: [{ attacks: [{ name: 'Fire Breath' }] }] },
+        breath(),
+        gaze(),
+      ] as never,
+    });
+  const turn = (left: number, code?: DisabledReasonCode) =>
+    create(TurnOptionsSchema, {
+      economy: { attacksPerAction: 3, attacksLeft: left },
+      attacks: code ? [{ reason: { code } }] : [],
+    });
+  const warned = (root: HTMLElement) =>
+    [...root.querySelectorAll('li.act')].map((li) => !!li.querySelector('.act__why--warn'));
+
+  async function spent(options: ReturnType<typeof turn>) {
+    const opened = await open({ spent: true, theatre: true });
+    opened.fixture.componentRef.setInput('creature', withStep());
+    opened.fixture.componentRef.setInput('turn', options);
+    await settle(opened.fixture);
+    return opened;
+  }
+
+  it('has no gavel while the routine holds the action: the server takes the step', async () => {
+    const { root } = await spent(turn(2));
+    expect(warned(root)).toEqual([false, true]);
+    const after = await spent(turn(0, DisabledReasonCode.ATTACKS_USED));
+    expect(warned(after.root)).toEqual([false, true]);
+  });
+
+  it('has the gavel when something else took the action', async () => {
+    const { root } = await spent(turn(0, DisabledReasonCode.ACTION_USED));
+    expect(warned(root)).toEqual([true, true]);
+  });
+
+  it('has the gavel once the step was used this turn', async () => {
+    const { fixture, root, use } = await spent(turn(3));
+    use('Sopro de fogo').click();
+    await settle(fixture);
+    expect(warned(root)).toEqual([true, true]);
+  });
+});
+
+describe('CreatureActions: what comes after', () => {
+  it('a spent action keeps its own rows: no other list appears', async () => {
+    const { fixture, root } = await open({ theatre: true });
+    fixture.componentRef.setInput('creature', create(CreatureSchema, { actions: [gaze()] }));
+    fixture.componentRef.setInput('targetLists', [
+      create(CreatureActionTargetsSchema, {
+        actionKey: gaze().key,
+        targets: [{ combatantId: 'toren', label: 'Toren', distanceFt: 30 }],
+      }),
+    ]);
+    await settle(fixture);
+    fixture.componentRef.setInput('targetLists', []);
+    fixture.componentRef.setInput('subject', {
+      ...hound,
+      limitedActions: [
+        create(LimitedActionSchema, {
+          actionKey: gaze().key,
+          kind: 'recharge',
+          usage: 'Recharge 5-6',
+          available: false,
+        }),
+      ],
+    });
+    await settle(fixture);
+    expect(text(root)).toContain('a 9,0 m');
+    expect(root.querySelector('#acts-targets')).toBeNull();
+    expect(root.querySelector('.act__why')?.textContent).toContain('Volta com');
+  });
+
+  it('an area used after the turn moved leaves no result under the other creature', async () => {
+    const { fixture, root, use, area } = await open();
+    use('Sopro de fogo').click();
+    fixture.componentRef.setInput('subject', orc);
+    await settle(fixture);
+    area[0].done({ action: area[0].action, result: sentResult() });
+    await settle(fixture);
+    expect(root.querySelector('[data-testid="creature-action-result"]')).toBeNull();
   });
 });

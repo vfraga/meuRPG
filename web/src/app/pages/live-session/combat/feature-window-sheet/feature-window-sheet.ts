@@ -41,6 +41,9 @@ import { ActionKey } from '../../../../core/connect/idempotency';
 import { SheetFrame } from '../../../../shared/sheet/sheet-frame/sheet-frame';
 import { injectSheet } from '../../../../shared/sheet/sheet-host';
 import { ResourcePick } from '../resource-pick/resource-pick';
+import { RULE_CANCELLED } from '../../../../core/combat/rule-warning';
+import { MasterWarning } from '../../../../shared/rule-warning/master-warning';
+import { answerWarned } from '../answer-warned';
 
 /** How often the prompt's countdown redraws, in ms. */
 const CLOCK_TICK_MS = 1000;
@@ -168,6 +171,7 @@ export interface FeatureWindowSheetData {
 })
 export class FeatureWindowSheet {
   private readonly api = inject(CombatClient);
+  private readonly warning = inject(MasterWarning);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly sheet = injectSheet<FeatureWindowSheetData, void>();
@@ -321,13 +325,23 @@ export class FeatureWindowSheet {
     this.busy.set(true);
     this.error.set(null);
     try {
-      const res = await this.api.attacks.answerReaction(
-        this.data.campaignId,
-        this.data.encounterId,
-        this.data.window.id,
-        answer,
-        this.key.keyFor({ window: this.data.window.id, answer }),
+      const res = await answerWarned(
+        this.warning,
+        this.api.attacks,
+        () => this.data.state.encounter(),
+        'Reação',
+        {
+          campaignId: this.data.campaignId,
+          encounterId: this.data.encounterId,
+          window: this.data.window,
+          answer,
+          key: this.key.keyFor({ window: this.data.window.id, answer }),
+        },
       );
+      if (res === RULE_CANCELLED) {
+        this.busy.set(false);
+        return;
+      }
       this.key.renew();
       this.data.state.apply(res.encounter);
       this.busy.set(false);

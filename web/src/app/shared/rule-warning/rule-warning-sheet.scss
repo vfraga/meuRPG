@@ -1,0 +1,54 @@
+.rules {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mr-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rules__shape {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  font-size: var(--mr-font-20);
+}
+
+.rules__said {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+// One break: the target at the left, its number in bold at the right.
+.rules__line {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--mr-space-3);
+  color: var(--mr-ink);
+
+  b {
+    margin-left: auto;
+    text-align: right;
+  }
+}
+
+.quiet {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--mr-space-2);
+  margin: 0;
+  font-size: var(--mr-font-14);
+  line-height: 20px;
+  color: var(--mr-ink-muted);
+
+  mat-icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    font-size: var(--mr-font-16);
+  }
+}

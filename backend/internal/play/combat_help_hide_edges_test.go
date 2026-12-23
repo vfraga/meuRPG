@@ -75,7 +75,7 @@ func TestHelpAndClearHelpRefusalMessagesAreFrozen(t *testing.T) {
 func TestHelpOfAHelperWithNoNumberForTheTaskIsRefused(t *testing.T) {
 	t.Parallel()
 	a := newSneaks(t)
-	c := a.arena(t, arenaPlan{})
+	c := a.arena(t, arenaPlan{at: map[string][2]int32{"Goblin": {4, 4}, "Brisa": {5, 4}}})
 	c.advance(t, c.hob)
 	c.advance(t, "Goblin")
 
@@ -85,7 +85,10 @@ func TestHelpOfAHelperWithNoNumberForTheTaskIsRefused(t *testing.T) {
 
 	// The master's Help spends the action but, as the master, is not stopped by a spent action.
 	helped(t)(c.helpAttack(t, a.master, "Goblin", c.hob, "Toren"))
-	helped(t)(c.helpAttack(t, a.master, "Goblin", c.hob, "Brisa"))
+	helped(t)(c.help(t, a.master, "Goblin", func(r *playv1.HelpRequest) {
+		r.Kind, r.AllyId, r.TargetId = playv1.HelpKind_HELP_KIND_ATTACK, c.id(t, c.hob), c.id(t, "Brisa")
+		r.ConfirmedRules = []playv1.MasterRule{ruleActionUsed}
+	}))
 	if n := len(c.state(t, a.master).GetHelps()); n != 2 {
 		t.Errorf("the master reads %d helps, want 2", n)
 	}
@@ -129,7 +132,7 @@ func TestHideFeatureFormRefusalsAreFrozen(t *testing.T) {
 	c.advance(t, "Pensantus")
 	c.advance(t, c.hob)
 	c.mustHide(t, a.master, c.hob, "", 12)
-	c.mustHide(t, a.master, c.hob, "", 12)
+	c.mustHide(t, a.master, c.hob, "", 12, ruleActionUsed)
 	if n := len(c.state(t, a.master).GetHideAttempts()); n != 3 {
 		t.Errorf("the master reads %d attempts, want 3", n)
 	}

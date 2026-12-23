@@ -6,13 +6,15 @@ syntax = "proto3";
 package meurpg.play.v1;
 
 import "meurpg/play/v1/combat.proto";
+import "meurpg/play/v1/rule_warning.proto";
 
 // FeatureService uses the features of the combatants of a running combat.
 service FeatureService {
   // UseFeature uses a feature of the combatant: a `grant_action` of a table feature that declares `use`
   // (rules.v1.ActionOption.via_use_feature is true). The combatant must be on turn, except for a feature that spends
   // the reaction, which may be used on any turn. Its player may use their own character's features, and the master any
-  // combatant's (the master may act again with the economy used).
+  // combatant's (with the economy used, the master is warned:
+  // MasterRuleWarning).
   //
   // It checks, in the transaction of the use and in this order: that the combatant is the caller's to act for, that the
   // feature is the combatant's and declares a use, the combat and the turn (and that nothing holds the turn: a
@@ -49,6 +51,11 @@ message UseFeatureRequest {
   string idempotency_key = 7;
   // True: spend the extra action an effect gives instead of the Action, as TakeActionRequest.use_extra_action.
   bool use_extra_action = 8;
+
+  // The rules of `MasterRuleWarning` that the master goes past: the call refused with that warning, sent again with them.
+  // It covers only the rules it names: a call that breaks another is refused with the warning again.
+  // The master's alone: a player's call that carries it is `permission_denied`.
+  repeated MasterRule confirmed_rules = 9;
 }
 
 message UseFeatureResponse {

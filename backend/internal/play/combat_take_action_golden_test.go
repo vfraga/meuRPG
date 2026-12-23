@@ -53,6 +53,11 @@ func takeActionPlayerOf(a *armed, who string) *user {
 
 func takeActionAsMaster(a *armed) *user { return a.master }
 
+// takeActionConfirms has the master confirm the one rule the scenario goes past.
+func takeActionConfirms(rule playv1.MasterRule) func(*playv1.TakeActionRequest) {
+	return func(r *playv1.TakeActionRequest) { r.ConfirmedRules = []playv1.MasterRule{rule} }
+}
+
 func (c takeActionCase) scenario() goldenScenario {
 	return goldenScenario{name: c.name, run: func(t *testing.T) string {
 		t.Helper()
@@ -481,9 +486,9 @@ func takeActionStandards() []goldenScenario {
 		{name: "a Dash after a Dodge", key: "standard:dash", prep: takeActionFirst("Toren", "standard:dodge", nil)},
 		{name: "a Disengage after a Dash", key: "standard:disengage", prep: takeActionFirst("Toren", "standard:dash", nil)},
 		{name: "a second Dash after a Dash", key: "standard:dash", prep: takeActionFirst("Toren", "standard:dash", nil)},
-		{name: "a second Dodge as the master", key: "standard:dodge", as: takeActionAsMaster, prep: takeActionFirst("Toren", "standard:dodge", nil)},
-		{name: "a second Dash as the master", key: "standard:dash", as: takeActionAsMaster, prep: takeActionFirst("Toren", "standard:dash", nil)},
-		{name: "a Search after a Search as the master", key: "standard:search", as: takeActionAsMaster, prep: takeActionFirst("Toren", "standard:search", nil)},
+		{name: "a second Dodge as the master", key: "standard:dodge", edit: takeActionConfirms(ruleActionUsed), as: takeActionAsMaster, prep: takeActionFirst("Toren", "standard:dodge", nil)},
+		{name: "a second Dash as the master", key: "standard:dash", edit: takeActionConfirms(ruleActionUsed), as: takeActionAsMaster, prep: takeActionFirst("Toren", "standard:dash", nil)},
+		{name: "a Search after a Search as the master", key: "standard:search", edit: takeActionConfirms(ruleActionUsed), as: takeActionAsMaster, prep: takeActionFirst("Toren", "standard:search", nil)},
 		{name: "a Search after an Attack", key: "standard:search", prep: takeActionAttackFirst},
 		{name: "Dodge by an NPC as the master", key: "standard:dodge", who: "Goblin", prep: takeActionPass("Goblin")},
 		{name: "Dash by an NPC as the master", key: "standard:dash", who: "Goblin", prep: takeActionPass("Goblin")},

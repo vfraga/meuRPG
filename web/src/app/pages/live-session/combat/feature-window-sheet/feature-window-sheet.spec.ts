@@ -24,6 +24,8 @@ import { fakeCombatClient } from '../../../../core/combat/combat-client-testing'
 import { CombatState as State } from '../../../../core/combat/combat-state';
 import { combatant, encounter, reactionWindow } from '../../../../core/combat/combat-testing';
 import { FeatureWindowSheet, type FeatureWindowSheetData } from './feature-window-sheet';
+import { answerWarnings, warningError } from '../../../../shared/rule-warning/rule-warning-testing';
+import { MasterRule } from '../../../../../gen/meurpg/play/v1/rule_warning_pb';
 
 const flat = (n: Element | null | undefined) =>
   n?.textContent?.replace(/\s+/g, ' ').replace(/ /g, ' ').trim() ?? '';
@@ -239,5 +241,34 @@ describe('FeatureWindowSheet (#743, board 743-02)', () => {
     expect(flat(el.querySelector('.what'))).toBe(
       'O mestre respondeu por você: a reação foi usada no Zumbi 1.',
     );
+  });
+
+  it('asks the master first about an answer past a rule: "Cancelar" keeps the sheet', async () => {
+    const { fixture } = setup();
+    const warned = warningError([MasterRule.REACTION_USED]);
+    answerReaction
+      .mockReset()
+      .mockRejectedValueOnce(warned)
+      .mockRejectedValueOnce(warned)
+      .mockResolvedValue({ encounter: encounter({} as never) });
+    close.mockClear();
+    answerWarnings(false, true);
+    const cmp = fixture.componentInstance as unknown as {
+      answer(use: boolean): Promise<void>;
+      busy(): boolean;
+    };
+
+    await cmp.answer(false);
+    expect(answerReaction).toHaveBeenCalledTimes(1);
+    expect(close).not.toHaveBeenCalled();
+    expect(cmp.busy()).toBe(false);
+
+    await cmp.answer(false);
+    expect(answerReaction.mock.lastCall?.[3]).toEqual({
+      use: false,
+      creatureIds: [],
+      confirmedRules: [MasterRule.REACTION_USED],
+    });
+    expect(close).toHaveBeenCalled();
   });
 });

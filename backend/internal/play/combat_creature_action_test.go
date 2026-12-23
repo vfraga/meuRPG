@@ -205,10 +205,11 @@ func TestCreatureAction_Refusals(t *testing.T) {
 	})
 	wantCode(t, "an area without a map", err, connect.CodeInvalidArgument)
 
-	// Used once, the action is spent; and it is not the Goblin's turn.
+	// Used once, the breath is not back yet, which refuses before the spent action asks the master; and it is not the
+	// Goblin's turn.
 	a.mustUseAction(t, a.master, e, hound, fireBreath, []string{"Toren"})
 	_, err = a.useAction(t, a.master, e, hound, fireBreath, []string{"Toren"})
-	wantBlockedBy(t, "the action twice", err, playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_ACTION_USED)
+	wantBlockedBy(t, "the action twice", err, playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_CREATURE_ACTION_RECHARGING)
 	_, err = a.useAction(t, a.master, e, "Goblin", fireBreath, []string{"Toren"})
 	wantBlockedBy(t, "another's turn", err, playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN)
 }

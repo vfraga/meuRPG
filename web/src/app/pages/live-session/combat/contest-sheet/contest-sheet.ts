@@ -15,36 +15,29 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import type { Observable } from 'rxjs';
 
-import { DiceMode, DicePreference } from '../../../../../gen/meurpg/campaigns/v1/campaigns_pb';
 import { contestHeld, waysOf } from '../contest-held';
 import { ResourceClient } from '../../../../core/resources/resources-client';
 import { HeldRollPrompt } from '../../../../shared/held-roll-prompt/held-roll-prompt';
 import {
-  type ContestAttackOption,
   type ContestView,
   type ContestSkillOption,
+  type ManeuverGrappleOption,
   ContestKind,
   ContestPurpose,
   ContestSkill,
-  ShoveBlockedReason,
   ShoveOutcome,
 } from '../../../../../gen/meurpg/play/v1/contest_types_pb';
 import { ActionKey } from '../../../../core/connect/idempotency';
 import { RollAnimator, showOfCheck } from '../../../../shared/roll-overlay/roll-animator';
 import { combatErrorMessage } from '../../../../core/combat/combat-errors';
-import type { CombatState } from '../../../../core/combat/combat-state';
 import { type CheckDie, ContestClient } from '../../../../core/combat/contest-client';
-import type { ContestState } from '../../../../core/combat/contest-state';
 import {
   type Who,
   contestSteps,
   escapeIntro,
   holdLine,
   initiatorVerdict,
-  named,
   ofNamed,
-  proneLine,
-  pushLine,
   sheetTitle,
   signed,
   sizeWord,
@@ -62,6 +55,8 @@ import {
   GRAPPLE_STEPS,
   type Stage,
   checkOf,
+  shoveTextOf,
+  warningSubjectOf,
   startInputOf,
   limitTextOf,
   maneuverWhy,
@@ -79,28 +74,13 @@ import { injectSheet, openSheet } from '../../../../shared/sheet/sheet-host';
 import { upFirst } from '../../../../core/format/text';
 import { FavorSpend, circumstancesOfNotes, favorWho } from '../../../../core/play/favor-spend';
 import { FavorState } from '../../../../core/play/favor-state';
+import { RULE_CANCELLED } from '../../../../core/combat/rule-warning';
+import { warnsOnEconomy } from '../../../../core/combat/master-warns';
+import { MasterWarning } from '../../../../shared/rule-warning/master-warning';
+import { OutsideRuleNote, RowReason } from '../../../../shared/rule-warning/outside-rule-note';
+import type { ContestSheetData } from './contest-sheet-view';
 
-/** What the page hands the initiator's sheet: a grapple, a shove or an escape. */
-export interface ContestSheetData {
-  readonly campaignId: string;
-  readonly encounterId: string;
-  readonly initiatorId: string;
-  readonly purpose: ContestPurpose;
-  /** A grapple or a shove: the targets and what the Strength (Athletics) check rolls (`contest_attack_options`). */
-  readonly attack?: ContestAttackOption;
-  /** An escape: what each of the two skills rolls (`contest_state.escape_options`). */
-  readonly escape?: readonly ContestSkillOption[];
-  /** An escape: who holds the player (`contest_state.grappler_id`), when they see that creature. */
-  readonly holderId?: string;
-  readonly diceMode: DiceMode;
-  readonly preference: DicePreference;
-  /** Where each answer's combat goes (the page's copy of the combat). */
-  readonly state: CombatState;
-  /** The contests the player is in, read again by the page on every change of the combat. */
-  readonly contests: ContestState;
-  /** Opens at a contest that already exists: the wait, the result or the shove's choice. */
-  readonly contestId?: string;
-}
+export type { ContestSheetData };
 
 /** What the sheet answers when it closes: the contest it started or follows, so the page can bring it back with the result. */
 export interface ContestSheetResult {
@@ -133,6 +113,8 @@ export function openContestSheet(
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-contest-sheet',
   imports: [
+    OutsideRuleNote,
+    RowReason,
     AttackSteps,
     CheckRollForm,
     ContestRoll,
@@ -170,6 +152,7 @@ export class ContestSheet {
   /** What a won shove will do. */
   protected readonly outcome = signal<ShoveOutcome | null>(null);
 
+  private readonly warning = inject(MasterWarning);
   private readonly injector = inject(Injector);
   private get resources(): ResourceClient {
     return this.injector.get(ResourceClient); // built when a question is answered: the sheet needs it for no other call
@@ -219,7 +202,7 @@ export class ContestSheet {
   // ---- the target ----
 
   protected readonly rows = computed(() =>
-    targetRowsOf(this.data.attack, this.encounter()?.combatants ?? []),
+    targetRowsOf(this.data.attack, this.encounter()?.combatants ?? [], this.data.master),
   );
   protected readonly target = computed(
     () => this.rows().find((r) => r.id === this.targetId()) ?? null,
@@ -248,6 +231,11 @@ export class ContestSheet {
   );
 
   protected readonly maneuverWhy = maneuverWhy;
+
+  /** The master's: only the turn's economy turns it off, so it is picked and the server warns. */
+  protected maneuverWarned(o: ManeuverGrappleOption): boolean {
+    return !!this.data.master && !o.enabled && !o.noMeleeHit && warnsOnEconomy(o.reason);
+  }
 
   protected pickManeuver(key: string): void {
     this.maneuverKey.set(key);
@@ -320,24 +308,18 @@ export class ContestSheet {
   // ---- the shove's choice ----
 
   /** What the won shove's choice says: the lead, the two cards' sentences and whether the push is out. */
-  protected readonly shove = computed(() => {
-    const c = this.contest()?.shoveChoice;
-    return {
-      lead: `Escolha o que fazer com ${named(this.other())}.`,
-      prone: proneLine(this.other()),
-      push: pushLine(c?.pushBlocked ?? ShoveBlockedReason.UNSPECIFIED),
-      pushOff: !c || !c.pushAvailable,
-    };
-  });
+  protected readonly shove = computed(() => shoveTextOf(this.contest(), this.other()));
   protected readonly upFirst = upFirst;
   protected readonly ofNamed = ofNamed;
 
   constructor() {
     // A request in the air: Esc and the backdrop do not close the sheet under it.
     effect(() => this.sheet.lock(this.busy()));
-    // The first eligible target starts chosen, as the board draws it.
+    // The target tapped on the map starts chosen; with no tap the first one within the rules, as the board draws it.
     effect(() => {
-      const first = this.rows().find((r) => !r.blocked);
+      const tapped = this.rows().find((r) => r.id === this.data.target && !r.blocked);
+      // Never a warned one by itself: the master picks it.
+      const first = tapped ?? this.rows().find((r) => !r.blocked && !r.warn);
       if (this.targetId() === null && first && !this.started()) {
         this.targetId.set(first.id);
       }
@@ -406,7 +388,14 @@ export class ContestSheet {
         this.maneuverFace(),
         this.fav.spend(),
       );
-      const res = await this.api.start(input, this.startKeys.keyFor(input));
+      const res = await this.warning.send(
+        () => warningSubjectOf(this.encounter(), this.data.initiatorId, this.data.purpose, target),
+        this.startKeys.keyFor(input),
+        (confirmedRules, key) => this.api.start({ ...input, confirmedRules }, key),
+      );
+      if (res === RULE_CANCELLED) {
+        return;
+      }
       this.fav.spent();
       this.data.state.apply(res.encounter);
       if (!res.contest) {

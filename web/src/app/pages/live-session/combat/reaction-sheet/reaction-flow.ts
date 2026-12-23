@@ -32,6 +32,10 @@ import { runBusy } from '../../../../shared/sheet/run-busy';
 import type { ReactionSheetData, ReactionSheetResult } from './reaction-sheet-data';
 import { slotAfter } from './reaction-sheet-view';
 import type { FavorSpend } from '../../../../core/play/favor-spend';
+import { RULE_CANCELLED } from '../../../../core/combat/rule-warning';
+import { MasterWarning } from '../../../../shared/rule-warning/master-warning';
+import { inject } from '@angular/core';
+import { answerWarned } from '../answer-warned';
 
 /** The three steps of the sheet: the question, the die, the answer. */
 export type Step = 'ask' | 'roll' | 'result';
@@ -85,6 +89,8 @@ export class ReactionFlow {
   /** One key per answer (its slot, its die): a repeated tap is a retry, another answer is a new request. */
   private readonly keys = new ActionKey();
 
+  private readonly warning = inject(MasterWarning);
+
   constructor(private readonly host: ReactionFlowHost) {
     this.held = new HeldRollController({
       send: (holdId, answer, key) =>
@@ -133,13 +139,22 @@ export class ReactionFlow {
       this.busy,
       this.error,
       async () => {
-        const res = await this.host.api.attacks.answerReaction(
-          this.host.data.campaignId,
-          this.host.data.encounterId,
-          w.id,
-          answer,
-          this.keys.keyFor({ window: w.id, answer }),
+        const res = await answerWarned(
+          this.warning,
+          this.host.api.attacks,
+          () => this.host.data.state.encounter(),
+          'Reação',
+          {
+            campaignId: this.host.data.campaignId,
+            encounterId: this.host.data.encounterId,
+            window: w,
+            answer,
+            key: this.keys.keyFor({ window: w.id, answer }),
+          },
         );
+        if (res === RULE_CANCELLED) {
+          return;
+        }
         this.host.data.state.apply(res.encounter);
         if (!answer.use) {
           this.host.close();
