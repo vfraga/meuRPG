@@ -1,0 +1,647 @@
+[
+ {
+  "who": "M",
+  "method": "EndEncounter",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "ab0bc4e4-9648-451f-bc9f-88fcbb037e85",
+   "idempotencyKey": "54283afc-327a-4f4a-a6fc-b69c48702698"
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "ab0bc4e4-9648-451f-bc9f-88fcbb037e85",
+    "name": "Teatro",
+    "status": "ENCOUNTER_STATUS_ENDED",
+    "round": 1,
+    "combatants": [
+     {
+      "id": "9966f3bd-1183-4434-85d0-c24a7d043cfa",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiative": 20,
+      "initiativeBonus": 2,
+      "initiativeFace": 18,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 39,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "dde5535f-d230-4493-b503-02b2fc9cfc07",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "initiative": 14,
+      "initiativeBonus": 2,
+      "initiativeFace": 12,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 27,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "b4b83281-b79d-4b4e-b22a-494e54f881b7",
+      "label": "Lobo",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "bb522603-9eec-430a-ba7f-ebef5a9674ab",
+      "initiative": 5,
+      "initiativeBonus": 2,
+      "initiativeFace": 3,
+      "speedFt": 40,
+      "movementLeftFt": 40,
+      "reactionUsed": true,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 11,
+      "hitPointsMax": 11,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 400,
+      "movementLeftDft": 400,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:wolf",
+      "challengeRating": "1/4",
+      "reactionKind": "REACTION_KIND_OPPORTUNITY",
+      "reactionRound": 1
+     }
+    ],
+    "revision": 10,
+    "startedAt": "2026-12-23T03:21:28.389497Z",
+    "endedAt": "2026-12-23T03:21:42.043738Z",
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "StartEncounter",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "idempotencyKey": "efbe271b-7186-43ef-9287-1ba97f4b1da6",
+   "name": "Agarrão",
+   "participants": [],
+   "mode": "ENCOUNTER_MODE_THEATRE",
+   "monsters": [
+    {
+     "creatureKey": "monster:wolf",
+     "count": 1
+    }
+   ],
+   "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE",
+   "monstersHidden": false
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "3dd390f4-54d9-4cf3-aba0-f500f0735829",
+    "name": "Agarrão",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "combatants": [
+     {
+      "id": "4f20bbd2-6c9e-4b3e-a79f-25e3dadafdd5",
+      "label": "Lobo",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "bb522603-9eec-430a-ba7f-ebef5a9674ab",
+      "initiative": 21,
+      "initiativeBonus": 2,
+      "initiativeFace": 19,
+      "speedFt": 40,
+      "movementLeftFt": 40,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 11,
+      "hitPointsMax": 11,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 400,
+      "movementLeftDft": 400,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:wolf",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "5816bfa8-6f34-491e-a9f1-23d2d5dc26a5",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiativeBonus": 2,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 39,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "d005e458-d2bb-4383-9ff2-d4cfba0836e6",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "initiativeBonus": 2,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 27,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 1,
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "SubmitInitiative",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "3dd390f4-54d9-4cf3-aba0-f500f0735829",
+   "idempotencyKey": "7d344c8c-407d-41fb-bd31-5e86c96d9f65",
+   "combatantId": "4f20bbd2-6c9e-4b3e-a79f-25e3dadafdd5",
+   "d20Face": 19
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "3dd390f4-54d9-4cf3-aba0-f500f0735829",
+    "name": "Agarrão",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "combatants": [
+     {
+      "id": "4f20bbd2-6c9e-4b3e-a79f-25e3dadafdd5",
+      "label": "Lobo",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "bb522603-9eec-430a-ba7f-ebef5a9674ab",
+      "initiative": 21,
+      "initiativeBonus": 2,
+      "initiativeFace": 19,
+      "speedFt": 40,
+      "movementLeftFt": 40,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 11,
+      "hitPointsMax": 11,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 400,
+      "movementLeftDft": 400,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:wolf",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "5816bfa8-6f34-491e-a9f1-23d2d5dc26a5",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiativeBonus": 2,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 39,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "d005e458-d2bb-4383-9ff2-d4cfba0836e6",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "initiativeBonus": 2,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 27,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 2,
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "J",
+  "method": "SubmitInitiative",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "3dd390f4-54d9-4cf3-aba0-f500f0735829",
+   "idempotencyKey": "0dbcbc35-dc34-4fd0-852a-169c2422f2cf",
+   "combatantId": "5816bfa8-6f34-491e-a9f1-23d2d5dc26a5",
+   "d20Face": 12
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "3dd390f4-54d9-4cf3-aba0-f500f0735829",
+    "name": "Agarrão",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "combatants": [
+     {
+      "id": "4f20bbd2-6c9e-4b3e-a79f-25e3dadafdd5",
+      "label": "Lobo",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "5816bfa8-6f34-491e-a9f1-23d2d5dc26a5",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiative": 14,
+      "initiativeBonus": 2,
+      "initiativeFace": 12,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true
+     },
+     {
+      "id": "d005e458-d2bb-4383-9ff2-d4cfba0836e6",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 3,
+    "mode": "ENCOUNTER_MODE_THEATRE"
+   }
+  }
+ },
+ {
+  "who": "O",
+  "method": "SubmitInitiative",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "3dd390f4-54d9-4cf3-aba0-f500f0735829",
+   "idempotencyKey": "26d391bd-19e9-4a53-858f-dc0db26ee01c",
+   "combatantId": "d005e458-d2bb-4383-9ff2-d4cfba0836e6",
+   "d20Face": 8
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "3dd390f4-54d9-4cf3-aba0-f500f0735829",
+    "name": "Agarrão",
+    "status": "ENCOUNTER_STATUS_SETUP",
+    "combatants": [
+     {
+      "id": "4f20bbd2-6c9e-4b3e-a79f-25e3dadafdd5",
+      "label": "Lobo",
+      "kind": "COMBATANT_KIND_NPC",
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "5816bfa8-6f34-491e-a9f1-23d2d5dc26a5",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiative": 14,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "d005e458-d2bb-4383-9ff2-d4cfba0836e6",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "initiative": 10,
+      "initiativeBonus": 2,
+      "initiativeFace": 8,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true
+     }
+    ],
+    "revision": 4,
+    "mode": "ENCOUNTER_MODE_THEATRE"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "BeginCombat",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "3dd390f4-54d9-4cf3-aba0-f500f0735829",
+   "idempotencyKey": "b4f5916c-55cb-456c-a965-171f0aeab16a"
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "3dd390f4-54d9-4cf3-aba0-f500f0735829",
+    "name": "Agarrão",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 1,
+    "currentCombatantId": "4f20bbd2-6c9e-4b3e-a79f-25e3dadafdd5",
+    "combatants": [
+     {
+      "id": "4f20bbd2-6c9e-4b3e-a79f-25e3dadafdd5",
+      "label": "Lobo",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "bb522603-9eec-430a-ba7f-ebef5a9674ab",
+      "initiative": 21,
+      "initiativeBonus": 2,
+      "initiativeFace": 19,
+      "speedFt": 40,
+      "movementLeftFt": 40,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 11,
+      "hitPointsMax": 11,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 400,
+      "movementLeftDft": 400,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:wolf",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "5816bfa8-6f34-491e-a9f1-23d2d5dc26a5",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiative": 14,
+      "initiativeBonus": 2,
+      "initiativeFace": 12,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 39,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "d005e458-d2bb-4383-9ff2-d4cfba0836e6",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "initiative": 10,
+      "initiativeBonus": 2,
+      "initiativeFace": 8,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 27,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 5,
+    "startedAt": "2026-12-23T03:21:42.606412Z",
+    "turnGroupIds": [
+     "4f20bbd2-6c9e-4b3e-a79f-25e3dadafdd5"
+    ],
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "StartContest",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "3dd390f4-54d9-4cf3-aba0-f500f0735829",
+   "idempotencyKey": "fe3a962f-00a9-4efd-98d7-2ff8a25856a1",
+   "initiatorId": "4f20bbd2-6c9e-4b3e-a79f-25e3dadafdd5",
+   "targetId": "5816bfa8-6f34-491e-a9f1-23d2d5dc26a5",
+   "purpose": "CONTEST_PURPOSE_GRAPPLE",
+   "kind": "CONTEST_KIND_CONTEST",
+   "roll": {
+    "d20Faces": {
+     "faces": [
+      15
+     ]
+    }
+   }
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "3dd390f4-54d9-4cf3-aba0-f500f0735829",
+    "name": "Agarrão",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 1,
+    "currentCombatantId": "4f20bbd2-6c9e-4b3e-a79f-25e3dadafdd5",
+    "combatants": [
+     {
+      "id": "4f20bbd2-6c9e-4b3e-a79f-25e3dadafdd5",
+      "label": "Lobo",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "bb522603-9eec-430a-ba7f-ebef5a9674ab",
+      "initiative": 21,
+      "initiativeBonus": 2,
+      "initiativeFace": 19,
+      "speedFt": 40,
+      "movementLeftFt": 40,
+      "actionUsed": true,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 11,
+      "hitPointsMax": 11,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 400,
+      "movementLeftDft": 400,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:wolf",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "5816bfa8-6f34-491e-a9f1-23d2d5dc26a5",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiative": 14,
+      "initiativeBonus": 2,
+      "initiativeFace": 12,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 39,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "d005e458-d2bb-4383-9ff2-d4cfba0836e6",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "initiative": 10,
+      "initiativeBonus": 2,
+      "initiativeFace": 8,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 27,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 6,
+    "startedAt": "2026-12-23T03:21:42.606412Z",
+    "turnGroupIds": [
+     "4f20bbd2-6c9e-4b3e-a79f-25e3dadafdd5"
+    ],
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "reactionWindows": [
+     {
+      "id": "6e37a5d3-a0d6-4684-9f17-00da8e015b8c",
+      "kind": "REACTION_KIND_CONTEST",
+      "status": "REACTION_WINDOW_STATUS_OPEN",
+      "groupId": "96195392-7028-4514-8f73-74ae06c40f03",
+      "reactorId": "5816bfa8-6f34-491e-a9f1-23d2d5dc26a5",
+      "reactorLabel": "Salgueiro",
+      "reactorIsPlayer": true,
+      "forYou": true,
+      "answerNow": true,
+      "trigger": {
+       "actorId": "4f20bbd2-6c9e-4b3e-a79f-25e3dadafdd5",
+       "actorLabel": "Lobo",
+       "targetId": "5816bfa8-6f34-491e-a9f1-23d2d5dc26a5",
+       "targetLabel": "Salgueiro"
+      },
+      "contest": {
+       "contestId": "96195392-7028-4514-8f73-74ae06c40f03"
+      }
+     }
+    ],
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   },
+   "contest": {
+    "id": "96195392-7028-4514-8f73-74ae06c40f03",
+    "kind": "CONTEST_KIND_CONTEST",
+    "purpose": "CONTEST_PURPOSE_GRAPPLE",
+    "status": "CONTEST_STATUS_AWAITING_DEFENDER",
+    "initiatorId": "4f20bbd2-6c9e-4b3e-a79f-25e3dadafdd5",
+    "defenderId": "5816bfa8-6f34-491e-a9f1-23d2d5dc26a5",
+    "initiatorRoll": {
+     "skill": "CONTEST_SKILL_ATHLETICS",
+     "skillKey": "skill:athletics",
+     "faces": [
+      15
+     ],
+     "modifier": 1,
+     "total": 16,
+     "physical": true,
+     "mode": "ROLL_MODE_KIND_NORMAL",
+     "bonusKnown": true
+    },
+    "waitingFor": "CONTEST_WAIT_FOR_PLAYER",
+    "waitingCombatantId": "5816bfa8-6f34-491e-a9f1-23d2d5dc26a5",
+    "youAnswer": true,
+    "answerOptions": [
+     {
+      "skill": "CONTEST_SKILL_ATHLETICS",
+      "known": true,
+      "mode": "ROLL_MODE_KIND_NORMAL"
+     },
+     {
+      "skill": "CONTEST_SKILL_ACROBATICS",
+      "modifier": 2,
+      "known": true,
+      "mode": "ROLL_MODE_KIND_NORMAL",
+      "suggested": true
+     }
+    ],
+    "round": 1,
+    "createdAt": "2026-12-23T03:21:45.072926Z",
+    "initiatorBonusKnown": true
+   }
+  }
+ }
+]

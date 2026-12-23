@@ -572,5 +572,282 @@
   "evidence": "sweep/evidence/A15-warlock-5-level-back.json, sweep/evidence/A15-level-back-twice.json, sweep/evidence/A15-master-level-back-1280.png",
   "by_hand": "The master types the bonus back in \"Bônus manuais\": about 6 taps, for who notices.",
   "sure": "no, because the edit was saved once and through the API; the edit screen was opened and says nothing at step 1, the others were not read"
+ },
+ {
+  "id": "s4-A07-1",
+  "area": "A07",
+  "situation": "S9, S11",
+  "title": "A monster hits with an opportunity attack, and after the master closes the sheet nobody can apply its damage and nobody can end the turn any more.",
+  "kind": "stuck",
+  "often": "each session",
+  "steps": [
+   "Fight on a map, or in the theatre of the mind with \"Oferecer ataque de oportunidade\".",
+   "The druid walks out of the goblin's reach; the master answers \"Atacar com Cimitarra\", types 18 (hit), rolls 1d6: 5.",
+   "The sheet now reads \"Esperando o mestre aplicar o dano\" to the master, with only \"Fechar\". Tap \"Fechar\" (or press Escape after the d20, or reload).",
+   "The druid, then the next player, then the master try to end the turn."
+  ],
+  "got": "No page has a button to roll or apply that damage; the druid keeps all hit points. The players read \"esperando o mestre aplicar\". \"Encerrar turno\" and \"Próximo turno\" are refused with \"Esperando a reação do mestre: um ataque de oportunidade ainda não foi respondido.\" The master's button can carry the turn past the mover, once; the next one does not end for anybody. Removing the goblin is refused too: \"Ainda falta rolar ou aplicar o dano do ataque antes de passar o turno.\" Only \"Encerrar combate\" is left, and an ended fight does not reopen.",
+  "should": "The master applies (or refuses) the damage where they rolled it or in \"Turno\", also after a reload, and the turn goes on.",
+  "source": "docs/product/rules.md, Opportunity attacks: the mover's turn waits until the offer and the damage of its attack are settled; glossary, Dano pendente: the master applies or discards.",
+  "evidence": "sweep/evidence/A07-master-own-damage-1280.png, sweep/evidence/A07-master-own-damage-after-1280.png, sweep/evidence/A07-turn-stuck-1280.png, sweep/evidence/A07-turn-stuck-390.png, sweep/evidence/A07-stuck-remove-1280.png, sweep/evidence/A07-npc-oa-damage.json, sweep/evidence/A07-turn-stuck.json, sweep/evidence/A07-oa2-stuck.json, sweep/evidence/A07-stuck-remove.json, sweep/evidence/A07-theatre-oa.json",
+  "by_hand": "No. \"Dano/Cura\" lowers the hit points but does not free the turn; ending the fight and starting it again is the only way.",
+  "sure": "yes, four fights: three on the map, one without"
+ },
+ {
+  "id": "s4-A07-2",
+  "area": "A07",
+  "situation": "S13, S14",
+  "title": "A readied attack hits, and nobody can roll its damage; it is lost when the turn passes.",
+  "kind": "stuck",
+  "often": "now and then",
+  "steps": [
+   "The druid readies an attack with the scimitar (or the warlock a Rajada Mística); the turn passes to the monster.",
+   "The master fires it; the player answers and hits.",
+   "Look for the damage on the player's and the master's page, also after a reload; then \"Próximo turno\"."
+  ],
+  "got": "The log reads \"acertou, falta rolar o dano\", and no page has a button for it. The next turn passes without a question and the monster keeps all its hit points.",
+  "should": "The player rolls or types the damage, as after an opportunity attack.",
+  "source": "docs/product/rules.md, RN-31 (a readied attack is answered like a reaction) and glossary, Dano pendente.",
+  "evidence": "sweep/evidence/A07-readied-damage-lost-1.json, sweep/evidence/A07-readied-damage-lost.json, sweep/evidence/A07-after-readied-hit-390.png, sweep/evidence/A07-readied-hit-again-390.png, sweep/evidence/A07-readied-hit-again-master-1280.png, sweep/evidence/A07-readied-next-turn-1280.png, sweep/evidence/A07-chain-phone.json, sweep/evidence/A07-phone-released-1280.png",
+  "by_hand": "The player rolls a die at the table and the master uses \"Dano/Cura\" on the monster's row, four taps, if someone notices.",
+  "sure": "yes, three times, with a weapon and with a cantrip"
+ },
+ {
+  "id": "s4-A07-3",
+  "area": "A07",
+  "situation": "S23",
+  "title": "A goblin of a new fight starts paralysed, because Imobilizar Pessoa held another goblin when the last fight ended.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "The warlock casts Imobilizar Pessoa on the goblin and it fails the save.",
+   "The master ends the fight.",
+   "The master starts another fight with a goblin (and a wolf)."
+  ],
+  "got": "The new goblin has 7 of 7 hit points and is \"Paralisado\" from the start, on all pages; at the end of its turn the master is asked for its save and the turn waits. The caster is shown holding no concentration. It comes again in every fight with a goblin until the caster concentrates on something else; the wolf is free.",
+  "should": "A new goblin starts with no condition.",
+  "source": "docs/product/rules.md, RN-22: a monster's effects end with the combat.",
+  "evidence": "sweep/evidence/A07-hold-person-next-fight.json, sweep/evidence/A07-hold-person-ordinary-cast.json, sweep/evidence/A07-new-goblin-paralysed-1280.png, sweep/evidence/A07-new-goblin-paralysed-390.png, sweep/evidence/A07-ghost-paralysis-save-1280.png",
+  "by_hand": "The master takes the condition off in the row's \"Condições\", four taps, in each fight.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A07-4",
+  "area": "A07",
+  "situation": "S20",
+  "title": "The master's turn order does not show who is prone, grappled or paralysed; the players' order does.",
+  "kind": "confusing",
+  "often": "each fight",
+  "steps": [
+   "The master marks \"Derrubado\" on the druid in \"Condições\".",
+   "Close the row and read \"Ordem\" on the three pages."
+  ],
+  "got": "Players read \"Derrubado\" under the name. The master's row reads only \"Inic. 22 · Druida 4 · CA 15\"; the condition appears after opening that row. On the map there is a small red dot with no name; without a map there is nothing.",
+  "should": "The conditions stand under the name in the master's order too.",
+  "source": "docs/product/stories.md, line 409: conditions show as tags under the name.",
+  "evidence": "sweep/evidence/A07-order-condition-closed-1280.png, sweep/evidence/A07-order-condition-390.png, sweep/evidence/A07-order-condition.json, sweep/evidence/A07-order-no-conditions-1280.png",
+  "by_hand": "Opening each row, one tap per creature.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A07-5",
+  "area": "A07",
+  "situation": "S10, S16, S18",
+  "title": "On a monster's turn the master finds attack and movement, and no way to dash, disengage, dodge, hide or ready.",
+  "kind": "missing",
+  "often": "each fight",
+  "steps": [
+   "Goblin's turn, with and without a map.",
+   "Read its card in \"Turno\", and \"Mais ações\"."
+  ],
+  "got": "The card has \"Movimento\" (what is left), \"Ataque\", and in \"Mais ações\" \"Agarrar ou empurrar por um NPC\" and \"Oferecer ataque de oportunidade\". The goblin's own Fuga Ágil (disengage or hide as a bonus action) is nowhere.",
+  "should": "The master takes these actions for a monster as a player does for a character, so that the app counts them.",
+  "source": "SRD 5.1, Actions in Combat and Goblin (Nimble Escape). The product's texts do not speak of it for monsters.",
+  "evidence": "sweep/evidence/A07-goblin-more-actions-1280.png, sweep/evidence/A07-goblin-hides-search.json",
+  "by_hand": "Disengage: refuse each offer of the players (\"Seguir sem esperar\"). Dash: \"Movimento forçado\". Dodge and hide: the master tells the players to roll twice, each time.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A07-6",
+  "area": "A07",
+  "situation": "S17",
+  "title": "A player spends the action on \"Procurar\" with 24 beside a hidden goblin and reads \"Você não encontrou nada.\"",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "A goblin is hidden beside the druid, by the master's \"Esconder\" or by a Stealth roll of 21.",
+   "The druid uses \"Procurar\" on its turn and types 15 and 19 with +5: 20 and 24."
+  ],
+  "got": "\"Procurar\" opens \"Procurar armadilhas\". The answer is \"Nada. Você não encontrou nada.\" and the action is spent. The master reads \"Salgueiro procura ao redor\", without the total, so cannot answer either.",
+  "should": "The check is held against the hidden creature's Stealth, or the master reads the total and decides.",
+  "source": "SRD 5.1, Actions in Combat (Search) and Hiding.",
+  "evidence": "sweep/evidence/A07-search-390.png, sweep/evidence/A07-search-result-390.png, sweep/evidence/A07-search-result-1280.png, sweep/evidence/A07-search-hidden-goblin-390.png, sweep/evidence/A07-chain-scout-search.json, sweep/evidence/A07-goblin-hides-and-search.json",
+  "by_hand": "The player says the total aloud and the master taps \"Revelar\".",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A07-7",
+  "area": "A07",
+  "situation": "S25",
+  "title": "Once the turn has passed, the master can take nothing back: neither the skipped turn nor the blow on the wrong target.",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "Goblin 1 hits the druid for 5; the master passes the turn.",
+   "The table notices that the target was wrong, or that a turn was passed too soon.",
+   "Open \"Registro\"."
+  ],
+  "got": "\"Desfazer última ação\" is gone. The turn does not come back, and who was skipped waits for the next round.",
+  "should": "The master goes back a turn, or undoes in order across it. Decided, and it hurts.",
+  "source": "docs/architecture/play/creatures.md: a turn change cannot be undone; docs/product/rules.md says only that \"Desfazer última ação\" undoes the last action.",
+  "evidence": "sweep/evidence/A07-chain-mistake.json, sweep/evidence/A07-undo-over-turn-1280.png, sweep/evidence/A07-correct-by-hand-1280.png",
+  "by_hand": "Hit points and slots in \"Ajustar\", four taps per creature. The lost turn, no.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A07-8",
+  "area": "A07",
+  "situation": "S5",
+  "title": "After \"Começar o combate\" a wrong initiative cannot be corrected.",
+  "kind": "missing",
+  "often": "rare",
+  "steps": [
+   "A player types 7 instead of 17.",
+   "The fight starts.",
+   "The player and the master try to correct it."
+  ],
+  "got": "Before the start the master corrects it. After it both are refused, and the menu of the row has no entry for the initiative.",
+  "should": "The master corrects the number and the order moves.",
+  "source": "How a table plays. The product's texts do not speak of it.",
+  "evidence": "sweep/evidence/A07-ambush-initiative.json, sweep/evidence/A07-row-menu-player-1280.png",
+  "by_hand": "Playing out of the shown order all fight long.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A07-9",
+  "area": "A07",
+  "situation": "S20",
+  "title": "After a grapple is answered a notice at the top reads only \"fechou.\" to the player and \"de Salgueiro fechou: o gatilho não vale mais.\" to the master.",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "The wolf tries to grapple the druid.",
+   "The druid's player answers with \"Rolar no app\" at 390.",
+   "Read the top of both pages."
+  ],
+  "got": "The notice has no subject and speaks of a trigger, though nothing was prepared and the answer counted. It stays until \"Entendi\", and pushes the page down.",
+  "should": "No notice, or one that says what closed.",
+  "source": "docs/product/rules.md, RN-34; the notice is meant for a window that closed by itself.",
+  "evidence": "sweep/evidence/A07-notice-no-name-390.png, sweep/evidence/A07-notice-no-name-1280.png, sweep/evidence/A07-notice-no-name.json, sweep/evidence/A07-window-closed-1280.png",
+  "by_hand": "One tap on \"Entendi\" on each page.",
+  "sure": "yes, three grapples"
+ },
+ {
+  "id": "s4-A07-10",
+  "area": "A07",
+  "situation": "S7",
+  "title": "A player who has not rolled a cure yet is told \"Falta rolar o dano do seu ataque\" and \"Role o dano de Palavra Curativa\".",
+  "kind": "confusing",
+  "often": "rare",
+  "steps": [
+   "The druid casts Palavra Curativa on the warlock and the page closes before the d4.",
+   "Come back to the turn at 390 and tap \"Rolar o dano\"."
+  ],
+  "got": "The sheet reads \"Role o dano de Palavra Curativa\", \"Falta rolar o dano.\", and below in small letters \"Cura em Brasido.\" The roll heals, as it should.",
+  "should": "The page speaks of a cure.",
+  "source": "How a table plays: a player fears having hit the friend.",
+  "evidence": "sweep/evidence/A07-heal-roll-sheet-390.png, sweep/evidence/A07-heal-says-damage.json",
+  "by_hand": "It needs nothing: the roll is right.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A07-11",
+  "area": "A07",
+  "situation": "S23, S24",
+  "title": "The master ends the fight while a player's hit still waits for its damage; no page warns, and the damage is lost.",
+  "kind": "stuck",
+  "often": "rare",
+  "steps": [
+   "The warlock hits a goblin and has not rolled the damage.",
+   "The master taps \"Encerrar combate\" and reads the question, then confirms."
+  ],
+  "got": "The question speaks only of the tokens and that there is no way back. The goblin is not counted among the defeated and gives no XP.",
+  "should": "The question says that a damage is still to roll.",
+  "source": "docs/product/stories.md, line 312: \"Encerrar combate\" asks first. Of what is pending it does not speak.",
+  "evidence": "sweep/evidence/A07-end-with-pending-1280.png, sweep/evidence/A07-end-pending.json, sweep/evidence/A07-end-race.json",
+  "by_hand": "The missing XP by \"Dar XP\" with a value.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A07-12",
+  "area": "A07",
+  "situation": "S16",
+  "title": "A goblin that hid from the whole party stays drawn on its square on the players' maps, with no sign that it is hidden.",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "Goblin 1 hides with 21 against passive Perception 15 and 11; the master applies it.",
+   "Read map and order on the players' phones, also after a reload."
+  ],
+  "got": "The map and the order show the goblin as before. Attacks against it have disadvantage (\"Alvo que o atacante não vê\"), the only sign of it.",
+  "should": "Who did not notice it does not read where it is, or at least reads that it is unseen.",
+  "source": "SRD 5.1, Unseen Attackers and Targets. The product's texts speak only of what the hider's player reads.",
+  "evidence": "sweep/evidence/A07-goblin-hides-and-search.json, sweep/evidence/A07-attack-hidden-goblin-390.png",
+  "by_hand": "\"Esconder\" in the row, three taps, and then the players cannot aim at it at all.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A07-13",
+  "area": "A07",
+  "situation": "S14",
+  "title": "A screen reader says \"O mestre ajustou: 31 de 31 pontos de vida\" to a player who only spent a slot or was healed.",
+  "kind": "false",
+  "often": "rare",
+  "steps": [
+   "The warlock readies a spell with a slot, or the druid heals the warlock.",
+   "Read the text the page announces."
+  ],
+  "got": "The announcement names the master, who changed nothing.",
+  "should": "It says what happened.",
+  "source": "How a table plays: the master is asked why they changed the sheet.",
+  "evidence": "sweep/evidence/A07-slot-says-master-390.png, sweep/evidence/A07-heal-says-damage.json",
+  "by_hand": "It needs nothing.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A07-14",
+  "area": "A07",
+  "situation": "S20",
+  "title": "A character who fell to 0 and comes back is not prone.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "The goblin brings the druid to 0.",
+   "On the own turn the player types 20 for the death save."
+  ],
+  "got": "The druid has 1 hit point, no condition, and the whole movement; \"Levantar-se\" is refused because it is not prone.",
+  "should": "It is prone and spends half the movement to stand.",
+  "source": "SRD 5.1, Conditions, Unconscious: the creature falls prone. The product's texts do not speak of it.",
+  "evidence": "sweep/evidence/A07-chain-retreat.json, sweep/evidence/A07-down-turn-390.png",
+  "by_hand": "The master marks \"Derrubado\" in \"Condições\", four taps.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A07-15",
+  "area": "A07",
+  "situation": "S14",
+  "title": "Letting a readied cantrip pass warns that \"a magia e o espaço\" are lost, though a cantrip has no slot.",
+  "kind": "false",
+  "often": "rare",
+  "steps": [
+   "The warlock readies Rajada Mística; the master fires it.",
+   "Read the window."
+  ],
+  "got": "\"Deixar passar perde a magia e o espaço.\"",
+  "should": "Only the spell is lost.",
+  "source": "SRD 5.1, Cantrips.",
+  "evidence": "sweep/evidence/A07-phone-back-1280.png",
+  "by_hand": "It needs nothing.",
+  "sure": "yes"
  }
 ]

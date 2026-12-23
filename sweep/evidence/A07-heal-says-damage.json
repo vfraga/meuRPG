@@ -1,0 +1,23 @@
+[
+ {
+  "who": "J",
+  "method": "EndTurn",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "99d3aa03-a77d-4953-8549-39e9bf402f4e",
+   "idempotencyKey": "0ba8a7f9-1880-4ebe-b41c-819dad8cce9f",
+   "expectedCombatantId": "fb0c019f-a8d1-45c2-a642-933bb9bd5b78",
+   "expectedRound": 2
+  },
+  "status": 400,
+  "answer": {
+   "error": "failed_precondition",
+   "message": "a damage is still to roll or to apply",
+   "details": [
+    {
+     "reason": "ENCOUNTER_BLOCKED_REASON_PENDING_DAMAGE"
+    }
+   ]
+  }
+ }
+]

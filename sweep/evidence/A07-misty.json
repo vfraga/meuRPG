@@ -1,0 +1,957 @@
+[
+ {
+  "who": "J",
+  "method": "GetTurnOptions",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "99265cea-bdd3-42d3-88af-25769216fed4",
+   "idempotencyKey": "81686566-065c-4515-9ca6-117d1e5a37b8",
+   "combatantId": "e5bd620e-3765-494c-9211-557bb7fe240d"
+  },
+  "status": 200,
+  "answer": {
+   "options": {
+    "economy": {
+     "action": {
+      "used": true
+     },
+     "bonusAction": {
+      "available": true
+     },
+     "reaction": {
+      "available": true
+     },
+     "movement": {
+      "speedFt": 25,
+      "leftFt": 25,
+      "speedDft": 250,
+      "leftDft": 250
+     },
+     "attacksPerAction": 1
+    },
+    "attacks": [
+     {
+      "attack": {
+       "key": "equipment:scimitar",
+       "name": "Scimitar",
+       "namePt": "Cimitarra",
+       "attackBonus": 4,
+       "damage": "1d6+2",
+       "damageTypePt": "cortante",
+       "kind": "ATTACK_KIND_WEAPON",
+       "rangeFt": 5,
+       "damageDice": {
+        "count": 1,
+        "sides": 6,
+        "bonus": 2
+       },
+       "damageTypeKey": "damage-type:slashing",
+       "melee": true
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_ACTION_USED"
+      }
+     },
+     {
+      "attack": {
+       "key": "equipment:quarterstaff",
+       "name": "Quarterstaff",
+       "namePt": "Bordão",
+       "attackBonus": 2,
+       "damage": "1d6",
+       "damageTypePt": "concussão",
+       "kind": "ATTACK_KIND_WEAPON",
+       "versatileDamage": "1d8",
+       "rangeFt": 5,
+       "damageDice": {
+        "count": 1,
+        "sides": 6
+       },
+       "versatileDamageDice": {
+        "count": 1,
+        "sides": 8
+       },
+       "damageTypeKey": "damage-type:bludgeoning",
+       "melee": true,
+       "grip": "VERSATILE_GRIP_ONE_HAND_SHIELD"
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_ACTION_USED"
+      }
+     },
+     {
+      "attack": {
+       "key": "spell:produce-flame",
+       "name": "Produce Flame",
+       "namePt": "Criar Chamas",
+       "attackBonus": 5,
+       "damage": "1d8",
+       "damageTypePt": "fogo",
+       "kind": "ATTACK_KIND_SPELL",
+       "rangeFt": 30,
+       "damageDice": {
+        "count": 1,
+        "sides": 8
+       },
+       "damageTypeKey": "damage-type:fire",
+       "beams": 1,
+       "spellDice": "1d8",
+       "magical": true
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_ACTION_USED"
+      }
+     },
+     {
+      "attack": {
+       "key": "attack:unarmed-strike",
+       "name": "Unarmed Strike",
+       "namePt": "Golpe desarmado",
+       "attackBonus": 2,
+       "damage": "1",
+       "damageTypePt": "concussão",
+       "kind": "ATTACK_KIND_WEAPON",
+       "rangeFt": 5,
+       "damageDice": {
+        "bonus": 1
+       },
+       "damageTypeKey": "damage-type:bludgeoning",
+       "melee": true
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_ACTION_USED"
+      }
+     }
+    ],
+    "spells": [
+     {
+      "spell": {
+       "key": "spell:shillelagh",
+       "name": "Shillelagh",
+       "namePt": "Bordão Místico",
+       "schoolKey": "school:transmutation",
+       "schoolNamePt": "Transmutação",
+       "classKeys": [
+        "class:druid"
+       ]
+      },
+      "economy": "ACTION_ECONOMY_BONUS_ACTION",
+      "enabled": true
+     },
+     {
+      "spell": {
+       "key": "spell:healing-word",
+       "name": "Healing Word",
+       "namePt": "Palavra Curativa",
+       "level": 1,
+       "schoolKey": "school:evocation",
+       "schoolNamePt": "Evocação",
+       "classKeys": [
+        "class:bard",
+        "class:cleric",
+        "class:druid"
+       ]
+      },
+      "economy": "ACTION_ECONOMY_BONUS_ACTION",
+      "enabled": true,
+      "slots": [
+       {
+        "level": 1,
+        "free": 4,
+        "total": 4
+       },
+       {
+        "level": 2,
+        "free": 3,
+        "total": 3
+       }
+      ]
+     },
+     {
+      "spell": {
+       "key": "spell:guidance",
+       "name": "Guidance",
+       "namePt": "Orientação",
+       "schoolKey": "school:divination",
+       "schoolNamePt": "Adivinhação",
+       "classKeys": [
+        "class:cleric",
+        "class:druid"
+       ],
+       "concentration": true
+      },
+      "economy": "ACTION_ECONOMY_ACTION",
+      "reason": {
+       "code": "DISABLED_REASON_CODE_ACTION_USED"
+      }
+     },
+     {
+      "spell": {
+       "key": "spell:entangle",
+       "name": "Entangle",
+       "namePt": "Constrição",
+       "level": 1,
+       "schoolKey": "school:conjuration",
+       "schoolNamePt": "Conjuração",
+       "classKeys": [
+        "class:druid"
+       ],
+       "concentration": true
+      },
+      "economy": "ACTION_ECONOMY_ACTION",
+      "reason": {
+       "code": "DISABLED_REASON_CODE_ACTION_USED"
+      },
+      "slots": [
+       {
+        "level": 1,
+        "free": 4,
+        "total": 4
+       },
+       {
+        "level": 2,
+        "free": 3,
+        "total": 3
+       }
+      ]
+     },
+     {
+      "spell": {
+       "key": "spell:cure-wounds",
+       "name": "Cure Wounds",
+       "namePt": "Curar Ferimentos",
+       "level": 1,
+       "schoolKey": "school:evocation",
+       "schoolNamePt": "Evocação",
+       "classKeys": [
+        "class:bard",
+        "class:cleric",
+        "class:druid",
+        "class:paladin",
+        "class:ranger"
+       ]
+      },
+      "economy": "ACTION_ECONOMY_ACTION",
+      "reason": {
+       "code": "DISABLED_REASON_CODE_ACTION_USED"
+      },
+      "slots": [
+       {
+        "level": 1,
+        "free": 4,
+        "total": 4
+       },
+       {
+        "level": 2,
+        "free": 3,
+        "total": 3
+       }
+      ]
+     },
+     {
+      "spell": {
+       "key": "spell:thunderwave",
+       "name": "Thunderwave",
+       "namePt": "Onda Trovejante",
+       "level": 1,
+       "schoolKey": "school:evocation",
+       "schoolNamePt": "Evocação",
+       "classKeys": [
+        "class:bard",
+        "class:druid",
+        "class:sorcerer",
+        "class:wizard"
+       ]
+      },
+      "economy": "ACTION_ECONOMY_ACTION",
+      "reason": {
+       "code": "DISABLED_REASON_CODE_ACTION_USED"
+      },
+      "slots": [
+       {
+        "level": 1,
+        "free": 4,
+        "total": 4
+       },
+       {
+        "level": 2,
+        "free": 3,
+        "total": 3
+       }
+      ]
+     },
+     {
+      "spell": {
+       "key": "spell:spike-growth",
+       "name": "Spike Growth",
+       "namePt": "Crescer Espinhos",
+       "level": 2,
+       "schoolKey": "school:transmutation",
+       "schoolNamePt": "Transmutação",
+       "classKeys": [
+        "class:druid",
+        "class:ranger"
+       ],
+       "concentration": true
+      },
+      "economy": "ACTION_ECONOMY_ACTION",
+      "reason": {
+       "code": "DISABLED_REASON_CODE_ACTION_USED"
+      },
+      "slots": [
+       {
+        "level": 2,
+        "free": 3,
+        "total": 3
+       }
+      ]
+     },
+     {
+      "spell": {
+       "key": "spell:hold-person",
+       "name": "Hold Person",
+       "namePt": "Imobilizar Pessoa",
+       "level": 2,
+       "schoolKey": "school:enchantment",
+       "schoolNamePt": "Encantamento",
+       "classKeys": [
+        "class:bard",
+        "class:cleric",
+        "class:druid",
+        "class:sorcerer",
+        "class:warlock",
+        "class:wizard"
+       ],
+       "concentration": true
+      },
+      "economy": "ACTION_ECONOMY_ACTION",
+      "reason": {
+       "code": "DISABLED_REASON_CODE_ACTION_USED"
+      },
+      "slots": [
+       {
+        "level": 2,
+        "free": 3,
+        "total": 3
+       }
+      ]
+     }
+    ],
+    "standardActions": [
+     {
+      "action": {
+       "key": "standard:attack",
+       "namePt": "Atacar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_ACTION_USED"
+      }
+     },
+     {
+      "action": {
+       "key": "standard:cast-a-spell",
+       "namePt": "Conjurar uma magia",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_ACTION_USED"
+      }
+     },
+     {
+      "action": {
+       "key": "standard:dash",
+       "namePt": "Disparada",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_ACTION_USED"
+      }
+     },
+     {
+      "action": {
+       "key": "standard:disengage",
+       "namePt": "Desengajar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_ACTION_USED"
+      }
+     },
+     {
+      "action": {
+       "key": "standard:dodge",
+       "namePt": "Esquivar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_ACTION_USED"
+      }
+     },
+     {
+      "action": {
+       "key": "standard:help",
+       "namePt": "Ajudar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_ACTION_USED"
+      }
+     },
+     {
+      "action": {
+       "key": "standard:hide",
+       "namePt": "Esconder",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_ACTION_USED"
+      }
+     },
+     {
+      "action": {
+       "key": "standard:ready",
+       "namePt": "Preparar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_ACTION_USED"
+      },
+      "viaReadyAction": true
+     },
+     {
+      "action": {
+       "key": "standard:search",
+       "namePt": "Procurar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_ACTION_USED"
+      }
+     },
+     {
+      "action": {
+       "key": "standard:use-an-object",
+       "namePt": "Usar um objeto",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_ACTION_USED"
+      }
+     }
+    ],
+    "featureActions": [
+     {
+      "action": {
+       "key": "feature:wild-shape-cr-1-4-or-below-no-flying-or-swim-speed",
+       "namePt": "Forma Selvagem",
+       "economy": "ACTION_ECONOMY_ACTION",
+       "resourceKey": "wild_shape",
+       "sourceKey": "feature:wild-shape-cr-1-4-or-below-no-flying-or-swim-speed"
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_ACTION_USED"
+      },
+      "usesLeft": 2
+     }
+    ],
+    "jumps": {
+     "longRunningDft": 100,
+     "longStandingDft": 50,
+     "highRunningDft": 30,
+     "highStandingDft": 15
+    },
+    "mount": {}
+   },
+   "yourTurn": true,
+   "attackTargets": [
+    {
+     "attackKey": "equipment:scimitar",
+     "targets": [
+      {
+       "combatantId": "6ed2da28-19e1-4cd6-98b5-3c4ba0dfa457",
+       "label": "Goblin 1",
+       "state": "COMBATANT_STATE_UNHURT",
+       "distanceFt": 15,
+       "tooFar": true,
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      },
+      {
+       "combatantId": "784d5d9c-3ed0-4cad-91c1-f5dab2a606cc",
+       "label": "Goblin 2",
+       "state": "COMBATANT_STATE_UNHURT",
+       "distanceFt": 35,
+       "tooFar": true,
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      },
+      {
+       "combatantId": "1942648e-a30e-4892-8655-a1c619d2ed59",
+       "label": "Brasido",
+       "distanceFt": 25,
+       "tooFar": true,
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      }
+     ]
+    },
+    {
+     "attackKey": "equipment:quarterstaff",
+     "targets": [
+      {
+       "combatantId": "6ed2da28-19e1-4cd6-98b5-3c4ba0dfa457",
+       "label": "Goblin 1",
+       "state": "COMBATANT_STATE_UNHURT",
+       "distanceFt": 15,
+       "tooFar": true,
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      },
+      {
+       "combatantId": "784d5d9c-3ed0-4cad-91c1-f5dab2a606cc",
+       "label": "Goblin 2",
+       "state": "COMBATANT_STATE_UNHURT",
+       "distanceFt": 35,
+       "tooFar": true,
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      },
+      {
+       "combatantId": "1942648e-a30e-4892-8655-a1c619d2ed59",
+       "label": "Brasido",
+       "distanceFt": 25,
+       "tooFar": true,
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      }
+     ]
+    },
+    {
+     "attackKey": "spell:produce-flame",
+     "targets": [
+      {
+       "combatantId": "6ed2da28-19e1-4cd6-98b5-3c4ba0dfa457",
+       "label": "Goblin 1",
+       "state": "COMBATANT_STATE_UNHURT",
+       "distanceFt": 15,
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      },
+      {
+       "combatantId": "784d5d9c-3ed0-4cad-91c1-f5dab2a606cc",
+       "label": "Goblin 2",
+       "state": "COMBATANT_STATE_UNHURT",
+       "distanceFt": 35,
+       "tooFar": true,
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_DISADVANTAGE",
+       "sources": [
+        {
+         "kind": "ADVANTAGE_SOURCE_KIND_LONG_RANGE",
+         "effect": "ROLL_MODE_DISADVANTAGE",
+         "textPt": "Além do alcance normal: desvantagem"
+        }
+       ]
+      },
+      {
+       "combatantId": "e5bd620e-3765-494c-9211-557bb7fe240d",
+       "label": "Salgueiro",
+       "distanceFt": 0,
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      },
+      {
+       "combatantId": "1942648e-a30e-4892-8655-a1c619d2ed59",
+       "label": "Brasido",
+       "distanceFt": 25,
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      }
+     ]
+    },
+    {
+     "attackKey": "attack:unarmed-strike",
+     "targets": [
+      {
+       "combatantId": "6ed2da28-19e1-4cd6-98b5-3c4ba0dfa457",
+       "label": "Goblin 1",
+       "state": "COMBATANT_STATE_UNHURT",
+       "distanceFt": 15,
+       "tooFar": true,
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      },
+      {
+       "combatantId": "784d5d9c-3ed0-4cad-91c1-f5dab2a606cc",
+       "label": "Goblin 2",
+       "state": "COMBATANT_STATE_UNHURT",
+       "distanceFt": 35,
+       "tooFar": true,
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      },
+      {
+       "combatantId": "1942648e-a30e-4892-8655-a1c619d2ed59",
+       "label": "Brasido",
+       "distanceFt": 25,
+       "tooFar": true,
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      }
+     ]
+    }
+   ],
+   "pendingDamages": [
+    {
+     "id": "5417db64-4fff-4d6f-a187-109fb6eaa3d0",
+     "attackerId": "e5bd620e-3765-494c-9211-557bb7fe240d",
+     "targetId": "6ed2da28-19e1-4cd6-98b5-3c4ba0dfa457",
+     "attackKey": "spell:produce-flame",
+     "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL",
+     "diceCount": 1,
+     "diceSides": 8,
+     "damageTypeKey": "damage-type:fire",
+     "damageTypePt": "fogo"
+    }
+   ],
+   "spellTargets": [
+    {
+     "spellKey": "spell:shillelagh",
+     "targets": [
+      {
+       "combatantId": "e5bd620e-3765-494c-9211-557bb7fe240d",
+       "label": "Salgueiro",
+       "distanceFt": 0,
+       "cover": "COVER_DEGREE_NONE"
+      }
+     ]
+    },
+    {
+     "spellKey": "spell:healing-word",
+     "targets": [
+      {
+       "combatantId": "6ed2da28-19e1-4cd6-98b5-3c4ba0dfa457",
+       "label": "Goblin 1",
+       "state": "COMBATANT_STATE_UNHURT",
+       "distanceFt": 15,
+       "cover": "COVER_DEGREE_NONE"
+      },
+      {
+       "combatantId": "784d5d9c-3ed0-4cad-91c1-f5dab2a606cc",
+       "label": "Goblin 2",
+       "state": "COMBATANT_STATE_UNHURT",
+       "distanceFt": 35,
+       "cover": "COVER_DEGREE_NONE"
+      },
+      {
+       "combatantId": "e5bd620e-3765-494c-9211-557bb7fe240d",
+       "label": "Salgueiro",
+       "distanceFt": 0,
+       "cover": "COVER_DEGREE_NONE"
+      },
+      {
+       "combatantId": "1942648e-a30e-4892-8655-a1c619d2ed59",
+       "label": "Brasido",
+       "distanceFt": 25,
+       "cover": "COVER_DEGREE_NONE"
+      }
+     ],
+     "maxTargets": 1
+    }
+   ],
+   "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE",
+   "contestAttackOptions": [
+    {
+     "kind": "CONTEST_ATTACK_OPTION_KIND_GRAPPLE",
+     "replacesAttack": true,
+     "reason": {
+      "code": "DISABLED_REASON_CODE_ACTION_USED"
+     },
+     "rollOption": {
+      "known": true,
+      "mode": "ROLL_MODE_KIND_NORMAL"
+     }
+    },
+    {
+     "kind": "CONTEST_ATTACK_OPTION_KIND_SHOVE",
+     "replacesAttack": true,
+     "reason": {
+      "code": "DISABLED_REASON_CODE_ACTION_USED"
+     },
+     "rollOption": {
+      "known": true,
+      "mode": "ROLL_MODE_KIND_NORMAL"
+     }
+    }
+   ],
+   "contestState": {
+    "hideActions": [
+     {
+      "key": "standard:hide",
+      "economy": "ACTION_ECONOMY_ACTION",
+      "reason": {
+       "code": "DISABLED_REASON_CODE_ACTION_USED"
+      }
+     }
+    ],
+    "helpAction": {
+     "key": "standard:help",
+     "economy": "ACTION_ECONOMY_ACTION",
+     "reason": {
+      "code": "DISABLED_REASON_CODE_ACTION_USED"
+     }
+    },
+    "hideOption": {
+     "modifier": 2,
+     "known": true,
+     "mode": "ROLL_MODE_KIND_NORMAL"
+    }
+   }
+  }
+ },
+ {
+  "who": "J",
+  "method": "RollDamage",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "99265cea-bdd3-42d3-88af-25769216fed4",
+   "idempotencyKey": "b3de1ff1-7c05-46d6-a8ef-e5d605f0a4f6",
+   "pendingDamageId": "5417db64-4fff-4d6f-a187-109fb6eaa3d0",
+   "rollInApp": true
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "99265cea-bdd3-42d3-88af-25769216fed4",
+    "name": "Goblin furtivo",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 1,
+    "mapId": "f501b117-eae4-4780-aca3-f69a9e868b9e",
+    "gridColumns": 29,
+    "gridRows": 21,
+    "currentCombatantId": "e5bd620e-3765-494c-9211-557bb7fe240d",
+    "combatants": [
+     {
+      "id": "6ed2da28-19e1-4cd6-98b5-3c4ba0dfa457",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "placed": true,
+      "col": 7,
+      "row": 12,
+      "state": "COMBATANT_STATE_HURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "784d5d9c-3ed0-4cad-91c1-f5dab2a606cc",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "placed": true,
+      "col": 10,
+      "row": 16,
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "e5bd620e-3765-494c-9211-557bb7fe240d",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiative": 14,
+      "initiativeBonus": 2,
+      "initiativeFace": 12,
+      "placed": true,
+      "col": 4,
+      "row": 12,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "actionUsed": true,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true
+     },
+     {
+      "id": "1942648e-a30e-4892-8655-a1c619d2ed59",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "initiative": 10,
+      "placed": true,
+      "col": 9,
+      "row": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 19,
+    "startedAt": "2026-12-23T03:22:03.236179Z",
+    "turnGroupIds": [
+     "e5bd620e-3765-494c-9211-557bb7fe240d"
+    ],
+    "mode": "ENCOUNTER_MODE_GRID"
+   },
+   "pendingDamage": {
+    "id": "5417db64-4fff-4d6f-a187-109fb6eaa3d0",
+    "attackerId": "e5bd620e-3765-494c-9211-557bb7fe240d",
+    "targetId": "6ed2da28-19e1-4cd6-98b5-3c4ba0dfa457",
+    "attackKey": "spell:produce-flame",
+    "status": "PENDING_DAMAGE_STATUS_APPLIED",
+    "diceCount": 1,
+    "diceSides": 8,
+    "damageTypeKey": "damage-type:fire",
+    "damageTypePt": "fogo",
+    "roll": {
+     "diceCount": 1,
+     "diceSides": 8,
+     "faces": [
+      3
+     ],
+     "total": 3
+    },
+    "amount": 3
+   }
+  }
+ },
+ {
+  "who": "J",
+  "method": "EndTurn",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "99265cea-bdd3-42d3-88af-25769216fed4",
+   "idempotencyKey": "be097eb2-21d1-40a1-9a34-c0855d3fcdb4",
+   "expectedCombatantId": "e5bd620e-3765-494c-9211-557bb7fe240d",
+   "expectedRound": 1
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "99265cea-bdd3-42d3-88af-25769216fed4",
+    "name": "Goblin furtivo",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 1,
+    "mapId": "f501b117-eae4-4780-aca3-f69a9e868b9e",
+    "gridColumns": 29,
+    "gridRows": 21,
+    "currentCombatantId": "1942648e-a30e-4892-8655-a1c619d2ed59",
+    "combatants": [
+     {
+      "id": "6ed2da28-19e1-4cd6-98b5-3c4ba0dfa457",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "placed": true,
+      "col": 7,
+      "row": 12,
+      "state": "COMBATANT_STATE_HURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "784d5d9c-3ed0-4cad-91c1-f5dab2a606cc",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "placed": true,
+      "col": 10,
+      "row": 16,
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "e5bd620e-3765-494c-9211-557bb7fe240d",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiative": 14,
+      "initiativeBonus": 2,
+      "initiativeFace": 12,
+      "placed": true,
+      "col": 4,
+      "row": 12,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "actionUsed": true,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true
+     },
+     {
+      "id": "1942648e-a30e-4892-8655-a1c619d2ed59",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "initiative": 10,
+      "placed": true,
+      "col": 9,
+      "row": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 20,
+    "startedAt": "2026-12-23T03:22:03.236179Z",
+    "turnGroupIds": [
+     "1942648e-a30e-4892-8655-a1c619d2ed59"
+    ],
+    "mode": "ENCOUNTER_MODE_GRID"
+   }
+  }
+ },
+ {
+  "who": "O",
+  "method": "CastSpell",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "99265cea-bdd3-42d3-88af-25769216fed4",
+   "idempotencyKey": "da04f5ec-ba5e-44f0-86bb-3a7303ab05f2",
+   "casterId": "1942648e-a30e-4892-8655-a1c619d2ed59",
+   "spellKey": "spell:misty-step",
+   "targets": [],
+   "slot": {
+    "level": 2,
+    "pact": true
+   },
+   "rollInApp": true
+  },
+  "status": 400,
+  "answer": {
+   "error": "failed_precondition",
+   "message": "pick the square to teleport to",
+   "details": [
+    {
+     "reason": "ENCOUNTER_BLOCKED_REASON_DESTINATION_REQUIRED"
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "UndoLastAction",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "99265cea-bdd3-42d3-88af-25769216fed4",
+   "idempotencyKey": "98f794ea-f643-48a7-98cd-db85560ad605"
+  },
+  "status": 400,
+  "answer": {
+   "error": "invalid_argument",
+   "message": "expected_event_id must be a UUID",
+   "details": []
+  }
+ }
+]

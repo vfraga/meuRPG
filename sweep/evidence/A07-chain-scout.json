@@ -1,0 +1,112 @@
+[
+ {
+  "who": "M",
+  "method": "UndoLastAction",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "1710bea0-04ec-409c-b454-aeaa7deb399c",
+   "idempotencyKey": "e4a3de56-f8eb-46ca-b7a2-d90d595893c3",
+   "expectedEventId": "d6de44dd-0f7e-4fcb-a1e2-862c9e34369c"
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "1710bea0-04ec-409c-b454-aeaa7deb399c",
+    "name": "Batedor",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 1,
+    "mapId": "f501b117-eae4-4780-aca3-f69a9e868b9e",
+    "mapPointId": "d3318436-b4de-4401-b776-661f3cc32edf",
+    "gridColumns": 29,
+    "gridRows": 21,
+    "currentCombatantId": "fc044e79-1bbc-4a3b-8ce2-3b649e93a130",
+    "combatants": [
+     {
+      "id": "f48c932c-2342-4dd4-bb5d-7d283cf168b2",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "026ae2fe-8931-41d9-81ba-999a546b36d6",
+      "hidden": true,
+      "initiative": 20,
+      "initiativeBonus": 2,
+      "initiativeFace": 18,
+      "placed": true,
+      "col": 5,
+      "row": 14,
+      "speedFt": 30,
+      "movementUsedFt": 20,
+      "movementLeftFt": 10,
+      "actionUsed": true,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementUsedDft": 200,
+      "movementLeftDft": 100,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "fc044e79-1bbc-4a3b-8ce2-3b649e93a130",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiative": 14,
+      "initiativeBonus": 2,
+      "initiativeFace": 12,
+      "placed": true,
+      "col": 4,
+      "row": 13,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 4,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "a9351ca5-b5d1-4667-bb54-1d3fdc386584",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "initiative": 12,
+      "initiativeBonus": 2,
+      "initiativeFace": 10,
+      "placed": true,
+      "col": 4,
+      "row": 15,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 15,
+    "startedAt": "2026-12-23T03:17:47.549685Z",
+    "turnGroupIds": [
+     "fc044e79-1bbc-4a3b-8ce2-3b649e93a130"
+    ],
+    "mode": "ENCOUNTER_MODE_GRID",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ }
+]

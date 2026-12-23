@@ -1,0 +1,619 @@
+[
+ {
+  "who": "M",
+  "method": "EndTurn",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "1710bea0-04ec-409c-b454-aeaa7deb399c",
+   "idempotencyKey": "e2aa3f82-40ec-4e13-9e5a-b3c92d9fb044",
+   "expectedCombatantId": "f48c932c-2342-4dd4-bb5d-7d283cf168b2",
+   "expectedRound": 2
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "1710bea0-04ec-409c-b454-aeaa7deb399c",
+    "name": "Batedor",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 2,
+    "mapId": "f501b117-eae4-4780-aca3-f69a9e868b9e",
+    "mapPointId": "d3318436-b4de-4401-b776-661f3cc32edf",
+    "gridColumns": 29,
+    "gridRows": 21,
+    "currentCombatantId": "fc044e79-1bbc-4a3b-8ce2-3b649e93a130",
+    "combatants": [
+     {
+      "id": "f48c932c-2342-4dd4-bb5d-7d283cf168b2",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "026ae2fe-8931-41d9-81ba-999a546b36d6",
+      "initiative": 20,
+      "initiativeBonus": 2,
+      "initiativeFace": 18,
+      "placed": true,
+      "col": 5,
+      "row": 14,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "actionUsed": true,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "fc044e79-1bbc-4a3b-8ce2-3b649e93a130",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiative": 14,
+      "initiativeBonus": 2,
+      "initiativeFace": 12,
+      "placed": true,
+      "col": 4,
+      "row": 13,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "state": "COMBATANT_STATE_DOWN",
+      "hitPointsCurrent": 0,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "deathSaveDue": true,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "a9351ca5-b5d1-4667-bb54-1d3fdc386584",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "initiative": 12,
+      "initiativeBonus": 2,
+      "initiativeFace": 10,
+      "placed": true,
+      "col": 4,
+      "row": 15,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 23,
+    "startedAt": "2026-12-23T03:17:47.549685Z",
+    "turnGroupIds": [
+     "fc044e79-1bbc-4a3b-8ce2-3b649e93a130"
+    ],
+    "mode": "ENCOUNTER_MODE_GRID",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "J",
+  "method": "EndTurn",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "1710bea0-04ec-409c-b454-aeaa7deb399c",
+   "idempotencyKey": "3038363e-8c50-4fca-92a9-5a46c66b2864",
+   "expectedCombatantId": "fc044e79-1bbc-4a3b-8ce2-3b649e93a130",
+   "expectedRound": 2
+  },
+  "status": 400,
+  "answer": {
+   "error": "failed_precondition",
+   "message": "roll your death save before ending the turn",
+   "details": [
+    {
+     "reason": "ENCOUNTER_BLOCKED_REASON_DEATH_SAVE_DUE"
+    }
+   ]
+  }
+ },
+ {
+  "who": "J",
+  "method": "StandUp",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "1710bea0-04ec-409c-b454-aeaa7deb399c",
+   "idempotencyKey": "303b8d37-1540-4795-87e1-a135300cd6b9",
+   "combatantId": "fc044e79-1bbc-4a3b-8ce2-3b649e93a130"
+  },
+  "status": 400,
+  "answer": {
+   "error": "failed_precondition",
+   "message": "the combatant is not prone",
+   "details": [
+    {
+     "reason": "ENCOUNTER_BLOCKED_REASON_NOT_PRONE"
+    }
+   ]
+  }
+ },
+ {
+  "who": "J",
+  "method": "CastSpell",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "1710bea0-04ec-409c-b454-aeaa7deb399c",
+   "idempotencyKey": "e59d1125-5b25-4526-b6bb-0d7a2617d871",
+   "casterId": "fc044e79-1bbc-4a3b-8ce2-3b649e93a130",
+   "spellKey": "spell:healing-word",
+   "targets": [
+    {
+     "combatantId": "fc044e79-1bbc-4a3b-8ce2-3b649e93a130"
+    }
+   ],
+   "slot": {
+    "level": 1
+   },
+   "rollInApp": true
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "1710bea0-04ec-409c-b454-aeaa7deb399c",
+    "name": "Batedor",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 2,
+    "mapId": "f501b117-eae4-4780-aca3-f69a9e868b9e",
+    "gridColumns": 29,
+    "gridRows": 21,
+    "currentCombatantId": "fc044e79-1bbc-4a3b-8ce2-3b649e93a130",
+    "combatants": [
+     {
+      "id": "f48c932c-2342-4dd4-bb5d-7d283cf168b2",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "placed": true,
+      "col": 5,
+      "row": 14,
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "fc044e79-1bbc-4a3b-8ce2-3b649e93a130",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiative": 14,
+      "initiativeBonus": 2,
+      "initiativeFace": 12,
+      "placed": true,
+      "col": 4,
+      "row": 13,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "bonusActionUsed": true,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true
+     },
+     {
+      "id": "a9351ca5-b5d1-4667-bb54-1d3fdc386584",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "initiative": 12,
+      "placed": true,
+      "col": 4,
+      "row": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 21,
+    "startedAt": "2026-12-23T03:17:47.549685Z",
+    "turnGroupIds": [
+     "fc044e79-1bbc-4a3b-8ce2-3b649e93a130"
+    ],
+    "mode": "ENCOUNTER_MODE_GRID"
+   },
+   "cast": {
+    "castId": "a3dab374-efe6-43d4-b85b-dfd5a67db78e",
+    "spellKey": "spell:healing-word",
+    "slot": {
+     "level": 1
+    },
+    "targets": [
+     {
+      "combatantId": "fc044e79-1bbc-4a3b-8ce2-3b649e93a130",
+      "pendingDamageId": "d9c19a88-3d96-4df8-90d5-e8da3c513369",
+      "cover": "COVER_DEGREE_NONE",
+      "attackMode": "ROLL_MODE_NORMAL"
+     }
+    ],
+    "pendingDamages": [
+     {
+      "id": "d9c19a88-3d96-4df8-90d5-e8da3c513369",
+      "attackerId": "fc044e79-1bbc-4a3b-8ce2-3b649e93a130",
+      "targetId": "fc044e79-1bbc-4a3b-8ce2-3b649e93a130",
+      "attackKey": "spell:healing-word",
+      "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL",
+      "diceCount": 1,
+      "diceSides": 4,
+      "bonus": 3,
+      "castId": "a3dab374-efe6-43d4-b85b-dfd5a67db78e",
+      "healing": true
+     }
+    ]
+   }
+  }
+ },
+ {
+  "who": "J",
+  "method": "RollDamage",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "1710bea0-04ec-409c-b454-aeaa7deb399c",
+   "idempotencyKey": "6dec96ea-31d8-4332-842c-b8bb390955e9",
+   "pendingDamageId": "d9c19a88-3d96-4df8-90d5-e8da3c513369",
+   "rollInApp": true
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "1710bea0-04ec-409c-b454-aeaa7deb399c",
+    "name": "Batedor",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 2,
+    "mapId": "f501b117-eae4-4780-aca3-f69a9e868b9e",
+    "gridColumns": 29,
+    "gridRows": 21,
+    "currentCombatantId": "fc044e79-1bbc-4a3b-8ce2-3b649e93a130",
+    "combatants": [
+     {
+      "id": "f48c932c-2342-4dd4-bb5d-7d283cf168b2",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "placed": true,
+      "col": 5,
+      "row": 14,
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "fc044e79-1bbc-4a3b-8ce2-3b649e93a130",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiative": 14,
+      "initiativeBonus": 2,
+      "initiativeFace": 12,
+      "placed": true,
+      "col": 4,
+      "row": 13,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "bonusActionUsed": true,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true
+     },
+     {
+      "id": "a9351ca5-b5d1-4667-bb54-1d3fdc386584",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "initiative": 12,
+      "placed": true,
+      "col": 4,
+      "row": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 22,
+    "startedAt": "2026-12-23T03:17:47.549685Z",
+    "turnGroupIds": [
+     "fc044e79-1bbc-4a3b-8ce2-3b649e93a130"
+    ],
+    "mode": "ENCOUNTER_MODE_GRID"
+   },
+   "pendingDamage": {
+    "id": "d9c19a88-3d96-4df8-90d5-e8da3c513369",
+    "attackerId": "fc044e79-1bbc-4a3b-8ce2-3b649e93a130",
+    "targetId": "fc044e79-1bbc-4a3b-8ce2-3b649e93a130",
+    "attackKey": "spell:healing-word",
+    "status": "PENDING_DAMAGE_STATUS_APPLIED",
+    "diceCount": 1,
+    "diceSides": 4,
+    "bonus": 3,
+    "roll": {
+     "diceCount": 1,
+     "diceSides": 4,
+     "faces": [
+      2
+     ],
+     "modifier": 3,
+     "total": 5
+    },
+    "amount": 5,
+    "castId": "a3dab374-efe6-43d4-b85b-dfd5a67db78e",
+    "healing": true
+   }
+  }
+ },
+ {
+  "who": "J",
+  "method": "TakeAction",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "1710bea0-04ec-409c-b454-aeaa7deb399c",
+   "idempotencyKey": "39d9948c-afec-4028-8a2d-52ac2b1735d3",
+   "combatantId": "fc044e79-1bbc-4a3b-8ce2-3b649e93a130",
+   "actionKey": "standard:disengage"
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "1710bea0-04ec-409c-b454-aeaa7deb399c",
+    "name": "Batedor",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 2,
+    "mapId": "f501b117-eae4-4780-aca3-f69a9e868b9e",
+    "gridColumns": 29,
+    "gridRows": 21,
+    "currentCombatantId": "fc044e79-1bbc-4a3b-8ce2-3b649e93a130",
+    "combatants": [
+     {
+      "id": "f48c932c-2342-4dd4-bb5d-7d283cf168b2",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "placed": true,
+      "col": 5,
+      "row": 14,
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "fc044e79-1bbc-4a3b-8ce2-3b649e93a130",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiative": 14,
+      "initiativeBonus": 2,
+      "initiativeFace": 12,
+      "placed": true,
+      "col": 4,
+      "row": 13,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "actionUsed": true,
+      "bonusActionUsed": true,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE",
+      "disengaged": true,
+      "controlledByMe": true
+     },
+     {
+      "id": "a9351ca5-b5d1-4667-bb54-1d3fdc386584",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "initiative": 12,
+      "placed": true,
+      "col": 4,
+      "row": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 23,
+    "startedAt": "2026-12-23T03:17:47.549685Z",
+    "turnGroupIds": [
+     "fc044e79-1bbc-4a3b-8ce2-3b649e93a130"
+    ],
+    "mode": "ENCOUNTER_MODE_GRID"
+   }
+  }
+ },
+ {
+  "who": "J",
+  "method": "MoveCombatant",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "1710bea0-04ec-409c-b454-aeaa7deb399c",
+   "idempotencyKey": "e63c8562-7656-404a-a31c-3123d618cf51",
+   "combatantId": "fc044e79-1bbc-4a3b-8ce2-3b649e93a130",
+   "col": 4,
+   "row": 12
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "1710bea0-04ec-409c-b454-aeaa7deb399c",
+    "name": "Batedor",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 2,
+    "mapId": "f501b117-eae4-4780-aca3-f69a9e868b9e",
+    "gridColumns": 29,
+    "gridRows": 21,
+    "currentCombatantId": "fc044e79-1bbc-4a3b-8ce2-3b649e93a130",
+    "combatants": [
+     {
+      "id": "f48c932c-2342-4dd4-bb5d-7d283cf168b2",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "placed": true,
+      "col": 5,
+      "row": 14,
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "fc044e79-1bbc-4a3b-8ce2-3b649e93a130",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiative": 14,
+      "initiativeBonus": 2,
+      "initiativeFace": 12,
+      "placed": true,
+      "col": 4,
+      "row": 12,
+      "speedFt": 25,
+      "movementUsedFt": 5,
+      "movementLeftFt": 20,
+      "actionUsed": true,
+      "bonusActionUsed": true,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementUsedDft": 50,
+      "movementLeftDft": 200,
+      "coverMark": "COVER_DEGREE_NONE",
+      "disengaged": true,
+      "controlledByMe": true
+     },
+     {
+      "id": "a9351ca5-b5d1-4667-bb54-1d3fdc386584",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "initiative": 12,
+      "placed": true,
+      "col": 4,
+      "row": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 24,
+    "startedAt": "2026-12-23T03:17:47.549685Z",
+    "turnGroupIds": [
+     "fc044e79-1bbc-4a3b-8ce2-3b649e93a130"
+    ],
+    "mode": "ENCOUNTER_MODE_GRID"
+   }
+  }
+ },
+ {
+  "who": "J",
+  "method": "EndTurn",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "1710bea0-04ec-409c-b454-aeaa7deb399c",
+   "idempotencyKey": "bfc15a40-bbbe-4db1-8ac3-9a8bec1b4e84",
+   "expectedCombatantId": "fc044e79-1bbc-4a3b-8ce2-3b649e93a130",
+   "expectedRound": 2
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "1710bea0-04ec-409c-b454-aeaa7deb399c",
+    "name": "Batedor",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 2,
+    "mapId": "f501b117-eae4-4780-aca3-f69a9e868b9e",
+    "gridColumns": 29,
+    "gridRows": 21,
+    "currentCombatantId": "a9351ca5-b5d1-4667-bb54-1d3fdc386584",
+    "combatants": [
+     {
+      "id": "f48c932c-2342-4dd4-bb5d-7d283cf168b2",
+      "label": "Goblin",
+      "kind": "COMBATANT_KIND_NPC",
+      "placed": true,
+      "col": 5,
+      "row": 14,
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "fc044e79-1bbc-4a3b-8ce2-3b649e93a130",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiative": 14,
+      "initiativeBonus": 2,
+      "initiativeFace": 12,
+      "placed": true,
+      "col": 4,
+      "row": 12,
+      "speedFt": 25,
+      "movementUsedFt": 5,
+      "movementLeftFt": 20,
+      "actionUsed": true,
+      "bonusActionUsed": true,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementUsedDft": 50,
+      "movementLeftDft": 200,
+      "coverMark": "COVER_DEGREE_NONE",
+      "disengaged": true,
+      "controlledByMe": true
+     },
+     {
+      "id": "a9351ca5-b5d1-4667-bb54-1d3fdc386584",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "initiative": 12,
+      "placed": true,
+      "col": 4,
+      "row": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 25,
+    "startedAt": "2026-12-23T03:17:47.549685Z",
+    "turnGroupIds": [
+     "a9351ca5-b5d1-4667-bb54-1d3fdc386584"
+    ],
+    "mode": "ENCOUNTER_MODE_GRID"
+   }
+  }
+ }
+]

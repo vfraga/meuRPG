@@ -1,0 +1,412 @@
+[
+ {
+  "who": "J",
+  "method": "EndTurn",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "c1204d90-eba0-498a-8a87-8c40712cfa42",
+   "idempotencyKey": "47bd6c40-9dc1-41a0-9992-717d7bb5dbce",
+   "expectedCombatantId": "c848256d-7def-4943-87e6-ff02e61cc584",
+   "expectedRound": 1
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "c1204d90-eba0-498a-8a87-8c40712cfa42",
+    "name": "Emboscada",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 1,
+    "mapId": "f501b117-eae4-4780-aca3-f69a9e868b9e",
+    "gridColumns": 29,
+    "gridRows": 21,
+    "currentCombatantId": "306ccbb9-6277-4d8f-a9be-f035c7741883",
+    "combatants": [
+     {
+      "id": "c848256d-7def-4943-87e6-ff02e61cc584",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "mine": true,
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "placed": true,
+      "col": 4,
+      "row": 12,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE",
+      "controlledByMe": true
+     },
+     {
+      "id": "306ccbb9-6277-4d8f-a9be-f035c7741883",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "initiative": 17,
+      "placed": true,
+      "col": 4,
+      "row": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "450a30cb-bb9a-446f-89d3-933d6fab28c1",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "placed": true,
+      "col": 5,
+      "row": 12,
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "6aab94c4-8b73-4c9e-b52d-ebea4cbce536",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "placed": true,
+      "col": 7,
+      "row": 15,
+      "state": "COMBATANT_STATE_UNHURT",
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "coverMark": "COVER_DEGREE_NONE"
+     }
+    ],
+    "revision": 11,
+    "startedAt": "2026-12-23T03:12:50.773465Z",
+    "turnGroupIds": [
+     "306ccbb9-6277-4d8f-a9be-f035c7741883"
+    ],
+    "mode": "ENCOUNTER_MODE_GRID"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "EndTurn",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "c1204d90-eba0-498a-8a87-8c40712cfa42",
+   "idempotencyKey": "f63894ae-dd64-4918-a389-1eba77638a2f",
+   "expectedCombatantId": "306ccbb9-6277-4d8f-a9be-f035c7741883",
+   "expectedRound": 1
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "c1204d90-eba0-498a-8a87-8c40712cfa42",
+    "name": "Emboscada",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 1,
+    "mapId": "f501b117-eae4-4780-aca3-f69a9e868b9e",
+    "mapPointId": "d3318436-b4de-4401-b776-661f3cc32edf",
+    "gridColumns": 29,
+    "gridRows": 21,
+    "currentCombatantId": "450a30cb-bb9a-446f-89d3-933d6fab28c1",
+    "combatants": [
+     {
+      "id": "c848256d-7def-4943-87e6-ff02e61cc584",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "placed": true,
+      "col": 4,
+      "row": 12,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 27,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "306ccbb9-6277-4d8f-a9be-f035c7741883",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "placed": true,
+      "col": 4,
+      "row": 15,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "450a30cb-bb9a-446f-89d3-933d6fab28c1",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "026ae2fe-8931-41d9-81ba-999a546b36d6",
+      "initiative": 8,
+      "initiativeBonus": 2,
+      "initiativeFace": 6,
+      "placed": true,
+      "col": 5,
+      "row": 12,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "6aab94c4-8b73-4c9e-b52d-ebea4cbce536",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "026ae2fe-8931-41d9-81ba-999a546b36d6",
+      "initiative": 7,
+      "initiativeBonus": 2,
+      "initiativeFace": 5,
+      "placed": true,
+      "col": 7,
+      "row": 15,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     }
+    ],
+    "revision": 12,
+    "startedAt": "2026-12-23T03:12:50.773465Z",
+    "turnGroupIds": [
+     "450a30cb-bb9a-446f-89d3-933d6fab28c1"
+    ],
+    "mode": "ENCOUNTER_MODE_GRID",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "MoveCombatant",
+  "body": {
+   "campaignId": "222a73a0-d27c-4f2b-9d21-478487d88f6f",
+   "encounterId": "c1204d90-eba0-498a-8a87-8c40712cfa42",
+   "idempotencyKey": "6e4d903e-1c6b-42b9-bb18-d7fbfb23ba8d",
+   "combatantId": "450a30cb-bb9a-446f-89d3-933d6fab28c1",
+   "col": 9,
+   "row": 12
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "c1204d90-eba0-498a-8a87-8c40712cfa42",
+    "name": "Emboscada",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 1,
+    "mapId": "f501b117-eae4-4780-aca3-f69a9e868b9e",
+    "mapPointId": "d3318436-b4de-4401-b776-661f3cc32edf",
+    "gridColumns": 29,
+    "gridRows": 21,
+    "currentCombatantId": "450a30cb-bb9a-446f-89d3-933d6fab28c1",
+    "combatants": [
+     {
+      "id": "c848256d-7def-4943-87e6-ff02e61cc584",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "ffc01817-8883-4360-9f34-69563b22e019",
+      "initiative": 22,
+      "initiativeBonus": 2,
+      "initiativeFace": 20,
+      "placed": true,
+      "col": 4,
+      "row": 12,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 27,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "306ccbb9-6277-4d8f-a9be-f035c7741883",
+      "label": "Brasido",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "cd739956-6905-4604-9636-c57d6060befd",
+      "initiative": 17,
+      "initiativeBonus": 2,
+      "initiativeFace": 15,
+      "placed": true,
+      "col": 4,
+      "row": 15,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 31,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "450a30cb-bb9a-446f-89d3-933d6fab28c1",
+      "label": "Goblin 1",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "026ae2fe-8931-41d9-81ba-999a546b36d6",
+      "initiative": 8,
+      "initiativeBonus": 2,
+      "initiativeFace": 6,
+      "placed": true,
+      "col": 9,
+      "row": 12,
+      "speedFt": 30,
+      "movementUsedFt": 20,
+      "movementLeftFt": 10,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementUsedDft": 200,
+      "movementLeftDft": 100,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     },
+     {
+      "id": "6aab94c4-8b73-4c9e-b52d-ebea4cbce536",
+      "label": "Goblin 2",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "026ae2fe-8931-41d9-81ba-999a546b36d6",
+      "initiative": 7,
+      "initiativeBonus": 2,
+      "initiativeFace": 5,
+      "placed": true,
+      "col": 7,
+      "row": 15,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 7,
+      "hitPointsMax": 7,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "xpValue": 50,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_SMALL",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:goblin",
+      "challengeRating": "1/4"
+     }
+    ],
+    "revision": 13,
+    "startedAt": "2026-12-23T03:12:50.773465Z",
+    "turnGroupIds": [
+     "450a30cb-bb9a-446f-89d3-933d6fab28c1"
+    ],
+    "opportunityOffers": [
+     {
+      "id": "7c361c24-df56-4141-b39c-b2cdefa928dd",
+      "moverId": "450a30cb-bb9a-446f-89d3-933d6fab28c1",
+      "moverLabel": "Goblin 1",
+      "reactorId": "c848256d-7def-4943-87e6-ff02e61cc584",
+      "reactorLabel": "Salgueiro",
+      "forYou": true,
+      "leftCol": 5,
+      "leftRow": 12,
+      "attacks": [
+       {
+        "key": "equipment:scimitar",
+        "namePt": "Cimitarra"
+       },
+       {
+        "key": "equipment:quarterstaff",
+        "namePt": "Bordão"
+       },
+       {
+        "key": "attack:unarmed-strike",
+        "namePt": "Golpe desarmado"
+       }
+      ]
+     }
+    ],
+    "mode": "ENCOUNTER_MODE_GRID",
+    "reactionWindows": [
+     {
+      "id": "7c361c24-df56-4141-b39c-b2cdefa928dd",
+      "kind": "REACTION_KIND_OPPORTUNITY",
+      "status": "REACTION_WINDOW_STATUS_OPEN",
+      "groupId": "8e8cdff5-5662-4e5b-80ea-39b9d3469371",
+      "reactorId": "c848256d-7def-4943-87e6-ff02e61cc584",
+      "reactorLabel": "Salgueiro",
+      "reactorIsPlayer": true,
+      "forYou": true,
+      "answerNow": true,
+      "trigger": {
+       "actorId": "450a30cb-bb9a-446f-89d3-933d6fab28c1",
+       "actorLabel": "Goblin 1",
+       "targetId": "c848256d-7def-4943-87e6-ff02e61cc584",
+       "targetLabel": "Salgueiro"
+      }
+     }
+    ],
+    "reactionWait": {
+     "titlePt": "Esperando a reação de Salgueiro"
+    },
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   },
+   "provoked": true
+  }
+ }
+]
