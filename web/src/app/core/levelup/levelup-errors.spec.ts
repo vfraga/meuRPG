@@ -209,7 +209,11 @@ describe('an invocation swap beside a Pact Boon that does not allow it (#1241)',
     swapInvocationKey: 'o:held',
     featureChoiceKeys: ['feature:pact-of-the-blade', 'o:taken'],
   };
-  const failure = (issueCode: string, choices: Parameters<typeof boonBesideSwap>[1]) =>
+  const failure = (
+    issueCode: string,
+    choices: Parameters<typeof boonBesideSwap>[1],
+    abilityStep = false,
+  ) =>
     describeLevelUpFailure(
       new ConnectError('x', Code.FailedPrecondition, undefined, [
         {
@@ -221,12 +225,14 @@ describe('an invocation swap beside a Pact Boon that does not allow it (#1241)',
           }),
         },
       ]),
-      false,
+      abilityStep,
       boonBesideSwap(boons, choices),
     );
 
   it('says which two choices clash, and goes to "Escolhas"', () => {
     expect(failure('prerequisite', swapAndBoon)).toMatchObject({ message: clash, step: 'picks' });
+    // The level asks for the boon in Escolhas, with or without the Habilidades step.
+    expect(failure('prerequisite', swapAndBoon, true)).toMatchObject({ step: 'picks' });
   });
 
   it('says the same when the boon comes by the table’s swap', () => {
@@ -235,9 +241,13 @@ describe('an invocation swap beside a Pact Boon that does not allow it (#1241)',
       fromKey: 'feature:pact-of-the-chain',
       toKey: 'feature:pact-of-the-blade',
     };
-    expect(failure('prerequisite', { swapInvocationKey: 'o:held', swapPick })).toMatchObject({
+    // Both choices are in the panel "Trocar uma escolha": Habilidades where the level has it, else Escolhas.
+    const both = { swapInvocationKey: 'o:held', swapPick };
+    expect(failure('prerequisite', both, true)).toMatchObject({
       message: clash,
+      step: 'abilities',
     });
+    expect(failure('prerequisite', both)).toMatchObject({ message: clash, step: 'picks' });
     expect(
       failure('prerequisite', {
         swapInvocationKey: 'o:held',

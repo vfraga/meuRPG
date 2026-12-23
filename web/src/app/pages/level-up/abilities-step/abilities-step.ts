@@ -63,10 +63,11 @@ const ABILITY_DERIVED = /^(dc|attack|prepared|armor|initiative|save-|skills-|pas
 
 /**
  * Step "Habilidades" of the guided level-up (MR-040, E8-15): the SRD's Ability Score
- * Improvement, "+2 em uma habilidade" or "+1 em duas", none above 20, with the score
- * before → after of the picked ones and "O que muda com Inteligência 20", read from the
- * preview (the browser computes no modifier). When the table allows feats (MR-025) the server lists them and the step
- * offers "Aumentar habilidades" or "Um talento" (`app-feat-picker`); with no feats listed it is the increase alone.
+ * Improvement, "+2 em uma habilidade" or "+1 em duas", no own score above 20 (or the limit of a
+ * feature that raises it), with the score before → after of the picked ones and "O que muda com
+ * Inteligência 20", read from the preview (the browser computes no modifier). When the table
+ * allows feats (MR-025) the server lists them and the step offers "Aumentar habilidades" or "Um
+ * talento" (`app-feat-picker`); with no feats listed it is the increase alone.
  */
 @Component({
   selector: 'app-abilities-step',
@@ -160,7 +161,7 @@ export class AbilitiesStep {
       .rows()
       .filter((r) => ABILITY_DERIVED.test(r.key)),
   );
-  /** The server says the pick would take an ability past 20: the rule is its, the page only shows it. */
+  /** The server says the pick would take the own score past its limit (20, or a feature's): the rule is its, the page only shows it. */
   protected readonly aboveTwenty = computed(() => {
     const p = this.s().preview.state();
     return !p.loading && p.refusal?.reason === LevelUpRefusalReason.ABILITY_ABOVE_20;

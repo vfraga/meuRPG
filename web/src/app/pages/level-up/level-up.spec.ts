@@ -2071,6 +2071,50 @@ describe('LevelUpPage', () => {
       await click(f, button(f, 'Ir para Escolhas'));
       expect(el(f).querySelector('app-swap-picker')).not.toBeNull();
     });
+    it('goes to "Habilidades" when the boon comes by the table’s swap: both choices are in its panel', async () => {
+      const f = await setup(
+        fighterOptions({
+          abilityScoreImprovement: true,
+          swapGroups: [
+            {
+              group: 'pact_boon',
+              namePt: 'Dádiva do Pacto',
+              picks: [{ key: 'feature:pact-of-the-chain', namePt: 'Pacto da Corrente' }],
+              pool: [{ key: 'feature:pact-of-the-blade', namePt: 'Pacto da Lâmina' }],
+            },
+          ],
+          invocationSwap: options().invocationSwap,
+        }),
+      );
+      await click(f, pickRow(f, 'Inteligência').querySelector('input'));
+      for (const name of ['Dádiva do Pacto', 'Invocação mística']) {
+        const group = Array.from(el(f).querySelectorAll('label.opt')).find((l) =>
+          l.textContent?.includes(name),
+        )!;
+        await click(f, group.querySelector('input'));
+        await click(f, el(f).querySelector('#pick-swap-from .row__input'));
+        await click(f, el(f).querySelector('#pick-swap-to .row__input'));
+      }
+      await click(f, button(f, 'Próximo'));
+      await click(f, button(f, 'Próximo'));
+      client.levelUp.mockRejectedValue(
+        new ConnectError('refused', Code.FailedPrecondition, undefined, [
+          {
+            desc: LevelUpRefusalSchema,
+            value: {
+              reason: LevelUpRefusalReason.FEATURE_CHOICE,
+              field: 'full.feature_choice_keys',
+              issueCode: 'prerequisite',
+            },
+          },
+        ]),
+      );
+      await click(f, button(f, /Confirmar o nível/));
+
+      expect(el(f).querySelector('.js-failure')?.textContent).toContain('outra Dádiva do Pacto');
+      await click(f, button(f, 'Ir para Habilidades'));
+      expect(el(f).querySelector('app-abilities-step app-swap-picker')).not.toBeNull();
+    });
     const behind = () => [
       create(ChoiceGroupSchema, {
         sourceNamePt: 'Invocações Místicas',

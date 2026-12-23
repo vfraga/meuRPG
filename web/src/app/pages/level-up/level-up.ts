@@ -19,7 +19,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 
 import { LevelUpClient } from '../../core/levelup/levelup-client';
 import { LiveSessionSourceLive } from '../../core/play/live-session-source.live';
-import { refusalStep, type LevelUpFailure } from '../../core/levelup/levelup-errors';
+import { type LevelUpFailure } from '../../core/levelup/levelup-errors';
 import { STEP_LABELS, type LevelUpDone, type StepKey } from '../../core/levelup/levelup-flow';
 import { ContentWatcher } from '../../core/content/content-watcher';
 import { openSpellDetails } from '../../shared/spell-details/open-spell-details';
@@ -131,10 +131,9 @@ export class LevelUpPage {
       !p.loading &&
       p.refusal &&
       this.step() !== 'summary' &&
-      refusalStep(p.refusal.reason, p.refusal.field, s?.options.abilityScoreImprovement) ===
-        this.step()
+      s?.refusalStep(p.refusal) === this.step()
     ) {
-      return s?.refusalWords(p.refusal) ?? '';
+      return s.refusalWords(p.refusal);
     }
     return '';
   });

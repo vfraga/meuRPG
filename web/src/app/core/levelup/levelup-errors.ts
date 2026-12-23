@@ -50,6 +50,11 @@ function retiredChoiceStep(field: string): StepKey | null {
   return /spell|cantrip/.test(field) ? 'spells' : null;
 }
 
+/** The one panel "Trocar uma escolha" is in Habilidades where the level has that step, else in Escolhas. */
+function swapPanelStep(abilityStep: boolean): StepKey {
+  return abilityStep ? 'abilities' : 'picks';
+}
+
 /** The step a refused rule belongs to, so the message can send the player there; `abilityStep` says whether the level has
  * the Habilidades step (where the swap panel is, if so). */
 export function refusalStep(
@@ -67,8 +72,7 @@ export function refusalStep(
     reason === LevelUpRefusalReason.SWAP_NOT_ALLOWED &&
     /^choices\.swap_(feature|known_spell|invocation)/.test(field)
   ) {
-    // The one panel "Trocar uma escolha" is in Habilidades where the level has that step, else in Escolhas.
-    return abilityStep ? 'abilities' : 'picks';
+    return swapPanelStep(abilityStep);
   }
   return REFUSAL_STEPS[reason] ?? null;
 }
@@ -125,34 +129,52 @@ const REFUSAL_MESSAGES: Readonly<Partial<Record<LevelUpRefusalReason, string>>> 
 
 const REFUSAL_FALLBACK = 'As regras não aceitaram as escolhas. Confira cada passo.';
 
-/** Whether the choices sent hold both an invocation swap and a Pact Boon that comes in at this level: picked by the
- * level, or by the table's swap. */
+/** Where the Pact Boon beside an invocation swap comes in from: the level asks for it, or the table's swap brings it. */
+export type BoonSource = 'level' | 'table';
+
+/** Where the choices sent take both an invocation swap and a new Pact Boon from, or `null` when they do not hold both. */
 export function boonBesideSwap(
   featureChoices: readonly LevelUpFeatureChoice[],
   choices: LevelUpChoicesInit,
-): boolean {
+): BoonSource | null {
+  if (!choices.swapInvocationKey) {
+    return null;
+  }
+  if (choices.swapPick?.group === 'pact_boon') {
+    return 'table';
+  }
   const boons = featureChoices.find((f) => f.feature?.key === 'feature:pact-boon')?.options ?? [];
-  return (
-    !!choices.swapInvocationKey &&
-    (choices.swapPick?.group === 'pact_boon' ||
-      boons.some((b) => choices.featureChoiceKeys?.includes(b.key)))
-  );
+  return boons.some((b) => choices.featureChoiceKeys?.includes(b.key)) ? 'level' : null;
+}
+
+/** A refused rule as the screen reads it: the message's and the step's one condition takes the code too. */
+type Refused = Pick<LevelUpRefusal, 'reason'> & Partial<Pick<LevelUpRefusal, 'issueCode'>>;
+
+/** The source of the boon when the refusal is the clash of the two choices: an unmet prerequisite (`issue_code`). */
+function boonClash(refusal: Refused, boon: BoonSource | null): BoonSource | null {
+  return refusal.reason === LevelUpRefusalReason.FEATURE_CHOICE &&
+    refusal.issueCode === 'prerequisite'
+    ? boon
+    : null;
+}
+
+/** The step the message sends the player to. A boon that comes by the table's swap is chosen in the swap panel. */
+export function stepOfRefusal(
+  refusal: Refused & Pick<LevelUpRefusal, 'field'>,
+  abilityStep = true,
+  boon: BoonSource | null = null,
+): StepKey | null {
+  return boonClash(refusal, boon) === 'table'
+    ? swapPanelStep(abilityStep)
+    : refusalStep(refusal.reason, refusal.field, abilityStep);
 }
 
 /**
- * What a rule the level broke says, by its reason and, for a pick with an unmet prerequisite (`issue_code`) beside an
- * invocation swap and a Pact Boon (`withBoonAndSwap`, see `boonBesideSwap`), which two choices clash. Never by the
- * server's message.
+ * What a rule the level broke says, by its reason and, for a pick with an unmet prerequisite beside an invocation swap
+ * and a Pact Boon (`boon`, see `boonBesideSwap`), which two choices clash. Never by the server's message.
  */
-export function refusalMessage(
-  refusal: Pick<LevelUpRefusal, 'reason'> & Partial<Pick<LevelUpRefusal, 'issueCode'>>,
-  withBoonAndSwap = false,
-): string {
-  if (
-    withBoonAndSwap &&
-    refusal.reason === LevelUpRefusalReason.FEATURE_CHOICE &&
-    refusal.issueCode === 'prerequisite'
-  ) {
+export function refusalMessage(refusal: Refused, boon: BoonSource | null = null): string {
+  if (boonClash(refusal, boon)) {
     return 'A invocação que entra pela troca exige outra Dádiva do Pacto. Mude uma das duas escolhas.';
   }
   return REFUSAL_MESSAGES[refusal.reason] ?? REFUSAL_FALLBACK;
@@ -210,7 +232,7 @@ export type LevelUpFailure =
 export function describeLevelUpFailure(
   err: unknown,
   abilityStep = true,
-  withBoonAndSwap = false,
+  boon: BoonSource | null = null,
 ): LevelUpFailure {
   const e = ConnectError.from(err, Code.Unavailable);
   if (e.code === Code.Aborted) {
@@ -225,8 +247,8 @@ export function describeLevelUpFailure(
     if (refusal) {
       return {
         kind: 'refusal',
-        message: refusalMessage(refusal, withBoonAndSwap),
-        step: refusalStep(refusal.reason, refusal.field, abilityStep),
+        message: refusalMessage(refusal, boon),
+        step: stepOfRefusal(refusal, abilityStep, boon),
         reason: refusal.reason,
       };
     }

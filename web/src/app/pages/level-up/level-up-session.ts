@@ -14,10 +14,13 @@ import { isTableKey } from '../../core/content/catalog';
 import { newKey } from '../../core/connect/idempotency';
 import { LevelUpClient } from '../../core/levelup/levelup-client';
 import { LevelUpDraft } from '../../core/levelup/levelup-draft';
+import type { StepKey } from '../../core/levelup/levelup-flow';
 import {
   boonBesideSwap,
   describeLevelUpFailure,
   refusalMessage,
+  stepOfRefusal,
+  type BoonSource,
   type LevelUpFailure,
 } from '../../core/levelup/levelup-errors';
 import { changeRows } from '../../core/levelup/levelup-summary';
@@ -173,15 +176,20 @@ export class LevelUpSession {
 
   /** What a refused rule says for the choices made so far (a clash of two of them names both). */
   refusalWords(refusal: Parameters<typeof refusalMessage>[0]): string {
-    return refusalMessage(refusal, this.boonAndSwap());
+    return refusalMessage(refusal, this.boon());
+  }
+
+  /** The step that holds what a refused rule names (the same condition as the words). */
+  refusalStep(refusal: Parameters<typeof stepOfRefusal>[0]): StepKey | null {
+    return stepOfRefusal(refusal, this.options.abilityScoreImprovement, this.boon());
   }
 
   /** A failed confirmation, sorted for the screen. */
   describeFailure(err: unknown): LevelUpFailure {
-    return describeLevelUpFailure(err, this.options.abilityScoreImprovement, this.boonAndSwap());
+    return describeLevelUpFailure(err, this.options.abilityScoreImprovement, this.boon());
   }
 
-  private boonAndSwap(): boolean {
+  private boon(): BoonSource | null {
     return boonBesideSwap(this.draft.totals().featureChoices, this.draft.choices());
   }
 

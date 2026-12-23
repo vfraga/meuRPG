@@ -1739,8 +1739,10 @@ type LevelUpRefusalReason int32
 
 const (
 	LevelUpRefusalReason_LEVEL_UP_REFUSAL_REASON_UNSPECIFIED LevelUpRefusalReason = 0
-	// Not exactly one class of the character gaining one level (a new class is
-	// multiclassing, which stays in the sheet editor).
+	// Not exactly one level of one class: a class the content does not have, one
+	// listed twice, or classes that differ by more than one level gained (by a
+	// class of the character, or by a new one at level 1, which is
+	// multiclassing).
 	LevelUpRefusalReason_LEVEL_UP_REFUSAL_REASON_CLASS LevelUpRefusalReason = 1
 	// The character is already level 20.
 	LevelUpRefusalReason_LEVEL_UP_REFUSAL_REASON_MAX_LEVEL LevelUpRefusalReason = 2
@@ -1751,7 +1753,8 @@ const (
 	LevelUpRefusalReason_LEVEL_UP_REFUSAL_REASON_ABILITY_NOT_DUE LevelUpRefusalReason = 4
 	// The increase is not +2 in one ability or +1 in two.
 	LevelUpRefusalReason_LEVEL_UP_REFUSAL_REASON_ABILITY_SHAPE LevelUpRefusalReason = 5
-	// The increase would take an ability above 20.
+	// The increase would take the character's own score above 20, or above the
+	// limit of a feature that raises it.
 	LevelUpRefusalReason_LEVEL_UP_REFUSAL_REASON_ABILITY_ABOVE_20 LevelUpRefusalReason = 6
 	// The hit points are out of range: the die result is not 1 to the hit die.
 	LevelUpRefusalReason_LEVEL_UP_REFUSAL_REASON_HIT_POINTS LevelUpRefusalReason = 7
@@ -9521,8 +9524,8 @@ type LevelUpOptions struct {
 	// player who comes back sees the same roll.
 	KeptHitPointRoll int32 `protobuf:"varint,10,opt,name=kept_hit_point_roll,json=keptHitPointRoll,proto3" json:"kept_hit_point_roll,omitempty"`
 	// True at an Ability Score Improvement level: +2 in one ability or +1 in
-	// two, none above 20 (LevelUpChoices.ability_increase). The SRD 5.1 has no
-	// feats.
+	// two (LevelUpChoices.ability_increase), no own score above 20, or above the
+	// limit of a feature that raises it. The SRD 5.1 has no feats.
 	AbilityScoreImprovement bool `protobuf:"varint,11,opt,name=ability_score_improvement,json=abilityScoreImprovement,proto3" json:"ability_score_improvement,omitempty"`
 	// True when the class picks its subclass at this level: one of subclasses
 	// (LevelUpChoices.subclass_key).
@@ -9578,12 +9581,10 @@ type LevelUpOptions struct {
 	// other level.
 	AnyClassSpells int32 `protobuf:"varint,32,opt,name=any_class_spells,json=anyClassSpells,proto3" json:"any_class_spells,omitempty"`
 	// The features of this level whose choice the guided level-up does not
-	// cover, so the app tells the player "o mestre acrescenta pelo editor":
-	// the Warlock's Mystic Arcanum (levels 11, 13, 15 and 17), the Wizard's Spell
-	// Mastery (18) and Signature Spells (20), the College of Lore's Additional
-	// Magical Secrets (6), and the Ranger's favored enemies and terrains. They
-	// are part of the level (new_features lists them too); only their choice is
-	// the master's.
+	// cover, so the app tells the player "o mestre acrescenta pelo editor".
+	// Empty today: the level-up asks for Mystic Arcanum, Spell Mastery,
+	// Signature Spells, favored enemies and terrains (the choice groups of
+	// new_choices) and the Additional Magical Secrets (any_class_spells).
 	MasterAdds []*LevelUpNamedKey `protobuf:"bytes,33,rep,name=master_adds,json=masterAdds,proto3" json:"master_adds,omitempty"`
 	// The class of the kept roll, when there is one (kept_hit_point_roll is the
 	// roll for the character's next total level, whichever class rolled it). A
@@ -11135,10 +11136,11 @@ type LevelUpChoices struct {
 	// The feat taken in place of the Ability Score Improvement, when the table uses
 	// feats (its rule "Talentos") and the character meets its prerequisite. With a
 	// feat, `ability_increase` is the increase the feat gives (its `increase`:
-	// `count` different abilities of its list, `value` each, none above 20) and is
-	// unset when the feat gives none. A feat that raises every ability it lists needs no
-	// `ability_increase`: the server applies it, stopping at 20 (one that is not exactly that
-	// is refused). Empty for none.
+	// `count` different abilities of its list, `value` each, no own score above
+	// 20 or above the limit of a feature that raises it) and is unset when the
+	// feat gives none. A feat that raises every ability it lists needs no
+	// `ability_increase`: the server applies it, stopping at that limit (one that
+	// is not exactly that is refused). Empty for none.
 	FeatKey string `protobuf:"bytes,11,opt,name=feat_key,json=featKey,proto3" json:"feat_key,omitempty"`
 	// The musical instrument (a proficiency key, such as "proficiency:lute") that a
 	// Bard taken as a new class lets the player pick; the sheet lists its name among

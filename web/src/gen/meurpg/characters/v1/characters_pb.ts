@@ -4256,8 +4256,8 @@ export type LevelUpOptions = Message<"meurpg.characters.v1.LevelUpOptions"> & {
 
   /**
    * True at an Ability Score Improvement level: +2 in one ability or +1 in
-   * two, none above 20 (LevelUpChoices.ability_increase). The SRD 5.1 has no
-   * feats.
+   * two (LevelUpChoices.ability_increase), no own score above 20, or above the
+   * limit of a feature that raises it. The SRD 5.1 has no feats.
    *
    * @generated from field: bool ability_score_improvement = 11;
    */
@@ -4411,12 +4411,10 @@ export type LevelUpOptions = Message<"meurpg.characters.v1.LevelUpOptions"> & {
 
   /**
    * The features of this level whose choice the guided level-up does not
-   * cover, so the app tells the player "o mestre acrescenta pelo editor":
-   * the Warlock's Mystic Arcanum (levels 11, 13, 15 and 17), the Wizard's Spell
-   * Mastery (18) and Signature Spells (20), the College of Lore's Additional
-   * Magical Secrets (6), and the Ranger's favored enemies and terrains. They
-   * are part of the level (new_features lists them too); only their choice is
-   * the master's.
+   * cover, so the app tells the player "o mestre acrescenta pelo editor".
+   * Empty today: the level-up asks for Mystic Arcanum, Spell Mastery,
+   * Signature Spells, favored enemies and terrains (the choice groups of
+   * new_choices) and the Additional Magical Secrets (any_class_spells).
    *
    * @generated from field: repeated meurpg.characters.v1.LevelUpNamedKey master_adds = 33;
    */
@@ -5285,10 +5283,11 @@ export type LevelUpChoices = Message<"meurpg.characters.v1.LevelUpChoices"> & {
    * The feat taken in place of the Ability Score Improvement, when the table uses
    * feats (its rule "Talentos") and the character meets its prerequisite. With a
    * feat, `ability_increase` is the increase the feat gives (its `increase`:
-   * `count` different abilities of its list, `value` each, none above 20) and is
-   * unset when the feat gives none. A feat that raises every ability it lists needs no
-   * `ability_increase`: the server applies it, stopping at 20 (one that is not exactly that
-   * is refused). Empty for none.
+   * `count` different abilities of its list, `value` each, no own score above
+   * 20 or above the limit of a feature that raises it) and is unset when the
+   * feat gives none. A feat that raises every ability it lists needs no
+   * `ability_increase`: the server applies it, stopping at that limit (one that
+   * is not exactly that is refused). Empty for none.
    *
    * @generated from field: string feat_key = 11;
    */
@@ -9043,8 +9042,10 @@ export enum LevelUpRefusalReason {
   UNSPECIFIED = 0,
 
   /**
-   * Not exactly one class of the character gaining one level (a new class is
-   * multiclassing, which stays in the sheet editor).
+   * Not exactly one level of one class: a class the content does not have, one
+   * listed twice, or classes that differ by more than one level gained (by a
+   * class of the character, or by a new one at level 1, which is
+   * multiclassing).
    *
    * @generated from enum value: LEVEL_UP_REFUSAL_REASON_CLASS = 1;
    */
@@ -9080,7 +9081,8 @@ export enum LevelUpRefusalReason {
   ABILITY_SHAPE = 5,
 
   /**
-   * The increase would take an ability above 20.
+   * The increase would take the character's own score above 20, or above the
+   * limit of a feature that raises it.
    *
    * @generated from enum value: LEVEL_UP_REFUSAL_REASON_ABILITY_ABOVE_20 = 6;
    */
@@ -10676,12 +10678,14 @@ export const CharacterService: GenService<{
    * for the master (ListLevelUps). The rest of the sheet stays locked.
    *
    * What it does not cover, the master does in the sheet editor
-   * (UpdateCharacter): the features listed in LevelUpOptions.master_adds
-   * (Mystic Arcanum, Spell Mastery, Signature Spells, Additional Magical
-   * Secrets, favored enemies and terrains); and
-   * custom subclasses. A class the character does not have is multiclassing
-   * (SRD 5.1, "Multiclassing"): LevelUpChoices.class_key names it, and it joins the
-   * sheet at level 1 if the character meets the prerequisites.
+   * (UpdateCharacter): a custom subclass, a name typed by hand
+   * (ClassLevel.custom_subclass_name). The level-up itself asks for
+   * Mystic Arcanum, Spell Mastery, Signature Spells, favored enemies and
+   * terrains and the Additional Magical Secrets, so
+   * LevelUpOptions.master_adds is empty today. A class the character does not
+   * have is multiclassing (SRD 5.1, "Multiclassing"):
+   * LevelUpChoices.class_key names it, and it joins the sheet at level 1 if
+   * the character meets the prerequisites.
    *
    * Who may call it: only the owning player, and only while
    * Character.can_level_up is true. The master keeps the sheet editor

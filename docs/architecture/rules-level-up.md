@@ -15,7 +15,7 @@ For the engine around them see [Rules module](rules.md).
 The only differences are:
 
 - one of the character's classes with one more level (or a new class at level 1, see [Multiclassing](#multiclassing-at-level-up));
-- the ability score improvement, only at a level that has one: +2 on one ability or +1 on two, none above 20, or above the feature's limit where one raises it;
+- the ability score improvement, only at a level that has one: +2 on one ability or +1 on two, none above 20 in the character's own score (without what a worn item gives), or above the feature's limit where one raises it;
 - a feat in place of the improvement (below);
 - the new hit points entry (1 up to the die) with the earlier levels equal;
 - exactly the cantrips and spells known or in the spellbook that the table gives (two per level for the Wizard), and new prepared spells, none removed;
@@ -42,8 +42,8 @@ What a chosen subclass adds (the Lore College's three skills, the Circle of the 
 - A plain option the level picks (the Pact of the Tome, the Book of Ancient Secrets) opens a choice of its own, and the level may leave it open: `checkChoiceProblems` lets a missing choice through when the sheet before did not ask it and the option that opens it is new.
   The next level lists it in `LateChoices` and refuses the level without its picks (`late_choice`).
 - The Bard's Magical Secrets (levels 10, 14 and 18) let some of the new spells come from any class's list (`AnyClassSpells`); `Derive` stops flagging those spells as off-list.
-- `MasterAdds` lists features of the level whose choice the guided level-up does not cover and the master adds in the editor.
-- **Not covered** by the guided level-up: a custom multiclass or subclass.
+- `MasterAdds` would list features of the level whose choice the guided level-up does not cover. It is empty today: the choice engine asks for Mystic Arcanum, Spell Mastery, Signature Spells and the Ranger's enemies and terrains, and `AnyClassSpells` covers Additional Magical Secrets.
+- **Not covered** by the guided level-up: a custom subclass, which the master types in the sheet editor.
 - A repeated key in any list is refused.
 
 **Swapping a known spell or an invocation.**

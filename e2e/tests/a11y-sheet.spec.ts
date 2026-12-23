@@ -15,6 +15,7 @@ import {
   warlockBuild,
   warlockSheet,
 } from './levelup-support';
+import { setTableRulesRPC } from './table-rules-support';
 import { allowRulePickSwapRPC, doran, postureSheetRPC } from './option-swap-support';
 import { spendForRestRPC } from './rests-support';
 import { pickRadio } from './move-support';
@@ -1477,6 +1478,117 @@ for (const [scheme, width] of [['light', 1280], ['dark', 390], ['light', 390], [
   test(`o painel "Trocar escolhas" com os conjuntos da classe passa no axe e nas conferências de layout no tema ${scheme === 'light' ? 'claro' : 'escuro'}, a ${width} px`, { tag: ['@a11y', '@MR-040'] }, async ({ browser }) => {
     test.setTimeout(300_000);
     await scanClassSwapScreens(browser, scheme, width);
+  });
+}
+
+// The level-up's states that a refusal or a new class reaches: each row signs in the two of them at the theme and
+// width, makes its table and ends the session after.
+async function scanLevelUpState(
+  browser: Browser,
+  colorScheme: 'light' | 'dark',
+  width: number,
+  name: string,
+  options: Parameters<typeof tableForLevelUp>[3],
+  body: (m: Page, p: Page, campaignId: string, where: string) => Promise<void>,
+): Promise<void> {
+  const where = `${colorScheme === 'light' ? 'no tema claro' : 'no tema escuro'}, a ${width} px`;
+  const viewport = { width, height: width < 768 ? 844 : 800 };
+  const master = await browser.newContext({ storageState: authStatePath('Mestre Teste'), colorScheme, viewport });
+  const player = await browser.newContext({ storageState: authStatePath('Jogador Teste'), colorScheme, viewport });
+  const m = await master.newPage();
+  const p = await player.newPage();
+  let campaignId = '';
+  try {
+    await m.goto('/');
+    await p.goto('/');
+    const table = await tableForLevelUp(m, p, `${name} ${Date.now()}`, options);
+    campaignId = table.campaignId;
+    await p.goto(`/campaigns/${campaignId}/characters/${table.characterId}/level-up`);
+    await body(m, p, campaignId, where);
+  } finally {
+    if (campaignId) {
+      await endOpenSessionRPC(m, campaignId);
+    }
+    await master.close();
+    await player.close();
+  }
+}
+
+for (const [scheme, width] of [['light', 1280], ['dark', 390]] as const) {
+  const theme = `${scheme === 'light' ? 'claro' : 'escuro'}, a ${width} px`;
+
+  // SRD 5.1 "Multiclassing": Doran, a fighter with Carisma 14, takes the Bardo, whose multiclass table gives one instrument.
+  test(`o instrumento musical de um Bardo como classe nova passa no axe e nas conferências de layout no tema ${theme}`, { tag: ['@a11y', '@MR-040'] }, async ({ browser }) => {
+    test.setTimeout(300_000);
+    const build = { ...levelUpToren, name: 'Doran', level: 3, scores: { for: 15, des: 13, con: 13, int: 12, sab: 10, car: 14 } };
+    await scanLevelUpState(browser, scheme, width, 'Acessibilidade instrumento', { build }, async (_m, p, _campaignId, where) => {
+      await classCard(p, /^Uma classe nova/).click();
+      await classCard(p, /^Bardo/).click();
+      await expect(p.getByText('Doran · Guerreiro 3 → Guerreiro 3 · Bardo 1')).toBeAttached();
+      await p.getByRole('button', { name: 'Próximo' }).click();
+      await expect(p.getByRole('heading', { name: 'Pontos de vida de Bardo 1' })).toBeVisible();
+      await p.getByRole('button', { name: 'Próximo' }).click();
+      const instrument = p.locator('#pick-instrument');
+      await expect(instrument.getByRole('heading', { name: 'Instrumento musical' })).toBeVisible();
+      await expect(instrument).toContainText('Escolha 1 instrumento. A tabela de multiclasse do Bardo dá um instrumento à escolha.');
+      await showAllPicks(instrument);
+      await expect(instrument.getByRole('radio', { name: /^Alaúde/ })).not.toBeChecked();
+      await expectScreenPasses(p, `Escolhas, o instrumento musical aberto ${where}`);
+      await instrument.locator('label.row__main').filter({ hasText: 'Alaúde' }).click();
+      await expect(instrument.getByRole('radio', { name: /^Alaúde/ })).toBeChecked();
+      await expectScreenPasses(p, `Escolhas, o instrumento musical escolhido ${where}`);
+    });
+  });
+
+  // lu-04, card 3: the server judges the choices again at "Confirmar". The master turns the table's swap off after the
+  // page read its options (a rule of the table sends no hint to the page).
+  test(`a troca recusada ao confirmar o nível passa no axe e nas conferências de layout no tema ${theme}`, { tag: ['@a11y', '@MR-040'] }, async ({ browser }) => {
+    test.setTimeout(300_000);
+    const build = { ...levelUpToren, name: 'Doran', level: 3 };
+    const sheet = { featureChoiceKeys: ['feature:fighter-fighting-style-defense'] };
+    await scanLevelUpState(browser, scheme, width, 'Acessibilidade troca recusada', { build, sheet }, async (m, p, campaignId, where) => {
+      await allowRulePickSwapRPC(m, campaignId);
+      await p.reload();
+      await passClassStep(p);
+      await expect(p.getByText(/Passo 2 de \d+ · Habilidades/)).toBeVisible();
+      await p.locator('label.row').filter({ hasText: 'Força' }).click();
+      const panel = p.getByRole('region', { name: 'Trocar escolhas' });
+      await panel.locator('label.opt').filter({ hasText: 'Estilo de luta' }).click();
+      await panel.getByRole('radiogroup', { name: 'Abrir mão de' }).getByText('Defesa').click();
+      await panel.getByRole('radiogroup', { name: 'Pegar no lugar' }).getByText('Duelismo').click();
+      await expect(panel.getByRole('status')).toHaveText('Trocar Defesa por Duelismo');
+      await p.getByRole('button', { name: 'Próximo' }).click();
+      await p.getByRole('button', { name: 'Próximo' }).click();
+      await expect(p.getByRole('region', { name: 'O que muda', exact: true })).toContainText('Duelismo');
+      await setTableRulesRPC(m, campaignId, { pickSwapAllowed: false });
+      await p.getByRole('button', { name: 'Confirmar o nível 4' }).click();
+      await expect(p.getByRole('alert').filter({ hasText: 'Essa troca de escolha não vale neste nível ou nesta mesa. Tire a troca e confirme o nível.' })).toBeVisible();
+      await expect(p.getByRole('button', { name: 'Ir para Habilidades' })).toBeVisible();
+      await expectScreenPasses(p, `A troca recusada ao confirmar o nível ${where}`);
+    });
+  });
+
+  // #1241: a warlock from 2 to 3 asks for the Pacto da Lâmina and, by the swap, an invocation of another boon.
+  test(`o aviso da Dádiva e da invocação trocada passa no axe e nas conferências de layout no tema ${theme}`, { tag: ['@a11y', '@MR-040'] }, async ({ browser }) => {
+    test.setTimeout(300_000);
+    const options = { build: warlockBuild(2), sheet: warlockSheet[2] };
+    await scanLevelUpState(browser, scheme, width, 'Acessibilidade Dádiva e troca', options, async (_m, p, _campaignId, where) => {
+      await passClassStep(p);
+      await p.getByRole('button', { name: 'Próximo' }).click();
+      await p.locator('app-picks-step label.row__main').filter({ hasText: 'Pacto da Lâmina' }).click();
+      const panel = p.getByRole('region', { name: 'Trocar escolhas' });
+      await panel.locator('label.opt').filter({ hasText: 'Invocação mística' }).click();
+      await panel.getByRole('radiogroup', { name: 'Abrir mão de' }).getByText('Armadura de Sombras').click();
+      await panel.getByRole('button', { name: /Ver as outras \d+ opções/ }).click();
+      await panel.getByRole('radiogroup', { name: 'Pegar no lugar' }).getByText('Voz do Mestre das Correntes').click();
+      await p.getByRole('button', { name: 'Próximo' }).click();
+      await p.locator('#pick-spells label.row__main').first().click();
+      await p.getByRole('button', { name: 'Próximo' }).click();
+      await p.getByRole('button', { name: 'Confirmar o nível 3' }).click();
+      await expect(p.getByRole('alert').filter({ hasText: 'A invocação que entra pela troca exige outra Dádiva do Pacto. Mude uma das duas escolhas.' })).toBeVisible();
+      await expect(p.getByRole('button', { name: 'Ir para Escolhas' })).toBeVisible();
+      await expectScreenPasses(p, `O aviso da Dádiva e da invocação trocada ${where}`);
+    });
   });
 }
 

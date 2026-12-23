@@ -839,12 +839,14 @@ service CharacterService {
   // for the master (ListLevelUps). The rest of the sheet stays locked.
   //
   // What it does not cover, the master does in the sheet editor
-  // (UpdateCharacter): the features listed in LevelUpOptions.master_adds
-  // (Mystic Arcanum, Spell Mastery, Signature Spells, Additional Magical
-  // Secrets, favored enemies and terrains); and
-  // custom subclasses. A class the character does not have is multiclassing
-  // (SRD 5.1, "Multiclassing"): LevelUpChoices.class_key names it, and it joins the
-  // sheet at level 1 if the character meets the prerequisites.
+  // (UpdateCharacter): a custom subclass, a name typed by hand
+  // (ClassLevel.custom_subclass_name). The level-up itself asks for
+  // Mystic Arcanum, Spell Mastery, Signature Spells, favored enemies and
+  // terrains and the Additional Magical Secrets, so
+  // LevelUpOptions.master_adds is empty today. A class the character does not
+  // have is multiclassing (SRD 5.1, "Multiclassing"):
+  // LevelUpChoices.class_key names it, and it joins the sheet at level 1 if
+  // the character meets the prerequisites.
   //
   // Who may call it: only the owning player, and only while
   // Character.can_level_up is true. The master keeps the sheet editor
@@ -2893,8 +2895,8 @@ message LevelUpOptions {
   int32 kept_hit_point_roll = 10;
 
   // True at an Ability Score Improvement level: +2 in one ability or +1 in
-  // two, none above 20 (LevelUpChoices.ability_increase). The SRD 5.1 has no
-  // feats.
+  // two (LevelUpChoices.ability_increase), no own score above 20, or above the
+  // limit of a feature that raises it. The SRD 5.1 has no feats.
   bool ability_score_improvement = 11;
 
   // True when the class picks its subclass at this level: one of subclasses
@@ -2955,12 +2957,10 @@ message LevelUpOptions {
   // other level.
   int32 any_class_spells = 32;
   // The features of this level whose choice the guided level-up does not
-  // cover, so the app tells the player "o mestre acrescenta pelo editor":
-  // the Warlock's Mystic Arcanum (levels 11, 13, 15 and 17), the Wizard's Spell
-  // Mastery (18) and Signature Spells (20), the College of Lore's Additional
-  // Magical Secrets (6), and the Ranger's favored enemies and terrains. They
-  // are part of the level (new_features lists them too); only their choice is
-  // the master's.
+  // cover, so the app tells the player "o mestre acrescenta pelo editor".
+  // Empty today: the level-up asks for Mystic Arcanum, Spell Mastery,
+  // Signature Spells, favored enemies and terrains (the choice groups of
+  // new_choices) and the Additional Magical Secrets (any_class_spells).
   repeated LevelUpNamedKey master_adds = 33;
   // The class of the kept roll, when there is one (kept_hit_point_roll is the
   // roll for the character's next total level, whichever class rolled it). A
@@ -3323,10 +3323,11 @@ message LevelUpChoices {
   // The feat taken in place of the Ability Score Improvement, when the table uses
   // feats (its rule "Talentos") and the character meets its prerequisite. With a
   // feat, `ability_increase` is the increase the feat gives (its `increase`:
-  // `count` different abilities of its list, `value` each, none above 20) and is
-  // unset when the feat gives none. A feat that raises every ability it lists needs no
-  // `ability_increase`: the server applies it, stopping at 20 (one that is not exactly that
-  // is refused). Empty for none.
+  // `count` different abilities of its list, `value` each, no own score above
+  // 20 or above the limit of a feature that raises it) and is unset when the
+  // feat gives none. A feat that raises every ability it lists needs no
+  // `ability_increase`: the server applies it, stopping at that limit (one that
+  // is not exactly that is refused). Empty for none.
   string feat_key = 11;
   // The musical instrument (a proficiency key, such as "proficiency:lute") that a
   // Bard taken as a new class lets the player pick; the sheet lists its name among
@@ -3363,8 +3364,10 @@ message LevelUpChoices {
 // shows its own Portuguese copy for each; never parse a message.
 enum LevelUpRefusalReason {
   LEVEL_UP_REFUSAL_REASON_UNSPECIFIED = 0;
-  // Not exactly one class of the character gaining one level (a new class is
-  // multiclassing, which stays in the sheet editor).
+  // Not exactly one level of one class: a class the content does not have, one
+  // listed twice, or classes that differ by more than one level gained (by a
+  // class of the character, or by a new one at level 1, which is
+  // multiclassing).
   LEVEL_UP_REFUSAL_REASON_CLASS = 1;
   // The character is already level 20.
   LEVEL_UP_REFUSAL_REASON_MAX_LEVEL = 2;
@@ -3375,7 +3378,8 @@ enum LevelUpRefusalReason {
   LEVEL_UP_REFUSAL_REASON_ABILITY_NOT_DUE = 4;
   // The increase is not +2 in one ability or +1 in two.
   LEVEL_UP_REFUSAL_REASON_ABILITY_SHAPE = 5;
-  // The increase would take an ability above 20.
+  // The increase would take the character's own score above 20, or above the
+  // limit of a feature that raises it.
   LEVEL_UP_REFUSAL_REASON_ABILITY_ABOVE_20 = 6;
   // The hit points are out of range: the die result is not 1 to the hit die.
   LEVEL_UP_REFUSAL_REASON_HIT_POINTS = 7;

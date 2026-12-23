@@ -2004,8 +2004,7 @@ describe('CharacterEditor', () => {
       async (itemCon, note) => {
         configure({ id: 'camp-1' });
         const { fixture, el } = await render();
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const cmp = fixture.componentInstance as any;
+        const cmp = fixture.componentInstance as unknown as { fullForm: FullForm };
         cmp.fullForm.patchValue({
           race: 'race:gnome',
           subrace: 'subrace:rock-gnome', // +1 CON in the fixture
