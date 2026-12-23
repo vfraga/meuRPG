@@ -1,0 +1,18 @@
+door menu t_bubble_outline ¦ Conversa ¦ groups ¦ 3 na mesa ¦ A conversa começa quando o mestre narrar a cena. Você pode escrever antes, se quiser. ¦ Falar como ¦ Narrador ¦ Para ¦ Todos ¦ group ¦ Mensagem ¦ image ¦ Imagem da galeria ¦ Enviar ¦ © 2026 MeuRPG ¦ Termos de uso ¦ Privacidade ¦ Créditos ¦ Porta ¦ close ¦ Coluna 10, linha 11 ¦ Aberta ¦ Dá para passar; não bloqueia a vista ¦ Fechada ¦ Quem andar até ela a abre ¦ check ¦ Trancada ¦ Só você a destranca ¦ A mudança vale na hora, para todos. ¦ Pronto Porta
+close
+
+Coluna 10, linha 11
+
+Aberta
+Dá para passar; não bloqueia a vista
+Fechada
+Quem andar até ela a abre
+check
+Trancada
+Só você a destranca
+
+A mudança vale na hora, para todos.
+
+Pronto
+CENA mesa ¦ swords ¦ Iniciar combate ¦ casino ¦ Dados ¦ expand_more ¦ Sessão ¦ forum ¦ Cena ¦ map ¦ Mapa ¦ groups ¦ Grupo ¦ Cena de RP ¦ Este mapa não tem cena de RP. Crie uma no editor do mapa. ¦ Imagem para os jogadores ¦ Nenhuma imagem à mostra. ¦ Mostre aos jogadores uma imagem da galeria, como um retrato ou uma carta. ¦ cast ¦ Mostrar imagem ¦ record_voice_over ¦ Teste de um NPC ¦ groups ¦ Pedir teste em grupo ¦ Rolagens da mesa ¦ expand_more ¦ chat_bubble_outline ¦ Conversa ¦ groups ¦ 3 na mesa ¦ A conversa começa quando o mestre narrar a cena. Você pode escrever antes, se quiser. ¦ Falar como ¦ Narrador ¦ Para ¦ Todos ¦ group ¦ Mensagem ¦ image ¦ Imagem da galeria ¦ Enviar ¦ © 2026 MeuRPG ¦ Termos de uso ¦ Privacidade ¦ Créditos
+form 

@@ -1,0 +1,24 @@
+=== walk
+   M tokens: Ilmar@3,9 Nerissa@4,10 Salvia@3,11 | vision 
+   P1 tokens: Ilmar@3,9 Nerissa@4,10 Salvia@3,11 | vision {"counts":{"grey":1},"cols":[3,3]}
+   P2 tokens: Ilmar@3,9 Nerissa@4,10 Salvia@3,11 | vision {"counts":{"wall":36,"bright":63,"grey":1},"cols":[1,8]}
+   P3 tokens: Ilmar@3,9 Nerissa@4,10 Salvia@3,11 | vision {"counts":{"wall":36,"grey":64},"cols":[1,8]}
+   P3 -> [8,10] {"moved":true,"at":[8,10]}
+   P3 -> [15,10] {"moved":true,"at":[15,10]}
+   M tokens: Ilmar@3,9 Nerissa@4,10 Salvia@15,10 | vision 
+   P1 tokens: Ilmar@3,9 Nerissa@4,10 Salvia@15,10 | vision {"counts":{"grey":1},"cols":[3,3]}
+   P2 tokens: Ilmar@3,9 Nerissa@4,10 Salvia@15,10 | vision {"counts":{"wall":54,"bright":73,"grey":1},"cols":[1,18]}
+   P3 tokens: Ilmar@3,9 Nerissa@4,10 Salvia@15,10 | vision {"counts":{"remembered":91,"wall":22,"grey":17},"cols":[3,18]}
+   P3 -> [18,14] {"at":[15,10],"stop":"MAP_MOVE_STOP_WALL"}
+   M tokens: Ilmar@3,9 Nerissa@4,10 Salvia@15,10 | vision 
+   P1 tokens: Ilmar@3,9 Nerissa@4,10 Salvia@15,10 | vision {"counts":{"grey":1},"cols":[3,3]}
+   P2 tokens: Ilmar@3,9 Nerissa@4,10 Salvia@15,10 | vision {"counts":{"wall":54,"bright":73,"grey":1},"cols":[1,18]}
+   P3 tokens: Ilmar@3,9 Nerissa@4,10 Salvia@15,10 | vision {"counts":{"remembered":91,"wall":22,"grey":17},"cols":[3,18]}
+   P1 -> [3,2] {"moved":true,"at":[3,6],"stop":"MAP_MOVE_STOP_WALL"}
+   P1 -> [4,10] {"moved":true,"at":[4,10]}
+P1 moves P2 false permission_denied: a player moves only their own character's token, when the master allows it
+double tap [[6,9],[6,9]]
+   M tokens: Ilmar@6,9 Nerissa@4,10 Salvia@15,10 | vision 
+   P1 tokens: Ilmar@6,9 Nerissa@4,10 Salvia@15,10 | vision {"counts":{"remembered":6,"grey":1},"cols":[6,6]}
+   P2 tokens: Ilmar@6,9 Nerissa@4,10 Salvia@15,10 | vision {"counts":{"wall":54,"bright":73,"grey":1},"cols":[1,18]}
+   P3 tokens: Ilmar@6,9 Nerissa@4,10 Salvia@15,10 | vision {"counts":{"remembered":91,"wall":22,"grey":17},"cols":[3,18]}

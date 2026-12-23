@@ -1,0 +1,16 @@
+=== notice
+   P2 -> [3,10] {"moved":true,"at":[3,10]}
+   P2 at 3,10 P1 []
+   P2 at 3,10 P2 []
+   P2 at 3,10 P3 []
+   P2 -> [4,10] {"moved":true,"at":[4,10]}
+   P2 at 4,10 P1 []
+   P2 at 4,10 P2 []
+   P2 at 4,10 P3 []
+   P2 -> [5,10] {"moved":true,"at":[5,10]}
+   P2 at 5,10 P1 []
+   P2 at 5,10 P2 ["Fosso"]
+   P2 at 5,10 P3 []
+   P2 -> [10,10] {"moved":true,"at":[10,10]}
+damages {}
+activity {"activity":[{"id":"ID","at":"2026-12-23T02:38:27.985104Z","notice":{"characterIds":["ID"],"characterNames":["Nerissa"],"pointId":"ID","trapName":"Fosso"}}]}

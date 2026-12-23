@@ -1,0 +1,11 @@
+=== scout
+rat ok {"vitals":{"characterId":"ID","name":"Salvia","playerUserId":"ID","hitPointsCurrent":31,"hitPointsMax":31,"spellSlots":[{"level":1,"total":4},{"level":2,"total":3}],"hitDice":[{"faces":8,"count":4}],"hitDiceTotal":4,"revision":2,"updatedAt":"2026-12-23T02:38:27.987612Z","resources":[{"key":"wild_shape","namePt":"Forma Selvagem","t
+forms {"forms":[{"key":"monster:elk","name":"Elk","namePt":"Alce","size":"Large","sizePt":"Grande","type":"beast","typePt":"fera","challengeRating":"1/4","xp":50,"armorClass":10,"hitPoints":13},{"key":"monster:spider","name":"Spider","namePt":"Aranha","size":"Tiny","sizePt":"Miúdo","type":"beast","typePt"
+   P3 -> [8,10] {"moved":true,"at":[8,10]}
+   P3 -> [12,10] {"moved":true,"at":[12,10]}
+   M tokens: Ilmar@3,9 Nerissa@4,9 Salvia@12,10 | vision 
+   P1 tokens: Ilmar@3,9 Nerissa@4,9 Salvia@12,10 | vision {"counts":{"grey":1},"cols":[3,3]}
+   P2 tokens: Ilmar@3,9 Nerissa@4,9 Salvia@12,10 | vision {"counts":{"wall":45,"bright":68,"grey":1},"cols":[1,13]}
+   P3 tokens: Ilmar@3,9 Nerissa@4,9 Salvia@12,10 | vision {"counts":{"remembered":74,"wall":26,"grey":28},"cols":[1,18]}
+options [[1,null]] ["spellKey","namePt","level","castingTimePt","ritual","canRitual","circles"]
+familiar ok {"creatureIds":["ID"]}

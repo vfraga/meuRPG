@@ -1,0 +1,7 @@
+=== hidden
+M Ilmar@3,9 Nerissa@4,9 Salvia@5,9 Vigia Sombrio@7,7
+P1 told anything: false Ilmar@3,9 Nerissa@4,9 Salvia@5,9
+   P1 -> [8,12] {"moved":true,"at":[8,12]}
+P1 walks onto it Ilmar@8,12 Nerissa@4,9 Salvia@5,9 Vigia Sombrio@8,12
+show ok {"token":{"mapId":"ID","ch
+P1 Ilmar@8,12 Nerissa@4,9 Salvia@5,9 Vigia Sombrio@8,12

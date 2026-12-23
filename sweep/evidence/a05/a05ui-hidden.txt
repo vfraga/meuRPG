@@ -1,0 +1,10 @@
+hidden m true
+hidden p false
+hidden q false
+shown m true
+shown p false
+shown q true
+q eiro ¦ V ¦ Inimigo à vista ¦ visibility ¦ Você vê ¦ Visão no escuro: 18 m ¦ Visão do diabo: 36 m ¦ Inimigos à vista: Vigia Sombrio. ¦ Vigia Sombrio ¦ Ilmar ¦ Salvia ¦ Nerissa (você) ¦ search ¦ Procurar armadilhas ¦ lightbulb ¦ Luz que você carrega ¦ Nenhuma ¦ Mudar ¦ open_with ¦ Arraste Nerissa no mapa ou use “Mover Nerissa”. Os outros ficam com o mestre. ¦ open_with ¦ Mover Nerissa ¦ casino ¦ Rolagens da mesa ¦ expand_more ¦ chat_bubble_outline ¦ Conversa ¦ favorite_border ¦ Ficha ¦ A conversa começa quando o mestre narrar a cena. Você pode escrever antes, se quiser. ¦ Como Nerissa ¦ Fora do personagem ¦ Mensagem ¦ lock_open ¦ Só o mestre lê ¦ send ¦ Enviar ¦ © 2026 MeuRPG ¦ Termos de uso ¦ Privacidade ¦ Créditos
+hidden again m true
+hidden again p false
+hidden again q false

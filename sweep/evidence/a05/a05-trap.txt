@@ -1,0 +1,30 @@
+=== trap
+simple-pit ok {"point":{"id":"ID","mapId":"ID","kind":"MAP_POINT_KIND_TRAP","name":"simple-pit","xBp":3250,"yBp":5250,"createdAt":"2026-12-23T02:38:27.691638Z","updatedAt":"2026-12-23T02:38:27.691638Z","trap":{"presetKey":"trap:simple-pit","noticeDc":11,"findDc":12,"areaSize":2,"trigger":"TRAP_TRIGGER_ENTER","effect":{"save":{"ability":"ABILITY_DEXTERITY","dc":13,"appliesTo":"TRAP_SAVE_APPLIES_CAUGHT","onFail":{"damage":[{"dice":"2d6","damageTypeKey":"damage-type:bludgeoning","damageTypePt":"concussão"}],"condition":{"conditionKey":"condition:prone","conditionPt":"Derrubado"}},"onPass":"TRAP_PASS_OUTCOME_HALF"},"targets":"TRAP_TARGETS_AREA"},"state":"TRAP_STATE_ARMED"}}}
+hidden-pit ok {"point":{"id":"ID","mapId":"ID","kind":"MAP_POINT_KIND_TRAP","name":"hidden-pit","xBp":4250,"yBp":6750,"createdAt":"2026-12-23T02:38:27.714105Z","updatedAt":"2026-12-23T02:38:27.714105Z","trap":{"presetKey":"trap:hidden-pit","noticeDc":25,"findDc":12,"areaSize":2,"trigger":"TRAP_TRIGGER_ENTER","effect":{"save":{"ability":"ABILITY_DEXTERITY","dc":13,"appliesTo":"TRAP_SAVE_APPLIES_CAUGHT","onFail":{"damage":[{"dice":"2d6","damageTypeKey":"damage-type:bludgeoning","damageTypePt":"concussão"}],"condition":{"conditionKey":"condition:prone","conditionPt":"Derrubado"}},"onPass":"TRAP_PASS_OUTCOME_HALF"},"targets":"TRAP_TARGETS_AREA"},"state":"TRAP_STATE_ARMED"}}}
+   before P1 points []
+   before P2 points []
+   before P3 points []
+noticers ok {"noticers":[{"characterId":"ID","characterName":"Ilmar","passivePerception":11,"onMap":true,"sees":true,"passesDc":true},{"characterId":"ID","characterName":"Nerissa","passivePerception":11,"onMap":true,"inRange":true,"sees":true,"wouldNotice":true,"passesDc":true},{"characterId":"ID","characterName":"Salvia","passivePerception":15,"onMap":true,"sees":true,"passesDc":true}],"noticeDc":11}
+search ok {"roll":{"diceCount":1,"diceSides":20,"faces":[2],"modifier":1,"total":3,"physical":true},"mode":"ROLL_MODE_NORMAL"}
+search 20 ok {"roll":{"diceCount":1,"diceSides":20,"faces":[20],"total":20,"physical":true},"mode":"ROLL_MODE_NORMAL"}
+   after search P1 points []
+   after search P2 points []
+   after search P3 points []
+   P2 -> [6,10] {"moved":true,"at":[6,10]}
+   after step P1 points [["simple-pit","TRAP_STATE_TRIGGERED",null]]
+   after step P2 points [["simple-pit","TRAP_STATE_TRIGGERED",null]]
+   after step P3 points [["simple-pit","TRAP_STATE_TRIGGERED",null]]
+activity ok {"activity":[{"id":"ID","at":"2026-12-23T02:38:27.813143Z","search":{"characterId":"ID","characterName":"Nerissa","skill":"TRAP_SEARCH_SKILL_PERCEPTION","roll":{"diceCount":1,"diceSides":20,"faces":[2],"modifier":1,"total":3,"physical":true}}},{"id":"ID","at":"2026-12-23T02:38:27.880108Z","search":{"characterId":"ID","characterName":"Salvia","skill":"TRAP_SEARCH_SKILL_INVESTIGATION","roll":{"diceCount":1,"diceSides":20,"faces":[20],"total":20,"physical":true}}},{"id":"ID","at":"2026-12-23T02:38:28.035659Z","firing":{"pointId":"ID","name":"simple-pit","caught":[{"targetId":"ID","targetLabel":"Nerissa","characterId":"ID","save":{"outcome":"SAVE_OUTCOME_FAILED","roll":{"diceCount":1,"diceSides":20,"faces":[3],"modifier":2,"total":5},"dc":13,"bonusKnown":true,"mode":"ROLL_MODE_NORMAL"},"damages":[{"damageId":"ID","status":"PENDING_DAMAGE_STATUS_ROLLED","roll":{"diceCount":2,"diceSides"
+fire twice ["REFUSED failed_precondition: the trap is not armed ENCOUNTER_BLOCKED_REASON_TRAP_NOT_ARMED","REFUSED failed_precondition: the trap is not armed ENCOUNTER_BLOCKED_REASON_TRAP_NOT_ARMED"]
+damages {"damages":[{"id":"ID","trapPointId":"ID","trapName":"simple-pit","characterId":"ID","characterName":"Nerissa","status":"PENDING_DAMAGE_STATUS_ROLLED","roll":{"diceCount":2,"diceSides":6,"faces":[2,1],"total":3},"amount":3,"damageTypeKey":"damage-type:bludgeoning","damageTypePt":"concussão","createdAt":"2026-12-23T02:38:28.035659Z","sessionNumber":1,"sessionStartedAt":"2026-12-23T02:38:27.398084Z"}]}
+apply 60 twice ["REFUSED failed_precondition: the damage was applied or discarded already ENCOUNTER_BLOCKED_REASON_DAMAGE_RESOLVED","ok {\"damage\":{\"id\":\"ID\",\"trapPointId\":\"ID\",\"trapName\":\""]
+P2 now {"characterId":"ID","name":"Nerissa","playerUserId":"ID","hitPointsMax":38,"pactSlots":{"slotLevel":3,"total":2},"hitDice":[{"faces":8,"count":5}],"hitDiceTotal":5,"revision":1,"updatedAt":"2026-12-23T02:38:28.234655Z","resources":[{"key":"infernal_legacy_hellish_rebuke","namePt":"Legado Infernal: Repreensão Infernal","total":1,"recharge":"RECHARGE_LONG_REST"},{"key":"infernal_legacy_darkness","namePt":"Legado Infernal: Escuridã
+   end P1 points [["simple-pit","TRAP_STATE_TRIGGERED",null]]
+   end P2 points [["simple-pit","TRAP_STATE_TRIGGERED",null]]
+   end P3 points [["simple-pit","TRAP_STATE_TRIGGERED",null]]
+P1 reads P2 "nothing"
+disarm ok {"point":{"id":"ID","mapId":"ID","kind":"MAP_POINT_KIND_TRAP","name":"simple-pit",
+Ilmar@3,9 Nerissa@6,10 Salvia@2,12
+fight ok {"encounter":{"id":"ced35d8e-aeb0-4ec6-8
+[["Goblin 2",7,"COMBATANT_STATE_UNHURT",null],["Goblin 1",7,"COMBATANT_STATE_UNHURT",null],["Ilmar",32,null,null],["Nerissa",0,"COMBATANT_STATE_DOWN",null],["Salvia",31,null,null]]
+Ilmar@3,9 Nerissa@6,10 Salvia@2,12

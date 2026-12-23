@@ -1,0 +1,21 @@
+=== time
+cast running: [["Luz",3600]] P1 light {"counts":{"wall":39,"bright":42,"dim":24},"cols":[1,10]}
+pass 1800 ["REFUSED invalid_argument: idempotency_key must be a UUID ","REFUSED invalid_argument: idempotency_key must be a UUID "]
+after 1800 running: [["Luz",3600]] P1 light {"counts":{"wall":39,"bright":42,"dim":24},"cols":[1,10]}
+pass 1860 ["ok {}"]
+after 1860 running: [["Luz",3600]] P1 light {"counts":{"wall":39,"bright":42,"dim":24},"cols":[1,10]}
+pass 28800 ["ok {}"]
+after 28800 running: [["Luz",3600]] P1 light {"counts":{"wall":39,"bright":42,"dim":24},"cols":[1,10]}
+   P1 -> [8,9] {"moved":true,"at":[8,9]}
+=== many
+fire twice ["REFUSED failed_precondition: the trap is not armed ENCOUNTER_BLOCKED_REASON_TRAP_NOT_ARMED","ok {\"firing\":{\"pointId\":\"ID\",\"name\":\"Estatua de f"]
+damages [["Nerissa",11],["Ilmar",24]]
+discard ok {"damage":{"id":"ID","trapPointId":"653d211e-a
+[["Ilmar",32],["Nerissa",0],["Salvia",31]]
+P3 activity {}
+search ok {"roll":{"diceCount":1,"diceSides":20,"faces":[15],"total":15,"physical":true},"foundPointIds":["ID"],"mode":"ROLL_MODE_NORMAL"}
+P2 knows ["Estatua de fogo"]
+P3 knows ["Estatua de fogo","Fosso"]
+disarm ok {"point":{"id":"ID","mapId
+   P3 -> [3,12] {"moved":true,"at":[3,12]}
+after stepping on it, waiting 0

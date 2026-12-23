@@ -201,5 +201,136 @@
   "evidence": "sweep/evidence/a04/a04-guard.txt, sweep/evidence/a04/screen-begin.txt",
   "by_hand": "In the start dialog turn off \"Escondido\" for him (1 tap); in the combat mark him \"Aliado\" (about 3 taps), in every combat.",
   "sure": "yes for the behaviour; the taps of \"Aliado\" were not counted on the screen"
+ },
+ {
+  "id": "s5-A05-1",
+  "area": "A05",
+  "situation": 12,
+  "title": "Outside a combat a player walks straight across a trap nobody saw and nothing happens; it fires only when a move ends inside it.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "Fog off, players may move. Put a trap of one square (\"Ao entrar na área\") at column 8 of a room; nobody knows it.",
+   "The player moves their token from column 6 to column 9 in one move.",
+   "Then move the token onto the trap's own square."
+  ],
+  "got": "The token arrives at column 9, no damage waits, the trap stays armed and unseen. The same when the player knows the trap and when the master drags the token. Ending on the square fires it.",
+  "should": "The move stops at the first square of the area and the trap fires.",
+  "source": "stories.md MR-035: \"when a character enters its area (a straight-line move stops at the first square of the area ...)\"; rules.md: \"The server stops a move ... at the first square of a trap's area\".",
+  "evidence": "sweep/evidence/a05/a05-cross.txt, sweep/evidence/a05/a05-notice.txt",
+  "by_hand": "The master sees the token pass over the trap and uses \"Disparar…\" on it, about 3 taps, if they notice.",
+  "sure": "yes: five tables, the three that jumped over a one-square trap all the same"
+ },
+ {
+  "id": "s5-A05-2",
+  "area": "A05",
+  "situation": 1,
+  "title": "On a phone, with no scene open, a player finds no way to move their own character although the master allowed it.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "The master shows a map and turns on \"Os jogadores movem os próprios personagens\"; no scene is open.",
+   "The player opens the session at 390 px and then \"Ver mapa\"."
+  ],
+  "got": "The session page has the map's card, \"Procurar armadilhas\" and the light, but no \"Mover\" and no line on who moves; the full map has neither and its tokens cannot be dragged. The laptop shows \"Mover Nerissa\". With a scene open the phone has a \"Mapa\" tab with \"Mover Ilmar\", which works.",
+  "should": "The line that says who moves and the button \"Mover\" are there whenever the switch is on.",
+  "source": "stories.md, live session: \"when a player looks at the map, then a line under it says who moves ... with the button \\\"Mover Brisa\\\"\".",
+  "evidence": "sweep/evidence/a05/a05ui-walk.txt, sweep/evidence/a05/a05ui-walk-scene.txt, sweep/evidence/a05-sessao-celular.jpg, sweep/evidence/a05-mapa-celular-escuro.jpg, sweep/evidence/a05-cena-mapa-celular.jpg",
+  "by_hand": "The master moves the token for the player (drag), every time; or opens a scene on the map and leaves it open.",
+  "sure": "yes, on every phone table played without a scene"
+ },
+ {
+  "id": "s5-A05-3",
+  "area": "A05",
+  "situation": 17,
+  "title": "When the party splits over two maps, the players who are not on the session's current map cannot move, light a torch or see where they are on the session page.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Two maps, both revealed, players may move on both. Two characters on \"Andar 1\" (current), Nerissa on \"Andar 2\".",
+   "Read Nerissa's session page, then open \"Andar 2\" from the revealed maps.",
+   "Make \"Andar 2\" current and read the page of the one upstairs."
+  ],
+  "got": "Nerissa reads \"Nerissa fora do mapa. Seu personagem não está neste mapa\", with no \"Mover\" and no light. The page of \"Andar 2\" shows what she sees, but nothing moves her. When the master changes the current map the other half reads the same.",
+  "should": "With the switch on for that map, the player moves their own token on it.",
+  "source": "stories.md, live session: \"Given the switch ... is on for the map, when a player drags their own token, then it walks the same way\". How a table plays: a split party goes on in both places.",
+  "evidence": "sweep/evidence/a05/a05ui-floor2.txt, sweep/evidence/a05/a05ui-split.txt, sweep/evidence/a05-andar2-outro.jpg, sweep/evidence/a05-andar2-pagina-do-mapa.jpg",
+  "by_hand": "The master switches \"Mapa atual\" to and fro (2 taps each time); each time the other half is out.",
+  "sure": "yes for the screens; through the API the move on the other map is accepted"
+ },
+ {
+  "id": "s5-A05-4",
+  "area": "A05",
+  "situation": 12,
+  "title": "After the master applied a trap's damage, the player's log still says it waits for the master, until they reload.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "A character ends a move in a trap that does damage.",
+   "The master taps \"Aplicar N de dano\".",
+   "Read the player's phone 5 seconds later, then reload it."
+  ],
+  "got": "The phone keeps \"6 de concussão, esperando o mestre aplicar\" while its sheet already has the hit points down; after a reload the words are gone. The master's own line changed at once.",
+  "should": "The line changes when the damage is applied.",
+  "source": "rules.md: damage to a player character waits until the master applies it; everybody's page ends the same.",
+  "evidence": "sweep/evidence/a05/a05ui-traplog.txt, sweep/evidence/a05/a05ui-trap.txt, sweep/evidence/a05-registro-parado-celular.jpg",
+  "by_hand": "Reload the page.",
+  "sure": "yes, twice"
+ },
+ {
+  "id": "s5-A05-5",
+  "area": "A05",
+  "situation": 16,
+  "title": "A trap outside a combat says \"ficou Derrubado\", but nothing keeps it: the sheet does not show it and the character enters the next fight standing.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "A character walks into a trap that knocks prone, outside a combat.",
+   "Read the log and the sheet.",
+   "Start a combat at once and read the conditions."
+  ],
+  "got": "Master and player read \"ficou Derrubado\" in the log. The sheet has no condition, and in the combat the character has none.",
+  "should": "What the log says is so: the character is prone until somebody ends it.",
+  "source": "stories.md MR-035: \"conditions go to the combatants\", which is silent about outside a combat; the app's own line says the character is prone. SRD, simple pit.",
+  "evidence": "sweep/evidence/a05/a05ui-traplog.txt",
+  "by_hand": "The master remembers it and adds the condition in the combat.",
+  "sure": "yes for what is read; what was decided outside a combat is not written"
+ },
+ {
+  "id": "s5-A05-6",
+  "area": "A05",
+  "situation": 21,
+  "title": "The master's card of a group check says \"O grupo falhou\" before anybody has rolled.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "The master asks a group check with a DC.",
+   "Read the card before the first answer."
+  ],
+  "got": "\"0 de 2 responderam\" and, below, \"Veredito do grupo (só o mestre): 0 de 2 passaram; precisa de 1. O grupo falhou.\" With one answer of two it turns to \"O grupo passou\".",
+  "should": "No verdict while the answers that are missing can still change it.",
+  "source": "SRD, Group Checks: everyone makes the check, and the group succeeds if at least half succeed. How a table plays.",
+  "evidence": "sweep/evidence/a05/a05ui-nomap.txt, sweep/evidence/a05-grupo-falhou-antes.jpg",
+  "by_hand": "The master waits for all the answers and ignores the line.",
+  "sure": "yes, three times"
+ },
+ {
+  "id": "s5-A05-7",
+  "area": "A05",
+  "situation": 26,
+  "title": "After the master passes 8 hours, a one-hour Light and a ten-minute Detect Magic are still running, and Mage Armor is over in one list and active in the other.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "Outside a combat the wizard casts Light, Detect Magic and Mage Armor.",
+   "The master opens \"Grupo\" and taps \"8 horas\" under \"Passar o tempo\".",
+   "Read \"Efeitos em jogo\", \"Magias ativas\" and the wizard's sheet."
+  ],
+  "got": "\"Passou 8 horas. 1 efeito acabou.\" \"Efeitos em jogo\" is empty; \"Magias ativas\" keeps the three, on the master's page and on the wizard's, who still concentrates on Detect Magic and still reads CA 15.",
+  "should": "A spell whose time has passed is over, everywhere.",
+  "source": "rules.md RN-22: \"One game time ... moves only when the master moves it (\\\"Passar o tempo\\\")\"; RN-32: \"Duration is game time\". RN-32 lists a rest as what ends a spell and does not name \"Passar o tempo\".",
+  "evidence": "sweep/evidence/a05/a05ui-time.txt, sweep/evidence/a05/a05-tm.txt, sweep/evidence/a05-tempo-8h.jpg, sweep/evidence/a05-tempo-8h-celular.jpg",
+  "by_hand": "The master taps \"Encerrar\" on each spell (1 tap each).",
+  "sure": "yes, twice"
  }
 ]

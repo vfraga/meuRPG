@@ -1,0 +1,20 @@
+phone, session page Pular para o conteúdo ¦ MeuRPG ¦ description ¦ Anotações ¦ menu ¦ chevron_left ¦ Sessão 1 ¦ Ao vivo ¦ casino ¦ Dados ¦ map ¦ Mapa · Cripta ¦ open_in_full ¦ Ver mapa ¦ search ¦ Procurar armadilhas ¦ lightbulb ¦ Luz que você carrega ¦ Nenhuma ¦ Mudar ¦ casino ¦ Rolagens da mesa ¦ expand_more ¦ Cena ¦ Ficha ¦ Conversa
+BTN description
+Anotações | menu | casino
+Dados | search
+Procurar armadilhas | lightbulb
+Luz que você carrega
+Nenhuma
+Mudar | casino
+Rolagens da mesa
+expand_more | Cena | Ficha | Conversa
+phone map Pular para o conteúdo ¦ MeuRPG ¦ Ao vivo ¦ menu ¦ sensors ¦ A sessão 1 de A05 tela andar começou. ¦ Entrar ¦ close ¦ sensors ¦ A sessão 1 de A05 tela andares começou. ¦ Entrar ¦ close ¦ sensors ¦ A sessão 1 de A05 tela armadilha começou. ¦ Entrar ¦ close ¦ sensors ¦ A sessão 1 de A05 tela enigma começou. ¦ Entrar ¦ close ¦ sensors ¦ A sessão 1 de A05 tela andar começou. ¦ Entrar ¦ close ¦ sensors ¦ A sessão 1 de A05 tela escondido começou. ¦ Entrar ¦ close ¦ arrow_back ¦ Voltar para a sessão ¦ Cripta ¦ I ¦ Ilmar ¦ (você) ¦ N ¦ Nerissa ¦ S ¦ Salvia ¦ N ¦ S ¦ I ¦ remove ¦ add ¦ fit_screen ¦ fullscreen ¦ Dois dedos para ampliar ¦ Não visto ¦ I ¦ Você ¦ N ¦ Companheiro ¦ visibility ¦ Você vê ¦ Nenhum inimigo à vista. ¦ Nerissa ¦ Salvia ¦ Ilmar (você) ¦ Mapas revelados ¦ map ¦ Cripta ¦ Você está aqui ¦ Pontos deste mapa ¦ O mestre ainda não revelou nenhum ponto neste mapa. ¦ © 2026 MeuRPG ¦ Termos de uso ¦ Privacidade ¦ Créditos
+BTN Abrir o menu | Fechar aviso | Fechar aviso | Fechar aviso | Fechar aviso | Fechar aviso | Fechar aviso | I
+Ilmar
+(você) | N
+Nerissa | S
+Salvia | Reduzir | Ampliar | Ajustar à tela | Tela cheia
+THROW TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /Mover Ilmar/ }).first()
+

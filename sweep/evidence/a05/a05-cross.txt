@@ -1,0 +1,35 @@
+=== cross
+## unknown, player walks
+   P2 -> [5,10] {"moved":true,"at":[5,10]}
+knows []
+   P2 -> [8,10] {"moved":true,"at":[8,10]}
+damage waiting 0
+   P2 -> [5,10] {"moved":true,"at":[5,10]}
+   P2 -> [7,10] {"moved":true,"at":[7,10]}
+ending ON it: damage waiting 1
+## known, player walks
+   P2 -> [5,10] {"moved":true,"at":[5,10]}
+knows ["Fosso"]
+   P2 -> [8,10] {"moved":true,"at":[8,10]}
+damage waiting 0
+   P2 -> [5,10] {"moved":true,"at":[5,10]}
+   P2 -> [7,10] {"moved":true,"at":[7,10]}
+ending ON it: damage waiting 1
+## unknown, area 2
+   P2 -> [5,10] {"moved":true,"at":[5,10]}
+knows []
+   P2 -> [8,10] {"moved":true,"at":[8,10]}
+damage waiting 1
+## known, area 2
+   P2 -> [5,10] {"moved":true,"at":[5,10]}
+knows ["Fosso"]
+   P2 -> [8,10] {"moved":true,"at":[8,10]}
+damage waiting 1
+## known, master drags
+   P2 -> [5,10] {"moved":true,"at":[5,10]}
+knows ["Fosso"]
+   P2 -> [8,10] {"moved":true,"at":[8,10]}
+damage waiting 0
+   P2 -> [5,10] {"moved":true,"at":[5,10]}
+   P2 -> [7,10] {"moved":true,"at":[7,10]}
+ending ON it: damage waiting 1

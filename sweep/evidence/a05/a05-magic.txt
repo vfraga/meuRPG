@@ -1,0 +1,10 @@
+=== magic
+light ok {"cast":{"id":"ID","spellKey":"spell:light","spellNamePt":"Luz","casterId":"ID","casterName":"Ilmar","status":"OUTSIDE_CAST_STATUS_ACTIVE","lasts":true,"durationSeconds":3600,"restEnds":"REST_THAT_ENDS_SHORT","startedAt":"2026-12-23T02:37:22.371250Z","castAt":"2026-12-23T02:37:22.371250Z","targets":[{"characterId":"ID","name":"Ilmar","effect":"CAST_EFFECT_NARRATED"}]}}
+P1 vision {"counts":{"grey":1},"cols":[3,3]}
+carry light false true true true
+P2 darkness ok {"cast":{"id":"ID","spellKey":"spell:darkness","spellNamePt":"Escuridão","casterId":"ID","casterName":"Nerissa","status":"OUTSIDE_CAST_STATUS_ACTIVE","slotLevel":3,"slotPact":true,"concentrating":true,"lasts":true,"durationSeconds":600,"restEnds":"REST_THAT_ENDS_SHORT","startedAt":"2026-12-23T02:37:22.699951Z","castAt":"2026-12-23T02:37:22.699951Z"},"vitals":[{"characterId":"ID","name":"Nerissa"
+   M tokens: Ilmar@3,9 Nerissa@4,9 Salvia@5,9 | vision 
+   P1 tokens: Ilmar@3,9 Nerissa@4,9 Salvia@5,9 | vision {"counts":{"wall":39,"bright":42,"dim":24},"cols":[1,10]}
+   P2 tokens: Ilmar@3,9 Nerissa@4,9 Salvia@5,9 | vision {"counts":{"wall":45,"bright":69},"cols":[1,13]}
+   P3 tokens: Ilmar@3,9 Nerissa@4,9 Salvia@5,9 | vision {"counts":{"wall":43,"bright":66,"grey":2},"cols":[1,12]}
+active {"active":[{"id":"ID","spellKey":"spell:light","spellNamePt":"Luz","casterId":"ID","casterName":"Ilmar","status":"OUTSIDE_CAST_STATUS_ACTIVE","lasts":true,"durationSeconds":3600,"restEnds":"REST_THAT_ENDS_SHORT","startedAt":"2026-12-23T02:37:22.371250Z","castAt":"2026-12-23T02:37:22.371250Z","targets":[{"characterId":"ID","name":"Ilmar","effect":"CAST_EFFECT_NARRATED"}]},{"id":"f4631668-a860-4f4

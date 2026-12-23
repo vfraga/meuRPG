@@ -1,0 +1,4 @@
+=== party
+["ok {\"tokens\":[{\"mapId\":\"ID\",\"","ok {\"tokens\":[{\"mapId\":\"ID\",\""]
+new Ilmar@4,9 Nerissa@5,9 Salvia@4,10 | old 
+   P1 -> [8,9] {"moved":true,"at":[8,9]}

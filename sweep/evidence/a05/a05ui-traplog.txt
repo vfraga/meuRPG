@@ -1,0 +1,13 @@
+   P1 -> [6,9] {"moved":true,"at":[6,9]}
+fired m no line
+fired p Ilmar caiu na armadilha Fosso falso: 6 de concussão, esperando o mestre aplicar; ficou Derrubado 
+fired q no line
+5 s after applying m Ilmar caiu na armadilha Fosso falso: 6 de concussão; ficou Derrubado 
+5 s after applying p Ilmar caiu na armadilha Fosso falso: 6 de concussão, esperando o mestre aplicar; ficou Derrubado 
+5 s after applying q no line
+sheet ¦ casino ¦ Dados ¦ Ilmar ¦ Mago 5, Humano ¦ Pontos de vida: 26 de 32 ¦ 26 ¦ de 32 ¦ pontos de vida ¦ shield ¦ CA ¦ Classe de Armadura ¦ 12 ¦ favorite_border ¦ PV temporários ¦ 0 ¦ casino ¦ Dados de vida ¦ Restam 5 de 5d6 ¦ 5 de 5 livres ¦ casino ¦ Gastar dados de vida ¦ auto_awesome ¦ Espaços de magia ¦ 1º ¦ 4 livres de 4 ¦ 2º ¦ 3 livres de 3 ¦ 3º ¦ 2 livres de 2 ¦ O mestre ajustou: 26 de 32 pontos de vida, 0 temporários. ¦ auto_fix_high ¦ Magias ¦ Nada sendo conjurado agora. Concentração: nenhuma. ¦ auto_fix_high ¦ Conjurar fora do combate ¦ Nada foi conjurado nesta sessão ainda. ¦ lock ¦ Durante a sessão, só o mestre muda esses números, fora os dados de vida que você gasta. ¦ Abrir a ficha completa ¦ Cena ¦ Ficha ¦ Conversa
+after a reload of the phone m Ilmar caiu na armadilha Fosso falso: 6 de concussão; ficou Derrubado 
+after a reload of the phone p Ilmar caiu na armadilha Fosso falso: 6 de concussão; ficou Derrubado 
+after a reload of the phone q no line
+P1 vitals 26 "no conditions"
+in the fight [["Goblin",7,"null"],["Ilmar",26,"null"],["Nerissa",38,"null"],["Salvia",31,"null"]]

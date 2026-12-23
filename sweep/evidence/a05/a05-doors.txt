@@ -1,0 +1,24 @@
+=== doors
+   P3 -> [12,10] {"at":[8,11],"stop":"MAP_MOVE_STOP_WALL"}
+   P3 -> [12,10] {"at":[8,11],"stop":"MAP_MOVE_STOP_WALL"}
+P3 layers doors "none"
+   P3 -> [12,10] {"at":[8,11],"stop":"MAP_MOVE_STOP_WALL"}
+   P1 -> [8,10] {"moved":true,"at":[8,10]}
+   M tokens: Ilmar@8,10 Nerissa@3,10 Salvia@8,11 | vision 
+   P1 tokens: Ilmar@8,10 Nerissa@3,10 Salvia@8,11 | vision {"counts":{"wall":3,"remembered":1,"grey":1},"cols":[8,8]}
+   P2 tokens: Ilmar@8,10 Nerissa@3,10 Salvia@8,11 | vision {"counts":{"wall":36,"bright":63,"grey":1},"cols":[1,8]}
+   P3 tokens: Ilmar@8,10 Nerissa@3,10 Salvia@8,11 | vision {"counts":{"wall":36,"grey":64},"cols":[1,8]}
+--- P1 next to the door: locked, barred, secret, closed
+3 P1 reads the door layer as 32
+   P1 -> [11,10] {"at":[8,10],"stop":"MAP_MOVE_STOP_LOCKED"}
+4 P1 reads the door layer as 64
+   P1 -> [11,10] {"at":[8,10],"stop":"MAP_MOVE_STOP_WALL"}
+5 P1 reads the door layer as nothing
+   P1 -> [11,10] {"at":[8,10],"stop":"MAP_MOVE_STOP_WALL"}
+2 P1 reads the door layer as 32
+   P1 -> [11,10] {"moved":true,"at":[11,10]}
+master reads 16
+   M tokens: Ilmar@11,10 Nerissa@3,10 Salvia@8,11 | vision 
+   P1 tokens: Ilmar@11,10 Nerissa@3,10 Salvia@8,11 | vision {"counts":{"remembered":5,"wall":6,"grey":1},"cols":[11,11]}
+   P2 tokens: Ilmar@11,10 Nerissa@3,10 Salvia@8,11 | vision {"counts":{"wall":54,"bright":73,"grey":1},"cols":[1,18]}
+   P3 tokens: Ilmar@11,10 Nerissa@3,10 Salvia@8,11 | vision {"counts":{"wall":37,"grey":65},"cols":[1,9]}

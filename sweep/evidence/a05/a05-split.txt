@@ -1,0 +1,17 @@
+=== split
+before reveal: P2 maps [["Andar 1",true]]
+P2 on floor 2 not_found: map not found not_found: map not found
+after reveal [["Andar 1",true],["Andar 2",null]]
+   P2 -> [6,9] {"moved":true,"at":[6,9]}
+   P1 -> [5,9] {"moved":true,"at":[5,9]}
+   M 1: Ilmar@5,9 | 2: Nerissa@6,9 Salvia@5,9 
+   P1 1: Ilmar@5,9 | 2: Nerissa@6,9 Salvia@5,9 [{"counts":{"remembered":1,"grey":1},"cols":[5,5]},{"counts":{},"cols":null}]
+   P2 1: Ilmar@5,9 | 2: Nerissa@6,9 Salvia@5,9 [{"counts":{},"cols":null},{"counts":{"wall":36,"bright":63,"grey":1},"cols":[1,8]}]
+fight for two ok {"encounter":{"id":"1504c899-2ad0-497e-9
+P1 sees the fight [["Nerissa",null,false],["Salvia",null,false]]
+P1 after showing Goblin 1 ["Nerissa ","Salvia "] Nerissa@6,9 Salvia@5,9
+P2 after showing Goblin 1 ["Nerissa ","Salvia "] Nerissa@6,9 Salvia@5,9
+   P1 -> [7,9] {"moved":true,"at":[7,9]}
+P1 rests/casts meanwhile ok {"cast":{"id":"ID","spellKey":"spell:detect-magic","spellNamePt":"Detectar Magia","casterId":"ID","casterName":"Ilmar","status":"OUT
+come together ok {"token":{"mapId":"ID","characterId":"bbbf1e85-a350-4a44-8008-c303
+floor 1 Ilmar@7,9 | floor 2 Ilmar@2,9 Nerissa@6,9 Salvia@5,9

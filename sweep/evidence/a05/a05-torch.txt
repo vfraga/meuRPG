@@ -1,0 +1,17 @@
+=== torch
+human in the dark {"counts":{"grey":1},"cols":[3,3]}
+warned ok {"characters":[{"characterId":"ID","characterName":"Ilmar","col":3,"row":9,"cause":"DARKNESS_CAUSE_NO_LIGHT_NO_DARKVISION"}]}
+light light:torch ok {"token":{"mapId":"ID","characterId":"ID","name":"Ilmar","kind":"CHARACTER_KIND_PLAYER","mine":true,"xBp":1750,"yBp":4750,"updatedAt
+light torch REFUSED invalid_argument: light_key is not a light preset 
+light  ok {"token":{"mapId":"ID","characterId":"ID","name":"Ilmar","kind":"CHARACTER_KIND_PLAYER","mine":true,"xBp":1750,"yBp":4750,"updatedAt
+   M tokens: Ilmar@3,9 Nerissa@4,10 Salvia@3,11 | vision 
+   P1 tokens: Ilmar@3,9 Nerissa@4,10 Salvia@3,11 | vision {"counts":{"wall":39,"bright":42,"dim":24},"cols":[1,10]}
+   P2 tokens: Ilmar@3,9 Nerissa@4,10 Salvia@3,11 | vision {"counts":{"wall":54,"bright":74},"cols":[1,18]}
+   P3 tokens: Ilmar@3,9 Nerissa@4,10 Salvia@3,11 | vision {"counts":{"wall":47,"bright":66,"grey":4},"cols":[1,14]}
+   P1 -> [18,14] {"moved":true,"at":[8,11],"stop":"MAP_MOVE_STOP_WALL"}
+   M tokens: Ilmar@8,11 Nerissa@4,10 Salvia@3,11 | vision 
+   P1 tokens: Ilmar@8,11 Nerissa@4,10 Salvia@3,11 | vision {"counts":{"remembered":7,"wall":35,"dim":37,"bright":26},"cols":[1,9]}
+   P2 tokens: Ilmar@8,11 Nerissa@4,10 Salvia@3,11 | vision {"counts":{"wall":54,"bright":73,"dim":1},"cols":[1,18]}
+   P3 tokens: Ilmar@8,11 Nerissa@4,10 Salvia@3,11 | vision {"counts":{"wall":47,"grey":7,"bright":62,"dim":1},"cols":[1,14]}
+an hour ok {}
+{"counts":{"remembered":7,"wall":35,"dim":37,"bright":26},"cols":[1,9]}
