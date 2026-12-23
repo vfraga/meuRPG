@@ -32,6 +32,13 @@ fingerprint() {
   done | sha256sum | cut -c1-12
 }
 
+# Takes the statistics out of the database $1. The server that made the copy collects them; the tests' servers do not
+# (start-cockroach.sh), so a template built from the migrations has none, and with them the planner could answer a test's
+# query another way. Here and not where the copy is made: the browser tests restore the same copy.
+forget_statistics() {
+  sql -e "SET allow_unsafe_internals = true" -e "DELETE FROM system.table_statistics WHERE \"tableID\" IN (SELECT id FROM system.namespace WHERE \"parentID\" = (SELECT id FROM system.namespace WHERE name = '$1' AND \"parentID\" = 0))"
+}
+
 # Every command on the server has a time limit.
 sql() { timeout 30 docker exec "$container" cockroach sql --insecure --host=localhost:26257 "$@"; }
 
@@ -92,6 +99,7 @@ take() {
     sql -e "DROP DATABASE $trial CASCADE" &&
     restore "$template" &&
     sql -e "DROP TABLE IF EXISTS $template.public.migration_lock" &&
+    forget_statistics "$template" &&
     timeout 60 docker exec "$container" cockroach sql --insecure --host=localhost:26257 \
       -e "BACKUP DATABASE $template INTO 'nodelocal://1/$template'"; }; then
     if ! cleared; then

@@ -58,7 +58,7 @@ function take({ root, copy }, fail = '', alive = '') {
 
 const template = (root) => `meurpg_tpl_${execFileSync('bash', [script, 'fingerprint'], { env: { ...process.env, E2E_DB_COPY_ROOT: root }, encoding: 'utf8' }).trim()}`;
 
-test('a copy that fits is tried under another name, restored as the template, loses the lock table and is backed up, in that order', (t) => {
+test('a copy that fits is tried under another name, restored as the template, loses the lock table and the statistics and is backed up, in that order', (t) => {
   const made = fixture(t);
   const run = take(made);
   const name = template(made.root);
@@ -70,6 +70,7 @@ test('a copy that fits is tried under another name, restored as the template, lo
     'DROP DATABASE meurpg_copy CASCADE',
     `RESTORE DATABASE meurpg FROM LATEST IN 'nodelocal://1/main-copy/e2e' WITH new_db_name = '${name}'`,
     `DROP TABLE IF EXISTS ${name}.public.migration_lock`,
+    `DELETE FROM system.table_statistics WHERE "tableID" IN (SELECT id FROM system.namespace WHERE "parentID" = (SELECT id FROM system.namespace WHERE name = '${name}' AND "parentID" = 0))`,
     `BACKUP DATABASE ${name} INTO 'nodelocal://1/${name}'`,
   ].map((step) => run.calls.findIndex((call) => call.includes(step)));
   assert.ok(steps.every((at, i) => at > (steps[i - 1] ?? -1)), run.calls.join('\n'));
@@ -104,7 +105,7 @@ test("a copy made by another server than the group's is not used, though it fits
   assert.deepEqual(run.calls, []);
 });
 
-for (const [name, fail] of [['the trial restore', 'RESTORE DATABASE'], ['the restore of the template', "new_db_name = 'meurpg_tpl_"], ['the drop of the lock table', 'DROP TABLE'], ['the backup', 'BACKUP DATABASE']]) {
+for (const [name, fail] of [['the trial restore', 'RESTORE DATABASE'], ['the restore of the template', "new_db_name = 'meurpg_tpl_"], ['the drop of the lock table', 'DROP TABLE'], ['the removal of the statistics', 'table_statistics'], ['the backup', 'BACKUP DATABASE']]) {
   test(`${name} fails and the template's name can be freed: the tests build it, and the step passes`, (t) => {
     const made = fixture(t);
     const run = take(made, fail);
@@ -175,6 +176,10 @@ test('the tables the script takes out of the copy are the ones the migrate comma
   const made = [...read('backend/migrations/lock.go').matchAll(/CREATE TABLE IF NOT EXISTS (\w+)/g)].map((m) => m[1]);
   const dropped = [...read('.github/scripts/go-db-template.sh').matchAll(/DROP TABLE IF EXISTS \$template\.public\.(\w+)/g)].map((m) => m[1]);
   assert.deepEqual(dropped, made);
+});
+
+test("the tests' server collects no statistics, which is why the copy's are taken out", () => {
+  assert.match(read('.github/scripts/start-cockroach.sh'), /SET CLUSTER SETTING sql\.stats\.automatic_collection\.enabled = false/);
 });
 
 test("the go-db groups' server and the browser tests' server are the same image", () => {
