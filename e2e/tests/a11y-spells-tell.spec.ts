@@ -21,6 +21,8 @@ async function scanSheets(browser: Browser, colorScheme: 'light' | 'dark', width
     const cast = t.p.getByRole('dialog', { name: 'Conjurar Cegueira/Surdez' });
     await viaTargetList(t.p, cast);
     await pickChoice(cast, 'Surdo');
+    // The hidden radio stays inside its card: picking one low in the sheet does not scroll the sheet's title away.
+    await expect(cast.getByRole('heading', { name: 'Conjurar Cegueira/Surdez' })).toBeInViewport();
     await expectScreenPasses(t.p, `Cegueira/Surdez, Cego ou Surdo ${where}`);
     await cast.getByRole('button', { name: 'Cancelar' }).click();
     await expect(cast).toHaveCount(0);

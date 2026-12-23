@@ -17,6 +17,7 @@
 }
 
 .row {
+  position: relative; // holds the hidden input inside its row (choice-cards.scss)
   display: flex;
   align-items: center;
   gap: 12px;
