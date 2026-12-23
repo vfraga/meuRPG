@@ -357,7 +357,8 @@ It says which and why in a notice.
 | `older`, failed | The new migrations fail on the restored copy and pass on an empty database | **Fails** with "the new migrations work only on an empty database: production would fail": production runs them on top of what it has |
 
 A copy does not fit when a migration was changed, removed or renamed, when a new one sorts before one the copy holds, when the CockroachDB image, the database name or the hash of the tool differs (the script, the action, `compose.yaml`, `compose.ci.yaml`, `compose.ci-db.yaml`, `cmd/migrate`, the Go code of `migrations` and goose), or when a file of it is not the one the manifest names.
-A copy that cannot be used never fails the job: a failure of the `older` road is the migrations', not the copy's.
+`check` refuses a copy that does not fit or is damaged before a server sees it, and a restore that answers with an error takes `scratch`; a failure of the `older` road is the migrations', not the copy's.
+The job's restore has no time limit of its own: one that waits instead of failing ends the job by its timeout.
 A repository whose `main` has saved no copy, a fork included, has none: `scratch` is the normal road there.
 The image line of `compose.ci.yaml` is `image: <name>@sha256:<digest>` and nothing else; the script fails on any other form.
 A shard whose restore fails migrates from an empty database too, with a warning.
@@ -377,10 +378,13 @@ The other workflows that start the stack (`repeat-changed`, `flake-check`, `nigh
 `dbtest` copies every test database from a template, `meurpg_tpl_<fingerprint of the migrations>`, with a backup of it on the server ([Testing](testing.md#integration-tests)).
 A `go-db` group on CockroachDB gets both from the copy before `go test` (the action `.github/actions/go-test-template`, the script `.github/scripts/go-db-template.sh`), so the tests migrate nothing.
 It restores the copy once under a name of its own, to show that it restores whole, and then under the template's name, takes out `migration_lock` (the `migrate` command's table, which a template built from the migrations does not have) and backs the database up.
-A restore that stops half-way can hold its database name for a long time, so it never holds the template's; and `dbtest` takes a template only with its backup, which is made last.
+A restore that stops half-way can hold its database name for a long time, so the trial comes first, under a name no test uses; `dbtest` takes a template only with its backup, which is made last.
 
 The group uses a copy only when it `fits` and the image in its manifest is the one the group's server runs (`COCKROACH_IMAGE` in `backend.yml`, which a script test holds equal to the pin of `compose.ci.yaml`).
-In every other case the tests build the template from the migrations, which never turns a job red, and a restore that stops half-way is removed.
+In every other case the tests build the template from the migrations.
+When a restore or the backup stops half-way, the step cancels it and leaves the group to the tests only after it has created and dropped the template's name itself; when it cannot, the step is red and says that the name is still held, since the tests could not build their template.
+Every command of the step has a time limit.
+An image line of `compose.ci.yaml` that `e2e-db-copy.sh` cannot read fails the group before the step, with the script's message.
 The log says which road the group took and why, and after the tests how long the template took.
 
 The `rest` group builds its template from the migrations in every run, so every run has tests on a database made from nothing; the `migrations` groups migrate from an empty database too.

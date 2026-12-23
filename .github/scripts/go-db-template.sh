@@ -6,8 +6,9 @@
 #
 #   go-db-template.sh fingerprint         the fingerprint of the migrations, as migrations.Fingerprint computes it
 #   go-db-template.sh take <copy> <name>  restores the copy of folder <copy> as the template, in the server of the
-#                                         container <name>. It exits 0 whatever happens: a copy that is not used leaves
-#                                         no template and no backup, and the tests build both
+#                                         container <name>. It exits 0 when the group has the template, or has its name free
+#                                         and nothing under it, so the tests build it. It exits 1, with the reason, when a
+#                                         restore or backup that did not finish still holds the name
 #   go-db-template.sh report <name>       says how long the template took, after the tests
 #
 # Only a copy that fits (e2e-db-copy.sh check) and was made by the server's own image is used.
@@ -31,7 +32,8 @@ fingerprint() {
   done | sha256sum | cut -c1-12
 }
 
-sql() { docker exec "$container" cockroach sql --insecure --host=localhost:26257 "$@"; }
+# Every command on the server has a time limit.
+sql() { timeout 30 docker exec "$container" cockroach sql --insecure --host=localhost:26257 "$@"; }
 
 # Restores the copy as the database $1.
 restore() {
@@ -44,13 +46,27 @@ today() {
   exit 0
 }
 
-# Removes what a restore or a backup that did not finish can leave. A restore that was canceled can stay "offline:
-# restoring" for a long time, and cannot be dropped then: that is why a trial restore comes first, under another name.
-remove() {
+# Removes what a restore or a backup that did not finish can leave, and succeeds only when the tests can build the
+# template: no job on its name is alive, the name can be created as dbtest creates it, and no backup is under it. A
+# restore that was canceled can stay "offline: restoring" for a long time and holds its name then: that is why a trial
+# restore comes first, under another name, whose job may stay.
+cleared() {
+  local alive
   sql -e "CANCEL JOBS (SELECT job_id FROM [SHOW JOBS] WHERE job_type IN ('RESTORE', 'BACKUP') AND status IN ('pending', 'running', 'paused'))" || true
   sql -e "DROP DATABASE IF EXISTS $trial CASCADE" || true
-  sql -e "DROP DATABASE IF EXISTS $template CASCADE" || true
-  docker exec "$container" rm -rf "/cockroach-io/$template" /cockroach-io/main-copy /tmp/main-copy || true
+  for _ in $(seq 1 30); do
+    alive=$(sql --format=tsv -e "SELECT count(*) FROM [SHOW JOBS] WHERE job_type IN ('RESTORE', 'BACKUP') AND status NOT IN ('succeeded', 'failed', 'canceled') AND description LIKE '%$template%'" | tail -n 1) || alive=unknown
+    if [ "$alive" = 0 ] &&
+      sql -e "DROP DATABASE IF EXISTS $template CASCADE" &&
+      sql -e "CREATE DATABASE $template" &&
+      sql -e "DROP DATABASE $template CASCADE" &&
+      timeout 30 docker exec "$container" rm -rf "/cockroach-io/$template"; then
+      timeout 30 docker exec "$container" rm -rf /cockroach-io/main-copy /tmp/main-copy || true
+      return 0
+    fi
+    sleep 2
+  done
+  return 1
 }
 
 take() {
@@ -65,8 +81,8 @@ take() {
 
   template=meurpg_tpl_$(fingerprint)
   # Through /tmp: `docker cp` does not reach into the tmpfs that holds the server's external-io-dir.
-  if ! { docker cp "$copy/backup/." "$container:/tmp/main-copy" &&
-    docker exec "$container" cp -r /tmp/main-copy /cockroach-io/main-copy; }; then
+  if ! { timeout 60 docker cp "$copy/backup/." "$container:/tmp/main-copy" &&
+    timeout 60 docker exec "$container" cp -r /tmp/main-copy /cockroach-io/main-copy; }; then
     today "the copy's files did not reach the server"
   fi
   # The trial restore shows that the copy restores whole before the template's name is taken: CockroachDB does not
@@ -78,11 +94,14 @@ take() {
     sql -e "DROP TABLE IF EXISTS $template.public.migration_lock" &&
     timeout 60 docker exec "$container" cockroach sql --insecure --host=localhost:26257 \
       -e "BACKUP DATABASE $template INTO 'nodelocal://1/$template'"; }; then
-    remove
+    if ! cleared; then
+      echo "::error::go-db template: the restore of main's copy stopped half-way and still holds $template on this server, so the tests cannot build their template"
+      exit 1
+    fi
     echo "::warning::go-db template: the copy does not restore"
     today "the copy does not restore"
   fi
-  docker exec "$container" rm -rf /cockroach-io/main-copy /tmp/main-copy || true
+  timeout 30 docker exec "$container" rm -rf /cockroach-io/main-copy /tmp/main-copy || true
   echo "$((SECONDS - started))" >"$taken"
   echo "::notice::go-db template: from main's copy in $((SECONDS - started)) s ($reason)"
 }

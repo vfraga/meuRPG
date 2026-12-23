@@ -34,15 +34,19 @@ function fixture(t, image = pinned) {
   const copy = path.join(root, 'copy');
   write(copy, 'backup/e2e/LATEST', '2026\n');
   execFileSync('bash', [path.join(scripts, 'e2e-db-copy.sh'), 'manifest', copy], { env: { ...process.env, E2E_DB_COPY_ROOT: root } });
-  write(root, 'bin/docker', '#!/usr/bin/env bash\necho "$*" >>"$CALLS"\n[[ -z "${FAIL:-}" || ! "$*" =~ $FAIL ]]\n');
+  // It answers the queries the script reads: the jobs alive on the template ($ALIVE), the databases and goose's first row.
+  write(root, 'bin/docker', ['#!/usr/bin/env bash', 'echo "$*" >>"$CALLS"', 'case "$*" in', '*"SELECT count(*) FROM [SHOW JOBS]"*) printf "count\\n%s\\n" "${ALIVE:-0}" ;;', '*"SHOW DATABASES"*) printf "database_name\\towner\\n%s\\troot\\n" "${DATABASE:-defaultdb}" ;;', '*"extract(epoch FROM min(tstamp))"*) printf "extract\\n%s\\n" "${FIRST:-1}" ;;', '*"SHOW BACKUP LATEST"*) printf "round\\n%s\\n" 140 ;;', 'esac', '[[ -z "${FAIL:-}" || ! "$*" =~ $FAIL ]]', ''].join('\n'));
+  write(root, 'bin/sleep', '#!/usr/bin/env bash\n');
   write(root, 'bin/timeout', '#!/usr/bin/env bash\nshift\nexec "$@"\n');
-  for (const name of ['docker', 'timeout']) fs.chmodSync(path.join(root, 'bin', name), 0o755);
+  for (const name of ['docker', 'timeout', 'sleep']) fs.chmodSync(path.join(root, 'bin', name), 0o755);
   return { root, copy };
 }
 
-function take({ root, copy }, fail = '') {
+const environment = (root, more) => ({ ...process.env, PATH: `${path.join(root, 'bin')}:${process.env.PATH}`, E2E_DB_COPY_ROOT: root, RUNNER_TEMP: root, CALLS: path.join(root, 'calls'), ...more });
+
+function take({ root, copy }, fail = '', alive = '') {
   const calls = path.join(root, 'calls');
-  const env = { ...process.env, PATH: `${path.join(root, 'bin')}:${process.env.PATH}`, E2E_DB_COPY_ROOT: root, RUNNER_TEMP: root, CALLS: calls, FAIL: fail };
+  const env = environment(root, { FAIL: fail, ALIVE: alive });
   const run = spawnSync('bash', [script, 'take', copy, 'db'], { env, encoding: 'utf8' });
   return {
     status: run.status,
@@ -100,17 +104,40 @@ test("a copy made by another server than the group's is not used, though it fits
 });
 
 for (const [name, fail] of [['the trial restore', 'RESTORE DATABASE'], ['the restore of the template', "new_db_name = 'meurpg_tpl_"], ['the drop of the lock table', 'DROP TABLE'], ['the backup', 'BACKUP DATABASE']]) {
-  test(`${name} fails: the template and its backup are removed, and the step passes`, (t) => {
+  test(`${name} fails and the template's name can be freed: the tests build it, and the step passes`, (t) => {
     const made = fixture(t);
     const run = take(made, fail);
     const database = template(made.root);
     assert.equal(run.status, 0);
     assert.match(run.out, /does not restore/);
     for (const dropped of ['meurpg_copy', database]) assert.ok(run.calls.some((call) => call.includes(`DROP DATABASE IF EXISTS ${dropped} CASCADE`)));
-    assert.ok(run.calls.some((call) => call.includes(`rm -rf /cockroach-io/${database} `)));
+    assert.ok(run.calls.some((call) => call.includes(`CREATE DATABASE ${database}`)), 'the name is tried as dbtest takes it');
+    assert.ok(run.calls.some((call) => call.endsWith(`rm -rf /cockroach-io/${database}`)));
     assert.ok(!run.taken);
   });
 }
+
+const held = [
+  ['the name cannot be created', `new_db_name = 'meurpg_tpl_|CREATE DATABASE meurpg_tpl_`, ''],
+  ['the name cannot be dropped', `new_db_name = 'meurpg_tpl_|DROP DATABASE IF EXISTS meurpg_tpl_`, ''],
+  ['a job on the template stays alive', `new_db_name = 'meurpg_tpl_`, '1'],
+  ['the backup cannot be removed', `BACKUP DATABASE|rm -rf /cockroach-io/meurpg_tpl_`, ''],
+];
+
+for (const [name, fail, alive] of held) {
+  test(`a step that did not finish and ${name}: the step is red, and does not say the tests build it`, (t) => {
+    const run = take(fixture(t), fail, alive);
+    assert.equal(run.status, 1);
+    assert.match(run.out, /::error::go-db template: .*still holds meurpg_tpl_/);
+    assert.doesNotMatch(run.out, /the tests build it/);
+  });
+}
+
+test('every command on the server has a time limit', () => {
+  const lines = read('.github/scripts/go-db-template.sh').split('\n').filter((line) => /docker (exec|cp)/.test(line) && !line.trim().startsWith('#'));
+  assert.ok(lines.length > 0);
+  for (const line of lines) assert.match(line, /timeout \d+ docker/, line);
+});
 
 test('the files that do not reach the server: the step passes and nothing is restored', (t) => {
   const run = take(fixture(t), '^cp ');
@@ -123,7 +150,7 @@ test('a trial restore that fails never takes the template\'s name', (t) => {
   const made = fixture(t);
   const run = take(made, 'RESTORE DATABASE');
   const name = template(made.root);
-  assert.ok(!run.calls.some((call) => call.includes('RESTORE') && call.includes(name)));
+  assert.ok(!run.calls.some((call) => call.includes('RESTORE DATABASE') && call.includes(name)));
 });
 
 test('the tables the script takes out of the copy are the ones the migrate command makes beside the migrations', () => {
