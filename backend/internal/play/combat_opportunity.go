@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"math"
 	"slices"
 	"uuid"
@@ -17,7 +18,6 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
-	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
 
@@ -39,12 +39,6 @@ const (
 	offerWithdrawn = "withdrawn"
 )
 
-// cantReact are the conditions that take a creature's reaction away (SRD:
-// incapacitated, and what includes it) or its sight of the mover (blinded).
-var cantReact = []string{
-	"condition:incapacitated", "condition:paralyzed", "condition:petrified", "condition:stunned", "condition:unconscious", "condition:blinded",
-}
-
 // candidate is a combatant that could make an opportunity attack, with the
 // reach it has.
 type candidate struct {
@@ -60,9 +54,6 @@ type provoker struct {
 	left    grid.Square
 	sheet   link.Sheet
 }
-
-// meleeReachOf is how far a sheet's melee attacks reach (reach.Melee).
-func meleeReachOf(sheet link.Sheet) int { return reach.Melee(sheet.Attacks) }
 
 // provokedBy filters the candidates down to the ones whose reach the straight
 // move from one square to another leaves.
@@ -87,8 +78,12 @@ func (s *Service) offerOpportunities(ctx context.Context, c *combatTx, cs []play
 		return "", nil, err
 	}
 	provokers := provokedBy(reactors, from, to) // the reach first: the sight is asked of the reactors a move leaves
-	if c.sight != nil {
-		provokers = slices.DeleteFunc(provokers, func(p provoker) bool { return !c.sight.reactorSees(p.reactor, p.sheet, from) })
+	if len(provokers) > 0 {
+		e, err := s.eyesOf(ctx, c)
+		if err != nil {
+			return "", nil, err
+		}
+		provokers = slices.DeleteFunc(provokers, func(p provoker) bool { return !e.seesMover(p.reactor, mover, cs, p.sheet.Senses) }) // mover still stands on from
 	}
 	if len(provokers) == 0 {
 		return "", nil, nil
@@ -224,6 +219,7 @@ func (s *Service) pruneOffers(ctx context.Context, c *combatTx) error {
 		return err
 	}
 	byID := combatantsByID(cs)
+	c.eyes = nil // the change may have ended an effect or an area since it asked
 	for _, o := range pending {
 		dead, err := s.nobodyCanAnswer(ctx, c, byID, o)
 		if err != nil {
@@ -240,14 +236,34 @@ func (s *Service) pruneOffers(ctx context.Context, c *combatTx) error {
 }
 
 // nobodyCanAnswer says a pending offer is dead: its mover or reactor is gone or
-// defeated, the reactor has no reaction left or cannot react, or is down.
+// defeated, the reactor has no reaction left or cannot react or sense the mover, or is down.
 func (s *Service) nobodyCanAnswer(ctx context.Context, c *combatTx, byID map[string]playdb.Combatant, o playdb.OpportunityOffer) (bool, error) {
 	mover, okM := byID[o.MoverID]
 	r, okR := byID[o.ReactorID]
 	if !okM || !okR || mover.Defeated || r.Defeated || r.ReactionUsed || r.EffectNoReaction || cannotReact(r) {
 		return true, nil
 	}
-	return s.isDown(ctx, c.tx, c.session.CampaignID, r)
+	down, err := s.isDown(ctx, c.tx, c.session.CampaignID, r)
+	if err != nil || down || !slices.Contains(r.Conditions, "condition:blinded") {
+		return down, err
+	}
+	// A blinded reactor keeps the offer while it still senses the mover on the square it left; what the mover did after it drops none.
+	if o.LeftCol != nil {
+		mover.GridCol, mover.GridRow = o.LeftCol, o.LeftRow
+	}
+	mover.Hidden = false
+	e, err := s.eyesOf(ctx, c)
+	if err != nil {
+		return false, err
+	}
+	if o.LeftCol == nil {
+		e.fog = nil // the master offered it by hand: he says who left whose reach
+	}
+	sheet, err := s.sheetOf(ctx, c.tx, c.session.CampaignID, r)
+	if connect.CodeOf(err) == connect.CodeNotFound {
+		return true, nil // no sheet, no attack
+	}
+	return !e.seesMover(r, mover, slices.Collect(maps.Values(byID)), sheet.Senses), err
 }
 
 // parseOfferID reads an offer's id: one that is not a UUID is invalid_argument.

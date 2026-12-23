@@ -224,16 +224,16 @@ export class HitRiderCard {
   private readonly labels = computed(() => new Map(this.combatants().map((c) => [c.id, c.label])));
 
   constructor() {
-    // A creature's rider names the save's ability, which the offer does not carry: the attacker's stat block (kept in memory) has it.
+    // A creature's rider names the save's ability, which the offer does not carry: the stat block of its action (kept in memory) has it.
     effect(() => {
       const campaignId = this.campaignId();
-      const combatants = this.combatants();
+      this.combatants(); // a change of them asks again what failed
       const offers = this.offers() ?? [];
       if (offers.length === 0) {
         untracked(() => this.error.set('')); // no offer, no failure to tell
       }
       for (const o of offers) {
-        const key = combatants.find((c) => c.id === o.attackerId)?.bestiaryCreatureKey ?? '';
+        const key = o.actionKey.split('#')[0]; // an NPC, a character's creature or a druid's form
         if (!campaignId || !this.isCreature(o) || !key || this.asked.has(o.id)) {
           continue;
         }

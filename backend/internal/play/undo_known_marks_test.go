@@ -18,7 +18,8 @@ import (
 
 // leftByDefeatingAGrappler is what the undo of TestUndoOfDefeatingAGrappler leaves.
 var leftByDefeatingAGrappler = slices.Concat(
-	deltaOf("+", "caio master", "combat.combatants[0].", `movementLeftDft=300 | movementLeftFt=30 | speedDft=300`),
+	deltaOf("+", "caio master", "combat.combatants[0].", `movementLeftDft=300 | movementLeftFt=30 | speedDft=300 | speedsNow.walkDft=300`),
+	deltaOf("-", "caio master", "combat.combatants[0].", `speedsNow={}`),
 	deltaOf("+", "db", "combatants[#].", `conditions=[]`),
 	deltaOf("-", "ana bia caio master", "combat.combatants[0].", `conditionNamesPt[0]=Agarrado | conditions[0]=condition:grappled`),
 	deltaOf("-", "db", "", `combat_holds[.encounter_id=#,.escape_dc=14,.grappled_id=#,.grappler_id=#]={}`),
@@ -235,7 +236,8 @@ func leftByEndingAConcentrationOnTenCreatures() undoDelta {
 				tagsPt[0]=Não se move nem age | targetIds[0]=# | targetLabels[0]=`+label),
 			deltaOf("+", "master", path+"effects[1].", `
 				audience=EFFECT_AUDIENCE_ALL | endTextPt=Até o fim do turno de `+label+`, rodada `+round+`. | playerVisible=true`),
-			deltaOf("-", readers, path, "movementLeftDft="+speed+" | movementLeftFt="+speed[:2]+" | speedDft="+speed),
+			deltaOf("-", readers, path, "movementLeftDft="+speed+" | movementLeftFt="+speed[:2]+" | speedDft="+speed+" | speedsNow.walkDft="+speed),
+			deltaOf("+", readers, path, "speedsNow={}"),
 			deltaOf("+", "db", "combatants[#].", `effect_no_action=true | effect_no_move=true`),
 			deltaOf("-", "db", "combatants[#].", `effect_no_action=false | effect_no_move=false`),
 			deltaOf("+", "db", "combatant_states[#].", `

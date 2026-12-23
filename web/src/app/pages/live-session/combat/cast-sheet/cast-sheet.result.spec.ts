@@ -169,6 +169,29 @@ describe('CastSheet: the result and the damage still to roll', () => {
     expect(s.text()).not.toContain('indisponível');
   });
 
+  it('says no spell word on the damage of a stat block action', async () => {
+    const bite = open({
+      data: {
+        name: 'Mordida',
+        level: 0,
+        resume: [
+          {
+            id: 'p1',
+            targetId: 'g1',
+            attackKey: 'monster:poisonous-snake#bite',
+            actionNamePt: 'Mordida',
+            status: PendingDamageStatus.AWAITING_ROLL,
+            diceCount: 2,
+            diceSides: 4,
+          },
+        ],
+      },
+    });
+    await bite.settle();
+    expect(title(bite.el)).toBe('Role o dano de Mordida');
+    expect(bite.text()).not.toContain('Truque');
+  });
+
   it('opens on the damage never rolled: its title, who is hit and the dice, with the critical line when typing', async () => {
     const s = open({
       data: {

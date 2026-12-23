@@ -22,6 +22,7 @@ var replayRestoredBy = map[string]string{
 	"told":          "append only during a replay: the restored header hides what it added",
 	"sight":         "its maps memoize a read of what the replay does not write (combat sight, maps/fogcombat.go): a refusal leaves what a fresh read gives",
 	"mapSight":      "set by writeOutside before the change runs and only read (coverFrom): its maps memoize a read of what the replay does not write (maps/fogcombat.go), so a refusal leaves what a fresh read gives",
+	"eyes":          "eyesOf assigns a new pointer and nothing writes into what the old one holds: the copy puts the old one back",
 	"unseated":      "append only during a replay (keepUnseated sets it nil): the restored header gives the riders back",
 	"stamped":       "writeAmbient puts it back; insertEventID assigns the address of a new event and nothing writes through it",
 	"lines":         "append only during a replay: the restored header hides what it added",

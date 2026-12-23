@@ -55,55 +55,27 @@ func recordReaction(ctx context.Context, c *combatTx, id, kind string) error {
 	return nil
 }
 
+// withinReaction says whether the two are within the 60 feet of the reactions (18 m), and how far they are: no distance in
+// a theatre, or for a combatant with no square, and both are in range.
+func withinReaction(enc playdb.Encounter, reactor, actor playdb.Combatant) (dist int32, ok bool) {
+	if isTheatre(enc) {
+		return 0, true
+	}
+	dist, _ = distanceFt(reactor, actor)
+	return dist, dist <= reaction.RangeFt
+}
+
 // reactorSees says whether a reactor sees the combatant that triggered a window and
-// is within the 60 feet of the reactions (18 m): a hidden or invisible one is seen
-// by no player (RN-10), a blind reactor sees nothing, and on a map with the fog each
-// reactor sees with its own eyes.
+// is within the 60 feet of the reactions (18 m), as combat_sight.go answers it.
 func (s *Service) reactorSees(ctx context.Context, c *combatTx, cs []playdb.Combatant, reactor, actor playdb.Combatant) (dist int32, ok bool, err error) {
-	if eyesCannotSee(reactor, actor) {
+	dist, ok = withinReaction(c.enc, reactor, actor)
+	if !ok {
 		return 0, false, nil
 	}
-	if !isTheatre(c.enc) {
-		d, placedBoth := distanceFt(reactor, actor)
-		if placedBoth && d > reaction.RangeFt {
-			return 0, false, nil
-		}
-		dist = d
+	if ok, err = s.sees(ctx, c, reactor, actor); !ok && (err != nil || c.sight == nil) {
+		dist = 0 // only a fog map's "not seen" keeps the distance
 	}
-	sees, err := s.fogSees(ctx, c, cs, reactor, actor)
-	if err != nil {
-		return 0, false, err
-	}
-	return dist, sees, nil
-}
-
-// eyesCannotSee says a blind reactor sees nothing, a hidden NPC is seen by no player (RN-10) and an
-// invisible actor is seen by no one.
-func eyesCannotSee(reactor, actor playdb.Combatant) bool {
-	if slices.Contains(reactor.Conditions, "condition:blinded") || (actor.Kind == kindNPC && actor.Hidden && reactor.Kind == kindPlayer) {
-		return true
-	}
-	return slices.Contains(actor.Conditions, "condition:invisible")
-}
-
-// fogSees says whether the reactor sees the actor on a map with the fog: a player with its own eyes, an
-// NPC with the senses of its sheet. Without the fog, or with a combatant that has no square, it does.
-func (s *Service) fogSees(ctx context.Context, c *combatTx, cs []playdb.Combatant, reactor, actor playdb.Combatant) (bool, error) {
-	if c.sight == nil {
-		return true, nil
-	}
-	if reactor.Kind == kindPlayer && reactor.UserID != nil {
-		v := c.viewer(authz.Membership{CampaignID: c.session.CampaignID, UserID: *reactor.UserID, Role: authz.RolePlayer}, cs)
-		return v.sees(actor), nil
-	}
-	if reactor.Kind != kindPlayer && placed(reactor) && placed(actor) {
-		sheet, err := s.sheetOf(ctx, c.tx, c.session.CampaignID, reactor)
-		if err != nil {
-			return false, err
-		}
-		return c.sight.reactorSees(reactor, sheet, squareOfCombatant(actor)), nil
-	}
-	return true, nil
+	return dist, ok, err
 }
 
 // counterspellWindows lists the windows a cast opens: one for each combatant of the

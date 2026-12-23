@@ -231,7 +231,7 @@ func (f modeFacts) attackMode(attacker, target playdb.Combatant, attackerTraits 
 // facts that rest on other creatures (an enemy near the attacker, an ally near the
 // target); nil is the whole truth.
 func (f modeFacts) scene(attacker, target playdb.Combatant, traits link.Traits, shape attackShape, ownTurn bool, view *combatViewer) combat.AttackScene {
-	dist, known := f.distanceBetween(attacker, target)
+	dist, known := distanceFt(attacker, target)
 	known = known && !f.theatre
 	ranged := shape.rangedAt(dist, known)
 	reach, long := shape.RangeFt, shape.LongRangeFt
@@ -250,7 +250,7 @@ func (f modeFacts) scene(attacker, target playdb.Combatant, traits link.Traits, 
 	s.Helped = f.helperOf(attacker, target) != nil
 	s.AttackerUnseen = f.unseen(target, attacker)
 	s.TargetUnseen = f.unseen(attacker, target)
-	s.AllyNearTarget = known && traits.PackTactics && f.allyNear(attacker, target, view)
+	s.AllyNearTarget = known && traits.PackTactics && f.allyOf(attacker, target, view) != nil
 	s.HostileNearAttacker = known && ranged && !ignoresHostileNearby(shape, traits) && f.hostileNear(attacker, view)
 	f.ambush(&s, target, traits)
 	return s
@@ -304,17 +304,8 @@ func (f modeFacts) helperOf(attacker, target playdb.Combatant) *playdb.Combatant
 	return nil
 }
 
-// distanceBetween is the distance in feet and whether both have a square.
-func (f modeFacts) distanceBetween(a, b playdb.Combatant) (int32, bool) {
-	return distanceFt(a, b)
-}
-
-// allyNear says an ally of the attacker, not incapacitated, stands within 5 ft of
-// the target (Pack Tactics). With a view, only an ally the viewer sees counts.
-func (f modeFacts) allyNear(attacker, target playdb.Combatant, view *combatViewer) bool {
-	return f.allyOf(attacker, target, view) != nil
-}
-
+// allyOf is an ally of the attacker, not incapacitated, within 5 ft of the target
+// (Pack Tactics). With a view, only an ally the viewer sees counts.
 func (f modeFacts) allyOf(attacker, target playdb.Combatant, view *combatViewer) *playdb.Combatant {
 	for i := range f.cs {
 		c := f.cs[i]
@@ -337,10 +328,10 @@ func (f modeFacts) allyLabelNear(attacker, target playdb.Combatant) string {
 
 // hostileNear says a hostile creature that can see the attacker and is not
 // incapacitated stands within 5 ft of it (SRD, "Ranged Attacks"). A creature the
-// attacker has made invisible cannot see it, and a blinded one cannot. With a view,
+// attacker has made invisible cannot see it (unless Faerie Fire outlines it), and a blinded one cannot. With a view,
 // only a creature the viewer sees counts.
 func (f modeFacts) hostileNear(attacker playdb.Combatant, view *combatViewer) bool {
-	if slices.Contains(attacker.Conditions, "condition:invisible") {
+	if slices.Contains(attacker.Conditions, "condition:invisible") && !hasEffect(f.states, attacker.ID, "spell:faerie-fire") {
 		return false
 	}
 	for _, c := range f.cs {

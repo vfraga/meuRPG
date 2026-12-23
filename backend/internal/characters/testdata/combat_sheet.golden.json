@@ -170,7 +170,9 @@
       "DarkvisionFt": 60,
       "BlindsightFt": 0,
       "TruesightFt": 0,
-      "DevilsSightFt": 0
+      "DevilsSightFt": 0,
+      "TremorsenseFt": 0,
+      "BlindsightNeedsHearing": false
     },
     "Traits": {
       "BarbarianLevel": 0,
@@ -355,7 +357,9 @@
       "DarkvisionFt": 0,
       "BlindsightFt": 0,
       "TruesightFt": 0,
-      "DevilsSightFt": 0
+      "DevilsSightFt": 0,
+      "TremorsenseFt": 0,
+      "BlindsightNeedsHearing": false
     },
     "Traits": {
       "BarbarianLevel": 0,
@@ -530,7 +534,9 @@
       "DarkvisionFt": 0,
       "BlindsightFt": 0,
       "TruesightFt": 0,
-      "DevilsSightFt": 0
+      "DevilsSightFt": 0,
+      "TremorsenseFt": 0,
+      "BlindsightNeedsHearing": false
     },
     "Traits": {
       "BarbarianLevel": 9,
@@ -672,7 +678,9 @@
       "DarkvisionFt": 0,
       "BlindsightFt": 0,
       "TruesightFt": 0,
-      "DevilsSightFt": 0
+      "DevilsSightFt": 0,
+      "TremorsenseFt": 0,
+      "BlindsightNeedsHearing": false
     },
     "Traits": {
       "BarbarianLevel": 0,
@@ -847,7 +855,9 @@
       "DarkvisionFt": 0,
       "BlindsightFt": 0,
       "TruesightFt": 0,
-      "DevilsSightFt": 0
+      "DevilsSightFt": 0,
+      "TremorsenseFt": 0,
+      "BlindsightNeedsHearing": false
     },
     "Traits": {
       "BarbarianLevel": 0,
@@ -1051,7 +1061,9 @@
       "DarkvisionFt": 0,
       "BlindsightFt": 0,
       "TruesightFt": 0,
-      "DevilsSightFt": 0
+      "DevilsSightFt": 0,
+      "TremorsenseFt": 0,
+      "BlindsightNeedsHearing": false
     },
     "Traits": {
       "BarbarianLevel": 0,
@@ -1310,7 +1322,9 @@
       "DarkvisionFt": 0,
       "BlindsightFt": 0,
       "TruesightFt": 0,
-      "DevilsSightFt": 0
+      "DevilsSightFt": 0,
+      "TremorsenseFt": 0,
+      "BlindsightNeedsHearing": false
     },
     "Traits": {
       "BarbarianLevel": 0,
@@ -1463,10 +1477,12 @@
     "ClericLevel": 0,
     "ChannelDC": 0,
     "Senses": {
-      "DarkvisionFt": 0,
+      "DarkvisionFt": 60,
       "BlindsightFt": 0,
       "TruesightFt": 0,
-      "DevilsSightFt": 0
+      "DevilsSightFt": 0,
+      "TremorsenseFt": 0,
+      "BlindsightNeedsHearing": false
     },
     "Traits": {
       "BarbarianLevel": 0,
@@ -1641,7 +1657,9 @@
       "DarkvisionFt": 0,
       "BlindsightFt": 0,
       "TruesightFt": 0,
-      "DevilsSightFt": 0
+      "DevilsSightFt": 0,
+      "TremorsenseFt": 0,
+      "BlindsightNeedsHearing": false
     },
     "Traits": {
       "BarbarianLevel": 0,

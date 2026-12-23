@@ -73,7 +73,7 @@
 
       <section class="mr-panel block" aria-labelledby="cr-traits-t" data-field="table_creature.traits">
         <h2 class="mr-panel__title" id="cr-traits-t">Traços</h2>
-        <p class="hint">Somam-se aos da base, só como texto. Até {{ maxTraits }}.</p>
+        <p class="hint">Somam-se aos da base. São só texto, a não ser que o nome seja o de um que o app aplica, como “Pack Tactics”. Até {{ maxTraits }}.</p>
         @for (m of messages('table_creature.traits'); track m) {
           <p class="inline-issue" role="note"><mat-icon aria-hidden="true">warning</mat-icon>{{ m }}</p>
         }

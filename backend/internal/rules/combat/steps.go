@@ -70,7 +70,7 @@ type Origin struct {
 	// damage reductions cover only these.
 	Weapon bool `json:"weapon,omitempty"`
 	// Magical says the attack is magical: a spell, a magic weapon, a creature's attack
-	// with the trait "Magic Weapons", an attack the sheet marks.
+	// with a magic weapons trait, an attack the sheet marks.
 	Magical bool `json:"magical,omitempty"`
 	// Silvered and Adamantine say the attack's weapon is of that material.
 	Silvered   bool `json:"silvered,omitempty"`

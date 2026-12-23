@@ -2,8 +2,7 @@ package play
 
 import (
 	"context"
-
-	"connectrpc.com/connect"
+	"slices"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
@@ -82,39 +81,11 @@ func (s *Service) reactorMeleeAttacks(ctx context.Context, campaignID string, re
 	return out
 }
 
-// provokeSight asks the fog's rule of the real offers (a reactor must see the
-// mover), once for each reactor a square would make provoke.
-type provokeSight struct {
-	s          *Service
-	campaignID string
-	f          *fogSight
-	from       grid.Square
-	saw        map[string]bool
-}
-
-// sees says whether the provoker sees the mover on the square it starts from.
-func (ps *provokeSight) sees(ctx context.Context, p provoker) (bool, error) {
-	if ps.f == nil {
-		return true, nil
-	}
-	if ok, done := ps.saw[p.reactor.ID]; done {
-		return ok, nil
-	}
-	sheet := p.sheet
-	if len(sheet.Attacks) == 0 { // a player's warning never read the sheet
-		var err error
-		if sheet, err = ps.s.sheetOf(ctx, nil, ps.campaignID, p.reactor); err != nil && connect.CodeOf(err) != connect.CodeNotFound {
-			return false, err
-		}
-	}
-	ps.saw[p.reactor.ID] = ps.f.reactorSees(p.reactor, sheet, ps.from)
-	return ps.saw[p.reactor.ID], nil
-}
-
 // markProvokes fills, on each square a move can reach, the reactors it would let
 // attack, for the squares the caller's screen warns about. Only reactors the
 // viewer sees (RN-10): a hidden one is never named. Nothing off the mover's turn
-// (a placement offers nothing) and nothing after Disengage.
+// (a placement offers nothing) and nothing after Disengage. Only the master's warning
+// asks who senses the mover: a player's tells nothing of senses, hides or invisibility.
 func (s *Service) markProvokes(ctx context.Context, m authz.Membership, enc playdb.Encounter, cs []playdb.Combatant, who playdb.Combatant, v combatViewer, f *fogSight, out *playv1.GetMoveOptionsResponse) error {
 	if !actsNow(enc, who) || len(out.Reachable) == 0 {
 		return nil
@@ -123,30 +94,19 @@ func (s *Service) markProvokes(ctx context.Context, m authz.Membership, enc play
 	if err != nil || len(reactors) == 0 {
 		return err
 	}
-	ps := &provokeSight{s: s, campaignID: m.CampaignID, f: f, from: squareOfCombatant(who), saw: map[string]bool{}}
-	for _, r := range out.Reachable {
-		ids, err := ps.provokedAt(ctx, reactors, grid.Square{Col: int(r.Col), Row: int(r.Row)})
+	if v.exact() {
+		e, err := readEyes(ctx, s.queries, enc, f)
 		if err != nil {
 			return err
 		}
-		r.ProvokesReactorIds = append(r.ProvokesReactorIds, ids...)
+		reactors = slices.DeleteFunc(reactors, func(r candidate) bool { return !e.seesMover(r.who, who, cs, r.sheet.Senses) })
+	}
+	for _, r := range out.Reachable {
+		for _, p := range provokedBy(reactors, squareOfCombatant(who), grid.Square{Col: int(r.Col), Row: int(r.Row)}) {
+			r.ProvokesReactorIds = append(r.ProvokesReactorIds, p.reactor.ID)
+		}
 	}
 	return nil
-}
-
-// provokedAt are the reactors a move to the square leaves behind and that see it.
-func (ps *provokeSight) provokedAt(ctx context.Context, reactors []candidate, to grid.Square) ([]string, error) {
-	var ids []string
-	for _, p := range provokedBy(reactors, ps.from, to) {
-		ok, err := ps.sees(ctx, p)
-		if err != nil {
-			return nil, err
-		}
-		if ok {
-			ids = append(ids, p.reactor.ID)
-		}
-	}
-	return ids, nil
 }
 
 // offerMoverFor is the mover of an offer as the viewer reads it: a mount the player does not see leaves them its rider, when they see that

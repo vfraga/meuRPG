@@ -662,6 +662,9 @@ describe('ReactionSheet', () => {
       });
       const { fixture, el } = setup(fall());
       expect(el.querySelector('h2')?.textContent).toBe('2 criaturas estão caindo');
+      expect(plain(el.querySelector('legend')!.textContent)).toBe(
+        'Quem cai: a magia alcança 18 m (até 1)',
+      );
       const boxes = Array.from(el.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'));
       expect(boxes.map((b) => b.checked)).toEqual([true, false]);
       // One is the most: the other box is off until one is taken out.

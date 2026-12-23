@@ -1464,7 +1464,7 @@ func (e *logEntry) spellRiderKey(c *logViewing, out *playv1.CombatLogEntry, r *r
 	names := damagesteps.HidingNames(func(k string) string { return c.names.contentName(c.ctx, k) }, []combat.Modifier{{Source: e.ev.Key, Hidden: hidden}})
 	out.KeyNamePt = names(e.ev.Key)
 	if !hidden && r.SaveAbility != "" { // the save's ability is the spell's to tell: the reader who may not read the spell reads none
-		out.HitRider.SaveAbility, out.HitRider.SaveAbilityNamePt = r.SaveAbility, cmp.Or(abilityPT[r.SaveAbility], c.names.contentName(c.ctx, "ability:"+r.SaveAbility))
+		out.HitRider.SaveAbility, out.HitRider.SaveAbilityNamePt = r.SaveAbility, cmp.Or(effecttext.AbilityPT[r.SaveAbility], c.names.contentName(c.ctx, "ability:"+r.SaveAbility))
 	}
 	if hidden {
 		out.Key = ""

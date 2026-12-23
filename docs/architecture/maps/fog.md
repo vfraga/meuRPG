@@ -63,7 +63,8 @@ The players get its footprint as the squares they cannot see now, with no zone a
 
 A map without fog never builds a scene, so its zones change nothing about sight.
 An attack or damage roll gets no advantage or disadvantage from a cloud or a Darkness.
-Who sees whom for a reaction follows them: a reactor that cannot see the mover or the caster through a cloud, or in a Darkness without Devil's Sight, truesight or blindsight in range, gets no opportunity attack, Counterspell or reaction to damage (`reactorSees`).
+Who sees whom for a reaction follows them: a reactor that cannot see the mover or the caster through a cloud, or in a Darkness without Devil's Sight, truesight, blindsight or (for a creature on the ground) tremorsense in range, gets no opportunity attack, Counterspell or reaction to damage (`reactorSees`).
+So a reactor with tremorsense gets an opportunity attack through a cloud on a mover that is on the ground.
 Whether an NPC attacks a player it cannot see with disadvantage is not ruled, nor is any attack rule on a map with the fog off (issue #700).
 
 ## What was seen stays

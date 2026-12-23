@@ -65,16 +65,18 @@ export function spellAttackBonus(attacks: readonly Attack[]): number {
   return save ? save.saveDc - SAVE_DC_BASE : 0;
 }
 
-/** The Portuguese name of a spell of the list, of a cantrip that is an attack, or the key when neither is in the options. */
+/** The Portuguese name of a spell of the list, of a cantrip that is an attack, or of the stat block action the damage is
+ * of (`action_name_pt`: the options of a druid out of the form have no such attack); the key when there is none. */
 function castName(
   spell: SpellOption | undefined,
   cantrip: Attack | undefined,
   key: string,
+  actionName: string | undefined,
 ): string {
   if (spell?.spell) {
     return spell.spell.namePt || spell.spell.name;
   }
-  return cantrip ? cantrip.namePt || cantrip.name : key;
+  return cantrip ? cantrip.namePt || cantrip.name : actionName || key;
 }
 
 /** How many free slots Escudo could still be cast with and its name; `null` free slots without Escudo. */
@@ -129,7 +131,7 @@ export function castSheetData(req: CastSheetRequest): CastSheetData {
     round: e.round,
     spellKey: key,
     grant: spell?.grant ?? null,
-    name: castName(spell, cantrip, key),
+    name: castName(spell, cantrip, key, req.resume?.[0]?.actionNamePt),
     ...spellFacts(spell),
     ...optionFacts(spell, cantrip),
     ...casterFacts(req.vitals),

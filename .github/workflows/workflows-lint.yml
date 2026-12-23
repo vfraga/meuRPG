@@ -15,6 +15,7 @@ on:
     paths:
       - ".github/**"
       - "e2e/lint/package-lock.json"
+      - "deploy/local/compose.ci.yaml"
 
 # Only a pull request's runs cancel each other; a push to main runs to the end.
 concurrency:
@@ -64,7 +65,7 @@ jobs:
         if: env.DIFF == 'true'
         uses: ./.github/actions/select
         with:
-          pattern: '^(\.github/|e2e/lint/package-lock\.json$)'
+          pattern: '^(\.github/|e2e/lint/package-lock\.json$|deploy/local/compose\.ci\.yaml$)'
 
   lint:
     needs: select

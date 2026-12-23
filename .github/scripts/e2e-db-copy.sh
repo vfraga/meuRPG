@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# The copy of the migrated database that main keeps for the browser tests (docs/ci.md, "The browser tests' database").
-# The action .github/actions/e2e-database makes, keeps and reads it. A copy is a folder: `backup/` (CockroachDB's BACKUP)
+# The copy of the migrated database that main keeps for the browser tests and the Go tests (docs/ci.md, "The database
+# main keeps"). The action .github/actions/e2e-database makes, keeps and reads it; go-db-template.sh reads it for the
+# Go tests' groups, which use it only when it fits. A copy is a folder: `backup/` (CockroachDB's BACKUP)
 # and `manifest`, which says what the backup was made from and holds the hash of each of its files.
 #
 #   e2e-db-copy.sh id              `tool=<hash>` and `migrations=<hash>` of this checkout, the parts of the cache's key

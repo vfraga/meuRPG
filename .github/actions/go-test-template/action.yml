@@ -1,0 +1,16 @@
+# Gives the group's CockroachDB the template database of the Go tests from main's copy of the migrated database, when the
+# copy fits (docs/ci.md, "The database main keeps"). Otherwise the log says why and the tests build the template.
+# It reads the cache and never saves it. Needs a checkout and the server start-cockroach.sh started.
+name: The Go tests' database from main's copy
+description: Restores main's copy of the migrated database as the template the Go tests look for, when it fits.
+runs:
+  using: composite
+  steps:
+    - name: Look for a copy of the database
+      uses: ./.github/actions/find-database-copy
+
+    - name: Take the template from the copy
+      shell: bash
+      env:
+        COPY: ${{ runner.temp }}/database-copy
+      run: .github/scripts/go-db-template.sh take "$COPY" cockroach

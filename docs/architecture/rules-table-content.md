@@ -486,7 +486,7 @@ The base is never written: the SRD's maps are copied before the first table crea
 | `HitPoints` | The creature's maximum hit points. 0 keeps the base's. The base's hit dice stay and its hit points roll is dropped | 1 to 9,999 (`MaxCreatureHitPoints`) |
 | `ArmorClass` | The creature's armor class. 0 keeps the base's. The kind and the notes of the base's armor class are dropped | 1 to 40 (`MaxCreatureArmorClass`) |
 | `DamageBonus` | A whole number added once to the first damage part of every attack action, so each attack of a Multiattack gets it. 0 adds nothing. A flat damage stops at 0, and dice that end in `+MOD` are left as they are. The text of the action stays the base's | -10 to 30 |
-| `Traits` | Traits added after the base's special abilities, as text only: a name and a text, no effects | At most 10 (`MaxCreatureTraits`); a name of 1 to 80 characters on one line; a text of 1 to 4,000 characters |
+| `Traits` | Traits added after the base's special abilities: a name and a text; the names that take effect are listed below | At most 10 (`MaxCreatureTraits`); a name of 1 to 80 characters on one line; a text of 1 to 4,000 characters |
 | `HitPointsFormula`, `ArmorClassFormula`, `DamageBonusFormula` | Formulas of the owner that replace `HitPoints`, `ArmorClass` and `DamageBonus` | Results clamped to 1 to 9,999, 1 to 40 and -10 to 30; a result beyond the engine's limit (`formula.MaxResult`, 10,000 in absolute value) is a failed formula and the static value stands |
 | `AttackBonusFormula` | The to-hit of the base's attacks, and of an own attack with no `ToHit` | Clamped to -10 to 30; a result beyond the engine's limit is a failed formula and the base's value stands |
 | `Attacks` | Attack actions added after the base's, keyed `<creature key>#<slug of the name>`, with an attack roll. Not part of the base's Multiattack. A melee attack has a reach (0 is 5 ft., to 30) and no range; a ranged one has a range (1 to 600) and a long range (0 or up to 1,200). The dice are 1 to 20 of a d4, d6, d8, d10, d12 or d20. `DamageType` is a `damage-type:` key of the SRD | At most 8 (`MaxCreatureAttacks`, `limit` at `.attacks`); a name as a trait's, not repeating a trait, a base action or another attack |
@@ -527,7 +527,17 @@ A formula that fails when it runs keeps the static value and is named in `Resolv
 `CreatureHasFormulas` says whether an entry has any formula.
 The content's own block for a table creature (`MonsterDerived`) runs no formula: its own attacks have +0 to hit and the static damage bonus.
 
-A trait name is refused (`bad_name`) when it repeats a trait or an action of the base, compared by its letters `a` to `z` and digits, or when it is `Magic Weapons`, `Spellcasting` or `Innate Spellcasting`, ignoring case, because the engine reads those names.
+A trait name is refused (`bad_name`) when it repeats a trait or an action of the base, compared word by word (the letters `a` to `z` and digits, ignoring case and what is between the words), or when it is `Magic Weapons`, `Spellcasting` or `Innate Spellcasting`, ignoring case, because the engine reads those names.
+The app never reads a trait's text. A trait with one of these names takes effect as the SRD's does, and a trait with any other name is text only:
+
+| Name | How it is compared | Effect |
+| --- | --- | --- |
+| `Angelic Weapons`, `Hellish Weapons` | written exactly so | the weapon attacks are magical |
+| `Devil's Sight` | written exactly so | the Devil's Sight sense, when the base has darkvision |
+| `Echolocation`, `Blind Senses` | written exactly so | the base's blindsight needs hearing |
+| `Pack Tactics`, `Magic Resistance`, `Sunlight Sensitivity`, `Sunlight Weakness`, `Evasion` | word by word, ignoring case and what is between the words | the same as the SRD trait |
+
+An added `Legendary Resistance` has no effect, as it carries no uses per day; the base's own keeps working.
 An adjustment out of its range is `bad_value` at its field, a trait text out of its length is `bad_text` and too many traits is `limit`.
 The checks run before anything is built, so a creature reports every refusal at once.
 

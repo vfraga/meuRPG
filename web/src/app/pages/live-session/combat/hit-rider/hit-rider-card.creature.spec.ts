@@ -26,11 +26,8 @@ const ghoul = create(CombatantSchema, {
   bestiaryCreatureKey: 'monster:ghoul',
 });
 
-const spider = create(CombatantSchema, {
-  id: 'spider',
-  label: 'Aranha 1',
-  bestiaryCreatureKey: 'monster:giant-spider',
-});
+// A character's creature or a druid in this form: the combatant names no stat block, the offer's action does.
+const spider = create(CombatantSchema, { id: 'spider', label: 'Aranha 1' });
 
 const claws = create(HitRiderOfferSchema, {
   id: 'r1',

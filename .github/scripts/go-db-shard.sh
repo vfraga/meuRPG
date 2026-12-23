@@ -37,7 +37,8 @@
 # backend/ to split_path, its number of parts to split_parts, and its parts to
 # the split-group patterns of case_packages and --run. The hash is stable:
 # adding a test never moves the others, and a NEW test lands in a part by
-# itself. A test too heavy to be hashed is pinned (pinned_tests) to a part that only pinned tests run in; a part may hold several.
+# itself. A test too heavy to be hashed is pinned (pinned_tests) to a part that, except in
+# leaktest (reserves_pinned_parts), only pinned tests run in; a part may hold several.
 # The tests are read from the source, so a group needs no compile to
 # get its `-run`; --check proves each test is in
 # exactly one part, and --verify-scan that the source reading finds exactly the
@@ -106,7 +107,7 @@ split_tests_compiled() {
 # The tests of a split package that are pinned to a part: "<test> <part>" lines. A pinned part runs its pinned tests and no hashed
 # one (leaktest's pins aside, see reserves_pinned_parts), and may hold several. Pin a test that takes over about a sixth of the 25-minute -timeout on CockroachDB (hashed with the
 # package's other tests, two or three such tests can meet in one part and fill its budget); any other test is hashed over the parts
-# that are not pinned. A test's time is in the nightly hunt's JSON (docs/ci.md, "Backend").
+# hashed_parts gives. A test's time is in the nightly hunt's JSON (docs/ci.md, "Backend").
 pinned_tests() {
   case "$1" in
     play) printf '%s\n' "TestRollDamageIsFrozen 13" "TestRollAttackIsFrozen 13" "TestActionsRestIsFrozen 13" "TestCastSpellIsFrozen 14" "TestTurnOptionsAreFrozen 14" "TestTakeActionIsFrozen 14" "TestCastEndProtoIsFrozen 14" ;;
@@ -156,7 +157,7 @@ hashed_parts() {
 }
 
 # The part of each test on stdin, for the split package $1: one "<part> <test>" line per test, in the order read. A pinned test is
-# in its part and in no other; any other test is in the (cksum mod number of hashed parts)-th of the parts that are not pinned.
+# in its part and in no other; any other test is in the (cksum mod number of hashed parts)-th of the parts hashed_parts gives.
 # Each test starts a process, so a caller that needs every part reads this list once.
 assign_parts() {
   local prefix=$1 name sum pname ppart

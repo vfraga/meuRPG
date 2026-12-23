@@ -418,7 +418,9 @@ type ConditionImmunity struct {
 
 // Senses are a creature's special senses, as a range in feet (0 for none).
 type Senses struct {
-	DarkvisionFt, BlindsightFt, TruesightFt, DevilsSightFt int
+	DarkvisionFt, BlindsightFt, TruesightFt, DevilsSightFt, TremorsenseFt int
+	// BlindsightNeedsHearing says a deafened creature loses its blindsight.
+	BlindsightNeedsHearing bool
 }
 
 // Attack is one attack of a sheet, with real dice.
@@ -475,7 +477,7 @@ type Attack struct {
 	Properties []string `json:",omitempty"`
 	Proficient bool     `json:",omitempty"`
 	// Magical says the attack's damage is magical (a spell; a creature's weapon attack
-	// with the trait "Magic Weapons"; any attack the sheet marks, such as an unarmed
+	// with a magic weapons trait; any attack the sheet marks, such as an unarmed
 	// strike): the resistances and immunities to nonmagical attacks do not cover it.
 	Magical bool
 	// Silvered and Adamantine say the attack's weapon is of that material: the resistances

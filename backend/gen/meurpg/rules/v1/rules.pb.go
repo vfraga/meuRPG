@@ -7254,8 +7254,9 @@ type Attack struct {
 	Silvered bool `protobuf:"varint,22,opt,name=silvered,proto3" json:"silvered,omitempty"`
 	// The weapon is adamantine, from the same two sources.
 	Adamantine bool `protobuf:"varint,23,opt,name=adamantine,proto3" json:"adamantine,omitempty"`
-	// The attack counts as magical for those resistances: a spell, the mark, a weapon_rule or a creature's
-	// Magic Weapons. Display only: the engine decides from the derived value, never from this field.
+	// The attack counts as magical for those resistances: a spell, the mark, a weapon_rule, or a creature's
+	// Magic Weapons, Angelic Weapons or Hellish Weapons. Display only: the engine decides from the derived value,
+	// never from this field.
 	Magical bool `protobuf:"varint,24,opt,name=magical,proto3" json:"magical,omitempty"`
 	// How much of `attack_bonus` and of the damage modifier is the weapon's magic bonus, from 0 to 3:
 	// the same +N that the sheet's item modifiers list for `attack:<key>` and `damage:<key>`.

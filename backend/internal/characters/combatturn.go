@@ -138,6 +138,8 @@ func basicDerived(content *rules.Content, b *charactersv1.BasicSheet) rules.Deri
 	// proficiency the creature lists); a basic sheet with no creature has none.
 	d.SavingThrows = creature.SavingThrows
 	d.StatBlockConditionImmunities = creature.StatBlockConditionImmunities
+	// And its senses, which it sees with in a combat.
+	d.Senses = creature.Senses
 	// Its skills, ability scores and passive Perception are the stat block's too: the
 	// contests (Athletics, Acrobatics) and hiding (Stealth, passive Perception) read them.
 	d.Skills, d.Abilities, d.PassivePerception = creature.Skills, creature.Abilities, creature.PassivePerception
@@ -162,8 +164,12 @@ func basicDerived(content *rules.Content, b *charactersv1.BasicSheet) rules.Deri
 		// The sheet writes a reach or a range in one number, so a melee attack with
 		// a longer reach (a giant's club) or a throwing range (a guard's spear)
 		// looks like a ranged one. The creature's stat block says which it is.
-		if from, ok := creatureAttackNamed(creature, a.GetName()); ok && from.Melee {
-			attack.Melee, attack.LongRangeFt = true, from.LongRangeFt
+		// It also says whether the attack is magical; an attack the stat block does not have is not.
+		if from, ok := creatureAttackNamed(creature, a.GetName()); ok {
+			attack.Magical = from.Magical
+			if from.Melee {
+				attack.Melee, attack.LongRangeFt = true, from.LongRangeFt
+			}
 		}
 		d.Attacks = append(d.Attacks, attack)
 	}

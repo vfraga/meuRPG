@@ -1044,6 +1044,35 @@ describe('CombatView sheets: the damage that waits', () => {
     expect(data(m)).toMatchObject({ name: 'spell:unknown', level: 0 });
     expect(m.opened[0].config.ariaLabel).toBe('Rolar o dano de spell:unknown');
   });
+
+  it('names a stat block action that is gone from the options by its Portuguese name', async () => {
+    const m = await mount({
+      pendingDamages: [
+        pending({ attackKey: 'monster:poisonous-snake#bite', actionNamePt: 'Mordida' }),
+      ],
+    });
+    m.view.rollPendingDamage();
+    expect(m.opened[0].component).toBe(CastSheet);
+    expect(data(m)).toMatchObject({ name: 'Mordida' });
+    expect(m.opened[0].config.ariaLabel).toBe('Rolar o dano de Mordida');
+  });
+
+  it('keeps that name when the damage waits for the sum of one damage type', async () => {
+    const m = await mount({
+      pendingDamages: [
+        pending({
+          attackKey: 'monster:poisonous-snake#bite',
+          actionNamePt: 'Mordida',
+          status: PendingDamageStatus.AWAITING_GROUP_SUM,
+          awaitedDamageTypeKey: 'damage-type:piercing',
+        }),
+      ],
+    });
+    m.view.rollPendingDamage();
+    expect(m.opened[0].component).toBe(CastSheet);
+    expect(data(m)).toMatchObject({ name: 'Mordida' });
+    expect(m.opened[0].config.ariaLabel).toBe('Rolar o dano de Mordida');
+  });
 });
 
 describe('CombatView sheets: the attacks of a creature', () => {

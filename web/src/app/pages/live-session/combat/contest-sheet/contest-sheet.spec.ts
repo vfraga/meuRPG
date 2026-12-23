@@ -578,7 +578,7 @@ describe('ContestSheet', () => {
       expect(plain(el.querySelector('h2')?.textContent)).toBe('Escapar');
       expect(text()).toContain('Ação');
       expect(text()).toContain(
-        'Você usa a ação. Escolha Atletismo ou Acrobacia: o teste é contra o Atletismo do Hobgoblin.',
+        'Você usa a ação. Escolha Atletismo ou Acrobacia: o teste é contra o Atletismo do Hobgoblin ou contra a dificuldade do ataque que agarrou.',
       );
       expect(text()).toContain('Destreza (Acrobacia) Seu modificador: +7');
       expect(text()).toContain('Força (Atletismo) Seu modificador: +0');

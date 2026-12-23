@@ -34,7 +34,7 @@ func (s *Service) protectionWindows(ctx context.Context, c *combatTx, cs []playd
 		if d, placed := distanceFt(r, target); !placed || d > reaction.ProtectionReachFt {
 			continue
 		}
-		ok, err := s.canProtect(ctx, c, cs, r, attacker)
+		ok, err := s.canProtect(ctx, c, r, attacker)
 		if err != nil {
 			return nil, err
 		}
@@ -48,15 +48,12 @@ func (s *Service) protectionWindows(ctx context.Context, c *combatTx, cs []playd
 // canProtect says the combatant has the style with a shield in hand, can react now and sees the attacker
 // (any distance: the style has no range of its own). A hidden attacker is seen by no player (RN-10), so it
 // opens no window that would tell a player there is one.
-func (s *Service) canProtect(ctx context.Context, c *combatTx, cs []playdb.Combatant, r, attacker playdb.Combatant) (bool, error) {
+func (s *Service) canProtect(ctx context.Context, c *combatTx, r, attacker playdb.Combatant) (bool, error) {
 	k, ok, err := s.kitOf(ctx, c.tx, c.session.CampaignID, r)
 	if err != nil || !ok || !k.st.Protection || !k.canReact() {
 		return false, err
 	}
-	if eyesCannotSee(r, attacker) {
-		return false, nil
-	}
-	return s.fogSees(ctx, c, cs, r, attacker)
+	return s.sees(ctx, c, r, attacker)
 }
 
 // answerProtection: the held attack roll gets disadvantage for the reaction (SRD, Fighter). The answer

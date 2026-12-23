@@ -619,6 +619,9 @@ func (s *Service) afterAttack(ctx context.Context, c *combatTx, attacker, target
 	if err := s.spendAttackEffects(ctx, c, attacker, made); err != nil {
 		return err
 	}
+	if _, err := s.eyesOf(ctx, c); err != nil { // the reactions to this attack read the hide it was made from
+		return err
+	}
 	made.HidBefore, err = s.endHiding(ctx, c, attacker)
 	return err
 }

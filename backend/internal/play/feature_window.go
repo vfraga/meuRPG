@@ -110,7 +110,7 @@ func (s *Service) featureSpecs(ctx context.Context, c *combatTx, cs []playdb.Com
 	if err != nil || !ok || !k.canReact() {
 		return nil, err
 	}
-	sees, err := s.watches(ctx, c, cs, r, m.mover)
+	sees, err := s.watches(ctx, c, r, m.mover)
 	if err != nil || !sees {
 		return nil, err
 	}
@@ -148,20 +148,14 @@ func (s *Service) askedThisTurn(ctx context.Context, c *combatTx, reactor playdb
 	return asked, nil
 }
 
-// watches says the reactor notices the creature: a blind reactor notices nothing, an invisible creature is noticed by no
-// one, and on a map with the fog each reactor sees with its own eyes. A hidden creature is noticed by the master alone: the
-// window opens for him whatever the reactor sees (RN-10).
-func (s *Service) watches(ctx context.Context, c *combatTx, cs []playdb.Combatant, r, mover playdb.Combatant) (bool, error) {
-	if slices.Contains(r.Conditions, "condition:blinded") {
-		return false, nil
-	}
-	if mover.Hidden {
+// watches says the reactor notices the creature (combat_sight.go). A hidden creature is noticed by the master alone: the
+// window opens for him whatever the reactor sees (RN-10), unless the reactor is blinded and has no sense for it.
+func (s *Service) watches(ctx context.Context, c *combatTx, r, mover playdb.Combatant) (bool, error) {
+	if mover.Hidden && !slices.Contains(r.Conditions, "condition:blinded") {
 		return true, nil
 	}
-	if eyesCannotSee(r, mover) {
-		return false, nil
-	}
-	return s.fogSees(ctx, c, cs, r, mover)
+	mover.Hidden = false
+	return s.sees(ctx, c, r, mover)
 }
 
 // featureReady says the feature can be used now, as the options of its user say, and can be aimed at the creature.

@@ -493,10 +493,11 @@ func (f *attackFlow) routineLeft() error {
 }
 
 // checkLimit reads the action of a stat block the attack is and refuses it when it is spent (a Recharge
-// action that has not recharged, an action with no uses left).
+// action that has not recharged, an action with no uses left). A beast form's attack has no limit: nothing
+// recharges it for a character.
 func (f *attackFlow) checkLimit(ctx context.Context) error {
 	plan, ok, err := f.s.planOfAttack(ctx, f.c, f.attacker, f.attackKey, true)
-	if err != nil || !ok {
+	if err != nil || !ok || f.attacker.Kind == kindPlayer {
 		return err
 	}
 	f.plan = plan

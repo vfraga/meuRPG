@@ -13,7 +13,7 @@ How to run the same checks locally is in [CONTRIBUTING.md](../CONTRIBUTING.md); 
 | `e2e` | `backend/`, `proto/`, `web/`, `e2e/`, `deploy/local/`, the `Makefile`, `.node-version`, the workflow; never for a Markdown-only change, except in a train; nightly; manual | `plan`, `lint and typecheck`, `images`, `database`, `playwright` shards, `playwright mobile`, `playwright (every shard passed)`, `report` |
 | `codeql` | PRs (all of a train) touching `backend/`, `web/src/`, `e2e/` or workflows; every push to `main`; weekly | Go (built from `backend/`), JavaScript/TypeScript and GitHub Actions, with the `security-extended` queries; findings go to the Security tab |
 | `osv-scan` | Every pull request of a train; changes to a lockfile (`backend/go.mod`, `backend/go.sum`, the `package-lock.json` of `web/`, `e2e/` and `e2e/lint/`), `osv-scanner.toml` or the workflow; pushes to `main`; nightly; manual | `osv-scanner (lockfiles)`, `report` |
-| `workflows-lint` | Changes under `.github/` or to `e2e/lint/package-lock.json`; every pull request of a train | `actionlint` and `zizmor`, at versions pinned by number and sha256; the unit tests of the CI scripts (`node --test`) |
+| `workflows-lint` | Changes under `.github/`, to `e2e/lint/package-lock.json` or to `deploy/local/compose.ci.yaml`; every pull request of a train | `actionlint` and `zizmor`, at versions pinned by number and sha256; the unit tests of the CI scripts (`node --test`) |
 | `repeat-changed` | PRs touching `e2e/`, `backend/` or its own files | `targets`, `images`, `playwright`, `go`: [the repeat of the changed tests](#repeat-of-the-changed-tests) |
 | `nightly-hunt` | Nightly, only in `PuraFome/meuRPG`; manual | `plan`, `image`, `playwright` shards, `go` groups, `report`: [the nightly hunt](#the-nightly-hunt) |
 | `flake-check` | Manual only | `plan`, `images`, `playwright` or `go` runners, `summary`: [flake-check](#flake-check) |
@@ -107,12 +107,14 @@ The architecture test (`internal/archtest`) runs in `rest`.
 ### Two waves of groups
 
 GitHub runs a limited number of the repository's jobs at once, and picks among the waiting ones in no order.
-The long groups and the browser tests decide when a run ends, so the shortest groups ask for their places later: the job `go-db-shard-late` starts them when `go (lint)` ends, whatever its result.
+The long groups and the browser tests decide when a run ends, so some short groups ask for their places later: the job `go-db-shard-late` starts them when `go (lint)` ends, whatever its result.
 `go-db-shard` holds every other group and starts them as soon as the database image is ready.
 Both jobs run the same steps, written once (a YAML anchor), and `go-db`, `go (coverage)` and `report` wait for both.
-`go-db-shard.sh --check` fails when a group is in neither matrix or in two (also `nightly-hunt.yml`'s), and `workflows-lint` runs that check.
+`go-db-shard.sh --check`, which `go-db groups` runs, fails when a group is in neither matrix or in two (also `nightly-hunt.yml`'s).
+`workflows-lint` checks the matrices alone (`--check-matrix`, through the script tests).
 To move a group between the waves, move its name between the two `group:` lines of `backend.yml`; keep each list on one line.
-The late wave holds the groups with the shortest jobs; compare the jobs of a few green runs of `main`:
+The late wave holds short groups only: a group there starts after `go (lint)` and then waits for a free place, so a long one would end the run.
+Compare the jobs of a few green runs of `main`:
 
 ```sh
 gh api 'repos/PuraFome/meuRPG/actions/runs/<run-id>/jobs?per_page=100' \
@@ -299,10 +301,10 @@ What the phone downloads is smaller: `npm run build` runs `web/scripts/compress.
 
 The `e2e` workflow runs the Playwright suite against the local stack.
 
-- `plan` chooses the shards: three plain shards (`--grep-invert @a11y`) always, and six accessibility shards (`--grep @a11y`) on `main`, nightly, manual runs, and pull requests that touch `web/`, `e2e/`, `deploy/local/`, the workflow, the split script or its reporter.
+- `plan` chooses the shards: three plain shards (`--grep-invert @a11y`) always, and eight accessibility shards (`--grep @a11y`) on `main`, nightly, manual runs, and pull requests that touch `web/`, `e2e/`, `deploy/local/`, the workflow, the split script or its reporter.
 - `lint and typecheck` needs no Docker, so a mistake fails in about a minute.
 - `images` builds the production image and the devidp image once (with the GitHub Actions layer cache) and hands both over as an artifact; each shard runs `docker load`, so a broken Dockerfile fails before any shard.
-- `database` hands the shards the migrated database as a backup, the artifact `e2e-database`, beside `images` ([The browser tests' database](#the-browser-tests-database)).
+- `database` hands the shards the migrated database as a backup, the artifact `e2e-database`, beside `images` ([The database main keeps](#the-database-main-keeps)).
 - Each shard runs a list of tests balanced by measured time, not Playwright's own `--shard`, which counts tests.
   `e2e-shards.mjs list <n>/<count> <grep flags>` (in `.github/scripts`) splits the tests the flags select, and the shard runs its list with `--test-list`.
   The split uses the durations in `e2e/timings.json`, so the shards of a group finish together.
@@ -317,13 +319,13 @@ The `e2e` workflow runs the Playwright suite against the local stack.
   A test the file does not know runs too, in the shard with the least time, and the step prints a notice with how many are missing.
   The `setup` project runs ahead of every shard, so it is in one list and weighs nothing.
   `lint and typecheck` runs `e2e-shards.mjs check`, which fails unless every test is in exactly one list, read back through Playwright's `--test-list`.
-  A change to the split script or the reporter runs all nine shards.
+  A change to the split script or the reporter runs all eleven shards.
   `nightly-hunt` keeps Playwright's own `--shard`.
 - Refresh `e2e/timings.json` when the notice counts missing tests, or when the shards stop finishing together.
   Every shard of a green run uploads its timing as the artifact `e2e-timing-<n>`: the Playwright report and `e2e-setup.json`, how long the shard's setup took and how many workers the run uses.
   The upload never turns a shard red when its tests passed.
   `timings` refuses a run without the setup file of the fresh shard or of the others, and a run in which the fresh shard stalled during setup: use another run.
-  Download the artifacts of a run of all nine shards and run:
+  Download the artifacts of a run of all eleven shards and run:
 
   ```bash
   gh run download <run id> --pattern 'e2e-timing-*' --dir /tmp/e2e-timing
@@ -338,12 +340,13 @@ The `e2e` workflow runs the Playwright suite against the local stack.
   One shard then checks that the production image does not contain the devidp, and every shard runs the tests on Chromium.
   A failed shard shows the stack logs and keeps them (`stack-logs/stack.log`, with timestamps) with its Playwright report in the artifact `playwright-report-<n>`.
 
-### The browser tests' database
+### The database main keeps
 
-The shards restore one backup of the migrated database instead of each running the migrations.
-The `database` job gets it through the action `.github/actions/e2e-database`, and `main` keeps a copy of it in the Actions cache.
+`main` keeps one copy of the migrated database in the Actions cache, so that neither the browser tests nor the Go tests run the migrations each time.
+The `database` job of `e2e` makes it through the action `.github/actions/e2e-database`; the shards restore it, and so do the `go-db` groups of `backend` ([below](#the-go-tests-template-from-the-copy)).
+The action `.github/actions/find-database-copy` holds the cache's key and path for both.
 A copy is the backup (`BACKUP DATABASE`, seed rows included) and a manifest: the CockroachDB image, the database name, a hash of what makes the database, and the hash of every migration and every file of the backup.
-`.github/scripts/e2e-db-copy.sh check` compares it with the checkout, and the job takes one of three roads.
+`.github/scripts/e2e-db-copy.sh check` compares it with the checkout, and the `database` job takes one of three roads.
 It says which and why in a notice.
 
 | Road | When | What the job does |
@@ -354,7 +357,8 @@ It says which and why in a notice.
 | `older`, failed | The new migrations fail on the restored copy and pass on an empty database | **Fails** with "the new migrations work only on an empty database: production would fail": production runs them on top of what it has |
 
 A copy does not fit when a migration was changed, removed or renamed, when a new one sorts before one the copy holds, when the CockroachDB image, the database name or the hash of the tool differs (the script, the action, `compose.yaml`, `compose.ci.yaml`, `compose.ci-db.yaml`, `cmd/migrate`, the Go code of `migrations` and goose), or when a file of it is not the one the manifest names.
-A copy that cannot be used never fails the job: a failure of the `older` road is the migrations', not the copy's.
+`check` refuses a copy that does not fit or is damaged before a server sees it, and a restore that answers with an error takes `scratch`; a failure of the `older` road is the migrations', not the copy's.
+The job's restore has no time limit of its own: one that waits instead of failing ends the job by its timeout.
 A repository whose `main` has saved no copy, a fork included, has none: `scratch` is the normal road there.
 The image line of `compose.ci.yaml` is `image: <name>@sha256:<digest>` and nothing else; the script fails on any other form.
 A shard whose restore fails migrates from an empty database too, with a warning.
@@ -368,6 +372,24 @@ Every shard but the one the plan marks `fresh` (plain 1/3) restores the backup (
 The `fresh` shard starts from an empty database and runs every migration in every run, so a broken migration fails `e2e` whatever the copy holds.
 It waits for `database` but runs even when that job failed; the shards that restore then fail at the download of `e2e-database`.
 The other workflows that start the stack (`repeat-changed`, `flake-check`, `nightly-hunt`) migrate from an empty database.
+
+#### The Go tests' template from the copy
+
+`dbtest` copies every test database from a template, `meurpg_tpl_<fingerprint of the migrations>`, with a backup of it on the server ([Testing](testing.md#integration-tests)).
+A `go-db` group on CockroachDB gets both from the copy before `go test` (the action `.github/actions/go-test-template`, the script `.github/scripts/go-db-template.sh`), so the tests migrate nothing.
+It restores the copy once under a name of its own, to show that it restores whole, and then under the template's name, takes out what a template built from the migrations does not have, and backs the database up: the `migrate` command's table `migration_lock`, and the table statistics that the server which made the copy collected (the tests' servers collect none).
+A restore that stops half-way can hold its database name for a long time, so the trial comes first, under a name no test uses; `dbtest` takes a template only with its backup, which is made last.
+
+The group uses a copy only when it `fits` and the image in its manifest is the one the group's server runs (`COCKROACH_IMAGE` in `backend.yml`, which a script test holds equal to the pin of `compose.ci.yaml`).
+In every other case the tests build the template from the migrations.
+When a restore or the backup stops half-way, the step cancels it and leaves the group to the tests only after no restore or backup of the template is alive and the step has created and dropped the template's name itself; when it cannot, the step is red and says that the name is still held, since the tests could not build their template.
+Every command of the step has a time limit.
+An image line of `compose.ci.yaml` that `e2e-db-copy.sh` cannot read fails the group before the step, with the script's message.
+The log says which road the group took and why, and after the tests how long the template took.
+
+The `rest` group builds its template from the migrations in every run, so every run has tests on a database made from nothing; the `migrations` groups migrate from an empty database too.
+The workflow only reads the cache.
+PostgreSQL runs, `flake-check`, `nightly-hunt`, `repeat-changed` and a laptop build the template from the migrations.
 
 ### The mobile job
 
@@ -454,7 +476,7 @@ What a change can reach from CI, and why a pull request from anywhere can run it
   `flake-check` runs refs that are not `main`'s and writes no cache ([flake-check](#flake-check)).
 - **Only the `go modules` job saves the Go module cache, and only on `main`.**
   Every other job that uses the cache restores it only ([The Go module cache](#the-go-module-cache)).
-- **Only `main`'s push and scheduled runs save the copy of the browser tests' database** ([The browser tests' database](#the-browser-tests-database)).
+- **Only `main`'s push and scheduled runs save the copy of the migrated database** ([The database main keeps](#the-database-main-keeps)).
 
 ## Pinning and dependencies
 
@@ -567,6 +589,6 @@ The summary of `targets` lists the tests it found and why (`changed`, `calls <he
 
 `nightly-hunt` runs in `PuraFome/meuRPG` only, at 04:30 in São Paulo, and looks for the test that fails only in another order, more than once, or under the race detector:
 
-- **Playwright:** the whole suite (the nine shards of `e2e`) with `--shuffle <seed>`. The seed is printed in the `plan` job and in the summary, and goes in the issue. To replay an order, dispatch the workflow with that seed (`seed` input) or run `cd e2e && npx playwright test <the shard's flags> --shuffle <seed>` against a local stack.
+- **Playwright:** the whole suite with `--shuffle <seed>`, in nine shards of its own split by Playwright's `--shard`: `1/3` to `3/3` without `@a11y` and `1/6` to `6/6` with it. The seed is printed in the `plan` job and in the summary, and goes in the issue. To replay an order, dispatch the workflow with that seed (`seed` input) or run `cd e2e && npx playwright test <the shard's flags> --shuffle <seed>` against a local stack, with the flags of the hunt's shard (`--grep-invert @a11y --shard=<n>/3` or `--grep @a11y --shard=<n>/6`): another shard count gives another order.
 - **Go:** the `go-db` groups with `-shuffle=on -count=3 -race`, through `gotestsum --jsonfile` (pinned: `GOTESTSUM_VERSION` in the workflow, updated by hand), never with `--rerun-fails`. Go prints the seed it chose for each package; the issue names the command that runs the package again in that order. The JSON of each group is kept as the artifact `nightly-go-json-<group>` for 30 days: it also holds the time of every test.
 - **A failure** opens, or comments on, a `ci-red` issue (the same way the `report` jobs of `backend` and `e2e` do) with the test, its signature and the seed or command to replay it. The rule above applies: a failure found here is a bug, and its fix is the next train's.

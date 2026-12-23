@@ -250,12 +250,12 @@ func TestUndoOfDamageThatEndsAFrenziedRage(t *testing.T) {
 // leftByUnconsciousThatEndsABeastForm is what the undo of TestUndoOfUnconsciousThatEndsABeastForm leaves.
 var leftByUnconsciousThatEndsABeastForm = slices.Concat(
 	deltaOf("+", "ana bia caio master", "", `log R1 WILD_SHAPE id=# Sálvia>`),
-	deltaOf("+", "bia master", "combat.combatants[0].", `movementLeftDft=300 | movementLeftFt=30 | speedDft=300 | speedFt=30`),
+	deltaOf("+", "bia master", "combat.combatants[0].", `movementLeftDft=300 | movementLeftFt=30 | speedDft=300 | speedFt=30 | speedsNow.walkDft=300`),
 	deltaOf("+", "db", "combatants[#].", `jump_high_dft=30 | jump_long_dft=110 | speed_ft=30`),
 	deltaOf("+", "master", "combat.combatants[0].", `armorClass=11`),
 	deltaOf("-", "ana bia caio master", "combat.combatants[0].", `wildShapeBeastKey=monster:wolf | wildShapeBeastNamePt=Lobo`),
 	deltaOf("-", "bia master", "combat.combatants[0].", `
-		movementLeftDft=400 | movementLeftFt=40 | speedDft=400 | speedFt=40 | wildShapeHitPointsCurrent=6
+		movementLeftDft=400 | movementLeftFt=40 | speedDft=400 | speedFt=40 | speedsNow.walkDft=400 | wildShapeHitPointsCurrent=6
 		wildShapeHitPointsMax=11`),
 	deltaOf("-", "db", "", `character_wild_shapes[.beast=monster:wolf,.character_id=#,.hp=6]={}`),
 	deltaOf("-", "db", "combatants[#].", `jump_high_dft=40 | jump_long_dft=120 | speed_ft=40`),
@@ -328,11 +328,11 @@ func TestUndoOfPatientDefenseAfterADodge(t *testing.T) {
 // leftByDamageThatEndsATableState is what the undo of TestUndoOfDamageThatEndsATableState leaves.
 var leftByDamageThatEndsATableState = slices.Concat(
 	deltaOf("+", "ana bia caio master", "", `log R1 STATE_CHANGED id=# Toren> key=feature:subclass-guardiao-de-test-fb3687--postura-firme@mesa#postura`),
-	deltaOf("+", "caio master", "combat.combatants[0].", `movementLeftDft=300 | movementLeftFt=30 | speedDft=300 | speedFt=30`),
+	deltaOf("+", "caio master", "combat.combatants[0].", `movementLeftDft=300 | movementLeftFt=30 | speedDft=300 | speedFt=30 | speedsNow.walkDft=300`),
 	deltaOf("+", "db", "characters[#].", `active_states=[]`),
 	deltaOf("+", "db", "combatants[#].", `speed_ft=30`),
 	deltaOf("+", "master", "combat.combatants[0].", `armorClass=12`),
-	deltaOf("-", "caio master", "combat.combatants[0].", `movementLeftDft=400 | movementLeftFt=40 | speedDft=400 | speedFt=40`),
+	deltaOf("-", "caio master", "combat.combatants[0].", `movementLeftDft=400 | movementLeftFt=40 | speedDft=400 | speedFt=40 | speedsNow.walkDft=400`),
 	deltaOf("-", "db", "characters[#].", `active_states[0].key=feature:subclass-guardiao-de-test-fb3687--postura-firme@mesa#postura | active_states[0].rounds_left=10`),
 	deltaOf("-", "db", "combatants[#].", `speed_ft=40`),
 	deltaOf("-", "master", "combat.combatants[0].", `armorClass=14`),

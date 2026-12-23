@@ -98,7 +98,16 @@ func sensesOf(derived []rules.Sense) vision.Senses {
 // creature sees with on a map with the fog of war.
 func senseRanges(derived []rules.Sense) playlink.Senses {
 	v := sensesOf(derived)
-	return playlink.Senses{DarkvisionFt: v.DarkvisionFt, BlindsightFt: v.BlindsightFt, TruesightFt: v.TruesightFt, DevilsSightFt: v.DevilsSightFt}
+	out := playlink.Senses{DarkvisionFt: v.DarkvisionFt, BlindsightFt: v.BlindsightFt, TruesightFt: v.TruesightFt, DevilsSightFt: v.DevilsSightFt}
+	for _, d := range derived {
+		switch d.Key {
+		case "tremorsense":
+			out.TremorsenseFt = max(out.TremorsenseFt, d.RangeFt)
+		case "blindsight":
+			out.BlindsightNeedsHearing = out.BlindsightNeedsHearing || d.NeedsHearing
+		}
+	}
+	return out
 }
 
 // PortraitInUse says whether any NPC of the campaign has the gallery image as its

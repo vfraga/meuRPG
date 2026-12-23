@@ -282,7 +282,7 @@
 
     <ng-template #falling>
       <fieldset class="falling">
-        <legend class="falling__cap">Quem cai, e você vê (até {{ maxTargets() === 5 ? 'cinco' : maxTargets() }})</legend>
+        <legend class="falling__cap">Quem cai: a magia alcança 18 m (até {{ maxTargets() === 5 ? 'cinco' : maxTargets() }})</legend>
         @for (f of fallingRows(); track f.id) {
           <label class="falling__row">
             <input

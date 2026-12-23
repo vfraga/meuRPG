@@ -353,11 +353,12 @@ export function escapeVerdict(c: ContestView, own = ''): InitiatorVerdict {
   };
 }
 
-/** The sentence over the roll of an escape: the app says whom the test is against, never the number. */
+/** The sentence over the roll of an escape: whom the test is against, never the number. Before the roll a player is not told
+ * whether the hold has a fixed DC (a creature's attack made it), so the sentence says both. */
 export function escapeIntro(grappler: Who, fixedDc: boolean): string {
   return fixedDc
     ? `Você usa a ação: um teste de Atletismo ou Acrobacia contra a força ${ofNamed(grappler)}.`
-    : `Você usa a ação. Escolha Atletismo ou Acrobacia: o teste é contra o Atletismo ${ofNamed(grappler)}.`;
+    : `Você usa a ação. Escolha Atletismo ou Acrobacia: o teste é contra o Atletismo ${ofNamed(grappler)} ou contra a dificuldade do ataque que agarrou.`;
 }
 
 /** What the defender reads when the contest is decided: "Você perdeu a disputa. O Hobgoblin agarrou você: você está Agarrada, com deslocamento 0." */

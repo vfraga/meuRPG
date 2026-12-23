@@ -1,6 +1,7 @@
 package play
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"slices"
@@ -12,19 +13,13 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/damagesteps"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/statblock"
+	"github.com/PuraFome/meuRPG/backend/internal/rules"
 )
 
 // The pending damage as the viewer reads it, and the event a write answers with.
 
-// damageTypePT names the damage types in Portuguese for the log; the keys are
-// the content's ("damage-type:fire").
-var damageTypePT = map[string]string{
-	"damage-type:acid": "ácido", "damage-type:bludgeoning": "concussão", "damage-type:cold": "frio",
-	"damage-type:fire": "fogo", "damage-type:force": "energia", "damage-type:lightning": "elétrico",
-	"damage-type:necrotic": "necrótico", "damage-type:piercing": "perfurante", "damage-type:poison": "veneno",
-	"damage-type:psychic": "psíquico", "damage-type:radiant": "radiante", "damage-type:slashing": "cortante",
-	"damage-type:thunder": "trovejante",
-}
+var damageTypePT = damagesteps.TypePT // the damage types in Portuguese, for the log
 
 // pendingVisible says whether the viewer may get a pending damage: a player
 // never learns anything about a target they cannot see (RN-10, RN-20), for
@@ -118,9 +113,15 @@ func (s *Service) readInstantDeaths(ctx context.Context, campaignID string, mark
 	return nil
 }
 
-// pendingFor reads the pending damage an event is about, for the answer;
+// pendingFor reads the pending damage an event is about, for the answer, with its action named;
 // nil when there is none (a miss) or an undo took it away meanwhile.
 func (s *Service) pendingFor(ctx context.Context, res combatResult, id string, v combatViewer) (*playv1.PendingDamage, error) {
+	out, err := s.readPending(ctx, res, id, v) // no row on an error, so there is nothing to name
+	return out, cmp.Or(err, s.nameActions(ctx, res.session.CampaignID, out))
+}
+
+// readPending is pendingFor without the action's name, for an answer that names several together.
+func (s *Service) readPending(ctx context.Context, res combatResult, id string, v combatViewer) (*playv1.PendingDamage, error) {
 	if id == "" {
 		return nil, nil
 	}
@@ -145,6 +146,14 @@ func (s *Service) pendingFor(ctx context.Context, res combatResult, id string, v
 		}
 	}
 	return out, s.markInstantDeaths(ctx, res.session.CampaignID, cs, v, out)
+}
+
+// nameActions names the stat block actions of the pending damages the viewer reads (statblock.NameActions).
+func (s *Service) nameActions(ctx context.Context, campaignID string, rows ...*playv1.PendingDamage) error {
+	if err := statblock.NameActions(rows, func() (*rules.Content, error) { return s.roster.RulesContent(ctx, nil, campaignID) }); err != nil {
+		return s.dbError(ctx, "read the content for the action names", err)
+	}
+	return nil
 }
 
 // decorate adds to a pending damage what its event knows and the row does not:

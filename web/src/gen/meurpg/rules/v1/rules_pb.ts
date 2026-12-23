@@ -3186,8 +3186,9 @@ export type Attack = Message<"meurpg.rules.v1.Attack"> & {
   adamantine: boolean;
 
   /**
-   * The attack counts as magical for those resistances: a spell, the mark, a weapon_rule or a creature's
-   * Magic Weapons. Display only: the engine decides from the derived value, never from this field.
+   * The attack counts as magical for those resistances: a spell, the mark, a weapon_rule, or a creature's
+   * Magic Weapons, Angelic Weapons or Hellish Weapons. Display only: the engine decides from the derived value,
+   * never from this field.
    *
    * @generated from field: bool magical = 24;
    */

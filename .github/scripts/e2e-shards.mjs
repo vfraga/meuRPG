@@ -94,7 +94,7 @@ export const MAX_FRESH_EXTRA_SECONDS = 180;
 export function freshOverhead(setups) {
   const fresh = setups.filter((setup) => setup.fresh);
   const others = setups.filter((setup) => !setup.fresh).map((setup) => setup.seconds);
-  if (fresh.length === 0) throw new Error('no e2e-setup.json of the fresh shard: it did not pass in this run, so its extra setup time is unknown. Use a run where all nine shards passed.');
+  if (fresh.length === 0) throw new Error('no e2e-setup.json of the fresh shard: it did not pass in this run, so its extra setup time is unknown. Use a run where all eleven shards passed.');
   if (others.length === 0) throw new Error('no e2e-setup.json of the other shards: the extra setup time of the fresh shard has nothing to compare with.');
   const slowest = fresh.reduce((a, b) => (b.seconds > a.seconds ? b : a));
   const extra = slowest.seconds - median(others);

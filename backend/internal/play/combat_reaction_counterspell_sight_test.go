@@ -35,6 +35,17 @@ func (f *sightFake) CanSee(from grid.Square, senses vision.Senses, to grid.Squar
 	return f.canSee
 }
 
+// noRows is a database with nothing in it: no hides, no states, no areas.
+type noRows struct{ playdb.DBTX }
+
+func (noRows) Query(context.Context, string, ...any) (pgx.Rows, error) { return emptyRows{}, nil }
+
+type emptyRows struct{ pgx.Rows }
+
+func (emptyRows) Next() bool { return false }
+func (emptyRows) Err() error { return nil }
+func (emptyRows) Close()     {}
+
 // sheetRosterFake gives every character the same senses, or an error.
 type sheetRosterFake struct {
 	CombatRoster
@@ -89,19 +100,23 @@ func TestReactorSeesFreezesWhoSeesWhomAndHowFar(t *testing.T) {
 		{name: "a theatre has no distance", reactor: combatantAt("r", kindNPC, 0, 0), actor: combatantAt("a", kindPlayer, 40, 0), theatre: true, wantSees: true},
 		{
 			name: "a player reactor sees an NPC the fog shows", reactor: player("r", 0, 0), actor: combatantAt("a", kindNPC, 3, 0),
-			sight: &sightFake{seen: map[grid.Square]bool{{Col: 3, Row: 0}: true}}, wantDist: 15, wantSees: true,
+			sight: &sightFake{seen: map[grid.Square]bool{{Col: 3, Row: 0}: true}, canSee: true}, wantDist: 15, wantSees: true, wantCanSeeAt: 1,
+		},
+		{
+			name: "a player reactor whose own eyes do not reach an NPC the party sees", reactor: player("r", 0, 0), actor: combatantAt("a", kindNPC, 3, 0),
+			sight: &sightFake{seen: map[grid.Square]bool{{Col: 3, Row: 0}: true}}, wantDist: 15, wantCanSeeAt: 1,
 		},
 		{
 			name: "a player reactor does not see an NPC the fog hides", reactor: player("r", 0, 0), actor: combatantAt("a", kindNPC, 3, 0),
 			sight: &sightFake{seen: map[grid.Square]bool{}}, wantDist: 15,
 		},
 		{
-			name: "a player reactor sees a player in the fog", reactor: player("r", 0, 0), actor: combatantAt("a", kindPlayer, 3, 0),
-			sight: &sightFake{seen: map[grid.Square]bool{}}, wantDist: 15, wantSees: true,
+			name: "a player reactor sees a player in the fog with its own eyes", reactor: player("r", 0, 0), actor: combatantAt("a", kindPlayer, 3, 0),
+			sight: &sightFake{seen: map[grid.Square]bool{}, canSee: true}, wantDist: 15, wantSees: true, wantCanSeeAt: 1,
 		},
 		{
-			name: "a player reactor with no user falls to the plain answer", reactor: combatantAt("r", kindPlayer, 0, 0), actor: combatantAt("a", kindNPC, 3, 0),
-			sight: &sightFake{seen: map[grid.Square]bool{}}, wantDist: 15, wantSees: true,
+			name: "a player reactor with no user has its own eyes alone", reactor: combatantAt("r", kindPlayer, 0, 0), actor: combatantAt("a", kindNPC, 3, 0),
+			sight: &sightFake{seen: map[grid.Square]bool{}, canSee: true}, wantDist: 15, wantSees: true, wantCanSeeAt: 1,
 		},
 		{
 			name: "an NPC reactor sees with its senses", reactor: combatantAt("r", kindNPC, 0, 0), actor: combatantAt("a", kindPlayer, 3, 0),
@@ -128,7 +143,7 @@ func TestReactorSeesFreezesWhoSeesWhomAndHowFar(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 			s := &Service{roster: sheetRosterFake{darkvision: tc.darkvision, err: tc.sheetErr}}
-			c := &combatTx{session: playdb.GameSession{CampaignID: "campaign"}}
+			c := &combatTx{session: playdb.GameSession{CampaignID: "campaign"}, q: playdb.New(noRows{})}
 			if tc.theatre {
 				c.enc.Mode = modeTheatre
 			}

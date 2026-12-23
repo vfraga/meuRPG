@@ -213,7 +213,10 @@ func (s *Service) castProto(ctx context.Context, res combatResult, ev actionEven
 		}
 		out.Targets = append(out.Targets, r)
 	}
-	return out, s.markInstantDeaths(ctx, res.session.CampaignID, cs, v, out.PendingDamages...)
+	if err := s.markInstantDeaths(ctx, res.session.CampaignID, cs, v, out.PendingDamages...); err != nil {
+		return nil, err
+	}
+	return out, s.nameActions(ctx, res.session.CampaignID, out.PendingDamages...)
 }
 
 // castHeaderProto is what a cast says as a whole: the spell, the slot, the concentration it ended, the effect

@@ -1428,8 +1428,9 @@ message Attack {
   bool silvered = 22;
   // The weapon is adamantine, from the same two sources.
   bool adamantine = 23;
-  // The attack counts as magical for those resistances: a spell, the mark, a weapon_rule or a creature's
-  // Magic Weapons. Display only: the engine decides from the derived value, never from this field.
+  // The attack counts as magical for those resistances: a spell, the mark, a weapon_rule, or a creature's
+  // Magic Weapons, Angelic Weapons or Hellish Weapons. Display only: the engine decides from the derived value,
+  // never from this field.
   bool magical = 24;
   // How much of `attack_bonus` and of the damage modifier is the weapon's magic bonus, from 0 to 3:
   // the same +N that the sheet's item modifiers list for `attack:<key>` and `damage:<key>`.

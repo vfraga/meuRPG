@@ -316,7 +316,7 @@ Columns: `source_id` (a Berserker's frenzy has its own combatant as source), `en
 An on-hit effect (`weapon_hit_damage`) that ends with `spent_at` still `NULL` writes `unused: true` in the payload of its `lasting_effect_ended` event, so the log line says it ended with no hit.
 `combatant_states_effect_valid` requires the effect columns on an `effect`.
 
-`hit_riders` are the offers a hit makes: the monk's (RN-35) and the master's, for an NPC attack with a rider (RN-40). Columns: the attacker, the target, `kind` (`open_hand`, `stunning_strike`, `creature`; `hit_riders_kind_valid`), the `round` of the hit, and `used` with `choice` once answered. A `creature` offer also has `action_key`, the stat block action it comes from ("monster:ghoul#claws"), and `pending_id`, the damage whose landing opened it, so that undoing that damage takes the offer back and an attack offers once for each damage.
+`hit_riders` are the offers a hit makes: the monk's (RN-35) and the master's, for an attack with a rider of an NPC, a character's creature or a beast form (RN-40). Columns: the attacker, the target, `kind` (`open_hand`, `stunning_strike`, `creature`; `hit_riders_kind_valid`), the `round` of the hit, and `used` with `choice` once answered. A `creature` offer also has `action_key`, the stat block action it comes from ("monster:ghoul#claws"), and `pending_id`, the damage whose landing opened it, so that undoing that damage takes the offer back and an attack offers once for each damage.
 
 ## `npc_spell_use`
 
@@ -366,8 +366,9 @@ No other player does (RN-10).
 ## Contest, hold, hide, help, surprise (RN-34)
 
 - **`combat_contests`**: a grapple, shove or escape.
-  `kind` is `contest` (both roll) or `escape_dc` (the master fixed `escape_dc`); `purpose` is `grapple`, `shove` or `escape`; `status` is `awaiting_defender`, `awaiting_outcome`, `resolved` or `closed`; `initiator_roll` and `defender_roll` are JSON; `winner` is `initiator`, `defender` or `tie`; `shove_outcome` is `prone`, `push` or `stays`; `round` is the combat round.
+  `kind` is `contest` (both roll) or `escape_dc` (against a fixed `escape_dc`: the master's, or the stat block's of a rider); `purpose` is `grapple`, `shove` or `escape`; `status` is `awaiting_defender`, `awaiting_outcome`, `resolved` or `closed`; `initiator_roll` and `defender_roll` are JSON; `winner` is `initiator`, `defender` or `tie`; `shove_outcome` is `prone`, `push` or `stays`; `round` is the combat round.
 - **`combat_holds`**: who holds whom, one row per grappled creature (`grappled_id` is the primary key), with the `grappler_id` and `escape_dc`.
+  A won contest, a master's grapple by DC and a creature's grapple rider write it; `escape_dc` is the DC of the latter two, `NULL` for a contest.
 - **`combat_hide_attempts`**: a Stealth attempt: `hider_id`, `status` (`pending`, `applied`, `refused`), the `roll` (JSON), `refusal` text of 1 to 120 characters, `round`.
 - **`combat_hiding`**: per `(hider_id, observer_id)`, whether the observer `noticed` the hider, the Stealth `total` and the observer's `passive` Perception.
   The master's.

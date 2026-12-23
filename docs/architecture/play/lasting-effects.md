@@ -59,6 +59,12 @@ A rider that asks a saving throw is not cast outside a combat (`castCharacterEff
 A druid's Wild Shape form (half the druid level, in hours) keeps its time as a lasting effect, `effect:wild-shape`: owner audience (RN-20), no conditions and no modifiers, `source_kind` feature, in a combat a row counted in rounds and out of one a `character_effects` row with `seconds_left`.
 When the row ends by its time or by the master, the form ends with it (`formClockEnded` in a combat, `formClocksGone` out of one); see [Creatures: Wild Shape](creatures.md#wild-shape).
 
+## Faerie Fire's outline
+
+A combatant with the `spell:faerie-fire` effect is outlined.
+`combat_advantage.go` reads it for the attack's sources (`combat.Creature.Outlined`) and for the hostile beside a ranged attacker (`hostileNear`), and `combat_sight.go` for the reactions (see [Who sees whom](reactions.md#who-sees-whom)).
+An outlined creature gets nothing from being invisible, as attacker or target; a hide still counts.
+
 ## What a player may read
 
 The area a spell keeps on the map (Spirit Guardians, Moonbeam, Cloudkill, Web, Grease, Entangle, Fog Cloud, Darkness, Stinking Cloud, Silence, Spike Growth, Wall of Fire) is not an effect on a creature; it is a zone with its own table and hooks, and the concentration, the clock and the web's effect it shares with the effects are described in [Spell zones](spell-zones.md).

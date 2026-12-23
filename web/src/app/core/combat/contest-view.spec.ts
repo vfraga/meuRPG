@@ -297,7 +297,7 @@ describe('the words of the contests (W7-X)', () => {
 
     it('the escape’s sentence names whom the test is against, with no number', () => {
       expect(escapeIntro(hob, false)).toBe(
-        'Você usa a ação. Escolha Atletismo ou Acrobacia: o teste é contra o Atletismo do Hobgoblin.',
+        'Você usa a ação. Escolha Atletismo ou Acrobacia: o teste é contra o Atletismo do Hobgoblin ou contra a dificuldade do ataque que agarrou.',
       );
       expect(escapeIntro({ label: 'Cobra constritora gigante', player: false }, true)).toBe(
         'Você usa a ação: um teste de Atletismo ou Acrobacia contra a força da Cobra constritora gigante.',

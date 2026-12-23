@@ -2,10 +2,12 @@ package play
 
 import (
 	"context"
+	"math"
 	"slices"
 
 	"github.com/jackc/pgx/v5"
 
+	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/moving"
 	playdb "github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
@@ -24,6 +26,12 @@ func bodyOf(c playdb.Combatant) moving.Body {
 		UsedDFt: c.MovementUsedDft, RunDFt: c.LastMoveDft, Size: sizeToGrid[sizeKey(c.Size)],
 		JumpLongDFt: c.JumpLongDft, JumpLongBonusDFt: c.JumpLongBonusDft, JumpHighDFt: c.JumpHighDft, JumpDoubled: c.JumpDoubled,
 	}
+}
+
+// speedsNow is each of its speeds as the counters read it (moving.Body.At), for Combatant.speeds_now.
+func speedsNow(c playdb.Combatant) *playv1.CombatantSpeeds {
+	at := func(ft int32) int32 { return clamp32(bodyOf(c).At(ft), 0, math.MaxInt32) }
+	return &playv1.CombatantSpeeds{WalkDft: at(c.SpeedFt), FlyDft: at(c.SpeedFlyFt), SwimDft: at(c.SpeedSwimFt), ClimbDft: at(c.SpeedClimbFt), BurrowDft: at(c.SpeedBurrowFt)}
 }
 
 // speedsOf is the combatant's speed on each surface and what it has spent this turn.

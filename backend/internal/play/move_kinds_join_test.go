@@ -39,13 +39,10 @@ func joinedMonster(t *testing.T, key string) (*cave, string) {
 	return c, newcomer(t, e, res.GetEncounter())
 }
 
-// A bestiary monster joins with no fly speed (#1046), so the tests give the owl and the stalker theirs after the join.
-
 // An owl (walk 5 ft, fly 60 ft) in the air pays the line over difficult terrain.
 func TestAFlyingMonsterPaysTheLine(t *testing.T) {
 	t.Parallel()
 	c, owl := joinedMonster(t, "monster:owl")
-	c.givenSpeeds(t, owl, 5, 60)
 	c.mustMove(t, c.master, owl, 9, 7)
 	c.passTo(t, c.get(t, c.master), owl)
 	if _, err := c.move(t, c.master, owl, 10, 7); err != nil {
@@ -61,7 +58,6 @@ func TestAFlyingMonsterPaysTheLine(t *testing.T) {
 func TestAHoveringMonsterHasNoWayToChoose(t *testing.T) {
 	t.Parallel()
 	c, stalker := joinedMonster(t, "monster:invisible-stalker")
-	c.givenSpeeds(t, stalker, 50, 50)
 	c.mustMove(t, c.master, stalker, 9, 7)
 	c.passTo(t, c.get(t, c.master), stalker)
 	options := func(m playv1.MoveMode) (*connect.Response[playv1.GetMoveOptionsResponse], error) {
@@ -82,6 +78,42 @@ func TestAHoveringMonsterHasNoWayToChoose(t *testing.T) {
 	wantCode(t, "a hovering creature's walk", err, connect.CodeInvalidArgument)
 	_, err = c.move(t, c.master, stalker, 9, 7, inMode(modeWalk))
 	wantCode(t, "a hovering creature's landing", err, connect.CodeInvalidArgument)
+}
+
+// An NPC of the bestiary is in the air and hovers as its stat block says (SRD 5.1, "Speed"), at the fight's start and when it
+// joins later. A swarm of bats has no walking speed and does not hover.
+func TestAnNPCOfTheBestiaryJoinsInTheAirOrNotByItsStatBlock(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		key         string
+		air, hovers bool
+	}{
+		{"monster:griffon", true, false},
+		{"monster:swarm-of-bats", true, false},
+		{"monster:ghost", true, true},
+		{"monster:orc", false, false},
+	} {
+		t.Run(tc.key, func(t *testing.T) {
+			t.Parallel()
+			start := newCave(t)
+			beastFight(t, start, tc.key)
+			start.wantStatBlockAir(t, "at the start", beastLabel, tc.air, tc.hovers)
+			later, label := joinedMonster(t, tc.key)
+			later.wantStatBlockAir(t, "joining later", label, tc.air, tc.hovers)
+		})
+	}
+}
+
+// wantStatBlockAir checks what the row keeps: whether the creature is in the air and whether it hovers.
+func (a *armed) wantStatBlockAir(t *testing.T, when, label string, air, hovers bool) {
+	t.Helper()
+	var gotAir, gotHovers bool
+	if err := a.h.pool.QueryRow(t.Context(), `SELECT airborne, hovers FROM combatants WHERE id = $1`, a.id(t, label)).Scan(&gotAir, &gotHovers); err != nil {
+		t.Fatalf("read the row of %s: %v", label, err)
+	}
+	if gotAir != air || gotHovers != hovers {
+		t.Errorf("%s: airborne = %v, hovers = %v; want %v and %v", when, gotAir, gotHovers, air, hovers)
+	}
 }
 
 // A character whose fly speed comes from the sheet joins in the air when it flies
@@ -118,9 +150,7 @@ func TestASummonedFlierIsInTheAir(t *testing.T) {
 		t.Fatalf("CastSpell(Conjure Animals) error = %v", err)
 	}
 	label := newcomer(t, e, res.GetEncounter())
-	if !byLabel(t, a.get(t, a.master), label).GetAirborne() {
-		t.Errorf("%s arrived on the ground, want in the air", label)
-	}
+	a.wantStatBlockAir(t, "summoned", label, true, false)
 }
 
 // owlDruid is the shapers' fight with a druid of level 8, who may take a flying

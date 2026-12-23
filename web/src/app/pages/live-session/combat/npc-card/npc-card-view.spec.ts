@@ -112,6 +112,31 @@ describe('npc card view', () => {
     expect(statsOf(combatant({} as never), false).hp).toBeNull();
   });
 
+  const speeds = (over: object, theatre = false) => {
+    const s = statsOf(combatant({ speedFt: 30, speedDft: 300, ...over } as never), theatre, {
+      hover: true,
+    });
+    return nbsp(`${s.speed.meters}|${s.speed.squares}|${s.speed.others}`).replace(/\s+/g, ' ');
+  };
+
+  it('lists no other speed while a condition holds the creature, flier or not', () => {
+    expect(speeds({ speedDft: 0, speedFlyFt: 60, speedSwimFt: 30 })).toBe('0,0 m|0 quadrados|');
+  });
+
+  it('lists the other speeds in a theatre, without squares', () => {
+    expect(speeds({ speedDft: 600, speedFlyFt: 60 }, true)).toBe('9,0 m||, voo 18,0 m (paira)');
+  });
+
+  it('lists climbing and swimming for one that does not fly', () => {
+    expect(speeds({ speedClimbFt: 20, speedSwimFt: 30 })).toBe(
+      '9,0 m|6 quadrados|, escala 6,0 m, nada 9,0 m',
+    );
+  });
+
+  it('keeps the floor speed of a creature whose fly speed is the slower one', () => {
+    expect(speeds({ speedDft: 300, speedFlyFt: 10 })).toBe('9,0 m|6 quadrados|, voo 3,0 m (paira)');
+  });
+
   it('builds the result box from the last roll', () => {
     const e = encounter({ combatants: [combatant({ id: 't', label: 'Brisa' })] });
     const last = (roll: object) =>

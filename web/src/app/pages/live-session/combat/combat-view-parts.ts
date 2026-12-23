@@ -1,10 +1,6 @@
 import { opensSheet } from '../../../core/combat/action-spend';
 import { afterNextRender, computed, inject, Directive } from '@angular/core';
-import {
-  EncounterStatus,
-  type PendingDamage,
-  PendingDamageStatus,
-} from '../../../../gen/meurpg/play/v1/combat_pb';
+import { EncounterStatus, type PendingDamage } from '../../../../gen/meurpg/play/v1/combat_pb';
 import { searchRoute } from '../../../core/traps/trap-search';
 import { acts } from '../../../core/combat/joint-turn';
 import { awaitsRoll, featureNote } from '../../../core/combat/combat-derived';
@@ -411,10 +407,7 @@ export abstract class CombatViewPartsDirective extends CombatViewActingDirective
     // A spell's damage (Mísseis Mágicos, Mãos Flamejantes): the cast sheet, at the damage.
     const own = this.own();
     const owed = (this.options()?.pendingDamages ?? []).filter(
-      (x) =>
-        x.status === PendingDamageStatus.AWAITING_ROLL &&
-        x.attackerId === own?.id &&
-        x.attackKey === p.attackKey,
+      (x) => awaitsRoll(x) && x.attackerId === own?.id && x.attackKey === p.attackKey,
     );
     this.sheets.castSheet(p.attackKey, owed);
   }

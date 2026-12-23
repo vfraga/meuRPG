@@ -21,11 +21,10 @@ import (
 // "Hide", "Help", "Surprise"): the special attacks under "Atacar", the facts of the
 // combatant's turn (grappled, holding, hidden, surprised) and the Hide and Help actions.
 
-// contestTargets lists who a grapple or a shove may aim at, as the viewer sees them: every
-// combatant they see, not defeated, within the melee reach (the whole table without a map,
-// where the master judges the reach); a creature more than one size larger is listed with
-// its reason. The master has the last word: nothing is refused to him.
-func contestTargets(enc playdb.Encounter, cs []playdb.Combatant, who playdb.Combatant, v combatViewer) []*playv1.ContestTarget {
+// contestTargets lists who a grapple or a shove may aim at, as the viewer sees them: every combatant they see, not
+// defeated, within reachFt (the whole table without a map, where the master judges the reach); a creature more than one
+// size larger is listed with its reason. The master has the last word: nothing is refused to him.
+func contestTargets(enc playdb.Encounter, cs []playdb.Combatant, who playdb.Combatant, v combatViewer, reachFt int) []*playv1.ContestTarget {
 	var out []*playv1.ContestTarget
 	for _, t := range cs {
 		if t.ID == who.ID || t.Defeated || !v.sees(t) {
@@ -37,7 +36,7 @@ func contestTargets(enc playdb.Encounter, cs []playdb.Combatant, who playdb.Comb
 			switch {
 			case !ok && !v.master:
 				continue // a player cannot reach what has no square
-			case ok && dist > combat.MeleeReachFt && !v.master:
+			case ok && int(dist) > reachFt && !v.master:
 				continue
 			case ok:
 				target.DistanceFt = dist
@@ -185,7 +184,10 @@ func (s *Service) specialAttacks(ctx context.Context, m authz.Membership, d *enc
 		}
 		return nil, err
 	}
-	targets := contestTargets(d.enc, d.cs, who, v)
+	targets, err := s.reachedTargets(ctx, m.CampaignID, d, who, v, sheet)
+	if err != nil {
+		return nil, err
+	}
 	maneuvers, err := s.grappleManeuverOptions(ctx, m.CampaignID, d.enc, who, sheet, gateReason(gate), v.master)
 	if err != nil {
 		return nil, err
@@ -194,6 +196,11 @@ func (s *Service) specialAttacks(ctx context.Context, m authz.Membership, d *enc
 	if err != nil {
 		return nil, err
 	}
+	return specialOptions(handless, reason, left, targets, roll, maneuvers), nil
+}
+
+// specialOptions are the grapple and the shove over what was read of the combatant.
+func specialOptions(handless bool, reason *rulesv1.DisabledReason, left int, targets []*playv1.ContestTarget, roll *playv1.CheckOption, maneuvers []*playv1.ManeuverGrappleOption) []*playv1.ContestAttackOption {
 	var out []*playv1.ContestAttackOption
 	for _, kind := range []playv1.ContestAttackOptionKind{playv1.ContestAttackOptionKind_CONTEST_ATTACK_OPTION_KIND_GRAPPLE, playv1.ContestAttackOptionKind_CONTEST_ATTACK_OPTION_KIND_SHOVE} {
 		if handless && kind == playv1.ContestAttackOptionKind_CONTEST_ATTACK_OPTION_KIND_GRAPPLE {
@@ -208,7 +215,13 @@ func (s *Service) specialAttacks(ctx context.Context, m authz.Membership, d *enc
 		}
 		out = append(out, opt)
 	}
-	return out, nil
+	return out
+}
+
+// reachedTargets are contestTargets within who's natural reach.
+func (s *Service) reachedTargets(ctx context.Context, campaignID string, d *encounterData, who playdb.Combatant, v combatViewer, sheet link.Sheet) ([]*playv1.ContestTarget, error) {
+	reachFt, err := s.naturalReachFt(ctx, nil, campaignID, who, sheet)
+	return contestTargets(d.enc, d.cs, who, v, reachFt), err
 }
 
 // contestOptionsFor works out the contest side of GetTurnOptions for a combatant: the

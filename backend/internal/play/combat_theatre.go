@@ -16,8 +16,10 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
+	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/moving"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
 )
 
 // The combat without a grid, the "teatro da mente" (MR-025, RN-25, ADR-0017).
@@ -387,7 +389,7 @@ func (s *Service) offerParties(ctx context.Context, c *combatTx, call offerCall,
 	if !actsNow(c.enc, run.mover) {
 		return playdb.Combatant{}, errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN, "the mover is not on turn")
 	}
-	if err := s.checkReactor(ctx, c, reactor, run.mover); err != nil {
+	if err := s.checkReactor(ctx, c, cs, reactor, run.mover); err != nil {
 		return playdb.Combatant{}, err
 	}
 	return reactor, nil
@@ -424,9 +426,9 @@ func errNoOpportunity(msg string) error {
 // mover, by the rules a move's offers follow (opportunityReactors): hostile to the
 // mover, awake, with its reaction, able to attack with it and holding a melee
 // attack, not surprised; and a mover that is still there to be attacked (not defeated,
-// not hidden, not after the Disengage action). It does not look at places, reach or fog:
-// the master says who left whose reach, on a map or off it.
-func (s *Service) checkReactor(ctx context.Context, c *combatTx, reactor, mover playdb.Combatant) error {
+// not hidden, not after the Disengage action). The reactor must sense the mover, the ranges
+// counting on a map; it does not look at reach, light, walls or fog: the master says who left whose reach.
+func (s *Service) checkReactor(ctx context.Context, c *combatTx, cs []playdb.Combatant, reactor, mover playdb.Combatant) error {
 	switch {
 	case mover.Defeated:
 		return errNoOpportunity("the mover is defeated")
@@ -438,7 +440,7 @@ func (s *Service) checkReactor(ctx context.Context, c *combatTx, reactor, mover 
 		return errNoOpportunity("the reactor is defeated")
 	case reactor.Side == mover.Side:
 		return errNoOpportunity("the reactor is not hostile to the mover")
-	case slices.ContainsFunc(reactor.Conditions, func(k string) bool { return slices.Contains(cantReact, k) }), reactor.EffectNoReaction:
+	case cannotReact(reactor), reactor.EffectNoReaction:
 		return errNoOpportunity("the reactor cannot react now")
 	case reactor.ReactionUsed:
 		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_REACTION_USED, "the reaction is used")
@@ -464,10 +466,19 @@ func (s *Service) checkReactor(ctx context.Context, c *combatTx, reactor, mover 
 	if err != nil {
 		return err
 	}
-	if meleeReachOf(sheet) == 0 {
+	if reach.Melee(sheet.Attacks) == 0 {
 		return errNoOpportunity("the reactor has no melee attack")
 	}
-	return nil
+	return s.refuseUnsensed(ctx, c, cs, reactor, mover, sheet.Senses)
+}
+
+// refuseUnsensed refuses the offer of a reactor that does not sense the mover: ranges count on a map, light and walls do not.
+func (s *Service) refuseUnsensed(ctx context.Context, c *combatTx, cs []playdb.Combatant, r, mover playdb.Combatant, senses link.Senses) error {
+	e, err := s.eyesOf(ctx, c)
+	if e.fog = nil; err == nil && !e.seesMover(r, mover, cs, senses) {
+		return errNoOpportunity("the reactor cannot react now")
+	}
+	return err
 }
 
 // WithdrawOpportunity implements playv1connect.CombatServiceHandler.

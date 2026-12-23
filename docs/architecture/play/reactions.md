@@ -17,7 +17,7 @@ The code is `combat_reactions.go` and `combat_reaction_*.go`; the answer is `Ans
 | Counterspell | A cast by a creature the reactor sees within 60 ft | The whole cast (held with its request and replayed after); the countered cast still spends its slot. The check adds `ReactionStats.CheckMod`, the sheet's ability check bonus for the spellcasting ability (`rules.AbilityCheckBonus`, Jack of All Trades included) |
 | Cutting Words | An attack roll (a weapon's, a cantrip's or a spell cast from a slot with one target), an ability check in combat or a damage roll of a creature of the other side that the bard sees within 60 ft; of a creature of its own side too, other than the bard, when its switch "também nas jogadas de aliados" is on | The roll (the bard answers before the die is thrown). A creature that cannot hear or is immune to charm opens no window (`cuttingWindowOf` refuses it, `rollerCanBeCut`), and neither does one the bard's player cannot see (`reactorSees`: a hidden NPC, the fog). The sheet setting asks for checks only in "todos". `cuttingWindows` skips the bard's own roll and a same-side combatant whose stats show no switch, before any kit (`allyWithoutCuttingWords`); `cuttingWindowOf` keeps the full test: it tests the side and refuses a bard of the roller's own side unless the bard's switch (`ReactionStats.CuttingAllies`, set with `SetCuttingWords`, read on each roll) is on; an open window keeps what it opened with. The checks held are the initiator's roll of a contest (`StartContest`), the answer to a contest (`RespondContest`) and a `Hide`; the spell attack joins the Counterspell windows of its cast. See [Cutting Words on a check](#cutting-words-on-a-check) |
 | Protection | An attack on a creature of the reactor's side within 5 ft of the reactor (not the reactor itself), by a creature the reactor sees, while the reactor wields a shield | The attack roll (before the d20): the roll gets disadvantage |
-| Feather Fall | A fall of a pit trap (`fall_ft` of the preset) within 60 ft | The fall damage (`AWAITING_REACTION` trap damage); up to 5 creatures saved |
+| Feather Fall | A fall of a pit trap (`fall_ft` of the preset) within 60 ft, seen or not, except an NPC the reactor's player does not see (`reactorKnows`) | The fall damage (`AWAITING_REACTION` trap damage); up to 5 creatures saved |
 | Slow Fall | A fall of a pit trap (as Feather Fall's) whose damage a player's monk of level 4 or higher took | The monk's own fall damage (`AWAITING_REACTION`, held with Feather Fall's in one group, in initiative order); `answerSlowFall` takes 5 times the monk level off it (`reduceFall`, the cuts kept in `fall_cuts`) and spends the reaction, which closes any other window of the monk. The prompt carries the depth and the points, never the damage; only the master's result has the damage before and after. An NPC, a monk below level 4 and a monk with no reaction open none. The `feature:slow-fall` button stays for a fall that already landed |
 | Opportunity attack | A creature leaves a reach | The mover's turn (its own offers, shown as a window; see [Movement](movement.md#opportunity-attacks)) |
 | Contest | A grapple, shove or escape that waits for the defender's roll or the shover's choice | Nothing: the contest row itself. Answered with `RespondContest` or `ResolveShove`, never `AnswerReaction`. Opened by `syncContests`, closed by itself when the contest no longer waits (see [Contests](contests.md)) |
@@ -106,7 +106,7 @@ The server parries when all of this holds:
 - the attack is a melee weapon attack: a melee attack of the attacker's sheet that is not a spell, and, for a thrown melee weapon on a map, a target within the weapon's melee reach;
 - the hit is not a critical one, and was not made with Stroke of Luck;
 - the creature can react: `reaction_used` is false, it is not defeated, surprised or incapacitated (`incapacitating`), and no effect takes its reactions;
-- the creature sees the attacker (not blinded, the attacker not invisible, and on a map with fog the creature's senses reach the attacker's square);
+- the creature sees the attacker (`reactorSees`; see [Who sees whom](#who-sees-whom));
 - the creature has no Shield slot (a creature that can cast Shield keeps its Shield window);
 - the bonus turns the hit into a miss.
 
@@ -137,10 +137,32 @@ The table rule "Reações dos inimigos" ([above](#who-reads-what-rn-10-rn-20)) a
 The attack's own response and the combat's change hints are the ordinary ones.
 The change that sets the mode sends its hint to the master only.
 
+## Who sees whom
+
+`combat_sight.go` is the one place that turns two combatants into a `sight.Look` (`play/sight`, a pure package): `eyes.perceives` for one pair, `eyes.seesMover` for the mover of an opportunity attack and `Service.sees` for a reaction window.
+The reaction windows that ask for sight (through `reactorSees`, which adds the 60 ft range), Protection, the reaction features (`watches`), the opportunity offers and the master's warning all ask it.
+
+| Fact | Effect |
+| --- | --- |
+| The master's hidden mark, or an NPC the reactor's player does not see | A player's character does not see it, whatever its senses |
+| Unnoticed hide, or a blinded observer | Only blindsight and tremorsense reach the subject |
+| Invisible subject, not outlined by Faerie Fire | Only blindsight, truesight and tremorsense reach it |
+| Tremorsense | Passes walls, light and clouds; only for a subject that is not in the air (`eyes.inAir`: the `airborne` the combat keeps, asked of the mount for a mounted pair) |
+| Truesight | Sees the invisible and into magical darkness; not a hide |
+| Devil's Sight | Sees in magical darkness, at the range of the stat block's darkvision |
+| Deafened observer (also inside a Silence) | Loses the blindsight of Echolocation and Blind Senses (`Senses.BlindsightNeedsHearing`) |
+| A range | Counts only when both have a square on a map; a map without fog asks no light or walls (`onMap` is nil) |
+| Mount and rider | For the mover of an opportunity attack, seeing either counts |
+
+A player's character looks with its own sheet's senses from its own square, and its player must also see the creature.
+The hand offer (`refuseUnsensed`) asks the same with no fog, so ranges count and light and walls do not.
+A rule that asks for no sight does not ask `perceives`: Feather Fall (`reactorKnows`) asks the 60 ft range and `eyes.knows`, the RN-10 half of the row above, so a blinded reactor is asked about an invisible companion and never about a creature its player does not know of.
+An attack roll asks only the hide and the outline, never the attacker's senses (`combat_advantage.go`).
+
 ## Protection
 
 The Protection fighting style (`protectionWindows`, `combat_protection.go`) opens its windows in the same group as Cutting Words, from `holdAttackRoll`: the attack is held before its d20 is rolled.
-A shield-bearer gets a window when it has the style (`ReactionStats.Protection`), can react (reaction free, conscious, not surprised), sees the attacker (any distance; a hidden or invisible attacker is seen by no player, a blind reactor sees nothing, the fog applies), stands within 5 ft of the target and is neither the attacker nor the target.
+A shield-bearer gets a window when it has the style (`ReactionStats.Protection`), can react (reaction free, conscious, not surprised), sees the attacker (any distance; see [Who sees whom](#who-sees-whom)), stands within 5 ft of the target and is neither the attacker nor the target.
 The target must be on the reactor's side and the attacker must not: the style shields a neighbor, so a bearer is not asked to hinder the attack of its own side on an enemy.
 A combat without a map opens none, since the 5 ft are not known.
 `ReactionStats.Protection` is true only when the sheet has the style and the shield counts: `Derived.ShieldIdle` (a two-handed weapon on the sheet, see [Rules](../rules.md)) turns it off.
@@ -261,9 +283,10 @@ A row that is open or answered counts, whatever the answer, so a creature that g
 The undo that deletes the window deletes the mark, and the undo of a pass or a use reopens the row, so the mark follows.
 The creature's next turn has a new turn key and asks again.
 One window opens for each triggered feature of each reactor, all in one new group.
-The reactor is a player's character on the map, of the other side, with its reaction free, not incapacitated and not blinded, and the feature has a use left.
+The reactor is a player's character on the map, of the other side, with its reaction free, not incapacitated, and the feature has a use left.
 The reactor must see the creature (`watches`), and the creature must be a target the feature can aim at.
-An invisible creature opens no window.
+A creature the reactor does not see opens no window.
+A creature the master hid opens one for the master whatever the reactor sees, unless the reactor is blinded and has no sense for it.
 `windowTrigger` keeps `key` (the feature), `actor` (the creature), `distance`, `moment` and `hidden`.
 The reactor's player reads the creature, the feature, the distance and the moment in `ReactionWindow.trigger`.
 The window holds the gate (`REACTION_PENDING`) and the turn waits, as for any window.

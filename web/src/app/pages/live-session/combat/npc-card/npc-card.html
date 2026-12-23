@@ -44,7 +44,7 @@
       }
       <div class="stat stat--wide">
         <span class="stat__cap">Deslocamento</span>
-        <span class="stat__val">{{ stats().speed.meters }}@if (stats().speed.squares) {<small>&nbsp;· {{ stats().speed.squares }}</small>}</span>
+        <span class="stat__val">{{ stats().speed.meters }}@if (stats().speed.squares) {<small>&nbsp;· {{ stats().speed.squares }}</small>}<span class="stat__more">{{ stats().speed.others }}</span></span>
       </div>
     </div>
 

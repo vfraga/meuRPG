@@ -1759,10 +1759,15 @@ export type TableCreature = Message<"meurpg.rules.v1.TableCreature"> & {
   damageBonus: number;
 
   /**
-   * Traits added after the base's special abilities, as text only: at most 10. A trait
-   * may not be named as one of the base's traits or actions (compared by the letters a to z and digits of the name,
-   * ignoring case), and may not be named "Magic Weapons",
-   * "Spellcasting" or "Innate Spellcasting" (ignoring case): the engine reads those names.
+   * Traits added after the base's special abilities, at most 10: a name and a text. The app does not read the text.
+   * A trait with one of these names takes effect as the SRD's does:
+   *   - written exactly so: "Angelic Weapons" and "Hellish Weapons" (magical weapon attacks), "Devil's Sight" (for
+   *     a base with darkvision), "Echolocation" and "Blind Senses" (for a base with blindsight);
+   *   - compared word by word (the letters a to z and digits), ignoring case and what is between the words: "Pack Tactics", "Magic Resistance",
+   *     "Sunlight Sensitivity", "Sunlight Weakness" and "Evasion".
+   * A trait with any other name is text only, "Legendary Resistance" included (an added one has no uses). A trait
+   * may not be named as one of the base's traits or actions (compared word by word, the same way), and may not be
+   * named "Magic Weapons", "Spellcasting" or "Innate Spellcasting" (ignoring case).
    *
    * @generated from field: repeated meurpg.rules.v1.TableCreatureTrait traits = 6;
    */
@@ -1984,7 +1989,8 @@ export const TableCreatureAttackSchema: GenMessage<TableCreatureAttack> = /*@__P
   messageDesc(file_meurpg_rules_v1_table_content, 17);
 
 /**
- * TableCreatureTrait is a trait of a table creature: a name and a text, no effects.
+ * TableCreatureTrait is a trait of a table creature: a name and a text. The app does not read the text;
+ * the names that take effect are listed at the `traits` of TableCreature.
  *
  * @generated from message meurpg.rules.v1.TableCreatureTrait
  */

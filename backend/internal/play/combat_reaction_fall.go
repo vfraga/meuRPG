@@ -22,7 +22,7 @@ import (
 
 // fallWindows lists the windows a fall opens, in the initiative order: for each combatant that has
 // the reaction, a Feather Fall one when it has the spell and a slot and is within 60 feet of a faller
-// it sees (itself included), and a Slow Fall one when it is a monk of level 4 or higher whose own fall
+// its player knows of (itself included; the spell asks no sight), and a Slow Fall one when it is a monk of level 4 or higher whose own fall
 // damage is rolled (falls is the damage of each faller, by combatant). The reactor has one reaction:
 // the first answer closes the other window.
 func (s *Service) fallWindows(ctx context.Context, c *combatTx, cs []playdb.Combatant, fallers []playdb.Combatant, falls map[string]int32, point string, fallFt int32) ([]windowSpec, error) {
@@ -42,7 +42,7 @@ func (s *Service) fallWindows(ctx context.Context, c *combatTx, cs []playdb.Comb
 		if !ok || !k.canReact() {
 			continue
 		}
-		feather, err := s.featherFallSpec(ctx, c, cs, fallers, k, r, windowTrigger{Falling: ids, FallFt: fallFt, Trap: point})
+		feather, err := s.featherFallSpec(ctx, c, fallers, k, r, windowTrigger{Falling: ids, FallFt: fallFt, Trap: point})
 		if err != nil {
 			return nil, err
 		}
@@ -54,13 +54,13 @@ func (s *Service) fallWindows(ctx context.Context, c *combatTx, cs []playdb.Comb
 	return specs, nil
 }
 
-// featherFallSpec is the Feather Fall window of a reactor that has the spell and a slot and sees a
-// faller within 60 feet (none otherwise).
-func (s *Service) featherFallSpec(ctx context.Context, c *combatTx, cs []playdb.Combatant, fallers []playdb.Combatant, k kit, r playdb.Combatant, t windowTrigger) ([]windowSpec, error) {
+// featherFallSpec is the Feather Fall window of a reactor that has the spell and a slot and a faller
+// within 60 feet (none otherwise).
+func (s *Service) featherFallSpec(ctx context.Context, c *combatTx, fallers []playdb.Combatant, k kit, r playdb.Combatant, t windowTrigger) ([]windowSpec, error) {
 	if len(k.slotsFor(spellFeatherFall)) == 0 {
 		return nil, nil
 	}
-	near, err := s.nearestFaller(ctx, c, cs, r, fallers)
+	near, err := s.nearestFaller(ctx, c, r, fallers)
 	if err != nil || near < 0 {
 		return nil, err
 	}
@@ -68,19 +68,30 @@ func (s *Service) featherFallSpec(ctx context.Context, c *combatTx, cs []playdb.
 	return []windowSpec{{kind: reaction.FeatherFall, reactor: &r, trigger: t}}, nil
 }
 
-// nearestFaller is how far the reactor is from the nearest faller it sees, in feet: 0 when it is
-// one of them, -1 when it sees none.
-func (s *Service) nearestFaller(ctx context.Context, c *combatTx, cs []playdb.Combatant, r playdb.Combatant, fallers []playdb.Combatant) (int32, error) {
+// reactorKnows is reactorSees for a rule that asks no sight, as Feather Fall's: within the 60 feet, and not a creature that
+// RN-10 keeps from the reactor's player.
+func (s *Service) reactorKnows(ctx context.Context, c *combatTx, reactor, actor playdb.Combatant) (dist int32, ok bool, err error) {
+	e, err := s.eyesOf(ctx, c)
+	if err != nil {
+		return 0, false, err
+	}
+	dist, ok = withinReaction(c.enc, reactor, actor)
+	return dist, ok && e.knows(reactor, actor), nil
+}
+
+// nearestFaller is how far the reactor is from the nearest faller it can save, in feet: 0 when it is
+// one of them, -1 when there is none.
+func (s *Service) nearestFaller(ctx context.Context, c *combatTx, r playdb.Combatant, fallers []playdb.Combatant) (int32, error) {
 	var near int32 = -1
 	for _, f := range fallers {
 		if f.ID == r.ID {
 			return 0, nil
 		}
-		dist, sees, err := s.reactorSees(ctx, c, cs, r, f)
+		dist, known, err := s.reactorKnows(ctx, c, r, f)
 		if err != nil {
 			return 0, err
 		}
-		if sees && (near < 0 || dist < near) {
+		if known && (near < 0 || dist < near) {
 			near = dist
 		}
 	}
@@ -129,7 +140,7 @@ func fallPendingsOf(ctx context.Context, c *combatTx, point string) ([]playdb.Pe
 	}), nil
 }
 
-// answerFeatherFall: up to five of the falling creatures the reactor sees take no
+// answerFeatherFall: up to five of the falling creatures within the reactor's range take no
 // falling damage (their damage is discarded); one 1st-level slot and the reaction
 // are spent.
 func (s *Service) answerFeatherFall(ctx context.Context, c *combatTx, w playdb.ReactionWindow, reactor playdb.Combatant, use bool, req *playv1.AnswerReactionRequest, got *answered) error {
@@ -166,8 +177,8 @@ func (s *Service) answerFeatherFall(ctx context.Context, c *combatTx, w playdb.R
 	return err
 }
 
-// checkFallers refuses a creature that is not one of the fall or that the reactor does not see. It returns the ones the master
-// hides from the players.
+// checkFallers refuses a creature that is not one of the fall, is out of range or is one the reactor's player does not know of.
+// It returns the ones the master hides from the players.
 func (s *Service) checkFallers(ctx context.Context, c *combatTx, reactor playdb.Combatant, t windowTrigger, ids []string) ([]string, error) {
 	cs, err := listCombatants(ctx, c)
 	if err != nil {
@@ -185,9 +196,9 @@ func (s *Service) checkFallers(ctx context.Context, c *combatTx, reactor playdb.
 		if cs[i].ID == reactor.ID {
 			continue
 		}
-		if _, sees, err := s.reactorSees(ctx, c, cs, reactor, cs[i]); err != nil {
+		if _, known, err := s.reactorKnows(ctx, c, reactor, cs[i]); err != nil {
 			return nil, err
-		} else if !sees {
+		} else if !known {
 			return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("creature_ids must be creatures of the fall"))
 		}
 	}
@@ -231,7 +242,7 @@ func (s *Service) takeFallAway(ctx context.Context, c *combatTx, trap string, id
 }
 
 // fallPrompt is the prompt of a Feather Fall window: the falling creatures the
-// reactor sees (the master's all), the 1st-level slots it may spend.
+// reactor's player reads (the master's all), the 1st-level slots it may spend.
 func (wv *windowView) fallPrompt(w playdb.ReactionWindow, reactor *playdb.Combatant, k kit, out *playv1.ReactionWindow) {
 	t := windowTriggerOf(w)
 	p := &playv1.FeatherFallPrompt{MaxTargets: reaction.FeatherFallMaxTargets, FallFt: t.FallFt, SlotOptions: k.slotsFor(spellFeatherFall)}

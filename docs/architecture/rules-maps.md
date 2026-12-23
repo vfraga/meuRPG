@@ -85,6 +85,8 @@ From the `Scene` (the grid, the walls and doors, the map's base light, the paint
 - A viewer has a square and senses in feet (darkvision, blindsight, truesight, Devil's Sight).
   Darkvision, within its range, sees dim as bright and dark as grey; blindsight sees regardless of light, in grey; truesight sees both as bright; Devil's Sight sees dark, magical or not, as bright within its range, leaves dim light dim and, like every sense but blindsight, sees through no cloud.
 - An observer always knows their own square.
+- This package has no tremorsense and no creature conditions.
+  Who sees whom in a combat is `play/sight`, which asks the fog map's `CanSee` after the subject's and the observer's conditions (see [Who sees whom](play/reactions.md#who-sees-whom)).
 - `Lit.Union` joins several viewers (the party's view, or a player with more than one creature); it keeps the greatest state.
 - `PassivePenalty` gives -5 for dim and grey (lightly obscured, SRD) and 0 for bright.
 - A light source with no bright radius lights even its own square as dim only.

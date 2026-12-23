@@ -29,7 +29,7 @@ import {
 
 /** A combatant for specs: an NPC unless `kind` says otherwise. */
 export function combatant(over: Partial<Combatant> & { id: string; label: string }): Combatant {
-  return {
+  const c = {
     kind: CombatantKind.NPC,
     mine: false,
     characterId: `char-${over.id}`,
@@ -73,6 +73,19 @@ export function combatant(over: Partial<Combatant> & { id: string; label: string
     sunlightTrait: SunlightTrait.UNSPECIFIED,
     ...over,
   } as unknown as Combatant;
+  return { ...c, speedsNow: over.speedsNow ?? speedsAsTheSheet(c) };
+}
+
+/** `speedsNow` of a combatant that nothing changes: the sheet's speeds, all 0 for one that is held (`speedDft` 0). */
+function speedsAsTheSheet(c: Combatant): Combatant['speedsNow'] {
+  const dft = (ft: number | undefined) => (c.speedDft === 0 ? 0 : (ft ?? 0) * 10);
+  return {
+    walkDft: dft(c.speedFt),
+    flyDft: dft(c.speedFlyFt),
+    swimDft: dft(c.speedSwimFt),
+    climbDft: dft(c.speedClimbFt),
+    burrowDft: dft(c.speedBurrowFt),
+  } as Combatant['speedsNow'];
 }
 
 /** An encounter for specs: ACTIVE, round 2, on a 20 x 14 grid. */

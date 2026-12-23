@@ -398,7 +398,7 @@ feature:warlock-ability-score-improvement-4	claimed
 feature:warlock-ability-score-improvement-5	wrong	issue=1120
 feature:wholeness-of-body	wrong	issue=1115
 feature:wild-shape-cr-1-2-or-below-no-flying-speed	wrong	issue=1231
-feature:wild-shape-cr-1-4-or-below-no-flying-or-swim-speed	part	issue=848,879,885,925,927,968,970,974,987,990,1034,1037,1038,1039,1041,1046,1049,1050,1051
+feature:wild-shape-cr-1-4-or-below-no-flying-or-swim-speed	part	issue=848,879,885,925,927,968,970,974,987,990,1034,1038,1039,1041,1049,1050,1051
 feature:wild-shape-cr-1-or-below	wrong	issue=1231
 feature:wizard-ability-score-improvement-1	no-effect
 feature:wizard-ability-score-improvement-2	wrong	issue=1120

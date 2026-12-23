@@ -697,6 +697,33 @@ func (c *content) monsterSenses(m *srd51.Monster) []Sense {
 	return out
 }
 
+// The names of the SRD traits that change a creature's senses in a combat.
+const (
+	devilsSightTrait  = "Devil's Sight"
+	echolocationTrait = "Echolocation"
+	blindSensesTrait  = "Blind Senses"
+)
+
+// combatSenses are the stat block's senses with what its traits change: the Devil's Sight sense, at the
+// darkvision's range, and the blindsight that needs hearing. The stat block as it is shown keeps its printed senses.
+func (c *content) combatSenses(m *srd51.Monster) []Sense {
+	out := c.monsterSenses(m)
+	if hasTrait(m, echolocationTrait, blindSensesTrait) {
+		for i := range out {
+			out[i].NeedsHearing = out[i].Key == "blindsight"
+		}
+	}
+	if m.Darkvision > 0 && hasTrait(m, devilsSightTrait) {
+		out = append(out, Sense{Key: "devils-sight", NamePT: c.namePT("sense:devils-sight"), RangeFt: m.Darkvision, Source: m.Key})
+	}
+	return out
+}
+
+// hasTrait says the stat block has one of the traits with these names.
+func hasTrait(m *srd51.Monster, names ...string) bool {
+	return slices.ContainsFunc(m.SpecialAbilities, func(a srd51.MonsterAbility) bool { return slices.Contains(names, a.Name) })
+}
+
 // MonsterDerived turns a creature's stat block into the Derived that combat
 // reads, and says whether the key is a creature. Abilities and modifiers, saves
 // and skills (the bonuses the stat block lists, the ability modifier for the
@@ -747,7 +774,7 @@ func (c *content) monsterDerived(m *srd51.Monster) Derived {
 		HitPointsMax: m.HitPoints,
 		SpeedWalkFt:  m.Speed.Walk, SpeedFlyFt: m.Speed.Fly, SpeedSwimFt: m.Speed.Swim,
 		SpeedClimbFt: m.Speed.Climb, SpeedBurrowFt: m.Speed.Burrow, Hover: m.Speed.Hover,
-		Senses: c.monsterSenses(m), PassivePerception: m.PassivePerception,
+		Senses: c.combatSenses(m), PassivePerception: m.PassivePerception,
 		SpellSlots: make([]int, MaxSlotLevel), AttacksPerAction: 1,
 		StandardActions: slices.Clone(c.standardActions),
 	}
@@ -855,14 +882,12 @@ func slugOf(name string) string {
 	return strings.Trim(slugRe.ReplaceAllString(strings.ToLower(name), "-"), "-")
 }
 
-// magicWeaponsTrait is the name of the SRD trait that makes a creature's weapon
-// attacks magical.
-const magicWeaponsTrait = "Magic Weapons"
-
-// hasMagicWeapons says the stat block has the trait "Magic Weapons".
-func hasMagicWeapons(m *srd51.Monster) bool {
-	return slices.ContainsFunc(m.SpecialAbilities, func(a srd51.MonsterAbility) bool { return a.Name == magicWeaponsTrait })
-}
+// The names of the SRD traits that make a creature's weapon attacks magical.
+const (
+	magicWeaponsTrait   = "Magic Weapons"
+	angelicWeaponsTrait = "Angelic Weapons"
+	hellishWeaponsTrait = "Hellish Weapons"
+)
 
 // monsterAttack reads an action with an attack bonus as an Attack: the to-hit,
 // the first damage part, the reach or range from the text, and whether it is a
@@ -876,8 +901,8 @@ func (c *content) monsterAttack(m *srd51.Monster, a srd51.MonsterAction, key str
 	if strings.Contains(a.Desc, "Spell Attack") {
 		at.Kind = "spell"
 	}
-	// A spell attack is magic; a weapon attack is only with the trait that says so.
-	at.Magical = at.Kind == "spell" || hasMagicWeapons(m)
+	// A spell attack is magic; a weapon attack is only with a trait that says so.
+	at.Magical = at.Kind == "spell" || hasTrait(m, magicWeaponsTrait, angelicWeaponsTrait, hellishWeaponsTrait)
 	// The ability is the one whose modifier plus the proficiency bonus is the
 	// to-hit; otherwise the usual one for the attack.
 	at.Ability = STR

@@ -42,12 +42,14 @@ type featherFogCase struct {
 
 func TestRN10_WhoSeesAFeatherFallsLineFollowsTheFog(t *testing.T) {
 	for name, tc := range map[string]featherFogCase{
-		"both in Ana's sight":                   {at: inTheRoom, first: inAnasSight, second: [2]int32{8, 8}, names: []int{0, 1}},
-		"one of the two in Ana's sight":         {at: inTheRoom, first: inAnasSight, second: outOfSight, names: []int{0}},
-		"none in Ana's sight":                   {at: inTheRoom, first: alsoOut, second: outOfSight},
-		"an NPC's, none in Ana's sight":         {npc: true, at: inAnasSight, first: belowHim, second: farBelowHim},
-		"an NPC's, one of the two in her sight": {npc: true, at: inAnasSight, first: [2]int32{8, 8}, second: belowHim, names: []int{0}},
-		"an NPC's out of her sight":             {npc: true, at: inTheRoom, first: inAnasSight, second: outOfSight},
+		"both in Ana's sight":                             {at: inTheRoom, first: inAnasSight, second: [2]int32{8, 8}, names: []int{0, 1}},
+		"one of the two in Ana's sight":                   {at: inTheRoom, first: inAnasSight, second: outOfSight, names: []int{0}},
+		"none in Ana's sight":                             {at: inTheRoom, first: alsoOut, second: outOfSight},
+		"an NPC's, none in Ana's sight":                   {npc: true, at: inAnasSight, first: belowHim, second: farBelowHim},
+		"an NPC's, one of the two in her sight":           {npc: true, at: inAnasSight, first: [2]int32{8, 8}, second: belowHim, names: []int{0}},
+		"an NPC's in her sight, on one out of it":         {npc: true, at: inAnasSight, first: outOfSight, second: alsoOut},
+		"an NPC's in her sight, on one in it and one out": {npc: true, at: inAnasSight, first: [2]int32{8, 8}, second: outOfSight, names: []int{0}},
+		"an NPC's out of her sight":                       {npc: true, at: inTheRoom, first: inAnasSight, second: outOfSight},
 	} {
 		t.Run(name, func(t *testing.T) { tc.check(t) })
 	}
@@ -98,12 +100,23 @@ func (tc featherFogCase) checkReaders(t *testing.T, w *world, saved []*playv1.Co
 	}
 }
 
-// A player's character among the saved is every player's to read; the goblin beside her is not.
+// A player's character among the saved is every player's to read; the goblin beside her is not. The caster is asked blinded too,
+// because the spell asks for no sight (RN-31), and who reads which name stays the same.
 func TestRN10_AFeatherFallThatSavedACharacterOnTheFogMapNamesTheOnesEachPlayerSaw(t *testing.T) {
+	for name, conditions := range map[string][]string{"a caster who sees": nil, "a blinded caster": {"condition:blinded"}} {
+		t.Run(name, func(t *testing.T) { checkFeatherOverACharacter(t, conditions) })
+	}
+}
+
+func checkFeatherOverACharacter(t *testing.T, conditions []string) {
+	t.Helper()
 	w := newWorld(t)
 	w.ownEyes()
 	goblin, pens := w.combatant(w.bandit), w.combatant(w.pens)
 	w.setHidden(goblin, false)
+	must(w.master.combat.SetCombatantConditions(t.Context(), rq(&playv1.SetCombatantConditionsRequest{
+		CampaignId: w.campaign, EncounterId: w.encounter.GetId(), CombatantId: w.combatant(w.toren).GetId(), IdempotencyKey: newKey(), Conditions: &playv1.ConditionList{Keys: conditions},
+	})))
 	win := w.fallWithAWizard(false, inAnasSight, placement{pens.GetId(), 5, 8}, placement{goblin.GetId(), farBelowHim[0], farBelowHim[1]})
 	if !w.castFeather(w.caio, win, []*playv1.Combatant{pens, goblin}) {
 		t.Error("Ana is not told the log changed")

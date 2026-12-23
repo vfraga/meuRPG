@@ -371,7 +371,7 @@ var playSubpackages = map[string][]string{
 	"consumable":  {}, // the dice, the healing, the resistance and the payload of the use of a consumable
 	"deathsave":   {}, // the outcomes of a death saving throw and what a d20 does to it
 	"damagesteps": {}, // what a damage lands as after the target's modifiers, the stored steps and their text
-	"effecttext":  {}, // the words of the card of an effect on a character: its title, its whole length and the time left
+	"effecttext":  {}, // the words of an effect: the title, the whole length and the time left of its card, and the note on a hit's part
 	"freeroll":    {}, // the free dice roller's roll: what may be asked, the dice, its words, its event's payload and its proto
 	"infusion":    {}, // the session event kinds of an Artificer's infusions, their payload and the characters a change names
 	"mount":       {}, // the turn options of a mount that carries a rider, over plain values
@@ -387,6 +387,8 @@ var playSubpackages = map[string][]string{
 	"vitalsdiff":  {}, // what a change of a character's vitals asks and ends, and the payload of a correction's event
 	"tvline":      {}, // the sentence of a combat log entry on the table screen
 	"reach":       {}, // how far a spell or an attack reaches, in a combat and out of one, the words that say a target is not in reach and the marking of the Distant Spell range
+	"sight":       {}, // whether a creature sees another now, over its senses, its conditions and the subject's, and the map's answer
+	"statblock":   {}, // the stat block action an attack of an NPC's basic sheet was made from, by its cut name and its numbers
 	"settling":    {}, // what a change made outside a combat's write read before its transaction, against what the transaction found
 }
 

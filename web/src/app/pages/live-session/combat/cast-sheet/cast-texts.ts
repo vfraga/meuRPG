@@ -69,6 +69,7 @@ export class CastTexts {
         kind: this.choices.kind(),
         placedArea: !!this.area.flow,
         details: this.s.details(),
+        action: !!data.resume?.[0]?.actionNamePt,
       });
     }
     if (this.s.typing()) {

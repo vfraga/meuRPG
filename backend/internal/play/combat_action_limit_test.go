@@ -7,6 +7,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/statblock"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 )
 
@@ -243,7 +244,7 @@ func TestActionLimit_ASpendThatDoesNotFitIsRefused(t *testing.T) {
 // cutPlan is a stat block whose two attack actions share the name a basic sheet keeps; each is limited (Recharge 5-6) as
 // the arguments say, and the second differs in its damage unless same.
 func cutPlan(limitFirst, limitSecond, same bool) (*rules.MonsterPlan, link.Attack) {
-	long := strings.Repeat("a", maxPlanAttackName)
+	long := strings.Repeat("a", statblock.MaxAttackName)
 	dmg := func(sides int) []rules.ActionDamage {
 		return []rules.ActionDamage{{Dice: rules.DiceFormula{Count: 2, Sides: sides, Bonus: 3}, TypeKey: "damage-type:fire"}}
 	}
@@ -272,10 +273,10 @@ func cutPlan(limitFirst, limitSecond, same bool) (*rules.MonsterPlan, link.Attac
 func TestPlanByCutNameFindsTheActionOfTheName(t *testing.T) {
 	t.Parallel()
 	plan, _ := cutPlan(false, false, false)
-	if got, _, ok := planByCutName(plan, link.Attack{Name: "Mordida"}); !ok || got.Key != "x#bite" {
+	if got, _, ok := statblock.ByCutName(plan, link.Attack{Name: "Mordida"}); !ok || got.Key != "x#bite" {
 		t.Errorf("a name of one action matched %v, %v, want the bite", got.Key, ok)
 	}
-	if _, _, ok := planByCutName(plan, link.Attack{Name: "Teia"}); ok {
+	if _, _, ok := statblock.ByCutName(plan, link.Attack{Name: "Teia"}); ok {
 		t.Error("an action with no attack matched")
 	}
 }
@@ -286,14 +287,14 @@ func TestPlanByCutNameFindsTheActionOfTheName(t *testing.T) {
 func TestPlanByCutNameTellsTwoActionsApartByTheirNumbers(t *testing.T) {
 	t.Parallel()
 	plan, sheet := cutPlan(false, true, false)
-	got, ambiguous, ok := planByCutName(plan, sheet)
+	got, ambiguous, ok := statblock.ByCutName(plan, sheet)
 	if !ok || ambiguous || got.Key != "x#two" {
 		t.Fatalf("the 2d8+3 attack matched %v, ambiguous %v, ok %v, want x#two", got.Key, ambiguous, ok)
 	}
 	spent := playdb.Combatant{CreatureSpent: []byte(`{"` + limitKeyOf(got) + `":1}`)}
 	wantBlockedBy(t, "the spent action", checkActionLimit(got, spent), recharging)
 	sheet.DiceSides = 6
-	if got, _, ok = planByCutName(plan, sheet); !ok || got.Key != "x#one" {
+	if got, _, ok = statblock.ByCutName(plan, sheet); !ok || got.Key != "x#one" {
 		t.Errorf("the 2d6+3 attack matched %v, %v, want x#one", got.Key, ok)
 	}
 	for _, change := range []func(*link.Attack){
@@ -302,7 +303,7 @@ func TestPlanByCutNameTellsTwoActionsApartByTheirNumbers(t *testing.T) {
 	} {
 		_, sheet := cutPlan(false, true, false)
 		change(&sheet)
-		if got, _, ok := planByCutName(plan, sheet); ok {
+		if got, _, ok := statblock.ByCutName(plan, sheet); ok {
 			t.Errorf("an attack with other numbers matched %v", got.Key)
 		}
 	}
@@ -328,26 +329,6 @@ func TestPlanByCutNameWithTheSameNumbers(t *testing.T) {
 			wantBlockedBy(t, tc.name, err, unavailableAction)
 		} else if err != nil {
 			t.Errorf("%s: refused: %v", tc.name, err)
-		}
-	}
-}
-
-// The range a basic sheet writes: 0 for a melee attack at the normal reach, the reach of a longer one, the
-// range of a thrown or ranged one.
-func TestSheetRangeOfFollowsTheBasicSheet(t *testing.T) {
-	t.Parallel()
-	for _, tc := range []struct {
-		at   rules.ActionAttack
-		want int
-	}{
-		{rules.ActionAttack{Melee: true, ReachFt: 5}, 0},
-		{rules.ActionAttack{Melee: true, ReachFt: 10}, 10},
-		{rules.ActionAttack{Melee: true, ReachFt: 5, RangeFt: 20, LongRangeFt: 60}, 20},
-		{rules.ActionAttack{RangeFt: 80, LongRangeFt: 320}, 80},
-		{rules.ActionAttack{RangeFt: 900}, 600},
-	} {
-		if got := sheetRangeOf(&tc.at); got != tc.want {
-			t.Errorf("%+v: range %d, want %d", tc.at, got, tc.want)
 		}
 	}
 }

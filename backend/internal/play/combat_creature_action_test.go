@@ -11,6 +11,7 @@ import (
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/against"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
+	"github.com/PuraFome/meuRPG/backend/internal/play/statblock"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
@@ -691,14 +692,14 @@ func TestCreatureRider_UndoOfTheDamageTakesTheOfferBack(t *testing.T) {
 func TestCreatureAction_ItsSaveIsNotAgainstMagic(t *testing.T) {
 	t.Parallel()
 	plan := rules.ActionPlan{Key: "monster:x#breath", Save: &rules.ActionSave{Ability: "dex", DC: 12}}
-	if slices.Contains(against.Spell(spellOfPlan(plan)), combat.AgainstMagic) {
+	if slices.Contains(against.Spell(statblock.Spell(plan)), combat.AgainstMagic) {
 		t.Error("a breath's save is against magic")
 	}
 	if !slices.Contains(against.Spell(link.Spell{Key: "spell:fireball"}), combat.AgainstMagic) {
 		t.Error("a spell's save is not against magic")
 	}
 	spell := rules.ActionPlan{Key: "monster:x#bolt", Attack: &rules.ActionAttack{Spell: true}, Save: plan.Save}
-	if spellOfPlan(spell).Nonmagical {
+	if statblock.Spell(spell).Nonmagical {
 		t.Error("a spell attack action is not read as nonmagical")
 	}
 }
@@ -815,5 +816,61 @@ func TestCreatureRider_AResistedDamageShowsAnotherPlayerTheAmountAsRolled(t *tes
 	}
 	if m, o, other := amount(a.master), amount(a.caio), amount(a.ana); m != 5 || o != 5 || other != 10 {
 		t.Errorf("amounts: master %d, Toren's player %d, another player %d; want 5, 5 and 10 (as rolled)", m, o, other)
+	}
+}
+
+// action_name_pt goes with the key of a pending damage: the master reads both, in the answer of the action and in the turn
+// options, and a player's combat and turn options have neither. The log names the action to everyone (RN-20).
+func TestCreatureAction_APendingDamageNamesTheActionWhereItGivesItsKey(t *testing.T) {
+	t.Parallel()
+	a, e, hound := houndFight(t, true)
+	a.h.roller.queue(18, 3)
+	answered := a.mustUseAction(t, a.master, e, hound, fireBreath, []string{"Toren", "Goblin"}).GetResult().GetPendingDamages()
+	if len(answered) != 2 || answered[0].GetActionNamePt() == "" {
+		t.Fatalf("the action's pending damages = %v, want two, named", answered)
+	}
+	name := answered[0].GetActionNamePt()
+	listed := a.mustOptions(t, a.master, a.get(t, a.master), hound).GetPendingDamages()
+	if len(listed) != 2 {
+		t.Fatalf("the master's list = %v, want two", listed)
+	}
+	for _, p := range append(answered, listed...) {
+		if p.GetActionNamePt() != name {
+			t.Errorf("the master reads %q for %q, want %q", p.GetActionNamePt(), p.GetAttackKey(), name)
+		}
+	}
+	for what, read := range map[string]string{
+		"the combat":   asJSON(t, a.get(t, a.caio)),
+		"turn options": asJSON(t, a.mustOptions(t, a.caio, a.get(t, a.caio), "Toren")),
+	} {
+		if strings.Contains(read, "actionNamePt") || strings.Contains(read, name) {
+			t.Errorf("a player reads the action's name in %s: %s", what, read)
+		}
+	}
+	if _, err := a.options(t, a.caio, e, hound); err == nil {
+		t.Error("a player reads the turn options of the monster, want a refusal")
+	}
+}
+
+// A rolled damage of a monster's action on a character carries both what the master reads of it: the action's name and
+// where the damage kills outright. The answer of the roll and the master's list are two roads.
+func TestCreatureAction_ARolledDamageHasTheNameAndWhereItKills(t *testing.T) {
+	t.Parallel()
+	a, e, hound := houndFight(t, true)
+	a.h.roller.queue(3)
+	owed := a.mustUseAction(t, a.master, e, hound, fireBreath, []string{"Toren"}).GetResult().GetPendingDamages()
+	if len(owed) != 1 || owed[0].GetInstantDeath() != nil {
+		t.Fatalf("the action's pending damages = %v, want one, with no mark before the roll", owed)
+	}
+	roads := map[string]*playv1.PendingDamage{"the roll": a.mustDamage(t, a.master, e, owed[0].GetId(), inAppDamage).GetPendingDamage()}
+	listed := a.mustOptions(t, a.master, a.get(t, a.master), hound).GetPendingDamages()
+	if len(listed) != 1 {
+		t.Fatalf("the master's list = %v, want one", listed)
+	}
+	roads["the list"] = listed[0]
+	for road, p := range roads {
+		if p.GetActionNamePt() != owed[0].GetActionNamePt() || p.GetActionNamePt() == "" || p.GetInstantDeath().GetFromAmount() == 0 {
+			t.Errorf("%s: name %q and mark %v, want %q and a mark", road, p.GetActionNamePt(), p.GetInstantDeath(), owed[0].GetActionNamePt())
+		}
 	}
 }

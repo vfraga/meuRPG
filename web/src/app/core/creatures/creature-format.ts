@@ -53,6 +53,23 @@ export function sourceShort(source: CreatureSource): string {
   }
 }
 
+/** The speeds beyond the walk, in the table's order and words: "escala 6 m", "voo 18 m (paira)". `format` writes the number. */
+export function otherSpeedParts(
+  c: Pick<Creature, 'speedFlyFt' | 'speedSwimFt' | 'speedClimbFt' | 'speedBurrowFt'>,
+  format: (feet: number) => string,
+  hover = false,
+): string[] {
+  const others: [number, string, string][] = [
+    [c.speedClimbFt, 'escala', ''],
+    [c.speedSwimFt, 'nada', ''],
+    [c.speedFlyFt, 'voo', hover ? ' (paira)' : ''],
+    [c.speedBurrowFt, 'escava', ''],
+  ];
+  return others.flatMap(([ft, word, note]) =>
+    ft > 0 ? [tight(`${word} ${format(ft)}`) + note] : [],
+  );
+}
+
 /** The speeds as the card and the form list say them: "3 m, voo 15 m", "nada 9 m", "1,5 m, voo 18 m". */
 export function speedsText(
   c: Pick<
@@ -60,22 +77,8 @@ export function speedsText(
     'speedWalkFt' | 'speedFlyFt' | 'speedSwimFt' | 'speedClimbFt' | 'speedBurrowFt'
   >,
 ): string {
-  const parts: string[] = [];
-  if (c.speedWalkFt > 0) {
-    parts.push(metersText(c.speedWalkFt));
-  }
-  const others: [number, string][] = [
-    [c.speedClimbFt, 'escala'],
-    [c.speedSwimFt, 'nada'],
-    [c.speedFlyFt, 'voo'],
-    [c.speedBurrowFt, 'escava'],
-  ];
-  for (const [ft, word] of others) {
-    if (ft > 0) {
-      parts.push(tight(`${word} ${metersText(ft)}`));
-    }
-  }
-  return parts.join(', ') || '0 m';
+  const walk = c.speedWalkFt > 0 ? [metersText(c.speedWalkFt)] : [];
+  return [...walk, ...otherSpeedParts(c, metersText)].join(', ') || '0 m';
 }
 
 /** The challenge rating as the list says it: "ND 1/8". */

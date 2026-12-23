@@ -139,11 +139,11 @@ func TestAThrownWeaponWithALongReachProvokesWhereItLeavesTheReach(t *testing.T) 
 		{"a spear with no rule", spear(0), 5},
 		{"a glaive", glaive, 10},
 	} {
-		if got := meleeReachOf(link.Sheet{Attacks: []link.Attack{tc.attack}}); got != tc.reach {
-			t.Errorf("%s: meleeReachOf = %d, want %d", tc.name, got, tc.reach)
+		if got := reach.Melee([]link.Attack{tc.attack}); got != tc.reach {
+			t.Errorf("%s: reach.Melee = %d, want %d", tc.name, got, tc.reach)
 		}
 	}
-	ft := meleeReachOf(link.Sheet{Attacks: []link.Attack{spear(10)}})
+	ft := reach.Melee([]link.Attack{spear(10)})
 	from, to := grid.Square{Col: 2, Row: 0}, grid.Square{Col: 3, Row: 0} // 10 ft to 15 ft from the spear at 0,0
 	zero := int32(0)
 	cands := []candidate{{who: playdb.Combatant{ID: "r", GridCol: &zero, GridRow: &zero}, reachFt: ft}}
@@ -188,8 +188,8 @@ func TestAGlaiveMakesItsOpportunityAttackAtItsReach(t *testing.T) {
 	if got := reach.AttackMelee(glaive); got != 10 {
 		t.Errorf("reach.AttackMelee(glaive) = %d, want 10", got)
 	}
-	if got := meleeReachOf(link.Sheet{Attacks: []link.Attack{glaive}}); got != 10 {
-		t.Errorf("meleeReachOf = %d, want 10", got)
+	if got := reach.Melee([]link.Attack{glaive}); got != 10 {
+		t.Errorf("reach.Melee = %d, want 10", got)
 	}
 	if got := reach.Attack(glaive, true); got != 10 {
 		t.Errorf("reach.Attack of the opportunity attack = %d, want 10: the target 10 ft away is in reach", got)
@@ -212,7 +212,7 @@ func TestAGlaiveMakesItsOpportunityAttackAtItsReach(t *testing.T) {
 		t.Errorf("the mode at 10 ft = %v, want normal", mode)
 	}
 	zero := int32(0)
-	cands := []candidate{{who: playdb.Combatant{ID: "r", GridCol: &zero, GridRow: &zero}, reachFt: meleeReachOf(link.Sheet{Attacks: []link.Attack{glaive}})}}
+	cands := []candidate{{who: playdb.Combatant{ID: "r", GridCol: &zero, GridRow: &zero}, reachFt: reach.Melee([]link.Attack{glaive})}}
 	if got := provokedBy(cands, grid.Square{Col: 2, Row: 0}, grid.Square{Col: 3, Row: 0}); len(got) != 1 {
 		t.Errorf("a target leaving 10 ft of a glaive provokes %d, want 1", len(got))
 	}

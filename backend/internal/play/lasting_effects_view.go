@@ -525,9 +525,6 @@ func (s *Service) decorateEffects(ctx context.Context, m authz.Membership, d *en
 	return nil
 }
 
-// abilityPT are the abilities in Portuguese, for the tags an effect chosen for one reads.
-var abilityPT = map[string]string{"str": "Força", "dex": "Destreza", "con": "Constituição", "int": "Inteligência", "wis": "Sabedoria", "cha": "Carisma"}
-
 // modifierTagsPT are the tags the modifiers of an effect add to the file's: the ability an
 // Aprimorar Habilidade was cast for.
 func modifierTagsPT(key string, mods []rules.EffectModifier) []string {
@@ -540,7 +537,7 @@ func modifierTagsPT(key string, mods []rules.EffectModifier) []string {
 			continue
 		}
 		for _, a := range m.Abilities {
-			out = append(out, "Vantagem em testes de "+abilityPT[a])
+			out = append(out, "Vantagem em testes de "+effecttext.AbilityPT[a])
 		}
 	}
 	return out

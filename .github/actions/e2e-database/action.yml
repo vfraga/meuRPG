@@ -1,12 +1,13 @@
-# The browser tests' migrated database, as a CockroachDB BACKUP in a folder (docs/ci.md, "The browser tests' database").
+# The migrated database main keeps, as a CockroachDB BACKUP in a folder (docs/ci.md, "The database main keeps"): the
+# browser tests restore it, and the Go tests' groups read main's copy (.github/actions/go-test-template).
 # It takes one of three roads, and says which and why in the log:
 #   fits     main's copy, from the Actions cache, holds these migrations: no Go, no compile, no server;
 #   older    main's copy holds the first of them: restore it, run the others, back it up;
 #   scratch  no copy to use: migrate an empty database, back it up.
-# A copy that does not restore sends the job down the third road, with a warning. New migrations that fail on the older
+# A restore that answers with an error sends the job down the third road, with a warning. New migrations that fail on the older
 # copy but pass on an empty database fail the job: production runs them on top of what it has.
 # The cache is saved only when the caller says so (input `save`). Needs a checkout and Docker.
-name: The browser tests' database
+name: The database main keeps
 description: A backup of the migrated database, from main's copy when it fits, made otherwise.
 inputs:
   save:
@@ -25,34 +26,11 @@ outputs:
 runs:
   using: composite
   steps:
-    - name: Key of the database copy
-      id: id
-      shell: bash
-      env:
-        PREFIX: ${{ inputs.cache-prefix }}
-        RUN: ${{ github.run_id }}-${{ github.run_attempt }}
-      run: |
-        set -euo pipefail
-        ids=$(.github/scripts/e2e-db-copy.sh id)
-        tool=$(sed -n 's/^tool=//p' <<<"$ids")
-        migrations=$(sed -n 's/^migrations=//p' <<<"$ids")
-        # A key of its own per run: a cache entry is never overwritten, so a bad one is replaced by a newer one.
-        {
-          echo "key=$PREFIX-$tool-$migrations-$RUN"
-          echo "same=$PREFIX-$tool-$migrations-"
-          echo "any=$PREFIX-$tool-"
-        } >> "$GITHUB_OUTPUT"
-
-    # The newest copy of these migrations, else the newest of any. A run reads the caches of its own ref and of main.
     - name: Look for a copy of the database
-      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      continue-on-error: true
+      id: find
+      uses: ./.github/actions/find-database-copy
       with:
-        path: ${{ runner.temp }}/database-copy
-        key: ${{ steps.id.outputs.key }}
-        restore-keys: |
-          ${{ steps.id.outputs.same }}
-          ${{ steps.id.outputs.any }}
+        cache-prefix: ${{ inputs.cache-prefix }}
 
     - name: Does the copy fit
       id: check
@@ -63,7 +41,7 @@ runs:
         set -euo pipefail
         verdict=$(.github/scripts/e2e-db-copy.sh check "$COPY")
         echo "$verdict" >> "$GITHUB_OUTPUT"
-        echo "::notice::browser tests' database: $(sed -n 's/^road=//p' <<<"$verdict") ($(sed -n 's/^reason=//p' <<<"$verdict"))"
+        echo "::notice::database copy: $(sed -n 's/^road=//p' <<<"$verdict") ($(sed -n 's/^reason=//p' <<<"$verdict"))"
 
     - name: Set up Go
       if: ${{ steps.check.outputs.road != 'fits' }}
@@ -96,7 +74,7 @@ runs:
         docker compose up --detach --wait cockroach
         if [ "$ROAD" = older ]; then
           if ! sql -e "DROP DATABASE IF EXISTS meurpg CASCADE" -e "RESTORE DATABASE meurpg FROM LATEST IN 'nodelocal://1/e2e'"; then
-            echo "::warning::browser tests' database: scratch (the copy does not restore)"
+            echo "::warning::database copy: scratch (the copy does not restore)"
             ROAD=scratch
             empty
           elif ! "$RUNNER_TEMP/migrate" up; then
@@ -119,7 +97,7 @@ runs:
         if sql -e "RESTORE DATABASE meurpg FROM LATEST IN 'nodelocal://1/e2e' WITH new_db_name = 'meurpg_check'"; then
           echo "verified=true" >> "$GITHUB_OUTPUT"
         else
-          echo "::warning::browser tests' database: the new backup does not restore, so it is not kept"
+          echo "::warning::database copy: the new backup does not restore, so it is not kept"
         fi
         echo "road=$ROAD" >> "$GITHUB_OUTPUT"
 
@@ -129,4 +107,4 @@ runs:
       continue-on-error: true
       with:
         path: ${{ runner.temp }}/database-copy
-        key: ${{ steps.id.outputs.key }}
+        key: ${{ steps.find.outputs.key }}

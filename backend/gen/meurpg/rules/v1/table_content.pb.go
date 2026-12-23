@@ -3899,10 +3899,15 @@ type TableCreature struct {
 	// 0 adds nothing. A flat damage stops at 0; dice that end in "+MOD" are left as they are.
 	// The text of the action is the base's and does not show it.
 	DamageBonus int32 `protobuf:"varint,5,opt,name=damage_bonus,json=damageBonus,proto3" json:"damage_bonus,omitempty"`
-	// Traits added after the base's special abilities, as text only: at most 10. A trait
-	// may not be named as one of the base's traits or actions (compared by the letters a to z and digits of the name,
-	// ignoring case), and may not be named "Magic Weapons",
-	// "Spellcasting" or "Innate Spellcasting" (ignoring case): the engine reads those names.
+	// Traits added after the base's special abilities, at most 10: a name and a text. The app does not read the text.
+	// A trait with one of these names takes effect as the SRD's does:
+	//   - written exactly so: "Angelic Weapons" and "Hellish Weapons" (magical weapon attacks), "Devil's Sight" (for
+	//     a base with darkvision), "Echolocation" and "Blind Senses" (for a base with blindsight);
+	//   - compared word by word (the letters a to z and digits), ignoring case and what is between the words: "Pack Tactics", "Magic Resistance",
+	//     "Sunlight Sensitivity", "Sunlight Weakness" and "Evasion".
+	// A trait with any other name is text only, "Legendary Resistance" included (an added one has no uses). A trait
+	// may not be named as one of the base's traits or actions (compared word by word, the same way), and may not be
+	// named "Magic Weapons", "Spellcasting" or "Innate Spellcasting" (ignoring case).
 	Traits []*TableCreatureTrait `protobuf:"bytes,6,rep,name=traits,proto3" json:"traits,omitempty"`
 	// The numbers below are formulas, evaluated against the sheet of the character that is given the creature.
 	// A formula may read level(), classLevel("<class>"), prof(), mod("<ability>"), score("<ability>"),
@@ -4271,7 +4276,8 @@ func (x *TableCreatureAttack) GetToHit() string {
 	return ""
 }
 
-// TableCreatureTrait is a trait of a table creature: a name and a text, no effects.
+// TableCreatureTrait is a trait of a table creature: a name and a text. The app does not read the text;
+// the names that take effect are listed at the `traits` of TableCreature.
 type TableCreatureTrait struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// 1 to 80 characters, on one line.

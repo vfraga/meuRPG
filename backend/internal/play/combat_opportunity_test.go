@@ -11,6 +11,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
 
@@ -893,11 +894,11 @@ func TestRN21_AReactorsReachIsItsLongestMeleeReach(t *testing.T) {
 		{Key: "javelin", Melee: true, RangeFt: 30, LongRangeFt: 120},
 		{Key: "bow", RangeFt: 80, LongRangeFt: 320},
 	}}
-	if got := meleeReachOf(sheet); got != 10 {
-		t.Errorf("meleeReachOf() = %d, want 10", got)
+	if got := reach.Melee(sheet.Attacks); got != 10 {
+		t.Errorf("reach.Melee() = %d, want 10", got)
 	}
-	if got := meleeReachOf(link.Sheet{Attacks: []link.Attack{{Key: "bow", RangeFt: 80, LongRangeFt: 320}}}); got != 0 {
-		t.Errorf("meleeReachOf() of a bow alone = %d, want 0: it cannot make an opportunity attack", got)
+	if got := reach.Melee([]link.Attack{{Key: "bow", RangeFt: 80, LongRangeFt: 320}}); got != 0 {
+		t.Errorf("reach.Melee() of a bow alone = %d, want 0: it cannot make an opportunity attack", got)
 	}
 	// A snake with 10 ft of reach is left at (2, 0): (2, 0) is 10 ft from it.
 	reactor := playdb.Combatant{GridCol: new(int32(0)), GridRow: new(int32(0))}

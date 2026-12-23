@@ -8,6 +8,7 @@ import (
 
 	"github.com/PuraFome/meuRPG/backend/internal/platform/dice"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/statblock"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 )
 
@@ -85,7 +86,7 @@ func (s *Service) rollRecharge(ctx context.Context, c *combatTx, creatureID stri
 	}
 	body, err := json.Marshal(actionEvent{
 		Round: round, Secret: true, Fogged: true, Actor: creatureID, Key: a.Key,
-		RechargeFace: clamp32(roll.Total, 1, rechargeDie), Recharged: recharged, RechargeName: nameOfPlan(a),
+		RechargeFace: clamp32(roll.Total, 1, rechargeDie), Recharged: recharged, RechargeName: statblock.Name(a),
 	})
 	if err != nil {
 		return fmt.Errorf("encode the Recharge event: %w", err)

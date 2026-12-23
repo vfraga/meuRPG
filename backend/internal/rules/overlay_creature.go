@@ -86,7 +86,8 @@ type TableCreature struct {
 	Attacks                                                                     []TableCreatureAttack
 }
 
-// TableCreatureTrait is a trait added to a table creature: a name and a text, no effects.
+// TableCreatureTrait is a trait added to a table creature: a name and a text. The app does not read the text;
+// the names that take effect are listed at readTraitNames.
 type TableCreatureTrait struct {
 	NamePT string
 	TextPT string
@@ -139,8 +140,10 @@ func (b *overlayBuilder) addCreature(o *TableCreature, path string) error {
 	return nil
 }
 
-// readTraitNames are the names of the traits the engine reads by name (creatures.go, creaturecaster.go,
-// creaturecasting.go): a table trait with one would not be text only, so the names are refused.
+// readTraitNames are the names a table trait is refused, ignoring case. A table trait takes effect as the SRD's when
+// it is named, exactly so, Angelic Weapons, Hellish Weapons, Devil's Sight, Echolocation or Blind Senses (creatures.go),
+// or when its name has, in any case, the words of Pack Tactics, Magic Resistance, Sunlight Sensitivity,
+// Sunlight Weakness or Evasion (characters/combattraits.go). Any other table trait is text only.
 var readTraitNames = []string{magicWeaponsTrait, "Spellcasting", "Innate Spellcasting"}
 
 // usedCreatureNames are the slugs of the base's special abilities and actions: a trait or an attack of

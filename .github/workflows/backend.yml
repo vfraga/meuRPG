@@ -22,6 +22,10 @@ on:
       - ".github/scripts/start-cockroach.sh"
       - ".github/scripts/start-postgres.sh"
       - ".github/scripts/database-image.sh"
+      - ".github/scripts/go-db-template.sh"
+      - ".github/scripts/e2e-db-copy.sh"
+      - ".github/actions/go-test-template/**"
+      - ".github/actions/find-database-copy/**"
       - ".github/actions/load-database-image/**"
       - ".github/actions/test-database/**"
       - ".github/actions/go-modules/**"
@@ -99,14 +103,14 @@ jobs:
         if: env.DIFF == 'true'
         uses: ./.github/actions/select
         with:
-          pattern: '^(backend/|proto/|web/|Makefile$|\.github/workflows/backend\.yml$|\.github/scripts/(go-(db-shard|coverage|complexity)|nolint-cap|play-cap|cockroach-only|start-(cockroach|postgres)|database-image)\.sh$|\.github/actions/(test-database|load-database-image|go-modules)/|\.github/((nolint|play)-cap|go-test-complexity)$|\.node-version$)'
+          pattern: '^(backend/|proto/|web/|Makefile$|\.github/workflows/backend\.yml$|\.github/scripts/(go-(db-shard|coverage|complexity)|nolint-cap|play-cap|cockroach-only|start-(cockroach|postgres)|database-image|go-db-template|e2e-db-copy)\.sh$|\.github/actions/(test-database|load-database-image|go-modules|go-test-template|find-database-copy)/|\.github/((nolint|play)-cap|go-test-complexity)$|\.node-version$)'
 
       - name: Do the Go jobs run
         id: go
         if: env.DIFF == 'true'
         uses: ./.github/actions/select
         with:
-          pattern: '^(backend/|proto/|Makefile$|\.github/workflows/backend\.yml$|\.github/scripts/(go-(db-shard|coverage|complexity)|nolint-cap|play-cap|cockroach-only|start-(cockroach|postgres)|database-image)\.sh$|\.github/actions/(test-database|load-database-image|go-modules)/|\.github/((nolint|play)-cap|go-test-complexity)$)'
+          pattern: '^(backend/|proto/|Makefile$|\.github/workflows/backend\.yml$|\.github/scripts/(go-(db-shard|coverage|complexity)|nolint-cap|play-cap|cockroach-only|start-(cockroach|postgres)|database-image|go-db-template|e2e-db-copy)\.sh$|\.github/actions/(test-database|load-database-image|go-modules|go-test-template|find-database-copy)/|\.github/((nolint|play)-cap|go-test-complexity)$)'
 
   # The one job that saves the Go module cache (docs/ci.md, "The Go module cache"). The other jobs only restore it
   # (.github/actions/go-modules). It runs on main only, whenever a Go job runs (`run` holds whenever `go` does): a pull
@@ -371,7 +375,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [play-1, play-2, play-3, play-4, play-5, play-6, play-7, play-8, play-9, play-10, play-11, play-12, play-13, play-14, rules-3, leak-1, leak-2, leak-3, leak-4, leak-5, leak-6, leak-7, leak-8, rest]
+        group: [play-1, play-2, play-3, play-4, play-5, play-6, play-7, play-8, play-9, play-10, play-11, play-12, play-13, play-14, rules-3, leak-1, leak-2, leak-3, leak-4, leak-5, leak-6, leak-7, leak-8, rules-1, maps, rest]
     defaults:
       run:
         working-directory: backend
@@ -398,6 +402,13 @@ jobs:
         uses: ./.github/actions/test-database
         with:
           image: ${{ steps.image.outputs.image }}
+
+      # Main's copy of the migrated database, restored as the template the tests look for, so they migrate nothing
+      # (docs/ci.md, "The database main keeps"). `rest` builds its template from the migrations in every run, so each
+      # round has tests on a database made from nothing.
+      - name: Take the template database from main's copy
+        if: ${{ steps.db.outputs.database == 'cockroach' && matrix.group != 'rest' }}
+        uses: ./.github/actions/go-test-template
 
       - name: go test -race (this group, with the database)
         # With MEURPG_TEST_DATABASE_URL set, the integration tests
@@ -435,6 +446,11 @@ jobs:
             -coverprofile="cover-$GROUP.out" \
             "${run_args[@]}" "${packages[@]}"
 
+      - name: Say how long the template database took
+        if: ${{ !cancelled() && steps.db.outputs.database == 'cockroach' }}
+        continue-on-error: true
+        run: ../.github/scripts/go-db-template.sh report cockroach
+
       - name: Say how the test database ended
         # A test that cannot reach the database fails with a connection error and no cause. After a failed step this
         # prints the container's state, the end of its log, the runner's memory and disk and the kernel's memory
@@ -455,9 +471,9 @@ jobs:
           if-no-files-found: ignore
           retention-days: 3
 
-  # The shortest groups, a second wave that starts when the lint job ends, whatever its result. GitHub runs a limited
+  # Short groups, a second wave that starts when the lint job ends, whatever its result. GitHub runs a limited
   # number of jobs at once and picks among the waiting ones in no order, so the only way to give the long groups and the
-  # browser tests the first places is to ask for the short ones later (docs/ci.md, "Two waves of groups").
+  # browser tests the first places is to ask for some short ones later (docs/ci.md, "Two waves of groups").
   # go-db-shard.sh --check reads both lists.
   go-db-shard-late:
     name: go-db ${{ matrix.group }} (tests against CockroachDB)
@@ -468,7 +484,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [dungeon, migrations-1, characters, migrations-2, maps, rules-2, migrations-3, rules-1]
+        group: [dungeon, migrations-1, characters, migrations-2, rules-2, migrations-3]
     defaults:
       run:
         working-directory: backend

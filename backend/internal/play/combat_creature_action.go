@@ -14,6 +14,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/statblock"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
@@ -22,7 +23,7 @@ import (
 // weapon or another action that asks a saving throw, or one that rolls nothing. The engine rolls what the
 // action rolls: each target's save against the action's DC, the damage it governs as pending damage (half
 // for a target that saves, when the action says so) and the condition a failed save gives. It is the
-// spell machinery with a spell made from the action (spellOfPlan), written as the event of a cast (the
+// spell machinery with a spell made from the action (statblock.Spell), written as the event of a cast (the
 // key is the action's) so that the log, the undo and the fog read it as they read one; creatureActionEvent
 // says the rest. The flow is castFlow's, shorter: there is no slot, no Metamagic, no concentration and no
 // reaction window.
@@ -183,7 +184,7 @@ func (f *creatureFlow) pickAction(ctx context.Context) error {
 	if err := checkActionLimit(plan, f.actor); err != nil {
 		return err
 	}
-	f.plan, f.sp = plan, spellOfPlan(plan)
+	f.plan, f.sp = plan, statblock.Spell(plan)
 	if f.reminder() && len(f.call.targets) > 0 {
 		return connect.NewError(connect.CodeInvalidArgument, errors.New("an action with no roll takes no targets"))
 	}
@@ -277,7 +278,7 @@ func (f *creatureFlow) spend(ctx context.Context) error {
 		ActionBefore: a.ActionUsed, BonusBefore: a.BonusActionUsed, ReactionBefore: a.ReactionUsed, DashedBefore: a.Dashed,
 		SpellCastBefore: a.SpellCast, BonusSpellBefore: a.BonusSpellCast,
 		CreatureAct: &creatureActionEvent{
-			Name: nameOfPlan(f.plan), Reminder: f.reminder(), Text: f.plan.Text,
+			Name: statblock.Name(f.plan), Reminder: f.reminder(), Text: f.plan.Text,
 		},
 	}
 	if sv := f.plan.Save; sv != nil {

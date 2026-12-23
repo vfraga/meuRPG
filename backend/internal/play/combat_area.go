@@ -13,6 +13,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/statblock"
 	"github.com/PuraFome/meuRPG/backend/internal/play/wall"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
@@ -528,7 +529,7 @@ func (s *Service) areaProto(ctx context.Context, res combatResult, ev actionEven
 }
 
 // areaSpellOf is the spell whose area a cast event placed: the caster's spell, or the spell made from the
-// action of a stat block that a creature used (spellOfPlan).
+// action of a stat block that a creature used (statblock.Spell).
 func (s *Service) areaSpellOf(ctx context.Context, campaignID string, caster playdb.Combatant, ev actionEvent) (link.Spell, error) {
 	if ev.CreatureAct == nil {
 		return s.roster.CombatSpell(ctx, nil, campaignID, caster.CharacterID, ev.Key, slotLevelOf(ev), "")
@@ -541,7 +542,7 @@ func (s *Service) areaSpellOf(ctx context.Context, campaignID string, caster pla
 	if !ok {
 		return link.Spell{}, errCombatantNotFound()
 	}
-	return spellOfPlan(plan), nil
+	return statblock.Spell(plan), nil
 }
 
 // slotLevelOf is the level a cast was made at, for reading the spell again: the slot's, else the cast level

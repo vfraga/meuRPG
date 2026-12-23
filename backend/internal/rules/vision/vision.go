@@ -223,7 +223,7 @@ func (l *Lit) shine(src Source) {
 		for col := max(src.At.Col-radius, 0); col <= min(src.At.Col+radius, l.g.Columns-1); col++ {
 			sq := grid.Square{Col: col, Row: row}
 			level := grid.Dim
-			switch d2 := dist2Ft(src.At, sq); {
+			switch d2 := DistSqFt(src.At, sq); {
 			case d2 > outer*outer:
 				continue
 			case src.BrightFt > 0 && d2 <= src.BrightFt*src.BrightFt:
@@ -238,9 +238,9 @@ func (l *Lit) shine(src Source) {
 	}
 }
 
-// dist2Ft is the squared distance between two squares' centers in square feet,
+// DistSqFt is the squared distance between two squares' centers in square feet,
 // so that comparing it with a radius in feet is a comparison of integers.
-func dist2Ft(a, b grid.Square) int {
+func DistSqFt(a, b grid.Square) int {
 	dc, dr := (a.Col-b.Col)*grid.FeetPerSquare, (a.Row-b.Row)*grid.FeetPerSquare
 	return dc*dc + dr*dr
 }
@@ -315,7 +315,7 @@ func (l *Lit) squareState(v Viewer, sq grid.Square) State {
 	}
 	s := v.Senses
 	n := sq.Row*l.g.Columns + sq.Col
-	d2 := dist2Ft(v.At, sq)
+	d2 := DistSqFt(v.At, sq)
 	blindsight := s.BlindsightFt > 0 && d2 <= s.BlindsightFt*s.BlindsightFt
 	if !blindsight && l.clouded(v.At, sq) {
 		return Unseen // heavily obscured: what is in a cloud, behind it, or seen from inside it

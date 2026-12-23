@@ -59,6 +59,7 @@ const cases = [
     'scratch',
     /another tool/,
   ]),
+  ['another Go code of the migrations', ({ root }) => write(root, 'backend/migrations/migrations.go', 'package migrations // other\n'), 'scratch', /another tool/],
   ['another database name', ({ copy }) => edit(copy, /^database meurpg$/m, 'database other'), 'scratch', /another database/],
   ['a damaged file', ({ copy }) => write(copy, 'backup/e2e/2026/data', 'row'), 'scratch', /damaged/],
   ['a missing file', ({ copy }) => fs.rmSync(path.join(copy, 'backup/e2e/LATEST')), 'scratch', /damaged/],
@@ -81,6 +82,14 @@ for (const [name, change, road, reason] of cases) {
     assert.match(got.reason, reason);
   });
 }
+
+test('a copy made by another copy script does not fit', (t) => {
+  const made = fixture(t);
+  const other = path.join(made.root, 'e2e-db-copy.sh');
+  fs.writeFileSync(other, `${fs.readFileSync(script, 'utf8')}# other\n`);
+  const out = execFileSync('bash', [other, 'check', made.copy], { env: { ...process.env, E2E_DB_COPY_ROOT: made.root }, encoding: 'utf8' });
+  assert.match(out, /road=scratch\nreason=the copy was made with another tool/);
+});
 
 test('the id changes with the tool and with the migrations, each on its own', (t) => {
   const { root } = fixture(t);

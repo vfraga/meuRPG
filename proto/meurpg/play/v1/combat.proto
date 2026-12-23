@@ -384,8 +384,9 @@ service CombatService {
   // blocks it too, unless the two are two sizes apart (a halfling also passes a larger one); nobody ends in another
   // creature's square (only Tiny with Tiny). A creature in the air
   // (Combatant.airborne) moves as a flier: the ground's difficult terrain costs it nothing, a Web's does. One that walks and
-  // flies says the way of each move (`mode`). A creature that is no flier and has no
-  // swimming or climbing speed pays 1 extra foot per foot over water or a climbed surface.
+  // flies says the way of each move (`mode`). For any other, each foot over water or a climbable surface costs 1 extra
+  // foot unless it has the swim or the climb speed, which the move then spends
+  // (Combatant.speed_dft). The burrow speed is not spent.
   // The master moves anyone anywhere for free, except an NPC he drags on its own turn:
   // that is a plain walk like a player's (it pays its way, spends the NPC's movement and stops for
   // walls, creatures and squares marked "Não dá para passar"), and one past the movement left is
@@ -525,8 +526,10 @@ service CombatService {
   // left the reach of another, the reactor, which the master chooses. In THEATRE
   // mode the server never finds out by itself that anyone left a reach; in GRID
   // mode it finds the ones a move makes, and the master adds the ones it cannot
-  // see (a push, a forced move, a ruling). The offer looks at no square and no
-  // reach: the master decides. The fog still decides who reads it: the reactor's
+  // see (a push, a forced move, a ruling). The offer looks at no reach, light,
+  // wall or fog: the master says who left whose reach. The reactor must still sense
+  // the mover with its own senses, their ranges counting on a map.
+  // The fog still decides who reads it: the reactor's
   // player must see the mover, or reads nothing and the master withdraws or
   // skips the offer (RN-10). It makes the same offer a move makes in GRID
   // mode (OpportunityOffer, with no square):
@@ -549,10 +552,12 @@ service CombatService {
   //   - `failed_precondition`: the combat is ended (ENCOUNTER_ENDED) or not ACTIVE
   //     (NOT_ACTIVE); the mover is not on turn (NOT_YOUR_TURN); the reactor used
   //     its reaction (REACTION_USED); the reactor cannot make the attack now
-  //     (surprised, down, incapacitated), or is on the mover's side, or has no
-  //     melee attack, or the mover is defeated, hidden or took the Disengage
-  //     action, or the same offer already waits (NO_OPPORTUNITY), also when a
-  //     move made it.
+  //     (defeated, surprised, down, incapacitated, its reactions taken by an effect), or is on the mover's side, or has
+  //     no melee attack, or does not sense the mover (an invisible mover, or a
+  //     blinded reactor, say, with no sense that reaches it), or the mover is
+  //     defeated, hidden or took the Disengage action, or the same offer already
+  //     waits (NO_OPPORTUNITY), also when a move made it; the reactor is a creature
+  //     that may not attack (CREATURE_CANNOT_ATTACK).
   rpc OfferOpportunity(OfferOpportunityRequest) returns (OfferOpportunityResponse);
 
   // WithdrawOpportunity is the master's "Retirar a oferta": he takes back an
@@ -2099,9 +2104,10 @@ enum EncounterBlockedReason {
   // StartEncounter: a THEATRE combat takes no map point (it needs no map).
   ENCOUNTER_BLOCKED_REASON_THEATRE_HAS_NO_MAP = 63;
   // OfferOpportunity: the opportunity attack cannot be offered now: the reactor
-  // cannot make it (defeated, down, surprised, incapacitated, blinded, no melee attack) or is
-  // on the mover's side, the mover is defeated, hidden or took the Disengage
-  // action, or the same offer already waits. (The reactor's reaction being used is
+  // cannot make it (defeated, down, surprised, incapacitated, no melee attack, its reactions taken by an effect), does not
+  // sense the mover (an invisible mover, or a blinded reactor, say, with no sense that
+  // reaches it) or is on the mover's side, the mover is defeated, hidden or took the
+  // Disengage action, or the same offer already waits. (The reactor's reaction being used is
   // REACTION_USED.)
   ENCOUNTER_BLOCKED_REASON_NO_OPPORTUNITY = 64;
   // TakeAction: a feature that can be used once per turn (Action Surge) was
@@ -2996,6 +3002,17 @@ message ReactionPrompt {
   string spell_name_pt = 8;
 }
 
+// Each speed of a combatant as it is now, in tenths of a foot, 0 where it has no speed
+// of that kind (RN-21). A condition or effect that takes the speed away leaves all 0.
+message CombatantSpeeds {
+  int32 walk_dft = 1;
+  int32 fly_dft = 2;
+  int32 swim_dft = 3;
+  int32 climb_dft = 4;
+  // Only shown: the grid does not spend a burrow speed.
+  int32 burrow_dft = 5;
+}
+
 // Combatant is one who fights, as the caller may see it. Fields marked "only
 // the master" are left out for a player (zero or unset), and a hidden
 // combatant is not sent to a player at all.
@@ -3300,7 +3317,9 @@ message Combatant {
   bool object_interaction_used = 113;
 
   // The other speeds in feet, 0 for none (a table's speed.swim, speed.climb and speed.burrow modifiers, a creature's
-  // stat block, a Wild Shape form). The grid does not spend them yet. Same audience as `speed_fly_ft`.
+  // stat block, a Wild Shape form). The grid spends the swim speed in water and the climb speed on a climbable
+  // surface (`speed_dft`), unless the combatant flies; it does not spend the burrow speed. Same audience as
+  // `speed_fly_ft`.
   int32 speed_swim_ft = 114;
   int32 speed_climb_ft = 115;
   int32 speed_burrow_ft = 116;
@@ -3343,6 +3362,11 @@ message Combatant {
   // It crawls: it is Prone and on the ground, so each foot costs one more. The screens read it to say so, with no rule
   // of their own. Same audience as `airborne`.
   bool crawling = 128;
+
+  // The speeds the creature has now, what a Dash, the effects and the conditions leave of
+  // each of its speeds (the sheet's `speed_ft` and `speed_*_ft` above are not changed by
+  // them), for the master's NPC card. Same audience as `speed_dft`.
+  CombatantSpeeds speeds_now = 129;
 }
 
 // The Cutting Words settings of one bard, as the combat reads them (Combatant.cutting_words).
@@ -4446,6 +4470,11 @@ message PendingDamage {
   // The damage an effect dealt to who started the turn under it (the web that burns): the
   // effect's Portuguese name ("Teia em chamas"). It has no attacker.
   string effect_source_name_pt = 100;
+  // The Portuguese name of the stat block action `attack_key` names ("Mordida"), or its
+  // English name when it has none. Filled in only when the viewer's `attack_key` holds a
+  // "#" (a stat block action), so it is empty where the key is kept back from the viewer. The
+  // rule is this field's alone: the combat log gives a player the action's name (RN-20).
+  string action_name_pt = 101;
   // Where this damage kills the target outright (SRD 5.1: the damage left after
   // reaching 0 hit points, or all of it at 0, equals or passes the hit point
   // maximum). Set while the status is ROLLED and the target is a player's
@@ -7810,7 +7839,8 @@ message FallingCreature {
 }
 
 message FeatherFallPrompt {
-  // Only the creatures that fall and the reactor sees.
+  // The creatures that fall that the reactor's player reads, the reactor included; the master reads all. The
+  // reactor's senses are not asked, and the list is not cut at 60 ft: AnswerReaction refuses one beyond it.
   repeated FallingCreature falling = 1;
   int32 max_targets = 2;
   int32 fall_ft = 3;

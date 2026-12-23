@@ -233,6 +233,7 @@ type combatTx struct {
 	// transaction opened (nil without the fog of war): it filters what the change
 	// tells its caller and stamps who could see the event (combat_fog.go).
 	sight *fogSight
+	eyes  *eyes // read once by eyesOf
 	// mapSight is what the players see of the session's map, read before a player's cast outside a combat opened its transaction
 	// (nil for the master and for a map without the fog).
 	mapSight maplink.CombatSight

@@ -112,6 +112,15 @@ func (b Body) speedAtDFt(ft int32) int {
 	return speed
 }
 
+// At is a speed in feet as the creature has it now, in tenths of a foot, 0 for a kind it does not have (0 ft): the one the counters
+// are taken from.
+func (b Body) At(ft int32) int {
+	if ft <= 0 {
+		return 0
+	}
+	return b.speedAtDFt(ft)
+}
+
 // Speeds is the speed on each surface and what was spent this turn.
 func (b Body) Speeds() grid.Speeds {
 	floor := b.speedAtDFt(b.floorFt())

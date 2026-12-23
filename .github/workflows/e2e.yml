@@ -27,6 +27,7 @@ on:
       - ".github/scripts/install-browser.sh"
       - ".github/actions/build-e2e-images/**"
       - ".github/actions/e2e-database/**"
+      - ".github/actions/find-database-copy/**"
       - ".github/actions/start-e2e-stack/**"
       - ".github/actions/go-modules/**"
       - ".node-version"
@@ -53,7 +54,7 @@ env:
   # How many runners the plain tests and the @a11y tests are split across: the `plan` job's matrix and the lint job's
   # check of the lists both read them.
   PLAIN_SHARDS: 3
-  A11Y_SHARDS: 6
+  A11Y_SHARDS: 8
   # The plain shard that migrates from an empty database (the others restore the backup).
   FRESH_SHARD: 1
 
@@ -95,7 +96,7 @@ jobs:
         if: env.DIFF == 'true'
         uses: ./.github/actions/select
         with:
-          pattern: '^(backend/|proto/|web/|e2e/|deploy/local/|\.dockerignore$|Makefile$|\.github/workflows/e2e\.yml$|\.github/scripts/(e2e-no-retries\.sh|e2e-db-copy\.sh|install-browser\.sh|[^/]+\.mjs)$|\.github/actions/(build-e2e-images|e2e-database|start-e2e-stack|go-modules)/|\.node-version$)'
+          pattern: '^(backend/|proto/|web/|e2e/|deploy/local/|\.dockerignore$|Makefile$|\.github/workflows/e2e\.yml$|\.github/scripts/(e2e-no-retries\.sh|e2e-db-copy\.sh|install-browser\.sh|[^/]+\.mjs)$|\.github/actions/(build-e2e-images|e2e-database|find-database-copy|start-e2e-stack|go-modules)/|\.node-version$)'
           ignore-md: "true"
 
       - name: Are the accessibility shards selected
@@ -205,7 +206,7 @@ jobs:
           cache-write: "true"
 
   # Gives the shards the migrated database as a backup (artifact e2e-database), so they RESTORE it instead of each running
-  # every migration (docs/ci.md, "The browser tests' database"). The action takes it from the copy main keeps in the
+  # every migration (docs/ci.md, "The database main keeps"). The action takes it from the copy main keeps in the
   # Actions cache when the copy holds this checkout's migrations, adds the new migrations to an older copy, and makes it
   # from an empty database otherwise. Only main's push and schedule save the copy.
   # One shard (the `fresh` one, plain 1/3) migrates from an empty database and does not need this job, so a broken
@@ -242,7 +243,7 @@ jobs:
           if-no-files-found: error
 
   e2e:
-    # The suite is split across nine runners, each with its own stack: six for the @a11y tests, the axe scans
+    # The suite is split across eleven runners, each with its own stack: eight for the @a11y tests, the axe scans
     # being the long ones, and three for the rest. Each runner gets a list of tests balanced by measured time
     # (docs/ci.md, "End to end").
     name: playwright ${{ matrix.part }} (local stack with devidp)

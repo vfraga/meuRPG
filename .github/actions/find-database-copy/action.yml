@@ -1,0 +1,45 @@
+# Looks for main's copy of the migrated database in the Actions cache and puts it in $RUNNER_TEMP/database-copy
+# (docs/ci.md, "The database main keeps"). The one place of the cache's key and path, for the job that makes the copy
+# (.github/actions/e2e-database) and for those that only read it (.github/actions/go-test-template). It never saves.
+# A missing entry or a cache service that is down leaves the folder empty. Needs a checkout.
+name: Find main's copy of the database
+description: Restores main's copy of the migrated database from the Actions cache, when there is one.
+inputs:
+  cache-prefix:
+    description: The start of the cache's keys. A run that must not touch the copy the gate reads passes its own.
+    default: "e2e-db"
+outputs:
+  key:
+    description: The key under which this run would save a copy it made.
+    value: ${{ steps.id.outputs.key }}
+runs:
+  using: composite
+  steps:
+    - name: Key of the database copy
+      id: id
+      shell: bash
+      env:
+        PREFIX: ${{ inputs.cache-prefix }}
+        RUN: ${{ github.run_id }}-${{ github.run_attempt }}
+      run: |
+        set -euo pipefail
+        ids=$(.github/scripts/e2e-db-copy.sh id)
+        tool=$(sed -n 's/^tool=//p' <<<"$ids")
+        migrations=$(sed -n 's/^migrations=//p' <<<"$ids")
+        # A key of its own per run: a cache entry is never overwritten, and the newest is read.
+        {
+          echo "key=$PREFIX-$tool-$migrations-$RUN"
+          echo "same=$PREFIX-$tool-$migrations-"
+          echo "any=$PREFIX-$tool-"
+        } >> "$GITHUB_OUTPUT"
+
+    # The newest copy of these migrations, else the newest of any. A run reads the caches of its own ref and of main.
+    - name: Look for a copy of the database
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      continue-on-error: true
+      with:
+        path: ${{ runner.temp }}/database-copy
+        key: ${{ steps.id.outputs.key }}
+        restore-keys: |
+          ${{ steps.id.outputs.same }}
+          ${{ steps.id.outputs.any }}

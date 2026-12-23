@@ -558,7 +558,7 @@ func (f *damageFlow) settleSteps(ctx context.Context, g playdb.PendingDamage, tg
 // nonmagical attacks only (and, when they say so, not for a silvered or adamantine
 // weapon) and for the weapon damage reduction (Weapon). The damage of a spell is that of a
 // magical attack. An attack of the sheet or the stat block is magical when the sheet says so (a cantrip, a weapon the sheet or a
-// weapon_rule marks, a creature with the trait "Magic Weapons") and silvered or
+// weapon_rule marks, a creature with a magic weapons trait) and silvered or
 // adamantine by the same marks. A damage with no attack of the attacker behind it (a
 // trap, a hazard, an ongoing effect) is no attack, and those resistances do not cover it.
 // The action of a stat block is a weapon only when the plan has an attack that is no spell: a save action (a
@@ -566,7 +566,7 @@ func (f *damageFlow) settleSteps(ctx context.Context, g playdb.PendingDamage, tg
 func (f *damageFlow) originOf(ctx context.Context, g playdb.PendingDamage) (combat.Origin, error) {
 	switch {
 	case g.CastID != nil && strings.Contains(g.AttackKey, "#"): // a creature's action: magical only when the stat block says a spell attack
-		plan, ok, err := f.s.planOfAction(ctx, f.c, f.attacker, g.AttackKey)
+		plan, ok, err := f.s.planByKey(ctx, f.c, g.AttackKey)
 		attack := err == nil && ok && plan.Attack != nil
 		spell := attack && plan.Attack.Spell
 		return combat.Origin{Attack: true, Weapon: attack && !spell, Magical: spell}, err
@@ -674,31 +674,31 @@ func (s *Service) damageResponse(ctx context.Context, m authz.Membership, res co
 	if ev.Reaction != nil && ev.Reaction.Hold { // a reaction window holds the damage: it is not rolled yet
 		return connect.NewResponse(resp), nil
 	}
-	if resp.PendingDamage, err = s.pendingFor(ctx, res, ev.Pending, v); err != nil {
-		return nil, err
-	}
-	decorate(resp.PendingDamage, ev, v, s.membersOf(ctx, res))
-	if resp.CastPendingDamages, err = s.settledPendings(ctx, res, ev, v); err != nil {
+	if resp.PendingDamage, resp.CastPendingDamages, err = s.rolledPendings(ctx, res, ev, v); err != nil {
 		return nil, err
 	}
 	return connect.NewResponse(resp), nil
 }
 
-// settledPendings are the other pending damages the roll settled, as the caller may read them.
-func (s *Service) settledPendings(ctx context.Context, res combatResult, ev actionEvent, v combatViewer) ([]*playv1.PendingDamage, error) {
-	var out []*playv1.PendingDamage
+// rolledPendings are the pending damage the roll was for and the others it settled, as the caller may read them.
+// Their actions are named together, so that the content is read once for the answer.
+func (s *Service) rolledPendings(ctx context.Context, res combatResult, ev actionEvent, v combatViewer) (main *playv1.PendingDamage, others []*playv1.PendingDamage, err error) {
+	if main, err = s.readPending(ctx, res, ev.Pending, v); err != nil {
+		return nil, nil, err
+	}
+	decorate(main, ev, v, s.membersOf(ctx, res))
 	for _, h := range ev.Settled {
 		if h.Pending == ev.Pending {
 			continue
 		}
-		other, err := s.pendingFor(ctx, res, h.Pending, v)
+		other, err := s.readPending(ctx, res, h.Pending, v)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		if other != nil {
 			decorate(other, ev, v, s.membersOf(ctx, res))
-			out = append(out, other)
+			others = append(others, other)
 		}
 	}
-	return out, nil
+	return main, others, s.nameActions(ctx, res.session.CampaignID, append(others, main)...)
 }

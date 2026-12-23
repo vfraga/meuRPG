@@ -17,6 +17,15 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
 
+// TypePT names the damage types in Portuguese; the keys are the content's ("damage-type:fire").
+var TypePT = map[string]string{
+	"damage-type:acid": "ácido", "damage-type:bludgeoning": "concussão", "damage-type:cold": "frio",
+	"damage-type:fire": "fogo", "damage-type:force": "energia", "damage-type:lightning": "elétrico",
+	"damage-type:necrotic": "necrótico", "damage-type:piercing": "perfurante", "damage-type:poison": "veneno",
+	"damage-type:psychic": "psíquico", "damage-type:radiant": "radiante", "damage-type:slashing": "cortante",
+	"damage-type:thunder": "trovejante",
+}
+
 // OtherSource is what a viewer reads in the place of a source the master hides.
 const OtherSource = "Outra fonte"
 

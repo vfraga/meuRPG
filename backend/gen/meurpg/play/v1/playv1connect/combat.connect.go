@@ -497,8 +497,9 @@ type CombatServiceClient interface {
 	// blocks it too, unless the two are two sizes apart (a halfling also passes a larger one); nobody ends in another
 	// creature's square (only Tiny with Tiny). A creature in the air
 	// (Combatant.airborne) moves as a flier: the ground's difficult terrain costs it nothing, a Web's does. One that walks and
-	// flies says the way of each move (`mode`). A creature that is no flier and has no
-	// swimming or climbing speed pays 1 extra foot per foot over water or a climbed surface.
+	// flies says the way of each move (`mode`). For any other, each foot over water or a climbable surface costs 1 extra
+	// foot unless it has the swim or the climb speed, which the move then spends
+	// (Combatant.speed_dft). The burrow speed is not spent.
 	// The master moves anyone anywhere for free, except an NPC he drags on its own turn:
 	// that is a plain walk like a player's (it pays its way, spends the NPC's movement and stops for
 	// walls, creatures and squares marked "Não dá para passar"), and one past the movement left is
@@ -632,8 +633,10 @@ type CombatServiceClient interface {
 	// left the reach of another, the reactor, which the master chooses. In THEATRE
 	// mode the server never finds out by itself that anyone left a reach; in GRID
 	// mode it finds the ones a move makes, and the master adds the ones it cannot
-	// see (a push, a forced move, a ruling). The offer looks at no square and no
-	// reach: the master decides. The fog still decides who reads it: the reactor's
+	// see (a push, a forced move, a ruling). The offer looks at no reach, light,
+	// wall or fog: the master says who left whose reach. The reactor must still sense
+	// the mover with its own senses, their ranges counting on a map.
+	// The fog still decides who reads it: the reactor's
 	// player must see the mover, or reads nothing and the master withdraws or
 	// skips the offer (RN-10). It makes the same offer a move makes in GRID
 	// mode (OpportunityOffer, with no square):
@@ -656,10 +659,12 @@ type CombatServiceClient interface {
 	//   - `failed_precondition`: the combat is ended (ENCOUNTER_ENDED) or not ACTIVE
 	//     (NOT_ACTIVE); the mover is not on turn (NOT_YOUR_TURN); the reactor used
 	//     its reaction (REACTION_USED); the reactor cannot make the attack now
-	//     (surprised, down, incapacitated), or is on the mover's side, or has no
-	//     melee attack, or the mover is defeated, hidden or took the Disengage
-	//     action, or the same offer already waits (NO_OPPORTUNITY), also when a
-	//     move made it.
+	//     (defeated, surprised, down, incapacitated, its reactions taken by an effect), or is on the mover's side, or has
+	//     no melee attack, or does not sense the mover (an invisible mover, or a
+	//     blinded reactor, say, with no sense that reaches it), or the mover is
+	//     defeated, hidden or took the Disengage action, or the same offer already
+	//     waits (NO_OPPORTUNITY), also when a move made it; the reactor is a creature
+	//     that may not attack (CREATURE_CANNOT_ATTACK).
 	OfferOpportunity(context.Context, *connect.Request[v1.OfferOpportunityRequest]) (*connect.Response[v1.OfferOpportunityResponse], error)
 	// WithdrawOpportunity is the master's "Retirar a oferta": he takes back an
 	// opportunity offer that nobody answered (he offered it by mistake). The offer
@@ -2837,8 +2842,9 @@ type CombatServiceHandler interface {
 	// blocks it too, unless the two are two sizes apart (a halfling also passes a larger one); nobody ends in another
 	// creature's square (only Tiny with Tiny). A creature in the air
 	// (Combatant.airborne) moves as a flier: the ground's difficult terrain costs it nothing, a Web's does. One that walks and
-	// flies says the way of each move (`mode`). A creature that is no flier and has no
-	// swimming or climbing speed pays 1 extra foot per foot over water or a climbed surface.
+	// flies says the way of each move (`mode`). For any other, each foot over water or a climbable surface costs 1 extra
+	// foot unless it has the swim or the climb speed, which the move then spends
+	// (Combatant.speed_dft). The burrow speed is not spent.
 	// The master moves anyone anywhere for free, except an NPC he drags on its own turn:
 	// that is a plain walk like a player's (it pays its way, spends the NPC's movement and stops for
 	// walls, creatures and squares marked "Não dá para passar"), and one past the movement left is
@@ -2972,8 +2978,10 @@ type CombatServiceHandler interface {
 	// left the reach of another, the reactor, which the master chooses. In THEATRE
 	// mode the server never finds out by itself that anyone left a reach; in GRID
 	// mode it finds the ones a move makes, and the master adds the ones it cannot
-	// see (a push, a forced move, a ruling). The offer looks at no square and no
-	// reach: the master decides. The fog still decides who reads it: the reactor's
+	// see (a push, a forced move, a ruling). The offer looks at no reach, light,
+	// wall or fog: the master says who left whose reach. The reactor must still sense
+	// the mover with its own senses, their ranges counting on a map.
+	// The fog still decides who reads it: the reactor's
 	// player must see the mover, or reads nothing and the master withdraws or
 	// skips the offer (RN-10). It makes the same offer a move makes in GRID
 	// mode (OpportunityOffer, with no square):
@@ -2996,10 +3004,12 @@ type CombatServiceHandler interface {
 	//   - `failed_precondition`: the combat is ended (ENCOUNTER_ENDED) or not ACTIVE
 	//     (NOT_ACTIVE); the mover is not on turn (NOT_YOUR_TURN); the reactor used
 	//     its reaction (REACTION_USED); the reactor cannot make the attack now
-	//     (surprised, down, incapacitated), or is on the mover's side, or has no
-	//     melee attack, or the mover is defeated, hidden or took the Disengage
-	//     action, or the same offer already waits (NO_OPPORTUNITY), also when a
-	//     move made it.
+	//     (defeated, surprised, down, incapacitated, its reactions taken by an effect), or is on the mover's side, or has
+	//     no melee attack, or does not sense the mover (an invisible mover, or a
+	//     blinded reactor, say, with no sense that reaches it), or the mover is
+	//     defeated, hidden or took the Disengage action, or the same offer already
+	//     waits (NO_OPPORTUNITY), also when a move made it; the reactor is a creature
+	//     that may not attack (CREATURE_CANNOT_ATTACK).
 	OfferOpportunity(context.Context, *connect.Request[v1.OfferOpportunityRequest]) (*connect.Response[v1.OfferOpportunityResponse], error)
 	// WithdrawOpportunity is the master's "Retirar a oferta": he takes back an
 	// opportunity offer that nobody answered (he offered it by mistake). The offer

@@ -63,8 +63,8 @@ func DragHalvesSpeed(grapplerSize, grappledSize string) bool {
 	return SizeRank(grappledSize) > SizeRank(grapplerSize)-2
 }
 
-// MeleeReachFt is the reach of a melee attack that says none, in feet: the reach a
-// grapple and a shove have (SRD 5.1, "Melee Attacks": most creatures have 5 ft).
+// MeleeReachFt is the reach of a melee attack that says none, in feet (SRD 5.1, "Melee Attacks": most creatures have
+// 5 ft): the Help action's and a consumable's. A grapple and a shove have the creature's natural reach (play/reach).
 const MeleeReachFt = 5
 
 // PushStep is the square 5 feet straight away from the shover: one step from the target

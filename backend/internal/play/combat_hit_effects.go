@@ -12,6 +12,7 @@ import (
 
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
+	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
@@ -101,7 +102,7 @@ func (h hitFacts) hitEffectPart(r hitRow) partRecord {
 	return partRecord{
 		Key: key, Label: h.names(key), Kind: partAuto, Count: clamp32(r.mod.Dice, 0, 100), Sides: clamp32(r.mod.Die, 0, 100),
 		DamageType: cmp.Or(r.mod.DamageType, h.attack.DamageType), Source: key, Available: true, Table: tableHitEffect, Effect: r.state.ID,
-		Hide: !r.state.PlayerVisible || r.state.Audience != audienceAll, Note: hitEffectNote(r.mod, h.names),
+		Hide: !r.state.PlayerVisible || r.state.Audience != audienceAll, Note: effecttext.HitNote(r.mod, h.names),
 	}
 }
 
@@ -129,52 +130,6 @@ func onlyOffRows(parts []partRecord) bool {
 // flagged Plain, so the off row it was listed with cannot tell them the caster has an effect waiting.
 func plainToOthers(parts []partRecord) bool {
 	return slices.ContainsFunc(parts, func(sp partRecord) bool { return sp.Key == partWeapon && sp.Plain })
-}
-
-// hitEffectNote is the effect's own words on its part, built from the modifier: what the trigger means when it says
-// something, the save of the target and the conditions of a failure with their length. A modifier with no save is
-// the trigger's sentence alone (conditions without a save are never given, see useHitEffect).
-func hitEffectNote(m rules.EffectModifier, names func(string) string) string {
-	var note string
-	switch m.Trigger {
-	case rules.HitTriggerNextHit, rules.HitTriggerNextMeleeHit:
-		note = "O efeito acaba com este golpe."
-	case rules.HitTriggerEachHit:
-		note = "O efeito vale em cada golpe enquanto durar."
-	case rules.HitTriggerMarkedTarget:
-		note = "O efeito vale nos golpes contra o alvo marcado."
-	}
-	ability := cmp.Or(abilityPT[m.Save], names("ability:"+m.Save))
-	if m.Save == "" || ability == "" { // a save that cannot be named is left out, never printed with a hole
-		return note
-	}
-	save := "Depois do dano, o alvo faz um teste de resistência de " + ability
-	var conds []string
-	for _, k := range m.OnFailConditions {
-		if n := names(k); n != "" {
-			conds = append(conds, n)
-		}
-	}
-	if len(conds) == 0 {
-		return strings.TrimSpace(note + " " + save + ".")
-	}
-	length := "até o fim do próximo turno dele"
-	if m.ConditionDuration == rules.ConditionDurationSpellEnd {
-		length = "enquanto a magia durar"
-	}
-	return strings.TrimSpace(note + " " + fmt.Sprintf("%s; se falhar, fica %s %s.", save, joinAnd(conds), length))
-}
-
-// joinAnd lists the names in Portuguese: "Cego", "Cego e Caído", "Cego, Caído e Surdo".
-func joinAnd(items []string) string {
-	n := len(items)
-	if n == 0 {
-		return ""
-	}
-	if n == 1 {
-		return items[0]
-	}
-	return strings.Join(items[:n-1], ", ") + " e " + items[n-1]
 }
 
 // hitPartForOthers is the key, the label and the source of a spell's hit part as a player who is neither the master

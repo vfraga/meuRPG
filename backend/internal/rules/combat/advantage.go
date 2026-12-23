@@ -268,7 +268,7 @@ type Creature struct {
 	// Exhaustion is its level of exhaustion, 0 to 6 (SRD, Conditions).
 	Exhaustion int
 	// Outlined says Faerie Fire outlines it: attacks against it have advantage if the
-	// attacker sees it, and it gets nothing from being invisible.
+	// attacker sees it, and it gets nothing from being invisible, as attacker or target.
 	Outlined bool
 	// SaveAdvantage are the abilities an effect that lasts gives it advantage on the
 	// saving throws of (Haste: Dexterity).
@@ -499,6 +499,9 @@ func conditionSources(s AttackScene) []Source {
 	if s.Attacker.Exhaustion >= exhaustionAttackLevel {
 		out = append(out, Source{Kind: SourceExhaustionAttack, Effect: ModeDisadvantage})
 	}
+	if s.Attacker.Outlined {
+		out = slices.DeleteFunc(out, func(src Source) bool { return src.Kind == SourceInvisibleAttacker })
+	}
 	if s.Target.Outlined {
 		// Faerie Fire: the target gets nothing from being invisible, and an attacker that
 		// sees it has advantage.
@@ -526,16 +529,17 @@ func proneTargetSources(s AttackScene, within, known bool) []Source {
 // sceneRules are the sources of the features and the scene, in the order
 // they are listed: Reckless Attack, Dodge (the target must see the
 // attacker), Pack Tactics, Unseen Attackers and Targets (an invisible
-// creature is listed by its condition) and Help (SRD 5.1, "Help").
+// creature is listed by its condition, unless Faerie Fire outlines it) and Help (SRD 5.1, "Help").
 func sceneRules(s AttackScene) []sourceRule {
-	targetSees := !s.AttackerUnseen && !s.Attacker.Has(conditionInvisible) && !s.Target.Has(conditionBlinded)
+	attackerShows, targetShows := s.Attacker.Outlined || !s.Attacker.Has(conditionInvisible), s.Target.Outlined || !s.Target.Has(conditionInvisible)
+	targetSees := !s.AttackerUnseen && attackerShows && !s.Target.Has(conditionBlinded)
 	return []sourceRule{
 		{s.Attacker.Reckless && s.StrengthMelee && s.OwnTurn, SourceRecklessAttacker, ModeAdvantage, ""},
 		{s.Target.Reckless, SourceRecklessTarget, ModeAdvantage, ""},
 		{s.Target.dodgeHolds() && targetSees, SourceDodgingTarget, ModeDisadvantage, ""},
 		{s.Attacker.PackTactics && s.AllyNearTarget, SourcePackTactics, ModeAdvantage, ""},
-		{s.AttackerUnseen && !s.Attacker.Has(conditionInvisible), SourceUnseenAttacker, ModeAdvantage, ""},
-		{s.TargetUnseen && !s.Target.Has(conditionInvisible), SourceUnseenTarget, ModeDisadvantage, ""},
+		{s.AttackerUnseen && attackerShows, SourceUnseenAttacker, ModeAdvantage, ""},
+		{s.TargetUnseen && targetShows, SourceUnseenTarget, ModeDisadvantage, ""},
 		{s.Helped, SourceHelp, ModeAdvantage, ""},
 		{s.Attacker.sunlightSpoils(), SourceSunlightAttack, ModeDisadvantage, s.Attacker.sunlightTrait()},
 		{s.Attacker.ArmorUntrained && s.StrengthOrDexterityWeapon, SourceArmorUntrained, ModeDisadvantage, ""},

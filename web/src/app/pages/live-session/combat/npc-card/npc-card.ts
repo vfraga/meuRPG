@@ -268,7 +268,7 @@ export class NpcCard {
     const used = r && this.routineDone() ? true : this.subject().actionUsed;
     return { used, word: used ? 'Usada' : 'Disponível' };
   });
-  protected readonly stats = computed(() => statsOf(this.subject(), this.theatre()));
+  protected readonly stats = computed(() => statsOf(this.subject(), this.theatre(), this.block()));
   protected readonly result = computed(() =>
     resultOf(
       this.last(),

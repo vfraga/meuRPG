@@ -9,6 +9,7 @@ import (
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/cutting"
+	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
 )
@@ -435,5 +436,5 @@ func fallText(ev actionEvent, byID map[string]playdb.Combatant, v combatViewer) 
 	case 1:
 		return ": " + labels[0] + " não sofre dano de queda"
 	}
-	return ": " + joinAnd(labels) + " não sofrem dano de queda"
+	return ": " + effecttext.JoinAnd(labels) + " não sofrem dano de queda"
 }

@@ -326,3 +326,56 @@ test(
     }
   },
 );
+
+test(
+  'Sálvia morde como cobra venenosa, volta à forma normal e o dano do veneno ainda se rola, com o nome da ação em português',
+  { tag: ['@MR-037', '@RN-20'] },
+  async ({ browser }) => {
+    test.setTimeout(240_000);
+    const { m, p, table, done } = await tables(browser, 'Cobra venenosa');
+    try {
+      const campaignId = table.campaignId;
+      const call = async (page: typeof m, method: string, body: object) => {
+        const res = await callRPC(page, method, { campaignId, idempotencyKey: crypto.randomUUID(), ...body });
+        expect(res.ok(), await res.text()).toBeTruthy();
+        return res.json();
+      };
+      await call(p, 'meurpg.play.v1.PlayService/AssumeWildShape', { characterId: table.heroId, beastKey: 'monster:poisonous-snake' });
+      // Goblin 1 stands beside her: the bite reaches 1,5 m.
+      await beginCreatureCombat(m, table, { Sálvia: p }, FACES, { 'Capitão Goblin': [21, 3], 'Goblin 1': [6, 8], 'Goblin 2': [20, 7] });
+      await passTurnsTo(m, campaignId, 'Sálvia');
+      const enc = await getEncounterRPC(m, campaignId);
+      const id = (label: string) => enc.combatants.find((c) => c.label === label)!.id;
+      const attack = await call(p, 'meurpg.play.v1.CombatService/RollAttack', {
+        encounterId: enc.id,
+        attackerId: id('Sálvia'),
+        attackKey: 'monster:poisonous-snake#bite',
+        targetId: id('Goblin 1'),
+        d20Face: 19,
+      });
+      const bite = attack.pendingDamage.id as string;
+      const rolled = await call(m, 'meurpg.play.v1.CombatService/RollDamage', { encounterId: enc.id, pendingDamageId: bite, rollInApp: true });
+      // An NPC takes it at once.
+      expect(rolled.pendingDamage.status).toBe('PENDING_DAMAGE_STATUS_APPLIED');
+      // The master applies the rider: the save is the server's, and half the poison is owed even when it passes.
+      const riders = ((await getEncounterRPC(m, campaignId)) as unknown as { hitRiders: { id: string; kind: string }[] }).hitRiders;
+      const rider = riders.find((r) => r.kind === 'HIT_RIDER_KIND_CREATURE')!;
+      await call(m, 'meurpg.play.v1.CombatService/UseHitRider', { encounterId: enc.id, riderId: rider.id, choice: 'HIT_RIDER_CHOICE_APPLY' });
+      await call(p, 'meurpg.play.v1.PlayService/LeaveWildShape', { characterId: table.heroId });
+
+      await p.goto(sessionRoute(campaignId));
+      await expect(p.getByRole('heading', { name: 'Sua vez, Sálvia' })).toBeVisible();
+      await p.getByRole('button', { name: 'Rolar o dano', exact: true }).click();
+      const sheet = p.getByRole('dialog', { name: 'Role o dano de Mordida' });
+      await expect(sheet).toBeVisible();
+      await expect(sheet).not.toContainText('monster:');
+      await expect(sheet).not.toContainText('Truque');
+      const answer = p.waitForResponse((res) => res.url().endsWith('/meurpg.play.v1.CombatService/RollDamage'));
+      await sheet.getByRole('button', { name: 'Rolar 2d4 no app' }).click();
+      // Goblin 1 is an NPC: the damage rolled lands on it at once.
+      expect(((await (await answer).json()) as { pendingDamage: { status: string } }).pendingDamage.status).toBe('PENDING_DAMAGE_STATUS_APPLIED');
+    } finally {
+      await done();
+    }
+  },
+);
