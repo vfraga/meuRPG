@@ -1,0 +1,28 @@
+// A01-9 to 12, 25 on screens: approval, the claim card, taking a character back.
+import { people, FOUR, key, character } from './lib.mjs';
+import { open, read, shot, close } from './ui.mjs';
+import { SHEETS } from './party.mjs';
+const C = 'campaigns.v1.CampaignService/', S = 'characters.v1.CharacterService/';
+const { M, P1, P2 } = await people(FOUR);
+const id = (await M.must(C + 'CreateCampaign', { name: 'Vale Frio', xpMode: 'XP_MODE_ENEMIES', idempotencyKey: key() })).campaign.id;
+const inv = await M.must(C + 'CreateInvite', { campaignId: id, maxUses: 3, expiresIn: '604800s', requiresApproval: true });
+await P1.must(C + 'AcceptInvite', { token: inv.token });
+const mine = await character(P1, id, SHEETS.P1); console.log('P1 character', mine.status, mine.why);
+const cid = mine.b.character.id;
+const [m, w] = await Promise.all([open(M, { url: `/campaigns/${id}` }), open(P1, { phone: true, url: `/campaigns/${id}/characters/${cid}` })]);
+console.log(`[M sees] ${(await read(m, 1500)).slice(300)}`);
+console.log(`[P1 waits on the sheet] ${await read(w, 700)}`); await shot(w, 'p1-waits');
+await M.must(S + 'ApproveCharacter', { campaignId: id, characterId: cid });
+await w.waitForTimeout(3000); console.log(`[P1 3 s after approval, no reload] ${await read(w, 500)}`);
+const r = await character(M, id, { ...SHEETS.P2, forPlayer: true });
+const rid = r.b.character.id, link = async () => (await M.must(S + 'CreateClaimLink', { campaignId: id, characterId: rid, validityDays: 7 })).token;
+const t1 = await link();
+const out = await open(P2, { phone: true, signedOut: true, url: `/claim#t=${t1}` }); console.log(`[claim, signed out] ${await read(out, 700)}`);
+const c = await open(P2, { phone: true, url: `/claim#t=${t1}` }); await c.waitForTimeout(500); console.log(`[claim card] ${await read(c, 700)}`); await shot(c, 'claim-card');
+await c.getByRole('button', { name: 'Assumir este personagem' }).dblclick(); await c.waitForTimeout(1800);
+console.log(`[after a double tap] ${c.url().split('#')[0]} ${await read(c, 600)}`);
+const again = await open(P2, { phone: true, url: `/claim#t=${t1}` }); await again.waitForTimeout(500); console.log(`[the owner opens the link again] ${await read(again, 600)}`); await shot(again, 'claim-own-again', { keep: true });
+await m.reload(); await m.waitForTimeout(1200); console.log(`[M after] ${(await read(m, 2300)).slice(250)}`);
+const own = await open(M, { url: `/claim#t=${await link().catch(() => t1)}` }); console.log(`[M opens a claim link] ${await read(own, 400)}`);
+console.log('errors', m.errors, w.errors, c.errors);
+await close();

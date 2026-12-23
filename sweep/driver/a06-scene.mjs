@@ -1,0 +1,51 @@
+// A06 over the API: scene actions, group checks, Inspiration, conversation, notes, the TV, free dice.
+import { people, FOUR, key, evidence, note, sleep, state } from './lib.mjs';
+import { party } from './party.mjs';
+const P = 'play.v1.PlayService/', K = 'play.v1.ContestService/', V = 'play.v1.FavorService/', N = 'notes.v1.NotesService/', T = 'play.v1.TableScreenService/', MP = 'maps.v1.MapService/', D = 'maps.v1.DungeonService/';
+evidence('A06-scene');
+const ppl = await people(FOUR); const { M, P1, P2, P3 } = ppl;
+const show = (t, r, n = 420) => console.log(`  ${t}: ${r.status} ${r.ok ? JSON.stringify(r.b).slice(0, n) : r.why}`);
+const { id, ch } = await party(ppl, 'A06 Cena');
+const g = (o) => ({ campaignId: id, idempotencyKey: key(), ...o });
+const map = (await M.must(D + 'CreateDungeonMap', g({ name: 'Cripta', seed: '7' }))).map;
+const pt = (await M.must(MP + 'CreateMapPoint', g({ mapId: map.id, kind: 'MAP_POINT_KIND_SCENE', name: 'A porta de pedra', description: 'Uma porta com runas.', xBp: 5000, yBp: 5000 }))).point;
+const act = async (k, dc, o = {}) => { const r = await M.call(MP + 'AddSceneAction', g({ mapId: map.id, pointId: pt.id, key: k, dc, ...o })); if (!r.ok) console.log('  action', k, r.why); return r.b.action?.id; };
+const perc = await act('skill:perception', 15), athl = await act('skill:athletics', 10, { maxAttempts: 0 }), con = await act('ability:con', 12), save = await act('save:dex', 13);
+await act('skill:arcana', 14, { hidden: true });
+note('1 a scene check, one attempt, DC not shown'); await M.must(P + 'OpenScene', { campaignId: id, pointId: pt.id, audience: { everyone: true } });
+show('P2 reads the scene', await P2.call(P + 'GetOpenScene', { campaignId: id }), 1500);
+const k1 = key();
+(await Promise.all([1, 2].map(() => P2.call(P + 'RollSceneCheck', { campaignId: id, actionId: perc, rollInApp: true, idempotencyKey: k1 })))).forEach((r) => show('P2 double tap', r, 330));
+show('P2 again', await P2.call(P + 'RollSceneCheck', { campaignId: id, actionId: perc, rollInApp: true, idempotencyKey: key() }));
+note('23 typed dice: 21, 0, 12'); for (const f of [21, 0, 12]) show(`P1 types ${f}`, await P1.call(P + 'RollSceneCheck', { campaignId: id, actionId: perc, d20Face: f, idempotencyKey: key() }), 400);
+const rolls = async (p) => (await p.must(P + 'GetOpenScene', { campaignId: id })).scene?.rolls?.map((r) => `${r.characterName} ${r.roll.total ?? JSON.stringify(r.roll)} passed=${r.passed}`);
+console.log('  M', await rolls(M), 'P1', await rolls(P1), 'P2', await rolls(P2), 'P3', await rolls(P3));
+
+note('2 to 4 the group check: three asked, two pass, then an even number');
+const ask = (o) => M.call(K + 'RequestGroupCheck', g({ skillKey: 'skill:stealth', dc: 12, ...o }));
+const q = await ask({ group: true }); show('M asks', q, 700); const gid = q.b.groupCheck.id;
+show('M asks a second one', await ask({}));
+show('P1 reads', await P1.call(K + 'GetGroupCheck', { campaignId: id }), 700);
+const answer = (p, f, gi = gid) => p.call(K + 'RollGroupCheck', g({ groupCheckId: gi, roll: { d20Faces: { faces: [f] } } }));
+show('P1 typed 15', await answer(P1, 15), 500); show('P1 again', await answer(P1, 3)); show('P2 typed 2', await answer(P2, 2), 60);
+show('M rolls for P3', await M.call(K + 'RollForPlayer', g({ groupCheckId: gid, characterId: ch.P3, roll: { d20Faces: { faces: [18] } } })), 60);
+show('M reads', await M.call(K + 'GetGroupCheck', { campaignId: id }), 1500);
+show('P2 reads at the end', await P2.call(K + 'GetGroupCheck', { campaignId: id }), 700);
+show('M closes', await M.call(K + 'CloseGroupCheck', g({ groupCheckId: gid })), 300);
+const q2 = await ask({ group: true, characterIds: [ch.P1, ch.P2], showDc: true }); const g2 = q2.b.groupCheck.id;
+await answer(P1, 19, g2); await answer(P2, 1, g2); const r4 = (await M.must(K + 'GetGroupCheck', { campaignId: id })).groupCheck; console.log('  4 two asked, one passes:', r4 && { passed: r4.passedCount, needed: r4.needed, groupPassed: r4.groupPassed, open: r4.open });
+show('P2 reads (DC shown)', await P2.call(K + 'GetGroupCheck', { campaignId: id }), 600);
+await M.call(K + 'CloseGroupCheck', g({ groupCheckId: g2 }));
+note('9 saves, abilities, unusual combinations'); for (const s of ['save:dex', 'ability:con', 'skill:thieves-tools', 'tool:thieves-tools']) { const r = await ask({ skillKey: s, characterIds: [ch.P1], group: false }); show(s, r, 200); if (r.ok) await M.call(K + 'CloseGroupCheck', g({ groupCheckId: r.b.groupCheck.id })); }
+note('24 the request taken back while the player rolls'); const q3 = await ask({ characterIds: [ch.P1], group: false }); const g3 = q3.b.groupCheck.id;
+(await Promise.all([answer(P1, 11, g3), M.call(K + 'CloseGroupCheck', g({ groupCheckId: g3 }))])).forEach((r, i) => show(i ? 'M closes' : 'P1 rolls', r, 400));
+
+note('14 to 16 Inspiration'); const fav = async () => { for (const [n, p] of Object.entries({ M, P1, P2 })) show(`${n} reads`, await p.call(V + 'GetFavor', { campaignId: id }), 300); };
+(await Promise.all([1, 2].map(() => M.call(V + 'GrantFavor', g({ characterId: ch.P1 }))))).forEach((r) => show('M grants (double tap)', r, 80)); await fav();
+const q4 = await ask({ characterIds: [ch.P1], group: false }); const g4 = q4.b.groupCheck.id;
+const sp = () => P1.call(K + 'RollGroupCheck', g({ groupCheckId: g4, roll: { d20Faces: { faces: [4, 17] } }, spendFavor: true }));
+(await Promise.all([sp(), sp()])).forEach((r) => show('15 P1 spends (double tap)', r, 500)); await fav(); await M.call(K + 'CloseGroupCheck', g({ groupCheckId: g4 }));
+await M.must(V + 'GrantFavor', g({ characterId: ch.P1 })); await M.must(V + 'GrantFavor', g({ characterId: ch.P2 }));
+const pass = await P1.call(V + 'PassFavor', g({ fromCharacterId: ch.P1, toCharacterId: ch.P2 })); show('16 P1 passes to one who has it', pass, 300);
+const pid = pass.b.pass?.id; show('M accepts', await M.call(V + 'AnswerFavorPass', g({ passId: pid, accept: true }))); show('M refuses', await M.call(V + 'AnswerFavorPass', g({ passId: pid, accept: false })), 100); await fav();
+state.set({ scene: { id, ch, map: map.id, pt: pt.id } }); process.exit(0);

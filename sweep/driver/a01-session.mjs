@@ -1,0 +1,24 @@
+// A01-14 to 23 over the API: starting, the stream, two tabs at once, ending in a fight, coming back, signing out on one device.
+import { people, FOUR, key, evidence, note, sleep, Person } from './lib.mjs';
+import { party } from './party.mjs';
+const P = 'play.v1.PlayService/', E = 'play.v1.EncounterService/', S = 'characters.v1.CharacterService/', C = 'campaigns.v1.CampaignService/', F = 'play.v1.CombatService/';
+evidence('A01-session');
+const ppl = await people({ ...FOUR, P1b: 'Jogador Teste' }); const { M, P1, P2, P3, P1b } = ppl;
+const show = (t, r, n = 330) => console.log(`  ${t}: ${r.status} ${r.ok ? JSON.stringify(r.b).slice(0, n) : r.why}`);
+const { id, ch } = await party(ppl, 'A01 Sessão', { start: false, who: ['P1', 'P2'] });
+note('15 before the session'); show('P1 live', await P1.call(P + 'GetLiveSession', { campaignId: id }));
+(await Promise.all([1, 2].map(() => M.call(P + 'StartGameSession', { campaignId: id, idempotencyKey: key() })))).forEach((r) => show('M starts (double tap, two keys)', r));
+show('P1 open sessions', await P1.call(P + 'ListOpenGameSessions')); show('P3, not a member', await P3.call(P + 'GetLiveSession', { campaignId: id }));
+const w = P2.watch(id), w1 = P1.watch(id), wm = M.watch(id); await sleep(500);
+note('21/6 the sheet is locked'); show('P1 edits', await P1.call(S + 'UpdateCharacter', { campaignId: id, characterId: ch.P1, revision: 1, name: 'Outro', sheet: {} }));
+note('17/18 two tabs: the same change at once, by the master, and the same free roll key');
+const v = await P1.must(P + 'GetLiveSession', { campaignId: id }); console.log('  P1 vitals', JSON.stringify(v.vitals).slice(0, 400));
+const k = key();
+(await Promise.all([P1, P1b].map((p) => p.call(P + 'RollFreeDice', { campaignId: id, sides: 20, count: 1, idempotencyKey: k })))).forEach((r) => show('same key, two tabs', { ...r, b: r.b.roll?.id + ' ' + r.b.roll?.total }));
+note('start a fight');
+show('roster', await M.call(E + 'GetStartRoster', { campaignId: id }), 900);
+await sleep(600);
+console.log('  P2 stream', w.kinds().join(','), '| M', wm.kinds().join(','));
+w.stop(); w1.stop(); wm.stop();
+const { state } = await import('./lib.mjs'); state.set({ sess: { id, ch } });
+process.exit(0);

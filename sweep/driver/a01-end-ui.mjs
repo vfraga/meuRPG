@@ -1,0 +1,27 @@
+// A01-14, 16, 20, 21 on screens, second part: a frozen phone, the "add" dialog for the late player, the session really ended and opened again.
+import { people, FOUR, key, join, character } from './lib.mjs';
+import { open, read, shot, close } from './ui.mjs';
+import { party, SHEETS } from './party.mjs';
+const P = 'play.v1.PlayService/', F = 'play.v1.CombatService/';
+const ppl = await people(FOUR); const { M, P1, P2, P3 } = ppl;
+const { id, ch } = await party(ppl, 'A01 Fim', { who: ['P1', 'P2'] });
+const g = (o) => ({ campaignId: id, idempotencyKey: key(), ...o });
+let e = (await M.must(F + 'StartEncounter', g({ name: 'Emboscada', participants: [{ characterId: ch.P1, count: 1 }, { characterId: ch.P2, count: 1 }], monsters: [{ creatureKey: 'monster:goblin', count: 2 }], monstersHidden: false, mode: 'ENCOUNTER_MODE_THEATRE' }))).encounter;
+const c = (l) => e.combatants.find((x) => x.label.startsWith(l)).id;
+await P1.must(F + 'SubmitInitiative', g({ encounterId: e.id, combatantId: c('Pensantus'), d20Face: 20 })); await P2.must(F + 'SubmitInitiative', g({ encounterId: e.id, combatantId: c('Sálvia'), d20Face: 2 }));
+e = (await M.must(F + 'BeginCombat', g({ encounterId: e.id }))).encounter;
+await join(M, P3, id); await character(P3, id, SHEETS.P3);
+const url = `/campaigns/${id}/session`;
+const [m, p1] = await Promise.all([open(M, { url }), open(P1, { phone: true, url })]);
+const cdp = await p1.context().newCDPSession(p1); await cdp.send('Page.setWebLifecycleState', { state: 'frozen' });
+const v = (await M.must(P + 'GetLiveSession', { campaignId: id })).vitals.find((x) => x.characterId === ch.P1);
+await M.must(P + 'AdjustCharacterVitals', g({ characterId: ch.P1, hitPointsCurrent: 13, expectedRevision: v.revision ?? 0 }));
+await M.must(F + 'EndTurn', g({ encounterId: e.id, expectedCombatantId: c('Pensantus'), expectedRound: 1 }));
+await m.getByRole('button', { name: /Adicionar|add/ }).first().click(); await m.waitForTimeout(700); console.log(`[M opens "add" in the fight] ${await m.getByRole('dialog').innerText().then((t) => t.replace(/\s+/g, ' ').slice(0, 1200)).catch(() => 'no dialog')}`); await shot(m, 'add-dialog-no-late-player', { keep: true }); await m.keyboard.press('Escape'); await m.waitForTimeout(300);
+await cdp.send('Page.setWebLifecycleState', { state: 'active' }); const t = Date.now(); while (Date.now() - t < 9000 && !/13 (de|\/) 20/.test(await read(p1, 6000))) await p1.waitForTimeout(100);
+console.log(`\n[P1 phone thawed, right after ${Date.now() - t} ms] ${(await read(p1, 420)).slice(100)}`);
+await m.getByRole('button', { name: /Sessão/ }).last().click(); await m.getByRole('menuitem', { name: /Encerrar sessão/ }).click(); await m.getByRole('button', { name: 'Confirmar encerramento' }).click(); await m.waitForTimeout(1500);
+console.log(`\n[M after] ${m.url()} ${(await read(m, 1300)).slice(90)}`); console.log(`\n[P1 after] ${(await read(p1, 1200)).slice(60)}`); await shot(p1, 'ended-p1'); await shot(m, 'ended-m');
+await M.must(P + 'StartGameSession', g({})); await p1.waitForTimeout(4000); console.log(`\n[P1 4 s after the next session starts, no touch] ${(await read(p1, 900)).slice(60)}`);
+await m.reload(); await m.waitForTimeout(1200); console.log(`\n[M next session] ${(await read(m, 700)).slice(90)}`); await shot(m, 'next-session-no-fight', { keep: true });
+console.log('errors', m.errors, p1.errors); await close();

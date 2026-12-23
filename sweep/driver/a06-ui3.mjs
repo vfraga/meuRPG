@@ -1,0 +1,24 @@
+// A06-17 to 22 on screens: the conversation, a note edited on two devices, free dice on the phone, the table's screen. A01-22: signed out while typing.
+import { people, FOUR, key } from './lib.mjs';
+import { open, read, shot, close } from './ui.mjs';
+import { party } from './party.mjs';
+const P = 'play.v1.PlayService/', N = 'notes.v1.NotesService/', I = 'identity.v1.IdentityService/';
+const ppl = await people({ ...FOUR, P2x: 'E-mail Não Verificado' }); const { M, P1, P2, P2x } = ppl;
+const { id, ch } = await party(ppl, 'A06 Notas'); const g = (o) => ({ campaignId: id, idempotencyKey: key(), ...o }), url = `/campaigns/${id}/session`;
+await P1.must(N + 'CreateNote', g({ text: 'O guarda mentiu.' }));
+const [m, phone, laptop, tv, p2] = await Promise.all([open(M, { url }), open(P1, { phone: true, url }), open(P1, { url }), open(M, { url: `/campaigns/${id}/table-screen` }), open(P2x, { phone: true, url })]);
+console.log('[TV]', tv.url(), await read(tv, 300));
+const notes = async (p) => { await p.getByRole('button', { name: /Anotações/ }).first().click(); await p.waitForTimeout(500); };
+const dlg = (p) => p.getByRole('dialog').innerText().then((t) => t.replace(/\s+/g, ' ').slice(0, 600)).catch(() => 'no dialog');
+await Promise.all([notes(phone), notes(laptop)]); console.log('[notes phone]', await dlg(phone));
+for (const p of [phone, laptop]) await p.getByRole('dialog').getByRole('button', { name: /Editar/ }).first().click(); await phone.waitForTimeout(300);
+const box = (p) => p.getByRole('dialog').locator('textarea').first();
+await box(laptop).fill('O guarda mentiu. A chave está no poço.'); await laptop.getByRole('dialog').getByRole('button', { name: /Salvar/ }).first().click(); await phone.waitForTimeout(1200);
+console.log('[phone, its editor after the laptop saved]', await box(phone).inputValue()); await box(phone).fill('O guarda mentiu. Ele se chama Otto.'); await phone.getByRole('dialog').getByRole('button', { name: /Salvar/ }).first().click(); await phone.waitForTimeout(1000);
+console.log('[phone after saving]', await dlg(phone)); await shot(phone, 'note-overwritten', { keep: true }); console.log('[laptop]', await dlg(laptop)); console.log('stored', (await P1.must(N + 'ListNotes', { campaignId: id })).notes.map((n) => n.text));
+await phone.keyboard.press('Escape'); await laptop.keyboard.press('Escape'); await phone.waitForTimeout(400);
+await phone.getByRole('button', { name: /Dados/ }).first().click(); await phone.waitForTimeout(500); console.log('[dice]', await dlg(phone)); await shot(phone, 'dice'); await phone.getByRole('dialog').getByRole('button', { name: /^(casino )?\s*Rolar/ }).last().dblclick(); await phone.waitForTimeout(2500); console.log('[dice rolled]', await dlg(phone)); console.log('[TV after a roll]', await read(tv, 400)); console.log('[M]', (await read(m, 3000)).match(/Rolagens da mesa.{0,200}/)?.[0]); console.log('rolls', (await P1.must(P + 'ListFreeRolls', { campaignId: id })).table?.length);
+await m.getByRole('textbox', { name: /Mensagem/ }).fill('A porta range.'); await m.getByRole('button', { name: /Enviar/ }).click(); await p2.waitForTimeout(1000); console.log('[P2 when a line arrives]', (await read(p2, 900)).slice(60));
+await p2.getByRole('tab', { name: /Conversa/ }).or(p2.getByRole('button', { name: /Conversa/ })).or(p2.getByRole('link', { name: /Conversa/ })).last().click(); await p2.waitForTimeout(500); console.log('[P2 conversation]', (await read(p2, 900)).slice(60));
+const mine = p2.getByRole('textbox', { name: /Mensagem/ }); await mine.fill('Eu empurro a porta com cuidado.'); await P2x.must(I + 'SignOut'); await p2.getByRole('button', { name: /Enviar/ }).click(); await p2.waitForTimeout(1800); console.log('[P2 signed out elsewhere, sends]', p2.url(), await read(p2, 700)); await shot(p2, 'signed-out-typing', { keep: true });
+console.log('errors', m.errors, phone.errors, laptop.errors, p2.errors, tv.errors); await close();
