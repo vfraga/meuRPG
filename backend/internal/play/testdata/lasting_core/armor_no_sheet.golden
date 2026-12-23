@@ -1,6 +1,6 @@
-initiative bonus 3 -> [{base_ac 0 0 [] 0  16  0  [] false false false [] false [] 0  [] 0 false  0 0 0   [] }] true <nil>
-initiative bonus -2 -> [{base_ac 0 0 [] 0  11  0  [] false false false [] false [] 0  [] 0 false  0 0 0   [] }] true <nil>
-initiative bonus 40 -> [{base_ac 0 0 [] 0  53  0  [] false false false [] false [] 0  [] 0 false  0 0 0   [] }] true <nil>
-initiative bonus -20 -> [{base_ac 0 0 [] 0  1  0  [] false false false [] false [] 0  [] 0 false  0 0 0   [] }] true <nil>
-a wizard of Dexterity 14 -> [{base_ac 0 0 [] 0  15  0  [] false false false [] false [] 0  [] 0 false  0 0 0   [] }] true <nil>
-a fighter -> [{base_ac 0 0 [] 0  15  0  [] false false false [] false [] 0  [] 0 false  0 0 0   [] }] true <nil>
+initiative bonus 3 -> [{base_ac 0 0 [] 0  16  0 []  [] false false false [] false [] 0  [] 0 false  0 0 0   [] }] true <nil>
+initiative bonus -2 -> [{base_ac 0 0 [] 0  11  0 []  [] false false false [] false [] 0  [] 0 false  0 0 0   [] }] true <nil>
+initiative bonus 40 -> [{base_ac 0 0 [] 0  53  0 []  [] false false false [] false [] 0  [] 0 false  0 0 0   [] }] true <nil>
+initiative bonus -20 -> [{base_ac 0 0 [] 0  1  0 []  [] false false false [] false [] 0  [] 0 false  0 0 0   [] }] true <nil>
+a wizard of Dexterity 14 -> [{base_ac 0 0 [] 0  15  0 []  [] false false false [] false [] 0  [] 0 false  0 0 0   [] }] true <nil>
+a fighter -> [{base_ac 0 0 [] 0  15  0 []  [] false false false [] false [] 0  [] 0 false  0 0 0   [] }] true <nil>
