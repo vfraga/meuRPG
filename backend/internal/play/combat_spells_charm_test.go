@@ -13,7 +13,7 @@ import (
 )
 
 // Charm Person and Animal Friendship (SRD 5.1, RN-22): a creature fighting the caster saves with advantage; a failed save
-// leaves Charmed, which no round ends; harm from the caster's side ends it. These tests need the database
+// leaves Charmed for the spell's time; harm from the caster's side ends it. These tests need the database
 // (MEURPG_TEST_DATABASE_URL).
 
 const (
@@ -23,11 +23,12 @@ const (
 )
 
 var (
-	banditA  = tableMonster{"Bandido", "monster:bandit"}
-	banditB  = tableMonster{"Bandida", "monster:bandit"}
-	wolfOne  = tableMonster{"Lobo", "monster:wolf"}
-	eagleOne = tableMonster{"Águia", "monster:giant-eagle"}
-	werewolf = tableMonster{"Lobisomem", "monster:werewolf-human"}
+	banditA   = tableMonster{"Bandido", "monster:bandit"}
+	banditB   = tableMonster{"Bandida", "monster:bandit"}
+	wolfOne   = tableMonster{"Lobo", "monster:wolf"}
+	eagleOne  = tableMonster{"Águia", "monster:giant-eagle"}
+	werewolf  = tableMonster{"Lobisomem", "monster:werewolf-human"}
+	priestOne = tableMonster{"Sacerdote", "monster:priest"}
 )
 
 // The squares of the monsters a charm table adds: each is beside Toren, at (4,3).
@@ -175,16 +176,17 @@ func TestADisadvantageCancelsACharmsAdvantage(t *testing.T) {
 	}
 }
 
-// A failed save leaves Charmed with no round to end at (1 hour, 24 hours); a passed save leaves nothing.
-func TestAFailedCharmSaveLeavesCharmedThatNoRoundEnds(t *testing.T) {
+// A failed save leaves Charmed for the spell's own time (1 hour, 24 hours), in rounds; a passed save leaves nothing.
+func TestAFailedCharmSaveLeavesCharmedForTheSpellsTime(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
 		name, spell     string
 		failed, resists tableMonster
 		faces           []int
+		rounds          int32
 	}{
-		{"Charm Person", charmPersonSpell, banditA, banditB, []int{1, 1, 20, 20}},
-		{"Animal Friendship", animalFriendshipSpell, wolfOne, tableMonster{"Loba", "monster:wolf"}, []int{1, 20}},
+		{"Charm Person", charmPersonSpell, banditA, banditB, []int{1, 1, 20, 20}, 600},
+		{"Animal Friendship", animalFriendshipSpell, wolfOne, tableMonster{"Loba", "monster:wolf"}, []int{1, 20}, 14400},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
@@ -193,11 +195,28 @@ func TestAFailedCharmSaveLeavesCharmedThatNoRoundEnds(t *testing.T) {
 			a.wantCharmed(t, e, "a failed save", tc.spell, tc.failed.name)
 			a.wantNotCharmed(t, e, "a passed save", tc.spell, tc.resists.name)
 			for _, f := range a.effectsOf(t, e, tc.failed.name, tc.spell) {
-				if f.EndsAt != nil || f.RoundsLeft != nil {
-					t.Errorf("the effect = %v, want no round to end at", f)
+				if f.GetRoundsLeft() != tc.rounds {
+					t.Errorf("the effect = %v, want %d rounds left", f, tc.rounds)
 				}
 			}
 		})
+	}
+}
+
+// The time left goes with the character out of the fight: Charm Person's hour of game time ends it.
+func TestAfterTheFightAnHourOfGameTimeEndsCharmPersonOnACharacter(t *testing.T) {
+	t.Parallel()
+	a, e := charmTable(t, banditA)
+	a.castCharm(t, a.ana, e, charmPersonSpell, 1, []int{1}, "Toren")
+	a.wantCharmed(t, e, "after the cast", charmPersonSpell, "Toren")
+	a.endCombat(t, e)
+	a.advanceGameTime(t, 59*60)
+	if got := a.seenBy(t, a.caio, a.bia, a.toren.GetId()); got != "1/1/0" {
+		t.Errorf("after 59 minutes the effects read as %s, want 1/1/0", got)
+	}
+	a.advanceGameTime(t, 60)
+	if got := a.seenBy(t, a.caio, a.bia, a.toren.GetId()); got != "0/0/0" {
+		t.Errorf("after 1 hour the effects read as %s, want 0/0/0", got)
 	}
 }
 

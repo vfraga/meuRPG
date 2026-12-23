@@ -40,13 +40,24 @@ A duration with `anchor: caster` ends at the caster's turn (Ray of Frost, −10 
 
 ## A rider spent by a roll
 
-The rider of an instantaneous spell has a clock of its own on its target's next turn: `EffectDef.Duration`, which the loader accepts on a spell's entry only when the spell is instantaneous and only as `until_start_of_turn_of` or `until_end_of_turn_of` (`lasting_effects_once.go`).
+The rider of an instantaneous spell has a clock of its own on its target's next turn: `EffectDef.Duration`, which the loader accepts on a spell's entry only when the spell is instantaneous and only as `until_start_of_turn_of` or `until_end_of_turn_of` (`checkRiderDuration`).
+A spell of 1 round may also state `until_end_of_turn_of` (Guiding Bolt: the end of the caster's next turn).
 `applyLastingSpell` gives it no anchor, so `endsOf` anchors it on each target and `nextTurnRound` picks the target's turn this round when it has not acted yet, the next round's when it has.
 Vicious Mockery's rider is the modifier `attack_disadvantage` with `once`: `creatureFacts` fills `combat.Creature.AttackDisadvantage` with the key of the first such effect not spent (`effectAttackDisadvantage`), and `combat.AttackMode` lists it as `SourceEffectAttack` ("Zombaria Viciosa: desvantagem neste ataque"; "Outra fonte" when the master hides an effect).
 The next attack roll spends it, hit or miss: `spendAttackEffects` sets `combatant_states.spent_at`, called from `afterAttack` (every `RollAttack`) and from `spellAttack`.
 The row stays until its clock ends it, and its card adds "Já usada em um ataque".
 The attack's or cast's event keeps the ids (`EffectsSpent`), and the master's undo clears `spent_at` (`restoreContestState`, which also gives back the Help a spell attack used: `HelpUsed`).
+Guiding Bolt's modifier is `attacked_advantage` with `once`, on the target: `creatureFacts` fills `combat.Creature.AttackedAdvantage`, and `combat.AttackMode` lists it as `SourceTargetEffect` ("Raio Guiador: vantagem neste ataque") on every attack roll against the creature, in the previews and target lists too.
+The next attack roll against it spends it the same way, a spell attack and a trap's attack included (`trapCaughtEvent.EffectsSpent`; a trap's later attacks at the creature roll without it).
+A spent one is on no card (`groupsOf`), and the undo of the roll brings it back.
 A Guidance or Resistance die instead ends its effect with the roll (`spendOnceEffects`).
+
+## Regaining no hit points
+
+The modifier `no_healing` (Chill Touch, until the start of the caster's next turn) makes a heal give 0: the use, slot or potion is spent all the same.
+`regainsNothing` is asked by `healCombatant` (healing spells, drain, Channel Divinity, class resources and features, Second Wind, a potion or a table action in a fight), by `healCharacter` (a potion used on a character outside the combat) and by the table's hooks (`planHook`: the hook heals nothing; a `drop_to_zero` one that would heal nothing spends nothing).
+A natural 20 on a death save is one success instead, at 0 hit points and not stable (`deathsave.Settle`).
+Temporary hit points, Aid's raise of the maximum, the master's correction and revive, and every undo are not healing.
 
 ## Outside a combat
 
@@ -71,7 +82,7 @@ An outlined creature gets nothing from being invisible, as attacker or target; a
 
 `target_type` (`humanoid`, `beast`) and `max_intelligence` limit whom an effect takes hold of (`beyondLimit`, `noEffectWhy`): the creature saves as any other, the hit reads "no effect" and only the master reads why.
 `ends_on_damage` is under [What damage ends](attacks-and-damage.md#what-damage-ends), and `fight_advantage` under [Roll modes](attacks-and-damage.md#roll-modes).
-A spell of an hour or more may state `duration: until_dismissed`: a combat counts no round for it, and it goes with its character out of the fight as such.
+A charm states no duration: it takes the spell's own time, as every effect does (rounds in a fight, seconds of game time once it goes with its character out of it).
 `per_target` gives each creature an effect of its own, so the master ends one alone.
 The save a damage asks again has advantage when the row says `damage_advantage` (Hideous Laughter).
 

@@ -467,18 +467,21 @@ func (s *Service) spellAttackTruth(ctx context.Context, c *combatTx, modes *spel
 	return truth.withFavor(fv, modes.names), nil
 }
 
-// spendSpellAttackRoll uses up what the roll used: the Help aimed at the target and Zombaria Viciosa's
-// disadvantage, which a second attack of the cast reads spent. made keeps both, for the cast's undo.
+// spendSpellAttackRoll uses up what the roll used: the Help aimed at the target and the effects the roll
+// spends (spendAttackEffects), which a second attack of the cast reads spent. made keeps both, for the cast's undo.
 func (s *Service) spendSpellAttackRoll(ctx context.Context, c *combatTx, caster, target playdb.Combatant, modes *spellModes, made *actionEvent) error {
 	used, err := s.consumeHelps(ctx, c, caster, target, modes.in.cs) // the Help aimed at the target is used (SRD 5.1, "Help")
 	if err != nil {
 		return err
 	}
 	made.HelpUsed = append(made.HelpUsed, used...)
-	if err := s.spendAttackEffects(ctx, c, caster, made); err != nil {
+	spent, err := s.spendAttackEffects(ctx, c, caster.ID, target.ID)
+	if err != nil {
 		return err
 	}
-	markSpent(modes.in.states, caster.ID, made.EffectsSpent, c.now)
+	made.EffectsSpent = append(made.EffectsSpent, spent...)
+	markSpent(modes.in.states, caster.ID, spent, c.now)
+	markSpent(modes.in.states, target.ID, spent, c.now)
 	return nil
 }
 

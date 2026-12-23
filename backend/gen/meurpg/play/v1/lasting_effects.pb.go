@@ -189,6 +189,10 @@ const (
 	EffectModifierKind_EFFECT_MODIFIER_KIND_CHECK_DISADVANTAGE EffectModifierKind = 26
 	// Weapon damage added to the caster's hits (hit has the details): a card of the caster's.
 	EffectModifierKind_EFFECT_MODIFIER_KIND_WEAPON_HIT_DAMAGE EffectModifierKind = 27
+	// The creature regains no hit points (Chill Touch).
+	EffectModifierKind_EFFECT_MODIFIER_KIND_NO_HEALING EffectModifierKind = 33
+	// Advantage on the attack rolls against the creature (Guiding Bolt: the next one).
+	EffectModifierKind_EFFECT_MODIFIER_KIND_ATTACKED_ADVANTAGE EffectModifierKind = 34
 )
 
 // Enum value maps for EffectModifierKind.
@@ -210,6 +214,8 @@ var (
 		25: "EFFECT_MODIFIER_KIND_SAVE_DISADVANTAGE",
 		26: "EFFECT_MODIFIER_KIND_CHECK_DISADVANTAGE",
 		27: "EFFECT_MODIFIER_KIND_WEAPON_HIT_DAMAGE",
+		33: "EFFECT_MODIFIER_KIND_NO_HEALING",
+		34: "EFFECT_MODIFIER_KIND_ATTACKED_ADVANTAGE",
 	}
 	EffectModifierKind_value = map[string]int32{
 		"EFFECT_MODIFIER_KIND_UNSPECIFIED":        0,
@@ -228,6 +234,8 @@ var (
 		"EFFECT_MODIFIER_KIND_SAVE_DISADVANTAGE":  25,
 		"EFFECT_MODIFIER_KIND_CHECK_DISADVANTAGE": 26,
 		"EFFECT_MODIFIER_KIND_WEAPON_HIT_DAMAGE":  27,
+		"EFFECT_MODIFIER_KIND_NO_HEALING":         33,
+		"EFFECT_MODIFIER_KIND_ATTACKED_ADVANTAGE": 34,
 	}
 )
 
@@ -2690,7 +2698,7 @@ const file_meurpg_play_v1_lasting_effects_proto_rawDesc = "" +
 	")EFFECT_DURATION_KIND_UNTIL_END_OF_TURN_OF\x10\x03\x12&\n" +
 	"\"EFFECT_DURATION_KIND_CONCENTRATION\x10\x04\x12(\n" +
 	"$EFFECT_DURATION_KIND_UNTIL_DISMISSED\x10\x05\x12\"\n" +
-	"\x1eEFFECT_DURATION_KIND_LONG_REST\x10\x06*\x83\x05\n" +
+	"\x1eEFFECT_DURATION_KIND_LONG_REST\x10\x06*\xd5\x05\n" +
 	"\x12EffectModifierKind\x12$\n" +
 	" EFFECT_MODIFIER_KIND_UNSPECIFIED\x10\x00\x12!\n" +
 	"\x1dEFFECT_MODIFIER_KIND_ROLL_DIE\x10\x01\x12!\n" +
@@ -2707,7 +2715,9 @@ const file_meurpg_play_v1_lasting_effects_proto_rawDesc = "" +
 	"%EFFECT_MODIFIER_KIND_ATTACK_ADVANTAGE\x10\x18\x12*\n" +
 	"&EFFECT_MODIFIER_KIND_SAVE_DISADVANTAGE\x10\x19\x12+\n" +
 	"'EFFECT_MODIFIER_KIND_CHECK_DISADVANTAGE\x10\x1a\x12*\n" +
-	"&EFFECT_MODIFIER_KIND_WEAPON_HIT_DAMAGE\x10\x1b*\x86\x01\n" +
+	"&EFFECT_MODIFIER_KIND_WEAPON_HIT_DAMAGE\x10\x1b\x12#\n" +
+	"\x1fEFFECT_MODIFIER_KIND_NO_HEALING\x10!\x12+\n" +
+	"'EFFECT_MODIFIER_KIND_ATTACKED_ADVANTAGE\x10\"*\x86\x01\n" +
 	"\x0eEffectRollKind\x12 \n" +
 	"\x1cEFFECT_ROLL_KIND_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17EFFECT_ROLL_KIND_ATTACK\x10\x01\x12\x19\n" +

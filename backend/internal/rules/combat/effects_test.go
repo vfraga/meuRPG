@@ -403,3 +403,10 @@ func TestAdvantageAndDisadvantageFromModifiers(t *testing.T) {
 		t.Error("HasAttackAdvantage")
 	}
 }
+
+func TestOnlyNoHealingStopsHitPoints(t *testing.T) {
+	t.Parallel()
+	if !RegainsNoHitPoints([]rules.EffectModifier{{Kind: rules.ModifierNoHealing}}) || RegainsNoHitPoints([]rules.EffectModifier{{Kind: rules.ModifierTempHP}}) {
+		t.Error("only no_healing stops a creature from regaining hit points")
+	}
+}

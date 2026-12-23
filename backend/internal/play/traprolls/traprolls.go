@@ -56,7 +56,10 @@ type Target[D any] struct {
 	AttackMode, SaveMode       combat.RollMode
 	AttackSources, SaveSources []combat.Source
 	Hide                       func(combat.Source) bool // the sources whose origin is the master's
-	SaveAuto                   bool
+	// Later is what the attacks after the first one at this creature roll with, when the first spends an effect
+	// on it (Guiding Bolt); nil when they roll as the first.
+	Later    *Modes
+	SaveAuto bool
 	// SaveDice are the dice the target's effects add to its saving throw (Bênção, Perdição).
 	SaveDice []D
 	// Lucky says the target is a halfling player's character: the app rolls a 1 on its saving
@@ -94,6 +97,24 @@ type AttackRoll struct {
 	// (0 for a normal roll), Counted which of the two came first, and Mode the mode.
 	Other, Counted int
 	Mode           combat.RollMode
+	// Later says the roll is a later attack at a creature whose Target.Later holds.
+	Later bool
+}
+
+// Modes are the mode and the circumstances of an attack.
+type Modes struct {
+	Mode    combat.RollMode
+	Sources []combat.Source
+}
+
+// AfterFirst is Target.Later of a creature: nil unless an effect on it gives the next attack against it advantage.
+func AfterFirst(creature combat.Creature) *Modes {
+	if creature.AttackedAdvantage == "" {
+		return nil
+	}
+	creature.AttackedAdvantage = ""
+	rest := combat.AttackMode(combat.AttackScene{Target: creature, Ranged: true}).Sources
+	return &Modes{Mode: combat.Resolve(rest), Sources: rest}
 }
 
 // SaveRoll is a creature's saving throw against the trap.
@@ -212,14 +233,18 @@ func (r rolls[D]) attacks(a *rulesv1.TrapAttack, out []Outcome[D]) ([]int, error
 // attack rolls one attack of the trap at a creature, and its damage when it hits.
 func (r rolls[D]) attack(a *rulesv1.TrapAttack, o *Outcome[D]) (bool, error) {
 	t := o.Target
-	face, other, counted, err := rollModed(r.d20, t.AttackMode)
+	mode, later := t.AttackMode, t.Later != nil && len(o.Attacks) > 0
+	if later {
+		mode = t.Later.Mode
+	}
+	face, other, counted, err := rollModed(r.d20, mode)
 	if err != nil {
 		return false, err
 	}
 	res := combat.ResolveAttack(int(a.GetBonus()), t.ArmorClass, face)
 	o.Attacks = append(o.Attacks, AttackRoll{
 		D20: face, Bonus: int(a.GetBonus()), Total: res.Total, ArmorClass: t.ArmorClass, Hit: res.Hit, Critical: res.Critical,
-		Other: other, Counted: counted, Mode: t.AttackMode,
+		Other: other, Counted: counted, Mode: mode, Later: later,
 	})
 	if !res.Hit {
 		return false, nil

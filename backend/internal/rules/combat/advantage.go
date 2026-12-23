@@ -95,6 +95,8 @@ const (
 	// SourceFightingCaster is the advantage a spell gives the save of a creature fighting the caster or its side
 	// (Charm Person).
 	SourceFightingCaster = "fighting_caster"
+	// SourceTargetEffect is what an effect on the target gives the attack rolls against it (Guiding Bolt).
+	SourceTargetEffect = "target_effect"
 	// SourceFavor is the roller's own Inspiration, spent for advantage before the d20 (RN-43).
 	SourceFavor = "favor"
 )
@@ -279,6 +281,9 @@ type Creature struct {
 	// CheckAdvantage are the abilities an effect that lasts gives it advantage on the ability
 	// checks of (Enhance Ability).
 	CheckAdvantage []string
+	// AttackedAdvantage is the key of the effect on the creature that gives the attack rolls against it advantage
+	// (Guiding Bolt); "" for none.
+	AttackedAdvantage string
 	// AttackDisadvantage is the key of the effect that lasts that gives its own attack rolls
 	// disadvantage (Vicious Mockery: "spell:vicious-mockery"), "" for none.
 	AttackDisadvantage string
@@ -459,6 +464,9 @@ func AttackMode(s AttackScene) AttackModeResult {
 	out.Sources = appendRules(out.Sources, sceneRules(s))
 	out.Sources = append(out.Sources, rangedSources(s)...)
 	out.Sources = append(out.Sources, attackerEffectSources(s)...)
+	if s.Target.AttackedAdvantage != "" {
+		out.Sources = append(out.Sources, Source{Kind: SourceTargetEffect, Effect: ModeAdvantage, Condition: s.Target.AttackedAdvantage})
+	}
 	if s.UnactedAdvantage != "" {
 		out.Sources = append(out.Sources, Source{Kind: SourceEffectAttack, Effect: ModeAdvantage, Condition: s.UnactedAdvantage})
 	}

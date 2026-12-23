@@ -83,6 +83,12 @@ const (
 	// ModifierAttackDisadvantage gives the creature's attack rolls disadvantage. With Once, its
 	// next attack roll spends the effect, hit or miss (Vicious Mockery). It takes no other field.
 	ModifierAttackDisadvantage = "attack_disadvantage"
+	// ModifierNoHealing makes the creature regain no hit points (Chill Touch): a heal is spent and gives back 0.
+	// Temporary hit points, a raised maximum and the master's correction are not healing. It takes no other field.
+	ModifierNoHealing = "no_healing"
+	// ModifierAttackedAdvantage gives advantage on the attack rolls against the creature. With Once, the next
+	// one spends the effect, hit or miss (Guiding Bolt). It takes no other field.
+	ModifierAttackedAdvantage = "attacked_advantage"
 	// ModifierRollBonus adds a flat Value to the rolls of AppliesTo (a +1 to attack rolls). It is not the die of
 	// roll_die, and it is not check_bonus, which is for one skill.
 	ModifierRollBonus = "roll_bonus"
@@ -190,7 +196,8 @@ type EffectModifier struct {
 	ExceptSource bool `json:"except_source,omitempty"`
 	// Once says the die is spent on the first roll it is added to, and the effect ends with it
 	// (Guidance, Resistance); on ModifierAttackDisadvantage, that the next attack roll spends it
-	// (Vicious Mockery: the effect stays, spent, until its clock ends it).
+	// (Vicious Mockery: the effect stays, spent, until its clock ends it); on ModifierAttackedAdvantage, that
+	// the next attack roll against the creature spends it (Guiding Bolt).
 	Once bool `json:"once,omitempty"`
 	// Choose says the caster picks the ability when casting (Enhance Ability).
 	Choose bool `json:"choose,omitempty"`
@@ -300,7 +307,8 @@ type EffectDef struct {
 	// spell asks), "hit" (Acid Arrow: the ones the spell attack hit) or "pool" (Sleep: the ones the
 	// pool of hit points reached; the condition is the one effects/spells.json gives the spell).
 	Applies string `json:"applies,omitempty"`
-	// PerTarget gives each creature of a pool an effect of its own, so that the master ends one alone.
+	// PerTarget gives each creature the spell holds (of a pool or of a charm) an effect of its own, so that the
+	// master ends one alone.
 	PerTarget bool `json:"per_target,omitempty"`
 	// EndsOnDamage ends the effect on a creature that takes damage, and on no other: EndsOnAnyDamage (Sleep) or
 	// EndsOnCasterSideDamage, only from someone on the caster's side (Charm Person).
@@ -380,7 +388,7 @@ var (
 		EffectDurationRounds, EffectDurationUntilStartOfTurnOf, EffectDurationUntilEndOfTurnOf,
 		EffectDurationConcentration, EffectDurationUntilDismissed, EffectDurationLongRest,
 	}
-	modifierKinds = []string{ModifierRollDie, ModifierACBonus, ModifierSpeedMultiplier, ModifierSaveAdvantage, ModifierExtraAction, ModifierNoMove, ModifierNoAction, ModifierNoReaction, ModifierCheckBonus, ModifierSpeedAdd, ModifierBaseAC, ModifierCheckAdvantage, ModifierConditionImmunity, ModifierTurnTempHP, ModifierAttackDisadvantage, ModifierRollBonus, ModifierTempHP, ModifierResistance, ModifierAttackAdvantage, ModifierSaveDisadvantage, ModifierCheckDisadvantage, ModifierAura, ModifierWeaponHitDamage}
+	modifierKinds = []string{ModifierRollDie, ModifierACBonus, ModifierSpeedMultiplier, ModifierSaveAdvantage, ModifierExtraAction, ModifierNoMove, ModifierNoAction, ModifierNoReaction, ModifierCheckBonus, ModifierSpeedAdd, ModifierBaseAC, ModifierCheckAdvantage, ModifierConditionImmunity, ModifierTurnTempHP, ModifierAttackDisadvantage, ModifierRollBonus, ModifierTempHP, ModifierResistance, ModifierAttackAdvantage, ModifierSaveDisadvantage, ModifierCheckDisadvantage, ModifierAura, ModifierWeaponHitDamage, ModifierNoHealing, ModifierAttackedAdvantage}
 	saveAbilities = []string{"str", "dex", "con", "int", "wis", "cha"}
 	// extraActions are the standard actions an extra action may be: the keys of
 	// effects/standard_actions.json.
@@ -532,11 +540,11 @@ func (c *content) checkEffectDefs(_ *combatEffectsFile, out *combatEffects) erro
 }
 
 // checkRiderDuration refuses a duration on a spell's entry, but for the rider of an instantaneous
-// spell, whose clock is its target's next turn (riderDurations), and until_dismissed on a spell of an hour or
-// more, whose time a fight does not count.
+// spell, whose clock is its target's next turn (riderDurations), or for a spell of 1 round that lasts to
+// the end of a turn instead (Guiding Bolt).
 func checkRiderDuration(sp *srd51.Spell, d *EffectDuration) error {
 	own := parseDuration(sp.Duration, sp.Concentration)
-	if secs, timed := own.Seconds(); d.Kind == EffectDurationUntilDismissed && timed && secs >= secondsPerHour {
+	if own.Kind == DurationTimed && own.Amount == 1 && own.Unit == DurationRound && d.Kind == EffectDurationUntilEndOfTurnOf {
 		return nil
 	}
 	if own.Kind != DurationInstantaneous {

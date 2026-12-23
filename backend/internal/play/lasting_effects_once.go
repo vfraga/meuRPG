@@ -12,12 +12,13 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
+	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
 
 // The effects a single roll spends (Guidance: "the spell then ends"; Resistance likewise, SRD
 // 5.1): the die is added to one roll, and the effect goes with it, with the casting that held it
 // and the caster's concentration. The roll that used the die is the caller's; this runs in its
-// transaction. The disadvantage Zombaria Viciosa gives the next attack roll is spent too, but its
+// transaction. What an attack roll uses up (Zombaria Viciosa, Raio Guiador) is spent too, but its
 // row stays until its clock ends it (spendAttackEffects).
 
 // spendOnceEffects ends the effects whose die a roll used.
@@ -121,29 +122,38 @@ func (s *Service) stopHeldConcentration(ctx context.Context, cc *combatTx, cs []
 	return true, nil
 }
 
-// spendAttackEffects spends the effects on the attacker whose disadvantage its attack roll used
-// (SRD 5.1, Vicious Mockery: the next attack roll the creature makes), hit or miss and whatever
-// mode the roll had: it was that roll. The row stays, spent, until its clock ends it (the end of
-// the target's next turn), so the master's undo of the roll gives the disadvantage back
-// (made.EffectsSpent, restoreContestState); a spent row gives none (effectAttackDisadvantage).
-func (s *Service) spendAttackEffects(ctx context.Context, c *combatTx, attacker playdb.Combatant, made *actionEvent) error {
+// spendAttackEffects spends what an attack roll used, hit or miss (Vicious Mockery on the attacker, Guiding Bolt on the
+// target; a trap has no attacker, ""). The rows stay spent until their clock, for the undo (unspend). It returns the ids.
+func (s *Service) spendAttackEffects(ctx context.Context, c *combatTx, attackerID, targetID string) ([]string, error) {
 	rows, err := c.q.ListLastingEffects(ctx, c.enc.ID)
 	if err != nil {
-		return fmt.Errorf("list the effects: %w", err)
+		return nil, fmt.Errorf("list the effects: %w", err)
 	}
+	var spent []string
 	for _, st := range rows {
-		if st.CombatantID != attacker.ID || st.SpentAt != nil || !spentByAttack(st) {
+		used := (st.CombatantID == attackerID && spentByAttack(st)) || (st.CombatantID == targetID && combat.HasAttackedAdvantage(effectModifiers(st)))
+		if st.SpentAt != nil || !used {
 			continue
 		}
 		if err := c.q.SetLastingEffectSpent(ctx, playdb.SetLastingEffectSpentParams{ID: st.ID, SpentAt: &c.now}); err != nil {
-			return fmt.Errorf("spend the effect: %w", err)
+			return nil, fmt.Errorf("spend the effect: %w", err)
 		}
-		made.EffectsSpent = append(made.EffectsSpent, st.ID)
+		spent = append(spent, st.ID)
+	}
+	return spent, nil
+}
+
+// unspend gives back the effects an attack roll spent (the master's undo). An effect its clock ended since is gone.
+func unspend(ctx context.Context, c *combatTx, ids []string) error {
+	for _, id := range ids {
+		if err := c.q.SetLastingEffectSpent(ctx, playdb.SetLastingEffectSpentParams{ID: id, SpentAt: nil}); err != nil {
+			return fmt.Errorf("give the effect back: %w", err)
+		}
 	}
 	return nil
 }
 
-// spentByAttack says the effect gives a disadvantage the next attack roll uses up.
+// spentByAttack says the effect gives a disadvantage the next attack roll of its bearer uses up.
 func spentByAttack(st playdb.CombatantState) bool {
 	return slices.ContainsFunc(effectModifiers(st), func(m rules.EffectModifier) bool {
 		return m.Kind == rules.ModifierAttackDisadvantage && m.Once

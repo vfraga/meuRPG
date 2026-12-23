@@ -158,6 +158,13 @@ func TestLoadCombatEffectsRefuses(t *testing.T) {
 			t.Errorf("the rider of an instantaneous spell, %s: %v", kind, err)
 		}
 	}
+	// A spell of 1 round may last to the end of a turn instead (Guiding Bolt), and to no other clock.
+	oneRound := &srd51.Spell{Duration: "1 round"}
+	for kind, ok := range map[string]bool{EffectDurationUntilEndOfTurnOf: true, EffectDurationUntilStartOfTurnOf: false} {
+		if err := checkRiderDuration(oneRound, &EffectDuration{Kind: kind, Anchor: EffectAnchorCaster}); (err == nil) != ok {
+			t.Errorf("a 1 round spell with %s: error = %v", kind, err)
+		}
+	}
 	cases := map[string]fstest.MapFS{
 		"a missing condition":            fixtureFile(allConditionsJSON("prone"), ``, ``),
 		"a condition that is not SRD":    fixtureFile(conds+`,"condition:bored":{"visibility":"public","changes_pt":["x"]}`, ``, ``),

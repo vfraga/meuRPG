@@ -56,9 +56,14 @@ func TestACharmAndWhyItPassedOverACreatureReachOnlyWhoMayReadThem(t *testing.T) 
 		})))
 	}
 	rt.toTurn(labelPens)
+	// A player who owns neither the charmed character nor the caster.
+	third := w.newPerson("Duda")
+	w.join(false, third)
+	watchers := map[*person]*streamWatcher{m: w.watchStream(m), rt.ana: w.watchStream(rt.ana), rt.caio: w.watchStream(rt.caio), third: w.watchStream(third)}
 	rt.putCharms(t)
-	rt.wantCharmsReadByTheirReaders(t)
-	rt.wantNoCharmWords(t)
+	rt.wantCharmsReadByTheirReaders(t, third)
+	rt.wantNoCharmWords(t, third)
+	rt.wantNoCharmWordsLive(t, watchers, third)
 	rt.ask(t, "a charm and a creature it passed over")
 }
 
@@ -83,7 +88,7 @@ func (rt *rollsTable) putCharms(t *testing.T) {
 }
 
 // wantCharmsReadByTheirReaders checks who reads each charm on its creature.
-func (rt *rollsTable) wantCharmsReadByTheirReaders(t *testing.T) {
+func (rt *rollsTable) wantCharmsReadByTheirReaders(t *testing.T, third *person) {
 	t.Helper()
 	m, ana, caio := rt.master, rt.ana, rt.caio
 	for _, label := range []string{labelToren, "Bandido"} {
@@ -97,24 +102,54 @@ func (rt *rollsTable) wantCharmsReadByTheirReaders(t *testing.T) {
 	if rt.charmOn(ana, labelToren) || rt.charmOn(ana, "Bandido") || rt.charmOn(caio, "Bandido") {
 		t.Error("a player reads a charm that is not their character's")
 	}
+	if rt.charmOn(third, labelToren) || rt.charmOn(third, "Bandido") {
+		t.Error("a player with no part in it reads a charm")
+	}
 }
 
 // wantNoCharmWords checks the words of a charm and of the passed-over reason in what each may not read: the caster's
-// player's log and combat, the other player's log and the table screen.
-func (rt *rollsTable) wantNoCharmWords(t *testing.T) {
+// player's log and combat, the other players' logs and combats and the table screen. The master reads all of them, so
+// that a missing needle is not a needle nobody could read.
+func (rt *rollsTable) wantNoCharmWords(t *testing.T, third *person) {
 	t.Helper()
+	all := []string{charmedKey, charmedTag, whyNotHuman}
+	master := rt.asText(t, rt.logOf(rt.master)) + rt.asText(t, rt.encounterOf(rt.master))
+	for _, needle := range all {
+		if !strings.Contains(master, needle) {
+			t.Fatalf("the master reads no %q: the needle is unreachable", needle)
+		}
+	}
 	screen := rt.asText(t, must(rt.master.screen.GetTableScreen(t.Context(), rq(&playv1.GetTableScreenRequest{CampaignId: rt.campaign}))))
 	for _, read := range []struct {
 		who, text string
 		needles   []string
 	}{
-		{"the caster's player", rt.asText(t, rt.logOf(rt.ana)) + rt.asText(t, rt.encounterOf(rt.ana)), []string{charmedKey, charmedTag, whyNotHuman}},
-		{"another player", rt.asText(t, rt.logOf(rt.caio)), []string{whyNotHuman}},
-		{"the table screen", screen, []string{charmedKey, charmedTag, whyNotHuman}},
+		{"the caster's player", rt.asText(t, rt.logOf(rt.ana)) + rt.asText(t, rt.encounterOf(rt.ana)), all},
+		{"the charmed character's player", rt.asText(t, rt.logOf(rt.caio)) + rt.asText(t, rt.encounterOf(rt.caio)), []string{whyNotHuman}},
+		{"a third player", rt.asText(t, rt.logOf(third)) + rt.asText(t, rt.encounterOf(third)), all},
+		{"the table screen", screen, all},
 	} {
 		for _, needle := range read.needles {
 			if strings.Contains(read.text, needle) {
 				t.Errorf("%s reads %q", read.who, needle)
+			}
+		}
+	}
+}
+
+// wantNoCharmWordsLive looks for the same words in the live events the charms sent, up to a line the master says after.
+func (rt *rollsTable) wantNoCharmWordsLive(t *testing.T, watchers map[*person]*streamWatcher, third *person) {
+	t.Helper()
+	at := rt.fence(t, rt.master, watchers, "depois do encanto")
+	for p, needles := range map[*person][]string{
+		rt.ana: {charmedKey, charmedTag, whyNotHuman}, third: {charmedKey, charmedTag, whyNotHuman}, rt.caio: {whyNotHuman},
+	} {
+		for _, ev := range watchers[p].since(0)[:at[p]] {
+			text := rt.asText(t, ev)
+			for _, needle := range needles {
+				if strings.Contains(text, needle) {
+					t.Errorf("%s's live event %s holds %q", p.name, eventCase(ev), needle)
+				}
 			}
 		}
 	}

@@ -69,6 +69,10 @@ enum EffectModifierKind {
   EFFECT_MODIFIER_KIND_CHECK_DISADVANTAGE = 26;
   // Weapon damage added to the caster's hits (hit has the details): a card of the caster's.
   EFFECT_MODIFIER_KIND_WEAPON_HIT_DAMAGE = 27;
+  // The creature regains no hit points (Chill Touch).
+  EFFECT_MODIFIER_KIND_NO_HEALING = 33;
+  // Advantage on the attack rolls against the creature (Guiding Bolt: the next one).
+  EFFECT_MODIFIER_KIND_ATTACKED_ADVANTAGE = 34;
 }
 
 // EffectRollKind is a roll an effect's die or flat bonus (ROLL_DIE, ROLL_BONUS) touches.

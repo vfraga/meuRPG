@@ -50,3 +50,14 @@ func TestRolledMode(t *testing.T) {
 		}
 	}
 }
+
+func TestANaturalTwentyUnderNoHealingIsOneSuccess(t *testing.T) {
+	t.Parallel()
+	r, outcome := Settle(20, 0, 0, 0, true)
+	if outcome != Success || r.Successes != 1 || r.Failures != 0 || r.HP != 0 {
+		t.Errorf("under no healing = %+v %s, want one success", r, outcome)
+	}
+	if r, outcome = Settle(20, 0, 0, 0, false); outcome != Revived || r.HP != 1 {
+		t.Errorf("without it = %+v %s, want revived with 1", r, outcome)
+	}
+}

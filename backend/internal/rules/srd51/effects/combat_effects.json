@@ -1,5 +1,5 @@
 {
-  "source": "SRD 5.1 (CC BY 4.0): \"Conditions\" (the 15 conditions and exhaustion), \"Duration\", \"Concentration\", \"Combat\" (the Dodge action), and the spells Bless, Bane, Haste, Hold Person, Web, Entangle, Mage Armor, Pass without Trace, Longstrider, Guidance, Resistance, Enhance Ability, Heroism, Shield of Faith, Sleep, Color Spray and Vicious Mockery. The texts shown to the table are ours.",
+  "source": "SRD 5.1 (CC BY 4.0): \"Conditions\" (the 15 conditions and exhaustion), \"Duration\", \"Concentration\", \"Combat\" (the Dodge action), and the spells Bless, Bane, Haste, Hold Person, Web, Entangle, Mage Armor, Pass without Trace, Longstrider, Guidance, Resistance, Enhance Ability, Heroism, Shield of Faith, Sleep, Color Spray, Vicious Mockery, Chill Touch and Guiding Bolt. The texts shown to the table are ours.",
   "conditions": {
     "condition:blinded": {
       "visibility": "public",
@@ -164,7 +164,6 @@
       "ends_on_damage": "caster_side",
       "visibility": "owner",
       "conditions": ["condition:charmed"],
-      "duration": {"kind": "until_dismissed"},
       "tags_pt": ["Quando a magia acabar, saberá que foi enfeitiçado por quem conjurou"]
     },
     "spell:animal-friendship": {
@@ -174,8 +173,7 @@
       "per_target": true,
       "ends_on_damage": "caster_side",
       "visibility": "owner",
-      "conditions": ["condition:charmed"],
-      "duration": {"kind": "until_dismissed"}
+      "conditions": ["condition:charmed"]
     },
     "spell:faerie-fire": {
       "applies": "failed_save",
@@ -202,6 +200,19 @@
       "turn_trigger": {"dice": "2d4", "damage_type": "damage-type:acid", "max_triggers": 1, "per_slot_level": "1d4"},
       "player_label_pt": "Corroído por ácido",
       "tags_pt": ["Mais dano de ácido no fim do próximo turno"]
+    },
+    "spell:chill-touch": {
+      "applies": "hit",
+      "visibility": "public",
+      "modifiers": [{"kind": "no_healing"}],
+      "tags_pt": ["Não recupera PV até o início do próximo turno de quem conjurou"]
+    },
+    "spell:guiding-bolt": {
+      "applies": "hit",
+      "visibility": "public",
+      "duration": {"kind": "until_end_of_turn_of", "anchor": "caster"},
+      "modifiers": [{"kind": "attacked_advantage", "once": true}],
+      "tags_pt": ["O próximo ataque contra você tem vantagem"]
     },
     "spell:ray-of-frost": {
       "applies": "hit",

@@ -28,8 +28,8 @@ func TestTheCharmSpellsRows(t *testing.T) {
 func wantCharm(t *testing.T, defs ...*EffectDef) {
 	t.Helper()
 	for _, d := range defs {
-		if d.EndsOnDamage != EndsOnCasterSideDamage || !d.PerTarget || d.Duration == nil || d.Duration.Kind != EffectDurationUntilDismissed {
-			t.Errorf("%s = %+v, want an effect for each creature that ends by harm from the caster's side and no round", d.Key, d)
+		if d.EndsOnDamage != EndsOnCasterSideDamage || !d.PerTarget || d.Duration != nil {
+			t.Errorf("%s = %+v, want an effect for each creature that ends by harm from the caster's side and takes its time from the spell", d.Key, d)
 		}
 	}
 }
@@ -55,19 +55,6 @@ func TestTheNewEffectFieldsAreChecked(t *testing.T) {
 		tc.mutate(d)
 		if err := c.checkEffectDef("f.json", d, all); (err != nil) != tc.bad {
 			t.Errorf("%s: %v, want a refusal %v", name, err, tc.bad)
-		}
-	}
-}
-
-func TestOnlyALongSpellSkipsItsClock(t *testing.T) {
-	t.Parallel()
-	open := &EffectDuration{Kind: EffectDurationUntilDismissed}
-	for _, tc := range []struct {
-		duration string
-		ok       bool
-	}{{"1 hour", true}, {"24 hours", true}, {"10 minutes", false}, {"1 minute", false}} {
-		if err := checkRiderDuration(&srd51.Spell{Duration: tc.duration}, open); (err == nil) != tc.ok {
-			t.Errorf("%s: %v, want ok %v", tc.duration, err, tc.ok)
 		}
 	}
 }

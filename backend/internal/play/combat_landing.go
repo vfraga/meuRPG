@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"slices"
 	"time"
 
 	"connectrpc.com/connect"
@@ -82,11 +83,35 @@ func (s *Service) landDamage(ctx context.Context, c *combatTx, p playdb.PendingD
 	return hit, nil, nil
 }
 
+// regainsNothing says an effect stops the creature from regaining hit points (Chill Touch). Every road that heals asks it; a death save reads its own states.
+func regainsNothing(ctx context.Context, q *playdb.Queries, who playdb.Combatant) (bool, error) {
+	var rows []playdb.CombatantState
+	var err error
+	if holdsHP(who) {
+		rows, err = q.ListLastingEffects(ctx, who.EncounterID)
+	} else {
+		rows, err = q.ListCombatEffectsOfCharacter(ctx, who.CharacterID)
+	}
+	if err != nil {
+		return false, fmt.Errorf("list the effects on the healed: %w", err)
+	}
+	return slices.ContainsFunc(rows, func(st playdb.CombatantState) bool {
+		return (!holdsHP(who) || st.CombatantID == who.ID) && combat.RegainsNoHitPoints(effectModifiers(st))
+	}), nil
+}
+
 // healCombatant heals a combatant: an NPC's hit points, up to its maximum, or a player's character's through the vitals
-// (healed from 0 it gets up and its death saves reset, RN-03). A heal of 0 changes nothing, and so does a heal of the dead. The hit says how much it
+// (healed from 0 it gets up and its death saves reset, RN-03). A heal of 0 changes nothing, and so does a heal of the dead or of one that regains nothing. The hit says how much it
 // regained, with what an undo needs; the vitals are the character's after.
 func (s *Service) healCombatant(ctx context.Context, c *combatTx, target playdb.Combatant, amount int32) (damageHit, *playv1.CharacterVitals, error) {
 	hit := damageHit{Target: target.ID, Applied: true}
+	blocked, err := regainsNothing(ctx, c.q, target)
+	if err != nil {
+		return hit, nil, err
+	}
+	if blocked {
+		amount = 0
+	}
 	if holdsHP(target) {
 		before := hpOf(target)
 		r := combat.ApplyHeal(int(before.HP), int(conv.OrZero(target.HpMax)), int(amount))

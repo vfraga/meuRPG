@@ -52,7 +52,7 @@ func (g effectGroup) first() playdb.CombatantState {
 func groupsOf(rows []playdb.CombatantState) []effectGroup {
 	var out []effectGroup
 	for _, st := range rows {
-		if !isEffect(st) {
+		if !isEffect(st) || (st.SpentAt != nil && combat.HasAttackedAdvantage(effectModifiers(st))) { // used up: on no card
 			continue
 		}
 		i := slices.IndexFunc(out, func(g effectGroup) bool {
@@ -486,6 +486,8 @@ var modifierKindProto = map[string]playv1.EffectModifierKind{
 	rules.ModifierSaveDisadvantage:  playv1.EffectModifierKind_EFFECT_MODIFIER_KIND_SAVE_DISADVANTAGE,
 	rules.ModifierCheckDisadvantage: playv1.EffectModifierKind_EFFECT_MODIFIER_KIND_CHECK_DISADVANTAGE,
 	rules.ModifierWeaponHitDamage:   playv1.EffectModifierKind_EFFECT_MODIFIER_KIND_WEAPON_HIT_DAMAGE,
+	rules.ModifierNoHealing:         playv1.EffectModifierKind_EFFECT_MODIFIER_KIND_NO_HEALING,
+	rules.ModifierAttackedAdvantage: playv1.EffectModifierKind_EFFECT_MODIFIER_KIND_ATTACKED_ADVANTAGE,
 }
 
 // rollKindProto maps the rolls a modifier touches.

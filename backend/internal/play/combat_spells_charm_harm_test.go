@@ -162,6 +162,81 @@ func TestAnAllysZoneDamageEndsTheCharm(t *testing.T) {
 	a.wantCharmed(t, e, "outside the aura", charmPersonSpell, "Bandida")
 }
 
+// A zone's damage on a character waits for the master; its dealer is still who cast the zone. The caster of the
+// charm and of the zone are both NPCs, and the zone's save is the character's player's.
+func TestAnNPCsCharmOnACharacterEndsWithTheZoneDamageOfAnNPCAlly(t *testing.T) {
+	t.Parallel()
+	a, e := charmTable(t, priestOne)
+	a.mustAddEffect(t, e, charmPersonSpell, []string{"Toren"}, func(r *playv1.AddLastingEffectRequest) { r.CasterId = a.id(t, "Goblin") })
+	a.stand(t, squares{"Sacerdote": {8, 3}, "Toren": {7, 3}, "Pensantus": {1, 7}, "Brisa": {2, 7}, "Goblin": {14, 6}})
+	a.passTo(t, e, "Sacerdote")
+	a.mustCast(t, a.master, e, "Sacerdote", spiritGuardiansKey, slotOfLevel(3), nil, func(r *playv1.CastSpellRequest) {
+		r.Area = &playv1.CastSpellRequest_Origin{Origin: at(8, 3)}
+	})
+	a.passTo(t, e, "Pensantus")
+	if _, err := a.endTurnRaw(t, a.master, e, true); err != nil { // to Toren's turn, with the aura's question left open
+		t.Fatalf("EndTurn() error = %v", err)
+	}
+	w := a.windowOf(t, a.caio, playv1.ReactionKind_REACTION_KIND_EFFECT_SAVE)
+	if w == nil {
+		t.Fatal("Toren's player has no question for the aura's save")
+	}
+	a.h.roller.queue(4, 4, 4)
+	if _, err := a.rollEffectSave(t, a.caio, a.get(t, a.master), w.GetId(), effectSaveFace(2)); err != nil {
+		t.Fatalf("RollEffectSave() error = %v", err)
+	}
+	a.wantCharmed(t, e, "while the damage waits for the master", charmPersonSpell, "Toren")
+	var pending string
+	if err := a.h.pool.QueryRow(t.Context(), `SELECT id FROM pending_damages WHERE target_id = $1 AND effect_source_key = $2`, a.id(t, "Toren"), spiritGuardiansKey).Scan(&pending); err != nil {
+		t.Fatalf("read the zone's damage: %v", err)
+	}
+	if _, err := a.settle(t, a.master, e, pending, true); err != nil {
+		t.Fatalf("ApplyPendingDamage() error = %v", err)
+	}
+	a.wantNotCharmed(t, e, "after the master applies the damage", charmPersonSpell, "Toren")
+	a.mustUndo(t, e)
+	a.wantCharmed(t, e, "after the undo of the damage", charmPersonSpell, "Toren")
+}
+
+// The damage an effect deals at the end of a turn (Acid Arrow's) has the effect's caster for its dealer.
+func TestAnAllysDamageOverTimeEndsTheCharm(t *testing.T) {
+	t.Parallel()
+	a := newDuel(t)
+	e := a.hitFight(t)
+	res := a.castOn(t, e, acidArrow, 2, "Capitão Goblin")
+	a.mustDamage(t, a.ana, e, a.targetOf(t, e, res, "Capitão Goblin").GetPendingDamageId(), typedDamage(4))
+	a.mustAddEffect(t, e, charmPersonSpell, []string{"Capitão Goblin"}, func(r *playv1.AddLastingEffectRequest) { r.CasterId = a.id(t, "Toren") })
+	a.passTo(t, e, "Capitão Goblin")
+	a.wantCharmed(t, e, "before the acid burns", charmPersonSpell, "Capitão Goblin")
+	hp, _, _ := a.hp(t, "Capitão Goblin")
+	a.h.roller.queue(2, 2)
+	a.passTo(t, e, "Pensantus") // the captain and the goblin share a turn: it ends for both
+	if after, _, _ := a.hp(t, "Capitão Goblin"); after >= hp {
+		t.Fatalf("the captain has %d hit points, want the acid's damage from %d", after, hp)
+	}
+	a.wantNotCharmed(t, e, "after the acid", charmPersonSpell, "Capitão Goblin")
+}
+
+// A zone's damage on a creature whose save the master answers lands with the answer.
+func TestAZonesDamageLandedByTheMastersAnswerEndsTheCharm(t *testing.T) {
+	t.Parallel()
+	c := druidCave(t)
+	e := c.bossFight(t, "monster:vampire-vampire", "Vampiro")
+	c.mustAddEffect(t, e, charmPersonSpell, []string{"Vampiro"}, func(r *playv1.AddLastingEffectRequest) { r.CasterId = c.id(t, "Brisa") })
+	c.mustCastArea(t, c.caio, "Toren", moonbeamKey, slotOfLevel(2), at(8, 7), nil)
+	c.endTurnsUntilAsked(t, e)
+	w := c.windowOf(t, c.master, playv1.ReactionKind_REACTION_KIND_EFFECT_SAVE)
+	if w == nil {
+		t.Fatalf("the vampire in the beam is not asked: windows = %v", c.windows(t, c.master))
+	}
+	c.wantCharmed(t, e, "before the answer", charmPersonSpell, "Vampiro")
+	c.h.roller.queue(5, 5)
+	if _, err := c.answerBoss(t, w, 1, false); err != nil {
+		t.Fatalf("RollEffectSave() error = %v", err)
+	}
+	c.wantNotCharmed(t, e, "after the beam's damage", charmPersonSpell, "Vampiro")
+}
+
 func TestTheUndoOfTheDamagePutsTheCharmBack(t *testing.T) {
 	t.Parallel()
 	a, e := charmTable(t, banditA, banditB)

@@ -95,10 +95,11 @@ type trapCaughtEvent struct {
 	// On a map with the fog of war, Fogged says an NPC was caught and SeenBy lists the
 	// players (user IDs) who saw it then: the firing is public, the NPC's part of its
 	// line is theirs alone (combat_fog.go).
-	Fogged     bool     `json:"fogged,omitempty"`
-	SeenBy     []string `json:"seen_by,omitempty"`
-	CondSet    bool     `json:"cond_set,omitempty"`
-	CondBefore []string `json:"cond_before,omitempty"`
+	Fogged       bool     `json:"fogged,omitempty"`
+	SeenBy       []string `json:"seen_by,omitempty"`
+	CondSet      bool     `json:"cond_set,omitempty"`
+	CondBefore   []string `json:"cond_before,omitempty"`
+	EffectsSpent []string `json:"effects_spent,omitempty"`
 }
 
 // trapAttackEvent is one attack of the trap at a creature.
@@ -322,6 +323,12 @@ func (s *Service) caughtInCombat(ctx context.Context, c *combatTx, pointID strin
 	for _, a := range o.Attacks {
 		cc.Attacks = append(cc.Attacks, trapAttackEventOf(a, o.Target))
 	}
+	if len(o.Attacks) > 0 {
+		var err error
+		if cc.EffectsSpent, err = s.spendAttackEffects(ctx, c, "", who.ID); err != nil {
+			return trapCaughtEvent{}, err
+		}
+	}
 	cc.Saves = savesEventOf(o.Saves)
 	cc.SaveSources = sourceRecs(o.Target.SaveSources, o.Target.Hide)
 	if err := giveTrapConditions(ctx, c, &cc, &who, o.Conditions); err != nil {
@@ -384,9 +391,13 @@ func attackOutcome(a traprolls.AttackRoll) string {
 
 // trapAttackEventOf is an attack roll at the target as the event keeps it.
 func trapAttackEventOf(a traprolls.AttackRoll, t trapTarget) trapAttackEvent {
+	sources := t.AttackSources
+	if a.Later {
+		sources = t.Later.Sources
+	}
 	return trapAttackEvent{
 		D20: conv.Int32(a.D20), Modifier: conv.Int32(a.Bonus), Total: conv.Int32(a.Total), Outcome: attackOutcome(a), TargetAC: conv.Int32(a.ArmorClass),
-		D20B: conv.Int32(a.Other), Counted: conv.Int32(a.Counted), Mode: advantage.ModeKey(a.Mode), Sources: sourceRecs(t.AttackSources, t.Hide),
+		D20B: conv.Int32(a.Other), Counted: conv.Int32(a.Counted), Mode: advantage.ModeKey(a.Mode), Sources: sourceRecs(sources, t.Hide),
 	}
 }
 
@@ -467,6 +478,9 @@ func (s *Service) takeBackTrap(ctx context.Context, c *combatTx, ev trapFireEven
 	// part by part to where each part found them.
 	for _, cc := range slices.Backward(ev.Caught) {
 		who, ok := find(cc.Target)
+		if err := unspend(ctx, c, cc.EffectsSpent); err != nil {
+			return err
+		}
 		if err := takeBackDamages(ctx, c, cc, who, ok); err != nil {
 			return err
 		}
@@ -925,6 +939,7 @@ func (s *Service) trapModesOf(ctx context.Context, tx pgx.Tx, campaignID string,
 	attack := combat.AttackMode(combat.AttackScene{Target: creature, Ranged: true})
 	out.AttackSources = attack.Sources
 	out.AttackMode = combat.Resolve(attack.Sources)
+	out.Later = traprolls.AfterFirst(creature)
 	if ability != "" {
 		sources := combat.SaveMode(combat.SaveScene{Creature: creature, Ability: ability, EffectVisible: trap.Knows(c.CharacterID), Against: against})
 		out.SaveSources, out.SaveMode = sources, combat.Resolve(sources)

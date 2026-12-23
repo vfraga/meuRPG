@@ -145,7 +145,7 @@ func modifierFieldSuffix(err error) string {
 }
 
 // refusedForTableSpell are the kinds of modifier a table spell's effect does not offer.
-var refusedForTableSpell = []string{ModifierAura, ModifierBaseAC, ModifierExtraAction, ModifierNoMove, ModifierNoAction, ModifierNoReaction, ModifierConditionImmunity, ModifierTurnTempHP}
+var refusedForTableSpell = []string{ModifierAura, ModifierBaseAC, ModifierExtraAction, ModifierNoMove, ModifierNoAction, ModifierNoReaction, ModifierConditionImmunity, ModifierTurnTempHP, ModifierNoHealing, ModifierAttackedAdvantage}
 
 // spellModifierRefusal refuses what a modifier may be in the SRD's file but makes no sense for a table
 // spell: the base armor class and the extra action need the engine's own working out, and the rest are

@@ -180,6 +180,8 @@ const (
 	// The advantage or disadvantage a spell gives a save because of the target's creature type (Blight: disadvantage for a plant). Only
 	// the master reads it: a player reads "Outra fonte" and never the type (RN-10).
 	AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_TARGET_CREATURE_TYPE AdvantageSourceKind = 118
+	// An effect on the target that changes the attack rolls against it. The text names the effect; a player reads "Outra fonte" when the master hides it.
+	AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_TARGET_EFFECT AdvantageSourceKind = 119
 )
 
 // Enum value maps for AdvantageSourceKind.
@@ -235,6 +237,7 @@ var (
 		116: "ADVANTAGE_SOURCE_KIND_FAVOR",
 		117: "ADVANTAGE_SOURCE_KIND_FIGHTING_CASTER",
 		118: "ADVANTAGE_SOURCE_KIND_TARGET_CREATURE_TYPE",
+		119: "ADVANTAGE_SOURCE_KIND_TARGET_EFFECT",
 	}
 	AdvantageSourceKind_value = map[string]int32{
 		"ADVANTAGE_SOURCE_KIND_UNSPECIFIED":          0,
@@ -287,6 +290,7 @@ var (
 		"ADVANTAGE_SOURCE_KIND_FAVOR":                116,
 		"ADVANTAGE_SOURCE_KIND_FIGHTING_CASTER":      117,
 		"ADVANTAGE_SOURCE_KIND_TARGET_CREATURE_TYPE": 118,
+		"ADVANTAGE_SOURCE_KIND_TARGET_EFFECT":        119,
 	}
 )
 
@@ -1959,7 +1963,7 @@ const file_meurpg_play_v1_combat_rolls_proto_rawDesc = "" +
 	"\x15ROLL_MODE_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10ROLL_MODE_NORMAL\x10\x01\x12\x17\n" +
 	"\x13ROLL_MODE_ADVANTAGE\x10\x02\x12\x1a\n" +
-	"\x16ROLL_MODE_DISADVANTAGE\x10\x03*\xd5\x10\n" +
+	"\x16ROLL_MODE_DISADVANTAGE\x10\x03*\xfe\x10\n" +
 	"\x13AdvantageSourceKind\x12%\n" +
 	"!ADVANTAGE_SOURCE_KIND_UNSPECIFIED\x10\x00\x12&\n" +
 	"\"ADVANTAGE_SOURCE_KIND_PRONE_TARGET\x10\x01\x12(\n" +
@@ -2011,7 +2015,8 @@ const file_meurpg_play_v1_combat_rolls_proto_rawDesc = "" +
 	"#ADVANTAGE_SOURCE_KIND_SUNLIGHT_SAVE\x10s\x12\x1f\n" +
 	"\x1bADVANTAGE_SOURCE_KIND_FAVOR\x10t\x12)\n" +
 	"%ADVANTAGE_SOURCE_KIND_FIGHTING_CASTER\x10u\x12.\n" +
-	"*ADVANTAGE_SOURCE_KIND_TARGET_CREATURE_TYPE\x10v*\xb3\x01\n" +
+	"*ADVANTAGE_SOURCE_KIND_TARGET_CREATURE_TYPE\x10v\x12'\n" +
+	"#ADVANTAGE_SOURCE_KIND_TARGET_EFFECT\x10w*\xb3\x01\n" +
 	"\x15RollModeRequestStatus\x12(\n" +
 	"$ROLL_MODE_REQUEST_STATUS_UNSPECIFIED\x10\x00\x12$\n" +
 	" ROLL_MODE_REQUEST_STATUS_PENDING\x10\x01\x12%\n" +

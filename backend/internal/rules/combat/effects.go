@@ -365,6 +365,20 @@ func HasAttackAdvantage(modifiers []rules.EffectModifier) bool {
 	})
 }
 
+// RegainsNoHitPoints says the modifiers stop the creature from regaining hit points.
+func RegainsNoHitPoints(modifiers []rules.EffectModifier) bool {
+	return slices.ContainsFunc(modifiers, func(m rules.EffectModifier) bool {
+		return m.Kind == rules.ModifierNoHealing
+	})
+}
+
+// HasAttackedAdvantage says the modifiers give the attack rolls against the creature advantage.
+func HasAttackedAdvantage(modifiers []rules.EffectModifier) bool {
+	return slices.ContainsFunc(modifiers, func(m rules.EffectModifier) bool {
+		return m.Kind == rules.ModifierAttackedAdvantage
+	})
+}
+
 // EffectResistances are the modifiers the resistance effects among the modifiers make, from the
 // effect source (its key), for the damage steps. nonmagical_bps becomes the three physical types
 // limited to nonmagical attacks.

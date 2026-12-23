@@ -27,6 +27,7 @@ var (
 	}
 	// fixedTagsPT are the kinds whose label has no number or list in it.
 	fixedTagsPT = map[string]string{
+		ModifierNoHealing: "Não recupera PV", ModifierAttackedAdvantage: "Vantagem em ataques contra você",
 		ModifierNoMove: "Sem deslocamento", ModifierNoAction: "Sem ações", ModifierNoReaction: "Sem reações",
 		ModifierAttackAdvantage: "Vantagem em ataques", ModifierAttackDisadvantage: "Desvantagem em ataques",
 		ModifierExtraAction: "Ação extra",
