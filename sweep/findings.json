@@ -327,5 +327,116 @@
   "evidence": "sweep/evidence/speak-as-without-the-new-npc.png",
   "by_hand": "Reload the page.",
   "sure": "yes, twice; the NPC was made and staged through the API, as a second tab does"
+ },
+ {
+  "id": "s3-A16-1",
+  "area": "A16",
+  "situation": 6,
+  "title": "In a fight without a map, Entangle restrains nobody: a creature that fails its save has no condition.",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "Start a fight without a map.",
+   "The druid casts Constrição (Entangle) on two creatures; one fails the save.",
+   "Look at that creature on the master's page and on a phone."
+  ],
+  "got": "The log says that the save failed and the druid concentrates, but the creature carries no condition and its attacks and the attacks on it stay as they were. In the same fight Hold Person does put \"Paralisado\" on the creature that fails. When the master marks it by hand, the mark also stays after the druid's concentration ends.",
+  "should": "The creature that failed reads \"Impedido\" until the spell ends, as with Hold Person.",
+  "source": "docs/product/rules.md, \"Entangle\": \"a failure restrains the creature until the spell ends\". SRD, Entangle, says the same. docs/architecture/play/spell-zones.md says that without a grid there is no zone; no product sentence says that the condition is then left out.",
+  "evidence": "sweep/evidence/A16-28-theatre.jsonl, sweep/evidence/A16-4-round-two.jsonl, sweep/evidence/A16-5-druid-falls.jsonl",
+  "by_hand": "The master opens the creature, \"Condições\", \"Impedido\", \"Salvar condições\": 4 taps for each creature, and again to take it off when the spell ends.",
+  "sure": "yes, in two fights"
+ },
+ {
+  "id": "s3-A16-2",
+  "area": "A16",
+  "situation": 6,
+  "title": "The damage line does not add up when a second kind of damage counts: \"1d8 (7) + 2 = 10 de dano perfurante\".",
+  "kind": "false",
+  "often": "each fight",
+  "steps": [
+   "An artificer of the table, whose own subclass adds 1d6 force to a ranged hit, hits with the light crossbow.",
+   "Tick the extra and roll the damage on the phone."
+  ],
+  "got": "The large line reads \"1d8 (7) + 2 = 10 de dano perfurante\". The two lines under it are right: \"Besta leve 1d8 (7) + 2 = 9\" and \"Golpe calibrado 1d6 (1) = 1\".",
+  "should": "The large line shows a sum that is true, and does not call force damage piercing.",
+  "source": "Rule 3 of the brief, and how a table plays: people check the sum aloud. The hit points taken (10) are right.",
+  "evidence": "sweep/evidence/a16-extra-result.png, sweep/evidence/A16-21-extra.jsonl",
+  "by_hand": "none needed; the player reads the two lines under it",
+  "sure": "seen once, on a phone, with the table's own content; not tried with an SRD feature"
+ },
+ {
+  "id": "s3-A16-3",
+  "area": "A16",
+  "situation": 12,
+  "title": "A character's gold cannot be written anywhere: the sheet says \"Sem moedas\" and the editor has no field for coins.",
+  "kind": "missing",
+  "often": "each session",
+  "steps": [
+   "The party finds 47 gold pieces.",
+   "The master opens a character's sheet, reads \"Sem moedas\", and opens \"Editar ficha\", step 6, \"Equipamento\"."
+  ],
+  "got": "There is no field for coins in the editor and no control on the sheet. The sheet goes on reading \"Sem moedas\". A treasure on the map counts only as found, with its value.",
+  "should": "The master, or the player with the master, writes down the coins and the sheet shows them.",
+  "source": "No sentence of the product decides it. SRD, \"Coinage\"; how a table plays: gold is shared out after every fight. The sheet itself has a place that says \"no coins\".",
+  "evidence": "sweep/evidence/A16-27-gold.jsonl, sweep/evidence/A16-25-loot.jsonl",
+  "by_hand": "A line of text in \"Itens de equipamento\", such as \"47 PO\": 3 taps and the text for each character, by the master alone, and the sheet still says \"Sem moedas\".",
+  "sure": "yes for the master's editor and sheet; the player's sheet is locked and shows no control"
+ },
+ {
+  "id": "s3-A16-4",
+  "area": "A16",
+  "situation": 13,
+  "title": "A rest is always for the whole party: the master cannot leave out somebody who kept watch or is elsewhere.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "The party is split, or one of them does not rest.",
+   "The master opens \"Descanso curto\" or \"Descanso longo\"."
+  ],
+  "got": "The panel lists what comes back \"para quem estiver na campanha\" and offers only \"Descansar\" and \"Cancelar\". Everybody gets it, the character whose player went home too.",
+  "should": "The master chooses who rests.",
+  "source": "SRD, \"Resting\": a rest is taken by a character. No sentence of the product says that it must be everybody.",
+  "evidence": "sweep/evidence/a16-short-rest.png, sweep/evidence/A16-7-short-rest.jsonl",
+  "by_hand": "The master takes it back afterwards on that character in \"Ajustar\": hit points, slots and Hit Dice one by one (taps not counted).",
+  "sure": "yes for what the panel offers"
+ },
+ {
+  "id": "s3-A16-5",
+  "area": "A16",
+  "situation": 14,
+  "title": "At the session, no player is told that experience came or that the character can go up a level.",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "The players have the live page open on their phones.",
+   "The master gives experience and all reach level 4.",
+   "Read the players' live page and its \"Ficha\" tab."
+  ],
+  "got": "Nothing changes on either. Only the full sheet, one page further, says \"Quira pode subir de nível\". The master's live page does mark each character.",
+  "should": "The player's live page says it, or a short notice does.",
+  "source": "RN-12 names where the label shows: the list of characters, \"Experiência\" and the sheet; it does not say that the live page stays silent. Who is confused: the player, who waits until somebody says to open the full sheet.",
+  "evidence": "sweep/evidence/A16-9-level-up.jsonl",
+  "by_hand": "The master says it aloud; the player opens \"Ficha\", \"Abrir a ficha completa\" and \"Subir para o nível 4\" (3 taps).",
+  "sure": "yes, on two phones"
+ },
+ {
+  "id": "s3-A16-6",
+  "area": "A16",
+  "situation": 14,
+  "title": "A player who rolls a low Hit Die for the new level can still take the average, and the master does not read that a die was rolled.",
+  "kind": "missing",
+  "often": "rare",
+  "steps": [
+   "A player goes up a level and chooses \"Rolar 1d8\"; the app rolls 3 or 4.",
+   "The player reloads the page, or does it from the other device, chooses \"Média: 5\" and confirms.",
+   "The master opens \"O que mudou\"."
+  ],
+  "got": "The level takes the average. The master reads \"Média: 5, mais o modificador de Constituição\" and nothing of the die.",
+  "should": "The die that was rolled counts, or the master reads that it was rolled and left.",
+  "source": "MR-040: \"the server rolls and stores the result, and rolling again returns the same one\", so a die is meant to stand. RN-24 lets the player choose \"between the two\" and does not say when the choice ends.",
+  "evidence": "sweep/evidence/A16-10-level-up.jsonl, sweep/evidence/A16-11-level-up.jsonl",
+  "by_hand": "none, the master does not know",
+  "sure": "yes, by taps with a 4 and through the API with a 3"
  }
 ]

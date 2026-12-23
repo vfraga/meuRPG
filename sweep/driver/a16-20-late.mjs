@@ -1,0 +1,10 @@
+// A16-19 (end), 20, 21: Dorn's damage by a double tap; the wizard down and stable or not, a condition, a concentration; the session ends in the middle of the fight; next week.
+import { evidence, note, sleep } from './lib.mjs';
+import { open, read, shot, close } from './ui.mjs';
+import { table, load, save, F, P, g as G, fight, end, agree, sameFight, entries, vitals } from './evening.mjs';
+process.on('uncaughtException', (e) => { console.log('STOP', e.message.split('\n')[0]); process.exit(1); });
+evidence('A16-20-late'); const p = await table(); const { M } = p; const { id, enc, ch } = load(); const g = G(id), url = `/campaigns/${id}/session`; const [a, m, b] = await Promise.all([open(p.A, { phone: true, url }), open(M, { url }), open(p.B, { phone: true, url })]); const dl = a.getByRole('dialog').last();
+await a.getByRole('button', { name: /Rolar o dano/ }).click(); await a.waitForTimeout(500); await dl.getByRole('button', { name: /no app/ }).dblclick(); await a.waitForTimeout(1500); console.log('[damage]', (await read(a, 9000)).slice(-520)); await shot(a, 'a16-damage-rolled'); const l0 = (await entries(M, id, enc))[0]; console.log(JSON.stringify(l0).slice(0, 1000)); await sameFight(p, id, 'Zumbi 5 is hit');
+await a.keyboard.press('Escape'); await a.waitForTimeout(500); await a.mouse.click(195, 120); await a.waitForTimeout(300); const et = a.getByRole('button', { name: /Encerrar turno/ }); console.log('end-of-turn control', await et.count()); await et.first().dblclick().catch((e) => console.log(e.message.split('\n')[0])); await a.waitForTimeout(900); const c0 = await sameFight(p, id, 'after a double tap on "Encerrar turno"');
+await m.getByRole('button', { name: /^(\S+ )?(expand_more )?Sessão/ }).first().click(); await m.waitForTimeout(400); await m.getByRole('menuitem', { name: /Encerrar/ }).or(m.getByRole('button', { name: /Encerrar (a )?sessão/ })).first().click(); await m.waitForTimeout(700); console.log('[M is asked]', (await m.getByRole('dialog').last().innerText().catch(() => read(m, 1500))).replace(/\s+/g, ' ').slice(0, 700)); await shot(m, 'a16-end-late', { keep: true });
+await close();

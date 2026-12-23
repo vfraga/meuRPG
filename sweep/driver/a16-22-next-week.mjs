@@ -1,0 +1,12 @@
+// A16-20, 21, 23: the session ends in the middle of the fight; everybody's page; next week a new session: what is where it stood; the last session looked up by a player and by the master.
+import { evidence, note, sleep } from './lib.mjs';
+import { open, read, shot, close } from './ui.mjs';
+import { table, load, save, F, P, g as G, fight, agree, sameFight, entries, vitals } from './evening.mjs';
+process.on('uncaughtException', (e) => { console.log('STOP', e.message.split('\n')[0]); process.exit(1); });
+evidence('A16-22-next-week'); const p = await table(); const { M } = p; const st = load(); const { id, enc, ch } = st; const g = G(id), url = `/campaigns/${id}/session`; await sameFight(p, id, 'before the end'); await agree(p, id, 'before the end');
+const [m, d, z] = await Promise.all([open(M, { url }), open(p.D, { phone: true, url }), open(p.Z, { phone: true, url })]);
+await m.getByRole('button', { name: /^(\S+ )?(expand_more )?Sessão/ }).first().click(); await m.waitForTimeout(300); await m.getByRole('menuitem', { name: /Encerrar/ }).or(m.getByRole('button', { name: /Encerrar (a )?sessão/ })).first().click(); await m.waitForTimeout(500); console.log('[M is asked]', (await read(m, 3000)).match(/warning \| Encerrar.{0,160}/)?.[0]); await m.getByRole('button', { name: /Confirmar encerramento/ }).dblclick(); await d.waitForTimeout(1800);
+console.log('[M ended]', (await read(m, 1500)).slice(100)); console.log('[D ended]', (await read(d, 1500)).slice(60)); await shot(d, 'a16-ended-player'); await agree(p, id, 'after the end');
+const s2 = (await M.call(P + 'ListGameSessions', { campaignId: id })).b; console.log('sessions', JSON.stringify(s2).slice(0, 500)); const last = (s2.gameSessions ?? s2.sessions)[0]; for (const k of ['M', 'D']) { const r = await p[k].call(P + 'GetSessionSummary', { campaignId: id, gameSessionId: last.id }); console.log(`summary for ${k}`, r.status, r.why, JSON.stringify(r.b).length, 'names Goblin 4:', /Goblin 4/.test(JSON.stringify(r.b)), JSON.stringify(r.b).slice(0, 900)); }
+const n = await M.call(P + 'StartGameSession', g({})); note(`next week: ${n.status} ${n.why}`); await sleep(1500); const f = await fight(M, id); note(`the fight in the new session: ${f ? f.name + ' ' + f.status : 'none'}`); await agree(p, id, 'next week'); for (const k of ['A', 'B', 'D', 'W', 'Z']) { const r = await p[k].call(P + 'GetLiveSession', { campaignId: id }); if (!r.ok) note(`${k}: ${r.why}`); }
+console.log('[D next week, page left open]', (await read(d, 600)).slice(60)); await close();

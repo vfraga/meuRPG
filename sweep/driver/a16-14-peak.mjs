@@ -1,0 +1,12 @@
+// A16-17: the hell hound breathes on all five; who rolls the saves; four people tap at once; Toren's player is away.
+import { evidence, note, key } from './lib.mjs';
+import { open, read, shot, close } from './ui.mjs';
+import { table, load, F, P, g as G, fight, show, agree, end, settle, sameFight, entries } from './evening.mjs';
+evidence('A16-14-peak'); const p = await table(); const { M } = p; const { id, enc, ch } = load(); const g = G(id), url = `/campaigns/${id}/session`; const now = async () => { const e = await fight(M, id); return [e, e.combatants.find((c) => c.id === e.currentCombatantId)?.label]; };
+for (let i = 0; i < 12; i++) { const [e, l] = await now(); if (l === 'Cão infernal') break; const both = await Promise.all([end(p, id, 'M'), l === 'Dorn' ? end(p, id, 'A') : null]); note(`end ${l}: ${both.map((x) => x ? `${x.status} ${x.why}` : '').join(' | ')}`); }
+let [e, l] = await now(); const at = (x) => e.combatants.find((c) => c.label === x); note(`turn of ${l}`); const mv = await M.call(F + 'MoveCombatant', g({ encounterId: enc, combatantId: at('Cão infernal').id, col: 1, row: 2, forced: true })); note(`the hound stands beside the row: ${mv.status} ${mv.why}`);
+const phones = Object.fromEntries(await Promise.all(['A', 'B', 'D', 'Z'].map(async (k) => [k, await open(p[k], { phone: true, url })]))); const m = await open(M, { url });
+for (const [n, col, row] of [['Toren', 4, 1], ['Pensantus', 4, 3]]) { const r = await M.call(F + 'MoveCombatant', g({ encounterId: enc, combatantId: at(n).id, col, row, forced: true })); if (!r.ok) note(`${n} is pushed: ${r.status} ${r.why}`); }
+const u = await M.call(F + 'UseCreatureAction', g({ encounterId: enc, combatantId: at('Cão infernal').id, actionKey: 'monster:hell-hound#fire-breath', direction: { dx: 1, dy: 0 } })); note(`breath: ${u.status} ${u.why}`); console.log(JSON.stringify(u.b).slice(0, 300)); await phones.A.waitForTimeout(1200);
+for (const [k, ph] of Object.entries(phones)) console.log(`[${k}]`, (await read(ph, 900)).slice(95, 700)); const t = await M.call(F + 'GetTurnOptions', { campaignId: id, encounterId: enc, combatantId: at('Cão infernal').id }); console.log('pending', JSON.stringify(t.b.pendingDamages ?? null).slice(0, 900)); console.log('[M]', (await read(m, 3000)).match(/(Sopro|sopro).{0,700}/)?.[0]);
+const lg = (await entries(M, id, enc))[0]; console.log('log', JSON.stringify(lg).slice(0, 1500)); await sameFight(p, id, 'after the breath'); await agree(p, id, 'after the breath'); await close();

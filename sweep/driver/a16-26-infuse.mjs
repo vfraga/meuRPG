@@ -1,0 +1,6 @@
+// A16-6c: an artificer infuses Quira's crossbow outside a fight; both sheets read it; the attack bonus changes; twice at once.
+import { evidence, note } from './lib.mjs';
+import { table, load, S, g as G } from './evening.mjs';
+evidence('A16-26-infuse'); const p = await table(); const { id, ch } = load(); const g = G(id); const get = async (w, k) => (await p[w].call(S + 'GetCharacter', { campaignId: id, characterId: ch[k] })).b; const c = (await get('A', 'A')).character, key = JSON.stringify(c).match(/"(feature:[^"]*lamina-gravada[^"]*)"/)[1];
+const atk = async (w) => JSON.stringify(await get(w, 'B')).match(/\{[^{}]*"(?:key|weaponKey)":"equipment:crossbow-light"[^{}]*/)?.[0]?.slice(0, 260); console.log('before', await atk('B')); const go = (w) => p[w].call('characters.v1.InfusionService/InfuseItem', g({ characterId: ch.A, infusionKey: key, holderCharacterId: ch.A, itemKey: 'equipment:crossbow-light', revision: c.revision }));
+const r = await Promise.all([go('A'), go('A2')]); note(`Dorn infuses his crossbow on two devices at once: ${r.map((x) => `${x.status} ${x.why}`).join(' | ')}`); for (const w of ['B', 'M', 'B2']) console.log(w, await atk(w)); console.log('infusions', JSON.stringify(await get('A', 'A')).match(/"infus.{0,300}/i)?.[0]); process.exit(0);
