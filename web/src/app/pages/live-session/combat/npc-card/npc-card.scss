@@ -40,29 +40,6 @@
     font-size: var(--mr-font-14);
     line-height: 19px;
   }
-
-  .stats {
-    gap: 6px;
-  }
-
-  .stat {
-    padding: 4px 10px;
-  }
-
-  .stat__val {
-    font-size: var(--mr-font-19);
-    line-height: 23px;
-  }
-
-  .stat--wide small {
-    display: none;
-  }
-
-  .chip {
-    height: 28px;
-    padding: 0 10px;
-    font-size: var(--mr-font-14);
-  }
 }
 
 .card__who {
@@ -87,74 +64,6 @@
   margin: 0;
   font-size: var(--mr-font-14);
   color: var(--mr-ink-muted);
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.stat {
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-  padding: 8px 12px;
-  border: 1px solid var(--mr-control-line);
-  border-radius: var(--mr-radius-md);
-}
-
-.stat__cap {
-  font-size: var(--mr-font-13);
-  line-height: 16px;
-  color: var(--mr-ink-muted);
-}
-
-.stat__val {
-  font-family: var(--mr-font-display);
-  font-weight: 700;
-  font-size: var(--mr-font-24);
-  line-height: 28px;
-
-  small,
-  .stat__more {
-    font-family: var(--mr-font-sans);
-    font-size: var(--mr-font-15);
-    font-weight: 400;
-    color: var(--mr-ink-muted);
-  }
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 32px;
-  box-sizing: border-box;
-  padding: 0 12px;
-  border: 1px solid var(--mr-control-line);
-  border-radius: var(--mr-radius-pill);
-  font-size: var(--mr-font-15);
-  line-height: 1;
-  color: var(--mr-ink-muted);
-}
-
-.chip--used {
-  border-style: dashed;
-}
-
-.chip__word {
-  font-weight: 700;
-  color: var(--mr-ink);
 }
 
 .aim {
@@ -187,83 +96,6 @@
   color: var(--mr-ink);
 }
 
-.res {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  box-sizing: border-box;
-  padding: 14px 16px;
-  border: 1px solid var(--mr-line);
-  border-radius: var(--mr-radius-md);
-  background: var(--mr-ground);
-}
-
-/* The announced part: a box of its own, with the card's gap. */
-.res__said {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.res__head {
-  margin: 0;
-  font-size: var(--mr-font-17);
-  line-height: 22px;
-  font-weight: 700;
-}
-
-.res__d20 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
-}
-
-.res__formula {
-  font-family: var(--mr-font-display);
-  font-weight: 700;
-  font-size: var(--mr-font-26);
-  line-height: 32px;
-}
-
-.res__against {
-  flex: 1 1 100%;
-  font-size: var(--mr-font-14);
-  color: var(--mr-ink-muted);
-}
-
-.pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  box-sizing: border-box;
-  padding: 0 12px 0 8px;
-  border-radius: var(--mr-radius-pill);
-  background: var(--mr-success-surface);
-  color: var(--mr-success-ink);
-  font-size: var(--mr-font-15);
-  font-weight: 700;
-  line-height: 1;
-
-  .mat-icon {
-    width: 16px;
-    height: 16px;
-    font-size: var(--mr-font-16);
-  }
-}
-
-.pill--miss {
-  background: var(--mr-danger-surface);
-  color: var(--mr-danger-ink);
-}
-
-// The roll is held by a reaction: neither a hit nor a miss yet.
-.pill--held {
-  background: var(--mr-warning-surface);
-  color: var(--mr-warning-ink);
-}
-
 // "Mais ações" (its own component): at the right of the title row.
 .card__more {
   flex: none;
@@ -293,17 +125,15 @@
   margin-top: 8px;
 }
 
-// An NPC's area spells: one outlined "Conjurar" each, 44 px (the screen's filled button stays "Próximo turno").
-.area-spells {
+// The bodies of the two tabs, each with the card's own gap.
+.panel {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--mr-space-2);
+  flex-direction: column;
+  gap: inherit;
 }
 
-.area-spell {
-  --mat-button-outlined-container-height: 44px;
-  --mat-button-outlined-label-text-color: var(--mr-ink);
-  --mat-button-outlined-outline-color: var(--mr-control-line);
+.panel[hidden] {
+  display: none;
 }
 
 // The gavel of a target out of the rules stands at the end of its option, in the warning ink.

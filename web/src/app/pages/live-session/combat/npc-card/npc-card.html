@@ -29,39 +29,15 @@
   <app-rage-status class="card__rage" [subject]="subject()" [busy]="turnBusy()" (endRage)="endRage.emit(subject().id)" />
 
   @if (full()) {
-    <div class="stats" [class.mr-visually-hidden]="offerOpen() && isNpc()">
-      @if (stats().hp; as hp) {
-        <div class="stat">
-          <span class="stat__cap">Pontos de vida</span>
-          <span class="stat__val">{{ hp.now }} <small>de {{ hp.max }}</small></span>
-        </div>
-      }
-      @if (stats().ac !== undefined) {
-        <div class="stat">
-          <span class="stat__cap">CA</span>
-          <span class="stat__val">{{ stats().ac }}</span>
-        </div>
-      }
-      <div class="stat stat--wide">
-        <span class="stat__cap">Deslocamento</span>
-        <span class="stat__val">{{ stats().speed.meters }}@if (stats().speed.squares) {<small>&nbsp;· {{ stats().speed.squares }}</small>}<span class="stat__more">{{ stats().speed.others }}</span></span>
-      </div>
-    </div>
-
-    <ul class="chips" [class.mr-visually-hidden]="offerOpen() && isNpc()" aria-label="O que ele já usou neste turno">
-      <li class="chip" [class.chip--used]="actionChip().used">
-        Ação <span class="chip__word">{{ actionChip().word }}</span>
-      </li>
-      <li class="chip" [class.chip--used]="subject().bonusActionUsed">
-        Ação bônus <span class="chip__word">{{ subject().bonusActionUsed ? 'Usada' : 'Disponível' }}</span>
-      </li>
-      <li class="chip" [class.chip--used]="subject().reactionUsed">
-        Reação <span class="chip__word">{{ subject().reactionUsed ? 'Usada' : 'Disponível' }}</span>
-      </li>
-      <li class="chip" [class.chip--used]="subject().movementLeftFt <= 0">
-        Movimento <span class="chip__word">{{ stats().movement }}</span>
-      </li>
-    </ul>
+    <app-npc-numbers
+      [subject]="subject()"
+      [theatre]="theatre()"
+      [block]="block()"
+      [actionChip]="attackRoutine.chip()"
+      [npc]="isNpc()"
+      [covered]="offerOpen() && isNpc()"
+      [class.numbers--bare]="!framed()"
+    />
     <app-recharge-notice [rolls]="rechargeRolls()" [limited]="subject().limitedActions" />
     <app-sunlight-notice [creature]="subject()" [sunlightOn]="encounter().sunlightOn" />
     <!-- On a legendary creature's own turn the card tells what came back and that its legendary actions wait for another's turn. -->
@@ -90,153 +66,145 @@
       <ng-content select="[offer-slot]" />
     }
 
-    @if (!isNpc()) {
-      <!-- A player's own turn, seen by the master in a combat without a map: the movement he may spend for them, and the damage below. -->
-    } @else if (attacks().length) {
-      @if (routine(); as r) {
-        <div class="multi" role="group" aria-label="Ataques múltiplos">
-          @if (routines().length > 1) {
-            <mat-form-field appearance="outline" class="aim__field" subscriptSizing="dynamic" data-routine-select>
-              <mat-label>Ataques múltiplos</mat-label>
-              <mat-select [value]="routineIdx()" (valueChange)="pickRoutine($event)">
-                @for (opt of routines(); track $index) {
-                  <mat-option [value]="$index">{{ opt.label }}</mat-option>
-                }
-              </mat-select>
-            </mat-form-field>
+    @if (tabs.on()) {
+      <app-tab-list [label]="tabs.label()" [tabs]="tabs.items()" [idPrefix]="tabs.prefix" [selected]="tabs.current()" (selectedChange)="tabs.pick($event)" />
+    }
+    <!-- Both panels stay mounted; without a spell there are no tabs, and the first one is the card's body as it was. -->
+    <div
+      class="panel"
+      [attr.role]="tabs.on() ? 'tabpanel' : null"
+      [attr.id]="tabs.on() ? tabs.panelId('actions') : null"
+      [attr.aria-labelledby]="tabs.on() ? tabs.buttonId('actions') : null"
+      [hidden]="tabs.on() && tabs.current() !== 'actions'"
+    >
+      @if (!isNpc()) {
+        <!-- A player's own turn, seen by the master in a combat without a map: the movement he may spend for them, and the damage below. -->
+      } @else if (attacks().length) {
+        @if (attackRoutine.current(); as r) {
+          <div class="multi" role="group" aria-label="Ataques múltiplos">
+            @if (attackRoutine.all().length > 1) {
+              <mat-form-field appearance="outline" class="aim__field" subscriptSizing="dynamic" data-routine-select>
+                <mat-label>Ataques múltiplos</mat-label>
+                <mat-select [value]="attackRoutine.index()" (valueChange)="pickRoutine($event)">
+                  @for (opt of attackRoutine.all(); track $index) {
+                    <mat-option [value]="$index">{{ opt.label }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            } @else {
+              <p class="multi__line">Ataques múltiplos: {{ r.label }}</p>
+            }
+            @if (attackRoutine.made() > 0 || attackRoutine.underWay()) {
+              <p class="offer__why" role="status">
+                {{ attackRoutine.done() ? (attackRoutine.ended() ? 'Ataques encerrados.' : 'Ataques múltiplos concluídos.') : attackRoutine.made() + ' de ' + attackRoutine.of() + ' ataques feitos' }}
+              </p>
+            }
+            @if (attackRoutine.underWay()) {
+              <button matButton="outlined" type="button" class="offer" (click)="attackRoutine.end()">
+                <mat-icon aria-hidden="true">stop_circle</mat-icon>Encerrar os ataques
+              </button>
+            }
+          </div>
+        }
+        <p class="card__cap">Ataque</p>
+        <app-attack-choice [attacks]="attacks()" [selected]="attackKey()" (pick)="pickAttack($event)" />
+
+        <div class="aim">
+          <mat-form-field appearance="outline" class="aim__field" subscriptSizing="dynamic">
+            <mat-label>Alvo</mat-label>
+            <mat-select [value]="targetId()" (valueChange)="pickTarget($event)" [disabled]="!targets().length">
+              @for (t of targets(); track t.combatantId) {
+                <mat-option [value]="t.combatantId">
+                  {{ t.label }}{{ distance(t.distanceFt, t.tooFar) ? ' · ' + distance(t.distanceFt, t.tooFar) : '' }}{{ coverNote(t) }}
+                  @if (breaksRule(t)) {
+                    <mat-icon class="aim__gavel" aria-hidden="true">gavel</mat-icon>
+                  }
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <app-rule-line lineId="rule-warn" [text]="ruleLine()" />
+          @if (targetId()) {
+            <app-roll-mode-picker
+              class="aim__mode"
+              approval="free"
+              [suggested]="mode.suggested()"
+              [sources]="mode.sources()"
+              [mode]="mode.chosen()"
+              (modeChange)="mode.picked.set($event)"
+              [(reason)]="mode.reason"
+              [busy]="busy()"
+            />
+            @if (mode.criticalOnHit()) {
+              <p class="offer__why">Acerto crítico automático (a 1,5 m de alvo paralisado ou inconsciente)</p>
+            }
+          }
+          @if (faceCount() === 1) {
+            <app-roll-picker
+              class="aim__roll"
+              [outlined]="true"
+              [canType]="true"
+              [label]="rollLabel()"
+              hint="Digite o número do d20 (1 a 20)."
+              totalNote="Total do ataque"
+              [modifier]="attack()?.attackBonus ?? 0"
+              appLabel="Rolar ataque"
+              [busy]="!canRoll()"
+              [describedBy]="ruleLineId()"
+              (app)="rollApp()"
+              (typed)="rollTyped($event)"
+            />
           } @else {
-            <p class="multi__line">Ataques múltiplos: {{ r.label }}</p>
-          }
-          @if (made() > 0 || underWay()) {
-            <p class="offer__why" role="status">
-              {{ routineDone() ? (ended() ? 'Ataques encerrados.' : 'Ataques múltiplos concluídos.') : made() + ' de ' + of() + ' ataques feitos' }}
-            </p>
-          }
-          @if (underWay()) {
-            <button matButton="outlined" type="button" class="offer" (click)="endRoutine()">
-              <mat-icon aria-hidden="true">stop_circle</mat-icon>Encerrar os ataques
-            </button>
+            <app-multi-roll
+              class="aim__roll"
+              [fields]="d20Fields"
+              [canType]="true"
+              [combine]="combine()"
+              [modifier]="attack()?.attackBonus ?? 0"
+              totalNote="Total do ataque"
+              appLabel="Rolar 2d20 no app"
+              [hint]="pairHint()"
+              [busy]="!canRoll()"
+              [describedBy]="ruleLineId()"
+              (app)="rollApp()"
+              (typed)="rollTypedPair($event)"
+            />
           }
         </div>
+        @if (rollWhy()) {
+          <p class="offer__why" id="roll-why">{{ rollWhy() }}</p>
+        }
+      } @else {
+        <p class="card__cap">Este combatente não tem ataques na ficha. Use "Dano/Cura" na ordem para ajustar os PV.</p>
       }
-      <p class="card__cap">Ataque</p>
-      <app-attack-choice [attacks]="attacks()" [selected]="attackKey()" (pick)="pickAttack($event)" />
-
-      <div class="aim">
-        <mat-form-field appearance="outline" class="aim__field" subscriptSizing="dynamic">
-          <mat-label>Alvo</mat-label>
-          <mat-select [value]="targetId()" (valueChange)="pickTarget($event)" [disabled]="!targets().length">
-            @for (t of targets(); track t.combatantId) {
-              <mat-option [value]="t.combatantId">
-                {{ t.label }}{{ distance(t.distanceFt, t.tooFar) ? ' · ' + distance(t.distanceFt, t.tooFar) : '' }}{{ coverNote(t) }}
-                @if (breaksRule(t)) {
-                  <mat-icon class="aim__gavel" aria-hidden="true">gavel</mat-icon>
-                }
-              </mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-        <app-rule-line lineId="rule-warn" [text]="ruleLine()" />
-        @if (targetId()) {
-          <app-roll-mode-picker
-            class="aim__mode"
-            approval="free"
-            [suggested]="mode.suggested()"
-            [sources]="mode.sources()"
-            [mode]="mode.chosen()"
-            (modeChange)="mode.picked.set($event)"
-            [(reason)]="mode.reason"
-            [busy]="busy()"
-          />
-          @if (mode.criticalOnHit()) {
-            <p class="offer__why">Acerto crítico automático (a 1,5 m de alvo paralisado ou inconsciente)</p>
-          }
-        }
-        @if (faceCount() === 1) {
-          <app-roll-picker
-            class="aim__roll"
-            [outlined]="true"
-            [canType]="true"
-            [label]="rollLabel()"
-            hint="Digite o número do d20 (1 a 20)."
-            totalNote="Total do ataque"
-            [modifier]="attack()?.attackBonus ?? 0"
-            appLabel="Rolar ataque"
-            [busy]="!canRoll()"
-            [describedBy]="ruleLineId()"
-            (app)="rollApp()"
-            (typed)="rollTyped($event)"
-          />
-        } @else {
-          <app-multi-roll
-            class="aim__roll"
-            [fields]="d20Fields"
-            [canType]="true"
-            [combine]="combine()"
-            [modifier]="attack()?.attackBonus ?? 0"
-            totalNote="Total do ataque"
-            appLabel="Rolar 2d20 no app"
-            [hint]="pairHint()"
-            [busy]="!canRoll()"
-            [describedBy]="ruleLineId()"
-            (app)="rollApp()"
-            (typed)="rollTypedPair($event)"
-          />
-        }
-      </div>
-      @if (rollWhy()) {
-        <p class="offer__why" id="roll-why">{{ rollWhy() }}</p>
+      @if (isNpc()) {
+        <app-creature-actions
+          [campaignId]="campaignId()"
+          [encounter]="encounter()"
+          [subject]="subject()"
+          [state]="state()"
+          [creature]="block()"
+          [pendings]="pendings()"
+          [blockState]="blockState()"
+          (retry)="statBlock.retry()"
+          [theatre]="theatre()"
+          [targetLists]="options()?.creatureActionTargets"
+          [turn]="options()?.options"
+          [turnBusy]="turnBusy()"
+          (damageOpened)="creatureDamageIds.set($event)"
+          (pickArea)="creatureArea.emit($event)"
+          (settledNote)="settledNote.emit()"
+        />
       }
-    } @else {
-      <p class="card__cap">Este combatente não tem ataques na ficha. Use "Dano/Cura" na ordem para ajustar os PV.</p>
-    }
-    @if (isNpc()) {
-      <app-creature-actions
-        [campaignId]="campaignId()"
-        [encounter]="encounter()"
-        [subject]="subject()"
-        [state]="state()"
-        [creature]="block()"
-        [pendings]="pendings()"
-        [blockState]="blockState()"
-        (retry)="statBlock.retry()"
-        [theatre]="theatre()"
-        [targetLists]="options()?.creatureActionTargets"
-        [turn]="options()?.options"
-        [turnBusy]="turnBusy()"
-        (damageOpened)="creatureDamageIds.set($event)"
-        (pickArea)="creatureArea.emit($event)"
-        (settledNote)="settledNote.emit()"
-      />
-    }
-    @if (isNpc() && areaSpells().length) {
-      <p class="card__cap">Magias de área</p>
-      <div class="area-spells">
-        @for (sp of areaSpells(); track sp.key) {
-          <button matButton="outlined" type="button" class="area-spell" (click)="castArea.emit(sp.key)">
-            <mat-icon aria-hidden="true">auto_awesome</mat-icon>Conjurar {{ sp.name }}
-          </button>
-        }
+    </div>
+    @if (tabs.on()) {
+      <div class="panel" role="tabpanel" [id]="tabs.panelId('spells')" [attr.aria-labelledby]="tabs.buttonId('spells')" [hidden]="tabs.current() !== 'spells'">
+        <app-npc-spells [options]="options()" [memoryKey]="tabs.key()" (cast)="castSpell.emit($event)" />
       </div>
     }
 
     @if (result(); as r) {
-      <div class="res">
-        <!-- The live region ends before the damage: its card has live regions of its own. -->
-        <div class="res__said" role="status" aria-live="polite">
-          @if (r.head) {
-            <p class="res__head">{{ r.head }}</p>
-          }
-          <div class="res__d20">
-            <span class="res__formula">{{ r.formula }}{{ r.physical ? ' · dado físico' : '' }}</span>
-            <span class="pill" [class.pill--miss]="!r.hit && !r.held" [class.pill--held]="r.held">
-              <mat-icon aria-hidden="true">{{ r.held ? 'hourglass_top' : r.hit ? 'check' : 'close' }}</mat-icon>{{ r.word }}
-            </span>
-            @if (r.against) {
-              <span class="res__against">{{ r.against }}</span>
-            }
-          </div>
-        </div>
+      <app-npc-result [result]="r">
         @if (last()?.pending) {
           <app-pending-damages
             [flat]="true"
@@ -247,7 +215,7 @@
             [state]="state()"
           />
         }
-      </div>
+      </app-npc-result>
     }
   }
 

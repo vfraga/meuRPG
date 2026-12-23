@@ -5909,7 +5909,9 @@ export type GetTurnOptionsResponse = Message<"meurpg.play.v1.GetTurnOptionsRespo
   npcSpellSlots: SlotChoice[];
 
   /**
-   * The NPC's spell attack bonus (the first casting class's, or the stat block's). Unset when it casts nothing.
+   * The NPC's spell attack bonus: that of its first casting class, else of its first granted spell with an ability,
+   * else of its stat block. A spell of another class or grant may roll another one. Unset when it casts nothing, and
+   * while no granted spell it relies on has its ability chosen (never 0 for that).
    * The master's alone, of an NPC, like npc_spell_slots.
    *
    * @generated from field: optional int32 npc_spell_attack_bonus = 106;

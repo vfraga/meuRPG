@@ -1,5 +1,4 @@
 import {
-  AreaPlacement,
   AttackOutcome,
   type AttackRoll,
   CoverDegree,
@@ -17,7 +16,6 @@ import {
 import { isHit, outcomeWord } from '../../../../core/combat/attack-flow';
 import { attackName, reasonText } from '../../../../core/combat/combat-options';
 import { rollFormula } from '../../../../core/combat/combat-dice';
-import { castRefOf, targetsOfOption } from '../../../../core/combat/cast-ref';
 import { article } from '../../../../core/combat/combat-log';
 import { coverText } from '../../../../core/combat/cover';
 import { restamText } from '../../../../core/combat/theatre';
@@ -48,30 +46,6 @@ export function rollableAttacks(options: GetTurnOptionsResponse | null): Attack[
   return (options?.options?.attacks ?? []).flatMap((a) =>
     a.attack && a.attack.saveDc === 0 ? [a.attack] : [],
   );
-}
-
-/** The NPC's spells whose area is placed on the map (none without a map): each one a "Conjurar" for the master's picker. The
- * key is the option's reference (`castRefOf`): a spell the NPC has only through a grant is told from its class's. */
-export function areaSpellsOf(
-  options: GetTurnOptionsResponse | null,
-  theatre: boolean,
-): { key: string; name: string }[] {
-  if (theatre || !options?.options) {
-    return [];
-  }
-  return (options.options.spells ?? []).flatMap((s) => {
-    const t = targetsOfOption(options.options?.spells ?? [], options.spellTargets ?? [], s);
-    return s.spell && s.enabled && t && t.placement !== AreaPlacement.UNSPECIFIED
-      ? [
-          {
-            key: castRefOf(s),
-            name: [s.spell.namePt || s.spell.name, s.grant?.sourceNamePt]
-              .filter(Boolean)
-              .join(' · '),
-          },
-        ]
-      : [];
-  });
 }
 
 /** Why a roll is not offered: a hit whose damage is still to roll or to apply holds the attacker's next attack (the

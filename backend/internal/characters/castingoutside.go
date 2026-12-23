@@ -24,7 +24,7 @@ import (
 // of package link, like the combat's reads (combatspells.go).
 
 // outsideCaster reads a living character that may cast outside a combat: its derived
-// sheet, the slots it spent (a player's; an NPC keeps none) and the content.
+// sheet, the slots it spent (a player's; an NPC's are not counted outside a combat) and the content.
 func (s *Service) outsideCaster(ctx context.Context, tx pgx.Tx, campaignID, characterID string) (kind string, d rules.Derived, u combat.Usage, content *rules.Content, err error) {
 	kind, d, content, err = s.fighter(ctx, tx, campaignID, characterID)
 	if err != nil {

@@ -1,0 +1,36 @@
+<div class="stats" [class.mr-visually-hidden]="covered()">
+  @if (stats().hp; as hp) {
+    <div class="stat">
+      <span class="stat__cap">Pontos de vida</span>
+      <span class="stat__val">{{ hp.now }} <small>de {{ hp.max }}</small></span>
+    </div>
+  }
+  @if (stats().ac !== undefined) {
+    <div class="stat">
+      <span class="stat__cap">CA</span>
+      <span class="stat__val">{{ stats().ac }}</span>
+    </div>
+  }
+  <div class="stat stat--wide">
+    <span class="stat__cap">Deslocamento</span>
+    <span class="stat__val">{{ stats().speed.meters }}@if (stats().speed.squares) {<small>&nbsp;· {{ stats().speed.squares }}</small>}<span class="stat__more">{{ stats().speed.others }}</span></span>
+  </div>
+</div>
+
+<ul class="chips" [class.mr-visually-hidden]="covered()" aria-label="O que ele já usou neste turno">
+  <li class="chip" [class.chip--used]="actionChip().used">
+    Ação <span class="chip__word">{{ actionChip().word }}</span>
+  </li>
+  <li class="chip" [class.chip--used]="subject().bonusActionUsed">
+    Ação bônus <span class="chip__word">{{ subject().bonusActionUsed ? 'Usada' : 'Disponível' }}</span>
+  </li>
+  <li class="chip" [class.chip--used]="subject().reactionUsed">
+    Reação <span class="chip__word">{{ subject().reactionUsed ? 'Usada' : 'Disponível' }}</span>
+  </li>
+  <li class="chip" [class.chip--used]="subject().movementLeftFt <= 0">
+    Movimento <span class="chip__word">{{ stats().movement }}</span>
+  </li>
+</ul>
+@if (npc() && subject().concentrationSpellNamePt; as spell) {
+  <p class="conc"><mat-icon aria-hidden="true">hourglass_empty</mat-icon><span>Concentração: <b>{{ spell }}</b></span></p>
+}

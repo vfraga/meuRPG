@@ -131,11 +131,11 @@ func reactionSpellcasting(out *link.ReactionStats, d rules.Derived) {
 	for _, sc := range d.Spellcasting {
 		out.SaveDC = max(out.SaveDC, sc.SaveDC)
 	}
-	switch { // the first casting class's, as casterFor falls back to; else a granted spell's
-	case len(d.Spellcasting) > 0:
+	// The first casting class's, as casterFor falls back to; else that of the first granted spell with an ability.
+	if len(d.Spellcasting) > 0 {
 		out.SpellAttackBonus = attackBonusOf(d.Spellcasting[0].AttackBonus)
-	case len(d.GrantedSpells) > 0:
-		out.SpellAttackBonus = attackBonusOf(d.GrantedSpells[0].AttackBonus)
+	} else if i := slices.IndexFunc(d.GrantedSpells, func(g rules.GrantedSpell) bool { return !g.AbilityPending }); i >= 0 {
+		out.SpellAttackBonus = attackBonusOf(d.GrantedSpells[i].AttackBonus)
 	}
 	if c := casterFor(d, nil); c != nil {
 		out.CastingMod = abilityMod(d, c.Ability)

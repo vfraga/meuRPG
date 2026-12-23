@@ -1,7 +1,8 @@
 import { Component, input, output } from '@angular/core';
 
 import type { Attack } from '../../../../../gen/meurpg/rules/v1/rules_pb';
-import { attackDetail, attackTitle } from '../../../../core/combat/combat-options';
+import { attackDetail, attackTitle, isCantrip } from '../../../../core/combat/combat-options';
+import { joinDots } from '../../../../core/format/text';
 
 /** The NPC's attacks as radio rows (E6-11): "Cimitarra +5" and under it the
  * dice, the type and the reach. Native radios under the cards, so the arrows
@@ -38,6 +39,11 @@ export class AttackChoice {
   readonly pick = output<string>();
 
   protected readonly title = attackTitle;
+  /** The bonus is in the title; a cantrip says so first. */
   protected readonly detail = (a: Attack) =>
-    attackDetail(a, true).split(' · ').slice(1).join(' · ');
+    joinDots(
+      [isCantrip(a) ? 'Truque' : '', ...attackDetail(a, true).split('\u00a0· ').slice(1)].filter(
+        Boolean,
+      ),
+    );
 }

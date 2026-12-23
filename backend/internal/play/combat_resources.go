@@ -131,7 +131,7 @@ func (s *Service) startFlow(ctx context.Context, c *combatTx, m authz.Membership
 		return nil, err
 	}
 	if who.Kind != kindPlayer {
-		// The resources of an NPC are not counted: the master adjusts what it did.
+		// These flows are a player's (they write its vitals); the master adjusts an NPC by hand.
 		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("this is for a player's character; the master adjusts an NPC by hand"))
 	}
 	action, err := s.flowActionOf(ctx, c, m, who, actionKey)

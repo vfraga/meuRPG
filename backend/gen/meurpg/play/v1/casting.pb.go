@@ -1277,7 +1277,7 @@ type CastSpellOutsideCombatRequest struct {
 	// True: cast as a ritual, spending no slot, 10 minutes more. Refused with a slot.
 	AsRitual bool `protobuf:"varint,4,opt,name=as_ritual,json=asRitual,proto3" json:"as_ritual,omitempty"`
 	// The slot. Unset for a cantrip and for a ritual. For an NPC caster it is only
-	// recorded (an NPC has no slots to spend), and it still names the spell's level.
+	// recorded (outside a combat no slot of an NPC is counted), and it still names the spell's level.
 	Slot *SpellSlot `protobuf:"bytes,5,opt,name=slot,proto3" json:"slot,omitempty"`
 	// The targets: characters (UUIDs; for a player, an NPC is the ID of its place on the stage), at most 10. Empty for a spell that reaches only the
 	// caster, and for one that meets nobody; a spell that reaches only the caster

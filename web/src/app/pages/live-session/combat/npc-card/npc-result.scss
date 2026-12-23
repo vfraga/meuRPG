@@ -1,0 +1,80 @@
+:host {
+  display: block;
+}
+
+.res {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border: 1px solid var(--mr-line);
+  border-radius: var(--mr-radius-md);
+  background: var(--mr-ground);
+}
+
+/* The announced part: a box of its own, with the card's gap. */
+.res__said {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.res__head {
+  margin: 0;
+  font-size: var(--mr-font-17);
+  line-height: 22px;
+  font-weight: 700;
+}
+
+.res__d20 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.res__formula {
+  font-family: var(--mr-font-display);
+  font-weight: 700;
+  font-size: var(--mr-font-26);
+  line-height: 32px;
+}
+
+.res__against {
+  flex: 1 1 100%;
+  font-size: var(--mr-font-14);
+  color: var(--mr-ink-muted);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  box-sizing: border-box;
+  padding: 0 12px 0 8px;
+  border-radius: var(--mr-radius-pill);
+  background: var(--mr-success-surface);
+  color: var(--mr-success-ink);
+  font-size: var(--mr-font-15);
+  font-weight: 700;
+  line-height: 1;
+
+  .mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: var(--mr-font-16);
+  }
+}
+
+.pill--miss {
+  background: var(--mr-danger-surface);
+  color: var(--mr-danger-ink);
+}
+
+// The roll is held by a reaction: neither a hit nor a miss yet.
+.pill--held {
+  background: var(--mr-warning-surface);
+  color: var(--mr-warning-ink);
+}

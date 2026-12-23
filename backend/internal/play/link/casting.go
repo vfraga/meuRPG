@@ -69,7 +69,7 @@ type OutsideSpell struct {
 	Effect string
 	// Healing are the healer's features.
 	Healing HealFeatures
-	// NPC says the caster is an NPC: it has no slots to spend.
+	// NPC says the caster is an NPC: outside a combat no slot of its is counted.
 	NPC bool
 	// Grants are the granted_spell effects that give the spell (empty when none does).
 	Grants []OutsideGrant

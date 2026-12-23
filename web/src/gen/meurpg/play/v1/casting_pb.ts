@@ -574,7 +574,7 @@ export type CastSpellOutsideCombatRequest = Message<"meurpg.play.v1.CastSpellOut
 
   /**
    * The slot. Unset for a cantrip and for a ritual. For an NPC caster it is only
-   * recorded (an NPC has no slots to spend), and it still names the spell's level.
+   * recorded (outside a combat no slot of an NPC is counted), and it still names the spell's level.
    *
    * @generated from field: meurpg.play.v1.SpellSlot slot = 5;
    */

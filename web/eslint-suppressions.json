@@ -1335,7 +1335,7 @@
   },
   "src/app/pages/live-session/combat/npc-card/npc-card.html": {
     "@angular-eslint/template/cyclomatic-complexity": {
-      "count": 9
+      "count": 4
     }
   },
   "src/app/pages/live-session/combat/opportunity/opportunity-sheet.ts": {

@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
   input,
   output,
@@ -54,6 +55,12 @@ import { MultiRoll } from '../../../../shared/multi-roll/multi-roll';
 import { RollPicker } from '../../../../shared/roll-picker/roll-picker';
 import { MasterSpend } from '../theatre/master-spend';
 import { RollModePicker } from '../roll-mode/roll-mode-picker';
+import { TabList } from '../../../../shared/tab-list/tab-list';
+import { NpcCardMemory } from './npc-card-memory';
+import { NpcSpells } from './npc-spells';
+import { NpcNumbers } from './npc-numbers';
+import { NpcResult } from './npc-result';
+import { NpcTabs } from './npc-tabs';
 import { AttackAim } from './attack-aim';
 import { AttackChoice } from './attack-choice';
 import { RuleLine } from './rule-line';
@@ -62,7 +69,6 @@ import { NpcRollMode } from './npc-mode';
 import {
   D20_FIELDS,
   type LastRoll,
-  areaSpellsOf,
   attackShow,
   breaksRule,
   coverNoteOf,
@@ -73,9 +79,8 @@ import {
   ruleLineOf,
   rollWhyOf,
   rollableAttacks,
-  statsOf,
 } from './npc-card-view';
-import { actionChipOf, routineCount, routinesOf, routineUnderWay } from './multiattack';
+import { NpcRoutine } from './npc-routine';
 import { NpcCardMenu } from './npc-card-menu';
 import { PendingDamages } from './pending-damages';
 
@@ -105,6 +110,9 @@ import { PendingDamages } from './pending-damages';
     MatIconModule,
     MatSelectModule,
     NpcCardMenu,
+    NpcNumbers,
+    NpcResult,
+    NpcSpells,
     PendingDamages,
     Portrait,
     RageStatus,
@@ -114,11 +122,14 @@ import { PendingDamages } from './pending-damages';
     RollModePicker,
     RollPicker,
     RuleLine,
+    TabList,
   ],
   templateUrl: './npc-card.html',
   styleUrl: './npc-card.scss',
 })
 export class NpcCard {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly spells = viewChild(NpcSpells);
   private readonly api = inject(CombatClient);
   private readonly animator = inject(RollAnimator);
   private readonly warning = inject(MasterWarning);
@@ -147,8 +158,8 @@ export class NpcCard {
   readonly offerOpen = input(false);
   /** "Oferecer ataque de oportunidade": the page opens the form. */
   readonly offer = output<void>();
-  /** "Conjurar" on an NPC's area spell placed on the map: the page opens the master's picker (PM-02d state 11). */
-  readonly castArea = output<string>();
+  /** A row of the NPC's spells was tapped: the cast reference (`castRefOf`). */
+  readonly castSpell = output<string>();
   /** "Usar" on a creature's action with a shape, on a map: the page opens the picker of the area and answers with what the action did. */
   readonly creatureArea = output<CreatureAreaRequest>();
   /** A damage was applied or discarded (`PendingDamages`): the page keeps the card for its note. */
@@ -171,11 +182,6 @@ export class NpcCard {
   protected readonly blockState = this.statBlock.state;
   protected readonly block = this.statBlock.block;
   protected readonly creatureDamageIds = signal<readonly string[]>([]);
-  /** The routine the master picked, when the creature has a choice between several. */
-  protected readonly routineIdx = signal(0);
-  /** "Encerrar os ataques": the creature whose routine the master ended before its last attack; its action counts as used. */
-  private readonly endedFor = signal('');
-  protected readonly ended = computed(() => this.endedFor() === this.subject().id);
   /** The reaction spell's name, remembered from the prompt that waited (it is gone once answered). */
   protected readonly shieldName = signal('Escudo Arcano');
 
@@ -211,8 +217,6 @@ export class NpcCard {
   protected readonly pendings = computed(() =>
     openPendingDamages(this.options()?.pendingDamages ?? []),
   );
-  /** The NPC's spells whose area is placed on the map (none without a map): each one a "Conjurar" for the master's picker. */
-  protected readonly areaSpells = computed(() => areaSpellsOf(this.options(), this.theatre()));
   /** A hit whose damage is still to roll or to apply holds the attacker's next attack: the server refuses it too. */
   protected readonly rollWhy = computed(() => rollWhyOf(this.options(), this.pendings().length));
   /**
@@ -233,41 +237,6 @@ export class NpcCard {
     const id = this.last()?.pending?.id;
     return this.pendings().filter((p) => p.id !== id && !this.creatureDamageIds().includes(p.id));
   });
-  /** The routines of the creature's Multiattack that this NPC can make; none for a creature without one (the card is then as it was). */
-  protected readonly routines = computed(() => routinesOf(this.block(), this.attacks()));
-  protected readonly routine = computed(
-    () => this.routines()[Math.min(this.routineIdx(), this.routines().length - 1)] ?? null,
-  );
-  /** The attacks of the Attack action made this turn and of how many, from the count the server keeps. */
-  private readonly count = computed(() =>
-    routineCount(this.routine()?.total ?? 0, this.options()?.options?.economy),
-  );
-  protected readonly made = computed(() => this.count().made);
-  protected readonly of = computed(() => this.count().of);
-  /** The routine is done: its last attack was made, or the master ended it. */
-  protected readonly routineDone = computed(
-    () => !!this.routine() && (this.ended() || this.made() >= this.of()),
-  );
-  /** Some of the routine was made and more may be: the action is under way, not used. */
-  protected readonly underWay = computed(() =>
-    routineUnderWay(
-      !!this.routine() && !this.routineDone(),
-      this.made(),
-      this.subject().actionUsed,
-      this.options()?.options?.economy?.attacksLeft,
-    ),
-  );
-  /** The "Ação" chip. */
-  protected readonly actionChip = computed(() =>
-    actionChipOf(this.routine(), {
-      underWay: this.underWay(),
-      done: this.routineDone(),
-      made: this.made(),
-      of: this.of(),
-      actionUsed: this.subject().actionUsed,
-    }),
-  );
-  protected readonly stats = computed(() => statsOf(this.subject(), this.theatre(), this.block()));
   protected readonly result = computed(() =>
     resultOf(
       this.last(),
@@ -277,6 +246,18 @@ export class NpcCard {
       this.attacks(),
     ),
   );
+  protected readonly attackRoutine = new NpcRoutine({
+    subject: () => this.subject(),
+    block: () => this.block(),
+    attacks: () => this.attacks(),
+    options: () => this.options(),
+  });
+  protected readonly tabs = new NpcTabs(inject(NpcCardMemory), {
+    encounterId: () => this.encounter().id,
+    subject: () => this.subject(),
+    npc: () => this.isNpc(),
+    options: () => this.options(),
+  });
   private readonly aim = new AttackAim({
     targets: () => this.targets(),
     encounter: () => this.encounter(),
@@ -320,7 +301,7 @@ export class NpcCard {
         undoneSeen = n;
         untracked(() => {
           this.last.set(null);
-          this.endedFor.set('');
+          this.attackRoutine.forget();
         });
       }
     });
@@ -330,19 +311,13 @@ export class NpcCard {
       const campaignId = this.campaignId();
       untracked(() => {
         this.statBlock.reset(!!key);
-        this.routineIdx.set(0);
+        this.attackRoutine.index.set(0);
         if (key) {
           this.statBlock.read(this.creatures, campaignId, key, () =>
             untracked(() => this.subject().bestiaryCreatureKey ?? ''),
           );
         }
       });
-    });
-    // A new turn (no attack counted, the action free) starts the routine again.
-    effect(() => {
-      if (this.made() === 0 && !this.subject().actionUsed && untracked(() => this.ended())) {
-        this.endedFor.set('');
-      }
     });
     effect(() => {
       const keys = this.attacks().map((a) => a.key);
@@ -352,6 +327,15 @@ export class NpcCard {
       }
     });
     this.aim.follow();
+  }
+
+  /** After a cast's sheet closes: focus back to the spell's row, else its level's button, else the "Magias" tab. */
+  focusSpell(ref: string): void {
+    if (!this.spells()?.focusRow(ref)) {
+      this.host.nativeElement
+        .querySelector<HTMLElement>(`#${this.tabs.buttonId('spells')}`)
+        ?.focus();
+    }
   }
 
   /** Another target or attack: the roll mode and the request key are its own. */
@@ -366,12 +350,7 @@ export class NpcCard {
   }
 
   protected pickRoutine(index: number): void {
-    this.routineIdx.set(index);
-  }
-
-  /** "Encerrar os ataques": the rest of the routine is not made; the action counts as used. */
-  protected endRoutine(): void {
-    this.endedFor.set(this.subject().id);
+    this.attackRoutine.index.set(index);
   }
 
   protected pickTarget(id: string): void {

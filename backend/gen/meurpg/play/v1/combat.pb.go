@@ -13731,7 +13731,9 @@ type GetTurnOptionsResponse struct {
 	// free and in all (`resource` is never set). A level with none free is listed. Empty for an NPC with no slots.
 	// The master's alone, of an NPC: empty for a player, the table screen, and a player's character or creature.
 	NpcSpellSlots []*v1.SlotChoice `protobuf:"bytes,105,rep,name=npc_spell_slots,json=npcSpellSlots,proto3" json:"npc_spell_slots,omitempty"`
-	// The NPC's spell attack bonus (the first casting class's, or the stat block's). Unset when it casts nothing.
+	// The NPC's spell attack bonus: that of its first casting class, else of its first granted spell with an ability,
+	// else of its stat block. A spell of another class or grant may roll another one. Unset when it casts nothing, and
+	// while no granted spell it relies on has its ability chosen (never 0 for that).
 	// The master's alone, of an NPC, like npc_spell_slots.
 	NpcSpellAttackBonus *int32 `protobuf:"varint,106,opt,name=npc_spell_attack_bonus,json=npcSpellAttackBonus,proto3,oneof" json:"npc_spell_attack_bonus,omitempty"`
 	unknownFields       protoimpl.UnknownFields

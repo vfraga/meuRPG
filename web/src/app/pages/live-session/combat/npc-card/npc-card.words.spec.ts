@@ -1,10 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import {
-  AreaPlacement,
-  AttackOutcome,
-  type Combatant,
-} from '../../../../../gen/meurpg/play/v1/combat_pb';
+import { AttackOutcome, type Combatant } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import { DisabledReasonCode } from '../../../../../gen/meurpg/rules/v1/rules_pb';
 import { CombatClient } from '../../../../core/combat/combat-client';
 import type { CombatState } from '../../../../core/combat/combat-state';
@@ -170,44 +166,6 @@ describe('NpcCard: the words of the card', () => {
     expect(text(f)).toContain('Movimento Sem movimento');
     const g = open({ theatre: true, subject: { speedDft: 90, movementLeftDft: 30 } });
     expect(text(g)).toContain('Movimento Restam 0,9 m');
-  });
-
-  it('lists the spells whose area is placed on the map, named in Portuguese when it is', () => {
-    const f = open({
-      options: options({
-        spellTargets: [
-          { spellKey: 'fireball', placement: AreaPlacement.POINT },
-          { spellKey: 'sphere', placement: AreaPlacement.UNSPECIFIED },
-          { spellKey: 'off', placement: AreaPlacement.POINT },
-        ],
-      }),
-    });
-    const withSpells = open({
-      options: {
-        ...(options({
-          spellTargets: [
-            { spellKey: 'fireball', placement: AreaPlacement.POINT },
-            { spellKey: 'sphere', placement: AreaPlacement.UNSPECIFIED },
-            { spellKey: 'off', placement: AreaPlacement.POINT },
-            { spellKey: 'plain', placement: AreaPlacement.POINT },
-          ],
-        }) as object),
-        options: {
-          attacks: [{ attack: attack() }],
-          spells: [
-            { enabled: true, spell: { key: 'fireball', namePt: 'Bola de Fogo', name: 'Fireball' } },
-            { enabled: true, spell: { key: 'sphere', namePt: 'Esfera', name: 'Sphere' } },
-            { enabled: false, spell: { key: 'off', namePt: 'Desligada', name: 'Off' } },
-            { enabled: true, spell: { key: 'plain', namePt: '', name: 'Plain' } },
-          ],
-        },
-      },
-    });
-    expect(text(f)).not.toContain('Magias de área');
-    const names = [
-      ...(withSpells.nativeElement as HTMLElement).querySelectorAll('.area-spell'),
-    ].map((b) => b.textContent?.replace(/\s+/g, ' ').trim());
-    expect(names).toEqual(['auto_awesomeConjurar Bola de Fogo', 'auto_awesomeConjurar Plain']);
   });
 
   it('turns the roll off for an NPC that cannot act, with the reason written', async () => {

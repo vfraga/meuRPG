@@ -1,0 +1,113 @@
+:host {
+  display: contents;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 1px solid var(--mr-control-line);
+  border-radius: var(--mr-radius-md);
+}
+
+.stat__cap {
+  font-size: var(--mr-font-13);
+  line-height: 16px;
+  color: var(--mr-ink-muted);
+}
+
+.stat__val {
+  font-family: var(--mr-font-display);
+  font-weight: 700;
+  font-size: var(--mr-font-24);
+  line-height: 28px;
+
+  small,
+  .stat__more {
+    font-family: var(--mr-font-sans);
+    font-size: var(--mr-font-15);
+    font-weight: 400;
+    color: var(--mr-ink-muted);
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid var(--mr-control-line);
+  border-radius: var(--mr-radius-pill);
+  font-size: var(--mr-font-15);
+  line-height: 1;
+  color: var(--mr-ink-muted);
+}
+
+.chip--used {
+  border-style: dashed;
+}
+
+.chip__word {
+  font-weight: 700;
+  color: var(--mr-ink);
+}
+
+.conc {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--mr-font-14);
+
+  .mat-icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    font-size: var(--mr-font-16);
+    line-height: 16px;
+  }
+}
+
+// In the rail the card is compact (C7-02).
+:host(.numbers--bare) {
+  .stats {
+    gap: 6px;
+  }
+
+  .stat {
+    padding: 4px 10px;
+  }
+
+  .stat__val {
+    font-size: var(--mr-font-19);
+    line-height: 23px;
+  }
+
+  .stat--wide small {
+    display: none;
+  }
+
+  .chip {
+    height: 28px;
+    padding: 0 10px;
+    font-size: var(--mr-font-14);
+  }
+}

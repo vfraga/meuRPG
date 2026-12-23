@@ -1,0 +1,101 @@
+@let v = view();
+<app-rule-line [lineId]="uid + '-warn'" [text]="v.warning" />
+@if (v.groups.length) {
+  <ul class="list">
+    @for (g of v.groups; track g.id) {
+      @let shown = isOpen(g);
+      <li class="lv" [class.lv--off]="g.off">
+        <h3 class="lv__heading">
+          <button
+            type="button"
+            class="lv__head"
+            [attr.data-group]="g.id"
+            [attr.aria-expanded]="shown"
+            [attr.aria-controls]="uid + '-' + g.id"
+            [attr.aria-label]="g.label"
+            (click)="toggle(g)"
+          >
+            <span class="lv__gutter">
+              <b class="lv__name">{{ g.title }}</b>
+              @if (g.dots; as d) {
+                <app-slot-dots size="small" [total]="d.total" [used]="d.used" />
+              }
+            </span>
+            <span class="lv__text">
+              @if (shown) {
+                <span class="lv__count">{{ g.openText }}</span>
+              } @else {
+                <span class="lv__names">
+                  @for (r of g.rows; track r.ref) {
+                    <span class="nb">
+                      @if (r.bonus) {<span class="tri" aria-hidden="true"></span>}{{ r.name }}@if (r.concentration) {<mat-icon class="hourglass" aria-hidden="true">hourglass_empty</mat-icon>}
+                    </span>
+                    @if (!$last) {<i aria-hidden="true">·</i>}
+                  }
+                </span>
+              }
+              @if (g.sub) {
+                <span class="sub" [id]="uid + '-' + g.id + '-sub'">
+                  @if (g.off) {<mat-icon aria-hidden="true">block</mat-icon>}{{ g.sub }}
+                </span>
+              }
+            </span>
+            <mat-icon class="lv__chev" aria-hidden="true">{{ shown ? 'expand_less' : 'expand_more' }}</mat-icon>
+          </button>
+        </h3>
+        <ul class="rows" [id]="uid + '-' + g.id" [hidden]="!shown">
+          @for (r of g.rows; track r.ref) {
+            <li>
+              <button
+                type="button"
+                class="sp"
+                [class.sp--off]="r.off"
+                [attr.data-ref]="r.ref"
+                [attr.aria-label]="r.label"
+                [attr.aria-disabled]="r.off ? 'true' : null"
+                [attr.aria-describedby]="describedBy(g, r)"
+                (click)="tap(g, r)"
+              >
+                <span class="sp__text">
+                  <b class="sp__name">{{ r.name }}</b>
+                  @if (r.note) {
+                    <span class="sub" [id]="uid + '-' + r.ref + '-note'">
+                      @if (r.off) {<mat-icon aria-hidden="true">block</mat-icon>}{{ r.note }}
+                    </span>
+                  }
+                </span>
+                <span class="sp__icon sp__icon--may">@if (r.may) {<mat-icon aria-hidden="true">gavel</mat-icon>}</span>
+                <span class="sp__icon">@if (r.concentration) {<mat-icon aria-hidden="true">hourglass_empty</mat-icon>}</span>
+                <span class="sp__eco" aria-hidden="true">
+                  <app-economy-mark [kind]="r.bonus ? 'bonus' : 'action'" [spent]="r.spent" />
+                  {{ r.bonus ? 'Bônus' : 'Ação' }}
+                </span>
+                <mat-icon class="sp__go" aria-hidden="true" [class.sp__go--none]="r.off">chevron_right</mat-icon>
+              </button>
+            </li>
+          }
+        </ul>
+      </li>
+    }
+  </ul>
+  <p class="legend">
+    <span><span class="tri" aria-hidden="true"></span>ação bônus</span>
+    <span><mat-icon aria-hidden="true">hourglass_empty</mat-icon>concentração</span>
+    <span>sem marca: 1 ação</span>
+  </p>
+}
+@if (v.leftOut.length) {
+  <app-fold appearance="flush" title="Fora desta lista" [level]="3">
+    <span foldNote>{{ v.leftOutCount }}</span>
+    @for (l of v.leftOut; track l.text) {
+      <p class="fine">
+        @switch (l.kind) {
+          @case ('attack') {<mat-icon aria-hidden="true">swords</mat-icon>}
+          @case ('reaction') {<app-economy-mark kind="reaction" />}
+          @default {<mat-icon aria-hidden="true">schedule</mat-icon>}
+        }
+        <span><b>{{ l.lead }}</b> {{ l.text }}</span>
+      </p>
+    }
+  </app-fold>
+}
