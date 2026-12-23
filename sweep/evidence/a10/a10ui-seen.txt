@@ -1,0 +1,28 @@
+potion: M null P1 null P2 null
+scroll and wand: M in Grupo [" Varinha de mísseis mágicos "," Varinha de mísseis mágicos "]
+BTN Sair | tv
+expand_more
+Tela da mesa | swords
+Iniciar combate | casino
+Dados | expand_more
+Sessão | star
+Dar XP | edit
+Ajustar | more_vert | edit
+Ajustar | more_vert | edit
+Ajustar | more_vert | wb_twilight
+Amanhecer | edit
+Corrigir
+Varinha de mísseis mágicos | schedule
+Descanso curto | bedtime
+Descanso longo | add
+Adicionar efeito | battery_alert
+Exaustão | 1 min | 10 min | 1 hora | 8 horas | Outro tempo | Conjurar como NPC | Todos
+group | image
+Imagem da galeria | Enviar
+dawn button 1
+THROW TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /Amanhecer/ }).first()
+    - locator resolved to <button type="button" aria-busy="false" matbutton="outlined" aria-disabled="true" disabledinteractive="" _ngcontent-ng-c1748279017="" aria-describedby="pc-nodawn" mat-ripple-loader-disabled="" mat-ripple-loader-uninitialized="" mat-ripple-loader-class-name="mat-mdc-button-ripple" class="mdc-button mat-mdc-button-base pc__dawn-button mdc-button--outlined mat-mdc-outlined-button mat-mdc-button-disabled mat-mdc-button-disabled-interactive mat-unthemed">…</button>
+  - attempting click action
+    2 × waiting for

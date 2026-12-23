@@ -332,5 +332,152 @@
   "evidence": "sweep/evidence/a05/a05ui-time.txt, sweep/evidence/a05/a05-tm.txt, sweep/evidence/a05-tempo-8h.jpg, sweep/evidence/a05-tempo-8h-celular.jpg",
   "by_hand": "The master taps \"Encerrar\" on each spell (1 tap each).",
   "sure": "yes, twice"
+ },
+ {
+  "id": "s5-A10-1",
+  "area": "A10",
+  "situation": 2,
+  "title": "The long rest's question says half of the hit dice you spent come back, but half of all your hit dice do.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "A level 5 character has spent 2 hit dice.",
+   "The master opens \"Grupo\", taps \"Descanso longo\", reads the question and taps \"Descansar\"."
+  ],
+  "got": "The question says \"Metade dos dados de vida gastos (no mínimo 1) voltam.\" The character gets both dice back; by the text it would be one.",
+  "should": "The text says half of the character's total number of hit dice, as the app does it.",
+  "source": "rules.md RN-02 and SRD 5.1, \"Long Rest\": up to a number of dice equal to half of the character's total.",
+  "evidence": "sweep/evidence/a10/a10ui-dice2.txt, sweep/evidence/a10-metade.jpg",
+  "by_hand": "",
+  "sure": "yes, twice"
+ },
+ {
+  "id": "s5-A10-2",
+  "area": "A10",
+  "situation": 10,
+  "title": "A character who drops to 0 HP and is healed is on their feet with the whole movement: the app never puts them prone.",
+  "kind": "false",
+  "often": "each fight",
+  "steps": [
+   "In a fight a goblin hits the wizard, who has 2 HP; the master applies the damage.",
+   "The druid casts Healing Word on the wizard.",
+   "Read the wizard's conditions at 0 HP, after the healing and on the wizard's turn."
+  ],
+  "got": "At 0 HP: down, no condition. Healed: up, no condition, 30 ft of movement; standing up costs nothing.",
+  "should": "The creature falls prone when it falls unconscious, and stands up with half of its speed.",
+  "source": "SRD 5.1, \"Unconscious\": \"The creature drops whatever it's holding and falls prone\". rules.md RN-03 speaks only of the attacks against a creature at 0 HP; it does not say that prone is left out.",
+  "evidence": "sweep/evidence/a10/a10-fall.txt, sweep/evidence/a10/a10-fall2.txt",
+  "by_hand": "The master opens the row, \"Condições\", \"Derrubado\", \"Salvar condições\" (4 taps) each time.",
+  "sure": "yes, twice; read through the API"
+ },
+ {
+  "id": "s5-A10-3",
+  "area": "A10",
+  "situation": 12,
+  "title": "After a potion is drunk or given in a fight, the master has no \"Desfazer última ação\".",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "In a fight the wizard, on their turn, drinks a potion of healing by mistake.",
+   "The master looks for \"Desfazer última ação\"."
+  ],
+  "got": "The button is not there and nothing says why; the log offers the master no event to undo. The potion and the action stay spent.",
+  "should": "The last action is undone: the hit points, the potion and the action come back.",
+  "source": "rules.md: \"The master's \\\"Desfazer última ação\\\" undoes the last action\". The rules name what cannot be undone in other places (an infusion, a check) and do not name a potion. s5-A13-3 shows the same absence after other events; whether the cause is one was not looked into.",
+  "evidence": "sweep/evidence/a10/a10-undo.txt, sweep/evidence/a10/a10ui-drink.txt, sweep/evidence/a10-bebeu-mestre.jpg",
+  "by_hand": "The hit points with \"Dano/Cura\"; the potion only by editing the sheet; no way to give the action back was found.",
+  "sure": "yes, twice"
+ },
+ {
+  "id": "s5-A10-4",
+  "area": "A10",
+  "situation": 17,
+  "title": "The master's \"Cargas e munição\" still says 7 of 7 after a player spent three charges, and \"Amanhecer\" stays off until the master reloads.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "The master has \"Grupo\" open; the wizard's wand has 7 of 7 charges.",
+   "The wizard spends 3 charges.",
+   "Three seconds later read the master's page; then reload it."
+  ],
+  "got": "\"7 de 7\" and \"Nenhum item espera o amanhecer.\", with \"Amanhecer\" disabled. After a reload: \"4 de 7\", and the button works.",
+  "should": "The master's page shows 4 of 7 without a reload, and the dawn can be given.",
+  "source": "rules.md RN-02: \"the master reads all of them\"; everybody's page ends the same.",
+  "evidence": "sweep/evidence/a10/a10ui-dawn.txt, sweep/evidence/a10/a10ui-seen.txt, sweep/evidence/a10-amanhecer-parado.jpg",
+  "by_hand": "The master reloads the page, if they suspect it.",
+  "sure": "yes, twice"
+ },
+ {
+  "id": "s5-A10-5",
+  "area": "A10",
+  "situation": 13,
+  "title": "Outside a fight nobody is told that a potion was drunk or given: the friend's hit points just change, and the master reads only a new number.",
+  "kind": "missing",
+  "often": "each session",
+  "steps": [
+   "Outside a combat the wizard gives a potion of healing to the warlock, who is at 0 HP.",
+   "Look at the master's page (Cena, Rolagens da mesa, Grupo) and at the warlock's (Cena, Ficha)."
+  ],
+  "got": "Neither page names the potion or who gave it. The warlock's page has only the hidden text \"O mestre ajustou: 18 de 38\". A Cure Wounds cast the same way does leave \"Salvia conjurou Curar Ferimentos em Nerissa\". A scroll read outside a fight leaves nothing either.",
+  "should": "The receiver and the master read who used what on whom, as in a fight.",
+  "source": "rules.md RN-02: \"the entry leaves the sheet while the history keeps the use\"; no screen of the live session that shows this history was found. In a fight the log says it.",
+  "evidence": "sweep/evidence/a10/a10ui-outside.txt, sweep/evidence/a10/a10ui-seen.txt, sweep/evidence/a10/a10ui-potion.txt, sweep/evidence/a10-curada-outro.jpg, sweep/evidence/a10-grupo-mestre.jpg",
+  "by_hand": "The players say it aloud.",
+  "sure": "yes, three tables; the page of the session after it ended was not looked at"
+ },
+ {
+  "id": "s5-A10-6",
+  "area": "A10",
+  "situation": 23,
+  "title": "Nobody can stop a friend's death saves with first aid: there is no Medicine check for it, no healer's kit, and the master has no \"estável\" to set.",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "In a fight the wizard is at 0 HP and it is the druid's turn.",
+   "The druid looks at \"Outras\"; the master opens the wizard's row: \"Dano/Cura\", \"Condições\" and \"Mais\"."
+  ],
+  "got": "The druid has Preparar, Disparada, Desengajar, Esquivar, Ajudar, Esconder, Procurar and Usar um objeto. The master can change numbers and conditions, give Inspiration and mark cover; none makes the character stable.",
+  "should": "An action and a DC 10 Medicine check make the dying creature stable, or the master can say that it is.",
+  "source": "SRD 5.1, \"Stabilizing a Creature\". rules.md and stories.md speak only of three successes and of Spare the Dying.",
+  "evidence": "sweep/evidence/a10/a10ui-stable.txt, sweep/evidence/a10/a10ui-menu.txt, sweep/evidence/a10-caido-mestre.jpg, sweep/evidence/a10-caido-mais.jpg",
+  "by_hand": "Not the same: the master gives 1 HP, and the character is awake.",
+  "sure": "yes; the death save's own sheet, for the master, was not searched for it"
+ },
+ {
+  "id": "s5-A10-7",
+  "area": "A10",
+  "situation": 25,
+  "title": "The artificers have no screen to put an infusion on an item, see it or end it.",
+  "kind": "missing",
+  "often": "each session",
+  "steps": [
+   "A table's own class has two infusions as options, with one in use at a time.",
+   "The player puts one on the leather armor through the API: the armor class goes from 13 to 14.",
+   "Open the character's sheet as the player (phone) and as the master."
+  ],
+  "got": "Both sheets show the infusion's name among the features, and the player's has \"+1 · Armadura de couro, na CA\" under \"Modificadores de itens\" without saying where it comes from. No button puts an infusion on, moves it or ends it.",
+  "should": "The owner and the master read and change the infusions.",
+  "source": "rules.md RN-44: \"The owner and the master read and change them\", and in the same rule \"Not built: the screens; an item of another character; the charges of an infused item\". The party has two artificers.",
+  "evidence": "sweep/evidence/a10/a10art.txt, sweep/evidence/a10-infusao-celular.jpg, sweep/evidence/a10-infusao-mestre.jpg",
+  "by_hand": "Not tried.",
+  "sure": "yes, one table; the character was still a draft with a language to choose, and the web app's code has no infusion screen either"
+ },
+ {
+  "id": "s5-A10-8",
+  "area": "A10",
+  "situation": 24,
+  "title": "A character at 0 HP outside a fight stays at 0 however long the master lets pass.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "A character ends a fight stable at 0 HP.",
+   "The master gives a short rest, or passes 8 hours with \"8 horas\"."
+  ],
+  "got": "0 HP after both, and nothing reminds the master.",
+  "should": "1 HP after 1d4 hours.",
+  "source": "SRD 5.1, \"Stabilizing a Creature\": a stable creature that isn't healed regains 1 hit point after 1d4 hours. rules.md says nothing of it.",
+  "evidence": "sweep/evidence/a10/a10-dying.txt, sweep/evidence/a10/a10-stable8.txt",
+  "by_hand": "\"Ajustar\", \"+1\", \"Salvar ajuste\" (3 taps in \"Grupo\").",
+  "sure": "yes; the 8 hours with a character the master put at 0, the short rest with one that was stable"
  }
 ]

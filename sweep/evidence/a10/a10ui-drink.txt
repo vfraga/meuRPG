@@ -1,0 +1,8 @@
+use Usar · Poção de cura ¦ close ¦ Resta 1 · em combate, gasta a ação ¦ favorite ¦ Cura 2d4 + 2 ¦ O app rola 2d4 + 2. ¦ Digitar os dados ¦ volunteer_activism ¦ Dar a… ¦ science ¦ Beber
+m null
+p [" Ilmar bebeu uma Poção de cura: 7 PV (2d4 + 2: 3 + 2 + 2) "]
+q null
+master undo 0  null
+   drunk P1 {"hp":"16/32","slots":"1:0/4 2:0/3 3:0/2","dice":"5d6","res":"arcane_recovery:0/1"}
+   drunk P2 {"hp":"38/38","slots":"","pact":"0/2","dice":"5d8","res":"infernal_legacy_hellish_rebuke:0/1 infernal_legacy_darkness:0/1"}
+   drunk P3 {"hp":"31/31","slots":"1:0/4 2:0/3","dice":"4d8","res":"wild_shape:0/2 natural_recovery:0/1"}

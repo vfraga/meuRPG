@@ -1,0 +1,26 @@
+=== pots
+P1 items [["Poção de cura","m1","-","-"],["Poção de cura","m2","-","-"],["Pergaminho de magia (1º nível)","m3","-","-"],["Varinha de mísseis mágicos","m4",7,7],["Pergaminho de magia (3º nível)","m5","-","-"]]
+targets ok {"targets":[{"characterId":"ID","name":"Nerissa","mayReceive":true},{"characterId":"ID","name":"Salvia","mayReceive":true}]}
+drink one potion twice (2,3) ["REFUSED failed_precondition: the item is no longer on the sheet ENCOUNTER_BLOCKED_REASON_ITEM_GONE","ok {\"entryId\":\"m1\",\"itemKey\":\"item:potion-of-healing-common\",\"itemNamePt\":\"Poção de cura\",\"outcome\":\"CONSUMABLE_USE_OUTCOME_HEALED\",\"diceText\":\"2d4+2\",\"faces\":[2,3],\"rollTotal\":7,\"healed\":7,\"targetCharacterId\":\"ID\",\"vitals\":[{\"characterId\":\"08a7786d-bba2-435e-b3b3-19ce"]
+give to P2 at 0 ok {"entryId":"m2","itemKey":"item:potion-of-healing-common","itemNamePt":"Poção de cura","outcome":"CONSUMABLE_USE_OUTCOME_HEALED","diceText":"2d4+2","faces":[1,2],"rollTotal":5,"healed":5,"targetCharacterId":"ID"}
+   after P1 {"hp":"12/32","slots":"1:0/4 2:0/3 3:0/2","dice":"5d6","res":"arcane_recovery:0/1"}
+   after P2 {"hp":"5/38","slots":"","pact":"0/2","dice":"5d8","res":"infernal_legacy_hellish_rebuke:0/1 infernal_legacy_darkness:0/1"}
+   after P3 {"hp":"31/31","slots":"1:0/4 2:0/3","dice":"4d8","res":"wild_shape:0/2 natural_recovery:0/1"}
+P1 items [["Pergaminho de magia (1º nível)","m3","-","-"],["Varinha de mísseis mágicos","m4",7,7],["Pergaminho de magia (3º nível)","m5","-","-"]]
+P2 uses P3 potion REFUSED permission_denied: only the character's player or the master may do this 
+scroll ok {"entryId":"m3","itemKey":"item:spell-scroll-1st","itemNamePt":"Pergaminho de magia (1º nível)","outcome":"CONSUMABLE_USE_OUTCOME_TEXT_ONLY","text":["Pergaminho, comum","Um pergaminho de magia traz as palavras de uma única magia, escritas em uma cifra mística. Se a magia estiver na lista de magias d
+wand 3 ok {"item":{"key":"item:wand-of-magic-missiles","id":"m4","chargesMax":7,"chargesLeft":4}}
+wand 5 REFUSED failed_precondition: undefined CHARACTER_BLOCKED_REASON_CHARGES_NOT_ENOUGH
+wand 4 ok {"item":{"key":"item:wand-of-magic-missiles","id":"m4","chargesMax":7,"lastRollPending":true}}
+P1 items [["Varinha de mísseis mágicos","m4","-",7],["Pergaminho de magia (3º nível)","m5","-","-"]]
+last charge ok {"item":{"key":"item:wand-of-magic-missiles","id":"m4","chargesMax":7},"d20":20}
+dawn ok {"restored":[{"characterId":"ID","item":{"key":"item:wand-of-magic-missiles","id":"m4","chargesMax":7,"chargesLeft":7},"regained":7}]}
+P1 items [["Varinha de mísseis mágicos","m4",7,7],["Pergaminho de magia (3º nível)","m5","-","-"]]
+dawn 2 ok {}
+P1 items [["Varinha de mísseis mágicos","m4",7,7],["Pergaminho de magia (3º nível)","m5","-","-"]]
+wand of P1 by P2 REFUSED permission_denied: only the character's player or the master may do this 
+resist ok {"entryId":"m2","itemKey":"item:potion-of-resistance-fire","itemNamePt":"Poção de resistência a dano de fogo","outcome":"CONSUMABLE_USE_OUTCOME_RESISTANCE","damageTypeKey":"damage-type:fire","targetCharacterId":"ID","vitals":[{"characterId":"055877f7-57d0-4fcd-ad73- ["Poção de resistência a dano de fogo"]
+P3 gives greater to P2 in the fight ok {"entryId":"m1","itemKey":"item:potion-of-healing-greater","itemNamePt":"Poção de cura maior","outcome":"CONSUMABLE_USE_OUTCOME_HEALED","diceText":"4d4+4","faces":[1,1,1,1],"rollTotal":8,"healed":8,"targetCharacterId":"ID"}
+P2 8 undefined null P3 action used true
+undo REFUSED invalid_argument: expected_event_id must be a UUID 
+P2 8 P3 potions []

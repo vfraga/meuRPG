@@ -1,0 +1,22 @@
+=== dying
+save typed 5 REFUSED failed_precondition: there is no death save to roll now ENCOUNTER_BLOCKED_REASON_DEATH_SAVE_NOT_DUE
+dying 0 COMBATANT_STATE_DOWN [0,0] null
+healing word ok {"encounter":{"id":"ID","name":"Luta","status":"ENCOUNTER_STATUS_ACTIVE","round":1,"currentCombatantId":"ID","combatants":[{"id":"ID","label":"Ilmar","kind":"COMBATANT_KIND_PLAYER","characterId":"ID","initiative":22,"state":"COMBATANT_STATE_DOWN","side":"COMBATANT_SIDE_PARTY","size":"CREATURE_SIZE_MEDIUM","coverMark":"COVER_DEGREE_NONE"},{"id":"ID","label":"Nerissa","kind":"COMBATANT_KIND_PLAYER","characterId":"ID","initiative":20,"side":"COMBATANT_SIDE_PARTY","size":"CREATURE_SIZE_MEDIUM","coverMark":"COVER_DEGREE_NONE"},{"id":"ID","label":"Salvia","kind":"COMBATANT_KIND_PLAYER","mine":true,"characterId":"ID","initiative":19,"initiativeBonus":3,"initiativeFace":16,"speedFt":30,"movementLeftFt":30,"bonusActionUsed":true,"side":"COMBATANT_SIDE_PARTY","size":"CREATURE_SIZE_MEDIUM","speedDft":300,"movementLeftDft":300,"coverMark":"COVER_DEGREE_NONE","controlledByMe":true},{"id":"ID","label":"Goblin","kind":"COMBATANT_KIND_NPC","state":"COMBATANT_STATE_UNHURT","side":"COMBATANT_SIDE_ENEMY","size":"CREATURE_SIZE_SMALL","coverMark":"COVER_DEGREE_NONE"}],"revision":9,"startedAt":"2026-12-23T02:50:50.582461Z","turnGroupIds":["ID"],"mode":"ENCOUNTER_MODE_THEATRE"},"cast":{"castId":"ID","spellKey":"spell:healing-word","slot":{"level":1},"targets":[{"combatantId":"ID","pendingDamageId":"ID","cover":"COVER_DEGREE_NONE","attackMode":"ROLL_MODE_NORMAL"}],"pendingDamages":[{"id":"ID","attackerId":"ID","targetId":"ID","attackKey":"spell:healing-word","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","diceCount":1,"diceSides":4,"bonus":3,"castId":"ID","healing":true}]}}
+healed 0 COMBATANT_STATE_DOWN [0,0] null
+down again 0 COMBATANT_STATE_DOWN [0,0] null
+save 12 ok {"encounter":{"id":"ID","name":"Luta","status":"ENCOUNTER_STATUS_ACTIVE","round":2,"cu
+save 13 ok {"encounter":{"id":"ID","name":"Luta","status":"ENCOUNTER_STATUS_ACTIVE","round":3,"cu
+save 14 ok {"encounter":{"id":"ID","name":"Luta","status":"ENCOUNTER_STATUS_ACTIVE","round":4,"cu
+three passes 0 COMBATANT_STATE_STABLE [3,0] null
+rest in the fight REFUSED failed_precondition: a combat is running: finish it before resting RESOURCE_BLOCKED_REASON_COMBAT_OPEN
+   fight over P1 {"hp":"0/32","slots":"1:0/4 2:0/3 3:0/2","dice":"5d6","res":"arcane_recovery:0/1"}
+   fight over P2 {"hp":"38/38","slots":"","pact":"0/2","dice":"5d8","res":"infernal_legacy_hellish_rebuke:0/1 infernal_legacy_darkness:0/1"}
+   fight over P3 {"hp":"31/31","slots":"1:1/4 2:0/3","dice":"4d8","res":"wild_shape:0/2 natural_recovery:0/1"}
+short rest ok {}
+   after short P1 {"hp":"0/32","slots":"1:0/4 2:0/3 3:0/2","dice":"5d6","res":"arcane_recovery:0/1"}
+   after short P2 {"hp":"38/38","slots":"","pact":"0/2","dice":"5d8","res":"infernal_legacy_hellish_rebuke:0/1 infernal_legacy_darkness:0/1"}
+   after short P3 {"hp":"31/31","slots":"1:1/4 2:0/3","dice":"4d8","res":"wild_shape:0/2 natural_recovery:0/1"}
+dice at 0 ok {"vitals":{"characterId":"ID","name":"Ilmar","playerUserId":"ID","hitPointsCurrent":5,"hitPointsMax":32,"spellSlots":[{"level":1,"to
+   master gives 1 P1 {"hp":"1/32","slots":"1:0/4 2:0/3 3:0/2","dice":"5d6","res":"arcane_recovery:0/1","used":"{\"6\":1}"}
+   master gives 1 P2 {"hp":"38/38","slots":"","pact":"0/2","dice":"5d8","res":"infernal_legacy_hellish_rebuke:0/1 infernal_legacy_darkness:0/1"}
+   master gives 1 P3 {"hp":"31/31","slots":"1:1/4 2:0/3","dice":"4d8","res":"wild_shape:0/2 natural_recovery:0/1"}

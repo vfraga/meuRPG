@@ -1,0 +1,12 @@
+=== undo
+drink ok {"entryId":"m1","itemKey":"item:potion-of-healing-common","i
+   drunk P1 {"hp":"19/32","slots":"1:0/4 2:0/3 3:0/2","dice":"5d6","res":"arcane_recovery:0/1"}
+   drunk P2 {"hp":"38/38","slots":"","pact":"0/2","dice":"5d8","res":"infernal_legacy_hellish_rebuke:0/1 infernal_legacy_darkness:0/1"}
+   drunk P3 {"hp":"31/31","slots":"1:0/4 2:0/3","dice":"4d8","res":"wild_shape:0/2 natural_recovery:0/1"}
+log P2 [{"round":1,"entries":[{"id":"ID","kind":"COMBAT_LOG_KIND_CONSUMABLE_USED","at":"2026-12-23T03:04:10.048615Z","round":1,"actorId":"ID","actorLabel":"Ilmar","consumableUse":{"itemNamePt":"Poção de cura","outcome":"CONSUMABLE_USE_OUTCOME_HEALED","kind":"CONSUMABLE_KIND_POTION"}},{"id":"ID","kind":"COMBAT_LOG_KIND_COMBAT_BEGUN","at":"2026-12-23T03:04:09.776241Z","round":1}]}] undoable false
+log M [{"round":1,"entries":[{"id":"ID","kind":"COMBAT_LOG_KIND_CONSUMABLE_USED","at":"2026-12-23T03:04:10.048615Z","round":1,"actorId":"ID","actorLabel":"Ilmar","consumableUse":{"itemNamePt":"Poção de cura","outcome":"CONSUMABLE_USE_OUTCOME_HEALED","diceText":"2d4+2","faces":[4,4],"rollTotal":10,"healed":10,"kind":"CONSUMABLE_KIND_POTION"},"seq":"8"},{"id":"ID","kind":"COMBAT_LOG_KIND_COMBAT_BEGUN"," undoable false
+undo twice the potion nothing to undo ["invalid_argument: expected_event_id must be a UUID","invalid_argument: expected_event_id must be a UUID"]
+   undone P1 {"hp":"19/32","slots":"1:0/4 2:0/3 3:0/2","dice":"5d6","res":"arcane_recovery:0/1"}
+   undone P2 {"hp":"38/38","slots":"","pact":"0/2","dice":"5d8","res":"infernal_legacy_hellish_rebuke:0/1 infernal_legacy_darkness:0/1"}
+   undone P3 {"hp":"31/31","slots":"1:0/4 2:0/3","dice":"4d8","res":"wild_shape:0/2 natural_recovery:0/1"}
+items [] action used true

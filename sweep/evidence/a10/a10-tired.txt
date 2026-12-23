@@ -1,0 +1,18 @@
+=== tired
+1 ok {"level":1,"hitPointsMax":32}
+P1 option {"modifier":6,"known":true,"mode":"ROLL_MODE_KIND_DISADVANTAGE"}
+long, no food ok {}
+   level P1 {"hp":"32/32","slots":"1:0/4 2:0/3 3:0/2","dice":"5d6","res":"arcane_recovery:0/1","ex":1}
+   level P2 {"hp":"38/38","slots":"","pact":"0/2","dice":"5d8","res":"infernal_legacy_hellish_rebuke:0/1 infernal_legacy_darkness:0/1"}
+   level P3 {"hp":"31/31","slots":"1:0/4 2:0/3","dice":"4d8","res":"wild_shape:0/2 natural_recovery:0/1"}
+long ok {"vitals":[{"characterId":"cc22caf0-577f
+   level P1 {"hp":"32/32","slots":"1:0/4 2:0/3 3:0/2","dice":"5d6","res":"arcane_recovery:0/1"}
+   level P2 {"hp":"38/38","slots":"","pact":"0/2","dice":"5d8","res":"infernal_legacy_hellish_rebuke:0/1 infernal_legacy_darkness:0/1"}
+   level P3 {"hp":"31/31","slots":"1:0/4 2:0/3","dice":"4d8","res":"wild_shape:0/2 natural_recovery:0/1"}
+4 ok {"level":4,"hitPointsMax":16}
+   exhaustion 4 P1 {"hp":"16/16","slots":"1:0/4 2:0/3 3:0/2","dice":"5d6","res":"arcane_recovery:0/1","ex":4}
+   exhaustion 4 P2 {"hp":"38/38","slots":"","pact":"0/2","dice":"5d8","res":"infernal_legacy_hellish_rebuke:0/1 infernal_legacy_darkness:0/1"}
+   exhaustion 4 P3 {"hp":"31/31","slots":"1:0/4 2:0/3","dice":"4d8","res":"wild_shape:0/2 natural_recovery:0/1"}
+poison ok {"effectIds":["ID"]}
+restoration ok {"cast":{"id":"ID","spellKey":"spell:lesser-restoration","spellNamePt":"Restauração Menor","casterId":"ID","casterName":"Salvia","status":"OUTSIDE_CAST_STATUS_ENDED","slotLevel":2,"startedAt":"2026-12-23T02:50:07.751976Z","castAt":"2026-12-23T02:50:07.751976Z","endedAt":"2026-12-23T02:50:07.751976Z","endReason":"OUTSIDE_CAST_END_INSTANT","targets":[{"characterId":"ID","name":"Nerissa"}]},"vitals
+{"effects":[{"id":"ID","characterId":"ID","characterName":"Nerissa","sourceKey":"condition:poisoned","sourceNamePt":"Envenenado","secondsLeft":3600,"durationTextPt":"Dura 1 hora","conditionNamesPt":["Envenenado"],"playerVisible":true,"audience":"EFFECT_AUDIENCE_OWNER","titlePt":"Envenenado"}]}

@@ -1,0 +1,9 @@
+=== inside
+guidance (1 minute, concentration) ok {"encounter":{"id":"ID","n
+after the fight M [["Ilmar","Orientação","Dura 54 segundos"]]
+after the fight P1 [["Ilmar","Orientação","Dura 54 segundos"]]
+after the fight P2 "none"
+running []
+druid casts guidance on P2 outside ok {"cast":{"id":"7da108c0-252e-4564-abe0-6ebc829ddfc
+now [["Ilmar","Orientação","Dura 54 segundos"],["Nerissa","Orientação","Dura 1 minuto"]] running ["Orientação"]
+a minute later "none" running ["Orientação"]

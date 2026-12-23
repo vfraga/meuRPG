@@ -1,0 +1,10 @@
+=== heal
+save typed 5 ok {"encounter":{"id":"dace0e2f-c1f3-4597-b606-f5f969
+dying P2 reads COMBATANT_STATE_DOWN no number | M 0 [0,1] no conditions
+roll twice ["ok {\"encounter\":{\"id\":\"dace0e2f-c1f3-4597-b","REFUSED failed_precondition: the damage was applied or discarded already ENCOUNTER_BLOCKED_REASON_DAMAGE_RESOLVED"]
+rolled P2 reads undefined no number | M 7 [0,0] no conditions
+apply REFUSED undefined: undefined 
+healed P2 reads undefined no number | M 7 [0,0] no conditions
+   healed P1 {"hp":"7/32","slots":"1:0/4 2:0/3 3:0/2","dice":"5d6","res":"arcane_recovery:0/1"}
+   healed P2 {"hp":"38/38","slots":"","pact":"0/2","dice":"5d8","res":"infernal_legacy_hellish_rebuke:0/1 infernal_legacy_darkness:0/1"}
+   healed P3 {"hp":"31/31","slots":"1:1/4 2:0/3","dice":"4d8","res":"wild_shape:0/2 natural_recovery:0/1"}

@@ -1,0 +1,15 @@
+session sheet names the potion: false
+use Usar · Poção de cura ¦ close ¦ Restam 2 ¦ favorite ¦ Cura 2d4 + 2 ¦ O app rola 2d4 + 2. ¦ Digitar os dados ¦ info ¦ Fora de combate: não gasta a vez. “Dar a…” lista o grupo todo. ¦ volunteer_activism ¦ Dar a… ¦ science ¦ Beber
+after   Ilmar recebeu 9 PV. 
+   drunk P1 {"hp":"18/32","slots":"1:0/4 2:0/3 3:0/2","dice":"5d6","res":"arcane_recovery:0/1"}
+   drunk P2 {"hp":"0/38","slots":"","pact":"0/2","dice":"5d8","res":"infernal_legacy_hellish_rebuke:0/1 infernal_legacy_darkness:0/1"}
+   drunk P3 {"hp":"31/31","slots":"1:0/4 2:0/3","dice":"4d8","res":"wild_shape:0/2 natural_recovery:0/1"}
+items ["Poção de cura","Varinha de mísseis mágicos","Pergaminho de magia (1º nível)"]
+give Usar · Poção de cura ¦ close ¦ Resta 1 ¦ favorite ¦ Cura 2d4 + 2 ¦ Dar a alguém do grupo ¦ N ¦ Nerissa ¦ S ¦ Salvia ¦ O app rola 2d4 + 2 para Nerissa. ¦ Digitar os dados ¦ info ¦ Fora de combate, não gasta a vez. A poção age em Nerissa. ¦ Voltar ¦ volunteer_activism ¦ Dar a Nerissa
+given 
+   given P1 {"hp":"18/32","slots":"1:0/4 2:0/3 3:0/2","dice":"5d6","res":"arcane_recovery:0/1"}
+   given P2 {"hp":"6/38","slots":"","pact":"0/2","dice":"5d8","res":"infernal_legacy_hellish_rebuke:0/1 infernal_legacy_darkness:0/1"}
+   given P3 {"hp":"31/31","slots":"1:0/4 2:0/3","dice":"4d8","res":"wild_shape:0/2 natural_recovery:0/1"}
+P2 rsa ¦ favorite_border ¦ Ficha ¦ Nerissa ¦ Bruxo 5, Tiefling ¦ Pontos de vida: 6 de 38 ¦ 6 ¦ de 38 ¦ pontos de vida ¦ shield ¦ CA ¦ Classe de Armadura ¦ 13 ¦ favorite_border ¦ PV temporários ¦ 0 ¦ casino ¦ Dados de vida ¦ Restam 5 de 5d8 ¦ 5 de 5 livres ¦ casino ¦ Gastar dados de vida 
+M null
+wand and scroll Varinha de mísseis mágicos ¦ 7 de 7 cargas ¦ wb_twilight ¦ Volta 1d6 + 1 ao amanhecer ¦ Usar ¦ description ¦ Pergaminho de magia (1º nível) ¦ menu_book ¦ Só mostra o texto ¦ Usar ¦ lock ¦ Travada: usar pergaminhos e cargas continua valendo; o resto, só o mestre muda. ¦ Sem moedas ¦ Características e traços ¦ Texto do SRD 5.1 ¦ Ver em inglês ¦ Conjuração: Mago ¦ Mago 1 ¦ expand_more ¦ Recuperação Arcana ¦ Mago 1 ¦ expand_more ¦ Tradição Arcana ¦ Mago 2 ¦ expand_more ¦ Evocação Instruída ¦ Escola de Evocação (Mago 2) ¦ expand_more ¦ Esculpir Magias ¦ Escola de Evocação (Mago 2) ¦ expand_more ¦ Incremento no

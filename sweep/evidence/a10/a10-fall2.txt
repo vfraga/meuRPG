@@ -1,0 +1,6 @@
+=== fall
+goblin hits ok {"encounter":{"id":"bf3c129a-8aae-4fa5-8
+apply ok {"encounter":{"id":"bf3c129a-8aae-4fa5-8
+down 0 COMBATANT_STATE_DOWN conditions none movement 30
+healed 6 up conditions none movement 30
+own turn 6 up conditions none movement 30

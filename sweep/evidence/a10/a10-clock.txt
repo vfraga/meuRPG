@@ -1,0 +1,8 @@
+=== clock
+bless 60 s ok {"effectIds":["ID"]}
+["Bênção"]
+in the fight ["{\"id\":\"ID\",\"groupId\":\"ID\",\"encounterId\":\"ID\",\"targetIds\":[\"ID\"],\"targetLabels\":[\"Ilmar\"],\"sourceKind\":\"EFFECT_SOURCE_KIND_SP"]
+after 2 rounds ["{\"id\":\"ID\",\"groupId\":\"ID\",\"encounterId\":\"ID\",\"targetIds\":[\"ID\"],\"targetLabels\":[\"Ilmar\"],\"sourceKind\":\"EFFECT_SOURCE_KIND_SP"]
+over {"effects":[{"id":"ID","characterId":"ID","characterName":"Ilmar","sourceKey":"spell:bless","sourceNamePt":"Bênção","secondsLeft":48,"durationTextPt":"Dura 48 segundos","tagsPt":["+1d4 em ataques e resistências"],"playerVisible":true,"audience":"EFFECT_AUDIENCE_OWNER","titlePt":"Bênção"}]}
+pass 20 ok {} {"effects":[{"id":"ID","characterId":"ID","characterName":"Ilmar","sourceKey":"spell:bless",
+pass 40 ok {"effectsEnded":1} {}

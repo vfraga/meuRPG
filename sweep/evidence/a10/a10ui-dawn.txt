@@ -1,0 +1,7 @@
+full wand M reads Amanhecer ¦ Corrija quando a mesa contou diferente. “Amanhecer” devolve as cargas de quem volta ao amanhecer, para a mesa toda, quando vocês não descansam. ¦ block ¦ Nenhum item espera o amanhecer. ¦ I ¦ Ilmar ¦ auto_fix_high ¦ Varinha de mísseis mágicos ¦ 7 de 7 ¦ wb_ | disabled true
+3 spent, 3 s later M reads Amanhecer ¦ Corrija quando a mesa contou diferente. “Amanhecer” devolve as cargas de quem volta ao amanhecer, para a mesa toda, quando vocês não descansam. ¦ block ¦ Nenhum item espera o amanhecer. ¦ I ¦ Ilmar ¦ auto_fix_high ¦ Varinha de mísseis mágicos ¦ 7 de 7 ¦ wb_ | disabled true
+p Rolagens da mesa ¦ expand_less ¦ Ninguém rolou dados nesta sessão ainda. As rolagens da mesa aparecem aqui. ¦ Cena ¦ Ficha ¦ Conversa
+q Rolagens da mesa ¦ expand_less ¦ Ninguém rolou dados nesta sessão ainda. As rolagens da mesa aparecem aqui. ¦ chat_bubble_outline ¦ Conversa ¦ favorite_border ¦ Ficha ¦ A conversa começa quando o mestre narrar a cena. Você pode escrever antes, se quiser. ¦ Como Nerissa ¦ Fora do personagem ¦ Mensagem ¦ lock_open ¦ Só o mestre lê ¦ send ¦ Enviar ¦ © 2026 MeuRPG ¦ Termos de uso ¦ Privacidade ¦ Créditos
+after a reload M reads Amanhecer ¦ Corrija quando a mesa contou diferente. “Amanhecer” devolve as cargas de quem volta ao amanhecer, para a mesa toda, quando vocês não descansam. ¦ I ¦ Ilmar ¦ auto_fix_high ¦ Varinha de mísseis mágicos ¦ 4 de 7 ¦ wb_twilight ¦ volta 1d6 + 1 ¦ edit ¦ Corrigir | disabled null
+dialog 
+wand [["Varinha de mísseis mágicos",7]]
