@@ -3,7 +3,6 @@ package play
 import (
 	"encoding/json"
 	"fmt"
-	"regexp"
 	"slices"
 	"sort"
 	"strings"
@@ -12,9 +11,9 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 
-	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
-
 	charactersv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/characters/v1"
+	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
+	"github.com/PuraFome/meuRPG/backend/internal/platform/undotest"
 )
 
 // The undo property (the master's Desfazer, takeBack): take a
@@ -25,28 +24,14 @@ import (
 // reorganized without moving it: the test fails if the difference grows, shrinks or
 // changes.
 
-// undoTables are the tables an action of the combat writes and an undo puts back:
-// the combatants and their states, the pending damages, the windows and offers, the
-// casts, the hiding, the characters' vitals and the map's layers and points.
-var undoTables = []string{
-	"encounters", "combatants", "combatant_states", "pending_damages", "reaction_windows", "reaction_holds",
-	"opportunity_offers", "hidden_reveals", "spell_casts", "combat_hiding", "combat_hide_attempts", "combat_helps",
-	"combat_contests", "combat_holds", "roll_holds", "hit_riders", "combat_surprised", "inspiration_holds",
-	"trap_damages", "character_vitals", "character_creatures", "character_effects", "character_wild_shapes",
-	"character_inspiration", "characters", "map_layers", "map_points", "map_tokens", "map_creature_tokens",
-}
+// uuidText matches a UUID written in a text.
+var uuidText = undotest.UUIDText
 
-// volatileKey is a field no undo can put back and no player reads as state: a
-// timestamp, or the counter of a correction (which goes up on every change).
-var volatileKey = regexp.MustCompile(`(_at|[a-z]At|^at|^revision|^touched)$`)
-
-var uuidText = regexp.MustCompile(`[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}`)
-
-// undoWatch takes the pictures of one test's combat. Its IDs are the same in every
-// picture, so that a row put back with another ID shows as a different row.
+// undoWatch takes the pictures of one test's combat: the rows of undotest.Read and what the
+// master and the players read. Its names of the IDs are the same in every picture.
 type undoWatch struct {
-	a   *armed
-	ids map[string]string
+	a     *armed
+	names *undotest.Names
 }
 
 // newUndoWatch starts watching a fight. Every character's vitals get a row of their
@@ -59,63 +44,7 @@ func newUndoWatch(t *testing.T, a *armed) *undoWatch {
 			a.correct(t, c, hpIs(a.vitals(t, c).GetHitPointsCurrent()))
 		}
 	}
-	return &undoWatch{a: a, ids: map[string]string{}}
-}
-
-// name is a short, stable name for a UUID: the order it was first seen in.
-func (w *undoWatch) name(id string) string {
-	if n, ok := w.ids[id]; ok {
-		return n
-	}
-	n := fmt.Sprintf("#%d", len(w.ids)+1)
-	w.ids[id] = n
-	return n
-}
-
-func (w *undoWatch) mask(s string) string {
-	return uuidText.ReplaceAllStringFunc(s, w.name)
-}
-
-// anonymous writes every UUID the same, to put the rows in an order that does not
-// depend on the IDs the database drew.
-func anonymous(s string) string {
-	return uuidText.ReplaceAllString(s, "<id>")
-}
-
-// flatten writes a decoded JSON value as one "path=value" line per leaf.
-func (w *undoWatch) flatten(prefix string, v any, out *[]string) {
-	w.flattenWith(w.mask, prefix, v, out)
-}
-
-// flattenWith is flatten with the way a UUID is written.
-func (w *undoWatch) flattenWith(mask func(string) string, prefix string, v any, out *[]string) {
-	switch x := v.(type) {
-	case map[string]any:
-		keys := make([]string, 0, len(x))
-		for k := range x {
-			if !volatileKey.MatchString(k) {
-				keys = append(keys, k)
-			}
-		}
-		sort.Strings(keys)
-		for _, k := range keys {
-			w.flattenWith(mask, prefix+"."+k, x[k], out)
-		}
-		if len(keys) == 0 {
-			*out = append(*out, prefix+"={}")
-		}
-	case []any:
-		for i, e := range x {
-			w.flattenWith(mask, fmt.Sprintf("%s[%d]", prefix, i), e, out)
-		}
-		if len(x) == 0 {
-			*out = append(*out, prefix+"=[]")
-		}
-	case string:
-		*out = append(*out, prefix+"="+mask(x))
-	default:
-		*out = append(*out, fmt.Sprintf("%s=%v", prefix, x))
-	}
+	return &undoWatch{a: a, names: undotest.NewNames()}
 }
 
 // protoLines is a message as the lines of its JSON.
@@ -129,104 +58,20 @@ func (w *undoWatch) protoLines(t *testing.T, section string, m proto.Message) []
 	if err := json.Unmarshal(raw, &v); err != nil {
 		t.Fatalf("Unmarshal(%s) error = %v", section, err)
 	}
-	var out []string
-	w.flatten(section, v, &out)
-	return out
-}
-
-// rowLines reads a table, every column, as the lines of its rows. A row with an id
-// is named by it; one without (a join table) by its whole content. The rows are read
-// in the order of their content, so that the names the IDs get do not depend on the
-// order the database answered in.
-func (w *undoWatch) rowLines(t *testing.T, table string) []string {
-	t.Helper()
-	rows, err := w.a.h.pool.Query(t.Context(), "SELECT row_to_json(t)::text FROM "+table+" t")
-	if err != nil {
-		t.Fatalf("read %s: %v", table, err)
-	}
-	defer rows.Close()
-	type read struct {
-		row  map[string]any
-		sort string
-	}
-	var all []read
-	for rows.Next() {
-		var raw string
-		if err := rows.Scan(&raw); err != nil {
-			t.Fatalf("scan %s: %v", table, err)
-		}
-		var row map[string]any
-		if err := json.Unmarshal([]byte(raw), &row); err != nil {
-			t.Fatalf("decode %s: %v", table, err)
-		}
-		var lines []string
-		w.flattenWith(anonymous, "", row, &lines)
-		all = append(all, read{row: row, sort: strings.Join(lines, ",")})
-	}
-	if err := rows.Err(); err != nil {
-		t.Fatalf("rows %s: %v", table, err)
-	}
-	sort.SliceStable(all, func(i, j int) bool { return all[i].sort < all[j].sort })
-	var out []string
-	for _, r := range all {
-		key := table
-		switch id, _ := r.row["id"].(string); {
-		case id != "":
-			key += "[" + w.name(id) + "]"
-			delete(r.row, "id")
-		case table == "character_vitals":
-			// One row for each character, made when a spell or a resource first spends
-			// something. A row of zeros says what no row says: it is no state.
-			owner, _ := r.row["character_id"].(string)
-			delete(r.row, "character_id")
-			if emptyRow(r.row) {
-				continue
-			}
-			key += "[" + w.name(owner) + "]"
-		default:
-			key += "[" + anonymous(r.sort) + "]"
-			r.row = map[string]any{}
-		}
-		var lines []string
-		w.flatten("db/"+key, r.row, &lines)
-		out = append(out, lines...)
-	}
-	return out
-}
-
-// emptyRow says a row holds nothing but zeros, empty lists and NULLs.
-func emptyRow(v any) bool {
-	switch x := v.(type) {
-	case nil:
-		return true
-	case map[string]any:
-		for k, e := range x {
-			if !volatileKey.MatchString(k) && !emptyRow(e) {
-				return false
-			}
-		}
-		return true
-	case []any:
-		return !slices.ContainsFunc(x, func(e any) bool { return !emptyRow(e) })
-	case string:
-		return x == ""
-	case bool:
-		return !x
-	case float64:
-		return x == 0
-	}
-	return false
+	var out undotest.Lines
+	out.Flatten(w.names.Mask, section, v)
+	return out.State
 }
 
 // logLines is a combat log as one line for each entry: what it is, who did it to
 // whom, and whether the master can undo it. The entries are made of events that
 // never change, so their detail is not what an undo can get wrong.
 func (w *undoWatch) logLines(who string, l *playv1.ListCombatLogResponse) []string {
-	out := []string{who + "/log.undoable=" + w.mask(l.GetUndoableEventId())}
+	out := []string{who + "/log.undoable=" + w.names.Mask(l.GetUndoableEventId())}
 	for _, r := range l.GetRounds() {
 		for _, e := range r.GetEntries() {
 			kind := strings.TrimPrefix(e.GetKind().String(), "COMBAT_LOG_KIND_")
-			text := fmt.Sprintf("%s/log R%d %s id=%s", who, r.GetRound(), kind, w.name(e.GetId()))
+			text := fmt.Sprintf("%s/log R%d %s id=%s", who, r.GetRound(), kind, w.names.Name(e.GetId()))
 			if e.GetActorLabel() != "" || e.GetTargetLabel() != "" {
 				text += fmt.Sprintf(" %s>%s", e.GetActorLabel(), e.GetTargetLabel())
 			}
@@ -274,51 +119,70 @@ func (w *undoWatch) picture(t *testing.T) []string {
 			out = append(out, w.protoLines(t, "vitals/"+c.GetName(), a.vitals(t, c))...)
 		}
 	}
-	for _, table := range undoTables {
-		out = append(out, w.rowLines(t, table)...)
+	var rows undotest.Lines
+	for _, table := range undotest.Read {
+		if err := undotest.RowLines(t.Context(), a.h.pool, w.names, table, &rows); err != nil {
+			t.Fatal(err)
+		}
 	}
-	return out
+	return append(out, rows.State...)
 }
 
-// difference lists what is only in one of two pictures: "- line" for the first,
-// "+ line" for the second.
+// difference is undotest.Difference without the times of a row that only one of the pictures has:
+// the row's other lines already say it came or went.
 func difference(before, after []string) []string {
-	count := map[string]int{}
-	for _, l := range before {
-		count[l]++
-	}
-	for _, l := range after {
-		count[l]--
-	}
-	var out []string
-	for l, n := range count {
-		for ; n > 0; n-- {
-			out = append(out, "- "+l)
+	first, second := pictureRows(before), pictureRows(after)
+	return slices.DeleteFunc(undotest.Difference(before, after), func(l string) bool {
+		if !strings.HasSuffix(l, "=set") && !strings.HasSuffix(l, "=null") {
+			return false
 		}
-		for ; n < 0; n++ {
-			out = append(out, "+ "+l)
+		row := pictureRow(undotest.PathOf(l))
+		return row != "" && first[row] != second[row]
+	})
+}
+
+// pictureRow is the table and key of a path of a row ("db/table[key]"), or "".
+func pictureRow(path string) string {
+	if !strings.HasPrefix(path, "db/") {
+		return ""
+	}
+	end := strings.LastIndex(path, "].")
+	if end < 0 {
+		return ""
+	}
+	return path[:end+1]
+}
+
+func pictureRows(picture []string) map[string]bool {
+	out := map[string]bool{}
+	for _, l := range picture {
+		if row := pictureRow(undotest.PathOf(l)); row != "" {
+			out[row] = true
 		}
 	}
-	sort.Strings(out)
 	return out
 }
 
-var idName = regexp.MustCompile(`#[0-9]+`)
-
-// unnumbered writes the names of the IDs without their numbers, which depend on the
-// order the picture met them in: a delta says "a row", not which one.
-func unnumbered(lines []string) []string {
-	out := make([]string, len(lines))
-	for i, l := range lines {
-		out[i] = idName.ReplaceAllString(l, "#")
-	}
-	sort.Strings(out)
-	return out
-}
+var unnumbered = undotest.Unnumbered
 
 // undoDelta is what an undo leaves different from before the action, in
 // difference's form; nil is an exact put-back.
 type undoDelta []string
+
+// deltaOf is the delta of the lines (a "path=value" or a line of the log), parted by " | " or a new
+// line, under one path, for each of the readers (ana, bia, caio, master, vitals) or for the database
+// (db). A reader named twice has the lines twice: "db db" is two rows alike.
+func deltaOf(sign, readers, path, lines string) undoDelta {
+	var out undoDelta
+	for _, reader := range strings.Fields(readers) {
+		for _, row := range strings.Split(strings.TrimSpace(lines), "\n") {
+			for _, l := range strings.Split(strings.TrimSpace(row), " | ") {
+				out = append(out, sign+" "+reader+"/"+path+l)
+			}
+		}
+	}
+	return out
+}
 
 // run does the action, checks it changed something the master can read, takes it
 // back with the master's Desfazer and requires the difference from before to be

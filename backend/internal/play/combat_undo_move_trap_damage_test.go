@@ -27,7 +27,7 @@ var deltaDoorOpened = func() undoDelta {
 	line := func(state string) string {
 		return `db/map_layers[.cover=\x000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000004000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,` +
 			`.difficult_terrain=\x000000000000000000000000000000000000000000000000000000300000300000000000000000000000000000000000,` +
-			`.doors=\x` + strings.Repeat("0", 177) + state + strings.Repeat("0", 206) + `,.light=<nil>,.map_id=<id>,.no_pass=<nil>,.surface=<nil>,` +
+			`.doors=\x` + strings.Repeat("0", 177) + state + strings.Repeat("0", 206) + `,.light=<nil>,.map_id=#,.no_pass=<nil>,.surface=<nil>,` +
 			`.walls=\xffffffffffffffff80ffff80ffff80ffff8081ff8000008000008081fc8081fcff3fc0ff3fc0ff3fc0ff3fc0ffffffff]={}`
 	}
 	out := undoDelta{"+ " + line("1"), "- " + line("2")}
@@ -295,12 +295,11 @@ func TestUndoKindDamageRolledAsksAConcentrationSave(t *testing.T) {
 	a.concentrate(t, "Capitão Goblin", webSpell)
 	cast := a.mustCast(t, a.ana, e, "Pensantus", burningHands, slotOfLevel(1), a.at(t, "Capitão Goblin", "Toren"), noCastRoll)
 	w := newUndoWatch(t, a)
-	win := closedWindowOf("concentration_save", "actor=#", "key=spell:burning-hands", "pending=#", "spell=spell:web", "taken=9", "target=#")
+	win := closedWindow("concentration_save", "actor=#", "key=spell:burning-hands", "pending=#", "spell=spell:web", "taken=9", "target=#")
 
-	w.run(t, "a damage roll that opens a concentration save", win.delta, func() {
+	w.run(t, "a damage roll that opens a concentration save", win, func() {
 		a.h.roller.queue(3, 3, 3)
 		a.mustDamage(t, a.ana, e, cast.GetCast().GetPendingDamages()[0].GetId(), inAppDamage)
-		win.learn(t, a)
 	})
 }
 
@@ -437,37 +436,19 @@ func (a *armed) nextTurnOf(t *testing.T, e *playv1.Encounter, label string) *pla
 // closedWindow is the row of a reaction window that an undo closed instead of deleting
 // (CloseOpenReactionWindowsOfPending, the top of takeBack): before the action there was
 // no such row, and after its undo there is a closed one that nobody reads (a closed
-// window is listed nowhere). Its seq is a clock reading that differs on every run, so
-// the delta learns it once the window exists, and the trigger lines are the window's.
-type closedWindow struct {
-	delta undoDelta
-	seq   int
-	kind  string
-}
-
-func closedWindowOf(kind string, trigger ...string) *closedWindow {
-	w := &closedWindow{kind: kind}
+// window is listed nowhere). The trigger lines are the window's.
+func closedWindow(kind string, trigger ...string) undoDelta {
+	var delta undoDelta
 	for _, l := range []string{
 		"closed_reason=trigger_gone", "encounter_id=#", "group_id=#", "hold_id=<nil>", "kind=" + kind, "outcome=<nil>", "pending_damage_id=<nil>", "reactor_id=#",
-		"seq=", "status=closed", "step=1",
+		"status=closed", "step=1",
 	} {
-		w.delta = append(w.delta, "+ db/reaction_windows[#]."+l)
+		delta = append(delta, "+ db/reaction_windows[#]."+l)
 	}
-	w.seq = 8
 	for _, l := range trigger {
-		w.delta = append(w.delta, "+ db/reaction_windows[#].trigger."+l)
+		delta = append(delta, "+ db/reaction_windows[#].trigger."+l)
 	}
-	return w
-}
-
-// learn reads the window's seq, as the picture prints it (a JSON number read as float64).
-func (w *closedWindow) learn(t *testing.T, a *armed) {
-	t.Helper()
-	var seq int64
-	if err := a.h.pool.QueryRow(t.Context(), `SELECT seq FROM reaction_windows WHERE kind = $1`, w.kind).Scan(&seq); err != nil {
-		t.Fatalf("read the seq of the %s window: %v", w.kind, err)
-	}
-	w.delta[w.seq] = fmt.Sprintf("+ db/reaction_windows[#].seq=%v", float64(seq))
+	return delta
 }
 
 // TestUndoKindDamageAppliedRelentless: Relentless Endurance keeps the half-orc on its
@@ -560,16 +541,15 @@ func TestUndoKindDamageAppliedAsksAConcentrationSave(t *testing.T) {
 	t.Parallel()
 	a, e, id := concentratingDamage(t, 6)
 	w := newUndoWatch(t, a)
-	win := closedWindowOf("concentration_save", "actor=#", "key=basic:0", "pending=#", "spell=spell:web", "taken=8", "target=#")
+	win := closedWindow("concentration_save", "actor=#", "key=basic:0", "pending=#", "spell=spell:web", "taken=8", "target=#")
 
-	w.run(t, "a damage that asks for a concentration save", win.delta, func() {
+	w.run(t, "a damage that asks for a concentration save", win, func() {
 		if _, err := a.settle(t, a.master, e, id, true); err != nil {
 			t.Fatalf("ApplyPendingDamage() error = %v", err)
 		}
 		if a.windowOf(t, a.ana, playv1.ReactionKind_REACTION_KIND_CONCENTRATION_SAVE) == nil {
 			t.Fatal("the damage opened no concentration save")
 		}
-		win.learn(t, a)
 	})
 }
 
@@ -615,16 +595,15 @@ func TestUndoKindDamageAppliedAsksHellishRebuke(t *testing.T) {
 	hit := a.mustAttack(t, a.master, e, "Goblin", sword, "Reator", d20(15))
 	a.mustDamage(t, a.master, e, hit.GetPendingDamage().GetId(), typedDamage(3))
 	w := newUndoWatch(t, a)
-	win := closedWindowOf("hellish_rebuke", "actor=#", "damage=5", "distance=5", "key=basic:0", "pending=#", "target=#")
+	win := closedWindow("hellish_rebuke", "actor=#", "damage=5", "distance=5", "key=basic:0", "pending=#", "target=#")
 
-	w.run(t, "a damage that opens Hellish Rebuke", win.delta, func() {
+	w.run(t, "a damage that opens Hellish Rebuke", win, func() {
 		if _, err := a.settle(t, a.master, e, hit.GetPendingDamage().GetId(), true); err != nil {
 			t.Fatalf("ApplyPendingDamage() error = %v", err)
 		}
 		if a.windowOf(t, a.ana, playv1.ReactionKind_REACTION_KIND_HELLISH_REBUKE) == nil {
 			t.Fatal("the damage opened no Hellish Rebuke window")
 		}
-		win.learn(t, a)
 	})
 }
 
