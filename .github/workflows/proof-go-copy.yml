@@ -212,7 +212,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        stop: [missing-file, cut-late]
+        stop: [missing-file, cut-late, job-stays]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
@@ -234,12 +234,14 @@ jobs:
             echo '#!/usr/bin/env bash'
             echo "real=$(command -v docker)"
             echo 'if [[ "$*" == *"new_db_name = '"'"'meurpg_tpl_"* ]]; then'
-            echo '  if [ "$STOP" = missing-file ]; then'
+            echo '  if [ "$STOP" != cut-late ]; then'
             echo '    "$real" exec cockroach sh -c '"'"'f=$(find /cockroach-io/main-copy -path "*data/*.sst" | head -n 1); echo "removing $f"; rm "$f"'"'"''
             echo '  else'
             echo '    "$real" "$@"; echo "the server finished the restore; the client is kept waiting"; exec sleep 90'
             echo '  fi'
             echo 'fi'
+            # job-stays: the server never hears the cancel, so the restore's job stays alive.
+            echo 'if [ "$STOP" = job-stays ] && [[ "$*" == *"CANCEL JOBS"* ]]; then echo "the cancel is not passed on"; exit 0; fi'
             echo 'exec "$real" "$@"'
           } > "$RUNNER_TEMP/shim/docker"
           chmod +x "$RUNNER_TEMP/shim/docker"
@@ -253,6 +255,9 @@ jobs:
           sql() { docker exec cockroach cockroach sql --insecure --host=localhost:26257 "$@"; }
           sql -e "SELECT job_type, status FROM [SHOW JOBS] WHERE job_type IN ('RESTORE','BACKUP')"
           grep -q "does not restore\|still holds" take.log
+          # While a job of the template is alive the script must not even try the name.
+          if grep -q "offline" <(sed -n '/CANCEL JOBS\|not passed on/,$p' take.log); then echo "::error::the name was tried with the job alive"; exit 1; fi
+          if [ "$STOP" = job-stays ]; then [ "$rc" != 0 ]; fi
           if [ "$rc" = 0 ]; then
             grep -q "the tests build it" take.log
           else
