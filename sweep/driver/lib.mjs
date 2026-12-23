@@ -121,15 +121,16 @@ export class Person {
 export async function people(spec) {
   const file = path.join(STATE, 'cookies.json');
   const kept = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : {};
-  const out = {};
+  const out = {}; const was = JSON.stringify(kept);
+  // Written beside and renamed, and only when a sign-in changed: scripts run at the same time.
+  const keep = () => { const t = JSON.stringify(kept); if (t === was) return; fs.writeFileSync(`${file}.${process.pid}`, t, { mode: 0o600 }); fs.renameSync(`${file}.${process.pid}`, file); };
   for (const [who, name] of Object.entries(spec)) {
     let p = kept[`${who}:${name}`] && new Person(who, name, kept[`${who}:${name}`]);
     if (!p || !(await p.call('identity.v1.IdentityService/GetMe', {}, { quiet: true })).ok) p = new Person(who, name, await signIn(name));
     kept[`${who}:${name}`] = p.jar;
-    fs.writeFileSync(file, JSON.stringify(kept), { mode: 0o600 });
+    keep();
     out[who] = p;
   }
-  fs.writeFileSync(file, JSON.stringify(kept), { mode: 0o600 });
   return out;
 }
 export const FOUR = { M: 'Mestre Teste', P1: 'Jogador Teste', P2: 'E-mail Não Verificado', P3: 'Sessões Teste' };
