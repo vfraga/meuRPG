@@ -73,6 +73,9 @@ func (s *Service) answerProtection(ctx context.Context, c *combatTx, w playdb.Re
 	if !k.st.Protection {
 		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_NO_USES, "the Protection style needs a shield in hand")
 	}
+	if err := c.settleRules(ctx, reactor.ID, nil); err != nil {
+		return err
+	}
 	if err := s.spendReaction(ctx, c, reactor, reaction.ProtectionKind); err != nil {
 		return err
 	}

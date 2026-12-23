@@ -160,6 +160,7 @@ func (s *Service) answerWindow(ctx context.Context, c *combatTx, m authz.Members
 		return nil, err
 	}
 	use := in.choice == playv1.ReactionChoice_REACTION_CHOICE_USE
+	c.warn.Confirm(msg.GetConfirmedRules()...) // the reactions ask with settleRules, after their checks
 	switch reaction.Kind(w.Kind) {
 	case reaction.Contest:
 		return nil, errContestWindow()

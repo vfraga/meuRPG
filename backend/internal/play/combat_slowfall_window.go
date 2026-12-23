@@ -82,6 +82,9 @@ func (s *Service) answerSlowFall(ctx context.Context, c *combatTx, w playdb.Reac
 	if taken < 1 {
 		return errNoFall()
 	}
+	if err := c.settleRules(ctx, reactor.ID, nil); err != nil {
+		return err
+	}
 	if err := s.spendReaction(ctx, c, reactor, reaction.SlowFall); err != nil {
 		return err
 	}

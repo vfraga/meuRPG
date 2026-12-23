@@ -228,6 +228,8 @@ type combatTx struct {
 	// master says the master makes the change: the turn that waits for an
 	// opportunity attack's answer never stops him.
 	master bool
+	// by is who makes the change, as a viewer (takeSpent).
+	by combatViewer
 	// sight is what the players see of the combat's map, read before the
 	// transaction opened (nil without the fog of war): it filters what the change
 	// tells its caller and stamps who could see the event (combat_fog.go).
@@ -640,7 +642,7 @@ func (s *Service) replayOfKey(ctx context.Context, q *playdb.Queries, session pl
 // openChange builds the change's transaction state: the table's rules and the combat
 // the change is about, found in the session and checked against the sight.
 func (s *Service) openChange(ctx context.Context, tx pgx.Tx, h *hints, q *playdb.Queries, session playdb.GameSession, w combatWrite, sight *fogSight) (*combatTx, error) {
-	c := &combatTx{tx: tx, q: q, session: session, now: s.now(), kind: w.kind, actorUserID: w.m.UserID, svc: s, master: w.m.Role == authz.RoleMaster, sight: sight, hash: w.hash, key: w.key, hints: h}
+	c := &combatTx{tx: tx, q: q, session: session, now: s.now(), kind: w.kind, actorUserID: w.m.UserID, svc: s, master: w.m.Role == authz.RoleMaster, by: viewerOf(w.m), sight: sight, hash: w.hash, key: w.key, hints: h}
 	var err error
 	if c.rules, err = s.tableRules(ctx, tx, w.m.CampaignID); err != nil {
 		return nil, err

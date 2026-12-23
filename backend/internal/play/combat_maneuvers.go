@@ -197,6 +197,9 @@ func (s *Service) answerManeuverReduce(ctx context.Context, c *combatTx, w playd
 	if err != nil {
 		return err
 	}
+	if err := c.settleRules(ctx, reactor.ID, nil); err != nil {
+		return err
+	}
 	face, r, err := s.dieRoll(in, opt.Sides)
 	if err != nil {
 		return err

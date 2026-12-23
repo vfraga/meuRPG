@@ -9,6 +9,7 @@ import (
 	"connectrpc.com/connect"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
+	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/rulewarn"
 )
 
@@ -69,6 +70,24 @@ func (c *combatTx) takeEconomy(v combatViewer, breaker string, refusal error) er
 		}
 	}
 	return c.warn.TakeEconomy(v.mayGoPast(), v.answersForPlayer(), breaker, reason, refusal)
+}
+
+// takeSpent asks of a reaction already spent (#1260): a player is refused with the message, and the master's side
+// (master) is noted for settleRules.
+func (c *combatTx) takeSpent(master bool, reactor playdb.Combatant, message string) error {
+	if !reactor.ReactionUsed {
+		return nil
+	}
+	return c.warn.TakeReaction(master, reactor.ID, errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_REACTION_USED, message))
+}
+
+// masterMakes is mayGoPast of who makes the change; a held request run again for its die is its maker's.
+func (c *combatTx) masterMakes(ctx context.Context) bool {
+	v := c.by
+	if a, ok := heldReplyOf(ctx); ok && a.maker != nil {
+		v = viewerOf(*a.maker)
+	}
+	return v.mayGoPast()
 }
 
 // keepRules puts the rules the change went past on the event of the action itself, never on a side line of the change.

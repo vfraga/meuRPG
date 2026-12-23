@@ -44,6 +44,11 @@ func (c *Collector) Take(master bool, b Break, refusal error) error {
 	return nil
 }
 
+// TakeReaction is Take for a reaction already spent, which names no target.
+func (c *Collector) TakeReaction(master bool, breaker string, refusal error) error {
+	return c.Take(master, Break{Rule: playv1.MasterRule_MASTER_RULE_REACTION_USED, Breaker: breaker}, refusal)
+}
+
 // Note keeps a break, one for each rule and target: the first one noted stays.
 func (c *Collector) Note(b Break) {
 	if !slices.ContainsFunc(c.breaks, func(o Break) bool { return o.Rule == b.Rule && o.Target == b.Target }) {

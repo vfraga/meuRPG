@@ -139,6 +139,9 @@ func (s *Service) useParry(ctx context.Context, c *combatTx, w playdb.ReactionWi
 	}
 	total := conv.OrZero(p.AttackTotal)
 	stopped := total < base+bonus
+	if err := c.settleRules(ctx, reactor.ID, nil); err != nil {
+		return err
+	}
 	if err := s.spendReaction(ctx, c, reactor, reaction.ParryKind); err != nil {
 		return err
 	}
