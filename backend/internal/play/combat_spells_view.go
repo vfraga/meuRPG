@@ -12,6 +12,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/zonedef"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
 
@@ -177,9 +178,8 @@ func effectHeader(ev actionEvent, v combatViewer, caster playdb.Combatant) (kind
 	return kind, pool, ev.FxCondition, limit
 }
 
-// castProto builds the SpellCast a cast event tells, for the viewer, who is the
-// caster's player or the master: the pending damages of the cast, with their
-// current state. A target the viewer does not see is left out.
+// castProto builds the SpellCast a cast event tells, for the viewer, who is the caster's player or the master: the
+// pending damages of the cast, with their current state. A target the viewer does not see is left out.
 func (s *Service) castProto(ctx context.Context, res combatResult, ev actionEvent, v combatViewer) (*playv1.SpellCast, error) {
 	cs, err := s.queries.ListCombatants(ctx, res.encounterID)
 	if err != nil {
@@ -191,6 +191,7 @@ func (s *Service) castProto(ctx context.Context, res combatResult, ev actionEven
 	}
 	caster := byID[ev.Actor]
 	out := castHeaderProto(ev, v, caster)
+	out.ZoneLaid = zonedef.Laid(ctx, ev.Key, ev.Placed, ev.Failed, (&keyNames{s: s, campaignID: res.session.CampaignID}).rulesContent)
 	for _, h := range ev.Hits {
 		target := byID[h.Target]
 		if !v.sees(target) || (!v.master && h.HiddenAtCast) { // a retry is built from the combat as it stands: a target hidden since is not told, and one that was hidden when the area hit it never is
@@ -210,8 +211,7 @@ func (s *Service) castProto(ctx context.Context, res combatResult, ev actionEven
 	return out, s.nameActions(ctx, res.session.CampaignID, out.PendingDamages...)
 }
 
-// castHeaderProto is what a cast says as a whole: the spell, the slot, the concentration it ended, the effect
-// header of a spell that reads hit points and the Metamagic it spent.
+// castHeaderProto is what a cast says as a whole: spell, slot, concentration it ended, hit point effect and Metamagic.
 func castHeaderProto(ev actionEvent, v combatViewer, caster playdb.Combatant) *playv1.SpellCast {
 	out := &playv1.SpellCast{
 		CastId: ev.CastID, SpellKey: shownKey(v, caster, ev.Key), Slot: slotProto(ev.Slot, v, caster), Concentrating: ev.Concentrate,

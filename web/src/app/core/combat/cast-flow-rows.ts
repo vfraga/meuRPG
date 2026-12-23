@@ -89,7 +89,7 @@ export function castRows(
 /** When what a pool spell put on a creature ends, said after who got it (SRD 5.1, Sleep and Color Spray). */
 const ENDS: Readonly<Record<string, string>> = {
   'spell:sleep': ' por 1 minuto ou até sofrer dano',
-  'spell:color-spray': ' até o fim do próximo turno de quem conjurou',
+  'spell:color-spray': ' até o início do próximo turno de quem conjurou',
 };
 
 /** What a spell that reads hit points did, as one live sentence for the whole

@@ -96,31 +96,36 @@ func stillFails(fails bool, waiting func() ([]string, error), id string) (bool, 
 }
 
 // waitingSaves names the character's saves of one kind whose d20 waits for an answer, read once, at the first call: the
-// scene's action, the group check, the effect's window or the rider.
+// scene's action, the group check, the effect's window or the rider. It reads outside any change.
 func (s *Service) waitingSaves(ctx context.Context, campaignID, characterID string, kind heldKind) func() ([]string, error) {
 	return sync.OnceValues(func() ([]string, error) {
-		roller := heldRoller{CampaignID: campaignID, CharacterID: characterID}
-		st, err := s.rollerStateOf(ctx, gateEnv{q: s.queries}, roller)
-		if err != nil {
-			return nil, err
-		}
-		open, err := newHeldStores(s.queries).openOf(ctx, roller.in(st))
-		if err != nil {
-			return nil, err
-		}
-		var ids []string
-		for _, h := range open {
-			if h.Kind != kind || h.stale(st) {
-				continue
-			}
-			id, err := s.heldSaveOf(ctx, h)
-			if err != nil {
-				return nil, err
-			}
-			ids = append(ids, id)
-		}
-		return ids, nil
+		return s.waitingSavesIn(ctx, gateEnv{q: s.queries}, campaignID, characterID, kind)
 	})
+}
+
+// waitingSavesIn is waitingSaves read through env: inside a change, combatGate(c), so the read is the transaction's.
+func (s *Service) waitingSavesIn(ctx context.Context, env gateEnv, campaignID, characterID string, kind heldKind) ([]string, error) {
+	roller := heldRoller{CampaignID: campaignID, CharacterID: characterID}
+	st, err := s.rollerStateOf(ctx, env, roller)
+	if err != nil {
+		return nil, err
+	}
+	open, err := newHeldStores(env.q).openOf(ctx, roller.in(st))
+	if err != nil {
+		return nil, err
+	}
+	var ids []string
+	for _, h := range open {
+		if h.Kind != kind || h.stale(st) {
+			continue
+		}
+		id, err := s.heldSaveOf(ctx, h)
+		if err != nil {
+			return nil, err
+		}
+		ids = append(ids, id)
+	}
+	return ids, nil
 }
 
 // heldSaveOf is what the request of a held save rolls, as waitingSaves names it.

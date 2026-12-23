@@ -330,8 +330,9 @@ message EffectSavePrompt {
   string text_pt = 13;
   // The owner left the roll to the master.
   bool handed_to_master = 14;
-  // Whether this reader may leave the save unrolled: the master always ("Pular o teste", a table
-  // option), and the player of who saves where `skip_by_rule` is true.
+  // Whether the reader may leave the save unrolled. True for the master, always ("Pular o teste",
+  // a table option), and for the player of who saves where `skip_by_rule` is true. False for that
+  // player otherwise, and for any other reader: they may not skip it.
   bool skippable = 15;
   // The save is the one an area a spell keeps on the map asks (Moonbeam, Spirit Guardians, Cloudkill,
   // Web, Grease, Entangle): `effect_id` is then the zone's id. `zone_reason` is "zone_enter" (the creature came
@@ -343,8 +344,10 @@ message EffectSavePrompt {
   // for none) and whether a pass halves it. The dice are not here.
   string damage_type_name_pt = 18;
   bool half_on_save = 19;
-  // The effect's row says the save has a condition (who sees the caster does not repeat it):
-  // whoever rolls it may leave it unrolled. False for a reader who may not read the effect.
+  // Whether the effect's row says the save has a condition (who sees the caster does not repeat
+  // it), so whoever rolls it may leave it unrolled. Read by the master and by the player of who
+  // saves. False means the row gives the save no condition, or the reader may not read the effect
+  // and is not told: that prompt offers the roll and the hand-over to the master, and no more.
   bool skip_by_rule = 20;
 }
 

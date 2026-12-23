@@ -27,11 +27,27 @@ func SaveQuestion(def *rules.EffectDef, start bool, ability string, names func(s
 	return lead
 }
 
+// SkipByRule says the effect's row gives this save a condition the app does not judge (Fear: only who
+// does not see the caster repeats it), so whoever rolls it may leave it unrolled. start says it is
+// asked at the start of the turn, which has no such condition.
+func SkipByRule(def *rules.EffectDef, start bool) bool {
+	return !start && def != nil && def.EndSave != nil && def.EndSave.NotePT != ""
+}
+
+// SetSkip says in a question whether its reader may leave the save unrolled. It comes in with
+// Skippable true for the master alone. byRule is SkipByRule; owns and creature are of who saves: a
+// player rolls for their own character, never for a creature.
+func SetSkip(p *playv1.EffectSavePrompt, byRule, owns, creature bool) {
+	p.SkipByRule = byRule && (p.Skippable || owns && !creature)
+	p.Skippable = p.Skippable || p.SkipByRule
+}
+
 // UnreadPrompt leaves in the question of a save only what a reader who may not read its effect gets:
 // the ability and that it comes from another source. The bonus, the mode and the dice are the roll's.
 func UnreadPrompt(p *playv1.EffectSavePrompt) {
 	p.EffectId, p.Phase, p.Dc = "", playv1.EffectPhase_EFFECT_PHASE_UNSPECIFIED, nil
 	p.SourceNamePt = otherSource
+	p.Skippable, p.SkipByRule = false, false
 	p.TextPt = SaveQuestion(nil, false, p.GetAbilityNamePt(), nil)
 }
 

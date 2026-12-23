@@ -42,7 +42,7 @@ export function spellCastLine(
     ...castCountedNotes(targets),
   ].filter(Boolean);
   // What the spell leaves to the table, under the line, for the master alone.
-  const notes = [...lucky, ...(ctx.master ? spellNotes(e.key) : [])];
+  const notes = [...lucky, ...(ctx.master ? spellNotes(e.key, e.spell) : [])];
   const failed = castFailedText(e.spell);
   return {
     ...base,

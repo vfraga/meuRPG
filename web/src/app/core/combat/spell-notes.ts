@@ -38,7 +38,9 @@ export const SPELL_NOTES: Readonly<Record<string, readonly string[]>> = {
   'spell:burning-hands': FLAMMABLE,
   'spell:fireball': FLAMMABLE,
   'spell:lightning-bolt': FLAMMABLE,
-  'spell:delayed-blast-fireball': FLAMMABLE,
+  'spell:delayed-blast-fireball': [
+    'O fogo causa dano aos objetos na área, e os inflamáveis que ninguém veste nem carrega pegam fogo: o mestre aplica isso.',
+  ],
   'spell:thunderwave': [
     'Objetos soltos completamente dentro da área são empurrados 3 m, e o estrondo se ouve a até 90 m: o mestre aplica isso.',
   ],
@@ -62,6 +64,7 @@ export const SPELL_NOTES: Readonly<Record<string, readonly string[]>> = {
     'Enquanto a magia durar, quem conjurou pode usar uma ação bônus, em cada turno seguinte, para causar o dano de novo.',
   ],
   'spell:call-lightning': [
+    'A nuvem tem 3 m de altura e 18 m de raio, 30 m acima de quem conjurou. A magia falha onde ela não cabe, como numa sala; uma grande caverna serve: o mestre aplica isso.',
     'Enquanto a magia durar, quem conjurou pode usar uma ação, em cada turno seguinte, para chamar outro raio, sem gastar outro espaço.',
     'Se já houver uma tempestade ao ar livre, o dano aumenta 1d10: o mestre aplica isso.',
   ],
@@ -82,7 +85,31 @@ export const SPELL_NOTES: Readonly<Record<string, readonly string[]>> = {
   ],
 };
 
-/** The notes of a spell, empty for one that has none. */
-export function spellNotes(key: string): readonly string[] {
-  return SPELL_NOTES[key] ?? [];
+/**
+ * What a spell that keeps an area leaves to the master, for a cast that laid no zone (a fight with no map, a cast on a
+ * map that chose no point, a cast outside a fight). A cast that laid one says it on the zone's card (`CALL_WORDS`).
+ */
+export const ZONE_SPELL_NOTES: Readonly<Record<string, readonly string[]>> = {
+  'spell:darkness': [
+    'A luz de uma magia de nível 2 ou menor que toque a Escuridão é dissipada: o mestre aplica isso.',
+  ],
+  'spell:fog-cloud': ['Um vento forte dispersa a Névoa em 1 rodada: o mestre aplica isso.'],
+  'spell:stinking-cloud': [
+    'Quem não precisa respirar passa no teste de resistência sem rolar: o mestre aplica isso.',
+  ],
+  'spell:moonbeam': [
+    'Um metamorfo faz o teste de resistência com desvantagem e, se falhar, volta à forma original e não muda de forma até sair da luz. O cilindro fica em penumbra: o mestre aplica isso.',
+  ],
+  'spell:web': [
+    'Cada 1,5 m de teia exposto ao fogo queima em 1 rodada (2d4 de fogo a quem começa o turno nele), e a teia sem apoio desaba no início do próximo turno de quem conjurou: o mestre aplica isso.',
+  ],
+};
+
+/** The notes of a spell, empty for one that has none. `cast` says what became of the cast. */
+export function spellNotes(
+  key: string,
+  cast: { zoneLaid?: boolean; failed?: boolean } = {},
+): readonly string[] {
+  const zone = cast.zoneLaid || cast.failed ? [] : (ZONE_SPELL_NOTES[key] ?? []);
+  return [...(SPELL_NOTES[key] ?? []), ...zone];
 }

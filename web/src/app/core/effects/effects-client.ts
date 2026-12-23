@@ -45,7 +45,7 @@ export type EffectSaveAnswer =
       readonly spendFavor?: boolean;
     }
   | { readonly kind: 'hand' }
-  /** The master skips the save (a table option). */
+  /** Leaves the save unrolled: the master's table option, or whoever rolls it where the effect says so. */
   | { readonly kind: 'skip' };
 
 /** What an answer rolled in the app or typed adds: the table die, the legendary resistance and the Inspiração. */

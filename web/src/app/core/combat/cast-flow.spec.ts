@@ -665,7 +665,7 @@ describe('the sentence says when the sleep and the blindness end', () => {
     [
       'spell:color-spray',
       'condition:blinded',
-      'O Goblin 1 ficou cego até o fim do próximo turno de quem conjurou.',
+      'O Goblin 1 ficou cego até o início do próximo turno de quem conjurou.',
     ],
   ])('%s', (spellKey, condition, sentence) => {
     expect(effectSentence(cast(spellKey, condition), labels, () => true)).toBe(sentence);

@@ -30,3 +30,25 @@ describe('the log line of a cast that failed', () => {
     );
   });
 });
+
+describe("the master's line of a cast that may lay a zone", () => {
+  const notes = (zoneLaid: boolean, master: boolean, failed = false) =>
+    logLine(
+      create(CombatLogEntrySchema, {
+        id: 'x',
+        kind: CombatLogKind.SPELL_CAST,
+        key: 'spell:web',
+        keyNamePt: 'Teia',
+        spell: create(CombatLogSpellSchema, { zoneLaid, failed }),
+      }),
+      '',
+      { master, players: new Set() },
+    )?.notes;
+
+  it('has the call when the cast laid no zone, and leaves it to the zone card when it did', () => {
+    expect(notes(false, true)?.[0]).toContain('teia exposto ao fogo');
+    expect(notes(true, true)).toBeUndefined();
+    expect(notes(false, true, true)).toBeUndefined();
+    expect(notes(false, false)).toBeUndefined();
+  });
+});

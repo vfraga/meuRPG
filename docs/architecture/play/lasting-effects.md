@@ -62,6 +62,10 @@ A `roll_bonus` with `save_abilities` counts only on a saving throw of those abil
 
 Slow, Fear and Ray of Enfeeblement are `public` rows with a `player_label_pt`: who does not play the creature reads that label alone (the card is the master's and the owner's), a hidden creature or effect gives them nothing, and the table screen shows no effect of anybody (`leaktest/holdrows_test.go`).
 Fear's `end_save.note_pt` is added to the save window's text: the app asks nothing about sight.
+The same note lets whoever rolls that save leave it unrolled (`effecttext.SkipByRule`, the prompt's `skip_by_rule` and `skippable`): the player of who saves too, not the start-of-turn save.
+The server judges a player's skip by the row and the caller (`refusePlayerSkip`): with no note, or on an effect the player may not read, it is refused as a window they may not answer; with a d20 of that save held for a question, the question is answered first.
+The master may skip any save.
+A skip keeps the effect, closes the window and writes the same event and log line whoever made it.
 
 Speed multipliers: the highest increase times the lowest reduction (`combat.SpeedPercent`), so Haste and Slow give 100.
 

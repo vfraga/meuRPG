@@ -153,6 +153,7 @@ The number and unit travel together (non-breaking space) and a "·" never starts
   A hidden radio or check box needs a positioned row (`position: relative`), or the browser scrolls the sheet's title away when a low card is tapped.
   The result of a cast says, under the slots, what the spell leaves to the table (`SPELL_NOTES` in `core/combat/spell-notes.ts`, by spell key, worded as a condition: "Quem falhar larga o que estiver segurando…").
   A note never says what happened to a creature, so it is the same for every reader.
+  Darkness, Fog Cloud, Stinking Cloud, Moonbeam and Web have their note (`ZONE_SPELL_NOTES`) only when the cast laid no zone on the map; a cast that did says it on the zone's card, and a cast that failed says neither.
   The attack sheet of an attack spell shows its lines under the target before the roll (`attack-sheet/spell-lines.ts`: "Se acertar, o alvo não recupera PV até o início do próximo turno de quem conjurou.").
 - **Area spells:** on a map with a grid the cast sheet has two steps, "Onde ela explode" / "Para onde?" then "Quem está na área". The outline moves in the browser (no call while moving); a release places it and the server's squares and effective origin replace it. The map is a `role="application"` with arrow keys, Enter, Escape and C.
 - **Wall of Fire:** the first step is "Onde fica" (`app-wall-controls`).

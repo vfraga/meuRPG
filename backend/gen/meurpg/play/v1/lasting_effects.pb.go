@@ -1648,8 +1648,9 @@ type EffectSavePrompt struct {
 	TextPt string `protobuf:"bytes,13,opt,name=text_pt,json=textPt,proto3" json:"text_pt,omitempty"`
 	// The owner left the roll to the master.
 	HandedToMaster bool `protobuf:"varint,14,opt,name=handed_to_master,json=handedToMaster,proto3" json:"handed_to_master,omitempty"`
-	// Whether this reader may leave the save unrolled: the master always ("Pular o teste", a table
-	// option), and the player of who saves where `skip_by_rule` is true.
+	// Whether the reader may leave the save unrolled. True for the master, always ("Pular o teste",
+	// a table option), and for the player of who saves where `skip_by_rule` is true. False for that
+	// player otherwise, and for any other reader: they may not skip it.
 	Skippable bool `protobuf:"varint,15,opt,name=skippable,proto3" json:"skippable,omitempty"`
 	// The save is the one an area a spell keeps on the map asks (Moonbeam, Spirit Guardians, Cloudkill,
 	// Web, Grease, Entangle): `effect_id` is then the zone's id. `zone_reason` is "zone_enter" (the creature came
@@ -1661,8 +1662,10 @@ type EffectSavePrompt struct {
 	// for none) and whether a pass halves it. The dice are not here.
 	DamageTypeNamePt string `protobuf:"bytes,18,opt,name=damage_type_name_pt,json=damageTypeNamePt,proto3" json:"damage_type_name_pt,omitempty"`
 	HalfOnSave       bool   `protobuf:"varint,19,opt,name=half_on_save,json=halfOnSave,proto3" json:"half_on_save,omitempty"`
-	// The effect's row says the save has a condition (who sees the caster does not repeat it):
-	// whoever rolls it may leave it unrolled. False for a reader who may not read the effect.
+	// Whether the effect's row says the save has a condition (who sees the caster does not repeat
+	// it), so whoever rolls it may leave it unrolled. Read by the master and by the player of who
+	// saves. False means the row gives the save no condition, or the reader may not read the effect
+	// and is not told: that prompt offers the roll and the hand-over to the master, and no more.
 	SkipByRule    bool `protobuf:"varint,20,opt,name=skip_by_rule,json=skipByRule,proto3" json:"skip_by_rule,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

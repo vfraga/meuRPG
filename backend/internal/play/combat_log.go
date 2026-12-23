@@ -30,6 +30,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/statblock"
+	"github.com/PuraFome/meuRPG/backend/internal/play/zonedef"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
@@ -1665,6 +1666,7 @@ func (e *logEntry) fillRemoval(c *logViewing, out *playv1.CombatLogEntry) bool {
 
 func (e *logEntry) fillSpell(c *logViewing, out *playv1.CombatLogEntry) bool {
 	out.Spell = e.spellView(c.v, c.byID)
+	out.Spell.ZoneLaid = c.v.readsZoneLaid() && zonedef.Laid(c.ctx, e.ev.Key, e.ev.Placed, e.ev.Failed, c.names.rulesContent)
 	out.FavorTextPt = favorLine(e.ev, c.v, c.actor)
 	out.CreatureAction = e.creatureActionView(c.v, c.byID)
 	return true
@@ -1777,9 +1779,8 @@ func (e *logEntry) fillEffectEnd(c *logViewing, out *playv1.CombatLogEntry) bool
 	return true
 }
 
-// spellView is the cast as the viewer gets it: what each target did, in the
-// order they were listed. A target's save dice are the master's and the
-// target's own player's; the caster's d20 the master's and the caster's.
+// spellView is the cast as the viewer gets it: what each target did, in the order they were listed. A target's save
+// dice are the master's and the target's own player's; the caster's d20 the master's and the caster's.
 func (e *logEntry) spellView(v combatViewer, byID map[string]playdb.Combatant) *playv1.CombatLogSpell {
 	caster := byID[e.ev.Actor]
 	out := &playv1.CombatLogSpell{Slot: slotProto(e.ev.Slot, v, caster), Concentrating: e.ev.Concentrate, ConcentrationEndedKey: concentrationEndedFor(e.ev.ConcEnded, v, caster)}
@@ -1802,9 +1803,8 @@ func (e *logEntry) spellView(v combatViewer, byID map[string]playdb.Combatant) *
 	return out
 }
 
-// spellTargetUnseen says the players' line never lists the target: a creature that was
-// hidden when an area hit it (not even after the master reveals it: the line would say the
-// spell hit it), nor one that is hidden now or that a combatant that left no longer names.
+// spellTargetUnseen says the players' line never lists the target: a creature that was hidden when an area hit it (not
+// even after the master reveals it: the line would say the spell hit it), nor one hidden now or no longer named.
 func (e *logEntry) spellTargetUnseen(v combatViewer, h castHit, target playdb.Combatant) bool {
 	return !v.master && (h.HiddenAtCast || target.Hidden || target.ID == "" || h.unseenBy(e.ev.CoverUsers, v.userID))
 }

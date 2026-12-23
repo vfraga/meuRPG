@@ -20421,7 +20421,9 @@ type SpellCast struct {
 	// The cast failed: it was spent and did nothing. Everyone who gets the cast reads it.
 	Failed bool `protobuf:"varint,33,opt,name=failed,proto3" json:"failed,omitempty"`
 	// Why it failed, in Portuguese. Only the master.
-	FailedWhyPt   string `protobuf:"bytes,34,opt,name=failed_why_pt,json=failedWhyPt,proto3" json:"failed_why_pt,omitempty"`
+	FailedWhyPt string `protobuf:"bytes,34,opt,name=failed_why_pt,json=failedWhyPt,proto3" json:"failed_why_pt,omitempty"`
+	// The cast laid its area on the map as a zone (Encounter.zones), whose card says what the spell leaves to the master.
+	ZoneLaid      bool `protobuf:"varint,35,opt,name=zone_laid,json=zoneLaid,proto3" json:"zone_laid,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -20566,6 +20568,13 @@ func (x *SpellCast) GetFailedWhyPt() string {
 		return x.FailedWhyPt
 	}
 	return ""
+}
+
+func (x *SpellCast) GetZoneLaid() bool {
+	if x != nil {
+		return x.ZoneLaid
+	}
+	return false
 }
 
 // UseReactionRequest casts Escudo against a hit.
@@ -24483,7 +24492,11 @@ type CombatLogSpell struct {
 	// The cast failed: it was spent and did nothing. Everyone who gets the entry reads it.
 	Failed bool `protobuf:"varint,32,opt,name=failed,proto3" json:"failed,omitempty"`
 	// Why it failed, in Portuguese. Only the master.
-	FailedWhyPt   string `protobuf:"bytes,33,opt,name=failed_why_pt,json=failedWhyPt,proto3" json:"failed_why_pt,omitempty"`
+	FailedWhyPt string `protobuf:"bytes,33,opt,name=failed_why_pt,json=failedWhyPt,proto3" json:"failed_why_pt,omitempty"`
+	// The cast laid its area on the map as a zone (Encounter.zones), whose card says what the spell leaves to the master.
+	// Only the master. For everybody else it is false and means "not told", NOT "no area was laid". It says what the cast
+	// did: a zone that ends or is taken away later does not change it.
+	ZoneLaid      bool `protobuf:"varint,35,opt,name=zone_laid,json=zoneLaid,proto3" json:"zone_laid,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -24614,6 +24627,13 @@ func (x *CombatLogSpell) GetFailedWhyPt() string {
 		return x.FailedWhyPt
 	}
 	return ""
+}
+
+func (x *CombatLogSpell) GetZoneLaid() bool {
+	if x != nil {
+		return x.ZoneLaid
+	}
+	return false
 }
 
 // CombatLogSpellTarget is what a cast did to one target, in the log. Its fields
@@ -32672,7 +32692,7 @@ const file_meurpg_play_v1_combat_proto_rawDesc = "" +
 	"\x11inspiration_offer\x18\a \x01(\v2'.meurpg.play.v1.OutsideInspirationOfferB\x02\x18\x01R\x10inspirationOffer\x12?\n" +
 	"\vlucky_offer\x18\b \x01(\v2\x1a.meurpg.play.v1.LuckyOfferB\x02\x18\x01R\n" +
 	"luckyOffer\x12E\n" +
-	"\x0fheld_roll_offer\x18\t \x01(\v2\x1d.meurpg.play.v1.HeldRollOfferR\rheldRollOffer\"\x82\x06\n" +
+	"\x0fheld_roll_offer\x18\t \x01(\v2\x1d.meurpg.play.v1.HeldRollOfferR\rheldRollOffer\"\x9f\x06\n" +
 	"\tSpellCast\x12\x17\n" +
 	"\acast_id\x18\x01 \x01(\tR\x06castId\x12\x1b\n" +
 	"\tspell_key\x18\x02 \x01(\tR\bspellKey\x12-\n" +
@@ -32692,7 +32712,8 @@ const file_meurpg_play_v1_combat_proto_rawDesc = "" +
 	"\n" +
 	"steed_note\x18  \x01(\tR\tsteedNote\x12\x16\n" +
 	"\x06failed\x18! \x01(\bR\x06failed\x12\"\n" +
-	"\rfailed_why_pt\x18\" \x01(\tR\vfailedWhyPtB\x13\n" +
+	"\rfailed_why_pt\x18\" \x01(\tR\vfailedWhyPt\x12\x1b\n" +
+	"\tzone_laid\x18# \x01(\bR\bzoneLaidB\x13\n" +
 	"\x11_effect_threshold\"\xa1\x02\n" +
 	"\x12UseReactionRequest\x12\x1f\n" +
 	"\vcampaign_id\x18\x01 \x01(\tR\n" +
@@ -33051,7 +33072,7 @@ const file_meurpg_play_v1_combat_proto_rawDesc = "" +
 	"\bmodifier\x18\a \x01(\x05R\bmodifier\"3\n" +
 	"\rCombatLogDoor\x12\x10\n" +
 	"\x03col\x18\x01 \x01(\x05R\x03col\x12\x10\n" +
-	"\x03row\x18\x02 \x01(\x05R\x03row\"\xd6\x05\n" +
+	"\x03row\x18\x02 \x01(\x05R\x03row\"\xf3\x05\n" +
 	"\x0eCombatLogSpell\x12-\n" +
 	"\x04slot\x18\x01 \x01(\v2\x19.meurpg.play.v1.SpellSlotR\x04slot\x12>\n" +
 	"\atargets\x18\x02 \x03(\v2$.meurpg.play.v1.CombatLogSpellTargetR\atargets\x12$\n" +
@@ -33068,7 +33089,8 @@ const file_meurpg_play_v1_combat_proto_rawDesc = "" +
 	"\x0emetamagic_keys\x18\x1e \x03(\tR\rmetamagicKeys\x120\n" +
 	"\x14sorcery_points_spent\x18\x1f \x01(\x05R\x12sorceryPointsSpent\x12\x16\n" +
 	"\x06failed\x18  \x01(\bR\x06failed\x12\"\n" +
-	"\rfailed_why_pt\x18! \x01(\tR\vfailedWhyPtB\x13\n" +
+	"\rfailed_why_pt\x18! \x01(\tR\vfailedWhyPt\x12\x1b\n" +
+	"\tzone_laid\x18# \x01(\bR\bzoneLaidB\x13\n" +
 	"\x11_effect_thresholdB\x16\n" +
 	"\x14_revived_death_round\"\xc8\x06\n" +
 	"\x14CombatLogSpellTarget\x12\x1b\n" +

@@ -6211,6 +6211,8 @@ message SpellCast {
   bool failed = 33;
   // Why it failed, in Portuguese. Only the master.
   string failed_why_pt = 34;
+  // The cast laid its area on the map as a zone (Encounter.zones), whose card says what the spell leaves to the master.
+  bool zone_laid = 35;
 }
 
 // UseReactionRequest casts Escudo against a hit.
@@ -7196,6 +7198,10 @@ message CombatLogSpell {
   bool failed = 32;
   // Why it failed, in Portuguese. Only the master.
   string failed_why_pt = 33;
+  // The cast laid its area on the map as a zone (Encounter.zones), whose card says what the spell leaves to the master.
+  // Only the master. For everybody else it is false and means "not told", NOT "no area was laid". It says what the cast
+  // did: a zone that ends or is taken away later does not change it.
+  bool zone_laid = 35;
 }
 
 // CombatLogSpellTarget is what a cast did to one target, in the log. Its fields

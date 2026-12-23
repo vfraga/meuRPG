@@ -154,21 +154,16 @@
         } @else if (held.offer() || follow.vanish.notice()) {
           <button matButton="outlined" type="button" class="btn" data-initial-focus [disabled]="busy()" (click)="close()">Fechar</button>
         } @else if (!view().handed) {
-          <div class="stack">
-            @if (canApp) {
-              <button matButton="filled" type="button" class="btn" data-initial-focus [disabled]="busy()" (click)="answer({ kind: 'app' })">
-                <mat-icon aria-hidden="true">casino</mat-icon>Rolar no app
-              </button>
-            }
-            @if (canType && !typingNow()) {
-              <button matButton="outlined" type="button" class="btn" [attr.data-initial-focus]="canApp ? null : ''" [disabled]="busy()" (click)="typing.set(true)">
-                Digitar o resultado
-              </button>
-            }
-            <button matButton type="button" class="btn btn--link" [disabled]="busy()" (click)="answer({ kind: 'hand' })">
-              Deixar o mestre rolar por mim
-            </button>
-          </div>
+          <app-effect-save-answers
+            [canApp]="canApp"
+            [offerTyping]="canType && !typingNow()"
+            [skipsByRule]="skipsByRule()"
+            [busy]="busy()"
+            (roll)="answer({ kind: 'app' })"
+            (type)="typing.set(true)"
+            (skip)="answer({ kind: 'skip' })"
+            (hand)="answer({ kind: 'hand' })"
+          />
         } @else {
           <button matButton="outlined" type="button" class="btn" data-initial-focus (click)="close()">Fechar</button>
         }

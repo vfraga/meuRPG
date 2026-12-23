@@ -6,6 +6,8 @@ import (
 	"testing"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	charactersv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/characters/v1"
 	mapsv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/maps/v1"
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
@@ -81,7 +83,7 @@ func newZoneTableOf(t *testing.T, caster *hiddenCaster) *zoneTable {
 	w.session = must(m.play.StartGameSession(ctx, rq(&playv1.StartGameSessionRequest{CampaignId: w.campaign}))).GetGameSession().GetId()
 	must(m.play.SetCurrentMap(ctx, rq(&playv1.SetCurrentMapRequest{CampaignId: w.campaign, MapId: w.fogMap})))
 
-	spells := []string{"spell:fog-cloud", "spell:darkness", "spell:web"}
+	spells := []string{"spell:fog-cloud", "spell:darkness", "spell:web", "spell:moonbeam", "spell:stinking-cloud"}
 	z.wizard = must(w.ana.characters.CreateCharacter(ctx, rq(&charactersv1.CreateCharacterRequest{
 		CampaignId: w.campaign, Kind: charactersv1.CharacterKind_CHARACTER_KIND_PLAYER, Name: "Pensantus",
 		Sheet: &charactersv1.CharacterSheet{Content: &charactersv1.CharacterSheet_Full{Full: &charactersv1.FullSheet{
@@ -823,9 +825,19 @@ func TestAHiddenCastersSpikeGrowthAndItsWalkReachNoPlayer(t *testing.T) {
 
 // The master's calls ride a zone's notes (master_light, master_wind, master_breath, master_moonlight, master_webs) and belong to the master alone: the
 // caster's own player, who reads the zone's numbers, and another player get no such note in the raw body of the combat.
+// The line of the cast says zone_laid to the master alone too; the table screen reads no line and no such field.
 func TestTheMastersCallsOfAZoneReachNoPlayer(t *testing.T) {
-	for spell, call := range map[string]string{"spell:darkness": "master_light", "spell:fog-cloud": "master_wind", "spell:web": "master_webs"} {
-		t.Run(spell, func(t *testing.T) {
+	for _, row := range []struct {
+		spell, call string
+		slot        int32
+	}{
+		{"spell:darkness", "master_light", 2},
+		{"spell:fog-cloud", "master_wind", 2},
+		{"spell:web", "master_webs", 2},
+		{"spell:moonbeam", "master_moonlight", 2},
+		{"spell:stinking-cloud", "master_breath", 3},
+	} {
+		t.Run(row.spell, func(t *testing.T) {
 			z := newZoneTable(t, false)
 			defer func() {
 				if r := recover(); r != nil {
@@ -833,18 +845,87 @@ func TestTheMastersCallsOfAZoneReachNoPlayer(t *testing.T) {
 				}
 			}()
 			z.untilTurn(z.wizardC)
-			z.cast(z.ana, z.wizardC, spell, 2, foeCol+3, foeRow)
+			z.cast(z.ana, z.wizardC, row.spell, row.slot, foeCol+3, foeRow)
 
 			// The master reads the call (the positive control); the caster's player and the other player never do.
-			requireHolds(t, z.master.name, "the combat with the zone", z.read(z.master), []string{call})
+			requireHolds(t, z.master.name, "the combat with the zone", z.read(z.master), []string{row.call})
+			if line := z.castLine(z.master, row.spell); !line.GetSpell().GetZoneLaid() {
+				t.Errorf("the master's line = %v, want zone_laid", line)
+			}
 			for _, p := range []*person{z.ana, z.caio} {
 				body := z.read(p)
 				requireClean(t, p.name, "the combat", body, []string{"master_"})
+				if line := z.castLine(p, row.spell); line.GetSpell().GetZoneLaid() {
+					t.Errorf("%s reads zone_laid on the line %v", p.name, line)
+				}
 				if p == z.ana {
-					requireHolds(t, p.name, "the caster's own combat", body, []string{spell})
+					requireHolds(t, p.name, "the caster's own combat", body, []string{row.spell})
 				}
 			}
+			screen := jsonOf(must(z.master.screen.GetTableScreen(t.Context(), rq(&playv1.GetTableScreenRequest{CampaignId: z.campaign}))))
+			requireClean(t, "the table screen", "its stage", screen, []string{"master_", "zoneLaid"})
 		})
+	}
+}
+
+// castLine is the line of the cast of the spell in the log the person reads.
+func (z *zoneTable) castLine(p *person, spell string) *playv1.CombatLogEntry {
+	z.t.Helper()
+	log := must(p.combat.ListCombatLog(z.t.Context(), rq(&playv1.ListCombatLogRequest{CampaignId: z.campaign, EncounterId: z.enc.GetId()})))
+	for _, r := range log.GetRounds() {
+		for _, en := range r.GetEntries() {
+			if en.GetKind() == playv1.CombatLogKind_COMBAT_LOG_KIND_SPELL_CAST && en.GetKey() == spell {
+				return en
+			}
+		}
+	}
+	z.t.Fatalf("%s reads no line of the cast of %s: %v", p.name, spell, log)
+	return nil
+}
+
+// A player's line of a cast reads the same, field by field, whether it laid its area on the map or not: zone_laid is
+// the master's. Web is cast on an empty square with a point, and on another table with no point and no target, so no die is
+// rolled. Only the ids and the time differ between two casts. The master's lines differ in zone_laid: the positive control.
+func TestAPlayersLineOfACastReadsAlikeWithAndWithoutAZone(t *testing.T) {
+	lines := func(t *testing.T, laid bool) map[string]*playv1.CombatLogEntry {
+		t.Helper()
+		z := newZoneTable(t, false)
+		z.untilTurn(z.wizardC)
+		z.cast(z.ana, z.wizardC, "spell:web", 2, 14, 8, func(r *playv1.CastSpellRequest) {
+			if !laid {
+				r.Area = nil
+			}
+		})
+		if got := len(z.zonesOf(z.master)); (got == 1) != laid {
+			t.Fatalf("zones = %d with laid = %v: the row proves nothing", got, laid)
+		}
+		out := map[string]*playv1.CombatLogEntry{}
+		for _, p := range []*person{z.master, z.ana, z.caio} {
+			line := z.castLine(p, "spell:web")
+			line.Id, line.ActorId, line.At = "", "", nil
+			out[p.name] = line
+		}
+		screen := jsonOf(must(z.master.screen.GetTableScreen(t.Context(), rq(&playv1.GetTableScreenRequest{CampaignId: z.campaign}))))
+		requireClean(t, "the table screen", "its stage", screen, []string{"zoneLaid"})
+		return out
+	}
+	var with, without map[string]*playv1.CombatLogEntry
+	t.Run("with the area", func(t *testing.T) { with = lines(t, true) })
+	t.Run("without it", func(t *testing.T) { without = lines(t, false) })
+	if !with["Mestre"].GetSpell().GetZoneLaid() {
+		t.Error("the master reads no zone_laid on the cast that laid the area: the row proves nothing")
+	}
+	for name, line := range with {
+		master := line.GetSpell().GetZoneLaid()
+		if master {
+			if without[name].GetSpell().GetZoneLaid() {
+				t.Errorf("%s reads zone_laid on a cast that laid no area", name)
+			}
+			continue
+		}
+		if !proto.Equal(line, without[name]) {
+			t.Errorf("%s reads the two casts differently:\n%s\n%s", name, jsonOf(line), jsonOf(without[name]))
+		}
 	}
 }
 

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 
 	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
@@ -30,7 +31,7 @@ import (
 // start of it. It is a reaction window of its own kind (PM-04), answered with
 // RollEffectSave: the target's player rolls in the app or types the d20, or leaves it to
 // the master; the master rolls for an NPC, or skips the save (a table option the SRD does
-// not give). While a window is open the turn does not move (reactionGate), and the turn
+// not give). Where the effect's row gives the save a condition, its player may skip it too. While a window is open the turn does not move (reactionGate), and the turn
 // that ended waits for it to pass (releaseHeldTurn).
 
 // defaultEffectDC is the DC an effect asks when nobody gave one (a master's effect with
@@ -163,39 +164,6 @@ func extraDiceProto(dd []effectDie, master bool, names func(string) string) []*p
 	return out
 }
 
-// effectSaveRollOf reads how an effect's saving throw is answered.
-func effectSaveRollOf(msg *playv1.RollEffectSaveRequest) (in rollInput, delegate, skip bool, err error) {
-	bad := func(text string) error { return connect.NewError(connect.CodeInvalidArgument, errors.New(text)) }
-	switch roll := msg.GetRoll().(type) {
-	case *playv1.RollEffectSaveRequest_RollInApp:
-		if !roll.RollInApp {
-			return in, false, false, bad("roll_in_app must be true")
-		}
-		in.inApp = true
-	case *playv1.RollEffectSaveRequest_D20Face:
-		in.typed = int(roll.D20Face)
-		if in.typed < 1 || in.typed > 20 {
-			return in, false, false, bad("d20_face must be 1 to 20")
-		}
-		if msg.SecondD20Face != nil {
-			in.typedFaces = []int{in.typed, int(msg.GetSecondD20Face())}
-		}
-	case *playv1.RollEffectSaveRequest_DelegateToMaster:
-		if !roll.DelegateToMaster {
-			return in, false, false, bad("delegate_to_master must be true")
-		}
-		delegate = true
-	case *playv1.RollEffectSaveRequest_Skip:
-		if !roll.Skip {
-			return in, false, false, bad("skip must be true")
-		}
-		skip = true
-	default:
-		return in, false, false, bad("set roll_in_app, d20_face, delegate_to_master or skip")
-	}
-	return in, delegate, skip, nil
-}
-
 // effectSaveCall is a RollEffectSave request once it is read: who asks, the keys and ids it
 // names, and how the save is answered.
 type effectSaveCall struct {
@@ -225,9 +193,11 @@ func readEffectSaveCall(ctx context.Context, msg *playv1.RollEffectSaveRequest) 
 	if call.winID, err = parseCombatID(msg.GetWindowId(), "window"); err != nil {
 		return call, err
 	}
-	if call.in, call.delegate, call.skip, err = effectSaveRollOf(msg); err != nil {
-		return call, err
+	a, err := effecttext.AnswerOf(msg)
+	if err != nil {
+		return call, connect.NewError(connect.CodeInvalidArgument, err)
 	}
+	call.in, call.delegate, call.skip = rollInput{inApp: a.InApp, typed: a.Typed, typedFaces: a.TypedFaces}, a.Delegate, a.Skip
 	call.typedExtra = msg.GetExtraDieFaces()
 	return call, nil
 }
@@ -339,13 +309,17 @@ func (s *Service) writeEffectSave(ctx context.Context, c *combatTx, call effectS
 		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("this window is not an effect's saving throw: use AnswerReaction"))
 	}
 	x.t = windowTriggerOf(x.w)
-	if err := refuseSaveAnswer(x.t, c.master, call.skip, call.delegate); err != nil {
+	// A player's skip is judged once the effect is read (refusePlayerSkip).
+	if err := refuseSaveAnswer(x.t, c.master, false, call.delegate); err != nil {
 		return nil, err
 	}
 	if call.delegate {
 		return nil, s.handSaveToMaster(ctx, c, x.w, x.t)
 	}
 	if err := s.loadEffectSave(ctx, c, x); err != nil {
+		return nil, err
+	}
+	if err := s.refusePlayerSkip(ctx, c, x); err != nil {
 		return nil, err
 	}
 	secret := x.ev.Secret
@@ -361,6 +335,23 @@ func (s *Service) writeEffectSave(ctx context.Context, c *combatTx, call effectS
 		return nil, err
 	}
 	return s.settleEffectSave(ctx, c, x, saved)
+}
+
+// refusePlayerSkip judges a player's skip: only where the effect's row gives the save a condition (no
+// zone's does) and the player may read the effect, else refused as a window they may not answer
+// (RN-10). A d20 of this save that waits for a question is answered first: a skip throws away no roll.
+func (s *Service) refusePlayerSkip(ctx context.Context, c *combatTx, x *effectSaveStep) error {
+	if !x.call.skip || c.master {
+		return nil
+	}
+	if x.unread || !effecttext.SkipByRule(x.def, x.t.Phase == combat.PhaseStart) {
+		return errWindowDenied()
+	}
+	waiting, err := s.waitingSavesIn(ctx, combatGate(c), c.session.CampaignID, x.reactor.CharacterID, heldEffectSave)
+	if err != nil || slices.ContainsFunc(waiting, func(id string) bool { return strings.EqualFold(id, x.w.ID) }) {
+		return cmp.Or(err, resourceBlocked(playv1.ResourceBlockedReason_RESOURCE_BLOCKED_REASON_INSPIRATION_PENDING, "answer the question of the roll first"))
+	}
+	return nil
 }
 
 // loadEffectSave reads what the save is about: the effect, its definition, the ability and the DC
@@ -398,7 +389,7 @@ func (s *Service) loadEffectSave(ctx context.Context, c *combatTx, x *effectSave
 	return nil
 }
 
-// answerEffectSave answers the save: the master's skip, or the roll. It says whether the target
+// answerEffectSave answers the save: a skip, or the roll. It says whether the target
 // saved, and whether the d20 was kept for a question instead (only the held row is written then, and the number moves once).
 func (s *Service) answerEffectSave(ctx context.Context, c *combatTx, x *effectSaveStep) (saved, held bool, err error) {
 	if x.call.skip {
