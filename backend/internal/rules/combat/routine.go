@@ -92,6 +92,15 @@ func mostAttacks(routines []routine) int {
 	return most
 }
 
+// mostTimes is the most times a routine takes the step.
+func mostTimes(routines []routine, key string) int {
+	most := 0
+	for _, r := range routines {
+		most = max(most, r.steps[key])
+	}
+	return most
+}
+
 // StepAllowed says the turn may take the stat block action as a step of its Multiattack: some routine has room for it
 // beside the steps already taken and holds at least the attacks already made. taken counts the stat block actions the
 // turn used, by key.
@@ -111,8 +120,11 @@ func StepAllowed(plan *rules.MonsterPlan, taken map[string]int, key string, atta
 func AttacksReplaced(plan *rules.MonsterPlan, taken map[string]int) int {
 	routines := routinesOf(plan)
 	steps := takenSteps(routines, taken)
+	for key, times := range steps { // one confirmed past every routine gives no attack back
+		steps[key] = min(times, mostTimes(routines, key))
+	}
 	named := slices.DeleteFunc(slices.Clone(routines), func(r routine) bool { return !r.holds(steps) })
-	if len(named) == 0 { // a step confirmed past every routine: the routines that have it at all
+	if len(named) == 0 { // steps of two routines, one of them confirmed: the routines that have them all
 		named = slices.DeleteFunc(slices.Clone(routines), func(r routine) bool { return !r.names(steps) })
 	}
 	if len(steps) == 0 || len(named) == 0 {

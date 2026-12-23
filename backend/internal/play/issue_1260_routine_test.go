@@ -100,10 +100,10 @@ func TestIssue1260_AMastersListLeavesOutASpellWithNoSlot(t *testing.T) {
 	t.Parallel()
 	a := newArmed(t)
 	e := a.wizardFight(t, true, nil)
-	a.execSQL(t, `UPDATE combatants SET slots_used = '{"2": 9}' WHERE id = $1`, a.id(t, npcMage))
+	a.execSQL(t, `UPDATE combatants SET slots_used = '{"2": 9, "3": 9, "4": 9, "5": 9}' WHERE id = $1`, a.id(t, npcMage))
 	a.mustCast(t, a.master, e, npcMage, magicMissileSpell, slotOfLevel(1), []*playv1.SpellTarget{darts(a, t, "Toren", 3)}, noCastRoll)
 	if got := spellTargetOf(a.mustOptions(t, a.master, e, npcMage), holdPerson, a.id(t, "Toren")); got != nil {
-		t.Errorf("the master's targets of Hold Person with no slot of the 2nd level = %v, want none", got)
+		t.Errorf("the master's targets of Hold Person with no slot of the 2nd level or above = %v, want none", got)
 	}
 }
 
@@ -115,6 +115,9 @@ func TestIssue1260_TheMastersListForAPlayersCharacterLeavesThePlayersListAsItWas
 	a.mustCast(t, a.bia, e, "Brisa", sacredFlame, nil, a.at(t, "Goblin"), noCastRoll)
 	if spellTargetOf(a.mustOptions(t, a.master, e, "Brisa"), cureWounds, a.id(t, "Toren")) == nil {
 		t.Error("the master's targets of Cure Wounds with the action spent have no Toren, want them listed")
+	}
+	if spellTargetOf(a.mustOptions(t, a.master, e, "Brisa"), sacredFlame, a.id(t, "Goblin")) == nil {
+		t.Error("the master's targets of Sacred Flame, a cantrip with a save, with the action spent have no Goblin, want it listed")
 	}
 	if got := spellTargetOf(a.mustOptions(t, a.bia, e, "Brisa"), cureWounds, a.id(t, "Toren")); got != nil {
 		t.Errorf("the player's targets of Cure Wounds after the master's read = %v, want none", got)

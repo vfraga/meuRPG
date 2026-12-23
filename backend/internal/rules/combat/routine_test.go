@@ -80,6 +80,7 @@ func TestAMultiattackTurnFitsOneRoutine(t *testing.T) {
 		{"kraken", []string{"fling", "fling", "fling"}, nil},
 		{"kraken", []string{"fling", "fling", "fling", a}, []int{3}},
 		{"kraken", []string{a, a, a, "fling"}, []int{3}},
+		{"kraken", []string{"fling", "fling", "fling", "fling", a}, []int{3, 4}},
 		{"chuul", []string{a, a, "tentacles"}, nil},
 		{"chuul", []string{"tentacles", a, a}, nil},
 		{"roper", []string{"reel", a, a, a, a, a}, nil},
