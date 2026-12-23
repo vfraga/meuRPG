@@ -1,0 +1,2 @@
+from a09 import *
+t=go('mordida2',[MK('dire-wolf')]); w=[c['label'] for c in t.enc()['combatants'] if c['label'] not in t.ch][0]; t(t.M,'MoveCombatant',combatantId=t.id(w),col=6,row=12); t.to(w); r=t.atk(w,nk(t,w),'Musgo',16,t.M); d=r['pendingDamage']; [t.ans(x) for x in t.wins()]; t.try_(t.M,'RollDamage',pendingDamageId=d['id'],rollInApp=True); print(why(t.try_(t.M,'ApplyPendingDamage',pendingDamageId=d['id'])[1])); print('NPC wolf rider',J(t.enc().get('hitRiders'),600)); t.save('A09-26-npc-wolf.json')

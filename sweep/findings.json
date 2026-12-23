@@ -178,7 +178,8 @@
   "often": "each session",
   "steps": [
    "Vela hits with Raio de Fogo and rolls 13",
-   "The master taps 'Desfazer última ação' and confirms the question"
+   "The master taps 'Desfazer última ação' and confirms the question",
+   "Again with a Bola de Fogo that hurt Brasa (A09, situation 3): 'Desfazer a magia Bola de Fogo da Vela?' is asked three times, word for word, for the applied damage, the rolled damage and the cast"
   ],
   "got": "The goblin has its hit points back, but the hit is still in the log ('acertou, falta rolar o dano'), the action is still spent and Vela is told to roll the damage again. A second undo, whose question is 'Desfazer o ataque da Vela ao Goblin 1?', takes the attack back.",
   "should": "The question names what goes back: the damage now, the attack the next time.",
@@ -296,5 +297,326 @@
   "evidence": "sweep/evidence/A07-27-check-gone-after-reload-player.png, sweep/evidence/A07-27-check-gone-after-reload-master.png",
   "by_hand": "The player rolls with 'Dados' and says the number; or the check waits for the end of the fight.",
   "sure": "yes, seen twice"
+ },
+ {
+  "id": "s1-A09-1",
+  "area": "A09",
+  "situation": 15,
+  "title": "On a monster priest's turn the master's page offers only the mace: none of its ten spells can be cast from the screen.",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "Put a Sacerdote (SRD priest) in a fight; its turn comes",
+   "The master looks for its spells: turn panel, both 'Mais' menus, the creature's page",
+   "The same with a Fanático do culto (eight spells, none offered) and a Mago (sixteen; only Bola de Fogo, Tempestade de Gelo and Cone de Frio are offered, under 'Magias de área')"
+  ],
+  "got": "Every spell that is not an area is missing. The same cast sent straight to the server (Chama Sagrada at Vela) works.",
+  "should": "The master casts any of the creature's spells from its turn.",
+  "source": "stories.md:1456: 'the NPC casts those spells itself, with the creature's save DC and attack bonus, and its slots and daily uses are counted'",
+  "evidence": "sweep/evidence/A09-15-priest-no-spells.png",
+  "by_hand": "Ask for the save aloud, roll in Dados and use Dano/Cura and Condições on each target (about 8 taps); the creature's slots and action are not counted.",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A09-2",
+  "area": "A09",
+  "situation": 15,
+  "title": "After a monster's Cone de Frio the master sees three identical cards 'Rolar dano / Digitar o resultado' that name neither the spell nor the target.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "The Mago casts Cone de Frio at three characters",
+   "The master looks under Turno"
+  ],
+  "got": "Three nameless cards. Pressing any one rolls once for all three; only then do names appear. A master with physical dice may think there are three rolls.",
+  "should": "One card that says Cone de Frio, 8d8, and who is hit.",
+  "source": "How a table plays: the master reads what they are about to roll.",
+  "evidence": "sweep/evidence/A09-15-three-nameless-damage-cards.png",
+  "by_hand": "Press any of them.",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A09-3",
+  "area": "A09",
+  "situation": 10,
+  "title": "The druid's phone has no 'Mover o raio': only the master can move the Moonbeam.",
+  "kind": "by-hand",
+  "often": "each fight",
+  "steps": [
+   "Musgo casts Raio Lunar",
+   "On the next turn she looks in Ações, Magias, Outras, the zone's card and the big map"
+  ],
+  "got": "No control anywhere, also after a reload. The server does accept the move from her.",
+  "should": "On a later turn she uses her action and moves it up to 18 m.",
+  "source": "rules.md:1541: 'on each later turn its caster may use an action to move it up to 60 feet (\"Mover o raio\")'",
+  "evidence": "sweep/evidence/A09-10-druid-no-move-beam.png",
+  "by_hand": "The master: 'Mais ações' of the zone, Mover, tap the square, 'Mover a zona' (4 taps). Her action is not spent, so she must remember not to use it.",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A09-4",
+  "area": "A09",
+  "situation": 10,
+  "title": "'Ver mapa' on a player's phone draws no spell area: the Moonbeam and the entangled ground are not there.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "Musgo casts Raio Lunar (again with Constrição)",
+   "Musgo, or Vela, taps 'Ver mapa'"
+  ],
+  "got": "The big map shows tokens and grid only. The small map on the same phone does draw the area.",
+  "should": "The big map shows the area while the spell lasts.",
+  "source": "RN-37 (rules.md:48): these spells 'leave their area on the map while they last'",
+  "evidence": "sweep/evidence/A09-10-big-map-draws-no-area.png",
+  "by_hand": "Go back and read the small map.",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A09-5",
+  "area": "A09",
+  "situation": 10,
+  "title": "When the Moonbeam hurts a goblin, the log says it failed the save and not how much damage it took, for the druid and the master too.",
+  "kind": "confusing",
+  "often": "each fight",
+  "steps": [
+   "Goblin 1 starts its turn in Raio Lunar and fails"
+  ],
+  "got": "'O Goblin 1 começou o turno no Raio Lunar e falhou no teste de Constituição'. The goblin lost 11 hit points; no page says so.",
+  "should": "The line ends in the damage, as the one of Bola de Fogo does.",
+  "source": "rules.md:570: 'The damage a player reads on an NPC is the damage as rolled'",
+  "evidence": "sweep/evidence/A09-10-moonbeam-failed-save-druid.png",
+  "by_hand": "The master compares the hit points before and after.",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A09-6",
+  "area": "A09",
+  "situation": 10,
+  "title": "Right after 'Quem está na área: 1 criatura', the Moonbeam's result says '2º nível · 0 criaturas'.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "Musgo centres Raio Lunar on Goblin 1 and casts"
+  ],
+  "got": "The result reads '0 criaturas'. A druid would think it missed; the save only comes at the goblin's turn, and nothing says so.",
+  "should": "The result says when the beam will hurt.",
+  "source": "How a table plays; SRD Moonbeam hurts at the first entry or the start of a turn.",
+  "evidence": "sweep/evidence/A09-10-moonbeam-zero-creatures.png",
+  "by_hand": "none needed",
+  "sure": "no, because it was read once"
+ },
+ {
+  "id": "s1-A09-7",
+  "area": "A09",
+  "situation": 11,
+  "title": "A player held by Entangle finds no way on the phone to use the action to break free.",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "Vela fails against Constrição and is Impedida",
+   "On her turn she opens Outras"
+  ],
+  "got": "Preparar, Disparada, Desengajar, Esquivar, Ajudar, Esconder, Procurar, Usar um objeto. The notice says only what being Impedido costs.",
+  "should": "An action for the Strength check against the spell's DC, which frees her.",
+  "source": "rules.md:1544: 'it can use its action for a Strength check against the spell's DC to free itself, as with the web'",
+  "evidence": "sweep/evidence/A09-11-restrained-no-way-out.png",
+  "by_hand": "She spends 'Usar um objeto' and rolls in Dados; the master opens Efeitos and takes it from her ('Tirar de um alvo'): about 6 taps.",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A09-8",
+  "area": "A09",
+  "situation": 12,
+  "title": "A goblin walks through Spike Growth and everybody reads 'sofreu 0 de dano'; nobody can roll the damage until the druid's next turn.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "Musgo casts Crescer Espinhos",
+   "A goblin walks three squares inside it and its turn ends"
+  ],
+  "got": "The log says 0. The goblin keeps its hit points and may act or be healed. Only on her own next turn is the druid told 'Falta rolar o dano do seu ataque'.",
+  "should": "2d4 for each 1.5 m, rolled when it moves; nobody reads 0.",
+  "source": "rules.md RN-37: 'it hurts on every move' and 'has the damage wait to be rolled, by whoever rolls the caster's damage'",
+  "evidence": "sweep/evidence/A09-12-spike-growth-zero-damage-player.png",
+  "by_hand": "Roll in Dados and use Dano/Cura (4 taps); then the druid's late roll must be discarded.",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A09-9",
+  "area": "A09",
+  "situation": 16,
+  "title": "While the table waits for the master to roll the ogre's save, the master's banner says 'Esperando a reação de Brasa' and the card to roll is scrolled out of sight.",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "The ogre hits Brasa and she uses Repreensão Infernal",
+   "The master looks at the banner and at Turno"
+  ],
+  "got": "The banner goes on naming Brasa, and the panel has scrolled down past the card 'Rolar o teste do Ogro'. After a reload the banner says 'Falta o teste do Ogro' and the card is on top.",
+  "should": "The banner says what is missing, and the card is in view, without a reload.",
+  "source": "How a table plays; the app's own words after a reload.",
+  "evidence": "sweep/evidence/A09-16-rebuke-banner-names-brasa.png",
+  "by_hand": "Scroll up in Turno, or reload.",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A09-10",
+  "area": "A09",
+  "situation": 16,
+  "title": "The warlock's Hellish Rebuke ends in 'falhou no teste de resistência e sofreu fogo.': she never learns how much.",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "The master rolls the ogre's save; the app rolls the fire"
+  ],
+  "got": "Brasa and Vela read no number, and her sheet says only 'Reação usada'. The master reads '15 de fogo'.",
+  "should": "The players read the damage as rolled.",
+  "source": "rules.md:570: 'The damage a player reads on an NPC is the damage as rolled'",
+  "evidence": "sweep/evidence/A09-16-rebuke-player-after.png",
+  "by_hand": "The master says it aloud.",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A09-11",
+  "area": "A09",
+  "situation": 22,
+  "title": "Invisibility changes nothing: the invisible warlock attacks normally, is attacked normally, and stays 'invisible' after attacking.",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "Brasa casts Invisibilidade on herself",
+   "A goblin attacks her; she attacks it with the dagger"
+  ],
+  "got": "Both attacks are 'Normal', nobody reads that she is invisible, and the concentration goes on after her attack.",
+  "should": "Advantage for her, disadvantage against her, and the spell ends when she attacks.",
+  "source": "SRD 5.1, Invisibility: 'The spell ends for a target that attacks or casts a spell', and the condition Invisible",
+  "evidence": "sweep/evidence/A09-22.json",
+  "by_hand": "The master sets the condition Invisível when it is cast (3 taps) and takes it off after the attack (3 taps); she ends the concentration.",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A09-12",
+  "area": "A09",
+  "situation": 23,
+  "title": "Barkskin does nothing: the wizard with CA 15 still has CA 15, and nobody is told.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "Vela has Armadura Arcana (15)",
+   "Musgo casts Pele de Árvore on her"
+  ],
+  "got": "CA 15. A slot and the concentration are spent; no page says the app does not count it.",
+  "should": "CA 16 at least while it lasts.",
+  "source": "SRD 5.1, Barkskin: 'the target's AC can't be less than 16'",
+  "evidence": "sweep/evidence/A09-23.json",
+  "by_hand": "The master remembers 16 when attacks are rolled.",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A09-13",
+  "area": "A09",
+  "situation": 25,
+  "title": "Hold Person is accepted against a bandit inside a Fog Cloud that nobody can see through.",
+  "kind": "false",
+  "often": "rare",
+  "steps": [
+   "Vela covers the bandit with Névoa Obscurecente",
+   "Brasa casts Imobilizar Pessoa at it from outside"
+  ],
+  "got": "The cast goes through, the bandit rolls its save, and nothing warns her or the master.",
+  "should": "Refused, or the master asked: she cannot see the target.",
+  "source": "SRD 5.1, Hold Person: 'Choose a humanoid that you can see within range'",
+  "evidence": "sweep/evidence/A09-25.json",
+  "by_hand": "The master undoes the cast.",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A09-14",
+  "area": "A09",
+  "situation": 26,
+  "title": "The druid's summoned wolf bites and nobody is asked for the save against falling prone, though the master's own wolf gets it.",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "Musgo conjures wolves and one bites a goblin",
+   "The master's Lobo bites a character, to compare"
+  ],
+  "got": "Only the damage. For the master's wolf the offer appears beside the damage card.",
+  "should": "The Strength save for the summoned wolf's bite too.",
+  "source": "SRD 5.1, Wolf: 'If the target is a creature, it must succeed on a DC 11 Strength saving throw or be knocked prone'; RN-40 for how the app offers it",
+  "evidence": "sweep/evidence/A09-26-summoned-wolf.json",
+  "by_hand": "The master rolls in Dados and sets Derrubado (about 5 taps), for each bite.",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A09-15",
+  "area": "A09",
+  "situation": 3,
+  "title": "A typed damage total is shown as '30 = 30'.",
+  "kind": "confusing",
+  "often": "each fight",
+  "steps": [
+   "Vela types 30 for the 8d6 of Bola de Fogo",
+   "Again with 17 for a home-made spell: '17 = 17'"
+  ],
+  "got": "'30 = 30', where a roll in the app shows its dice.",
+  "should": "Words that say the total was typed, as the concentration save does ('dado físico').",
+  "source": "How a table plays; the app's own words elsewhere.",
+  "evidence": "sweep/evidence/A09-03-typed-fireball-30-equals-30.png",
+  "by_hand": "none needed",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A09-16",
+  "area": "A09",
+  "situation": 3,
+  "title": "The master's list 'Mortos nesta luta' calls the goblins 'Minion'.",
+  "kind": "confusing",
+  "often": "each fight",
+  "steps": [
+   "A Bola de Fogo kills goblins made as minions"
+  ],
+  "got": "The English word 'Minion' beside the name.",
+  "should": "A Portuguese word.",
+  "source": "The app is in Portuguese.",
+  "evidence": "sweep/evidence/A09-03-minion-in-death-list.png",
+  "by_hand": "none needed",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A09-17",
+  "area": "A09",
+  "situation": 7,
+  "title": "The druid answers the concentration save on one device, and her other device says 'O mestre respondeu por você'.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Musgo has the session open on the phone",
+   "She answers the save from a second place, signed in as herself"
+  ],
+  "got": "'O mestre respondeu por você: esta reação já não espera a sua resposta.' The master did nothing.",
+  "should": "It says it was already answered.",
+  "source": "Where no document speaks: everybody's page ends the same, and says what happened.",
+  "evidence": "sweep/evidence/A09-07-answered-in-other-tab-blames-master.png",
+  "by_hand": "none needed",
+  "sure": "no, because it was seen once; the second place was a direct call, not a second browser"
+ },
+ {
+  "id": "s1-A09-18",
+  "area": "A09",
+  "situation": 17,
+  "title": "Faerie Fire is cast at names picked from a list, so a hidden goblin standing in the light is not lit.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "A hidden goblin stands beside two others",
+   "Musgo casts Fogo das Fadas"
+  ],
+  "got": "The druid can only choose creatures she sees; there is no area to place. The hidden one is not asked for a save.",
+  "should": "Everybody in the 6 m cube makes the save.",
+  "source": "SRD 5.1, Faerie Fire: 'Any creature in the area when the spell is cast is also outlined in light if it fails a Dexterity saving throw'",
+  "evidence": "sweep/evidence/A09-17-faerie-fire-hidden.json",
+  "by_hand": "The master rolls the save in Dados and adds the effect to the goblin by Efeitos.",
+  "sure": "yes"
  }
 ]
