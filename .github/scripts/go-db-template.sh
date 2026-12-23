@@ -17,8 +17,8 @@ export LC_ALL=C
 
 scripts=$(cd "$(dirname "$0")" && pwd)
 root=${E2E_DB_COPY_ROOT:-$(cd "$scripts/../.." && pwd)}
-# The name the copy is restored under, before it becomes the template.
-restored=meurpg_copy
+# The name of the trial restore, which no test uses.
+trial=meurpg_copy
 # What `take` leaves for `report`: the seconds it took, when the template came from the copy.
 taken=${RUNNER_TEMP:-/tmp}/go-db-template-seconds
 
@@ -33,16 +33,22 @@ fingerprint() {
 
 sql() { docker exec "$container" cockroach sql --insecure --host=localhost:26257 "$@"; }
 
+# Restores the copy as the database $1.
+restore() {
+  timeout 60 docker exec "$container" cockroach sql --insecure --host=localhost:26257 \
+    -e "RESTORE DATABASE meurpg FROM LATEST IN 'nodelocal://1/main-copy/e2e' WITH new_db_name = '$1'"
+}
+
 today() {
   echo "::notice::go-db template: the tests build it ($1)"
   exit 0
 }
 
 # Removes what a restore or a backup that did not finish can leave. A restore that was canceled can stay "offline:
-# restoring" for a long time, and cannot be dropped then: that is why it runs under a name the tests never use.
+# restoring" for a long time, and cannot be dropped then: that is why a trial restore comes first, under another name.
 remove() {
   sql -e "CANCEL JOBS (SELECT job_id FROM [SHOW JOBS] WHERE job_type IN ('RESTORE', 'BACKUP') AND status IN ('pending', 'running', 'paused'))" || true
-  sql -e "DROP DATABASE IF EXISTS $restored CASCADE" || true
+  sql -e "DROP DATABASE IF EXISTS $trial CASCADE" || true
   sql -e "DROP DATABASE IF EXISTS $template CASCADE" || true
   docker exec "$container" rm -rf "/cockroach-io/$template" /cockroach-io/main-copy /tmp/main-copy || true
 }
@@ -63,12 +69,13 @@ take() {
     docker exec "$container" cp -r /tmp/main-copy /cockroach-io/main-copy; }; then
     today "the copy's files did not reach the server"
   fi
-  # The template's name appears only once the restore is whole, and the backup the tests ask for comes last. The lock
-  # table is the migrate command's (backend/migrations/lock.go): a template built from the migrations has none.
-  if ! { timeout 60 docker exec "$container" cockroach sql --insecure --host=localhost:26257 \
-    -e "RESTORE DATABASE meurpg FROM LATEST IN 'nodelocal://1/main-copy/e2e' WITH new_db_name = '$restored'" &&
-    sql -e "DROP TABLE IF EXISTS $restored.public.migration_lock" &&
-    sql -e "ALTER DATABASE $restored RENAME TO $template" &&
+  # The trial restore shows that the copy restores whole before the template's name is taken: CockroachDB does not
+  # rename a database whose functions read its tables. The lock table is the migrate command's (backend/migrations/lock.go):
+  # a template built from the migrations has none. The backup the tests ask for comes last.
+  if ! { restore "$trial" &&
+    sql -e "DROP DATABASE $trial CASCADE" &&
+    restore "$template" &&
+    sql -e "DROP TABLE IF EXISTS $template.public.migration_lock" &&
     timeout 60 docker exec "$container" cockroach sql --insecure --host=localhost:26257 \
       -e "BACKUP DATABASE $template INTO 'nodelocal://1/$template'"; }; then
     remove

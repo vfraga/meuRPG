@@ -376,7 +376,7 @@ The other workflows that start the stack (`repeat-changed`, `flake-check`, `nigh
 
 `dbtest` copies every test database from a template, `meurpg_tpl_<fingerprint of the migrations>`, with a backup of it on the server ([Testing](testing.md#integration-tests)).
 A `go-db` group on CockroachDB gets both from the copy before `go test` (the action `.github/actions/go-test-template`, the script `.github/scripts/go-db-template.sh`), so the tests migrate nothing.
-It restores the copy under a name of its own, takes out `migration_lock` (the `migrate` command's table, which a template built from the migrations does not have), gives the database the template's name and backs it up.
+It restores the copy once under a name of its own, to show that it restores whole, and then under the template's name, takes out `migration_lock` (the `migrate` command's table, which a template built from the migrations does not have) and backs the database up.
 A restore that stops half-way can hold its database name for a long time, so it never holds the template's; and `dbtest` takes a template only with its backup, which is made last.
 
 The group uses a copy only when it `fits` and the image in its manifest is the one the group's server runs (`COCKROACH_IMAGE` in `backend.yml`, which a script test holds equal to the pin of `compose.ci.yaml`).
