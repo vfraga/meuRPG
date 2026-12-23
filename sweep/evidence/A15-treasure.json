@@ -1,0 +1,258 @@
+[
+ {
+  "who": "M",
+  "method": "ListMaps",
+  "body": {
+   "campaignId": "49a66bd5-f386-4aec-a82c-d1403e055198"
+  },
+  "status": 200,
+  "answer": {
+   "maps": [
+    {
+     "id": "8e3de401-aa09-455c-b3b9-9d9cd9c99531",
+     "campaignId": "49a66bd5-f386-4aec-a82c-d1403e055198",
+     "name": "Cripta",
+     "image": {
+      "id": "b7e2de91-e6be-47eb-8cd6-5946993ba8c2",
+      "url": "/images/b7e2de91-e6be-47eb-8cd6-5946993ba8c2",
+      "thumbnailUrl": "/images/b7e2de91-e6be-47eb-8cd6-5946993ba8c2/thumb",
+      "width": 1224,
+      "height": 1224,
+      "name": "Cripta (masmorra)"
+     },
+     "pointCount": 2,
+     "revision": 1,
+     "createdAt": "2026-12-23T02:38:42.619364Z",
+     "updatedAt": "2026-12-23T02:38:42.630694Z",
+     "gridColumns": 51,
+     "gridRows": 51,
+     "fogEnabled": true,
+     "baseLight": "LIGHT_LEVEL_DIM",
+     "layersRevision": 1,
+     "drawnColumns": 51,
+     "drawnRows": 51,
+     "squareFactor": 1,
+     "generatedDungeon": true
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "PlaceTreasure",
+  "body": {
+   "campaignId": "49a66bd5-f386-4aec-a82c-d1403e055198",
+   "mapId": "8e3de401-aa09-455c-b3b9-9d9cd9c99531",
+   "mode": "TREASURE_MODE_HOARD",
+   "partyLevel": 4,
+   "seed": "12080717886762697132",
+   "contentVersion": "srd51@a8abc93b235c+fx.70",
+   "column": 3,
+   "row": 3,
+   "name": "Baú",
+   "idempotencyKey": "46ad489e-5a0e-434c-a662-21e9cf5d2ec5"
+  },
+  "status": 200,
+  "answer": {
+   "point": {
+    "id": "7204f69d-bd3f-455e-b773-ee64faf9db66",
+    "mapId": "8e3de401-aa09-455c-b3b9-9d9cd9c99531",
+    "kind": "MAP_POINT_KIND_TREASURE",
+    "name": "Baú",
+    "description": "Moedas: 245 PC, 306 PP e 176 PO.\nGemas:\n- Quartzo-leitoso (6 PO)\n- Sodalita (6 PO)\n- Ametista clara (18 PO)\n- Citrino pálido (18 PO)\n- Olho-de-gato (18 PO)\n- Citrino (54 PO)\n- Peridoto (54 PO)\nItens mágicos:\n- Anel de escudo mental (item incomum, exige sintonização)\n- Cajado de definhamento (item raro, exige sintonização)",
+    "xBp": 686,
+    "yBp": 686,
+    "createdAt": "2026-12-23T02:38:55.019618Z",
+    "updatedAt": "2026-12-23T02:38:55.019618Z",
+    "treasureValuePo": 382
+   },
+   "treasure": {
+    "mode": "TREASURE_MODE_HOARD",
+    "partyLevel": 4,
+    "seed": "12080717886762697132",
+    "coins": [
+     {
+      "coin": "TREASURE_COIN_KIND_COPPER",
+      "count": 245,
+      "valuePo": 2
+     },
+     {
+      "coin": "TREASURE_COIN_KIND_SILVER",
+      "count": 306,
+      "valuePo": 30
+     },
+     {
+      "coin": "TREASURE_COIN_KIND_GOLD",
+      "count": 176,
+      "valuePo": 176
+     }
+    ],
+    "gems": [
+     {
+      "namePt": "Quartzo-leitoso",
+      "valuePo": 6,
+      "count": 1
+     },
+     {
+      "namePt": "Sodalita",
+      "valuePo": 6,
+      "count": 1
+     },
+     {
+      "namePt": "Ametista clara",
+      "valuePo": 18,
+      "count": 1
+     },
+     {
+      "namePt": "Citrino pálido",
+      "valuePo": 18,
+      "count": 1
+     },
+     {
+      "namePt": "Olho-de-gato",
+      "valuePo": 18,
+      "count": 1
+     },
+     {
+      "namePt": "Citrino",
+      "valuePo": 54,
+      "count": 1
+     },
+     {
+      "namePt": "Peridoto",
+      "valuePo": 54,
+      "count": 1
+     }
+    ],
+    "items": [
+     {
+      "key": "item:ring-of-mind-shielding",
+      "name": "Ring of Mind Shielding",
+      "namePt": "Anel de escudo mental",
+      "category": "ring",
+      "rarity": "MAGIC_ITEM_RARITY_UNCOMMON",
+      "valuePo": 400,
+      "attunement": true
+     },
+     {
+      "key": "item:staff-of-withering",
+      "name": "Staff of Withering",
+      "namePt": "Cajado de definhamento",
+      "category": "staff",
+      "rarity": "MAGIC_ITEM_RARITY_RARE",
+      "valuePo": 4000,
+      "attunement": true,
+      "attunementByPt": "por um clérigo, druida ou bruxo"
+     }
+    ],
+    "coinsPo": 208,
+    "gemsPo": 174,
+    "goldPo": 382,
+    "itemsPo": 4400,
+    "contentVersion": "srd51@a8abc93b235c+fx.70"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "MarkTreasureFound",
+  "body": {
+   "campaignId": "49a66bd5-f386-4aec-a82c-d1403e055198",
+   "mapId": "8e3de401-aa09-455c-b3b9-9d9cd9c99531",
+   "pointId": "7204f69d-bd3f-455e-b773-ee64faf9db66",
+   "characterIds": [
+    "2f7cf3bd-4aba-47d1-ac0e-faf809636171",
+    "8adb6a9b-3bd7-4cde-b61b-79c305535992"
+   ]
+  },
+  "status": 200,
+  "answer": {
+   "point": {
+    "id": "7204f69d-bd3f-455e-b773-ee64faf9db66",
+    "mapId": "8e3de401-aa09-455c-b3b9-9d9cd9c99531",
+    "kind": "MAP_POINT_KIND_TREASURE",
+    "name": "Baú",
+    "description": "Moedas: 245 PC, 306 PP e 176 PO.\nGemas:\n- Quartzo-leitoso (6 PO)\n- Sodalita (6 PO)\n- Ametista clara (18 PO)\n- Citrino pálido (18 PO)\n- Olho-de-gato (18 PO)\n- Citrino (54 PO)\n- Peridoto (54 PO)\nItens mágicos:\n- Anel de escudo mental (item incomum, exige sintonização)\n- Cajado de definhamento (item raro, exige sintonização)",
+    "xBp": 686,
+    "yBp": 686,
+    "createdAt": "2026-12-23T02:38:55.019618Z",
+    "updatedAt": "2026-12-23T02:38:55.075865Z",
+    "treasureValuePo": 382,
+    "treasureFoundAt": "2026-12-23T02:38:55.075865Z",
+    "treasureFoundBy": [
+     {
+      "characterId": "2f7cf3bd-4aba-47d1-ac0e-faf809636171",
+      "characterName": "Salgueiro"
+     },
+     {
+      "characterId": "8adb6a9b-3bd7-4cde-b61b-79c305535992",
+      "characterName": "Brasido"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "MarkTreasureFound",
+  "body": {
+   "campaignId": "49a66bd5-f386-4aec-a82c-d1403e055198",
+   "mapId": "8e3de401-aa09-455c-b3b9-9d9cd9c99531",
+   "pointId": "7204f69d-bd3f-455e-b773-ee64faf9db66",
+   "characterIds": [
+    "2f7cf3bd-4aba-47d1-ac0e-faf809636171",
+    "8adb6a9b-3bd7-4cde-b61b-79c305535992"
+   ]
+  },
+  "status": 200,
+  "answer": {
+   "point": {
+    "id": "7204f69d-bd3f-455e-b773-ee64faf9db66",
+    "mapId": "8e3de401-aa09-455c-b3b9-9d9cd9c99531",
+    "kind": "MAP_POINT_KIND_TREASURE",
+    "name": "Baú",
+    "description": "Moedas: 245 PC, 306 PP e 176 PO.\nGemas:\n- Quartzo-leitoso (6 PO)\n- Sodalita (6 PO)\n- Ametista clara (18 PO)\n- Citrino pálido (18 PO)\n- Olho-de-gato (18 PO)\n- Citrino (54 PO)\n- Peridoto (54 PO)\nItens mágicos:\n- Anel de escudo mental (item incomum, exige sintonização)\n- Cajado de definhamento (item raro, exige sintonização)",
+    "xBp": 686,
+    "yBp": 686,
+    "createdAt": "2026-12-23T02:38:55.019618Z",
+    "updatedAt": "2026-12-23T02:38:55.106214Z",
+    "treasureValuePo": 382,
+    "treasureFoundAt": "2026-12-23T02:38:55.075865Z",
+    "treasureFoundBy": [
+     {
+      "characterId": "2f7cf3bd-4aba-47d1-ac0e-faf809636171",
+      "characterName": "Salgueiro"
+     },
+     {
+      "characterId": "8adb6a9b-3bd7-4cde-b61b-79c305535992",
+      "characterName": "Brasido"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "SetCurrentMap",
+  "body": {
+   "campaignId": "49a66bd5-f386-4aec-a82c-d1403e055198",
+   "mapId": "8e3de401-aa09-455c-b3b9-9d9cd9c99531"
+  },
+  "status": 200,
+  "answer": {
+   "currentMapId": "8e3de401-aa09-455c-b3b9-9d9cd9c99531"
+  }
+ },
+ {
+  "who": "J",
+  "method": "GetGameSession",
+  "body": {
+   "campaignId": "49a66bd5-f386-4aec-a82c-d1403e055198"
+  },
+  "status": 405,
+  "answer": {
+   "error": 405,
+   "details": []
+  }
+ }
+]

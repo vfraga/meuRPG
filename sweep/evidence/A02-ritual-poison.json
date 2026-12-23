@@ -1,0 +1,950 @@
+[
+ {
+  "who": "M",
+  "method": "ListGameSessions",
+  "body": {
+   "campaignId": "b78f27e7-528f-471b-aeac-95e4810afdb5"
+  },
+  "status": 200,
+  "answer": {
+   "gameSessions": [
+    {
+     "id": "17b57921-6804-48e0-b15b-6865b643d563",
+     "campaignId": "b78f27e7-528f-471b-aeac-95e4810afdb5",
+     "sessionNumber": 1,
+     "startedAt": "2026-12-23T02:41:26.612637Z"
+    }
+   ]
+  }
+ },
+ {
+  "who": "M",
+  "method": "UseHitRider",
+  "body": {
+   "campaignId": "b78f27e7-528f-471b-aeac-95e4810afdb5",
+   "encounterId": "0a942a46-8f9b-4761-bd5c-2acf2721a2b3",
+   "idempotencyKey": "5874415e-95e2-448d-8cf6-c25550f2f16a",
+   "riderId": "45cf15ea-96f2-488d-ba48-3463da841a5f",
+   "choice": "HIT_RIDER_CHOICE_APPLY"
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "0a942a46-8f9b-4761-bd5c-2acf2721a2b3",
+    "name": "Briga",
+    "status": "ENCOUNTER_STATUS_ACTIVE",
+    "round": 1,
+    "currentCombatantId": "88710e1a-f1c4-4268-a589-627ddaeb1cd6",
+    "combatants": [
+     {
+      "id": "5132be1f-8c82-40ed-8329-1b556b5991de",
+      "label": "Folha",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "a929234b-5fdf-48c8-af0b-85077fde5f4b",
+      "initiative": 23,
+      "initiativeBonus": 3,
+      "initiativeFace": 20,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 26,
+      "hitPointsMax": 26,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "f065a549-e3b5-46d3-9072-4d79bf1b507d",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "316690f1-b47e-4dc5-9496-5d8e52ce9d07",
+      "initiative": 18,
+      "initiativeBonus": 2,
+      "initiativeFace": 16,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "88710e1a-f1c4-4268-a589-627ddaeb1cd6",
+      "label": "Aranha gigante",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "451f8dee-fd3c-4eac-aefb-73794de74052",
+      "initiative": 15,
+      "initiativeBonus": 3,
+      "initiativeFace": 12,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "actionUsed": true,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 26,
+      "hitPointsMax": 26,
+      "hitPointsTemporary": 0,
+      "armorClass": 14,
+      "xpValue": 200,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_LARGE",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:giant-spider",
+      "challengeRating": "1",
+      "limitedActions": [
+       {
+        "actionKey": "monster:giant-spider#web",
+        "name": "Web",
+        "namePt": "Teia",
+        "kind": "recharge",
+        "usage": "Recharge 5-6",
+        "available": true,
+        "usesAllowed": 1,
+        "usesLeft": 1
+       }
+      ]
+     }
+    ],
+    "revision": 11,
+    "startedAt": "2026-12-23T02:41:27.165213Z",
+    "turnGroupIds": [
+     "88710e1a-f1c4-4268-a589-627ddaeb1cd6"
+    ],
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "J",
+  "method": "GetTurnOptions",
+  "body": {
+   "campaignId": "b78f27e7-528f-471b-aeac-95e4810afdb5",
+   "encounterId": "0a942a46-8f9b-4761-bd5c-2acf2721a2b3",
+   "combatantId": "f065a549-e3b5-46d3-9072-4d79bf1b507d"
+  },
+  "status": 200,
+  "answer": {
+   "options": {
+    "economy": {
+     "action": {
+      "available": true
+     },
+     "bonusAction": {
+      "available": true
+     },
+     "reaction": {
+      "available": true
+     },
+     "movement": {
+      "speedFt": 25,
+      "leftFt": 25,
+      "speedDft": 250,
+      "leftDft": 250
+     },
+     "attacksPerAction": 1,
+     "attacksLeft": 1
+    },
+    "attacks": [
+     {
+      "attack": {
+       "key": "equipment:scimitar",
+       "name": "Scimitar",
+       "namePt": "Cimitarra",
+       "attackBonus": 4,
+       "damage": "1d6+2",
+       "damageTypePt": "cortante",
+       "kind": "ATTACK_KIND_WEAPON",
+       "rangeFt": 5,
+       "damageDice": {
+        "count": 1,
+        "sides": 6,
+        "bonus": 2
+       },
+       "damageTypeKey": "damage-type:slashing",
+       "melee": true
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_NOT_YOUR_TURN"
+      }
+     },
+     {
+      "attack": {
+       "key": "equipment:quarterstaff",
+       "name": "Quarterstaff",
+       "namePt": "Bordão",
+       "attackBonus": 2,
+       "damage": "1d6",
+       "damageTypePt": "concussão",
+       "kind": "ATTACK_KIND_WEAPON",
+       "versatileDamage": "1d8",
+       "rangeFt": 5,
+       "damageDice": {
+        "count": 1,
+        "sides": 6
+       },
+       "versatileDamageDice": {
+        "count": 1,
+        "sides": 8
+       },
+       "damageTypeKey": "damage-type:bludgeoning",
+       "melee": true,
+       "grip": "VERSATILE_GRIP_ONE_HAND_SHIELD"
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_NOT_YOUR_TURN"
+      }
+     },
+     {
+      "attack": {
+       "key": "spell:produce-flame",
+       "name": "Produce Flame",
+       "namePt": "Criar Chamas",
+       "attackBonus": 5,
+       "damage": "1d8",
+       "damageTypePt": "fogo",
+       "kind": "ATTACK_KIND_SPELL",
+       "rangeFt": 30,
+       "damageDice": {
+        "count": 1,
+        "sides": 8
+       },
+       "damageTypeKey": "damage-type:fire",
+       "beams": 1,
+       "spellDice": "1d8",
+       "magical": true
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_NOT_YOUR_TURN"
+      }
+     },
+     {
+      "attack": {
+       "key": "attack:unarmed-strike",
+       "name": "Unarmed Strike",
+       "namePt": "Golpe desarmado",
+       "attackBonus": 2,
+       "damage": "1",
+       "damageTypePt": "concussão",
+       "kind": "ATTACK_KIND_WEAPON",
+       "rangeFt": 5,
+       "damageDice": {
+        "bonus": 1
+       },
+       "damageTypeKey": "damage-type:bludgeoning",
+       "melee": true
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_NOT_YOUR_TURN"
+      }
+     }
+    ],
+    "spells": [
+     {
+      "spell": {
+       "key": "spell:shillelagh",
+       "name": "Shillelagh",
+       "namePt": "Bordão Místico",
+       "schoolKey": "school:transmutation",
+       "schoolNamePt": "Transmutação",
+       "classKeys": [
+        "class:druid"
+       ]
+      },
+      "economy": "ACTION_ECONOMY_BONUS_ACTION",
+      "reason": {
+       "code": "DISABLED_REASON_CODE_NOT_YOUR_TURN"
+      }
+     },
+     {
+      "spell": {
+       "key": "spell:guidance",
+       "name": "Guidance",
+       "namePt": "Orientação",
+       "schoolKey": "school:divination",
+       "schoolNamePt": "Adivinhação",
+       "classKeys": [
+        "class:cleric",
+        "class:druid"
+       ],
+       "concentration": true
+      },
+      "economy": "ACTION_ECONOMY_ACTION",
+      "reason": {
+       "code": "DISABLED_REASON_CODE_NOT_YOUR_TURN"
+      }
+     },
+     {
+      "spell": {
+       "key": "spell:entangle",
+       "name": "Entangle",
+       "namePt": "Constrição",
+       "level": 1,
+       "schoolKey": "school:conjuration",
+       "schoolNamePt": "Conjuração",
+       "classKeys": [
+        "class:druid"
+       ],
+       "concentration": true
+      },
+      "economy": "ACTION_ECONOMY_ACTION",
+      "reason": {
+       "code": "DISABLED_REASON_CODE_NOT_YOUR_TURN"
+      },
+      "slots": [
+       {
+        "level": 1,
+        "free": 4,
+        "total": 4
+       },
+       {
+        "level": 2,
+        "free": 3,
+        "total": 3
+       }
+      ]
+     },
+     {
+      "spell": {
+       "key": "spell:cure-wounds",
+       "name": "Cure Wounds",
+       "namePt": "Curar Ferimentos",
+       "level": 1,
+       "schoolKey": "school:evocation",
+       "schoolNamePt": "Evocação",
+       "classKeys": [
+        "class:bard",
+        "class:cleric",
+        "class:druid",
+        "class:paladin",
+        "class:ranger"
+       ]
+      },
+      "economy": "ACTION_ECONOMY_ACTION",
+      "reason": {
+       "code": "DISABLED_REASON_CODE_NOT_YOUR_TURN"
+      },
+      "slots": [
+       {
+        "level": 1,
+        "free": 4,
+        "total": 4
+       },
+       {
+        "level": 2,
+        "free": 3,
+        "total": 3
+       }
+      ]
+     },
+     {
+      "spell": {
+       "key": "spell:thunderwave",
+       "name": "Thunderwave",
+       "namePt": "Onda Trovejante",
+       "level": 1,
+       "schoolKey": "school:evocation",
+       "schoolNamePt": "Evocação",
+       "classKeys": [
+        "class:bard",
+        "class:druid",
+        "class:sorcerer",
+        "class:wizard"
+       ]
+      },
+      "economy": "ACTION_ECONOMY_ACTION",
+      "reason": {
+       "code": "DISABLED_REASON_CODE_NOT_YOUR_TURN"
+      },
+      "slots": [
+       {
+        "level": 1,
+        "free": 4,
+        "total": 4
+       },
+       {
+        "level": 2,
+        "free": 3,
+        "total": 3
+       }
+      ]
+     },
+     {
+      "spell": {
+       "key": "spell:healing-word",
+       "name": "Healing Word",
+       "namePt": "Palavra Curativa",
+       "level": 1,
+       "schoolKey": "school:evocation",
+       "schoolNamePt": "Evocação",
+       "classKeys": [
+        "class:bard",
+        "class:cleric",
+        "class:druid"
+       ]
+      },
+      "economy": "ACTION_ECONOMY_BONUS_ACTION",
+      "reason": {
+       "code": "DISABLED_REASON_CODE_NOT_YOUR_TURN"
+      },
+      "slots": [
+       {
+        "level": 1,
+        "free": 4,
+        "total": 4
+       },
+       {
+        "level": 2,
+        "free": 3,
+        "total": 3
+       }
+      ]
+     },
+     {
+      "spell": {
+       "key": "spell:spike-growth",
+       "name": "Spike Growth",
+       "namePt": "Crescer Espinhos",
+       "level": 2,
+       "schoolKey": "school:transmutation",
+       "schoolNamePt": "Transmutação",
+       "classKeys": [
+        "class:druid",
+        "class:ranger"
+       ],
+       "concentration": true
+      },
+      "economy": "ACTION_ECONOMY_ACTION",
+      "reason": {
+       "code": "DISABLED_REASON_CODE_NOT_YOUR_TURN"
+      },
+      "slots": [
+       {
+        "level": 2,
+        "free": 3,
+        "total": 3
+       }
+      ]
+     },
+     {
+      "spell": {
+       "key": "spell:hold-person",
+       "name": "Hold Person",
+       "namePt": "Imobilizar Pessoa",
+       "level": 2,
+       "schoolKey": "school:enchantment",
+       "schoolNamePt": "Encantamento",
+       "classKeys": [
+        "class:bard",
+        "class:cleric",
+        "class:druid",
+        "class:sorcerer",
+        "class:warlock",
+        "class:wizard"
+       ],
+       "concentration": true
+      },
+      "economy": "ACTION_ECONOMY_ACTION",
+      "reason": {
+       "code": "DISABLED_REASON_CODE_NOT_YOUR_TURN"
+      },
+      "slots": [
+       {
+        "level": 2,
+        "free": 3,
+        "total": 3
+       }
+      ]
+     }
+    ],
+    "standardActions": [
+     {
+      "action": {
+       "key": "standard:attack",
+       "namePt": "Atacar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_NOT_YOUR_TURN"
+      }
+     },
+     {
+      "action": {
+       "key": "standard:cast-a-spell",
+       "namePt": "Conjurar uma magia",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_NOT_YOUR_TURN"
+      }
+     },
+     {
+      "action": {
+       "key": "standard:dash",
+       "namePt": "Disparada",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_NOT_YOUR_TURN"
+      }
+     },
+     {
+      "action": {
+       "key": "standard:disengage",
+       "namePt": "Desengajar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_NOT_YOUR_TURN"
+      }
+     },
+     {
+      "action": {
+       "key": "standard:dodge",
+       "namePt": "Esquivar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_NOT_YOUR_TURN"
+      }
+     },
+     {
+      "action": {
+       "key": "standard:help",
+       "namePt": "Ajudar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_NOT_YOUR_TURN"
+      }
+     },
+     {
+      "action": {
+       "key": "standard:hide",
+       "namePt": "Esconder",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_NOT_YOUR_TURN"
+      }
+     },
+     {
+      "action": {
+       "key": "standard:ready",
+       "namePt": "Preparar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_NOT_YOUR_TURN"
+      },
+      "viaReadyAction": true
+     },
+     {
+      "action": {
+       "key": "standard:search",
+       "namePt": "Procurar",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_NOT_YOUR_TURN"
+      }
+     },
+     {
+      "action": {
+       "key": "standard:use-an-object",
+       "namePt": "Usar um objeto",
+       "economy": "ACTION_ECONOMY_ACTION"
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_NOT_YOUR_TURN"
+      }
+     }
+    ],
+    "featureActions": [
+     {
+      "action": {
+       "key": "feature:wild-shape-cr-1-4-or-below-no-flying-or-swim-speed",
+       "namePt": "Forma Selvagem",
+       "economy": "ACTION_ECONOMY_ACTION",
+       "resourceKey": "wild_shape",
+       "sourceKey": "feature:wild-shape-cr-1-4-or-below-no-flying-or-swim-speed"
+      },
+      "reason": {
+       "code": "DISABLED_REASON_CODE_NOT_YOUR_TURN"
+      },
+      "usesLeft": 2
+     }
+    ],
+    "jumps": {
+     "longRunningDft": 100,
+     "longStandingDft": 50,
+     "highRunningDft": 30,
+     "highStandingDft": 15
+    }
+   },
+   "attackTargets": [
+    {
+     "attackKey": "equipment:scimitar",
+     "targets": [
+      {
+       "combatantId": "5132be1f-8c82-40ed-8329-1b556b5991de",
+       "label": "Folha",
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      },
+      {
+       "combatantId": "88710e1a-f1c4-4268-a589-627ddaeb1cd6",
+       "label": "Aranha gigante",
+       "state": "COMBATANT_STATE_UNHURT",
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      }
+     ]
+    },
+    {
+     "attackKey": "equipment:quarterstaff",
+     "targets": [
+      {
+       "combatantId": "5132be1f-8c82-40ed-8329-1b556b5991de",
+       "label": "Folha",
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      },
+      {
+       "combatantId": "88710e1a-f1c4-4268-a589-627ddaeb1cd6",
+       "label": "Aranha gigante",
+       "state": "COMBATANT_STATE_UNHURT",
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      }
+     ]
+    },
+    {
+     "attackKey": "spell:produce-flame",
+     "targets": [
+      {
+       "combatantId": "5132be1f-8c82-40ed-8329-1b556b5991de",
+       "label": "Folha",
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      },
+      {
+       "combatantId": "f065a549-e3b5-46d3-9072-4d79bf1b507d",
+       "label": "Salgueiro",
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      },
+      {
+       "combatantId": "88710e1a-f1c4-4268-a589-627ddaeb1cd6",
+       "label": "Aranha gigante",
+       "state": "COMBATANT_STATE_UNHURT",
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      }
+     ]
+    },
+    {
+     "attackKey": "attack:unarmed-strike",
+     "targets": [
+      {
+       "combatantId": "5132be1f-8c82-40ed-8329-1b556b5991de",
+       "label": "Folha",
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      },
+      {
+       "combatantId": "88710e1a-f1c4-4268-a589-627ddaeb1cd6",
+       "label": "Aranha gigante",
+       "state": "COMBATANT_STATE_UNHURT",
+       "cover": "COVER_DEGREE_NONE",
+       "rollMode": "ROLL_MODE_NORMAL"
+      }
+     ]
+    }
+   ],
+   "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE",
+   "contestAttackOptions": [
+    {
+     "kind": "CONTEST_ATTACK_OPTION_KIND_GRAPPLE",
+     "replacesAttack": true,
+     "reason": {
+      "code": "DISABLED_REASON_CODE_NOT_YOUR_TURN"
+     },
+     "attacksLeft": 1,
+     "targets": [
+      {
+       "combatantId": "5132be1f-8c82-40ed-8329-1b556b5991de",
+       "size": "CREATURE_SIZE_MEDIUM",
+       "eligible": true
+      },
+      {
+       "combatantId": "88710e1a-f1c4-4268-a589-627ddaeb1cd6",
+       "size": "CREATURE_SIZE_LARGE",
+       "eligible": true
+      }
+     ],
+     "rollOption": {
+      "known": true,
+      "mode": "ROLL_MODE_KIND_NORMAL"
+     }
+    },
+    {
+     "kind": "CONTEST_ATTACK_OPTION_KIND_SHOVE",
+     "replacesAttack": true,
+     "reason": {
+      "code": "DISABLED_REASON_CODE_NOT_YOUR_TURN"
+     },
+     "attacksLeft": 1,
+     "targets": [
+      {
+       "combatantId": "5132be1f-8c82-40ed-8329-1b556b5991de",
+       "size": "CREATURE_SIZE_MEDIUM",
+       "eligible": true
+      },
+      {
+       "combatantId": "88710e1a-f1c4-4268-a589-627ddaeb1cd6",
+       "size": "CREATURE_SIZE_LARGE",
+       "eligible": true
+      }
+     ],
+     "rollOption": {
+      "known": true,
+      "mode": "ROLL_MODE_KIND_NORMAL"
+     }
+    }
+   ],
+   "contestState": {
+    "hideActions": [
+     {
+      "key": "standard:hide",
+      "economy": "ACTION_ECONOMY_ACTION",
+      "reason": {
+       "code": "DISABLED_REASON_CODE_NOT_YOUR_TURN"
+      }
+     }
+    ],
+    "helpAction": {
+     "key": "standard:help",
+     "economy": "ACTION_ECONOMY_ACTION",
+     "reason": {
+      "code": "DISABLED_REASON_CODE_NOT_YOUR_TURN"
+     }
+    },
+    "hideOption": {
+     "modifier": 2,
+     "known": true,
+     "mode": "ROLL_MODE_KIND_NORMAL"
+    }
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "EndEncounter",
+  "body": {
+   "campaignId": "b78f27e7-528f-471b-aeac-95e4810afdb5",
+   "encounterId": "0a942a46-8f9b-4761-bd5c-2acf2721a2b3",
+   "idempotencyKey": "d4ddbbfb-5834-429c-8298-21ee554870dd"
+  },
+  "status": 200,
+  "answer": {
+   "encounter": {
+    "id": "0a942a46-8f9b-4761-bd5c-2acf2721a2b3",
+    "name": "Briga",
+    "status": "ENCOUNTER_STATUS_ENDED",
+    "round": 1,
+    "combatants": [
+     {
+      "id": "5132be1f-8c82-40ed-8329-1b556b5991de",
+      "label": "Folha",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "a929234b-5fdf-48c8-af0b-85077fde5f4b",
+      "initiative": 23,
+      "initiativeBonus": 3,
+      "initiativeFace": 20,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "hitPointsCurrent": 26,
+      "hitPointsMax": 26,
+      "hitPointsTemporary": 0,
+      "armorClass": 13,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "f065a549-e3b5-46d3-9072-4d79bf1b507d",
+      "label": "Salgueiro",
+      "kind": "COMBATANT_KIND_PLAYER",
+      "characterId": "316690f1-b47e-4dc5-9496-5d8e52ce9d07",
+      "initiative": 18,
+      "initiativeBonus": 2,
+      "initiativeFace": 16,
+      "speedFt": 25,
+      "movementLeftFt": 25,
+      "hitPointsCurrent": 31,
+      "hitPointsMax": 39,
+      "hitPointsTemporary": 0,
+      "armorClass": 15,
+      "side": "COMBATANT_SIDE_PARTY",
+      "size": "CREATURE_SIZE_MEDIUM",
+      "speedDft": 250,
+      "movementLeftDft": 250,
+      "coverMark": "COVER_DEGREE_NONE"
+     },
+     {
+      "id": "88710e1a-f1c4-4268-a589-627ddaeb1cd6",
+      "label": "Aranha gigante",
+      "kind": "COMBATANT_KIND_NPC",
+      "characterId": "451f8dee-fd3c-4eac-aefb-73794de74052",
+      "initiative": 15,
+      "initiativeBonus": 3,
+      "initiativeFace": 12,
+      "speedFt": 30,
+      "movementLeftFt": 30,
+      "actionUsed": true,
+      "state": "COMBATANT_STATE_UNHURT",
+      "hitPointsCurrent": 26,
+      "hitPointsMax": 26,
+      "hitPointsTemporary": 0,
+      "armorClass": 14,
+      "xpValue": 200,
+      "side": "COMBATANT_SIDE_ENEMY",
+      "size": "CREATURE_SIZE_LARGE",
+      "speedDft": 300,
+      "movementLeftDft": 300,
+      "coverMark": "COVER_DEGREE_NONE",
+      "bestiaryCreatureKey": "monster:giant-spider",
+      "challengeRating": "1",
+      "limitedActions": [
+       {
+        "actionKey": "monster:giant-spider#web",
+        "name": "Web",
+        "namePt": "Teia",
+        "kind": "recharge",
+        "usage": "Recharge 5-6",
+        "available": true,
+        "usesAllowed": 1,
+        "usesLeft": 1
+       }
+      ]
+     }
+    ],
+    "revision": 12,
+    "startedAt": "2026-12-23T02:41:27.165213Z",
+    "endedAt": "2026-12-23T02:41:47.641949Z",
+    "mode": "ENCOUNTER_MODE_THEATRE",
+    "sunlightScope": "SUNLIGHT_SCOPE_MAP"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "ListCharacters",
+  "body": {
+   "campaignId": "b78f27e7-528f-471b-aeac-95e4810afdb5"
+  },
+  "status": 200,
+  "answer": {
+   "characters": [
+    {
+     "id": "a929234b-5fdf-48c8-af0b-85077fde5f4b",
+     "kind": "CHARACTER_KIND_PLAYER",
+     "state": "CHARACTER_STATE_LOCKED",
+     "name": "Folha",
+     "playerUserId": "8e91cb8b-b1c9-4629-bb67-2c17e101b9ac",
+     "classSummary": "Mago 4",
+     "raceNamePt": "Alto Elfo",
+     "createdAt": "2026-12-23T02:41:26.564597Z",
+     "pendingChoiceCount": 0
+    },
+    {
+     "id": "316690f1-b47e-4dc5-9496-5d8e52ce9d07",
+     "kind": "CHARACTER_KIND_PLAYER",
+     "state": "CHARACTER_STATE_LOCKED",
+     "name": "Salgueiro",
+     "playerUserId": "dd59e1b1-0eab-4612-b1fe-5f0ef58d43c4",
+     "classSummary": "Druida 4",
+     "raceNamePt": "Anão da Colina",
+     "createdAt": "2026-12-23T02:41:26.595460Z",
+     "pendingChoiceCount": 0
+    }
+   ]
+  }
+ },
+ {
+  "who": "O",
+  "method": "CastSpellOutsideCombat",
+  "body": {
+   "campaignId": "b78f27e7-528f-471b-aeac-95e4810afdb5",
+   "casterCharacterId": "a929234b-5fdf-48c8-af0b-85077fde5f4b",
+   "spellKey": "spell:detect-magic",
+   "asRitual": true,
+   "idempotencyKey": "feafe8ac-67cc-49fd-83b3-9e76459fe066"
+  },
+  "status": 200,
+  "answer": {
+   "cast": {
+    "id": "08d984fb-23cd-49a8-87e1-5f1df88c1f98",
+    "spellKey": "spell:detect-magic",
+    "spellNamePt": "Detectar Magia",
+    "casterId": "a929234b-5fdf-48c8-af0b-85077fde5f4b",
+    "casterName": "Folha",
+    "status": "OUTSIDE_CAST_STATUS_CASTING",
+    "ritual": true,
+    "castingMinutes": 10,
+    "concentrating": true,
+    "lasts": true,
+    "durationSeconds": 600,
+    "restEnds": "REST_THAT_ENDS_SHORT",
+    "startedAt": "2026-12-23T02:41:47.731530Z"
+   }
+  }
+ },
+ {
+  "who": "M",
+  "method": "ConfirmCastTimePassed",
+  "body": {
+   "campaignId": "b78f27e7-528f-471b-aeac-95e4810afdb5",
+   "castId": "08d984fb-23cd-49a8-87e1-5f1df88c1f98",
+   "idempotencyKey": "8f44e6ac-50ab-4882-aa6e-894e2d109e5e"
+  },
+  "status": 200,
+  "answer": {
+   "cast": {
+    "id": "08d984fb-23cd-49a8-87e1-5f1df88c1f98",
+    "spellKey": "spell:detect-magic",
+    "spellNamePt": "Detectar Magia",
+    "casterId": "a929234b-5fdf-48c8-af0b-85077fde5f4b",
+    "casterName": "Folha",
+    "status": "OUTSIDE_CAST_STATUS_ACTIVE",
+    "ritual": true,
+    "castingMinutes": 10,
+    "concentrating": true,
+    "lasts": true,
+    "durationSeconds": 600,
+    "restEnds": "REST_THAT_ENDS_SHORT",
+    "startedAt": "2026-12-23T02:41:47.731530Z",
+    "castAt": "2026-12-23T02:41:47.790205Z",
+    "targets": [
+     {
+      "characterId": "a929234b-5fdf-48c8-af0b-85077fde5f4b",
+      "name": "Folha",
+      "effect": "CAST_EFFECT_NARRATED"
+     }
+    ]
+   }
+  }
+ }
+]

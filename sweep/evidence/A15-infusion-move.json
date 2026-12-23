@@ -1,0 +1,93 @@
+[
+ {
+  "who": "J",
+  "method": "ListCharacterInfusions",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "characterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f"
+  },
+  "status": 200,
+  "answer": {
+   "active": [
+    {
+     "id": "664a5e17-3fb2-415f-9bee-50073ec0d2b7",
+     "infusionKey": "feature:class-artifice-de-bras-bbad99--liga-da-lamina@mesa",
+     "namePt": "Liga da Lâmina",
+     "holderCharacterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+     "itemKind": "INFUSION_ITEM_KIND_GEAR",
+     "itemKey": "weapon:malho-de-brasa@mesa",
+     "itemNamePt": "Malho de Brasa",
+     "since": "2026-12-23T02:26:57.565187Z",
+     "computed": true,
+     "validNow": true,
+     "bonus": 1
+    },
+    {
+     "id": "b5d6500a-565f-4871-b596-e1f50d306ab3",
+     "infusionKey": "feature:class-artifice-de-bras-bbad99--liga-do-foco@mesa",
+     "namePt": "Liga do Foco",
+     "holderCharacterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+     "itemKind": "INFUSION_ITEM_KIND_OBJECT",
+     "objectNamePt": "Lanterna velha",
+     "itemNamePt": "Lanterna velha",
+     "since": "2026-12-23T02:26:57.597079Z",
+     "validNow": true
+    }
+   ],
+   "known": [
+    {
+     "infusionKey": "feature:class-artifice-de-bras-bbad99--liga-do-escudo@mesa",
+     "namePt": "Liga do Escudo",
+     "descriptionPt": "Liga do Escudo: texto da mesa.",
+     "accepts": "INFUSION_ACCEPTS_ARMOR_OR_SHIELD",
+     "computed": true
+    }
+   ],
+   "limit": 2,
+   "used": 2
+  }
+ },
+ {
+  "who": "J",
+  "method": "MoveInfusion",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "characterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+   "infusionId": "664a5e17-3fb2-415f-9bee-50073ec0d2b7",
+   "itemKey": "equipment:dagger",
+   "idempotencyKey": "38d23da2-4e23-4e69-a61a-9357ca55753d",
+   "revision": 4
+  },
+  "status": 200,
+  "answer": {
+   "infusion": {
+    "id": "664a5e17-3fb2-415f-9bee-50073ec0d2b7",
+    "infusionKey": "feature:class-artifice-de-bras-bbad99--liga-da-lamina@mesa",
+    "namePt": "Liga da Lâmina",
+    "holderCharacterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+    "itemKind": "INFUSION_ITEM_KIND_GEAR",
+    "itemKey": "equipment:dagger",
+    "itemNamePt": "Adaga",
+    "since": "2026-12-23T02:40:30.762569Z",
+    "computed": true,
+    "validNow": true,
+    "bonus": 1
+   },
+   "revision": 5
+  }
+ },
+ {
+  "who": "J",
+  "method": "EndInfusion",
+  "body": {
+   "campaignId": "d5e1a660-ace6-4fe5-b2fc-f1628a1642d5",
+   "characterId": "6ea2ab4e-d01a-4f37-b1bb-3210f338421f",
+   "infusionId": "664a5e17-3fb2-415f-9bee-50073ec0d2b7"
+  },
+  "status": 200,
+  "answer": {
+   "endedInfusionId": "664a5e17-3fb2-415f-9bee-50073ec0d2b7",
+   "revision": 6
+  }
+ }
+]

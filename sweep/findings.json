@@ -22,7 +22,7 @@
  {
   "id": "s4-A02-2",
   "area": "A02",
-  "situation": 15,
+  "situation": 23,
   "title": "No screen has a field for coins: the sheet always says \"Sem moedas\"",
   "kind": "by-hand",
   "often": "each session",
@@ -41,7 +41,7 @@
  {
   "id": "s4-A02-3",
   "area": "A02",
-  "situation": 15,
+  "situation": 13,
   "title": "Once the first session starts, a player cannot note gold or an item on their own sheet",
   "kind": "by-hand",
   "often": "each session",
@@ -77,7 +77,7 @@
  {
   "id": "s4-A02-5",
   "area": "A02",
-  "situation": 1,
+  "situation": 19,
   "title": "Creating a character at level 4 or 5 never asks for the level 4 ability improvement",
   "kind": "confusing",
   "often": "rare",
@@ -132,7 +132,7 @@
  {
   "id": "s4-A02-8",
   "area": "A02",
-  "situation": 3,
+  "situation": 15,
   "title": "The server takes a player's sheet with Strength 19 before bonuses when no ability method is sent",
   "kind": "false",
   "often": "rare",
@@ -176,13 +176,33 @@
   "steps": [
    "The player has the sheet open on a phone",
    "The master raises Constitution, 31 to 35 hit points",
-   "Wait 36 seconds without touching the phone"
+   "Wait 36 seconds without touching the phone",
+   "The same cause: the master lets the player edit the story; \"Editar história\" appears only after a reload"
   ],
   "got": "The sheet still reads 31; it reads 35 after leaving the tab and coming back.",
   "should": "Every page ends the same without a touch.",
   "source": "Neither speaks: everyone's page ends the same.",
   "evidence": "sweep/evidence/A02-open-sheet.json, sweep/evidence/A02-open-sheet-stale-390.png",
   "by_hand": "Leave the page and come back, or reload.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A02-11",
+  "area": "A02",
+  "situation": 24,
+  "title": "After the first session starts, the player reads \"Falta 1 perícia para escolher\" and cannot choose it",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "Start the session with a druid that lacks a skill (the master is warned and goes on)",
+   "Player opens the sheet",
+   "Player tries to add the skill"
+  ],
+  "got": "The sheet names what is missing beside \"Travada\", without saying who can fix it; the change is refused as locked.",
+  "should": "The player completes the choice, as with the class choices left open.",
+  "source": "RN-01 locks the sheet for the player: \"decided, and it hurts\". RN-33 says of class choices that a locked sheet \"completes it later\".",
+  "evidence": "sweep/evidence/A02-locked-with-missing-390.png, sweep/evidence/A02-hand-over-missing.json",
+  "by_hand": "The master edits the sheet, step \"Perícias\": about 5 taps.",
   "sure": "yes"
  },
  {
@@ -347,5 +367,210 @@
   "evidence": "sweep/evidence/A03-class-editor-1280.png",
   "by_hand": "none in this screen; the class works all the same",
   "sure": "yes"
+ },
+ {
+  "id": "s4-A03-10",
+  "area": "A03",
+  "situation": 24,
+  "title": "A homemade spell named like an SRD one cannot be told apart: the wizard reads \"Bola de Fogo\" twice",
+  "kind": "confusing",
+  "often": "rare",
+  "steps": [
+   "Master writes a spell of 3rd level named \"Bola de Fogo\"",
+   "A wizard has it and the SRD one in the book",
+   "Read the sheet at 390"
+  ],
+  "got": "\"Bola de Fogo Preparada\" twice, one under the other, with no mark of which is the table's.",
+  "should": "A mark such as \"da mesa\" beside one of them.",
+  "source": "How a table plays; the product documents do not speak of equal names.",
+  "evidence": "sweep/evidence/A03-two-fireballs-390.png",
+  "by_hand": "The master gives the spell another name: about 4 taps.",
+  "sure": "no, because read once, on the sheet only"
+ },
+ {
+  "id": "s4-A15-1",
+  "area": "A15",
+  "situation": 14,
+  "title": "A treasure the party finds never reaches a sheet: the master types every coin and item again",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "Master generates a treasure in a running session",
+   "\"Pôr no mapa\", then mark it as found",
+   "Open the sheets of the two players"
+  ],
+  "got": "The treasure is in the session summary; no sheet gained a coin or an item, and nothing offers to split it.",
+  "should": "180 gp and two potions shared out arrive once on the sheets chosen.",
+  "source": "How a table plays. RN-09 decided part of it: \"In the other modes the treasure only goes into the session summary.\" \"Decided, and it hurts\".",
+  "evidence": "sweep/evidence/A15-treasure.json, sweep/evidence/A15-treasure-1280.png",
+  "by_hand": "The master edits each sheet: about 6 taps for each item and person; coins as an equipment line.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A15-2",
+  "area": "A15",
+  "situation": 16,
+  "title": "A player cannot hand an item or gold to another player",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "Player with two potions in a session: open the potion's menu",
+   "Look for a way to give it, or 10 gp, to the wizard",
+   "Outside a session: look at the locked sheet and at the campaign page"
+  ],
+  "got": "A potion offers \"Dar a…\", which makes the other drink it at once. No other item has any way to change hands, and gold has no field. The same for a cloak of protection (A02, 11).",
+  "should": "The item leaves one sheet and reaches the other, once.",
+  "source": "How a table plays; the product documents name no way.",
+  "evidence": "sweep/evidence/A15-potion-390.png, sweep/evidence/A02-hand-over-missing.json",
+  "by_hand": "The master takes it off one sheet and adds it to the other: about 12 taps in two edits.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A15-3",
+  "area": "A15",
+  "situation": 17,
+  "title": "There is no way to buy or sell: gold and items are changed one by one by the master",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "After the fight, look on the session, campaign and sheet pages, as master and as player, for selling two shortswords and buying a potion"
+  ],
+  "got": "None. The master edits the equipment; the gold is a line of text, so nothing checks 45 gp against a price of 50.",
+  "should": "Item out, gold in, with the price the master sets.",
+  "source": "How a table plays; the product documents name no way. Coins without a field are s4-A02-2.",
+  "evidence": "sweep/evidence/A02-master-edit-equip-1280.png",
+  "by_hand": "The master edits the sheet, about 6 taps for each item, and does the sum on paper.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A15-4",
+  "area": "A15",
+  "situation": 9,
+  "title": "The warlock's level up never says that a known spell can be swapped, and does not do it",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "Warlock from level 3 to 4 on a phone, all the steps up to the summary"
+  ],
+  "got": "\"Escolha 1 magia para aprender\". No swap and no word that the master can do it.",
+  "should": "SRD 5.1, Warlock, Spells Known: \"when you gain a level in this class, you can choose one of the warlock spells you know and replace it with another spell\".",
+  "source": "RN-01 leaves \"swapping a known spell for another (the guided level-up only adds spells)\" to the master: \"decided, and it hurts\".",
+  "evidence": "sweep/evidence/A15-warlock-spells-390.png, sweep/evidence/A15-warlock-summary-390.png",
+  "by_hand": "The master edits the sheet, step \"Magias\": about 6 taps.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A15-5",
+  "area": "A15",
+  "situation": 9,
+  "title": "The warlock's level up has no place to swap an invocation, though the rule says every level allows it",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "Warlock from level 4 to 5 on a phone, step \"Escolhas\", open \"Ver as outras 26 opções\"",
+   "Read all five steps for a way to give one up",
+   "The same swap sent through the API is accepted by the preview"
+  ],
+  "got": "Only \"Escolha 1 opção\". No screen of the level up offers the swap; the server takes it.",
+  "should": "One known invocation may be replaced at each level.",
+  "source": "RN-24: \"The warlock's own swap of an invocation at every level is another rule and stays as it is.\" SRD 5.1, Eldritch Invocations: \"when you gain a level in this class, you can choose one of the invocations you know and replace it\".",
+  "evidence": "sweep/evidence/A15-invocations-all-390.png, sweep/evidence/A15-invocation.json",
+  "by_hand": "The master edits the sheet, step \"Escolhas\": about 6 taps.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A15-6",
+  "area": "A15",
+  "situation": 8,
+  "title": "A warlock who picks \"Influência Enganadora\" at a level up is stopped at the last step, without being told why",
+  "kind": "false",
+  "often": "rare",
+  "steps": [
+   "Warlock who already has Enganação, level 4 to 5 on a phone",
+   "Step 3: pick \"Influência Enganadora\" (shown as \"1 de 1: completo\"); step 4: pick a spell; go to the summary",
+   "The same through the API: refused with skill_count, \"Falta 1 perícia para escolher.\""
+  ],
+  "got": "The summary reads \"As regras ainda não aceitam estas escolhas. Volte e confira os passos.\" Every step reads complete; none asks for a skill or names the invocation.",
+  "should": "The level is accepted, or the step says what is missing and asks it.",
+  "source": "SRD 5.1, Beguiling Influence: \"You gain proficiency in the Deception and Persuasion skills.\" No condition about already having one.",
+  "evidence": "sweep/evidence/A15-invocation-390.png, sweep/evidence/A15-invocation-2-390.png, sweep/evidence/A15-invocation.json",
+  "by_hand": "Pick another invocation; the master then edits the sheet and changes it.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A15-7",
+  "area": "A15",
+  "situation": 10,
+  "title": "A wizard cannot copy a found spell into the book: only the master can, and nothing counts the gold",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "Wizard in a running campaign, sheet open on a phone: look for a way to add a spell to the book",
+   "The player sends the sheet with the found spell added: refused, locked",
+   "The master adds it in the editor: accepted"
+  ],
+  "got": "The sheet has no way to add it and nothing asks for gold or time; only the master's editor adds the spell.",
+  "should": "The spell enters the book for 50 gp and 2 hours a level.",
+  "source": "SRD 5.1, Your Spellbook: \"Copying a Spell into the Book\". The product documents name no way; RN-02 only says \"A spell scroll is not cast.\"",
+  "evidence": "sweep/evidence/A15-dead-fled-scroll.json, sweep/evidence/A02-wizard-sheet-390.png",
+  "by_hand": "The master edits the sheet and adds the spell (about 6 taps); the gold on paper.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A15-8",
+  "area": "A15",
+  "situation": 2,
+  "title": "An enemy that fled or was spared is not in the XP panel, and the sum there cannot be changed",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "Fight with goblins; take one off the fight because it fled",
+   "End the fight and open the XP panel"
+  ],
+  "got": "\"Total dos 2 derrotados\": the one that fled is not listed and the sum has no field.",
+  "should": "The master counts it or leaves it out in the same panel.",
+  "source": "How a table plays: driving enemies off is often worth XP. RN-09 lists \"each defeated enemy's XP\" only: \"decided, and it hurts\".",
+  "evidence": "sweep/evidence/A15-xp-panel-390.png, sweep/evidence/A15-dead-fled-scroll.json",
+  "by_hand": "\"Dar XP\" with the sum worked out and a reason: about 5 taps and typing.",
+  "sure": "yes"
+ },
+ {
+  "id": "s4-A15-9",
+  "area": "A15",
+  "situation": 1,
+  "title": "The player on the session page is told nothing when XP is given, not even that the character can level up",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "Player on the session page, at 390 and at 1280",
+   "Master gives XP (four times), once enough for a level",
+   "Read the player's page for 4 to 9 seconds after"
+  ],
+  "got": "Nothing on the session page changes. The sheet, when it is the page open, shows the new sum by itself.",
+  "should": "The player reads that XP came.",
+  "source": "RN-09: \"players are told live when XP changes.\"",
+  "evidence": "sweep/evidence/A15-player-after-xp-390.png, sweep/evidence/A15-xp-told-session-390.png, sweep/evidence/A15-xp-told-session-1280.png",
+  "by_hand": "The master says it aloud; the player opens the sheet.",
+  "sure": "yes, for the page; no for the reading: the sentence may mean only that the sheet follows"
+ },
+ {
+  "id": "s4-A15-10",
+  "area": "A15",
+  "situation": 13,
+  "title": "Taking a level back leaves its ability improvement: the druid who levels again has it twice",
+  "kind": "stuck",
+  "often": "rare",
+  "steps": [
+   "Druid at level 4 with +1 Constitution and +1 Wisdom from the level up",
+   "Master edits the sheet: level 3",
+   "Master removes the extra cantrip and spell the sheet names",
+   "Player levels up to 4 again with the same choice"
+  ],
+  "got": "At level 3 the scores stay 17 and 17 and no warning names them; after the second level up Constitution and Wisdom are 18, with +2 each.",
+  "should": "The improvement leaves with the level, or the sheet says it is still there.",
+  "source": "Neither speaks of it (MR-040 only says \"the GM keeps editing the sheet as always\"): nothing happens twice.",
+  "evidence": "sweep/evidence/A15-warlock-5-level-back.json, sweep/evidence/A15-level-back-twice.json, sweep/evidence/A15-master-level-back-1280.png",
+  "by_hand": "The master types the bonus back in \"Bônus manuais\": about 6 taps, for who notices.",
+  "sure": "no, because the edit was saved once and through the API; the edit screen was opened and says nothing at step 1, the others were not read"
  }
 ]
