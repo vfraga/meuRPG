@@ -88,6 +88,7 @@ erDiagram
         uuid grappled_id PK,FK
         uuid encounter_id FK
         uuid grappler_id FK
+        int4 taken_ft
     }
     combat_hide_attempts {
         uuid id PK
@@ -367,8 +368,9 @@ No other player does (RN-10).
 
 - **`combat_contests`**: a grapple, shove or escape.
   `kind` is `contest` (both roll) or `escape_dc` (against a fixed `escape_dc`: the master's, or the stat block's of a rider); `purpose` is `grapple`, `shove` or `escape`; `status` is `awaiting_defender`, `awaiting_outcome`, `resolved` or `closed`; `initiator_roll` and `defender_roll` are JSON; `winner` is `initiator`, `defender` or `tie`; `shove_outcome` is `prone`, `push` or `stays`; `round` is the combat round.
-- **`combat_holds`**: who holds whom, one row per grappled creature (`grappled_id` is the primary key), with the `grappler_id` and `escape_dc`.
+- **`combat_holds`**: who holds whom, one row per grappled creature (`grappled_id` is the primary key), with the `grappler_id`, `escape_dc` and `taken_ft`.
   A won contest, a master's grapple by DC and a creature's grapple rider write it; `escape_dc` is the DC of the latter two, `NULL` for a contest.
+  `taken_ft` is how far apart the two were when the master confirmed a contested grapple from past the reach, else 0: past the reach the hold ends only when they are farther apart than that.
 - **`combat_hide_attempts`**: a Stealth attempt: `hider_id`, `status` (`pending`, `applied`, `refused`), the `roll` (JSON), `refusal` text of 1 to 120 characters, `round`.
 - **`combat_hiding`**: per `(hider_id, observer_id)`, whether the observer `noticed` the hider, the Stealth `total` and the observer's `passive` Perception.
   The master's.

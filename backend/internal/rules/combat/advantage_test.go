@@ -255,6 +255,7 @@ func TestAttackModeForRangedAttacks(t *testing.T) {
 		{"exactly at the normal range", 150, false, []string{}},
 		{"between normal and long range", 151, false, []string{SourceLongRange}},
 		{"at the long range", 600, false, []string{SourceLongRange}},
+		{"past the long range", 700, false, []string{SourceLongRange}},
 		{"a hostile within 5 ft", 100, true, []string{SourceHostileNearby}},
 		{"long range and a hostile within 5 ft", 300, true, []string{SourceHostileNearby, SourceLongRange}},
 	}

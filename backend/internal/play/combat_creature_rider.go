@@ -116,7 +116,7 @@ func (s *Service) grapplingRider(ctx context.Context, c *combatTx, attacker, tar
 		return nil
 	}
 	re.Given = true // nothing was set on a target already grappled, and the hold is new all the same
-	return applyGrapple(ctx, c, attacker, target, &dc)
+	return applyGrapple(ctx, c, attacker, target, &dc, "")
 }
 
 // savingRider has the server roll the target's save against the DC of the attack, as a spell's, opens the

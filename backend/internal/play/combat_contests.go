@@ -97,14 +97,16 @@ func spendAction(ctx context.Context, c *combatTx, who playdb.Combatant) error {
 	return nil
 }
 
-// applyGrapple makes the target Grappled by the grappler, and keeps who holds it and the
-// escape DC of a grapple that came from an attack.
-func applyGrapple(ctx context.Context, c *combatTx, grappler, target playdb.Combatant, escapeDC *int32) error {
+// applyGrapple makes the target Grappled by the grappler, and keeps who holds it, the escape DC of a grapple that came from
+// an attack and, for the contest contestID that the master confirmed past the reach, how far apart the two are (UpsertHold).
+func applyGrapple(ctx context.Context, c *combatTx, grappler, target playdb.Combatant, escapeDC *int32, contestID string) error {
 	if err := setConditionsOf(ctx, c, target, withCondition(target.Conditions, condGrappled)); err != nil {
 		return err
 	}
+	ft, _ := distanceFt(grappler, target)
 	if err := c.q.UpsertHold(ctx, playdb.UpsertHoldParams{
 		GrappledID: target.ID, EncounterID: c.enc.ID, GrapplerID: grappler.ID, EscapeDc: escapeDC, CreatedAt: c.now,
+		ContestID: contestID, ReachRule: int32(playv1.MasterRule_MASTER_RULE_REACH), Feet: ft,
 	}); err != nil {
 		return fmt.Errorf("keep the hold: %w", err)
 	}
@@ -147,7 +149,7 @@ func settleContest(ctx context.Context, c *combatTx, row playdb.CombatContest, w
 		if immune, err := c.immuneToCondition(ctx, defender, "condition:grappled"); err != nil || immune {
 			return contestResolved, contestLineGrappleFailed, err
 		}
-		return contestResolved, contestLineGrappled, applyGrapple(ctx, c, initiator, defender, row.EscapeDc)
+		return contestResolved, contestLineGrappled, applyGrapple(ctx, c, initiator, defender, row.EscapeDc, row.ID)
 	case purposeEscape:
 		if !won {
 			return contestResolved, contestLineEscapeFailed, nil
@@ -1463,7 +1465,7 @@ func (s *Service) playerDown(ctx context.Context, c *combatTx, pair ...playdb.Co
 }
 
 // holdEnds says whether a hold no longer holds: it is broken, a player's character is down,
-// or the grappled creature is out of the grappler's reach.
+// or the grappled creature is out of the grappler's reach and farther than it was taken.
 func (s *Service) holdEnds(ctx context.Context, c *combatTx, by map[string]playdb.Combatant, h playdb.CombatHold) (bool, error) {
 	if holdBroken(by, h) {
 		return true, nil
@@ -1478,7 +1480,7 @@ func (s *Service) holdEnds(ctx context.Context, c *combatTx, by map[string]playd
 	}
 	dist, _ := distanceFt(grappler, grappled)
 	missing, err := s.beyondReachFt(ctx, c.tx, c.session.CampaignID, grappler, dist)
-	return missing > 0, err
+	return missing > 0 && dist > h.TakenFt, err
 }
 
 // pruneHolds ends the grapples that no longer hold, after any change of a combat (SRD 5.1,

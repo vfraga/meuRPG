@@ -125,6 +125,7 @@ type CombatHold struct {
 	GrapplerID  string
 	EscapeDc    *int32
 	CreatedAt   time.Time
+	TakenFt     int32
 }
 
 type CombatReason struct {
