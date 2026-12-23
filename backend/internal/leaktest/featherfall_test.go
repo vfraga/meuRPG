@@ -31,13 +31,12 @@ func (w *world) setHidden(c *playv1.Combatant, hidden bool) {
 	})))
 }
 
-// fallWithAWizard is a combat with no fog where the two NPCs fall in a pit and somebody who has Feather Fall sees them: Toren, or
-// an NPC wizard in the open when npc says so. It returns the window that asks for the reaction.
-func (w *world) fallWithAWizard(npc bool, first, second *playv1.Combatant) *playv1.ReactionWindow {
+// fallWithAWizard is a combat where the creatures fall in a pit, each on its square, and somebody who has Feather Fall sees them
+// from the square at: Toren, or an NPC wizard in the open when npc says so. It returns the window that asks for the reaction.
+func (w *world) fallWithAWizard(npc bool, at [2]int32, falling ...placement) *playv1.ReactionWindow {
 	w.t.Helper()
 	ctx := w.t.Context()
 	m := w.master
-	w.withoutFog()
 	reactor := w.combatant(w.toren)
 	if npc {
 		mage := must(m.characters.CreateCharacter(ctx, rq(&charactersv1.CreateCharacterRequest{
@@ -54,7 +53,11 @@ func (w *world) fallWithAWizard(npc bool, first, second *playv1.Combatant) *play
 			CampaignId: w.campaign, CharacterId: w.toren.GetId(), Revision: w.toren.GetRevision(), Name: w.toren.GetName(), Sheet: w.featherSheet(),
 		})))
 	}
-	w.placeForced(m, w.encounter.GetId(), placement{reactor.GetId(), 11, 14}, placement{first.GetId(), 12, 14}, placement{second.GetId(), 13, 14})
+	w.placeForced(m, w.encounter.GetId(), append([]placement{{reactor.GetId(), at[0], at[1]}}, falling...)...)
+	var ids []string
+	for _, f := range falling {
+		ids = append(ids, f.id)
+	}
 	pit := w.point(w.fogMap, mapsv1.MapPointKind_MAP_POINT_KIND_TRAP, "Fosso do teste", "um fosso fundo", 10, 14, func(r *mapsv1.CreateMapPointRequest) {
 		r.Trap = &mapsv1.TrapSpec{
 			NoticeDc: trapNotice, FindDc: trapFind, AreaSize: 1, Trigger: rulesv1.TrapTrigger_TRAP_TRIGGER_MANUAL, PresetKey: "trap:simple-pit",
@@ -62,7 +65,7 @@ func (w *world) fallWithAWizard(npc bool, first, second *playv1.Combatant) *play
 		}
 	})
 	must(m.play.FireTrap(ctx, rq(&playv1.FireTrapRequest{
-		CampaignId: w.campaign, MapId: w.fogMap, PointId: pit.GetId(), TargetIds: []string{first.GetId(), second.GetId()}, IdempotencyKey: newKey(),
+		CampaignId: w.campaign, MapId: w.fogMap, PointId: pit.GetId(), TargetIds: ids, IdempotencyKey: newKey(),
 	})))
 	win := windowOfKind(m, w, playv1.ReactionKind_REACTION_KIND_FEATHER_FALL)
 	if win == nil {
@@ -125,7 +128,8 @@ func (tc featherCase) check(t *testing.T) {
 	for _, c := range pair {
 		w.setHidden(c, false)
 	}
-	win := w.fallWithAWizard(tc.npc, pair[0], pair[1])
+	w.withoutFog()
+	win := w.fallWithAWizard(tc.npc, [2]int32{11, 14}, placement{pair[0].GetId(), 12, 14}, placement{pair[1].GetId(), 13, 14})
 	saved := pair[2-tc.saves:]
 	w.hideFirst(saved, tc.before)
 	if told := tc.answer(w, win, saved); told != tc.told {
@@ -150,6 +154,13 @@ func (tc featherCase) answer(w *world, win *playv1.ReactionWindow, saved []*play
 	if !tc.npc {
 		who = w.caio
 	}
+	return w.castFeather(who, win, saved)
+}
+
+// castFeather has the person cast the Feather Fall of the window over the creatures and says whether Ana is told that the log
+// changed.
+func (w *world) castFeather(who *person, win *playv1.ReactionWindow, saved []*playv1.Combatant) bool {
+	w.t.Helper()
 	var ids []string
 	for _, c := range saved {
 		ids = append(ids, c.GetId())

@@ -86,7 +86,7 @@ func TestZeroHPTheUndoOfAFallAtExhaustionSixRestoresBothPlaces(t *testing.T) {
 	wantSameCounts(t, a, "after the blow made again", 0, 3)
 }
 
-// One rule for every road: whatever writes a character at 0 hit points, the two places agree.
+// The two places agree after each of the roads the table lists; a road it does not list is not tested here.
 func TestZeroHPTheTwoPlacesOfTheCountsAgreeAfterEveryWrite(t *testing.T) {
 	t.Parallel()
 	for name, road := range map[string]func(t *testing.T, a *armed, e *playv1.Encounter){

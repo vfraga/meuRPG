@@ -285,16 +285,13 @@ func (s *Service) spendCheckHelps(ctx context.Context, c *combatTx, ids []string
 	return nil
 }
 
-// notesOfSources writes the circumstances behind a check's mode as the notes a roll keeps.
+// notesOfSources writes the circumstances behind a check's mode as the notes a roll keeps: each with its source and whether the
+// roller may read it (hide: an effect the master hides, or the sun), so that the reader decides what it says (rollNote.proto).
 func notesOfSources(sources []combat.Source, hide func(combat.Source) bool) []rollNote {
 	var out []rollNote
 	for _, src := range sources {
-		label, kind := advantage.TextContext{Self: true, Names: func(k string) string { return k }}.Sentence(src), src.Kind
-		hidden := hide != nil && hide(src)
-		if hidden {
-			label, kind = otherSourceTx, "other" // an effect the master hides (RN-22), or the sun (RN-20): the kind says no more than the label
-		}
-		out = append(out, rollNote{Kind: kind, Label: label, Adv: src.Effect == combat.ModeAdvantage}.judged(hidden))
+		label := advantage.TextContext{Self: true, Names: func(k string) string { return k }}.Sentence(src)
+		out = append(out, rollNote{Kind: src.Kind, Label: label, Adv: src.Effect == combat.ModeAdvantage}.judged(hide != nil && hide(src)))
 	}
 	return out
 }

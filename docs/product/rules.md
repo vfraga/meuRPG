@@ -628,7 +628,7 @@ The same holds for its actions (RN-38 to RN-42): the stat block, the DCs, the es
 **Combat on a map with fog** ([MR-036](stories.md#mr-036-fog-of-war-by-sight), RN-10).
 Each player sees only the NPCs their character sees now (with "Visão do grupo", the ones the group sees). An NPC they do not see is like a hidden one: out of the order, with no name, state or square, its turn is "Vez do mestre", and naming it is answered as if it did not exist. Player characters and their creatures never disappear. Attacking an enemy the character cannot see is not possible in the app: the player tells the master.
 
-- The log keeps who could see each line when it happened, so a line stays the player's after the NPC vanishes into the dark, and one they did not see never appears later. The line of a spell the player's own character cast is always theirs.
+- The log keeps who could see each line when it happened, so a line stays the player's after the NPC vanishes into the dark, and one they did not see never appears later. The line of a spell the player's own character cast is always theirs. The line of a Feather Fall names to each player only the saved creatures they saw.
 - A hidden NPC's moves and what the master does to hidden combatants tell the players nothing.
 - The cover the player reads counts only the terrain they know and the creatures they see. The opportunity attack requires the reactor to see the mover with its own senses.
 - Once the master fires a trap, every player reads its name in the combat log, even if its square is in the dark. What it did to an NPC the player did not see does not appear in their line.

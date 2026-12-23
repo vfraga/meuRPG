@@ -1316,6 +1316,13 @@
     "saved_hidden": [
       "x"
     ],
+    "saved_seen": [
+      {
+        "target_id": "x",
+        "fogged": true,
+        "seen_mask": 1
+      }
+    ],
     "reduction": 1
   }
 }

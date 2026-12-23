@@ -122,11 +122,7 @@ func TestRN10_ASourceFromAHiddenEffectReadsAsAnotherSourceOnEveryRoad(t *testing
 			return activity(w.caio), activity(w.ana), activity(w.master)
 		}},
 		{"the question of an area's save", []sourceEffect{restrainedEffect(restrainedSaveText), modifierEffect(saveAdvantageKind, effectSaveText, "dex")}, func(w *world, put func(*playv1.Combatant)) (roller, others, master []reply) {
-			pens, dragon := w.greaseFight()
-			toren := w.combatant(w.toren)
-			w.placeForced(w.master, w.encounter.GetId(), placement{dragon.GetId(), 8, 12}, placement{toren.GetId(), 13, 13})
-			put(toren)
-			w.ok("Ana's grease", w.greaseCast(pens))
+			w.torenInGrease(put)
 			const kind = playv1.ReactionKind_REACTION_KIND_EFFECT_SAVE
 			return []reply{w.openWindow(w.caio, kind)}, w.reads(w.ana), []reply{w.openWindow(w.master, kind)}
 		}},
@@ -198,4 +194,81 @@ func (w *world) torenSearches() reply {
 	req := w.searchRequest("investigation", highFace)
 	req.Roll, req.D20Face_2, req.D20Faces = nil, nil, []int32{highFace, highFace}
 	return w.ok("Caio's search", w.caio.call(playv1connect.PlayServiceSearchForTrapsProcedure, req))
+}
+
+// torenInGrease puts the effect on Toren and has Ana's grease ask him its save.
+func (w *world) torenInGrease(put func(*playv1.Combatant)) {
+	w.t.Helper()
+	pens, dragon := w.greaseFight()
+	toren := w.combatant(w.toren)
+	w.placeForced(w.master, w.encounter.GetId(), placement{dragon.GetId(), 8, 12}, placement{toren.GetId(), 13, 13})
+	put(toren)
+	w.ok("Ana's grease", w.greaseCast(pens))
+}
+
+// torenHeld puts the effect on Toren, holds him with Hold Person in the open and ends his turn, which asks him to save again.
+func (w *world) torenHeld(put func(*playv1.Combatant)) {
+	w.t.Helper()
+	toren, visible := w.combatant(w.toren), true
+	w.onTurnOf(toren.GetId())
+	put(toren)
+	must(w.master.lasting.AddLastingEffect(w.t.Context(), rq(&playv1.AddLastingEffectRequest{
+		CampaignId: w.campaign, EncounterId: w.encounter.GetId(), IdempotencyKey: newKey(), CatalogKey: "spell:hold-person",
+		TargetIds: []string{toren.GetId()}, CasterId: w.combatant(w.seenNPC).GetId(), PlayerVisible: &visible, // not who gave him the die
+		Duration: &playv1.EffectDurationChoice{Kind: playv1.EffectDurationKind_EFFECT_DURATION_KIND_ROUNDS, Rounds: 10, AnchorCombatantId: toren.GetId()},
+	})))
+	must(w.master.combat.EndTurn(w.t.Context(), rq(&playv1.EndTurnRequest{
+		CampaignId: w.campaign, EncounterId: w.encounter.GetId(), IdempotencyKey: newKey(), ExpectedCombatantId: toren.GetId(), DiscardPendingDamage: true,
+	})))
+}
+
+// The dice of a save's question follow the reader (RN-10): the die of an effect the master hides reads "Outra fonte", with no key,
+// to whoever rolls, as the answer to the same save writes it, and the master reads the effect.
+func TestRN10_TheDiceOfASavesQuestionFollowTheReader(t *testing.T) {
+	for name, ask := range map[string]func(*world, func(*playv1.Combatant)){
+		"an area's save": (*world).torenInGrease, "a repeated effect's save": (*world).torenHeld,
+	} {
+		for _, visible := range []bool{true, false} {
+			t.Run(name+"/"+map[bool]string{true: "in the open", false: "hidden"}[visible], func(t *testing.T) { checkSaveDice(t, ask, visible) })
+		}
+	}
+}
+
+func checkSaveDice(t *testing.T, ask func(*world, func(*playv1.Combatant)), visible bool) {
+	t.Helper()
+	w := newWorld(t)
+	ask(w, func(on *playv1.Combatant) {
+		must(w.master.lasting.AddLastingEffect(t.Context(), rq(&playv1.AddLastingEffectRequest{
+			CampaignId: w.campaign, EncounterId: w.encounter.GetId(), IdempotencyKey: newKey(), CatalogKey: "spell:bless",
+			TargetIds: []string{on.GetId()}, CasterId: w.combatant(w.hiddenNPC).GetId(), PlayerVisible: &visible, // a caster no player sees
+			Duration: &playv1.EffectDurationChoice{Kind: playv1.EffectDurationKind_EFFECT_DURATION_KIND_ROUNDS, Rounds: 10, AnchorCombatantId: on.GetId()},
+		})))
+	})
+	const kind = playv1.ReactionKind_REACTION_KIND_EFFECT_SAVE
+	win := windowOfKind(w.caio, w, kind)
+	if win == nil {
+		t.Fatal("Toren's save is not asked")
+	}
+	bless := [2]string{"spell:bless", "Bênção"}
+	mine := bless
+	if !visible {
+		mine = [2]string{"", "Outra fonte"}
+		if r := w.openWindow(w.caio, kind); contains(r.body, bless[0]) || contains(r.body, bless[1]) {
+			t.Errorf("whoever rolls reads the effect somewhere in the combat")
+		}
+	}
+	wantDie(t, "whoever rolls, asked", win.GetEffectSave().GetExtraDice(), mine)
+	wantDie(t, "the master, asked", windowOfKind(w.master, w, kind).GetEffectSave().GetExtraDice(), bless)
+	answer := must(w.caio.lasting.RollEffectSave(t.Context(), rq(&playv1.RollEffectSaveRequest{
+		CampaignId: w.campaign, EncounterId: w.encounter.GetId(), WindowId: win.GetId(), IdempotencyKey: newKey(), Roll: &playv1.RollEffectSaveRequest_RollInApp{RollInApp: true},
+	})))
+	wantDie(t, "whoever rolls, answered", answer.GetResult().GetExtraDice(), mine)
+}
+
+// wantDie checks that the roll has one die of an effect, with the source's key and name.
+func wantDie(t *testing.T, who string, dice []*playv1.ExtraDie, source [2]string) {
+	t.Helper()
+	if len(dice) != 1 || dice[0].GetSourceKey() != source[0] || dice[0].GetSourceNamePt() != source[1] {
+		t.Errorf("%s: the dice are %v, want one of %q", who, dice, source)
+	}
 }

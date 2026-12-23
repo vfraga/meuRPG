@@ -628,7 +628,7 @@ O mesmo vale para as ações dele (RN-38 a RN-42): a ficha, as CDs, a CD de fuga
 **Combate num mapa com névoa** ([MR-036](historias.md#mr-036-névoa-de-guerra-pela-visão), RN-10).
 Cada jogador vê só os NPCs que o personagem dele vê agora (com "Visão do grupo", os que o grupo vê). Um NPC que ele não vê é como um escondido: fora da ordem, sem nome, estado nem quadrado, o turno dele é "Vez do mestre", e nomeá-lo é respondido como se não existisse. Os personagens de jogador e suas criaturas nunca somem. Atacar um inimigo que o personagem não vê não é possível no app: o jogador avisa o mestre.
 
-- O registro guarda quem podia ver cada linha quando ela aconteceu, então uma linha continua do jogador depois que o NPC some no escuro, e uma que ele não viu nunca aparece depois. A linha de uma magia que o próprio personagem do jogador conjurou é sempre dele.
+- O registro guarda quem podia ver cada linha quando ela aconteceu, então uma linha continua do jogador depois que o NPC some no escuro, e uma que ele não viu nunca aparece depois. A linha de uma magia que o próprio personagem do jogador conjurou é sempre dele. A linha de uma Queda Suave diz a cada jogador só as criaturas salvas que ele viu.
 - Os movimentos de um NPC escondido e o que o mestre faz com combatentes escondidos não dizem nada aos jogadores.
 - A cobertura que o jogador lê conta só o terreno que ele conhece e as criaturas que ele vê. O ataque de oportunidade exige que o reator veja quem se move com os próprios sentidos.
 - Quando o mestre dispara uma armadilha, todo jogador lê o nome dela no registro do combate, mesmo que o quadrado dela esteja no escuro. O que ela fez a um NPC que o jogador não viu não aparece na linha dele.

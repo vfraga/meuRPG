@@ -105,6 +105,15 @@ func TestTheNotesOfAContestRollFollowTheHidingRule(t *testing.T) {
 				Skill: playv1.ContestSkill_CONTEST_SKILL_ATHLETICS, Roll: appRoll(),
 			}
 		}},
+		{"a group check", contests, func(w *world) *person { return w.caio }, func(w *world) *playv1.Combatant { return w.combatant(w.toren) }, func(w *world, key string) (string, proto.Message) {
+			ctx, m := w.t.Context(), w.master
+			open := must(m.contests.GetGroupCheck(ctx, rq(&playv1.GetGroupCheckRequest{CampaignId: w.campaign}))).GetGroupCheck()
+			must(m.contests.CloseGroupCheck(ctx, rq(&playv1.CloseGroupCheckRequest{CampaignId: w.campaign, IdempotencyKey: newKey(), GroupCheckId: open.GetId()})))
+			asked := must(m.contests.RequestGroupCheck(ctx, rq(&playv1.RequestGroupCheckRequest{CampaignId: w.campaign, IdempotencyKey: newKey(), SkillKey: "skill:stealth", Dc: groupCheckDC}))).GetGroupCheck()
+			return playv1connect.ContestServiceRollGroupCheckProcedure, &playv1.RollGroupCheckRequest{
+				CampaignId: w.campaign, IdempotencyKey: key, GroupCheckId: asked.GetId(), Roll: appRoll(),
+			}
+		}},
 		{"a hide", nil, func(w *world) *person { return w.caio }, func(w *world) *playv1.Combatant { return w.combatant(w.toren) }, func(w *world, key string) (string, proto.Message) {
 			w.toTurnOf(w.toren.GetId())
 			return playv1connect.ContestServiceHideProcedure, &playv1.HideRequest{

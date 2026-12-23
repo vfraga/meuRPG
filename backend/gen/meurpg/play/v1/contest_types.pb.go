@@ -2938,10 +2938,8 @@ type GroupCheckMemberView struct {
 	// conditions as they are when the check is read. Unset while a d20 of the member's save for this check waits for an
 	// answer: that d20 decides.
 	AutoFail bool `protobuf:"varint,7,opt,name=auto_fail,json=autoFail,proto3" json:"auto_fail,omitempty"`
-	// Why, when `auto_fail`: the first the character has of
-	// "Paralisado", "Atordoado", "Inconsciente", "Petrificado" and "A 0 pontos de vida" (no "Inconsciente" for 0 hit points alone).
-	// A player reads the first they may know, or "Outra fonte" when only an effect the master hides gives it (RN-10). Empty
-	// otherwise.
+	// Why, when `auto_fail`, for the master alone as it is: by name, the first the character has of "Paralisado", "Atordoado",
+	// "Inconsciente", "Petrificado" and "A 0 pontos de vida" (no "Inconsciente" for 0 hit points alone). Empty otherwise.
 	AutoFailReasonPt string `protobuf:"bytes,8,opt,name=auto_fail_reason_pt,json=autoFailReasonPt,proto3" json:"auto_fail_reason_pt,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache

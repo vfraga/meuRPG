@@ -44,10 +44,10 @@ func TestSourceProtoHidesWhatTheViewerMayNotKnow(t *testing.T) {
 		t.Errorf("a player reads %q (%v), want the anonymous source", hidden.GetTextPt(), hidden.GetKind())
 	}
 	if shown := ShownSourcesHiding([]combat.Source{sun}, names, nil); len(shown) != 1 || shown[0].GetTextPt() != "Luz do sol (Fraqueza à Luz do Sol)" {
-		t.Errorf("ShownSources for the master = %v", shown)
+		t.Errorf("ShownSourcesHiding for the master = %v", shown)
 	}
 	if shown := ShownSourcesHiding([]combat.Source{sun}, names, HidesFromPlayers); shown[0].GetTextPt() != "Outra fonte: desvantagem" {
-		t.Errorf("ShownSources for a player = %v", shown)
+		t.Errorf("ShownSourcesHiding for a player = %v", shown)
 	}
 }
 

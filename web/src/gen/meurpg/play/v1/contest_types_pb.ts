@@ -1210,10 +1210,8 @@ export type GroupCheckMemberView = Message<"meurpg.play.v1.GroupCheckMemberView"
   autoFail: boolean;
 
   /**
-   * Why, when `auto_fail`: the first the character has of
-   * "Paralisado", "Atordoado", "Inconsciente", "Petrificado" and "A 0 pontos de vida" (no "Inconsciente" for 0 hit points alone).
-   * A player reads the first they may know, or "Outra fonte" when only an effect the master hides gives it (RN-10). Empty
-   * otherwise.
+   * Why, when `auto_fail`, for the master alone as it is: by name, the first the character has of "Paralisado", "Atordoado",
+   * "Inconsciente", "Petrificado" and "A 0 pontos de vida" (no "Inconsciente" for 0 hit points alone). Empty otherwise.
    *
    * @generated from field: string auto_fail_reason_pt = 8;
    */
