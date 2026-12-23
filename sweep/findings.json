@@ -517,19 +517,20 @@
   "id": "s3-A15-5",
   "area": "A15",
   "situation": 21,
-  "title": "A level taken by mistake can only be taken off in the editor, which leaves the level's ability increase on the sheet without a word.",
+  "title": "When the master changes a level in the editor, the level's ability increase does not follow, down or up, and nobody is told.",
   "kind": "by-hand",
   "often": "rare",
   "steps": [
    "A character went from 3 to 4 by mistake.",
-   "The master opens \"Editar ficha\" and sets the level back to 3."
+   "The master opens \"Editar ficha\", the only way back, and sets the level to 3.",
+   "The other way round: the master lifts a fighter from 3 to 4 in the editor and saves; then the player opens the sheet and the next level."
   ],
-  "got": "The editor warns of one cantrip and one spell too many. It does not say that the +2 to an ability came with level 4, and it stays.",
-  "should": "The level comes off as it went on, or the editor names everything the level brought.",
-  "source": "No sentence of the product decides it; rule 3 of the brief. The app knows what the level gave: the master reads it in \"O que mudou\".",
-  "evidence": "sweep/evidence/A15-4-put-right.jsonl",
+  "got": "The editor warns of one cantrip and one spell too many. It does not say that the +2 to an ability came with level 4, and it stays. Lifted in the editor, the character is level 4 without the increase; the editor, the sheet, the campaign page and the step to level 5 do not say so. The place for it is folded away on step 2: \"Bônus manuais ... Nenhum em uso\".",
+  "should": "The editor names what the level brings or takes away.",
+  "source": "RN-12: \"The master can also apply the new level in the sheet editor\"; no sentence says that the increase is left out. The app knows what the level gave: the master reads it in \"O que mudou\".",
+  "evidence": "sweep/evidence/A15-4-put-right.jsonl, sweep/evidence/A15-55-lift.jsonl, sweep/evidence/A15-56-step2.jsonl, sweep/evidence/a15-lift-step2.png",
   "by_hand": "3 taps for the level, then the cantrip, the spell and the ability by hand, from memory. A wrong spell alone: 5 taps.",
-  "sure": "yes, once"
+  "sure": "yes; down once, up with two characters"
  },
  {
   "id": "s3-A15-6",
@@ -595,14 +596,15 @@
   "often": "rare",
   "steps": [
    "The same player stands at the last step of the level on the phone (Força) and on the laptop (Destreza).",
-   "Confirm on the phone, then on the laptop."
+   "Confirm on the phone, then on the laptop.",
+   "The same when the master has lifted the level in the editor in the meantime."
   ],
-  "got": "The server refuses the second (409). The laptop reads \"Brena subiu para o nível 4. O mestre foi avisado.\" The sheet has Strength 18 and Dexterity 14: the laptop's choice is gone.",
+  "got": "The server refuses the second (409). The laptop reads \"Brena subiu para o nível 4. O mestre foi avisado.\" The sheet has Strength 18 and Dexterity 14: the laptop's choice is gone. After the master's edit the +2 of the player is gone altogether: Strength stays 16.",
   "should": "The laptop says that the level was already taken with other choices.",
   "source": "Rule 3 of the brief: nothing is lost unsaid. The sheet itself is right: one level only.",
-  "evidence": "sweep/evidence/A15-37-second.jsonl, sweep/evidence/A15-29-twotabs.jsonl, sweep/evidence/a15-second-tab-confirms.png",
+  "evidence": "sweep/evidence/A15-37-second.jsonl, sweep/evidence/A15-29-twotabs.jsonl, sweep/evidence/A15-51-editor.jsonl, sweep/evidence/a15-second-tab-confirms.png",
   "by_hand": "The player reads the sheet and asks the master to change it.",
-  "sure": "yes, three times"
+  "sure": "yes, four times"
  },
  {
   "id": "s3-A15-10",
@@ -675,8 +677,8 @@
   "got": "There is no control, and the server refuses the player's change because the sheet is locked. Casting Fireball is refused. The level-up itself lets the player prepare only as many as the level adds.",
   "should": "After a long rest the player chooses the prepared spells again.",
   "source": "SRD, \"Spellcasting\" of the wizard, the cleric and the druid: \"You can change your list of prepared spells when you finish a long rest.\" RN-01 locks the sheet for the player and names exceptions; prepared spells are not among them and no sentence says that they were left out on purpose.",
-  "evidence": "sweep/evidence/A15-44-morning.jsonl, sweep/evidence/A15-45-twomarks.jsonl",
-  "by_hand": "The player tells the master, who changes the list in \"Editar ficha\", step \"Magias\", for each caster, each morning (taps not counted).",
-  "sure": "yes for the wizard; the druid and the cleric follow from the same lock and were not tried"
+  "evidence": "sweep/evidence/A15-44-morning.jsonl, sweep/evidence/A15-45-twomarks.jsonl, sweep/evidence/A15-52-dawn.jsonl",
+  "by_hand": "The player tells the master, who changes the list in \"Editar ficha\", step \"Magias\", for each caster, each morning: 5 taps for one spell.",
+  "sure": "yes, for all three"
  }
 ]
