@@ -190,7 +190,12 @@ export class LevelUpSession {
   }
 
   private boon(): BoonSource | null {
-    return boonBesideSwap(this.draft.totals().featureChoices, this.draft.choices());
+    return boonBesideSwap(
+      this.draft.totals().featureChoices,
+      this.draft.choices(),
+      this.draft.swap.request().swapInvocation?.toKey,
+      this.options.lateChoices,
+    );
   }
 
   /** The features the level gives, by name, the ones with a choice too (the choice is its own step). */

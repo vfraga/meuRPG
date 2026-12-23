@@ -5,6 +5,7 @@ import {
   CharacterBlockedSchema,
   LevelUpRefusalReason,
   LevelUpRefusalSchema,
+  type ChoiceGroup,
   type LevelUpFeatureChoice,
   type LevelUpRefusal,
 } from '../../../gen/meurpg/characters/v1/characters_pb';
@@ -132,12 +133,47 @@ const REFUSAL_FALLBACK = 'As regras não aceitaram as escolhas. Confira cada pas
 /** Where the Pact Boon beside an invocation swap comes in from: the level asks for it, or the table's swap brings it. */
 export type BoonSource = 'level' | 'table';
 
-/** Where the choices sent take both an invocation swap and a new Pact Boon from, or `null` when they do not hold both. */
+const INVOCATIONS = 'feature:eldritch-invocations';
+
+/**
+ * Whether the choices sent hold a new invocation beside the one the swap takes (`taken`): one the level asks for, or one
+ * an earlier level left behind (`lateChoices`).
+ */
+function ownInvocationSent(
+  featureChoices: readonly LevelUpFeatureChoice[],
+  lateChoices: readonly ChoiceGroup[],
+  choices: LevelUpChoicesInit,
+  taken: string,
+): boolean {
+  const invocations = new Set([
+    ...featureChoices
+      .filter((f) => f.feature?.key === INVOCATIONS)
+      .flatMap((f) => f.options.map((o) => o.key)),
+    ...lateChoices
+      .flatMap((g) => g.choices)
+      .filter((c) => c.featureKey === INVOCATIONS)
+      .flatMap((c) => c.options.map((o) => o.storedKey)),
+  ]);
+  return [...(choices.featureChoiceKeys ?? []), ...(choices.lateChoiceKeys ?? [])].some(
+    (k) => k !== taken && invocations.has(k),
+  );
+}
+
+/**
+ * Where the choices sent take both an invocation swap and a new Pact Boon from, or `null` when they do not hold both.
+ * A refusal does not name the pick, so it is `null` too when the choices hold a new invocation besides the swap's
+ * (`taken`): the page cannot know which of them fails.
+ */
 export function boonBesideSwap(
   featureChoices: readonly LevelUpFeatureChoice[],
   choices: LevelUpChoicesInit,
+  taken = '',
+  lateChoices: readonly ChoiceGroup[] = [],
 ): BoonSource | null {
-  if (!choices.swapInvocationKey) {
+  if (
+    !choices.swapInvocationKey ||
+    ownInvocationSent(featureChoices, lateChoices, choices, taken)
+  ) {
     return null;
   }
   if (choices.swapPick?.group === 'pact_boon') {

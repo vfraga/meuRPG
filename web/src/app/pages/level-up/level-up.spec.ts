@@ -2071,6 +2071,49 @@ describe('LevelUpPage', () => {
       await click(f, button(f, 'Ir para Escolhas'));
       expect(el(f).querySelector('app-swap-picker')).not.toBeNull();
     });
+    it('keeps the general words when the level’s own new invocation is sent too', async () => {
+      const f = await setup(
+        fighterOptions({
+          featureChoices: [
+            ...options().featureChoices,
+            {
+              feature: { key: 'feature:eldritch-invocations', namePt: 'Invocações Místicas' },
+              choose: 1,
+              options: [{ key: 'o:new', namePt: 'Voz do Mestre das Correntes' }],
+            },
+          ],
+          invocationSwap: options().invocationSwap,
+        }),
+      );
+      await click(f, button(f, 'Próximo'));
+      await click(f, pickRow(f, 'Pacto da Lâmina').querySelector('input'));
+      await click(f, pickRow(f, 'Voz do Mestre das Correntes').querySelector('input'));
+      const group = Array.from(el(f).querySelectorAll('label.opt')).find((l) =>
+        l.textContent?.includes('Invocação mística'),
+      )!;
+      await click(f, group.querySelector('input'));
+      await click(f, el(f).querySelector('#pick-swap-from .row__input'));
+      await click(f, el(f).querySelector('#pick-swap-to .row__input'));
+      await click(f, button(f, 'Próximo'));
+      client.levelUp.mockRejectedValue(
+        new ConnectError('refused', Code.FailedPrecondition, undefined, [
+          {
+            desc: LevelUpRefusalSchema,
+            value: {
+              reason: LevelUpRefusalReason.FEATURE_CHOICE,
+              field: 'full.feature_choice_keys',
+              issueCode: 'prerequisite',
+            },
+          },
+        ]),
+      );
+      await click(f, button(f, /Confirmar o nível/));
+
+      expect(el(f).querySelector('.js-failure')?.textContent).toContain(
+        'Escolha todas as opções das novas características.',
+      );
+    });
+
     it('goes to "Habilidades" when the boon comes by the table’s swap: both choices are in its panel', async () => {
       const f = await setup(
         fighterOptions({

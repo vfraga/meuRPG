@@ -54,12 +54,15 @@ What a chosen subclass adds (the Lore College's three skills, the Circle of the 
   The pool is that list up to the new level's highest spell level, without the spells the sheet knows.
   A new known or spellbook spell, the level's own or a swap's, is of a level the class that levels casts.
 - An invocation is swapped by a Warlock, and the pool is judged on the sheet at the new level.
-  Where the level asks for the Pact Boon, an invocation that lacks only a boon is in the pool, and the level's check judges it with the boon sent.
+  Where the level asks for the Pact Boon, or the table's rule offers it for a swap, an invocation that lacks only a boon is in the pool, and the level's check judges it with the boon sent.
+  `WithoutPickSwaps` gives the pool of a table without that rule.
 - `LevelUpChoices.SwapKnownSpell` (`swap_known_spell_key`) is the spell given up; the one taken is one more entry of `known_spell_keys` than the level gives.
   `SwapInvocation` (`swap_invocation_key`) is the invocation given up; the one taken is in `feature_choice_keys`.
 - A swap the level does not allow is refused with `SWAP_NOT_ALLOWED`, on the field `choices.swap_known_spell_key` or `choices.swap_invocation_key`.
 - A spell or an invocation is taken once in a level: the same one cannot be both the level's new pick and the swap's.
-- A pick whose prerequisite is unmet is refused with `FEATURE_CHOICE` and `issue_code` "prerequisite".
+- A pick whose prerequisite is unmet is refused with `FEATURE_CHOICE`; `issue_code` is "prerequisite" only for a pick made at this level.
+  A pick of a pool of options is judged by its key, past the number its choice takes or not: one the sheet already held without its prerequisite is no problem of the level.
+- A pool of options already past its number passes when it goes no further past, and with an invocation given up one comes in for it, beside the ones the level asks.
 - `hideFromPlayer` takes what the table retired or switched off out of both pools and the blocked options.
 - `ListLevelUps` names both given-up keys in `names_pt`.
 

@@ -44,6 +44,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/hinttest"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/httpserver"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/reqlimit"
+	"github.com/PuraFome/meuRPG/backend/internal/platform/undotest"
 	"github.com/PuraFome/meuRPG/backend/internal/play"
 	"github.com/PuraFome/meuRPG/backend/internal/play/voice"
 	"github.com/PuraFome/meuRPG/backend/internal/progression"
@@ -286,7 +287,7 @@ func newStackOf(t *testing.T, d20Rerolls bool) *stack {
 	notesSvc.Mount(srv.Handle, sessions, camps, opt)
 	msvc.Mount(srv.Handle, sessions, camps, opt)
 	pkgSvc.Mount(srv.Handle, sessions, camps, opt)
-	s.server = httptest.NewServer(srv.Handler())
+	s.server = httptest.NewServer(undotest.Handler(t, pool, srv.Handler()))
 	t.Cleanup(s.server.Close)
 	t.Cleanup(live.Close) // end the streams first, so the server can close
 	s.play, s.maps = live, msvc

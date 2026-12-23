@@ -409,6 +409,43 @@ How `backend/internal/platform/dbtest` shapes the tests:
   - `MEURPG_TEST_POOL_MAX_CONNS=8` applies to the whole process and lists all the violations at once.
 - **Migrations are tested from scratch** by `backend/migrations`. `TestMigrationsAreSafeToRerun` requires every migration to run twice without error, and `TestEveryEventKindOfTheCodeIsInTheTable` requires every session event kind of the code to have a row in `session_event_kinds`. The rules for writing a migration are in [Data](data/README.md).
 
+### The undo comparison
+
+The package `backend/internal/platform/undotest` takes a picture of a fight: the rows of the tables in `undotest.Read` and what the master and the players read.
+The undo tests of `internal/play` compare the picture before an action with the one after its undo.
+A time reads only as set or null in a picture, so no expected difference holds an exact time.
+So does `reaction_windows.seq`, which the database numbers.
+
+`TestEveryWrittenTableIsOnOneList` (no database) reads the `.sql` files of `play`, `characters` and `maps`, and fails for a table they write that is on no list.
+A write in a statement of the Go code is not seen.
+Add the table to `Read`, or to `LeftOut` with the reason a picture does not need it.
+
+To compare around the undos of the tests, name a file for the records; every undo a test of `play` or `leaktest` makes through the server of its harness gets a line, so choose with `-run` which tests run.
+The random player, below, writes its own file.
+The example runs the tests named after the undo; other tests undo as part of what they check.
+The run needs `MEURPG_TEST_DATABASE_URL`, and `-count=1`, since a cached run writes nothing.
+
+```bash
+cd backend && MEURPG_UNDO_WATCH=/path/undo.jsonl go test -count=1 -timeout 60m ./internal/play -run 'Undo|TakeBack'
+```
+
+The file gets one JSON line for each call of `UndoLastAction`: the test, the action, the result (`compared`, `refused`, `replayed`, `no picture`, `broken picture` or `overlap`) and, when compared, the differences.
+`diff` is what differs from before the action, and `between` is what something else wrote between the action and its undo.
+`also` has the kinds of the other events the undo took back, `left` the kinds of the events that the action's call wrote and no undo took back, and `times` compares the exact times, which `diff` reads only as set or null.
+The watch never fails a test.
+It takes a picture before and after every writing call once a combat exists, so the run is slow, and CI does not switch it on.
+Its reads go through the service, so a test that counts reads or injects query faults can fail while it is on.
+Calls to a separate server that a test starts, such as one of its own for the maps, are not watched.
+
+The random player plays fights with random choices, undoes what it does and writes what the watch saw to a file; the same seed plays the same fight.
+`MEURPG_UNDO_PLAYER_SEEDS` is a seed or a range (`1` when unset), `MEURPG_UNDO_PLAYER_STEPS` the steps of a fight (60), and `MEURPG_UNDO_PLAYER_FIGHT` the name of one fight (all of them).
+Use at most five seeds in a run of all the fights: the watch keeps every picture in memory.
+The run needs `MEURPG_TEST_DATABASE_URL` too.
+
+```bash
+cd backend && MEURPG_UNDO_PLAYER=/path/player.jsonl MEURPG_UNDO_PLAYER_SEEDS=1-5 go test -count=1 -timeout 60m -run TestUndoRandomPlayer ./internal/play
+```
+
 ### Dice in tests
 
 The services roll with deterministic dice in tests: `backend/internal/platform/dice/dicetest`, or `play`'s `scriptedRoller`.

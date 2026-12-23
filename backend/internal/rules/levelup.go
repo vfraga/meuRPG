@@ -1615,7 +1615,7 @@ func checkLevelUpChoices(before, after Build, classKey string, swaps levelSwaps,
 			return refuse("full.feature_choice_text", LevelUpReasonLocked, "a text already written does not change")
 		}
 	}
-	if lerr := checkChoiceProblems(c.choiceSet(before), c.choiceSet(after), openedByPick(before, after)); lerr != nil {
+	if lerr := checkChoiceProblems(c.choiceSet(before), c.choiceSet(after), before.FeatureChoices, openedByPick(before, after)); lerr != nil {
 		return lerr
 	}
 	return checkInvocationSwapped(before, after, swaps, c)
@@ -1709,12 +1709,17 @@ func checkRemovedChoices(before, after Build, classKey string, swaps levelSwaps,
 // checkChoiceProblems refuses the first problem of the sheet after's choices that
 // the sheet before did not have: a choice left open (a late one, which an earlier
 // level left open, or a new one), an unmet prerequisite or an option not offered.
+// A pick of a pool of options is judged by its key (unmetPoolPicks): the sheet after
+// may hold one without its prerequisite only where the sheet before already did.
 // A choice that a plain option picked at this level opens (opened) may stay open:
 // the next level asks it as a late choice.
-func checkChoiceProblems(setBefore, setAfter ChoiceSet, opened map[string]bool) *LevelUpError {
-	had := map[string]bool{}
+func checkChoiceProblems(setBefore, setAfter ChoiceSet, stored []string, opened map[string]bool) *LevelUpError {
+	had, lacked := map[string]bool{}, map[string]bool{}
 	for _, p := range setBefore.ChoiceProblems(false) {
 		had[p.Code+"|"+p.ChoiceKey+"|"+p.OptionKey] = true
+	}
+	for _, p := range setBefore.unmetPoolPicks() {
+		lacked[p.OptionKey] = true
 	}
 	late := map[string]bool{}
 	for _, p := range setBefore.Pending() {
@@ -1722,8 +1727,8 @@ func checkChoiceProblems(setBefore, setAfter ChoiceSet, opened map[string]bool) 
 	}
 	opens := openedChoices(setBefore, setAfter, opened)
 	past, pastAfter := overflowSizes(setBefore), overflowSizes(setAfter)
-	for _, p := range setAfter.ChoiceProblems(true) {
-		if p.Code == ChoiceProblemMissing && opens[p.ChoiceKey] {
+	for _, p := range slices.Concat(setAfter.unmetPoolPicks(), setAfter.ChoiceProblemsSince(stored, true)) {
+		if p.Code == ChoiceProblemMissing && opens[p.ChoiceKey] || p.Code == ChoiceProblemPrerequisite && lacked[p.OptionKey] {
 			continue
 		}
 		if p, excused := pastNotNew(p, past, pastAfter, setBefore, setAfter); !excused {
@@ -1733,6 +1738,25 @@ func checkChoiceProblems(setBefore, setAfter ChoiceSet, opened map[string]bool) 
 		}
 	}
 	return nil
+}
+
+// unmetPoolPicks are the picks of the pools of options that the sheet cannot take, among the ones their choice takes and
+// past them: Choice.Unmet lists only the former, and which side a pick falls on follows from the order of the sheet.
+func (s ChoiceSet) unmetPoolPicks() []ChoiceProblem {
+	var out []ChoiceProblem
+	for _, g := range s.Groups {
+		for _, ch := range g.Choices {
+			if !ch.plain {
+				continue
+			}
+			for _, k := range slices.Concat(ch.Picked, ch.Overflow) {
+				if s.blocks(ch.Key, k) {
+					out = append(out, ch.unmet(k))
+				}
+			}
+		}
+	}
+	return out
 }
 
 // pastNotNew says the problem p of an overflow is no problem of the level: the pool holds no more past its number than

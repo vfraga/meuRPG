@@ -329,7 +329,8 @@ func (cb *choiceBuilder) languageChoice(g *groupBuild, owner string) {
 	spoken, enemies := cb.spokenLanguages(), cb.enemyLanguages()
 	for _, k := range keys {
 		o := ChoiceOption{Key: k, Stored: ScopedChoice(key, k), NamePT: c.namePT(k)}
-		// A pick the sheet already holds stays: the enemy's language only closes the ones still open.
+		// A pick on the sheet is not blocked by the enemy's language, which only closes the ones still open: whether the
+		// pick is new takes the stored sheet (ChoiceProblemsSince).
 		if spoken[k] || enemies[k] && !slices.Contains(cb.scoped[key], k) {
 			blockOption(&o, "Você já fala este idioma.")
 		}
@@ -337,6 +338,11 @@ func (cb *choiceBuilder) languageChoice(g *groupBuild, owner string) {
 	}
 	cb.takeScoped(ch)
 	unmeetBlockedPicks(ch)
+	for _, k := range cb.scoped[key] {
+		if enemies[k] && !spoken[k] {
+			ch.enemy = append(ch.enemy, k)
+		}
+	}
 	cb.answerWithTyped(ch, len(cb.b.Languages), &cb.typedLanguages)
 }
 

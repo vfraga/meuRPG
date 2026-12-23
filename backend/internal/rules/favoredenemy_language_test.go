@@ -1,7 +1,9 @@
 package rules
 
 import (
+	"errors"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -174,4 +176,51 @@ func TestNoLanguageOfTheEnemyAndAnEnemyNotReachedBlockNothing(t *testing.T) {
 			t.Errorf("Giant is blocked with %v", picks)
 		}
 	}
+}
+
+// A pick is one the stored sheet held only when it did: the enemy's language picked now in a free choice is refused,
+// as Common, which the race gives, is.
+func TestANewFreePickOfTheEnemysLanguageIsRefusedAtTheLevelUpAsCommonIs(t *testing.T) {
+	t.Parallel()
+	c := loadForTest(t)
+	before := rangerOf("race:human", "", 1, enemyLanguages("language:giant")...)
+	for _, owner := range []string{"race:human", "background:acolyte"} {
+		for _, language := range []string{"language:common", "language:giant"} {
+			t.Run(owner+" "+language, func(t *testing.T) {
+				t.Parallel()
+				ch := rangerLevel(t, c, before, ScopedChoice(LanguagePickKey(owner), language))
+				err := CheckLevelUpOf(before, mustApply(t, c, before, ch), ch, c)
+				wantRefusal(t, err, LevelUpReasonFeatureChoice, "full.feature_choice_keys")
+				var refusal *LevelUpError
+				if errors.As(err, &refusal) && refusal.Code != ChoiceProblemPrerequisite {
+					t.Errorf("code = %q, want %q", refusal.Code, ChoiceProblemPrerequisite)
+				}
+			})
+		}
+	}
+}
+
+func TestAFreePickOfTheEnemysLanguageTheSheetHeldPasses(t *testing.T) {
+	t.Parallel()
+	c := loadForTest(t)
+	human := ScopedChoice(LanguagePickKey("race:human"), "language:giant")
+	held := rangerOf("race:human", "", 1, append(enemyLanguages("language:giant"), human)...)
+	ch := rangerLevel(t, c, held)
+	if err := CheckLevelUpOf(held, mustApply(t, c, held, ch), ch, c); err != nil {
+		t.Errorf("the pick already held: %v", err)
+	}
+	// The race's pick held and the enemy's Giant chosen later.
+	open := rangerOf("race:human", "", 1, human)
+	ch = rangerLevel(t, c, open, enemyLanguages("language:giant")...)
+	if err := CheckLevelUpOf(open, mustApply(t, c, open, ch), ch, c); err != nil {
+		t.Errorf("the enemy's language chosen after the race's: %v", err)
+	}
+}
+
+// rangerLevel is the ranger's next level with these late picks as its only language picks.
+func rangerLevel(t *testing.T, c *Content, b Build, picks ...string) LevelUpChoices {
+	t.Helper()
+	ch := satisfy(t, c, b, "class:ranger", "")
+	ch.LateChoices = append(slices.DeleteFunc(ch.LateChoices, func(k string) bool { return strings.Contains(k, languagePickSuffix) }), picks...)
+	return ch
 }

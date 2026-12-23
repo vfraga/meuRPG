@@ -4,6 +4,7 @@ import { Code, ConnectError } from '@connectrpc/connect';
 import {
   CharacterBlockedReason,
   CharacterBlockedSchema,
+  ChoiceGroupSchema,
   LevelUpRefusalReason,
   LevelUpFeatureChoiceSchema,
   LevelUpRefusalSchema,
@@ -255,6 +256,31 @@ describe('an invocation swap beside a Pact Boon that does not allow it (#1241)',
       }),
     ).toMatchObject({ message: plain });
     expect(failure('prerequisite', { swapPick })).toMatchObject({ message: plain });
+  });
+
+  it('keeps the general words when a new invocation goes beside the swap’s', () => {
+    const invocations = create(LevelUpFeatureChoiceSchema, {
+      feature: { key: 'feature:eldritch-invocations' },
+      options: [{ key: 'o:taken' }, { key: 'o:new' }],
+    });
+    const late = [
+      create(ChoiceGroupSchema, {
+        choices: [
+          { featureKey: 'feature:eldritch-invocations', options: [{ storedKey: 'o:late' }] },
+        ],
+      }),
+    ];
+    const sent = (keys: string[], lateKeys: string[] = []) => ({
+      ...swapAndBoon,
+      featureChoiceKeys: ['feature:pact-of-the-blade', ...keys],
+      lateChoiceKeys: lateKeys,
+    });
+    const source = (choices: ReturnType<typeof sent>) =>
+      boonBesideSwap([...boons, invocations], choices, 'o:taken', late);
+
+    expect(source(sent(['o:taken']))).toBe('level');
+    expect(source(sent(['o:taken', 'o:new']))).toBeNull();
+    expect(source(sent(['o:taken'], ['o:late']))).toBeNull();
   });
 
   it('keeps the general words without the code', () => {
