@@ -30,11 +30,11 @@ func (rt *rollsTable) putChillAndBolt(t *testing.T, seen bool) {
 	}
 }
 
-// readsOf is everything p reads of the combat: the combatants, the list of the effects and the log.
+// readsOf is everything p reads of the combat: the combatants with their effects, and the log. The list of the effects is the
+// master's alone.
 func (rt *rollsTable) readsOf(t *testing.T, p *person) string {
 	t.Helper()
-	list := must(p.lasting.ListLastingEffects(t.Context(), rq(&playv1.ListLastingEffectsRequest{CampaignId: rt.campaign, EncounterId: rt.encounter.GetId()})))
-	return rt.asText(t, rt.encounterOf(p)) + rt.asText(t, list) + rt.asText(t, rt.logOf(p))
+	return rt.asText(t, rt.encounterOf(p)) + rt.asText(t, rt.logOf(p))
 }
 
 func (rt *rollsTable) wantChillAndBolt(t *testing.T, seen bool) {

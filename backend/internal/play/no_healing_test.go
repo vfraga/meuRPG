@@ -49,8 +49,8 @@ func chillParty(t *testing.T) *armed {
 }
 
 // chillFight starts a theatre fight of the fixture's three heroes against a goblin and an NPC wizard who knows
-// Chill Touch and plays first.
-func (a *armed) chillFight(t *testing.T) *playv1.Encounter {
+// Chill Touch and plays first. The characters named in out leave it before it begins.
+func (a *armed) chillFight(t *testing.T, out ...string) *playv1.Encounter {
 	t.Helper()
 	sheet := &charactersv1.CharacterSheet{Content: &charactersv1.CharacterSheet_Full{Full: &charactersv1.FullSheet{
 		BaseScores: &rulesv1.AbilityScores{Strength: 10, Dexterity: 14, Constitution: 12, Intelligence: 16, Wisdom: 10, Charisma: 10}, RaceKey: "race:human",
@@ -62,13 +62,22 @@ func (a *armed) chillFight(t *testing.T) *playv1.Encounter {
 	if err != nil {
 		t.Fatalf("CreateCharacter(%s) error = %v", necromante, err)
 	}
-	return a.start(t, plan{
+	e := a.start(t, plan{
 		npcs:     []*playv1.Participant{{CharacterId: res.Msg.GetCharacter().GetId()}, {CharacterId: a.goblin.GetId()}},
 		npcRolls: []int{20, 1},
 		players:  map[string]int32{a.toren.GetName(): 15, a.pens.GetName(): 12, a.bri.GetName(): 10},
 		reveal:   []string{necromante, "Goblin"},
 		theatre:  true,
+		setup:    true,
 	})
+	for _, label := range out {
+		if _, err := a.master.combat.RemoveCombatant(t.Context(), connect.NewRequest(&playv1.RemoveCombatantRequest{
+			CampaignId: a.campaignID, EncounterId: e.GetId(), CombatantId: a.id(t, label), IdempotencyKey: newKey(),
+		})); err != nil {
+			t.Fatalf("RemoveCombatant(%s) error = %v", label, err)
+		}
+	}
+	return a.begin(t, e)
 }
 
 // chill hits the target with Chill Touch on the NPC's turn, drops the damage and wants the effect on the target.
@@ -388,13 +397,8 @@ func TestATableHookHealsAChilledCreatureNothing(t *testing.T) {
 func TestACastFromOutsideTheCombatHealsAChilledCreatureNothing(t *testing.T) {
 	t.Parallel()
 	a := chillParty(t)
-	e := a.chillFight(t)
+	e := a.chillFight(t, "Brisa")
 	a.chill(t, e, "Toren")
-	if _, err := a.master.combat.RemoveCombatant(t.Context(), connect.NewRequest(&playv1.RemoveCombatantRequest{
-		CampaignId: a.campaignID, EncounterId: e.GetId(), CombatantId: a.id(t, "Brisa"), IdempotencyKey: newKey(),
-	})); err != nil {
-		t.Fatalf("RemoveCombatant(Brisa) error = %v", err)
-	}
 	a.hurt(t, a.toren, 5)
 	a.h.roller.queue(4)
 	a.mustCastOut(t, a.bia, a.bri, cureWounds, slotOfLevel(1), false, []*charactersv1.Character{a.toren})
