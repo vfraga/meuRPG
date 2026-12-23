@@ -60,15 +60,15 @@ func TestATrapsDamageWakesAndItsUndoPutsTheSleepBack(t *testing.T) {
 	r.wantSleeping(t, e, "after the undo", "Goblin 1")
 }
 
-// Acid Arrow's later damage lands at the end of the target's turn; a turn's end has no undo.
+// Acid Arrow's later damage, put by the master, lands as the goblin's turn starts: after Brisa's, the one before it.
 func TestAnEffectsDamageWakes(t *testing.T) {
 	t.Parallel()
 	a := newCasters(t)
 	e := a.castersFight(t, 1)
 	a.mustAddEffect(t, e, sleepSpell, []string{"Goblin"}, nil)
 	a.mustAddEffect(t, e, "spell:acid-arrow", []string{"Goblin"}, nil)
-	a.passTo(t, e, "Goblin")
-	a.wantSleeping(t, e, "before its turn ends", "Goblin")
+	a.passTo(t, e, "Brisa")
+	a.wantSleeping(t, e, "before the acid", "Goblin")
 	a.h.roller.queue(1, 1)
 	a.mustEndTurn(t, a.master, e)
 	a.wantAwake(t, e, "after the acid", "Goblin")

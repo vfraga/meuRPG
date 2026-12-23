@@ -379,8 +379,17 @@ func TestAPlayerReadsASkippedCreatureAsOneThePoolDidNotReach(t *testing.T) {
 			a, e := skipTable(t, c)
 			res := a.sleepOn(t, a.ana, e, 2, "Goblin", c.target, "Ogro")
 			a.sameAnswer(t, e, res, c.target, "Ogro")
-			for _, u := range []*user{a.ana, a.caio, a.bia} {
+			for _, u := range []*user{a.ana, a.bia} {
 				a.sameLine(t, u, e, c.target, "Ogro")
+			}
+			if c.target != "Toren" {
+				a.sameLine(t, a.caio, e, c.target, "Ogro")
+				return
+			}
+			for _, tg := range spellEntry(t, a.log(t, a.caio, e)).GetSpell().GetTargets() { // Toren's own player reads the trait
+				if want := map[string]string{"Toren": c.why}[tg.GetTargetLabel()]; tg.GetNoEffectReason() != want {
+					t.Errorf("Toren's player reads %q for %s, want %q", tg.GetNoEffectReason(), tg.GetTargetLabel(), want)
+				}
 			}
 		})
 	}

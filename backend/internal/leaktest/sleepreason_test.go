@@ -76,6 +76,7 @@ func TestWhySleepPassedOverAnElfIsTheMastersAndTheElfsPlayers(t *testing.T) {
 	res := must(ana.combat.CastSpell(t.Context(), rq(&playv1.CastSpellRequest{
 		CampaignId: w.campaign, EncounterId: rt.encounter.GetId(), CasterId: rt.ids[labelPens], SpellKey: "spell:sleep", Slot: &playv1.SpellSlot{Level: 1},
 		Targets: []*playv1.SpellTarget{{CombatantId: rt.ids[labelToren]}, {CombatantId: rt.ids["Bandido"]}}, IdempotencyKey: newKey(),
+		Area: &playv1.CastSpellRequest_Origin{Origin: &playv1.SpellOrigin{Col: 9, Row: 5}},
 		Roll: &playv1.CastSpellRequest_PoolSum{PoolSum: 5},
 	})))
 	for _, got := range res.GetCast().GetTargets() {
