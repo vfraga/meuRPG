@@ -318,7 +318,7 @@ func applyLastingChoices(spec *effectSpec, cs []playdb.Combatant, msg *playv1.Ad
 	if v := msg.PlayerVisible; v != nil {
 		spec.visible = v
 	}
-	spec.audience = chosenAudience(msg.GetAudience(), spec.audience)
+	spec.audience = effecttext.ChosenAudience(msg.GetAudience(), spec.audience)
 	spec.label = msg.GetPlayerLabel()
 	return nil
 }

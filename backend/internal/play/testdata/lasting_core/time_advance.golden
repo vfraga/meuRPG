@@ -26,8 +26,8 @@ the combat ended, a day -> ended 2
 after a day:
 
 events:
-game_time_advanced {"ended":2,"seconds":60}
-game_time_advanced {"ended":0,"seconds":6}
-game_time_advanced {"ended":2,"seconds":86400}
+game_time_advanced {"ended":2,"seconds":60,"told":{"casts":true,"everyone":true}}
+game_time_advanced {"ended":0,"seconds":6,"told":{"casts":true,"everyone":true}}
+game_time_advanced {"ended":2,"seconds":86400,"told":{"casts":true,"everyone":true}}
 
 no session open -> failed_precondition: the campaign has no open game session

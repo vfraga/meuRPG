@@ -15,6 +15,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/uid"
+	"github.com/PuraFome/meuRPG/backend/internal/play/effectmods"
 	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -55,9 +56,6 @@ func (s *Service) ListCharacterEffects(
 		if !master && !playerReadsCharacterEffect(r, owned[r.CharacterID]) {
 			continue
 		}
-		if !master && !owned[r.CharacterID] && slices.Contains(ownerOnlyConditions, r.SourceKey) {
-			continue // the condition itself is the source: its name is the leak
-		}
 		out.Effects = append(out.Effects, characterEffectProto(r, name, names, content, master, owned[r.CharacterID]))
 	}
 	return connect.NewResponse(out), nil
@@ -92,9 +90,9 @@ func (s *Service) effectCharacters(ctx context.Context, m authz.Membership, rows
 }
 
 // playerReadsCharacterEffect says a player reads what the master leaves visible, on their own
-// characters, and the effects for everyone on the others (RN-10).
+// characters, and the effects for everyone on the others, but not one whose source is a condition only its owner reads (RN-10).
 func playerReadsCharacterEffect(r playdb.CharacterEffect, own bool) bool {
-	return r.PlayerVisible && (own || r.Audience == "all")
+	return r.PlayerVisible && (own || (r.Audience == "all" && !slices.Contains(ownerOnlyConditions, r.SourceKey)))
 }
 
 // characterEffectProto is the effect on a character as the caller reads it.
@@ -129,7 +127,7 @@ func characterEffectProto(r playdb.CharacterEffect, name string, names func(stri
 	}
 	e.TagsPt = effectTagsPT(r, content)
 	if master {
-		e.PlayerVisible, e.Audience = r.PlayerVisible, audienceProto(r.Audience)
+		e.PlayerVisible, e.Audience = r.PlayerVisible, effecttext.AudienceProto(r.Audience)
 	}
 	return e
 }
@@ -172,8 +170,8 @@ func (s *Service) endCharacterEffectTx(ctx context.Context, tx pgx.Tx, h *hints,
 		var ev gameTimeEvent
 		_ = json.Unmarshal(done.Payload, &ev)
 		out.ended = ev.Ended
-		s.tellEffectsAgain(h, m.CampaignID)
-		return nil
+		h.replay()
+		return s.tellEffects(ctx, tx, h, m.CampaignID, ev.Told, nil)
 	}
 	row, err := q.GetCharacterEffect(ctx, playdb.GetCharacterEffectParams{ID: id, CampaignID: m.CampaignID})
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -194,11 +192,14 @@ func (s *Service) endCharacterEffectTx(ctx context.Context, tx pgx.Tx, h *hints,
 	if err != nil {
 		return err
 	}
-	if err := s.appendKeyedEvent(ctx, q, keyedEvent{sessionID: session.ID, kind: eventLastingEnded, userID: m.UserID, key: key, hash: hash}, gameTimeEvent{Ended: out.ended}); err != nil {
+	told, err := s.toldBy(ctx, c)
+	if err != nil {
 		return err
 	}
-	tellEffects(h, m.CampaignID, c.told)
-	return nil
+	if err := s.appendKeyedEvent(ctx, q, keyedEvent{sessionID: session.ID, kind: eventLastingEnded, userID: m.UserID, key: key, hash: hash}, gameTimeEvent{Ended: out.ended, Told: told}); err != nil {
+		return err
+	}
+	return s.tellEffects(ctx, tx, h, m.CampaignID, told, c.told)
 }
 
 // endCharacterCasting ends every effect of a casting on the characters, and the cast that held
@@ -208,6 +209,7 @@ func (s *Service) endCharacterCasting(ctx context.Context, c *combatTx, row play
 	if err != nil {
 		return 0, fmt.Errorf("end the casting: %w", err)
 	}
+	c.news().effectsTold(characterEffects(gone)...)
 	ended := int32(len(gone)) //nolint:gosec // a handful of effects
 	if err := s.afterCharacterEffectsGone(ctx, c, characterEffects(gone), endedMasterEnded); err != nil {
 		return 0, err
@@ -232,6 +234,7 @@ func (s *Service) endOneCharacterEffect(ctx context.Context, c *combatTx, row pl
 	if err := c.q.DeleteCharacterEffect(ctx, row.ID); err != nil {
 		return 0, fmt.Errorf("end the effect: %w", err)
 	}
+	c.news().effectsTold(row)
 	if err := s.afterCharacterEffectsGone(ctx, c, []playdb.CharacterEffect{row}, endedMasterEnded); err != nil {
 		return 0, err
 	}
@@ -241,16 +244,15 @@ func (s *Service) endOneCharacterEffect(ctx context.Context, c *combatTx, row pl
 	return 1, nil
 }
 
-// effectTagsPT are the tags the owner and the master read on an effect: the catalog's, then the
-// modifiers' and the notes.
+// effectTagsPT are the tags the owner and the master read: the catalog's, then the modifiers' and the notes.
 func effectTagsPT(r playdb.CharacterEffect, content *rules.Content) []string {
 	var tags []string
 	mods := modifiersOf(r.Modifiers)
 	if d, ok := content.CombatEffect(r.SourceKey); ok {
 		tags = d.TagsPT
 	} else if d, ok := content.CombatSpellEffect(r.SourceKey); ok {
-		tags = tagsOfRow(d, mods)
+		tags = effectmods.RowTags(d, mods)
 	}
-	tags = append(append([]string{}, tags...), modifierTagsPT(r.SourceKey, mods)...)
-	return append(append(tags, content.PotionChipsPT(r.SourceKey)...), narratedNotesPT(r.SourceKey, mods)...)
+	tags = append(append([]string{}, tags...), effecttext.ModifierTagsPT(r.SourceKey, mods)...)
+	return append(append(tags, content.PotionChipsPT(r.SourceKey)...), effecttext.NarratedNotesPT(r.SourceKey, mods)...)
 }

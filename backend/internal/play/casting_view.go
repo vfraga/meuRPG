@@ -13,6 +13,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/uid"
+	"github.com/PuraFome/meuRPG/backend/internal/play/castrow"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
@@ -36,7 +37,7 @@ type castLens struct {
 	hidden map[string]bool
 	// rules are the rules the master went past in each cast, by cast id.
 	rules map[string][]playv1.MasterRule
-	// outside says the reader is out of a scene open to only some players: they read no cast by or on an NPC, but their own.
+	// outside says the reader is out of a scene open to only some players now: it rules the casts that keep no audience (outsideOf).
 	outside bool
 }
 
@@ -125,14 +126,19 @@ func (l castLens) idOf(characterID string) string {
 	return l.stage.byChar[characterID]
 }
 
+// outsideOf says the reader is out of the cast's audience (castrow.Outside).
+func (l castLens) outsideOf(r playdb.SpellCast) bool {
+	return castrow.Outside(r.Audience, l.userID, l.outside)
+}
+
 // readsRulesOf says the viewer reads the rules a cast of the character went past: the master, and the player of the
 // caster, who broke them.
 func (l castLens) readsRulesOf(casterID string) bool { return l.master || l.mine(casterID) }
 
 // sees says the viewer may read the cast at all: a player never reads a secret cast, nor one by an
-// NPC the master hid on the stage, nor, out of the open scene, one with an NPC in it that is not their character's.
+// NPC the master hid on the stage, nor, out of its audience, one with an NPC in it that is not their character's.
 func (l castLens) sees(r playdb.SpellCast) bool {
-	return l.master || (!r.Secret && !l.hidden[r.CasterID] && (!l.outside || l.mine(r.CasterID) || !l.hasNPC(r)))
+	return l.master || (!r.Secret && !l.hidden[r.CasterID] && (!l.outsideOf(r) || l.mine(r.CasterID) || !l.hasNPC(r)))
 }
 
 // hasNPC says an NPC cast it or is a target of it.
@@ -140,9 +146,10 @@ func (l castLens) hasNPC(r playdb.SpellCast) bool {
 	return !l.chars[r.CasterID].Player || slices.ContainsFunc(castTargetsOf(r), func(t castTarget) bool { return !l.chars[t.ID].Player })
 }
 
-// leftOut says a target is not named to a player: an NPC the master has hidden since, or any NPC to a reader out of the scene.
-func (l castLens) leftOut(characterID string) bool {
-	return l.hidden[characterID] || (l.outside && !l.chars[characterID].Player)
+// leftOut says a target is not named to a player: an NPC the master has hidden since, or any NPC to a reader out of the
+// cast's audience.
+func (l castLens) leftOut(r playdb.SpellCast, characterID string) bool {
+	return l.hidden[characterID] || (l.outsideOf(r) && !l.chars[characterID].Player)
 }
 
 // mine says the viewer's player plays the character.
@@ -151,41 +158,12 @@ func (l castLens) mine(characterID string) bool {
 	return ok && ch.Player && ch.PlayerUserID != "" && ch.PlayerUserID == l.userID
 }
 
-var castStatusToProto = map[string]playv1.OutsideCastStatus{
-	castCasting: playv1.OutsideCastStatus_OUTSIDE_CAST_STATUS_CASTING,
-	castActive:  playv1.OutsideCastStatus_OUTSIDE_CAST_STATUS_ACTIVE,
-	castEnded:   playv1.OutsideCastStatus_OUTSIDE_CAST_STATUS_ENDED,
-	castFailed:  playv1.OutsideCastStatus_OUTSIDE_CAST_STATUS_FAILED,
-}
-
-var castEndToProto = map[string]playv1.OutsideCastEnd{
-	endInstant:       playv1.OutsideCastEnd_OUTSIDE_CAST_END_INSTANT,
-	endDismissed:     playv1.OutsideCastEnd_OUTSIDE_CAST_END_DISMISSED,
-	endConcentration: playv1.OutsideCastEnd_OUTSIDE_CAST_END_CONCENTRATION,
-	endRest:          playv1.OutsideCastEnd_OUTSIDE_CAST_END_REST,
-	endInterrupted:   playv1.OutsideCastEnd_OUTSIDE_CAST_END_INTERRUPTED,
-	endCasterGone:    playv1.OutsideCastEnd_OUTSIDE_CAST_END_CASTER_GONE,
-}
-
-var castEffectToProto = map[string]playv1.CastEffect{
-	castNarrated: playv1.CastEffect_CAST_EFFECT_NARRATED,
-	castHeal:     playv1.CastEffect_CAST_EFFECT_HEAL,
-	castTempHP:   playv1.CastEffect_CAST_EFFECT_TEMPORARY_HIT_POINTS,
-	castMaxHP:    playv1.CastEffect_CAST_EFFECT_MAX_HIT_POINTS,
-	castArmor:    playv1.CastEffect_CAST_EFFECT_ARMOR_CLASS,
-}
-
-var restToProto = map[string]playv1.RestThatEnds{
-	"short": playv1.RestThatEnds_REST_THAT_ENDS_SHORT,
-	"long":  playv1.RestThatEnds_REST_THAT_ENDS_LONG,
-}
-
 // view is the cast as the viewer reads it.
 func (l castLens) view(r playdb.SpellCast) *playv1.OutsideCast {
 	caster := l.chars[r.CasterID]
 	out := &playv1.OutsideCast{
 		Id: r.ID, SpellKey: r.SpellKey, SpellNamePt: l.name(r.SpellKey), CasterId: l.idOf(r.CasterID), CasterName: caster.Name,
-		CasterIsNpc: !caster.Player, Status: castStatusToProto[r.Status], Ritual: r.Ritual, SlotLevel: r.SlotLevel, SlotPact: r.SlotPact,
+		CasterIsNpc: !caster.Player, Status: castrow.StatusProto[r.Status], Ritual: r.Ritual, SlotLevel: r.SlotLevel, SlotPact: r.SlotPact,
 		CastingMinutes: r.CastingMinutes, Concentrating: r.Concentrating, Lasts: r.Lasts,
 		StartedAt: timestamppb.New(r.StartedAt), DiceCount: r.DiceCount, DiceSides: r.DiceSides, Faces: r.RollFaces,
 		RollTotal: r.RollTotal, Physical: r.Physical,
@@ -194,7 +172,7 @@ func (l castLens) view(r playdb.SpellCast) *playv1.OutsideCast {
 		out.DurationSeconds = *r.DurationSeconds
 	}
 	if r.RestEnds != nil {
-		out.RestEnds = restToProto[*r.RestEnds]
+		out.RestEnds = castrow.RestProto[*r.RestEnds]
 	}
 	if r.CastAt != nil {
 		out.CastAt = timestamppb.New(*r.CastAt)
@@ -203,7 +181,7 @@ func (l castLens) view(r playdb.SpellCast) *playv1.OutsideCast {
 		out.EndedAt = timestamppb.New(*r.EndedAt)
 	}
 	if r.EndReason != nil {
-		out.EndReason = castEndToProto[*r.EndReason]
+		out.EndReason = castrow.EndProto[*r.EndReason]
 	}
 	if l.master {
 		out.Secret = r.Secret
@@ -213,13 +191,13 @@ func (l castLens) view(r playdb.SpellCast) *playv1.OutsideCast {
 	}
 	out.RulesPassed = l.rules[r.ID] // read only for the casts the viewer reads the rules of
 	for _, t := range castTargetsOf(r) {
-		if !l.master && l.leftOut(t.ID) {
+		if !l.master && l.leftOut(r, t.ID) {
 			continue
 		}
 		ch := l.chars[t.ID]
 		ot := &playv1.OutsideCastTarget{CharacterId: l.idOf(t.ID), Name: ch.Name, Npc: !ch.Player}
 		if l.master || l.mine(t.ID) { // RN-20: what the cast did to a target (its effect, hit points, armor class, the Life Domain's extra) is the target's own
-			ot.Effect, ot.ExtraHitPoints = castEffectToProto[t.Effect], t.Extra
+			ot.Effect, ot.ExtraHitPoints = castrow.EffectProto[t.Effect], t.Extra
 			ot.Amount, ot.HitPointsBefore, ot.HitPointsAfter, ot.ArmorClass = t.Amount, t.Before, t.After, t.AC
 		}
 		out.Targets = append(out.Targets, ot)
@@ -242,46 +220,24 @@ func filterVitals(m authz.Membership, vitals []*playv1.CharacterVitals) []*playv
 	return out
 }
 
-// publishCastsChanged tells the streams the casts changed: the master always, the players
-// unless the cast is one only the master reads.
-func (s *Service) publishCastsChanged(campaignID string, secret bool) {
-	s.send(campaignID, castsChangedEvent(secret))
-}
-
-// publishCastChange is the hint of one cast's change. A cast with an NPC in it is told to the master, to the players in the
-// open scene and to the caster's own player; one with none, to everyone; a secret one, to the master.
-func (s *Service) publishCastChange(ctx context.Context, campaignID string, l castLens, r playdb.SpellCast) {
-	if r.Secret || !l.hasNPC(r) {
-		s.publishCastsChanged(campaignID, r.Secret)
-		return
-	}
-	in, _, err := s.sceneViewersNow(ctx, campaignID)
-	if err != nil {
-		s.logger.ErrorContext(ctx, "play: cannot read who is in the scene", "error", err)
-	}
-	if user := l.chars[r.CasterID].PlayerUserID; user != "" {
-		in = in.union(usersViewers([]string{user}))
-	}
-	s.publishToViewers(campaignID, in, castsChangedEvent(false).Message)
-}
-
 // castsChangedEvent is the hint that the casts changed, for the master and, unless secret, the players.
 func castsChangedEvent(secret bool) live.Event {
 	aud := live.Audience{Everyone: true}
 	if secret {
 		aud = live.Audience{Master: true}
 	}
-	return live.Event{
-		Audience: aud,
-		Message: &playv1.WatchGameSessionResponse{Event: &playv1.WatchGameSessionResponse_SpellCastsChanged_{
-			SpellCastsChanged: &playv1.WatchGameSessionResponse_SpellCastsChanged{},
-		}},
-	}
+	return live.Event{Audience: aud, Message: castsChangedMessage()}
 }
 
-// afterCastChange tells the streams what a cast change did (after the commit) and reads
-// the cast as the caller sees it. A retry of a change already made tells them too: the
-// first call may have died before telling, and a hint only says "read again".
+func castsChangedMessage() *playv1.WatchGameSessionResponse {
+	return &playv1.WatchGameSessionResponse{Event: &playv1.WatchGameSessionResponse_SpellCastsChanged_{
+		SpellCastsChanged: &playv1.WatchGameSessionResponse_SpellCastsChanged{},
+	}}
+}
+
+// afterCastChange tells the streams the vitals a cast change moved (after the commit; the change itself told the casts) and
+// reads the cast as the caller sees it. A retry of a change already made tells of its cast: the first call may have died
+// before telling, and a hint only says "read again".
 func (s *Service) afterCastChange(ctx context.Context, m authz.Membership, res combatResult, made castOutcome, _ string) (*playv1.OutsideCast, error) {
 	pctx, stop := afterCommit(ctx)
 	defer stop()
@@ -308,13 +264,12 @@ func (s *Service) afterCastChange(ctx context.Context, m authz.Membership, res c
 	if err != nil {
 		return nil, s.dbError(ctx, "read the cast", err)
 	}
+	if res.repeated {
+		s.tellCastNews(pctx, s.sayNow, castNews{campaignID: m.CampaignID, casts: []playdb.SpellCast{row}})
+	}
 	lens, err := s.lensFor(pctx, m, []playdb.SpellCast{row})
 	if err != nil {
-		s.publishCastsChanged(m.CampaignID, true) // who may hear of it is unknown: the master alone
 		return nil, s.dbError(ctx, "read the cast", err)
-	}
-	if res.kind != "" || res.repeated {
-		s.publishCastChange(pctx, m.CampaignID, lens, row)
 	}
 	return lens.view(row), nil
 }

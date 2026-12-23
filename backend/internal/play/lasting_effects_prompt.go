@@ -7,6 +7,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/against"
+	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
@@ -15,8 +16,9 @@ import (
 
 // The question of a reaction window of kind EFFECT_SAVE, for whoever answers it (RN-22): the
 // ability of the saving throw, the bonus, how the d20 rolls and what a pass does. The DC is
-// the master's, and the caster's own player's; the DC of an NPC's effect never reaches a
-// player (RN-10, RN-20).
+// read by the master, the caster's own player and, when the table shows the DC of a save, the
+// roller's own player (RN-10, RN-20, RN-24). Of an effect the reader may not read (readsEffect) they get the ability
+// and "Outra fonte" (effecttext.UnreadPrompt).
 
 // effectOf finds the effect row an effect window is about, in the combat as the view reads it.
 func (wv *windowView) effectOf(t windowTrigger) (playdb.CombatantState, bool) {
@@ -33,7 +35,7 @@ func (wv *windowView) effectSavePrompt(w playdb.ReactionWindow, reactor *playdb.
 		return wv.zoneSavePrompt(w, reactor, out)
 	}
 	st, ok := wv.effectOf(t)
-	p := &playv1.EffectSavePrompt{EffectId: t.Effect, HandedToMaster: t.Handed, Skippable: wv.v.master, Phase: phaseProto(t.Phase)}
+	p := &playv1.EffectSavePrompt{EffectId: t.Effect, HandedToMaster: t.Handed, Skippable: wv.v.master, Phase: effecttext.PhaseProto(t.Phase)}
 	if !ok {
 		out.Prompt = &playv1.ReactionWindow_EffectSave{EffectSave: p}
 		return nil
@@ -44,6 +46,11 @@ func (wv *windowView) effectSavePrompt(w playdb.ReactionWindow, reactor *playdb.
 		ability = conv.OrZero(st.StartSaveAbility)
 	}
 	p.SourceNamePt, p.Ability, p.AbilityNamePt = wv.names(key), ability, wv.names(ability)
+	var on playdb.Combatant
+	if reactor != nil {
+		on = *reactor
+	}
+	unread := !wv.v.readsEffect(st, on)
 	caster, casterKnown := wv.byID[conv.OrZero(st.SourceID)]
 	if wv.v.master || (casterKnown && wv.v.owns(caster)) || (reactor != nil && wv.v.saveDCFor(*reactor)) {
 		dc := conv.OrZero(st.SaveDc)
@@ -57,11 +64,14 @@ func (wv *windowView) effectSavePrompt(w playdb.ReactionWindow, reactor *playdb.
 		return wv.s.dbError(wv.ctx, "read the rules content", err)
 	}
 	def, _ := wv.s.effectDef(content, key)
-	p.TextPt = effectSaveText(def, t.Phase, wv.names, st)
+	p.TextPt = effecttext.SaveQuestion(def, t.Phase == combat.PhaseStart, p.AbilityNamePt, wv.names)
 	if reactor != nil {
-		if err := wv.reactorSave(p, w.ID, *reactor, ability, against.EffectSave(key, def), t.OnDamage); err != nil {
+		if err := wv.reactorSave(p, w.ID, *reactor, ability, against.EffectSave(key, def), t.OnDamage, unread); err != nil {
 			return err
 		}
+	}
+	if unread {
+		effecttext.UnreadPrompt(p)
 	}
 	out.Prompt = &playv1.ReactionWindow_EffectSave{EffectSave: p}
 	return nil
@@ -69,7 +79,7 @@ func (wv *windowView) effectSavePrompt(w playdb.ReactionWindow, reactor *playdb.
 
 // reactorSave fills the part of an effect's save prompt that is the reactor's: the bonus, the mode with the
 // reasons for it (the racial advantages against what the effect is among them), the automatic failure and the dice.
-func (wv *windowView) reactorSave(p *playv1.EffectSavePrompt, windowID string, reactor playdb.Combatant, ability string, against []string, onDamage bool) error {
+func (wv *windowView) reactorSave(p *playv1.EffectSavePrompt, windowID string, reactor playdb.Combatant, ability string, against []string, onDamage, unread bool) error {
 	save, err := wv.s.saveOf(wv.ctx, nil, wv.m.CampaignID, reactor, ability)
 	if err != nil {
 		return wv.s.dbError(wv.ctx, "read a saving throw", err)
@@ -85,12 +95,17 @@ func (wv *windowView) reactorSave(p *playv1.EffectSavePrompt, windowID string, r
 	if err != nil {
 		return wv.s.dbError(wv.ctx, "read the circumstances of the save", err)
 	}
-	sources := combat.SaveMode(combat.SaveScene{Creature: creature, Ability: ability, EffectVisible: true, Against: against})
+	scene := combat.SaveScene{Creature: creature, Ability: ability, EffectVisible: true, Against: against}
+	sources, hide := combat.SaveMode(scene), wv.v.hidesSource(states, reactor)
+	if unread {
+		scene.Against = nil
+		hide = advantage.HideWhatItIs(hide, combat.SaveMode(scene))
+	}
 	if onDamage {
 		sources = append(sources, combat.Source{Kind: combat.SourceEffectSave, Effect: combat.ModeAdvantage})
 	}
 	p.Mode = advantage.ModeKey(combat.Resolve(sources))
-	for _, src := range advantage.ShownSourcesHiding(sources, wv.names, wv.v.hidesSource(states, reactor)) {
+	for _, src := range advantage.ShownSourcesHiding(sources, wv.names, hide) {
 		p.ModeSourcesPt = append(p.ModeSourcesPt, src.GetTextPt())
 	}
 	waiting := wv.s.waitingSaves(wv.ctx, wv.m.CampaignID, reactor.CharacterID, heldEffectSave)
@@ -99,26 +114,6 @@ func (wv *windowView) reactorSave(p *playv1.EffectSavePrompt, windowID string, r
 	}
 	p.ExtraDice = wv.v.extraDice(effectDiceFor(states, reactor.ID, rules.RollAppliesSave), wv.names)
 	return nil
-}
-
-// effectSaveText is what the sheet says of the saving throw an effect asks: no number, only the
-// ability and what a pass or a failure does.
-func effectSaveText(def *rules.EffectDef, phase string, names func(string) string, st playdb.CombatantState) string {
-	ability := names(conv.OrZero(st.EndSaveAbility))
-	if phase == combat.PhaseStart {
-		ability = names(conv.OrZero(st.StartSaveAbility))
-	}
-	switch {
-	case phase == combat.PhaseStart && def != nil && def.StartSave != nil && def.StartSave.OnFail != "":
-		return "Você começa o turno dentro do efeito. Teste de resistência de " + ability + ". Se falhar, o efeito prende você: " + names(def.StartSave.OnFail) + "."
-	case def != nil && def.EndSave != nil && def.EndSave.OnPass == "end":
-		text := "Teste de resistência de " + ability + ". Se passar, o efeito acaba sobre você. Se falhar, ele continua."
-		if note := def.EndSave.NotePT; note != "" && phase != combat.PhaseStart {
-			text += " " + note + "."
-		}
-		return text
-	}
-	return "Teste de resistência de " + ability + "."
 }
 
 // effectSaveWait adds a window of kind EFFECT_SAVE to the line the caller reads: "Esperando o

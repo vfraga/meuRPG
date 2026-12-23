@@ -5,5 +5,15 @@
   ],
   "effects": [
     "x"
-  ]
+  ],
+  "told": {
+    "casts": true,
+    "everyone": true,
+    "hearers": [
+      "x"
+    ],
+    "vitals": [
+      "x"
+    ]
+  }
 }

@@ -5,6 +5,7 @@ import { castRows, castSubtitle, effectSentence } from '../../../../core/combat/
 import { shapeText } from '../../../../core/combat/area-text';
 import { poolRollText } from '../../../../core/combat/hp-effects';
 import { releaseSubtitle, releaseTitle } from '../../../../core/combat/release-text';
+import { castFailedText } from '../../../../core/combat/combat-log-cast-line';
 import type { CastArea } from './cast-area';
 import type { CastChoices } from './cast-choices';
 import type { CastDamage } from './cast-damage';
@@ -105,7 +106,13 @@ export class CastTexts {
    * own roll of the pool: the server sends it only to the master and to the caster's player. */
   readonly sentence = computed(() => {
     const cast = this.s.cast();
-    return cast ? effectSentence(cast, this.labels(), (id) => this.choices.npcs().has(id)) : '';
+    if (!cast) {
+      return '';
+    }
+    return (
+      castFailedText(cast) ||
+      effectSentence(cast, this.labels(), (id) => this.choices.npcs().has(id))
+    );
   });
   readonly poolText = computed(() => {
     const roll = this.s.cast()?.poolRoll;

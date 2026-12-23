@@ -32,7 +32,12 @@ func resistFightOf(t *testing.T, race string, dragons ...string) (*armed, *playv
 // resistFightWith is resistFightOf with creatures of the named stat block instead of the adult red dragon.
 func resistFightWith(t *testing.T, creature, race string, dragons ...string) (*armed, *playv1.Encounter) {
 	t.Helper()
-	a := newCastersOf(t, 3, race)
+	return resistFightIn(t, newCastersOf(t, 3, race), creature, dragons...)
+}
+
+// resistFightIn is resistFightWith over a table already made.
+func resistFightIn(t *testing.T, a *armed, creature string, dragons ...string) (*armed, *playv1.Encounter) {
+	t.Helper()
 	e := a.start(t, plan{
 		npcs: []*playv1.Participant{{CharacterId: a.goblin.GetId()}}, npcRolls: []int{1},
 		players: map[string]int32{"Pensantus": 20, "Toren": 15, "Brisa": 10},

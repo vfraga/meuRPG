@@ -8,6 +8,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/castrow"
+
 	"connectrpc.com/connect"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
@@ -226,7 +228,7 @@ func (s *Service) spendUses(ctx context.Context, env gateEnv, r heldRoller, key 
 	if err != nil {
 		return fmt.Errorf("read the vitals: %w", err)
 	}
-	left := resourceOf(now, key)
+	left := castrow.ResourceOf(now, key)
 	if left == nil || left.GetTotal()-left.GetUsed() < n {
 		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_NO_USES, "no uses left",
 			func(b *playv1.EncounterBlocked) { b.Recharge = left.GetRecharge() })
@@ -250,7 +252,7 @@ func (s *Service) strokeLeft(ctx context.Context, env gateEnv, spec rollSpec) (b
 	if err != nil {
 		return false, fmt.Errorf("read the vitals: %w", err)
 	}
-	r := resourceOf(v, strokeResource)
+	r := castrow.ResourceOf(v, strokeResource)
 	return r != nil && r.GetTotal()-r.GetUsed() > 0, nil
 }
 

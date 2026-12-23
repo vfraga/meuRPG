@@ -51,8 +51,10 @@ func TestATableZoneIsFoundByItsRuleAndReadBackEqual(t *testing.T) {
 // The master's calls ride the zone's notes (the web shows them on the master's card alone, RN-37).
 func TestZoneDefsNameTheMastersCalls(t *testing.T) {
 	t.Parallel()
-	for key, want := range map[string]string{"spell:darkness": "master_light", "spell:fog-cloud": "master_wind", "spell:stinking-cloud": "master_breath",
-		"spell:moonbeam": "master_moonlight", "spell:web": "master_webs"} {
+	for key, want := range map[string]string{
+		"spell:darkness": "master_light", "spell:fog-cloud": "master_wind", "spell:stinking-cloud": "master_breath",
+		"spell:moonbeam": "master_moonlight", "spell:web": "master_webs",
+	} {
 		if !slices.Contains(Defs[key].Notes(true), want) {
 			t.Errorf("%s notes = %v, want %s", key, Defs[key].Notes(true), want)
 		}

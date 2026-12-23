@@ -160,7 +160,7 @@ func (a *armed) concentrations(t *testing.T, e *playv1.Encounter) string {
 func (a *armed) effectEvents(t *testing.T, e *playv1.Encounter) []string {
 	t.Helper()
 	rows, err := a.h.pool.Query(t.Context(), `
-		SELECT payload::TEXT || ' key=' || (idempotency_key IS NOT NULL)::TEXT || ' hash=' || (idempotency_hash IS NOT NULL)::TEXT
+		SELECT (payload - 'told')::TEXT || ' key=' || (idempotency_key IS NOT NULL)::TEXT || ' hash=' || (idempotency_hash IS NOT NULL)::TEXT
 			|| ' enc=' || (encounter_id IS NOT NULL)::TEXT || ' char=' || (character_id IS NOT NULL)::TEXT || ' actor=' || (actor_user_id IS NOT NULL)::TEXT
 		FROM session_events WHERE kind = 'lasting_effect_added' AND game_session_id IN (SELECT id FROM game_sessions WHERE campaign_id = $1) ORDER BY seq`, a.campaignID)
 	if err != nil {

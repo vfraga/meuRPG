@@ -657,6 +657,14 @@ func (s *Service) spellSave(ctx context.Context, c *combatTx, m authz.Membership
 	if err != nil {
 		return err
 	}
+	if hit.waits && !saved {
+		return nil // the master decides first (combat_quiet_save.go)
+	}
+	return s.spellSaveDamage(ctx, c, sp, caster, target, creature, saved, hit)
+}
+
+// spellSaveDamage opens the damage a target's save leaves of the spell.
+func (s *Service) spellSaveDamage(ctx context.Context, c *combatTx, sp link.Spell, caster, target playdb.Combatant, creature combat.Creature, saved bool, hit *castHit) error {
 	if !spellSaveHurts(sp, saved) {
 		return nil
 	}

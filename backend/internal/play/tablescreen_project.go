@@ -8,6 +8,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
+
 	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
 
@@ -163,7 +165,7 @@ func (s *Service) projectCombat(ctx context.Context, tv authz.Membership, sessio
 	}
 	for _, c := range enc.GetCombatants() {
 		out.Order = append(out.Order, &playv1.TvCombatant{
-			Name: c.GetLabel(), Initial: initialOf(c.GetLabel()), State: tvStateOf(c.GetState()),
+			Name: c.GetLabel(), Initial: initialOf(c.GetLabel()), State: apiwords.TVState(c.GetState()),
 			OnTurn: onTurn[c.GetId()], IsPlayer: c.GetKind() == playv1.CombatantKind_COMBATANT_KIND_PLAYER,
 		})
 	}
@@ -186,24 +188,6 @@ func initialOf(name string) string {
 		return ""
 	}
 	return string(unicode.ToUpper(r))
-}
-
-// tvStateOf is the word a player reads of a combatant (RN-20). A player character has a word only when it is
-// down, stable or dead; an up one has none, as in the player's own read.
-func tvStateOf(state playv1.CombatantState) playv1.TvState {
-	switch state {
-	case playv1.CombatantState_COMBATANT_STATE_UNHURT:
-		return playv1.TvState_TV_STATE_UNHURT
-	case playv1.CombatantState_COMBATANT_STATE_HURT:
-		return playv1.TvState_TV_STATE_HURT
-	case playv1.CombatantState_COMBATANT_STATE_BADLY_HURT:
-		return playv1.TvState_TV_STATE_VERY_HURT
-	case playv1.CombatantState_COMBATANT_STATE_DEFEATED, playv1.CombatantState_COMBATANT_STATE_DEAD:
-		return playv1.TvState_TV_STATE_DEFEATED
-	case playv1.CombatantState_COMBATANT_STATE_DOWN, playv1.CombatantState_COMBATANT_STATE_STABLE:
-		return playv1.TvState_TV_STATE_FALLEN
-	}
-	return playv1.TvState_TV_STATE_UNSPECIFIED
 }
 
 // tvLog are the lines of the combat's log that every player reads, newest first, at most tvMaxLogLines.

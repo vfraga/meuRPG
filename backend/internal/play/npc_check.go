@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/castrow"
+
 	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
 	"google.golang.org/protobuf/proto"
@@ -200,7 +202,7 @@ func (s *Service) npcCheckSight(ctx context.Context, campaignID string) (string,
 	if err != nil {
 		return "", nil, s.dbError(ctx, "find the open session", err)
 	}
-	sight, err := s.fog.CombatSight(ctx, campaignID, *open.CurrentMapID)
+	sight, err := s.fog.CombatSight(ctx, nil, campaignID, *open.CurrentMapID)
 	if err != nil {
 		return "", nil, fmt.Errorf("read what the players see: %w", err)
 	}
@@ -479,7 +481,7 @@ func (s *Service) bardOf(ctx context.Context, tx pgx.Tx, campaignID string, c li
 		return bardWith{}, false, err
 	}
 	uses := 0
-	if r := resourceOf(v, rules.BardicInspirationKey); r != nil {
+	if r := castrow.ResourceOf(v, rules.BardicInspirationKey); r != nil {
 		uses = int(r.GetTotal() - r.GetUsed())
 	}
 	bard := cutting.Bard{Feature: true, Ask: rs.CuttingAsk, HitPoints: int(v.GetHitPointsCurrent()), UsesLeft: uses}

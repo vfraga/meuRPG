@@ -310,10 +310,12 @@ func (s *Service) ArmorWorn(ctx context.Context, tx pgx.Tx, campaignID, characte
 	if err != nil {
 		return err
 	}
-	casts, err := endArmorEffects(ctx, q, characterID)
+	casts, gone, err := endArmorEffects(ctx, q, characterID)
 	if err != nil || len(casts) == 0 {
 		return err
 	}
+	c.castHints = tellOf(t).steps()
+	c.news().effectsTold(gone...)
 	if err := q.ClearMageArmorACOfCharacter(ctx, characterID); err != nil {
 		return fmt.Errorf("take the base armor class off the combatants: %w", err)
 	}
@@ -334,7 +336,6 @@ func (s *Service) ArmorWorn(ctx context.Context, tx pgx.Tx, campaignID, characte
 	st.touchSteps()
 	st.later(func(ctx context.Context, say sayFn) {
 		s.tellVitalsOf(say, campaignID, told)
-		say(campaignID, castsChangedEvent(false))
 		if c.enc.ID != "" {
 			s.tellEncounterChanged(ctx, say, campaignID, c.enc)
 		}
@@ -344,33 +345,32 @@ func (s *Service) ArmorWorn(ctx context.Context, tx pgx.Tx, campaignID, characte
 
 // endArmorEffects takes away the effects of a character, out of a combat and in the combats, that
 // set a base armor class; it returns the castings that held them.
-func endArmorEffects(ctx context.Context, q *playdb.Queries, characterID string) ([]string, error) {
-	var casts []string
+func endArmorEffects(ctx context.Context, q *playdb.Queries, characterID string) (casts []string, gone []playdb.CharacterEffect, err error) {
 	out, err := q.ListCharacterEffects(ctx, []string{characterID})
 	if err != nil {
-		return nil, fmt.Errorf("list the character's effects: %w", err)
+		return nil, nil, fmt.Errorf("list the character's effects: %w", err)
 	}
 	for _, r := range out {
 		if combat.BaseAC(modifiersOf(r.Modifiers)) == 0 {
 			continue
 		}
 		if err := q.DeleteCharacterEffect(ctx, r.ID); err != nil {
-			return nil, fmt.Errorf("end an effect that needs no armor: %w", err)
+			return nil, nil, fmt.Errorf("end an effect that needs no armor: %w", err)
 		}
-		casts = append(casts, r.GroupID)
+		casts, gone = append(casts, r.GroupID), append(gone, r)
 	}
 	in, err := q.ListCombatEffectsOfCharacter(ctx, characterID)
 	if err != nil {
-		return nil, fmt.Errorf("list the effects in the combats: %w", err)
+		return nil, nil, fmt.Errorf("list the effects in the combats: %w", err)
 	}
 	for _, st := range in {
 		if combat.BaseAC(effectModifiers(st)) == 0 {
 			continue
 		}
 		if err := q.DeleteLastingEffect(ctx, st.ID); err != nil {
-			return nil, fmt.Errorf("end an effect that needs no armor: %w", err)
+			return nil, nil, fmt.Errorf("end an effect that needs no armor: %w", err)
 		}
 		casts = append(casts, conv.OrZero(st.GroupID))
 	}
-	return casts, nil
+	return casts, gone, nil
 }

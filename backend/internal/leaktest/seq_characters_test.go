@@ -151,6 +151,10 @@ func reviveWorld(t *testing.T, dans bool) seqTwin {
 			dan := w.newPerson("Dan")
 			w.join(false, dan)
 			who = w.pc(dan, "Dan, o ausente", "race:human")
+			// Toren comes to his death with a Mage Armor everybody reads, which the revival takes off (and tells of): so does Dan's.
+			must(w.master.lasting.AddCharacterEffect(t.Context(), rq(&playv1.AddCharacterEffectRequest{
+				CampaignId: w.campaign, CharacterIds: []string{who.GetId()}, CatalogKey: "spell:mage-armor", PlayerVisible: proto.Bool(true), IdempotencyKey: newKey(),
+			})))
 		}
 		must(w.master.characters.MarkCharacterDead(t.Context(), rq(&charactersv1.MarkCharacterDeadRequest{CampaignId: w.campaign, CharacterId: who.GetId()})))
 		return func() {

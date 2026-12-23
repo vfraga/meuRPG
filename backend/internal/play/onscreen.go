@@ -13,6 +13,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
+	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
@@ -127,7 +128,7 @@ func (s *Service) SetShownImage(
 	if err != nil {
 		return nil, s.dbError(ctx, "set the shown image", err)
 	}
-	return connect.NewResponse(&playv1.SetShownImageResponse{ShownImage: withAudience(shown, out.move.audience), Keep: keep}), nil
+	return connect.NewResponse(&playv1.SetShownImageResponse{ShownImage: apiwords.WithAudience(shown, out.move.audience), Keep: keep}), nil
 }
 
 // showAudienceAsk reads the audience of a show; it is ignored when nothing is shown.

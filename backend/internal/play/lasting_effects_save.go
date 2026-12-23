@@ -1,6 +1,7 @@
 package play
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -15,6 +16,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/dice"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/play/against"
+	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
 	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
@@ -36,9 +38,9 @@ import (
 const defaultEffectDC = 10
 
 // openEffectSave opens the saving throw of an effect on its target at a phase of the turn,
-// once for the turn: a repeat finds the window open and opens none. damage says the
-// window opened because the target took damage (advantage on the roll).
-func (s *Service) openEffectSave(ctx context.Context, c *combatTx, group string, st playdb.CombatantState, target playdb.Combatant, phase string, damage bool) (bool, error) {
+// once for the turn: a repeat finds the window open and opens none. damaged is the damage
+// that opened it, nil for none (advantage on the roll); the undo of that damage closes it.
+func (s *Service) openEffectSave(ctx context.Context, c *combatTx, group string, st playdb.CombatantState, target playdb.Combatant, phase string, damaged *playdb.PendingDamage) (bool, error) {
 	if target.Defeated && target.Kind != kindPlayer {
 		return false, nil // a defeated creature owes no saving throw
 	}
@@ -46,13 +48,20 @@ func (s *Service) openEffectSave(ctx context.Context, c *combatTx, group string,
 	if err != nil {
 		return false, err
 	}
+	damage := damaged != nil
 	if slices.ContainsFunc(open, func(w playdb.ReactionWindow) bool {
+		if !holds(w) && !c.openedNow(w.ID) { // one of an earlier change is answered apart
+			return false
+		}
 		t := windowTriggerOf(w)
 		return reaction.Kind(w.Kind) == reaction.EffectSave && t.Effect == st.ID && t.Phase == phase && (t.OnDamage == damage || !damage)
 	}) {
 		return false, nil
 	}
 	trigger := windowTrigger{Actor: conv.OrZero(st.SourceID), Target: target.ID, Key: conv.OrZero(st.SourceKey), Effect: st.ID, Phase: phase, OnDamage: damage}
+	if damage {
+		trigger.Pending = damaged.ID
+	}
 	_, err = s.openWindows(ctx, c, group, nil, []windowSpec{{kind: reaction.EffectSave, reactor: &target, trigger: trigger}})
 	return err == nil, err
 }
@@ -230,6 +239,8 @@ type effectSaveRun struct {
 	offer  *playv1.OutsideInspirationOffer // the d20 was rolled and kept for the Bardic Inspiration question
 	lucky  *playv1.LuckyOffer              // or for the halfling's Lucky question, which comes first
 	held   *playv1.HeldRollOffer           // the same question, in the one shape every held roll has
+	quiet  bool                            // the window held nothing
+	heldBy []string                        // the creature and those its concentration had an effect on before the answer
 }
 
 // RollEffectSave implements playv1connect.LastingEffectServiceHandler.
@@ -243,7 +254,7 @@ func (s *Service) RollEffectSave(
 	}
 	var run effectSaveRun
 	res, err := s.write(ctx, combatWrite{m: call.m, key: call.key, hash: idem.Hash(req.Msg), kind: eventLastingSaved, encounterID: call.encID}, func(c *combatTx) (any, error) {
-		run.result, run.offer, run.lucky, run.held = nil, nil, nil, nil
+		run = effectSaveRun{}
 		return s.writeEffectSave(ctx, c, call, req.Msg, &run)
 	})
 	if err != nil {
@@ -264,8 +275,11 @@ func (s *Service) effectSaveAnswer(ctx context.Context, m authz.Membership, res 
 		return connect.NewResponse(&playv1.RollEffectSaveResponse{Encounter: out, InspirationOffer: run.offer, LuckyOffer: run.lucky, HeldRollOffer: run.held}), nil
 	}
 	out, err := s.finish(ctx, m, res, func(ctx context.Context, d *encounterData) {
-		s.publishEncounterChanged(ctx, m.CampaignID, d.enc)
+		s.publishSaveAnswered(ctx, m.CampaignID, d, run.quiet, append(run.heldBy, cmp.Or(run.made.Target, run.made.Actor)))
 		s.publishLogChanged(ctx, m.CampaignID, d.enc.ID, !run.made.Secret)
+		if anyInTurn(d, run.made.Revealed) {
+			s.publishTurnChanged(ctx, m.CampaignID, d)
+		}
 	})
 	if err != nil {
 		return nil, err
@@ -279,7 +293,7 @@ func (s *Service) effectSaveAnswer(ctx context.Context, m authz.Membership, res 
 			}
 			showDC = rules.ShowSaveDC
 		}
-		run.result = savedResultOf(res, run.made, showDC)
+		run.result = savedResultOf(res, run.made, heldViewerIsMaster(ctx, m), showDC)
 	}
 	return connect.NewResponse(&playv1.RollEffectSaveResponse{Encounter: out, Result: run.result}), nil
 }
@@ -303,6 +317,8 @@ type effectSaveStep struct {
 	le      *lastingEvent
 	// legendary is the master's choice of Legendary Resistance for this save.
 	legendary legendaryResist
+	// unread says the player of who saves may not read the effect (combatViewer.readsEffect).
+	unread bool
 	// zone is set when the save is the one an area a spell keeps on the map asks (zones_save.go).
 	zone *zoneSaveStep
 }
@@ -332,6 +348,11 @@ func (s *Service) writeEffectSave(ctx context.Context, c *combatTx, call effectS
 	if err := s.loadEffectSave(ctx, c, x); err != nil {
 		return nil, err
 	}
+	secret := x.ev.Secret
+	c.hushAnswer(x.t, &x.ev)
+	if x.zone != nil { // a zone's line is read by who sees the creature
+		x.ev.Secret = secret
+	}
 	if x.legendary, err = s.legendaryResistOpen(ctx, c, x.reactor, msg.GetUseLegendaryResistance() && !call.skip); err != nil {
 		return nil, err
 	}
@@ -356,6 +377,7 @@ func (s *Service) loadEffectSave(ctx context.Context, c *combatTx, x *effectSave
 		return fmt.Errorf("find the effect: %w", err)
 	}
 	x.st = st
+	x.unread = !viewerOf(authz.Membership{UserID: conv.OrZero(x.reactor.UserID)}).readsEffect(st, x.reactor) // as its player reads it
 	if x.content, err = s.contentOf(ctx, c); err != nil {
 		return err
 	}
@@ -369,7 +391,7 @@ func (s *Service) loadEffectSave(ctx context.Context, c *combatTx, x *effectSave
 		x.dc = defaultEffectDC
 	}
 	x.ev = actionEvent{Round: c.enc.Round, Secret: s.effectHiddenFrom(st, []playdb.Combatant{x.reactor}), Actor: x.reactor.ID, Key: conv.OrZero(st.SourceKey)}
-	x.le = &lastingEvent{Key: conv.OrZero(st.SourceKey), Change: "saved", Targets: []string{x.reactor.ID}, Caster: conv.OrZero(st.SourceID), Ability: x.ability, DC: x.dc, Effects: []string{st.ID}}
+	x.le = &lastingEvent{Key: conv.OrZero(st.SourceKey), Change: "saved", Targets: []string{x.reactor.ID}, Caster: conv.OrZero(st.SourceID), Ability: x.ability, DC: x.dc, Effects: []string{st.ID}, OwnerOnly: st.Audience != audienceAll}
 	if x.cs, err = listCombatants(ctx, c); err != nil {
 		return err
 	}
@@ -402,6 +424,8 @@ type effectSaveFacts struct {
 	mode     combat.RollMode
 	// sources are the circumstances the mode is made of, before the Inspiration (favor_spend.go).
 	sources []combat.Source
+	// plain are, for an effect the player may not read, the sources of the roll without what it is against.
+	plain [][]combat.Source
 }
 
 // readEffectSaveFacts checks the way of rolling and reads the target's save and the mode it is
@@ -427,7 +451,12 @@ func (s *Service) readEffectSaveFacts(ctx context.Context, c *combatTx, x *effec
 	if x.zone != nil { // a zone is a spell's: its save is against magic and what the spell imposes
 		kinds = against.Effect(x.zone.z.row.SpellKey, nil)
 	}
-	sources := combat.SaveMode(combat.SaveScene{Creature: f.creature, Ability: x.ability, EffectVisible: true, Against: kinds})
+	scene := combat.SaveScene{Creature: f.creature, Ability: x.ability, EffectVisible: true, Against: kinds}
+	sources := combat.SaveMode(scene)
+	if x.unread {
+		scene.Against = nil
+		f.plain = append(f.plain, combat.SaveMode(scene))
+	}
 	if x.t.OnDamage && x.def.EndSave.DamageAdvantage { // Riso Histérico: advantage on the save the damage asks (SRD)
 		sources = append(sources, combat.Source{Kind: combat.SourceEffectSave, Effect: combat.ModeAdvantage})
 	}
@@ -449,7 +478,7 @@ func (s *Service) rollEffectSaveD20(ctx context.Context, c *combatTx, x *effectS
 	fails := !drawn && combat.AutoFailsSave(f.creature, x.ability)
 	var fv favorUse
 	if !fails {
-		if fv, err = s.favorOnSave(ctx, s.inspirationGate(c), x.call.m, x.reactor, heldEffectSave, x.call.key, x.msg.GetSpendFavor(), f.states, f.sources, true); err != nil {
+		if fv, err = s.favorOnSave(ctx, s.inspirationGate(c), x.call.m, x.reactor, heldEffectSave, x.call.key, x.msg.GetSpendFavor(), f.states, f.sources, true, f.plain...); err != nil {
 			return false, false, err
 		}
 		f.mode, x.ev.Favor, x.ev.FavorPrompt = fv.Mode, fv.Used, fv.Prompt
@@ -462,7 +491,7 @@ func (s *Service) rollEffectSaveD20(ctx context.Context, c *combatTx, x *effectS
 	// Indomitable (held_indomitable.go): the dice an effect adds after the gate move the total, so the roller may not
 	// know the result yet, as when the table hides the DC.
 	extras := len(effectDiceFor(f.states, x.reactor.ID, rules.RollAppliesSave)) > 0 || x.msg.GetManeuverKey() != ""
-	spec.Save = &saveRule{DC: int(x.dc), Blind: !c.rules.ShowSaveDC || extras}
+	spec.Save = &saveRule{DC: int(x.dc), Blind: !c.rules.ShowSaveDC || extras || x.unread}
 	step, err := s.heldGate(ctx, s.inspirationGate(c), spec)
 	if err != nil {
 		return false, false, err
@@ -552,16 +581,31 @@ func (s *Service) settleEffectSave(ctx context.Context, c *combatTx, x *effectSa
 	if _, err := s.closeWindow(ctx, c, x.w, windowAnswered, reaction.ReasonNone, windowOutcome{ByMaster: c.master, Used: true}, ""); err != nil {
 		return nil, err
 	}
-	if err := s.resolveSave(ctx, c, x, saved); err != nil {
+	if err := s.resolveHeld(ctx, c, x, saved); err != nil {
 		return nil, err
+	}
+	if x.unread {
+		quiet, kept, err := effecttext.UnreadResult(x.run.result)
+		if err != nil {
+			return nil, fmt.Errorf("keep the answer of the save: %w", err)
+		}
+		if x.le.Quiet = kept; !heldViewerIsMaster(ctx, x.call.m) {
+			x.run.result = quiet
+		}
 	}
 	x.ev.Lasting = x.le
 	if err := touch(ctx, c); err != nil {
 		return nil, err
 	}
 	c.characterID = &x.reactor.CharacterID
-	x.run.made = x.ev
+	x.run.made, x.run.quiet = x.ev, x.t.Quiet
 	return x.ev, nil
+}
+
+// resolveHeld is resolveSave that keeps who held an effect of the creature's concentration when the answer ended one.
+func (s *Service) resolveHeld(ctx context.Context, c *combatTx, x *effectSaveStep, saved bool) (err error) {
+	x.run.heldBy, err = whoWasHeld(ctx, c, []string{x.reactor.ID}, func() error { return s.resolveSave(ctx, c, x, saved) })
+	return err
 }
 
 // resolveSave does what the answered save does: to the effect it is for, or to the creature a zone caught.
@@ -605,6 +649,7 @@ func (s *Service) resolveEffectSave(ctx context.Context, c *combatTx, cs []playd
 			caster = &cs[j]
 		}
 		made, err := s.addEffects(ctx, c, cs, effectSpec{
+			visible: &st.PlayerVisible, audience: effecttext.AddedAudience(st.Audience, def.Visibility, next.Visibility), // hidden stays hidden
 			key: save.OnFail, sourceKind: "spell", def: next, caster: caster, group: conv.OrZero(st.GroupID), targets: []playdb.Combatant{target},
 			dur: durationSpec{Kind: next.Duration.Kind}, concentration: st.Concentration, dc: st.SaveDc,
 		})
@@ -639,7 +684,7 @@ func (s *Service) effectDamageSaves(ctx context.Context, c *combatTx, target pla
 		if !ok || def.EndSave == nil || !def.EndSave.OnDamage {
 			continue
 		}
-		if _, err := s.openEffectSave(ctx, c, group, st, target, combat.PhaseEnd, true); err != nil {
+		if _, err := s.openEffectSave(ctx, c, group, st, target, combat.PhaseEnd, &d.pending); err != nil {
 			return err
 		}
 	}
@@ -647,12 +692,15 @@ func (s *Service) effectDamageSaves(ctx context.Context, c *combatTx, target pla
 }
 
 // savedResultOf rebuilds the answer to a saving throw from the event it wrote, for a retry.
-func savedResultOf(res combatResult, made actionEvent, showDC bool) *playv1.EffectSaveResult {
+func savedResultOf(res combatResult, made actionEvent, master, showDC bool) *playv1.EffectSaveResult {
 	ev, err := resultEvent(res, made)
 	if err != nil || ev.Lasting == nil {
 		return &playv1.EffectSaveResult{}
 	}
 	le := ev.Lasting
+	if quiet, ok := effecttext.KeptResult(le.Quiet); ok && !master {
+		return quiet
+	}
 	out := &playv1.EffectSaveResult{D20: le.D20, Modifier: ev.Modifier, Total: le.Total, Physical: ev.Physical, Saved: le.Change == "saved", Skipped: le.Change == "skipped", EffectEnded: le.Reason == endSaved, Rerolled: ev.rerolls(), Resisted: ev.Resisted, ResistedLeft: ev.ResistLeft}
 	if ev.Res != nil && ev.Res.Kind == resBardicUse {
 		out.InspirationSides, out.InspirationFace = ev.Res.Sides, ev.Res.Face

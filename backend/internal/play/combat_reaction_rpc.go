@@ -28,6 +28,8 @@ type answered struct {
 	kind string
 	// held is the question a roll of the answer waits on (the Counterspell's check): the answer is not made yet.
 	held *playv1.HeldRollOffer
+	// publish tells the streams in the place of the usual hints, when the answer has its own.
+	publish func(ctx context.Context, d *encounterData)
 	// fill completes the result with what the replay of the held action made (what a
 	// roll became), after the commit.
 	fill func()
@@ -118,12 +120,7 @@ func (s *Service) AnswerReaction(
 		return nil, s.dbError(ctx, "read the answer", err)
 	}
 	out, err := s.finish(ctx, m, res, func(ctx context.Context, d *encounterData) {
-		s.publishEncounterChanged(ctx, m.CampaignID, d.enc)
-		s.publishLogChanged(ctx, m.CampaignID, d.enc.ID, !ev.Secret && !ev.otherSideHidden(nil))
-		for _, v := range got.vitals {
-			s.publishVitals(ctx, m.CampaignID, v)
-		}
-		s.publishPushed(ctx, m.CampaignID, d, res.pushed)
+		s.publishAnswer(ctx, m.CampaignID, d, ev, got, res.pushed)
 	})
 	if err != nil {
 		return nil, err
@@ -132,6 +129,20 @@ func (s *Service) AnswerReaction(
 		got.fill()
 	}
 	return connect.NewResponse(&playv1.AnswerReactionResponse{Encounter: out, Result: got.result}), nil
+}
+
+// publishAnswer tells the streams of an answered window: the answer's own hints, else the usual ones.
+func (s *Service) publishAnswer(ctx context.Context, campaignID string, d *encounterData, ev actionEvent, got answered, pushed []*forcedMove) {
+	if got.publish != nil {
+		got.publish(ctx, d)
+		return
+	}
+	s.publishEncounterChanged(ctx, campaignID, d.enc)
+	s.publishLogChanged(ctx, campaignID, d.enc.ID, !ev.Secret && !ev.otherSideHidden(nil))
+	for _, v := range got.vitals {
+		s.publishVitals(ctx, campaignID, v)
+	}
+	s.publishPushed(ctx, campaignID, d, pushed)
 }
 
 // answerOpportunityOffer answers the window that is an opportunity-attack offer: only
@@ -160,6 +171,7 @@ func (s *Service) answerWindow(ctx context.Context, c *combatTx, m authz.Members
 		return nil, err
 	}
 	use := in.choice == playv1.ReactionChoice_REACTION_CHOICE_USE
+	c.unheard = windowTriggerOf(w).Quiet       // before the answer writes any event
 	c.warn.Confirm(msg.GetConfirmedRules()...) // the reactions ask with settleRules, after their checks
 	switch reaction.Kind(w.Kind) {
 	case reaction.Contest:
@@ -173,7 +185,7 @@ func (s *Service) answerWindow(ctx context.Context, c *combatTx, m authz.Members
 	case reaction.EffectSave:
 		err = errEffectSaveWindow()
 	case reaction.LegendaryResistance:
-		err = s.answerLegendaryResistance(ctx, c, w, use, msg.GetCreatureIds(), got)
+		err = s.answerLegendaryResistance(ctx, c, m, w, use, msg.GetCreatureIds(), got)
 	case reaction.ParryKind:
 		err = s.answerParry(ctx, c, w, reactor, use, got)
 	default:
@@ -185,6 +197,7 @@ func (s *Service) answerWindow(ctx context.Context, c *combatTx, m authz.Members
 	if got.held != nil {
 		return nil, nil
 	}
+	s.hushWindowAnswer(c, w, got)
 	if got.kind != "" {
 		c.kind = got.kind
 	}
@@ -319,11 +332,16 @@ func setMark(t *windowTrigger, off bool, now time.Time) bool {
 
 // setWindowTrigger writes the trigger of an open window and nothing else.
 func setWindowTrigger(ctx context.Context, q *playdb.Queries, id string, t windowTrigger) error {
+	return putTrigger(ctx, q, &playdb.ReactionWindow{ID: id}, t)
+}
+
+// putTrigger is setWindowTrigger that leaves in w the window as written.
+func putTrigger(ctx context.Context, q *playdb.Queries, w *playdb.ReactionWindow, t windowTrigger) error {
 	body, err := json.Marshal(t)
 	if err != nil {
 		return fmt.Errorf("encode the window's trigger: %w", err)
 	}
-	if _, err := q.SetReactionWindowTrigger(ctx, playdb.SetReactionWindowTriggerParams{ID: id, Trigger: body}); err != nil {
+	if *w, err = q.SetReactionWindowTrigger(ctx, playdb.SetReactionWindowTriggerParams{ID: w.ID, Trigger: body}); err != nil {
 		return fmt.Errorf("write the window's trigger: %w", err)
 	}
 	return nil

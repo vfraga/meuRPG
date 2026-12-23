@@ -6,7 +6,7 @@ import {
 } from '../../../gen/meurpg/play/v1/combat_pb';
 import { ofThe } from './move-plan';
 import { listNames } from './joint-turn';
-import { cameToMaster, openWindows } from './reactions';
+import { cameToMaster, holdingWindows } from './reactions';
 
 /** "do Mago 1" for an NPC, "de Pensantus" for a player's character: a player's name takes no article. */
 export function ofReactor(w: ReactionWindow, player: boolean): string {
@@ -19,7 +19,7 @@ export function combatantIsPlayer(e: Encounter, id: string): boolean {
 
 /** Why a held action of the master is off while a window is open: "Espere a reação do Mago 1." or "Responda ao pedido acima.". */
 export function heldReason(e: Encounter): string {
-  const open = openWindows(e);
+  const open = holdingWindows(e);
   const of = (w: ReactionWindow): string =>
     ofReactor(w, w.reactorIsPlayer || combatantIsPlayer(e, w.reactorId));
   if (open.length === 0) {
@@ -40,7 +40,7 @@ export function heldReason(e: Encounter): string {
 
 /** The master's bar while a window is open: "Esperando a sua reação: Mago 1" or who the master waits on. */
 export function windowsBarText(e: Encounter): string {
-  const open = openWindows(e);
+  const open = holdingWindows(e);
   if (open.length === 0) {
     return '';
   }

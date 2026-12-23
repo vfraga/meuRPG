@@ -985,9 +985,9 @@ const (
 	// CastSpell (a teleport with `destination`): the square is farther than the spell
 	// reaches.
 	EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_TELEPORT_TOO_FAR EncounterBlockedReason = 106
-	// CastSpell (a teleport with `destination`), for a player: the square cannot be used.
-	// It may be out of the caster's sight, a wall or taken by a creature; the answer
-	// never says which, so it cannot name a creature the player does not see (RN-10).
+	// CastSpell (a teleport with `destination`), for a player: the square is out of the
+	// caster's sight, has a wall the player knows or a creature they see. The answer does
+	// not say which. Anything else on the square makes the cast fail (SpellCast.failed).
 	EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_DESTINATION_UNAVAILABLE EncounterBlockedReason = 107
 	// CastSpell (a teleport on a map with a grid), for a player's character: the cast came
 	// without `destination`. The player picks the square; only the master may leave it out.
@@ -3888,7 +3888,9 @@ const (
 	// Resistência Lendária: a cast whose saving throw a creature with the trait failed waits for
 	// the master, who may turn the failures into successes (SRD 5.1, Legendary Resistance). Only
 	// the master reads and answers it; AnswerReaction USE names the creatures in `creature_ids`,
-	// PASS leaves every save as it was rolled.
+	// PASS leaves every save as it was rolled. For a creature the caster's player does not see, the cast
+	// does not wait: the window opens for its failed save alone and holds nothing (no refusal and no
+	// Encounter.reaction_wait), and the answer lands that save.
 	ReactionKind_REACTION_KIND_LEGENDARY_RESISTANCE ReactionKind = 16
 	// Aparar: a creature whose stat block has Parry adds to its armor class against one melee weapon
 	// attack that would hit it (SRD 5.1, Parry). The hit waits (AWAITING_REACTION) for the master,
@@ -4543,7 +4545,8 @@ type Encounter struct {
 	// The Dexterity saving throw a mounted rider owes to stay on its mount (SRD 5.1, "Mounted Combat"): set while the window is
 	// open, read by the rider's player and the master and nobody else (RN-10: another player is told only "Esperando ..."
 	// through `reaction_wait`, and the outcome in the log, never the d20). It is not in `reaction_windows`: RollMountSave answers
-	// it. The turn, a move and a mount or a dismount wait for it (MOUNT_SAVE_PENDING).
+	// it. The turn, a move and a mount or a dismount wait for it (MOUNT_SAVE_PENDING). A save that holds nothing is read by the
+	// master alone, and nothing waits for it.
 	MountSave     *MountSavePrompt `protobuf:"bytes,35,opt,name=mount_save,json=mountSave,proto3" json:"mount_save,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -18137,13 +18140,13 @@ type CastSpellRequest struct {
 	// square of the grid (otherwise `invalid_argument`), within the spell's reach
 	// (30 ft, 6 squares, by the grid's own distance; otherwise `failed_precondition`
 	// with TELEPORT_TOO_FAR for a player, and `SPELL_RANGE` in `MasterRuleWarning`
-	// for the master), free of any creature and of walls and, for a player,
-	// seen by the caster (otherwise `failed_precondition` with DESTINATION_UNAVAILABLE,
-	// which never says whether a creature the player does not see is the reason, RN-10).
-	// The master is not held to sight and gets SQUARE_OCCUPIED or WALL_ON_SQUARE. The
+	// for the master). A player's cast is refused with DESTINATION_UNAVAILABLE,
+	// nothing spent, for a square the caster does not see, with a wall the player knows
+	// or with a creature they see. Anything else on the square makes the cast fail
+	// (SpellCast.failed): it is spent and the caster stays. The master is not held to
+	// sight and gets SQUARE_OCCUPIED or WALL_ON_SQUARE. The
 	// teleport provokes no opportunity attack and spends no movement; a mounted caster lands
-	// unmounted and its mount stays (a player's rider of a hidden mount gets
-	// DESTINATION_UNAVAILABLE); the undo puts the
+	// unmounted and its mount stays; the undo puts the
 	// caster back. It is `invalid_argument` for any other spell, and in a combat
 	// without a map.
 	Destination *SpellOrigin `protobuf:"bytes,32,opt,name=destination,proto3" json:"destination,omitempty"`
@@ -20414,7 +20417,11 @@ type SpellCast struct {
 	MetamagicKeys      []string `protobuf:"bytes,30,rep,name=metamagic_keys,json=metamagicKeys,proto3" json:"metamagic_keys,omitempty"`
 	SorceryPointsSpent int32    `protobuf:"varint,31,opt,name=sorcery_points_spent,json=sorceryPointsSpent,proto3" json:"sorcery_points_spent,omitempty"`
 	// The line a cast with `also_steed` says about the steed: it is a target too, or the table applies the spell to it. Empty for any other cast.
-	SteedNote     string `protobuf:"bytes,32,opt,name=steed_note,json=steedNote,proto3" json:"steed_note,omitempty"`
+	SteedNote string `protobuf:"bytes,32,opt,name=steed_note,json=steedNote,proto3" json:"steed_note,omitempty"`
+	// The cast failed: it was spent and did nothing. Everyone who gets the cast reads it.
+	Failed bool `protobuf:"varint,33,opt,name=failed,proto3" json:"failed,omitempty"`
+	// Why it failed, in Portuguese. Only the master.
+	FailedWhyPt   string `protobuf:"bytes,34,opt,name=failed_why_pt,json=failedWhyPt,proto3" json:"failed_why_pt,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -20543,6 +20550,20 @@ func (x *SpellCast) GetSorceryPointsSpent() int32 {
 func (x *SpellCast) GetSteedNote() string {
 	if x != nil {
 		return x.SteedNote
+	}
+	return ""
+}
+
+func (x *SpellCast) GetFailed() bool {
+	if x != nil {
+		return x.Failed
+	}
+	return false
+}
+
+func (x *SpellCast) GetFailedWhyPt() string {
+	if x != nil {
+		return x.FailedWhyPt
 	}
 	return ""
 }
@@ -24459,8 +24480,12 @@ type CombatLogSpell struct {
 	// The Metamagic the casting used, and the sorcery points it spent.
 	MetamagicKeys      []string `protobuf:"bytes,30,rep,name=metamagic_keys,json=metamagicKeys,proto3" json:"metamagic_keys,omitempty"`
 	SorceryPointsSpent int32    `protobuf:"varint,31,opt,name=sorcery_points_spent,json=sorceryPointsSpent,proto3" json:"sorcery_points_spent,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// The cast failed: it was spent and did nothing. Everyone who gets the entry reads it.
+	Failed bool `protobuf:"varint,32,opt,name=failed,proto3" json:"failed,omitempty"`
+	// Why it failed, in Portuguese. Only the master.
+	FailedWhyPt   string `protobuf:"bytes,33,opt,name=failed_why_pt,json=failedWhyPt,proto3" json:"failed_why_pt,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CombatLogSpell) Reset() {
@@ -24575,6 +24600,20 @@ func (x *CombatLogSpell) GetSorceryPointsSpent() int32 {
 		return x.SorceryPointsSpent
 	}
 	return 0
+}
+
+func (x *CombatLogSpell) GetFailed() bool {
+	if x != nil {
+		return x.Failed
+	}
+	return false
+}
+
+func (x *CombatLogSpell) GetFailedWhyPt() string {
+	if x != nil {
+		return x.FailedWhyPt
+	}
+	return ""
 }
 
 // CombatLogSpellTarget is what a cast did to one target, in the log. Its fields
@@ -26108,7 +26147,9 @@ type ReactionWindow struct {
 	//	*ReactionWindow_Parry
 	//	*ReactionWindow_SlowFall
 	//	*ReactionWindow_EffectSave
-	Prompt        isReactionWindow_Prompt `protobuf_oneof:"prompt"`
+	Prompt isReactionWindow_Prompt `protobuf_oneof:"prompt"`
+	// Only the master: the window holds nothing, and the combat goes on while it is open.
+	HoldsNothing  bool `protobuf:"varint,46,opt,name=holds_nothing,json=holdsNothing,proto3" json:"holds_nothing,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -26422,6 +26463,13 @@ func (x *ReactionWindow) GetEffectSave() *EffectSavePrompt {
 		}
 	}
 	return nil
+}
+
+func (x *ReactionWindow) GetHoldsNothing() bool {
+	if x != nil {
+		return x.HoldsNothing
+	}
+	return false
 }
 
 type isReactionWindow_Prompt interface {
@@ -27582,8 +27630,8 @@ func (x *ParryPrompt) GetArmorClassWithParry() int32 {
 	return 0
 }
 
-// LegendaryResistancePrompt: the failed saving throws of a held action that a creature with
-// Legendary Resistance may turn into successes. Only the master reads it.
+// LegendaryResistancePrompt: the failed saving throws, of a held action or of a window that holds
+// nothing, that a creature with Legendary Resistance may turn into successes. Only the master reads it.
 type LegendaryResistancePrompt struct {
 	state         protoimpl.MessageState      `protogen:"open.v1"`
 	Offers        []*LegendaryResistanceOffer `protobuf:"bytes,1,rep,name=offers,proto3" json:"offers,omitempty"`
@@ -32624,7 +32672,7 @@ const file_meurpg_play_v1_combat_proto_rawDesc = "" +
 	"\x11inspiration_offer\x18\a \x01(\v2'.meurpg.play.v1.OutsideInspirationOfferB\x02\x18\x01R\x10inspirationOffer\x12?\n" +
 	"\vlucky_offer\x18\b \x01(\v2\x1a.meurpg.play.v1.LuckyOfferB\x02\x18\x01R\n" +
 	"luckyOffer\x12E\n" +
-	"\x0fheld_roll_offer\x18\t \x01(\v2\x1d.meurpg.play.v1.HeldRollOfferR\rheldRollOffer\"\xc6\x05\n" +
+	"\x0fheld_roll_offer\x18\t \x01(\v2\x1d.meurpg.play.v1.HeldRollOfferR\rheldRollOffer\"\x82\x06\n" +
 	"\tSpellCast\x12\x17\n" +
 	"\acast_id\x18\x01 \x01(\tR\x06castId\x12\x1b\n" +
 	"\tspell_key\x18\x02 \x01(\tR\bspellKey\x12-\n" +
@@ -32642,7 +32690,9 @@ const file_meurpg_play_v1_combat_proto_rawDesc = "" +
 	"\x0emetamagic_keys\x18\x1e \x03(\tR\rmetamagicKeys\x120\n" +
 	"\x14sorcery_points_spent\x18\x1f \x01(\x05R\x12sorceryPointsSpent\x12\x1d\n" +
 	"\n" +
-	"steed_note\x18  \x01(\tR\tsteedNoteB\x13\n" +
+	"steed_note\x18  \x01(\tR\tsteedNote\x12\x16\n" +
+	"\x06failed\x18! \x01(\bR\x06failed\x12\"\n" +
+	"\rfailed_why_pt\x18\" \x01(\tR\vfailedWhyPtB\x13\n" +
 	"\x11_effect_threshold\"\xa1\x02\n" +
 	"\x12UseReactionRequest\x12\x1f\n" +
 	"\vcampaign_id\x18\x01 \x01(\tR\n" +
@@ -33001,7 +33051,7 @@ const file_meurpg_play_v1_combat_proto_rawDesc = "" +
 	"\bmodifier\x18\a \x01(\x05R\bmodifier\"3\n" +
 	"\rCombatLogDoor\x12\x10\n" +
 	"\x03col\x18\x01 \x01(\x05R\x03col\x12\x10\n" +
-	"\x03row\x18\x02 \x01(\x05R\x03row\"\x9a\x05\n" +
+	"\x03row\x18\x02 \x01(\x05R\x03row\"\xd6\x05\n" +
 	"\x0eCombatLogSpell\x12-\n" +
 	"\x04slot\x18\x01 \x01(\v2\x19.meurpg.play.v1.SpellSlotR\x04slot\x12>\n" +
 	"\atargets\x18\x02 \x03(\v2$.meurpg.play.v1.CombatLogSpellTargetR\atargets\x12$\n" +
@@ -33016,7 +33066,9 @@ const file_meurpg_play_v1_combat_proto_rawDesc = "" +
 	"\x13revived_death_round\x18\n" +
 	" \x01(\x05H\x01R\x11revivedDeathRound\x88\x01\x01\x12%\n" +
 	"\x0emetamagic_keys\x18\x1e \x03(\tR\rmetamagicKeys\x120\n" +
-	"\x14sorcery_points_spent\x18\x1f \x01(\x05R\x12sorceryPointsSpentB\x13\n" +
+	"\x14sorcery_points_spent\x18\x1f \x01(\x05R\x12sorceryPointsSpent\x12\x16\n" +
+	"\x06failed\x18  \x01(\bR\x06failed\x12\"\n" +
+	"\rfailed_why_pt\x18! \x01(\tR\vfailedWhyPtB\x13\n" +
 	"\x11_effect_thresholdB\x16\n" +
 	"\x14_revived_death_round\"\xc8\x06\n" +
 	"\x14CombatLogSpellTarget\x12\x1b\n" +
@@ -33150,7 +33202,7 @@ const file_meurpg_play_v1_combat_proto_rawDesc = "" +
 	"\x0ftarget_defeated\x18\t \x01(\bR\x0etargetDefeated\"F\n" +
 	"\fReactionWait\x12\x19\n" +
 	"\btitle_pt\x18\x01 \x01(\tR\atitlePt\x12\x1b\n" +
-	"\tdetail_pt\x18\x02 \x01(\tR\bdetailPt\"\xd6\x0f\n" +
+	"\tdetail_pt\x18\x02 \x01(\tR\bdetailPt\"\xfb\x0f\n" +
 	"\x0eReactionWindow\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x120\n" +
 	"\x04kind\x18\x02 \x01(\x0e2\x1c.meurpg.play.v1.ReactionKindR\x04kind\x12<\n" +
@@ -33194,7 +33246,8 @@ const file_meurpg_play_v1_combat_proto_rawDesc = "" +
 	"\x05parry\x18, \x01(\v2\x1b.meurpg.play.v1.ParryPromptH\x00R\x05parry\x12=\n" +
 	"\tslow_fall\x18- \x01(\v2\x1e.meurpg.play.v1.SlowFallPromptH\x00R\bslowFall\x12C\n" +
 	"\veffect_save\x18( \x01(\v2 .meurpg.play.v1.EffectSavePromptH\x00R\n" +
-	"effectSaveB\b\n" +
+	"effectSave\x12#\n" +
+	"\rholds_nothing\x18. \x01(\bR\fholdsNothingB\b\n" +
 	"\x06prompt\"\xcd\a\n" +
 	"\x0fReactionTrigger\x12\x19\n" +
 	"\bactor_id\x18\x01 \x01(\tR\aactorId\x12\x1f\n" +

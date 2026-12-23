@@ -34,7 +34,8 @@ func newBeams(t *testing.T) *armed {
 func beamFight(t *testing.T) (*armed, *playv1.Encounter) {
 	t.Helper()
 	a := newBeams(t)
-	return a, a.hitFight(t)
+	e := a.hitFight(t)
+	return a, e
 }
 
 // effectsOf are the lasting effects of the source on the combatant, as the master lists them.

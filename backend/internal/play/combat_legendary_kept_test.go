@@ -7,7 +7,6 @@ import (
 
 	charactersv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/characters/v1"
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
-	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
 )
@@ -115,9 +114,9 @@ func TestKeptDice(t *testing.T) {
 // The window an NPC-caster's cast would not open, and the closing text of the master's own window.
 func TestLegendaryResistance_AClosedWindowNamesNoReactor(t *testing.T) {
 	t.Parallel()
-	n := reactionNote{window: playdb.ReactionWindow{Kind: string(reaction.LegendaryResistance)}, reason: reaction.ReasonTriggerGone, byItself: true}
-	if got, want := closedText(n, playdb.Combatant{}, false, true), "A Resistência Lendária fechou: o gatilho não vale mais."; got != want {
-		t.Errorf("closedText() = %q, want %q", got, want)
+	n := reaction.Closed{Kind: reaction.LegendaryResistance, Reason: reaction.ReasonTriggerGone}
+	if got, want := reaction.ClosedText(n, true), "A Resistência Lendária fechou: o gatilho não vale mais."; got != want {
+		t.Errorf("ClosedText() = %q, want %q", got, want)
 	}
 }
 

@@ -82,6 +82,29 @@ func TestMistyStepOntoTheMountsOwnSquareIsRefused(t *testing.T) {
 	wantBlockedBy(t, "the master on the mount's square", err, blockedOccupied)
 }
 
+// The square of a mount the player does not see, picked by its own rider, is a taken one: the cast fails, is spent and moves nobody.
+func TestMistyStepOntoAHiddenMountsOwnSquareFails(t *testing.T) {
+	t.Parallel()
+	c := mountedMisty(t)
+	c.hide(t, "Ogro")
+	res, err := c.misty(t, c.ana, at(12, 7))
+	if err != nil {
+		t.Fatalf("CastSpell(Misty Step) error = %v", err)
+	}
+	wantFailedCast(t, "the answer", res.GetCast().GetFailed(), res.GetCast().GetFailedWhyPt(), "")
+	c.wantCasterSpent(t, [2]int32{12, 7})
+	if got := c.rideRowOf(t, "Pensantus"); got.MountedOn != c.id(t, "Ogro") {
+		t.Errorf("Pensantus = %+v, want still on the Ogro", got)
+	}
+	e := c.get(t, c.master)
+	for who, u := range map[string]*user{"the caster's player": c.ana, "another player": c.caio} {
+		line := c.spellLineOf(t, u, e)
+		wantFailedCast(t, who, line.GetFailed(), line.GetFailedWhyPt(), "")
+	}
+	line := c.spellLineOf(t, c.master, e)
+	wantFailedCast(t, "the master", line.GetFailed(), line.GetFailedWhyPt(), "Havia uma criatura no espaço escolhido.")
+}
+
 // Red: a rider that mounted this turn still casts.
 func TestMistyStepAfterTheTurnsMountIsStillCast(t *testing.T) {
 	t.Parallel()
@@ -114,14 +137,46 @@ func TestMistyStepWithNoSquareLeavesTheRiderMounted(t *testing.T) {
 	}
 }
 
-// Control: a player's rider of a mount the master hid is still refused as for an
-// unavailable square.
-func TestMistyStepOfAPlayersRiderOfAHiddenMountIsUnavailable(t *testing.T) {
+// The rider of a mount the master hid lands as the rider of any mount does, and the dismount is the master's to read.
+func TestMistyStepOfAPlayersRiderOfAHiddenMountLands(t *testing.T) {
 	t.Parallel()
 	c := mountedMisty(t)
 	c.hide(t, "Ogro")
-	_, err := c.misty(t, c.ana, at(7, 7))
-	wantBlockedBy(t, "a rider of a hidden mount", err, blockedUnavailable)
+	res, err := c.misty(t, c.ana, at(7, 7))
+	if err != nil || res.GetCast().GetFailed() {
+		t.Fatalf("CastSpell(Misty Step) = %v, %v; want a cast that lands", res.GetCast(), err)
+	}
+	wantLeftTheMount(t, c, "Pensantus", [2]int32{7, 7}, [2]int32{12, 7})
+	for u, want := range map[*user]int{c.master: 1, c.ana: 0} {
+		if lines := c.linesOfKind(t, u, playv1.CombatLogKind_COMBAT_LOG_KIND_DISMOUNTED); len(lines) != want {
+			t.Errorf("the dismounted lines = %v, want %d", lines, want)
+		}
+	}
+	c.undoLast(t)
+	if got := c.rideRowOf(t, "Pensantus"); got.Col != 12 || got.Row != 7 || got.MountedOn != c.id(t, "Ogro") {
+		t.Errorf("after one undo Pensantus = %+v, want on the Ogro on (12,7)", got)
+	}
+}
+
+// The dismount from a hidden mount stays the master's line after the mount is shown.
+func TestMistyStepFromAHiddenMountKeepsTheDismountTheMasters(t *testing.T) {
+	t.Parallel()
+	c := mountedMisty(t)
+	c.hide(t, "Ogro")
+	if _, err := c.misty(t, c.ana, at(7, 7)); err != nil {
+		t.Fatalf("CastSpell(Misty Step) error = %v", err)
+	}
+	e := c.get(t, c.master)
+	if _, err := c.master.combat.SetCombatantHidden(t.Context(), connect.NewRequest(&playv1.SetCombatantHiddenRequest{
+		CampaignId: c.campaignID, EncounterId: e.GetId(), CombatantId: c.id(t, "Ogro"), IdempotencyKey: newKey(), Hidden: false,
+	})); err != nil {
+		t.Fatalf("SetCombatantHidden() error = %v", err)
+	}
+	for u, want := range map[*user]int{c.master: 1, c.ana: 0, c.caio: 0} {
+		if lines := c.linesOfKind(t, u, playv1.CombatLogKind_COMBAT_LOG_KIND_DISMOUNTED); len(lines) != want {
+			t.Errorf("the dismounted lines = %v, want %d", lines, want)
+		}
+	}
 }
 
 // mistyWizard is a wizard NPC that knows and prepared Misty Step.

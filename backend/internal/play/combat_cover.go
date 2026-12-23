@@ -151,30 +151,6 @@ var (
 func (c coverView) key() string       { return coverKeys[c.degree] }
 func (c coverView) sourceKey() string { return sourceKeys[c.source] }
 
-// coverDegreeProto is a cover as the API says it: NONE when there is none.
-func coverDegreeProto(key string) playv1.CoverDegree {
-	switch key {
-	case "half":
-		return playv1.CoverDegree_COVER_DEGREE_HALF
-	case "three_quarters":
-		return playv1.CoverDegree_COVER_DEGREE_THREE_QUARTERS
-	case "total":
-		return playv1.CoverDegree_COVER_DEGREE_TOTAL
-	}
-	return playv1.CoverDegree_COVER_DEGREE_NONE
-}
-
-// coverSourceProto is a cover's source as the API says it: UNSPECIFIED for none.
-func coverSourceProto(key string) playv1.CoverSource {
-	switch key {
-	case "map":
-		return playv1.CoverSource_COVER_SOURCE_MAP
-	case "mark":
-		return playv1.CoverSource_COVER_SOURCE_MARK
-	}
-	return playv1.CoverSource_COVER_SOURCE_UNSPECIFIED
-}
-
 // errCoverTotal is the refusal of a target with total cover.
 func errCoverTotal() error {
 	return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_TARGET_COVER_TOTAL, "the target has total cover")

@@ -65,10 +65,12 @@ func TestHarmThatIsNotFromTheCastersSideLeavesTheCharm(t *testing.T) {
 		harm func(*testing.T, *armed, *playv1.Encounter)
 	}{
 		{"a creature of the target's own side", func(t *testing.T, a *armed, e *playv1.Encounter) {
+			t.Helper()
 			a.passTo(t, e, "Goblin")
 			a.charmStrike(t, e, a.master, "Goblin", sword, "Bandido", 1)
 		}},
 		{"nobody: the master's correction", func(t *testing.T, a *armed, e *playv1.Encounter) {
+			t.Helper()
 			if _, err := a.adjustHP(t, e, "Bandido", damageHP(2)); err != nil {
 				t.Fatalf("AdjustCombatantHitPoints() error = %v", err)
 			}
@@ -87,7 +89,7 @@ func TestHarmThatIsNotFromTheCastersSideLeavesTheCharm(t *testing.T) {
 }
 
 // trapHurts plants a trap's damage for the character, as the master applies it.
-func (a *armed) trapHurts(t *testing.T, e *playv1.Encounter, amount int32) {
+func (a *armed) trapHurts(t *testing.T, amount int32) {
 	t.Helper()
 	d, err := playdb.New(a.h.pool).InsertTrapDamage(t.Context(), playdb.InsertTrapDamageParams{
 		GameSessionID: a.master.liveSession(t, a.campaignID).GetGameSession().GetId(), TrapPointID: newKey(), FireID: newKey(),
@@ -112,7 +114,7 @@ func TestATrapsDamageLeavesTheCharm(t *testing.T) {
 	if t.Failed() {
 		t.FailNow()
 	}
-	a.trapHurts(t, e, 3)
+	a.trapHurts(t, 3)
 	a.wantCharmed(t, e, "after the trap", charmPersonSpell, "Brisa")
 	a.allyHits(t, e, "Brisa")
 	a.wantNotCharmed(t, e, "then an ally's hit", charmPersonSpell, "Brisa")

@@ -86,7 +86,7 @@ func (s *Service) windowToAnswer(ctx context.Context, c *combatTx, m authz.Membe
 // notTheirs says the player is not the one who answers the window: it is not the reactor's player, the reactor is a creature, or
 // the window is a hidden creature's, which is the master's alone (RN-10).
 func notTheirs(m authz.Membership, w playdb.ReactionWindow, reactor playdb.Combatant) bool {
-	return w.ReactorID == nil || reactor.ID == "" || reactor.UserID == nil || *reactor.UserID != m.UserID || isCreature(reactor) || windowTriggerOf(w).Hidden
+	return w.ReactorID == nil || reactor.ID == "" || reactor.UserID == nil || *reactor.UserID != m.UserID || isCreature(reactor) || windowTriggerOf(w).Hidden || !holds(w)
 }
 
 // mustBeOpen refuses an answer to a window that is not open: one answered already lost the race

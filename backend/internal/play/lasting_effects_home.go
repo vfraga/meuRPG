@@ -12,6 +12,7 @@ import (
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
+	"github.com/PuraFome/meuRPG/backend/internal/play/effectmods"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
@@ -109,9 +110,11 @@ func (s *Service) putCharacterEffect(ctx context.Context, c *combatTx, plan cast
 		return playdb.CharacterEffect{}, fmt.Errorf("encode the modifiers: %w", err)
 	}
 	// The same spell on the same target does not stack (SRD 5.1, Combining Magical Effects).
-	if _, err := c.q.DeleteCharacterEffectsOfSpell(ctx, playdb.DeleteCharacterEffectsOfSpellParams{CharacterID: characterID, SourceKey: plan.spell, GroupID: plan.row.ID}); err != nil {
+	replaced, err := c.q.DeleteCharacterEffectsOfSpell(ctx, playdb.DeleteCharacterEffectsOfSpellParams{CharacterID: characterID, SourceKey: plan.spell, GroupID: plan.row.ID})
+	if err != nil {
 		return playdb.CharacterEffect{}, fmt.Errorf("replace the same spell: %w", err)
 	}
+	c.news().effectsTold(characterEffects(replaced)...)
 	p := playdb.InsertCharacterEffectParams{
 		CampaignID: c.session.CampaignID, CharacterID: characterID, SourceCharacterID: &caster, GroupID: plan.row.ID, SourceKey: plan.spell,
 		SourceKind: "spell", Concentration: def.Concentration, ConditionKeys: append([]string{}, def.Conditions...), Modifiers: body,
@@ -124,6 +127,7 @@ func (s *Service) putCharacterEffect(ctx context.Context, c *combatTx, plan cast
 	if err != nil {
 		return playdb.CharacterEffect{}, fmt.Errorf("put the effect on the character: %w", err)
 	}
+	c.news().effectsTold(row)
 	return row, nil
 }
 
@@ -134,6 +138,7 @@ func (s *Service) endCharacterEffectsOfCast(ctx context.Context, c *combatTx, ca
 	if err != nil {
 		return fmt.Errorf("end the effects of a cast: %w", err)
 	}
+	c.news().effectsTold(characterEffects(gone)...)
 	var touched []string
 	for _, r := range gone {
 		touched = append(touched, r.CharacterID)
@@ -173,6 +178,7 @@ func (s *Service) advanceGameTime(ctx context.Context, c *combatTx, seconds int3
 	if err != nil {
 		return fmt.Errorf("move game time on: %w", err)
 	}
+	c.news().effectsTold(characterEffects(rows)...)
 	var touched []string
 	var ended []playdb.CharacterEffect
 	for _, r := range rows {
@@ -198,6 +204,7 @@ func (s *Service) endLongRestEffects(ctx context.Context, c *combatTx) error {
 	if err != nil {
 		return fmt.Errorf("end the effects that last until a long rest: %w", err)
 	}
+	c.news().effectsTold(characterEffects(gone)...)
 	var touched []string
 	for _, r := range gone {
 		touched = append(touched, r.CharacterID)
@@ -283,6 +290,7 @@ func (s *Service) bringEffectIn(ctx context.Context, c *combatTx, all []playdb.C
 	if err := c.q.DeleteCharacterEffect(ctx, r.ID); err != nil {
 		return fmt.Errorf("take the effect off the character: %w", err)
 	}
+	c.news().effectsTold(r)
 	return nil
 }
 
@@ -378,9 +386,11 @@ func (s *Service) giveEffectBack(ctx context.Context, c *combatTx, cs []playdb.C
 			p.SourceCharacterID = &cs[j].CharacterID
 		}
 	}
-	if _, err := c.q.InsertCharacterEffect(ctx, p); err != nil {
+	row, err := c.q.InsertCharacterEffect(ctx, p)
+	if err != nil {
 		return fmt.Errorf("give the effect back to the character: %w", err)
 	}
+	c.news().effectsTold(row)
 	if err := c.q.DeleteLastingEffect(ctx, st.ID); err != nil {
 		return fmt.Errorf("take the effect off the combatant: %w", err)
 	}
@@ -411,7 +421,7 @@ func (s *Service) giveCharacterTempHP(ctx context.Context, c *combatTx, row play
 	}
 	v, err := s.vitals.GetVitalsTx(ctx, c.tx, c.session.CampaignID, row.CharacterID)
 	if connect.CodeOf(err) == connect.CodeNotFound { // no vitals: no hit points to give, and nothing to take back
-		return c.q.SetCharacterEffectModifiers(ctx, playdb.SetCharacterEffectModifiersParams{ID: row.ID, Modifiers: claimedTempHP(mods, 0)})
+		return c.q.SetCharacterEffectModifiers(ctx, playdb.SetCharacterEffectModifiersParams{ID: row.ID, Modifiers: effectmods.ClaimedTempHP(mods, 0)})
 	}
 	if err != nil {
 		return err
@@ -421,7 +431,7 @@ func (s *Service) giveCharacterTempHP(ctx context.Context, c *combatTx, row play
 	} else if err := s.raiseCharacterTempHP(ctx, c, row, amount); err != nil {
 		return err
 	}
-	return c.q.SetCharacterEffectModifiers(ctx, playdb.SetCharacterEffectModifiersParams{ID: row.ID, Modifiers: claimedTempHP(mods, amount)})
+	return c.q.SetCharacterEffectModifiers(ctx, playdb.SetCharacterEffectModifiersParams{ID: row.ID, Modifiers: effectmods.ClaimedTempHP(mods, amount)})
 }
 
 // priorCharacterClaim is the temp_hp claim of the same spell's effect another casting left on the character,
@@ -457,9 +467,10 @@ func (s *Service) raiseCharacterTempHP(ctx context.Context, c *combatTx, row pla
 		if o.ID == row.ID || combat.TempHPClaim(modifiersOf(o.Modifiers)) == 0 {
 			continue
 		}
-		if err := c.q.SetCharacterEffectModifiers(ctx, playdb.SetCharacterEffectModifiersParams{ID: o.ID, Modifiers: claimedTempHP(modifiersOf(o.Modifiers), 0)}); err != nil {
+		if err := c.q.SetCharacterEffectModifiers(ctx, playdb.SetCharacterEffectModifiersParams{ID: o.ID, Modifiers: effectmods.ClaimedTempHP(modifiersOf(o.Modifiers), 0)}); err != nil {
 			return fmt.Errorf("drop the claim of an older effect: %w", err)
 		}
+		c.news().effectsTold(o)
 	}
 	return nil
 }

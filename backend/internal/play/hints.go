@@ -43,6 +43,8 @@ type hints struct {
 	events  []told
 	afters  []func(ctx context.Context, say func(campaignID string, ev live.Event))
 	touched bool
+	// news is what changed of the casts and the effects on characters (casting_hint.go).
+	news castNews
 	// heldTold are those the attempt already told HeldRollsChanged, "" for the master: each is told once, however many rows changed.
 	heldTold []string
 	// replayed says the attempt found its write already made (a key used before): see replay.
@@ -56,11 +58,12 @@ type hints struct {
 type hintMark struct {
 	events, afters, heldTold int
 	touched, replayed        bool
+	news                     castNews
 }
 
 // mark keeps what the hints hold now, for rewind.
 func (h *hints) mark() hintMark {
-	return hintMark{events: len(h.events), afters: len(h.afters), touched: h.touched, heldTold: len(h.heldTold), replayed: h.replayed}
+	return hintMark{events: len(h.events), afters: len(h.afters), touched: h.touched, heldTold: len(h.heldTold), replayed: h.replayed, news: h.news}
 }
 
 // rewind forgets what was told since m, as a rolled-back savepoint forgets its writes: the streams must not hear of them.
@@ -68,7 +71,7 @@ func (h *hints) rewind(m hintMark) {
 	clear(h.events[m.events:])
 	clear(h.afters[m.afters:])
 	h.events, h.afters = h.events[:m.events], h.afters[:m.afters]
-	h.touched, h.heldTold, h.replayed = m.touched, h.heldTold[:m.heldTold], m.replayed
+	h.touched, h.heldTold, h.replayed, h.news = m.touched, h.heldTold[:m.heldTold], m.replayed, m.news
 }
 
 // told is one collected event and the campaign whose streams receive it.
@@ -189,11 +192,18 @@ func (s *Service) sendTold(ctx context.Context, h *hints) {
 	for _, t := range h.events {
 		say(t.campaignID, t.event)
 	}
-	if len(h.afters) > 0 {
-		pctx, stop := afterCommit(ctx) // committed: a caller that hangs up must not leave the streams unheard
-		defer stop()
-		for _, fn := range h.afters {
-			fn(pctx, say)
-		}
+	s.sendSteps(ctx, h, say)
+}
+
+// sendSteps runs what was collected for after the commit: the steps, then the hint of what changed of the casts.
+func (s *Service) sendSteps(ctx context.Context, h *hints, say sayFn) {
+	if len(h.afters) == 0 && h.news.campaignID == "" {
+		return
 	}
+	pctx, stop := afterCommit(ctx) // committed: a caller that hangs up must not leave the streams unheard
+	defer stop()
+	for _, fn := range h.afters {
+		fn(pctx, say)
+	}
+	s.tellCastNews(pctx, say, h.news)
 }

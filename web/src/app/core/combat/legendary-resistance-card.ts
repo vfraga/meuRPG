@@ -53,13 +53,19 @@ function sourceLine(w: ReactionWindow, actorIsPlayer: boolean, dcs: readonly num
   const same = dcs.length > 0 && dcs.every((d) => d === dcs[0]);
   const save = same ? `teste de resistência, CD ${dcs[0]}` : 'teste de resistência';
   const wait = 'espera a sua resposta; os dados já foram rolados.';
+  // A window that holds nothing: the spell is cast already, and only the failures wait.
+  const done =
+    dcs.length === 1
+      ? 'a falha desta criatura espera a sua resposta.'
+      : 'as falhas destas criaturas esperam a sua resposta.';
+  const later = w.holdsNothing ? `A magia já foi lançada; ${done}` : '';
   if (!t?.actionNamePt) {
-    return `${save[0].toUpperCase()}${save.slice(1)}. A ação ${wait}`;
+    return `${save[0].toUpperCase()}${save.slice(1)}. ${later || `A ação ${wait}`}`;
   }
   // Only a spell cast carries the spell's key; a rider's save (Golpe Atordoante) is an action, not a magic.
   const what = t.spellKey ? 'A magia' : 'A ação';
   const by = t.actorLabel ? ` ${actorIsPlayer ? `de ${t.actorLabel}` : ofThe([t.actorLabel])}` : '';
-  return `${t.actionNamePt}${by} · ${save}. ${what} ${wait}`;
+  return `${t.actionNamePt}${by} · ${save}. ${later || `${what} ${wait}`}`;
 }
 
 /** The card of a window of kind LEGENDARY_RESISTANCE, or `null` for a window without its prompt. `actorIsPlayer`: the
@@ -95,7 +101,10 @@ export function legendaryResistanceCard(
     })),
     declineLabel: 'Deixar como rolou',
     confirmLabel: one ? 'Usar Resistência Lendária' : 'Usar nas marcadas',
-    footer: 'Os jogadores veem “Esperando o mestre” e, depois, o resultado do teste.',
+    // With nothing held, no one is waiting: the card has no line about that.
+    footer: w.holdsNothing
+      ? ''
+      : 'Os jogadores veem “Esperando o mestre” e, depois, o resultado do teste.',
   };
 }
 

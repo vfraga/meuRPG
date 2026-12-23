@@ -369,7 +369,7 @@ func (s *Service) readiedGate(ctx context.Context, c *combatTx, who playdb.Comba
 	if err != nil {
 		return err
 	}
-	if slices.ContainsFunc(open, func(w playdb.ReactionWindow) bool {
+	if slices.ContainsFunc(holding(open), func(w playdb.ReactionWindow) bool {
 		return reaction.Kind(w.Kind) == reaction.Concentration && conv.OrZero(w.ReactorID) == who.ID
 	}) {
 		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_CONCENTRATION_SAVE_PENDING, "the readier's concentration save waits for its answer")

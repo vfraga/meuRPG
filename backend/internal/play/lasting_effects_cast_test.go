@@ -12,6 +12,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/damagesteps"
+	"github.com/PuraFome/meuRPG/backend/internal/play/effectmods"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/rollbonus"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -761,7 +762,7 @@ func TestTempHPClaimIsApartFromTheValue(t *testing.T) {
 	}
 	for pool, want := range map[int]int{0: 0, 3: 3} {
 		var back []rules.EffectModifier
-		if err := json.Unmarshal(claimedTempHP(mods, pool), &back); err != nil {
+		if err := json.Unmarshal(effectmods.ClaimedTempHP(mods, pool), &back); err != nil {
 			t.Fatal(err)
 		}
 		if back[0].Value != 5 || combat.TempHPClaim(back) != want {

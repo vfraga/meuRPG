@@ -4977,7 +4977,7 @@ func (x *WatchGameSessionResponse_ReactionWindowClosed) GetPassedAlone() bool {
 	return false
 }
 
-// SpellCastsChanged is the content-free hint that the casts outside a combat changed.
+// SpellCastsChanged is the content-free hint that the casts outside a combat, or the effects on characters, changed.
 type WatchGameSessionResponse_SpellCastsChanged struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields

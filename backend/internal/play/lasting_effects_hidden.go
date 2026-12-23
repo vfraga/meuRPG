@@ -49,6 +49,13 @@ func hasUnreadEffect(states map[string][]playdb.CombatantState, c playdb.Combata
 	})
 }
 
+// readsEffect says the viewer reads an effect row on the combatant it is on: the master always; its
+// own player when the master leaves it visible; the others when it is visible to everyone and they see
+// the combatant. What the master hides is his alone, the target's player included (RN-10).
+func (v combatViewer) readsEffect(st playdb.CombatantState, on playdb.Combatant) bool {
+	return v.master || (st.PlayerVisible && (v.owns(on) || (v.sees(on) && st.Audience == audienceAll)))
+}
+
 // hiddenToRoller says which sources of its own roll a combatant's player may not read the origin of: advantage.HideFor over the
 // effects it carries.
 func hiddenToRoller(states map[string][]playdb.CombatantState, who playdb.Combatant) func(combat.Source) bool {

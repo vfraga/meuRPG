@@ -275,7 +275,7 @@ The save events are not among the undoable kinds ([Undo](undo.md)), so the use s
 The one exception is the answer to a zone's catch at a cast: the undo of the cast gives its use back.
 
 **A player's action that makes the creature save** (`combat_legendary_hold.go`).
-A spell with a saving throw, on one target or many (`CastSpell`), asks the master first when a creature with the trait and a use left is among its targets, whether its save passed or failed.
+A spell with a saving throw, on one target or many (`CastSpell`), asks the master first when a creature with the trait and a use left that the caster's player sees is among its targets, whether its save passed or failed.
 The cast is held with the request, in a window of kind `legendary_resistance` that only the master reads and answers (`AnswerReaction`).
 The window offers one choice for each failed save of such a creature (none when every one passed): "Usar Resistência Lendária (restam K)", with the d20, the total, the DC and the uses left.
 The master chooses the failures to turn (`creature_ids`) or declines (`PASS`).
@@ -294,6 +294,27 @@ The app does not hide that timing.
 The players' line of the cast is a save that passed.
 A hold that is dropped (the combat ends, the cast is no longer possible, the kept dice no longer fit the save) spends nothing and leaves no part of the cast.
 The undo of the cast gives back the uses it spent, with the slot and the damage ([Undo](undo.md)).
+
+**A creature the caster's player does not see** (`combat_quiet_save.go`).
+In a player's cast, the save of such a creature is rolled and kept at the cast, and the cast does not wait for it.
+A passed save lands at once as an ordinary hit.
+A failed one lands nothing then, and opens one window on the master's screen alone, which holds nothing: no wait, no refusal and no hint to a player (`holding`).
+The master's answer lands the kept save through the same code as a target of a cast, with the same d20 and effect dice, and writes `legendary_save_answered`.
+The answer joins the line of its cast in the combat log.
+A window that the answer opens on a creature the caster's player does not see holds nothing either, and its own answer is the master's alone (`hushAnswer`).
+A rider keeps one window for two causes: a second push or fall whose own window would hold makes the open one hold (`holdFrom`), and its answer is then everybody's to read, unless the rider or the mount is hidden; a window that holds stays so.
+The undo of the second cause makes the window hold nothing again; the undo of a push that came after a fall closes the window.
+The master reads a rider's save as `Encounter.mount_save` alone, never as a window of the list.
+What a dismount window counted of its mount's defeat ends when the mount stands again (`forgetFelled`).
+The save an effect asks for damage is asked once for the damage of one answer.
+A lasting effect that concentration holds lands only if the caster concentrates, at the answer, on that cast.
+Its clock runs from the cast, and an end that has already passed lands nothing of it.
+Nothing lands on a creature that fell before the answer.
+The damage of a kept save is the area's one roll: a damage type already rolled lands with the answer, and one not rolled yet, or whose roll was taken back, waits for the roll with the others.
+The window closes with nothing landed when the creature or the caster leaves the combat, the combat ends or the cast is undone.
+The master can undo the answer, and the window opens again ([Undo](undo.md)).
+With a creature the caster's player sees in the same cast, the cast waits for that one, and the quiet window opens when it lands.
+The save of a spell zone against such a creature is an `EFFECT_SAVE` window that holds nothing ([Spell zones](spell-zones.md#the-save-question-the-end-and-the-other-effects)).
 
 **The save of a hit rider** (`combat_legendary_rider.go`).
 The answer to a rider that rolls the save of a creature with the trait and a use left is held the same way, by the same path.

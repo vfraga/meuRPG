@@ -8,6 +8,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
+	"github.com/PuraFome/meuRPG/backend/internal/play/effectmods"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/steed"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -87,7 +88,7 @@ func (f *castFlow) checkAlsoSteed(ctx context.Context) error {
 
 // hitsOnly says the effect is the damage a weapon hit adds, which is the caster's alone.
 func hitsOnly(def *rules.EffectDef) bool {
-	_, hits := hitModifierOf(def.Modifiers)
+	_, hits := effectmods.HitModifier(def.Modifiers)
 	return hits
 }
 

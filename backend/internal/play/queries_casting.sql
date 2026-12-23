@@ -4,10 +4,10 @@
 -- name: InsertSpellCast :one
 INSERT INTO spell_casts (
     campaign_id, game_session_id, caster_id, spell_key, ritual, slot_level, slot_pact, status, concentrating,
-    casting_minutes, lasts, duration_seconds, rest_ends, secret, started_at, grant_source
+    casting_minutes, lasts, duration_seconds, rest_ends, secret, started_at, grant_source, audience
 ) VALUES (
     $1, $2, $3, $4, $5, $6, $7, $8, $9,
-    $10, $11, $12, $13, $14, $15, $16
+    $10, $11, $12, $13, $14, $15, $16, $17
 )
 RETURNING *;
 
@@ -52,7 +52,7 @@ ORDER BY started_at, id;
 UPDATE spell_casts
 SET status = $2, end_reason = $3, ended_at = $4, concentrating = $5, targets = $6,
     dice_count = $7, dice_sides = $8, roll_faces = $9, roll_total = $10, physical = $11,
-    creature_ids = $12, cast_at = $13, slot_level = $14, slot_pact = $15
+    creature_ids = $12, cast_at = $13, slot_level = $14, slot_pact = $15, audience = $16
 WHERE id = $1
 RETURNING *;
 

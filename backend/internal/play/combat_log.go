@@ -9,6 +9,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
+
 	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -27,6 +29,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/statblock"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
@@ -305,7 +308,7 @@ var deltaSafeKinds = map[string]bool{
 	eventAttackRolled: true, eventDamageRolled: true, eventDamageApplied: true, eventDamageDiscarded: true,
 	eventActionTaken: true, eventHitPointsAdjusted: true, eventDeathSaveRolled: true, eventDeathConfirmed: true,
 	eventConditionsSet: true, eventSpellCast: true, eventReactionUsed: true, eventReactionDeclined: true,
-	eventLegendarySpent: true, eventRechargeRolled: true, eventFeatureUsed: true,
+	eventLegendarySpent: true, eventRechargeRolled: true, eventFeatureUsed: true, eventLegendarySaveAnswered: true,
 }
 
 // sinceSeqOf is the number the log is filtered by: sinceSeq, or 0 (the whole log) when an event after it may have changed an
@@ -543,6 +546,7 @@ func buildLog(events []playdb.ListEncounterEventsRow) []*logEntry {
 	b := &logBuilder{
 		byPending: map[string]*logEntry{},
 		byFiring:  map[string]*logEntry{},
+		byCast:    map[string]*logEntry{},
 		byMove:    map[string]*logEntry{},
 		moveOf:    map[string]string{},
 		byCut:     map[string][]*logEntry{},
@@ -588,6 +592,7 @@ func undoneEvents(events []playdb.ListEncounterEventsRow) map[string]bool {
 type logBuilder struct {
 	byPending map[string]*logEntry
 	byFiring  map[string]*logEntry
+	byCast    map[string]*logEntry
 	// An opportunity offer's answer without an attack (a decline, a skip) is no
 	// line, but the master's undo can take it back: it belongs to the entry of
 	// the move that made the offer, so that entry is the one to undo.
@@ -639,6 +644,7 @@ var logHandlers = map[string]logHandler{
 	eventTurnPartEnded:           plainLine(playv1.CombatLogKind_COMBAT_LOG_KIND_TURN_PART_ENDED),
 	eventAttackRolled:            (*logBuilder).attackRolled,
 	eventSpellCast:               (*logBuilder).spellCast,
+	eventLegendarySaveAnswered:   (*logBuilder).saveAnswered,
 	eventTrapTriggered:           (*logBuilder).trapTriggered,
 	eventRollModeAnswered:        (*logBuilder).rollModeAnswered,
 	eventLastingAdded:            effectLine,
@@ -851,15 +857,34 @@ func (b *logBuilder) attackRolled(_ playdb.ListEncounterEventsRow, entry *logEnt
 func (b *logBuilder) spellCast(_ playdb.ListEncounterEventsRow, entry *logEntry) bool {
 	entry.kind = playv1.CombatLogKind_COMBAT_LOG_KIND_SPELL_CAST
 	entry.pend = map[string]*damageLog{}
-	for _, h := range entry.ev.Hits {
+	b.byCast[entry.ev.CastID] = entry
+	b.registerHits(entry, entry.ev.Hits)
+	return true
+}
+
+// registerHits puts the pending damages of a cast's targets on its entry.
+func (b *logBuilder) registerHits(host *logEntry, hits []castHit) {
+	for _, h := range hits {
 		for _, id := range append([]string{h.Pending}, h.More...) {
 			if id != "" {
-				entry.pend[id] = &damageLog{status: playv1.PendingDamageStatus_PENDING_DAMAGE_STATUS_AWAITING_ROLL}
-				b.byPending[id] = entry
+				host.pend[id] = &damageLog{status: playv1.PendingDamageStatus_PENDING_DAMAGE_STATUS_AWAITING_ROLL}
+				b.byPending[id] = host
 			}
 		}
 	}
-	return true
+}
+
+// saveAnswered joins the targets of an answered quiet window to the line of their cast; it is no line of its own.
+func (b *logBuilder) saveAnswered(e playdb.ListEncounterEventsRow, entry *logEntry) bool {
+	if host, ok := b.byCast[entry.ev.CastID]; ok {
+		host.ev.Hits = append(host.ev.Hits, entry.ev.Hits...)
+		b.registerHits(host, entry.ev.Hits)
+		for _, roll := range entry.ev.Rolls {
+			host.landRolled(roll)
+		}
+		host.hosts = append(host.hosts, e.ID)
+	}
+	return false
 }
 
 // hitRider is an answered rider: the damage a creature's rider opened (a ghoul's poison) is hosted by its event, as a
@@ -1532,7 +1557,7 @@ func (e *logEntry) fillAttack(c *logViewing, out *playv1.CombatLogEntry) bool {
 	out.AsReaction = e.ev.AsReaction
 	out.ReturnedToReach, out.ReturnBlocked = e.returned, v.master && e.returnBlocked
 	coverKey, coverSource := e.ev.coverFor(v)
-	out.Cover, out.CoverSource = coverDegreeProto(coverKey), coverSourceProto(coverSource)
+	out.Cover, out.CoverSource = apiwords.CoverDegree(coverKey), apiwords.CoverSource(coverSource)
 	if v.master && e.ev.TargetAC > 0 { // "CA 17: 15 + 2 de meia cobertura": a player never gets an armor class (RN-20)
 		out.TargetArmorClass, out.CoverBonus = &e.ev.TargetAC, e.ev.CoverBonus
 	}
@@ -1627,7 +1652,7 @@ func (e *logEntry) fillAnswer(c *logViewing, out *playv1.CombatLogEntry) bool {
 }
 
 func (e *logEntry) fillState(_ *logViewing, out *playv1.CombatLogEntry) bool {
-	out.State = &playv1.CombatLogStateChange{Kind: stateKindProto(e.ev.StateKind), Started: e.ev.StateStarted, Reason: e.ev.StateReason}
+	out.State = &playv1.CombatLogStateChange{Kind: apiwords.StateKind(e.ev.StateKind), Started: e.ev.StateStarted, Reason: e.ev.StateReason}
 	if e.ev.StateKind == stateTable {
 		out.State.Key, out.State.NamePt = e.ev.Key, e.ev.StateName
 	}
@@ -1759,6 +1784,7 @@ func (e *logEntry) spellView(v combatViewer, byID map[string]playdb.Combatant) *
 	caster := byID[e.ev.Actor]
 	out := &playv1.CombatLogSpell{Slot: slotProto(e.ev.Slot, v, caster), Concentrating: e.ev.Concentrate, ConcentrationEndedKey: concentrationEndedFor(e.ev.ConcEnded, v, caster)}
 	out.EffectKind, out.PoolRoll, out.EffectConditionKey, out.EffectThreshold = effectHeader(e.ev, v, caster)
+	out.Failed, out.FailedWhyPt = e.ev.Read(v.readsFailureCause())
 	out.MaterialSpent = e.ev.Material && (v.master || v.owns(caster)) // the diamonds are the caster's and the master's line
 	if e.ev.Res != nil && e.ev.Res.Kind == resMetamagic {
 		out.MetamagicKeys, out.SorceryPointsSpent = e.ev.Res.Keys, e.ev.Res.Spent
@@ -1791,7 +1817,7 @@ func (e *logEntry) spellTargetView(v combatViewer, h castHit, caster, target pla
 		Effect: effectView(h, v, target),
 	}
 	coverKey, coverSource := h.coverFor(v, e.ev.CoverUsers)
-	t.Cover, t.CoverSource = coverDegreeProto(coverKey), coverSourceProto(coverSource)
+	t.Cover, t.CoverSource = apiwords.CoverDegree(coverKey), apiwords.CoverSource(coverSource)
 	t.Hidden = v.master && h.HiddenAtCast
 	t.NoEffectReason = v.noEffectReason(h, target)
 	t.PushedFt, t.PushNoMap, t.PushStopped = pushedFt(h.Pushed), pushedNoMap(h.Pushed), pushedStopped(h.Pushed)
@@ -1848,7 +1874,7 @@ func (d *damageLog) viewAmount(out *playv1.CombatLogDamage, v combatViewer, targ
 		out.Amount = d.hit.Shown
 	}
 	out.Half, out.Healing = d.hit.Half, r.Heal
-	out.CriticalRule, out.CriticalMax = pendingCriticalRule(r.Critical, r.CriticalMaxRule), r.CriticalMax
+	out.CriticalRule, out.CriticalMax = apiwords.CriticalRule(r.Critical, r.CriticalMaxRule), r.CriticalMax
 	if r.Heal && !v.master && !v.owns(target) {
 		// A heal capped at the maximum would tell how many hit points the target
 		// lacked: everyone but the master and the target's player gets the roll (RN-20).
@@ -1905,7 +1931,7 @@ func (e *logEntry) damage(dice, master, targetsOwn, showDC bool, out *playv1.Com
 		return d // the attack hit and its damage is not rolled yet
 	}
 	d.Amount, d.DamageTypeKey, d.DamageTypePt = e.dmg.Amount, e.dmg.DamageType, damageTypePT[e.dmg.DamageType]
-	d.CriticalRule, d.CriticalMax = pendingCriticalRule(e.dmg.Critical, e.dmg.CriticalMaxRule), e.dmg.CriticalMax
+	d.CriticalRule, d.CriticalMax = apiwords.CriticalRule(e.dmg.Critical, e.dmg.CriticalMaxRule), e.dmg.CriticalMax
 	if dice {
 		d.ExtraDiceCount, d.ExtraDiceNamePt = e.dmg.ExtraDice, critdice.ExtraDiceName(e.dmg.ExtraDice, e.dmg.SavageDice)
 		d.Roll = diceRoll(e.dmg.DiceCount, e.dmg.DiceSides, e.dmg.Faces, e.dmg.Modifier, e.dmg.Amount, e.dmg.Physical)
@@ -2055,7 +2081,7 @@ func (n *keyNames) of(ctx context.Context, c playdb.Combatant, key string) strin
 		}
 		n.byCharacter[sheetKey(c)] = sheet
 	}
-	if name, found := sheetActionName(sheet, key); found {
+	if name, found := statblock.ActionName(sheet, key); found {
 		return name
 	}
 	if strings.HasPrefix(key, "spell:") && !isCreature(c) {
@@ -2080,27 +2106,6 @@ func (n *keyNames) choiceText(ctx context.Context, c playdb.Combatant, key, choi
 		}
 	}
 	return ""
-}
-
-// sheetActionName is the name of the key among the attacks, the actions and the feature
-// actions of a sheet, in that order; found says the sheet has the key.
-func sheetActionName(sheet link.Sheet, key string) (name string, found bool) {
-	for _, a := range sheet.Attacks {
-		if a.Key == key {
-			return a.Name, true
-		}
-	}
-	for _, a := range sheet.Actions {
-		if a.Key == key {
-			return a.Name, true
-		}
-	}
-	for _, a := range sheet.FeatureActions {
-		if a.Key == key {
-			return a.Name, true
-		}
-	}
-	return "", false
 }
 
 // contentName is the name of a content key in the campaign's content, "" when it

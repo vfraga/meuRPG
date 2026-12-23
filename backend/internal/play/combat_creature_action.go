@@ -418,7 +418,7 @@ func (f *creatureFlow) sealPlaced(ctx context.Context) error {
 	if dir := f.req.GetDirection(); dir != nil {
 		made.Dx, made.Dy = dir.GetDx(), dir.GetDy()
 	}
-	return f.s.settleHidden(ctx, f.c, f.m, f.v, f.area, f.plan.Key, nil, made)
+	return f.s.settleHidden(ctx, f.c, f.m, f.v, f.area, f.plan.Key, nil, nil, made)
 }
 
 // creatureResponse answers from what the transaction left.

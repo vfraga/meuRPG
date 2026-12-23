@@ -326,6 +326,10 @@ Ids, spell keys and numbers, no personal data; cascades with the campaign, the s
 - `targets` is JSON with, per target, the character, the effect (`narrated`, `heal`, `temporary_hit_points`, `max_hit_points`, `armor_class`), the amounts and the HP before and after.
   `roll_faces` are the faces a healing spell rolled and `creature_ids` the creatures a summon made.
 - `secret` is set when an NPC that is not on stage cast it.
+- `audience` (`UUID[]`, `NULL`) is the accounts of the players of the scene when the cast was made, plus the ones in it when a long casting finishes; a scene counts only while it is open, so a finish with none open keeps the list as it is.
+  `NULL` is none kept (the scene was open to the whole table, at the cast or at the finish, or none was open at the cast, or the row is older than the column): the scene open now rules.
+  An empty list is nobody.
+  It is never sent to a client, and erasing an account takes its ID out of it.
 - `carried_encounter_id` is the combat that carries the caster's concentration while a long cast goes on in it (`SET NULL`).
 - Two partial unique indexes make the rules a fact of the table: one `casting` row per caster and one concentrating live row per caster.
 
@@ -474,7 +478,7 @@ Cascades with the session or the character; the index is by session.
   No player's map revision counts it.
   An attack or an action that spent a limited action keeps `limit_key` on its ordinary event, the key for the undo.
 - A `free_roll_rolled` event is read by everyone when `secret` is false; a secret one is the master's alone, on every path: the list, the stream, the summary and any count (RN-10).
-- `spell_casts` rows are read by the master and the target's player for the amounts; a `secret` cast is the master's alone (RN-10).
+- `spell_casts` rows are read by the master and the target's player for the amounts; a `secret` cast is the master's alone, and one by or on an NPC follows its `audience` (RN-10).
 - `character_effects`: the owner and the master, filtered by `player_visible` and `audience`.
 - `inspiration_holds` and `character_inspiration`: the holder and the master.
 - `character_favor`: the master reads every row of the campaign; a player reads only their own characters' rows.

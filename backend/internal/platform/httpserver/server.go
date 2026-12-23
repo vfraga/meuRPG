@@ -24,7 +24,7 @@ import (
 // a stream lasts up to 10 minutes and a campaign package download up to 30,
 // so the service needs 35, see docs/operations/README.md), and unary RPCs can
 // be bounded per handler. What a slow client could stall is bounded where it happens, with a deadline per operation
-// (platform/slowclient): each Send on a stream, the body of an upload.
+// (platform/slowclient): each Send on a stream, the body of every request.
 const (
 	// Time a client has to send the request headers. Protects against
 	// Slowloris-style clients that open connections and trickle bytes.
@@ -137,11 +137,13 @@ func New(cfg Config) *Server {
 		// deadlines (they need the real ResponseWriter; the others pass it through),
 		// the limit on the size of a unary body (outside the deadlines, so their body
 		// stays the outermost one), then the rate limit (if any) and CSRF.
-		Handler:           logRequests(s.logger, cfg.TraceProject, securityHeaders(reqlimit.Middleware(slowclient.Middleware(routes)))),
-		Protocols:         &protocols,
-		ReadHeaderTimeout: readHeaderTimeout,
-		IdleTimeout:       idleTimeout,
-		ErrorLog:          slog.NewLogLogger(s.logger.Handler(), slog.LevelWarn),
+		Handler:   logRequests(s.logger, cfg.TraceProject, securityHeaders(reqlimit.Middleware(slowclient.Middleware(routes)))),
+		Protocols: &protocols,
+		// Every request goes through Handler, "OPTIONS *" included.
+		DisableGeneralOptionsHandler: true,
+		ReadHeaderTimeout:            readHeaderTimeout,
+		IdleTimeout:                  idleTimeout,
+		ErrorLog:                     slog.NewLogLogger(s.logger.Handler(), slog.LevelWarn),
 	}
 	return s
 }
@@ -161,6 +163,13 @@ func (s *Server) Handle(pattern string, handler http.Handler) {
 // its whole deadline and then cuts them off.
 func (s *Server) OnShutdown(f func()) {
 	s.httpServer.RegisterOnShutdown(f)
+}
+
+// Configure gives dst the settings of this server that decide how a request
+// reaches Handler, for a test that serves Handler with a server of its own.
+func (s *Server) Configure(dst *http.Server) {
+	dst.Protocols = s.httpServer.Protocols
+	dst.DisableGeneralOptionsHandler = s.httpServer.DisableGeneralOptionsHandler
 }
 
 // Handler returns the server's root handler (routes plus request logging).

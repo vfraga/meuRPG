@@ -20,6 +20,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/logging"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
+	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
 	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
@@ -183,7 +184,7 @@ func searchRollOf(msg *playv1.SearchForTrapsRequest, skill string) (rollInput, i
 		}
 	default:
 		var err error
-		if in.typedFaces, err = typedD20Faces(msg.GetD20Faces()); err != nil {
+		if in.typedFaces, err = invalidArgument(apiwords.TypedD20Faces(msg.GetD20Faces())); err != nil {
 			return in, 0, err
 		}
 	}
@@ -219,7 +220,7 @@ func (s *Service) searchInTx(ctx context.Context, tx pgx.Tx, h *hints, session p
 	if err != nil {
 		return err
 	}
-	c, err := s.openTx(ctx, combatTx{tx: tx, q: q, session: session, now: s.now(), characterID: &ts.who.ID, kind: eventTrapSearched, actorUserID: ts.m.UserID, hash: ts.hash})
+	c, err := s.openTx(ctx, combatTx{tx: tx, q: q, session: session, now: s.now(), characterID: &ts.who.ID, kind: eventTrapSearched, actorUserID: ts.m.UserID, hash: ts.hash, castHints: h})
 	if err != nil {
 		return err
 	}

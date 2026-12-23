@@ -141,6 +141,7 @@ func (w *world) onTurnOf(id string) {
 			w.encounter = cur
 			return
 		}
+		w.deathSaveDue(cur)
 		must(w.master.combat.EndTurn(ctx, rq(&playv1.EndTurnRequest{CampaignId: w.campaign, EncounterId: cur.GetId(), IdempotencyKey: newKey(), ExpectedCombatantId: cur.GetCurrentCombatantId(), ExpectedRound: cur.GetRound()})))
 	}
 	w.t.Fatal("it never became the combatant's turn")

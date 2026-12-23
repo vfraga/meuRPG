@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
+
 	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -143,7 +145,7 @@ func (r *contestReader) optionOf(ctx context.Context, who playdb.Combatant, skil
 // player does not see (a hidden NPC) unnamed, as its id is the master's (RN-10).
 func (r *contestReader) baseContestView(row playdb.CombatContest, initiator, defender playdb.Combatant) *playv1.ContestView {
 	out := &playv1.ContestView{
-		Id: row.ID, Kind: kindProto(row.Kind), Purpose: purposeProto(row.Purpose), Status: statusProto(row.Status),
+		Id: row.ID, Kind: kindProto(row.Kind), Purpose: purposeProto(row.Purpose), Status: apiwords.ContestStatus(row.Status),
 		InitiatorId: row.InitiatorID, DefenderId: row.DefenderID, Round: row.Round, CreatedAt: timestamppb.New(row.CreatedAt),
 	}
 	if !r.v.master {
@@ -592,20 +594,6 @@ func purposeProto(p string) playv1.ContestPurpose {
 		return playv1.ContestPurpose_CONTEST_PURPOSE_ESCAPE
 	}
 	return playv1.ContestPurpose_CONTEST_PURPOSE_UNSPECIFIED
-}
-
-func statusProto(s string) playv1.ContestStatus {
-	switch s {
-	case contestAwaitingDefender:
-		return playv1.ContestStatus_CONTEST_STATUS_AWAITING_DEFENDER
-	case contestAwaitingOutcome:
-		return playv1.ContestStatus_CONTEST_STATUS_AWAITING_OUTCOME
-	case contestResolved:
-		return playv1.ContestStatus_CONTEST_STATUS_RESOLVED
-	case contestClosed:
-		return playv1.ContestStatus_CONTEST_STATUS_CLOSED
-	}
-	return playv1.ContestStatus_CONTEST_STATUS_UNSPECIFIED
 }
 
 func winnerProto(w string) playv1.ContestWinner {

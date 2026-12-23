@@ -60,9 +60,11 @@ func (s *Service) reviveCombatant(ctx context.Context, c *combatTx, who playdb.C
 func (s *Service) ReviveInCombat(ctx context.Context, tx pgx.Tx, campaignID, characterID, actorUserID string, at time.Time, t sessiontell.Tell) (string, error) {
 	q := s.queries.WithTx(tx)
 	// Dying ended what was on the character; living again brings back none of it (RN-22).
-	if err := q.DeleteCharacterEffectsOfCharacter(ctx, characterID); err != nil {
+	gone, err := q.DeleteCharacterEffectsOfCharacter(ctx, characterID)
+	if err != nil {
 		return "", fmt.Errorf("clear the old effects of the revived character: %w", err)
 	}
+	tellOf(t).steps().effectsTold(characterEffects(gone)...)
 	if _, _, err := s.vitals.SetArmorBase(ctx, tx, campaignID, characterID, 0); err != nil && connect.CodeOf(err) != connect.CodeNotFound {
 		return "", err
 	}

@@ -65,3 +65,22 @@ func TestAdvantageSentencesFreezeEachSource(t *testing.T) {
 		})
 	}
 }
+
+func TestHideWhatItIsAddsToWhatIsHiddenTheSourcesOfWhatTheSaveIsAgainst(t *testing.T) {
+	t.Parallel()
+	dodge := combat.Source{Kind: combat.SourceDodgingSave, Effect: combat.ModeAdvantage}
+	cunning := combat.Source{Kind: combat.SourceTaggedSave, Effect: combat.ModeAdvantage, Condition: "trait:gnome-cunning", Against: combat.AgainstMagic}
+	rage := combat.Source{Kind: combat.SourceRageStrength, Effect: combat.ModeAdvantage}
+	hide := HideWhatItIs(func(src combat.Source) bool { return src == rage }, []combat.Source{dodge, rage})
+	for name, tc := range map[string]struct {
+		src  combat.Source
+		want bool
+	}{"one the roll has anyway": {dodge, false}, "one of what it is against": {cunning, true}, "one already hidden": {rage, true}} {
+		if got := hide(tc.src); got != tc.want {
+			t.Errorf("%s: hidden = %v, want %v", name, got, tc.want)
+		}
+	}
+	if HideWhatItIs(nil, []combat.Source{dodge})(dodge) {
+		t.Error("with nothing else hidden, a plain source is hidden")
+	}
+}

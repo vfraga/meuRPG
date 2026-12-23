@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
+
 	"connectrpc.com/connect"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
@@ -170,7 +172,7 @@ func (s *Service) tableStateLine(ctx context.Context, c *combatTx, who playdb.Co
 }
 
 // stateTable is the kind of the state events of a table's states.
-const stateTable = "table"
+const stateTable = apiwords.StateTable
 
 // statesNow reads the vitals of a combatant's character for its states. A character the
 // vitals do not list (dead, or gone from the table) has no state to end: nil, no error.

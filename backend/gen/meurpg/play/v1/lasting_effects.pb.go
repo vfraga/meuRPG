@@ -1613,6 +1613,12 @@ func (x *ConcentrationEntry) GetEffectIds() []string {
 // saving throw an effect asks of its target at the end (or the start) of the target's
 // turn. A player reads the ability, never the DC of an NPC's effect (RN-10, RN-20);
 // the master reads the DC. It is answered with LastingEffectService.RollEffectSave.
+//
+// Of an effect the player may not read (the master hides it), they get the ability and no
+// more of it (RN-10): `effect_id` is empty, `phase` unspecified, `dc` unset,
+// `source_name_pt` is "Outra fonte" and `text_pt` is "Teste de resistência de <ability>.".
+// The reasons in `mode_sources_pt` that exist because of what the effect is read "Outra
+// fonte" too; the mode, the bonus and the dice are the roll's.
 type EffectSavePrompt struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The effect (the state's id) and its Portuguese name ("Imobilizar Pessoa").
@@ -1623,7 +1629,8 @@ type EffectSavePrompt struct {
 	AbilityNamePt string `protobuf:"bytes,4,opt,name=ability_name_pt,json=abilityNamePt,proto3" json:"ability_name_pt,omitempty"`
 	// Whether it is asked at the end or at the start of the target's turn.
 	Phase EffectPhase `protobuf:"varint,5,opt,name=phase,proto3,enum=meurpg.play.v1.EffectPhase" json:"phase,omitempty"`
-	// The DC: only the master, and the caster's own player.
+	// The DC: only the master, the caster's own player and, when the table shows the DC of a
+	// save, the roller's own player.
 	Dc *int32 `protobuf:"varint,6,opt,name=dc,proto3,oneof" json:"dc,omitempty"`
 	// The bonus of the roll for who answers, and whether the app knows it (a basic-sheet
 	// NPC has none).
@@ -1901,6 +1908,10 @@ func (x *ExtraDie) GetFace() int32 {
 }
 
 // EffectSaveResult is what a saving throw of an effect did.
+//
+// Of an effect the player may not read, they get the dice and `saved`, with `dc` unset,
+// `effect_ended` false and `text_pt` empty, whatever the table rules say (RN-10): the same
+// in the first answer, in a retry and in the answer that follows a held roll.
 type EffectSaveResult struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The d20 (the face typed, for a physical die), the bonus and the total. Zero
@@ -1922,7 +1933,8 @@ type EffectSaveResult struct {
 	EffectEnded bool `protobuf:"varint,10,opt,name=effect_ended,json=effectEnded,proto3" json:"effect_ended,omitempty"`
 	// "Imobilizar Pessoa acabou." and similar.
 	TextPt string `protobuf:"bytes,11,opt,name=text_pt,json=textPt,proto3" json:"text_pt,omitempty"`
-	// The DC, only for the master.
+	// The DC: only for the master and, when the table shows the DC of a save, for the roller's
+	// own player.
 	Dc *int32 `protobuf:"varint,12,opt,name=dc,proto3,oneof" json:"dc,omitempty"`
 	// The Bardic Inspiration die the player added after the d20, already in `total`: its size
 	// and the face rolled (both 0 when no die was added). A scalar pair, not a BonusDie,

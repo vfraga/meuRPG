@@ -47,15 +47,21 @@ What the casting does depends on what the spell is:
 | Drain (Vampiric Touch) | A spell attack, as above | Each hit's damage, and the caster heals half the damage dealt (the hit's damage after the target's resistances, including what temporary HP absorb and what goes past 0, rounded down, up to the maximum) in the same transaction; the heal is its own log line, written on every hit that landed, with 0 when nothing heals, linked to the pending damage (`actionEvent.DrainOf`); its numbers go only to the master and the caster's owner, and the undo of the damage takes it back |
 | Reads HP (Sleep, Colour Spray, Power Word, Spare the Dying, Heal, False Life, Aid) | The server reads each target's HP and applies the effect at once, in the same transaction | None |
 | Revivify | See [Death and revival](death-and-revival.md) | None |
-| Teleport (Misty Step, with `destination`) | Spends the slot and the bonus action, then puts the caster on the chosen square; see below | None |
+| Teleport (Misty Step, with `destination`) | Spends the slot and the bonus action, then puts the caster on the chosen square, or fails; see below | None |
 | Zone spell (Web, Spirit Guardians, Moonbeam, Cloudkill, Grease, Entangle, Fog Cloud, Darkness, Stinking Cloud, Silence, Spike Growth, Wall of Fire, or a table spell with a zone), cast at a point on the map | Spends and logs, lays the zone, and Web puts its effect on the creatures inside; Grease and Entangle make the creatures inside save at once (prone, restrained); the zone then makes the later saves and damage ([Spell zones](spell-zones.md)) | None at the cast, except the damage of Wall of Fire to the creatures inside it; the zone's later damage is pending damage of its own |
 | The rest (Misty Step without a square, which only the master may send) | Spends and logs; the effect is the table's, and the master marks conditions afterwards | None |
 
-**A teleport on a map.** `CastSpellRequest.destination` is the square the caster lands on (`teleportReachFt` has the spells and their reach: Misty Step, 30 ft).
-`checkTeleport` runs with the other checks, before anything is spent: a square outside the grid or sent for another spell or in a combat without a map is `invalid_argument`; a square farther than the reach by `grid.RangeFt` is `TELEPORT_TOO_FAR` for a player and warned for the master (`SPELL_RANGE`).
-A wall, a creature (hidden ones too) and, for a player on a map with the fog, a square the caster does not see are all `DESTINATION_UNAVAILABLE` with the same message, so the answer never says that an unseen creature stands there (RN-10); the master is held to the free square, not to sight, and is told `WALL_ON_SQUARE` or `SQUARE_OCCUPIED`.
-A rider lands unmounted and the mount stays (`leaveMount`; see [Mounted combat](movement.md#mounted-combat)). The cast then writes the square with no movement spent, no opportunity offer and the master's cover mark cleared, keeps where the caster stood in the event (`teleport`), and publishes the move and the fog as a move does.
-A cast held by a reaction window checks the square again when it replays, and a countered one moves nobody.
+**A teleport on a map.** `CastSpellRequest.destination` is the square the caster lands on (`landing.ReachFt` has the spells and their reach: Misty Step, 30 ft).
+`checkTeleport` runs with the other checks, before anything is spent: a square outside the grid or sent for another spell or in a combat without a map is `invalid_argument`.
+`squareFree` then judges the square through the one rule of `play/landing` (`landing.Judge`), which answers free, refused or fails.
+A square farther than the reach by `grid.RangeFt` is `TELEPORT_TOO_FAR` for a player and warned for the master (`SPELL_RANGE`), after what refuses the master too.
+For a player, a square the caster does not see, a wall on the terrain the player knows (`planOn`) and a creature they see are refused with `DESTINATION_UNAVAILABLE`, nothing spent.
+A wall or a creature otherwise makes the cast fail: `settleSpent`, which a countered cast also takes, spends the slot and the action and does nothing else, and a spell with a verbal component ends hiding.
+The event keeps `failed` and `failed_why`; `SpellCast` and `CombatLogSpell` give `failed` to who reads the cast and `failed_why_pt` to the master.
+The master is held to the free square, not to sight, and is refused with `WALL_ON_SQUARE` or `SQUARE_OCCUPIED`.
+A rider lands unmounted and the mount stays (`leaveMount`; see [Mounted combat](movement.md#mounted-combat)).
+A cast that succeeds writes the square with no movement spent, no opportunity offer and the master's cover mark cleared, keeps where the caster stood in the event (`teleport`), and publishes the move and the fog as a move does.
+A cast held by a reaction window is judged again when it replays, and then nothing refuses it: whatever keeps the caster off the square makes it fail, except the reach for a cast of the master's, which goes through as any rule of the warning does. A countered one stays countered.
 The turn options tell the screen which spell teleports (`SpellTargets.teleport_range_ft`, 0 without a map).
 
 **A wall on a map.** A spell that lays a wall (Wall of Fire) takes `CastSpellRequest.wall` and `PreviewSpellAreaRequest.wall` (`SpellWall`: a straight line with a direction and the side `LEFT` or `RIGHT`, or a ring with `INNER` or `OUTER`, and `length_ft`) beside the point in `origin`; [Spell zones](spell-zones.md#wall-of-fire) has the rules.
@@ -247,9 +253,21 @@ The same correction of a character who is a combatant of the open combat, taken 
 
 **Who sees what (RN-10, RN-20).** The master reads every cast.
 A player names an NPC on the stage by its place on it (`StageNpc.id`), never by the character id, in the targets they send and in everything they read.
-A cast by an NPC that is not on the stage is stored with `secret = true` and its hint goes to the master only.
+A cast by an NPC that is not on the stage is stored with `secret = true`, read by the master only.
+Every cast keeps the audience of its scene (`spell_casts.audience`): the players in the scene when it was made and, for a long casting, also the ones in it when it finished; a scene counts only while it is open.
+A cast made with no scene open, or one open to the whole table, keeps none.
+A long casting that finishes with no scene open keeps its list as it is, and one that finishes with the scene open to the whole table keeps none (`castrow.AtCast`, `castrow.AtFinish`).
+A cast by or on an NPC is read, in the list, the log and the hint, by that audience and by the caster's own player, who reads no NPC target when out of it; one that keeps none follows the scene open now (`castrow.Outside`).
+A player who comes into the scene later does not get the earlier casts, and one taken out keeps the ones they were in the audience of.
 What a cast did to a target (`effect`, `amount`, `extra_hit_points`, HP before and after, armor class) goes only to the master and the target's player; everyone else reads the dice and the spell (`TestAHealingCastShowsItsEffectOnlyToTheTargetAndTheMaster`).
 The stream hint is `spell_casts_changed` (contentless); the caster and player targets also get `vitals_changed`.
+One function works out who hears it (`casting_hint.go`), after the commit, for every road that changes a cast: casting, finishing, interrupting and ending a spell, a new concentration, a rest, an ended effect, a correction of hit points, donning armor and a combat that starts or ends.
+The transaction notes the rows it changed, next to the query that changes them (`closeCast` for a cast that ends, and every insert, change or delete of a row of `character_effects`, but the clock of a Wild Shape form and the base armor class worked out again after a gear change, which only the vitals hint tells), and each stream gets at most one hint for a write.
+Game time and a rest also note that they counted down or ended a Bardic Inspiration die held outside a combat, which everyone hears, as when a die is given or spent.
+The master always hears it.
+A player hears it when they may read one of those casts (never a secret one, nor one by an NPC hidden on the stage; everyone for a cast with no NPC; else its audience and the caster's own player) or one of the effects on characters that changed: a hidden effect or an NPC's is the master's alone, one for its owner is also that character's player's, one for everyone on a player's character is everyone's (`playerReadsCharacterEffect`).
+The keyed event of giving an effect, ending one and moving game time keeps who was told, in characters and never users (`castrow.Told`), so the retry of the key tells the same.
+When the audience cannot be read, on the retry of a key that does not keep the casts and on the retry of such an event that keeps nobody, the master alone hears it; a consumable and giving a Bardic Inspiration die tell the table.
 The history gets `spell_cast_outside`, `spell_cast_started`, `spell_cast_finished`, `spell_cast_interrupted` and `spell_cast_ended`, with ids and numbers only.
 
 **In the app.** The session page holds `casting-panel` (the caster's "Conjurar", the cast going on, the spells that last with "Encerrar", the log; for the master the queue with "Concluir conjuração", a note that outside a combat there is no clock, and "Conjurar como NPC") and `cast-out-sheet` (the spell, the way, the slot, the targets, the dice).

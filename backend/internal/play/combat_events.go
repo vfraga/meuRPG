@@ -12,6 +12,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/damagesteps"
 	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
+	"github.com/PuraFome/meuRPG/backend/internal/play/landing"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/wall"
@@ -196,6 +197,8 @@ type castHit struct {
 	// the players' view of the cast never lists it, even after it is revealed, and
 	// the master's marks it.
 	HiddenAtCast bool `json:"hidden_at_cast,omitempty"`
+	// waits says a failed save of this target waits quietly (combat_quiet_save.go); it is not stored.
+	waits bool
 	// Fogged says the target is an NPC that a map with the fog of war made visible to some
 	// players only, and SeenMask (bits of the event's CoverUsers) says to which, as they stood
 	// when the spell hit: the players' line lists the target only to them.
@@ -447,6 +450,9 @@ type actionEvent struct {
 	Hits       []castHit   `json:"hits,omitempty"`
 	CoverUsers []string    `json:"cover_users,omitempty"` // the players the hits' CoverSeenMask counts, bit by bit
 	Settled    []damageHit `json:"settled,omitempty"`
+	// Rolls is what the answer to a kept save landed with a roll its cast had already made, one for each pending damage, each
+	// as a damage roll writes it (its dice, and Settled): the log reads them on the cast's line, and an undo takes them back.
+	Rolls []actionEvent `json:"rolls,omitempty"`
 	// Placed says the server worked out who an area spell hit, from the point or the
 	// direction the caster chose (AreaCol and AreaRow, Dx and Dy): the line of the
 	// cast is the players', with the hits on the hidden left out, instead of being
@@ -465,7 +471,9 @@ type actionEvent struct {
 	// question (ResolveHiddenReveal), which has no hits, and of an event written before
 	// RevealedHits. PendingReveal is the question the cast opened for the master. They are
 	// what an undo of the cast puts back (revealedIDs).
-	RevealedHits  bool     `json:"revealed_hits,omitempty"`
+	RevealedHits bool `json:"revealed_hits,omitempty"`
+	// revealChoice is the cast's choice on the hidden creatures it hits, for a zone's catch; it is not stored.
+	revealChoice  *bool
 	Revealed      []string `json:"revealed,omitempty"`
 	PendingReveal string   `json:"pending_reveal,omitempty"`
 	// RevealLines are the IDs of the "revealed" lines (combatant_hidden_set) the cast
@@ -565,6 +573,8 @@ type actionEvent struct {
 	// (Heroism's): the undo gives them back.
 	TempCleared   []tempCleared `json:"temp_cleared,omitempty"`
 	FollowUpLines []string      `json:"follow_up_lines,omitempty"`
+	// MadeHold are the quiet windows the change made hold: the undo makes them quiet again.
+	MadeHold []string `json:"made_hold,omitempty"`
 	// ExtraUsed says the action spent the extra action of an effect (Velocidade).
 	ExtraUsed bool `json:"extra_used,omitempty"`
 	// SpendCost is how many of the actor's allowance of legendary actions the event spent (an
@@ -881,6 +891,7 @@ type actionEvent struct {
 	DraggedFrom *moveState `json:"dragged_from,omitempty"`
 	// Teleport is where a teleport spell put the caster, and where it stood: the undo puts it back.
 	Teleport *teleportEvent `json:"teleport,omitempty"`
+	landing.Miss
 	// MoveUsed is, on the dismount a teleport writes, whether the rider had used its mount or dismount before the cast.
 	MoveUsed bool `json:"mount_move_used,omitempty"`
 	// Contest is what a contest or a special action says of the event: grapple, shove,

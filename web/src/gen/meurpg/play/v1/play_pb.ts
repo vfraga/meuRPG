@@ -2158,7 +2158,7 @@ export const WatchGameSessionResponse_ReactionWindowClosedSchema: GenMessage<Wat
   messageDesc(file_meurpg_play_v1_play, 35, 9);
 
 /**
- * SpellCastsChanged is the content-free hint that the casts outside a combat changed.
+ * SpellCastsChanged is the content-free hint that the casts outside a combat, or the effects on characters, changed.
  *
  * @generated from message meurpg.play.v1.WatchGameSessionResponse.SpellCastsChanged
  */

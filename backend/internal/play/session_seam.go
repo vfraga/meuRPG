@@ -222,12 +222,6 @@ func (s *Service) inNoSession(ctx context.Context, campaignID string, fn func(tx
 		return err
 	}
 	// No session is open, so there is no number to move; what the write collected for after the commit goes out with no number.
-	if len(plain.afters) > 0 {
-		pctx, stop := afterCommit(ctx)
-		defer stop()
-		for _, step := range plain.afters {
-			step(pctx, s.sayNow)
-		}
-	}
+	s.sendSteps(ctx, &plain, s.sayNow)
 	return nil
 }

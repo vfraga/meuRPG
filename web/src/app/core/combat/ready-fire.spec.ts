@@ -123,6 +123,17 @@ describe('the master’s readied actions (#582, board 582-04)', () => {
     );
   });
 
+  it('leaves "Disparar" on with a concentration save that holds nothing', () => {
+    const quiet = create(ReactionWindowSchema, {
+      id: 'w1',
+      kind: ReactionKind.CONCENTRATION_SAVE,
+      status: ReactionWindowStatus.OPEN,
+      reactorId: 'tor',
+      holdsNothing: true,
+    } as never);
+    expect(only(combat([tor()], { reactionWindows: [quiet] })).why).toBe('');
+  });
+
   it('says its window is already open', () => {
     const open = create(ReactionWindowSchema, {
       id: 'w2',

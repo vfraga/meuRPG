@@ -107,9 +107,8 @@ func shapeOfRefusal(t *testing.T, err error) string {
 }
 
 // TestMountedCombat_ARiderOfAHiddenMountTeleportsAsAnUnmountedCasterDoes: Ana's Pensantus rides an Ogro the players do not see and casts
-// Misty Step. The destination checks answer as they do for a caster on foot (a square off the grid, too far), and a square that would
-// be free is refused as a square a hidden creature holds is: the same code, words and reason, so the refusal names no mount. The caster
-// on foot, with a hidden goblin on the square, is the twin.
+// Misty Step. The destination checks answer as they do for a caster on foot (a square off the grid, too far), and to a free square
+// both land, on the ground and unmounted. The caster on foot is the twin.
 func TestMountedCombat_ARiderOfAHiddenMountTeleportsAsAnUnmountedCasterDoes(t *testing.T) {
 	t.Parallel()
 	ride := func(t *testing.T) *cave {
@@ -133,22 +132,32 @@ func TestMountedCombat_ARiderOfAHiddenMountTeleportsAsAnUnmountedCasterDoes(t *t
 	if from != [2]int32{5, 9} {
 		t.Fatalf("premise: the rider stands on %v, want its mount's (5,9)", from)
 	}
-	// A hidden goblin on a square next to the caster on foot is the square a free one reads as for the rider.
-	onFoot.mustMove(t, onFoot.master, "Goblin 1", home[0]-1, home[1])
-	onFoot.hide(t, "Goblin 1")
 
 	for name, tc := range map[string]struct {
 		rider, foot *playv1.SpellOrigin
 	}{
 		"off the grid": {at(400, 400), at(400, 400)},
 		"too far":      {at(from[0]+9, from[1]), at(home[0]+9, home[1])},
-		"a free square (the twin holds a hidden creature)": {at(from[0], from[1]-1), at(home[0]-1, home[1])},
 	} {
 		_, a := riding.misty(t, riding.ana, tc.rider)
 		_, b := onFoot.misty(t, onFoot.ana, tc.foot)
 		if a == nil || b == nil || shapeOfRefusal(t, a) != shapeOfRefusal(t, b) {
 			t.Errorf("%s: the rider of a hidden mount reads %v, the caster on foot %v; want the same refusal", name, a, b)
 		}
+	}
+	rode, err := riding.misty(t, riding.ana, at(from[0], from[1]-1))
+	if err != nil {
+		t.Fatalf("the rider's cast to a free square: %v", err)
+	}
+	walked, err := onFoot.misty(t, onFoot.ana, at(home[0], home[1]-1))
+	if err != nil {
+		t.Fatalf("the cast on foot to a free square: %v", err)
+	}
+	if rode.GetCast().GetFailed() || walked.GetCast().GetFailed() {
+		t.Errorf("the casts = %v and %v, want both landed", rode.GetCast(), walked.GetCast())
+	}
+	if n := riding.count(t, `SELECT count(*) FROM combatants WHERE mounted_on_id IS NOT NULL`); n != 0 {
+		t.Errorf("%d riders after the teleport, want none", n)
 	}
 }
 

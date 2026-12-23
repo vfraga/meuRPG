@@ -8,11 +8,11 @@ import (
 
 	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
-	"google.golang.org/protobuf/proto"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/uid"
+	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
@@ -209,26 +209,12 @@ func (s *Service) sayImageMove(ctx context.Context, say sayFn, campaignID string
 		}
 	}
 	if mv.master {
-		sayTo(say, campaignID, true, nil, event(withAudience(shown, mv.audience)))
+		sayTo(say, campaignID, true, nil, event(apiwords.WithAudience(shown, mv.audience)))
 	}
 	if shown != nil {
-		sayTo(say, campaignID, false, mv.toImage, event(withAudience(shown, nil)))
+		sayTo(say, campaignID, false, mv.toImage, event(apiwords.WithAudience(shown, nil)))
 	}
 	sayTo(say, campaignID, false, mv.toNone, event(nil))
-}
-
-// withAudience is a copy of the image carrying the audience (nil for none), nil for no image: the shown image
-// goes to the players without it, and to the master with it.
-func withAudience(img *playv1.ShownImage, audience *playv1.ImageAudience) *playv1.ShownImage {
-	if img == nil {
-		return nil
-	}
-	out, ok := proto.Clone(img).(*playv1.ShownImage)
-	if !ok {
-		return nil
-	}
-	out.Audience = audience
-	return out
 }
 
 // SetShownImageAudience implements playv1connect.PlayServiceHandler.
@@ -264,7 +250,7 @@ func (s *Service) SetShownImageAudience(
 	if err != nil {
 		return nil, s.dbError(ctx, "find the shown image", err)
 	}
-	return connect.NewResponse(&playv1.SetShownImageAudienceResponse{ShownImage: withAudience(shown, mv.audience)}), nil
+	return connect.NewResponse(&playv1.SetShownImageAudienceResponse{ShownImage: apiwords.WithAudience(shown, mv.audience)}), nil
 }
 
 // changeShownAudience gives the image the session shows (the locked row) the audience asked for, and says

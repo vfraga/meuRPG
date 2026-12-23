@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
+	"github.com/PuraFome/meuRPG/backend/internal/play/effectmods"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -45,7 +46,7 @@ func hitEffectOf(content *rules.Content, key string) (*rules.EffectDef, bool) {
 	if !ok || def.Applies != "hit" {
 		return nil, false
 	}
-	_, onCaster := hitModifierOf(def.Modifiers)
+	_, onCaster := effectmods.HitModifier(def.Modifiers)
 	return def, !onCaster
 }
 

@@ -15,7 +15,7 @@ import { revealBarText } from './hidden-reveal';
 import { AutoPassClock, autoPassKey, autoPassText } from './reaction-autopass';
 import { readiedOfWindow } from './reaction-readied';
 import { masterBarWait } from './readied-wait';
-import { openWindows } from './reactions';
+import { holdingWindows } from './reactions';
 import { windowsBarText } from './reaction-master';
 
 /** How often the master's screen looks at the clock of the automatic pass of a player's optional reaction. */
@@ -63,7 +63,7 @@ export function masterWaitNote(
   const soonest = Math.min(...Object.values(left));
   const text = windowsBarText(e);
   // A readied window says where its player is, and counts a minute as a minute (#857).
-  const readied = openWindows(e).find(
+  const readied = holdingWindows(e).find(
     (w) => w.kind === ReactionKind.READIED && left[w.id] === soonest,
   );
   if (readied && text && Number.isFinite(soonest)) {
@@ -91,7 +91,7 @@ export class MasterAutoPass {
 
   /** The seconds left of each player's optional reaction the master's screen passes by itself, by window id. */
   readonly windowsLeft = computed<Readonly<Record<string, number>>>(() =>
-    this.secondsLeft(this.windowsClock, (e) => openWindows(e).map((w) => w.id)),
+    this.secondsLeft(this.windowsClock, (e) => holdingWindows(e).map((w) => w.id)),
   );
   /** The seconds left of each such offer the master's screen passes by itself, by offer id. */
   readonly offersLeft = computed<Readonly<Record<string, number>>>(() =>
@@ -104,7 +104,7 @@ export class MasterAutoPass {
       const e = this.ctx.encounter();
       const master = this.ctx.isMaster();
       untracked(() =>
-        this.watch(master && e ? openWindows(e) : [], master && e ? autoPassOffers(e) : []),
+        this.watch(master && e ? holdingWindows(e) : [], master && e ? autoPassOffers(e) : []),
       );
     });
   }
@@ -156,7 +156,7 @@ export class MasterAutoPass {
       return;
     }
     // Decide from the windows as the server sent them, not as the last effect saw them.
-    this.windowsClock.sync(this.ctx.isMaster() ? openWindows(e) : [], now, mono);
+    this.windowsClock.sync(this.ctx.isMaster() ? holdingWindows(e) : [], now, mono);
     for (const id of this.windowsClock.due(now, mono)) {
       void this.passWindow(e.id, id);
     }

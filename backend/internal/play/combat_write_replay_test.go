@@ -10,6 +10,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
+	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 )
 
 // The replay rule of a combat write (#735): a change whose key is stored already changes nothing, but it tells the streams what
@@ -85,7 +86,7 @@ func (x *coreFixture) writeThatTells(t *testing.T, key string) (combatResult, er
 	m := authz.Membership{UserID: x.master.id, CampaignID: x.campaignID, Role: authz.RoleMaster}
 	w := combatWrite{m: m, key: key, kind: eventCombatantHiddenSet, encounterID: x.e.GetId()}
 	return x.h.svc.write(ctx, w, func(c *combatTx) (any, error) {
-		c.castsChanged = castsPublic
+		c.castsTold(playdb.SpellCast{CasterID: torenID})
 		c.told = append(c.told, v)
 		return map[string]any{"encounter_id": x.e.GetId()}, nil
 	})

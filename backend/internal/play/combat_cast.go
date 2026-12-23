@@ -15,11 +15,14 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
+	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
+	"github.com/PuraFome/meuRPG/backend/internal/play/landing"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
 	"github.com/PuraFome/meuRPG/backend/internal/play/rollbonus"
 	"github.com/PuraFome/meuRPG/backend/internal/play/rulewarn"
+	"github.com/PuraFome/meuRPG/backend/internal/play/spelloptions"
 	"github.com/PuraFome/meuRPG/backend/internal/play/wall"
 	"github.com/PuraFome/meuRPG/backend/internal/play/zonedef"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -136,7 +139,7 @@ func readCastRoll(req *playv1.CastSpellRequest) (in rollInput, rolled bool, err 
 		in.typed, in.pool, rolled = int(roll.PoolSum), true, true
 	default:
 		if len(req.GetD20Faces()) > 0 {
-			if in.typedFaces, err = typedD20Faces(req.GetD20Faces()); err != nil {
+			if in.typedFaces, err = invalidArgument(apiwords.TypedD20Faces(req.GetD20Faces())); err != nil {
 				return in, rolled, err
 			}
 			rolled = true
@@ -162,7 +165,7 @@ func readRayRolls(req *playv1.CastSpellRequest) (in rollInput, rolled bool, err 
 		return in, false, refused
 	}
 	for i, r := range req.GetRayRolls() {
-		faces, err := typedD20Faces(r.GetD20Faces())
+		faces, err := invalidArgument(apiwords.TypedD20Faces(r.GetD20Faces()))
 		if err != nil {
 			return in, false, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("ray_rolls[%d] takes one d20 face, or two for advantage or disadvantage, 1 to 20 each", i))
 		}
@@ -236,7 +239,7 @@ type castFlow struct {
 	abilityKey string
 	meta       *castMeta
 	// ticks are the options of the caster's table features ticked on the cast sheet.
-	ticks []tableTick
+	ticks []spelloptions.Tick
 	// known is what the player knows of the map, for the cover they are told; terrain is the real one.
 	known      *grid.Terrain
 	terrain    grid.Terrain
@@ -252,11 +255,15 @@ type castFlow struct {
 	// hidden says the cast shows a hidden creature: the caster or a target.
 	hidden bool
 	// landing is the square a teleport puts the caster on (checkTeleport); nil for any other cast.
-	landing *grid.Square
+	landing      *grid.Square
+	landing.Miss // the cast is spent and does nothing else
 	// landed is the caster on the landing square once the teleport is written.
 	landed *playdb.Combatant
 	// resist is the savepoint of a cast that a creature's Legendary Resistance may hold; nil for any other.
 	resist *resistScope
+	// quiet are the targets whose failed save waits quietly, and quietHits the hits kept for it (combat_quiet_save.go).
+	quiet     map[string]bool
+	quietHits []castHit
 	// readied is the readied spell the cast releases (ready_spell.go): its READIED window is open; nil for any other cast.
 	readied *readiedUse
 }
@@ -300,8 +307,8 @@ func (f *castFlow) resolve(ctx context.Context) (any, error) {
 	if err := f.spend(ctx); err != nil {
 		return nil, err
 	}
-	if f.c.replay != nil && f.c.replay.countered {
-		return f.settleCountered(ctx)
+	if f.Failed || (f.c.replay != nil && f.c.replay.countered) {
+		return f.settleSpent(ctx)
 	}
 	if err := f.writeCast(ctx); err != nil {
 		return nil, err
@@ -804,7 +811,7 @@ func (f *castFlow) heldBlocked(ctx context.Context) error {
 // window's replay reaches this point, and its question is the window's own (inspiration_held.go).
 func (f *castFlow) holdForDie(ctx context.Context) error {
 	if f.c.replay != nil && f.c.replay.countered {
-		return nil // a countered cast rolls nothing: it is written as countered (settleCountered), and an answer would cast it again
+		return nil // a countered cast rolls nothing: it is written as countered (settleSpent), and an answer would cast it again
 	}
 	var err error
 	f.out.asked, err = f.s.holdSpellAttack(ctx, f.c, f.m, f.req, f.call.key, f.caster, rayCombatants(f.sp, f.targets, f.targs), f.sp, f.call.in, f.out.modes, f.strokeArmor(ctx))
@@ -917,13 +924,20 @@ func (f *castFlow) noteSpellCast(ctx context.Context) error {
 	return nil
 }
 
-// settleCountered ends a cast that a Counterspell failed: the slot and the action are spent, as casting it
-// expended them, and nothing else happens (SRD, Counterspell).
-func (f *castFlow) settleCountered(ctx context.Context) (any, error) {
+// settleSpent ends a cast that a Counterspell countered, or that failed: the slot and the action are spent, as
+// casting it expended them, and nothing else happens (SRD, Counterspell).
+func (f *castFlow) settleSpent(ctx context.Context) (any, error) {
 	made := &f.out.made
 	made.Secret = f.caster.Hidden
-	made.Reaction = &reactionEvent{Kind: string(reaction.CounterspellKind), Countered: true, Spell: f.call.spellKey, Level: int32(f.slotLevel)} //nolint:gosec // a slot level, 0 to 9
-	// A countered readied spell is spent: its slot is gone and its row fired.
+	if f.c.replay != nil && f.c.replay.countered {
+		made.Reaction = &reactionEvent{Kind: string(reaction.CounterspellKind), Countered: true, Spell: f.call.spellKey, Level: int32(f.slotLevel)} //nolint:gosec // a slot level, 0 to 9
+	} else {
+		made.Miss = f.Miss
+		if err := f.giveAway(ctx); err != nil {
+			return nil, err
+		}
+	}
+	// A readied spell that ends here is spent: its slot is gone and its row fired.
 	if err := f.spendReadied(ctx); err != nil {
 		return nil, err
 	}
@@ -932,6 +946,14 @@ func (f *castFlow) settleCountered(ctx context.Context) (any, error) {
 	}
 	f.c.characterID = &f.caster.CharacterID
 	return *made, nil
+}
+
+// giveAway ends the caster's hiding for a spell with a verbal component, by its noise (combat_hide.go).
+func (f *castFlow) giveAway(ctx context.Context) (err error) {
+	if f.sp.Verbal {
+		f.out.made.HidBefore, err = f.s.endHiding(ctx, f.c, f.caster)
+	}
+	return err
 }
 
 // concentrate makes the spell the caster's concentration, if it asks for one. A new concentration spell ends
@@ -1000,6 +1022,7 @@ func (f *castFlow) affect(ctx context.Context) error {
 	f.c.hits.terms = hitTerms{SlotAbove: clamp32(f.slotLevel-f.sp.Level, 0, 9), CasterDC: clamp32(f.sp.CasterDC, 0, 40)}
 	defer func() { f.c.hits.terms = hitTerms{} }()
 	f.hidden = f.caster.Hidden
+	f.out.made.revealChoice = f.req.RevealHidden // an area's catch reads it (zones_save.go)
 	if f.sp.HP != nil {
 		return f.affectHitPoints(ctx)
 	}
@@ -1018,7 +1041,10 @@ func (f *castFlow) affect(ctx context.Context) error {
 		return err
 	}
 	// What a spell that lasts leaves on the targets it took hold of (RN-22).
-	return f.s.applyLastingSpell(ctx, f.c, f.cs, f.sp, f.slotLevel, f.caster, f.targs, f.abilityKey, &f.out.made)
+	if err := f.s.applyLastingSpell(ctx, f.c, f.cs, f.sp, f.slotLevel, f.caster, f.landedTargets(), f.abilityKey, &f.out.made); err != nil {
+		return err
+	}
+	return f.openQuiet(ctx)
 }
 
 // affectHitPoints is a hit point spell (a pool of dice that sleeps, or hit points that change).
@@ -1051,7 +1077,7 @@ func (f *castFlow) rayInput(k int) rollInput {
 
 // hitTarget is the spell on one target: its cover, and the attack or the save it asks. in is how its d20 comes.
 func (f *castFlow) hitTarget(ctx context.Context, i int, t playdb.Combatant, in rollInput) error {
-	hit := castHit{Target: t.ID, Darts: shownDarts(f.sp, f.targets[i])}
+	hit := castHit{Target: t.ID, Darts: shownDarts(f.sp, f.targets[i]), waits: f.quiet[t.ID]}
 	var cp coverPair
 	if f.placedArea {
 		cp = f.plan.targets[i].cp // measured from the point of origin
@@ -1064,6 +1090,12 @@ func (f *castFlow) hitTarget(ctx context.Context, i int, t playdb.Combatant, in 
 	if err := f.s.resolveOnTarget(ctx, f.c, f.m, f.sp, f.caster, t, f.slotLevel, in, cp, &hit, f.out.modes, &f.out.made); err != nil {
 		return err
 	}
+	if hit.waits && hit.Save != nil && !hit.Save.Saved { // nothing of it lands now, and the cast reads as one that did not reach it
+		hit.HiddenAtCast = f.placedArea && t.Hidden
+		f.quietHits = append(f.quietHits, hit)
+		return nil
+	}
+	hit.waits = false // from here it means a failed save that waits: what passed lands whole at the cast, the reveal too
 	f.out.made.Hits = append(f.out.made.Hits, hit)
 	f.hidden = f.hidden || t.Hidden
 	return nil
@@ -1084,13 +1116,8 @@ func (f *castFlow) seal(ctx context.Context) error {
 			return err
 		}
 	}
-	var err error
-	// A spell with a verbal component gives a hidden caster's position away by its noise; one with only
-	// somatic or material components does not (combat_hide.go).
-	if f.sp.Verbal {
-		if made.HidBefore, err = f.s.endHiding(ctx, f.c, f.caster); err != nil {
-			return err
-		}
+	if err := f.giveAway(ctx); err != nil {
+		return err
 	}
 	if err := touch(ctx, f.c); err != nil {
 		return err
@@ -1112,7 +1139,7 @@ func (f *castFlow) sealPlaced(ctx context.Context) error {
 		made.Dx, made.Dy = dir.GetDx(), dir.GetDy()
 	}
 	made.Wall = f.wall
-	return f.s.settleHidden(ctx, f.c, f.m, f.v, f.plan, f.call.spellKey, f.req.RevealHidden, made)
+	return f.s.settleHidden(ctx, f.c, f.m, f.v, f.plan, f.call.spellKey, f.req.RevealHidden, f.quietHidden(), made)
 }
 
 // castResponse answers the cast from what the transaction left: the question a spell attack waits on, the

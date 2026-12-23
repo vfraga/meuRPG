@@ -685,6 +685,12 @@ export const ConcentrationEntrySchema: GenMessage<ConcentrationEntry> = /*@__PUR
  * turn. A player reads the ability, never the DC of an NPC's effect (RN-10, RN-20);
  * the master reads the DC. It is answered with LastingEffectService.RollEffectSave.
  *
+ * Of an effect the player may not read (the master hides it), they get the ability and no
+ * more of it (RN-10): `effect_id` is empty, `phase` unspecified, `dc` unset,
+ * `source_name_pt` is "Outra fonte" and `text_pt` is "Teste de resistência de <ability>.".
+ * The reasons in `mode_sources_pt` that exist because of what the effect is read "Outra
+ * fonte" too; the mode, the bonus and the dice are the roll's.
+ *
  * @generated from message meurpg.play.v1.EffectSavePrompt
  */
 export type EffectSavePrompt = Message<"meurpg.play.v1.EffectSavePrompt"> & {
@@ -720,7 +726,8 @@ export type EffectSavePrompt = Message<"meurpg.play.v1.EffectSavePrompt"> & {
   phase: EffectPhase;
 
   /**
-   * The DC: only the master, and the caster's own player.
+   * The DC: only the master, the caster's own player and, when the table shows the DC of a
+   * save, the roller's own player.
    *
    * @generated from field: optional int32 dc = 6;
    */
@@ -870,6 +877,10 @@ export const ExtraDieSchema: GenMessage<ExtraDie> = /*@__PURE__*/
 /**
  * EffectSaveResult is what a saving throw of an effect did.
  *
+ * Of an effect the player may not read, they get the dice and `saved`, with `dc` unset,
+ * `effect_ended` false and `text_pt` empty, whatever the table rules say (RN-10): the same
+ * in the first answer, in a retry and in the answer that follows a held roll.
+ *
  * @generated from message meurpg.play.v1.EffectSaveResult
  */
 export type EffectSaveResult = Message<"meurpg.play.v1.EffectSaveResult"> & {
@@ -943,7 +954,8 @@ export type EffectSaveResult = Message<"meurpg.play.v1.EffectSaveResult"> & {
   textPt: string;
 
   /**
-   * The DC, only for the master.
+   * The DC: only for the master and, when the table shows the DC of a save, for the roller's
+   * own player.
    *
    * @generated from field: optional int32 dc = 12;
    */

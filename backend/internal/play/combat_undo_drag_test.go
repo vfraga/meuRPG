@@ -5,6 +5,8 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/jackc/pgx/v5"
+
 	maplink "github.com/PuraFome/meuRPG/backend/internal/maps/link"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
@@ -15,7 +17,7 @@ type dragFogRecorder struct {
 	moved [][2]grid.Square
 }
 
-func (*dragFogRecorder) CombatSight(context.Context, string, string) (maplink.CombatSight, error) {
+func (*dragFogRecorder) CombatSight(context.Context, pgx.Tx, string, string) (maplink.CombatSight, error) {
 	return nil, nil
 }
 

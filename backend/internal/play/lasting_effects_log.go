@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
+	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
 	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -49,18 +50,6 @@ var effectLogKinds = map[string]playv1.CombatLogKind{
 	eventExhaustion:        playv1.CombatLogKind_COMBAT_LOG_KIND_EXHAUSTION,
 }
 
-var effectChangeToProto = map[string]playv1.CombatLogEffectChange{
-	"added":      playv1.CombatLogEffectChange_COMBAT_LOG_EFFECT_CHANGE_ADDED,
-	"ended":      playv1.CombatLogEffectChange_COMBAT_LOG_EFFECT_CHANGE_ENDED,
-	"duration":   playv1.CombatLogEffectChange_COMBAT_LOG_EFFECT_CHANGE_DURATION_CHANGED,
-	"saved":      playv1.CombatLogEffectChange_COMBAT_LOG_EFFECT_CHANGE_SAVED,
-	"failed":     playv1.CombatLogEffectChange_COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED,
-	"damage":     playv1.CombatLogEffectChange_COMBAT_LOG_EFFECT_CHANGE_DAMAGE,
-	"skipped":    playv1.CombatLogEffectChange_COMBAT_LOG_EFFECT_CHANGE_SAVE_SKIPPED,
-	"temp_hp":    playv1.CombatLogEffectChange_COMBAT_LOG_EFFECT_CHANGE_TEMP_HP,
-	"zone_moved": playv1.CombatLogEffectChange_COMBAT_LOG_EFFECT_CHANGE_ZONE_MOVED,
-}
-
 // kindKeyOf is the event kind that makes a line of the kind, "" for a kind that is no effect's.
 func kindKeyOf(k playv1.CombatLogKind) string {
 	if k == playv1.CombatLogKind_COMBAT_LOG_KIND_EXHAUSTION {
@@ -99,7 +88,7 @@ func (s *Service) effectLogView(ctx context.Context, e *logEntry, out *playv1.Co
 		return
 	}
 	le := &playv1.CombatLogEffect{
-		SourceKey: l.Key, SourceNamePt: names(l.Key), Change: effectChangeToProto[l.Change],
+		SourceKey: l.Key, SourceNamePt: names(l.Key), Change: effecttext.LogChange[l.Change],
 		Ability: l.Ability, Amount: l.Amount, Reason: l.Reason,
 	}
 	le.Unused = l.Change == "ended" && l.Unused

@@ -40,6 +40,7 @@ func (s *Service) closeCast(ctx context.Context, c *combatTx, r playdb.SpellCast
 	if err != nil {
 		return r, nil, nil, fmt.Errorf("end the cast: %w", err)
 	}
+	c.castsTold(row)
 	// What the cast left on the characters out of a combat goes with it.
 	if err := s.endCharacterEffectsOfCast(ctx, c, r.ID); err != nil {
 		return r, nil, nil, err

@@ -7,6 +7,8 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/jackc/pgx/v5"
+
 	"connectrpc.com/connect"
 	"google.golang.org/protobuf/proto"
 
@@ -364,7 +366,7 @@ type fogOf struct {
 	sight maplink.CombatSight
 }
 
-func (f fogOf) CombatSight(context.Context, string, string) (maplink.CombatSight, error) {
+func (f fogOf) CombatSight(context.Context, pgx.Tx, string, string) (maplink.CombatSight, error) {
 	return f.sight, nil
 }
 

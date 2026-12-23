@@ -14,7 +14,7 @@ import { article } from './combat-log';
 import { attackName, attackTitle, damageText } from './combat-options';
 import { listNames } from './joint-turn';
 import { ofThe } from './move-plan';
-import { isOpen } from './reactions';
+import { holdingWindows } from './reactions';
 
 /**
  * Opportunity attacks on screen (MR-034, RN-21, E9-13): what the server's
@@ -64,9 +64,8 @@ export function attackWaits(e: Encounter, offer: OpportunityOffer): boolean {
   if (held?.kind === HeldRollKind.WEAPON_ATTACK && held.targetId === offer.moverId) {
     return true;
   }
-  return e.reactionWindows.some(
+  return holdingWindows(e).some(
     (w) =>
-      isOpen(w) &&
       w.trigger?.actorId === offer.reactorId &&
       w.trigger.targetId === offer.moverId &&
       w.trigger.rollKind === ReactionRollKind.ATTACK,

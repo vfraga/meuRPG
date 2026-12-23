@@ -215,7 +215,7 @@ func (s *Service) openStartSaves(ctx context.Context, c *combatTx, group string,
 		if i < 0 || st.StartSaveAbility == nil {
 			continue
 		}
-		if _, err := s.openEffectSave(ctx, c, group, st, cs[i], combat.PhaseStart, false); err != nil {
+		if _, err := s.openEffectSave(ctx, c, group, st, cs[i], combat.PhaseStart, nil); err != nil {
 			return err
 		}
 	}
@@ -308,7 +308,7 @@ func (s *Service) openEndSaves(ctx context.Context, c *combatTx, current playdb.
 	})
 	group := newGroup()
 	for _, st := range rows {
-		if _, err := s.openEffectSave(ctx, c, group, st, current, combat.PhaseEnd, false); err != nil {
+		if _, err := s.openEffectSave(ctx, c, group, st, current, combat.PhaseEnd, nil); err != nil {
 			return err
 		}
 	}
@@ -321,7 +321,7 @@ func (s *Service) endSaveOpen(ctx context.Context, c *combatTx) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	return slices.ContainsFunc(open, func(w playdb.ReactionWindow) bool { return reaction.Kind(w.Kind) == reaction.EffectSave }), nil
+	return slices.ContainsFunc(holding(open), func(w playdb.ReactionWindow) bool { return reaction.Kind(w.Kind) == reaction.EffectSave }), nil
 }
 
 // releaseHeldTurn passes the turn that waited for a saving throw once every window is
@@ -346,7 +346,7 @@ func (s *Service) releaseHeldTurn(ctx context.Context, c *combatTx) error {
 	if err != nil {
 		return err
 	}
-	if len(open) > 0 {
+	if len(holding(open)) > 0 {
 		return nil
 	}
 	next, newRound, ok := nextTurnGroup(cs, members[0].ID, "")

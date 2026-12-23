@@ -9,6 +9,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/sunlit"
 	"github.com/PuraFome/meuRPG/backend/internal/play/zonedef"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
@@ -16,10 +17,8 @@ import (
 
 // The scopes of the sunlight a combat keeps (encounters.sunlight_scope).
 const (
-	sunScopeMap     = "map"
-	sunScopeSquares = "squares"
-	// maxSunSquares is what the table's check allows (encounters_sunlight_squares_valid).
-	maxSunSquares = 4096
+	sunScopeMap     = sunlit.ScopeMap
+	sunScopeSquares = sunlit.ScopeSquares
 )
 
 // sunlight is the sunlight of a combat as the rolls read it (RN-20, RN-29): who stands in it. The zero value is no

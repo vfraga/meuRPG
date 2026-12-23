@@ -2,7 +2,6 @@ package play
 
 import (
 	"slices"
-	"strings"
 	"testing"
 
 	"connectrpc.com/connect"
@@ -353,11 +352,7 @@ func TestAZoneAsksTheMasterForAHiddenLichAndNamesItToNoPlayer(t *testing.T) {
 	if w == nil {
 		t.Fatal("the hidden lich in the beam is not asked")
 	}
-	for _, u := range []*user{c.ana, c.caio, c.bia} { // the wait the hidden lich holds names neither it nor the trait
-		if wait := c.get(t, u).GetReactionWait(); strings.Contains(wait.GetTitlePt()+wait.GetDetailPt(), "Lich") {
-			t.Errorf("a player reads the wait %v: it names the hidden lich", wait)
-		}
-	}
+	c.noWait(t)
 	c.h.roller.queue(5, 5)
 	if _, err := c.answerBoss(t, w, 1, true); err != nil {
 		t.Fatalf("RollEffectSave() error = %v", err)

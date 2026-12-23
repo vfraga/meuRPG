@@ -1379,7 +1379,7 @@ func TestSceneCompileSurvivesTheFirstAskerHangingUp(t *testing.T) {
 	c := newCave(t)
 	svc := c.h.svc
 	ctx := t.Context()
-	in, _, ok, err := svc.fogRow(ctx, c.campaign, c.mapID)
+	in, _, ok, err := svc.fogRow(ctx, nil, c.campaign, c.mapID)
 	if err != nil || !ok {
 		t.Fatalf("fogRow: ok=%v err=%v", ok, err)
 	}

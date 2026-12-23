@@ -24,6 +24,7 @@ func TestOfNamesNoTableContent(t *testing.T) {
 		{&playv1.CombatLogEntry{Kind: playv1.CombatLogKind_COMBAT_LOG_KIND_HIT_POINTS_ADJUSTED, TargetLabel: "Goblin"}, "", false},
 		{&playv1.CombatLogEntry{Kind: playv1.CombatLogKind_COMBAT_LOG_KIND_LEGENDARY_SPENT, ActorLabel: "Dragão"}, "", false},
 		{&playv1.CombatLogEntry{Kind: playv1.CombatLogKind_COMBAT_LOG_KIND_ATTACK, ActorLabel: "Toren"}, "", false},
+		{&playv1.CombatLogEntry{Kind: playv1.CombatLogKind_COMBAT_LOG_KIND_SPELL_CAST, ActorLabel: "Pensantus", KeyNamePt: "Passo Nebuloso", Spell: &playv1.CombatLogSpell{Failed: true}}, "Pensantus conjurou Passo Nebuloso: a magia falhou", true},
 	} {
 		got, ok := Of(c.entry)
 		if got != c.want || ok != c.ok {

@@ -81,7 +81,9 @@
         <span class="mr-visually-hidden" [id]="uid + 'none'">Marque ao menos uma criatura para usar.</span>
       }
     }
-    <p class="offer__foot">{{ card().footer }}</p>
+    @if (card().footer) {
+      <p class="offer__foot">{{ card().footer }}</p>
+    }
   } @else if (badge() === 'Depois' && waiting()) {
     <p class="offer__wait">
       <mat-icon aria-hidden="true">block</mat-icon>{{ waiting() }}

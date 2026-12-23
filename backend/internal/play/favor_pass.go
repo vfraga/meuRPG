@@ -6,6 +6,8 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
+
 	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
 
@@ -363,10 +365,10 @@ func (s *Service) tellPassAgain(ctx context.Context, tx pgx.Tx, h *hints, campai
 
 // The statuses of favor_passes.
 const (
-	passPending  = "pending"
-	passAccepted = "accepted"
-	passRefused  = "refused"
-	passCanceled = "canceled"
+	passPending  = apiwords.PassPending
+	passAccepted = apiwords.PassAccepted
+	passRefused  = apiwords.PassRefused
+	passCanceled = apiwords.PassCanceled
 )
 
 // AnswerFavorPass implements playv1connect.FavorServiceHandler: the master accepts or refuses a pending pass.
@@ -671,23 +673,8 @@ func (s *Service) passView(ctx context.Context, m authz.Membership, pass playdb.
 func favorPassProto(p playdb.FavorPass, names map[string]string, receiverHas bool) *playv1.FavorPass {
 	return &playv1.FavorPass{
 		Id: p.ID, FromCharacterId: p.FromCharacterID, FromName: names[p.FromCharacterID], ToCharacterId: p.ToCharacterID, ToName: names[p.ToCharacterID],
-		Status: passStatusProto(p.Status), ReceiverHas: receiverHas,
+		Status: apiwords.PassStatus(p.Status), ReceiverHas: receiverHas,
 	}
-}
-
-// passStatusProto maps the stored status.
-func passStatusProto(status string) playv1.FavorPassStatus {
-	switch status {
-	case passPending:
-		return playv1.FavorPassStatus_FAVOR_PASS_STATUS_PENDING
-	case passAccepted:
-		return playv1.FavorPassStatus_FAVOR_PASS_STATUS_ACCEPTED
-	case passRefused:
-		return playv1.FavorPassStatus_FAVOR_PASS_STATUS_REFUSED
-	case passCanceled:
-		return playv1.FavorPassStatus_FAVOR_PASS_STATUS_CANCELED
-	}
-	return playv1.FavorPassStatus_FAVOR_PASS_STATUS_UNSPECIFIED
 }
 
 // cancelPassesOfSession cancels the passes still pending in the session that ends, in the transaction of the end: each closed pass

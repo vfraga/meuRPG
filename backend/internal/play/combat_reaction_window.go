@@ -126,6 +126,8 @@ type windowTrigger struct {
 	// Before are the squares the mount stood on after the earlier pushes the same save covers: the undo of the last one puts it back
 	// on the one before, and the window stays.
 	Before [][2]int32 `json:"before,omitempty"`
+	// Felled says a dismount window counted the defeat of its mount (dismountAgain).
+	Felled bool `json:"felled,omitempty"`
 	// Readied is the readied action (readied_actions.id) a READIED window was fired for.
 	Readied string `json:"readied,omitempty"`
 	// Passed are the rules the master confirmed to fire a READIED window (#1260): its use keeps them and is not asked for
@@ -139,6 +141,15 @@ type windowTrigger struct {
 	// Turn is the turn key (round and whose turn) when a FEATURE window opened: the reactor is asked once about the feature for the
 	// creature in each turn (askedThisTurn).
 	Turn string `json:"turn,omitempty"`
+	// TurnGroup are the creatures of the turn of a quiet zone save's catch.
+	TurnGroup []string `json:"turn_group,omitempty"`
+	// Quiet says the window holds nothing (holding), and Landing is what its answer lands.
+	Quiet   bool          `json:"quiet,omitempty"`
+	Landing *quietLanding `json:"landing,omitempty"`
+	// ZoneRow is the zone as it stood at the catch of a quiet zone save, whose Turn is the turn of that catch.
+	ZoneRow *playdb.SpellZone `json:"zone_row,omitempty"`
+	// Reveal says the answer of a quiet zone save asked at the cast reveals the hidden creature.
+	Reveal bool `json:"reveal,omitempty"`
 }
 
 // windowOutcome is what an answered window did: kept with the window, and, for the
@@ -202,6 +213,9 @@ type reactionNote struct {
 func (s *Service) openWindows(ctx context.Context, c *combatTx, group string, holdID *string, specs []windowSpec) ([]playdb.ReactionWindow, error) {
 	var out []playdb.ReactionWindow
 	for _, sp := range specs {
+		if err := s.markUnseen(ctx, c, &sp); err != nil {
+			return nil, err
+		}
 		body, err := json.Marshal(sp.trigger)
 		if err != nil {
 			return nil, fmt.Errorf("encode the window's trigger: %w", err)
@@ -271,6 +285,15 @@ func openWindowsOf(ctx context.Context, c *combatTx) ([]playdb.ReactionWindow, e
 	return open, nil
 }
 
+// holds says the window holds the combat: a quiet one holds nothing (combat_quiet_save.go). It is the one place that says
+// so, for the gates, the waits and the refusals, and for the view.
+func holds(w playdb.ReactionWindow) bool { return !windowTriggerOf(w).Quiet }
+
+// holding is the open windows that hold the combat.
+func holding(open []playdb.ReactionWindow) []playdb.ReactionWindow {
+	return slices.DeleteFunc(slices.Clone(open), func(w playdb.ReactionWindow) bool { return !holds(w) })
+}
+
 // reactionGate refuses what the turn cannot do while a window is open: moving,
 // attacking, casting, acting and passing the turn wait for every window (PM-04).
 // It holds the master too, except when he moves a token himself (planMove): he
@@ -284,7 +307,7 @@ func (s *Service) reactionGate(ctx context.Context, c *combatTx, ignoring ...str
 	if err != nil {
 		return err
 	}
-	open = slices.DeleteFunc(open, func(w playdb.ReactionWindow) bool {
+	open = slices.DeleteFunc(holding(open), func(w playdb.ReactionWindow) bool {
 		return w.PendingDamageID != nil && slices.Contains(ignoring, *w.PendingDamageID)
 	})
 	if len(open) == 0 {
@@ -583,6 +606,9 @@ func (s *Service) closeInvalidWindows(ctx context.Context, c *combatTx, st *sett
 		}
 		reason, closes := reaction.Closure(reaction.Kind(w.Kind), f)
 		if !closes {
+			if err := forgetFelled(ctx, c, w, st.byID); err != nil {
+				return false, err
+			}
 			continue
 		}
 		if err := s.closeInvalidWindow(ctx, c, st, w, f, reason); err != nil {

@@ -90,7 +90,7 @@ A creature that starts its turn with its square in the cloud makes a Constitutio
 Creatures occupy one square, so "wholly inside" means the creature's square is in the cloud.
 A creature immune to poison damage or to the poisoned condition is not asked (`immuneToRetching`).
 Nothing else counts: no rule reads the creature's type, because the SRD data has none for this.
-The text a player reads when asked is in `zoneSaveText` (`zones_save.go`).
+The text a player reads when asked is in `apiwords.ZoneSave`.
 
 ## Silence
 
@@ -216,9 +216,15 @@ Whether an NPC attacks a player it cannot see with disadvantage is not ruled, no
 - **The question.** A zone with a save that catches a player's character (`Kind == kindPlayer`), or an NPC with Legendary Resistance and a use left (`asksTheSave`, `zones_trigger.go`), opens an `EFFECT_SAVE` reaction window with `windowTrigger.Zone` (`askZoneSave`, `zones_save.go`); the answer is `RollEffectSave`, which loads the zone in `loadZoneSave` and settles it in `settleZoneSave` (damage halved on a pass, or the web's restraint) through the same `applyZone` an NPC's catch uses.
   The prompt (`zoneSavePrompt`) carries `zone_id`, `zone_reason`, the damage type and the half, and the DC only for the master, the caster's player and, with the table rule `show_save_dc` on, the player whose creature rolls the save (`saveDCFor`).
   The windows of one creature on one turn share a group (`zoneWindowGroup`), so the existing order rule applies, and `openOne` lists a player the first only.
-  A zone that ends closes its windows (`closeZoneWindows`).
+  A zone that ends closes its windows (`closeZoneWindows`), except a quiet one that does not restrain.
 - **An NPC with Legendary Resistance.** The zone asks its save of the master, not of a player: the window is the master's alone, and the master answers it with the roll and may name the trait ([Creatures](creatures.md#legendary-resistance)).
-  A player reads the wait any window gives.
+  When the zone's owner is a player's character whose player does not see the creature at the catch, the window holds nothing: no wait, no refusal and no hint to a player.
+  On a map with fog, `unseenBy` reads the sight again inside the transaction, from the squares as the change leaves them.
+  It keeps the zone as it was at the catch (`windowTrigger.ZoneRow`), so its answer lands the damage, the fall or the lost action after the area ended; the lost action only in the round of the catch while the turn is the initiative group's that was on turn (`windowTrigger.TurnGroup`).
+  A restraint is held by the area, and its window closes with it.
+  The undo of the cast closes every window of the cast.
+  Under the rule that reveals hidden creatures hit by an area, a creature caught at the cast appears when the master answers (`revealCaught`), as an ordinary reveal, and the undo of the cast hides it again.
+  Otherwise a player reads the wait any window gives.
   The cast's own line lists no save for that creature, as for a player's character, and the line of the save follows the answer.
   An NPC without the trait, or with no use left, is rolled at once.
   A zone's save counts the spell as magic: advantages against magic apply, as for any save against a spell.

@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/castrow"
+
 	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
 
@@ -173,7 +175,7 @@ func (s *Service) giveDie(
 	if err != nil {
 		return bard, nil, err
 	}
-	if r := resourceOf(now, rules.BardicInspirationKey); r == nil || r.GetUsed() >= r.GetTotal() {
+	if r := castrow.ResourceOf(now, rules.BardicInspirationKey); r == nil || r.GetUsed() >= r.GetTotal() {
 		return bard, nil, resourceBlocked(playv1.ResourceBlockedReason_RESOURCE_BLOCKED_REASON_NO_USES_LEFT, "no use of Bardic Inspiration is left")
 	}
 	gift := outsideGift{m: m, session: session, key: key, hash: hash, who: who, target: target, sides: clamp32(sheet.BardicDie, 6, 12)}
@@ -260,15 +262,6 @@ func (s *Service) storeDie(ctx context.Context, tx pgx.Tx, q *playdb.Queries, g 
 	return after, nil
 }
 
-// resourceOf is a resource of the character's vitals, nil when it has none.
-func resourceOf(v *playv1.CharacterVitals, key string) *playv1.ResourceUsage {
-	i := slices.IndexFunc(v.GetResources(), func(r *playv1.ResourceUsage) bool { return r.GetKey() == key })
-	if i < 0 {
-		return nil
-	}
-	return v.GetResources()[i]
-}
-
 // dieViewOf is the die a character holds, as the table reads it.
 func (s *Service) dieViewOf(ctx context.Context, tx pgx.Tx, row playdb.CharacterInspiration, name string) *playv1.OutsideInspirationDie {
 	return &playv1.OutsideInspirationDie{
@@ -300,7 +293,7 @@ func (s *Service) GetOutsideInspiration(
 	}
 	if m.Role == authz.RoleMaster {
 		for _, r := range rows {
-			out.Held = append(out.Held, s.dieViewOf(ctx, nil, r, partyNameOf(party, r.CharacterID)))
+			out.Held = append(out.Held, s.dieViewOf(ctx, nil, r, castrow.PartyName(party, r.CharacterID)))
 		}
 		return connect.NewResponse(out), nil
 	}
@@ -312,14 +305,6 @@ func (s *Service) GetOutsideInspiration(
 		return nil, err
 	}
 	return connect.NewResponse(out), nil
-}
-
-// partyNameOf is the name of a character of the party, "" when it is not in it.
-func partyNameOf(party []link.Character, id string) string {
-	if i := slices.IndexFunc(party, func(c link.Character) bool { return c.ID == id }); i >= 0 {
-		return party[i].Name
-	}
-	return ""
 }
 
 // outsideOfPlayer fills what a player reads: its die, the rolls that wait for it and, for a bard, its uses and
@@ -341,11 +326,13 @@ func (s *Service) outsideOfPlayer(
 	}
 	out.IsBard, out.Sides = true, clamp32(sheet.BardicDie, 0, 12)
 	if v, err := s.vitals.GetVitals(ctx, m.CampaignID, me.ID); err == nil {
-		if r := resourceOf(v, rules.BardicInspirationKey); r != nil {
+		if r := castrow.ResourceOf(v, rules.BardicInspirationKey); r != nil {
 			out.UsesMax, out.UsesLeft = r.GetTotal(), max(r.GetTotal()-r.GetUsed(), 0)
 		}
 	}
-	out.Targets = bardicTargets(party, me, rows)
+	out.Targets = castrow.BardicTargets(party, me, func(id string) bool {
+		return slices.ContainsFunc(rows, func(r playdb.CharacterInspiration) bool { return r.CharacterID == id })
+	})
 	return nil
 }
 
@@ -367,22 +354,6 @@ func (s *Service) outsideOffersOf(ctx context.Context, out *playv1.GetOutsideIns
 		}
 	}
 	return nil
-}
-
-// bardicTargets are the characters a bard may give a die to, with why not for the ones that hold one.
-func bardicTargets(party []link.Character, me link.Character, rows []playdb.CharacterInspiration) []*playv1.BardicInspirationTarget {
-	var targets []*playv1.BardicInspirationTarget
-	for _, c := range party {
-		if !c.Player || c.Reserved || c.ID == me.ID {
-			continue
-		}
-		t := &playv1.BardicInspirationTarget{CharacterId: c.ID, Name: c.Name}
-		if slices.ContainsFunc(rows, func(r playdb.CharacterInspiration) bool { return r.CharacterID == c.ID }) {
-			t.DisabledReasonPt = rules.BardicInspirationRefusal(rules.BardicInspirationTarget{CanHear: true, HasDie: true})
-		}
-		targets = append(targets, t)
-	}
-	return targets
 }
 
 // heldRollsOf lists the rolls of a character that wait for an answer, with the die it holds
@@ -574,14 +545,18 @@ func (s *Service) giveDieBack(ctx context.Context, c *combatTx, cs []playdb.Comb
 // dieAdvance moves game time on for the dice held out of a combat: the ones with no time left
 // are gone.
 func (s *Service) dieAdvance(ctx context.Context, c *combatTx, seconds int32) error {
-	if err := c.q.DeleteExpiredCharacterInspiration(ctx, playdb.DeleteExpiredCharacterInspirationParams{CampaignID: c.session.CampaignID, Column2: seconds}); err != nil {
+	gone, err := c.q.DeleteExpiredCharacterInspiration(ctx, playdb.DeleteExpiredCharacterInspirationParams{CampaignID: c.session.CampaignID, Column2: seconds})
+	if err != nil {
 		return fmt.Errorf("end the dice whose time ran out: %w", err)
 	}
+	c.diceTold(len(gone))
 	if err := forgetOrphanHolds(ctx, combatGate(c), c.session.CampaignID); err != nil {
 		return err
 	}
-	if err := c.q.AdvanceCharacterInspiration(ctx, playdb.AdvanceCharacterInspirationParams{CampaignID: c.session.CampaignID, Column2: seconds}); err != nil {
+	left, err := c.q.AdvanceCharacterInspiration(ctx, playdb.AdvanceCharacterInspirationParams{CampaignID: c.session.CampaignID, Column2: seconds})
+	if err != nil {
 		return fmt.Errorf("move the dice's time on: %w", err)
 	}
+	c.diceTold(len(left))
 	return nil
 }

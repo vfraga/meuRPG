@@ -81,7 +81,8 @@ func spellTable(t *testing.T, o spellTableOptions) (*armed, *playv1.Encounter) {
 		a.put(t, m.name, 18, int32(2*i)) // out of the way; the tests stand them where they matter
 	}
 	e = a.begin(t, e)
-	return a, a.passTo(t, e, "Pensantus")
+	e = a.passTo(t, e, "Pensantus")
+	return a, e
 }
 
 func (a *armed) addElfNPC(t *testing.T, p *plan) {
@@ -464,12 +465,21 @@ func TestAnotherSourceOfUnconsciousnessStillWorksOnAnElf(t *testing.T) {
 		want func(*testing.T, *playv1.Encounter) bool
 	}{
 		"the master's condition": {
-			do:   func(t *testing.T, a *armed, e *playv1.Encounter) { a.setConditions(t, e, "Toren", unconsciousC) },
-			want: func(t *testing.T, e *playv1.Encounter) bool { return hasCondition(e, t, "Toren", unconsciousC) },
+			do: func(t *testing.T, a *armed, e *playv1.Encounter) {
+				t.Helper()
+				a.setConditions(t, e, "Toren", unconsciousC)
+			},
+			want: func(t *testing.T, e *playv1.Encounter) bool {
+				t.Helper()
+				return hasCondition(e, t, "Toren", unconsciousC)
+			},
 		},
 		"0 hit points": {
-			do: func(t *testing.T, a *armed, _ *playv1.Encounter) { a.correct(t, a.toren, hpIs(0)) },
-			want: func(t *testing.T, e *playv1.Encounter) bool {
+			do: func(t *testing.T, a *armed, _ *playv1.Encounter) {
+				t.Helper()
+				a.correct(t, a.toren, hpIs(0))
+			},
+			want: func(_ *testing.T, e *playv1.Encounter) bool {
 				return combatantState(e, "Toren") == playv1.CombatantState_COMBATANT_STATE_DOWN
 			},
 		},
@@ -610,18 +620,24 @@ func TestTheUndoOfAPoolSpellTakesEverythingBack(t *testing.T) {
 	}{
 		"Sleep": {
 			cast: func(t *testing.T, a *armed, e *playv1.Encounter) *playv1.CastSpellResponse {
+				t.Helper()
 				return a.sleepOn(t, a.ana, e, 1, "Goblin", "Zumbi")
 			},
 			check: func(t *testing.T, a *armed, e *playv1.Encounter) {
+				t.Helper()
 				a.wantSleeping(t, e, "after the cast", "Goblin")
 				a.wantAwake(t, e, "after the cast", "Zumbi")
 			},
 		},
 		"Color Spray": {
 			cast: func(t *testing.T, a *armed, e *playv1.Encounter) *playv1.CastSpellResponse {
+				t.Helper()
 				return a.spray(t, a.ana, e, "Goblin", "Zumbi")
 			},
-			check: func(t *testing.T, a *armed, e *playv1.Encounter) { a.wantSprayBlind(t, e, "after the cast", "Goblin") },
+			check: func(t *testing.T, a *armed, e *playv1.Encounter) {
+				t.Helper()
+				a.wantSprayBlind(t, e, "after the cast", "Goblin")
+			},
 		},
 	} {
 		t.Run(name, func(t *testing.T) {

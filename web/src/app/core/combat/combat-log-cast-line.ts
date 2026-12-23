@@ -6,6 +6,13 @@ import type { LogContext, LogLine } from './combat-log-types';
 import { luckyText } from './lucky';
 import { spellNotes } from './spell-notes';
 
+/** What a cast that failed says ("A magia falhou."), with the cause when the server sends one (the master's); `''` otherwise. */
+export function castFailedText(
+  cast: { failed: boolean; failedWhyPt: string } | null | undefined,
+): string {
+  return cast?.failed ? ['A magia falhou.', cast.failedWhyPt].filter(Boolean).join(' ') : '';
+}
+
 /** The line of a cast (`SPELL_CAST`): a creature's action, a revival or a spell with its targets. */
 export function spellCastLine(
   e: CombatLogEntry,
@@ -36,10 +43,11 @@ export function spellCastLine(
   ].filter(Boolean);
   // What the spell leaves to the table, under the line, for the master alone.
   const notes = [...lucky, ...(ctx.master ? spellNotes(e.key) : [])];
+  const failed = castFailedText(e.spell);
   return {
     ...base,
     icon: 'auto_awesome',
-    text: cast.text,
+    text: failed ? `${cast.text}. ${failed}` : cast.text,
     card: cast.card,
     ...(notes.length ? { notes } : {}),
   };

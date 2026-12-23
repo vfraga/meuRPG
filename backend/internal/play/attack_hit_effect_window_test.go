@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
+	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 )
 
 // A hit that waits for a reaction leaves its effect only when it goes on (#967).
@@ -49,7 +50,7 @@ func TestARayOfFrostThatWaitsForShieldLandsOnlyWhenTheHitGoesOn(t *testing.T) {
 		w := a.shieldWindow(t)
 		a.wantSlowed(t, e, tt.name+", while the window waits", "Mago", 0, speed)
 		a.mustAnswer(t, a.master, e, w.GetId(), tt.answer)
-		a.wantSlowed(t, e, tt.name, "Mago", tt.lands, speed-10*int32(tt.lands))
+		a.wantSlowed(t, e, tt.name, "Mago", tt.lands, speed-10*conv.Int32(tt.lands))
 	}
 }
 
@@ -62,7 +63,8 @@ func acidArrowAtTheMage(t *testing.T, face int32) (*armed, *playv1.Encounter, *p
 	if w := a.windowOf(t, a.master, playv1.ReactionKind_REACTION_KIND_COUNTERSPELL); w != nil {
 		a.mustAnswer(t, a.master, e, w.GetId(), passAnswer)
 	}
-	return a, e, a.shieldWindow(t)
+	w := a.shieldWindow(t)
+	return a, e, w
 }
 
 func TestASpellAttacksHitEffectWaitsForShield(t *testing.T) {

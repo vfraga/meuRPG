@@ -1,4 +1,14 @@
 {
   "seconds": 1,
-  "ended": 1
+  "ended": 1,
+  "told": {
+    "casts": true,
+    "everyone": true,
+    "hearers": [
+      "x"
+    ],
+    "vitals": [
+      "x"
+    ]
+  }
 }

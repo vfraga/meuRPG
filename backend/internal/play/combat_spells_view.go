@@ -5,12 +5,13 @@ import (
 	"errors"
 	"slices"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
+
 	"github.com/jackc/pgx/v5"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
-	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
 
@@ -110,16 +111,6 @@ func pairOf(counted, other, index int32) []int32 {
 	return []int32{other, counted}
 }
 
-var effectKindToProto = map[string]playv1.SpellEffectKind{
-	rules.SpellKindHPPool:      playv1.SpellEffectKind_SPELL_EFFECT_KIND_POOL,
-	rules.SpellKindHPThreshold: playv1.SpellEffectKind_SPELL_EFFECT_KIND_THRESHOLD,
-	rules.SpellKindZeroHP:      playv1.SpellEffectKind_SPELL_EFFECT_KIND_ZERO_HP,
-	rules.SpellKindFlatHeal:    playv1.SpellEffectKind_SPELL_EFFECT_KIND_FLAT_HEAL,
-	rules.SpellKindTempHP:      playv1.SpellEffectKind_SPELL_EFFECT_KIND_TEMP_HP,
-	rules.SpellKindMaxHP:       playv1.SpellEffectKind_SPELL_EFFECT_KIND_MAX_HP,
-	rules.SpellKindRevive:      playv1.SpellEffectKind_SPELL_EFFECT_KIND_REVIVE,
-}
-
 var effectReasonToProto = map[string]playv1.SpellEffectReason{
 	combat.PoolTooHigh: playv1.SpellEffectReason_SPELL_EFFECT_REASON_ABOVE_POOL,
 	combat.PoolSkipped: playv1.SpellEffectReason_SPELL_EFFECT_REASON_SKIPPED,
@@ -173,7 +164,7 @@ func effectView(h castHit, v combatViewer, target playdb.Combatant) *playv1.Spel
 // the caster's player, the limit for the master. It returns them as the fields
 // SpellCast and CombatLogSpell share.
 func effectHeader(ev actionEvent, v combatViewer, caster playdb.Combatant) (kind playv1.SpellEffectKind, pool *playv1.DiceRoll, condition string, limit *int32) {
-	kind = effectKindToProto[ev.FxKind]
+	kind = apiwords.EffectKinds[ev.FxKind]
 	if kind == playv1.SpellEffectKind_SPELL_EFFECT_KIND_UNSPECIFIED {
 		return kind, nil, "", nil
 	}
@@ -228,6 +219,7 @@ func castHeaderProto(ev actionEvent, v combatViewer, caster playdb.Combatant) *p
 	}
 	out.EffectKind, out.PoolRoll, out.EffectConditionKey, out.EffectThreshold = effectHeader(ev, v, caster)
 	out.SteedNote = ev.SteedNote
+	out.Failed, out.FailedWhyPt = ev.Read(v.readsFailureCause())
 	if ev.Res != nil && ev.Res.Kind == resMetamagic {
 		out.MetamagicKeys, out.SorceryPointsSpent = ev.Res.Keys, ev.Res.Spent
 	}
@@ -261,7 +253,7 @@ func targetResultProto(ev actionEvent, h castHit, v combatViewer, caster, target
 		r.NoEffectReasonMaster = v.noEffectReason(h, target)
 	}
 	coverKey, coverSource := h.coverFor(v, ev.CoverUsers)
-	r.Cover, r.CoverSource = coverDegreeProto(coverKey), coverSourceProto(coverSource)
+	r.Cover, r.CoverSource = apiwords.CoverDegree(coverKey), apiwords.CoverSource(coverSource)
 	return r
 }
 

@@ -34,7 +34,10 @@ func Of(e *playv1.CombatLogEntry) (string, bool) {
 		return attackLine(e, actor, target, what)
 	case playv1.CombatLogKind_COMBAT_LOG_KIND_SPELL_CAST:
 		if what == "" {
-			return actor + " conjurou uma magia", true
+			what = "uma magia"
+		}
+		if e.GetSpell().GetFailed() {
+			return actor + " conjurou " + what + ": a magia falhou", true
 		}
 		return actor + " conjurou " + what, true
 	case playv1.CombatLogKind_COMBAT_LOG_KIND_ACTION_READIED:

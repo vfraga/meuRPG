@@ -14,6 +14,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/damagesteps"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/vitalsdiff"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
@@ -130,7 +131,7 @@ func (f *attackFlow) checkPowerAttack(ctx context.Context) error {
 		if f.maneuver != nil && f.maneuver.Resource == p.Resource {
 			need = 2 // the maneuver die and the trade each spend a use of the one pool
 		}
-		if left, _ := poolLeft(vit, p.Resource); left < need {
+		if left, _ := vitalsdiff.PoolLeft(vit, p.Resource); left < need {
 			return resourceBlocked(playv1.ResourceBlockedReason_RESOURCE_BLOCKED_REASON_NO_USES_LEFT, "no uses left")
 		}
 	}
@@ -225,8 +226,8 @@ func (s *Service) powerAttackOption(ctx context.Context, reads *turnReads, p lin
 	if err != nil {
 		return nil, s.dbError(ctx, "read the character's power attack uses", err)
 	}
-	left, _ := poolLeft(vit, p.Resource)
-	opt.ResourceNamePt, opt.UsesLeft, opt.Recharge = poolName(vit, p.Resource), max(left, 0), poolRecharge(vit, p.Resource)
+	left, _ := vitalsdiff.PoolLeft(vit, p.Resource)
+	opt.ResourceNamePt, opt.UsesLeft, opt.Recharge = vitalsdiff.PoolName(vit, p.Resource), max(left, 0), vitalsdiff.PoolRecharge(vit, p.Resource)
 	if left <= 0 {
 		opt.Disabled, opt.DisabledReasonPt = true, "Sem usos do recurso."
 	}

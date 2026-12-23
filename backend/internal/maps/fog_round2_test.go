@@ -1,6 +1,7 @@
 package maps
 
 import (
+	"context"
 	"net/http"
 	"slices"
 	"strconv"
@@ -9,6 +10,8 @@ import (
 	"time"
 
 	"connectrpc.com/connect"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 
 	mapsv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/maps/v1"
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
@@ -265,6 +268,47 @@ func TestMR036_AFogMapDuringACombat(t *testing.T) {
 	if got := codeAt(t, res, sqToren); got == 2 || got == 3 || got == 4 {
 		t.Errorf("Toren's token square reads %d during the combat, want not seen from there", got)
 	}
+}
+
+// The sight read inside a transaction is the one that transaction leaves: Toren's combatant moves in it.
+func TestCombatSightReadsInsideTheTransaction(t *testing.T) {
+	t.Parallel()
+	c := newCave(t)
+	ctx := t.Context()
+	if _, err := c.master.combat.StartEncounter(ctx, connect.NewRequest(&playv1.StartEncounterRequest{
+		CampaignId: c.campaign, IdempotencyKey: newKey(), Name: "A guarita", Participants: []*playv1.Participant{{CharacterId: c.toren.GetId()}},
+	})); err != nil {
+		t.Fatalf("StartEncounter() error = %v", err)
+	}
+	place := func(q interface {
+		Exec(ctx context.Context, sql string, args ...any) (pgconn.CommandTag, error)
+	}, sq grid.Square,
+	) {
+		t.Helper()
+		if _, err := q.Exec(ctx, `UPDATE combatants SET grid_col = $2, grid_row = $3 WHERE character_id = $1`, c.toren.GetId(), sq.Col, sq.Row); err != nil {
+			t.Fatal(err)
+		}
+	}
+	old, moved := sqToren, grid.Square{Col: 17, Row: 3}
+	place(c.h.pool, old)
+	seesFrom := func(name string, tx pgx.Tx, want bool) {
+		t.Helper()
+		sight, err := c.h.svc.CombatSight(ctx, tx, c.campaign, c.mapID)
+		if err != nil || sight == nil {
+			t.Fatalf("%s: CombatSight() = %v, %v", name, sight, err)
+		}
+		if got := sight.Sees(c.caio.id, moved); got != want {
+			t.Errorf("%s: Toren sees the square he moves to = %v, want %v", name, got, want)
+		}
+	}
+	seesFrom("before the change", nil, false)
+	tx, err := c.h.pool.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = tx.Rollback(context.WithoutCancel(ctx)) }()
+	place(tx, moved)
+	seesFrom("inside the change", tx, true)
 }
 
 // The master's painting reaches the players whose layers changed, even a square they

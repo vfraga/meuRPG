@@ -10,6 +10,8 @@ import (
 	"uuid"
 
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
+	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
+	"github.com/PuraFome/meuRPG/backend/internal/play/castrow"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -133,17 +135,22 @@ func (s *Service) finishCastRow(ctx context.Context, c *combatTx, plan castPlan,
 	if err != nil {
 		return fmt.Errorf("encode the cast's targets: %w", err)
 	}
+	scene, err := sceneNow(ctx, c) // who is in the scene when a long casting finishes, too
+	if err != nil {
+		return err
+	}
 	row, err := c.q.FinishSpellCast(ctx, playdb.FinishSpellCastParams{
 		ID: plan.row.ID, Status: status, EndReason: reason, EndedAt: endedAt,
 		Concentrating: lasts && plan.osp.Spell.Concentration, Targets: targets,
-		DiceCount: rolled.count, DiceSides: rolled.sides, RollFaces: nonNilFaces(rolled.faces), RollTotal: rolled.total,
+		DiceCount: rolled.count, DiceSides: rolled.sides, RollFaces: castrow.Faces(rolled.faces), RollTotal: rolled.total,
 		Physical: rolled.physical, CreatureIds: nonNil(out.created), CastAt: &now,
-		SlotLevel: castSlotLevel(plan.slot), SlotPact: plan.slot != nil && plan.slot.Pact,
+		SlotLevel: castSlotLevel(plan.slot), SlotPact: plan.slot != nil && plan.slot.Pact, Audience: castrow.AtFinish(plan.row.Audience, scene),
 	})
 	if err != nil {
 		return fmt.Errorf("finish the cast: %w", err)
 	}
 	out.row = row
+	c.castsTold(row)
 	return nil
 }
 
@@ -152,13 +159,6 @@ func nonNilTargets(t []castTarget) []castTarget {
 		return []castTarget{}
 	}
 	return t
-}
-
-func nonNilFaces(f []int32) []int32 {
-	if f == nil {
-		return []int32{}
-	}
-	return f
 }
 
 // castOnTheDying is what a healing or stabilizing spell cast outside a combat does about the death saves: the dead are
@@ -453,7 +453,7 @@ func (s *Service) summonFor(ctx context.Context, c *combatTx, m authz.Membership
 	if plan.ritual && (!chk.CanRitual || !chk.Ritual) {
 		return badCast("the character cannot cast this spell as a ritual")
 	}
-	given, err := summonNames(plan.pick.GetNames(), len(chk.Creatures))
+	given, err := invalidArgument(apiwords.SummonNames(plan.pick.GetNames(), len(chk.Creatures)))
 	if err != nil {
 		return err
 	}

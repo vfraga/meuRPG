@@ -157,6 +157,10 @@ func (h *highlightTally) fold(kind string, ev *actionEvent) {
 		foldActionHealing(actor, ev)
 	case eventDamageRolled:
 		h.foldDamageRolled(actor, ev)
+	case eventLegendarySaveAnswered: // the rolls it landed are damage rolls of the caster's
+		for _, roll := range ev.Rolls {
+			h.foldDamageRolled(actor, &roll)
+		}
 	case eventReactionAnswered, eventReactionUsed:
 		h.foldReactionDamage(actor, ev)
 	case eventZoneTriggered:

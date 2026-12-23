@@ -6,6 +6,9 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
+	"github.com/PuraFome/meuRPG/backend/internal/play/mount"
+
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 )
 
@@ -34,35 +37,11 @@ func joinedPair(a, b playdb.Combatant) bool {
 		(b.MountedOnID != nil && *b.MountedOnID == a.ID && a.MountKind == mountKindControlled)
 }
 
-// mountsAfterRiders puts every controlled mount that carries a rider right after its rider, in the order cs is in: a mount follows its
-// rider wherever the totals would put it.
+// mountsAfterRiders puts every controlled mount that carries a rider right after its rider, in the order cs is in.
 func mountsAfterRiders(cs []playdb.Combatant) []playdb.Combatant {
-	behind := map[string]playdb.Combatant{} // rider ID to its controlled mount
-	follows := map[string]bool{}            // the mounts that are not placed on their own
-	for _, rider := range cs {
-		if rider.MountedOnID == nil {
-			continue
-		}
-		for _, m := range cs {
-			if m.ID == *rider.MountedOnID && m.MountKind == mountKindControlled {
-				behind[rider.ID], follows[m.ID] = m, true
-			}
-		}
-	}
-	if len(behind) == 0 {
-		return cs
-	}
-	out := make([]playdb.Combatant, 0, len(cs))
-	for _, c := range cs {
-		if follows[c.ID] {
-			continue
-		}
-		out = append(out, c)
-		if m, ok := behind[c.ID]; ok {
-			out = append(out, m)
-		}
-	}
-	return out
+	return mount.AfterRiders(cs, func(c playdb.Combatant) mount.Seat {
+		return mount.Seat{ID: c.ID, MountedOn: conv.OrZero(c.MountedOnID), Controlled: c.MountKind == mountKindControlled}
+	})
 }
 
 // pairTies makes the tie flag of a rider and the controlled mount that takes its total one: ordered when either was.

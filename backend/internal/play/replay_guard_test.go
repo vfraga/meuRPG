@@ -70,12 +70,12 @@ func TestARefusedReplayTakesWhatItQueuedWithIt(t *testing.T) {
 		c.lines = append(c.lines, actionEvent{})
 		c.tellIDs = append(c.tellIDs, "b")
 		c.pushed = append(c.pushed, &forcedMove{})
-		c.castsChanged = castsPublic
+		c.castsTold(playdb.SpellCast{})
 		if err := g.undo(ctx, c); err != nil {
 			return err
 		}
-		if len(c.lines) != 0 || len(c.pushed) != 0 || !slices.Equal(c.tellIDs, []string{"a"}) || c.castsChanged != 0 || c.replay == nil {
-			t.Errorf("the change after the undo = lines %d, pushed %d, tellIDs %v, casts %d, replay %v; want what it was", len(c.lines), len(c.pushed), c.tellIDs, c.castsChanged, c.replay)
+		if len(c.lines) != 0 || len(c.pushed) != 0 || !slices.Equal(c.tellIDs, []string{"a"}) || h.news.campaignID != "" || c.replay == nil {
+			t.Errorf("the change after the undo = lines %d, pushed %d, tellIDs %v, casts of %q, replay %v; want what it was", len(c.lines), len(c.pushed), c.tellIDs, h.news.campaignID, c.replay)
 		}
 		if len(h.events) != 1 || len(h.afters) != 0 || h.touched {
 			t.Errorf("the hints after the undo = %d event(s), %d step(s), touched %v; want the one told before", len(h.events), len(h.afters), h.touched)

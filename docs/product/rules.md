@@ -369,7 +369,9 @@ A hidden action reaches no player: not its name, DC, attempts or rolls, and a pl
 Hiding and showing tell the players the same hint as any change of the scene, so what was hidden leaves their screen, or enters it, at once; putting something on the stage hidden, or taking it off, and changing an action that stays hidden, tell only the master.
 "Dar a fala" to a hidden NPC shows it: the master's tap means that it speaks now.
 A line the master sends in the scene's conversation as a hidden NPC names it for the readers he chose and nothing else of it: not its portrait, not a place on the stage; only "Dar a fala" shows it.
-While a scene is open to some players, a player who is out of it reads no cast by or on an NPC, in the list or the log; a cast of their own character stays theirs, without the NPC target.
+A cast by or on an NPC, made while a scene is open to some players, is read in the list and the log by the players who were in the scene when it was made (and, for one that takes time, when it finished), and by no one who came in later.
+One that takes time and finishes with no scene open keeps those players; one that finishes with the scene open to the whole table follows the scene open from then on, like a cast made then.
+A cast of their own character stays theirs, without the NPC target for a player who was not among them.
 
 **Who is in the scene** (["Quem está na cena"](stories.md#mr-015-rp-scene-actions), [MR-015](stories.md#mr-015-rp-scene-actions)).
 A scene is open to the whole table, a player who joins later included, or to exactly the players the master picks, who he may change while it is open.
@@ -795,6 +797,15 @@ A monster's effects end with the combat.
 - **Armor without proficiency** (SRD 5.1, "Armor"). A character that wears armor, or carries a shield, it is not proficient with has disadvantage on every ability check, saving throw and attack roll that uses Strength or Dexterity, and cannot cast spells. The sheet warns about it ("Armadura sem proficiência", "Escudo sem proficiência"); in a combat the roll lists "Armadura sem proficiência" among its sources, and the spells and the cantrips with an attack roll show "Armadura ou escudo sem proficiência" as the reason they are off. A spell attack is made with the casting ability, so the disadvantage does not touch it, but the spell is refused anyway. It reaches only a player's character: an NPC or a creature with a stat block is proficient with whatever it wears, so nothing of this ever comes from a stat block (nor from a druid in a beast form). Only Strength and Dexterity rolls get the disadvantage: a Constitution save (concentration included) and any Wisdom, Intelligence or Charisma check or save never do. A shield beside a two-handed weapon is not in use and counts for nothing. Taking the piece off lifts both.
 - **Exhaustion** (SRD 5.1, Conditions), levels 1 to 6 on every creature: disadvantage on ability checks (1), speed halved (2), disadvantage on attack rolls and saving throws (3), hit point maximum halved (4), speed 0 (5), death (6). Lowering a level never heals. At level 6 the master confirms the death. A long rest with food and drink lowers by 1 the level of each rested character that began it with at least 1 hit point; the master turns that off with "Sem comida ou bebida".
 - **What the players read (RN-10, RN-20).** The master chooses, per effect, whether players see it ("Os jogadores veem este efeito"), who reads it ("Todos os jogadores" or "Só o dono do alvo") and a label of at most 30 characters. An effect the master hides is theirs alone through every channel: the card, the labels of the order, the log, the turn options, and on a roll the source reads "Outra fonte". The DC of an NPC's effect reaches no player, except the one whose creature rolls its save when the table shows the DC of a save (RN-24). A spell's hit effect that makes an NPC roll a save is the same: the audience of the spell decides who reads the spell, never whether the player who made the hit learns what the hit did. That player reads how the save ended (it passed or it failed) and the condition it gave, but never the NPC's die, its modifier or its total. The spell's name is theirs when they cast it or when its audience is "Todos os jogadores"; when another character's spell with an owner-only audience is on their weapon, the line says "Outra fonte". The master reads everything, and another player reads nothing of an effect that is for its owner alone. A player's list of the effects on characters holds no NPC's. The log of a trap in a combat names the condition behind a circumstance of the roll only when the master does not hide the effect it comes from.
+- **The saving throw of an effect the player may not read (RN-10).** The player reads the ability and "Outra fonte", as in "Teste de resistência de Sabedoria.".
+  They read their own modifier, mode and dice.
+  A reason of the roll that exists because of what the effect is reads "Outra fonte".
+  They read whether the save passed, and nothing of what a pass or a failure does.
+  They read no DC, even when the table shows the DC of a save.
+  What a hidden effect adds with a failed save is hidden.
+  Any other added effect has the audience of its own entry in the catalogue.
+  If the master narrowed the audience of the first effect by hand, what it adds keeps that narrower one.
+  The master reads everything.
 - **The master.** "Adicionar um efeito" (spell, effect or condition; targets; caster; duration), "Mudar a duração" and "Encerrar" work in a combat ("Encerrar" also outside it, for one effect or a whole concentration). Outside a combat an effect comes from a spell cast there (RN-32), or from the master giving it to a character. A spell that asks a saving throw (Bane, Hold Person) has no effect outside a combat.
 
 A player's live sheet shows "Seus efeitos" (name, caster, what it does, "Restam N rodadas" or "Dura 1 minuto", and the saving throw it asks, and its DC only when the table shows the DC of a save, RN-24) and an "Exaustão N" label, for the player's own characters only.
@@ -1004,10 +1015,12 @@ On a map with a grid the caster does not list who an area spell touches: they pl
 ### Teleport spells on the grid
 
 Misty Step is a bonus action that takes the caster up to 30 ft to a free space the caster can see (SRD 5.1, Misty Step).
-On a map with a grid the player must pick the square in the cast itself (the cast button stays off until a square is picked, by pointer or by keyboard), and the server checks it before the slot or the bonus action is spent. A cast from a player's character without a square is refused.
+On a map with a grid the player must pick the square in the cast itself (the cast button stays off until a square is picked, by pointer or by keyboard), and the server checks it in the cast. A cast from a player's character without a square is refused.
 
 - **Reach.** Up to 6 squares by the table's range rule (squares between centres, rounded down). A farther square is refused to a player with "Longe demais", and the master is [warned](#the-masters-warning).
-- **Free and seen.** A wall, a creature or a square the caster does not see cannot be picked. A player is told only "Esse espaço não está disponível", whatever the reason, so the answer never reveals a hidden creature (RN-10). The master is told which, and is not held to sight, and may pick for an NPC or for a player.
+- **Free and seen.** A player's cast is refused, with nothing spent and "Esse espaço não está disponível", for a square the caster does not see, with a wall the player knows or with a creature they see.
+- **A cast that fails.** Anything else on the square makes the cast fail: it is made, the slot and the bonus action are spent, a spell with a verbal component ends hiding, and nobody moves. The answer and the log say "A magia falhou"; only the master reads why. The master casting is not held to sight, is refused with the cause and nothing spent, and may pick for an NPC or for a player.
+- **After a reaction window.** A cast that waited for one is judged again when it takes place: whatever keeps the caster off the square then makes it fail. The reach does not hold a cast of the master's.
 - **Traps.** A trap on the landing square fires for the caster, as a move into its area does. Undoing goes one step at a time: the firing first, then the cast, which puts the caster back.
 - **No walking.** The teleport spends no movement and provokes no opportunity attack. It clears the master's cover mark, shows the new square to the players who see it, and undoing the cast puts the caster back.
 - **A rider.** A mounted caster may cast it: the caster lands unmounted and the mount stays where it is, with no movement spent and without using the turn's mount or dismount. The log says the dismount, to the master alone when the rider or the mount is hidden, and undoing the cast puts the rider back on the mount.
@@ -1194,7 +1207,7 @@ For the saves the master rolls for it (an effect's and the concentration's) he a
 A roll that fails becomes a success that spends one use.
 A roll that succeeds spends nothing, a creature without the trait or without uses left is refused with nothing changed, and a monster's uses are the combat's (a new combat starts with all of them).
 The master's log line says the roll and the choice; the player's line says the save succeeded (RN-20).
-When a player's spell with a saving throw reaches it (on one target or many), the cast waits for the master (RN-31), whether the save passed or failed. A d20 rolled for a cast or a hit rider that waits stands: a target that comes to fail the save by itself meanwhile is counted with the dice as they were rolled.
+When a player's spell with a saving throw reaches it (on one target or many) and the caster's player sees the creature, the cast waits for the master (RN-31), whether the save passed or failed. A d20 rolled for a cast or a hit rider that waits stands: a target that comes to fail the save by itself meanwhile is counted with the dice as they were rolled.
 The wait reveals nothing about the roll: a player reads the same wait and the same result either way.
 He sees the failed rolls and turns the failures he chooses, one use each, or lets them stand.
 When every such save passed, he has nothing to offer and lets the cast go on.
@@ -1207,7 +1220,8 @@ While one rider waits, no rider offer of the combat is answered.
 A player reads only the wait and then a save that passed or failed, never the roll, the uses or the trait (RN-20).
 The trait is not offered on any other save: a trap's, Turn Undead, Hellish Rebuke or a goading maneuver's.
 The save a spell's area (for example Moonbeam or Spirit Guardians) asks of such a creature is asked of the master alone, as it is asked of a player's character: the master rolls it and, on a failure, may use the trait.
-A player reads the wait and then a save that passed or failed, never the roll, the uses or the trait (RN-20).
+When the player of the area's caster sees the creature, or the area is of a creature of the master, every player reads the wait and then a save that passed or failed, never the roll, the uses or the trait (RN-20).
+When that player does not see it, the question holds nothing and the combat goes on.
 A creature without the trait or without a use left is rolled at once.
 A monster with a Parry reaction (Bandit Captain, Erinyes, Gladiator, Knight, Marilith, Noble) can add 2 to 5 to its armor class against one melee weapon attack that would hit it (RN-31).
 The server decides the Parry on its own, with no window, so that a wait never tells the players which NPCs have the reaction (RN-10).
@@ -1336,7 +1350,7 @@ What a paid reaction bought stays when the reactor can no longer act: the Hellis
 | Reaction feature | A feature of the table whose action is a reaction and that names a trigger: an enemy starts its turn within a distance of the owner, or moves to within it. Its player may use the feature on that creature or let it pass; nothing is spent by letting it pass. |
 | Concentration save | Damage to a concentrating creature asks Constitution against DC 10 or half the damage; 0 HP ends the concentration with no save (RN-22). |
 | Parry (monster) | A melee weapon hit on a creature whose stat block has the reaction: +2 to +5 AC against that attack, decided by the server with no window (a window for the master only in "Perguntar"). |
-| Legendary Resistance | A player's spell with a saving throw, or a hit rider that rolls a save, reaches a creature with the trait and a use left, whether its save passed or failed: the cast or the rider's answer waits for the master alone (RN-29). A spell's area that catches such a creature asks its save of the master alone. |
+| Legendary Resistance | A player's spell with a saving throw, or a hit rider that rolls a save, reaches a creature with the trait and a use left, whether its save passed or failed: the cast or the rider's answer waits for the master alone (RN-29), a cast only when the caster's player sees the creature. For a creature in a player's cast that the caster's player does not see, the cast does not wait: a failed save is kept and lands with the master's answer, and its damage is the area's one roll. A spell's area that catches such a creature asks its save of the master alone. |
 
 A monster's Parry is one a round, and the roll is compared with the new armor class.
 A hit that no longer meets it is a miss.
@@ -1638,6 +1652,7 @@ A spell the master wrote for the table can keep its area the same way ([RN-23](#
 - **When a zone looks.** At every change of square: a walk, a jump, a creature pushed (Thunderwave, the monk's push), shoved, dragged along, or teleported (Misty Step lands in the area as a step would), or put somewhere by the master (a forced move), and at the start of every turn. A creature in the air that comes down on an area that lies on the ground enters it: coming down counts as one square entered, whichever move brings it down (a landing where it stands, a walk or a jump from the air, the master's move). Undoing a move re-evaluates nothing; the damage a zone dealt is a pending damage of its own, which the master discards or undoes like any other.
 - **The question of the save.** When a zone catches a player's character the player is asked, as for the save an effect asks (RN-22): "Rolar no app", or a typed d20 on physical dice (RN-18), the app adds the bonus; the turn waits for the answer.
   An NPC's save is rolled by the app at once, except that of an NPC with Legendary Resistance and a use left: it is asked of the master, who rolls it and may use the trait (RN-29).
+  The turn does not wait for that question when the caster is a player's character whose player does not see the creature.
   A creature in two zones is asked one question at a time, in the order the spells were cast: the next opens when the one before is answered.
   After the save the damage lands as the damage of an effect does (halved on a pass): an NPC takes it, a player's character waits for the master to apply it.
   A zone whose spell asks no saving throw has the damage wait to be rolled, by whoever rolls the caster's damage.

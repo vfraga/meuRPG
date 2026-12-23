@@ -7,7 +7,6 @@ import (
 
 	"connectrpc.com/connect"
 
-	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 )
 
@@ -78,19 +77,4 @@ func masterEffectOfCatalog(content *rules.Content, key string) (*rules.EffectDef
 		return nil, errNotMasterEffect()
 	}
 	return def, nil
-}
-
-// chosenAudience is who reads the effect once the master has chosen: the choice when there is
-// one, else the effect's own. A value the server does not know is the master's alone.
-func chosenAudience(choice playv1.EffectAudience, own string) string {
-	if choice == playv1.EffectAudience_EFFECT_AUDIENCE_UNSPECIFIED {
-		return own
-	}
-	switch choice {
-	case playv1.EffectAudience_EFFECT_AUDIENCE_ALL:
-		return rules.EffectVisibilityPublic
-	case playv1.EffectAudience_EFFECT_AUDIENCE_OWNER:
-		return rules.EffectVisibilityOwner
-	}
-	return audienceMaster
 }

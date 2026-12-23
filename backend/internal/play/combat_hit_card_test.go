@@ -6,6 +6,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
+
 	"connectrpc.com/connect"
 
 	charactersv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/characters/v1"
@@ -95,7 +97,7 @@ func TestRN10_ASpentHitEffectIsNotReadAsSpentByOtherPlayers(t *testing.T) {
 	for name, u := range map[string]*user{"Caio": a.caio, "Bia": a.bia} {
 		for _, c := range a.get(t, u).GetCombatants() {
 			for _, ef := range c.GetEffects() {
-				if ef.GetSpent() || slices.Contains(ef.GetTagsPt(), spentTagPT) {
+				if ef.GetSpent() || slices.Contains(ef.GetTagsPt(), effecttext.SpentTagPT) {
 					t.Errorf("%s reads %v of %s as spent", name, ef, c.GetLabel())
 				}
 			}

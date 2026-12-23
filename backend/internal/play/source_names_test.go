@@ -3,8 +3,6 @@ package play
 import (
 	"context"
 	"log/slog"
-	"slices"
-	"strings"
 	"testing"
 
 	"connectrpc.com/connect"
@@ -67,48 +65,6 @@ func TestRerollQuestionCarriesTheD20Sides(t *testing.T) {
 	out := heldRollOfferOf(heldOffer{Asks: askReroll, Hold: heldRoll{Faces: []int{5}}}, offerRoller{})
 	if out.GetD20().GetDiceSides() != 20 || out.GetReroll().GetSides() != 20 {
 		t.Errorf("offer sides = %d and %d, want 20 on the d20 and on the question", out.GetD20().GetDiceSides(), out.GetReroll().GetSides())
-	}
-}
-
-// TestEveryNamedSourcePairIsInTheTable fails when a message of the protos has a source key with a sibling name field that
-// namedSourceFields does not list, or the table lists a pair that no longer exists.
-func TestEveryNamedSourcePairIsInTheTable(t *testing.T) {
-	t.Parallel()
-	seen := map[protoreflect.FullName]bool{}
-	protoregistry.GlobalFiles.RangeFiles(func(fd protoreflect.FileDescriptor) bool {
-		var walk func(ms protoreflect.MessageDescriptors)
-		walk = func(ms protoreflect.MessageDescriptors) {
-			for i := range ms.Len() {
-				md := ms.Get(i)
-				walk(md.Messages())
-				fields := md.Fields()
-				for j := range fields.Len() {
-					k := fields.Get(j)
-					n := string(k.Name())
-					if k.Kind() != protoreflect.StringKind || k.IsList() || (n != "source_key" && !strings.HasSuffix(n, "treated_as_source")) {
-						continue
-					}
-					want := n + "_name"
-					if n == "source_key" {
-						want = "source_name"
-					}
-					if fields.ByName(protoreflect.Name(want)) == nil {
-						continue
-					}
-					seen[md.FullName()] = true
-					if !slices.Contains(namedSourceFields[md.FullName()], sourceNamePair{k.Name(), protoreflect.Name(want)}) {
-						t.Errorf("%s has %s with %s, which namedSourceFields does not list: no name would be filled", md.FullName(), n, want)
-					}
-				}
-			}
-		}
-		walk(fd.Messages())
-		return true
-	})
-	for name := range namedSourceFields {
-		if !seen[name] {
-			t.Errorf("namedSourceFields lists %s, which has no such pair in the protos", name)
-		}
 	}
 }
 

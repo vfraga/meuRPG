@@ -224,6 +224,12 @@ describe('attackWaits', () => {
     expect(attackWaits(waiting, toToren)).toBe(true);
   });
 
+  it('is false for a window of the roll that holds nothing', () => {
+    const quiet = { ...window(ReactionRollKind.ATTACK), holdsNothing: true };
+    const e = encounter({ combatants: [toren, g2], reactionWindows: [quiet] });
+    expect(attackWaits(e, toToren)).toBe(false);
+  });
+
   it('is false with nothing held, and for a window of another roll', () => {
     const e = encounter({
       combatants: [toren, g2],

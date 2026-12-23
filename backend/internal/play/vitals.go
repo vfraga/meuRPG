@@ -38,9 +38,8 @@ type adjustRun struct {
 	repeated     bool
 	touched      *playdb.Encounter
 	check        concentrationCheck // what the damage asks of a spell the character concentrates on
-	castsEnded   bool
-	visionMap    string // the map whose fog the change touches
-	zonesEnded   bool   // a zone that changes what is seen ended with a concentration
+	visionMap    string             // the map whose fog the change touches
+	zonesEnded   bool               // a zone that changes what is seen ended with a concentration
 	shapeChanged bool
 }
 
@@ -186,7 +185,7 @@ func (s *Service) adjustWrite(ctx context.Context, tx pgx.Tx, h *hints, session 
 	}
 	// Damage outside a combat asks the Constitution save of a spell the character
 	// concentrates on (casting.go).
-	if run.check, run.castsEnded, err = s.concentrationAfter(ctx, tx, q, session, call.m, before, adjusted); err != nil {
+	if run.check, err = s.concentrationAfter(ctx, tx, q, session, h, call.m, before, adjusted); err != nil {
 		return err
 	}
 	run.after = adjusted
@@ -231,8 +230,7 @@ func (s *Service) leaveBeastForm(ctx context.Context, tx pgx.Tx, q *playdb.Queri
 }
 
 // tellAdjusted collects what the correction changed, for the streams and the fog once it is committed: the vitals, the combat
-// that shows them, the fog when the beast's senses went away or a cloud did (MR-036), and the casts a concentration that ended
-// leaves.
+// that shows them, and the fog when the beast's senses went away or a cloud did (MR-036).
 func (s *Service) tellAdjusted(h *hints, campaignID string, run adjustRun) {
 	h.tell(campaignID, vitalsHint(run.after))
 	if run.touched != nil {
@@ -240,9 +238,6 @@ func (s *Service) tellAdjusted(h *hints, campaignID string, run adjustRun) {
 	}
 	if run.shapeChanged || run.zonesEnded {
 		s.tellVisionAfter(h, campaignID, run.visionMap)
-	}
-	if run.check.castID != "" && run.castsEnded {
-		h.tell(campaignID, castsChangedEvent(run.check.secret))
 	}
 }
 

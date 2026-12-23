@@ -304,7 +304,7 @@ func (s *Service) sceneOf(ctx context.Context, c *combatTx, cs []playdb.Combatan
 	}
 	for _, w := range windows {
 		t := windowTriggerOf(w)
-		scene.Windows = append(scene.Windows, heldmsg.Window{ID: w.ID, Kind: w.Kind, Reactor: conv.OrZero(w.ReactorID), Contest: t.Contest, Key: t.Key, MasterOnly: t.Handed || t.Hidden})
+		scene.Windows = append(scene.Windows, heldmsg.Window{ID: w.ID, Kind: w.Kind, Reactor: conv.OrZero(w.ReactorID), Contest: t.Contest, Key: t.Key, MasterOnly: t.Handed || t.Hidden || t.Quiet})
 	}
 	grapples, err := c.q.ListHolds(ctx, c.enc.ID)
 	if err != nil {

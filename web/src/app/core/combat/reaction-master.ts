@@ -216,6 +216,17 @@ function rowOf(e: Encounter, w: ReactionWindow, before: ReactionWindow | undefin
   };
 }
 
+/** What the players read while the master decides; nothing for a window that holds nothing. */
+function waitReadText(e: Encounter, w: ReactionWindow): string {
+  const t = w.trigger;
+  if (w.holdsNothing) {
+    return '';
+  }
+  return t && combatantIsPlayer(e, t.actorId)
+    ? ` O jogador de ${t.actorLabel} lê só “Esperando o mestre”.`
+    : ' Os jogadores leem só “Esperando o mestre”.';
+}
+
 /** The text above an NPC's single card: "Esperando a sua reação: o Mago 1 pode conjurar Escudo Arcano (+5 na CA...)". */
 function singleText(e: Encounter, w: ReactionWindow): string {
   const t = w.trigger;
@@ -236,11 +247,7 @@ function singleText(e: Encounter, w: ReactionWindow): string {
     default:
       what = `pode usar ${reactionName(w)}`;
   }
-  const reader =
-    t && combatantIsPlayer(e, t.actorId)
-      ? ` O jogador de ${t.actorLabel} lê só “Esperando o mestre”.`
-      : ' Os jogadores leem só “Esperando o mestre”.';
-  return `Esperando a sua reação: ${who} ${what}.${reader}`;
+  return `Esperando a sua reação: ${who} ${what}.${waitReadText(e, w)}`;
 }
 
 /** "Pensantus pode usar Escudo Arcano": the question that came to the master. */

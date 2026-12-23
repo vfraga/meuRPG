@@ -11,6 +11,7 @@ import (
 	"connectrpc.com/connect"
 
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
+	"github.com/PuraFome/meuRPG/backend/internal/play/effectmods"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
@@ -87,6 +88,8 @@ type lastingEvent struct {
 	// Unused says an on-hit effect ended with its use still waiting (no hit spent it): the line is read from
 	// the event, so it keeps saying so after the rows are gone, and the undo takes it away with the line.
 	Unused bool `json:"unused,omitempty"`
+	// Quiet is the answer to a save as a player who may not read its effect gets it (effecttext.UnreadResult).
+	Quiet []byte `json:"quiet,omitempty"`
 }
 
 // effectSeen is the record of who saw one NPC target of an effect's line.
@@ -302,9 +305,10 @@ func (spec effectSpec) insertParams(c *combatTx, cs []playdb.Combatant, target p
 	if spec.caster != nil {
 		casterID = &spec.caster.ID
 	}
-	round, who, phase := endsOf(c.enc, cs, spec.dur, spec.caster, target)
+	enc, order := c.timedFrom(cs)
+	round, who, phase := endsOf(enc, order, spec.dur, spec.caster, target)
 	p := playdb.InsertLastingEffectParams{
-		EncounterID: c.enc.ID, CombatantID: target.ID, StartedRound: max(c.enc.Round, 1), CreatedAt: c.now,
+		EncounterID: c.enc.ID, CombatantID: target.ID, StartedRound: max(enc.Round, 1), CreatedAt: c.now,
 		GroupID: &spec.group, SourceKey: &spec.key, SourceKind: &spec.sourceKind, Concentration: spec.concentration,
 		ConditionKeys: append([]string{}, conditions...), Modifiers: body, DurationKind: &spec.dur.Kind,
 		PlayerVisible: visible, Audience: audience, SourceID: casterID,
@@ -617,7 +621,7 @@ func (s *Service) endCasting(ctx context.Context, c *combatTx, cs []playdb.Comba
 // they count as used when a damage that was rolled (or applied) took a part from the row (the roll keeps the row's id).
 func endedUnused(ctx context.Context, c *combatTx, rows []playdb.CombatantState) (bool, error) {
 	for _, st := range rows {
-		mod, ok := hitModifierOf(effectModifiers(st))
+		mod, ok := effectmods.HitModifier(effectModifiers(st))
 		if !ok {
 			continue
 		}

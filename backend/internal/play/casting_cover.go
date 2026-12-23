@@ -116,7 +116,7 @@ func (s *Service) coverFrom(ctx context.Context, tx pgx.Tx, session playdb.GameS
 func (s *Service) coverOnSheet(ctx context.Context, session playdb.GameSession, m authz.Membership, casterID string, pos map[string]grid.Square) (cover func(string) bool, err error) {
 	var sight maplink.CombatSight
 	if viewerOf(m).readsKnownWalls() && s.fog != nil && session.CurrentMapID != nil {
-		if sight, err = s.fog.CombatSight(ctx, session.CampaignID, *session.CurrentMapID); err != nil {
+		if sight, err = s.fog.CombatSight(ctx, nil, session.CampaignID, *session.CurrentMapID); err != nil {
 			return nil, fmt.Errorf("read what the players see: %w", err)
 		}
 	}

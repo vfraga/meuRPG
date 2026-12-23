@@ -5,10 +5,10 @@
   "description": "ESLint for e2e/. A separate package because e2e/ type-checks with TypeScript 7 (the native compiler), which typescript-eslint cannot use yet: it needs the TypeScript 5.x JavaScript API.",
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "eslint": "10.16.0",
-    "eslint-plugin-playwright": "2.12.2",
+    "eslint": "10.17.0",
+    "eslint-plugin-playwright": "2.12.3",
     "typescript": "5.9.3",
-    "typescript-eslint": "8.75.0"
+    "typescript-eslint": "8.76.0"
   },
   "overrides": {
     "eslint": {

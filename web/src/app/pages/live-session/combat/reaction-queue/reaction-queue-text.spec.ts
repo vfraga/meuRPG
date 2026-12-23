@@ -2,10 +2,12 @@ import { EffectPhase } from '../../../../../gen/meurpg/play/v1/lasting_effects_p
 import { reactionWindow } from '../../../../core/combat/combat-testing';
 import {
   bonusWord,
+  concentrationAsk,
   concentrationBonus,
   concentrationDc,
   concentrationDice,
   concentrationLead,
+  concentrationMasterText,
   concentrationMode,
   concentrationModeLine,
   concentrationRule,
@@ -197,6 +199,21 @@ describe('reaction-queue-text', () => {
   });
 
   describe('the concentration save', () => {
+    it('tells the master of an attack that waits only when the window holds', () => {
+      expect(concentrationMasterText(conc())).toBe(
+        'Goblin concentra em Voo. O ataque que deu o dano espera este teste.',
+      );
+      expect(concentrationMasterText(conc({}, { holdsNothing: true }))).toBe(
+        'Goblin concentra em Voo.',
+      );
+      expect(concentrationMasterText(conc(), true)).toBe(
+        `Goblin concentra em Voo. O ataque que deu o dano espera o teste (${concentrationAsk(conc())}).`,
+      );
+      expect(concentrationMasterText(conc({}, { holdsNothing: true }), true)).toBe(
+        'Goblin concentra em Voo.',
+      );
+    });
+
     it('says who took the damage, the spell and the rule with the half of it', () => {
       expect(concentrationTitle(conc())).toBe('Goblin sofreu 9 de dano');
       expect(concentrationTitle(bare())).toBe('Goblin sofreu 0 de dano');

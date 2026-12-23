@@ -67,7 +67,7 @@ Events, after `ready`:
 | `encounter_changed`, `turn_changed`, `combatant_moved`, `combat_log_changed` | Combat (see [Combat log and events](combat-log.md)); a master-only text spend of legendary actions sends `encounter_changed` and `combat_log_changed` to the master alone ([Combat](combat.md#legendary-actions)) |
 | `scene_changed`, `scene_check_rolled`, `stage_changed`, `notes_changed` | Scenes (see [Scenes and stage](scenes-and-stage.md)) |
 | `xp_changed` | The campaign's XP changed |
-| `spell_casts_changed` | A cast outside combat started, finished or ended |
+| `spell_casts_changed` | A cast outside combat, an effect on a character or an Inspiration die counted down by game time changed; who hears it is in [casting.md](casting.md#casting-outside-combat) |
 | `creatures_changed`, `revivify_changed`, `character_changes_requested`, `character_resubmitted`, `character_revived`, `character_infusions_changed`, `content_changed` | Contentless hints; the app reads again. `character_infusions_changed` carries the character's id and goes to the master and the character's owner only |
 | `table_screen_changed` | The master's choice for the TV changed, or a TV tab connected or left; the choice revision and, for presence, whether a tab is open and when the last one was lost. To the master alone; no player's stream gets it |
 | `puzzle_changed` | A puzzle changed; only its id |

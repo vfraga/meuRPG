@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/castrow"
+
 	"connectrpc.com/connect"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -469,7 +471,7 @@ func (a *npcAnswer) spendDie(ctx context.Context, tc *combatTx, bardID string, s
 
 // bardUsesLeft are the uses of Bardic Inspiration the vitals show left.
 func bardUsesLeft(v *playv1.CharacterVitals) int32 {
-	if r := resourceOf(v, rules.BardicInspirationKey); r != nil {
+	if r := castrow.ResourceOf(v, rules.BardicInspirationKey); r != nil {
 		return max(r.GetTotal()-r.GetUsed(), 0)
 	}
 	return 0

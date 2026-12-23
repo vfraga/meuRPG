@@ -5,6 +5,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
+
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
 )
@@ -97,7 +99,7 @@ func TestViciousMockeryGivesTheNextAttackRollDisadvantage(t *testing.T) {
 		card.GetEndsAt().GetCombatantId() != a.id(t, "Goblin") || card.GetEndsAt().GetPhase() != playv1.EffectPhase_EFFECT_PHASE_END {
 		t.Errorf("the card's clock = %v, ends at %v; want the end of the goblin's turn in round 1", card.GetDurationKind(), card.GetEndsAt())
 	}
-	if slices.Contains(card.GetTagsPt(), spentTagPT) {
+	if slices.Contains(card.GetTagsPt(), effecttext.SpentTagPT) {
 		t.Errorf("the card's tags = %v, want it not used yet", card.GetTagsPt())
 	}
 
@@ -118,7 +120,7 @@ func TestViciousMockeryGivesTheNextAttackRollDisadvantage(t *testing.T) {
 	if again.GetRoll().GetMode() != playv1.RollMode_ROLL_MODE_NORMAL || effectAttackSource(again.GetRoll().GetSources()) != nil {
 		t.Errorf("the goblin's second attack = mode %v, sources %v; want a normal roll", again.GetRoll().GetMode(), again.GetRoll().GetSources())
 	}
-	if card := a.goblinMockery(t); card == nil || !slices.Contains(card.GetTagsPt(), spentTagPT) {
+	if card := a.goblinMockery(t); card == nil || !slices.Contains(card.GetTagsPt(), effecttext.SpentTagPT) {
 		t.Errorf("the card after the attack = %v, want it there and marked used", card)
 	}
 	a.mustEndTurn(t, a.master, e)
@@ -161,7 +163,7 @@ func TestUndoingTheMockedAttackGivesTheDisadvantageBack(t *testing.T) {
 		t.Fatalf("the first attack's sources = %v, want the effect's disadvantage", res.GetRoll().GetSources())
 	}
 	a.undoLast(t, e)
-	if card := a.goblinMockery(t); card == nil || slices.Contains(card.GetTagsPt(), spentTagPT) {
+	if card := a.goblinMockery(t); card == nil || slices.Contains(card.GetTagsPt(), effecttext.SpentTagPT) {
 		t.Fatalf("the card after the undo = %v, want it there and not used", card)
 	}
 	a.h.roller.queue(4, 3)
@@ -223,11 +225,11 @@ func TestASpellAttackSpendsTheMockery(t *testing.T) {
 	if len(targets) != 1 || effectAttackSource(targets[0].GetAttackSources()) == nil {
 		t.Fatalf("Guiding Bolt's target = %v, want the attack's disadvantage from the effect", targets)
 	}
-	if card := brisaMockery(); card == nil || !slices.Contains(card.GetTagsPt(), spentTagPT) {
+	if card := brisaMockery(); card == nil || !slices.Contains(card.GetTagsPt(), effecttext.SpentTagPT) {
 		t.Fatalf("Brisa's card after the spell attack = %v, want it marked used", card)
 	}
 	a.undoLast(t, e)
-	if card := brisaMockery(); card == nil || slices.Contains(card.GetTagsPt(), spentTagPT) {
+	if card := brisaMockery(); card == nil || slices.Contains(card.GetTagsPt(), effecttext.SpentTagPT) {
 		t.Errorf("Brisa's card after the cast's undo = %v, want it there and not used", card)
 	}
 }

@@ -22,6 +22,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/logging"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
+	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
 	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
@@ -942,7 +943,7 @@ func sceneRollInput(req *playv1.RollSceneCheckRequest) (rollInput, error) {
 			return in, connect.NewError(connect.CodeInvalidArgument, errors.New("d20_face must be 1 to 20"))
 		}
 	default:
-		in.typedFaces, err = typedD20Faces(req.GetD20Faces())
+		in.typedFaces, err = invalidArgument(apiwords.TypedD20Faces(req.GetD20Faces()))
 	}
 	return in, err
 }
@@ -1239,7 +1240,7 @@ func (c *sceneRollCall) write(ctx context.Context, session playdb.GameSession, s
 		ev.Audience = in.users // the roll counts for them, and for the master, in the summary
 	}
 	c.out.ev = ev
-	tc, err := c.s.openTx(ctx, combatTx{tx: c.tx, q: c.q, session: session, now: c.s.now(), characterID: &c.out.who.ID, hash: c.hash})
+	tc, err := c.s.openTx(ctx, combatTx{tx: c.tx, q: c.q, session: session, now: c.s.now(), characterID: &c.out.who.ID, hash: c.hash, castHints: c.h})
 	if err != nil {
 		return err
 	}

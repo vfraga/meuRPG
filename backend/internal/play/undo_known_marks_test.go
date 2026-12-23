@@ -174,6 +174,35 @@ func TestUndoOfATrapFiredByATeleportFromHiding(t *testing.T) {
 	}
 }
 
+// A hidden Pensantus casts Misty Step onto a hidden creature, and the cast fails: its noise ends the hiding.
+// The undo gives back the slot, the bonus action and the hiding.
+func TestUndoOfAFailedTeleportFromHiding(t *testing.T) {
+	t.Parallel()
+	c0 := newMistyCave(t)
+	c := &cx{armed: c0.armed, e: c0.areaFight(t)}
+	c0.mustMove(t, c0.master, "Goblin 1", 9, 7)
+	if _, err := c0.master.combat.SetCombatantHidden(t.Context(), connect.NewRequest(&playv1.SetCombatantHiddenRequest{
+		CampaignId: c0.campaignID, EncounterId: c.e.GetId(), CombatantId: c0.id(t, "Goblin 1"), IdempotencyKey: newKey(), Hidden: true,
+	})); err != nil {
+		t.Fatalf("SetCombatantHidden() error = %v", err)
+	}
+	c.mustResolveHide(t, c.mustHide(t, c0.ana, "Pensantus", "", 14).GetId(), nil)
+	w := newUndoWatch(t, c0.armed)
+
+	w.run(t, "a failed Misty Step from hiding", nil, func() {
+		res, err := c0.misty(t, c0.ana, at(9, 7))
+		if err != nil || !res.GetCast().GetFailed() {
+			t.Fatalf("CastSpell(Misty Step) = %v, %v, want a failed cast", res.GetCast(), err)
+		}
+		if len(c.state(t, c0.master).GetHiddenIds()) != 0 {
+			t.Fatal("the failed cast left the caster hidden")
+		}
+	})
+	if hidden, sq := len(c.state(t, c0.master).GetHiddenIds()), c0.squareOf(t, c0.master, "Pensantus"); hidden != 1 || sq != [2]int32{12, 7} {
+		t.Errorf("after the undo %d combatants are hidden and Pensantus is on %v, want her hidden on (12,7)", hidden, sq)
+	}
+}
+
 // leftByHealingADefeatedCreature is what the undo of TestUndoOfHealingADefeatedCreature leaves.
 var leftByHealingADefeatedCreature = slices.Concat(
 	deltaOf("+", "db", "combatants[#].", `death_order_index=1 | death_round=6 | revivify_blocked=false`),

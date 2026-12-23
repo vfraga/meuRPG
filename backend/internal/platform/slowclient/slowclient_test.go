@@ -304,29 +304,25 @@ func TestAUnaryBodyThatArrivesInTimeIsReadAndTheHandlerOutlivesTheDeadline(t *te
 	}
 }
 
-// A stream's request is not bounded by the unary body deadline: the client of
-// a live stream says nothing after its one message, for as long as it listens.
-func TestAStreamRequestKeepsNoBodyDeadline(t *testing.T) {
+// A stream's request has the same time to arrive as any other body.
+func TestAStreamRequestBodyHasADeadline(t *testing.T) {
 	t.Parallel()
-	const deadline = 200 * time.Millisecond
-	ctxErr := make(chan error, 1)
-	srv := httptest.NewServer(slowclient.MiddlewareWith(deadline)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		time.Sleep(3 * deadline)
-		ctxErr <- r.Context().Err()
-		w.WriteHeader(http.StatusNoContent)
+	done := make(chan error, 1)
+	srv := httptest.NewServer(slowclient.MiddlewareWith(300 * time.Millisecond)(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		_, err := io.ReadAll(r.Body)
+		done <- err
 	})))
 	t.Cleanup(srv.Close)
 
-	// The body is incomplete on purpose: a stream's request may stay open.
 	postUnary(t, srv, "application/connect+proto", 5, "")
 
 	select {
-	case err := <-ctxErr:
-		if err != nil {
-			t.Errorf("stream request context = %v, want nil", err)
+	case err := <-done:
+		if err == nil {
+			t.Error("the body read ended without an error")
 		}
 	case <-time.After(5 * time.Second):
-		t.Fatal("the handler never finished")
+		t.Fatal("the handler is still waiting for a body that stopped arriving")
 	}
 }
 

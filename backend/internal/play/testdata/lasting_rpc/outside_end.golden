@@ -61,7 +61,7 @@ spell:bless OUTSIDE_CAST_STATUS_ENDED
 <char:toren> spell:enhance-ability kind=spell conc=false dur=rounds left=3600 visible=true audience=owner label=- caster=- conds=[]
 <char:toren> spell:longstrider kind=spell conc=false dur=long_rest left=- visible=true audience=owner label=- caster=- conds=[]
 ## events
-lasting_effect_ended by <user:master> {"ended":1,"seconds":0}
-lasting_effect_ended by <user:master> {"ended":1,"seconds":0}
-lasting_effect_ended by <user:master> {"ended":2,"seconds":0}
-lasting_effect_ended by <user:master> {"ended":1,"seconds":0}
+lasting_effect_ended by <user:master> {"ended":1,"seconds":0,"told":{"casts":true,"hearers":["<char:bri>"],"vitals":["<char:bri>"]}}
+lasting_effect_ended by <user:master> {"ended":1,"seconds":0,"told":{"casts":true,"hearers":["<char:pens>"]}}
+lasting_effect_ended by <user:master> {"ended":2,"seconds":0,"told":{"casts":true,"everyone":true}}
+lasting_effect_ended by <user:master> {"ended":1,"seconds":0,"told":{"casts":true,"everyone":true,"vitals":["<char:pens>"]}}

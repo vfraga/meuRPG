@@ -31,16 +31,22 @@ func (w *world) comeBackTo(c *playv1.Combatant) {
 			w.encounter = cur
 			return
 		}
-		for _, c := range cur.GetCombatants() { // a character that is down (the fixture's Pensantus) rolls its death save on its turn
-			if c.GetId() == cur.GetCurrentCombatantId() && c.GetDeathSaveDue() {
-				must(w.master.combat.RollDeathSave(ctx, rq(&playv1.RollDeathSaveRequest{
-					CampaignId: w.campaign, EncounterId: cur.GetId(), CombatantId: c.GetId(), IdempotencyKey: newKey(), Roll: &playv1.RollDeathSaveRequest_D20Face{D20Face: 15},
-				})))
-			}
-		}
+		w.deathSaveDue(cur)
 		must(w.master.combat.EndTurn(ctx, rq(&playv1.EndTurnRequest{CampaignId: w.campaign, EncounterId: cur.GetId(), IdempotencyKey: newKey(), ExpectedCombatantId: cur.GetCurrentCombatantId(), ExpectedRound: cur.GetRound(), DiscardPendingDamage: true})))
 	}
 	w.t.Fatalf("the turn of %s never came back", c.GetLabel())
+}
+
+// deathSaveDue rolls the death save the turn waits for: a character that is down (the fixture's Pensantus) owes it on its turn.
+func (w *world) deathSaveDue(cur *playv1.Encounter) {
+	w.t.Helper()
+	for _, c := range cur.GetCombatants() {
+		if c.GetId() == cur.GetCurrentCombatantId() && c.GetDeathSaveDue() {
+			must(w.master.combat.RollDeathSave(w.t.Context(), rq(&playv1.RollDeathSaveRequest{
+				CampaignId: w.campaign, EncounterId: cur.GetId(), CombatantId: c.GetId(), IdempotencyKey: newKey(), Roll: &playv1.RollDeathSaveRequest_D20Face{D20Face: 15},
+			})))
+		}
+	}
 }
 
 // useAction is UseCreatureAction as the master (or a player, to see the refusal).

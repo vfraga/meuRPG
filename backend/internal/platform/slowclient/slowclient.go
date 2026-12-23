@@ -9,11 +9,10 @@
 //     reader that stopped reading (a laptop that went to sleep, a dead mobile
 //     connection that never closed) ends the stream instead of blocking inside
 //     Send until the platform closes the connection;
-//   - the read of a request body that a client can trickle: ReadBody, for the
-//     image upload, the sign-in form, the campaign package's parts and the
-//     browser errors, and Middleware, for every POST with the content type of a
-//     unary Connect call (IsUnaryRPC, UnaryBodyTimeout).
-//     Only the end of the body clears its deadline;
+//   - the read of a request body that a client can trickle: Middleware gives
+//     every request with a body BodyTimeout, and ReadBody gives a route its own
+//     time (the image upload, the sign-in form, the campaign package's parts and
+//     the browser errors). Only the end of the body clears the deadline;
 //   - the write of a large response on a plain route: WriteBody, for the
 //     image, thumbnail and tile downloads and the app's files.
 package slowclient
@@ -28,34 +27,37 @@ import (
 	"connectrpc.com/connect"
 )
 
-// UnaryBodyTimeout is how long the body of a unary RPC has to arrive. A body is
-// at most its procedure's read limit (platform/reqlimit: 64 KiB by default, 4 MiB
-// for the largest raised procedure), which a 1 Mbit/s connection sends in about 35 s.
-const UnaryBodyTimeout = time.Minute
+// BodyTimeout is how long a request's body has to arrive, unless its route sets
+// another time. The body of a unary RPC is at most its procedure's read limit
+// (platform/reqlimit: 64 KiB by default, 4 MiB for the largest raised
+// procedure), which a 1 Mbit/s connection sends in about 35 s.
+const BodyTimeout = time.Minute
 
 type controllerKey struct{}
 
 // Middleware puts the request's http.ResponseController in its context. Connect
 // does not hand the handler the ResponseWriter, and the write deadline can only
 // be set through it, so the Interceptor finds it here.
-// It also gives the body of every POST that IsUnaryRPC tells, a delivery of
-// Cloud Tasks included, UnaryBodyTimeout to arrive (ReadBody); a route that
-// reads its body under ReadBody sets its own time.
+// It also gives the body of every request that has one, whatever its method,
+// content type or route, BodyTimeout to arrive (ReadBody); a route that reads
+// its body under ReadBody sets its own time.
+// A live stream stays open past that time: Connect reads a server stream's
+// request to its end before the handler runs, and the end of the body clears
+// the deadline. This holds for server streams, which are the only ones the app
+// has.
 func Middleware(next http.Handler) http.Handler {
-	return MiddlewareWith(UnaryBodyTimeout)(next)
+	return MiddlewareWith(BodyTimeout)(next)
 }
 
-// MiddlewareWith is Middleware with another unary body deadline.
-func MiddlewareWith(unaryBody time.Duration) func(http.Handler) http.Handler {
+// MiddlewareWith is Middleware with another body deadline.
+func MiddlewareWith(body time.Duration) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			rc := http.NewResponseController(w)
 			ctx := context.WithValue(r.Context(), controllerKey{}, rc)
-			if IsUnaryRPC(r) {
-				// Armed before the handler reads: Connect reads a unary body, up to its
-				// whole limit, before any interceptor (the session's included) runs.
-				ReadBody(w, r, unaryBody)
-			}
+			// Armed before the handler reads: Connect reads a unary body, up to its
+			// whole limit, before any interceptor (the session's included) runs.
+			ReadBody(w, r, body)
 			next.ServeHTTP(w, r.WithContext(ctx))
 		})
 	}
@@ -191,8 +193,7 @@ func (c *deadlineConn) Send(msg any) error {
 
 // IsUnaryRPC reports whether r has the method and the content type of a unary
 // Connect call; a plain route that takes JSON looks the same. A stream's
-// request (application/connect+...) is left out: its client may stay silent
-// after the one message for as long as it listens.
+// request (application/connect+...) is not one.
 func IsUnaryRPC(r *http.Request) bool {
 	if r.Method != http.MethodPost {
 		return false

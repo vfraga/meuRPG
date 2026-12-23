@@ -228,7 +228,11 @@ service CastingService {
   // session's casts, newest first (`log`, at most 100). The master gets every cast. A
   // player gets the casts they may see (see the service): the details of a target
   // that is not their character (the healing, the hit points, the armor class) are
-  // left out, and a cast by an NPC that is not on the stage is not there.
+  // left out, and a cast by an NPC that is not on the stage is not there. A cast
+  // by or on an NPC is read by the players of the scene when it was made (and, after
+  // a long casting, when it finished) and by the caster's own player, who reads no
+  // NPC target when out of that audience; a cast that keeps no audience follows the
+  // scene open now.
   //
   // Errors:
   //   - `not_found`: the campaign does not exist or the caller is not a member of it;

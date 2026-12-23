@@ -7,6 +7,10 @@ import (
 	"slices"
 	"time"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
+
+	"github.com/PuraFome/meuRPG/backend/internal/play/waitline"
+
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
@@ -21,28 +25,6 @@ import (
 // every window with its numbers; a player only the windows they answer, with what their
 // own character sees; everyone else only the line "Esperando ...", written for them.
 
-var reactionKindProto = map[reaction.Kind]playv1.ReactionKind{
-	reaction.Shield:              playv1.ReactionKind_REACTION_KIND_SHIELD,
-	reaction.UncannyDodgeKind:    playv1.ReactionKind_REACTION_KIND_UNCANNY_DODGE,
-	reaction.HellishRebukeKind:   playv1.ReactionKind_REACTION_KIND_HELLISH_REBUKE,
-	reaction.CounterspellKind:    playv1.ReactionKind_REACTION_KIND_COUNTERSPELL,
-	reaction.CuttingWords:        playv1.ReactionKind_REACTION_KIND_CUTTING_WORDS,
-	reaction.DeflectKind:         playv1.ReactionKind_REACTION_KIND_DEFLECT_MISSILES,
-	reaction.ManeuverReduceKind:  playv1.ReactionKind_REACTION_KIND_MANEUVER_REDUCE,
-	reaction.ProtectionKind:      playv1.ReactionKind_REACTION_KIND_PROTECTION,
-	reaction.FeatherFall:         playv1.ReactionKind_REACTION_KIND_FEATHER_FALL,
-	reaction.SlowFall:            playv1.ReactionKind_REACTION_KIND_SLOW_FALL,
-	reaction.Concentration:       playv1.ReactionKind_REACTION_KIND_CONCENTRATION_SAVE,
-	reaction.MasterCheck:         playv1.ReactionKind_REACTION_KIND_MASTER_CHECK,
-	reaction.Contest:             playv1.ReactionKind_REACTION_KIND_CONTEST,
-	reaction.EffectSave:          playv1.ReactionKind_REACTION_KIND_EFFECT_SAVE,
-	reaction.LegendaryResistance: playv1.ReactionKind_REACTION_KIND_LEGENDARY_RESISTANCE,
-	reaction.ParryKind:           playv1.ReactionKind_REACTION_KIND_PARRY,
-	reaction.Dismount:            playv1.ReactionKind_REACTION_KIND_DISMOUNT,
-	reaction.Readied:             playv1.ReactionKind_REACTION_KIND_READIED,
-	reaction.Feature:             playv1.ReactionKind_REACTION_KIND_FEATURE,
-}
-
 // reactionKindOf is the kind of a reaction a combatant spent, as it is recorded: a window's key or "opportunity";
 // anything else (a feature's key) is unspecified.
 func reactionKindOf(recorded *string) playv1.ReactionKind {
@@ -52,7 +34,7 @@ func reactionKindOf(recorded *string) playv1.ReactionKind {
 	if *recorded == reactionOpportunity {
 		return playv1.ReactionKind_REACTION_KIND_OPPORTUNITY
 	}
-	return reactionKindProto[reaction.Kind(*recorded)]
+	return apiwords.ReactionKinds[reaction.Kind(*recorded)]
 }
 
 // windowView is what the builders of a caller's windows share.
@@ -93,36 +75,21 @@ func (s *Service) reactionView(ctx context.Context, m authz.Membership, d *encou
 		return nil, nil, err
 	}
 	wv := &windowView{s: s, ctx: ctx, m: m, v: v, d: d, names: names, byID: combatantsByID(d.cs), asleep: asleep, sun: s.sunOnce(ctx, s.queries, d.enc)}
-	line := waitLine{holds: reaction.HoldsTurn}
-	windows, err := wv.openWindows(open, &line)
+	line := waitline.New()
+	windows, err := wv.openWindows(open, line)
 	if err != nil {
 		return nil, nil, err
 	}
-	windows = wv.offerWindows(offers, windows, &line)
+	windows = wv.offerWindows(offers, windows, line)
 	// The master's question about a hidden creature an area hit (PM-02c) is a window too: the
 	// master answers it with ResolveHiddenReveal, and every player reads the same wait.
-	windows = wv.revealWindows(reveals, windows, &line)
-	return windows, line.build(wv.v.master), nil
-}
-
-// waitLine gathers what the windows the caller does not answer say of the wait: who is waited
-// for, and what the first of them holds.
-type waitLine struct {
-	wait     reaction.Wait
-	holds    reaction.Holds
-	holdsSet bool
-}
-
-// holdFirst remembers what a window holds; only the first one counts.
-func (l *waitLine) holdFirst(h reaction.Holds) {
-	if !l.holdsSet {
-		l.holds, l.holdsSet = h, true
-	}
+	windows = wv.revealWindows(reveals, windows, line)
+	return windows, line.Build(wv.v.master), nil
 }
 
 // openWindows builds the open windows the caller answers and adds each to the line the
 // caller reads.
-func (wv *windowView) openWindows(open []playdb.ReactionWindow, line *waitLine) ([]*playv1.ReactionWindow, error) {
+func (wv *windowView) openWindows(open []playdb.ReactionWindow, line *waitline.Line) ([]*playv1.ReactionWindow, error) {
 	order := make([]reaction.Window, len(open))
 	for i, w := range open {
 		order[i] = reaction.Window{ID: w.ID, Group: w.GroupID, Seq: w.Seq, Open: true}
@@ -142,8 +109,14 @@ func (wv *windowView) openWindows(open []playdb.ReactionWindow, line *waitLine) 
 
 // openOne is one open window: the window the caller answers (nil when it is not theirs, or not theirs yet) and its
 // part in the line the caller reads.
-func (wv *windowView) openOne(w playdb.ReactionWindow, order []reaction.Window, line *waitLine) (*playv1.ReactionWindow, error) {
+func (wv *windowView) openOne(w playdb.ReactionWindow, order []reaction.Window, line *waitline.Line) (*playv1.ReactionWindow, error) {
 	reactor := wv.reactorOf(w)
+	if !holds(w) { // the master's alone: it is in no wait and holds nothing
+		if !wv.v.answersQuietWindows() || reaction.Kind(w.Kind) == reaction.MountSave { // a rider's save reads as Encounter.mount_save
+			return nil, nil
+		}
+		return wv.window(w, reactor, reaction.AnswerNow(order, w.ID))
+	}
 	answers := wv.v.master || (wv.ownerAnswers(w, reactor) && !windowTriggerOf(w).Hidden)
 	now := reaction.AnswerNow(order, w.ID)
 	var pw *playv1.ReactionWindow
@@ -153,13 +126,13 @@ func (wv *windowView) openOne(w playdb.ReactionWindow, order []reaction.Window, 
 			return nil, err
 		}
 	}
-	wv.waitOf(w, reactor, answers, &line.wait)
-	if !line.holdsSet && !answers {
+	wv.waitOf(w, reactor, answers, &line.Wait)
+	if !line.Held() && !answers {
 		h, err := wv.holdsOf(w)
 		if err != nil {
 			return nil, err
 		}
-		line.holdFirst(h)
+		line.HoldFirst(h)
 	}
 	return pw, nil
 }
@@ -181,23 +154,9 @@ func (wv *windowView) reactorOf(w playdb.ReactionWindow) *playdb.Combatant {
 	return nil
 }
 
-// build is the line the caller reads of the windows it does not answer, with what they hold for
-// the player; nil when nothing is waited for.
-func (l *waitLine) build(master bool) *playv1.ReactionWait {
-	title := l.wait.Title()
-	if title == "" {
-		return nil
-	}
-	out := &playv1.ReactionWait{TitlePt: title}
-	if !master {
-		out.DetailPt = reaction.Detail(l.holds, l.wait, "")
-	}
-	return out
-}
-
 // offerWindows adds the opportunity-attack offers the reader may see, as windows (RN-21): the offer's
 // own calls answer them.
-func (wv *windowView) offerWindows(offers []playdb.OpportunityOffer, windows []*playv1.ReactionWindow, line *waitLine) []*playv1.ReactionWindow {
+func (wv *windowView) offerWindows(offers []playdb.OpportunityOffer, windows []*playv1.ReactionWindow, line *waitline.Line) []*playv1.ReactionWindow {
 	// The opportunity attacks are windows too (RN-21): the offer's own calls answer them.
 	for _, o := range offers {
 		mover, ok1 := wv.byID[o.MoverID]
@@ -215,9 +174,9 @@ func (wv *windowView) offerWindows(offers []playdb.OpportunityOffer, windows []*
 		if answers {
 			windows = append(windows, wv.opportunityWindow(o, mover, reactor))
 		}
-		wv.waitOf(playdb.ReactionWindow{Kind: "opportunity"}, &reactor, answers, &line.wait)
+		wv.waitOf(playdb.ReactionWindow{Kind: "opportunity"}, &reactor, answers, &line.Wait)
 		if !answers {
-			line.holdFirst(reaction.HoldsTurn)
+			line.HoldFirst(reaction.HoldsTurn)
 		}
 	}
 	return windows
@@ -225,7 +184,7 @@ func (wv *windowView) offerWindows(offers []playdb.OpportunityOffer, windows []*
 
 // revealWindows adds the master's questions about hidden creatures an area hit: the master reads each
 // as a window, and every reader's wait counts them (the master as his own reaction, a player as "o mestre").
-func (wv *windowView) revealWindows(reveals []playdb.HiddenReveal, windows []*playv1.ReactionWindow, line *waitLine) []*playv1.ReactionWindow {
+func (wv *windowView) revealWindows(reveals []playdb.HiddenReveal, windows []*playv1.ReactionWindow, line *waitline.Line) []*playv1.ReactionWindow {
 	for _, q := range reveals {
 		switch {
 		case wv.v.master:
@@ -234,11 +193,11 @@ func (wv *windowView) revealWindows(reveals []playdb.HiddenReveal, windows []*pl
 				GroupId: q.ID, ForYou: true, AnswerNow: true,
 				Trigger: &playv1.ReactionTrigger{ActorId: q.CasterID},
 			})
-			line.wait.Self = true
+			line.Wait.Self = true
 		default:
-			line.wait.Master = true
+			line.Wait.Master = true
 		}
-		line.holdFirst(reaction.HoldsTurn)
+		line.HoldFirst(reaction.HoldsTurn)
 	}
 	return windows
 }
@@ -360,8 +319,8 @@ func (wv *windowView) window(w playdb.ReactionWindow, reactor *playdb.Combatant,
 	kind := reaction.Kind(w.Kind)
 	mark := windowTriggerOf(w) // the master's and the reactor's player's alone: only they are given this window
 	out := &playv1.ReactionWindow{
-		Id: w.ID, Kind: reactionKindProto[kind], Status: playv1.ReactionWindowStatus_REACTION_WINDOW_STATUS_OPEN, GroupId: w.GroupID,
-		ForYou: true, SecondStep: w.Step == stepSecond, Rolling: mark.Rolling, WaitBeganAt: timestampOrNil(mark.WaitBegan), WaitedMs: waitedMs(mark.WaitBegan, wv.s.now()),
+		Id: w.ID, Kind: apiwords.ReactionKinds[kind], Status: playv1.ReactionWindowStatus_REACTION_WINDOW_STATUS_OPEN, GroupId: w.GroupID,
+		ForYou: true, HoldsNothing: !holds(w), SecondStep: w.Step == stepSecond, Rolling: mark.Rolling, WaitBeganAt: timestampOrNil(mark.WaitBegan), WaitedMs: waitedMs(mark.WaitBegan, wv.s.now()),
 	}
 	if reactor != nil {
 		out.ReactorId, out.ReactorLabel, out.ReactorIsPlayer = reactor.ID, reactor.Label, reactor.Kind == kindPlayer

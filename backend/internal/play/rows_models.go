@@ -21,7 +21,8 @@ func combatantStates[R combatantStateRow](rows []R) []playdb.CombatantState {
 
 // characterEffectRow is a row type of a query on character_effects.
 type characterEffectRow interface {
-	playdb.DeleteCharacterEffectsOfGroupRow | playdb.DeleteLongRestEffectsOfCampaignRow | playdb.AdvanceCharacterEffectsRow
+	playdb.DeleteCharacterEffectsOfGroupRow | playdb.DeleteLongRestEffectsOfCampaignRow | playdb.AdvanceCharacterEffectsRow |
+		playdb.DeleteCharacterEffectsOfSpellRow | playdb.DeleteCharacterEffectsOfCharacterRow
 }
 
 func characterEffects[R characterEffectRow](rows []R) []playdb.CharacterEffect {

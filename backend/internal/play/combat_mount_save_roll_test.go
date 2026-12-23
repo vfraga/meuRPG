@@ -425,3 +425,100 @@ func TestMountedCombat_TheHeldQuestionGoesWithItsWindow(t *testing.T) {
 		})
 	}
 }
+
+// putCaptainOnTheMount swaps Toren, on the Ogro, for a creature of the master.
+func (c *cave) putCaptainOnTheMount(t *testing.T) {
+	t.Helper()
+	c.execSQL(t, `UPDATE combatants SET mounted_on_id = NULL, grid_col = 21, grid_row = 8 WHERE id = $1`, c.id(t, "Toren"))
+	c.sitOn(t, "Capitão Goblin", "Ogro")
+}
+
+// markOpenWindowsQuiet marks every open window as one that holds nothing.
+func (c *cave) markOpenWindowsQuiet(t *testing.T) {
+	t.Helper()
+	c.execSQL(t, `UPDATE reaction_windows SET trigger = jsonb_set(trigger, '{quiet}', 'true') WHERE status = 'open'`)
+}
+
+func (c *cave) logLengths(t *testing.T, e *playv1.Encounter) map[*user]int {
+	t.Helper()
+	n := map[*user]int{}
+	for _, u := range []*user{c.master, c.ana, c.caio} {
+		n[u] = len(logEntries(c.log(t, u, e)))
+	}
+	return n
+}
+
+// captainsDismount is the captain on a mount at 0 hit points, with its dismount asked.
+func captainsDismount(t *testing.T) (*cave, *playv1.Encounter) {
+	t.Helper()
+	c := riddenCave(t)
+	c.putCaptainOnTheMount(t)
+	e := c.get(t, c.master)
+	if _, err := c.adjustHP(t, e, "Ogro", damageHP(500)); err != nil {
+		t.Fatalf("AdjustCombatantHitPoints(Ogro) error = %v", err)
+	}
+	return c, e
+}
+
+func passDismount(t *testing.T, c *cave, e *playv1.Encounter) {
+	t.Helper()
+	c.mustAnswer(t, c.master, e, c.windowOf(t, c.master, reactionDismount).GetId(), passAnswer)
+}
+
+// The answer of a window that holds nothing, a rider's save or a dismount of a creature of the master, writes lines of
+// the master's alone.
+func TestMountedCombat_TheAnswerOfAWindowThatHoldsNothingIsTheMastersLine(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name   string
+		open   func(t *testing.T) (*cave, *playv1.Encounter)
+		answer func(t *testing.T, c *cave, e *playv1.Encounter)
+	}{
+		{"a rider's save", func(t *testing.T) (*cave, *playv1.Encounter) {
+			t.Helper()
+			c := newAreaCave(t)
+			c.mountedWave(t)
+			c.putCaptainOnTheMount(t)
+			c.wave(t)
+			e := c.get(t, c.master)
+			return c, e
+		}, func(t *testing.T, c *cave, _ *playv1.Encounter) {
+			t.Helper()
+			c.mustRollSave(t, c.master, "Capitão Goblin", saveFace(1))
+		}},
+		{"a dismount let pass", captainsDismount, passDismount},
+		{"a dismount taken", captainsDismount, func(t *testing.T, c *cave, e *playv1.Encounter) {
+			t.Helper()
+			c.mustAnswer(t, c.master, e, c.windowOf(t, c.master, reactionDismount).GetId(), useAnswer(0))
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			c, e := tc.open(t)
+			c.markOpenWindowsQuiet(t)
+			before := c.logLengths(t, e)
+			tc.answer(t, c, e)
+			after := c.logLengths(t, e)
+			if after[c.master] <= before[c.master] {
+				t.Errorf("the master's log = %d entries, want more than %d", after[c.master], before[c.master])
+			}
+			for _, u := range []*user{c.ana, c.caio} {
+				if after[u] != before[u] {
+					t.Errorf("a player's log = %d entries, want %d", after[u], before[u])
+				}
+			}
+		})
+	}
+}
+
+// A player reads the fall of their own rider, whatever the window holds.
+func TestMountedCombat_APlayerReadsTheirRidersFallInAWindowThatHoldsNothing(t *testing.T) {
+	t.Parallel()
+	c, e := defeatedMount(t)
+	c.markOpenWindowsQuiet(t)
+	before := c.logLengths(t, e)
+	passDismount(t, c, e)
+	if got := c.logLengths(t, e)[c.caio]; got <= before[c.caio] {
+		t.Errorf("the log of the rider's player = %d entries, want more than %d", got, before[c.caio])
+	}
+}

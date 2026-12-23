@@ -9,6 +9,8 @@ import (
 	"slices"
 	"time"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
+
 	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -173,6 +175,12 @@ func (v combatViewer) sees(c playdb.Combatant) bool {
 func (v combatViewer) readsHitPointsOf(c playdb.Combatant) bool {
 	return v.master || v.owns(c)
 }
+
+// answersQuietWindows says the viewer reads and answers a window that holds nothing: the master alone.
+func (v combatViewer) answersQuietWindows() bool { return v.master }
+
+// readsFailureCause says the viewer reads why a cast failed: the master alone.
+func (v combatViewer) readsFailureCause() bool { return v.master }
 
 // seesAtAction says the viewer reads a creature of an action as it was when the action was made: the master all of
 // them, a player one they see that the master had not hidden then. A combatant with no ID is one that is gone.
@@ -655,7 +663,7 @@ func publicCombatant(c playdb.Combatant, v combatViewer, controls bool) *playv1.
 		ConcentrationSpell: conv.OrZero(c.ConcentrationSpell),
 		Side:               sideProto(c.Side),
 		Size:               sizeProto(c.Size),
-		CoverMark:          coverDegreeProto(markKeyOf(c)),
+		CoverMark:          apiwords.CoverDegree(markKeyOf(c)),
 	}
 	if v.deathHiddenFrom(c) {
 		// The table keeps the death saves to the owner and the master (RN-24): the

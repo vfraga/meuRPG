@@ -35,7 +35,8 @@ import (
 //     plan, and the not_found of naming an NPC.
 //   - The sight is read before a change opens its transaction (write), never inside
 //     it: the maps module asks this one where the combatants stand, and a read of a
-//     row the transaction already changed would wait for it.
+//     row the transaction already changed would wait for it. The one read inside
+//     it goes through the transaction itself (unseenBy).
 //   - The log keeps, with each event, who could see it when it happened
 //     (actionEvent.SeenBy): a line stays visible to those who saw its NPCs then, and
 //     one they did not see never appears later, whatever the view is now.
@@ -48,8 +49,8 @@ import (
 // is a world without the fog.
 type FogSource interface {
 	// CombatSight returns what the players see of the map now, or nil when the map
-	// has no fog of war (or is gone).
-	CombatSight(ctx context.Context, campaignID, mapID string) (maplink.CombatSight, error)
+	// has no fog of war (or is gone). tx is nil for a read through the pool.
+	CombatSight(ctx context.Context, tx pgx.Tx, campaignID, mapID string) (maplink.CombatSight, error)
 	// CombatMoved tells the fog that a combatant moved on the map: what the move
 	// showed is remembered and the players who see either square are told.
 	CombatMoved(ctx context.Context, campaignID, mapID string, npc bool, from, to grid.Square)
@@ -118,7 +119,7 @@ func (s *Service) fogSightOf(ctx context.Context, campaignID string, enc playdb.
 }
 
 func (s *Service) fogSightOfMap(ctx context.Context, campaignID, mapID string, rev int32) (*fogSight, error) {
-	sight, err := s.fog.CombatSight(ctx, campaignID, mapID)
+	sight, err := s.fog.CombatSight(ctx, nil, campaignID, mapID)
 	if err != nil {
 		return nil, fmt.Errorf("read what the players see: %w", err)
 	}

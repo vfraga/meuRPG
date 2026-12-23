@@ -15,6 +15,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
 	"github.com/PuraFome/meuRPG/backend/internal/play/rulewarn"
+	"github.com/PuraFome/meuRPG/backend/internal/play/vitalsdiff"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
@@ -163,7 +164,7 @@ func (s *Service) checkSorceryPoints(ctx context.Context, c *combatTx, m authz.M
 	if err != nil {
 		return err
 	}
-	if left, _ := poolLeft(vitals, rules.SorceryPointsKey); !rules.CanSpend(int(left), meta.cost) {
+	if left, _ := vitalsdiff.PoolLeft(vitals, rules.SorceryPointsKey); !rules.CanSpend(int(left), meta.cost) {
 		return resourceBlocked(playv1.ResourceBlockedReason_RESOURCE_BLOCKED_REASON_NOT_ENOUGH_POINTS, "there are not enough sorcery points",
 			func(b *playv1.ResourceBlocked) { b.Needed, b.Available = clamp32(meta.cost, 0, 1<<20), left })
 	}
@@ -306,7 +307,7 @@ func (s *Service) markDistantSpells(ctx context.Context, reads *turnReads, sheet
 	}
 	vitals, err := reads.vitalsOf(ctx)
 	if err == nil {
-		left, _ := poolLeft(vitals, rules.SorceryPointsKey)
+		left, _ := vitalsdiff.PoolLeft(vitals, rules.SorceryPointsKey)
 		reads.distant = reach.DistantSpells(opts.GetSpells(), left)
 	}
 	return err

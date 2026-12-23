@@ -52,6 +52,12 @@ export function openWindows(e: Encounter): readonly ReactionWindow[] {
   );
 }
 
+/** The open windows that hold the combat: what a bar, a button or a card that waits asks. A window with `holdsNothing` is only
+ * the master's to answer, and `openWindows` keeps it for the queue and its card. */
+export function holdingWindows(e: Encounter): readonly ReactionWindow[] {
+  return openWindows(e).filter((w) => !w.holdsNothing);
+}
+
 /** A Cutting Words window of this reactor (the bard) is open: the settings sheet says a change waits for the next roll. */
 export function cuttingWordsWindowOpen(e: Encounter, reactorId: string): boolean {
   return openWindows(e).some((w) => w.prompt.case === 'cuttingWords' && w.reactorId === reactorId);

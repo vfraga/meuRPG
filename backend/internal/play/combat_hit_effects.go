@@ -12,6 +12,7 @@ import (
 
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
+	"github.com/PuraFome/meuRPG/backend/internal/play/effectmods"
 	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -44,7 +45,7 @@ type hitRow struct {
 func hitRowsOf(states map[string][]playdb.CombatantState, id string) []hitRow {
 	var out []hitRow
 	for _, st := range effectsOn(states, id) {
-		if m, ok := hitModifierOf(effectModifiers(st)); ok && st.SpentAt == nil {
+		if m, ok := effectmods.HitModifier(effectModifiers(st)); ok && st.SpentAt == nil {
 			out = append(out, hitRow{state: st, mod: m})
 		}
 	}
@@ -173,7 +174,7 @@ func (s *Service) hitPartGone(ctx context.Context, c *combatTx, p playdb.Pending
 	if st.SpentAt != nil {
 		return true, nil
 	}
-	if mod, ok := hitModifierOf(effectModifiers(st)); !ok || !consumesHit(mod.Trigger) {
+	if mod, ok := effectmods.HitModifier(effectModifiers(st)); !ok || !consumesHit(mod.Trigger) {
 		return false, nil
 	}
 	if *open == nil {
@@ -231,7 +232,7 @@ func (s *Service) useHitEffects(ctx context.Context, c *combatTx, u hitUse, pr *
 // useHitEffect uses one effect. A next_hit that is already spent (the replay of a roll a window held, after another roll
 // used it) is not used again, and its save is not rolled again.
 func (s *Service) useHitEffect(ctx context.Context, c *combatTx, u hitUse, st playdb.CombatantState, ev *actionEvent) error {
-	mod, ok := hitModifierOf(effectModifiers(st))
+	mod, ok := effectmods.HitModifier(effectModifiers(st))
 	if !ok {
 		return nil
 	}

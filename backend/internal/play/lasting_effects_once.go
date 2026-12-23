@@ -180,5 +180,6 @@ func (s *Service) spendCharacterEffect(ctx context.Context, c *combatTx, row pla
 	if err := c.q.DeleteCharacterEffect(ctx, row.ID); err != nil {
 		return fmt.Errorf("end the effect the roll spent: %w", err)
 	}
+	c.news().effectsTold(row)
 	return s.syncArmorBase(ctx, c, row.CharacterID)
 }

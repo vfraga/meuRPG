@@ -14,6 +14,8 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/uid"
+	"github.com/PuraFome/meuRPG/backend/internal/play/castrow"
+	"github.com/PuraFome/meuRPG/backend/internal/play/effectmods"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
@@ -488,7 +490,7 @@ func (s *Service) checkNotAHitSpell(ctx context.Context, c *combatTx, plan castP
 		return err
 	}
 	if def, ok := content.CombatSpellEffect(plan.spell); ok {
-		if _, hits := hitModifierOf(def.Modifiers); hits {
+		if _, hits := effectmods.HitModifier(def.Modifiers); hits {
 			return connect.NewError(connect.CodeFailedPrecondition, errors.New("this spell adds damage to weapon hits and works only in a combat"))
 		}
 	}
@@ -497,11 +499,15 @@ func (s *Service) checkNotAHitSpell(ctx context.Context, c *combatTx, plan castP
 
 // insertCast writes the cast's row, in the casting state.
 func (s *Service) insertCast(ctx context.Context, c *combatTx, m authz.Membership, plan castPlan, long bool) (playdb.SpellCast, error) {
+	scene, err := sceneNow(ctx, c)
+	if err != nil {
+		return playdb.SpellCast{}, err
+	}
 	row, err := c.q.InsertSpellCast(ctx, playdb.InsertSpellCastParams{
 		CampaignID: m.CampaignID, GameSessionID: c.session.ID, CasterID: plan.g.caster.ID, SpellKey: plan.spell, Ritual: plan.ritual,
 		SlotLevel: castSlotLevel(plan.slot), SlotPact: plan.slot != nil && plan.slot.Pact, Status: castCasting, Concentrating: long,
 		CastingMinutes: clamp32(plan.minutes, 0, 1_000_000), Lasts: plan.osp.Lasts,
-		DurationSeconds: durationOf(plan.osp), RestEnds: restOf(plan.osp), Secret: plan.g.secret, StartedAt: c.now, GrantSource: plan.grant.SourceOf(),
+		DurationSeconds: castrow.Duration(plan.osp), RestEnds: castrow.Rest(plan.osp), Secret: plan.g.secret, StartedAt: c.now, GrantSource: plan.grant.SourceOf(), Audience: castrow.AtCast(scene),
 	})
 	if err != nil {
 		return playdb.SpellCast{}, fmt.Errorf("insert the cast: %w", err)
@@ -532,6 +538,8 @@ func (s *Service) startLongCast(ctx context.Context, c *combatTx, plan castPlan,
 	if err := c.q.SetSpellCastTargets(ctx, playdb.SetSpellCastTargetsParams{ID: row.ID, Targets: body}); err != nil {
 		return castOutcome{}, fmt.Errorf("keep the cast's targets: %w", err)
 	}
+	row.Targets = body
+	c.castsTold(row)
 	ended, dismissed := closed.ended, closed.dismissed
 	made := castOutcome{row: row, ended: ended, dismissed: dismissed, vitals: closed.vitals, guard: g}
 	made.ev = castEvent{
@@ -550,20 +558,10 @@ func castSlotLevel(slot *slotRef) int32 {
 	return slot.Level
 }
 
-// durationOf is the timed duration a cast records: nil when the spell has none.
-func durationOf(osp link.OutsideSpell) *int32 {
-	if osp.DurationSeconds <= 0 {
-		return nil
-	}
-	return new(clamp32(osp.DurationSeconds, 1, 1<<30))
-}
-
-// restOf is the rest that ends the spell, nil for none.
-func restOf(osp link.OutsideSpell) *string {
-	if osp.RestEnds == "" {
-		return nil
-	}
-	return &osp.RestEnds
+// sceneNow is the scene of the session as the audience of a cast reads it (castrow.Scene).
+func sceneNow(ctx context.Context, c *combatTx) (castrow.Scene, error) {
+	in, err := sceneViewersOf(ctx, c.q, c.session)
+	return castrow.Scene{Open: c.session.OpenScenePointID != nil, Everyone: in.all, Players: in.users}, err
 }
 
 // castOutcome is what a change to a cast leaves for the handler: the cast as stored,

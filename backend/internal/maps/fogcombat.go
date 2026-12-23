@@ -22,12 +22,13 @@ import (
 // uses them to decide which combatants and which squares a player may be told.
 
 // fogRow reads the map's row and its grid, and says whether it has the fog on.
-func (s *Service) fogRow(ctx context.Context, campaignID, mapID string) (fogInput, mapsdb.Map, bool, error) {
+func (s *Service) fogRow(ctx context.Context, tx pgx.Tx, campaignID, mapID string) (fogInput, mapsdb.Map, bool, error) {
 	id, ok := uid.Canonical(mapID)
 	if !ok {
 		return fogInput{}, mapsdb.Map{}, false, nil
 	}
-	row, err := s.queries.GetMap(ctx, mapsdb.GetMapParams{CampaignID: campaignID, ID: id})
+	q := queriesIn(s.queries, tx)
+	row, err := q.GetMap(ctx, mapsdb.GetMapParams{CampaignID: campaignID, ID: id})
 	if errors.Is(err, pgx.ErrNoRows) {
 		return fogInput{}, mapsdb.Map{}, false, nil // a map the master deleted: no fog
 	}
@@ -37,7 +38,7 @@ func (s *Service) fogRow(ctx context.Context, campaignID, mapID string) (fogInpu
 	if !fogged(row) {
 		return fogInput{}, row, false, nil
 	}
-	size, err := s.queries.GetMapGrid(ctx, mapsdb.GetMapGridParams{CampaignID: campaignID, ID: id})
+	size, err := q.GetMapGrid(ctx, mapsdb.GetMapGridParams{CampaignID: campaignID, ID: id})
 	if err != nil {
 		return fogInput{}, row, false, fmt.Errorf("read the map's grid: %w", err)
 	}
@@ -107,21 +108,22 @@ func (c *combatSight) KnownTerrain(ctx context.Context, tx pgx.Tx, userID string
 // CombatSight returns what the players see of the map now, for a combat on it,
 // or nil when the map has no fog of war (or is gone): then every player sees
 // every combatant that is not hidden, as before. The party is read once, here. It
-// implements play.FogSource.
-func (s *Service) CombatSight(ctx context.Context, campaignID, mapID string) (link.CombatSight, error) {
-	in, row, on, err := s.fogRow(ctx, campaignID, mapID)
+// implements play.FogSource. With a tx it reads inside it, and so sees what the change has written.
+func (s *Service) CombatSight(ctx context.Context, tx pgx.Tx, campaignID, mapID string) (link.CombatSight, error) {
+	in, row, on, err := s.fogRow(ctx, tx, campaignID, mapID)
 	if err != nil || !on {
 		return nil, err
 	}
-	points, err := s.queries.ListMapPoints(ctx, row.ID)
+	q := queriesIn(s.queries, tx)
+	points, err := q.ListMapPoints(ctx, row.ID)
 	if err != nil {
 		return nil, fmt.Errorf("list the points: %w", err)
 	}
-	tokens, err := s.queries.ListMapTokens(ctx, row.ID)
+	tokens, err := q.ListMapTokens(ctx, row.ID)
 	if err != nil {
 		return nil, fmt.Errorf("list the tokens: %w", err)
 	}
-	sg, err := s.newSight(ctx, nil, in, points, tokens)
+	sg, err := s.newSight(ctx, tx, in, points, tokens)
 	if err != nil {
 		return nil, err
 	}

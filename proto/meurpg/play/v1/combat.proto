@@ -2232,9 +2232,9 @@ enum EncounterBlockedReason {
   // CastSpell (a teleport with `destination`): the square is farther than the spell
   // reaches.
   ENCOUNTER_BLOCKED_REASON_TELEPORT_TOO_FAR = 106;
-  // CastSpell (a teleport with `destination`), for a player: the square cannot be used.
-  // It may be out of the caster's sight, a wall or taken by a creature; the answer
-  // never says which, so it cannot name a creature the player does not see (RN-10).
+  // CastSpell (a teleport with `destination`), for a player: the square is out of the
+  // caster's sight, has a wall the player knows or a creature they see. The answer does
+  // not say which. Anything else on the square makes the cast fail (SpellCast.failed).
   ENCOUNTER_BLOCKED_REASON_DESTINATION_UNAVAILABLE = 107;
   // CastSpell (a teleport on a map with a grid), for a player's character: the cast came
   // without `destination`. The player picks the square; only the master may leave it out.
@@ -2561,7 +2561,8 @@ message Encounter {
   // The Dexterity saving throw a mounted rider owes to stay on its mount (SRD 5.1, "Mounted Combat"): set while the window is
   // open, read by the rider's player and the master and nobody else (RN-10: another player is told only "Esperando ..."
   // through `reaction_wait`, and the outcome in the log, never the d20). It is not in `reaction_windows`: RollMountSave answers
-  // it. The turn, a move and a mount or a dismount wait for it (MOUNT_SAVE_PENDING).
+  // it. The turn, a move and a mount or a dismount wait for it (MOUNT_SAVE_PENDING). A save that holds nothing is read by the
+  // master alone, and nothing waits for it.
   MountSavePrompt mount_save = 35;
 }
 
@@ -5649,13 +5650,13 @@ message CastSpellRequest {
   // square of the grid (otherwise `invalid_argument`), within the spell's reach
   // (30 ft, 6 squares, by the grid's own distance; otherwise `failed_precondition`
   // with TELEPORT_TOO_FAR for a player, and `SPELL_RANGE` in `MasterRuleWarning`
-  // for the master), free of any creature and of walls and, for a player,
-  // seen by the caster (otherwise `failed_precondition` with DESTINATION_UNAVAILABLE,
-  // which never says whether a creature the player does not see is the reason, RN-10).
-  // The master is not held to sight and gets SQUARE_OCCUPIED or WALL_ON_SQUARE. The
+  // for the master). A player's cast is refused with DESTINATION_UNAVAILABLE,
+  // nothing spent, for a square the caster does not see, with a wall the player knows
+  // or with a creature they see. Anything else on the square makes the cast fail
+  // (SpellCast.failed): it is spent and the caster stays. The master is not held to
+  // sight and gets SQUARE_OCCUPIED or WALL_ON_SQUARE. The
   // teleport provokes no opportunity attack and spends no movement; a mounted caster lands
-  // unmounted and its mount stays (a player's rider of a hidden mount gets
-  // DESTINATION_UNAVAILABLE); the undo puts the
+  // unmounted and its mount stays; the undo puts the
   // caster back. It is `invalid_argument` for any other spell, and in a combat
   // without a map.
   SpellOrigin destination = 32;
@@ -6206,6 +6207,10 @@ message SpellCast {
   int32 sorcery_points_spent = 31;
   // The line a cast with `also_steed` says about the steed: it is a target too, or the table applies the spell to it. Empty for any other cast.
   string steed_note = 32;
+  // The cast failed: it was spent and did nothing. Everyone who gets the cast reads it.
+  bool failed = 33;
+  // Why it failed, in Portuguese. Only the master.
+  string failed_why_pt = 34;
 }
 
 // UseReactionRequest casts Escudo against a hit.
@@ -7187,6 +7192,10 @@ message CombatLogSpell {
   // The Metamagic the casting used, and the sorcery points it spent.
   repeated string metamagic_keys = 30;
   int32 sorcery_points_spent = 31;
+  // The cast failed: it was spent and did nothing. Everyone who gets the entry reads it.
+  bool failed = 32;
+  // Why it failed, in Portuguese. Only the master.
+  string failed_why_pt = 33;
 }
 
 // CombatLogSpellTarget is what a cast did to one target, in the log. Its fields
@@ -7551,7 +7560,9 @@ enum ReactionKind {
   // Resistência Lendária: a cast whose saving throw a creature with the trait failed waits for
   // the master, who may turn the failures into successes (SRD 5.1, Legendary Resistance). Only
   // the master reads and answers it; AnswerReaction USE names the creatures in `creature_ids`,
-  // PASS leaves every save as it was rolled.
+  // PASS leaves every save as it was rolled. For a creature the caster's player does not see, the cast
+  // does not wait: the window opens for its failed save alone and holds nothing (no refusal and no
+  // Encounter.reaction_wait), and the answer lands that save.
   REACTION_KIND_LEGENDARY_RESISTANCE = 16;
   // Aparar: a creature whose stat block has Parry adds to its armor class against one melee weapon
   // attack that would hit it (SRD 5.1, Parry). The hit waits (AWAITING_REACTION) for the master,
@@ -7704,6 +7715,8 @@ message ReactionWindow {
     // The saving throw an effect asks at a turn (RN-22).
     EffectSavePrompt effect_save = 40;
   }
+  // Only the master: the window holds nothing, and the combat goes on while it is open.
+  bool holds_nothing = 46;
 }
 
 // ReactionTrigger is what happened, for the master (RN-20: the numbers of NPCs
@@ -7870,8 +7883,8 @@ message ParryPrompt {
   int32 armor_class_with_parry = 5;
 }
 
-// LegendaryResistancePrompt: the failed saving throws of a held action that a creature with
-// Legendary Resistance may turn into successes. Only the master reads it.
+// LegendaryResistancePrompt: the failed saving throws, of a held action or of a window that holds
+// nothing, that a creature with Legendary Resistance may turn into successes. Only the master reads it.
 message LegendaryResistancePrompt {
   repeated LegendaryResistanceOffer offers = 1;
 }

@@ -12,6 +12,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
+	mountwords "github.com/PuraFome/meuRPG/backend/internal/play/mount"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
@@ -37,31 +38,6 @@ import (
 // mountSaveDC is the DC of the saving throw, the SRD's 10.
 const mountSaveDC = 10
 
-// The causes a window keeps in its trigger.
-const (
-	mountCausePushed = "pushed"
-	mountCauseProne  = "prone"
-)
-
-// mountCauseKey is the word a window keeps for its cause.
-func mountCauseKey(cause playv1.MountSaveCause) string {
-	if cause == playv1.MountSaveCause_MOUNT_SAVE_CAUSE_PRONE {
-		return mountCauseProne
-	}
-	return mountCausePushed
-}
-
-// mountCauseOf is the cause a stored word says.
-func mountCauseOf(key string) playv1.MountSaveCause {
-	switch key {
-	case mountCauseProne:
-		return playv1.MountSaveCause_MOUNT_SAVE_CAUSE_PRONE
-	case mountCausePushed:
-		return playv1.MountSaveCause_MOUNT_SAVE_CAUSE_PUSHED
-	}
-	return playv1.MountSaveCause_MOUNT_SAVE_CAUSE_UNSPECIFIED // the fall of a dismount: no save was asked
-}
-
 // openMountSave opens the save of a rider that sits on the mount, unless it owes one already (one pending save for each rider, whatever
 // asks) or it is defeated (a dead rider is no rider's fall). A rider at 0 hit points that is alive is unconscious and auto-fails a
 // Dexterity saving throw (SRD 5.1, Conditions): it is thrown at once, with no window and no d20. The window keeps the square the mount
@@ -84,9 +60,13 @@ func (s *Service) openMountSave(ctx context.Context, c *combatTx, _ []playdb.Com
 	if i := slices.IndexFunc(open, func(w playdb.ReactionWindow) bool {
 		return w.Kind == string(reaction.MountSave) && conv.OrZero(w.ReactorID) == rider.ID
 	}); i >= 0 {
-		return s.carrySaveOn(ctx, c, open[i], mount, cause) // one save covers both
+		// One save covers both: it holds from now on when this cause does, even if it changes nothing else of it.
+		if err := s.holdFrom(ctx, c, &open[i], rider); err != nil {
+			return err
+		}
+		return s.carrySaveOn(ctx, c, open[i], mount, cause)
 	}
-	trigger := windowTrigger{Target: mount.ID, Cause: mountCauseKey(cause)}
+	trigger := windowTrigger{Target: mount.ID, Cause: mountwords.CauseKey(cause)}
 	if placed(mount) {
 		trigger.AtCol, trigger.AtRow = conv.OrZero(mount.GridCol), conv.OrZero(mount.GridRow)
 	}
@@ -96,28 +76,28 @@ func (s *Service) openMountSave(ctx context.Context, c *combatTx, _ []playdb.Com
 
 // carrySaveOn keeps the open save of a rider when a second push moves its mount before it is answered: the window takes the new square
 // (the one it had stays as a square the undo of the last push may put the mount back on), and a push makes the window the push's, so
-// that the rider standing up does not end it. A prone after the push changes nothing.
+// that the rider standing up does not end it. A prone after the push changes neither.
 func (s *Service) carrySaveOn(ctx context.Context, c *combatTx, w playdb.ReactionWindow, mount playdb.Combatant, cause playv1.MountSaveCause) error {
 	if cause != playv1.MountSaveCause_MOUNT_SAVE_CAUSE_PUSHED || !placed(mount) {
 		return nil
 	}
 	t := windowTriggerOf(w)
 	here := [2]int32{conv.OrZero(mount.GridCol), conv.OrZero(mount.GridRow)}
-	if t.Cause != mountCauseProne && here == [2]int32{t.AtCol, t.AtRow} {
+	if t.Cause != mountwords.CauseProne && here == [2]int32{t.AtCol, t.AtRow} {
 		return nil
 	}
-	if t.Cause != mountCauseProne {
+	if t.Cause != mountwords.CauseProne {
 		t.Before = append(t.Before, [2]int32{t.AtCol, t.AtRow})
 	}
-	t.Cause, t.AtCol, t.AtRow = mountCauseKey(cause), here[0], here[1]
+	t.Cause, t.AtCol, t.AtRow = mountwords.CauseKey(cause), here[0], here[1]
 	return setWindowTrigger(ctx, c.q, w.ID, t)
 }
 
 // throwDownRider is the fall of a rider at 0 hit points: the same fall and landing as a failed save, written as an automatic failure
 // with no d20 and no window.
 func (s *Service) throwDownRider(ctx context.Context, c *combatTx, rider, mount playdb.Combatant, cause playv1.MountSaveCause) error {
-	ev := actionEvent{Round: c.enc.Round, Secret: rider.Hidden || mount.Hidden, Actor: rider.ID, Target: mount.ID}
-	ev.Reaction = &reactionEvent{Kind: string(reaction.MountSave), SaveDC: mountSaveDC, Cause: mountCauseKey(cause), AutoFail: true}
+	ev := actionEvent{Round: c.enc.Round, Secret: c.fallSecret(rider, mount), Actor: rider.ID, Target: mount.ID}
+	ev.Reaction = &reactionEvent{Kind: string(reaction.MountSave), SaveDC: mountSaveDC, Cause: mountwords.CauseKey(cause), AutoFail: true}
 	return s.throwRider(ctx, c, rider, mount, &ev)
 }
 
@@ -164,7 +144,7 @@ func mountSaveGone(w playdb.ReactionWindow, t windowTrigger, byID map[string]pla
 	if !ok || !there || rider.Defeated || rider.MountedOnID == nil || *rider.MountedOnID != mount.ID {
 		return true
 	}
-	if t.Cause == mountCauseProne {
+	if t.Cause == mountwords.CauseProne {
 		return !slices.Contains(rider.Conditions, condProne)
 	}
 	if !placed(mount) {
@@ -198,7 +178,7 @@ func (wv *windowView) mountSaveWait(w playdb.ReactionWindow, reactor *playdb.Com
 }
 
 // mountSaveView builds Encounter.mount_save for the caller: the master and the player of a character that rides read it, nobody else (a
-// creature's save is the master's).
+// creature's save is the master's, and so is one that holds nothing).
 func (s *Service) mountSaveView(ctx context.Context, m authz.Membership, d *encounterData, v combatViewer) (*playv1.MountSavePrompt, error) {
 	if d.enc.Status != statusActive || !slices.ContainsFunc(d.cs, func(c playdb.Combatant) bool { return c.MountedOnID != nil }) {
 		return nil, nil
@@ -207,8 +187,11 @@ func (s *Service) mountSaveView(ctx context.Context, m authz.Membership, d *enco
 	if err != nil {
 		return nil, s.dbError(ctx, "list the reaction windows", err)
 	}
-	byID := combatantsByID(d.cs)
-	for _, w := range open {
+	byID, readable := combatantsByID(d.cs), holding(open)
+	if v.answersQuietWindows() { // one that holds comes before one that does not
+		readable = append(readable, open...)
+	}
+	for _, w := range readable {
 		if w.Kind != string(reaction.MountSave) {
 			continue
 		}
@@ -224,7 +207,7 @@ func (s *Service) mountSaveView(ctx context.Context, m authz.Membership, d *enco
 // mountSavePrompt is the prompt of an open window: the rider, the mount when the caller sees it, the DC and the circumstances of the d20.
 func (s *Service) mountSavePrompt(ctx context.Context, m authz.Membership, d *encounterData, v combatViewer, w playdb.ReactionWindow, rider playdb.Combatant) (*playv1.MountSavePrompt, error) {
 	t := windowTriggerOf(w)
-	out := &playv1.MountSavePrompt{RiderId: rider.ID, Cause: mountCauseOf(t.Cause)}
+	out := &playv1.MountSavePrompt{RiderId: rider.ID, Cause: mountwords.CauseOf(t.Cause)}
 	if v.master || v.showSaveDC { // the table's rule (RN-24): the player reads the DC only when it shows it
 		out.Dc = mountSaveDC
 	}
@@ -304,7 +287,7 @@ func (e *logEntry) fillMountSave(c *logViewing, out *playv1.CombatLogEntry) bool
 		return false
 	}
 	ms := &playv1.CombatLogMountSave{
-		Cause: mountCauseOf(re.Cause), Held: re.Kept, AutoFail: re.AutoFail, LandedCol: re.LandCol, LandedRow: re.LandRow,
+		Cause: mountwords.CauseOf(re.Cause), Held: re.Kept, AutoFail: re.AutoFail, LandedCol: re.LandCol, LandedRow: re.LandRow,
 	}
 	if c.v.master || (c.v.owns(c.actor) && !isCreature(c.actor)) {
 		ms.D20, ms.Total = e.ev.D20, e.ev.Total

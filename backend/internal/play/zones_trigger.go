@@ -106,7 +106,7 @@ func (s *Service) catchZone(ctx context.Context, c *combatTx, cs []playdb.Combat
 		return err
 	}
 	if asked {
-		return s.askZoneSave(ctx, c, k, owner) // the creature is asked (zones_save.go)
+		return s.askZoneSave(ctx, c, cs, k, owner) // the creature is asked (zones_save.go)
 	}
 	return s.resolveCatch(ctx, c, cs, k, owner)
 }

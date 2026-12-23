@@ -63,12 +63,15 @@ func revealDecision(rule tablerules.HiddenAreaHitRule, choice *bool) (reveal, as
 // hit: it marks them in the cast's event (the players' view never lists them) and
 // reveals them, keeps them or opens the master's question. It runs inside the cast's
 // transaction, before the cast's own event is written.
-func (s *Service) settleHidden(ctx context.Context, c *combatTx, m authz.Membership, v combatViewer, plan areaPlan, spellKey string, choice *bool, made *actionEvent) error {
+func (s *Service) settleHidden(ctx context.Context, c *combatTx, m authz.Membership, v combatViewer, plan areaPlan, spellKey string, choice *bool, waiting []string, made *actionEvent) error {
 	hit := markHiddenHits(plan, made)
 	if !v.master {
 		choice = nil // a player never chooses (a request that tried was refused at its start)
 	}
 	reveal, ask := revealDecision(c.rules.HiddenAreaHits, choice)
+	if ask { // the question lists a hidden creature whose save waits quietly too
+		hit = append(hit, waiting...)
+	}
 	// Under "Perguntar a cada vez" a player's area spell holds the turn whether or
 	// not it hit a hidden creature: a wait only when one was there would tell the
 	// player that one was (RN-10). The master answers with one tap. His own cast
@@ -80,12 +83,25 @@ func (s *Service) settleHidden(ctx context.Context, c *combatTx, m authz.Members
 	case ask:
 		return s.openRevealQuestion(ctx, c, plan, spellKey, hit, made)
 	case reveal:
-		lines, err := s.revealCombatants(ctx, c, m, hit)
-		if err != nil {
-			return err
-		}
-		// The cast's undo hides them again and takes these lines back with it.
-		made.RevealedHits, made.RevealLines = true, lines
+		return s.revealHit(ctx, c, m, hit, made)
+	}
+	return nil
+}
+
+// revealHit reveals the hidden creatures the cast hit, but those whose save waits: they appear with its answer. The
+// cast's undo hides them again and takes these lines back with it.
+func (s *Service) revealHit(ctx context.Context, c *combatTx, m authz.Membership, hit []string, made *actionEvent) error {
+	now := slices.DeleteFunc(slices.Clone(hit), func(id string) bool {
+		return slices.ContainsFunc(made.Hits, func(h castHit) bool { return h.Target == id && h.waits })
+	})
+	lines, err := s.revealCombatants(ctx, c, m, now)
+	if err != nil {
+		return err
+	}
+	if made.RevealLines = lines; len(now) == len(hit) {
+		made.RevealedHits = true
+	} else {
+		made.Revealed = now
 	}
 	return nil
 }

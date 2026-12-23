@@ -173,22 +173,24 @@ The limit sits on the operation that can hang (`platform/slowclient`):
 | Operation | Deadline |
 | --- | --- |
 | Each `Send` of a live stream | 30 s to reach the client (`streamSendTimeout`). A reader that stopped reading ends the stream as `client_gone`. |
-| The body of a `POST` with `application/json` or `application/proto`: the app's unary RPCs, and a delivery of Cloud Tasks | 1 minute to arrive (`UnaryBodyTimeout`); only the end of the body clears it. A stream's request has none. |
-| The body of an image upload | 2 minutes to arrive until the upload takes the processing slot, then 45 s for the file itself (`uploadSlotReadTimeout`): the slot is shared with fog tiles and other image jobs. |
+| The body of a request on any route that does not set its own time with `slowclient.ReadBody`, and of any request refused before its handler (CSRF, rate limit) | 1 minute to arrive (`BodyTimeout`); only the end of the body clears it. |
+| The body of an image upload | 2 minutes to arrive until the upload takes the processing slot, then 45 s for the file itself (`uploadSlotReadTimeout`): the slot is shared with fog tiles and other image jobs. An upload refused before its handler has `BodyTimeout`. |
 | The `POST /auth/login` form | 10 s (`slowclient.ReadBody`). |
 | The body of an image, thumbnail, fog tile or app file | 2 minutes to be written (`slowclient.WriteBody`, cleared when the handler ends). |
 | A part of a campaign import | 2 minutes (`partReadTimeout`). |
 | The body of a browser error report | 5 s to arrive (`readTimeout`). |
 
-Four routes read a body that a client can trickle and call `slowclient.ReadBody` before they read it: the image upload, the `POST /auth/login` form, a part of a campaign import and `POST /browser-errors`.
-The `slowclient` middleware calls the same `ReadBody` for every `POST` of the two content types in the table.
+Every request with a body has a time limit for the body to arrive, whatever its method, content type or route.
+The `slowclient` middleware sets it, and the server passes every request through it, `OPTIONS *` included.
+A live stream is not bounded by it: the request of a server stream, the only kind of stream the app has, is read to its end before the handler runs.
+Four routes set their own time with `slowclient.ReadBody`: the image upload, the `POST /auth/login` form, a part of a campaign import and `POST /browser-errors`.
 The rule for such a handler:
 
-- Call `ReadBody` before any refusal (a missing session, a rate limit, a wrong media type), so a path that returns with the body unread keeps the deadline armed. The server has no `ReadTimeout`, and net/http discards what is left of an unread body (up to 256 KB, chunked or not) under the connection's deadline; with none, a client that keeps trickling holds the connection for the 35 minutes Cloud Run allows. The maps upload puts its `http.MaxBytesReader` first so that the deadline body stays the outermost one.
+- Call `ReadBody` before any refusal (a missing session, a rate limit, a wrong media type), so a path that returns with the body unread keeps the route's own deadline armed. net/http discards what is left of an unread body (up to 256 KB, chunked or not) under the connection's deadline, and a path that returns before `ReadBody` leaves the middleware's `BodyTimeout` there, not the route's time. The maps upload puts its `http.MaxBytesReader` first so that the deadline body stays the outermost one.
 - Never turn the deadline off by hand: only the end of the body clears it, and the body remembers that it ended.
 - A second `ReadBody` on a body that has not ended gives the rest of it a new deadline (the upload does this once it holds the processing slot, so the slot's own, shorter deadline replaces the form's); on a body that has ended it does nothing. It protects the request: a deadline set after the body has ended would fire on net/http's background read, the one that notices a client that left, and cancel the request while the handler still decodes or stores what it read.
 
-A route has a deadline on its body by one of these two ways, and by no other.
+A body's deadline comes from the middleware or from the route's own `ReadBody`, and from nowhere else.
 
 `ReadHeaderTimeout` (10 s) and `IdleTimeout` (2 minutes) apply to every connection.
 A live stream ends by itself after `play.DefaultMaxLifetime` (10 minutes) and the app opens a new one.

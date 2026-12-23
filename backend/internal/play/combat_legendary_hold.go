@@ -10,6 +10,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
+	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
@@ -52,6 +53,8 @@ type resistOffer struct {
 type keptSave struct {
 	Target string   `json:"target"`
 	Roll   saveRoll `json:"roll"`
+	// Quiet says the caster's player did not see the target at the cast (combat_quiet_save.go).
+	Quiet bool `json:"quiet,omitempty"`
 }
 
 // keptSave is the save the held cast rolled for the target, nil when it kept none (or when no cast is replayed).
@@ -65,6 +68,11 @@ func (st *replayState) keptSave(id string) *saveRoll {
 		}
 	}
 	return nil
+}
+
+// quiet says the held cast's caster did not see the target at the cast.
+func (st *replayState) quiet(id string) bool {
+	return st != nil && slices.ContainsFunc(st.saves, func(k keptSave) bool { return k.Target == id && k.Quiet })
 }
 
 // failsWithNoDie says the target's saving throw fails with no d20: its creature cannot make it and the held cast kept no
@@ -101,31 +109,20 @@ type resistScope struct {
 	capable map[string]bool
 }
 
-// guardResistance opens the savepoint of a cast that may be held.
+// guardResistance opens the savepoint of a cast that may be held, and finds the targets whose failed save waits quietly.
 // That is a spell with a saving throw that has, among its targets, a creature with Legendary Resistance and a use left whose save the master has not decided yet.
+// Such a creature holds the cast when the caster's player sees it; when not, its failed save waits in a window that holds nothing (combat_quiet_save.go).
 // The replay of an answered window has the savepoint too, so a replay that is dropped leaves nothing.
 // A spell cast by a creature that is not a player's character, and any other cast, has no savepoint and is not held.
 func (f *castFlow) guardResistance(ctx context.Context) (*resistScope, error) {
 	if f.caster.Kind != kindPlayer || f.sp.SaveAbility == "" || f.sp.AttackType != "" || f.sp.HP != nil || f.laysZone() {
 		return nil, nil
 	}
-	capable := map[string]bool{}
-	replaying := false
-	var undecided []playdb.Combatant
-	for _, t := range f.targs {
-		if f.c.replay.keptSave(t.ID) != nil {
-			replaying = true // decided already: the replay of the window's answer
-			continue
-		}
-		undecided = append(undecided, t)
-	}
-	resist, err := f.s.resistancesOf(ctx, f.c, undecided)
+	resist, err := f.s.resistancesOf(ctx, f.c, f.targs)
 	if err != nil {
 		return nil, err
 	}
-	for _, t := range undecided {
-		capable[t.ID] = resist[t.ID].left > 0
-	}
+	capable, replaying := f.sortCapable(resist)
 	if !replaying && !anyTrue(capable) {
 		return nil, nil
 	}
@@ -134,6 +131,25 @@ func (f *castFlow) guardResistance(ctx context.Context) (*resistScope, error) {
 		return nil, fmt.Errorf("guard the cast: %w", err)
 	}
 	return &resistScope{sp: sp, before: *f.c, capable: capable}, nil
+}
+
+// sortCapable splits the targets with a use left: those that hold the cast (capable) and those that wait quietly (f.quiet).
+// A save the replay kept was decided already, and stays as quiet as it was at the cast.
+func (f *castFlow) sortCapable(resist map[string]resistance) (capable map[string]bool, replaying bool) {
+	capable, f.quiet, f.quietHits = map[string]bool{}, map[string]bool{}, nil
+	for _, t := range f.targs {
+		has := resist[t.ID].left > 0
+		switch {
+		case f.c.replay.keptSave(t.ID) != nil:
+			replaying = true
+			f.quiet[t.ID] = has && f.c.replay.quiet(t.ID)
+		case !f.sees.sees(t):
+			f.quiet[t.ID] = has
+		default:
+			capable[t.ID] = has
+		}
+	}
+	return capable, replaying
 }
 
 func anyTrue(m map[string]bool) bool {
@@ -246,11 +262,11 @@ func (f *castFlow) offerResistance(ctx context.Context) error {
 	var offers []resistOffer
 	var kept []keptSave
 	var held []string
-	for _, h := range f.out.made.Hits {
+	for _, h := range slices.Concat(f.out.made.Hits, f.quietHits) {
 		if h.Save == nil {
 			continue
 		}
-		kept = append(kept, keptSave{Target: h.Target, Roll: *h.Save})
+		kept = append(kept, keptSave{Target: h.Target, Roll: *h.Save, Quiet: f.quiet[h.Target]})
 		if !g.capable[h.Target] {
 			continue
 		}
@@ -402,7 +418,7 @@ func (u *undoer) resistedBack(ctx context.Context, _ playdb.Combatant, ev action
 // answerLegendaryResistance answers the master's window: USE names the creatures whose failed save becomes a
 // success (each must be offered and have a use left, or nothing is spent), PASS leaves every save as it was
 // rolled. The uses are spent by the replay of the held cast, in this very transaction.
-func (s *Service) answerLegendaryResistance(ctx context.Context, c *combatTx, w playdb.ReactionWindow, use bool, ids []string, got *answered) error {
+func (s *Service) answerLegendaryResistance(ctx context.Context, c *combatTx, m authz.Membership, w playdb.ReactionWindow, use bool, ids []string, got *answered) error {
 	t := windowTriggerOf(w)
 	re := &reactionEvent{Kind: string(reaction.LegendaryResistance), Window: w.ID, ByMaster: true, Used: use}
 	got.ev = actionEvent{Round: c.enc.Round, Secret: true, Actor: t.Actor, Reaction: re}
@@ -414,6 +430,11 @@ func (s *Service) answerLegendaryResistance(ctx context.Context, c *combatTx, w 
 	out := windowOutcome{ByMaster: true, Used: use, Saved: chosen}
 	if _, err := s.closeWindow(ctx, c, w, windowAnswered, reaction.ReasonNone, out, ""); err != nil {
 		return err
+	}
+	if t.Quiet {
+		if err := s.landQuietSaves(ctx, c, m, t, chosen, got); err != nil {
+			return err
+		}
 	}
 	if use {
 		got.result.Result = &playv1.ReactionResult_LegendaryResistance{LegendaryResistance: &playv1.LegendaryResistanceResult{CombatantIds: chosen}}

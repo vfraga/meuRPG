@@ -381,11 +381,3 @@ func (c *cave) passRaw(t *testing.T, label string) {
 	}
 	t.Fatalf("%s never came on turn", label)
 }
-
-func TestASaveThatRestrainsSaysTheConditionsName(t *testing.T) {
-	t.Parallel()
-	text := zoneSaveText(&zone{def: zonedef.Defs["spell:web"]}, func(string) string { return "Destreza" })
-	if !strings.Contains(text, "impedido até se soltar") {
-		t.Errorf("Web's save says %q, want the condition's own name", text)
-	}
-}

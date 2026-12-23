@@ -14,6 +14,8 @@ import (
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
+	"github.com/PuraFome/meuRPG/backend/internal/play/link"
+	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
 
@@ -345,4 +347,20 @@ func InstantDeath(v *playv1.CharacterVitals) *playv1.InstantDeath {
 	hp := int(v.GetHitPointsCurrent()) + int(v.GetWildShape().GetHitPointsCurrent())
 	from := combat.KillAmount(hp, int(v.GetHitPointsTemporary()), int(v.GetHitPointsMax()))
 	return &playv1.InstantDeath{FromAmount: clamp32(from, 0, math.MaxInt32), HitPointsMax: v.GetHitPointsMax()}
+}
+
+// TraitModifier is the modifier a sheet's resistance, immunity or vulnerability makes. A trait of the
+// content that names no kind is a resistance.
+func TraitModifier(r link.Resistance) combat.Modifier {
+	m := combat.Modifier{Kind: combat.StepResistance, Source: r.Source, DamageTypes: r.DamageTypes}
+	switch r.Kind {
+	case rules.ResistanceKindImmune:
+		m.Kind = combat.StepImmunity
+	case rules.ResistanceKindVulnerable:
+		m.Kind = combat.StepVulnerability
+	}
+	if r.Nonmagical {
+		m.Qualifier = combat.QualifierNonmagical
+	}
+	return m
 }

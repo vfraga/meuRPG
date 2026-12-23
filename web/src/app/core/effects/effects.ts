@@ -274,12 +274,13 @@ export function effectSaveView(
   zoneCaster = '',
 ): EffectSaveView {
   const start = prompt.phase === EffectPhase.START;
+  const untimed = prompt.phase === EffectPhase.UNSPECIFIED;
   const mode =
     prompt.mode === 'advantage' || prompt.mode === 'disadvantage' ? prompt.mode : 'normal';
   const after = afterAbility(prompt.textPt);
   const ability = abilityName(prompt.ability, prompt.abilityNamePt);
   const base: EffectSaveView = {
-    title: start ? 'Começo do seu turno' : 'Fim do seu turno',
+    title: untimed ? 'Teste de resistência' : start ? 'Começo do seu turno' : 'Fim do seu turno',
     subtitle: prompt.sourceNamePt || `Rodada ${round}`,
     ability,
     consequence: after,

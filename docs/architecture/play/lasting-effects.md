@@ -35,7 +35,7 @@ Code in `lasting_effects_clock.go`.
 - **Start of a turn.** `startTurn` first ends what ends at the start (`effectsBeforeTurn`), then rolls the damage of a turn trigger once for the creature (`effectsAfterTurnStart`) and opens the start saves.
 
 An effect with `applies: hit` is made only on a target an attack hit, once the hit stands ([The effect an attack leaves](attacks-and-damage.md#the-effect-an-attack-leaves-on-whoever-it-hits)).
-Acid Arrow's has the catalogue's `turn_trigger` dice (2d4) plus `per_slot_level` (1d4) for each slot level above the spell's own (`defAtSlot`); the cast's undo takes the row back with the cast's other effects.
+Acid Arrow's has the catalogue's `turn_trigger` dice (2d4) plus `per_slot_level` (1d4) for each slot level above the spell's own (`effectmods.DefAtSlot`); the cast's undo takes the row back with the cast's other effects.
 A duration with `anchor: caster` ends at the caster's turn (Ray of Frost, −10 ft of speed); without it, at the target's (Shocking Grasp, no reactions).
 
 ## A rider spent by a roll
@@ -114,6 +114,19 @@ The master reads everything; a player reads the effects the master leaves visibl
 The label of an effect that gives conditions (`labelFor`, `labelForOthers`) and the log's `CONDITIONS_CHANGED` line (`withoutOwnerOnly`) leave out the ones the viewer may not read, and a log line whose readable conditions did not change is not sent.
 An effect the master hides turns, in the sources of a roll, into `OTHER_SOURCE` ("Outra fonte") for everyone but the master, the roller included, whether the source is a condition the effect gives or a modifier: `advantage.HideFor` is the one rule and `combatViewer.hidesSource`, `hiddenToRoller` and `checkMode.hide` put it on every road.
 The DC of an effect is the master's and the caster's player's, and the player's whose creature rolls the save when the table rule `show_save_dc` is on (`combatViewer.saveDCFor`).
+`combatViewer.readsEffect` says whether a viewer reads an effect on a creature: the cards, the labels, the save's question and its answer use it.
+Two readings are separate from it.
+The wait for another player's save (`effectSaveWait`) names the roller only for a visible effect of audience `all`.
+The log lines go by what their event keeps: `Secret` (`effectHiddenFrom`) and `OwnerOnly` (`effectLineVisible`).
+The line of a saving throw is `OwnerOnly` unless the effect's audience is `all`.
+The saving throw of an effect its roller's player may not read reaches them as the ability and "Outra fonte".
+`effecttext.UnreadPrompt` shapes the question and `effecttext.UnreadResult` the answer: no DC, no `effect_ended`, no `text_pt`.
+The event keeps that answer (`lastingEvent.Quiet`), so a retry reads the same.
+The sources that exist because of what the effect is read "Outra fonte" (`advantage.HideWhatItIs`).
+A held roll of such a save is blind.
+What a hidden effect adds with a failed save is hidden.
+Any other added effect has the audience of its own entry in the catalogue (`effecttext.AddedAudience`).
+If the master narrowed the audience of the first effect by hand, what it adds keeps that narrower one.
 On a fog map, a player's copy of the line of an effect is the line as if its targets were only the ones the player may read.
 Those are the characters, and the NPCs the player saw when the line was written that the master has not hidden since.
 A line whose actor is an NPC the player did not see is not theirs.
@@ -200,10 +213,10 @@ A spell with a `weapon_hit_damage` modifier (`lasting_effects_hit.go`, `applyHit
 How the hit uses it is in [Attacks and damage](attacks-and-damage.md#a-spells-hit-effect).
 
 - **The pending effect is the caster's row.**
-  It carries the modifier with the dice worked out for the slot of the cast (`dice` set, `per_slot_dice` zeroed: `hitModifiersAtSlot`) and the spell's save DC.
+  It carries the modifier with the dice worked out for the slot of the cast (`dice` set, `per_slot_dice` zeroed: `effectmods.HitAtSlot`) and the spell's save DC.
   The kind `weapon_hit_damage` is in the shared vocabulary (`modifierKinds`, `EffectModifierKind` 27), so an SRD effect file may use it too.
 - **Two blocks in one spell.**
-  What the effect does to the targets (conditions, the other modifiers) lands on them as a lasting effect like any other (`putLastingOnTargets`), and the hit modifier stays on the caster (`targetSideOf`, `withoutHitModifiers`).
+  What the effect does to the targets (conditions, the other modifiers) lands on them as a lasting effect like any other (`putLastingOnTargets`), and the hit modifier stays on the caster (`effectmods.TargetSide`, `effectmods.WithoutHit`).
   A spell that only adds hit damage has no target row.
   The rows share the cast's group, so one concentration ends all of them, and the undo of the cast takes all of them away.
   A recast ends the old rows first.
@@ -219,7 +232,7 @@ How the hit uses it is in [Attacks and damage](attacks-and-damage.md#a-spells-hi
   A character outside a combat has no hit to spend it on: the cast is refused with `failed_precondition` before a slot is spent (`checkNotAHitSpell`).
 - **The card.**
   `EffectModifier.hit` (`WeaponHitDamage`: `trigger`, `die`, `dice`, `per_slot_dice`, `max_dice`, `damage_type_key`, `damage_type_pt`, `save`, `condition_keys`, `condition_names_pt`, `condition_duration`) is set by `effectViewer.modifierCard`, and `LastingEffect.spent` says a `next_hit` was used.
-  The card of the caster says "pending" or "used"; its tags read the damage ("+1d6 no próximo golpe com arma, ...", `tagsOfRow`), and a row on a target reads what the spell does to that creature, never the damage.
+  The card of the caster says "pending" or "used"; its tags read the damage ("+1d6 no próximo golpe com arma, ...", `effectmods.RowTags`), and a row on a target reads what the spell does to that creature, never the damage.
   Only the master and the combatant's own player are given a card at all (`decorateCard`), and a mark has no modifier, so no other player is ever given these numbers: they read the label alone.
 - **The marked creature's id.**
   `LastingEffect.marked_combatant_id` is set on the caster's row of a `marked_target` spell (`effectViewer.markedIDOf`) and read by the master and the caster's player; every other row and reader gets it empty.

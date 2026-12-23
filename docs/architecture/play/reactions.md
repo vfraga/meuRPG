@@ -29,12 +29,16 @@ The code is `combat_reactions.go` and `combat_reaction_*.go`; the answer is `Ans
 | Master check | The table rule "Reações dos inimigos" set to "Sempre" (`MASTER_CHECK`): a one-tap check on every attack, hit, cast and damage of a player against an enemy, so the pause says nothing; a window of a bard of the player's own side never stands for it, only one of a reactor of the other side does | The action |
 | Parry | A melee weapon hit on an NPC whose stat block has Parry: the server decides it with no window; a window only when the master asked to be asked (see [Parry](#parry)) | Nothing by default; the hit's damage roll (`AWAITING_REACTION`) in "Perguntar" |
 | Readied action | The master's `FireReadied` on a waiting `readied_actions` row (`READIED`) | Nothing: the readier answers with the held action, which runs as a reaction ("Usar"), or lets it pass. A readied attack's roll still waits for the windows any attack roll opens. A move is walked with `MoveCombatant` and offers opportunity attacks. A spell is cast at Ready and released as a reaction, and Counterspell can stop its release. See [Readying](readying.md) |
-| Legendary Resistance | A player's spell whose saving throw reaches a creature with the trait and a use left, or a hit rider (Stunning Strike, an Open Hand technique, a creature's rider) whose save it makes, passed or failed (`LEGENDARY_RESISTANCE`) | The cast or the rider's answer (hold kind `cast` or `hit_rider`), with the d20s and effect dice of its saves |
+| Legendary Resistance | A player's spell whose saving throw reaches a creature with the trait and a use left, or a hit rider (Stunning Strike, an Open Hand technique, a creature's rider) whose save it makes, passed or failed; a player's cast waits only for a creature its caster's player sees (`LEGENDARY_RESISTANCE`) | The cast or the rider's answer (hold kind `cast` or `hit_rider`), with the d20s and effect dice of its saves |
 
 The Legendary Resistance window has no reactor: the master alone turns the failures he picks (`creature_ids`, one use each) or passes.
 When every such save passed, the window offers nothing and he passes.
 The cast, or the answer to the rider, then settles with the same dice.
+The window of a creature that the caster's player does not see holds nothing and only the master reads it, with no wait line ([Creatures](creatures.md#legendary-resistance)).
+The damage its answer lands is the area's one roll, already made or still to come.
+`holding` is the one place that says which open windows hold.
 A zone's save against such a creature has no hold: the master answers the zone's `EFFECT_SAVE` window, which only the master reads, with the roll and the choice of the trait.
+That window holds nothing when the player of the zone's owner does not see the creature.
 [Creatures](creatures.md#legendary-resistance) lists the saves that are not offered the trait.
 
 `AnswerReaction` answers a window: "Usar" (with the slot, `use_racial`, the die, the creatures of a Feather Fall) or "Deixar passar".

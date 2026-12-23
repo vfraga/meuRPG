@@ -100,8 +100,11 @@ func (q *Queries) AdvanceCharacterEffects(ctx context.Context, arg AdvanceCharac
 	return items, nil
 }
 
-const advanceCharacterInspiration = `-- name: AdvanceCharacterInspiration :exec
-UPDATE character_inspiration SET seconds_left = seconds_left - $2::INT4 WHERE campaign_id = $1
+const advanceCharacterInspiration = `-- name: AdvanceCharacterInspiration :many
+WITH changed AS (
+    UPDATE character_inspiration SET seconds_left = seconds_left - $2::INT4 WHERE campaign_id = $1 RETURNING character_id, campaign_id, source_character_id, sides, seconds_left, created_at
+)
+SELECT character_id, campaign_id, source_character_id, sides, seconds_left, created_at FROM changed ORDER BY character_id
 `
 
 type AdvanceCharacterInspirationParams struct {
@@ -109,9 +112,40 @@ type AdvanceCharacterInspirationParams struct {
 	Column2    int32
 }
 
-func (q *Queries) AdvanceCharacterInspiration(ctx context.Context, arg AdvanceCharacterInspirationParams) error {
-	_, err := q.db.Exec(ctx, advanceCharacterInspiration, arg.CampaignID, arg.Column2)
-	return err
+type AdvanceCharacterInspirationRow struct {
+	CharacterID       string
+	CampaignID        string
+	SourceCharacterID *string
+	Sides             int32
+	SecondsLeft       int32
+	CreatedAt         time.Time
+}
+
+func (q *Queries) AdvanceCharacterInspiration(ctx context.Context, arg AdvanceCharacterInspirationParams) ([]AdvanceCharacterInspirationRow, error) {
+	rows, err := q.db.Query(ctx, advanceCharacterInspiration, arg.CampaignID, arg.Column2)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []AdvanceCharacterInspirationRow
+	for rows.Next() {
+		var i AdvanceCharacterInspirationRow
+		if err := rows.Scan(
+			&i.CharacterID,
+			&i.CampaignID,
+			&i.SourceCharacterID,
+			&i.Sides,
+			&i.SecondsLeft,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const answerFavorRefundPrompt = `-- name: AnswerFavorRefundPrompt :one
@@ -1182,14 +1216,86 @@ func (q *Queries) DeleteCharacterEffect(ctx context.Context, id string) error {
 	return err
 }
 
-const deleteCharacterEffectsOfCharacter = `-- name: DeleteCharacterEffectsOfCharacter :exec
-DELETE FROM character_effects WHERE character_id = $1
+const deleteCharacterEffectsOfCharacter = `-- name: DeleteCharacterEffectsOfCharacter :many
+WITH changed AS (
+    DELETE FROM character_effects WHERE character_id = $1 RETURNING id, campaign_id, character_id, source_character_id, group_id, source_key, source_kind, concentration, condition_keys, modifiers, duration_kind, seconds_left, end_save_ability, start_save_ability, save_dc, on_fail_effect, follows_key, trigger_dice, trigger_damage_type, trigger_max_triggers, triggers_fired, player_visible, audience, player_label, created_at
+)
+SELECT id, campaign_id, character_id, source_character_id, group_id, source_key, source_kind, concentration, condition_keys, modifiers, duration_kind, seconds_left, end_save_ability, start_save_ability, save_dc, on_fail_effect, follows_key, trigger_dice, trigger_damage_type, trigger_max_triggers, triggers_fired, player_visible, audience, player_label, created_at FROM changed ORDER BY created_at, id
 `
 
+type DeleteCharacterEffectsOfCharacterRow struct {
+	ID                 string
+	CampaignID         string
+	CharacterID        string
+	SourceCharacterID  *string
+	GroupID            string
+	SourceKey          string
+	SourceKind         string
+	Concentration      bool
+	ConditionKeys      []string
+	Modifiers          []byte
+	DurationKind       string
+	SecondsLeft        *int32
+	EndSaveAbility     *string
+	StartSaveAbility   *string
+	SaveDc             *int32
+	OnFailEffect       *string
+	FollowsKey         *string
+	TriggerDice        *string
+	TriggerDamageType  *string
+	TriggerMaxTriggers *int32
+	TriggersFired      int32
+	PlayerVisible      bool
+	Audience           string
+	PlayerLabel        *string
+	CreatedAt          time.Time
+}
+
 // A character that died keeps no old effect when it lives again.
-func (q *Queries) DeleteCharacterEffectsOfCharacter(ctx context.Context, characterID string) error {
-	_, err := q.db.Exec(ctx, deleteCharacterEffectsOfCharacter, characterID)
-	return err
+func (q *Queries) DeleteCharacterEffectsOfCharacter(ctx context.Context, characterID string) ([]DeleteCharacterEffectsOfCharacterRow, error) {
+	rows, err := q.db.Query(ctx, deleteCharacterEffectsOfCharacter, characterID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []DeleteCharacterEffectsOfCharacterRow
+	for rows.Next() {
+		var i DeleteCharacterEffectsOfCharacterRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.CampaignID,
+			&i.CharacterID,
+			&i.SourceCharacterID,
+			&i.GroupID,
+			&i.SourceKey,
+			&i.SourceKind,
+			&i.Concentration,
+			&i.ConditionKeys,
+			&i.Modifiers,
+			&i.DurationKind,
+			&i.SecondsLeft,
+			&i.EndSaveAbility,
+			&i.StartSaveAbility,
+			&i.SaveDc,
+			&i.OnFailEffect,
+			&i.FollowsKey,
+			&i.TriggerDice,
+			&i.TriggerDamageType,
+			&i.TriggerMaxTriggers,
+			&i.TriggersFired,
+			&i.PlayerVisible,
+			&i.Audience,
+			&i.PlayerLabel,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const deleteCharacterEffectsOfGroup = `-- name: DeleteCharacterEffectsOfGroup :many
@@ -1281,9 +1387,9 @@ func (q *Queries) DeleteCharacterEffectsOfGroup(ctx context.Context, arg DeleteC
 
 const deleteCharacterEffectsOfSpell = `-- name: DeleteCharacterEffectsOfSpell :many
 WITH changed AS (
-    DELETE FROM character_effects WHERE character_id = $1 AND source_key = $2 AND group_id <> $3 RETURNING id
+    DELETE FROM character_effects WHERE character_id = $1 AND source_key = $2 AND group_id <> $3 RETURNING id, campaign_id, character_id, source_character_id, group_id, source_key, source_kind, concentration, condition_keys, modifiers, duration_kind, seconds_left, end_save_ability, start_save_ability, save_dc, on_fail_effect, follows_key, trigger_dice, trigger_damage_type, trigger_max_triggers, triggers_fired, player_visible, audience, player_label, created_at
 )
-SELECT id FROM changed ORDER BY id
+SELECT id, campaign_id, character_id, source_character_id, group_id, source_key, source_kind, concentration, condition_keys, modifiers, duration_kind, seconds_left, end_save_ability, start_save_ability, save_dc, on_fail_effect, follows_key, trigger_dice, trigger_damage_type, trigger_max_triggers, triggers_fired, player_visible, audience, player_label, created_at FROM changed ORDER BY created_at, id
 `
 
 type DeleteCharacterEffectsOfSpellParams struct {
@@ -1292,22 +1398,75 @@ type DeleteCharacterEffectsOfSpellParams struct {
 	GroupID     string
 }
 
+type DeleteCharacterEffectsOfSpellRow struct {
+	ID                 string
+	CampaignID         string
+	CharacterID        string
+	SourceCharacterID  *string
+	GroupID            string
+	SourceKey          string
+	SourceKind         string
+	Concentration      bool
+	ConditionKeys      []string
+	Modifiers          []byte
+	DurationKind       string
+	SecondsLeft        *int32
+	EndSaveAbility     *string
+	StartSaveAbility   *string
+	SaveDc             *int32
+	OnFailEffect       *string
+	FollowsKey         *string
+	TriggerDice        *string
+	TriggerDamageType  *string
+	TriggerMaxTriggers *int32
+	TriggersFired      int32
+	PlayerVisible      bool
+	Audience           string
+	PlayerLabel        *string
+	CreatedAt          time.Time
+}
+
 // The same spell cast again on a character replaces the first (SRD 5.1, Combining Magical
 // Effects): the effects of the other castings go.
-// Returns their IDs.
-func (q *Queries) DeleteCharacterEffectsOfSpell(ctx context.Context, arg DeleteCharacterEffectsOfSpellParams) ([]string, error) {
+func (q *Queries) DeleteCharacterEffectsOfSpell(ctx context.Context, arg DeleteCharacterEffectsOfSpellParams) ([]DeleteCharacterEffectsOfSpellRow, error) {
 	rows, err := q.db.Query(ctx, deleteCharacterEffectsOfSpell, arg.CharacterID, arg.SourceKey, arg.GroupID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []string
+	var items []DeleteCharacterEffectsOfSpellRow
 	for rows.Next() {
-		var id string
-		if err := rows.Scan(&id); err != nil {
+		var i DeleteCharacterEffectsOfSpellRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.CampaignID,
+			&i.CharacterID,
+			&i.SourceCharacterID,
+			&i.GroupID,
+			&i.SourceKey,
+			&i.SourceKind,
+			&i.Concentration,
+			&i.ConditionKeys,
+			&i.Modifiers,
+			&i.DurationKind,
+			&i.SecondsLeft,
+			&i.EndSaveAbility,
+			&i.StartSaveAbility,
+			&i.SaveDc,
+			&i.OnFailEffect,
+			&i.FollowsKey,
+			&i.TriggerDice,
+			&i.TriggerDamageType,
+			&i.TriggerMaxTriggers,
+			&i.TriggersFired,
+			&i.PlayerVisible,
+			&i.Audience,
+			&i.PlayerLabel,
+			&i.CreatedAt,
+		); err != nil {
 			return nil, err
 		}
-		items = append(items, id)
+		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -1554,8 +1713,11 @@ func (q *Queries) DeleteEndedCombatantStates(ctx context.Context, arg DeleteEnde
 	return items, nil
 }
 
-const deleteExpiredCharacterInspiration = `-- name: DeleteExpiredCharacterInspiration :exec
-DELETE FROM character_inspiration WHERE campaign_id = $1 AND seconds_left <= $2::INT4
+const deleteExpiredCharacterInspiration = `-- name: DeleteExpiredCharacterInspiration :many
+WITH changed AS (
+    DELETE FROM character_inspiration WHERE campaign_id = $1 AND seconds_left <= $2::INT4 RETURNING character_id, campaign_id, source_character_id, sides, seconds_left, created_at
+)
+SELECT character_id, campaign_id, source_character_id, sides, seconds_left, created_at FROM changed ORDER BY character_id
 `
 
 type DeleteExpiredCharacterInspirationParams struct {
@@ -1563,9 +1725,40 @@ type DeleteExpiredCharacterInspirationParams struct {
 	Column2    int32
 }
 
-func (q *Queries) DeleteExpiredCharacterInspiration(ctx context.Context, arg DeleteExpiredCharacterInspirationParams) error {
-	_, err := q.db.Exec(ctx, deleteExpiredCharacterInspiration, arg.CampaignID, arg.Column2)
-	return err
+type DeleteExpiredCharacterInspirationRow struct {
+	CharacterID       string
+	CampaignID        string
+	SourceCharacterID *string
+	Sides             int32
+	SecondsLeft       int32
+	CreatedAt         time.Time
+}
+
+func (q *Queries) DeleteExpiredCharacterInspiration(ctx context.Context, arg DeleteExpiredCharacterInspirationParams) ([]DeleteExpiredCharacterInspirationRow, error) {
+	rows, err := q.db.Query(ctx, deleteExpiredCharacterInspiration, arg.CampaignID, arg.Column2)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []DeleteExpiredCharacterInspirationRow
+	for rows.Next() {
+		var i DeleteExpiredCharacterInspirationRow
+		if err := rows.Scan(
+			&i.CharacterID,
+			&i.CampaignID,
+			&i.SourceCharacterID,
+			&i.Sides,
+			&i.SecondsLeft,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const deleteExpiredCombatantStates = `-- name: DeleteExpiredCombatantStates :many
@@ -7643,7 +7836,7 @@ const listEncounterCombatEvents = `-- name: ListEncounterCombatEvents :many
 SELECT id, kind, payload FROM session_events
 WHERE encounter_id = $1
   AND kind IN ('attack_rolled', 'damage_rolled', 'damage_applied', 'spell_cast', 'action_taken', 'action_undone', 'damage_part_removed',
-    'reaction_answered', 'reaction_used', 'spell_zone_triggered', 'lasting_effect_triggered')
+    'reaction_answered', 'reaction_used', 'spell_zone_triggered', 'lasting_effect_triggered', 'legendary_save_answered')
 ORDER BY seq
 LIMIT 20000
 `

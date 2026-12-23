@@ -1850,7 +1850,7 @@ message WatchGameSessionResponse {
     bool passed_alone = 5;
   }
 
-  // SpellCastsChanged is the content-free hint that the casts outside a combat changed.
+  // SpellCastsChanged is the content-free hint that the casts outside a combat, or the effects on characters, changed.
   message SpellCastsChanged {}
 
   // GroupCheckChanged is the content-free hint that the group check changed.

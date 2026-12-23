@@ -17,6 +17,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/moving"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
@@ -1406,7 +1407,7 @@ func (s *Service) SetCombatantCover(
 	if err != nil {
 		return nil, err
 	}
-	mark, ok := coverMarkKey(req.Msg.GetCover())
+	mark, ok := reach.CoverMarkKey(req.Msg.GetCover())
 	if !ok {
 		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("cover must be NONE, HALF, THREE_QUARTERS or TOTAL"))
 	}
@@ -1441,22 +1442,6 @@ func (s *Service) coverIn(ctx context.Context, c *combatTx, call masterTargetCal
 	}
 	c.characterID = &target.CharacterID
 	return actionEvent{Round: c.enc.Round, Secret: target.Hidden, Actor: target.ID, CoverMark: mark, CoverMarkBefore: target.CoverMark}, nil
-}
-
-// coverMarkKey is a cover as the table stores the master's mark, and false for
-// UNSPECIFIED (not a cover).
-func coverMarkKey(c playv1.CoverDegree) (string, bool) {
-	switch c {
-	case playv1.CoverDegree_COVER_DEGREE_NONE:
-		return "none", true
-	case playv1.CoverDegree_COVER_DEGREE_HALF:
-		return "half", true
-	case playv1.CoverDegree_COVER_DEGREE_THREE_QUARTERS:
-		return "three_quarters", true
-	case playv1.CoverDegree_COVER_DEGREE_TOTAL:
-		return "total", true
-	}
-	return "", false
 }
 
 // sideProto is a combatant's side as the API says it.

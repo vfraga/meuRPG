@@ -1,13 +1,13 @@
 import {
   EncounterStatus,
   ReactionKind,
-  ReactionWindowStatus,
   type Combatant,
   type Encounter,
 } from '../../../gen/meurpg/play/v1/combat_pb';
 import { article } from '../format/article';
 import { isDown } from './combat-view';
 import { cannotAct } from './conditions';
+import { holdingWindows } from './reactions';
 import { holdsReadied, readiedCardView } from './ready-card';
 
 /** One row of the master's "Ações preparadas" (#582, boards 582-04 and 582-09). */
@@ -45,9 +45,7 @@ function listOf(labels: readonly string[]): string {
  * that wait, incapacitated, its reaction spent, its window open. `''` when none holds; the server still decides.
  */
 function fireWhy(e: Encounter, c: Combatant, surprised: readonly string[]): string {
-  const windows = e.reactionWindows.filter(
-    (w) => w.status === ReactionWindowStatus.OPEN && w.reactorId === c.id,
-  );
+  const windows = holdingWindows(e).filter((w) => w.reactorId === c.id);
   if (c.defeated || (c.hitPointsCurrent ?? 1) <= 0 || isDown(c)) {
     return `${c.label} está Caído (0 PV): não reage.`;
   }

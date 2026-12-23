@@ -236,7 +236,7 @@ func TestCombatWriteRefusesWhenTheSessionItReadIsGoneBeforeTheLock(t *testing.T)
 			m := authz.Membership{UserID: x.master.id, CampaignID: x.campaignID, Role: authz.RoleMaster}
 			_, err := x.h.svc.write(t.Context(), combatWrite{m: m, key: key, kind: eventCombatantHiddenSet, encounterID: x.e.GetId()}, func(c *combatTx) (any, error) {
 				ran = true
-				c.castsChanged = castsPublic
+				c.castsTold(playdb.SpellCast{})
 				return map[string]any{"encounter_id": x.e.GetId()}, nil
 			})
 			if hook.armed.Load() {
@@ -348,7 +348,7 @@ func TestCombatWriteRacingEndGameSessionIsConsistentWhicheverWins(t *testing.T) 
 			wg.Go(func() {
 				<-start
 				_, writeErr = x.h.svc.write(t.Context(), combatWrite{m: m, key: key, kind: eventCombatantHiddenSet, encounterID: x.e.GetId()}, func(c *combatTx) (any, error) {
-					c.castsChanged = castsPublic
+					c.castsTold(playdb.SpellCast{})
 					return map[string]any{"encounter_id": x.e.GetId()}, nil
 				})
 			})

@@ -7,6 +7,7 @@ import (
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
+	"github.com/PuraFome/meuRPG/backend/internal/play/landing"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
@@ -90,7 +91,7 @@ func (sc *spellTargetScene) targetsOf(e spellTargetEntry, sp link.Spell) *playv1
 		TargetsPerLevel: clamp32(sp.TargetPerLevel, 0, maxCombatants),
 	}
 	sc.markDistant(st, e.key, sp)
-	if tele := teleportReachFt[sp.Key]; tele > 0 && !sc.theatre {
+	if tele := landing.ReachFt[sp.Key]; tele > 0 && !sc.theatre {
 		st.TeleportRangeFt = clamp32(tele, 0, math.MaxInt32)
 	}
 	if sp.AttackType != "" { // a spell attack roll: the target's mode, as CastSpell settles it (SRD 5.1)

@@ -142,6 +142,27 @@ describe('CastSheet: a teleport spell on the map', () => {
     expect(call[12]).toEqual({ destination: { col: 6, row: 4 } });
   });
 
+  it('reads a cast that failed as one, with no other result', async () => {
+    const castSpell = vi.fn().mockResolvedValue({
+      encounter: encounter({ combatants: [pensantus] }),
+      cast: {
+        failed: true,
+        failedWhyPt: '',
+        targets: [],
+        pendingDamages: [],
+        metamagicKeys: [],
+        slot: { level: 2, pact: false },
+      },
+      summoned: [],
+    });
+    const { fixture, el, cast, pickSquare } = await open({ castSpell });
+    await pickSquare(6, 4);
+    cast().click();
+    await settle(fixture);
+    const said = plain(el.querySelector('app-cast-result')?.textContent);
+    expect(said).toBe('A magia falhou.');
+  });
+
   it('turns the server refusals into the words of the table', async () => {
     const castSpell = vi
       .fn()

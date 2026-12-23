@@ -8,6 +8,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
+
 	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
 
@@ -54,10 +56,10 @@ const (
 	purposeShove   = "shove"
 	purposeEscape  = "escape"
 
-	contestAwaitingDefender = "awaiting_defender"
-	contestAwaitingOutcome  = "awaiting_outcome"
-	contestResolved         = "resolved"
-	contestClosed           = "closed"
+	contestAwaitingDefender = apiwords.ContestAwaitingDefender
+	contestAwaitingOutcome  = apiwords.ContestAwaitingOutcome
+	contestResolved         = apiwords.ContestResolved
+	contestClosed           = apiwords.ContestClosed
 
 	winnerInitiator = "initiator"
 	winnerDefender  = "defender"

@@ -13,6 +13,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
+	"github.com/PuraFome/meuRPG/backend/internal/play/castrow"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 )
 
@@ -22,8 +23,9 @@ const eventGameTimeAdvanced = "game_time_advanced"
 const maxGameTimeStep = 24 * 3600
 
 type gameTimeEvent struct {
-	Seconds int32 `json:"seconds"`
-	Ended   int32 `json:"ended"`
+	Seconds int32         `json:"seconds"`
+	Ended   int32         `json:"ended"`
+	Told    *castrow.Told `json:"told,omitempty"`
 }
 
 // AdvanceGameTime implements playv1connect.LastingEffectServiceHandler.
@@ -71,8 +73,8 @@ func (s *Service) advanceGameTimeIn(ctx context.Context, tx pgx.Tx, h *hints, se
 		var ev gameTimeEvent
 		_ = json.Unmarshal(first.Payload, &ev)
 		done.ended = ev.Ended
-		s.tellEffectsAgain(h, m.CampaignID)
-		return nil
+		h.replay()
+		return s.tellEffects(ctx, tx, h, m.CampaignID, ev.Told, nil)
 	}
 	if err := activeCombatBlocks(ctx, q, session.ID); err != nil {
 		return err
@@ -93,9 +95,12 @@ func (s *Service) advanceGameTimeIn(ctx context.Context, tx pgx.Tx, h *hints, se
 		return fmt.Errorf("list the effects: %w", err)
 	}
 	done.ended = int32(len(before) - len(after)) //nolint:gosec // a handful of effects
-	if err := s.appendKeyedEvent(ctx, q, keyedEvent{sessionID: session.ID, kind: eventGameTimeAdvanced, userID: m.UserID, key: keyText, hash: hash}, gameTimeEvent{Seconds: seconds, Ended: done.ended}); err != nil {
+	told, err := s.toldBy(ctx, c)
+	if err != nil {
 		return err
 	}
-	tellEffects(h, m.CampaignID, c.told)
-	return nil
+	if err := s.appendKeyedEvent(ctx, q, keyedEvent{sessionID: session.ID, kind: eventGameTimeAdvanced, userID: m.UserID, key: keyText, hash: hash}, gameTimeEvent{Seconds: seconds, Ended: done.ended, Told: told}); err != nil {
+		return err
+	}
+	return s.tellEffects(ctx, tx, h, m.CampaignID, told, c.told)
 }

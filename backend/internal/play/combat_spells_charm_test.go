@@ -61,7 +61,8 @@ func charmTable(t *testing.T, monsters ...tableMonster) (*armed, *playv1.Encount
 		a.put(t, m.name, charmSquares[i][0], charmSquares[i][1])
 	}
 	e = a.begin(t, e)
-	return a, a.passTo(t, e, "Pensantus")
+	e = a.passTo(t, e, "Pensantus")
+	return a, e
 }
 
 // castCharm queues the d20 faces of the saves and has u cast the spell for Pensantus at the slot level.
@@ -172,7 +173,7 @@ func TestADisadvantageCancelsACharmsAdvantage(t *testing.T) {
 	}
 	charm := slices.ContainsFunc(save.GetSources(), func(s *playv1.AdvantageSource) bool { return s.GetTextPt() == fightingCasterText })
 	if !charm || !slices.Contains(effects, playv1.RollMode_ROLL_MODE_DISADVANTAGE) || save.GetMode() != playv1.RollMode_ROLL_MODE_NORMAL || len(save.GetRoll().GetFaces()) != 1 {
-		t.Errorf("the save = %v, want the charm's advantage cancelled by the exhaustion, one d20", save)
+		t.Errorf("the save = %v, want the charm's advantage canceled by the exhaustion, one d20", save)
 	}
 }
 

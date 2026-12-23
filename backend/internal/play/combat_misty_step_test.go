@@ -1,12 +1,13 @@
 package play
 
 import (
-	"errors"
 	"testing"
 
 	"connectrpc.com/connect"
+	"google.golang.org/protobuf/proto"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
+	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
 
 // Misty Step (SRD 5.1): a bonus action that teleports the caster up to 30 feet to a
@@ -177,8 +178,9 @@ func TestMistyStepRefusesTheSquaresItMay(t *testing.T) {
 	}
 }
 
-// TestRN10_MistyStepNeverSaysAHiddenCreatureStandsOnTheSquare: a hidden NPC's square is
-// refused exactly as a wall is, and the master is told what it was.
+// TestRN10_MistyStepNeverSaysAHiddenCreatureStandsOnTheSquare: a cast onto a hidden NPC's square fails. It is
+// spent and moves nobody, the caster's player reads no cause, and the master reads it. A wall the player knows
+// is refused with nothing spent.
 func TestRN10_MistyStepNeverSaysAHiddenCreatureStandsOnTheSquare(t *testing.T) {
 	t.Parallel()
 	c := newMistyCave(t)
@@ -188,17 +190,121 @@ func TestRN10_MistyStepNeverSaysAHiddenCreatureStandsOnTheSquare(t *testing.T) {
 		players:  map[string]int32{"Toren": 18, "Pensantus": 10, "Brisa": 1},
 		at:       map[string][2]int32{"Pensantus": {12, 7}, "Toren": {21, 8}, "Brisa": {4, 7}, "Goblin": {10, 7}},
 	})
-	c.passTo(t, e, "Pensantus")
-	_, hiddenErr := c.misty(t, c.ana, at(10, 7))
-	wantBlockedBy(t, "hidden NPC", hiddenErr, blockedUnavailable)
+	e = c.passTo(t, e, "Pensantus")
 	_, wallErr := c.misty(t, c.ana, at(12, 6))
-	wantBlockedBy(t, "wall", wallErr, blockedUnavailable)
-	var a, b *connect.Error
-	if !errors.As(hiddenErr, &a) || !errors.As(wallErr, &b) || a.Message() != b.Message() {
-		t.Errorf("the refusals differ: %v / %v", hiddenErr, wallErr)
-	}
+	wantBlockedBy(t, "a wall the player knows", wallErr, blockedUnavailable)
 	_, err := c.misty(t, c.master, at(10, 7))
 	wantBlockedBy(t, "master on the hidden NPC", err, blockedOccupied)
+	if p := c.who(t, c.ana, "Pensantus"); p.GetBonusActionUsed() {
+		t.Fatal("a refused cast spent the bonus action")
+	}
+
+	key := newKey()
+	cast := func() *playv1.CastSpellResponse {
+		res, err := c.castArea(t, c.ana, "Pensantus", mistyStep, slotOfLevel(2), nil, nil, func(r *playv1.CastSpellRequest) {
+			r.Destination, r.IdempotencyKey = at(10, 7), key
+		})
+		if err != nil {
+			t.Fatalf("CastSpell(Misty Step) onto the hidden NPC error = %v", err)
+		}
+		return res
+	}
+	first := cast()
+	wantFailedCast(t, "the answer", first.GetCast().GetFailed(), first.GetCast().GetFailedWhyPt(), "")
+	if again := cast(); !proto.Equal(again.GetCast(), first.GetCast()) {
+		t.Errorf("the retried cast = %v, want %v", again.GetCast(), first.GetCast())
+	}
+	c.wantCasterSpent(t, [2]int32{12, 7})
+	for who, u := range map[string]*user{"the caster's player": c.ana, "another player": c.caio} {
+		line := c.spellLineOf(t, u, e)
+		wantFailedCast(t, who, line.GetFailed(), line.GetFailedWhyPt(), "")
+	}
+	line := c.spellLineOf(t, c.master, e)
+	wantFailedCast(t, "the master", line.GetFailed(), line.GetFailedWhyPt(), "Havia uma criatura no espaço escolhido.")
+}
+
+func wantFailedCast(t *testing.T, who string, failed bool, why, want string) {
+	t.Helper()
+	if !failed || why != want {
+		t.Errorf("%s reads failed %v and why %q, want a failed cast and %q", who, failed, why, want)
+	}
+}
+
+// wantCasterSpent wants Pensantus on the square, with the bonus action spent.
+func (c *cave) wantCasterSpent(t *testing.T, sq [2]int32) {
+	t.Helper()
+	if got := c.squareOf(t, c.master, "Pensantus"); got != sq {
+		t.Errorf("Pensantus is at %v, want %v", got, sq)
+	}
+	if !c.who(t, c.master, "Pensantus").GetBonusActionUsed() {
+		t.Error("the cast left the bonus action unspent")
+	}
+}
+
+// spellLineOf is the line of the last spell cast, as u reads the log.
+func (c *cave) spellLineOf(t *testing.T, u *user, e *playv1.Encounter) *playv1.CombatLogSpell {
+	t.Helper()
+	var out *playv1.CombatLogSpell
+	for _, r := range c.log(t, u, e).GetRounds() {
+		for _, en := range r.GetEntries() {
+			if en.GetKind() == playv1.CombatLogKind_COMBAT_LOG_KIND_SPELL_CAST {
+				out = en.GetSpell()
+			}
+		}
+	}
+	if out == nil {
+		t.Fatal("the log has no spell cast")
+	}
+	return out
+}
+
+// A cast held for a Counterspell is judged again when it takes place: it fails for whatever keeps the caster
+// off the square then, and a countered one stays countered.
+func TestMistyStepHeldForACounterspell(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name    string
+		answer  func(*playv1.AnswerReactionRequest)
+		failed  bool
+		whyRead string
+	}{
+		{"passed", passAnswer, true, "Havia uma parede no espaço escolhido."},
+		{"countered", useAnswer(3), false, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			c := newMistyCave(t)
+			e := c.mageAtTheCave(t)
+			res, err := c.misty(t, c.ana, at(8, 7))
+			if err != nil || res.GetCast() != nil {
+				t.Fatalf("CastSpell(Misty Step) = %v, %v, want a held cast", res.GetCast(), err)
+			}
+			c.terrain.addWalls(grid.Square{Col: 8, Row: 7})
+			w := c.windowOf(t, c.master, playv1.ReactionKind_REACTION_KIND_COUNTERSPELL)
+			c.mustAnswer(t, c.master, e, w.GetId(), tc.answer)
+			c.wantCasterSpent(t, [2]int32{12, 7})
+			line := c.spellLineOf(t, c.master, e)
+			if line.GetFailed() != tc.failed || line.GetFailedWhyPt() != tc.whyRead {
+				t.Errorf("the master reads failed %v and why %q, want %v and %q", line.GetFailed(), line.GetFailedWhyPt(), tc.failed, tc.whyRead)
+			}
+		})
+	}
+}
+
+// mageAtTheCave is the area fight with a Mage, which has Counterspell, next to the caster.
+func (c *cave) mageAtTheCave(t *testing.T) *playv1.Encounter {
+	t.Helper()
+	e := c.areaFight(t)
+	c.h.roller.queue(1)
+	c.mustAddMonsters(t, e, func(r *playv1.AddMonstersRequest) { r.CreatureKey, r.Count = mageKey, 1 })
+	id := c.id(t, "Mago")
+	c.mustMove(t, c.master, "Mago", 13, 7)
+	if _, err := c.master.combat.SetCombatantHidden(t.Context(), connect.NewRequest(&playv1.SetCombatantHiddenRequest{
+		CampaignId: c.campaignID, EncounterId: e.GetId(), CombatantId: id, IdempotencyKey: newKey(), Hidden: false,
+	})); err != nil {
+		t.Fatalf("SetCombatantHidden(Mago) error = %v", err)
+	}
+	return c.get(t, c.master)
 }
 
 // TestRN10_FogMistyStepNeedsASquareTheCasterSees: on a map with the fog, a square the

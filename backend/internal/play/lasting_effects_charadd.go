@@ -8,6 +8,8 @@ import (
 	"slices"
 	"uuid"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/castrow"
+
 	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
 
@@ -24,9 +26,10 @@ import (
 // charEffectEvent is the payload of the master's giving an effect to characters outside a
 // combat: keys and ids, never a name.
 type charEffectEvent struct {
-	Key     string   `json:"key"`
-	Targets []string `json:"targets"`
-	Effects []string `json:"effects"`
+	Key     string        `json:"key"`
+	Targets []string      `json:"targets"`
+	Effects []string      `json:"effects"`
+	Told    *castrow.Told `json:"told,omitempty"`
 }
 
 // charEffectInput is what AddCharacterEffect reads from its request before it opens the
@@ -143,8 +146,8 @@ func (s *Service) giveCharacterEffect(ctx context.Context, tx pgx.Tx, h *hints, 
 		if err := json.Unmarshal(done.Payload, &made); err != nil {
 			return made, err
 		}
-		s.tellEffectsAgain(h, m.CampaignID, made.Targets...)
-		return made, nil
+		h.replay()
+		return made, s.tellEffects(ctx, tx, h, m.CampaignID, made.Told, nil)
 	}
 	if err := s.requireOutsideCombat(ctx, tx, q, m.CampaignID, session.ID, in.characterIDs); err != nil {
 		return charEffectEvent{}, err
@@ -164,11 +167,13 @@ func (s *Service) giveCharacterEffect(ctx context.Context, tx pgx.Tx, h *hints, 
 	if err := s.syncArmorBase(ctx, c, slices.Clone(made.Targets)...); err != nil { // it sorts what it is given: the event keeps the order of the request
 		return charEffectEvent{}, err
 	}
+	if made.Told, err = s.toldBy(ctx, c); err != nil {
+		return charEffectEvent{}, err
+	}
 	if err := s.appendKeyedEvent(ctx, q, keyedEvent{sessionID: session.ID, kind: eventLastingAdded, userID: m.UserID, key: in.key, hash: hash}, made); err != nil {
 		return charEffectEvent{}, err
 	}
-	tellEffects(h, m.CampaignID, c.told)
-	return made, nil
+	return made, s.tellEffects(ctx, tx, h, m.CampaignID, made.Told, c.told)
 }
 
 // requireOutsideCombat refuses characters the campaign's roster does not know as players' (an NPC,
@@ -237,7 +242,7 @@ func (s *Service) planCharEffect(ctx context.Context, c *combatTx, in charEffect
 	if plan.kind, plan.seconds, err = charEffectClock(in, src); err != nil {
 		return plan, err
 	}
-	masterOnly, stored := storedAudience(chosenAudience(msg.GetAudience(), src.audience))
+	masterOnly, stored := storedAudience(effecttext.ChosenAudience(msg.GetAudience(), src.audience))
 	plan.audience = stored
 	if v := msg.PlayerVisible; v != nil {
 		plan.visible = *v
@@ -372,9 +377,11 @@ func (s *Service) insertCharEffect(ctx context.Context, c *combatTx, campaignID 
 		return "", fmt.Errorf("encode the modifiers: %w", err)
 	}
 	if plan.sourceKind == "spell" {
-		if _, err := c.q.DeleteCharacterEffectsOfSpell(ctx, playdb.DeleteCharacterEffectsOfSpellParams{CharacterID: characterID, SourceKey: plan.catalogKey, GroupID: group}); err != nil {
+		replaced, err := c.q.DeleteCharacterEffectsOfSpell(ctx, playdb.DeleteCharacterEffectsOfSpellParams{CharacterID: characterID, SourceKey: plan.catalogKey, GroupID: group})
+		if err != nil {
 			return "", fmt.Errorf("replace the same spell: %w", err)
 		}
+		c.news().effectsTold(characterEffects(replaced)...)
 	}
 	p := playdb.InsertCharacterEffectParams{
 		CampaignID: campaignID, CharacterID: characterID, GroupID: group, SourceKey: plan.catalogKey, SourceKind: plan.sourceKind,
@@ -388,6 +395,7 @@ func (s *Service) insertCharEffect(ctx context.Context, c *combatTx, campaignID 
 	if err != nil {
 		return "", fmt.Errorf("put the effect on the character: %w", err)
 	}
+	c.news().effectsTold(row)
 	return row.ID, nil
 }
 

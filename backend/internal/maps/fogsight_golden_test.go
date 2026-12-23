@@ -75,7 +75,7 @@ func (c *cave) failing(name string) {
 // fogParts is what newSight reads for the cave.
 func (c *cave) fogParts(t *testing.T) (fogInput, []mapsdb.MapPoint, []mapsdb.MapToken) {
 	t.Helper()
-	in, _, ok, err := c.h.svc.fogRow(t.Context(), c.campaign, c.mapID)
+	in, _, ok, err := c.h.svc.fogRow(t.Context(), nil, c.campaign, c.mapID)
 	if err != nil || !ok {
 		t.Fatalf("fogRow: ok=%v err=%v", ok, err)
 	}

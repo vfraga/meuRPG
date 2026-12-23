@@ -49,10 +49,10 @@ func (s *Service) openDismount(ctx context.Context, c *combatTx, _ []playdb.Comb
 	if err != nil {
 		return err
 	}
-	if slices.ContainsFunc(open, func(w playdb.ReactionWindow) bool {
+	if i := slices.IndexFunc(open, func(w playdb.ReactionWindow) bool {
 		return w.Kind == string(reaction.Dismount) && conv.OrZero(w.ReactorID) == rider.ID
-	}) {
-		return nil
+	}); i >= 0 {
+		return s.dismountAgain(ctx, c, &open[i], rider, cause)
 	}
 	can, err := s.riderCanReact(ctx, c, rider)
 	if err != nil {
@@ -65,6 +65,35 @@ func (s *Service) openDismount(ctx context.Context, c *combatTx, _ []playdb.Comb
 	return err
 }
 
+// dismountAgain takes another cause into the rider's open dismount window: the mount knocked prone, or its defeat, which the sweep of
+// every change finds again (openDefeatedMounts), so the window keeps that it counted it.
+func (s *Service) dismountAgain(ctx context.Context, c *combatTx, w *playdb.ReactionWindow, rider playdb.Combatant, cause string) error {
+	if holds(*w) {
+		return nil
+	}
+	if t := windowTriggerOf(*w); cause == mountCauseMountDefeated {
+		if t.Cause == cause || t.Felled {
+			return nil
+		}
+		t.Felled = true
+		if err := putTrigger(ctx, c.q, w, t); err != nil {
+			return err
+		}
+	}
+	return s.holdFrom(ctx, c, w, rider)
+}
+
+// forgetFelled ends what a standing window counted of its mount's defeat (dismountAgain) once the mount is not defeated
+// any more, so that a later defeat is a new cause.
+func forgetFelled(ctx context.Context, c *combatTx, w playdb.ReactionWindow, byID map[string]playdb.Combatant) error {
+	t := windowTriggerOf(w)
+	if !t.Felled || byID[t.Target].Defeated {
+		return nil
+	}
+	t.Felled = false
+	return setWindowTrigger(ctx, c.q, w.ID, t)
+}
+
 // riderLanded is a rider that was taken off its mount: the rider as it stands after, and the square it left.
 type riderLanded struct {
 	rider playdb.Combatant
@@ -73,7 +102,7 @@ type riderLanded struct {
 
 // dropRider takes the rider off the mount, prone: the rider that landed on its feet is answerDismount's. The fall has the line of a thrown rider.
 func (s *Service) dropRider(ctx context.Context, c *combatTx, rider, mount playdb.Combatant, cause string) error {
-	ev := actionEvent{Round: c.enc.Round, Secret: rider.Hidden || mount.Hidden, Actor: rider.ID, Target: mount.ID}
+	ev := actionEvent{Round: c.enc.Round, Secret: c.fallSecret(rider, mount), Actor: rider.ID, Target: mount.ID}
 	ev.Reaction = &reactionEvent{Kind: string(reaction.MountSave), Cause: cause} // no save was asked: the cause says so, and no d20 or DC is written
 	if err := s.dropRiderOf(ctx, c, rider, mount, &ev, true); err != nil {
 		return err
@@ -142,7 +171,7 @@ func (s *Service) answerDismount(ctx context.Context, c *combatTx, w playdb.Reac
 	if !ok || reactor.MountedOnID == nil || *reactor.MountedOnID != mount.ID {
 		return errNotYourTurnToAnswer()
 	}
-	secret := reactor.Hidden || mount.Hidden
+	secret := c.fallSecret(reactor, mount)
 	got.result = &playv1.ReactionResult{Kind: playv1.ReactionKind_REACTION_KIND_DISMOUNT, ByMaster: c.master, Used: use}
 	ev := actionEvent{Round: c.enc.Round, Secret: secret, Actor: reactor.ID, Target: mount.ID, ReactionBefore: reactor.ReactionUsed}
 	if !use {

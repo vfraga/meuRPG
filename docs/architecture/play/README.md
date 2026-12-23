@@ -91,13 +91,16 @@ The package `play` itself is capped in size (`.github/play-cap`, [CI](../../ci.m
 | `play/live` | The live stream's hub |
 | `play/playdb` | The sqlc queries (generated) |
 | `play/voice` | The voice generator and its fake |
+| `play/castrow` | What the row of a cast made outside a combat keeps, over plain values: its audience from the scene, at the cast and at the finish of a long casting, who is out of it and who reads it, the timed duration, the rest that ends it, the dice faces and the API spellings of the row |
 | `play/damagesteps` | What a damage comes to after resistance, vulnerability, immunity and flat reductions, the steps as the store keeps them (JSON), and the Portuguese text of each step with the hiding of an effect the master does not show |
 | `play/cutting` | Cutting Words over plain values: which bards are asked about an NPC's check and which may still cut it at the answer (the setting, the hit points, the sight, the name the bard may read), the order and the states of the asks as the rows spell them, which kinds of roll a bard's "Perguntar" asks about in a combat (`AsksRoll`, for an enemy's roll and an ally's), the settled total, the checks the picker offers, the totals each bard's line of a group of cuts reads (`Chain`) and the master's line of a held action that was dropped (`Dropped`) |
 | `play/against` | What a saving throw is against, from its source (a spell, an effect that lasts, a trap), for the racial advantages that hold against one kind of source |
 | `play/advantage` | The roll modes as the database and the API spell them, the API's source kinds, and the sentence of each advantage source with the hiding of the ones a viewer may not know |
 | `play/deathsave` | The death saving throw over plain values: its outcomes as an event keeps them and as the API spells them, and what a d20 does to it |
+| `play/landing` | The square a teleport puts its caster on, over plain values: what refuses it with nothing spent, what makes the cast fail, the reach of each teleport spell and the sentence of the cause |
 | `play/wall` | A wall (Wall of Fire) over plain values: the line or the ring a caster lays, its squares and the side that deals damage, the reading of a request's wall (the refusal is a typed error that `play` turns into the API's) and of a zone row's |
 | `play/consumable` | The dice and the healing of a potion, the resistance it gives, the text of a consumable with no effect and the payload and the answer of the use of a consumable |
+| `play/effectmods` | The modifiers and the definition of a catalog effect as one cast makes them: the `weapon_hit_damage` of a spell (the caster's share and the targets'), the dice a slot level adds and the claim on the temporary hit points an effect set |
 | `play/effecttext` | The words of the card of an effect on a character: its own title, the whole length it was given (told only when the catalog gave it), the time it has left, its duration and source kinds as the API spells them, and the note of a hit effect on its part of the damage, the abilities in Portuguese and a list with "e" |
 | `play/infusion` | The session event kinds of an Artificer's infusions, their payload and the characters a set of changes names |
 | `play/steed` | The rules of Find Steed over plain values: the spells that reach the steed with the caster, the notes of such a cast, and the Intelligence floor read by Hideous Laughter |
@@ -118,15 +121,20 @@ The package `play` itself is capped in size (`.github/play-cap`, [CI](../../ci.m
 | `play/tvline` | The sentence of a combat log entry on the table screen, which names no table content (RN-23) |
 | `play/zonedef` | The catalog of the spells that keep an area on the map (spell zones): what each zone does, its size, how it is placed and moves, the zone of a table spell and the form a zone row stores |
 | `play/spellreason` | The sentence of a disabled spell of a turn's options, with the spell's name in it, and the reasons that keep the screen's short words |
+| `play/spelloptions` | The cast options a character's table features offer, over plain values: the ones that fit a spell, the list the cast sheet shows and what the ones that apply do to the damage |
 | `play/contestopts` | The grapple and the shove of a turn's options, and the standard Hide and Help, over plain values |
 | `play/rulewarn` | The master's warning over plain values: the rules a master's call breaks, the ones confirmed or inherited, the `MasterRuleWarning` and what the action's event keeps |
 | `play/reach` | How far a spell or an attack reaches, in a combat and out of one (touch, ranged, self), whether a target is beyond it, the distance in meters as the app writes it, the reasons a target is not in reach, the marking of the targets that Distant Spell range leaves in reach, the target list of a grapple or a shove, and a creature's natural reach (its stat block's longest melee attack, reach weapons apart; its sheet's with no known key) |
 | `play/sight` | Whether one creature sees another now, over plain values: the observer's senses, blinded and deafened, the subject's invisibility, outline, hide and flight, the distance, and the answer of the fog map about light, walls and clouds |
 | `play/statblock` | The stat block action that an attack of an NPC's basic sheet was made from: by the name, cut to the sheet's length, then by the numbers when two actions share it; an action's Portuguese name, the action read as a spell, the names of the actions that pending damages come from, and what a creature took of its Multiattack in the turn that is on |
 | `play/settling` | What a change of a combat made outside its write read before its transaction, kept in the call's context, against the combat the transaction found under the lock |
-| `play/vitalsdiff` | What a change of a character's vitals is: the changes a heal and a damage on a beast form ask for, the states one ended, and the payload of the event of a correction (the numbers before and after) |
+| `play/apiwords` | The API's names and the sentences of plain values: a grid shape, the state word of the table screen, the critical rule, the line of a solved puzzle |
+| `play/waitline` | What the open reaction windows a member does not answer say of the wait: who is waited for and what the first of them holds |
+| `play/vitalsdiff` | What a change of a character's vitals is: the changes a heal and a damage on a beast form ask for, the states one ended, the payload of the event of a correction (the numbers before and after) and what a resource pool of the vitals reads as (uses left, name, recharge) |
 
 A function of `play` that takes no `context.Context`, reads no query and is no `Service` method (a rule, a text builder, a calculation over plain values) moves with its tests when a change edits it, or the PR says why it cannot. The candidates are advantage, the log's text, the contests' calculations and the pure part of the undo kinds. A move lowers the cap by the lines that left `play`.
+
+`battleplan` and `spellreason` hold, in the same way, the encounter builder's request and stored form, and the reason of a disabled spell.
 
 A new subpackage is listed in `playSubpackages` of `backend/internal/archtest/boundaries_test.go` with the subpackages of `play` it may import, and it:
 

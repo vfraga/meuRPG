@@ -12,6 +12,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
+	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
 	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
@@ -97,7 +98,7 @@ func hintRollInput(msg *playv1.TryPuzzleHintRequest) (rollInput, error) {
 			return rollInput{}, connect.NewError(connect.CodeInvalidArgument, errors.New("d20_face must be 1 to 20"))
 		}
 	default:
-		faces, err := typedD20Faces(msg.GetD20Faces())
+		faces, err := invalidArgument(apiwords.TypedD20Faces(msg.GetD20Faces()))
 		if err != nil {
 			return rollInput{}, err
 		}
@@ -370,7 +371,7 @@ func (h *hintTryTx) write(ctx context.Context, plan hintTryPlan, step gateResult
 
 // spend uses the once-only effects and the helps the check counted.
 func (h *hintTryTx) spend(ctx context.Context, cm checkMode) error {
-	spendTx, err := h.s.openTx(ctx, combatTx{tx: h.tx, q: h.q, session: h.session, now: h.s.now(), svc: h.s, master: true})
+	spendTx, err := h.s.openTx(ctx, combatTx{tx: h.tx, q: h.q, session: h.session, now: h.s.now(), svc: h.s, master: true, castHints: h.hs})
 	if err != nil {
 		return err
 	}

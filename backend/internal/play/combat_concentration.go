@@ -1,6 +1,7 @@
 package play
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -47,6 +48,7 @@ type damageLanded struct {
 // concentration at 0 hit points, or its saving throw. It runs in the transaction that
 // applied the damage, once for each source of damage (a cast is one source).
 func (s *Service) afterDamage(ctx context.Context, c *combatTx, target playdb.Combatant, d damageLanded) error {
+	c.roller = cmp.Or(d.attacker, c.roller)
 	if d.pending.Healing || !d.hit.Applied {
 		return nil
 	}
@@ -218,6 +220,9 @@ type concentrationRun struct {
 	offer  *playv1.OutsideInspirationOffer // the d20 was rolled and kept for the Bardic Inspiration question
 	lucky  *playv1.LuckyOffer              // or for the halfling's Lucky question, which comes first
 	held   *playv1.HeldRollOffer           // the same question, in the one shape every held roll has
+	// quiet says the window held nothing, and changed are the creatures its answer changed.
+	quiet   bool
+	changed []string
 }
 
 // ResolveConcentrationSave implements playv1connect.CombatServiceHandler.
@@ -251,7 +256,7 @@ func (s *Service) concentrationAnswer(ctx context.Context, m authz.Membership, r
 		return connect.NewResponse(&playv1.ResolveConcentrationSaveResponse{Encounter: out, InspirationOffer: run.offer, LuckyOffer: run.lucky, HeldRollOffer: run.held}), nil
 	}
 	out, err := s.finish(ctx, m, res, func(ctx context.Context, d *encounterData) {
-		s.publishEncounterChanged(ctx, m.CampaignID, d.enc)
+		s.publishSaveAnswered(ctx, m.CampaignID, d, run.quiet, run.changed)
 		s.publishLogChanged(ctx, m.CampaignID, d.enc.ID, !run.made.Secret && !run.made.AttackerHidden)
 	})
 	if err != nil {
@@ -341,6 +346,7 @@ func (s *Service) writeConcentrationSave(ctx context.Context, c *combatTx, call 
 	}
 	dc := clamp32(reaction.ConcentrationDC(int(t.Taken)), 0, math.MaxInt32)
 	ev := actionEvent{Round: c.enc.Round, Secret: reactor.Hidden, Actor: reactor.ID, Target: t.Actor, Key: t.Key, Pending: t.Pending}
+	c.hushAnswer(t, &ev)
 	ev.Reaction = &reactionEvent{Kind: string(reaction.Concentration), Window: w.ID, ByMaster: master, Spell: t.Spell, Held: t.HeldSpell, SaveDC: dc}
 	kept, err := s.concentrationOutcome(ctx, c, call, reactor, t, &ev, run)
 	if err != nil {
@@ -352,10 +358,9 @@ func (s *Service) writeConcentrationSave(ctx context.Context, c *combatTx, call 
 	if kept, err = legendary.resistConcentration(ctx, c, reactor, kept, &ev, run); err != nil {
 		return nil, err
 	}
-	if !kept {
-		if err := s.loseConcentration(ctx, c, reactor); err != nil {
-			return nil, err
-		}
+	changed, err := s.endIfFailed(ctx, c, reactor, kept)
+	if err != nil {
+		return nil, err
 	}
 	if _, err := s.closeWindow(ctx, c, w, windowAnswered, reaction.ReasonNone, windowOutcome{ByMaster: master, Used: true}, ""); err != nil {
 		return nil, err
@@ -364,7 +369,7 @@ func (s *Service) writeConcentrationSave(ctx context.Context, c *combatTx, call 
 		return nil, err
 	}
 	c.characterID = &reactor.CharacterID
-	run.made = ev
+	run.made, run.quiet, run.changed = ev, t.Quiet, changed
 	return ev, nil
 }
 
@@ -399,11 +404,23 @@ func (s *Service) concentrationOutcome(ctx context.Context, c *combatTx, call co
 	return kept, nil
 }
 
+// endIfFailed ends the concentration of a save that was not kept, and returns the creatures that changed with it.
+func (s *Service) endIfFailed(ctx context.Context, c *combatTx, reactor playdb.Combatant, kept bool) ([]string, error) {
+	if kept {
+		return nil, nil
+	}
+	changed, err := heldBy(ctx, c, reactor.ID)
+	if err != nil {
+		return nil, err
+	}
+	return changed, s.loseConcentration(ctx, c, reactor)
+}
+
 // loseConcentration ends the concentration, and the spell with it, of a creature that failed its
 // save: the line of the log says what stopped (written before the save's own event, as a cast's
 // creatures are).
 func (s *Service) loseConcentration(ctx context.Context, c *combatTx, reactor playdb.Combatant) error {
-	stop := actionEvent{Round: c.enc.Round, Secret: reactor.Hidden, Actor: reactor.ID}
+	stop := actionEvent{Round: c.enc.Round, Secret: reactor.Hidden || c.unheard, Actor: reactor.ID}
 	if err := s.stopConcentrating(ctx, c, reactor, &stop); err != nil {
 		return err
 	}

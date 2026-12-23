@@ -275,6 +275,23 @@ describe('the saving throw of an effect', () => {
     expect(v.modeLine).toBe('Você não tem vantagem nem desvantagem neste teste.');
   });
 
+  it('reads the ability and "Outra fonte" alone when the server sends no phase', () => {
+    const v = effectSaveView(
+      prompt({
+        effectId: '',
+        phase: EffectPhase.UNSPECIFIED,
+        sourceNamePt: 'Outra fonte',
+        textPt: 'Teste de resistência de Sabedoria.',
+      }),
+      3,
+    );
+    expect(v).toMatchObject({
+      title: 'Teste de resistência',
+      subtitle: 'Outra fonte',
+      consequence: '',
+    });
+  });
+
   it('says the start of the turn, advantage with its sources and an unknown bonus', () => {
     const v = effectSaveView(
       prompt({

@@ -3,7 +3,6 @@ package play
 import (
 	"cmp"
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"slices"
@@ -12,6 +11,7 @@ import (
 	"connectrpc.com/connect"
 
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
+	"github.com/PuraFome/meuRPG/backend/internal/play/effectmods"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/steed"
@@ -62,7 +62,7 @@ func (s *Service) applyLastingSpell(
 		reportHitEffects(c, sp.Key, made)
 		return nil
 	}
-	if _, hits := hitModifierOf(def.Modifiers); hits { // the damage it adds to the caster's weapon hits (lasting_effects_hit.go)
+	if _, hits := effectmods.HitModifier(def.Modifiers); hits { // the damage it adds to the caster's weapon hits (lasting_effects_hit.go)
 		return s.applyHitSpell(ctx, c, cs, sp, slotLevel, caster, targs, ability, def, made)
 	}
 	_, err = s.putLastingOnTargets(ctx, c, cs, sp, slotLevel, caster, targs, ability, def, made)
@@ -81,8 +81,11 @@ func (s *Service) putLastingOnTargets(
 	if err != nil || len(taken) == 0 {
 		return nil, err
 	}
-	def = defAtSlot(def, slotLevel-sp.Level)
+	def = effectmods.DefAtSlot(def, slotLevel-sp.Level)
 	dur := spellEffectDuration(content, def, sp.Key, caster)
+	if taken = c.stillRunning(cs, dur, &caster, taken, made); len(taken) == 0 {
+		return nil, nil
+	}
 	var dc *int32
 	if sp.CasterDC > 0 {
 		dc = new(clamp32(sp.CasterDC, 1, 40))
@@ -179,7 +182,7 @@ func (s *Service) priorTempClaims(ctx context.Context, c *combatTx, key, group s
 }
 
 func (s *Service) setClaim(ctx context.Context, c *combatTx, r playdb.CombatantState, mods []rules.EffectModifier, pool int) error {
-	if err := c.q.SetLastingEffectModifiers(ctx, playdb.SetLastingEffectModifiersParams{ID: r.ID, Modifiers: claimedTempHP(mods, pool)}); err != nil {
+	if err := c.q.SetLastingEffectModifiers(ctx, playdb.SetLastingEffectModifiersParams{ID: r.ID, Modifiers: effectmods.ClaimedTempHP(mods, pool)}); err != nil {
 		return fmt.Errorf("keep the temporary hit points the effect gave: %w", err)
 	}
 	return nil
@@ -207,36 +210,11 @@ func (s *Service) takeOverTempHP(ctx context.Context, c *combatTx, t fxTarget, r
 			continue
 		}
 		made.Hits[hit].Claims = append(made.Hits[hit].Claims, claimBack{ID: o.ID, Mods: o.Modifiers})
-		if err := c.q.SetLastingEffectModifiers(ctx, playdb.SetLastingEffectModifiersParams{ID: o.ID, Modifiers: claimedTempHP(effectModifiers(o), 0)}); err != nil {
+		if err := c.q.SetLastingEffectModifiers(ctx, playdb.SetLastingEffectModifiersParams{ID: o.ID, Modifiers: effectmods.ClaimedTempHP(effectModifiers(o), 0)}); err != nil {
 			return fmt.Errorf("drop the claim of an older effect: %w", err)
 		}
 	}
 	return nil
-}
-
-// claimedTempHP is the modifiers with the claim on their temp_hp set to the pool the effect set (none when pool is 0).
-// The modifier's value stays the spell's own number, which the card shows.
-func claimedTempHP(mods []rules.EffectModifier, pool int) []byte {
-	out := slices.Clone(mods)
-	for i := range out {
-		if out[i].Kind == rules.ModifierTempHP {
-			out[i].Claim, out[i].Unclaimed = pool, pool == 0
-		}
-	}
-	body, _ := json.Marshal(out)
-	return body
-}
-
-// defAtSlot is the effect as a cast levelsAbove slot levels above the spell's own makes it: the
-// damage of its trigger grows (Acid Arrow's later damage). The catalogue's entry is not changed.
-func defAtSlot(def *rules.EffectDef, levelsAbove int) *rules.EffectDef {
-	if def.Trigger == nil || def.Trigger.PerSlotLevel == "" || levelsAbove < 1 {
-		return def
-	}
-	cast, trigger := *def, *def.Trigger
-	trigger.Dice = trigger.DiceAt(levelsAbove)
-	cast.Trigger = &trigger
-	return &cast
 }
 
 // creatureKindsOf is the kind of creature an NPC was made from, by character, for the spells
