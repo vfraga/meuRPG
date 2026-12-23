@@ -1,0 +1,41 @@
+sheet ok
+  move P1 to 10,10 by M true  now 10 10 left 30
+  move P2 to 12,12 by M true  now 12 12 left 30
+  move Goblin to 16,10 by M true  now 16 10 left 30
+  move Goblin to 12,10 by M true  now 12 10 left 10
+   M wait: Esperando a reação de Bento  win: ["FEATURE Bento FORYOU OPEN actionNamePt=Faísca de guarda,distanceFt=10,featureTrigger=FEATURE_TRIGGER_KIND_ENEMY_MOVES_WITHIN {}"] 
+   P1 wait: -  win: ["FEATURE Bento FORYOU OPEN actionNamePt=Faísca de guarda,distanceFt=10,featureTrigger=FEATURE_TRIGGER_KIND_ENEMY_MOVES_WITHIN {}"] 
+   P2 wait: Esperando a reação de Bento O turno continua quando responder. win: [] 
+   answer P1 true true 
+   M wait: -  win: [] 
+        FEATURE_USED | Bento>Goblin
+        MOVED | Goblin
+        COMBAT_BEGUN
+   P1 wait: -  win: [] 
+        FEATURE_USED | Bento>Goblin
+        MOVED | Goblin
+        COMBAT_BEGUN
+   P2 wait: -  win: [] 
+        FEATURE_USED | Bento>Goblin
+        MOVED | Goblin
+        COMBAT_BEGUN
+Bento:38/38 R  Nerissa:38/38  Goblin:7/7
+  undo true 
+   M wait: Esperando a reação de Bento  win: ["FEATURE Bento FORYOU OPEN actionNamePt=Faísca de guarda,distanceFt=10,featureTrigger=FEATURE_TRIGGER_KIND_ENEMY_MOVES_WITHIN {}"] 
+   P1 wait: -  win: ["FEATURE Bento FORYOU OPEN actionNamePt=Faísca de guarda,distanceFt=10,featureTrigger=FEATURE_TRIGGER_KIND_ENEMY_MOVES_WITHIN {}"] 
+   answer P1 false true 
+   M wait: -  win: [] 
+   P1 wait: -  win: [] 
+   P2 wait: -  win: [] 
+[{"action":{"key":"classfeature:ajuda-da-engenhoca@mesa","namePt":"Ajuda da engenhoca","economy":"ACTION_ECONOMY_REACTION","sourceKey":"classfeature:ajuda-da-engenhoca@mesa"},"enabled":true,"useScope":"USE_SCOPE_COMBAT","viaUseFeature":true,"targetMin":1,"targetMax":1,"targetWho":"FEATURE_TARGET_WHO_ALLY","targetRangeFt":30,"useTotal":3,"useLeft":3},{"action":{"key":"classfeature:faisca-de-guarda@mesa","namePt":"Faísca de guarda","economy":"ACTION_ECONOMY_REACTION","sourceKey":"classfeature:faisca-de-guarda@mesa"},"enabled":true,"useScope":"USE_SCOPE_COMBAT","viaUseFeature":true,"targetMin":1,"targetMax":1,"targetWho":"FEATURE_TARGET_WHO_ENEMY","targetRangeFt":10,"useTotal":2,"useLeft":2}]
+use ally true 
+   M wait: -  win: [] 
+        FEATURE_USED | Bento>Nerissa
+        MOVED | Goblin
+   P1 wait: -  win: [] 
+        FEATURE_USED | Bento>Nerissa
+        MOVED | Goblin
+   P2 wait: -  win: [] 
+        FEATURE_USED | Bento>Nerissa
+        MOVED | Goblin
+Bento:38/38 R  Nerissa:38/38  Goblin:7/7

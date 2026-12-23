@@ -1,0 +1,24 @@
+=== noOpp
+  move P3 to 3,3 by M true  now 3 3 left 30
+  move P2 to 4,3 by M true  now 4 3 left 30
+  move P1 to 10,10 by M true  now 10 10 left 30
+  move Goblin to 11,10 by M true  now 11 10 left 30
+std [{"action":{"key":"standard:attack","namePt":"Atacar","economy":"ACTION_ECONOMY_ACTION"},"enabled":true},{"action":{"key":"standard:cast-a-spell","namePt":"Conjurar uma magia","economy":"ACTION_ECONOMY_ACTION"},"enabled":true},{"action":{"key":"standard:dash","namePt":"Disparada","economy":"ACTION_ECONOMY_ACTION"},"enabled":true},{"action":{"key":"standard:disengage","namePt":"Desengajar","economy":"ACTION_ECONOMY_ACTION"},"enabled":true},{"action":{"key":"standard:dodge","namePt":"Esquivar","economy":"ACTION_ECONOMY_ACTION"},"enabled":true},{"action":{"key":"standard:help","namePt":"Ajudar","economy":"ACTION_ECONOMY_ACTION"},"enabled":true},{"action":{"key":"standard:hide","namePt":"Esconder","economy":"ACTION_ECONOMY_ACTION"},"enabled":true},{"action":{"key":"standard:ready","namePt":"Preparar","economy":"ACTION_ECONOMY_ACTION"},"enabled":true,"viaReadyAction":true},{"action":{"key
+  disengage true 
+  move Goblin to 11,15 by M true  now 11 15 left 5
+   M wait: -  win: [] 
+        MOVED | Goblin
+        ACTION | Goblin | Desengajar
+   P1 wait: -  win: [] 
+        MOVED | Goblin
+        ACTION | Goblin | Desengajar
+   P2 wait: -  win: [] 
+        MOVED | Goblin
+        ACTION | Goblin | Desengajar
+   P3 wait: -  win: [] 
+        MOVED | Goblin
+        ACTION | Goblin | Desengajar
+  move Goblin to 11,10 by M true  now 11 10 left 5
+   M wait: -  win: [] 
+   P1 wait: -  win: [] 
+   M wait: -  win: [] 

@@ -1,0 +1,24 @@
+=== shieldThenOpp
+  move P3 to 3,3 by M true  now 3 3 left 30
+  move P2 to 4,3 by M true  now 4 3 left 30
+  move P1 to 10,10 by M true  now 10 10 left 30
+  move Goblin to 11,10 by M true  now 11 10 left 30
+  move Ogro to 25,20 by M false invalid_argument: col and row must be a square of the grid now 10 10 left 40
+  Goblin attacks P1 d20=10 (Cimitarra) true 
+   answer P1 true true 
+  move Goblin to 11,15 by M true  now 11 15 left 5
+   M wait: -  win: [] 
+        MOVED | Goblin
+        REACTION | Ilmar | Escudo Arcano | {"slot":{"level":1}}
+   P1 wait: -  win: [] 
+        MOVED | Goblin
+        REACTION | Ilmar | Escudo Arcano | {"slot":{"level":1}}
+   P2 wait: -  win: [] 
+        MOVED | Goblin
+        REACTION | Ilmar | Escudo Arcano | {"slot":{"level":1}}
+   P3 wait: -  win: [] 
+        MOVED | Goblin
+        REACTION | Ilmar | Escudo Arcano | {"slot":{"level":1}}
+Ilmar:32/32 ac+5 R  Nerissa:38/38  Salvia:31/31  Ogro:59/59  Goblin:7/7 A
+  undo true 
+Ilmar:32/32 ac+5 R  Nerissa:38/38  Salvia:31/31  Ogro:59/59  Goblin:7/7 A

@@ -1,18 +1,31 @@
 === missile
   Mago casts magic-missile on P1,P3 true  
    M wait: Esperando a reação de Ilmar e Nerissa  win: ["COUNTERSPELL Ilmar FORYOU OPEN actionNamePt=Mísseis Mágicos,spellLevel=1,slotEffects=[object Object] {\"casterLabel\":\"Mago\",\"slotOptions\":[{\"level\":3,\"free\":2,\"total\":2}]}","COUNTERSPELL Nerissa FORYOU OPEN actionNamePt=Mísseis Mágicos,spellLevel=1,slotEffects=[object Object] {\"casterLabel\":\"Mago\",\"slotOptions\":[{\"level\":3,\"pact\":true,\"free\":2,\"total\":2}]}"] 
-   P1 wait: Esperando a reação de Nerissa O turno continua quando responder. win: ["COUNTERSPELL Ilmar FORYOU OPEN {\"casterLabel\":\"Mago\",\"slotOptions\":[{\"level\":3,\"free\":2,\"total\":2}]}"] 
-   P2 wait: Esperando a reação de Ilmar O turno continua quando responder. win: ["COUNTERSPELL Nerissa FORYOU OPEN {\"casterLabel\":\"Mago\",\"slotOptions\":[{\"level\":3,\"pact\":true,\"free\":2,\"total\":2}]}"] 
-   P3 wait: Esperando a reação de Ilmar e Nerissa O turno continua quando responder. win: [] 
-   answer P1 true false invalid_argument: slot is not one of the free slots the window offers
-   M wait: Esperando a reação de Ilmar e Nerissa  win: ["COUNTERSPELL Ilmar FORYOU OPEN actionNamePt=Mísseis Mágicos,spellLevel=1,slotEffects=[object Object] {\"casterLabel\":\"Mago\",\"slotOptions\":[{\"level\":3,\"free\":2,\"total\":2}]}","COUNTERSPELL Nerissa FORYOU OPEN actionNamePt=Mísseis Mágicos,spellLevel=1,slotEffects=[object Object] {\"casterLabel\":\"Mago\",\"slotOptions\":[{\"level\":3,\"pact\":true,\"free\":2,\"total\":2}]}"] 
+   answer P1 false true 
+   answer P2 false true 
+   M wait: Esperando a reação de Ilmar  win: ["SHIELD Ilmar FORYOU OPEN actionNamePt=Mísseis Mágicos,armorClassWithShield=5 {\"pendingDamageId\":\"fa357f42-f955-42ef-a3ef-bf27171aa305\",\"attackerLabel\":\"Mago\",\"magicMissile\":true,\"slots\":[{\"level\":1,\"free\":4,\"total\":4},{\"level\":2,\"free\":3,\"total\":3},{\"level\":3,\"free\":2,\"total\":2}],\"spellNamePt\":\"E"] 
+   P1 wait: -  win: ["SHIELD Ilmar FORYOU OPEN {\"pendingDamageId\":\"fa357f42-f955-42ef-a3ef-bf27171aa305\",\"attackerLabel\":\"Mago\",\"magicMissile\":true,\"slots\":[{\"level\":1,\"free\":4,\"total\":4},{\"level\":2,\"free\":3,\"total\":3},{\"level\":3,\"free\":2,\"total\":2}],\"spellNamePt\":\"E"] 
+   P2 wait: Esperando a reação de Ilmar O turno continua quando responder. win: [] 
+   P3 wait: Esperando a reação de Ilmar O turno continua quando responder. win: [] 
+   answer P1 true true 
+   M wait: -  win: [] 
+        REACTION | Ilmar | Escudo Arcano | {"slot":{"level":1}}
+        SPELL_CAST | Mago | Mísseis Mágicos | {"slot":{"level":1},"targets":[{"targetId":"0d271b5b-de54-4572-a71b-2686731a3725","targetLabel":"Ilmar","darts":2,"outcome":"ATTACK_OUTCOME_MISS","cover":"COVER_DEGREE_NONE"},{"targetId":"8c7da351-e816-415e-9e57-3be7c7337efe","targetLabel":"Salvia","darts":1,"
         COMBAT_BEGUN
-        MONSTERS_ADDED
-   P1 wait: Esperando a reação de Nerissa O turno continua quando responder. win: ["COUNTERSPELL Ilmar FORYOU OPEN {\"casterLabel\":\"Mago\",\"slotOptions\":[{\"level\":3,\"free\":2,\"total\":2}]}"] 
+   P1 wait: -  win: [] 
+        REACTION | Ilmar | Escudo Arcano | {"slot":{"level":1}}
+        SPELL_CAST | Mago | Mísseis Mágicos | {"slot":{"level":1},"targets":[{"targetId":"0d271b5b-de54-4572-a71b-2686731a3725","targetLabel":"Ilmar","darts":2,"outcome":"ATTACK_OUTCOME_MISS","cover":"COVER_DEGREE_NONE"},{"targetId":"8c7da351-e816-415e-9e57-3be7c7337efe","targetLabel":"Salvia","darts":1,"
         COMBAT_BEGUN
-   P2 wait: Esperando a reação de Ilmar O turno continua quando responder. win: ["COUNTERSPELL Nerissa FORYOU OPEN {\"casterLabel\":\"Mago\",\"slotOptions\":[{\"level\":3,\"pact\":true,\"free\":2,\"total\":2}]}"] 
+   P2 wait: -  win: [] 
+        REACTION | Ilmar | Escudo Arcano | {"slot":{"level":1}}
+        SPELL_CAST | Mago | Mísseis Mágicos | {"slot":{"level":1},"targets":[{"targetId":"0d271b5b-de54-4572-a71b-2686731a3725","targetLabel":"Ilmar","darts":2,"outcome":"ATTACK_OUTCOME_MISS","cover":"COVER_DEGREE_NONE"},{"targetId":"8c7da351-e816-415e-9e57-3be7c7337efe","targetLabel":"Salvia","darts":1,"
         COMBAT_BEGUN
-   P3 wait: Esperando a reação de Ilmar e Nerissa O turno continua quando responder. win: [] 
+   P3 wait: -  win: [] 
+        REACTION | Ilmar | Escudo Arcano | {"slot":{"level":1}}
+        SPELL_CAST | Mago | Mísseis Mágicos | {"slot":{"level":1},"targets":[{"targetId":"0d271b5b-de54-4572-a71b-2686731a3725","targetLabel":"Ilmar","darts":2,"outcome":"ATTACK_OUTCOME_MISS","cover":"COVER_DEGREE_NONE"},{"targetId":"8c7da351-e816-415e-9e57-3be7c7337efe","targetLabel":"Salvia","darts":1,"
         COMBAT_BEGUN
-  pending 0 []
-Ilmar:32/32  Nerissa:38/38  Salvia:31/31  Mago:40/40
+  pending 1 [{"id":"afa13d40-270f-4c18-9d99-ce54c3eccaee","attackerId":"87631f2a-b717-4552-b664-231948ace773","targetId":"8c7da351-e816-415e-9e57-3be7c7337efe","attackKey":"spell:magic-missile","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","diceCount":1,"diceSides":4,"bo
+  roll damage true 
+  apply true 
+Ilmar:32/32 ac+5 R  Nerissa:38/38  Salvia:29/31  Mago:40/40 A
+  undo true 

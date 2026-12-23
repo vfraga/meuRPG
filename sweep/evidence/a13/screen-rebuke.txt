@@ -1,0 +1,12 @@
+  Ogro attacks P2 d20=12 (Clava grande) true 
+  pending 1 [{"id":"566db4fa-f91a-44e9-9986-ee29535784fc","attackerId":"314c0ae5-0789-4d2e-be62-aae6bc3a8c63","targetId":"8d49d9c5-573d-4726-a1dc-633ff8944861","attackKey":"basic:0","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","diceCount":2,"diceSides":8,"bonus":4,"dama
+  roll damage true 
+  apply true 
+P2: local_fire_department ¦ Você sofreu dano ¦ Ogro · Clava grande · Rodada 1 ¦ Usar Repreensão Infernal contra o Ogro? A criatura faz um teste de resistência de Destreza (CD 15) e sofre 3d10 de fogo, ou metade se passar. Gasta a sua reação, que só volta no começo do seu próximo turno. ¦ Como pagar ¦ Legado Infernal ¦ 2º nível, sem gastar espaço · 1 uso por descanso longo ¦ check_circle ¦ Espaço de pacto ¦ 3º nível · 2 livres ¦ radio_button_unchecked ¦ Reação ¦ Alcance 18 m ¦ Usar Repreensão Infernal ¦ Deixar passar ¦ info ¦ Se você não responder, passa sozinho em 29 s.
+btn Usar Repreensão Infernal
+P2 after: Pular para o conteúdo ¦ MeuRPG ¦ description ¦ Anotações ¦ menu ¦ chevron_left ¦ Sessão 1 ¦ Ao vivo ¦ casino ¦ Dados ¦ Combate · Rodada 1 ¦ O ¦ Vez do Ogro ¦ Sua reação: Usada até o começo do seu próximo turno. ¦ I ¦ Ilmar ¦ Jogador ¦ N ¦ Você ¦ Nerissa ¦ Jogador ¦ O ¦ Vez ¦ Ogro ¦ Ileso ¦ swords ¦ Ações ¦ Reação · Usada ¦ Volta no começo da sua próxima vez. ¦ location_off ¦ Combate sem mapa ¦ Sem mapa, o app não sabe onde ninguém está. O mestre diz quem está ao alcance e a que distância; você diz quanto andou. ¦ Registro do combate ¦ expand_less ¦ Ogro ataca a Nerissa com a Clava grande: acertou, 7 de dano ¦ Nerissa ¦ Bruxo 5, Tiefling ¦ Pontos de vida: 31 de 38 ¦ 31 ¦ de 38 ¦ Pontos de vid
+M rail:  ¦ 1 ¦ (1 janela) ¦ trava a mesa ¦ Repreensão Infernal de Nerissa ¦ Ogro sofre 3d10 de fogo, ou metade se passar no teste de Destreza contra CD 15. ¦ Destreza do Ogro: −1 · o teste é seu ¦ info ¦ O teste do agressor é do mestre. O jogador lê só “falhou” ou “passou”. ¦ casino ¦ Rolar o teste do Ogro ¦ Digitar o resultado ¦ Agarrões ¦ Agarrar ou empurrar por um NPC ¦ more_horiz ¦ Mais do combate ¦ history ¦ Registro ¦ expand_more ¦ hourglass_empty ¦ Efeitos ¦ expand_more ¦ Rolagens da mesa ¦ Ninguém rolou dados nesta sessão ainda. As rolagens da mesa aparecem aqui. ¦ © 2026 MeuRPG ¦ Termos de uso ¦ Privacidade ¦ Créditos
+M buttons [ 'casino\nRolar ataque', 'casino\nRolar o teste do Ogro' ]
+   answer M true true 
+undo buttons: []
+undo in log: []  ¦ expand_less ¦ 

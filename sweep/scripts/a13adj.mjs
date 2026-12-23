@@ -1,0 +1,4 @@
+import { L, G, start, atk, answer } from './a13.mjs'; import * as U from './ui.mjs';
+const t = await start('ajustou', { P1: L.CAST.mago(), P2: L.CAST.bruxo() }, { monsters: [G()] }); await L.turnTo(t, 'Goblin'); const b = await L.chromium.launch(); const p = await U.open('P1', `/campaigns/${t.cid}/session`, { browser: b, phone: true });
+console.log('before:', /O mestre ajustou[^¦]*/.exec(await U.text(p.p, 5000))?.[0]); await atk(t, 'M', 'Goblin', 'P1', 10); await U.sleep(1200); await p.p.getByRole('button', { name: 'Conjurar Escudo Arcano' }).click(); await U.sleep(1800); console.log('after:', /O mestre ajustou[^¦]*/.exec(await U.text(p.p, 5000))?.[0]);
+await p.p.getByRole('button', { name: 'Fechar' }).last().click().catch(() => {}); await p.p.getByText('O mestre ajustou').scrollIntoViewIfNeeded().catch(() => {}); await U.shot(p.p, 'a13-mestre-ajustou'); await b.close();

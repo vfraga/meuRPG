@@ -50,8 +50,65 @@
   "got": "The combat log gives no event to undo: slots, reactions and hit points stay spent, and the action before it cannot be undone either.",
   "should": "The master's undo takes back the last action.",
   "source": "rules.md RN-02 detail: \"The master's \\\"Desfazer última ação\\\" undoes the last action\"; rules.md also says \"Undoing an attack, a spell attack or a Counterspell gives the use back\". docs/architecture/play/reactions.md states the opposite for a held action.",
-  "evidence": "sweep/evidence/a13/fireball.txt, sweep/evidence/a13/chainUndo.txt, sweep/evidence/a13/cutting.txt",
+  "evidence": "sweep/evidence/a13/fireball.txt, sweep/evidence/a13/chainUndo.txt, sweep/evidence/a13/cutting.txt, sweep/evidence/a13-repreensao-mestre-desfazer.jpg",
   "by_hand": "The master corrects hit points and slots on each sheet; the spent reaction comes back only at the creature's next turn.",
-  "sure": "yes for the API; the button itself was not looked at yet"
+  "sure": "yes: the master's page shows no undo button after a counterspell and after a resolved Repreensão Infernal (looked at twice)"
+ },
+ {
+  "id": "s5-A13-4",
+  "area": "A13",
+  "situation": 1,
+  "title": "A player who uses a screen reader hears \"O mestre ajustou: 32 de 32 pontos de vida\" after their own Escudo Arcano or Contramágica, though the master adjusted nothing.",
+  "kind": "confusing",
+  "often": "rare",
+  "steps": [
+   "The goblin hits Ilmar; Ilmar's player taps \"Conjurar Escudo Arcano\" on the phone.",
+   "Read the status line of the hit-point card (it is for screen readers only).",
+   "Same after \"Usar Contramágica\"."
+  ],
+  "got": "The status line reads \"O mestre ajustou: 32 de 32 pontos de vida, 0 temporários.\"",
+  "should": "Nothing about the master: a slot was spent by the player.",
+  "source": "how a table plays: the master did nothing; the words name an act that did not happen. No decision was found on it.",
+  "evidence": "sweep/evidence/a13/screen-counter.txt",
+  "by_hand": "none",
+  "sure": "yes"
+ },
+ {
+  "id": "s5-A13-5",
+  "area": "A13",
+  "situation": 12,
+  "title": "While one player decides on an opportunity attack, the other players read only \"Vez do Goblin\" and nothing says whom the table waits for.",
+  "kind": "confusing",
+  "often": "each fight",
+  "steps": [
+   "On the map the goblin leaves Ilmar's reach.",
+   "Ilmar's phone asks for the attack; the master reads \"Esperando a reação do jogador de Ilmar\".",
+   "Read Nerissa's page."
+  ],
+  "got": "Nerissa's page has no waiting line. For Escudo Arcano, Contramágica and every other reaction it says \"Esperando a reação de Ilmar. O turno continua quando responder.\"",
+  "should": "The same line as for the other reactions.",
+  "source": "stories.md: the opportunity attack is in the list of reactions for which \"the turn waits and the player answers in a dialog\"; no text says what the others read for this one, so this rests on the app's own line for the others.",
+  "evidence": "sweep/evidence/a13/screen-opp.txt, sweep/evidence/a13/opportunity.txt",
+  "by_hand": "The master says it aloud.",
+  "sure": "yes"
+ },
+ {
+  "id": "s5-A13-6",
+  "area": "A13",
+  "situation": 27,
+  "title": "The table's own content cannot describe a reaction that adds a number to a friend's save or check after the d20.",
+  "kind": "missing",
+  "often": "rare",
+  "steps": [
+   "Write a class of the table's own with a reaction feature.",
+   "Its triggers are two: an enemy starts its turn near, an enemy comes near.",
+   "Use a reaction that names an ally: the log says it was used and nothing else changes."
+  ],
+  "got": "The use is counted and the reaction is spent; the friend's roll is not asked again nor changed.",
+  "should": "The friend's roll gets the number while it is held, as with the bard's die.",
+  "source": "how a table plays: the class two of the five players have does this at a higher level (7) than the party's. The app does everything the content can declare.",
+  "evidence": "sweep/evidence/a13/artificer.txt",
+  "by_hand": "For a save against a player's damage the master changes the damage before applying it (2 taps); for a condition the master takes it off the card.",
+  "sure": "yes"
  }
 ]

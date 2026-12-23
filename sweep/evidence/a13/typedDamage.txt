@@ -1,0 +1,8 @@
+=== typedDamage
+  Goblin attacks P1 d20=14 (Cimitarra) true 
+  damage before the answer false failed_precondition: a reaction waits for its answer
+   answer P1 false true 
+   M wait: -  win: [] 
+   P1 wait: -  win: [] 
+   P2 wait: -  win: [] 
+   P3 wait: -  win: [] 

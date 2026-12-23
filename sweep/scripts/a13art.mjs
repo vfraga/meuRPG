@@ -1,0 +1,8 @@
+import { L, G, look, move, vit, out, std, mine, answer, undo } from './a13.mjs'; import { artificer } from './artificer.mjs';
+const { key, enc } = L; const t = await L.table('A13 engenhoqueiro', { P2: L.CAST.bruxo() }); const empty = {};
+{ const i = await t.M.do('Campaign/CreateInvite', { campaignId: t.cid, maxUses: 3, expiresIn: '86400s' }); t.P1 = new L.User('P1'); await t.P1.do('Campaign/AcceptInvite', { token: i.token }); }
+try { const a = await artificer(t, 'P1'); out('sheet ok');
+await L.map(t); const f0 = await L.fight(t, { monsters: [G()], mode: 'ENCOUNTER_MODE_GRID' }); t.eid = f0.id; await move(t, 'M', 'P1', 10, 10, { forced: true }); await move(t, 'M', 'P2', 12, 12, { forced: true }); await move(t, 'M', 'Goblin', 16, 10, { forced: true });
+await L.turnTo(t, 'Goblin'); await move(t, 'M', 'Goblin', 12, 10); await look(t); await answer(t, 'P1', true); await look(t, undefined, 3); out(await vit(t)); await undo(t); await look(t, ['M', 'P1']); await answer(t, 'P1', false); await look(t);
+const o = await t.P1.do('Combat/GetTurnOptions', { campaignId: t.cid, encounterId: (await enc(t)).id, combatantId: mine(await enc(t), t, 'P1').id }); out(JSON.stringify(o.options?.featureActions ?? Object.keys(o.options ?? o)).slice(0, 1800));
+const u = await t.P1.raw('Feature/UseFeature', { campaignId: t.cid, encounterId: (await enc(t)).id, combatantId: mine(await enc(t), t, 'P1').id, actionKey: a.spark, targetIds: [mine(await enc(t), t, 'P2').id], idempotencyKey: key() }); out('use ally', u.ok, u.err ?? ''); await look(t, undefined, 2); out(await vit(t)); } catch (e) { out(e.message); }
