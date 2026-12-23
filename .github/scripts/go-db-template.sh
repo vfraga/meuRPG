@@ -102,24 +102,42 @@ take() {
     today "the copy does not restore"
   fi
   timeout 30 docker exec "$container" rm -rf /cockroach-io/main-copy /tmp/main-copy || true
-  echo "$((SECONDS - started))" >"$taken"
+  echo "$((SECONDS - started)) $(date +%s)" >"$taken"
   echo "::notice::go-db template: from main's copy in $((SECONDS - started)) s ($reason)"
 }
 
-# The template built by the tests took from goose's first row to the end of its backup, both by the server's clock.
+# One value of the server, or a failure: an answer that did not come is not "none".
+value() { sql --format=tsv -e "$1" | tail -n 1; }
+
+# The road the tests used. A template that has goose's first row after `take` ended was built by the tests (they drop a
+# stalled one); one they built took from that row to the end of its backup, both by the server's clock.
 report() {
-  local seconds
+  local databases seconds at first
   template=meurpg_tpl_$(fingerprint)
-  if [ -f "$taken" ]; then
-    echo "::notice::go-db template: took $(cat "$taken") s, from main's copy"
+  if ! databases=$(sql --format=tsv -e "SHOW DATABASES"); then
+    echo "go-db template: could not be read"
     return
   fi
-  seconds=$(sql --format=tsv -e "SELECT round(extract(epoch FROM (b.done::TIMESTAMP - g.first::TIMESTAMP)))::INT FROM (SELECT min(tstamp) AS first FROM $template.public.goose_db_version) AS g, (SELECT max(end_time) AS done FROM [SHOW BACKUP LATEST IN 'nodelocal://1/$template']) AS b" 2>/dev/null | tail -n 1) || seconds=
-  if [[ "$seconds" =~ ^[0-9]+$ ]]; then
-    echo "::notice::go-db template: took $seconds s, built by the tests"
-  else
+  if ! grep -qx "$template" <<<"$(cut -f1 <<<"$databases")"; then
     echo "go-db template: none (no test of this group asked for one)"
+    return
   fi
+  if [ -f "$taken" ]; then
+    read -r seconds at <"$taken"
+    if ! first=$(value "SELECT extract(epoch FROM min(tstamp))::INT FROM $template.public.goose_db_version") || ! [[ "$first" =~ ^[0-9]+$ ]]; then
+      echo "go-db template: could not be read"
+      return
+    fi
+    if [ "$first" -le "$at" ]; then
+      echo "::notice::go-db template: took $seconds s, from main's copy"
+      return
+    fi
+  fi
+  if ! seconds=$(value "SELECT round(extract(epoch FROM (b.done::TIMESTAMP - g.first::TIMESTAMP)))::INT FROM (SELECT min(tstamp) AS first FROM $template.public.goose_db_version) AS g, (SELECT max(end_time) AS done FROM [SHOW BACKUP LATEST IN 'nodelocal://1/$template']) AS b") || ! [[ "$seconds" =~ ^[0-9]+$ ]]; then
+    echo "go-db template: could not be read"
+    return
+  fi
+  echo "::notice::go-db template: took $seconds s, built by the tests"
 }
 
 case "${1:-}" in

@@ -74,6 +74,7 @@ test('a copy that fits is tried under another name, restored as the template, lo
   ].map((step) => run.calls.findIndex((call) => call.includes(step)));
   assert.ok(steps.every((at, i) => at > (steps[i - 1] ?? -1)), run.calls.join('\n'));
   assert.ok(!run.calls.some((call) => call.includes('DROP DATABASE IF EXISTS')));
+  assert.match(fs.readFileSync(path.join(made.root, 'go-db-template-seconds'), 'utf8'), /^\d+ \d+\n$/);
 });
 
 const unused = [
@@ -132,6 +133,23 @@ for (const [name, fail, alive] of held) {
     assert.doesNotMatch(run.out, /the tests build it/);
   });
 }
+
+function report({ root }, more, took) {
+  if (took) fs.writeFileSync(path.join(root, 'go-db-template-seconds'), `${took}\n`);
+  return spawnSync('bash', [script, 'report', 'db'], { env: environment(root, more), encoding: 'utf8' }).stdout;
+}
+
+test('report names the road the tests used, and says when it cannot read', (t) => {
+  const made = fixture(t);
+  const database = template(made.root);
+  assert.match(report(made, { FAIL: 'SHOW DATABASES' }), /could not be read/);
+  assert.match(report(made, {}), /none \(no test/);
+  assert.match(report(made, { DATABASE: database }), /took 140 s, built by the tests/);
+  assert.match(report(made, { DATABASE: database, FAIL: 'SHOW BACKUP' }), /could not be read/);
+  assert.match(report(made, { DATABASE: database, FIRST: '1000' }, '7 2000'), /took 7 s, from main's copy/);
+  assert.match(report(made, { DATABASE: database, FIRST: '3000' }, '7 2000'), /built by the tests/);
+  assert.match(report(made, { DATABASE: database, FAIL: 'min\\(tstamp\\)\\)::INT' }, '7 2000'), /could not be read/);
+});
 
 test('every command on the server has a time limit', () => {
   const lines = read('.github/scripts/go-db-template.sh').split('\n').filter((line) => /docker (exec|cp)/.test(line) && !line.trim().startsWith('#'));
