@@ -187,6 +187,9 @@ type EffectModifier struct {
 	// the bearer when the aura is put on (Value is then 0); ValueMin is the least it is (Aura of Protection).
 	ValueAbility string `json:"value_ability,omitempty"`
 	ValueMin     int    `json:"value_min,omitempty"`
+	// SaveAbilities limits a roll_bonus of saving throws to those abilities (Slow: -2 on Dexterity saves only). Only the
+	// SRD file writes it: a table spell has no field for it.
+	SaveAbilities []string `json:"save_abilities,omitempty"`
 	// Skill is the skill key of ModifierCheckBonus ("skill:stealth").
 	Skill string `json:"skill,omitempty"`
 	// Abilities are the ability keys of ModifierSaveAdvantage and ModifierCheckAdvantage.
@@ -307,6 +310,9 @@ type EffectDef struct {
 	// spell asks), "hit" (Acid Arrow: the ones the spell attack hit) or "pool" (Sleep: the ones the
 	// pool of hit points reached; the condition is the one effects/spells.json gives the spell).
 	Applies string `json:"applies,omitempty"`
+	// ConditionChoice are the conditions the caster picks one of when casting (Blindness/Deafness): the effect
+	// gives that one and is read as that condition is (Content.PickedEffect). With it, Conditions is empty.
+	ConditionChoice []string `json:"condition_choice,omitempty"`
 	// PerTarget gives each creature the spell holds (of a pool or of a charm) an effect of its own, so that the
 	// master ends one alone.
 	PerTarget bool `json:"per_target,omitempty"`
@@ -493,8 +499,8 @@ func (c *content) loadPoolEffect(def *EffectDef) error {
 
 // checkOnlySpells refuses on an entry that is not a spell's what only a spell's effect may say.
 func checkOnlySpells(_ *content, d *EffectDef, _ *combatEffects, bad effectFail) error {
-	if d.Kind != "spell" && (d.Applies == EffectAppliesPool || d.PerTarget || d.EndsOnDamage != "" || d.FightAdvantage || d.MaxIntelligence != 0) {
-		return bad("applies pool, per_target, ends_on_damage, fight_advantage and max_intelligence are for a spell's effect")
+	if d.Kind != "spell" && (d.Applies == EffectAppliesPool || d.PerTarget || d.EndsOnDamage != "" || d.FightAdvantage || d.MaxIntelligence != 0 || len(d.ConditionChoice) > 0) {
+		return bad("applies pool, per_target, ends_on_damage, fight_advantage, max_intelligence and condition_choice are for a spell's effect")
 	}
 	return nil
 }
@@ -540,11 +546,11 @@ func (c *content) checkEffectDefs(_ *combatEffectsFile, out *combatEffects) erro
 }
 
 // checkRiderDuration refuses a duration on a spell's entry, but for the rider of an instantaneous
-// spell, whose clock is its target's next turn (riderDurations), or for a spell of 1 round that lasts to
-// the end of a turn instead (Guiding Bolt).
+// spell, whose clock is its target's next turn (riderDurations), or for a spell of 1 round that names the turn it
+// lasts to instead (Guiding Bolt: the end of the caster's; Chill Touch: its start).
 func checkRiderDuration(sp *srd51.Spell, d *EffectDuration) error {
 	own := parseDuration(sp.Duration, sp.Concentration)
-	if own.Kind == DurationTimed && own.Amount == 1 && own.Unit == DurationRound && d.Kind == EffectDurationUntilEndOfTurnOf {
+	if own.Kind == DurationTimed && own.Amount == 1 && own.Unit == DurationRound && slices.Contains(riderDurations, d.Kind) {
 		return nil
 	}
 	if own.Kind != DurationInstantaneous {
@@ -664,12 +670,46 @@ func checkEffectDuration(dur *EffectDuration, bad effectFail) error {
 }
 
 func checkEffectConditions(_ *content, d *EffectDef, all *combatEffects, bad effectFail) error {
+	if err := checkConditionChoice(d, all, bad); err != nil {
+		return err
+	}
 	for _, k := range d.Conditions {
 		if _, ok := all.conditions[k]; !ok {
 			return bad("%q is not an SRD condition", k)
 		}
 	}
 	return nil
+}
+
+// checkConditionChoice refuses a choice that is not two or more different SRD conditions, beside conditions of its own or
+// on a spell that does not ask a saving throw.
+func checkConditionChoice(d *EffectDef, all *combatEffects, bad effectFail) error {
+	if len(d.ConditionChoice) == 0 {
+		return nil
+	}
+	if len(d.ConditionChoice) < 2 || len(d.Conditions) > 0 || d.Applies != "failed_save" {
+		return bad("condition_choice is two or more conditions, without conditions, with applies failed_save")
+	}
+	for i, k := range d.ConditionChoice {
+		if _, ok := all.conditions[k]; !ok || slices.Contains(d.ConditionChoice[:i], k) {
+			return bad("condition_choice %q is not an SRD condition, or is listed twice", k)
+		}
+	}
+	return nil
+}
+
+// PickedEffect is the effect of a spell cast with the picked condition: a copy of def that gives it alone and is
+// read by whoever reads that condition. A def without a choice is returned as it is.
+func (c *Content) PickedEffect(def *EffectDef, condition string) *EffectDef {
+	if len(def.ConditionChoice) == 0 || !slices.Contains(def.ConditionChoice, condition) {
+		return def
+	}
+	cast := *def
+	cast.Conditions = []string{condition}
+	if info, ok := c.ConditionInfo(condition); ok {
+		cast.Visibility = info.Visibility
+	}
+	return &cast
 }
 
 func checkEffectModifiers(c *content, d *EffectDef, _ *combatEffects, bad effectFail) error {
@@ -836,6 +876,9 @@ func checkModifier(m EffectModifier) error {
 	if (m.ValueAbility != "" || m.ValueMin != 0) && m.Kind != ModifierRollBonus {
 		return modifierField("value_ability", "only roll_bonus takes its value from an ability")
 	}
+	if len(m.SaveAbilities) > 0 && m.Kind != ModifierRollBonus {
+		return modifierField("save_abilities", "only roll_bonus takes save_abilities")
+	}
 	if check, ok := modifierChecks[m.Kind]; ok {
 		return check(m)
 	}
@@ -882,6 +925,14 @@ func checkRollBonus(m EffectModifier) error {
 	}
 	if len(m.AppliesTo) == 0 {
 		return modifierField("applies_to", "roll_bonus needs applies_to")
+	}
+	if len(m.SaveAbilities) > 0 {
+		if !slices.Equal(m.AppliesTo, []string{RollAppliesSave}) {
+			return modifierField("save_abilities", "save_abilities go with applies_to save alone")
+		}
+		if err := checkModifierAbilities(m.SaveAbilities); err != nil {
+			return err
+		}
 	}
 	return checkAppliesTo(m.AppliesTo)
 }
@@ -986,7 +1037,7 @@ func checkACBonus(m EffectModifier) error {
 	if m.Value > maxACBonus {
 		return modifierField("value", "ac_bonus is at most %d", maxACBonus)
 	}
-	if m.Value < 1 {
+	if m.Value == 0 || m.Value < -maxACBonus {
 		return modifierField("value", "ac_bonus needs a value")
 	}
 	return nil

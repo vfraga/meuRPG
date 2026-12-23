@@ -149,6 +149,8 @@ func TestTableSpellEffectRefusals(t *testing.T) {
 		{"no move", mods(EffectModifier{Kind: ModifierNoMove}), ".effect.modifiers[0].kind"},
 		{"no action", mods(EffectModifier{Kind: ModifierNoAction}), ".effect.modifiers[0].kind"},
 		{"no reaction", mods(EffectModifier{Kind: ModifierNoReaction}), ".effect.modifiers[0].kind"},
+		{"no healing", mods(EffectModifier{Kind: ModifierNoHealing}), ".effect.modifiers[0].kind"},
+		{"attacked with advantage", mods(EffectModifier{Kind: ModifierAttackedAdvantage}), ".effect.modifiers[0].kind"},
 		{"a choice of ability", mods(EffectModifier{Kind: ModifierCheckAdvantage, Choose: true}), ".effect.modifiers[0].choose"},
 		{"a once disadvantage", mods(EffectModifier{Kind: ModifierAttackDisadvantage, Once: true}), ".effect.modifiers[0].once"},
 		{"a disadvantage that spares the source", mods(EffectModifier{Kind: ModifierAttackDisadvantage, ExceptSource: true}), ".effect.modifiers[0].except_source"},

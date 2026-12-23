@@ -433,7 +433,7 @@ func (s *Service) readEffectSaveFacts(ctx context.Context, c *combatTx, x *effec
 	}
 	f.sources, f.mode = sources, combat.Resolve(sources)
 	f.save, err = s.saveOf(ctx, c.tx, c.session.CampaignID, x.reactor, x.ability)
-	f.save = withRollBonus(f.save, f.states, x.reactor.ID, rules.RollAppliesSave)
+	f.save = withRollBonus(f.save, f.states, x.reactor.ID, x.ability)
 	return f, err
 }
 

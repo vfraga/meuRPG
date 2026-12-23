@@ -77,7 +77,7 @@ const CALL_WORDS: Readonly<Record<string, string>> = {
 };
 
 const NOTE_WORDS: Readonly<Record<string, string>> = {
-  restrains: 'contido',
+  restrains: 'impedido',
   difficult_terrain: 'terreno difícil',
   speed_halved: 'velocidade pela metade',
 };

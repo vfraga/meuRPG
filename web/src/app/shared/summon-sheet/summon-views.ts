@@ -333,6 +333,7 @@ export function diceFlagsOf(
 
 /** What the sheet answers when it cast: for the panel's live notice. */
 export interface SummonSheetResult {
+  readonly spellKey: string;
   readonly spellName: string;
   readonly ritual: boolean;
   readonly castingTime: string;

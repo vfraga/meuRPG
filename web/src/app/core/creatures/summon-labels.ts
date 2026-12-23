@@ -60,7 +60,12 @@ export function castNotice(
   ritual: boolean,
   time: string,
   dismissed: number,
+  spellKey = '',
 ): string {
+  const needs =
+    spellKey === 'spell:animate-dead'
+      ? ' Precisa de um cadáver ou de uma pilha de ossos de um humanoide Médio ou Pequeno. Os mortos-vivos obedecem por 24 horas; conjurar a magia de novo antes disso mantém o controle de até quatro deles.'
+      : '';
   const cost = ritual
     ? `${spellNamePt}, ritual de ${time}. Nenhum espaço de magia foi gasto.`
     : `${spellNamePt}: o espaço de magia foi gasto.`;
@@ -68,5 +73,5 @@ export function castNotice(
     dismissed > 0
       ? ` ${dismissed === 1 ? 'Uma criatura foi dispensada' : creaturesText(dismissed) + ' foram dispensadas'} no lugar.`
       : '';
-  return tight(`${arrived} ${cost}${left}`);
+  return tight(`${arrived} ${cost}${left}${needs}`);
 }

@@ -151,6 +151,7 @@ describe('castRequestOf', () => {
 
 describe('summonedNotice and endsConfirmText', () => {
   const base = {
+    spellKey: 'spell:find-familiar',
     spellName: 'Convocar Familiar',
     ritual: false,
     castingTime: '1 hora',

@@ -253,7 +253,7 @@ func zoneSaveText(z *zone, names func(string) string) string {
 		return "Teste de resistência de " + ability + ". Se falhar, você passa a ação deste turno enjoado e cambaleando."
 	}
 	if z.def.kind == zoneRestrain {
-		return "Teste de resistência de " + ability + ". Se falhar, você fica contido até se soltar."
+		return "Teste de resistência de " + ability + ". Se falhar, você fica impedido até se soltar."
 	}
 	return "Teste de resistência de " + ability + ". Se falhar, você sofre dano de " + names(z.row.DamageType) + ". Se passar, metade do dano."
 }

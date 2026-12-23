@@ -272,11 +272,12 @@ func TurnTempHP(modifiers []rules.EffectModifier) int {
 // ---- table spells' lasting effects ----
 
 // RollBonus is what the modifiers add, flat, to a roll of the kind appliesTo
-// (rules.RollAppliesAttack, ...Save or ...Check): the sum of the roll_bonus ones.
-func RollBonus(modifiers []rules.EffectModifier, appliesTo string) int {
+// (rules.RollAppliesAttack, ...Save or ...Check): the sum of the roll_bonus ones. ability is the ability of a saving
+// throw, which a bonus with save_abilities is for; "" for a roll of no ability.
+func RollBonus(modifiers []rules.EffectModifier, appliesTo, ability string) int {
 	n := 0
 	for _, m := range modifiers {
-		if m.Kind == rules.ModifierRollBonus && slices.Contains(m.AppliesTo, appliesTo) {
+		if m.Kind == rules.ModifierRollBonus && slices.Contains(m.AppliesTo, appliesTo) && (len(m.SaveAbilities) == 0 || slices.Contains(m.SaveAbilities, ability)) {
 			n += m.Value
 		}
 	}

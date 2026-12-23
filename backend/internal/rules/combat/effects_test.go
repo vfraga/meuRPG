@@ -324,11 +324,11 @@ func TestRollBonusSumsTheFlatBonusesOfTheRoll(t *testing.T) {
 	}{
 		{rules.RollAppliesAttack, 1}, {rules.RollAppliesSave, 2}, {rules.RollAppliesCheck, 0}, {"", 0},
 	} {
-		if got := RollBonus(mods, tt.appliesTo); got != tt.want {
+		if got := RollBonus(mods, tt.appliesTo, ""); got != tt.want {
 			t.Errorf("RollBonus(%q) = %d, want %d", tt.appliesTo, got, tt.want)
 		}
 	}
-	if RollBonus(nil, rules.RollAppliesAttack) != 0 {
+	if RollBonus(nil, rules.RollAppliesAttack, "") != 0 {
 		t.Error("no modifiers, no bonus")
 	}
 }

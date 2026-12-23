@@ -100,7 +100,8 @@ func outsideEffectsOf(rows []playdb.CharacterEffect, skillKey string, check bool
 	var shown []string // conditions a visible effect gives
 	for _, r := range rows {
 		mods := modifiersOf(r.Modifiers)
-		n := combat.RollBonus(mods, applies)
+		ability, _ := checkKey(skillKey)
+		n := combat.RollBonus(mods, applies, ability)
 		if check {
 			n += combat.CheckBonus(mods, skillKey)
 		}
@@ -212,14 +213,14 @@ func (s *Service) outsideSaveDice(ctx context.Context, tx pgx.Tx, characterID st
 
 // outsideSaveBonus is the flat bonus the effects on a character out of a combat add to its saving
 // throws (a table spell's roll_bonus), for a trap that fires on it.
-func (s *Service) outsideSaveBonus(ctx context.Context, tx pgx.Tx, characterID string) (int, error) {
+func (s *Service) outsideSaveBonus(ctx context.Context, tx pgx.Tx, characterID, ability string) (int, error) {
 	rows, err := s.queriesIn(tx).ListCharacterEffects(ctx, []string{characterID})
 	if err != nil {
 		return 0, fmt.Errorf("list the character's effects: %w", err)
 	}
 	n := 0
 	for _, r := range rows {
-		n += combat.RollBonus(modifiersOf(r.Modifiers), rules.RollAppliesSave)
+		n += combat.RollBonus(modifiersOf(r.Modifiers), rules.RollAppliesSave, ability)
 	}
 	return n, nil
 }

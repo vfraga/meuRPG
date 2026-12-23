@@ -212,7 +212,7 @@ func (s *Service) trapTargetOf(ctx context.Context, tx pgx.Tx, campaignID string
 		if err != nil {
 			return err
 		}
-		save = withRollBonus(save, states, c.ID, rules.RollAppliesSave)
+		save = withRollBonus(save, states, c.ID, ability)
 		out.Save, out.SaveKnown = save.Bonus, save.Known
 	}
 	return nil

@@ -87,6 +87,22 @@
   color: var(--mr-ink-muted);
 }
 
+.note {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--mr-font-13);
+  line-height: 18px;
+  color: var(--mr-ink-muted);
+
+  .mat-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    font-size: var(--mr-font-18);
+  }
+}
+
 .see {
   --mat-button-outlined-container-height: 48px;
   width: 100%;

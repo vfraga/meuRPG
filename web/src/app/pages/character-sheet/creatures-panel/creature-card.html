@@ -26,6 +26,13 @@
     </div>
   </div>
 
+  @if (familiar()) {
+    <p class="note">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      <span>Quem conjurou pode fazer uma magia de toque pelo familiar, se ele estiver a até 30&nbsp;m; o familiar usa a reação dele para isso.</span>
+    </p>
+  }
+
   @if (mode(); as m) {
     <app-creature-edit
       [campaignId]="campaignId()"

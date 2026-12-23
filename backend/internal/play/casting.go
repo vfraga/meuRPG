@@ -434,6 +434,9 @@ func (s *Service) planOutside(ctx context.Context, c *combatTx, m authz.Membersh
 	if plan.ability, err = s.abilityChoiceOf(ctx, c, in.spell, msg.GetAbilityKey()); err != nil {
 		return castPlan{}, err
 	}
+	if _, err = s.conditionPickOf(ctx, c, in.spell, msg.GetConditionKey()); err != nil { // nothing holds it outside a fight: the master narrates the save
+		return castPlan{}, err
+	}
 	return plan, s.checkOutsideCast(ctx, c, m, plan)
 }
 

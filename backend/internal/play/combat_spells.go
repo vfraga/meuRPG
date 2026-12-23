@@ -504,7 +504,7 @@ func (s *Service) spellAttack(ctx context.Context, c *combatTx, m authz.Membersh
 		hit.BonusSides, hit.BonusFace = bonus.Sides, bonus.Face
 	}
 	d20 := step.Roll
-	modes.attack[target.ID] = rolled.truth.Shown
+	modes.attack[target.ID] = append(modes.attack[target.ID], rolled.truth.Shown)
 	made.Favor, made.FavorPrompt, made.FavorLost = modes.favor.Used, modes.favor.Prompt, modes.favor.Lost
 	if err := s.spendSpellAttackRoll(ctx, c, caster, target, modes, made); err != nil {
 		return err
@@ -613,7 +613,7 @@ func (s *Service) spellSave(ctx context.Context, c *combatTx, m authz.Membership
 		Creature: creature, Ability: sp.SaveAbility, EffectVisible: true, Against: against, TypeMode: rule.Mode, CreatureType: rule.CreatureType,
 		FightingCaster: fighting,
 	})
-	bonuses := rollBonusesOf(modes.in.states, target.ID, rules.RollAppliesSave)
+	bonuses := rollBonusesOf(modes.in.states, target.ID, rules.RollAppliesSave, sp.SaveAbility)
 	save.Bonus += rollbonus.Total(bonuses)
 	modes.save[target.ID] = append(advantage.ShownSourcesHiding(sources, modes.names, modes.v.hidesSource(modes.in.states, target)), rollbonus.Sources(bonuses, modes.names, modes.v.master, modes.v.owns(target))...)
 	// Cover adds to a Dexterity save (SRD): half +2, three-quarters +5. The bonus
@@ -808,7 +808,7 @@ func (s *Service) spellSaveAgainst(ctx context.Context, c *combatTx, sp link.Spe
 		return nil, err
 	}
 	if def, ok := content.CombatSpellEffect(sp.Key); ok {
-		kinds = against.WithConditions(kinds, def.Conditions)
+		kinds = against.WithConditions(kinds, content.PickedEffect(def, sp.PickedCondition).Conditions)
 	}
 	return kinds, nil
 }

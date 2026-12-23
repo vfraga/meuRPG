@@ -166,7 +166,8 @@ func traceTable(t *testing.T) (*armed, *playv1.Encounter) {
 	t.Helper()
 	a, e := holdTable(t, banditA, banditB)
 	a.put(t, "Capitão Goblin", 2, 3)
-	return a, a.passTo(t, e, "Brisa")
+	e = a.passTo(t, e, "Brisa")
+	return a, e
 }
 
 func (a *armed) trace(t *testing.T, u *user, e *playv1.Encounter, labels ...string) (*playv1.CastSpellResponse, error) {

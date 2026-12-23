@@ -264,7 +264,8 @@ func checkBonusesOf(states map[string][]playdb.CombatantState, combatantID, skil
 	var bonuses []rollbonus.Bonus
 	for _, st := range effectsOn(states, combatantID) {
 		mods := effectModifiers(st)
-		n := combat.RollBonus(mods, applies)
+		ability, _ := checkKey(skillKey)
+		n := combat.RollBonus(mods, applies, ability)
 		if check {
 			n += combat.CheckBonus(mods, skillKey)
 		}

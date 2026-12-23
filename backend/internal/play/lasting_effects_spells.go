@@ -57,6 +57,7 @@ func (s *Service) applyLastingSpell(
 	if !ok || len(targs) == 0 || len(made.Hits) != len(targs) {
 		return nil
 	}
+	def = content.PickedEffect(def, sp.PickedCondition)
 	if _, onHit := hitEffectOf(content, sp.Key); onHit && len(sp.Damages) > 0 { // the hits put it where they stand (attack_hit_effect.go)
 		reportHitEffects(c, sp.Key, made)
 		return nil
@@ -320,10 +321,10 @@ func (s *Service) whyNoHold(content *rules.Content, def *rules.EffectDef, states
 	if why := s.noEffectWhy(content, def, key, sheets[t.ID].Intelligence); why != "" {
 		return why
 	}
-	if slices.ContainsFunc(def.Conditions, func(k string) bool {
+	if i := slices.IndexFunc(def.Conditions, func(k string) bool {
 		return combat.ImmuneTo(effectModsOf(states, t.ID), k) || sheetImmuneTo(sheets[t.ID], k)
-	}) {
-		return whyImmune
+	}); i >= 0 {
+		return whyImmuneTo(def.Conditions[i])
 	}
 	return ""
 }
@@ -444,13 +445,21 @@ func (s *Service) noEffectWhy(content *rules.Content, def *rules.EffectDef, mons
 	if def.TargetType == rules.TargetTypeHumanoid && !combat.IsHumanoid(creature.Type) {
 		return whyNotHumanoid
 	}
-	if slices.ContainsFunc(def.Conditions, func(k string) bool { return immuneCreature(creature, k) }) {
-		return whyImmune
+	if i := slices.IndexFunc(def.Conditions, func(k string) bool { return immuneCreature(creature, k) }); i >= 0 {
+		return whyImmuneTo(def.Conditions[i])
 	}
 	if def.Key == "spell:hideous-laughter" && steed.TooSimple(score, creature.Abilities) {
 		return whyTooSimple
 	}
 	return ""
+}
+
+// whyImmuneTo is the reason of a creature immune to the condition; being charmed has its own words.
+func whyImmuneTo(condition string) string {
+	if condition == "condition:charmed" {
+		return combat.PoolWhyCharmImmune
+	}
+	return whyImmune
 }
 
 // immuneCreature says the creature is immune to the condition.

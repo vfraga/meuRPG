@@ -95,6 +95,22 @@ function hookTail(hook: DeathSave['hook']): string {
     : '';
 }
 
+/** What a natural 20 that counts as one success says: it gives no hit point (an effect stops the healing). The reader
+ * may not be allowed to know of the effect, so the sentence names no reason. */
+export const NATURAL_20_SUCCESS = '20 natural: conta como 1 sucesso, sem recuperar PV';
+
+const NATURAL_20 = 20;
+
+/** Whether the save is a 20 on the d20 that counts, taken as a success instead of bringing the character back. */
+export function isNaturalTwentySuccess(save: Pick<DeathSave, 'outcome' | 'roll'>): boolean {
+  const roll = save.roll;
+  return (
+    save.outcome === DeathSaveOutcome.SUCCESS &&
+    !!roll &&
+    (roll.faces[roll.countedIndex] ?? roll.faces[0]) === NATURAL_20
+  );
+}
+
 /** The result a death save announces, in a live region: "Teste contra a
  * morte: 1d20 (14) = 14. Sucesso." A natural 20 brings the character back
  * ("Brisa volta com 1 PV"); three successes make it stable. */
@@ -114,8 +130,10 @@ export function saveAnnouncement(save: DeathSave, name: string): string {
       return `${roll} Falha: um 1 conta duas falhas.${save.failures >= 3 ? ' Três falhas.' : ''}${tail}`;
     case DeathSaveOutcome.FAILURE:
       return `${roll} Falha.${save.failures >= 3 ? ' Três falhas.' : ''}${tail}`;
-    default:
-      return `${roll} Sucesso.${save.stable ? ' Estável: não rola mais.' : ''}${tail}`;
+    default: {
+      const word = isNaturalTwentySuccess(save) ? NATURAL_20_SUCCESS : 'Sucesso';
+      return `${roll} ${word}.${save.stable ? ' Estável: não rola mais.' : ''}${tail}`;
+    }
   }
 }
 

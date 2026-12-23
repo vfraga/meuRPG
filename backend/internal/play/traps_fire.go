@@ -787,7 +787,7 @@ func (s *Service) outsideCharacterTarget(ctx context.Context, c *combatTx, effec
 	if err != nil {
 		return trapTarget{}, err
 	}
-	bonus, err := s.outsideSaveBonus(ctx, c.tx, ch.ID)
+	bonus, err := s.outsideSaveBonus(ctx, c.tx, ch.ID, ability)
 	if err != nil {
 		return trapTarget{}, err
 	}

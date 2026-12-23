@@ -4,14 +4,31 @@ describe('the notes of a spell', () => {
   it('has the notes the master applies, for each spell that needs them', () => {
     expect(Object.keys(SPELL_NOTES).sort()).toEqual([
       'spell:blight',
+      'spell:burning-hands',
+      'spell:call-lightning',
+      'spell:delayed-blast-fireball',
       'spell:demiplane',
       'spell:disintegrate',
+      'spell:enthrall',
       'spell:eyebite',
       'spell:faithful-hound',
+      'spell:fear',
+      'spell:fireball',
       'spell:flame-blade',
       'spell:gate',
+      'spell:guiding-bolt',
+      'spell:gust-of-wind',
       'spell:heal',
+      'spell:heat-metal',
+      'spell:hypnotic-pattern',
+      'spell:lightning-bolt',
+      'spell:ray-of-enfeeblement',
+      'spell:shatter',
+      'spell:slow',
+      'spell:suggestion',
+      'spell:thunderwave',
       'spell:vampiric-touch',
+      'spell:wind-wall',
     ]);
   });
 
@@ -55,6 +72,115 @@ describe('the notes of a spell', () => {
     expect(spellNotes('spell:blight')).toEqual([
       'Uma planta que não é criatura, como uma árvore ou um arbusto, murcha e morre, sem teste de resistência: o mestre aplica isso.',
     ]);
+  });
+
+  it.each([
+    [
+      'guiding-bolt',
+      [
+        'Se acertar, a próxima jogada de ataque contra o alvo tem vantagem, até o fim do próximo turno de quem conjurou.',
+      ],
+    ],
+    [
+      'ray-of-enfeeblement',
+      [
+        'Enquanto a magia durar, o alvo causa só metade do dano com ataques de arma que usam Força: o mestre aplica isso.',
+      ],
+    ],
+    ...['burning-hands', 'fireball', 'lightning-bolt', 'delayed-blast-fireball'].map((k) => [
+      k,
+      [
+        'Objetos inflamáveis na área que ninguém veste nem carrega pegam fogo: o mestre aplica isso.',
+      ],
+    ]),
+    [
+      'thunderwave',
+      [
+        'Objetos soltos completamente dentro da área são empurrados 3 m, e o estrondo se ouve a até 90 m: o mestre aplica isso.',
+      ],
+    ],
+    [
+      'shatter',
+      [
+        'Uma criatura feita de material inorgânico, como pedra, cristal ou metal, tem desvantagem no teste de resistência.',
+        'Um objeto não mágico na área que ninguém veste nem carrega também sofre o dano: o mestre aplica isso.',
+      ],
+    ],
+    [
+      'fear',
+      [
+        'Quem falhar larga o que estiver segurando e, em cada turno, usa a ação de Disparada para fugir de quem conjurou pelo caminho mais seguro, a menos que não haja para onde ir: o mestre aplica isso.',
+      ],
+    ],
+    [
+      'slow',
+      [
+        'Quem falhar usa, em cada turno, uma ação ou uma ação bônus, nunca as duas, e faz no máximo um ataque: o mestre aplica isso.',
+        'Se essa criatura conjurar uma magia de 1 ação, role 1d20: com 11 ou mais, a magia só acontece no turno seguinte dela, que gasta a ação para completá-la; se não puder, a magia se perde.',
+      ],
+    ],
+    [
+      'hypnotic-pattern',
+      [
+        'Outra criatura pode usar a ação para sacudir quem falhou e acabar com o efeito nela: o mestre aplica isso.',
+      ],
+    ],
+    [
+      'heat-metal',
+      [
+        'Quem segura ou veste o objeto e sofre o dano faz um teste de resistência de Constituição para não o largar. Se não largar, tem desvantagem em jogadas de ataque e testes de atributo até o início do próximo turno de quem conjurou.',
+        'Enquanto a magia durar, quem conjurou pode usar uma ação bônus, em cada turno seguinte, para causar o dano de novo.',
+      ],
+    ],
+    [
+      'call-lightning',
+      [
+        'Enquanto a magia durar, quem conjurou pode usar uma ação, em cada turno seguinte, para chamar outro raio, sem gastar outro espaço.',
+        'Se já houver uma tempestade ao ar livre, o dano aumenta 1d10: o mestre aplica isso.',
+      ],
+    ],
+    [
+      'enthrall',
+      [
+        'Quem não pode ser enfeitiçado passa no teste de resistência. Quem está lutando contra quem conjurou ou os aliados dele tem vantagem.',
+        'Quem falhar tem desvantagem em testes de Sabedoria (Percepção) para notar qualquer criatura que não seja quem conjurou, por até 1 minuto ou até não poder mais ouvir essa pessoa. A magia acaba se quem conjurou ficar Incapacitado ou não puder falar: o mestre aplica isso.',
+      ],
+    ],
+    [
+      'suggestion',
+      [
+        'Quem não pode ser enfeitiçado não é afetado.',
+        'Quem falhar segue a sugestão por até 8 horas, enquanto durar a concentração. Se quem conjurou ou um aliado dele ferir o alvo, a magia acaba: o mestre aplica isso.',
+      ],
+    ],
+    [
+      'gust-of-wind',
+      [
+        'Quem falhar no teste de resistência de Força é empurrado 4,5 m para longe de quem conjurou, na direção da linha. Quem começa o turno na linha faz o teste.',
+        'Aproximar-se de quem conjurou dentro da linha custa o dobro do deslocamento, e o vento dispersa gases e apaga chamas desprotegidas. Quem conjurou pode mudar a direção com uma ação bônus em cada turno: o mestre aplica isso.',
+      ],
+    ],
+    [
+      'wind-wall',
+      [
+        'A muralha impede a passagem de névoa, fumaça e gases, de criaturas em forma gasosa, de criaturas e objetos voadores Pequenos ou menores e de projéteis comuns, como flechas: o mestre aplica isso.',
+      ],
+    ],
+  ] as [string, string[]][])('words %s exactly', (key, words) => {
+    expect(spellNotes(`spell:${key}`)).toEqual(words);
+  });
+
+  it('has none for the spells whose effect card says it', () => {
+    for (const k of [
+      'blindness-deafness',
+      'charm-person',
+      'animal-friendship',
+      'pass-without-trace',
+      'sleep',
+      'color-spray',
+    ]) {
+      expect(spellNotes(`spell:${k}`)).toEqual([]);
+    }
   });
 
   it('has nothing for another spell, and no gendered word or foot in any note', () => {

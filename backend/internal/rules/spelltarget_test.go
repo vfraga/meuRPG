@@ -145,7 +145,7 @@ func TestSpellTargetOverrides(t *testing.T) {
 		"spell:fire-storm", "spell:hypnotic-pattern", "spell:plant-growth", "spell:purify-food-and-drink", "spell:glyph-of-warding")
 	want(TargetCreatures, "spell:aid", "spell:bless", "spell:bane", "spell:mass-healing-word", "spell:prayer-of-healing", "spell:mass-suggestion",
 		"spell:telepathic-bond", "spell:water-walk", "spell:wind-walk", "spell:astral-projection", "spell:heroes-feast",
-		"spell:acid-splash", "spell:water-breathing", "spell:mass-cure-wounds", "spell:chain-lightning", "spell:wall-of-ice", "spell:slow", "spell:seeming")
+		"spell:acid-splash", "spell:water-breathing", "spell:mass-cure-wounds", "spell:chain-lightning", "spell:wall-of-ice", "spell:slow", "spell:seeming", "spell:pass-without-trace")
 	if len(kindOf) != 0 {
 		t.Errorf("entries nobody pinned: %v", kindOf)
 	}

@@ -27,6 +27,7 @@ import {
   wildShapeText,
 } from './combat-log-actions';
 import { movedText, spentText } from './combat-log-move';
+import { attackSpellLines } from './attack-spell-lines';
 import { attackText, damageNotes, modeNote, pairOf } from './combat-log-attack';
 import { contestText } from './combat-log-contest';
 import { effectEndedText, effectLine, exhaustionLogText } from './combat-log-effects';
@@ -80,9 +81,12 @@ const LINE_BUILDERS: ReadonlyMap<CombatLogKind, (args: LineArgs) => LogLine | nu
         icon: e.key.startsWith('spell:') ? 'auto_awesome' : 'swords',
         text: attackText(e, followsReadiedFire(e, older)),
         roll: pairOf(e.attackRoll, 'd20 do ataque'),
-        notes: [modeNote(e.modeChange), rerollNote(e.attackRoll), ...damageNotes(e.damage)].filter(
-          Boolean,
-        ),
+        notes: [
+          ...attackSpellLines(e.key),
+          modeNote(e.modeChange),
+          rerollNote(e.attackRoll),
+          ...damageNotes(e.damage),
+        ].filter(Boolean),
       };
     },
   ],

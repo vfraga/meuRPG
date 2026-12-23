@@ -208,7 +208,7 @@ export function summonedNotice(r: SummonSheetResult): string {
       : r.count === 1
         ? 'A criatura chegou.'
         : `${creaturesText(r.count)} chegaram.`;
-  return castNotice(arrived, r.spellName, r.ritual, r.castingTime, r.dismissed);
+  return castNotice(arrived, r.spellName, r.ritual, r.castingTime, r.dismissed, r.spellKey);
 }
 
 /** The question asked before a cast that ends a concentration. */

@@ -94,7 +94,7 @@ describe('the label and the detail line of a zone', () => {
       master,
     );
     expect(v.pieces[0]).toBe('Cilindro de 1,5 m de raio, anda 3 m por turno');
-    expect(v.pieces.slice(3)).toEqual(['contido', 'terreno difícil', 'velocidade pela metade']);
+    expect(v.pieces.slice(3)).toEqual(['impedido', 'terreno difícil', 'velocidade pela metade']);
   });
 });
 
@@ -182,7 +182,7 @@ describe('visibility and hidden details', () => {
     expect(v.pieces).toEqual(['Cilindro de 1,5 m de raio']);
     expect(v.roundsLeft).toBe('');
     expect(v.concentration).toBe('Concentração de Bartolo');
-    expect(JSON.stringify(v)).not.toMatch(/Constituição|CD 14|2d10|radiante|contido|restam|anda/);
+    expect(JSON.stringify(v)).not.toMatch(/Constituição|CD 14|2d10|radiante|impedido|restam|anda/);
   });
 
   it('is the same for the master reading hidden details (the server sends none)', () => {

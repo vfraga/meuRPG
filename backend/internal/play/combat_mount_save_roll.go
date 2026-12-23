@@ -276,7 +276,7 @@ func (s *Service) mountSaveOutcome(ctx context.Context, c *combatTx, call mountS
 	if err != nil {
 		return false, err
 	}
-	save = withRollBonus(save, states, rider.ID, rules.RollAppliesSave)
+	save = withRollBonus(save, states, rider.ID, "dex")
 	spec := saveSpec(call.m, heldMountSave, rider, call.key, call.msg, call.in, save.Bonus, facts.mode, facts.traits)
 	extras := len(effectDiceFor(states, rider.ID, rules.RollAppliesSave)) > 0
 	spec.Save, spec.NoDie = &saveRule{DC: mountSaveDC, Blind: !c.rules.ShowSaveDC || extras}, fails

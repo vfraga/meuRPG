@@ -41,6 +41,7 @@ func setConditionKey(t *testing.T, m proto.Message, key string) {
 
 // pickCondition is the roll option of a cast that picks the condition; "" picks none.
 func pickCondition(t *testing.T, key string) func(*playv1.CastSpellRequest) {
+	t.Helper()
 	return func(r *playv1.CastSpellRequest) {
 		if key != "" {
 			setConditionKey(t, r, key)
@@ -80,7 +81,8 @@ func holdTable(t *testing.T, monsters ...tableMonster) (*armed, *playv1.Encounte
 		a.put(t, m.name, charmSquares[i][0], charmSquares[i][1])
 	}
 	e = a.begin(t, e)
-	return a, a.passTo(t, e, "Pensantus")
+	e = a.passTo(t, e, "Pensantus")
+	return a, e
 }
 
 // Where the two bandits stand for each area: a cone from Pensantus, or a cube far from everybody.

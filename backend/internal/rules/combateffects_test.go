@@ -158,9 +158,9 @@ func TestLoadCombatEffectsRefuses(t *testing.T) {
 			t.Errorf("the rider of an instantaneous spell, %s: %v", kind, err)
 		}
 	}
-	// A spell of 1 round may last to the end of a turn instead (Guiding Bolt), and to no other clock.
+	// A spell of 1 round may last to a turn of an anchor instead (Guiding Bolt, Chill Touch), and to no other clock.
 	oneRound := &srd51.Spell{Duration: "1 round"}
-	for kind, ok := range map[string]bool{EffectDurationUntilEndOfTurnOf: true, EffectDurationUntilStartOfTurnOf: false} {
+	for kind, ok := range map[string]bool{EffectDurationUntilEndOfTurnOf: true, EffectDurationUntilStartOfTurnOf: true, EffectDurationRounds: false} {
 		if err := checkRiderDuration(oneRound, &EffectDuration{Kind: kind, Anchor: EffectAnchorCaster}); (err == nil) != ok {
 			t.Errorf("a 1 round spell with %s: error = %v", kind, err)
 		}
@@ -308,5 +308,15 @@ func TestEffectTagsPT(t *testing.T) {
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("EffectTagsPT =\n %q\nwant\n %q", got, want)
+	}
+}
+
+// Chill Touch ends when the caster's next turn starts, not rounds counted from the cast: a release before that turn in a
+// later round would last one whole turn too long.
+func TestChillTouchEndsAtTheStartOfTheCastersTurn(t *testing.T) {
+	t.Parallel()
+	def, ok := loadForTest(t).CombatSpellEffect("spell:chill-touch")
+	if !ok || def.Duration == nil || def.Duration.Kind != EffectDurationUntilStartOfTurnOf || def.Duration.Anchor != EffectAnchorCaster {
+		t.Errorf("Chill Touch's effect = %+v, want it until the start of the caster's turn", def)
 	}
 }

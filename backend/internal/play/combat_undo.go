@@ -825,13 +825,14 @@ func (s *Service) takeBack(ctx context.Context, c *combatTx, kind string, ev act
 	if err != nil {
 		return nil, err
 	}
-	// The hiding an attack or a cast gave away, and the Help the attack used, come back.
-	if err := restoreContestState(ctx, c, ev); err != nil {
-		return nil, err
-	}
 	// What the action ended (an effect whose caster stopped concentrating, a spell it replaced)
 	// comes back with its id and its clock, and what that left behind goes.
 	if err := s.effectsBack(ctx, c, ev); err != nil {
+		return nil, err
+	}
+	// The hiding an attack or a cast gave away, the Help it used and the effects its roll spent come back: after the
+	// effects, so one the action both spent and replaced is unspent.
+	if err := restoreContestState(ctx, c, ev); err != nil {
 		return nil, err
 	}
 	undo, ok := undoers[kind]

@@ -592,6 +592,8 @@ type Dice struct {
 // Spell is what a cast needs from a spell and the caster's sheet, resolved at
 // the slot level the spell is cast with (MR-014).
 type Spell struct {
+	// PickedCondition is the condition the caster picked for a spell that asks one (Blindness/Deafness).
+	PickedCondition string
 	// Nonmagical says the effect is a creature's action from its stat block, not a spell: its saving throw
 	// is not against magic (Magic Resistance, Gnome Cunning do not apply).
 	Nonmagical bool

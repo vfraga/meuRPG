@@ -868,7 +868,7 @@ type actionEvent struct {
 	// (combat_hide.go).
 	HidBefore []hideSnap `json:"hid_before,omitempty"`
 	HelpUsed  []string   `json:"help_used,omitempty"`
-	// EffectsSpent are the effects whose disadvantage an attack roll used up (Zombaria Viciosa),
+	// EffectsSpent are the effects an attack roll used up (Zombaria Viciosa on the attacker, Guiding Bolt on the target),
 	// which its undo gives back (lasting_effects_once.go).
 	EffectsSpent []string `json:"effects_spent,omitempty"`
 	// EffectsAdded are the effects a damage roll put on its target (the conditions of a spell's failed save), and EffectLines

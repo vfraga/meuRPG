@@ -1888,7 +1888,8 @@ RETURNING *;
 
 -- name: SetLastingEffectSpent :exec
 -- An effect a roll used up while its clock still runs (Zombaria Viciosa: the attack roll it gave
--- disadvantage to); NULL gives it back (the master's undo of that roll).
+-- disadvantage to; Guiding Bolt: the attack roll against its bearer it gave advantage to); NULL gives
+-- it back (the master's undo of that roll).
 UPDATE combatant_states SET spent_at = sqlc.narg(spent_at) WHERE id = $1 AND kind = 'effect';
 
 -- name: CountLastingEffectTrigger :exec
@@ -2029,6 +2030,15 @@ SELECT cs.* FROM combatant_states cs
 JOIN combatants c ON c.id = cs.combatant_id
 JOIN encounters e ON e.id = c.encounter_id
 WHERE c.character_id = $1 AND cs.kind = 'effect' AND e.status <> 'ended'
+ORDER BY cs.created_at, cs.id;
+
+-- name: ListOwnCombatEffectsOfCharacter :many
+-- The effects on a character's own combatants in the combats that are not ended: not those of its creatures, whose
+-- combatants carry their owner's character_id.
+SELECT cs.* FROM combatant_states cs
+JOIN combatants c ON c.id = cs.combatant_id
+JOIN encounters e ON e.id = c.encounter_id
+WHERE c.character_id = $1 AND c.kind = 'player' AND cs.kind = 'effect' AND e.status <> 'ended'
 ORDER BY cs.created_at, cs.id;
 
 -- name: ListCombatEffectsOfGroup :many

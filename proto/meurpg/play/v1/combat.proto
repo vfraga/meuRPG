@@ -5632,6 +5632,10 @@ message CastSpellRequest {
   // attack roll, a roll_in_app, a spell with no attack roll. A wrong count of entries or of faces, or a face outside 1 to 20, is
   // `invalid_argument`.
   repeated RayRoll ray_rolls = 38;
+  // Blindness/Deafness only: the condition the caster picks for the cast, "condition:blinded" or "condition:deafened".
+  // Required for that spell; no pick, another key, or the field on a spell that asks none is invalid_argument, and nothing
+  // is spent.
+  string condition_key = 44;
 }
 
 // RayRoll is the physical d20s of one ray of a spell: one face, or two for advantage or disadvantage under the request's roll_mode.

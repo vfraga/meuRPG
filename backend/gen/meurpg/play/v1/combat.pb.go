@@ -18065,7 +18065,11 @@ type CastSpellRequest struct {
 	// Required for such a cast (d20_face and d20_faces fit a single attack roll); `invalid_argument` for any other cast: a single
 	// attack roll, a roll_in_app, a spell with no attack roll. A wrong count of entries or of faces, or a face outside 1 to 20, is
 	// `invalid_argument`.
-	RayRolls      []*RayRoll `protobuf:"bytes,38,rep,name=ray_rolls,json=rayRolls,proto3" json:"ray_rolls,omitempty"`
+	RayRolls []*RayRoll `protobuf:"bytes,38,rep,name=ray_rolls,json=rayRolls,proto3" json:"ray_rolls,omitempty"`
+	// Blindness/Deafness only: the condition the caster picks for the cast, "condition:blinded" or "condition:deafened".
+	// Required for that spell; no pick, another key, or the field on a spell that asks none is invalid_argument, and nothing
+	// is spent.
+	ConditionKey  string `protobuf:"bytes,44,opt,name=condition_key,json=conditionKey,proto3" json:"condition_key,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -18325,6 +18329,13 @@ func (x *CastSpellRequest) GetRayRolls() []*RayRoll {
 		return x.RayRolls
 	}
 	return nil
+}
+
+func (x *CastSpellRequest) GetConditionKey() string {
+	if x != nil {
+		return x.ConditionKey
+	}
+	return ""
 }
 
 type isCastSpellRequest_Roll interface {
@@ -32238,7 +32249,7 @@ const file_meurpg_play_v1_combat_proto_rawDesc = "" +
 	"\fcombatant_id\x18\x01 \x01(\tR\vcombatantId\x12\x14\n" +
 	"\x05darts\x18\x02 \x01(\x05R\x05darts\x12$\n" +
 	"\x0edead_target_id\x18\x03 \x01(\tR\fdeadTargetId\x12!\n" +
-	"\fbeyond_reach\x18\x04 \x01(\bR\vbeyondReach\"\x8e\n" +
+	"\fbeyond_reach\x18\x04 \x01(\bR\vbeyondReach\"\xb3\n" +
 	"\n" +
 	"\x10CastSpellRequest\x12\x1f\n" +
 	"\vcampaign_id\x18\x01 \x01(\tR\n" +
@@ -32276,7 +32287,8 @@ const file_meurpg_play_v1_combat_proto_rawDesc = "" +
 	"spendFavor\x12\x1d\n" +
 	"\n" +
 	"also_steed\x18% \x01(\bR\talsoSteed\x124\n" +
-	"\tray_rolls\x18& \x03(\v2\x17.meurpg.play.v1.RayRollR\brayRollsB\x06\n" +
+	"\tray_rolls\x18& \x03(\v2\x17.meurpg.play.v1.RayRollR\brayRolls\x12#\n" +
+	"\rcondition_key\x18, \x01(\tR\fconditionKeyB\x06\n" +
 	"\x04rollB\x06\n" +
 	"\x04areaB\x10\n" +
 	"\x0e_reveal_hidden\"&\n" +

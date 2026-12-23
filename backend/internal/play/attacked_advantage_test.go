@@ -7,7 +7,9 @@ import (
 
 	"connectrpc.com/connect"
 
+	mapsv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/maps/v1"
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
+	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
 )
 
 // A Guiding Bolt hit gives the next attack roll against the target advantage, until the end of the caster's next turn
@@ -197,4 +199,101 @@ func TestAHiddenGuidingBoltGivesAPlayerAdvantageFromAnotherSource(t *testing.T) 
 	if texts := sourceTextsOf(roll.GetSources()); !strings.Contains(texts, "Outra fonte") {
 		t.Errorf("Toren's player reads the sources %q, want \"Outra fonte\"", texts)
 	}
+}
+
+// A second Guiding Bolt that hits spends the first one and takes its place: the undo of that cast gives the first back,
+// still to be used.
+func TestTheUndoOfASecondGuidingBoltGivesTheFirstBackUnspent(t *testing.T) {
+	t.Parallel()
+	a, e := boltFight(t)
+	a.mustEndTurnDiscarding(t, e)
+	a.passTo(t, e, "Brisa")
+	again := func() *playv1.SpellTargetResult {
+		a.h.roller.queue(19, 15)
+		return a.mustCast(t, a.bia, e, "Brisa", guidingBolt, slotOfLevel(1), a.at(t, bolted), func(r *playv1.CastSpellRequest) {
+			r.Roll = &playv1.CastSpellRequest_RollInApp{RollInApp: true}
+		}).GetCast().GetTargets()[0]
+	}
+	again()
+	a.wantBolt(t, e, "after the second hit", 1)
+	a.undoLast(t, e)
+	a.wantBolt(t, e, "after the undo", 1)
+	// Brisa's turn goes on: the first one lasts to its end, so her next cast has its advantage.
+	hit := again()
+	if texts := sourceTextsOf(hit.GetAttackSources()); len(hit.GetAttackRoll().GetFaces()) != 2 || !strings.Contains(texts, boltName) {
+		t.Errorf("the cast after the undo: d20 %v, sources %q; want 2 dice, the spell named", hit.GetAttackRoll().GetFaces(), texts)
+	}
+}
+
+// Scorching Ray: the first ray takes the advantage, and each ray names the sources it rolled with (an enemy next to the
+// caster gives them all disadvantage).
+func TestEachScorchingRayNamesTheSourcesItRolledWith(t *testing.T) {
+	t.Parallel()
+	a := newTableCasters(t)
+	e := a.castersFight(t, 1)
+	a.putEffect(t, e, guidingBolt, "Goblin", "Brisa")
+	a.h.roller.queue(2, 2, 2, 2, 2)
+	cast := a.mustCast(t, a.ana, e, "Pensantus", scorchingRay, slotOfLevel(2), rayTargets(t, a, map[string]int32{"Goblin": 3}, "Goblin"), poolInApp)
+	rays := cast.GetCast().GetTargets()
+	if len(rays) != 3 {
+		t.Fatalf("rays = %d, want 3", len(rays))
+	}
+	for i, ray := range rays {
+		texts, bolt := sourceTextsOf(ray.GetAttackSources()), i == 0
+		dice := 2
+		if bolt {
+			dice = 1 // advantage and disadvantage cancel
+		}
+		if len(ray.GetAttackSources()) == 0 || strings.Contains(texts, boltName) != bolt || len(ray.GetAttackRoll().GetFaces()) != dice {
+			t.Errorf("ray %d: sources %q, d20 %v; want %d dice, sources named, the spell among them: %v", i+1, texts, ray.GetAttackRoll().GetFaces(), dice, bolt)
+		}
+	}
+	a.wantEffects(t, e, "after the rays", "Goblin", guidingBolt, 0)
+}
+
+// An opportunity attack is an attack roll: it takes the advantage and spends it.
+func TestAnOpportunityAttackSpendsTheGuidingBolt(t *testing.T) {
+	t.Parallel()
+	c := newCave(t)
+	e := c.oppFight(t)
+	c.putEffect(t, e, guidingBolt, "Toren", "Pensantus")
+	c.leaveGoblin(t)
+	offer := c.offersOf(t, c.master)[0]
+	c.h.roller.queue(3, 4)
+	res, err := c.offerAttack(t, c.master, "Goblin 1", sword, "Toren", offer.GetId(), inAppRoll)
+	if err != nil {
+		t.Fatalf("the offer's attack error = %v", err)
+	}
+	wantRoll(t, "the opportunity attack", res.GetRoll(), advantaged, 2, true)
+	c.wantEffects(t, e, "after the opportunity attack", "Toren", guidingBolt, 0)
+}
+
+// A trap's attack takes the advantage and spends it; the master's undo of the firing gives it back.
+func TestATrapsAttackSpendsTheGuidingBoltAndItsUndoGivesItBack(t *testing.T) {
+	t.Parallel()
+	r := newTrapRig(t)
+	statue := r.trap(t, "Estátua", 15, 12, func(s *mapsv1.TrapSpec) {
+		s.Trigger = rulesv1.TrapTrigger_TRAP_TRIGGER_MANUAL
+		s.Effect = &rulesv1.TrapEffect{
+			Attack:  &rulesv1.TrapAttack{Bonus: 5, Count: 1, Damage: &rulesv1.TrapDamage{Dice: "1d6", DamageTypeKey: "damage-type:piercing"}},
+			Targets: rulesv1.TrapTargets_TRAP_TARGETS_MANUAL,
+		}
+	})
+	e := r.fight(t)
+	r.putEffect(t, e, guidingBolt, "Toren", "Pensantus")
+	r.h.roller.queue(2, 3, 4)
+	res, err := r.fireByHand(t, statue, r.id(t, "Toren"))
+	if err != nil {
+		t.Fatalf("FireTrap() error = %v", err)
+	}
+	caught := res.GetFiring().GetCaught()
+	if len(caught) != 1 || len(caught[0].GetAttacks()) != 1 {
+		t.Fatalf("the firing = %v, want one attack on Toren", res.GetFiring())
+	}
+	if at := caught[0].GetAttacks()[0]; at.GetMode() != advantaged || !strings.Contains(sourceTextsOf(at.GetSources()), boltName) {
+		t.Errorf("the trap's attack = %v, want advantage from the spell", at)
+	}
+	r.wantEffects(t, e, "after the trap's attack", "Toren", guidingBolt, 0)
+	r.undoLast(t)
+	r.wantEffects(t, e, "after the undo", "Toren", guidingBolt, 1)
 }

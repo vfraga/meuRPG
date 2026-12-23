@@ -41,8 +41,7 @@ A duration with `anchor: caster` ends at the caster's turn (Ray of Frost, −10 
 ## A rider spent by a roll
 
 The rider of an instantaneous spell has a clock of its own on its target's next turn: `EffectDef.Duration`, which the loader accepts on a spell's entry only when the spell is instantaneous and only as `until_start_of_turn_of` or `until_end_of_turn_of` (`checkRiderDuration`).
-A spell of 1 round may also state `until_end_of_turn_of` (Guiding Bolt: the end of the caster's next turn).
-`applyLastingSpell` gives it no anchor, so `endsOf` anchors it on each target and `nextTurnRound` picks the target's turn this round when it has not acted yet, the next round's when it has.
+A rider whose entry names no anchor gets none from `applyLastingSpell`, so `endsOf` anchors it on each target and `nextTurnRound` picks the target's turn this round when it has not acted yet, the next round's when it has.
 Vicious Mockery's rider is the modifier `attack_disadvantage` with `once`: `creatureFacts` fills `combat.Creature.AttackDisadvantage` with the key of the first such effect not spent (`effectAttackDisadvantage`), and `combat.AttackMode` lists it as `SourceEffectAttack` ("Zombaria Viciosa: desvantagem neste ataque"; "Outra fonte" when the master hides an effect).
 The next attack roll spends it, hit or miss: `spendAttackEffects` sets `combatant_states.spent_at`, called from `afterAttack` (every `RollAttack`) and from `spellAttack`.
 The row stays until its clock ends it, and its card adds "Já usada em um ataque".
@@ -50,13 +49,23 @@ The attack's or cast's event keeps the ids (`EffectsSpent`), and the master's un
 Guiding Bolt's modifier is `attacked_advantage` with `once`, on the target: `creatureFacts` fills `combat.Creature.AttackedAdvantage`, and `combat.AttackMode` lists it as `SourceTargetEffect` ("Raio Guiador: vantagem neste ataque") on every attack roll against the creature, in the previews and target lists too.
 The next attack roll against it spends it the same way, a spell attack and a trap's attack included (`trapCaughtEvent.EffectsSpent`; a trap's later attacks at the creature roll without it).
 A spent one is on no card (`groupsOf`), and the undo of the roll brings it back.
+A spell of 1 round may state the turn it lasts to, with `anchor: caster` (Guiding Bolt: the end of the caster's next turn; Chill Touch: its start).
 A Guidance or Resistance die instead ends its effect with the roll (`spendOnceEffects`).
+
+## A condition picked with the cast
+
+A row with `condition_choice` (Blindness/Deafness) takes `condition_key` on `CastSpell`, `CastSpellOutsideCombat` and `ReadyAction` (`conditionPickOf`): one of the choices, refused otherwise and on a spell without a choice, before anything is spent.
+`Content.PickedEffect` makes the cast's copy of the definition, with that condition and its audience.
+A readied spell keeps the pick in the event of its Ready (`heldPickOf`), and a held cast keeps it in its stored request.
+`AddLastingEffect` refuses such a spell: the master adds the condition.
+A `roll_bonus` with `save_abilities` counts only on a saving throw of those abilities (`combat.RollBonus`), and `hit` rows of an attack that deals no damage (Ray of Enfeeblement) land at the cast.
 
 ## Regaining no hit points
 
 The modifier `no_healing` (Chill Touch, until the start of the caster's next turn) makes a heal give 0: the use, slot or potion is spent all the same.
+It reads the healed creature's own combatant: an effect on a familiar or a summon leaves its owner's heals alone.
 `regainsNothing` is asked by `healCombatant` (healing spells, drain, Channel Divinity, class resources and features, Second Wind, a potion or a table action in a fight), by `healCharacter` (a potion used on a character outside the combat) and by the table's hooks (`planHook`: the hook heals nothing; a `drop_to_zero` one that would heal nothing spends nothing).
-A natural 20 on a death save is one success instead, at 0 hit points and not stable (`deathsave.Settle`).
+A natural 20 on a death save counts as one success instead, at 0 hit points (`deathsave.Settle`); the character is stable only if it was the third.
 Temporary hit points, Aid's raise of the maximum, the master's correction and revive, and every undo are not healing.
 
 ## Outside a combat

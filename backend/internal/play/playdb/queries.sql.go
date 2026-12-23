@@ -8871,6 +8871,68 @@ func (q *Queries) ListOpenTrapPendingDamagesOfEncounter(ctx context.Context, enc
 	return items, nil
 }
 
+const listOwnCombatEffectsOfCharacter = `-- name: ListOwnCombatEffectsOfCharacter :many
+SELECT cs.id, cs.encounter_id, cs.combatant_id, cs.kind, cs.source_id, cs.ends_combatant_id, cs.ends_phase, cs.ends_round, cs.started_round, cs.amount, cs.created_at, cs.group_id, cs.source_key, cs.source_kind, cs.concentration, cs.condition_keys, cs.modifiers, cs.duration_kind, cs.end_save_ability, cs.start_save_ability, cs.save_dc, cs.on_fail_effect, cs.follows_key, cs.trigger_dice, cs.trigger_damage_type, cs.trigger_max_triggers, cs.triggers_fired, cs.player_visible, cs.audience, cs.player_label, cs.spent_at FROM combatant_states cs
+JOIN combatants c ON c.id = cs.combatant_id
+JOIN encounters e ON e.id = c.encounter_id
+WHERE c.character_id = $1 AND c.kind = 'player' AND cs.kind = 'effect' AND e.status <> 'ended'
+ORDER BY cs.created_at, cs.id
+`
+
+// The effects on a character's own combatants in the combats that are not ended: not those of its creatures, whose
+// combatants carry their owner's character_id.
+func (q *Queries) ListOwnCombatEffectsOfCharacter(ctx context.Context, characterID string) ([]CombatantState, error) {
+	rows, err := q.db.Query(ctx, listOwnCombatEffectsOfCharacter, characterID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []CombatantState
+	for rows.Next() {
+		var i CombatantState
+		if err := rows.Scan(
+			&i.ID,
+			&i.EncounterID,
+			&i.CombatantID,
+			&i.Kind,
+			&i.SourceID,
+			&i.EndsCombatantID,
+			&i.EndsPhase,
+			&i.EndsRound,
+			&i.StartedRound,
+			&i.Amount,
+			&i.CreatedAt,
+			&i.GroupID,
+			&i.SourceKey,
+			&i.SourceKind,
+			&i.Concentration,
+			&i.ConditionKeys,
+			&i.Modifiers,
+			&i.DurationKind,
+			&i.EndSaveAbility,
+			&i.StartSaveAbility,
+			&i.SaveDc,
+			&i.OnFailEffect,
+			&i.FollowsKey,
+			&i.TriggerDice,
+			&i.TriggerDamageType,
+			&i.TriggerMaxTriggers,
+			&i.TriggersFired,
+			&i.PlayerVisible,
+			&i.Audience,
+			&i.PlayerLabel,
+			&i.SpentAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listPendingFavorPasses = `-- name: ListPendingFavorPasses :many
 SELECT id, campaign_id, game_session_id, from_character_id, to_character_id, asked_by_user_id, status, ask_key, closed_key, created_at, closed_at FROM favor_passes WHERE campaign_id = $1 AND status = 'pending' ORDER BY created_at, id
 `
@@ -11559,7 +11621,8 @@ type SetLastingEffectSpentParams struct {
 }
 
 // An effect a roll used up while its clock still runs (Zombaria Viciosa: the attack roll it gave
-// disadvantage to); NULL gives it back (the master's undo of that roll).
+// disadvantage to; Guiding Bolt: the attack roll against its bearer it gave advantage to); NULL gives
+// it back (the master's undo of that roll).
 func (q *Queries) SetLastingEffectSpent(ctx context.Context, arg SetLastingEffectSpentParams) error {
 	_, err := q.db.Exec(ctx, setLastingEffectSpent, arg.ID, arg.SpentAt)
 	return err

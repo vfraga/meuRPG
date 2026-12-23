@@ -81,7 +81,7 @@ func newZoneTableOf(t *testing.T, caster *hiddenCaster) *zoneTable {
 	w.session = must(m.play.StartGameSession(ctx, rq(&playv1.StartGameSessionRequest{CampaignId: w.campaign}))).GetGameSession().GetId()
 	must(m.play.SetCurrentMap(ctx, rq(&playv1.SetCurrentMapRequest{CampaignId: w.campaign, MapId: w.fogMap})))
 
-	spells := []string{"spell:fog-cloud", "spell:darkness"}
+	spells := []string{"spell:fog-cloud", "spell:darkness", "spell:web"}
 	z.wizard = must(w.ana.characters.CreateCharacter(ctx, rq(&charactersv1.CreateCharacterRequest{
 		CampaignId: w.campaign, Kind: charactersv1.CharacterKind_CHARACTER_KIND_PLAYER, Name: "Pensantus",
 		Sheet: &charactersv1.CharacterSheet{Content: &charactersv1.CharacterSheet_Full{Full: &charactersv1.FullSheet{
@@ -821,10 +821,10 @@ func TestAHiddenCastersSpikeGrowthAndItsWalkReachNoPlayer(t *testing.T) {
 	requireHolds(t, master.name, "the master's stream", bytesOf(events[master]), []string{z.casterC}) // the stream names the combatant, not the name
 }
 
-// The master's calls ride a zone's notes (master_light, master_wind, master_breath) and belong to the master alone: the
+// The master's calls ride a zone's notes (master_light, master_wind, master_breath, master_moonlight, master_webs) and belong to the master alone: the
 // caster's own player, who reads the zone's numbers, and another player get no such note in the raw body of the combat.
 func TestTheMastersCallsOfAZoneReachNoPlayer(t *testing.T) {
-	for spell, call := range map[string]string{"spell:darkness": "master_light", "spell:fog-cloud": "master_wind"} {
+	for spell, call := range map[string]string{"spell:darkness": "master_light", "spell:fog-cloud": "master_wind", "spell:web": "master_webs"} {
 		t.Run(spell, func(t *testing.T) {
 			z := newZoneTable(t, false)
 			defer func() {

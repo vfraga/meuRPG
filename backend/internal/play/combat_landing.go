@@ -85,18 +85,16 @@ func (s *Service) landDamage(ctx context.Context, c *combatTx, p playdb.PendingD
 
 // regainsNothing says an effect stops the creature from regaining hit points (Chill Touch). Every road that heals asks it; a death save reads its own states.
 func regainsNothing(ctx context.Context, q *playdb.Queries, who playdb.Combatant) (bool, error) {
-	var rows []playdb.CombatantState
-	var err error
-	if holdsHP(who) {
-		rows, err = q.ListLastingEffects(ctx, who.EncounterID)
-	} else {
-		rows, err = q.ListCombatEffectsOfCharacter(ctx, who.CharacterID)
+	list, of := q.ListLastingEffects, who.EncounterID
+	if who.ID == "" { // a road with the character alone: never its creatures' combatants
+		list, of = q.ListOwnCombatEffectsOfCharacter, who.CharacterID
 	}
+	rows, err := list(ctx, of)
 	if err != nil {
 		return false, fmt.Errorf("list the effects on the healed: %w", err)
 	}
 	return slices.ContainsFunc(rows, func(st playdb.CombatantState) bool {
-		return (!holdsHP(who) || st.CombatantID == who.ID) && combat.RegainsNoHitPoints(effectModifiers(st))
+		return (who.ID == "" || st.CombatantID == who.ID) && combat.RegainsNoHitPoints(effectModifiers(st))
 	}), nil
 }
 

@@ -18,7 +18,12 @@ import { conditionName, listNames } from './conditions';
 import { circleLabel } from './combat-options';
 import type { LogContext } from './combat-log-types';
 import { pointsText } from '../resources/pools';
-import { countsSentence, saveRollText } from './death-saves';
+import {
+  countsSentence,
+  isNaturalTwentySuccess,
+  NATURAL_20_SUCCESS,
+  saveRollText,
+} from './death-saves';
 import { article } from '../format/article';
 import { dcLabel } from '../format/save-dc';
 import { inThe, pushText, subject, the } from './combat-log-words';
@@ -82,6 +87,20 @@ export function resourceText(e: CombatLogEntry): { icon: string; text: string } 
   }
 }
 
+/** The word of a death save's result in the log. */
+function saveWord(s: NonNullable<CombatLogEntry['deathSave']>): string {
+  switch (s.outcome) {
+    case DeathSaveOutcome.REVIVED:
+      return 'volta com 1 PV';
+    case DeathSaveOutcome.CRITICAL_FAILURE:
+      return 'falha crítica, conta duas falhas';
+    case DeathSaveOutcome.FAILURE:
+      return 'falha';
+    default:
+      return isNaturalTwentySuccess(s) ? NATURAL_20_SUCCESS : 'sucesso';
+  }
+}
+
 export function deathSaveText(e: CombatLogEntry): string {
   const s = e.deathSave;
   if (!s) {
@@ -91,14 +110,7 @@ export function deathSaveText(e: CombatLogEntry): string {
   if (s.stable && !s.roll && s.outcome === DeathSaveOutcome.UNSPECIFIED) {
     return ' estabilizou';
   }
-  const word =
-    s.outcome === DeathSaveOutcome.REVIVED
-      ? 'volta com 1 PV'
-      : s.outcome === DeathSaveOutcome.CRITICAL_FAILURE
-        ? 'falha crítica, conta duas falhas'
-        : s.outcome === DeathSaveOutcome.FAILURE
-          ? 'falha'
-          : 'sucesso';
+  const word = saveWord(s);
   // The d20 is the master's and the character's own player's; the others read the outcome.
   const roll = s.roll
     ? `rola o teste contra a morte: ${saveRollText(s.roll, s.mode)}, `

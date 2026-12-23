@@ -195,7 +195,7 @@ var zoneDefs = map[string]zoneDef{
 	},
 	"spell:moonbeam": {
 		kind: zoneDamage, onEnter: true, onStart: true, shape: grid.ShapeCylinder, sizeFt: moonbeamFt, save: "con",
-		placement: playv1.AreaPlacement_AREA_PLACEMENT_POINT, movement: playv1.SpellZoneMovement_SPELL_ZONE_MOVEMENT_ACTION,
+		placement: playv1.AreaPlacement_AREA_PLACEMENT_POINT, movement: playv1.SpellZoneMovement_SPELL_ZONE_MOVEMENT_ACTION, call: "master_moonlight",
 	},
 	"spell:cloudkill": {
 		kind: zoneDamage, onEnter: true, onStart: true, shape: grid.ShapeSphere, sizeFt: cloudkillFt, save: "con", corners: true,
@@ -203,8 +203,8 @@ var zoneDefs = map[string]zoneDef{
 	},
 	"spell:web": {
 		kind: zoneRestrain, onEnter: true, onStart: true, shape: grid.ShapeCube, sizeFt: webFt, save: "dex", keepsCastHits: true, difficult: true, fillsAir: true,
-		restrainKey: webRestrainedKey,
-		placement:   playv1.AreaPlacement_AREA_PLACEMENT_POINT, movement: playv1.SpellZoneMovement_SPELL_ZONE_MOVEMENT_FIXED,
+		restrainKey: webRestrainedKey, call: "master_webs",
+		placement: playv1.AreaPlacement_AREA_PLACEMENT_POINT, movement: playv1.SpellZoneMovement_SPELL_ZONE_MOVEMENT_FIXED,
 	},
 	"spell:grease": {
 		kind: zoneProne, onCast: true, onEnter: true, onTurnEnd: true, shape: grid.ShapeCube, sizeFt: greaseFt, save: "dex", difficult: true,

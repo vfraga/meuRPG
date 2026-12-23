@@ -4,6 +4,7 @@ import { castCountedNotes, castTreatedNotes, rerollNote } from './combat-log-dic
 import { castText, reviveCastText } from './combat-log-attack';
 import type { LogContext, LogLine } from './combat-log-types';
 import { luckyText } from './lucky';
+import { spellNotes } from './spell-notes';
 
 /** The line of a cast (`SPELL_CAST`): a creature's action, a revival or a spell with its targets. */
 export function spellCastLine(
@@ -33,11 +34,13 @@ export function spellCastLine(
     ...castTreatedNotes(targets),
     ...castCountedNotes(targets),
   ].filter(Boolean);
+  // What the spell leaves to the table, under the line, for the master alone.
+  const notes = [...lucky, ...(ctx.master ? spellNotes(e.key) : [])];
   return {
     ...base,
     icon: 'auto_awesome',
     text: cast.text,
     card: cast.card,
-    ...(lucky.length ? { notes: lucky } : {}),
+    ...(notes.length ? { notes } : {}),
   };
 }

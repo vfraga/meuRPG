@@ -425,6 +425,9 @@ func (f *castFlow) pickSlot(ctx context.Context) error {
 	if f.abilityKey, err = f.s.abilityChoiceOf(ctx, f.c, f.call.spellKey, f.req.GetAbilityKey()); err != nil {
 		return err
 	}
+	if err := f.pickCondition(ctx); err != nil {
+		return err
+	}
 	if f.c.replay != nil { // the die a Cutting Words took off the spell attack roll (PM-04)
 		f.sp.ToHit -= int(f.c.replay.reduction)
 	}
@@ -661,7 +664,7 @@ func (f *castFlow) readModes(ctx context.Context) error {
 	var err error
 	f.out.modes, err = f.s.spellModes(ctx, f.c, f.m, f.v, f.cs, f.caster, f.req, f.call.key)
 	if err == nil {
-		f.sp.ToHit += rollbonus.Total(rollBonusesOf(f.out.modes.in.states, f.caster.ID, rules.RollAppliesAttack))
+		f.sp.ToHit += rollbonus.Total(rollBonusesOf(f.out.modes.in.states, f.caster.ID, rules.RollAppliesAttack, ""))
 	}
 	return err
 }
