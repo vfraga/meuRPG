@@ -272,6 +272,11 @@ func (x *deriver) issueChange(code, field, subject, change, message string) {
 	x.d.Issues = append(x.d.Issues, Issue{Code: code, Field: field, Message: message, Keys: x.issueKeys(code, field), ChangeMessage: change, ChangeSubject: subject})
 }
 
+// countedPast records, on the issue just raised, how far its count is past the number.
+func (x *deriver) countedPast(of string, n int) {
+	x.d.Issues[len(x.d.Issues)-1].past = countPast{of: of, n: n}
+}
+
 // countPT writes a count with its noun in Portuguese: "1 perícia", "2 perícias".
 func countPT(n int, one, many string) string {
 	if n == 1 {

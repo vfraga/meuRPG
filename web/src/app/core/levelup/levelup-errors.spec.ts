@@ -229,6 +229,24 @@ describe('an invocation swap beside a Pact Boon that does not allow it (#1241)',
     expect(failure('prerequisite', swapAndBoon)).toMatchObject({ message: clash, step: 'picks' });
   });
 
+  it('says the same when the boon comes by the table’s swap', () => {
+    const swapPick = {
+      group: 'pact_boon',
+      fromKey: 'feature:pact-of-the-chain',
+      toKey: 'feature:pact-of-the-blade',
+    };
+    expect(failure('prerequisite', { swapInvocationKey: 'o:held', swapPick })).toMatchObject({
+      message: clash,
+    });
+    expect(
+      failure('prerequisite', {
+        swapInvocationKey: 'o:held',
+        swapPick: { ...swapPick, group: 'cantrip' },
+      }),
+    ).toMatchObject({ message: plain });
+    expect(failure('prerequisite', { swapPick })).toMatchObject({ message: plain });
+  });
+
   it('keeps the general words without the code', () => {
     expect(failure('', swapAndBoon)).toMatchObject({ message: plain });
   });

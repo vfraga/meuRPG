@@ -1382,6 +1382,16 @@ type Issue struct {
 	// Idle is what a notice of the code IssueShieldIdle says: the weapon that takes both hands and the armor class with and
 	// without the shield. Only on a notice (Derived.Notices). Never in JSON.
 	Idle *ShieldIdle `json:"-"`
+	// past is how far a count of options or of spells known is past its number, on the issue that says so: checkNewIssues
+	// reads it. Never in JSON.
+	past countPast
+}
+
+// countPast is how many entries a list holds past its number; of names the pool of options, where one field holds
+// several counts.
+type countPast struct {
+	of string
+	n  int
 }
 
 // Issue codes.

@@ -421,6 +421,9 @@ func viewContent(c *rules.Content, m authz.Membership) *rules.Content {
 // levelUpOptionsFor is the options message the caller reads.
 func levelUpOptionsFor(m authz.Membership, r levelUpOptionsRead) *charactersv1.LevelUpOptions {
 	t := r.t
+	if !t.rules.PickSwapAllowed {
+		r.offer.WithoutPickSwaps() // the table does not use the swap rule
+	}
 	out := levelUpOptionsToProto(r.offer)
 	out.ClassChoices = classChoicesToProto(t.content, m, rules.LevelUpClasses(t.build, t.content))
 	out.Feats = featOptionsToProto(r.offer.Feats, t.rules.FeatsAllowed, isMaster(m))
@@ -428,9 +431,6 @@ func levelUpOptionsFor(m authz.Membership, r levelUpOptionsRead) *charactersv1.L
 	out.SkillSources = skillSourcesToProto(view, t.build, r.offer.SkillSources)
 	for i, sub := range r.offer.Subclasses {
 		out.Subclasses[i].SkillSources = skillSourcesToProto(view, t.build, sub.SkillSources)
-	}
-	if !t.rules.PickSwapAllowed {
-		out.SwapGroups = nil // the table does not use the swap rule
 	}
 	// A table feature's own swaps do not depend on the rule, nor on an Ability Score Improvement.
 	out.SwapGroups = append(out.SwapGroups, swapGroupsToProto(r.offer.FeatureSwaps)...)

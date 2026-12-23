@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/PuraFome/meuRPG/backend/internal/rules/srd51"
@@ -210,6 +211,9 @@ type LevelUpOffer struct {
 	// InvocationSwap is that swap: the invocations the sheet has, the ones it may take at the new level and the
 	// ones it cannot, with why. Zero where there is nothing to give up.
 	InvocationSwap SwapGroup
+	// invocationSwapWithoutPickSwaps is InvocationSwap at a table that does not play with the swap rule, where the
+	// rule's swap of the Pact Boon changes it; nil where it does not (WithoutPickSwaps).
+	invocationSwapWithoutPickSwaps *SwapGroup
 	// KnownSpellSwap is the swap of one known spell, at each level of a class that knows its spells: the spells of the
 	// class the sheet may give up and the ones it may take. Zero where there is no such swap.
 	KnownSpellSwap SwapGroup
@@ -687,7 +691,22 @@ func (o *LevelUpOffer) askChoices(c *content, b, bare Build, classKey string) {
 	o.CanSwapInvocation = classKey == classWarlock && slices.ContainsFunc(b.FeatureChoices, c.isInvocation)
 	if o.CanSwapInvocation {
 		boonAsked := slices.ContainsFunc(o.FeatureChoices, func(fc LevelUpFeatureChoice) bool { return fc.Feature.Key == pactBoonKey })
-		o.InvocationSwap = c.invocationSwap(b, atNewLevel, boonAsked)
+		boonSwapped := slices.ContainsFunc(o.PickSwaps, func(g SwapGroup) bool { return g.Group == SwapGroupPactBoon })
+		boonOpen := boonAsked && !slices.ContainsFunc(b.FeatureChoices, c.isPactBoon)
+		o.InvocationSwap = c.invocationSwap(b, atNewLevel, boonOpen || boonSwapped)
+		if boonSwapped {
+			plain := c.invocationSwap(b, atNewLevel, boonOpen)
+			o.invocationSwapWithoutPickSwaps = &plain
+		}
+	}
+}
+
+// WithoutPickSwaps makes the offer the one of a table that does not play with the swap rule: no PickSwaps, and the
+// invocation swap as the sheet's own Pact Boon leaves it.
+func (o *LevelUpOffer) WithoutPickSwaps() {
+	o.PickSwaps = nil
+	if o.invocationSwapWithoutPickSwaps != nil {
+		o.InvocationSwap = *o.invocationSwapWithoutPickSwaps
 	}
 }
 
@@ -738,14 +757,14 @@ func addBlockedReasons(reasons map[string]string, options []ChoiceOption) {
 }
 
 // invocationSwap is the warlock's swap of one invocation: the ones the sheet has, and the ones it does not, parted by
-// whether the sheet at the new level meets what they ask (atNewLevel). Where the level itself asks for the Pact Boon
-// (boonAsked) and the sheet has none, an invocation that lacks only a boon is in the pool: the level's check judges it
-// with the boon sent. A boon the table's rule swaps at the same level is judged as the sheet has it, before the swap.
-func (c *content) invocationSwap(b Build, atNewLevel ChoiceSet, boonAsked bool) SwapGroup {
+// whether the sheet at the new level meets what they ask (atNewLevel). Where the Pact Boon is open at the level
+// (boonOpen: the level asks for it and the sheet has none, or the table's rule offers it for a swap), an invocation
+// that lacks only a boon is in the pool: the level's check judges it with the boon sent.
+func (c *content) invocationSwap(b Build, atNewLevel ChoiceSet, boonOpen bool) SwapGroup {
 	g := SwapGroup{Group: SwapGroupInvocation, NamePT: swapGroupNames[SwapGroupInvocation]}
 	c.fillChoiceGroup(&g, b)
 	blocked := blockOptions(LevelUpFeatureChoice{Feature: NamedKey{Key: invocationsFeature}, Options: g.Pool}, atNewLevel).Blocked
-	if boonAsked && !slices.ContainsFunc(b.FeatureChoices, c.isPactBoon) {
+	if boonOpen {
 		wanting := c.wantingOnlyBoon(atNewLevel)
 		blocked = slices.DeleteFunc(blocked, func(o LevelUpBlockedOption) bool { return wanting[o.Key] })
 	}
@@ -1374,7 +1393,7 @@ func checkLevelUp(before, after Build, sent sentSwaps, c *content) *LevelUpError
 	// subclass's, which are not in the options' top level while it is due.
 	offer, _ := levelUpOptionsWith(before, idx, classKey, c, sub)
 	swap, swapped := swapOf(before, after, offer)
-	swaps := levelSwaps{pick: swap, picked: swapped, features: sent.groups(offer.FeatureSwaps), invocation: sent.invocation}
+	swaps := levelSwaps{pick: swap, picked: swapped, features: sent.groups(offer.FeatureSwaps), invocation: sent.invocation, invocationsAsked: invocationsAsked(offer)}
 	offOwnList, lerr := checkSpells(before, after, offer, offer.SpellList, swapped && swap.Group == SwapGroupCantrip, sent, c)
 	if lerr != nil {
 		return lerr
@@ -1387,7 +1406,7 @@ func checkLevelUp(before, after Build, sent sentSwaps, c *content) *LevelUpError
 	if lerr := c.checkLevelUpSkills(before, after, offer); lerr != nil {
 		return lerr
 	}
-	if lerr := checkNewIssues(dBefore, dAfter, offOwnList); lerr != nil {
+	if lerr := checkNewIssues(before, after, dBefore, dAfter, offOwnList, sent.knownSpell != ""); lerr != nil {
 		return lerr
 	}
 	return c.checkNewSpellLevels(before, after, offer.MaxSpellLevel)
@@ -1527,22 +1546,56 @@ func (c *content) checkNewPicksPlaced(before, after Build) *LevelUpError {
 }
 
 // checkNewIssues refuses the first problem the sheet after has and the sheet
-// before did not: it must not end up with one. Magical Secrets spells
-// (offOwnList) are off the class list on purpose. The fit issue is the master's advisory and is never one.
-func checkNewIssues(dBefore, dAfter Derived, offOwnList map[string]bool) *LevelUpError {
-	had := map[string]bool{}
+// before did not: it must not end up with one. A pool of options past its number, and the spells known where one is swapped (knownSwapped), are new only further past
+// it. A problem of an entry of a list is known by the key of the entry, not by
+// its place (issueIdentity). Magical Secrets spells (offOwnList, by the fields of the sheet after) are off the class
+// list on purpose. The fit issue is the master's advisory and is never one.
+func checkNewIssues(before, after Build, dBefore, dAfter Derived, offOwnList map[string]bool, knownSwapped bool) *LevelUpError {
+	had, past := map[string]bool{}, map[string]int{}
 	for _, is := range dBefore.Issues {
-		had[is.ID()] = true
+		had[issueIdentity(is, before)] = true
+		if is.past.n > 0 {
+			id := countIdentity(is)
+			past[id] = max(past[id], is.past.n)
+		}
 	}
 	for _, is := range dAfter.Issues {
 		if is.Code == IssueSpellNotOnList && offOwnList[is.Field] || is.Code == IssuePickFit {
 			continue // the master's fit issue never blocks a level: a new pick is judged by checkNewPicksPlaced
 		}
-		if !had[is.ID()] {
+		if is.past.n > 0 && is.past.n <= past[countIdentity(is)] && (is.Code == IssueChoiceCount || knownSwapped) {
+			continue // no further past its number than the sheet was
+		}
+		if !had[issueIdentity(is, after)] {
 			return &LevelUpError{Field: is.Field, Reason: LevelUpReasonSheetIssue, Code: is.Code, Message: is.Message}
 		}
 	}
 	return nil
+}
+
+// countIdentity is what a count past its number is known by: not by its sentence, which holds the numbers.
+func countIdentity(is Issue) string { return is.Code + "|" + is.Field + "|" + is.past.of }
+
+// issueIdentity is Issue.ID with the place of an entry of the sheet b replaced by the entry's key, in the lists a level
+// up may take an entry out of: a swap moves the later entries, and their problems are the same ones.
+func issueIdentity(is Issue, b Build) string {
+	list, rest, indexed := strings.Cut(is.Field, "[")
+	if indexed && is.Lost == nil && is.Idle == nil { // those two are told apart without the place already
+		var keys []string
+		switch list {
+		case "full.cantrip_keys":
+			keys = b.Cantrips
+		case "full.known_spell_keys":
+			keys = b.SpellsKnown
+		case "full.feature_choice_keys":
+			keys = b.FeatureChoices
+		}
+		place, tail, _ := strings.Cut(rest, "]")
+		if i, err := strconv.Atoi(place); err == nil && i >= 0 && i < len(keys) {
+			is.Field = list + "[" + keys[i] + "]" + tail
+		}
+	}
+	return is.ID()
 }
 
 // checkLevelUpChoices checks the picks of the choice engine against the new level: the
@@ -1561,7 +1614,43 @@ func checkLevelUpChoices(before, after Build, classKey string, swaps levelSwaps,
 			return refuse("full.feature_choice_text", LevelUpReasonLocked, "a text already written does not change")
 		}
 	}
-	return checkChoiceProblems(c.choiceSet(before), c.choiceSet(after), openedByPick(before, after))
+	if lerr := checkChoiceProblems(c.choiceSet(before), c.choiceSet(after), openedByPick(before, after)); lerr != nil {
+		return lerr
+	}
+	return checkInvocationSwapped(before, after, swaps, c)
+}
+
+// invocationsAsked is how many new Eldritch Invocations the offer asks: the new level's and the ones an earlier level
+// left open.
+func invocationsAsked(offer LevelUpOffer) int {
+	n := 0
+	for _, fc := range offer.FeatureChoices {
+		if fc.Feature.Key == invocationsFeature {
+			n += fc.Choose
+		}
+	}
+	for _, g := range offer.LateChoices {
+		for _, ch := range g.Choices {
+			if ch.FeatureKey == invocationsFeature {
+				n += ch.Missing()
+			}
+		}
+	}
+	return n
+}
+
+// checkInvocationSwapped refuses an invocation given up with none in its place: the sheet gains that one beside the
+// ones the level asks, also when it held more than its number. More than that is refused by the count.
+func checkInvocationSwapped(before, after Build, swaps levelSwaps, c *content) *LevelUpError {
+	if swaps.invocation == "" {
+		return nil
+	}
+	news, _ := added(before.FeatureChoices, after.FeatureChoices)
+	gained := len(slices.DeleteFunc(news, func(k string) bool { return !c.isInvocation(k) }))
+	if want := swaps.invocationsAsked + 1; gained < want {
+		return refuse(levelUpChoicesField, LevelUpReasonFeatureChoice, "%d invocations come in at this level, got %d", want, gained)
+	}
+	return nil
 }
 
 // openedByPick are the plain options the new sheet picked that the sheet before did not have:
@@ -1588,6 +1677,8 @@ type levelSwaps struct {
 	features []SwapGroup
 	// invocation is the one the request gives up, or "".
 	invocation string
+	// invocationsAsked is how many new invocations the level and its late choices ask.
+	invocationsAsked int
 }
 
 // excuses says the swap of the table's rule gives up the pick k.
@@ -1629,15 +1720,67 @@ func checkChoiceProblems(setBefore, setAfter ChoiceSet, opened map[string]bool) 
 		late[p.ChoiceKey] = true
 	}
 	opens := openedChoices(setBefore, setAfter, opened)
+	past, pastAfter := overflowSizes(setBefore), overflowSizes(setAfter)
 	for _, p := range setAfter.ChoiceProblems(true) {
 		if p.Code == ChoiceProblemMissing && opens[p.ChoiceKey] {
 			continue
 		}
-		if lerr := choiceProblemRefusal(p, late[p.ChoiceKey], had[p.Code+"|"+p.ChoiceKey+"|"+p.OptionKey]); lerr != nil {
-			return lerr
+		if p, excused := pastNotNew(p, past, pastAfter, setBefore, setAfter); !excused {
+			if lerr := refuseChoiceProblem(p, late, had, setBefore); lerr != nil {
+				return lerr
+			}
 		}
 	}
 	return nil
+}
+
+// pastNotNew says the problem p of an overflow is no problem of the level: the pool holds no more past its number than
+// the sheet had. A new pick it holds that cannot be taken is returned as one without its prerequisite.
+func pastNotNew(p ChoiceProblem, past, pastAfter map[string]int, setBefore, setAfter ChoiceSet) (ChoiceProblem, bool) {
+	if p.pool == "" || pastAfter[p.pool] > past[p.pool] {
+		return p, false
+	}
+	if !setAfter.blocks(p.ChoiceKey, p.OptionKey) || setBefore.holds(p.ChoiceKey, p.OptionKey) {
+		return p, true
+	}
+	p.Code = ChoiceProblemPrerequisite
+	return p, false
+}
+
+// refuseChoiceProblem is choiceProblemRefusal over what the sheet before had, with the code only for a pick made at
+// this level.
+func refuseChoiceProblem(p ChoiceProblem, late, had map[string]bool, setBefore ChoiceSet) *LevelUpError {
+	lerr := choiceProblemRefusal(p, late[p.ChoiceKey], had[p.Code+"|"+p.ChoiceKey+"|"+p.OptionKey])
+	if lerr != nil && setBefore.holds(p.ChoiceKey, p.OptionKey) {
+		lerr.Code = ""
+	}
+	return lerr
+}
+
+// overflowSizes is how many picks each pool holds past its number.
+func overflowSizes(set ChoiceSet) map[string]int {
+	out := map[string]int{}
+	for _, p := range set.ChoiceProblems(false) {
+		if p.pool != "" {
+			out[p.pool]++
+		}
+	}
+	return out
+}
+
+// holds says the sheet already had this pick of the choice: one of a feature's options is held by whichever choice of
+// the pool took it, any other by its own choice.
+func (s ChoiceSet) holds(choiceKey, option string) bool {
+	return slices.ContainsFunc(s.Groups, func(g ChoiceGroup) bool {
+		return slices.ContainsFunc(g.Choices, func(ch Choice) bool {
+			return (ch.plain || ch.Key == choiceKey) && (slices.Contains(ch.Picked, option) || slices.Contains(ch.Overflow, option))
+		})
+	})
+}
+
+// blocks says the choice offers the option as one that cannot be taken.
+func (s ChoiceSet) blocks(choiceKey, option string) bool {
+	return slices.ContainsFunc(optionsOfChoice(choiceKey, s), func(o ChoiceOption) bool { return o.Key == option && o.Blocked() })
 }
 
 // openedChoices are the choices of the new sheet that the sheet before did not ask and that a plain option

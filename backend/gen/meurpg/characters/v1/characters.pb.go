@@ -11339,8 +11339,9 @@ type LevelUpRefusal struct {
 	Field  string               `protobuf:"bytes,1,opt,name=field,proto3" json:"field,omitempty"`
 	Reason LevelUpRefusalReason `protobuf:"varint,2,opt,name=reason,proto3,enum=meurpg.characters.v1.LevelUpRefusalReason" json:"reason,omitempty"`
 	// With SHEET_ISSUE: the Issue code, such as "spell_count" or "spell_level".
-	// With FEATURE_CHOICE: "prerequisite" when a pick does not meet its
-	// prerequisite, else empty.
+	// With FEATURE_CHOICE: "prerequisite" when a pick made at this level does not
+	// meet its prerequisite, else empty (also when a swap leaves a pick the sheet
+	// already had without its prerequisite).
 	IssueCode string `protobuf:"bytes,3,opt,name=issue_code,json=issueCode,proto3" json:"issue_code,omitempty"`
 	// With the MULTICLASS_PREREQUISITE reasons: the class, the ability the
 	// character lacks, the score the class asks for and the one the character has.

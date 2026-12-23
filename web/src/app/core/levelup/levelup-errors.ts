@@ -125,14 +125,17 @@ const REFUSAL_MESSAGES: Readonly<Partial<Record<LevelUpRefusalReason, string>>> 
 
 const REFUSAL_FALLBACK = 'As regras não aceitaram as escolhas. Confira cada passo.';
 
-/** Whether the choices sent hold both an invocation swap and a Pact Boon picked at this level. */
+/** Whether the choices sent hold both an invocation swap and a Pact Boon that comes in at this level: picked by the
+ * level, or by the table's swap. */
 export function boonBesideSwap(
   featureChoices: readonly LevelUpFeatureChoice[],
   choices: LevelUpChoicesInit,
 ): boolean {
   const boons = featureChoices.find((f) => f.feature?.key === 'feature:pact-boon')?.options ?? [];
   return (
-    !!choices.swapInvocationKey && boons.some((b) => choices.featureChoiceKeys?.includes(b.key))
+    !!choices.swapInvocationKey &&
+    (choices.swapPick?.group === 'pact_boon' ||
+      boons.some((b) => choices.featureChoiceKeys?.includes(b.key)))
   );
 }
 

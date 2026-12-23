@@ -636,6 +636,7 @@ func (s *spellSheet) checkKnownCount() {
 		subject, change := s.whoCasts("conhece", countPT(limit, "magia", "magias"), "magias conhecidas", limit, n, s.extraKnown > 0)
 		x.issueChange(IssueSpellCount, "full.known_spell_keys", subject, change,
 			fmt.Sprintf("Há %d magias conhecidas; o personagem conhece %d.", n, limit))
+		x.countedPast("", n-limit)
 	}
 	if n < s.knownMax {
 		x.d.OpenChoices = append(x.d.OpenChoices, OpenChoice{Kind: OpenChoiceSpellsKnown, Missing: s.knownMax - n})

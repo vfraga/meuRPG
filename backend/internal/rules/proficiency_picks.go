@@ -326,10 +326,11 @@ func (cb *choiceBuilder) languageChoice(g *groupBuild, owner string) {
 		keys = append(keys, k)
 	}
 	slices.SortFunc(keys, func(a, b string) int { return strings.Compare(foldPT(c.namePT(a)), foldPT(c.namePT(b))) })
-	spoken := cb.spokenLanguages()
+	spoken, enemies := cb.spokenLanguages(), cb.enemyLanguages()
 	for _, k := range keys {
 		o := ChoiceOption{Key: k, Stored: ScopedChoice(key, k), NamePT: c.namePT(k)}
-		if spoken[k] {
+		// A pick the sheet already holds stays: the enemy's language only closes the ones still open.
+		if spoken[k] || enemies[k] && !slices.Contains(cb.scoped[key], k) {
 			blockOption(&o, "Você já fala este idioma.")
 		}
 		ch.Options = append(ch.Options, o)
@@ -399,6 +400,32 @@ func (cb *choiceBuilder) spokenLanguages() map[string]bool {
 		}
 	}
 	return out
+}
+
+// enemyLanguages are the languages of the favored enemies the ranger has reached, read from the picks themselves: the
+// free picks of a race and a background are made before the classes' choices.
+func (cb *choiceBuilder) enemyLanguages() map[string]bool {
+	out := map[string]bool{}
+	for _, oc := range cb.x.classes {
+		for level := 1; level <= oc.level; level++ {
+			classFeatures, subFeatures := cb.c.levelFeatures(oc.key, oc.subclass, level)
+			cb.addEnemyLanguages(out, slices.Concat(classFeatures, subFeatures))
+		}
+	}
+	return out
+}
+
+func (cb *choiceBuilder) addEnemyLanguages(out map[string]bool, features []string) {
+	for _, fk := range features {
+		if !isFavoredEnemy(fk) {
+			continue
+		}
+		for _, l := range cb.scoped[LanguagePickKey(fk)] {
+			if cb.c.languages[l] != nil {
+				out[l] = true
+			}
+		}
+	}
 }
 
 // toolsHad are the tool proficiencies the character has without a pick: the class's, the race's and the

@@ -138,6 +138,9 @@ type Choice struct {
 	Advisory bool
 
 	family string
+	// pool is the key of the first choice of the pool whose picks overflow into this one, "" for a choice that keeps
+	// its own.
+	pool string
 	// plain says the picks are options written as their own keys (a fighting style),
 	// which the level-up's feature choices carry; the others are scoped picks.
 	plain bool
@@ -296,6 +299,8 @@ type ChoiceProblem struct {
 	LabelPT          string
 	Picked, Required int
 	OptionKey        string
+	// pool names the pool of a pick past the number its choice takes (Choice.pool), "" for any other problem.
+	pool string
 }
 
 // The codes of a ChoiceProblem.
@@ -342,8 +347,9 @@ func unmetProblems(out []ChoiceProblem, ch Choice) []ChoiceProblem {
 
 // overflowProblems are the picks past the number a choice takes.
 func overflowProblems(out []ChoiceProblem, ch Choice) []ChoiceProblem {
+	pool := cmp.Or(ch.pool, ch.Key)
 	for _, k := range ch.Overflow {
-		out = append(out, ChoiceProblem{Code: ChoiceProblemNotOffered, ChoiceKey: ch.Key, Field: choiceKeysField, LabelPT: ch.LabelPT, Picked: len(ch.Picked), Required: ch.Picks, OptionKey: k})
+		out = append(out, ChoiceProblem{Code: ChoiceProblemNotOffered, ChoiceKey: ch.Key, Field: choiceKeysField, LabelPT: ch.LabelPT, Picked: len(ch.Picked), Required: ch.Picks, OptionKey: k, pool: pool})
 	}
 	return out
 }
