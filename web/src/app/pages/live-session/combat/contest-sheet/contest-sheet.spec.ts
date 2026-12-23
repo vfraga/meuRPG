@@ -43,6 +43,8 @@ import {
   textOf,
 } from '../../../../core/combat/contest-testing';
 import { ContestSheet, type ContestSheetData } from './contest-sheet';
+import { answerWarnings, warningError } from '../../../../shared/rule-warning/rule-warning-testing';
+import { MasterRule } from '../../../../../gen/meurpg/play/v1/rule_warning_pb';
 
 const plain = (s: string | null | undefined) =>
   (s ?? '').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
@@ -657,5 +659,58 @@ describe('ContestSheet', () => {
       expect(text()).toContain('Esperando o mestre. O turno continua quando ele responder.');
       expect(state.encounter()?.reactionWait?.titlePt).toBe('Esperando o mestre');
     });
+  });
+});
+
+describe('ContestSheet: the master’s warning', () => {
+  it('asks first; "Cancelar" keeps the picks, a yes sends the listed rules', async () => {
+    Element.prototype.scrollTo = vi.fn() as never;
+    const api = new FakeContestClient();
+    const warned = warningError([MasterRule.GRAPPLE_SIZE]);
+    const start = vi
+      .spyOn(api, 'start')
+      .mockRejectedValueOnce(warned)
+      .mockRejectedValueOnce(warned);
+    const state = new CombatState();
+    state.encounter.set(table());
+    const close = vi.fn();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ContestClient, useValue: api.as() },
+        {
+          provide: MAT_DIALOG_DATA,
+          useValue: {
+            campaignId: 'c',
+            encounterId: 'enc',
+            initiatorId: 't',
+            purpose: ContestPurpose.GRAPPLE,
+            attack: grappleOption(),
+            diceMode: DiceMode.PLAYERS_CHOOSE,
+            preference: DicePreference.APP,
+            state,
+            contests: new ContestState(),
+          },
+        },
+        { provide: MatDialogRef, useValue: { close, disableClose: false } },
+      ],
+    });
+    const dialog = answerWarnings(false, true);
+    const fixture = TestBed.createComponent(ContestSheet);
+    fixture.detectChanges();
+    const cmp = fixture.componentInstance as unknown as {
+      roll(die: { faces: number[] }): Promise<void>;
+      targetId(): string | null;
+      error(): string;
+    };
+
+    await cmp.roll({ faces: [14] });
+    expect(dialog.opened[0].subtitle).toBe('Toren · Agarrar');
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(cmp.targetId()).toBe('h');
+    expect(cmp.error()).toBe('');
+
+    await cmp.roll({ faces: [14] });
+    expect(start.mock.lastCall?.[0].confirmedRules).toEqual([MasterRule.GRAPPLE_SIZE]);
+    expect(start.mock.lastCall?.[0].die).toEqual({ faces: [14] });
   });
 });

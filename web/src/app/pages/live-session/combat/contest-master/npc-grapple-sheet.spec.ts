@@ -19,6 +19,8 @@ import { ContestClient } from '../../../../core/combat/contest-client';
 import { ContestState } from '../../../../core/combat/contest-state';
 import { FakeContestClient, contestView, textOf } from '../../../../core/combat/contest-testing';
 import { type NpcGrappleData, NpcGrappleSheet } from './npc-grapple-sheet';
+import { answerWarnings, warningError } from '../../../../shared/rule-warning/rule-warning-testing';
+import { MasterRule } from '../../../../../gen/meurpg/play/v1/rule_warning_pb';
 
 function setup(over: Partial<NpcGrappleData> = {}) {
   const api = new FakeContestClient();
@@ -175,5 +177,28 @@ describe('NpcGrappleSheet, a creature grapples or shoves', () => {
     await settle();
     expect(el.querySelector('[role="alert"]')).toBeTruthy();
     expect(close).not.toHaveBeenCalled();
+  });
+});
+
+describe('NpcGrappleSheet: the master’s warning', () => {
+  it('"Cancelar" keeps the form open, a yes sends the listed rules', async () => {
+    const { api, fixture, close } = setup();
+    const warned = warningError([MasterRule.GRAPPLE_SIZE]);
+    const start = vi
+      .spyOn(api, 'start')
+      .mockRejectedValueOnce(warned)
+      .mockRejectedValueOnce(warned);
+    answerWarnings(false, true);
+    const cmp = fixture.componentInstance as unknown as {
+      start(die: { inApp: true }): Promise<void>;
+    };
+
+    await cmp.start({ inApp: true });
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(close).not.toHaveBeenCalled();
+
+    await cmp.start({ inApp: true });
+    expect(start.mock.lastCall?.[0].confirmedRules).toEqual([MasterRule.GRAPPLE_SIZE]);
+    expect(close).toHaveBeenCalled();
   });
 });

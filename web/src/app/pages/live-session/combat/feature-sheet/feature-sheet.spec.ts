@@ -7,6 +7,10 @@ import { CombatState } from '../../../../core/combat/combat-state';
 import { encounter } from '../../../../core/combat/combat-testing';
 import { FeatureSheet } from './feature-sheet';
 import { fakeCombatClient } from '../../../../core/combat/combat-client-testing';
+import { answerWarnings, warningError } from '../../../../shared/rule-warning/rule-warning-testing';
+import { MasterRule } from '../../../../../gen/meurpg/play/v1/rule_warning_pb';
+import { create } from '@bufbuild/protobuf';
+import { EncounterSchema } from '../../../../../gen/meurpg/play/v1/combat_pb';
 
 describe('FeatureSheet', () => {
   function open(takeAction: ReturnType<typeof vi.fn>) {
@@ -61,5 +65,52 @@ describe('FeatureSheet', () => {
     const keys = takeAction.mock.calls.map((c) => c[5] as string);
     expect(keys[1]).toBe(keys[0]);
     expect(keys[2]).not.toBe(keys[0]);
+  });
+});
+
+describe('FeatureSheet: the master’s warning', () => {
+  it('"Cancelar" leaves the roll to be made, a yes sends the listed rules', async () => {
+    const warned = warningError([MasterRule.BONUS_ACTION_USED]);
+    const takeAction = vi
+      .fn()
+      .mockRejectedValueOnce(warned)
+      .mockRejectedValueOnce(warned)
+      .mockResolvedValue({ encounter: create(EncounterSchema, { id: 'e1' }) });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: CombatClient, useValue: fakeCombatClient({ takeAction }) },
+        { provide: MatDialogRef, useValue: { close: vi.fn() } },
+        {
+          provide: MAT_DIALOG_DATA,
+          useValue: {
+            campaignId: 'c1',
+            encounterId: 'e1',
+            combatantId: 'a',
+            actionKey: 'feature:second-wind',
+            name: 'Retomar o Fôlego',
+            cost: 'Ação bônus',
+            diceMode: DiceMode.PLAYERS_CHOOSE,
+            preference: DicePreference.APP,
+            state: new CombatState(),
+          },
+        },
+      ],
+    });
+    answerWarnings(false, true);
+    const fixture = TestBed.createComponent(FeatureSheet);
+    fixture.detectChanges();
+    const cmp = fixture.componentInstance as unknown as {
+      use(die: { sum: number }): Promise<void>;
+      used(): boolean;
+    };
+
+    await cmp.use({ sum: 6 });
+    expect(takeAction).toHaveBeenCalledTimes(1);
+    expect(cmp.used()).toBe(false);
+
+    await cmp.use({ sum: 6 });
+    expect(takeAction.mock.lastCall?.[4]).toEqual({ sum: 6 });
+    expect(takeAction.mock.lastCall?.[11]).toEqual([MasterRule.BONUS_ACTION_USED]);
+    expect(cmp.used()).toBe(true);
   });
 });

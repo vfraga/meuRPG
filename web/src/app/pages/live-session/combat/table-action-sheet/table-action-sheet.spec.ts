@@ -15,6 +15,8 @@ import { CombatState } from '../../../../core/combat/combat-state';
 import { encounter } from '../../../../core/combat/combat-testing';
 import { TableActionSheet } from './table-action-sheet';
 import { nextTurn } from '../../../../../test-settle';
+import { answerWarnings, warningError } from '../../../../shared/rule-warning/rule-warning-testing';
+import { MasterRule } from '../../../../../gen/meurpg/play/v1/rule_warning_pb';
 
 /** An invented table feature: spends 1 to 3 points of a pool and heals 1d6 per point; `bare` has no result at all. */
 const option = (
@@ -172,5 +174,25 @@ describe('TableActionSheet: "Quantos?", who gets it, and the roll', () => {
     expect(close).not.toHaveBeenCalled();
     answer({ encounter: encounter({ id: 'e1' }), healed: 4 });
     await fixture.whenStable();
+  });
+
+  // The master's warning.
+  it('"Cancelar" leaves the sheet unused, a yes sends the listed rules', async () => {
+    const { takeAction, fixture } = open(option({ heal: false, costMax: 0, tempHp: 4 }));
+    const warned = warningError([MasterRule.ACTION_USED]);
+    takeAction.mockRejectedValueOnce(warned).mockRejectedValueOnce(warned);
+    answerWarnings(false, true);
+    const cmp = fixture.componentInstance as unknown as {
+      use(die: undefined): Promise<void>;
+      used(): boolean;
+    };
+
+    await cmp.use(undefined);
+    expect(takeAction).toHaveBeenCalledTimes(1);
+    expect(cmp.used()).toBe(false);
+
+    await cmp.use(undefined);
+    expect(takeAction.mock.lastCall?.[11]).toEqual([MasterRule.ACTION_USED]);
+    expect(cmp.used()).toBe(true);
   });
 });
