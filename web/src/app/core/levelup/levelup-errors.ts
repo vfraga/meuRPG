@@ -5,11 +5,14 @@ import {
   CharacterBlockedSchema,
   LevelUpRefusalReason,
   LevelUpRefusalSchema,
+  type ChoiceGroup,
+  type LevelUpFeatureChoice,
   type LevelUpRefusal,
 } from '../../../gen/meurpg/characters/v1/characters_pb';
 import { XpMode } from '../../../gen/meurpg/campaigns/v1/campaigns_pb';
 import { describeConnectError } from '../connect/connect-errors';
 import { formatInt, tight } from '../format/text';
+import type { LevelUpChoicesInit } from './levelup-client';
 import type { StepKey } from './levelup-flow';
 
 /** The step of every refused rule that is not about a retired option. */
@@ -48,6 +51,11 @@ function retiredChoiceStep(field: string): StepKey | null {
   return /spell|cantrip/.test(field) ? 'spells' : null;
 }
 
+/** The one panel "Trocar uma escolha" is in Habilidades where the level has that step, else in Escolhas. */
+function swapPanelStep(abilityStep: boolean): StepKey {
+  return abilityStep ? 'abilities' : 'picks';
+}
+
 /** The step a refused rule belongs to, so the message can send the player there; `abilityStep` says whether the level has
  * the Habilidades step (where the swap panel is, if so). */
 export function refusalStep(
@@ -63,10 +71,9 @@ export function refusalStep(
   }
   if (
     reason === LevelUpRefusalReason.SWAP_NOT_ALLOWED &&
-    field.startsWith('choices.swap_feature')
+    /^choices\.swap_(feature|known_spell|invocation)/.test(field)
   ) {
-    // The one panel "Trocar uma escolha" is in Habilidades where the level has that step, else in Escolhas.
-    return abilityStep ? 'abilities' : 'picks';
+    return swapPanelStep(abilityStep);
   }
   return REFUSAL_STEPS[reason] ?? null;
 }
@@ -123,8 +130,89 @@ const REFUSAL_MESSAGES: Readonly<Partial<Record<LevelUpRefusalReason, string>>> 
 
 const REFUSAL_FALLBACK = 'As regras não aceitaram as escolhas. Confira cada passo.';
 
-/** What a rule the level broke says, by its reason (never by the server's message). */
-export function refusalMessage(refusal: Pick<LevelUpRefusal, 'reason'>): string {
+/** Where the Pact Boon beside an invocation swap comes in from: the level asks for it, or the table's swap brings it. */
+export type BoonSource = 'level' | 'table';
+
+const INVOCATIONS = 'feature:eldritch-invocations';
+
+/**
+ * Whether the choices sent hold a new invocation beside the one the swap takes (`taken`): one the level asks for, or one
+ * an earlier level left behind (`lateChoices`).
+ */
+function ownInvocationSent(
+  featureChoices: readonly LevelUpFeatureChoice[],
+  lateChoices: readonly ChoiceGroup[],
+  choices: LevelUpChoicesInit,
+  taken: string,
+): boolean {
+  const invocations = new Set([
+    ...featureChoices
+      .filter((f) => f.feature?.key === INVOCATIONS)
+      .flatMap((f) => f.options.map((o) => o.key)),
+    ...lateChoices
+      .flatMap((g) => g.choices)
+      .filter((c) => c.featureKey === INVOCATIONS)
+      .flatMap((c) => c.options.map((o) => o.storedKey)),
+  ]);
+  return [...(choices.featureChoiceKeys ?? []), ...(choices.lateChoiceKeys ?? [])].some(
+    (k) => k !== taken && invocations.has(k),
+  );
+}
+
+/**
+ * Where the choices sent take both an invocation swap and a new Pact Boon from, or `null` when they do not hold both.
+ * A refusal does not name the pick, so it is `null` too when the choices hold a new invocation besides the swap's
+ * (`taken`): the page cannot know which of them fails.
+ */
+export function boonBesideSwap(
+  featureChoices: readonly LevelUpFeatureChoice[],
+  choices: LevelUpChoicesInit,
+  taken = '',
+  lateChoices: readonly ChoiceGroup[] = [],
+): BoonSource | null {
+  if (
+    !choices.swapInvocationKey ||
+    ownInvocationSent(featureChoices, lateChoices, choices, taken)
+  ) {
+    return null;
+  }
+  if (choices.swapPick?.group === 'pact_boon') {
+    return 'table';
+  }
+  const boons = featureChoices.find((f) => f.feature?.key === 'feature:pact-boon')?.options ?? [];
+  return boons.some((b) => choices.featureChoiceKeys?.includes(b.key)) ? 'level' : null;
+}
+
+/** A refused rule as the screen reads it: the message's and the step's one condition takes the code too. */
+type Refused = Pick<LevelUpRefusal, 'reason'> & Partial<Pick<LevelUpRefusal, 'issueCode'>>;
+
+/** The source of the boon when the refusal is the clash of the two choices: an unmet prerequisite (`issue_code`). */
+function boonClash(refusal: Refused, boon: BoonSource | null): BoonSource | null {
+  return refusal.reason === LevelUpRefusalReason.FEATURE_CHOICE &&
+    refusal.issueCode === 'prerequisite'
+    ? boon
+    : null;
+}
+
+/** The step the message sends the player to. A boon that comes by the table's swap is chosen in the swap panel. */
+export function stepOfRefusal(
+  refusal: Refused & Pick<LevelUpRefusal, 'field'>,
+  abilityStep = true,
+  boon: BoonSource | null = null,
+): StepKey | null {
+  return boonClash(refusal, boon) === 'table'
+    ? swapPanelStep(abilityStep)
+    : refusalStep(refusal.reason, refusal.field, abilityStep);
+}
+
+/**
+ * What a rule the level broke says, by its reason and, for a pick with an unmet prerequisite beside an invocation swap
+ * and a Pact Boon (`boon`, see `boonBesideSwap`), which two choices clash. Never by the server's message.
+ */
+export function refusalMessage(refusal: Refused, boon: BoonSource | null = null): string {
+  if (boonClash(refusal, boon)) {
+    return 'A invocação que entra pela troca exige outra Dádiva do Pacto. Mude uma das duas escolhas.';
+  }
   return REFUSAL_MESSAGES[refusal.reason] ?? REFUSAL_FALLBACK;
 }
 
@@ -177,7 +265,11 @@ export type LevelUpFailure =
  * that was broken (`LevelUpRefusal`) or why the character cannot level up
  * (`CharacterBlocked`), and the rest are plain codes.
  */
-export function describeLevelUpFailure(err: unknown, abilityStep = true): LevelUpFailure {
+export function describeLevelUpFailure(
+  err: unknown,
+  abilityStep = true,
+  boon: BoonSource | null = null,
+): LevelUpFailure {
   const e = ConnectError.from(err, Code.Unavailable);
   if (e.code === Code.Aborted) {
     return {
@@ -191,8 +283,8 @@ export function describeLevelUpFailure(err: unknown, abilityStep = true): LevelU
     if (refusal) {
       return {
         kind: 'refusal',
-        message: refusalMessage(refusal),
-        step: refusalStep(refusal.reason, refusal.field, abilityStep),
+        message: refusalMessage(refusal, boon),
+        step: stepOfRefusal(refusal, abilityStep, boon),
         reason: refusal.reason,
       };
     }

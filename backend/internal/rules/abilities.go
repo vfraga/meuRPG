@@ -98,6 +98,7 @@ func (x *deriver) abilityScore(a Ability, raceBonus int) {
 		Ability: a, NamePT: x.c.namePT(string(a)),
 		Base: base, RaceBonus: raceBonus, ManualBonus: manual, Bonus: raceBonus + manual,
 		Score: score, Modifier: x.mods[a],
+		OwnScore: score, ItemScore: min(max(x.b.ItemAbilityScores[a], 0), MaxScore),
 	})
 }
 
@@ -129,37 +130,74 @@ func (x *deriver) abilityChoiceHint(picked int) {
 }
 
 // abilityEffects adds the features that raise a score (Primal Champion) to the
-// scores abilities computed, up to each effect's cap, and then reports a score
-// above 20 that nothing explains: a positive manual bonus is where a magic item
-// that raises a score goes (the SRD lets an item pass 20), and a feature's cap
-// lifts the ceiling for the score it raised.
+// character's own scores, up to each effect's cap, then puts the item's score in
+// place of a lower own one, and then reports an own score above its ceiling,
+// whatever a manual bonus or an item gives. The item comes in last, so no feature
+// adds to it, and every number made after this reads the total.
 func (x *deriver) abilityEffects() {
+	for i := range x.d.Abilities {
+		x.raiseOwnScore(i)
+	}
 	for i, ab := range x.d.Abilities {
-		ceiling, score := MaxNormalScore, ab.Score
-		for _, a := range x.active {
-			e := a.effect
-			if e.Type != "modifier" || e.Target != "score."+string(ab.Ability) || len(e.Tags) > 0 || !x.applies(a) {
-				continue
-			}
-			v, ok := x.value(a)
-			if !ok {
-				continue
-			}
-			ceiling = max(ceiling, e.Cap)
-			score = max(score, min(score+v, e.Cap))
-		}
-		if score != ab.Score {
-			x.d.Abilities[i].Bonus += score - ab.Score
-			x.d.Abilities[i].Score, x.d.Abilities[i].Modifier = score, modifier(score)
-			x.scores[ab.Ability], x.mods[ab.Ability] = score, modifier(score)
-		}
-		if score > ceiling && ab.ManualBonus <= 0 {
+		x.setScore(i, ab.Score+ab.itemLift())
+		if own, ceiling := ab.ownAndCeiling(); own > ceiling {
 			x.issue(IssueScoreAbove20, "full.base_scores."+protoAbility[ab.Ability], "%s passa de %d, o máximo normal de um personagem.", x.c.namePT(string(ab.Ability)), ceiling)
 		}
 	}
-	// The carrying capacity is 15 pounds times the Strength score (SRD 5.1, "Carrying Capacity").
-	x.d.CarryCapacityLb = min(max(x.modifiers(CarryCapacityTarget, 15*x.scores[STR]), 0), MaxCarryCapacityLb)
+	// The carrying capacity is 15 pounds times the Strength score, times the factor of the size (SRD 5.1, "Carrying
+	// Capacity" and "Size and Strength").
+	num, den := carrySizeFactor(x.d.Size)
+	x.d.CarryCapacityLb = min(max(x.modifiers(CarryCapacityTarget, carryPoundsPerStrength*x.scores[STR]*num/den), 0), MaxCarryCapacityLb)
 	x.damageReductions()
+}
+
+// raiseOwnScore adds the features that raise the ability to the character's own
+// score, and keeps the ceiling they leave it.
+func (x *deriver) raiseOwnScore(i int) {
+	ab := x.d.Abilities[i]
+	ceiling, own := MaxNormalScore, ab.OwnScore
+	for _, a := range x.active {
+		e := a.effect
+		if e.Type != "modifier" || e.Target != "score."+string(ab.Ability) || len(e.Tags) > 0 || !x.applies(a) {
+			continue
+		}
+		v, ok := x.value(a)
+		if !ok {
+			continue
+		}
+		ceiling = max(ceiling, e.Cap)
+		own = max(own, min(own+v, e.Cap))
+	}
+	x.d.Abilities[i].OwnScore, x.d.Abilities[i].ceiling = own, ceiling
+	x.setScore(i, own)
+}
+
+// setScore sets the score of the ability at i, with what follows from it.
+func (x *deriver) setScore(i, score int) {
+	ab := &x.d.Abilities[i]
+	ab.Bonus += score - ab.Score
+	ab.Score, ab.Modifier = score, modifier(score)
+	x.scores[ab.Ability], x.mods[ab.Ability] = score, ab.Modifier
+}
+
+// carryPoundsPerStrength is the pounds each point of Strength lets a Small or Medium creature carry.
+const carryPoundsPerStrength = 15
+
+// carryFraction is a factor of the carrying capacity, num over den.
+type carryFraction struct{ num, den int }
+
+// carrySizes is the factor of each size that has one other than 1.
+var carrySizes = map[string]carryFraction{
+	"Tiny": {1, 2}, "Large": {2, 1}, "Huge": {4, 1}, "Gargantuan": {8, 1},
+}
+
+// carrySizeFactor is what a creature's size multiplies its carrying capacity by, as a fraction (SRD 5.1, "Size and
+// Strength"): doubled for each size above Medium, halved for Tiny, and 1 for Small, Medium and an unknown size.
+func carrySizeFactor(size string) (num, den int) {
+	if f, ok := carrySizes[size]; ok {
+		return f.num, f.den
+	}
+	return 1, 1
 }
 
 // damageReductions lists the flat reductions of weapon damage the active effects give, one entry per
@@ -431,7 +469,7 @@ func (x *deriver) skillEffect(sk *skillTally, e *Effect) {
 }
 
 // expertise sets the expertise skills, with an Issue for an unknown skill (left
-// out) and for one without proficiency (set all the same).
+// out) and for one without proficiency, which keeps the level it had.
 func (x *deriver) expertise(levels map[string]ProficiencyLevel) {
 	for i, s := range x.b.Expertise {
 		if _, ok := x.c.skills[s]; !ok {
@@ -440,6 +478,7 @@ func (x *deriver) expertise(levels map[string]ProficiencyLevel) {
 		}
 		if levels[s] < ProficiencyFull {
 			x.issue(IssueExpertise, fmt.Sprintf("full.expertise_skill_keys[%d]", i), "Especialização em %s pede proficiência nessa perícia.", x.c.namePT(s))
+			continue
 		}
 		levels[s] = ProficiencyExpertise
 	}

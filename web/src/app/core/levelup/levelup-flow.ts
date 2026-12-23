@@ -63,7 +63,13 @@ export function totalsFor(o: LevelUpOptions, subclassKey: string): Totals {
  */
 export function withSubclass(o: LevelUpOptions, subclassKey: string): LevelUpOptions {
   const sub = o.subclasses.find((s) => s.key === subclassKey);
-  if (!sub || (sub.spells === 0 && !sub.spellListClassKey && !sub.prepares)) {
+  const changesSpells =
+    !!sub &&
+    (sub.spells !== 0 ||
+      !!sub.spellListClassKey ||
+      sub.prepares ||
+      sub.expandedSpellKeys.length > 0);
+  if (!sub || !changesSpells) {
     return o;
   }
   return {
@@ -74,6 +80,7 @@ export function withSubclass(o: LevelUpOptions, subclassKey: string): LevelUpOpt
     maxSpellLevel: sub.maxSpellLevel || o.maxSpellLevel,
     prepares: o.prepares || sub.prepares,
     preparedMaxAfter: sub.prepares ? sub.preparedMaxAfter : o.preparedMaxAfter,
+    expandedSpellKeys: [...o.expandedSpellKeys, ...sub.expandedSpellKeys],
   };
 }
 
@@ -85,6 +92,15 @@ export function preparedMore(o: LevelUpOptions, maxAfter: number, preparedNow: n
 /** How many of a multiclass table's picks of this kind a new class asks (a skill, the Bard's instrument). */
 export function proficiencyPick(o: LevelUpOptions, kind: LevelUpProficiencyKind): number {
   return o.proficiencyChoices.find((c) => c.kind === kind)?.count ?? 0;
+}
+
+/** Without the ability step, "Trocar uma escolha" (a swap of the class or of a table feature) is one more panel of
+ * "Escolhas". */
+function swapsHere(o: LevelUpOptions): boolean {
+  return (
+    !o.abilityScoreImprovement &&
+    (o.swapGroups.length > 0 || !!o.invocationSwap || !!o.knownSpellSwap)
+  );
 }
 
 /** The steps this level has: one with nothing to choose does not exist. Classe and Vida never go
@@ -103,8 +119,7 @@ export function stepsFor(o: LevelUpOptions, t: Totals, more: number): StepKey[] 
     o.lateChoices.length > 0 ||
     o.newChoices.length > 0 ||
     proficiencyPick(o, LevelUpProficiencyKind.INSTRUMENT) > 0 ||
-    // Without the ability step, "Trocar uma escolha" (a table feature's swap) is one more panel of this step.
-    (!o.abilityScoreImprovement && o.swapGroups.length > 0)
+    swapsHere(o)
   ) {
     steps.push('picks');
   }
@@ -124,6 +139,8 @@ export interface PickItem {
   readonly outside?: boolean;
   /** The master's own spell ("Da mesa"). */
   readonly table?: boolean;
+  /** A spell the patron adds to the class's list ("Do patrono"). */
+  readonly patron?: boolean;
   /** Why the row cannot be picked now ("Limite de 2 de outra classe"); empty or unset when it can. */
   readonly disabled?: string;
 }
@@ -172,27 +189,41 @@ export function cantripOptions(
     .map((s) => toItem(s));
 }
 
-/** The new spells for the book or the spells known: the class's list, up to the
- * highest circle it casts, minus what is known. A Bard's Magical Secrets takes any
- * class's list (the server checks how many may come from outside). */
+/** Whether a spell is the patron's ("Do patrono"): the subclass's expanded list adds it and the class's own list does
+ * not have it. The new spells and the known spell swap tag the same ones. */
+export function isPatronSpell(
+  spell: Spell,
+  listClassKey: string,
+  expanded: ReadonlySet<string>,
+): boolean {
+  return expanded.has(spell.key) && !spell.classKeys.includes(listClassKey);
+}
+
+/** The new spells for the book or the spells known: the class's list and the subclass's expanded one
+ * (`expandedSpellKeys`, tagged "Do patrono"), up to the highest circle it casts, minus what is known. A
+ * Bard's Magical Secrets takes any class's list (the server checks how many may come from outside). */
 export function spellOptions(
   o: LevelUpOptions,
   spells: readonly Spell[],
   have: SheetKeys,
 ): PickItem[] {
   const owned = new Set(have.known);
+  const expanded = new Set(o.expandedSpellKeys);
+  const onList = (s: Spell) => s.classKeys.includes(o.spellListClassKey);
   return spells
     .filter(
       (s) =>
         s.level >= 1 &&
         s.level <= o.maxSpellLevel &&
         !owned.has(s.key) &&
-        (o.anyClassSpells > 0 || s.classKeys.includes(o.spellListClassKey)),
+        (o.anyClassSpells > 0 || onList(s) || expanded.has(s.key)),
     )
     .sort(byLevelThenName)
     .map((s) => {
-      const outside = !s.classKeys.includes(o.spellListClassKey);
-      return { ...toItem(s, ...(outside ? ['de outra classe'] : [])), outside };
+      const patron = isPatronSpell(s, o.spellListClassKey, expanded);
+      const outside = !onList(s) && !patron;
+      const item = toItem(s, outside ? 'de outra classe' : '');
+      return { ...item, outside, ...(patron ? { patron: true } : {}) };
     });
 }
 

@@ -5,14 +5,8 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
 
-// ShownSources writes the sources of a saving throw or an ability check. The master reads the sun as itself; a player reads
-// "Outra fonte" for it.
-func ShownSources(sources []combat.Source, names func(string) string, master bool) []*playv1.AdvantageSource {
-	return ShownSourcesHiding(sources, names, HideUnlessMaster(master))
-}
-
-// ShownSourcesHiding is ShownSources with the sources of an effect the master hides turned
-// into "Outra fonte" (RN-10): hide says which.
+// ShownSourcesHiding writes the sources of a saving throw or an ability check; the ones hide says read "Outra fonte" (RN-10). The
+// master hides none of them (nil).
 func ShownSourcesHiding(sources []combat.Source, names func(string) string, hide func(combat.Source) bool) []*playv1.AdvantageSource {
 	ctx := TextContext{Self: true, Names: names}
 	var out []*playv1.AdvantageSource

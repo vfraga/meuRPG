@@ -33,7 +33,7 @@ What each kind restores follows SRD 5.1:
 | Spell slots | Only the warlock's pact slots | All; slots Flexible Casting created vanish |
 | Hit points | Not restored (the player spends hit dice) | Restored to the maximum; temporary HP end (which ends Aid given as temporary HP) |
 | Hit dice | Not restored | Half of the total, at least one, by the player's choice of die sizes |
-| Exhaustion | Unchanged | One level lower |
+| Exhaustion | Unchanged | One level lower, for a character that began the rest with at least 1 hit point |
 | A character at 0 HP | Changes what it changes | Nothing: "a character must have at least 1 hit point at the start of the rest" |
 
 The recharge of each resource is the effect's (`recharge`, and `recharge_if` for Bardic Inspiration), so `rules.RestRecovery` is the only rule: `short_rest` means "short or long rest", `long_rest` waits for the long one, and `dawn` and `none` are restored by no rest.
@@ -46,7 +46,7 @@ A short rest, in the same transaction and before the spells, removes the `rest:`
 It leaves the slots, the uses a day and Legendary Resistance.
 
 **The clock.** The SRD allows one long rest in 24 hours and the app keeps no game clock, so it records the rest and warns: `GetRestPreview.long_rest_already_taken` says the open session already had one, and `TakeRest` never refuses for it.
-**Not tracked:** the death saves (they live on the combatant of one combat).
+A character at 0 HP with three failed death saves gets nothing from a rest (`withoutTheDead`): no vitals change, no window to attune; the rest is never refused for it. `PreviewRest` says `no_benefit` for it and lists no gain.
 The slots Arcane Recovery and Natural Recovery give back are chosen by the player (see below).
 A rest also moves game time on (`advanceGameTime`), which ends effects whose seconds run out (see [Lasting effects](lasting-effects.md)) and spells that last (see [Casting](casting.md)).
 
@@ -65,6 +65,8 @@ A row with `NULL` there reads its count as the largest dice spent first (`rules.
 `SpendHitDice(character, faces)` spends one die of the size on a short rest: it is rolled in the app or typed from a real die (RN-18), the character regains the roll plus the Constitution modifier (never below 0), cut to the maximum, and the answer says the face, the modifier and what was healed.
 The character's player or the master may call it, with no combat running.
 The app does not require a short rest to have been taken first; the table is trusted, as for the clock.
+A character with three failed death saves is refused with `TARGET_DEAD` (the `EncounterBlocked` detail a fight gives) and nothing is spent.
+A character that gets up from 0 while a fight is being prepared has the counts on its combatant reset too.
 
 ### Song of Rest
 
@@ -119,6 +121,7 @@ The `arcane_recovery_used` event carries the feature key.
 
 `UseLayOnHands(actor, target, amount | cure)` is the action of the paladin's turn.
 The touch (5 ft on a map; the master judges it in theatre) draws the amount from the pool (the resource `lay_on_hands`, 5 points per paladin level) and heals up to the target's maximum, through the same path as any heal; it spends the whole amount drawn even when less was needed.
+A heal aimed at a dead character (three failed death saves or a confirmed death) is refused with `TARGET_DEAD` (`refuseTheDead`) before a point or the action is spent; a cure is not a heal and is not refused.
 A cure of a poison removes `condition:poisoned` for 5 points; a cure of a disease spends 5 and has no tracked effect (the master gives it).
 "This feature has no effect on undead and constructs": the action and points are spent and nothing happens, and the answer says only that nothing happened, because a refusal on some targets would tell a player which creatures are alive (RN-10, RN-20).
 The creature's type is read on the server; the reason is in the master's line of the log alone.

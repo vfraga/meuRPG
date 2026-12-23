@@ -272,6 +272,11 @@ func (x *deriver) issueChange(code, field, subject, change, message string) {
 	x.d.Issues = append(x.d.Issues, Issue{Code: code, Field: field, Message: message, Keys: x.issueKeys(code, field), ChangeMessage: change, ChangeSubject: subject})
 }
 
+// countedPast records, on the issue just raised, how far its count is past the number.
+func (x *deriver) countedPast(of string, n int) {
+	x.d.Issues[len(x.d.Issues)-1].past = countPast{of: of, n: n}
+}
+
 // countPT writes a count with its noun in Portuguese: "1 perícia", "2 perícias".
 func countPT(n int, one, many string) string {
 	if n == 1 {
@@ -510,6 +515,14 @@ func (x *deriver) resolveSubclass(field, key string, oc ownedClass) *srd51.Subcl
 	return sub
 }
 
+// startingClass is the key of the class the character began with, "" with no class.
+func (x *deriver) startingClass() string {
+	if len(x.classes) == 0 {
+		return ""
+	}
+	return x.classes[0].key
+}
+
 // levelAndProficiency sets the total level and the proficiency bonus.
 func (x *deriver) levelAndProficiency() {
 	total := 0
@@ -703,7 +716,13 @@ func (col *collector) classFeatures() {
 		}
 	}
 	for _, oc := range x.classes {
-		col.add(oc.key)
+		// The effects of a class itself (the bard's three instruments) are the starting class's: a later class gives
+		// its multiclass proficiencies alone.
+		if oc.key == x.startingClass() {
+			col.add(oc.key)
+		} else {
+			col.owned[oc.key] = true
+		}
 		if oc.subclass != nil {
 			col.add(oc.subclass.Key)
 		}

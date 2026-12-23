@@ -5,6 +5,7 @@ import {
   computed,
   effect,
   inject,
+  linkedSignal,
   signal,
   untracked,
   viewChild,
@@ -18,7 +19,11 @@ import type { Observable } from 'rxjs';
 import { DiceMode, DicePreference } from '../../../../../gen/meurpg/campaigns/v1/campaigns_pb';
 import type { HeldRollOffer } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import type { AnswerHeldRollResponse } from '../../../../../gen/meurpg/play/v1/resources_pb';
-import type { SceneActionView, SceneRoll } from '../../../../../gen/meurpg/play/v1/scene_pb';
+import {
+  SceneBlockedReason,
+  type SceneActionView,
+  type SceneRoll,
+} from '../../../../../gen/meurpg/play/v1/scene_pb';
 import { effectivePreference } from '../../../../core/campaigns/dice-labels';
 import { ActionKey } from '../../../../core/connect/idempotency';
 import { ExtraDiceState } from '../../../../core/effects/extra-dice-state';
@@ -58,6 +63,9 @@ import { CheckMode } from '../check-mode/check-mode';
 import { FavorSpend } from '../../../../core/play/favor-spend';
 import { FavorState } from '../../../../core/play/favor-state';
 import { FavorSpendBox } from '../../../../shared/favor-spend/favor-spend';
+import { saveAbility } from '../../../../core/play/auto-fail';
+import { AutoFailNotice } from '../../../../shared/auto-fail/auto-fail-notice';
+import { AutoFailResult } from '../../../../shared/auto-fail/auto-fail-result';
 
 /** What the player's block hands the roll sheet. */
 export interface SceneRollSheetData {
@@ -104,10 +112,13 @@ export function openSceneRollSheet(
  * "Não passou · CD 10" only when the master shows the DC (RN-20); otherwise
  * there is no DC and no "passou". The key is made once, so a tap sent again after a lost answer never
  * rolls twice. Focus: the title opens first, and the result's "Voltar à cena".
+ * A save that fails by itself (`auto_fail`) has no die, bonus card or spend: the reason and "Continuar", which writes the failure.
  */
 @Component({
   selector: 'app-scene-roll-sheet',
   imports: [
+    AutoFailNotice,
+    AutoFailResult,
     CheckMode,
     ExtraDice,
     FavorSpendBox,
@@ -130,6 +141,7 @@ export class SceneRollSheet {
   protected readonly data = this.sheet.data;
   protected readonly inSheet = this.sheet.inSheet;
   protected readonly action = this.data.action;
+  protected readonly ability = saveAbility(this.data.action.key);
 
   protected readonly typing = signal(false);
   /** The master's Inspiração (RN-43) for the player's own check: ticked, the roll spends it. */
@@ -141,6 +153,20 @@ export class SceneRollSheet {
    * the live total and the footer all fit with nothing covered (E7-04). */
   protected readonly short = mediaQuery('(max-height: 600px)');
   protected readonly busy = signal(false);
+  /** The action as the open scene has it now, which says whether the save fails by itself; while a request is out it stays
+   * as it was when it was sent. */
+  protected readonly live = linkedSignal<
+    { now: SceneActionView | undefined; sent: boolean },
+    SceneActionView
+  >({
+    source: () => ({
+      now: this.data.state.scene()?.actions.find((a) => a.id === this.data.action.id),
+      sent: this.busy(),
+    }),
+    // An action that left the scene keeps its last answer.
+    computation: ({ now, sent }, previous) =>
+      previous && (sent || !now) ? previous.value : (now ?? this.data.action),
+  });
   /** A request in the air: Esc and the backdrop do not close the sheet under it. */
   protected readonly lockWhileBusy = effect(() => this.sheet.lock(this.busy()));
   protected readonly error = signal('');
@@ -194,10 +220,13 @@ export class SceneRollSheet {
     if (this.roll()) {
       return this.name;
     }
-    return this.typing() ? 'Digite o resultado do dado' : this.name;
+    return this.typing() && !this.live().autoFail ? 'Digite o resultado do dado' : this.name;
   });
   protected readonly subtitle = computed(() => {
     const r = this.roll();
+    if (r?.autoFailed || (!r && this.live().autoFail)) {
+      return this.checkLine;
+    }
     if (r) {
       return joinDots([this.checkLine, r.roll?.physical ? 'dado físico' : 'rolado no app']);
     }
@@ -274,7 +303,10 @@ export class SceneRollSheet {
     }
     this.busy.set(true);
     this.error.set('');
-    const spend = this.fav.spend();
+    const noDie = this.live().autoFail;
+    // With no die there is nothing to add to: what was ticked on the roll form is not sent.
+    const spend = !noDie && this.fav.spend();
+    const maneuver = noDie ? '' : this.extra.maneuverKey();
     try {
       const made = await this.api.roll(
         this.data.campaignId,
@@ -284,11 +316,11 @@ export class SceneRollSheet {
           action: this.action.id,
           die,
           extra,
-          maneuver: this.extra.maneuverKey(),
+          maneuver,
           favor: spend,
         }),
         extra,
-        this.extra.maneuverKey(),
+        maneuver,
         spend,
       );
       this.fav.spent();
@@ -298,6 +330,11 @@ export class SceneRollSheet {
       }
       this.finish(made);
     } catch (err) {
+      if (noDie && sceneBlocked(err)?.reason === SceneBlockedReason.WRONG_DICE_MODE) {
+        // The save stopped failing by itself after the sheet drew it: the action read again brings the roll form.
+        void this.data.state.refresh();
+        return;
+      }
       if (needsTwoD20(err) && 'face' in die) {
         // Not an error: this roll has advantage or disadvantage, and the form asks for both dice.
         this.pair.set(true);

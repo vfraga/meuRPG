@@ -252,22 +252,21 @@ func (s *Service) mountOfWindow(ctx context.Context, c *combatTx, t windowTrigge
 	return mount, nil
 }
 
-// mountSaveOutcome rolls the save, or fails it with no d20 when the rider auto-fails Dexterity saves. It answers whether the rider holds,
+// mountSaveOutcome rolls the save, or fails it with no d20 when the rider auto-fails Dexterity saves and no d20 waits for an answer. It answers whether the rider holds,
 // unless the gate kept the d20 for a question (the offers are in run).
 func (s *Service) mountSaveOutcome(ctx context.Context, c *combatTx, call mountSaveCall, rider playdb.Combatant, ev *actionEvent, run *mountSaveRun) (bool, error) {
 	states, err := s.readStates(ctx, c.tx, c.enc.ID)
 	if err != nil {
 		return false, err
 	}
-	facts, err := s.mountSaveFacts(ctx, c.tx, c.q, c.session.CampaignID, c.enc, rider, states)
+	facts, err := s.mountSaveFacts(ctx, c.tx, c.session.CampaignID, rider, s.sunOnce(ctx, c.q, c.enc), states)
 	if err != nil {
 		return false, err
 	}
-	if facts.autoFail {
-		ev.Reaction.AutoFail = true
-		return false, nil
-	}
-	if call.m.Role != authz.RoleMaster {
+	// A d20 already drawn and held for an answer stands: only a new roll fails with no die.
+	_, drawn := heldReplyOf(ctx)
+	fails := facts.autoFail && !drawn
+	if !fails && call.m.Role != authz.RoleMaster {
 		if err := s.mustRollThisWay(ctx, c.tx, call.m, call.in); err != nil {
 			return false, err
 		}
@@ -279,7 +278,7 @@ func (s *Service) mountSaveOutcome(ctx context.Context, c *combatTx, call mountS
 	save = withRollBonus(save, states, rider.ID, rules.RollAppliesSave)
 	spec := saveSpec(call.m, heldMountSave, rider, call.key, call.msg, call.in, save.Bonus, facts.mode, facts.traits)
 	extras := len(effectDiceFor(states, rider.ID, rules.RollAppliesSave)) > 0
-	spec.Save = &saveRule{DC: mountSaveDC, Blind: !c.rules.ShowSaveDC || extras}
+	spec.Save, spec.NoDie = &saveRule{DC: mountSaveDC, Blind: !c.rules.ShowSaveDC || extras}, fails
 	gate, err := s.heldGate(ctx, s.inspirationGate(c), spec)
 	if err != nil {
 		return false, err
@@ -288,17 +287,28 @@ func (s *Service) mountSaveOutcome(ctx context.Context, c *combatTx, call mountS
 		run.offer, run.lucky, run.held = s.outsideOffers(ctx, c.tx, gate.Held)
 		return false, nil
 	}
-	extra, delta, err := s.rollEffectDice(call.in, effectDiceFor(states, rider.ID, rules.RollAppliesSave), call.msg.GetExtraDieFaces())
+	if fails {
+		ev.Reaction.AutoFail = true
+		return false, nil
+	}
+	delta, err := s.mountSaveDice(ctx, c, call, rider, states, ev)
 	if err != nil {
 		return false, err
 	}
-	if err := s.spendOnceEffects(ctx, c, extra); err != nil {
-		return false, err
-	}
-	if ev.ManeuverSpent, err = s.spendManeuverDice(ctx, c, rider.CharacterID, extra); err != nil {
-		return false, err
-	}
 	return recordMountRoll(ev, gate, save.Bonus, delta), nil
+}
+
+// mountSaveDice rolls the dice the effects add to the rider's save, spends them and answers what they add.
+func (s *Service) mountSaveDice(ctx context.Context, c *combatTx, call mountSaveCall, rider playdb.Combatant, states map[string][]playdb.CombatantState, ev *actionEvent) (int, error) {
+	extra, delta, err := s.rollEffectDice(call.in, effectDiceFor(states, rider.ID, rules.RollAppliesSave), call.msg.GetExtraDieFaces())
+	if err != nil {
+		return 0, err
+	}
+	if err := s.spendOnceEffects(ctx, c, extra); err != nil {
+		return 0, err
+	}
+	ev.ManeuverSpent, err = s.spendManeuverDice(ctx, c, rider.CharacterID, extra)
+	return delta, err
 }
 
 // recordMountRoll writes what the save showed in the event and answers whether the rider holds: the d20 and the dice the effects added
@@ -421,40 +431,12 @@ func (s *Service) landingOf(ctx context.Context, c *combatTx, cs []playdb.Combat
 	}
 	occ := occupantsFor(cs, rider, combatViewer{master: true})
 	if near := landingSquares(terrain, at, occ, mover); len(near) > 0 {
-		return slices.MinFunc(near, nearerTo(at)), false, nil
+		return slices.MinFunc(near, grid.NearerTo(at)), false, nil
 	}
-	if far := freeSquaresAround(terrain, occ, at); len(far) > 0 {
-		return slices.MinFunc(far, nearerTo(at)), true, nil
+	if far := terrain.FreeSquaresAround(occ, at, mountSearchReach); len(far) > 0 {
+		return slices.MinFunc(far, grid.NearerTo(at)), true, nil
 	}
 	return at, true, nil
-}
-
-// freeSquaresAround are the squares within mountSearchReach of at that a creature can stand on and none holds.
-func freeSquaresAround(terrain grid.Terrain, occ grid.OccupantMap, at grid.Square) []grid.Square {
-	var out []grid.Square
-	for dc := -mountSearchReach; dc <= mountSearchReach; dc++ {
-		for dr := -mountSearchReach; dr <= mountSearchReach; dr++ {
-			sq := grid.Square{Col: at.Col + dc, Row: at.Row + dr}
-			if _, taken := occ.At(sq); sq != at && !taken && terrain.Standable(sq) {
-				out = append(out, sq)
-			}
-		}
-	}
-	return out
-}
-
-// nearerTo orders squares by their distance to at, then by row, then by column.
-func nearerTo(at grid.Square) func(a, b grid.Square) int {
-	dist := func(sq grid.Square) int { return (sq.Col-at.Col)*(sq.Col-at.Col) + (sq.Row-at.Row)*(sq.Row-at.Row) }
-	return func(a, b grid.Square) int {
-		switch {
-		case dist(a) != dist(b):
-			return dist(a) - dist(b)
-		case a.Row != b.Row:
-			return a.Row - b.Row
-		}
-		return a.Col - b.Col
-	}
 }
 
 // mountSearchReach is how far, in squares, a rider with no free neighbor looks for the nearest free square.

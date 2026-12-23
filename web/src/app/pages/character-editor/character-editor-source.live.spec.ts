@@ -4,6 +4,7 @@ import {
   CuttingWordsAsk,
   DamageType,
   FullSheet,
+  FullSheetSchema,
   HitPointsMethod,
 } from '../../../gen/meurpg/characters/v1/characters_pb';
 import { CharacterEditorSourceLive } from './character-editor-source.live';
@@ -28,7 +29,7 @@ import { create } from '@bufbuild/protobuf';
 import { Role, XpMode } from '../../../gen/meurpg/campaigns/v1/campaigns_pb';
 
 import { CONNECT_TRANSPORT } from '../../core/connect/transport';
-import { CreatureSize } from '../../../gen/meurpg/rules/v1/rules_pb';
+import { AbilityScoresSchema, CreatureSize } from '../../../gen/meurpg/rules/v1/rules_pb';
 
 /**
  * A fully populated `FullSheet` — every field set, including the two the
@@ -252,6 +253,34 @@ describe('FullSheet round-trips load → save unchanged (integrator fix, phase 2
     expect(mergeFullSheetInit(loaded, form).magicItems?.map((m) => [m.key, m.attuned])).toEqual([
       ['item:ring-of-protection', true],
     ]);
+  });
+
+  it('keeps the ability scores an item gives when another field changes', () => {
+    expect(FullSheetSchema.fields.map((f) => f.localName)).toContain('itemAbilityScores');
+    const scores = { strength: 19 };
+    const loaded = create(FullSheetSchema, {
+      ...fullyPopulatedFullSheet(),
+      itemAbilityScores: create(AbilityScoresSchema, scores),
+    });
+    const form = { ...toFormFullSheet('Pensantus', loaded), experiencePoints: 1234 };
+    const saved = create(FullSheetSchema, mergeFullSheetInit(loaded, form));
+    expect(saved).toMatchObject({ experiencePoints: 1234, itemAbilityScores: scores });
+  });
+
+  it('reads an item score of 0 as an empty field, saves the one typed and sends nothing for six empty', () => {
+    const loaded = create(FullSheetSchema, {
+      ...fullyPopulatedFullSheet(),
+      itemAbilityScores: create(AbilityScoresSchema, { strength: 19 }),
+    });
+    const form = toFormFullSheet('Pensantus', loaded);
+    const none = { str: null, dex: null, con: null, int: null, wis: null, cha: null };
+    expect(form.itemAbilityScores).toEqual({ ...none, str: 19 });
+
+    const saved = (itemAbilityScores: typeof form.itemAbilityScores) =>
+      create(FullSheetSchema, mergeFullSheetInit(loaded, { ...form, itemAbilityScores }))
+        .itemAbilityScores;
+    expect(saved({ ...none, con: 21 })).toMatchObject({ strength: 0, constitution: 21 });
+    expect(saved(none)).toBeUndefined();
   });
 
   it('a fully populated FullSheet survives toFormFullSheet → mergeFullSheetInit, coins and feature_choice_keys included', () => {

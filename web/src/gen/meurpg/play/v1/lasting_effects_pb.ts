@@ -760,7 +760,7 @@ export type EffectSavePrompt = Message<"meurpg.play.v1.EffectSavePrompt"> & {
 
   /**
    * The saving throw fails by itself, with no d20 (a Strength or Dexterity save of a
-   * Paralisado creature).
+   * Paralisado creature). False while a d20 of this save waits for an answer: that d20 decides.
    *
    * @generated from field: bool auto_fail = 12;
    */

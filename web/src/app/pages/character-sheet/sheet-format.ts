@@ -6,6 +6,7 @@ import {
 import { AbilityKey, CharacterState } from '../../core/characters/characters.types';
 import { circleLabel } from '../../core/combat/combat-grid';
 import {
+  AbilityScoreVm,
   CoinsVm,
   GrantedSpellVm,
   IssueVm,
@@ -127,6 +128,19 @@ export interface SpellSlotRow {
   readonly count: number;
   /** "4 espaços", the circles' accessible name. */
   readonly countLabel: string;
+}
+
+/** What the web adds after the server's sentence of a score above 20, with a space before it: where an item's score
+ * goes. Only for who can edit, while the sheet has no item score for any ability; `''` otherwise. */
+export function scoreAboveWayOut(
+  issue: IssueVm,
+  abilities: readonly AbilityScoreVm[],
+  canEdit: boolean,
+): string {
+  if (!canEdit || issue.code !== 'score_above_20' || abilities.some((a) => a.itemScore)) {
+    return '';
+  }
+  return ' O valor que um item dá vai em “Valor com item”, no editor.';
 }
 
 /** One row per spell level with at least one slot, in order (index 0 of

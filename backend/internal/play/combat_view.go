@@ -17,6 +17,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/db"
+	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/cutting"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
@@ -81,6 +82,32 @@ func (v combatViewer) deathHiddenFrom(c playdb.Combatant) bool {
 	return v.hideDeath && !v.master && !v.owns(c)
 }
 
+// shownRecs writes a roll's circumstances as the viewer reads them.
+func (v combatViewer) shownRecs(recs []sourceRec, names func(string) string) []*playv1.AdvantageSource {
+	return shownRecs(recs, names, v.master)
+}
+
+// extraDice writes the dice an effect adds to a roll as the viewer reads them.
+func (v combatViewer) extraDice(dd []effectDie, names func(string) string) []*playv1.ExtraDie {
+	return extraDiceProto(dd, v.master, names)
+}
+
+// hidesSource says which sources of a roll of cs a viewer may not read the origin of. The master reads everything. Even the player
+// whose character the effect is on reads "Outra fonte" on the roll: what it is stays the master's (the card of their own character
+// is another matter).
+func (v combatViewer) hidesSource(states map[string][]playdb.CombatantState, cs ...playdb.Combatant) func(combat.Source) bool {
+	if v.master {
+		return nil
+	}
+	var conds []string
+	unread := false
+	for _, c := range cs {
+		conds = append(conds, hiddenConditionsOf(states, c)...)
+		unread = unread || hasUnreadEffect(states, c, v)
+	}
+	return advantage.HideFor(conds, unread)
+}
+
 // hiddenFrom is deathHiddenFrom for an event that was stamped when it was written:
 // whether the table hid the death saves then, whatever it says now.
 func (v combatViewer) hiddenFrom(stamped bool, c playdb.Combatant) bool {
@@ -110,6 +137,9 @@ func (v combatViewer) seesAtOffer(c playdb.Combatant, o playdb.OpportunityOffer)
 func viewerOf(m authz.Membership) combatViewer {
 	return combatViewer{master: m.Role == authz.RoleMaster, userID: m.UserID}
 }
+
+// readsInstantDeath says the viewer reads from which amount a pending damage kills: the master alone.
+func (v combatViewer) readsInstantDeath() bool { return v.master }
 
 // readsKnownWalls says the viewer reads the walls the player knows of; the master judges, and reads none.
 func (v combatViewer) readsKnownWalls() bool { return !v.master }
@@ -760,6 +790,9 @@ func (s *Service) viewFor(ctx context.Context, m authz.Membership, d *encounterD
 		return nil, err
 	}
 	s.cuttingWordsView(ctx, m, d, v, byCharacter, out)
+	if err := s.deathSaveModes(ctx, m.CampaignID, d, v, names, out); err != nil {
+		return nil, s.dbError(ctx, "work out how a death save rolls", err)
+	}
 	if err := s.decorateCreatureRiders(ctx, m, out); err != nil {
 		return nil, s.dbError(ctx, "read the creature riders", err)
 	}

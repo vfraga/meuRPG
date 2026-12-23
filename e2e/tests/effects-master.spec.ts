@@ -275,7 +275,7 @@ test('fora do combate: o painel lista os efeitos dos personagens, "Passar o temp
     const question = rest.getByRole('alertdialog', { name: 'Começar o descanso longo?' });
     const food = question.getByRole('switch', { name: 'Sem comida ou bebida' });
     await expect(food).toHaveAttribute('aria-checked', 'false');
-    await expect(question).toContainText('Com comida e bebida, o descanso longo baixa 1 nível de exaustão de cada personagem.');
+    await expect(question).toContainText('Com comida e bebida, o descanso longo baixa 1 nível de exaustão de quem o começa com pelo menos 1 PV.');
     await question.getByRole('button', { name: 'Descansar' }).click();
     await expect(rest.getByText('Descanso longo feito.').first()).toBeVisible();
     await openSessionPage(m, campaignId, 'grupo');

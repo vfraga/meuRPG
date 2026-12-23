@@ -1,5 +1,6 @@
 // Package effecttext holds the words the card of an effect on a character says, for what needs no store, no transport and no
 // Service: the effect's own title, the whole length it was given and the time it has left.
+// The last is also how a card reads the time of a Wild Shape form.
 package effecttext
 
 import (
@@ -71,4 +72,34 @@ func GameTime(seconds *int32, concentration bool) string {
 		return "Dura menos de um segundo"
 	}
 	return "Dura " + strings.Join(parts, " e ")
+}
+
+// A minute and an hour of game time, in seconds.
+const (
+	secondsPerMinute = 60
+	secondsPerHour   = 60 * secondsPerMinute
+)
+
+// TimeLeft is the time something on a character has left as a card reads it: hours and minutes ("1 h 52 min restantes",
+// "52 min restantes", never hundreds of rounds); under a minute, rounds ("Restam 4 rodadas").
+func TimeLeft(seconds int32) string {
+	switch {
+	case seconds >= secondsPerHour:
+		h, m := seconds/secondsPerHour, seconds%secondsPerHour/secondsPerMinute
+		if m == 0 {
+			return fmt.Sprintf("%d h restantes", h)
+		}
+		return fmt.Sprintf("%d h %d min restantes", h, m)
+	case seconds >= secondsPerMinute:
+		return fmt.Sprintf("%d min restantes", seconds/secondsPerMinute)
+	}
+	return RoundsLeft(int(seconds / rules.SecondsPerRound))
+}
+
+// RoundsLeft is "Resta 1 rodada" or "Restam N rodadas".
+func RoundsLeft(n int) string {
+	if n == 1 {
+		return "Resta 1 rodada"
+	}
+	return fmt.Sprintf("Restam %d rodadas", n)
 }

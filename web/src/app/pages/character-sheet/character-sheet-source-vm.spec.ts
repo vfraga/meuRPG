@@ -9,7 +9,7 @@ import {
   LevelUpReason,
   Review,
 } from '../../../gen/meurpg/characters/v1/characters_pb';
-import { DerivedSheetSchema } from '../../../gen/meurpg/rules/v1/rules_pb';
+import { Ability, DerivedSheetSchema } from '../../../gen/meurpg/rules/v1/rules_pb';
 import { FullSheetVm } from './character-sheet.types';
 import { toCharacterSheetVm } from './character-sheet-map';
 
@@ -99,6 +99,25 @@ describe('toCharacterSheetVm on a bare and on a dense character', () => {
       reserved: true,
     });
   }
+
+  it("keeps the score an item gives beside each ability's score", () => {
+    const character = create(CharacterSchema, {
+      sheet: { content: { case: 'full', value: create(FullSheetSchema) } },
+      derived: create(DerivedSheetSchema, {
+        abilities: [
+          { ability: Ability.STRENGTH, score: 19, modifier: 4, ownScore: 17, itemScore: 19 },
+          { ability: Ability.DEXTERITY, score: 12, modifier: 1, ownScore: 12 },
+        ],
+      }),
+    });
+
+    const sheet = toCharacterSheetVm(character).sheet as FullSheetVm;
+
+    expect(sheet.abilities.map((a) => [a.key, a.score, a.itemScore])).toEqual([
+      ['str', 19, 19],
+      ['dex', 12, 0],
+    ]);
+  });
 
   it('reads every optional part a dense full sheet carries', () => {
     const vm = toCharacterSheetVm(dense());

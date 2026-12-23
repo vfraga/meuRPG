@@ -19,6 +19,7 @@ import {
   LevelUpDiceRule,
   LevelUpHitPointsRule,
   LevelUpRefusalReason,
+  LevelUpSpellsKind,
   LevelUpRefusalSchema,
   type LevelUpOptions,
 } from '../../../gen/meurpg/characters/v1/characters_pb';
@@ -263,6 +264,118 @@ describe('LevelUpPage', () => {
     expect(live.querySelector('.mr-notice--danger')?.textContent).toContain(
       'Nenhuma habilidade passa de 20',
     );
+  });
+
+  describe('an ability a worn item gives a score to', () => {
+    type Numbers = { own: number; score: number; modifier: number; item?: number };
+    /** Pensantus with those numbers on the abilities at `index` (0 is Força, 1 Destreza, 2 Constituição). */
+    function holding(by: Record<number, Numbers>) {
+      const derived = pensantus();
+      for (const [index, n] of Object.entries(by)) {
+        Object.assign(derived.abilities[Number(index)], {
+          score: n.score,
+          ownScore: n.own,
+          itemScore: n.item ?? 0,
+          modifier: n.modifier,
+        });
+      }
+      return derived;
+    }
+    const strength = (own: number, score: number, modifier: number) =>
+      holding({ 0: { own, score, modifier, item: 19 } });
+
+    /** The step with `before` on the sheet and `after` from the preview, then the named rows tapped. */
+    async function pick(
+      before: ReturnType<typeof pensantus>,
+      after: ReturnType<typeof pensantus>,
+      names: string[] = ['Força'],
+      options = wizardOptions({ preparedMaxAfter: 3 }),
+    ) {
+      const f = await setup(options, character({}, before));
+      client.preview.mockResolvedValue({ after, afterAverage: after, refusal: undefined });
+      if (names.length > 1) {
+        await click(f, el(f).querySelectorAll('input[name="asi-mode"]')[1]);
+      }
+      for (const name of names) {
+        await click(f, pickRow(f, name).querySelector('input'));
+      }
+      return f;
+    }
+    /** The row's name, score and small lines, in the order they are read. */
+    const rowText = (f: ComponentFixture<LevelUpPage>, name: string) =>
+      Array.from(pickRow(f, name).querySelectorAll('.row__name, .row__n, .row__mod')).map((e) =>
+        e.textContent!.trim(),
+      );
+    const panel = (f: ComponentFixture<LevelUpPage>) =>
+      el(f).querySelector('[aria-labelledby="asi-effect"]')!.textContent!.replace(/\s+/g, ' ');
+
+    it('shows the own score and, before anything is picked, what the sheet shows', async () => {
+      const f = await setup(undefined, character({}, strength(15, 19, 4)));
+
+      expect(rowText(f, 'Força')).toEqual(['Força', '15', 'na ficha continua 19, com o item']);
+      expect(rowText(f, 'Destreza')).toEqual(['Destreza', '16']);
+    });
+
+    it('shows the own change while the item is still the higher, and says nothing changes', async () => {
+      const f = await pick(strength(15, 19, 4), strength(17, 19, 4));
+
+      expect(rowText(f, 'Força')).toEqual(['Força', '15 → 17', 'na ficha continua 19, com o item']);
+      expect(panel(f)).toContain('O que muda com Força 17');
+      expect(panel(f)).toContain('Nada muda na ficha por enquanto: com o item, Força continua 19.');
+    });
+
+    it("shows the sheet's change above the modifier when the own score passes the item's", async () => {
+      const f = await pick(strength(18, 19, 4), strength(20, 20, 5));
+
+      expect(rowText(f, 'Força')).toEqual([
+        'Força',
+        '18 → 20',
+        'na ficha, 19 → 20',
+        'modificador +4 → +5',
+      ]);
+      expect(panel(f)).toContain('O que muda com Força 20');
+      expect(panel(f)).not.toContain('Nada muda');
+    });
+
+    it('names each ability when two items cover the two increases', async () => {
+      const two = (str: number, dex: number) =>
+        holding({
+          0: { own: str, score: 19, modifier: 4, item: 19 },
+          1: { own: dex, score: 19, modifier: 4, item: 19 },
+        });
+      const f = await pick(two(15, 13), two(16, 14), ['Força', 'Destreza']);
+
+      expect(panel(f)).toContain(
+        'Nada muda na ficha por enquanto: com os itens, Força continua 19 e Destreza continua 19.',
+      );
+    });
+
+    it('says only that the item holds Força, with no "Nada muda", when a feat raises the own score under it', async () => {
+      const feats = featOptions();
+      const f = await setup(
+        wizardOptions({ preparedMaxAfter: 3, feats }),
+        character({}, strength(15, 19, 4)),
+      );
+      client.preview.mockResolvedValue({ after: strength(16, 19, 4), refusal: undefined });
+      await click(f, el(f).querySelector('input[name="asi-take"][type="radio"]:not(:checked)'));
+      await click(f, el(f).querySelectorAll('app-feat-picker input[type="radio"]')[1]);
+      await click(f, el(f).querySelector('.ability input'));
+      await vi.advanceTimersByTimeAsync(QUIET_MS);
+      await load(f);
+
+      expect(panel(f)).toContain('Com o item, Força continua 19.');
+      expect(panel(f)).not.toContain('Nada muda');
+    });
+
+    it("keeps the sheet's Constitution, item included, on the hit points card", async () => {
+      const con = (own: number) => holding({ 2: { own, score: 19, modifier: 4, item: 19 } });
+      const f = await pick(con(16), con(18), ['Constituição']);
+      await click(f, button(f, 'Próximo'));
+
+      expect(text(f)).toContain('Com Constituição 19');
+      expect(text(f)).toContain('19 → 19 (+4 → +4)');
+      expect(text(f)).not.toContain('O modificador maior vale');
+    });
   });
 
   it('keeps the step as it is today when the server lists no feats', async () => {
@@ -1092,6 +1205,7 @@ describe('LevelUpPage', () => {
       await click(f, con.querySelector('input'));
       await click(f, button(f, 'Próximo'));
       expect(text(f)).toContain('Com Constituição 18');
+      expect(text(f)).toContain('O modificador maior vale também para os níveis anteriores.');
       expect(text(f)).toContain('16 → 18 (+3 → +4)');
       expect(text(f)).toContain('23 → 34');
     });
@@ -1672,6 +1786,32 @@ describe('LevelUpPage', () => {
       ).toBe(false);
     });
 
+    it('says a choice left the list when the master switched off the invocation a swap took', async () => {
+      const options = (pool: string[]) =>
+        fighterOptions({
+          invocationSwap: {
+            group: 'invocation',
+            namePt: 'Invocação mística',
+            picks: [{ key: 'o:held', namePt: 'Visão Diabólica' }],
+            pool: pool.map((namePt) => ({ key: `o:${namePt}`, namePt })),
+          },
+        });
+      const f = await setup(options(['Livro Antigo', 'Voz Distante']));
+      await click(f, button(f, 'Próximo'));
+      const group = Array.from(el(f).querySelectorAll('label.opt')).find((l) =>
+        l.textContent?.includes('Invocação mística'),
+      )!;
+      await click(f, group.querySelector('input'));
+      await click(f, el(f).querySelector('#pick-swap-from .row__input'));
+      await click(f, el(f).querySelector('#pick-swap-to .row__input'));
+
+      client.options.mockResolvedValue(options(['Voz Distante']));
+      watcher.hint();
+      await load(f);
+
+      expect(text(f)).toContain('uma das suas escolhas saiu da lista');
+    });
+
     it('keeps the page as it was when the read fails', async () => {
       const f = await setup();
       client.options.mockRejectedValue(new Error('offline'));
@@ -1718,6 +1858,384 @@ describe('LevelUpPage', () => {
       watcher.hint();
       await load(f);
       expect(text(f)).not.toContain('O mestre mudou');
+    });
+  });
+
+  describe("the class's own swaps (lu-03, lu-04)", () => {
+    const named = (key: string, namePt: string) => ({ key, namePt });
+    const options = () =>
+      wizardOptions({
+        abilityScoreImprovement: false,
+        cantrips: 0,
+        spells: 1,
+        prepares: false,
+        spellsKind: LevelUpSpellsKind.KNOWN,
+        knownSpellSwap: {
+          group: 'known_spell',
+          namePt: 'Magia conhecida',
+          picks: [named('spell:magic-missile', 'Mísseis Mágicos')],
+          pool: [named('spell:mirror-image', 'Reflexos'), named('spell:fireball', 'Bola de Fogo')],
+        },
+      });
+
+    const footReason = (f: ComponentFixture<LevelUpPage>) =>
+      el(f).querySelector('#foot-reason')?.textContent ?? '';
+    const radio = (f: ComponentFixture<LevelUpPage>, list: string, name: string) =>
+      Array.from(el(f).querySelectorAll<HTMLElement>(`#pick-swap-${list} .row`))
+        .find((r) => r.textContent?.includes(name))!
+        .querySelector('input');
+    async function panel() {
+      const f = await setup(options());
+      await click(f, button(f, 'Próximo'));
+      const group = Array.from(el(f).querySelectorAll('label.opt')).find((l) =>
+        l.textContent?.includes('Magia conhecida'),
+      )!;
+      await click(f, group.querySelector('input'));
+      return f;
+    }
+
+    it('waits on "Próximo" while the swap is half chosen (lu-03)', async () => {
+      const f = await panel();
+      await click(f, radio(f, 'from', 'Mísseis'));
+
+      expect(text(f)).toContain('Falta escolher. Magia conhecida: escolha de que abrir mão');
+      expect(footReason(f)).toContain('Falta escolher o que trocar em Magia conhecida.');
+      await click(f, radio(f, 'to', 'Reflexos'));
+      expect(text(f)).not.toContain('Falta escolher o que trocar');
+    });
+
+    it('turns the swap spell off among the new ones, lists the swap in the summary and sends it (lu-04, cards 6 and 7)', async () => {
+      const f = await panel();
+      await click(f, radio(f, 'from', 'Mísseis'));
+      await click(f, radio(f, 'to', 'Reflexos'));
+      await click(f, button(f, 'Próximo'));
+
+      expect(pickRow(f, 'Reflexos').textContent).toContain('Já entra pela troca deste nível');
+      expect(pickRow(f, 'Reflexos').querySelector('input')!.disabled).toBe(true);
+      await click(f, pickRow(f, 'Invisibilidade').querySelector('input'));
+      await click(f, button(f, 'Próximo'));
+      expect(text(f)).toContain('Magia conhecida');
+      expect(text(f)).toMatch(/Magia conhecida\s*Mísseis Mágicos para →Reflexos/);
+      await click(f, button(f, /Confirmar o nível/));
+      expect(client.levelUp.mock.calls[0][3]).toMatchObject({
+        swapKnownSpellKey: 'spell:magic-missile',
+        knownSpellKeys: ['spell:invisibility', 'spell:mirror-image'],
+      });
+    });
+
+    it('takes a refused swap back to the panel (lu-04, card 3)', async () => {
+      const f = await panel();
+      await click(f, radio(f, 'from', 'Mísseis'));
+      await click(f, radio(f, 'to', 'Reflexos'));
+      await click(f, button(f, 'Próximo'));
+      await click(f, pickRow(f, 'Invisibilidade').querySelector('input'));
+      await click(f, button(f, 'Próximo'));
+      client.levelUp.mockRejectedValue(
+        new ConnectError('refused', Code.FailedPrecondition, undefined, [
+          {
+            desc: LevelUpRefusalSchema,
+            value: {
+              reason: LevelUpRefusalReason.SWAP_NOT_ALLOWED,
+              field: 'choices.swap_known_spell_key',
+            },
+          },
+        ]),
+      );
+      await click(f, button(f, /Confirmar o nível/));
+
+      expect(text(f)).toContain('Essa troca de escolha não vale neste nível ou nesta mesa.');
+      await click(f, button(f, 'Ir para Escolhas'));
+      expect(el(f).querySelector('app-swap-picker')).not.toBeNull();
+    });
+  });
+
+  describe('a class group in the ability step, beside the table rule’s (lu-04, card 8)', () => {
+    const named = (key: string, namePt: string) => ({ key, namePt });
+
+    it('holds "Habilidades" while its swap is half chosen', async () => {
+      const f = await setup(
+        wizardOptions({
+          preparedMaxAfter: 3,
+          swapGroups: [
+            {
+              group: 'cantrip',
+              namePt: 'Truque',
+              picks: [named('spell:fire-bolt', 'Raio de Fogo')],
+              pool: [named('spell:light', 'Luz')],
+            },
+          ],
+          knownSpellSwap: {
+            group: 'known_spell',
+            namePt: 'Magia conhecida',
+            picks: [named('spell:magic-missile', 'Mísseis Mágicos')],
+            pool: [named('spell:mirror-image', 'Reflexos')],
+          },
+        }),
+      );
+      await click(f, pickRow(f, 'Inteligência').querySelector('input'));
+      const panel = el(f).querySelector('app-abilities-step app-swap-picker')!;
+      expect(Array.from(panel.querySelectorAll('.opt')).map((o) => o.textContent!.trim())).toEqual([
+        'Não trocar',
+        'Truque',
+        'Magia conhecida',
+      ]);
+      const group = Array.from(panel.querySelectorAll('label.opt')).find((l) =>
+        l.textContent?.includes('Magia conhecida'),
+      )!;
+      await click(f, group.querySelector('input'));
+      await click(f, panel.querySelector('#pick-swap-from .row__input'));
+
+      expect(el(f).querySelector('#foot-reason')?.textContent).toContain(
+        'Falta escolher o que trocar em Magia conhecida.',
+      );
+      await click(f, button(f, 'Próximo'));
+      expect(text(f)).toContain('Passo 2 de 5 · Habilidades');
+      await click(f, panel.querySelector('#pick-swap-to .row__input'));
+      await click(f, button(f, 'Próximo'));
+      expect(text(f)).toContain('Passo 3 de 5 · Vida');
+    });
+  });
+
+  describe('an invocation swap beside the Pact Boon (#1241)', () => {
+    const options = () =>
+      fighterOptions({
+        featureChoices: [
+          {
+            feature: { key: 'feature:pact-boon', namePt: 'Dádiva do Pacto' },
+            choose: 1,
+            options: [{ key: 'feature:pact-of-the-blade', namePt: 'Pacto da Lâmina' }],
+          },
+        ],
+        invocationSwap: {
+          group: 'invocation',
+          namePt: 'Invocação mística',
+          picks: [{ key: 'o:held', namePt: 'Visão Diabólica' }],
+          pool: [{ key: 'o:taken', namePt: 'Livro dos Segredos Antigos' }],
+        },
+      });
+
+    it('turns off, among the level’s own options, the invocation the swap takes', async () => {
+      const f = await setup(
+        fighterOptions({
+          featureChoices: [
+            {
+              feature: { key: 'feature:eldritch-invocations', namePt: 'Invocações Místicas' },
+              choose: 1,
+              options: [{ key: 'o:taken', namePt: 'Livro dos Segredos Antigos' }],
+            },
+          ],
+          invocationSwap: options().invocationSwap,
+        }),
+      );
+      await click(f, button(f, 'Próximo'));
+      const group = Array.from(el(f).querySelectorAll('label.opt')).find((l) =>
+        l.textContent?.includes('Invocação mística'),
+      )!;
+      await click(f, group.querySelector('input'));
+      await click(f, el(f).querySelector('#pick-swap-from .row__input'));
+      await click(f, el(f).querySelector('#pick-swap-to .row__input'));
+
+      const row = el(f).querySelector<HTMLElement>('#pick-feature-0 .row')!;
+      expect(row.textContent).toContain('Já entra pela troca deste nível');
+      expect(row.querySelector('input')!.disabled).toBe(true);
+    });
+
+    it('says which two choices clash when the server refuses it, with the way to "Escolhas"', async () => {
+      const f = await setup(options());
+      await click(f, button(f, 'Próximo'));
+      await click(f, pickRow(f, 'Pacto da Lâmina').querySelector('input'));
+      const group = Array.from(el(f).querySelectorAll('label.opt')).find((l) =>
+        l.textContent?.includes('Invocação mística'),
+      )!;
+      await click(f, group.querySelector('input'));
+      await click(f, el(f).querySelector('#pick-swap-from .row__input'));
+      await click(f, el(f).querySelector('#pick-swap-to .row__input'));
+      await click(f, button(f, 'Próximo'));
+      client.levelUp.mockRejectedValue(
+        new ConnectError('refused', Code.FailedPrecondition, undefined, [
+          {
+            desc: LevelUpRefusalSchema,
+            value: {
+              reason: LevelUpRefusalReason.FEATURE_CHOICE,
+              field: 'full.feature_choice_keys',
+              issueCode: 'prerequisite',
+            },
+          },
+        ]),
+      );
+      await click(f, button(f, /Confirmar o nível/));
+
+      expect(el(f).querySelector('.js-failure')?.textContent).toContain(
+        'A invocação que entra pela troca exige outra Dádiva do Pacto. Mude uma das duas escolhas.',
+      );
+      await click(f, button(f, 'Ir para Escolhas'));
+      expect(el(f).querySelector('app-swap-picker')).not.toBeNull();
+    });
+    it('keeps the general words when the level’s own new invocation is sent too', async () => {
+      const f = await setup(
+        fighterOptions({
+          featureChoices: [
+            ...options().featureChoices,
+            {
+              feature: { key: 'feature:eldritch-invocations', namePt: 'Invocações Místicas' },
+              choose: 1,
+              options: [{ key: 'o:new', namePt: 'Voz do Mestre das Correntes' }],
+            },
+          ],
+          invocationSwap: options().invocationSwap,
+        }),
+      );
+      await click(f, button(f, 'Próximo'));
+      await click(f, pickRow(f, 'Pacto da Lâmina').querySelector('input'));
+      await click(f, pickRow(f, 'Voz do Mestre das Correntes').querySelector('input'));
+      const group = Array.from(el(f).querySelectorAll('label.opt')).find((l) =>
+        l.textContent?.includes('Invocação mística'),
+      )!;
+      await click(f, group.querySelector('input'));
+      await click(f, el(f).querySelector('#pick-swap-from .row__input'));
+      await click(f, el(f).querySelector('#pick-swap-to .row__input'));
+      await click(f, button(f, 'Próximo'));
+      client.levelUp.mockRejectedValue(
+        new ConnectError('refused', Code.FailedPrecondition, undefined, [
+          {
+            desc: LevelUpRefusalSchema,
+            value: {
+              reason: LevelUpRefusalReason.FEATURE_CHOICE,
+              field: 'full.feature_choice_keys',
+              issueCode: 'prerequisite',
+            },
+          },
+        ]),
+      );
+      await click(f, button(f, /Confirmar o nível/));
+
+      expect(el(f).querySelector('.js-failure')?.textContent).toContain(
+        'Escolha todas as opções das novas características.',
+      );
+    });
+
+    it('goes to "Habilidades" when the boon comes by the table’s swap: both choices are in its panel', async () => {
+      const f = await setup(
+        fighterOptions({
+          abilityScoreImprovement: true,
+          swapGroups: [
+            {
+              group: 'pact_boon',
+              namePt: 'Dádiva do Pacto',
+              picks: [{ key: 'feature:pact-of-the-chain', namePt: 'Pacto da Corrente' }],
+              pool: [{ key: 'feature:pact-of-the-blade', namePt: 'Pacto da Lâmina' }],
+            },
+          ],
+          invocationSwap: options().invocationSwap,
+        }),
+      );
+      await click(f, pickRow(f, 'Inteligência').querySelector('input'));
+      for (const name of ['Dádiva do Pacto', 'Invocação mística']) {
+        const group = Array.from(el(f).querySelectorAll('label.opt')).find((l) =>
+          l.textContent?.includes(name),
+        )!;
+        await click(f, group.querySelector('input'));
+        await click(f, el(f).querySelector('#pick-swap-from .row__input'));
+        await click(f, el(f).querySelector('#pick-swap-to .row__input'));
+      }
+      await click(f, button(f, 'Próximo'));
+      await click(f, button(f, 'Próximo'));
+      client.levelUp.mockRejectedValue(
+        new ConnectError('refused', Code.FailedPrecondition, undefined, [
+          {
+            desc: LevelUpRefusalSchema,
+            value: {
+              reason: LevelUpRefusalReason.FEATURE_CHOICE,
+              field: 'full.feature_choice_keys',
+              issueCode: 'prerequisite',
+            },
+          },
+        ]),
+      );
+      await click(f, button(f, /Confirmar o nível/));
+
+      expect(el(f).querySelector('.js-failure')?.textContent).toContain('outra Dádiva do Pacto');
+      await click(f, button(f, 'Ir para Habilidades'));
+      expect(el(f).querySelector('app-abilities-step app-swap-picker')).not.toBeNull();
+    });
+    const behind = () => [
+      create(ChoiceGroupSchema, {
+        sourceNamePt: 'Invocações Místicas',
+        level: 2,
+        choices: [
+          create(ChoiceSchema, {
+            key: 'invocations',
+            featureKey: 'feature:eldritch-invocations',
+            kind: ChoiceKind.OPTIONS,
+            titlePt: 'Invocações Místicas',
+            labelPt: 'Invocações Místicas',
+            picks: 1,
+            missing: 1,
+            options: [
+              { key: 'o:taken', storedKey: 'o:taken', namePt: 'Livro dos Segredos Antigos' },
+            ],
+          }),
+        ],
+      }),
+    ];
+    async function behindAndSwap() {
+      const f = await setup(
+        fighterOptions({ lateChoices: behind(), invocationSwap: options().invocationSwap }),
+      );
+      await click(f, button(f, 'Próximo'));
+      const group = Array.from(el(f).querySelectorAll('label.opt')).find((l) =>
+        l.textContent?.includes('Invocação mística'),
+      )!;
+      await click(f, group.querySelector('input'));
+      await click(f, el(f).querySelector('#pick-swap-from .row__input'));
+      return f;
+    }
+
+    it('turns off, among the choices left behind, the invocation the swap takes', async () => {
+      const f = await behindAndSwap();
+      await click(f, el(f).querySelector('#pick-swap-to .row__input'));
+
+      const card = el(f).querySelector<HTMLElement>('#pick-late [role="radio"]')!;
+      expect(card.textContent).toContain('Já entra pela troca deste nível');
+      expect(card.getAttribute('aria-disabled')).toBe('true');
+      await click(f, card);
+      expect(card.getAttribute('aria-checked')).toBe('false');
+    });
+
+    it('turns off, in the swap, the invocation picked among the choices left behind', async () => {
+      const f = await behindAndSwap();
+      await click(f, el(f).querySelector<HTMLElement>('#pick-late [role="radio"]'));
+
+      const row = el(f).querySelector<HTMLElement>('#pick-swap-to .row')!;
+      expect(row.textContent).toContain('Já escolhida como invocação nova');
+      expect(row.querySelector('input')!.disabled).toBe(true);
+    });
+
+    it('holds "Próximo" with the clash in words when the preview refuses the boon beside the swap', async () => {
+      const f = await setup(options());
+      await click(f, button(f, 'Próximo'));
+      await click(f, pickRow(f, 'Pacto da Lâmina').querySelector('input'));
+      const group = Array.from(el(f).querySelectorAll('label.opt')).find((l) =>
+        l.textContent?.includes('Invocação mística'),
+      )!;
+      await click(f, group.querySelector('input'));
+      client.preview.mockResolvedValue({
+        after: undefined,
+        refusal: create(LevelUpRefusalSchema, {
+          reason: LevelUpRefusalReason.FEATURE_CHOICE,
+          field: 'full.feature_choice_keys',
+          issueCode: 'prerequisite',
+        }),
+      });
+      await click(f, el(f).querySelector('#pick-swap-from .row__input'));
+      await click(f, el(f).querySelector('#pick-swap-to .row__input'));
+      await vi.advanceTimersByTimeAsync(QUIET_MS);
+      await load(f);
+
+      expect(button(f, 'Próximo').getAttribute('aria-disabled')).toBe('true');
+      expect(el(f).querySelector('#foot-reason')?.textContent).toContain(
+        'A invocação que entra pela troca exige outra Dádiva do Pacto. Mude uma das duas escolhas.',
+      );
     });
   });
 });

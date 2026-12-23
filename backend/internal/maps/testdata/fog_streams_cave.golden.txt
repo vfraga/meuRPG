@@ -99,10 +99,10 @@ ana: vision_changed map
 caio: vision_changed map
 bia: vision_changed map
 == a combat starts
-master: other event *playv1.WatchGameSessionResponse_EncounterChanged_
-ana: other event *playv1.WatchGameSessionResponse_EncounterChanged_
-caio: other event *playv1.WatchGameSessionResponse_EncounterChanged_
-bia: other event *playv1.WatchGameSessionResponse_EncounterChanged_
+master: other event *playv1.WatchGameSessionResponse_EncounterChanged_; map_changed map
+ana: other event *playv1.WatchGameSessionResponse_EncounterChanged_; map_changed map
+caio: other event *playv1.WatchGameSessionResponse_EncounterChanged_; map_changed map
+bia: other event *playv1.WatchGameSessionResponse_EncounterChanged_; map_changed map
 == a goblin moves during the combat
 master: token_moved map captain (8541, 2812)
 ana: vision_changed map

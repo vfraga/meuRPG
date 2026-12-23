@@ -1625,6 +1625,7 @@ func TestRN10_FogCombatADeadCharactersPlayerSeesWhatTheLivingPartySees(t *testin
 	wantNPCs(t, "Pensantus's player, alive", before, "Capitão Goblin", "Escudeiro")
 
 	// Pensantus fails three death saves and the master confirms the death.
+	f.correct(t, f.pens, hpIs(0))
 	if _, err := f.h.pool.Exec(t.Context(), `UPDATE combatants SET death_failures = 3 WHERE id = $1`, f.id(t, "Pensantus")); err != nil {
 		t.Fatalf("set the failed saves: %v", err)
 	}

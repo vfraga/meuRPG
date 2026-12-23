@@ -15,6 +15,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
+	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 )
@@ -39,7 +40,7 @@ func lastingDurationOf(ch *playv1.EffectDurationChoice, fallback durationSpec) (
 	if ch == nil || ch.GetKind() == playv1.EffectDurationKind_EFFECT_DURATION_KIND_UNSPECIFIED {
 		return fallback, nil
 	}
-	d := durationSpec{Kind: durationKindOf(ch.GetKind()), Rounds: ch.GetRounds()}
+	d := durationSpec{Kind: effecttext.DurationKindOf(ch.GetKind()), Rounds: ch.GetRounds()}
 	if raw := ch.GetAnchorCombatantId(); raw != "" {
 		id, err := parseCombatID(raw, "combatant")
 		if err != nil {

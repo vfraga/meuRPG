@@ -139,14 +139,14 @@
 }
 
 .row__name {
-  flex: 1 1 auto;
-  min-width: 0;
+  flex: 1 0 auto;
   font-size: var(--mr-font-17);
   font-weight: 700;
 }
 
 .row__score {
   display: flex;
+  min-width: 0;
   flex-direction: column;
   align-items: flex-end;
   text-align: right;
@@ -169,6 +169,11 @@
   line-height: 18px;
   color: var(--mr-ink-muted);
   white-space: nowrap;
+
+  // The item's line is a sentence: at 390 px it wraps rather than pushing the ability's name out.
+  &--item {
+    white-space: normal;
+  }
 }
 
 .note {

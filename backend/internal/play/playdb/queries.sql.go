@@ -1011,6 +1011,34 @@ func (q *Queries) CloseRollModeRequestsOf(ctx context.Context, arg CloseRollMode
 	return items, nil
 }
 
+const copyDeathSavesToCombatant = `-- name: CopyDeathSavesToCombatant :exec
+UPDATE combatants
+SET death_successes = $1, death_failures = $2
+WHERE character_id = $3
+  AND kind = 'player'
+  AND encounter_id IN (SELECT id FROM encounters WHERE game_session_id = $4 AND status <> 'ended')
+`
+
+type CopyDeathSavesToCombatantParams struct {
+	DeathSuccesses int32
+	DeathFailures  int32
+	CharacterID    string
+	GameSessionID  string
+}
+
+// Gives the character's combatant in the session's combat that is not ended the
+// counts its vitals keep, after a change that leaves 0 hit points or falls there
+// (RN-03). An ended combat keeps its counts for the summary.
+func (q *Queries) CopyDeathSavesToCombatant(ctx context.Context, arg CopyDeathSavesToCombatantParams) error {
+	_, err := q.db.Exec(ctx, copyDeathSavesToCombatant,
+		arg.DeathSuccesses,
+		arg.DeathFailures,
+		arg.CharacterID,
+		arg.GameSessionID,
+	)
+	return err
+}
+
 const countHitRidersOfPending = `-- name: CountHitRidersOfPending :one
 SELECT count(*) FROM hit_riders WHERE pending_id = $1
 `
@@ -9947,27 +9975,6 @@ WHERE id = $1
 // spent come back (creature_spent keeps every other key).
 func (q *Queries) ResetCombatantTurn(ctx context.Context, id string) error {
 	_, err := q.db.Exec(ctx, resetCombatantTurn, id)
-	return err
-}
-
-const resetDeathSavesOfCharacter = `-- name: ResetDeathSavesOfCharacter :exec
-UPDATE combatants
-SET death_successes = 0, death_failures = 0
-WHERE character_id = $1
-  AND kind = 'player'
-  AND encounter_id IN (SELECT id FROM encounters WHERE game_session_id = $2 AND status <> 'ended')
-`
-
-type ResetDeathSavesOfCharacterParams struct {
-	CharacterID   string
-	GameSessionID string
-}
-
-// Healing above 0 resets both counts (RN-03): the character's combatant in the
-// session's combat that is not ended. An ended combat keeps its counts for the
-// summary.
-func (q *Queries) ResetDeathSavesOfCharacter(ctx context.Context, arg ResetDeathSavesOfCharacterParams) error {
-	_, err := q.db.Exec(ctx, resetDeathSavesOfCharacter, arg.CharacterID, arg.GameSessionID)
 	return err
 }
 

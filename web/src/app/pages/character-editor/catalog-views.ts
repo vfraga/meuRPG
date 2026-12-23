@@ -116,19 +116,20 @@ export function choicesSubtitleOf(
 
 /** The Constitution the rolled hit points use: the typed score plus what the race and subrace give plus the manual
  * bonus (the same sum the server makes; this one only feeds the preview). A subrace that swaps the race's bonuses
- * leaves out the race's. */
+ * leaves out the race's. A worn item's score takes the place of a lower one. */
 export function finalConstitutionOf(
   typed: number | undefined,
   race: RaceOptionVm | undefined,
   subrace: SubraceOptionVm | undefined,
   manual: number | undefined,
+  item?: number | null,
 ): number {
-  return (
+  const own =
     (typed ?? 0) +
     (subrace?.replacesAbilityBonuses ? 0 : (race?.constitutionBonus ?? 0)) +
     (subrace?.constitutionBonus ?? 0) +
-    (manual ?? 0)
-  );
+    (manual ?? 0);
+  return Math.max(own, item ?? 0);
 }
 
 /** The skills the race, the subrace and the background give, with where each comes from ("da raça", "do

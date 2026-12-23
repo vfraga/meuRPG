@@ -69,13 +69,7 @@ func (s *Service) isDown(ctx context.Context, tx pgx.Tx, campaignID string, c pl
 	if c.Kind != kindPlayer {
 		return false, nil
 	}
-	var v *playv1.CharacterVitals
-	var err error
-	if tx != nil {
-		v, err = s.vitals.GetVitalsTx(ctx, tx, campaignID, c.CharacterID)
-	} else {
-		v, err = s.vitals.GetVitals(ctx, campaignID, c.CharacterID)
-	}
+	v, err := s.vitalsRead(ctx, tx, campaignID, c.CharacterID)
 	if connect.CodeOf(err) == connect.CodeNotFound {
 		return true, nil
 	}
@@ -83,6 +77,14 @@ func (s *Service) isDown(ctx context.Context, tx pgx.Tx, campaignID string, c pl
 		return false, err
 	}
 	return v.GetHitPointsMax() > 0 && v.GetHitPointsCurrent() == 0, nil
+}
+
+// vitalsRead reads a character's vitals, in the transaction of a write or, with no tx, for a read.
+func (s *Service) vitalsRead(ctx context.Context, tx pgx.Tx, campaignID, characterID string) (*playv1.CharacterVitals, error) {
+	if tx != nil {
+		return s.vitals.GetVitalsTx(ctx, tx, campaignID, characterID)
+	}
+	return s.vitals.GetVitals(ctx, campaignID, characterID)
 }
 
 // downCharacters lists the player's characters of cs at 0 hit points: for the attack rules

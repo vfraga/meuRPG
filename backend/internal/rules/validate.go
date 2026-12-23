@@ -54,6 +54,19 @@ func validateAbilities(b *Build, _ *content) error {
 			return invalid("full.extra_ability_bonuses."+protoAbility[a], "must be %d to %d", -MaxManualBonus, MaxManualBonus)
 		}
 	}
+	return validateItemScores(*b)
+}
+
+// validateItemScores checks the scores worn items give: 0 (no item) to 30.
+func validateItemScores(b Build) error {
+	for a, v := range b.ItemAbilityScores {
+		if _, ok := abilityIndex[a]; !ok {
+			return invalid("full.item_ability_scores", "has an unknown ability")
+		}
+		if v < 0 || v > MaxScore {
+			return invalid("full.item_ability_scores."+protoAbility[a], "must be %d to %d", 0, MaxScore)
+		}
+	}
 	return nil
 }
 

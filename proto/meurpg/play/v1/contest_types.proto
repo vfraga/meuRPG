@@ -145,6 +145,15 @@ message CheckRoll {
   // The name of the feature in `treated_as_source`, for the roller's player and the master only; empty for anyone else and for
   // an entry the master retired or switched off (RN-23).
   string treated_as_source_name = 20;
+  // The roller's side failed the check with no die (SRD 5.1: a creature that is Unconscious, Paralyzed, Petrified or
+  // Stunned fails Strength and Dexterity saving throws, and a player's character at 0 hit points is Unconscious).
+  // Then `faces` is empty and `total`, `physical` and `mode` say nothing. Read by whoever reads this roll.
+  bool auto_failed = 21;
+  // Why, when `auto_failed`: the first the character has of
+  // "Paralisado", "Atordoado", "Inconsciente", "Petrificado" and "A 0 pontos de vida" (no "Inconsciente" for 0 hit points alone).
+  // A player reads the first they may know, or "Outra fonte" when only an effect the master hides gives it (RN-10). Empty
+  // otherwise.
+  string auto_fail_reason_pt = 22;
 }
 
 // CheckOption is what a d20 check would roll for the caller: the modifier and the
@@ -156,6 +165,11 @@ message CheckOption {
   bool known = 2;
   RollModeKind mode = 3;
   repeated RollNote notes = 4;
+  // This roll would fail with no die (as CheckRoll.auto_failed): no face is asked and the answer is the failure. Said
+  // before the roll, to whoever reads this option. Unset while a d20 of this save waits for an answer: that d20 decides.
+  bool auto_fail = 5;
+  // Why, when `auto_fail`, in the words of CheckRoll.auto_fail_reason_pt. Empty otherwise.
+  string auto_fail_reason_pt = 6;
 }
 
 // ContestSkillOption is what one of the two skills would roll for who answers a
@@ -542,6 +556,15 @@ message GroupCheckMemberView {
   // when the master shows the DC.
   bool passed_known = 5;
   bool passed = 6;
+  // The member will fail this saving throw with no die (SRD 5.1: a creature that is Unconscious, Paralyzed, Petrified
+  // or Stunned fails Strength and Dexterity saving throws, and a player's character at 0 hit points is Unconscious).
+  // Set for the master alone, while the member has not answered, from the mode the roll uses: it follows the
+  // conditions as they are when the check is read. Unset while a d20 of the member's save for this check waits for an
+  // answer: that d20 decides.
+  bool auto_fail = 7;
+  // Why, when `auto_fail`, for the master alone as it is: by name, the first the character has of "Paralisado", "Atordoado",
+  // "Inconsciente", "Petrificado" and "A 0 pontos de vida" (no "Inconsciente" for 0 hit points alone). Empty otherwise.
+  string auto_fail_reason_pt = 8;
 }
 
 // GroupCheckView is a group check as the caller reads it.

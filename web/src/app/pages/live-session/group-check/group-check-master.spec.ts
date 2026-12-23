@@ -389,3 +389,63 @@ describe('GroupCheckMaster, the natural mark (information only)', () => {
     });
   });
 });
+
+describe('GroupCheckMaster, a member whose save fails by itself', () => {
+  const save = (toren: object) =>
+    groupCheck({
+      skillKey: 'save:dex',
+      skillNamePt: 'Teste de resistência de Destreza',
+      dc: 13,
+      members: [
+        answered('b', 'Brisa', 17, true),
+        member({ characterId: 't', name: 'Toren', ...toren }),
+        member({ characterId: 'r', name: 'Ragna' }),
+      ],
+    });
+  const failing = { autoFail: true, autoFailReasonPt: 'Paralisado' };
+  const row = (el: HTMLElement) => el.querySelectorAll<HTMLElement>('.row')[1];
+  const said = (el: HTMLElement) => textOf(el.querySelector('[data-testid="auto-fail-said"]')!);
+
+  it('reads the reason and "Falha automática", counts as answered and has no "Rolar por"', async () => {
+    const { el, settle, button } = setup(save(failing));
+    await settle();
+    expect(textOf(row(el).querySelector('.row__sub')!)).toBe('Paralisado · sem rolagem');
+    expect(textOf(row(el).querySelector('.tag--bad')!)).toBe('Falha automática');
+    expect(row(el).querySelector('.tag--bad mat-icon')?.textContent).toBe('block');
+    expect(el.textContent).toContain('2 de 3 responderam.');
+    expect(button('Rolar por Toren')).toBeUndefined();
+    expect(button('Rolar por Ragna')).toBeTruthy();
+    expect(said(el)).toBe('Toren: falha automática, Paralisado.');
+  });
+
+  it('reads the same once the player wrote the failure', async () => {
+    const { el, settle } = setup(
+      save({
+        answered: true,
+        passedKnown: true,
+        roll: checkRoll({
+          faces: [],
+          total: 0,
+          autoFailed: true,
+          autoFailReasonPt: 'Paralisado',
+        }),
+      }),
+    );
+    await settle();
+    expect(textOf(row(el).querySelector('.row__sub')!)).toBe('Paralisado · sem rolagem');
+    expect(textOf(row(el).querySelector('.tag--bad')!)).toBe('Falha automática');
+  });
+
+  it('goes back to "Não respondeu" when the condition ends, in a region that was there from the start', async () => {
+    const { el, settle, api, fixture, button } = setup(save(failing));
+    await settle();
+    const region = el.querySelector('[data-testid="auto-fail-said"]');
+    api.group = save({});
+    fixture.componentRef.setInput('tick', 1);
+    await settle();
+    expect(textOf(row(el).querySelector('.tag')!)).toBe('Não respondeu');
+    expect(button('Rolar por Toren')).toBeTruthy();
+    expect(el.querySelector('[data-testid="auto-fail-said"]')).toBe(region);
+    expect(said(el)).toBe('');
+  });
+});

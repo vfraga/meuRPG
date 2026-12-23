@@ -94,6 +94,23 @@ describe('changeRows: the summary of E8-15', () => {
     });
   });
 
+  it("keeps the increase of the own score that an item's score hides on the sheet", () => {
+    const withItem = (ownScore: number) => {
+      const derived = pensantus(false);
+      Object.assign(derived.abilities[0], { score: 19, ownScore, itemScore: 19, modifier: 4 });
+      return derived;
+    };
+
+    expect(
+      changeRows(withItem(15), withItem(17), ctx).find((r) => r.key === 'ability-str'),
+    ).toMatchObject({
+      label: 'Força',
+      before: '15',
+      after: '17',
+      sub: 'na ficha continua 19, com o item',
+    });
+  });
+
   it('groups the skills that move by the same amount', () => {
     expect(row('skills-6>7')).toMatchObject({
       label: 'Arcanismo e História',

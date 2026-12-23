@@ -137,6 +137,27 @@
   }
 }
 
+.bonuses + .bonuses {
+  margin-top: var(--mr-space-2);
+}
+
+.bonuses__note:not([hidden]) {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: var(--mr-space-3) 0 0;
+  font-size: var(--mr-font-14);
+  line-height: 19px;
+  color: var(--mr-ink-muted);
+
+  .mat-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    font-size: var(--mr-font-18);
+  }
+}
+
 .bonuses + .subsection {
   margin-top: var(--mr-space-3);
 }

@@ -14,6 +14,8 @@
     </div>
   }
 
+  <app-auto-fail-result [failed]="autoFailed()" />
+
   @if (stage() === 'roll') {
     @if (held.offer(); as o) {
       <!-- The d20 is rolled and kept: a halfling's 1 asks Lucky before anything is written, then a Bardic Inspiration die (SRD 5.1). -->
@@ -36,18 +38,22 @@
         <mat-icon aria-hidden="true">info</mat-icon>
         <p>{{ askLine() }}</p>
       </div>
-      <p class="line">Seu teste: <b>{{ modifierText() }}</b>.</p>
-      <app-check-roll-form
-        [mode]="mode()"
-        [notes]="notes()"
-        [modifier]="modifier()"
-        [checkName]="skill()"
-        [diceMode]="data.diceMode"
-        [preference]="data.preference"
-        [busy]="busy()"
-        [favor]="fav"
-        (roll)="rollWith($event)"
-      />
+      @if (option()?.autoFail) {
+        <app-auto-fail-notice [ability]="ability()" [reason]="option()!.autoFailReasonPt" />
+      } @else {
+        <p class="line">Seu teste: <b>{{ modifierText() }}</b>.</p>
+        <app-check-roll-form
+          [mode]="mode()"
+          [notes]="notes()"
+          [modifier]="modifier()"
+          [checkName]="skill()"
+          [diceMode]="data.diceMode"
+          [preference]="data.preference"
+          [busy]="busy()"
+          [favor]="fav"
+          (roll)="rollWith($event)"
+        />
+      }
     }
   } @else {
     <!-- The master answered the question for the roller: the check was written, and the sheet tells who answered. -->
@@ -57,8 +63,8 @@
         <p role="status">{{ notice }}</p>
       </div>
     }
-    @if (roll(); as r) {
-      <app-contest-roll [roll]="r" />
+    @if (roll() && !autoFailed()) {
+      <app-contest-roll [roll]="roll()!" />
     }
     @if (open()) {
       <div class="mr-notice mr-notice--neutral note" role="status" data-testid="group-wait">
@@ -69,7 +75,7 @@
         </p>
       </div>
     } @else {
-      @if (ownPass()) {
+      @if (ownPass() && !autoFailed()) {
         <p class="line"><b>{{ ownPass() }}</b></p>
       }
       @if (verdict()) {
@@ -86,10 +92,14 @@
   <div foot class="foot">
     @if (stage() === 'result') {
       @if (open()) {
-        <button matButton="outlined" type="button" class="foot__btn" (click)="close()">Fechar a folha</button>
+        <button #done matButton="outlined" type="button" class="foot__btn" (click)="close()">Fechar a folha</button>
       } @else {
         <button #done matButton="filled" type="button" class="foot__btn foot__btn--main" (click)="close()">Fechar</button>
       }
+    } @else if (option()?.autoFail && !held.offer() && !follow.vanish.notice()) {
+      <button matButton="filled" type="button" class="foot__btn foot__btn--main" [disabled]="busy()" (click)="rollWith({ inApp: true })">
+        Continuar
+      </button>
     }
   </div>
 </app-sheet-frame>

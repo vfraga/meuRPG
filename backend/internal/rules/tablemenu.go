@@ -647,7 +647,7 @@ func (c *content) menuModifierTargets() []MenuValue {
 		case ReachMeleeTarget:
 			v.HintPT = "O alcance corpo a corpo da criatura, em pés; sem regra é 5. Uma arma com alcance maior mantém o seu."
 		case CarryCapacityTarget:
-			v.HintPT = "A capacidade de carga em libras; sem regra é 15 vezes o valor de Força."
+			v.HintPT = "A capacidade de carga em libras; sem regra é 15 vezes o valor de Força, vezes o fator do tamanho."
 		case DamageReductionWeaponTarget:
 			v.HintPT = "Valor fixo tirado do dano de cada ataque com arma que acerta o personagem, antes de resistência e vulnerabilidade. Não vale para magias nem para dano que não é ataque."
 		case DamageReductionNonmagicalWeaponTarget:

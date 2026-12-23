@@ -35,7 +35,7 @@ func TestAChoiceWhoseSourceIsSwitchedOffAndPoolEmptyIsCompleteWithNoPick(t *test
 			// The level that gives the choice, with no pick, is allowed.
 			before, after := rumorBuild(2), rumorBuild(3)
 			before.HitPoints, after.HitPoints = HitPoints{}, HitPoints{}
-			if lerr := checkChoiceProblems(v.Choices(before), v.Choices(after), nil); lerr != nil {
+			if lerr := checkChoiceProblems(v.Choices(before), v.Choices(after), nil, nil); lerr != nil {
 				t.Errorf("the level-up with no pick: %v", lerr)
 			}
 		})

@@ -9,15 +9,7 @@
       </div>
     </header>
 
-    @if (discarding() === w.d.id) {
-      <div class="td__ask" role="alertdialog" data-confirm [attr.aria-label]="'Descartar o dano de ' + w.d.amount">
-        <p class="td__askt">Descartar o dano de {{ w.d.amount }}?</p>
-        <div class="td__pair">
-          <button #safe matButton="outlined" type="button" (click)="discarding.set(null)">Voltar</button>
-          <button matButton="outlined" type="button" class="td__danger" [disabled]="busy()" (click)="discard(w.d)">Descartar</button>
-        </div>
-      </div>
-    } @else {
+    @if (discarding() !== w.d.id) {
       <label class="td__field">
         <span class="td__label">{{ w.label }}</span>
         <input
@@ -49,6 +41,23 @@
           <span class="mr-visually-hidden">pontos de vida, antes e depois</span>
         </p>
       }
+    }
+    <app-instant-death-mark
+      [death]="w.d.instantDeath"
+      [amount]="w.amount"
+      [rolled]="w.d.amount"
+      [name]="w.d.characterName"
+      [down]="w.hp?.now === 0"
+    />
+    @if (discarding() === w.d.id) {
+      <div class="td__ask" role="alertdialog" data-confirm [attr.aria-label]="'Descartar o dano de ' + w.d.amount">
+        <p class="td__askt">Descartar o dano de {{ w.d.amount }}?</p>
+        <div class="td__pair">
+          <button #safe matButton="outlined" type="button" (click)="discarding.set(null)">Voltar</button>
+          <button matButton="outlined" type="button" class="td__danger" [disabled]="busy()" (click)="discard(w.d)">Descartar</button>
+        </div>
+      </div>
+    } @else {
       <div class="td__pair">
         <button matButton="filled" type="button" [attr.aria-disabled]="busy() || w.amount === null" (click)="apply(w.d, w.amount)">
           Aplicar {{ w.amount ?? '' }} de dano

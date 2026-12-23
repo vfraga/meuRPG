@@ -65,6 +65,10 @@ Where a spell level could be confused with the character's level, the text says 
 | Personagem | Character | Player, enemy, boss, minion or story NPC. A player character who dies is not deleted; it can be the base of another character or an NPC (RN-03, RN-04). |
 | Revisão do personagem | Character revision | If the character changed after the app opened it, saving is refused and the person reloads. |
 | Trava da ficha | Sheet lock | The moment the player stops editing the sheet: the start of the first session, or of the next session for a character created later. |
+| Troca de invocação | Invocation swap | At a Warlock level, one Eldritch Invocation given up for another whose prerequisite the character meets at the new level (RN-01). |
+| Troca de magia conhecida | Known spell swap | At a level of a class that knows its spells, one known spell given up for another the class can learn (RN-01). |
+| Valor com item | Score with an item | The score an ability has with a worn item. The sheet shows the higher of it and the own score. |
+| Valor próprio | Own score | The score of the character without any item: base, race, manual bonus and features. It is what counts for the maximum of 20. |
 
 ## Rules content and SRD terms
 

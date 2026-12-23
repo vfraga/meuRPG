@@ -63,7 +63,8 @@ type rollDiceTable struct {
 	look, brace, dash, strikeKey string
 }
 
-func newRollDiceTable(t *testing.T) *rollDiceTable {
+// newRollDiceTable is a party whose Pensantus has one table die of each kind; more adds to them.
+func newRollDiceTable(t *testing.T, more ...*rulesv1.TableFeature) *rollDiceTable {
 	t.Helper()
 	g := &rollDiceTable{}
 	g.armed = newArmedWith(t, func(a *armed) {
@@ -77,15 +78,16 @@ func newRollDiceTable(t *testing.T) *rollDiceTable {
 		pool := &rulesv1.TableFeature{NamePt: "Reserva de Olhar", DescPt: []string{"Dados."}, Effects: []*rulesv1.TableEffect{
 			{Type: "resource", Resource: rollDiceUses, Max: "2", Recharge: "short_rest"},
 		}}
+		features := append([]*rulesv1.TableFeature{
+			pool,
+			die("Olhar Atento", rules.ManeuverCheck, "6", func(e *rulesv1.TableEffect) { e.Targets = []string{"skill.perception"} }),
+			die("Firmeza", rules.ManeuverSave, "6", func(e *rulesv1.TableEffect) { e.Ability = "con" }),
+			die("Saída Rápida", rules.ManeuverInitiative, "4", nil),
+			die("Golpe Preciso", rules.ManeuverAttack, "8", nil),
+		}, more...)
 		sub := &rulesv1.TableSubclass{
 			NamePt: "Mestre do Olhar", ClassKey: "class:fighter", DescPt: []string{"Dados."},
-			Levels: []*rulesv1.TableSubclassLevel{{Level: 3, Features: []*rulesv1.TableFeature{
-				pool,
-				die("Olhar Atento", rules.ManeuverCheck, "6", func(e *rulesv1.TableEffect) { e.Targets = []string{"skill.perception"} }),
-				die("Firmeza", rules.ManeuverSave, "6", func(e *rulesv1.TableEffect) { e.Ability = "con" }),
-				die("Saída Rápida", rules.ManeuverInitiative, "4", nil),
-				die("Golpe Preciso", rules.ManeuverAttack, "8", nil),
-			}}},
+			Levels: []*rulesv1.TableSubclassLevel{{Level: 3, Features: features}},
 		}
 		res, err := a.master.table.CreateTableEntry(t.Context(), connect.NewRequest(&rulesv1.CreateTableEntryRequest{
 			CampaignId: a.campaignID, Body: &rulesv1.CreateTableEntryRequest_TableSubclass{TableSubclass: sub},

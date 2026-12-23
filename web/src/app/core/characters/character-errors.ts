@@ -283,7 +283,7 @@ export function abilityRefusalMessage(reason: AbilityScoresRefusalReason): strin
     case AbilityScoresRefusalReason.ROLLS_ALREADY_STORED:
       return 'Os dados já foram guardados e não mudam. Use os resultados que aparecem.';
     case AbilityScoresRefusalReason.EXTRA_BONUSES:
-      return 'Os bônus manuais passam do que a raça e os incrementos no valor de habilidade deixam pôr.';
+      return 'Os bônus manuais e os valores com item passam do que a raça e os incrementos no valor de habilidade deixam pôr.';
     default:
       return 'As habilidades não seguem as regras da mesa. Confira o passo "Habilidades".';
   }

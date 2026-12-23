@@ -13,6 +13,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
+	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
@@ -94,10 +95,10 @@ func (s *Service) endConcentrationAtZero(ctx context.Context, c *combatTx, targe
 	return insertEvent(ctx, c, eventConditionsSet, &c.actorUserID, nil, ev)
 }
 
-// concentrationDamageTaken is the damage the save's DC comes from: what this damage cost the
-// target, or, for the damage of a cast, the sum of what every damage of the cast cost it.
+// concentrationDamageTaken is the damage the save's DC comes from: the whole blow, what temporary hit
+// points absorbed included, or, for the damage of a cast, the sum of every damage of the cast on the target.
 func (s *Service) concentrationDamageTaken(ctx context.Context, c *combatTx, target playdb.Combatant, d damageLanded) (int32, error) {
-	taken := takenBy(d.hit.Amount, d.hit.Before, d.hit.After)
+	taken := d.hit.Amount
 	if d.pending.CastID == nil {
 		return taken, nil
 	}
@@ -235,7 +236,7 @@ func (s *Service) concentrationAnswer(ctx context.Context, m authz.Membership, r
 	}
 	out, err := s.finish(ctx, m, res, func(ctx context.Context, d *encounterData) {
 		s.publishEncounterChanged(ctx, m.CampaignID, d.enc)
-		s.publishLogChanged(ctx, m.CampaignID, d.enc.ID, !run.made.Secret)
+		s.publishLogChanged(ctx, m.CampaignID, d.enc.ID, !run.made.Secret && !run.made.AttackerHidden)
 	})
 	if err != nil {
 		return nil, err
@@ -343,7 +344,7 @@ func (s *Service) writeConcentrationSave(ctx context.Context, c *combatTx, call 
 	if _, err := s.closeWindow(ctx, c, w, windowAnswered, reaction.ReasonNone, windowOutcome{ByMaster: master, Used: true}, ""); err != nil {
 		return nil, err
 	}
-	if err := touch(ctx, c); err != nil {
+	if err := errors.Join(touch(ctx, c), keepOtherSide(ctx, c, w, &ev)); err != nil {
 		return nil, err
 	}
 	c.characterID = &reactor.CharacterID
@@ -420,7 +421,7 @@ func (s *Service) rollConcentration(
 	if err != nil {
 		return false, err
 	}
-	fv, err := s.concentrationFavor(ctx, c, call, reactor, states, creatureFacts(reactor, states, sheet.Traits))
+	fv, err := s.concentrationFavor(ctx, c, call, reactor, states, sheet.Traits)
 	if err != nil {
 		return false, err
 	}
@@ -463,12 +464,12 @@ func (s *Service) rollConcentration(
 }
 
 // concentrationFavor spends the Inspiration the save asked for, over the modes the save has before it.
-func (s *Service) concentrationFavor(ctx context.Context, c *combatTx, call concentrationCall, reactor playdb.Combatant, states map[string][]playdb.CombatantState, facts combat.Creature) (favorUse, error) {
-	sun, err := s.sunlightOf(ctx, c.q, c.enc)
+func (s *Service) concentrationFavor(ctx context.Context, c *combatTx, call concentrationCall, reactor playdb.Combatant, states map[string][]playdb.CombatantState, traits link.Traits) (favorUse, error) {
+	creature, _, err := s.saveCreature(ctx, c.tx, c.session.CampaignID, reactor, s.sunOnce(ctx, c.q, c.enc), states, traits)
 	if err != nil {
 		return favorUse{}, err
 	}
-	return s.favorOnSave(ctx, s.inspirationGate(c), call.m, reactor, heldConcentrationSave, call.key, call.msg.GetSpendFavor(), states, concentrationSources(sun.facts(facts, reactor)), true)
+	return s.favorOnSave(ctx, s.inspirationGate(c), call.m, reactor, heldConcentrationSave, call.key, call.msg.GetSpendFavor(), states, concentrationSources(creature), true)
 }
 
 // recordConcentrationRoll writes what the save showed in the event and the result, and answers

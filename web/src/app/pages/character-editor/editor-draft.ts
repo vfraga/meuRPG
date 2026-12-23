@@ -8,12 +8,16 @@ import {
   type EditorField,
   type EditorStepKey,
   describeBonusesInUse,
+  describeItemScoresInUse,
+  mayHoldItemPart,
   describeInvalidFields,
 } from './editor-labels';
 import type { EditorCore } from './editor-core';
 import { buildFullValue, classProblemsOf, invalidFullFieldsOf, rollProblemsOf } from './full-draft';
 import { invalidBasicFields } from './npc-short-form/basic-form';
 import { keepAvailable } from './spell-views';
+
+const inUseLine = (inUse: string): string => (inUse ? `Em uso: ${inUse}.` : 'Nenhum em uso.');
 
 /** What `EditorDraft` reads from the page. */
 export interface EditorDraftHost extends EditorCore {
@@ -79,9 +83,18 @@ export class EditorDraft {
   private readonly stepsWithErrors = computed(
     () => new Set(this.invalidFullFields().map((field) => field.step)),
   );
-  /** "Constituição +1, Inteligência +2", so the closed section still says
-   * what it holds. */
-  readonly bonusesInUse = computed(() => describeBonusesInUse(this.host.catalog.bonusesValue()));
+  /** The third line of a closed fold, "Em uso: Constituição +1." or "Nenhum em uso.", so it says what it holds. */
+  readonly bonusesState = computed(() =>
+    inUseLine(describeBonusesInUse(this.host.catalog.bonusesValue())),
+  );
+  /** The same for "Valor com item": "Em uso: Força 19.". */
+  readonly itemScoresState = computed(() =>
+    inUseLine(describeItemScoresInUse(this.host.catalog.itemScoresValue())),
+  );
+  /** The muted line at the end of "Bônus manuais". */
+  readonly mayHoldItemPart = computed(() =>
+    mayHoldItemPart(this.host.catalog.bonusesValue(), this.host.catalog.itemScoresValue()),
+  );
 
   constructor(private readonly host: EditorDraftHost) {
     this.fullFormValue = toSignal(host.fullForm.valueChanges);

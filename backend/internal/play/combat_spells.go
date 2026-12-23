@@ -605,7 +605,7 @@ func (s *Service) spellSave(ctx context.Context, c *combatTx, m authz.Membership
 	})
 	bonuses := rollBonusesOf(modes.in.states, target.ID, rules.RollAppliesSave)
 	save.Bonus += bonusTotal(bonuses)
-	modes.save[target.ID] = append(advantage.ShownSourcesHiding(sources, modes.names, advantage.HideUnlessMaster(modes.v.master)), bonusSources(bonuses, modes.names, modes.v.master, modes.v.owns(target))...)
+	modes.save[target.ID] = append(advantage.ShownSourcesHiding(sources, modes.names, modes.v.hidesSource(modes.in.states, target)), bonusSources(bonuses, modes.names, modes.v.master, modes.v.owns(target))...)
 	// Cover adds to a Dexterity save (SRD): half +2, three-quarters +5. The bonus
 	// the save shows already has it.
 	if sp.SaveAbility == "dex" && !cover.total() && !sp.IgnoresCover { // Chama Sagrada: no benefit from cover (SRD)
@@ -641,13 +641,13 @@ func spellSaveHurts(sp link.Spell, saved bool) bool {
 // the replay of a held cast.
 func (s *Service) settleSpellSave(ctx context.Context, c *combatTx, sp link.Spell, target playdb.Combatant, save link.Save, creature combat.Creature, targetSheet link.Sheet, sources []combat.Source, hit *castHit, modes *spellModes) (bool, error) {
 	var saved bool
-	if combat.AutoFailsSave(creature, sp.SaveAbility) {
+	if c.replay.failsWithNoDie(target.ID, creature, sp.SaveAbility) {
 		// Stunned, paralyzed, unconscious and petrified creatures fail Strength and
 		// Dexterity saves without rolling (SRD 5.1, Conditions).
 		hit.Save = &saveRoll{DC: clamp32(sp.SaveDC, 0, math.MaxInt32), Auto: true, Unknown: !save.Known}
 	} else {
 		var err error
-		if saved, err = s.rollSpellSave(ctx, c, sp, target, save, targetSheet, sources, combat.Resolve(sources), hit, modes); err != nil {
+		if saved, err = s.rollSpellSave(ctx, c, sp, target, save, creature, targetSheet, sources, hit, modes); err != nil {
 			return false, err
 		}
 	}
@@ -676,12 +676,13 @@ func (s *Service) openSavePendings(ctx context.Context, c *combatTx, parts []lin
 
 // rollSpellSave rolls a target's saving throw against the spell and fills the hit with it; it says whether
 // the target saved.
-func (s *Service) rollSpellSave(ctx context.Context, c *combatTx, sp link.Spell, target playdb.Combatant, save link.Save, targetSheet link.Sheet, sources []combat.Source, mode combat.RollMode, hit *castHit, modes *spellModes) (bool, error) {
-	saveMode := mode
+func (s *Service) rollSpellSave(ctx context.Context, c *combatTx, sp link.Spell, target playdb.Combatant, save link.Save, creature combat.Creature, targetSheet link.Sheet, sources []combat.Source, hit *castHit, modes *spellModes) (bool, error) {
+	saveMode := combat.Resolve(sources)
 	if c.meta.disadvantaged(target.ID) { // Heightened Spell: disadvantage on its first save, which an advantage cancels
 		saveMode = combat.Resolve(append(slices.Clone(sources), combat.Source{Kind: "heightened-spell", Effect: combat.ModeDisadvantage}))
 	}
-	dice, err := s.saveDice(c, target, save, saveMode, targetSheet, effectDiceFor(modes.in.states, target.ID, rules.RollAppliesSave))
+	saveMode, effects := c.replay.asDrawn(target.ID, creature, sp.SaveAbility, saveMode, effectDiceFor(modes.in.states, target.ID, rules.RollAppliesSave))
+	dice, err := s.saveDice(c, target, save, saveMode, targetSheet, effects)
 	if err != nil {
 		return false, err
 	}
@@ -769,8 +770,12 @@ func (s *Service) spellSaveScene(ctx context.Context, c *combatTx, campaignID st
 	if err != nil {
 		return link.Sheet{}, combat.Creature{}, nil, err
 	}
+	creature, _, err := s.saveCreature(ctx, c.tx, campaignID, target, modes.in.sun.read, modes.in.states, targetSheet.Traits)
+	if err != nil {
+		return link.Sheet{}, combat.Creature{}, nil, err
+	}
 	against, err := s.spellSaveAgainst(ctx, c, sp)
-	return targetSheet, modes.in.sun.facts(creatureFacts(target, modes.in.states, targetSheet.Traits), target), against, err
+	return targetSheet, creature, against, err
 }
 
 // spellSaveAgainst is what the saving throw against a spell is against: its own kinds (against.Spell) and the

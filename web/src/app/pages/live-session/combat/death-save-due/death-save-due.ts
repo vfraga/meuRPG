@@ -4,21 +4,29 @@ import { MatIconModule } from '@angular/material/icon';
 
 import { DiceMode, type DicePreference } from '../../../../../gen/meurpg/campaigns/v1/campaigns_pb';
 import type { Combatant } from '../../../../../gen/meurpg/play/v1/combat_pb';
-import type { AttackDie } from '../../../../core/combat/combat-client-types';
+import type { DeathSaveDie } from '../../../../core/combat/combat-client-types';
 import { article } from '../../../../core/combat/combat-log';
 import { combatantInitial } from '../../../../core/combat/combat-view';
-import { countText } from '../../../../core/combat/death-saves';
+import {
+  countText,
+  pairOf,
+  SAVE_PAIR_FIELDS,
+  savePairHint,
+  type SavePair,
+} from '../../../../core/combat/death-saves';
 import { joinDots } from '../../../../core/format/text';
 import type { VitalsVm } from '../../../../core/play/live-session.types';
 import { CombatantToken } from '../../../../shared/combatant-token/combatant-token';
 import type { CombatantInfo } from '../combat-info';
 import { DeathMarks } from '../death-saves/death-marks';
+import { SourceRows } from '../roll-mode/source-rows';
+import { MultiRoll } from '../../../../shared/multi-roll/multi-roll';
 import { RollPicker } from '../../../../shared/roll-picker/roll-picker';
 
 /** What "Rolar o teste contra a morte" asks the page for: whose save, and the d20 (in the app or typed). */
 export interface DeathSaveRoll {
   readonly id: string;
-  readonly die: AttackDie;
+  readonly die: DeathSaveDie;
 }
 
 /**
@@ -32,7 +40,15 @@ export interface DeathSaveRoll {
 @Component({
   selector: 'app-death-save-due',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CombatantToken, DeathMarks, MatButtonModule, MatIconModule, RollPicker],
+  imports: [
+    CombatantToken,
+    DeathMarks,
+    MatButtonModule,
+    MatIconModule,
+    MultiRoll,
+    RollPicker,
+    SourceRows,
+  ],
   template: `
     @for (c of due(); track c.id) {
       <section class="due mr-notice mr-notice--danger" [attr.aria-label]="'Teste contra a morte de ' + c.label" data-testid="death-save-due">
@@ -54,7 +70,13 @@ export interface DeathSaveRoll {
               <span class="due__name"><b>Falhas</b><small>{{ count(c.deathFailures) }}</small></span>
             </div>
           </div>
-          <p class="due__rule">1d20 sem modificador: 10 ou mais é sucesso; 1 conta duas falhas; 20 levanta {{ c.label }} com 1 PV.</p>
+          @let p = pair(c);
+          @if (p) {
+            <app-source-rows [sources]="c.deathSaveSources" />
+            <p class="due__rule">2d20 sem modificador, vale o {{ p.word }}: 10 ou mais é sucesso; 1 conta duas falhas; 20 levanta {{ c.label }} com 1 PV.</p>
+          } @else {
+            <p class="due__rule">1d20 sem modificador: 10 ou mais é sucesso; 1 conta duas falhas; 20 levanta {{ c.label }} com 1 PV.</p>
+          }
           <div class="due__btns">
             @if (canApp()) {
               <button matButton="filled" type="button" class="due__btn" [disabled]="busy()" disabledInteractive (click)="roll.emit({ id: c.id, die: { inApp: true } })">
@@ -68,17 +90,31 @@ export interface DeathSaveRoll {
             }
           </div>
           @if (typing() || !canApp()) {
-            <app-roll-picker
-              [compact]="true"
-              [canApp]="false"
-              [canType]="true"
-              [typing]="true"
-              [label]="'Role 1d20 para o teste contra a morte de ' + c.label"
-              hint="Role o dado e digite o número que saiu (1 a 20)."
-              totalNote="Teste contra a morte"
-              [busy]="busy()"
-              (typed)="roll.emit({ id: c.id, die: { face: $event } })"
-            />
+            @if (p) {
+              <app-multi-roll
+                [fields]="fields"
+                [combine]="p.combine"
+                [canApp]="false"
+                [canType]="true"
+                [typing]="true"
+                [hint]="hint(p)"
+                totalNote="Teste contra a morte"
+                [busy]="busy()"
+                (typed)="roll.emit({ id: c.id, die: { faces: $event } })"
+              />
+            } @else {
+              <app-roll-picker
+                [compact]="true"
+                [canApp]="false"
+                [canType]="true"
+                [typing]="true"
+                [label]="'Role 1d20 para o teste contra a morte de ' + c.label"
+                hint="Role o dado e digite o número que saiu (1 a 20)."
+                totalNote="Teste contra a morte"
+                [busy]="busy()"
+                (typed)="roll.emit({ id: c.id, die: { face: $event } })"
+              />
+            }
           }
           <p class="due__note"><mat-icon aria-hidden="true">info</mat-icon>O turno de {{ c.label }} só passa depois do teste.</p>
         </div>
@@ -210,6 +246,14 @@ export class DeathSaveDue {
   protected readonly typing = signal(false);
   protected readonly canApp = computed(() => this.diceMode() !== DiceMode.PHYSICAL);
   protected readonly canType = computed(() => this.diceMode() !== DiceMode.APP);
+
+  protected readonly fields = SAVE_PAIR_FIELDS;
+  protected readonly hint: (pair: SavePair) => string = savePairHint;
+
+  /** The two d20 of this character's save, when it has advantage or disadvantage. */
+  protected pair(c: Combatant): SavePair | null {
+    return pairOf(c.deathSaveMode);
+  }
 
   protected count(n: number): string {
     return countText(n);

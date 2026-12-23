@@ -204,6 +204,7 @@ function savedFull(over: Partial<CharacterFormValue> = {}): CharacterFormValue {
     expertiseSkillKeys: [],
     abilities: { str: 8, dex: 14, con: 16, int: 18, wis: 12, cha: 10 },
     extraAbilityBonuses: { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 },
+    itemAbilityScores: { str: null, dex: null, con: null, int: null, wis: null, cha: null },
     hitPointsMethod: 'average',
     hitPointsRolls: [],
     isCaster: true,

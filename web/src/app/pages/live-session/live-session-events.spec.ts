@@ -25,6 +25,7 @@ function setup(readSnapshot: () => Promise<boolean>, openCombat: boolean) {
     vitals: Object.assign(() => [], { update: () => undefined }),
   };
   const loader = {
+    loadMageArmor: vi.fn(),
     readSnapshot: vi.fn(readSnapshot),
     scheduleVision: vi.fn(),
     loadCombat: vi.fn(),
@@ -46,6 +47,7 @@ function setup(readSnapshot: () => Promise<boolean>, openCombat: boolean) {
       onReady(): void;
       onVitals(v: unknown): void;
       onHeldRollsChanged(): void;
+      onSpellCastsChanged(): void;
     };
     mapHandlers(g: number): {
       onVisionChanged(mapId: string): void;
@@ -118,5 +120,69 @@ describe("LiveSessionEvents: the master's Inspiração (RN-43)", () => {
     const { priv, calls } = setup(() => Promise.resolve(true), false);
     priv.sessionHandlers('c1', 1).onVitals({ characterId: 'a' });
     expect(calls).toContain('favor-refresh');
+  });
+});
+
+describe('LiveSessionEvents: a save that starts or stops failing with no die', () => {
+  /** The stream handlers over real vitals, with what the two reads move. */
+  function page() {
+    const scene = vi.fn();
+    let checks = 0;
+    let casts = 0;
+    let vitals: readonly { characterId: string; hitPointsCurrent: number; revision: number }[] = [
+      { characterId: 't', hitPointsCurrent: 8, revision: 1 },
+    ];
+    const state = {
+      vitals: Object.assign(() => vitals, {
+        update: (f: (v: typeof vitals) => typeof vitals) => (vitals = f(vitals)),
+      }),
+      groupCheckTick: { update: () => checks++ },
+      castsTick: { update: () => casts++ },
+    };
+    const events = new LiveSessionEvents(
+      { favor: { refresh: () => undefined } } as never,
+      state as never,
+      { scene: { refresh: scene } } as never,
+      {} as never,
+      { loadMageArmor: () => undefined, scheduleVision: () => undefined } as never,
+    );
+    const handlers = (
+      events as unknown as {
+        sessionHandlers(
+          c: string,
+          g: number,
+        ): { onVitals(v: unknown): void; onSpellCastsChanged(): void };
+      }
+    ).sessionHandlers('c1', 1);
+    const hp = (hitPointsCurrent: number, revision: number) =>
+      handlers.onVitals({ characterId: 't', hitPointsCurrent, revision });
+    return { handlers, hp, scene, checks: () => checks, casts: () => casts };
+  }
+
+  it('reads the scene and the group check again when a character goes to 0 and when it comes up', () => {
+    const { hp, scene, checks } = page();
+    hp(0, 2);
+    expect(scene).toHaveBeenCalledTimes(1);
+    expect(checks()).toBe(1);
+    hp(5, 3);
+    expect(scene).toHaveBeenCalledTimes(2);
+    expect(checks()).toBe(2);
+  });
+
+  it('reads nothing for hit points that change above 0, an old copy or a character new to the page', () => {
+    const { handlers, hp, scene, checks } = page();
+    hp(3, 2);
+    hp(0, 1);
+    handlers.onVitals({ characterId: 'x', hitPointsCurrent: 0, revision: 1 });
+    expect(scene).not.toHaveBeenCalled();
+    expect(checks()).toBe(0);
+  });
+
+  it('reads both again on the hint of the effects, the one a condition put on or off outside a combat gives', () => {
+    const { handlers, scene, checks, casts } = page();
+    handlers.onSpellCastsChanged();
+    expect(casts()).toBe(1);
+    expect(scene).toHaveBeenCalledTimes(1);
+    expect(checks()).toBe(1);
   });
 });

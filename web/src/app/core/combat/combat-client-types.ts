@@ -69,6 +69,9 @@ export interface PairDie {
   readonly faces: readonly number[];
 }
 
+/** How the d20 of a death save comes: as an attack's, or the two faces typed with advantage or disadvantage. */
+export type DeathSaveDie = AttackDie | PairDie;
+
 /** The mode a d20 is rolled with when it is not the server's suggestion: the reason, and the answered request that allows a better one. */
 export interface ModeChoice {
   readonly mode: RollMode;

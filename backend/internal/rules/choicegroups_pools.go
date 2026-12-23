@@ -165,6 +165,7 @@ func (cb *choiceBuilder) dealPicks(p *pool) map[string]*optionEntry {
 		e.choice.Picked = takePicks(e, inPool, assigned)
 	}
 	last := p.entries[len(p.entries)-1]
+	last.choice.pool = p.entries[0].choice.Key
 	for _, k := range inPool {
 		cb.used[k] = true
 		if assigned[k] == nil {

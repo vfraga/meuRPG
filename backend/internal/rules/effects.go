@@ -895,6 +895,15 @@ func (x effectCompiler) resource() error {
 	return err
 }
 
+// choiceAbility checks the ability of a choice: only a choice of cantrip names one, the casting ability of the
+// cantrip picked.
+func (x effectCompiler) choiceAbility() error {
+	if e := x.e; e.Ability != "" && (e.Choice != "cantrip" || !slices.Contains(grantedAbilityKeys(), e.Ability)) {
+		return x.fail("only a choice of cantrip has an ability: int, wis or cha")
+	}
+	return nil
+}
+
 func (x effectCompiler) choice() error {
 	e := x.e
 	if !slices.Contains(choiceKinds, e.Choice) || e.Count < 0 {
@@ -905,6 +914,9 @@ func (x effectCompiler) choice() error {
 	}
 	if e.Name != "" && !validPickName(e.Name) {
 		return x.fail("name %q: a name has 1 to %d characters of a-z, 0-9 and _, and starts with a letter", e.Name, formula.MaxStateNameBytes)
+	}
+	if err := x.choiceAbility(); err != nil {
+		return err
 	}
 	if e.Set != "" {
 		if _, known := optionSetOf(e.Set); !known || e.Choice != "feature" || len(e.From) > 0 {

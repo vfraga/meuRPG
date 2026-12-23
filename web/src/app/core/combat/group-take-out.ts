@@ -214,7 +214,7 @@ export interface TakeOutPlan {
 const ONCE_PER_TURN: ReadonlySet<string> = new Set(['sneak-attack', 'colossus-slayer']);
 
 function hitPointsLine(p: PendingDamage, target: Combatant | undefined): string {
-  const n = p.appliedAmount ?? p.amountAfterSteps ?? p.amount;
+  const n = p.appliedAmount ?? p.amount;
   const who = target ? the(target.label) : 'o alvo';
   const now = target?.hitPointsCurrent;
   const max = target?.hitPointsMax;

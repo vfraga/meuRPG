@@ -443,6 +443,7 @@ func TestADefeatedReadierLosesTheReadiedAction(t *testing.T) {
 		t.Errorf("the goblin's rows after the undo = %q, want one lost", got)
 	}
 
+	a.correct(t, a.toren, hpIs(0))
 	a.execSQL(t, `UPDATE combatants SET death_failures = 3 WHERE label = 'Toren'`)
 	if _, err := a.master.combat.ConfirmDeath(t.Context(), connect.NewRequest(&playv1.ConfirmDeathRequest{
 		CampaignId: a.campaignID, EncounterId: e.GetId(), CombatantId: a.id(t, "Toren"), IdempotencyKey: newKey(),

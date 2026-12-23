@@ -210,6 +210,16 @@ func (m RollMode) Dice() int {
 	return pairOfDice
 }
 
+// ModeOfPair reads how a pair of d20 rolled from the die that counted: the higher is advantage, the lower
+// disadvantage. A tie reads as advantage.
+func ModeOfPair(faces []int, counted int) RollMode {
+	c := min(max(counted, 0), 1)
+	if faces[c] < faces[1-c] {
+		return ModeDisadvantage
+	}
+	return ModeAdvantage
+}
+
 // Pick returns the index of the die that counts among the d20 faces: the
 // higher for advantage (the first on a tie), the lower for disadvantage. One
 // face is index 0.

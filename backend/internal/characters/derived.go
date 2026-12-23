@@ -138,6 +138,7 @@ func derivedClassToProto(c rules.DerivedClass) *rulesv1.DerivedClass {
 func derivedAbilityToProto(a rules.AbilityScore) *rulesv1.DerivedAbility {
 	return &rulesv1.DerivedAbility{
 		Ability: abilityToProto[a.Ability], NamePt: a.NamePT, Base: i32(a.Base), Bonus: i32(a.Bonus), Score: i32(a.Score), Modifier: i32(a.Modifier),
+		ItemScore: i32(a.ItemScore), OwnScore: i32(a.OwnScore),
 	}
 }
 

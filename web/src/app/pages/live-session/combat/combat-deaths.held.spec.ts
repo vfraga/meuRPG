@@ -75,6 +75,20 @@ describe('a death save kept for a question', () => {
     expect(deaths.held.offer()).toBeNull();
   });
 
+  it('keeps the save beside its sentence and drops both when the turn changes', async () => {
+    const { ctx, deaths, e } = build();
+    vi.mocked(ctx.api.combatants.rollDeathSave).mockResolvedValue({
+      encounter: e,
+      save: SAVE,
+      held: undefined,
+    });
+    await deaths.roll({ faces: [17, 8] });
+    expect(deaths.save()).toBe(SAVE);
+    deaths.clearTurn();
+    expect(deaths.save()).toBeNull();
+    expect(deaths.result()).toBe('');
+  });
+
   it('asks again from the combat after a reload, and stops when the combat no longer says it waits', () => {
     const { deaths } = build();
     const offer = heldDie(7, 0, 8, { kind: HeldRollKind.DEATH_SAVE, combatantId: 'toren' });

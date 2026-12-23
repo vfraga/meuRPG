@@ -5,7 +5,7 @@ import {
 } from '../../../gen/meurpg/play/v1/combat_pb';
 import { type CombatClientBase } from './combat-client-base';
 import {
-  type AttackDie,
+  type DeathSaveDie,
   type DeathSaveResult,
   type ConditionChange,
   type HpAdjust,
@@ -20,7 +20,7 @@ export class CombatCombatantCalls {
     campaignId: string,
     encounterId: string,
     combatantId: string,
-    die: AttackDie,
+    die: DeathSaveDie,
     key: string,
   ): Promise<DeathSaveResult> {
     const res = await this.base.client.rollDeathSave({
@@ -29,7 +29,12 @@ export class CombatCombatantCalls {
       combatantId,
       idempotencyKey: key,
       roll:
-        'inApp' in die ? { case: 'rollInApp', value: true } : { case: 'd20Face', value: die.face },
+        'faces' in die
+          ? { case: undefined }
+          : 'inApp' in die
+            ? { case: 'rollInApp', value: true }
+            : { case: 'd20Face', value: die.face },
+      d20Faces: 'faces' in die ? [...die.faces] : [],
     });
     return {
       encounter: need(res.encounter, 'RollDeathSave'),

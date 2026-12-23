@@ -71,8 +71,9 @@ A feat whose prerequisite the sheet no longer meets is listed but not applied: `
 
 The result covers the 12 SRD classes and 9 SRD races from level 1 to 20 (and the table's own):
 
-- **Ability scores** with race, subrace and manual bonuses, and the modifiers.
-  A score above 20 is accepted only with a manual bonus (a magic item, a boon the master granted) or a feature that lifts the ceiling (Primal Champion, up to 24); without one it is the `score_above_20` issue.
+- **Ability scores** with race, subrace and manual bonuses, the score a worn item gives, and the modifiers.
+  The character's own score (`own_score`) is the base with the bonuses and the features; the score is the higher of it and the item's (`item_score`), so an item never lowers a score and no feature adds to it.
+  An own score above 20, or above the limit of a feature that lifts it (Primal Champion, up to 24), is the `score_above_20` issue, which blocks nothing. The same own score and limit cap the Ability Score Improvement and a feat.
 - **Proficiency bonus**, the six saving throws (from the first class), the 18 skills (none, half, proficient, expertise), the three passives and initiative.
 - **Armor class** with armor, shield and unarmored defenses, and a description of how it got there; a shield adds its +2 only while no two-handed weapon is on the sheet (the sheet lists the weapons carried, not the hands: a two-handed weapon is read as the one in hand, a versatile weapon as one-handed), and `Derived.ShieldIdle` and a hint say why when it does not; **maximum hit points** (fixed or rolled) and hit dice, one pool per die size; speed and senses.
   Heavy armor whose Strength requirement is not met cuts walking speed by 10 ft (dwarves keep theirs).

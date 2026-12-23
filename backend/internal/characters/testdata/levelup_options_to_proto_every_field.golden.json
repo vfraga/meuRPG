@@ -51,7 +51,60 @@
   "fromLevel": 2,
   "hitDie": 8,
   "hitPointAverage": 5,
+  "invocationSwap": {
+    "blocked": [
+      {
+        "option": {
+          "key": "feature:not",
+          "namePt": "Ainda não"
+        },
+        "reasonPt": "Falta o nível"
+      }
+    ],
+    "group": "invocation",
+    "namePt": "Invocação mística",
+    "picks": [
+      {
+        "key": "feature:has:i",
+        "namePt": "Nome feature:hasi"
+      },
+      {
+        "key": "feature:has:ii",
+        "namePt": "Nome feature:hasii"
+      }
+    ],
+    "pool": [
+      {
+        "key": "feature:may:i",
+        "namePt": "Nome feature:mayi"
+      },
+      {
+        "key": "feature:may:ii",
+        "namePt": "Nome feature:mayii"
+      }
+    ]
+  },
   "isNewClass": true,
+  "knownSpellSwap": {
+    "group": "known_spell",
+    "namePt": "Magia conhecida",
+    "picks": [
+      {
+        "key": "spell:has:i",
+        "namePt": "Nome spell:hasi"
+      }
+    ],
+    "pool": [
+      {
+        "key": "spell:may:i",
+        "namePt": "Nome spell:mayi"
+      },
+      {
+        "key": "spell:may:ii",
+        "namePt": "Nome spell:mayii"
+      }
+    ]
+  },
   "lateChoices": [
     {
       "level": 1,

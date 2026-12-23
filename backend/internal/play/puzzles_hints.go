@@ -363,7 +363,7 @@ func (h *hintTryTx) write(ctx context.Context, plan hintTryPlan, step gateResult
 	if err != nil {
 		return nil, err
 	}
-	h.res.sources = plan.cm.shownCheck(names)
+	h.res.sources = plan.cm.shownCheck(names, heldViewerIsMaster(ctx, h.m))
 	return h.s.namesOfRuns(ctx, h.tx, h.m.CampaignID, saved)
 }
 

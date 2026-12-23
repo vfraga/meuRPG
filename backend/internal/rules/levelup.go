@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/PuraFome/meuRPG/backend/internal/rules/srd51"
@@ -54,7 +55,8 @@ const (
 	LevelUpReasonAbilityNotDue = "ability_not_due"
 	// LevelUpReasonAbilityShape: the increase is not +2 in one ability or +1 in two.
 	LevelUpReasonAbilityShape = "ability_shape"
-	// LevelUpReasonAbilityAbove20: the increase takes an ability above 20.
+	// LevelUpReasonAbilityAbove20: the increase takes an ability above its ceiling (20, or a
+	// feature's limit).
 	LevelUpReasonAbilityAbove20 = "ability_above_20"
 	// LevelUpReasonFeat: a feat at a level that has no Ability Score Improvement, a
 	// feat removed or more than one, or a feat the content does not have.
@@ -99,7 +101,8 @@ const (
 type LevelUpError struct {
 	Field  string
 	Reason string
-	// Code is the Issue code, for LevelUpReasonSheetIssue only.
+	// Code is the Issue code for LevelUpReasonSheetIssue, and ChoiceProblemPrerequisite for a
+	// LevelUpReasonFeatureChoice whose pick does not meet its prerequisite.
 	Code string
 	// Message is English text for logs and tests, never for the app.
 	Message string
@@ -146,7 +149,7 @@ type LevelUpOffer struct {
 	// To choose.
 
 	// AbilityScoreImprovement says this level has one: +2 in one ability or
-	// +1 in two, none above 20. When the table plays with feats (an optional
+	// +1 in two, none above 20 or a feature's higher limit. When the table plays with feats (an optional
 	// rule), the player may take a feat from Feats in its place.
 	AbilityScoreImprovement bool
 	// Feats are the feats of the content with whether the character qualifies at
@@ -205,8 +208,18 @@ type LevelUpOffer struct {
 	// invocation to swap: one may be replaced at each level (SRD 5.1, Warlock,
 	// Eldritch Invocations).
 	CanSwapInvocation bool
-	// InvocationSwaps are the Eldritch Invocations the warlock may take in the place of the one given up.
-	InvocationSwaps []NamedKey `json:"-"`
+	// InvocationSwap is that swap: the invocations the sheet has, the ones it may take at the new level and the
+	// ones it cannot, with why. Zero where there is nothing to give up.
+	InvocationSwap SwapGroup
+	// invocationSwapWithoutPickSwaps is InvocationSwap at a table that does not play with the swap rule, where the
+	// rule's swap of the Pact Boon changes it; nil where it does not (WithoutPickSwaps).
+	invocationSwapWithoutPickSwaps *SwapGroup
+	// KnownSpellSwap is the swap of one known spell, at each level of a class that knows its spells: the spells of the
+	// class the sheet may give up and the ones it may take. Zero where there is no such swap.
+	KnownSpellSwap SwapGroup
+	// ExpandedSpells are the spells the patron's expanded list adds to the class's list, of a level the class casts at
+	// the new level and not known yet.
+	ExpandedSpells []string
 	// PickSwaps are the groups of picks the level may swap one in, at a level with an
 	// Ability Score Improvement. The rules always list them; the server leaves them out
 	// unless the table plays with the swap rule.
@@ -230,9 +243,8 @@ type LevelUpOffer struct {
 	// NewFeatures are the class features the level gives by name.
 	NewFeatures []NamedKey
 	// MasterAdds are the features of the level whose choice the guided level-up
-	// does not cover (Mystic Arcanum, Spell Mastery, Signature Spells,
-	// Additional Magical Secrets, favored enemies and terrains): the master
-	// adds them in the sheet editor.
+	// does not cover, which the master adds in the sheet editor. It is empty
+	// today (see masterAdds): the level-up asks for them all.
 	MasterAdds []NamedKey
 }
 
@@ -271,6 +283,9 @@ type LevelUpSubclass struct {
 	// switch. The offer is for a character that has the class, so an off class does
 	// not hide it.
 	Off bool
+	// ExpandedSpells are as LevelUpOffer's, with this subclass as the patron, but with the ones the sheet knows too: the
+	// class is often new, so what is known came from another one.
+	ExpandedSpells []string
 }
 
 // LevelUpFeatureChoice is "choose Choose of Options" for a feature gained
@@ -321,6 +336,9 @@ type LevelUpChoices struct {
 	// SwapInvocation is an Eldritch Invocation the warlock gives up for another
 	// from FeatureChoices (one at each level of the class).
 	SwapInvocation string
+	// SwapKnownSpell is a known spell of the class given up for another one in Spells, which then holds the level's new
+	// spells and that one (one at each level of a class that knows its spells).
+	SwapKnownSpell string
 	// Swap is one pick given up for another of the same group, at a level with an
 	// Ability Score Improvement (the table's rule); zero for none.
 	Swap PickSwap
@@ -348,6 +366,7 @@ type LevelUpHitPoints struct {
 func (b Build) clone() Build {
 	b.BaseScores = maps.Clone(b.BaseScores)
 	b.ExtraAbilityBonuses = maps.Clone(b.ExtraAbilityBonuses)
+	b.ItemAbilityScores = maps.Clone(b.ItemAbilityScores)
 	b.Classes = slices.Clone(b.Classes)
 	b.CustomBackgroundSkills = slices.Clone(b.CustomBackgroundSkills)
 	b.CustomBackgroundProficiencies = slices.Clone(b.CustomBackgroundProficiencies)
@@ -471,9 +490,6 @@ func levelUpOptionsWith(b Build, idx int, classKey string, c *content, sub *srd5
 		}
 	}
 
-	if classKey == classWarlock {
-		o.InvocationSwaps = c.invocationPool(b)
-	}
 	o.FeatureSwaps = c.featureSwapGroups(b, classKey, sub, newLevel, newClass)
 
 	// Features the level adds, by name; and the ones the guided flow does not
@@ -498,6 +514,8 @@ func levelUpOptionsWith(b Build, idx int, classKey string, c *content, sub *srd5
 
 	o.addSpells(c, dBefore, dBare, sub, gains.cantrips)
 	o.addMagicalSecrets(sub, subFeatures)
+	o.ExpandedSpells = c.expandedSpells(b, patronOf(bare, o.Class, c), o.MaxSpellLevel)
+	o.KnownSpellSwap = c.knownSpellSwap(b, bare, idx, dBefore, o)
 
 	// The choices the engine asks: the ones an earlier level left open, and the new
 	// level's that are not feature options.
@@ -586,6 +604,9 @@ func (o *LevelUpOffer) subclassPart(c *content, b Build, idx int, s, sub *srd51.
 		Cantrips: g.cantrips, SkillChoices: max(skills-base.skills, 0), ExpertiseChoices: max(expertise-base.expertise, 0), SkillSources: c.levelSkillSources(bareLevelUp(b, idx, o.Class, o.ToLevel, nil), with),
 	}
 	ls.SkillsAllowed, ls.ExpertiseAllowed = c.pickKeys(with)
+	if cast := spellcastingOf(derive(with, c), o.Class); cast != nil && s.ExpandedList {
+		ls.ExpandedSpells = c.expandedSpells(Build{}, key, cast.MaxSpellLevel)
+	}
 	if _, third := c.subCasting[key]; third && sub == nil {
 		// A third caster's table starts with the subclass: what it adds to
 		// the level's counts is the difference with the class alone.
@@ -667,6 +688,25 @@ func (o *LevelUpOffer) askChoices(c *content, b, bare Build, classKey string) {
 		o.FeatureChoices[i] = blockOptions(o.FeatureChoices[i], atNewLevel)
 	}
 	o.CanSwapInvocation = classKey == classWarlock && slices.ContainsFunc(b.FeatureChoices, c.isInvocation)
+	if o.CanSwapInvocation {
+		boonAsked := slices.ContainsFunc(o.FeatureChoices, func(fc LevelUpFeatureChoice) bool { return fc.Feature.Key == pactBoonKey })
+		boonSwapped := slices.ContainsFunc(o.PickSwaps, func(g SwapGroup) bool { return g.Group == SwapGroupPactBoon })
+		boonOpen := boonAsked && !slices.ContainsFunc(b.FeatureChoices, c.isPactBoon)
+		o.InvocationSwap = c.invocationSwap(b, atNewLevel, boonOpen || boonSwapped)
+		if boonSwapped {
+			plain := c.invocationSwap(b, atNewLevel, boonOpen)
+			o.invocationSwapWithoutPickSwaps = &plain
+		}
+	}
+}
+
+// WithoutPickSwaps makes the offer the one of a table that does not play with the swap rule: no PickSwaps, and the
+// invocation swap as the sheet's own Pact Boon leaves it.
+func (o *LevelUpOffer) WithoutPickSwaps() {
+	o.PickSwaps = nil
+	if o.invocationSwapWithoutPickSwaps != nil {
+		o.InvocationSwap = *o.invocationSwapWithoutPickSwaps
+	}
 }
 
 // blockOptions moves the options of a due choice that the sheet at the new level
@@ -689,14 +729,21 @@ func blockOptions(fc LevelUpFeatureChoice, atNewLevel ChoiceSet) LevelUpFeatureC
 // new level cannot take, with why; only plain options (whose key is the one stored).
 func blockedReasons(choiceKey string, atNewLevel ChoiceSet) map[string]string {
 	reasons := map[string]string{}
-	for _, g := range atNewLevel.Groups {
+	addBlockedReasons(reasons, optionsOfChoice(choiceKey, atNewLevel))
+	return reasons
+}
+
+// optionsOfChoice are the options of the choice with this key in the set.
+func optionsOfChoice(choiceKey string, s ChoiceSet) []ChoiceOption {
+	var out []ChoiceOption
+	for _, g := range s.Groups {
 		for _, ch := range g.Choices {
 			if ch.Key == choiceKey {
-				addBlockedReasons(reasons, ch.Options)
+				out = append(out, ch.Options...)
 			}
 		}
 	}
-	return reasons
+	return out
 }
 
 // addBlockedReasons adds to reasons the plain options that carry a reason.
@@ -708,11 +755,43 @@ func addBlockedReasons(reasons map[string]string, options []ChoiceOption) {
 	}
 }
 
-// invocationPool are the Eldritch Invocations the sheet does not have: what a warlock may take in the place of one.
-func (c *content) invocationPool(b Build) []NamedKey {
-	g := SwapGroup{Group: SwapGroupInvocation}
+// invocationSwap is the warlock's swap of one invocation: the ones the sheet has, and the ones it does not, parted by
+// whether the sheet at the new level meets what they ask (atNewLevel). Where the Pact Boon is open at the level
+// (boonOpen: the level asks for it and the sheet has none, or the table's rule offers it for a swap), an invocation
+// that lacks only a boon is in the pool: the level's check judges it with the boon sent.
+func (c *content) invocationSwap(b Build, atNewLevel ChoiceSet, boonOpen bool) SwapGroup {
+	g := SwapGroup{Group: SwapGroupInvocation, NamePT: swapGroupNames[SwapGroupInvocation]}
 	c.fillChoiceGroup(&g, b)
-	return g.Pool
+	blocked := blockOptions(LevelUpFeatureChoice{Feature: NamedKey{Key: invocationsFeature}, Options: g.Pool}, atNewLevel).Blocked
+	if boonOpen {
+		wanting := c.wantingOnlyBoon(atNewLevel)
+		blocked = slices.DeleteFunc(blocked, func(o LevelUpBlockedOption) bool { return wanting[o.Key] })
+	}
+	g.Pool = slices.DeleteFunc(g.Pool, func(n NamedKey) bool {
+		return slices.ContainsFunc(blocked, func(o LevelUpBlockedOption) bool { return o.Key == n.Key })
+	})
+	g.Blocked = blocked
+	return g
+}
+
+// wantingOnlyBoon are the invocations whose every unmet prerequisite is a Pact Boon.
+func (c *content) wantingOnlyBoon(atNewLevel ChoiceSet) map[string]bool {
+	other := func(p OptionPrerequisite) bool {
+		return !p.Met && (p.Kind != PrerequisiteFeature || !c.isPactBoon(p.Key))
+	}
+	out := map[string]bool{}
+	for _, opt := range optionsOfChoice(invocationsFeature, atNewLevel) {
+		if !slices.ContainsFunc(opt.Prerequisites, other) {
+			out[opt.Key] = true
+		}
+	}
+	return out
+}
+
+// isPactBoon says whether a key is one of the Warlock's Pact Boons, the SRD's or the table's.
+func (c *content) isPactBoon(key string) bool {
+	f := c.features[key]
+	return f != nil && f.Parent == pactBoonKey
 }
 
 // isInvocation says whether a key is one of the Warlock's Eldritch Invocations.
@@ -792,14 +871,13 @@ func asiFeatureKey(row *srd51.Level) string {
 }
 
 // fixedIncrease is what a feat that raises every ability it lists adds to a sheet: its value
-// to each, and no more than the room left under 20.
+// to each, and no more than the room left under the ability's ceiling.
 func fixedIncrease(inc *FeatIncrease, d Derived) map[Ability]int {
 	out := map[Ability]int{}
-	for _, s := range d.Abilities {
-		if slices.Contains(inc.From, s.Ability) {
-			if n := min(inc.Value, MaxNormalScore-s.Score); n > 0 {
-				out[s.Ability] = n
-			}
+	room := increaseRoom(d)
+	for _, a := range inc.From {
+		if n := min(inc.Value, room[a]); n > 0 {
+			out[a] = n
 		}
 	}
 	return out
@@ -1103,11 +1181,12 @@ func ApplyLevelUp(before Build, ch LevelUpChoices, c *Content) (Build, error) {
 	if ch.Subclass != "" {
 		cl.Subclass = ch.Subclass
 	}
-	addAbilityIncrease(&after, applyFeat(&after, before, ch, cl.Level, c.c))
+	// The picks come first: a feature one of them brings may raise the ceiling of the increase.
+	applyPicks(&after, ch, c.c)
+	addAbilityIncrease(&after, applyFeat(&after, ch, cl.Level, c.c))
 	if ch.Feat != "" {
 		after.Feats = append(after.Feats, ch.Feat)
 	}
-	applyPicks(&after, ch, c.c)
 	return applyHitPoints(after, before, ch, idx, c.c), nil
 }
 
@@ -1115,7 +1194,7 @@ func ApplyLevelUp(before Build, ch LevelUpChoices, c *Content) (Build, error) {
 // Score Improvement at classLevel, and returns the ability increase of the level:
 // the player's, or the feat's own for a feat that raises every ability it lists
 // and nothing was sent.
-func applyFeat(after *Build, before Build, ch LevelUpChoices, classLevel int, c *content) map[Ability]int {
+func applyFeat(after *Build, ch LevelUpChoices, classLevel int, c *content) map[Ability]int {
 	increase := ch.AbilityIncrease
 	f, ok := c.feats[ch.Feat]
 	if !ok || ch.Feat == "" {
@@ -1126,9 +1205,9 @@ func applyFeat(after *Build, before Build, ch LevelUpChoices, classLevel int, c 
 	}
 	after.FeatSlots[ch.Feat] = asiFeatureKey(c.classLevels[ch.Class][classLevel-1])
 	// A feat that raises every ability it lists has nothing to choose: the increase is
-	// the feat's own, stopping at 20 (SRD 5.1, Ability Score Improvement).
+	// the feat's own, stopping at the ability's ceiling (SRD 5.1, Ability Score Improvement).
 	if e := c.featEntry(f); len(increase) == 0 && e.Increase != nil && e.Increase.Count == len(e.Increase.From) {
-		increase = fixedIncrease(e.Increase, derive(before, c))
+		increase = fixedIncrease(e.Increase, derive(*after, c))
 	}
 	return increase
 }
@@ -1147,6 +1226,9 @@ func addAbilityIncrease(after *Build, increase map[Ability]int) {
 // swapped invocation first), their texts, skills, expertise and the instrument.
 func applyPicks(after *Build, ch LevelUpChoices, c *content) {
 	after.Cantrips = append(after.Cantrips, ch.Cantrips...)
+	if ch.SwapKnownSpell != "" {
+		after.SpellsKnown = slices.DeleteFunc(after.SpellsKnown, func(k string) bool { return k == ch.SwapKnownSpell })
+	}
 	after.SpellsKnown = append(after.SpellsKnown, ch.Spells...)
 	after.SpellsPrepared = append(after.SpellsPrepared, ch.Prepared...)
 	applySwap(after, ch.Swap)
@@ -1194,13 +1276,16 @@ func applyHitPoints(after, before Build, ch LevelUpChoices, idx int, c *content)
 //
 //   - exactly one existing class gains exactly one level;
 //   - the ability increase, only at an Ability Score Improvement level: +2 in
-//     one ability or +1 in two, none above 20, as extra_ability_bonuses; or, in
+//     one ability or +1 in two, none above its ceiling (20, or a feature's limit),
+//     as extra_ability_bonuses; or, in
 //     its place, one feat the character qualifies for, with the increase the feat
 //     gives (whether the table uses feats is the server's to check);
 //   - the new level's hit points, in 1 to the hit die, with the earlier
 //     levels unchanged (a fixed sheet that rolls takes their averages);
 //   - exactly the new cantrips, known or spellbook spells the level gives, and
-//     any new prepared spells, with none removed;
+//     any new prepared spells, with none removed but the cantrip or the known
+//     spell a swap gives up; a new known or spellbook spell is of a level the
+//     class that levels casts;
 //   - the subclass when it is due, the options the new features offer, and the
 //     skills and expertise the new level lets the player choose.
 //
@@ -1217,22 +1302,40 @@ func CheckLevelUp(before, after Build, c *Content) error {
 
 // CheckLevelUpOf is CheckLevelUp for a sheet that ApplyLevelUp made from the choices ch: a pick the new sheet lost is
 // excused only by a swap of a table feature's options that ch sent for it (or by the warlock's invocation swap), not
-// by one the offer merely allows.
+// by one the offer merely allows. An invocation ch gives up must be one the new sheet no longer has.
 func CheckLevelUpOf(before, after Build, ch LevelUpChoices, c *Content) error {
 	if ch.SwapInvocation != "" && ch.Class != classWarlock {
 		return refuse(levelUpChoicesField, LevelUpReasonFeatureChoice, "an option was removed")
 	}
-	if err := checkLevelUp(before, after, sentSwaps{known: true, swaps: ch.FeatureSwaps}, c.c); err != nil {
+	if err := checkLevelUp(before, after, sentSwaps{known: true, swaps: ch.FeatureSwaps, invocation: ch.SwapInvocation, knownSpell: ch.SwapKnownSpell}, c.c); err != nil {
 		return err
 	}
 	return nil
 }
 
-// sentSwaps are the swaps of a table feature's options a request sent. Without known, the check does not know what was
-// sent and takes any swap the offer allows.
+// sentSwaps are the swaps a request sent: those of a table feature's options, the invocation the warlock gives up and
+// the known spell given up.
+// Without known, the check does not know what was sent and takes any swap the offer allows.
 type sentSwaps struct {
-	known bool
-	swaps []PickSwap
+	known      bool
+	swaps      []PickSwap
+	invocation string
+	knownSpell string
+}
+
+// spellLetGo says which known spell the level lets go, and whether that agrees with the ones the new sheet lost (gone):
+// the one the request sent, which must be one the offer lists and the only one gone. Without known, one lost spell that
+// the offer lists is taken as the swap.
+func (s sentSwaps) spellLetGo(gone []string, offer SwapGroup) (swapped, ok bool) {
+	give := s.knownSpell
+	if !s.known && len(gone) == 1 {
+		give = gone[0]
+	}
+	if give == "" {
+		return false, len(gone) == 0
+	}
+	listed := slices.ContainsFunc(offer.Picks, func(n NamedKey) bool { return n.Key == give })
+	return true, listed && slices.Equal(gone, []string{give})
 }
 
 // groups are the feature groups of the offer that removals may be excused by.
@@ -1266,7 +1369,7 @@ func checkLevelUp(before, after Build, sent sentSwaps, c *content) *LevelUpError
 		return lerr
 	}
 	dBefore, dAfter := derive(before, c), derive(after, c)
-	if lerr := checkLevelUpIncrease(before, after, dBefore, dAfter, c.classLevels[classKey][newLevel-1], c); lerr != nil {
+	if lerr := checkLevelUpIncrease(before, after, c.classLevels[classKey][newLevel-1], c); lerr != nil {
 		return lerr
 	}
 	if lerr := checkHitPoints(ext, after, idx, class.HitDie, c); lerr != nil {
@@ -1289,8 +1392,8 @@ func checkLevelUp(before, after Build, sent sentSwaps, c *content) *LevelUpError
 	// subclass's, which are not in the options' top level while it is due.
 	offer, _ := levelUpOptionsWith(before, idx, classKey, c, sub)
 	swap, swapped := swapOf(before, after, offer)
-	swaps := levelSwaps{pick: swap, picked: swapped, features: sent.groups(offer.FeatureSwaps)}
-	offOwnList, lerr := checkSpells(before, after, offer, offer.SpellList, swapped && swap.Group == SwapGroupCantrip, c)
+	swaps := levelSwaps{pick: swap, picked: swapped, features: sent.groups(offer.FeatureSwaps), invocation: sent.invocation, invocationsAsked: invocationsAsked(offer)}
+	offOwnList, lerr := checkSpells(before, after, offer, offer.SpellList, swapped && swap.Group == SwapGroupCantrip, sent, c)
 	if lerr != nil {
 		return lerr
 	}
@@ -1302,7 +1405,21 @@ func checkLevelUp(before, after Build, sent sentSwaps, c *content) *LevelUpError
 	if lerr := c.checkLevelUpSkills(before, after, offer); lerr != nil {
 		return lerr
 	}
-	return checkNewIssues(dBefore, dAfter, offOwnList)
+	if lerr := checkNewIssues(before, after, dBefore, dAfter, offOwnList, sent.knownSpell != ""); lerr != nil {
+		return lerr
+	}
+	return c.checkNewSpellLevels(before, after, offer.MaxSpellLevel)
+}
+
+// checkNewSpellLevels refuses a new known or spellbook spell, the level's own or the one a swap takes, of a level above
+// the ones the class that levels casts at the new level: on a multiclass sheet the slots may go higher (SRD 5.1,
+// Multiclassing, "Spellcasting").
+func (c *content) checkNewSpellLevels(before, after Build, maxLevel int) *LevelUpError {
+	news, _ := added(before.SpellsKnown, after.SpellsKnown)
+	if slices.ContainsFunc(news, func(k string) bool { s := c.spells[k]; return s != nil && s.Level > maxLevel }) {
+		return refuse("full.known_spell_keys", LevelUpReasonSpells, "a new spell is of level %d at most", maxLevel)
+	}
+	return nil
 }
 
 // checkNewClass checks a class added at level 1, when after has one more class
@@ -1332,13 +1449,13 @@ func checkNewClass(before, after Build, c *content) (ext, tools Build, newClass 
 
 // checkLevelUpIncrease checks the feat and the ability increase of the level,
 // whose class table row is row.
-func checkLevelUpIncrease(before, after Build, dBefore, dAfter Derived, row *srd51.Level, c *content) *LevelUpError {
+func checkLevelUpIncrease(before, after Build, row *srd51.Level, c *content) *LevelUpError {
 	asi := isASILevel(row)
 	feat, lerr := checkFeat(before, after, c, asi)
 	if lerr != nil {
 		return lerr
 	}
-	return checkAbilities(before, after, dBefore, dAfter, asi, feat)
+	return checkAbilities(before, after, asi, feat, c)
 }
 
 // checkNewClassTools checks, for a new class, the instrument its multiclass
@@ -1428,22 +1545,58 @@ func (c *content) checkNewPicksPlaced(before, after Build) *LevelUpError {
 }
 
 // checkNewIssues refuses the first problem the sheet after has and the sheet
-// before did not: it must not end up with one. Magical Secrets spells
-// (offOwnList) are off the class list on purpose. The fit issue is the master's advisory and is never one.
-func checkNewIssues(dBefore, dAfter Derived, offOwnList map[string]bool) *LevelUpError {
-	had := map[string]bool{}
+// before did not: it must not end up with one. A pool of options past its
+// number, and the spells known where one is swapped (knownSwapped), are new
+// only further past it. A problem of an entry of a list is known by the key of
+// the entry, not by its place (issueIdentity). Magical Secrets spells
+// (offOwnList, by the fields of the sheet after) are off the class list on
+// purpose. The fit issue is the master's advisory and is never one.
+func checkNewIssues(before, after Build, dBefore, dAfter Derived, offOwnList map[string]bool, knownSwapped bool) *LevelUpError {
+	had, past := map[string]bool{}, map[string]int{}
 	for _, is := range dBefore.Issues {
-		had[is.ID()] = true
+		had[issueIdentity(is, before)] = true
+		if is.past.n > 0 {
+			id := countIdentity(is)
+			past[id] = max(past[id], is.past.n)
+		}
 	}
 	for _, is := range dAfter.Issues {
 		if is.Code == IssueSpellNotOnList && offOwnList[is.Field] || is.Code == IssuePickFit {
 			continue // the master's fit issue never blocks a level: a new pick is judged by checkNewPicksPlaced
 		}
-		if !had[is.ID()] {
+		if is.past.n > 0 && is.past.n <= past[countIdentity(is)] && (is.Code == IssueChoiceCount || knownSwapped) {
+			continue // no further past its number than the sheet was
+		}
+		if !had[issueIdentity(is, after)] {
 			return &LevelUpError{Field: is.Field, Reason: LevelUpReasonSheetIssue, Code: is.Code, Message: is.Message}
 		}
 	}
 	return nil
+}
+
+// countIdentity is what a count past its number is known by: not by its sentence, which holds the numbers.
+func countIdentity(is Issue) string { return is.Code + "|" + is.Field + "|" + is.past.of }
+
+// issueIdentity is Issue.ID with the place of an entry of the sheet b replaced by the entry's key, in the lists a level
+// up may take an entry out of: a swap moves the later entries, and their problems are the same ones.
+func issueIdentity(is Issue, b Build) string {
+	list, rest, indexed := strings.Cut(is.Field, "[")
+	if indexed && is.Lost == nil && is.Idle == nil { // those two are told apart without the place already
+		var keys []string
+		switch list {
+		case "full.cantrip_keys":
+			keys = b.Cantrips
+		case "full.known_spell_keys":
+			keys = b.SpellsKnown
+		case "full.feature_choice_keys":
+			keys = b.FeatureChoices
+		}
+		place, tail, _ := strings.Cut(rest, "]")
+		if i, err := strconv.Atoi(place); err == nil && i >= 0 && i < len(keys) {
+			is.Field = list + "[" + keys[i] + "]" + tail
+		}
+	}
+	return is.ID()
 }
 
 // checkLevelUpChoices checks the picks of the choice engine against the new level: the
@@ -1462,7 +1615,43 @@ func checkLevelUpChoices(before, after Build, classKey string, swaps levelSwaps,
 			return refuse("full.feature_choice_text", LevelUpReasonLocked, "a text already written does not change")
 		}
 	}
-	return checkChoiceProblems(c.choiceSet(before), c.choiceSet(after), openedByPick(before, after))
+	if lerr := checkChoiceProblems(c.choiceSet(before), c.choiceSet(after), before.FeatureChoices, openedByPick(before, after)); lerr != nil {
+		return lerr
+	}
+	return checkInvocationSwapped(before, after, swaps, c)
+}
+
+// invocationsAsked is how many new Eldritch Invocations the offer asks: the new level's and the ones an earlier level
+// left open.
+func invocationsAsked(offer LevelUpOffer) int {
+	n := 0
+	for _, fc := range offer.FeatureChoices {
+		if fc.Feature.Key == invocationsFeature {
+			n += fc.Choose
+		}
+	}
+	for _, g := range offer.LateChoices {
+		for _, ch := range g.Choices {
+			if ch.FeatureKey == invocationsFeature {
+				n += ch.Missing()
+			}
+		}
+	}
+	return n
+}
+
+// checkInvocationSwapped refuses an invocation given up with none in its place: the sheet gains that one beside the
+// ones the level asks, also when it held more than its number. More than that is refused by the count.
+func checkInvocationSwapped(before, after Build, swaps levelSwaps, c *content) *LevelUpError {
+	if swaps.invocation == "" {
+		return nil
+	}
+	news, _ := added(before.FeatureChoices, after.FeatureChoices)
+	gained := len(slices.DeleteFunc(news, func(k string) bool { return !c.isInvocation(k) }))
+	if want := swaps.invocationsAsked + 1; gained < want {
+		return refuse(levelUpChoicesField, LevelUpReasonFeatureChoice, "%d invocations come in at this level, got %d", want, gained)
+	}
+	return nil
 }
 
 // openedByPick are the plain options the new sheet picked that the sheet before did not have:
@@ -1487,6 +1676,10 @@ type levelSwaps struct {
 	pick     PickSwap
 	picked   bool
 	features []SwapGroup
+	// invocation is the one the request gives up, or "".
+	invocation string
+	// invocationsAsked is how many new invocations the level and its late choices ask.
+	invocationsAsked int
 }
 
 // excuses says the swap of the table's rule gives up the pick k.
@@ -1495,7 +1688,8 @@ func (s levelSwaps) excuses(k string) bool {
 }
 
 // checkRemovedChoices refuses a pick of before that after lost, but for the one the table's rule swaps, one for each
-// group of a table feature's options and one Eldritch Invocation a warlock swaps.
+// group of a table feature's options and one Eldritch Invocation a warlock swaps. An invocation the request gives up
+// and the sheet did not lose (one it lacked, or took back) is refused too.
 func checkRemovedChoices(before, after Build, classKey string, swaps levelSwaps, c *content) *LevelUpError {
 	var gone []string
 	for _, k := range before.FeatureChoices {
@@ -1505,7 +1699,8 @@ func checkRemovedChoices(before, after Build, classKey string, swaps levelSwaps,
 	}
 	gone = slices.DeleteFunc(slices.Clone(gone), func(k string) bool { return ownedByAnyOf(gone, k) })
 	gone = unmatchedRemovals(gone, swaps.features)
-	if len(gone) > 1 || (len(gone) == 1 && (classKey != classWarlock || !c.isInvocation(gone[0]))) {
+	notGiven := swaps.invocation != "" && !slices.Contains(gone, swaps.invocation)
+	if notGiven || len(gone) > 1 || (len(gone) == 1 && (classKey != classWarlock || !c.isInvocation(gone[0]))) {
 		return refuse(levelUpChoicesField, LevelUpReasonFeatureChoice, "an option was removed")
 	}
 	return nil
@@ -1514,27 +1709,103 @@ func checkRemovedChoices(before, after Build, classKey string, swaps levelSwaps,
 // checkChoiceProblems refuses the first problem of the sheet after's choices that
 // the sheet before did not have: a choice left open (a late one, which an earlier
 // level left open, or a new one), an unmet prerequisite or an option not offered.
+// A pick of a pool of options is judged by its key (unmetPoolPicks): the sheet after
+// may hold one without its prerequisite only where the sheet before already did.
 // A choice that a plain option picked at this level opens (opened) may stay open:
 // the next level asks it as a late choice.
-func checkChoiceProblems(setBefore, setAfter ChoiceSet, opened map[string]bool) *LevelUpError {
-	had := map[string]bool{}
+func checkChoiceProblems(setBefore, setAfter ChoiceSet, stored []string, opened map[string]bool) *LevelUpError {
+	had, lacked := map[string]bool{}, map[string]bool{}
 	for _, p := range setBefore.ChoiceProblems(false) {
 		had[p.Code+"|"+p.ChoiceKey+"|"+p.OptionKey] = true
+	}
+	for _, p := range setBefore.unmetPoolPicks() {
+		lacked[p.OptionKey] = true
 	}
 	late := map[string]bool{}
 	for _, p := range setBefore.Pending() {
 		late[p.ChoiceKey] = true
 	}
 	opens := openedChoices(setBefore, setAfter, opened)
-	for _, p := range setAfter.ChoiceProblems(true) {
-		if p.Code == ChoiceProblemMissing && opens[p.ChoiceKey] {
+	past, pastAfter := overflowSizes(setBefore), overflowSizes(setAfter)
+	for _, p := range slices.Concat(setAfter.unmetPoolPicks(), setAfter.ChoiceProblemsSince(stored, true)) {
+		if p.Code == ChoiceProblemMissing && opens[p.ChoiceKey] || p.Code == ChoiceProblemPrerequisite && lacked[p.OptionKey] {
 			continue
 		}
-		if lerr := choiceProblemRefusal(p, late[p.ChoiceKey], had[p.Code+"|"+p.ChoiceKey+"|"+p.OptionKey]); lerr != nil {
-			return lerr
+		if p, excused := pastNotNew(p, past, pastAfter, setBefore, setAfter); !excused {
+			if lerr := refuseChoiceProblem(p, late, had, setBefore); lerr != nil {
+				return lerr
+			}
 		}
 	}
 	return nil
+}
+
+// unmetPoolPicks are the picks of the pools of options that the sheet cannot take, among the ones their choice takes and
+// past them: Choice.Unmet lists only the former, and which side a pick falls on follows from the order of the sheet.
+func (s ChoiceSet) unmetPoolPicks() []ChoiceProblem {
+	var out []ChoiceProblem
+	for _, g := range s.Groups {
+		for _, ch := range g.Choices {
+			if !ch.plain {
+				continue
+			}
+			for _, k := range slices.Concat(ch.Picked, ch.Overflow) {
+				if s.blocks(ch.Key, k) {
+					out = append(out, ch.unmet(k))
+				}
+			}
+		}
+	}
+	return out
+}
+
+// pastNotNew says the problem p of an overflow is no problem of the level: the pool holds no more past its number than
+// the sheet had. A new pick it holds that cannot be taken is returned as one without its prerequisite.
+func pastNotNew(p ChoiceProblem, past, pastAfter map[string]int, setBefore, setAfter ChoiceSet) (ChoiceProblem, bool) {
+	if p.pool == "" || pastAfter[p.pool] > past[p.pool] {
+		return p, false
+	}
+	if !setAfter.blocks(p.ChoiceKey, p.OptionKey) || setBefore.holds(p.ChoiceKey, p.OptionKey) {
+		return p, true
+	}
+	p.Code = ChoiceProblemPrerequisite
+	return p, false
+}
+
+// refuseChoiceProblem is choiceProblemRefusal over what the sheet before had, with the code only for a pick made at
+// this level.
+func refuseChoiceProblem(p ChoiceProblem, late, had map[string]bool, setBefore ChoiceSet) *LevelUpError {
+	lerr := choiceProblemRefusal(p, late[p.ChoiceKey], had[p.Code+"|"+p.ChoiceKey+"|"+p.OptionKey])
+	if lerr != nil && setBefore.holds(p.ChoiceKey, p.OptionKey) {
+		lerr.Code = ""
+	}
+	return lerr
+}
+
+// overflowSizes is how many picks each pool holds past its number.
+func overflowSizes(set ChoiceSet) map[string]int {
+	out := map[string]int{}
+	for _, p := range set.ChoiceProblems(false) {
+		if p.pool != "" {
+			out[p.pool]++
+		}
+	}
+	return out
+}
+
+// holds says the sheet already had this pick of the choice: one of a feature's options is held by whichever choice of
+// the pool took it, any other by its own choice.
+func (s ChoiceSet) holds(choiceKey, option string) bool {
+	return slices.ContainsFunc(s.Groups, func(g ChoiceGroup) bool {
+		return slices.ContainsFunc(g.Choices, func(ch Choice) bool {
+			return (ch.plain || ch.Key == choiceKey) && (slices.Contains(ch.Picked, option) || slices.Contains(ch.Overflow, option))
+		})
+	})
+}
+
+// blocks says the choice offers the option as one that cannot be taken.
+func (s ChoiceSet) blocks(choiceKey, option string) bool {
+	return slices.ContainsFunc(optionsOfChoice(choiceKey, s), func(o ChoiceOption) bool { return o.Key == option && o.Blocked() })
 }
 
 // openedChoices are the choices of the new sheet that the sheet before did not ask and that a plain option
@@ -1574,7 +1845,9 @@ func choiceProblemRefusal(p ChoiceProblem, late, had bool) *LevelUpError {
 		// A problem the sheet already had is not the level's.
 		return nil
 	case p.Code == ChoiceProblemPrerequisite:
-		return refuse(levelUpChoicesField, LevelUpReasonFeatureChoice, "%s does not meet its prerequisite", p.OptionKey)
+		e := refuse(levelUpChoicesField, LevelUpReasonFeatureChoice, "%s does not meet its prerequisite", p.OptionKey)
+		e.Code = p.Code
+		return e
 	default:
 		return refuse(levelUpChoicesField, LevelUpReasonFeatureChoice, "an option the new features do not offer")
 	}
@@ -1609,15 +1882,26 @@ func levelUpClassOf(before, after Build, c *content) (int, *LevelUpError) {
 	return idx, nil
 }
 
+// changedScore is the field of the first base or item score that differs, or "".
+func changedScore(before, after Build) string {
+	for _, a := range AllAbilities() {
+		if before.BaseScores[a] != after.BaseScores[a] {
+			return "full.base_scores." + protoAbility[a]
+		}
+		if before.ItemAbilityScores[a] != after.ItemAbilityScores[a] {
+			return "full.item_ability_scores." + protoAbility[a]
+		}
+	}
+	return ""
+}
+
 // checkLocked refuses a difference in anything the level does not touch.
 func checkLocked(before, after Build) *LevelUpError {
 	locked := func(field string) *LevelUpError {
 		return refuse(field, LevelUpReasonLocked, "the sheet is locked: only the master changes this")
 	}
-	for _, a := range AllAbilities() {
-		if before.BaseScores[a] != after.BaseScores[a] {
-			return locked("full.base_scores." + protoAbility[a])
-		}
+	if field := changedScore(before, after); field != "" {
+		return locked(field)
 	}
 	switch {
 	case before.Race != after.Race:
@@ -1697,19 +1981,26 @@ func checkFeat(before, after Build, c *content, asi bool) (*FeatEntry, *LevelUpE
 	entry := c.featEntry(f)
 	// The prerequisite is judged on the sheet with the level gained and without the
 	// feat and what it raises, as the guided level-up offered it.
-	pre := after.clone()
-	pre.Feats, pre.ExtraAbilityBonuses = slices.Clone(before.Feats), maps.Clone(before.ExtraAbilityBonuses)
+	pre := withoutIncrease(before, after)
 	if unmet := c.unmetPrerequisite(entry, pre, derive(pre, c)); len(unmet) > 0 {
 		return nil, refuse(field, LevelUpReasonFeatPrerequisite, "the character does not meet the prerequisite of the feat (%s)", unmet[0].Kind)
 	}
 	return &entry, nil
 }
 
+// withoutIncrease is the new sheet without the level's ability increase and feat: what the
+// prerequisite of a feat and the room of an increase are judged on.
+func withoutIncrease(before, after Build) Build {
+	pre := after.clone()
+	pre.Feats, pre.ExtraAbilityBonuses = slices.Clone(before.Feats), maps.Clone(before.ExtraAbilityBonuses)
+	return pre
+}
+
 // checkAbilities checks the ability increase: only at an ASI level, +2 in one
-// ability or +1 in two, and none above 20. With a feat taken in its place the
+// ability or +1 in two, and none above its ceiling. With a feat taken in its place the
 // increase is the feat's own: its ability_increase effect's count of different
 // abilities from its list with its value each, and nothing when it has none.
-func checkAbilities(before, after Build, dBefore, dAfter Derived, asi bool, feat *FeatEntry) *LevelUpError {
+func checkAbilities(before, after Build, asi bool, feat *FeatEntry, c *content) *LevelUpError {
 	const field = "full.extra_ability_bonuses"
 	raised, total, lerr := abilityIncrease(before, after)
 	if lerr != nil {
@@ -1721,15 +2012,16 @@ func checkAbilities(before, after Build, dBefore, dAfter Derived, asi bool, feat
 	if !asi {
 		return refuse(field, LevelUpReasonAbilityNotDue, "this level has no Ability Score Improvement")
 	}
+	room := increaseRoom(derive(withoutIncrease(before, after), c))
 	switch {
 	case feat != nil && feat.Increase == nil:
 		return refuse(field, LevelUpReasonAbilityShape, "the feat gives no ability increase")
 	case feat != nil:
-		return checkFeatIncrease(feat.Increase, before, after, dBefore)
+		return checkFeatIncrease(feat.Increase, before, after, room)
 	case total != abilityScoreImprovementPoints:
 		return refuse(field, LevelUpReasonAbilityShape, "+2 in one ability or +1 in two")
 	}
-	return checkRaisedTo20(raised, dAfter)
+	return checkRaisedWithinRoom(raised, before, after, room)
 }
 
 // maxAbilityStep is the most one ability goes up in one level.
@@ -1758,13 +2050,11 @@ func abilityIncrease(before, after Build) (raised []Ability, total int, lerr *Le
 	return raised, total, nil
 }
 
-// checkRaisedTo20 refuses a raised ability whose score after passes 20.
-func checkRaisedTo20(raised []Ability, dAfter Derived) *LevelUpError {
+// checkRaisedWithinRoom refuses an ability raised by more than the room it has (see increaseRoom).
+func checkRaisedWithinRoom(raised []Ability, before, after Build, room map[Ability]int) *LevelUpError {
 	for _, a := range raised {
-		for _, s := range dAfter.Abilities {
-			if s.Ability == a && s.Score > MaxNormalScore {
-				return refuse("full.extra_ability_bonuses."+protoAbility[a], LevelUpReasonAbilityAbove20, "an ability score cannot pass 20")
-			}
+		if after.ExtraAbilityBonuses[a]-before.ExtraAbilityBonuses[a] > room[a] {
+			return refuse("full.extra_ability_bonuses."+protoAbility[a], LevelUpReasonAbilityAbove20, "an ability score cannot pass its limit")
 		}
 	}
 	return nil
@@ -1802,8 +2092,8 @@ func checkHitPoints(before, after Build, classIdx, die int, c *content) *LevelUp
 // prepared spells against what the level gives. It also returns the sheet
 // fields of the new known spells that are off the class's list, which the
 // Bard's Magical Secrets allow (up to offer.AnyClassSpells of them).
-func checkSpells(before, after Build, offer LevelUpOffer, list string, swapCantrip bool, c *content) (map[string]bool, *LevelUpError) {
-	newKnown, lerr := checkSpellCounts(before, after, offer, swapCantrip)
+func checkSpells(before, after Build, offer LevelUpOffer, list string, swapCantrip bool, sent sentSwaps, c *content) (map[string]bool, *LevelUpError) {
+	newKnown, lerr := checkSpellCounts(before, after, offer, swapCantrip, sent)
 	if lerr != nil {
 		return nil, lerr
 	}
@@ -1821,8 +2111,9 @@ func checkSpells(before, after Build, offer LevelUpOffer, list string, swapCantr
 }
 
 // checkSpellCounts checks the counts of the new cantrips, known (or spellbook)
-// spells and prepared spells, with none removed, and returns the new known ones.
-func checkSpellCounts(before, after Build, offer LevelUpOffer, swapCantrip bool) ([]string, *LevelUpError) {
+// spells and prepared spells, with none removed but for what a swap lets go, and returns the new known ones (with a
+// known spell swapped, the one taken too).
+func checkSpellCounts(before, after Build, offer LevelUpOffer, swapCantrip bool, sent sentSwaps) ([]string, *LevelUpError) {
 	newCantrips, removed := added(before.Cantrips, after.Cantrips)
 	want := offer.Cantrips
 	if swapCantrip {
@@ -1838,8 +2129,14 @@ func checkSpellCounts(before, after Build, offer LevelUpOffer, swapCantrip bool)
 	if removed || len(newCantrips) != want {
 		return nil, refuse("full.cantrip_keys", LevelUpReasonCantrips, "the level gives %d new cantrips, none removed", offer.Cantrips)
 	}
-	newKnown, removed := added(before.SpellsKnown, after.SpellsKnown)
-	if removed || len(newKnown) != offer.Spells {
+	newKnown, _ := added(before.SpellsKnown, after.SpellsKnown)
+	gone, _ := added(after.SpellsKnown, before.SpellsKnown)
+	swapSpell, agrees := sent.spellLetGo(gone, offer.KnownSpellSwap)
+	wantKnown := offer.Spells
+	if swapSpell {
+		wantKnown++
+	}
+	if !agrees || len(newKnown) != wantKnown {
 		return nil, refuse("full.known_spell_keys", LevelUpReasonSpells, "the level gives %d new spells, none removed", offer.Spells)
 	}
 	newPrepared, removed := added(before.SpellsPrepared, after.SpellsPrepared)
@@ -1859,6 +2156,22 @@ func patronOf(b Build, classKey string, c *content) string {
 		}
 	}
 	return patron
+}
+
+// expandedSpells are the spells of the patron's expanded list (see patronOf) up to maxLevel that b does not know. None
+// for no patron.
+func (c *content) expandedSpells(b Build, patron string, maxLevel int) []string {
+	if patron == "" {
+		return nil
+	}
+	var out []string
+	for _, k := range c.sortedSpellKeys() {
+		s := c.spells[k]
+		if s.Level >= 1 && s.Level <= maxLevel && slices.Contains(s.Subclasses, patron) && !slices.Contains(b.SpellsKnown, k) {
+			out = append(out, k)
+		}
+	}
+	return out
 }
 
 // offList says a spell the content has is on neither the list nor the patron's
@@ -1894,16 +2207,13 @@ func checkDuplicates(b Build) *LevelUpError {
 }
 
 // checkFeatIncrease checks the increase a feat gave. A feat that raises every ability it lists
-// raises each by its value, no more than the room under 20 (nothing on an ability already at
-// 20). A feat that lets the player choose raises as many different abilities of its list as it
-// asks, or as many as still have room when fewer do, each by its value and none above 20
-// (SRD 5.1, Ability Score Improvement: an ability score cannot be raised above 20 by it).
-func checkFeatIncrease(inc *FeatIncrease, before, after Build, dBefore Derived) *LevelUpError {
+// raises each by its value, no more than the room under its ceiling (nothing on an ability
+// already there). A feat that lets the player choose raises as many different abilities of its
+// list as it asks, or as many as still have room when fewer do, each by its value and none above
+// its ceiling (SRD 5.1, Ability Score Improvement: an ability score cannot be raised above 20 by
+// it). The room is read from the character's own score, never from an item's.
+func checkFeatIncrease(inc *FeatIncrease, before, after Build, room map[Ability]int) *LevelUpError {
 	const field = "full.extra_ability_bonuses"
-	score := map[Ability]int{}
-	for _, s := range dBefore.Abilities {
-		score[s.Ability] = s.Score
-	}
 	delta := func(a Ability) int { return after.ExtraAbilityBonuses[a] - before.ExtraAbilityBonuses[a] }
 	for _, a := range AllAbilities() {
 		if delta(a) != 0 && !slices.Contains(inc.From, a) {
@@ -1911,17 +2221,17 @@ func checkFeatIncrease(inc *FeatIncrease, before, after Build, dBefore Derived) 
 		}
 	}
 	if inc.Count == len(inc.From) {
-		return checkFixedFeatIncrease(inc, score, delta)
+		return checkFixedFeatIncrease(inc, room, delta)
 	}
-	return checkChosenFeatIncrease(inc, score, delta)
+	return checkChosenFeatIncrease(inc, room, delta)
 }
 
 // checkFixedFeatIncrease checks the increase of a feat that raises every ability
-// it lists: each by its value, no more than the room under 20.
-func checkFixedFeatIncrease(inc *FeatIncrease, score map[Ability]int, delta func(Ability) int) *LevelUpError {
+// it lists: each by its value, no more than the room under its ceiling.
+func checkFixedFeatIncrease(inc *FeatIncrease, room map[Ability]int, delta func(Ability) int) *LevelUpError {
 	for _, a := range inc.From {
-		if want := max(min(inc.Value, MaxNormalScore-score[a]), 0); delta(a) != want {
-			return refuse("full.extra_ability_bonuses."+protoAbility[a], LevelUpReasonAbilityShape, "the feat raises %s by %d, to 20 at most", protoAbility[a], want)
+		if want := max(min(inc.Value, room[a]), 0); delta(a) != want {
+			return refuse("full.extra_ability_bonuses."+protoAbility[a], LevelUpReasonAbilityShape, "the feat raises %s by %d, to its limit at most", protoAbility[a], want)
 		}
 	}
 	return nil
@@ -1929,26 +2239,26 @@ func checkFixedFeatIncrease(inc *FeatIncrease, score map[Ability]int, delta func
 
 // checkChosenFeatIncrease checks the increase of a feat that lets the player
 // choose: as many different abilities of its list as it asks (or as still have
-// room), each by its value and none above 20.
-func checkChosenFeatIncrease(inc *FeatIncrease, score map[Ability]int, delta func(Ability) int) *LevelUpError {
+// room), each by its value and none above its ceiling.
+func checkChosenFeatIncrease(inc *FeatIncrease, room map[Ability]int, delta func(Ability) int) *LevelUpError {
 	const field = "full.extra_ability_bonuses"
-	room, picked := 0, 0
+	open, picked := 0, 0
 	for _, a := range inc.From {
-		if score[a]+inc.Value <= MaxNormalScore {
-			room++
+		if inc.Value <= room[a] {
+			open++
 		}
 		switch d := delta(a); {
 		case d == 0:
 		case d != inc.Value:
 			return refuse(field+"."+protoAbility[a], LevelUpReasonAbilityShape, "the feat raises each ability it picks by %d", inc.Value)
-		case score[a]+d > MaxNormalScore:
-			return refuse(field+"."+protoAbility[a], LevelUpReasonAbilityAbove20, "an ability score cannot pass 20")
+		case d > room[a]:
+			return refuse(field+"."+protoAbility[a], LevelUpReasonAbilityAbove20, "an ability score cannot pass its limit")
 		default:
 			picked++
 		}
 	}
-	if picked != min(inc.Count, room) {
-		return refuse(field, LevelUpReasonAbilityShape, "the feat raises %d different abilities by %d each", min(inc.Count, room), inc.Value)
+	if picked != min(inc.Count, open) {
+		return refuse(field, LevelUpReasonAbilityShape, "the feat raises %d different abilities by %d each", min(inc.Count, open), inc.Value)
 	}
 	return nil
 }

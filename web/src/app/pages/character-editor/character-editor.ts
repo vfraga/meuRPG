@@ -181,6 +181,7 @@ export class CharacterEditor {
   );
   /** "Bônus manuais" starts closed; a submit with an invalid bonus opens it. */
   protected readonly bonusesOpen = signal(false);
+  protected readonly itemScoresOpen = signal(false);
   /** What the page says after the table's content changed under the person ("" when nothing did). */
   protected readonly contentNote = signal('');
   private readonly campaignIdSignal = signal('');
@@ -240,6 +241,7 @@ export class CharacterEditor {
     saving: this.saving,
     choicesBlocked: this.server.choicesBlocked,
     bonusesOpen: this.bonusesOpen,
+    itemScoresOpen: this.itemScoresOpen,
     stepper: () => this.stepper,
     choiceGroups: () => this.choiceGroups,
     element: this.host.nativeElement,

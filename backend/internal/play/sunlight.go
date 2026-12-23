@@ -2,8 +2,8 @@ package play
 
 import (
 	"context"
-	"fmt"
 	"strings"
+	"sync"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -114,14 +114,16 @@ func sunTraitOf(content *rules.Content, monsterKey string) playv1.SunlightTrait 
 	return playv1.SunlightTrait_SUNLIGHT_TRAIT_UNSPECIFIED
 }
 
-// sunlightRead reads the sunlight of the combat the encounter id names (for a caller with no encounter row).
-func (s *Service) sunlightRead(ctx context.Context, q *playdb.Queries, encounterID string) (sunlight, error) {
-	enc, err := q.GetEncounterByID(ctx, encounterID)
-	if err != nil {
-		return sunlight{}, fmt.Errorf("read the encounter: %w", err)
-	}
-	return s.sunlightOf(ctx, q, enc)
+// sunReading gives the sunlight an action's saving throws read: one reading for all of them.
+type sunReading = func() (sunlight, error)
+
+// sunOnce reads the sunlight when a save first asks for it, and never while the sun is off.
+func (s *Service) sunOnce(ctx context.Context, q *playdb.Queries, enc playdb.Encounter) sunReading {
+	return sync.OnceValues(func() (sunlight, error) { return s.sunlightOf(ctx, q, enc) })
 }
+
+// read is a reading already made, as a sunReading.
+func (u sunlight) read() (sunlight, error) { return u, nil }
 
 func squareSet(sq []grid.Square) map[grid.Square]bool {
 	out := make(map[grid.Square]bool, len(sq))

@@ -17,6 +17,7 @@ import {
   type SummaryContext,
   article,
   row,
+  itemHoldsWords,
 } from './levelup-summary-rows';
 import { spellRows } from './levelup-summary-spells';
 
@@ -167,22 +168,25 @@ function levelRows(
   return [total, classes];
 }
 
-/** The ability scores that moved, with the modifier under them. */
+/** The character's own scores that moved (an item's score can hide the increase on the sheet). The line under one is
+ * the sheet's modifier, or, while an item's score holds the sheet's, "na ficha continua N, com o item". */
 function abilityRows(before: DerivedSheet, after: DerivedSheet): (ChangeRow | null)[] {
   const was = new Map(before.abilities.map((a) => [a.ability, a]));
   return after.abilities.flatMap((a) => {
     const b = was.get(a.ability);
     const key = ABILITY_KEY[a.ability];
-    if (!b || !key || b.score === a.score) {
+    if (!b || !key || b.ownScore === a.ownScore) {
       return [];
     }
     return [
       row(
         `ability-${key}`,
         abilityLabel(key),
-        String(b.score),
-        String(a.score),
-        `Modificador ${formatModifier(b.modifier)} → ${formatModifier(a.modifier)}`,
+        String(b.ownScore),
+        String(a.ownScore),
+        a.itemScore && a.score === b.score
+          ? itemHoldsWords(a.score)
+          : `Modificador ${formatModifier(b.modifier)} → ${formatModifier(a.modifier)}`,
       ),
     ];
   });

@@ -231,11 +231,15 @@ func (s *Service) mountSavePrompt(ctx context.Context, m authz.Membership, d *en
 	if mount, ok := combatantByID(d.cs, t.Target); ok && v.sees(mount) {
 		out.MountId = mount.ID
 	}
-	facts, err := s.mountSaveFacts(ctx, nil, s.queries, m.CampaignID, d.enc, rider, statesOf(d.states))
+	facts, err := s.mountSaveFacts(ctx, nil, m.CampaignID, rider, s.sunOnce(ctx, s.queries, d.enc), statesOf(d.states))
 	if err != nil {
 		return nil, err
 	}
-	out.Mode, out.AutoFail = advantage.ModeToProto[facts.mode], facts.autoFail
+	out.Mode = advantage.ModeToProto[facts.mode]
+	waiting := s.waitingSaves(ctx, m.CampaignID, rider.CharacterID, heldMountSave)
+	if out.AutoFail, err = stillFails(facts.autoFail, waiting, rider.ID); err != nil {
+		return nil, s.dbError(ctx, "find the waiting roll of the save", err)
+	}
 	return out, nil
 }
 
@@ -249,16 +253,15 @@ type mountSaveFacts struct {
 
 // mountSaveFacts reads the circumstances of the rider's Dexterity saving throw: the mode with the sources the sheet shows for it and the
 // automatic failure of a paralyzed, stunned, unconscious or petrified creature. tx is nil for a read through the pool.
-func (s *Service) mountSaveFacts(ctx context.Context, tx pgx.Tx, q *playdb.Queries, campaignID string, enc playdb.Encounter, rider playdb.Combatant, states map[string][]playdb.CombatantState) (mountSaveFacts, error) {
+func (s *Service) mountSaveFacts(ctx context.Context, tx pgx.Tx, campaignID string, rider playdb.Combatant, sun sunReading, states map[string][]playdb.CombatantState) (mountSaveFacts, error) {
 	sheet, err := s.sheetOf(ctx, tx, campaignID, rider)
 	if err != nil {
 		return mountSaveFacts{}, fmt.Errorf("read the rider's sheet: %w", err)
 	}
-	sun, err := s.sunlightOf(ctx, q, enc)
+	creature, _, err := s.saveCreature(ctx, tx, campaignID, rider, sun, states, sheet.Traits)
 	if err != nil {
 		return mountSaveFacts{}, err
 	}
-	creature := sun.facts(creatureFacts(rider, states, sheet.Traits), rider)
 	sources := combat.SaveMode(combat.SaveScene{Creature: creature, Ability: "dex", EffectVisible: true})
 	return mountSaveFacts{mode: combat.Resolve(sources), autoFail: combat.AutoFailsSave(creature, "dex"), creature: creature, traits: sheet.Traits}, nil
 }

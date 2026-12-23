@@ -87,7 +87,9 @@
       <div class="con__row"><dt>Constituição</dt><dd>{{ c.score }}</dd></div>
       <div class="con__row con__row--total"><dt>Pontos de vida, com a média</dt><dd>{{ c.hp }}</dd></div>
     </dl>
-    <p class="con__note">O modificador maior vale também para os níveis anteriores.</p>
+    @if (c.modifierRises) {
+      <p class="con__note">O modificador maior vale também para os níveis anteriores.</p>
+    }
   </section>
 }
 

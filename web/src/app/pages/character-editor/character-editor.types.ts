@@ -24,6 +24,9 @@ import type { SpellDetailsVm } from '../../shared/spell-details/spell-details.ty
  * them apart; `'edit'` loads the existing sheet first. */
 export type CharacterEditorMode = 'create' | 'edit';
 
+/** The six "Valor com item" fields: an empty one is `null`, not zero. */
+export type ItemScoresInput = Record<AbilityKey, number | null>;
+
 export interface AbilityScoresInput {
   str: number;
   dex: number;
@@ -124,8 +127,10 @@ export interface CharacterFormValue {
   expertiseSkillKeys: string[];
   abilities: AbilityScoresInput;
   /** Manual bonuses on top of race/subrace (an ability score improvement,
-   * a race's chosen +1s, a magic item): each -10 to +10. */
+   * a feat): each -10 to +10. What a worn item gives goes in `itemAbilityScores`. */
   extraAbilityBonuses: AbilityScoresInput;
+  /** The score a worn item gives each ability (1 to 30), `null` when no item does. */
+  itemAbilityScores: ItemScoresInput;
   hitPointsMethod: HitPointsMethod;
   /** Only meaningful with `hitPointsMethod === 'rolled'`: one roll per
    * level after the first (`level - 1` entries, since the MVP editor's one

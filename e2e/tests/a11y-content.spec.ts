@@ -1747,7 +1747,7 @@ async function scanRollMinimumSceneCheck(browser: Browser, colorScheme: 'light' 
     const sheet = p.getByRole('dialog', { name: 'Rolar Procurar pistas na carroça' });
     await sheet.getByRole('button', { name: 'Digitar o resultado' }).click();
     await sheet.getByLabel(/Role 1d20 para Investigação/).fill('3');
-    await expect(sheet.getByRole('status')).toContainText(`3 → 12 (${feat}) + 6 = 18`);
+    await expect(sheet.getByRole('status').filter({ hasText: `3 → 12 (${feat}) + 6 = 18` })).toBeVisible();
     await p.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
     await expectScreenPasses(p, `Cena, o d20 digitado com o mínimo da mesa, antes de enviar ${where}`);
     await sheet.getByRole('button', { name: 'Confirmar 3', exact: true }).click();

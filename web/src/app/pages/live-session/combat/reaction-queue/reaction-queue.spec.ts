@@ -364,6 +364,13 @@ describe("ReactionQueue, the master's side of the reaction windows", () => {
         } as never,
       });
 
+    it("asks for a player's save with the whole damage and the DC", () => {
+      const { el } = setup([player()]);
+      expect(plain(el.textContent)).toContain(
+        'O ataque que deu o dano espera o teste (28 de dano, CD 14).',
+      );
+    });
+
     it("an NPC's is the master's: roll, type, or keep", async () => {
       const { fixture, el } = setup([npc()]);
       expect(plain(el.querySelector('.card__title')?.textContent)).toBe('Mago 2 sofreu 9 de dano');

@@ -215,18 +215,21 @@
     }
 
     @if (result(); as r) {
-      <div class="res" role="status" aria-live="polite">
-        @if (r.head) {
-          <p class="res__head">{{ r.head }}</p>
-        }
-        <div class="res__d20">
-          <span class="res__formula">{{ r.formula }}{{ r.physical ? ' · dado físico' : '' }}</span>
-          <span class="pill" [class.pill--miss]="!r.hit && !r.held" [class.pill--held]="r.held">
-            <mat-icon aria-hidden="true">{{ r.held ? 'hourglass_top' : r.hit ? 'check' : 'close' }}</mat-icon>{{ r.word }}
-          </span>
-          @if (r.against) {
-            <span class="res__against">{{ r.against }}</span>
+      <div class="res">
+        <!-- The live region ends before the damage: its card has live regions of its own. -->
+        <div class="res__said" role="status" aria-live="polite">
+          @if (r.head) {
+            <p class="res__head">{{ r.head }}</p>
           }
+          <div class="res__d20">
+            <span class="res__formula">{{ r.formula }}{{ r.physical ? ' · dado físico' : '' }}</span>
+            <span class="pill" [class.pill--miss]="!r.hit && !r.held" [class.pill--held]="r.held">
+              <mat-icon aria-hidden="true">{{ r.held ? 'hourglass_top' : r.hit ? 'check' : 'close' }}</mat-icon>{{ r.word }}
+            </span>
+            @if (r.against) {
+              <span class="res__against">{{ r.against }}</span>
+            }
+          </div>
         </div>
         @if (last()?.pending) {
           <app-pending-damages

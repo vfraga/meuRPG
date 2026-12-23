@@ -161,13 +161,14 @@ func (s *Service) checkAbilityScores(ctx context.Context, q *charactersdb.Querie
 	return origin, nil
 }
 
-// extraBonusesOver says whether the positive manual ability bonuses of the sheet
-// add up to more than the race and the classes' improvements let the player place
+// extraBonusesOver says whether the positive manual ability bonuses of the sheet,
+// with what item scores lift the scores (rules.Content.PlacedAbilityPoints), add
+// up to more than the race and the classes' improvements let the player place
 // (rules.Content.FreeAbilityPoints): otherwise they would get around the way the
 // scores were made. Negative bonuses are free.
 func extraBonusesOver(content *rules.Content, full *charactersv1.FullSheet) bool {
 	b := buildOf(full)
-	return rules.PositiveManualBonus(b) > content.FreeAbilityPoints(b)
+	return content.PlacedAbilityPoints(b) > content.FreeAbilityPoints(b)
 }
 
 // hitPointsRuleRefusal checks the hit points a player's new sheet stores per level

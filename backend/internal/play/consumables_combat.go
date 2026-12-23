@@ -13,6 +13,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/uid"
 	"github.com/PuraFome/meuRPG/backend/internal/play/consumable"
+	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
@@ -165,7 +166,7 @@ func (f *consumableFight) resist(ctx context.Context, s *Service, potion rules.P
 		return err
 	}
 	_, err := s.addEffects(ctx, f.c, f.cs, effectSpec{
-		key: key, sourceKind: sourceKindItem, group: group, targets: []playdb.Combatant{*f.recv}, audience: rules.EffectVisibilityOwner,
+		key: key, sourceKind: effecttext.SourceItem, group: group, targets: []playdb.Combatant{*f.recv}, audience: rules.EffectVisibilityOwner,
 		dur:       durationSpec{Kind: rules.EffectDurationRounds, Rounds: clamp32(potion.Rounds, 0, 1<<20), Anchor: f.recv.ID},
 		modifiers: []rules.EffectModifier{consumable.Resistance(potion)},
 	})

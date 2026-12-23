@@ -5,9 +5,10 @@ import { tableForMaps } from './maps-support';
 import { optionRowsTable } from './option-rows-support';
 import { passClassStep, tableForLevelUp } from './levelup-support';
 import { pickRadio } from './move-support';
-import { authStatePath, callRPC, newSignedInContext, showAllPicks } from './support';
+import { authStatePath, callRPC, characterRpcBody, newSignedInContext, showAllPicks } from './support';
 import { campaignWithEmptyPlayer, masterCampaign } from './table-rules-support';
 import { createInkBladeRPC, tableForSpells } from './spells-support';
+import { bardSpells, bardWithoutInstruments, takeOutInstrumentsRPC } from './choices-support';
 import { createPrerequisiteFeatsRPC } from './feat-prerequisites-support';
 import { createFeatsRPC, createNightRaceRPC, createSnowSubraceRPC, tor } from './editor-races-support';
 import { createFeatOptionsRPC, expectInViewport, featShotScale, featViewport, openSelect, shootFeat, type FeatOptionsTable } from './feat-options-support';
@@ -24,6 +25,7 @@ import {
   emptyTable,
   icaroSheetBody,
   lockAndMilestone,
+  masterSetsAbilityPartsRPC,
 } from './table-sheet-support';
 import { expectScreenPasses, open, sizeOf } from './a11y-support';
 
@@ -1285,3 +1287,96 @@ test('as opções de uma característica são linhas fechadas, uma aberta por ve
   test.setTimeout(300_000);
   await scanOptionRows(browser, 'dark', 768);
 });
+
+/** The editor's "Habilidades" step of a sheet saved before the item had its own place: "Bônus manuais" and "Valor com item" (#1120). */
+async function scanItemScores(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  const master = await browser.newContext({ storageState: authStatePath('Mestre Teste'), colorScheme, viewport: sizeOf(width) });
+  const player = await browser.newContext({ storageState: authStatePath('Jogador Teste'), colorScheme, viewport: sizeOf(width) });
+  const m = await master.newPage();
+  const p = await player.newPage();
+  const where = `(${colorScheme}, ${width}px)`;
+  try {
+    await Promise.all([m.goto('/'), p.goto('/')]);
+    const { campaignId } = await emptyTable(m, p, `Acessibilidade valor com item ${Date.now()}`);
+    const characterId = await createSheetRPC(p, campaignId, icaroSheetBody('class:fighter'));
+    await masterSetsAbilityPartsRPC(m, campaignId, characterId, { extraAbilityBonuses: { strength: 6 } });
+    await open(m, `/campaigns/${campaignId}/characters/${characterId}/edit`);
+    await m.getByRole('tab', { name: 'Habilidades' }).click();
+    const bonuses = m.locator('details.bonuses').filter({ hasText: 'Bônus manuais' });
+    const items = m.locator('details.bonuses').filter({ has: m.locator('.bonuses__title', { hasText: 'Valor com item' }) });
+    await expect(bonuses.locator('.bonuses__state')).toHaveText('Em uso: Força +6.');
+    await expect(items.locator('.bonuses__state')).toHaveText('Nenhum em uso.');
+    await expectScreenPasses(m, `Habilidades, os dois lugares fechados ${where}`);
+    await bonuses.locator('summary').click();
+    await expect(bonuses.locator('.bonuses__note')).toBeVisible();
+    await expectScreenPasses(m, `Habilidades, "Bônus manuais" aberto com a linha calma ${where}`);
+    await items.locator('summary').click();
+    await m.getByLabel('Força (valor com item)').fill('19');
+    await expect(items.locator('.bonuses__state')).toHaveText('Em uso: Força 19.');
+    await expect(bonuses.locator('.bonuses__note')).toBeHidden();
+    await expectScreenPasses(m, `Habilidades, os dois lugares abertos com o valor do item ${where}`);
+    await m.getByLabel('Força (valor com item)').fill('31');
+    await items.locator('summary').click();
+    await m.getByRole('button', { name: 'Salvar ficha' }).click();
+    await expect(items.getByText('De 1 a 30.')).toBeVisible();
+    await expectScreenPasses(m, `Habilidades, o valor do item fora do intervalo ${where}`);
+  } finally {
+    await Promise.all([master.close(), player.close()]);
+  }
+}
+
+test('o editor com "Valor com item" passa no axe e nas conferências de layout no tema claro, no desktop', { tag: ['@a11y', '@MR-004'] }, async ({ browser }) => {
+  test.setTimeout(180_000);
+  await scanItemScores(browser, 'light', 1280);
+});
+
+test('o editor com "Valor com item" passa no axe e nas conferências de layout no tema escuro, no celular', { tag: ['@a11y', '@MR-004'] }, async ({ browser }) => {
+  test.setTimeout(180_000);
+  await scanItemScores(browser, 'dark', 390);
+});
+
+/** A bard with no instrument on the sheet: the editor's step "Escolhas" with the three instruments open, then picked and saved. */
+async function scanBardInstruments(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  const master = await browser.newContext({ storageState: authStatePath('Mestre Teste'), colorScheme, viewport: sizeOf(width) });
+  const player = await browser.newContext({ storageState: authStatePath('Jogador Teste'), colorScheme, viewport: sizeOf(width) });
+  const m = await master.newPage();
+  const p = await player.newPage();
+  const where = `(${colorScheme}, ${width}px)`;
+  try {
+    await Promise.all([m.goto('/'), p.goto('/')]);
+    const { campaignId } = await emptyTable(m, p, `Acessibilidade instrumentos do bardo ${Date.now()}`);
+    const body = characterRpcBody('PLAYER', bardWithoutInstruments) as { sheet: { full: object } };
+    body.sheet.full = { ...body.sheet.full, ...bardSpells };
+    const characterId = await createSheetRPC(p, campaignId, body);
+    await takeOutInstrumentsRPC(m, campaignId, characterId);
+    await open(p, `/campaigns/${campaignId}/characters/${characterId}/edit`);
+    await p.getByRole('tab', { name: /^Escolhas/ }).click();
+    const tools = p.getByRole('region', { name: /Ferramentas/ });
+    await expect(tools).toContainText('Falta escolher');
+    await expect(tools).toContainText('0 de 3');
+    await expect(tools).toContainText('3 proficiências com ferramentas à escolha.');
+    await expectScreenPasses(p, `Escolhas, os três instrumentos do bardo em aberto ${where}`);
+    for (const name of ['Alaúde', 'Flauta', 'Tambor']) {
+      await tools.getByRole('checkbox', { name, exact: true }).click();
+    }
+    await expect(tools).toContainText('Feito');
+    await expect(tools).toContainText('Já escolheu 3');
+    await expectScreenPasses(p, `Escolhas, os três instrumentos do bardo escolhidos ${where}`);
+    await p.getByRole('button', { name: 'Salvar ficha' }).click();
+    await expect(p).toHaveURL(new RegExp(`/characters/${characterId}$`));
+    const got = await callRPC(p, 'meurpg.characters.v1.CharacterService/GetCharacter', { campaignId, characterId });
+    expect(got.ok(), await got.text()).toBeTruthy();
+    expect((await got.json()).character.sheet.full.featureChoiceKeys).toEqual(
+      expect.arrayContaining(['class:bard#tool=proficiency:lute', 'class:bard#tool=proficiency:flute', 'class:bard#tool=proficiency:drum']),
+    );
+  } finally {
+    await Promise.all([master.close(), player.close()]);
+  }
+}
+
+for (const [scheme, width] of [['light', 1280], ['dark', 390]] as const) {
+  test(`os três instrumentos do bardo no editor passam no axe e nas conferências de layout no tema ${scheme === 'light' ? 'claro' : 'escuro'}, a ${width} px`, { tag: ['@a11y', '@MR-025', '@RN-33'] }, async ({ browser }) => {
+    test.setTimeout(180_000);
+    await scanBardInstruments(browser, scheme, width);
+  });
+}

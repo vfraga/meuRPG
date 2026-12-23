@@ -30,6 +30,7 @@ import {
   sceneRollFormula,
   sceneRollMark,
 } from '../../../../core/play/scene-view';
+import { autoFailLine } from '../../../../core/play/auto-fail';
 import { CheckMode } from '../check-mode/check-mode';
 import { CombatantToken } from '../../../../shared/combatant-token/combatant-token';
 import { formatClock } from '../../../../shared/session-time/session-time';
@@ -82,6 +83,10 @@ export class SceneRollLine {
     hasModeInfo(this.roll().mode, this.roll().sources, this.faces()),
   );
   protected readonly formula = computed(() => sceneRollFormula(this.roll()));
+  /** "Falha automática · Paralisado, sem rolagem" for a roll with no die; empty for any other. */
+  protected readonly noDie = computed(() =>
+    this.roll().autoFailed ? autoFailLine(this.roll().autoFailReasonPt) : '',
+  );
   protected readonly natural = computed(() => sceneRollMark(this.roll()));
   protected readonly pass = computed(() => passLabel(this.scene(), this.roll()));
   protected readonly attempt = computed(() => rollAttemptLine(this.scene(), this.roll()));

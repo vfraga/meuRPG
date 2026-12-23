@@ -1738,7 +1738,9 @@ export const CastingService: GenService<{
    *     (EncounterBlocked, TARGET_COVER_TOTAL; the master is not checked); or a player's spell at a
    *     target beyond its reach on the map, a spell attack included (CastingBlocked, TARGET_OUT_OF_REACH, with
    *     missing_ft); or, where the map does not know the distance, a player's spell without an attack roll
-   *     and without an area at a target marked in `beyond_reach_ids` (the same reason, with no missing_ft).
+   *     and without an area at a target marked in `beyond_reach_ids` (the same reason, with no missing_ft);
+   *     or a healing or stabilizing spell aimed at a player's character that is dead, three failed death
+   *     saves at 0 hit points included (EncounterBlocked, TARGET_DEAD; nothing is spent).
    *
    * @generated from rpc meurpg.play.v1.CastingService.CastSpellOutsideCombat
    */
@@ -1763,7 +1765,8 @@ export const CastingService: GenService<{
    *   - `invalid_argument`: as CastSpellOutsideCombat for the roll and the summoning choice.
    *   - `failed_precondition`: no open session; the cast is not going (CastingBlocked,
    *     CAST_NOT_GOING); no free slot (NO_SLOT); the caster is in a combat
-   *     (IN_COMBAT).
+   *     (IN_COMBAT); a target of a healing or stabilizing spell is dead (EncounterBlocked,
+   *     TARGET_DEAD).
    *
    * @generated from rpc meurpg.play.v1.CastingService.ConfirmCastTimePassed
    */

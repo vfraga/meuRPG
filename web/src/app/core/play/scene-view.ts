@@ -97,7 +97,7 @@ export function passText(passed: boolean, dc: number): string {
 export function rollAnnouncement(scene: OpenSceneInfo, roll: SceneRoll): string {
   const parts = [
     `${roll.characterName}: ${rollActionTitle(scene, roll)}`,
-    `${roll.roll?.total ?? ''}`,
+    roll.autoFailed ? 'falha automática' : `${roll.roll?.total ?? ''}`,
   ];
   if (roll.passed !== undefined) {
     parts.push(roll.passed ? 'passou' : 'não passou');

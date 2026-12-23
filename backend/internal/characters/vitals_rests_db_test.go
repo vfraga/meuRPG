@@ -412,10 +412,10 @@ func TestTakeRestWrites(t *testing.T) {
 	}, "\n"))
 
 	// A long rest with food and drink: one level of exhaustion goes from everyone who has
-	// it. The characters the rest changes come first, in the party's order, each with the
-	// exhaustion's revision; then the ones it changes in nothing else. Finding: the
-	// warlock at 0 hit points loses a level too, though "a character must have at least 1
-	// hit point" to gain a long rest's benefits (planRest gives it nothing else).
+	// it and has at least 1 hit point (SRD 5.1: without one a long rest gives nothing), so
+	// the warlock at 0 keeps its level. The characters the rest changes come first, in the
+	// party's order, each with the exhaustion's revision; then the ones it changes in
+	// nothing else.
 	tb.h.adjustVitals(tb.campaign, wiz, &playv1.AdjustCharacterVitalsRequest{HitPointsCurrent: n(9)})
 	// The idle one spent a die and was never hurt: the rest gives the die back and keeps
 	// its hit points unset (full, whatever the maximum becomes).
@@ -428,9 +428,9 @@ func TestTakeRestWrites(t *testing.T) {
 	if err != nil {
 		t.Fatalf("TakeRest(long) error = %v", err)
 	}
-	check("TakeRest(long)", out, "Pensantus rev 6->8 hp 9/23->23/23 exhaustion 2->1; Ocioso rev 2->4 hp 23/23->23/23 exhaustion 1->0; Bruxo rev 3->4 hp 0/24->0/24 exhaustion 1->0; ", strings.Join([]string{
+	check("TakeRest(long)", out, "Pensantus rev 6->8 hp 9/23->23/23 exhaustion 2->1; Ocioso rev 2->4 hp 23/23->23/23 exhaustion 1->0; ", strings.Join([]string{
 		`wizard: hp=23 tmp=0 slots={0,0,0,0,0,0,0,0,0} created={0,0,0,0,0,0,0,0,0} pact=0 dice=1 by_die={"6": 1} resources={"gone": 2} bonus=0 exhaustion=1 rev=8 beast=none`,
-		`warlock: hp=0 tmp=0 slots={0,0,0,0,0,0,0,0,0} created={0,0,0,0,0,0,0,0,0} pact=0 dice=0 by_die={} resources={} bonus=0 exhaustion=0 rev=4 beast=none`,
+		`warlock: hp=0 tmp=0 slots={0,0,0,0,0,0,0,0,0} created={0,0,0,0,0,0,0,0,0} pact=0 dice=0 by_die={} resources={} bonus=0 exhaustion=1 rev=3 beast=none`,
 		`idle: hp=null tmp=0 slots={0,0,0,0,0,0,0,0,0} created={0,0,0,0,0,0,0,0,0} pact=0 dice=0 by_die={} resources={} bonus=0 exhaustion=0 rev=4 beast=none`,
 	}, "\n"))
 
@@ -442,7 +442,7 @@ func TestTakeRestWrites(t *testing.T) {
 	}
 	check("TakeRest(long, again)", out, "Pensantus rev 8->10 hp 23/23->23/23 exhaustion 1->0; ", strings.Join([]string{
 		`wizard: hp=23 tmp=0 slots={0,0,0,0,0,0,0,0,0} created={0,0,0,0,0,0,0,0,0} pact=0 dice=0 by_die={} resources={"gone": 2} bonus=0 exhaustion=0 rev=10 beast=none`,
-		`warlock: hp=0 tmp=0 slots={0,0,0,0,0,0,0,0,0} created={0,0,0,0,0,0,0,0,0} pact=0 dice=0 by_die={} resources={} bonus=0 exhaustion=0 rev=4 beast=none`,
+		`warlock: hp=0 tmp=0 slots={0,0,0,0,0,0,0,0,0} created={0,0,0,0,0,0,0,0,0} pact=0 dice=0 by_die={} resources={} bonus=0 exhaustion=1 rev=3 beast=none`,
 		`idle: hp=null tmp=0 slots={0,0,0,0,0,0,0,0,0} created={0,0,0,0,0,0,0,0,0} pact=0 dice=0 by_die={} resources={} bonus=0 exhaustion=0 rev=4 beast=none`,
 	}, "\n"))
 

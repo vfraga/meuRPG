@@ -185,6 +185,13 @@
   background: var(--mr-ground);
 }
 
+/* The announced part: a box of its own, with the card's gap. */
+.done__said {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mr-space-2);
+}
+
 .done__head {
   font-size: var(--mr-font-17);
   font-weight: 700;

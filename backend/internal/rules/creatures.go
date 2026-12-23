@@ -585,7 +585,7 @@ func (c *content) creatureScores(m *srd51.Monster) ([]AbilityScore, []SavingThro
 	scores := monsterScores(m)
 	for _, a := range AllAbilities() {
 		abilities = append(abilities, AbilityScore{
-			Ability: a, NamePT: c.namePT(string(a)), Base: scores[a], Score: scores[a], Modifier: modifier(scores[a]),
+			Ability: a, NamePT: c.namePT(string(a)), Base: scores[a], Score: scores[a], OwnScore: scores[a], Modifier: modifier(scores[a]),
 		})
 		if v, ok := m.Saves[string(a)]; ok {
 			saves = append(saves, SavingThrow{Ability: a, NamePT: c.namePT(string(a)), Proficient: true, Bonus: v})
@@ -727,7 +727,7 @@ func (c *Content) MonsterDerivedMinInt(key string, minInt int) (Derived, bool) {
 		if a.Ability != INT || a.Score >= minInt {
 			continue
 		}
-		d.Abilities[i].Score, d.Abilities[i].Modifier = minInt, modifier(minInt)
+		d.Abilities[i].Score, d.Abilities[i].OwnScore, d.Abilities[i].Modifier = minInt, minInt, modifier(minInt)
 		for j, st := range d.SavingThrows {
 			if st.Ability == INT && !st.Proficient {
 				d.SavingThrows[j].Bonus = modifier(minInt)
@@ -782,7 +782,7 @@ func (c *content) monsterAbilities(m *srd51.Monster, d *Derived) map[Ability]int
 	for _, a := range AllAbilities() {
 		mods[a] = modifier(scores[a])
 		d.Abilities = append(d.Abilities, AbilityScore{
-			Ability: a, NamePT: c.namePT(string(a)), Base: scores[a], Score: scores[a], Modifier: mods[a],
+			Ability: a, NamePT: c.namePT(string(a)), Base: scores[a], Score: scores[a], OwnScore: scores[a], Modifier: mods[a],
 		})
 		bonus, listed := m.Saves[string(a)]
 		if !listed {
@@ -921,7 +921,7 @@ func (c *Content) CreatureWithMinInt(key string, minInt int) (Creature, bool) {
 	base.Abilities = slices.Clone(base.Abilities)
 	for i, a := range base.Abilities {
 		if a.Ability == INT && a.Score < minInt {
-			base.Abilities[i].Score, base.Abilities[i].Modifier = minInt, modifier(minInt)
+			base.Abilities[i].Score, base.Abilities[i].OwnScore, base.Abilities[i].Modifier = minInt, minInt, modifier(minInt)
 		}
 	}
 	return base, true

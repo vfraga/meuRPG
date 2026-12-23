@@ -5,6 +5,8 @@ import {
   CharacterBlockedSchema,
   ChoiceRefusalReason,
   ChoiceRefusalSchema,
+  AbilityScoresRefusalReason,
+  AbilityScoresRefusalSchema,
 } from '../../../gen/meurpg/characters/v1/characters_pb';
 import { InvalidFieldSchema } from '../../../gen/meurpg/characters/v1/characters_pb';
 import {
@@ -123,6 +125,21 @@ describe('describeCharacterError', () => {
   it('falls back to the generic unavailable message for anything else', () => {
     expect(describeCharacterError(new Error('network down'))).toContain(
       'Não foi possível falar com o servidor',
+    );
+  });
+});
+
+describe('the manual bonuses over what the rules allow (EXTRA_BONUSES)', () => {
+  it('names the item scores beside the manual bonuses', () => {
+    const err = new ConnectError('server text', Code.FailedPrecondition, undefined, [
+      {
+        desc: AbilityScoresRefusalSchema,
+        value: { reason: AbilityScoresRefusalReason.EXTRA_BONUSES },
+      },
+    ]);
+
+    expect(describeCharacterError(err)).toBe(
+      'Os bônus manuais e os valores com item passam do que a raça e os incrementos no valor de habilidade deixam pôr.',
     );
   });
 });

@@ -221,7 +221,7 @@ func (wv *windowView) zoneSavePrompt(w playdb.ReactionWindow, reactor *playdb.Co
 	}
 	if reactor != nil {
 		// A zone is a spell's: its save is against magic and what the spell imposes, as an effect's is.
-		if err := wv.reactorSave(p, *reactor, z.row.SaveAbility, against.Effect(z.row.SpellKey, nil), false); err != nil {
+		if err := wv.reactorSave(p, w.ID, *reactor, z.row.SaveAbility, against.Effect(z.row.SpellKey, nil), false); err != nil {
 			return err
 		}
 	}

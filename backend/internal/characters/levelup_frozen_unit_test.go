@@ -339,6 +339,11 @@ func levelUpOfferEveryField() rules.LevelUpOffer {
 		LateChoices:       []rules.ChoiceGroup{{Origin: rules.ChoiceOriginRace, SourceKey: "race:elf", SourceNamePT: "Elfo", Level: 1}},
 		NewChoices:        []rules.ChoiceGroup{{Origin: rules.ChoiceOriginRace, SourceKey: "race:dwarf", SourceNamePT: "Anão", Level: 2}},
 		CanSwapInvocation: true,
+		InvocationSwap: rules.SwapGroup{
+			Group: rules.SwapGroupInvocation, NamePT: "Invocação mística", Picks: named("feature:has", 2), Pool: named("feature:may", 2),
+			Blocked: []rules.LevelUpBlockedOption{{Key: "feature:not", NamePT: "Ainda não", ReasonPT: "Falta o nível"}},
+		},
+		KnownSpellSwap: rules.SwapGroup{Group: rules.SwapGroupKnownSpell, NamePT: "Magia conhecida", Picks: named("spell:has", 1), Pool: named("spell:may", 2)},
 	}
 }
 

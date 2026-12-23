@@ -453,6 +453,9 @@ func (s *Service) checkOutsideCast(ctx context.Context, c *combatTx, m authz.Mem
 	if err := s.checkOnMap(ctx, c, m, plan); err != nil {
 		return err
 	}
+	if err := s.castOnTheDying(ctx, c, plan, false); err != nil { // before anything is spent
+		return err
+	}
 	if long {
 		return nil
 	}

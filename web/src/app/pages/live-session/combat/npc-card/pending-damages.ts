@@ -31,10 +31,22 @@ import { combatErrorMessage } from '../../../../core/combat/combat-errors';
 import { takeOutErrorMessage } from '../../../../core/combat/take-out-errors';
 import type { CombatState } from '../../../../core/combat/combat-state';
 import { article } from '../../../../core/combat/combat-log';
+import { InstantDeathNotice } from '../../../../shared/instant-death-mark/instant-death-mark';
 import { DamageBreakdown } from '../damage-parts/damage-breakdown';
-import { pendingCard } from './pending-damage-card';
+import { pendingCard, landedAmount, totalOf } from './pending-damage-card';
 import { RollPicker } from '../../../../shared/roll-picker/roll-picker';
 import { runBusy } from '../../../../shared/sheet/run-busy';
+
+/** The whole damage the concentration save of this apply is for, as the server's open question says it (what the
+ * temporary hit points absorbed and the other damages of the same cast included), or `undefined` with no question. */
+function blowOf(e: Encounter, p: PendingDamage, applied: PendingDamage): number | undefined {
+  return (e.reactionWindows ?? [])
+    .flatMap((w) =>
+      w.reactorId === p.targetId && w.prompt.case === 'concentrationSave' ? [w.prompt.value] : [],
+    )
+    .filter((q) => q.dc === applied.concentrationDc)
+    .at(-1)?.damageTaken;
+}
 
 /**
  * The damage the master owes a hit (E6-11, E6-12, RN-02): "Rolar dano" for
@@ -51,6 +63,7 @@ import { runBusy } from '../../../../shared/sheet/run-busy';
   selector: 'app-pending-damages',
   imports: [
     DamageBreakdown,
+    InstantDeathNotice,
     MatButtonModule,
     MatFormFieldModule,
     MatIconModule,
@@ -129,6 +142,7 @@ export class PendingDamages {
         this.pendings(),
         this.state().removals(),
         this.state().saves(),
+        this.ignored()[p.id],
       ),
     ),
   );
@@ -208,7 +222,7 @@ export class PendingDamages {
 
   protected askOther(p: PendingDamage): void {
     this.other.set(p.id);
-    this.otherText.set(String(p.amountAfterSteps ?? p.amount));
+    this.otherText.set(String(totalOf(p, this.ignored()[p.id])));
     // The button that opened the field is gone: the focus goes to the number,
     // selected, so typing replaces it.
     afterNextRender(
@@ -253,8 +267,9 @@ export class PendingDamages {
       );
       this.renewKey(name);
       this.state().apply(res.encounter);
-      const total = p.amountAfterSteps ?? p.amount;
-      const done = amount ?? total;
+      const total = totalOf(p, ignore);
+      // What landed is the server's number.
+      const done = amount ?? landedAmount(res.pending) ?? total;
       const target = res.encounter.combatants.find((c) => c.id === p.targetId);
       const hp =
         target?.hitPointsMax !== undefined
@@ -266,21 +281,31 @@ export class PendingDamages {
           : `${done} de dano ${done === 1 ? 'aplicado' : 'aplicados'} (o dado deu ${total}).${hp}`,
       );
       this.other.set(null);
-      this.reminder.set(this.reminderFor(res.pending.concentrationDc, target));
+      this.reminder.set(
+        this.reminderFor(
+          res.pending.concentrationDc,
+          target,
+          blowOf(res.encounter, p, res.pending),
+        ),
+      );
       this.settledNote.emit();
     });
   }
 
-  /** "Toren está concentrado em Bênção. Teste de Constituição, CD 10. ..." */
+  /** "Toren está concentrado em Bênção. Teste de Constituição, 30 de dano, CD 15. ..." */
   private reminderFor(
     dc: number | undefined,
-    target: { label: string; concentrationSpellNamePt: string } | undefined,
+    target:
+      { label: string; concentrationSpellNamePt: string; hitPointsCurrent?: number } | undefined,
+    damage: number | undefined,
   ): string {
-    if (dc === undefined || !target) {
+    // At 0 hit points the concentration has ended: there is nothing to remind of.
+    if (dc === undefined || !target?.concentrationSpellNamePt || target.hitPointsCurrent === 0) {
       return '';
     }
     const he = article(target.label) === 'a' ? 'ela' : 'ele';
-    return `${target.label} está concentrad${article(target.label) === 'a' ? 'a' : 'o'} em ${target.concentrationSpellNamePt}. Teste de Constituição, CD ${dc}. O app só lembra: se ${he} falhar, encerre a concentração em "Condições…".`;
+    const blow = damage === undefined ? '' : `${damage} de dano, `;
+    return `${target.label} está concentrad${article(target.label) === 'a' ? 'a' : 'o'} em ${target.concentrationSpellNamePt}. Teste de Constituição, ${blow}CD ${dc}. O app só lembra: se ${he} falhar, encerre a concentração em "Condições…".`;
   }
 
   protected setIgnored(id: string, keys: readonly string[]): void {
@@ -337,7 +362,7 @@ export class PendingDamages {
       );
       this.state().apply(res.encounter);
       this.discarding.set(null);
-      this.settled.set(`Dano de ${p.amountAfterSteps ?? p.amount} descartado.`);
+      this.settled.set(`Dano de ${totalOf(p, this.ignored()[p.id])} descartado.`);
       this.reminder.set('');
       this.settledNote.emit();
     });

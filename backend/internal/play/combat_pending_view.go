@@ -5,10 +5,12 @@ import (
 	"errors"
 	"slices"
 
+	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
+	"github.com/PuraFome/meuRPG/backend/internal/play/damagesteps"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 )
 
@@ -88,6 +90,34 @@ func resultEvent(res combatResult, made actionEvent) (actionEvent, error) {
 	return readEvent(res.payload)
 }
 
+// markInstantDeaths tells the master, on each rolled damage of a player's character, from which amount
+// it kills the character outright. Nobody else gets the mark.
+func (s *Service) markInstantDeaths(ctx context.Context, campaignID string, cs []playdb.Combatant, v combatViewer, out ...*playv1.PendingDamage) error {
+	marks := map[string][]**playv1.InstantDeath{}
+	for _, p := range out {
+		i := slices.IndexFunc(cs, func(c playdb.Combatant) bool { return c.ID == p.GetTargetId() })
+		if v.readsInstantDeath() && p.GetStatus() == playv1.PendingDamageStatus_PENDING_DAMAGE_STATUS_ROLLED && !p.GetHealing() && i >= 0 && cs[i].Kind == kindPlayer {
+			marks[cs[i].CharacterID] = append(marks[cs[i].CharacterID], &p.InstantDeath)
+		}
+	}
+	return s.readInstantDeaths(ctx, campaignID, marks)
+}
+
+// readInstantDeaths writes in the marks of each character where a damage kills it outright, from one read
+// of its vitals. A character that is no longer active gets no mark.
+func (s *Service) readInstantDeaths(ctx context.Context, campaignID string, marks map[string][]**playv1.InstantDeath) error {
+	for characterID, into := range marks {
+		v, err := s.vitals.GetVitals(ctx, campaignID, characterID)
+		if err != nil && connect.CodeOf(err) != connect.CodeNotFound {
+			return s.dbError(ctx, "read where a damage kills", err)
+		}
+		for _, mark := range into {
+			*mark = damagesteps.InstantDeath(v)
+		}
+	}
+	return nil
+}
+
 // pendingFor reads the pending damage an event is about, for the answer;
 // nil when there is none (a miss) or an undo took it away meanwhile.
 func (s *Service) pendingFor(ctx context.Context, res combatResult, id string, v combatViewer) (*playv1.PendingDamage, error) {
@@ -114,7 +144,7 @@ func (s *Service) pendingFor(ctx context.Context, res combatResult, id string, v
 			out.TrapName = names[*p.TrapPointID]
 		}
 	}
-	return out, nil
+	return out, s.markInstantDeaths(ctx, res.session.CampaignID, cs, v, out)
 }
 
 // decorate adds to a pending damage what its event knows and the row does not:

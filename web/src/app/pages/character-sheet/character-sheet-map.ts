@@ -193,6 +193,7 @@ function scoresVm(derived: GenDerivedSheet) {
       key: ABILITY_FROM_GEN[a.ability],
       score: a.score,
       modifier: a.modifier,
+      itemScore: a.itemScore,
     })),
     savingThrows: derived.savingThrows.map((s) => ({
       key: ABILITY_FROM_GEN[s.ability],

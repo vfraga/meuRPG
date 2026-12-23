@@ -192,4 +192,16 @@ describe('SceneActions ("Ações e rolagens", C3-01)', () => {
     const names = Array.from(rows(el)[3].querySelectorAll('.chip__who'), (c) => flat(c));
     expect(names).toEqual(['Pensantus', 'Brisa']);
   });
+
+  it('says "Falha automática" in the chip of a roll with no die, never a total', () => {
+    const roll = sceneRoll('r9', 'a1', 'Toren', 0, {
+      roll: undefined,
+      autoFailed: true,
+      autoFailReasonPt: 'Paralisado',
+      passed: false,
+    });
+    const { el } = setup(masterScene([roll]));
+    expect(chips(el)[0].querySelector('.chip__total')).toBeNull();
+    expect(flat(chips(el)[0])).toContain('Falha automática');
+  });
 });

@@ -778,7 +778,9 @@
               {
                 "k": "x",
                 "e": 1,
-                "c": "x"
+                "c": "x",
+                "h": true,
+                "s": true
               }
             ]
           }
@@ -823,7 +825,9 @@
           {
             "k": "x",
             "e": 1,
-            "c": "x"
+            "c": "x",
+            "h": true,
+            "s": true
           }
         ],
         "damages": [
@@ -907,6 +911,15 @@
   "d20_b": 1,
   "found": [
     "x"
+  ],
+  "save_sources": [
+    {
+      "k": "x",
+      "e": 1,
+      "c": "x",
+      "h": true,
+      "s": true
+    }
   ],
   "counted": 1,
   "roll_mode": "x",
@@ -1299,6 +1312,16 @@
     "no_room": true,
     "saved_ids": [
       "x"
+    ],
+    "saved_hidden": [
+      "x"
+    ],
+    "saved_seen": [
+      {
+        "target_id": "x",
+        "fogged": true,
+        "seen_mask": 1
+      }
     ],
     "reduction": 1
   }

@@ -5,13 +5,17 @@
     <time class="rl__time">{{ clock() }}</time>
   </div>
   <p class="rl__action">{{ action() }}</p>
-  <p class="rl__formula">
-    {{ formula() }}
-    @if (natural()) {
-      <span class="mr-tag rl__natural" data-testid="natural-mark">{{ natural() }}</span>
-    }
-  </p>
-  @if (modeInfo()) {
+  @if (noDie()) {
+    <p class="rl__nodie">{{ noDie() }}</p>
+  } @else {
+    <p class="rl__formula">
+      {{ formula() }}
+      @if (natural()) {
+        <span class="mr-tag rl__natural" data-testid="natural-mark">{{ natural() }}</span>
+      }
+    </p>
+  }
+  @if (!noDie() && modeInfo()) {
     <app-check-mode [mode]="roll().mode" [sources]="roll().sources" [faces]="faces()" />
   }
   @if (pass(); as text) {

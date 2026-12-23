@@ -2219,6 +2219,55 @@ describe('CharacterSheetPage', () => {
     expect(issues.textContent).not.toContain(sentence);
   });
 
+  /** The sheet's notice for an own score above 20, as the server words it. */
+  async function renderScoreAbove20(canEdit: boolean, itemScore: number) {
+    configure();
+    fake.getCharacterSheetFn = () =>
+      Promise.resolve(
+        vm({
+          canEdit,
+          sheet: fullSheet({
+            abilities: ABILITY_KEYS.map((key) => ({
+              key,
+              score: key === 'str' ? 21 : 10,
+              modifier: 0,
+              itemScore: key === 'str' ? itemScore : 0,
+            })),
+            issues: [
+              {
+                code: 'score_above_20',
+                field: 'full.base_scores.strength',
+                message: 'Força passa de 20, o máximo normal de um personagem.',
+              },
+            ],
+          }),
+        }),
+      );
+    const el = await render();
+    const issues = el.querySelector('[aria-label="Pendências de regra"]')!;
+    return issues.textContent!.replace(/\s+/g, ' ').trim();
+  }
+
+  const above20 = 'Habilidade acima de 20. Força passa de 20, o máximo normal de um personagem.';
+
+  it('tells who can edit where an item score goes, after the warning of a score above 20', async () => {
+    expect(await renderScoreAbove20(true, 0)).toContain(
+      `${above20} O valor que um item dá vai em “Valor com item”, no editor.`,
+    );
+  });
+
+  it('keeps to the first sentence when the ability already has an item score', async () => {
+    const text = await renderScoreAbove20(true, 23);
+    expect(text).toContain(above20);
+    expect(text).not.toContain('no editor');
+  });
+
+  it('keeps to the first sentence for who cannot edit the sheet', async () => {
+    const text = await renderScoreAbove20(false, 0);
+    expect(text).toContain(above20);
+    expect(text).not.toContain('no editor');
+  });
+
   it('shows no "A classe mudou" notice for a sheet nothing changed under', async () => {
     configure();
     fake.getCharacterSheetFn = () => Promise.resolve(vm());

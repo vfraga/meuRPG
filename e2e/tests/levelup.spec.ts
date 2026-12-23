@@ -3,7 +3,18 @@ import { test } from './diagnostics';
 
 import { endOpenSessionRPC } from './live-session-support';
 import { newSignedInContext, pensantus, showAllPicks } from './support';
-import { classCard, markMilestoneRPC, passClassStep, tableForLevelUp, toren } from './levelup-support';
+import {
+  classCard,
+  markMilestoneRPC,
+  passClassStep,
+  sorcererBuild,
+  sorcererSheet,
+  storedSheet,
+  tableForLevelUp,
+  toren,
+  warlockBuild,
+  warlockSheet,
+} from './levelup-support';
 
 // MR-040 (the guided level-up: Habilidades, Vida, Magias, Resumo; the master sees "O que mudou"), RN-01 (the
 // sheet stays locked: only the level's choices change), RN-12 (who can level up). The data comes through
@@ -508,5 +519,144 @@ test(
       await master.close();
       await player.close();
     }
+  },
+);
+
+/** A locked sheet's level-up, open at the Vida step: the master's table and the player's page, at 390 px. */
+async function swapLevelUp(
+  browser: Parameters<typeof newSignedInContext>[0],
+  name: string,
+  build: typeof toren,
+  sheet: Record<string, unknown>,
+  body: (p: Page, ids: { campaignId: string; characterId: string }) => Promise<void>,
+): Promise<void> {
+  const viewport = { width: 390, height: 844 };
+  const master = await newSignedInContext(browser, 'Mestre Teste', { viewport });
+  const player = await newSignedInContext(browser, 'Jogador Teste', { viewport });
+  const m = await master.newPage();
+  const p = await player.newPage();
+  let campaignId = '';
+  try {
+    await m.goto('/');
+    await p.goto('/');
+    const table = await tableForLevelUp(m, p, `${name} ${Date.now()}`, { build, sheet });
+    campaignId = table.campaignId;
+    await p.goto(`${sheetOf(campaignId, table.characterId)}/level-up`);
+    await passClassStep(p);
+    await p.getByRole('button', { name: 'Próximo' }).click();
+    await body(p, table);
+  } finally {
+    await endOpenSessionRPC(m, campaignId);
+    await master.close();
+    await player.close();
+  }
+}
+
+const swapPanel = (p: Page) => p.getByRole('region', { name: 'Trocar escolhas' });
+const openGroup = (p: Page, name: string) => swapPanel(p).locator('label.opt').filter({ hasText: name }).click();
+const swapList = (p: Page, name: 'Abrir mão de' | 'Pegar no lugar') => swapPanel(p).getByRole('radiogroup', { name });
+
+test(
+  'Selene, Bruxa 5 em ficha travada, troca a Visão Diabólica por Encharcar a Mente ao subir e a ficha guarda a troca @MR-040 @RN-12',
+  { tag: ['@MR-040', '@RN-12'] },
+  async ({ browser }) => {
+    test.setTimeout(150_000);
+    await swapLevelUp(browser, 'Troca de invocação', warlockBuild(5), warlockSheet[5], async (p, ids) => {
+      await openGroup(p, 'Invocação mística');
+      await swapList(p, 'Abrir mão de').getByText('Visão Diabólica').click();
+      await expect(p.locator('#foot-reason')).toContainText('Falta escolher o que trocar em Invocação mística.');
+      await swapPanel(p).getByRole('button', { name: /Ver as outras \d+ opções/ }).click();
+      await swapList(p, 'Pegar no lugar').getByText('Encharcar a Mente').click();
+      await expect(swapPanel(p).getByRole('status')).toHaveText('Trocar Visão Diabólica por Encharcar a Mente');
+      await p.getByRole('button', { name: 'Próximo' }).click();
+      await p.locator('#pick-spells label.row__main').first().click();
+      await p.getByRole('button', { name: 'Próximo' }).click();
+      await expect(p.getByRole('region', { name: 'O que muda', exact: true })).toContainText('Encharcar a Mente');
+      await p.getByRole('button', { name: 'Confirmar o nível 6' }).click();
+      await expect(p.getByText('Selene subiu para o nível 6.').first()).toBeVisible();
+      const keys = (await storedSheet(p, ids.campaignId, ids.characterId)).featureChoiceKeys ?? [];
+      expect(keys).toContain('feature:eldritch-invocation-mire-the-mind');
+      expect(keys).not.toContain('feature:eldritch-invocation-devils-sight');
+    });
+  },
+);
+
+test(
+  'Selene, Bruxa 2 em ficha travada, pede Pacto da Lâmina e uma invocação de outra Dádiva pela troca, lê o aviso, muda a Dádiva e salva @MR-040 @RN-12',
+  { tag: ['@MR-040', '@RN-12'] },
+  async ({ browser }) => {
+    test.setTimeout(150_000);
+    await swapLevelUp(browser, 'Dádiva e troca', warlockBuild(2), warlockSheet[2], async (p, ids) => {
+      const boon = (name: string) => p.locator('app-picks-step label.row__main').filter({ hasText: name }).click();
+      await boon('Pacto da Lâmina');
+      await openGroup(p, 'Invocação mística');
+      await swapList(p, 'Abrir mão de').getByText('Armadura de Sombras').click();
+      await swapPanel(p).getByRole('button', { name: /Ver as outras \d+ opções/ }).click();
+      await swapList(p, 'Pegar no lugar').getByText('Voz do Mestre das Correntes').click();
+      await p.getByRole('button', { name: 'Próximo' }).click();
+      await p.locator('#pick-spells label.row__main').first().click();
+      await p.getByRole('button', { name: 'Próximo' }).click();
+      await p.getByRole('button', { name: 'Confirmar o nível 3' }).click();
+
+      await expect(p.getByRole('alert').filter({ hasText: 'A invocação que entra pela troca exige outra Dádiva do Pacto. Mude uma das duas escolhas.' })).toBeVisible();
+      await p.getByRole('button', { name: 'Ir para Escolhas' }).click();
+      await boon('Pacto da Corrente');
+      await p.getByRole('button', { name: 'Próximo' }).click();
+      await p.getByRole('button', { name: 'Próximo' }).click();
+      await p.getByRole('button', { name: 'Confirmar o nível 3' }).click();
+      await expect(p.getByText('Selene subiu para o nível 3.').first()).toBeVisible();
+      const keys = (await storedSheet(p, ids.campaignId, ids.characterId)).featureChoiceKeys ?? [];
+      expect(keys).toEqual(expect.arrayContaining(['feature:pact-of-the-chain', 'feature:eldritch-invocation-voice-of-the-chain-master']));
+      expect(keys).not.toContain('feature:eldritch-invocation-armor-of-shadows');
+    });
+  },
+);
+
+test(
+  'Selene, Bruxa 4 do Corruptor em ficha travada, aprende Bola de Fogo ao subir para o 5 e salva @MR-040 @RN-12',
+  { tag: ['@MR-040', '@RN-12'] },
+  async ({ browser }) => {
+    test.setTimeout(150_000);
+    await swapLevelUp(browser, 'Bola de Fogo do patrono', warlockBuild(4), warlockSheet[4], async (p, ids) => {
+      // The level's one new invocation comes first.
+      await p.locator('#pick-feature-0 label.row__main').first().click();
+      await p.getByRole('button', { name: 'Próximo' }).click();
+      const spells = p.locator('#pick-spells');
+      await spells.getByRole('searchbox', { name: 'Buscar magia' }).fill('Bola de Fogo');
+      const fireball = spells.locator('label.row__main').filter({ hasText: 'Bola de Fogo' });
+      await expect(fireball).toContainText('Do patrono');
+      await fireball.click();
+      await p.getByRole('button', { name: 'Próximo' }).click();
+      await p.getByRole('button', { name: 'Confirmar o nível 5' }).click();
+      await expect(p.getByText('Selene subiu para o nível 5.').first()).toBeVisible();
+      expect((await storedSheet(p, ids.campaignId, ids.characterId)).knownSpellKeys).toContain('spell:fireball');
+    });
+  },
+);
+
+test(
+  'Lira, Feiticeira 4 em ficha travada, troca uma magia conhecida ao subir para o 5, sem repetir a magia nova @MR-040 @RN-12',
+  { tag: ['@MR-040', '@RN-12'] },
+  async ({ browser }) => {
+    test.setTimeout(150_000);
+    await swapLevelUp(browser, 'Troca de magia conhecida', sorcererBuild, sorcererSheet, async (p, ids) => {
+      await openGroup(p, 'Magia conhecida');
+      await swapList(p, 'Abrir mão de').getByText('Sono', { exact: true }).click();
+      await swapPanel(p).getByRole('searchbox', { name: 'Buscar magia' }).fill('Velocidade');
+      await swapList(p, 'Pegar no lugar').getByText('Velocidade', { exact: true }).click();
+      await expect(swapPanel(p).getByRole('status')).toHaveText('Trocar Sono por Velocidade');
+      await p.getByRole('button', { name: 'Próximo' }).click();
+      const spells = p.locator('#pick-spells');
+      await spells.getByRole('searchbox', { name: 'Buscar magia' }).fill('Velocidade');
+      await expect(spells.locator('label.row__main').filter({ hasText: 'Velocidade' })).toContainText('Já entra pela troca deste nível');
+      await spells.getByRole('searchbox', { name: 'Buscar magia' }).fill('Voo');
+      await spells.locator('label.row__main').filter({ hasText: 'Voo' }).click();
+      await p.getByRole('button', { name: 'Próximo' }).click();
+      await p.getByRole('button', { name: 'Confirmar o nível 5' }).click();
+      await expect(p.getByText('Lira subiu para o nível 5.').first()).toBeVisible();
+      const known = (await storedSheet(p, ids.campaignId, ids.characterId)).knownSpellKeys ?? [];
+      expect(known).toEqual(expect.arrayContaining(['spell:haste', 'spell:fly']));
+      expect(known).not.toContain('spell:sleep');
+    });
   },
 );

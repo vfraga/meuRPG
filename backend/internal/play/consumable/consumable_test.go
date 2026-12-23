@@ -104,7 +104,7 @@ func TestStandingFollowsTheStateWordOfThePlayer(t *testing.T) {
 		"a death the master confirmed":                          {hp: 0, failures: 3, gone: true},
 		"a death confirmed, for the master":                     {hp: 0, gone: true, master: true},
 		"three failed saves above 0 hit points, for a player":   {hp: 5, failures: 3, listed: true},
-		"three failed saves above 0 hit points, for the master": {hp: 5, failures: 3, master: true},
+		"three failed saves above 0 hit points, for the master": {hp: 5, failures: 3, master: true, listed: true},
 		"no confirmed death, at 0 hit points":                   {hp: 0, listed: true, wantDown: true},
 		"a character with no maximum is up":                     {listed: true},
 	} {

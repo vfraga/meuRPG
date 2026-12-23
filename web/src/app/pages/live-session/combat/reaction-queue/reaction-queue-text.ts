@@ -163,6 +163,11 @@ export function concentrationDc(w: ReactionWindow): number {
   return concentrationPrompt(w)?.dc ?? 10;
 }
 
+/** What the save is asked for: "30 de dano, CD 15", the whole blow and the DC. */
+export function concentrationAsk(w: ReactionWindow): string {
+  return `${w.trigger?.damageTaken ?? 0} de dano, CD ${concentrationDc(w)}`;
+}
+
 export function concentrationLead(w: ReactionWindow): string {
   return `${w.reactorLabel} concentra em ${concentrationSpell(w)}.`;
 }

@@ -113,34 +113,37 @@
   </ul>
 
   @if (shown(); as r) {
-    <div class="done" role="status" aria-live="polite" data-testid="creature-action-result">
-      <p class="done__head">{{ r.name }}</p>
-      @if (r.reminder) {
-        <p class="done__line">Lembrete registrado no registro do combate. A ação foi gasta.</p>
-      }
-      @if (r.lines.length) {
-        <ul class="done__list" [attr.aria-label]="'Alvos de ' + r.name">
-          @for (t of r.lines; track t.id) {
-            <li class="done__row">
-              <b>{{ t.label }}</b>
-              @if (t.word) {
-                <span class="pill" [class.pill--miss]="!t.saved">
-                  <mat-icon aria-hidden="true">{{ t.saved ? 'check' : 'close' }}</mat-icon>{{ t.word }}
-                </span>
-              }
-              @if (t.roll) {
-                <span class="done__roll">{{ t.roll }}</span>
-              }
-              @if (t.condition) {
-                <span class="done__cond">{{ t.condition }}</span>
-              }
-            </li>
-          }
-        </ul>
-      }
-      @for (n of r.notes; track $index) {
-        <p class="done__note">{{ n }}</p>
-      }
+    <div class="done" data-testid="creature-action-result">
+      <!-- The live region ends before the damage: its card has live regions of its own. -->
+      <div class="done__said" role="status" aria-live="polite">
+        <p class="done__head">{{ r.name }}</p>
+        @if (r.reminder) {
+          <p class="done__line">Lembrete registrado no registro do combate. A ação foi gasta.</p>
+        }
+        @if (r.lines.length) {
+          <ul class="done__list" [attr.aria-label]="'Alvos de ' + r.name">
+            @for (t of r.lines; track t.id) {
+              <li class="done__row">
+                <b>{{ t.label }}</b>
+                @if (t.word) {
+                  <span class="pill" [class.pill--miss]="!t.saved">
+                    <mat-icon aria-hidden="true">{{ t.saved ? 'check' : 'close' }}</mat-icon>{{ t.word }}
+                  </span>
+                }
+                @if (t.roll) {
+                  <span class="done__roll">{{ t.roll }}</span>
+                }
+                @if (t.condition) {
+                  <span class="done__cond">{{ t.condition }}</span>
+                }
+              </li>
+            }
+          </ul>
+        }
+        @for (n of r.notes; track $index) {
+          <p class="done__note">{{ n }}</p>
+        }
+      </div>
       @if (r.pendings.length) {
         <app-pending-damages
           [flat]="true"

@@ -374,6 +374,18 @@ describe('takeOutPlan', () => {
     expect(down.lines[0]).toBe('Desfaz os 19 de dano: o Zumbi 1 recupera os PV que perdeu.');
   });
 
+  it('counts the rolled amount for a resistance the master ignored when it applied the damage', () => {
+    const base = damage();
+    const p = {
+      ...(base as object),
+      amount: 19,
+      amountAfterSteps: 9,
+      appliedAmount: undefined,
+    } as never;
+    const plan = takeOutPlan((p as never as { partRolls: never[] }).partRolls[1], p, jab, zum());
+    expect(plan.lines[0]).toContain('Desfaz os 19 de dano');
+  });
+
   it('says nothing is undone for a damage that was only rolled', () => {
     const p = damage({ status: PendingDamageStatus.ROLLED });
     const plan = takeOutPlan((p as never as { partRolls: never[] }).partRolls[1], p, jab, zum());

@@ -311,7 +311,7 @@ func (b *overlayBuilder) checkGroupOption(c *entryErrors, tb *TableBackground, g
 			c.at(tb.Key, at, "", ReasonValue, "the background gives %q already", o)
 		}
 	case GroupTool:
-		if p, ok := b.base.proficiencies[o]; !ok || p.Kind != "tool" {
+		if p, ok := b.base.proficiencies[o]; !ok || !slices.Contains(openToolKinds, p.Kind) {
 			c.at(tb.Key, at, "", ReasonReference, "%q is not a tool proficiency of the SRD", o)
 		} else if slices.Contains(tb.Tools, o) {
 			c.at(tb.Key, at, "", ReasonValue, "the background gives %q already", o)

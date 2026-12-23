@@ -195,7 +195,7 @@ func TestRollDeathSaveRefusesABadRollBeforeTheTransaction(t *testing.T) {
 		_, err := f.caio.combat.RollDeathSave(t.Context(), connect.NewRequest(r))
 		return err
 	}
-	wantRefusal(t, "no roll", send(func(*playv1.RollDeathSaveRequest) {}), connect.CodeInvalidArgument, "set roll_in_app or d20_face")
+	wantRefusal(t, "no roll", send(func(*playv1.RollDeathSaveRequest) {}), connect.CodeInvalidArgument, "set roll_in_app, d20_face or d20_faces")
 	wantRefusal(t, "roll_in_app false", send(func(r *playv1.RollDeathSaveRequest) {
 		r.Roll = &playv1.RollDeathSaveRequest_RollInApp{RollInApp: false}
 	}), connect.CodeInvalidArgument, "roll_in_app must be true")

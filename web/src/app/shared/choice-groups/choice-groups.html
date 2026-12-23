@@ -161,7 +161,7 @@
       <span class="card__meta">{{ spellLine(option) }}</span>
     }
     <span class="card__desc" [id]="optionId(choice, option) + '-d'">
-      @if (isBlocked(option) || isTaken(choice, option)) {
+      @if (isBlocked(option) || isTaken(choice, option) || offReasons().has(option.key)) {
         {{ reason(option) }}
       } @else if (isOff(choice, option)) {
         {{ fullText(choice) }}

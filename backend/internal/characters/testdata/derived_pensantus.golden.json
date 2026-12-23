@@ -5,6 +5,7 @@
       "base": 12,
       "modifier": 1,
       "namePt": "Força",
+      "ownScore": 12,
       "score": 12
     },
     {
@@ -12,6 +13,7 @@
       "base": 16,
       "modifier": 3,
       "namePt": "Destreza",
+      "ownScore": 16,
       "score": 16
     },
     {
@@ -20,6 +22,7 @@
       "bonus": 1,
       "modifier": 3,
       "namePt": "Constituição",
+      "ownScore": 16,
       "score": 16
     },
     {
@@ -28,6 +31,7 @@
       "bonus": 2,
       "modifier": 4,
       "namePt": "Inteligência",
+      "ownScore": 18,
       "score": 18
     },
     {
@@ -35,6 +39,7 @@
       "base": 13,
       "modifier": 1,
       "namePt": "Sabedoria",
+      "ownScore": 13,
       "score": 13
     },
     {
@@ -42,6 +47,7 @@
       "base": 12,
       "modifier": 1,
       "namePt": "Carisma",
+      "ownScore": 12,
       "score": 12
     }
   ],
@@ -135,7 +141,7 @@
       "subclassNamePt": "Escola de Evocação"
     }
   ],
-  "contentVersion": "srd51@a8abc93b235c+fx.70",
+  "contentVersion": "srd51@a8abc93b235c+fx.71",
   "features": [
     {
       "key": "trait:darkvision",

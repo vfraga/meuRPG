@@ -897,7 +897,7 @@ func (s *Service) pointSeenNow(pv *playerView, p mapsdb.MapPoint) bool {
 func tokenSeen(pv *playerView, t mapsdb.MapToken, player bool) bool {
 	// While a combat runs, the token of an NPC is the square it had before the
 	// fight: it is left out, and fogcombat.go reads the combatants.
-	return player || (!pv.combat && pv.seenNow(pv.g.SquareOf(int(t.XBp), int(t.YBp))))
+	return combatKeeps(player, pv.combat) && (player || pv.seenNow(pv.g.SquareOf(int(t.XBp), int(t.YBp))))
 }
 
 // ---- what was seen ----

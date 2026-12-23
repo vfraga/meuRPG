@@ -7,7 +7,12 @@ import { DiceMode, DicePreference } from '../../../../../gen/meurpg/campaigns/v1
 import { SceneBlockedReason, SceneBlockedSchema } from '../../../../../gen/meurpg/play/v1/scene_pb';
 import { SceneClient } from '../../../../core/play/scene-client';
 import { SceneState } from '../../../../core/play/scene-state';
-import { FakeSceneClient, playerScene, sceneAction } from '../../../../core/play/scene-testing';
+import {
+  FakeSceneClient,
+  playerScene,
+  sceneAction,
+  sceneRoll,
+} from '../../../../core/play/scene-testing';
 import { SceneRollSheet, type SceneRollSheetData } from './scene-roll-sheet';
 
 describe('SceneRollSheet', () => {
@@ -306,5 +311,148 @@ describe('SceneRollSheet', () => {
       'Perícia · bônus −1',
     );
     expect(el.textContent?.replace(/\u00a0/g, ' ')).toContain('1d20 − 1');
+  });
+
+  describe('a save that fails by itself', () => {
+    const save = (reason = 'Paralisado') =>
+      sceneAction('a1', 'Teste de resistência de Destreza', {
+        key: 'save:dex',
+        name: 'Passar pelas lâminas',
+        bonus: 3,
+        dc: 14,
+        autoFail: true,
+        autoFailReasonPt: reason,
+      });
+    const flat = (e: Element | null | undefined) => e?.textContent?.replace(/\s+/g, ' ').trim();
+
+    it('says so with the reason and one "Continuar": no bonus, die, typed field or hand-off', () => {
+      const { el, button } = setup({ action: save() });
+      expect(el.querySelector('h2')?.textContent).toBe('Passar pelas lâminas');
+      expect(flat(el.querySelector('.frame__sub'))).toBe('Teste de resistência de Destreza');
+      expect(flat(el.querySelector('[data-testid="auto-fail"] p'))).toBe(
+        'Falha automática. Não há d20 a rolar neste teste de resistência de Destreza.',
+      );
+      expect(flat(el.querySelector('[data-testid="auto-fail-reason"] span'))).toBe(
+        'Paralisado: falha sem rolar nos testes de resistência de Força e de Destreza.',
+      );
+      expect(el.textContent).toContain('O mestre vê o resultado e diz o que acontece.');
+      expect(button('Continuar')).toBeTruthy();
+      expect(button('Rolar no app')).toBeUndefined();
+      expect(button('Digitar o resultado')).toBeUndefined();
+      expect(button('Deixar o mestre rolar por mim')).toBeUndefined();
+      expect(el.querySelector('input, .card, app-favor-spend, app-roll-die-offer')).toBeNull();
+    });
+
+    it('says the 0 hit points reason', () => {
+      const { el } = setup({ action: save('A 0 pontos de vida') });
+      expect(flat(el.querySelector('[data-testid="auto-fail-reason"] b'))).toBe(
+        'A 0 pontos de vida:',
+      );
+    });
+
+    it('writes the failure on "Continuar" and shows "Falhou" in the region that was already there', async () => {
+      const { el, button, settle } = setup({ action: save() });
+      api.made = sceneRoll('r1', 'a1', 'Toren', 0, {
+        roll: undefined,
+        autoFailed: true,
+        autoFailReasonPt: 'Paralisado',
+        passed: false,
+      });
+      const region = el.querySelector('app-auto-fail-result')!;
+      expect(region.getAttribute('role')).toBe('status');
+      expect(region.textContent).toBe('');
+      button('Continuar')!.click();
+      await settle();
+      expect(api.calls[0]).toMatch(/^roll a1 app [0-9a-f-]{36}$/);
+      expect(el.querySelector('app-auto-fail-result')).toBe(region);
+      expect(flat(region.querySelector('.mr-tag--danger'))).toBe('closeFalhou');
+      expect(flat(region.querySelector('p'))).toBe('Sem rolagem.');
+      expect(el.querySelector('.res__sum')).toBeNull();
+      expect(el.textContent).toContain('O mestre vê o resultado.');
+      expect(flat(el.querySelector('.frame__sub'))).toBe('Teste de resistência de Destreza');
+      expect(document.activeElement?.textContent).toContain('Voltar à cena');
+    });
+
+    const scene = (autoFail: boolean) => ({
+      ...playerScene(),
+      actions: [{ ...save(), autoFail, autoFailReasonPt: autoFail ? 'Paralisado' : '' }],
+    });
+
+    it('turns into the roll form when the open scene says the save no longer fails, and back', () => {
+      const { el, button, fixture, state } = setup({ action: save() });
+      state.apply(scene(false));
+      fixture.detectChanges();
+      expect(el.querySelector('[data-testid="auto-fail"]')).toBeNull();
+      expect(button('Continuar')).toBeUndefined();
+      expect(button('Rolar no app')).toBeTruthy();
+      state.apply(scene(true));
+      fixture.detectChanges();
+      expect(el.querySelector('[data-testid="auto-fail"]')).not.toBeNull();
+      expect(button('Rolar no app')).toBeUndefined();
+    });
+
+    it('keeps the last answer when the action leaves the scene', () => {
+      const { button, fixture, state } = setup({ action: save() });
+      state.apply(scene(false));
+      fixture.detectChanges();
+      state.apply({ ...playerScene(), actions: [] });
+      fixture.detectChanges();
+      expect(button('Rolar no app')).toBeTruthy();
+      expect(button('Continuar')).toBeUndefined();
+    });
+
+    it('sends no maneuver die and no Inspiração that were ticked before the save failed by itself', async () => {
+      const { button, fixture, settle } = setup({ action: save() });
+      const roll = vi.spyOn(api, 'roll');
+      const sheet = fixture.componentInstance as unknown as {
+        extra: { maneuver: { set(d: unknown): void } };
+        fav: { spend: () => boolean };
+      };
+      sheet.extra.maneuver.set({ key: 'maneuver:x' });
+      vi.spyOn(sheet.fav, 'spend').mockReturnValue(true);
+      button('Continuar')!.click();
+      await settle();
+      expect(roll.mock.calls[0].slice(5)).toEqual(['', false]);
+    });
+
+    it('does not change once "Continuar" is sent, even if the scene changes before the answer', async () => {
+      const { el, button, fixture, state, settle } = setup({ action: save() });
+      api.made = sceneRoll('r1', 'a1', 'Toren', 0, { roll: undefined, autoFailed: true });
+      button('Continuar')!.click();
+      state.apply(scene(false));
+      fixture.detectChanges();
+      expect(button('Rolar no app')).toBeUndefined();
+      await settle();
+      expect(el.querySelector('app-auto-fail-result p')?.textContent).toBe('Sem rolagem.');
+    });
+
+    it('reads the action again, with no error, when "Continuar" gets the wrong-dice-mode answer', async () => {
+      const { el, button, settle } = setup({ action: save(), diceMode: DiceMode.PHYSICAL });
+      api.scene = scene(false);
+      api.roll = () =>
+        Promise.reject(
+          new ConnectError('x', Code.FailedPrecondition, undefined, [
+            {
+              desc: SceneBlockedSchema,
+              value: create(SceneBlockedSchema, { reason: SceneBlockedReason.WRONG_DICE_MODE }),
+            },
+          ]),
+        );
+      button('Continuar')!.click();
+      await settle();
+      expect(el.querySelector('[role="alert"]')).toBeNull();
+      expect(el.querySelector('[data-testid="auto-fail"]')).toBeNull();
+      expect(el.querySelector('input')).not.toBeNull();
+    });
+
+    it('has no "Continuar" under the line that the master answered for the player', async () => {
+      const { button, fixture } = setup({ action: save() });
+      const sheet = fixture.componentInstance as unknown as {
+        follow: { vanish: { notice: { set(text: string): void } } };
+      };
+      sheet.follow.vanish.notice.set('O mestre respondeu por você.');
+      fixture.detectChanges();
+      expect(button('Continuar')).toBeUndefined();
+    });
   });
 });

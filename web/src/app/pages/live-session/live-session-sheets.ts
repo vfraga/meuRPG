@@ -18,6 +18,7 @@ import type { LiveSessionView } from './live-session-view';
 import { openFreeDice } from './free-dice/free-dice-sheet';
 import { openTableScreenSheet } from './table-screen-sheet/table-screen-sheet';
 import { openTrapSearch } from './traps/trap-search-sheet/trap-search-sheet';
+import { changeVitals } from './zero-hit-points';
 
 /** The sheets and dialogs the session page opens: each one answers back into the page's state. */
 export class LiveSessionSheets {
@@ -180,7 +181,7 @@ export class LiveSessionSheets {
           .afterClosed();
     closed.pipe(takeUntilDestroyed(services.destroyRef)).subscribe((result) => {
       if (result?.kind === 'saved') {
-        state.vitals.update((list) => applyVitals(list, result.vitals));
+        changeVitals(state, this.parts, (list) => applyVitals(list, result.vitals));
       } else if (result?.kind === 'ended') {
         this.loader.ended();
       }

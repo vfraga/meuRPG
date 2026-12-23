@@ -74,3 +74,8 @@ export function cast(sheet: DerivedSheet, classKey: string) {
 export function article(name: string): string {
   return /^(Bruxa|Druida)$/.test(name) ? 'a' : 'o';
 }
+
+/** The line of an ability whose own score moved while a worn item still shows the higher number on the sheet. */
+export function itemHoldsWords(sheetScore: number): string {
+  return `na ficha continua ${sheetScore}, com o item`;
+}

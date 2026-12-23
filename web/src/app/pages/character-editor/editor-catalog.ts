@@ -79,6 +79,7 @@ export class EditorCatalog {
   readonly selectedSubraceKey;
   readonly baseScores;
   readonly bonusesValue;
+  readonly itemScoresValue;
 
   /** The caller is the master: the one who is offered what is switched off for the players. */
   readonly master = computed(() => {
@@ -182,6 +183,7 @@ export class EditorCatalog {
       this.selectedRace(),
       this.selectedSubrace(),
       this.bonusesValue().con,
+      this.itemScoresValue().con,
     ),
   );
 
@@ -388,6 +390,9 @@ export class EditorCatalog {
     this.experienceLabel = computed(() => formatXp(experienceXp()));
     this.bonusesValue = toSignal(controls.extraAbilityBonuses.valueChanges, {
       initialValue: controls.extraAbilityBonuses.getRawValue(),
+    });
+    this.itemScoresValue = toSignal(controls.itemAbilityScores.valueChanges, {
+      initialValue: controls.itemAbilityScores.getRawValue(),
     });
   }
 

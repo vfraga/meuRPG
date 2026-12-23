@@ -32,7 +32,7 @@
       {"type": "note"}
     ],
     "trait:high-elf-cantrip": [
-      {"type": "choice", "choice": "cantrip", "count": 1, "from": ["class:wizard"]}
+      {"type": "choice", "choice": "cantrip", "count": 1, "from": ["class:wizard"], "ability": "int"}
     ],
     "trait:extra-language": [
       {"type": "choice", "choice": "language", "count": 1}

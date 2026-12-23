@@ -316,7 +316,7 @@ func (s *Service) setCharacterExhaustion(ctx context.Context, c *combatTx, subje
 		return s.roster.MarkDead(ctx, c.tx, c.session.CampaignID, charID, c.now)
 	}
 	if who != nil && dies {
-		if err := c.q.SetCombatantDeathSaves(ctx, playdb.SetCombatantDeathSavesParams{ID: who.ID, DeathSuccesses: 0, DeathFailures: combat.DeathSaveGoal, DeathSaveRolled: who.DeathSaveRolled, Defeated: who.Defeated}); err != nil {
+		if err := s.writeDeathSaves(ctx, c, *who, playdb.SetCombatantDeathSavesParams{DeathSuccesses: 0, DeathFailures: combat.DeathSaveGoal, DeathSaveRolled: who.DeathSaveRolled, Defeated: who.Defeated}); err != nil {
 			return fmt.Errorf("take the character to the death confirmation: %w", err)
 		}
 	}

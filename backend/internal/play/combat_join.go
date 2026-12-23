@@ -332,10 +332,8 @@ func (s *Service) insertJoined(ctx context.Context, c *combatTx, row playdb.Inse
 			inserted.SlotsUsed, inserted.CreatureSpent = used.SlotsUsed, used.CreatureSpent
 		}
 	}
-	// A character that joins a combat leaves any familiar's sight it had: the
-	// sight is an action of a turn there (MR-036).
 	if p.char.Player {
-		if err := s.endSight(ctx, c, inserted, sightCombatJoined, false); err != nil {
+		if inserted, err = s.playerJoined(ctx, c, inserted); err != nil {
 			return inserted, err
 		}
 	}

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { DiceMode, DicePreference } from '../../../../../gen/meurpg/campaigns/v1/campaigns_pb';
 import { CombatantKind, CombatantState } from '../../../../../gen/meurpg/play/v1/combat_pb';
-import type { AttackDie } from '../../../../core/combat/combat-client-types';
+import type { DeathSaveDie } from '../../../../core/combat/combat-client-types';
 import { combatant } from '../../../../core/combat/combat-testing';
 import { DeathSaves } from './death-saves';
 
@@ -25,7 +25,7 @@ describe('DeathSaves: the campaign’s dice mode (RN-18)', () => {
     fixture.componentRef.setInput('dicePreference', DicePreference.APP);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    const rolls: AttackDie[] = [];
+    const rolls: DeathSaveDie[] = [];
     fixture.componentInstance.roll.subscribe((d) => rolls.push(d));
     const button = (name: string) =>
       Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) =>

@@ -480,16 +480,17 @@
                     <span class="bonuses__text">
                       <span class="bonuses__title">Bônus manuais</span>
                       <span class="bonuses__sub">
-                        Incremento no Valor de Habilidade, item mágico.
+                        Incremento no Valor de Habilidade, talento.
                       </span>
                       <span class="bonuses__sub bonuses__state">
-                        {{ draft.bonusesInUse() ? 'Em uso: ' + draft.bonusesInUse() + '.' : 'Nenhum em uso.' }}
+                        {{ draft.bonusesState() }}
                       </span>
                     </span>
                   </summary>
                   <p class="step-lead" id="extra-bonuses-label">
-                    O que a ficha não soma sozinha, como um item mágico. De −10 a +10, somados ao
-                    valor da habilidade. Os +1 que o meio-elfo escolhe ficam no passo Escolhas.
+                    Aumentos que são do próprio personagem, como o Incremento no Valor de Habilidade
+                    ou um talento: contam para o máximo de 20. De −10 a +10. Os +1 que o meio-elfo
+                    escolhe ficam no passo Escolhas.
                   </p>
                   <app-ability-fields
                     role="group"
@@ -499,6 +500,44 @@
                     [max]="10"
                     rangeError="De −10 a +10."
                     nameSuffix="(bônus manual)"
+                  />
+                  <p class="bonuses__note" [hidden]="!draft.mayHoldItemPart()">
+                    <mat-icon aria-hidden="true">info</mat-icon>
+                    <span>
+                      Se parte de um bônus daqui vem de um item equipado, tire essa parte do número e
+                      escreva em “Valor com item”, logo abaixo, o valor que o item dá. O app não
+                      separa sozinho.
+                    </span>
+                  </p>
+                </details>
+
+                <details
+                  class="bonuses"
+                  [open]="itemScoresOpen()"
+                  (toggle)="itemScoresOpen.set($any($event.target).open)"
+                >
+                  <summary class="bonuses__summary">
+                    <mat-icon class="bonuses__chevron" aria-hidden="true">expand_more</mat-icon>
+                    <span class="bonuses__text">
+                      <span class="bonuses__title">Valor com item</span>
+                      <span class="bonuses__sub">O valor que um item equipado dá.</span>
+                      <span class="bonuses__sub bonuses__state">
+                        {{ draft.itemScoresState() }}
+                      </span>
+                    </span>
+                  </summary>
+                  <p class="step-lead" id="item-scores-label">
+                    O valor que a habilidade tem com um item equipado: na ficha vale o maior entre ele
+                    e o valor do próprio personagem. De 1 a 30; vazio sem item.
+                  </p>
+                  <app-ability-fields
+                    role="group"
+                    aria-labelledby="item-scores-label"
+                    [group]="fullForm.controls.itemAbilityScores"
+                    [min]="1"
+                    [max]="30"
+                    rangeError="De 1 a 30."
+                    nameSuffix="(valor com item)"
                   />
                 </details>
 

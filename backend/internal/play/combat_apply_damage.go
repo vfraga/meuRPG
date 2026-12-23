@@ -281,16 +281,40 @@ func (f *applyDamageFlow) drain(ctx context.Context) error {
 	return err
 }
 
-// landDown is RN-03: a damage at 0 hit points is a death save failure (two for a critical hit), and the hit
-// points stay at 0.
+// landDown is RN-03: at 0 hit points the temporary hit points take the damage first, what gets through them is
+// a death save failure (two for a critical hit), and the hit points stay at 0.
 func (f *applyDamageFlow) landDown(ctx context.Context) error {
-	before, after, added, err := f.s.failuresWhileDown(ctx, f.c, f.target, f.p.Critical, f.amount)
+	dmg := combat.ApplyDamage(0, int(f.now.GetHitPointsTemporary()), int(f.amount))
+	before, after := f.now, f.now
+	if dmg.Absorbed > 0 {
+		temp := clamp32(dmg.TempHP, 0, math.MaxInt32)
+		var err error
+		if before, after, err = f.s.vitalsOf(ctx, f.c, f.target.CharacterID, &playv1.AdjustCharacterVitalsRequest{HitPointsTemporary: &temp}); err != nil {
+			return err
+		}
+		f.out.vitals = after
+	}
+	f.made.Before, f.made.After = new(hpStateOf(before)), new(hpStateOf(after))
+	return f.countFailures(ctx, dmg)
+}
+
+// countFailures is what a damage does to a player's character's death saves (RN-03), on every road to it: at
+// 0 hit points, a drop from above 0 and the carry-over of a beast form. dmg is what the damage did to the
+// character's own hit points.
+func (f *applyDamageFlow) countFailures(ctx context.Context, dmg combat.DamageResult) error {
+	kills := combat.KillsOutright(dmg, int(f.now.GetHitPointsMax()))
+	if !f.down && !kills {
+		return nil
+	}
+	target := f.target
+	if !f.down { // a fall starts the counts over; what the combatant held is the undo's
+		target.DeathSuccesses, target.DeathFailures = 0, 0
+	}
+	_, after, added, err := f.s.addDeathFailures(ctx, f.c, target, f.p.Critical, kills, clamp32(dmg.Excess, 0, math.MaxInt32))
 	if err != nil {
 		return err
 	}
-	f.made.DeathBefore, f.made.Death, f.made.FailuresAdded, f.made.DeathHidden = before, after, added, f.c.rules.DeathSavesHidden
-	f.made.Before = new(hpStateOf(f.now))
-	f.made.After = f.made.Before
+	f.made.DeathBefore, f.made.Death, f.made.FailuresAdded, f.made.DeathHidden = deathOf(f.target), after, added, f.c.rules.DeathSavesHidden
 	return nil
 }
 
@@ -305,6 +329,10 @@ func (f *applyDamageFlow) landBeast(ctx context.Context) error {
 	f.made.Before, f.made.After = new(hpStateOf(before)), new(hpStateOf(after))
 	f.made.ConcentrationDC = concentrationDC(f.target, f.amount)
 	f.made.DeathBefore = deathOf(f.target)
+	carried := combat.ApplyDamage(int(f.now.GetHitPointsCurrent()), int(f.now.GetHitPointsTemporary()), int(f.made.Carried))
+	if err := f.countFailures(ctx, carried); err != nil {
+		return err
+	}
 	// The 0 hit points rule, as below: the damage that carried over dropped the druid to 0 on an
 	// opportunity attack.
 	return f.returnIfDropped(ctx)
@@ -339,8 +367,11 @@ func (f *applyDamageFlow) landNormal(ctx context.Context) error {
 	f.out.vitals = after
 	f.made.Before = new(hpStateOf(before))
 	f.made.After = new(hpStateOf(after))
-	f.made.ConcentrationDC = concentrationDC(f.target, f.amount-clamp32(dmg.Absorbed, 0, math.MaxInt32))
+	f.made.ConcentrationDC = concentrationDC(f.target, f.amount)
 	f.made.DeathBefore = deathOf(f.target) // the undo puts the turn's save back too
+	if err := f.countFailures(ctx, dmg); err != nil {
+		return err
+	}
 	// The 0 hit points rule: an opportunity attack that drops its mover to 0 takes it back to where it left
 	// the reach.
 	return f.returnIfDropped(ctx)
@@ -373,7 +404,7 @@ func (f *applyDamageFlow) castSave(ctx context.Context) error {
 	}
 	var taken int32
 	if !f.down {
-		taken = takenBy(f.amount, f.made.Before, f.made.After)
+		taken = f.amount
 	}
 	var err error
 	f.made.ConcentrationDC, err = f.s.castConcentrationDC(ctx, f.c, f.p, f.target, taken)
