@@ -15,6 +15,7 @@ import (
 
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/blob"
+	"github.com/PuraFome/meuRPG/backend/internal/platform/rpcerr"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/voice"
 )
@@ -62,6 +63,7 @@ func (s *Service) writeVoiceError(w http.ResponseWriter, r *http.Request, err er
 	h.Set("Content-Type", "application/json")
 	h.Set("Cache-Control", "no-store")
 	h.Set("X-Content-Type-Options", "nosniff")
+	rpcerr.RecordBody(r.Context(), ve.code, rpcerr.Reason(ve.reason))
 	w.WriteHeader(ve.status)
 	_ = json.NewEncoder(w).Encode(map[string]string{"code": ve.code.String(), "reason": ve.reason, "message": ve.message})
 }
@@ -78,12 +80,9 @@ func connectStatus(c connect.Code) int {
 }
 
 // withRequestSession finds the caller's session for a plain request, like the Connect interceptor.
-func (s *Service) withRequestSession(as interface {
-	AuthenticateRequest(r *http.Request) (context.Context, error)
-}, next http.Handler,
-) http.Handler {
+func (s *Service) withRequestSession(authenticate func(*http.Request) (context.Context, error), next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		ctx, err := as.AuthenticateRequest(r)
+		ctx, err := authenticate(r)
 		if err != nil {
 			s.writeVoiceError(w, r, err)
 			return

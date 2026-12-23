@@ -89,7 +89,7 @@ SQLC := go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1
 # together. The first run compiles it (a minute or two); Go caches it after.
 GOLANGCI_LINT := go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.14.0
 
-.PHONY: help proto sqlc proto-lint lint lint-all test test-postgres before-ready run migrate up down logs docker-build web-install web-test web-build e2e db-native-start db-native-stop db-test-start db-test-stop db-test-cockroach-start db-test-cockroach-stop elk-up elk-down elk-logs
+.PHONY: help proto sqlc proto-lint lint lint-all test test-postgres before-ready run migrate up down logs docker-build web-install web-test web-build e2e db-native-start db-native-stop db-test-start db-test-stop db-test-cockroach-start db-test-cockroach-stop elk-up elk-down elk-logs load-table
 
 help: ## Show this help message
 	@echo "MeuRPG - available targets:"
@@ -264,6 +264,13 @@ db-test-cockroach-stop: ## Stop an in-memory test CockroachDB started by db-test
 	else \
 		echo "The test CockroachDB on localhost:$(TEST_DB_PORT) is not running (no live $(TEST_DB_DIR)/cockroach.pid)"; \
 	fi
+
+# The fight's length and the seed (it fixes the table and the picks, not the server's dice).
+DURATION ?= 30m
+SEED ?= 1
+
+load-table: ## Play a full table against a native stack of its own and print what each call cost (needs `make db-native-start`)
+	DURATION='$(DURATION)' SEED='$(SEED)' bash deploy/local/load-table.sh
 
 docker-build: ## Build the backend+web Docker image standalone (no compose)
 	docker build \

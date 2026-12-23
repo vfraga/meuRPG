@@ -95,6 +95,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/maps/images/gen"
 	"github.com/PuraFome/meuRPG/backend/internal/notes"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/blob"
+	"github.com/PuraFome/meuRPG/backend/internal/platform/browsererror"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/config"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/db"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/dice"
@@ -227,10 +228,10 @@ func run(logger *slog.Logger, cfg config.Config) error {
 	if taskEndpoint != nil {
 		// Cloud Tasks calls back here. The load balancer sends every path to the service,
 		// so the endpoint's own OIDC check is the only gate. No rate limit applies:
-		// ratelimit.Middleware limits only the API prefixes, not /internal/tasks/.
+		// ratelimit.Middleware does not cover /internal/tasks/.
 		srv.Handle(tasks.EndpointPrefix, taskEndpoint)
 	}
-	if err := mountWeb(ctx, logger, srv, cfg); err != nil {
+	if err := mountWeb(ctx, logger, srv, cfg, policy); err != nil {
 		return err
 	}
 	// Every handler is registered by now: the scheduled kinds begin.
@@ -456,9 +457,24 @@ func mountServices(ctx context.Context, logger *slog.Logger, srv *httpserver.Ser
 	srv.OnShutdown(m.packages.Cancel)
 }
 
+// mountBrowserErrors mounts where the web app reports its errors. It needs the build the server serves,
+// to take only that build's file names.
+func mountBrowserErrors(ctx context.Context, logger *slog.Logger, srv *httpserver.Server, cfg config.Config, policy ratelimit.Policy) {
+	h, ok := browsererror.New(browsererror.Config{
+		Logger: logger, WebDir: cfg.WebDir, Limiter: policy.BrowserError,
+		Notifier:         ratelimit.NewNotifier(logger, "browser errors by ip"),
+		TrustedProxyHops: cfg.TrustedProxyHops,
+	})
+	if !ok {
+		logger.WarnContext(ctx, "the web build loads no main script; browser errors are not taken", "dir", cfg.WebDir)
+		return
+	}
+	srv.Handle(browsererror.Path, h)
+}
+
 // mountWeb serves the Angular build when WEB_DIR has one; without it the
 // server runs API-only.
-func mountWeb(ctx context.Context, logger *slog.Logger, srv *httpserver.Server, cfg config.Config) error {
+func mountWeb(ctx context.Context, logger *slog.Logger, srv *httpserver.Server, cfg config.Config, policy ratelimit.Policy) error {
 	// Forms on the app's pages (the invite page's POST to /auth/login) are
 	// redirected to the provider, so its origin must pass the CSP's
 	// form-action. The issuer and its authorization endpoint share an origin
@@ -474,6 +490,7 @@ func mountWeb(ctx context.Context, logger *slog.Logger, srv *httpserver.Server, 
 	case ok:
 		srv.Handle("/", static)
 		logger.InfoContext(ctx, "serving the web app", "dir", cfg.WebDir)
+		mountBrowserErrors(ctx, logger, srv, cfg, policy)
 	default:
 		logger.InfoContext(ctx, "no web build found; running API-only", "dir", cfg.WebDir)
 	}

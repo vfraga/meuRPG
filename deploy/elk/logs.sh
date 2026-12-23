@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Query MeuRPG's API logs in Elasticsearch from the terminal (bash + curl + jq). One line per log entry:
-#   time  LEVEL  req=<request id>  message  <procedure | event | path>  code=  status=  <ms>  error=
+#   time  LEVEL  req=<request id>  message  <procedure | event | path | route>  class=  code=  status=  <ms>  error=
 #
 # Usage: deploy/elk/logs.sh <command> [args]
 #   errors   [since]            level error, or a 5xx response              (default since: 1h)
@@ -77,7 +77,8 @@ def ms: ((.event.duration / 100000 | round) / 10 | tostring) + "ms";
   lv,
   ("req=" + (.http.request.id // "-")),
   (.message // "-"),
-  (.meurpg.procedure // .meurpg.event // .url.path // "-"),
+  (.meurpg.procedure // .meurpg.event // .url.path // .meurpg.route // "-"),
+  (if .meurpg.class then "class=" + .meurpg.class else empty end),
   (if .meurpg.code then "code=" + .meurpg.code else empty end),
   (if .http.response.status_code then "status=" + (.http.response.status_code | tostring) else empty end),
   (if .event.duration then ms else empty end),
@@ -145,7 +146,8 @@ sample_lines() { # four lines of the contract, stamped now
   jq -nc --arg t "$now" --arg r "$rid" --arg u "$user" --arg c "$camp" '
     {time: $t, severity: "INFO", message: "http request", service: "meurpg-api", version: "sample",
      request_id: $r, user_id: $u, campaign_id: $c, method: "POST",
-     path: "/meurpg.campaigns.v1.CampaignService/CreateCampaign", status: 200, duration_ms: 12.5},
+     path: "/meurpg.campaigns.v1.CampaignService/CreateCampaign", status: 200, duration_ms: 12.5,
+     db_ms: 4.25, db_queries: 3},
     {time: $t, severity: "DEBUG", message: "rpc", service: "meurpg-api", version: "sample",
      request_id: $r, user_id: $u, campaign_id: $c,
      procedure: "/meurpg.campaigns.v1.CampaignService/CreateCampaign", code: "ok", stream: false, duration_ms: 11.9},

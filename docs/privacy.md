@@ -146,7 +146,9 @@ The fields and levels are in [Logs](architecture/logs.md).
 | `campaign_id` and other game IDs | The same | The log's |
 | `request_id` | Join the lines of one request; returned in the `X-Request-Id` header | The log's |
 | Request path (without the query) and result code | Operate the service | The log's |
+| An error of the web app: its class and Angular number, the page's pattern, the app's build and script positions, the browser's family and major version | Find and fix what broke in a browser. It carries no account and no campaign | The log's |
 
+The web app sends an error without the session cookie, and the report has no field for its message, stack text or address ([what is sent](architecture/web.md#errors-the-app-reports)).
 The API log never holds the IP, user agent, cookies, headers, URL query, e-mail, any name (display, character, NPC, campaign), any typed text, or request and response bodies.
 A guard in the log handler drops attributes with names such as `email`, `token`, `name` or `text`.
 The IP and user agent appear only in the request log that Cloud Run itself writes, the platform row above.

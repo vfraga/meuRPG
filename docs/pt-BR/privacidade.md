@@ -146,7 +146,9 @@ Os campos e os níveis estão em [Logs](../architecture/logs.md).
 | `campaign_id` e outros IDs de jogo | O mesmo | A do log |
 | `request_id` | Juntar as linhas de uma requisição; volta no header `X-Request-Id` | A do log |
 | Caminho da requisição (sem a query) e código do resultado | Operar o serviço | A do log |
+| Um erro do app web: a classe e o número do Angular, o padrão da tela, o build do app e as posições nos scripts, a família e a versão principal do navegador | Achar e consertar o que quebrou num navegador. Não leva conta nem campanha | A do log |
 
+O app web manda um erro sem o cookie de sessão, e o relato não tem campo para a mensagem, o texto da pilha ou o endereço ([o que é enviado](../architecture/web.md#errors-the-app-reports)).
 O log da API nunca guarda o IP, o user agent, cookies, headers, a query da URL, e-mail, qualquer nome (de exibição, de personagem, de NPC, de campanha), qualquer texto digitado nem corpos de requisição e de resposta.
 Uma trava no handler de log descarta atributos com nomes como `email`, `token`, `name` ou `text`.
 O IP e o user agent aparecem só no log de requisições que o próprio Cloud Run escreve, a linha da plataforma acima.

@@ -22,6 +22,7 @@ const TraceKey = "logging.googleapis.com/trace"
 type fields struct {
 	mu sync.Mutex
 	values
+	outcome
 }
 
 // values is what fields guards; it is copied out under the lock.

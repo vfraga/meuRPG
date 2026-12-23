@@ -35,6 +35,8 @@ type Policy struct {
 	Message, Audio *Limiter
 	// FreeRoll limits a user's rolls of the free dice roller (MR-052).
 	FreeRoll *Limiter
+	// BrowserError limits the error reports of one address, on top of IP (platform/browsererror).
+	BrowserError *Limiter
 }
 
 // NewPolicy builds the limiters. multiplier is 1 in production; it must be
@@ -99,6 +101,12 @@ func NewPolicy(multiplier float64) Policy {
 			Global:     Rate{Burst: freeRollGlobalBurst, Every: freeRollGlobalEvery},
 			MaxClients: freeRollMaxClients,
 		}, multiplier)),
+		// A page reports each distinct error once and at most ten; more than that is no page.
+		BrowserError: New(scaled(Config{
+			PerClient:  Rate{Burst: browserErrorBurst, Every: browserErrorEvery},
+			Global:     Rate{Burst: browserErrorGlobalBurst, Every: browserErrorGlobalEvery},
+			MaxClients: browserErrorMaxClients,
+		}, multiplier)),
 	}
 }
 
@@ -110,6 +118,16 @@ const (
 	freeRollGlobalBurst = 200
 	freeRollGlobalEvery = 100 * time.Millisecond
 	freeRollMaxClients  = 10000
+)
+
+// The browser error reports' numbers: ten in a row per address, then one every 30 s; sixty in a row
+// for the server, then one every 2 s.
+const (
+	browserErrorBurst       = 10
+	browserErrorEvery       = 30 * time.Second
+	browserErrorGlobalBurst = 60
+	browserErrorGlobalEvery = 2 * time.Second
+	browserErrorMaxClients  = 10000
 )
 
 // scaled makes every rate in c m times as generous: m times the burst, and

@@ -117,5 +117,5 @@ func (s *Service) mountVoice(handle func(pattern string, handler http.Handler), 
 		return
 	}
 	withAuthz := authz.Middleware(sessions, members, s.logger)
-	handle("GET "+AudioPath+"{id}/audio", s.withRequestSession(as, s.limitAudio(sessions, withAuthz(http.HandlerFunc(s.handleAudio)))))
+	handle("GET "+AudioPath+"{id}/audio", s.withRequestSession(as.AuthenticateRequest, s.limitAudio(sessions, withAuthz(http.HandlerFunc(s.handleAudio)))))
 }

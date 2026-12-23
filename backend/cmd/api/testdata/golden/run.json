@@ -61,7 +61,8 @@
       "severity=WARNING message=BLOB_DIR and BLOB_BUCKET are not set; images are off: uploads, image downloads and the gallery answer 503",
       "severity=WARNING message=IMAGE_GENERATOR=fake: images are made by the fake generator, not by a model",
       "severity=WARNING message=GEMINI_API_KEY or GEMINI_TTS_MODEL is not set; the voice of the conversation is off",
-      "severity=WARNING message=OIDC discovery failed; retrying on the next sign-in issuer=http://localhost:1 error=*"
+      "severity=WARNING message=OIDC discovery failed; retrying on the next sign-in issuer=http://localhost:1 error=*",
+      "severity=WARNING message=the web build loads no main script; browser errors are not taken dir=*"
     ]
   },
   "unreachable database, no sign-in, a blob dir": {
@@ -70,7 +71,8 @@
       "severity=WARNING message=IMAGE_GENERATOR=fake: images are made by the fake generator, not by a model",
       "severity=WARNING message=GEMINI_API_KEY or GEMINI_TTS_MODEL is not set; the voice of the conversation is off",
       "severity=WARNING message=OIDC_ISSUER is not set; sign-in is disabled",
-      "severity=WARNING message=campaigns, characters, game sessions, images and maps are disabled: they need sign-in"
+      "severity=WARNING message=campaigns, characters, game sessions, images and maps are disabled: they need sign-in",
+      "severity=WARNING message=the web build loads no main script; browser errors are not taken dir=*"
     ]
   }
 }
