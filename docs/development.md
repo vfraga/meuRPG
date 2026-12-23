@@ -52,6 +52,7 @@ make down LOCAL_STACK=native
 ```
 
 - `deploy/local/native.sh` builds the API, `migrate` and the devidp, rebuilds the Angular app only when something in `web/` changed, applies the migrations and starts both processes with the same variables as `compose.yaml`. PIDs and logs are in `~/.meurpg/run/`; the gallery images are in `~/.meurpg/images`.
+- `RATE_LIMIT_MULTIPLIER`, `MAX_CAMPAIGNS_PER_USER`, `LOG_LEVEL` and `DEVIDP_EXTRA_USERS` set from outside replace the script's defaults, and the API inherits `GOMEMLIMIT` and `GOMAXPROCS`.
 - Both processes listen on `127.0.0.1` only (`LISTEN_HOST`; in production the variable is empty and the server listens on every interface, as Cloud Run requires).
 - The issuer is still `http://idp.localhost:9090`: macOS resolves any `*.localhost` name to the machine (RFC 6761), and Go uses that resolver on a Mac. Go's own resolver (`GODEBUG=netdns=go`) and Linux do not; use Docker there.
 - Ports 8080 and 9090 must be free.
@@ -85,10 +86,11 @@ It uses the same CockroachDB version as `db-native-start`.
 | Sessões Teste | `devidp-sessoes` | `sessoes@example.com` | Only `e2e/tests/sessions.spec.ts` ("Sair dos outros dispositivos" ends every other session of the account, so no shared account will do) |
 
 The users are defined in `backend/internal/identity/oidctest/provider.go`; each `sub` is fixed, so a user always lands on the same account.
+`DEVIDP_EXTRA_USERS` (0, at most 50) adds verified invented accounts, "Mesa 1" (`devidp-mesa-1`, `mesa-1@example.com`) and on, which [`make load-table`](performance.md#a-full-table) uses.
 There is no password: anyone who reaches the devidp signs in as any test user, which is why it never goes to production.
 Its image (`deploy/local/devidp.Dockerfile`) is separate from the production image, it refuses an issuer that is not on a loopback host, it refuses to start on Cloud Run (`K_SERVICE`), and CI checks that the production image does not contain it.
 It honours `max_age` and `prompt=login|none` with its own `devidp_session` cookie.
-Configuration is by flags or environment variables (`DEVIDP_ISSUER`, `DEVIDP_LISTEN`, `DEVIDP_CLIENT_ID`, `DEVIDP_CLIENT_SECRET`, `DEVIDP_REDIRECT_URIS`; the list and defaults are in the comment of `backend/cmd/devidp/main.go`).
+Configuration is by flags or environment variables (`DEVIDP_ISSUER`, `DEVIDP_LISTEN`, `DEVIDP_CLIENT_ID`, `DEVIDP_CLIENT_SECRET`, `DEVIDP_REDIRECT_URIS`, `DEVIDP_EXTRA_USERS`; the list and defaults are in the comment of `backend/cmd/devidp/main.go`).
 
 The issuer must be the same string for the browser and for the API container, because the backend checks the ID token's `iss`: the browser resolves `*.localhost` by itself, and the API container resolves the same name through a Docker network alias (see [Testing](testing.md#the-devidp-and-the-test-identity-provider)).
 

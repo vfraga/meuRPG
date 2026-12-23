@@ -120,6 +120,8 @@ func NewPoolWith(ctx context.Context, databaseURL string, tweak func(*pgxpool.Co
 		}
 	}
 
+	cfg.ConnConfig.Tracer = tracer{} // before tweak: a test may compose its own with it
+
 	if tweak != nil {
 		tweak(cfg)
 	}

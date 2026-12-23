@@ -68,7 +68,7 @@ describe('Terms', () => {
 });
 
 describe('Privacy', () => {
-  commonChecks(Privacy, 'Política de privacidade', '24/10/2026');
+  commonChecks(Privacy, 'Política de privacidade', '22/12/2026');
 
   it('has the fourteen sections of the LGPD notice', () => {
     const { el } = render(Privacy);
@@ -88,6 +88,13 @@ describe('Privacy', () => {
     expect(t).toContain('Jogador removido');
     expect(t).toContain('só quando um leitor da linha toca em "Ouvir"');
     expect(t).toContain('Sem anúncios, sem rastreamento e sem venda de dados');
+  });
+
+  it('says what an error report holds', () => {
+    const { el } = render(Privacy);
+    expect(el.textContent).toContain(
+      'o tipo do erro, qual tela, a versão do app, o navegador e a versão dele e o ponto do código do app, nunca o texto do erro',
+    );
   });
 
   it('draws the retention periods as a table with headers, and the cookies as code', () => {

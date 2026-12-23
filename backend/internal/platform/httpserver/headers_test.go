@@ -141,3 +141,19 @@ func TestLogRequestsCapsTheLoggedPath(t *testing.T) {
 		t.Error("a short path must not change")
 	}
 }
+
+func TestLogRequestsWritesThePathOnOneLine(t *testing.T) {
+	t.Parallel()
+
+	var logs bytes.Buffer
+	handler := logRequests(logging.New(&logs, slog.LevelDebug), "", http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/one%0Atwo%0D%0Athree", nil))
+
+	var entry map[string]any
+	if err := json.Unmarshal(logs.Bytes(), &entry); err != nil {
+		t.Fatal(err)
+	}
+	if got := entry["path"]; got != "/one two  three" {
+		t.Errorf("logged path = %q, want its line breaks as spaces", got)
+	}
+}

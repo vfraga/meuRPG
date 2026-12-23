@@ -24,6 +24,8 @@
 //	-client-secret  DEVIDP_CLIENT_SECRET   the client secret (default meurpg-local-secret)
 //	-redirect-uris  DEVIDP_REDIRECT_URIS   comma-separated redirect URIs
 //	                                       (default http://localhost:8080/auth/callback)
+//	-extra-users    DEVIDP_EXTRA_USERS     invented verified accounts "Mesa 1", "Mesa 2"...
+//	                                       besides the test users (default 0, at most 50)
 //	-healthcheck                           check that a running devidp answers, then exit
 package main
 
@@ -39,6 +41,7 @@ import (
 	"net/url"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -64,7 +67,11 @@ type settings struct {
 	clientSecret string
 	redirectURIs []string
 	healthcheck  bool
+	extraUsers   int
 }
+
+// maxExtraUsers is the most invented accounts -extra-users adds.
+const maxExtraUsers = 50
 
 func main() {
 	s, err := parseSettings(os.Args[1:], os.Getenv)
@@ -110,6 +117,8 @@ func parseSettings(args []string, getenv func(string) string) (settings, error) 
 	fs.StringVar(&s.clientID, "client-id", fromEnv("DEVIDP_CLIENT_ID", "meurpg-local"), "client ID")
 	fs.StringVar(&s.clientSecret, "client-secret", fromEnv("DEVIDP_CLIENT_SECRET", "meurpg-local-secret"), "client secret")
 	fs.StringVar(&redirectURIs, "redirect-uris", fromEnv("DEVIDP_REDIRECT_URIS", "http://localhost:8080/auth/callback"), "comma-separated redirect URIs")
+	var extraUsers string
+	fs.StringVar(&extraUsers, "extra-users", fromEnv("DEVIDP_EXTRA_USERS", "0"), "invented verified accounts besides the test users")
 	fs.BoolVar(&s.healthcheck, "healthcheck", false, "check that a running devidp answers, then exit")
 	if err := fs.Parse(args); err != nil {
 		return settings{}, err
@@ -119,6 +128,12 @@ func parseSettings(args []string, getenv func(string) string) (settings, error) 
 			s.redirectURIs = append(s.redirectURIs, uri)
 		}
 	}
+
+	n, err := strconv.Atoi(extraUsers)
+	if err != nil || n < 0 || n > maxExtraUsers {
+		return settings{}, fmt.Errorf("-extra-users must be a number from 0 to %d, got %q", maxExtraUsers, extraUsers)
+	}
+	s.extraUsers = n
 
 	if err := refuseDeployment(s.issuer, getenv); err != nil {
 		return settings{}, err
@@ -143,6 +158,19 @@ func refuseDeployment(issuer string, getenv func(string) string) error {
 	return nil
 }
 
+// users are the accounts the login page offers: the test users and then the
+// invented ones.
+func users(s settings) []oidctest.User {
+	all := oidctest.TestUsers()
+	for i := 1; i <= s.extraUsers; i++ {
+		all = append(all, oidctest.User{
+			Subject: fmt.Sprintf("devidp-mesa-%d", i), Name: fmt.Sprintf("Mesa %d", i),
+			Email: fmt.Sprintf("mesa-%d@example.com", i), EmailVerified: true,
+		})
+	}
+	return all
+}
+
 // newProvider builds the provider devidp serves.
 func newProvider(s settings, logger *slog.Logger) (*oidctest.Provider, error) {
 	return oidctest.New(oidctest.Config{
@@ -150,7 +178,7 @@ func newProvider(s settings, logger *slog.Logger) (*oidctest.Provider, error) {
 		ClientID:     s.clientID,
 		ClientSecret: s.clientSecret,
 		RedirectURIs: s.redirectURIs,
-		Users:        oidctest.TestUsers(),
+		Users:        users(s),
 		Logger:       logger,
 	})
 }

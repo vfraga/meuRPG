@@ -24,6 +24,22 @@ The API paths (`isAPIPath`) are `/meurpg.*`, `/auth/*`, `/images/*`, `/uploads/*
 | Dev | `cd web && npm start` runs Angular with `proxy.conf.json`, forwarding the API paths to `localhost:8080`. |
 | Codegen | `make proto` runs `buf generate`; `protoc-gen-es` (Connect-ES v2: one plugin makes messages and services) writes `web/src/gen/`, committed like the Go side. |
 
+### Errors the app reports
+
+The error handler (`core/system/chunk-reload.ts`) logs each error to the console and, in a production build, hands it to the reporter (`core/system/browser-report.ts`).
+The reporter is a lazy chunk, loaded once after the first navigation settles and the browser is idle (`preloadBrowserReporter`, `browser-report-loader.ts`).
+So a tab older than the last deploy, whose lazy files are gone, can still report.
+A failure to load it or to send is ignored.
+After a failed load the next error asks for the import again; a browser that remembers a failed import answers with the same failure, and that page sends no report.
+It posts to `/browser-errors` with `credentials: omit` and `keepalive`, and sends [closed values, bounded numbers and script file names of the build's shape](logs.md#browser-errors), with no field for the error's text.
+Each distinct report goes once per page load, at most 10 per page load, and is never retried.
+These are not reported: a chunk error that reloads the page, an `AbortError`, a `ConnectError` that is `canceled`, `unavailable`, `deadline_exceeded` or `unauthenticated`, a failed `fetch`, a connection lost while a body is read, and anything while the page is leaving.
+A frame is sent only for a script at the top of the app's origin whose name has the build's shape (a name, a dash, 8 upper-case letters or digits, `.js`), with its line and column.
+A Chrome stack starts with the message: the reporter skips it before it reads the frames, and sends none when it does not find it there.
+A Firefox or Safari stack holds no message: the reporter reads its lines, and sends none when the first one is not a frame's, or when the stack repeats a message that has more than one line, `@` or `://`.
+The one limit: when the message was changed after the stack was captured, a line of the old message shaped like a frame of the build is read as one, so its file name, line and column travel, and nothing else of the line, within the report's 10 frames.
+The server logs a frame only when the file is one of its own build's, so the most the log takes from such a line is its two numbers.
+
 ### Content Security Policy
 
 The app's CSP is `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self' <the OIDC provider's origin>; frame-ancestors 'none'; object-src 'none'` (`cspHeader`, `backend/internal/platform/httpserver/static.go`).
