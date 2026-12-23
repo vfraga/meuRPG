@@ -1,0 +1,49 @@
+## A11 03b: recarga
+M EndTurn => vez de Estirge
+M EndTurn => vez de Zumbi 3
+M EndTurn => vez de Zumbi 1
+M EndTurn => vez de Zumbi 2
+M EndTurn => vez de Sapo
+M EndTurn => vez de Vela
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Cão
+-- Cão: {"hitPointsCurrent": 45, "hitPointsMax": 45, "limitedActions": [{"actionKey": "monster:hell-hound#fire-breath", "name": "Fire Breath", "namePt": "Sopro de fogo", "kind": "recharge", "usage": "Recharge 5-6", "usesAllowed": 1}]}
+M UseCreatureAction {"combatantId": "<Cão>", "actionKey": "monster:hell-hound#fire-breath", "targetIds": ["<Corvo>"], "direction": {"dx": 1, "dy": 0}}
+   => 400 failed_precondition: the action has not recharged [{"reason": "ENCOUNTER_BLOCKED_REASON_CREATURE_ACTION_RECHARGING"}]
+M EndTurn => vez de Estirge
+M EndTurn => vez de Zumbi 3
+M EndTurn => vez de Zumbi 1
+M EndTurn => vez de Zumbi 2
+M EndTurn => vez de Sapo
+M EndTurn => vez de Vela
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Cão
+-- Cão: {"hitPointsCurrent": 45, "hitPointsMax": 45, "limitedActions": [{"actionKey": "monster:hell-hound#fire-breath", "name": "Fire Breath", "namePt": "Sopro de fogo", "kind": "recharge", "usage": "Recharge 5-6", "available": true, "usesAllowed": 1, "usesLeft": 1}]}
+M UseCreatureAction {"combatantId": "<Cão>", "actionKey": "monster:hell-hound#fire-breath", "targetIds": ["<Corvo>"], "direction": {"dx": 1, "dy": 0}}
+   => {"result": {"castId": "db0c0214-420b-40f2-8468-7a3bfd8a13b0", "actionKey": "monster:hell-hound#fire-breath", "targets": [{"combatantId": "<Vela>", "save": {"outcome": "SAVE_OUTCOME_SAVED", "roll": {"diceCount": 1, "diceSides": 20, "faces": [11], "modifier": 2, "total": 13}, "bonusKnown": true, "dc": 12, "mode": "ROLL_MODE_NORMAL"}, "pendingDamageId": "02af3e1e-1edc-4947-b43d-f8d13b252f97"}, {"combatantId": "<Salvia>", "save": {"outcome": "SAVE_OUTCOME_SAVED", "roll": {"diceCount": 1, "diceSides": 20, "faces": [11], "modifier": 2, "total": 13}, "bonusKnown": true, "dc": 12, "mode": "ROLL_MODE_NORMAL"}, "pendingDamageId": "64ce5c21-3760-4ee3-9718-784f6641d084"}, {"combatantId": "<Corvo>", "save": {"outcome": "SAVE_OUTCOME_FAILED", "roll": {"diceCount": 1, "diceSides": 20, "faces": [7], "modifier": 4, "total": 11}, "bonusKnown": true, "dc": 12, "mode": "ROLL_MODE_NORMAL"}, "pendingDamageId": "417cacae-328c-4cb1-a415-06ed5bceb7c2"}], "pendingDamages": [{"id": "02af3e1e-1edc-4947-b43d-f8d13b252f97", "attackerId": "<Cão>", "targetId": "<Vela>", "attackKey": "monster:hell-hound#fire-breath", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 6, "diceSides": 6, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "castId": "db0c0214-420b-40f2-8468-7a3bfd8a13b0", "half": true}, {"id": "64ce5c21-3760-4ee3-9718-784f6641d084", "attackerId": "<Cão>", "targetId": "<Salvia>", "attackKey": "monster:hell-hound#fire-breath", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 6, "diceSides": 6, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "castId": "db0c0214-420b-40f2-8468-7a3bfd8a13b0", "half": true}, {"id": "417cacae-328c-4cb1-a415-06ed5bceb7c2", "attackerId": "<Cão>", "targetId": "<Corvo>", "attackKey": "monster:hell-hound#fire-breath", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 6, "diceSides": 6, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "castId": "db0c0214-420b-40f2-8468-7a3bfd8a13b0"}]}, "area": {"origin": {"col": 3, "row": 5}, "squares": [{"col": 5, "row": 4}, {"col": 6, "row": 4}, {"col": 4, "row": 5}, {"col": 5, "row": 5}, {"col": 6, "row": 5}, {"col": 5, "row": 6}, {"col": 6, "row": 6}]}}
+M EndTurn => vez de Estirge
+M EndTurn => vez de Zumbi 3
+M EndTurn => vez de Zumbi 1
+M EndTurn => vez de Zumbi 2
+M EndTurn => vez de Sapo
+M EndTurn => vez de Vela
+-- Cão: {"actionUsed": true, "hitPointsCurrent": 45, "hitPointsMax": 45, "limitedActions": [{"actionKey": "monster:hell-hound#fire-breath", "name": "Fire Breath", "namePt": "Sopro de fogo", "kind": "recharge", "usage": "Recharge 5-6", "usesAllowed": 1}]}
+M UseCreatureAction {"combatantId": "<Cão>", "actionKey": "monster:hell-hound#fire-breath", "targetIds": ["<Corvo>"], "direction": {"dx": 1, "dy": 0}}
+   => 400 failed_precondition: it is not this combatant's turn [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN"}]
+-- Cão: {"actionUsed": true, "hitPointsCurrent": 45, "hitPointsMax": 45, "limitedActions": [{"actionKey": "monster:hell-hound#fire-breath", "name": "Fire Breath", "namePt": "Sopro de fogo", "kind": "recharge", "usage": "Recharge 5-6", "usesAllowed": 1}]}
+M UseCreatureAction {"combatantId": "<Cão>", "actionKey": "monster:hell-hound#fire-breath", "targetIds": ["<Corvo>"], "direction": {"dx": 1, "dy": 0}}
+   => 400 failed_precondition: it is not this combatant's turn [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN"}]
+-- Cão: {"actionUsed": true, "hitPointsCurrent": 45, "hitPointsMax": 45, "limitedActions": [{"actionKey": "monster:hell-hound#fire-breath", "name": "Fire Breath", "namePt": "Sopro de fogo", "kind": "recharge", "usage": "Recharge 5-6", "usesAllowed": 1}]}
+M UseCreatureAction {"combatantId": "<Cão>", "actionKey": "monster:hell-hound#fire-breath", "targetIds": ["<Corvo>"], "direction": {"dx": 1, "dy": 0}}
+   => 400 failed_precondition: it is not this combatant's turn [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN"}]
+[mestre] rodada 6 vez Vela
+   Cão UNHURT PV 45/45 CA 15 @3,5 acao-usada mov=50
+   log: {"q": "Cão->", "kind": "RECHARGE_ROLLED", "recharge": {"actionName": "Sopro de fogo", "face": 1}}
+   log: {"q": "Cão->", "kind": "RECHARGE_ROLLED", "recharge": {"actionName": "Sopro de fogo", "face": 6, "recharged": true}}
+   log: {"q": "Cão->", "kind": "SPELL_CAST", "spell": {"targets": [{"targetId": "<Vela>", "targetLabel": "Vela", "save": {"outcome": "SAVE_OUTCOME_SAVED", "roll": {"diceCount": 1, "diceSides": 20, "faces": [11], "modifier": 2, "total": 13}, "bonusKnown": true, "dc": 12, "mode": "ROLL_MODE_NORMAL"}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 6, "diceSides": 6, "faces": [1, 5, 3, 6, 5, 6], "total": 26}, "amount": 13, "damageTypeKey": "damage-type:fire", "damageTy
+[Vela] rodada 6 vez Vela
+   Cão UNHURT @3,5
+   ficha Vela: PV 0/32 temp 0 slots []
+   log: {"q": "Cão->", "kind": "SPELL_CAST", "spell": {"targets": [{"targetId": "<Vela>", "targetLabel": "Vela", "save": {"outcome": "SAVE_OUTCOME_SAVED", "roll": {"diceCount": 1, "diceSides": 20, "faces": [11], "modifier": 2, "total": 13}, "mode": "ROLL_MODE_NORMAL"}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 13, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "targetDown": true, "half": true}, "cover": "COVER_DEGREE_NONE"}, {"targetId": "246e0b99-077d-4b62-

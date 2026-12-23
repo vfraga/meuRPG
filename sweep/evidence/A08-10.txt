@@ -1,0 +1,62 @@
+## A08 10: rajada mística: segundo raio, alvo cai, esconder
+M EndTurn => vez de Ogro 1
+M EndTurn => vez de Ogro 2
+M EndTurn => vez de Vela
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+J3 RollAttack {"attackerId": "<Corvo>", "attackKey": "spell:eldritch-blast", "targetId": "<Ogro 1>", "d20Face": 18}
+   => {"roll": {"attackerId": "<Corvo>", "targetId": "<Ogro 1>", "attackKey": "spell:eldritch-blast", "d20": {"diceCount": 1, "diceSides": 20, "faces": [18], "modifier": 6, "total": 24, "physical": true}, "outcome": "ATTACK_OUTCOME_HIT", "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}, "pendingDamage": {"id": "91d6c880-ca2e-4114-95c3-3b56f11d0433", "attackerId": "<Corvo>", "targetId": "<Ogro 1>", "attackKey": "spell:eldritch-blast", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 1, "diceSides": 10, "damageTypeKey": "damage-type:force", "damageTypePt": "energia"}}
+J3 RollDamage {"pendingDamageId": "91d6c880-ca2e-4114-95c3-3b56f11d0433", "rollInApp": true}
+   => {"pendingDamage": {"id": "91d6c880-ca2e-4114-95c3-3b56f11d0433", "attackerId": "<Corvo>", "targetId": "<Ogro 1>", "attackKey": "spell:eldritch-blast", "status": "PENDING_DAMAGE_STATUS_APPLIED", "diceCount": 1, "diceSides": 10, "damageTypeKey": "damage-type:force", "damageTypePt": "energia", "roll": {"diceCount": 1, "diceSides": 10, "faces": [3], "total": 3}, "amount": 3, "targetDefeated": true}}
+J3 RollAttack {"attackerId": "<Corvo>", "attackKey": "spell:eldritch-blast", "targetId": "<Ogro 1>", "d20Face": 18}
+   => 400 failed_precondition: the target is defeated [{"reason": "ENCOUNTER_BLOCKED_REASON_TARGET_DEFEATED"}]
+J3 RollAttack {"attackerId": "<Corvo>", "attackKey": "spell:eldritch-blast", "targetId": "<Ogro 2>", "d20Face": 18}
+   => {"roll": {"attackerId": "<Corvo>", "targetId": "<Ogro 2>", "attackKey": "spell:eldritch-blast", "d20": {"diceCount": 1, "diceSides": 20, "faces": [18], "modifier": 6, "total": 24, "physical": true}, "outcome": "ATTACK_OUTCOME_HIT", "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}, "pendingDamage": {"id": "42a4903b-bdb9-4fa7-9f07-54c5bab81bf1", "attackerId": "<Corvo>", "targetId": "<Ogro 2>", "attackKey": "spell:eldritch-blast", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 1, "diceSides": 10, "damageTypeKey": "damage-type:force", "damageTypePt": "energia"}}
+J3 RollDamage {"pendingDamageId": "42a4903b-bdb9-4fa7-9f07-54c5bab81bf1", "rollInApp": true}
+   => {"pendingDamage": {"id": "42a4903b-bdb9-4fa7-9f07-54c5bab81bf1", "attackerId": "<Corvo>", "targetId": "<Ogro 2>", "attackKey": "spell:eldritch-blast", "status": "PENDING_DAMAGE_STATUS_APPLIED", "diceCount": 1, "diceSides": 10, "damageTypeKey": "damage-type:force", "damageTypePt": "energia", "roll": {"diceCount": 1, "diceSides": 10, "faces": [1], "total": 1}, "amount": 1}}
+J3 RollAttack {"attackerId": "<Corvo>", "attackKey": "spell:eldritch-blast", "targetId": "<Ogro 2>", "d20Face": 18}
+   => 400 failed_precondition: the action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_ACTION_USED"}]
+[Vela] rodada 3 vez Corvo
+   Corvo  @5,9
+   Ogro 1 DEFEATED @9,5 derrotado
+   Ogro 2 HURT @19,12
+   ficha Vela: PV 28/32 temp 0 slots []
+   log: {"q": "Corvo->Ogro 1", "kind": "ATTACK", "keyNamePt": "Rajada Mística", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 3, "damageTypeKey": "damage-type:force", "damageTypePt": "energia", "targetDefeated": true}}
+   log: {"q": "Corvo->Ogro 2", "kind": "ATTACK", "keyNamePt": "Rajada Mística", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 1, "damageTypeKey": "damage-type:force", "damageTypePt": "energia"}}
+[Corvo] rodada 3 vez Corvo
+   Corvo  @5,9 acao-usada mov=30
+   Ogro 1 DEFEATED @9,5 derrotado
+   Ogro 2 HURT @19,12
+   ficha Corvo: PV 38/38 temp 0 slots []
+   log: {"q": "Corvo->Ogro 1", "kind": "ATTACK", "keyNamePt": "Rajada Mística", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [18], "modifier": 6, "total": 24, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 3, "damageTypeKey": "damage-type:force", "damageTypePt": "energia", "targetDefeated": true}}
+   log: {"q": "Corvo->Ogro 2", "kind": "ATTACK", "keyNamePt": "Rajada Mística", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [18], "modifier": 6, "total": 24, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 1, "damageTypeKey": "damage-type:force", "damageTypePt": "energia"}}
+[mestre] rodada 3 vez Corvo
+   Corvo  PV 38/38 CA 13 @5,9 acao-usada mov=30
+   Ogro 1 DEFEATED PV 0/59 CA 11 @9,5 derrotado mov=40
+   Ogro 2 HURT PV 34/59 CA 11 @19,12 mov=40
+   deaths: [{"combatantId": "<Ogro 1>", "name": "Ogro 1", "deathRound": 3, "fitsRevivify": true, "revivifyBlocked": false}]
+   log: {"q": "?->Ogro 1", "kind": "HIT_POINTS_ADJUSTED", "hitPointsDelta": -32, "hitPointsAfter": 1}
+   log: {"q": "Corvo->Ogro 1", "kind": "ATTACK", "keyNamePt": "Rajada Mística", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [18], "modifier": 6, "total": 24, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 1, "diceSides": 10, "faces": [3], "total": 3}, "amount": 3, "damageTypeKey": "damage-type:force", "damageTypePt": "energia", "targetDefeated": true}, "hitPointsAfter": 0, "targetArmorClass": 11}
+   log: {"q": "Corvo->Ogro 2", "kind": "ATTACK", "keyNamePt": "Rajada Mística", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [18], "modifier": 6, "total": 24, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 1, "diceSides": 10, "faces": [1], "total": 1}, "amount": 1, "damageTypeKey": "damage-type:force", "damageTypePt": "energia"}, "hitPointsAfter": 34, "targetArmorClass": 11}
+M UndoLastAction {"expectedEventId": "a3ef839b-4e6a-4004-b4f1-1992ff6831a2"}
+   => {}
+M UndoLastAction {"expectedEventId": "ad71d5ae-8229-4c3e-877f-11171b75681e"}
+   => {}
+M UndoLastAction {"expectedEventId": "d92db888-ef88-44c1-8838-0f3dfa36504b"}
+   => {}
+M UndoLastAction {"expectedEventId": "c9789560-542f-46f0-b6de-7056349c753b"}
+   => {}
+[Vela] rodada 3 vez Corvo
+   Corvo  @5,9
+   Ogro 1 BADLY_HURT @9,5
+   Ogro 2 HURT @19,12
+   ficha Vela: PV 28/32 temp 0 slots []
+[Corvo] rodada 3 vez Corvo
+   Corvo  @5,9 mov=30
+   Ogro 1 BADLY_HURT @9,5
+   Ogro 2 HURT @19,12
+   ficha Corvo: PV 38/38 temp 0 slots []
+[mestre] rodada 3 vez Corvo
+   Corvo  PV 38/38 CA 13 @5,9 mov=30
+   Ogro 1 BADLY_HURT PV 1/59 CA 11 @9,5 mov=40
+   Ogro 2 HURT PV 35/59 CA 11 @19,12 mov=40

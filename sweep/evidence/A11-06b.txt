@@ -1,0 +1,5 @@
+## A11 06b: sapo: agarrado aplicado, segunda mordida, fuga
+M EndTurn => vez de Zumbi 3
+M EndTurn => vez de Sapo
+-- Sapo -> Salvia basic:0: 19 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 1, "diceSides": 10, "bonus": 2, "damageTypePt": "perfurante", "roll": {"diceCount": 1, "diceSides": 10, "faces": [7], "modifier": 2, "total": 19}, "amount": 19, "parts": [{"key": "weapon", "labelPt": "Mordida", "diceCount": 1, "diceSides": 10, "flat": 2, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "available": true}, {"key": "plan-damage-1", "labelPt": "veneno", "diceCount": 1, "diceSides": 10, "damageTypeKey": "damage-type:poison", "damageTypePt": "veneno", "selected": true, "available": true, "auto": true}]}

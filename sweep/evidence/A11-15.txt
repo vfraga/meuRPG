@@ -1,0 +1,62 @@
+## A11 15: a loba com 4 PV leva um golpe grande enquanto a druida segura uma magia
+J2 LeaveWildShape {"characterId": "<Salvia>"}
+   => {"vitals": {"characterId": "<Salvia>", "name": "Salvia", "playerUserId": "c77c9b03-227e-4474-b9de-d952b5c2ff0a", "hitPointsCurrent": 38, "hitPointsMax": 38, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 3}, {"level": 3, "total": 2}], "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5, "revision": 20, "updatedAt": "2026-12-23T03:01:15.139566Z", "resources": [{"key": "wild_shape", "namePt": "Forma Selvagem", "total": 2, "used": 1, "recharge": "RECHARGE_SHORT_REST"}, {"key": "natural_recovery", "namePt": "Recuperação Natural", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "naturalRecoveryAllowance": 3}}
+-- Salvia: {"actionUsed": true, "hitPointsCurrent": 38, "hitPointsMax": 38}
+M EndTurn => vez de Corvo
+M EndTurn => vez de Fagulha
+M EndTurn => vez de Goblin 2
+M EndTurn => vez de Ogro
+M EndTurn => vez de Goblin 1
+M EndTurn => vez de Vela
+M EndTurn => vez de Salvia
+J2 CastSpell {"casterId": "<Salvia>", "spellKey": "spell:faerie-fire", "slot": {"level": 1}, "targets": [{"combatantId": "<Ogro>"}], "origin": {"col": 10, "row": 8}}
+   => 400 invalid_argument: this spell has no area to place on this map: list its targets 
+M EndTurn => vez de Corvo
+M EndTurn => vez de Fagulha
+M EndTurn => vez de Goblin 2
+M EndTurn => vez de Ogro
+M EndTurn => vez de Goblin 1
+M EndTurn => vez de Vela
+M EndTurn => vez de Salvia
+J2 AssumeWildShape {"characterId": "<Salvia>", "beastKey": "monster:wolf"}
+   => {"vitals": {"characterId": "<Salvia>", "name": "Salvia", "playerUserId": "c77c9b03-227e-4474-b9de-d952b5c2ff0a", "hitPointsCurrent": 38, "hitPointsMax": 38, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 3}, {"level": 3, "total": 2}], "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5, "revision": 22, "updatedAt": "2026-12-23T03:01:31.991129Z", "resources": [{"key": "wild_shape", "namePt": "Forma Selvagem", "total": 2, "used": 2, "recharge": "RECHARGE_SHORT_REST"}, {"key": "natural_recovery", "namePt": "Recuperação Natural", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "wildShape": {"beastKey": "monster:wolf", "beastNamePt": "Lobo", "hitPointsCurrent": 11, "hitPointsMax": 11, "secondsLeft": 7200, "timeLeftPt": "2 h restantes", "armorClass": 13, "secondsTotal": 7200}, "naturalRecoveryAllowance": 3}}
+J2 CastSpell {"casterId": "<Salvia>", "spellKey": "spell:cure-wounds", "slot": {"level": 1}, "targets": [{"combatantId": "<Vela>"}]}
+   => 400 failed_precondition: a druid in a beast form cannot cast spells [{"reason": "ENCOUNTER_BLOCKED_REASON_WILD_SHAPE_NO_SPELLS"}]
+M AdjustCharacterVitals {"characterId": "<Salvia>", "wildShapeHitPointsCurrent": 4, "expectedRevision": null}
+   => 409 aborted: the character's numbers changed since you read them: read them again and try again 
+M EndTurn => vez de Corvo
+M EndTurn => vez de Fagulha
+M EndTurn => vez de Goblin 2
+M EndTurn => vez de Ogro
+M RollAttack {"attackerId": "<Ogro>", "attackKey": "basic:0", "targetId": "<Salvia>", "d20Face": 15}
+   => {"roll": {"attackerId": "<Ogro>", "targetId": "<Salvia>", "attackKey": "basic:0", "d20": {"diceCount": 1, "diceSides": 20, "faces": [15], "modifier": 6, "total": 21, "physical": true}, "outcome": "ATTACK_OUTCOME_HIT", "targetArmorClass": 13, "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}, "pendingDamage": {"id": "379d58ee-9bc4-45f4-891b-5da34d26e518", "attackerId": "<Ogro>", "targetId": "<Salvia>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 2, "diceSides": 8, "bonus": 4, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão"}}
+M RollDamage {"pendingDamageId": "379d58ee-9bc4-45f4-891b-5da34d26e518", "typedSum": 9}
+   => {"pendingDamage": {"id": "379d58ee-9bc4-45f4-891b-5da34d26e518", "attackerId": "<Ogro>", "targetId": "<Salvia>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_ROLLED", "diceCount": 2, "diceSides": 8, "bonus": 4, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "roll": {"diceCount": 2, "diceSides": 8, "modifier": 4, "total": 13, "physical": true}, "amount": 13}}
+M ApplyPendingDamage {"pendingDamageId": "379d58ee-9bc4-45f4-891b-5da34d26e518"}
+   => {"pendingDamage": {"id": "379d58ee-9bc4-45f4-891b-5da34d26e518", "attackerId": "<Ogro>", "targetId": "<Salvia>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_APPLIED", "diceCount": 2, "diceSides": 8, "bonus": 4, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "roll": {"diceCount": 2, "diceSides": 8, "modifier": 4, "total": 13, "physical": true}, "amount": 13}}
+[mestre] rodada 8 vez Ogro
+   Salvia  PV 36/38 CA 15 @5,8 acao-usada mov=30
+   Ogro UNHURT PV 59/59 CA 11 @6,8 acao-usada mov=40
+   log: {"q": "Salvia->", "kind": "WILD_SHAPE", "wildShape": {"beastKey": "monster:wolf", "beastNamePt": "Lobo", "endReason": "WILD_SHAPE_END_REASON_LEFT"}}
+   log: {"q": "Salvia->", "kind": "WILD_SHAPE", "wildShape": {"beastKey": "monster:wolf", "beastNamePt": "Lobo", "started": true}}
+   log: {"q": "Ogro->", "kind": "MOVED", "distanceFt": 20, "distanceDft": 200}
+   log: {"q": "Ogro->Salvia", "kind": "ATTACK", "keyNamePt": "Clava grande", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [15], "modifier": 6, "total": 21, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 13, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão"}, "hitPointsAfter": 36, "targetArmorClass": 13}
+   log: {"q": "Salvia->", "kind": "WILD_SHAPE", "wildShape": {"beastKey": "monster:wolf", "beastNamePt": "Lobo", "endReason": "WILD_SHAPE_END_REASON_DAMAGE", "carriedDamage": 2}, "byMaster": true}
+[Salvia] rodada 8 vez Ogro
+   Salvia  @5,8 acao-usada mov=30
+   Ogro UNHURT @6,8
+   ficha Salvia: PV 36/38 temp 0 slots []
+   log: {"q": "Salvia->", "kind": "WILD_SHAPE", "wildShape": {"beastKey": "monster:wolf", "beastNamePt": "Lobo", "endReason": "WILD_SHAPE_END_REASON_LEFT"}}
+   log: {"q": "Salvia->", "kind": "WILD_SHAPE", "wildShape": {"beastKey": "monster:wolf", "beastNamePt": "Lobo", "started": true}}
+   log: {"q": "Ogro->", "kind": "MOVED", "distanceFt": 20, "distanceDft": 200}
+   log: {"q": "Ogro->Salvia", "kind": "ATTACK", "keyNamePt": "Clava grande", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 13, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão"}}
+   log: {"q": "Salvia->", "kind": "WILD_SHAPE", "wildShape": {"beastKey": "monster:wolf", "beastNamePt": "Lobo", "endReason": "WILD_SHAPE_END_REASON_DAMAGE", "carriedDamage": 2}, "byMaster": true}
+[Vela] rodada 8 vez Ogro
+   Salvia  @5,8
+   Ogro UNHURT @6,8
+   ficha Vela: PV 32/32 temp 0 slots [(1, 1)]
+   log: {"q": "Salvia->", "kind": "WILD_SHAPE", "wildShape": {"beastKey": "monster:wolf", "beastNamePt": "Lobo", "endReason": "WILD_SHAPE_END_REASON_LEFT"}}
+   log: {"q": "Salvia->", "kind": "WILD_SHAPE", "wildShape": {"beastKey": "monster:wolf", "beastNamePt": "Lobo", "started": true}}
+   log: {"q": "Ogro->", "kind": "MOVED", "distanceFt": 20, "distanceDft": 200}
+   log: {"q": "Ogro->Salvia", "kind": "ATTACK", "keyNamePt": "Clava grande", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 13, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão"}}
+   log: {"q": "Salvia->", "kind": "WILD_SHAPE", "wildShape": {"beastKey": "monster:wolf", "beastNamePt": "Lobo", "endReason": "WILD_SHAPE_END_REASON_DAMAGE"}, "byMaster": true}

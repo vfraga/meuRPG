@@ -1,0 +1,5 @@
+## A12 23: duas ajudas ao mesmo tempo; dois testes ao mesmo tempo
+M EndTurn => vez de Gigante
+M EndTurn => vez de Vela
+M EndTurn => vez de Goblin
+M EndTurn => vez de Salvia

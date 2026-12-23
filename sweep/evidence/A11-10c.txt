@@ -1,0 +1,5 @@
+## A11 10c: goblin: Fuga Ágil
+M EndTurn => vez de Fagulha
+M EndTurn => vez de Goblin 2
+M EndTurn => vez de Ogro
+M EndTurn => vez de Goblin 1

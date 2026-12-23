@@ -1,0 +1,23 @@
+## A12 6: carniçal colado na estável; goblin com arco de longe
+M EndTurn => vez de Goblin
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Carniçal
+M RollAttack {"attackerId": "<Carniçal>", "attackKey": "basic:0", "targetId": "<Vela>", "d20Faces": {"faces": [4, 15]}}
+   => 400 invalid_argument: unmarshal message: unmarshal into *playv1.RollAttackRequest: proto: syntax error (line 1:253): unexpected token { 
+M EndTurn => vez de Vela
+M EndTurn => vez de Goblin
+M RollAttack {"attackerId": "<Goblin>", "attackKey": "basic:1", "targetId": "<Vela>", "d20Faces": {"faces": [17, 18]}}
+   => 400 invalid_argument: unmarshal message: unmarshal into *playv1.RollAttackRequest: proto: syntax error (line 1:253): unexpected token { 
+M RollAttack {"attackerId": "<Goblin>", "attackKey": "basic:1", "targetId": "<Vela>", "d20Face": 17}
+   => 400 invalid_argument: the roll takes 2 d20: type 2 face(s) in d20_faces 
+[Vela] rodada 8 vez Goblin
+   Vela STABLE @5,5 suc=3 mov=30
+   ficha Vela: PV 0/32 temp 0 slots []
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [13], "total": 13, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 1}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [7], "total": 7, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_FAILURE", "successes": 1, "failures": 1}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [15], "total": 15, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 2, "failures": 1}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [5], "total": 5, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_FAILURE", "successes": 2, "failures": 2}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [10], "total": 10, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 3, "stable": true}}
+   log: {"q": "Carniçal->", "kind": "MOVED", "distanceFt": 35, "distanceDft": 354}
+   log: {"q": "Goblin->", "kind": "MOVED", "distanceFt": 25, "distanceDft": 250}

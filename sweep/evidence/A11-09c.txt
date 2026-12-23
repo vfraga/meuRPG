@@ -1,0 +1,35 @@
+## A11 09c: fanático segura a magia e apanha
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Estirge
+M EndTurn => vez de Morcego
+M EndTurn => vez de Diabrete
+M EndTurn => vez de Carniçal 2
+M EndTurn => vez de Fanático
+M CastSpell {"casterId": "<Fanático>", "spellKey": "spell:shield-of-faith", "slot": {"level": 1}, "targets": [{"combatantId": "<Fanático>"}]}
+   => {}
+-- Fanático: {"hitPointsCurrent": 33, "hitPointsMax": 33}
+-- Salvia -> Fanático: 400 failed_precondition: it is not this combatant's turn [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN"}]
+[mestre] rodada 4 vez Fanático
+   Fanático UNHURT PV 33/33 CA 13 @6,6 conc=Imobilizar Pessoa mov=30
+   reactionWindows: [{"id": "3040ef01-728f-4596-84c5-6f6b8e77ff2a", "kind": "REACTION_KIND_COUNTERSPELL", "status": "REACTION_WINDOW_STATUS_OPEN", "groupId": "ce29ae23-eca9-48eb-a612-84af275e65cc", "reactorId": "<Corvo>", "reactorLabel": "Corvo", "reactorIsPlayer": true, "forYou": true, "answerNow": true, "trigger": {"actorId": "<Fanático>", "actorLabel": "Fanático", "actionKey": "spell:shield-of-faith", "actionNamePt": "Escudo da Fé", "distanceFt": 35, "spellKey": "spell:shield-of-faith", "spellLevel": 1, "slotEffects": [{"slot": {"level": 3, "pact": true, "free": 2, "total": 2}, "noCheck": true, "checkBonus": 3}]}, "counterspell": {"casterLabel": "Fanátic
+   reactionWait: {"titlePt": "Esperando a reação de Corvo"}
+   log: {"q": "Fanático->", "kind": "MOVED", "distanceFt": 60, "distanceDft": 602}
+[Salvia] rodada 4 vez Fanático
+   Fanático UNHURT @6,6 conc=Imobilizar Pessoa
+   ficha Salvia: PV 38/38 temp 0 slots []
+   reactionWait: {"titlePt": "Esperando a reação de Corvo", "detailPt": "O turno continua quando responder."}
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Carniçal 2->", "kind": "MOVED", "distanceFt": 60, "distanceDft": 608}
+   log: {"q": "Carniçal 2->Vela", "kind": "ATTACK", "keyNamePt": "Garras", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 7, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}}
+   log: {"q": "Carniçal 2->Vela", "kind": "HIT_RIDER", "hitRider": {"choice": "HIT_RIDER_CHOICE_APPLY", "result": "HIT_RIDER_LOG_RESULT_FAILED", "actionNamePt": "Garras", "conditionKey": "condition:paralyzed", "conditionNamePt": "Paralisado", "durationText": "1 minute", "repeatSave": true}}
+   log: {"q": "Carniçal 1->", "kind": "MOVED", "distanceFt": 72, "distanceDft": 728}
+   log: {"q": "Carniçal 1->", "kind": "MOVED", "distanceFt": 15, "distanceDft": 150, "spentDft": 150}
+   log: {"q": "Carniçal 2->Vela", "kind": "ATTACK", "keyNamePt": "Garras", "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 11, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}}
+   log: {"q": "?->Vela", "kind": "CONDITIONS_CHANGED"}
+   log: {"q": "Fanático->", "kind": "MOVED", "distanceFt": 46, "distanceDft": 461}
+   log: {"q": "Fanático->", "kind": "SPELL_CAST", "keyNamePt": "Imobilizar Pessoa", "spell": {"slot": {"level": 2}, "targets": [{"targetId": "<Vela>", "targetLabel": "Vela", "save": {"outcome": "SAVE_OUTCOME_FAILED"}, "cover": "COVER_DEGREE_NONE"}], "concentrating": true}}
+   log: {"q": "Vela->", "kind": "TURN_PART_ENDED", "byMaster": true}
+   log: {"q": "Fanático->Vela", "kind": "EFFECT", "effect": {"sourceKey": "spell:hold-person", "sourceNamePt": "Imobilizar Pessoa", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Vela"], "reason": "ended_by_master"}}
+   log: {"q": "Vela->", "kind": "SPELL_CAST", "keyNamePt": "Onda Trovejante", "spell": {"slot": {"level": 1}, "targets": [{"targetId": "<Diabrete>", "targetLabel": "Diabrete", "save": {"outcome": "SAVE_OUTCOME_FAILED"}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 7, "damageTypeKey": "damage-type:thunder", "damageTypePt": "trovejante"}, "cover": "COVER_DEGREE_NONE", "pushedFt": 10}]}}
+   log: {"q": "Fanático->", "kind": "MOVED", "distanceFt": 60, "distanceDft": 602}

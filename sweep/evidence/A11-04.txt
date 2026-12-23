@@ -1,0 +1,80 @@
+## A11 04: lobos: tática de matilha com e sem aliado capaz
+M EndTurn => vez de Lobo 2
+-- Lobo 2 -> Vela basic:0: 8 MISS ROLL_MODE_ADVANTAGE ['Táticas de Matilha: um aliado está a 1,5 m do alvo e não está incapacitado']
+M EndTurn => vez de Lobo 1
+M EndTurn => vez de Goblin 2
+M EndTurn => vez de Vela
+M EndTurn => vez de Goblin 3
+M EndTurn => vez de Goblin 4
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Goblin 1
+M EndTurn => vez de Urso
+M EndTurn => vez de Lobo 2
+-- Lobo 2 -> Vela basic:0: 8 MISS ROLL_MODE_NORMAL []
+M EndTurn => vez de Lobo 1
+M EndTurn => vez de Goblin 2
+M EndTurn => vez de Vela
+M EndTurn => vez de Goblin 3
+M EndTurn => vez de Goblin 4
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Goblin 1
+M EndTurn => vez de Urso
+M EndTurn => vez de Lobo 2
+-- Lobo 2 -> Vela basic:0: 19 HIT ROLL_MODE_ADVANTAGE ['Táticas de Matilha: um aliado está a 1,5 m do alvo e não está incapacitado']
+-- dano: {"diceCount": 2, "diceSides": 4, "bonus": 2, "damageTypePt": "perfurante", "roll": {"diceCount": 2, "diceSides": 4, "faces": [4, 3], "modifier": 2, "total": 9}, "amount": 9}
+[mestre] rodada 4 vez Lobo 2
+   Vela  PV 23/32 CA 12 @5,5 mov=30
+   Lobo 2 UNHURT PV 11/11 CA 13 @5,4 acao-usada mov=40
+   hitRiders: [{"id": "e00c181e-682f-409f-ba96-28ed14be7c63", "kind": "HIT_RIDER_KIND_CREATURE", "attackerId": "<Lobo 2>", "targetId": "<Vela>", "saveDc": 11, "actionKey": "monster:wolf#bite", "actionNamePt": "Mordida", "conditionKey": "condition:prone", "conditionNamePt": "Derrubado"}]
+   log: {"q": "Vela->", "kind": "TURN_PART_ENDED", "byMaster": true}
+   log: {"q": "Corvo->", "kind": "TURN_PART_ENDED", "byMaster": true}
+   log: {"q": "Urso->Salvia", "kind": "ATTACK", "keyNamePt": "Garras", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [3], "modifier": 5, "total": 8, "physical": true}, "targetArmorClass": 15}
+   log: {"q": "Urso->Salvia", "kind": "ATTACK", "keyNamePt": "Garras", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [3], "modifier": 5, "total": 8, "physical": true}, "targetArmorClass": 15}
+   log: {"q": "Urso->", "kind": "MOVED", "distanceFt": 51, "distanceDft": 515}
+   log: {"q": "Lobo 2->Vela", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 2, "diceSides": 20, "faces": [4, 4], "modifier": 4, "total": 8, "physical": true}, "targetArmorClass": 12}
+   log: {"q": "?->Lobo 1", "kind": "CONDITIONS_CHANGED", "conditions": ["condition:unconscious"]}
+   log: {"q": "Vela->", "kind": "TURN_PART_ENDED", "byMaster": true}
+   log: {"q": "Corvo->", "kind": "TURN_PART_ENDED", "byMaster": true}
+   log: {"q": "Lobo 2->Vela", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [4], "modifier": 4, "total": 8, "physical": true}, "targetArmorClass": 12}
+   log: {"q": "?->Lobo 1", "kind": "CONDITIONS_CHANGED"}
+   log: {"q": "Vela->", "kind": "TURN_PART_ENDED", "byMaster": true}
+   log: {"q": "Corvo->", "kind": "TURN_PART_ENDED", "byMaster": true}
+   log: {"q": "Lobo 2->Vela", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 2, "diceSides": 20, "faces": [15, 15], "modifier": 4, "total": 19, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 9, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}, "hitPointsAfter": 23, "targetArmorClass": 12}
+[Vela] rodada 4 vez Lobo 2
+   Vela  @5,5 mov=30
+   Lobo 2 UNHURT @5,4
+   ficha Vela: PV 23/32 temp 0 slots []
+   log: {"q": "Vela->", "kind": "TURN_PART_ENDED", "byMaster": true}
+   log: {"q": "Corvo->", "kind": "TURN_PART_ENDED", "byMaster": true}
+   log: {"q": "Urso->Salvia", "kind": "ATTACK", "keyNamePt": "Garras", "outcome": "ATTACK_OUTCOME_MISS"}
+   log: {"q": "Urso->Salvia", "kind": "ATTACK", "keyNamePt": "Garras", "outcome": "ATTACK_OUTCOME_MISS"}
+   log: {"q": "Urso->", "kind": "MOVED", "distanceFt": 51, "distanceDft": 515}
+   log: {"q": "Lobo 2->Vela", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_MISS"}
+   log: {"q": "?->Lobo 1", "kind": "CONDITIONS_CHANGED", "conditions": ["condition:unconscious"]}
+   log: {"q": "Vela->", "kind": "TURN_PART_ENDED", "byMaster": true}
+   log: {"q": "Corvo->", "kind": "TURN_PART_ENDED", "byMaster": true}
+   log: {"q": "Lobo 2->Vela", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_MISS"}
+   log: {"q": "?->Lobo 1", "kind": "CONDITIONS_CHANGED"}
+   log: {"q": "Vela->", "kind": "TURN_PART_ENDED", "byMaster": true}
+   log: {"q": "Corvo->", "kind": "TURN_PART_ENDED", "byMaster": true}
+   log: {"q": "Lobo 2->Vela", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 9, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+[Salvia] rodada 4 vez Lobo 2
+   Vela  @5,5
+   Lobo 2 UNHURT @5,4
+   ficha Salvia: PV 38/38 temp 0 slots []
+   log: {"q": "Vela->", "kind": "TURN_PART_ENDED", "byMaster": true}
+   log: {"q": "Corvo->", "kind": "TURN_PART_ENDED", "byMaster": true}
+   log: {"q": "Urso->Salvia", "kind": "ATTACK", "keyNamePt": "Garras", "outcome": "ATTACK_OUTCOME_MISS"}
+   log: {"q": "Urso->Salvia", "kind": "ATTACK", "keyNamePt": "Garras", "outcome": "ATTACK_OUTCOME_MISS"}
+   log: {"q": "Urso->", "kind": "MOVED", "distanceFt": 51, "distanceDft": 515}
+   log: {"q": "Lobo 2->Vela", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_MISS"}
+   log: {"q": "?->Lobo 1", "kind": "CONDITIONS_CHANGED", "conditions": ["condition:unconscious"]}
+   log: {"q": "Vela->", "kind": "TURN_PART_ENDED", "byMaster": true}
+   log: {"q": "Corvo->", "kind": "TURN_PART_ENDED", "byMaster": true}
+   log: {"q": "Lobo 2->Vela", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_MISS"}
+   log: {"q": "?->Lobo 1", "kind": "CONDITIONS_CHANGED"}
+   log: {"q": "Vela->", "kind": "TURN_PART_ENDED", "byMaster": true}
+   log: {"q": "Corvo->", "kind": "TURN_PART_ENDED", "byMaster": true}
+   log: {"q": "Lobo 2->Vela", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 9, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}

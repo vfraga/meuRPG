@@ -1,0 +1,18 @@
+## A08 02c: martelo-sino com 20 natural: dado do martelo e o psíquico dobrados
+-- Pino -> Ogro weapon:martelo-sino@mesa: 26 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 2, "diceSides": 6, "bonus": 3, "damageTypePt": "concussão", "roll": {"diceCount": 2, "diceSides": 6, "faces": [3, 4], "modifier": 3, "total": 10}, "amount": 10, "parts": [{"key": "weapon", "labelPt": "Martelo-sino", "diceCount": 2, "diceSides": 6, "flat": 3, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "available": true, "doubled": true}]}
+[mestre] rodada 1 vez Pino
+   Ogro HURT PV 49/59 CA 11 @6,5 mov=40
+   log: {"q": "?->", "kind": "MONSTERS_ADDED", "monsters": [{"combatantId": "<Diabrete>", "label": "Diabrete", "hitPoints": 10}, {"combatantId": "<Ogro>", "label": "Ogro", "hitPoints": 59}, {"combatantId": "<Homem-rato>", "label": "Homem-rato", "hitPoints": 33}]}
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Pino->Ogro", "kind": "ATTACK", "keyNamePt": "Martelo-sino", "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [20], "modifier": 6, "total": 26, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 10, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "parts": [{"partKey": "weapon", "labelPt": "Martelo-sino", "diceCount": 2, "diceSides": 6, "faces": [3, 4],
+[Pino] rodada 1 vez Pino
+   Ogro HURT @6,5
+   ficha Pino: PV 38/38 temp 0 slots []
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Pino->Ogro", "kind": "ATTACK", "keyNamePt": "Martelo-sino", "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [20], "modifier": 6, "total": 26, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 10, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "parts": [{"partKey": "weapon", "labelPt": "Martelo-sino", "diceCount": 2, "diceSides": 6, "faces": [3, 4],
+[Salvia] rodada 1 vez Pino
+   Ogro HURT @6,5
+   ficha Salvia: PV 38/38 temp 0 slots []
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Pino->Ogro", "kind": "ATTACK", "keyNamePt": "Martelo-sino", "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 10, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}}

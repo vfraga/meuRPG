@@ -1,0 +1,26 @@
+## A11 25: ogro (2x2): ao lado pela direita, e dentro do desenho dele
+M EndTurn => vez de Corvo
+M EndTurn => vez de Ogro
+M EndTurn => vez de Fagulha
+M EndTurn => vez de Baio
+M EndTurn => vez de Salvia
+M EndTurn => vez de Vela
+J1 RollAttack {"attackerId": "<Vela>", "attackKey": "equipment:dagger", "targetId": "<Ogro>", "d20Face": 5}
+   => {"roll": {"attackerId": "<Vela>", "targetId": "<Ogro>", "attackKey": "equipment:dagger", "d20": {"diceCount": 1, "diceSides": 20, "faces": [5], "modifier": 5, "total": 10, "physical": true}, "outcome": "ATTACK_OUTCOME_MISS", "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}}
+M EndTurn => vez de Corvo
+M EndTurn => vez de Ogro
+M EndTurn => vez de Fagulha
+M EndTurn => vez de Baio
+M EndTurn => vez de Salvia
+M EndTurn => vez de Vela
+J1 RollAttack {"attackerId": "<Vela>", "attackKey": "equipment:dagger", "targetId": "<Ogro>", "d20Face": 5}
+   => {"roll": {"attackerId": "<Vela>", "targetId": "<Ogro>", "attackKey": "equipment:dagger", "d20": {"diceCount": 1, "diceSides": 20, "faces": [5], "modifier": 5, "total": 10, "physical": true}, "outcome": "ATTACK_OUTCOME_MISS", "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}}
+M EndTurn => vez de Corvo
+M EndTurn => vez de Ogro
+-- Ogro (10,8) -> Vela (12,8): [('Vela', 10, True)]
+M EndTurn => vez de Fagulha
+M EndTurn => vez de Baio
+M EndTurn => vez de Salvia
+M EndTurn => vez de Vela
+-- Vela anda para dentro do desenho do ogro (11,9): aceito
+-- {'Vela': (11, 9, None), 'Ogro': (10, 8, None)}

@@ -1,0 +1,4 @@
+## A11 08: carniçal: garras, paralisia, crítico de perto
+M EndTurn => vez de Carniçal 2
+-- Carniçal 2 -> Vela basic:1: 16 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 2, "diceSides": 4, "bonus": 2, "damageTypePt": "cortante", "roll": {"diceCount": 2, "diceSides": 4, "faces": [3, 2], "modifier": 2, "total": 7}, "amount": 7}

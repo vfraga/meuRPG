@@ -1,0 +1,3 @@
+## A11 09: fanático conjura
+M EndTurn => vez de Fanático
+-- Fanático: {"hitPointsCurrent": 33, "hitPointsMax": 33}

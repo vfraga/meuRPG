@@ -1,0 +1,10 @@
+## A11 16b: descanso curto na forma de loba, dado de vida, volta
+J2 GetCharacterWildShape {"characterId": "<Salvia>"}
+   => {}
+J2 SpendHitDice {"characterId": "<Salvia>", "faces": 8, "rollInApp": true}
+   => {"vitals": {"characterId": "<Salvia>", "name": "Salvia", "playerUserId": "c77c9b03-227e-4474-b9de-d952b5c2ff0a", "hitPointsCurrent": 27, "hitPointsMax": 38, "spellSlots": [{"level": 1, "total": 4, "used": 1}, {"level": 2, "total": 3}, {"level": 3, "total": 2}], "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5, "hitDiceUsed": 1, "revision": 34, "updatedAt": "2026-12-23T03:02:31.501982Z", "resources": [{"key": "wild_shape", "namePt": "Forma Selvagem", "total": 2, "used": 1, "recharge": "RECHARGE_SHORT_REST"}, {"key": "natural_recovery", "namePt": "Recuperação Natural", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "hitDiceUsedByDie": {"8": 1}, "naturalRecoveryAllowance": 3, "attunementOpen": true}, "face": 5, "constitutionModifier": 2, "healed": 7}
+M TakeRest {"kind": "REST_KIND_SHORT", "hitDiceChoices": []}
+   => {"vitals": [{"characterId": "<Salvia>", "name": "Salvia", "playerUserId": "c77c9b03-227e-4474-b9de-d952b5c2ff0a", "hitPointsCurrent": 27, "hitPointsMax": 38, "spellSlots": [{"level": 1, "total": 4, "used": 1}, {"level": 2, "total": 3}, {"level": 3, "total": 2}], "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5, "hitDiceUsed": 1, "revision": 35, "updatedAt": "2026-12-23T03:02:31.558217Z", "resources": [{"key": "wild_shape", "namePt": "Forma Selvagem", "total": 2, "recharge": "RECHARGE_SHORT_REST"}, {"key": "natural_recovery", "namePt": "Recuperação Natural", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "hitDiceUsedByDie": {"8": 1}, "naturalRecoveryAllowance": 3, "attunementOpen": true}]}
+J2 LeaveWildShape {"characterId": "<Salvia>"}
+   => 400 failed_precondition: the character is in its own shape [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_IN_WILD_SHAPE"}]
+## A11 16b: descanso curto e longo ainda como cavalo

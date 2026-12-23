@@ -1,0 +1,21 @@
+## A08 12: agarrar um goblin e ele tentar sair
+J2 StartContest {"initiatorId": "<Salvia>", "targetId": "<Goblin>", "purpose": "CONTEST_PURPOSE_GRAPPLE", "roll": {"d20Faces": {"faces": [18]}}}
+   => {"contest": {"id": "21a7d172-29dc-4251-a871-0796133b006f", "kind": "CONTEST_KIND_CONTEST", "purpose": "CONTEST_PURPOSE_GRAPPLE", "status": "CONTEST_STATUS_AWAITING_DEFENDER", "initiatorId": "<Salvia>", "defenderId": "<Goblin>", "initiatorRoll": {"skill": "CONTEST_SKILL_ATHLETICS", "skillKey": "skill:athletics", "faces": [18], "modifier": 1, "total": 19, "physical": true, "mode": "ROLL_MODE_KIND_NORMAL", "bonusKnown": true}, "waitingFor": "CONTEST_WAIT_FOR_MASTER", "round": 1, "createdAt": "2026-12-23T02:31:38.843960Z"}}
+[mestre] rodada 1 vez Salvia
+   Salvia  PV 38/38 CA 15 @5,5 acao-usada mov=30
+   Goblin UNHURT PV 7/7 CA 15 @6,5 mov=30
+   reactionWindows: [{"id": "ad300f2b-3ed9-4725-b206-8f265cd251e2", "kind": "REACTION_KIND_CONTEST", "status": "REACTION_WINDOW_STATUS_OPEN", "groupId": "21a7d172-29dc-4251-a871-0796133b006f", "forYou": true, "answerNow": true, "trigger": {"actorId": "<Salvia>", "actorLabel": "Salvia", "targetId": "<Goblin>", "targetLabel": "Goblin"}, "contest": {"contestId": "21a7d172-29dc-4251-a871-0796133b006f"}}]
+   log: {"q": "?->", "kind": "MONSTERS_ADDED", "monsters": [{"combatantId": "<Goblin>", "label": "Goblin", "hitPoints": 7}, {"combatantId": "<Ogro>", "label": "Ogro", "hitPoints": 59}, {"combatantId": "<Lobo>", "label": "Lobo", "hitPoints": 11}, {"combatantId": "<Gigante>", "label": "Gigante", "hitPoints": 105}]}
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+[Salvia] rodada 1 vez Salvia
+   Salvia  @5,5 acao-usada mov=30
+   Goblin UNHURT @6,5
+   ficha Salvia: PV 38/38 temp 0 slots []
+   reactionWait: {"titlePt": "Esperando o mestre", "detailPt": "O turno continua quando ele responder."}
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+[Vela] rodada 1 vez Salvia
+   Salvia  @5,5
+   Goblin UNHURT @6,5
+   ficha Vela: PV 28/32 temp 0 slots []
+   reactionWait: {"titlePt": "Esperando o mestre", "detailPt": "O turno continua quando ele responder."}
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}

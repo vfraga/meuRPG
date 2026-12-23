@@ -1,0 +1,49 @@
+## A08 18: atacante escondido; alvo invisível
+M SetCombatantHidden {"combatantId": "<Diabrete>", "hidden": true}
+   => {}
+M EndTurn => vez de Corvo
+M EndTurn => vez de Diabrete
+-- jogadores veem Diabrete? ['Pino', 'Salvia', 'Corvo', 'Ogro', 'Homem-rato']
+-- Diabrete -> Pino basic:0: 19 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 1, "diceSides": 4, "bonus": 3, "damageTypePt": "perfurante", "roll": {"diceCount": 1, "diceSides": 4, "faces": [3], "modifier": 3, "total": 6}, "amount": 6}
+[mestre] rodada 18 vez Diabrete
+   Pino  PV 32/38 CA 14 @5,5 acao-usada mov=25
+   Diabrete UNHURT PV 10/10 CA 13 @4,5 acao-usada mov=20 oculto
+   hitRiders: [{"id": "7fd83ec6-3080-4eb9-95e8-fefefdecdc95", "kind": "HIT_RIDER_KIND_CREATURE", "attackerId": "<Diabrete>", "targetId": "<Pino>", "saveDc": 11, "actionKey": "monster:imp#sting-bite-in-beast-form", "actionNamePt": "Ferroada (Mordida na forma de fera)"}]
+   log: {"q": "Pino->Homem-rato", "kind": "ATTACK", "keyNamePt": "Adaga", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [15], "modifier": 6, "total": 21, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 4, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "parts": [{"partKey": "weapon", "labelPt": "Adaga", "diceCount": 1, "diceSides": 4, "faces": [1], "flat": 3, "sum": 1, "counted": true, "damageTypeKey": "damage-type:piercin
+   log: {"q": "Pino->Homem-rato", "kind": "ATTACK", "keyNamePt": "Martelo leve", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [15], "modifier": 6, "total": 21, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "parts": [{"partKey": "weapon", "labelPt": "Martelo leve", "diceCount": 1, "diceSides": 4, "faces": [1], "flat": 3, "sum": 1, "counted": true, "damageTypeKey": "damage-type:blud
+   log: {"q": "Pino->Homem-rato", "kind": "ATTACK", "keyNamePt": "Glaive", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [15], "modifier": 3, "total": 18, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "parts": [{"partKey": "weapon", "labelPt": "Glaive", "diceCount": 1, "diceSides": 10, "faces": [2], "flat": 3, "sum": 2, "counted": true, "damageTypeKey": "damage-type:slashing"}], "steps
+   log: {"q": "Corvo->Homem-rato", "kind": "ATTACK", "keyNamePt": "Rajada Mística", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [15], "modifier": 6, "total": 21, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 7, "damageTypeKey": "damage-type:force", "damageTypePt": "energia"}, "hitPointsAfter": 22, "targetArmorClass": 12}
+   log: {"q": "?->Ogro", "kind": "HIT_POINTS_ADJUSTED", "hitPointsDelta": 19, "hitPointsAfter": 59}
+   log: {"q": "Pino->Ogro", "kind": "ATTACK", "keyNamePt": "Adaga", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [12], "modifier": 6, "total": 18, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 5, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "parts": [{"partKey": "weapon", "labelPt": "Adaga", "diceCount": 1, "diceSides": 4, "faces": [2], "flat": 3, "sum": 2, "counted": true, "damageTypeKey": "damage-type:piercing"}]},
+   log: {"q": "?->Diabrete", "kind": "REVEAL_CHANGED", "nowHidden": true}
+   log: {"q": "Diabrete->", "kind": "MOVED", "distanceFt": 65, "distanceDft": 652}
+   log: {"q": "Diabrete->Pino", "kind": "ATTACK", "keyNamePt": "Ferroada (Mordida na forma de fera)", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [14], "modifier": 5, "total": 19, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 6, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}, "hitPointsAfter": 32, "targetArmorClass": 14}
+[Pino] rodada 18 vez (mestre)
+   Pino  @5,5 acao-usada mov=25
+   ficha Pino: PV 32/38 temp 0 slots []
+   log: {"q": "Pino->Homem-rato", "kind": "ATTACK", "keyNamePt": "Adaga", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [15], "modifier": 6, "total": 21, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 4, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "parts": [{"partKey": "weapon", "labelPt": "Adaga", "diceCount": 1, "diceSides": 4, "faces": [1], "flat": 3, "sum": 1, "counted": true, "damageTypeKey": "damage-type:piercin
+   log: {"q": "Pino->Homem-rato", "kind": "ATTACK", "keyNamePt": "Martelo leve", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [15], "modifier": 6, "total": 21, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 4, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "parts": [{"partKey": "weapon", "labelPt": "Martelo leve", "diceCount": 1, "diceSides": 4, "faces": [1], "flat": 3, "sum": 1, "counted": true, "damageTypeKey": "dam
+   log: {"q": "Pino->Homem-rato", "kind": "ATTACK", "keyNamePt": "Glaive", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [15], "modifier": 3, "total": 18, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 5, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "parts": [{"partKey": "weapon", "labelPt": "Glaive", "diceCount": 1, "diceSides": 10, "faces": [2], "flat": 3, "sum": 2, "counted": true, "damageTypeKey": "damage-type:slashi
+   log: {"q": "Corvo->Homem-rato", "kind": "ATTACK", "keyNamePt": "Rajada Mística", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 7, "damageTypeKey": "damage-type:force", "damageTypePt": "energia"}}
+   log: {"q": "Pino->Ogro", "kind": "ATTACK", "keyNamePt": "Adaga", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [12], "modifier": 6, "total": 18, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 5, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "parts": [{"partKey": "weapon", "labelPt": "Adaga", "diceCount": 1, "diceSides": 4, "faces": [2], "flat": 3, "sum": 2, "counted": true, "damageTypeKey": "damage-type:piercing"}]}}
+[Salvia] rodada 18 vez (mestre)
+   Pino  @5,5
+   ficha Salvia: PV 38/38 temp 0 slots []
+   log: {"q": "Pino->Homem-rato", "kind": "ATTACK", "keyNamePt": "Adaga", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 4, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+   log: {"q": "Pino->Homem-rato", "kind": "ATTACK", "keyNamePt": "Martelo leve", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 4, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão"}}
+   log: {"q": "Pino->Homem-rato", "kind": "ATTACK", "keyNamePt": "Glaive", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 5, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}}
+   log: {"q": "Corvo->Homem-rato", "kind": "ATTACK", "keyNamePt": "Rajada Mística", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 7, "damageTypeKey": "damage-type:force", "damageTypePt": "energia"}}
+   log: {"q": "Pino->Ogro", "kind": "ATTACK", "keyNamePt": "Adaga", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 5, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+M EndTurn => vez de Ogro
+M EndTurn => vez de Homem-rato
+M EndTurn => vez de Pino
+-- {'Pino': (5, 5, None), 'Diabrete': (4, 5, ['Invisível'])}
+-- Pino -> Diabrete: 404 not_found: combatant not found 
+[mestre] rodada 19 vez Pino
+   Diabrete UNHURT PV 10/10 CA 13 @4,5 cond=Invisível acao-usada mov=20 oculto
+   log: {"q": "?->Diabrete", "kind": "CONDITIONS_CHANGED", "conditions": ["condition:invisible"]}
+[Pino] rodada 19 vez Pino
+   ficha Pino: PV 32/38 temp 0 slots []
+[Salvia] rodada 19 vez Pino
+   ficha Salvia: PV 38/38 temp 0 slots []

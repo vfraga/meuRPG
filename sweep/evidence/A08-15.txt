@@ -1,0 +1,26 @@
+## A08 15: ataque de oportunidade: o goblin sai; o jogador reage
+M EndTurn => vez de Salvia
+M EndTurn => vez de Lobo
+M EndTurn => vez de Goblin
+M MoveCombatant {"combatantId": "<Goblin>", "col": 14, "row": 5}
+   => {"provoked": true}
+[mestre] rodada 1 vez Goblin
+   Corvo  PV 38/38 CA 13 @8,5 acao-usada bonus-usada mov=30
+   Goblin UNHURT PV 7/7 CA 15 @14,5 mov=5
+   reactionWindows: [{"id": "7e047fb2-5aab-4007-84ce-6decf9db6314", "kind": "REACTION_KIND_OPPORTUNITY", "status": "REACTION_WINDOW_STATUS_OPEN", "groupId": "a0d9d48f-efcb-448e-9bc7-06311e4e6786", "reactorId": "<Corvo>", "reactorLabel": "Corvo", "reactorIsPlayer": true, "forYou": true, "answerNow": true, "trigger": {"actorId": "<Goblin>", "actorLabel": "Goblin", "targetId": "<Corvo>", "targetLabel": "Corvo"}}]
+   opportunityOffers: [{"id": "7e047fb2-5aab-4007-84ce-6decf9db6314", "moverId": "<Goblin>", "moverLabel": "Goblin", "reactorId": "<Corvo>", "reactorLabel": "Corvo", "forYou": true, "leftCol": 9, "leftRow": 5, "attacks": [{"key": "equipment:dagger", "namePt": "Adaga"}, {"key": "equipment:crossbow-light:melee", "namePt": "Besta leve, corpo a corpo"}, {"key": "equipment:handaxe", "namePt": "Machadinha"}, {"key": "attack:unarmed-strike", "namePt": "Golpe desarmado"}]}]
+   reactionWait: {"titlePt": "Esperando a reação de Corvo"}
+   log: {"q": "?->Goblin", "kind": "HIT_POINTS_ADJUSTED", "hitPointsDelta": 1, "hitPointsAfter": 7}
+   log: {"q": "Goblin->", "kind": "MOVED", "distanceFt": 25, "distanceDft": 250, "spentDft": 250}
+[Corvo] rodada 1 vez Goblin
+   Corvo  @8,5 acao-usada bonus-usada mov=30
+   Goblin UNHURT @14,5
+   ficha Corvo: PV 38/38 temp 0 slots []
+   reactionWindows: [{"id": "7e047fb2-5aab-4007-84ce-6decf9db6314", "kind": "REACTION_KIND_OPPORTUNITY", "status": "REACTION_WINDOW_STATUS_OPEN", "groupId": "a0d9d48f-efcb-448e-9bc7-06311e4e6786", "reactorId": "<Corvo>", "reactorLabel": "Corvo", "reactorIsPlayer": true, "forYou": true}]
+   opportunityOffers: [{"id": "7e047fb2-5aab-4007-84ce-6decf9db6314", "moverId": "<Goblin>", "moverLabel": "Goblin", "reactorId": "<Corvo>", "reactorLabel": "Corvo", "forYou": true, "leftCol": 9, "leftRow": 5, "attacks": [{"key": "equipment:dagger", "namePt": "Adaga"}, {"key": "equipment:crossbow-light:melee", "namePt": "Besta leve, corpo a corpo"}, {"key": "equipment:handaxe", "namePt": "Machadinha"}, {"key": "attack:unarmed-strike", "namePt": "Golpe desarmado"}]}]
+   log: {"q": "Goblin->", "kind": "MOVED", "distanceFt": 25, "distanceDft": 250, "spentDft": 250}
+[Vela] rodada 1 vez Goblin
+   Corvo  @8,5
+   Goblin UNHURT @14,5
+   ficha Vela: PV 28/32 temp 0 slots []
+   log: {"q": "Goblin->", "kind": "MOVED", "distanceFt": 25, "distanceDft": 250, "spentDft": 250}

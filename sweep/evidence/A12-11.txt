@@ -1,0 +1,2 @@
+## A12 11: Estabilizar na caída, na de pé
+M EndTurn => vez de Vela

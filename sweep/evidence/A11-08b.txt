@@ -1,0 +1,7 @@
+## A11 08b: paralisada: reação, turno, crítico, fim do turno
+-- Vela: {"hitPointsCurrent": 25, "hitPointsMax": 32, "conditionNamesPt": ["Paralisado"]}
+-- Vela no J1: {'conditions': ['condition:paralyzed'], 'conditionNamesPt': ['Paralisado']}
+M EndTurn => vez de Fanático
+M EndTurn => vez de Goblin
+M EndTurn => vez de Carniçal 1
+M EndTurn => vez de Vela

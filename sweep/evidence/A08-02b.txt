@@ -1,0 +1,75 @@
+## A08 02b: 20 natural de magia de ataque, dado digitado
+J2 RollAttack {"attackerId": "<Salvia>", "attackKey": "spell:produce-flame", "targetId": "<Ogro 1>", "d20Face": 20}
+   => 400 failed_precondition: it is not this combatant's turn [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN"}]
+J3 RollAttack {"attackerId": "<Corvo>", "attackKey": "spell:eldritch-blast", "targetId": "<Ogro 2>", "d20Face": 20}
+   => 400 failed_precondition: it is not this combatant's turn [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN"}]
+[mestre] rodada 1 vez Vela
+   Ogro 1 UNHURT PV 59/59 CA 11 @6,5 mov=40
+   Ogro 2 UNHURT PV 59/59 CA 11 @19,12 mov=40
+   log: {"q": "?->", "kind": "MONSTERS_ADDED", "monsters": [{"combatantId": "<Ogro 1>", "label": "Ogro 1", "hitPoints": 59}, {"combatantId": "<Ogro 2>", "label": "Ogro 2", "hitPoints": 59}, {"combatantId": "<Gárgula>", "label": "Gárgula", "hitPoints": 52}]}
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Vela->Ogro 1", "kind": "ATTACK", "keyNamePt": "Bordão", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [12], "modifier": 3, "total": 15, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL"}, "targetArmorClass": 11}
+[Salvia] rodada 1 vez Vela
+   Ogro 1 UNHURT @6,5
+   Ogro 2 UNHURT @19,12
+   ficha Salvia: PV 38/38 temp 0 slots []
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Vela->Ogro 1", "kind": "ATTACK", "keyNamePt": "Bordão", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL"}}
+[Corvo] rodada 1 vez Vela
+   Ogro 1 UNHURT @6,5
+   Ogro 2 UNHURT @19,12
+   ficha Corvo: PV 38/38 temp 0 slots []
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Vela->Ogro 1", "kind": "ATTACK", "keyNamePt": "Bordão", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL"}}
+## A08 02b: 20 natural de magia de ataque, dado digitado
+J2 RollAttack {"attackerId": "<Salvia>", "attackKey": "spell:produce-flame", "targetId": "<Gárgula>", "d20Face": 20}
+   => 400 invalid_argument: the roll takes 2 d20: type 2 face(s) in d20_faces 
+J2 EndTurn => vez de Corvo
+J3 RollAttack {"attackerId": "<Corvo>", "attackKey": "spell:eldritch-blast", "targetId": "<Ogro 2>", "d20Face": 20}
+   => 400 invalid_argument: the roll takes 2 d20: type 2 face(s) in d20_faces 
+[mestre] rodada 1 vez Corvo
+   Ogro 2 UNHURT PV 59/59 CA 11 @19,12 mov=40
+[Salvia] rodada 1 vez Corvo
+   Ogro 2 UNHURT @19,12
+   ficha Salvia: PV 38/38 temp 0 slots []
+[Corvo] rodada 1 vez Corvo
+   Ogro 2 UNHURT @19,12
+   ficha Corvo: PV 38/38 temp 0 slots []
+## A08 02b: 20 natural de magia de ataque
+J2 RollAttack {"attackerId": "<Salvia>", "attackKey": "spell:produce-flame", "targetId": "<Ogro 1>", "d20Face": 20}
+   => 400 failed_precondition: it is not this combatant's turn [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN"}]
+J3 RollAttack {"attackerId": "<Corvo>", "attackKey": "spell:eldritch-blast", "targetId": "<Ogro 2>", "d20Face": 20}
+   => 400 failed_precondition: it is not this combatant's turn [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN"}]
+[mestre] rodada 2 vez Vela
+   Ogro 1 HURT PV 54/59 CA 11 @9,5 acao-usada mov=40
+   Ogro 2 UNHURT PV 59/59 CA 11 @19,12 mov=40
+[Salvia] rodada 2 vez Vela
+   Ogro 1 HURT @9,5
+   Ogro 2 UNHURT @19,12
+   ficha Salvia: PV 38/38 temp 0 slots []
+[Corvo] rodada 2 vez Vela
+   Ogro 1 HURT @9,5
+   Ogro 2 UNHURT @19,12
+   ficha Corvo: PV 38/38 temp 0 slots []
+   log: {"q": "Vela->Ogro 2", "kind": "ATTACK", "keyNamePt": "Besta leve", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL"}, "coverSource": "COVER_SOURCE_MAP"}
+## A08 02b: 20 natural de magia de ataque
+J2 RollAttack {"attackerId": "<Salvia>", "attackKey": "spell:produce-flame", "targetId": "<Ogro 1>", "d20Face": 20}
+   => {"roll": {"attackerId": "<Salvia>", "targetId": "<Ogro 1>", "attackKey": "spell:produce-flame", "d20": {"diceCount": 1, "diceSides": 20, "faces": [20], "modifier": 6, "total": 26, "physical": true}, "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}, "pendingDamage": {"id": "cb170b21-5350-43dd-b35f-be49b983a743", "attackerId": "<Salvia>", "targetId": "<Ogro 1>", "attackKey": "spell:produce-flame", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "critical": true, "diceCount": 4, "diceSides": 8, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}}
+J2 RollDamage {"pendingDamageId": "cb170b21-5350-43dd-b35f-be49b983a743", "rollInApp": true}
+   => {"pendingDamage": {"id": "cb170b21-5350-43dd-b35f-be49b983a743", "attackerId": "<Salvia>", "targetId": "<Ogro 1>", "attackKey": "spell:produce-flame", "status": "PENDING_DAMAGE_STATUS_APPLIED", "critical": true, "diceCount": 4, "diceSides": 8, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "roll": {"diceCount": 4, "diceSides": 8, "faces": [2, 3, 8, 8], "total": 21}, "amount": 21, "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}}
+J2 EndTurn => vez de Corvo
+J3 RollAttack {"attackerId": "<Corvo>", "attackKey": "spell:eldritch-blast", "targetId": "<Ogro 2>", "d20Face": 20}
+   => {"roll": {"attackerId": "<Corvo>", "targetId": "<Ogro 2>", "attackKey": "spell:eldritch-blast", "d20": {"diceCount": 1, "diceSides": 20, "faces": [20], "modifier": 6, "total": 26, "physical": true}, "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}, "pendingDamage": {"id": "72375727-5615-4315-8462-fa86049e74b0", "attackerId": "<Corvo>", "targetId": "<Ogro 2>", "attackKey": "spell:eldritch-blast", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "critical": true, "diceCount": 2, "diceSides": 10, "damageTypeKey": "damage-type:force", "damageTypePt": "energia", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}}
+J3 RollDamage {"pendingDamageId": "72375727-5615-4315-8462-fa86049e74b0", "typedSum": 20}
+   => {"pendingDamage": {"id": "72375727-5615-4315-8462-fa86049e74b0", "attackerId": "<Corvo>", "targetId": "<Ogro 2>", "attackKey": "spell:eldritch-blast", "status": "PENDING_DAMAGE_STATUS_APPLIED", "critical": true, "diceCount": 2, "diceSides": 10, "damageTypeKey": "damage-type:force", "damageTypePt": "energia", "roll": {"diceCount": 2, "diceSides": 10, "total": 20, "physical": true}, "amount": 20, "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}}
+[mestre] rodada 2 vez Corvo
+   Ogro 1 HURT PV 33/59 CA 11 @9,5 acao-usada mov=40
+   Ogro 2 HURT PV 35/59 CA 11 @19,12 mov=40
+   log: {"q": "Salvia->Ogro 1", "kind": "ATTACK", "keyNamePt": "Criar Chamas", "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [20], "modifier": 6, "total": 26, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 4, "diceSides": 8, "faces": [2, 3, 8, 8], "total": 21}, "amount": 21, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}, "hitPointsAfter": 33, "targetArmorCl
+   log: {"q": "Corvo->Ogro 2", "kind": "ATTACK", "keyNamePt": "Rajada Mística", "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [20], "modifier": 6, "total": 26, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 2, "diceSides": 10, "total": 20, "physical": true}, "amount": 20, "damageTypeKey": "damage-type:force", "damageTypePt": "energia", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}, "hitPointsAfter": 35, "targetArmorC
+[Salvia] rodada 2 vez Corvo
+   Ogro 1 HURT @9,5
+   Ogro 2 HURT @19,12
+   ficha Salvia: PV 38/38 temp 0 slots []
+   log: {"q": "Salvia->Ogro 1", "kind": "ATTACK", "keyNamePt": "Criar Chamas", "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [20], "modifier": 6, "total": 26, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 21, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}}
+   log: {"q": "Corvo->Ogro 2", "kind": "ATTACK", "keyNamePt": "Rajada Mística", "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 20, "damageTypeKey": "damage-type:force", "damageTypePt": "energia", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}}

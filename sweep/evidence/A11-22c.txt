@@ -1,0 +1,5 @@
+## A11 22c: ogro com 80 PV
+M AdjustCombatantHitPoints {"combatantId": "580c9e66-be3d-4834-8204-8edc0a4ae40d", "heal": 21}
+   => {}
+M AdjustCombatantHitPoints {"combatantId": "580c9e66-be3d-4834-8204-8edc0a4ae40d", "hitPoints": 80}
+   => 400 invalid_argument: hit_points must be 0 to 59 

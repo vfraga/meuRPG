@@ -1,0 +1,2 @@
+## A11 10: goblin: esconder como ação bônus; diabrete: resistência à magia
+M EndTurn => vez de Goblin

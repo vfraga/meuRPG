@@ -1,0 +1,14 @@
+## A08 21: o mestre desfaz depois de passar o turno
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Diabrete
+M EndTurn => vez de Ogro
+M EndTurn => vez de Homem-rato
+M EndTurn => vez de Pino
+-- Pino -> Ogro equipment:dagger: 18 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 1, "diceSides": 4, "bonus": 3, "damageTypePt": "perfurante", "roll": {"diceCount": 1, "diceSides": 4, "faces": [2], "modifier": 3, "total": 5}, "amount": 5, "parts": [{"key": "weapon", "labelPt": "Adaga", "diceCount": 1, "diceSides": 4, "flat": 3, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "available": true}]}
+J1 EndTurn => vez de Salvia
+-- nada a desfazer
+-- vez de Salvia PV 54
+-- nada a desfazer
+-- vez de Salvia PV 54

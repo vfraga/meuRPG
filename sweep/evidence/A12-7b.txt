@@ -1,0 +1,30 @@
+## A12 7b: sopro na caída
+[Vela] rodada 19 vez Cão
+   Vela DOWN @7,7 suc=1 fal=1 mov=30
+   ficha Vela: PV 0/32 temp 0 slots []
+   log: {"q": "Goblin->Vela", "kind": "ATTACK", "keyNamePt": "Arco curto", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 5, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "targetDown": true, "deathFailuresAdded": 1}}
+   log: {"q": "Carniçal->", "kind": "MOVED", "distanceFt": 54, "distanceDft": 541}
+   log: {"q": "Carniçal->Vela", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 15, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "targetDown": true, "deathFailuresAdded": 2, "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}}
+   log: {"q": "Carniçal->", "kind": "MOVED", "distanceFt": 54, "distanceDft": 541}
+   log: {"q": "Salvia->", "kind": "SPELL_CAST", "keyNamePt": "Palavra Curativa", "spell": {"slot": {"level": 1}, "targets": [{"targetId": "<Vela>", "targetLabel": "Vela", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 5, "healing": true}, "cover": "COVER_DEGREE_NONE"}]}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [20], "total": 20, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_REVIVED"}}
+   log: {"q": "Vela->", "kind": "MOVED", "distanceFt": 18, "distanceDft": 180, "spentDft": 180}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [1], "total": 1, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_CRITICAL_FAILURE", "failures": 2}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [1], "total": 1, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_CRITICAL_FAILURE", "failures": 3}}
+   log: {"q": "?->Vela", "kind": "DEATH_CONFIRMED"}
+   log: {"q": "?->Vela", "kind": "CHARACTER_REVIVED"}
+   log: {"q": "Vela->", "kind": "MOVED", "distanceFt": 5, "distanceDft": 50, "spentDft": 50}
+   log: {"q": "Gigante->Vela", "kind": "ATTACK", "keyNamePt": "Clava grande", "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 42, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "targetDown": true, "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}}
+   log: {"q": "Gigante->", "kind": "MOVED", "distanceFt": 20, "distanceDft": 200}
+   log: {"q": "Gigante->Salvia", "kind": "ATTACK", "keyNamePt": "Clava grande", "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 42, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "targetDown": true, "deathFailuresAdded": 2, "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}}
+   log: {"q": "Salvia->", "kind": "DEATH_SAVE", "deathSave": {"outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 1, "failures": 2}, "byMaster": true}
+   log: {"q": "Gigante->", "kind": "MOVED", "distanceFt": 20, "distanceDft": 200}
+   log: {"q": "Gigante->Vela", "kind": "ATTACK", "keyNamePt": "Clava grande", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 22, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "targetDown": true}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [10], "total": 10, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 1}, "byMaster": true}
+   log: {"q": "Salvia->", "kind": "DEATH_SAVE", "deathSave": {"outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 2, "failures": 2}, "byMaster": true}
+   log: {"q": "Gigante->Vela", "kind": "ATTACK", "keyNamePt": "Clava grande", "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 5, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "targetDown": true, "deathFailuresAdded": 2, "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [10], "total": 10, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 2, "failures": 2}, "byMaster": true}
+   log: {"q": "Salvia->", "kind": "DEATH_SAVE", "deathSave": {"outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 3, "stable": true}, "byMaster": true}
+   log: {"q": "Gigante->Vela", "kind": "ATTACK", "keyNamePt": "Clava grande", "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 10, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "targetDown": true, "deathFailuresAdded": 2, "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [10], "total": 10, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 1}, "byMaster": true}
+   log: {"q": "Cão->", "kind": "SPELL_CAST", "spell": {"targets": [{"targetId": "<Gigante>", "targetLabel": "Gigante", "save": {"outcome": "SAVE_OUTCOME_SAVED"}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 10, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "half": true}, "cover": "COVER_DEGREE_HALF", "coverSource": "COVER_SOURCE_MAP"}, {"targetId": "<Vela>", "targetLabel": "Vela", "save": {"outcome": "SAVE_OUTCOME_SAVED", "roll": {"d

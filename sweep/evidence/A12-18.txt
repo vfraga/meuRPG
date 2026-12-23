@@ -1,0 +1,17 @@
+## A12 18: todos no chão: Vela estável, Tomé caído, Corvo caído
+M EndTurn => vez de Tomé
+M EndTurn => vez de Vela
+M EndTurn => vez de Corvo
+M EndTurn => vez de Goblin
+M EndTurn => vez de Tomé
+M EndTurn => vez de Vela
+M EndTurn => vez de Corvo
+M EndTurn => vez de Goblin
+M EndTurn => vez de Tomé
+M EndTurn => vez de Vela
+M EndTurn => vez de Corvo
+M EndTurn => vez de Goblin
+M EndTurn => vez de Tomé
+M EndTurn => vez de Vela
+M EndTurn => vez de Corvo
+M EndTurn => vez de Goblin

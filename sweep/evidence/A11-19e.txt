@@ -1,0 +1,4 @@
+## A11 19e: o mestre põe a maga na druida-cavalo
+M EndTurn => vez de Vela
+M MountCombatant {"riderId": "<Vela>", "mountId": "<Salvia>"}
+   => 400 failed_precondition: that combatant is not a willing mount [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_A_MOUNT", "combatantIds": ["<Salvia>"]}]

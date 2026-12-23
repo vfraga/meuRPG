@@ -1,0 +1,13 @@
+## A11 10d: goblin: ataca e depois quer se esconder ou desengajar
+M EndTurn => vez de Vela
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Fagulha
+M EndTurn => vez de Goblin 2
+M EndTurn => vez de Ogro
+M EndTurn => vez de Goblin 1
+-- Goblin 1 -> Corvo basic:0: 7 MISS ROLL_MODE_NORMAL []
+M TakeAction {"combatantId": "<Goblin 1>", "actionKey": "standard:disengage"}
+   => {}
+M Hide {"combatantId": "<Goblin 1>", "roll": {"rollInApp": true}}
+   => {"attempt": {"id": "aee665f9-985f-4ff5-a34c-b8b824a094f4", "hiderId": "<Goblin 1>", "status": "HIDE_ATTEMPT_STATUS_PENDING", "roll": {"skillKey": "skill:stealth", "faces": [6], "modifier": 6, "total": 12, "mode": "ROLL_MODE_KIND_NORMAL", "bonusKnown": true}, "observers": [{"combatantId": "<Vela>", "passivePerception": 11, "known": true}, {"combatantId": "<Salvia>", "passivePerception": 13, "known": true, "noticed": true}, {"combatantId": "<Corvo>", "passivePerception": 11, "known": true}, {"combatantId": "<Fagulha>", "passivePerception": 11, "known": true}], "round": 4}}

@@ -1,0 +1,16 @@
+## A12 2: 13, depois 7; duas vezes no mesmo turno
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Carniçal
+M EndTurn => vez de Vela
+J1 RollDeathSave {"combatantId": "<Vela>", "d20Face": 13}
+   => {"deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [13], "total": 13, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 1}}
+J1 RollDeathSave {"combatantId": "<Vela>", "d20Face": 12}
+   => 400 failed_precondition: there is no death save to roll now [{"reason": "ENCOUNTER_BLOCKED_REASON_DEATH_SAVE_NOT_DUE"}]
+J1 EndTurn => vez de Goblin
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Carniçal
+M EndTurn => vez de Vela
+J1 RollDeathSave {"combatantId": "<Vela>", "d20Face": 7}
+   => {"deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [7], "total": 7, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_FAILURE", "successes": 1, "failures": 1}}

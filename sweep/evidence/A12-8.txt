@@ -1,0 +1,6 @@
+## A12 8: dano maciço: 5 PV, máximo 32, leva 40; depois a druida a 0 leva 40 de um golpe
+M EndTurn => vez de Goblin
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Carniçal
+M EndTurn => vez de Gigante

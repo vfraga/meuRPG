@@ -1,0 +1,10 @@
+## A08 12c: repetição da fuga; perde o agarrador
+M EndTurn => vez de Corvo
+M EndTurn => vez de Gigante
+M EndTurn => vez de Ogro
+M EndTurn => vez de Lobo
+M EndTurn => vez de Salvia
+M EndTurn => vez de Vela
+M EndTurn => vez de Goblin
+M StartContest {"initiatorId": "<Goblin>", "purpose": "CONTEST_PURPOSE_ESCAPE", "skill": "CONTEST_SKILL_ACROBATICS", "roll": {"d20Faces": {"faces": [4]}}}
+   => {"contest": {"id": "d5786e0e-559e-4907-a41b-43ed7a12bd3c", "kind": "CONTEST_KIND_CONTEST", "purpose": "CONTEST_PURPOSE_ESCAPE", "status": "CONTEST_STATUS_AWAITING_DEFENDER", "initiatorId": "<Goblin>", "defenderId": "<Salvia>", "initiatorRoll": {"skill": "CONTEST_SKILL_ACROBATICS", "skillKey": "skill:acrobatics", "faces": [4], "modifier": 2, "total": 6, "physical": true, "mode": "ROLL_MODE_KIND_NORMAL", "bonusKnown": true}, "waitingFor": "CONTEST_WAIT_FOR_PLAYER", "waitingCombatantId": "<Salvia>", "youAnswer": true, "answerOptions": [{"skill": "CONTEST_SKILL_ATHLETICS", "modifier": 1, "known": true, "mode": "ROLL_MODE_KIND_NORMAL"}], "round": 2, "createdAt": "2026-12-23T02:32:25.890858Z", "initiatorBonusKnown": true}}

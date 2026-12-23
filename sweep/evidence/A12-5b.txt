@@ -1,0 +1,16 @@
+## A12 5b: depois do 20: anda; 1 natural; um 1 com uma falha
+J1 EndTurn => vez de Goblin
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Carniçal
+M EndTurn => vez de Vela
+J1 RollDeathSave {"combatantId": "<Vela>", "d20Face": 1}
+   => {"deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [1], "total": 1, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_CRITICAL_FAILURE", "failures": 2}}
+J1 EndTurn => vez de Goblin
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Carniçal
+M EndTurn => vez de Vela
+J1 RollDeathSave {"combatantId": "<Vela>", "d20Face": 1}
+   => {"deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [1], "total": 1, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_CRITICAL_FAILURE", "failures": 3}}
+J1 EndTurn => vez de Goblin

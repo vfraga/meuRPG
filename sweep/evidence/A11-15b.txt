@@ -1,0 +1,38 @@
+## A11 15b: a loba com 4 PV segura Fogo das Fadas
+J2 CastSpell {"casterId": "<Salvia>", "spellKey": "spell:faerie-fire", "slot": {"level": 1}, "targets": [{"combatantId": "<Ogro>"}]}
+   => {"cast": {"castId": "f6727017-2092-4e93-a0f7-05e1a15dc0d0", "spellKey": "spell:faerie-fire", "slot": {"level": 1}, "targets": [{"combatantId": "<Ogro>", "save": {"outcome": "SAVE_OUTCOME_FAILED", "dc": 14}, "cover": "COVER_DEGREE_NONE", "attackMode": "ROLL_MODE_NORMAL", "lastingEffect": "LASTING_EFFECT_OUTCOME_APPLIED"}], "concentrating": true}}
+M EndTurn => vez de Vela
+M EndTurn => vez de Corvo
+M EndTurn => vez de Ogro
+M EndTurn => vez de Goblin
+M EndTurn => vez de Fagulha
+M EndTurn => vez de Salvia
+J2 AssumeWildShape {"characterId": "<Salvia>", "beastKey": "monster:wolf"}
+   => {"vitals": {"characterId": "<Salvia>", "name": "Salvia", "playerUserId": "c77c9b03-227e-4474-b9de-d952b5c2ff0a", "hitPointsCurrent": 38, "hitPointsMax": 38, "spellSlots": [{"level": 1, "total": 4, "used": 1}, {"level": 2, "total": 3}, {"level": 3, "total": 2}], "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5, "revision": 29, "updatedAt": "2026-12-23T03:02:07.633443Z", "resources": [{"key": "wild_shape", "namePt": "Forma Selvagem", "total": 2, "used": 1, "recharge": "RECHARGE_SHORT_REST"}, {"key": "natural_recovery", "namePt": "Recuperação Natural", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "wildShape": {"beastKey": "monster:wolf", "beastNamePt": "Lobo", "hitPointsCurrent": 11, "hitPointsMax": 11, "secondsLeft": 7200, "timeLeftPt": "2 h restantes", "armorClass": 13, "secondsTotal": 7200}, "naturalRecoveryAllowance": 3, "attunementOpen": true}}
+M EndTurn => vez de Vela
+M EndTurn => vez de Corvo
+M EndTurn => vez de Ogro
+[mestre] rodada 2 vez Ogro
+   Salvia  PV 38/38 forma Lobo 4/11 CA 13 @5,8 conc=Fogo das Fadas acao-usada mov=40 efeitos=None
+   Ogro UNHURT PV 59/59 CA 11 @6,8 mov=40 rotulos={'effectId': 'a662ec1d-0c1f-4778-91bc-f691259fbb00', 'textPt': 'Delineado'} efeitos=None
+[mestre] rodada 2 vez Ogro
+   Salvia  PV 31/38 CA 15 @5,8 conc=Fogo das Fadas acao-usada mov=30
+   Ogro UNHURT PV 59/59 CA 11 @6,8 acao-usada mov=40 rotulos={'effectId': 'a662ec1d-0c1f-4778-91bc-f691259fbb00', 'textPt': 'Delineado'} efeitos=None
+   reactionWindows: [{"id": "468f9c34-2ace-46e9-b945-107f653b430f", "kind": "REACTION_KIND_CONCENTRATION_SAVE", "status": "REACTION_WINDOW_STATUS_OPEN", "groupId": "7cd14f4a-aa53-4c65-885f-e9786dd530b6", "reactorId": "<Salvia>", "reactorLabel": "Salvia", "reactorIsPlayer": true, "forYou": true, "answerNow": true, "trigger": {"actorId": "<Ogro>", "actorLabel": "Ogro", "targetId": "<Salvia>", "targetLabel": "Salvia", "actionKey": "basic:0", "actionNamePt": "Clava grande", "spellKey": "spell:faerie-fire", "concentrationSpellKey": "spell:faerie-fire", "damageTaken": 11}, "concentrationSave": {"spellKey": "spell:faerie-fire", "spel
+   reactionWait: {"titlePt": "Esperando o teste de Constituição de Salvia"}
+   log: {"q": "?->", "kind": "MONSTERS_ADDED", "monsters": [{"combatantId": "<Ogro>", "label": "Ogro", "hitPoints": 59}, {"combatantId": "<Goblin>", "label": "Goblin", "hitPoints": 7}]}
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Salvia->", "kind": "SPELL_CAST", "keyNamePt": "Fogo das Fadas", "spell": {"slot": {"level": 1}, "targets": [{"targetId": "<Ogro>", "targetLabel": "Ogro", "save": {"outcome": "SAVE_OUTCOME_FAILED", "roll": {"diceCount": 1, "diceSides": 20, "faces": [12], "modifier": -1, "total": 11}, "bonusKnown": true, "dc": 14, "mode": "ROLL_MODE_NORMAL"}, "cover": "COVER_DEGREE_NONE"}], "concentrating": true}}
+   log: {"q": "Salvia->", "kind": "WILD_SHAPE", "wildShape": {"beastKey": "monster:wolf", "beastNamePt": "Lobo", "started": true}}
+   log: {"q": "Ogro->Salvia", "kind": "ATTACK", "keyNamePt": "Clava grande", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [15], "modifier": 6, "total": 21, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 11, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "concentrationDc": 10}, "hitPointsAfter": 31, "targetArmorClass": 13}
+   log: {"q": "Salvia->", "kind": "WILD_SHAPE", "wildShape": {"beastKey": "monster:wolf", "beastNamePt": "Lobo", "endReason": "WILD_SHAPE_END_REASON_DAMAGE", "carriedDamage": 7}, "byMaster": true}
+[Salvia] rodada 2 vez Ogro
+   Salvia  @5,8 conc=Fogo das Fadas acao-usada mov=30
+   Ogro UNHURT @6,8 rotulos={'effectId': 'a662ec1d-0c1f-4778-91bc-f691259fbb00', 'textPt': 'Delineado'}
+   ficha Salvia: PV 31/38 temp 0 slots [(1, 1)]
+   reactionWindows: [{"id": "468f9c34-2ace-46e9-b945-107f653b430f", "kind": "REACTION_KIND_CONCENTRATION_SAVE", "status": "REACTION_WINDOW_STATUS_OPEN", "groupId": "7cd14f4a-aa53-4c65-885f-e9786dd530b6", "reactorId": "<Salvia>", "reactorLabel": "Salvia", "reactorIsPlayer": true, "forYou": true, "concentrationSave": {"spellKey": "spell:faerie-fire", "spellNamePt": "Fogo das Fadas", "damageTaken": 11, "sourceLabel": "Clava grande de Ogro", "saveBonus": 2, "bonusKnown": true, "mode": "normal"}}]
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Salvia->", "kind": "SPELL_CAST", "keyNamePt": "Fogo das Fadas", "spell": {"slot": {"level": 1}, "targets": [{"targetId": "<Ogro>", "targetLabel": "Ogro", "save": {"outcome": "SAVE_OUTCOME_FAILED", "dc": 14}, "cover": "COVER_DEGREE_NONE"}], "concentrating": true}}
+   log: {"q": "Salvia->", "kind": "WILD_SHAPE", "wildShape": {"beastKey": "monster:wolf", "beastNamePt": "Lobo", "started": true}}
+   log: {"q": "Ogro->Salvia", "kind": "ATTACK", "keyNamePt": "Clava grande", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 11, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão"}}
+   log: {"q": "Salvia->", "kind": "WILD_SHAPE", "wildShape": {"beastKey": "monster:wolf", "beastNamePt": "Lobo", "endReason": "WILD_SHAPE_END_REASON_DAMAGE", "carriedDamage": 7}, "byMaster": true}

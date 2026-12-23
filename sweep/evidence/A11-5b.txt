@@ -1,0 +1,7 @@
+## A11 5b: coruja passa pelo goblin e segue (Flyby), segunda vez
+M EndTurn => vez de Vela
+M EndTurn => vez de Goblin
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Fagulha
+M EndTurn => vez de Nanquim

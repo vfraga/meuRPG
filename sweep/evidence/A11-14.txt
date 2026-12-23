@@ -1,0 +1,35 @@
+## A11 14: forma selvagem: lobo; urso recusado; estado de cada um
+M EndTurn => vez de Vela
+M EndTurn => vez de Salvia
+J2 AssumeWildShape {"characterId": "<Salvia>", "beastKey": "monster:brown-bear"}
+   => 400 failed_precondition: the beast is not one this character's Wild Shape allows [{"reason": "ENCOUNTER_BLOCKED_REASON_WILD_SHAPE_BEAST_NOT_ALLOWED"}]
+J2 AssumeWildShape {"characterId": "<Salvia>", "beastKey": "monster:wolf"}
+   => {"vitals": {"characterId": "<Salvia>", "name": "Salvia", "playerUserId": "c77c9b03-227e-4474-b9de-d952b5c2ff0a", "hitPointsCurrent": 38, "hitPointsMax": 38, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 3}, {"level": 3, "total": 2}], "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5, "revision": 19, "updatedAt": "2026-12-23T03:01:00.632228Z", "resources": [{"key": "wild_shape", "namePt": "Forma Selvagem", "total": 2, "used": 1, "recharge": "RECHARGE_SHORT_REST"}, {"key": "natural_recovery", "namePt": "Recuperação Natural", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "wildShape": {"beastKey": "monster:wolf", "beastNamePt": "Lobo", "hitPointsCurrent": 11, "hitPointsMax": 11, "secondsLeft": 7200, "timeLeftPt": "2 h restantes", "armorClass": 13, "secondsTotal": 7200}, "naturalRecoveryAllowance": 3}}
+[mestre] rodada 6 vez Salvia
+   Salvia  PV 38/38 forma Lobo 11/11 CA 13 @5,8 acao-usada mov=40 efeitos=None
+   log: {"q": "?->", "kind": "MONSTERS_ADDED", "monsters": [{"combatantId": "<Goblin 1>", "label": "Goblin 1", "hitPoints": 7}, {"combatantId": "<Goblin 2>", "label": "Goblin 2", "hitPoints": 7}, {"combatantId": "<Ogro>", "label": "Ogro", "hitPoints": 59}]}
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Goblin 1->", "kind": "MOVED", "distanceFt": 20, "distanceDft": 200, "spentDft": 200}
+   log: {"q": "Goblin 1->", "kind": "MOVED", "distanceFt": 26, "distanceDft": 269}
+   log: {"q": "Goblin 1->Corvo", "kind": "ATTACK", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [3], "modifier": 4, "total": 7, "physical": true}, "targetArmorClass": 13}
+   log: {"q": "Goblin 1->", "kind": "ACTION", "keyNamePt": "Desengajar"}
+   log: {"q": "Goblin 1->", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_HIDE_TRIED"}}
+   log: {"q": "Salvia->", "kind": "WILD_SHAPE", "wildShape": {"beastKey": "monster:wolf", "beastNamePt": "Lobo", "started": true}}
+[Salvia] rodada 6 vez Salvia
+   Salvia  forma Lobo 11/11 @5,8 acao-usada mov=40 efeitos=None
+   ficha Salvia: PV 38/38 temp 0 slots [] forma Lobo 11
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Goblin 1->", "kind": "MOVED", "distanceFt": 20, "distanceDft": 200, "spentDft": 200}
+   log: {"q": "Goblin 1->", "kind": "MOVED", "distanceFt": 26, "distanceDft": 269}
+   log: {"q": "Goblin 1->Corvo", "kind": "ATTACK", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_MISS"}
+   log: {"q": "Goblin 1->", "kind": "ACTION", "keyNamePt": "Desengajar"}
+   log: {"q": "Salvia->", "kind": "WILD_SHAPE", "wildShape": {"beastKey": "monster:wolf", "beastNamePt": "Lobo", "started": true}}
+[Vela] rodada 6 vez Salvia
+   Salvia  forma Lobo None/None @5,8
+   ficha Vela: PV 32/32 temp 0 slots [(1, 1)]
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Goblin 1->", "kind": "MOVED", "distanceFt": 20, "distanceDft": 200, "spentDft": 200}
+   log: {"q": "Goblin 1->", "kind": "MOVED", "distanceFt": 26, "distanceDft": 269}
+   log: {"q": "Goblin 1->Corvo", "kind": "ATTACK", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_MISS"}
+   log: {"q": "Goblin 1->", "kind": "ACTION", "keyNamePt": "Desengajar"}
+   log: {"q": "Salvia->", "kind": "WILD_SHAPE", "wildShape": {"beastKey": "monster:wolf", "beastNamePt": "Lobo", "started": true}}

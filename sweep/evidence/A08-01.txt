@@ -1,0 +1,21 @@
+## A08 01: ataque simples com bordão
+J1 RollAttack {"attackerId": "<Vela>", "attackKey": "equipment:quarterstaff", "targetId": "<Goblin 1>", "d20Face": 12}
+   => {"roll": {"attackerId": "<Vela>", "targetId": "<Goblin 1>", "attackKey": "equipment:quarterstaff", "d20": {"diceCount": 1, "diceSides": 20, "faces": [12], "modifier": 3, "total": 15, "physical": true}, "outcome": "ATTACK_OUTCOME_HIT", "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}, "pendingDamage": {"id": "e75dd279-1e7e-4d8a-b1ed-026ed276aaa6", "attackerId": "<Vela>", "targetId": "<Goblin 1>", "attackKey": "equipment:quarterstaff", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 1, "diceSides": 6, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão"}}
+J1 RollDamage {"pendingDamageId": "e75dd279-1e7e-4d8a-b1ed-026ed276aaa6", "typedSum": 4}
+   => {"pendingDamage": {"id": "e75dd279-1e7e-4d8a-b1ed-026ed276aaa6", "attackerId": "<Vela>", "targetId": "<Goblin 1>", "attackKey": "equipment:quarterstaff", "status": "PENDING_DAMAGE_STATUS_APPLIED", "diceCount": 1, "diceSides": 6, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "roll": {"diceCount": 1, "diceSides": 6, "total": 4, "physical": true}, "amount": 4}}
+[mestre] rodada 1 vez Vela
+   Vela  PV 32/32 CA 12 @5,5 acao-usada mov=30
+   Goblin 1 BADLY_HURT PV 3/7 CA 15 @6,5 mov=30
+[Vela] rodada 1 vez Vela
+   Vela  @5,5 acao-usada mov=30
+   Goblin 1 BADLY_HURT @6,5
+   ficha Vela: PV 32/32 temp 0 slots []
+[Salvia] rodada 1 vez Vela
+   Vela  @5,5
+   Goblin 1 BADLY_HURT @6,5
+   ficha Salvia: PV 38/38 temp 0 slots []
+[Corvo] rodada 1 vez Vela
+   Vela  @5,5
+   Goblin 1 BADLY_HURT @6,5
+   ficha Corvo: PV 38/38 temp 0 slots []
+J1 EndTurn => vez de Salvia

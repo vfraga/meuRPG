@@ -1,0 +1,96 @@
+## A08 08: vantagem e desvantagem se anulam; caído; levantar
+M RollAttack {"attackerId": "<Zumbi>", "attackKey": "basic:0", "targetId": "<Vela>", "d20Face": 12}
+   => 400 invalid_argument: the roll takes 2 d20: type 2 face(s) in d20_faces 
+M RollAttack {"d20Faces": [12, 12], "attackerId": "<Zumbi>", "attackKey": "basic:0", "targetId": "<Vela>"}
+   => {"roll": {"attackerId": "<Zumbi>", "targetId": "<Vela>", "attackKey": "basic:0", "d20": {"diceCount": 2, "diceSides": 20, "faces": [12, 12], "modifier": 3, "total": 15, "physical": true}, "outcome": "ATTACK_OUTCOME_HIT", "targetArmorClass": 12, "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_DISADVANTAGE", "suggestedMode": "ROLL_MODE_DISADVANTAGE", "sources": [{"kind": "ADVANTAGE_SOURCE_KIND_PRONE_TARGET", "effect": "ROLL_MODE_DISADVANTAGE", "textPt": "Alvo Derrubado a mais de 1,5 m: desvantagem"}]}, "pendingDamage": {"id": "acaab6b3-fbd7-4513-a606-5822541b91a7", "attackerId": "<Zumbi>", "targetId": "<Vela>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_AWAITING_REACTION", "diceCount": 1, "diceSides": 6, "bonus": 1, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão"}}
+M RollDamage {"pendingDamageId": "acaab6b3-fbd7-4513-a606-5822541b91a7", "rollInApp": true}
+   => 400 failed_precondition: a reaction waits for its answer [{"reason": "ENCOUNTER_BLOCKED_REASON_REACTION_PENDING"}]
+M RollAttack {"attackerId": "<Zumbi>", "attackKey": "basic:0", "targetId": "<Vela>", "d20Face": 12}
+   => 400 failed_precondition: a reaction waits for its answer [{"reason": "ENCOUNTER_BLOCKED_REASON_REACTION_PENDING"}]
+[mestre] rodada 1 vez Zumbi
+   Vela  PV 28/32 CA 12 @5,5 cond=Derrubado mov=30
+   reactionPrompts: [{"pendingDamageId": "acaab6b3-fbd7-4513-a606-5822541b91a7", "targetId": "<Vela>", "attackerId": "<Zumbi>", "spellKey": "spell:shield", "slots": [{"level": 1, "free": 4, "total": 4}, {"level": 2, "free": 3, "total": 3}, {"level": 3, "free": 2, "total": 2}], "attackerLabel": "Zumbi", "attackNamePt": "Pancada", "spellNamePt": "Escudo Arcano"}]
+   reactionWindows: [{"id": "3ae99de8-fbac-41d2-b983-f2904dcf83e7", "kind": "REACTION_KIND_SHIELD", "status": "REACTION_WINDOW_STATUS_OPEN", "groupId": "e9184be0-b71b-4d0d-b274-e2dcccca0b3b", "reactorId": "<Vela>", "reactorLabel": "Vela", "reactorIsPlayer": true, "forYou": true, "answerNow": true, "trigger": {"actorId": "<Zumbi>", "actorLabel": "Zumbi", "targetId": "<Vela>", "targetLabel": "Vela", "actionKey": "basic:0", "actionNamePt": "Pancada", "distanceFt": 10, "attackTotal": 15, "targetArmorClass": 12, "armorClassWithShield": 17}, "shield": {"pendingDamageId": "acaab6b3-fbd7-4513-a606-5822541b91a7", "attackerLabel": "Z
+   reactionWait: {"titlePt": "Esperando a reação de Vela"}
+   log: {"q": "?->", "kind": "MONSTERS_ADDED", "monsters": [{"combatantId": "<Cão>", "label": "Cão", "hitPoints": 45}, {"combatantId": "<Zumbi>", "label": "Zumbi", "hitPoints": 22}]}
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "?->Vela", "kind": "CONDITIONS_CHANGED", "conditions": ["condition:prone"]}
+   log: {"q": "Zumbi->Vela", "kind": "ATTACK", "keyNamePt": "Pancada", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 2, "diceSides": 20, "faces": [12, 12], "modifier": 3, "total": 15, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL"}, "targetArmorClass": 12}
+   log: {"q": "Zumbi->", "kind": "MOVED", "distanceFt": 7, "distanceDft": 71, "spentDft": 71}
+[Vela] rodada 1 vez Zumbi
+   Vela  @5,5 cond=Derrubado mov=30
+   ficha Vela: PV 28/32 temp 0 slots []
+   reactionPrompts: [{"pendingDamageId": "acaab6b3-fbd7-4513-a606-5822541b91a7", "targetId": "<Vela>", "spellKey": "spell:shield", "slots": [{"level": 1, "free": 4, "total": 4}, {"level": 2, "free": 3, "total": 3}, {"level": 3, "free": 2, "total": 2}], "attackerLabel": "Zumbi", "attackNamePt": "Pancada", "spellNamePt": "Escudo Arcano"}]
+   reactionWindows: [{"id": "3ae99de8-fbac-41d2-b983-f2904dcf83e7", "kind": "REACTION_KIND_SHIELD", "status": "REACTION_WINDOW_STATUS_OPEN", "groupId": "e9184be0-b71b-4d0d-b274-e2dcccca0b3b", "reactorId": "<Vela>", "reactorLabel": "Vela", "reactorIsPlayer": true, "forYou": true, "shield": {"pendingDamageId": "acaab6b3-fbd7-4513-a606-5822541b91a7", "attackerLabel": "Zumbi", "attackNamePt": "Pancada", "slots": [{"level": 1, "free": 4, "total": 4}, {"level": 2, "free": 3, "total": 3}, {"level": 3, "free": 2, "total": 2}], "spellNamePt": "Escudo Arcano"}}]
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "?->Vela", "kind": "CONDITIONS_CHANGED", "conditions": ["condition:prone"]}
+   log: {"q": "Zumbi->Vela", "kind": "ATTACK", "keyNamePt": "Pancada", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL"}}
+   log: {"q": "Zumbi->", "kind": "MOVED", "distanceFt": 7, "distanceDft": 71, "spentDft": 71}
+[Salvia] rodada 1 vez Zumbi
+   Vela  @5,5 cond=Derrubado
+   ficha Salvia: PV 38/38 temp 0 slots []
+   reactionWait: {"titlePt": "Esperando a reação de Vela", "detailPt": "O turno continua quando responder."}
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "?->Vela", "kind": "CONDITIONS_CHANGED", "conditions": ["condition:prone"]}
+   log: {"q": "Zumbi->Vela", "kind": "ATTACK", "keyNamePt": "Pancada", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL"}}
+   log: {"q": "Zumbi->", "kind": "MOVED", "distanceFt": 7, "distanceDft": 71, "spentDft": 71}
+M EndTurn => vez de Vela
+-- Vela caída ataca com a besta um alvo caído a distância; e corpo a corpo o brutamontes caído
+J1 RollAttack {"attackerId": "<Vela>", "attackKey": "equipment:quarterstaff", "targetId": "<Brutamontes>", "d20Face": 12}
+   => {"roll": {"attackerId": "<Vela>", "targetId": "<Brutamontes>", "attackKey": "equipment:quarterstaff", "d20": {"diceCount": 1, "diceSides": 20, "faces": [12], "modifier": 3, "total": 15, "physical": true}, "outcome": "ATTACK_OUTCOME_HIT", "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL", "sources": [{"kind": "ADVANTAGE_SOURCE_KIND_PRONE_ATTACKER", "effect": "ROLL_MODE_DISADVANTAGE", "textPt": "Você está Derrubado: desvantagem"}, {"kind": "ADVANTAGE_SOURCE_KIND_PRONE_TARGET", "effect": "ROLL_MODE_ADVANTAGE", "textPt": "Alvo Derrubado a 1,5 m: vantagem"}]}, "pendingDamage": {"id": "41f15b6f-76a3-45ed-9c2c-29e853d464ea", "attackerId": "<Vela>", "targetId": "<Brutamontes>", "attackKey": "equipment:quarterstaff", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 1, "diceSides": 6, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão"}}
+J1 RollDamage {"pendingDamageId": "41f15b6f-76a3-45ed-9c2c-29e853d464ea", "rollInApp": true}
+   => {"pendingDamage": {"id": "41f15b6f-76a3-45ed-9c2c-29e853d464ea", "attackerId": "<Vela>", "targetId": "<Brutamontes>", "attackKey": "equipment:quarterstaff", "status": "PENDING_DAMAGE_STATUS_APPLIED", "diceCount": 1, "diceSides": 6, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "roll": {"diceCount": 1, "diceSides": 6, "faces": [4], "total": 4}, "amount": 4}}
+J1 StandUp {"combatantId": "<Vela>"}
+   => {"movementLeftDft": 150}
+[mestre] rodada 1 vez Vela
+   Vela  PV 28/32 CA 12 @5,5 acao-usada mov=15
+   Brutamontes HURT PV 26/30 CA 13 @6,5 cond=Derrubado mov=30
+   log: {"q": "?->Brutamontes", "kind": "CONDITIONS_CHANGED", "conditions": ["condition:prone"]}
+   log: {"q": "Vela->Brutamontes", "kind": "ATTACK", "keyNamePt": "Bordão", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [12], "modifier": 3, "total": 15, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 1, "diceSides": 6, "faces": [4], "total": 4}, "amount": 4, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão"}, "hitPointsAfter": 26, "targetArmorClass": 13}
+   log: {"q": "Vela->", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_STOOD_UP"}}
+[Vela] rodada 1 vez Vela
+   Vela  @5,5 acao-usada mov=15
+   Brutamontes HURT @6,5 cond=Derrubado
+   ficha Vela: PV 28/32 temp 0 slots []
+   log: {"q": "?->Brutamontes", "kind": "CONDITIONS_CHANGED", "conditions": ["condition:prone"]}
+   log: {"q": "Vela->Brutamontes", "kind": "ATTACK", "keyNamePt": "Bordão", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [12], "modifier": 3, "total": 15, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 4, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão"}}
+   log: {"q": "Vela->", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_STOOD_UP"}}
+[Salvia] rodada 1 vez Vela
+   Vela  @5,5
+   Brutamontes HURT @6,5 cond=Derrubado
+   ficha Salvia: PV 38/38 temp 0 slots []
+   log: {"q": "?->Brutamontes", "kind": "CONDITIONS_CHANGED", "conditions": ["condition:prone"]}
+   log: {"q": "Vela->Brutamontes", "kind": "ATTACK", "keyNamePt": "Bordão", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 4, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão"}}
+   log: {"q": "Vela->", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_STOOD_UP"}}
+M UndoLastAction {"expectedEventId": "36fe168f-c71c-4664-85bd-5d5030825d99"}
+   => {}
+[mestre] rodada 1 vez Vela
+   Vela  PV 28/32 CA 12 @5,5 cond=Derrubado acao-usada mov=30
+[Vela] rodada 1 vez Vela
+   Vela  @5,5 cond=Derrubado acao-usada mov=30
+   ficha Vela: PV 28/32 temp 0 slots []
+[Salvia] rodada 1 vez Vela
+   Vela  @5,5 cond=Derrubado
+   ficha Salvia: PV 38/38 temp 0 slots []
+J1 StandUp {"combatantId": "<Vela>"}
+   => {"movementLeftDft": 150}
+[mestre] rodada 1 vez Vela
+   Vela  PV 28/32 CA 12 @2,5 acao-usada
+   reactionWindows: [{"id": "0bc211cb-446b-4d1a-9341-7981cae43150", "kind": "REACTION_KIND_OPPORTUNITY", "status": "REACTION_WINDOW_STATUS_OPEN", "groupId": "a91535f8-9668-4633-a601-b2fb489a3aab", "reactorId": "<Zumbi>", "reactorLabel": "Zumbi", "forYou": true, "answerNow": true, "trigger": {"actorId": "<Vela>", "actorLabel": "Vela", "targetId": "<Zumbi>", "targetLabel": "Zumbi"}}, {"id": "caf2a3fa-9259-40b9-bdf0-632e2724ba76", "kind": "REACTION_KIND_OPPORTUNITY", "status": "REACTION_WINDOW_STATUS_OPEN", "groupId": "a91535f8-9668-4633-a601-b2fb489a3aab", "reactorId": "<Brutamontes>", "reactorLabel": "B
+   opportunityOffers: [{"id": "0bc211cb-446b-4d1a-9341-7981cae43150", "moverId": "<Vela>", "moverLabel": "Vela", "reactorId": "<Zumbi>", "reactorLabel": "Zumbi", "forYou": true, "leftCol": 4, "leftRow": 5, "attacks": [{"key": "basic:0", "namePt": "Pancada"}]}, {"id": "caf2a3fa-9259-40b9-bdf0-632e2724ba76", "moverId": "<Vela>", "moverLabel": "Vela", "reactorId": "<Brutamontes>", "reactorLabel": "Brutamontes", "forYou": true, "leftCol": 5, "leftRow": 5, "attacks": [{"key": "basic:0", "namePt": "Espada flamejante"}]}]
+   reactionWait: {"titlePt": "Esperando a sua reação"}
+   log: {"q": "Vela->", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_STOOD_UP"}}
+   log: {"q": "Vela->", "kind": "MOVED", "distanceFt": 15, "distanceDft": 150, "spentDft": 150}
+[Vela] rodada 1 vez Vela
+   Vela  @2,5 acao-usada
+   ficha Vela: PV 28/32 temp 0 slots []
+   opportunityOffers: [{"id": "0bc211cb-446b-4d1a-9341-7981cae43150", "moverId": "<Vela>", "moverLabel": "Vela", "reactorId": "<Zumbi>", "reactorLabel": "Zumbi"}, {"id": "caf2a3fa-9259-40b9-bdf0-632e2724ba76", "moverId": "<Vela>", "moverLabel": "Vela", "reactorId": "<Brutamontes>", "reactorLabel": "Brutamontes"}]
+   reactionWait: {"titlePt": "Esperando o mestre", "detailPt": "O turno continua quando ele responder."}
+   log: {"q": "Vela->", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_STOOD_UP"}}
+   log: {"q": "Vela->", "kind": "MOVED", "distanceFt": 15, "distanceDft": 150, "spentDft": 150}
+[Salvia] rodada 1 vez Vela
+   Vela  @2,5
+   ficha Salvia: PV 38/38 temp 0 slots []
+   log: {"q": "Vela->", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_STOOD_UP"}}
+   log: {"q": "Vela->", "kind": "MOVED", "distanceFt": 15, "distanceDft": 150, "spentDft": 150}
+M EndTurn => vez de Salvia

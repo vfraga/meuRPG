@@ -1,0 +1,105 @@
+## A08 24: alcance do monstro: pancada de 1,5 m contra alvo a 3 m e a 12 m
+M EndTurn => vez de Corvo
+M EndTurn => vez de Brutamontes
+M EndTurn => vez de Cão
+M EndTurn => vez de Zumbi
+M RollAttack {"attackerId": "<Zumbi>", "attackKey": "basic:0", "targetId": "<Vela>", "d20Face": 3}
+   => {"roll": {"attackerId": "<Zumbi>", "targetId": "<Vela>", "attackKey": "basic:0", "d20": {"diceCount": 1, "diceSides": 20, "faces": [3], "modifier": 3, "total": 6, "physical": true}, "outcome": "ATTACK_OUTCOME_MISS", "targetArmorClass": 12, "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}}
+M RollAttack {"attackerId": "<Zumbi>", "attackKey": "basic:0", "targetId": "<Vela>", "d20Face": 3}
+   => {"roll": {"attackerId": "<Zumbi>", "targetId": "<Vela>", "attackKey": "basic:0", "d20": {"diceCount": 1, "diceSides": 20, "faces": [3], "modifier": 3, "total": 6, "physical": true}, "outcome": "ATTACK_OUTCOME_MISS", "targetArmorClass": 12, "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}}
+## A08 24: glaive a 3 m e a 4,5 m; pequeno com arma pesada; dois virotes; adaga arremessada
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Diabrete
+M EndTurn => vez de Ogro
+M EndTurn => vez de Homem-rato
+M EndTurn => vez de Pino
+-- Pino -> Ogro equipment:glaive: 15 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 1, "diceSides": 10, "bonus": 3, "damageTypePt": "cortante", "roll": {"diceCount": 1, "diceSides": 10, "faces": [4], "modifier": 3, "total": 7}, "amount": 7, "parts": [{"key": "weapon", "labelPt": "Glaive", "diceCount": 1, "diceSides": 10, "flat": 3, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "available": true}]}
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Diabrete
+M EndTurn => vez de Ogro
+M EndTurn => vez de Homem-rato
+M EndTurn => vez de Pino
+-- Pino -> Ogro: 400 failed_precondition: the target is beyond the attack's range [{"reason": "ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH", "missingFt": 5}]
+-- virotes: []
+-- Pino -> Ogro equipment:crossbow-light: 18 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 1, "diceSides": 8, "bonus": 3, "damageTypePt": "perfurante", "roll": {"diceCount": 1, "diceSides": 8, "faces": [3], "modifier": 3, "total": 6}, "amount": 6, "parts": [{"key": "weapon", "labelPt": "Besta leve", "diceCount": 1, "diceSides": 8, "flat": 3, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "available": true}]}
+-- virotes: []
+-- Pino -> Ogro: 400 failed_precondition: the action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_ACTION_USED"}]
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Diabrete
+M EndTurn => vez de Ogro
+M EndTurn => vez de Homem-rato
+M EndTurn => vez de Pino
+-- Pino -> Ogro equipment:crossbow-light: 11 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 1, "diceSides": 8, "bonus": 3, "damageTypePt": "perfurante", "roll": {"diceCount": 1, "diceSides": 8, "faces": [7], "modifier": 3, "total": 10}, "amount": 10, "parts": [{"key": "weapon", "labelPt": "Besta leve", "diceCount": 1, "diceSides": 8, "flat": 3, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "available": true}]}
+-- virotes: []
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Diabrete
+M EndTurn => vez de Ogro
+M EndTurn => vez de Homem-rato
+M EndTurn => vez de Pino
+-- Pino -> Ogro equipment:crossbow-light: 11 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 1, "diceSides": 8, "bonus": 3, "damageTypePt": "perfurante", "roll": {"diceCount": 1, "diceSides": 8, "faces": [5], "modifier": 3, "total": 8}, "amount": 8, "parts": [{"key": "weapon", "labelPt": "Besta leve", "diceCount": 1, "diceSides": 8, "flat": 3, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "available": true}]}
+-- virotes: []
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Diabrete
+M EndTurn => vez de Ogro
+M EndTurn => vez de Homem-rato
+M EndTurn => vez de Pino
+-- Pino -> Ogro equipment:crossbow-light: 11 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 1, "diceSides": 8, "bonus": 3, "damageTypePt": "perfurante", "roll": {"diceCount": 1, "diceSides": 8, "faces": [1], "modifier": 3, "total": 4}, "amount": 4, "parts": [{"key": "weapon", "labelPt": "Besta leve", "diceCount": 1, "diceSides": 8, "flat": 3, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "available": true}]}
+-- virotes: []
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Diabrete
+M EndTurn => vez de Ogro
+M EndTurn => vez de Homem-rato
+M EndTurn => vez de Pino
+-- Pino -> Ogro equipment:dagger: 18 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 1, "diceSides": 4, "bonus": 3, "damageTypePt": "perfurante", "roll": {"diceCount": 1, "diceSides": 4, "faces": [3], "modifier": 3, "total": 6}, "amount": 6, "parts": [{"key": "weapon", "labelPt": "Adaga", "diceCount": 1, "diceSides": 4, "flat": 3, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "available": true}]}
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Diabrete
+M EndTurn => vez de Ogro
+M EndTurn => vez de Homem-rato
+M EndTurn => vez de Pino
+-- Pino -> Ogro equipment:dagger: 18 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 1, "diceSides": 4, "bonus": 3, "damageTypePt": "perfurante", "roll": {"diceCount": 1, "diceSides": 4, "faces": [1], "modifier": 3, "total": 4}, "amount": 4, "parts": [{"key": "weapon", "labelPt": "Adaga", "diceCount": 1, "diceSides": 4, "flat": 3, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "available": true}]}
+[mestre] rodada 8 vez Pino
+   Pino  PV 38/38 CA 14 @5,5 acao-usada mov=25
+   Ogro BADLY_HURT PV 4/59 CA 11 @9,5 mov=40
+   log: {"q": "Pino->Ogro", "kind": "ATTACK", "keyNamePt": "Glaive", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [12], "modifier": 3, "total": 15, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 7, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "parts": [{"partKey": "weapon", "labelPt": "Glaive", "diceCount": 1, "diceSides": 10, "faces": [4], "flat": 3, "sum": 4, "counted": true, "damageTypeKey": "damage-type:slashing"}]}
+   log: {"q": "Pino->Ogro", "kind": "ATTACK", "keyNamePt": "Besta leve", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [12], "modifier": 6, "total": 18, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 6, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "parts": [{"partKey": "weapon", "labelPt": "Besta leve", "diceCount": 1, "diceSides": 8, "faces": [3], "flat": 3, "sum": 3, "counted": true, "damageTypeKey": "damage-type:pie
+   log: {"q": "Pino->Ogro", "kind": "ATTACK", "keyNamePt": "Besta leve", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [5], "modifier": 6, "total": 11, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 10, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "parts": [{"partKey": "weapon", "labelPt": "Besta leve", "diceCount": 1, "diceSides": 8, "faces": [7], "flat": 3, "sum": 7, "counted": true, "damageTypeKey": "damage-type:pie
+   log: {"q": "Pino->Ogro", "kind": "ATTACK", "keyNamePt": "Besta leve", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [5], "modifier": 6, "total": 11, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 8, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "parts": [{"partKey": "weapon", "labelPt": "Besta leve", "diceCount": 1, "diceSides": 8, "faces": [5], "flat": 3, "sum": 5, "counted": true, "damageTypeKey": "damage-type:pier
+   log: {"q": "Pino->Ogro", "kind": "ATTACK", "keyNamePt": "Besta leve", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [5], "modifier": 6, "total": 11, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 4, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "parts": [{"partKey": "weapon", "labelPt": "Besta leve", "diceCount": 1, "diceSides": 8, "faces": [1], "flat": 3, "sum": 1, "counted": true, "damageTypeKey": "damage-type:pier
+   log: {"q": "Pino->Ogro", "kind": "ATTACK", "keyNamePt": "Adaga", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [12], "modifier": 6, "total": 18, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 6, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "parts": [{"partKey": "weapon", "labelPt": "Adaga", "diceCount": 1, "diceSides": 4, "faces": [3], "flat": 3, "sum": 3, "counted": true, "damageTypeKey": "damage-type:piercing"}]},
+   log: {"q": "Pino->Ogro", "kind": "ATTACK", "keyNamePt": "Adaga", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [12], "modifier": 6, "total": 18, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 4, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "parts": [{"partKey": "weapon", "labelPt": "Adaga", "diceCount": 1, "diceSides": 4, "faces": [1], "flat": 3, "sum": 1, "counted": true, "damageTypeKey": "damage-type:piercing"}]},
+[Pino] rodada 8 vez Pino
+   Pino  @5,5 acao-usada mov=25
+   Ogro BADLY_HURT @9,5
+   ficha Pino: PV 38/38 temp 0 slots []
+   log: {"q": "Pino->Ogro", "kind": "ATTACK", "keyNamePt": "Glaive", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [12], "modifier": 3, "total": 15, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 7, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "parts": [{"partKey": "weapon", "labelPt": "Glaive", "diceCount": 1, "diceSides": 10, "faces": [4], "flat": 3, "sum": 4, "counted": true, "damageTypeKey": "damage-type:slashing"}]}
+   log: {"q": "Pino->Ogro", "kind": "ATTACK", "keyNamePt": "Besta leve", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [12], "modifier": 6, "total": 18, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 6, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "parts": [{"partKey": "weapon", "labelPt": "Besta leve", "diceCount": 1, "diceSides": 8, "faces": [3], "flat": 3, "sum": 3, "counted": true, "damageTypeKey": "damage-type:pie
+   log: {"q": "Pino->Ogro", "kind": "ATTACK", "keyNamePt": "Besta leve", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [5], "modifier": 6, "total": 11, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 10, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "parts": [{"partKey": "weapon", "labelPt": "Besta leve", "diceCount": 1, "diceSides": 8, "faces": [7], "flat": 3, "sum": 7, "counted": true, "damageTypeKey": "damage-type:pie
+   log: {"q": "Pino->Ogro", "kind": "ATTACK", "keyNamePt": "Besta leve", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [5], "modifier": 6, "total": 11, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 8, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "parts": [{"partKey": "weapon", "labelPt": "Besta leve", "diceCount": 1, "diceSides": 8, "faces": [5], "flat": 3, "sum": 5, "counted": true, "damageTypeKey": "damage-type:pier
+   log: {"q": "Pino->Ogro", "kind": "ATTACK", "keyNamePt": "Besta leve", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [5], "modifier": 6, "total": 11, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 4, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "parts": [{"partKey": "weapon", "labelPt": "Besta leve", "diceCount": 1, "diceSides": 8, "faces": [1], "flat": 3, "sum": 1, "counted": true, "damageTypeKey": "damage-type:pier
+   log: {"q": "Pino->Ogro", "kind": "ATTACK", "keyNamePt": "Adaga", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [12], "modifier": 6, "total": 18, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 6, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "parts": [{"partKey": "weapon", "labelPt": "Adaga", "diceCount": 1, "diceSides": 4, "faces": [3], "flat": 3, "sum": 3, "counted": true, "damageTypeKey": "damage-type:piercing"}]}}
+   log: {"q": "Pino->Ogro", "kind": "ATTACK", "keyNamePt": "Adaga", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [12], "modifier": 6, "total": 18, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 4, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "parts": [{"partKey": "weapon", "labelPt": "Adaga", "diceCount": 1, "diceSides": 4, "faces": [1], "flat": 3, "sum": 1, "counted": true, "damageTypeKey": "damage-type:piercing"}]}}
+[Salvia] rodada 8 vez Pino
+   Pino  @5,5
+   Ogro BADLY_HURT @9,5
+   ficha Salvia: PV 38/38 temp 0 slots []
+   log: {"q": "Pino->Ogro", "kind": "ATTACK", "keyNamePt": "Glaive", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 7, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}}
+   log: {"q": "Pino->Ogro", "kind": "ATTACK", "keyNamePt": "Besta leve", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 6, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+   log: {"q": "Pino->Ogro", "kind": "ATTACK", "keyNamePt": "Besta leve", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 10, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+   log: {"q": "Pino->Ogro", "kind": "ATTACK", "keyNamePt": "Besta leve", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 8, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+   log: {"q": "Pino->Ogro", "kind": "ATTACK", "keyNamePt": "Besta leve", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 4, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+   log: {"q": "Pino->Ogro", "kind": "ATTACK", "keyNamePt": "Adaga", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 6, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+   log: {"q": "Pino->Ogro", "kind": "ATTACK", "keyNamePt": "Adaga", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 4, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}

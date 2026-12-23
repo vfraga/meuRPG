@@ -1,0 +1,33 @@
+## A08 09: tiro em alvo caído: desvantagem; colado: vantagem
+J2 RollAttack {"attackerId": "<Salvia>", "attackKey": "equipment:sling", "targetId": "<Brutamontes>", "d20Face": 12}
+   => 400 invalid_argument: the roll takes 2 d20: type 2 face(s) in d20_faces 
+J2 RollAttack {"d20Faces": [12, 12], "attackerId": "<Salvia>", "attackKey": "equipment:sling", "targetId": "<Brutamontes>"}
+   => {"roll": {"attackerId": "<Salvia>", "targetId": "<Brutamontes>", "attackKey": "equipment:sling", "d20": {"diceCount": 2, "diceSides": 20, "faces": [12, 12], "modifier": 5, "total": 17, "physical": true}, "outcome": "ATTACK_OUTCOME_HIT", "cover": "COVER_DEGREE_HALF", "coverSource": "COVER_SOURCE_MAP", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_DISADVANTAGE", "suggestedMode": "ROLL_MODE_DISADVANTAGE", "sources": [{"kind": "ADVANTAGE_SOURCE_KIND_PRONE_TARGET", "effect": "ROLL_MODE_DISADVANTAGE", "textPt": "Alvo Derrubado a mais de 1,5 m: desvantagem"}, {"kind": "ADVANTAGE_SOURCE_KIND_HOSTILE_NEARBY", "effect": "ROLL_MODE_DISADVANTAGE", "textPt": "Um inimigo a 1,5 m de quem ataca à distância: desvantagem"}]}, "pendingDamage": {"id": "ea12b4d3-fb98-4035-9c7f-0664886270ad", "attackerId": "<Salvia>", "targetId": "<Brutamontes>", "attackKey": "equipment:sling", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 1, "diceSides": 4, "bonus": 2, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão"}}
+J2 RollDamage {"pendingDamageId": "ea12b4d3-fb98-4035-9c7f-0664886270ad", "rollInApp": true}
+   => {"pendingDamage": {"id": "ea12b4d3-fb98-4035-9c7f-0664886270ad", "attackerId": "<Salvia>", "targetId": "<Brutamontes>", "attackKey": "equipment:sling", "status": "PENDING_DAMAGE_STATUS_APPLIED", "diceCount": 1, "diceSides": 4, "bonus": 2, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "roll": {"diceCount": 1, "diceSides": 4, "faces": [2], "modifier": 2, "total": 4}, "amount": 4}}
+[mestre] rodada 1 vez Salvia
+   Zumbi UNHURT PV 22/22 CA 8 @5,6 acao-usada mov=12
+   Vela  PV 28/32 CA 12 @2,5 acao-usada
+   Salvia  PV 38/38 CA 15 @5,7 acao-usada mov=30
+   Corvo  PV 38/38 CA 13 @5,9 mov=30
+   Brutamontes HURT PV 22/30 CA 13 @6,5 cond=Derrubado mov=30
+   Cão UNHURT PV 45/45 CA 15 @10,9 mov=50
+   log: {"q": "Salvia->Brutamontes", "kind": "ATTACK", "keyNamePt": "Funda", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 2, "diceSides": 20, "faces": [12, 12], "modifier": 5, "total": 17, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 1, "diceSides": 4, "faces": [2], "modifier": 2, "total": 4}, "amount": 4, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão"}, "hitPointsAfter": 22, "coverSource": "COVER_SOURCE_MAP", "targetArmorClass": 15,
+[Vela] rodada 1 vez Salvia
+   Zumbi UNHURT @5,6
+   Vela  @2,5 acao-usada
+   Salvia  @5,7
+   Corvo  @5,9
+   Brutamontes HURT @6,5 cond=Derrubado
+   Cão UNHURT @10,9
+   ficha Vela: PV 28/32 temp 0 slots []
+   log: {"q": "Salvia->Brutamontes", "kind": "ATTACK", "keyNamePt": "Funda", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 4, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão"}, "coverSource": "COVER_SOURCE_MAP"}
+[Salvia] rodada 1 vez Salvia
+   Zumbi UNHURT @5,6
+   Vela  @2,5
+   Salvia  @5,7 acao-usada mov=30
+   Corvo  @5,9
+   Brutamontes HURT @6,5 cond=Derrubado
+   Cão UNHURT @10,9
+   ficha Salvia: PV 38/38 temp 0 slots []
+   log: {"q": "Salvia->Brutamontes", "kind": "ATTACK", "keyNamePt": "Funda", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 2, "diceSides": 20, "faces": [12, 12], "modifier": 5, "total": 17, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 4, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão"}, "coverSource": "COVER_SOURCE_MAP"}

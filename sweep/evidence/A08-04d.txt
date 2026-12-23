@@ -1,0 +1,41 @@
+## A08 04d: besta a 80 e a 95 pés; adaga arremessada a 6, 12 e 21 m
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Diabrete
+M EndTurn => vez de Ogro
+M EndTurn => vez de Homem-rato
+M EndTurn => vez de Pino
+-- Pino -> Ogro equipment:crossbow-light: 18 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 1, "diceSides": 8, "bonus": 3, "damageTypePt": "perfurante", "roll": {"diceCount": 1, "diceSides": 8, "faces": [2], "modifier": 3, "total": 5}, "amount": 5, "parts": [{"key": "weapon", "labelPt": "Besta leve", "diceCount": 1, "diceSides": 8, "flat": 3, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "available": true}]}
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Diabrete
+M EndTurn => vez de Ogro
+M EndTurn => vez de Homem-rato
+M EndTurn => vez de Pino
+J1 RollAttack {"attackerId": "<Pino>", "attackKey": "equipment:crossbow-light", "targetId": "<Ogro>", "d20Faces": [15, 4]}
+   => {"roll": {"attackerId": "<Pino>", "targetId": "<Ogro>", "attackKey": "equipment:crossbow-light", "d20": {"diceCount": 2, "diceSides": 20, "faces": [15, 4], "modifier": 6, "total": 10, "physical": true, "countedIndex": 1}, "outcome": "ATTACK_OUTCOME_MISS", "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_DISADVANTAGE", "suggestedMode": "ROLL_MODE_DISADVANTAGE", "sources": [{"kind": "ADVANTAGE_SOURCE_KIND_LONG_RANGE", "effect": "ROLL_MODE_DISADVANTAGE", "textPt": "Além do alcance normal: desvantagem"}]}}
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Diabrete
+M EndTurn => vez de Ogro
+M EndTurn => vez de Homem-rato
+M EndTurn => vez de Pino
+J1 RollAttack {"attackerId": "<Pino>", "attackKey": "equipment:dagger", "targetId": "<Ogro>", "rollInApp": true}
+   => {"roll": {"attackerId": "<Pino>", "targetId": "<Ogro>", "attackKey": "equipment:dagger", "d20": {"diceCount": 1, "diceSides": 20, "faces": [20], "modifier": 6, "total": 26}, "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}, "pendingDamage": {"id": "2dfd4e25-68ef-4506-9ddf-65583ce32d02", "attackerId": "<Pino>", "targetId": "<Ogro>", "attackKey": "equipment:dagger", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "critical": true, "diceCount": 2, "diceSides": 4, "bonus": 3, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "parts": [{"key": "weapon", "labelPt": "Adaga", "diceCount": 2, "diceSides": 4, "flat": 3, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "available": true, "doubled": true}, {"key": "feature:class-latoeiro-41bfb9--badalada@mesa", "labelPt": "Badalada", "diceCount": 2, "diceSides": 4, "damageTypeKey": "damage-type:psychic", "damageTypePt": "psíquico", "sourceKey": "feature:class-latoeiro-41bfb9--badalada@mesa", "choosable": true, "reasonPt": "Só vale com arma corpo a corpo", "doubled": true}]}}
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Diabrete
+M EndTurn => vez de Ogro
+M EndTurn => vez de Homem-rato
+M EndTurn => vez de Pino
+J1 RollAttack {"attackerId": "<Pino>", "attackKey": "equipment:dagger", "targetId": "<Ogro>", "rollInApp": true}
+   => {"roll": {"attackerId": "<Pino>", "targetId": "<Ogro>", "attackKey": "equipment:dagger", "d20": {"diceCount": 2, "diceSides": 20, "faces": [19, 18], "modifier": 6, "total": 24, "countedIndex": 1}, "outcome": "ATTACK_OUTCOME_HIT", "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_DISADVANTAGE", "suggestedMode": "ROLL_MODE_DISADVANTAGE", "sources": [{"kind": "ADVANTAGE_SOURCE_KIND_LONG_RANGE", "effect": "ROLL_MODE_DISADVANTAGE", "textPt": "Além do alcance normal: desvantagem"}]}, "pendingDamage": {"id": "4f386f77-d0fa-47b3-b289-69170723bb3e", "attackerId": "<Pino>", "targetId": "<Ogro>", "attackKey": "equipment:dagger", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 1, "diceSides": 4, "bonus": 3, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "parts": [{"key": "weapon", "labelPt": "Adaga", "diceCount": 1, "diceSides": 4, "flat": 3, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "available": true}, {"key": "feature:class-latoeiro-41bfb9--badalada@mesa", "labelPt": "Badalada", "diceCount": 1, "diceSides": 4, "damageTypeKey": "damage-type:psychic", "damageTypePt": "psíquico", "sourceKey": "feature:class-latoeiro-41bfb9--badalada@mesa", "choosable": true, "reasonPt": "Só vale com arma corpo a corpo"}]}}
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Diabrete
+M EndTurn => vez de Ogro
+M EndTurn => vez de Homem-rato
+M EndTurn => vez de Pino
+J1 RollAttack {"attackerId": "<Pino>", "attackKey": "equipment:dagger", "targetId": "<Ogro>", "rollInApp": true}
+   => 400 failed_precondition: the target is beyond the attack's range [{"reason": "ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH", "missingFt": 10}]

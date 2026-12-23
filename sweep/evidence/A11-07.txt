@@ -1,0 +1,36 @@
+## A11 07: estirge
+M EndTurn => vez de Vela
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Cão
+M EndTurn => vez de Estirge
+-- Estirge -> Vela basic:0: 20 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 1, "diceSides": 4, "bonus": 3, "damageTypePt": "perfurante", "roll": {"diceCount": 1, "diceSides": 4, "faces": [4], "modifier": 3, "total": 7}, "amount": 7}
+[mestre] rodada 8 vez Estirge
+   Vela  PV 25/32 CA 12 @5,5 mov=30
+   Estirge UNHURT PV 2/2 CA 14 @4,4 acao-usada mov=10
+   deaths: [{"combatantId": "<Zumbi 1>", "name": "Zumbi 1", "deathRound": 6, "fitsRevivify": true, "revivifyBlocked": false}, {"combatantId": "<Zumbi 2>", "name": "Zumbi 2", "deathRound": 7, "fitsRevivify": true, "revivifyBlocked": false}]
+   log: {"q": "Estirge->", "kind": "MOVED", "distanceFt": 50, "distanceDft": 500}
+   log: {"q": "Estirge->Vela", "kind": "ATTACK", "keyNamePt": "Sucar sangue", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [15], "modifier": 5, "total": 20, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 7, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}, "hitPointsAfter": 25, "targetArmorClass": 12}
+[Vela] rodada 8 vez Estirge
+   Vela  @5,5 mov=30
+   Estirge UNHURT @4,4
+   ficha Vela: PV 25/32 temp 0 slots []
+   log: {"q": "Salvia->Zumbi 1", "kind": "ATTACK", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 7, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "targetDefeated": true}}
+   log: {"q": "Salvia->Zumbi 2", "kind": "ATTACK", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 10, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "targetDefeated": true, "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}}
+   log: {"q": "Sapo->", "kind": "MOVED", "distanceFt": 25, "distanceDft": 250}
+   log: {"q": "Sapo->Salvia", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 17, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+   log: {"q": "Estirge->", "kind": "MOVED", "distanceFt": 50, "distanceDft": 500}
+   log: {"q": "Estirge->Vela", "kind": "ATTACK", "keyNamePt": "Sucar sangue", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 7, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+M EndTurn => vez de Zumbi 3
+M EndTurn => vez de Sapo
+M EndTurn => vez de Vela
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Cão
+M EndTurn => vez de Estirge
+-- Vela: {"hitPointsCurrent": 25, "hitPointsMax": 32}
+[mestre] rodada 9 vez Estirge
+   Vela  PV 25/32 CA 12 @5,5 mov=30
+   Estirge UNHURT PV 2/2 CA 14 @4,4 mov=10
+   deaths: [{"combatantId": "<Zumbi 1>", "name": "Zumbi 1", "deathRound": 6, "fitsRevivify": true, "revivifyBlocked": false}, {"combatantId": "<Zumbi 2>", "name": "Zumbi 2", "deathRound": 7, "fitsRevivify": true, "revivifyBlocked": false}]

@@ -1,0 +1,61 @@
+## A08 16: lobo morde: derrubar; aranha: veneno com metade
+M EndTurn => vez de Vela
+M EndTurn => vez de Goblin
+M EndTurn => vez de Corvo
+M EndTurn => vez de Gigante
+M EndTurn => vez de Ogro
+M EndTurn => vez de Lobo
+-- {'Corvo': (13, 9, None), 'Lobo': (12, 9, None)}
+M RollAttack {"attackerId": "<Lobo>", "attackKey": "basic:0", "targetId": "<Corvo>", "d20Face": 18}
+   => {"roll": {"attackerId": "<Lobo>", "targetId": "<Corvo>", "attackKey": "basic:0", "d20": {"diceCount": 1, "diceSides": 20, "faces": [18], "modifier": 4, "total": 22, "physical": true}, "outcome": "ATTACK_OUTCOME_HIT", "targetArmorClass": 13, "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}, "pendingDamage": {"id": "5bf0a4b1-fb2d-4ec4-b04f-1b1f68a336a6", "attackerId": "<Lobo>", "targetId": "<Corvo>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 2, "diceSides": 4, "bonus": 2, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+M RollDamage {"pendingDamageId": "5bf0a4b1-fb2d-4ec4-b04f-1b1f68a336a6", "rollInApp": true}
+   => {"pendingDamage": {"id": "5bf0a4b1-fb2d-4ec4-b04f-1b1f68a336a6", "attackerId": "<Lobo>", "targetId": "<Corvo>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_ROLLED", "diceCount": 2, "diceSides": 4, "bonus": 2, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "roll": {"diceCount": 2, "diceSides": 4, "faces": [4, 2], "modifier": 2, "total": 8}, "amount": 8}}
+[mestre] rodada 9 vez Lobo
+   Corvo  PV 30/38 CA 13 @13,9 mov=30
+   reactionWindows: [{"id": "666141dd-13e5-46d0-8942-7919ce2f0d39", "kind": "REACTION_KIND_HELLISH_REBUKE", "status": "REACTION_WINDOW_STATUS_OPEN", "groupId": "2b03a352-c1ac-4d2d-9466-76f2af9e2887", "reactorId": "<Corvo>", "reactorLabel": "Corvo", "reactorIsPlayer": true, "forYou": true, "answerNow": true, "trigger": {"actorId": "<Lobo>", "actorLabel": "Lobo", "targetId": "<Corvo>", "targetLabel": "Corvo", "actionKey": "basic:0", "actionNamePt": "Mordida", "distanceFt": 5, "damage": 8}, "hellishRebuke": {"aggressorLabel": "Lobo", "attackNamePt": "Mordida", "distanceFt": 5, "saveDc": 14, "options": [{"slot": {"level": 3, "pa
+   hitRiders: [{"id": "b4105766-22ab-4509-8094-935c5c053582", "kind": "HIT_RIDER_KIND_CREATURE", "attackerId": "<Lobo>", "targetId": "<Corvo>", "saveDc": 11, "actionKey": "monster:wolf#bite", "actionNamePt": "Mordida", "conditionKey": "condition:prone", "conditionNamePt": "Derrubado"}]
+   reactionWait: {"titlePt": "Esperando a reação de Corvo"}
+   log: {"q": "Lobo->", "kind": "MOVED", "distanceFt": 22, "distanceDft": 224}
+   log: {"q": "Lobo->Corvo", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [18], "modifier": 4, "total": 22, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 8, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}, "hitPointsAfter": 30, "targetArmorClass": 13}
+[Corvo] rodada 9 vez Lobo
+   Corvo  @13,9 mov=30
+   ficha Corvo: PV 30/38 temp 0 slots []
+   reactionWindows: [{"id": "666141dd-13e5-46d0-8942-7919ce2f0d39", "kind": "REACTION_KIND_HELLISH_REBUKE", "status": "REACTION_WINDOW_STATUS_OPEN", "groupId": "2b03a352-c1ac-4d2d-9466-76f2af9e2887", "reactorId": "<Corvo>", "reactorLabel": "Corvo", "reactorIsPlayer": true, "forYou": true, "hellishRebuke": {"aggressorLabel": "Lobo", "attackNamePt": "Mordida", "distanceFt": 5, "saveDc": 14, "options": [{"slot": {"level": 3, "pact": true, "free": 2, "total": 2}, "level": 3, "diceCount": 4}]}}]
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Salvia->Goblin", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_GRAPPLED"}}
+   log: {"q": "Salvia->", "kind": "MOVED", "distanceFt": 15, "distanceDft": 150, "spentDft": 300, "moveDragging": true}
+   log: {"q": "Goblin->Salvia", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_ESCAPE_FAILED"}}
+   log: {"q": "Goblin->Salvia", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_ESCAPED"}}
+   log: {"q": "Salvia->Goblin", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_GRAPPLED"}}
+   log: {"q": "Vela->", "kind": "MOVED", "distanceFt": 15, "distanceDft": 158, "byMaster": true}
+   log: {"q": "Vela->", "kind": "SPELL_CAST", "keyNamePt": "Onda Trovejante", "spell": {"slot": {"level": 1}, "targets": [{"targetId": "<Salvia>", "targetLabel": "Salvia", "save": {"outcome": "SAVE_OUTCOME_SAVED"}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 1, "damageTypeKey": "damage-type:thunder", "damageTypePt": "trovejante", "half": true}, "cover": "COVER_DEGREE_NONE"}, {"targetId": "<Goblin>", "targetLabel": "Goblin", "save": {"outcome": "SAV
+   log: {"q": "Vela->", "kind": "SPELL_CAST", "keyNamePt": "Onda Trovejante", "spell": {"slot": {"level": 1}, "targets": [{"targetId": "<Salvia>", "targetLabel": "Salvia", "save": {"outcome": "SAVE_OUTCOME_FAILED"}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 2, "damageTypeKey": "damage-type:thunder", "damageTypePt": "trovejante"}, "cover": "COVER_DEGREE_NONE", "pushedFt": 7}, {"targetId": "<Goblin>", "targetLabel": "Goblin", "save": {"outcome": "S
+   log: {"q": "Salvia->Ogro", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_SHOVE_PUSHED"}}
+   log: {"q": "Salvia->Ogro", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_SHOVE_FAILED"}}
+   log: {"q": "Salvia->Ogro", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_SHOVE_PRONE"}}
+   log: {"q": "Salvia->Goblin", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_GRAPPLED"}}
+   log: {"q": "Lobo->", "kind": "MOVED", "distanceFt": 22, "distanceDft": 224}
+   log: {"q": "Lobo->Corvo", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 8, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+[Vela] rodada 9 vez Lobo
+   Corvo  @13,9
+   ficha Vela: PV 28/32 temp 0 slots [(1, 2)]
+   reactionWait: {"titlePt": "Esperando a reação de Corvo", "detailPt": "O turno continua quando responder."}
+   log: {"q": "Lobo->", "kind": "MOVED", "distanceFt": 22, "distanceDft": 224}
+   log: {"q": "Lobo->Corvo", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 8, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+M UseHitRider {"riderId": "b4105766-22ab-4509-8094-935c5c053582", "choice": "HIT_RIDER_CHOICE_APPLY"}
+   => {}
+[mestre] rodada 9 vez Lobo
+   Corvo  PV 30/38 CA 13 @13,9 mov=30
+   reactionWindows: [{"id": "666141dd-13e5-46d0-8942-7919ce2f0d39", "kind": "REACTION_KIND_HELLISH_REBUKE", "status": "REACTION_WINDOW_STATUS_OPEN", "groupId": "2b03a352-c1ac-4d2d-9466-76f2af9e2887", "reactorId": "<Corvo>", "reactorLabel": "Corvo", "reactorIsPlayer": true, "forYou": true, "answerNow": true, "trigger": {"actorId": "<Lobo>", "actorLabel": "Lobo", "targetId": "<Corvo>", "targetLabel": "Corvo", "actionKey": "basic:0", "actionNamePt": "Mordida", "distanceFt": 5, "damage": 8}, "hellishRebuke": {"aggressorLabel": "Lobo", "attackNamePt": "Mordida", "distanceFt": 5, "saveDc": 14, "options": [{"slot": {"level": 3, "pa
+   reactionWait: {"titlePt": "Esperando a reação de Corvo"}
+   log: {"q": "Lobo->Corvo", "kind": "HIT_RIDER", "hitRider": {"choice": "HIT_RIDER_CHOICE_APPLY", "result": "HIT_RIDER_LOG_RESULT_SAVED", "d20": 18, "saveTotal": 18, "dc": 11, "numbers": true, "actionKey": "monster:wolf#bite", "actionNamePt": "Mordida"}}
+[Corvo] rodada 9 vez Lobo
+   Corvo  @13,9 mov=30
+   ficha Corvo: PV 30/38 temp 0 slots []
+   reactionWindows: [{"id": "666141dd-13e5-46d0-8942-7919ce2f0d39", "kind": "REACTION_KIND_HELLISH_REBUKE", "status": "REACTION_WINDOW_STATUS_OPEN", "groupId": "2b03a352-c1ac-4d2d-9466-76f2af9e2887", "reactorId": "<Corvo>", "reactorLabel": "Corvo", "reactorIsPlayer": true, "forYou": true, "hellishRebuke": {"aggressorLabel": "Lobo", "attackNamePt": "Mordida", "distanceFt": 5, "saveDc": 14, "options": [{"slot": {"level": 3, "pact": true, "free": 2, "total": 2}, "level": 3, "diceCount": 4}]}}]
+   log: {"q": "Lobo->Corvo", "kind": "HIT_RIDER", "hitRider": {"choice": "HIT_RIDER_CHOICE_APPLY", "result": "HIT_RIDER_LOG_RESULT_SAVED", "d20": 18, "saveTotal": 18, "numbers": true, "actionNamePt": "Mordida"}}
+[Vela] rodada 9 vez Lobo
+   Corvo  @13,9
+   ficha Vela: PV 28/32 temp 0 slots [(1, 2)]
+   reactionWait: {"titlePt": "Esperando a reação de Corvo", "detailPt": "O turno continua quando responder."}
+   log: {"q": "Lobo->Corvo", "kind": "HIT_RIDER", "hitRider": {"choice": "HIT_RIDER_CHOICE_APPLY", "result": "HIT_RIDER_LOG_RESULT_SAVED", "actionNamePt": "Mordida"}}

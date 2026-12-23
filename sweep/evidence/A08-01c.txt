@@ -1,0 +1,10 @@
+## A08 01c: toque duplo em Confirmar 5, no celular
+[mestre] rodada 1 vez Vela
+   Ogro 1 HURT PV 54/59 CA 11 @6,5 mov=40
+[Vela] rodada 1 vez Vela
+   Ogro 1 HURT @6,5
+   ficha Vela: PV 28/32 temp 0 slots []
+[Salvia] rodada 1 vez Vela
+   Ogro 1 HURT @6,5
+   ficha Salvia: PV 38/38 temp 0 slots []
+J1 EndTurn => vez de Salvia

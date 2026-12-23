@@ -1,0 +1,13 @@
+## A08 13: agarrado levado pela Onda Trovejante
+M EndTurn => vez de Corvo
+M EndTurn => vez de Gigante
+M EndTurn => vez de Ogro
+M EndTurn => vez de Lobo
+M EndTurn => vez de Salvia
+-- {'Salvia': (5, 2, None), 'Goblin': (5, 3, None)}
+-- Salvia GRAPPLE Goblin 19 x 2: {'status': 'CONTEST_STATUS_RESOLVED', 'waitingFor': 'CONTEST_WAIT_FOR_NONE'}
+-- {'Salvia': (5, 2, None), 'Goblin': (5, 3, ['Agarrado'])}
+M EndTurn => vez de Vela
+-- {'Vela': (9, 5, None)}
+J1 CastSpell {"casterId": "<Vela>", "spellKey": "spell:thunderwave", "slot": {"level": 1}, "rollInApp": true}
+   => 400 invalid_argument: this spell comes out of the caster: set direction 

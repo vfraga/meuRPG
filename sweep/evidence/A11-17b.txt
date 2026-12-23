@@ -1,0 +1,85 @@
+## A11 17b: turno conjunto; ataque; concentração falha
+M EndTurn => vez de Vela
+M EndTurn => vez de Corvo
+M EndTurn => vez de Ogro
+M EndTurn => vez de Fagulha
+-- Lobo 1 -> Ogro monster:wolf#bite: 16 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 2, "diceSides": 4, "bonus": 2, "damageTypePt": "perfurante", "roll": {"diceCount": 2, "diceSides": 4, "faces": [4, 2], "modifier": 2, "total": 8}, "amount": 8}
+-- Lobo 3 -> Ogro monster:wolf#bite: 16 HIT ROLL_MODE_ADVANTAGE ['Táticas de Matilha: um aliado está a 1,5 m do alvo e não está incapacitado']
+-- dano: {"diceCount": 2, "diceSides": 4, "bonus": 2, "damageTypePt": "perfurante", "roll": {"diceCount": 2, "diceSides": 4, "faces": [2, 4], "modifier": 2, "total": 8}, "amount": 8}
+J3 EndTurn => vez de Lobo 1
+M EndTurn => vez de Lobo 2
+M EndTurn => vez de Lobo 3
+M EndTurn => vez de Lobo 4
+M EndTurn => vez de Lobo 5
+M EndTurn => vez de Lobo 6
+M EndTurn => vez de Lobo 7
+M EndTurn => vez de Lobo 8
+M EndTurn => vez de Salvia
+M EndTurn => vez de Vela
+M EndTurn => vez de Corvo
+M EndTurn => vez de Ogro
+J2 ResolveConcentrationSave {"windowId": "a86ffa30-a9e0-40c6-aae8-dc7afe1459d6", "d20Face": 2}
+   => {"result": {"save": {"diceCount": 1, "diceSides": 20, "faces": [2], "modifier": 2, "total": 4, "physical": true}, "spellKey": "spell:conjure-animals", "spellNamePt": "Conjurar Animais"}}
+[mestre] rodada 2 vez Ogro
+   Salvia  PV 18/38 CA 15 @5,8 mov=30
+   log: {"q": "?->", "kind": "MONSTERS_ADDED", "monsters": [{"combatantId": "<Ogro>", "label": "Ogro", "hitPoints": 59}]}
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Salvia->", "kind": "SPELL_CAST", "keyNamePt": "Conjurar Animais", "spell": {"slot": {"level": 3}, "concentrating": true}}
+   log: {"q": "Lobo 1->", "kind": "MOVED", "distanceFt": 20, "distanceDft": 200, "spentDft": 300}
+   log: {"q": "Lobo 1->Ogro", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [12], "modifier": 4, "total": 16, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 8, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}, "hitPointsAfter": 51, "targetArmorClass": 11}
+   log: {"q": "Lobo 3->", "kind": "MOVED", "distanceFt": 11, "distanceDft": 112, "spentDft": 112}
+   log: {"q": "Lobo 3->Ogro", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 2, "diceSides": 20, "faces": [12, 12], "modifier": 4, "total": 16, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 8, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}, "hitPointsAfter": 43, "targetArmorClass": 11}
+   log: {"q": "Fagulha->", "kind": "TURN_PART_ENDED"}
+   log: {"q": "Lobo 1->", "kind": "TURN_PART_ENDED"}
+   log: {"q": "Lobo 2->", "kind": "TURN_PART_ENDED"}
+   log: {"q": "Lobo 3->", "kind": "TURN_PART_ENDED"}
+   log: {"q": "Lobo 4->", "kind": "TURN_PART_ENDED"}
+   log: {"q": "Lobo 5->", "kind": "TURN_PART_ENDED"}
+   log: {"q": "Lobo 6->", "kind": "TURN_PART_ENDED"}
+   log: {"q": "Lobo 7->", "kind": "TURN_PART_ENDED"}
+   log: {"q": "Ogro->", "kind": "MOVED", "distanceFt": 26, "distanceDft": 269}
+   log: {"q": "Ogro->Salvia", "kind": "ATTACK", "keyNamePt": "Clava grande", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [18], "modifier": 6, "total": 24, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 20, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "concentrationDc": 10}, "hitPointsAfter": 18, "coverSource": "COVER_SOURCE_MAP", "targetArmorClass": 17, "coverBonus": 2}
+   log: {"q": "?->Salvia", "kind": "CONDITIONS_CHANGED", "concentrationEndedKey": "spell:conjure-animals"}
+   log: {"q": "Salvia->", "kind": "REACTION_WINDOW", "reactionTextPt": "Salvia falhou no teste de concentração em Conjurar Animais: 1d20 (2) + 2 = 4 contra CD 10."}
+[Salvia] rodada 2 vez Ogro
+   Salvia  @5,8 mov=30
+   ficha Salvia: PV 18/38 temp 0 slots [(1, 1), (3, 1)]
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Salvia->", "kind": "SPELL_CAST", "keyNamePt": "Conjurar Animais", "spell": {"slot": {"level": 3}, "concentrating": true}}
+   log: {"q": "Lobo 1->", "kind": "MOVED", "distanceFt": 20, "distanceDft": 200, "spentDft": 300}
+   log: {"q": "Lobo 1->Ogro", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [12], "modifier": 4, "total": 16, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 8, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+   log: {"q": "Lobo 3->", "kind": "MOVED", "distanceFt": 11, "distanceDft": 112, "spentDft": 112}
+   log: {"q": "Lobo 3->Ogro", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 2, "diceSides": 20, "faces": [12, 12], "modifier": 4, "total": 16, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 8, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+   log: {"q": "Fagulha->", "kind": "TURN_PART_ENDED"}
+   log: {"q": "Lobo 1->", "kind": "TURN_PART_ENDED"}
+   log: {"q": "Lobo 2->", "kind": "TURN_PART_ENDED"}
+   log: {"q": "Lobo 3->", "kind": "TURN_PART_ENDED"}
+   log: {"q": "Lobo 4->", "kind": "TURN_PART_ENDED"}
+   log: {"q": "Lobo 5->", "kind": "TURN_PART_ENDED"}
+   log: {"q": "Lobo 6->", "kind": "TURN_PART_ENDED"}
+   log: {"q": "Lobo 7->", "kind": "TURN_PART_ENDED"}
+   log: {"q": "Ogro->", "kind": "MOVED", "distanceFt": 26, "distanceDft": 269}
+   log: {"q": "Ogro->Salvia", "kind": "ATTACK", "keyNamePt": "Clava grande", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 20, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão"}, "coverSource": "COVER_SOURCE_MAP"}
+   log: {"q": "?->Salvia", "kind": "CONDITIONS_CHANGED", "concentrationEndedKey": "spell:conjure-animals"}
+   log: {"q": "Salvia->", "kind": "REACTION_WINDOW", "reactionTextPt": "Salvia falhou no teste de concentração em Conjurar Animais: 1d20 (2) + 2 = 4."}
+[Vela] rodada 2 vez Ogro
+   Salvia  @5,8
+   ficha Vela: PV 32/32 temp 0 slots [(1, 1)]
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Salvia->", "kind": "SPELL_CAST", "keyNamePt": "Conjurar Animais", "spell": {"slot": {"level": 3}, "concentrating": true}}
+   log: {"q": "Lobo 1->", "kind": "MOVED", "distanceFt": 20, "distanceDft": 200, "spentDft": 300}
+   log: {"q": "Lobo 1->Ogro", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 8, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+   log: {"q": "Lobo 3->", "kind": "MOVED", "distanceFt": 11, "distanceDft": 112, "spentDft": 112}
+   log: {"q": "Lobo 3->Ogro", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 8, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+   log: {"q": "Fagulha->", "kind": "TURN_PART_ENDED"}
+   log: {"q": "Lobo 1->", "kind": "TURN_PART_ENDED"}
+   log: {"q": "Lobo 2->", "kind": "TURN_PART_ENDED"}
+   log: {"q": "Lobo 3->", "kind": "TURN_PART_ENDED"}
+   log: {"q": "Lobo 4->", "kind": "TURN_PART_ENDED"}
+   log: {"q": "Lobo 5->", "kind": "TURN_PART_ENDED"}
+   log: {"q": "Lobo 6->", "kind": "TURN_PART_ENDED"}
+   log: {"q": "Lobo 7->", "kind": "TURN_PART_ENDED"}
+   log: {"q": "Ogro->", "kind": "MOVED", "distanceFt": 26, "distanceDft": 269}
+   log: {"q": "Ogro->Salvia", "kind": "ATTACK", "keyNamePt": "Clava grande", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 20, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão"}, "coverSource": "COVER_SOURCE_MAP"}
+   log: {"q": "?->Salvia", "kind": "CONDITIONS_CHANGED", "concentrationEndedKey": "spell:conjure-animals"}

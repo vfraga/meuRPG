@@ -1,0 +1,21 @@
+## A12 1: a maga com 6 PV leva 9 do goblin, concentrada
+J1 CastSpell {"casterId": "<Vela>", "spellKey": "spell:fog-cloud", "slot": {"level": 1}, "origin": {"col": 15, "row": 11}}
+   => 400 invalid_argument: spell_key is not one of the caster's spells 
+M EndTurn => vez de Goblin
+-- Goblin -> Vela basic:0: 22 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 1, "diceSides": 6, "bonus": 2, "damageTypePt": "cortante", "roll": {"diceCount": 1, "diceSides": 6, "modifier": 2, "total": 8, "physical": true}, "amount": 8}
+[mestre] rodada 1 vez Goblin
+   Vela DOWN PV 0/32 CA 12 @5,5 mov=30
+   log: {"q": "?->", "kind": "MONSTERS_ADDED", "monsters": [{"combatantId": "<Goblin>", "label": "Goblin", "hitPoints": 7}, {"combatantId": "<Carniçal>", "label": "Carniçal", "hitPoints": 22}]}
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Goblin->Vela", "kind": "ATTACK", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [18], "modifier": 4, "total": 22, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 8, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "targetDown": true}, "hitPointsAfter": 0, "targetArmorClass": 12}
+[Vela] rodada 1 vez Goblin
+   Vela DOWN @5,5 mov=30
+   ficha Vela: PV 0/32 temp 0 slots []
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Goblin->Vela", "kind": "ATTACK", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 8, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "targetDown": true}}
+[Salvia] rodada 1 vez Goblin
+   Vela DOWN @5,5
+   ficha Salvia: PV 38/38 temp 0 slots []
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Goblin->Vela", "kind": "ATTACK", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 8, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "targetDown": true}}

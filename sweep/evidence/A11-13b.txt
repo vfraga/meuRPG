@@ -1,0 +1,5 @@
+## A11 13b: no turno do Corvo, o diabrete ataca com a reação
+J3 RollAttack {"attackerId": "<Fagulha>", "attackKey": "monster:imp#sting-bite-in-beast-form", "targetId": "<Goblin 1>", "d20Face": 15}
+   => 400 failed_precondition: it is not this combatant's turn [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN"}]
+-- Corvo: {"hitPointsCurrent": 38, "hitPointsMax": 38}
+-- Fagulha: {"hitPointsCurrent": 10, "hitPointsMax": 10}

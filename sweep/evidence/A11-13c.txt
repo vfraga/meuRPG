@@ -1,0 +1,8 @@
+## A11 13c: diabrete: ataque de oportunidade
+M EndTurn => vez de Vela
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Fagulha
+M EndTurn => vez de Goblin 2
+M EndTurn => vez de Ogro
+M EndTurn => vez de Goblin 1

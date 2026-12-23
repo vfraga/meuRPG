@@ -1,0 +1,43 @@
+## A11 18b: remendar o cãozinho pela chamada; curar com magia; 0 PV
+J1 TakeAction {"combatantId": "<Tilo>", "actionKey": "feature:class-caldeireiro-005f6d--remendar@mesa", "healTargetCombatantId": "<Pilão>", "rollInApp": true}
+   => 400 invalid_argument: heal_target_combatant_id must be the actor or an ally, another player's character 
+-- Pilão: {"actionUsed": true, "hitPointsCurrent": 5, "hitPointsMax": 22}
+-- Tilo: {"hitPointsCurrent": 31, "hitPointsMax": 31}
+M EndTurn => vez de Pilão
+M EndTurn => vez de Salvia
+J2 CastSpell {"casterId": "<Salvia>", "spellKey": "spell:cure-wounds", "slot": {"level": 1}, "targets": [{"combatantId": "<Pilão>"}], "rollInApp": true}
+   => {"cast": {"castId": "87999d7d-3714-4a6b-acd0-d3dce6d7cfdf", "spellKey": "spell:cure-wounds", "slot": {"level": 1}, "targets": [{"combatantId": "<Pilão>", "pendingDamageId": "9cee30a9-edcb-4339-b2ab-b5c6c3c259bb", "cover": "COVER_DEGREE_NONE", "attackMode": "ROLL_MODE_NORMAL"}], "pendingDamages": [{"id": "9cee30a9-edcb-4339-b2ab-b5c6c3c259bb", "attackerId": "<Salvia>", "targetId": "<Pilão>", "attackKey": "spell:cure-wounds", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 1, "diceSides": 8, "bonus": 3, "castId": "87999d7d-3714-4a6b-acd0-d3dce6d7cfdf", "healing": true}]}}
+-- Pilão: {"hitPointsCurrent": 14, "hitPointsMax": 22}
+M EndTurn => vez de Goblin
+M EndTurn => vez de Ogro
+-- Ogro -> Pilão basic:0: 24 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 2, "diceSides": 8, "bonus": 4, "damageTypePt": "concussão", "roll": {"diceCount": 2, "diceSides": 8, "modifier": 4, "total": 20, "physical": true}, "amount": 20}
+[mestre] rodada 2 vez Ogro
+   Pilão DEFEATED PV 0/22 CA 14 @7,5 derrotado mov=40
+   log: {"q": "?->", "kind": "MONSTERS_ADDED", "monsters": [{"combatantId": "<Goblin>", "label": "Goblin", "hitPoints": 7}, {"combatantId": "<Ogro>", "label": "Ogro", "hitPoints": 59}]}
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "?->Goblin", "kind": "HIT_POINTS_ADJUSTED", "hitPointsAfter": 7}
+   log: {"q": "Pilão->Goblin", "kind": "ATTACK", "keyNamePt": "Dentada de latão", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [15], "modifier": 5, "total": 20, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 6, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}, "hitPointsAfter": 1, "targetArmorClass": 15}
+   log: {"q": "?->Pilão", "kind": "HIT_POINTS_ADJUSTED", "hitPointsDelta": -17, "hitPointsAfter": 5}
+   log: {"q": "Salvia->", "kind": "MOVED", "distanceFt": 29, "distanceDft": 292, "byMaster": true}
+   log: {"q": "Salvia->", "kind": "SPELL_CAST", "keyNamePt": "Curar Ferimentos", "spell": {"slot": {"level": 1}, "targets": [{"targetId": "<Pilão>", "targetLabel": "Pilão", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 1, "diceSides": 8, "faces": [6], "modifier": 3, "total": 9}, "amount": 9, "healing": true}, "cover": "COVER_DEGREE_NONE"}]}}
+   log: {"q": "Ogro->", "kind": "MOVED", "distanceFt": 38, "distanceDft": 381}
+   log: {"q": "Ogro->Pilão", "kind": "ATTACK", "keyNamePt": "Clava grande", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [18], "modifier": 6, "total": 24, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 20, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "targetDefeated": true}, "hitPointsAfter": 0, "targetArmorClass": 14}
+[Tilo] rodada 2 vez Ogro
+   Pilão DEFEATED PV 0/22 @7,5 derrotado mov=40
+   ficha Tilo: PV 31/31 temp 0 slots []
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Pilão->Goblin", "kind": "ATTACK", "keyNamePt": "Dentada de latão", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [15], "modifier": 5, "total": 20, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 6, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+   log: {"q": "Salvia->", "kind": "MOVED", "distanceFt": 29, "distanceDft": 292, "byMaster": true}
+   log: {"q": "Salvia->", "kind": "SPELL_CAST", "keyNamePt": "Curar Ferimentos", "spell": {"slot": {"level": 1}, "targets": [{"targetId": "<Pilão>", "targetLabel": "Pilão", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 9, "healing": true}, "cover": "COVER_DEGREE_NONE"}]}}
+   log: {"q": "Ogro->", "kind": "MOVED", "distanceFt": 38, "distanceDft": 381}
+   log: {"q": "Ogro->Pilão", "kind": "ATTACK", "keyNamePt": "Clava grande", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 20, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "targetDefeated": true}}
+[Salvia] rodada 2 vez Ogro
+   Pilão DEFEATED @7,5 derrotado
+   ficha Salvia: PV 38/38 temp 0 slots [(1, 1)]
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Pilão->Goblin", "kind": "ATTACK", "keyNamePt": "Dentada de latão", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 6, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+   log: {"q": "Salvia->", "kind": "MOVED", "distanceFt": 29, "distanceDft": 292, "byMaster": true}
+   log: {"q": "Salvia->", "kind": "SPELL_CAST", "keyNamePt": "Curar Ferimentos", "spell": {"slot": {"level": 1}, "targets": [{"targetId": "<Pilão>", "targetLabel": "Pilão", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 1, "diceSides": 8, "faces": [6], "modifier": 3, "total": 9}, "amount": 9, "healing": true}, "cover": "COVER_DEGREE_NONE"}]}}
+   log: {"q": "Ogro->", "kind": "MOVED", "distanceFt": 38, "distanceDft": 381}
+   log: {"q": "Ogro->Pilão", "kind": "ATTACK", "keyNamePt": "Clava grande", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 20, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "targetDefeated": true}}

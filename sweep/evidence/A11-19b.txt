@@ -1,0 +1,12 @@
+## A11 19b: marcar como montaria
+J2 SetCombatantMount {"combatantId": "<Salvia>", "kind": "controlled"}
+   => 403 permission_denied: only the campaign's master can do this 
+M SetCombatantMount {"combatantId": "<Salvia>", "kind": "controlled"}
+   => 400 invalid_argument: a player's character is not a mount 
+M SetCombatantMount {"combatantId": "<Salvia>", "kind": "MOUNT_KIND_CONTROLLED"}
+   => 400 invalid_argument: kind must be "controlled", "independent" or "" 
+M SetCombatantMount {"combatantId": "<Salvia>", "kind": "independent"}
+   => 400 invalid_argument: a player's character is not a mount 
+M EndTurn => vez de Vela
+J1 MountCombatant {"riderId": "<Vela>", "mountId": "<Salvia>"}
+   => 400 failed_precondition: that combatant is not a willing mount [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_A_MOUNT", "combatantIds": ["<Salvia>"]}]

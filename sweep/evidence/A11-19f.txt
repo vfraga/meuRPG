@@ -1,0 +1,7 @@
+## A11 19f: montar do lado certo, andar, cavalo derrubado
+M EndTurn => vez de Vela
+J1 MountCombatant {"riderId": "<Vela>", "mountId": "079a2e46-5dba-458d-bd4a-63e0c433d249"}
+   => {"movementLeftDft": 150}
+-- {'Vela': (5, 9, None), 'Baio': (5, 9, None)}
+J1 EndTurn => vez de Baio
+-- {'Vela': (5, 9, None), 'Baio': (5, 9, None)}

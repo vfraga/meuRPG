@@ -1,0 +1,5 @@
+## A11 22: chefe: ações lendárias
+M EndTurn => vez de Corvo
+M EndTurn => vez de Fagulha
+M EndTurn => vez de Vela
+J1 EndTurn => vez de Baú

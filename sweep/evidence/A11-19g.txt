@@ -1,0 +1,3 @@
+## A11 19g: quem guia, e a queda
+-- {'Vela': (9, 9, None), 'Baio': (9, 9, ['Derrubado'])}
+-- {'Vela': (9, 9, None), 'Baio': (9, 9, ['Derrubado'])}

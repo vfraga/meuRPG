@@ -1,0 +1,65 @@
+## A08 13b: o agarrador cai
+M EndTurn => vez de Vela
+M EndTurn => vez de Goblin
+M EndTurn => vez de Corvo
+M EndTurn => vez de Gigante
+M EndTurn => vez de Ogro
+M EndTurn => vez de Lobo
+M EndTurn => vez de Salvia
+-- Salvia GRAPPLE Goblin 19 x 2: {'status': 'CONTEST_STATUS_RESOLVED', 'waitingFor': 'CONTEST_WAIT_FOR_NONE'}
+-- {'Salvia': (5, 4, None), 'Goblin': (6, 4, ['Agarrado'])}
+-- {'Salvia': (5, 4, None), 'Goblin': (6, 4, ['Agarrado'])}
+[mestre] rodada 9 vez Salvia
+   Salvia  PV 35/38 CA 15 @5,4 acao-usada mov=30
+   Goblin HURT PV 5/7 CA 15 @6,4 cond=Agarrado
+[Salvia] rodada 9 vez Salvia
+   Salvia  @5,4 acao-usada mov=30
+   Goblin HURT @6,4 cond=Agarrado
+   ficha Salvia: PV 35/38 temp 0 slots []
+[Vela] rodada 9 vez Salvia
+   Salvia  @5,4
+   Goblin HURT @6,4 cond=Agarrado
+   ficha Vela: PV 28/32 temp 0 slots [(1, 2)]
+-- nada a desfazer
+-- {'Salvia': (5, 4, None), 'Goblin': (6, 4, ['Agarrado'])}
+## A08 13b: quem agarra cai a 0
+-- {'Salvia': (5, 4, None), 'Goblin': (6, 4, ['Agarrado'])}
+[mestre] rodada 9 vez Salvia
+   Salvia  PV 35/38 CA 15 @5,4 acao-usada mov=30
+   Goblin HURT PV 5/7 CA 15 @6,4 cond=Agarrado
+   log: {"q": "Salvia->Ogro", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_SHOVE_FAILED"}}
+   log: {"q": "Salvia->Ogro", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_SHOVE_PRONE"}}
+   log: {"q": "Salvia->Goblin", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_GRAPPLED"}}
+[Salvia] rodada 9 vez Salvia
+   Salvia  @5,4 acao-usada mov=30
+   Goblin HURT @6,4 cond=Agarrado
+   ficha Salvia: PV 35/38 temp 0 slots []
+   log: {"q": "Salvia->Ogro", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_SHOVE_FAILED"}}
+   log: {"q": "Salvia->Ogro", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_SHOVE_PRONE"}}
+   log: {"q": "Salvia->Goblin", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_GRAPPLED"}}
+[Vela] rodada 9 vez Salvia
+   Salvia  @5,4
+   Goblin HURT @6,4 cond=Agarrado
+   ficha Vela: PV 28/32 temp 0 slots [(1, 2)]
+   log: {"q": "Salvia->Ogro", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_SHOVE_FAILED"}}
+   log: {"q": "Salvia->Ogro", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_SHOVE_PRONE"}}
+   log: {"q": "Salvia->Goblin", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_GRAPPLED"}}
+-- {'Salvia': (5, 4, None), 'Goblin': (6, 4, ['Agarrado'])}
+## A08 13b: quem agarra cai a 0
+M EndTurn => vez de Salvia
+-- {'Salvia': (5, 4, None), 'Goblin': (6, 4, ['Agarrado'])}
+[mestre] rodada 10 vez Salvia
+   Salvia DOWN PV 0/38 CA 15 @5,4 mov=30
+   Goblin HURT PV 5/7 CA 15 @6,4 mov=30
+[Salvia] rodada 10 vez Salvia
+   Salvia DOWN @5,4 mov=30
+   Goblin HURT @6,4
+   ficha Salvia: PV 0/38 temp 0 slots []
+   log: {"q": "Lobo->", "kind": "MOVED", "distanceFt": 22, "distanceDft": 224}
+   log: {"q": "Lobo->Corvo", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 8, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+   log: {"q": "Lobo->Corvo", "kind": "HIT_RIDER", "hitRider": {"choice": "HIT_RIDER_CHOICE_APPLY", "result": "HIT_RIDER_LOG_RESULT_SAVED", "actionNamePt": "Mordida"}}
+[Vela] rodada 10 vez Salvia
+   Salvia DOWN @5,4
+   Goblin HURT @6,4
+   ficha Vela: PV 28/32 temp 0 slots [(1, 2)]
+-- {'Salvia': (5, 4, None), 'Goblin': (6, 4, None)}

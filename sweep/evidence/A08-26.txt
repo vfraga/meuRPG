@@ -1,0 +1,3 @@
+## A08 26: sopro que não pegou ninguém: desfazer
+M UndoLastAction {"expectedEventId": "bbe7d3ec-c2c9-43c1-9609-9ffea3fda05d"}
+   => {}

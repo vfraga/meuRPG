@@ -1,0 +1,39 @@
+## A08 17: cobertura: um aliado no meio dá meia; mestre marca três quartos
+M EndTurn => vez de Vela
+-- {'Aranha': (3, 5, None), 'Vela': (5, 5, None), 'Salvia': (12, 5, None), 'Corvo': (8, 5, None), 'Arqueiro': (18, 5, None), 'Goblin': (11, 5, None)}
+J1 RollAttack {"attackerId": "<Vela>", "attackKey": "spell:fire-bolt", "targetId": "<Goblin>", "d20Face": 9}
+   => {"roll": {"attackerId": "<Vela>", "targetId": "<Goblin>", "attackKey": "spell:fire-bolt", "d20": {"diceCount": 1, "diceSides": 20, "faces": [9], "modifier": 6, "total": 15, "physical": true}, "outcome": "ATTACK_OUTCOME_MISS", "cover": "COVER_DEGREE_HALF", "coverSource": "COVER_SOURCE_MAP", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}}
+[mestre] rodada 1 vez Vela
+   Goblin UNHURT PV 7/7 CA 15 @11,5 mov=30
+   log: {"q": "Vela->Goblin", "kind": "ATTACK", "keyNamePt": "Raio de Fogo", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [9], "modifier": 6, "total": 15, "physical": true}, "coverSource": "COVER_SOURCE_MAP", "targetArmorClass": 17, "coverBonus": 2}
+[Salvia] rodada 1 vez Vela
+   Goblin UNHURT @11,5
+   ficha Salvia: PV 38/38 temp 0 slots []
+   log: {"q": "Vela->Goblin", "kind": "ATTACK", "keyNamePt": "Raio de Fogo", "outcome": "ATTACK_OUTCOME_MISS", "coverSource": "COVER_SOURCE_MAP"}
+[Vela] rodada 1 vez Vela
+   Goblin UNHURT @11,5
+   ficha Vela: PV 18/32 temp 0 slots [(1, 2)]
+   log: {"q": "Vela->Goblin", "kind": "ATTACK", "keyNamePt": "Raio de Fogo", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [9], "modifier": 6, "total": 15, "physical": true}, "coverSource": "COVER_SOURCE_MAP"}
+M UndoLastAction {"expectedEventId": "af369ba9-952a-4d3e-a7ee-9dd868c067f9"}
+   => {}
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Arqueiro
+M EndTurn => vez de Goblin
+M EndTurn => vez de Aranha
+M EndTurn => vez de Vela
+M SetCombatantCover {"combatantId": "<Goblin>", "cover": "COVER_DEGREE_THREE_QUARTERS"}
+   => {}
+J1 RollAttack {"attackerId": "<Vela>", "attackKey": "spell:fire-bolt", "targetId": "<Goblin>", "d20Face": 13}
+   => {"roll": {"attackerId": "<Vela>", "targetId": "<Goblin>", "attackKey": "spell:fire-bolt", "d20": {"diceCount": 1, "diceSides": 20, "faces": [13], "modifier": 6, "total": 19, "physical": true}, "outcome": "ATTACK_OUTCOME_MISS", "cover": "COVER_DEGREE_THREE_QUARTERS", "coverSource": "COVER_SOURCE_MARK", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}}
+[mestre] rodada 2 vez Vela
+   Goblin UNHURT PV 7/7 CA 15 @11,5 mov=30
+   log: {"q": "Vela->Goblin", "kind": "ATTACK", "keyNamePt": "Raio de Fogo", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [13], "modifier": 6, "total": 19, "physical": true}, "coverSource": "COVER_SOURCE_MARK", "targetArmorClass": 20, "coverBonus": 5}
+[Salvia] rodada 2 vez Vela
+   Goblin UNHURT @11,5
+   ficha Salvia: PV 38/38 temp 0 slots []
+   log: {"q": "Vela->Goblin", "kind": "ATTACK", "keyNamePt": "Raio de Fogo", "outcome": "ATTACK_OUTCOME_MISS", "coverSource": "COVER_SOURCE_MARK"}
+[Vela] rodada 2 vez Vela
+   Goblin UNHURT @11,5
+   ficha Vela: PV 18/32 temp 0 slots [(1, 2)]
+   log: {"q": "Vela->Goblin", "kind": "ATTACK", "keyNamePt": "Raio de Fogo", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [13], "modifier": 6, "total": 19, "physical": true}, "coverSource": "COVER_SOURCE_MARK"}

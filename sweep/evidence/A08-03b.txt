@@ -1,0 +1,14 @@
+## A08 03b: 1 natural do monstro com vantagem do mestre
+M EndTurn => vez de Ogro 1
+M RollAttack {"attackerId": "<Ogro 1>", "attackKey": "basic:0", "targetId": "<Vela>", "rollMode": "ROLL_MODE_ADVANTAGE", "modeReason": "terreno alto", "d20Faces": [1, 1]}
+   => {"roll": {"attackerId": "<Ogro 1>", "targetId": "<Vela>", "attackKey": "basic:0", "d20": {"diceCount": 2, "diceSides": 20, "faces": [1, 1], "modifier": 6, "total": 7, "physical": true}, "outcome": "ATTACK_OUTCOME_MISS", "targetArmorClass": 12, "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_ADVANTAGE", "suggestedMode": "ROLL_MODE_NORMAL", "modeReason": "terreno alto"}}
+[Vela] rodada 1 vez Ogro 1
+   Ogro 1 HURT @6,5
+   ficha Vela: PV 28/32 temp 0 slots []
+   log: {"q": "Ogro 1->Vela", "kind": "ATTACK", "keyNamePt": "Clava grande", "outcome": "ATTACK_OUTCOME_MISS"}
+[Corvo] rodada 1 vez Ogro 1
+   Ogro 1 HURT @6,5
+   ficha Corvo: PV 38/38 temp 0 slots []
+   log: {"q": "Ogro 1->Vela", "kind": "ATTACK", "keyNamePt": "Clava grande", "outcome": "ATTACK_OUTCOME_MISS"}
+M EndTurn => vez de Ogro 2
+M EndTurn => vez de Vela

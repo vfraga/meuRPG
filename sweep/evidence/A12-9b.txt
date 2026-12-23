@@ -1,0 +1,7 @@
+## A12 9b: o mestre cura à mão; depois Palavra Curativa numa caída com marcas
+J2 CastSpell {"casterId": "<Salvia>", "spellKey": "spell:healing-word", "slot": {"level": 1}, "targets": [{"combatantId": "<Vela>"}]}
+   => {"cast": {"castId": "ba49d9da-afec-40d0-b8dd-dcf35808961f", "spellKey": "spell:healing-word", "slot": {"level": 1}, "targets": [{"combatantId": "<Vela>", "pendingDamageId": "9705efd3-6a61-44cb-8b27-36e2aca2fb0b", "cover": "COVER_DEGREE_NONE", "attackMode": "ROLL_MODE_NORMAL"}], "pendingDamages": [{"id": "9705efd3-6a61-44cb-8b27-36e2aca2fb0b", "attackerId": "<Salvia>", "targetId": "<Vela>", "attackKey": "spell:healing-word", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 1, "diceSides": 4, "bonus": 3, "castId": "ba49d9da-afec-40d0-b8dd-dcf35808961f", "healing": true}]}}
+J2 RollDamage {"pendingDamageId": "9705efd3-6a61-44cb-8b27-36e2aca2fb0b", "typedSum": 2}
+   => {"pendingDamage": {"id": "9705efd3-6a61-44cb-8b27-36e2aca2fb0b", "attackerId": "<Salvia>", "targetId": "<Vela>", "attackKey": "spell:healing-word", "status": "PENDING_DAMAGE_STATUS_APPLIED", "diceCount": 1, "diceSides": 4, "bonus": 3, "roll": {"diceCount": 1, "diceSides": 4, "modifier": 3, "total": 5, "physical": true}, "amount": 5, "castId": "ba49d9da-afec-40d0-b8dd-dcf35808961f", "healing": true}}
+M UndoLastAction {"expectedEventId": "ba54e0d5-8718-4e84-9289-a4b1c4b48489"}
+   => {}

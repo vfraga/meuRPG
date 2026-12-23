@@ -1,0 +1,9 @@
+## A11 23: Brugo sem lugar no mapa
+M AdjustCombatantHitPoints {"combatantId": "<Brugo, o Porteiro>", "healing": 21}
+   => 400 invalid_argument: set damage, heal, hit_points or hit_points_temporary 
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Fagulha
+M EndTurn => vez de Vela
+M RollAttack {"attackerId": "<Brugo, o Porteiro>", "attackKey": "basic:0", "targetId": "<Vela>", "d20Face": 4}
+   => 400 failed_precondition: it is not this combatant's turn [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN"}]

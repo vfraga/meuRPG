@@ -1,0 +1,6 @@
+## A11 07c: voadores: quanto andam
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Estirge
+M EndTurn => vez de Morcego
+M EndTurn => vez de Diabrete

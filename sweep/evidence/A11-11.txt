@@ -1,0 +1,3 @@
+## A11 11: convocar familiar: coruja
+J1 CastSummon {"characterId": "<Vela>", "spellKey": "spell:find-familiar", "ritual": true, "summon": {"option": 0, "creatureKeys": ["monster:owl"], "names": ["Nanquim"]}}
+   => {"creatureIds": ["4354b6a1-7234-4e5e-94ed-0f94ca346a5f"]}

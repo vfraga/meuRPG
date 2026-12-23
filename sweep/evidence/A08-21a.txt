@@ -1,0 +1,8 @@
+## A08 21a: dano do crítico aplicado com valor menor
+M ApplyPendingDamage {"pendingDamageId": "fd3ef8f1-7f0b-4230-86ff-9484abc41345", "amount": 4}
+   => {"pendingDamage": {"id": "fd3ef8f1-7f0b-4230-86ff-9484abc41345", "attackerId": "<Goblin 1>", "targetId": "<Vela>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_APPLIED", "critical": true, "diceCount": 2, "diceSides": 6, "bonus": 2, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "roll": {"diceCount": 2, "diceSides": 6, "faces": [1, 2], "modifier": 2, "total": 5}, "amount": 5, "appliedAmount": 4, "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}}
+[mestre] rodada 1 vez Goblin 1
+   Vela  PV 28/32 CA 12 @5,5 acao-usada mov=30
+[Vela] rodada 1 vez Goblin 1
+   Vela  @5,5 acao-usada mov=30
+   ficha Vela: PV 28/32 temp 0 slots []

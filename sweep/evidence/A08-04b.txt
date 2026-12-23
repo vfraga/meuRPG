@@ -1,0 +1,6 @@
+## A08 04b: adaga fora do alcance; besta sem inimigo perto
+J1 RollAttack {"attackerId": "<Vela>", "attackKey": "equipment:dagger", "targetId": "<Ogro 2>", "d20Face": 15}
+   => 400 failed_precondition: the action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_ACTION_USED"}]
+J1 RollAttack {"attackerId": "<Vela>", "attackKey": "equipment:crossbow-light", "targetId": "<Ogro 2>", "d20Face": 15}
+   => 400 failed_precondition: the action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_ACTION_USED"}]
+J1 EndTurn => vez de Salvia

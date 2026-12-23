@@ -1,0 +1,9 @@
+## A12 7: sopro do cão infernal na caída; e dano zero
+M EndTurn => vez de Vela
+M EndTurn => vez de Goblin
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Carniçal
+M EndTurn => vez de Cão
+M UseCreatureAction {"combatantId": "fa49f06d-6fc2-4c1d-afa6-8a197b4b5638", "actionKey": "monster:hell-hound#fire-breath", "direction": "SPELL_DIRECTION_WEST"}
+   => 400 invalid_argument: unmarshal message: unmarshal into *playv1.UseCreatureActionRequest: proto: syntax error (line 1:226): unexpected token "SPELL_DIRECTION_WEST" 

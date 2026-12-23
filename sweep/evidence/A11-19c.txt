@@ -1,0 +1,16 @@
+## A11 19c: um cavalo de verdade: montar, andar, cair
+M SetCombatantSide {"combatantId": "137e9cd0-17dd-4a70-8af5-b25769797e04", "side": "COMBATANT_SIDE_PARTY"}
+   => {}
+M SetCombatantMount {"combatantId": "137e9cd0-17dd-4a70-8af5-b25769797e04", "kind": "controlled"}
+   => {}
+M EndTurn => vez de Corvo
+M EndTurn => vez de Ogro
+M EndTurn => vez de Fagulha
+M EndTurn => vez de Baio
+M EndTurn => vez de Salvia
+M EndTurn => vez de Vela
+J1 MountCombatant {"riderId": "<Vela>", "mountId": "137e9cd0-17dd-4a70-8af5-b25769797e04"}
+   => 400 failed_precondition: the mount is not within 5 ft [{"reason": "ENCOUNTER_BLOCKED_REASON_MOUNT_TOO_FAR", "combatantIds": ["137e9cd0-17dd-4a70-8af5-b25769797e04"]}]
+-- {'Vela': (6, 4, None), 'Baio': (4, 4, None)}
+J1 EndTurn => vez de Corvo
+-- {'Vela': (8, 4, None), 'Baio': (4, 4, None)}

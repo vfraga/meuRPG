@@ -1,0 +1,22 @@
+## A11 06: sapo gigante: morde, agarra, engole
+M EndTurn => vez de Corvo
+M EndTurn => vez de Cão
+M EndTurn => vez de Estirge
+M EndTurn => vez de Zumbi 3
+M EndTurn => vez de Sapo
+-- Sapo -> Salvia basic:0: 19 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 1, "diceSides": 10, "bonus": 2, "damageTypePt": "perfurante", "roll": {"diceCount": 1, "diceSides": 10, "faces": [8], "modifier": 2, "total": 17}, "amount": 17, "parts": [{"key": "weapon", "labelPt": "Mordida", "diceCount": 1, "diceSides": 10, "flat": 2, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "available": true}, {"key": "plan-damage-1", "labelPt": "veneno", "diceCount": 1, "diceSides": 10, "damageTypeKey": "damage-type:poison", "damageTypePt": "veneno", "selected": true, "available": true, "auto": true}]}
+[mestre] rodada 7 vez Sapo
+   Salvia  PV 21/38 CA 15 @5,6 acao-usada mov=30
+   Sapo UNHURT PV 39/39 CA 11 @6,7 acao-usada mov=20
+   hitRiders: [{"id": "ef350c1c-b41f-495d-ae1e-a69ba887962f", "kind": "HIT_RIDER_KIND_CREATURE", "attackerId": "<Sapo>", "targetId": "<Salvia>", "actionKey": "monster:giant-toad#bite", "actionNamePt": "Mordida", "conditionKey": "condition:grappled", "conditionNamePt": "Agarrado", "escapeDc": 13}]
+   deaths: [{"combatantId": "<Zumbi 1>", "name": "Zumbi 1", "deathRound": 6, "fitsRevivify": true, "revivifyBlocked": false}, {"combatantId": "<Zumbi 2>", "name": "Zumbi 2", "deathRound": 7, "fitsRevivify": true, "revivifyBlocked": false}]
+   log: {"q": "Cão->", "kind": "RECHARGE_ROLLED", "recharge": {"actionName": "Sopro de fogo", "face": 5, "recharged": true}}
+   log: {"q": "Sapo->", "kind": "MOVED", "distanceFt": 25, "distanceDft": 250}
+   log: {"q": "Sapo->Salvia", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [15], "modifier": 4, "total": 19, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 17, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "parts": [{"partKey": "weapon", "labelPt": "Mordida", "diceCount": 1, "diceSides": 10, "faces": [8], "flat": 2, "sum": 8, "counted": true, "damageTypeKey": "damage-type:pierc
+[Salvia] rodada 7 vez Sapo
+   Salvia  @5,6 acao-usada mov=30
+   Sapo UNHURT @6,7
+   ficha Salvia: PV 21/38 temp 0 slots []
+   log: {"q": "Sapo->", "kind": "MOVED", "distanceFt": 25, "distanceDft": 250}
+   log: {"q": "Sapo->Salvia", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 17, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}

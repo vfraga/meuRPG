@@ -1,0 +1,35 @@
+## A11 05: zumbis: 9 cortante, crítico, radiante
+M EndTurn => vez de Salvia
+-- Salvia -> Zumbi 1 equipment:scimitar: 20 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 1, "diceSides": 6, "bonus": 2, "damageTypePt": "cortante", "roll": {"diceCount": 1, "diceSides": 6, "modifier": 2, "total": 7, "physical": true}, "amount": 7}
+-- Zumbi 1: {"hitPointsCurrent": 0, "hitPointsMax": 22, "defeated": true}
+M EndTurn => vez de Corvo
+M EndTurn => vez de Cão
+M EndTurn => vez de Estirge
+M EndTurn => vez de Zumbi 3
+M EndTurn => vez de Zumbi 2
+M EndTurn => vez de Sapo
+M EndTurn => vez de Vela
+M EndTurn => vez de Salvia
+-- Salvia -> Zumbi 2 equipment:scimitar: 25 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 2, "diceSides": 6, "bonus": 2, "damageTypePt": "cortante", "roll": {"diceCount": 2, "diceSides": 6, "modifier": 2, "total": 10, "physical": true}, "amount": 10}
+-- Zumbi 2: {"hitPointsCurrent": 0, "hitPointsMax": 22, "defeated": true}
+[mestre] rodada 7 vez Salvia
+   Zumbi 1 DEFEATED PV 0/22 CA 8 @4,6 derrotado mov=20
+   Zumbi 2 DEFEATED PV 0/22 CA 8 @4,7 derrotado mov=20
+   deaths: [{"combatantId": "<Zumbi 1>", "name": "Zumbi 1", "deathRound": 6, "fitsRevivify": true, "revivifyBlocked": false}, {"combatantId": "<Zumbi 2>", "name": "Zumbi 2", "deathRound": 7, "fitsRevivify": true, "revivifyBlocked": false}]
+   log: {"q": "?->Zumbi 1", "kind": "HIT_POINTS_ADJUSTED", "hitPointsDelta": -17, "hitPointsAfter": 5}
+   log: {"q": "?->Zumbi 2", "kind": "HIT_POINTS_ADJUSTED", "hitPointsDelta": -17, "hitPointsAfter": 5}
+   log: {"q": "?->Zumbi 3", "kind": "HIT_POINTS_ADJUSTED", "hitPointsDelta": -17, "hitPointsAfter": 5}
+   log: {"q": "Salvia->Zumbi 1", "kind": "ATTACK", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [15], "modifier": 5, "total": 20, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 7, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "targetDefeated": true}, "hitPointsAfter": 0, "targetArmorClass": 8}
+   log: {"q": "Cão->", "kind": "RECHARGE_ROLLED", "recharge": {"actionName": "Sopro de fogo", "face": 3}}
+   log: {"q": "Salvia->Zumbi 2", "kind": "ATTACK", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [20], "modifier": 5, "total": 25, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 10, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "targetDefeated": true, "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}, "hitPointsAfter": 0, "targetArmorClass": 8}
+[Salvia] rodada 7 vez Salvia
+   Zumbi 1 DEFEATED @4,6 derrotado
+   Zumbi 2 DEFEATED @4,7 derrotado
+   ficha Salvia: PV 38/38 temp 0 slots []
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Cão->", "kind": "SPELL_CAST", "spell": {"targets": [{"targetId": "<Vela>", "targetLabel": "Vela", "save": {"outcome": "SAVE_OUTCOME_FAILED"}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 17, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo"}, "cover": "COVER_DEGREE_NONE"}, {"targetId": "<Salvia>", "targetLabel": "Salvia", "save": {"outcome": "SAVE_OUTCOME_SAVED", "roll": {"diceCount": 1, "diceSides": 20, "faces": [19], "mo
+   log: {"q": "Cão->", "kind": "SPELL_CAST", "spell": {"targets": [{"targetId": "<Vela>", "targetLabel": "Vela", "save": {"outcome": "SAVE_OUTCOME_SAVED"}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 13, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "targetDown": true, "half": true}, "cover": "COVER_DEGREE_NONE"}, {"targetId": "<Salvia>", "targetLabel": "Salvia", "save": {"outcome": "SAVE_OUTCOME_SAVED", "roll": {"diceCount": 1, "d
+   log: {"q": "Salvia->Zumbi 1", "kind": "ATTACK", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [15], "modifier": 5, "total": 20, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 7, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "targetDefeated": true}}
+   log: {"q": "Salvia->Zumbi 2", "kind": "ATTACK", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [20], "modifier": 5, "total": 25, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 10, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "targetDefeated": true, "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}}

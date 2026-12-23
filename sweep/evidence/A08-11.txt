@@ -1,0 +1,32 @@
+## A08 11: duas armas leves: adaga e machadinha; ação bônus
+J3 RollAttack {"attackerId": "<Corvo>", "attackKey": "equipment:handaxe", "targetId": "<Goblin>", "d20Face": 4}
+   => {"roll": {"attackerId": "<Corvo>", "targetId": "<Goblin>", "attackKey": "equipment:handaxe", "d20": {"diceCount": 1, "diceSides": 20, "faces": [4], "modifier": 3, "total": 7, "physical": true}, "outcome": "ATTACK_OUTCOME_MISS", "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}}
+## A08 11: a mesma machadinha de novo com a ação bônus
+J3 RollAttack {"attackerId": "<Corvo>", "attackKey": "equipment:handaxe", "targetId": "<Goblin>", "d20Face": 19}
+   => {"roll": {"attackerId": "<Corvo>", "targetId": "<Goblin>", "attackKey": "equipment:handaxe", "d20": {"diceCount": 1, "diceSides": 20, "faces": [19], "modifier": 3, "total": 22, "physical": true}, "outcome": "ATTACK_OUTCOME_HIT", "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}, "pendingDamage": {"id": "9f571e99-afa8-4455-a5e6-676002fa4c21", "attackerId": "<Corvo>", "targetId": "<Goblin>", "attackKey": "equipment:handaxe", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 1, "diceSides": 6, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}}
+J3 RollDamage {"pendingDamageId": "9f571e99-afa8-4455-a5e6-676002fa4c21", "rollInApp": true}
+   => {"pendingDamage": {"id": "9f571e99-afa8-4455-a5e6-676002fa4c21", "attackerId": "<Corvo>", "targetId": "<Goblin>", "attackKey": "equipment:handaxe", "status": "PENDING_DAMAGE_STATUS_APPLIED", "diceCount": 1, "diceSides": 6, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "roll": {"diceCount": 1, "diceSides": 6, "faces": [1], "total": 1}, "amount": 1}}
+[mestre] rodada 1 vez Corvo
+   Corvo  PV 38/38 CA 13 @8,5 acao-usada bonus-usada mov=30
+   Goblin HURT PV 6/7 CA 15 @9,5 mov=30
+   log: {"q": "?->", "kind": "MONSTERS_ADDED", "monsters": [{"combatantId": "<Lobo>", "label": "Lobo", "hitPoints": 11}, {"combatantId": "<Ogro>", "label": "Ogro", "hitPoints": 59}, {"combatantId": "<Goblin>", "label": "Goblin", "hitPoints": 7}]}
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Corvo->Goblin", "kind": "ATTACK", "keyNamePt": "Machadinha", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [4], "modifier": 3, "total": 7, "physical": true}, "targetArmorClass": 15}
+   log: {"q": "Corvo->Goblin", "kind": "ATTACK", "keyNamePt": "Machadinha", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [19], "modifier": 3, "total": 22, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 1, "diceSides": 6, "faces": [1], "total": 1}, "amount": 1, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}, "hitPointsAfter": 6, "targetArmorClass": 15}
+[Corvo] rodada 1 vez Corvo
+   Corvo  @8,5 acao-usada bonus-usada mov=30
+   Goblin HURT @9,5
+   ficha Corvo: PV 38/38 temp 0 slots []
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Corvo->Goblin", "kind": "ATTACK", "keyNamePt": "Machadinha", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [4], "modifier": 3, "total": 7, "physical": true}}
+   log: {"q": "Corvo->Goblin", "kind": "ATTACK", "keyNamePt": "Machadinha", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [19], "modifier": 3, "total": 22, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 1, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}}
+[Vela] rodada 1 vez Corvo
+   Corvo  @8,5
+   Goblin HURT @9,5
+   ficha Vela: PV 28/32 temp 0 slots []
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Corvo->Goblin", "kind": "ATTACK", "keyNamePt": "Machadinha", "outcome": "ATTACK_OUTCOME_MISS"}
+   log: {"q": "Corvo->Goblin", "kind": "ATTACK", "keyNamePt": "Machadinha", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 1, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}}
+J3 RollAttack {"attackerId": "<Corvo>", "attackKey": "equipment:dagger", "targetId": "<Goblin>", "d20Face": 19}
+   => 400 failed_precondition: the bonus action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_BONUS_ACTION_USED"}]
+J3 EndTurn => vez de Vela

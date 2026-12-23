@@ -1,0 +1,651 @@
+[
+ {
+  "id": "s2-A08-1",
+  "area": "A08",
+  "situation": 11,
+  "title": "A player who owns one hand axe attacks with it and is then offered the same axe again as the attack \"com a outra mão\".",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "A character carries a dagger, a light crossbow and one hand axe.",
+   "On their turn they attack the goblin with the hand axe.",
+   "Under \"Ataques\" the hand axe now reads \"Bônus · Ataque com a outra mão\", with \"Atacar\" lit.",
+   "They attack with it again."
+  ],
+  "got": "The second roll with the same axe is taken and the bonus action is spent.",
+  "should": "The bonus attack is with a different light weapon held in the other hand: only the dagger should be offered.",
+  "source": "SRD 5.1, Two-Weapon Fighting",
+  "evidence": "sweep/evidence/A08-11-duas-armas.png, sweep/evidence/A08-11.txt, sweep/evidence/A08-11b.txt",
+  "by_hand": "The table has to notice; the master undoes it in 1 to 2 taps on \"Desfazer última ação\".",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A08-2",
+  "area": "A08",
+  "situation": 15,
+  "title": "After a turn in which the player used a light weapon, the opportunity attack question shows the dagger's damage as \"1d4 perfurante\" and leaves out the +2.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "A character with a dagger and a hand axe attacks with the hand axe on their turn and ends it.",
+   "A goblin beside them walks away.",
+   "The question \"Ataque de oportunidade\" opens on their phone.",
+   "Seen again with a home-made light hammer: the hammer, the light hammer and the dagger lose their +3 in the question, while the glaive and the crossbow keep theirs."
+  ],
+  "got": "It reads \"Adaga +5 · 1d4 perfurante\". The roll then gives 3 + 2 = 5.",
+  "should": "\"Adaga +5 · 1d4 + 2 perfurante\", what the attack does and what the same question reads when no light weapon was used that turn.",
+  "source": "SRD 5.1, Opportunity Attacks and Two-Weapon Fighting (only the bonus attack loses the modifier)",
+  "evidence": "sweep/evidence/A08-15-reacao-celular.png, sweep/evidence/A08-15-dano-digitado.png, sweep/evidence/A08-15-controle.png, sweep/evidence/A08-15-oportunidade-2.png",
+  "by_hand": "none needed: the damage is right",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A08-3",
+  "area": "A08",
+  "situation": 12,
+  "title": "The druid holds a goblin, the goblin tries to get free, and the druid's page says \"Goblin tenta agarrar você\" and then \"O Goblin não conseguiu agarrar você\".",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "The druid grapples a goblin and wins.",
+   "On the goblin's turn the master rolls its escape.",
+   "The question opens on the druid's page: title \"Goblin tenta agarrar você\", text \"Você escolhe Força (Atletismo) ou Destreza (Acrobacia)\", with only Athletics to choose.",
+   "The druid types 11, a tie."
+  ],
+  "got": "The result reads \"Empate: nada muda. O Goblin não conseguiu agarrar você.\", while the other pages read \"Goblin não conseguiu se soltar de Salvia\".",
+  "should": "That the goblin tries to break free of the druid, and that it did not; and no Acrobatics for the one who holds.",
+  "source": "SRD 5.1, Grappling: \"a grappled creature can use its action to escape\"; rules.md, RN-34",
+  "evidence": "sweep/evidence/A08-12-resposta.png, sweep/evidence/A08-12-empate.png, sweep/evidence/A08-12-repeticao.png",
+  "by_hand": "none: the master explains it aloud",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A08-4",
+  "area": "A08",
+  "situation": 19,
+  "title": "While aiming a breath weapon the master is told to use \"Confirmar direção\", and there is no such button.",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "On the hell hound's turn the master taps \"Usar\" on \"Sopro de fogo\".",
+   "They tap the map to give the direction."
+  ],
+  "got": "The text reads: Direção: leste. Toque de novo na mesma direção ou use “Confirmar direção”. The buttons are \"Cancelar\" and \"Usar Sopro de fogo\".",
+  "should": "The text names the button that is there.",
+  "source": "How a table plays: the master looks for the button the text names",
+  "evidence": "sweep/evidence/A08-19-sopro2.png, sweep/evidence/A08-sopro-2.png",
+  "by_hand": "\"Usar Sopro de fogo\" does it, 1 tap",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A08-5",
+  "area": "A08",
+  "situation": 19,
+  "title": "After a breath weapon the master sees \"Rolar dano\" once for each creature caught, four times without a name, and nothing says that one roll serves all.",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "A breath weapon catches four creatures.",
+   "The card \"Sopro de fogo\" lists the four saves and, under them, four pairs of \"Rolar dano\" and \"Digitar o resultado\", all alike."
+  ],
+  "got": "A master would roll four times or wonder whose damage each one is. Tapping one rolls 6d6 once and gives all four their share.",
+  "should": "One \"Rolar dano\" for the action, or words that say it serves all.",
+  "source": "SRD 5.1, Damage Rolls: \"roll the damage once for all of them\"",
+  "evidence": "sweep/evidence/A08-19-sopro3.png, sweep/evidence/A08-19-dano.png, sweep/evidence/A08-sopro-3.png",
+  "by_hand": "tap any of the four",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A08-6",
+  "area": "A08",
+  "situation": 20,
+  "title": "A player who wants to knock the goblin out kills it: nothing asks, and the master has to bring it back by hand.",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "The wizard's staff takes the goblin to 0.",
+   "It is struck through as \"Derrotado\" and listed in \"Mortos nesta luta\"."
+  ],
+  "got": "No choice of knocking out, on either page.",
+  "should": "The attacker of a melee hit that takes a creature to 0 may knock it out: it falls unconscious and is stable.",
+  "source": "SRD 5.1, Knocking a Creature Out",
+  "evidence": "sweep/evidence/A08-20.txt, sweep/evidence/A08-20-mestre.png, sweep/evidence/A08-20-jogador.png",
+  "by_hand": "The master, 8 taps: the goblin's row, \"Dano/Cura\", \"Cura\", \"+1\", \"Salvar ajuste\", \"Condições\", \"Inconsciente\", \"Salvar condições\". The goblin then has 1 PV, reads \"Muito ferido · Inconsciente\", and leaves the list of the dead.",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A08-7",
+  "area": "A08",
+  "situation": 24,
+  "title": "A halfling swings a glaive with one plain d20: no disadvantage, and nothing tells the player that the weapon is too big for them.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "A halfling (the app has them as Small) equips a glaive, a heavy weapon.",
+   "They attack an ogre at 10 feet, and in another round a wererat."
+  ],
+  "got": "Both rolls are normal, with no reason listed.",
+  "should": "Disadvantage on the attack roll, with its reason.",
+  "source": "SRD 5.1, Weapon Properties, Heavy: \"Small creatures have disadvantage on attack rolls with heavy weapons.\"",
+  "evidence": "sweep/evidence/A08-24.txt, sweep/evidence/A08-07.txt, sweep/evidence/A08-24-glaive.png",
+  "by_hand": "The player, 1 tap: choose \"Desvantagem\" before rolling, if they remember the rule.",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A08-8",
+  "area": "A08",
+  "situation": 21,
+  "title": "The master taps \"Próximo turno\" too soon and the player who had not acted yet loses the turn: there is no way back.",
+  "kind": "missing",
+  "often": "each session",
+  "steps": [
+   "It is the artificer's turn and they have not attacked.",
+   "The master taps \"Próximo turno\".",
+   "The master looks for a way back: nothing to undo.",
+   "The player attacks, then the master attacks for them."
+  ],
+  "got": "\"nothing to undo\"; both attacks are refused because it is not this combatant's turn. The only way on is a whole round of \"Próximo turno\".",
+  "should": "The master can give the turn back.",
+  "source": "How a table plays; nothing in the documents gives a way. The undo is described as \"undoes the last action\" (rules.md, The master's \"Desfazer última ação\").",
+  "evidence": "sweep/evidence/A08-21.txt",
+  "by_hand": "none for the attack; the master can only write the damage in with \"Dano/Cura\"",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A08-9",
+  "area": "A08",
+  "situation": 23,
+  "title": "A weapon that slows its target leaves no mark: nobody reads its text when it hits, and the master's list of effects has no \"slowed\" and no free text.",
+  "kind": "by-hand",
+  "often": "each fight",
+  "steps": [
+   "The master writes a hammer whose text says that the target loses 3 m of speed until the end of its next turn.",
+   "The artificer hits an ogre with it, by phone.",
+   "The master opens \"Efeitos\", \"Adicionar efeito\"."
+  ],
+  "got": "The attack window shows only the damage. The ogre still reads 12 m. The list offers the conditions and some spells; none cuts a speed, and none can be written by hand.",
+  "should": "The content declares the slowing only as text, so the app need not apply it; but the people at the table should read it when it matters, or be able to mark it.",
+  "source": "How a table plays; SRD 5.1 has the same effect on common spells and attacks.",
+  "evidence": "sweep/evidence/A08-23.txt, sweep/evidence/A08-23-badalada.png, sweep/evidence/A08-23-efeito.png",
+  "by_hand": "The master moves the creature, so they can stop it 3 m short from memory: 0 taps, nothing on the screen.",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A08-10",
+  "area": "A08",
+  "situation": 23,
+  "title": "A player who grabs a chair or a torch to hit with finds no such attack.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "The artificer opens \"Ataques\" and \"Outras\" on the phone.",
+   "They look for an improvised weapon."
+  ],
+  "got": "The list has the sheet's weapons, the crossbow used as a club and the bare fist, but nothing for an object picked up in the room.",
+  "should": "An improvised weapon: 1d4, without the proficiency bonus unless the master says so.",
+  "source": "SRD 5.1, Improvised Weapons",
+  "evidence": "sweep/evidence/A08-24-glaive.png",
+  "by_hand": "The player rolls d20 and d4 in \"Dados\" and says the totals; the master writes the damage with \"Dano/Cura\". The action stays unspent.",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A11-1",
+  "area": "A11",
+  "situation": 7,
+  "title": "The stirge, the giant bat and the imp cannot fly: the map holds the master's monsters to their walking speed, 3 m for a stirge that flies 12 m.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "The master adds a stirge, a giant bat and an imp to a fight.",
+   "On its turn each is moved 20, 35 and 30 feet."
+  ],
+  "got": "\"that is beyond your movement\"; the turn panel reads \"Deslocamento 3,0 m\". A player's owl in the next fight does have its 18 m, \"voo\".",
+  "should": "The creature moves on its fly speed when it is the better one.",
+  "source": "rules.md, Speed: \"a fly speed everywhere when it is the better one\"; stories.md: \"A creature moves on its fly speed when it is the better of the two\"",
+  "evidence": "sweep/evidence/A11-07.txt, sweep/evidence/A11-07-estirge.png, sweep/evidence/A11-11-coruja.png",
+  "by_hand": "The master, 1 tap each move: \"Movimento forçado\", which also skips the opportunity attacks.",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A11-2",
+  "area": "A11",
+  "situation": 8,
+  "title": "A paralyzed player reads \"Sua reação: Disponível\" and a list of opportunity attacks, though they can do nothing.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "A ghoul's claws paralyze the wizard.",
+   "Before the wizard's turn comes, the player looks at the phone.",
+   "Another ghoul walks away from the wizard."
+  ],
+  "got": "The page says the reaction is available and lists six opportunity attacks. When the ghoul leaves, nobody asks the wizard.",
+  "should": "The page says that they cannot react, as it says \"Você está Paralisado. Não age nem se move neste turno.\" on their own turn.",
+  "source": "rules.md: \"A creature that is incapacitated, unconscious or at 0 HP does not react\"",
+  "evidence": "sweep/evidence/A11-08-vela.png, sweep/evidence/A11-08.txt",
+  "by_hand": "none needed: only the text is wrong",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A11-3",
+  "area": "A11",
+  "situation": 5,
+  "title": "A zombie falls at 0 hit points and nothing reminds the master that it may stand up.",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "A zombie with 5 HP takes 7 slashing damage from the druid.",
+   "It reads \"Derrotado\" for everybody.",
+   "The master looks at the zombie's panel and at \"Mortos nesta luta\"."
+  ],
+  "got": "No Constitution save, no mention of Undead Fortitude; the zombie leaves the order.",
+  "should": "A Constitution save, DC 5 plus the damage, to stay at 1 hit point; none for radiant damage or a critical.",
+  "source": "SRD 5.1, Zombie, Undead Fortitude",
+  "evidence": "sweep/evidence/A11-05.txt, sweep/evidence/A11-07-estirge.png",
+  "by_hand": "The master rolls a d20 elsewhere and gives 1 HP back: the zombie's row, \"Dano/Cura\", \"Cura\", \"+1\", \"Salvar ajuste\", 5 taps, if they remember.",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A11-4",
+  "area": "A11",
+  "situation": 10,
+  "title": "The master finds no button for a monster to dash, disengage, dodge or hide, so the goblin cannot slip away as goblins do.",
+  "kind": "by-hand",
+  "often": "each fight",
+  "steps": [
+   "It is the goblin's turn.",
+   "The master reads the turn panel, \"Mais ações de Goblin 1\" and \"Mais ações para Goblin 1\"."
+  ],
+  "got": "Only attacks, grapple and shove. \"Esconder\" in the menu hides the token from the players. A player's owl has all of these buttons.",
+  "should": "The goblin can disengage or hide as a bonus action after it attacks; every creature can dash, disengage, dodge, hide.",
+  "source": "SRD 5.1, Actions in Combat; Goblin, Nimble Escape",
+  "evidence": "sweep/evidence/A11-10-goblin.png, sweep/evidence/A11-10-goblin-menu.png, sweep/evidence/A11-10.txt",
+  "by_hand": "\"Movimento forçado\" for a dash or a disengage, 1 tap; for a dodge, \"Desvantagem\" on each attack by hand; for hiding, a roll in \"Dados\" and \"Esconder\".",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A11-5",
+  "area": "A11",
+  "situation": 11,
+  "title": "The owl flies past a goblin and the goblin gets an opportunity attack.",
+  "kind": "false",
+  "often": "each fight",
+  "steps": [
+   "The wizard's owl helps against a goblin.",
+   "The player flies it away from the goblin.",
+   "A second owl flies past another goblin without stopping: the same offer appears."
+  ],
+  "got": "The app offers the goblin an opportunity attack on the owl.",
+  "should": "None: an owl does not provoke when it flies out of an enemy's reach.",
+  "source": "SRD 5.1, Owl, Flyby",
+  "evidence": "sweep/evidence/A11-12.txt, sweep/evidence/A11-5b.txt",
+  "by_hand": "The master lets the offer pass, 1 tap.",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A11-6",
+  "area": "A11",
+  "situation": 12,
+  "title": "The wizard cannot deliver a touch spell through the owl: the goblin next to the owl is \"out of reach\".",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "The owl is beside a goblin, the wizard 20 feet away.",
+   "The player casts Shocking Grasp at the goblin."
+  ],
+  "got": "Refused, 20 feet missing. When the master makes the same attack for the wizard it is taken, and the owl's reaction stays unspent.",
+  "should": "The familiar delivers the spell with its reaction, with the wizard's attack bonus.",
+  "source": "SRD 5.1, Find Familiar",
+  "evidence": "sweep/evidence/A11-12.txt",
+  "by_hand": "The master rolls the attack for the wizard.",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A11-7",
+  "area": "A11",
+  "situation": 13,
+  "title": "On the warlock's turn the imp cannot strike: the player may not give up an attack for it.",
+  "kind": "missing",
+  "often": "each fight",
+  "steps": [
+   "A warlock with the Pact of the Chain and an imp beside a goblin.",
+   "On the warlock's turn the player looks for the imp's attack in \"Ataques\" and \"Outras\", then tries it on the imp's own turn."
+  ],
+  "got": "No such choice on the warlock's turn; on its own turn \"this creature attacks only with its reaction\". Only a goblin that walks away gives it an attack.",
+  "should": "When the warlock takes the Attack action, they can forgo one attack to let the familiar make one with its reaction.",
+  "source": "SRD 5.1, Pact of the Chain; stories.md: \"The familiar does not attack, except the Pact of the Chain's with its reaction.\"",
+  "evidence": "sweep/evidence/A11-13.txt, sweep/evidence/A11-13-corvo.png",
+  "by_hand": "none for the attack; the master can roll in \"Dados\" and write the damage with \"Dano/Cura\"",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A11-8",
+  "area": "A11",
+  "situation": 24,
+  "title": "A drain asks for the save, says \"Se falhar: dano extra\", and on a failure nothing happens: the wizard keeps her full hit point maximum.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "A specter hits the wizard with \"Drenar vida\" for 9.",
+   "The master taps \"Aplicar\" on the card \"Drenar vida em Vela\": \"Pedir teste de resistência de Vela (CD 10, Constituição). Se falhar: dano extra\".",
+   "The app rolls 7 and she fails."
+  ],
+  "got": "Everyone reads that she failed. Her maximum stays 32, no extra damage comes, and no mark is left. \"Ajustar Vela\" shows the maximum as fixed text.",
+  "should": "Her maximum drops by the damage taken until a long rest, or the card says that this part is the master's.",
+  "source": "SRD 5.1, Specter, Life Drain: \"its hit point maximum is reduced by an amount equal to the damage taken\"",
+  "evidence": "sweep/evidence/A11-24.txt, sweep/evidence/A11-24-mestre.png, sweep/evidence/A11-24-celular.png",
+  "by_hand": "none for the maximum; the table remembers not to heal above the lower number",
+  "sure": "no, because one failed save was seen (the wight's card reads the same)"
+ },
+ {
+  "id": "s2-A11-9",
+  "area": "A11",
+  "situation": 24,
+  "title": "The shadow hits and nobody is told that the wizard loses Strength.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "A shadow hits the wizard with \"Drenar força\".",
+   "The master looks at the turn card and at the player's page."
+  ],
+  "got": "The damage lands. No card, no text and no reminder of the 1d4 Strength appears, though the specter and the wight do bring a card.",
+  "should": "A reminder with the trait's text, as the other two have.",
+  "source": "SRD 5.1, Shadow, Strength Drain: \"the target's Strength score is reduced by 1d4\"",
+  "evidence": "sweep/evidence/A11-24d.txt",
+  "by_hand": "The master knows it by heart, rolls 1d4 with free dice and the table keeps the number on paper.",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A11-10",
+  "area": "A11",
+  "situation": 25,
+  "title": "The ogre is drawn on four squares, but only one of them is the ogre: a staff cannot hit it from its right side and the wizard can walk into its body.",
+  "kind": "confusing",
+  "often": "each fight",
+  "steps": [
+   "An ogre stands on the map, drawn two squares wide and two tall.",
+   "The wizard stands in the square touching the right edge of the drawing and attacks with her staff.",
+   "Then she walks into the drawing."
+  ],
+  "got": "\"The target is beyond the attack's range\": it counts 3 m. From the left edge the same attack counts 1.5 m. The ogre cannot reach her on that side either. Walking into the drawing is accepted, and the ogre's token shrinks to one square. A line breath of a dragon also leaves from the corner of its drawing, and a rider beside a horse on that side reads that it is too far.",
+  "should": "The drawing covers what counts, or the reach is counted from the drawing's edge.",
+  "source": "rules.md, Stinking Cloud and Silence: \"a creature stands on one square\"; SRD 5.1, Creature Size: a Large creature takes 10 by 10 ft",
+  "evidence": "sweep/evidence/A11-19d.txt, sweep/evidence/A11-25.txt, sweep/evidence/A11-25b.txt, sweep/evidence/A11-19-mapa.png, sweep/evidence/A11-25-dentro.png",
+  "by_hand": "The master moves the ogre one square, 1 drag with \"Movimento forçado\".",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A11-11",
+  "area": "A11",
+  "situation": 19,
+  "title": "The horse falls and nothing asks its rider: no reaction and no save, for a fallen horse or for a rider knocked prone on it.",
+  "kind": "false",
+  "often": "rare",
+  "steps": [
+   "The wizard rides a horse marked as a trained mount.",
+   "The master marks the horse \"Derrubado\", then the wizard."
+  ],
+  "got": "No window opens for the player or the master. Both stay in the saddle with \"Derrubado\". When the horse drops to 0 hit points the window does open.",
+  "should": "A mount knocked prone opens the rider's reaction window; a rider knocked prone saves against DC 10.",
+  "source": "rules.md, RN-21: \"A mount knocked prone or defeated opens a reaction window for its rider\"",
+  "evidence": "sweep/evidence/A11-19g.txt, sweep/evidence/A11-19i.txt",
+  "by_hand": "The master asks for the save aloud, dismounts her and marks her prone, about 5 taps. Seen with a condition set by the master; a shove was not tried.",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A11-12",
+  "area": "A11",
+  "situation": 19,
+  "title": "The wizard ends her part of the turn and can no longer steer her own horse, which still has its part to play.",
+  "kind": "false",
+  "often": "rare",
+  "steps": [
+   "The wizard mounts a trained horse and ends her part.",
+   "The horse's part runs.",
+   "Her player moves the horse."
+  ],
+  "got": "\"It is not your turn\". She can end the horse's part but not move it. Before she ends her own part the same move works.",
+  "should": "The rider's player moves the mount, which acts right after the rider.",
+  "source": "rules.md, RN-21: \"acts right after the rider [...] and the rider's player moves it\"",
+  "evidence": "sweep/evidence/A11-19f.txt, sweep/evidence/A11-19i.txt",
+  "by_hand": "The master drags the horse, 1 drag.",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A11-13",
+  "area": "A11",
+  "situation": 19,
+  "title": "The wizard cannot ride the druid who turned into a horse, and the master cannot put her there either.",
+  "kind": "false",
+  "often": "rare",
+  "steps": [
+   "The druid becomes a riding horse beside the wizard.",
+   "The wizard, then the master, try to mount her on it.",
+   "The master tries to mark the druid as a mount."
+  ],
+  "got": "All three are refused: \"that combatant is not a willing mount\", \"a player's character is not a mount\".",
+  "should": "A willing Large horse carries her, at least by the master's hand.",
+  "source": "rules.md, RN-21: \"the master mounts any creature\"; SRD 5.1, Mounted Combat: \"A willing creature that is at least one size larger than you\"",
+  "evidence": "sweep/evidence/A11-19.txt, sweep/evidence/A11-19b.txt, sweep/evidence/A11-19e.txt",
+  "by_hand": "The master drags both tokens each turn, 2 drags.",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A11-14",
+  "area": "A11",
+  "situation": 12,
+  "title": "After the owl is defeated the wizard's phone says both \"Derrotado\" and, in the bar of her creatures, \"Nanquim · Espera · vez 7\".",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "The wizard's owl dies in a fight.",
+   "The player looks at the bar with their creatures."
+  ],
+  "got": "The bar goes on as if the owl waited for its turn.",
+  "should": "The bar says that the owl was defeated, or leaves it out.",
+  "source": "How a table plays: the player counts who still acts",
+  "evidence": "sweep/evidence/A11-12-barra.png, sweep/evidence/A11-12c.txt",
+  "by_hand": "none needed",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A12-1",
+  "area": "A12",
+  "situation": 8,
+  "title": "A blow that should kill outright leaves the wizard only \"Caída\", and nobody is told.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "The wizard has 5 of 32 hit points. A giant deals 42 in one blow.",
+   "In another turn the druid, at 0 of 38, takes 42 in one blow."
+  ],
+  "got": "The wizard is down with no failure marked. The druid gets the two failures of a critical hit. No page speaks of death.",
+  "should": "Both die at once: what is left of the damage reaches the hit point maximum.",
+  "source": "SRD 5.1, Instant Death: \"you die if the remaining damage equals or exceeds your hit point maximum\"",
+  "evidence": "sweep/evidence/A12-8.txt, sweep/evidence/A12-8b.txt, sweep/evidence/A12-08-macico.png, sweep/evidence/A12-08-mestre.png",
+  "by_hand": "The master does the sum, then rolls three failed death saves for the character over its turns and confirms the death. A quicker way was not looked for.",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A12-2",
+  "area": "A12",
+  "situation": 9,
+  "title": "Whoever comes back from 0 hit points is standing.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "The wizard falls to a sword.",
+   "Healing Word, a potion or a natural 20 on the death save brings her back."
+  ],
+  "got": "She is awake with no \"Derrubado\" and walks her full speed on the same turn.",
+  "should": "She is prone when she wakes and pays half her speed to stand.",
+  "source": "SRD 5.1, Unconscious: \"The creature drops whatever it's holding and falls prone\"",
+  "evidence": "sweep/evidence/A12-5b.txt, sweep/evidence/A12-9b.txt, sweep/evidence/A12-12b.txt, sweep/evidence/A12-05-vinte.png",
+  "by_hand": "The master marks \"Derrubado\" on whoever falls, about 4 taps.",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A12-3",
+  "area": "A12",
+  "situation": 9,
+  "title": "The master reads that healing still saves the dying wizard, and the druid who tries it reads that she already died.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "The wizard has three failures and the master has not confirmed the death.",
+   "The master's page says: \"Se alguém curar a Vela antes, ela volta.\"",
+   "The druid casts Healing Word on her, who shows as \"Caída\" and can be chosen."
+  ],
+  "got": "\"Não dá para curar quem já morreu.\" Nothing is spent. Only the master's own change of hit points brings her back.",
+  "should": "One answer on both pages, and no player reads of a death before the master confirms it.",
+  "source": "rules.md, RN-03: \"the app never says someone died before the master does\"; the refusal itself is decided in \"Death saves\" (RN-24)",
+  "evidence": "sweep/evidence/A12-9.txt, sweep/evidence/A12-04-mestre.png, sweep/evidence/A12-09-cura-3.png",
+  "by_hand": "The master gives her hit points with \"Dano/Cura\", about 3 taps, and the druid marks the slot as spent.",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A12-4",
+  "area": "A12",
+  "situation": 3,
+  "title": "The wizard is stable, or has three failures, and her phone still says \"Você rola o teste contra a morte no começo da sua vez.\"",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "The wizard reaches three successes, or three failures, or her death is confirmed.",
+   "She opens her page while it is somebody else's turn."
+  ],
+  "got": "The card shows \"3 sucessos, 0 falhas\" (or \"0 sucessos, 3 falhas\") and below it the line that tells her to roll. For the dead one it stays too.",
+  "should": "The line goes away when there is nothing left to roll.",
+  "source": "rules.md, RN-03: \"Three successes make them stable\"; no more saves are asked",
+  "evidence": "sweep/evidence/A12-06-morrendo.png, sweep/evidence/A12-04-tres-falhas.png, sweep/evidence/A12-04-morta.png",
+  "by_hand": "none needed",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A12-5",
+  "area": "A12",
+  "situation": 10,
+  "title": "Nobody can stabilize a fallen friend with first aid.",
+  "kind": "missing",
+  "often": "each session",
+  "steps": [
+   "The wizard is at 0. The warlock stands beside her on his turn and looks for first aid.",
+   "The master looks for a way to mark her stable."
+  ],
+  "got": "The actions are Preparar, Disparada, Desengajar, Esquivar, Ajudar, Esconder, Procurar and Usar um objeto. None stabilizes, and the master has no \"Estável\" to mark. Only the spell Estabilizar or healing does it.",
+  "should": "An action with a DC 10 Medicine check that makes her stable, or a mark the master can set.",
+  "source": "SRD 5.1, Stabilizing a Creature: \"You can use your action to administer first aid [...] and attempt to stabilize it, which requires a successful DC 10 Wisdom (Medicine) check\"",
+  "evidence": "sweep/evidence/A12-12-pocao.png, sweep/evidence/A12-04-mestre.png",
+  "by_hand": "none that leaves her stable at 0; the master may give her 1 hit point instead",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A12-6",
+  "area": "A12",
+  "situation": 14,
+  "title": "The fallen warlock's or wizard's temporary hit points never go down.",
+  "kind": "false",
+  "often": "rare",
+  "steps": [
+   "The wizard is at 0 with 8 temporary hit points.",
+   "She takes 5, and a turn later 10."
+  ],
+  "got": "Each hit counts its failures and the 8 temporary hit points stay, on both hits.",
+  "should": "The temporary ones are lost first.",
+  "source": "SRD 5.1, Temporary Hit Points: \"the temporary hit points are lost first\"",
+  "evidence": "sweep/evidence/A12-14b.txt",
+  "by_hand": "The master lowers them in \"Ajustar\", about 4 taps.",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A12-7",
+  "area": "A12",
+  "situation": 21,
+  "title": "The master confirms a death by exhaustion in a fight, and the warlock goes on playing.",
+  "kind": "false",
+  "often": "rare",
+  "steps": [
+   "In a fight the master opens \"Exaustão\", picks the warlock and level 6 and saves.",
+   "The dialog says: \"Em combate, Corvo vai para a confirmação de morte\". The master taps \"Confirmar a morte\"."
+  ],
+  "got": "No confirmation comes. The warlock keeps his hit points and his turn, and his attack is accepted. The other players read nothing.",
+  "should": "The master gets the question and the warlock dies.",
+  "source": "rules.md, RN-22: \"At level 6 the master confirms the death.\"",
+  "evidence": "sweep/evidence/A12-21b.txt, sweep/evidence/A12-21d.txt, sweep/evidence/A12-21-depois.png, sweep/evidence/A12-21-celular.png",
+  "by_hand": "The master puts him at 0 hit points: then the question appears with the three failures. About 5 taps.",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A12-8",
+  "area": "A12",
+  "situation": 16,
+  "title": "A player whose character died, or who comes late, cannot enter the fight that is running.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "The wizard dies in round 3. Her player makes another character, already approved.",
+   "The master opens \"Adicionar combatentes\".",
+   "In another fight that began with two of the party, the third one arrives."
+  ],
+  "got": "The form lists only NPCs and creatures. The request is refused: \"a player's character joins only before the combat begins\". The player watches until the fight ends.",
+  "should": "The character rolls initiative and joins, as a creature does.",
+  "source": "How a table plays: a split party comes together in the middle of a fight, and a new character is brought in at once",
+  "evidence": "sweep/evidence/A12-16.txt, sweep/evidence/A12-16c.txt, sweep/evidence/A12-16-adicionar.png, sweep/evidence/A12-16-nova.png",
+  "by_hand": "End the fight and begin another with everybody: all initiatives again, the monsters added and their hit points and conditions set by hand, more than 20 taps.",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A12-9",
+  "area": "A12",
+  "situation": 16,
+  "title": "The new character's card says \"Derrubado\", which was the dead one's condition.",
+  "kind": "confusing",
+  "often": "rare",
+  "steps": [
+   "The wizard dies prone in a fight that goes on.",
+   "Her player makes a new character and opens the session."
+  ],
+  "got": "The new character, at 32 of 32 and not in the fight, reads \"Derrubado\" under the armor class. It happened again with the next character.",
+  "should": "A clean card.",
+  "source": "Nothing said twice: the condition belongs to the dead character",
+  "evidence": "sweep/evidence/A12-16-nova.png, sweep/evidence/A12-16-nadir.png",
+  "by_hand": "none; it goes away with the fight, which was not checked",
+  "sure": "yes"
+ },
+ {
+  "id": "s2-A12-10",
+  "area": "A12",
+  "situation": 19,
+  "title": "The guide everybody cares about falls and is simply defeated: no death saves, and the druid's healing is refused.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "Benedita, a story NPC on the party's side, falls to 0.",
+   "The master looks for her death save.",
+   "The druid casts Healing Word on her."
+  ],
+  "got": "\"Only a player's character rolls death saves\" and \"a target is defeated\". She is out of the order.",
+  "should": "The master can let her fall unconscious and roll, and the druid can heal her.",
+  "source": "SRD 5.1, Monsters and Death: special nonplayer characters may \"fall unconscious and follow the same rules as player characters\"",
+  "evidence": "sweep/evidence/A12-22b.txt, sweep/evidence/A12-19-guia.png",
+  "by_hand": "The master rolls apart and gives her hit points back with \"Dano/Cura\", about 3 taps; the druid's slot is marked by hand.",
+  "sure": "no, because it was done once"
+ },
+ {
+  "id": "s2-A12-11",
+  "area": "A12",
+  "situation": 18,
+  "title": "The fight's summary says \"Ninguém caiu neste combate\" after the wizard fell and died in it.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "The wizard falls several times, dies and is revived.",
+   "The master ends the fight."
+  ],
+  "got": "Under \"Derrotados\": \"Ninguém caiu neste combate.\" In the second campaign the same page showed \"Jogadores em pé: 0 de 3\" above that line.",
+  "should": "The line speaks of enemies, or the fall is told.",
+  "source": "How a table plays: \"cair\" is the word the app uses for a character at 0",
+  "evidence": "sweep/evidence/A12-18-resumo.png, sweep/evidence/A12-17-mestre.png",
+  "by_hand": "none needed",
+  "sure": "yes"
+ }
+]

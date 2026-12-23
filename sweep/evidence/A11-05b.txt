@@ -1,0 +1,4 @@
+## A11 05b: dano radiante no zumbi pelo mestre
+M AdjustCombatantHitPoints {"combatantId": "<Zumbi 3>", "damage": {"amount": 9, "damageTypeKey": "damage-type:radiant"}}
+   => 400 invalid_argument: unmarshal message: unmarshal into *playv1.AdjustCombatantHitPointsRequest: proto: (line 1:176): invalid value for int32 field damage: { 
+-- Zumbi 3: {"hitPointsCurrent": 5, "hitPointsMax": 22}

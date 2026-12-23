@@ -1,0 +1,11 @@
+## A12 14b: 8 temporários a 0: 5 e depois 10
+M ApplyPendingDamage {"pendingDamageId": "273df343-e7fe-47c2-8fe9-d026f911d1db", "amount": 5}
+   => {"pendingDamage": {"id": "273df343-e7fe-47c2-8fe9-d026f911d1db", "attackerId": "<Gigante>", "targetId": "<Vela>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_APPLIED", "critical": true, "diceCount": 6, "diceSides": 8, "bonus": 6, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "roll": {"diceCount": 6, "diceSides": 8, "modifier": 6, "total": 12, "physical": true}, "amount": 12, "appliedAmount": 5, "deathFailuresAdded": 2, "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}}
+M EndTurn => vez de Vela
+M EndTurn => vez de Goblin
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Carniçal
+M EndTurn => vez de Gigante
+M ApplyPendingDamage {"pendingDamageId": "66092deb-dff3-43cb-8291-5921673f6a89", "amount": 10}
+   => {"pendingDamage": {"id": "66092deb-dff3-43cb-8291-5921673f6a89", "attackerId": "<Gigante>", "targetId": "<Vela>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_APPLIED", "critical": true, "diceCount": 6, "diceSides": 8, "bonus": 6, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "roll": {"diceCount": 6, "diceSides": 8, "modifier": 6, "total": 12, "physical": true}, "amount": 12, "appliedAmount": 10, "deathFailuresAdded": 2, "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}}

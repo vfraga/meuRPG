@@ -1,0 +1,14 @@
+## A11 20: mímico escondido, revelado no meio da luta
+J1 EndTurn => vez de Baú
+M SetCombatantHidden {"combatantId": "<Baú>", "hidden": false}
+   => {}
+[mestre] rodada 1 vez Baú
+   Baú HURT PV 40/58 CA 12 @6,5 mov=15
+   log: {"q": "?->", "kind": "MONSTERS_ADDED", "monsters": [{"combatantId": "<Baú>", "label": "Baú", "hitPoints": 58}, {"combatantId": "<Goblin 1>", "label": "Goblin 1", "hitPoints": 7}, {"combatantId": "<Goblin 2>", "label": "Goblin 2", "hitPoints": 7}, {"combatantId": "<Dragoa>", "label": "Dragoa", "hitPoints": 195}]}
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "?->Baú", "kind": "HIT_POINTS_ADJUSTED", "hitPointsDelta": -18, "hitPointsAfter": 40}
+   log: {"q": "?->Baú", "kind": "REVEAL_CHANGED"}
+[Vela] rodada 1 vez Baú
+   Baú HURT @6,5
+   ficha Vela: PV 32/32 temp 0 slots []
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}

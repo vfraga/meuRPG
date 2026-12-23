@@ -1,0 +1,13 @@
+## A11 02b: urso: garras duas vezes
+M EndTurn => vez de Lobo 2
+M EndTurn => vez de Lobo 1
+M EndTurn => vez de Goblin 2
+M EndTurn => vez de Vela
+M EndTurn => vez de Goblin 3
+M EndTurn => vez de Goblin 4
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Goblin 1
+M EndTurn => vez de Urso
+-- Urso -> Salvia basic:1: 8 MISS ROLL_MODE_NORMAL []
+-- Urso -> Salvia basic:1: 8 MISS ROLL_MODE_NORMAL []

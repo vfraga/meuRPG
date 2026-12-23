@@ -1,0 +1,73 @@
+## A12 15b: revivida; depois morta de novo e tarde demais (12 rodadas)
+[mestre] rodada 4 vez Tomé
+   Vela DEAD CA 12 @5,5 fal=3 derrotado mov=30
+   deaths: [{"combatantId": "<Vela>", "name": "Vela", "deathRound": 4, "fitsRevivify": true, "revivifyBlocked": false, "isPlayerCharacter": true, "characterId": "<Vela>"}]
+   log: {"q": "?->", "kind": "MONSTERS_ADDED", "monsters": [{"combatantId": "<Goblin>", "label": "Goblin", "hitPoints": 7}]}
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Tomé->", "kind": "SPELL_CAST", "keyNamePt": "Estabilizar", "spell": {"targets": [{"targetId": "<Vela>", "targetLabel": "Vela", "effect": {"outcome": "SPELL_EFFECT_OUTCOME_NOT_AFFECTED", "reason": "SPELL_EFFECT_REASON_NOT_AT_ZERO", "hitPointsBefore": 32}, "cover": "COVER_DEGREE_NONE"}], "effectKind": "SPELL_EFFECT_KIND_ZERO_HP"}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [8], "total": 8, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_FAILURE", "failures": 1}, "byMaster": true}
+   log: {"q": "Tomé->", "kind": "SPELL_CAST", "keyNamePt": "Estabilizar", "spell": {"targets": [{"targetId": "<Vela>", "targetLabel": "Vela", "effect": {"outcome": "SPELL_EFFECT_OUTCOME_AFFECTED", "hitPointsBefore": 0}, "cover": "COVER_DEGREE_NONE"}], "effectKind": "SPELL_EFFECT_KIND_ZERO_HP"}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [1], "total": 1, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_CRITICAL_FAILURE", "failures": 2}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [1], "total": 1, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_CRITICAL_FAILURE", "failures": 3, "dying": true}}
+   log: {"q": "?->Vela", "kind": "DEATH_CONFIRMED"}
+[Vela] rodada 4 vez Tomé
+   Vela DEAD @5,5 fal=3 derrotado mov=30
+   deaths: [{"combatantId": "<Vela>", "name": "Vela", "deathRound": 4, "isPlayerCharacter": true, "characterId": "<Vela>"}]
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Tomé->", "kind": "SPELL_CAST", "keyNamePt": "Estabilizar", "spell": {"targets": [{"targetId": "<Vela>", "targetLabel": "Vela", "effect": {"outcome": "SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}, "cover": "COVER_DEGREE_NONE"}], "effectKind": "SPELL_EFFECT_KIND_ZERO_HP"}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [8], "total": 8, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_FAILURE", "failures": 1}, "byMaster": true}
+   log: {"q": "Tomé->", "kind": "SPELL_CAST", "keyNamePt": "Estabilizar", "spell": {"targets": [{"targetId": "<Vela>", "targetLabel": "Vela", "effect": {"outcome": "SPELL_EFFECT_OUTCOME_AFFECTED"}, "cover": "COVER_DEGREE_NONE"}], "effectKind": "SPELL_EFFECT_KIND_ZERO_HP"}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [1], "total": 1, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_CRITICAL_FAILURE", "failures": 2}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [1], "total": 1, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_CRITICAL_FAILURE", "failures": 3}}
+   log: {"q": "?->Vela", "kind": "DEATH_CONFIRMED"}
+[Corvo] rodada 4 vez Tomé
+   Vela DEAD @5,5 fal=3 derrotado
+   ficha Corvo: PV 38/38 temp 0 slots []
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Tomé->", "kind": "SPELL_CAST", "keyNamePt": "Estabilizar", "spell": {"targets": [{"targetId": "<Vela>", "targetLabel": "Vela", "effect": {"outcome": "SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}, "cover": "COVER_DEGREE_NONE"}], "effectKind": "SPELL_EFFECT_KIND_ZERO_HP"}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"outcome": "DEATH_SAVE_OUTCOME_FAILURE", "failures": 1}, "byMaster": true}
+   log: {"q": "Tomé->", "kind": "SPELL_CAST", "keyNamePt": "Estabilizar", "spell": {"targets": [{"targetId": "<Vela>", "targetLabel": "Vela", "effect": {"outcome": "SPELL_EFFECT_OUTCOME_AFFECTED"}, "cover": "COVER_DEGREE_NONE"}], "effectKind": "SPELL_EFFECT_KIND_ZERO_HP"}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"outcome": "DEATH_SAVE_OUTCOME_CRITICAL_FAILURE", "failures": 2}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"outcome": "DEATH_SAVE_OUTCOME_CRITICAL_FAILURE", "failures": 3}}
+   log: {"q": "?->Vela", "kind": "DEATH_CONFIRMED"}
+## A12 15b: revivida; depois morta de novo e tarde demais (12 rodadas)
+M EndTurn => vez de Vela
+M EndTurn => vez de Corvo
+M EndTurn => vez de Goblin
+M EndTurn => vez de Tomé
+M EndTurn => vez de Vela
+M EndTurn => vez de Corvo
+M ConfirmDeath {"combatantId": "<Vela>"}
+   => {}
+M EndTurn => vez de Goblin
+M EndTurn => vez de Tomé
+M EndTurn => vez de Corvo
+M EndTurn => vez de Goblin
+M EndTurn => vez de Tomé
+M EndTurn => vez de Corvo
+M EndTurn => vez de Goblin
+M EndTurn => vez de Tomé
+M EndTurn => vez de Corvo
+M EndTurn => vez de Goblin
+M EndTurn => vez de Tomé
+M EndTurn => vez de Corvo
+M EndTurn => vez de Goblin
+M EndTurn => vez de Tomé
+M EndTurn => vez de Corvo
+M EndTurn => vez de Goblin
+M EndTurn => vez de Tomé
+M EndTurn => vez de Corvo
+M EndTurn => vez de Goblin
+M EndTurn => vez de Tomé
+M EndTurn => vez de Corvo
+M EndTurn => vez de Goblin
+M EndTurn => vez de Tomé
+M EndTurn => vez de Corvo
+M EndTurn => vez de Goblin
+M EndTurn => vez de Tomé
+M EndTurn => vez de Corvo
+M EndTurn => vez de Goblin
+M EndTurn => vez de Tomé
+M EndTurn => vez de Corvo
+M EndTurn => vez de Goblin
+M EndTurn => vez de Tomé

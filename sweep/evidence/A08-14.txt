@@ -1,0 +1,56 @@
+## A08 14: empurrar: ogro, gigante, empate, afastar 1,5 m
+M EndTurn => vez de Vela
+M EndTurn => vez de Goblin
+M EndTurn => vez de Corvo
+M EndTurn => vez de Gigante
+M EndTurn => vez de Ogro
+M EndTurn => vez de Lobo
+M EndTurn => vez de Salvia
+-- {'Salvia': (5, 4, None), 'Goblin': (4, 2, None), 'Gigante': (7, 4, None), 'Ogro': (4, 2, None)}
+-- Salvia SHOVE Gigante: 400 failed_precondition: the target is more than one size larger [{"reason": "CONTEST_BLOCKED_REASON_TARGET_TOO_BIG"}]
+-- Salvia SHOVE Ogro: 400 failed_precondition: the target is beyond your reach [{"reason": "ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH", "missingFt": 5}]
+[mestre] rodada 6 vez Salvia
+   Ogro UNHURT PV 59/59 CA 11 @4,2 mov=40
+[Salvia] rodada 6 vez Salvia
+   Ogro UNHURT @4,2
+   ficha Salvia: PV 35/38 temp 0 slots []
+[Vela] rodada 6 vez Salvia
+   Ogro UNHURT @4,2
+   ficha Vela: PV 28/32 temp 0 slots [(1, 2)]
+## A08 14: empurrar: gigante grande demais, ogro afastado, empate, derrubado
+-- {'Salvia': (5, 4, None), 'Goblin': (9, 9, None), 'Gigante': (12, 2, None), 'Ogro': (6, 4, None)}
+-- Salvia SHOVE Ogro 19 x 2: {'status': 'CONTEST_STATUS_AWAITING_OUTCOME', 'waitingFor': 'CONTEST_WAIT_FOR_PLAYER'}
+J2 ResolveShove {"contestId": "929a187f-096e-4184-b391-5813ebf2235f", "outcome": "SHOVE_OUTCOME_PUSH"}
+   => {"contest": {"id": "929a187f-096e-4184-b391-5813ebf2235f", "kind": "CONTEST_KIND_CONTEST", "purpose": "CONTEST_PURPOSE_SHOVE", "status": "CONTEST_STATUS_RESOLVED", "initiatorId": "<Salvia>", "defenderId": "<Ogro>", "initiatorRoll": {"skill": "CONTEST_SKILL_ATHLETICS", "skillKey": "skill:athletics", "faces": [19], "modifier": 1, "total": 20, "physical": true, "mode": "ROLL_MODE_KIND_NORMAL", "bonusKnown": true}, "winner": "CONTEST_WINNER_INITIATOR", "shoveOutcome": "SHOVE_OUTCOME_PUSH", "waitingFor": "CONTEST_WAIT_FOR_NONE", "round": 6, "createdAt": "2026-12-23T02:33:40.246344Z"}}
+-- {'Ogro': (7, 4, None)}
+[mestre] rodada 6 vez Salvia
+   Ogro UNHURT PV 59/59 CA 11 @7,4 mov=40
+   log: {"q": "Salvia->Ogro", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_SHOVE_PUSHED"}}
+[Salvia] rodada 6 vez Salvia
+   Ogro UNHURT @7,4
+   ficha Salvia: PV 35/38 temp 0 slots []
+   log: {"q": "Salvia->Ogro", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_SHOVE_PUSHED"}}
+[Vela] rodada 6 vez Salvia
+   Ogro UNHURT @7,4
+   ficha Vela: PV 28/32 temp 0 slots [(1, 2)]
+   log: {"q": "Salvia->Ogro", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_SHOVE_PUSHED"}}
+M EndTurn => vez de Vela
+M EndTurn => vez de Goblin
+M EndTurn => vez de Corvo
+M EndTurn => vez de Gigante
+M EndTurn => vez de Ogro
+M EndTurn => vez de Lobo
+M EndTurn => vez de Salvia
+-- Salvia SHOVE Ogro 14 x 11: {'status': 'CONTEST_STATUS_RESOLVED', 'waitingFor': 'CONTEST_WAIT_FOR_NONE'}
+-- {'Ogro': (6, 4, None)}
+M EndTurn => vez de Vela
+M EndTurn => vez de Goblin
+M EndTurn => vez de Corvo
+M EndTurn => vez de Gigante
+M EndTurn => vez de Ogro
+M EndTurn => vez de Lobo
+M EndTurn => vez de Salvia
+-- Salvia SHOVE Ogro 19 x 2: {'status': 'CONTEST_STATUS_AWAITING_OUTCOME', 'waitingFor': 'CONTEST_WAIT_FOR_PLAYER'}
+J2 ResolveShove {"contestId": "882f2e9e-9a18-4b91-a85a-5d6e6d3c2eff", "outcome": "SHOVE_OUTCOME_PRONE"}
+   => {"contest": {"id": "882f2e9e-9a18-4b91-a85a-5d6e6d3c2eff", "kind": "CONTEST_KIND_CONTEST", "purpose": "CONTEST_PURPOSE_SHOVE", "status": "CONTEST_STATUS_RESOLVED", "initiatorId": "<Salvia>", "defenderId": "<Ogro>", "initiatorRoll": {"skill": "CONTEST_SKILL_ATHLETICS", "skillKey": "skill:athletics", "faces": [19], "modifier": 1, "total": 20, "physical": true, "mode": "ROLL_MODE_KIND_NORMAL", "bonusKnown": true}, "winner": "CONTEST_WINNER_INITIATOR", "shoveOutcome": "SHOVE_OUTCOME_PRONE", "waitingFor": "CONTEST_WAIT_FOR_NONE", "round": 8, "createdAt": "2026-12-23T02:33:51.001610Z"}}
+-- {'Ogro': (6, 4, ['Derrubado'])}

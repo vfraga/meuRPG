@@ -1,0 +1,2 @@
+## A08 23: martelo-sino: dois danos, lentidão só no texto; a arma como o jogador lê
+-- deslocamento do ogro depois do golpe: 40

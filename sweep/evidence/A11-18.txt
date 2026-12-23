@@ -1,0 +1,12 @@
+## A11 18: cãozinho de latão: chamar, morder, remendar, quebrar
+J1 CastSummon {"characterId": "<Tilo>", "spellKey": "spell:feature-class-caldeireiro-005f6d--chamar-o-caozinho@mesa", "grantedBy": "feature:class-caldeireiro-005f6d--chamar-o-caozinho@mesa", "summon": {"option": 0, "creatureKeys": ["creature:caozinho-de-latao@mesa"], "names": ["Pilão"]}}
+   => {"creatureIds": ["38ab8229-0ed3-435e-aa73-82c600b3f9a2"], "vitals": {"characterId": "<Tilo>", "name": "Tilo", "playerUserId": "8c588c27-3016-4979-a23d-45ef9fc64306", "hitPointsCurrent": 31, "hitPointsMax": 31, "spellSlots": [{"level": 1, "total": 3}], "hitDice": [{"faces": 8, "count": 4}], "hitDiceTotal": 4, "revision": 1, "updatedAt": "2026-12-23T03:04:51.693569Z", "resources": [{"key": "corda", "namePt": "Chamar o cãozinho", "total": 1, "used": 1, "recharge": "RECHARGE_LONG_REST"}, {"key": "remendos", "namePt": "Remendar", "total": 3, "recharge": "RECHARGE_SHORT_REST"}]}}
+-- Pilão: {"hitPointsCurrent": 22, "hitPointsMax": 22}
+M EndTurn => vez de Pilão
+-- Pilão -> Goblin creature:caozinho-de-latao@mesa#dentada-de-lat-o: 20 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 1, "diceSides": 6, "bonus": 2, "damageTypePt": "perfurante", "roll": {"diceCount": 1, "diceSides": 6, "modifier": 2, "total": 6, "physical": true}, "amount": 6}
+M EndTurn => vez de Salvia
+M EndTurn => vez de Goblin
+M EndTurn => vez de Ogro
+M EndTurn => vez de Corvo
+M EndTurn => vez de Tilo

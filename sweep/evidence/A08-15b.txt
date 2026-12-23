@@ -1,0 +1,19 @@
+## A08 15b: controle: sem usar arma leve antes
+M EndTurn => vez de Ogro
+M EndTurn => vez de Corvo
+J3 EndTurn => vez de Vela
+M EndTurn => vez de Salvia
+M EndTurn => vez de Lobo
+M EndTurn => vez de Goblin
+M MoveCombatant {"combatantId": "<Goblin>", "col": 12, "row": 5}
+   => {"provoked": true}
+## A08 15b: de novo: ataque de oportunidade depois de atacar com arma leve
+M EndTurn => vez de Homem-rato
+M EndTurn => vez de Pino
+-- Pino -> Ogro weapon:martelo-sino@mesa: 18 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 1, "diceSides": 6, "bonus": 3, "damageTypePt": "concussão", "roll": {"diceCount": 1, "diceSides": 6, "faces": [6], "modifier": 3, "total": 9}, "amount": 9, "parts": [{"key": "weapon", "labelPt": "Martelo-sino", "diceCount": 1, "diceSides": 6, "flat": 3, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "available": true}]}
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Diabrete
+M EndTurn => vez de Ogro
+## A08 15b: de novo: o aviso ao jogador

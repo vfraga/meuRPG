@@ -1,0 +1,13 @@
+## A11 19d: cavalo de dois quadrados: distância para montar e para atacar
+M EndTurn => vez de Ogro
+M EndTurn => vez de Fagulha
+M EndTurn => vez de Baio
+M EndTurn => vez de Salvia
+M EndTurn => vez de Vela
+-- Vela (6, 4) Baio (4,4): ataque [('Baio', 10)] montar [{'combatantId': '137e9cd0-17dd-4a70-8af5-b25769797e04', 'costDft': 150, 'refusal': 'MOUNT_REFUSAL_TOO_FAR'}]
+-- Vela (6, 5) Baio (4,4): ataque [('Baio', 10)] montar [{'combatantId': '137e9cd0-17dd-4a70-8af5-b25769797e04', 'costDft': 150, 'refusal': 'MOUNT_REFUSAL_TOO_FAR'}]
+-- Vela (5, 6) Baio (4,4): ataque [('Baio', 10)] montar [{'combatantId': '137e9cd0-17dd-4a70-8af5-b25769797e04', 'costDft': 150, 'refusal': 'MOUNT_REFUSAL_TOO_FAR'}]
+-- Vela (3, 4) Baio (4,4): ataque [('Baio', 5)] montar [{'combatantId': '137e9cd0-17dd-4a70-8af5-b25769797e04', 'costDft': 150}]
+-- Vela (4, 3) Baio (4,4): ataque [('Baio', 5)] montar [{'combatantId': '137e9cd0-17dd-4a70-8af5-b25769797e04', 'costDft': 150}]
+-- Vela (12, 8) Ogro (10,8): [('Ogro', 10)]
+-- Vela (9, 8) Ogro (10,8): [('Ogro', 5)]

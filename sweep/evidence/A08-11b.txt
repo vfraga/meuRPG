@@ -1,0 +1,21 @@
+## A08 11b: repetição: machadinha duas vezes no mesmo turno
+J3 RollAttack {"attackerId": "<Corvo>", "attackKey": "equipment:handaxe", "targetId": "<Goblin>", "d20Face": 4}
+   => {"roll": {"attackerId": "<Corvo>", "targetId": "<Goblin>", "attackKey": "equipment:handaxe", "d20": {"diceCount": 1, "diceSides": 20, "faces": [4], "modifier": 3, "total": 7, "physical": true}, "outcome": "ATTACK_OUTCOME_MISS", "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}}
+J3 RollAttack {"attackerId": "<Corvo>", "attackKey": "equipment:handaxe", "targetId": "<Goblin>", "d20Face": 4}
+   => {"roll": {"attackerId": "<Corvo>", "targetId": "<Goblin>", "attackKey": "equipment:handaxe", "d20": {"diceCount": 1, "diceSides": 20, "faces": [4], "modifier": 3, "total": 7, "physical": true}, "outcome": "ATTACK_OUTCOME_MISS", "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}}
+[mestre] rodada 4 vez Corvo
+   Corvo  PV 38/38 CA 13 @8,5 acao-usada bonus-usada mov=30
+   log: {"q": "Corvo->Goblin", "kind": "ATTACK", "keyNamePt": "Adaga", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [17], "modifier": 5, "total": 22, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 1, "diceSides": 4, "modifier": 2, "total": 5, "physical": true}, "amount": 5, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}, "hitPointsAfter": 2, "asReaction": true, "targetArmorClass": 15}
+   log: {"q": "?->Goblin", "kind": "HIT_POINTS_ADJUSTED", "hitPointsDelta": 5, "hitPointsAfter": 7}
+   log: {"q": "Goblin->", "kind": "MOVED", "distanceFt": 25, "distanceDft": 250, "spentDft": 250}
+   log: {"q": "Goblin->", "kind": "MOVED", "distanceFt": 15, "distanceDft": 150, "spentDft": 150}
+   log: {"q": "Corvo->Goblin", "kind": "ATTACK", "keyNamePt": "Machadinha", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [4], "modifier": 3, "total": 7, "physical": true}, "targetArmorClass": 15}
+   log: {"q": "Corvo->Goblin", "kind": "ATTACK", "keyNamePt": "Machadinha", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [4], "modifier": 3, "total": 7, "physical": true}, "targetArmorClass": 15}
+[Corvo] rodada 4 vez Corvo
+   Corvo  @8,5 acao-usada bonus-usada mov=30
+   ficha Corvo: PV 38/38 temp 0 slots []
+   log: {"q": "Corvo->Goblin", "kind": "ATTACK", "keyNamePt": "Adaga", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [17], "modifier": 5, "total": 22, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 5, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}, "asReaction": true}
+   log: {"q": "Goblin->", "kind": "MOVED", "distanceFt": 25, "distanceDft": 250, "spentDft": 250}
+   log: {"q": "Goblin->", "kind": "MOVED", "distanceFt": 15, "distanceDft": 150, "spentDft": 150}
+   log: {"q": "Corvo->Goblin", "kind": "ATTACK", "keyNamePt": "Machadinha", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [4], "modifier": 3, "total": 7, "physical": true}}
+   log: {"q": "Corvo->Goblin", "kind": "ATTACK", "keyNamePt": "Machadinha", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [4], "modifier": 3, "total": 7, "physical": true}}

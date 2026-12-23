@@ -1,0 +1,9 @@
+## A11 25b: bordão contra o ogro, colado nele pela direita
+M EndTurn => vez de Corvo
+M EndTurn => vez de Ogro
+M EndTurn => vez de Fagulha
+M EndTurn => vez de Baio
+M EndTurn => vez de Salvia
+M EndTurn => vez de Vela
+J1 RollAttack {"attackerId": "<Vela>", "attackKey": "equipment:quarterstaff", "targetId": "<Ogro>", "d20Face": 5}
+   => 400 failed_precondition: the target is beyond the attack's range [{"reason": "ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH", "missingFt": 5}]

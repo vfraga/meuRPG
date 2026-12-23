@@ -1,0 +1,15 @@
+## A11 10b: diabrete contra Onda Trovejante da Vela
+M EndTurn => vez de Vela
+J1 CastSpell {"casterId": "<Vela>", "spellKey": "spell:thunderwave", "slot": {"level": 1}, "targets": [{"combatantId": "<Diabrete>"}], "direction": {"dx": 0, "dy": -1}}
+   => {"cast": {"castId": "957a8739-5e39-4d3a-968d-88eeadcc33ac", "spellKey": "spell:thunderwave", "slot": {"level": 1}, "targets": [{"combatantId": "<Diabrete>", "save": {"outcome": "SAVE_OUTCOME_FAILED", "dc": 14}, "pendingDamageId": "574c70bc-8b7c-411f-b7f1-ea9a61d96839", "cover": "COVER_DEGREE_NONE", "attackMode": "ROLL_MODE_NORMAL"}], "pendingDamages": [{"id": "574c70bc-8b7c-411f-b7f1-ea9a61d96839", "attackerId": "<Vela>", "targetId": "<Diabrete>", "attackKey": "spell:thunderwave", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 2, "diceSides": 8, "damageTypeKey": "damage-type:thunder", "damageTypePt": "trovejante", "castId": "957a8739-5e39-4d3a-968d-88eeadcc33ac"}]}, "area": {"origin": {"col": 5, "row": 5}, "squares": [{"col": 4, "row": 2}, {"col": 5, "row": 2}, {"col": 6, "row": 2}, {"col": 4, "row": 3}, {"col": 5, "row": 3}, {"col": 6, "row": 3}, {"col": 4, "row": 4}, {"col": 5, "row": 4}, {"col": 6, "row": 4}]}}
+[mestre] rodada 4 vez Vela
+   Diabrete BADLY_HURT PV 3/10 CA 13 @5,2 mov=20
+   log: {"q": "Vela->", "kind": "TURN_PART_ENDED", "byMaster": true}
+   log: {"q": "Fanático->Vela", "kind": "EFFECT", "effect": {"sourceKey": "spell:hold-person", "sourceNamePt": "Imobilizar Pessoa", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Vela"], "reason": "ended_by_master"}}
+   log: {"q": "Vela->", "kind": "SPELL_CAST", "keyNamePt": "Onda Trovejante", "spell": {"slot": {"level": 1}, "targets": [{"targetId": "<Diabrete>", "targetLabel": "Diabrete", "save": {"outcome": "SAVE_OUTCOME_FAILED", "roll": {"diceCount": 2, "diceSides": 20, "faces": [4, 6], "modifier": 1, "total": 7, "countedIndex": 1}, "bonusKnown": true, "dc": 14, "mode": "ROLL_MODE_ADVANTAGE"}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 2, "diceSides": 8, "faces": [5, 2], "to
+[Vela] rodada 4 vez Vela
+   Diabrete BADLY_HURT @5,2
+   ficha Vela: PV 32/32 temp 0 slots [(1, 1)]
+   log: {"q": "Vela->", "kind": "TURN_PART_ENDED", "byMaster": true}
+   log: {"q": "Fanático->Vela", "kind": "EFFECT", "effect": {"sourceKey": "spell:hold-person", "sourceNamePt": "Imobilizar Pessoa", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Vela"], "reason": "ended_by_master"}}
+   log: {"q": "Vela->", "kind": "SPELL_CAST", "keyNamePt": "Onda Trovejante", "spell": {"slot": {"level": 1}, "targets": [{"targetId": "<Diabrete>", "targetLabel": "Diabrete", "save": {"outcome": "SAVE_OUTCOME_FAILED", "dc": 14}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 2, "diceSides": 8, "faces": [5, 2], "total": 7}, "amount": 7, "damageTypeKey": "damage-type:thunder", "damageTypePt": "trovejante"}, "cover": "COVER_DEGREE_NONE", "pushedFt": 10}]}}

@@ -1,0 +1,34 @@
+## A11 19: a maga monta na druida em forma de cavalo; depois derrubados
+M EndTurn => vez de Vela
+J1 MountCombatant {"riderId": "<Vela>", "mountId": "<Salvia>"}
+   => 400 failed_precondition: that combatant is not a willing mount [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_A_MOUNT", "combatantIds": ["<Salvia>"]}]
+-- Vela: {"hitPointsCurrent": 32, "hitPointsMax": 32}
+M EndTurn => vez de Corvo
+M EndTurn => vez de Ogro
+M EndTurn => vez de Fagulha
+M EndTurn => vez de Salvia
+-- {'Salvia': (8, 6, None), 'Vela': (5, 5, None)}
+[mestre] rodada 2 vez Salvia
+   Salvia  PV 38/38 forma Cavalo de montaria 13/13 CA 10 @8,6 cond=Derrubado mov=45 efeitos=None
+   Vela  PV 32/32 CA 12 @5,5 mov=30
+   log: {"q": "?->", "kind": "MONSTERS_ADDED", "monsters": [{"combatantId": "<Ogro>", "label": "Ogro", "hitPoints": 59}]}
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Salvia->", "kind": "WILD_SHAPE", "wildShape": {"beastKey": "monster:riding-horse", "beastNamePt": "Cavalo de montaria", "started": true}}
+   log: {"q": "Salvia->", "kind": "MOVED", "distanceFt": 15, "distanceDft": 150, "spentDft": 150}
+   log: {"q": "?->Salvia", "kind": "CONDITIONS_CHANGED", "conditions": ["condition:prone"]}
+[Vela] rodada 2 vez Salvia
+   Salvia  forma Cavalo de montaria None/None @8,6 cond=Derrubado
+   Vela  @5,5 mov=30
+   ficha Vela: PV 32/32 temp 0 slots []
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Salvia->", "kind": "WILD_SHAPE", "wildShape": {"beastKey": "monster:riding-horse", "beastNamePt": "Cavalo de montaria", "started": true}}
+   log: {"q": "Salvia->", "kind": "MOVED", "distanceFt": 15, "distanceDft": 150, "spentDft": 150}
+   log: {"q": "?->Salvia", "kind": "CONDITIONS_CHANGED", "conditions": ["condition:prone"]}
+[Salvia] rodada 2 vez Salvia
+   Salvia  forma Cavalo de montaria 13/13 @8,6 cond=Derrubado mov=45 efeitos=None
+   Vela  @5,5
+   ficha Salvia: PV 38/38 temp 0 slots [] forma Cavalo de montaria 13
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Salvia->", "kind": "WILD_SHAPE", "wildShape": {"beastKey": "monster:riding-horse", "beastNamePt": "Cavalo de montaria", "started": true}}
+   log: {"q": "Salvia->", "kind": "MOVED", "distanceFt": 15, "distanceDft": 150, "spentDft": 150}
+   log: {"q": "?->Salvia", "kind": "CONDITIONS_CHANGED", "conditions": ["condition:prone"]}

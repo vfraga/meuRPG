@@ -1,0 +1,3 @@
+## A11 12c: a coruja morre outra vez
+M AdjustCombatantHitPoints {"combatantId": "<Nanquim>", "damage": 9}
+   => {}

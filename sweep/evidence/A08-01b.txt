@@ -1,0 +1,5 @@
+## A08 01b: bordão com as duas mãos
+J1 RollAttack {"attackerId": "<Vela>", "attackKey": "equipment:quarterstaff", "targetId": "<Ogro 1>", "twoHanded": true, "d20Face": 12}
+   => {"roll": {"attackerId": "<Vela>", "targetId": "<Ogro 1>", "attackKey": "equipment:quarterstaff", "d20": {"diceCount": 1, "diceSides": 20, "faces": [12], "modifier": 3, "total": 15, "physical": true}, "outcome": "ATTACK_OUTCOME_HIT", "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}, "pendingDamage": {"id": "5d41b075-3e2f-439e-a422-892c33e2c03c", "attackerId": "<Vela>", "targetId": "<Ogro 1>", "attackKey": "equipment:quarterstaff", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 1, "diceSides": 6, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão"}}
+J1 RollDamage {"pendingDamageId": "5d41b075-3e2f-439e-a422-892c33e2c03c", "typedSum": 8}
+   => 400 invalid_argument: typed_sum must be 1 to 6 

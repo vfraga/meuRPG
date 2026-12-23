@@ -1,0 +1,5 @@
+## A11 19h: luta limpa: montar, guiar antes e depois de encerrar, queda, morte do cavalo
+-- {'Vela': (11, 9, None), 'Baio': (11, 9, None)}
+-- {'Vela': (11, 9, None), 'Baio': (11, 9, None)}
+-- {'Vela': (11, 9, None), 'Baio': (11, 9, None)}
+-- Baio: {"hitPointsCurrent": 0, "hitPointsMax": 13, "defeated": true}

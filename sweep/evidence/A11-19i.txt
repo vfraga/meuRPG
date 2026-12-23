@@ -1,0 +1,7 @@
+## A11 19i: montada: derrubar
+-- {'Vela': (5, 9, ['Derrubado']), 'Baio': (5, 9, ['Derrubado'])}
+J1 EndTurn => vez de Baio
+## A11 19i: montada: encerrar
+J1 EndTurn {"expectedCombatantId": "<Vela>"}
+   => {}
+J1 EndTurn => vez de Ogro

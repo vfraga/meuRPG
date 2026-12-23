@@ -1,0 +1,52 @@
+## A08 04: besta: longe demais, longo alcance, colado
+J1 RollAttack {"attackerId": "<Vela>", "attackKey": "equipment:crossbow-light", "targetId": "<Ogro 2>", "d20Face": 10}
+   => 400 failed_precondition: the action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_ACTION_USED"}]
+[Vela] rodada 1 vez Vela
+   Vela  @5,5 acao-usada mov=30
+   Salvia  @5,7
+   Corvo  @5,9
+   Gárgula UNHURT @6,8
+   Ogro 1 UNHURT @6,5
+   Ogro 2 UNHURT @19,12
+   ficha Vela: PV 28/32 temp 0 slots []
+## A08 04: besta: longo alcance e colado
+J1 RollAttack {"attackerId": "<Vela>", "attackKey": "equipment:crossbow-light", "targetId": "<Ogro 2>", "d20Face": 10}
+   => 400 invalid_argument: the roll takes 2 d20: type 2 face(s) in d20_faces 
+[Vela] rodada 2 vez Vela
+   Vela  @5,5 mov=30
+   ficha Vela: PV 28/32 temp 0 slots []
+[mestre] rodada 2 vez Vela
+   Vela  PV 28/32 CA 12 @5,5 mov=30
+   log: {"q": "Ogro 1->Vela", "kind": "ATTACK", "keyNamePt": "Clava grande", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 2, "diceSides": 20, "faces": [1, 1], "modifier": 6, "total": 7, "physical": true}, "targetArmorClass": 12, "modeChange": {"suggestedMode": "ROLL_MODE_NORMAL", "mode": "ROLL_MODE_ADVANTAGE", "byMaster": true}, "reason": "terreno alto"}
+## A08 04: besta leve: colada a um inimigo, alcance longo, fora do alcance
+J1 RollAttack {"attackerId": "<Vela>", "attackKey": "equipment:crossbow-light", "targetId": "<Ogro 2>", "d20Faces": [15, 14]}
+   => {"roll": {"attackerId": "<Vela>", "targetId": "<Ogro 2>", "attackKey": "equipment:crossbow-light", "d20": {"diceCount": 2, "diceSides": 20, "faces": [15, 14], "modifier": 5, "total": 19, "physical": true, "countedIndex": 1}, "outcome": "ATTACK_OUTCOME_HIT", "cover": "COVER_DEGREE_HALF", "coverSource": "COVER_SOURCE_MAP", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_DISADVANTAGE", "suggestedMode": "ROLL_MODE_DISADVANTAGE", "sources": [{"kind": "ADVANTAGE_SOURCE_KIND_HOSTILE_NEARBY", "effect": "ROLL_MODE_DISADVANTAGE", "textPt": "Um inimigo a 1,5 m de quem ataca à distância: desvantagem"}]}, "pendingDamage": {"id": "20b478a7-05f8-41aa-857f-4c6e76d76dec", "attackerId": "<Vela>", "targetId": "<Ogro 2>", "attackKey": "equipment:crossbow-light", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 1, "diceSides": 8, "bonus": 2, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+J1 RollDamage {"pendingDamageId": "20b478a7-05f8-41aa-857f-4c6e76d76dec", "rollInApp": true}
+   => {"pendingDamage": {"id": "20b478a7-05f8-41aa-857f-4c6e76d76dec", "attackerId": "<Vela>", "targetId": "<Ogro 2>", "attackKey": "equipment:crossbow-light", "status": "PENDING_DAMAGE_STATUS_APPLIED", "diceCount": 1, "diceSides": 8, "bonus": 2, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "roll": {"diceCount": 1, "diceSides": 8, "faces": [8], "modifier": 2, "total": 10}, "amount": 10}}
+[Vela] rodada 2 vez Vela
+   Ogro 2 HURT @19,12
+   ficha Vela: PV 28/32 temp 0 slots []
+   log: {"q": "Vela->Ogro 2", "kind": "ATTACK", "keyNamePt": "Besta leve", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 2, "diceSides": 20, "faces": [15, 14], "modifier": 5, "total": 19, "physical": true, "countedIndex": 1}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 10, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}, "coverSource": "COVER_SOURCE_MAP"}
+[mestre] rodada 2 vez Vela
+   Ogro 2 HURT PV 49/59 CA 11 @19,12 mov=40
+   log: {"q": "Vela->Ogro 2", "kind": "ATTACK", "keyNamePt": "Besta leve", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 2, "diceSides": 20, "faces": [15, 14], "modifier": 5, "total": 19, "physical": true, "countedIndex": 1}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 1, "diceSides": 8, "faces": [8], "modifier": 2, "total": 10}, "amount": 10, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}, "hitPointsAfter": 49, "coverSource": "COVER_SOURCE_MAP", "targe
+M UndoLastAction {"expectedEventId": "df283309-6919-4f45-8e81-c03cce68e214"}
+   => {}
+-- desfeito pelo mestre: a vez, a ação e a munição voltam?
+[Vela] rodada 2 vez Vela
+   Vela  @5,5 acao-usada mov=30
+   Ogro 2 UNHURT @19,12
+   ficha Vela: PV 28/32 temp 0 slots []
+[mestre] rodada 2 vez Vela
+   Vela  PV 28/32 CA 12 @5,5 acao-usada mov=30
+   Ogro 2 UNHURT PV 59/59 CA 11 @19,12 mov=40
+[Salvia] rodada 2 vez Vela
+   Vela  @5,5
+   Ogro 2 UNHURT @19,12
+   ficha Salvia: PV 38/38 temp 0 slots []
+   log: {"q": "Ogro 1->Vela", "kind": "ATTACK", "keyNamePt": "Clava grande", "outcome": "ATTACK_OUTCOME_MISS"}
+   log: {"q": "Vela->Ogro 2", "kind": "ATTACK", "keyNamePt": "Besta leve", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL"}, "coverSource": "COVER_SOURCE_MAP"}
+J1 RollAttack {"attackerId": "<Vela>", "attackKey": "equipment:dagger", "targetId": "<Ogro 2>", "d20Face": 15}
+   => 400 failed_precondition: the action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_ACTION_USED"}]
+J1 RollAttack {"attackerId": "<Vela>", "attackKey": "equipment:dagger", "targetId": "<Gárgula>", "d20Faces": [15, 14]}
+   => 400 failed_precondition: the action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_ACTION_USED"}]

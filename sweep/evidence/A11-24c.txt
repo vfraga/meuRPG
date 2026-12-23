@@ -1,0 +1,2 @@
+## A11 24c: aplicar as drenagens pendentes
+-- Vela: {"hitPointsCurrent": 23, "hitPointsMax": 32}

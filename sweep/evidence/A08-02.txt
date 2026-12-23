@@ -1,0 +1,20 @@
+## A08 02: 20 natural e 1 natural
+M RollAttack {"attackerId": "<Goblin 1>", "attackKey": "basic:0", "targetId": "<Vela>", "d20Face": 20}
+   => {"roll": {"attackerId": "<Goblin 1>", "targetId": "<Vela>", "attackKey": "basic:0", "d20": {"diceCount": 1, "diceSides": 20, "faces": [20], "modifier": 4, "total": 24, "physical": true}, "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "targetArmorClass": 12, "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}, "pendingDamage": {"id": "fd3ef8f1-7f0b-4230-86ff-9484abc41345", "attackerId": "<Goblin 1>", "targetId": "<Vela>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "critical": true, "diceCount": 2, "diceSides": 6, "bonus": 2, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}}
+M RollDamage {"pendingDamageId": "fd3ef8f1-7f0b-4230-86ff-9484abc41345", "rollInApp": true}
+   => {"pendingDamage": {"id": "fd3ef8f1-7f0b-4230-86ff-9484abc41345", "attackerId": "<Goblin 1>", "targetId": "<Vela>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_ROLLED", "critical": true, "diceCount": 2, "diceSides": 6, "bonus": 2, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "roll": {"diceCount": 2, "diceSides": 6, "faces": [1, 2], "modifier": 2, "total": 5}, "amount": 5, "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}}
+[mestre] rodada 1 vez Goblin 1
+   Vela  PV 32/32 CA 12 @5,5 acao-usada mov=30
+   log: {"q": "Goblin 1->Vela", "kind": "ATTACK", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [20], "modifier": 4, "total": 24, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_ROLLED", "roll": {"diceCount": 2, "diceSides": 6, "faces": [1, 2], "modifier": 2, "total": 5}, "amount": 5, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}, "targetArmorClass": 12}
+[Vela] rodada 1 vez Goblin 1
+   Vela  @5,5 acao-usada mov=30
+   ficha Vela: PV 32/32 temp 0 slots []
+   log: {"q": "Goblin 1->Vela", "kind": "ATTACK", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_ROLLED", "amount": 5, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}}
+[Salvia] rodada 1 vez Goblin 1
+   Vela  @5,5
+   ficha Salvia: PV 38/38 temp 0 slots []
+   log: {"q": "Goblin 1->Vela", "kind": "ATTACK", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_ROLLED", "amount": 5, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}}
+[Corvo] rodada 1 vez Goblin 1
+   Vela  @5,5
+   ficha Corvo: PV 38/38 temp 0 slots []
+   log: {"q": "Goblin 1->Vela", "kind": "ATTACK", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_ROLLED", "amount": 5, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}}

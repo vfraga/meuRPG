@@ -1,0 +1,11 @@
+## A11 03: cão do inferno: sopro e recarga
+M EndTurn => vez de Zumbi 3
+M EndTurn => vez de Zumbi 1
+M EndTurn => vez de Zumbi 2
+M EndTurn => vez de Sapo
+M EndTurn => vez de Vela
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Cão
+M UseCreatureAction {"combatantId": "<Cão>", "actionKey": "monster:hell-hound#fire-breath", "direction": {"dx": 1, "dy": 0}, "origin": {"col": 4, "row": 5}, "targetIds": ["<Vela>", "<Salvia>", "<Corvo>"]}
+   => 400 invalid_argument: unmarshal message: unmarshal into *playv1.UseCreatureActionRequest: proto: (line 1:246): error parsing "origin", oneof meurpg.play.v1.UseCreatureActionRequest.area is already set 

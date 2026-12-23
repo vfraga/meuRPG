@@ -1,0 +1,9 @@
+## A11 22b: gastar ações lendárias; ogro de 80 PV com nome novo
+M SpendLegendaryAction {"combatantId": "<Dragoa>", "optionKey": "detect"}
+   => {}
+M SpendLegendaryAction {"combatantId": "<Dragoa>", "optionKey": "wing-attack"}
+   => {}
+M SpendLegendaryAction {"combatantId": "<Dragoa>", "optionKey": "tail-attack"}
+   => 400 failed_precondition: the option is not made this way [{"reason": "ENCOUNTER_BLOCKED_REASON_LEGENDARY_WRONG_KIND"}]
+M EndTurn => vez de Goblin 1
+M EndTurn => vez de Dragoa

@@ -1,0 +1,13 @@
+## A12 16c: luta só com Íris e Salvia; Corvo chega depois
+## A12 16c: luta só com Íris e Salvia; Corvo chega depois
+M AddCombatants {"participants": [{"characterId": "<Corvo>", "count": 1}]}
+   => 400 invalid_argument: a player's character joins only before the combat begins, and once 
+M EndTurn => vez de Goblin
+M EndTurn => vez de Salvia
+M EndTurn => vez de Íris
+M EndTurn => vez de Goblin
+M EndTurn => vez de Salvia
+M EndTurn => vez de Íris
+M EndTurn => vez de Goblin
+M AddCombatants {"participants": [{"characterId": "<Nadir>", "count": 1}]}
+   => 400 invalid_argument: a player's character joins only before the combat begins, and once 

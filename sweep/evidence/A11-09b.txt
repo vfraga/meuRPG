@@ -1,0 +1,32 @@
+## A11 09b: fanático: imobilizar pessoa, concentração, dano
+M EndTurn => vez de Carniçal 1
+M EndTurn => vez de Vela
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Estirge
+M EndTurn => vez de Morcego
+M EndTurn => vez de Diabrete
+M EndTurn => vez de Carniçal 2
+M EndTurn => vez de Fanático
+M CastSpell {"casterId": "<Fanático>", "spellKey": "spell:hold-person", "slot": {"level": 2}, "targets": [{"combatantId": "<Vela>"}]}
+   => {}
+[mestre] rodada 3 vez Fanático
+   Vela  PV 32/32 CA 12 @5,5 cond=Paralisado rotulos={'effectId': 'c8ec67c6-7424-4cfd-8c9c-3b6565a9f40a', 'textPt': 'Paralisado'} efeitos=None
+   Fanático UNHURT PV 33/33 CA 13 @9,5 conc=Imobilizar Pessoa acao-usada mov=30
+   log: {"q": "?->Vela", "kind": "CONDITIONS_CHANGED"}
+   log: {"q": "Fanático->", "kind": "MOVED", "distanceFt": 46, "distanceDft": 461}
+   log: {"q": "Fanático->", "kind": "SPELL_CAST", "keyNamePt": "Imobilizar Pessoa", "spell": {"slot": {"level": 2}, "targets": [{"targetId": "<Vela>", "targetLabel": "Vela", "save": {"outcome": "SAVE_OUTCOME_FAILED", "roll": {"diceCount": 1, "diceSides": 20, "faces": [5], "modifier": 4, "total": 9}, "bonusKnown": true, "dc": 11, "mode": "ROLL_MODE_NORMAL"}, "cover": "COVER_DEGREE_NONE"}], "concentrating": true}}
+[Vela] rodada 3 vez Fanático
+   Vela  @5,5 cond=Paralisado rotulos={'effectId': 'c8ec67c6-7424-4cfd-8c9c-3b6565a9f40a', 'textPt': 'Paralisado'} efeitos=None
+   Fanático UNHURT @9,5 conc=Imobilizar Pessoa
+   ficha Vela: PV 32/32 temp 0 slots []
+   log: {"q": "?->Vela", "kind": "CONDITIONS_CHANGED"}
+   log: {"q": "Fanático->", "kind": "MOVED", "distanceFt": 46, "distanceDft": 461}
+   log: {"q": "Fanático->", "kind": "SPELL_CAST", "keyNamePt": "Imobilizar Pessoa", "spell": {"slot": {"level": 2}, "targets": [{"targetId": "<Vela>", "targetLabel": "Vela", "save": {"outcome": "SAVE_OUTCOME_FAILED", "roll": {"diceCount": 1, "diceSides": 20, "faces": [5], "modifier": 4, "total": 9}, "mode": "ROLL_MODE_NORMAL"}, "cover": "COVER_DEGREE_NONE"}], "concentrating": true}}
+M EndTurn => vez de Goblin
+M EndTurn => vez de Carniçal 1
+M EndTurn => vez de Vela
+M EndTurn => vez de None
+-- Salvia -> Fanático: 400 failed_precondition: it is not this combatant's turn [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN"}]
+-- Fanático: {"actionUsed": true, "hitPointsCurrent": 33, "hitPointsMax": 33}
+-- Vela: {"hitPointsCurrent": 32, "hitPointsMax": 32, "conditionNamesPt": ["Paralisado"]}

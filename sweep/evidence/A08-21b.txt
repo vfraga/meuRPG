@@ -1,0 +1,28 @@
+## A08 21b: Próximo turno tocado por engano: dá para voltar?
+M EndTurn => vez de Ogro
+M EndTurn => vez de Homem-rato
+M EndTurn => vez de Pino
+M EndTurn => vez de Salvia
+-- vez de Salvia
+-- nada a desfazer
+J1 RollAttack {"attackerId": "<Pino>", "attackKey": "equipment:glaive", "targetId": "<Homem-rato>", "d20Face": 12}
+   => 400 failed_precondition: it is not this combatant's turn [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN"}]
+M RollAttack {"attackerId": "<Pino>", "attackKey": "equipment:glaive", "targetId": "<Homem-rato>", "d20Face": 12}
+   => 400 failed_precondition: it is not this combatant's turn [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN"}]
+M EndTurn => vez de Corvo
+M EndTurn => vez de Diabrete
+M EndTurn => vez de Ogro
+M EndTurn => vez de Homem-rato
+M EndTurn => vez de Pino
+M EndTurn => vez de Salvia
+-- vez de Salvia
+-- nada a desfazer
+J1 RollAttack {"attackerId": "<Pino>", "attackKey": "equipment:glaive", "targetId": "<Homem-rato>", "d20Face": 12}
+   => 400 failed_precondition: it is not this combatant's turn [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN"}]
+M RollAttack {"attackerId": "<Pino>", "attackKey": "equipment:glaive", "targetId": "<Homem-rato>", "d20Face": 12}
+   => 400 failed_precondition: it is not this combatant's turn [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN"}]
+M EndTurn => vez de Corvo
+M EndTurn => vez de Diabrete
+M EndTurn => vez de Ogro
+M EndTurn => vez de Homem-rato
+M EndTurn => vez de Pino

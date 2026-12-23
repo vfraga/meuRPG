@@ -1,0 +1,33 @@
+## A11 08c: paralisada: ataca, passa, crítico de perto
+J1 RollAttack {"attackerId": "<Vela>", "attackKey": "spell:fire-bolt", "targetId": "<Carniçal 2>", "d20Face": 12}
+   => 400 failed_precondition: the combatant cannot act now [{"reason": "ENCOUNTER_BLOCKED_REASON_CANNOT_ACT"}]
+J1 EndTurn => vez de Salvia
+-- depois do turno: ['Paralisado'] avisos []
+M EndTurn => vez de Corvo
+M EndTurn => vez de Estirge
+M EndTurn => vez de Morcego
+M EndTurn => vez de Diabrete
+M EndTurn => vez de Carniçal 2
+-- Carniçal 2 -> Vela basic:1: 16 HIT ROLL_MODE_ADVANTAGE ['Alvo Paralisado: vantagem']
+-- dano: {"diceCount": 4, "diceSides": 4, "bonus": 2, "damageTypePt": "cortante", "roll": {"diceCount": 4, "diceSides": 4, "faces": [2, 2, 2, 3], "modifier": 2, "total": 11}, "amount": 11}
+[mestre] rodada 2 vez Carniçal 2
+   Vela  PV 14/32 CA 12 @5,5 cond=Paralisado
+   hitRiders: [{"id": "0f3b3d52-29c7-460d-bfae-3e1ab9f41348", "kind": "HIT_RIDER_KIND_CREATURE", "attackerId": "<Carniçal 2>", "targetId": "<Vela>", "saveDc": 10, "actionKey": "monster:ghoul#claws", "actionNamePt": "Garras", "conditionKey": "condition:paralyzed", "conditionNamePt": "Paralisado"}]
+   log: {"q": "?->", "kind": "MONSTERS_ADDED", "monsters": [{"combatantId": "<Estirge>", "label": "Estirge", "hitPoints": 2}, {"combatantId": "<Morcego>", "label": "Morcego", "hitPoints": 22}, {"combatantId": "<Diabrete>", "label": "Diabrete", "hitPoints": 10}, {"combatantId": "<Carniçal 1>", "label": "Carniçal 1", "hitPoints": 22}, {"combatantId": "<Carniçal 2>", "label": "Carniçal 2", "hitPoints
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Carniçal 2->", "kind": "MOVED", "distanceFt": 60, "distanceDft": 608}
+   log: {"q": "Carniçal 2->Vela", "kind": "ATTACK", "keyNamePt": "Garras", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [12], "modifier": 4, "total": 16, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 7, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}, "hitPointsAfter": 25, "targetArmorClass": 12}
+   log: {"q": "Carniçal 2->Vela", "kind": "HIT_RIDER", "hitRider": {"choice": "HIT_RIDER_CHOICE_APPLY", "result": "HIT_RIDER_LOG_RESULT_FAILED", "d20": 5, "saveTotal": 7, "dc": 10, "numbers": true, "actionKey": "monster:ghoul#claws", "actionNamePt": "Garras", "conditionKey": "condition:paralyzed", "conditionNamePt": "Paralisado", "durationText": "1 minute", "repeatSave": true}}
+   log: {"q": "Carniçal 1->", "kind": "MOVED", "distanceFt": 72, "distanceDft": 728}
+   log: {"q": "Carniçal 1->", "kind": "MOVED", "distanceFt": 15, "distanceDft": 150, "spentDft": 150}
+   log: {"q": "Carniçal 2->Vela", "kind": "ATTACK", "keyNamePt": "Garras", "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "attackRoll": {"diceCount": 2, "diceSides": 20, "faces": [12, 12], "modifier": 4, "total": 16, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 11, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}, "hitPointsAfter": 14, "targetArmorClass": 12}
+[Vela] rodada 2 vez Carniçal 2
+   Vela  @5,5 cond=Paralisado
+   ficha Vela: PV 14/32 temp 0 slots []
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Carniçal 2->", "kind": "MOVED", "distanceFt": 60, "distanceDft": 608}
+   log: {"q": "Carniçal 2->Vela", "kind": "ATTACK", "keyNamePt": "Garras", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 7, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}}
+   log: {"q": "Carniçal 2->Vela", "kind": "HIT_RIDER", "hitRider": {"choice": "HIT_RIDER_CHOICE_APPLY", "result": "HIT_RIDER_LOG_RESULT_FAILED", "d20": 5, "saveTotal": 7, "numbers": true, "actionNamePt": "Garras", "conditionKey": "condition:paralyzed", "conditionNamePt": "Paralisado", "durationText": "1 minute", "repeatSave": true}}
+   log: {"q": "Carniçal 1->", "kind": "MOVED", "distanceFt": 72, "distanceDft": 728}
+   log: {"q": "Carniçal 1->", "kind": "MOVED", "distanceFt": 15, "distanceDft": 150, "spentDft": 150}
+   log: {"q": "Carniçal 2->Vela", "kind": "ATTACK", "keyNamePt": "Garras", "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 11, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}}

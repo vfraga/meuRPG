@@ -1,0 +1,9 @@
+## A11 21: goblin muda de lado, sai, é a vez de quem sai
+M SetCombatantSide {"combatantId": "<Goblin 1>", "side": "COMBATANT_SIDE_PARTY"}
+   => {}
+M EndTurn => vez de Goblin 1
+M EndTurn => vez de Dragoa
+M EndTurn => vez de Goblin 2
+M RemoveCombatant {"combatantId": "<Goblin 2>"}
+   => {}
+-- nada a desfazer

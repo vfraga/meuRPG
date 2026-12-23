@@ -1,0 +1,5 @@
+## A11 24d: sombra: força
+M EndTurn => vez de Inumano
+M EndTurn => vez de Sombra
+-- Sombra -> Vela basic:0: 22 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 2, "diceSides": 6, "bonus": 2, "damageTypePt": "necrótico", "roll": {"diceCount": 2, "diceSides": 6, "modifier": 2, "total": 11, "physical": true}, "amount": 11}

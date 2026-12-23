@@ -1,0 +1,42 @@
+## A08 06: mordida com perfurante e fogo: PV temporários na maga, e um diabrete imune a fogo
+M RollAttack {"attackerId": "<Cão>", "attackKey": "basic:0", "targetId": "<Vela>", "d20Face": 17}
+   => 400 invalid_argument: the roll takes 2 d20: type 2 face(s) in d20_faces 
+## A08 06: mordida com perfurante e fogo: PV temporários na maga, e um diabrete imune a fogo
+-- Cão -> Vela: 404 not_found: combatant not found 
+[mestre] rodada 1 vez Cão
+   Vela  PV 32/32+5 CA 12 @5,5 mov=30
+   log: {"q": "?->", "kind": "COMBAT_ENDED"}
+[Salvia] rodada 1 vez Cão
+   Vela  @5,5
+   ficha Salvia: PV 38/38 temp 0 slots [(1, 1)]
+   log: {"q": "?->", "kind": "COMBAT_ENDED"}
+[Vela] rodada 1 vez Cão
+   Vela  @5,5 mov=30
+   ficha Vela: PV 32/32 temp 5 slots [(1, 2)]
+   log: {"q": "?->", "kind": "COMBAT_ENDED"}
+-- Cão -> Diabrete: 404 not_found: combatant not found 
+[mestre] rodada 1 vez Cão
+   Diabrete UNHURT PV 10/10 CA 13 @2,6 mov=20
+## A08 06: mordida com perfurante e fogo: PV temporários na maga, e um diabrete imune a fogo
+-- Cão -> Vela basic:0: 22 HIT ROLL_MODE_ADVANTAGE ['Táticas de Matilha: um aliado está a 1,5 m do alvo e não está incapacitado']
+-- dano: {"diceCount": 1, "diceSides": 8, "bonus": 3, "damageTypePt": "perfurante", "roll": {"diceCount": 1, "diceSides": 8, "faces": [5], "modifier": 3, "total": 15}, "amount": 15, "parts": [{"key": "weapon", "labelPt": "Mordida", "diceCount": 1, "diceSides": 8, "flat": 3, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "available": true}, {"key": "plan-damage-1", "labelPt": "fogo", "diceCount": 2, "diceSides": 6, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "selected": true, "available": true, "auto": true}]}
+[mestre] rodada 1 vez Cão
+   Vela  PV 22/32 CA 12 @5,5 mov=30
+   log: {"q": "?->", "kind": "MONSTERS_ADDED", "monsters": [{"combatantId": "<Cão>", "label": "Cão", "hitPoints": 45}, {"combatantId": "<Goblin>", "label": "Goblin", "hitPoints": 7}, {"combatantId": "<Diabrete>", "label": "Diabrete", "hitPoints": 10}]}
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Cão->Vela", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 2, "diceSides": 20, "faces": [17, 17], "modifier": 5, "total": 22, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 15, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "parts": [{"partKey": "weapon", "labelPt": "Mordida", "diceCount": 1, "diceSides": 8, "faces": [5], "flat": 3, "sum": 5, "counted": true, "damageTypeKey": "damage-type:pierc
+[Salvia] rodada 1 vez Cão
+   Vela  @5,5
+   ficha Salvia: PV 38/38 temp 0 slots [(1, 1)]
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Cão->Vela", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 15, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+[Vela] rodada 1 vez Cão
+   Vela  @5,5 mov=30
+   ficha Vela: PV 22/32 temp 0 slots [(1, 2)]
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Cão->Vela", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 15, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+-- Cão -> Diabrete basic:0: 22 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 1, "diceSides": 8, "bonus": 3, "damageTypePt": "perfurante", "roll": {"diceCount": 1, "diceSides": 8, "faces": [2], "modifier": 3, "total": 16}, "amount": 2, "parts": [{"key": "weapon", "labelPt": "Mordida", "diceCount": 1, "diceSides": 8, "flat": 3, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "available": true}, {"key": "plan-damage-1", "labelPt": "fogo", "diceCount": 2, "diceSides": 6, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "selected": true, "available": true, "auto": true}], "steps": [{"kind": "DAMAGE_STEP_KIND_IMMUNITY", "sourceKeys": ["monster:imp"], "labelPt": "Imunidade a fogo (Diabrete)", "before": 11, "damageTypeKey": "damage-type:fire"}, {"kind": "DAMAGE_STEP_KIND_RESISTANCE", "sourceKeys": ["monster:imp"], "labelPt": "Resistência a perfurante de ataque não mágico nem prateado (Diabrete)", "before": 5, "after": 2, "damageTypeKey": "damage-type:piercing"}]}
+[mestre] rodada 1 vez Cão
+   Diabrete HURT PV 8/10 CA 13 @2,6 mov=20
+   log: {"q": "Cão->Diabrete", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [17], "modifier": 5, "total": 22, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 2, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "parts": [{"partKey": "weapon", "labelPt": "Mordida", "diceCount": 1, "diceSides": 8, "faces": [2], "flat": 3, "sum": 2, "counted": true, "damageTypeKey": "damage-type:pierci

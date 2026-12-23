@@ -1,0 +1,40 @@
+## A11 02: urso: rotina de dois ataques em dois alvos
+M EndTurn => vez de Goblin 4
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Goblin 1
+M EndTurn => vez de Urso
+## A11 02: urso: mordida na Vela, garras na Salvia, terceira recusada
+-- Urso -> Vela basic:0: 20 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 1, "diceSides": 8, "bonus": 4, "damageTypePt": "perfurante", "roll": {"diceCount": 1, "diceSides": 8, "faces": [1], "modifier": 4, "total": 5}, "amount": 5}
+-- Urso -> Salvia basic:1: 20 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 2, "diceSides": 6, "bonus": 4, "damageTypePt": "cortante", "roll": {"diceCount": 2, "diceSides": 6, "faces": [2, 4], "modifier": 4, "total": 10}, "amount": 10}
+-- Urso -> Salvia: 400 failed_precondition: the Multiattack has no attacks left this turn [{"reason": "ENCOUNTER_BLOCKED_REASON_ATTACKS_USED"}]
+[mestre] rodada 1 vez Urso
+   Vela  PV 27/32 CA 12 @5,5 mov=30
+   Salvia  PV 28/38 CA 15 @5,6 mov=30
+   Urso UNHURT PV 34/34 CA 11 @6,5 acao-usada mov=40
+   log: {"q": "?->", "kind": "MONSTERS_ADDED", "monsters": [{"combatantId": "<Urso>", "label": "Urso", "hitPoints": 34}, {"combatantId": "<Lobo 1>", "label": "Lobo 1", "hitPoints": 11}, {"combatantId": "<Lobo 2>", "label": "Lobo 2", "hitPoints": 11}]}
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "?->", "kind": "MONSTERS_ADDED", "monsters": [{"combatantId": "<Goblin 1>", "label": "Goblin 1", "hitPoints": 2, "rolled": true, "dice": "2d6", "faces": [1, 1]}, {"combatantId": "<Goblin 2>", "label": "Goblin 2", "hitPoints": 11, "rolled": true, "dice": "2d6", "faces": [5, 6]}, {"combatantId": "<Goblin 3>", "label": "Goblin 3", "hitPoints": 11, "rolled": true, "dice": "2d6", "faces": [6, 5]}, {"combatantId": "8561b18a-0de4-470c-b983
+   log: {"q": "Corvo->", "kind": "TURN_PART_ENDED", "byMaster": true}
+   log: {"q": "Urso->Vela", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [15], "modifier": 5, "total": 20, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 5, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}, "hitPointsAfter": 27, "targetArmorClass": 12}
+   log: {"q": "Urso->Salvia", "kind": "ATTACK", "keyNamePt": "Garras", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [15], "modifier": 5, "total": 20, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 10, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}, "hitPointsAfter": 28, "targetArmorClass": 15}
+[Vela] rodada 1 vez Urso
+   Vela  @5,5 mov=30
+   Salvia  @5,6
+   Urso UNHURT @6,5
+   ficha Vela: PV 27/32 temp 0 slots []
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Corvo->", "kind": "TURN_PART_ENDED", "byMaster": true}
+   log: {"q": "Urso->Vela", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 5, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+   log: {"q": "Urso->Salvia", "kind": "ATTACK", "keyNamePt": "Garras", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 10, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}}
+[Salvia] rodada 1 vez Urso
+   Vela  @5,5
+   Salvia  @5,6 mov=30
+   Urso UNHURT @6,5
+   ficha Salvia: PV 28/38 temp 0 slots []
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Corvo->", "kind": "TURN_PART_ENDED", "byMaster": true}
+   log: {"q": "Urso->Vela", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 5, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+   log: {"q": "Urso->Salvia", "kind": "ATTACK", "keyNamePt": "Garras", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 10, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}}

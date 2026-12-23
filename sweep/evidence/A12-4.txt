@@ -1,0 +1,3 @@
+## A12 4: confirmar a morte
+M ConfirmDeath {"combatantId": "<Vela>"}
+   => {}

@@ -1,0 +1,29 @@
+## A08 07: homem-rato: adaga comum não há; adaga de prata, besta, e truque; pesada na mão de um pequeno
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Diabrete
+M EndTurn => vez de Ogro
+M EndTurn => vez de Homem-rato
+M EndTurn => vez de Pino
+-- Pino -> Homem-rato equipment:dagger: 21 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 1, "diceSides": 4, "bonus": 3, "damageTypePt": "perfurante", "roll": {"diceCount": 1, "diceSides": 4, "faces": [1], "modifier": 3, "total": 4}, "amount": 4, "parts": [{"key": "weapon", "labelPt": "Adaga", "diceCount": 1, "diceSides": 4, "flat": 3, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "available": true}]}
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Diabrete
+M EndTurn => vez de Ogro
+M EndTurn => vez de Homem-rato
+M EndTurn => vez de Pino
+-- Pino -> Homem-rato equipment:light-hammer: 21 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 1, "diceSides": 4, "bonus": 3, "damageTypePt": "concussão", "roll": {"diceCount": 1, "diceSides": 4, "faces": [1], "modifier": 3, "total": 4}, "amount": 4, "parts": [{"key": "weapon", "labelPt": "Martelo leve", "diceCount": 1, "diceSides": 4, "flat": 3, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "available": true}]}
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Diabrete
+M EndTurn => vez de Ogro
+M EndTurn => vez de Homem-rato
+M EndTurn => vez de Pino
+-- Pino -> Homem-rato equipment:glaive: 18 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 1, "diceSides": 10, "bonus": 3, "damageTypePt": "cortante", "roll": {"diceCount": 1, "diceSides": 10, "faces": [2], "modifier": 3, "total": 5}, "amount": 5, "parts": [{"key": "weapon", "labelPt": "Glaive", "diceCount": 1, "diceSides": 10, "flat": 3, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "available": true}]}
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+-- Corvo -> Homem-rato spell:eldritch-blast: 21 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 1, "diceSides": 10, "damageTypePt": "energia", "roll": {"diceCount": 1, "diceSides": 10, "faces": [7], "total": 7}, "amount": 7}

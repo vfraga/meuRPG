@@ -1,0 +1,15 @@
+## A11 13: bruxo e o diabrete da corrente
+J3 CastSummon {"characterId": "<Corvo>", "spellKey": "spell:find-familiar", "ritual": true, "summon": {"option": 0, "creatureKeys": ["monster:imp"], "names": ["Fagulha"]}}
+   => {"creatureIds": ["6aef015c-83df-4be4-a65d-0b7465b17ab9"]}
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Fagulha
+-- Fagulha: {"hitPointsCurrent": 10, "hitPointsMax": 10}
+J3 RollAttack {"attackerId": "<Fagulha>", "attackKey": "basic:0", "targetId": "<Goblin 1>", "d20Face": 15}
+   => 400 failed_precondition: this creature attacks only with its reaction [{"reason": "ENCOUNTER_BLOCKED_REASON_CREATURE_CANNOT_ATTACK"}]
+M EndTurn => vez de Goblin 2
+M EndTurn => vez de Ogro
+M EndTurn => vez de Goblin 1
+M EndTurn => vez de Vela
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo

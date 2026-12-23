@@ -1,0 +1,3 @@
+## A11 16: descanso curto como fera
+M TakeRest {"kind": "REST_KIND_SHORT"}
+   => {"vitals": [{"characterId": "<Salvia>", "name": "Salvia", "playerUserId": "c77c9b03-227e-4474-b9de-d952b5c2ff0a", "hitPointsCurrent": 36, "hitPointsMax": 38, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 3}, {"level": 3, "total": 2}], "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5, "revision": 25, "updatedAt": "2026-12-23T03:01:54.042665Z", "resources": [{"key": "wild_shape", "namePt": "Forma Selvagem", "total": 2, "recharge": "RECHARGE_SHORT_REST"}, {"key": "natural_recovery", "namePt": "Recuperação Natural", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "naturalRecoveryAllowance": 3, "attunementOpen": true}]}

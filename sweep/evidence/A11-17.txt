@@ -1,0 +1,4 @@
+## A11 17: conjurar animais: oito lobos, concentração quebrada
+J2 CastSpell {"casterId": "<Salvia>", "spellKey": "spell:conjure-animals", "slot": {"level": 3}, "summon": {"option": 3, "creatureKeys": ["monster:wolf", "monster:wolf", "monster:wolf", "monster:wolf", "monster:wolf", "monster:wolf", "monster:wolf", "monster:wolf"], "names": []}}
+   => 400 failed_precondition: set roll_in_app or d20_face: it is the initiative roll of the creatures [{"reason": "ENCOUNTER_BLOCKED_REASON_SUMMON_NEEDS_INITIATIVE"}]
+-- Salvia: {"hitPointsCurrent": 38, "hitPointsMax": 38}

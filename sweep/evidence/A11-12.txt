@@ -1,0 +1,31 @@
+## A11 12: coruja: ajuda no ataque, sai sem ataque de oportunidade, toque, olhos
+J1 Help {"combatantId": "<Nanquim>", "kind": "HELP_KIND_ATTACK", "allyId": "<Vela>", "targetId": "<Goblin 1>"}
+   => {"help": {"id": "4cd83cb7-7094-4516-81f5-fab855e432df", "kind": "HELP_KIND_ATTACK", "helperId": "<Nanquim>", "allyId": "<Vela>", "targetId": "<Goblin 1>", "expiresRound": 2}}
+M EndTurn => vez de Vela
+J1 StartFamiliarSight {"characterId": "<Vela>"}
+   => {"vitals": {"characterId": "<Vela>", "name": "Vela", "playerUserId": "8c588c27-3016-4979-a23d-45ef9fc64306", "hitPointsCurrent": 32, "hitPointsMax": 32, "spellSlots": [{"level": 1, "total": 4, "used": 1}, {"level": 2, "total": 3}, {"level": 3, "total": 2}], "hitDice": [{"faces": 6, "count": 5}], "hitDiceTotal": 5, "revision": 20, "updatedAt": "2026-12-23T02:57:45.520350Z", "resources": [{"key": "arcane_recovery", "namePt": "Recuperação Arcana", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "familiarSight": {"creatureId": "4354b6a1-7234-4e5e-94ed-0f94ca346a5f", "inCombat": true, "conditionsGiven": ["condition:blinded", "condition:deafened"]}, "arcaneRecoveryAllowance": 3}}
+-- Vela: {"actionUsed": true, "hitPointsCurrent": 32, "hitPointsMax": 32, "conditionNamesPt": ["Cego", "Surdo"]}
+[mestre] rodada 2 vez Vela
+   Vela  PV 32/32 CA 12 @5,5 cond=Cego,Surdo acao-usada mov=30
+   Nanquim UNHURT PV 1/1 CA 11 @7,5 acao-usada mov=24
+   log: {"q": "?->", "kind": "MONSTERS_ADDED", "monsters": [{"combatantId": "<Goblin 1>", "label": "Goblin 1", "hitPoints": 7}, {"combatantId": "<Goblin 2>", "label": "Goblin 2", "hitPoints": 7}]}
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Nanquim->", "kind": "MOVED", "distanceFt": 25, "distanceDft": 255, "spentDft": 255}
+   log: {"q": "Nanquim->Vela", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_HELPED"}}
+   log: {"q": "Nanquim->", "kind": "MOVED", "distanceFt": 10, "distanceDft": 100, "spentDft": 100}
+[Vela] rodada 2 vez Vela
+   Vela  @5,5 cond=Cego,Surdo acao-usada mov=30
+   Nanquim UNHURT PV 1/1 @7,5 acao-usada mov=24
+   ficha Vela: PV 32/32 temp 0 slots [(1, 1)]
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Nanquim->", "kind": "MOVED", "distanceFt": 25, "distanceDft": 255, "spentDft": 255}
+   log: {"q": "Nanquim->Vela", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_HELPED"}}
+   log: {"q": "Nanquim->", "kind": "MOVED", "distanceFt": 10, "distanceDft": 100, "spentDft": 100}
+[Salvia] rodada 2 vez Vela
+   Vela  @5,5 cond=Cego
+   Nanquim UNHURT @7,5
+   ficha Salvia: PV 38/38 temp 0 slots []
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Nanquim->", "kind": "MOVED", "distanceFt": 25, "distanceDft": 255, "spentDft": 255}
+   log: {"q": "Nanquim->Vela", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_HELPED"}}
+   log: {"q": "Nanquim->", "kind": "MOVED", "distanceFt": 10, "distanceDft": 100, "spentDft": 100}

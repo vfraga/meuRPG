@@ -1,0 +1,11 @@
+## A11 07b: estirge voa e bate de novo
+M EndTurn => vez de Zumbi 3
+M EndTurn => vez de Sapo
+M EndTurn => vez de Vela
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Cão
+M EndTurn => vez de Estirge
+-- {'Estirge': (4, 4, None)}
+-- Estirge -> Vela basic:0: 20 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 1, "diceSides": 4, "bonus": 3, "damageTypePt": "perfurante", "roll": {"diceCount": 1, "diceSides": 4, "faces": [1], "modifier": 3, "total": 4}, "amount": 4}

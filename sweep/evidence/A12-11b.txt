@@ -1,0 +1,16 @@
+## A12 11b: Estabilizar na caída; numa morta; Revivificar a tempo
+M EndTurn => vez de Corvo
+M EndTurn => vez de Goblin
+M EndTurn => vez de Tomé
+J2 CastSpell {"casterId": "<Tomé>", "spellKey": "spell:spare-the-dying", "targets": [{"combatantId": "<Vela>"}]}
+   => {"cast": {"castId": "dc19baf7-1627-42f4-88d4-3c14a9b397c9", "spellKey": "spell:spare-the-dying", "targets": [{"combatantId": "<Vela>", "effect": {"outcome": "SPELL_EFFECT_OUTCOME_AFFECTED"}, "cover": "COVER_DEGREE_NONE", "attackMode": "ROLL_MODE_NORMAL"}], "effectKind": "SPELL_EFFECT_KIND_ZERO_HP"}}
+M EndTurn => vez de Vela
+M EndTurn => vez de Corvo
+M EndTurn => vez de Goblin
+M EndTurn => vez de Tomé
+M EndTurn => vez de Vela
+M EndTurn => vez de Corvo
+M EndTurn => vez de Goblin
+M EndTurn => vez de Tomé
+M ConfirmDeath {"combatantId": "<Vela>"}
+   => {}

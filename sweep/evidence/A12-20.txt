@@ -1,0 +1,4 @@
+## A12 20: exaustão 1 a 3 no Corvo, na luta
+M EndTurn => vez de Vela
+M EndTurn => vez de Corvo
+## A12 20: exaustão 1 a 3 no Corvo, na luta

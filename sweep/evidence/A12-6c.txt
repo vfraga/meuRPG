@@ -1,0 +1,6 @@
+## A12 6c: carniçal colado
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Carniçal
+M RollAttack {"attackerId": "<Carniçal>", "attackKey": "basic:0", "targetId": "<Vela>", "d20Faces": [4, 15]}
+   => {"roll": {"attackerId": "<Carniçal>", "targetId": "<Vela>", "attackKey": "basic:0", "d20": {"diceCount": 2, "diceSides": 20, "faces": [4, 15], "modifier": 2, "total": 17, "physical": true, "countedIndex": 1}, "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "targetArmorClass": 12, "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_ADVANTAGE", "suggestedMode": "ROLL_MODE_ADVANTAGE", "sources": [{"kind": "ADVANTAGE_SOURCE_KIND_UNCONSCIOUS_TARGET", "effect": "ROLL_MODE_ADVANTAGE", "textPt": "Alvo Inconsciente: vantagem"}], "criticalOnHit": true}, "pendingDamage": {"id": "40df72f4-b68e-4d3f-b5a0-5d06de134a53", "attackerId": "<Carniçal>", "targetId": "<Vela>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "critical": true, "diceCount": 4, "diceSides": 6, "bonus": 2, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}}

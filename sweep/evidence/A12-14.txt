@@ -1,0 +1,11 @@
+## A12 14: PV temporários a 0
+M AdjustCharacterVitals {"characterId": "<Vela>", "hitPointsTemporary": 8, "expectedRevision": 20}
+   => {"vitals": {"characterId": "<Vela>", "name": "Vela", "playerUserId": "8c588c27-3016-4979-a23d-45ef9fc64306", "hitPointsMax": 32, "hitPointsTemporary": 8, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 3}, {"level": 3, "total": 2}], "hitDice": [{"faces": 6, "count": 5}], "hitDiceTotal": 5, "revision": 21, "updatedAt": "2026-12-23T03:22:20.181462Z", "resources": [{"key": "arcane_recovery", "namePt": "Recuperação Arcana", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "arcaneRecoveryAllowance": 3}}
+M EndTurn => vez de Vela
+M EndTurn => vez de Goblin
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Carniçal
+M EndTurn => vez de Gigante
+M ApplyPendingDamage {"pendingDamageId": "273df343-e7fe-47c2-8fe9-d026f911d1db", "amount": 5}
+   => 400 failed_precondition: the damage was not rolled yet [{"reason": "ENCOUNTER_BLOCKED_REASON_DAMAGE_NOT_ROLLED"}]

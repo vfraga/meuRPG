@@ -1,0 +1,18 @@
+## A08 12d: a fuga dá certo quando o goblin passa
+[mestre] rodada 2 vez Goblin
+   Salvia  PV 38/38 CA 15 @5,2 mov=30
+   Goblin UNHURT PV 7/7 CA 15 @5,3 acao-usada mov=30
+   log: {"q": "Goblin->Salvia", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_ESCAPE_FAILED"}}
+   log: {"q": "Goblin->Salvia", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_ESCAPED"}}
+[Salvia] rodada 2 vez Goblin
+   Salvia  @5,2 mov=30
+   Goblin UNHURT @5,3
+   ficha Salvia: PV 38/38 temp 0 slots []
+   log: {"q": "Goblin->Salvia", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_ESCAPE_FAILED"}}
+   log: {"q": "Goblin->Salvia", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_ESCAPED"}}
+[Vela] rodada 2 vez Goblin
+   Salvia  @5,2
+   Goblin UNHURT @5,3
+   ficha Vela: PV 28/32 temp 0 slots []
+   log: {"q": "Goblin->Salvia", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_ESCAPE_FAILED"}}
+   log: {"q": "Goblin->Salvia", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_ESCAPED"}}

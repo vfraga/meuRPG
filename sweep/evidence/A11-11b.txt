@@ -1,0 +1,10 @@
+## A11 11b: coruja: vez, ajuda, ataque recusado, voo, 0 PV
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Goblin 1
+M EndTurn => vez de Goblin 2
+M EndTurn => vez de Nanquim
+J1 RollAttack {"attackerId": "<Nanquim>", "attackKey": "basic:0", "targetId": "<Goblin 1>", "d20Face": 12}
+   => 400 failed_precondition: this creature cannot attack [{"reason": "ENCOUNTER_BLOCKED_REASON_CREATURE_CANNOT_ATTACK"}]
+J1 Help {"combatantId": "<Nanquim>", "allyId": "<Vela>", "targetId": "<Goblin 1>"}
+   => 400 invalid_argument: kind must be CHECK or ATTACK 

@@ -1,0 +1,32 @@
+## A08 18b: alvo invisível à mostra, e atacante invisível à mostra
+M SetCombatantHidden {"combatantId": "<Diabrete>", "hidden": false}
+   => {}
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Diabrete
+M EndTurn => vez de Ogro
+M EndTurn => vez de Homem-rato
+M EndTurn => vez de Pino
+-- {'Pino': (5, 5, None), 'Diabrete': (5, 4, ['Invisível'])}
+-- Pino -> Diabrete weapon:martelo-sino@mesa: 20 HIT ROLL_MODE_DISADVANTAGE ['Alvo Invisível: desvantagem']
+-- dano: {"diceCount": 1, "diceSides": 6, "bonus": 3, "damageTypePt": "concussão", "roll": {"diceCount": 1, "diceSides": 6, "faces": [3], "modifier": 3, "total": 6}, "amount": 6, "parts": [{"key": "weapon", "labelPt": "Martelo-sino", "diceCount": 1, "diceSides": 6, "flat": 3, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "available": true}]}
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Diabrete
+-- Diabrete -> Pino: 400 invalid_argument: unmarshal message: unmarshal into *playv1.RollAttackRequest: proto: (line 1:122): invalid value for int32 field d20Face: [ 
+[mestre] rodada 20 vez Diabrete
+   Pino  PV 32/38 CA 14 @5,5 acao-usada mov=25
+   Diabrete HURT PV 7/10 CA 13 @5,4 cond=Invisível mov=20
+   log: {"q": "?->Diabrete", "kind": "REVEAL_CHANGED"}
+   log: {"q": "?->Diabrete", "kind": "HIT_POINTS_ADJUSTED", "hitPointsAfter": 10}
+   log: {"q": "Pino->Diabrete", "kind": "ATTACK", "keyNamePt": "Martelo-sino", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 2, "diceSides": 20, "faces": [14, 14], "modifier": 6, "total": 20, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 3, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "parts": [{"partKey": "weapon", "labelPt": "Martelo-sino", "diceCount": 1, "diceSides": 6, "faces": [3], "flat": 3, "sum": 3, "counted": true, "damageTypeKey": "d
+[Pino] rodada 20 vez Diabrete
+   Pino  @5,5 acao-usada mov=25
+   Diabrete HURT @5,4
+   ficha Pino: PV 32/38 temp 0 slots []
+   log: {"q": "Pino->Diabrete", "kind": "ATTACK", "keyNamePt": "Martelo-sino", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 2, "diceSides": 20, "faces": [14, 14], "modifier": 6, "total": 20, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 6, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "parts": [{"partKey": "weapon", "labelPt": "Martelo-sino", "diceCount": 1, "diceSides": 6, "faces": [3], "flat": 3, "sum": 3, "counted": true, "damageTypeKey": "d
+[Salvia] rodada 20 vez Diabrete
+   Pino  @5,5
+   Diabrete HURT @5,4
+   ficha Salvia: PV 38/38 temp 0 slots []
+   log: {"q": "Pino->Diabrete", "kind": "ATTACK", "keyNamePt": "Martelo-sino", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 6, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão"}}

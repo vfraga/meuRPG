@@ -1,0 +1,2 @@
+## A12 16b: condições da Íris, que não está na luta
+-- [{"name": "Íris", "hitPointsCurrent": 32}]

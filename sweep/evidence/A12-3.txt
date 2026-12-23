@@ -1,0 +1,50 @@
+## A12 3: terceiro sucesso com falha no meio
+J1 EndTurn => vez de Goblin
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Carniçal
+M EndTurn => vez de Vela
+J1 RollDeathSave {"combatantId": "<Vela>", "d20Face": 15}
+   => {"deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [15], "total": 15, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 2, "failures": 1}}
+J1 EndTurn => vez de Goblin
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Carniçal
+M EndTurn => vez de Vela
+J1 RollDeathSave {"combatantId": "<Vela>", "d20Face": 5}
+   => {"deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [5], "total": 5, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_FAILURE", "successes": 2, "failures": 2}}
+J1 EndTurn => vez de Goblin
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Carniçal
+M EndTurn => vez de Vela
+J1 RollDeathSave {"combatantId": "<Vela>", "d20Face": 10}
+   => {"deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [10], "total": 10, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 3, "stable": true}}
+J1 EndTurn => vez de Goblin
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Carniçal
+M EndTurn => vez de Vela
+[mestre] rodada 7 vez Vela
+   Vela STABLE PV 0/32 CA 12 @5,5 suc=3 mov=30
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [13], "total": 13, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 1}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [7], "total": 7, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_FAILURE", "successes": 1, "failures": 1}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [15], "total": 15, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 2, "failures": 1}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [5], "total": 5, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_FAILURE", "successes": 2, "failures": 2}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [10], "total": 10, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 3, "stable": true}}
+[Vela] rodada 7 vez Vela
+   Vela STABLE @5,5 suc=3 mov=30
+   ficha Vela: PV 0/32 temp 0 slots []
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [13], "total": 13, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 1}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [7], "total": 7, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_FAILURE", "successes": 1, "failures": 1}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [15], "total": 15, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 2, "failures": 1}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [5], "total": 5, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_FAILURE", "successes": 2, "failures": 2}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [10], "total": 10, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 3, "stable": true}}
+[Salvia] rodada 7 vez Vela
+   Vela STABLE @5,5 suc=3
+   ficha Salvia: PV 38/38 temp 0 slots []
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 1}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"outcome": "DEATH_SAVE_OUTCOME_FAILURE", "successes": 1, "failures": 1}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 2, "failures": 1}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"outcome": "DEATH_SAVE_OUTCOME_FAILURE", "successes": 2, "failures": 2}}
+   log: {"q": "Vela->", "kind": "DEATH_SAVE", "deathSave": {"outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 3, "stable": true}}

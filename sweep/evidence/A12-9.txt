@@ -1,0 +1,12 @@
+## A12 9: Palavra Curativa na caída com 3 falhas
+M EndTurn => vez de Vela
+M EndTurn => vez de Goblin
+M EndTurn => vez de Salvia
+J2 CastSpell {"casterId": "<Salvia>", "spellKey": "spell:healing-word", "slot": {"level": 1}, "targets": [{"combatantId": "<Vela>"}]}
+   => 400 failed_precondition: the target is dead and regains no hit points [{"reason": "ENCOUNTER_BLOCKED_REASON_TARGET_DEAD"}]
+-- nada a desfazer
+J2 CastSpell {"casterId": "<Salvia>", "spellKey": "spell:healing-word", "slot": {"level": 1}, "targets": [{"combatantId": "<Vela>"}], "rollInApp": true}
+   => 400 failed_precondition: the target is dead and regains no hit points [{"reason": "ENCOUNTER_BLOCKED_REASON_TARGET_DEAD"}]
+M EndTurn => vez de Corvo
+M EndTurn => vez de Carniçal
+M EndTurn => vez de Vela

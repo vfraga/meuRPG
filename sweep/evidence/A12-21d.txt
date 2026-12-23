@@ -1,0 +1,2 @@
+## A12 21d: depois de confirmar na tela do mestre
+-- {"hitPointsCurrent": 1, "deathFailures": 3, "exhaustionLevel": 6}

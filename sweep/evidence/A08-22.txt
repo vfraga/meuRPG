@@ -1,0 +1,108 @@
+## A08 22: dano e concentração: dois golpes, dois testes
+M EndTurn => vez de Salvia
+J2 CastSpell {"casterId": "<Salvia>", "spellKey": "spell:faerie-fire", "slot": {"level": 1}, "rollInApp": true, "origin": {"col": 11, "row": 5}}
+   => 400 invalid_argument: this spell has no area to place on this map: list its targets 
+[mestre] rodada 2 vez Salvia
+   Salvia  PV 38/38 CA 15 @12,8 mov=30
+   Goblin UNHURT PV 7/7 CA 15 @11,5 mov=30
+[Salvia] rodada 2 vez Salvia
+   Salvia  @12,8 mov=30
+   Goblin UNHURT @11,5
+   ficha Salvia: PV 38/38 temp 0 slots []
+[Vela] rodada 2 vez Salvia
+   Salvia  @12,8
+   Goblin UNHURT @11,5
+   ficha Vela: PV 18/32 temp 0 slots [(1, 2)]
+## A08 22: dano e concentração: dois golpes, dois testes
+J2 CastSpell {"casterId": "<Salvia>", "spellKey": "spell:faerie-fire", "slot": {"level": 1}, "rollInApp": true, "targets": [{"combatantId": "<Goblin>"}, {"combatantId": "<Arqueiro>"}]}
+   => {"cast": {"castId": "231a3fe2-df5c-42cb-83d4-93426a4bcd1c", "spellKey": "spell:faerie-fire", "slot": {"level": 1}, "targets": [{"combatantId": "<Goblin>", "save": {"outcome": "SAVE_OUTCOME_SAVED", "dc": 14}, "cover": "COVER_DEGREE_THREE_QUARTERS", "coverSource": "COVER_SOURCE_MARK", "attackMode": "ROLL_MODE_NORMAL"}, {"combatantId": "<Arqueiro>", "save": {"outcome": "SAVE_OUTCOME_FAILED", "dc": 14}, "cover": "COVER_DEGREE_NONE", "attackMode": "ROLL_MODE_NORMAL", "lastingEffect": "LASTING_EFFECT_OUTCOME_APPLIED"}], "concentrating": true}}
+[mestre] rodada 2 vez Salvia
+   Salvia  PV 38/38 CA 15 @12,8 conc=Fogo das Fadas acao-usada mov=30
+   Arqueiro UNHURT PV 11/11 CA 12 @18,5 mov=30 rotulos={'effectId': 'b5fe5a11-5d1c-436b-a19b-225ce5934a56', 'textPt': 'Delineado'} efeitos=None
+   Goblin UNHURT PV 7/7 CA 15 @11,5 mov=30
+   log: {"q": "Salvia->", "kind": "SPELL_CAST", "keyNamePt": "Fogo das Fadas", "spell": {"slot": {"level": 1}, "targets": [{"targetId": "<Goblin>", "targetLabel": "Goblin", "save": {"outcome": "SAVE_OUTCOME_SAVED", "roll": {"diceCount": 1, "diceSides": 20, "faces": [16], "modifier": 7, "total": 23}, "bonusKnown": true, "dc": 14, "mode": "ROLL_MODE_NORMAL"}, "cover": "COVER_DEGREE_THREE_QUARTERS", "coverSource": "COVER_SOURCE_MARK"}, {"targetId": "<Arqueiro>", "targetLab
+[Salvia] rodada 2 vez Salvia
+   Salvia  @12,8 conc=Fogo das Fadas acao-usada mov=30
+   Arqueiro UNHURT @18,5 rotulos={'effectId': 'b5fe5a11-5d1c-436b-a19b-225ce5934a56', 'textPt': 'Delineado'}
+   Goblin UNHURT @11,5
+   ficha Salvia: PV 38/38 temp 0 slots [(1, 1)]
+   log: {"q": "Salvia->", "kind": "SPELL_CAST", "keyNamePt": "Fogo das Fadas", "spell": {"slot": {"level": 1}, "targets": [{"targetId": "<Goblin>", "targetLabel": "Goblin", "save": {"outcome": "SAVE_OUTCOME_SAVED", "dc": 14}, "cover": "COVER_DEGREE_THREE_QUARTERS", "coverSource": "COVER_SOURCE_MARK"}, {"targetId": "<Arqueiro>", "targetLabel": "Arqueiro", "save": {"outcome": "SAVE_OUTCOME_FAILED", "dc": 14}, "cover": "COVER_DEGREE_NONE"}], "concentrating": true}}
+[Vela] rodada 2 vez Salvia
+   Salvia  @12,8 conc=Fogo das Fadas
+   Arqueiro UNHURT @18,5 rotulos={'effectId': 'b5fe5a11-5d1c-436b-a19b-225ce5934a56', 'textPt': 'Delineado'}
+   Goblin UNHURT @11,5
+   ficha Vela: PV 18/32 temp 0 slots [(1, 2)]
+   log: {"q": "Salvia->", "kind": "SPELL_CAST", "keyNamePt": "Fogo das Fadas", "spell": {"slot": {"level": 1}, "targets": [{"targetId": "<Goblin>", "targetLabel": "Goblin", "save": {"outcome": "SAVE_OUTCOME_SAVED"}, "cover": "COVER_DEGREE_THREE_QUARTERS", "coverSource": "COVER_SOURCE_MARK"}, {"targetId": "<Arqueiro>", "targetLabel": "Arqueiro", "save": {"outcome": "SAVE_OUTCOME_FAILED"}, "cover": "COVER_DEGREE_NONE"}], "concentrating": true}}
+M EndTurn => vez de Corvo
+M EndTurn => vez de Arqueiro
+M EndTurn => vez de Goblin
+M ApplyPendingDamage {"pendingDamageId": "dd17ad67-1be0-49ca-b79e-1e6f38ff0a41", "amount": 5}
+   => {"pendingDamage": {"id": "dd17ad67-1be0-49ca-b79e-1e6f38ff0a41", "attackerId": "<Goblin>", "targetId": "<Salvia>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_APPLIED", "diceCount": 1, "diceSides": 6, "bonus": 2, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "roll": {"diceCount": 1, "diceSides": 6, "modifier": 2, "total": 5, "physical": true}, "amount": 5, "concentrationDc": 10}}
+-- [{"id": "3cc71a6c-49f7-4724-9c63-3daeaf4e0392", "kind": "REACTION_KIND_CONCENTRATION_SAVE", "status": "REACTION_WINDOW_STATUS_OPEN", "groupId": "c9519231-1e0e-478b-bb0f-19b8647e0d13", "reactorId": "78eacafd-ba8b-4598-bc4d-f0e94aabfe11", "reactorLabel": "Salvia", "reactorIsPlayer": true, "forYou": true, "answerNow": true, "trigger": {"actorId": "615b12fe-6a61-4525-a266-5526c09b107a", "actorLabel": "Goblin", "targetId": "78eacafd-ba8b-4598-bc4d-f0e94aabfe11", "targetLabel": "Salvia", "actionKey": "basic:0", "actionNamePt": "Cimitarra", "spellKey": "spell:faerie-fire", "concentrationSpellKey": "spell:faerie-fire", "damageTaken": 5}, "concentrationSave": {"spellKey": "spell:faerie-fire", "spellN
+[mestre] rodada 2 vez Goblin
+   Salvia  PV 33/38 CA 15 @12,8 conc=Fogo das Fadas acao-usada mov=30
+   reactionWindows: [{"id": "3cc71a6c-49f7-4724-9c63-3daeaf4e0392", "kind": "REACTION_KIND_CONCENTRATION_SAVE", "status": "REACTION_WINDOW_STATUS_OPEN", "groupId": "c9519231-1e0e-478b-bb0f-19b8647e0d13", "reactorId": "<Salvia>", "reactorLabel": "Salvia", "reactorIsPlayer": true, "forYou": true, "answerNow": true, "trigger": {"actorId": "<Goblin>", "actorLabel": "Goblin", "targetId": "<Salvia>", "targetLabel": "Salvia", "actionKey": "basic:0", "actionNamePt": "Cimitarra", "spellKey": "spell:faerie-fire", "concentrationSpellKey": "spell:faerie-fire", "damageTaken": 5}, "concentrationSave": {"spellKey": "spell:faerie-fire", "spellN
+   reactionWait: {"titlePt": "Esperando o teste de Constituição de Salvia"}
+   log: {"q": "Goblin->", "kind": "MOVED", "distanceFt": 15, "distanceDft": 150}
+   log: {"q": "Goblin->Salvia", "kind": "ATTACK", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [19], "modifier": 4, "total": 23, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 5, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "concentrationDc": 10}, "hitPointsAfter": 33, "targetArmorClass": 15}
+[Salvia] rodada 2 vez Goblin
+   Salvia  @12,8 conc=Fogo das Fadas acao-usada mov=30
+   ficha Salvia: PV 33/38 temp 0 slots [(1, 1)]
+   reactionWindows: [{"id": "3cc71a6c-49f7-4724-9c63-3daeaf4e0392", "kind": "REACTION_KIND_CONCENTRATION_SAVE", "status": "REACTION_WINDOW_STATUS_OPEN", "groupId": "c9519231-1e0e-478b-bb0f-19b8647e0d13", "reactorId": "<Salvia>", "reactorLabel": "Salvia", "reactorIsPlayer": true, "forYou": true, "concentrationSave": {"spellKey": "spell:faerie-fire", "spellNamePt": "Fogo das Fadas", "damageTaken": 5, "sourceLabel": "Cimitarra de Goblin", "saveBonus": 2, "bonusKnown": true, "mode": "normal"}}]
+   log: {"q": "Goblin->", "kind": "MOVED", "distanceFt": 15, "distanceDft": 150}
+   log: {"q": "Goblin->Salvia", "kind": "ATTACK", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 5, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}}
+[Vela] rodada 2 vez Goblin
+   Salvia  @12,8 conc=Fogo das Fadas
+   ficha Vela: PV 18/32 temp 0 slots [(1, 2)]
+   reactionWait: {"titlePt": "Esperando o teste de Constituição de Salvia", "detailPt": "O turno continua quando responder."}
+   log: {"q": "Goblin->", "kind": "MOVED", "distanceFt": 15, "distanceDft": 150}
+   log: {"q": "Goblin->Salvia", "kind": "ATTACK", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 5, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}}
+J2 ResolveConcentrationSave {"windowId": "3cc71a6c-49f7-4724-9c63-3daeaf4e0392", "d20Face": 8}
+   => {"result": {"save": {"diceCount": 1, "diceSides": 20, "faces": [8], "modifier": 2, "total": 10, "physical": true}, "kept": true, "spellKey": "spell:faerie-fire", "spellNamePt": "Fogo das Fadas"}}
+[mestre] rodada 2 vez Goblin
+   Salvia  PV 33/38 CA 15 @12,8 conc=Fogo das Fadas acao-usada mov=30
+   Goblin UNHURT PV 7/7 CA 15 @11,8 acao-usada mov=30
+   log: {"q": "Salvia->", "kind": "REACTION_WINDOW", "reactionTextPt": "Salvia manteve a concentração em Fogo das Fadas: 1d20 (8) + 2 = 10 contra CD 10."}
+[Salvia] rodada 2 vez Goblin
+   Salvia  @12,8 conc=Fogo das Fadas acao-usada mov=30
+   Goblin UNHURT @11,8
+   ficha Salvia: PV 33/38 temp 0 slots [(1, 1)]
+   log: {"q": "Salvia->", "kind": "REACTION_WINDOW", "reactionTextPt": "Salvia manteve a concentração em Fogo das Fadas: 1d20 (8) + 2 = 10."}
+[Vela] rodada 2 vez Goblin
+   Salvia  @12,8 conc=Fogo das Fadas
+   Goblin UNHURT @11,8
+   ficha Vela: PV 18/32 temp 0 slots [(1, 2)]
+   log: {"q": "Salvia->", "kind": "REACTION_WINDOW", "reactionTextPt": "Salvia manteve a concentração em Fogo das Fadas."}
+M EndTurn => vez de Aranha
+M EndTurn => vez de Vela
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Arqueiro
+M EndTurn => vez de Goblin
+M ApplyPendingDamage {"pendingDamageId": "b2c20cac-bf45-495b-b6e4-468bf77ceb2f", "amount": 24}
+   => {"pendingDamage": {"id": "b2c20cac-bf45-495b-b6e4-468bf77ceb2f", "attackerId": "<Goblin>", "targetId": "<Salvia>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_APPLIED", "diceCount": 1, "diceSides": 6, "bonus": 2, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "roll": {"diceCount": 1, "diceSides": 6, "modifier": 2, "total": 5, "physical": true}, "amount": 5, "appliedAmount": 24, "concentrationDc": 12}}
+-- [{"id": "1bcd2cf1-7aef-4ea3-bfa2-4b70b70509ac", "kind": "REACTION_KIND_CONCENTRATION_SAVE", "status": "REACTION_WINDOW_STATUS_OPEN", "groupId": "47bc7e8d-c449-472d-82a4-1207f57297c7", "reactorId": "78eacafd-ba8b-4598-bc4d-f0e94aabfe11", "reactorLabel": "Salvia", "reactorIsPlayer": true, "forYou": true, "answerNow": true, "trigger": {"actorId": "615b12fe-6a61-4525-a266-5526c09b107a", "actorLabel": "Goblin", "targetId": "78eacafd-ba8b-4598-bc4d-f0e94aabfe11", "targetLabel": "Salvia", "actionKey": "basic:0", "actionNamePt": "Cimitarra", "spellKey": "spell:faerie-fire", "concentrationSpellKey": "spell:faerie-fire", "damageTaken": 24}, "concentrationSave": {"spellKey": "spell:faerie-fire", "spell
+J2 ResolveConcentrationSave {"windowId": "1bcd2cf1-7aef-4ea3-bfa2-4b70b70509ac", "d20Face": 9}
+   => {"result": {"save": {"diceCount": 1, "diceSides": 20, "faces": [9], "modifier": 2, "total": 11, "physical": true}, "spellKey": "spell:faerie-fire", "spellNamePt": "Fogo das Fadas"}}
+[mestre] rodada 3 vez Goblin
+   Salvia  PV 9/38 CA 15 @12,8 mov=30
+   Goblin UNHURT PV 7/7 CA 15 @11,8 acao-usada mov=30
+   log: {"q": "Goblin->Salvia", "kind": "ATTACK", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [19], "modifier": 4, "total": 23, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 24, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "rolledAmount": 5, "concentrationDc": 12}, "hitPointsAfter": 9, "targetArmorClass": 15}
+   log: {"q": "Salvia->Arqueiro", "kind": "EFFECT", "effect": {"sourceKey": "spell:faerie-fire", "sourceNamePt": "Fogo das Fadas", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Arqueiro"], "reason": "concentration"}}
+   log: {"q": "?->Salvia", "kind": "CONDITIONS_CHANGED", "concentrationEndedKey": "spell:faerie-fire"}
+   log: {"q": "Salvia->", "kind": "REACTION_WINDOW", "reactionTextPt": "Salvia falhou no teste de concentração em Fogo das Fadas: 1d20 (9) + 2 = 11 contra CD 12."}
+[Salvia] rodada 3 vez Goblin
+   Salvia  @12,8 mov=30
+   Goblin UNHURT @11,8
+   ficha Salvia: PV 9/38 temp 0 slots [(1, 1)]
+   log: {"q": "Goblin->Salvia", "kind": "ATTACK", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 24, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}}
+   log: {"q": "Salvia->Arqueiro", "kind": "EFFECT", "effect": {"sourceKey": "spell:faerie-fire", "sourceNamePt": "Fogo das Fadas", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Arqueiro"], "reason": "concentration"}}
+   log: {"q": "?->Salvia", "kind": "CONDITIONS_CHANGED", "concentrationEndedKey": "spell:faerie-fire"}
+   log: {"q": "Salvia->", "kind": "REACTION_WINDOW", "reactionTextPt": "Salvia falhou no teste de concentração em Fogo das Fadas: 1d20 (9) + 2 = 11."}
+[Vela] rodada 3 vez Goblin
+   Salvia  @12,8
+   Goblin UNHURT @11,8
+   ficha Vela: PV 18/32 temp 0 slots [(1, 2)]
+   log: {"q": "Goblin->Salvia", "kind": "ATTACK", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 24, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}}
+   log: {"q": "Salvia->Arqueiro", "kind": "EFFECT", "effect": {"sourceKey": "spell:faerie-fire", "sourceNamePt": "Fogo das Fadas", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Arqueiro"], "reason": "concentration"}}
+   log: {"q": "?->Salvia", "kind": "CONDITIONS_CHANGED", "concentrationEndedKey": "spell:faerie-fire"}

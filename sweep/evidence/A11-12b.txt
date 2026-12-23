@@ -1,0 +1,35 @@
+## A11 12b: olhos fecham no turno seguinte; toque pela coruja; morte da coruja
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Goblin 1
+M EndTurn => vez de Goblin 2
+M EndTurn => vez de Nanquim
+M EndTurn => vez de Vela
+-- Vela: {"hitPointsCurrent": 32, "hitPointsMax": 32}
+J1 RollAttack {"attackerId": "<Vela>", "attackKey": "spell:shocking-grasp", "targetId": "<Goblin 1>", "d20Face": 15}
+   => 400 failed_precondition: the target is beyond the attack's range [{"reason": "ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH", "missingFt": 20}]
+M RollAttack {"attackerId": "<Vela>", "attackKey": "spell:shocking-grasp", "targetId": "<Goblin 1>", "d20Face": 15}
+   => {"roll": {"attackerId": "<Vela>", "targetId": "<Goblin 1>", "attackKey": "spell:shocking-grasp", "d20": {"diceCount": 1, "diceSides": 20, "faces": [15], "modifier": 6, "total": 21, "physical": true}, "outcome": "ATTACK_OUTCOME_HIT", "targetArmorClass": 17, "cover": "COVER_DEGREE_HALF", "coverSource": "COVER_SOURCE_MAP", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}, "pendingDamage": {"id": "18af2a56-7cff-43e0-8888-bb27ba48e18b", "attackerId": "<Vela>", "targetId": "<Goblin 1>", "attackKey": "spell:shocking-grasp", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 2, "diceSides": 8, "damageTypeKey": "damage-type:lightning", "damageTypePt": "elétrico"}}
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Goblin 2
+-- Goblin 2 -> Nanquim basic:0: 19 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 1, "diceSides": 6, "bonus": 2, "damageTypePt": "cortante", "roll": {"diceCount": 1, "diceSides": 6, "faces": [2], "modifier": 2, "total": 4}, "amount": 4}
+[mestre] rodada 3 vez Goblin 2
+   Nanquim DEFEATED PV 0/1 CA 11 @9,5 derrotado mov=60
+   deaths: [{"combatantId": "<Goblin 1>", "name": "Goblin 1", "deathRound": 3, "fitsRevivify": true, "revivifyBlocked": false}]
+   log: {"q": "Vela->Goblin 1", "kind": "ATTACK", "keyNamePt": "Toque Chocante", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [15], "modifier": 6, "total": 21, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 11, "damageTypeKey": "damage-type:lightning", "damageTypePt": "elétrico", "targetDefeated": true}, "hitPointsAfter": 0, "coverSource": "COVER_SOURCE_MAP", "targetArmorClass": 17, "coverBonus": 2, "byMaster": true}
+   log: {"q": "Goblin 2->", "kind": "MOVED", "distanceFt": 18, "distanceDft": 180}
+   log: {"q": "Goblin 2->Nanquim", "kind": "ATTACK", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [15], "modifier": 4, "total": 19, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 4, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "targetDefeated": true}, "hitPointsAfter": 0, "targetArmorClass": 11}
+[Vela] rodada 3 vez Goblin 2
+   Nanquim DEFEATED PV 0/1 @9,5 derrotado mov=60
+   ficha Vela: PV 32/32 temp 0 slots [(1, 1)]
+   log: {"q": "Vela->Goblin 1", "kind": "ATTACK", "keyNamePt": "Toque Chocante", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [15], "modifier": 6, "total": 21, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 11, "damageTypeKey": "damage-type:lightning", "damageTypePt": "elétrico", "targetDefeated": true}, "coverSource": "COVER_SOURCE_MAP", "byMaster": true}
+   log: {"q": "Goblin 2->", "kind": "MOVED", "distanceFt": 18, "distanceDft": 180}
+   log: {"q": "Goblin 2->Nanquim", "kind": "ATTACK", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 4, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "targetDefeated": true}}
+[Salvia] rodada 3 vez Goblin 2
+   Nanquim DEFEATED @9,5 derrotado
+   ficha Salvia: PV 38/38 temp 0 slots []
+   log: {"q": "Vela->Goblin 1", "kind": "ATTACK", "keyNamePt": "Toque Chocante", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 11, "damageTypeKey": "damage-type:lightning", "damageTypePt": "elétrico", "targetDefeated": true}, "coverSource": "COVER_SOURCE_MAP", "byMaster": true}
+   log: {"q": "Goblin 2->", "kind": "MOVED", "distanceFt": 18, "distanceDft": 180}
+   log: {"q": "Goblin 2->Nanquim", "kind": "ATTACK", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 4, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "targetDefeated": true}}

@@ -1,0 +1,33 @@
+## A11 24: espectro, inumano e sombra drenam a maga; descanso
+M EndTurn => vez de Inumano
+M EndTurn => vez de Sombra
+M EndTurn => vez de Vela
+M EndTurn => vez de Salvia
+M EndTurn => vez de Corvo
+M EndTurn => vez de Fagulha
+M EndTurn => vez de Espectro
+-- Espectro -> Vela basic:0: 22 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 3, "diceSides": 6, "damageTypePt": "necrótico", "roll": {"diceCount": 3, "diceSides": 6, "total": 9, "physical": true}, "amount": 9}
+-- Vela: {"hitPointsCurrent": 23, "hitPointsMax": 32}
+M EndTurn => vez de Inumano
+-- Inumano -> Vela basic:0: 22 HIT ROLL_MODE_NORMAL []
+-- dano: 400 invalid_argument: typed_sum must be 1 to 6 
+-- Vela: {"hitPointsCurrent": 29, "hitPointsMax": 32}
+M EndTurn => vez de Sombra
+-- Sombra -> Vela basic:0: 22 HIT ROLL_MODE_NORMAL []
+-- dano: {"diceCount": 2, "diceSides": 6, "bonus": 2, "damageTypePt": "necrótico", "roll": {"diceCount": 2, "diceSides": 6, "modifier": 2, "total": 11, "physical": true}, "amount": 11}
+-- Vela: {"hitPointsCurrent": 21, "hitPointsMax": 32}
+[Vela] rodada 2 vez Sombra
+   Vela  @5,5 mov=30
+   ficha Vela: PV 21/32 temp 0 slots []
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Espectro->Vela", "kind": "ATTACK", "keyNamePt": "Drenar vida", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 9, "damageTypeKey": "damage-type:necrotic", "damageTypePt": "necrótico"}}
+   log: {"q": "Inumano->Vela", "kind": "ATTACK", "keyNamePt": "Drenar vida", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 3, "damageTypeKey": "damage-type:necrotic", "damageTypePt": "necrótico"}}
+   log: {"q": "Sombra->Vela", "kind": "ATTACK", "keyNamePt": "Drenar força", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 11, "damageTypeKey": "damage-type:necrotic", "damageTypePt": "necrótico"}}
+[Salvia] rodada 2 vez Sombra
+   Vela  @5,5
+   ficha Salvia: PV 38/38 temp 0 slots [] forma Cavalo de montaria 13
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Espectro->Vela", "kind": "ATTACK", "keyNamePt": "Drenar vida", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 9, "damageTypeKey": "damage-type:necrotic", "damageTypePt": "necrótico"}}
+   log: {"q": "Inumano->Vela", "kind": "ATTACK", "keyNamePt": "Drenar vida", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 3, "damageTypeKey": "damage-type:necrotic", "damageTypePt": "necrótico"}}
+   log: {"q": "Sombra->Vela", "kind": "ATTACK", "keyNamePt": "Drenar força", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 11, "damageTypeKey": "damage-type:necrotic", "damageTypePt": "necrótico"}}

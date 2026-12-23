@@ -1,0 +1,33 @@
+## A08 16b: aranha: veneno com teste, metade no sucesso
+M RollAttack {"attackerId": "<Aranha>", "attackKey": "basic:0", "targetId": "<Vela>", "d20Face": 19}
+   => {"roll": {"attackerId": "<Aranha>", "targetId": "<Vela>", "attackKey": "basic:0", "d20": {"diceCount": 1, "diceSides": 20, "faces": [19], "modifier": 5, "total": 24, "physical": true}, "outcome": "ATTACK_OUTCOME_HIT", "targetArmorClass": 12, "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}, "pendingDamage": {"id": "f988f5ad-f5f7-4e19-a61a-93441796c9da", "attackerId": "<Aranha>", "targetId": "<Vela>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_AWAITING_REACTION", "diceCount": 1, "diceSides": 8, "bonus": 3, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+M RollDamage {"pendingDamageId": "f988f5ad-f5f7-4e19-a61a-93441796c9da", "rollInApp": true}
+   => 400 failed_precondition: a reaction waits for its answer [{"reason": "ENCOUNTER_BLOCKED_REASON_REACTION_PENDING"}]
+M UseHitRider {"riderId": "f232ec82-fe45-407b-8157-bb2cca111565", "choice": "HIT_RIDER_CHOICE_APPLY"}
+   => {}
+[mestre] rodada 1 vez Aranha
+   Vela  PV 22/32 CA 12 @5,5 mov=30
+   log: {"q": "?->", "kind": "MONSTERS_ADDED", "monsters": [{"combatantId": "<Aranha>", "label": "Aranha", "hitPoints": 26}, {"combatantId": "<Goblin>", "label": "Goblin", "hitPoints": 7}, {"combatantId": "<Arqueiro>", "label": "Arqueiro", "hitPoints": 11}]}
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Aranha->Vela", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [19], "modifier": 5, "total": 24, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 6, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}, "hitPointsAfter": 22, "targetArmorClass": 12}
+   log: {"q": "Aranha->Vela", "kind": "HIT_RIDER", "hitRider": {"choice": "HIT_RIDER_CHOICE_APPLY", "result": "HIT_RIDER_LOG_RESULT_SAVED", "d20": 11, "saveTotal": 13, "dc": 11, "numbers": true, "actionKey": "monster:giant-spider#bite", "actionNamePt": "Mordida", "durationText": "1 hour", "damage": {"status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL"}}}
+[Salvia] rodada 1 vez Aranha
+   Vela  @5,5
+   ficha Salvia: PV 38/38 temp 0 slots []
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Aranha->Vela", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 6, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+   log: {"q": "Aranha->Vela", "kind": "HIT_RIDER", "hitRider": {"choice": "HIT_RIDER_CHOICE_APPLY", "result": "HIT_RIDER_LOG_RESULT_SAVED", "actionNamePt": "Mordida", "damage": {"status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL"}}}
+[Vela] rodada 1 vez Aranha
+   Vela  @5,5 mov=30
+   ficha Vela: PV 22/32 temp 0 slots [(1, 2)]
+   log: {"q": "?->", "kind": "COMBAT_BEGUN"}
+   log: {"q": "Aranha->Vela", "kind": "ATTACK", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 6, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+   log: {"q": "Aranha->Vela", "kind": "HIT_RIDER", "hitRider": {"choice": "HIT_RIDER_CHOICE_APPLY", "result": "HIT_RIDER_LOG_RESULT_SAVED", "d20": 11, "saveTotal": 13, "numbers": true, "actionNamePt": "Mordida", "damage": {"status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL"}}}
+[mestre] rodada 1 vez Aranha
+   Vela  PV 18/32 CA 12 @5,5 mov=30
+[Salvia] rodada 1 vez Aranha
+   Vela  @5,5
+   ficha Salvia: PV 38/38 temp 0 slots []
+[Vela] rodada 1 vez Aranha
+   Vela  @5,5 mov=30
+   ficha Vela: PV 18/32 temp 0 slots [(1, 2)]

@@ -1,0 +1,36 @@
+## A08 12b: agarrado: andar arrastando, sair, escapar
+[mestre] rodada 1 vez Salvia
+   Salvia  PV 38/38 CA 15 @5,5 acao-usada mov=30
+   Goblin UNHURT PV 7/7 CA 15 @6,5 cond=Agarrado
+   log: {"q": "Salvia->Goblin", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_GRAPPLED"}}
+[Salvia] rodada 1 vez Salvia
+   Salvia  @5,5 acao-usada mov=30
+   Goblin UNHURT @6,5 cond=Agarrado
+   ficha Salvia: PV 38/38 temp 0 slots []
+   log: {"q": "Salvia->Goblin", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_GRAPPLED"}}
+[Vela] rodada 1 vez Salvia
+   Salvia  @5,5
+   Goblin UNHURT @6,5 cond=Agarrado
+   ficha Vela: PV 28/32 temp 0 slots []
+   log: {"q": "Salvia->Goblin", "kind": "CONTEST", "contest": {"line": "CONTEST_LOG_LINE_GRAPPLED"}}
+M EndTurn => vez de Vela
+M EndTurn => vez de Goblin
+M StartContest {"initiatorId": "<Goblin>", "purpose": "CONTEST_PURPOSE_ESCAPE", "skill": "CONTEST_SKILL_ACROBATICS", "roll": {"d20Faces": {"faces": [10]}}}
+   => {"contest": {"id": "4c2c4b68-efb4-4a54-bed1-3b4ff4f38d77", "kind": "CONTEST_KIND_CONTEST", "purpose": "CONTEST_PURPOSE_ESCAPE", "status": "CONTEST_STATUS_AWAITING_DEFENDER", "initiatorId": "<Goblin>", "defenderId": "<Salvia>", "initiatorRoll": {"skill": "CONTEST_SKILL_ACROBATICS", "skillKey": "skill:acrobatics", "faces": [10], "modifier": 2, "total": 12, "physical": true, "mode": "ROLL_MODE_KIND_NORMAL", "bonusKnown": true}, "waitingFor": "CONTEST_WAIT_FOR_PLAYER", "waitingCombatantId": "<Salvia>", "youAnswer": true, "answerOptions": [{"skill": "CONTEST_SKILL_ATHLETICS", "modifier": 1, "known": true, "mode": "ROLL_MODE_KIND_NORMAL"}], "round": 1, "createdAt": "2026-12-23T02:31:59.428193Z", "initiatorBonusKnown": true}}
+[mestre] rodada 1 vez Goblin
+   Salvia  PV 38/38 CA 15 @5,2 acao-usada
+   Goblin UNHURT PV 7/7 CA 15 @5,3 cond=Agarrado acao-usada
+   reactionWindows: [{"id": "064b6f3c-acec-484f-b1d5-7fbd0bb957bd", "kind": "REACTION_KIND_CONTEST", "status": "REACTION_WINDOW_STATUS_OPEN", "groupId": "4c2c4b68-efb4-4a54-bed1-3b4ff4f38d77", "reactorId": "<Salvia>", "reactorLabel": "Salvia", "reactorIsPlayer": true, "forYou": true, "answerNow": true, "trigger": {"actorId": "<Goblin>", "actorLabel": "Goblin", "targetId": "<Salvia>", "targetLabel": "Salvia"}, "contest": {"contestId": "4c2c4b68-efb4-4a54-bed1-3b4ff4f38d77"}}]
+   log: {"q": "Salvia->", "kind": "MOVED", "distanceFt": 15, "distanceDft": 150, "spentDft": 300, "moveDragging": true}
+[Salvia] rodada 1 vez Goblin
+   Salvia  @5,2 acao-usada
+   Goblin UNHURT @5,3 cond=Agarrado
+   ficha Salvia: PV 38/38 temp 0 slots []
+   reactionWindows: [{"id": "064b6f3c-acec-484f-b1d5-7fbd0bb957bd", "kind": "REACTION_KIND_CONTEST", "status": "REACTION_WINDOW_STATUS_OPEN", "groupId": "4c2c4b68-efb4-4a54-bed1-3b4ff4f38d77", "reactorId": "<Salvia>", "reactorLabel": "Salvia", "reactorIsPlayer": true, "forYou": true, "contest": {"contestId": "4c2c4b68-efb4-4a54-bed1-3b4ff4f38d77"}}]
+   log: {"q": "Salvia->", "kind": "MOVED", "distanceFt": 15, "distanceDft": 150, "spentDft": 300, "moveDragging": true}
+[Vela] rodada 1 vez Goblin
+   Salvia  @5,2
+   Goblin UNHURT @5,3 cond=Agarrado
+   ficha Vela: PV 28/32 temp 0 slots []
+   reactionWait: {"titlePt": "Esperando Salvia", "detailPt": "O turno continua quando responder."}
+   log: {"q": "Salvia->", "kind": "MOVED", "distanceFt": 15, "distanceDft": 150, "spentDft": 300, "moveDragging": true}
