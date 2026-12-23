@@ -8,6 +8,7 @@ import (
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rollbonus"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
 
@@ -274,12 +275,12 @@ func TestATableSpellRollBonusAndDisadvantageCountOutsideACombat(t *testing.T) {
 	a.endEncounter(t, e)
 	toren := a.toren.GetId()
 	save := a.checkModeFor(t, toren, "", "wis", false)
-	if save.Mode != combat.ModeDisadvantage || bonusTotal(save.Bonuses) != 3 {
-		t.Errorf("a Wisdom save: mode %v, bonus %d; want disadvantage and +3", save.Mode, bonusTotal(save.Bonuses))
+	if save.Mode != combat.ModeDisadvantage || rollbonus.Total(save.Bonuses) != 3 {
+		t.Errorf("a Wisdom save: mode %v, bonus %d; want disadvantage and +3", save.Mode, rollbonus.Total(save.Bonuses))
 	}
 	check := a.checkModeFor(t, toren, "skill:persuasion", "cha", true)
-	if check.Mode != combat.ModeDisadvantage || bonusTotal(check.Bonuses) != 3 {
-		t.Errorf("a Charisma check: mode %v, bonus %d; want disadvantage and +3", check.Mode, bonusTotal(check.Bonuses))
+	if check.Mode != combat.ModeDisadvantage || rollbonus.Total(check.Bonuses) != 3 {
+		t.Errorf("a Charisma check: mode %v, bonus %d; want disadvantage and +3", check.Mode, rollbonus.Total(check.Bonuses))
 	}
 	if other := a.checkModeFor(t, toren, "skill:perception", "wis", true); other.Mode != combat.ModeNormal {
 		t.Errorf("a Wisdom check: mode %v, want normal: the effect's disadvantage is on the save", other.Mode)

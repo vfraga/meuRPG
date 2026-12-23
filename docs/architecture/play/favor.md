@@ -223,7 +223,7 @@ A concentration save and an effect save are not undoable kinds, so they have no 
 `keep` and `hand_to_master` on a concentration save, and a skipped effect save, ignore `spend_favor` without refusing it.
 Each roll that spends moves the session's hint number once, as the roll already does, and a refusal moves none.
 **In a combat.** A favor event written while the session's combat is running (not in setup), and whose characters are all player combatants of it, carries the open encounter (the `session_events.encounter_id` column) and, in its payload, the round, the combatants (`combatant_id`, `target_id`), `secret` (a defensive stamp: no player's combatant can be hidden, so it is never set by the API) and the audience (`fogged` and `seen_by`: the owners of the characters named), with the names `actionEvent` uses, so the log reads them (`favorInCombat`, `favorStage`). Outside a combat, or with a character that is not a combatant, the event carries none of it: no line and no undo.
-Three log kinds carry the line, in `CombatLogFavor.text_pt`, built for each reader (`combat_log_favor.go`):
+Three log kinds carry the line, in `CombatLogFavor.text_pt`, built for each reader (`combat_log_favor.go`; the words are `play/favorwords`):
 
 | Kind | Event | Master | Giver or roller | Receiver |
 | --- | --- | --- | --- | --- |

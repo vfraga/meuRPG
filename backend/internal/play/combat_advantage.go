@@ -17,6 +17,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rollbonus"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
@@ -224,7 +225,7 @@ func (f modeFacts) attackMode(attacker, target playdb.Combatant, attackerTraits 
 	for _, src := range shown.Sources {
 		out.Shown = append(out.Shown, advantage.SourceProto(src, ctx, hide))
 	}
-	out.Shown = append(out.Shown, bonusSources(rollBonusesOf(f.states, attacker.ID, rules.RollAppliesAttack), names, v.master, true)...)
+	out.Shown = append(out.Shown, rollbonus.Sources(rollBonusesOf(f.states, attacker.ID, rules.RollAppliesAttack), names, v.master, true)...)
 	return out
 }
 

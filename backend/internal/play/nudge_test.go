@@ -2,7 +2,6 @@ package play
 
 import (
 	"testing"
-	"time"
 
 	"connectrpc.com/connect"
 
@@ -10,7 +9,7 @@ import (
 )
 
 // The master's "Chamar a atenção" (NudgePlayer): a stream-only event to one player, nothing stored.
-// These tests need the database (MEURPG_TEST_DATABASE_URL), except the cooldown book's.
+// These tests need the database (MEURPG_TEST_DATABASE_URL).
 
 func (a *armed) nudge(u *user, characterID string) error {
 	_, err := u.play.NudgePlayer(a.h.t.Context(), connect.NewRequest(&playv1.NudgePlayerRequest{CampaignId: a.campaignID, CharacterId: characterID}))
@@ -70,22 +69,4 @@ func TestNudgePlayerNeedsAnOpenSession(t *testing.T) {
 	a.master.end(t, started)
 	err := a.nudge(a.master, a.pens.GetId())
 	wantBlocked(t, "NudgePlayer", err, playv1.GameSessionBlockedReason_GAME_SESSION_BLOCKED_REASON_NO_OPEN_SESSION)
-}
-
-func TestNudgeBookCooldown(t *testing.T) {
-	t.Parallel()
-	var b nudgeBook
-	at := time.Date(2026, 10, 11, 20, 0, 0, 0, time.UTC)
-	if !b.take("a", at) {
-		t.Fatal("the first nudge was refused")
-	}
-	if b.take("a", at.Add(nudgeCooldown-time.Millisecond)) {
-		t.Error("a nudge inside the cooldown was allowed")
-	}
-	if !b.take("b", at.Add(time.Second)) {
-		t.Error("another character was held back")
-	}
-	if !b.take("a", at.Add(nudgeCooldown)) {
-		t.Error("a nudge after the cooldown was refused")
-	}
 }

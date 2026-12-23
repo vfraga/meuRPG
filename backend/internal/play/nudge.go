@@ -3,8 +3,6 @@ package play
 import (
 	"context"
 	"errors"
-	"sync"
-	"time"
 	"uuid"
 
 	"connectrpc.com/connect"
@@ -14,38 +12,6 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 )
-
-// nudgeCooldown is the shortest time between two nudges to the same character. Without it a
-// master's double tap, or a stuck finger, would buzz a phone in a pocket over and over.
-const nudgeCooldown = 10 * time.Second
-
-// nudgeBook remembers, in memory, when each character was last nudged. The server runs one
-// instance (docs/operations/README.md) and a nudge is ephemeral, so a restart that forgets the times
-// costs nothing. The zero value is ready to use.
-type nudgeBook struct {
-	mu   sync.Mutex
-	last map[string]time.Time
-}
-
-// take says whether the character may be nudged at now and, if so, records it. Entries past the
-// cooldown are dropped on the way, so the map never grows beyond the characters nudged lately.
-func (b *nudgeBook) take(characterID string, now time.Time) bool {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	if b.last == nil {
-		b.last = map[string]time.Time{}
-	}
-	for id, at := range b.last {
-		if now.Sub(at) >= nudgeCooldown {
-			delete(b.last, id)
-		}
-	}
-	if _, waiting := b.last[characterID]; waiting {
-		return false
-	}
-	b.last[characterID] = now
-	return true
-}
 
 // NudgePlayer implements playv1connect.PlayServiceHandler.
 func (s *Service) NudgePlayer(
@@ -78,7 +44,7 @@ func (s *Service) NudgePlayer(
 	if userID == "" {
 		return nil, connect.NewError(connect.CodeNotFound, errors.New("character not found"))
 	}
-	if !s.nudges.take(characterID.String(), s.now()) {
+	if !s.nudges.Take(characterID.String(), s.now()) {
 		return nil, connect.NewError(connect.CodeResourceExhausted, errors.New("this character was called a moment ago"))
 	}
 	// Only that player hears it (RN-10), and it carries nothing else: the line is the app's.

@@ -111,7 +111,7 @@ The paths above apply it, end it and show it.
 Seven modifier kinds are read by the play module for SRD and table effects alike.
 
 - **`roll_bonus`.**
-  A flat bonus on an attack roll, a saving throw or an ability check (`lasting_effects_bonus.go`: `rollBonusesOf`, `withRollBonus`, `bonusSources`).
+  A flat bonus on an attack roll, a saving throw or an ability check (`lasting_effects_bonus.go`: `rollBonusesOf`, `withRollBonus`; `play/rollbonus`: `Sources`, `Total`).
   It is listed in the sources of the roll like the dice.
   The riders, Turn Undead, Hellish Rebuke, the reaction view's save and the contests do not add it, as they do not add Bless's die.
 - **`attack_advantage`, `save_disadvantage`, `check_disadvantage`.**
@@ -141,7 +141,7 @@ The card carries `LastingEffect.radius_ft` and `affects`, read by the master and
 Code in `lasting_effects_aura.go`.
 
 - **No position is stored.** `effectModifiers` leaves an aura row out of the bearer's own readers; `withAuras(states, cs, viewer)` builds a copy of the states for one roll in which each creature the aura reaches has a view row (the aura mark removed, the same source key and id), once for each source.
-  `creatureFacts`, `rollBonusesOf` and `bonusSources`, `modifiersOf` and `effectResistancesOf` and `checkBonusesOf` then run unchanged on the copy, and `refreshCombatants` keeps reading the real rows.
+  `creatureFacts`, `rollBonusesOf` and `rollbonus.Sources`, `modifiersOf` and `effectResistancesOf` and `checkBonusesOf` then run unchanged on the copy, and `refreshCombatants` keeps reading the real rows.
   The sites that build a roll call it through `statesAtRoll` (attack, damage, saving throws, checks, concentration, traps, contests, the reaction view's save, the effect save).
 - **Who is reached.** The side is the bearer's (`Side`), the distance is `distanceFt` in squares of 5 feet, a creature with no place is not reached (the master judges, RN-25), `allies` is the bearer and the creatures on its side (SRD 5.1: "you and friendly creatures"; the bearer is reached once, whatever its square), `self` is the bearer alone and `enemies` the other side.
   A defeated or dismissed bearer gives nothing, and a dismissed creature receives nothing.

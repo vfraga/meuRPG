@@ -15,6 +15,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rollbonus"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
@@ -56,7 +57,7 @@ type checkMode struct {
 	// with their faces once rolled; hide says which sources come from an effect the master hides.
 	Dice, Rolled []effectDie
 	// Bonuses are the fixed bonuses effects add to the check (Pass without Trace).
-	Bonuses []effectBonus
+	Bonuses []rollbonus.Bonus
 	// Helps are the Helps that gave the check advantage: each is used up by the roll
 	// (SRD 5.1, "Help"), see spendCheckHelps.
 	Helps []string
@@ -255,12 +256,12 @@ func withCheckHelps(sources []combat.Source, helps []playdb.CombatHelp, who play
 
 // checkBonusesOf are the fixed bonuses the combatant's effects add to a check or a saving throw:
 // the skill's, and the flat bonus of the roll's kind.
-func checkBonusesOf(states map[string][]playdb.CombatantState, combatantID, skillKey string, check bool) []effectBonus {
+func checkBonusesOf(states map[string][]playdb.CombatantState, combatantID, skillKey string, check bool) []rollbonus.Bonus {
 	applies := rules.RollAppliesSave
 	if check {
 		applies = rules.RollAppliesCheck
 	}
-	var bonuses []effectBonus
+	var bonuses []rollbonus.Bonus
 	for _, st := range effectsOn(states, combatantID) {
 		mods := effectModifiers(st)
 		n := combat.RollBonus(mods, applies)
@@ -268,7 +269,7 @@ func checkBonusesOf(states map[string][]playdb.CombatantState, combatantID, skil
 			n += combat.CheckBonus(mods, skillKey)
 		}
 		if n != 0 {
-			bonuses = append(bonuses, effectBonus{Key: conv.OrZero(st.SourceKey), Value: n, Hidden: !st.PlayerVisible, OwnerOnly: st.Audience == audienceOwner})
+			bonuses = append(bonuses, rollbonus.Bonus{Key: conv.OrZero(st.SourceKey), Value: n, Hidden: !st.PlayerVisible, OwnerOnly: st.Audience == audienceOwner})
 		}
 	}
 	return bonuses

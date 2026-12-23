@@ -388,6 +388,10 @@ var playSubpackages = map[string][]string{
 	"floors":      {},                  // the lowest number a die counts as: Reliable Talent and the table's minimum on a d20 and on the damage dice
 	"lucky":       {},                  // the die the halfling's Lucky rolls again, over plain values
 	"traprolls":   {"floors", "lucky"}, // what a fired trap rolls against the creatures it caught, over plain values
+	"critdice":    {},                  // the extra weapon dice of Brutal Critical and Savage Attacks on a critical hit
+	"favorwords":  {},                  // the words of the combat log's lines about the Inspiration, for each reader
+	"nudge":       {},                  // when each character was last nudged by the master, and the cooldown
+	"rollbonus":   {"damagesteps"},     // the fixed bonuses effects add to a roll: their sum and the sources that show them
 	"tvline":      {},                  // the sentence of a combat log entry on the table screen
 	"reach":       {},                  // how far a spell or an attack reaches, in a combat and out of one, the words that say a target is not in reach and the marking of the Distant Spell range
 	"sight":       {},                  // whether a creature sees another now, over its senses, its conditions and the subject's, and the map's answer

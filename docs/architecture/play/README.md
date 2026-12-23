@@ -111,6 +111,10 @@ The package `play` itself is capped in size (`.github/play-cap`, [CI](../../ci.m
 | `play/floors` | The lowest number a die counts as (Reliable Talent and the table's `roll_minimum`): the floor of a d20 for a character's traits, what a stored roll keeps of it and how the API tells it, and the minimum on the damage dice with the dice it changed |
 | `play/lucky` | The die the halfling's Lucky rolls again, over plain values: the reroll as events keep it, its text and its proto, which die shows the 1 and the automatic reroll of a save the app rolls |
 | `play/traprolls` | What a fired trap does to the creatures it caught, over plain values: its attacks, its damage and each saving throw with the modes, the Lucky reroll and the floor, from dice the caller gives (generic over the die an effect adds to a save) |
+| `play/critdice` | The extra weapon dice Brutal Critical and Savage Attacks add to a critical hit, and the name the damage line writes for them |
+| `play/favorwords` | The words of the combat log's lines about the Inspiration (RN-43), for the master, the giver and the receiver |
+| `play/nudge` | When each character was last nudged by the master, in memory, with the cooldown between two nudges |
+| `play/rollbonus` | The fixed bonuses effects add to a roll: their sum and the sources of the roll that show them, hidden from a viewer who may not know them |
 | `play/tvline` | The sentence of a combat log entry on the table screen, which names no table content (RN-23) |
 | `play/reach` | How far a spell or an attack reaches, in a combat and out of one (touch, ranged, self), whether a target is beyond it, the distance in meters as the app writes it, the reasons a target is not in reach, the marking of the targets that Distant Spell range leaves in reach, and a creature's natural reach (its stat block's longest melee attack, reach weapons apart; its sheet's with no known key) |
 | `play/sight` | Whether one creature sees another now, over plain values: the observer's senses, blinded and deafened, the subject's invisibility, outline, hide and flight, the distance, and the answer of the fog map about light, walls and clouds |

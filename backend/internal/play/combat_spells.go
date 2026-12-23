@@ -21,6 +21,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rollbonus"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
@@ -613,8 +614,8 @@ func (s *Service) spellSave(ctx context.Context, c *combatTx, m authz.Membership
 		FightingCaster: fighting,
 	})
 	bonuses := rollBonusesOf(modes.in.states, target.ID, rules.RollAppliesSave)
-	save.Bonus += bonusTotal(bonuses)
-	modes.save[target.ID] = append(advantage.ShownSourcesHiding(sources, modes.names, modes.v.hidesSource(modes.in.states, target)), bonusSources(bonuses, modes.names, modes.v.master, modes.v.owns(target))...)
+	save.Bonus += rollbonus.Total(bonuses)
+	modes.save[target.ID] = append(advantage.ShownSourcesHiding(sources, modes.names, modes.v.hidesSource(modes.in.states, target)), rollbonus.Sources(bonuses, modes.names, modes.v.master, modes.v.owns(target))...)
 	// Cover adds to a Dexterity save (SRD): half +2, three-quarters +5. The bonus
 	// the save shows already has it.
 	if sp.SaveAbility == "dex" && !cover.total() && !sp.IgnoresCover { // Chama Sagrada: no benefit from cover (SRD)

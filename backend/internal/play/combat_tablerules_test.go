@@ -200,6 +200,8 @@ func (a *armed) critRound(t *testing.T, e *playv1.Encounter, rule playv1.Critica
 		t.Fatalf("ApplyPendingDamage(the Ogro's critical) = %v, %v; want it applied", applied, err)
 	}
 
+	a.endBolts(t, e) // Raio Guiador's advantage would take a second d20 from the next round
+
 	// The log says the same, as each viewer reads it: the rule, what was kept, and
 	// the dice only for the master and the one who rolled them.
 	for _, line := range a.log(t, a.master, e).GetRounds()[0].GetEntries() {
@@ -215,6 +217,18 @@ func (a *armed) critRound(t *testing.T, e *playv1.Encounter, rule playv1.Critica
 	}
 	if scimitar == nil || scimitar.GetCriticalRule() != rule || scimitar.GetCriticalMax() != kept(6) || scimitar.GetRoll().GetModifier() != 2+kept(6) {
 		t.Errorf("the log's line of the Ogro's scimitar = %v, want the rule %v, %d kept and a modifier of %d", scimitar, rule, kept(6), 2+kept(6))
+	}
+}
+
+// endBolts has the master end what Raio Guiador left on the Ogro.
+func (a *armed) endBolts(t *testing.T, e *playv1.Encounter) {
+	t.Helper()
+	for _, ef := range a.effectsOf(t, e, "Ogro", guidingBolt) {
+		if _, err := a.master.lasting.EndLastingEffect(t.Context(), connect.NewRequest(&playv1.EndLastingEffectRequest{
+			CampaignId: a.campaignID, EncounterId: e.GetId(), IdempotencyKey: newKey(), EffectId: ef.GetId(), Scope: playv1.EffectEndScope_EFFECT_END_SCOPE_THIS,
+		})); err != nil {
+			t.Fatalf("EndLastingEffect() error = %v", err)
+		}
 	}
 }
 

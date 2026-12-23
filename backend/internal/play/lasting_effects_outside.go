@@ -12,6 +12,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rollbonus"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
@@ -86,7 +87,7 @@ type outsideEffects struct {
 	hiddenConds []string
 	hiddenAny   bool
 	dice        []effectDie
-	bonuses     []effectBonus
+	bonuses     []rollbonus.Bonus
 }
 
 // outsideEffectsOf reads the effects on a character out of a combat for a check or a saving throw.
@@ -104,7 +105,7 @@ func outsideEffectsOf(rows []playdb.CharacterEffect, skillKey string, check bool
 			n += combat.CheckBonus(mods, skillKey)
 		}
 		if n != 0 {
-			of.bonuses = append(of.bonuses, effectBonus{Key: r.SourceKey, Value: n, Hidden: !r.PlayerVisible, OwnerOnly: r.Audience == audienceOwner})
+			of.bonuses = append(of.bonuses, rollbonus.Bonus{Key: r.SourceKey, Value: n, Hidden: !r.PlayerVisible, OwnerOnly: r.Audience == audienceOwner})
 		}
 		of.creature.Conditions = append(of.creature.Conditions, r.ConditionKeys...)
 		addAbilityEffects(&of.creature, mods)
@@ -170,7 +171,7 @@ func (cm checkMode) shownCheck(names func(string) string, master bool) []*playv1
 	if master {
 		hide = nil
 	}
-	out := append(advantage.ShownSourcesHiding(cm.Sources, names, hide), bonusSources(cm.Bonuses, names, master, true)...)
+	out := append(advantage.ShownSourcesHiding(cm.Sources, names, hide), rollbonus.Sources(cm.Bonuses, names, master, true)...)
 	return append(out, effectDieSources(cm.Rolled, names, master)...)
 }
 
@@ -191,15 +192,6 @@ func effectDieSources(dd []effectDie, names func(string) string, master bool) []
 		})
 	}
 	return out
-}
-
-// effectBonus is a fixed bonus an effect adds to a roll.
-type effectBonus struct {
-	Key    string
-	Value  int
-	Hidden bool
-	// OwnerOnly says only the master and the character's player read the effect (RN-10).
-	OwnerOnly bool
 }
 
 // outsideSaveDice are the dice the effects on a character out of a combat add to its saving
