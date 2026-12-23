@@ -80,7 +80,7 @@
         [rolls]="it.rolls"
         [steps]="it.steps"
         [amount]="it.p.amount"
-        [amountAfterSteps]="it.p.amountAfterSteps"
+        [amountAfterSteps]="it.p.amountAfterSteps === undefined ? undefined : it.total"
         [removable]="it.removable"
         [typeNames]="it.typeNames"
         [autoKeys]="it.autoKeys"
@@ -104,7 +104,7 @@
         [rolls]="it.rolls"
         [steps]="it.steps"
         [amount]="it.p.amount"
-        [amountAfterSteps]="it.p.amountAfterSteps"
+        [amountAfterSteps]="it.p.amountAfterSteps === undefined ? undefined : it.total"
         [removable]="it.removable"
         [typeNames]="it.typeNames"
         [autoKeys]="it.autoKeys"
@@ -117,6 +117,37 @@
         (remove)="takeOut(it.p, $event)"
         (closed)="takeError.set(null)"
       />
+      @if (other() === it.p.id) {
+        <mat-form-field appearance="outline" class="other__field" subscriptSizing="dynamic">
+          <mat-label>Dano a aplicar</mat-label>
+          <input
+            #otherInput
+            matInput
+            type="text"
+            inputmode="numeric"
+            maxlength="4"
+            autocomplete="off"
+            [value]="otherText()"
+            [attr.aria-invalid]="otherValue() === null"
+            (input)="onOther($event)"
+            (keydown.enter)="otherValue() !== null && apply(it.p, otherValue()!)"
+          />
+          <mat-hint>
+            @if (otherValue() === null) {
+              Digite um número de 0 a 9.999.
+            } @else {
+              O dado deu {{ it.total }}. Por exemplo, metade por resistência.
+            }
+          </mat-hint>
+        </mat-form-field>
+      }
+      <app-instant-death-mark
+        [death]="it.p.instantDeath"
+        [amount]="other() === it.p.id ? otherValue() : it.total"
+        [rolled]="it.total"
+        [name]="it.target"
+        [down]="it.targetDown"
+      />
       @if (discarding() === it.p.id) {
         <div class="ask" role="alertdialog" data-confirm [attr.aria-label]="'Descartar o dano de ' + it.total">
           <p class="ask__text">Descartar o dano de {{ it.total }}?</p>
@@ -127,41 +158,17 @@
           <button #safe matButton="outlined" type="button" (click)="discarding.set(null)">Voltar</button>
         </div>
       } @else if (other() === it.p.id) {
-        <div class="other">
-          <mat-form-field appearance="outline" class="other__field" subscriptSizing="dynamic">
-            <mat-label>Dano a aplicar</mat-label>
-            <input
-              #otherInput
-              matInput
-              type="text"
-              inputmode="numeric"
-              maxlength="4"
-              autocomplete="off"
-              [value]="otherText()"
-              [attr.aria-invalid]="otherValue() === null"
-              (input)="onOther($event)"
-              (keydown.enter)="otherValue() !== null && apply(it.p, otherValue()!)"
-            />
-            <mat-hint>
-              @if (otherValue() === null) {
-                Digite um número de 0 a 9.999.
-              } @else {
-                O dado deu {{ it.total }}. Por exemplo, metade por resistência.
-              }
-            </mat-hint>
-          </mat-form-field>
-          <div class="dmg__buttons">
-            <button
-              matButton="outlined"
-              type="button"
-              class="dmg__apply"
-              [disabled]="busy() || otherValue() === null"
-              (click)="apply(it.p, otherValue()!)"
-            >
-              Aplicar {{ otherValue() ?? '' }} de dano
-            </button>
-            <button matButton="outlined" type="button" class="dmg__skip" (click)="closeOther(it.p.id)">Voltar</button>
-          </div>
+        <div class="dmg__buttons">
+          <button
+            matButton="outlined"
+            type="button"
+            class="dmg__apply"
+            [disabled]="busy() || otherValue() === null"
+            (click)="apply(it.p, otherValue()!)"
+          >
+            Aplicar {{ otherValue() ?? '' }} de dano
+          </button>
+          <button matButton="outlined" type="button" class="dmg__skip" (click)="closeOther(it.p.id)">Voltar</button>
         </div>
       } @else {
         <div class="dmg__buttons">

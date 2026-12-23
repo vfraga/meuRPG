@@ -1,4 +1,5 @@
 import { DeathSaveOutcome } from '../../../gen/meurpg/play/v1/combat_pb';
+import { RollMode } from '../../../gen/meurpg/play/v1/combat_rolls_pb';
 import { conditionName, conditionTags, CONDITIONS, listNames, sameKeys } from './conditions';
 import { countsSentence, countText, marks, outcomeText, saveAnnouncement } from './death-saves';
 
@@ -115,5 +116,81 @@ describe('the death save and an on_event hook (a failed save)', () => {
     ).toBe(
       'Teste contra a morte: 1d20 (4) = 4. Falha. O traço Reserva de Teste entrou em ação: ganha 3 PV temporários.',
     );
+  });
+});
+
+describe('the death save of two d20', () => {
+  const pair = (over: Record<string, unknown> = {}) =>
+    ({
+      diceCount: 2,
+      diceSides: 20,
+      faces: [17, 8],
+      countedIndex: 1,
+      modifier: 0,
+      total: 8,
+      physical: false,
+      ...over,
+    }) as never;
+  const say = (roll: never, mode: RollMode, outcome = DeathSaveOutcome.FAILURE) =>
+    saveAnnouncement({ roll, mode, outcome } as never, 'Brisa');
+
+  it('reads both faces and the lower one with disadvantage, the higher one with advantage', () => {
+    expect(say(pair(), RollMode.DISADVANTAGE)).toBe(
+      'Teste contra a morte: 2d20 (17, 8), vale o menor: 8. Falha.',
+    );
+    expect(
+      say(pair({ countedIndex: 0, total: 17 }), RollMode.ADVANTAGE, DeathSaveOutcome.SUCCESS),
+    ).toBe('Teste contra a morte: 2d20 (17, 8), vale o maior: 17. Sucesso.');
+  });
+
+  it('writes the added die after the face that counts, and marks typed dice', () => {
+    expect(say(pair({ modifier: 3, total: 11 }), RollMode.DISADVANTAGE)).toContain(
+      '2d20 (17, 8), vale o menor: 8 + 3 = 11.',
+    );
+    expect(say(pair({ physical: true }), RollMode.DISADVANTAGE)).toBe(
+      'Teste contra a morte: 2d20 (17, 8), vale o menor: 8 · dado físico. Falha.',
+    );
+  });
+
+  it('says what a feature raised the counted die to, before the bonus and the total', () => {
+    const raised = {
+      faces: [5, 17],
+      countedIndex: 0,
+      treatedAs: 10,
+      treatedAsSourceName: 'Olho Aguçado',
+    };
+    expect(
+      say(pair({ ...raised, total: 10 }), RollMode.DISADVANTAGE, DeathSaveOutcome.SUCCESS),
+    ).toBe(
+      'Teste contra a morte: 2d20 (5, 17), vale o menor: 5 → 10 (Olho Aguçado) = 10. Sucesso.',
+    );
+    expect(say(pair({ ...raised, modifier: 3, total: 13 }), RollMode.DISADVANTAGE)).toContain(
+      'vale o menor: 5 → 10 (Olho Aguçado) + 3 = 13.',
+    );
+    // The higher die counts and was not the one raised: nothing to say.
+    expect(
+      say(
+        pair({ ...raised, countedIndex: 1, total: 17 }),
+        RollMode.ADVANTAGE,
+        DeathSaveOutcome.SUCCESS,
+      ),
+    ).toBe('Teste contra a morte: 2d20 (5, 17), vale o maior: 17. Sucesso.');
+  });
+
+  it('takes the natural 1 and the natural 20 from the outcome', () => {
+    expect(
+      say(
+        pair({ faces: [1, 8], countedIndex: 0, total: 1 }),
+        RollMode.DISADVANTAGE,
+        DeathSaveOutcome.CRITICAL_FAILURE,
+      ),
+    ).toBe('Teste contra a morte: 2d20 (1, 8), vale o menor: 1. Falha: um 1 conta duas falhas.');
+    expect(
+      say(
+        pair({ faces: [20, 8], countedIndex: 0, total: 20 }),
+        RollMode.ADVANTAGE,
+        DeathSaveOutcome.REVIVED,
+      ),
+    ).toBe('Teste contra a morte: 2d20 (20, 8), vale o maior: 20. Brisa volta com 1 PV.');
   });
 });

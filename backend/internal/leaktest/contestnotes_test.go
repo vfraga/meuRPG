@@ -26,6 +26,23 @@ const hiddenEffectNoteWord = "Efeito ativo"
 // Dexterity checks.
 func (w *world) putHiddenCheckEffect(target *playv1.Combatant) {
 	w.t.Helper()
+	w.putHiddenTableEffect(target, &rulesv1.TableSpellEffect{
+		Visibility: rulesv1.TableEffectAudience_TABLE_EFFECT_AUDIENCE_PUBLIC,
+		Modifiers: []*rulesv1.TableEffectModifier{{
+			Kind: rulesv1.TableEffectModifierKind_TABLE_EFFECT_MODIFIER_KIND_CHECK_DISADVANTAGE, Abilities: []string{"str", "dex"},
+		}},
+	})
+}
+
+// putHiddenTableEffect puts the effect of a spell the table wrote on the combatant, hidden from the players.
+func (w *world) putHiddenTableEffect(target *playv1.Combatant, effect *rulesv1.TableSpellEffect) {
+	w.t.Helper()
+	w.putTableEffect(target, effect, false)
+}
+
+// putTableEffect puts the effect of a spell the table wrote on the combatant; visible says whether the players may read it.
+func (w *world) putTableEffect(target *playv1.Combatant, effect *rulesv1.TableSpellEffect, visible bool) {
+	w.t.Helper()
 	ctx := w.t.Context()
 	spell := &rulesv1.TableSpell{
 		NamePt: "Marca de teste", Level: 1, SchoolKey: "school:evocation",
@@ -35,22 +52,16 @@ func (w *world) putHiddenCheckEffect(target *playv1.Combatant) {
 		Components:  &rulesv1.TableSpellComponents{Verbal: true, Somatic: true},
 		ClassKeys:   []string{"class:wizard"}, DescPt: []string{"Um efeito de teste da mesa."},
 		Target: &rulesv1.TableSpellTarget{Kind: rulesv1.TableSpellTargetKind_TABLE_SPELL_TARGET_KIND_CREATURE},
-		Effect: &rulesv1.TableSpellEffect{
-			Visibility: rulesv1.TableEffectAudience_TABLE_EFFECT_AUDIENCE_PUBLIC,
-			Modifiers: []*rulesv1.TableEffectModifier{{
-				Kind: rulesv1.TableEffectModifierKind_TABLE_EFFECT_MODIFIER_KIND_CHECK_DISADVANTAGE, Abilities: []string{"str", "dex"},
-			}},
-		},
+		Effect: effect,
 	}
 	entry := must(w.master.table.CreateTableEntry(ctx, rq(&rulesv1.CreateTableEntryRequest{
 		CampaignId: w.campaign, Body: &rulesv1.CreateTableEntryRequest_TableSpell{TableSpell: spell},
 	}))).GetEntry()
-	hidden := false
 	must(w.master.lasting.AddLastingEffect(ctx, rq(&playv1.AddLastingEffectRequest{
 		CampaignId: w.campaign, EncounterId: w.encounter.GetId(), IdempotencyKey: newKey(), CatalogKey: entry.GetKey(),
 		TargetIds: []string{target.GetId()}, CasterId: w.combatant(w.pens).GetId(),
 		Duration:      &playv1.EffectDurationChoice{Kind: playv1.EffectDurationKind_EFFECT_DURATION_KIND_ROUNDS, Rounds: 10, AnchorCombatantId: w.combatant(w.pens).GetId()},
-		PlayerVisible: &hidden,
+		PlayerVisible: &visible,
 	})))
 }
 
@@ -92,6 +103,15 @@ func TestTheNotesOfAContestRollFollowTheHidingRule(t *testing.T) {
 			return playv1connect.ContestServiceRespondContestProcedure, &playv1.RespondContestRequest{
 				CampaignId: w.campaign, EncounterId: w.encounter.GetId(), IdempotencyKey: key, ContestId: started.GetContest().GetId(),
 				Skill: playv1.ContestSkill_CONTEST_SKILL_ATHLETICS, Roll: appRoll(),
+			}
+		}},
+		{"a group check", contests, func(w *world) *person { return w.caio }, func(w *world) *playv1.Combatant { return w.combatant(w.toren) }, func(w *world, key string) (string, proto.Message) {
+			ctx, m := w.t.Context(), w.master
+			open := must(m.contests.GetGroupCheck(ctx, rq(&playv1.GetGroupCheckRequest{CampaignId: w.campaign}))).GetGroupCheck()
+			must(m.contests.CloseGroupCheck(ctx, rq(&playv1.CloseGroupCheckRequest{CampaignId: w.campaign, IdempotencyKey: newKey(), GroupCheckId: open.GetId()})))
+			asked := must(m.contests.RequestGroupCheck(ctx, rq(&playv1.RequestGroupCheckRequest{CampaignId: w.campaign, IdempotencyKey: newKey(), SkillKey: "skill:stealth", Dc: groupCheckDC}))).GetGroupCheck()
+			return playv1connect.ContestServiceRollGroupCheckProcedure, &playv1.RollGroupCheckRequest{
+				CampaignId: w.campaign, IdempotencyKey: key, GroupCheckId: asked.GetId(), Roll: appRoll(),
 			}
 		}},
 		{"a hide", nil, func(w *world) *person { return w.caio }, func(w *world) *playv1.Combatant { return w.combatant(w.toren) }, func(w *world, key string) (string, proto.Message) {

@@ -115,3 +115,15 @@ func TestOutsideAnswersPutTheResponseInItsArm(t *testing.T) {
 		t.Error("a response of another type has an arm, want none")
 	}
 }
+
+func TestAnsweredPutsTheResponseAndTheNextQuestionInItsArm(t *testing.T) {
+	next := &playv1.HeldRollOffer{}
+	death := Answered(&playv1.RollDeathSaveResponse{HeldRollOffer: next})
+	if death.GetDeathSave() == nil || death.GetNext() != next {
+		t.Errorf("a death save's answer = %v, want its arm and the next question", death)
+	}
+	group := Answered(&playv1.RollForPlayerResponse{HeldRollOffer: next})
+	if group.GetGroupCheck() == nil || group.GetNext() != next {
+		t.Errorf("the master's roll for a player = %v, want the group check's arm and the next question", group)
+	}
+}

@@ -50,7 +50,7 @@ func (s *Service) ListCharacterEffects(
 	for _, r := range rows {
 		name, ok := chars[r.CharacterID]
 		if !ok {
-			continue // reserved or gone: nobody reads it
+			continue // reserved or gone, or an NPC for a player
 		}
 		if !master && !playerReadsCharacterEffect(r, owned[r.CharacterID]) {
 			continue
@@ -82,6 +82,9 @@ func (s *Service) effectCharacters(ctx context.Context, m authz.Membership, rows
 		return nil, nil, s.dbError(ctx, "read the characters", err)
 	}
 	for _, c := range found {
+		if !viewerOf(m).sees(playdb.Combatant{Hidden: !c.Player}) {
+			continue // an NPC's effects are the master's to read (RN-10)
+		}
 		chars[c.ID] = c.Name
 		owned[c.ID] = c.Player && c.PlayerUserID == m.UserID
 	}
@@ -104,7 +107,7 @@ func characterEffectProto(r playdb.CharacterEffect, name string, names func(stri
 	if r.SecondsLeft != nil {
 		e.SecondsLeft = r.SecondsLeft
 		if r.SourceKey == wildShapeEffect {
-			e.DurationTextPt = formTimeText(*r.SecondsLeft)
+			e.DurationTextPt = effecttext.TimeLeft(*r.SecondsLeft)
 		}
 	}
 	for _, k := range r.ConditionKeys {

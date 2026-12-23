@@ -1627,7 +1627,7 @@ type EffectSavePrompt struct {
 	// The dice effects add or take from the roll (Bênção, Perdição).
 	ExtraDice []*ExtraDie `protobuf:"bytes,11,rep,name=extra_dice,json=extraDice,proto3" json:"extra_dice,omitempty"`
 	// The saving throw fails by itself, with no d20 (a Strength or Dexterity save of a
-	// Paralisado creature).
+	// Paralisado creature). False while a d20 of this save waits for an answer: that d20 decides.
 	AutoFail bool `protobuf:"varint,12,opt,name=auto_fail,json=autoFail,proto3" json:"auto_fail,omitempty"`
 	// What a pass does ("Se passar, você se liberta. Se falhar, continua Paralisada.").
 	TextPt string `protobuf:"bytes,13,opt,name=text_pt,json=textPt,proto3" json:"text_pt,omitempty"`

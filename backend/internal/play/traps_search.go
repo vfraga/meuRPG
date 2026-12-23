@@ -326,7 +326,6 @@ func (s *Service) prepareSearchRoll(ctx context.Context, ts *trapSearch, r *sear
 	if r.names, err = s.namerFor(ctx, r.c.tx, ts.m.CampaignID); err != nil {
 		return false, err
 	}
-	ts.shown = advantage.ShownSources(r.cm.Sources, r.names, ts.m.Role == authz.RoleMaster)
 	if r.bonus, err = s.withEffectDice(ts.in, ts.in.extraFaces, &r.cm, r.opt.Bonus); err != nil {
 		return false, err
 	}
@@ -342,7 +341,7 @@ func (s *Service) prepareSearchRoll(ctx context.Context, ts *trapSearch, r *sear
 	if err := s.spendCheckHelps(ctx, r.c, r.cm.Helps); err != nil {
 		return false, err
 	}
-	ts.shown = r.cm.shownCheck(r.names)
+	ts.shown = r.cm.shownCheck(r.names, heldViewerIsMaster(ctx, ts.m))
 	return false, nil
 }
 

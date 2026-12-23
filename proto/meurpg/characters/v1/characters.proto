@@ -839,14 +839,14 @@ service CharacterService {
   // for the master (ListLevelUps). The rest of the sheet stays locked.
   //
   // What it does not cover, the master does in the sheet editor
-  // (UpdateCharacter): the features listed in LevelUpOptions.master_adds
-  // (Mystic Arcanum, Spell Mastery, Signature Spells, Additional Magical
-  // Secrets, favored enemies and terrains); swapping a spell known for
-  // another, which the SRD lets Bards, Rangers, Sorcerers and Warlocks do when
-  // they level up (a level-up only adds spells, never removes one); and
-  // custom subclasses. A class the character does not have is multiclassing
-  // (SRD 5.1, "Multiclassing"): LevelUpChoices.class_key names it, and it joins the
-  // sheet at level 1 if the character meets the prerequisites.
+  // (UpdateCharacter): a custom subclass, a name typed by hand
+  // (ClassLevel.custom_subclass_name). The level-up itself asks for
+  // Mystic Arcanum, Spell Mastery, Signature Spells, favored enemies and
+  // terrains and the Additional Magical Secrets, so
+  // LevelUpOptions.master_adds is empty today. A class the character does not
+  // have is multiclassing (SRD 5.1, "Multiclassing"):
+  // LevelUpChoices.class_key names it, and it joins the sheet at level 1 if
+  // the character meets the prerequisites.
   //
   // Who may call it: only the owning player, and only while
   // Character.can_level_up is true. The master keeps the sheet editor
@@ -1495,8 +1495,8 @@ message FullSheet {
   repeated string expertise_skill_keys = 8;
   // Bonuses added by hand on top of the race's and subrace's fixed ones,
   // such as the increases a race lets the player choose (the Half-Elf's two
-  // +1), an ability score improvement or a magic item: each -10 to +10.
-  // Unset means no bonus.
+  // +1), an ability score improvement or a feat: each -10 to +10. Unset means
+  // no bonus. What a worn item gives goes in item_ability_scores.
   meurpg.rules.v1.AbilityScores extra_ability_bonuses = 9;
   // How the hit points grow with each level.
   HitPoints hit_points = 10;
@@ -1696,6 +1696,11 @@ message FullSheet {
   // included. The server fills it on every read, and a save ignores it and never stores it. Only the character's owner
   // and the master read it.
   repeated SheetInfusion infusions = 48;
+  // The score a worn magic item gives each ability, such as 19 Strength with the
+  // Gauntlets of Ogre Power (SRD 5.1, Magic Items): 1 to 30, and 0 or unset means
+  // no item. The sheet's score is the higher of the character's own and this one,
+  // so an item never lowers a score. A level-up does not change it.
+  meurpg.rules.v1.AbilityScores item_ability_scores = 50;
 }
 
 // SheetInfusion is one infusion a character put on a piece of gear or on an object.
@@ -2372,11 +2377,13 @@ enum AbilityScoresRefusalReason {
   // RollAbilityScores with typed dice, when other sets are already stored: the
   // dice are typed once.
   ABILITY_SCORES_REFUSAL_REASON_ROLLS_ALREADY_STORED = 9;
-  // The manual ability bonuses (`extra_ability_bonuses`) add up, in their positive
-  // values, to more than the race lets the player place (the half-elf's +1 to two
-  // abilities, a table race's choice) plus 2 for each Ability Score Improvement the
-  // classes reached: they would get around the way the scores were made. Negative
-  // values are free; the master's edits too.
+  // The manual ability bonuses (`extra_ability_bonuses`), in their positive values,
+  // plus what each item score (`item_ability_scores`) lifts an ability over the
+  // character's own score, add up to more than the race lets the player place (the
+  // half-elf's +1 to two abilities, a table race's choice) plus 2 for each Ability
+  // Score Improvement the classes reached: they would get around the way the scores
+  // were made. A penalty, or an item under the own score, gives nothing back; the
+  // master's edits are free.
   ABILITY_SCORES_REFUSAL_REASON_EXTRA_BONUSES = 10;
 }
 
@@ -2888,8 +2895,9 @@ message LevelUpOptions {
   int32 kept_hit_point_roll = 10;
 
   // True at an Ability Score Improvement level: +2 in one ability or +1 in
-  // two, none above 20 (LevelUpChoices.ability_increase). The SRD 5.1 has no
-  // feats.
+  // two (LevelUpChoices.ability_increase), no own score above 20, or above the
+  // limit of a feature that raises it. Where the table uses feats, one of `feats`
+  // may be taken in its place.
   bool ability_score_improvement = 11;
 
   // True when the class picks its subclass at this level: one of subclasses
@@ -2902,7 +2910,8 @@ message LevelUpOptions {
   int32 cantrips = 14;
   // How many new spells to add (LevelUpChoices.known_spell_keys): to the
   // spellbook or to the spells known (spells_kind says which), from the list
-  // of spell_list_class_key, each up to max_spell_level.
+  // of spell_list_class_key or from expanded_spell_keys, each up to
+  // max_spell_level.
   int32 spells = 15;
   LevelUpSpellsKind spells_kind = 16;
   // The class whose spell list the new cantrips and spells come from (empty
@@ -2949,12 +2958,10 @@ message LevelUpOptions {
   // other level.
   int32 any_class_spells = 32;
   // The features of this level whose choice the guided level-up does not
-  // cover, so the app tells the player "o mestre acrescenta pelo editor":
-  // the Warlock's Mystic Arcanum (levels 11, 13, 15 and 17), the Wizard's Spell
-  // Mastery (18) and Signature Spells (20), the College of Lore's Additional
-  // Magical Secrets (6), and the Ranger's favored enemies and terrains. They
-  // are part of the level (new_features lists them too); only their choice is
-  // the master's.
+  // cover, so the app tells the player "o mestre acrescenta pelo editor".
+  // Empty today: the level-up asks for Mystic Arcanum, Spell Mastery,
+  // Signature Spells, favored enemies and terrains (the choice groups of
+  // new_choices) and the Additional Magical Secrets (any_class_spells).
   repeated LevelUpNamedKey master_adds = 33;
   // The class of the kept roll, when there is one (kept_hit_point_roll is the
   // roll for the character's next total level, whichever class rolled it). A
@@ -2986,14 +2993,15 @@ message LevelUpOptions {
   // picks go in LevelUpChoices.feature_choice_keys (and feature_choice_text).
   repeated ChoiceGroup new_choices = 42;
   // True for a warlock that knows an invocation: at each level of the class one may be
-  // replaced by another (LevelUpChoices.swap_invocation_key).
+  // replaced by another (LevelUpChoices.swap_invocation_key). invocation_swap says
+  // which, and what may take its place.
   bool can_swap_invocation = 43;
   // The groups of picks the level may swap one in (a cantrip, a fighting style, a
   // metamagic option, an invocation, a pact boon), at a level with an Ability Score
   // Improvement, when the table plays with the rule "Trocar uma escolha no aumento de
   // atributo" (TableRules.pick_swap_allowed). Empty at the other levels and where the
   // rule is off. The swap is LevelUpChoices.swap_pick; the warlock's own invocation
-  // swap stays can_swap_invocation. The options of a table feature that allows a swap at this
+  // swap is invocation_swap. The options of a table feature that allows a swap at this
   // class level (TableFeature.swap_levels) are also here, one group for each feature, whatever
   // the rule and whether the level has an Ability Score Improvement: `group` is the feature's key.
   // Their swap is LevelUpChoices.swap_feature_options.
@@ -3017,6 +3025,35 @@ message LevelUpOptions {
   // source of expertise.
   repeated string skills_allowed = 46;
   repeated string expertise_allowed = 47;
+
+  // The warlock's own swap, at every level of the class for a character that has an
+  // invocation: `picks` are the ones it has, `pool` the ones it may take at the new level
+  // and `blocked` the ones it cannot, each with why, judged on the sheet at the new level.
+  // Where the level asks for the Pact Boon, or the table's rule offers it for a swap, an
+  // invocation that lacks only a boon is in `pool`: LevelUpCharacter judges it with the
+  // boon sent, and refuses it when the boon does not match.
+  // The group is "invocation". The request names the given up one in
+  // LevelUpChoices.swap_invocation_key and the new one among feature_choice_keys. A player
+  // receives in `pool` and `blocked` none of the options the table retired or switched off.
+  // Unset where there is nothing to give up.
+  LevelUpSwapGroup invocation_swap = 48;
+  // The swap of one known spell, at each level after the first of a class that knows its
+  // spells (Bard, Ranger, Sorcerer, Warlock and the like): `picks` are the known spells of
+  // the class that it may give up and `pool` the spells of its list, and of its subclass's
+  // expanded list, of a level it casts at the new level, without the known ones. The group
+  // is "known_spell". The request names the given up one in
+  // LevelUpChoices.swap_known_spell_key and sends the one taken in known_spell_keys,
+  // beside the level's new spells. A player receives in `pool` no spell the table retired
+  // or switched off. Unset for the classes without known spells and where there is nothing
+  // to give up or to take. The pool does not count the subclass picked at this level: with
+  // one, the client adds that LevelUpSubclass.expanded_spell_keys to the pool, leaving out
+  // the spells the sheet knows.
+  LevelUpSwapGroup known_spell_swap = 49;
+  // The keys of the spells that the character's subclass adds to the class's list
+  // (an expanded list, such as The Fiend's), up to max_spell_level, without the known ones:
+  // they are the class's own spells, so they do not count as another class's. A player
+  // receives none the table retired or switched off.
+  repeated string expanded_spell_keys = 50;
 
   // Multiclassing (SRD 5.1, "Multiclassing"). is_new_class says the character
   // does not have class_key: the level is the class's first (from_level 0), the hit
@@ -3177,6 +3214,10 @@ message LevelUpSubclass {
   // the list is necessary and the proficiency decides.
   repeated string skills_allowed = 16;
   repeated string expertise_allowed = 17;
+  // The keys of the spells this subclass adds to the class's list, as
+  // LevelUpOptions.expanded_spell_keys, but with the ones the sheet already
+  // knows too.
+  repeated string expanded_spell_keys = 18;
 }
 
 // LevelUpSkillSource is a list the level's new skills come from: the class or the
@@ -3207,15 +3248,20 @@ message LevelUpFeatureChoice {
 
 // LevelUpSwapGroup is a group of picks one of which the level may swap for another.
 message LevelUpSwapGroup {
-  // The group: "cantrip", "fighting_style", "metamagic", "invocation" or "pact_boon", or the key of a
-  // table feature whose options may be swapped at this level (TableFeature.swap_levels).
+  // The group: "cantrip", "fighting_style", "metamagic", "invocation", "pact_boon" or "known_spell",
+  // or the key of a table feature whose options may be swapped at this level (TableFeature.swap_levels).
   string group = 1;
   string name_pt = 2;
   // The picks the character has in the group, which it may give up.
   repeated LevelUpNamedKey picks = 3;
   // What it may take instead: the pool of the group (the SRD's and the table's options)
-  // without the picks it has. Prerequisites are checked when the level is taken.
+  // without the picks it has. In swap_groups, prerequisites are checked when the level is taken;
+  // in invocation_swap, the options whose prerequisite is unmet are in `blocked` instead,
+  // but for one that lacks only a Pact Boon the level may change (LevelUpOptions.invocation_swap).
   repeated LevelUpNamedKey pool = 4;
+  // In invocation_swap, the options of the pool the character cannot take at the new level,
+  // with why. Empty in the other groups.
+  repeated LevelUpBlockedOption blocked = 5;
 }
 
 // LevelUpPickSwap is the swap asked for: from_key, a pick of the group, becomes to_key.
@@ -3282,10 +3328,11 @@ message LevelUpChoices {
   // The feat taken in place of the Ability Score Improvement, when the table uses
   // feats (its rule "Talentos") and the character meets its prerequisite. With a
   // feat, `ability_increase` is the increase the feat gives (its `increase`:
-  // `count` different abilities of its list, `value` each, none above 20) and is
-  // unset when the feat gives none. A feat that raises every ability it lists needs no
-  // `ability_increase`: the server applies it, stopping at 20 (one that is not exactly that
-  // is refused). Empty for none.
+  // `count` different abilities of its list, `value` each, no own score above
+  // 20 or above the limit of a feature that raises it) and is unset when the
+  // feat gives none. A feat that raises every ability it lists needs no
+  // `ability_increase`: the server applies it, stopping at that limit (one that
+  // is not exactly that is refused). Empty for none.
   string feat_key = 11;
   // The musical instrument (a proficiency key, such as "proficiency:lute") that a
   // Bard taken as a new class lets the player pick; the sheet lists its name among
@@ -3298,7 +3345,8 @@ message LevelUpChoices {
   // FullSheet.feature_choice_text. At most 12 entries.
   map<string, string> feature_choice_text = 14;
   // An Eldritch Invocation the warlock gives up for another one in feature_choice_keys:
-  // at most one at each level (SRD 5.1, Warlock). Never the Pact Boon.
+  // at most one at each level (SRD 5.1, Warlock). Never the Pact Boon. It is one of
+  // LevelUpOptions.invocation_swap.picks and is not also in feature_choice_keys.
   string swap_invocation_key = 15;
   // One pick given up for another of the same group, at a level with an Ability Score
   // Improvement, when the table allows it (TableRules.pick_swap_allowed). Unset for none.
@@ -3310,14 +3358,21 @@ message LevelUpChoices {
   // "Trocar uma escolha no aumento de atributo" does not matter, and it does not need an Ability Score Improvement.
   // `swap_pick` and the other swaps of the level stay as they are. At most 20.
   repeated LevelUpPickSwap swap_feature_options = 17 [(meurpg.options.v1.max_items) = 20];
+  // A known spell given up for another one in known_spell_keys, at most one at each level of
+  // a class that knows its spells: one of LevelUpOptions.known_spell_swap.picks, not also in
+  // known_spell_keys. known_spell_keys then holds the level's new spells and the one taken,
+  // all different. Empty for no swap.
+  string swap_known_spell_key = 18;
 }
 
 // LevelUpRefusalReason says why the rules refuse a set of choices, so the app
 // shows its own Portuguese copy for each; never parse a message.
 enum LevelUpRefusalReason {
   LEVEL_UP_REFUSAL_REASON_UNSPECIFIED = 0;
-  // Not exactly one class of the character gaining one level (a new class is
-  // multiclassing, which stays in the sheet editor).
+  // Not exactly one level of one class: a class the content does not have, one
+  // listed twice, or classes that differ by more than one level gained (by a
+  // class of the character, or by a new one at level 1, which is
+  // multiclassing).
   LEVEL_UP_REFUSAL_REASON_CLASS = 1;
   // The character is already level 20.
   LEVEL_UP_REFUSAL_REASON_MAX_LEVEL = 2;
@@ -3328,7 +3383,8 @@ enum LevelUpRefusalReason {
   LEVEL_UP_REFUSAL_REASON_ABILITY_NOT_DUE = 4;
   // The increase is not +2 in one ability or +1 in two.
   LEVEL_UP_REFUSAL_REASON_ABILITY_SHAPE = 5;
-  // The increase would take an ability above 20.
+  // The increase would take the character's own score above 20, or above the
+  // limit of a feature that raises it.
   LEVEL_UP_REFUSAL_REASON_ABILITY_ABOVE_20 = 6;
   // The hit points are out of range: the die result is not 1 to the hit die.
   LEVEL_UP_REFUSAL_REASON_HIT_POINTS = 7;
@@ -3408,7 +3464,10 @@ enum LevelUpRefusalReason {
   // `field` is "choices.swap_pick". The same for a swap of a table feature's options
   // (`field` "choices.swap_feature_options"): the feature does not allow a swap at this level,
   // the swap names a pick or option the feature's pool does not offer, or two swaps repeat a
-  // feature, a given-up option or a taken one.
+  // feature, a given-up option or a taken one. The same for the warlock's invocation swap
+  // (`field` "choices.swap_invocation_key") and the known spell swap (`field`
+  // "choices.swap_known_spell_key"): the sheet cannot give up what was named, or the one
+  // taken is the one given up or repeats one of the level's new spells.
   LEVEL_UP_REFUSAL_REASON_SWAP_NOT_ALLOWED = 30;
 }
 
@@ -3421,6 +3480,9 @@ message LevelUpRefusal {
   string field = 1;
   LevelUpRefusalReason reason = 2;
   // With SHEET_ISSUE: the Issue code, such as "spell_count" or "spell_level".
+  // With FEATURE_CHOICE: "prerequisite" when a pick made at this level does not
+  // meet its prerequisite, else empty (also when a swap leaves a pick the sheet
+  // already had without its prerequisite).
   string issue_code = 3;
   // With the MULTICLASS_PREREQUISITE reasons: the class, the ability the
   // character lacks, the score the class asks for and the one the character has.

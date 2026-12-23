@@ -9,6 +9,7 @@ import (
 	"connectrpc.com/connect"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
+	"github.com/PuraFome/meuRPG/backend/internal/play/deathsave"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
@@ -44,8 +45,8 @@ type saveRule struct {
 func (r saveRule) decide(face, total int) (ask, told bool) {
 	failed := !combat.SaveSucceeded(total, r.DC)
 	if r.Death {
-		out := deathOutcomeOf(face, total-face)
-		failed = out == deathFailure || out == deathCritical
+		out := deathsave.OutcomeOf(face, total-face)
+		failed = out == deathsave.Failure || out == deathsave.Critical
 	}
 	return r.Blind || failed, failed && !r.Blind
 }

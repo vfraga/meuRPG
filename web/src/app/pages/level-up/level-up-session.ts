@@ -14,7 +14,15 @@ import { isTableKey } from '../../core/content/catalog';
 import { newKey } from '../../core/connect/idempotency';
 import { LevelUpClient } from '../../core/levelup/levelup-client';
 import { LevelUpDraft } from '../../core/levelup/levelup-draft';
-import { describeLevelUpFailure } from '../../core/levelup/levelup-errors';
+import type { StepKey } from '../../core/levelup/levelup-flow';
+import {
+  boonBesideSwap,
+  describeLevelUpFailure,
+  refusalMessage,
+  stepOfRefusal,
+  type BoonSource,
+  type LevelUpFailure,
+} from '../../core/levelup/levelup-errors';
 import { changeRows } from '../../core/levelup/levelup-summary';
 import { type ChangeRow } from '../../core/levelup/levelup-summary-rows';
 import { type GiveRow, givesOf } from './level-up-gives';
@@ -66,6 +74,7 @@ export class LevelUpSession {
   ) {
     this.options = options;
     this.draft = draft;
+    draft.swap.describe = describeSpell;
     this.before = character.derived!;
     this.revision.set(character.revision);
     this.multiclass = (character.derived?.classes.length ?? 0) >= 2 || options.isNewClass;
@@ -165,6 +174,30 @@ export class LevelUpSession {
     return [...rows, ...d.swap.rows()];
   });
 
+  /** What a refused rule says for the choices made so far (a clash of two of them names both). */
+  refusalWords(refusal: Parameters<typeof refusalMessage>[0]): string {
+    return refusalMessage(refusal, this.boon());
+  }
+
+  /** The step that holds what a refused rule names (the same condition as the words). */
+  refusalStep(refusal: Parameters<typeof stepOfRefusal>[0]): StepKey | null {
+    return stepOfRefusal(refusal, this.options.abilityScoreImprovement, this.boon());
+  }
+
+  /** A failed confirmation, sorted for the screen. */
+  describeFailure(err: unknown): LevelUpFailure {
+    return describeLevelUpFailure(err, this.options.abilityScoreImprovement, this.boon());
+  }
+
+  private boon(): BoonSource | null {
+    return boonBesideSwap(
+      this.draft.totals().featureChoices,
+      this.draft.choices(),
+      this.draft.swap.request().swapInvocation?.toKey,
+      this.options.lateChoices,
+    );
+  }
+
   /** The features the level gives, by name, the ones with a choice too (the choice is its own step). */
   private newFeatureNames(): string[] {
     return this.options.newFeatures.map((f) => f.namePt);
@@ -212,6 +245,7 @@ export class LevelUpSession {
     }
     return {
       title: `Com Constituição ${now.score}`,
+      modifierRises: now.modifier > was.modifier,
       score: `${was.score} → ${now.score} (${formatModifier(was.modifier)} → ${formatModifier(now.modifier)})`,
       hp: `${this.before.hitPointsMax} → ${avg.hitPointsMax}`,
     };

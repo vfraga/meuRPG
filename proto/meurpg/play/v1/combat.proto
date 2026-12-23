@@ -1337,8 +1337,10 @@ service CombatService {
   // (through the vitals; it may act, and both counts reset). Three successes
   // make it stable: it stops rolling and stays at 0 ("Estável"). Three failures
   // make it dying: the master confirms the death (ConfirmDeath); the engine
-  // never kills a character by itself. The counts stay on the combatant until the
-  // combat ends, and a new combat starts at 0 and 0.
+  // never kills a character by itself. While the character stays at 0 hit points
+  // the counts go on to its next combat (it joins stable or dying); hit points
+  // end them, and a new fall starts at 0 and 0. Three failures count only at 0 hit
+  // points, or at exhaustion level 6 (ConfirmDeath answers NOT_DYING otherwise).
   //
   // Any healing above 0 resets both counts (a spell, Retomar o fôlego, the
   // master's AdjustCharacterVitals). A damage that hits a character at 0 is a
@@ -2087,9 +2089,11 @@ enum EncounterBlockedReason {
   // MoveCombatant: the master asked for a square that is a wall. Nobody stands in
   // a wall, and a creature in one is seen by no player.
   ENCOUNTER_BLOCKED_REASON_WALL_ON_SQUARE = 68;
-  // CastSpell, TakeAction: a healing aimed at a character that died, or that has
-  // failed three death saves. A dead creature regains no hit points (SRD 5.1,
-  // "Dropping to 0 Hit Points"), so nothing is spent.
+  // A healing or a stabilizing (CastSpell, Spare the Dying included, Preserve
+  // Life or a feature that heals, UseLayOnHands, a potion) aimed at a character that
+  // died, or that has failed three death saves, in a combat or outside one (a hit
+  // die too). A dead creature regains no hit points (SRD 5.1, "Dropping to 0 Hit
+  // Points"), so nothing is spent.
   ENCOUNTER_BLOCKED_REASON_TARGET_DEAD = 69;
   // MoveCombatant with `place`: the map has no free square a creature can stand
   // on, so the server found none to place the combatant on.
@@ -2500,7 +2504,8 @@ message MountSavePrompt {
   MountSaveCause cause = 4;
   // The circumstances of the d20 as the sheet shows them for a Dexterity saving throw ("desvantagem"), the same ones RollMountSave
   // rolls with: one d20 for a normal roll, two for advantage or disadvantage. A rider that fails the save with no roll (paralyzed,
-  // stunned, unconscious: it auto-fails a Dexterity saving throw) reads `auto_fail`.
+  // stunned, unconscious: it auto-fails a Dexterity saving throw) reads `auto_fail`,
+  // which is false while a d20 of this save waits for an answer: that d20 decides.
   RollMode mode = 5;
   bool auto_fail = 6;
 }
@@ -3047,6 +3052,16 @@ message Combatant {
   // for it. A character that drops to 0 during its own turn owes nothing until
   // its next turn starts (SRD 5.1). Only the master and the character's own player.
   bool death_save_due = 32;
+  // How the d20 of the death save that is due rolls. Set only with
+  // `death_save_due`, for the master and the character's own player: any other
+  // copy has UNSPECIFIED. With ADVANTAGE or DISADVANTAGE the roll takes two
+  // d20, so a player with physical dice types both
+  // (RollDeathSaveRequest.d20_faces). An effect tied to one ability does not
+  // reach a death save.
+  RollMode death_save_mode = 125;
+  // The circumstances behind `death_save_mode`, with the same audience. The sun
+  // and an effect the master hides read "Outra fonte" (RN-10).
+  repeated AdvantageSource death_save_sources = 126;
   // The conditions' Portuguese names, in the same order as `conditions`.
   repeated string condition_names_pt = 33;
   // The Portuguese name of `concentration_spell` ("Teia"); empty when the
@@ -4290,10 +4305,13 @@ message PendingDamage {
   // The table rolls it. Only the master, and the target's own player when the
   // table rule "Os jogadores veem a CD dos testes de resistência" is on.
   optional int32 concentration_dc = 19;
-  // APPLIED to a player's character that was already at 0 hit points: the
-  // death save failures the damage caused (1, or 2 for a critical hit) instead
-  // of hit points. When the table hides the death saves (RN-24) only the master
-  // and the target's own player get it; everybody else gets 0.
+  // APPLIED to a player's character that was at 0 hit points, or that the damage
+  // took to 0 and killed outright: the death save failures it added. A damage
+  // at 0 adds 1, or 2 for a critical hit; a damage that kills outright (see
+  // `instant_death`) adds what was missing to reach 3, so up to 3. Only what the
+  // temporary hit points did not absorb counts: a blow they absorb in full adds
+  // none. When the table hides the death saves (RN-24) only the master and the
+  // target's own player get it; everybody else gets 0.
   int32 death_failures_added = 20;
   // The damage comes from a trap (MR-035): the trap's point (a UUID), and its
   // name. attacker_id is empty then, attack_key is "trap" and the damage was
@@ -4349,6 +4367,32 @@ message PendingDamage {
   // The damage an effect dealt to who started the turn under it (the web that burns): the
   // effect's Portuguese name ("Teia em chamas"). It has no attacker.
   string effect_source_name_pt = 100;
+  // Where this damage kills the target outright (SRD 5.1: the damage left after
+  // reaching 0 hit points, or all of it at 0, equals or passes the hit point
+  // maximum). Set while the status is ROLLED and the target is a player's
+  // character, in GetTurnOptionsResponse.pending_damages and in every answer that
+  // carries a PendingDamage. For the master ALONE: a player's answer or list never
+  // carries it, the reply to their own roll included. A trap damage in a combat
+  // carries the same mark in
+  // TrapDamage.instant_death. A damage applied that kills outright leaves the
+  // character at 0 with three death save failures and no successes, to be
+  // confirmed by ConfirmDeath.
+  InstantDeath instant_death = 32;
+}
+
+// InstantDeath is the threshold from which a pending damage kills its target
+// outright. The amount compared is the one that would land: the number the master
+// types (ApplyPendingDamage.amount); else `amount_after_steps`; else `amount`. It
+// kills when that amount is at least `from_amount`.
+message InstantDeath {
+  // The smallest amount that kills: the temporary hit points, plus the current
+  // hit points (a beast form's added to the druid's), plus the hit point maximum.
+  // The damage left over after reaching 0 is
+  // `amount - (from_amount - hit_points_max)`: the temporary hit points and the
+  // current hit points taken from the amount.
+  int32 from_amount = 1;
+  // The target's hit point maximum, Aid's bonus included.
+  int32 hit_points_max = 2;
 }
 
 // GetTurnOptionsRequest names a combatant.
@@ -5129,7 +5173,8 @@ message TakeActionRequest {
   // refused with `failed_precondition` (EncounterBlocked CHANNEL_DIVINITY_TARGET), and so is a total above the limit
   // (CHANNEL_DIVINITY_TOO_MUCH); a refusal spends nothing. With no entry the points go to the creatures of the
   // cleric's side that the caller's view lists, the one hurt the most in proportion first, each as far as half its
-  // maximum. Ignored by any other action.
+  // maximum. A dead character named is refused with TARGET_DEAD, and one not named
+  // gets no share. Ignored by any other action.
   repeated PreserveLifeHeal preserve_life = 102;
   // A feature action of the table's content that spends several points of its resource and lets the player choose
   // (Action.cost_max above Action.cost): how many to spend, from `cost` to `cost_max` or what is left. 0 takes the
@@ -6055,13 +6100,20 @@ message RollDeathSaveRequest {
   string encounter_id = 2;
   string combatant_id = 3;
   string idempotency_key = 4;
-  // How the d20 comes: exactly one.
+  // How the d20 comes: exactly one, unless the faces are in `d20_faces`.
   oneof roll {
     // True: the app rolls the d20 on the server (RN-18).
     bool roll_in_app = 5;
-    // The face of a physical d20, 1 to 20.
+    // The face of a physical d20, 1 to 20, for a normal roll.
     int32 d20_face = 6;
   }
+  // Physical dice: the faces of the d20 pair, 1 to 20 each, instead of `roll`:
+  // one for a normal roll, two with advantage or disadvantage, as many as the
+  // mode the server resolves needs (Combatant.death_save_mode). The master who
+  // rolls for a player types both too. The natural 1 and 20 are read on the die
+  // that counts. A wrong number of faces, or a face out of 1 to 20, is
+  // `invalid_argument`, and nothing is rolled.
+  repeated int32 d20_faces = 7;
 }
 
 // DeathSave is a death save and where it left the character.
@@ -6085,6 +6137,13 @@ message DeathSave {
   // stands the character up leaves the counts at 0 and the failure is not added. For the master and the character's own
   // player.
   HookResult hook = 8;
+  // The mode the d20 rolled with; `roll.faces` then holds both dice and
+  // `roll.counted_index` the one that counts. NORMAL when nothing applies. Only
+  // the master and the character's own player; UNSPECIFIED for anyone else.
+  RollMode mode = 9;
+  // The circumstances behind `mode`, with the same audience. The sun and an
+  // effect the master hides read "Outra fonte" (RN-10).
+  repeated AdvantageSource sources = 10;
 }
 
 // RollDeathSaveResponse returns the combat and the save.
@@ -6979,6 +7038,10 @@ message CombatLogDeathSave {
   bool dying = 6;
   // The hook that ran on this failed save, as in DeathSave. Only the master and the character's own player.
   HookResult hook = 7;
+  // The mode of the d20 and its circumstances, as in DeathSave. Only the master and the character's own player, as
+  // `roll`; UNSPECIFIED and empty for anyone else.
+  RollMode mode = 8;
+  repeated AdvantageSource sources = 9;
 }
 
 // CombatLogDamage is the damage of an attack, in the log.
@@ -7010,9 +7073,11 @@ message CombatLogDamage {
   // (RN-22). Only the master, and the target's own player when the table rule
   // "Os jogadores veem a CD dos testes de resistência" is on.
   optional int32 concentration_dc = 11;
-  // APPLIED to a character already at 0: the death save failures it caused. When
-  // the table hides the death saves (RN-24) only the master and the target's own
-  // player get it.
+  // As PendingDamage.death_failures_added: the death save failures the damage
+  // added, 1 or 2 to a character already at 0, and up to 3 for a damage that
+  // kills outright, counting only what the temporary hit points did not absorb.
+  // When the table hides the death saves (RN-24) only the master and the
+  // target's own player get it.
   int32 death_failures_added = 12;
   // As in PendingDamage: the critical rule the damage was made under, and the
   // maximum of the dice that came without rolling (already part of `roll.modifier`).
@@ -7038,6 +7103,10 @@ message CombatLogDamage {
   // APPLIED to a player's character with an on_event "drop_to_zero" hook that ran: the damage did not drop the character to 0
   // (the hook healed it). Only the master and the target's own player.
   HookResult hook = 21;
+  // APPLIED to a player's character that was already at 0 hit points: how much of `amount` its temporary hit points took,
+  // before the rest became a death save failure (SRD 5.1). 0 for a character above 0 hit points. Only the master and the
+  // target's own player.
+  int32 temp_hp_absorbed = 22;
 }
 
 // GetCombatHighlightsRequest names the combat.
@@ -7675,7 +7744,11 @@ message SlowFallPrompt {
 message ConcentrationSavePrompt {
   string spell_key = 1;
   string spell_name_pt = 2;
-  // The damage that threatens it, from the source the window is for.
+  // The damage that threatens it, from the source the window is for: the whole
+  // blow, after resistances and the master's own number, the part the temporary
+  // hit points absorbed included (SRD 5.1: absorbed damage is still damage
+  // taken). The damages of two types from one source are summed. The DC comes
+  // from it.
   int32 damage_taken = 3;
   // 10 or half the damage, whichever is higher (SRD). The master's, and the
   // player the response is rendered for (the answering member of a held roll) when the table rule "Os jogadores veem a CD dos testes de

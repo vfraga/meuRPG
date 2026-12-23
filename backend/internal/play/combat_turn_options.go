@@ -310,7 +310,7 @@ func (s *Service) listPendingDamage(ctx context.Context, m authz.Membership, res
 	if listed {
 		res.PendingDamages = append(res.PendingDamages, s.pendingView(ctx, m.CampaignID, p, d.cs, v))
 	}
-	return nil
+	return s.markInstantDeaths(ctx, m.CampaignID, d.cs, v, res.PendingDamages...)
 }
 
 // listManeuverDice lists the weapon-attack table dice of a player's character (the ones RollAttack takes as

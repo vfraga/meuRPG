@@ -136,4 +136,48 @@ describe('TrapDamages', () => {
     await fixture.whenStable();
     expect(calls).toEqual(['discard d1']);
   });
+
+  describe('"Morte instantânea" (RN-03)', () => {
+    // 40 hit points at most and at present: 80 kills outright.
+    const lethal = () => damage({ amount: 85, instantDeath: { fromAmount: 80, hitPointsMax: 40 } });
+    const region = (el: HTMLElement) => el.querySelector('app-instant-death-mark')!;
+    const flat = (n: Element) => (n.textContent ?? '').replace(/\s+/g, ' ').trim();
+
+    it('carries the mark between the hit points line and the buttons', () => {
+      const { el } = setup(lethal());
+      expect(region(el).getAttribute('role')).toBe('status');
+      expect(flat(region(el))).toContain('Morte instantânea: sobram 45 de dano, o máximo é 40 PV.');
+      expect(flat(region(el))).toContain(
+        'Ao aplicar, Toren fica a 0 PV com três falhas, e você decide a morte.',
+      );
+      const children = [...el.querySelector('.td')!.children];
+      const at = children.indexOf(region(el));
+      expect(at).toBeGreaterThan(children.indexOf(el.querySelector('.td__hp')!));
+      expect(at).toBeLessThan(children.indexOf(el.querySelector('.td__pair')!));
+    });
+
+    it('follows the typed number, and says nothing for an invalid one', () => {
+      const { fixture, el } = setup(lethal());
+      const before = region(el);
+      const type = (text: string) => {
+        const input = el.querySelector<HTMLInputElement>('.td__input')!;
+        input.value = text;
+        input.dispatchEvent(new Event('input'));
+        fixture.detectChanges();
+      };
+      type('10');
+      expect(region(el)).toBe(before);
+      expect(flat(region(el))).toBe('Com 10 de dano não há morte instantânea.');
+      type('80');
+      expect(flat(region(el))).toContain('sobram 40 de dano');
+      type('x');
+      expect(flat(region(el))).toBe('');
+    });
+
+    it('is an empty region on a damage with no mark', () => {
+      const { el } = setup();
+      expect(flat(region(el))).toBe('');
+      expect(region(el).classList).toContain('mr-visually-hidden');
+    });
+  });
 });

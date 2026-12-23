@@ -134,5 +134,7 @@ describe("NpcCard: the creature's other actions", () => {
     expect(root.querySelector('[data-testid="creature-action-result"]')).not.toBeNull();
     expect(rollButtons(root)).toHaveLength(1); // after: inside the result, not twice
     expect(root.querySelector('[data-testid="creature-action-result"] button')).not.toBeNull();
+    // The damage card has live regions of its own, so none is around it.
+    expect(root.querySelector('[role="status"] app-pending-damages')).toBeNull();
   });
 });

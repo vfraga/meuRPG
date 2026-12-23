@@ -197,6 +197,13 @@
   background: var(--mr-ground);
 }
 
+/* The announced part: a box of its own, with the card's gap. */
+.res__said {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .res__head {
   margin: 0;
   font-size: var(--mr-font-17);

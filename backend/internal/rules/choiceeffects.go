@@ -228,7 +228,8 @@ func (cb *choiceBuilder) abilityResult(ch *Choice) string {
 		a := Ability(strings.TrimPrefix(k, abilityPrefix))
 		for _, ab := range d.Abilities {
 			if ab.Ability == a {
-				parts = append(parts, fmt.Sprintf("%s %d → %d", cb.c.namePT(string(a)), ab.Score-bonus, ab.Score))
+				// The picks change the character's own score, whatever an item gives.
+				parts = append(parts, fmt.Sprintf("%s %d → %d", cb.c.namePT(string(a)), ab.OwnScore-bonus, ab.OwnScore))
 			}
 		}
 	}

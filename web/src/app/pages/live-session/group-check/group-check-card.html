@@ -33,7 +33,9 @@
       </div>
       @switch (mode()) {
         @case ('roll') {
-          <button matButton="filled" type="button" class="card__btn" (click)="openSheet()">Rolar o teste</button>
+          <button matButton="filled" type="button" class="card__btn" (click)="openSheet()">
+            {{ c.yourOption?.autoFail ? 'Abrir a folha' : 'Rolar o teste' }}
+          </button>
         }
         @case ('wait') {
           <button matButton="outlined" type="button" class="card__btn" (click)="openSheet()">Abrir a folha</button>

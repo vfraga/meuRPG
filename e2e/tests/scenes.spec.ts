@@ -145,7 +145,7 @@ test(
       await expect(typed.getByRole('alert')).toContainText('Digite um número de 1 a 20');
       await expect(typed.getByRole('button', { name: 'Confirmar' })).toHaveAttribute('aria-disabled', 'true');
       await typed.getByLabel(/Role 1d20 para Teste de resistência de Constituição/).fill('3');
-      await expect(typed.getByRole('status')).toContainText('3 + 3 = 6 · dado físico');
+      await expect(typed.getByRole('status').filter({ hasText: '3 + 3 = 6 · dado físico' })).toBeVisible();
       await typed.getByRole('button', { name: 'Confirmar 3' }).click();
       await expect(typed.getByText('Seu total em Teste de resistência de Constituição')).toBeVisible();
       await typed.getByRole('button', { name: 'Voltar à cena' }).click();

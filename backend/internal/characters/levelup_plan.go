@@ -24,6 +24,9 @@ import (
 // may carry: far above any die, it only bounds the stored number.
 const maxLevelUpHitPointsValue = 1000
 
+// knownSpellKeysField is the field of the level's new known spells.
+const knownSpellKeysField = "choices.known_spell_keys"
+
 // levelUpList is one list of the choices, with its field and its most entries.
 type levelUpList struct {
 	field string
@@ -35,7 +38,7 @@ type levelUpList struct {
 func levelUpLists(c *charactersv1.LevelUpChoices) []levelUpList {
 	return []levelUpList{
 		{"choices.cantrip_keys", c.GetCantripKeys(), rules.MaxCantrips},
-		{"choices.known_spell_keys", c.GetKnownSpellKeys(), rules.MaxKnownSpells},
+		{knownSpellKeysField, c.GetKnownSpellKeys(), rules.MaxKnownSpells},
 		{"choices.prepared_spell_keys", c.GetPreparedSpellKeys(), rules.MaxPreparedSpells},
 		{"choices.feature_choice_keys", c.GetFeatureChoiceKeys(), rules.MaxListLength},
 		{"choices.late_choice_keys", c.GetLateChoiceKeys(), rules.MaxListLength},
@@ -52,7 +55,7 @@ func checkLevelUpChoices(c *charactersv1.LevelUpChoices) error {
 	if c == nil {
 		return fieldErr("choices", "is required")
 	}
-	if err := checkLevelUpLists(levelUpLists(c)); err != nil {
+	if err := checkLevelUpLists(levelUpLists(c), c.GetSwapKnownSpellKey() != ""); err != nil {
 		return err
 	}
 	if err := cleanLevelUpTexts(c); err != nil {
@@ -62,19 +65,25 @@ func checkLevelUpChoices(c *charactersv1.LevelUpChoices) error {
 }
 
 // checkLevelUpLists checks every list's size first, then that no list repeats an
-// entry.
-func checkLevelUpLists(lists []levelUpList) error {
+// entry. With a known spell swapped, a spell repeated among the known ones is left to the swap's refusal
+// (planLevelUp).
+func checkLevelUpLists(lists []levelUpList, swapsSpell bool) error {
 	for _, l := range lists {
 		if len(l.keys) > l.limit {
 			return fieldErr(l.field, "must have at most %d entries", l.limit)
 		}
 	}
 	for _, l := range lists {
-		if len(slices.Compact(slices.Sorted(slices.Values(l.keys)))) != len(l.keys) {
+		if repeats(l.keys) && (!swapsSpell || l.field != knownSpellKeysField) {
 			return fieldErr(l.field, "repeats an entry")
 		}
 	}
 	return nil
+}
+
+// repeats says keys holds an entry twice.
+func repeats(keys []string) bool {
+	return len(slices.Compact(slices.Sorted(slices.Values(keys)))) != len(keys)
 }
 
 // cleanLevelUpTexts checks the texts of the features' choices and cleans them in
@@ -99,6 +108,9 @@ func cleanLevelUpTexts(c *charactersv1.LevelUpChoices) error {
 
 // checkLevelUpKeys checks the single keys' lengths and the hit points' shape.
 func checkLevelUpKeys(c *charactersv1.LevelUpChoices) error {
+	if len(c.GetSwapKnownSpellKey()) > maxContentKeyLength {
+		return fieldErr("choices.swap_known_spell_key", "must be at most %d characters", maxContentKeyLength)
+	}
 	if len(c.GetSwapInvocationKey()) > maxChoiceKeyLength {
 		return fieldErr("choices.swap_invocation_key", "must be at most %d characters", maxChoiceKeyLength)
 	}
@@ -160,6 +172,10 @@ func (s *Service) planLevelUp(ctx context.Context, tx pgx.Tx, q *charactersdb.Qu
 	if refusal, err := unofferedRefusal(t, m, choices); err != nil || refusal != nil {
 		return levelUpPlan{refusal: refusal, bare: refusal != nil}, err
 	}
+	// A spell sent twice beside a swap builds no sheet: the swap's refusal is the whole answer.
+	if choices.GetSwapKnownSpellKey() != "" && repeats(choices.GetKnownSpellKeys()) {
+		return levelUpPlan{refusal: swapNotAllowed("choices.swap_known_spell_key"), bare: true}, nil
+	}
 	plan := newLevelUpPlan(t, choices, offer)
 	hp, err := s.planHitPoints(ctx, tx, q, m, t, choices, offer, &plan)
 	if err != nil {
@@ -210,7 +226,32 @@ func newLevelUpPlan(t levelUpTarget, choices *charactersv1.LevelUpChoices, offer
 			Field: "choices.swap_feature_options", Reason: charactersv1.LevelUpRefusalReason_LEVEL_UP_REFUSAL_REASON_SWAP_NOT_ALLOWED,
 		}
 	}
+	if field := refusedClassSwap(offer, choices); plan.refusal == nil && field != "" {
+		plan.refusal = swapNotAllowed(field)
+	}
 	return plan
+}
+
+// swapNotAllowed is the refusal of a swap, on the field that asked for it.
+func swapNotAllowed(field string) *charactersv1.LevelUpRefusal {
+	return &charactersv1.LevelUpRefusal{Field: field, Reason: charactersv1.LevelUpRefusalReason_LEVEL_UP_REFUSAL_REASON_SWAP_NOT_ALLOWED}
+}
+
+// refusedClassSwap is the field of the class's own swap that names what the sheet cannot give up, or takes back what it
+// gives up, or "".
+func refusedClassSwap(offer rules.LevelUpOffer, choices *charactersv1.LevelUpChoices) string {
+	if k := choices.GetSwapInvocationKey(); k != "" && (!givesUp(offer.InvocationSwap, k) || slices.Contains(choices.GetFeatureChoiceKeys(), k)) {
+		return "choices.swap_invocation_key"
+	}
+	if k := choices.GetSwapKnownSpellKey(); k != "" && (!givesUp(offer.KnownSpellSwap, k) || slices.Contains(choices.GetKnownSpellKeys(), k)) {
+		return "choices.swap_known_spell_key"
+	}
+	return ""
+}
+
+// givesUp says k is one of the picks of the group.
+func givesUp(g rules.SwapGroup, k string) bool {
+	return slices.ContainsFunc(g.Picks, func(n rules.NamedKey) bool { return n.Key == k })
 }
 
 // levelUpHitPoints is the hit points a plan gives the level: what the rules take

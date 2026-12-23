@@ -154,7 +154,7 @@
             <h2 class="card__title" [id]="uid + card.id">{{ concentrationTitle(card.window) }}</h2>
             @if (card.player) {
               <p class="card__text">
-                {{ concentrationLead(card.window) }} O ataque que deu o dano espera o teste (CD {{ concentrationDc(card.window) }}).
+                {{ concentrationLead(card.window) }} O ataque que deu o dano espera o teste ({{ concentrationAsk(card.window) }}).
               </p>
               <p class="card__sub" role="status">
                 Esperando o teste de Constituição de {{ card.window.reactorLabel }}. O jogador está respondendo no celular.

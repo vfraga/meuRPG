@@ -73,6 +73,7 @@ export function buildFullValue(d: DraftParts): CharacterFormValue {
     expertiseSkillKeys: Array.from(d.expertiseSkills),
     abilities: v.abilities,
     extraAbilityBonuses: v.extraAbilityBonuses,
+    itemAbilityScores: v.itemAbilityScores,
     hitPointsMethod: v.hitPointsMethod,
     // Only as many rolls as the current level needs — a roll left over
     // from a higher level typed earlier is dropped, not sent stale.

@@ -19,6 +19,7 @@ export interface EditorSubmitHost extends EditorCore {
   /** A choice is still open on a player's sheet: the button only leads to it. */
   readonly choicesBlocked: Signal<boolean>;
   readonly bonusesOpen: WritableSignal<boolean>;
+  readonly itemScoresOpen: WritableSignal<boolean>;
   readonly stepper: () => EditorStepper | undefined;
   readonly choiceGroups: () => ChoiceGroups | undefined;
   readonly element: HTMLElement;
@@ -88,16 +89,19 @@ export class EditorSubmit {
     }
   }
 
-  /** After a submit with an invalid field: opens the step of the first one
-   * (and "Bônus manuais", if that is where it is), so the field and its
-   * error message are on screen. */
+  /** After a submit with an invalid field: opens the step of the first one, and every fold ("Bônus manuais",
+   * "Valor com item") that holds one, so each field and its error message are on screen. */
   openFirstInvalidStep(): void {
-    const [first] = this.host.draft.currentInvalidFullFields();
+    const invalid = this.host.draft.currentInvalidFullFields();
+    const [first] = invalid;
     if (!first?.step) {
       return;
     }
-    if (first.path.startsWith('extraAbilityBonuses.')) {
+    if (invalid.some((field) => field.path.startsWith('extraAbilityBonuses.'))) {
       this.host.bonusesOpen.set(true);
+    }
+    if (invalid.some((field) => field.path.startsWith('itemAbilityScores.'))) {
+      this.host.itemScoresOpen.set(true);
     }
     const stepper = this.host.stepper();
     const index = this.stepIndexOf(EDITOR_STEP_LABELS[first.step]);

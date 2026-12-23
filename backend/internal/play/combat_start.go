@@ -292,7 +292,19 @@ func (s *Service) tellStartAgain(campaignID string) func(h *hints, session playd
 
 // finishStart reads the combat back and tells the streams of a start; the maps and the current map were told by the write.
 func (s *Service) finishStart(ctx context.Context, m authz.Membership, res combatResult) (*playv1.Encounter, error) {
-	return s.finish(ctx, m, res, s.changed(m.CampaignID))
+	return s.finish(ctx, m, res, func(ctx context.Context, d *encounterData) {
+		s.publishEncounterChanged(ctx, m.CampaignID, d.enc)
+		s.tellCombatMap(m.CampaignID, d.enc.MapID)
+	})
+}
+
+// tellCombatMap says to read the combat's map again, at its start and at its end: the tokens a player has on it differ.
+func (s *Service) tellCombatMap(campaignID string, mapID *string) {
+	if mapID != nil {
+		s.tellMembers(campaignID, true, &playv1.WatchGameSessionResponse{Event: &playv1.WatchGameSessionResponse_MapChanged_{
+			MapChanged: &playv1.WatchGameSessionResponse_MapChanged{MapId: *mapID},
+		}})
+	}
 }
 
 // startDigest identifies what a StartEncounter asks for (every field but the idempotency key), so a

@@ -2,7 +2,7 @@
 
 The free dice roller ("Rolar dados", MR-052) rolls any dice the person asks for with the server's dice, outside every game rule, and shows the result to the table or only to the master.
 `RollFreeDice` and `ListFreeRolls` are `PlayService` calls (`play.proto`); the messages are in `free_dice.proto`.
-The code is `free_roll.go` (the roll, with no database) and `free_roll_rpc.go` (the service).
+The code is the subpackage `play/freeroll` (the roll, with no database) and `free_roll_rpc.go` (the service).
 
 ## What a roll is
 
@@ -33,8 +33,8 @@ No open session is `failed_precondition` `NO_OPEN_SESSION`; a stranger and a pen
 | The master's, "Só eu" (`secret`) | Yes, `secret: true` | **Nothing**, not even to the master's other screens | The master's `table` and `mine`; no player's answer holds it or counts it (RN-10) |
 
 Only the master may ask for `secret`; a player who does gets `permission_denied` and nothing is rolled.
-The audience is decided by one function (`freeRollEvent.audience`): a secret roll has the zero audience, which reaches nobody, so a forgotten field cannot leak it.
-The same rule is applied twice on the read path: the SQL (`ListFreeRollEvents`) keeps a player to rows whose payload says `"secret": false`, and the shaping (`visibleTo`) drops a secret roll again.
+The audience is decided by one function (`freeRollAudience`): a secret roll has the zero audience, which reaches nobody, so a forgotten field cannot leak it.
+The same rule is applied twice on the read path: the SQL (`ListFreeRollEvents`) keeps a player to rows whose payload says `"secret": false`, and the shaping (`freeRollVisibleTo`) drops a secret roll again.
 Free rolls are not part of the session summary or the highlights, which read only the kinds they name, and the event has no `encounter_id`, so no combat log or undo reads it.
 The leak tests (`internal/leaktest`) roll a secret roll and a table roll before the reads and again while the streams are open, with the id of the secret roll as the needle and the table roll as the positive control.
 

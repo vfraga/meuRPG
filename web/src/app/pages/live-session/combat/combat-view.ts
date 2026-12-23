@@ -184,8 +184,7 @@ export class CombatView extends CombatViewItemsDirective {
         turnOf = id;
         untracked(() => {
           this.actionNote.set('');
-          this.deaths.result.set('');
-          this.deaths.masterResult.set('');
+          this.deaths.clearTurn();
           this.actFor.set(null);
           this.moves.moveNote.set('');
         });

@@ -421,6 +421,9 @@ func viewContent(c *rules.Content, m authz.Membership) *rules.Content {
 // levelUpOptionsFor is the options message the caller reads.
 func levelUpOptionsFor(m authz.Membership, r levelUpOptionsRead) *charactersv1.LevelUpOptions {
 	t := r.t
+	if !t.rules.PickSwapAllowed {
+		r.offer.WithoutPickSwaps() // the table does not use the swap rule
+	}
 	out := levelUpOptionsToProto(r.offer)
 	out.ClassChoices = classChoicesToProto(t.content, m, rules.LevelUpClasses(t.build, t.content))
 	out.Feats = featOptionsToProto(r.offer.Feats, t.rules.FeatsAllowed, isMaster(m))
@@ -428,9 +431,6 @@ func levelUpOptionsFor(m authz.Membership, r levelUpOptionsRead) *charactersv1.L
 	out.SkillSources = skillSourcesToProto(view, t.build, r.offer.SkillSources)
 	for i, sub := range r.offer.Subclasses {
 		out.Subclasses[i].SkillSources = skillSourcesToProto(view, t.build, sub.SkillSources)
-	}
-	if !t.rules.PickSwapAllowed {
-		out.SwapGroups = nil // the table does not use the swap rule
 	}
 	// A table feature's own swaps do not depend on the rule, nor on an Ability Score Improvement.
 	out.SwapGroups = append(out.SwapGroups, swapGroupsToProto(r.offer.FeatureSwaps)...)
@@ -471,8 +471,14 @@ func hideFromPlayer(out *charactersv1.LevelUpOptions, t levelUpTarget) {
 		return (sub.GetArchived() || sub.GetOff()) && !slices.ContainsFunc(t.build.Classes, func(c rules.ClassLevel) bool { return c.Subclass == sub.GetKey() })
 	})
 	// Nor an option to swap to that the master retired or switched off.
-	for _, g := range out.SwapGroups {
-		g.Pool = slices.DeleteFunc(g.Pool, func(k *charactersv1.LevelUpNamedKey) bool { return hiddenOption(t, k.GetKey()) })
+	for _, g := range slices.Concat(out.SwapGroups, []*charactersv1.LevelUpSwapGroup{out.InvocationSwap, out.KnownSpellSwap}) {
+		hideSwapPool(g, t)
+	}
+	// Nor a spell of an expanded list that the master retired or switched off.
+	hidden := func(k string) bool { return hiddenOption(t, k) }
+	out.ExpandedSpellKeys = slices.DeleteFunc(out.ExpandedSpellKeys, hidden)
+	for _, sub := range out.Subclasses {
+		sub.ExpandedSpellKeys = slices.DeleteFunc(sub.ExpandedSpellKeys, hidden)
 	}
 	// Nor a reference to a hidden class the sheet does not use (a list a table
 	// class or subclass reuses).
@@ -488,6 +494,15 @@ func hideFromPlayer(out *charactersv1.LevelUpOptions, t levelUpTarget) {
 			sub.SpellListClassKey = ""
 		}
 	}
+}
+
+// hideSwapPool takes out of a group what the player never receives, blocked or not. The picks stay: they are the sheet's.
+func hideSwapPool(g *charactersv1.LevelUpSwapGroup, t levelUpTarget) {
+	if g == nil {
+		return
+	}
+	g.Pool = slices.DeleteFunc(g.Pool, func(k *charactersv1.LevelUpNamedKey) bool { return hiddenOption(t, k.GetKey()) })
+	g.Blocked = slices.DeleteFunc(g.Blocked, func(b *charactersv1.LevelUpBlockedOption) bool { return hiddenOption(t, b.GetOption().GetKey()) })
 }
 
 // hiddenOption says k is an option the player never receives: retired or switched off itself, or
@@ -1006,7 +1021,7 @@ func levelUpToProto(content *rules.Content, displayNames map[string]string, row 
 // levelUpNames names every content key a level-up's choices hold.
 func levelUpNames(content *rules.Content, classKey string, c *charactersv1.LevelUpChoices) map[string]string {
 	names := map[string]string{}
-	keys := slices.Concat([]string{classKey, c.GetSubclassKey(), c.GetFeatKey()}, c.GetCantripKeys(), c.GetKnownSpellKeys(),
+	keys := slices.Concat([]string{classKey, c.GetSubclassKey(), c.GetFeatKey(), c.GetSwapKnownSpellKey(), c.GetSwapInvocationKey()}, c.GetCantripKeys(), c.GetKnownSpellKeys(),
 		c.GetPreparedSpellKeys(), c.GetFeatureChoiceKeys(), c.GetSkillProficiencyKeys(), c.GetExpertiseSkillKeys())
 	for _, k := range keys {
 		if name := content.NamePT(k); k != "" && name != "" {
@@ -1034,7 +1049,7 @@ func levelUpChoicesFromProto(classKey string, c *charactersv1.LevelUpChoices, hp
 		Class: classKey, Subclass: c.GetSubclassKey(),
 		Cantrips: c.GetCantripKeys(), Spells: c.GetKnownSpellKeys(), Prepared: c.GetPreparedSpellKeys(),
 		FeatureChoices: c.GetFeatureChoiceKeys(), SkillProficiencies: c.GetSkillProficiencyKeys(), Expertise: c.GetExpertiseSkillKeys(),
-		LateChoices: c.GetLateChoiceKeys(), FeatureChoiceText: c.GetFeatureChoiceText(), SwapInvocation: c.GetSwapInvocationKey(), Swap: pickSwapFromProto(c.GetSwapPick()),
+		LateChoices: c.GetLateChoiceKeys(), FeatureChoiceText: c.GetFeatureChoiceText(), SwapInvocation: c.GetSwapInvocationKey(), SwapKnownSpell: c.GetSwapKnownSpellKey(), Swap: pickSwapFromProto(c.GetSwapPick()),
 		Feat: c.GetFeatKey(), HitPoints: hp, Instrument: c.GetInstrumentKey(), FeatureSwaps: featureSwapsFromProto(c.GetSwapFeatureOptions()),
 	}
 	for a, v := range abilityMap(c.GetAbilityIncrease()) {
@@ -1120,6 +1135,8 @@ func levelUpOptionsToProto(o rules.LevelUpOffer) *charactersv1.LevelUpOptions {
 		NewFeatures: levelUpNamedKeysToProto(o.NewFeatures), MasterAdds: levelUpNamedKeysToProto(o.MasterAdds), AnyClassSpells: i32(o.AnyClassSpells),
 		LateChoices: choiceGroupsToProto(o.LateChoices), NewChoices: choiceGroupsToProto(o.NewChoices),
 		CanSwapInvocation: o.CanSwapInvocation, SwapGroups: swapGroupsToProto(o.PickSwaps),
+		InvocationSwap: swapToProto(o.InvocationSwap), KnownSpellSwap: swapToProto(o.KnownSpellSwap),
+		ExpandedSpellKeys: o.ExpandedSpells,
 	}
 	out.SpellsKind = spellsKindOf(o.SpellsKind)
 	out.IsNewClass = o.NewClass
@@ -1135,8 +1152,32 @@ func levelUpOptionsToProto(o rules.LevelUpOffer) *charactersv1.LevelUpOptions {
 func swapGroupsToProto(groups []rules.SwapGroup) []*charactersv1.LevelUpSwapGroup {
 	var out []*charactersv1.LevelUpSwapGroup
 	for _, g := range groups {
-		out = append(out, &charactersv1.LevelUpSwapGroup{
-			Group: g.Group, NamePt: g.NamePT, Picks: levelUpNamedKeysToProto(g.Picks), Pool: levelUpNamedKeysToProto(g.Pool),
+		out = append(out, swapGroupToProto(g))
+	}
+	return out
+}
+
+// swapToProto is a class's own swap, or nil when there is nothing to give up.
+func swapToProto(g rules.SwapGroup) *charactersv1.LevelUpSwapGroup {
+	if len(g.Picks) == 0 {
+		return nil
+	}
+	return swapGroupToProto(g)
+}
+
+func swapGroupToProto(g rules.SwapGroup) *charactersv1.LevelUpSwapGroup {
+	return &charactersv1.LevelUpSwapGroup{
+		Group: g.Group, NamePt: g.NamePT, Picks: levelUpNamedKeysToProto(g.Picks), Pool: levelUpNamedKeysToProto(g.Pool),
+		Blocked: blockedOptionsToProto(g.Blocked),
+	}
+}
+
+// blockedOptionsToProto copies the options that cannot be taken, with why; none gives nil.
+func blockedOptionsToProto(in []rules.LevelUpBlockedOption) []*charactersv1.LevelUpBlockedOption {
+	var out []*charactersv1.LevelUpBlockedOption
+	for _, b := range in {
+		out = append(out, &charactersv1.LevelUpBlockedOption{
+			Option: &charactersv1.LevelUpNamedKey{Key: b.Key, NamePt: b.NamePT}, ReasonPt: b.ReasonPT,
 		})
 	}
 	return out
@@ -1173,11 +1214,7 @@ func levelUpFeatureChoicesToProto(in []rules.LevelUpFeatureChoice) []*characters
 			Feature:     &charactersv1.LevelUpNamedKey{Key: c.Feature.Key, NamePt: c.Feature.NamePT},
 			SubclassKey: c.Subclass, Choose: i32(c.Choose), Options: levelUpNamedKeysToProto(c.Options),
 		}
-		for _, b := range c.Blocked {
-			fc.Blocked = append(fc.Blocked, &charactersv1.LevelUpBlockedOption{
-				Option: &charactersv1.LevelUpNamedKey{Key: b.Key, NamePt: b.NamePT}, ReasonPt: b.ReasonPT,
-			})
-		}
+		fc.Blocked = blockedOptionsToProto(c.Blocked)
 		out = append(out, fc)
 	}
 	return out
@@ -1238,6 +1275,7 @@ func levelUpSubclassesToProto(in []rules.LevelUpSubclass) []*charactersv1.LevelU
 			Spells: i32(sub.Spells), SpellsKind: spellsKindOf(sub.SpellsKind), SpellListClassKey: sub.SpellList, MaxSpellLevel: i32(sub.MaxSpellLevel),
 			Prepares: sub.Prepares, PreparedMaxAfter: i32(sub.PreparedMaxAfter),
 			SkillsAllowed: sub.SkillsAllowed, ExpertiseAllowed: sub.ExpertiseAllowed,
+			ExpandedSpellKeys: sub.ExpandedSpells,
 		})
 	}
 	return out

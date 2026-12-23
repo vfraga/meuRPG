@@ -12,7 +12,10 @@
     </div>
   }
 
+  <app-auto-fail-result [failed]="roll()?.autoFailed ?? false" />
+
   @if (roll(); as r) {
+    @if (!r.autoFailed) {
     <div class="res" role="status" aria-live="polite">
       <span class="res__sum">{{ r.roll?.total }}</span>
       <span class="res__text">
@@ -45,6 +48,7 @@
         }
       </span>
     </div>
+    }
     <p class="note"><mat-icon aria-hidden="true">visibility</mat-icon>O mestre vê o resultado.</p>
   } @else if (held.offer(); as o) {
     <!-- The d20 is rolled and kept: a halfling's 1 asks Lucky first, then a Bardic Inspiration die (SRD 5.1). -->
@@ -63,6 +67,12 @@
       <mat-icon aria-hidden="true">info</mat-icon>
       <p role="status">{{ notice }}</p>
     </div>
+  } @else if (live().autoFail) {
+    <app-auto-fail-notice [ability]="ability" [reason]="live().autoFailReasonPt" />
+    <p class="note">
+      <mat-icon aria-hidden="true">visibility</mat-icon>O mestre vê o resultado e diz o que
+      acontece.
+    </p>
   } @else {
     @if (!typing()) {
       <div class="card">
@@ -123,6 +133,12 @@
     <div foot>
       <button #back matButton="filled" type="button" class="done" (click)="close()">
         Voltar à cena
+      </button>
+    </div>
+  } @else if (live().autoFail && !held.offer() && !follow.vanish.notice()) {
+    <div foot>
+      <button matButton="filled" type="button" class="done" [disabled]="busy()" (click)="rollWith({ inApp: true })">
+        Continuar
       </button>
     </div>
   }

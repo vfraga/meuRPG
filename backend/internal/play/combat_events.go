@@ -13,6 +13,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/damagesteps"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/wall"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 )
 
@@ -446,7 +447,7 @@ type actionEvent struct {
 	Dx      int32 `json:"dx,omitempty"`
 	Dy      int32 `json:"dy,omitempty"`
 	// Wall is the wall a Wall of Fire cast laid, for the same redrawing.
-	Wall *wallSpec `json:"wall,omitempty"`
+	Wall *wall.Spec `json:"wall,omitempty"`
 	// RevealedHits says the cast made appear the hidden creatures its hits name
 	// (HiddenAtCast), without listing them again: a cast of forty hits would carry their ids
 	// twice and pass the table's 16 KiB. Revealed is the list of an answer to the master's
@@ -769,6 +770,8 @@ type actionEvent struct {
 	// attack roll made with advantage or disadvantage (D20 is then the die that counts).
 	D20B  int32    `json:"d20_b,omitempty"`
 	Found []string `json:"found,omitempty"`
+	// SaveSources are the circumstances of a death save's mode (RollMode), D20B its other d20.
+	SaveSources []sourceRec `json:"save_sources,omitempty"`
 
 	// The mode of a d20 roll (combat_advantage.go, combat_rollmode.go). Counted is the
 	// index (0 or 1) of the die that counts among the two, in the order they were

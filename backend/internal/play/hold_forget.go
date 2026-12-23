@@ -314,7 +314,7 @@ func (s *Service) sceneOf(ctx context.Context, c *combatTx, cs []playdb.Combatan
 			if f.Down, err = s.isDown(ctx, c.tx, c.session.CampaignID, x); err != nil {
 				return scene, err
 			}
-			f.Dying = f.Down && x.DeathSuccesses < combat.DeathSaveGoal && x.DeathFailures < combat.DeathSaveGoal
+			f.Dying = f.Down && x.DeathSuccesses < combat.DeathSaveGoal && !combat.DeadByFailures(int(x.DeathFailures), 0, 0)
 		}
 		scene.Fighters[x.ID] = f
 	}

@@ -1,12 +1,18 @@
-<section class="mr-panel list" [attr.aria-labelledby]="'pick-title-' + pickId()">
-  <div class="list__head">
-    <h2 class="mr-panel__title list__title" [id]="'pick-title-' + pickId()">{{ title() }}</h2>
-    <p class="list__count" [class.list__count--missing]="missing()">
-      <mat-icon aria-hidden="true">{{ missing() ? 'warning' : 'check_circle' }}</mat-icon>
-      <span>{{ countText() }}</span>
-      <span class="mr-visually-hidden">{{ missing() ? ': falta escolher' : ': completo' }}</span>
-    </p>
-  </div>
+<section
+  class="list"
+  [class.mr-panel]="!headingId()"
+  [attr.aria-labelledby]="headingId() ? null : labelId()"
+>
+  @if (!headingId()) {
+    <div class="list__head">
+      <h2 class="mr-panel__title list__title" [id]="labelId()">{{ title() }}</h2>
+      <p class="list__count" [class.list__count--missing]="missing()">
+        <mat-icon aria-hidden="true">{{ missing() ? 'warning' : 'check_circle' }}</mat-icon>
+        <span>{{ countText() }}</span>
+        <span class="mr-visually-hidden">{{ missing() ? ': falta escolher' : ': completo' }}</span>
+      </p>
+    </div>
+  }
   @if (leadStrong()) {
     <p class="list__lead list__lead--strong">{{ leadStrong() }}</p>
   }
@@ -30,7 +36,7 @@
     </label>
   }
 
-  <div [attr.role]="single() ? 'radiogroup' : 'group'" [attr.aria-labelledby]="'pick-title-' + pickId()">
+  <div [attr.role]="single() ? 'radiogroup' : 'group'" [attr.aria-labelledby]="labelId()">
   <ul class="rows">
     @for (item of rows(); track item.key) {
       @let on = picked().has(item.key);
@@ -51,7 +57,7 @@
             }
           </span>
           <span class="row__text">
-            <span class="row__name">{{ item.name }}@if (item.table) {<span class="mr-tag"><mat-icon aria-hidden="true">menu_book</mat-icon>Da mesa</span>}</span>
+            <span class="row__name">{{ item.name }}@if (item.table) {<span class="mr-tag"><mat-icon aria-hidden="true">menu_book</mat-icon>Da mesa</span>}@if (item.patron) {<span class="mr-tag"><mat-icon aria-hidden="true">bookmark</mat-icon>Do patrono</span>}</span>
             @if (off && (item.disabled || fullNote())) {
               <span class="row__sub">{{ item.disabled || fullNote() }}</span>
             } @else if (item.sub) {

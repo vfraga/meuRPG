@@ -103,6 +103,10 @@ func (cb *choiceBuilder) class(oc ownedClass) {
 	c := cb.c
 	idx := oc.index + 1
 	for lvl := 1; lvl <= oc.level; lvl++ {
+		if lvl == 1 && oc.key == cb.x.startingClass() {
+			// What the class itself asks of the character that began with it (the bard's instruments).
+			cb.toolChoice(cb.group(ChoiceOriginClass, oc.key, lvl, idx), oc.key)
+		}
 		classFeatures, _ := c.levelFeatures(oc.key, nil, lvl)
 		cb.features(oc, idx, ChoiceOriginClass, oc.key, lvl, classFeatures, "")
 		if oc.subclass != nil {
@@ -147,7 +151,7 @@ func (cb *choiceBuilder) featureChoices(g *groupBuild, fk, subclass string) {
 // wizard's mastery and signature spells.
 func (cb *choiceBuilder) featureSpecialChoice(g *groupBuild, fk string) {
 	switch {
-	case strings.HasPrefix(fk, "feature:favored-enemy-") && !isTableKey(fk):
+	case isFavoredEnemy(fk):
 		cb.favoredEnemy(g, fk)
 	case strings.HasPrefix(fk, "feature:natural-explorer-") && !isTableKey(fk):
 		cb.naturalExplorer(g, fk)
@@ -210,7 +214,7 @@ func (cb *choiceBuilder) favoredEnemy(g *groupBuild, fk string) {
 	if c.choices == nil {
 		return
 	}
-	n := min(max(featureOrdinal(fk, "feature:favored-enemy-"), 1), len(enemyTitles))
+	n := min(max(featureOrdinal(fk, favoredEnemyPrefix), 1), len(enemyTitles))
 	title := enemyTitles[n-1]
 	typeChoice := cb.addChoice(g, &Choice{
 		Key: fk, FeatureKey: fk, Kind: ChoiceKindEnemy, TitlePT: title, PartPT: "Tipo de inimigo", Picks: 1, family: "enemy",
@@ -234,7 +238,7 @@ func (cb *choiceBuilder) favoredEnemy(g *groupBuild, fk string) {
 		typeChoice.Texts = nil
 	}
 
-	langKey := fk + textSeparator + "language"
+	langKey := LanguagePickKey(fk)
 	lang := cb.addChoice(g, &Choice{Key: langKey, FeatureKey: fk, Kind: ChoiceKindLanguage, TitlePT: title, PartPT: "Idioma que falam", Picks: 1})
 	langs := make([]string, 0, len(c.languages))
 	for k := range c.languages {

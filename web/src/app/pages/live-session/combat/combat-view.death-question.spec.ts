@@ -130,6 +130,11 @@ describe('"Ainda não" survives a heal and a second fall', () => {
     await settle(fixture);
     const el = fixture.nativeElement as HTMLElement;
 
+    const question = plain(el.querySelector('app-death-question .ask__text')?.textContent);
+    expect(question).toBe(
+      'Brisa está com três falhas. Confirmar a morte? A ficha fica guardada, e o jogador pode criar outro personagem. Isso não se desfaz. Nenhuma cura funciona agora: para Brisa voltar, corrija os pontos de vida.',
+    );
+
     // First fall: the question shows, the master says "Ainda não".
     expect(el.querySelector('app-death-question [role="alertdialog"]')).not.toBeNull();
     const later = [...el.querySelectorAll('app-death-question button')].find((b) =>

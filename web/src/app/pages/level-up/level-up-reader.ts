@@ -36,7 +36,7 @@ export function sheetKeys(character: Character): SheetKeys {
   };
 }
 
-/** How many choices the person has made, to tell whether a re-read dropped one. */
+/** How many choices the person has made (a whole swap is one), to tell whether a re-read dropped one. */
 export function pickedCount(d: LevelUpDraft): number {
   return (
     (d.subclassKey() ? 1 : 0) +
@@ -45,7 +45,8 @@ export function pickedCount(d: LevelUpDraft): number {
     d.prepared().size +
     d.features().size +
     d.skills().size +
-    d.expertise().size
+    d.expertise().size +
+    d.swap.rows().length
   );
 }
 

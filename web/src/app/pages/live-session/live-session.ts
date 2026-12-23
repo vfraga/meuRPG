@@ -23,6 +23,7 @@ import { LIVE_SESSION_IMPORTS } from './live-session-imports';
 import { CombatReread } from '../../core/combat/combat-reread';
 import { LiveSessionLoader } from './live-session-loader';
 import { LiveSessionSheets } from './live-session-sheets';
+import { changeVitals } from './zero-hit-points';
 import { LiveSessionState } from './live-session-state';
 import { LiveSessionView } from './live-session-view';
 
@@ -324,7 +325,7 @@ export class LiveSession {
 
   /** A rest or a spent hit die changed these characters: their new numbers, as the server answered (the stream says the same to the other screens). */
   protected takeVitals(taken: readonly VitalsVm[]): void {
-    this.state.vitals.update((list) => taken.reduce((all, v) => applyVitals(all, v), list));
+    changeVitals(this.state, this.parts, (list) => taken.reduce(applyVitals, list));
     this.state.restsTick.update((n) => n + 1);
   }
 

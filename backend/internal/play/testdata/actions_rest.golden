@@ -287,12 +287,12 @@ combatant Ragna | <nil> | <nil> | false | 0 | 0 | - | false | false | 3 | 3 | fa
 vitals Ragna | active | 6 | 0 | {0,0,0,0,0,0,0,0,0} | 0 | {}
 damage basic:0 | applied | false | damage-type:slashing | 6 | -1 | false | -1 | [] | -1 | true | false
 == apply a half-orc's massive damage ==
-pending {"amount":6,"appliedAmount":9999,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","diceCount":1,"diceSides":6,"roll":{"diceCount":1,"diceSides":6,"modifier":2,"physical":true,"total":6},"status":"PENDING_DAMAGE_STATUS_APPLIED","targetId":"Ragna"}
-event damage_applied {"after": {"hp": 0}, "amount": 9999, "before": {"hp": 5}, "combatant_id": "Goblin", "damage_type": "damage-type:slashing", "death_before": {}, "holds": {"Ragna": {"hp": 0}}, "hp_kept": true, "key": "basic:0", "overridden": true, "pending_id": "?", "rolled": 6, "round": 1, "target_id": "Ragna"}
+pending {"amount":6,"appliedAmount":9999,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","deathFailuresAdded":3,"diceCount":1,"diceSides":6,"roll":{"diceCount":1,"diceSides":6,"modifier":2,"physical":true,"total":6},"status":"PENDING_DAMAGE_STATUS_APPLIED","targetId":"Ragna"}
+event damage_applied {"after": {"hp": 0}, "amount": 9999, "before": {"hp": 5}, "combatant_id": "Goblin", "damage_type": "damage-type:slashing", "death": {"failures": 3, "rolled": true}, "death_before": {}, "failures_added": 3, "holds": {"Ragna": {"hp": 0}}, "hp_kept": true, "key": "basic:0", "overridden": true, "pending_id": "?", "rolled": 6, "round": 1, "target_id": "Ragna"}
 combatant Brisa | <nil> | <nil> | false | 0 | 0 | - | false | false | 8 | 8 | false | false | false
 combatant Goblin | 7 | 0 | false | 0 | 0 | - | false | false | 4 | 3 | false | false | false
 combatant Pensantus | <nil> | <nil> | false | 0 | 0 | - | false | false | 10 | 3 | false | false | false
-combatant Ragna | <nil> | <nil> | false | 0 | 0 | - | false | false | 3 | 3 | false | false | false
+combatant Ragna | <nil> | <nil> | false | 0 | 3 | - | false | false | 3 | 3 | false | false | true
 vitals Ragna | active | 0 | 0 | {0,0,0,0,0,0,0,0,0} | 0 | {}
 damage basic:0 | applied | false | damage-type:slashing | 6 | 9999 | false | -1 | [] | -1 | true | false
 == apply a hit of a hidden goblin ==
@@ -380,14 +380,15 @@ combatant Toren | <nil> | <nil> | false | 0 | 0 | spell:web | false | false | 3 
 vitals Toren | active | 20 | 0 | {0,0,0,0,0,0,0,0,0} | 0 | {}
 damage basic:0 | applied | false | damage-type:slashing | 6 | 0 | false | -1 | [] | -1 | true | false
 == apply a hit on Toren whose temporary hit points absorb it, who concentrates ==
-pending {"amount":6,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","diceCount":1,"diceSides":6,"roll":{"diceCount":1,"diceSides":6,"modifier":2,"physical":true,"total":6},"status":"PENDING_DAMAGE_STATUS_APPLIED","targetId":"Toren"}
-event damage_applied {"after": {"hp": 20, "temp": 4}, "amount": 6, "before": {"hp": 20, "temp": 10}, "combatant_id": "Goblin", "damage_type": "damage-type:slashing", "death_before": {}, "holds": {"Toren": {"hp": 20, "temp": 4}}, "hp_kept": true, "key": "basic:0", "pending_id": "?", "rolled": 6, "round": 1, "target_id": "Toren"}
+pending {"amount":6,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"concentrationDc":10,"damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","diceCount":1,"diceSides":6,"roll":{"diceCount":1,"diceSides":6,"modifier":2,"physical":true,"total":6},"status":"PENDING_DAMAGE_STATUS_APPLIED","targetId":"Toren"}
+event damage_applied {"after": {"hp": 20, "temp": 4}, "amount": 6, "before": {"hp": 20, "temp": 10}, "combatant_id": "Goblin", "concentration_dc": 10, "damage_type": "damage-type:slashing", "death_before": {}, "holds": {"Toren": {"hp": 20, "temp": 4}}, "hp_kept": true, "key": "basic:0", "pending_id": "?", "rolled": 6, "round": 1, "target_id": "Toren"}
 combatant Brisa | <nil> | <nil> | false | 0 | 0 | - | false | false | 8 | 8 | false | false | false
 combatant Goblin | 7 | 0 | false | 0 | 0 | - | false | false | 4 | 3 | false | false | false
 combatant Pensantus | <nil> | <nil> | false | 0 | 0 | - | false | false | 10 | 3 | false | false | false
 combatant Toren | <nil> | <nil> | false | 0 | 0 | spell:web | false | false | 3 | 3 | false | false | false
 vitals Toren | active | 20 | 4 | {0,0,0,0,0,0,0,0,0} | 0 | {}
 damage basic:0 | applied | false | damage-type:slashing | 6 | -1 | false | -1 | [] | -1 | true | false
+window concentration_save | open | - | 1 | {"actor": "Goblin", "key": "basic:0", "pending": "?", "spell": "spell:web", "taken": 6, "target": "Toren"} | -
 == apply a hit on a druid at 1 hit point under the beast ==
 pending {"amount":6,"appliedAmount":40,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","diceCount":1,"diceSides":6,"roll":{"diceCount":1,"diceSides":6,"modifier":2,"physical":true,"total":6},"status":"PENDING_DAMAGE_STATUS_APPLIED","targetId":"Sálvia"}
 event wild_shape_ended {"beast": "monster:wolf", "carried_damage": 29, "character_id": "?", "combatant_id": "Sálvia", "encounter_id": "?", "reason": "damage", "round": 1}
@@ -474,14 +475,14 @@ combatant Toren | <nil> | <nil> | false | 0 | 0 | - | false | false | 2 | 2 | fa
 vitals Sálvia | active | 29 | 0 | {0,0,0,0,0,0,0,0,0} | 0 | {"wild_shape": 1}
 damage basic:0 | applied | false | damage-type:slashing | 6 | 20 | false | -1 | [] | -1 | true | false
 == apply a hit that drops the beast and the druid ==
-pending {"amount":6,"appliedAmount":200,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","diceCount":1,"diceSides":6,"roll":{"diceCount":1,"diceSides":6,"modifier":2,"physical":true,"total":6},"status":"PENDING_DAMAGE_STATUS_APPLIED","targetId":"Sálvia"}
+pending {"amount":6,"appliedAmount":200,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","deathFailuresAdded":3,"diceCount":1,"diceSides":6,"roll":{"diceCount":1,"diceSides":6,"modifier":2,"physical":true,"total":6},"status":"PENDING_DAMAGE_STATUS_APPLIED","targetId":"Sálvia"}
 event wild_shape_ended {"beast": "monster:wolf", "carried_damage": 189, "character_id": "?", "combatant_id": "Sálvia", "encounter_id": "?", "reason": "damage", "round": 1}
-event damage_applied {"after": {"hp": 0}, "amount": 200, "before": {"hp": 38, "shape": {"beast": "monster:wolf", "hp": 11}}, "carried_damage": 189, "combatant_id": "Goblin", "damage_type": "damage-type:slashing", "death_before": {}, "holds": {"Sálvia": {"hp": 0}}, "hp_kept": true, "key": "basic:0", "overridden": true, "pending_id": "?", "restore": [{"Amount": 0, "Audience": "owner", "CombatantID": "Sálvia", "Concentration": false, "ConditionKeys": [], "CreatedAt": "<time>", "DurationKind": "rounds", "EncounterID": "?", "EndSaveAbility": null, "EndsCombatantID": "Sálvia", "EndsPhase": "start_of_turn", "EndsRound": 1201, "FollowsKey": null, "GroupID": "?", "ID": "?", "Kind": "effect", "Modifiers": "W10=", "OnFailEffect": null, "PlayerLabel": null, "PlayerVisible": true, "SaveDc": null, "SourceID": "Sálvia", "SourceKey": "effect:wild-shape", "SourceKind": "feature", "SpentAt": null, "StartSaveAbility": null, "StartedRound": 1, "TriggerDamageType": null, "TriggerDice": null, "TriggerMaxTriggers": null, "TriggersFired": 0}], "rolled": 6, "round": 1, "target_id": "Sálvia"}
+event damage_applied {"after": {"hp": 0}, "amount": 200, "before": {"hp": 38, "shape": {"beast": "monster:wolf", "hp": 11}}, "carried_damage": 189, "combatant_id": "Goblin", "damage_type": "damage-type:slashing", "death": {"failures": 3, "rolled": true}, "death_before": {}, "failures_added": 3, "holds": {"Sálvia": {"hp": 0}}, "hp_kept": true, "key": "basic:0", "overridden": true, "pending_id": "?", "restore": [{"Amount": 0, "Audience": "owner", "CombatantID": "Sálvia", "Concentration": false, "ConditionKeys": [], "CreatedAt": "<time>", "DurationKind": "rounds", "EncounterID": "?", "EndSaveAbility": null, "EndsCombatantID": "Sálvia", "EndsPhase": "start_of_turn", "EndsRound": 1201, "FollowsKey": null, "GroupID": "?", "ID": "?", "Kind": "effect", "Modifiers": "W10=", "OnFailEffect": null, "PlayerLabel": null, "PlayerVisible": true, "SaveDc": null, "SourceID": "Sálvia", "SourceKey": "effect:wild-shape", "SourceKind": "feature", "SpentAt": null, "StartSaveAbility": null, "StartedRound": 1, "TriggerDamageType": null, "TriggerDice": null, "TriggerMaxTriggers": null, "TriggersFired": 0}], "rolled": 6, "round": 1, "target_id": "Sálvia"}
 combatant Capitão Goblin | 27 | 0 | false | 0 | 0 | - | false | false | 5 | 5 | false | false | false
 combatant Goblin | 7 | 0 | false | 0 | 0 | - | false | false | 6 | 6 | false | false | false
 combatant Irmã | <nil> | <nil> | false | 0 | 0 | - | false | false | 7 | 5 | false | false | false
 combatant Pensantus | <nil> | <nil> | false | 0 | 0 | - | false | false | 12 | 2 | false | false | false
-combatant Sálvia | <nil> | <nil> | false | 0 | 0 | - | false | false | 6 | 5 | false | false | false
+combatant Sálvia | <nil> | <nil> | false | 0 | 3 | - | false | false | 6 | 5 | false | false | true
 combatant Toren | <nil> | <nil> | false | 0 | 0 | - | false | false | 2 | 2 | false | false | false
 vitals Sálvia | active | 0 | 0 | {0,0,0,0,0,0,0,0,0} | 0 | {"wild_shape": 1}
 damage basic:0 | applied | false | damage-type:slashing | 6 | 200 | false | -1 | [] | -1 | true | false
@@ -525,21 +526,21 @@ combatant Toren | <nil> | <nil> | false | 0 | 0 | - | false | false | 3 | 3 | fa
 vitals Toren | active | 2 | 0 | {0,0,0,0,0,0,0,0,0} | 0 | {}
 damage basic:0 | applied | false | damage-type:slashing | 6 | -1 | false | -1 | [] | -1 | true | false
 == apply a massive damage ==
-pending {"amount":6,"appliedAmount":9999,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","diceCount":1,"diceSides":6,"roll":{"diceCount":1,"diceSides":6,"modifier":2,"physical":true,"total":6},"status":"PENDING_DAMAGE_STATUS_APPLIED","targetId":"Toren"}
-event damage_applied {"after": {"hp": 0}, "amount": 9999, "before": {"hp": 20}, "combatant_id": "Goblin", "damage_type": "damage-type:slashing", "death_before": {}, "holds": {"Toren": {"hp": 0}}, "hp_kept": true, "key": "basic:0", "overridden": true, "pending_id": "?", "rolled": 6, "round": 1, "target_id": "Toren"}
+pending {"amount":6,"appliedAmount":9999,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","deathFailuresAdded":3,"diceCount":1,"diceSides":6,"roll":{"diceCount":1,"diceSides":6,"modifier":2,"physical":true,"total":6},"status":"PENDING_DAMAGE_STATUS_APPLIED","targetId":"Toren"}
+event damage_applied {"after": {"hp": 0}, "amount": 9999, "before": {"hp": 20}, "combatant_id": "Goblin", "damage_type": "damage-type:slashing", "death": {"failures": 3, "rolled": true}, "death_before": {}, "failures_added": 3, "holds": {"Toren": {"hp": 0}}, "hp_kept": true, "key": "basic:0", "overridden": true, "pending_id": "?", "rolled": 6, "round": 1, "target_id": "Toren"}
 combatant Brisa | <nil> | <nil> | false | 0 | 0 | - | false | false | 8 | 8 | false | false | false
 combatant Goblin | 7 | 0 | false | 0 | 0 | - | false | false | 4 | 3 | false | false | false
 combatant Pensantus | <nil> | <nil> | false | 0 | 0 | - | false | false | 10 | 3 | false | false | false
-combatant Toren | <nil> | <nil> | false | 0 | 0 | - | false | false | 3 | 3 | false | false | false
+combatant Toren | <nil> | <nil> | false | 0 | 3 | - | false | false | 3 | 3 | false | false | true
 vitals Toren | active | 0 | 0 | {0,0,0,0,0,0,0,0,0} | 0 | {}
 damage basic:0 | applied | false | damage-type:slashing | 6 | 9999 | false | -1 | [] | -1 | true | false
 == apply a massive damage on a critical hit at 0 ==
-pending {"amount":6,"appliedAmount":9999,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"critical":true,"criticalRule":"CRITICAL_DAMAGE_RULE_DOUBLED_DICE","damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","deathFailuresAdded":2,"diceCount":2,"diceSides":6,"roll":{"diceCount":2,"diceSides":6,"modifier":2,"physical":true,"total":6},"status":"PENDING_DAMAGE_STATUS_APPLIED","targetId":"Toren"}
-event damage_applied {"after": {"hp": 0}, "amount": 9999, "before": {"hp": 0}, "combatant_id": "Goblin", "damage_type": "damage-type:slashing", "death": {"failures": 2}, "death_before": {}, "failures_added": 2, "hp_kept": true, "key": "basic:0", "overridden": true, "pending_id": "?", "rolled": 6, "round": 1, "target_id": "Toren"}
+pending {"amount":6,"appliedAmount":9999,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"critical":true,"criticalRule":"CRITICAL_DAMAGE_RULE_DOUBLED_DICE","damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","deathFailuresAdded":3,"diceCount":2,"diceSides":6,"roll":{"diceCount":2,"diceSides":6,"modifier":2,"physical":true,"total":6},"status":"PENDING_DAMAGE_STATUS_APPLIED","targetId":"Toren"}
+event damage_applied {"after": {"hp": 0}, "amount": 9999, "before": {"hp": 0}, "combatant_id": "Goblin", "damage_type": "damage-type:slashing", "death": {"failures": 3, "rolled": true}, "death_before": {}, "failures_added": 3, "hp_kept": true, "key": "basic:0", "overridden": true, "pending_id": "?", "rolled": 6, "round": 1, "target_id": "Toren"}
 combatant Brisa | <nil> | <nil> | false | 0 | 0 | - | false | false | 8 | 8 | false | false | false
 combatant Goblin | 7 | 0 | false | 0 | 0 | - | false | false | 4 | 3 | false | false | false
 combatant Pensantus | <nil> | <nil> | false | 0 | 0 | - | false | false | 10 | 3 | false | false | false
-combatant Toren | <nil> | <nil> | false | 0 | 2 | - | false | false | 3 | 3 | false | false | false
+combatant Toren | <nil> | <nil> | false | 0 | 3 | - | false | false | 3 | 3 | false | false | true
 vitals Toren | active | 0 | 0 | {0,0,0,0,0,0,0,0,0} | 0 | {}
 damage basic:0 | applied | true | damage-type:slashing | 6 | 9999 | false | -1 | [] | -1 | true | false
 == apply a plain hit ==
@@ -615,12 +616,12 @@ combatant Toren | <nil> | <nil> | false | 0 | 0 | - | false | false | 4 | 4 | fa
 vitals Brisa | active | 28 | 0 | {0,0,0,0,0,0,0,0,0} | 0 | {"rage": 1}
 damage basic:0 | applied | true | damage-type:slashing | 9 | 4 | false | -1 | [{"before": 9, "damage_type": "damage-type:slashing", "mods": [{"DamageTypes": ["damage-type:slashing"], "Kind": "resistance", "Source": "feature:rage"}], "origin": {"attack": true, "weapon": true}}] | 4 | true | false
 == apply accepted the largest amount ==
-pending {"amount":6,"appliedAmount":9999,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","diceCount":1,"diceSides":6,"roll":{"diceCount":1,"diceSides":6,"modifier":2,"physical":true,"total":6},"status":"PENDING_DAMAGE_STATUS_APPLIED","targetId":"Toren"}
-event damage_applied {"after": {"hp": 0}, "amount": 9999, "before": {"hp": 20}, "combatant_id": "Goblin", "damage_type": "damage-type:slashing", "death_before": {}, "holds": {"Toren": {"hp": 0}}, "hp_kept": true, "key": "basic:0", "overridden": true, "pending_id": "?", "rolled": 6, "round": 1, "target_id": "Toren"}
+pending {"amount":6,"appliedAmount":9999,"attackKey":"basic:0","attackerId":"Goblin","bonus":2,"damageTypeKey":"damage-type:slashing","damageTypePt":"cortante","deathFailuresAdded":3,"diceCount":1,"diceSides":6,"roll":{"diceCount":1,"diceSides":6,"modifier":2,"physical":true,"total":6},"status":"PENDING_DAMAGE_STATUS_APPLIED","targetId":"Toren"}
+event damage_applied {"after": {"hp": 0}, "amount": 9999, "before": {"hp": 20}, "combatant_id": "Goblin", "damage_type": "damage-type:slashing", "death": {"failures": 3, "rolled": true}, "death_before": {}, "failures_added": 3, "holds": {"Toren": {"hp": 0}}, "hp_kept": true, "key": "basic:0", "overridden": true, "pending_id": "?", "rolled": 6, "round": 1, "target_id": "Toren"}
 combatant Brisa | <nil> | <nil> | false | 0 | 0 | - | false | false | 8 | 8 | false | false | false
 combatant Goblin | 7 | 0 | false | 0 | 0 | - | false | false | 4 | 3 | false | false | false
 combatant Pensantus | <nil> | <nil> | false | 0 | 0 | - | false | false | 10 | 3 | false | false | false
-combatant Toren | <nil> | <nil> | false | 0 | 0 | - | false | false | 3 | 3 | false | false | false
+combatant Toren | <nil> | <nil> | false | 0 | 3 | - | false | false | 3 | 3 | false | false | true
 vitals Toren | active | 0 | 0 | {0,0,0,0,0,0,0,0,0} | 0 | {}
 damage basic:0 | applied | false | damage-type:slashing | 6 | 9999 | false | -1 | [] | -1 | true | false
 == apply an opportunity attack that finds the square taken ==

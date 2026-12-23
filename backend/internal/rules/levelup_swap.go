@@ -15,6 +15,9 @@ const (
 	SwapGroupMetamagic  = "metamagic"
 	SwapGroupInvocation = "invocation"
 	SwapGroupPactBoon   = "pact_boon"
+	// SwapGroupKnownSpell is the class's own swap of a known spell (LevelUpOffer.KnownSpellSwap), not one of the
+	// table's rule.
+	SwapGroupKnownSpell = "known_spell"
 )
 
 var swapGroupNames = map[string]string{
@@ -35,6 +38,9 @@ type SwapGroup struct {
 	NamePT string
 	Picks  []NamedKey
 	Pool   []NamedKey
+	// Blocked are the options of the pool the character cannot take at the new level, with why; they are not in
+	// Pool. Only the warlock's invocation swap (LevelUpOffer.InvocationSwap) has them.
+	Blocked []LevelUpBlockedOption
 }
 
 // PickSwap is the swap the player asks for: From, a pick of the group, becomes To.

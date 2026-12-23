@@ -11,7 +11,7 @@ import {
   HitRiderLogResult,
 } from '../../../gen/meurpg/play/v1/combat_pb';
 import { CombatantStateKind } from '../../../gen/meurpg/play/v1/combat_rolls_pb';
-import { d20TotalText, rollText, type TreatedD20 } from './combat-dice';
+import { d20TotalText, type TreatedD20 } from './combat-dice';
 import { damageText } from './combat-log-attack';
 import { luckyText } from './lucky';
 import { modeWord } from './roll-mode';
@@ -20,7 +20,7 @@ import { metersFixed, metersText } from '../units';
 import { circleLabel } from './combat-options';
 import type { LogContext } from './combat-log-types';
 import { pointsText } from '../resources/pools';
-import { countsSentence } from './death-saves';
+import { countsSentence, saveRollText } from './death-saves';
 import { article } from '../format/article';
 import { dcLabel } from '../format/save-dc';
 import { inThe, pushText, subject, the } from './combat-log-words';
@@ -103,7 +103,7 @@ export function deathSaveText(e: CombatLogEntry): string {
           : 'sucesso';
   // The d20 is the master's and the character's own player's; the others read the outcome.
   const roll = s.roll
-    ? `rola o teste contra a morte: ${rollText(s.roll)}, `
+    ? `rola o teste contra a morte: ${saveRollText(s.roll, s.mode)}, `
     : 'faz um teste contra a morte: ';
   let out = ` ${roll}${word}`;
   if (s.outcome !== DeathSaveOutcome.REVIVED) {

@@ -55,8 +55,8 @@ const (
 	// HitDieMinimumTarget is the least a hit die heals on a short rest, 0 to MaxHitDieMinimum.
 	HitDieMinimumTarget = "hitdie.minimum"
 	MaxHitDieMinimum    = 40
-	// CarryCapacityTarget is the carrying capacity in pounds, 15 times the Strength score without a rule;
-	// MaxCarryCapacityLb bounds it.
+	// CarryCapacityTarget is the carrying capacity in pounds, 15 times the Strength score and the factor of the
+	// size without a rule; MaxCarryCapacityLb bounds it.
 	CarryCapacityTarget = "carry.capacity"
 	MaxCarryCapacityLb  = 10000
 	// DamageReductionWeaponTarget is the flat amount taken off the damage of each weapon attack that hits

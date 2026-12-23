@@ -116,7 +116,7 @@ func (s *Service) AnswerReaction(
 	}
 	out, err := s.finish(ctx, m, res, func(ctx context.Context, d *encounterData) {
 		s.publishEncounterChanged(ctx, m.CampaignID, d.enc)
-		s.publishLogChanged(ctx, m.CampaignID, d.enc.ID, !ev.Secret && !ev.AttackerHidden)
+		s.publishLogChanged(ctx, m.CampaignID, d.enc.ID, !ev.Secret && !ev.otherSideHidden(nil))
 		for _, v := range got.vitals {
 			s.publishVitals(ctx, m.CampaignID, v)
 		}
@@ -184,11 +184,19 @@ func (s *Service) answerWindow(ctx context.Context, c *combatTx, m authz.Members
 	if got.kind != "" {
 		c.kind = got.kind
 	}
-	if err := touch(ctx, c); err != nil {
+	if err := errors.Join(touch(ctx, c), keepOtherSide(ctx, c, w, &got.ev)); err != nil {
 		return nil, err
 	}
 	got.ev.Round = c.enc.Round
 	return got.ev, nil
+}
+
+// keepOtherSide keeps with a reaction's event that the other side was hidden then, for the log and its hint (RN-10).
+func keepOtherSide(ctx context.Context, c *combatTx, w playdb.ReactionWindow, ev *actionEvent) error {
+	cs, err := listCombatants(ctx, c)
+	other, _ := combatantByID(cs, windowTriggerOf(w).Actor)
+	ev.AttackerHidden = ev.AttackerHidden || other.Hidden
+	return err
 }
 
 // MarkReactionRolling implements playv1connect.CombatServiceHandler. The reactor's player sets the

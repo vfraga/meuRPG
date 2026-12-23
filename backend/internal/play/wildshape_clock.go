@@ -232,23 +232,3 @@ func (s *Service) restoreFormClock(ctx context.Context, c *combatTx, characterID
 	}
 	return s.startFormClock(ctx, c, characterID, who, left, body.WildShapeSeconds)
 }
-
-// formTimeText is the time a Wild Shape form has left as a card reads it: hours and minutes
-// ("1 h 52 min restantes", "52 min restantes", never hundreds of rounds); under a minute, rounds
-// ("Restam 4 rodadas").
-// secondsPerHour is an hour of game time in seconds (secondsPerMinute is in casting_combat.go).
-const secondsPerHour = 60 * secondsPerMinute
-
-func formTimeText(seconds int32) string {
-	switch {
-	case seconds >= secondsPerHour:
-		h, m := seconds/secondsPerHour, seconds%secondsPerHour/secondsPerMinute
-		if m == 0 {
-			return fmt.Sprintf("%d h restantes", h)
-		}
-		return fmt.Sprintf("%d h %d min restantes", h, m)
-	case seconds >= secondsPerMinute:
-		return fmt.Sprintf("%d min restantes", seconds/secondsPerMinute)
-	}
-	return roundsLeftText(int(seconds / rules.SecondsPerRound))
-}

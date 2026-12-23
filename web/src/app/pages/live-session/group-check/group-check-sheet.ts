@@ -6,6 +6,7 @@ import {
   computed,
   effect,
   inject,
+  linkedSignal,
   signal,
   untracked,
   viewChild,
@@ -19,14 +20,19 @@ import type { Observable } from 'rxjs';
 
 import { DiceMode, DicePreference } from '../../../../gen/meurpg/campaigns/v1/campaigns_pb';
 import type { AnswerHeldRollResponse } from '../../../../gen/meurpg/play/v1/resources_pb';
-import { type GroupCheckView, RollModeKind } from '../../../../gen/meurpg/play/v1/contest_types_pb';
+import { EncounterBlockedReason } from '../../../../gen/meurpg/play/v1/combat_pb';
+import {
+  type CheckOption,
+  type GroupCheckView,
+  RollModeKind,
+} from '../../../../gen/meurpg/play/v1/contest_types_pb';
 import { effectivePreference } from '../../../core/campaigns/dice-labels';
 import { ActionKey } from '../../../core/connect/idempotency';
 import { HeldFollow } from '../../../core/held-rolls/held-follow';
 import { HeldRollController } from '../../../core/held-rolls/held-roll-controller';
 import { ResourceClient } from '../../../core/resources/resources-client';
 import { RollAnimator, showOfCheck, showOfDice } from '../../../shared/roll-overlay/roll-animator';
-import { combatErrorMessage } from '../../../core/combat/combat-errors';
+import { combatErrorMessage, encounterBlocked } from '../../../core/combat/combat-errors';
 import {
   type CheckDie,
   ContestClient,
@@ -43,6 +49,9 @@ import { injectSheet, openSheet } from '../../../shared/sheet/sheet-host';
 import { HeldRollPrompt } from '../../../shared/held-roll-prompt/held-roll-prompt';
 import { FavorSpend, circumstancesOfNotes } from '../../../core/play/favor-spend';
 import { FavorState } from '../../../core/play/favor-state';
+import { saveAbility } from '../../../core/play/auto-fail';
+import { AutoFailNotice } from '../../../shared/auto-fail/auto-fail-notice';
+import { AutoFailResult } from '../../../shared/auto-fail/auto-fail-result';
 
 /** What the card hands the group check's sheet. */
 export interface GroupCheckSheetData {
@@ -83,13 +92,16 @@ export function openGroupCheckSheet(
  * or "falhou" and the group's verdict only appear if the master shows the DC (RN-20). The DC and the other characters' totals never
  * reach the player. "Fechar a folha" only hides it. A halfling's d20 of 1 is held for the Lucky question ("Tirou 1: rolar de
  * novo?") before anything is written; when the character also holds a Bardic Inspiration die, the die's question comes next,
- * on the new roll, on the same sheet.
+ * on the new roll, on the same sheet. A save that fails by itself (`your_option.auto_fail`) has no roll form: the reason and
+ * "Continuar", which writes the failure.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-group-check-sheet',
   imports: [
     AttackSteps,
+    AutoFailNotice,
+    AutoFailResult,
     CheckRollForm,
     ContestRoll,
     HeldRollPrompt,
@@ -151,7 +163,17 @@ export class GroupCheckSheet {
     contestSteps(STEPS, this.stage() === 'roll' ? 0 : 1),
   );
   protected readonly open = computed(() => this.check()?.open ?? false);
-  protected readonly option = computed(() => this.check()?.yourOption);
+  /** The player's own option as the check has it now; while a request is out it stays as it was when it was sent. */
+  protected readonly option = linkedSignal<
+    { now: CheckOption | undefined; sent: boolean },
+    CheckOption | undefined
+  >({
+    source: () => ({ now: this.check()?.yourOption, sent: this.busy() }),
+    computation: ({ now, sent }, previous) => (sent && previous ? previous.value : now),
+  });
+  protected readonly ability = computed(() => saveAbility(this.check()?.skillKey ?? ''));
+  /** The roll written was a failure with no die. */
+  protected readonly autoFailed = computed(() => this.roll()?.autoFailed ?? false);
   protected readonly mode = computed(() => this.option()?.mode ?? RollModeKind.NORMAL);
   protected readonly modifier = computed(() => this.option()?.modifier ?? 0);
   protected readonly notes = computed(() => this.option()?.notes ?? []);
@@ -202,7 +224,9 @@ export class GroupCheckSheet {
     }
     this.busy.set(true);
     this.error.set('');
-    const spend = this.fav.spend();
+    const noDie = this.option()?.autoFail ?? false;
+    // With no die there is nothing to add to: an Inspiração ticked on the roll form is not sent.
+    const spend = !noDie && this.fav.spend();
     try {
       const made = await this.api.rollGroupCheck(
         this.data.campaignId,
@@ -229,7 +253,13 @@ export class GroupCheckSheet {
         this.sheet.close(true);
         return;
       }
-      this.error.set(this.fav.refused(err) ?? combatErrorMessage(err, 'rolar o teste'));
+      // A save that stopped failing by itself after the sheet drew it takes only the table's kind of roll: the check read
+      // again brings the form, with nothing to say.
+      const stale =
+        noDie && encounterBlocked(err)?.reason === EncounterBlockedReason.WRONG_DICE_MODE;
+      this.error.set(
+        stale ? '' : (this.fav.refused(err) ?? combatErrorMessage(err, 'rolar o teste')),
+      );
       // The check changed under the sheet (the master closed it): read it again.
       void this.data.state.load(this.api, this.data.campaignId);
     } finally {

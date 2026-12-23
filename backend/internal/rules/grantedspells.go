@@ -9,8 +9,9 @@ import (
 )
 
 // The granted_spell effect: a spell an entry (a race trait, a feat, a feature)
-// gives the character, apart from the lists of its classes. Every name in the
-// tests is invented.
+// gives the character, apart from the lists of its classes. A choice of cantrip
+// that names an ability (the high elf's) grants the cantrip picked for it the
+// same way, at will. Every name in the tests is invented.
 
 const (
 	// GrantedAtWill is the Uses of a granted spell with no limit; an empty Uses means the same.
@@ -151,13 +152,56 @@ func grantedAbilityKeys() []string {
 // any class's numbers.
 func (x *deriver) grantedSpells() {
 	for _, a := range x.active {
-		if g, ok := x.grantedSpellOf(a); ok {
-			x.d.GrantedSpells = append(x.d.GrantedSpells, g)
+		for _, granting := range x.grantsOf(a) {
+			if g, ok := x.grantedSpellOf(granting); ok {
+				x.d.GrantedSpells = append(x.d.GrantedSpells, g)
+			}
 		}
 	}
 	slices.SortStableFunc(x.d.GrantedSpells, func(a, b GrantedSpell) int {
 		return cmp.Or(cmp.Compare(a.Spell.Level, b.Spell.Level), comparePT(a.Spell.NamePT, b.Spell.NamePT))
 	})
+}
+
+// grantsOf is the active effect as the grants it makes: itself, or, for a choice of
+// cantrip with an ability, one granted_spell for each cantrip picked for it.
+func (x *deriver) grantsOf(a activeEffect) []activeEffect {
+	e := a.effect
+	if e.Type != "choice" || e.Choice != "cantrip" || e.Ability == "" {
+		return []activeEffect{a}
+	}
+	var out []activeEffect
+	for _, spell := range x.pickedCantrips(a.owner, e) {
+		grant := *e
+		grant.Type, grant.Spell = "granted_spell", spell
+		out = append(out, activeEffect{owner: a.owner, effect: &grant, id: a.id})
+	}
+	return out
+}
+
+// pickedCantrips are the cantrips the sheet picked for a choice of cantrip: cantrips of
+// its lists, each once, up to the number it takes.
+func (x *deriver) pickedCantrips(owner string, e *Effect) []string {
+	var out []string
+	for _, k := range x.b.FeatureChoices {
+		choiceKey, spell, ok := SplitScopedChoice(k)
+		if !ok || choiceKey != owner || len(out) >= max(e.Count, 1) || slices.Contains(out, spell) {
+			continue
+		}
+		sp := x.c.spells[spell]
+		if _, hidden := x.c.featureSummons[spell]; hidden || sp == nil || sp.Level != 0 {
+			continue
+		}
+		if slices.ContainsFunc(e.From, func(list string) bool { return x.c.onList(sp, list) }) {
+			out = append(out, spell)
+		}
+	}
+	return out
+}
+
+// grantedBy says the sheet has the spell from a grant of the source.
+func (x *deriver) grantedBy(source, spell string) bool {
+	return slices.ContainsFunc(x.d.GrantedSpells, func(g GrantedSpell) bool { return g.Source == source && g.Spell.Key == spell })
 }
 
 // grantedSpellOf builds the grant of one active effect. ok is false when the effect is not a
@@ -228,7 +272,7 @@ func (x *deriver) grantAbility(g *GrantedSpell, e *Effect) {
 		}
 	}
 	g.Ability = ab
-	g.AttackBonus = x.prof + x.mods[ab]
+	g.AttackBonus = x.prof + x.mods[ab] + x.focusBonus // a spell focus counts for every spell attack
 	g.SaveDC = 8 + x.prof + x.mods[ab]
 }
 

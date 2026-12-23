@@ -6,7 +6,9 @@ import {
   countLabel,
   describeBonusesInUse,
   describeInvalidFields,
+  describeItemScoresInUse,
   invalidFields,
+  mayHoldItemPart,
 } from './editor-labels';
 
 describe('editor labels', () => {
@@ -26,6 +28,20 @@ describe('editor labels', () => {
     );
     // A field being typed in (not a number yet) is not "in use".
     expect(describeBonusesInUse({ str: null as unknown as number, dex: 0 })).toBe('');
+  });
+
+  it('names the item scores typed, with no sign', () => {
+    expect(describeItemScoresInUse({ str: null, dex: null })).toBe('');
+    expect(describeItemScoresInUse({ str: 19, dex: null, con: 12 })).toBe(
+      'Força 19, Constituição 12',
+    );
+  });
+
+  it('may hold an item part only with a bonus in use and no item score', () => {
+    expect(mayHoldItemPart({ str: 6 }, { str: null })).toBe(true);
+    expect(mayHoldItemPart({ str: -1 }, {})).toBe(true);
+    expect(mayHoldItemPart({ str: 0 }, {})).toBe(false);
+    expect(mayHoldItemPart({ str: 6 }, { dex: 19 })).toBe(false);
   });
 
   it('counts with the right plural', () => {

@@ -342,11 +342,10 @@ func checkSwapAtAnImprovementLevel(t *testing.T, c *Content, before Build, ch, s
 	wantOver("without the swap", kept)
 }
 
-// TestASwapThatMovesTheTypedCopyRefusesTheLevelUp: applySwap deletes the cantrip given up and appends the new one, so a
+// TestASwapThatMovesTheTypedCopyKeepsItsIssueKnown: applySwap deletes the cantrip given up and appends the new one, so a
 // swap of a cantrip listed before a tiefling warlock 7's typed Thaumaturgy moves the copy from cantrip_keys[3] to [2].
-// Its off-list issue is then a new one (another field), and the level-up 7 -> 8 is refused; without the swap the same
-// level-up passes.
-func TestASwapThatMovesTheTypedCopyRefusesTheLevelUp(t *testing.T) {
+// Its off-list issue is the same one in another place, so the level-up 7 -> 8 passes with the swap and without it.
+func TestASwapThatMovesTheTypedCopyKeepsItsIssueKnown(t *testing.T) {
 	t.Parallel()
 	c := loadForTest(t)
 	typed := func(k string) bool {
@@ -376,10 +375,8 @@ func TestASwapThatMovesTheTypedCopyRefusesTheLevelUp(t *testing.T) {
 	if i := slices.Index(after.Cantrips, "spell:thaumaturgy"); i != 2 {
 		t.Errorf("cantrips after the swap = %v, want the typed copy at index 2", after.Cantrips)
 	}
-	err := CheckLevelUp(before, after, c)
-	wantRefusal(t, err, LevelUpReasonSheetIssue, "full.cantrip_keys[2]")
-	if le, ok := errors.AsType[*LevelUpError](err); ok && le.Code != IssueSpellNotOnList {
-		t.Errorf("refusal = %s (%s), want the off-list issue (%s)", le.Code, le.Message, IssueSpellNotOnList)
+	if err := CheckLevelUp(before, after, c); err != nil {
+		t.Errorf("CheckLevelUp() with the swap = %v, want nil", err)
 	}
 }
 

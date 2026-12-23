@@ -5,6 +5,8 @@ import "errors"
 // What a class resource call refuses with: the characters module returns them, the
 // play module turns them into the typed refusal the app reads (ResourceBlocked).
 var (
+	// ErrTargetDead: the character has three failed death saves and regains nothing.
+	ErrTargetDead = errors.New("the character is dead and regains no hit points")
 	// ErrNoHitDiceLeft: the character has no hit die of that size left to spend.
 	ErrNoHitDiceLeft = errors.New("no hit die of that size is left")
 	// ErrNotEnoughPoints: the pool or the sorcery points do not cover the cost.

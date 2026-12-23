@@ -4,6 +4,7 @@ import { Code, ConnectError } from '@connectrpc/connect';
 import { SceneClient } from '../../../../core/play/scene-client';
 import { SceneState } from '../../../../core/play/scene-state';
 import { FakeSceneClient, masterScene, sceneRoll } from '../../../../core/play/scene-testing';
+import { rollAnnouncement } from '../../../../core/play/scene-view';
 import { SceneRollLine } from './scene-roll-line';
 
 const flat = (e: Element | null | undefined) => e?.textContent?.replace(/\s+/g, ' ').trim();
@@ -173,5 +174,38 @@ describe('SceneRollLine, "Dar mais uma tentativa" (MR-015, question 55)', () => 
     fixture.componentRef.setInput('scene', scene);
     fixture.detectChanges();
     expect(el.querySelector('[role="status"]')).toBeNull();
+  });
+});
+
+describe('SceneRollLine, a save that failed with no die', () => {
+  it('says "Falha automática" and the reason in the formula’s place, with today’s pill', () => {
+    const roll = sceneRoll('r3', 'a2', 'Toren', 0, {
+      roll: undefined,
+      autoFailed: true,
+      autoFailReasonPt: 'Paralisado',
+      passed: false,
+    });
+    const scene = masterScene([roll]);
+    const state = new SceneState(
+      () => Promise.resolve(scene),
+      () => true,
+    );
+    state.apply(scene);
+    TestBed.configureTestingModule({
+      providers: [{ provide: SceneClient, useValue: new FakeSceneClient() }],
+    });
+    const fixture = TestBed.createComponent(SceneRollLine);
+    fixture.componentRef.setInput('campaignId', 'c1');
+    fixture.componentRef.setInput('state', state);
+    fixture.componentRef.setInput('scene', scene);
+    fixture.componentRef.setInput('roll', roll);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(flat(el.querySelector('.rl__nodie'))).toBe('Falha automática · Paralisado, sem rolagem');
+    expect(el.querySelector('.rl__formula')).toBeNull();
+    expect(words(el.querySelector('.rl__line .mr-tag'))).toBe('Não passou · CD 13');
+    expect(rollAnnouncement(scene, roll)).toBe(
+      'Toren: Seguir os rastros dos goblins, falha automática, não passou',
+    );
   });
 });

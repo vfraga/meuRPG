@@ -304,6 +304,122 @@
   "hitDie": 10,
   "hitPointAverage": 6,
   "hitPointsRule": "LEVEL_UP_HIT_POINTS_RULE_PLAYER_CHOOSES",
+  "knownSpellSwap": {
+    "group": "known_spell",
+    "namePt": "Magia conhecida",
+    "picks": [
+      {
+        "key": "spell:shield",
+        "namePt": "Escudo Arcano"
+      },
+      {
+        "key": "spell:magic-missile",
+        "namePt": "Mísseis Mágicos"
+      },
+      {
+        "key": "spell:sleep",
+        "namePt": "Sono"
+      }
+    ],
+    "pool": [
+      {
+        "key": "spell:alarm",
+        "namePt": "Alarme"
+      },
+      {
+        "key": "spell:burning-hands",
+        "namePt": "Mãos Flamejantes"
+      },
+      {
+        "key": "spell:charm-person",
+        "namePt": "Enfeitiçar Pessoa"
+      },
+      {
+        "key": "spell:color-spray",
+        "namePt": "Leque Cromático"
+      },
+      {
+        "key": "spell:comprehend-languages",
+        "namePt": "Compreender Idiomas"
+      },
+      {
+        "key": "spell:detect-magic",
+        "namePt": "Detectar Magia"
+      },
+      {
+        "key": "spell:disguise-self",
+        "namePt": "Disfarçar-se"
+      },
+      {
+        "key": "spell:expeditious-retreat",
+        "namePt": "Recuo Acelerado"
+      },
+      {
+        "key": "spell:false-life",
+        "namePt": "Vitalidade Falsa"
+      },
+      {
+        "key": "spell:feather-fall",
+        "namePt": "Queda Suave"
+      },
+      {
+        "key": "spell:find-familiar",
+        "namePt": "Convocar Familiar"
+      },
+      {
+        "key": "spell:floating-disk",
+        "namePt": "Disco Flutuante"
+      },
+      {
+        "key": "spell:fog-cloud",
+        "namePt": "Névoa Obscurecente"
+      },
+      {
+        "key": "spell:grease",
+        "namePt": "Área Escorregadia"
+      },
+      {
+        "key": "spell:hideous-laughter",
+        "namePt": "Riso Histérico"
+      },
+      {
+        "key": "spell:identify",
+        "namePt": "Identificação"
+      },
+      {
+        "key": "spell:illusory-script",
+        "namePt": "Escrita Ilusória"
+      },
+      {
+        "key": "spell:jump",
+        "namePt": "Salto"
+      },
+      {
+        "key": "spell:longstrider",
+        "namePt": "Passos Longos"
+      },
+      {
+        "key": "spell:mage-armor",
+        "namePt": "Armadura Arcana"
+      },
+      {
+        "key": "spell:protection-from-evil-and-good",
+        "namePt": "Proteção contra o Bem e Mal"
+      },
+      {
+        "key": "spell:silent-image",
+        "namePt": "Imagem Silenciosa"
+      },
+      {
+        "key": "spell:thunderwave",
+        "namePt": "Onda Trovejante"
+      },
+      {
+        "key": "spell:unseen-servant",
+        "namePt": "Servo Invisível"
+      }
+    ]
+  },
   "maxSpellLevel": 1,
   "newFeatures": [
     {

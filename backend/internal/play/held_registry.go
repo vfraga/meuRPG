@@ -109,15 +109,33 @@ func underKey(req proto.Message, key string) {
 	}
 }
 
-// rerunGroupCheck runs a group check's roll again: the player's own roll (RollGroupCheck), or the master's roll for a
-// player (RollForPlayer, E4-10), which the hold's roller says: the master rolled it when the user who rolled is
-// not the character's player.
-func rerunGroupCheck(ctx context.Context, s *Service, h heldRoll, key string) (proto.Message, error) {
+// groupRequest is the request of a group check's roll: the player's own (RollGroupCheck) or the master's for a player
+// (RollForPlayer).
+type groupRequest interface {
+	proto.Message
+	GetGroupCheckId() string
+}
+
+// heldGroupRequest is the empty request, of the kind a group check's hold kept, to read it into. The hold's roller says
+// which: the master rolled it when the user who rolled is not the character's player.
+func (s *Service) heldGroupRequest(ctx context.Context, h heldRoll) (groupRequest, error) {
 	role, err := s.holdRollerRole(ctx, h)
 	if err != nil {
 		return nil, err
 	}
 	if role == authz.RoleMaster {
+		return new(playv1.RollForPlayerRequest), nil
+	}
+	return new(playv1.RollGroupCheckRequest), nil
+}
+
+// rerunGroupCheck runs a group check's roll again: the player's own roll or the master's for a player (heldGroupRequest).
+func rerunGroupCheck(ctx context.Context, s *Service, h heldRoll, key string) (proto.Message, error) {
+	kind, err := s.heldGroupRequest(ctx, h)
+	if err != nil {
+		return nil, err
+	}
+	if _, ok := kind.(*playv1.RollForPlayerRequest); ok {
 		return registerRerun((*Service).RollForPlayer)(ctx, s, h, key)
 	}
 	return registerRerun((*Service).RollGroupCheck)(ctx, s, h, key)

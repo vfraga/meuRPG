@@ -76,6 +76,9 @@
           <span class="row__name">{{ r.label }}</span>
           <span class="row__score">
             <span class="row__n" [class.row__n--moved]="r.picked">{{ r.score }}</span>
+            @if (r.item) {
+              <span class="row__mod row__mod--item">{{ r.item }}</span>
+            }
             @if (r.modifier) {
               <span class="row__mod">{{ r.modifier }}</span>
             }

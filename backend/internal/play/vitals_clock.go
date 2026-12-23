@@ -7,6 +7,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
+	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 )
@@ -33,7 +34,7 @@ func withClock(ctx context.Context, db playdb.DBTX, vs ...*playv1.CharacterVital
 		}
 		v.WildShape.SecondsLeft, v.WildShape.TimeLeftPt = nil, nil
 		if left >= 0 {
-			v.WildShape.SecondsLeft, v.WildShape.TimeLeftPt = &left, new(formTimeText(left))
+			v.WildShape.SecondsLeft, v.WildShape.TimeLeftPt = &left, new(effecttext.TimeLeft(left))
 		}
 	}
 	return nil

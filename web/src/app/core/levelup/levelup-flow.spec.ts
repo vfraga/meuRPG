@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { create } from '@bufbuild/protobuf';
 
 import {
@@ -18,7 +19,9 @@ import {
   spellOptions,
   stepsFor,
   totalsFor,
+  withSubclass,
 } from './levelup-flow';
+import { LevelUpLists } from './levelup-lists';
 import { SKILLS, SPELLS, WIZARD_KEYS, fighterOptions, wizardOptions } from './levelup-testing';
 
 const plain = (s: string) => s.replace(/\u00a0/g, ' ');
@@ -149,6 +152,74 @@ describe('the pickers lists', () => {
       (i) => i.name,
     );
     expect(names).toContain('Curar Ferimentos');
+  });
+
+  it.each([0, 2])(
+    "lists a patron's expanded spell as the class's own, with %i spells of any class",
+    (anyClassSpells) => {
+      const o = wizardOptions({
+        spellListClassKey: 'class:warlock',
+        maxSpellLevel: 3,
+        anyClassSpells,
+      });
+      o.expandedSpellKeys = ['spell:fireball'];
+      const item = spellOptions(o, SPELLS, WIZARD_KEYS).find((i) => i.key === 'spell:fireball');
+      expect(item).toBeDefined();
+      expect(item?.outside ?? false).toBe(false);
+      expect(item?.patron).toBe(true);
+      expect(plain(item?.sub ?? '')).not.toContain('de outra classe');
+      // Another spell off the list is not the patron's: only "any class" lists it.
+      const other = spellOptions(o, SPELLS, WIZARD_KEYS).find((i) => i.key === 'spell:thunderwave');
+      expect(other?.outside).toBe(anyClassSpells === 0 ? undefined : true);
+    },
+  );
+
+  it("lists the expanded spells of the patron picked at this level as the class's own", () => {
+    const o = wizardOptions({
+      spellListClassKey: 'class:warlock',
+      maxSpellLevel: 3,
+      subclassDue: true,
+      subclasses: [create(LevelUpSubclassSchema, { key: 'subclass:fiend', namePt: 'O Ínfero' })],
+    });
+    o.subclasses[0].expandedSpellKeys = ['spell:fireball'];
+    const picked = withSubclass(o, 'subclass:fiend');
+    const item = spellOptions(picked, SPELLS, WIZARD_KEYS).find((i) => i.key === 'spell:fireball');
+    expect(item).toBeDefined();
+    expect(item?.outside ?? false).toBe(false);
+    expect(item?.patron).toBe(true);
+  });
+
+  it("does not offer another patron's expanded spell", () => {
+    const o = wizardOptions({
+      spellListClassKey: 'class:warlock',
+      maxSpellLevel: 3,
+      expandedSpellKeys: ['spell:thunderwave'],
+    });
+    const keys = spellOptions(o, SPELLS, WIZARD_KEYS).map((i) => i.key);
+    expect(keys).toContain('spell:thunderwave');
+    expect(keys).not.toContain('spell:fireball');
+  });
+
+  it("does not count a patron's spell as one of another class", () => {
+    const o = wizardOptions({
+      spellListClassKey: 'class:warlock',
+      maxSpellLevel: 3,
+      anyClassSpells: 1,
+      expandedSpellKeys: ['spell:fireball'],
+    });
+    const lists = new LevelUpLists(
+      o,
+      WIZARD_KEYS,
+      { spells: SPELLS, skills: SKILLS, names: new Map() },
+      {
+        subclassKey: signal(''),
+        spells: signal(new Set(['spell:fireball'])),
+        skills: signal(new Set<string>()),
+        preparedMax: signal(0),
+      },
+    );
+    expect(lists.outsidePicked()).toBe(0);
+    expect(lists.spellItems().some((i) => !!i.disabled)).toBe(false);
   });
 
   it('offers for preparing the book with the spells just copied, marked as new', () => {

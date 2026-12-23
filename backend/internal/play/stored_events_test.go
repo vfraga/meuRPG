@@ -16,6 +16,7 @@ import (
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/goldentest"
+	"github.com/PuraFome/meuRPG/backend/internal/play/freeroll"
 	"github.com/PuraFome/meuRPG/backend/internal/play/infusion"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 )
@@ -94,7 +95,7 @@ var otherWriters = map[string][]storedShape{
 	"character_vitals_adjusted": {storedShapeOf[vitalsEvent]("today.json")},
 	"inspiration_given":         {storedShapeOf[inspirationGivenEvent]("today.json")},
 	"game_time_advanced":        {storedShapeOf[gameTimeEvent]("today.json")},
-	"free_roll_rolled":          {storedShapeOf[freeRollEvent]("today.json")},
+	"free_roll_rolled":          {storedShapeOf[freeroll.Event]("today.json")},
 	"gear_swapped":              {storedShapeOf[gearSwapEvent]("today.json")},
 	"favor_granted":             {storedShapeOf[favorGrantedEvent]("today.json")},
 	"favor_spent":               {storedShapeOf[favorSpentEvent]("today.json")},

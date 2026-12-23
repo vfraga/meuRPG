@@ -11,6 +11,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
+	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
@@ -243,7 +244,7 @@ func (ev *effectViewer) catalog() []*playv1.CatalogEffect {
 		}
 		out = append(out, &playv1.CatalogEffect{
 			Key: key, NamePt: ev.names(key), SourceKind: playv1.EffectSourceKind_EFFECT_SOURCE_KIND_MASTER,
-			DefaultDurationKind: durationKindProto(def.Duration.Kind), DefaultRounds: clamp32(def.Duration.Rounds, 0, maxEffectRounds),
+			DefaultDurationKind: effecttext.DurationKindProto(def.Duration.Kind), DefaultRounds: clamp32(def.Duration.Rounds, 0, maxEffectRounds),
 		})
 	}
 	var conds []string

@@ -15,6 +15,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/uid"
+	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -63,7 +64,7 @@ func charKindOf(msg *playv1.AddCharacterEffectRequest) string {
 	if msg.GetDurationKind() == playv1.EffectDurationKind_EFFECT_DURATION_KIND_UNSPECIFIED && msg.GetSeconds() != 0 {
 		return rules.EffectDurationRounds
 	}
-	return durationKindOf(msg.GetDurationKind())
+	return effecttext.DurationKindOf(msg.GetDurationKind())
 }
 
 // parseCharacterIDs reads the characters: one to ten, all UUIDs, none twice.

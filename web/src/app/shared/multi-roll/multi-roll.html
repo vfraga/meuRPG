@@ -13,7 +13,9 @@
         <mat-icon aria-hidden="true">casino</mat-icon>{{ appLabel() }}
       </button>
     }
-    @if (canType()) {
+    @if (canType() && typeLink() && preferApp() && canApp()) {
+      <button type="button" class="type__back" (click)="startTyping()">Digitar o resultado</button>
+    } @else if (canType()) {
       <button
         matButton="filled"
         type="button"

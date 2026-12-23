@@ -771,7 +771,6 @@ internal/play	play	TestFlameStrikeDiscardingTheLastDamageStillRemindsTheSave	19	
 internal/play	play	TestFlexibleCastingUndoAndTheLongRest	17	15
 internal/play	play	TestForgettingAStaleQuestionReadsTheSameToTheOtherPlayers	13	17
 internal/play	play	TestFreeRollOfAPlayerReachesTheWholeTable	16	11
-internal/play	play	TestFreeRollToProtoCarriesTheNameAndTheDice	16	5
 internal/play	play	TestGetFavorShowsEachReaderTheirPasses	16	22
 internal/play	play	TestGetMoveOptionsOfALongJumpWarnsAboutOpportunityAttacks	24	21
 internal/play	play	TestGetNpcCheckReadsTheLatestCheck	26	17

@@ -167,13 +167,14 @@ The Perception check that lets a creature see the camouflaged ground is not rule
 ### Corrections
 
 `effects/corrections.json` fixes what the snapshot gets wrong or lacks against the tables and text of SRD 5.1, each entry with its `source` line.
-Its sections are `corrections` (class table columns), `multiclass_corrections`, `creature_corrections`, `spell_corrections`, `subclass_corrections`, `expanded_list_corrections`, `spell_list_corrections` and `subclass_feature_corrections`.
+Its sections are `corrections` (class table columns), `multiclass_corrections`, `creature_corrections`, `spell_corrections`, `subclass_corrections`, `expanded_list_corrections`, `spell_list_corrections`, `subclass_feature_corrections` and `equipment_corrections`.
 
 - `creature_corrections` set closed fields of a stat block, one value each: `attacks_per_action`, `armor_class`, `hit_points` with `hit_points_roll`, the speeds (0 removes one), the senses, `passive_perception`, `skills`, `damage_immunities` and `condition_immunities`, and, with an `action` naming one of the stat block's actions, `action_save_success` (what that action's saving throw does on a success: `half`, `none` or `other`; see [Creatures](architecture/rules-creatures-items.md#the-actions-of-a-stat-block)). `TestMultiattackCountsFollowTheSRDText` reads the Multiattack text of every creature and checks the engine's number, with an explicit list of the ones the text does not let it read.
 - `spell_corrections` give a spell an `attack_type` (`melee`, `ranged`, or `none` to clear the attack), a saving throw (`save_ability` with `save_success`: `half`, `none` or `other`) and a `damage` table by slot level that replaces the snapshot's. A spell whose effect comes on later turns or on a trigger gets its dice recorded without a saving throw, so a cast does not roll it at once. `damage_choice` says what the caster picks among a spell's damage types: `scale` (every type is dealt and the higher-slot dice go to the picked one) or `alternative` (only the picked one is dealt).
+- `equipment_corrections` add a piece of equipment a proficiency names and the snapshot lacks (`key`, `name`, `kind`: `tool`), with its Portuguese name in `names_pt.json`: the disguise, forgery, herbalism and poisoner's kits.
 - `spell_list_corrections` add spells to or remove them from a class's list; `subclass_feature_corrections` add features to a subclass row at a class level, creating the row when the snapshot has none; `subclass_corrections` add spells a subclass always has; `expanded_list_corrections` mark a subclass whose spells only join the class list to choose from.
 
-The loader applies the corrections over the snapshot and refuses an unknown class, creature, spell, subclass, field or level, a value that does not fit its field, a repeated correction and a correction without a source (`TestCorrectionsAreClosed` and its siblings in `snapshot_test.go`).
+The loader applies the corrections over the snapshot and refuses an unknown class, creature, spell, subclass, field, level or equipment kind, an equipment key that exists already, a value that does not fit its field, a repeated correction and a correction without a source (`TestCorrectionsAreClosed` and its siblings in `snapshot_test.go`).
 
 ### Portuguese names and texts
 

@@ -99,8 +99,12 @@ func (c *content) toolSpec(owner string) (picks int, offered []string, ok bool) 
 	return picks, offered, ok
 }
 
+// openToolKinds are the kinds of proficiency a choice of tools with no list offers: the tools, the vehicles and the
+// kits, never the weapons.
+var openToolKinds = []string{filterKindTool, filterKindOther}
+
 // toolSources are the lists the owner's tool choices offer, one source each: the tools the choice lists, its filter names
-// or (with no list) every tool.
+// or (with no list) every tool, vehicle and kit.
 func (c *content) toolSources(owner string) []pickSource {
 	var out []pickSource
 	for _, e := range c.effectChoices(owner, "tool") {
@@ -120,7 +124,7 @@ func (c *content) toolSources(owner string) []pickSource {
 }
 
 // toolsOffered are the proficiencies a tool choice offers: the listed ones that a tool choice may name and, when it
-// is open, every tool. Each once.
+// is open, every tool, vehicle and kit. Each once.
 func (c *content) toolsOffered(from []string, open bool) []string {
 	var out []string
 	for _, k := range from {
@@ -129,7 +133,7 @@ func (c *content) toolsOffered(from []string, open bool) []string {
 		}
 	}
 	if open {
-		for _, k := range c.proficiencyKeysOfKinds(filterKindTool) {
+		for _, k := range c.proficiencyKeysOfKinds(openToolKinds...) {
 			if !slices.Contains(out, k) {
 				out = append(out, k)
 			}

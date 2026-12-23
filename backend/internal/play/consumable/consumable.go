@@ -96,12 +96,12 @@ func Target(id, name string, distanceFt int32, state playv1.ConsumableTargetStat
 
 // Standing says whether a player's combatant is on a list of receivers and whether it is down, as the viewer reads it: the word the
 // order of the combat gives every player. A confirmed death (gone: the combatant defeated, or its character marked dead) is on no
-// list. A creature with three failed death saves that the master has not confirmed stays on a player's list, down only at 0 hit
-// points as any other creature (the order shows it the same way), and is left out of the master's list; the use refuses it either
-// way (TARGET_DEAD). v are the character's vitals.
+// list. A creature whose three failed death saves are death (combat.DeadByFailures: at 0 hit points or at exhaustion 6) that the
+// master has not confirmed stays on a player's list, down only at 0 hit points as any other creature (the order shows it the same
+// way), and is left out of the master's list; the use refuses it either way (TARGET_DEAD). v are the character's vitals.
 func Standing(gone bool, deathFailures int32, master bool, v *playv1.CharacterVitals) (listed, down bool) {
 	switch {
-	case gone, master && deathFailures >= combat.DeathSaveGoal:
+	case gone, master && combat.DeadByFailures(int(deathFailures), int(v.GetHitPointsCurrent()), int(v.GetExhaustionLevel())):
 		return false, false
 	}
 	return true, v.GetHitPointsMax() > 0 && v.GetHitPointsCurrent() == 0

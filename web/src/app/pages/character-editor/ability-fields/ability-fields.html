@@ -3,6 +3,7 @@
     <mat-form-field
       appearance="outline"
       subscriptSizing="dynamic"
+      floatLabel="always"
       hideRequiredMarker
       class="ability"
     >
@@ -15,6 +16,7 @@
       <input
         matInput
         type="number"
+        appBadInput
         inputmode="numeric"
         [formControlName]="key"
         [min]="min()"

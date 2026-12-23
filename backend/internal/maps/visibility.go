@@ -30,7 +30,8 @@ import (
 //	             then without its DCs, preset or effect;
 //	             a TREASURE when it is revealed or found, and its description
 //	             and value only once found
-//	a token    when it is not hidden, on a map they see
+//	a token    when it is not hidden, on a map they see; while a combat
+//	           runs on the map, only a player character's or a creature's
 //	a target   (where a submap point leads) when they see the target map
 //
 // Everything a player may not see is left out of the response, never
@@ -122,9 +123,14 @@ func everyoneSees(p mapsdb.MapPoint) bool {
 	}
 }
 
-// seesToken says whether the viewer sees a token of a map they see.
-func (v viewer) seesToken(t mapsdb.MapToken) bool {
-	return v.master || !t.Hidden
+// combatKeeps is the one rule for the tokens of a combat's map (RN-10): while a combat runs on the map, an NPC's token is on
+// no player's map and not on the table screen, with the fog of war or without. The token's own setting is not written.
+func combatKeeps(player, running bool) bool { return player || !running }
+
+// seesToken says whether the viewer sees a token of a map they see that has no fog of war: player says it is a player
+// character's, running that a combat runs on the map.
+func (v viewer) seesToken(t mapsdb.MapToken, player, running bool) bool {
+	return v.master || (!t.Hidden && combatKeeps(player, running))
 }
 
 // campaignMaps is what the responses need to know about a campaign's maps,

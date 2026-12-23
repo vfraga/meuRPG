@@ -129,13 +129,14 @@ type featureScene struct {
 	who  playdb.Combatant
 	v    combatViewer
 	down map[string]bool
+	dead map[string]bool // by three death save failures (combat.DeadByFailures)
 	now  stateNow
 	st   featureState
 }
 
 // featureSceneOf reads the scene; tx is the open transaction, or nil for a read.
 func (s *Service) featureSceneOf(ctx context.Context, tx pgx.Tx, campaignID string, enc playdb.Encounter, cs []playdb.Combatant, who playdb.Combatant, v combatViewer) (featureScene, error) {
-	sc := featureScene{enc: enc, cs: cs, who: who, v: v, down: map[string]bool{}, now: stateNowOf(enc), st: readFeatureState(who.FeatureState)}
+	sc := featureScene{enc: enc, cs: cs, who: who, v: v, down: map[string]bool{}, dead: map[string]bool{}, now: stateNowOf(enc), st: readFeatureState(who.FeatureState)}
 	ids, err := s.downCharacters(ctx, tx, campaignID, cs)
 	if err != nil {
 		return sc, err
@@ -143,7 +144,22 @@ func (s *Service) featureSceneOf(ctx context.Context, tx pgx.Tx, campaignID stri
 	for _, id := range ids {
 		sc.down[id] = true
 	}
-	return sc, nil
+	return sc, s.markDead(ctx, tx, campaignID, sc)
+}
+
+// markDead marks the player's characters of the scene that are dead by three death save failures.
+func (s *Service) markDead(ctx context.Context, tx pgx.Tx, campaignID string, sc featureScene) error {
+	for _, c := range sc.cs {
+		if c.Kind != kindPlayer || c.DeathFailures < combat.DeathSaveGoal {
+			continue
+		}
+		v, err := s.vitalsRead(ctx, tx, campaignID, c.CharacterID)
+		if err != nil && connect.CodeOf(err) != connect.CodeNotFound {
+			return err
+		}
+		sc.dead[c.ID] = err != nil || combat.DeadByFailures(int(c.DeathFailures), int(v.GetHitPointsCurrent()), int(v.GetExhaustionLevel()))
+	}
+	return nil
 }
 
 // spent is how many uses of the feature the combatant spent in the scope that holds now.
@@ -203,7 +219,7 @@ func (sc featureScene) candidates(u link.FeatureUse) []*playv1.ResourceTarget {
 
 // outOfTheFight says the combatant is not a candidate at all: dismissed, defeated or dead.
 func (sc featureScene) outOfTheFight(c playdb.Combatant) bool {
-	return c.Dismissed || c.Defeated || c.DeathFailures >= combat.DeathSaveGoal
+	return c.Dismissed || c.Defeated || sc.dead[c.ID]
 }
 
 // place writes where a candidate is: on the user, or the squares to the user, and whether that is too far for the reach.

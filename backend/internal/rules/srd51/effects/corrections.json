@@ -1,5 +1,5 @@
 {
-  "_comment": "Corrections to data/ (never edited by hand): values the 5e-database snapshot has wrong or lacks against the SRD 5.1's own text and tables. The loader applies them over the class table rows (corrections), over a creature's stat block, or one of its actions when the correction names it (creature_corrections), over a spell's attack, saving throw and damage table (spell_corrections) over the spells a subclass always has (subclass_corrections) and over the subclasses whose spells only join the class list (expanded_list_corrections), over a class's spell list (spell_list_corrections) over the features a subclass has at a level (subclass_feature_corrections) and over a class's multiclass proficiencies (multiclass_corrections); it refuses an unknown class, creature, spell, subclass, field or level, a value that does not fit its field, and a correction without a source. A spell correction's damage replaces the spell's whole damage table, and its damage_choice (\"scale\" or \"alternative\") says what the caster picks among the damage types; a spell with a damage table and no saving throw records the dice for display and for the master, and rolls nothing at cast.",
+  "_comment": "Corrections to data/ (never edited by hand): values the 5e-database snapshot has wrong or lacks against the SRD 5.1's own text and tables. The loader applies them over the class table rows (corrections), over a creature's stat block, or one of its actions when the correction names it (creature_corrections), over a spell's attack, saving throw and damage table (spell_corrections), over the spells a subclass always has (subclass_corrections) and over the subclasses whose spells only join the class list (expanded_list_corrections), over a class's spell list (spell_list_corrections), over the features a subclass has at a level (subclass_feature_corrections) and over a class's multiclass proficiencies (multiclass_corrections), and adds the pieces of equipment a proficiency names and the snapshot lacks (equipment_corrections); it refuses an unknown class, creature, spell, subclass, field, level or equipment kind, an equipment key the snapshot has or one listed twice, a value that does not fit its field, and a correction without a source. A spell correction's damage replaces the spell's whole damage table, and its damage_choice (\"scale\" or \"alternative\") says what the caster picks among the damage types; a spell with a damage table and no saving throw records the dice for display and for the master, and rolls nothing at cast.",
   "corrections": [
     {
       "class": "class:warlock",
@@ -27,6 +27,32 @@
         "19": 8,
         "20": 8
       }
+    }
+  ],
+  "equipment_corrections": [
+    {
+      "key": "equipment:disguise-kit",
+      "name": "Disguise Kit",
+      "kind": "tool",
+      "source": "SRD 5.1, \"Tools\": the Disguise Kit row of the Tools table (the snapshot has the proficiency and no equipment)"
+    },
+    {
+      "key": "equipment:forgery-kit",
+      "name": "Forgery Kit",
+      "kind": "tool",
+      "source": "SRD 5.1, \"Tools\": the Forgery Kit row of the Tools table (the snapshot has the proficiency and no equipment)"
+    },
+    {
+      "key": "equipment:herbalism-kit",
+      "name": "Herbalism Kit",
+      "kind": "tool",
+      "source": "SRD 5.1, \"Tools\": the Herbalism Kit row of the Tools table (the snapshot has the proficiency and no equipment)"
+    },
+    {
+      "key": "equipment:poisoners-kit",
+      "name": "Poisoner's Kit",
+      "kind": "tool",
+      "source": "SRD 5.1, \"Tools\": the Poisoner's Kit row of the Tools table (the snapshot has the proficiency and no equipment)"
     }
   ],
   "multiclass_corrections": [

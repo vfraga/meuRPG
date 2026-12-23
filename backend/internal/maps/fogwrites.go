@@ -126,7 +126,8 @@ func (s *Service) publishTokenWritten(ctx context.Context, campaignID string, ma
 	}
 	seen := playersSee(mapRow.ID, mapRow.RevealedAt, current)
 	if !fogged(mapRow) {
-		players := seen && ((before != nil && !before.Hidden) || (after != nil && !after.Hidden))
+		players := seen && ((before != nil && !before.Hidden) || (after != nil && !after.Hidden)) &&
+			(player || combatKeeps(player, s.combatRuns(ctx, campaignID, mapRow.ID)))
 		s.publishTokenEvent(ctx, campaignID, mapRow.ID, *token, moved, players)
 		return
 	}
@@ -139,6 +140,16 @@ func (s *Service) publishTokenWritten(ctx context.Context, campaignID string, ma
 	// The master hears as ever. The players hear only through the view.
 	s.publishTokenEvent(ctx, campaignID, mapRow.ID, *token, moved, false)
 	s.refreshAfterNPCToken(ctx, campaignID, mapRow, before, after)
+}
+
+// combatRuns says whether a combat runs on the map. When that cannot be read it says yes, so the hint of an NPC's token
+// goes to the master alone.
+func (s *Service) combatRuns(ctx context.Context, campaignID, mapID string) bool {
+	combat, err := s.combats.CombatPositions(ctx, nil, campaignID, mapID)
+	if err != nil {
+		s.logger.ErrorContext(ctx, "maps: cannot read whether a combat runs on the map", "error", err)
+	}
+	return err != nil || combat.Running
 }
 
 // publishTokenEvent tells the watching members of a token written: the stream's

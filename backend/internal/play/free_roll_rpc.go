@@ -17,9 +17,36 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/logging"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/ratelimit"
+	"github.com/PuraFome/meuRPG/backend/internal/play/freeroll"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 )
+
+// The free dice roller (MR-052): the service around the roll, which is play/freeroll's.
+
+// eventFreeRoll is the session event of a free roll (session_event_kinds).
+const eventFreeRoll = "free_roll_rolled"
+
+// freeRollListLimit and freeRollMineLimit are how many rolls ListFreeRolls returns for the log and
+// for "Suas últimas rolagens".
+const (
+	freeRollListLimit = 50
+	freeRollMineLimit = 10
+)
+
+// freeRollAudience is who the stream tells of the roll: the whole table for a table roll, and for a
+// secret roll nobody (false), not even the master's other screens: the master has the answer in hand
+// (RN-10). The zero Audience reaches nobody, so a secret roll cannot leak by a forgotten field.
+func freeRollAudience(ev freeroll.Event) (live.Audience, bool) {
+	if ev.Secret {
+		return live.Audience{}, false
+	}
+	return live.Audience{Everyone: true}, true
+}
+
+// freeRollVisibleTo says whether v may read the roll: the master reads every roll, a player the
+// table's.
+func freeRollVisibleTo(ev freeroll.Event, v viewer) bool { return v.master || !ev.Secret }
 
 // freeRollDeps is the free dice roller's rate limit in the Service.
 type freeRollDeps struct {
@@ -42,7 +69,7 @@ func (s *Service) allowFreeRoll(ctx context.Context, userID string) error {
 // freeRollCall is what RollFreeDice reads from its request before the transaction.
 type freeRollCall struct {
 	m       authz.Membership
-	ask     freeRollAsk
+	ask     freeroll.Ask
 	secret  bool
 	keyText string
 	hash    *string
@@ -52,7 +79,7 @@ type freeRollCall struct {
 type freeRollRun struct {
 	id       string
 	at       time.Time
-	ev       freeRollEvent
+	ev       freeroll.Event
 	repeated bool
 }
 
@@ -81,9 +108,9 @@ func (s *Service) readFreeRollCall(ctx context.Context, req *playv1.RollFreeDice
 	if req.GetSecret() && m.Role != authz.RoleMaster {
 		return freeRollCall{}, connect.NewError(connect.CodePermissionDenied, errors.New("only the master may roll in secret"))
 	}
-	ask, err := parseFreeRoll(req.GetSides(), req.GetCount(), req.GetModifier(), req.GetMode())
+	ask, err := freeroll.Parse(req.GetSides(), req.GetCount(), req.GetModifier(), req.GetMode())
 	if err != nil {
-		return freeRollCall{}, err
+		return freeRollCall{}, connect.NewError(connect.CodeInvalidArgument, err)
 	}
 	key, err := idem.Clean(req.GetIdempotencyKey())
 	if err != nil {
@@ -113,7 +140,7 @@ func (s *Service) RollFreeDice(
 	if err != nil {
 		return nil, s.dbError(ctx, "roll free dice", err)
 	}
-	roll := freeRollToProto(run.id, s.freeRollerName(ctx, call.m.UserID, run.ev.ByMaster), run.at, run.ev)
+	roll := freeroll.ToProto(run.id, s.freeRollerName(ctx, call.m.UserID, run.ev.ByMaster), run.at, run.ev)
 	if !run.repeated {
 		logging.Event(ctx, s.logger, "free_roll.rolled", slog.Int("sides", int(run.ev.Sides)), slog.Int("count", int(run.ev.Count)), slog.Bool("secret", run.ev.Secret))
 	}
@@ -131,13 +158,13 @@ func (s *Service) freeRollTx(ctx context.Context, tx pgx.Tx, h *hints, session p
 	if again {
 		run.repeated, run.id, run.at = true, done.ID, done.CreatedAt
 		h.replay()
-		if err := decodeFreeRoll(done.Payload, &run.ev); err != nil {
+		if err := freeroll.Decode(done.Payload, &run.ev); err != nil {
 			return err
 		}
 		s.tellFreeRoll(h, call, run)
 		return nil
 	}
-	ev, err := rollFree(s.roller, call.ask)
+	ev, err := freeroll.Roll(s.roller, call.ask)
 	if err != nil {
 		return err
 	}
@@ -158,12 +185,12 @@ func (s *Service) freeRollTx(ctx context.Context, tx pgx.Tx, h *hints, session p
 // roller's name is read then, outside the transaction.
 func (s *Service) tellFreeRoll(h *hints, call freeRollCall, run *freeRollRun) {
 	ev, id, at := run.ev, run.id, run.at
-	aud, ok := ev.audience()
+	aud, ok := freeRollAudience(ev)
 	if !ok {
 		return
 	}
 	h.after(func(ctx context.Context, say sayFn) {
-		roll := freeRollToProto(id, s.freeRollerName(ctx, call.m.UserID, ev.ByMaster), at, ev)
+		roll := freeroll.ToProto(id, s.freeRollerName(ctx, call.m.UserID, ev.ByMaster), at, ev)
 		say(call.m.CampaignID, live.Event{
 			Audience: aud,
 			Message: &playv1.WatchGameSessionResponse{Event: &playv1.WatchGameSessionResponse_FreeRollRolled_{
@@ -176,7 +203,7 @@ func (s *Service) tellFreeRoll(h *hints, call freeRollCall, run *freeRollRun) {
 // freeRollerName is the display name of a roller, "Mestre" or "Jogador" when there is none.
 func (s *Service) freeRollerName(ctx context.Context, userID string, byMaster bool) string {
 	names := s.freeRollNames(ctx, []string{userID})
-	return freeRollRollerName(names[userID], byMaster)
+	return freeroll.RollerName(names[userID], byMaster)
 }
 
 // freeRollNames reads display names; a name that cannot be read is left out, and the roll says
@@ -195,7 +222,7 @@ func (s *Service) freeRollNames(ctx context.Context, userIDs []string) map[strin
 
 // ListFreeRolls implements playv1connect.PlayServiceHandler: the free rolls of the open session the
 // caller may read (MR-052). The SQL leaves the secret rolls out of a player's list, and the shaping
-// checks it again (visibleTo): a player never gets one, nor a count of them.
+// checks it again (freeRollVisibleTo): a player never gets one, nor a count of them.
 func (s *Service) ListFreeRolls(
 	ctx context.Context,
 	req *connect.Request[playv1.ListFreeRollsRequest],
@@ -255,14 +282,14 @@ func (s *Service) readFreeRolls(ctx context.Context, tx pgx.Tx, m authz.Membersh
 func freeRollViews(rows []playdb.ListFreeRollEventsRow, names map[string]string, v viewer) ([]*playv1.FreeRoll, error) {
 	out := make([]*playv1.FreeRoll, 0, len(rows))
 	for _, r := range rows {
-		var ev freeRollEvent
-		if err := decodeFreeRoll(r.Payload, &ev); err != nil {
+		var ev freeroll.Event
+		if err := freeroll.Decode(r.Payload, &ev); err != nil {
 			return nil, err
 		}
-		if !ev.visibleTo(v) {
+		if !freeRollVisibleTo(ev, v) {
 			continue
 		}
-		out = append(out, freeRollToProto(r.ID, freeRollRollerName(names[deref(r.ActorUserID)], ev.ByMaster), r.CreatedAt, ev))
+		out = append(out, freeroll.ToProto(r.ID, freeroll.RollerName(names[deref(r.ActorUserID)], ev.ByMaster), r.CreatedAt, ev))
 	}
 	return out, nil
 }

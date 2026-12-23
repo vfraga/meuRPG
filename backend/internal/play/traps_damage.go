@@ -46,7 +46,17 @@ func (s *Service) ListTrapDamages(
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&playv1.ListTrapDamagesResponse{Damages: waiting.protos(trapNames, names)}), nil
+	damages := waiting.protos(trapNames, names)
+	marks := map[string][]**playv1.InstantDeath{}
+	for _, d := range damages { // the master's list: the mark of a damage in a combat still to be applied
+		if d.CombatantId != "" && d.Status == playv1.PendingDamageStatus_PENDING_DAMAGE_STATUS_ROLLED {
+			marks[d.CharacterId] = append(marks[d.CharacterId], &d.InstantDeath)
+		}
+	}
+	if err := s.readInstantDeaths(ctx, m.CampaignID, marks); err != nil {
+		return nil, err
+	}
+	return connect.NewResponse(&playv1.ListTrapDamagesResponse{Damages: damages}), nil
 }
 
 // waitingTrapDamages is what waits for the master: the pending damages of the open combat and

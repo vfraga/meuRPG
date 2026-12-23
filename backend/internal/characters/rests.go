@@ -1,6 +1,7 @@
 package characters
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -312,10 +313,21 @@ func (s *Service) PreviewRest(ctx context.Context, tx pgx.Tx, campaignID string,
 		return nil, err
 	}
 	out := make([]*playv1.RestPreview, 0, len(rows))
+	q := s.queries.WithTx(tx)
 	for _, r := range rows {
 		plan, err := planRest(k, r.view, r.m, nil)
 		if err != nil {
 			return nil, err
+		}
+		dead, err := failedThrice(ctx, q, r)
+		if err != nil {
+			return nil, err
+		}
+		if dead { // TakeRest gives it nothing (withoutTheDead)
+			plan.preview = &playv1.RestPreview{
+				CharacterId: r.view.GetCharacterId(), Name: r.view.GetName(), NoBenefit: true,
+				HitPointsCurrent: r.view.GetHitPointsCurrent(), HitPointsMax: r.view.GetHitPointsMax(),
+			}
 		}
 		out = append(out, plan.preview)
 	}
@@ -340,6 +352,9 @@ func (s *Service) TakeRest(ctx context.Context, tx pgx.Tx, campaignID string, re
 	if err != nil {
 		return nil, nil, err
 	}
+	if rows, err = s.withoutTheDead(ctx, tx, rows); err != nil {
+		return nil, nil, err
+	}
 	before, after, err = s.restEveryone(ctx, tx, k, rows, choices)
 	if err != nil {
 		return nil, nil, err
@@ -351,6 +366,23 @@ func (s *Service) TakeRest(ctx context.Context, tx pgx.Tx, campaignID string, re
 		}
 	}
 	return before, after, nil
+}
+
+// withoutTheDead leaves out of a rest the characters with three failed death saves: the rest gives
+// them nothing and goes on for the others.
+func (s *Service) withoutTheDead(ctx context.Context, tx pgx.Tx, rows []restRow) ([]restRow, error) {
+	q := s.queries.WithTx(tx)
+	living := make([]restRow, 0, len(rows))
+	for _, r := range rows {
+		dead, err := failedThrice(ctx, q, r)
+		if err != nil {
+			return nil, err
+		}
+		if !dead {
+			living = append(living, r)
+		}
+	}
+	return living, nil
 }
 
 // restHitDiceChoices reads which hit dice each player chose to get back, by character:
@@ -442,11 +474,12 @@ func (s *Service) writeRestPlan(ctx context.Context, q *charactersdb.Queries, r 
 }
 
 // restEaseExhaustion takes one level of exhaustion off every character of rows that has
-// some. The vitals after of a character the rest changed are replaced; a character it
+// some and began the rest with at least 1 hit point (SRD 5.1: at 0 a long rest gives
+// nothing). The vitals after of a character the rest changed are replaced; a character it
 // changed in nothing else is added at the end.
 func (s *Service) restEaseExhaustion(ctx context.Context, tx pgx.Tx, campaignID string, rows []restRow, before, after []*playv1.CharacterVitals) ([]*playv1.CharacterVitals, []*playv1.CharacterVitals, error) {
 	for _, r := range rows {
-		if r.view.GetExhaustionLevel() < 1 {
+		if r.view.GetExhaustionLevel() < 1 || r.view.GetHitPointsCurrent() < 1 {
 			continue
 		}
 		was, now, err := s.SetExhaustion(ctx, tx, campaignID, r.row.ID, r.view.GetExhaustionLevel()-1)
@@ -581,12 +614,15 @@ func (s *Service) SongOfRest(ctx context.Context, tx pgx.Tx, campaignID string) 
 // (but at least the sheet's hitdie.minimum) plus extra (the face of a Song of Rest die, 0 when none applies), cut to its
 // maximum. It returns the vitals before and after, the Constitution
 // modifier and the hit points regained. link.ErrNoHitDiceLeft when none of the size
-// is left, link.ErrBadHitDiceChoice for a size the character has not. It implements
-// play.RestKeeper.
+// is left, link.ErrBadHitDiceChoice for a size the character has not, link.ErrTargetDead for a
+// character with three failed death saves. It implements play.RestKeeper.
 func (s *Service) SpendHitDie(ctx context.Context, tx pgx.Tx, campaignID, characterID string, faces, face, extra int) (before, after *playv1.CharacterVitals, conMod, healed int, err error) {
 	r, _, err := s.vitalsOfRow(ctx, tx, campaignID, characterID)
 	if err != nil {
 		return nil, nil, 0, 0, err
+	}
+	if dead, err := failedThrice(ctx, s.queries.WithTx(tx), r); err != nil || dead {
+		return nil, nil, 0, 0, cmp.Or(err, link.ErrTargetDead)
 	}
 	used := hitDiceFromProto(r.view.GetHitDiceUsedByDie())
 	if !slices.ContainsFunc(r.m.hitDice, func(hd rules.HitDice) bool { return hd.Die == faces }) {

@@ -5,7 +5,10 @@ import { create } from '@bufbuild/protobuf';
 import { Subject } from 'rxjs';
 
 import { DiceMode, DicePreference } from '../../../../gen/meurpg/campaigns/v1/campaigns_pb';
-import { GroupCheckMemberViewSchema } from '../../../../gen/meurpg/play/v1/contest_types_pb';
+import {
+  CheckOptionSchema,
+  GroupCheckMemberViewSchema,
+} from '../../../../gen/meurpg/play/v1/contest_types_pb';
 import { ContestClient } from '../../../core/combat/contest-client';
 import { FakeContestClient, groupCheck, textOf } from '../../../core/combat/contest-testing';
 import { GroupCheckCard } from './group-check-card';
@@ -149,5 +152,17 @@ describe('GroupCheckCard', () => {
     await settle();
     expect(textOf(el)).toBe('');
     expect(opened).not.toHaveBeenCalled();
+  });
+
+  it('reads "Abrir a folha" when the save fails by itself, since there is nothing to roll', async () => {
+    const { el, settle } = setup(
+      groupCheck({
+        youRoll: true,
+        yourOption: create(CheckOptionSchema, { autoFail: true, autoFailReasonPt: 'Paralisado' }),
+        members: [member()],
+      }),
+    );
+    await settle();
+    expect(textOf(el.querySelector('button')!)).toBe('Abrir a folha');
   });
 });

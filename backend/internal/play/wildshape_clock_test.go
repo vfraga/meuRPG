@@ -10,6 +10,7 @@ import (
 	charactersv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/characters/v1"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
+	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
 )
 
 // The Wild Shape clock (#584): a form lasts half the druid's level in hours (SRD 5.1) on the
@@ -398,8 +399,8 @@ func TestWildShapeTimeLeftIsRead(t *testing.T) {
 		t.Errorf("effect text = %q, want %q", got, "52 min restantes")
 	}
 	for in, want := range map[int32]string{7200: "2 h restantes", 3660: "1 h 1 min restantes", 600: "10 min restantes", 54: "Restam 9 rodadas", 6: "Resta 1 rodada"} {
-		if got := formTimeText(in); got != want {
-			t.Errorf("formTimeText(%d) = %q, want %q", in, got, want)
+		if got := effecttext.TimeLeft(in); got != want {
+			t.Errorf("effecttext.TimeLeft(%d) = %q, want %q", in, got, want)
 		}
 	}
 	// In a combat the card of the clock says the same, never "1200 rodadas".

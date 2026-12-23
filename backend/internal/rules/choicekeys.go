@@ -81,10 +81,10 @@ func (c *content) choiceValueOK(stored string) bool {
 }
 
 // choiceOwnerKnown says the key of a choice (without its "#part") is a feature,
-// trait, race, subrace, background or feat the content has.
+// trait, race, subrace, background or feat the content has, or a class that asks for tools itself.
 func (c *content) choiceOwnerKnown(base string) bool {
 	return c.features[base] != nil || c.traits[base] != nil || c.races[base] != nil || c.subraces[base] != nil ||
-		c.backgrounds[base] != nil || c.feats[base] != nil
+		c.backgrounds[base] != nil || c.feats[base] != nil || (c.classes[base] != nil && len(c.effectChoices(base, "tool")) > 0)
 }
 
 // choiceValueKnown says the value of a pick is a key the content has, by its

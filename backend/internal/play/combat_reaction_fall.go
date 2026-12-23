@@ -141,7 +141,8 @@ func (s *Service) answerFeatherFall(ctx context.Context, c *combatTx, w playdb.R
 	if len(ids) == 0 || len(ids) > reaction.FeatherFallMaxTargets {
 		return connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("creature_ids must name 1 to %d falling creatures", reaction.FeatherFallMaxTargets))
 	}
-	if err := s.checkFallers(ctx, c, reactor, t, ids); err != nil {
+	hidden, err := s.checkFallers(ctx, c, reactor, t, ids)
+	if err != nil {
 		return err
 	}
 	sl, err := s.spendFeatherFall(ctx, c, reactor, req, got)
@@ -153,7 +154,7 @@ func (s *Service) answerFeatherFall(ctx context.Context, c *combatTx, w playdb.R
 	}
 	got.ev = actionEvent{
 		Round: c.enc.Round, Secret: reactor.Hidden, Actor: reactor.ID, ReactionBefore: reactor.ReactionUsed,
-		Reaction: &reactionEvent{Kind: w.Kind, Window: w.ID, Used: true, ByMaster: c.master, Slot: &sl, Saved2: ids},
+		Reaction: &reactionEvent{Kind: w.Kind, Window: w.ID, Used: true, ByMaster: c.master, Slot: &sl, Saved2: ids, SavedHidden: hidden},
 	}
 	got.result = &playv1.ReactionResult{
 		Kind: playv1.ReactionKind_REACTION_KIND_FEATHER_FALL, ByMaster: c.master, Used: true,
@@ -165,27 +166,32 @@ func (s *Service) answerFeatherFall(ctx context.Context, c *combatTx, w playdb.R
 	return err
 }
 
-// checkFallers refuses a creature that is not one of the fall or that the reactor does not see.
-func (s *Service) checkFallers(ctx context.Context, c *combatTx, reactor playdb.Combatant, t windowTrigger, ids []string) error {
+// checkFallers refuses a creature that is not one of the fall or that the reactor does not see. It returns the ones the master
+// hides from the players.
+func (s *Service) checkFallers(ctx context.Context, c *combatTx, reactor playdb.Combatant, t windowTrigger, ids []string) ([]string, error) {
 	cs, err := listCombatants(ctx, c)
 	if err != nil {
-		return err
+		return nil, err
 	}
+	var hidden []string
 	for _, id := range ids {
 		i := slices.IndexFunc(cs, func(x playdb.Combatant) bool { return x.ID == id })
 		if i < 0 || !slices.Contains(t.Falling, id) {
-			return connect.NewError(connect.CodeInvalidArgument, errors.New("creature_ids must be creatures of the fall"))
+			return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("creature_ids must be creatures of the fall"))
+		}
+		if cs[i].Hidden {
+			hidden = append(hidden, id)
 		}
 		if cs[i].ID == reactor.ID {
 			continue
 		}
 		if _, sees, err := s.reactorSees(ctx, c, cs, reactor, cs[i]); err != nil {
-			return err
+			return nil, err
 		} else if !sees {
-			return connect.NewError(connect.CodeInvalidArgument, errors.New("creature_ids must be creatures of the fall"))
+			return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("creature_ids must be creatures of the fall"))
 		}
 	}
-	return nil
+	return hidden, nil
 }
 
 // spendFeatherFall spends the slot the answer chose and the reactor's reaction, and returns the slot.

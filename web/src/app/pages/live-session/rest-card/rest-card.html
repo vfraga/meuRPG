@@ -74,7 +74,7 @@
         <app-hidden-switch
           class="question__food"
           label="Sem comida ou bebida"
-          hint="Com comida e bebida, o descanso longo baixa 1 nível de exaustão de cada personagem. Ligue se a mesa não teve."
+          hint="Com comida e bebida, o descanso longo baixa 1 nível de exaustão de quem o começa com pelo menos 1 PV. Ligue se a mesa não teve."
           [checked]="withoutFood()"
           (toggle)="withoutFood.set($event)"
         />

@@ -701,7 +701,9 @@ func TestAGiftToThreeFailedDeathSavesIsRefusedAtATableThatHidesThem(t *testing.T
 func TestTheTargetsSayOnItsFeetForThreeFailuresAboveZeroHitPoints(t *testing.T) {
 	t.Parallel()
 	f := newPotionFight(t, potionCommon)
-	f.execSQL(t, `UPDATE combatants SET death_failures = 3 WHERE id = $1`, f.id(t, "Pensantus"))
+	if _, err := f.setExhaustion(t, f.e, "Pensantus", 6, 0, true); err != nil {
+		t.Fatalf("SetExhaustion(6) error = %v", err)
+	}
 	got := f.targets(t, f.caio, f.toren, potionCommon)
 	if len(got) != 1 || got[0].GetCharacterId() != f.pens.GetId() || got[0].GetState() != playv1.ConsumableTargetState_CONSUMABLE_TARGET_STATE_OK || got[0].GetDistanceFt() != 5 {
 		t.Errorf("a player reads %v, want Pensantus, 5 ft, on its feet", got)

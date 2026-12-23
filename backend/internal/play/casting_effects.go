@@ -1,6 +1,7 @@
 package play
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -97,7 +98,10 @@ func (s *Service) endCastConcentration(ctx context.Context, c *combatTx, plan ca
 // applyCastEffect applies what the spell does to its targets and returns the dice it rolled.
 func (s *Service) applyCastEffect(ctx context.Context, c *combatTx, m authz.Membership, plan castPlan, out *castOutcome) (castRolled, error) {
 	var rolled castRolled
-	var err error
+	err := s.castOnTheDying(ctx, c, plan, true)
+	if err != nil {
+		return rolled, err
+	}
 	switch plan.osp.Effect {
 	case link.EffectHeal:
 		rolled, out.targets, err = s.healTargets(ctx, c, plan, out)
@@ -155,6 +159,52 @@ func nonNilFaces(f []int32) []int32 {
 		return []int32{}
 	}
 	return f
+}
+
+// castOnTheDying is what a healing or stabilizing spell cast outside a combat does about the death saves: the dead are
+// refused as in a combat, and Spare the Dying, once it takes effect, leaves a target at 0 hit points stable.
+func (s *Service) castOnTheDying(ctx context.Context, c *combatTx, plan castPlan, takesEffect bool) error {
+	sp := plan.osp.Spell
+	if !needsTheLiving(sp) {
+		return nil
+	}
+	stable := takesEffect && sp.HP != nil && sp.HP.Kind == rules.SpellKindZeroHP
+	_, cs, _, err := openCombatants(ctx, c.q, c.session.ID)
+	if err != nil {
+		return err
+	}
+	for _, t := range plan.g.targets {
+		if !t.Player {
+			continue
+		}
+		who := wearerIn(cs, t.ID)
+		err := s.refuseTheDead(ctx, c, []playdb.Combatant{*cmp.Or(who, new(stub(t)))})
+		if err == nil && stable {
+			err = s.keepStable(ctx, c, t.ID, who)
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// keepStable leaves a character stable from outside a fight: on its combatant too when it stands in the open one (who).
+func (s *Service) keepStable(ctx context.Context, c *combatTx, characterID string, who *playdb.Combatant) error {
+	now, err := s.vitals.GetVitalsTx(ctx, c.tx, c.session.CampaignID, characterID)
+	if err != nil || now.GetHitPointsCurrent() > 0 {
+		return err
+	}
+	if who == nil {
+		return s.vitals.SetKeptDeathSaves(ctx, c.tx, characterID, combat.DeathSaveGoal, 0)
+	}
+	p := playdb.SetCombatantDeathSavesParams{DeathSuccesses: combat.DeathSaveGoal, DeathSaveRolled: who.DeathSaveRolled, Defeated: who.Defeated}
+	if err := s.writeDeathSaves(ctx, c, *who, p); err != nil {
+		return err
+	}
+	enc, err := c.q.TouchEncounter(ctx, who.EncounterID)
+	c.hints.after(func(ctx context.Context, say sayFn) { s.tellEncounterChanged(ctx, say, c.session.CampaignID, enc) })
+	return err
 }
 
 // narratedTargets lists the targets of a cast the server applies nothing to: the log

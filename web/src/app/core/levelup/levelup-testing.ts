@@ -215,7 +215,9 @@ export function pensantus(
         score: after && ability === Ability.INTELLIGENCE ? 20 : score,
         modifier: after && ability === Ability.INTELLIGENCE ? 5 : modifier,
       }),
-    ),
+    )
+      // With no item, the own score is the one the sheet shows.
+      .map((ability) => Object.assign(ability, { ownScore: ability.score })),
     savingThrows: [
       create(SavingThrowSchema, {
         ability: Ability.INTELLIGENCE,

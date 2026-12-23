@@ -49,6 +49,7 @@ type trapTarget struct {
 	// The sources are the circumstances, kept for the master's and the creature's player's line.
 	attackMode, saveMode       combat.RollMode
 	attackSources, saveSources []combat.Source
+	hide                       func(combat.Source) bool // the sources whose origin is the master's
 	saveAuto                   bool
 	// saveDice are the dice the target's effects add to its saving throw (Bênção, Perdição).
 	saveDice []effectDie

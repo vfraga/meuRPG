@@ -12,7 +12,7 @@ import (
 // offeredChoices are the keys a level-up offers the player the character: the options of the features of the level (the
 // class's, the subclasses the player may pick, the choices an earlier level left open and the new level's), and the options a
 // swap may take: what GetLevelUpOptions lists after hideFromPlayer. It also holds, to place a pick of an option, the options the
-// sheet has and the invocations a warlock may take in the place of one, which that list leaves out.
+// sheet has and the invocations a warlock may take in the place of one, which the list has in invocation_swap.
 type offeredChoices struct {
 	options map[string]bool
 	swaps   map[string]bool
@@ -39,11 +39,7 @@ func offeredChoicesOf(t levelUpTarget, m authz.Membership) (offeredChoices, erro
 	for _, k := range t.build.FeatureChoices {
 		o.owned[k] = true
 	}
-	for _, n := range offer.InvocationSwaps {
-		if !hiddenOption(t, n.Key) {
-			o.invocations[n.Key] = true
-		}
-	}
+	o.addInvocations(t, offer.InvocationSwap)
 	o.addFeatureChoices(t, offer.FeatureChoices)
 	o.addSubclasses(t, offer.Subclasses)
 	o.addChoiceGroups(t, offer.LateChoices)
@@ -52,6 +48,23 @@ func offeredChoicesOf(t levelUpTarget, m authz.Membership) (offeredChoices, erro
 	o.addSwapPools(t, offer.PickSwaps)
 	o.addSwapPools(t, offer.FeatureSwaps)
 	return o, nil
+}
+
+// addInvocations adds what the warlock's swap may take. The blocked ones are offered too: taking one is refused as
+// an unmet prerequisite.
+func (o offeredChoices) addInvocations(t levelUpTarget, g rules.SwapGroup) {
+	keys := make([]string, 0, len(g.Pool)+len(g.Blocked))
+	for _, n := range g.Pool {
+		keys = append(keys, n.Key)
+	}
+	for _, b := range g.Blocked {
+		keys = append(keys, b.Key)
+	}
+	for _, k := range keys {
+		if !hiddenOption(t, k) {
+			o.invocations[k] = true
+		}
+	}
 }
 
 // addSubclasses adds the options of the subclasses the player may pick: not one the table retired or switched off, unless the

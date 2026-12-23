@@ -651,7 +651,8 @@ func concentrationEndOf(row playdb.ListRecentSessionEventsRow, group string) (ev
 // takeBackDrain takes back the heal a drain spell's damage gave its caster.
 // The heal is found by its link to the pending damage, whatever else the landing wrote.
 // A heal an earlier undo took back is skipped.
-// The caster's hit points are as they were, and the line goes.
+// The caster's hit points are as they were, and the line goes. A heal that gave the caster nothing
+// keeps no hit points to put back: its line goes with the damage all the same.
 func (s *Service) takeBackDrain(ctx context.Context, c *combatTx, run *undoRun, recent []playdb.ListRecentSessionEventsRow, last playdb.ListRecentSessionEventsRow, pending string) error {
 	at := slices.IndexFunc(recent, func(e playdb.ListRecentSessionEventsRow) bool { return e.ID == last.ID })
 	undone := map[string]bool{}
@@ -664,20 +665,31 @@ func (s *Service) takeBackDrain(ctx context.Context, c *combatTx, run *undoRun, 
 		if !ok || undone[older.ID] {
 			continue
 		}
-		cs, err := listCombatants(ctx, c)
-		if err != nil {
+		if err := s.putBackDrained(ctx, c, run, pe); err != nil {
 			return err
 		}
-		u := &undoer{s: s, c: c, cs: cs}
-		if who, ok := u.find(pe.Actor); ok {
-			if err := u.putCreatureOrVitals(ctx, who, *pe.Before, pe.DeathBefore); err != nil {
-				return err
-			}
-		}
-		run.vitals = append(run.vitals, u.vitals...)
 		run.alsoUndone = append(append(run.alsoUndone, older.ID), pe.linesBefore()...)
 		return nil // a landing wrote one heal: older ones were taken back already
 	}
+	return nil
+}
+
+// putBackDrained gives a drain spell's caster the hit points it had before the heal, if the heal kept them.
+func (s *Service) putBackDrained(ctx context.Context, c *combatTx, run *undoRun, heal actionEvent) error {
+	if heal.Before == nil {
+		return nil
+	}
+	cs, err := listCombatants(ctx, c)
+	if err != nil {
+		return err
+	}
+	u := &undoer{s: s, c: c, cs: cs}
+	if who, ok := u.find(heal.Actor); ok {
+		if err := u.putCreatureOrVitals(ctx, who, *heal.Before, heal.DeathBefore); err != nil {
+			return err
+		}
+	}
+	run.vitals = append(run.vitals, u.vitals...)
 	return nil
 }
 
@@ -687,7 +699,7 @@ func drainOf(row playdb.ListRecentSessionEventsRow, pending string) (ev actionEv
 	if err != nil {
 		return ev, false
 	}
-	return ev, pending != "" && ev.DrainOf == pending && ev.Before != nil
+	return ev, pending != "" && ev.DrainOf == pending
 }
 
 // takeBackFiring takes a firing written as several events back whole.

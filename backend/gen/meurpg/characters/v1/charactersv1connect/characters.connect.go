@@ -897,14 +897,14 @@ type CharacterServiceClient interface {
 	// for the master (ListLevelUps). The rest of the sheet stays locked.
 	//
 	// What it does not cover, the master does in the sheet editor
-	// (UpdateCharacter): the features listed in LevelUpOptions.master_adds
-	// (Mystic Arcanum, Spell Mastery, Signature Spells, Additional Magical
-	// Secrets, favored enemies and terrains); swapping a spell known for
-	// another, which the SRD lets Bards, Rangers, Sorcerers and Warlocks do when
-	// they level up (a level-up only adds spells, never removes one); and
-	// custom subclasses. A class the character does not have is multiclassing
-	// (SRD 5.1, "Multiclassing"): LevelUpChoices.class_key names it, and it joins the
-	// sheet at level 1 if the character meets the prerequisites.
+	// (UpdateCharacter): a custom subclass, a name typed by hand
+	// (ClassLevel.custom_subclass_name). The level-up itself asks for
+	// Mystic Arcanum, Spell Mastery, Signature Spells, favored enemies and
+	// terrains and the Additional Magical Secrets, so
+	// LevelUpOptions.master_adds is empty today. A class the character does not
+	// have is multiclassing (SRD 5.1, "Multiclassing"):
+	// LevelUpChoices.class_key names it, and it joins the sheet at level 1 if
+	// the character meets the prerequisites.
 	//
 	// Who may call it: only the owning player, and only while
 	// Character.can_level_up is true. The master keeps the sheet editor
@@ -2331,14 +2331,14 @@ type CharacterServiceHandler interface {
 	// for the master (ListLevelUps). The rest of the sheet stays locked.
 	//
 	// What it does not cover, the master does in the sheet editor
-	// (UpdateCharacter): the features listed in LevelUpOptions.master_adds
-	// (Mystic Arcanum, Spell Mastery, Signature Spells, Additional Magical
-	// Secrets, favored enemies and terrains); swapping a spell known for
-	// another, which the SRD lets Bards, Rangers, Sorcerers and Warlocks do when
-	// they level up (a level-up only adds spells, never removes one); and
-	// custom subclasses. A class the character does not have is multiclassing
-	// (SRD 5.1, "Multiclassing"): LevelUpChoices.class_key names it, and it joins the
-	// sheet at level 1 if the character meets the prerequisites.
+	// (UpdateCharacter): a custom subclass, a name typed by hand
+	// (ClassLevel.custom_subclass_name). The level-up itself asks for
+	// Mystic Arcanum, Spell Mastery, Signature Spells, favored enemies and
+	// terrains and the Additional Magical Secrets, so
+	// LevelUpOptions.master_adds is empty today. A class the character does not
+	// have is multiclassing (SRD 5.1, "Multiclassing"):
+	// LevelUpChoices.class_key names it, and it joins the sheet at level 1 if
+	// the character meets the prerequisites.
 	//
 	// Who may call it: only the owning player, and only while
 	// Character.can_level_up is true. The master keeps the sheet editor

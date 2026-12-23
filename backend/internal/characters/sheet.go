@@ -571,6 +571,7 @@ func buildOf(f *charactersv1.FullSheet) rules.Build {
 		ShortRested:         f.GetShortRested(),
 		Expertise:           f.GetExpertiseSkillKeys(),
 		ExtraAbilityBonuses: abilityMap(f.GetExtraAbilityBonuses()),
+		ItemAbilityScores:   abilityMap(f.GetItemAbilityScores()),
 		Armor:               f.GetArmorKey(),
 		Shield:              f.GetShield(),
 		Weapons:             f.GetWeaponKeys(),

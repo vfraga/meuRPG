@@ -1233,9 +1233,21 @@ type SceneActionView struct {
 	// Whether the master hid this action from the players ("Escondida"). Set
 	// only on the master's copy: a player never gets a hidden action, so a
 	// player's actions always carry false (RN-10).
-	Hidden        bool `protobuf:"varint,10,opt,name=hidden,proto3" json:"hidden,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Hidden bool `protobuf:"varint,10,opt,name=hidden,proto3" json:"hidden,omitempty"`
+	// The caller's own character would fail this action with no die (SRD 5.1: a creature that is Unconscious,
+	// Paralyzed, Petrified or Stunned fails Strength and Dexterity saving throws, and a character at 0 hit points is
+	// Unconscious). Said before the roll, to the player who reads it; false for the master and for a player with no
+	// living character. RollSceneCheck then takes either form of `roll`, whatever the table's dice rule, uses one
+	// attempt and spends no die, Help, maneuver or one-time effect; `spend_favor` is refused. False while a d20 of the
+	// character's save for this action waits for an answer: that d20 decides.
+	AutoFail bool `protobuf:"varint,11,opt,name=auto_fail,json=autoFail,proto3" json:"auto_fail,omitempty"`
+	// Why, when `auto_fail`: the first the character has of
+	// "Paralisado", "Atordoado", "Inconsciente", "Petrificado" and "A 0 pontos de vida" (no "Inconsciente" for 0 hit points alone).
+	// A player reads the first they may know, or "Outra fonte" when only an effect the master hides gives it (RN-10). Empty
+	// otherwise.
+	AutoFailReasonPt string `protobuf:"bytes,12,opt,name=auto_fail_reason_pt,json=autoFailReasonPt,proto3" json:"auto_fail_reason_pt,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *SceneActionView) Reset() {
@@ -1338,6 +1350,20 @@ func (x *SceneActionView) GetHidden() bool {
 	return false
 }
 
+func (x *SceneActionView) GetAutoFail() bool {
+	if x != nil {
+		return x.AutoFail
+	}
+	return false
+}
+
+func (x *SceneActionView) GetAutoFailReasonPt() string {
+	if x != nil {
+		return x.AutoFailReasonPt
+	}
+	return ""
+}
+
 // SceneRoll is one check rolled in the scene.
 type SceneRoll struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1375,9 +1401,14 @@ type SceneRoll struct {
 	Mode    RollMode           `protobuf:"varint,9,opt,name=mode,proto3,enum=meurpg.play.v1.RollMode" json:"mode,omitempty"`
 	Sources []*AdvantageSource `protobuf:"bytes,10,rep,name=sources,proto3" json:"sources,omitempty"`
 	// The Bardic Inspiration die the player added after the d20 (already in `roll`'s total).
-	BonusDice     []*BonusDie `protobuf:"bytes,11,rep,name=bonus_dice,json=bonusDice,proto3" json:"bonus_dice,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	BonusDice []*BonusDie `protobuf:"bytes,11,rep,name=bonus_dice,json=bonusDice,proto3" json:"bonus_dice,omitempty"`
+	// The character failed with no die (as SceneActionView.auto_fail): `roll` is unset and `passed`, when it is set, is
+	// false, even for a DC of 1. The same readers as the roll.
+	AutoFailed bool `protobuf:"varint,12,opt,name=auto_failed,json=autoFailed,proto3" json:"auto_failed,omitempty"`
+	// Why, when `auto_failed`, in the words of SceneActionView.auto_fail_reason_pt. Empty otherwise.
+	AutoFailReasonPt string `protobuf:"bytes,13,opt,name=auto_fail_reason_pt,json=autoFailReasonPt,proto3" json:"auto_fail_reason_pt,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *SceneRoll) Reset() {
@@ -1485,6 +1516,20 @@ func (x *SceneRoll) GetBonusDice() []*BonusDie {
 		return x.BonusDice
 	}
 	return nil
+}
+
+func (x *SceneRoll) GetAutoFailed() bool {
+	if x != nil {
+		return x.AutoFailed
+	}
+	return false
+}
+
+func (x *SceneRoll) GetAutoFailReasonPt() string {
+	if x != nil {
+		return x.AutoFailReasonPt
+	}
+	return ""
 }
 
 // OpenSceneRequest names the campaign and the point.
@@ -3365,7 +3410,7 @@ const file_meurpg_play_v1_scene_proto_rawDesc = "" +
 	"campaignId\x12!\n" +
 	"\fcharacter_id\x18\x02 \x01(\tR\vcharacterId\"D\n" +
 	"\x12SetSpeakerResponse\x12.\n" +
-	"\x05stage\x18\x01 \x03(\v2\x18.meurpg.play.v1.StageNpcR\x05stage\"\xbd\x02\n" +
+	"\x05stage\x18\x01 \x03(\v2\x18.meurpg.play.v1.StageNpcR\x05stage\"\x89\x03\n" +
 	"\x0fSceneActionView\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x10\n" +
 	"\x03key\x18\x02 \x01(\tR\x03key\x12\x12\n" +
@@ -3378,11 +3423,13 @@ const file_meurpg_play_v1_scene_proto_rawDesc = "" +
 	"\fmax_attempts\x18\b \x01(\x05R\vmaxAttempts\x12(\n" +
 	"\rattempts_left\x18\t \x01(\x05H\x02R\fattemptsLeft\x88\x01\x01\x12\x16\n" +
 	"\x06hidden\x18\n" +
-	" \x01(\bR\x06hiddenB\b\n" +
+	" \x01(\bR\x06hidden\x12\x1b\n" +
+	"\tauto_fail\x18\v \x01(\bR\bautoFail\x12-\n" +
+	"\x13auto_fail_reason_pt\x18\f \x01(\tR\x10autoFailReasonPtB\b\n" +
 	"\x06_bonusB\n" +
 	"\n" +
 	"\b_passiveB\x10\n" +
-	"\x0e_attempts_left\"\xef\x03\n" +
+	"\x0e_attempts_left\"\xbf\x04\n" +
 	"\tSceneRoll\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
 	"\taction_id\x18\x02 \x01(\tR\bactionId\x12!\n" +
@@ -3396,7 +3443,10 @@ const file_meurpg_play_v1_scene_proto_rawDesc = "" +
 	"\asources\x18\n" +
 	" \x03(\v2\x1f.meurpg.play.v1.AdvantageSourceR\asources\x127\n" +
 	"\n" +
-	"bonus_dice\x18\v \x03(\v2\x18.meurpg.play.v1.BonusDieR\tbonusDiceB\t\n" +
+	"bonus_dice\x18\v \x03(\v2\x18.meurpg.play.v1.BonusDieR\tbonusDice\x12\x1f\n" +
+	"\vauto_failed\x18\f \x01(\bR\n" +
+	"autoFailed\x12-\n" +
+	"\x13auto_fail_reason_pt\x18\r \x01(\tR\x10autoFailReasonPtB\t\n" +
 	"\a_passedB\x10\n" +
 	"\x0e_attempts_left\"\xb3\x01\n" +
 	"\x10OpenSceneRequest\x12\x1f\n" +

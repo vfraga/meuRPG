@@ -33,6 +33,8 @@ type castLens struct {
 	// hidden are the NPCs on the stage the master hid from the players: a player reads no cast of
 	// theirs, and no cast names them (RN-10).
 	hidden map[string]bool
+	// outside says the reader is out of a scene open to only some players: they read no cast by or on an NPC, but their own.
+	outside bool
 }
 
 // lensFor reads the characters and the spell names the rows name.
@@ -45,8 +47,7 @@ func (s *Service) lensFor(ctx context.Context, m authz.Membership, rows []playdb
 			ids = append(ids, t.ID)
 		}
 	}
-	slices.Sort(ids)
-	ids = slices.Compact(ids)
+	ids = slices.Compact(slices.Sorted(slices.Values(ids)))
 	if len(ids) > 0 {
 		chars, err := s.roster.SessionCharacters(ctx, nil, m.CampaignID, ids)
 		if err != nil {
@@ -58,12 +59,10 @@ func (s *Service) lensFor(ctx context.Context, m authz.Membership, rows []playdb
 	}
 	session, err := s.queries.GetOpenGameSession(ctx, m.CampaignID)
 	if err == nil {
-		if l.stage, err = stageMapOf(ctx, s.queries, session.ID, stageViewer(m)); err != nil {
-			return l, err
-		}
-		if l.hidden, err = hiddenNPCsOf(ctx, s.queries, session.ID); err != nil {
-			return l, err
-		}
+		err = l.readStage(ctx, s.queries, session, m)
+	}
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return l, err
 	}
 	names, err := s.roster.ContentNames(ctx, nil, m.CampaignID)
 	if err != nil {
@@ -71,6 +70,18 @@ func (s *Service) lensFor(ctx context.Context, m authz.Membership, rows []playdb
 	}
 	l.name = names
 	return l, nil
+}
+
+// readStage reads what the session's stage and scene keep from the reader.
+func (l *castLens) readStage(ctx context.Context, q *playdb.Queries, session playdb.GameSession, m authz.Membership) (err error) {
+	if l.stage, err = stageMapOf(ctx, q, session.ID, stageViewer(m)); err != nil {
+		return err
+	}
+	if l.hidden, err = hiddenNPCsOf(ctx, q, session.ID); err != nil {
+		return err
+	}
+	l.outside, err = outsideOpenScene(ctx, q, session, m.UserID)
+	return err
 }
 
 // idOf is the ID the viewer names a character by: its own for the master and for a player
@@ -85,9 +96,19 @@ func (l castLens) idOf(characterID string) string {
 }
 
 // sees says the viewer may read the cast at all: a player never reads a secret cast, nor one by an
-// NPC the master hid on the stage.
+// NPC the master hid on the stage, nor, out of the open scene, one with an NPC in it that is not their character's.
 func (l castLens) sees(r playdb.SpellCast) bool {
-	return l.master || (!r.Secret && !l.hidden[r.CasterID])
+	return l.master || (!r.Secret && !l.hidden[r.CasterID] && (!l.outside || l.mine(r.CasterID) || !l.hasNPC(r)))
+}
+
+// hasNPC says an NPC cast it or is a target of it.
+func (l castLens) hasNPC(r playdb.SpellCast) bool {
+	return !l.chars[r.CasterID].Player || slices.ContainsFunc(castTargetsOf(r), func(t castTarget) bool { return !l.chars[t.ID].Player })
+}
+
+// leftOut says a target is not named to a player: an NPC the master has hidden since, or any NPC to a reader out of the scene.
+func (l castLens) leftOut(characterID string) bool {
+	return l.hidden[characterID] || (l.outside && !l.chars[characterID].Player)
 }
 
 // mine says the viewer's player plays the character.
@@ -157,8 +178,8 @@ func (l castLens) view(r playdb.SpellCast) *playv1.OutsideCast {
 		out.CreatureIds = r.CreatureIds
 	}
 	for _, t := range castTargetsOf(r) {
-		if l.hidden[t.ID] && !l.master {
-			continue // the cast was aimed at an NPC the master has hidden since
+		if !l.master && l.leftOut(t.ID) {
+			continue
 		}
 		ch := l.chars[t.ID]
 		ot := &playv1.OutsideCastTarget{CharacterId: l.idOf(t.ID), Name: ch.Name, Npc: !ch.Player}
@@ -190,6 +211,23 @@ func filterVitals(m authz.Membership, vitals []*playv1.CharacterVitals) []*playv
 // unless the cast is one only the master reads.
 func (s *Service) publishCastsChanged(campaignID string, secret bool) {
 	s.send(campaignID, castsChangedEvent(secret))
+}
+
+// publishCastChange is the hint of one cast's change. A cast with an NPC in it is told to the master, to the players in the
+// open scene and to the caster's own player; one with none, to everyone; a secret one, to the master.
+func (s *Service) publishCastChange(ctx context.Context, campaignID string, l castLens, r playdb.SpellCast) {
+	if r.Secret || !l.hasNPC(r) {
+		s.publishCastsChanged(campaignID, r.Secret)
+		return
+	}
+	in, _, err := s.sceneViewersNow(ctx, campaignID)
+	if err != nil {
+		s.logger.ErrorContext(ctx, "play: cannot read who is in the scene", "error", err)
+	}
+	if user := l.chars[r.CasterID].PlayerUserID; user != "" {
+		in = in.union(usersViewers([]string{user}))
+	}
+	s.publishToViewers(campaignID, in, castsChangedEvent(false).Message)
 }
 
 // castsChangedEvent is the hint that the casts changed, for the master and, unless secret, the players.
@@ -235,12 +273,13 @@ func (s *Service) afterCastChange(ctx context.Context, m authz.Membership, res c
 	if err != nil {
 		return nil, s.dbError(ctx, "read the cast", err)
 	}
-	if res.kind != "" || res.repeated {
-		s.publishCastsChanged(m.CampaignID, row.Secret)
-	}
 	lens, err := s.lensFor(pctx, m, []playdb.SpellCast{row})
 	if err != nil {
+		s.publishCastsChanged(m.CampaignID, true) // who may hear of it is unknown: the master alone
 		return nil, s.dbError(ctx, "read the cast", err)
+	}
+	if res.kind != "" || res.repeated {
+		s.publishCastChange(pctx, m.CampaignID, lens, row)
 	}
 	return lens.view(row), nil
 }

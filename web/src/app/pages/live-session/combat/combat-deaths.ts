@@ -7,7 +7,7 @@ import {
 } from '../../../../gen/meurpg/play/v1/combat_pb';
 import type { AnswerHeldRollResponse } from '../../../../gen/meurpg/play/v1/resources_pb';
 import type { CombatClient } from '../../../core/combat/combat-client';
-import type { AttackDie } from '../../../core/combat/combat-client-types';
+import type { DeathSaveDie } from '../../../core/combat/combat-client-types';
 import type { CombatCalls } from '../../../core/combat/combat-calls';
 import { outcomeText, saveAnnouncement } from '../../../core/combat/death-saves';
 import { ActionKey } from '../../../core/connect/idempotency';
@@ -43,6 +43,8 @@ export interface CombatDeathsContext {
 export class CombatDeaths {
   /** The death save just rolled this turn. */
   readonly result = signal('');
+  /** The player's own save behind `result`, to draw its pair of d20. */
+  readonly save = signal<DeathSave | null>(null);
   /** The sentence of the death save the master rolled for an absent player, kept after the save is no longer due. */
   readonly masterResult = signal('');
   /** The characters at three failures the master put away with "Ainda não". */
@@ -60,6 +62,13 @@ export class CombatDeaths {
     });
   }
 
+  /** Drops the sentences of the turn that ended. */
+  clearTurn(): void {
+    this.result.set('');
+    this.save.set(null);
+    this.masterResult.set('');
+  }
+
   /** Shows the question the combat says waits for the player's own death save (a reload, or another screen asked it). */
   resume(offer: HeldRollOffer | undefined): void {
     if (offer?.holdId !== this.held.offer()?.holdId) {
@@ -68,7 +77,7 @@ export class CombatDeaths {
   }
 
   /** The death save of the player's own turn (RN-03, RN-18 per roll). */
-  async roll(die: AttackDie): Promise<void> {
+  async roll(die: DeathSaveDie): Promise<void> {
     const id = this.ctx.ownId();
     if (!id) {
       return;
@@ -92,7 +101,7 @@ export class CombatDeaths {
   }
 
   /** One death save call, with the dice animation; the sentence it announced, or '' when the call failed. */
-  async rollOf(id: string, label: string, die: AttackDie): Promise<string> {
+  async rollOf(id: string, label: string, die: DeathSaveDie): Promise<string> {
     let text = '';
     await this.ctx.calls.run(async (e) => {
       const key = this.saveKey.keyFor([e.id, id, die]);
@@ -123,6 +132,9 @@ export class CombatDeaths {
   /** The death save as the line under the sheet tells it: the sentence, the dice and, for a return, the note. */
   private announce(save: DeathSave, id: string, label: string): string {
     const text = saveAnnouncement(save, label);
+    if (id === this.ctx.ownId()) {
+      this.save.set(save);
+    }
     // Hidden saves arrive without a roll: nothing plays.
     const show = showOfDice('Teste contra a morte', save.roll, {
       withTotal: true,

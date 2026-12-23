@@ -71,7 +71,8 @@
         "Prepares": false,
         "PreparedMaxAfter": 0,
         "Archived": false,
-        "Off": false
+        "Off": false,
+        "ExpandedSpells": null
       }
     ],
     "Cantrips": 0,
@@ -98,6 +99,179 @@
     "LateChoices": null,
     "NewChoices": null,
     "CanSwapInvocation": false,
+    "InvocationSwap": {
+      "Group": "",
+      "NamePT": "",
+      "Picks": null,
+      "Pool": null,
+      "Blocked": null
+    },
+    "KnownSpellSwap": {
+      "Group": "known_spell",
+      "NamePT": "Magia conhecida",
+      "Picks": [
+        {
+          "Key": "spell:animal-friendship",
+          "NamePT": "Amizade Animal"
+        },
+        {
+          "Key": "spell:bane",
+          "NamePT": "Perdição"
+        },
+        {
+          "Key": "spell:charm-person",
+          "NamePT": "Enfeitiçar Pessoa"
+        },
+        {
+          "Key": "spell:comprehend-languages",
+          "NamePT": "Compreender Idiomas"
+        },
+        {
+          "Key": "spell:cure-wounds",
+          "NamePT": "Curar Ferimentos"
+        }
+      ],
+      "Pool": [
+        {
+          "Key": "spell:animal-messenger",
+          "NamePT": "Mensageiro Animal"
+        },
+        {
+          "Key": "spell:blindness-deafness",
+          "NamePT": "Cegueira/Surdez"
+        },
+        {
+          "Key": "spell:calm-emotions",
+          "NamePT": "Acalmar Emoções"
+        },
+        {
+          "Key": "spell:detect-magic",
+          "NamePT": "Detectar Magia"
+        },
+        {
+          "Key": "spell:detect-thoughts",
+          "NamePT": "Detectar Pensamentos"
+        },
+        {
+          "Key": "spell:disguise-self",
+          "NamePT": "Disfarçar-se"
+        },
+        {
+          "Key": "spell:enhance-ability",
+          "NamePT": "Aprimorar Habilidade"
+        },
+        {
+          "Key": "spell:enthrall",
+          "NamePT": "Cativar"
+        },
+        {
+          "Key": "spell:faerie-fire",
+          "NamePT": "Fogo das Fadas"
+        },
+        {
+          "Key": "spell:feather-fall",
+          "NamePT": "Queda Suave"
+        },
+        {
+          "Key": "spell:healing-word",
+          "NamePT": "Palavra Curativa"
+        },
+        {
+          "Key": "spell:heat-metal",
+          "NamePT": "Esquentar Metal"
+        },
+        {
+          "Key": "spell:heroism",
+          "NamePT": "Heroísmo"
+        },
+        {
+          "Key": "spell:hideous-laughter",
+          "NamePT": "Riso Histérico"
+        },
+        {
+          "Key": "spell:hold-person",
+          "NamePT": "Imobilizar Pessoa"
+        },
+        {
+          "Key": "spell:identify",
+          "NamePT": "Identificação"
+        },
+        {
+          "Key": "spell:illusory-script",
+          "NamePT": "Escrita Ilusória"
+        },
+        {
+          "Key": "spell:invisibility",
+          "NamePT": "Invisibilidade"
+        },
+        {
+          "Key": "spell:knock",
+          "NamePT": "Arrombar"
+        },
+        {
+          "Key": "spell:lesser-restoration",
+          "NamePT": "Restauração Menor"
+        },
+        {
+          "Key": "spell:locate-animals-or-plants",
+          "NamePT": "Localizar Animais ou Plantas"
+        },
+        {
+          "Key": "spell:locate-object",
+          "NamePT": "Localizar Objeto"
+        },
+        {
+          "Key": "spell:longstrider",
+          "NamePT": "Passos Longos"
+        },
+        {
+          "Key": "spell:magic-mouth",
+          "NamePT": "Boca Encantada"
+        },
+        {
+          "Key": "spell:see-invisibility",
+          "NamePT": "Ver o Invisível"
+        },
+        {
+          "Key": "spell:shatter",
+          "NamePT": "Despedaçar"
+        },
+        {
+          "Key": "spell:silence",
+          "NamePT": "Silêncio"
+        },
+        {
+          "Key": "spell:silent-image",
+          "NamePT": "Imagem Silenciosa"
+        },
+        {
+          "Key": "spell:sleep",
+          "NamePT": "Sono"
+        },
+        {
+          "Key": "spell:speak-with-animals",
+          "NamePT": "Falar com Animais"
+        },
+        {
+          "Key": "spell:suggestion",
+          "NamePT": "Sugestão"
+        },
+        {
+          "Key": "spell:thunderwave",
+          "NamePT": "Onda Trovejante"
+        },
+        {
+          "Key": "spell:unseen-servant",
+          "NamePT": "Servo Invisível"
+        },
+        {
+          "Key": "spell:zone-of-truth",
+          "NamePT": "Zona da Verdade"
+        }
+      ],
+      "Blocked": null
+    },
+    "ExpandedSpells": null,
     "PickSwaps": null,
     "FeatureSwaps": null,
     "ProficiencyBonusBefore": 2,
@@ -178,6 +352,343 @@
     "LateChoices": null,
     "NewChoices": null,
     "CanSwapInvocation": false,
+    "InvocationSwap": {
+      "Group": "",
+      "NamePT": "",
+      "Picks": null,
+      "Pool": null,
+      "Blocked": null
+    },
+    "KnownSpellSwap": {
+      "Group": "known_spell",
+      "NamePT": "Magia conhecida",
+      "Picks": [
+        {
+          "Key": "spell:animal-friendship",
+          "NamePT": "Amizade Animal"
+        },
+        {
+          "Key": "spell:bane",
+          "NamePT": "Perdição"
+        },
+        {
+          "Key": "spell:charm-person",
+          "NamePT": "Enfeitiçar Pessoa"
+        },
+        {
+          "Key": "spell:comprehend-languages",
+          "NamePT": "Compreender Idiomas"
+        },
+        {
+          "Key": "spell:cure-wounds",
+          "NamePT": "Curar Ferimentos"
+        },
+        {
+          "Key": "spell:animal-messenger",
+          "NamePT": "Mensageiro Animal"
+        },
+        {
+          "Key": "spell:blindness-deafness",
+          "NamePT": "Cegueira/Surdez"
+        },
+        {
+          "Key": "spell:bestow-curse",
+          "NamePT": "Rogar Maldição"
+        },
+        {
+          "Key": "spell:acid-arrow",
+          "NamePT": "Flecha Ácida"
+        },
+        {
+          "Key": "spell:aid",
+          "NamePT": "Ajuda"
+        },
+        {
+          "Key": "spell:calm-emotions",
+          "NamePT": "Acalmar Emoções"
+        },
+        {
+          "Key": "spell:clairvoyance",
+          "NamePT": "Clarividência"
+        },
+        {
+          "Key": "spell:compulsion",
+          "NamePT": "Compulsão"
+        },
+        {
+          "Key": "spell:animate-objects",
+          "NamePT": "Animar Objetos"
+        }
+      ],
+      "Pool": [
+        {
+          "Key": "spell:awaken",
+          "NamePT": "Despertar"
+        },
+        {
+          "Key": "spell:confusion",
+          "NamePT": "Confusão"
+        },
+        {
+          "Key": "spell:detect-magic",
+          "NamePT": "Detectar Magia"
+        },
+        {
+          "Key": "spell:detect-thoughts",
+          "NamePT": "Detectar Pensamentos"
+        },
+        {
+          "Key": "spell:dimension-door",
+          "NamePT": "Porta Dimensional"
+        },
+        {
+          "Key": "spell:disguise-self",
+          "NamePT": "Disfarçar-se"
+        },
+        {
+          "Key": "spell:dispel-magic",
+          "NamePT": "Dissipar Magia"
+        },
+        {
+          "Key": "spell:dominate-person",
+          "NamePT": "Dominar Pessoa"
+        },
+        {
+          "Key": "spell:dream",
+          "NamePT": "Sonho"
+        },
+        {
+          "Key": "spell:enhance-ability",
+          "NamePT": "Aprimorar Habilidade"
+        },
+        {
+          "Key": "spell:enthrall",
+          "NamePT": "Cativar"
+        },
+        {
+          "Key": "spell:faerie-fire",
+          "NamePT": "Fogo das Fadas"
+        },
+        {
+          "Key": "spell:fear",
+          "NamePT": "Medo"
+        },
+        {
+          "Key": "spell:feather-fall",
+          "NamePT": "Queda Suave"
+        },
+        {
+          "Key": "spell:freedom-of-movement",
+          "NamePT": "Movimentação Livre"
+        },
+        {
+          "Key": "spell:geas",
+          "NamePT": "Missão"
+        },
+        {
+          "Key": "spell:glyph-of-warding",
+          "NamePT": "Glifo de Vigilância"
+        },
+        {
+          "Key": "spell:greater-invisibility",
+          "NamePT": "Invisibilidade Maior"
+        },
+        {
+          "Key": "spell:greater-restoration",
+          "NamePT": "Restauração Maior"
+        },
+        {
+          "Key": "spell:hallucinatory-terrain",
+          "NamePT": "Terreno Alucinógeno"
+        },
+        {
+          "Key": "spell:healing-word",
+          "NamePT": "Palavra Curativa"
+        },
+        {
+          "Key": "spell:heat-metal",
+          "NamePT": "Esquentar Metal"
+        },
+        {
+          "Key": "spell:heroism",
+          "NamePT": "Heroísmo"
+        },
+        {
+          "Key": "spell:hideous-laughter",
+          "NamePT": "Riso Histérico"
+        },
+        {
+          "Key": "spell:hold-monster",
+          "NamePT": "Imobilizar Monstro"
+        },
+        {
+          "Key": "spell:hold-person",
+          "NamePT": "Imobilizar Pessoa"
+        },
+        {
+          "Key": "spell:hypnotic-pattern",
+          "NamePT": "Padrão Hipnótico"
+        },
+        {
+          "Key": "spell:identify",
+          "NamePT": "Identificação"
+        },
+        {
+          "Key": "spell:illusory-script",
+          "NamePT": "Escrita Ilusória"
+        },
+        {
+          "Key": "spell:invisibility",
+          "NamePT": "Invisibilidade"
+        },
+        {
+          "Key": "spell:knock",
+          "NamePT": "Arrombar"
+        },
+        {
+          "Key": "spell:legend-lore",
+          "NamePT": "Conhecimento Lendário"
+        },
+        {
+          "Key": "spell:lesser-restoration",
+          "NamePT": "Restauração Menor"
+        },
+        {
+          "Key": "spell:locate-animals-or-plants",
+          "NamePT": "Localizar Animais ou Plantas"
+        },
+        {
+          "Key": "spell:locate-creature",
+          "NamePT": "Localizar Criatura"
+        },
+        {
+          "Key": "spell:locate-object",
+          "NamePT": "Localizar Objeto"
+        },
+        {
+          "Key": "spell:longstrider",
+          "NamePT": "Passos Longos"
+        },
+        {
+          "Key": "spell:magic-mouth",
+          "NamePT": "Boca Encantada"
+        },
+        {
+          "Key": "spell:major-image",
+          "NamePT": "Imagem Maior"
+        },
+        {
+          "Key": "spell:mass-cure-wounds",
+          "NamePT": "Curar Ferimentos em Massa"
+        },
+        {
+          "Key": "spell:mislead",
+          "NamePT": "Despistar"
+        },
+        {
+          "Key": "spell:modify-memory",
+          "NamePT": "Modificar Memória"
+        },
+        {
+          "Key": "spell:nondetection",
+          "NamePT": "Dificultar Detecção"
+        },
+        {
+          "Key": "spell:planar-binding",
+          "NamePT": "Âncora Planar"
+        },
+        {
+          "Key": "spell:plant-growth",
+          "NamePT": "Ampliar Plantas"
+        },
+        {
+          "Key": "spell:polymorph",
+          "NamePT": "Metamorfose"
+        },
+        {
+          "Key": "spell:raise-dead",
+          "NamePT": "Reviver os Mortos"
+        },
+        {
+          "Key": "spell:scrying",
+          "NamePT": "Vidência"
+        },
+        {
+          "Key": "spell:see-invisibility",
+          "NamePT": "Ver o Invisível"
+        },
+        {
+          "Key": "spell:seeming",
+          "NamePT": "Similaridade"
+        },
+        {
+          "Key": "spell:sending",
+          "NamePT": "Enviar Mensagem"
+        },
+        {
+          "Key": "spell:shatter",
+          "NamePT": "Despedaçar"
+        },
+        {
+          "Key": "spell:silence",
+          "NamePT": "Silêncio"
+        },
+        {
+          "Key": "spell:silent-image",
+          "NamePT": "Imagem Silenciosa"
+        },
+        {
+          "Key": "spell:sleep",
+          "NamePT": "Sono"
+        },
+        {
+          "Key": "spell:speak-with-animals",
+          "NamePT": "Falar com Animais"
+        },
+        {
+          "Key": "spell:speak-with-dead",
+          "NamePT": "Falar com os Mortos"
+        },
+        {
+          "Key": "spell:speak-with-plants",
+          "NamePT": "Falar com Plantas"
+        },
+        {
+          "Key": "spell:stinking-cloud",
+          "NamePT": "Névoa Fétida"
+        },
+        {
+          "Key": "spell:suggestion",
+          "NamePT": "Sugestão"
+        },
+        {
+          "Key": "spell:teleportation-circle",
+          "NamePT": "Círculo de Teletransporte"
+        },
+        {
+          "Key": "spell:thunderwave",
+          "NamePT": "Onda Trovejante"
+        },
+        {
+          "Key": "spell:tiny-hut",
+          "NamePT": "Pequena Cabana"
+        },
+        {
+          "Key": "spell:tongues",
+          "NamePT": "Idiomas"
+        },
+        {
+          "Key": "spell:unseen-servant",
+          "NamePT": "Servo Invisível"
+        },
+        {
+          "Key": "spell:zone-of-truth",
+          "NamePT": "Zona da Verdade"
+        }
+      ],
+      "Blocked": null
+    },
+    "ExpandedSpells": null,
     "PickSwaps": null,
     "FeatureSwaps": null,
     "ProficiencyBonusBefore": 4,
@@ -254,7 +765,8 @@
         "Prepares": false,
         "PreparedMaxAfter": 0,
         "Archived": false,
-        "Off": false
+        "Off": false,
+        "ExpandedSpells": null
       },
       {
         "Key": "subclass:cavaleiro-runico@mesa",
@@ -273,7 +785,8 @@
         "Prepares": false,
         "PreparedMaxAfter": 0,
         "Archived": false,
-        "Off": false
+        "Off": false,
+        "ExpandedSpells": null
       }
     ],
     "Cantrips": 0,
@@ -294,6 +807,21 @@
     "LateChoices": null,
     "NewChoices": null,
     "CanSwapInvocation": false,
+    "InvocationSwap": {
+      "Group": "",
+      "NamePT": "",
+      "Picks": null,
+      "Pool": null,
+      "Blocked": null
+    },
+    "KnownSpellSwap": {
+      "Group": "",
+      "NamePT": "",
+      "Picks": null,
+      "Pool": null,
+      "Blocked": null
+    },
+    "ExpandedSpells": null,
     "PickSwaps": null,
     "FeatureSwaps": null,
     "ProficiencyBonusBefore": 2,
@@ -665,6 +1193,21 @@
     "LateChoices": null,
     "NewChoices": null,
     "CanSwapInvocation": false,
+    "InvocationSwap": {
+      "Group": "",
+      "NamePT": "",
+      "Picks": null,
+      "Pool": null,
+      "Blocked": null
+    },
+    "KnownSpellSwap": {
+      "Group": "",
+      "NamePT": "",
+      "Picks": null,
+      "Pool": null,
+      "Blocked": null
+    },
+    "ExpandedSpells": null,
     "PickSwaps": [
       {
         "Group": "fighting_style",
@@ -696,7 +1239,8 @@
             "Key": "feature:fighter-fighting-style-two-weapon-fighting",
             "NamePT": "Estilo de Luta: Combate com Duas Armas"
           }
-        ]
+        ],
+        "Blocked": null
       }
     ],
     "FeatureSwaps": null,
@@ -970,6 +1514,21 @@
     "LateChoices": null,
     "NewChoices": null,
     "CanSwapInvocation": false,
+    "InvocationSwap": {
+      "Group": "",
+      "NamePT": "",
+      "Picks": null,
+      "Pool": null,
+      "Blocked": null
+    },
+    "KnownSpellSwap": {
+      "Group": "",
+      "NamePT": "",
+      "Picks": null,
+      "Pool": null,
+      "Blocked": null
+    },
+    "ExpandedSpells": null,
     "PickSwaps": null,
     "FeatureSwaps": null,
     "ProficiencyBonusBefore": 3,
@@ -1050,6 +1609,21 @@
     "LateChoices": null,
     "NewChoices": null,
     "CanSwapInvocation": false,
+    "InvocationSwap": {
+      "Group": "",
+      "NamePT": "",
+      "Picks": null,
+      "Pool": null,
+      "Blocked": null
+    },
+    "KnownSpellSwap": {
+      "Group": "",
+      "NamePT": "",
+      "Picks": null,
+      "Pool": null,
+      "Blocked": null
+    },
+    "ExpandedSpells": null,
     "PickSwaps": null,
     "FeatureSwaps": null,
     "ProficiencyBonusBefore": 3,
@@ -1122,7 +1696,8 @@
         "Prepares": false,
         "PreparedMaxAfter": 0,
         "Archived": false,
-        "Off": false
+        "Off": false,
+        "ExpandedSpells": null
       },
       {
         "Key": "subclass:trapaceiro-mistico@mesa",
@@ -1141,7 +1716,8 @@
         "Prepares": true,
         "PreparedMaxAfter": 2,
         "Archived": false,
-        "Off": false
+        "Off": false,
+        "ExpandedSpells": null
       }
     ],
     "Cantrips": 0,
@@ -1162,6 +1738,21 @@
     "LateChoices": null,
     "NewChoices": null,
     "CanSwapInvocation": false,
+    "InvocationSwap": {
+      "Group": "",
+      "NamePT": "",
+      "Picks": null,
+      "Pool": null,
+      "Blocked": null
+    },
+    "KnownSpellSwap": {
+      "Group": "",
+      "NamePT": "",
+      "Picks": null,
+      "Pool": null,
+      "Blocked": null
+    },
+    "ExpandedSpells": null,
     "PickSwaps": null,
     "FeatureSwaps": null,
     "ProficiencyBonusBefore": 2,
@@ -1378,6 +1969,311 @@
     "LateChoices": null,
     "NewChoices": null,
     "CanSwapInvocation": true,
+    "InvocationSwap": {
+      "Group": "invocation",
+      "NamePT": "Invocação mística",
+      "Picks": [
+        {
+          "Key": "feature:eldritch-invocation-agonizing-blast",
+          "NamePT": "Invocação Mística: Explosão Agonizante"
+        },
+        {
+          "Key": "feature:eldritch-invocation-armor-of-shadows",
+          "NamePT": "Invocação Mística: Armadura de Sombras"
+        }
+      ],
+      "Pool": [
+        {
+          "Key": "feature:eldritch-invocation-beast-speech",
+          "NamePT": "Invocação Mística: Idioma Bestial"
+        },
+        {
+          "Key": "feature:eldritch-invocation-beguiling-influence",
+          "NamePT": "Invocação Mística: Influência Enganadora"
+        },
+        {
+          "Key": "feature:eldritch-invocation-devils-sight",
+          "NamePT": "Invocação Mística: Visão Diabólica"
+        },
+        {
+          "Key": "feature:eldritch-invocation-eldritch-sight",
+          "NamePT": "Invocação Mística: Visão Mística"
+        },
+        {
+          "Key": "feature:eldritch-invocation-eldritch-spear",
+          "NamePT": "Invocação Mística: Lança Mística"
+        },
+        {
+          "Key": "feature:eldritch-invocation-eyes-of-the-rune-keeper",
+          "NamePT": "Invocação Mística: Olhos do Guardião das Runas"
+        },
+        {
+          "Key": "feature:eldritch-invocation-fiendish-vigor",
+          "NamePT": "Invocação Mística: Vigor Abissal"
+        },
+        {
+          "Key": "feature:eldritch-invocation-gaze-of-two-minds",
+          "NamePT": "Invocação Mística: Olhar de Duas Mentes"
+        },
+        {
+          "Key": "feature:eldritch-invocation-mask-of-many-faces",
+          "NamePT": "Invocação Mística: Máscara das Muitas Faces"
+        },
+        {
+          "Key": "feature:eldritch-invocation-misty-visions",
+          "NamePT": "Invocação Mística: Visões nas Brumas"
+        },
+        {
+          "Key": "feature:eldritch-invocation-repelling-blast",
+          "NamePT": "Invocação Mística: Explosão Repulsiva"
+        },
+        {
+          "Key": "feature:eldritch-invocation-thief-of-five-fates",
+          "NamePT": "Invocação Mística: Larápio dos Cinco Destinos"
+        },
+        {
+          "Key": "feature:eldritch-invocation-voice-of-the-chain-master",
+          "NamePT": "Invocação Mística: Voz do Mestre das Correntes"
+        },
+        {
+          "Key": "feature:eldritch-invocation-mire-the-mind",
+          "NamePT": "Invocação Mística: Encharcar a Mente"
+        },
+        {
+          "Key": "feature:eldritch-invocation-one-with-shadows",
+          "NamePT": "Invocação Mística: Uno com as Sombras"
+        },
+        {
+          "Key": "feature:eldritch-invocation-sign-of-ill-omen",
+          "NamePT": "Invocação Mística: Sinal de Mau Agouro"
+        }
+      ],
+      "Blocked": [
+        {
+          "Key": "feature:eldritch-invocation-book-of-ancient-secrets",
+          "NamePT": "Invocação Mística: Livro de Segredos Antigos",
+          "ReasonPT": "Exige o Pacto do Tomo. Você tem o Pacto da Corrente."
+        },
+        {
+          "Key": "feature:eldritch-invocation-thirsting-blade",
+          "NamePT": "Invocação Mística: Lâmina Sedenta",
+          "ReasonPT": "Exige o Pacto da Lâmina. Você tem o Pacto da Corrente."
+        },
+        {
+          "Key": "feature:eldritch-invocation-bewitching-whispers",
+          "NamePT": "Invocação Mística: Sussurros Sedutores",
+          "ReasonPT": "Exige o nível 7 de Bruxo. Você está no 5."
+        },
+        {
+          "Key": "feature:eldritch-invocation-dreadful-word",
+          "NamePT": "Invocação Mística: Palavra Terrível",
+          "ReasonPT": "Exige o nível 7 de Bruxo. Você está no 5."
+        },
+        {
+          "Key": "feature:eldritch-invocation-sculptor-of-flesh",
+          "NamePT": "Invocação Mística: Escultor de Carne",
+          "ReasonPT": "Exige o nível 7 de Bruxo. Você está no 5."
+        },
+        {
+          "Key": "feature:eldritch-invocation-ascendant-step",
+          "NamePT": "Invocação Mística: Passo Ascendente",
+          "ReasonPT": "Exige o nível 9 de Bruxo. Você está no 5."
+        },
+        {
+          "Key": "feature:eldritch-invocation-minions-of-chaos",
+          "NamePT": "Invocação Mística: Lacaios do Caos",
+          "ReasonPT": "Exige o nível 9 de Bruxo. Você está no 5."
+        },
+        {
+          "Key": "feature:eldritch-invocation-otherworldly-leap",
+          "NamePT": "Invocação Mística: Salto Transcendental",
+          "ReasonPT": "Exige o nível 9 de Bruxo. Você está no 5."
+        },
+        {
+          "Key": "feature:eldritch-invocation-whispers-of-the-grave",
+          "NamePT": "Invocação Mística: Sussurros da Sepultura",
+          "ReasonPT": "Exige o nível 9 de Bruxo. Você está no 5."
+        },
+        {
+          "Key": "feature:eldritch-invocation-lifedrinker",
+          "NamePT": "Invocação Mística: Sorvedor de Vida",
+          "ReasonPT": "Exige o nível 12 de Bruxo e o Pacto da Lâmina. Você está no 5. Você tem o Pacto da Corrente."
+        },
+        {
+          "Key": "feature:eldritch-invocation-chains-of-carceri",
+          "NamePT": "Invocação Mística: Correntes de Cárceri",
+          "ReasonPT": "Exige o nível 15 de Bruxo. Você está no 5."
+        },
+        {
+          "Key": "feature:eldritch-invocation-master-of-myriad-forms",
+          "NamePT": "Invocação Mística: Mestre das Infindáveis Formas",
+          "ReasonPT": "Exige o nível 15 de Bruxo. Você está no 5."
+        },
+        {
+          "Key": "feature:eldritch-invocation-visions-of-distant-realms",
+          "NamePT": "Invocação Mística: Visões de Reinos Distantes",
+          "ReasonPT": "Exige o nível 15 de Bruxo. Você está no 5."
+        },
+        {
+          "Key": "feature:eldritch-invocation-witch-sight",
+          "NamePT": "Invocação Mística: Visão da Bruxa",
+          "ReasonPT": "Exige o nível 15 de Bruxo. Você está no 5."
+        }
+      ]
+    },
+    "KnownSpellSwap": {
+      "Group": "known_spell",
+      "NamePT": "Magia conhecida",
+      "Picks": [
+        {
+          "Key": "spell:charm-person",
+          "NamePT": "Enfeitiçar Pessoa"
+        },
+        {
+          "Key": "spell:comprehend-languages",
+          "NamePT": "Compreender Idiomas"
+        },
+        {
+          "Key": "spell:expeditious-retreat",
+          "NamePT": "Recuo Acelerado"
+        },
+        {
+          "Key": "spell:darkness",
+          "NamePT": "Escuridão"
+        },
+        {
+          "Key": "spell:enthrall",
+          "NamePT": "Cativar"
+        }
+      ],
+      "Pool": [
+        {
+          "Key": "spell:blindness-deafness",
+          "NamePT": "Cegueira/Surdez"
+        },
+        {
+          "Key": "spell:burning-hands",
+          "NamePT": "Mãos Flamejantes"
+        },
+        {
+          "Key": "spell:command",
+          "NamePT": "Comando"
+        },
+        {
+          "Key": "spell:counterspell",
+          "NamePT": "Contramágica"
+        },
+        {
+          "Key": "spell:dispel-magic",
+          "NamePT": "Dissipar Magia"
+        },
+        {
+          "Key": "spell:fear",
+          "NamePT": "Medo"
+        },
+        {
+          "Key": "spell:fireball",
+          "NamePT": "Bola de Fogo"
+        },
+        {
+          "Key": "spell:fly",
+          "NamePT": "Voo"
+        },
+        {
+          "Key": "spell:gaseous-form",
+          "NamePT": "Forma Gasosa"
+        },
+        {
+          "Key": "spell:hellish-rebuke",
+          "NamePT": "Repreensão Infernal"
+        },
+        {
+          "Key": "spell:hold-person",
+          "NamePT": "Imobilizar Pessoa"
+        },
+        {
+          "Key": "spell:hypnotic-pattern",
+          "NamePT": "Padrão Hipnótico"
+        },
+        {
+          "Key": "spell:illusory-script",
+          "NamePT": "Escrita Ilusória"
+        },
+        {
+          "Key": "spell:invisibility",
+          "NamePT": "Invisibilidade"
+        },
+        {
+          "Key": "spell:magic-circle",
+          "NamePT": "Círculo Mágico"
+        },
+        {
+          "Key": "spell:major-image",
+          "NamePT": "Imagem Maior"
+        },
+        {
+          "Key": "spell:mirror-image",
+          "NamePT": "Reflexos"
+        },
+        {
+          "Key": "spell:misty-step",
+          "NamePT": "Passo Nebuloso"
+        },
+        {
+          "Key": "spell:protection-from-evil-and-good",
+          "NamePT": "Proteção contra o Bem e Mal"
+        },
+        {
+          "Key": "spell:ray-of-enfeeblement",
+          "NamePT": "Raio do Enfraquecimento"
+        },
+        {
+          "Key": "spell:remove-curse",
+          "NamePT": "Remover Maldição"
+        },
+        {
+          "Key": "spell:scorching-ray",
+          "NamePT": "Raio Ardente"
+        },
+        {
+          "Key": "spell:shatter",
+          "NamePT": "Despedaçar"
+        },
+        {
+          "Key": "spell:spider-climb",
+          "NamePT": "Patas de Aranha"
+        },
+        {
+          "Key": "spell:stinking-cloud",
+          "NamePT": "Névoa Fétida"
+        },
+        {
+          "Key": "spell:suggestion",
+          "NamePT": "Sugestão"
+        },
+        {
+          "Key": "spell:tongues",
+          "NamePT": "Idiomas"
+        },
+        {
+          "Key": "spell:unseen-servant",
+          "NamePT": "Servo Invisível"
+        },
+        {
+          "Key": "spell:vampiric-touch",
+          "NamePT": "Toque Vampírico"
+        }
+      ],
+      "Blocked": null
+    },
+    "ExpandedSpells": [
+      "spell:blindness-deafness",
+      "spell:burning-hands",
+      "spell:command",
+      "spell:fireball",
+      "spell:scorching-ray",
+      "spell:stinking-cloud"
+    ],
     "PickSwaps": null,
     "FeatureSwaps": null,
     "ProficiencyBonusBefore": 2,
@@ -1495,6 +2391,21 @@
     "LateChoices": null,
     "NewChoices": null,
     "CanSwapInvocation": false,
+    "InvocationSwap": {
+      "Group": "",
+      "NamePT": "",
+      "Picks": null,
+      "Pool": null,
+      "Blocked": null
+    },
+    "KnownSpellSwap": {
+      "Group": "",
+      "NamePT": "",
+      "Picks": null,
+      "Pool": null,
+      "Blocked": null
+    },
+    "ExpandedSpells": null,
     "PickSwaps": [
       {
         "Group": "cantrip",
@@ -1558,7 +2469,8 @@
             "Key": "spell:true-strike",
             "NamePT": "Ataque Certeiro"
           }
-        ]
+        ],
+        "Blocked": null
       }
     ],
     "FeatureSwaps": null,

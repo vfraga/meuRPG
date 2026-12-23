@@ -15,7 +15,7 @@ import (
 )
 
 // The free dice roller (MR-052, RN-10, RN-18). These tests need the database (MEURPG_TEST_DATABASE_URL);
-// the rules of a roll that need none are in free_roll_test.go.
+// the rules of a roll that need none are in play/freeroll.
 
 // rollFreeAs asks u for a roll of 2d6+3 and lets edit shape the request.
 func (a *armed) rollFreeAs(u *user, edit ...func(*playv1.RollFreeDiceRequest)) (*playv1.FreeRoll, error) {

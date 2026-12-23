@@ -51,7 +51,7 @@ Whichever path rolls the d20 asks the same gate.
 - the master's rolls (the master never waits here);
 - the saving throws the app rolls for a target inside someone else's call (a spell's save, a hit rider's, a trap's, a Hellish Rebuke's), because the target's player is not rolling, so they are never offered Indomitable (see Indomitable below).
 
-One exception: a spell's save against a creature with Legendary Resistance and a use left is held for the master, whether it passed or failed, d20s kept ([Creatures](creatures.md#legendary-resistance)).
+One exception: a spell's save against a creature with Legendary Resistance and a use left is held for the master, whether it passed or failed, d20s kept ([Creatures](creatures.md#legendary-resistance)). A kept d20 stands: its target does not fail with no die for what changed while the cast or the hit rider waited, and a target that would now fail by itself is counted with the dice as they were drawn (`replayState.asDrawn`): a single d20 as a normal roll, a pair with the die that counted.
 
 For the saves rolled inside someone else's call, a halfling's Lucky is applied automatically: `autoLucky` (`combat_lucky.go`) rolls the first die showing a 1 again in the app, and the reroll is kept in `saveRoll.Lucky` or `actionEvent.Lucky`, shown as `DiceRoll.rerolled`.
 `luckySaver` gives it to a player's character only, never to an NPC.
@@ -104,6 +104,9 @@ The row is the character's too (`character_id`, the combatant's own for a creatu
 **Who owns a hold in `inspiration_holds`.** A combatant owns the holds that name it (`combatant_id` and `encounter_id`) and, when a character backs it, those made before the columns were written (`combatant_id` is `NULL`, found by the character). The creatures and the copies of an NPC share a `character_id` with the one they came from and never own through it. A roller out of a combat owns the holds that name no combatant. One question at a time, the character's list of offers and the deletes when a combat starts or ends all use this rule (`holdOwnerOf`, `ListOpenInspirationHolds`, `DeleteInspirationHoldsOf`). A roll held in a combat now names its combatant and combat, and a hold left by a finished combat is no longer found through its character: it never blocks, and goes with its combat.
 
 One question at a time: an open hold of the roller refuses a new roll (`INSPIRATION_PENDING`).
+A saving throw that fails with no die (a scene's, a group check's, an effect's, a mount's) passes the same gate (`rollSpec.NoDie`, `gateStanding`): a retry of the key that made a question reads it again, any other roll gets the refusal, with nothing written or spent, and the answer settles the drawn d20 as a die roll.
+While it waits, nothing says the save fails by itself: not the scene's action, the group check's option and row, or the effect's and the mount's save prompts (`auto_fail`, `stillFails`).
+A save rolled before the fall keeps all of its answers, "roll again" included: the roll was made.
 A weapon attack's Lucky answer keeps the new d20 on the row only when the die's question follows.
 A hold made in a combat records its `round`; one of an earlier round, or whose combatant no longer holds the die, is stale and forgotten by the next roll (`heldRoll.stale`).
 

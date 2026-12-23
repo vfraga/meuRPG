@@ -2,7 +2,7 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { test } from './diagnostics';
-import { openSheetTab, endOpenSessionRPC, openSessionPage } from './live-session-support';
+import { openSheetTab, endOpenSessionRPC, openSessionPage, startSessionRPC } from './live-session-support';
 import {
   adjustVitalsRPC,
   attackCombatSquares,
@@ -20,7 +20,7 @@ import { aurora, auroraSheet, beginPlacedCombatRPC, nael, naelSheet, orla, orlaS
 import { castSheet, choiceCard, openCastOf, pickChoice, pickSlotRadio, pickTargetOf, tableForCasting } from './casting-support';
 import { pickRadio } from './move-support';
 import { salvia } from './creatures-combat-support';
-import { authStatePath, callRPC, layoutSize, newSignedInContext, pensantus, openActionTab, openCombatLog, viaTargetList } from './support';
+import { authStatePath, callRPC, characterRpcBody, layoutSize, newSignedInContext, pensantus, openActionTab, openCombatLog, viaTargetList } from './support';
 import { FAVOR_WIDTHS, favorShotScale, favorViewport, shootFavor } from './favor-support';
 import { setTableRulesRPC } from './table-rules-support';
 import { secondPlayer } from './theatre-support';
@@ -30,7 +30,8 @@ import { castZoneRPC, enterZoneRPC, expectOnMap, expectWallCalculated, moreZones
 import { bardTable, cuttingBardDies, passWindow, setCuttingWords, type BardTable } from './cutting-words-support';
 import { openCombatPanel, openOrderRow, openTurn } from './combat-layout';
 import { waitForEncounterRevision } from './revision-support';
-import { expectScreenPasses, open } from './a11y-support';
+import { expectScreenPasses, open, sizeOf } from './a11y-support';
+import { createSheetRPC, emptyTable } from './table-sheet-support';
 
 /** Casting, the fallen, Escudo, conditions and the master's other amount (Etapa 6,
  * slice 6.5c; E6-09, E6-13, E6-28 to E6-31): every step of the cast sheet, the
@@ -1387,4 +1388,72 @@ for (const [colorScheme, theme] of [
       await scanCuttingWordsMaster(browser, colorScheme, width);
     });
   }
+}
+
+// ---- the high elf's cantrip of a character with no spellcasting of its own (RN-33) ----
+
+async function scanHighElfCantrip(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  const master = await browser.newContext({ storageState: authStatePath('Mestre Teste'), colorScheme, viewport: sizeOf(width) });
+  const player = await browser.newContext({ storageState: authStatePath('Jogador Teste'), colorScheme, viewport: sizeOf(width) });
+  const m = await master.newPage();
+  const p = await player.newPage();
+  const where = `(${colorScheme}, ${width}px)`;
+  let campaignId = '';
+  try {
+    await Promise.all([m.goto('/'), p.goto('/')]);
+    campaignId = (await emptyTable(m, p, `Acessibilidade truque do alto elfo ${Date.now()}`)).campaignId;
+    // Intelligence 15 + 1 of the high elf = 16 (+3), Wisdom 10 (+0) and Charisma 8 (-1): only Intelligence gives +5 to attack.
+    const body = characterRpcBody('PLAYER', {
+      name: 'Ilvara',
+      raceKey: 'race:elf',
+      race: 'Elfo',
+      subraceKey: 'subrace:high-elf',
+      subrace: 'Alto Elfo',
+      classKey: 'class:fighter',
+      class: 'Guerreiro',
+      level: 1,
+      background: 'Sentinela',
+      backgroundSkillKeys: ['skill:history', 'skill:insight'],
+      backgroundSkills: ['História', 'Intuição'],
+      extraSkillKeys: ['skill:athletics', 'skill:survival'],
+      extraSkills: ['Atletismo', 'Sobrevivência'],
+      scores: { for: 16, des: 14, con: 14, int: 15, sab: 10, car: 8 },
+    }) as { sheet: { full: object } };
+    body.sheet.full = {
+      ...body.sheet.full,
+      featureChoiceKeys: ['feature:fighter-fighting-style-defense', 'trait:high-elf-cantrip=spell:fire-bolt'],
+    };
+    const characterId = await createSheetRPC(p, campaignId, body);
+
+    // Before the session: with one open the sheet keeps its stream, and `open` waits for an idle network.
+    await open(p, `/campaigns/${campaignId}/characters/${characterId}`);
+    const granted = p.getByRole('region', { name: 'Magias concedidas' });
+    await expect(granted.getByRole('listitem')).toHaveCount(1);
+    await expect(granted.getByRole('listitem')).toContainText('Raio de Fogo');
+    await expect(granted.getByRole('listitem')).toContainText('Truque de Alto Elfo · Inteligência · CD 13 · ataque +5');
+    await expectScreenPasses(p, `A ficha, o truque do alto elfo em "Magias concedidas" ${where}`);
+
+    await startSessionRPC(m, campaignId);
+    await openSessionPage(p, campaignId);
+    await openSheetTab(p);
+    await p.getByRole('button', { name: 'Conjurar fora do combate', exact: true }).click();
+    await expect(choiceCard(castSheet(p), 'Raio de Fogo')).toBeVisible();
+    await expectScreenPasses(p, `Conjurar, a lista com o truque do alto elfo ${where}`);
+    await choiceCard(castSheet(p), 'Raio de Fogo').click();
+    await expect(castSheet(p).locator('.frame__title')).toHaveText('Raio de Fogo');
+    await expect(choiceCard(castSheet(p), 'Truque de Alto Elfo')).toContainText('À vontade · Inteligência · CD 13 · ataque +5');
+    await expectScreenPasses(p, `Conjurar o truque do alto elfo, com o ataque de Inteligência ${where}`);
+  } finally {
+    if (campaignId) {
+      await endOpenSessionRPC(m, campaignId);
+    }
+    await Promise.all([master.close(), player.close()]);
+  }
+}
+
+for (const [scheme, width] of [['light', 1280], ['dark', 390]] as const) {
+  test(`o truque do alto elfo na ficha e ao conjurar passa no axe e nas conferências de layout no tema ${scheme === 'light' ? 'claro' : 'escuro'}, a ${width} px`, { tag: ['@a11y', '@MR-048', '@RN-33'] }, async ({ browser }) => {
+    test.setTimeout(180_000);
+    await scanHighElfCantrip(browser, scheme, width);
+  });
 }

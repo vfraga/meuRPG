@@ -32,6 +32,7 @@
         [diceMode]="r.diceMode()"
         [dicePreference]="r.dicePreference()"
         [result]="r.deaths.result()"
+        [save]="r.deaths.save()"
         [held]="r.deaths.held.offer()"
         (roll)="r.deaths.roll($event)"
         (answer)="r.deaths.held.answer($event)"

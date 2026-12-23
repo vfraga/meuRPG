@@ -1,20 +1,27 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 
-import { plainName, type LevelUpSwap } from '../../../core/levelup/levelup-swap';
+import type { LevelUpSwap } from '../../../core/levelup/levelup-swap';
+import { PickList } from '../pick-list/pick-list';
+
+function keySet(key: string): ReadonlySet<string> {
+  return new Set(key ? [key] : []);
+}
 
 /**
- * "Trocar escolhas" (MR-025): one panel, in the Ability Score Improvement step or, at a level without it, in the
+ * "Trocar escolhas" (MR-025, RN-12): one panel, in the Ability Score Improvement step or, at a level without it, in the
  * "Escolhas" step. Its groups are the table rule's "Trocar uma escolha no aumento de atributo" (at an Ability Score
- * Improvement level, only where the table plays with it) and the table features that allow a swap at the level. Optional
- * ("Não trocar" is the start): a group, the pick to give up and the pick to take in its place; the choice of each group
- * stays when another is opened. The pool may hold options the sheet does not qualify for yet; the server judges the
- * prerequisite when the level is confirmed.
+ * Improvement level, only where the table plays with it), the table features that allow a swap at the level, and the
+ * class's own "Invocação mística" and "Magia conhecida". Optional ("Não trocar" is the start): a group, the pick to give
+ * up and the pick to take in its place; the choice of each group stays when another is opened. The two lists are the
+ * level-up's `pick-list` rows. What cannot be taken is off with its reason: the server says which invocations are
+ * blocked; the other pools may hold options the sheet does not qualify for, which the server judges when the level is
+ * confirmed.
  */
 @Component({
   selector: 'app-swap-picker',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatIconModule],
+  imports: [MatIconModule, PickList],
   template: `
     <section class="mr-panel" id="pick-swap" [attr.data-missing]="swap().halfGroups().length > 0 ? '' : null" aria-labelledby="swap-title">
       <h2 class="mr-panel__title" id="swap-title">Trocar escolhas</h2>
@@ -55,44 +62,38 @@ import { plainName, type LevelUpSwap } from '../../../core/levelup/levelup-swap'
         </ul>
         <p class="chosen__note">Vale ao confirmar o nível.</p>
       }
-      @if (swap().group(); as g) {
+      @for (g of openGroups(); track g.group) {
         <div class="lists">
           <div class="list">
             <h3 class="sub" id="swap-from">Abrir mão de</h3>
-            <div class="opts opts--list" role="radiogroup" aria-labelledby="swap-from">
-              @for (p of g.picks; track p.key) {
-                <label class="opt" [class.opt--open]="swap().fromKey() === p.key" [class.opt--off]="swap().givenUpElsewhere(p.key)">
-                  <input
-                    type="radio"
-                    name="swap-from"
-                    class="opt__input"
-                    [checked]="swap().fromKey() === p.key"
-                    [disabled]="swap().givenUpElsewhere(p.key)"
-                    (change)="swap().setFrom(p.key)"
-                  />
-                  <span class="opt__name">{{ plain(g.namePt, p.namePt) }}</span>
-                  @if (swap().givenUpElsewhere(p.key)) {
-                    <span class="opt__tag opt__tag--quiet">já sai em outro conjunto</span>
-                  } @else if (swap().fromKey() === p.key) {
-                    <span class="opt__tag" aria-hidden="true">sai</span>
-                  }
-                </label>
-              }
-            </div>
+            <app-pick-list
+              pickId="swap-from"
+              headingId="swap-from"
+              [noun]="swap().spellGroup() ? 'magia' : 'opção'"
+              [nounMany]="swap().spellGroup() ? 'magias' : 'opções'"
+              [items]="swap().fromItems()"
+              [picked]="fromPicked()"
+              [count]="1"
+              [describable]="swap().spellGroup()"
+              (pick)="swap().setFrom($event)"
+              (describe)="swap().describe($event.key, $event.name)"
+            />
           </div>
           <div class="list">
             <h3 class="sub" id="swap-to">Pegar no lugar</h3>
-            <div class="opts opts--list" role="radiogroup" aria-labelledby="swap-to">
-              @for (p of g.pool; track p.key) {
-                <label class="opt" [class.opt--open]="swap().toKey() === p.key">
-                  <input type="radio" name="swap-to" class="opt__input" [checked]="swap().toKey() === p.key" (change)="swap().setTo(p.key)" />
-                  <span class="opt__name">{{ plain(g.namePt, p.namePt) }}</span>
-                  @if (swap().toKey() === p.key) {
-                    <span class="opt__tag" aria-hidden="true">entra</span>
-                  }
-                </label>
-              }
-            </div>
+            <app-pick-list
+              pickId="swap-to"
+              headingId="swap-to"
+              [noun]="swap().spellGroup() ? 'magia' : 'opção'"
+              [nounMany]="swap().spellGroup() ? 'magias' : 'opções'"
+              [searchLabel]="swap().spellGroup() ? 'Buscar magia' : ''"
+              [items]="swap().toItems()"
+              [picked]="toPicked()"
+              [count]="1"
+              [describable]="swap().spellGroup()"
+              (pick)="swap().setTo($event)"
+              (describe)="swap().describe($event.key, $event.name)"
+            />
           </div>
         </div>
       }
@@ -136,20 +137,11 @@ import { plainName, type LevelUpSwap } from '../../../core/levelup/levelup-swap'
       font-weight: 700;
     }
 
-    .opts {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: var(--mr-space-2);
-
-      &--list {
-        grid-template-columns: 1fr;
-      }
-    }
-
     // "Não trocar" has a row of its own; the groups wrap below it, a long name taking the whole row.
-    .opts:has(> .groups) {
+    .opts {
       display: flex;
       flex-direction: column;
+      gap: var(--mr-space-2);
     }
 
     .groups {
@@ -201,42 +193,16 @@ import { plainName, type LevelUpSwap } from '../../../core/levelup/levelup-swap'
         flex: none;
       }
 
-      // An open group, or a chosen row: the border and the fill alone.
+      // An open group: the border and the fill alone.
       &--open {
         padding: calc(var(--mr-space-1) - 1px) calc(var(--mr-space-3) - 1px);
         border: 2px solid var(--mr-accent);
         background: var(--mr-accent-soft);
       }
 
-      &--off {
-        color: var(--mr-ink-muted);
-        cursor: not-allowed;
-      }
-
       &:has(:focus-visible) {
         outline: 2px solid var(--mr-focus);
         outline-offset: 2px;
-      }
-    }
-
-    .opt__name {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-
-    .opt__tag {
-      flex: none;
-      padding: 0 var(--mr-space-2);
-      border-radius: var(--mr-radius-sm);
-      background: var(--mr-surface);
-      color: var(--mr-accent-text);
-      font-size: var(--mr-font-13);
-      line-height: 20px;
-
-      &--quiet {
-        background: none;
-        color: var(--mr-ink-muted);
-        font-weight: 400;
       }
     }
 
@@ -300,6 +266,13 @@ import { plainName, type LevelUpSwap } from '../../../core/levelup/levelup-swap'
   `,
 })
 export class SwapPicker {
-  protected readonly plain = plainName;
   readonly swap = input.required<LevelUpSwap>();
+
+  /** The open group, as a list of one: its rows (with their search) start afresh with each group. */
+  protected readonly openGroups = computed(() => {
+    const g = this.swap().group();
+    return g ? [g] : [];
+  });
+  protected readonly fromPicked = computed(() => keySet(this.swap().fromKey()));
+  protected readonly toPicked = computed(() => keySet(this.swap().toKey()));
 }

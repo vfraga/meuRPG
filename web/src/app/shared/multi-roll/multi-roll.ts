@@ -57,6 +57,8 @@ export class MultiRoll {
   /** Something typed beside these numbers is still missing (an extra die's face): no total until it is there. */
   readonly waiting = input(false);
   readonly appLabel = input('Rolar no app');
+  /** With the app preferred, "Digitar o resultado" is the underlined link under the app's button, as the single-die picker draws it. */
+  readonly typeLink = input(false);
   /** A line with the sum written out ("Dano: 4 + 3 + 6 de frio = 13"), instead of the big number, once every number is typed. */
   readonly formula = input<((sum: number) => { text: string; total: number }) | null>(null);
   readonly hint = input('');

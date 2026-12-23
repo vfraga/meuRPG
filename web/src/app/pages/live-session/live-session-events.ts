@@ -7,6 +7,7 @@ import type { LiveSessionLoader } from './live-session-loader';
 import type { LiveSessionParts, LiveSessionServices } from './live-session-deps';
 import type { LiveSessionState } from './live-session-state';
 import type { LiveSessionView } from './live-session-view';
+import { changeVitals, readSavesAgain } from './zero-hit-points';
 
 /** How long "O mestre está chamando você." stays on the page if the player does not dismiss it, in ms. */
 export const CALLING_NOTICE_MS = 10_000;
@@ -81,7 +82,7 @@ export class LiveSessionEvents {
         const before =
           state.vitals().find((x) => x.characterId === v.characterId)?.familiarSight?.creatureId ??
           '';
-        state.vitals.update((list) => applyVitals(list, v));
+        changeVitals(state, parts, (list) => applyVitals(list, v));
         // A grant tells nothing but this hint (the vitals carry nothing of it): read who has it again.
         void services.favor.refresh();
         if ((v.familiarSight?.creatureId ?? '') !== before) {
@@ -99,6 +100,8 @@ export class LiveSessionEvents {
       onSpellCastsChanged: () => {
         state.castsTick.update((n) => n + 1);
         loader.loadMageArmor(campaignId, generation);
+        // Outside a combat this is the hint of a condition put on or taken off.
+        readSavesAgain(state, parts);
       },
       onGroupCheckChanged: () => state.groupCheckTick.update((n) => n + 1),
       onSessionMessage: (message) => void parts.conversation.receive(message),

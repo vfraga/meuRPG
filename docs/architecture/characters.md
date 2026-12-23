@@ -176,7 +176,7 @@ Who rolls is the player or the pending member; the master gets `permission_denie
 
 **Other creation checks.**
 
-- Positive `extra_ability_bonuses` may not exceed what the race lets you place plus 2 per Ability Score Improvement reached (`rules.FreeAbilityPoints`): `EXTRA_BONUSES`.
+- The positive `extra_ability_bonuses`, plus what each item score lifts over the character's own score (`rules.PlacedAbilityPoints`), may not exceed what the race lets you place plus 2 per Ability Score Improvement reached (`rules.FreeAbilityPoints`): `EXTRA_BONUSES`.
 - Hit points above level 1 follow the table rule: `HIT_POINTS_RULE`.
 - **Feats are the master's in the editor** (`featguard.go`): `CreateCharacter` and `UpdateCharacter` compare the sheet's feats with the stored ones and, for anyone but the campaign's master, answer `permission_denied` when they differ.
   A player's feats come from `LevelUpCharacter` and the table's choices.

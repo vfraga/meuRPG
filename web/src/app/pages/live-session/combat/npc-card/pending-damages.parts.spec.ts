@@ -123,7 +123,7 @@ describe('PendingDamages: the parts of a rolled damage and its resistance steps'
     const { fixture, el, button } = setup();
     el.querySelector<HTMLInputElement>('.step__toggle input')!.click();
     fixture.detectChanges();
-    button('Aplicar 5 de dano').click();
+    button('Aplicar 10 de dano').click();
     await fixture.whenStable();
     expect(api.applyDamage).toHaveBeenCalledWith(
       'camp',

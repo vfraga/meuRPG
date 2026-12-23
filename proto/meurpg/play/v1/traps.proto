@@ -178,6 +178,9 @@ message TrapDamage {
   // waits outlives its session, so the master can tell when it happened.
   int32 session_number = 17;
   google.protobuf.Timestamp session_started_at = 18;
+  // Where this damage kills the character outright, as PendingDamage.instant_death
+  // says. Set only for a damage in a combat that is still ROLLED, for the master.
+  InstantDeath instant_death = 19;
 }
 
 // ListTrapDamagesRequest asks for the open trap damages.

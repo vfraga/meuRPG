@@ -105,7 +105,7 @@ func TestAPickOutsideTheFilterAnswersAsAKeyThatDoesNotExist(t *testing.T) {
 	}
 }
 
-// A list of a tool choice may name a weapon, a vehicle or a kit; a choice with no list still offers the tools alone.
+// A list of a tool choice may name a weapon, a vehicle or a kit; a choice with no list offers no weapon.
 func TestAToolListMayNameWeaponsVehiclesAndKits(t *testing.T) {
 	t.Parallel()
 	base := loadForTest(t)
@@ -125,8 +125,8 @@ func TestAToolListMayNameWeaponsVehiclesAndKits(t *testing.T) {
 	open := withOverlayOn(t, base, filterBackgroundWith(Effect{Type: "choice", Choice: "tool", Count: 1}))
 	keys := sortedOptionKeys(choiceOf(t, open.Choices(filterBuild()), filterPickKey()))
 	for _, k := range keys {
-		if open.c.proficiencies[k].Kind != "tool" {
-			t.Errorf("a choice with no list offers %s of kind %s", k, open.c.proficiencies[k].Kind)
+		if kind := open.c.proficiencies[k].Kind; kind == "weapon" {
+			t.Errorf("a choice with no list offers %s of kind %s", k, kind)
 		}
 	}
 }

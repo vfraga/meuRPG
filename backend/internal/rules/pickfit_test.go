@@ -115,7 +115,7 @@ func TestFitIssueIsTheMastersAndNoChoiceProblem(t *testing.T) {
 	if problems := set.ChoiceProblems(true); len(problems) != 0 {
 		t.Errorf("the sheet's choice problems = %v, want none", problems)
 	}
-	if lerr := checkChoiceProblems(set, set, nil); lerr != nil {
+	if lerr := checkChoiceProblems(set, set, nil, nil); lerr != nil {
 		t.Errorf("the level-up refuses the sheet for the fit: %v", lerr)
 	}
 }

@@ -1,3 +1,4 @@
+import { amountIgnoring } from '../../../../core/combat/amount-ignoring';
 import {
   type Combatant,
   type Encounter,
@@ -211,6 +212,25 @@ function groupSumCard(
   };
 }
 
+function atZero(target: Combatant | undefined): boolean {
+  return target?.hitPointsCurrent === 0;
+}
+
+/** What an applied damage took: the server sends it apart when it is not the rolled amount. */
+export function landedAmount(p: PendingDamage): number | undefined {
+  return p.appliedAmount ?? p.amount;
+}
+
+/** What "Aplicar" applies: the damage after resistance, vulnerability and immunity, without the sources the master
+ * ignores while the damage still waits; once applied, what landed. */
+export function totalOf(p: PendingDamage, ignored: readonly string[] = []): number {
+  const landed = p.status === PendingDamageStatus.APPLIED ? landedAmount(p) : undefined;
+  if (landed !== undefined) {
+    return landed;
+  }
+  return amountIgnoring(p, p.status === PendingDamageStatus.ROLLED ? ignored : []);
+}
+
 /** One pending damage as its card shows it. */
 export function pendingCard(
   p: PendingDamage,
@@ -218,13 +238,13 @@ export function pendingCard(
   all: readonly PendingDamage[],
   removals: readonly Removal[] = [],
   saves: readonly SpellSave[] = [],
+  ignored?: readonly string[],
 ) {
   const attacker = e.combatants.find((c) => c.id === p.attackerId);
   const target = e.combatants.find((c) => c.id === p.targetId);
   const rolled = p.status === PendingDamageStatus.ROLLED;
   const applied = p.status === PendingDamageStatus.APPLIED;
-  // What "Aplicar" applies: the damage after resistance, vulnerability and immunity when a step changed it.
-  const total = p.amountAfterSteps ?? p.amount;
+  const total = totalOf(p, ignored);
   return {
     p,
     total,
@@ -249,6 +269,7 @@ export function pendingCard(
     zoneLabel: zoneLabel(p, e),
     attacker: attacker?.label ?? '',
     target: target?.label ?? '',
+    targetDown: atZero(target),
     ...rollForm(p),
     effect: rolled && target ? effectLine(target, total) : '',
   };

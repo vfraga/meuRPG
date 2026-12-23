@@ -133,8 +133,12 @@ type Build struct {
 	Expertise []string
 	// ExtraAbilityBonuses are manual bonuses (-10..+10): the increases a
 	// race lets the player choose (the half-elf's two +1), an Ability Score
-	// Improvement or a magic item. The sheet shows them as "manual".
+	// Improvement or a feat. The sheet shows them as "manual".
 	ExtraAbilityBonuses map[Ability]int
+	// ItemAbilityScores are the scores worn magic items give (the Gauntlets of
+	// Ogre Power's Strength 19), each 1 to 30; 0 or absent is no item. The score of
+	// an ability is the higher of the character's own and the item's.
+	ItemAbilityScores map[Ability]int `json:",omitempty"`
 	// Size is the size the player picked among the ones the race offers (Small or
 	// Medium); empty is the race's own Size. A size the race does not offer is an
 	// Issue and the race's own counts.
@@ -713,8 +717,8 @@ type Derived struct {
 	// HitDieMinimum is the least hit points a hit die spent on a short rest gives back (the hitdie.minimum
 	// modifier), 0 when nothing sets one.
 	HitDieMinimum int
-	// CarryCapacityLb is the carrying capacity in pounds: 15 times the Strength score, then the
-	// carry.capacity modifiers, 0 to MaxCarryCapacityLb.
+	// CarryCapacityLb is the carrying capacity in pounds: 15 times the Strength score, times the factor of
+	// the size (rounded down), then the carry.capacity modifiers, 0 to MaxCarryCapacityLb.
 	CarryCapacityLb int
 	// DamageReductions are the flat reductions of weapon damage the features give, one per feature and kind.
 	DamageReductions []DamageReduction `json:",omitempty"`
@@ -926,7 +930,8 @@ type CharacterSpell struct {
 	Spell SpellEntry
 	// Prepared says whether it can be cast today: every cantrip, every
 	// spell of a class that knows its spells, the prepared list and the
-	// subclass's always-prepared spells.
+	// subclass's always-prepared spells. A cantrip that only a grant gives
+	// (the high elf's) is not prepared: the grant casts it.
 	Prepared bool
 	// FromBook says the spell is one of the two rituals of the warlock's Book of
 	// Ancient Secrets: known, outside the numbers of the class and cast only as a
@@ -954,9 +959,34 @@ type AbilityScore struct {
 	RaceBonus   int
 	ManualBonus int
 	Bonus       int
-	// Score is Base + Bonus, and Modifier is floor((Score - 10) / 2).
+	// Score is Base + Bonus, the higher of OwnScore and ItemScore, and Modifier is
+	// floor((Score - 10) / 2).
 	Score    int
 	Modifier int
+	// OwnScore is the character's score without any item: Base, RaceBonus,
+	// ManualBonus and the features that raise it. ItemScore is the score a worn item
+	// gives, 0 when none does.
+	OwnScore  int `json:"-"`
+	ItemScore int `json:",omitempty"`
+	// ceiling is the highest OwnScore an increase may reach: 20, or the limit of a
+	// feature that raises the score.
+	ceiling int
+}
+
+// ownAndCeiling is the character's own score of the ability, without what an item
+// gives, and the highest an increase may take it: 20, or the limit of a feature
+// that raises it (SRD 5.1, Ability Score Improvement).
+func (s AbilityScore) ownAndCeiling() (own, ceiling int) {
+	return s.OwnScore, max(s.ceiling, MaxNormalScore)
+}
+
+// itemLift is what a worn item's score lifts the ability over the character's own
+// score: 0 with no item, or with one that is not higher.
+func (s AbilityScore) itemLift() int {
+	if s.ItemScore == 0 {
+		return 0
+	}
+	return max(0, s.ItemScore-s.OwnScore)
 }
 
 // SavingThrow is one saving throw on the sheet.
@@ -1352,6 +1382,16 @@ type Issue struct {
 	// Idle is what a notice of the code IssueShieldIdle says: the weapon that takes both hands and the armor class with and
 	// without the shield. Only on a notice (Derived.Notices). Never in JSON.
 	Idle *ShieldIdle `json:"-"`
+	// past is how far a count of options or of spells known is past its number, on the issue that says so: checkNewIssues
+	// reads it. Never in JSON.
+	past countPast
+}
+
+// countPast is how many entries a list holds past its number; of names the pool of options, where one field holds
+// several counts.
+type countPast struct {
+	of string
+	n  int
 }
 
 // Issue codes.
@@ -1393,7 +1433,8 @@ const (
 	IssuePickFit = "pick_fit"
 	// IssueArmorProficiency: armor or a shield without the proficiency.
 	IssueArmorProficiency = "armor_proficiency"
-	// IssueScoreAbove20: a score above 20 without a manual bonus.
+	// IssueScoreAbove20: the character's own score above 20, or above the limit of a
+	// feature that raises it. An item's score is not the character's own.
 	IssueScoreAbove20 = "score_above_20"
 	// IssueFormula: an effect's formula failed at run time and was
 	// skipped.

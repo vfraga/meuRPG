@@ -185,12 +185,6 @@
   margin-left: -12px;
 }
 
-.other {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
 .other__field {
   // On a phone the field is as wide as the pair under it.
   @media (min-width: 768px) {

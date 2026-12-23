@@ -33,8 +33,55 @@ export interface RequestSource {
   readonly swapPick?: LevelUpChoicesInit['swapPick'];
   /** The swaps of the options of table features, one for each group, once whole. */
   readonly swapFeatureOptions?: LevelUpChoicesInit['swapFeatureOptions'];
+  /** The class's own swaps, once whole: one Eldritch Invocation and one known spell given up for another. */
+  readonly swapInvocation?: { readonly fromKey: string; readonly toKey: string };
+  readonly swapSpell?: { readonly fromKey: string; readonly toKey: string };
   readonly lateDrafts: ChoiceDrafts;
   readonly newDrafts: ChoiceDrafts;
+}
+
+/** The draft's picks as signals, the swap with the fields it adds. */
+export interface DraftPicks {
+  readonly options: LevelUpOptions;
+  readonly abilityIncrease: () => RequestSource['abilityIncrease'];
+  readonly taking: () => boolean;
+  readonly featKey: () => string;
+  readonly subclassKey: () => string;
+  readonly cantrips: () => ReadonlySet<string>;
+  readonly spells: () => ReadonlySet<string>;
+  readonly prepared: () => ReadonlySet<string>;
+  readonly features: () => ReadonlySet<string>;
+  readonly skills: () => ReadonlySet<string>;
+  readonly expertise: () => ReadonlySet<string>;
+  readonly instrument: () => string;
+  readonly swap: {
+    readonly request: () => Pick<
+      RequestSource,
+      'swapPick' | 'swapFeatureOptions' | 'swapInvocation' | 'swapSpell'
+    >;
+  };
+  readonly lateDrafts: () => ChoiceDrafts;
+  readonly newDrafts: () => ChoiceDrafts;
+}
+
+/** The draft's picks as plain values, ready to be written into the request. */
+export function requestSource(d: DraftPicks): RequestSource {
+  return {
+    options: d.options,
+    abilityIncrease: d.abilityIncrease(),
+    featKey: d.taking() ? d.featKey() : '',
+    subclassKey: d.subclassKey(),
+    cantrips: d.cantrips(),
+    spells: d.spells(),
+    prepared: d.prepared(),
+    features: d.features(),
+    skills: d.skills(),
+    expertise: d.expertise(),
+    instrument: d.instrument(),
+    ...d.swap.request(),
+    lateDrafts: d.lateDrafts(),
+    newDrafts: d.newDrafts(),
+  };
 }
 
 /** The hit points as the server takes them: the die that was rolled, or the average. */
@@ -65,9 +112,14 @@ export function choicesRequest(d: RequestSource, hp: Rolled | null): LevelUpChoi
     featKey: d.featKey,
     subclassKey: d.subclassKey,
     cantripKeys: [...d.cantrips],
-    knownSpellKeys: [...d.spells],
+    // The spell a swap takes goes beside the level's new ones, and the invocation beside the new options.
+    knownSpellKeys: [...d.spells, ...(d.swapSpell ? [d.swapSpell.toKey] : [])],
     preparedSpellKeys: [...d.prepared],
-    featureChoiceKeys: [...d.features, ...storedKeysOf(o.newChoices, d.newDrafts)],
+    featureChoiceKeys: [
+      ...d.features,
+      ...(d.swapInvocation ? [d.swapInvocation.toKey] : []),
+      ...storedKeysOf(o.newChoices, d.newDrafts),
+    ],
     lateChoiceKeys: storedKeysOf(o.lateChoices, d.lateDrafts),
     featureChoiceText: {
       ...textsOf(o.lateChoices, d.lateDrafts),
@@ -78,6 +130,8 @@ export function choicesRequest(d: RequestSource, hp: Rolled | null): LevelUpChoi
     instrumentKey: d.instrument,
     ...(d.swapPick ? { swapPick: d.swapPick } : {}),
     ...(d.swapFeatureOptions?.length ? { swapFeatureOptions: d.swapFeatureOptions } : {}),
+    ...(d.swapInvocation ? { swapInvocationKey: d.swapInvocation.fromKey } : {}),
+    ...(d.swapSpell ? { swapKnownSpellKey: d.swapSpell.fromKey } : {}),
     hitPoints: hitPointsOf(hp),
   };
 }

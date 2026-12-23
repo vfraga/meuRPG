@@ -326,3 +326,14 @@ func Read(raw []byte) []Group {
 	}
 	return out
 }
+
+// InstantDeath is where a damage kills the character of v outright; a beast form's hit points stand in
+// front of the druid's. Nil when v says no hit point maximum.
+func InstantDeath(v *playv1.CharacterVitals) *playv1.InstantDeath {
+	if v.GetHitPointsMax() <= 0 {
+		return nil
+	}
+	hp := int(v.GetHitPointsCurrent()) + int(v.GetWildShape().GetHitPointsCurrent())
+	from := combat.KillAmount(hp, int(v.GetHitPointsTemporary()), int(v.GetHitPointsMax()))
+	return &playv1.InstantDeath{FromAmount: clamp32(from, 0, math.MaxInt32), HitPointsMax: v.GetHitPointsMax()}
+}
