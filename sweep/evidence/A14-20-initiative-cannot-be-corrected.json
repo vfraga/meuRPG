@@ -1,0 +1,925 @@
+[
+ {
+  "who": "M",
+  "call": "CreateCampaign",
+  "body": {
+   "name": "A09-14-20",
+   "xpMode": "XP_MODE_ENEMIES"
+  },
+  "status": 200
+ },
+ {
+  "who": "vela",
+  "call": "PreviewChoices",
+  "body": {
+   "characterId": "",
+   "kind": "CHARACTER_KIND_PLAYER",
+   "sheet": {
+    "full": {
+     "baseScores": {
+      "strength": 8,
+      "dexterity": 14,
+      "constitution": 14,
+      "intelligence": 15,
+      "wisdom": 12,
+      "charisma": 10
+     },
+     "raceKey": "race:human",
+     "classes": [
+      {
+       "classKey": "class:wizard",
+       "level": 5,
+       "subclassKey": "subclass:evocation"
+      }
+     ],
+     "backgroundKey": "background:acolyte",
+     "skillProficiencyKeys": [
+      "skill:arcana",
+      "skill:investigation"
+     ],
+     "hitPoints": {
+      "method": "HIT_POINTS_METHOD_AVERAGE"
+     },
+     "weaponKeys": [
+      "equipment:dagger"
+     ],
+     "cantripKeys": [
+      "spell:fire-bolt",
+      "spell:ray-of-frost",
+      "spell:light",
+      "spell:mage-hand"
+     ],
+     "knownSpellKeys": [
+      "spell:magic-missile",
+      "spell:shield",
+      "spell:mage-armor",
+      "spell:burning-hands",
+      "spell:sleep",
+      "spell:thunderwave",
+      "spell:web",
+      "spell:misty-step",
+      "spell:scorching-ray",
+      "spell:fireball",
+      "spell:counterspell",
+      "spell:haste",
+      "spell:hold-person",
+      "spell:fog-cloud"
+     ],
+     "preparedSpellKeys": [
+      "spell:magic-missile",
+      "spell:shield",
+      "spell:burning-hands",
+      "spell:sleep",
+      "spell:web",
+      "spell:misty-step",
+      "spell:fireball",
+      "spell:counterspell",
+      "spell:haste"
+     ],
+     "featureChoiceKeys": [
+      "race:human#language=language:abyssal",
+      "background:acolyte#language=language:dwarvish",
+      "background:acolyte#language=language:celestial"
+     ]
+    }
+   }
+  },
+  "status": 200
+ },
+ {
+  "who": "vela",
+  "call": "PreviewChoices",
+  "body": {
+   "characterId": "",
+   "kind": "CHARACTER_KIND_PLAYER",
+   "sheet": {
+    "full": {
+     "baseScores": {
+      "strength": 8,
+      "dexterity": 14,
+      "constitution": 14,
+      "intelligence": 15,
+      "wisdom": 12,
+      "charisma": 10
+     },
+     "raceKey": "race:human",
+     "classes": [
+      {
+       "classKey": "class:wizard",
+       "level": 5,
+       "subclassKey": "subclass:evocation"
+      }
+     ],
+     "backgroundKey": "background:acolyte",
+     "skillProficiencyKeys": [
+      "skill:arcana",
+      "skill:investigation"
+     ],
+     "hitPoints": {
+      "method": "HIT_POINTS_METHOD_AVERAGE"
+     },
+     "weaponKeys": [
+      "equipment:dagger"
+     ],
+     "cantripKeys": [
+      "spell:fire-bolt",
+      "spell:ray-of-frost",
+      "spell:light",
+      "spell:mage-hand"
+     ],
+     "knownSpellKeys": [
+      "spell:magic-missile",
+      "spell:shield",
+      "spell:mage-armor",
+      "spell:burning-hands",
+      "spell:sleep",
+      "spell:thunderwave",
+      "spell:web",
+      "spell:misty-step",
+      "spell:scorching-ray",
+      "spell:fireball",
+      "spell:counterspell",
+      "spell:haste",
+      "spell:hold-person",
+      "spell:fog-cloud"
+     ],
+     "preparedSpellKeys": [
+      "spell:magic-missile",
+      "spell:shield",
+      "spell:burning-hands",
+      "spell:sleep",
+      "spell:web",
+      "spell:misty-step",
+      "spell:fireball",
+      "spell:counterspell",
+      "spell:haste"
+     ],
+     "featureChoiceKeys": [
+      "race:human#language=language:abyssal",
+      "background:acolyte#language=language:dwarvish",
+      "background:acolyte#language=language:celestial"
+     ]
+    }
+   }
+  },
+  "status": 200
+ },
+ {
+  "who": "vela",
+  "call": "CreateCharacter",
+  "body": {
+   "kind": "CHARACTER_KIND_PLAYER",
+   "name": "Vela",
+   "sheet": {
+    "full": {
+     "baseScores": {
+      "strength": 8,
+      "dexterity": 14,
+      "constitution": 14,
+      "intelligence": 15,
+      "wisdom": 12,
+      "charisma": 10
+     },
+     "raceKey": "race:human",
+     "classes": [
+      {
+       "classKey": "class:wizard",
+       "level": 5,
+       "subclassKey": "subclass:evocation"
+      }
+     ],
+     "backgroundKey": "background:acolyte",
+     "skillProficiencyKeys": [
+      "skill:arcana",
+      "skill:investigation"
+     ],
+     "hitPoints": {
+      "method": "HIT_POINTS_METHOD_AVERAGE"
+     },
+     "weaponKeys": [
+      "equipment:dagger"
+     ],
+     "cantripKeys": [
+      "spell:fire-bolt",
+      "spell:ray-of-frost",
+      "spell:light",
+      "spell:mage-hand"
+     ],
+     "knownSpellKeys": [
+      "spell:magic-missile",
+      "spell:shield",
+      "spell:mage-armor",
+      "spell:burning-hands",
+      "spell:sleep",
+      "spell:thunderwave",
+      "spell:web",
+      "spell:misty-step",
+      "spell:scorching-ray",
+      "spell:fireball",
+      "spell:counterspell",
+      "spell:haste",
+      "spell:hold-person",
+      "spell:fog-cloud"
+     ],
+     "preparedSpellKeys": [
+      "spell:magic-missile",
+      "spell:shield",
+      "spell:burning-hands",
+      "spell:sleep",
+      "spell:web",
+      "spell:misty-step",
+      "spell:fireball",
+      "spell:counterspell",
+      "spell:haste"
+     ],
+     "featureChoiceKeys": [
+      "race:human#language=language:abyssal",
+      "background:acolyte#language=language:dwarvish",
+      "background:acolyte#language=language:celestial"
+     ]
+    }
+   }
+  },
+  "status": 200
+ },
+ {
+  "who": "brasa",
+  "call": "PreviewChoices",
+  "body": {
+   "characterId": "",
+   "kind": "CHARACTER_KIND_PLAYER",
+   "sheet": {
+    "full": {
+     "baseScores": {
+      "strength": 8,
+      "dexterity": 14,
+      "constitution": 14,
+      "intelligence": 10,
+      "wisdom": 12,
+      "charisma": 15
+     },
+     "raceKey": "race:human",
+     "classes": [
+      {
+       "classKey": "class:warlock",
+       "level": 5,
+       "subclassKey": "subclass:fiend"
+      }
+     ],
+     "backgroundKey": "background:acolyte",
+     "skillProficiencyKeys": [
+      "skill:deception",
+      "skill:investigation"
+     ],
+     "hitPoints": {
+      "method": "HIT_POINTS_METHOD_AVERAGE"
+     },
+     "weaponKeys": [
+      "equipment:dagger"
+     ],
+     "armorKey": "equipment:leather-armor",
+     "cantripKeys": [
+      "spell:eldritch-blast",
+      "spell:chill-touch",
+      "spell:minor-illusion"
+     ],
+     "knownSpellKeys": [
+      "spell:hellish-rebuke",
+      "spell:misty-step",
+      "spell:invisibility",
+      "spell:hold-person",
+      "spell:counterspell",
+      "spell:fear"
+     ],
+     "featureChoiceKeys": [
+      "race:human#language=language:abyssal",
+      "background:acolyte#language=language:dwarvish",
+      "background:acolyte#language=language:celestial",
+      "feature:pact-of-the-chain",
+      "feature:eldritch-invocation-agonizing-blast",
+      "feature:eldritch-invocation-armor-of-shadows",
+      "feature:eldritch-invocation-beast-speech"
+     ]
+    }
+   }
+  },
+  "status": 200
+ },
+ {
+  "who": "brasa",
+  "call": "PreviewChoices",
+  "body": {
+   "characterId": "",
+   "kind": "CHARACTER_KIND_PLAYER",
+   "sheet": {
+    "full": {
+     "baseScores": {
+      "strength": 8,
+      "dexterity": 14,
+      "constitution": 14,
+      "intelligence": 10,
+      "wisdom": 12,
+      "charisma": 15
+     },
+     "raceKey": "race:human",
+     "classes": [
+      {
+       "classKey": "class:warlock",
+       "level": 5,
+       "subclassKey": "subclass:fiend"
+      }
+     ],
+     "backgroundKey": "background:acolyte",
+     "skillProficiencyKeys": [
+      "skill:deception",
+      "skill:investigation"
+     ],
+     "hitPoints": {
+      "method": "HIT_POINTS_METHOD_AVERAGE"
+     },
+     "weaponKeys": [
+      "equipment:dagger"
+     ],
+     "armorKey": "equipment:leather-armor",
+     "cantripKeys": [
+      "spell:eldritch-blast",
+      "spell:chill-touch",
+      "spell:minor-illusion"
+     ],
+     "knownSpellKeys": [
+      "spell:hellish-rebuke",
+      "spell:misty-step",
+      "spell:invisibility",
+      "spell:hold-person",
+      "spell:counterspell",
+      "spell:fear"
+     ],
+     "featureChoiceKeys": [
+      "race:human#language=language:abyssal",
+      "background:acolyte#language=language:dwarvish",
+      "background:acolyte#language=language:celestial",
+      "feature:pact-of-the-chain",
+      "feature:eldritch-invocation-agonizing-blast",
+      "feature:eldritch-invocation-armor-of-shadows",
+      "feature:eldritch-invocation-beast-speech"
+     ]
+    }
+   }
+  },
+  "status": 200
+ },
+ {
+  "who": "brasa",
+  "call": "CreateCharacter",
+  "body": {
+   "kind": "CHARACTER_KIND_PLAYER",
+   "name": "Brasa",
+   "sheet": {
+    "full": {
+     "baseScores": {
+      "strength": 8,
+      "dexterity": 14,
+      "constitution": 14,
+      "intelligence": 10,
+      "wisdom": 12,
+      "charisma": 15
+     },
+     "raceKey": "race:human",
+     "classes": [
+      {
+       "classKey": "class:warlock",
+       "level": 5,
+       "subclassKey": "subclass:fiend"
+      }
+     ],
+     "backgroundKey": "background:acolyte",
+     "skillProficiencyKeys": [
+      "skill:deception",
+      "skill:investigation"
+     ],
+     "hitPoints": {
+      "method": "HIT_POINTS_METHOD_AVERAGE"
+     },
+     "weaponKeys": [
+      "equipment:dagger"
+     ],
+     "armorKey": "equipment:leather-armor",
+     "cantripKeys": [
+      "spell:eldritch-blast",
+      "spell:chill-touch",
+      "spell:minor-illusion"
+     ],
+     "knownSpellKeys": [
+      "spell:hellish-rebuke",
+      "spell:misty-step",
+      "spell:invisibility",
+      "spell:hold-person",
+      "spell:counterspell",
+      "spell:fear"
+     ],
+     "featureChoiceKeys": [
+      "race:human#language=language:abyssal",
+      "background:acolyte#language=language:dwarvish",
+      "background:acolyte#language=language:celestial",
+      "feature:pact-of-the-chain",
+      "feature:eldritch-invocation-agonizing-blast",
+      "feature:eldritch-invocation-armor-of-shadows",
+      "feature:eldritch-invocation-beast-speech"
+     ]
+    }
+   }
+  },
+  "status": 200
+ },
+ {
+  "who": "musgo",
+  "call": "PreviewChoices",
+  "body": {
+   "characterId": "",
+   "kind": "CHARACTER_KIND_PLAYER",
+   "sheet": {
+    "full": {
+     "baseScores": {
+      "strength": 10,
+      "dexterity": 14,
+      "constitution": 14,
+      "intelligence": 8,
+      "wisdom": 15,
+      "charisma": 12
+     },
+     "raceKey": "race:human",
+     "classes": [
+      {
+       "classKey": "class:druid",
+       "level": 5,
+       "subclassKey": "subclass:land"
+      }
+     ],
+     "backgroundKey": "background:acolyte",
+     "skillProficiencyKeys": [
+      "skill:perception",
+      "skill:nature"
+     ],
+     "hitPoints": {
+      "method": "HIT_POINTS_METHOD_AVERAGE"
+     },
+     "weaponKeys": [
+      "equipment:scimitar"
+     ],
+     "armorKey": "equipment:leather-armor",
+     "cantripKeys": [
+      "spell:poison-spray",
+      "spell:produce-flame",
+      "spell:guidance",
+      "spell:shillelagh"
+     ],
+     "preparedSpellKeys": [
+      "spell:cure-wounds",
+      "spell:healing-word",
+      "spell:entangle",
+      "spell:faerie-fire",
+      "spell:moonbeam",
+      "spell:spike-growth",
+      "spell:barkskin",
+      "spell:conjure-animals"
+     ],
+     "featureChoiceKeys": [
+      "race:human#language=language:abyssal",
+      "background:acolyte#language=language:dwarvish",
+      "background:acolyte#language=language:celestial",
+      "feature:circle-of-the-land-arctic"
+     ]
+    }
+   }
+  },
+  "status": 200
+ },
+ {
+  "who": "musgo",
+  "call": "PreviewChoices",
+  "body": {
+   "characterId": "",
+   "kind": "CHARACTER_KIND_PLAYER",
+   "sheet": {
+    "full": {
+     "baseScores": {
+      "strength": 10,
+      "dexterity": 14,
+      "constitution": 14,
+      "intelligence": 8,
+      "wisdom": 15,
+      "charisma": 12
+     },
+     "raceKey": "race:human",
+     "classes": [
+      {
+       "classKey": "class:druid",
+       "level": 5,
+       "subclassKey": "subclass:land"
+      }
+     ],
+     "backgroundKey": "background:acolyte",
+     "skillProficiencyKeys": [
+      "skill:perception",
+      "skill:nature"
+     ],
+     "hitPoints": {
+      "method": "HIT_POINTS_METHOD_AVERAGE"
+     },
+     "weaponKeys": [
+      "equipment:scimitar"
+     ],
+     "armorKey": "equipment:leather-armor",
+     "cantripKeys": [
+      "spell:poison-spray",
+      "spell:produce-flame",
+      "spell:guidance",
+      "spell:shillelagh"
+     ],
+     "preparedSpellKeys": [
+      "spell:cure-wounds",
+      "spell:healing-word",
+      "spell:entangle",
+      "spell:faerie-fire",
+      "spell:moonbeam",
+      "spell:spike-growth",
+      "spell:barkskin",
+      "spell:conjure-animals"
+     ],
+     "featureChoiceKeys": [
+      "race:human#language=language:abyssal",
+      "background:acolyte#language=language:dwarvish",
+      "background:acolyte#language=language:celestial",
+      "feature:circle-of-the-land-arctic"
+     ]
+    }
+   }
+  },
+  "status": 200
+ },
+ {
+  "who": "musgo",
+  "call": "CreateCharacter",
+  "body": {
+   "kind": "CHARACTER_KIND_PLAYER",
+   "name": "Musgo",
+   "sheet": {
+    "full": {
+     "baseScores": {
+      "strength": 10,
+      "dexterity": 14,
+      "constitution": 14,
+      "intelligence": 8,
+      "wisdom": 15,
+      "charisma": 12
+     },
+     "raceKey": "race:human",
+     "classes": [
+      {
+       "classKey": "class:druid",
+       "level": 5,
+       "subclassKey": "subclass:land"
+      }
+     ],
+     "backgroundKey": "background:acolyte",
+     "skillProficiencyKeys": [
+      "skill:perception",
+      "skill:nature"
+     ],
+     "hitPoints": {
+      "method": "HIT_POINTS_METHOD_AVERAGE"
+     },
+     "weaponKeys": [
+      "equipment:scimitar"
+     ],
+     "armorKey": "equipment:leather-armor",
+     "cantripKeys": [
+      "spell:poison-spray",
+      "spell:produce-flame",
+      "spell:guidance",
+      "spell:shillelagh"
+     ],
+     "preparedSpellKeys": [
+      "spell:cure-wounds",
+      "spell:healing-word",
+      "spell:entangle",
+      "spell:faerie-fire",
+      "spell:moonbeam",
+      "spell:spike-growth",
+      "spell:barkskin",
+      "spell:conjure-animals"
+     ],
+     "featureChoiceKeys": [
+      "race:human#language=language:abyssal",
+      "background:acolyte#language=language:dwarvish",
+      "background:acolyte#language=language:celestial",
+      "feature:circle-of-the-land-arctic"
+     ]
+    }
+   }
+  },
+  "status": 200
+ },
+ {
+  "who": "M",
+  "call": "CreateCharacter",
+  "body": {
+   "kind": "CHARACTER_KIND_MINION",
+   "name": "Goblin",
+   "sheet": {
+    "basic": {
+     "hitPointsMax": 30,
+     "armorClass": 13,
+     "speedFt": 30,
+     "attackBonus": 4,
+     "damage": "1d6+2",
+     "description": "",
+     "initiativeBonus": 0,
+     "attacks": [
+      {
+       "name": "Cimitarra",
+       "attackBonus": 4,
+       "damageDiceCount": 1,
+       "damageDiceSides": 6,
+       "damageBonus": 2,
+       "damageType": "DAMAGE_TYPE_SLASHING",
+       "rangeFt": 5
+      },
+      {
+       "name": "Arco curto",
+       "attackBonus": 4,
+       "damageDiceCount": 1,
+       "damageDiceSides": 6,
+       "damageBonus": 2,
+       "damageType": "DAMAGE_TYPE_PIERCING",
+       "rangeFt": 80
+      }
+     ]
+    }
+   }
+  },
+  "status": 200
+ },
+ {
+  "who": "M",
+  "call": "StartGameSession",
+  "body": {},
+  "status": 200
+ },
+ {
+  "who": "M",
+  "call": "CreateMap",
+  "body": {
+   "name": "Salão",
+   "imageId": "c4c031d8-eddf-4e1c-952f-17bbf6b93064"
+  },
+  "status": 200
+ },
+ {
+  "who": "M",
+  "call": "SetMapGrid",
+  "body": {
+   "mapId": "38be65a4-50b6-4529-96dc-59c43dfd7a6d",
+   "columns": 24
+  },
+  "status": 200
+ },
+ {
+  "who": "M",
+  "call": "SetMapRevealed",
+  "body": {
+   "mapId": "38be65a4-50b6-4529-96dc-59c43dfd7a6d",
+   "revealed": true
+  },
+  "status": 200
+ },
+ {
+  "who": "M",
+  "call": "SetCurrentMap",
+  "body": {
+   "mapId": "38be65a4-50b6-4529-96dc-59c43dfd7a6d"
+  },
+  "status": 200
+ },
+ {
+  "who": "M",
+  "call": "StartEncounter",
+  "body": {
+   "name": "Luta",
+   "participants": [
+    {
+     "characterId": "63171ced-576e-4670-aff8-a9b84f9efaf3",
+     "count": 2,
+     "hidden": false
+    }
+   ],
+   "mode": "ENCOUNTER_MODE_GRID"
+  },
+  "status": 200
+ },
+ {
+  "who": "M",
+  "call": "SubmitInitiative",
+  "body": {
+   "combatantId": "6b12776f-bdc1-4053-aee1-7056687cdbf9",
+   "d20Face": 9
+  },
+  "status": 200
+ },
+ {
+  "who": "M",
+  "call": "SubmitInitiative",
+  "body": {
+   "combatantId": "c1fbe1bf-e119-46fa-895f-5d49cb719a72",
+   "d20Face": 6
+  },
+  "status": 200
+ },
+ {
+  "who": "M",
+  "call": "SubmitInitiative",
+  "body": {
+   "combatantId": "cb2617b7-daa5-4be0-a14b-4f7099cbdf56",
+   "d20Face": 17
+  },
+  "status": 200
+ },
+ {
+  "who": "M",
+  "call": "SubmitInitiative",
+  "body": {
+   "combatantId": "b39c2eb3-52b7-483d-87fa-a8e23e64102a",
+   "d20Face": 15
+  },
+  "status": 200
+ },
+ {
+  "who": "M",
+  "call": "SubmitInitiative",
+  "body": {
+   "combatantId": "6f71e34d-97e7-43a2-8ee3-7797e1f449af",
+   "d20Face": 12
+  },
+  "status": 200
+ },
+ {
+  "who": "M",
+  "call": "MoveCombatant",
+  "body": {
+   "combatantId": "6b12776f-bdc1-4053-aee1-7056687cdbf9",
+   "col": 9,
+   "row": 8
+  },
+  "status": 200
+ },
+ {
+  "who": "M",
+  "call": "MoveCombatant",
+  "body": {
+   "combatantId": "c1fbe1bf-e119-46fa-895f-5d49cb719a72",
+   "col": 9,
+   "row": 10
+  },
+  "status": 200
+ },
+ {
+  "who": "M",
+  "call": "MoveCombatant",
+  "body": {
+   "combatantId": "cb2617b7-daa5-4be0-a14b-4f7099cbdf56",
+   "col": 5,
+   "row": 8
+  },
+  "status": 200
+ },
+ {
+  "who": "M",
+  "call": "MoveCombatant",
+  "body": {
+   "combatantId": "b39c2eb3-52b7-483d-87fa-a8e23e64102a",
+   "col": 5,
+   "row": 10
+  },
+  "status": 200
+ },
+ {
+  "who": "M",
+  "call": "MoveCombatant",
+  "body": {
+   "combatantId": "6f71e34d-97e7-43a2-8ee3-7797e1f449af",
+   "col": 5,
+   "row": 12
+  },
+  "status": 200
+ },
+ {
+  "who": "M",
+  "call": "BeginCombat",
+  "body": {},
+  "status": 200
+ },
+ {
+  "who": "M",
+  "call": "EndTurn",
+  "body": {
+   "expectedCombatantId": "cb2617b7-daa5-4be0-a14b-4f7099cbdf56",
+   "expectedRound": 1,
+   "discardPendingDamage": true
+  },
+  "status": 200
+ },
+ {
+  "who": "M",
+  "call": "SetInitiativeOrder",
+  "body": {
+   "combatantIds": [
+    "cb2617b7-daa5-4be0-a14b-4f7099cbdf56",
+    "6f71e34d-97e7-43a2-8ee3-7797e1f449af",
+    "b39c2eb3-52b7-483d-87fa-a8e23e64102a",
+    "c1fbe1bf-e119-46fa-895f-5d49cb719a72",
+    "6b12776f-bdc1-4053-aee1-7056687cdbf9"
+   ]
+  },
+  "status": 400,
+  "answer": {
+   "code": "invalid_argument",
+   "message": "combatant_ids must be tied: the same initiative total and bonus"
+  }
+ },
+ {
+  "who": "M",
+  "call": "EndTurn",
+  "body": {
+   "expectedCombatantId": "b39c2eb3-52b7-483d-87fa-a8e23e64102a",
+   "expectedRound": 1
+  },
+  "status": 200
+ },
+ {
+  "who": "M",
+  "call": "EndTurn",
+  "body": {
+   "expectedCombatantId": "6f71e34d-97e7-43a2-8ee3-7797e1f449af",
+   "expectedRound": 1
+  },
+  "status": 200
+ },
+ {
+  "who": "M",
+  "call": "EndTurn",
+  "body": {
+   "expectedCombatantId": "6b12776f-bdc1-4053-aee1-7056687cdbf9",
+   "expectedRound": 1
+  },
+  "status": 200
+ },
+ {
+  "who": "M",
+  "call": "EndTurn",
+  "body": {
+   "expectedCombatantId": "c1fbe1bf-e119-46fa-895f-5d49cb719a72",
+   "expectedRound": 1
+  },
+  "status": 200
+ },
+ {
+  "who": "M",
+  "call": "EndTurn",
+  "body": {
+   "expectedCombatantId": "cb2617b7-daa5-4be0-a14b-4f7099cbdf56",
+   "expectedRound": 2
+  },
+  "status": 200
+ },
+ {
+  "who": "M",
+  "call": "EndTurn",
+  "body": {
+   "expectedCombatantId": "b39c2eb3-52b7-483d-87fa-a8e23e64102a",
+   "expectedRound": 2
+  },
+  "status": 200
+ },
+ {
+  "who": "M",
+  "call": "SubmitInitiative",
+  "body": {
+   "combatantId": "6f71e34d-97e7-43a2-8ee3-7797e1f449af",
+   "d20Face": 20
+  },
+  "status": 400,
+  "answer": {
+   "code": "failed_precondition",
+   "message": "initiative is rolled before the combat begins",
+   "details": [
+    {
+     "type": "meurpg.play.v1.EncounterBlocked",
+     "value": "CAQ",
+     "debug": {
+      "reason": "ENCOUNTER_BLOCKED_REASON_NOT_IN_SETUP"
+     }
+    }
+   ]
+  }
+ }
+]

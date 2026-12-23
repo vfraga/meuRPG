@@ -86,12 +86,13 @@
   "steps": [
    "The master removes Goblin 1 (Mais > Remover do combate, confirm)",
    "Read the log as master and as player",
-   "Try to undo"
+   "Try to undo",
+   "Again in A14, situation 26: Goblin 2 had 12 hit points and was poisoned; the question 'Remover Goblin 2 do combate?' does not say that it is for good"
   ],
   "got": "The goblin is gone from the order, the log has no line for anyone, and 'Desfazer' has nothing to undo (or offers the action before it). To get it back the master adds a new Goblin: full hit points, a new initiative, no place.",
   "should": "The master reads what happened and can take back a mistaken removal.",
   "source": "MR-013 (stories.md): 'Given the master, when they need to fix something, then they can edit an NPC's hit points (\"Dano/Cura\"), undo the last action and read the combat log.'",
-  "evidence": "sweep/evidence/A07-19.json",
+  "evidence": "sweep/evidence/A07-19.json, sweep/evidence/A14-26-removed-monster.json, sweep/evidence/A14-26-the-question-of-the-removal.png",
   "by_hand": "Add the NPC again, set its hit points, move its token (about 8 taps); the initiative is a new one.",
   "sure": "yes"
  },
@@ -595,8 +596,8 @@
    "She answers the save from a second place, signed in as herself"
   ],
   "got": "'O mestre respondeu por você: esta reação já não espera a sua resposta.' The master did nothing.",
-  "should": "It says it was already answered.",
-  "source": "Where no document speaks: everybody's page ends the same, and says what happened.",
+  "should": "It reads 'Já respondido'.",
+  "source": "MR-053 (stories.md:1706): 'the second answer to the same question reads \"Já respondido\".'",
   "evidence": "sweep/evidence/A09-07-answered-in-other-tab-blames-master.png",
   "by_hand": "none needed",
   "sure": "no, because it was seen once; the second place was a direct call, not a second browser"
@@ -617,6 +618,104 @@
   "source": "SRD 5.1, Faerie Fire: 'Any creature in the area when the spell is cast is also outlined in light if it fails a Dexterity saving throw'",
   "evidence": "sweep/evidence/A09-17-faerie-fire-hidden.json",
   "by_hand": "The master rolls the save in Dados and adds the effect to the goblin by Efeitos.",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A14-1",
+  "area": "A14",
+  "situation": 4,
+  "title": "The master undoes the hit that dropped the druid: she is 'Concentrado em Raio Lunar' again, but the beam is gone from the map.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Musgo casts Raio Lunar",
+   "The goblin hits Musgo, who had 3 hit points, for 8: she falls and the beam ends",
+   "The master taps 'Desfazer última ação' and confirms",
+   "Look at the map and the list of areas on the three pages, then undo once more"
+  ],
+  "got": "The hit points and the concentration come back. The area does not, for anyone: the beam hurts nobody any more, and it cannot be moved. After this undo nothing earlier can be undone either.",
+  "should": "The spell comes back whole, with its area on the map.",
+  "source": "rules.md:752: 'The master's \"Desfazer\" of what ended them brings them back.'",
+  "evidence": "sweep/evidence/A14-04-concentrates-without-the-beam.png, sweep/evidence/A14-04-undo-master.png, sweep/evidence/A14-04-undo-without-the-beam.json",
+  "by_hand": "Give the slot back in 'Ajustar' and have the druid cast it again, which costs her action (about 8 taps for two people).",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A14-2",
+  "area": "A14",
+  "situation": 5,
+  "title": "After the master undoes a hit, the player's phone still says 'Acertou: role o dano', and rolling answers 'Esse combate não existe mais'.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "Brasa hits Goblin 1 with the dagger; her sheet waits for the damage",
+   "The master undoes the attack",
+   "Look at Brasa's phone, then tap 'Rolar 1d4 no app'"
+  ],
+  "got": "The sheet of the undone attack stays open, with the hit and the button for the damage. The tap answers 'Esse combate não existe mais, ou você não o vê. Recarregue a página.' The fight is there, and the action is free again behind the sheet.",
+  "should": "The sheet closes, or says that the master undid the attack.",
+  "source": "Where no document speaks: everybody's page ends the same; and a message must be true.",
+  "evidence": "sweep/evidence/A14-05-undone-attack-still-asks-damage.png",
+  "by_hand": "Close the sheet, or reload (1 tap), once somebody tells the player.",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A14-3",
+  "area": "A14",
+  "situation": 9,
+  "title": "The master casts Escudo Arcano for Vela, and the log says it as if she had done it: the line has no '(pelo mestre)'.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "The goblin hits Vela; she does not answer",
+   "After 10 s the master taps 'Usar'",
+   "Read the log on Vela's phone",
+   "Compare with an attack, a cast, a move and a death save the master makes for her: those lines say '(pelo mestre)'",
+   "End her turn for her: the log has no line for it at all"
+  ],
+  "got": "'Vela conjura Escudo Arcano (1º nível), com a reação'.",
+  "should": "The same line with '(pelo mestre)' at its end.",
+  "source": "MR-053 (stories.md:1705): 'the combat log says \"(pelo mestre)\" at the end of the line, for everyone who reads it, the player too when they are back.'",
+  "evidence": "sweep/evidence/A14-08-shield-by-the-master-without-the-mark.png, sweep/evidence/A14-08-which-lines-say-by-the-master.json",
+  "by_hand": "The master says it aloud.",
+  "sure": "yes"
+ },
+ {
+  "id": "s1-A14-4",
+  "area": "A14",
+  "situation": 18,
+  "title": "The master takes 10 hit points from the concentrating druid with 'Dano/Cura', and nobody is asked for the concentration save or told that one is due.",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "Musgo concentrates on Raio Lunar in a fight",
+   "The master opens 'Dano/Cura' for her (a falling stone), taps −5 twice and 'Salvar ajuste'",
+   "Look at the master's page and at Musgo's phone"
+  ],
+  "got": "28 of 38, still concentrating. No question, no DC and no reminder on either page.",
+  "should": "The save is asked, or the master is at least told its DC, as after damage outside a fight.",
+  "source": "rules.md:723: 'When a concentrating character takes damage, the game asks its owner for the concentration save'; rules.md:1335, for damage outside a combat: 'the master's hit point correction returns the concentration DC (RN-22)'. SRD 5.1, Concentration: 'Whenever you take damage while you are concentrating on a spell, you must make a Constitution saving throw'.",
+  "evidence": "sweep/evidence/A14-18-ten-points-by-hand-no-save.png, sweep/evidence/A14-18-damage-by-hand-on-a-concentrating-druid.json",
+  "by_hand": "Remember it, ask for the roll aloud, and on a failure tap 'Encerrar concentração' (2 or 3 taps).",
+  "sure": "no, because the same button also serves for plain corrections, where no save is due; what it does was seen twice"
+ },
+ {
+  "id": "s1-A14-5",
+  "area": "A14",
+  "situation": 20,
+  "title": "An initiative typed wrong cannot be corrected once the fight has begun.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "A player types 9 instead of 19, and the master taps 'Começar o combate'",
+   "The master looks for a way to correct it: the row, its 'Mais' menu, the order",
+   "The same through the API: a new initiative, a new order"
+  ],
+  "got": "No control on the screen speaks of the initiative. The server refuses both: 'initiative is rolled before the combat begins', and an order only among combatants that are tied.",
+  "should": "The master corrects the number or the place in the order.",
+  "source": "RN-19 (rules.md:551) orders by the total; RN-02 (rules.md:106) gives the master the final word on what is corrected by hand, and does not name the initiative. A table corrects this in the first round.",
+  "evidence": "sweep/evidence/A14-20-no-initiative-in-the-menu.png, sweep/evidence/A14-20-initiative-cannot-be-corrected.json",
+  "by_hand": "End the combat and set it up again, everybody rolling anew (a dozen taps or more), or play the wrong order.",
   "sure": "yes"
  }
 ]
