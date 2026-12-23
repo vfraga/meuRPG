@@ -901,7 +901,8 @@ type CombatServiceClient interface {
 	// that rolls to hit, the targets the caller sees with the distance (the squares
 	// between the centres, rounded down, 5 ft a square: RN-21), the cover each has
 	// against this combatant's attack and whether each is too far, and the
-	// damage this combatant still has to roll or that waits for the master. For
+	// damage this combatant still has to roll or that waits for the master (a
+	// character's list has that of its creatures that left the combat too). For
 	// each spell that can be cast, it lists the targets the caller sees, with the
 	// distance and whether each is too far for the spell (spell_targets), and
 	// how many attacks of the Attack action are left (Extra Attack:
@@ -3285,7 +3286,8 @@ type CombatServiceHandler interface {
 	// that rolls to hit, the targets the caller sees with the distance (the squares
 	// between the centres, rounded down, 5 ft a square: RN-21), the cover each has
 	// against this combatant's attack and whether each is too far, and the
-	// damage this combatant still has to roll or that waits for the master. For
+	// damage this combatant still has to roll or that waits for the master (a
+	// character's list has that of its creatures that left the combat too). For
 	// each spell that can be cast, it lists the targets the caller sees, with the
 	// distance and whether each is too far for the spell (spell_targets), and
 	// how many attacks of the Attack action are left (Extra Attack:

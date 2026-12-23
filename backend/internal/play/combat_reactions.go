@@ -168,19 +168,23 @@ func (s *Service) legacyShieldPrompt(ctx context.Context, m authz.Membership, d 
 	if v.master {
 		prompt.AttackerId = t.Actor
 	}
-	s.legacyShieldAttacker(ctx, m, d, v, t, prompt)
+	named, err := withActors(ctx, s.queries, d.enc.ID, d.cs, []playdb.ReactionWindow{w})
+	if err != nil {
+		return nil, false, s.dbError(ctx, "list who opened the reaction", err)
+	}
+	s.legacyShieldAttacker(ctx, m, named, v, t, prompt)
 	return prompt, true, nil
 }
 
 // legacyShieldAttacker says who attacked, and with what, only when the viewer sees the attacker
 // (RN-20): the screen says "Capitão Goblin · Cimitarra", and a hidden attacker stays hidden.
-func (s *Service) legacyShieldAttacker(ctx context.Context, m authz.Membership, d *encounterData, v combatViewer, t windowTrigger, prompt *playv1.ReactionPrompt) {
-	j := slices.IndexFunc(d.cs, func(c playdb.Combatant) bool { return c.ID == t.Actor })
-	if j < 0 || !v.sees(d.cs[j]) {
+func (s *Service) legacyShieldAttacker(ctx context.Context, m authz.Membership, cs []playdb.Combatant, v combatViewer, t windowTrigger, prompt *playv1.ReactionPrompt) {
+	j := slices.IndexFunc(cs, func(c playdb.Combatant) bool { return c.ID == t.Actor })
+	if j < 0 || !v.sees(cs[j]) {
 		return
 	}
-	prompt.AttackerLabel = d.cs[j].Label
-	sheet, err := s.sheetOf(ctx, nil, m.CampaignID, d.cs[j])
+	prompt.AttackerLabel = cs[j].Label
+	sheet, err := s.sheetOf(ctx, nil, m.CampaignID, cs[j])
 	if err != nil {
 		return
 	}

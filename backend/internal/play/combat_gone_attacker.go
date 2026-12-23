@@ -15,9 +15,27 @@ import (
 // withAttackers is cs with the dismissed creatures that made one of the damages after them. Only who asks for the attacker of a
 // damage reads it: in any other list a dismissed creature is not in the fight.
 func withAttackers(ctx context.Context, q *playdb.Queries, encounterID string, cs []playdb.Combatant, damages ...playdb.PendingDamage) ([]playdb.Combatant, error) {
+	ids := make([]string, len(damages))
+	for i, p := range damages {
+		ids[i] = conv.OrZero(p.AttackerID)
+	}
+	return withGone(ctx, q, encounterID, cs, ids)
+}
+
+// withActors is cs with the dismissed creatures whose act opened one of the windows after them: the question still names them.
+func withActors(ctx context.Context, q *playdb.Queries, encounterID string, cs []playdb.Combatant, open []playdb.ReactionWindow) ([]playdb.Combatant, error) {
+	ids := make([]string, len(open))
+	for i, w := range open {
+		ids[i] = windowTriggerOf(w).Actor
+	}
+	return withGone(ctx, q, encounterID, cs, ids)
+}
+
+// withGone is cs with those of ids that are not in it, dismissed, after them.
+func withGone(ctx context.Context, q *playdb.Queries, encounterID string, cs []playdb.Combatant, ids []string) ([]playdb.Combatant, error) {
 	gone := map[string]bool{}
-	for _, p := range damages {
-		if id := conv.OrZero(p.AttackerID); id != "" && !slices.ContainsFunc(cs, func(c playdb.Combatant) bool { return c.ID == id }) {
+	for _, id := range ids {
+		if id != "" && !slices.ContainsFunc(cs, func(c playdb.Combatant) bool { return c.ID == id }) {
 			gone[id] = true
 		}
 	}

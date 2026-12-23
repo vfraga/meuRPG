@@ -11,6 +11,8 @@ import type { CombatClient } from './combat-client';
  */
 export class CreatureOptionsState {
   readonly data = signal<ReadonlyMap<string, GetTurnOptionsResponse>>(new Map());
+  /** The combat revision the answers on screen were asked at. */
+  readonly revision = signal(0);
   private asked = 0;
 
   async load(
@@ -18,6 +20,7 @@ export class CreatureOptionsState {
     campaignId: string,
     encounterId: string,
     ids: readonly string[],
+    revision = 0,
   ): Promise<void> {
     const mine = ++this.asked;
     const results = await Promise.allSettled(
@@ -35,6 +38,7 @@ export class CreatureOptionsState {
       }
     });
     this.data.set(next);
+    this.revision.set(revision);
   }
 
   clear(): void {

@@ -75,7 +75,11 @@ func (s *Service) reactionView(ctx context.Context, m authz.Membership, d *encou
 	if err != nil {
 		return nil, nil, err
 	}
-	wv := &windowView{s: s, ctx: ctx, m: m, v: v, d: d, names: names, byID: combatantsByID(d.cs), asleep: asleep, sun: s.sunOnce(ctx, s.queries, d.enc)}
+	named, err := withActors(ctx, s.queries, d.enc.ID, d.cs, open)
+	if err != nil {
+		return nil, nil, s.dbError(ctx, "list who opened the reactions", err)
+	}
+	wv := &windowView{s: s, ctx: ctx, m: m, v: v, d: d, names: names, byID: combatantsByID(named), asleep: asleep, sun: s.sunOnce(ctx, s.queries, d.enc)}
 	line := waitline.New()
 	windows, err := wv.openWindows(open, line)
 	if err != nil {

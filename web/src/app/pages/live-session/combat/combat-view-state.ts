@@ -46,7 +46,7 @@ import { CombatCalls } from '../../../core/combat/combat-calls';
 import { removalsOf, spellSavesOf } from '../../../core/combat/group-take-out';
 import { CombatReads } from './combat-reads';
 
-const DIALOG = '[role="dialog"], [role="alertdialog"], dialog[open]';
+export const DIALOG = '[role="dialog"], [role="alertdialog"], dialog[open]';
 const TYPING = 'input, textarea, [contenteditable]:not([contenteditable="false"])';
 
 /**

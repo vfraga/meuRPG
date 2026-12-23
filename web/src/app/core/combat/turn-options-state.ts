@@ -28,6 +28,8 @@ export class TurnOptionsState {
    * them before it decides whether to ask.
    */
   readonly settling = computed(() => this.asked() > this.shown());
+  /** The combat revision the answer on screen was asked at. */
+  readonly revision = signal(0);
   private subject = '';
   private fight = '';
   /**
@@ -41,6 +43,7 @@ export class TurnOptionsState {
     campaignId: string,
     encounterId: string,
     combatantId: string,
+    revision = 0,
   ): Promise<void> {
     const mine = this.asked() + 1;
     this.asked.set(mine);
@@ -67,6 +70,7 @@ export class TurnOptionsState {
       if (mine > this.shown()) {
         this.shown.set(mine);
         this.data.set(res);
+        this.revision.set(revision);
         this.carried.set(null);
       }
     } catch {
