@@ -91,7 +91,7 @@ The UI text is Brazilian Portuguese until i18n lands; these rules are about that
   It does not move on first load, on a query or fragment change, when the page already focused something, or while a dialog or sheet is open.
 - **Touch and keyboard:** every icon-only button has `aria-label`; a composite widget (radio cards, toolbars, segmented groups, maps) is one tab stop with arrow keys.
   The same actions exist without a pointer (a map has a list, a drag has arrows).
-- **Motion:** only in response to an action, and nothing animates under `prefers-reduced-motion: reduce` (`styles.scss` turns every transition off and shortens every animation; Playwright runs with `reducedMotion: 'reduce'`).
+- **Motion:** only in response to an action, and nothing animates under `prefers-reduced-motion: reduce` (`styles.scss` shortens every animation; Playwright runs with `reducedMotion: 'reduce'`).
 - **Live regions:** a result that appears is announced once in a polite `role="status"`; a refusal that needs attention is `role="alert"`.
 
 ## How a screen is made

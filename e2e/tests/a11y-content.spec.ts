@@ -879,11 +879,9 @@ async function scanHitEffectSheet(browser: Browser, colorScheme: 'light' | 'dark
       await p.getByRole('button', { name: `Confirmar ${d20}` }).click();
     };
 
+    await openSessionPage(p, campaignId);
     await cast(keys.frost);
     await moveTo(4, 9);
-    // The page opens after the move, here and on the next turn: the attack sheet takes the turn's options as they are when it opens, and
-    // nothing on an open page tells options read before the move from those read after it. A new page has none, so it lists no attack yet.
-    await openSessionPage(p, campaignId);
     await hit(/^Atacar com Arco curto(?!, corpo a corpo)/, /Atacar com Arco curto/, 'Goblin 2', '18');
     const parts = p.getByRole('region', { name: 'O que entra no dano' });
     await expect(parts).toContainText('Geada no Punho');
@@ -900,7 +898,6 @@ async function scanHitEffectSheet(browser: Browser, colorScheme: 'light' | 'dark
     await passTurnsToAndWait(m, campaignId, 'Pensantus', p);
     await cast(keys.flare);
     await moveTo(8, 9);
-    await openSessionPage(p, campaignId);
     await hit(/^Atacar com Adaga/, /Atacar com Adaga/, 'Goblin 1', '20');
     await expect(parts).toContainText('Geada no Punho');
     await expect(parts).toContainText('Clarão na Lâmina');
