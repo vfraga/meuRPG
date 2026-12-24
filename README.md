@@ -1,6 +1,6 @@
 # What a hit does besides its damage: before and after
 
-Names: `<screen>-<width>-<theme>-<before|after>.png`, at 2x. 03, 05, 06 and 07 have no "before": they are new.
+Names: `<screen>-<width>-<theme>-<before|after>.png`, at 2x. 03, 05, 06, 07 and 11 to 18 have no "before": they are new.
 
 ## 01-empurrao-jogador: a hit that offers a push, on the player's page (before: the same hit, no offer)
 
@@ -297,3 +297,211 @@ Names: `<screen>-<width>-<theme>-<before|after>.png`, at 2x. 03, 05, 06 and 07 h
 
 ![before](10-segunda-criatura-resultado-1280-dark-before.png)
 ![after](10-segunda-criatura-resultado-1280-dark-after.png)
+
+## 11-efeito-jogador: the card of a lasting effect a hit offers
+
+390, light
+
+![after](11-efeito-jogador-390-light-after.png)
+
+390, dark
+
+![after](11-efeito-jogador-390-dark-after.png)
+
+768, light
+
+![after](11-efeito-jogador-768-light-after.png)
+
+768, dark
+
+![after](11-efeito-jogador-768-dark-after.png)
+
+1280, light
+
+![after](11-efeito-jogador-1280-light-after.png)
+
+1280, dark
+
+![after](11-efeito-jogador-1280-dark-after.png)
+
+## 12-efeito-resultado: the note after it is applied
+
+390, light
+
+![after](12-efeito-resultado-390-light-after.png)
+
+390, dark
+
+![after](12-efeito-resultado-390-dark-after.png)
+
+768, light
+
+![after](12-efeito-resultado-768-light-after.png)
+
+768, dark
+
+![after](12-efeito-resultado-768-dark-after.png)
+
+1280, light
+
+![after](12-efeito-resultado-1280-light-after.png)
+
+1280, dark
+
+![after](12-efeito-resultado-1280-dark-after.png)
+
+## 13-empurrao-e-efeito: a push and an effect of one hit
+
+390, light
+
+![after](13-empurrao-e-efeito-390-light-after.png)
+
+390, dark
+
+![after](13-empurrao-e-efeito-390-dark-after.png)
+
+768, light
+
+![after](13-empurrao-e-efeito-768-light-after.png)
+
+768, dark
+
+![after](13-empurrao-e-efeito-768-dark-after.png)
+
+1280, light
+
+![after](13-empurrao-e-efeito-1280-light-after.png)
+
+1280, dark
+
+![after](13-empurrao-e-efeito-1280-dark-after.png)
+
+## 14-marca-mestre: the master's row of a creature marked by a cantrip
+
+390, light
+
+![after](14-marca-mestre-390-light-after.png)
+
+390, dark
+
+![after](14-marca-mestre-390-dark-after.png)
+
+768, light
+
+![after](14-marca-mestre-768-light-after.png)
+
+768, dark
+
+![after](14-marca-mestre-768-dark-after.png)
+
+1280, light
+
+![after](14-marca-mestre-1280-light-after.png)
+
+1280, dark
+
+![after](14-marca-mestre-1280-dark-after.png)
+
+## 15-dano-do-movimento-jogador: the marked creature walked: the caster's player has a damage to roll
+
+390, light
+
+![after](15-dano-do-movimento-jogador-390-light-after.png)
+
+390, dark
+
+![after](15-dano-do-movimento-jogador-390-dark-after.png)
+
+768, light
+
+![after](15-dano-do-movimento-jogador-768-light-after.png)
+
+768, dark
+
+![after](15-dano-do-movimento-jogador-768-dark-after.png)
+
+1280, light
+
+![after](15-dano-do-movimento-jogador-1280-light-after.png)
+
+1280, dark
+
+![after](15-dano-do-movimento-jogador-1280-dark-after.png)
+
+## 16-dano-do-movimento-registro: the same in the log
+
+390, light
+
+![after](16-dano-do-movimento-registro-390-light-after.png)
+
+390, dark
+
+![after](16-dano-do-movimento-registro-390-dark-after.png)
+
+768, light
+
+![after](16-dano-do-movimento-registro-768-light-after.png)
+
+768, dark
+
+![after](16-dano-do-movimento-registro-768-dark-after.png)
+
+1280, light
+
+![after](16-dano-do-movimento-registro-1280-light-after.png)
+
+1280, dark
+
+![after](16-dano-do-movimento-registro-1280-dark-after.png)
+
+## 17-dano-do-movimento-mestre: the same on the master's page
+
+390, light
+
+![after](17-dano-do-movimento-mestre-390-light-after.png)
+
+390, dark
+
+![after](17-dano-do-movimento-mestre-390-dark-after.png)
+
+768, light
+
+![after](17-dano-do-movimento-mestre-768-light-after.png)
+
+768, dark
+
+![after](17-dano-do-movimento-mestre-768-dark-after.png)
+
+1280, light
+
+![after](17-dano-do-movimento-mestre-1280-light-after.png)
+
+1280, dark
+
+![after](17-dano-do-movimento-mestre-1280-dark-after.png)
+
+## 18-dano-do-movimento-rolar: the sheet that rolls it
+
+390, light
+
+![after](18-dano-do-movimento-rolar-390-light-after.png)
+
+390, dark
+
+![after](18-dano-do-movimento-rolar-390-dark-after.png)
+
+768, light
+
+![after](18-dano-do-movimento-rolar-768-light-after.png)
+
+768, dark
+
+![after](18-dano-do-movimento-rolar-768-dark-after.png)
+
+1280, light
+
+![after](18-dano-do-movimento-rolar-1280-light-after.png)
+
+1280, dark
+
+![after](18-dano-do-movimento-rolar-1280-dark-after.png)
