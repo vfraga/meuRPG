@@ -1,0 +1,365 @@
+[
+ {
+  "id": "p2-A02-1",
+  "area": "A02",
+  "situation": 9,
+  "title": "A level 3 character is created with no subclass and nobody is ever told: not the player, not the master, not the next level up.",
+  "kind": "stuck",
+  "often": "now and then",
+  "steps": [
+   "Create a level 3 character (the table's class on a phone, or an SRD wizard through the API) and leave the subclass at \"Nenhuma\"",
+   "Open the sheet; open the master's campaign page and \"Iniciar sessão\"",
+   "Give XP to 2,700 and open the level up to 4"
+  ],
+  "got": "No pending mark in the editor, no notice on the sheet, not in the master's list of open choices, and the level up to 4 offers only the ability improvement. After the first session the sheet is locked, so the player cannot add it.",
+  "should": "The missing subclass is an open choice: said before \"Criar personagem\", or listed for the master and asked at the next level.",
+  "source": "rules.md RN-33: \"A character is not created with a choice open; a locked sheet that has one keeps working and completes it later, and a level-up also asks the choices that were left behind.\"; SRD Druid/Wizard: at 2nd level you choose a circle or tradition",
+  "evidence": "sweep/evidence/a02-sem-aviso.txt, a02-new-9.png, a02-sem-escola-ficha-390.png, a02-iniciar-sessao.png",
+  "by_hand": "The master, once somebody notices, picks the subclass in the sheet editor",
+  "sure": "yes: seen in two campaigns, one on the screen and one by API"
+ },
+ {
+  "id": "p2-A02-2",
+  "area": "A02",
+  "situation": 4,
+  "title": "A wizard is created with 3 spells in the grimoire instead of 10 and nothing says that spells are missing.",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "Create a level 3 high elf wizard with mage armor, magic missile and shield as the whole spellbook",
+   "Read the sheet's notices and the master's open choices"
+  ],
+  "got": "No notice. The master's start-session list names missing cantrips and prepared spells, and not the spellbook.",
+  "should": "The app says how many spells the book still takes (6 at level 1 and 2 more per level: 10 at level 3).",
+  "source": "SRD Wizard: \"At 1st level, you have a spellbook containing six 1st-level wizard spells of your choice.\" and \"Each time you gain a wizard level, you can add two\"",
+  "evidence": "sweep/evidence/a02-sem-aviso.txt",
+  "by_hand": "The master adds spells in the sheet editor",
+  "sure": "yes for the sheet and the master's list; the editor's own counter was not read"
+ },
+ {
+  "id": "p2-A02-3",
+  "area": "A02",
+  "situation": 25,
+  "title": "Reloading the page half-way through the character editor throws away everything the player chose.",
+  "kind": "stuck",
+  "often": "now and then",
+  "steps": [
+   "On a phone start \"Criar personagem\", fill the first steps",
+   "Reload the page (or let the phone drop the tab)",
+   "Look at the editor"
+  ],
+  "got": "The editor is empty at step 1. The guided level up does the same with the choices of its first steps; only the die rolled in the app is kept.",
+  "should": "What was chosen is still there, or can be taken up again.",
+  "source": "Nothing is lost (the brief's third measure); no document decides it",
+  "evidence": "sweep/evidence/a02-after-reload-390.png",
+  "by_hand": "none",
+  "sure": "yes for the reload; a phone that drops the tab needs a device"
+ },
+ {
+  "id": "p2-A02-4",
+  "area": "A02",
+  "situation": 19,
+  "title": "No screen lets anybody change the coins of a character.",
+  "kind": "missing",
+  "often": "each session",
+  "steps": [
+   "Open the character editor, and the sheet of a character, as owner and as master",
+   "Look for gold; find a chest worth 260 gp and convert it"
+  ],
+  "got": "The sheet shows coins (\"Sem moedas\"), but only a call to the API can set them. The gold of a found treasure reaches no purse.",
+  "should": "A table that plays with treasure writes gold somewhere on the sheet.",
+  "source": "A table plays so: no document decides who writes the purse",
+  "evidence": "sweep/evidence/a15-ouro.txt",
+  "by_hand": "Write the gold as text in the equipment items, one edit by the master per change",
+  "sure": "yes, seen on the editor of a new character; not yet on the master's editor of a locked sheet"
+ },
+ {
+  "id": "p2-A02-5",
+  "area": "A02",
+  "situation": 14,
+  "title": "The Amulet of Health is attuned and Constitution stays 16.",
+  "kind": "by-hand",
+  "often": "rare",
+  "steps": [
+   "Give the druid (CON 16) an Amulet of Health and attune it",
+   "Read Constitution and the maximum hit points"
+  ],
+  "got": "CON 16 and the same hit points; the sheet does not say that a value must be typed.",
+  "should": "CON 19 while worn, or a notice that \"Valor com item\" must be filled.",
+  "source": "SRD Amulet of Health: \"Your Constitution score is 19 while you wear this amulet.\"; stories.md MR-004 leaves the value to whoever edits",
+  "evidence": "sweep/evidence/a02-druida.txt",
+  "by_hand": "The master types 19 in \"Valor com item\", and clears it when the amulet comes off",
+  "sure": "yes"
+ },
+ {
+  "id": "p2-A02-6",
+  "area": "A02",
+  "situation": 15,
+  "title": "The warning before the first session says \"faltam 1 magia preparada\" and \"faltam 1 truque\".",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "Leave one cantrip and one prepared spell open on two sheets",
+   "As master open \"Iniciar sessão\""
+  ],
+  "got": "\"faltam 1 truque\", \"faltam 1 magia preparada\"",
+  "should": "\"falta 1 truque\", \"falta 1 magia preparada\"",
+  "source": "Portuguese grammar; the sheet itself says \"Falta uma escolha\"",
+  "evidence": "sweep/evidence/a02-iniciar-sessao.png",
+  "by_hand": "none",
+  "sure": "yes, in two campaigns"
+ },
+ {
+  "id": "p2-A02-7",
+  "area": "A02",
+  "situation": 15,
+  "title": "After the session starts the master's campaign page goes on calling every sheet \"Rascunho\" until it is reloaded.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "As master start the session from the campaign page",
+   "Read the list of characters without reloading"
+  ],
+  "got": "All sheets still \"Rascunho\" next to \"6 fichas travadas\"; after a reload the lock is shown.",
+  "should": "The list shows the lock at once, as the player's own sheet does.",
+  "source": "stories.md MR-006: \"the sheet shows \"Travada\" without a reload\"",
+  "evidence": "sweep/evidence/a02-rascunho-depois-de-iniciar.png",
+  "by_hand": "Reload the page",
+  "sure": "yes, in two campaigns"
+ },
+ {
+  "id": "p2-A02-8",
+  "area": "A02",
+  "situation": 10,
+  "title": "A druid puts on a metal breastplate and shield and the app says nothing.",
+  "kind": "by-hand",
+  "often": "rare",
+  "steps": [
+   "Give a druid the breastplate (Peitoral)",
+   "Read the notices"
+  ],
+  "got": "AC 19 and no notice about metal.",
+  "should": "A notice, as armor without proficiency has.",
+  "source": "SRD Druid: \"druids will not wear armor or use shields made of metal\"",
+  "evidence": "sweep/evidence/a02-druida.txt",
+  "by_hand": "The master says no at the table and changes the armor",
+  "sure": "yes"
+ },
+ {
+  "id": "p2-A02-9",
+  "area": "A02",
+  "situation": 2,
+  "title": "The Circle of the Land's extra cantrip may be one the druid already has, and the druid is one cantrip short.",
+  "kind": "false",
+  "often": "rare",
+  "steps": [
+   "Make a Land druid with produce flame and shillelagh",
+   "Choose shillelagh again as \"Truque adicional\""
+  ],
+  "got": "The option is offered without a reason against it, and the character is created with 2 cantrips instead of 3.",
+  "should": "A cantrip already known is dotted, with the reason.",
+  "source": "SRD: \"you learn one additional druid cantrip of your choice\"; stories.md MR-040 dots languages and tools \"the character already has\"",
+  "evidence": "sweep/evidence/a02-druida.txt",
+  "by_hand": "The master changes the choice in the editor",
+  "sure": "yes by API; the dotted state was not looked at on the screen"
+ },
+ {
+  "id": "p2-A02-10",
+  "area": "A02",
+  "situation": 12,
+  "title": "A staff that asks for attunement can be used by somebody who is not attuned to it.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Give the druid a Staff of the Woodlands and do not attune it",
+   "As the player tap \"Usar\", or spend one charge"
+  ],
+  "got": "The charge is spent (10, 9, 8) and nothing is said.",
+  "should": "Refused, or a warning, until the staff is attuned.",
+  "source": "SRD: \"Some magic items require a creature to form a bond with them before their magical properties can be used.\"",
+  "evidence": "sweep/evidence/a02-druida.txt",
+  "by_hand": "The master corrects the charges and says no",
+  "sure": "yes, twice"
+ },
+ {
+  "id": "p2-A02-11",
+  "area": "A02",
+  "situation": 17,
+  "title": "With Mage Armor on, the sheet says Armor Class 13 and the session says 16.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "The wizard casts mage armor in the session",
+   "Open \"Ficha\" in the session and then \"Abrir a ficha completa\""
+  ],
+  "got": "The session panel reads CA 16, the full sheet reads \"Classe de Armadura 13\" and nothing about the spell.",
+  "should": "The same number on both, or a line on the sheet that a spell changes it now.",
+  "source": "Everybody's page ends the same (the brief's third measure); SRD Mage Armor: base AC 13 + Dexterity modifier",
+  "evidence": "sweep/evidence/a02-maga-armadura-arcana.png",
+  "by_hand": "Read the session panel",
+  "sure": "yes"
+ },
+ {
+  "id": "p2-A02-12",
+  "area": "A02",
+  "situation": 18,
+  "title": "The druid's sheet goes on showing the druid's own AC, Strength and attacks during Wild Shape.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "Turn the druid into a wolf",
+   "Open the full sheet on the phone"
+  ],
+  "got": "The top of the sheet reads AC 17 and the druid's own scores and attacks; only the block \"Criaturas\" far below says \"Na forma de Lobo\".",
+  "should": "The sheet says at the top that a form is on, or shows its numbers.",
+  "source": "SRD Wild Shape: your game statistics are replaced by the statistics of the beast",
+  "evidence": "sweep/evidence/a02-druida-lobo-390.png",
+  "by_hand": "Read the creature block or the session",
+  "sure": "yes"
+ },
+ {
+  "id": "p2-A02-13",
+  "area": "A02",
+  "situation": 24,
+  "title": "A player who has the sheet open does not see what the master changes on it until they reload.",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "Open the wizard's full sheet as the player",
+   "As the master change the name and take 2 off Strength",
+   "Wait 20 seconds"
+  ],
+  "got": "The old name and score stay on the player's page; a reload shows the new ones.",
+  "should": "The page changes by itself or says that the sheet changed.",
+  "source": "Everybody's page ends the same (the brief's third measure)",
+  "evidence": "sweep/evidence/a02-maga-armadura-arcana.png",
+  "by_hand": "Reload the page",
+  "sure": "no, because it was timed once for the name and seen once for the score"
+ },
+ {
+  "id": "p2-A02-14",
+  "area": "A02",
+  "situation": 1,
+  "title": "On the master's campaign page the line under a character breaks in the middle of a word (\"de um jogador se / m nome\").",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "On a 1280 px wide laptop open the campaign page with players who set no name"
+  ],
+  "got": "\"de um jogador se\" and \"m nome\" on the next line.",
+  "should": "The line breaks between words.",
+  "source": "How Portuguese is written",
+  "evidence": "sweep/evidence/a02-mestre-campanha.png",
+  "by_hand": "none",
+  "sure": "yes"
+ },
+ {
+  "id": "p2-A15-1",
+  "area": "A15",
+  "situation": 7,
+  "title": "The druid's level up counts a spell that the circle already prepares as one of the new choices, and one place is wasted.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Level a Land (forest) druid from 3 to 4 on the guided page",
+   "Choose \"Pele de Árvore\", which the circle always prepares",
+   "Confirm"
+  ],
+  "got": "The page says \"8 de 8: completo\" and the summary \"Novas: Pele de Árvore e Aprimorar Habilidade 6 → 8\"; the sheet then says \"7 de 8 preparadas\".",
+  "should": "The circle's spells are left out of the list, or marked and not counted.",
+  "source": "The sheet itself: \"Mais 2 sempre preparadas, do Círculo da Terra, fora do limite.\"",
+  "evidence": "sweep/evidence/a15-subir-druida-pele-390.png, a15-subir-druida-5-390.png, a15-subir-druida-fim-390.png, a15-subir-druida.txt",
+  "by_hand": "Prepare another after the next long rest, or the master changes the list",
+  "sure": "yes: on the page once and by API in a second campaign"
+ },
+ {
+  "id": "p2-A15-2",
+  "area": "A15",
+  "situation": 6,
+  "title": "A player who rolls a bad hit die on the level up can still take the average.",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "Roll the hit die in the app for the new level (it gave 3)",
+   "Choose the average (5) and confirm"
+  ],
+  "got": "The level is saved with the average; the master reads only \"average\".",
+  "should": "A die that was rolled counts, or the master reads that it was rolled and left.",
+  "source": "rules.md, table rules: \"roll, the average, or the player chooses between the two\"; no document says whether a rolled die binds. A table plays that you choose first",
+  "evidence": "sweep/evidence/a15-subir-bruxo.txt",
+  "by_hand": "The master sets the campaign to roll or to average only",
+  "sure": "yes for the behaviour, no for the verdict, because the documents are silent"
+ },
+ {
+  "id": "p2-A15-3",
+  "area": "A15",
+  "situation": 20,
+  "title": "\"9 personagens subiram de nível\" in a campaign of six characters.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "Five characters go from 3 to 4 and most of them to 5",
+   "As master open the campaign page"
+  ],
+  "got": "The notice counts level ups as characters: 9 of 6.",
+  "should": "The number of characters, or \"9 subidas de nível\".",
+  "source": "What the sentence says is not true",
+  "evidence": "sweep/evidence/a15-historico-xp.png",
+  "by_hand": "none",
+  "sure": "no, because it was seen once"
+ },
+ {
+  "id": "p2-A15-4",
+  "area": "A15",
+  "situation": 6,
+  "title": "The ability step of the level up points to the wrong step for hit points.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "Open the level up from 3 to 4",
+   "Read the note under \"O que muda com o aumento\""
+  ],
+  "got": "\"também muda os pontos de vida (passo 2)\", while the player is on step 2 and hit points are step 3.",
+  "should": "\"passo 3\"",
+  "source": "The steps listed on the same page",
+  "evidence": "sweep/evidence/a15-subir-druida-2-390.png",
+  "by_hand": "none",
+  "sure": "yes, on two sheets"
+ },
+ {
+  "id": "p2-A15-5",
+  "area": "A15",
+  "situation": 8,
+  "title": "The summary of the warlock's level 5 leaves out the new invocation and the second beam.",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "Level a warlock from 4 to 5 and choose Armadura de Sombras",
+   "Read \"O que muda\" before confirming"
+  ],
+  "got": "It lists the new spell and \"Rajada Mística +6 · 1d10+4 → +7 · 1d10+4\"; the invocation and the second ray are not there.",
+  "should": "What was chosen, and one ray becoming two.",
+  "source": "stories.md MR-040: the summary shows what changes; \"the server ... lists the attacks whose to-hit or damage the level moves\"",
+  "evidence": "sweep/evidence/a15-subir-bruxo-5-resumo-390.png",
+  "by_hand": "Go back a step to check",
+  "sure": "no, because it was seen once"
+ },
+ {
+  "id": "p2-A15-6",
+  "area": "A15",
+  "situation": 20,
+  "title": "The question before undoing XP does not say who has already gone up a level with it.",
+  "kind": "confusing",
+  "often": "rare",
+  "steps": [
+   "Give 20,000 XP and let the characters level up",
+   "As master tap \"Desfazer\" on the last award"
+  ],
+  "got": "It says only that each loses 4,000 XP. After the undo a level 4 druid stood with 147 XP and nobody was told.",
+  "should": "The question names the ones whose level the XP no longer reaches.",
+  "source": "rules.md RN-09: \"the undo takes back what each sheet gained\"; the level is not decided there",
+  "evidence": "sweep/evidence/a15-desfazer-pergunta.png",
+  "by_hand": "The master looks at each sheet and lowers the level in the editor",
+  "sure": "yes"
+ }
+]

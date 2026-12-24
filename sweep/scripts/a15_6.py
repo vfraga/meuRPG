@@ -1,0 +1,12 @@
+exec(open('a15_4.py').read().split("print(s(aw(")[0])
+exec("def opts"+open('a15_4.py').read().split("def opts")[1].split("print('at 0")[0])
+print('stale rev',short(P['druida']('LevelUpCharacter',campaignId=C,characterId=ids['druida'],revision=1,choices={'classKey':'class:druid','hitPoints':AV}),250))
+print('master levels',up('druida','class:druid',who='mestre',hitPoints=AV,preparedSpellKeys=['spell:call-lightning']))
+print('Urze',up('druida','class:druid',hitPoints=AV,preparedSpellKeys=['spell:conjure-animals']))
+print('Urze again',up('druida','class:druid',hitPoints=AV))
+print('Ferro',up('art1',eng,hitPoints=AV)); print('Latão',up('art2',eng,hitPoints=AV))
+print('maga off book',up('maga','class:wizard',hitPoints=AV,knownSpellKeys=['spell:fireball','spell:counterspell'],preparedSpellKeys=['spell:fly']))
+print('maga',up('maga','class:wizard',hitPoints=AV,knownSpellKeys=['spell:fireball','spell:counterspell'],preparedSpellKeys=['spell:fireball']))
+print(hp())
+for w in ('art1','art2','druida','maga'):
+    d=derived(G(w,w)); print(w,[(a.get('namePt'),a.get('attackBonus'),a.get('damage'),a.get('beams')) for a in d.get('attacks',[])],[i['message'] for i in d.get('issues',[])], d.get('speedFt'),d['armorClass'])
