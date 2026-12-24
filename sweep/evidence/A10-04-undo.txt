@@ -1,0 +1,36 @@
+[Mestre] TakeRest {"kind": "REST_KIND_LONG"} -> {"vitals": [{"characterId": "50c93f09-c846-4a51-b022-2405e8614eec", "name": "Ivo", "playerUserId": "39f0086a-9de7-4e66-abd1-dd48bb74d8a2", "hitPointsCurrent": 24, "hitPointsMax": 24, "pactSlots": {"slotLevel": 2, "total": 2}, "hitDice": [{"faces": 8, "count": 3}], "hitDiceTotal": 3, "revision": 19, "updatedAt": "2026-12-24T23:41:58.268448Z", "resources": [{"key": "infernal_legacy_hellish_rebuke", "namePt": "Legado Infernal: Repreensão Infernal", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "exhaustionLevel": 1, "attunementOpen": true}]}
+potions ["m10", "m11", "m12", "m13", "m14", "m15", "m16", "m17", "m18"]
+Bela walks, then drinks by mistake, then the master undoes
+[J2] MoveCombatant {"encounterId": "c21da701-f0d3-407f-9e77-8071db0ea1ae", "combatantId": "c0c1b3dc-3670-4f3a-80d2-88d3f907b839", "col": 6, "row": 6} -> {"keys": ["encounter"]}
+[J2] UseConsumable {"characterId": "e9896883-baf8-457b-94eb-a8ec68110544", "entryId": "m10", "typedFaces": [1, 1]} -> {"entryId": "m10", "itemKey": "item:potion-of-healing-common", "itemNamePt": "Poção de cura", "outcome": "CONSUMABLE_USE_OUTCOME_HEALED", "diceText": "2d4+2", "faces": [1, 1], "rollTotal": 4, "healed": 4, "targetCharacterId": "e9896883-baf8-457b-94eb-a8ec68110544", "vitals": [{"characterId": "e9896883-baf8-457b-94eb-a8ec68110544", "name": "Bela", "playerUserId": "37856324-6b0e-43de-afe5-29ec9f7c06a6", "hitPointsCurrent": 14, "hitPointsMax": 32, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 3}, {"level": 3, "total": 2}], "hitDice": [{"faces": 6, "count": 5}], "hitDiceTotal": 5, "revision": 19, "updatedAt": "2026-12-24T23:42:00.592607Z", "resources": [{"key": "arcane_recovery", "namePt": "Recuperação Arcana", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "arcaneRecoveryAllowance": 3, "attunementOpen": true, "prepareOpen": true}]}
+   log for Mestre: {"kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "round": 1}
+   log for Mestre: {"kind": "COMBAT_LOG_KIND_MOVED", "round": 1, "actorLabel": "Bela", "distanceFt": 7, "distanceDft": 71, "spentDft": 71}
+   log for Mestre: {"kind": "COMBAT_LOG_KIND_CONSUMABLE_USED", "round": 1, "actorLabel": "Bela", "consumableUse": {"itemNamePt": "Poção de cura", "outcome": "CONSUMABLE_USE_OUTCOME_HEALED", "diceText": "2d4+2", "faces": [1, 1], "rollTotal": 4, "healed": 4, "kind": "CONSUMABLE_KIND_POTION"}}
+what the master may undo now: null [["COMBAT_LOG_KIND_CONSUMABLE_USED", null], ["COMBAT_LOG_KIND_MOVED", null], ["COMBAT_LOG_KIND_COMBAT_BEGUN", null], ["COMBAT_LOG_KIND_MONSTERS_ADDED", null]]
+[Mestre] UndoLastAction {"encounterId": "c21da701-f0d3-407f-9e77-8071db0ea1ae", "expectedEventId": null} -> REFUSED invalid_argument expected_event_id must be a UUID []
+   after the undo [Mestre reads] {"label": "Bela", "hitPointsCurrent": 14, "hitPointsMax": 32, "hitPointsTemporary": 0, "armorClass": 13, "speedFt": 25, "movementLeftFt": 17, "actionUsed": true}
+   after the undo [J2 reads] {"label": "Bela", "speedFt": 25, "movementLeftFt": 17, "actionUsed": true}
+potions ["m11", "m12", "m13", "m14", "m15", "m16", "m17", "m18"]
+[J2] EndTurn {"encounterId": "c21da701-f0d3-407f-9e77-8071db0ea1ae", "expectedCombatantId": "c0c1b3dc-3670-4f3a-80d2-88d3f907b839"} -> {"keys": ["encounter"]}
+## 6 druid heals by a cure in the fight; undo two actions later
+[J3] CastSpell {"encounterId": "c21da701-f0d3-407f-9e77-8071db0ea1ae", "casterId": "090c6643-68a0-4c3a-a36b-4fc7c54eaab4", "spellKey": "spell:cure-wounds", "targets": [{"combatantId": "040e4393-13c3-4090-afaa-66ac1f91369a"}], "slot": {"level": 1}} -> REFUSED failed_precondition it is not this combatant's turn [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN"}]
+pending []
+   healed [Mestre reads] {"label": "Ivo", "hitPointsCurrent": 2, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "conditions": ["condition:exhaustion"], "speedFt": 30, "movementLeftFt": 30}
+   healed [J4 reads] {"label": "Ivo", "conditions": ["condition:exhaustion"], "speedFt": 30, "movementLeftFt": 30}
+   healed [J2 reads] {"label": "Ivo"}
+   log for J2: {"kind": "COMBAT_LOG_KIND_CONSUMABLE_USED", "round": 1, "actorLabel": "Bela", "consumableUse": {"itemNamePt": "Poção de cura", "outcome": "CONSUMABLE_USE_OUTCOME_HEALED", "diceText": "2d4+2", "faces": [1, 1], "rollTotal": 4, "healed": 4, "kind": "CONSUMABLE_KIND_POTION"}}
+[J3] EndTurn {"encounterId": "c21da701-f0d3-407f-9e77-8071db0ea1ae", "expectedCombatantId": "2a2f6d8e-4e11-4036-86d8-c50c5bd7636b"} -> REFUSED permission_denied only the combatant's player or the master may do this []
+[J4] CastSpell {"encounterId": "c21da701-f0d3-407f-9e77-8071db0ea1ae", "casterId": "040e4393-13c3-4090-afaa-66ac1f91369a", "spellKey": "spell:eldritch-blast", "targets": [{"combatantId": "2a2f6d8e-4e11-4036-86d8-c50c5bd7636b"}], "d20Face": 2} -> REFUSED failed_precondition it is not this combatant's turn [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN"}]
+    [Mestre reads] {"label": "Ivo", "hitPointsCurrent": 2, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "conditions": ["condition:exhaustion"], "speedFt": 30, "movementLeftFt": 30}
+[J4] EndTurn {"encounterId": "c21da701-f0d3-407f-9e77-8071db0ea1ae", "expectedCombatantId": "2a2f6d8e-4e11-4036-86d8-c50c5bd7636b"} -> REFUSED permission_denied only the combatant's player or the master may do this []
+[Mestre] UndoLastAction {"encounterId": "c21da701-f0d3-407f-9e77-8071db0ea1ae", "expectedEventId": null} -> REFUSED invalid_argument expected_event_id must be a UUID []
+   after the undos [Mestre reads] {"label": "Ivo", "hitPointsCurrent": 2, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "conditions": ["condition:exhaustion"], "speedFt": 30, "movementLeftFt": 30}
+   after the undos [J4 reads] {"label": "Ivo", "conditions": ["condition:exhaustion"], "speedFt": 30, "movementLeftFt": 30}
+    vitals read by J3: {"name": "Sálvia", "hitPointsCurrent": 24, "hitPointsMax": 24, "slots": ["1:4/4", "2:2/2"], "pact": null, "res": {"Forma Selvagem": "2/2", "Recuperação Natural": "1/1"}}
+turn of Goblin
+## 25 two heals at the same moment near the maximum
+[Mestre] EndEncounter {"encounterId": "c21da701-f0d3-407f-9e77-8071db0ea1ae"} -> {"keys": ["encounter"]}
+[J2] UseConsumable {"characterId": "e9896883-baf8-457b-94eb-a8ec68110544", "entryId": "m11", "targetCharacterId": "50c93f09-c846-4a51-b022-2405e8614eec", "typedFaces": [4, 4]} -> {"entryId": "m11", "itemKey": "item:potion-of-healing-common", "itemNamePt": "Poção de cura", "outcome": "CONSUMABLE_USE_OUTCOME_HEALED", "diceText": "2d4+2", "faces": [4, 4], "rollTotal": 10, "targetCharacterId": "50c93f09-c846-4a51-b022-2405e8614eec"}
+[J3] CastSpellOutsideCombat {"casterCharacterId": "55796047-6cd0-4576-b699-0fba0612fd6b", "spellKey": "spell:cure-wounds", "slot": {"level": 1}, "targetIds": ["50c93f09-c846-4a51-b022-2405e8614eec"], "typedSum": 8} -> {"keys": ["cast", "vitals"]}
+    vitals read by J4: {"name": "Ivo", "hitPointsCurrent": 24, "hitPointsMax": 24, "exhaustionLevel": 1, "slots": [], "pact": {"slotLevel": 2, "total": 2}, "res": {"Legado Infernal: Repreensão Infernal": "1/1"}}
+    vitals read by J3: {"name": "Sálvia", "hitPointsCurrent": 24, "hitPointsMax": 24, "slots": ["1:3/4", "2:2/2"], "pact": null, "res": {"Forma Selvagem": "2/2", "Recuperação Natural": "1/1"}}

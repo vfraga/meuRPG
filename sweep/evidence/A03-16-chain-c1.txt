@@ -1,0 +1,33 @@
+[Mestre] MoveCombatant {"encounterId": "383e14fc-8550-459d-889a-553f3ed26a88", "combatantId": "768e5dc3-e733-4c58-bb6f-93cdade849d3", "col": 6, "row": 4, "forced": true} -> {"keys": ["encounter"]}
+1 cast
+[J1] CastSpell {"encounterId": "383e14fc-8550-459d-889a-553f3ed26a88", "casterId": "e986e237-f7bc-48df-9b29-5ee82d0cf99f", "spellKey": "spell:lasca-gelida@mesa", "targets": [{"combatantId": "768e5dc3-e733-4c58-bb6f-93cdade849d3"}], "slot": {"level": 1}, "d20Face": 18} -> {"keys": ["encounter", "cast"]}
+[J1] RollDamage {"encounterId": "383e14fc-8550-459d-889a-553f3ed26a88", "pendingDamageId": "03706a0b-bbd5-418b-9110-4139a2f2d297", "rollInApp": true} -> {"keys": ["encounter", "pendingDamage"]}
+    [Mestre reads] {"label": "Ogro", "hitPointsCurrent": 49, "hitPointsMax": 59, "hitPointsTemporary": 0, "armorClass": 11, "state": "COMBATANT_STATE_HURT", "speedFt": 40, "movementLeftFt": 40, "effects": [["Lasca Gélida", null, "Resta 1 rodada: acaba no turno de Runa, na rodada 3."]], "labels": [{"effectId": "04a67e97-6bfa-418d-b3ec-2e665c4a7222", "textPt": "Gelado"}]}
+    [J1 reads] {"label": "Ogro", "state": "COMBATANT_STATE_HURT", "labels": [{"effectId": "04a67e97-6bfa-418d-b3ec-2e665c4a7222", "textPt": "Gelado"}]}
+    [J2 reads] {"label": "Ogro", "state": "COMBATANT_STATE_HURT", "labels": [{"effectId": "04a67e97-6bfa-418d-b3ec-2e665c4a7222", "textPt": "Gelado"}]}
+[J1] EndTurn {"encounterId": "383e14fc-8550-459d-889a-553f3ed26a88", "expectedCombatantId": "e986e237-f7bc-48df-9b29-5ee82d0cf99f"} -> {"keys": ["encounter"]}
+2 weapon with reach at 10 ft
+[J1] RollAttack {"encounterId": "383e14fc-8550-459d-889a-553f3ed26a88", "attackerId": "e986e237-f7bc-48df-9b29-5ee82d0cf99f", "targetId": "768e5dc3-e733-4c58-bb6f-93cdade849d3", "attackKey": "weapon:martelo-corrente@mesa", "d20Face": 18} -> {"keys": ["encounter", "roll", "pendingDamage"]}
+[J1] RollDamage {"encounterId": "383e14fc-8550-459d-889a-553f3ed26a88", "pendingDamageId": "3db8aab6-07f9-4aa5-9db5-2872975df770", "typedSum": 7} -> {"keys": ["encounter", "pendingDamage"]}
+    [Mestre reads] {"label": "Ogro", "hitPointsCurrent": 42, "hitPointsMax": 59, "hitPointsTemporary": 0, "armorClass": 11, "state": "COMBATANT_STATE_HURT", "speedFt": 40, "movementLeftFt": 40}
+3 two later actions: a walk and a barrier
+[J1] MoveCombatant {"encounterId": "383e14fc-8550-459d-889a-553f3ed26a88", "combatantId": "e986e237-f7bc-48df-9b29-5ee82d0cf99f", "col": 3, "row": 4} -> {"keys": ["encounter"]}
+[J1] UseFeature {"encounterId": "383e14fc-8550-459d-889a-553f3ed26a88", "combatantId": "e986e237-f7bc-48df-9b29-5ee82d0cf99f", "actionKey": "feature:subclass-bombardeiro-67eae2--barreira-de-faiscas@mesa", "targetIds": ["4f4a6d40-0eec-4d0f-95bb-297ce621f7fd"]} -> REFUSED failed_precondition the targets cannot be picked [{"reason": "ENCOUNTER_BLOCKED_REASON_FEATURE_TARGET", "combatantIds": ["4f4a6d40-0eec-4d0f-95bb-297ce621f7fd"]}]
+    [Mestre reads] {"label": "Bela", "hitPointsCurrent": 32, "hitPointsMax": 32, "hitPointsTemporary": 0, "armorClass": 13, "speedFt": 25, "movementLeftFt": 25}
+4 the master undoes three
+[Mestre] UndoLastAction {"encounterId": "383e14fc-8550-459d-889a-553f3ed26a88", "expectedEventId": "0d1a0ee1-0040-4be0-94fe-ebadc0d223bd"} -> {"keys": ["encounter"]}
+[Mestre] UndoLastAction {"encounterId": "383e14fc-8550-459d-889a-553f3ed26a88", "expectedEventId": "4d7ba275-0a45-403c-9f9c-48d7e8e9d68b"} -> {"keys": ["encounter"]}
+[Mestre] UndoLastAction {"encounterId": "383e14fc-8550-459d-889a-553f3ed26a88", "expectedEventId": "3bfac399-bd2d-4333-8dba-ba1257fb49ef"} -> {"keys": ["encounter"]}
+[Mestre] UndoLastAction {"encounterId": "383e14fc-8550-459d-889a-553f3ed26a88", "expectedEventId": null} -> REFUSED invalid_argument expected_event_id must be a UUID []
+    [Mestre reads] {"label": "Ogro", "hitPointsCurrent": 49, "hitPointsMax": 59, "hitPointsTemporary": 0, "armorClass": 11, "state": "COMBATANT_STATE_HURT", "speedFt": 40, "movementLeftFt": 40}
+    [J1 reads] {"label": "Ogro", "state": "COMBATANT_STATE_HURT"}
+    [J2 reads] {"label": "Ogro", "state": "COMBATANT_STATE_HURT"}
+    [Mestre reads] {"label": "Bela", "hitPointsCurrent": 32, "hitPointsMax": 32, "hitPointsTemporary": 0, "armorClass": 13, "speedFt": 25, "movementLeftFt": 25}
+    [Mestre reads] {"label": "Runa", "hitPointsCurrent": 35, "hitPointsMax": 35, "hitPointsTemporary": 0, "armorClass": 17, "speedFt": 25, "movementLeftFt": 25}
+    [J1 reads] {"label": "Runa", "speedFt": 25, "movementLeftFt": 25}
+    vitals read by J1: {"name": "Runa", "hitPointsCurrent": 35, "hitPointsMax": 35, "slots": ["1:2/3"], "pact": null, "res": {"Remendo Rúnico": "2/2", "Canhão de Bolso": "1/1", "Barreira de Faíscas": "2/2"}}
+5 end and long rest
+[Mestre] EndEncounter {"encounterId": "383e14fc-8550-459d-889a-553f3ed26a88"} -> {"keys": ["encounter"]}
+[Mestre] TakeRest {"kind": "REST_KIND_LONG"} -> {"vitals": [{"characterId": "3d28e3d7-c159-472a-98dc-b721e3762b69", "name": "Runa", "playerUserId": "9a508549-467b-400c-a60e-d648f75f80d3", "hitPointsCurrent": 35, "hitPointsMax": 35, "spellSlots": [{"level": 1, "total": 3}], "hitDice": [{"faces": 8, "count": 4}], "hitDiceTotal": 4, "revision": 24, "updatedAt": "2026-12-24T23:56:14.337275Z", "resources": [{"key": "runas", "namePt": "Remendo Rúnico", "total": 2, "recharge": "RECHARGE_LONG_REST"}, {"key": "canhoes", "namePt": "Canhão de Bolso", "total": 1, "recharge": "RECHARGE_LONG_REST"}, {"key": "barreiras", "namePt": "Barreira de Faíscas", "total": 2, "recharge": "RECHARGE_LONG_REST"}], "attunementOpen": true, "prepareOpen": true}]}
+    vitals read by J1: {"name": "Runa", "hitPointsCurrent": 35, "hitPointsMax": 35, "slots": ["1:3/3"], "pact": null, "res": {"Remendo Rúnico": "2/2", "Canhão de Bolso": "1/1", "Barreira de Faíscas": "2/2"}}
+    vitals read by Mestre: {"name": "Runa", "hitPointsCurrent": 35, "hitPointsMax": 35, "slots": ["1:3/3"], "pact": null, "res": {"Remendo Rúnico": "2/2", "Canhão de Bolso": "1/1", "Barreira de Faíscas": "2/2"}}

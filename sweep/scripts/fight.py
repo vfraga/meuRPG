@@ -12,13 +12,16 @@ class Fight:
     def __init__(s,parts=(),monsters=(),name='Luta',mode='ENCOUNTER_MODE_GRID',order=None,hidden=False,begin=True):
         s.id=M('StartEncounter',name=name,participants=[{'characterId':c} for c in parts],mode=mode,monsters=[{'creatureKey':k,'count':n} for k,n in monsters],monstersHidden=hidden,_quiet=True)['encounter']['id']
         if not begin: return
+        order=order or []
         for c in s.e()['combatants']:
-            if 'initiative' not in c: M.t('SubmitInitiative',encounterId=s.id,combatantId=c['id'],rollInApp=True,_quiet=True)
-        ids=[c['id'] for c in s.e()['combatants'] if not c.get('ownerCharacterId')]
-        if order: 
-            o=[s.c(x)['id'] for x in order]; ids=o+[i for i in ids if i not in o]
-            M('SetInitiativeOrder',encounterId=s.id,combatantIds=ids,_quiet=True)
-        else: M.t('SetInitiativeOrder',encounterId=s.id,combatantIds=ids,_quiet=True)
+            if 'initiative' in c or c.get('ownerCharacterId'): continue
+            face=20-3*order.index(c['label']) if c['label'] in order else 1
+            r=M.t('SubmitInitiative',encounterId=s.id,combatantId=c['id'],d20Face=max(face,1),_quiet=True)
+            if isinstance(r,Err): log('initiative',c['label'],str(r))
+        by={}
+        for c in s.e()['combatants']: by.setdefault((c.get('initiative'),c.get('initiativeBonus',0)),[]).append(c['id'])
+        for ids in by.values():
+            if len(ids)>1: M.t('SetInitiativeOrder',encounterId=s.id,combatantIds=ids,_quiet=True)
         M('BeginCombat',encounterId=s.id,_quiet=True)
     def e(s,who=M): return who('GetEncounter',_quiet=True).get('encounter',{})
     def c(s,x,who=M):
@@ -47,7 +50,10 @@ class Fight:
             if c.get('deathSaveDue'): M.t('RollDeathSave',encounterId=s.id,combatantId=c['id'],rollInApp=True)
     def opts(s,x,who=M): return who('GetTurnOptions',encounterId=s.id,combatantId=s.c(x)['id'],_quiet=True)
     def do(s,who,rpc,**b): return who.t(rpc,encounterId=s.id,**b)
-    def hp(s,x,n): return M('AdjustCombatantHitPoints',encounterId=s.id,combatantId=s.c(x)['id'],hitPoints=n,_quiet=True)
+    def hp(s,x,n):
+        c=s.c(x)
+        if c['kind']=='COMBATANT_KIND_PLAYER' or c.get('characterId') in (S.get('p') or {}).values(): return M.t('AdjustCharacterVitals',characterId=c['characterId'],expectedRevision=vit(c['characterId']).get('revision',0),hitPointsCurrent=n,_quiet=True)
+        return M('AdjustCombatantHitPoints',encounterId=s.id,combatantId=s.c(x)['id'],hitPoints=n,_quiet=True)
     def attack(s,who,a,t,key,face=18,**k): return s.do(who,'RollAttack',attackerId=s.c(a)['id'],targetId=s.c(t)['id'],attackKey=key,d20Face=face,**k)
     def dmg(s,who,p,**k): return s.do(who,'RollDamage',pendingDamageId=p,**(k or {'rollInApp':True}))
     def pend(s,x): return s.opts(x).get('pendingDamages',[])
@@ -59,7 +65,7 @@ class Fight:
         u=who('ListCombatLog',encounterId=s.id,_quiet=True).get('undoableEventId'); return s.do(who,'UndoLastAction',expectedEventId=u)
     def tail(s,n=3,who=M):
         r=who('ListCombatLog',encounterId=s.id,_quiet=True); es=[x for rr in r['rounds'] for x in rr['entries']]
-        es.sort(key=lambda x:int(x.get('seq',0)))
+        es=sorted(es,key=lambda x:x.get('at',''))
         for x in es[-n:]: log(f'   log for {who.name}:',{k:v for k,v in x.items() if k not in('id','at','seq','undoable','actorId','targetId')})
     def close(s): return M.t('EndEncounter',encounterId=s.id)
 def end_any():

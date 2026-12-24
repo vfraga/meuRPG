@@ -1,0 +1,6 @@
+before [["Canhão Rúnico", "Fica por até 1 hora.", 15]]
+after a long rest (8 hours) [["Canhão Rúnico", "Fica por até 1 hora.", 15]]
+[Mestre] AdvanceGameTime {"seconds": 7200} -> {}
+after two more hours [["Canhão Rúnico", "Fica por até 1 hora.", 15]]
+after a short rest [["Canhão Rúnico", "Fica por até 1 hora.", 15]]
+effects []

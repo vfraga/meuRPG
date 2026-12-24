@@ -1,0 +1,74 @@
+## runa CHARACTER_STATE_LOCKED null
+  contentVersion "srd51@a8abc93b235c+fx.78+mesa.12"
+  raceNamePt "Povo do Bronze"
+  backgroundNamePt "Aventureiro"
+  classes [{"classKey": "class:ferreiro-de-runas@mesa", "namePt": "Ferreiro de Runas", "level": 3, "subclassNamePt": "Bombardeiro"}]
+  totalLevel 3
+  proficiencyBonus 2
+  abilities [{"ability": "ABILITY_STRENGTH", "namePt": "Força", "base": 10, "score": 10, "ownScore": 10}, {"ability": "ABILITY_DEXTERITY", "namePt": "Destreza", "base": 14, "score": 14, "modifier": 2, "ownScore": 14}, {"ability": "ABILITY_CONSTITUTION", "namePt": "Constituição", "base": 14, "bonus": 1, "score": 15, "modifier": 2, "ownScore": 15}, {"ability": "ABILITY_INTELLIGENCE", "namePt": "Inteligência", "base": 15, "bonus": 2, "score": 17, "modifier": 3, "ownScore": 17}, {"ability": "ABILITY_WISDOM", "namePt": "Sabedoria", "base": 12, "score": 12, "modifier": 1, "ownScore": 12}, {"ability": "ABILITY_CHARISMA", "namePt": "Carisma", "base": 8, "score": 8, "modifier": -1, "ownScore": 8}]
+  savingThrows [{"ability": "ABILITY_STRENGTH", "namePt": "Força"}, {"ability": "ABILITY_DEXTERITY", "namePt": "Destreza", "bonus": 2}, {"ability": "ABILITY_CONSTITUTION", "namePt": "Constituição", "proficient": true, "bonus": 4}, {"ability": "ABILITY_INTELLIGENCE", "namePt": "Inteligência", "proficient": true, "bonus": 5}, {"ability": "ABILITY_WISDOM", "namePt": "Sabedoria", "bonus": 1}, {"ability": "ABILITY_CHARISMA", "namePt": "Carisma", "bonus": -1}]
+  passivePerception 13
+  passiveInvestigation 13
+  passiveInsight 13
+  initiative 2
+  armorClass 17
+  armorClassDescription "Brunea"
+  hitPointsMax 24
+  hitDice [{"faces": 8, "count": 3}]
+  speedWalkFt 25
+  senses [{"key": "race:povo-do-bronze@mesa", "namePt": "Visão no escuro", "rangeFt": 60, "sense": "darkvision"}]
+  spellcasting [{"classKey": "class:ferreiro-de-runas@mesa", "classNamePt": "Ferreiro de Runas", "ability": "ABILITY_INTELLIGENCE", "saveDc": 13, "attackBonus": 5, "cantripsKnown": 2, "preparedMax": 4}]
+  spellSlots [{"level": 1, "count": 3}]
+  spells [{"spell": {"key": "spell:mending", "name": "Mending", "namePt": "Consertar", "schoolKey": "school:transmutation", "schoolNamePt": "Transmutação", "classKeys": ["class:cleric", "class:bard", "class:druid", "class:sorcerer", "class:wizard", "class:ferreiro-de-runas@mesa"]}, "prepared": true}, {"spell": {"key": "spell:fire-bolt", "name": "Fire Bolt", "namePt": "Raio de Fogo", "schoolKey": "school:evocation", "schoolNamePt": "Evocação", "classKeys": ["class:sorcerer", "class:wizard", "class:ferreiro-de-runas@mesa"]}, "prepared": true}, {"spell": {"key": "spell:cure-wounds", "name": "Cure Wounds", "namePt": "Curar Ferimentos", "level": 1, "schoolKey": "school:evocation", "schoolNamePt": "Evocaçã
+  attacks [{"key": "weapon:martelo-corrente@mesa", "name": "Martelo-Corrente", "namePt": "Martelo-Corrente", "attackBonus": 2, "damage": "1d10", "damageTypePt": "concussão", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 10, "damageDice": {"count": 1, "sides": 10}, "damageTypeKey": "damage-type:bludgeoning", "melee": true}, {"key": "equipment:crossbow-light", "name": "Crossbow, light", "namePt": "Besta leve", "attackBonus": 4, "damage": "1d8+2", "damageTypePt": "perfurante", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 80, "longRangeFt": 320, "damageDice": {"count": 1, "sides": 8, "bonus": 2}, "damageTypeKey": "damage-type:piercing"}, {"key": "equipment:crossbow-light:melee", "name": "Crossbow, light, melee", "
+features ["Sangue de Bronze", "Conjuração", "Remendo Rúnico", "Placa de Bolso", "Infusões do Ferreiro", "Canhão de Bolso", "Barreira de Faíscas", "Gume Rúnico", "Couro Rúnico"]
+  languages ["Comum"]
+  proficiencies {"armor": ["Armaduras leves", "Armaduras médias", "Escudos"], "weapons": ["Armas simples"]}
+  hints [{"sourceKey": "equipment:scale-mail", "text": "Desvantagem em Furtividade com brunea."}, {"sourceKey": "equipment:shield", "text": "O escudo não conta na CA enquanto uma arma de duas mãos está equipada: guarde a arma de duas mãos."}, {"sourceKey": "trait:race-povo-do-bronze-58ef2d--sangue-de-bronze@mesa", "text": "Resistência a veneno."}]
+  resources [{"key": "runas", "namePt": "Remendo Rúnico", "max": 2, "recharge": "RECHARGE_LONG_REST", "sourceKey": "feature:class-ferreiro-de-runa-a583d1--remendo-runico@mesa"}, {"key": "canhoes", "namePt": "Canhão de Bolso", "max": 1, "recharge": "RECHARGE_LONG_REST", "sourceKey": "feature:subclass-bombardeiro-67eae2--canhao-de-bolso@mesa"}, {"key": "barreiras", "namePt": "Barreira de Faíscas", "max": 2, "recharge": "RECHARGE_LONG_REST", "sourceKey": "feature:subclass-bombardeiro-67eae2--barreira-de-faiscas@mesa"}]
+  actions [{"key": "feature:class-ferreiro-de-runa-a583d1--remendo-runico@mesa", "namePt": "Remendo Rúnico", "economy": "ACTION_ECONOMY_ACTION", "resourceKey": "runas", "sourceKey": "feature:class-ferreiro-de-runa-a583d1--remendo-runico@mesa", "heal": {"count": 1, "sides": 8, "bonus": 3}}, {"key": "feature:subclass-bombardeiro-67eae2--barreira-de-faiscas@mesa", "namePt": "Barreira de Faíscas", "economy": "ACTION_ECONOMY_BONUS_ACTION", "resourceKey": "barreiras", "sourceKey": "feature:subclass-bombardeiro-67eae2--barreira-de-faiscas@mesa"}]
+  standardActions [{"key": "standard:attack", "namePt": "Atacar", "economy": "ACTION_ECONOMY_ACTION"}, {"key": "standard:cast-a-spell", "namePt": "Conjurar uma magia", "economy": "ACTION_ECONOMY_ACTION"}, {"key": "standard:dash", "namePt": "Disparada", "economy": "ACTION_ECONOMY_ACTION"}, {"key": "standard:disengage", "namePt": "Desengajar", "economy": "ACTION_ECONOMY_ACTION"}, {"key": "standard:dodge", "namePt": "Esquivar", "economy": "ACTION_ECONOMY_ACTION"}, {"key": "standard:help", "namePt": "Ajudar", "economy": "ACTION_ECONOMY_ACTION"}, {"key": "standard:hide", "namePt": "Esconder", "economy": "ACTION_ECONOMY_ACTION"}, {"key": "standard:ready", "namePt": "Preparar", "economy": "ACTION_ECONOMY_ACTION"}, {
+  nextLevelXp 2700
+  shieldIdle true
+  grantedSpells [{"spell": {"key": "spell:feature-subclass-bombardeiro-67eae2--canhao-de-bolso@mesa", "name": "Canhão de Bolso", "namePt": "Canhão de Bolso", "level": 1, "schoolKey": "school:conjuration", "schoolNamePt": "Conjuração"}, "sourceKey": "feature:subclass-bombardeiro-67eae2--canhao-de-bolso@mesa", "sourceNamePt": "Canhão de Bolso", "resource": "canhoes", "ability": "int", "attackBonus": 5, "saveDc": 13, "fromLevel": 1, "usesCost": 1, "castLevel": 1}]
+  size "Medium"
+  gear [{"key": "equipment:scale-mail", "namePt": "Brunea", "kind": "GEAR_KIND_ARMOR", "equipped": true, "armorClassIfToggled": 12, "count": 1}, {"key": "equipment:shield", "namePt": "Escudo", "kind": "GEAR_KIND_SHIELD", "equipped": true, "count": 1}, {"key": "weapon:martelo-corrente@mesa", "namePt": "Martelo-Corrente", "kind": "GEAR_KIND_WEAPON", "equipped": true, "count": 1}, {"key": "equipment:crossbow-light", "namePt": "Besta leve", "kind": "GEAR_KIND_WEAPON", "equipped": true, "twoHanded": true, "armorClassIfToggled": 19, "count": 1}]
+  carryCapacityLb 150
+  preparedSpellsCounted 4
+## nilo CHARACTER_STATE_LOCKED null
+  contentVersion "srd51@a8abc93b235c+fx.78+mesa.12"
+  raceNamePt "Povo do Bronze"
+  backgroundNamePt "Aventureiro"
+  classes [{"classKey": "class:ferreiro-de-runas@mesa", "namePt": "Ferreiro de Runas", "level": 4, "subclassNamePt": "Bombardeiro"}]
+  totalLevel 4
+  proficiencyBonus 2
+  abilities [{"ability": "ABILITY_STRENGTH", "namePt": "Força", "base": 8, "score": 8, "modifier": -1, "ownScore": 8}, {"ability": "ABILITY_DEXTERITY", "namePt": "Destreza", "base": 14, "score": 14, "modifier": 2, "ownScore": 14}, {"ability": "ABILITY_CONSTITUTION", "namePt": "Constituição", "base": 14, "bonus": 1, "score": 15, "modifier": 2, "ownScore": 15}, {"ability": "ABILITY_INTELLIGENCE", "namePt": "Inteligência", "base": 15, "bonus": 4, "score": 19, "modifier": 4, "ownScore": 19}, {"ability": "ABILITY_WISDOM", "namePt": "Sabedoria", "base": 12, "score": 12, "modifier": 1, "ownScore": 12}, {"ability": "ABILITY_CHARISMA", "namePt": "Carisma", "base": 10, "score": 10, "ownScore": 10}]
+  savingThrows [{"ability": "ABILITY_STRENGTH", "namePt": "Força", "bonus": -1}, {"ability": "ABILITY_DEXTERITY", "namePt": "Destreza", "bonus": 2}, {"ability": "ABILITY_CONSTITUTION", "namePt": "Constituição", "proficient": true, "bonus": 4}, {"ability": "ABILITY_INTELLIGENCE", "namePt": "Inteligência", "proficient": true, "bonus": 6}, {"ability": "ABILITY_WISDOM", "namePt": "Sabedoria", "bonus": 1}, {"ability": "ABILITY_CHARISMA", "namePt": "Carisma"}]
+  passivePerception 13
+  passiveInvestigation 14
+  passiveInsight 13
+  initiative 2
+  armorClass 19
+  armorClassDescription "Brunea + escudo"
+  hitPointsMax 31
+  hitDice [{"faces": 8, "count": 4}]
+  speedWalkFt 25
+  senses [{"key": "race:povo-do-bronze@mesa", "namePt": "Visão no escuro", "rangeFt": 60, "sense": "darkvision"}]
+  spellcasting [{"classKey": "class:ferreiro-de-runas@mesa", "classNamePt": "Ferreiro de Runas", "ability": "ABILITY_INTELLIGENCE", "saveDc": 14, "attackBonus": 6, "cantripsKnown": 2, "preparedMax": 6}]
+  spellSlots [{"level": 1, "count": 3}]
+  spells [{"spell": {"key": "spell:mending", "name": "Mending", "namePt": "Consertar", "schoolKey": "school:transmutation", "schoolNamePt": "Transmutação", "classKeys": ["class:cleric", "class:bard", "class:druid", "class:sorcerer", "class:wizard", "class:ferreiro-de-runas@mesa"]}, "prepared": true}, {"spell": {"key": "spell:fire-bolt", "name": "Fire Bolt", "namePt": "Raio de Fogo", "schoolKey": "school:evocation", "schoolNamePt": "Evocação", "classKeys": ["class:sorcerer", "class:wizard", "class:ferreiro-de-runas@mesa"]}, "prepared": true}, {"spell": {"key": "spell:cure-wounds", "name": "Cure Wounds", "namePt": "Curar Ferimentos", "level": 1, "schoolKey": "school:evocation", "schoolNamePt": "Evocaçã
+  attacks [{"key": "equipment:mace", "name": "Mace", "namePt": "Maça", "attackBonus": 1, "damage": "1d6-1", "damageTypePt": "concussão", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 5, "damageDice": {"count": 1, "sides": 6, "bonus": -1}, "damageTypeKey": "damage-type:bludgeoning", "melee": true}, {"key": "spell:fire-bolt", "name": "Fire Bolt", "namePt": "Raio de Fogo", "attackBonus": 6, "damage": "1d10", "damageTypePt": "fogo", "kind": "ATTACK_KIND_SPELL", "rangeFt": 120, "damageDice": {"count": 1, "sides": 10}, "damageTypeKey": "damage-type:fire", "beams": 1, "spellDice": "1d10", "magical": true}, {"key": "attack:unarmed-strike", "name": "Unarmed Strike", "namePt": "Golpe desarmado", "attackBonus": 1, "d
+features ["Sangue de Bronze", "Conjuração", "Remendo Rúnico", "Placa de Bolso", "Infusões do Ferreiro", "Canhão de Bolso", "Barreira de Faíscas", "Incremento no Valor de Habilidade", "Gume Rúnico", "Couro Rúnico"]
+  languages ["Comum"]
+  proficiencies {"armor": ["Armaduras leves", "Armaduras médias", "Escudos"], "weapons": ["Armas simples"]}
+  hints [{"sourceKey": "equipment:scale-mail", "text": "Desvantagem em Furtividade com brunea."}, {"sourceKey": "trait:race-povo-do-bronze-58ef2d--sangue-de-bronze@mesa", "text": "Resistência a veneno."}]
+  resources [{"key": "runas", "namePt": "Remendo Rúnico", "max": 2, "recharge": "RECHARGE_LONG_REST", "sourceKey": "feature:class-ferreiro-de-runa-a583d1--remendo-runico@mesa"}, {"key": "canhoes", "namePt": "Canhão de Bolso", "max": 1, "recharge": "RECHARGE_LONG_REST", "sourceKey": "feature:subclass-bombardeiro-67eae2--canhao-de-bolso@mesa"}, {"key": "barreiras", "namePt": "Barreira de Faíscas", "max": 2, "recharge": "RECHARGE_LONG_REST", "sourceKey": "feature:subclass-bombardeiro-67eae2--barreira-de-faiscas@mesa"}]
+  actions [{"key": "feature:class-ferreiro-de-runa-a583d1--remendo-runico@mesa", "namePt": "Remendo Rúnico", "economy": "ACTION_ECONOMY_ACTION", "resourceKey": "runas", "sourceKey": "feature:class-ferreiro-de-runa-a583d1--remendo-runico@mesa", "heal": {"count": 1, "sides": 8, "bonus": 4}}, {"key": "feature:subclass-bombardeiro-67eae2--barreira-de-faiscas@mesa", "namePt": "Barreira de Faíscas", "economy": "ACTION_ECONOMY_BONUS_ACTION", "resourceKey": "barreiras", "sourceKey": "feature:subclass-bombardeiro-67eae2--barreira-de-faiscas@mesa"}]
+  standardActions [{"key": "standard:attack", "namePt": "Atacar", "economy": "ACTION_ECONOMY_ACTION"}, {"key": "standard:cast-a-spell", "namePt": "Conjurar uma magia", "economy": "ACTION_ECONOMY_ACTION"}, {"key": "standard:dash", "namePt": "Disparada", "economy": "ACTION_ECONOMY_ACTION"}, {"key": "standard:disengage", "namePt": "Desengajar", "economy": "ACTION_ECONOMY_ACTION"}, {"key": "standard:dodge", "namePt": "Esquivar", "economy": "ACTION_ECONOMY_ACTION"}, {"key": "standard:help", "namePt": "Ajudar", "economy": "ACTION_ECONOMY_ACTION"}, {"key": "standard:hide", "namePt": "Esconder", "economy": "ACTION_ECONOMY_ACTION"}, {"key": "standard:ready", "namePt": "Preparar", "economy": "ACTION_ECONOMY_ACTION"}, {
+  nextLevelXp 6500
+  grantedSpells [{"spell": {"key": "spell:feature-subclass-bombardeiro-67eae2--canhao-de-bolso@mesa", "name": "Canhão de Bolso", "namePt": "Canhão de Bolso", "level": 1, "schoolKey": "school:conjuration", "schoolNamePt": "Conjuração"}, "sourceKey": "feature:subclass-bombardeiro-67eae2--canhao-de-bolso@mesa", "sourceNamePt": "Canhão de Bolso", "resource": "canhoes", "ability": "int", "attackBonus": 6, "saveDc": 14, "fromLevel": 1, "usesCost": 1, "castLevel": 1}]
+  size "Medium"
+  gear [{"key": "equipment:scale-mail", "namePt": "Brunea", "kind": "GEAR_KIND_ARMOR", "equipped": true, "armorClassIfToggled": 14, "count": 1}, {"key": "equipment:shield", "namePt": "Escudo", "kind": "GEAR_KIND_SHIELD", "equipped": true, "armorClassIfToggled": 17, "count": 1}, {"key": "equipment:mace", "namePt": "Maça", "kind": "GEAR_KIND_WEAPON", "equipped": true, "count": 1}]
+  carryCapacityLb 120
+  preparedSpellsCounted 3
+J2 reads the sheet of Runa: refused

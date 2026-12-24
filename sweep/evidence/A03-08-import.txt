@@ -1,0 +1,24 @@
+PREVIEW {"new": 13}
+APPLY {"new": 13}
+APPLY {"unchanged": 13}
+13 of 13
+Ferreiro de Runas same
+Autômato de Cobre same
+Canhão Rúnico same
+Mente de Ferro same
+Povo do Bronze same
+Estouro de Faíscas same
+Lasca Gélida same
+Solda Viva same
+Têmpera same
+Vapor Tóxico same
+Bombardeiro same
+Faca Dupla same
+Martelo-Corrente same
+## 18 level-up
+J1 "failed_precondition: None [{\"reason\": \"CHARACTER_BLOCKED_REASON_CANNOT_LEVEL_UP\", \"characterId\": \"3d28e3d7-c159-472a-98dc-b721e3762b69\"}]"
+J5 "failed_precondition: None [{\"reason\": \"CHARACTER_BLOCKED_REASON_CANNOT_LEVEL_UP\", \"characterId\": \"56437467-7b1f-4e8d-942a-4b25df643000\"}]"
+[Mestre] AwardXP {"mode": "XP_AWARD_MODE_MANUAL", "reason": "teste", "amount": 7000, "characterIds": ["3d28e3d7-c159-472a-98dc-b721e3762b69", "56437467-7b1f-4e8d-942a-4b25df643000"]} -> {"award": {"id": "f6ba88ff-4edf-4269-8ee6-0bac2acca5c7", "mode": "XP_AWARD_MODE_MANUAL", "reason": "teste", "givenByUserId": "2016601a-8e25-4f3f-b8ce-51dc716e2a1a", "createdAt": "2026-12-24T23:46:38.757694Z", "totalXp": 7000, "shares": [{"characterId": "3d28e3d7-c159-472a-98dc-b721e3762b69", "characterName": "Runa", "xp": 3500}, {"characterId": "56437467-7b1f-4e8d-942a-4b25df643000", "characterName": "Nilo", "xp": 3500}], "canUndo": true}, "xpEach": 3500}
+{'xpMode': 'XP_MODE_ENEMIES', 'characters': [{'characterId': '3d28e3d7-c159-472a-98dc-b721e3762b69', 'name': 'Runa', 'playerUserId': '9a508549-467b-400c-a60e-d648f75f80d3', 'level': 3, 'experiencePoints': 3500, 'nextLevelXp': 2700, 'canLevelUp': True, 'levelUpReason': 'LEVEL_UP_REASON_XP'}, {'charac
+J1 {"options": {"classKey": "class:ferreiro-de-runas@mesa", "classNamePt": "Ferreiro de Runas", "fromLevel": 3, "toLevel": 4, "totalFromLevel": 3, "totalToLevel": 4, "hitDie": 8, "hitPointAverage": 5, "diceRule": "LEVEL_UP_DICE_RULE_PLAYER_CHOOSES", "abilityScoreImprovement": true, "spellListClassKey": "class:ferreiro-de-runas@mesa", "maxSpellLevel": 1, "prepares": true, "preparedMax": 4, "preparedMaxAfter": 5, "proficiencyBonusBefore": 2, "proficiencyBonusAfter": 2, "spellSlotsBefore": [3, 0, 0, 0, 0, 0, 0, 0, 0], "spellSlotsAfter": [3, 0, 0, 0, 0, 0, 0, 0, 0], "newFeatures": [{"key": "feature:class-ferreiro-de-runas-ability-score-improvement-1@mesa", "namePt": "Incremento no Valor de Habilidade"}], "hitPointsRule": "LEVEL_UP_HIT_POINTS_RULE_PLAYER_CHOOSES", "classChoices": [{"classKey": "class:ferreiro-de-runas@mesa", "namePt": "Ferreiro de Runas", "fromLevel": 3, "toLevel": 4, "subclassNamePt": "Bombardeiro", "prerequisiteMet": true, "available": true}, {"classKey": "class:barbarian", "namePt": "Bárbaro", "isNew": true, "toLevel": 1, "prerequisites": [{"ability": "ABILITY_STRENGTH", "minimum": 13, "have": 10}], "unavailable": "LEVEL_UP_CLASS_UNAVAILABLE_PREREQUISITE"}, {"classKey": "class:bard", "namePt": "Bardo", "isNew": true, "toLevel": 1, "prerequisites": [{"ability": "ABILITY_CHARISMA", "minimum": 13, "have": 8}], "unavailable": "LEVEL_UP_CLASS_UNAVAILABLE_PREREQUISITE"}, {"classKey": "class:warlock", "namePt": "Bruxo", "isNew": true, "toLevel": 1, "subclassDue": true, "prerequisites": [{"ability": "ABILITY_CHARISMA", "minimum": 13, "have": 8}], "unavailable": "LEVEL_UP_CLASS_UNAVAILABLE_PREREQUISITE"}, {"classKey": "class:cleric", "namePt": "Clérigo", "isNew": true, "toLevel": 1, "subclassDue": true, "prerequisites": [{"ability": "ABILITY_WISDOM", "minimum": 13, "have": 12}], "unavailable": "LEVEL_UP_CLASS_UNAVAILABLE_PREREQUISITE"}, {"classKey": "class:druid", "namePt": "Druida", "isNew": true, "toLevel": 1, "prerequisites": [{"ability": "ABILITY_WISDOM", "minimum": 13, "have": 12}], "unavailable": "LEVEL_UP_CLASS_UNAVAILABLE_PREREQUISITE"}, {"classKey": "class:sorcerer", "namePt": "Feiticeiro", "isNew": true, "toLevel": 1, "subclassDue": true, "prerequisites": [{"ability": "ABILITY_CHARISMA", "minimum": 13, "have": 8}], "unavailable": "LEVEL_UP_CLASS_UNAVAILABLE_PREREQUISITE"}, {"classKey": "class:fighter", "namePt": "Guerreiro", "isNew": true, "toLevel": 1, "prerequisites": [{"ability": "ABILITY_STRENGTH", "minimum": 13, "have": 10}, {"ability": "
+J5 "failed_precondition: None [{\"reason\": \"CHARACTER_BLOCKED_REASON_CANNOT_LEVEL_UP\", \"characterId\": \"56437467-7b1f-4e8d-942a-4b25df643000\"}]"

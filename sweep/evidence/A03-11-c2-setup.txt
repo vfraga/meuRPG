@@ -1,0 +1,4 @@
+[Mestre] MoveCombatant {"encounterId": "ab24b5e1-07f1-4951-baf3-dce727141233", "combatantId": "cfbccba3-9856-478b-98a7-27334336d0db", "col": 8, "row": 6} -> {"keys": ["encounter"]}
+[Mestre] EndTurn {"encounterId": "ab24b5e1-07f1-4951-baf3-dce727141233", "expectedCombatantId": "cfbccba3-9856-478b-98a7-27334336d0db"} -> {"keys": ["encounter"]}
+[Mestre] MoveCombatant {"encounterId": "ab24b5e1-07f1-4951-baf3-dce727141233", "combatantId": "bbd67acb-3b9f-4923-b83c-da24b2ce19fc", "col": 9, "row": 6} -> {"keys": ["encounter"]}
+[["Runa", 4, 4], ["Canhão Rúnico", 3, 3], ["Nilo", 8, 6], ["Ogro", 9, 6], ["Bela", 9, 5], ["Zumbi", 11, 8]]

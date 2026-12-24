@@ -1,0 +1,834 @@
+# The master at 1280: the spell form with three mistakes; the creature form; the effect 'Deslocamento'
+
+== screen sp3
+arrow_back
+Voltar para Magias
+Nova magia
+menu_book
+Magia da mesa
+Rascunho
+warning
+Não foi possível salvar a magia. 1 campo precisa de ajuste. Nada foi salvo; o que você digitou continua aqui.
+Dados da magia
+Nome
+warning
+O nome tem de 1 a 60 letras.
+Nível da magia
+Truque
+1º círculo
+2º círculo
+3º círculo
+4º círculo
+5º círculo
+6º círculo
+7º círculo
+8º círculo
+9º círculo
+Escola
+Abjuração
+Adivinhação
+Conjuração
+Encantamento
+Evocação
+Ilusão
+Necromancia
+Transmutação
+Tempo de conjuração
+Ação
+Ação bônus
+Reação
+Minutos
+Horas
+Alcance
+Distância
+Pessoal
+Toque
+À vista
+Ilimitado
+Distância
+m
+Em passos de 1,5 m.
+Duração
+Instantânea
+Por um tempo
+Até ser dissipada
+Componentes
+check
+V
+check
+S
+check
+M
+Concentração
+Desligado
+Ritual
+Desligado
+O que ela faz no combate
+Opcional. Com ataque ou teste de resistência e dano, o combate resolve a magia como uma do SRD. Sem isso, ela vale só como texto na ficha.
+Alvo
+check
+Uma criatura
+Várias criaturas
+Área
+Só quem conjura
+add
+Mais criaturas por nível de espaço
+Mecânica
+Só texto
+check
+Ataque
+Teste de resistência
+Cura
+Invocar
+Tipo de ataque
+Ataque de magia à distância
+Ataque de magia corpo a corpo
+Dano
+Como 2d8.
+Tipo de dano
+Ácido
+Concussão
+Cortante
+Elétrico
+Energia
+Fogo
+Frio
+Necrótico
+Perfurante
+Psíquico
+Radiante
+Trovejante
+Veneno
+Mais dano por nível acima do 1º
+Ao conjurar com um espaço maior.
+Deixa um efeito nos alvos
+Desligado
+lock
+Uma magia instantânea não deixa efeito. Escolha uma duração em Dados da magia.
+Efeito no próximo golpe
+Desligado
+lock
+Uma magia instantânea não guarda efeito para o golpe. Escolha uma duração em Dados da magia.
+Quem pode aprender
+Marque as classes que recebem esta magia na lista. Os jogadores só a escolhem na ficha se a classe dela a tem.
+check
+Bardo
+check
+Bruxo
+check
+Clérigo
+check
+Druida
+check
+Feiticeiro
+check
+Mago
+check
+Paladino
+check
+Patrulheiro
+check
+Ferreiro de Runas
+menu_book
+Da mesa
+Texto
+Descrição
+Escreva com as suas palavras. Não cole texto de livros.
+Em níveis superiores (opcional, só texto)
+O que muda ao conjurar com um espaço maior. É só texto: o combate não faz conta com ele.
+save
+Salvar magia
+Cancelar
+Mudar vale na hora, também nas fichas travadas.
+Como os jogadores veem
+Nova magia
+menu_book
+Da mesa
+Nível
+1º círculo, evocação
+Tempo
+1 ação
+Alcance
+6,9 m
+Alvo
+Uma criatura
+Componentes
+V, S
+Duração
+Instantânea
+Ataque
+Ataque de magia à distância
+Dano
+2x6 necrótico
+arrow_back
+Voltar para Magias
+Nova magia
+menu_book
+Magia da mesa
+Rascunho
+warning
+Não foi possível salvar a magia. 2 campos precisam de ajuste. Nada foi salvo; o que você digitou continua aqui.
+Dados da magia
+Nome
+Nível da magia
+Truque
+1º círculo
+2º círculo
+3º círculo
+4º círculo
+5º círculo
+6º círculo
+7º círculo
+8º círculo
+9º círculo
+Escola
+Abjuração
+Adivinhação
+Conjuração
+Encantamento
+Evocação
+Ilusão
+Necromancia
+Transmutação
+Tempo de conjuração
+Ação
+Ação bônus
+Reação
+Minutos
+Horas
+Alcance
+Distância
+Pessoal
+Toque
+À vista
+Ilimitado
+Distância
+m
+warning
+O alcance vai de 1,5 m a 1.584 m, em passos de 1,5 m.
+Duração
+Instantânea
+Por um tempo
+Até ser dissipada
+Componentes
+check
+V
+check
+S
+check
+M
+Concentração
+Desligado
+Ritual
+Desligado
+O que ela faz no combate
+Opcional. Com ataque ou teste de resistência e dano, o combate resolve a magia como uma do SRD. Sem isso, ela vale só como texto na ficha.
+Alvo
+check
+Uma criatura
+Várias criaturas
+Área
+Só quem conjura
+add
+Mais criaturas por nível de espaço
+Mecânica
+Só texto
+check
+Ataque
+Teste de resistência
+Cura
+Invocar
+Tipo de ataque
+Ataque de magia à distância
+Ataque de magia corpo a corpo
+Dano
+warning
+Escreva o dado assim: 2d8 (de 1 a 20 dados).
+Tipo de dano
+Ácido
+Concussão
+Cortante
+Elétrico
+Energia
+Fogo
+Frio
+Necrótico
+Perfurante
+Psíquico
+Radiante
+Trovejante
+Veneno
+Mais dano por nível acima do 1º
+Ao conjurar com um espaço maior.
+Deixa um efeito nos alvos
+Desligado
+lock
+Uma magia instantânea não deixa efeito. Escolha uma duração em Dados da magia.
+Efeito no próximo golpe
+Desligado
+lock
+Uma magia instantânea não guarda efeito para o golpe. Escolha uma duração em Dados da magia.
+Quem pode aprender
+Marque as classes que recebem esta magia na lista. Os jogadores só a escolhem na ficha se a classe dela a tem.
+check
+Bardo
+check
+Bruxo
+check
+Clérigo
+check
+Druida
+check
+Feiticeiro
+check
+Mago
+check
+Paladino
+check
+Patrulheiro
+check
+Ferreiro de Runas
+menu_book
+Da mesa
+Texto
+Descrição
+Escreva com as suas palavras. Não cole texto de livros.
+Em níveis superiores (opcional, só texto)
+O que muda ao conjurar com um espaço maior. É só texto: o combate não faz conta com ele.
+save
+Salvar magia
+Cancelar
+Mudar vale na hora, também nas fichas travadas.
+Como os jogadores veem
+Raio Torto
+menu_book
+Da mesa
+Nível
+1º círculo, evocação
+Tempo
+1 ação
+Alcance
+6,9 m
+Alvo
+Uma criatura
+Componentes
+V, S
+Duração
+Instantânea
+Ataque
+Ataque de magia à distância
+Dano
+2x6 necrótico
+arrow_back
+Voltar para Magias
+Nova magia
+menu_book
+Magia da mesa
+Rascunho
+warning
+Não foi possível salvar a magia. 1 campo precisa de ajuste. Nada foi salvo; o que você digitou continua aqui.
+Dados da magia
+Nome
+Nível da magia
+Truque
+1º círculo
+2º círculo
+3º círculo
+4º círculo
+5º círculo
+6º círculo
+7º círculo
+8º círculo
+9º círculo
+Escola
+Abjuração
+Adivinhação
+Conjuração
+Encantamento
+Evocação
+Ilusão
+Necromancia
+Transmutação
+Tempo de conjuração
+Ação
+Ação bônus
+Reação
+Minutos
+Horas
+Alcance
+Distância
+Pessoal
+Toque
+À vista
+Ilimitado
+Distância
+m
+warning
+O alcance vai de 1,5 m a 1.584 m, em passos de 1,5 m.
+Duração
+Instantânea
+Por um tempo
+Até ser dissipada
+Componentes
+check
+V
+check
+S
+check
+M
+Concentração
+Desligado
+Ritual
+Desligado
+O que ela faz no combate
+Opcional. Com ataque ou teste de resistência e dano, o combate resolve a magia como uma do SRD. Sem isso, ela vale só como texto na ficha.
+Alvo
+check
+Uma criatura
+Várias criaturas
+Área
+Só quem conjura
+add
+Mais criaturas por nível de espaço
+Mecânica
+Só texto
+check
+Ataque
+Teste de resistência
+Cura
+Invocar
+Tipo de ataque
+Ataque de magia à distância
+Ataque de magia corpo a corpo
+Dano
+Como 2d8.
+Tipo de dano
+Ácido
+Concussão
+Cortante
+Elétrico
+Energia
+Fogo
+Frio
+Necrótico
+Perfurante
+Psíquico
+Radiante
+Trovejante
+Veneno
+Mais dano por nível acima do 1º
+Ao conjurar com um espaço maior.
+Deixa um efeito nos alvos
+Desligado
+lock
+Uma magia instantânea não deixa efeito. Escolha uma duração em Dados da magia.
+Efeito no próximo golpe
+Desligado
+lock
+Uma magia instantânea não guarda efeito para o golpe. Escolha uma duração em Dados da magia.
+Quem pode aprender
+Marque as classes que recebem esta magia na lista. Os jogadores só a escolhem na ficha se a classe dela a tem.
+check
+Bardo
+check
+Bruxo
+check
+Clérigo
+check
+Druida
+check
+Feiticeiro
+check
+Mago
+check
+Paladino
+check
+Patrulheiro
+check
+Ferreiro de Runas
+menu_book
+Da mesa
+Texto
+Descrição
+Escreva com as suas palavras. Não cole texto de livros.
+Em níveis superiores (opcional, só texto)
+O que muda ao conjurar com um espaço maior. É só texto: o combate não faz conta com ele.
+save
+Salvar magia
+Cancelar
+Mudar vale na hora, também nas fichas travadas.
+Como os jogadores veem
+Raio Torto
+menu_book
+Da mesa
+Nível
+1º círculo, evocação
+Tempo
+1 ação
+Alcance
+6,9 m
+Alvo
+Uma criatura
+Componentes
+V, S
+Duração
+Instantânea
+Ataque
+Ataque de magia à distância
+Dano
+2d6 necrótico
+
+== screen cr
+arrow_back
+Voltar para a campanha
+Conteúdo da mesa
+Mesa p3 A03 · O que você cadastra aqui vale só nesta campanha. O SRD continua valendo.
+visibility
+Opções para os jogadores
+upload_file
+Importar pacote
+download
+Exportar
+list
+Regras da mesa
+Classes
+1
+Subclasses
+1
+Raças
+1
+Antecedentes
+0
+Magias
+5
+Talentos
+1
+Opções
+0
+Características de classe
+0
+Criaturas
+2
+Armas
+1
+12 de 1000 entradas · o limite de uma campanha
+Criaturas
+add
+Nova criatura
+Buscar pelo nome
+Mostrar
+Todas
+Em uso
+Sem fichas
+Arquivadas
+Autômato de Cobre
+Base Armadura animada · PV 22, CA 15
+chevron_right
+Canhão Rúnico
+Base Armadura animada · números do dono
+chevron_right
+arrow_back
+Voltar para Criaturas
+Autômato de Cobre
+menu_book
+Criatura da mesa
+Atualizada em 24/12/2026
+archive
+Arquivar
+Base e nome
+Base: Armadura animada, do SRD (Construto · Médio · ND 1). A base dá o que você não muda aqui: tamanho, deslocamento, habilidades, sentidos e ações. Não muda depois de salvar.
+Nome
+Ver Armadura animada no bestiário
+chevron_right
+Números
+O fixo vale quando a criatura não tem dono (Pôr no combate, Criar NPC). A fórmula usa a ficha de quem recebe a criatura e ganha do fixo. Vazio: o da base.
+Pontos de vida
+Fixo
+Com o dono
+Classe de armadura
+Fixo
+Com o dono
+Bônus no dano
+Fixo
+Com o dono
+Bônus de ataque
+Só com o dono.
+Com o dono
+Na fórmula: nível do dono level() · bônus de proficiência prof() · modificador de Força, Destreza, Constituição, Inteligência, Sabedoria ou Carisma mod("str"), mod("dex"), mod("con"), mod("int"), mod("wis"), mod("cha") · círculo da magia que invocou slot().
+Resistências, imunidades e vulnerabilidades
+menu_book
+Somam-se às da base (Armadura animada: imunidade a veneno e a psíquico) e nunca tiram nenhuma. Até 12.
+Tipo
+Tipos de dano
+Vale contra
+shield
+Resistência
+elétrico
+Todo dano desses tipos
+block
+more_vert
+info
+Passa inteiro: mágica sempre; prateada contra "nem prateado"; adamantina contra "nem adamantino". Outro "Vale contra" só para resistência ou imunidade a concussão, perfurante e cortante.
+add
+Adicionar linha
+1 de 12
+Traços
+Somam-se aos da base. São só texto, a não ser que o nome seja o de um que o app aplica, como “Pack Tactics”. Até 10.
+chevron_right
+Corpo de Cobre
+Não dorme nem respira.
+more_vert
+add
+Adicionar traço
+Ataques
+Entram depois das ações da base, fora do Ataque Múltiplo dela. Até 8.
+chevron_right
+Pancada de Cobre
+Corpo a corpo, 1,5 m · 1d8 concussão · acerto 4, dano 2
+more_vert
+add
+Adicionar ataque
+Como fica na mesa
+Autômato de Cobre
+menu_book
+Da mesa
+Construto · Médio · base Armadura animada · CA 15 · PV 22 · 7,5 m
+Resistências e imunidades
+Resistência a elétrico (da mesa).
+Imunidade a veneno (da base) e a psíquico (da base).
+info
+Só você muda estas linhas. Quem tem a criatura as lê na ficha dela.
+Ações sem dono
+Pancada (da base). +4 · 1d6 + 2 concussão.
+Pancada de Cobre (da mesa). +0 · 1d8 concussão.
+Com dono, o acerto e o dano seguem as fórmulas.
+Para os jogadores
+check
+Disponível para os jogadores
+Ligado
+Os jogadores não veem a lista de criaturas: só quem tem uma criatura dela lê a ficha.
+save
+Salvar criatura
+Cancelar
+Quem já tem a criatura fica com os números que recebeu.
+Sair | archive Arquivar | more_vert | add Adicionar linha | chevron_right Corpo de Cobre Não dorme nem respira. | more_vert | add Adicionar traço | chevron_right Pancada de Cobre Corpo a corpo, 1,5 m · 1d8 concussão · acerto 4, dano 2 | more_vert | add Adicionar ataque | save Salvar criatura | Cancelar
+
+== screen sp2
+arrow_back
+Voltar para Magias
+Lasca Gélida
+menu_book
+Magia da mesa
+Em uso por 1 ficha
+Atualizada em 24/12/2026
+archive
+Arquivar
+Dados da magia
+Nome
+Nível da magia
+Truque
+1º círculo
+2º círculo
+3º círculo
+4º círculo
+5º círculo
+6º círculo
+7º círculo
+8º círculo
+9º círculo
+Escola
+Abjuração
+Adivinhação
+Conjuração
+Encantamento
+Evocação
+Ilusão
+Necromancia
+Transmutação
+Tempo de conjuração
+Ação
+Ação bônus
+Reação
+Minutos
+Horas
+Alcance
+Distância
+Pessoal
+Toque
+À vista
+Ilimitado
+Distância
+m
+Em passos de 1,5 m.
+Duração
+Instantânea
+Por um tempo
+Até ser dissipada
+Duração: quantos
+Unidade
+Rodadas
+Minutos
+Horas
+Dias
+check
+Até esse tempo
+Componentes
+check
+V
+check
+S
+check
+M
+Concentração
+Desligado
+Ritual
+Desligado
+O que ela faz no combate
+Opcional. Com ataque ou teste de resistência e dano, o combate resolve a magia como uma do SRD. Sem isso, ela vale só como texto na ficha.
+Alvo
+check
+Uma criatura
+Várias criaturas
+Área
+Só quem conjura
+add
+Mais criaturas por nível de espaço
+Mecânica
+Só texto
+check
+Ataque
+Teste de resistência
+Cura
+Invocar
+Tipo de ataque
+Ataque de magia à distância
+Ataque de magia corpo a corpo
+Dano
+Como 2d8.
+Tipo de dano
+Ácido
+Concussão
+Cortante
+Elétrico
+Energia
+Fogo
+Frio
+Necrótico
+Perfurante
+Psíquico
+Radiante
+Trovejante
+Veneno
+Mais dano por nível acima do 1º
+Ao conjurar com um espaço maior.
+check
+Deixa um efeito nos alvos
+Ligado
+hourglass_empty
+Dura 1 rodada
+Vêm da duração e da concentração da magia.
+Em volta de quem conjura (aura)
+Desligado
+lock
+Uma aura pede o alvo “Só quem conjura”.
+Em quem fica
+Todos os alvos
+A criatura da magia.
+Quem falhar no teste
+Esta magia não tem teste.
+Quem o ataque acertar
+O ataque da magia.
+Condições
+search
+Do SRD, no máximo 8.
+O que muda
+1 de 8
+Tipo
+Escolha…
+Bônus na CA
+Bônus nas jogadas
+Bônus numa perícia
+PV temporários
+Resistência, imunidade ou vulnerabilidade
+Deslocamento
+Vantagem ou desvantagem
+delete_outline
+check
+Soma metros
+Multiplica
+Metros a mais
+m
+Em passos de 1,5 m, até 36 m.
+No cartão:
+Deslocamento +0 m
+add
+Adicionar o que muda
+Quem vê o efeito
+Todos na mesa
+Os outros jogadores leem só o rótulo.
+Só o dono do alvo e você
+Os outros não leem nada.
+O que os outros jogadores leem
+Vazio: os nomes das condições que todos veem, ou nada. O dono do alvo e você leem o cartão inteiro. 6 de 30
+Efeito no próximo golpe
+Desligado
+Quem pode aprender
+Marque as classes que recebem esta magia na lista. Os jogadores só a escolhem na ficha se a classe dela a tem.
+check
+Bardo
+check
+Bruxo
+check
+Clérigo
+check
+Druida
+check
+Feiticeiro
+check
+Mago
+check
+Paladino
+check
+Patrulheiro
+check
+Ferreiro de Runas
+menu_book
+Da mesa
+Texto
+Descrição
+Escreva com as suas palavras. Não cole texto de livros.
+Em níveis superiores (opcional, só texto)
+O que muda ao conjurar com um espaço maior. É só texto: o combate não faz conta com ele.
+save
+Salvar magia
+Cancelar
+Mudar vale na hora, também nas fichas travadas.
+Como os jogadores veem
+Lasca Gélida
+menu_book
+Da mesa
+Nível
+1º círculo, evocação
+Tempo
+1 ação
+Alcance
+18 m
+Alvo
+Uma criatura
+Componentes
+V, S
+Duração
+1 rodada
+Ataque
+Ataque de magia à distância
+Dano
+3d6 frio, +1d6 por nível acima do 1º
+Classes
+Ferreiro de Runas, Mago
+Lasca Gélida (magia da mesa).
+Em quem o ataque acertar: Deslocamento +0 m, enquanto durar.
+Para os jogadores
+check
+Disponível para os jogadores
+Ligado
+Ligado, os jogadores a leem por inteiro e podem escolhê-la.

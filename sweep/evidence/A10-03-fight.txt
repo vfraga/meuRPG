@@ -1,0 +1,67 @@
+[Mestre] TakeRest {"kind": "REST_KIND_LONG"} -> {}
+[["Bela", 5, 5, 23], ["Sálvia", 5, 6, 19], ["Ivo", 6, 5, 16], ["Runa", 4, 4, 13], ["Nilo", 5, 4, 10], ["Goblin 2", 10, 7, 6], ["Goblin 1", 10, 6, 5]]
+## 5 potion to a fallen ally
+   down [Mestre reads] {"label": "Ivo", "hitPointsCurrent": 0, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "conditions": ["condition:prone", "condition:exhaustion"], "state": "COMBATANT_STATE_DOWN", "speedFt": 30, "movementLeftFt": 15}
+   down [J4 reads] {"label": "Ivo", "conditions": ["condition:prone", "condition:exhaustion"], "state": "COMBATANT_STATE_DOWN", "speedFt": 30, "movementLeftFt": 15}
+   down [J2 reads] {"label": "Ivo", "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN"}
+targets offered {"targets": [{"characterId": "55796047-6cd0-4576-b699-0fba0612fd6b", "name": "Sálvia", "distanceFt": 5, "state": "CONSUMABLE_TARGET_STATE_OK", "mayReceive": true}, {"characterId": "50c93f09-c846-4a51-b022-2405e8614eec", "name": "Ivo", "distanceFt": 5, "state": "CONSUMABLE_TARGET_STATE_DOWN", "mayReceive": true}, {"characterId": "3d28e3d7-c159-472a-98dc-b721e3762b69", "name": "Runa", "distanceFt": 5, "state": "CONSUMABLE_TARGET_STATE_OK", "mayReceive": true}, {"characterId": "56437467-7b1f-4e8d-942a-4b25df643000", "name": "Nilo", "distanceFt": 5, "state": "CONSUMABLE_TARGET_STATE_OK", "mayReceive": true}], "inCombat": true}
+[J2] UseConsumable {"characterId": "e9896883-baf8-457b-94eb-a8ec68110544", "entryId": "m2", "targetCharacterId": "50c93f09-c846-4a51-b022-2405e8614eec", "typedFaces": [3, 2]} -> {"entryId": "m2", "itemKey": "item:potion-of-healing-common", "itemNamePt": "Poção de cura", "outcome": "CONSUMABLE_USE_OUTCOME_HEALED", "diceText": "2d4+2", "faces": [3, 2], "rollTotal": 7, "healed": 7, "targetCharacterId": "50c93f09-c846-4a51-b022-2405e8614eec"}
+   after the potion [Mestre reads] {"label": "Ivo", "hitPointsCurrent": 7, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "conditions": ["condition:prone", "condition:exhaustion"], "speedFt": 30, "movementLeftFt": 15}
+   after the potion [J4 reads] {"label": "Ivo", "conditions": ["condition:prone", "condition:exhaustion"], "speedFt": 30, "movementLeftFt": 15}
+   after the potion [J2 reads] {"label": "Ivo", "conditions": ["condition:prone"]}
+   log for Mestre: {"kind": "COMBAT_LOG_KIND_CONSUMABLE_USED", "round": 1, "actorLabel": "Bela", "targetLabel": "Ivo", "consumableUse": {"itemNamePt": "Poção de cura", "outcome": "CONSUMABLE_USE_OUTCOME_HEALED", "diceText": "2d4+2", "faces": [3, 2], "rollTotal": 7, "healed": 7, "targetLabel": "Ivo", "kind": "CONSUMABLE_KIND_POTION"}}
+   log for J3: {"kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "round": 1}
+second potion in the same turn
+[J2] UseConsumable {"characterId": "e9896883-baf8-457b-94eb-a8ec68110544", "entryId": "m10", "rollInApp": true} -> REFUSED failed_precondition the action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_ACTION_USED"}]
+undo by the master
+[Mestre] UndoLastAction {"encounterId": "f80e37e7-c1d9-4b98-89ba-8d5efc87bab3", "expectedEventId": null} -> REFUSED invalid_argument expected_event_id must be a UUID []
+   after undo [Mestre reads] {"label": "Ivo", "hitPointsCurrent": 7, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "conditions": ["condition:prone", "condition:exhaustion"], "speedFt": 30, "movementLeftFt": 15}
+   after undo [J4 reads] {"label": "Ivo", "conditions": ["condition:prone", "condition:exhaustion"], "speedFt": 30, "movementLeftFt": 15}
+   after undo [J2 reads] {"label": "Ivo", "conditions": ["condition:prone"]}
+items false 11
+[J2] UseConsumable {"characterId": "e9896883-baf8-457b-94eb-a8ec68110544", "entryId": "m2", "targetCharacterId": "50c93f09-c846-4a51-b022-2405e8614eec", "typedFaces": [3, 2]} -> REFUSED failed_precondition the item is no longer on the sheet [{"reason": "ENCOUNTER_BLOCKED_REASON_ITEM_GONE"}]
+   given again [Mestre reads] {"label": "Ivo", "hitPointsCurrent": 7, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "conditions": ["condition:prone", "condition:exhaustion"], "speedFt": 30, "movementLeftFt": 15}
+   given again [J4 reads] {"label": "Ivo", "conditions": ["condition:prone", "condition:exhaustion"], "speedFt": 30, "movementLeftFt": 15}
+[J2] EndTurn {"encounterId": "f80e37e7-c1d9-4b98-89ba-8d5efc87bab3", "expectedCombatantId": "9bd78f21-6b88-4d9a-960b-30aa2c10b421"} -> {"keys": ["encounter"]}
+## 6 healing in the fight + undo two actions later
+[J3] CastSpell {"encounterId": "f80e37e7-c1d9-4b98-89ba-8d5efc87bab3", "casterId": "568e6ec1-c340-4982-920a-cc8531cc3259", "spellKey": "spell:healing-word", "targets": [{"combatantId": "9c4a45ff-8e52-4cd6-829e-8ff99bb1054a"}], "slot": {"level": 1}, "poolSum": 4} -> {"keys": ["encounter", "cast"]}
+   healed [Mestre reads] {"label": "Ivo", "hitPointsCurrent": 2, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "conditions": ["condition:prone", "condition:exhaustion"], "speedFt": 30, "movementLeftFt": 15}
+   healed [J4 reads] {"label": "Ivo", "conditions": ["condition:prone", "condition:exhaustion"], "speedFt": 30, "movementLeftFt": 15}
+   healed [J2 reads] {"label": "Ivo", "conditions": ["condition:prone"]}
+   log for J2: {"kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "round": 1}
+[J3] CastSpell {"encounterId": "f80e37e7-c1d9-4b98-89ba-8d5efc87bab3", "casterId": "568e6ec1-c340-4982-920a-cc8531cc3259", "spellKey": "spell:cure-wounds", "targets": [{"combatantId": "9c4a45ff-8e52-4cd6-829e-8ff99bb1054a"}], "slot": {"level": 1}, "poolSum": 8} -> REFUSED failed_precondition a spell cast with a bonus action leaves no other spell this turn but a cantrip of 1 action [{"reason": "ENCOUNTER_BLOCKED_REASON_BONUS_ACTION_SPELL_LIMIT"}]
+[J3] EndTurn {"encounterId": "f80e37e7-c1d9-4b98-89ba-8d5efc87bab3", "expectedCombatantId": "568e6ec1-c340-4982-920a-cc8531cc3259"} -> REFUSED failed_precondition a damage is still to roll or to apply [{"reason": "ENCOUNTER_BLOCKED_REASON_PENDING_DAMAGE"}]
+Ivo acts: cantrip
+[J4] CastSpell {"encounterId": "f80e37e7-c1d9-4b98-89ba-8d5efc87bab3", "casterId": "9c4a45ff-8e52-4cd6-829e-8ff99bb1054a", "spellKey": "spell:eldritch-blast", "targets": [{"combatantId": "5f337c24-afc5-4398-b7c5-0ca01475c289"}], "d20Face": 15} -> REFUSED failed_precondition it is not this combatant's turn [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN"}]
+   log for Mestre: {"kind": "COMBAT_LOG_KIND_CONSUMABLE_USED", "round": 1, "actorLabel": "Bela", "targetLabel": "Ivo", "consumableUse": {"itemNamePt": "Poção de cura", "outcome": "CONSUMABLE_USE_OUTCOME_HEALED", "diceText": "2d4+2", "faces": [3, 2], "rollTotal": 7, "healed": 7, "targetLabel": "Ivo", "kind": "CONSUMABLE_KIND_POTION"}}
+   log for Mestre: {"kind": "COMBAT_LOG_KIND_SPELL_CAST", "round": 1, "actorLabel": "Sálvia", "key": "spell:healing-word", "keyNamePt": "Palavra Curativa", "spell": {"slot": {"level": 1}, "targets": [{"targetId": "9c4a45ff-8e52-4cd6-829e-8ff99bb1054a", "targetLabel": "Ivo", "damage": {"status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL"}, "cover": "COVER_DEGREE_NONE"}]}}
+   before undo vitals read by J3: {"name": "Sálvia", "hitPointsCurrent": 24, "hitPointsMax": 24, "slots": ["1:3/4", "2:2/2"], "pact": null, "res": {"Forma Selvagem": "2/2", "Recuperação Natural": "1/1"}}
+[Mestre] UndoLastAction {"encounterId": "f80e37e7-c1d9-4b98-89ba-8d5efc87bab3", "expectedEventId": "90e38861-d7c9-4463-a3b2-d2a16f8b7159"} -> {"keys": ["encounter"]}
+[Mestre] UndoLastAction {"encounterId": "f80e37e7-c1d9-4b98-89ba-8d5efc87bab3", "expectedEventId": null} -> REFUSED invalid_argument expected_event_id must be a UUID []
+[Mestre] UndoLastAction {"encounterId": "f80e37e7-c1d9-4b98-89ba-8d5efc87bab3", "expectedEventId": null} -> REFUSED invalid_argument expected_event_id must be a UUID []
+   after 3 undos [Mestre reads] {"label": "Ivo", "hitPointsCurrent": 2, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "conditions": ["condition:prone", "condition:exhaustion"], "speedFt": 30, "movementLeftFt": 15}
+   after 3 undos [J4 reads] {"label": "Ivo", "conditions": ["condition:prone", "condition:exhaustion"], "speedFt": 30, "movementLeftFt": 15}
+   after 3 undos [J2 reads] {"label": "Ivo", "conditions": ["condition:prone"]}
+   after 3 undos vitals read by J3: {"name": "Sálvia", "hitPointsCurrent": 24, "hitPointsMax": 24, "slots": ["1:4/4", "2:2/2"], "pact": null, "res": {"Forma Selvagem": "2/2", "Recuperação Natural": "1/1"}}
+    [Mestre reads] {"label": "Sálvia", "hitPointsCurrent": 24, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 15, "speedFt": 30, "movementLeftFt": 30}
+    [J3 reads] {"label": "Sálvia", "speedFt": 30, "movementLeftFt": 30}
+## 7 death saves
+   down again [Mestre reads] {"label": "Ivo", "hitPointsCurrent": 0, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "conditions": ["condition:prone", "condition:exhaustion"], "state": "COMBATANT_STATE_DOWN", "speedFt": 30, "movementLeftFt": 15}
+   down again [J4 reads] {"label": "Ivo", "conditions": ["condition:prone", "condition:exhaustion"], "state": "COMBATANT_STATE_DOWN", "speedFt": 30, "movementLeftFt": 15}
+   down again [J2 reads] {"label": "Ivo", "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN"}
+due? true
+[J4] RollDeathSave {"encounterId": "f80e37e7-c1d9-4b98-89ba-8d5efc87bab3", "combatantId": "9c4a45ff-8e52-4cd6-829e-8ff99bb1054a", "d20Face": 1} -> {"keys": ["encounter", "deathSave"]}
+   nat 1 [Mestre reads] {"label": "Ivo", "hitPointsCurrent": 0, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "conditions": ["condition:prone", "condition:exhaustion"], "state": "COMBATANT_STATE_DOWN", "deathFailures": 2, "speedFt": 30, "movementLeftFt": 15}
+   nat 1 [J4 reads] {"label": "Ivo", "conditions": ["condition:prone", "condition:exhaustion"], "state": "COMBATANT_STATE_DOWN", "deathFailures": 2, "speedFt": 30, "movementLeftFt": 15}
+   nat 1 [J2 reads] {"label": "Ivo", "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "deathFailures": 2}
+   log for J2: {"kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "round": 1}
+attack at 0 by a goblin, crit
+[J4] RollDeathSave {"encounterId": "f80e37e7-c1d9-4b98-89ba-8d5efc87bab3", "combatantId": "9c4a45ff-8e52-4cd6-829e-8ff99bb1054a", "d20Face": 20} -> {"keys": ["encounter", "deathSave"]}
+   nat 20 [Mestre reads] {"label": "Ivo", "hitPointsCurrent": 1, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "conditions": ["condition:prone", "condition:exhaustion"], "speedFt": 30, "movementLeftFt": 15}
+   nat 20 [J4 reads] {"label": "Ivo", "conditions": ["condition:prone", "condition:exhaustion"], "speedFt": 30, "movementLeftFt": 15}
+   nat 20 [J2 reads] {"label": "Ivo", "conditions": ["condition:prone"]}
+## 25 two heal at once
+[Mestre] EndEncounter {"encounterId": "f80e37e7-c1d9-4b98-89ba-8d5efc87bab3"} -> {"keys": ["encounter"]}
+after the fight
+    vitals read by J4: {"name": "Ivo", "hitPointsCurrent": 21, "hitPointsMax": 24, "exhaustionLevel": 2, "slots": [], "pact": {"slotLevel": 2, "total": 2}, "res": {"Legado Infernal: Repreensão Infernal": "1/1"}}
+    vitals read by J3: {"name": "Sálvia", "hitPointsCurrent": 24, "hitPointsMax": 24, "slots": ["1:4/4", "2:2/2"], "pact": null, "res": {"Forma Selvagem": "2/2", "Recuperação Natural": "1/1"}}

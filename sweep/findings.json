@@ -1,0 +1,175 @@
+[
+ {
+  "id": "p3-A03-1",
+  "area": "A03",
+  "situation": 12,
+  "title": "The attack the master wrote on his own monster always rolls with +0 to hit in a fight",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "Conteúdo da mesa, Criaturas, Nova criatura: base Armadura animada, an attack \"Pancada de Cobre\" 1d8, acerto 4, dano 2; save",
+   "Pôr no combate",
+   "On its turn open its actions"
+  ],
+  "got": "The form's row reads \"acerto 4, dano 2\"; its preview and the fight read \"Pancada de Cobre +0 · 1d8\". The base's own attack keeps +4. A second creature with acerto 6 also rolls +0 (its damage takes the creature's fixed bonus).",
+  "should": "The monster attacks with the numbers written for it.",
+  "source": "rules.md RN-23, Creatures: \"it joins combats with its numbers\". The same text says a creature with no owner runs no formula and uses \"the entry's static numbers\"; the form has no static to-hit for an own attack.",
+  "evidence": [
+   "sweep/evidence/A03-23-screen-fight.txt",
+   "sweep/evidence/A03-22-screen-editor.txt",
+   "sweep/evidence/A03-15-poison-race.txt",
+   "sweep/evidence/A03-06-saves.txt"
+  ],
+  "by_hand": "The master types a d20 face 4 higher than the one rolled, which works only up to 20.",
+  "sure": "Yes: two creatures, screen and API."
+ },
+ {
+  "id": "p3-A03-2",
+  "area": "A03",
+  "situation": 13,
+  "title": "A summoned creature that stays \"por até 1 hora\" is still there after a long rest and joins the next fight",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "Runa uses \"Canhão de Bolso\" (a table feature that summons for 1 hour)",
+   "The fight ends",
+   "The master gives a long rest, then passes 2 hours, then a short rest",
+   "Start another fight with Runa"
+  ],
+  "got": "The card still says \"Fica por até 1 hora.\", 15 hit points, and the cannon enters the new fight beside her.",
+  "should": "It leaves when an hour of game time has passed, or the rest names it so the master dismisses it.",
+  "source": "rules.md, \"One game time\": \"Game time moves only when the master moves it, ... or on a rest (a short rest is 1 hour, a long rest 8 hours)\"; RN on running spells: a lasting spell ends \"when a rest covers the whole duration\".",
+  "evidence": [
+   "sweep/evidence/A03-10-summon-hours.txt",
+   "sweep/evidence/A03-11-c2-setup.txt",
+   "sweep/evidence/A03-24-screen-sheets.txt"
+  ],
+  "by_hand": "The owner or the master opens the sheet, Criaturas, \"Dispensar\": 3 taps, if somebody remembers.",
+  "sure": "Yes: seen in three fights and in one run made for it."
+ },
+ {
+  "id": "p3-A03-3",
+  "area": "A03",
+  "situation": 19,
+  "title": "After a reload, the first of two attacks ends with \"Sua ação foi usada.\" and nothing on the phone says that one attack is left",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Nilo, level 5 with two attacks, attacks and hits (d20 typed)",
+   "He reloads the page before the damage",
+   "\"Rolar o dano\", roll it"
+  ],
+  "got": "The sheet closes with \"Sua ação foi usada.\"; without the reload it says \"Você ainda tem 1 ataque desta ação.\" The turn card shows the same \"Ação\" either way and no count of attacks.",
+  "should": "It says that one attack is left.",
+  "source": "stories.md: \"Extra Attack shows \"1 ataque restante\".\"",
+  "evidence": [
+   "sweep/evidence/A03-21-screen-attack.txt",
+   "sweep/evidence/A03-21-turn-after-one-attack.png"
+  ],
+  "by_hand": "The player tries \"Atacar\" again and it works.",
+  "sure": "Yes: twice with the reload, once without."
+ },
+ {
+  "id": "p3-A03-4",
+  "area": "A03",
+  "situation": 6,
+  "title": "The master cannot write a spell that slows its target by some metres",
+  "kind": "missing",
+  "often": "rare",
+  "steps": [
+   "Conteúdo da mesa, a spell with an attack and \"Deixa um efeito nos alvos\"",
+   "O que muda: Deslocamento"
+  ],
+  "got": "The field offers only \"Metros a mais\" (steps of 1,5 m up to 36 m) or a multiplier; the server refuses a negative number outside the \"próximo golpe\" effect.",
+  "should": "A spell of the table can take 3 m of speed, as the SRD's Ray of Frost does.",
+  "source": "SRD 5.1, Ray of Frost (\"its speed is reduced by 10 feet\"); rules.md: an effect is \"a bonus or a penalty to rolls, to armor class or to speed\".",
+  "evidence": [
+   "sweep/evidence/A03-22-screen-editor.txt",
+   "sweep/evidence/A03-00-setup.txt"
+  ],
+  "by_hand": "Half speed is the nearest; otherwise the table remembers it.",
+  "sure": "Yes for the form and the server."
+ },
+ {
+  "id": "p3-A03-5",
+  "area": "A03",
+  "situation": 16,
+  "title": "The spell form says \"1 campo precisa de ajuste\" while three are wrong, and shows the other two only after the first is fixed",
+  "kind": "confusing",
+  "often": "rare",
+  "steps": [
+   "Nova magia: no name, distância 7, dano 2x6",
+   "Salvar",
+   "Write the name, Salvar again"
+  ],
+  "got": "First only the name is marked; then \"2 campos precisam de ajuste\" (range and dice).",
+  "should": "The three at once.",
+  "source": "rules.md RN-23: \"The server returns every violation of an entry at once, each pointing at the editor field it belongs to\".",
+  "evidence": [
+   "sweep/evidence/A03-22-screen-editor.txt"
+  ],
+  "by_hand": "One more save.",
+  "sure": "Yes, twice. The master reads it."
+ },
+ {
+  "id": "p3-A03-6",
+  "area": "A03",
+  "situation": 17,
+  "title": "The master cannot start a table spell or weapon from one of the SRD to change one thing",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "Conteúdo da mesa, Nova magia (or Nova arma)"
+  ],
+  "got": "The form starts empty; only a creature starts from an SRD base.",
+  "should": "Pick an SRD spell and change the damage or the range.",
+  "source": "How a table plays; the product says nothing on it.",
+  "evidence": [
+   "sweep/evidence/A03-22-screen-editor.txt"
+  ],
+  "by_hand": "Read the SRD spell on another page and type every field again: about 15 fields.",
+  "sure": "No such control on the two forms; not a decision I could find."
+ },
+ {
+  "id": "p3-A03-7",
+  "area": "A03",
+  "situation": 19,
+  "title": "The player reads \"9 de concussão\" when 6 of the 9 are of another damage type",
+  "kind": "confusing",
+  "often": "each fight",
+  "steps": [
+   "Nilo hits with the mace and ticks \"Golpe Carregado\" (1d8 de energia)",
+   "Types 4 and 6, \"Aplicar 9 de dano\""
+  ],
+  "got": "\"10 − 1 = 9 de concussão\", then the two parts without their types.",
+  "should": "3 de concussão + 6 de energia.",
+  "source": "How a table plays: the master asks \"of what type?\" when a creature resists. The arithmetic by type is right (skeleton: 2 → 4 for concussão, 2 de energia untouched).",
+  "evidence": [
+   "sweep/evidence/A03-21-screen-attack.txt",
+   "sweep/evidence/A03-13-damage-types.txt"
+  ],
+  "by_hand": "",
+  "sure": "Yes. The player reads it."
+ },
+ {
+  "id": "p3-A03-8",
+  "area": "A03",
+  "situation": 4,
+  "title": "The sheet shows CA 19 and never says that a feature gives one of those points",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "A class of the table with a feature \"+1 na CA com armadura\"",
+   "Open the sheet of the character with brunea and escudo"
+  ],
+  "got": "\"CA 19\", then \"Brunea\" and \"Escudo\", which make 18; the feature is only in the list of traits, closed.",
+  "should": "The point is named where the number is.",
+  "source": "How a table plays: the player adds up armour and shield and finds 18.",
+  "evidence": [
+   "sweep/evidence/A03-24-screen-sheets.txt",
+   "sweep/evidence/A03-01-sheets.txt"
+  ],
+  "by_hand": "",
+  "sure": "Yes. The player reads it."
+ }
+]

@@ -1,0 +1,30 @@
+[["Runa", 4, 4, 22], ["Bela", 6, 6, 20], ["Goblin 1", 10, 7, 17], ["Sálvia", 5, 6, 16], ["Zumbi", 10, 6, 15], ["Nilo", 5, 4, 13], ["Ivo", 6, 5, 10], ["Goblin 2", 9, 7, 9], ["Autômato de Cobre", 11, 7, 2]]
+Runa may do: ["options", "yourTurn", "attackTargets", "spellTargets", "criticalRule", "contestAttackOptions", "contestState", "featureTargets"]
+features []
+attacks []
+spells []
+   12 [Mestre reads] {"label": "Autômato de Cobre", "hitPointsCurrent": 22, "hitPointsMax": 22, "hitPointsTemporary": 0, "armorClass": 15, "state": "COMBATANT_STATE_UNHURT", "speedFt": 25, "movementLeftFt": 25}
+   12 [J1 reads] {"label": "Autômato de Cobre", "state": "COMBATANT_STATE_UNHURT"}
+   12 [J2 reads] {"label": "Autômato de Cobre", "state": "COMBATANT_STATE_UNHURT"}
+## 6 the table attack spell, typed 15, on a goblin
+[J1] CastSpell {"encounterId": "9206c1f1-4a48-4b6c-bce8-03abbae7fb8f", "casterId": "24f59757-9f2a-4283-abb0-27ea11091b8e", "spellKey": "spell:lasca-gelida@mesa", "targets": [{"combatantId": "381869ba-014b-442e-a817-c0bef0977337"}], "slot": {"level": 1}, "d20Face": 15} -> {"keys": ["encounter", "cast"]}
+pending [{"id": "0edea3e9-359b-410b-b348-d61cfe065434", "attackerId": "24f59757-9f2a-4283-abb0-27ea11091b8e", "targetId": "381869ba-014b-442e-a817-c0bef0977337", "attackKey": "spell:lasca-gelida@mesa", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 2, "diceSides": 6, "damageTypeKey": "damage-type:cold", "damageTypePt": "frio", "actionNamePt": "Lasca Gélida"}]
+[J1] RollDamage {"encounterId": "9206c1f1-4a48-4b6c-bce8-03abbae7fb8f", "pendingDamageId": "0edea3e9-359b-410b-b348-d61cfe065434", "typedSum": 3} -> {"keys": ["encounter", "pendingDamage"]}
+{"encounter": {"id": "9206c1f1-4a48-4b6c-bce8-03abbae7fb8f", "name": "Luta", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 1, "mapId": "35aba9fb-3650-450a-bd6d-a9d374ce35e2", "gridColumns": 20, "gridR
+   hit [Mestre reads] {"label": "Goblin 1", "hitPointsCurrent": 4, "hitPointsMax": 7, "hitPointsTemporary": 0, "armorClass": 15, "state": "COMBATANT_STATE_HURT", "speedFt": 30, "movementLeftFt": 30, "effects": [["Lasca Gélida", null, "Resta 1 rodada: acaba no turno de Runa, na rodada 2."]], "labels": [{"effectId": "cc5ac96f-36d2-4601-b8da-02f050092648", "textPt": "Gelado"}]}
+   hit [J1 reads] {"label": "Goblin 1", "state": "COMBATANT_STATE_HURT", "labels": [{"effectId": "cc5ac96f-36d2-4601-b8da-02f050092648", "textPt": "Gelado"}]}
+   hit [J2 reads] {"label": "Goblin 1", "state": "COMBATANT_STATE_HURT", "labels": [{"effectId": "cc5ac96f-36d2-4601-b8da-02f050092648", "textPt": "Gelado"}]}
+   log for Mestre: {"kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "hidden": true, "monsters": [{"combatantId": "381869ba-014b-442e-a817-c0bef0977337", "label": "Goblin 1", "hitPoints": 7}, {"combatantId": "55b16772-55b4-4c1f-8846-71d2ff282e19", "label": "Goblin 2", "hitPoints": 7}, {"combatantId": "98569459-d418-4c2f-900d-bf5994040413", "label": "Autômato de Cobre", "hitPoints": 22}, {"combatantId": "5b5f8a2b-9087-447f-a531-7d3775782a47", "label": "Zumbi", "hitPoints": 22}]}
+   log for Mestre: {"kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "round": 1}
+   log for Mestre: {"kind": "COMBAT_LOG_KIND_SPELL_CAST", "round": 1, "actorLabel": "Runa", "key": "spell:lasca-gelida@mesa", "keyNamePt": "Lasca Gélida", "spell": {"slot": {"level": 1}, "targets": [{"targetId": "381869ba-014b-442e-a817-c0bef0977337", "targetLabel": "Goblin 1", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [15], "modifier": 5, "total": 20, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 2, "diceSides": 6, "total": 3, "physical": true}, "amount": 3, "damageTypeKey": "damage-type:cold", "damageTypePt": "frio"}, "cover": "COVER_DEGREE_HALF", "coverSource": "COVER_SOURCE_MAP", "targetArmorClass": 17, "coverBonus": 2}]}}
+   log for J2: {"kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "round": 1}
+   log for J2: {"kind": "COMBAT_LOG_KIND_SPELL_CAST", "round": 1, "actorLabel": "Runa", "key": "spell:lasca-gelida@mesa", "keyNamePt": "Lasca Gélida", "spell": {"slot": {"level": 1}, "targets": [{"targetId": "381869ba-014b-442e-a817-c0bef0977337", "targetLabel": "Goblin 1", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 3, "damageTypeKey": "damage-type:cold", "damageTypePt": "frio"}, "cover": "COVER_DEGREE_HALF", "coverSource": "COVER_SOURCE_MAP"}]}}
+undo by the master, all
+[Mestre] UndoLastAction {"encounterId": "9206c1f1-4a48-4b6c-bce8-03abbae7fb8f", "expectedEventId": "8b005258-80e9-4889-9684-aca02946098f"} -> {"keys": ["encounter"]}
+[Mestre] UndoLastAction {"encounterId": "9206c1f1-4a48-4b6c-bce8-03abbae7fb8f", "expectedEventId": "7fb6420c-8f50-42f4-b91c-23d3fac118f8"} -> {"keys": ["encounter"]}
+   undone [Mestre reads] {"label": "Goblin 1", "hitPointsCurrent": 7, "hitPointsMax": 7, "hitPointsTemporary": 0, "armorClass": 15, "state": "COMBATANT_STATE_UNHURT", "speedFt": 30, "movementLeftFt": 30}
+   undone [J1 reads] {"label": "Goblin 1", "state": "COMBATANT_STATE_UNHURT"}
+   undone [J2 reads] {"label": "Goblin 1", "state": "COMBATANT_STATE_UNHURT"}
+    vitals read by J1: {"name": "Runa", "hitPointsCurrent": 24, "hitPointsMax": 24, "slots": ["1:3/3"], "pact": null, "res": {"Remendo Rúnico": "2/2", "Canhão de Bolso": "1/1", "Barreira de Faíscas": "2/2"}}
+    [Mestre reads] {"label": "Runa", "hitPointsCurrent": 24, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 17, "speedFt": 25, "movementLeftFt": 25}
+    [J1 reads] {"label": "Runa", "speedFt": 25, "movementLeftFt": 25}

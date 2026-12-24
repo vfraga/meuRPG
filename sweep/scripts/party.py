@@ -5,7 +5,7 @@ def party(smith=True,lv=(3,5,3,3,4)):
     if smith:
         base=dict(race=S['race'],skills=['skill:arcana','skill:perception'],armorKey='equipment:scale-mail',shield=True,cantripKeys=['spell:fire-bolt','spell:mending'],_asi='intelligence')
         spells=[S['shard'],S['burst'],'spell:cure-wounds',S['temper']]
-        P['runa']=create(PL[0],'Runa',sheet(S['smith'],lv[0],(10,14,14,15,12,8),sub=S['sub'],weaponKeys=[S['weapon'],'equipment:light-crossbow'],preparedSpellKeys=spells,**base),prefer=('Gume Rúnico','Couro Rúnico'))
+        P['runa']=create(PL[0],'Runa',sheet(S['smith'],lv[0],(10,14,14,15,12,8),sub=S['sub'],weaponKeys=[S['weapon'],'equipment:crossbow-light'],preparedSpellKeys=spells,**base),prefer=('Gume Rúnico','Couro Rúnico'))
         P['nilo']=create(PL[4],'Nilo',sheet(S['smith'],lv[4],(8,14,14,15,12,10),sub=S['sub'],weaponKeys=['equipment:mace'],preparedSpellKeys=[S['mender'],S['fumes'],'spell:cure-wounds'],**base),prefer=('Gume Rúnico','Couro Rúnico'))
     P['bela']=create(PL[1],'Bela',sheet('class:wizard',lv[1],(8,14,14,16,12,10),race='race:gnome',subrace='subrace:rock-gnome',sub='subclass:evocation',skills=['skill:arcana','skill:history'],weaponKeys=['equipment:dagger'],
         cantripKeys=['spell:fire-bolt','spell:ray-of-frost','spell:light','spell:mending'],knownSpellKeys=(W:=['spell:magic-missile','spell:shield','spell:mage-armor','spell:detect-magic','spell:find-familiar','spell:sleep','spell:scorching-ray','spell:web','spell:hold-person','spell:fireball','spell:haste','spell:thunderwave','spell:burning-hands','spell:misty-step']),

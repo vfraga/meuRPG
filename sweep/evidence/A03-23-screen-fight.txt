@@ -1,0 +1,499 @@
+# The master at 1280 and Nilo's player at 390: the table's creatures in a fight
+
+== screen m3
+chevron_left
+Mesa p3 A03
+Sessão 1
+Ao vivo
+desde 23:40
+tv
+expand_more
+Tela da mesa
+casino
+Dados
+expand_more
+Sessão
+Combate · Luta
+Rodada 3
+A
+Vez de Autômato de Cobre e Zumbi
+Em seguida: Nilo
+skip_next
+Próximo turno
+lock
+Cada um encerra a parte no painel Turno
+flag
+Encerrar combate
+wb_twilight
+swords
+Ordem
+9
+add
+left_panel_close
+N
+Nilo
+Inic. 22 · Ferreiro de Runas 4 · CA 19
+31/31
+expand_more
+Nilo, 31 de 31 PV
+link
+Turno conjunto
+iniciativa 19
+os dois agem no mesmo turno
+R
+Runa
+Ferreiro de Runas 3 · CA 17
+24/24
+expand_more
+Runa, 24 de 24 PV
+C
+Canhão Rúnico
+Age com a ação bônus de Runa
+15/15
+expand_more
+Canhão Rúnico, 15 de 15 PV
+P
+Plebeu
+CA 10
+4/4
+expand_more
+Plebeu, 4 de 4 PV
+B
+Bela
+Inic. 17 · Mago 5 · CA 13
+13/32
+expand_more
+Bela, 13 de 32 PV
+S
+Sálvia
+Inic. 13 · Druida 3 · CA 15
+24/24
+expand_more
+Sálvia, 24 de 24 PV
+I
+Ivo
+Inic. 10 · Bruxo 3 · CA 13
+8/24
+expand_more
+Ivo, 8 de 24 PV
+link
+Turno conjunto
+iniciativa 2
+Vez
+A
+Autômato de Cobre
+radio_button_unchecked
+Ainda age
+CA 15
+22/22
+expand_more
+Autômato de Cobre, 22 de 22 PV
+Z
+Zumbi
+radio_button_unchecked
+Ainda age
+CA 8
+22/22
+expand_more
+Zumbi, 22 de 22 PV
+P
+Jogador
+C
+NPC
+N
+Criatura de um jogador
+expand_more
+Mais 2 abaixo
+map Mapa
+Sala da forja · 20 × 14 · 1,5 m
+fullscreen
+Ver mapa
+Alcance do Autômato de Cobre
+O alcance é o círculo do movimento que resta, em linha reta, como o servidor o calcula. Terreno difícil e criaturas somam ao custo. Uma parede deixa sombra: ninguém passa por ela.
+Movimento forçado
+Para teletransporte (Passo Nebuloso), empurrão ou puxão: o token chega ao quadrado sem provocar ataque de oportunidade. Vale só para o próximo arrasto.
+N
+R
+C
+P
+B
+S
+I
+Vez
+A
+Z
+Nilo, coluna 7, linha 5
+Runa, coluna 5, linha 5
+Canhão Rúnico, coluna 4, linha 4
+Plebeu, coluna 11, linha 9, Envenenado
+Bela, coluna 10, linha 6
+Sálvia, coluna 6, linha 7
+Ivo, coluna 7, linha 6, Derrubado
+Autômato de Cobre, coluna 10, linha 9
+Zumbi, coluna 12, linha 9
+P
+Personagem
+C
+NPC
+N
+Criatura de um jogador
+P
+Vez
+swords
+Turno
+chat_bubble_outline
+Conversa
+Faltam o Autômato de Cobre e o Zumbi. O turno passa quando todos encerrarem a parte deles.
+Turno conjunto: Autômato de Cobre e Zumbi
+Faltam o Autômato de Cobre e o Zumbi. O turno passa quando todos encerrarem a parte deles.
+A
+Autômato de Cobre
+NPC · CA 15
+radio_button_unchecked
+Ainda age
+Ação
+radio_button_unchecked
+Disponível
+Ação bônus
+radio_button_unchecked
+Disponível
+Reação
+radio_button_unchecked
+Disponível
+Movimento
+radio_button_unchecked
+Restam 7,5 m · 5 quadrados
+Encerrar a parte do Autômato de Cobre
+Z
+Zumbi
+NPC · CA 8
+radio_button_unchecked
+Ainda age
+Ação
+radio_button_unchecked
+Disponível
+Ação bônus
+radio_button_unchecked
+Disponível
+Reação
+radio_button_unchecked
+Disponível
+Movimento
+radio_button_unchecked
+Restam 6 m · 4 quadrados
+Encerrar a parte do Zumbi
+Cada um tem a sua ação, ação bônus, reação e movimento. O jogador encerra a própria parte no celular; você encerra por quem não está na mesa.
+A
+Ações do Autômato de Cobre
+ND 1
+more_vert
+Mais ações
+Pontos de vida
+22 de 22
+CA
+15
+Deslocamento
+7,5 m
+Ação
+Disponível
+Ação bônus
+Disponível
+Reação
+Disponível
+Movimento
+7,5 m · 5 quadrados
+Ataques múltiplos: 2 × Pancada
+Ataque
+Pancada +4
+1d6 + 2 concussão · corpo a corpo, 1,5 m
+Pancada de Cobre +0
+1d8 de concussão · corpo a corpo, 1,5 m
+Alvo
+Bela · a 4,5 m, fora do alcance
+gavel
+Fora do alcance. O app avisa antes de rolar.
+Como rolar o d20
+radio_button_checked
+Normal
+sugerido
+radio_button_unchecked
+Vantagem
+radio_button_unchecked
+Desvantagem
+casino
+Rolar ataque
+Digitar o resultado
+Outras ações
+Apito de Alarme
+description
+Sem teste: gasta a ação e lembra o texto.
+O app não calcula esta ação: o texto é o lembrete.
+bolt
+Usar
+bolt
+Ações padrão
+Disparada, Desengajar, Esquivar…
+expand_more
+Agarrões
+Agarrar ou empurrar por um NPC
+more_horiz
+Mais do combate
+history
+Registro
+expand_more
+hourglass_empty
+Efeitos
+2
+expand_more
+warning
+Armadilhas
+expand_more
+star_outline
+Tesouro
+expand_more
+Rolagens da mesa
+Ninguém rolou dados nesta sessão ainda. As rolagens da mesa aparecem aqui.
+
+== screen n3
+chevron_left
+Sessão 1
+Ao vivo
+casino
+Dados
+Combate · Rodada 3
+A
+Vez de Autômato de Cobre e Zumbi
+Sua reação: Disponível.
+swords
+Ataque de oportunidade (Maça)
+swords
+Ataque de oportunidade (Golpe desarmado)
+Quando um inimigo sair do seu alcance, ataque com a reação. Só ataques corpo a corpo.
+N
+Você
+Nilo
+Jogador
+R
+Runa
+Jogador
+C
+Com Runa
+Canhão Rúnico
+Ileso
+P
+Plebeu
+Ileso
+Intoxicado
+B
+Bela
+Jogador
+S
+Sálvia
+Jogador
+I
+Ivo
+Jogador
+Derrubado
+A
+Autômato de Cobre
+Ileso
+Z
+Zumbi
+Ileso
+swords
+Ações
+Reação · Disponível
+Se algo acontecer, você escolhe se reage.
+Sala da forja
+open_in_full
+N
+R
+C
+P
+B
+S
+I
+A
+Z
+Nilo, coluna 7, linha 5
+Runa, coluna 5, linha 5
+Canhão Rúnico, coluna 4, linha 4
+Plebeu, coluna 11, linha 9
+Bela, coluna 10, linha 6
+Sálvia, coluna 6, linha 7
+Ivo, coluna 7, linha 6, Derrubado
+Autômato de Cobre, coluna 10, linha 9
+Zumbi, coluna 12, linha 9
+Registro do combate
+expand_less
+Runa encerrou a parte dela (pelo mestre)
+Nilo
+Ferreiro de Runas 4, Povo do Bronze
+Pontos de vida: 31 de 31
+31
+de 31
+Pontos de vida
+Classe de Armadura
+19
+auto_awesomeEspaços de magia
+1º
+0 livres de 3
+check
+Avisar na minha vez (som e vibração)
+casino
+Rolagens da mesa
+expand_more
+Cena
+Ficha
+Conversa
+
+== screen h2
+chevron_left
+Mesa p3 A03
+Sessão 1
+Ao vivo
+desde 23:40
+tv
+expand_more
+Tela da mesa
+casino
+Dados
+expand_more
+Sessão
+Combate · Luta
+Rodada 1
+V
+Vez da Víbora de Latão
+Em seguida: Runa
+skip_next
+Próximo turno
+flag
+Encerrar combate
+wb_twilight
+swords
+Ordem
+add
+left_panel_close
+R
+Runa
+Inic. 27 · Ferreiro de Runas 4 · CA 17
+29/35
+expand_more
+Runa, 29 de 35 PV
+C
+Canhão Rúnico
+Age com a ação bônus de Runa
+15/15
+expand_more
+Canhão Rúnico, 15 de 15 PV
+B
+Bela
+Inic. 20 · Mago 5 · CA 13
+32/32
+expand_more
+Bela, 32 de 32 PV
+V
+Víbora de Latão
+Vez
+Inic. 10 · CA 12
+12/12
+expand_more
+Víbora de Latão, é a vez, 12 de 12 PV
+P
+Jogador
+C
+NPC
+N
+Criatura de um jogador
+map Mapa
+Sala da forja · 20 × 14 · 1,5 m
+fullscreen
+Ver mapa
+Alcance da Víbora de Latão
+O alcance é o círculo do movimento que resta, em linha reta, como o servidor o calcula. Terreno difícil e criaturas somam ao custo. Uma parede deixa sombra: ninguém passa por ela.
+Movimento forçado
+Para teletransporte (Passo Nebuloso), empurrão ou puxão: o token chega ao quadrado sem provocar ataque de oportunidade. Vale só para o próximo arrasto.
+R
+C
+B
+Vez
+V
+Runa, coluna 5, linha 5
+Canhão Rúnico, coluna 4, linha 4
+Bela, coluna 10, linha 6
+Víbora de Latão, coluna 6, linha 6
+P
+Personagem
+C
+NPC
+N
+Criatura de um jogador
+P
+Vez
+swords
+Turno
+chat_bubble_outline
+Conversa
+V
+Ações da Víbora de Latão
+ND 1
+more_vert
+Mais ações
+Pontos de vida
+12 de 12
+CA
+12
+Deslocamento
+7,5 m
+Ação
+1 de 2
+Ação bônus
+Disponível
+Reação
+Disponível
+Movimento
+7,5 m · 5 quadrados
+Ataques múltiplos: 2 × Pancada
+1 de 2 ataques feitos
+stop_circle
+Encerrar os ataques
+Ataque
+Pancada +4
+1d6 + 5 concussão · corpo a corpo, 1,5 m
+Presa de Latão +0
+2d6 + 3 veneno · corpo a corpo, 1,5 m
+Alvo
+Runa · a 1,5 m
+Como rolar o d20
+radio_button_checked
+Normal
+sugerido
+radio_button_unchecked
+Vantagem
+radio_button_unchecked
+Desvantagem
+casino
+Rolar ataque
+Digitar o resultado
+bolt
+Ações padrão
+Disparada, Desengajar, Esquivar…
+expand_more
+Agarrões
+Agarrar ou empurrar por um NPC
+more_horiz
+Mais do combate
+history
+Registro
+expand_more
+hourglass_empty
+Efeitos
+expand_more
+warning
+Armadilhas
+expand_more
+star_outline
+Tesouro
+expand_more
+Rolagens da mesa
+Ninguém rolou dados nesta sessão ainda. As rolagens da mesa aparecem aqui.

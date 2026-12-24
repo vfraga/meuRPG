@@ -1,0 +1,875 @@
+# Sheets on a phone (390): Runa with the cannon, Nilo; the form of a new character with the table's class
+
+== screen rs
+arrow_back
+Voltar para a campanha
+Runa
+lock
+Travada
+lock
+Ficha travada desde 24/12/2026, quando a sessão começou
+Classe e nível
+Ferreiro de Runas 3
+Raça
+Povo do Bronze
+Antecedente
+Aventureiro
+Jogador
+Você
+Experiência
+0 XP
+0 de 2.700 XP para o nível 4. Faltam 2.700 XP.
+Habilidades
+Força
++0
+valor
+10
+Destreza
++2
+valor
+14
+Constituição
++2
+valor
+15
+Inteligência
++3
+valor
+17
+Sabedoria
++1
+valor
+12
+Carisma
+−1
+valor
+8
+Combate
+Classe de Armadura
+17
+Iniciativa
++2
+Escudo
+O escudo não conta na CA: há uma arma de duas mãos equipada. Guarde o escudo ou a arma de duas mãos.
+Deslocamento
+7,5 m · 5 quadrados (25 pés)
+Pontos de vida máximos
+24
+Os atuais aparecem na sessão
+Dados de vida
+3d8
+Recursos
+Remendo Rúnico
+2 de 2
+Volta num descanso longo
+Canhão de Bolso
+0 de 1
+Volta num descanso longo
+Barreira de Faíscas
+2 de 2
+Volta num descanso longo
+Espaços de magia
+1º nível
+2 de 3
+Voltam num descanso longo.
+Ataques
+Nome	Bônus	Dano
+Martelo-Corrente
+	+2	1d10 concussão
+Besta leve
+	+4	1d8 + 2 perfurante
+Besta leve, corpo a corpo
+	+0	1d4 concussão
+Raio de Fogo
+	+5	1d10 fogo
+Golpe desarmado
+	+2	1 concussão
+Magias de ferreiro de runas
+Habilidade
+Inteligência
+CD de magia
+13
+Ataque de magia
++5
+Até 2 truques e 4 magias preparadas.
+auto_fix_high
+4 de 4 preparadas
+Mudar
+block
+Só fora do combate
+Mais 2 sempre preparadas (Bombardeiro), fora do limite.
+Truques
+Consertar
+help_outline
+Raio de Fogo
+help_outline
+1º nível
+Curar Ferimentos
+Preparada
+help_outline
+Escudo Arcano
+Reação
+Sempre preparada
+help_outline
+Estouro de Faíscas
+Preparada
+help_outline
+Lasca Gélida
+Preparada
+help_outline
+Onda Trovejante
+Sempre preparada
+help_outline
+Têmpera
+Concentração
+Preparada
+help_outline
+Magias concedidas
+Canhão de Bolso
+1º nível
+Gasta um uso de Canhão de Bolso
+help_outline
+Canhão de Bolso · Inteligência · CD 13 · ataque +5
+Criaturas
+1 criatura
+Canhão Rúnico
+Canhão Rúnico · Pequeno · Conjurado por Runa
+schedule
+Fica por até 1 hora.
+CA
+18
+PV
+15 de 15
+Deslocamento
+4,5 m
+menu_book
+Ver a ficha
+edit
+Renomear
+close
+Dispensar
+auto_awesome
+Canhão de Bolso
+Gasta um espaço de 1º nível ou maior. Só durante uma sessão, fora de combate.
++2
+Bônus de proficiência
+Testes de resistência
++0
+Força
+, sem proficiência
++2
+Destreza
+, sem proficiência
++4
+Constituição
+, proficiente
++5
+Inteligência
+, proficiente
++1
+Sabedoria
+, sem proficiência
+−1
+Carisma
+, sem proficiência
+Perícias
++2
+Acrobacia
+Des
+, sem proficiência
++3
+Adestrar Animais
+Sab
+, proficiente
++5
+Arcanismo
+Int
+, proficiente
++0
+Atletismo
+For
+, sem proficiência
+−1
+Atuação
+Car
+, sem proficiência
+−1
+Enganação
+Car
+, sem proficiência
++2
+Furtividade
+Des
+, sem proficiência
++3
+História
+Int
+, sem proficiência
+−1
+Intimidação
+Car
+, sem proficiência
++3
+Intuição
+Sab
+, proficiente
++3
+Investigação
+Int
+, sem proficiência
++1
+Medicina
+Sab
+, sem proficiência
++3
+Natureza
+Int
+, sem proficiência
++3
+Percepção
+Sab
+, proficiente
+−1
+Persuasão
+Car
+, sem proficiência
++2
+Prestidigitação
+Des
+, sem proficiência
++3
+Religião
+Int
+, sem proficiência
++1
+Sobrevivência
+Sab
+, sem proficiência
+Percepção passiva
+13
+Investigação passiva
+13
+Intuição passiva
+13
+Capacidade de carga
+75 kg (150 lb)
+Sentidos
+Visão no escuro: 18 m (60 pés)
+Equipamento
+Equipado
+CA 17
+Classe de armadura 17
+checkroom
+Brunea
+, Armadura
+Guardar
+shield
+Escudo
+, Escudo
+Não conta na CA
+Guardar
+swords
+Martelo-Corrente
+, Arma
+Guardar
+swords
+Besta leve
+, Arma de duas mãos
+duas mãos
+Guardar
+Carregado
+Nada guardado.
+lock
+Travada: equipar e guardar continuam valendo; marcas, bônus e itens mágicos, só o mestre muda.
+Sem moedas
+Características e traços
+Texto do SRD 5.1
+Sangue de Bronze
+Povo do Bronze
+expand_more
+Conjuração
+Ferreiro de Runas 1
+expand_more
+Remendo Rúnico
+Ferreiro de Runas 1
+expand_more
+Placa de Bolso
+Ferreiro de Runas 1
+expand_more
+Infusões do Ferreiro
+Ferreiro de Runas 2
+expand_more
+Gume Rúnico
+Opção de Infusões do Ferreiro
+expand_more
+Couro Rúnico
+Opção de Infusões do Ferreiro
+expand_more
+Canhão de Bolso
+Bombardeiro (Ferreiro de Runas 3)
+expand_more
+Barreira de Faíscas
+Bombardeiro (Ferreiro de Runas 3)
+expand_more
+Lembretes
+Desvantagem em Furtividade com brunea.
+Resistência a veneno.
+Idiomas
+Comum
+Proficiências
+Armaduras leves, Armaduras médias, Escudos, Armas simples
+Anotações (0)
+expand_more
+História
+Nada escrito ainda.
+A história está travada. O mestre pode liberar a edição até a próxima sessão.
+
+== screen ns
+arrow_back
+Voltar para a campanha
+Nilo
+lock
+Travada
+lock
+Ficha travada desde 24/12/2026, quando a sessão começou
+Classe e nível
+Ferreiro de Runas 5
+Raça
+Povo do Bronze
+Antecedente
+Aventureiro
+Jogador
+Você
+Experiência
+7.000 XP
+7.000 de 14.000 XP para o nível 6. Faltam 7.000 XP.
+Habilidades
+Força
+−1
+valor
+8
+Destreza
++2
+valor
+14
+Constituição
++2
+valor
+15
+Inteligência
++4
+valor
+19
+Sabedoria
++1
+valor
+12
+Carisma
++0
+valor
+10
+Combate
+Classe de Armadura
+19
+Iniciativa
++2
+Deslocamento
+7,5 m · 5 quadrados (25 pés)
+Pontos de vida máximos
+38
+Os atuais aparecem na sessão
+Dados de vida
+5d8
+Recursos
+Remendo Rúnico
+2 de 2
+Volta num descanso longo
+Canhão de Bolso
+1 de 1
+Volta num descanso longo
+Barreira de Faíscas
+2 de 2
+Volta num descanso longo
+Espaços de magia
+1º nível
+4 de 4
+2º nível
+2 de 2
+Voltam num descanso longo.
+Ataques
+Nome	Bônus	Dano
+Maça
+	+2	1d6 − 1 concussão
+Raio de Fogo
+	+7	2d10 fogo
+Golpe desarmado
+	+2	0 concussão
+Magias de ferreiro de runas
+Habilidade
+Inteligência
+CD de magia
+15
+Ataque de magia
++7
+Até 2 truques e 6 magias preparadas.
+auto_fix_high
+3 de 6 preparadas
+Mudar
+Mais 2 sempre preparadas (Bombardeiro), fora do limite.
+Truques
+Consertar
+help_outline
+Raio de Fogo
+help_outline
+1º nível
+Curar Ferimentos
+Preparada
+help_outline
+Escudo Arcano
+Reação
+Sempre preparada
+help_outline
+Onda Trovejante
+Sempre preparada
+help_outline
+Solda Viva
+Preparada
+help_outline
+Vapor Tóxico
+Preparada
+help_outline
+Magias concedidas
+Canhão de Bolso
+1º nível
+Gasta um uso de Canhão de Bolso
+help_outline
+Canhão de Bolso · Inteligência · CD 15 · ataque +7
+Criaturas
+Nenhuma criatura ainda. Use Canhão de Bolso ou peça ao mestre para dar uma.
+auto_awesome
+Canhão de Bolso
+Gasta um uso, restam 1. Só durante uma sessão, fora de combate.
++3
+Bônus de proficiência
+Testes de resistência
+−1
+Força
+, sem proficiência
++2
+Destreza
+, sem proficiência
++5
+Constituição
+, proficiente
++7
+Inteligência
+, proficiente
++1
+Sabedoria
+, sem proficiência
++0
+Carisma
+, sem proficiência
+Perícias
++2
+Acrobacia
+Des
+, sem proficiência
++4
+Adestrar Animais
+Sab
+, proficiente
++7
+Arcanismo
+Int
+, proficiente
+−1
+Atletismo
+For
+, sem proficiência
++0
+Atuação
+Car
+, sem proficiência
++0
+Enganação
+Car
+, sem proficiência
++2
+Furtividade
+Des
+, sem proficiência
++4
+História
+Int
+, sem proficiência
++0
+Intimidação
+Car
+, sem proficiência
++4
+Intuição
+Sab
+, proficiente
++4
+Investigação
+Int
+, sem proficiência
++1
+Medicina
+Sab
+, sem proficiência
++4
+Natureza
+Int
+, sem proficiência
++4
+Percepção
+Sab
+, proficiente
++0
+Persuasão
+Car
+, sem proficiência
++2
+Prestidigitação
+Des
+, sem proficiência
++4
+Religião
+Int
+, sem proficiência
++1
+Sobrevivência
+Sab
+, sem proficiência
+Percepção passiva
+14
+Investigação passiva
+14
+Intuição passiva
+14
+Capacidade de carga
+60 kg (120 lb)
+Sentidos
+Visão no escuro: 18 m (60 pés)
+Equipamento
+Equipado
+CA 19
+Classe de armadura 19
+checkroom
+Brunea
+, Armadura
+Guardar
+shield
+Escudo
+, Escudo
+Guardar
+swords
+Maça
+, Arma
+Guardar
+Carregado
+Nada guardado.
+lock
+Travada: equipar e guardar continuam valendo; marcas, bônus e itens mágicos, só o mestre muda.
+Sem moedas
+Características e traços
+Texto do SRD 5.1
+Sangue de Bronze
+Povo do Bronze
+expand_more
+Conjuração
+Ferreiro de Runas 1
+expand_more
+Remendo Rúnico
+Ferreiro de Runas 1
+expand_more
+Placa de Bolso
+Ferreiro de Runas 1
+expand_more
+Infusões do Ferreiro
+Ferreiro de Runas 2
+expand_more
+Gume Rúnico
+Opção de Infusões do Ferreiro
+expand_more
+Couro Rúnico
+Opção de Infusões do Ferreiro
+expand_more
+Canhão de Bolso
+Bombardeiro (Ferreiro de Runas 3)
+expand_more
+Barreira de Faíscas
+Bombardeiro (Ferreiro de Runas 3)
+expand_more
+Incremento no Valor de Habilidade
+Ferreiro de Runas 4
+expand_more
+Ataque Duplo
+Bombardeiro (Ferreiro de Runas 5)
+expand_more
+Golpe Carregado
+Bombardeiro (Ferreiro de Runas 5)
+expand_more
+Lembretes
+Desvantagem em Furtividade com brunea.
+Resistência a veneno.
+Idiomas
+Comum
+Proficiências
+Armaduras leves, Armaduras médias, Escudos, Armas simples
+Anotações (0)
+expand_more
+História
+Nada escrito ainda.
+A história está travada. O mestre pode liberar a edição até a próxima sessão.
+
+== screen h0
+Criar personagem
+Preencha os passos na ordem que quiser.
+1
+Básico
+2
+Habilidades
+3
+Escolhas
+!
+Escolha pendente
+4
+Perícias
+5
+Magias
+6
+Equipamento
+Passo 1 de 6
+Básico
+Quem é o personagem, na ordem do cabeçalho da ficha. Os campos com * são obrigatórios.
+Nome do personagem
+Nível
+Pontos de experiência
+Classe
+Ferreiro de Runas 
+menu_book
+Da mesa
+Subclasse
+Bombardeiro 
+menu_book
+Da mesa
+Raça
+Povo do Bronze 
+menu_book
+Da mesa
+Antecedente
+Acólito 
+Alinhamento
+Não escolhido
+add
+Adicionar classe
+Para uma ficha que já começa com mais de uma classe, como a de quem entra na campanha em nível alto.
+Próximo passo:
+Habilidades
+arrow_forward
+Criar personagem
+Cancelar
+Falta uma escolha: Infusões do Ferreiro (Ferreiro de Runas, nível 2).
+CA, PV e modificadores são calculados ao criar.
+Criar personagem
+Preencha os passos na ordem que quiser.
+1
+Básico
+2
+Habilidades
+3
+Escolhas
+!
+Escolha pendente
+4
+Perícias
+5
+Magias
+6
+Equipamento
+Passo 2 de 6
+Habilidades
+Escolha como fazer os seis valores, antes dos bônus de raça. Os modificadores aparecem na ficha, calculados quando você criar.
+Como definir os valores
+check
+Padrão
+Pontos
+4d6
+Digitar
+Conjunto padrão
+SRD 5.2.1 (regras de 2024) · Créditos
+Seus resultados
+Cada valor vai para uma habilidade, uma vez só.
+15
+Livre
+15. Livre.
+14
+Livre
+14. Livre.
+13
+Livre
+13. Livre.
+12
+Livre
+12. Livre.
+10
+Livre
+10. Livre.
+8
+Livre
+8. Livre.
+Resultados: 15, 14, 13, 12, 10 e 8
+info
+Faltam 6 habilidades para receber um resultado. Toque num resultado e depois na habilidade.
+Colocar nas habilidades
+Cada habilidade recebe um dos resultados acima.
+Força
+Livre
+Destreza
+Livre
+Constituição
+Livre
+Inteligência
+Livre
+Sabedoria
+Livre
+Carisma
+Livre
+expand_more
+Bônus manuais
+Outros aumentos do personagem, que nenhum passo pergunta.
+Nenhum em uso.
+expand_more
+Valor com item
+O valor que um item equipado dá.
+Nenhum em uso.
+Pontos de vida
+O 1º nível sempre usa o máximo do dado de vida. Nos outros níveis:
+Média (um valor fixo)
+Rolado (o que saiu no dado)
+arrow_back
+Passo anterior:
+Básico
+Próximo passo:
+Escolhas
+arrow_forward
+Criar personagem
+Cancelar
+Falta uma escolha: Infusões do Ferreiro (Ferreiro de Runas, nível 2).
+CA, PV e modificadores são calculados ao criar.
+Criar personagem
+Preencha os passos na ordem que quiser.
+1
+Básico
+2
+Habilidades
+3
+Escolhas
+!
+Escolha pendente
+4
+Perícias
+5
+Magias
+6
+Equipamento
+Passo 3 de 6
+Escolhas
+O que a raça e a classe deixam você escolher.
+Escolhas feitas: 0 de 4
+Brasa · Ferreiro de Runas 3 · Povo do Bronze
+Idiomas
+Falta escolher
+Antecedente · Acólito · 2 escolhas · 0 de 2
+2 idiomas à escolha, entre os do jogo. Os que o personagem já fala não entram.
+Todas
+Só as que posso escolher (15)
+Abissal
+Anão
+Celestial
+Dialeto Subterrâneo
+Dracônico
+Élfico
+Gigante
+Gnômico
+Goblin
+Halfling
+Infernal
+Orc
+Primordial
+Silvestre
+Subcomum
+Ainda não disponíveis
+Comum
+Você já fala este idioma.
+Infusões do Ferreiro
+Falta escolher
+Ferreiro de Runas · nível 2 · 2 escolhas · 0 de 2
+Gume Rúnico
+Arma +1.
+Couro Rúnico
+Armadura +1.
+Lanterna Rúnica
+Um objeto brilha.
+arrow_back
+Passo anterior:
+Habilidades
+Próximo passo:
+Perícias
+arrow_forward
+Criar personagem
+Cancelar
+Falta uma escolha: Infusões do Ferreiro (Ferreiro de Runas, nível 2).
+CA, PV e modificadores são calculados ao criar.
+Criar personagem
+Preencha os passos na ordem que quiser.
+1
+Básico
+2
+Habilidades
+3
+Escolhas
+!
+Escolha pendente
+4
+Perícias
+5
+Magias
+6
+Equipamento
+Passo 4 de 6
+Perícias
+Marque as perícias em que o personagem é proficiente. Especialização dobra o bônus de proficiência e só vale numa perícia marcada.
+O Ferreiro de Runas escolhe 2 perícias ao começar e dá proficiência nos testes de resistência de Constituição e Inteligência.
+Nenhuma perícia marcada, 2 já concedidas
+Perícia
+Hab.
+Espec.
+Arcanismo
+Int
+História
+Int
+Intuição
+do antecedente
+Sab
+Investigação
+Int
+Percepção
+Sab
+Religião
+do antecedente
+Int
+arrow_back
+Passo anterior:
+Escolhas
+Próximo passo:
+Magias
+arrow_forward
+Criar personagem
+Cancelar
+Falta uma escolha: Infusões do Ferreiro (Ferreiro de Runas, nível 2).
+CA, PV e modificadores são calculados ao criar.
+menu | arrow_back Passo anterior: Escolhas | Próximo passo: Magias arrow_forward | Criar personagem

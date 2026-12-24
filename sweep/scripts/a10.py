@@ -9,4 +9,4 @@ def give(cid,items,ammo=None):
 def items_of(cid,who=M): return who('GetCharacter',characterId=cid,_quiet=True)['character']['sheet']['full'].get('magicItems',[])
 def entry(cid,key): return [i for i in items_of(cid) if i['key']==key][0]['id']
 def rest(kind,who=M,**k): return who.t('TakeRest',kind='REST_KIND_'+kind,**k)
-def vitals(cid,**k): return M.t('AdjustCharacterVitals',characterId=cid,**k)
+def vitals(cid,**k): return M.t('AdjustCharacterVitals',characterId=cid,expectedRevision=(vit(cid) or {}).get('revision',0),**k)

@@ -4,7 +4,10 @@ def T(text): return [text]
 def F(name,text='',effects=(),**kw):
     d={'namePt':name,'descPt':T(text or name),'effects':list(effects)}; d.update(kw); return d
 def add(field,body,who=M):
-    r=who('CreateTableEntry',**{field:body},_quiet=True); return r['entry']['key']
+    for e in who('ListTableEntries',_quiet=True).get('entries',[]):
+        if e['namePt']==body['namePt']: return e['key']
+    try: return who('CreateTableEntry',**{field:body},_quiet=True)['entry']['key']
+    except Err as e: print('REFUSED',body['namePt'],json.dumps(e.det,ensure_ascii=False)[:900] or e.msg); return None
 def smith():
     lv=[{'features':[
           F('Remendo Rúnico','Com uma ação, uma runa cura 1d8 + Inteligência.',[
@@ -21,7 +24,7 @@ def smith():
     for i,l in enumerate(lv): l['cantripsKnown']=2
     half=[[0],[2],[3],[3],[4,2],[4,2],[4,3],[4,3],[4,3,2],[4,3,2],[4,3,3],[4,3,3],[4,3,3,1],[4,3,3,1],[4,3,3,2],[4,3,3,2],[4,3,3,3,1],[4,3,3,3,1],[4,3,3,3,2],[4,3,3,3,2]]
     half[0]=[2]
-    for l,h in zip(lv,half): l['slots']=h
+    for l,h in zip(lv,half): l['slots']=(h+[0]*9)[:9]
     return {'namePt':'Ferreiro de Runas','hitDie':8,'savingThrows':['ABILITY_CONSTITUTION','ABILITY_INTELLIGENCE'],'skillChoose':2,
         'skillFrom':['skill:arcana','skill:history','skill:investigation','skill:perception'],
         'proficiencies':['proficiency:light-armor','proficiency:medium-armor','proficiency:shields','proficiency:simple-weapons'],
@@ -29,23 +32,23 @@ def smith():
         'preparedMax':'max(1, mod("int") + floor(level() / 2))',
         'srdSpellKeys':['spell:cure-wounds','spell:detect-magic','spell:fire-bolt','spell:mending','spell:light','spell:aid','spell:faerie-fire','spell:grease','spell:lesser-restoration','spell:invisibility']},'levels':lv}
 def spell(name,level,target,classes,**kw):
-    d={'namePt':name,'level':level,'schoolKey':'magic-school:evocation','castingTime':{'unit':'CASTING_TIME_UNIT_ACTION','amount':1},
+    d={'namePt':name,'level':level,'schoolKey':'school:evocation','castingTime':{'unit':'CASTING_TIME_UNIT_ACTION','amount':1},
        'range':{'kind':'SPELL_RANGE_KIND_RANGED','distanceFt':60},'duration':{'kind':'SPELL_DURATION_KIND_INSTANTANEOUS'},'components':{'verbal':True,'somatic':True},
        'classKeys':classes,'descPt':T(name+' (magia da mesa).'),'target':target}; d.update(kw); return d
 def build():
     S['smith']=add('tableClass',smith())
-    S['race']=add('tableRace',{'namePt':'Povo do Bronze','size':'medium','speedFt':25,'abilityBonuses':scores(0,0,1,2,0,0),'darkvisionFt':60,'languages':['language:common'],
+    S['race']=add('tableRace',{'namePt':'Povo do Bronze','size':'Medium','speedFt':25,'abilityBonuses':scores(0,0,1,2,0,0),'darkvisionFt':60,'languages':['language:common'],
         'traits':[F('Sangue de Bronze','Resistência a veneno.',[{'type':'resistance','kind':'resist','damageTypes':['damage-type:poison']}])]})
     c=[S['smith'],'class:wizard']
-    S['shard']=add('tableSpell',spell('Lasca Gélida',1,{'kind':'TABLE_SPELL_TARGET_KIND_CREATURE','count':1},c,attack='ranged',
+    S['shard']=add('tableSpell',spell('Lasca Gélida',1,{'kind':'TABLE_SPELL_TARGET_KIND_CREATURE'},c,attack='ranged',
         damage=[{'damageTypeKey':'damage-type:cold','dice':'2d6','perSlotLevel':'1d6'}],duration={'kind':'SPELL_DURATION_KIND_TIMED','amount':1,'unit':'SPELL_DURATION_UNIT_ROUND'},
-        effect={'applies':'TABLE_EFFECT_APPLIES_HIT','modifiers':[{'kind':'TABLE_EFFECT_MODIFIER_KIND_SPEED_ADD','value':-10}],'playerLabelPt':'Gelado','visibility':'TABLE_EFFECT_AUDIENCE_PUBLIC'}))
+        effect={'applies':'TABLE_EFFECT_APPLIES_HIT','modifiers':[{'kind':'TABLE_EFFECT_MODIFIER_KIND_ATTACK_DISADVANTAGE'}],'playerLabelPt':'Gelado','visibility':'TABLE_EFFECT_AUDIENCE_PUBLIC'}))
     S['burst']=add('tableSpell',spell('Estouro de Faíscas',1,{'kind':'TABLE_SPELL_TARGET_KIND_AREA','shape':'TABLE_AREA_SHAPE_SPHERE','sizeFt':10},c,
         save={'ability':'ABILITY_DEXTERITY','onSuccess':'SPELL_SAVE_SUCCESS_HALF'},damage=[{'damageTypeKey':'damage-type:fire','dice':'3d6','perSlotLevel':'1d6'}],higherLevelPt=T('+1d6 por círculo.')))
-    S['temper']=add('tableSpell',spell('Têmpera',1,{'kind':'TABLE_SPELL_TARGET_KIND_CREATURE','count':1},c,concentration=True,
+    S['temper']=add('tableSpell',spell('Têmpera',1,{'kind':'TABLE_SPELL_TARGET_KIND_CREATURE'},c,concentration=True,
         duration={'kind':'SPELL_DURATION_KIND_TIMED','amount':1,'unit':'SPELL_DURATION_UNIT_MINUTE','upTo':True},
         effect={'applies':'TABLE_EFFECT_APPLIES_ALL','modifiers':[{'kind':'TABLE_EFFECT_MODIFIER_KIND_ROLL_DIE','die':4,'sign':1,'appliesTo':['TABLE_EFFECT_ROLL_KIND_ATTACK']}],'playerLabelPt':'Temperado','visibility':'TABLE_EFFECT_AUDIENCE_PUBLIC'}))
-    S['fumes']=add('tableSpell',spell('Vapor Tóxico',1,{'kind':'TABLE_SPELL_TARGET_KIND_CREATURE','count':1},c,
+    S['fumes']=add('tableSpell',spell('Vapor Tóxico',1,{'kind':'TABLE_SPELL_TARGET_KIND_CREATURE'},c,
         save={'ability':'ABILITY_CONSTITUTION','onSuccess':'SPELL_SAVE_SUCCESS_NONE'},duration={'kind':'SPELL_DURATION_KIND_TIMED','amount':1,'unit':'SPELL_DURATION_UNIT_MINUTE'},
         effect={'applies':'TABLE_EFFECT_APPLIES_FAILED_SAVE','conditions':['condition:poisoned'],'playerLabelPt':'Intoxicado','visibility':'TABLE_EFFECT_AUDIENCE_PUBLIC'}))
     S['mender']=add('tableSpell',spell('Solda Viva',1,{'kind':'TABLE_SPELL_TARGET_KIND_CREATURES','count':2,'perSlotLevel':1},c,heal={'dice':'1d6','perSlotLevel':'1d6','addsModifier':True}))
