@@ -158,7 +158,8 @@ function castRow(
   cast: SpellCast,
 ): CastRow {
   const label = who?.label ?? 'Alvo';
-  const parts = [effectPart(t, cast, label), lastingPart(t), attackPart(t), savePart(t, p)];
+  // lastingPart comes last: a target refused for good reads "Sem efeito", not how its save ended.
+  const parts = [effectPart(t, cast, label), attackPart(t), savePart(t, p), lastingPart(t)];
   const damage = damagePart(t, p);
   const d20s = parts.flatMap((part) => part.d20s ?? []);
   const natural = parts.find((part) => part.natural)?.natural ?? '';
@@ -210,9 +211,11 @@ function effectPart(t: SpellTargetResult, cast: SpellCast, label: string): RowPa
   return { word: w.past, icon: w.icon, tone: 'good', lines };
 }
 
-/** A spell that refused the target for good (a heal on an undead): the same word as any other no effect. */
+/** A spell that refused the target for good (a heal on an undead): the same word as any other no effect. A target
+ * that was attacked or takes damage keeps that word: only the condition was refused. */
 function lastingPart(t: SpellTargetResult): RowPart {
-  if (t.lastingEffect !== LastingEffectOutcome.NO_EFFECT) {
+  const struck = t.outcome !== AttackOutcome.UNSPECIFIED || !!t.pendingDamageId;
+  if (t.lastingEffect !== LastingEffectOutcome.NO_EFFECT || struck) {
     return NO_PART;
   }
   return { word: NO_EFFECT, icon: 'block', tone: 'plain', lines: [] };

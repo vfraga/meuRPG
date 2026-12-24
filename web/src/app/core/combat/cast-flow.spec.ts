@@ -518,6 +518,48 @@ describe('what a spell that reads hit points did (E8-03)', () => {
     expect(master[1].lines).toEqual([]);
   });
 
+  it('reads "Sem efeito" over the word of the save for a target the spell refused', () => {
+    const charm = create(SpellCastSchema, {
+      spellKey: 'spell:charm-person',
+      targets: [
+        {
+          combatantId: 'g1',
+          save: { outcome: SaveOutcome.FAILED, dc: 18 },
+          lastingEffect: LastingEffectOutcome.NO_EFFECT,
+        },
+      ],
+    });
+    const [row] = castRows(charm, new Map(), labels);
+    expect([row.word, row.tone, row.icon, row.lines]).toEqual([
+      'Sem efeito',
+      'plain',
+      'block',
+      ['CD 18'],
+    ]);
+  });
+
+  it('keeps the word of the save or the attack where only the condition was refused and the damage stands', () => {
+    const blast = create(SpellCastSchema, {
+      targets: [
+        {
+          combatantId: 'g1',
+          save: { outcome: SaveOutcome.FAILED },
+          pendingDamageId: 'p1',
+          lastingEffect: LastingEffectOutcome.NO_EFFECT,
+        },
+        {
+          combatantId: 'cap',
+          outcome: AttackOutcome.HIT,
+          lastingEffect: LastingEffectOutcome.NO_EFFECT,
+        },
+      ],
+    });
+    expect(castRows(blast, new Map(), labels).map((r) => [r.word, r.icon])).toEqual([
+      ['Falhou', undefined],
+      ['Acertou', undefined],
+    ]);
+  });
+
   it('reads "Sem efeito" and the master reason for a hit point spell that did not affect the target', () => {
     const heal = create(SpellCastSchema, {
       spellKey: 'spell:heal',
