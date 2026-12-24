@@ -364,3 +364,11 @@ func TraitModifier(r link.Resistance) combat.Modifier {
 	}
 	return m
 }
+
+// JoinNote puts two notes of a part in one line.
+func JoinNote(a, b string) string {
+	if a == "" {
+		return b
+	}
+	return a + "; " + b
+}

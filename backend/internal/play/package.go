@@ -17,6 +17,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/campaignpackage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/battleplan"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/puzzlekinds"
 	"github.com/PuraFome/meuRPG/backend/internal/play/puzzlerules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 )
@@ -185,7 +186,7 @@ func (p *packagePart) stagePuzzle(in *campaignpackage.Import, pp *pkgv1.PackageP
 		return bad(pkgv1.PackageProblemReason_PACKAGE_PROBLEM_REASON_INVALID)
 	}
 	name = input.name
-	kind := kindOf(input.config)
+	kind := puzzlekinds.Of(input.config)
 	if kind == nil {
 		return bad(pkgv1.PackageProblemReason_PACKAGE_PROBLEM_REASON_UNKNOWN_CONTENT)
 	}
@@ -204,19 +205,19 @@ func (p *packagePart) stagePuzzle(in *campaignpackage.Import, pp *pkgv1.PackageP
 	if reason != 0 {
 		return bad(reason)
 	}
-	onWrong, reason := puzzlerules.OnWrong(packageFacts(in), name, kind.judges(), input.onWrong)
+	onWrong, reason := puzzlerules.OnWrong(packageFacts(in), name, kind.Judges(), input.onWrong)
 	if reason != 0 {
 		return bad(reason)
 	}
 	seed := input.seed
-	if kind.generates() && seed <= 0 {
+	if kind.Generates() && seed <= 0 {
 		seed = s.newSeed()
 	}
-	built, err := kind.build(input, seed)
+	built, err := kind.Build(input.ofKind(), seed)
 	if err != nil {
 		return bad(pkgv1.PackageProblemReason_PACKAGE_PROBLEM_REASON_INVALID)
 	}
-	built.hintCheck, built.parts, built.onWrong = hintCheck, parts, onWrong
+	built.HintCheck, built.Parts, built.OnWrong = hintCheck, parts, onWrong
 	d, err := fromBuilt(kind, input, built, action, target)
 	if err != nil {
 		return bad(pkgv1.PackageProblemReason_PACKAGE_PROBLEM_REASON_INVALID)

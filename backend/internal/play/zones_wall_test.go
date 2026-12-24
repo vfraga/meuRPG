@@ -392,6 +392,7 @@ func (c *cave) layWallWithOgreAt(t *testing.T, col, row int32, slot int32, edit 
 	t.Helper()
 	e := c.zoneFight(t)
 	c.passTo(t, e, "Pensantus")
+	c.mustMove(t, c.master, "Pensantus", 14, 7) // clear of the ogre's squares
 	c.mustMove(t, c.master, "Ogro", col, row)
 	c.execSQL(t, `UPDATE combatants SET speed_ft = 200 WHERE id = $1`, c.id(t, "Ogro"))
 	if len(rolls) > 0 {
@@ -420,10 +421,10 @@ func TestTheWallHurtsWhoEndsItsTurnWhereItReaches(t *testing.T) {
 		hits     []int
 	}{
 		{"inside the wall", 9, 7, []int{5}},
-		{"inside the wall and within 10 ft: once", 9, 8, []int{5}},
-		{"10 ft from the damaging side", 7, 7, []int{5}},
-		{"5 ft from the damaging side", 8, 7, []int{5}},
-		{"15 ft from the damaging side", 6, 7, nil},
+		{"inside the wall and within 10 ft: once", 8, 8, []int{5}},
+		{"10 ft from the damaging side", 6, 7, []int{5}},
+		{"5 ft from the damaging side", 7, 7, []int{5}},
+		{"15 ft from the damaging side", 5, 8, nil}, // the ogre's far column is 6; Toren stands on (5,7)
 		{"5 ft on the other side", 10, 7, nil},
 		{"10 ft on the other side", 11, 7, nil},
 	} {
@@ -458,6 +459,7 @@ func TestTheWallSparesNobodyAndAsksNoSave(t *testing.T) {
 	c := wallCave(t)
 	e := c.zoneFight(t)
 	c.passTo(t, e, "Pensantus")
+	c.mustMove(t, c.master, "Ogro", 17, 2)     // out of the way of the two who stand there
 	c.mustMove(t, c.master, "Pensantus", 8, 7) // the caster, west of the wall
 	c.mustCastArea(t, c.ana, "Pensantus", wallOfFireKey, slotOfLevel(4), at(9, 8), nil, northWall(playv1.WallSide_WALL_SIDE_LEFT))
 	c.passTo(t, c.get(t, c.master), "Brisa")
@@ -482,7 +484,7 @@ func TestEnteringTheWallHurtsOnceAndEndingTheTurnThereHurtsAgain(t *testing.T) {
 	if got := c.wallHitsOn(t, "Ogro"); !slices.Equal(got, []int{5}) {
 		t.Fatalf("hits after walking in = %v, want one", got)
 	}
-	c.mustMove(t, c.master, "Ogro", 9, 8) // moving about inside the wall hurts no more
+	c.mustMove(t, c.master, "Ogro", 8, 8) // moving about inside the wall hurts no more
 	if got := c.wallHitsOn(t, "Ogro"); len(got) != 1 {
 		t.Fatalf("hits after moving inside = %v, want still one", got)
 	}
@@ -532,9 +534,9 @@ func TestTheRingHurtsOnItsDamagingSideAtTheEndOfTheTurn(t *testing.T) {
 		want     int
 	}{
 		{"inner side, inside", playv1.WallSide_WALL_SIDE_INNER, 18, 7, 1},
-		{"inner side, outside", playv1.WallSide_WALL_SIDE_INNER, 22, 7, 0},
+		{"inner side, outside", playv1.WallSide_WALL_SIDE_INNER, 15, 7, 0},
 		{"outer side, inside", playv1.WallSide_WALL_SIDE_OUTER, 18, 7, 0},
-		{"outer side, outside", playv1.WallSide_WALL_SIDE_OUTER, 22, 7, 1},
+		{"outer side, outside", playv1.WallSide_WALL_SIDE_OUTER, 15, 7, 1},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
@@ -669,6 +671,7 @@ func TestTheWallDoesNotBlockMovement(t *testing.T) {
 	t.Parallel()
 	c := wallCave(t)
 	c.wallFight(t)
+	c.mustMove(t, c.master, "Pensantus", 14, 7) // clear of where the ogre walks to
 	c.mustCastArea(t, c.ana, "Pensantus", wallOfFireKey, slotOfLevel(4), at(9, 8), nil, northWall(playv1.WallSide_WALL_SIDE_LEFT))
 	c.execSQL(t, `UPDATE combatants SET speed_ft = 200 WHERE id = $1`, c.id(t, "Ogro"))
 	c.h.roller.queue(1, 1, 1, 1, 1, 1) // the ogre's save and the damage of the square it crosses

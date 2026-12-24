@@ -2,6 +2,8 @@ package play
 
 import (
 	"context"
+	"fmt"
+	"slices"
 	"sync"
 
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
@@ -26,10 +28,14 @@ type sunlight struct {
 	squares     map[grid.Square]bool
 	// dark are the squares a magical Darkness covers: the sun does not reach them.
 	dark map[grid.Square]bool
+	// board is the combat's grid (zero: unknown) and cs its combatants, for the mount of a rider.
+	board grid.Grid
+	cs    []playdb.Combatant
 }
 
-// lit says whether the combatant stands in sunlight. Darkness beats the sun; an unplaced combatant is in the sun
-// of the whole map and in none of the squares.
+// lit says whether the combatant stands in sunlight: any square of its space on the grid does (a wall square too: the
+// reading has no terrain, and only a creature that already stands in a wall has one). Darkness beats the sun; an unplaced
+// combatant is in the sun of the whole map and in none of the squares.
 func (u sunlight) lit(c playdb.Combatant) bool {
 	if !u.on {
 		return false
@@ -37,11 +43,9 @@ func (u sunlight) lit(c playdb.Combatant) bool {
 	if !placed(c) {
 		return !u.squaresOnly
 	}
-	sq := squareOfCombatant(c)
-	if u.dark[sq] {
-		return false
-	}
-	return !u.squaresOnly || u.squares[sq]
+	return slices.ContainsFunc(spreadOf(u.cs, c, true).Whole().Squares(), func(sq grid.Square) bool {
+		return (u.board == grid.Grid{} || u.board.Contains(sq)) && !u.dark[sq] && (!u.squaresOnly || u.squares[sq])
+	})
 }
 
 // facts sets the creature's Sunlit by where the combatant stands.
@@ -51,24 +55,31 @@ func (u sunlight) facts(cr combat.Creature, c playdb.Combatant) combat.Creature 
 }
 
 // sunlightOf reads the sunlight of the combat: nothing is read while it is off. A combat with no grid has no squares,
-// so the whole of it is in the sun.
-func (s *Service) sunlightOf(ctx context.Context, q *playdb.Queries, enc playdb.Encounter) (sunlight, error) {
+// so the whole of it is in the sun. held are the combatants the caller has, at least those it asks about; all of them are
+// read only for a rider whose mount is not among them.
+func (s *Service) sunlightOf(ctx context.Context, q *playdb.Queries, enc playdb.Encounter, held []playdb.Combatant) (sunlight, error) {
 	if !enc.SunlightOn {
 		return sunlight{}, nil
 	}
 	var zs []*zone
+	cs := held
 	if !isTheatre(enc) {
 		var err error
 		if zs, err = readZonesOf(ctx, q, enc.ID); err != nil {
 			return sunlight{}, err
 		}
+		if slices.ContainsFunc(held, func(c playdb.Combatant) bool { return c.MountedOnID != nil && ridingOn(held, c) == nil }) {
+			if cs, err = q.ListCombatants(ctx, enc.ID); err != nil {
+				return sunlight{}, fmt.Errorf("list the combatants: %w", err)
+			}
+		}
 	}
-	return sunlightFrom(enc, zs), nil
+	return sunlightFrom(enc, zs, cs), nil
 }
 
 // sunlightFrom is the sunlight of a combat from its row and the zones it keeps: the pure part of sunlightOf, which
 // the master's view of the combat reads from the data it already has.
-func sunlightFrom(enc playdb.Encounter, zones []*zone) sunlight {
+func sunlightFrom(enc playdb.Encounter, zones []*zone, cs []playdb.Combatant) sunlight {
 	if !enc.SunlightOn {
 		return sunlight{}
 	}
@@ -76,6 +87,7 @@ func sunlightFrom(enc playdb.Encounter, zones []*zone) sunlight {
 	if isTheatre(enc) {
 		return out
 	}
+	out.board, out.cs = grid.Grid{Columns: int(enc.GridColumns), Rows: int(enc.GridRows)}, cs
 	if enc.SunlightScope == sunScopeSquares {
 		out.squaresOnly, out.squares = true, squareSet(zonedef.SquaresOfJSON(enc.SunlightSquares))
 	}
@@ -97,8 +109,8 @@ func sunlightFrom(enc playdb.Encounter, zones []*zone) sunlight {
 type sunReading = func() (sunlight, error)
 
 // sunOnce reads the sunlight when a save first asks for it, and never while the sun is off.
-func (s *Service) sunOnce(ctx context.Context, q *playdb.Queries, enc playdb.Encounter) sunReading {
-	return sync.OnceValues(func() (sunlight, error) { return s.sunlightOf(ctx, q, enc) })
+func (s *Service) sunOnce(ctx context.Context, q *playdb.Queries, enc playdb.Encounter, held ...playdb.Combatant) sunReading {
+	return sync.OnceValues(func() (sunlight, error) { return s.sunlightOf(ctx, q, enc, held) })
 }
 
 // read is a reading already made, as a sunReading.

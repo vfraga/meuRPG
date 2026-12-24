@@ -121,6 +121,67 @@ describe('what the Help sheet lists', () => {
     ]);
   });
 
+  describe.each([
+    { size: 'Large', side: 2 },
+    { size: 'Huge', side: 3 },
+  ])('a familiar beside a $size creature', ({ side }) => {
+    const [col, row] = [5, 4];
+    const ask = (at: { col: number; row: number }, more: object = {}, target: object = {}) => {
+      const e = encounter({
+        combatants: [
+          combatant({ id: 'f', label: 'Nanquim', side: party, placed: true, ...at, ...more }),
+          combatant({
+            id: 'o',
+            label: 'Ogro',
+            side: CombatantSide.ENEMY,
+            placed: true,
+            col,
+            row,
+            spaceSquares: side,
+            ...target,
+          }),
+        ],
+      });
+      const [t] = helpTargets(create(GetTurnOptionsResponseSchema, {}), e, 'f');
+      return [t.distanceFt, t.reachable];
+    };
+
+    it('reaches it from every square around it, and from none a square farther', () => {
+      for (let c = col - 2; c <= col + side + 1; c++) {
+        for (let r = row - 2; r <= row + side + 1; r++) {
+          const away = Math.max(col - c, c - (col + side - 1), row - r, r - (row + side - 1));
+          if (away >= 1) {
+            expect(ask({ col: c, row: r }), `${c},${r}`).toEqual([away * 5, away === 1]);
+          }
+        }
+      }
+    });
+
+    it('is measured from every square of a helper that is big too', () => {
+      expect(ask({ col: col - side, row }, { spaceSquares: side })).toEqual([5, true]);
+      expect(ask({ col: col - side - 1, row }, { spaceSquares: side })).toEqual([10, false]);
+    });
+
+    it('counts only the squares it holds while it squeezes', () => {
+      const last = { col: col + side - 1, row: row + side - 1 };
+      const squeezed = { squeezed: true, squeezedSquares: [last] };
+      expect(ask({ col: col - 1, row }, {}, squeezed)).toEqual([side * 5, false]);
+      expect(ask({ col: last.col + 1, row: last.row }, {}, squeezed)).toEqual([5, true]);
+    });
+  });
+
+  it('measures from the mount of a helper that rides', () => {
+    const e = encounter({
+      combatants: [
+        combatant({ id: 'm', label: 'Cavalo', side: party, col: 2, row: 2, spaceSquares: 2 }),
+        combatant({ id: 'f', label: 'Nanquim', side: party, col: 2, row: 2, mountedOnId: 'm' }),
+        combatant({ id: 'g', label: 'Goblin', side: CombatantSide.ENEMY, col: 4, row: 4 }),
+      ],
+    });
+    const [t] = helpTargets(create(GetTurnOptionsResponseSchema, {}), e, 'f');
+    expect([t.distanceFt, t.reachable]).toEqual([5, true]);
+  });
+
   it('names the official tasks, with Percepção and Arcanismo among them', () => {
     const names = HELP_TASKS.map((t) => t.name);
     expect(names).toContain('Percepção');

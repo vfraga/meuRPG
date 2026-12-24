@@ -1,7 +1,18 @@
 // The words of the question "perdeu a concentração?" and of what goes with the spell.
 import type { Combatant } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import { article } from '../../../../core/combat/combat-log';
-import { groupFeminine, groupName } from '../../../../core/combat/creature-names';
+import { isPlayer } from '../../../../core/combat/combat-view';
+import { groupFeminine, groupName, isCreature } from '../../../../core/combat/creature-names';
+
+/** The creatures a player's character keeps with its concentration: its own creatures of a casting (they carry the group the combat made), whatever the spell. */
+export function heldBy(c: Combatant, rows: readonly Combatant[]): readonly Combatant[] {
+  return isPlayer(c) && c.concentrationSpell
+    ? rows.filter(
+        (x) =>
+          isCreature(x) && x.ownerCharacterId === c.characterId && !!x.summonGroupId && !x.defeated,
+      )
+    : [];
+}
 
 /** "· 2 Lobos atrozes" after the spell, in the line under the name. */
 export function heldSuffix(held: readonly Combatant[]): string {

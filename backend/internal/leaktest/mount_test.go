@@ -71,7 +71,7 @@ func TestAHiddenMountsRideNeverReachesPlayers(t *testing.T) {
 	if _, err := w.pool.Exec(ctx, `UPDATE combatants SET size = 'large' WHERE id = $1`, mount.GetId()); err != nil {
 		t.Fatalf("make the mount Large: %v", err)
 	}
-	w.placeForced(w.master, e.GetId(), placement{mount.GetId(), 14, 8}, placement{rider.GetId(), 13, 8})
+	w.placeForced(w.master, e.GetId(), placement{mount.GetId(), 14, 7}, placement{rider.GetId(), 13, 8})
 	must(w.master.combat.SetCombatantMount(ctx, rq(&playv1.SetCombatantMountRequest{CampaignId: w.campaign, EncounterId: e.GetId(), CombatantId: mount.GetId(), IdempotencyKey: newKey(), Kind: "controlled"})))
 
 	read := func(p *person) string {
@@ -125,7 +125,7 @@ func TestMountOptionsNeverNameAHiddenCreature(t *testing.T) {
 			t.Fatalf("make the mount Large and of the party: %v", err)
 		}
 	}
-	w.placeForced(w.master, e.GetId(), placement{hidden.GetId(), 14, 8}, placement{seen.GetId(), 12, 8}, placement{rider.GetId(), 13, 8})
+	w.placeForced(w.master, e.GetId(), placement{hidden.GetId(), 14, 7}, placement{seen.GetId(), 11, 7}, placement{rider.GetId(), 13, 8})
 	for _, c := range []*playv1.Combatant{hidden, seen} {
 		must(w.master.combat.SetCombatantMount(ctx, rq(&playv1.SetCombatantMountRequest{CampaignId: w.campaign, EncounterId: e.GetId(), CombatantId: c.GetId(), IdempotencyKey: newKey(), Kind: "controlled"})))
 	}
@@ -160,7 +160,7 @@ func TestMountOptionsNeverNameAHiddenCreature(t *testing.T) {
 	}
 
 	// A hidden creature rides the visible mount: the master lists the mount as taken, Caio's options do not list it at all.
-	if _, err := w.pool.Exec(ctx, `UPDATE combatants SET mounted_on_id = $1, grid_col = 12, grid_row = 8 WHERE id = $2`, seen.GetId(), hidden.GetId()); err != nil {
+	if _, err := w.pool.Exec(ctx, `UPDATE combatants SET mounted_on_id = $1, grid_col = 11, grid_row = 7 WHERE id = $2`, seen.GetId(), hidden.GetId()); err != nil {
 		t.Fatalf("put the hidden creature on the mount: %v", err)
 	}
 	if m := listed(mountOf(w.master), seen.GetId()); m == nil || m.GetRefusal() != rulesv1.MountRefusal_MOUNT_REFUSAL_TAKEN {
@@ -174,7 +174,7 @@ func TestMountOptionsNeverNameAHiddenCreature(t *testing.T) {
 	if _, err := w.pool.Exec(ctx, `UPDATE combatants SET mounted_on_id = NULL WHERE id = $1`, hidden.GetId()); err != nil {
 		t.Fatalf("take the hidden creature off the mount: %v", err)
 	}
-	if _, err := w.pool.Exec(ctx, `UPDATE combatants SET mounted_on_id = $1, grid_col = 14, grid_row = 8 WHERE id = $2`, hidden.GetId(), rider.GetId()); err != nil {
+	if _, err := w.pool.Exec(ctx, `UPDATE combatants SET mounted_on_id = $1, grid_col = 14, grid_row = 7 WHERE id = $2`, hidden.GetId(), rider.GetId()); err != nil {
 		t.Fatalf("put Caio's character on the hidden mount: %v", err)
 	}
 	if got := mountOf(w.master).GetMountedOnId(); got != hidden.GetId() {

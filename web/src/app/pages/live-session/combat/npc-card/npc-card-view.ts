@@ -20,11 +20,23 @@ import { article } from '../../../../core/combat/combat-log';
 import { coverText } from '../../../../core/combat/cover';
 import { holdingLine } from '../../../../core/combat/grapple-warning';
 import { restamText } from '../../../../core/combat/theatre';
+import {
+  DUPLICATE_ICON,
+  DUPLICATE_PILL,
+  afterText,
+  dieLead,
+  struckText,
+} from '../../../../core/combat/duplicates';
 import { otherSpeedParts } from '../../../../core/creatures/creature-format';
 import { joinDots } from '../../../../core/format/text';
 import { metersFixed, reachSquares, squaresText } from '../../../../core/units';
-import { showOfDice, type RollShow } from '../../../../shared/roll-overlay/roll-animator';
+import {
+  showOfDice,
+  withDuplicates,
+  type RollShow,
+} from '../../../../shared/roll-overlay/roll-animator';
 import type { RollField } from '../../../../shared/multi-roll/multi-roll';
+import { combatantArmorClass } from '../../../../core/combat/combat-effects';
 
 /** The d20 the master types when the roll has advantage or disadvantage: one field for each die. */
 export const D20_FIELDS: readonly RollField[] = [
@@ -109,7 +121,7 @@ export function statsOf(
 ) {
   return {
     hp: c.hitPointsMax !== undefined ? { now: c.hitPointsCurrent ?? 0, max: c.hitPointsMax } : null,
-    ac: c.armorClass,
+    ac: combatantArmorClass(c),
     speed: speedOf(c, theatre, block?.hover ?? false),
     movement: theatre
       ? restamText(c.movementLeftDft)
@@ -137,6 +149,35 @@ function againstText(roll: AttackRoll, target: Combatant | undefined): string {
   return `contra CA ${roll.targetArmorClass} ${article(label) === 'a' ? 'da' : 'do'} ${label}`;
 }
 
+/** What the duplicates' d20 of the roll says, or `null` for an ordinary attack. */
+function duplicateOf(roll: AttackRoll) {
+  const d = roll.duplicateRoll;
+  return d
+    ? {
+        lead: dieLead(d.face),
+        where: struckText(d.struck),
+        after: afterText(d),
+        struck: d.struck,
+        destroyed: d.destroyed,
+      }
+    : null;
+}
+
+/** The pill of the result: its word, icon and tone. A reaction that holds the roll comes first; a duplicate that was hit
+ * is neither a hit nor a miss. */
+function verdictOf(roll: AttackRoll, stopped: boolean, shield: string, destroyed: boolean) {
+  if (destroyed && !roll.heldForReaction && !stopped) {
+    return { word: DUPLICATE_PILL, icon: DUPLICATE_ICON, tone: 'neutral' };
+  }
+  const word = resultWord(roll, stopped, shield);
+  if (roll.heldForReaction) {
+    return { word, icon: 'hourglass_top', tone: 'held' };
+  }
+  return !stopped && isHit(roll.outcome)
+    ? { word, icon: 'check', tone: 'hit' }
+    : { word, icon: 'close', tone: 'miss' };
+}
+
 /** The result box of the last roll. Escudo can turn a hit into a miss after the roll (the master's answer, or the
  * player's), and a reaction that holds the roll (Palavras de Interrupção) leaves no outcome until it is answered. */
 export function resultOf(
@@ -152,19 +193,19 @@ export function resultOf(
   const roll = last.roll;
   const attack = attacks.find((a) => a.key === roll.attackKey);
   const target = e.combatants.find((c) => c.id === roll.targetId);
+  const duplicate = duplicateOf(roll);
   return {
+    duplicate,
+    ...verdictOf(roll, stopped, shield, !!duplicate?.destroyed),
+    held: roll.heldForReaction,
+    hit: !roll.heldForReaction && !stopped && isHit(roll.outcome),
     // The head of the block (C7-02): "Cimitarra em Brisa".
     head: attack && target ? `${attackName(attack)} em ${target.label}` : '',
     total: roll.d20?.total ?? 0,
     formula: roll.d20 ? rollFormula(roll.d20) : '',
     physical: roll.d20?.physical ?? false,
-    held: roll.heldForReaction,
-    word: resultWord(roll, stopped, shield),
-    hit: !roll.heldForReaction && !stopped && isHit(roll.outcome),
-    against: againstText(
-      roll,
-      e.combatants.find((c) => c.id === roll.targetId),
-    ),
+    // A duplicate's armor class is nobody's to read.
+    against: duplicate?.struck ? '' : againstText(roll, target),
   };
 }
 
@@ -238,10 +279,18 @@ export function distanceText(ft: number | undefined, tooFar: boolean): string {
 export function attackShow(a: Attack, roll: AttackRoll): RollShow | null {
   const held = roll.heldForReaction;
   const hit = isHit(roll.outcome);
-  return showOfDice(`Ataque com ${attackName(a)}`, roll.d20, {
-    withTotal: true,
-    outcome: held ? undefined : { word: outcomeWord(roll.outcome), good: hit },
-    critical: !held && roll.outcome === AttackOutcome.CRITICAL_HIT,
-    fumble: !held && !hit,
-  });
+  return withDuplicates(
+    showOfDice(`Ataque com ${attackName(a)}`, roll.d20, {
+      withTotal: true,
+      outcome: held ? undefined : { word: outcomeWord(roll.outcome), good: hit },
+      critical: !held && roll.outcome === AttackOutcome.CRITICAL_HIT,
+      fumble: !held && !hit,
+    }),
+    [roll.duplicateRoll],
+  );
+}
+
+/** The ids the roll buttons point to: the line of the rule the roll breaks, when there is one, and the duplicates' notice. */
+export function notesOf(ruleLine: unknown, duplicates: string): string {
+  return [ruleLine ? 'rule-warn' : '', duplicates].filter(Boolean).join(' ');
 }

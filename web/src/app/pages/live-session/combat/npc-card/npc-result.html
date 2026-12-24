@@ -5,15 +5,17 @@
     @if (r.head) {
       <p class="res__head">{{ r.head }}</p>
     }
+    <app-duplicates-line class="res__line" [lead]="r.duplicate?.lead" [text]="r.duplicate?.where" />
     <div class="res__d20">
       <span class="res__formula">{{ r.formula }}{{ r.physical ? ' · dado físico' : '' }}</span>
-      <span class="pill" [class.pill--miss]="!r.hit && !r.held" [class.pill--held]="r.held">
-        <mat-icon aria-hidden="true">{{ r.held ? 'hourglass_top' : r.hit ? 'check' : 'close' }}</mat-icon>{{ r.word }}
+      <span class="pill" [class]="'pill--' + r.tone">
+        <mat-icon aria-hidden="true">{{ r.icon }}</mat-icon>{{ r.word }}
       </span>
       @if (r.against) {
         <span class="res__against">{{ r.against }}</span>
       }
     </div>
+    <app-duplicates-line class="res__line" [text]="r.duplicate?.after" />
   </div>
   <ng-content />
 </div>

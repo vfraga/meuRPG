@@ -1414,7 +1414,7 @@ func (f *fogCave) fightInSeparateTurns(t *testing.T) {
 		reveal:   []string{"Capitão Goblin", "Goblin 1", "Goblin 2", "Goblin 3", "Ogro", "Escudeiro"},
 		at: map[string][2]int32{
 			"Toren": {6, 7}, "Pensantus": {5, 8}, "Brisa": {4, 7}, "Escudeiro": {3, 8},
-			"Goblin 1": {18, 5}, "Goblin 2": {20, 7}, "Goblin 3": {21, 3}, "Capitão Goblin": {12, 13}, "Ogro": {22, 9},
+			"Goblin 1": {18, 5}, "Goblin 2": {20, 7}, "Goblin 3": {21, 3}, "Capitão Goblin": {12, 13}, "Ogro": {21, 8},
 		},
 	})
 	f.side(t, "Escudeiro", playv1.CombatantSide_COMBATANT_SIDE_PARTY)
@@ -1458,7 +1458,7 @@ func TestRN10_FogCombatADroppedAttackOutOfSightPingsNoPlayer(t *testing.T) {
 		col    int32
 		unseen bool
 	}{
-		{"in the dark", 21, true},
+		{"in the dark", 20, true},
 		{"in Toren's light", 7, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

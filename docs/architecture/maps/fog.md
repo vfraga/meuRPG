@@ -22,7 +22,7 @@ flowchart LR
 
 ## Each person's eyes
 
-- A player sees through their **living character**, on the token's square or, while a combat runs on the map, on the combatant's square (`maps.CombatMaps.CombatPositions`, implemented by `play`; tokens return to their place at the end of combat).
+- A player sees through their **living character**, on the token's square or, while a combat runs on the map, on the combatant's square (`maps.CombatMaps.CombatPositions`, implemented by `play`; tokens return to their place at the end of combat). A character or familiar that takes more than one square (`CombatPositions.Spaces`) sees from the squares of its space joined to its stored square across edges, over squares that are no wall for sight (a wall, a closed, locked or secret door, off the grid; `grid.Terrain.SeeingSquares`). With the stored square such a wall, the first other square in reading order starts; with all of them walls, the stored square alone. What others see of it is any square of it.
 - With "Visão do grupo" on, everyone sees the union of all player characters' sight.
 - A character without a token on the map sees nothing new (only what they remember); a dead one neither.
 - Senses (darkvision, blindsight, truesight, Devil's Sight) come from the derived sheet through `maps.CharacterDirectory.PartyVision` (implemented by `characters.Service`). In Wild Shape the beast's senses rule, so a druid in beast form loses Devil's Sight, and the familiar a player is seeing through arrives as `link.PartyMember.Eyes`.
@@ -32,7 +32,7 @@ flowchart LR
 
 The scene (grid, walls, base light, painted light, light points, carried lights, and the squares of clouds and magical darkness) becomes a `vision.Lit` (`vision.Compile`). It does not depend on who looks and is the expensive part.
 
-- The `Lit` lives in a cache of **8 scenes** (`litCacheSize`), keyed per map by the grid, base light, the two layer revisions, the light sources and the squares of the zones that change sight (`litKeyOf`). Each scene keeps up to **24** views of those who already looked (`viewsPerScene`); beyond that the views start over.
+- The `Lit` lives in a cache of **8 scenes** (`litCacheSize`), keyed per map by the grid, base light, the two layer revisions, the light sources and the squares of the zones that change sight (`litKeyOf`). Each scene keeps up to **56** views of those who already looked (`viewsPerScene`); beyond that the views start over. At the largest grid (200 x 400) that bounds the views of the 8 scenes at about 35 MB, beside about 13 MB of compiled scenes.
 - Concurrent requests for the same scene compile it once (`sync.Once` on the entry); the others wait. No goroutine per request.
 - A map's updates wait for each other on a per-map lock (32 locks chosen by ID).
 - `ListMaps` reads the party once for all fogged maps and stores each player's point count by (map, sight revision, points).
@@ -47,7 +47,7 @@ The squares of Wall of Fire are cloud squares, as Fog Cloud's are; the wall bloc
 In `rules/vision`:
 
 - A line that crosses a cloud square is blocked, as a wall blocks it, but the cloud square itself is not a wall.
-- A square in a cloud is not seen from outside, and a viewer in a cloud sees only its own square.
+- A square in a cloud is not seen from outside, and a viewer on a square in a cloud (a creature has one on each square of its space that looks out) sees only that square.
 - That a viewer inside a cloud sees only its own square, and that a line crossing a cloud is blocked, is the table's ruling.
 - The SRD heavy obscurement only blinds a creature trying to see something in the area.
 - Blindsight within its range sees through a cloud.
@@ -102,7 +102,7 @@ With the fog on and `base_light = 'bright'` ("Claro"), a player receives the ter
 
 `ListCharactersInTheDark(campaign_id, map_id)` (`maps/darkwarning.go`) tells the master which player characters see nothing where they stand. It is the master's alone: a player gets `permission_denied`, a non-member `not_found` (RN-10), because the answer is worked out from lights a player cannot see.
 
-- **One light model.** It builds the same scene as the players' views (`newSight`: the base light, the painted light, the Luz points and the carried lights, hidden NPCs' included, the walls and doors) and asks `vision.Lit.InTheDark` of each living player character that stands on the map (its token's square, or its combatant's while a combat runs). A character is in the dark when its own square is `grid.Dark` (the light is dark there, or the square is in a Darkness) and none of its darkvision, blindsight, truesight or Devil's Sight covers it.
+- **One light model.** It builds the same scene as the players' views (`newSight`: the base light, the painted light, the Luz points and the carried lights, hidden NPCs' included, the walls and doors) and asks `vision.Lit.InTheDark` of each living player character that stands on the map (its token's square, or its combatant's while a combat runs). A character is in the dark when every square it looks from (`Terrain.SeeingSquares` of its space) is `grid.Dark` (the light is dark there, or the square is in a Darkness) and none of its darkvision, blindsight, truesight or Devil's Sight covers it.
   A viewer with only darkvision in a Darkness is in the dark. `See` always marks the viewer's own square as known (grey in the dark), so this is a separate question over the same light and the same senses.
 - **What it lists.** Per character: id, name, square (`col`, `row`) and the cause (`DARKNESS_CAUSE_NO_LIGHT_NO_DARKVISION`), in the order the characters module lists the party. An empty list means nobody is in the dark.
   Fog off, a map without a grid, a character without a token on this map and a dead character list nobody.

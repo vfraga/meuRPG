@@ -270,11 +270,11 @@ describe("NpcCard: the creature's Multiattack", () => {
       1,
     );
     const card = fixture.componentInstance as unknown as {
-      attackRoutine: { index: { set(i: number): void } };
+      turn: { routineIdx: { set(i: number): void } };
     };
     expect(root.querySelector('[data-routine-select]')).not.toBeNull();
     expect(text(root)).toContain('2 × Espada longa'); // the first routine, selected
-    card.attackRoutine.index.set(1);
+    card.turn.routineIdx.set(1);
     await settle(fixture);
     expect(text(root)).toContain('1 × Arco longo');
     // One attack was made and the bow's routine has one: it is done.

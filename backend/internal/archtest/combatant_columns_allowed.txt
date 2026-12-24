@@ -5,8 +5,12 @@
 # (docs/architecture/play/feature-state.md).
 Airborne # in the air or on the ground, as the last move left it: a movement fact, not a feature's state
 AttackFigures # the damage figures the master chose for a stat block's attacks: of the creature on the table, for any attack, not a use of a feature
+ConcentrationNameSeen # who reads the name of the concentration, a setting by the master (RN-22), not a use of a feature
+EffectAcMin # worked out from whatever lasting effects set an armor class floor, like effect_ac_bonus: not one feature's use
+EffectClimb # worked out from whatever lasting effects give a climbing speed, with the effect state: not one feature's use
 Hovers # the stat block's hovering flight, copied with the speeds: a movement fact, not a feature's state
 MountKind # a willing mount's setting by the master, read by the view and the rules, not a use of a feature
 MountMoveUsed # the mount-or-dismount mark of one move; the column is fixed by proto field 123 and cleared with the movement counters
 MountPriorInit # a mount's initiative, d20 and master order as one JSON object, a shape feature_state does not hold
 MountedOnID # the link rider to mount: a foreign key with a unique index, which feature_state cannot hold
+SpaceOff # a movement fact worked out from the square and terrain, not a feature state

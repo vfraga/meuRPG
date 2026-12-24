@@ -14,7 +14,7 @@
     [attr.aria-label]="'Mapa de batalha ' + mapName() + ', com a grade de quadrados de 1,5 m'"
     [style.aspect-ratio]="aspect()"
     [class.cm--moves]="canMove()"
-    (pointerdown)="onPointerDown($event)"
+    (pointerdown)="onPress($event)"
     (pointermove)="onPointerMove($event)"
     (pointerup)="onPointerUp($event)"
     (pointercancel)="onPointerUp($event)"
@@ -65,8 +65,8 @@
         preserveAspectRatio="none"
         [attr.viewBox]="'0 0 ' + columns() + ' ' + rows()"
       >
-        <ellipse class="under" [attr.cx]="r.origin.col + 0.5" [attr.cy]="r.origin.row + 0.5" [attr.rx]="ringRadius()" [attr.ry]="ringRadius()" />
-        <ellipse [attr.cx]="r.origin.col + 0.5" [attr.cy]="r.origin.row + 0.5" [attr.rx]="ringRadius()" [attr.ry]="ringRadius()" />
+        <ellipse class="under" [attr.cx]="(r.centre ?? r.origin).col + 0.5" [attr.cy]="(r.centre ?? r.origin).row + 0.5" [attr.rx]="ringRadius()" [attr.ry]="ringRadius()" />
+        <ellipse [attr.cx]="(r.centre ?? r.origin).col + 0.5" [attr.cy]="(r.centre ?? r.origin).row + 0.5" [attr.rx]="ringRadius()" [attr.ry]="ringRadius()" />
       </svg>
     }
 
@@ -126,23 +126,7 @@
           <line [attr.x1]="line.x1" [attr.y1]="line.y1" [attr.x2]="line.x2" [attr.y2]="line.y2" />
         </svg>
       }
-      <span
-        class="cm__frame"
-        aria-hidden="true"
-        [class.cm__frame--refused]="f.refused"
-        [style.left.%]="(f.square.col / columns()) * 100"
-        [style.top.%]="(f.square.row / rows()) * 100"
-        [style.--cm-room-right]="'calc(' + (columns() - f.square.col - 0.5) + ' * var(--cm-sq))'"
-        [style.--cm-room-left]="'calc(' + (f.square.col + 0.5) + ' * var(--cm-sq))'"
-      >
-        <mat-icon>{{ f.refused ? 'block' : 'check' }}</mat-icon>
-        @if (f.label) {
-          <span class="cm__cost" [class.cm__cost--above]="!!f.note || costAbove(f.square)">{{ f.label }}</span>
-        }
-        @if (f.note) {
-          <span class="cm__note">{{ f.note }}</span>
-        }
-      </span>
+      <app-chosen-frame [frame]="f" [columns]="columns()" [rows]="rows()" [roomBelow]="!costAbove(f.square)" />
     }
 
     @for (c of shown(); track c.id) {
@@ -152,6 +136,7 @@
         [class.cm__tk--movable]="movable(c)"
         [class.cm__tk--current]="c.id === currentId()"
         [class.cm__tk--dim]="layer.dim(c.id)"
+        [class.cm__tk--held]="inHand(c)"
         [style.left.%]="centerX(c)"
         [style.top.%]="centerY(c)"
         [style.--span]="span(c)"
@@ -173,6 +158,7 @@
         />
       </span>
     }
+    <app-space-layer [space]="space" [columns]="columns()" [rows]="rows()" />
     @if (pick()) {
       @for (c of shown(); track c.id) {
         @if (layer.of(c.id); as m) {

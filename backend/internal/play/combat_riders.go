@@ -90,9 +90,11 @@ type riderEvent struct {
 	ConditionKey  string `json:"condition_key,omitempty"`
 	ConditionName string `json:"condition_name,omitempty"`
 	Given         bool   `json:"given,omitempty"`
-	EscapeDC      int32  `json:"escape_dc,omitempty"`
-	Duration      string `json:"duration,omitempty"`
-	RepeatSave    bool   `json:"repeat_save,omitempty"`
+	// NoEffectWhy says why a ward or an immunity kept a creature's condition off; the reason is the master's alone.
+	NoEffectWhy string `json:"no_effect_why,omitempty"`
+	EscapeDC    int32  `json:"escape_dc,omitempty"`
+	Duration    string `json:"duration,omitempty"`
+	RepeatSave  bool   `json:"repeat_save,omitempty"`
 	// Pending and More are the pending damages the save governs (the first damage type, then the others): the log
 	// hosts the damage lines that follow on this event, as a cast hosts those of its targets.
 	Pending string   `json:"pending_id,omitempty"`
@@ -344,7 +346,7 @@ func (s *Service) answerRider(ctx context.Context, c *combatTx, m authz.Membersh
 // applyAnswer applies the choice of an offer: a creature's rider, a monk's rider, or nothing for a decline.
 func (s *Service) applyAnswer(ctx context.Context, c *combatTx, m authz.Membership, cs []playdb.Combatant, row playdb.HitRider, attacker, target playdb.Combatant, choice string, re *riderEvent) error {
 	if row.Kind == riderCreature {
-		return s.answerCreatureRider(ctx, c, m, row, attacker, target, choice, re)
+		return s.answerCreatureRider(ctx, c, m, cs, row, attacker, target, choice, re)
 	}
 	if choice == choiceDecline {
 		return nil
@@ -416,7 +418,7 @@ func (s *Service) applyRider(ctx context.Context, c *combatTx, m authz.Membershi
 		}
 	}
 	re.DC = dc
-	landed, err := s.rollRiderOutcome(ctx, c, m, target, choice, dc, re)
+	landed, err := s.rollRiderOutcome(ctx, c, m, cs, target, choice, dc, re)
 	if err != nil || !landed {
 		return err
 	}
@@ -450,13 +452,13 @@ func riderAgainst(choice string) []string {
 
 // rollRiderOutcome sets what the rider's result says and tells whether the choice lands: a choice
 // with no save lands, one with a save lands only when the target fails it.
-func (s *Service) rollRiderOutcome(ctx context.Context, c *combatTx, m authz.Membership, target playdb.Combatant, choice string, dc int32, re *riderEvent) (bool, error) {
+func (s *Service) rollRiderOutcome(ctx context.Context, c *combatTx, m authz.Membership, cs []playdb.Combatant, target playdb.Combatant, choice string, dc int32, re *riderEvent) (bool, error) {
 	ability := riderSaveAbility(choice)
 	if ability == "" {
 		re.Result = riderApplied
 		return true, nil
 	}
-	saved, err := s.rollRiderSave(ctx, c, m, target, ability, riderAgainst(choice), dc, re)
+	saved, err := s.rollRiderSave(ctx, c, m, cs, target, ability, riderAgainst(choice), dc, re)
 	if err != nil {
 		return false, err
 	}
@@ -547,7 +549,7 @@ func (s *Service) putRiderEffect(ctx context.Context, c *combatTx, cs []playdb.C
 // rollRiderSave has the server roll the target's saving throw, as a spell's save is rolled.
 // The replay of a rider held for the master's Legendary Resistance lands the roll the hold kept, never a new one, and
 // turns the failed save into a success when the master chose to (combat_legendary_rider.go).
-func (s *Service) rollRiderSave(ctx context.Context, c *combatTx, m authz.Membership, target playdb.Combatant, ability string, against []string, dc int32, re *riderEvent) (bool, error) {
+func (s *Service) rollRiderSave(ctx context.Context, c *combatTx, m authz.Membership, cs []playdb.Combatant, target playdb.Combatant, ability string, against []string, dc int32, re *riderEvent) (bool, error) {
 	save, err := s.saveOf(ctx, c.tx, m.CampaignID, target, ability)
 	if err != nil {
 		return false, err
@@ -561,7 +563,7 @@ func (s *Service) rollRiderSave(ctx context.Context, c *combatTx, m authz.Member
 		return false, err
 	}
 	save = withRollBonus(save, states, target.ID, ability)
-	creature, _, err := s.saveCreature(ctx, c.tx, m.CampaignID, target, s.sunOnce(ctx, c.q, c.enc), states, sheet.Traits)
+	creature, _, err := s.saveCreature(ctx, c.tx, m.CampaignID, target, s.sunOnce(ctx, c.q, c.enc, cs...), states, sheet.Traits)
 	if err != nil {
 		return false, err
 	}
@@ -614,9 +616,9 @@ func riderLogProto(r *riderEvent, numbers, showDC bool) *playv1.CombatLogHitRide
 	out.Result = riderResultProto(r.Result)
 	out.PushedFt, out.PushNoMap, out.PushStopped = pushedFt(r.Pushed), pushedNoMap(r.Pushed), pushedStopped(r.Pushed)
 	if r.ActionKey != "" {
-		out.ActionKey, out.ActionNamePt, out.DurationText, out.RepeatSave = r.ActionKey, r.ActionName, r.Duration, r.RepeatSave
+		out.ActionKey, out.ActionNamePt = r.ActionKey, r.ActionName
 		if r.Given {
-			out.ConditionKey, out.ConditionNamePt = r.ConditionKey, r.ConditionName
+			out.ConditionKey, out.ConditionNamePt, out.DurationText, out.RepeatSave = r.ConditionKey, r.ConditionName, r.Duration, r.RepeatSave
 		}
 		if showDC { // the stat block's numbers are the master's alone
 			out.EscapeDc = r.EscapeDC
@@ -686,7 +688,7 @@ func (s *Service) goadTarget(ctx context.Context, c *combatTx, m authz.Membershi
 			continue
 		}
 		var re riderEvent
-		saved, err := s.rollRiderSave(ctx, c, m, target, goadSaveAbility, nil, conv.Int32(mv.SaveDC), &re)
+		saved, err := s.rollRiderSave(ctx, c, m, cs, target, goadSaveAbility, nil, conv.Int32(mv.SaveDC), &re)
 		if err != nil || saved {
 			return err
 		}

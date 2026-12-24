@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"reflect"
 	"slices"
 	"strings"
 
@@ -111,6 +112,22 @@ const (
 	// per slot level above the spell's own, up to MaxDice), of DamageType (empty: the weapon's own), and
 	// optionally a Save of the target that a fail answers with OnFailConditions. It reads no other field.
 	ModifierWeaponHitDamage = "weapon_hit_damage"
+	// ModifierAttackedDisadvantage gives the attack rolls against the creature disadvantage, except from an attacker
+	// that does not rely on sight (Blur). With CreatureTypes it is a ward (Protection from Evil and Good): only attack
+	// rolls of creatures of those types have the disadvantage, whatever their senses, and the Conditions, when a creature
+	// of those types gives them, do not land.
+	ModifierAttackedDisadvantage = "attacked_disadvantage"
+	// ModifierDuplicates is how many illusory duplicates the creature has (Mirror Image), in Value: an attack roll may
+	// meet one instead of the creature.
+	ModifierDuplicates = "duplicates"
+	// ModifierWeaponBonus adds Value to the attack and damage of one weapon (WeaponKey), whose damage counts as
+	// magical (Magic Weapon). Value and the weapon are worked out when the spell is cast.
+	ModifierWeaponBonus = "weapon_bonus"
+	// ModifierMinAC is a floor under the armor class (Barkskin): whatever adds to it, the
+	// final number is never under Value.
+	ModifierMinAC = "min_ac"
+	// ModifierClimbAsWalk gives a climbing speed equal to the walking speed (Spider Climb). It takes no other field.
+	ModifierClimbAsWalk = "climb_as_walk"
 )
 
 // The hits a ModifierWeaponHitDamage rides on.
@@ -204,8 +221,13 @@ type EffectModifier struct {
 	Once bool `json:"once,omitempty"`
 	// Choose says the caster picks the ability when casting (Enhance Ability).
 	Choose bool `json:"choose,omitempty"`
-	// Conditions are the condition keys of ModifierConditionImmunity.
+	// Conditions are the condition keys of ModifierConditionImmunity, and of a ward (ModifierAttackedDisadvantage).
 	Conditions []string `json:"conditions,omitempty"`
+	// CreatureTypes are the SRD creature types a ward holds against.
+	CreatureTypes []string `json:"creature_types,omitempty"`
+	// WeaponKey and WeaponNamePT are the weapon of ModifierWeaponBonus, set when the spell is cast.
+	WeaponKey    string `json:"weapon_key,omitempty"`
+	WeaponNamePT string `json:"weapon_name_pt,omitempty"`
 	// FromCaster says Value is the caster's spellcasting modifier, set when the spell is cast.
 	FromCaster bool `json:"from_caster,omitempty"`
 	// Allowed are the standard actions an extra action may be ("attack",
@@ -312,6 +334,9 @@ type EffectDef struct {
 	// spell asks), "hit" (Acid Arrow: the ones the spell attack hit) or "pool" (Sleep: the ones the
 	// pool of hit points reached; the condition is the one effects/spells.json gives the spell).
 	Applies string `json:"applies,omitempty"`
+	// EndsOn is what the bearer's own doing ends the effect with (EndsOnAttack, EndsOnCast): Invisibility
+	// ends for a target that attacks or casts a spell. Empty: nothing the bearer does ends it.
+	EndsOn []string `json:"ends_on,omitempty"`
 	// ConditionChoice are the conditions the caster picks one of when casting (Blindness/Deafness): the effect
 	// gives that one and is read as that condition is (Content.PickedEffect). With it, Conditions is empty.
 	ConditionChoice []string `json:"condition_choice,omitempty"`
@@ -345,6 +370,13 @@ type EffectDef struct {
 	TagsPT    []string `json:"tags_pt,omitempty"`
 	ChangesPT []string `json:"changes_pt,omitempty"`
 }
+
+// What a bearer does that can end an effect on it (EffectDef.EndsOn). A grapple and a shove are attacks
+// (SRD 5.1, each is "a special melee attack").
+const (
+	EndsOnAttack = "attack"
+	EndsOnCast   = "cast"
+)
 
 // ConditionInfo is what a condition shows to the table: who reads it and what
 // it does to the creature, in our words (SRD 5.1, "Conditions").
@@ -396,7 +428,7 @@ var (
 		EffectDurationRounds, EffectDurationUntilStartOfTurnOf, EffectDurationUntilEndOfTurnOf,
 		EffectDurationConcentration, EffectDurationUntilDismissed, EffectDurationLongRest,
 	}
-	modifierKinds = []string{ModifierRollDie, ModifierACBonus, ModifierSpeedMultiplier, ModifierSaveAdvantage, ModifierExtraAction, ModifierNoMove, ModifierNoAction, ModifierNoReaction, ModifierCheckBonus, ModifierSpeedAdd, ModifierBaseAC, ModifierCheckAdvantage, ModifierConditionImmunity, ModifierTurnTempHP, ModifierAttackDisadvantage, ModifierRollBonus, ModifierTempHP, ModifierResistance, ModifierAttackAdvantage, ModifierSaveDisadvantage, ModifierCheckDisadvantage, ModifierAura, ModifierWeaponHitDamage, ModifierNoHealing, ModifierAttackedAdvantage}
+	modifierKinds = []string{ModifierRollDie, ModifierACBonus, ModifierSpeedMultiplier, ModifierSaveAdvantage, ModifierExtraAction, ModifierNoMove, ModifierNoAction, ModifierNoReaction, ModifierCheckBonus, ModifierSpeedAdd, ModifierBaseAC, ModifierCheckAdvantage, ModifierConditionImmunity, ModifierTurnTempHP, ModifierAttackDisadvantage, ModifierRollBonus, ModifierTempHP, ModifierResistance, ModifierAttackAdvantage, ModifierSaveDisadvantage, ModifierCheckDisadvantage, ModifierAura, ModifierWeaponHitDamage, ModifierAttackedDisadvantage, ModifierDuplicates, ModifierWeaponBonus, ModifierMinAC, ModifierClimbAsWalk, ModifierNoHealing, ModifierAttackedAdvantage}
 	saveAbilities = []string{"str", "dex", "con", "int", "wis", "cha"}
 	// extraActions are the standard actions an extra action may be: the keys of
 	// effects/standard_actions.json.
@@ -636,6 +668,11 @@ func checkEffectHeader(_ *content, d *EffectDef, _ *combatEffects, bad effectFai
 	if d.Visibility != "" && d.Visibility != EffectVisibilityPublic && d.Visibility != EffectVisibilityOwner {
 		return bad("unknown visibility %q", d.Visibility)
 	}
+	for i, act := range d.EndsOn {
+		if (act != EndsOnAttack && act != EndsOnCast) || slices.Contains(d.EndsOn[:i], act) {
+			return bad("ends_on must list attack and cast, each once at most")
+		}
+	}
 	return checkEffectLimits(d, bad)
 }
 
@@ -736,7 +773,7 @@ func (c *content) checkModifierContent(m EffectModifier) error {
 		if msg := c.checkDamageTypes(&Effect{DamageTypes: m.DamageTypes}); msg != "" {
 			return modifierField("damage_types", "resistance %s", msg)
 		}
-	case ModifierConditionImmunity:
+	case ModifierConditionImmunity, ModifierAttackedDisadvantage:
 		for j, k := range m.Conditions {
 			if !c.isCondition(k) {
 				return modifierField(fmt.Sprintf("conditions[%d]", j), "%q is not an SRD condition", k)
@@ -854,6 +891,7 @@ var modifierChecks = map[string]func(m EffectModifier) error{
 	ModifierRollDie:           checkRollDie,
 	ModifierCheckBonus:        checkCheckBonus,
 	ModifierBaseAC:            checkBaseAC,
+	ModifierMinAC:             checkMinAC,
 	ModifierSpeedAdd:          checkSpeedAdd,
 	ModifierACBonus:           checkACBonus,
 	ModifierSpeedMultiplier:   checkSpeedMultiplier,
@@ -869,6 +907,9 @@ var modifierChecks = map[string]func(m EffectModifier) error{
 	ModifierCheckDisadvantage: checkAbilityDisadvantage,
 	ModifierAura:              checkAuraModifier,
 	ModifierWeaponHitDamage:   checkWeaponHitDamage,
+
+	ModifierAttackedDisadvantage: checkWard,
+	ModifierClimbAsWalk:          checkClimbAsWalk,
 }
 
 // checkModifier checks one modifier's fields against its kind.
@@ -878,6 +919,9 @@ func checkModifier(m EffectModifier) error {
 	}
 	if (m.ValueAbility != "" || m.ValueMin != 0) && m.Kind != ModifierRollBonus {
 		return modifierField("value_ability", "only roll_bonus takes its value from an ability")
+	}
+	if len(m.CreatureTypes) > 0 && m.Kind != ModifierAttackedDisadvantage {
+		return modifierField("creature_types", "only attacked_disadvantage takes creature types")
 	}
 	if len(m.SaveAbilities) > 0 && m.Kind != ModifierRollBonus {
 		return modifierField("save_abilities", "only roll_bonus takes save_abilities")
@@ -903,6 +947,27 @@ const (
 	maxRollBonus = 20
 	maxTempHP    = 1000
 )
+
+// checkClimbAsWalk checks that the modifier says nothing but its kind.
+func checkClimbAsWalk(m EffectModifier) error {
+	if !reflect.DeepEqual(m, EffectModifier{Kind: m.Kind}) {
+		return modifierField("kind", "climb_as_walk takes no other field")
+	}
+	return nil
+}
+
+// checkWard checks the creature types of a ward, and that only a ward names conditions.
+func checkWard(m EffectModifier) error {
+	if len(m.Conditions) > 0 && len(m.CreatureTypes) == 0 {
+		return modifierField("conditions", "conditions go with creature_types")
+	}
+	for i, t := range m.CreatureTypes {
+		if _, ok := creatureTypeNamePT[t]; !ok || slices.Contains(m.CreatureTypes[:i], t) {
+			return modifierField("creature_types", "creature_types %q: an SRD creature type, listed once", t)
+		}
+	}
+	return nil
+}
 
 // checkAuraModifier checks the radius and the side of an aura.
 func checkAuraModifier(m EffectModifier) error {
@@ -1022,6 +1087,13 @@ func checkCheckBonus(m EffectModifier) error {
 func checkBaseAC(m EffectModifier) error {
 	if m.Value < 1 || m.Value > maxBaseAC {
 		return fmt.Errorf("base_ac needs an armor class from 1 to 60")
+	}
+	return nil
+}
+
+func checkMinAC(m EffectModifier) error {
+	if m.Value < 1 || m.Value > maxBaseAC {
+		return modifierField("value", "min_ac needs an armor class from 1 to 60")
 	}
 	return nil
 }

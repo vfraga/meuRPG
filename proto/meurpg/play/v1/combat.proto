@@ -134,9 +134,10 @@ service CombatService {
   // starts hidden unless the request says otherwise (question 31).
   //
   // Each combatant starts on the square of its character's token on the
-  // map, if it has one (snapped to a square), and unplaced otherwise: the
-  // master places it (MoveCombatant). Every NPC's initiative is rolled at
-  // once by the app, one roll for each copy (RN-19). The players roll
+  // map, if it has one (snapped to a square) and nobody is on it, and unplaced
+  // otherwise: the master places it (MoveCombatant). A creature of more than
+  // one square needs its whole space free there. Every NPC's initiative is
+  // rolled at once by the app, one roll for each copy (RN-19). The players roll
   // theirs (SubmitInitiative).
   //
   // With `monsters` ("Começar este combate", MR-043), the monsters of those SRD
@@ -399,6 +400,15 @@ service CombatService {
   // walls, creatures and squares marked "Não dá para passar"), and one past the movement left is
   // refused (TOO_FAR) unless `forced`. Out of its turn, and for a player's character, it stays free.
   //
+  // The master's move and placement, forced too, need room for the creature's space
+  // (Combatant.space_squares): a space past the edge of the map is SPACE_OFF_MAP; one whose walls
+  // leave no free block one size smaller is WALL_ON_SQUARE (for a creature of one square, a wall on
+  // its square); and a creature it may not share with, on a square it would hold, is
+  // SQUARE_OCCUPIED, each with EncounterBlocked.space_squares when the creature takes more than one
+  // square. Columns, squares marked "Não dá para
+  // passar" and shut doors do not keep the master out. A creature of one square dropped on creatures of one square
+  // only is not refused for them.
+  //
   // A readied move (ReadyService.ReadyAction, kind MOVE) is released by this call while the combatant's
   // READIED window of that move is open, off its turn. The player's own walk is the release: it spends the
   // reaction, fires the row, closes the window and is limited to the speed held at Ready, on each surface
@@ -596,6 +606,25 @@ service CombatService {
   //     unspecified.
   //   - `failed_precondition`: the combat is ended (ENCOUNTER_ENDED).
   rpc SetCombatantSide(SetCombatantSideRequest) returns (SetCombatantSideResponse);
+
+  // SetConcentrationNameSeen says whether the players read the name of what a
+  // combatant concentrates on (`Combatant.concentration_spell` and
+  // `concentration_spell_name_pt`). It is for a combatant of any kind, and holds
+  // until the combat ends, through later concentrations. With nothing chosen,
+  // the name is read when the combatant is on the party's side and its
+  // concentration holds no effect the master hid. The master and the
+  // combatant's own player read the name in any case. A readied spell is the master's and the readier's player's
+  // whatever was chosen (RN-10). Only the master may call it. It is a session
+  // event, `concentration_name_set`, that writes no line of anybody's log. The
+  // undo passes over it, as over `sunlight_set`: it goes on to the action before
+  // it, and calling this again is what changes the choice back.
+  //
+  // Errors:
+  //   - `not_found`: the combatant is not in this combat, or an id is malformed.
+  //   - `permission_denied`: the caller is a player.
+  //   - `invalid_argument`: the idempotency key is malformed.
+  //   - `failed_precondition`: the combat is ended (ENCOUNTER_ENDED).
+  rpc SetConcentrationNameSeen(SetConcentrationNameSeenRequest) returns (SetConcentrationNameSeenResponse);
 
   // SetCombatantMount marks an NPC or a creature as a willing mount (SRD 5.1, "Mounted Combat": a willing
   // creature that is at least one size larger than its rider), or takes the mark off. `kind` is "controlled" (it
@@ -1235,8 +1264,11 @@ service CombatService {
   //
   // The point of origin (SRD 5.1, "Areas of Effect"): a sphere or a cylinder is
   // centered on a point within the spell's range (`origin`); a cone, a line and a
-  // cube come out of the caster, who points a direction (`direction`), and the
-  // caster's own square is not inside; a sphere or a cylinder that is itself Self
+  // cube come out of the edge of the caster's space (the middle of the side that
+  // faces the direction, or the corner on a diagonal; with a wall there, the
+  // nearest square of those sides with none), the caster points a direction
+  // (`direction`), and the caster's space is not inside; a sphere or a cylinder
+  // that is itself Self
   // ("a 15-foot radius around you") is centered on the caster and needs neither.
   // A location is outside the area when no unblocked straight line runs from the
   // origin to it, and only total cover (a wall, a closed door) blocks; a spell
@@ -1939,9 +1971,9 @@ enum MoveRefusal {
   // Nothing blocks the line, but it costs more than the movement left (difficult
   // terrain, creatures to pass).
   MOVE_REFUSAL_TOO_COSTLY = 4;
-  // The mover drags the creature it holds and there is nowhere to leave it: the square
-  // behind a walk's path is taken or blocked; for a long jump, no square behind or
-  // touching the landing is free.
+  // The mover drags the creature it holds and there is nowhere to leave it: after a walk no place on the side it came
+  // from takes the creature (between creatures of one square, the square behind the path), and after a long jump no
+  // place beside the landing does.
   MOVE_REFUSAL_NO_ROOM_TO_DRAG = 20;
 }
 
@@ -2256,9 +2288,11 @@ enum EncounterBlockedReason {
   // CastSpell (a teleport with `destination`): the square is farther than the spell
   // reaches.
   ENCOUNTER_BLOCKED_REASON_TELEPORT_TOO_FAR = 106;
-  // CastSpell (a teleport with `destination`), for a player: the square is out of the
-  // caster's sight, has a wall the player knows or a creature they see. The answer does
-  // not say which. Anything else on the square makes the cast fail (SpellCast.failed).
+  // CastSpell (a teleport with `destination`): the caster's whole space from the square
+  // cannot be used. For a player, part of it is out of the caster's sight, past the edge, on
+  // a wall the player knows or on a creature they see. The answer does not say which.
+  // Anything else there makes the cast fail (SpellCast.failed). The master gets it only for
+  // a space past the edge.
   ENCOUNTER_BLOCKED_REASON_DESTINATION_UNAVAILABLE = 107;
   // CastSpell (a teleport on a map with a grid), for a player's character: the cast came
   // without `destination`. The player picks the square; only the master may leave it out.
@@ -2394,6 +2428,17 @@ enum EncounterBlockedReason {
   // MoveCombatant and GetMoveOptions: a player asked a Prone creature on the ground to take off (`mode` FLY). It
   // stands up first. Nothing is spent. The master is never refused.
   ENCOUNTER_BLOCKED_REASON_STAND_UP_FIRST = 153;
+  // MoveCombatant, the master's: the creature's space would pass the edge of the map. space_squares says its side.
+  ENCOUNTER_BLOCKED_REASON_SPACE_OFF_MAP = 154;
+
+  // RollAttack, CastSpell, and AnswerReaction when it releases a readied attack or spell, with
+  // physical dice: the target has duplicates the caller may read, and the face of their d20
+  // (`duplicate_d20_face`) is missing. Nothing is spent.
+  ENCOUNTER_BLOCKED_REASON_DUPLICATE_ROLL_NEEDED = 155;
+
+  // CastSpell and CastSpellOutsideCombat: the weapon cannot take the spell (Arma Mágica takes a
+  // weapon that is not magical already). The refusal says nothing about why. Nothing is spent.
+  ENCOUNTER_BLOCKED_REASON_WEAPON_NOT_ELIGIBLE = 156;
 
   // AddCombatants: a player's character of the request is already in this combat. Nothing of the request is added.
   ENCOUNTER_BLOCKED_REASON_CHARACTER_ALREADY_IN_FIGHT = 158;
@@ -2437,6 +2482,8 @@ message EncounterBlocked {
   string map_id = 3;
   // INITIATIVE_MISSING: the combatants that have no initiative (UUIDs).
   // UNDO_TARGET_CHANGED: the combatants whose hit points changed since the action (UUIDs).
+  // SQUARE_OCCUPIED of the master's drop of a creature bigger than a square: who is in the space (UUIDs), each once, in
+  // the order of the combat, a mount and its rider both. A player's refusal never carries it.
   repeated string combatant_ids = 4;
   // NO_SLOT: the lowest slot level that would do.
   int32 min_level = 5;
@@ -2452,6 +2499,10 @@ message EncounterBlocked {
   bool jump_running_start = 9;
   // FAMILIAR_SIGHT_BLOCKED: the cause.
   FamiliarSightBlockedReason familiar_sight_reason = 20;
+  // WALL_ON_SQUARE, SQUARE_OCCUPIED and SPACE_OFF_MAP of the room check of the master's move or placement
+  // (MoveCombatant): the side, in squares, of the space of the creature moved, 2 to 4. 0 for a creature of one square
+  // and on every other refusal, the SQUARE_OCCUPIED a walk meets on its way included.
+  int32 space_squares = 10;
 }
 
 // Encounter is a combat as the caller may see it.
@@ -2479,13 +2530,15 @@ message Encounter {
   // (in the order) that still acts, so a group of one works as it always did.
   // Empty in SETUP, when ENDED, and when nobody acts. For a player it is also
   // empty when every member who acts is hidden from them (then master_turn is
-  // true) and when the group on turn is NPCs alone with two or more members
-  // they see: no member is picked at random, `turn_group_ids` lists them and
-  // the app says "Vez dos Goblins".
+  // true) and when the group on turn is NPCs alone with two or more members they
+  // see: no member is picked at random, `turn_group_ids` lists them and the app
+  // says "Vez dos Goblins".
   string current_combatant_id = 9;
   // True when everyone who acts in the turn is a combatant the caller may not
-  // see: the app shows "Vez do mestre" (or "Falta o mestre" when a visible
-  // member already ended). Always false for the master.
+  // see, and when nobody acts, effect or concentration saving throws hold the
+  // combat and the caller sees none of who makes them: the app shows "Vez do
+  // mestre" (or "Falta o mestre" when a visible member already ended). Always
+  // false for the master.
   bool master_turn = 10;
   // The combatants the caller sees, in turn order: by initiative, highest
   // first; combatants without an initiative yet come last.
@@ -2543,7 +2596,9 @@ message Encounter {
   // What the combat waits for, as the caller may read it (PM-04a): unset when
   // nothing waits. It says "Esperando o mestre" for a reactor that is an NPC or
   // that the caller does not see, and "Esperando a reação de Sálvia" only for a
-  // player's character the caller sees; never which NPC, and never why.
+  // player's character the caller sees; never which NPC, and never why. A saving
+  // throw of an effect or of a concentration is in the line only of a caller who
+  // sees who makes it, or when a player's combatant makes it.
   ReactionWait reaction_wait = 23;
   // True when the turn waits for the master to answer something the caller is not
   // told (the master reads `pending_hidden_reveals`): the app says "Esperando o
@@ -2832,6 +2887,12 @@ message CreatureActionTarget {
   // The condition the action gave it (the failed save's); false when it saved, was immune or the
   // action gives none.
   bool condition_applied = 5;
+  // The target failed its save and a ward or an immunity kept the condition off: "Não teve efeito.". Read by who reads the
+  // condition when it is given (the master, the target's own player, and anyone who sees the target when the condition has
+  // an outward sign). Never set for a target that saved or already had the condition.
+  bool no_effect = 6;
+  // Why it had no effect. Only the master; a player reads a ward and an immunity the same way.
+  string no_effect_reason_master = 7;
 }
 
 // CreatureActionResult is what an action did.
@@ -2845,7 +2906,8 @@ message CreatureActionResult {
   string condition_key = 4;
   string condition_name_pt = 5;
   // The stat block's words for how long it lasts ("1 minute"), and whether the target repeats
-  // the save at the end of its turns: notes for the master, nothing counts the time.
+  // the save at the end of its turns: notes for the master, nothing counts the time. Both empty when no target got
+  // the condition.
   string duration_text = 6;
   bool repeat_save = 7;
   repeated CreatureActionTarget targets = 8;
@@ -2889,7 +2951,7 @@ message CombatLogCreatureAction {
   string condition_key = 4;
   string condition_name_pt = 5;
   repeated string condition_target_ids = 6;
-  // How long the stat block says it lasts, and whether the save repeats.
+  // How long the stat block says it lasts, and whether the save repeats. Both empty when no target got the condition.
   string duration_text = 7;
   bool repeat_save = 8;
   // The SRD's text of the action, in English. Only the master.
@@ -2928,7 +2990,8 @@ message CombatLogHitRider {
   // a player reads the name), the name, the condition given (set when it was: a grapple, or a
   // failed save; a player reads it only for a target they own or a condition with an outward
   // sign), the grapple's escape DC (the master's), the duration the stat block words ("1
-  // minute", or empty) and whether the target repeats the save at the end of its turns. For a
+  // minute", or empty) and whether the target repeats the save at the end of its turns (both empty when the target did not
+  // get the condition). For a
   // creature's rider the DC is the master's alone; the d20 and the save total are the master's and
   // the target's player's, as for a spell's save: the save is the one that player's character makes.
   string action_key = 9;
@@ -2966,6 +3029,10 @@ message CombatLogHitRider {
   // else, the attacker's player included, who reads the line of an effect that is not theirs to read (RN-10).
   string save_ability = 24;
   string save_ability_name_pt = 25;
+  // A creature's rider: a ward or an immunity kept the condition off the target ("Não teve efeito."), read by who reads the
+  // condition when it is given; `condition_key` and its duration are then unset. The reason is the master's alone.
+  bool no_effect = 29;
+  string no_effect_reason_master = 30;
 }
 
 // HiddenRevealQuestion is one question the master has to answer: the area spell
@@ -3166,14 +3233,17 @@ message Combatant {
   int32 death_successes = 26;
   int32 death_failures = 27;
   // The conditions the master marked ("caído", "envenenado"; RN-22), and the
-  // spell it is concentrating on, if any. A readied spell holds the
-  // concentration: the master and the owner get its key, everybody else gets
-  // nothing (RN-10).
+  // key of the spell it is concentrating on, if any. The key goes to the master,
+  // to the combatant's own player, and to the others when the players read the
+  // name of that combatant's concentration now (see `concentration_name_seen`).
+  // A readied spell holds the concentration: only the master and the owner get
+  // its key (RN-10).
   repeated string conditions = 28;
   string concentration_spell = 29;
   // The armor class from its sheet ("CA 15"). Only the master gets it: a
   // player never learns an armor class (RN-20). Unset for a player, and for
-  // a character whose sheet is gone.
+  // a character whose sheet is gone. Attacks meet `armor_class` +
+  // `armor_class_bonus`, cover aside, and never less than `armor_class_min`.
   optional int32 armor_class = 30;
   // The armor class the combatant has on top of its sheet's, until the start of
   // its next turn: 5 with Escudo, 0 otherwise. Only the master and the
@@ -3196,9 +3266,9 @@ message Combatant {
   repeated AdvantageSource death_save_sources = 126;
   // The conditions' Portuguese names, in the same order as `conditions`.
   repeated string condition_names_pt = 33;
-  // The Portuguese name of `concentration_spell` ("Teia"); empty when the
-  // combatant is not concentrating. Filled for everyone who sees the combatant,
-  // like `condition_names_pt`.
+  // The Portuguese name of `concentration_spell` ("Teia"), with the same
+  // audience: empty when the combatant is not concentrating, and for a reader who
+  // does not get the key.
   string concentration_spell_name_pt = 34;
   // The XP the NPC gives when defeated (the sheet's xp_value, copied when it
   // joined the fight): the end-of-combat summary adds up the defeated ones.
@@ -3447,6 +3517,33 @@ message Combatant {
   // each of its speeds (the sheet's `speed_ft` and `speed_*_ft` above are not changed by
   // them), for the master's NPC card. Same audience as `speed_dft`.
   CombatantSpeeds speeds_now = 129;
+
+  // The floor an effect puts under the armor class while it lasts (Pele de Árvore: 16); 0 without
+  // one. Only the master and the player who controls the combatant: anyone else has 0 and reads
+  // the effect's label alone (RN-20).
+  int32 armor_class_min = 130;
+  // The side, in squares, of the space the creature takes on the grid when it takes more than one square: 2 (Large), 3
+  // (Huge) or 4 (Gargantuan), from `col` and `row`, which are the top-left one, to the east and south. 0 means one square.
+  // A rider takes its mount's space: it carries the mount's side for a viewer who sees the mount, and its own otherwise.
+  // Every viewer who reads the combatant gets it. It is the whole side, squeezed or not.
+  int32 space_squares = 140;
+
+  // The creature squeezes: the terrain leaves it less than its whole space (SRD 5.1, "Squeezing into a Smaller Space").
+  // Every viewer who reads the combatant gets it; a rider takes its mount's, for a viewer who sees the mount.
+  bool squeezed = 141;
+  // The squares it holds while it squeezes, in reading order, for the viewers of `squeezed`. Empty when it does not squeeze.
+  repeated SunlightSquare squeezed_squares = 142;
+
+  // It is concentrating on a spell. Everyone who sees the combatant gets it. A
+  // readied spell holds a concentration that only the master and the owner get
+  // (RN-10): false for everybody else.
+  bool concentrating = 152;
+  // Whether the players read the name of the concentration now: what the master
+  // chose with SetConcentrationNameSeen, else true when the combatant is on the
+  // party's side and its concentration holds no effect the master hid. Set while
+  // it concentrates on a spell that others are told of, unset otherwise. Only the
+  // master gets it.
+  optional bool concentration_name_seen = 153;
   // Set for a combatant that rolled its initiative in a running combat and whose first turn
   // has not begun. Only the master and the combatant's own player get it.
   FirstTurn first_turn = 131;
@@ -4014,8 +4111,10 @@ enum SurfaceExtra {
 }
 
 // DraggedSquare is the square a dragged creature ends on, worked out by the server.
-// It is the one the grappler left just before the last square of its path.
-// After a long jump it may be another square touching the landing, when that one cannot take the creature.
+// Between creatures of one square it is the one the grappler left just before the last square of its path; after a long
+// jump it may be another square touching the landing, when that one cannot take the creature. When either is Large or
+// larger it is the creature's stored square beside the grappler's new space: for a walk on the side the grappler came
+// from, for a jump on any side.
 message DraggedSquare {
   int32 col = 1;
   int32 row = 2;
@@ -4066,8 +4165,9 @@ message ReachableSquare {
   // ("+1,5 m nadando · +1,5 m escalando") and never subtracts.
   int32 swim_extra_dft = 24;
   int32 climb_extra_dft = 25;
-  // The rest of `cost_dft`, in tenths of a foot: the line and its difficult terrain, without the swim, the climb
-  // or the crawl. `path_dft` + `swim_extra_dft` + `climb_extra_dft` + `crawl_extra_dft` = `cost_dft`. The screen
+  // The rest of `cost_dft`, in tenths of a foot: the line and its difficult terrain, without the swim, the climb,
+  // the crawl or the squeeze. `path_dft` + `swim_extra_dft` + `climb_extra_dft` + `crawl_extra_dft` +
+  // `squeeze_extra_dft` = `cost_dft`. The screen
   // writes "1,5 m do caminho + 1,5 m nadando + 1,5 m rastejando" from these, and never subtracts.
   int32 path_dft = 26;
   // What the mover has left once it is on this square, at the speed of the surface the
@@ -4075,6 +4175,11 @@ message ReachableSquare {
   // and before, is taken from the speed of the surface it ends on), in tenths of a foot.
   // The screen shows it as is and never subtracts across a switch of surface.
   int32 left_after_dft = 27;
+  // The part of `cost_dft` that squeezing adds (5 ft for each step that ends squeezed), in tenths of a foot. The screen
+  // of whoever gets this square reads it.
+  int32 squeeze_extra_dft = 28;
+  // The creature squeezes on this square, as the screen of whoever gets it shows.
+  bool ends_squeezed = 29;
 }
 
 // RefusedSquare is a square inside the circle that the combatant cannot go to.
@@ -4097,6 +4202,23 @@ message SetCombatantSideRequest {
 
 // SetCombatantSideResponse returns the combat after the change.
 message SetCombatantSideResponse {
+  Encounter encounter = 1;
+}
+
+// SetConcentrationNameSeenRequest chooses whether the players read the name of
+// what a combatant concentrates on.
+message SetConcentrationNameSeenRequest {
+  string campaign_id = 1;
+  string idempotency_key = 2;
+  string encounter_id = 3;
+  // A combatant of any kind (a UUID).
+  string combatant_id = 4;
+  // True: the players who see the combatant read the name.
+  bool seen = 5;
+}
+
+// SetConcentrationNameSeenResponse returns the combat after the change.
+message SetConcentrationNameSeenResponse {
   Encounter encounter = 1;
 }
 
@@ -4775,6 +4897,10 @@ message SpellTargets {
   // caster, in feet. The screen asks the player for the square (CastSpellRequest.
   // destination) within it. 0 for any other spell, and in a combat without a map.
   int32 teleport_range_ft = 12;
+  // A spell that is cast on a weapon (Arma Mágica): the bonus it gives at each slot level it can be
+  // cast at. Not empty means that the cast needs a `weapon_key`, from the target's `weapon_choices`: a
+  // target with none it may take is no target of it. Empty for any other spell.
+  repeated WeaponBonusAtSlot weapon_bonuses = 13;
 }
 
 // AreaPlacement is how a spell's area is set on a map with a grid (SRD 5.1,
@@ -4873,10 +4999,36 @@ message TargetInReach {
   // it. It is listed so the screen can dim it ("Pensantus não vê este alvo"); `untargetable` is true too. The server
   // refuses it in RollAttack and CastSpell with `not_found`. Never set for a player.
   bool not_seen = 12;
+  // The illusory duplicates it has left (Reflexos), and the lowest face of their d20 that sends an
+  // attack to one. 0 and 0 when it has none, when the attacker does not rely on sight to reach it
+  // (the duplicates do nothing against that attacker), or when the caller may not read the effect
+  // (RN-10).
+  int32 duplicates = 14;
+  int32 duplicate_from = 15;
+  // The weapons of this target, for a spell that is cast on a weapon (Arma Mágica). Set only in a
+  // SpellTargets entry of such a spell. A player reads the weapons of the player characters in
+  // touch reach; an NPC's weapons are the master's alone (RN-20).
+  repeated WeaponChoice weapon_choices = 16;
 
   // The master's alone: for this target the attack is a throw (past its melee reach, on a map) and rolls the thrown
   // dice, the attack's `Attack.app_figure`. Set for an attack that has a second figure.
   bool thrown_figure = 17;
+}
+
+// WeaponChoice is one weapon of a target that a spell may be cast on.
+message WeaponChoice {
+  // The weapon's catalogue key on the sheet, sent back as `weapon_key`, and its name in Portuguese.
+  string key = 1;
+  string name_pt = 2;
+  // False: the weapon cannot take the spell. The app offers it disabled, with no other reason.
+  bool eligible = 3;
+}
+
+// WeaponBonusAtSlot is the bonus to the attack and damage rolls that a spell cast on a weapon gives
+// at a slot level.
+message WeaponBonusAtSlot {
+  int32 slot_level = 1;
+  int32 bonus = 2;
 }
 
 // RollAttackRequest rolls an attack.
@@ -4985,6 +5137,16 @@ message RollAttackRequest {
   // The master's alone: a player's call that carries it is `permission_denied`.
   repeated MasterRule confirmed_rules = 107;
 
+  // Physical dice: the face, 1 to 20, of the d20 rolled before the attack's when the target has
+  // illusory duplicates (Reflexos); 0 without one. A caller who may read the effect must send it
+  // (DUPLICATE_ROLL_NEEDED); for one who may not, the server rolls it and refuses nothing. With
+  // `roll_in_app` the server rolls it.
+  int32 duplicate_d20_face = 108;
+  // Set by the server alone, on the request it keeps for a roll that waits: the face of the
+  // duplicates' d20 as it was rolled, so the answer settles on the same face and it is never
+  // rolled again. A request from a client has it cleared.
+  DuplicatePin duplicate_pin = 109;
+
   // The master's alone (`permission_denied` for a player): the damage figure of a stat block's attack to roll, one of
   // the attack's `Attack.figures` (the grip, the enlarged size or the form), UNSPECIFIED for the one listed first.
   // It is kept for the combatant until the fight ends by the roll that uses it, hit or miss, and goes with every
@@ -5003,6 +5165,24 @@ message PowerAttackPin {
   int32 damage_bonus = 3;
   // The resource each use spends; empty for none.
   string resource = 4;
+}
+
+// DuplicatePin is the faces of the duplicates' d20s of a roll or a cast that was held.
+message DuplicatePin {
+  // One entry for each attack roll, in the order of the request's attack rolls (RollAttack has
+  // one; a cast follows `ray_rolls`: the targets, and the rays of each). 0 for an attack roll that
+  // had no duplicates' d20.
+  repeated int32 d20_faces = 1;
+  // Set by the server alone, like the faces: who read the effect when each d20 was rolled, one
+  // entry for each entry of `d20_faces`, in the same order. The rerun is judged by it.
+  repeated DuplicateReaders readers = 2;
+}
+
+// DuplicateReaders are the players who read one duplicates' d20; the master reads them all.
+message DuplicateReaders {
+  repeated string user_ids = 1;
+  // Every member reads it, one with no living character included; `user_ids` is then empty.
+  bool everyone = 2;
 }
 
 // AttackRoll is the attack roll and what it did.
@@ -5042,6 +5222,11 @@ message AttackRoll {
   repeated AdvantageSource sources = 14;
   // A hit is a critical hit by the condition of the target, not by the die.
   bool critical_on_hit = 15;
+  // The d20 of the target's illusory duplicates and what came of it, for whoever may read
+  // the effect, with the face and the number needed for the master and the attacker's
+  // player only. Absent for a reader who may not read the effect: they read an ordinary
+  // miss (RN-10).
+  DuplicateRoll duplicate_roll = 16;
 }
 
 // InspirationDie is a Bardic Inspiration die a combatant holds (SRD 5.1, Bard): one
@@ -5745,11 +5930,13 @@ message CastSpellRequest {
   // square of the grid (otherwise `invalid_argument`), within the spell's reach
   // (30 ft, 6 squares, by the grid's own distance; otherwise `failed_precondition`
   // with TELEPORT_TOO_FAR for a player, and `SPELL_RANGE` in `MasterRuleWarning`
-  // for the master). A player's cast is refused with DESTINATION_UNAVAILABLE,
-  // nothing spent, for a square the caster does not see, with a wall the player knows
-  // or with a creature they see. Anything else on the square makes the cast fail
+  // for the master). The caster's whole space from that square is judged. A player's cast is
+  // refused with DESTINATION_UNAVAILABLE, nothing spent, for a space with a square the caster
+  // does not see, past the edge, with a wall the player knows or with a creature they see.
+  // Anything else there makes the cast fail
   // (SpellCast.failed): it is spent and the caster stays. The master is not held to
-  // sight and gets SQUARE_OCCUPIED or WALL_ON_SQUARE. The
+  // sight and gets SQUARE_OCCUPIED or WALL_ON_SQUARE, or DESTINATION_UNAVAILABLE for a space
+  // past the edge. The
   // teleport provokes no opportunity attack and spends no movement; a mounted caster lands
   // unmounted and its mount stays; the undo puts the
   // caster back. It is `invalid_argument` for any other spell, and in a combat
@@ -5804,11 +5991,26 @@ message CastSpellRequest {
   // It covers only the rules it names: a call that breaks another is refused with the warning again.
   // The master's alone: a player's call that carries it is `permission_denied`.
   repeated MasterRule confirmed_rules = 40;
+
+  // Physical dice: the face of the duplicates' d20 of a spell with a single attack roll, as in
+  // RollAttackRequest.duplicate_d20_face; several attack rolls take it in each entry of
+  // `ray_rolls`.
+  int32 duplicate_d20_face = 41;
+  // Set by the server alone, on the request it keeps for a cast that waits: the faces of the
+  // duplicates' d20s as they were rolled, so the answer settles on the same faces and none is
+  // rolled again. A request from a client has it cleared.
+  DuplicatePin duplicate_pin = 42;
+  // Arma Mágica only: the weapon of the target the spell is cast on, a WeaponChoice.key. A weapon
+  // that cannot take it is refused with WEAPON_NOT_ELIGIBLE.
+  string weapon_key = 43;
 }
 
 // RayRoll is the physical d20s of one ray of a spell: one face, or two for advantage or disadvantage under the request's roll_mode.
 message RayRoll {
   repeated int32 d20_faces = 1;
+  // The face of the duplicates' d20 of this attack roll, as in
+  // RollAttackRequest.duplicate_d20_face; 0 without one.
+  int32 duplicate_d20_face = 2;
 }
 
 // SpellOptionChoice is a table cast option ticked on a casting.
@@ -5881,8 +6083,9 @@ enum WallSide {
   WALL_SIDE_OUTER = 4;
 }
 
-// SpellArea is where an area spell landed: the point of origin it really had (the
-// caster's square for a cone, a line and a cube) and the squares it covers, after
+// SpellArea is where an area spell landed: the point of origin it really had (for
+// a cone, a line and a cube, the square of the caster's space the shape starts
+// from) and the squares it covers, after
 // the line of effect cut it (walls and doors cut it; cover does not).
 message SpellArea {
   SpellOrigin origin = 1;
@@ -5945,8 +6148,8 @@ message PreviewSpellAreaRequest {
 // PreviewSpellAreaResponse is who an area reaches.
 message PreviewSpellAreaResponse {
   // The point of origin the area really has: the one asked for, or the near side
-  // of a wall for a player's point behind it; the caster's square for a cone, a
-  // line and a cube.
+  // of a wall for a player's point behind it; for a cone, a line and a cube, the
+  // square of the caster's space the shape starts from.
   SpellOrigin origin = 1;
   // The squares inside, in rows from the top.
   repeated SpellOrigin squares = 2;
@@ -6117,6 +6320,15 @@ message SpellTargetResult {
   // A spell attack: the Bardic Inspiration die the player added after the d20, already in
   // the total of `attack_roll`.
   repeated BonusDie bonus_dice = 13;
+  // A spell attack: the d20 of the target's illusory duplicates and what came of it, as in
+  // AttackRoll.duplicate_roll. The face and the number needed are for the master and the caster's
+  // player only.
+  DuplicateRoll duplicate_roll = 14;
+  // What a spell that leaves an effect did to this target, one line in Portuguese written by the
+  // server ("CA mínima 16 por até 1 hora."); empty for the other spells. The whole line
+  // goes only to the master, the caster's player and the target's player (RN-20); empty
+  // for anyone else.
+  string effect_text_pt = 102;
 }
 
 // SpellEffectKind is how a spell that reads hit points works. The same four kinds
@@ -6595,7 +6807,8 @@ enum CombatLogKind {
   // The master confirmed a character's death: the target.
   COMBAT_LOG_KIND_DEATH_CONFIRMED = 11;
   // The conditions or the concentration of a combatant changed: the target,
-  // `conditions` and `concentration_ended_key`.
+  // `conditions`, `concentration_ended` and, for the master and the combatant's
+  // player, `concentration_ended_key`.
   COMBAT_LOG_KIND_CONDITIONS_CHANGED = 12;
   // A member of a joint turn ended their part and the turn goes on ("Brisa
   // encerrou a parte dela"): the actor. The last part to end is not a line:
@@ -6869,7 +7082,8 @@ message CombatLogEntry {
   // DEATH_SAVE: the save.
   CombatLogDeathSave death_save = 21;
   // CONDITIONS_CHANGED: the combatant's conditions now (keys of the SRD's), and
-  // the spell it stopped concentrating on, if it did.
+  // the spell it stopped concentrating on, if it did. The key is the master's and
+  // the combatant's player's; `concentration_ended` says that it stopped.
   repeated string conditions = 22;
   string concentration_ended_key = 23;
   // ATTACK: Escudo stopped the hit; `outcome` is MISS and there is no damage.
@@ -6906,7 +7120,7 @@ message CombatLogEntry {
   // ATTACK, an opportunity attack whose damage dropped the mover to 0 hit points:
   // it went back to the square where it left the reach.
   bool returned_to_reach = 34;
-  // Only the master: the same, but that square was taken, so the mover stayed
+  // Only the master: the same, but the mover had no room there, so it stayed
   // where it was.
   bool return_blocked = 35;
   // TRAP_TRIGGERED: what the trap did.
@@ -6987,12 +7201,20 @@ message CombatLogEntry {
   // COMBATANT_MOVED: the creature was in the air and landed where it stands, with no distance ("pousou"). Whoever
   // reads that creature's moves gets it; a creature the reader takes for hidden lands with no line at all.
   bool landed = 133;
-
   // The rules the master went past in the call the line tells of (`confirmed_rules`); empty when none.
   // Read by the master and by the player who owns the combatant that broke the rule, who is not always the actor of the line.
   // Every other reader gets the line without it.
   // Of those readers, a player gets TOTAL_COVER only when they know the cover (see `cover`).
   repeated MasterRule rules_passed = 134;
+
+  // ATTACK: the d20 of the target's illusory duplicates and what came of it, as in
+  // AttackRoll.duplicate_roll. The face and the number needed are for the master and the
+  // attacker's player only.
+  DuplicateRoll duplicate_roll = 135;
+
+  // CONDITIONS_CHANGED and ACTION_READIED: a concentration ended. Everyone who gets the entry reads it, but for one that
+  // held a readied spell, and the entry of a Ready: the master and the readier's player alone (RN-10).
+  bool concentration_ended = 140;
 }
 
 // CombatLogMountSave is the line of a rider's save to stay on its mount, or of its fall.
@@ -7284,7 +7506,8 @@ message CombatLogSpell {
   repeated CombatLogSpellTarget targets = 2;
   // The spell needs concentration.
   bool concentrating = 3;
-  // The spell the caster stopped concentrating on to cast this one.
+  // The spell the caster stopped concentrating on to cast this one. Only the master
+  // and the caster's player.
   string concentration_ended_key = 4;
   // The same four as SpellCast, with the same visibility: effect_kind and the
   // condition for everyone who gets the entry, the pool roll for the master and
@@ -7306,6 +7529,9 @@ message CombatLogSpell {
   bool failed = 32;
   // Why it failed, in Portuguese. Only the master.
   string failed_why_pt = 33;
+  // The caster stopped concentrating on a spell to cast this one. Everyone who gets the entry reads it, but for one that
+  // held a readied spell: the master and the caster's player alone (RN-10).
+  bool concentration_ended = 34;
   // The cast laid its area on the map as a zone (Encounter.zones), whose card says what the spell leaves to the master.
   // Only the master. For everybody else it is false and means "not told", NOT "no area was laid". It says what the cast
   // did: a zone that ends or is taken away later does not change it.
@@ -7350,10 +7576,16 @@ message CombatLogSpellTarget {
   // The push of `pushed_ft` ended before its whole distance: a wall, a door, the edge of the
   // grid or another creature stopped it.
   bool push_stopped = 17;
+  // A spell attack: the d20 of the target's illusory duplicates and what came of it. The face and
+  // the number needed are for the master and the caster's player only.
+  DuplicateRoll duplicate_roll = 18;
   // Why the spell did nothing to this target, as SpellTargetResult.no_effect_reason_master says it. The
   // master reads it for every target the cast did nothing to; the player of the target's character only
   // for Fey Ancestry, on that character alone. Empty for everybody else, and in a line written before.
   string no_effect_reason = 19;
+  // A creature's action only (a spell's cast never sets it): a ward or an immunity kept the condition off a target that
+  // failed its save, with the same visibility as CreatureActionTarget.no_effect.
+  bool no_effect = 20;
 }
 
 // CombatLogDeathSave is a death save in the log. When the table hides the death
@@ -8176,12 +8408,18 @@ message AnswerReactionRequest {
   // target takes). Copied one to one into the request the release builds, which checks it as it does. `invalid_argument` on a
   // pass, on another kind of window, or on a row that is not a spell.
   repeated RayRoll ray_rolls = 21;
-
   // The rules of `MasterRuleWarning` that the master goes past: the call refused with that warning, sent again with them.
   // It covers only the rules it names: a call that breaks another is refused with the warning again.
   // The master's alone: a player's call that carries it is `permission_denied`.
   // An answer that releases an attack or a spell passes them to it; one that releases another action takes none.
   repeated MasterRule confirmed_rules = 23;
+
+  // READIED, a readied attack or a spell with a single attack roll, physical dice: the face, 1 to 20, of the d20 rolled
+  // before the attack's when the target has illusory duplicates (Reflexos), as in RollAttackRequest.duplicate_d20_face;
+  // several attack rolls take it in each entry of `ray_rolls`. A release that would meet duplicates the caller reads and
+  // brings none is refused (DUPLICATE_ROLL_NEEDED) with nothing spent. Copied into the request the release builds.
+  // `invalid_argument` on a pass, on another kind of window, or on another readied action.
+  int32 duplicate_d20_face = 24;
 }
 
 // MarkReactionRollingRequest marks a window as being rolled, or, from the master on a READIED window, begins its wait.

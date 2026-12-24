@@ -32,7 +32,7 @@ func (f *attackFlow) checkFigure(context.Context) error {
 
 // applyFigure gives the attack the dice of the figure in force.
 func (f *attackFlow) applyFigure() {
-	dist, both := distanceFt(f.attacker, f.coverTarget)
+	dist, both := distanceFt(f.cs, f.attacker, f.coverTarget)
 	f.attack, f.figure = statblock.InForce(f.plan, f.attack, statblock.State{
 		Chosen: f.chosen, HalfHP: halfHitPoints(f.attacker),
 		AtRange: both && !isTheatre(f.c.enc) && !f.call.opportunity() && statblock.AtRange(f.attack, int(dist)),

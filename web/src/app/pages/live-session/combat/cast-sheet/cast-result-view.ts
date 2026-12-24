@@ -27,7 +27,12 @@ import { spellNotes } from '../../../../core/combat/spell-notes';
 import { criticalHint, criticalTypedHint, fixedParts } from '../../../../core/combat/critical';
 import { metamagicSpentLine } from '../../../../core/resources/metamagic';
 import type { Pool } from '../../../../core/resources/pools';
-import { type RollShow, showOfDice } from '../../../../shared/roll-overlay/roll-animator';
+import {
+  type RollShow,
+  showOfDice,
+  withDuplicates,
+  raysShow,
+} from '../../../../shared/roll-overlay/roll-animator';
 import type { SlotAfter } from './cast-result';
 
 /** What the cast sheet shows once a spell is cast: the result lines, the titles, the notes and the dice to show. */
@@ -213,13 +218,16 @@ export function resultRowsOf<R>(rows: R[], details: SpellDetails | null, plain: 
   return plain && details?.target?.kind === SpellTargetKind.NONE ? [] : rows;
 }
 
-/** The spell is plain: nothing to roll, hit or save. */
+/** The spell is plain: nothing to roll, hit or save, and no line from the server about what it did. */
 export function isPlainCast(c: SpellCast | null, kind: SpellKind): boolean {
   return (
     !!c &&
     !c.failed &&
     kind === 'plain' &&
-    c.targets.every((t) => !t.pendingDamageId && t.outcome === AttackOutcome.UNSPECIFIED && !t.save)
+    c.targets.every(
+      (t) =>
+        !t.pendingDamageId && t.outcome === AttackOutcome.UNSPECIFIED && !t.save && !t.effectTextPt,
+    )
   );
 }
 
@@ -285,8 +293,13 @@ export function castShow(name: string, cast: SpellCast): RollShow | null {
     return singleAttackShow(name, attacks[0]);
   }
   if (attacks.length > 1) {
-    const dice = attacks.flatMap((t) => showOfDice(name, t.attackRoll)?.dice ?? []);
-    return dice.length > 0 ? { label: `Ataque com ${name}`, dice } : null;
+    return raysShow(
+      `Ataque com ${name}`,
+      attacks.map((t) => ({
+        dice: showOfDice(name, t.attackRoll)?.dice ?? [],
+        duplicate: t.duplicateRoll,
+      })),
+    );
   }
   return null;
 }
@@ -294,12 +307,15 @@ export function castShow(name: string, cast: SpellCast): RollShow | null {
 function singleAttackShow(name: string, t: SpellTargetResult): RollShow | null {
   const told = t.outcome !== AttackOutcome.UNSPECIFIED;
   const hit = isHit(t.outcome);
-  return showOfDice(`Ataque com ${name}`, t.attackRoll, {
-    withTotal: true,
-    outcome: told ? { word: outcomeWord(t.outcome), good: hit } : undefined,
-    critical: t.outcome === AttackOutcome.CRITICAL_HIT,
-    fumble: told && !hit,
-  });
+  return withDuplicates(
+    showOfDice(`Ataque com ${name}`, t.attackRoll, {
+      withTotal: true,
+      outcome: told ? { word: outcomeWord(t.outcome), good: hit } : undefined,
+      critical: t.outcome === AttackOutcome.CRITICAL_HIT,
+      fumble: told && !hit,
+    }),
+    [t.duplicateRoll],
+  );
 }
 
 /** Who the cast names: nobody for a placed area (the server works it out), the darts, or the targets ticked. */

@@ -64,7 +64,7 @@ func TestAThrownWeaponReachDecidesTheHitFacts(t *testing.T) {
 		{"20 ft reach, target at 20 ft", spear(20), 4, false},
 		{"20 ft reach, target at 25 ft", spear(20), 5, true},
 	} {
-		if got := thrownAtRange(playdb.Encounter{}, tc.attack, at("a", 0), at("t", tc.col), false); got != tc.want {
+		if got := thrownAtRange(nil, playdb.Encounter{}, tc.attack, at("a", 0), at("t", tc.col), false); got != tc.want {
 			t.Errorf("%s: thrownAtRange = %v, want %v", tc.name, got, tc.want)
 		}
 	}
@@ -147,7 +147,7 @@ func TestAThrownWeaponWithALongReachProvokesWhereItLeavesTheReach(t *testing.T) 
 	from, to := grid.Square{Col: 2, Row: 0}, grid.Square{Col: 3, Row: 0} // 10 ft to 15 ft from the spear at 0,0
 	zero := int32(0)
 	cands := []candidate{{who: playdb.Combatant{ID: "r", GridCol: &zero, GridRow: &zero}, reachFt: ft}}
-	if got := provokedBy(cands, from, to); len(got) != 1 {
+	if got := provokedBy(grid.Terrain{}, cands, grid.Space{At: from}, to); len(got) != 1 {
 		t.Errorf("a target leaving 10 ft of a 10 ft spear provokes %d, want 1", len(got))
 	}
 	if got := reach.Attack(spear(10), true); got != 10 {
@@ -171,10 +171,10 @@ func TestThrownAtRangeFollowsTheShapeOfTheAttack(t *testing.T) {
 		return playdb.Combatant{GridCol: &col, GridRow: &row}
 	}
 	spell := link.Attack{Key: "spell:test", Spell: true, Melee: true, RangeFt: 20, LongRangeFt: 60}
-	if thrownAtRange(playdb.Encounter{}, spell, at(0), at(3), false) {
+	if thrownAtRange(nil, playdb.Encounter{}, spell, at(0), at(3), false) {
 		t.Error("a spell attack is a thrown weapon at 15 ft")
 	}
-	if !thrownAtRange(playdb.Encounter{}, spear(0), at(0), at(3), false) {
+	if !thrownAtRange(nil, playdb.Encounter{}, spear(0), at(0), at(3), false) {
 		t.Error("a spear is not thrown at 15 ft")
 	}
 }
@@ -213,7 +213,7 @@ func TestAGlaiveMakesItsOpportunityAttackAtItsReach(t *testing.T) {
 	}
 	zero := int32(0)
 	cands := []candidate{{who: playdb.Combatant{ID: "r", GridCol: &zero, GridRow: &zero}, reachFt: reach.Melee([]link.Attack{glaive})}}
-	if got := provokedBy(cands, grid.Square{Col: 2, Row: 0}, grid.Square{Col: 3, Row: 0}); len(got) != 1 {
+	if got := provokedBy(grid.Terrain{}, cands, grid.Space{At: grid.Square{Col: 2, Row: 0}}, grid.Square{Col: 3, Row: 0}); len(got) != 1 {
 		t.Errorf("a target leaving 10 ft of a glaive provokes %d, want 1", len(got))
 	}
 }

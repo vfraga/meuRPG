@@ -1,5 +1,7 @@
 package grid
 
+import "slices"
+
 // Surface is what a square of the map is made of for a creature that crosses it
 // (RN-21): plain floor, water (swum) or a surface climbed. The values are what
 // the two bits of a SurfaceLayer hold.
@@ -54,6 +56,11 @@ func (l *SurfaceLayer) Get(col, row int) Surface {
 		return SurfaceFloor
 	}
 	return Surface(l.c.get(col, row))
+}
+
+// painted says whether any square of the layer is water or climbed.
+func (l *SurfaceLayer) painted() bool {
+	return l != nil && slices.ContainsFunc(l.c.bits, func(b byte) bool { return b != 0 })
 }
 
 // Set paints a square (SurfaceFloor clears it). It returns false, and changes nothing, for a square

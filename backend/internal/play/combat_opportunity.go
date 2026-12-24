@@ -18,6 +18,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/space"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
 
@@ -40,10 +41,11 @@ const (
 )
 
 // candidate is a combatant that could make an opportunity attack, with the
-// reach it has.
+// reach it has and the side of the space it reaches from (0 is one square).
 type candidate struct {
 	who     playdb.Combatant
 	reachFt int
+	side    int
 	sheet   link.Sheet // the exact list only: the sheet its reach was read from
 }
 
@@ -56,11 +58,11 @@ type provoker struct {
 }
 
 // provokedBy filters the candidates down to the ones whose reach the straight
-// move from one square to another leaves.
-func provokedBy(cands []candidate, from, to grid.Square) []provoker {
+// move of the mover's space to another stored square leaves altogether.
+func provokedBy(ground grid.Terrain, cands []candidate, mover grid.Space, to grid.Square) []provoker {
 	var out []provoker
 	for _, r := range cands {
-		if re := grid.LeavesReach(from, to, squareOfCombatant(r.who), r.reachFt); re.Leaves {
+		if re := ground.SpaceLeavesReach(mover.At, to, mover.Side, ground.Held(grid.Space{At: squareOfCombatant(r.who), Side: r.side}), r.reachFt); re.Leaves {
 			out = append(out, provoker{reactor: r.who, left: re.LastInReach, sheet: r.sheet})
 		}
 	}
@@ -77,7 +79,11 @@ func (s *Service) offerOpportunities(ctx context.Context, c *combatTx, cs []play
 	if err != nil {
 		return "", nil, err
 	}
-	provokers := provokedBy(reactors, from, to) // the reach first: the sight is asked of the reactors a move leaves
+	ground, err := s.groundFor(ctx, c, cs...)
+	if err != nil {
+		return "", nil, err
+	}
+	provokers := provokedBy(ground, reactors, spaceOf(cs, mover).MoveTo(from), to) // the reach first: the sight is asked of the reactors a move leaves
 	if len(provokers) > 0 {
 		e, err := s.eyesOf(ctx, c)
 		if err != nil {
@@ -352,9 +358,9 @@ func (s *Service) SkipOpportunity(
 // mover to 0 hit points leaves it on the square of its line where it left the
 // reach. pendingID is the damage that landed. It returns the mover's state
 // before it went back (for the event, which the undo puts back), or nil when the
-// damage is not an opportunity attack's. blocked says that square is taken by
-// another combatant (it cannot be put there): the mover stays where it is, and
-// the master's log says so. The caller checked that the damage dropped the mover
+// damage is not an opportunity attack's. blocked says the mover has no room there
+// (a combatant, or for a big one no block free of walls, or the edge): it stays where
+// it is, and the master's log says so. The caller checked that the damage dropped the mover
 // from above 0 to 0.
 func (s *Service) returnToReach(ctx context.Context, c *combatTx, pendingID string, mover playdb.Combatant) (back *moveState, blocked bool, err error) {
 	o, err := c.q.GetOpportunityOfferByAttack(ctx, playdb.GetOpportunityOfferByAttackParams{EncounterID: c.enc.ID, AttackPendingID: &pendingID})
@@ -371,8 +377,9 @@ func (s *Service) returnToReach(ctx context.Context, c *combatTx, pendingID stri
 	if err != nil {
 		return nil, false, err
 	}
-	if squareTaken(cs, mover, *o.LeftCol, *o.LeftRow) {
-		return nil, true, nil
+	free, err := s.roomBack(ctx, c, cs, mover, grid.Square{Col: int(*o.LeftCol), Row: int(*o.LeftRow)})
+	if err != nil || !free {
+		return nil, err == nil, err
 	}
 	before := moveStateIn(cs, mover)
 	if err := c.q.SetCombatantMove(ctx, playdb.SetCombatantMoveParams{
@@ -387,11 +394,20 @@ func (s *Service) returnToReach(ctx context.Context, c *combatTx, pendingID stri
 	return before, false, nil
 }
 
-// squareTaken says whether a combatant other than the mover, its rider or its mount stands on the square.
-func squareTaken(cs []playdb.Combatant, mover playdb.Combatant, col, row int32) bool {
-	return slices.ContainsFunc(cs, func(m playdb.Combatant) bool {
-		return m.ID != mover.ID && !samePair(m, mover) && !m.Defeated && placed(m) && *m.GridCol == col && *m.GridRow == row
-	})
+// roomBack says whether the mover can stand on at again (space.Back).
+func (s *Service) roomBack(ctx context.Context, c *combatTx, cs []playdb.Combatant, mover playdb.Combatant, at grid.Square) (bool, error) {
+	to := spaceOf(cs, mover).MoveTo(at)
+	var terrain grid.Terrain
+	var err error
+	if to.Side > 1 {
+		terrain, err = s.terrainOf(ctx, c.tx, c.session.CampaignID, c.enc)
+	}
+	return err == nil && space.Back(terrain, to, bodiesAround(cs, mover), moverOf(mover)), err
+}
+
+// squareTaken says whether a standing combatant other than the mover, its rider or its mount is on a square of to.
+func squareTaken(cs []playdb.Combatant, mover playdb.Combatant, to grid.Space) bool {
+	return slices.ContainsFunc(bodiesAround(cs, mover), func(b space.Body) bool { return b.Space.Overlaps(to) })
 }
 
 // publishReturned tells the streams the mover went back, as a move.

@@ -130,7 +130,7 @@ func TestActionLimit_AttackRechargeActionIsSpentRefusedAndUndone(t *testing.T) {
 		npcRolls: []int{2},
 		players:  map[string]int32{"Toren": 18, "Pensantus": 10, "Brisa": 1, "Teia": 15},
 		reveal:   []string{"Goblin"},
-		at:       map[string][2]int32{"Toren": {6, 7}, "Pensantus": {5, 8}, "Brisa": {4, 7}, "Teia": {7, 7}, "Goblin": {8, 7}},
+		at:       map[string][2]int32{"Toren": {6, 7}, "Pensantus": {5, 8}, "Brisa": {4, 7}, "Teia": {7, 7}, "Goblin": {9, 7}},
 	})
 	e = c.mustEndTurn(t, c.caio, e)
 	id, key := c.id(t, "Teia"), spentRechargePrefix+spiderWeb

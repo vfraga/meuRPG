@@ -254,6 +254,10 @@ export abstract class CombatViewItemsDirective extends CombatViewPartsDirective 
     addCombatants: () => this.addCombatants(),
     setSide: (change: { id: string; side: CombatantSide }) => this.setSide(change),
     setCover: (change: { id: string; cover: CoverDegree }) => this.setCover(change),
+    setConcentrationNameSeen: (id: string, seen: boolean) =>
+      this.calls.answered((e) =>
+        this.api.moves.setConcentrationNameSeen(this.campaignId(), e.id, id, seen),
+      ),
     setParryAsk: (change: { id: string; ask: boolean }) => this.setParryAsk(change),
     setSunlight: (on: boolean) => this.setSunlight(on),
     endCombat: () => this.endCombat(),

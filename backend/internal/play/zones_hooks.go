@@ -5,8 +5,11 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/jackc/pgx/v5"
+
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
+	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/moving"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/zonedef"
@@ -43,8 +46,14 @@ func (s *Service) zonesAfterSteps(ctx context.Context, c *combatTx, steps ...zon
 	if err != nil {
 		return err
 	}
+	ground, err := s.groundFor(ctx, c, cs...)
+	if err != nil {
+		return err
+	}
 	for _, st := range withRiders(cs, steps) {
-		if err := s.followCaster(ctx, c, zs, st.Who, mark, c.enc.Round); err != nil {
+		who, _ := combatantByID(cs, st.Who) // one that is gone reads as one square
+		st.Space, st.Ground = spreadOf(cs, who, true), ground
+		if err := s.followCaster(ctx, c, zs, st.Who, mark, c.enc.Round, followMoved); err != nil {
 			return err
 		}
 		for _, z := range zs {
@@ -102,15 +111,22 @@ func (s *Service) catchByID(ctx context.Context, c *combatTx, k zoneCatch, id st
 	return s.catchZone(ctx, c, cs, k)
 }
 
-// zoneSquares are the squares a zone covers with its origin at the square, after the walls cut it.
-func zoneSquares(z *zone, terrain grid.Terrain, origin grid.Square) []grid.Square {
-	area := grid.Area{Shape: z.def.Shape, SizeFt: z.sizeFt()}
-	return terrain.OpenArea(origin, area.FromPoint(origin), z.def.Corners)
+// zoneSquares are the squares a zone covers when it spreads from every square of the space, after the walls cut it.
+func zoneSquares(z *zone, terrain grid.Terrain, from grid.Space) []grid.Square {
+	return terrain.OpenAround(grid.Area{Shape: z.def.Shape, SizeFt: z.sizeFt()}, from, z.def.Corners)
 }
 
-// followCaster moves the zones centered on a combatant that moved to where it stands, and catches the
-// creatures the new area reaches that the old one did not.
-func (s *Service) followCaster(ctx context.Context, c *combatTx, zs []*zone, ownerID, mark string, round int32) error {
+// follow says why a zone centered on a creature is laid again.
+type follow int
+
+const (
+	followMoved  follow = iota // the creature changed square: who the area now reaches is caught
+	followGrew                 // it may take more squares where it stands: the same
+	followResize               // the same with nobody caught: it shrank, or an undo
+)
+
+// followCaster lays the zones centered on a combatant on the squares it takes now.
+func (s *Service) followCaster(ctx context.Context, c *combatTx, zs []*zone, ownerID, mark string, round int32, why follow) error {
 	var mine []*zone
 	for _, z := range owned(zs, ownerID) {
 		if z.def.Movement == playv1.SpellZoneMovement_SPELL_ZONE_MOVEMENT_FOLLOWS_CASTER {
@@ -133,20 +149,74 @@ func (s *Service) followCaster(ctx context.Context, c *combatTx, zs []*zone, own
 		return fmt.Errorf("read the terrain: %w", err)
 	}
 	for _, z := range mine {
-		if z.origin() == squareOfCombatant(owner) {
-			continue
+		from := spaceOf(cs, owner)
+		switch {
+		case why == followResize:
+			err = z.place(ctx, c, from.At, zoneSquares(z, terrain, from))
+		case why == followMoved && z.origin() == from.At:
+		default:
+			err = s.relocate(ctx, c, z, terrain, from, mark, round)
 		}
-		if err := s.relocate(ctx, c, z, terrain, squareOfCombatant(owner), mark, round); err != nil {
+		if err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-// relocate puts a zone with its origin on the square and catches who it now covers and did not before.
-func (s *Service) relocate(ctx context.Context, c *combatTx, z *zone, terrain grid.Terrain, origin grid.Square, mark string, round int32) error {
+// relayZones lays again the zones that follow a combatant, or its rider, when the side of its space is no longer what it
+// was in before, the combatant ahead of the change (zero: none).
+func (s *Service) relayZones(ctx context.Context, c *combatTx, before playdb.Combatant, why follow) error {
+	if before.ID == "" || isTheatre(c.enc) || c.enc.Status != statusActive {
+		return nil
+	}
+	zs, err := listZones(ctx, c)
+	if err != nil || len(zs) == 0 {
+		return err
+	}
+	cs, err := listCombatants(ctx, c)
+	if err != nil {
+		return err
+	}
+	now, ok := combatantByID(cs, before.ID)
+	if !ok || !placed(now) || spaceOf(cs, now).Side == spaceOf(cs, before).Side {
+		return nil
+	}
+	ids := []string{now.ID}
+	if rider := riderOf(cs, now.ID); rider != nil {
+		ids = append(ids, rider.ID)
+	}
+	for _, id := range ids {
+		if err := s.followCaster(ctx, c, zs, id, currentMark(c), c.enc.Round, why); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// reshape gives a combatant the numbers of the form it took or left and lays its zones again.
+func (s *Service) reshape(ctx context.Context, c *combatTx, who playdb.Combatant, body link.Character, why follow) error {
+	if err := applyBody(ctx, c, who, body, true); err != nil {
+		return err
+	}
+	return s.relayZones(ctx, c, who, why)
+}
+
+// relayZonesOfCharacter is relayZones, with nobody caught, where a form ended with only the vitals at hand.
+func (s *Service) relayZonesOfCharacter(ctx context.Context, q *playdb.Queries, tx pgx.Tx, campaignID string, enc playdb.Encounter, was playdb.Combatant) error {
+	c, err := s.openTx(ctx, combatTx{q: q, tx: tx, session: playdb.GameSession{ID: enc.GameSessionID, CampaignID: campaignID}, enc: enc})
+	if err != nil {
+		return err
+	}
+	return s.relayZones(ctx, c, was, followResize)
+}
+
+// relocate puts a zone with its origin on the stored square of from, spread from its squares, and catches who it now
+// covers and did not before.
+func (s *Service) relocate(ctx context.Context, c *combatTx, z *zone, terrain grid.Terrain, from grid.Space, mark string, round int32) error {
 	before := z.in
-	if err := z.place(ctx, c, origin, zoneSquares(z, terrain, origin)); err != nil {
+	was := func(sq grid.Square) bool { return before[sq] }
+	if err := z.place(ctx, c, from.At, zoneSquares(z, terrain, from)); err != nil {
 		return err
 	}
 	cs, err := listCombatants(ctx, c)
@@ -154,7 +224,7 @@ func (s *Service) relocate(ctx context.Context, c *combatTx, z *zone, terrain gr
 		return err
 	}
 	for _, who := range cs {
-		if !placed(who) || before[squareOfCombatant(who)] || !z.has(squareOfCombatant(who)) {
+		if !placed(who) || spaceOf(cs, who).Any(was) || !spaceOf(cs, who).Any(z.has) {
 			continue
 		}
 		if err := s.catchByID(ctx, c, zoneCatch{z: z, why: zoneWhyEnter, mark: mark, round: round}, who.ID); err != nil {
@@ -184,13 +254,13 @@ func (s *Service) zonesAtTurnStart(ctx context.Context, c *combatTx, ids []strin
 	return s.catchWhoStarts(ctx, c, zs, ids, mark, round)
 }
 
-// endsOn says whether a creature that ends its turn on the square is caught by the zone.
-// It is inside the zone, or for a wall also within 10 feet of its damaging side.
-func (z *zone) endsOn(sq grid.Square) bool {
+// endsOn says whether a creature that ends its turn on the space is caught by the zone: a square of it is inside the
+// zone, or for a wall also within 10 feet of its damaging side.
+func (z *zone) endsOn(s grid.Space) bool {
 	if z.def.Kind == zonedef.Wall {
-		return z.hurtsAtEnd(sq)
+		return s.Any(z.hurtsAtEnd)
 	}
-	return z.has(sq)
+	return s.Any(z.has)
 }
 
 // zonesAtTurnEnd is what the end of a creature's part of the turn does to the zones.
@@ -203,9 +273,14 @@ func (s *Service) zonesAtTurnEnd(ctx context.Context, c *combatTx, who playdb.Co
 	if err != nil {
 		return err
 	}
+	zs = slices.DeleteFunc(zs, func(z *zone) bool { return !z.def.OnTurnEnd })
+	cs, err := mountsOf(ctx, c.q, c.enc.ID, who, zs)
+	if err != nil {
+		return err
+	}
 	mark := currentMark(c) + ":end"
 	for _, z := range zs {
-		if !z.def.OnTurnEnd || !z.endsOn(squareOfCombatant(who)) {
+		if !z.endsOn(spaceOf(cs, who)) {
 			continue
 		}
 		if err := s.catchByID(ctx, c, zoneCatch{z: z, why: zoneWhyEnd, mark: mark, round: c.enc.Round}, who.ID); err != nil {
@@ -276,11 +351,11 @@ func (s *Service) drift(ctx context.Context, c *combatTx, z *zone, cs []playdb.C
 	if !ok || !placed(owner) {
 		return nil
 	}
-	to := moving.PlanPush(terrain, grid.OccupantMap{}, grid.Mover{Flier: true}, squareOfCombatant(owner), z.origin(), zonedef.DriftFt).To
+	to := moving.PlanPush(terrain, grid.OccupantMap{}, grid.Mover{Flier: true}, grid.Space{At: squareOfCombatant(owner)}, z.origin(), zonedef.DriftFt).To
 	if to == z.origin() {
 		return nil
 	}
-	if err := s.relocate(ctx, c, z, terrain, to, mark, round); err != nil {
+	if err := s.relocate(ctx, c, z, terrain, grid.Space{At: to}, mark, round); err != nil {
 		return err
 	}
 	c.queueZone(eventZoneMoved, zoneEvent(z, round, owner.Hidden, "zone_moved", ""))
@@ -296,7 +371,7 @@ func (s *Service) catchWhoStarts(ctx context.Context, c *combatTx, zs []*zone, i
 				return err
 			}
 			who, ok := combatantByID(cs, id)
-			if !ok || !placed(who) || !z.has(squareOfCombatant(who)) {
+			if !ok || !z.holds(boardOf(c.enc), cs, who) {
 				continue
 			}
 			if err := s.catchZone(ctx, c, cs, zoneCatch{z: z, who: who, why: zoneWhyStart, mark: mark, round: round}); err != nil {

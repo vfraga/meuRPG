@@ -20,6 +20,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/battleplan"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/shaping"
 )
 
 // "Pôr no combate" (MR-042, RN-29): monsters of an SRD creature join a combat.
@@ -123,7 +124,7 @@ func (s *Service) readAddMonstersRequest(ctx context.Context, req *playv1.AddMon
 	if call.count < 1 || call.count > maxNPCCopies {
 		return addMonstersCall{}, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("count must be 1 to %d", maxNPCCopies))
 	}
-	if call.rolled, err = rolledHitPoints(req.GetHitPoints(), "hit_points"); err != nil {
+	if call.rolled, err = shaping.RolledHitPoints(req.GetHitPoints(), "hit_points"); err != nil {
 		return addMonstersCall{}, err
 	}
 	call.hidden = req.Hidden == nil || req.GetHidden() // a new monster starts hidden, as any NPC
@@ -143,18 +144,6 @@ func (s *Service) readAddMonstersRequest(ctx context.Context, req *playv1.AddMon
 	sum := sha256.Sum256([]byte(call.name))
 	call.asked = monstersEvent{CreatureKey: call.creatureKey, Count: call.count, NameHash: hex.EncodeToString(sum[:8]), Rolled: call.rolled, Hidden: call.hidden}
 	return call, nil
-}
-
-// rolledHitPoints says whether the monsters' hit points are rolled (not the average), and
-// refuses a mode the app does not know. field names the request's field in the refusal.
-func rolledHitPoints(mode playv1.MonsterHitPoints, field string) (bool, error) {
-	switch mode {
-	case playv1.MonsterHitPoints_MONSTER_HIT_POINTS_UNSPECIFIED, playv1.MonsterHitPoints_MONSTER_HIT_POINTS_AVERAGE:
-		return false, nil
-	case playv1.MonsterHitPoints_MONSTER_HIT_POINTS_ROLLED:
-		return true, nil
-	}
-	return false, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("%s is not a known mode", field))
 }
 
 // monstersWrite is the transaction of AddMonsters: the room, the hit points, the combatants,
@@ -311,7 +300,7 @@ func (m startMonsters) count() int {
 func (s *Service) startMonsters(ctx context.Context, campaignID string, req *playv1.StartEncounterRequest) (startMonsters, error) {
 	var out startMonsters
 	var err error
-	if out.rolled, err = rolledHitPoints(req.GetMonsterHitPoints(), "monster_hit_points"); err != nil {
+	if out.rolled, err = shaping.RolledHitPoints(req.GetMonsterHitPoints(), "monster_hit_points"); err != nil {
 		return startMonsters{}, err
 	}
 	groups := req.GetMonsters()
@@ -422,7 +411,7 @@ func (s *Service) joinStart(ctx context.Context, c *combatTx, m authz.Membership
 	// one event's payload holds for a big start: it is written as several lines, each
 	// with as many monsters as fit.
 	for at := 0; at < len(all); {
-		n := fitPrefix(len(all)-at, func(count int) bool {
+		n := shaping.FitPrefix(len(all)-at, func(count int) bool {
 			body, err := json.Marshal(actionEvent{Round: c.enc.Round, Monsters: &monstersEvent{Rolled: mon.rolled, Hidden: hidden, Count: count, Items: all[at : at+count]}})
 			return err == nil && len(body) <= eventPayloadBudget
 		})

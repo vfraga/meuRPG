@@ -17,6 +17,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
 
@@ -652,8 +653,10 @@ func (s *Service) afterAttack(ctx context.Context, c *combatTx, attacker, target
 	if _, err := s.eyesOf(ctx, c); err != nil { // the reactions to this attack read the hide it was made from
 		return err
 	}
-	made.HidBefore, err = s.endHiding(ctx, c, attacker)
-	return err
+	if made.HidBefore, err = s.endHiding(ctx, c, attacker); err != nil {
+		return err
+	}
+	return s.endOnAction(ctx, c, attacker, rules.EndsOnAttack)
 }
 
 // consumeHelps uses the Help aimed at the target for the attacker's attack roll.

@@ -14,9 +14,10 @@ import {
   TurnOptionsSchema,
 } from '../../../../gen/meurpg/rules/v1/rules_pb';
 import { CombatState } from '../../../core/combat/combat-state';
-import { combatant, encounter } from '../../../core/combat/combat-testing';
+import { combatant, encounter, reactionWindow } from '../../../core/combat/combat-testing';
 import type { AttackSheetData } from './attack-sheet/attack-sheet';
 import type { CombatSheetsContext } from './combat-sheets-context';
+import type { ReactionSheetData } from './reaction-sheet/reaction-sheet-data';
 import { ReactionSheets } from './reaction-sheets';
 
 const sword = create(AttackSchema, {
@@ -79,5 +80,47 @@ describe('ReactionSheets.opportunityAttack: the maneuver dice', () => {
 
   it('hands none when the master rolls it for an NPC', () => {
     expect(opened(true).maneuverDice).toEqual([]);
+  });
+});
+
+describe('ReactionSheets.reaction: the armor class of the card', () => {
+  it("hands the reactor's floor and bonus to the sheet", () => {
+    const configs: { data: ReactionSheetData }[] = [];
+    const dialog = {
+      open: (_c: unknown, config: { data: ReactionSheetData }) => {
+        configs.push(config);
+        return { afterClosed: () => of(undefined) };
+      },
+    };
+    const enc = encounter({
+      combatants: [
+        combatant({ id: 't', label: 'Toren', armorClassBonus: 2, armorClassMin: 16 }),
+        combatant({ id: 'g', label: 'Goblin', armorClassMin: 12 }),
+      ],
+    });
+    const ctx = {
+      dialog,
+      bottomSheet: {},
+      campaignId: () => 'c',
+      encounter: () => enc,
+      own: () => enc.combatants[0],
+      vitals: () => [],
+      state: () => new CombatState(),
+      armorClass: () => 13,
+      diceMode: () => DiceMode.PLAYERS_CHOOSE,
+      preference: () => DicePreference.APP,
+    } as unknown as CombatSheetsContext;
+    new ReactionSheets(ctx, () => undefined).reaction(
+      reactionWindow({
+        id: 'w1',
+        reactorId: 't',
+        prompt: { case: 'shield', value: { slots: [] } },
+      } as never),
+    );
+    expect(configs[0].data).toMatchObject({
+      armorClass: 13,
+      armorClassBonus: 2,
+      armorClassMin: 16,
+    });
   });
 });

@@ -258,6 +258,9 @@ describe('move page view', () => {
       top: 0,
     });
     expect(keepInViewScroll({ col: 10, row: 10 }, 30, box)).toEqual({ left: 275, top: 275 });
+    // A space of 2 by 2 squares from there: its middle, and its far edge with the margin.
+    expect(centreScroll({ col: 10, row: 10 }, 30, box, 2)).toEqual({ left: 280, top: 280 });
+    expect(keepInViewScroll({ col: 10, row: 10 }, 30, box, 2)).toEqual({ left: 305, top: 305 });
     expect(keepInViewScroll({ col: 1, row: 1 }, 30, { ...box, width: 300, height: 300 })).toEqual({
       left: 0,
       top: 0,

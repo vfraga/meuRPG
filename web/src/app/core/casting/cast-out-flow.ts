@@ -12,6 +12,7 @@ import {
 } from '../../../gen/meurpg/play/v1/casting_pb';
 import { circleLabel } from '../combat/combat-options';
 import { spellNotes } from '../combat/spell-notes';
+import { NO_WEAPON } from '../combat/weapon-choice';
 import { joinDots } from '../format/text';
 import { metersText } from '../units';
 
@@ -253,7 +254,7 @@ export function targetRows(
       [t.npc ? 'NPC que o mestre mostrou' : '', distance].filter((x) => x !== ''),
     );
     const why = r && !r.inRange ? r.reasonPt : '';
-    const warn = master && why !== WEARS_ARMOR ? why : '';
+    const warn = master && !REFUSED_TO_ALL.includes(why) ? why : '';
     return {
       id: t.characterId,
       name: t.name,
@@ -267,10 +268,14 @@ export function targetRows(
   });
 }
 
-/** The server's reason for a row it refuses, the master's too: Mage Armor on somebody in armor. Every other reason is of a
+/** The server's reasons for a row it refuses, the master's too: Mage Armor on somebody in armor, and Magic Weapon on
+ * somebody with no weapon that can take it. Every other reason is of a
  * rule it only warns him about (the reach, total cover). An armored target reads this one to the master before the distance
  * or the cover: backend/internal/play/issue_1258_reach_test.go pins it. */
-const WEARS_ARMOR = 'Está de armadura: a Armadura Arcana não funciona.';
+const REFUSED_TO_ALL: readonly string[] = [
+  'Está de armadura: a Armadura Arcana não funciona.',
+  NO_WEAPON,
+];
 
 /** Whether the cast needs a target before it can go: a spell the server applies to someone does. */
 export function needsTarget(spell: CastingSpell): boolean {
@@ -371,7 +376,17 @@ export function resultSentences(cast: OutsideCast): string[] {
 /** What the screen says of a cast the server only records: it is not applied, the master narrates it. */
 export const RECORDED = 'Conjuração registrada. O efeito é narrado pelo mestre.';
 
+/** Whether the line holds the name as whole words ("Ora" is not in "por até 1 hora"). */
+function saysName(line: string, name: string): boolean {
+  const literal = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<![\\p{L}\\p{N}])${literal}(?![\\p{L}\\p{N}])`, 'u').test(line);
+}
+
 function targetSentence(t: OutsideCastTarget): string {
+  // A spell that leaves an effect says what it did in the server's words.
+  if (t.effectTextPt) {
+    return saysName(t.effectTextPt, t.name) ? t.effectTextPt : `${t.name}: ${t.effectTextPt}`;
+  }
   switch (t.effect) {
     case CastEffect.HEAL:
       return t.amount > 0 ? `${t.name} recuperou ${t.amount} PV.` : `${t.name} foi curado.`;

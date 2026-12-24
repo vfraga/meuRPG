@@ -438,7 +438,7 @@ func (s *Service) readEffectSaveFacts(ctx context.Context, c *combatTx, x *effec
 	if f.sheet, err = s.sheetOf(ctx, c.tx, c.session.CampaignID, x.reactor); err != nil {
 		return f, err
 	}
-	if f.creature, _, err = s.saveCreature(ctx, c.tx, c.session.CampaignID, x.reactor, s.sunOnce(ctx, c.q, c.enc), f.states, f.sheet.Traits); err != nil {
+	if f.creature, _, err = s.saveCreature(ctx, c.tx, c.session.CampaignID, x.reactor, s.sunOnce(ctx, c.q, c.enc, x.cs...), f.states, f.sheet.Traits); err != nil {
 		return f, err
 	}
 	kinds := against.EffectSave(conv.OrZero(x.st.SourceKey), x.def)
@@ -451,9 +451,15 @@ func (s *Service) readEffectSaveFacts(ctx context.Context, c *combatTx, x *effec
 		scene.Against = nil
 		f.plain = append(f.plain, combat.SaveMode(scene))
 	}
-	if x.t.OnDamage && x.def.EndSave.DamageAdvantage { // Riso Histérico: advantage on the save the damage asks (SRD)
-		sources = append(sources, combat.Source{Kind: combat.SourceEffectSave, Effect: combat.ModeAdvantage})
+	var caster playdb.Combatant // the zero value when the effect does not know it
+	if i := slices.IndexFunc(x.cs, func(o playdb.Combatant) bool { return o.ID == conv.OrZero(x.st.SourceID) }); i >= 0 {
+		caster = x.cs[i]
 	}
+	extras, err := s.effectSaveExtras(ctx, c.tx, c.session.CampaignID, f.states, x.st, caster, x.reactor, x.t.OnDamage && x.def.EndSave.DamageAdvantage)
+	if err != nil {
+		return f, err
+	}
+	sources = append(sources, extras...)
 	f.sources, f.mode = sources, combat.Resolve(sources)
 	f.save, err = s.saveOf(ctx, c.tx, c.session.CampaignID, x.reactor, x.ability)
 	f.save = withRollBonus(f.save, f.states, x.reactor.ID, x.ability)

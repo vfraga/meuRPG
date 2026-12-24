@@ -1,0 +1,84 @@
+:host {
+  display: block;
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.row__conc {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  line-height: 20px;
+  color: var(--mr-ink-muted);
+}
+
+.row__glass {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  font-size: var(--mr-font-16);
+}
+
+.words {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+// The room after the name is the eye's: 8px and its 18px.
+.name--eye {
+  padding-right: 26px;
+}
+
+.row__conc--seen b {
+  color: var(--mr-ink);
+}
+
+.eye {
+  position: relative;
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin: 0 0 0 -18px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mr-ink-muted);
+  vertical-align: top;
+  cursor: pointer;
+
+  // The 44 x 44 target around the 18px icon.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -13px;
+  }
+
+  .mat-icon {
+    display: block;
+    width: 18px;
+    height: 18px;
+    font-size: var(--mr-font-18);
+  }
+}
+
+.row__conc--seen .eye {
+  color: var(--mr-ink);
+}
+
+.eye--busy {
+  opacity: 0.6;
+}
+
+.hint {
+  display: block;
+  padding-left: 22px;
+  font-size: var(--mr-font-13);
+  line-height: 17px;
+}
+
+.mr-notice {
+  margin-top: 6px;
+}

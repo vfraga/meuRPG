@@ -1,23 +1,23 @@
 package play
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"math"
 	"slices"
 	"time"
 
-	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
-
-	"github.com/PuraFome/meuRPG/backend/internal/play/waitline"
-
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
+	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/waitline"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
+	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
 )
 
@@ -78,7 +78,7 @@ func (s *Service) reactionView(ctx context.Context, m authz.Membership, d *encou
 	if err != nil {
 		return nil, nil, s.dbError(ctx, "list who opened the reactions", err)
 	}
-	wv := &windowView{s: s, ctx: ctx, m: m, v: v, d: d, names: names, byID: combatantsByID(named), asleep: asleep, sun: s.sunOnce(ctx, s.queries, d.enc)}
+	wv := &windowView{s: s, ctx: ctx, m: m, v: v, d: d, names: names, byID: combatantsByID(named), asleep: asleep, sun: s.sunOnce(ctx, s.queries, d.enc, d.cs...)}
 	line := waitline.New()
 	windows, err := wv.openWindows(open, line)
 	if err != nil {
@@ -130,15 +130,37 @@ func (wv *windowView) openOne(w playdb.ReactionWindow, order []reaction.Window, 
 			return nil, err
 		}
 	}
-	wv.waitOf(w, reactor, answers, &line.Wait)
-	if !line.Held() && !answers {
-		h, err := wv.holdsOf(w)
-		if err != nil {
-			return nil, err
-		}
-		line.HoldFirst(h)
+	if err := wv.addToWait(w, reactor, answers, line); err != nil {
+		return nil, err
 	}
 	return pw, nil
+}
+
+// tellsWait says the reader's wait tells of the window. A saving throw of an effect or of a concentration is told to a reader
+// who sees who makes it, and always when a player's combatant makes it.
+func (wv *windowView) tellsWait(w playdb.ReactionWindow, reactor *playdb.Combatant) bool {
+	switch reaction.Kind(w.Kind) {
+	case reaction.EffectSave, reaction.Concentration:
+		return reactor == nil || reactor.UserID != nil || reactor.Kind == kindPlayer || wv.v.sees(*reactor)
+	}
+	return true
+}
+
+// addToWait adds the window to the line the caller reads: who is waited for, and what it holds.
+func (wv *windowView) addToWait(w playdb.ReactionWindow, reactor *playdb.Combatant, answers bool, line *waitline.Line) error {
+	if !wv.tellsWait(w, reactor) {
+		return nil
+	}
+	wv.waitOf(w, reactor, answers, &line.Wait)
+	if line.Held() || answers {
+		return nil
+	}
+	h, err := wv.holdsOf(w)
+	if err != nil {
+		return err
+	}
+	line.HoldFirst(h)
+	return nil
 }
 
 // shownNow says the window the caller answers is in their list now: a player is asked the questions of the zones
@@ -165,10 +187,12 @@ func (wv *windowView) offerWindows(offers []playdb.OpportunityOffer, windows []*
 	for _, o := range offers {
 		mover, ok1 := wv.byID[o.MoverID]
 		reactor, ok2 := wv.byID[o.ReactorID]
+		var ground grid.Terrain
 		if ok1 {
-			mover = offerMoverFor(wv.d.cs, wv.v, mover, o)
+			ground = wv.s.groundNow(wv.ctx, wv.m.CampaignID, wv.d.enc, spreadOf(nil, mover, false))
+			mover = offerMoverFor(ground, wv.d.cs, wv.v, mover, o)
 		}
-		if !ok1 || !ok2 || !wv.v.seesAtOffer(mover, o) {
+		if !ok1 || !ok2 || !wv.v.seesAtOffer(ground, mover, o) {
 			continue
 		}
 		answers := wv.v.master || wv.v.owns(reactor)
@@ -408,7 +432,7 @@ func (wv *windowView) trigger(w playdb.ReactionWindow) *playv1.ReactionTrigger {
 	if reaction.Kind(w.Kind) == reaction.Concentration {
 		out.SpellKey, out.ConcentrationSpellKey = t.concentrationSpell(), t.concentrationSpell()
 	}
-	// Unlike rollKindOf, a trigger that names no roll stays unspecified.
+	// Unlike cutting.RollKindOf, a trigger that names no roll stays unspecified.
 	switch t.Roll {
 	case "attack":
 		out.RollKind = playv1.ReactionRollKind_REACTION_ROLL_KIND_ATTACK
@@ -460,7 +484,7 @@ func (wv *windowView) shieldPrompt(w playdb.ReactionWindow, reactor *playdb.Comb
 			p.Slots = k.slotsFor(spellShield)
 		}
 		if wv.v.master {
-			with := clamp32(int(t.AC)-int(reactor.AcBonus)+5, 0, math.MaxInt32)
+			with := clamp32(combat.FinalArmorClass(int(reactor.EffectAcMin), int(cmp.Or(t.ACSum, t.AC)), -int(reactor.AcBonus), combat.ShieldACBonus), 0, math.MaxInt32)
 			if out.Trigger != nil {
 				out.Trigger.ArmorClassWithShield = &with
 			}

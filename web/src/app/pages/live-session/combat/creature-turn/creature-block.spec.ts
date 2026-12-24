@@ -94,6 +94,16 @@ describe('CreatureBlock (E9-12 states 3 and 6)', () => {
     expect(el.querySelector('.go')?.getAttribute('aria-label')).toBe('Mover o Lobo atroz 1');
   });
 
+  it.each([
+    ['a floor above the book (Pele de Árvore)', { armorClassMin: 16 }, 16],
+    ['a bonus (Escudo da Fé)', { armorClassBonus: 2 }, 16],
+    ['the sum the server sends its controller', { armorClass: 17 }, 17],
+  ])('writes the armor class with %s', async (_name, over, shown) => {
+    const { fixture, el } = setup(over, options([]));
+    await settle(fixture);
+    expect(flat(el.querySelector('.head'))).toContain(`CA ${shown}`);
+  });
+
   it('keeps "Mover" for a creature that may still land with nothing left', () => {
     const none = { movementLeftDft: 0, movementLeftFt: 0 };
     const off = setup(none, options(['monster:dire-wolf#bite']));

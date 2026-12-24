@@ -70,6 +70,7 @@ func TestAFlierPaysNothingForGrease(t *testing.T) {
 	c := greaseCave(t)
 	c.castGrease(t, greaseOrigin)
 	c.passTo(t, c.get(t, c.master), "Toren")
+	c.mustMove(t, c.master, "Ogro", 1, 7) // out of the way
 	c.mustMove(t, c.master, "Toren", 8, 7)
 	flying("Toren", 80)(t, c)
 	if z := c.oneZone(t, c.master, greaseKey); !zoneHas(z, 10, 7) {
@@ -87,9 +88,9 @@ func TestAFlierPaysNothingForSpikeGrowth(t *testing.T) {
 	t.Parallel()
 	c := spikeCave(t)
 	c.castSpikes(t, 14, 7)
-	c.mustMove(t, c.master, "Ogro", 11, 8)
+	c.mustMove(t, c.master, "Ogro", 11, 7)
 	flying("Ogro", 60)(t, c)
-	c.walkOgre(t, 13, 8)
+	c.walkOgre(t, 13, 7)
 	if got := c.rideRowOf(t, "Ogro").UsedDft; got != 100 {
 		t.Errorf("flying 10 ft over the spikes spent %d, want 100", got)
 	}

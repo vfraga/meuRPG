@@ -8,6 +8,7 @@ import (
 	"connectrpc.com/connect"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
+	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
@@ -128,13 +129,22 @@ func mountFor(out *playv1.Combatant, c playdb.Combatant, cs []playdb.Combatant, 
 	if c.MountedOnID != nil {
 		for _, other := range cs {
 			if other.ID == *c.MountedOnID && v.sees(other) {
-				out.MountedOnId = other.ID
+				out.MountedOnId, out.SpaceSquares = other.ID, spaceSquares(other.Size) // a rider takes its mount's space
 			}
 		}
 	}
 	if rider := riderOf(cs, c.ID); rider != nil && v.sees(*rider) {
 		out.RiderId = rider.ID
 	}
+	squeezeFor(out, c, cs, v)
+}
+
+// spaceSquares is Combatant.space_squares for the size: the side of its space, 0 for one square.
+func spaceSquares(size string) int32 {
+	if n := sizeToGrid[sizeKey(size)].Side(); n > 1 {
+		return conv.Int32(n)
+	}
+	return 0
 }
 
 // ridingOn is the mount the combatant sits on among cs, or nil when it rides nothing.
@@ -336,6 +346,13 @@ func (u *undoer) rideBack(ctx context.Context, ev actionEvent, on *string) error
 		if err := putAirBack(ctx, u.c, map[string]bool{who.ID: *ev.From.Airborne}); err != nil {
 			return err
 		}
+	}
+	zs, err := listZones(ctx, u.c)
+	if err != nil {
+		return err
+	}
+	if err := u.s.followCaster(ctx, u.c, zs, who.ID, "", u.c.enc.Round, followResize); err != nil { // the rider's area, back with it
+		return err
 	}
 	return u.joinBack(ctx, ev.Join)
 }

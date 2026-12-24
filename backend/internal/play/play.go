@@ -99,9 +99,9 @@ type VitalsKeeper interface {
 	// `not_found` for anything but a living, active player character of the campaign;
 	// `invalid_argument` for a level outside 0 to 6.
 	SetExhaustion(ctx context.Context, tx pgx.Tx, campaignID, characterID string, level int32) (before, after *playv1.CharacterVitals, err error)
-	// SetArmorBase puts the base armor class an effect that lasts gives the character (Mage
-	// Armor), 0 for none, inside tx and returns the vitals before and after.
-	SetArmorBase(ctx context.Context, tx pgx.Tx, campaignID, characterID string, armorClass int32) (before, after *playv1.CharacterVitals, err error)
+	// SetEffectArmor puts the base armor class (Mage Armor) and the floor (Barkskin) the effects
+	// give the character, 0 for none, inside tx and returns the vitals before and after.
+	SetEffectArmor(ctx context.Context, tx pgx.Tx, campaignID, characterID string, base, floor int32) (before, after *playv1.CharacterVitals, err error)
 	// SetActiveStates puts the temporary states that are on for the character (a table
 	// feature's state effect) at states, a key and the rounds left of each, inside tx, and
 	// returns the vitals before and after. A key the sheet does not define is

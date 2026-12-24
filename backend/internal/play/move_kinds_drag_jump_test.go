@@ -202,7 +202,8 @@ func TestTheMastersLongJumpTakesTheGrappledCreature(t *testing.T) {
 func TestAJumpDoesNotTakeAGrappledRiderOffItsMount(t *testing.T) {
 	t.Parallel()
 	c := dragJumpCave(t)
-	c.mustMove(t, c.master, "Ogro", 6, 8)
+	c.mustMove(t, c.master, "Pensantus", 2, 7)
+	c.mustMove(t, c.master, "Ogro", 4, 8)
 	c.sitOn(t, "Goblin 1", "Ogro")
 	c.withRunningStart(t, "Toren")
 	wantBlockedBy(t, "a jump dragging a rider", longJump(t, c, c.caio, 8, 7), reasonMounted)

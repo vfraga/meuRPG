@@ -19,6 +19,9 @@ import type { MasterRule } from '../../../gen/meurpg/play/v1/rule_warning_pb';
 
 /** The calls of movement, sides, cover, opportunity offers and the roster. */
 export class CombatMoveCalls {
+  /** How many choices of a name seen have worked, by combatant: part of the request, so a later one takes a new key. */
+  private readonly namesSeen = new Map<string, number>();
+
   constructor(private readonly base: CombatClientBase) {}
 
   /** `MoveCombatant`: a walk to a square, or a jump (`jump`: a long one to the
@@ -144,6 +147,35 @@ export class CombatMoveCalls {
         }),
     );
     return need(res.encounter, 'SetCombatantSide');
+  }
+
+  /** The master's choice of whether the players read the name of what a combatant concentrates on. */
+  async setConcentrationNameSeen(
+    campaignId: string,
+    encounterId: string,
+    combatantId: string,
+    seen: boolean,
+  ): Promise<Encounter> {
+    const res = await this.base.keyed(
+      [
+        'setConcentrationNameSeen',
+        campaignId,
+        encounterId,
+        combatantId,
+        seen,
+        this.namesSeen.get(combatantId),
+      ],
+      (sent) =>
+        this.base.client.setConcentrationNameSeen({
+          campaignId,
+          encounterId,
+          combatantId,
+          idempotencyKey: sent,
+          seen,
+        }),
+    );
+    this.namesSeen.set(combatantId, (this.namesSeen.get(combatantId) ?? 0) + 1);
+    return need(res.encounter, 'SetConcentrationNameSeen');
   }
 
   /** The master's "Marcar cobertura": the cover the map does not show. */

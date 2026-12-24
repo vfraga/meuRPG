@@ -77,11 +77,11 @@ const LINE_BUILDERS: ReadonlyMap<CombatLogKind, (args: LineArgs) => LogLine | nu
   // A spell attack (Raio de Fogo) has the sparkles E6-15 draws for spells.
   [
     CombatLogKind.ATTACK,
-    ({ e, base, older }) => {
+    ({ e, base, older, ctx }) => {
       return {
         ...base,
         icon: e.key.startsWith('spell:') ? 'auto_awesome' : 'swords',
-        text: attackText(e, followsReadiedFire(e, older)),
+        text: attackText(e, followsReadiedFire(e, older), ctx),
         roll: pairOf(e.attackRoll, 'd20 do ataque'),
         notes: [
           ...attackSpellLines(e.key),

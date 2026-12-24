@@ -3,7 +3,7 @@ import {
   type EncounterBlocked,
 } from '../../../gen/meurpg/play/v1/combat_pb';
 
-/** The refusals of an action of a stat block that is spent (the master and the controller of the creature read them), of armour changed in combat, of a mount that cannot be marked, mounted or dismounted now and of a feature whose target or choice is no longer valid: what is wrong, and that nothing was spent. The refusal of an undo whose hit points changed is here too: nothing was undone. */
+/** The refusals of an action of a stat block that is spent (the master and the controller of the creature read them), of armour changed in combat, of a mount that cannot be marked, mounted or dismounted now, of a feature whose target or choice is no longer valid and of a spell that lacks the duplicates' d20 or cannot go on a weapon: what is wrong, and that nothing was spent. The refusal of an undo whose hit points changed is here too: nothing was undone. */
 export const LIMITED_ACTION_BLOCKED_TEXT: ReadonlyMap<EncounterBlockedReason, string> = new Map([
   [
     EncounterBlockedReason.CREATURE_ACTION_RECHARGING,
@@ -79,6 +79,14 @@ export const LIMITED_ACTION_BLOCKED_TEXT: ReadonlyMap<EncounterBlockedReason, st
   ],
   [EncounterBlockedReason.FEATURE_TARGET, 'O alvo saiu do alcance. Escolha outro alvo.'],
   [EncounterBlockedReason.FEATURE_CHOICE, 'Essa opção não vale mais. Escolha outra.'],
+  [
+    EncounterBlockedReason.DUPLICATE_ROLL_NEEDED,
+    'O alvo tem reflexos: digite também o d20 dos reflexos. Nada foi gasto.',
+  ],
+  [
+    EncounterBlockedReason.WEAPON_NOT_ELIGIBLE,
+    'Esta arma não pode receber a magia. Nada foi gasto.',
+  ],
 ]);
 
 /** The same refusal naming who changed (`labelOf` gives the name of a combatant on screen). */

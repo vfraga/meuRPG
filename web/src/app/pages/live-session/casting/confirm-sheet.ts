@@ -5,7 +5,12 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 
 import { SheetFrame } from '../../../shared/sheet/sheet-frame/sheet-frame';
-import { injectSheet, openSheet } from '../../../shared/sheet/sheet-host';
+import {
+  injectSheet,
+  openDialog,
+  openSheet,
+  type SheetConfig,
+} from '../../../shared/sheet/sheet-host';
 
 /** What the danger confirmation says: the question, what it costs, and the two buttons. */
 export interface CastConfirmData {
@@ -19,7 +24,15 @@ export interface CastConfirmData {
   readonly cancel: string;
 }
 
-/** Opens the confirmation: it answers `true` only when the person confirms; the safe button has the focus. */
+const sheetConfig = (data: CastConfirmData): SheetConfig<CastConfirmData> => ({
+  data,
+  ariaLabel: data.title,
+  labelledBy: 'cast-confirm-t',
+  width: '440px',
+  alert: true,
+});
+
+/** Opens the confirmation from a page: it answers `true` only when the person confirms; the safe button has the focus. */
 export function openCastConfirm(
   dialog: MatDialog,
   bottomSheet: MatBottomSheet,
@@ -29,24 +42,21 @@ export function openCastConfirm(
     dialog,
     bottomSheet,
     CastConfirmSheet,
-    {
-      data,
-      ariaLabel: data.title,
-      labelledBy: 'cast-confirm-t',
-      width: '440px',
-      alert: true,
-    },
+    sheetConfig(data),
   );
 }
 
-/** `openCastConfirm` as a promise: `true` only on a yes. */
-export function askCastConfirm(
-  dialog: MatDialog,
-  bottomSheet: MatBottomSheet,
-  data: CastConfirmData,
-): Promise<boolean> {
+/**
+ * The same, asked from inside a sheet, as a promise: `true` only on a yes. On a phone a second bottom sheet would close the
+ * one that asks, so it is always a dialog.
+ */
+export function askCastConfirm(dialog: MatDialog, data: CastConfirmData): Promise<boolean> {
   return new Promise((resolve) => {
-    openCastConfirm(dialog, bottomSheet, data).subscribe((r) => resolve(r === true));
+    openDialog<CastConfirmSheet, CastConfirmData, boolean>(
+      dialog,
+      CastConfirmSheet,
+      sheetConfig(data),
+    ).subscribe((r) => resolve(r === true));
   });
 }
 

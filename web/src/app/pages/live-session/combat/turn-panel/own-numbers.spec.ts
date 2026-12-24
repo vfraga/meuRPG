@@ -25,6 +25,12 @@ describe('OwnNumbers', () => {
     expect(text).toContain('CA 17');
   });
 
+  it('shows the floor, and the shield added only above it', () => {
+    const floor = { armorClassMin: 16, armorClassBonus: 5 };
+    expect(render({ armorClass: 10 }, floor).text).toContain('CA 16');
+    expect(render({ armorClass: 14 }, floor).text).toContain('CA 19');
+  });
+
   it('leaves out what it does not know, and the slots of one who casts nothing', () => {
     const { el, text } = render({}, { hitPointsCurrent: undefined, hitPointsMax: undefined });
     expect(text).not.toContain('PV');

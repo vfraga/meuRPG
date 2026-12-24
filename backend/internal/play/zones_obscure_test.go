@@ -205,7 +205,7 @@ func TestStinkingCloudDoesNotAskWhoIsImmuneToPoison(t *testing.T) {
 			skeleton = co.GetLabel()
 		}
 	}
-	c.mustMove(t, c.master, skeleton, 8, 7)
+	c.mustMove(t, c.master, skeleton, 9, 7)
 	e = c.begin(t, c.get(t, c.master))
 	c.passTo(t, e, "Pensantus")
 	c.mustCastArea(t, c.ana, "Pensantus", stinkingCloudKey, slotOfLevel(3), at(7, 7), nil)

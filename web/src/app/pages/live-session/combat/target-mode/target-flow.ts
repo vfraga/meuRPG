@@ -14,6 +14,7 @@ import {
   castPickRows,
   counts,
 } from '../../../../core/combat/target-pick';
+import { weaponWhy } from '../../../../core/combat/weapon-choice';
 import {
   type ContestAttackOption,
   ContestTargetReason,
@@ -89,7 +90,7 @@ export class TargetFlow {
     return this.begin({
       key: data.spellKey,
       name: data.name,
-      rows: castPickRows(targets.targets, data.casterId, keepCaster, this.master()),
+      rows: castRows(data, keepCaster, this.master()),
       rule,
       detail: castNumbers(data, kind),
       foe: !keepCaster,
@@ -173,6 +174,20 @@ export class TargetFlow {
     this.deps.reveal();
     return true;
   }
+}
+
+/** The spell's rows on the map: a spell cast on a weapon also refuses who cannot bear it, after today's reasons. */
+function castRows(data: CastSheetData, keepCaster: boolean, master: boolean): PickRow[] {
+  const why = weaponWhy(
+    data.targets,
+    () => data.state.encounter()?.combatants ?? [],
+    !!data.master,
+  );
+  return castPickRows(data.targets?.targets ?? [], data.casterId, keepCaster, master).map((r) => {
+    const reason = r.reason || why(r.id);
+    // What the server refuses to the master too is no warning.
+    return reason ? { ...r, reason, warn: undefined } : r;
+  });
 }
 
 /** A spell that is placed on the map (an area) keeps the picker of its area. */

@@ -5,6 +5,7 @@ import (
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
+	"github.com/PuraFome/meuRPG/backend/internal/play/cutting"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
 )
@@ -110,24 +111,13 @@ func deflectPrompt(f promptFacts, out *playv1.ReactionWindow) {
 	}}
 }
 
-// rollKindOf is the kind of roll a Cutting Words trigger names; an attack when it names none.
-func rollKindOf(roll string) playv1.ReactionRollKind {
-	switch roll {
-	case "damage":
-		return playv1.ReactionRollKind_REACTION_ROLL_KIND_DAMAGE
-	case "test":
-		return playv1.ReactionRollKind_REACTION_ROLL_KIND_TEST
-	}
-	return playv1.ReactionRollKind_REACTION_ROLL_KIND_ATTACK
-}
-
 // cuttingWordsPrompt is the prompt of Cutting Words: the die, the uses left and the roll it
 // can take away from, with the target named only when the caller sees it.
 func (wv *windowView) cuttingWordsPrompt(f promptFacts, out *playv1.ReactionWindow) {
 	k, t := f.k, f.t
 	p := &playv1.CuttingWordsPrompt{
 		RollerLabel: f.attacker, DieSides: clamp32(reaction.CuttingWordsDie(k.st.BardLevel), 0, math.MaxInt32), UsesLeft: k.resourceLeft(resBardic),
-		RollKind: rollKindOf(t.Roll), RollerAlly: wv.byID[t.Actor].Side == k.who.Side,
+		RollKind: cutting.RollKindOf(t.Roll), RollerAlly: wv.byID[t.Actor].Side == k.who.Side,
 	}
 	if tg, ok := wv.byID[t.Target]; ok && (wv.v.master || wv.v.sees(tg)) {
 		p.TargetLabel = tg.Label

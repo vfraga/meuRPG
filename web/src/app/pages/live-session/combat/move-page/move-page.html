@@ -76,7 +76,7 @@
             <li><span class="mr-swatch mr-swatch--ring" aria-hidden="true"></span>Alcance de {{ jumping() ? limitText() : leftText() }}</li>
           }
           @if (chosen()) {
-            <li><span class="mr-swatch mr-swatch--chosen" aria-hidden="true"></span>Quadrado escolhido</li>
+            <li><span class="mr-swatch mr-swatch--chosen" aria-hidden="true"></span>{{ frame()?.space ? 'Espaço escolhido' : 'Quadrado escolhido' }}</li>
           }
           @if (drag.legend()) {
             <li><span class="mr-swatch mr-swatch--dragged" aria-hidden="true"></span>{{ drag.legend() }}</li>

@@ -6,12 +6,11 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
+	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
 )
 
-// Where a character that comes into a running fight stands (#1625, C15): its token's square when it is free, else
-// off the map until the master places it.
-//
-// No creature of this tree covers more than one square, so "the whole space is free" is the one square here.
+// Where a creature that comes into a running fight stands (#1625, C15): on its token when its whole space is free there
+// (#973), else off the map until the master places it.
 
 // placeTokenOn puts the character's token in the middle of a square of the 20 x 10 map.
 func (a *armed) placeTokenOn(characterID string, col, row int32) {
@@ -36,6 +35,31 @@ func TestLateJoinStandsOnItsTokenWhenTheSquareIsFree(t *testing.T) {
 			c := byLabel(t, a.get(t, a.master), "Brisa")
 			if c.GetPlaced() != tc.placed || tc.placed && (c.GetCol() != tc.col || c.GetRow() != tc.row) {
 				t.Errorf("Brisa placed %v at (%d, %d), want placed %v at (%d, %d)", c.GetPlaced(), c.GetCol(), c.GetRow(), tc.placed, tc.col, tc.row)
+			}
+		})
+	}
+}
+
+func TestLateJoinABigCreatureStandsOnItsTokenWithRoomForItsWholeSpace(t *testing.T) {
+	t.Parallel()
+	for name, tc := range map[string]struct {
+		col, row int32
+		placed   bool
+	}{
+		"room":                                   {12, 6, true},
+		"another combatant on its far square":    {3, 2, false}, // Toren's, 3,3; the goblin's is 4,3
+		"another combatant on its token's":       {10, 3, false},
+		"beside another combatant, on no square": {5, 3, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			a := newArmed(t)
+			ogre := a.master.sizedNPC(t, a.campaignID, "Ogro", 59, 11, rulesv1.CreatureSize_CREATURE_SIZE_LARGE)
+			a.placeTokenOn(ogre.GetId(), tc.col, tc.row)
+			a.mustJoinLate(t, a.lateParty(t), ogre)
+			c := byLabel(t, a.get(t, a.master), "Ogro")
+			if c.GetPlaced() != tc.placed || tc.placed && (c.GetCol() != tc.col || c.GetRow() != tc.row || c.GetSpaceSquares() != 2) {
+				t.Errorf("the ogre placed %v at (%d, %d), side %d; want placed %v at (%d, %d)", c.GetPlaced(), c.GetCol(), c.GetRow(), c.GetSpaceSquares(), tc.placed, tc.col, tc.row)
 			}
 		})
 	}

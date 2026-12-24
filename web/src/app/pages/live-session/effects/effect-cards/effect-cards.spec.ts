@@ -84,6 +84,21 @@ describe('EffectCards', () => {
     expect(el.querySelector('.fx__item .fx__card')?.nextElementSibling).toBe(box);
   });
 
+  it('writes several change lines and tags that are whole sentences, each in its own item', () => {
+    const long: EffectCardView = {
+      ...bless,
+      tags: ['Os ataques contra você têm desvantagem enquanto a magia durar', 'Visão no escuro'],
+      changes: ['Primeira frase do que muda.', 'Segunda frase do que muda.'],
+    };
+    const { el } = setup([long]);
+    expect(Array.from(el.querySelectorAll('.fx__tag'), (t) => plain(t.textContent))).toEqual(
+      long.tags,
+    );
+    expect(Array.from(el.querySelectorAll('.fx__changes li'), (l) => plain(l.textContent))).toEqual(
+      long.changes,
+    );
+  });
+
   it('has the exhaustion card with the level, who sets it and the lines up to the level', () => {
     const { el } = setup([], 4);
     expect(plain(el.querySelector('h3')?.textContent)).toBe('Exaustão');

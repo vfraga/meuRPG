@@ -2,8 +2,18 @@ import type { Combatant } from '../../../gen/meurpg/play/v1/combat_pb';
 import type { MapLayers } from '../maps/layers';
 import { Sight, type Vision } from '../maps/vision';
 import { metersFixed } from '../units';
-import type { Square } from './combat-grid';
-import { rangeFt } from './spell-area';
+import { DFT_PER_SQUARE, type Square } from './combat-grid';
+import {
+  blockSquares,
+  bodyOf,
+  clampCorner,
+  freeForLanding,
+  landingBlockers,
+  type LandingQuestion,
+  landingSide,
+} from './space';
+import type { ChosenSpace } from './space-choice';
+import { rangeFromSpace } from './spell-area';
 
 /** What a player is told of a square the teleport cannot use: the same words as the server's refusal. */
 export const TOO_FAR_TEXT = 'Longe demais';
@@ -32,31 +42,81 @@ export interface TeleportScene {
 
 const SEEN_NOW: ReadonlySet<number> = new Set([Sight.Grey, Sight.Dim, Sight.Bright]);
 
-/** The square's key in a set: row-major, like the map's layers and the fog. */
+/** The square's key in the fog's states: row-major. */
 function keyOf(s: Square, columns: number): number {
   return s.row * columns + s.col;
 }
 
-/** The judge of a square, with the walls and the creatures turned into sets once. */
+/** The squares the caster holds, which the range is measured from as the server does: its mount's for a rider, fewer
+ * while it squeezes. */
+export function casterSpace(scene: TeleportScene): readonly Square[] {
+  const body = bodyOf(scene.combatants, scene.casterId);
+  return body?.held ?? (scene.caster ? [scene.caster] : []);
+}
+
+/** The caster as it lands: by itself, with the space of its own size. */
+function landing(scene: TeleportScene): LandingQuestion {
+  const { columns, rows, layers, combatants } = scene;
+  const mover = combatants.find((c) => c.id === scene.casterId) ?? {
+    id: scene.casterId,
+    spaceSquares: 0,
+    riderId: '',
+    mountedOnId: '',
+    size: 0,
+  };
+  return { mover, columns, rows, layers, combatants };
+}
+
+/** A square tried, as the top left of the caster's space: pulled back so that the whole space is on the map. */
+export function onMap(scene: TeleportScene, square: Square): Square {
+  return clampCorner(square, landingSide(landing(scene).mover), scene.columns, scene.rows);
+}
+
+/** The outline of a big caster's space from a square: solid when it can land there, else dashed all over with what is in
+ * the way hatched. Nothing for a caster of one square. */
+export function landingSpace(
+  scene: TeleportScene,
+  at: Square,
+  refused: boolean,
+): ChosenSpace | undefined {
+  const question = landing(scene);
+  const side = landingSide(question.mover);
+  if (side === 1) {
+    return undefined;
+  }
+  const block = blockSquares(at, side);
+  return refused
+    ? { side, solid: [], dashed: block, hatched: landingBlockers(question)(at) }
+    : { side, solid: block, dashed: [], hatched: [] };
+}
+
+/** The circle of the reach around the squares held: centred on them, and wider than the reach by the distance from that
+ * centre to the farthest of them, so that no square in range stands outside it. */
+export function reachRing(held: readonly Square[], reachFt: number) {
+  const middle = (at: readonly number[]) => (Math.min(...at) + Math.max(...at)) / 2;
+  const centre = { col: middle(held.map((s) => s.col)), row: middle(held.map((s) => s.row)) };
+  const spread = Math.max(...held.map((s) => Math.hypot(s.col - centre.col, s.row - centre.row)));
+  return { centre, leftDft: reachFt * DFT_PER_FOOT + spread * DFT_PER_SQUARE };
+}
+
+/** The judge of a square (the top left of the space the caster would take), with the walls read once. */
 export function teleportJudge(scene: TeleportScene): (square: Square) => Verdict {
   const { columns, fog } = scene;
-  const walls = new Set((scene.layers?.walls ?? []).map((w) => keyOf(w, columns)));
-  const taken = new Set(
-    scene.combatants
-      .filter((c) => c.placed && !c.defeated && c.id !== scene.casterId)
-      .map((c) => keyOf({ col: c.col, row: c.row }, columns)),
-  );
+  const question = landing(scene);
+  const held = casterSpace(scene);
+  const free = freeForLanding(question);
   const unseen = (s: Square) =>
     !!fog?.fogEnabled && !SEEN_NOW.has(fog.states[keyOf(s, columns)] ?? Sight.Unseen);
   return (square) => {
     if (scene.master) {
       return 'ok';
     }
-    if (scene.caster && rangeFt(scene.caster, square) > scene.reachFt) {
+    if (held.length > 0 && rangeFromSpace(held, square) > scene.reachFt) {
       return 'far';
     }
-    const key = keyOf(square, columns);
-    return walls.has(key) || taken.has(key) || unseen(square) ? 'unavailable' : 'ok';
+    return free(square) && !blockSquares(square, landingSide(question.mover)).some(unseen)
+      ? 'ok'
+      : 'unavailable';
   };
 }
 
@@ -86,9 +146,13 @@ export function verdictText(verdict: Verdict): string {
 }
 
 /** What the live region says of a square: where it is, how far, and whether it can be picked. */
-export function squareSpoken(square: Square, from: Square | null, verdict: Verdict): string {
+export function squareSpoken(
+  square: Square,
+  from: readonly Square[] | null,
+  verdict: Verdict,
+): string {
   const place = `Coluna ${square.col + 1}, linha ${square.row + 1}`;
-  const far = from ? `, a ${metersFixed(rangeFt(from, square))}` : '';
+  const far = from?.length ? `, a ${metersFixed(rangeFromSpace(from, square))}` : '';
   return verdict === 'ok'
     ? `${place}${far}. Escolhido.`
     : `${place}${far}. ${verdictText(verdict)}.`;

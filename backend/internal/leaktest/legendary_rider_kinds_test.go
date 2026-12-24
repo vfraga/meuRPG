@@ -20,14 +20,15 @@ func (w *world) creatureRiderScene() riderScene {
 	ctx := w.t.Context()
 	m := w.master
 	fiend := w.monsterOnTurn("monster:pit-fiend", w.secrets.public("fiend-name"), false)
-	w.seenByAna()
+	w.seenByAna(fiend)
 	var dragon *playv1.Combatant
 	for _, c := range m.currentEncounter(w).GetCombatants() {
 		if c.GetBestiaryCreatureKey() == dragonKey {
 			dragon = c
 		}
 	}
-	must(m.combat.MoveCombatant(ctx, rq(&playv1.MoveCombatantRequest{CampaignId: w.campaign, EncounterId: w.encounter.GetId(), CombatantId: dragon.GetId(), IdempotencyKey: newKey(), Col: 13, Row: 13, Forced: true})))
+	// The dragon takes 6,11 to 8,13 and the fiend stands beside it, both clear of the trap on 11,13.
+	w.placeForced(m, w.encounter.GetId(), placement{fiend.GetId(), 9, 11}, placement{dragon.GetId(), 6, 11})
 	must(m.combat.SetCombatantSide(ctx, rq(&playv1.SetCombatantSideRequest{CampaignId: w.campaign, EncounterId: w.encounter.GetId(), CombatantId: dragon.GetId(), IdempotencyKey: newKey(), Side: playv1.CombatantSide_COMBATANT_SIDE_PARTY})))
 	hit := must(m.combat.RollAttack(ctx, rq(&playv1.RollAttackRequest{
 		CampaignId: w.campaign, EncounterId: w.encounter.GetId(), AttackerId: fiend.GetId(), AttackKey: "basic:0", TargetId: dragon.GetId(),

@@ -2,7 +2,6 @@ package play
 
 import (
 	"encoding/json"
-	"regexp"
 	"testing"
 
 	"connectrpc.com/connect"
@@ -83,25 +82,22 @@ func TestMR043_TheKeptEncounterDoesNotChangeWhenKindsStartDifferently(t *testing
 	}
 }
 
-var (
-	idsAndTimes = regexp.MustCompile(`[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\d{4}-\d\d-\d\dT[\d:.]+Z`)
-	// protojson puts its spaces at random, so two messages are compared after a second pass.
-	plainJSON = func(t *testing.T, msg proto.Message) string {
-		t.Helper()
-		raw, err := protojson.Marshal(msg)
-		if err != nil {
-			t.Fatalf("Marshal() error = %v", err)
-		}
-		var v any
-		if err = json.Unmarshal(raw, &v); err != nil {
-			t.Fatalf("Unmarshal() error = %v", err)
-		}
-		if raw, err = json.Marshal(v); err != nil {
-			t.Fatalf("Marshal() error = %v", err)
-		}
-		return idsAndTimes.ReplaceAllString(string(raw), "x")
+// protojson puts its spaces at random, so two messages are compared after a second pass.
+var plainJSON = func(t *testing.T, msg proto.Message) string {
+	t.Helper()
+	raw, err := protojson.Marshal(msg)
+	if err != nil {
+		t.Fatalf("Marshal() error = %v", err)
 	}
-)
+	var v any
+	if err = json.Unmarshal(raw, &v); err != nil {
+		t.Fatalf("Unmarshal() error = %v", err)
+	}
+	if raw, err = json.Marshal(v); err != nil {
+		t.Fatalf("Marshal() error = %v", err)
+	}
+	return idsAndTimes.ReplaceAllString(string(raw), "x")
+}
 
 // TestMR043_APlayerReadsNothingOfAKindStartedHidden: with a hidden kind before a shown one of the same name, amid the
 // order, what each player reads of the fight and of its log is what they read without the hidden kind at all.

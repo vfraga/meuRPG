@@ -20,12 +20,34 @@ func ModifierProto(m rules.EffectModifier) *playv1.EffectModifier {
 	out := &playv1.EffectModifier{
 		Kind: ModifierKind[m.Kind], Die: clamp(m.Die, 0, 100), Sign: clamp(m.Sign, -1, 1), Value: clamp(m.Value, -1000, 1000),
 		Abilities: m.Abilities, AllowedActions: m.Allowed, MaxWeaponAttacks: clamp(m.MaxWeaponAttacks, 0, 10),
-		ResistanceKind: m.ResistanceKind, DamageTypes: m.DamageTypes,
+		ResistanceKind: m.ResistanceKind, DamageTypes: m.DamageTypes, WeaponKey: m.WeaponKey, WeaponNamePt: m.WeaponNamePT,
 	}
 	for _, a := range m.AppliesTo {
 		if k, ok := rollKindProto[a]; ok {
 			out.AppliesTo = append(out.AppliesTo, k)
 		}
+	}
+	return out
+}
+
+// Card is a modifier of an effect's card, with the details of a weapon_hit_damage: what the caster's own card
+// reads. The mark a marked_target leaves on its target carries no modifier, so no other player is ever given
+// these numbers.
+func Card(m rules.EffectModifier, names func(string) string) *playv1.EffectModifier {
+	out := ModifierProto(m)
+	if m.Kind != rules.ModifierWeaponHitDamage {
+		return out
+	}
+	out.Hit = &playv1.WeaponHitDamage{
+		Trigger: m.Trigger, Die: clamp(m.Die, 0, 100), Dice: clamp(m.Dice, 0, 100), PerSlotDice: clamp(m.PerSlotDice, 0, 100),
+		MaxDice: clamp(m.MaxDice, 0, 100), DamageTypeKey: m.DamageType, Save: m.Save, ConditionKeys: m.OnFailConditions,
+		ConditionDuration: m.ConditionDuration,
+	}
+	if m.DamageType != "" {
+		out.Hit.DamageTypePt = names(m.DamageType)
+	}
+	for _, k := range m.OnFailConditions {
+		out.Hit.ConditionNamesPt = append(out.Hit.ConditionNamesPt, names(k))
 	}
 	return out
 }

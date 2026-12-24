@@ -212,6 +212,10 @@
           (pickTap)="pickTap.emit($event)"
           (doorPick)="doorPick.emit($event)"
           (tokenDrop)="tokenDrop.emit($event)"
+          [dragRules]="dragRules()"
+          [refused]="refused()"
+          (held)="heldSpace.set($event)"
+          (touched)="mapTouched.emit()"
         >
           @if (zones().length) {
             <app-zone-layer
@@ -244,33 +248,18 @@
     </div>
   }
 
-  @if (forcedSwitch() && !preview()) {
-    <div class="mr-live" role="status">
-      @if (overAsk(); as ask) {
-        <div class="mr-notice mr-notice--warning card__ask" data-over-ask>
-          <mat-icon aria-hidden="true">straighten</mat-icon>
-          <p>
-            <strong>{{ ask.label }} não tem movimento para tanto.</strong>
-            Faltam {{ ask.missing }} do que resta. Mover mesmo assim, sem gastar o movimento?
-          </p>
-        </div>
-      }
-    </div>
-    @if (overAsk()) {
-      <div class="card__ask-actions">
-        <button matButton="outlined" type="button" (click)="overAskConfirm.emit()">
-          Mover mesmo assim
-        </button>
-        <button matButton type="button" (click)="overAskCancel.emit()">Cancelar</button>
-      </div>
-    }
-    <div class="card__result" role="status">
-      @if (forcedNote(); as note) {
-        <p class="mr-notice mr-notice--success">
-          <mat-icon aria-hidden="true">check_circle</mat-icon>{{ note }}
-        </p>
-      }
-    </div>
+  @if (isMaster() && !preview()) {
+    <app-map-lines
+      [held]="heldSpace()"
+      [refused]="refused()"
+      [squeezed]="squeezed()"
+      [combatants]="encounter().combatants"
+      [forcedSwitch]="forcedSwitch()"
+      [overAsk]="overAsk()"
+      [forcedNote]="forcedNote()"
+      (overAskConfirm)="overAskConfirm.emit()"
+      (overAskCancel)="overAskCancel.emit()"
+    />
   }
 
   @if (!isMaster() && !compact()) {
@@ -363,6 +352,16 @@
             de um jogador
           </li>
         }
+      }
+      @if (hasSqueezed()) {
+        <li>
+          <span class="legend__squeezed"
+            ><app-combatant-token initial="C" [npc]="true" [size]="22" [onMap]="true" /><mat-icon
+              aria-hidden="true"
+              >compress</mat-icon
+            ></span
+          >Espremido
+        </li>
       }
       @if (hasDefeated()) {
         <li>

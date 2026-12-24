@@ -145,7 +145,7 @@ func opportunityBite(t *testing.T) (*armed, *playv1.Encounter, string) {
 	for a.get(t, a.master).GetCurrentCombatantId() != goblin.GetId() {
 		a.mustEndTurn(t, a.master, e)
 	}
-	c.moveOffering(t, "Goblin", goblin.GetCol(), goblin.GetRow()+5)
+	c.moveOffering(t, "Goblin", goblin.GetCol(), goblin.GetRow()-3) // north: the wolf, 2 x 2 squares, stands to the south
 	wolf, offer := a.id(t, conjuredWolf), ""
 	for _, o := range a.get(t, a.master).GetOpportunityOffers() {
 		if o.GetReactorId() == wolf {

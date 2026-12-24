@@ -397,3 +397,50 @@ func EffectResistances(source string, modifiers []rules.EffectModifier) []Modifi
 	}
 	return out
 }
+
+// Ward is what a lasting effect keeps off its bearer from creatures of some types (Protection from Evil and Good):
+// their attack rolls have disadvantage, and the conditions they give do not land. Key is the effect's source key.
+type Ward struct {
+	Key               string
+	Types, Conditions []string
+}
+
+// WardsOf are the wards among the modifiers of the effect of the key.
+func WardsOf(key string, modifiers []rules.EffectModifier) []Ward {
+	var out []Ward
+	for _, m := range modifiers {
+		if len(m.CreatureTypes) > 0 {
+			out = append(out, Ward{Key: key, Types: m.CreatureTypes, Conditions: m.Conditions})
+		}
+	}
+	return out
+}
+
+// Against says the ward holds against a creature of the type. A creature with no type is none of them.
+func (w Ward) Against(creatureType string) bool { return slices.Contains(w.Types, creatureType) }
+
+// WardKeeping is the first ward that holds against the type and names one of the conditions.
+func WardKeeping(wards []Ward, creatureType string, conditions ...string) (Ward, bool) {
+	for _, w := range wards {
+		if w.Against(creatureType) && slices.ContainsFunc(conditions, func(k string) bool { return slices.Contains(w.Conditions, k) }) {
+			return w, true
+		}
+	}
+	return Ward{}, false
+}
+
+// AddAbilityEffects puts on the creature the abilities the modifiers give advantage or disadvantage on.
+func AddAbilityEffects(c *Creature, mods []rules.EffectModifier) {
+	for _, m := range mods {
+		switch m.Kind {
+		case rules.ModifierSaveAdvantage:
+			c.SaveAdvantage = append(c.SaveAdvantage, m.Abilities...)
+		case rules.ModifierCheckAdvantage:
+			c.CheckAdvantage = append(c.CheckAdvantage, m.Abilities...)
+		case rules.ModifierSaveDisadvantage:
+			c.SaveDisadvantage = append(c.SaveDisadvantage, m.Abilities...)
+		case rules.ModifierCheckDisadvantage:
+			c.CheckDisadvantage = append(c.CheckDisadvantage, m.Abilities...)
+		}
+	}
+}

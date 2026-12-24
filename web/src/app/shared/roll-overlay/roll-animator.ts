@@ -20,6 +20,8 @@ export interface ShownDie {
   readonly sides: DieSides;
   readonly face: number;
   readonly counts?: boolean;
+  /** The d20 of the target's duplicates (Reflexos): named in the line, and never the die that counts. */
+  readonly duplicate?: boolean;
 }
 
 /** What the overlay shows for one roll: only what the screen that rolled it already displays (RN-20), nothing more. */
@@ -191,7 +193,7 @@ export function trayDice(roll: RollShow | null): { dice: DieSpec[]; hidden: numb
     }
     drawn.push(d);
   }
-  const counted = drawn.findIndex((d) => d.sides === D20 && d.counts !== false);
+  const counted = drawn.findIndex((d) => d.sides === D20 && d.counts !== false && !d.duplicate);
   return {
     dice: drawn.map((d, i) => ({
       sides: d.sides,
@@ -218,7 +220,7 @@ export function outcomeLine(roll: RollShow): string {
 /** "Dano: 2 + 5 + 3 = 10 de fogo." */
 function sentence(roll: RollShow): string {
   const faces = roll.dice
-    .filter((d) => d.counts !== false)
+    .filter((d) => d.counts !== false && !d.duplicate)
     .map((d) => d.face)
     .join(', ');
   const text = [
@@ -272,6 +274,58 @@ export function showOfDice(
     outcome: more.outcome,
     critical: more.critical && sides === D20 && face === D20,
     fumble: more.fumble && sides === D20 && face === 1,
+  };
+}
+
+/** The d20 of an attack's duplicates, as the answer says it: a face of 0 is one the caller may not read. */
+type DuplicateThrow =
+  { readonly face: number; readonly destroyed: boolean; readonly physical?: boolean } | undefined;
+
+/** The die the tray throws for them: none for a face the caller may not read, or for a die thrown on the table. */
+function duplicateDie(r: DuplicateThrow): ShownDie[] {
+  return r && r.face > 0 && !r.physical
+    ? [{ sides: D20 as DieSides, face: r.face, duplicate: true }]
+    : [];
+}
+
+/**
+ * The attack's throw with the duplicates' d20 first and named (Reflexos): one throw, no new piece in the tray. A
+ * duplicate that was hit takes the outcome word, which would read as a miss.
+ */
+export function withDuplicates(
+  show: RollShow | null,
+  rolls: readonly DuplicateThrow[],
+): RollShow | null {
+  const dice = rolls.flatMap(duplicateDie);
+  if (!show || dice.length === 0) {
+    return show;
+  }
+  const named = duplicatesNamed(dice);
+  return {
+    ...show,
+    dice: [...dice, ...show.dice],
+    line: show.line ? `${named} · ${show.line}` : named,
+    outcome: rolls.some((r) => r?.destroyed) ? undefined : show.outcome,
+  };
+}
+
+function duplicatesNamed(dice: readonly ShownDie[]): string {
+  return `d20 dos reflexos: ${dice.map((d) => d.face).join(', ')}`;
+}
+
+/** The one throw of several rays: each ray's duplicates' d20 right before its own d20, all of them named. */
+export function raysShow(
+  label: string,
+  rays: readonly { readonly dice: readonly ShownDie[]; readonly duplicate: DuplicateThrow }[],
+): RollShow | null {
+  if (rays.every((r) => r.dice.length === 0)) {
+    return null;
+  }
+  const named = rays.flatMap((r) => duplicateDie(r.duplicate));
+  return {
+    label,
+    dice: rays.flatMap((r) => [...duplicateDie(r.duplicate), ...r.dice]),
+    ...(named.length ? { line: duplicatesNamed(named) } : {}),
   };
 }
 

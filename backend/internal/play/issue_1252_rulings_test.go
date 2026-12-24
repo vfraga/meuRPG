@@ -116,7 +116,7 @@ func TestIssue1252_ABeastFormsGrappleAndShovePastItsReachAreRefusedOrWarned(t *t
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			a, e := shapedFight(t, 8, octopusKey, false, map[string][2]int32{"Sálvia": {3, 3}, banditLabel: {7, 3}, "Toren": {10, 8}, "Pensantus": {12, 8}, "Goblin": {15, 8}})
+			a, e := shapedFight(t, 8, octopusKey, false, map[string][2]int32{"Sálvia": {3, 3}, banditLabel: {8, 3}, "Toren": {10, 8}, "Pensantus": {12, 8}, "Goblin": {15, 8}})
 			x := &cx{armed: a, e: e, hob: banditLabel}
 			a.h.roller.queue(10)
 			_, err := x.startContest(t, a.bia, func(r *playv1.StartContestRequest) {

@@ -67,23 +67,24 @@ func endsBySelf(reason string) bool {
 	return reason == endedByDamage || reason == endedAtZero || reason == endedAsleep || reason == endedByMaster || reason == endedExpired || reason == endedMasterEnded
 }
 
-// shapeLine says where a form's end belongs in the combat log: the session's combat that is
-// running (not in SETUP) and the druid's combatant in it. Empty when there is none, and the
-// event then stays out of the log (it has no combat).
-func (s *Service) shapeLine(ctx context.Context, q *playdb.Queries, sessionID, characterID string) (encounterID string, round int32, actor string, hidden, air bool) {
-	enc, err := q.GetOpenEncounter(ctx, sessionID)
-	if err != nil || enc.Status != statusActive {
-		return "", 0, "", false, false
-	}
-	cs, err := q.ListCombatants(ctx, enc.ID)
-	if err != nil {
-		return "", 0, "", false, false
-	}
-	i := slices.IndexFunc(cs, func(c playdb.Combatant) bool { return c.Kind == kindPlayer && c.CharacterID == characterID })
+// characterCombatant is the character's combatant in the session's open combat, as it stands, with the combat.
+func characterCombatant(ctx context.Context, q *playdb.Queries, sessionID, characterID string) (playdb.Encounter, playdb.Combatant, error) {
+	enc, cs, _, err := openCombatants(ctx, q, sessionID)
+	i := slices.IndexFunc(cs, func(o playdb.Combatant) bool { return o.Kind == kindPlayer && o.CharacterID == characterID })
 	if i < 0 {
+		return enc, playdb.Combatant{}, err
+	}
+	return enc, cs[i], err
+}
+
+// shapeLine says where a form's end belongs in the combat log: the session's combat that is
+// running (not in SETUP) and the druid's combatant in it (characterCombatant, whose failed read gives none). Empty when
+// there is none, and the event then stays out of the log (it has no combat).
+func shapeLine(enc playdb.Encounter, who playdb.Combatant) (encounterID string, round int32, actor string, hidden, air bool) {
+	if who.ID == "" || enc.Status != statusActive {
 		return "", 0, "", false, false
 	}
-	return enc.ID, enc.Round, cs[i].ID, cs[i].Hidden, cs[i].Airborne
+	return enc.ID, enc.Round, who.ID, who.Hidden, who.Airborne
 }
 
 // formEnds ends a druid's form where only the vitals are at hand (it fell to 0 hit
@@ -98,7 +99,11 @@ func (s *Service) formEnds(ctx context.Context, q *playdb.Queries, tx pgx.Tx, se
 	if err := dropFormClock(ctx, q, characterID); err != nil {
 		return nil, err
 	}
-	encID, round, actor, hidden, air := s.shapeLine(ctx, q, sessionID, characterID) // before the combatant takes its own speeds back
+	enc, was, err := characterCombatant(ctx, q, sessionID, characterID) // before the combatant takes its own speeds back
+	if err != nil {
+		return nil, err
+	}
+	encID, round, actor, hidden, air := shapeLine(enc, was)
 	if err := q.SetCombatantBodyOfCharacter(ctx, playdb.SetCombatantBodyOfCharacterParams{
 		CharacterID: characterID, GameSessionID: sessionID, SpeedFt: clamp32(body.SpeedFt, 0, 600), SpeedFlyFt: clamp32(body.SpeedFlyFt, 0, 600),
 		Size: sizeKey(body.Size), JumpLongDft: clamp32(body.JumpLongDFt, 0, 6000), JumpHighDft: clamp32(body.JumpHighDFt, 0, 6000),
@@ -107,6 +112,9 @@ func (s *Service) formEnds(ctx context.Context, q *playdb.Queries, tx pgx.Tx, se
 		Hovers: body.Hovers,
 	}); err != nil {
 		return nil, fmt.Errorf("give the combatant its own numbers: %w", err)
+	}
+	if err := s.relayZonesOfCharacter(ctx, q, tx, campaignID, enc, was); err != nil {
+		return nil, err
 	}
 	seq, err := q.NextSessionEventSeq(ctx, sessionID)
 	if err != nil {
@@ -156,7 +164,7 @@ func (s *Service) endFormIfAsleep(ctx context.Context, c *combatTx, who playdb.C
 	if err := takeFormClock(ctx, c, who.CharacterID); err != nil {
 		return err
 	}
-	if err := applyBody(ctx, c, who, body, true); err != nil {
+	if err := s.reshape(ctx, c, who, body, followResize); err != nil {
 		return err
 	}
 	c.characterID = &who.CharacterID
@@ -257,7 +265,7 @@ func (s *Service) damageBeast(ctx context.Context, c *combatTx, target playdb.Co
 	if err := takeFormClock(ctx, c, target.CharacterID); err != nil {
 		return nil, nil, err
 	}
-	if err := applyBody(ctx, c, target, body, true); err != nil {
+	if err := s.reshape(ctx, c, target, body, followResize); err != nil {
 		return nil, nil, err
 	}
 	c.told = append(c.told, after)
@@ -332,7 +340,11 @@ type shapeRun struct {
 	turns    bool
 	before   *playv1.CharacterVitals
 	body     link.Character
+	sightOf  string // the combat whose sight a try reads: only when the side of the space changes
 }
+
+// errSideChanges stops a try with no sight whose form changes the side of the space: the areas that follow may catch.
+var errSideChanges = errors.New("the form changes the side of the space")
 
 // shapeChange is AssumeWildShape (leave false) and LeaveWildShape (leave true):
 // one transaction locks the session, spends what the change costs, changes the
@@ -356,9 +368,16 @@ func (s *Service) shapeChange(ctx context.Context, campaignID, rawCharacter, raw
 		kind = eventWildShapeEnded
 	}
 	r := &shapeRun{m: m, v: viewerOf(m), characterID: characterID, beast: beast, leave: leave, wantStay: stay}
-	res, err := s.write(ctx, combatWrite{m: m, key: key, hash: requestHash(campaignID, rawCharacter, beast, strconv.FormatBool(leave), strconv.FormatBool(stay)), kind: kind, replayed: s.tellFormAgain(campaignID, characterID)}, func(c *combatTx) (any, error) {
-		return s.shapeTx(ctx, c, r)
-	})
+	change := func() (combatResult, error) {
+		return s.write(ctx, combatWrite{m: m, key: key, hash: requestHash(campaignID, rawCharacter, beast, strconv.FormatBool(leave), strconv.FormatBool(stay)), kind: kind, sightOf: r.sightOf, replayed: s.tellFormAgain(campaignID, characterID)}, func(c *combatTx) (any, error) {
+			return s.shapeTx(ctx, c, r)
+		})
+	}
+	res, err := change()
+	if errors.Is(err, errSideChanges) {
+		r.sightOf = r.who.EncounterID
+		res, err = change()
+	}
 	if err != nil {
 		return nil, nil, s.dbError(ctx, "change a Wild Shape form", err)
 	}
@@ -574,10 +593,17 @@ func (s *Service) shapePay(ctx context.Context, c *combatTx, r *shapeRun, cost i
 // combat.
 func (s *Service) shapeSeal(ctx context.Context, c *combatTx, r *shapeRun) (any, error) {
 	r.made.OwnerCharacter = r.characterID
+	if r.sightOf == "" && r.turns && !r.stay && !isTheatre(c.enc) && sizeToGrid[sizeKey(r.who.Size)].Side() != sizeToGrid[sizeKey(r.body.Size)].Side() {
+		return nil, errSideChanges
+	}
 	if r.inCombat {
 		if !r.stay {
+			why := followGrew
+			if r.leave {
+				why = followResize
+			}
 			r.made.keepAir(*r.who)
-			if err := applyBody(ctx, c, *r.who, r.body, true); err != nil {
+			if err := s.reshape(ctx, c, *r.who, r.body, why); err != nil {
 				return nil, err
 			}
 		}
@@ -666,7 +692,7 @@ func (s *Service) shapeUndoSet(ctx context.Context, c *combatTx, ev actionEvent,
 	keep(after)
 	c.told = append(c.told, after)
 	if ok {
-		return applyBody(ctx, c, who, body, true)
+		return s.reshape(ctx, c, who, body, followResize)
 	}
 	return nil
 }

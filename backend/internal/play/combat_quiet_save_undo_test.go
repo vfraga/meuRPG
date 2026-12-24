@@ -297,7 +297,7 @@ func TestUndoOfALaterCastWithTheAnswersSaveOpen(t *testing.T) {
 // takes the question back.
 func TestUndoOfTheAnswerTakesBackItsSaveOnDamage(t *testing.T) {
 	t.Parallel()
-	a, e := quietFightAgainst(t, blueDragon, []string{"Draco"}, "Draco")
+	a, e := quietFightAgainst(t, vampireKey, []string{"Draco"}, "Draco")
 	a.setRules(t, func(r *campaignsv1.TableRules) {
 		r.HiddenAreaHits = campaignsv1.HiddenAreaHitRule_HIDDEN_AREA_HIT_RULE_KEEP_HIDDEN
 	})
@@ -366,7 +366,7 @@ func TestAQuietAnswerThatEndsAConcentrationTellsWhoWasHeld(t *testing.T) {
 // hidden creatures, no player hears of it.
 func TestAQuietAnswerAfterAHiddenCreatureLeftTellsNoPlayer(t *testing.T) {
 	t.Parallel()
-	a, _ := quietFightAgainst(t, blueDragon, []string{"Draco", "Dragão", "Goblin"}, "Draco", "Dragão")
+	a, _ := quietFightAgainst(t, vampireKey, []string{"Draco", "Dragão", "Goblin"}, "Draco", "Dragão")
 	a.setRules(t, func(r *campaignsv1.TableRules) {
 		r.HiddenAreaHits = campaignsv1.HiddenAreaHitRule_HIDDEN_AREA_HIT_RULE_KEEP_HIDDEN
 	})

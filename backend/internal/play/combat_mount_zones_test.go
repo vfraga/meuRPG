@@ -61,13 +61,13 @@ func TestMountedCombat_ADismountIntoAnAreaCatchesTheRider(t *testing.T) {
 func TestMountedCombat_ADismountOntoATrapFiresIt(t *testing.T) {
 	t.Parallel()
 	r := newTrapRig(t)
-	hole := r.trap(t, "Fosso Dourado", 8, 7, pit("1d6"))
+	hole := r.trap(t, "Fosso Dourado", 9, 7, pit("1d6"))
 	r.fight(t)
 	r.steed(t)
 	r.mustMount(t, r.caio, "Toren", "Ogro")
 	r.nextTurnOf(t, "Toren")
 	r.h.roller.queue(4)
-	if _, err := r.dismountAs(t, r.caio, "Toren", 8, 7); err != nil {
+	if _, err := r.dismountAs(t, r.caio, "Toren", 9, 7); err != nil {
 		t.Fatalf("DismountCombatant() error = %v", err)
 	}
 	if got := r.point(t, r.master, hole.GetId()).GetTrap().GetState(); got != mapsv1.TrapState_TRAP_STATE_TRIGGERED {

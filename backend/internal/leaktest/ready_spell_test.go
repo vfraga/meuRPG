@@ -195,9 +195,7 @@ func TestTheConcentrationAReadiedSpellEndedIsTheOwnersAndTheMasters(t *testing.T
 				continue
 			}
 			n++
-			if got := e.GetConcentrationEndedKey(); got != c.want {
-				t.Errorf("%s's ACTION_READIED line ended concentration %q, want %q", c.p.name, got, c.want)
-			}
+			checkEndedConcentration(t, c.p.name, e, c.want)
 			if c.want == "" && e.GetSpell() != nil {
 				t.Errorf("%s's ACTION_READIED line carries a spell: %v", c.p.name, e.GetSpell())
 			}
@@ -208,5 +206,14 @@ func TestTheConcentrationAReadiedSpellEndedIsTheOwnersAndTheMasters(t *testing.T
 	}
 	if got := w.combatantOf(must(w.ana.combat.GetEncounter(t.Context(), rq(&playv1.GetEncounterRequest{CampaignId: w.campaign}))).GetEncounter(), w.toren.GetId()).GetConcentrationSpell(); got != "" {
 		t.Errorf("Ana reads Toren's concentration %q after the Ready, want it blank", got)
+	}
+}
+
+// checkEndedConcentration checks what an ACTION_READIED line says of the concentration the Ready ended: the key, and that
+// one ended only along with it.
+func checkEndedConcentration(t *testing.T, who string, e *playv1.CombatLogEntry, want string) {
+	t.Helper()
+	if got := e.GetConcentrationEndedKey(); got != want || e.GetConcentrationEnded() != (want != "") {
+		t.Errorf("%s's ACTION_READIED line ended concentration %q (%v), want %q", who, got, e.GetConcentrationEnded(), want)
 	}
 }

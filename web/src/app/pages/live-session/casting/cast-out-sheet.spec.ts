@@ -1,6 +1,7 @@
 import { create } from '@bufbuild/protobuf';
 import { TestBed } from '@angular/core/testing';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Code, ConnectError } from '@connectrpc/connect';
 
 import { DiceMode, DicePreference } from '../../../../gen/meurpg/campaigns/v1/campaigns_pb';
@@ -9,9 +10,14 @@ import {
   CastingEffectKind,
   CastingGrantSchema,
   CastingReachSchema,
+  CastingTargetSchema,
   GetCastOptionsResponseSchema,
   OutsideCastStatus,
 } from '../../../../gen/meurpg/play/v1/casting_pb';
+import {
+  EncounterBlockedReason,
+  EncounterBlockedSchema,
+} from '../../../../gen/meurpg/play/v1/combat_pb';
 import { SlotChoiceSchema } from '../../../../gen/meurpg/rules/v1/rules_pb';
 import { CastingClient } from '../../../core/casting/casting-client';
 import {
@@ -20,7 +26,7 @@ import {
   castingTarget,
   outsideCast,
 } from '../../../core/casting/casting-testing';
-import { CastOutSheet, type CastOutData } from './cast-out-sheet';
+import { CastOutSheet, openCastOut, type CastOutData } from './cast-out-sheet';
 import { nextTurn } from '../../../../test-settle';
 import { answerWarnings, warningError } from '../../../shared/rule-warning/rule-warning-testing';
 import { MasterRule } from '../../../../gen/meurpg/play/v1/rule_warning_pb';
@@ -733,6 +739,177 @@ describe('CastOutSheet (MR-048)', () => {
     expect(plain(el.querySelector('.frame__title')?.textContent)).toBe('Conjurar: como NPC');
     await click('label.row', 'Lich');
     expect(plain(el.querySelector('.frame__title')?.textContent)).toBe('Conjurar: Lich');
+  });
+
+  it('on a phone keeps the sheet under the confirmation and says there what the cast did', async () => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+    }));
+    const api = new FakeCastingClient();
+    const blur = castingSpell('spell:blur', 'Nublar', 2, { lasts: true, durationSeconds: 60 });
+    blur.spell!.concentration = true;
+    withSpells(blur)(api);
+    api.options_.concentrating = outsideCast({
+      spellNamePt: 'Invisibilidade',
+      concentrating: true,
+    });
+    TestBed.configureTestingModule({ providers: [{ provide: CastingClient, useValue: api }] });
+    const sheets = TestBed.inject(MatBottomSheet);
+    try {
+      openCastOut(TestBed.inject(MatDialog), sheets, {
+        campaignId: 'c',
+        casterId: 'ilaria',
+        casterName: 'Ilaria',
+        master: false,
+        diceMode: DiceMode.APP,
+        preference: DicePreference.APP,
+      });
+      const settle = async () => {
+        for (let i = 0; i < 4; i++) {
+          TestBed.tick();
+          await nextTurn();
+        }
+      };
+      const click = async (selector: string, text: string) => {
+        const found = Array.from(document.querySelectorAll<HTMLElement>(selector)).find((e) =>
+          plain(e.textContent).includes(text),
+        );
+        expect(found, `${selector} ${text}`).toBeTruthy();
+        found!.click();
+        await settle();
+      };
+      await settle();
+      await click('label.row', 'Nublar');
+      await click('label.row', '2º nível');
+      await click('button.cast', '');
+      await click('app-cast-confirm-sheet button', 'Encerrar Invisibilidade e conjurar');
+      expect(api.casts).toHaveLength(1);
+      expect(document.querySelector('app-cast-confirm-sheet')).toBeNull();
+      expect(document.querySelector('app-cast-out-sheet .result')).not.toBeNull();
+    } finally {
+      sheets.dismiss();
+      TestBed.inject(MatDialog).closeAll();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  describe('Magic Weapon (#971)', () => {
+    const magic = castingSpell('spell:magic-weapon', 'Arma Mágica', 2, {
+      maxTargets: 1,
+      rangeKind: 'touch',
+      effect: CastingEffectKind.NARRATED,
+      slots: [
+        { level: 2, free: 3 },
+        { level: 4, free: 1 },
+      ],
+      weaponBonuses: [
+        { slotLevel: 2, bonus: 1 },
+        { slotLevel: 4, bonus: 2 },
+      ],
+    });
+    const armed = [
+      create(CastingTargetSchema, {
+        characterId: 'toren',
+        name: 'Toren',
+        weaponChoices: [
+          { key: 'longsword', namePt: 'Espada longa', eligible: true },
+          { key: 'dagger', namePt: 'Adaga +1', eligible: false },
+          { key: 'mace', namePt: 'Maça', eligible: true },
+        ],
+      }),
+      create(CastingTargetSchema, {
+        characterId: 'brisa',
+        name: 'Brisa',
+        weaponChoices: [{ key: 'longsword', namePt: 'Espada longa', eligible: true }],
+      }),
+    ];
+    const open = async () => {
+      const s = await setup((api) => {
+        api.options_ = create(GetCastOptionsResponseSchema, { spells: [magic], targets: armed });
+      });
+      await s.click('label.row', 'Arma Mágica');
+      await s.click('label.row', '2º nível');
+      const status = () => s.el.querySelector('[foot] .missing');
+      const button = () =>
+        Array.from(s.el.querySelectorAll('button')).find((b) =>
+          plain(b.textContent).startsWith('Conjurar'),
+        )!;
+      const off = () => button().getAttribute('aria-disabled') === 'true' || button().disabled;
+      return { ...s, status, button, off };
+    };
+
+    it('asks which weapon of the chosen one, and waits for it', async () => {
+      const s = await open();
+      expect(plain(s.el.textContent)).not.toContain('Qual arma?');
+      expect(plain(s.status()?.textContent)).toBe('blockEscolha em quem a magia age.');
+      await s.click('label.row', 'Toren');
+      expect(plain(s.el.textContent)).toContain('Qual arma?');
+      expect(plain(s.el.textContent)).toContain('Esta arma não pode receber a magia');
+      expect(plain(s.status()?.textContent)).toBe('blockEscolha a arma.');
+      expect(s.status()?.getAttribute('role')).toBe('status');
+      expect(s.off()).toBe(true);
+      await s.click('label.row', 'Espada longa');
+      expect(plain(s.status()?.textContent)).toBe(
+        'auto_awesomeEspada longa de Toren: +1 no ataque e no dano',
+      );
+      expect(s.off()).toBe(false);
+      await s.click('label.row', 'Brisa');
+      expect(plain(s.status()?.textContent)).toBe('blockEscolha a arma.');
+    });
+
+    it('says the bonus of the slot picked', async () => {
+      const s = await open();
+      await s.click('label.row', 'Toren');
+      await s.click('label.row', 'Espada longa');
+      expect(plain(s.status()?.textContent)).toContain('+1 no ataque e no dano');
+      await s.click('label.row', '4º nível');
+      expect(plain(s.status()?.textContent)).toContain('Espada longa de Toren: +2 no ataque');
+    });
+
+    it('takes another weapon and another key after the server refuses the first', async () => {
+      const s = await open();
+      s.api.failWith = new ConnectError('x', Code.FailedPrecondition, undefined, [
+        {
+          desc: EncounterBlockedSchema,
+          value: create(EncounterBlockedSchema, {
+            reason: EncounterBlockedReason.WEAPON_NOT_ELIGIBLE,
+          }),
+        },
+      ]);
+      const keys: string[] = [];
+      const cast = s.api.cast.bind(s.api);
+      vi.spyOn(s.api, 'cast').mockImplementation((req, key) => {
+        keys.push(key);
+        return cast(req, key);
+      });
+      await s.click('label.row', 'Toren');
+      await s.click('label.row', 'Espada longa');
+      s.button().click();
+      await s.settle();
+      const refusal = 'Esta arma não pode receber a magia. Nada foi gasto.';
+      expect(plain(s.el.querySelector('[role="alert"]')?.textContent)).toContain(refusal);
+      s.api.failWith = null;
+      await s.click('label.row', 'Maça');
+      expect(plain(s.el.textContent)).not.toContain(refusal);
+      s.button().click();
+      await s.settle();
+      expect(s.api.casts[0].req.weaponKey).toBe('mace');
+      expect(keys).toHaveLength(2);
+      expect(keys[1]).not.toBe(keys[0]);
+    });
+
+    it('sends the weapon with the cast', async () => {
+      const s = await open();
+      await s.click('label.row', 'Toren');
+      await s.click('label.row', 'Espada longa');
+      s.button().click();
+      await s.settle();
+      expect(s.api.casts[0].req.weaponKey).toBe('longsword');
+    });
   });
 
   it('asks the master first: "Cancelar" keeps the picks, a yes sends the listed rules', async () => {

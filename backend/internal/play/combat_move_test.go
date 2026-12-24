@@ -249,7 +249,7 @@ func (c *cave) fight(t *testing.T) *playv1.Encounter {
 		reveal:   []string{"Capitão Goblin", "Goblin 1", "Goblin 2", "Goblin 3", "Ogro", "Escudeiro"},
 		at: map[string][2]int32{
 			"Toren": {6, 7}, "Pensantus": {5, 8}, "Brisa": {4, 7}, "Escudeiro": {3, 8},
-			"Goblin 1": {18, 5}, "Goblin 2": {20, 7}, "Goblin 3": {21, 3}, "Capitão Goblin": {12, 13}, "Ogro": {22, 9},
+			"Goblin 1": {18, 5}, "Goblin 2": {20, 7}, "Goblin 3": {21, 3}, "Capitão Goblin": {12, 13}, "Ogro": {21, 8},
 		},
 	})
 	c.side(t, "Escudeiro", playv1.CombatantSide_COMBATANT_SIDE_PARTY)
@@ -360,6 +360,7 @@ func TestRN21_TheCircleCostsTheExactLine(t *testing.T) {
 	t.Parallel()
 	c := newCave(t)
 	c.fight(t)
+	c.mustMove(t, c.master, "Ogro", 6, 11) // in the south room, off every square walked here
 
 	toren := c.who(t, c.caio, "Toren")
 	if toren.GetSpeedDft() != 300 || toren.GetMovementLeftDft() != 300 || toren.GetSide() != playv1.CombatantSide_COMBATANT_SIDE_PARTY ||
@@ -556,7 +557,7 @@ func TestRN21_DifficultTerrainAndOtherCreaturesCostMore(t *testing.T) {
 	_, err = c.move(t, c.caio, "Toren", 10, 8)
 	wantEncounterBlocked(t, err, reasonEnemy)
 	c.passTo(t, c.get(t, c.master), "Brisa")
-	c.mustMove(t, c.master, "Brisa", 6, 8)
+	c.mustMove(t, c.master, "Brisa", 7, 8) // the 2 x 2 ogre takes two columns of her way
 	c.mustMove(t, c.bia, "Brisa", 10, 8)
 	if got := c.who(t, c.bia, "Brisa"); got.GetMovementUsedDft() != 250 || got.GetSize() != rulesv1.CreatureSize_CREATURE_SIZE_SMALL {
 		t.Errorf("Brisa past the ogre = %d dft used, size %v; want 250 (25 ft), Small", got.GetMovementUsedDft(), got.GetSize())
@@ -571,6 +572,9 @@ func TestRN21_GetMoveOptionsDrawsTheCircle(t *testing.T) {
 	t.Parallel()
 	c := newCave(t)
 	c.fight(t)
+	// The drawings keep (22, 9) taken: the captain stands there, and the ogre waits in the south room, out of both reaches.
+	c.mustMove(t, c.master, "Ogro", 9, 13)
+	c.mustMove(t, c.master, "Capitão Goblin", 22, 9)
 
 	reachOf := func(opts *playv1.GetMoveOptionsResponse) map[grid.Square]int32 {
 		out := map[grid.Square]int32{}
@@ -1526,7 +1530,7 @@ func pickSquares(t *testing.T, p *placement, n int) []grid.Square {
 	t.Helper()
 	var out []grid.Square
 	for range n {
-		sq, ok := p.Next()
+		sq, ok := p.Next(1)
 		if !ok {
 			t.Fatalf("no square left after %v", out)
 		}
@@ -1600,7 +1604,7 @@ func TestPlacementTakesFreeFloorNearTheMiddleAwayFromThePlayers(t *testing.T) {
 	}
 
 	// A map with nothing to stand on has no square.
-	if _, ok := newPlacement(openTerrain(1, 1, grid.Square{}), nil, nil).Next(); ok {
+	if _, ok := newPlacement(openTerrain(1, 1, grid.Square{}), nil, nil).Next(1); ok {
 		t.Error("a map of walls gave a square")
 	}
 }

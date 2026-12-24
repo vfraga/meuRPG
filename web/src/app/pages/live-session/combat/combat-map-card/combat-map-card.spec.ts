@@ -80,7 +80,7 @@ describe('CombatMapCard: "Movimento forçado"', () => {
   it('is not drawn unless the page offers it (the setup map, a player)', () => {
     const { el } = mount();
     expect(plain(el.textContent)).not.toContain('Movimento forçado');
-    expect(el.querySelector('[role="status"]')).toBeNull();
+    expect(el.querySelector('.card__result')).toBeNull();
   });
 
   it('is a box of 44 px in the head, with its explanation described and not drawn, off by default', () => {
@@ -677,5 +677,63 @@ describe('CombatMapCard: the way of the creature on turn (#1229)', () => {
   it('is not there without a choice', () => {
     const { el } = mount({ forcedSwitch: true });
     expect(el.querySelector('.card__way')).toBeNull();
+  });
+});
+
+describe('CombatMapCard: a big creature', () => {
+  const troll = (squeezed: boolean) =>
+    encounter({
+      combatants: [
+        combatant({
+          id: 't',
+          label: 'Troll',
+          col: 2,
+          row: 2,
+          spaceSquares: 2,
+          squeezed,
+          squeezedSquares: (squeezed ? [{ col: 2, row: 2 }] : []) as never,
+        }),
+      ],
+    });
+
+  it('has "Espremido" in the legend only while one stands so', () => {
+    expect(plain(mount({ encounter: troll(false) }).el.textContent)).not.toContain('Espremido');
+    expect(plain(mount({ encounter: troll(true) }).el.textContent)).toContain('Espremido');
+  });
+
+  it('says under the map what the map holds, and passes its touch on', () => {
+    const { fixture, el } = mount({ encounter: troll(false) });
+    const map = fixture.debugElement.query(By.directive(CombatMap)).componentInstance as CombatMap;
+    let touched = 0;
+    fixture.componentInstance.mapTouched.subscribe(() => touched++);
+    map.held.emit({
+      id: 't',
+      name: 'Troll',
+      state: 'free',
+      at: { col: 3, row: 2 },
+      side: 2,
+      held: [],
+      blocked: [],
+      who: [],
+    });
+    map.touched.emit();
+    fixture.detectChanges();
+    expect(plain(el.querySelector('[data-space-line]')?.textContent)).toContain('Troll ocupa');
+    expect(touched).toBe(1);
+  });
+});
+
+describe('CombatMapCard: how a drag of the master’s map moves', () => {
+  const grapples = [{ grapplerId: 't', grappledId: 'p' }];
+  const rules = (inputs: Record<string, unknown>) => {
+    const { fixture } = mount({ grapples, ...inputs });
+    return fixture.debugElement.query(By.directive(CombatMap)).componentInstance.dragRules();
+  };
+
+  it('walks, taking what the mover holds, unless "Movimento forçado" is on', () => {
+    expect(rules({ forcedSwitch: true, forced: false })).toEqual({ walks: true, grapples });
+    expect(rules({ forcedSwitch: true, forced: true }).walks).toBe(false);
+    // Before the start the server walks the drag too.
+    expect(rules({ forcedSwitch: false }).walks).toBe(true);
   });
 });

@@ -13,7 +13,7 @@ The foreign keys delete it with the combat or the caster.
 
 `zonedef.Defs` (`play/zonedef`) is the table of the twelve spells: kind (damage, restrain, prone, open, retch, spikes or wall), shape and size (`growsFt` is what a slot above the spell's level adds to the radius, `SizeAt`), how the cast places it (`AreaPlacement`), how it moves, the save, when it catches (`OnEnter`, `OnStart`, `OnCast`, `OnTurnEnd`), the effect a restraint puts on a creature (`RestrainKey`), whether it spares the caster's side, whether the cast still hits the creatures inside, and what it does to sight (`Sight`: none, cloud or dark).
 Another spell with a lingering area is another row, plus its entry in the catalogue of lasting effects if it also puts an effect on its targets.
-`placementOf`, `areaOf` and the area fields of the turn options read the row first, so the preview, the cast and the options lay the area out as the zone does.
+`zonedef.PlacementOf`, `zonedef.AreaOf` and the area fields of the turn options read the row first, so the preview, the cast and the options lay the area out as the zone does.
 A cube is centred on its point (`Area.FromPoint`, an even side puts the extra square on the larger side).
 
 ## The table's own spell
@@ -22,7 +22,7 @@ A table spell with `TableSpell.zone` (`rules/v1/table_content.proto`: a trigger 
 
 ## The cast
 
-A zone is laid only when the request chooses a point (`origin`): `placeArea` then sets `Spell.ZoneLaid`, which makes `placementOf` and `areaOf` read the zone's own layout (a cube at a distance, Spirit Guardians around the caster, whose point only says the cast lays the zone). Without a point the cast is the spell with its targets and effects, and no zone. Moonbeam and Cloudkill are placed at a point by their own data, so without one they are refused. `PreviewSpellArea` and the drawing of the cast read the same flag.
+A zone is laid only when the request chooses a point (`origin`): `placeArea` then sets `Spell.ZoneLaid`, which makes `zonedef.PlacementOf` and `zonedef.AreaOf` read the zone's own layout (a cube at a distance, Spirit Guardians around the caster, whose point only says the cast lays the zone). Without a point the cast is the spell with its targets and effects, and no zone. Moonbeam and Cloudkill are placed at a point by their own data, so without one they are refused. `PreviewSpellArea` and the drawing of the cast read the same flag.
 
 `castFlow.affect` hands a placed cast of a zone spell to `affectZone`.
 Moonbeam, Spirit Guardians and Cloudkill hit nobody at the cast.
@@ -48,12 +48,17 @@ Without a grid (`isTheatre`) a spell is not placed, so there is no zone.
 
 | Where | What it does |
 | --- | --- |
-| `zonesAfterSteps` (`zones_hooks.go`) | Called with the creatures that changed square: `moveInTx` (the mover and the creature it dragged; this also covers the master's move and a placement), `castFlow.teleport` (Misty Step's landing, `combat_teleport.go`), `pusher.enterZones` (a push by a cast or by the Open Hand technique) and the shove outcome (`shovePushes`). A step has where the creature stood and the squares it went through (the straight line for a walk, only the end for a jump or a placement; a walk, a push and a shove also say they travelled, and Spike Growth counts the squares of the straight line from where the creature stood to where it landed). A zone catches a step that comes into it: one square inside whose predecessor is outside |
+| `zonesAfterSteps` (`zones_hooks.go`) | Called with the creatures that changed square: `moveInTx` (the mover and the creature it dragged; this also covers the master's move and a placement), `castFlow.teleport` (Misty Step's landing, `combat_teleport.go`), `pusher.enterZones` (a push by a cast or by the Open Hand technique) and the shove outcome (`shovePushes`). A mount and a dismount step the rider too (`rideWrite`), with the squares it took before the ride and after it. A step has where the creature stood and the squares it went through (the straight line for a walk, only the end for a jump or a placement; a walk, a push and a shove also say they travelled). The creature takes all the squares of its size, a rider those of its mount, and is in a zone when any of them is. A zone catches a step that comes into it: the creature has a square inside where it had none. Spike Growth counts the steps of the straight line from where it stood to where it landed on which it has a square inside; a mount or a dismount is one step, counted when the rider has a square inside after it |
 | `zonesAtTurnStart` | Called at the end of `startOfTurnEffects`: ends the zones whose round is out, moves the zones that drift, then catches every creature that starts its turn inside |
 | `zonesAtTurnEnd` | Called when a member's part of the turn ends (`closeTurnPart`), right before the saves of the effects open: both questions are then open together, in no order. It catches the creature if it stands in a zone that asks at the end of the turn: in Grease, or in reach of a Wall of Fire (`endsOn`). Its hit mark is `"<round>:<leader>:end"`, so the entry and the end of one turn each ask once |
-| `followCaster` | Part of `zonesAfterSteps`: when the creature that moved owns a zone centred on it, the zone is placed on its square and the creatures the new area covers and the old one did not are caught as if they had come in |
+| `followCaster` | Part of `zonesAfterSteps`: when the creature that moved owns a zone centred on it, the zone is placed on its squares and the creatures the new area covers and the old one did not are caught as if they had come in |
+| `relayZones` | A creature whose side of squares changes where it stands (Wild Shape starts or ends, or is undone) has its following zones, and its rider's, laid again in the same transaction; a form of the same size lays nothing. Who a start of a form newly covers is caught; an end and an undo catch nobody |
 
-The undo of a move, of a push or of a shove puts the creature back and re-evaluates nothing.
+The undo of a move or of a push puts the creature back and re-evaluates nothing.
+A shove has no undo.
+The undo of a mount or a dismount lays the zones that follow the rider again where it is back, and catches nobody.
+
+The creatures a zone lists to the screens (`occupantsFor`) are the ones inside as the zone asks it: Silence and Stinking Cloud list only who has every square inside, the other zones who has any.
 
 ## Catching a creature
 
@@ -105,7 +110,7 @@ None of the SRD's zones deals a damage with no save at the start of a turn; a ta
 ## Moving a zone
 
 - Spirit Guardians follows its caster (`followCaster`).
-- Cloudkill drifts at the start of its caster's turn (`driftZones`): `moving.PlanPush` from the caster's square, `zonedef.DriftFt` (10) long, so it stops at a wall; a cloud on the caster's own square stays.
+- Cloudkill drifts at the start of its caster's turn (`driftZones`): `moving.PlanPush` from the caster's stored square, `zonedef.DriftFt` (10) long, so it stops at a wall; a cloud on the caster's own square stays.
 - Moonbeam is moved by `MoveSpellZone` (`zones_move.go`), a keyed `write` of kind `spell_zone_moved`. A player must be the caster's player, on the caster's turn (`mustActNow`), with the action free (it is spent), and within `zonedef.MoveRangeFt` (60) of the zone's origin (`TARGET_OUT_OF_REACH` with `missing_ft`); the square must be on the map and not a wall. The master moves any zone but a wall, with none of that. A wall is not moved (`failed_precondition`): the master ends it and the spell is cast again. A zone the caller does not read is `not_found`, as one that does not exist. The creatures the new area reaches are caught by `relocate`, the same step that follows and drifts.
 
 ## Zones that block sight
@@ -119,8 +124,7 @@ A hidden caster's cloud or wall still blocks sight.
 
 ## Stinking Cloud
 
-A creature that starts its turn with its square in the cloud makes a Constitution save, and on a failure its action for the turn is spent (`retchOnTheTurn`).
-Creatures occupy one square, so "wholly inside" means the creature's square is in the cloud.
+A creature completely within the cloud at the start of its turn makes a Constitution save, and on a failure its action for the turn is spent (`retchOnTheTurn`).
 A creature immune to poison damage or to the poisoned condition is not asked (`immuneToRetching`).
 Nothing else counts: no rule reads the creature's type, because the SRD data has none for this.
 The text a player reads when asked is in `apiwords.ZoneSave`.
@@ -129,8 +133,9 @@ The text a player reads when asked is in `apiwords.ZoneSave`.
 
 Silence (`zonedef.open`, `Silences`) asks nobody and the cast hits nobody; the zone is a sphere of 20 feet that does not spread around corners.
 Its three effects are read where they matter, from the zones of the combat; none is stored on a creature.
-Creatures occupy one square, so "entirely inside" is the creature's square in the sphere.
-`occupiedSquares` (`zones_silence.go`) is the one place that says which squares a creature covers, and `zone.holds` asks that all of them are in the zone.
+"Entirely inside" is every square of the creature that is on the map being in the sphere.
+Silence and Stinking Cloud ask it this way (`zonedef.Def.Wholly`, read by `zone.holds`); every other zone takes a creature with any square inside.
+`occupiedSquares` (`zones_silence.go`) says which squares those are; a rider's are its mount's.
 `silencedBy` says a combatant is entirely inside any Silence of the combat.
 
 - **Verbal gate.** `castFlow.checkSilence` runs right after `pickSlot`, before anything is spent.
@@ -157,12 +162,12 @@ Creatures occupy one square, so "entirely inside" is the creature's square in th
 
 Spike Growth (`zonedef.Spikes`) is a cylinder of 20 feet of radius at a point, difficult terrain, concentration up to 10 minutes (100 rounds).
 It asks no saving throw and the cast hits nobody.
-A creature that moves through the area takes 2d4 piercing damage for every square it enters inside it (`spikeCatch`).
+A creature that travels takes 2d4 piercing damage for every step on which it has a square inside (`spikeCatch`); a mount or a dismount is one step.
 The damage is a pending damage awaiting its roll, with the caster as attacker, rolled by whoever rolls the caster's damage (`catchWithoutSave`).
-A move of several squares is one pending damage with the dice multiplied by the squares crossed inside.
-Only a movement that crosses squares counts: a walk, a push, a shove and the drag of a grappled creature (`zoneStep.Travels`).
+A move of several squares is one pending damage with the dice multiplied by the steps inside.
+Only a movement that crosses squares counts: a walk, a push, a shove and the drag of a grappled creature (`zoneStep.Travels`), and a mount or a dismount (`zoneStep.Ride`).
 The dragged creature is hurt for the squares it travels, and its grappler for its own.
-A creature in the air takes no Spike Growth damage; one that comes down takes it for the square it lands on (`moving.Step.Lands`), and for a rider the areas read whether its mount is in the air (`carrierOf`).
+A creature in the air takes no Spike Growth damage; one that comes down takes it once for the landing, when a square of its space is in it (`moving.Step.Lands`), and for a rider the areas read whether its mount is in the air (`carrierOf`).
 A rider takes what its mount enters, a hidden mount's landing included, as with a walk of the mount.
 A jump, a teleport and the master's placement cross no square, so they hurt nobody.
 A jump from the air, a placement or forced move that says `WALK` to a creature in the air, and a Misty Step off a mount in the air bring it down, and it takes the square it comes down on.
@@ -257,7 +262,7 @@ Whether an NPC attacks a player it cannot see with disadvantage is not ruled, no
   A restraint is held by the area, and its window closes with it.
   The undo of the cast closes every window of the cast.
   Under the rule that reveals hidden creatures hit by an area, a creature caught at the cast appears when the master answers (`revealCaught`), as an ordinary reveal, and the undo of the cast hides it again.
-  Otherwise a player reads the wait any window gives.
+  Otherwise the wait for it follows the rule of a saving throw's wait ([Reactions](reactions.md), `tellsWait`).
   The cast's own line lists no save for that creature, as for a player's character, and the line of the save follows the answer.
   An NPC without the trait, or with no use left, is rolled at once.
   A zone's save counts the spell as magic: advantages against magic apply, as for any save against a spell.

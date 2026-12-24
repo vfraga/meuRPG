@@ -73,7 +73,11 @@ func applyGrapple(ctx context.Context, c *combatTx, grappler, target playdb.Comb
 	if err := setConditionsOf(ctx, c, target, conditions); err != nil {
 		return err
 	}
-	ft, _ := distanceFt(grappler, target)
+	cs, err := listCombatants(ctx, c) // the feet are between the spaces the two hold, mounts included
+	if err != nil {
+		return err
+	}
+	ft, _ := distanceFt(cs, grappler, target)
 	if err := c.q.UpsertHold(ctx, playdb.UpsertHoldParams{
 		GrappledID: target.ID, EncounterID: c.enc.ID, GrapplerID: grappler.ID, EscapeDc: escapeDC, CreatedAt: c.now, ActionKey: action, Restrained: byHold, MadeBy: madeBy, ReachRule: int32(playv1.MasterRule_MASTER_RULE_REACH), Feet: ft,
 	}); err != nil {

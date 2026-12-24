@@ -9,8 +9,6 @@ import (
 	"slices"
 	"time"
 
-	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
-
 	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
 	"google.golang.org/protobuf/proto"
@@ -21,8 +19,10 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/logging"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/sessiontell"
+	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/puzzlekinds"
 )
 
 // What the players do with a puzzle: see which are shown, read one, and move.
@@ -73,7 +73,7 @@ func (s *Service) ListShownPuzzles(
 	}
 	res := &playv1.ListShownPuzzlesResponse{}
 	for _, r := range rows {
-		kind := kindByStored(r.PuzzleKind)
+		kind := puzzlekinds.ByStored(r.PuzzleKind)
 		if kind == nil {
 			continue // a kind this server does not know: nothing to play
 		}
@@ -85,19 +85,9 @@ func (s *Service) ListShownPuzzles(
 			}
 			stopped = stopOf(puzzleDef{onWrong: on}, playdb.PuzzleRun{SolvedAt: r.SolvedAt, MovesMade: r.MovesMade, RoundStartSeq: r.RoundStartSeq, RoundStartedAt: r.RoundStartedAt}, s.now()) != playv1.PuzzleStopReason_PUZZLE_STOP_REASON_UNSPECIFIED
 		}
-		res.Puzzles = append(res.Puzzles, &playv1.PuzzleSummary{PuzzleId: r.PuzzleID, Name: r.PuzzleName, Kind: kind.id(), Solved: r.SolvedAt != nil, Stopped: stopped})
+		res.Puzzles = append(res.Puzzles, &playv1.PuzzleSummary{PuzzleId: r.PuzzleID, Name: r.PuzzleName, Kind: kind.ID(), Solved: r.SolvedAt != nil, Stopped: stopped})
 	}
 	return connect.NewResponse(res), nil
-}
-
-// kindByStored finds a kind by its stored name.
-func kindByStored(stored string) puzzleKind {
-	for _, k := range allKinds {
-		if k.stored() == stored {
-			return k
-		}
-	}
-	return nil
 }
 
 // GetPuzzleRun implements playv1connect.PuzzleServiceHandler.
@@ -353,11 +343,11 @@ func (s *Service) applyMove(ctx context.Context, tx pgx.Tx, session playdb.GameS
 	if err != nil {
 		return nil, err
 	}
-	last := &playv1.PuzzleLastMove{Move: mv, Changed: out.changed, Wrong: out.wrong, Step: out.step}
+	last := &playv1.PuzzleLastMove{Move: mv, Changed: out.Changed, Wrong: out.Wrong, Step: out.Step}
 	if d.solution.GetSequence() != nil {
 		last.PlaysAtMove = run.Plays // a later play of the sequence ends the note about a wrong bell
 	}
-	if out.wrong {
+	if out.Wrong {
 		// "Ao errar": the trap fires in this transaction, with the move; the attempt is
 		// the move itself, marked wrong below, and so is its count toward the limits.
 		if last.TrapName, err = s.fireWrongTrap(ctx, tx, q, session, m, who, d, key, now, res); err != nil {
@@ -418,8 +408,8 @@ func (s *Service) checkMayMove(ctx context.Context, tx pgx.Tx, q *playdb.Queries
 	if !has {
 		return link.Character{}, puzzleBlocked(playv1.PuzzleBlockedReason_PUZZLE_BLOCKED_REASON_NO_CHARACTER, "you have no living character to play with")
 	}
-	if g, ok := d.kind.(gatedKind); ok {
-		if err := g.gate(d, run, now); err != nil {
+	if d.kind.ID() == playv1.PuzzleKind_PUZZLE_KIND_SEQUENCE {
+		if err := sequenceGate(d, run, now); err != nil {
 			return link.Character{}, err
 		}
 	}
@@ -446,19 +436,19 @@ func checkAttemptsLeft(ctx context.Context, q *playdb.Queries, m authz.Membershi
 }
 
 // playMove applies the move to the run's state and says whether it solved the puzzle.
-func playMove(d puzzleDef, run playdb.PuzzleRun, mv *playv1.PuzzleMove) (moveOutcome, bool, error) {
+func playMove(d puzzleDef, run playdb.PuzzleRun, mv *playv1.PuzzleMove) (puzzlekinds.Outcome, bool, error) {
 	state := &playv1.PuzzleState{}
 	if err := fromJSON(run.State, state); err != nil {
-		return moveOutcome{}, false, err
+		return puzzlekinds.Outcome{}, false, err
 	}
-	out, err := d.kind.move(d, state, mv)
+	out, err := d.kind.Move(d.ofKind(), state, mv)
 	if err != nil {
-		return moveOutcome{}, false, err
+		return puzzlekinds.Outcome{}, false, puzzleRefused(err)
 	}
-	solved := out.solved
+	solved := out.Solved
 	if !solved {
-		if solved, err = d.kind.solved(d, out.state); err != nil {
-			return moveOutcome{}, false, err
+		if solved, err = d.kind.Solved(d.ofKind(), out.State); err != nil {
+			return puzzlekinds.Outcome{}, false, puzzleRefused(err)
 		}
 	}
 	return out, solved, nil
@@ -467,7 +457,7 @@ func playMove(d puzzleDef, run playdb.PuzzleRun, mv *playv1.PuzzleMove) (moveOut
 // moveStep is what a move did, ready to be written.
 type moveStep struct {
 	puzzleID string
-	out      moveOutcome
+	out      puzzlekinds.Outcome
 	last     *playv1.PuzzleLastMove
 	solved   bool
 	now      time.Time
@@ -478,7 +468,7 @@ type moveStep struct {
 func (s *Service) savePuzzleMove(ctx context.Context, tx pgx.Tx, q *playdb.Queries, session playdb.GameSession, m authz.Membership, who link.Character, key string, mv *playv1.PuzzleMove, st moveStep, res *moveResult) (runNames, error) {
 	run, d, now := res.run, res.d, st.now
 	p := playdb.SavePuzzleRunParams{
-		ID: run.ID, Seed: run.Seed, Start: run.Start, State: toJSON(st.out.state), ReleasedHints: run.ReleasedHints, ShownAt: run.ShownAt,
+		ID: run.ID, Seed: run.Seed, Start: run.Start, State: toJSON(st.out.State), ReleasedHints: run.ReleasedHints, ShownAt: run.ShownAt,
 		ClosedAt: run.ClosedAt, SolvedAt: run.SolvedAt, SolvedByCharacterID: run.SolvedByCharacterID, SolveOutcome: run.SolveOutcome,
 		LastMoverCharacterID: &who.ID, LastMove: toJSON(st.last), LastMovedAt: &now,
 		MovesMade: run.MovesMade + 1, Revision: run.Revision + 1, UpdatedAt: now,
@@ -504,7 +494,7 @@ func (s *Service) savePuzzleMove(ctx context.Context, tx pgx.Tx, q *playdb.Queri
 	}
 	if _, err := q.InsertPuzzleMove(ctx, playdb.InsertPuzzleMoveParams{
 		RunID: run.ID, Seq: saved.MovesMade, UserID: &m.UserID, CharacterID: &who.ID, IdempotencyKey: key,
-		Move: toJSON(mv), Revision: saved.Revision, Solved: st.solved, Wrong: st.out.wrong, CreatedAt: now,
+		Move: toJSON(mv), Revision: saved.Revision, Solved: st.solved, Wrong: st.out.Wrong, CreatedAt: now,
 	}); err != nil {
 		return nil, fmt.Errorf("record the move: %w", err)
 	}
@@ -514,7 +504,7 @@ func (s *Service) savePuzzleMove(ctx context.Context, tx pgx.Tx, q *playdb.Queri
 			return nil, err
 		}
 	}
-	res.run, res.solved, res.wrong = saved, st.solved, st.out.wrong
+	res.run, res.solved, res.wrong = saved, st.solved, st.out.Wrong
 	return runNames{who.ID: who.Name}, nil
 }
 

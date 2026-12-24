@@ -113,7 +113,7 @@ func AfterFirst(creature combat.Creature) *Modes {
 		return nil
 	}
 	creature.AttackedAdvantage = ""
-	rest := combat.AttackMode(combat.AttackScene{Target: creature, Ranged: true}).Sources
+	rest := combat.AttackMode(combat.AttackScene{Target: creature, Ranged: true, AttackerNeedsNoSight: true}).Sources // a trap relies on no sight
 	return &Modes{Mode: combat.Resolve(rest), Sources: rest}
 }
 

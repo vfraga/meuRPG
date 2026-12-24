@@ -50,6 +50,7 @@ import {
   type Encounter,
   EncounterMode,
   EncounterStatus,
+  type Combatant,
 } from '../../../gen/meurpg/play/v1/combat_pb';
 import { combatant, encounter } from '../../core/combat/combat-testing';
 import { endPhone, startPhone } from '../campaign-detail/phone-testing';
@@ -2944,6 +2945,46 @@ describe('LiveSession', () => {
       await settle(fixture);
       expect(get).toHaveBeenCalledTimes(1);
     });
+
+    const ogre = (over: Partial<Combatant> = {}) =>
+      combatant({ id: 'b', label: 'Ogro', col: 2, row: 2, spaceSquares: 2, ...over });
+    const squeezedOgre = () =>
+      ogre({
+        squeezed: true,
+        squeezedSquares: [{ col: 2, row: 2 }] as Combatant['squeezedSquares'],
+      });
+    const moveB = { kind: 'combatantMoved', encounterId: 'e1', combatantId: 'b', col: 7, row: 8 };
+
+    for (const [name, mover, others, after] of [
+      ['a big creature that walks into a smaller space', ogre(), [], squeezedOgre()],
+      ['a squeezed creature that walks out of it', squeezedOgre(), [], ogre()],
+      [
+        'a rider on a big mount',
+        ogre({ mountedOnId: 'h' }),
+        [ogre({ id: 'h', label: 'Cavalo', riderId: 'b' })],
+        ogre({ mountedOnId: 'h' }),
+      ],
+      [
+        'a mount whose rider takes more than a square',
+        ogre({ spaceSquares: 0, riderId: 'h' }),
+        [ogre({ id: 'h', label: 'Cavaleiro', mountedOnId: 'b' })],
+        ogre({ spaceSquares: 0, riderId: 'h' }),
+      ],
+    ] as const) {
+      it(`reads the combat again for a move of ${name}`, async () => {
+        const { fixture, get, state } = await withCombat(
+          running({ combatants: [mover, ...others] }),
+        );
+        get.mockResolvedValue(
+          running({ revision: 6, combatants: [{ ...after, col: 7, row: 8 }, ...others] }),
+        );
+        source.push(moveB as LiveEventVm);
+        await settle(fixture);
+        expect(get).toHaveBeenCalledTimes(1);
+        const moved = state.encounter()?.combatants.find((c) => c.id === 'b');
+        expect([moved?.col, moved?.row, moved?.squeezed]).toEqual([7, 8, after.squeezed]);
+      });
+    }
 
     it('reads a combat without a map again on a move, and leaves the traps alone', async () => {
       const { fixture, get } = await withCombat(running({ mode: EncounterMode.THEATRE }));

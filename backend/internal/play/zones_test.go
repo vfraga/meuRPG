@@ -248,7 +248,8 @@ func TestSpiritGuardiansFollowsTheCasterAndHitsWhoItReaches(t *testing.T) {
 	t.Parallel()
 	c := zoneCave(t)
 	c.zoneFight(t)
-	c.mustMove(t, c.master, "Ogro", 11, 7) // outside the aura at (5,7), inside the one at (9,7)
+	c.mustMove(t, c.master, "Pensantus", 14, 7) // clear of the ogre's squares
+	c.mustMove(t, c.master, "Ogro", 11, 7)      // outside the aura at (5,7), inside the one at (9,7)
 	c.castSpiritGuardians(t, 3)
 	if cur, _, _ := c.hp(t, "Ogro"); cur != 59 {
 		t.Fatalf("the ogre's hit points = %d, want 59", cur)
@@ -390,6 +391,7 @@ func TestAPushIntoTheAreaHitsAsAnEntry(t *testing.T) {
 	t.Parallel()
 	c := zoneCave(t)
 	e := c.zoneFight(t)
+	c.mustMove(t, c.master, "Pensantus", 13, 7) // just east of the ogre to be
 	c.mustMove(t, c.master, "Ogro", 11, 7)
 	c.mustMove(t, c.caio, "Toren", 7, 7)
 	c.castSpiritGuardians(t, 3) // covers columns 4 to 10 of row 7
@@ -508,6 +510,7 @@ func TestMistyStepIntoAZoneHitsAsAnEntryOnce(t *testing.T) {
 		return a.caio.caster(t, a.campaignID, "Toren", "class:druid", "race:human", 3, abilities(12, 12, 14, 16, 10), nil, nil, nil, []string{moonbeamKey})
 	})
 	e := c.zoneFight(t)
+	c.mustMove(t, c.master, "Ogro", 17, 2) // the landing square is free
 	c.mustCastArea(t, c.caio, "Toren", moonbeamKey, slotOfLevel(2), at(8, 7), nil)
 	c.passTo(t, e, "Pensantus")
 	if _, err := c.misty(t, c.ana, at(8, 7)); err != nil {

@@ -31,6 +31,7 @@ The line of a Parry the server used on an attack is written just before the atta
 The master's choice of a monster's Parry mode (`monster_reaction_mode_set`) never closes the chain: the undo goes on to the action before it.
 The master's switch of the sunlight (`sunlight_set`, secret, no log line) is the same: it never closes the chain.
 The closing of a reminder of a hit (a `hit_rider` event marked `reminder`, secret, no log line) is the same (`chainReminder`): the undo goes on to the damage, which takes the reminder away.
+So is the master's choice of who reads a concentration's name (`concentration_name_set`, secret, no log line).
 The drop of a held roll (`held_roll_dropped`, secret, no log line) is not one of the events the undo reads: `ListRecentSessionEvents` leaves it out, so no rule of the chain and no walk over the older events meets it.
 Any later event that is not undoable leaves `NOTHING_TO_UNDO`, because undoing over it would stop being a restoration of what was before.
 

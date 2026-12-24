@@ -7,6 +7,7 @@ import type { CombatState } from '../../../../core/combat/combat-state';
 import { combatant, encounter } from '../../../../core/combat/combat-testing';
 import { settle } from '../../../../../test-settle';
 import { NpcCard } from './npc-card';
+import { distanceText } from './npc-card-view';
 import { fakeCombatClient } from '../../../../core/combat/combat-client-testing';
 
 /** What the master's card says: the result of the roll, the stats, the area spells and why a roll is off. */
@@ -203,14 +204,9 @@ describe('NpcCard: the words of the card', () => {
   });
 
   it('says how far a target is and when it is out of reach', () => {
-    const f = open();
-    const card = f.componentInstance as unknown as {
-      distance(ft: number | undefined, tooFar: boolean): string;
-      coverNote(t: { cover: number; coverSource: number }): string;
-    };
-    expect(card.distance(undefined, false)).toBe('');
-    expect(card.distance(10, false).replace(/\u00a0/g, ' ')).toBe('a 3,0 m');
-    expect(card.distance(undefined, true)).toBe('fora do alcance');
-    expect(card.distance(10, true).replace(/\u00a0/g, ' ')).toBe('a 3,0 m, fora do alcance');
+    expect(distanceText(undefined, false)).toBe('');
+    expect(distanceText(10, false).replace(/\u00a0/g, ' ')).toBe('a 3,0 m');
+    expect(distanceText(undefined, true)).toBe('fora do alcance');
+    expect(distanceText(10, true).replace(/\u00a0/g, ' ')).toBe('a 3,0 m, fora do alcance');
   });
 });

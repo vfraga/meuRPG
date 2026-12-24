@@ -183,6 +183,7 @@ export abstract class CombatViewPartsDirective extends CombatViewActingDirective
         ? `${o.objectInteractionUsed}|${o.actionUsed}|${o.bonusActionUsed}|${o.armorClassBonus}`
         : '';
     },
+    armorClassMin: () => this.own()?.armorClassMin ?? 0,
   });
 
   /** The master's questions about the rolls that wait for their roller (kept in step with the combat's, in its effects). */

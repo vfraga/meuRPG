@@ -18,6 +18,11 @@
       "before": 1,
       "after": 1,
       "extra": 1,
+      "weapon": {
+        "name": "x",
+        "level": 1
+      },
+      "said": true,
       "ac": 1,
       "blessed": true
     }

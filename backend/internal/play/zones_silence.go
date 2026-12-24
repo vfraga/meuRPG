@@ -3,6 +3,7 @@ package play
 import (
 	"context"
 	"errors"
+	"fmt"
 	"slices"
 
 	"connectrpc.com/connect"
@@ -13,9 +14,8 @@ import (
 )
 
 // What Silence does (SRD 5.1) to a creature entirely inside its sphere: it is immune to thunder damage, it is
-// deafened, and it cannot cast a spell with a verbal component. Every combatant occupies one square, so
-// "entirely inside" is that square being in the zone; occupiedSquares is the one place that says which squares a
-// creature covers. The zone asks nobody and has no trigger: the three effects are read where they matter, from the
+// deafened, and it cannot cast a spell with a verbal component. "Entirely inside" is every square of
+// occupiedSquares being in the zone. The zone asks nobody and has no trigger: the three effects are read where they matter, from the
 // zones of the combat. The deafened condition is derived, never stored, so it ends with the zone or the step out.
 
 const (
@@ -25,36 +25,44 @@ const (
 	conditionDeafened = "condition:deafened"
 )
 
-// occupiedSquares are the squares the combatant covers: none off the map, one on it.
-func occupiedSquares(c playdb.Combatant) []grid.Square {
+// occupiedSquares are the squares of the combatant's space that are on the grid: the ones past its edge do not exist.
+// cs are for a rider's mount. A combatant that is not on the map has none.
+func occupiedSquares(board grid.Grid, cs []playdb.Combatant, c playdb.Combatant) []grid.Square {
 	if !placed(c) {
 		return nil
 	}
-	return []grid.Square{squareOfCombatant(c)}
+	return spaceOf(cs, c).On(board)
 }
 
-// holds says every square of the combatant is in the zone.
-func (z *zone) holds(c playdb.Combatant) bool {
-	sq := occupiedSquares(c)
-	if len(sq) == 0 {
-		return false
+// boardOf is the grid of the encounter.
+func boardOf(enc playdb.Encounter) grid.Grid {
+	return grid.Grid{Columns: int(enc.GridColumns), Rows: int(enc.GridRows)}
+}
+
+// mountsOf reads the combatants for a rider alone, whose space is its mount's, when some zone of zs asks for it.
+func mountsOf(ctx context.Context, q *playdb.Queries, encounterID string, who playdb.Combatant, zs []*zone) ([]playdb.Combatant, error) {
+	if who.MountedOnID == nil || len(zs) == 0 {
+		return nil, nil
 	}
-	for _, s := range sq {
-		if !z.has(s) {
-			return false
-		}
+	cs, err := q.ListCombatants(ctx, encounterID)
+	if err != nil {
+		return nil, fmt.Errorf("list the combatants: %w", err)
 	}
-	return true
+	return cs, nil
 }
 
 // silencedBy says the combatant is entirely inside a Silence among the zones.
-func silencedBy(zs []*zone, c playdb.Combatant) bool {
-	for _, z := range zs {
-		if z.def.Silences && z.holds(c) {
-			return true
-		}
+func silencedBy(zs []*zone, board grid.Grid, cs []playdb.Combatant, c playdb.Combatant) bool {
+	return slices.ContainsFunc(zs, func(z *zone) bool { return z.def.Silences && z.holds(board, cs, c) })
+}
+
+// holds says the creature is inside the zone as the zone asks it (zonedef.Def.Wholly).
+func (z *zone) holds(board grid.Grid, cs []playdb.Combatant, c playdb.Combatant) bool {
+	sq := occupiedSquares(board, cs, c)
+	if !z.def.Wholly {
+		return slices.ContainsFunc(sq, z.has)
 	}
-	return false
+	return len(sq) > 0 && !slices.ContainsFunc(sq, func(s grid.Square) bool { return !z.has(s) })
 }
 
 // silenceImmunity is the immunity to thunder damage that a Silence gives, as a step of the damage.
@@ -65,10 +73,10 @@ func silenceImmunity() combat.Modifier {
 
 // withSilenceDeaf gives each combatant entirely inside a Silence the deafened condition, for the view. The slice
 // is a copy where it changes, so nothing stored is touched; a creature already deafened is left as it is.
-func withSilenceDeaf(cs []playdb.Combatant, zs []*zone) []playdb.Combatant {
+func withSilenceDeaf(board grid.Grid, cs []playdb.Combatant, zs []*zone) []playdb.Combatant {
 	var out []playdb.Combatant
 	for i, c := range cs {
-		if c.Defeated || !silencedBy(zs, c) || slices.Contains(c.Conditions, conditionDeafened) {
+		if c.Defeated || !silencedBy(zs, board, cs, c) || slices.Contains(c.Conditions, conditionDeafened) {
 			continue
 		}
 		if out == nil {
@@ -88,21 +96,41 @@ func errMute() error {
 	return connect.NewError(connect.CodeFailedPrecondition, errors.New("the caster cannot speak where it stands: a spell with a verbal component cannot be cast"))
 }
 
-// mutedIn says the combatant is entirely inside a Silence of the combat.
-func mutedIn(ctx context.Context, q *playdb.Queries, encounterID string, who playdb.Combatant) (bool, error) {
+// silencing are the zones that are a Silence.
+func silencing(zs []*zone) []*zone {
+	return slices.DeleteFunc(slices.Clone(zs), func(z *zone) bool { return !z.def.Silences })
+}
+
+// mutedIn says the combatant is entirely inside a Silence of the combat. held are the combatants when the caller has
+// them, else nil.
+func mutedIn(ctx context.Context, q *playdb.Queries, encounterID string, who playdb.Combatant, held []playdb.Combatant) (bool, error) {
 	if !placed(who) {
 		return false, nil
 	}
 	zs, err := readZonesOf(ctx, q, encounterID)
-	if err != nil {
+	if zs = silencing(zs); err != nil || len(zs) == 0 {
 		return false, err
 	}
-	return silencedBy(zs, who), nil
+	cs := held
+	if cs == nil {
+		if cs, err = mountsOf(ctx, q, encounterID, who, zs); err != nil {
+			return false, err
+		}
+	}
+	var board grid.Grid
+	if spaceOf(cs, who).Side > 1 { // one square is always on the grid
+		enc, err := q.GetEncounterByID(ctx, encounterID)
+		if err != nil {
+			return false, fmt.Errorf("read the encounter: %w", err)
+		}
+		board = boardOf(enc)
+	}
+	return silencedBy(zs, board, cs, who), nil
 }
 
 // refuseMuted refuses the cast of a spell with a verbal component to a caster entirely inside a Silence.
-func refuseMuted(ctx context.Context, c *combatTx, caster playdb.Combatant) error {
-	muted, err := mutedIn(ctx, c.q, c.enc.ID, caster)
+func refuseMuted(ctx context.Context, c *combatTx, caster playdb.Combatant, held []playdb.Combatant) error {
+	muted, err := mutedIn(ctx, c.q, c.enc.ID, caster, held)
 	if err != nil {
 		return err
 	}
@@ -117,5 +145,5 @@ func (f *castFlow) checkSilence(ctx context.Context) error {
 	if !f.sp.Verbal {
 		return nil
 	}
-	return refuseMuted(ctx, f.c, f.caster)
+	return refuseMuted(ctx, f.c, f.caster, f.cs)
 }

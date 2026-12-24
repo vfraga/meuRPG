@@ -25,7 +25,7 @@
     />
   </div>
 
-  <app-combatant-tags class="card__states" [names]="conditions()" [label]="subject().label" [states]="subject().states" [sources]="subject().conditionSources" [people]="encounter().combatants" />
+  <app-combatant-tags class="card__states" [names]="conditions()" [effectLabels]="subject().effectLabels" [label]="subject().label" [states]="subject().states" [sources]="subject().conditionSources" [people]="encounter().combatants" />
   <app-rage-status class="card__rage" [subject]="subject()" [busy]="turnBusy()" (endRage)="endRage.emit(subject().id)" />
 
   @if (full()) {
@@ -33,7 +33,7 @@
       [subject]="subject()"
       [theatre]="theatre()"
       [block]="block()"
-      [actionChip]="attackRoutine.chip()"
+      [actionChip]="turn.actionChip()"
       [npc]="isNpc()"
       [covered]="offerOpen() && isNpc()"
       [class.numbers--bare]="!framed()"
@@ -81,13 +81,13 @@
       @if (!isNpc()) {
         <!-- A player's own turn, seen by the master in a combat without a map: the movement he may spend for them, and the damage below. -->
       } @else if (attacks().length) {
-        @if (attackRoutine.current(); as r) {
+        @if (turn.routine(); as r) {
           <div class="multi" role="group" aria-label="Ataques múltiplos">
-            @if (attackRoutine.all().length > 1) {
+            @if (turn.routines().length > 1) {
               <mat-form-field appearance="outline" class="aim__field" subscriptSizing="dynamic" data-routine-select>
                 <mat-label>Ataques múltiplos</mat-label>
-                <mat-select [value]="attackRoutine.index()" (valueChange)="attackRoutine.index.set($event)">
-                  @for (opt of attackRoutine.all(); track $index) {
+                <mat-select [value]="turn.routineIdx()" (valueChange)="turn.routineIdx.set($event)">
+                  @for (opt of turn.routines(); track $index) {
                     <mat-option [value]="$index">{{ opt.label }}</mat-option>
                   }
                 </mat-select>
@@ -95,13 +95,13 @@
             } @else {
               <p class="multi__line">Ataques múltiplos: {{ r.label }}</p>
             }
-            @if (attackRoutine.made() > 0 || attackRoutine.underWay()) {
+            @if (turn.made() > 0 || turn.underWay()) {
               <p class="offer__why" role="status">
-                {{ attackRoutine.done() ? (attackRoutine.ended() ? 'Ataques encerrados.' : 'Ataques múltiplos concluídos.') : attackRoutine.made() + ' de ' + attackRoutine.of() + ' ataques feitos' }}
+                {{ turn.routineDone() ? (turn.ended() ? 'Ataques encerrados.' : 'Ataques múltiplos concluídos.') : turn.made() + ' de ' + turn.of() + ' ataques feitos' }}
               </p>
             }
-            @if (attackRoutine.underWay()) {
-              <button matButton="outlined" type="button" class="offer" (click)="attackRoutine.end()">
+            @if (turn.underWay()) {
+              <button matButton="outlined" type="button" class="offer" (click)="turn.end()">
                 <mat-icon aria-hidden="true">stop_circle</mat-icon>Encerrar os ataques
               </button>
             }
@@ -115,12 +115,16 @@
           <mat-form-field appearance="outline" class="aim__field" subscriptSizing="dynamic">
             <mat-label>Alvo</mat-label>
             <mat-select [value]="targetId()" (valueChange)="pickTarget($event)" [disabled]="!targets().length">
+              <mat-select-trigger>
+                <app-aim-words [targets]="targets()" [who]="targetId()" [combatants]="encounter().combatants" />
+              </mat-select-trigger>
               @for (t of targets(); track t.combatantId) {
                 <mat-option [value]="t.combatantId">
-                  {{ t.label }}{{ distance(t.distanceFt, t.tooFar) ? ' · ' + distance(t.distanceFt, t.tooFar) : '' }}{{ coverNote(t) }}
+                  <app-aim-words [targets]="targets()" [who]="t.combatantId" />
                   @if (breaksRule(t)) {
                     <mat-icon class="aim__gavel" aria-hidden="true">gavel</mat-icon>
                   }
+                  <app-squeezed-mark [combatants]="encounter().combatants" [who]="t.combatantId" />
                 </mat-option>
               }
             </mat-select>
@@ -141,6 +145,7 @@
               <p class="offer__why">Acerto crítico automático (a 1,5 m de alvo paralisado ou inconsciente)</p>
             }
           }
+          <app-duplicate-die [state]="dups" />
           @if (faceCount() === 1) {
             <app-roll-picker
               class="aim__roll"
@@ -152,7 +157,10 @@
               [modifier]="attack()?.attackBonus ?? 0"
               appLabel="Rolar ataque"
               [busy]="!canRoll()"
-              [describedBy]="ruleLineId()"
+              [waiting]="dups.waits()"
+              [describedBy]="rollNotes()"
+              [leadIn]="dups.leadIn()"
+              [(typing)]="typing"
               (app)="rollApp()"
               (typed)="rollTyped($event)"
             />
@@ -167,7 +175,10 @@
               appLabel="Rolar 2d20 no app"
               [hint]="pairHint()"
               [busy]="!canRoll()"
-              [describedBy]="ruleLineId()"
+              [waiting]="dups.waits()"
+              [describedBy]="rollNotes()"
+              [leadIn]="dups.leadIn()"
+              [(typing)]="typing"
               (app)="rollApp()"
               (typed)="rollTypedPair($event)"
             />

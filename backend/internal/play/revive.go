@@ -64,7 +64,7 @@ func (s *Service) ReviveInCombat(ctx context.Context, tx pgx.Tx, campaignID, cha
 		return "", fmt.Errorf("clear the old effects of the revived character: %w", err)
 	}
 	tellOf(t).steps().effectsTold(characterEffects(gone)...)
-	if _, _, err := s.vitals.SetArmorBase(ctx, tx, campaignID, characterID, 0); err != nil && connect.CodeOf(err) != connect.CodeNotFound {
+	if _, _, err := s.vitals.SetEffectArmor(ctx, tx, campaignID, characterID, 0, 0); err != nil && connect.CodeOf(err) != connect.CodeNotFound {
 		return "", err
 	}
 	return s.settleCombatFor(ctx, tx, campaignID, characterID, actorUserID, at, t, true)

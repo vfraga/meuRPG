@@ -26,6 +26,7 @@ The master's map has one row of token marks ("Personagem · NPC · Escondido (s�
 
 Below every master's map, `app-map-layers-legend` lists only what the map draws, in the same order everywhere: wall, difficult terrain, the covers, doors (closed, open, locked, portcullis, secret), then the marks and tokens. Painted light is called "Claro", "Penumbra", "Escuro" everywhere.
 A swatch is `.mr-swatch` (22 px, `aria-hidden`); the words carry the meaning.
+The combat map's legend adds "Espremido" (the NPC token with the `compress` mark) while a creature stands squeezed ([combat.md](combat.md#the-map)).
 
 ## Layers (`shared/map-layers`)
 

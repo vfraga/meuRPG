@@ -202,3 +202,30 @@ describe("the move page reads the server's options", () => {
     );
   });
 });
+
+describe('the cost of squeezing (#973)', () => {
+  const square = (over: Record<string, unknown>) => create(ReachableSquareSchema, over);
+  const plainText = (t: string) => t.replace(/\u00a0/g, ' ');
+
+  it('says what squeezing adds, after the other extras', () => {
+    const { parts, note } = extrasOf(square({ swimExtraDft: 50, squeezeExtraDft: 100 }));
+    expect(parts.map((p) => [p.kind, plainText(p.text)])).toEqual([
+      ['swim', '+1,5 m nadando'],
+      ['squeeze', '+3,0 m espremendo-se'],
+    ]);
+    expect(note).toBe('');
+  });
+
+  it("adds a squeezed crawl's parts up to the cost", () => {
+    const both = square({ pathDft: 100, crawlExtraDft: 100, squeezeExtraDft: 50 });
+    expect(plainText(extraBreakdown(both))).toBe(
+      '3,0 m do caminho + 3,0 m rastejando + 1,5 m espremendo-se.',
+    );
+  });
+
+  it('breaks down a squeeze on its own', () => {
+    expect(plainText(extraBreakdown(square({ pathDft: 100, squeezeExtraDft: 100 })))).toBe(
+      '3,0 m do caminho + 3,0 m espremendo-se.',
+    );
+  });
+});

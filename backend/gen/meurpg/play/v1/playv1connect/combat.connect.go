@@ -81,6 +81,9 @@ const (
 	// CombatServiceSetCombatantSideProcedure is the fully-qualified name of the CombatService's
 	// SetCombatantSide RPC.
 	CombatServiceSetCombatantSideProcedure = "/meurpg.play.v1.CombatService/SetCombatantSide"
+	// CombatServiceSetConcentrationNameSeenProcedure is the fully-qualified name of the CombatService's
+	// SetConcentrationNameSeen RPC.
+	CombatServiceSetConcentrationNameSeenProcedure = "/meurpg.play.v1.CombatService/SetConcentrationNameSeen"
 	// CombatServiceSetCombatantMountProcedure is the fully-qualified name of the CombatService's
 	// SetCombatantMount RPC.
 	CombatServiceSetCombatantMountProcedure = "/meurpg.play.v1.CombatService/SetCombatantMount"
@@ -255,9 +258,10 @@ type CombatServiceClient interface {
 	// starts hidden unless the request says otherwise (question 31).
 	//
 	// Each combatant starts on the square of its character's token on the
-	// map, if it has one (snapped to a square), and unplaced otherwise: the
-	// master places it (MoveCombatant). Every NPC's initiative is rolled at
-	// once by the app, one roll for each copy (RN-19). The players roll
+	// map, if it has one (snapped to a square) and nobody is on it, and unplaced
+	// otherwise: the master places it (MoveCombatant). A creature of more than
+	// one square needs its whole space free there. Every NPC's initiative is
+	// rolled at once by the app, one roll for each copy (RN-19). The players roll
 	// theirs (SubmitInitiative).
 	//
 	// With `monsters` ("Começar este combate", MR-043), the monsters of those SRD
@@ -511,6 +515,15 @@ type CombatServiceClient interface {
 	// walls, creatures and squares marked "Não dá para passar"), and one past the movement left is
 	// refused (TOO_FAR) unless `forced`. Out of its turn, and for a player's character, it stays free.
 	//
+	// The master's move and placement, forced too, need room for the creature's space
+	// (Combatant.space_squares): a space past the edge of the map is SPACE_OFF_MAP; one whose walls
+	// leave no free block one size smaller is WALL_ON_SQUARE (for a creature of one square, a wall on
+	// its square); and a creature it may not share with, on a square it would hold, is
+	// SQUARE_OCCUPIED, each with EncounterBlocked.space_squares when the creature takes more than one
+	// square. Columns, squares marked "Não dá para
+	// passar" and shut doors do not keep the master out. A creature of one square dropped on creatures of one square
+	// only is not refused for them.
+	//
 	// A readied move (ReadyService.ReadyAction, kind MOVE) is released by this call while the combatant's
 	// READIED window of that move is open, off its turn. The player's own walk is the release: it spends the
 	// reaction, fires the row, closes the window and is limited to the speed held at Ready, on each surface
@@ -700,6 +713,24 @@ type CombatServiceClient interface {
 	//     unspecified.
 	//   - `failed_precondition`: the combat is ended (ENCOUNTER_ENDED).
 	SetCombatantSide(context.Context, *connect.Request[v1.SetCombatantSideRequest]) (*connect.Response[v1.SetCombatantSideResponse], error)
+	// SetConcentrationNameSeen says whether the players read the name of what a
+	// combatant concentrates on (`Combatant.concentration_spell` and
+	// `concentration_spell_name_pt`). It is for a combatant of any kind, and holds
+	// until the combat ends, through later concentrations. With nothing chosen,
+	// the name is read when the combatant is on the party's side and its
+	// concentration holds no effect the master hid. The master and the
+	// combatant's own player read the name in any case. A readied spell is the master's and the readier's player's
+	// whatever was chosen (RN-10). Only the master may call it. It is a session
+	// event, `concentration_name_set`, that writes no line of anybody's log. The
+	// undo passes over it, as over `sunlight_set`: it goes on to the action before
+	// it, and calling this again is what changes the choice back.
+	//
+	// Errors:
+	//   - `not_found`: the combatant is not in this combat, or an id is malformed.
+	//   - `permission_denied`: the caller is a player.
+	//   - `invalid_argument`: the idempotency key is malformed.
+	//   - `failed_precondition`: the combat is ended (ENCOUNTER_ENDED).
+	SetConcentrationNameSeen(context.Context, *connect.Request[v1.SetConcentrationNameSeenRequest]) (*connect.Response[v1.SetConcentrationNameSeenResponse], error)
 	// SetCombatantMount marks an NPC or a creature as a willing mount (SRD 5.1, "Mounted Combat": a willing
 	// creature that is at least one size larger than its rider), or takes the mark off. `kind` is "controlled" (it
 	// obeys its rider), "independent" (it keeps its own turn) or "" (not a mount). A player's character is never a mount. The mark is the
@@ -1315,8 +1346,11 @@ type CombatServiceClient interface {
 	//
 	// The point of origin (SRD 5.1, "Areas of Effect"): a sphere or a cylinder is
 	// centered on a point within the spell's range (`origin`); a cone, a line and a
-	// cube come out of the caster, who points a direction (`direction`), and the
-	// caster's own square is not inside; a sphere or a cylinder that is itself Self
+	// cube come out of the edge of the caster's space (the middle of the side that
+	// faces the direction, or the corner on a diagonal; with a wall there, the
+	// nearest square of those sides with none), the caster points a direction
+	// (`direction`), and the caster's space is not inside; a sphere or a cylinder
+	// that is itself Self
 	// ("a 15-foot radius around you") is centered on the caster and needs neither.
 	// A location is outside the area when no unblocked straight line runs from the
 	// origin to it, and only total cover (a wall, a closed door) blocks; a spell
@@ -1953,6 +1987,12 @@ func NewCombatServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 			connect.WithSchema(combatServiceMethods.ByName("SetCombatantSide")),
 			connect.WithClientOptions(opts...),
 		),
+		setConcentrationNameSeen: connect.NewClient[v1.SetConcentrationNameSeenRequest, v1.SetConcentrationNameSeenResponse](
+			httpClient,
+			baseURL+CombatServiceSetConcentrationNameSeenProcedure,
+			connect.WithSchema(combatServiceMethods.ByName("SetConcentrationNameSeen")),
+			connect.WithClientOptions(opts...),
+		),
 		setCombatantMount: connect.NewClient[v1.SetCombatantMountRequest, v1.SetCombatantMountResponse](
 			httpClient,
 			baseURL+CombatServiceSetCombatantMountProcedure,
@@ -2263,6 +2303,7 @@ type combatServiceClient struct {
 	offerOpportunity         *connect.Client[v1.OfferOpportunityRequest, v1.OfferOpportunityResponse]
 	withdrawOpportunity      *connect.Client[v1.WithdrawOpportunityRequest, v1.WithdrawOpportunityResponse]
 	setCombatantSide         *connect.Client[v1.SetCombatantSideRequest, v1.SetCombatantSideResponse]
+	setConcentrationNameSeen *connect.Client[v1.SetConcentrationNameSeenRequest, v1.SetConcentrationNameSeenResponse]
 	setCombatantMount        *connect.Client[v1.SetCombatantMountRequest, v1.SetCombatantMountResponse]
 	mountCombatant           *connect.Client[v1.MountCombatantRequest, v1.MountCombatantResponse]
 	dismountCombatant        *connect.Client[v1.DismountCombatantRequest, v1.DismountCombatantResponse]
@@ -2381,6 +2422,11 @@ func (c *combatServiceClient) WithdrawOpportunity(ctx context.Context, req *conn
 // SetCombatantSide calls meurpg.play.v1.CombatService.SetCombatantSide.
 func (c *combatServiceClient) SetCombatantSide(ctx context.Context, req *connect.Request[v1.SetCombatantSideRequest]) (*connect.Response[v1.SetCombatantSideResponse], error) {
 	return c.setCombatantSide.CallUnary(ctx, req)
+}
+
+// SetConcentrationNameSeen calls meurpg.play.v1.CombatService.SetConcentrationNameSeen.
+func (c *combatServiceClient) SetConcentrationNameSeen(ctx context.Context, req *connect.Request[v1.SetConcentrationNameSeenRequest]) (*connect.Response[v1.SetConcentrationNameSeenResponse], error) {
+	return c.setConcentrationNameSeen.CallUnary(ctx, req)
 }
 
 // SetCombatantMount calls meurpg.play.v1.CombatService.SetCombatantMount.
@@ -2653,9 +2699,10 @@ type CombatServiceHandler interface {
 	// starts hidden unless the request says otherwise (question 31).
 	//
 	// Each combatant starts on the square of its character's token on the
-	// map, if it has one (snapped to a square), and unplaced otherwise: the
-	// master places it (MoveCombatant). Every NPC's initiative is rolled at
-	// once by the app, one roll for each copy (RN-19). The players roll
+	// map, if it has one (snapped to a square) and nobody is on it, and unplaced
+	// otherwise: the master places it (MoveCombatant). A creature of more than
+	// one square needs its whole space free there. Every NPC's initiative is
+	// rolled at once by the app, one roll for each copy (RN-19). The players roll
 	// theirs (SubmitInitiative).
 	//
 	// With `monsters` ("Começar este combate", MR-043), the monsters of those SRD
@@ -2909,6 +2956,15 @@ type CombatServiceHandler interface {
 	// walls, creatures and squares marked "Não dá para passar"), and one past the movement left is
 	// refused (TOO_FAR) unless `forced`. Out of its turn, and for a player's character, it stays free.
 	//
+	// The master's move and placement, forced too, need room for the creature's space
+	// (Combatant.space_squares): a space past the edge of the map is SPACE_OFF_MAP; one whose walls
+	// leave no free block one size smaller is WALL_ON_SQUARE (for a creature of one square, a wall on
+	// its square); and a creature it may not share with, on a square it would hold, is
+	// SQUARE_OCCUPIED, each with EncounterBlocked.space_squares when the creature takes more than one
+	// square. Columns, squares marked "Não dá para
+	// passar" and shut doors do not keep the master out. A creature of one square dropped on creatures of one square
+	// only is not refused for them.
+	//
 	// A readied move (ReadyService.ReadyAction, kind MOVE) is released by this call while the combatant's
 	// READIED window of that move is open, off its turn. The player's own walk is the release: it spends the
 	// reaction, fires the row, closes the window and is limited to the speed held at Ready, on each surface
@@ -3098,6 +3154,24 @@ type CombatServiceHandler interface {
 	//     unspecified.
 	//   - `failed_precondition`: the combat is ended (ENCOUNTER_ENDED).
 	SetCombatantSide(context.Context, *connect.Request[v1.SetCombatantSideRequest]) (*connect.Response[v1.SetCombatantSideResponse], error)
+	// SetConcentrationNameSeen says whether the players read the name of what a
+	// combatant concentrates on (`Combatant.concentration_spell` and
+	// `concentration_spell_name_pt`). It is for a combatant of any kind, and holds
+	// until the combat ends, through later concentrations. With nothing chosen,
+	// the name is read when the combatant is on the party's side and its
+	// concentration holds no effect the master hid. The master and the
+	// combatant's own player read the name in any case. A readied spell is the master's and the readier's player's
+	// whatever was chosen (RN-10). Only the master may call it. It is a session
+	// event, `concentration_name_set`, that writes no line of anybody's log. The
+	// undo passes over it, as over `sunlight_set`: it goes on to the action before
+	// it, and calling this again is what changes the choice back.
+	//
+	// Errors:
+	//   - `not_found`: the combatant is not in this combat, or an id is malformed.
+	//   - `permission_denied`: the caller is a player.
+	//   - `invalid_argument`: the idempotency key is malformed.
+	//   - `failed_precondition`: the combat is ended (ENCOUNTER_ENDED).
+	SetConcentrationNameSeen(context.Context, *connect.Request[v1.SetConcentrationNameSeenRequest]) (*connect.Response[v1.SetConcentrationNameSeenResponse], error)
 	// SetCombatantMount marks an NPC or a creature as a willing mount (SRD 5.1, "Mounted Combat": a willing
 	// creature that is at least one size larger than its rider), or takes the mark off. `kind` is "controlled" (it
 	// obeys its rider), "independent" (it keeps its own turn) or "" (not a mount). A player's character is never a mount. The mark is the
@@ -3713,8 +3787,11 @@ type CombatServiceHandler interface {
 	//
 	// The point of origin (SRD 5.1, "Areas of Effect"): a sphere or a cylinder is
 	// centered on a point within the spell's range (`origin`); a cone, a line and a
-	// cube come out of the caster, who points a direction (`direction`), and the
-	// caster's own square is not inside; a sphere or a cylinder that is itself Self
+	// cube come out of the edge of the caster's space (the middle of the side that
+	// faces the direction, or the corner on a diagonal; with a wall there, the
+	// nearest square of those sides with none), the caster points a direction
+	// (`direction`), and the caster's space is not inside; a sphere or a cylinder
+	// that is itself Self
 	// ("a 15-foot radius around you") is centered on the caster and needs neither.
 	// A location is outside the area when no unblocked straight line runs from the
 	// origin to it, and only total cover (a wall, a closed door) blocks; a spell
@@ -4347,6 +4424,12 @@ func NewCombatServiceHandler(svc CombatServiceHandler, opts ...connect.HandlerOp
 		connect.WithSchema(combatServiceMethods.ByName("SetCombatantSide")),
 		connect.WithHandlerOptions(opts...),
 	)
+	combatServiceSetConcentrationNameSeenHandler := connect.NewUnaryHandler(
+		CombatServiceSetConcentrationNameSeenProcedure,
+		svc.SetConcentrationNameSeen,
+		connect.WithSchema(combatServiceMethods.ByName("SetConcentrationNameSeen")),
+		connect.WithHandlerOptions(opts...),
+	)
 	combatServiceSetCombatantMountHandler := connect.NewUnaryHandler(
 		CombatServiceSetCombatantMountProcedure,
 		svc.SetCombatantMount,
@@ -4668,6 +4751,8 @@ func NewCombatServiceHandler(svc CombatServiceHandler, opts ...connect.HandlerOp
 			combatServiceWithdrawOpportunityHandler.ServeHTTP(w, r)
 		case CombatServiceSetCombatantSideProcedure:
 			combatServiceSetCombatantSideHandler.ServeHTTP(w, r)
+		case CombatServiceSetConcentrationNameSeenProcedure:
+			combatServiceSetConcentrationNameSeenHandler.ServeHTTP(w, r)
 		case CombatServiceSetCombatantMountProcedure:
 			combatServiceSetCombatantMountHandler.ServeHTTP(w, r)
 		case CombatServiceMountCombatantProcedure:
@@ -4827,6 +4912,10 @@ func (UnimplementedCombatServiceHandler) WithdrawOpportunity(context.Context, *c
 
 func (UnimplementedCombatServiceHandler) SetCombatantSide(context.Context, *connect.Request[v1.SetCombatantSideRequest]) (*connect.Response[v1.SetCombatantSideResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("meurpg.play.v1.CombatService.SetCombatantSide is not implemented"))
+}
+
+func (UnimplementedCombatServiceHandler) SetConcentrationNameSeen(context.Context, *connect.Request[v1.SetConcentrationNameSeenRequest]) (*connect.Response[v1.SetConcentrationNameSeenResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("meurpg.play.v1.CombatService.SetConcentrationNameSeen is not implemented"))
 }
 
 func (UnimplementedCombatServiceHandler) SetCombatantMount(context.Context, *connect.Request[v1.SetCombatantMountRequest]) (*connect.Response[v1.SetCombatantMountResponse], error) {

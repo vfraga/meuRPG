@@ -71,7 +71,7 @@ func (s *Service) insertHitOffer(ctx context.Context, c *combatTx, kind string, 
 
 // answerCreatureRider answers a creature's rider: a decline writes the line; an apply gives the grapple's
 // condition and rolls the save the attack asks.
-func (s *Service) answerCreatureRider(ctx context.Context, c *combatTx, m authz.Membership, row playdb.HitRider, attacker, target playdb.Combatant, choice string, re *riderEvent) error {
+func (s *Service) answerCreatureRider(ctx context.Context, c *combatTx, m authz.Membership, cs []playdb.Combatant, row playdb.HitRider, attacker, target playdb.Combatant, choice string, re *riderEvent) error {
 	plan, ok, err := s.planByKey(ctx, c, conv.OrZero(row.ActionKey))
 	if err != nil {
 		return err
@@ -94,7 +94,7 @@ func (s *Service) answerCreatureRider(ctx context.Context, c *combatTx, m authz.
 		return err
 	}
 	if hc := plan.HitCondition; hc != nil {
-		if err := s.grapplingRider(ctx, c, attacker, target, plan, conv.OrZero(row.PendingID), re); err != nil {
+		if err := s.grapplingRider(ctx, c, cs, attacker, target, plan, conv.OrZero(row.PendingID), re); err != nil {
 			return err
 		}
 	}
@@ -107,12 +107,13 @@ func (s *Service) answerCreatureRider(ctx context.Context, c *combatTx, m authz.
 // grapplingRider gives the condition a hit gives with no save, and notes the escape DC. A grapple makes the attacker's
 // hold, as a won contest does, taking over another creature's unless the attacker cannot hold the target any more; an
 // immune target gets neither.
-func (s *Service) grapplingRider(ctx context.Context, c *combatTx, attacker, target playdb.Combatant, plan rules.ActionPlan, pending string, re *riderEvent) error {
+func (s *Service) grapplingRider(ctx context.Context, c *combatTx, cs []playdb.Combatant, attacker, target playdb.Combatant, plan rules.ActionPlan, pending string, re *riderEvent) error {
 	hc := plan.HitCondition
 	dc := conv.Int32(hc.EscapeDC)
 	re.ConditionKey, re.ConditionName, re.EscapeDC = hc.ConditionKey, hc.ConditionNamePT, dc
 	if hc.ConditionKey == condGrappled && isGrappled(target) {
-		by := map[string]playdb.Combatant{attacker.ID: attacker, target.ID: target}
+		by := combatantsByID(cs)
+		by[attacker.ID], by[target.ID] = attacker, target
 		ends, err := s.holdEnds(ctx, c, by, playdb.CombatHold{GrappledID: target.ID, GrapplerID: attacker.ID})
 		immune, immuneErr := c.immuneToCondition(ctx, target, condGrappled)
 		if ends || immune || err != nil || immuneErr != nil { // a hold that is another creature's stays
@@ -120,10 +121,10 @@ func (s *Service) grapplingRider(ctx context.Context, c *combatTx, attacker, tar
 		}
 	}
 	var given castHit
-	if err := s.giveCondition(ctx, c, target, hc.ConditionKey, &given); err != nil {
+	if err := s.giveConditionFrom(ctx, c, attacker, target, hc.ConditionKey, &given); err != nil {
 		return err
 	}
-	re.Given = given.CondSet
+	re.Given, re.NoEffectWhy = given.CondSet, given.NoEffectWhy
 	if hc.ConditionKey != condGrappled || given.NoEffectWhy != "" {
 		return nil
 	}
@@ -162,10 +163,11 @@ func (s *Service) savingRider(ctx context.Context, c *combatTx, m authz.Membersh
 	}
 	re.Result = riderFailed
 	if sv.ConditionKey != "" {
-		if err := s.giveCondition(ctx, c, target, sv.ConditionKey, &hit); err != nil {
+		if err := s.giveConditionFrom(ctx, c, attacker, target, sv.ConditionKey, &hit); err != nil {
 			return err
 		}
 		re.ConditionKey, re.ConditionName, re.Given = sv.ConditionKey, sv.ConditionNamePT, hit.CondSet
+		re.NoEffectWhy = cmp.Or(hit.NoEffectWhy, re.NoEffectWhy) // a grapple of the same hit may have been kept off
 	}
 	return nil
 }

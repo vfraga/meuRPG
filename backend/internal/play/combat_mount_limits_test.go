@@ -19,7 +19,7 @@ func (c *cave) ridden(t *testing.T) {
 	t.Helper()
 	c.fight(t)
 	c.steed(t)
-	c.mustMove(t, c.master, "Goblin 1", 8, 7)
+	c.mustMove(t, c.master, "Goblin 1", 9, 7)
 	c.mustMount(t, c.caio, "Toren", "Ogro")
 }
 
@@ -138,7 +138,7 @@ func TestMountedCombat_AMountThatCarriesNobodyOrIsIndependentActsAsAnyCreature(t
 			c.fight(t)
 			c.steed(t)
 			c.mustMark(t, "Ogro", tc.kind)
-			c.mustMove(t, c.master, "Goblin 1", 8, 7)
+			c.mustMove(t, c.master, "Goblin 1", 9, 7)
 			if tc.mount {
 				c.mustMount(t, c.caio, "Toren", "Ogro")
 			}

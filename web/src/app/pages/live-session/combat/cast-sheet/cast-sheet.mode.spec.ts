@@ -62,6 +62,7 @@ async function open(opts: { master?: boolean; diceMode?: DiceMode; targets: unkn
     usage: [],
     pact: null,
     targets: {
+      weaponBonuses: [],
       spellKey: 'spell:fire-bolt',
       targets: opts.targets,
       maxTargets: 1,

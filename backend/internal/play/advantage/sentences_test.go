@@ -20,6 +20,9 @@ func TestAdvantageSentencesFreezeEachSource(t *testing.T) {
 		src  combat.Source
 		want string
 	}{
+		{"squeezed attacker", self, combat.Source{Kind: combat.SourceSqueezed}, "Espremido: desvantagem nos ataques"},
+		{"squeezed target", third, combat.Source{Kind: combat.SourceSqueezedTarget}, "Alvo espremido: vantagem"},
+		{"squeezed save", self, combat.Source{Kind: combat.SourceSqueezedSave}, "Espremido: desvantagem em testes de resistência de Destreza"},
 		{"prone target, near", third, combat.Source{Kind: combat.SourceProneTarget, Effect: combat.ModeAdvantage, Condition: prone}, "Alvo <condition:prone> a 1,5 m: vantagem"},
 		{"prone target, far", third, combat.Source{Kind: combat.SourceProneTarget, Effect: combat.ModeDisadvantage, Condition: prone}, "Alvo <condition:prone> a mais de 1,5 m: desvantagem"},
 		{"prone attacker, third person", third, combat.Source{Kind: combat.SourceProneAttacker, Condition: prone}, "O atacante está <condition:prone>: desvantagem"},

@@ -243,6 +243,10 @@ type Combatant struct {
 	MountMoveUsed           bool
 	Airborne                bool
 	Hovers                  bool
+	ConcentrationNameSeen   *bool
+	EffectAcMin             int32
+	EffectClimb             bool
+	SpaceOff                *int64
 	AttackFigures           []string
 }
 

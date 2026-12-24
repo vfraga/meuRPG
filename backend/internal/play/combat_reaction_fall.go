@@ -4,12 +4,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 
 	"connectrpc.com/connect"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
 )
 
@@ -42,7 +44,7 @@ func (s *Service) fallWindows(ctx context.Context, c *combatTx, cs []playdb.Comb
 		if !ok || !k.canReact() {
 			continue
 		}
-		feather, err := s.featherFallSpec(ctx, c, fallers, k, r, windowTrigger{Falling: ids, FallFt: fallFt, Trap: point})
+		feather, err := s.featherFallSpec(ctx, c, cs, fallers, k, r, windowTrigger{Falling: ids, FallFt: fallFt, Trap: point})
 		if err != nil {
 			return nil, err
 		}
@@ -56,11 +58,11 @@ func (s *Service) fallWindows(ctx context.Context, c *combatTx, cs []playdb.Comb
 
 // featherFallSpec is the Feather Fall window of a reactor that has the spell and a slot and a faller
 // within 60 feet (none otherwise).
-func (s *Service) featherFallSpec(ctx context.Context, c *combatTx, fallers []playdb.Combatant, k kit, r playdb.Combatant, t windowTrigger) ([]windowSpec, error) {
+func (s *Service) featherFallSpec(ctx context.Context, c *combatTx, cs, fallers []playdb.Combatant, k kit, r playdb.Combatant, t windowTrigger) ([]windowSpec, error) {
 	if len(k.slotsFor(spellFeatherFall)) == 0 {
 		return nil, nil
 	}
-	near, err := s.nearestFaller(ctx, c, r, fallers)
+	near, err := s.nearestFaller(ctx, c, r, cs, fallers)
 	if err != nil || near < 0 {
 		return nil, err
 	}
@@ -70,24 +72,24 @@ func (s *Service) featherFallSpec(ctx context.Context, c *combatTx, fallers []pl
 
 // reactorKnows is reactorSees for a rule that asks no sight, as Feather Fall's: within the 60 feet, and not a creature that
 // RN-10 keeps from the reactor's player.
-func (s *Service) reactorKnows(ctx context.Context, c *combatTx, reactor, actor playdb.Combatant) (dist int32, ok bool, err error) {
+func (s *Service) reactorKnows(ctx context.Context, c *combatTx, cs []playdb.Combatant, reactor, actor playdb.Combatant) (dist int32, ok bool, err error) {
 	e, err := s.eyesOf(ctx, c)
 	if err != nil {
 		return 0, false, err
 	}
-	dist, ok = withinReaction(c.enc, reactor, actor)
+	dist, ok = withinReaction(c.controllerPool(cs, reactor), c.enc, reactor, actor)
 	return dist, ok && e.knows(reactor, actor), nil
 }
 
 // nearestFaller is how far the reactor is from the nearest faller it can save, in feet: 0 when it is
 // one of them, -1 when there is none.
-func (s *Service) nearestFaller(ctx context.Context, c *combatTx, r playdb.Combatant, fallers []playdb.Combatant) (int32, error) {
+func (s *Service) nearestFaller(ctx context.Context, c *combatTx, r playdb.Combatant, cs, fallers []playdb.Combatant) (int32, error) {
 	var near int32 = -1
 	for _, f := range fallers {
 		if f.ID == r.ID {
 			return 0, nil
 		}
-		dist, known, err := s.reactorKnows(ctx, c, r, f)
+		dist, known, err := s.reactorKnows(ctx, c, cs, r, f)
 		if err != nil {
 			return 0, err
 		}
@@ -196,7 +198,7 @@ func (s *Service) checkFallers(ctx context.Context, c *combatTx, reactor playdb.
 		if cs[i].ID == reactor.ID {
 			continue
 		}
-		if _, known, err := s.reactorKnows(ctx, c, reactor, cs[i]); err != nil {
+		if _, known, err := s.reactorKnows(ctx, c, cs, reactor, cs[i]); err != nil {
 			return nil, err
 		} else if !known {
 			return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("creature_ids must be creatures of the fall"))
@@ -225,7 +227,10 @@ func (s *Service) spendFeatherFall(ctx context.Context, c *combatTx, reactor pla
 	if vit != nil {
 		got.vitals = append(got.vitals, vit)
 	}
-	return sl, s.spendReaction(ctx, c, reactor, reaction.FeatherFall)
+	if err := s.spendReaction(ctx, c, reactor, reaction.FeatherFall); err != nil {
+		return sl, err
+	}
+	return sl, s.endOnAction(ctx, c, reactor, rules.EndsOnCast)
 }
 
 // takeFallAway discards the fall damage of the creatures the answer saved.
@@ -257,11 +262,16 @@ func (wv *windowView) fallPrompt(w playdb.ReactionWindow, reactor *playdb.Combat
 		fc := &playv1.FallingCreature{CombatantId: f.ID, Label: f.Label}
 		if reactor != nil {
 			fc.Ally = f.Side == reactor.Side
-			if d, both := distanceFt(*reactor, f); both {
+			if d, both := distanceFt(wv.seenCombatants(), *reactor, f); both {
 				fc.DistanceFt = &d
 			}
 		}
 		p.Falling = append(p.Falling, fc)
 	}
 	out.Prompt = &playv1.ReactionWindow_FeatherFall{FeatherFall: p}
+}
+
+// seenCombatants are the combatants whose mounts count in what the viewer reads (RN-10).
+func (wv *windowView) seenCombatants() []playdb.Combatant {
+	return coverPool(slices.Collect(maps.Values(wv.byID)), wv.v)
 }

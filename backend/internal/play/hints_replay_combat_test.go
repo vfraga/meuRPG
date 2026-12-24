@@ -153,3 +153,22 @@ func TestConfirmReplayTellsNoCombatWhenTheDeadCharacterWasNotInIt(t *testing.T) 
 	first := g.first(call, true)
 	wantEncounterTold(t, first, g.replay(call, first), false)
 }
+
+// The caster fights and the confirmed cast ended nothing there: the repeat tells no combat, and nobody hears of a kind of change
+// the first call did not tell them.
+func TestConfirmReplayTellsNoMoreWhenTheCastEndedNothingOfAFightingCaster(t *testing.T) {
+	t.Parallel()
+	a, call := answerOutsideTheFight(t, false)
+	if e := a.get(t, a.master); byLabel(t, e, "Ilaria").GetId() == "" {
+		t.Fatal("Ilaria, the caster, is not in the fight: the test proves nothing")
+	}
+	g := newHintRig(t, a.h, a.campaignID, a.master, map[string]*user{"Ana": a.ana, "Caio": a.caio, "Bia": a.bia})
+	first := g.first(call, true)
+	for who, kinds := range g.replay(call, first) {
+		for _, k := range kinds {
+			if k == kEncounter || !slices.Contains(first[who], k) {
+				t.Errorf("%s heard %s in the repeat, want only what the first call told: %v", who, k, first[who])
+			}
+		}
+	}
+}

@@ -38,7 +38,8 @@ func JumpOptions(t grid.Terrain, b Body, from grid.Square, mover grid.Mover, occ
 			}
 			if mv := t.Jump(from, sq, occ, mover); !mv.Blocked && mv.CostDFt <= left {
 				// What is left once it lands is at the speed of the surface it lands on, as the counter will read it.
-				leftAfter := sp.LeftAt(t.Surface.Get(col, row))/div - mv.CostDFt
+				landing := grid.Space{At: sq, Side: mover.Side}.Squares()
+				leftAfter := sp.LeftAt(grid.SurfaceOn(landing, func(on grid.Square) grid.Surface { return t.Surface.Get(on.Col, on.Row) }))/div - mv.CostDFt
 				out.Reachable = append(out.Reachable, &playv1.ReachableSquare{Col: clamp32(col, 0, math.MaxInt32), Row: clamp32(row, 0, math.MaxInt32), CostDft: clamp32(mv.CostDFt, 0, math.MaxInt32), LeftAfterDft: clamp32(leftAfter, 0, math.MaxInt32)})
 			}
 		}
@@ -54,23 +55,27 @@ func Options(t grid.Terrain, from grid.Square, mover grid.Mover, sp grid.Speeds,
 	mover = WithSpeeds(mover, sp, div)
 	// The lead is what is left at the speed of the surface the mover stands on (on what the viewer knows of it); the circle is the
 	// most it has left on any surface, and each square says what is left once it is there.
-	left := mover.Speeds.LeftAt(t.Surface.Get(from.Col, from.Row))
+	under := grid.SurfaceOn(grid.Space{At: from, Side: mover.Side}.Squares(), func(sq grid.Square) grid.Surface { return t.Surface.Get(sq.Col, sq.Row) })
+	left := mover.Speeds.LeftAt(under)
 	most := MostLeftDFt(*mover.Speeds)
 	out := &playv1.GetMoveOptionsResponse{MovementLeftDft: clamp32(left, 0, math.MaxInt32), Flier: mover.Flier}
-	reach := t.Reach(from, most, occ, mover)
-	reachable := make(map[grid.Square]bool, len(reach))
+	var refused []*playv1.RefusedSquare
+	reach := t.Judged(from, most, occ, mover, func(sq grid.Square, mv grid.Move) {
+		reason := moveRefusalOf(mv, occ, grid.Space{At: sq, Side: mover.Side})
+		refused = append(refused, &playv1.RefusedSquare{Col: clamp32(sq.Col, 0, math.MaxInt32), Row: clamp32(sq.Row, 0, math.MaxInt32), Reason: reason})
+	})
 	for _, r := range reach {
-		reachable[r.Square] = true
 		out.Reachable = append(out.Reachable, &playv1.ReachableSquare{
 			Col: clamp32(r.Square.Col, 0, math.MaxInt32), Row: clamp32(r.Square.Row, 0, math.MaxInt32), CostDft: clamp32(r.CostDFt, 0, math.MaxInt32),
-			ExtraDft: clamp32(r.SurfaceDFt, 0, math.MaxInt32), SurfaceExtra: surfaceExtraOf(r.Surface), SwimExtraDft: clamp32(r.SurfaceDFt-r.ClimbDFt, 0, math.MaxInt32), ClimbExtraDft: clamp32(r.ClimbDFt, 0, math.MaxInt32), CrawlExtraDft: clamp32(r.CrawlDFt, 0, math.MaxInt32), PathDft: clamp32(r.CostDFt-r.SurfaceDFt-r.CrawlDFt, 0, math.MaxInt32),
+			ExtraDft: clamp32(r.SurfaceDFt, 0, math.MaxInt32), SurfaceExtra: surfaceExtraOf(r.Surface), SwimExtraDft: clamp32(r.SurfaceDFt-r.ClimbDFt, 0, math.MaxInt32), ClimbExtraDft: clamp32(r.ClimbDFt, 0, math.MaxInt32), CrawlExtraDft: clamp32(r.CrawlDFt, 0, math.MaxInt32), PathDft: clamp32(r.CostDFt-r.SurfaceDFt-r.CrawlDFt-r.SqueezeDFt, 0, math.MaxInt32),
+			SqueezeExtraDft: clamp32(r.SqueezeDFt, 0, math.MaxInt32), EndsSqueezed: r.Squeezed,
 			LeftAfterDft: clamp32(r.LeftAfterDFt, 0, math.MaxInt32),
 		})
 	}
 	if most <= 0 {
 		return out
 	}
-	out.Refused = refusedSquares(t, from, most, reachable, occ, mover)
+	out.Refused = refused
 	return out
 }
 
@@ -85,30 +90,12 @@ func surfaceExtraOf(s grid.Surface) playv1.SurfaceExtra {
 	return playv1.SurfaceExtra_SURFACE_EXTRA_UNSPECIFIED
 }
 
-// refusedSquares lists the squares inside the circle of the movement left that are not
-// reachable, and why not. They come in reading order too, like the reachable ones.
-func refusedSquares(t grid.Terrain, from grid.Square, left int, reachable map[grid.Square]bool, occ grid.OccupantMap, mover grid.Mover) []*playv1.RefusedSquare {
-	var refused []*playv1.RefusedSquare
-	radius := left/grid.DFtPerSquare + 1
-	for row := max(from.Row-radius, 0); row <= min(from.Row+radius, t.Grid.Rows-1); row++ {
-		for col := max(from.Col-radius, 0); col <= min(from.Col+radius, t.Grid.Columns-1); col++ {
-			sq := grid.Square{Col: col, Row: row}
-			if sq == from || reachable[sq] || grid.LengthDFt(from, sq) > left {
-				continue
-			}
-			reason := moveRefusalOf(t.Move(from, sq, occ, mover), occ, sq)
-			refused = append(refused, &playv1.RefusedSquare{Col: clamp32(col, 0, math.MaxInt32), Row: clamp32(row, 0, math.MaxInt32), Reason: reason})
-		}
-	}
-	return refused
-}
-
 // moveRefusalOf is why a move to the square cannot be made: too costly unless something
 // stops it, and then an enemy, an occupant or a wall.
-func moveRefusalOf(mv grid.Move, occ grid.OccupantMap, sq grid.Square) playv1.MoveRefusal {
+func moveRefusalOf(mv grid.Move, occ grid.OccupantMap, to grid.Space) playv1.MoveRefusal {
 	switch {
 	case mv.Blocked && mv.By == grid.StopOccupied:
-		if _, here := occ.At(sq); here {
+		if to.Any(occ.Has) {
 			return playv1.MoveRefusal_MOVE_REFUSAL_OCCUPIED
 		}
 		return playv1.MoveRefusal_MOVE_REFUSAL_ENEMY
@@ -154,23 +141,4 @@ func DragSquare(terrain grid.Terrain, origin, to grid.Square, mover grid.Mover) 
 		return entered[len(entered)-2]
 	}
 	return origin
-}
-
-// LandingSquares are the squares a rider may get off onto: the neighbors of the mount that hold a creature of no kind, that a
-// creature can stand on and that the rider can step to.
-func LandingSquares(t grid.Terrain, mount grid.Square, occ grid.OccupantMap, rider grid.Mover) []grid.Square {
-	var out []grid.Square
-	for dc := -1; dc <= 1; dc++ {
-		for dr := -1; dr <= 1; dr++ {
-			sq := grid.Square{Col: mount.Col + dc, Row: mount.Row + dr}
-			if sq == mount || !t.Standable(sq) {
-				continue
-			}
-			if _, taken := occ.At(sq); taken || t.Move(mount, sq, occ, rider).Blocked {
-				continue
-			}
-			out = append(out, sq)
-		}
-	}
-	return out
 }

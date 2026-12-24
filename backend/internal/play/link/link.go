@@ -154,6 +154,8 @@ type Sheet struct {
 	// ArmorClass is the number a d20 plus the attack bonus must reach. It
 	// never goes to a player (RN-20).
 	ArmorClass int
+	// DexMod is the Dexterity modifier, the beast's in a beast form (Mirror Image's duplicates).
+	DexMod int
 	// Attacks are the weapon attacks and the attack cantrips, in sheet order.
 	Attacks []Attack
 	// Actions are the standard actions every creature has.
@@ -485,6 +487,10 @@ type Attack struct {
 	// with a magic weapons trait; any attack the sheet marks, such as an unarmed
 	// strike): the resistances and immunities to nonmagical attacks do not cover it.
 	Magical bool
+	// Carried says the line is a weapon the sheet carries, and Enchantable that a spell cast on a weapon may
+	// still take it: no magic is on it.
+	Carried     bool `json:",omitempty"`
+	Enchantable bool `json:",omitempty"`
 	// Silvered and Adamantine say the attack's weapon is of that material: the resistances
 	// to nonmagical weapons that aren't silvered (or adamantine) do not cover it. Set only
 	// for a weapon of a character, from the sheet's weapon_marks or a weapon_rule.
@@ -596,6 +602,8 @@ type Dice struct {
 // Spell is what a cast needs from a spell and the caster's sheet, resolved at
 // the slot level the spell is cast with (MR-014).
 type Spell struct {
+	// WeaponKey and WeaponName are the weapon a spell cast on a weapon is cast on (Magic Weapon).
+	WeaponKey, WeaponName string
 	// PickedCondition is the condition the caster picked for a spell that asks one (Blindness/Deafness).
 	PickedCondition string
 	// Nonmagical says the effect is a creature's action from its stat block, not a spell: its saving throw

@@ -12,6 +12,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
 )
 
@@ -74,16 +75,21 @@ func (f *attackFlow) parryApplies(ctx context.Context) (base, bonus int32, ok bo
 		return 0, 0, false, nil
 	}
 	base, bonus = clamp32(f.targetAC, 0, math.MaxInt32), clamp32(parry.ACBonus, 0, math.MaxInt32)
-	if conv.Int32(f.result.Total) >= base+bonus {
+	if conv.Int32(f.result.Total) >= f.withParry(bonus) {
 		return 0, 0, false, nil
 	}
 	ok, err = f.parryCanAnswer(ctx)
 	return base, bonus, ok, err
 }
 
+// withParry is the armor class of the target with the Parry's bonus, the floor applied last.
+func (f *attackFlow) withParry(bonus int32) int32 {
+	return clamp32(combat.FinalArmorClass(int(f.target.EffectAcMin), f.acSum, int(bonus)), 0, math.MaxInt32)
+}
+
 // parryCanAnswer says the blow is a melee weapon attack and the target sees its attacker.
 func (f *attackFlow) parryCanAnswer(ctx context.Context) (bool, error) {
-	melee, err := f.s.meleeWeaponUse(ctx, f.c, f.attacker, f.target, f.attackKey)
+	melee, err := f.s.meleeWeaponUse(ctx, f.c, f.cs, f.attacker, f.target, f.attackKey)
 	if err != nil || !melee {
 		return false, err
 	}
@@ -99,7 +105,7 @@ func (f *attackFlow) parryHit(ctx context.Context, base, bonus int32) error {
 	id, err := insertEventID(ctx, f.c, eventReactionUsed, &f.c.actorUserID, nil, actionEvent{
 		Round: f.c.enc.Round, Secret: f.target.Hidden, AttackerHidden: f.attacker.Hidden, Actor: f.target.ID, Target: f.attacker.ID,
 		Stopped: true, ReactionBefore: f.target.ReactionUsed,
-		Reaction: &reactionEvent{Kind: string(reaction.ParryKind), Used: true, Stopped: true, Auto: true, Before: conv.Int32(f.result.Total), AC: base, Bonus: bonus},
+		Reaction: &reactionEvent{Kind: string(reaction.ParryKind), Used: true, Stopped: true, Auto: true, Before: conv.Int32(f.result.Total), AC: base, Bonus: bonus, With: f.withParry(bonus)},
 	})
 	if err != nil {
 		return err

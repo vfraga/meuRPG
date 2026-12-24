@@ -14,7 +14,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { DiceMode, DicePreference } from '../../../../gen/meurpg/campaigns/v1/campaigns_pb';
 import type {
   CastingSpell,
-  CastingTarget,
   GetCastOptionsResponse,
   OutsideCast,
 } from '../../../../gen/meurpg/play/v1/casting_pb';
@@ -57,8 +56,11 @@ import { injectSheet, openSheet } from '../../../shared/sheet/sheet-host';
 import { AbilityPicker } from '../effects/ability-picker/ability-picker';
 import { RollPicker } from '../../../shared/roll-picker/roll-picker';
 import { SlotPicker } from '../../../shared/slot-picker/slot-picker';
+import { CastOutWeapon } from './cast-out-weapon';
 import { OverLimitLine } from '../../../shared/rule-warning/outside-rule-note';
 import { ChoiceCards } from './choice-cards';
+import { WeaponLine } from './weapon-line';
+import { WeaponPicker } from './weapon-picker';
 import { ConditionPicker } from './condition-picker/condition-picker';
 import { openSummonSheet } from './cast-out-summon';
 import {
@@ -70,6 +72,7 @@ import {
   diceTextAt,
   endsConfirmText,
   missingOf,
+  onlyFreeSlot,
   spellRowsOf,
   choicesOf,
   wayCardsOf,
@@ -114,6 +117,8 @@ export function openCastOut(dialog: MatDialog, bottomSheet: MatBottomSheet, data
     RollPicker,
     SheetFrame,
     SlotPicker,
+    WeaponLine,
+    WeaponPicker,
   ],
   templateUrl: './cast-out-sheet.html',
   styleUrl: './cast-out-sheet.scss',
@@ -225,8 +230,12 @@ export class CastOutSheet {
       (needsTarget(s) || s.maxTargets > 0 || picksCreatures(s.spell?.key))
     );
   });
-  private readonly targets = computed<readonly CastingTarget[]>(
-    () => this.options()?.targets ?? [],
+  private readonly targets = computed(() => this.options()?.targets ?? []);
+  protected readonly weapon: CastOutWeapon = new CastOutWeapon(
+    this.spell,
+    this.targets,
+    this.chosen,
+    computed(() => this.level()),
   );
   protected readonly targetChoices = computed(() => {
     const s = this.spell();
@@ -266,10 +275,13 @@ export class CastOutSheet {
       chosen: this.chosen(),
       spellKey: this.spellKey(),
       ability: this.ability(),
+      weapon: this.weapon.key(),
       condition: this.condition(),
     }),
   );
   protected readonly ready = computed(() => this.missing() === '' && !this.busy());
+  /** The "blocked" line of any other spell; a spell cast on a weapon has its own line. */
+  protected readonly blocked = computed(() => (this.weapon.asks() ? '' : this.missing()));
   protected readonly buttonLabel = computed(() => {
     const s = this.spell();
     if (!s) {
@@ -326,26 +338,17 @@ export class CastOutSheet {
     this.spellKey.set(key);
     const s = this.spell();
     this.wayId.set(s ? defaultWayId(s) : 'slot');
-    this.slot.set(null);
     this.chosen.set([]);
     this.ability.set('');
     this.condition.set('');
     this.error.set('');
-    const rows = this.slots();
-    const free = rows.filter((r) => r.enabled);
-    if (free.length === 1) {
-      this.slot.set(free[0]);
-    }
+    this.slot.set(onlyFreeSlot(this.slots()));
   }
 
   protected pickWay(id: string): void {
     this.wayId.set(id);
-    this.slot.set(null);
     this.error.set('');
-    const free = this.slots().filter((r) => r.enabled);
-    if (free.length === 1) {
-      this.slot.set(free[0]);
-    }
+    this.slot.set(onlyFreeSlot(this.slots()));
   }
 
   protected pickSlot(r: SlotRow): void {
@@ -387,6 +390,7 @@ export class CastOutSheet {
       beyond: this.reachRows().length ? this.beyond() : [],
       dice: this.rollsDice() ? (dice ?? { inApp: true as const }) : null,
       ability: this.asksAbility() ? this.ability() : null,
+      weapon: this.weapon.key(),
       condition: this.asksCondition() ? this.condition() : null,
     });
   }
@@ -407,11 +411,7 @@ export class CastOutSheet {
     }
     const ends = this.ends();
     if (ends) {
-      const sure = await askCastConfirm(
-        this.dialog,
-        this.bottomSheet,
-        endsConfirmText(s.spell?.namePt ?? '', ends),
-      );
+      const sure = await askCastConfirm(this.dialog, endsConfirmText(s.spell?.namePt ?? '', ends));
       if (!sure) {
         return;
       }

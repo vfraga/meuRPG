@@ -12,8 +12,10 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/uid"
+	"github.com/PuraFome/meuRPG/backend/internal/play/conditions"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
 
 // "Ver pelos olhos do familiar" (MR-036): the player of a character
@@ -46,8 +48,7 @@ const (
 	sightFamiliarGone = "gone"    // the familiar was dismissed
 )
 
-// sightConditions are the conditions a character looking through its familiar
-// has: it neither sees nor hears what is around it.
+// sightConditions: a character looking through its familiar neither sees nor hears.
 var sightConditions = []string{"condition:blinded", "condition:deafened"}
 
 func errSight(reason playv1.FamiliarSightBlockedReason, msg string) error {
@@ -79,37 +80,30 @@ func (s *Service) StopFamiliarSight(
 	return connect.NewResponse(&playv1.StopFamiliarSightResponse{Vitals: vitals, Encounter: enc}), nil
 }
 
-// squaresApart says whether two squares are within familiarSightRange of each
-// other.
-func withinSightRange(a, b [2]int32) bool {
-	dc, dr := int(a[0]-b[0]), int(a[1]-b[1])
-	return dc*dc+dr*dr <= familiarSightRange*familiarSightRange
-}
-
-// familiarSquares finds where the character and its familiar stand, in squares:
+// familiarSquares finds where the character and its familiar stand:
 // on the combat's map by their combatants while a combat runs, else on the
 // session's current map by their tokens. ok is false when either has no square.
-func (s *Service) familiarSquares(ctx context.Context, c *combatTx, who *playdb.Combatant, cs []playdb.Combatant, characterID, creatureID string) (me, it [2]int32, ok bool, err error) {
+func (s *Service) familiarSquares(ctx context.Context, c *combatTx, who *playdb.Combatant, cs []playdb.Combatant, characterID, creatureID string) (me, it grid.Space, ok bool, err error) {
 	if who != nil {
-		me, it, ok = combatantSquares(*who, cs, creatureID)
+		me, it, ok = combatantSquares(*who, cs, c.controllerPool(cs, *who), creatureID)
 		return me, it, ok, nil
 	}
 	return s.familiarMapSquares(ctx, c, characterID, creatureID)
 }
 
 // combatantSquares finds the squares of the character's combatant and of its
-// familiar's, which must be in the combat and placed.
-func combatantSquares(who playdb.Combatant, cs []playdb.Combatant, creatureID string) (me, it [2]int32, ok bool) {
+// familiar's, which must be in the combat and placed; seen are the combatants the character's player sees.
+func combatantSquares(who playdb.Combatant, cs, seen []playdb.Combatant, creatureID string) (me, it grid.Space, ok bool) {
 	i := slices.IndexFunc(cs, func(o playdb.Combatant) bool { return conv.OrZero(o.CreatureID) == creatureID && !o.Dismissed })
 	if i < 0 || !placed(who) || !placed(cs[i]) {
 		return me, it, false
 	}
-	return [2]int32{*who.GridCol, *who.GridRow}, [2]int32{*cs[i].GridCol, *cs[i].GridRow}, true
+	return spaceOf(seen, who), spaceOf(seen, cs[i]), true
 }
 
 // familiarMapSquares finds the squares of the character's token and of its familiar's on
 // the session's current map.
-func (s *Service) familiarMapSquares(ctx context.Context, c *combatTx, characterID, creatureID string) (me, it [2]int32, ok bool, err error) {
+func (s *Service) familiarMapSquares(ctx context.Context, c *combatTx, characterID, creatureID string) (me, it grid.Space, ok bool, err error) {
 	mapID := conv.OrZero(c.session.CurrentMapID)
 	if mapID == "" {
 		return me, it, false, nil
@@ -131,36 +125,19 @@ func (s *Service) familiarMapSquares(ctx context.Context, c *combatTx, character
 
 // squaresOfTokens finds, among a map's tokens, the squares of the character's and
 // of the creature's.
-func squaresOfTokens(g link.Grid, tokens []link.TokenPosition, characterID, creatureID string) (me, it [2]int32, ok bool) {
+func squaresOfTokens(g link.Grid, tokens []link.TokenPosition, characterID, creatureID string) (me, it grid.Space, ok bool) {
 	var gotMe, gotIt bool
 	for _, t := range tokens {
 		switch {
 		case t.CreatureID == "" && t.CharacterID == characterID:
 			col, row := squareOf(g, t.XBP, t.YBP)
-			me, gotMe = [2]int32{col, row}, true
+			me, gotMe = grid.Space{At: grid.Square{Col: int(col), Row: int(row)}}, true
 		case t.CreatureID == creatureID:
 			col, row := squareOf(g, t.XBP, t.YBP)
-			it, gotIt = [2]int32{col, row}, true
+			it, gotIt = grid.Space{At: grid.Square{Col: int(col), Row: int(row)}}, true
 		}
 	}
 	return me, it, gotMe && gotIt
-}
-
-// withConditions adds the conditions the combatant does not have, and returns the
-// new list and the ones it added.
-func withConditions(have, add []string) (all, added []string) {
-	all = slices.Clone(have)
-	for _, key := range add {
-		if !slices.Contains(all, key) {
-			all, added = append(all, key), append(added, key)
-		}
-	}
-	return all, added
-}
-
-// withoutConditions takes the conditions away from the list.
-func withoutConditions(have, remove []string) []string {
-	return slices.DeleteFunc(slices.Clone(have), func(k string) bool { return slices.Contains(remove, k) })
 }
 
 // setConditions writes a combatant's conditions.
@@ -206,7 +183,15 @@ func (s *Service) sightChange(ctx context.Context, campaignID, rawCharacter, raw
 		return nil, nil, errCharacterNotFound()
 	}
 	r := &sightRun{m: m, v: viewerOf(m), characterID: characterID, stop: stop}
-	res, err := s.write(ctx, combatWrite{m: m, key: key, hash: requestHash(campaignID, rawCharacter, strconv.FormatBool(stop)), kind: eventFamiliarSight}, func(c *combatTx) (any, error) {
+	enc, cs, _, err := s.openCombat(ctx, m.CampaignID)
+	if err != nil {
+		return nil, nil, s.dbError(ctx, "find the character's combat", err)
+	}
+	w := combatWrite{m: m, key: key, hash: requestHash(campaignID, rawCharacter, strconv.FormatBool(stop)), kind: eventFamiliarSight}
+	if wearerIn(cs, characterID) != nil {
+		w.encounterID = enc.ID // what the players see of the combat is read before the change
+	}
+	res, err := s.write(ctx, w, func(c *combatTx) (any, error) {
 		return s.sightTx(ctx, c, r)
 	})
 	if err != nil {
@@ -234,6 +219,9 @@ func (s *Service) sightTx(ctx context.Context, c *combatTx, r *sightRun) (any, e
 	_, who, cs, err := s.playerCharacterOf(ctx, c, r.m, r.characterID)
 	if err != nil {
 		return nil, err
+	}
+	if who == nil {
+		c.enc = playdb.Encounter{} // it left the combat the call read: filed as outside one
 	}
 	r.who, r.cs = who, cs
 	r.inCombat = who != nil
@@ -264,7 +252,7 @@ func (s *Service) sightStop(ctx context.Context, c *combatTx, r *sightRun, sight
 		return errSight(playv1.FamiliarSightBlockedReason_FAMILIAR_SIGHT_BLOCKED_REASON_NOT_SEEING, "the player is not looking through the familiar's eyes")
 	}
 	if r.who != nil {
-		if err := setConditions(ctx, c, *r.who, withoutConditions(r.who.Conditions, sight.GetConditionsGiven())); err != nil {
+		if err := setConditions(ctx, c, *r.who, conditions.Without(r.who.Conditions, sight.GetConditionsGiven())); err != nil {
 			return err
 		}
 	}
@@ -294,7 +282,7 @@ func (s *Service) sightStart(ctx context.Context, c *combatTx, r *sightRun, sigh
 	var added []string
 	if r.who != nil {
 		var all []string
-		all, added = withConditions(r.who.Conditions, sightConditions)
+		all, added = conditions.With(r.who.Conditions, sightConditions)
 		if err := setConditions(ctx, c, *r.who, all); err != nil {
 			return err
 		}
@@ -341,7 +329,7 @@ func (s *Service) sightInReach(ctx context.Context, c *combatTx, r *sightRun, fa
 	if !found {
 		return errSight(playv1.FamiliarSightBlockedReason_FAMILIAR_SIGHT_BLOCKED_REASON_NOT_ON_MAP, "the character and the familiar are not both on the map")
 	}
-	if !withinSightRange(me, it) {
+	if !grid.SpaceWithin(me, it, familiarSightRange) {
 		return errSight(playv1.FamiliarSightBlockedReason_FAMILIAR_SIGHT_BLOCKED_REASON_TOO_FAR, "the familiar is more than 30 m away")
 	}
 	return nil
@@ -401,7 +389,7 @@ func (s *Service) endSight(ctx context.Context, c *combatTx, who playdb.Combatan
 	if sight == nil || (onlyInCombat && !sight.GetInCombat()) {
 		return nil
 	}
-	if err := setConditions(ctx, c, who, withoutConditions(who.Conditions, sight.GetConditionsGiven())); err != nil {
+	if err := setConditions(ctx, c, who, conditions.Without(who.Conditions, sight.GetConditionsGiven())); err != nil {
 		return err
 	}
 	after, err := s.vitals.SetFamiliarSight(ctx, c.tx, c.session.CampaignID, who.CharacterID, "", false, nil)
@@ -430,7 +418,7 @@ func (s *Service) sightUndo(ctx context.Context, c *combatTx, ev actionEvent, fi
 		if err := putBackSpentAction(ctx, c, who, ev); err != nil {
 			return err
 		}
-		if err := setConditions(ctx, c, who, withoutConditions(who.Conditions, ev.SightConds)); err != nil {
+		if err := setConditions(ctx, c, who, conditions.Without(who.Conditions, ev.SightConds)); err != nil {
 			return err
 		}
 	}
@@ -463,7 +451,7 @@ func (s *Service) endCombatSights(ctx context.Context, c *combatTx, cs []playdb.
 		if sight == nil || !sight.GetInCombat() {
 			continue
 		}
-		if err := setConditions(ctx, c, who, withoutConditions(who.Conditions, sight.GetConditionsGiven())); err != nil {
+		if err := setConditions(ctx, c, who, conditions.Without(who.Conditions, sight.GetConditionsGiven())); err != nil {
 			return err
 		}
 		after, err := s.vitals.SetFamiliarSight(ctx, c.tx, c.session.CampaignID, who.CharacterID, "", false, nil)

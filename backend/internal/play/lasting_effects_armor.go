@@ -30,7 +30,7 @@ import (
 // lists, with the armor class worked out for the target when the effect sets one. false means the
 // effect does not take hold (Mage Armor on a creature that wears armor, or on a basic sheet).
 func (s *Service) modifiersFor(ctx context.Context, c *combatTx, def *rules.EffectDef, characterID string, opts castOpts) ([]rules.EffectModifier, bool, error) {
-	mods := slices.Clone(def.Modifiers)
+	mods := append([]rules.EffectModifier{}, def.Modifiers...) // never nil: the row stores a list
 	for i, m := range mods {
 		switch {
 		case m.Kind == rules.ModifierCheckAdvantage && m.Choose:
@@ -109,29 +109,29 @@ func (s *Service) castOptsOf(ctx context.Context, c *combatTx, def *rules.Effect
 	return opts, nil
 }
 
-// armorBaseOf is the base armor class the effects on a character give, in a combat or out of
-// it, 0 for none.
-func (s *Service) armorBaseOf(ctx context.Context, q *playdb.Queries, characterID string) (int32, error) {
-	var best int
+// effectArmorOf is what the effects on a character give its armor class, in a combat or out of
+// it, 0 for none: the base (Mage Armor) and the floor (Barkskin).
+func (s *Service) effectArmorOf(ctx context.Context, q *playdb.Queries, characterID string) (base, floor int32, err error) {
 	out, err := q.ListCharacterEffects(ctx, []string{characterID})
 	if err != nil {
-		return 0, fmt.Errorf("list the character's effects: %w", err)
-	}
-	for _, r := range out {
-		best = max(best, combat.BaseAC(modifiersOf(r.Modifiers)))
+		return 0, 0, fmt.Errorf("list the character's effects: %w", err)
 	}
 	in, err := q.ListCombatEffectsOfCharacter(ctx, characterID)
 	if err != nil {
-		return 0, fmt.Errorf("list the effects in the combats: %w", err)
+		return 0, 0, fmt.Errorf("list the effects in the combats: %w", err)
+	}
+	var mods []rules.EffectModifier
+	for _, r := range out {
+		mods = append(mods, modifiersOf(r.Modifiers)...)
 	}
 	for _, st := range in {
-		best = max(best, combat.BaseAC(effectModifiers(st)))
+		mods = append(mods, effectModifiers(st)...)
 	}
-	return clamp32(best, 0, 60), nil
+	return clamp32(combat.BaseAC(mods), 0, 60), clamp32(combat.MinArmorClass(mods), 0, 60), nil
 }
 
-// syncArmorBase works the base armor class of the characters out again and writes it to their
-// vitals; the streams are told after the commit. A character that is no active player's (an NPC)
+// syncArmorBase works the base armor class and the floor of the characters out again and writes them
+// to their vitals; the streams are told after the commit. A character that is no active player's (an NPC)
 // has none.
 func (s *Service) syncArmorBase(ctx context.Context, c *combatTx, characterIDs ...string) error {
 	slices.Sort(characterIDs)
@@ -139,11 +139,11 @@ func (s *Service) syncArmorBase(ctx context.Context, c *combatTx, characterIDs .
 		if id == "" {
 			continue
 		}
-		base, err := s.armorBaseOf(ctx, c.q, id)
+		base, floor, err := s.effectArmorOf(ctx, c.q, id)
 		if err != nil {
 			return err
 		}
-		before, after, err := s.vitals.SetArmorBase(ctx, c.tx, c.session.CampaignID, id, base)
+		before, after, err := s.vitals.SetEffectArmor(ctx, c.tx, c.session.CampaignID, id, base, floor)
 		if connect.CodeOf(err) == connect.CodeNotFound {
 			continue // an NPC, a dead or a reserved character: there are no vitals to show
 		}

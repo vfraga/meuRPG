@@ -623,7 +623,7 @@ func (s *Service) CreatureSheet(ctx context.Context, tx pgx.Tx, campaignID, crea
 	if !ok {
 		return link.Sheet{}, false, nil
 	}
-	out := link.Sheet{ArmorClass: d.ArmorClass, AttacksPerAction: max(d.AttacksPerAction, 1), Senses: senseRanges(d.Senses), Traits: traitsOf(content, d)}
+	out := link.Sheet{ArmorClass: d.ArmorClass, AttacksPerAction: max(d.AttacksPerAction, 1), Senses: senseRanges(d.Senses), Traits: traitsOf(content, d), DexMod: abilityMod(d, rules.DEX)}
 	out.Traits.Intelligence = intelligenceOf(d)
 	for _, a := range d.Attacks {
 		name := a.NamePT

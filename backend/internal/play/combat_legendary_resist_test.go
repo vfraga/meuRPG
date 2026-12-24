@@ -413,7 +413,7 @@ func TestRN20_AResistedConcentrationSaveReadsAsKeptToThePlayers(t *testing.T) {
 		t.Errorf("the master reads %q, want %q", got, want)
 	}
 	for who, u := range map[string]*user{"Caio": a.caio, "Ana": a.ana} {
-		if got := line(u); got != "Draco manteve a concentração em Teia." {
+		if got := line(u); got != "Draco manteve a concentração." {
 			t.Errorf("%s reads %q, want the line of a concentration kept", who, got)
 		}
 		if js := asJSON(t, a.get(t, u)); strings.Contains(strings.ToLower(js), "legendary") {
