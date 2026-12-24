@@ -1,0 +1,210 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:goblin", "count": 2, "name": "Goblin", "hidden": false}, {"creatureKey": "monster:ogre", "count": 1, "name": "Ogro", "hidden": true}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin 1>", "col": 9, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin 2>", "col": 12, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Ogro>", "col": 7, "row": 6}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 20}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin 1>", "d20Face": 10}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin 2>", "d20Face": 9}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Ogro>", "d20Face": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 5}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 3}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 2}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 1}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Faisca -> Hide {"combatantId": "<Faisca>", "actionKey": "standard:hide", "roll": {"d20Faces": {"faces": [15, 17]}}}
+   200 {"attempt": {"id": "d4173423-c9aa-4edd-825c-c555720ba2ab", "hiderId": "<Faisca>", "status": "HIDE_ATTEMPT_STATUS_PENDING", "roll": {"skillKey": "skill:stealth", "faces": [15, 17], "modifier": 6, "total": 21, "physical": true, "mode": "ROLL_MODE_KIND_DISADVANTAGE", "notes": [{"kind": "armor_stealth", "labelPt": "Armadura que atrapalha a furtividade"}], "bonusKnown": true}, "round": 1}}
+# 065bd1d9-8a5c-4342-bea3-498f753851b0", "initiative": 3, "placed": true, "col": 6, "row": 5, "side": "COMBATANT_SIDE_PARTY", "size": "CREATURE_SIZE_MEDIUM", "coverMark": "COVER_DEGREE_NONE"}], "revision": 19, "startedAt": "2026-12-24T23:45:23.564956Z", "turnGroupIds": ["<Faisca>"], "mode": "ENCOUNTER_MODE_GRID"}, "attempt": {"id": "d4173423-c9aa-4edd-825c-c555720ba2ab", "hiderId": "<Faisca>", "status": "HIDE_ATTEMPT_STATUS_PENDING", "roll": {"skillKey": "skill:stealth", "faces": [15, 17], "modifier": 6, "total": 21, "physical": true, "mode": "ROLL_MODE_KIND_DISADVANTAGE", "notes": [{"kind": "armor_stealth", "labelPt": "Armadura que atrapalha a furtividade"}], "bonusKnown": true}, "round": 1}}
+Mestre -> GetContestState {}
+   200 {"hideAttempts": [{"id": "d4173423-c9aa-4edd-825c-c555720ba2ab", "hiderId": "<Faisca>", "status": "HIDE_ATTEMPT_STATUS_PENDING", "roll": {"skillKey": "skill:stealth", "faces": [15, 17], "modifier": 6, "total": 21, "physical": true, "mode": "ROLL_MODE_KIND_DISADVANTAGE", "notes": [{"kind": "armor_stealth", "labelPt": "Armadura que atrapalha a furtividade"}], "bonusKnown": true}, "observers": [{"combatantId": "<Goblin 1>", "passivePerception": 9, "known": true}, {"combatantId": "<Goblin 2>", "passivePerception": 9, "known": true}, {"combatantId": "<Ogro>", "passivePerception": 8, "known": true}], "round": 1}], "surprise": {}}
+#   contest[Mestre] {"hideAttempts": [{"id": "d4173423-c9aa-4edd-825c-c555720ba2ab", "hiderId": "<Faisca>", "status": "HIDE_ATTEMPT_STATUS_PENDING", "roll": {"skillKey": "skill:stealth", "faces": [15, 17], "modifier": 6, "total": 21, "physical": true, "mode": "ROLL_MODE_KIND_DISADVANTAGE", "notes": [{"kind": "armor_stealth", "labelPt": "Armadura que atrapalha a furtividade"}], "bonusKnown": true}, "observers": [{"combatantId": "<Goblin 1>", "passivePerception": 9, "known": true}, {"combatantId": "<Goblin 2>", "passivePerception": 9, "known": true}, {"combatantId": "<Ogro>", "passivePerception": 8, "known": true}], "round": 1}], "surprise": {}}
+Faisca -> GetContestState {}
+   200 {"hideAttempts": [{"id": "d4173423-c9aa-4edd-825c-c555720ba2ab", "hiderId": "<Faisca>", "status": "HIDE_ATTEMPT_STATUS_PENDING", "roll": {"skillKey": "skill:stealth", "faces": [15, 17], "modifier": 6, "total": 21, "physical": true, "mode": "ROLL_MODE_KIND_DISADVANTAGE", "notes": [{"kind": "armor_stealth", "labelPt": "Armadura que atrapalha a furtividade"}], "bonusKnown": true}, "round": 1}], "surprise": {}}
+#   contest[Faisca] {"hideAttempts": [{"id": "d4173423-c9aa-4edd-825c-c555720ba2ab", "hiderId": "<Faisca>", "status": "HIDE_ATTEMPT_STATUS_PENDING", "roll": {"skillKey": "skill:stealth", "faces": [15, 17], "modifier": 6, "total": 21, "physical": true, "mode": "ROLL_MODE_KIND_DISADVANTAGE", "notes": [{"kind": "armor_stealth", "labelPt": "Armadura que atrapalha a furtividade"}], "bonusKnown": true}, "round": 1}], "surprise": {}}
+Rebite -> GetContestState {}
+   200 {"surprise": {}}
+#   contest[Rebite] {"surprise": {}}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Faisca espera=-
+#     Faisca 23 (5,5) PV38 CA16+0 mov25 A
+#     Goblin 1 12 (9,5) PV7 CA15+0 mov30
+#     Goblin 2 11 (12,8) PV7 CA15+0 mov30
+#     Pena 8 (8,9) PV32 CA13+0 mov30
+#     Ogro 7 (7,6) PV59 CA11+0 mov40 oculto
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Faisca -> GetEncounter {}
+   200 {}
+# [Faisca] R1 ACTIVE vez=Faisca espera=-
+#     Faisca 23 (5,5)  mov25 A
+Mestre -> GetContestState {}
+   200 {"hideAttempts": [{"id": "d4173423-c9aa-4edd-825c-c555720ba2ab", "hiderId": "<Faisca>", "status": "HIDE_ATTEMPT_STATUS_PENDING", "roll": {"skillKey": "skill:stealth", "faces": [15, 17], "modifier": 6, "total": 21, "physical": true, "mode": "ROLL_MODE_KIND_DISADVANTAGE", "notes": [{"kind": "armor_stealth", "labelPt": "Armadura que atrapalha a furtividade"}], "bonusKnown": true}, "observers": [{"combatantId": "<Goblin 1>", "passivePerception": 9, "known": true}, {"combatantId": "<Goblin 2>", "passivePerception": 9, "known": true}, {"combatantId": "<Ogro>", "passivePerception": 8, "known": true}], "round": 1}], "surprise": {}}
+Mestre -> ResolveHide {"attemptId": "d4173423-c9aa-4edd-825c-c555720ba2ab"}
+   200 {"attempt": {"id": "d4173423-c9aa-4edd-825c-c555720ba2ab", "hiderId": "<Faisca>", "status": "HIDE_ATTEMPT_STATUS_APPLIED", "roll": {"skillKey": "skill:stealth", "faces": [15, 17], "modifier": 6, "total": 21, "physical": true, "mode": "ROLL_MODE_KIND_DISADVANTAGE", "notes": [{"kind": "armor_stealth", "labelPt": "Armadura que atrapalha a furtividade"}], "bonusKnown": true}, "observers": [{"combatantId": "<Goblin 1>", "passivePerception": 9, "known": true}, {"combatantId": "<Goblin 2>", "passivePerception": 9, "known": true}, {"combatantId": "<Ogro>", "passivePerception": 8, "known": true}], "round": 1}}
+Mestre -> GetContestState {}
+   200 {"hideAttempts": [{"id": "d4173423-c9aa-4edd-825c-c555720ba2ab", "hiderId": "<Faisca>", "status": "HIDE_ATTEMPT_STATUS_APPLIED", "roll": {"skillKey": "skill:stealth", "faces": [15, 17], "modifier": 6, "total": 21, "physical": true, "mode": "ROLL_MODE_KIND_DISADVANTAGE", "notes": [{"kind": "armor_stealth", "labelPt": "Armadura que atrapalha a furtividade"}], "bonusKnown": true}, "observers": [{"combatantId": "<Goblin 1>", "passivePerception": 9, "known": true}, {"combatantId": "<Goblin 2>", "passivePerception": 9, "known": true}, {"combatantId": "<Ogro>", "passivePerception": 8, "known": true}], "round": 1}], "hiddenIds": ["<Faisca>"], "surprise": {}}
+#   contest[Mestre] {"hideAttempts": [{"id": "d4173423-c9aa-4edd-825c-c555720ba2ab", "hiderId": "<Faisca>", "status": "HIDE_ATTEMPT_STATUS_APPLIED", "roll": {"skillKey": "skill:stealth", "faces": [15, 17], "modifier": 6, "total": 21, "physical": true, "mode": "ROLL_MODE_KIND_DISADVANTAGE", "notes": [{"kind": "armor_stealth", "labelPt": "Armadura que atrapalha a furtividade"}], "bonusKnown": true}, "observers": [{"combatantId": "<Goblin 1>", "passivePerception": 9, "known": true}, {"combatantId": "<Goblin 2>", "passivePerception": 9, "known": true}, {"combatantId": "<Ogro>", "passivePerception": 8, "known": true}], "round": 1}], "hiddenIds": ["<Faisca>"], "surprise": {}}
+Faisca -> GetContestState {}
+   200 {"hideAttempts": [{"id": "d4173423-c9aa-4edd-825c-c555720ba2ab", "hiderId": "<Faisca>", "status": "HIDE_ATTEMPT_STATUS_APPLIED", "roll": {"skillKey": "skill:stealth", "faces": [15, 17], "modifier": 6, "total": 21, "physical": true, "mode": "ROLL_MODE_KIND_DISADVANTAGE", "notes": [{"kind": "armor_stealth", "labelPt": "Armadura que atrapalha a furtividade"}], "bonusKnown": true}, "round": 1}], "hiddenIds": ["<Faisca>"], "surprise": {}}
+#   contest[Faisca] {"hideAttempts": [{"id": "d4173423-c9aa-4edd-825c-c555720ba2ab", "hiderId": "<Faisca>", "status": "HIDE_ATTEMPT_STATUS_APPLIED", "roll": {"skillKey": "skill:stealth", "faces": [15, 17], "modifier": 6, "total": 21, "physical": true, "mode": "ROLL_MODE_KIND_DISADVANTAGE", "notes": [{"kind": "armor_stealth", "labelPt": "Armadura que atrapalha a furtividade"}], "bonusKnown": true}, "round": 1}], "hiddenIds": ["<Faisca>"], "surprise": {}}
+Rebite -> GetContestState {}
+   200 {"surprise": {}}
+#   contest[Rebite] {"surprise": {}}
+Faisca -> GetEncounter {}
+   200 {}
+Faisca -> EndTurn {"expectedCombatantId": "<Faisca>", "expectedRound": 1}
+   200 {}
+Rebite -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "7c249f7a-d7c1-44a2-bf33-33dec6faf1c7", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-24T23:45:23.564956Z", "round": 1}]}], "lastSeq": "20", "full": true}
+#     log[Rebite] R1 COMBAT_BEGUN {}
+# == o goblin ataca quem se escondeu?
+Mestre -> RollAttack {"attackerId": "<Goblin 1>", "attackKey": "basic:1", "targetId": "<Faisca>", "d20Face": 10}
+   400 {"code": "invalid_argument", "message": "the roll takes 2 d20: type 2 face(s) in d20_faces"}
+#   !! Mestre RollAttack: "invalid_argument: the roll takes 2 d20: type 2 face(s) in d20_faces []"
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Goblin 1 espera=-
+#     Faisca 23 (5,5) PV38 CA16+0 mov25 A
+#     Goblin 1 12 (9,5) PV7 CA15+0 mov30
+#     Goblin 2 11 (12,8) PV7 CA15+0 mov30
+#     Pena 8 (8,9) PV32 CA13+0 mov30
+#     Ogro 7 (7,6) PV59 CA11+0 mov40 oculto
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Faisca -> GetEncounter {}
+   200 {}
+# [Faisca] R1 ACTIVE vez=Goblin 1 espera=-
+#     Faisca 23 (5,5)  mov25 A
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetTurnOptions {"combatantId": "<Goblin 1>"}
+   200 {"options": {"economy": {"action": {"available": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {"speedFt": 30, "leftFt": 30, "speedDft": 300, "leftDft": 300}, "attacksPerAction": 1, "attacksLeft": 1}, "attacks": [{"attack": {"key": "basic:0", "name": "Cimitarra", "namePt": "Cimitarra", "attackBonus": 4, "damage": "1d6+2", "damageTypePt": "cortante", "kind": "ATTACK_KIND_WEAPON", "damageDice": {"count": 1, "sides": 6, "bonus": 2}, "damageTypeKey": "damage-type:slashing", "melee": true}, "enabled": true}, {"attack": {"key": "basic:1", "name": "Arco curto", "namePt": "Arco curto", "attackBonus": 4, "damage": "1d6+2", "damageTypePt": "perfurante", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 80, "longRangeFt": 320, "damageDice": {"count": 1, "sides": 6, "bonus": 2}, "damageTypeKey": "damage-type:piercing"}, "enabled": true}], "standardActions": [{"action": {"key": "standard:attack", "namePt": "Atacar", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:cast-a-spell", "namePt": "Conjurar uma magia", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:dash", "namePt": "Disparada", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:disengage", "namePt": "Desengajar", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:dodge", "namePt": "Esquivar", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:help", "namePt": "Ajudar", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:hide", "namePt": "Esconder", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:ready", "namePt": "Preparar", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true, "viaReadyAction": true}, {"action": {"key": "standard:search", "namePt": "Procurar", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:use-an-object", "namePt": "Usar um objeto", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}], "jumps": {"longRunningDft": 80, "longStandingDft": 40, "highRunningDft": 20, "highStandingDft": 10}, "mount": {"mounts": [{"combatantId": "<Ogro>", "costDft": 150}]}}, "yourTurn": true, "attackTargets": [{"attackKey": "basic:0", "targets": [{"combatantId": "<Faisca>", "label": "Faisca", "distanceFt": 20, "tooFar": true, "cover": "COVER_DEGREE_HALF", "coverSource": "COVER_SOURCE_MAP", "rollMode": "ROLL_MODE_
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Goblin 1>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Goblin 2>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Pena>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# == ogro oculto: sai do alcance de Faisca e Rebite
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Ogro espera=-
+#     Faisca 23 (5,5) PV38 CA16+0 mov25 A
+#     Goblin 1 12 (9,5) PV7 CA15+0 mov30
+#     Goblin 2 11 (12,8) PV7 CA15+0 mov30
+#     Pena 8 (8,9) PV32 CA13+0 mov30
+#     Ogro 7 (7,6) PV59 CA11+0 mov40 oculto
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Rebite -> GetEncounter {}
+   200 {}
+# [Rebite] R1 ACTIVE vez=- MESTRE espera=-
+#     Rebite 3 (6,5)  mov25
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=- MESTRE espera=-
+#     Pena 8 (8,9)  mov30
+Mestre -> MoveCombatant {"combatantId": "<Ogro>", "col": 9, "row": 12}
+   400 {"code": "failed_precondition", "message": "an enemy is in the way", "details": [{"type": "meurpg.play.v1.EncounterBlocked", "value": "CCQ", "debug": {"reason": "ENCOUNTER_BLOCKED_REASON_ENEMY_IN_THE_WAY"}}]}
+#   !! Mestre MoveCombatant: "failed_precondition: an enemy is in the way [{\"reason\": \"ENCOUNTER_BLOCKED_REASON_ENEMY_IN_THE_WAY\"}]"
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Ogro espera=-
+#     Faisca 23 (5,5) PV38 CA16+0 mov25 A
+#     Goblin 1 12 (9,5) PV7 CA15+0 mov30
+#     Goblin 2 11 (12,8) PV7 CA15+0 mov30
+#     Pena 8 (8,9) PV32 CA13+0 mov30
+#     Ogro 7 (7,6) PV59 CA11+0 mov40 oculto
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Rebite -> GetEncounter {}
+   200 {}
+# [Rebite] R1 ACTIVE vez=- MESTRE espera=-
+#     Rebite 3 (6,5)  mov25
+Faisca -> GetEncounter {}
+   200 {}
+# [Faisca] R1 ACTIVE vez=- MESTRE espera=-
+#     Faisca 23 (5,5)  mov25 A
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Ogro>", "expectedRound": 1}
+   200 {}
+Rebite -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "7c249f7a-d7c1-44a2-bf33-33dec6faf1c7", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-24T23:45:23.564956Z", "round": 1}]}], "lastSeq": "20", "full": true}
+#     log[Rebite] R1 COMBAT_BEGUN {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Musgo>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Cinza>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Rebite>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Faisca -> GetContestState {}
+   200 {"hideAttempts": [{"id": "d4173423-c9aa-4edd-825c-c555720ba2ab", "hiderId": "<Faisca>", "status": "HIDE_ATTEMPT_STATUS_APPLIED", "roll": {"skillKey": "skill:stealth", "faces": [15, 17], "modifier": 6, "total": 21, "physical": true, "mode": "ROLL_MODE_KIND_DISADVANTAGE", "notes": [{"kind": "armor_stealth", "labelPt": "Armadura que atrapalha a furtividade"}], "bonusKnown": true}, "round": 1}], "hiddenIds": ["<Faisca>"], "surprise": {}}
+#   contest[Faisca] {"hideAttempts": [{"id": "d4173423-c9aa-4edd-825c-c555720ba2ab", "hiderId": "<Faisca>", "status": "HIDE_ATTEMPT_STATUS_APPLIED", "roll": {"skillKey": "skill:stealth", "faces": [15, 17], "modifier": 6, "total": 21, "physical": true, "mode": "ROLL_MODE_KIND_DISADVANTAGE", "notes": [{"kind": "armor_stealth", "labelPt": "Armadura que atrapalha a furtividade"}], "bonusKnown": true}, "round": 1}], "hiddenIds": ["<Faisca>"], "surprise": {}}
+Faisca -> RollAttack {"attackerId": "<Faisca>", "attackKey": "equipment:crossbow-light", "targetId": "<Goblin 1>", "rollInApp": true}
+   200 {"roll": {"attackerId": "<Faisca>", "targetId": "<Goblin 1>", "attackKey": "equipment:crossbow-light", "d20": {"diceCount": 2, "diceSides": 20, "faces": [5, 6], "modifier": 6, "total": 12, "countedIndex": 1}, "outcome": "ATTACK_OUTCOME_MISS", "cover": "COVER_DEGREE_HALF", "coverSource": "COVER_SOURCE_MAP", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_ADVANTAGE", "suggestedMode": "ROLL_MODE_ADVANTAGE", "sources": [{"kind": "ADVANTAGE_SOURCE_KIND_UNSEEN_ATTACKER", "effect": "ROLL_MODE_ADVANTAGE", "textPt": "Atacante que o alvo não vê: vantagem"}]}}
+# {"attackerId": "<Faisca>", "targetId": "<Goblin 1>", "attackKey": "equipment:crossbow-light", "d20": {"diceCount": 2, "diceSides": 20, "faces": [5, 6], "modifier": 6, "total": 12, "countedIndex": 1}, "outcome": "ATTACK_OUTCOME_MISS", "cover": "COVER_DEGREE_HALF", "coverSource": "COVER_SOURCE_MAP", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_ADVANTAGE", "suggestedMode": "ROLL_MODE_ADVANTAGE", "sources": [{"kind": "ADVANTAGE_SOURCE_KIND_UNSEEN_ATTACKER", "effect": "ROLL_MODE_ADVANTAGE", "textPt": "Atacante que o alvo não vê: vantagem"}]}
+Faisca -> GetContestState {}
+   200 {"hideAttempts": [{"id": "d4173423-c9aa-4edd-825c-c555720ba2ab", "hiderId": "<Faisca>", "status": "HIDE_ATTEMPT_STATUS_APPLIED", "roll": {"skillKey": "skill:stealth", "faces": [15, 17], "modifier": 6, "total": 21, "physical": true, "mode": "ROLL_MODE_KIND_DISADVANTAGE", "notes": [{"kind": "armor_stealth", "labelPt": "Armadura que atrapalha a furtividade"}], "bonusKnown": true}, "round": 1}], "surprise": {}}
+#   contest[Faisca] {"hideAttempts": [{"id": "d4173423-c9aa-4edd-825c-c555720ba2ab", "hiderId": "<Faisca>", "status": "HIDE_ATTEMPT_STATUS_APPLIED", "roll": {"skillKey": "skill:stealth", "faces": [15, 17], "modifier": 6, "total": 21, "physical": true, "mode": "ROLL_MODE_KIND_DISADVANTAGE", "notes": [{"kind": "armor_stealth", "labelPt": "Armadura que atrapalha a furtividade"}], "bonusKnown": true}, "round": 1}], "surprise": {}}
+Mestre -> EndGameSession {"gameSessionId": "b2f30a16-9cf2-4b23-a771-6806c73ed732"}
+   200 {"gameSession": {"id": "b2f30a16-9cf2-4b23-a771-6806c73ed732", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-24T23:45:19.598031Z", "endedAt": "2026-12-24T23:45:31.069327Z"}}

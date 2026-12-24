@@ -1,0 +1,319 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:goblin", "count": 2, "name": "Goblin", "hidden": false}, {"creatureKey": "monster:ogre", "count": 1, "name": "Ogro", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin 1>", "col": 9, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin 2>", "col": 12, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Ogro>", "col": 14, "row": 10}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Rebite -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 2}
+   200 {}
+Cinza -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 10}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] RNone SETUP vez=- espera=-
+#     Goblin 1 18 (9,5) PV7 CA15+0 mov30
+#     Ogro 17 (14,10) PV59 CA11+0 mov40
+#     Goblin 2 12 (12,8) PV7 CA15+0 mov30
+#     Musgo 12 (4,8) PV31 CA13+0 mov30
+#     Cinza 12 (4,10) PV38 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Pena 5 (8,9) PV32 CA13+0 mov30
+#     Rebite 2 (6,5) PV30 CA17+0 mov25
+# == quem está surpreso, para cada um
+Mestre -> GetContestState {}
+   200 {"surprise": {"combatantIds": ["<Musgo>", "<Pena>"]}}
+#   contest[Mestre] {"surprise": {"combatantIds": ["<Musgo>", "<Pena>"]}}
+Pena -> GetContestState {}
+   200 {"surprise": {"combatantIds": ["<Pena>"]}}
+#   contest[Pena] {"surprise": {"combatantIds": ["<Pena>"]}}
+Musgo -> GetContestState {}
+   200 {"surprise": {"combatantIds": ["<Musgo>"]}}
+#   contest[Musgo] {"surprise": {"combatantIds": ["<Musgo>"]}}
+Rebite -> GetContestState {}
+   200 {"surprise": {}}
+#   contest[Rebite] {"surprise": {}}
+Cinza -> GetTurnOptions {"combatantId": "<Cinza>"}
+   200 {"options": {"economy": {"action": {"available": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {"speedFt": 30, "leftFt": 30, "speedDft": 300, "leftDft": 300}, "attacksPerAction": 1, "attacksLeft": 1}, "attacks": [{"attack": {"key": "equipment:dagger", "name": "Dagger", "namePt": "Adaga", "attackBonus": 5, "damage": "1d4+2", "damageTypePt": "perfurante", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 20, "longRangeFt": 60, "damageDice": {"count": 1, "sides": 4, "bonus": 2}, "damageTypeKey": "damage-type:piercing", "melee": true, "thrown": true}, "enabled": true}, {"attack": {"key": "spell:eldritch-blast", "name": "Eldritch Blast", "namePt": "Rajada Mística", "attackBonus": 7, "damage": "1d10+4", "damageTypePt": "energia", "kind": "ATTACK_KIND_SPELL", "rangeFt": 120, "damageDice": {"count": 1, "sides": 10, "bonus": 4}, "damageTypeKey": "damage-type:force", "beams": 2, "spellDice": "1d10", "magical": true}, "enabled": true}, {"attack": {"key": "spell:chill-touch", "name": "Chill Touch", "namePt": "Toque Arrepiante", "attackBonus": 7, "damage": "2d8", "damageTypePt": "necrótico", "kind": "ATTACK_KIND_SPELL", "rangeFt": 120, "damageDice": {"count": 2, "sides": 8}, "damageTypeKey": "damage-type:necrotic", "beams": 1, "spellDice": "2d8", "magical": true}, "enabled": true}, {"attack": {"key": "attack:unarmed-strike", "name": "Unarmed Strike", "namePt": "Golpe desarmado", "attackBonus": 2, "damage": "0", "damageTypePt": "concussão", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 5, "damageTypeKey": "damage-type:bludgeoning", "melee": true}, "enabled": true}], "spells": [{"spell": {"key": "spell:minor-illusion", "name": "Minor Illusion", "namePt": "Ilusão Menor", "schoolKey": "school:illusion", "schoolNamePt": "Ilusão", "classKeys": ["class:bard", "class:sorcerer", "class:warlock", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "enabled": true}, {"spell": {"key": "spell:burning-hands", "name": "Burning Hands", "namePt": "Mãos Flamejantes", "level": 1, "schoolKey": "school:evocation", "schoolNamePt": "Evocação", "classKeys": ["class:sorcerer", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "enabled": true, "slots": [{"level": 3, "pact": true, "free": 2, "total": 2}]}, {"spell": {"key": "spell:hold-person", "name": "Hold Person", "namePt": "Imobilizar Pessoa", "level": 2, "schoolKey": "school:enchantment", "schoolNamePt": "Encantamento", "classKeys": ["class:bard"
+#   opções de Cinza (Cinza): atk [('equipment:dagger', True, None), ('spell:eldritch-blast', True, None), ('spell:chill-touch', True, None), ('attack:unarmed-strike', True, None)] mag [('minor-illusion', True), ('burning-hands', True), ('hold-person', True), ('misty-step', True), ('scorching-ray', True), ('hellish-rebuke', False), ('counterspell', False)] ac [('standard:attack', True), ('standard:cast-a-spell', True), ('standard:dash', True), ('standard:disengage', True), ('standard:dodge', True), ('standard:help', True), ('standard:hide', True), ('standard:ready', True), ('standard:search', True), ('standard:use-an-object', True)]
+Mestre -> MoveCombatant {"combatantId": "<Goblin 2>", "col": 9, "row": 8}
+   200 {}
+Mestre -> RollAttack {"attackerId": "<Goblin 2>", "attackKey": "basic:0", "targetId": "<Pena>", "d20Face": 13}
+   200 {"roll": {"attackerId": "<Goblin 2>", "targetId": "<Pena>", "attackKey": "basic:0", "d20": {"diceCount": 1, "diceSides": 20, "faces": [13], "modifier": 4, "total": 17, "physical": true}, "outcome": "ATTACK_OUTCOME_HIT", "targetArmorClass": 13, "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}, "pendingDamage": {"id": "e0b289b5-9b7f-40b3-9976-4b78d21f73b8", "attackerId": "<Goblin 2>", "targetId": "<Pena>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 1, "diceSides": 6, "bonus": 2, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}}
+#   Goblin 2 ataca Pena: ATTACK_OUTCOME_HIT total=None pend=sim
+Mestre -> RollDamage {"pendingDamageId": "e0b289b5-9b7f-40b3-9976-4b78d21f73b8", "typedSum": 4}
+   200 {"pendingDamage": {"id": "e0b289b5-9b7f-40b3-9976-4b78d21f73b8", "attackerId": "<Goblin 2>", "targetId": "<Pena>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_ROLLED", "diceCount": 1, "diceSides": 6, "bonus": 2, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "roll": {"diceCount": 1, "diceSides": 6, "modifier": 2, "total": 6, "physical": true}, "amount": 6, "instantDeath": {"fromAmount": 64, "hitPointsMax": 32}}}
+Mestre -> ApplyPendingDamage {"pendingDamageId": "e0b289b5-9b7f-40b3-9976-4b78d21f73b8"}
+   200 {"pendingDamage": {"id": "e0b289b5-9b7f-40b3-9976-4b78d21f73b8", "attackerId": "<Goblin 2>", "targetId": "<Pena>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_APPLIED", "diceCount": 1, "diceSides": 6, "bonus": 2, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "roll": {"diceCount": 1, "diceSides": 6, "modifier": 2, "total": 6, "physical": true}, "amount": 6}}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Goblin 2 espera=-
+#     Goblin 1 18 (9,5) PV0 CA15+0 mov30 DERR
+#     Ogro 17 (14,10) PV59 CA11+0 mov40
+#     Goblin 2 12 (9,8) PV7 CA15+0 mov15 A
+#     Cinza 12 (7,13) PV38 CA13+0 mov0 A fim
+#     Musgo 12 (4,8) PV31 CA13+0 mov30 fim
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Pena 5 (8,9) PV26 CA13+0 mov30
+#     Rebite 2 (6,5) PV30 CA17+0 mov25
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=Goblin 2 espera=-
+#     Goblin 1 - (9,5) DEFEATED mov0 DERR
+#     Pena 5 (8,9)  mov30
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Goblin 2>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Faisca espera=-
+#     Goblin 1 18 (9,5) PV0 CA15+0 mov30 DERR
+#     Ogro 17 (14,10) PV59 CA11+0 mov40
+#     Goblin 2 12 (9,8) PV7 CA15+0 mov15 A
+#     Cinza 12 (7,13) PV38 CA13+0 mov0 A
+#     Musgo 12 (4,8) PV31 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25 A pronto:{"id": "2de846d7-bfce-4a41-9995-dec5a662a9c3", "triggerText": "quando o ogro chegar mais perto", "kind": "READIED_KIND_ATTACK", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve", "
+#     Pena 5 (8,9) PV26 CA13+0 mov30
+#     Rebite 2 (6,5) PV30 CA17+0 mov25
+Pena -> GetEncounter {}
+   200 {}
+Pena -> EndTurn {"expectedCombatantId": "<Pena>", "expectedRound": 1}
+   200 {}
+Rebite -> GetEncounter {}
+   200 {}
+Rebite -> EndTurn {"expectedCombatantId": "<Rebite>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R2 ACTIVE vez=Ogro espera=-
+#     Goblin 1 18 (9,5) PV0 CA15+0 mov30 DERR
+#     Ogro 17 (14,10) PV59 CA11+0 mov40
+#     Goblin 2 12 (9,8) PV7 CA15+0 mov15 A
+#     Cinza 12 (7,13) PV38 CA13+0 mov0 A
+#     Musgo 12 (4,8) PV31 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25 A pronto:{"id": "2de846d7-bfce-4a41-9995-dec5a662a9c3", "triggerText": "quando o ogro chegar mais perto", "kind": "READIED_KIND_ATTACK", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve", "
+#     Pena 5 (8,9) PV26 CA13+0 mov30
+#     Rebite 2 (6,5) PV30 CA17+0 mov25
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Ogro>", "col": 10, "row": 8}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R2 ACTIVE vez=Ogro espera=-
+#     Goblin 1 18 (9,5) PV0 CA15+0 mov30 DERR
+#     Ogro 17 (10,8) PV59 CA11+0 mov17
+#     Goblin 2 12 (9,8) PV7 CA15+0 mov15 A
+#     Cinza 12 (7,13) PV38 CA13+0 mov0 A
+#     Musgo 12 (4,8) PV31 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25 A pronto:{"id": "2de846d7-bfce-4a41-9995-dec5a662a9c3", "triggerText": "quando o ogro chegar mais perto", "kind": "READIED_KIND_ATTACK", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve", "
+#     Pena 5 (8,9) PV26 CA13+0 mov30
+#     Rebite 2 (6,5) PV30 CA17+0 mov25
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R2 ACTIVE vez=Ogro espera={"titlePt": "Esperando a reação de Faisca"}
+#     Goblin 1 18 (9,5) PV0 CA15+0 mov30 DERR
+#     Ogro 17 (10,8) PV59 CA11+0 mov17
+#     Goblin 2 12 (9,8) PV7 CA15+0 mov15 A
+#     Cinza 12 (7,13) PV38 CA13+0 mov0 A
+#     Musgo 12 (4,8) PV31 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25 A pronto:{"id": "2de846d7-bfce-4a41-9995-dec5a662a9c3", "triggerText": "quando o ogro chegar mais perto", "kind": "READIED_KIND_ATTACK", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve", "
+#     Pena 5 (8,9) PV26 CA13+0 mov30
+#     Rebite 2 (6,5) PV30 CA17+0 mov25
+#     janela READIED OPEN para Faisca minha {"forYou": true, "answerNow": true, "trigger": {"actorId": "<Faisca>", "actorLabel": "Faisca", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve"}}
+Musgo -> ListCombatLog {}
+   200 {"rounds": [{"round": 2, "entries": [{"id": "d987c7bd-5223-4211-9eb1-22df8c04f404", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:50:24.098188Z", "round": 2, "actorId": "<Ogro>", "actorLabel": "Ogro", "distanceFt": 22, "distanceDft": 224, "spentDft": 224}]}, {"round": 1, "entries": [{"id": "7f4cfcff-8d99-4c6a-ba5e-7bca051cc283", "kind": "COMBAT_LOG_KIND_ACTION_READIED", "at": "2026-12-24T23:50:12.574952Z", "round": 1, "actorId": "<Faisca>", "actorLabel": "Faisca"}, {"id": "7736fb8a-2659-4f61-a1c5-9a52816cfac9", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:49:51.031294Z", "round": 1, "actorId": "<Goblin 2>", "actorLabel": "Goblin 2", "targetId": "<Pena>", "targetLabel": "Pena", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 6, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}, "cover": "COVER_DEGREE_NONE"}, {"id": "1d67098f-1066-4a61-ad84-a44fe785260e", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:49:50.632847Z", "round": 1, "actorId": "<Goblin 2>", "actorLabel": "Goblin 2", "distanceFt": 15, "distanceDft": 150, "spentDft": 150}, {"id": "930bfaf7-4c52-49e0-86c9-156399cb5439", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12-24T23:49:45.419380Z", "round": 1, "actorId": "<Musgo>", "actorLabel": "Musgo"}, {"id": "0fadeb07-f4c2-4434-837a-4b5c4415ab94", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12-24T23:49:44.808514Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza"}, {"id": "e6e9c848-7dc5-44ac-931e-bd8f543338a1", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:49:39.809306Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza", "distanceFt": 15, "distanceDft": 150, "spentDft": 150}, {"id": "60f964af-39a4-44c5-afe5-8bc76020a08f", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:48:54.663364Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza", "targetId": "<Goblin 1>", "targetLabel": "Goblin 1", "key": "spell:eldritch-blast", "keyNamePt": "Rajada Mística", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 14, "damageTypeKey": "damage-type:force", "damageTypePt": "energia", "targetDefeated": true}, "cover": "COVER_DEGREE_HALF", "coverSource": "COVER_SOURCE_MAP"}, {"id": "91f9b816-f085-42ab-b2cb-57c969cd0476", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:48:46.628233Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Ci
+#     log[Musgo] R1 ATTACK {"actorLabel": "Cinza", "targetLabel": "Goblin 1", "key": "spell:eldritch-blast", "keyNamePt": "Rajada Mística", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 14, "damageTypeKey": "damage-type:force", "damageTypePt": "energia", "targetDefeated": true}, "cover": "COVER_DEGREE_HALF", "coverSource": "COVER_SOURCE_MAP"}
+#     log[Musgo] R1 MOVED {"actorLabel": "Cinza", "distanceFt": 15, "distanceDft": 150, "spentDft": 150}
+#     log[Musgo] R1 COMBAT_BEGUN {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R2 ACTIVE vez=Ogro espera={"titlePt": "Esperando a reação de Faisca"}
+#     Goblin 1 18 (9,5) PV0 CA15+0 mov30 DERR
+#     Ogro 17 (10,8) PV59 CA11+0 mov17
+#     Goblin 2 12 (9,8) PV7 CA15+0 mov15 A
+#     Cinza 12 (7,13) PV38 CA13+0 mov0 A
+#     Musgo 12 (4,8) PV31 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25 A pronto:{"id": "2de846d7-bfce-4a41-9995-dec5a662a9c3", "triggerText": "quando o ogro chegar mais perto", "kind": "READIED_KIND_ATTACK", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve", "
+#     Pena 5 (8,9) PV26 CA13+0 mov30
+#     Rebite 2 (6,5) PV30 CA17+0 mov25
+#     janela READIED OPEN para Faisca minha {"forYou": true, "answerNow": true, "trigger": {"actorId": "<Faisca>", "actorLabel": "Faisca", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve"}, "unanswered": true}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R2 ACTIVE vez=Ogro espera={"titlePt": "Esperando a reação de Faisca"}
+#     Goblin 1 18 (9,5) PV0 CA15+0 mov30 DERR
+#     Ogro 17 (10,8) PV59 CA11+0 mov17
+#     Goblin 2 12 (9,8) PV7 CA15+0 mov15 A
+#     Cinza 12 (7,13) PV38 CA13+0 mov0 A
+#     Musgo 12 (4,8) PV31 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25 A pronto:{"id": "2de846d7-bfce-4a41-9995-dec5a662a9c3", "triggerText": "quando o ogro chegar mais perto", "kind": "READIED_KIND_ATTACK", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve", "
+#     Pena 5 (8,9) PV26 CA13+0 mov30
+#     Rebite 2 (6,5) PV30 CA17+0 mov25
+#     janela READIED OPEN para Faisca minha {"forYou": true, "answerNow": true, "trigger": {"actorId": "<Faisca>", "actorLabel": "Faisca", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve"}, "unanswered": true}
+Faisca -> GetEncounter {}
+   200 {}
+# [Faisca] R2 ACTIVE vez=Ogro espera=-
+#     Goblin 1 - (9,5) DEFEATED mov0 DERR
+#     Faisca 7 (5,5)  mov25 A pronto:{"id": "2de846d7-bfce-4a41-9995-dec5a662a9c3", "triggerText": "quando o ogro chegar mais perto", "kind": "READIED_KIND_ATTACK", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve", "
+#     janela READIED OPEN para Faisca minha {"forYou": true}
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 2, "entries": [{"id": "d987c7bd-5223-4211-9eb1-22df8c04f404", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:50:24.098188Z", "round": 2, "actorId": "<Ogro>", "actorLabel": "Ogro", "distanceFt": 22, "distanceDft": 224, "spentDft": 224, "seq": "61"}]}, {"round": 1, "entries": [{"id": "7f4cfcff-8d99-4c6a-ba5e-7bca051cc283", "kind": "COMBAT_LOG_KIND_ACTION_READIED", "at": "2026-12-24T23:50:12.574952Z", "round": 1, "actorId": "<Faisca>", "actorLabel": "Faisca", "key": "standard:ready", "readied": {"readiedId": "2de846d7-bfce-4a41-9995-dec5a662a9c3", "triggerText": "quando o ogro chegar mais perto", "kind": "READIED_KIND_ATTACK", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve"}, "seq": "57"}, {"id": "7736fb8a-2659-4f61-a1c5-9a52816cfac9", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:49:51.031294Z", "round": 1, "actorId": "<Goblin 2>", "actorLabel": "Goblin 2", "targetId": "<Pena>", "targetLabel": "Pena", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [13], "modifier": 4, "total": 17, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 1, "diceSides": 6, "modifier": 2, "total": 6, "physical": true}, "amount": 6, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}, "hitPointsAfter": 26, "cover": "COVER_DEGREE_NONE", "targetArmorClass": 13, "seq": "55"}, {"id": "1d67098f-1066-4a61-ad84-a44fe785260e", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:49:50.632847Z", "round": 1, "actorId": "<Goblin 2>", "actorLabel": "Goblin 2", "distanceFt": 15, "distanceDft": 150, "spentDft": 150, "seq": "52"}, {"id": "930bfaf7-4c52-49e0-86c9-156399cb5439", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12-24T23:49:45.419380Z", "round": 1, "actorId": "<Musgo>", "actorLabel": "Musgo", "seq": "51"}, {"id": "0fadeb07-f4c2-4434-837a-4b5c4415ab94", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12-24T23:49:44.808514Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza", "seq": "50"}, {"id": "e6e9c848-7dc5-44ac-931e-bd8f543338a1", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:49:39.809306Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza", "distanceFt": 15, "distanceDft": 150, "spentDft": 150, "seq": "49"}, {"id": "60f964af-39a4-44c5-afe5-8bc76020a08f", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:48:54.663364Z", "round": 1, "actorId
+#     log[Mestre] R1 ATTACK {"actorLabel": "Goblin 2", "targetLabel": "Pena", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [13], "modifier": 4, "total": 17, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 1, "diceSides": 6, "modifier": 2, "total": 6, "physical": true}, "amount": 6, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}, "hitPointsAfter": 26, "cover": "COVER_DEGREE_NONE", "target
+#     log[Mestre] R1 ACTION_READIED {"actorLabel": "Faisca", "key": "standard:ready", "readied": {"readiedId": "2de846d7-bfce-4a41-9995-dec5a662a9c3", "triggerText": "quando o ogro chegar mais perto", "kind": "READIED_KIND_ATTACK", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve"}}
+#     log[Mestre] R2 MOVED {"actorLabel": "Ogro", "distanceFt": 22, "distanceDft": 224, "spentDft": 224}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R2 ACTIVE vez=Ogro espera={"titlePt": "Esperando a reação de Faisca"}
+#     Goblin 1 18 (9,5) PV0 CA15+0 mov30 DERR
+#     Ogro 17 (10,8) PV59 CA11+0 mov17
+#     Goblin 2 12 (9,8) PV7 CA15+0 mov15 A
+#     Cinza 12 (7,13) PV38 CA13+0 mov0 A
+#     Musgo 12 (4,8) PV31 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25 A pronto:{"id": "2de846d7-bfce-4a41-9995-dec5a662a9c3", "triggerText": "quando o ogro chegar mais perto", "kind": "READIED_KIND_ATTACK", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve", "
+#     Pena 5 (8,9) PV26 CA13+0 mov30
+#     Rebite 2 (6,5) PV30 CA17+0 mov25
+#     janela READIED OPEN para Faisca minha {"forYou": true, "answerNow": true, "trigger": {"actorId": "<Faisca>", "actorLabel": "Faisca", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve"}, "unanswered": true}
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 2, "entries": [{"id": "d987c7bd-5223-4211-9eb1-22df8c04f404", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:50:24.098188Z", "round": 2, "actorId": "<Ogro>", "actorLabel": "Ogro", "distanceFt": 22, "distanceDft": 224, "spentDft": 224, "seq": "61"}]}, {"round": 1, "entries": [{"id": "7f4cfcff-8d99-4c6a-ba5e-7bca051cc283", "kind": "COMBAT_LOG_KIND_ACTION_READIED", "at": "2026-12-24T23:50:12.574952Z", "round": 1, "actorId": "<Faisca>", "actorLabel": "Faisca", "key": "standard:ready", "readied": {"readiedId": "2de846d7-bfce-4a41-9995-dec5a662a9c3", "triggerText": "quando o ogro chegar mais perto", "kind": "READIED_KIND_ATTACK", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve"}, "seq": "57"}, {"id": "7736fb8a-2659-4f61-a1c5-9a52816cfac9", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:49:51.031294Z", "round": 1, "actorId": "<Goblin 2>", "actorLabel": "Goblin 2", "targetId": "<Pena>", "targetLabel": "Pena", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [13], "modifier": 4, "total": 17, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 1, "diceSides": 6, "modifier": 2, "total": 6, "physical": true}, "amount": 6, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}, "hitPointsAfter": 26, "cover": "COVER_DEGREE_NONE", "targetArmorClass": 13, "seq": "55"}, {"id": "1d67098f-1066-4a61-ad84-a44fe785260e", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:49:50.632847Z", "round": 1, "actorId": "<Goblin 2>", "actorLabel": "Goblin 2", "distanceFt": 15, "distanceDft": 150, "spentDft": 150, "seq": "52"}, {"id": "930bfaf7-4c52-49e0-86c9-156399cb5439", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12-24T23:49:45.419380Z", "round": 1, "actorId": "<Musgo>", "actorLabel": "Musgo", "seq": "51"}, {"id": "0fadeb07-f4c2-4434-837a-4b5c4415ab94", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12-24T23:49:44.808514Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza", "seq": "50"}, {"id": "e6e9c848-7dc5-44ac-931e-bd8f543338a1", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:49:39.809306Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza", "distanceFt": 15, "distanceDft": 150, "spentDft": 150, "seq": "49"}, {"id": "60f964af-39a4-44c5-afe5-8bc76020a08f", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:48:54.663364Z", "round": 1, "actorId
+#     log[Mestre] R2 MOVED {"actorLabel": "Ogro", "distanceFt": 22, "distanceDft": 224, "spentDft": 224}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R2 ACTIVE vez=Ogro espera=-
+#     Goblin 1 18 (9,5) PV0 CA15+0 mov30 DERR
+#     Ogro 17 (10,8) PV59 CA11+0 mov17
+#     Goblin 2 12 (9,8) PV7 CA15+0 mov15 A
+#     Cinza 12 (7,13) PV38 CA13+0 mov0 A
+#     Musgo 12 (4,8) PV31 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25 A
+#     Pena 5 (8,9) PV26 CA13+0 mov30
+#     Rebite 2 (6,5) PV30 CA17+0 mov25
+Rebite -> ListCombatLog {}
+   200 {"rounds": [{"round": 2, "entries": [{"id": "08a9d74f-2dfe-4809-a12b-f978bd51e7da", "kind": "COMBAT_LOG_KIND_READIED_FIRED", "at": "2026-12-24T23:50:55.356543Z", "round": 2, "actorId": "<Faisca>", "actorLabel": "Faisca"}, {"id": "d987c7bd-5223-4211-9eb1-22df8c04f404", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:50:24.098188Z", "round": 2, "actorId": "<Ogro>", "actorLabel": "Ogro", "distanceFt": 22, "distanceDft": 224, "spentDft": 224}]}, {"round": 1, "entries": [{"id": "7f4cfcff-8d99-4c6a-ba5e-7bca051cc283", "kind": "COMBAT_LOG_KIND_ACTION_READIED", "at": "2026-12-24T23:50:12.574952Z", "round": 1, "actorId": "<Faisca>", "actorLabel": "Faisca"}, {"id": "7736fb8a-2659-4f61-a1c5-9a52816cfac9", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:49:51.031294Z", "round": 1, "actorId": "<Goblin 2>", "actorLabel": "Goblin 2", "targetId": "<Pena>", "targetLabel": "Pena", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 6, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}, "cover": "COVER_DEGREE_NONE"}, {"id": "1d67098f-1066-4a61-ad84-a44fe785260e", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:49:50.632847Z", "round": 1, "actorId": "<Goblin 2>", "actorLabel": "Goblin 2", "distanceFt": 15, "distanceDft": 150, "spentDft": 150}, {"id": "930bfaf7-4c52-49e0-86c9-156399cb5439", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12-24T23:49:45.419380Z", "round": 1, "actorId": "<Musgo>", "actorLabel": "Musgo"}, {"id": "0fadeb07-f4c2-4434-837a-4b5c4415ab94", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12-24T23:49:44.808514Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza"}, {"id": "e6e9c848-7dc5-44ac-931e-bd8f543338a1", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:49:39.809306Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza", "distanceFt": 15, "distanceDft": 150, "spentDft": 150}, {"id": "60f964af-39a4-44c5-afe5-8bc76020a08f", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:48:54.663364Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza", "targetId": "<Goblin 1>", "targetLabel": "Goblin 1", "key": "spell:eldritch-blast", "keyNamePt": "Rajada Mística", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 14, "damageTypeKey": "damage-type:force", "damageTypePt": "energia", "targetDefeated": true}, "cover": "COVER_DEGREE_HALF", "coverSource": "COV
+#     log[Rebite] R1 MOVED {"actorLabel": "Cinza", "distanceFt": 15, "distanceDft": 150, "spentDft": 150}
+#     log[Rebite] R1 COMBAT_BEGUN {}
+Faisca -> ListCombatLog {}
+   200 {"rounds": [{"round": 2, "entries": [{"id": "08a9d74f-2dfe-4809-a12b-f978bd51e7da", "kind": "COMBAT_LOG_KIND_READIED_FIRED", "at": "2026-12-24T23:50:55.356543Z", "round": 2, "actorId": "<Faisca>", "actorLabel": "Faisca", "readiedFired": {"readiedId": "2de846d7-bfce-4a41-9995-dec5a662a9c3", "triggerText": "quando o ogro chegar mais perto", "kind": "READIED_KIND_ATTACK", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve", "status": "READIED_STATUS_IGNORED"}}, {"id": "d987c7bd-5223-4211-9eb1-22df8c04f404", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:50:24.098188Z", "round": 2, "actorId": "<Ogro>", "actorLabel": "Ogro", "distanceFt": 22, "distanceDft": 224, "spentDft": 224}]}, {"round": 1, "entries": [{"id": "7f4cfcff-8d99-4c6a-ba5e-7bca051cc283", "kind": "COMBAT_LOG_KIND_ACTION_READIED", "at": "2026-12-24T23:50:12.574952Z", "round": 1, "actorId": "<Faisca>", "actorLabel": "Faisca", "key": "standard:ready", "readied": {"readiedId": "2de846d7-bfce-4a41-9995-dec5a662a9c3", "triggerText": "quando o ogro chegar mais perto", "kind": "READIED_KIND_ATTACK", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve"}}, {"id": "7736fb8a-2659-4f61-a1c5-9a52816cfac9", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:49:51.031294Z", "round": 1, "actorId": "<Goblin 2>", "actorLabel": "Goblin 2", "targetId": "<Pena>", "targetLabel": "Pena", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 6, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}, "cover": "COVER_DEGREE_NONE"}, {"id": "1d67098f-1066-4a61-ad84-a44fe785260e", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:49:50.632847Z", "round": 1, "actorId": "<Goblin 2>", "actorLabel": "Goblin 2", "distanceFt": 15, "distanceDft": 150, "spentDft": 150}, {"id": "930bfaf7-4c52-49e0-86c9-156399cb5439", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12-24T23:49:45.419380Z", "round": 1, "actorId": "<Musgo>", "actorLabel": "Musgo"}, {"id": "0fadeb07-f4c2-4434-837a-4b5c4415ab94", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12-24T23:49:44.808514Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza"}, {"id": "e6e9c848-7dc5-44ac-931e-bd8f543338a1", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:49:39.809306Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza", "distanceFt": 15, "distanceDft": 150, "spentDft": 150}, {"id": "60f964af-39a4-44c5-a
+#     log[Faisca] R1 MOVED {"actorLabel": "Cinza", "distanceFt": 15, "distanceDft": 150, "spentDft": 150}
+#     log[Faisca] R1 COMBAT_BEGUN {}
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 2, "entries": [{"id": "08a9d74f-2dfe-4809-a12b-f978bd51e7da", "kind": "COMBAT_LOG_KIND_READIED_FIRED", "at": "2026-12-24T23:50:55.356543Z", "round": 2, "actorId": "<Faisca>", "actorLabel": "Faisca", "undoable": true, "readiedFired": {"readiedId": "2de846d7-bfce-4a41-9995-dec5a662a9c3", "triggerText": "quando o ogro chegar mais perto", "kind": "READIED_KIND_ATTACK", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve", "status": "READIED_STATUS_IGNORED"}, "seq": "63"}, {"id": "d987c7bd-5223-4211-9eb1-22df8c04f404", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:50:24.098188Z", "round": 2, "actorId": "<Ogro>", "actorLabel": "Ogro", "distanceFt": 22, "distanceDft": 224, "spentDft": 224, "seq": "61"}]}, {"round": 1, "entries": [{"id": "7f4cfcff-8d99-4c6a-ba5e-7bca051cc283", "kind": "COMBAT_LOG_KIND_ACTION_READIED", "at": "2026-12-24T23:50:12.574952Z", "round": 1, "actorId": "<Faisca>", "actorLabel": "Faisca", "key": "standard:ready", "readied": {"readiedId": "2de846d7-bfce-4a41-9995-dec5a662a9c3", "triggerText": "quando o ogro chegar mais perto", "kind": "READIED_KIND_ATTACK", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve"}, "seq": "57"}, {"id": "7736fb8a-2659-4f61-a1c5-9a52816cfac9", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:49:51.031294Z", "round": 1, "actorId": "<Goblin 2>", "actorLabel": "Goblin 2", "targetId": "<Pena>", "targetLabel": "Pena", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [13], "modifier": 4, "total": 17, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 1, "diceSides": 6, "modifier": 2, "total": 6, "physical": true}, "amount": 6, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}, "hitPointsAfter": 26, "cover": "COVER_DEGREE_NONE", "targetArmorClass": 13, "seq": "55"}, {"id": "1d67098f-1066-4a61-ad84-a44fe785260e", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:49:50.632847Z", "round": 1, "actorId": "<Goblin 2>", "actorLabel": "Goblin 2", "distanceFt": 15, "distanceDft": 150, "spentDft": 150, "seq": "52"}, {"id": "930bfaf7-4c52-49e0-86c9-156399cb5439", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12-24T23:49:45.419380Z", "round": 1, "actorId": "<Musgo>", "actorLabel": "Musgo", "seq": "51"}, {"id": "0fadeb07-f4c2-4434-837a-4b5c4415ab94", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12
+#   desfazer -> READIED_FIRED Faisca
+Mestre -> UndoLastAction {"expectedEventId": "08a9d74f-2dfe-4809-a12b-f978bd51e7da"}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R2 ACTIVE vez=Ogro espera={"titlePt": "Esperando a reação de Faisca"}
+#     Goblin 1 18 (9,5) PV0 CA15+0 mov30 DERR
+#     Ogro 17 (10,8) PV59 CA11+0 mov17
+#     Goblin 2 12 (9,8) PV7 CA15+0 mov15 A
+#     Cinza 12 (7,13) PV38 CA13+0 mov0 A
+#     Musgo 12 (4,8) PV31 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25 A pronto:{"id": "2de846d7-bfce-4a41-9995-dec5a662a9c3", "triggerText": "quando o ogro chegar mais perto", "kind": "READIED_KIND_ATTACK", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve", "
+#     Pena 5 (8,9) PV26 CA13+0 mov30
+#     Rebite 2 (6,5) PV30 CA17+0 mov25
+#     janela READIED OPEN para Faisca minha {"forYou": true, "answerNow": true, "trigger": {"actorId": "<Faisca>", "actorLabel": "Faisca", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve"}, "unanswered": true}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R2 ACTIVE vez=Ogro espera={"titlePt": "Esperando a reação de Faisca"}
+#     Goblin 1 18 (9,5) PV0 CA15+0 mov30 DERR
+#     Ogro 17 (10,8) PV59 CA11+0 mov17
+#     Goblin 2 12 (9,8) PV7 CA15+0 mov15 A
+#     Cinza 12 (7,13) PV38 CA13+0 mov0 A
+#     Musgo 12 (4,8) PV31 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25 A pronto:{"id": "2de846d7-bfce-4a41-9995-dec5a662a9c3", "triggerText": "quando o ogro chegar mais perto", "kind": "READIED_KIND_ATTACK", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve", "
+#     Pena 5 (8,9) PV26 CA13+0 mov30
+#     Rebite 2 (6,5) PV30 CA17+0 mov25
+#     janela READIED OPEN para Faisca minha {"forYou": true, "answerNow": true, "trigger": {"actorId": "<Faisca>", "actorLabel": "Faisca", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve"}, "unanswered": true}
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 2, "entries": [{"id": "d987c7bd-5223-4211-9eb1-22df8c04f404", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:50:24.098188Z", "round": 2, "actorId": "<Ogro>", "actorLabel": "Ogro", "distanceFt": 22, "distanceDft": 224, "spentDft": 224, "seq": "61"}]}, {"round": 1, "entries": [{"id": "7f4cfcff-8d99-4c6a-ba5e-7bca051cc283", "kind": "COMBAT_LOG_KIND_ACTION_READIED", "at": "2026-12-24T23:50:12.574952Z", "round": 1, "actorId": "<Faisca>", "actorLabel": "Faisca", "key": "standard:ready", "readied": {"readiedId": "2de846d7-bfce-4a41-9995-dec5a662a9c3", "triggerText": "quando o ogro chegar mais perto", "kind": "READIED_KIND_ATTACK", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve"}, "seq": "57"}, {"id": "7736fb8a-2659-4f61-a1c5-9a52816cfac9", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:49:51.031294Z", "round": 1, "actorId": "<Goblin 2>", "actorLabel": "Goblin 2", "targetId": "<Pena>", "targetLabel": "Pena", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [13], "modifier": 4, "total": 17, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 1, "diceSides": 6, "modifier": 2, "total": 6, "physical": true}, "amount": 6, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}, "hitPointsAfter": 26, "cover": "COVER_DEGREE_NONE", "targetArmorClass": 13, "seq": "55"}, {"id": "1d67098f-1066-4a61-ad84-a44fe785260e", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:49:50.632847Z", "round": 1, "actorId": "<Goblin 2>", "actorLabel": "Goblin 2", "distanceFt": 15, "distanceDft": 150, "spentDft": 150, "seq": "52"}, {"id": "930bfaf7-4c52-49e0-86c9-156399cb5439", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12-24T23:49:45.419380Z", "round": 1, "actorId": "<Musgo>", "actorLabel": "Musgo", "seq": "51"}, {"id": "0fadeb07-f4c2-4434-837a-4b5c4415ab94", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12-24T23:49:44.808514Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza", "seq": "50"}, {"id": "e6e9c848-7dc5-44ac-931e-bd8f543338a1", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:49:39.809306Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza", "distanceFt": 15, "distanceDft": 150, "spentDft": 150, "seq": "49"}, {"id": "60f964af-39a4-44c5-afe5-8bc76020a08f", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:48:54.663364Z", "round": 1, "actorId
+#     log[Mestre] R1 ACTION_READIED {"actorLabel": "Faisca", "key": "standard:ready", "readied": {"readiedId": "2de846d7-bfce-4a41-9995-dec5a662a9c3", "triggerText": "quando o ogro chegar mais perto", "kind": "READIED_KIND_ATTACK", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve"}}
+#     log[Mestre] R2 MOVED {"actorLabel": "Ogro", "distanceFt": 22, "distanceDft": 224, "spentDft": 224}
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 2, "entries": [{"id": "d987c7bd-5223-4211-9eb1-22df8c04f404", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:50:24.098188Z", "round": 2, "actorId": "<Ogro>", "actorLabel": "Ogro", "distanceFt": 22, "distanceDft": 224, "spentDft": 224, "seq": "61"}]}, {"round": 1, "entries": [{"id": "7f4cfcff-8d99-4c6a-ba5e-7bca051cc283", "kind": "COMBAT_LOG_KIND_ACTION_READIED", "at": "2026-12-24T23:50:12.574952Z", "round": 1, "actorId": "<Faisca>", "actorLabel": "Faisca", "key": "standard:ready", "readied": {"readiedId": "2de846d7-bfce-4a41-9995-dec5a662a9c3", "triggerText": "quando o ogro chegar mais perto", "kind": "READIED_KIND_ATTACK", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve"}, "seq": "57"}, {"id": "7736fb8a-2659-4f61-a1c5-9a52816cfac9", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:49:51.031294Z", "round": 1, "actorId": "<Goblin 2>", "actorLabel": "Goblin 2", "targetId": "<Pena>", "targetLabel": "Pena", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [13], "modifier": 4, "total": 17, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 1, "diceSides": 6, "modifier": 2, "total": 6, "physical": true}, "amount": 6, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}, "hitPointsAfter": 26, "cover": "COVER_DEGREE_NONE", "targetArmorClass": 13, "seq": "55"}, {"id": "1d67098f-1066-4a61-ad84-a44fe785260e", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:49:50.632847Z", "round": 1, "actorId": "<Goblin 2>", "actorLabel": "Goblin 2", "distanceFt": 15, "distanceDft": 150, "spentDft": 150, "seq": "52"}, {"id": "930bfaf7-4c52-49e0-86c9-156399cb5439", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12-24T23:49:45.419380Z", "round": 1, "actorId": "<Musgo>", "actorLabel": "Musgo", "seq": "51"}, {"id": "0fadeb07-f4c2-4434-837a-4b5c4415ab94", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12-24T23:49:44.808514Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza", "seq": "50"}, {"id": "e6e9c848-7dc5-44ac-931e-bd8f543338a1", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:49:39.809306Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza", "distanceFt": 15, "distanceDft": 150, "spentDft": 150, "seq": "49"}, {"id": "60f964af-39a4-44c5-afe5-8bc76020a08f", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:48:54.663364Z", "round": 1, "actorId
+#   desfazer -> 5bd9cc99-944b-4365-918d-dddb83041f5c
+Mestre -> UndoLastAction {"expectedEventId": "5bd9cc99-944b-4365-918d-dddb83041f5c"}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R2 ACTIVE vez=Ogro espera=-
+#     Goblin 1 18 (9,5) PV0 CA15+0 mov30 DERR
+#     Ogro 17 (10,8) PV59 CA11+0 mov17
+#     Goblin 2 12 (9,8) PV7 CA15+0 mov15 A
+#     Cinza 12 (7,13) PV38 CA13+0 mov0 A
+#     Musgo 12 (4,8) PV31 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25 A pronto:{"id": "2de846d7-bfce-4a41-9995-dec5a662a9c3", "triggerText": "quando o ogro chegar mais perto", "kind": "READIED_KIND_ATTACK", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve", "
+#     Pena 5 (8,9) PV26 CA13+0 mov30
+#     Rebite 2 (6,5) PV30 CA17+0 mov25
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 2, "entries": [{"id": "d987c7bd-5223-4211-9eb1-22df8c04f404", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:50:24.098188Z", "round": 2, "actorId": "<Ogro>", "actorLabel": "Ogro", "distanceFt": 22, "undoable": true, "distanceDft": 224, "spentDft": 224, "seq": "61"}]}, {"round": 1, "entries": [{"id": "7f4cfcff-8d99-4c6a-ba5e-7bca051cc283", "kind": "COMBAT_LOG_KIND_ACTION_READIED", "at": "2026-12-24T23:50:12.574952Z", "round": 1, "actorId": "<Faisca>", "actorLabel": "Faisca", "key": "standard:ready", "readied": {"readiedId": "2de846d7-bfce-4a41-9995-dec5a662a9c3", "triggerText": "quando o ogro chegar mais perto", "kind": "READIED_KIND_ATTACK", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve"}, "seq": "57"}, {"id": "7736fb8a-2659-4f61-a1c5-9a52816cfac9", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:49:51.031294Z", "round": 1, "actorId": "<Goblin 2>", "actorLabel": "Goblin 2", "targetId": "<Pena>", "targetLabel": "Pena", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [13], "modifier": 4, "total": 17, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 1, "diceSides": 6, "modifier": 2, "total": 6, "physical": true}, "amount": 6, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}, "hitPointsAfter": 26, "cover": "COVER_DEGREE_NONE", "targetArmorClass": 13, "seq": "55"}, {"id": "1d67098f-1066-4a61-ad84-a44fe785260e", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:49:50.632847Z", "round": 1, "actorId": "<Goblin 2>", "actorLabel": "Goblin 2", "distanceFt": 15, "distanceDft": 150, "spentDft": 150, "seq": "52"}, {"id": "930bfaf7-4c52-49e0-86c9-156399cb5439", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12-24T23:49:45.419380Z", "round": 1, "actorId": "<Musgo>", "actorLabel": "Musgo", "seq": "51"}, {"id": "0fadeb07-f4c2-4434-837a-4b5c4415ab94", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12-24T23:49:44.808514Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza", "seq": "50"}, {"id": "e6e9c848-7dc5-44ac-931e-bd8f543338a1", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:49:39.809306Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza", "distanceFt": 15, "distanceDft": 150, "spentDft": 150, "seq": "49"}, {"id": "60f964af-39a4-44c5-afe5-8bc76020a08f", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:48:54.663364Z", "r
+#     log[Mestre] R2 MOVED* {"actorLabel": "Ogro", "distanceFt": 22, "distanceDft": 224, "spentDft": 224}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> FireReadied {"readiedId": "2de846d7-bfce-4a41-9995-dec5a662a9c3"}
+   200 {}
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 2, "entries": [{"id": "d987c7bd-5223-4211-9eb1-22df8c04f404", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:50:24.098188Z", "round": 2, "actorId": "<Ogro>", "actorLabel": "Ogro", "distanceFt": 22, "distanceDft": 224, "spentDft": 224, "seq": "61"}]}, {"round": 1, "entries": [{"id": "7f4cfcff-8d99-4c6a-ba5e-7bca051cc283", "kind": "COMBAT_LOG_KIND_ACTION_READIED", "at": "2026-12-24T23:50:12.574952Z", "round": 1, "actorId": "<Faisca>", "actorLabel": "Faisca", "key": "standard:ready", "readied": {"readiedId": "2de846d7-bfce-4a41-9995-dec5a662a9c3", "triggerText": "quando o ogro chegar mais perto", "kind": "READIED_KIND_ATTACK", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve"}, "seq": "57"}, {"id": "7736fb8a-2659-4f61-a1c5-9a52816cfac9", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:49:51.031294Z", "round": 1, "actorId": "<Goblin 2>", "actorLabel": "Goblin 2", "targetId": "<Pena>", "targetLabel": "Pena", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [13], "modifier": 4, "total": 17, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 1, "diceSides": 6, "modifier": 2, "total": 6, "physical": true}, "amount": 6, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}, "hitPointsAfter": 26, "cover": "COVER_DEGREE_NONE", "targetArmorClass": 13, "seq": "55"}, {"id": "1d67098f-1066-4a61-ad84-a44fe785260e", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:49:50.632847Z", "round": 1, "actorId": "<Goblin 2>", "actorLabel": "Goblin 2", "distanceFt": 15, "distanceDft": 150, "spentDft": 150, "seq": "52"}, {"id": "930bfaf7-4c52-49e0-86c9-156399cb5439", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12-24T23:49:45.419380Z", "round": 1, "actorId": "<Musgo>", "actorLabel": "Musgo", "seq": "51"}, {"id": "0fadeb07-f4c2-4434-837a-4b5c4415ab94", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12-24T23:49:44.808514Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza", "seq": "50"}, {"id": "e6e9c848-7dc5-44ac-931e-bd8f543338a1", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:49:39.809306Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza", "distanceFt": 15, "distanceDft": 150, "spentDft": 150, "seq": "49"}, {"id": "60f964af-39a4-44c5-afe5-8bc76020a08f", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:48:54.663364Z", "round": 1, "actorId
+#   desfazer -> 01a683b5-645e-410e-953b-64146a48132c
+Mestre -> UndoLastAction {"expectedEventId": "01a683b5-645e-410e-953b-64146a48132c"}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R2 ACTIVE vez=Ogro espera=-
+#     Goblin 1 18 (9,5) PV0 CA15+0 mov30 DERR
+#     Ogro 17 (10,8) PV59 CA11+0 mov17
+#     Goblin 2 12 (9,8) PV7 CA15+0 mov15 A
+#     Cinza 12 (7,13) PV38 CA13+0 mov0 A
+#     Musgo 12 (4,8) PV31 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25 A pronto:{"id": "2de846d7-bfce-4a41-9995-dec5a662a9c3", "triggerText": "quando o ogro chegar mais perto", "kind": "READIED_KIND_ATTACK", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve", "
+#     Pena 5 (8,9) PV26 CA13+0 mov30
+#     Rebite 2 (6,5) PV30 CA17+0 mov25
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> FireReadied {"readiedId": "2de846d7-bfce-4a41-9995-dec5a662a9c3"}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 2, "entries": [{"id": "73ad443b-72d6-4215-930c-a18ff14ebb75", "kind": "COMBAT_LOG_KIND_READIED_FIRED", "at": "2026-12-24T23:52:37.310041Z", "round": 2, "actorId": "<Faisca>", "actorLabel": "Faisca", "undoable": true, "readiedFired": {"readiedId": "2de846d7-bfce-4a41-9995-dec5a662a9c3", "triggerText": "quando o ogro chegar mais perto", "kind": "READIED_KIND_ATTACK", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve", "status": "READIED_STATUS_IGNORED"}, "seq": "69"}, {"id": "d987c7bd-5223-4211-9eb1-22df8c04f404", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:50:24.098188Z", "round": 2, "actorId": "<Ogro>", "actorLabel": "Ogro", "distanceFt": 22, "distanceDft": 224, "spentDft": 224, "seq": "61"}]}, {"round": 1, "entries": [{"id": "7f4cfcff-8d99-4c6a-ba5e-7bca051cc283", "kind": "COMBAT_LOG_KIND_ACTION_READIED", "at": "2026-12-24T23:50:12.574952Z", "round": 1, "actorId": "<Faisca>", "actorLabel": "Faisca", "key": "standard:ready", "readied": {"readiedId": "2de846d7-bfce-4a41-9995-dec5a662a9c3", "triggerText": "quando o ogro chegar mais perto", "kind": "READIED_KIND_ATTACK", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve"}, "seq": "57"}, {"id": "7736fb8a-2659-4f61-a1c5-9a52816cfac9", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:49:51.031294Z", "round": 1, "actorId": "<Goblin 2>", "actorLabel": "Goblin 2", "targetId": "<Pena>", "targetLabel": "Pena", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [13], "modifier": 4, "total": 17, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 1, "diceSides": 6, "modifier": 2, "total": 6, "physical": true}, "amount": 6, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}, "hitPointsAfter": 26, "cover": "COVER_DEGREE_NONE", "targetArmorClass": 13, "seq": "55"}, {"id": "1d67098f-1066-4a61-ad84-a44fe785260e", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:49:50.632847Z", "round": 1, "actorId": "<Goblin 2>", "actorLabel": "Goblin 2", "distanceFt": 15, "distanceDft": 150, "spentDft": 150, "seq": "52"}, {"id": "930bfaf7-4c52-49e0-86c9-156399cb5439", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12-24T23:49:45.419380Z", "round": 1, "actorId": "<Musgo>", "actorLabel": "Musgo", "seq": "51"}, {"id": "0fadeb07-f4c2-4434-837a-4b5c4415ab94", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12
+#   desfazer -> READIED_FIRED Faisca
+Mestre -> UndoLastAction {"expectedEventId": "73ad443b-72d6-4215-930c-a18ff14ebb75"}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R2 ACTIVE vez=Ogro espera={"titlePt": "Esperando a reação de Faisca"}
+#     Goblin 1 18 (9,5) PV0 CA15+0 mov30 DERR
+#     Ogro 17 (10,8) PV59 CA11+0 mov17
+#     Goblin 2 12 (9,8) PV7 CA15+0 mov15 A
+#     Cinza 12 (7,13) PV38 CA13+0 mov0 A
+#     Musgo 12 (4,8) PV31 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25 A pronto:{"id": "2de846d7-bfce-4a41-9995-dec5a662a9c3", "triggerText": "quando o ogro chegar mais perto", "kind": "READIED_KIND_ATTACK", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve", "
+#     Pena 5 (8,9) PV26 CA13+0 mov30
+#     Rebite 2 (6,5) PV30 CA17+0 mov25
+#     janela READIED OPEN para Faisca minha {"forYou": true, "answerNow": true, "trigger": {"actorId": "<Faisca>", "actorLabel": "Faisca", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve"}, "rolling": true, "busy": "REACTION_BUSY_MAP", "unanswered": true, "waitedMs": "1612"}
+Musgo -> GetEncounter {}
+   200 {}
+# [Musgo] R2 ACTIVE vez=Ogro espera={"titlePt": "Esperando a reação de Faisca", "detailPt": "O turno continua quando responder."}
+#     Goblin 1 - (9,5) DEFEATED mov0 DERR
+#     Musgo 12 (4,8)  mov30
+Musgo -> ListCombatLog {}
+   200 {"rounds": [{"round": 2, "entries": [{"id": "d987c7bd-5223-4211-9eb1-22df8c04f404", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:50:24.098188Z", "round": 2, "actorId": "<Ogro>", "actorLabel": "Ogro", "distanceFt": 22, "distanceDft": 224, "spentDft": 224}]}, {"round": 1, "entries": [{"id": "7f4cfcff-8d99-4c6a-ba5e-7bca051cc283", "kind": "COMBAT_LOG_KIND_ACTION_READIED", "at": "2026-12-24T23:50:12.574952Z", "round": 1, "actorId": "<Faisca>", "actorLabel": "Faisca"}, {"id": "7736fb8a-2659-4f61-a1c5-9a52816cfac9", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:49:51.031294Z", "round": 1, "actorId": "<Goblin 2>", "actorLabel": "Goblin 2", "targetId": "<Pena>", "targetLabel": "Pena", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 6, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}, "cover": "COVER_DEGREE_NONE"}, {"id": "1d67098f-1066-4a61-ad84-a44fe785260e", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:49:50.632847Z", "round": 1, "actorId": "<Goblin 2>", "actorLabel": "Goblin 2", "distanceFt": 15, "distanceDft": 150, "spentDft": 150}, {"id": "930bfaf7-4c52-49e0-86c9-156399cb5439", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12-24T23:49:45.419380Z", "round": 1, "actorId": "<Musgo>", "actorLabel": "Musgo"}, {"id": "0fadeb07-f4c2-4434-837a-4b5c4415ab94", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12-24T23:49:44.808514Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza"}, {"id": "e6e9c848-7dc5-44ac-931e-bd8f543338a1", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:49:39.809306Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza", "distanceFt": 15, "distanceDft": 150, "spentDft": 150}, {"id": "60f964af-39a4-44c5-afe5-8bc76020a08f", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:48:54.663364Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza", "targetId": "<Goblin 1>", "targetLabel": "Goblin 1", "key": "spell:eldritch-blast", "keyNamePt": "Rajada Mística", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 14, "damageTypeKey": "damage-type:force", "damageTypePt": "energia", "targetDefeated": true}, "cover": "COVER_DEGREE_HALF", "coverSource": "COVER_SOURCE_MAP"}, {"id": "91f9b816-f085-42ab-b2cb-57c969cd0476", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:48:46.628233Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Ci
+#     log[Musgo] R1 MOVED {"actorLabel": "Cinza", "distanceFt": 15, "distanceDft": 150, "spentDft": 150}
+#     log[Musgo] R1 COMBAT_BEGUN {}

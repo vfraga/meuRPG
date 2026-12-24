@@ -1,0 +1,169 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:goblin", "count": 2, "name": "Goblin", "hidden": false}, {"creatureKey": "monster:ogre", "count": 1, "name": "Ogro", "hidden": true}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin 1>", "col": 9, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin 2>", "col": 12, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Ogro>", "col": 16, "row": 12}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 20}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin 1>", "d20Face": 10}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin 2>", "d20Face": 9}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Ogro>", "d20Face": 12}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 4}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 3}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 2}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 1}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Pena -> MoveCombatant {"combatantId": "<Pena>", "col": 7, "row": 8}
+   200 {"provoked": true}
+# == o mago encerra cedo demais
+Pena -> GetEncounter {}
+   200 {}
+Pena -> EndTurn {"expectedCombatantId": "<Pena>", "expectedRound": 1}
+   400 {"code": "failed_precondition", "message": "an opportunity attack waits for its answer", "details": [{"type": "meurpg.play.v1.EncounterBlocked", "value": "CC4", "debug": {"reason": "ENCOUNTER_BLOCKED_REASON_OPPORTUNITY_PENDING"}}]}
+#   !! Pena EndTurn: "failed_precondition: an opportunity attack waits for its answer [{\"reason\": \"ENCOUNTER_BLOCKED_REASON_OPPORTUNITY_PENDING\"}]"
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Pena espera={"titlePt": "Esperando a sua reação"}
+#     Pena 23 (7,8) PV32 CA13+0 mov22
+#     Goblin 1 12 (9,9) PV7 CA15+0 mov30
+#     Goblin 2 11 (12,8) PV7 CA15+0 mov30
+#     Ogro 11 (16,12) PV59 CA11+0 mov40 oculto
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+#     janela OPPORTUNITY OPEN para Goblin 1 minha {"forYou": true, "answerNow": true, "trigger": {"actorId": "<Pena>", "actorLabel": "Pena", "targetId": "<Goblin 1>", "targetLabel": "Goblin 1"}}
+#     oportunidade Pena -> Goblin 1 minha ['Cimitarra']
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=Pena espera={"titlePt": "Esperando o mestre", "detailPt": "O turno continua quando ele responder."}
+#     Pena 23 (7,8)  mov22
+#     oportunidade Pena -> Goblin 1  []
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "7bedaa83-3b55-4bea-9c3e-8f77886b1a23", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:43:42.848624Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena", "distanceFt": 7, "undoable": true, "distanceDft": 71, "spentDft": 71, "seq": "21"}, {"id": "1c3d83d2-db7f-478a-8525-a7b56d375a26", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-24T23:43:42.456095Z", "round": 1, "seq": "19"}]}, {"entries": [{"id": "7f5dab85-a517-4d40-988d-8cf6dd20b785", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-24T23:43:39.405947Z", "hidden": true, "monsters": [{"combatantId": "<Goblin 1>", "label": "Goblin 1", "hitPoints": 7}, {"combatantId": "<Goblin 2>", "label": "Goblin 2", "hitPoints": 7}, {"combatantId": "<Ogro>", "label": "Ogro", "hitPoints": 59}], "seq": "1"}]}], "undoableEventId": "7bedaa83-3b55-4bea-9c3e-8f77886b1a23", "lastSeq": "21", "full": true}
+# undoable 7bedaa83-3b55-4bea-9c3e-8f77886b1a23
+Mestre -> UndoLastAction {"expectedEventId": "7bedaa83-3b55-4bea-9c3e-8f77886b1a23"}
+   200 {}
+Pena -> MoveCombatant {"combatantId": "<Pena>", "col": 6, "row": 8}
+   200 {"provoked": true}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Pena espera={"titlePt": "Esperando a sua reação"}
+#     Pena 23 (6,8) PV32 CA13+0 mov18
+#     Goblin 1 12 (9,9) PV7 CA15+0 mov30
+#     Goblin 2 11 (12,8) PV7 CA15+0 mov30
+#     Ogro 11 (16,12) PV59 CA11+0 mov40 oculto
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+#     janela OPPORTUNITY OPEN para Goblin 1 minha {"forYou": true, "answerNow": true, "trigger": {"actorId": "<Pena>", "actorLabel": "Pena", "targetId": "<Goblin 1>", "targetLabel": "Goblin 1"}}
+#     oportunidade Pena -> Goblin 1 minha ['Cimitarra']
+Musgo -> GetEncounter {}
+   200 {}
+# [Musgo] R1 ACTIVE vez=Pena espera=-
+#     Musgo 4 (4,8)  mov30
+# == toque duplo no encerrar
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Pena>", "expectedRound": 1}
+   409 {"code": "aborted", "message": "that combatant's part of the turn is not the one running"}
+#   !! Mestre EndTurn: "aborted: that combatant's part of the turn is not the one running []"
+Mestre -> EndTurn {"expectedCombatantId": "<Pena>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Goblin 1 espera=-
+#     Pena 23 (6,8) PV32 CA13+0 mov18
+#     Goblin 1 12 (9,9) PV7 CA15+0 mov30
+#     Goblin 2 11 (12,8) PV7 CA15+0 mov30
+#     Ogro 11 (16,12) PV59 CA11+0 mov40 oculto
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=Goblin 1 espera=-
+#     Pena 23 (6,8)  mov18
+Pena -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "d6051ab5-9ae3-4b00-909d-4943a3c9e659", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:43:43.467749Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena", "distanceFt": 11, "distanceDft": 112, "spentDft": 112}, {"id": "1c3d83d2-db7f-478a-8525-a7b56d375a26", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-24T23:43:42.456095Z", "round": 1}]}], "lastSeq": "24", "full": true}
+#     log[Pena] R1 MOVED {"actorLabel": "Pena", "distanceFt": 11, "distanceDft": 112, "spentDft": 112}
+#     log[Pena] R1 COMBAT_BEGUN {}
+Pena -> CastSpell {"casterId": "<Pena>", "spellKey": "spell:shield", "targets": [], "slot": {"level": 1, "pact": false}, "rollInApp": true}
+   400 {"code": "failed_precondition", "message": "it is not this combatant's turn", "details": [{"type": "meurpg.play.v1.EncounterBlocked", "value": "CAo", "debug": {"reason": "ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN"}}]}
+#   !! Pena CastSpell: "failed_precondition: it is not this combatant's turn [{\"reason\": \"ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN\"}]"
+# == dano, e o combate acaba com dano pendente
+Mestre -> RollAttack {"attackerId": "<Goblin 1>", "attackKey": "basic:0", "targetId": "<Pena>", "d20Face": 16}
+   400 {"code": "failed_precondition", "message": "the call breaks rules that the master has not confirmed", "details": [{"type": "meurpg.play.v1.MasterRuleWarning", "value": "CgECEioIAhAKGiQyZTA5YjVmNS05Y2FmLTRjOWEtOTk3Mi05MGZhMjI1ZTliODU", "debug": {"rules": ["MASTER_RULE_REACH"], "breaks": [{"rule": "MASTER_RULE_REACH", "missingFt": 10, "targetId": "<Pena>"}]}}]}
+#   !! Mestre RollAttack: "failed_precondition: the call breaks rules that the master has not confirmed [{\"rules\": [\"MASTER_RULE_REACH\"], \"breaks\": [{\"rule\": \"MASTER_RULE_REACH\", \"missingFt\": 10, \"targetId\": \"<Pena>\"}]}]"
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Goblin 1 espera=-
+#     Pena 23 (6,8) PV32 CA13+0 mov18
+#     Goblin 1 12 (9,9) PV7 CA15+0 mov30
+#     Goblin 2 11 (12,8) PV7 CA15+0 mov30
+#     Ogro 11 (16,12) PV59 CA11+0 mov40 oculto
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=Goblin 1 espera=-
+#     Pena 23 (6,8)  mov18
+Mestre -> EndEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ENDED vez=- espera=-
+#     Pena 23 (6,8) PV32 CA13+0 mov18
+#     Goblin 1 12 (9,9) PV7 CA15+0 mov30
+#     Goblin 2 11 (12,8) PV7 CA15+0 mov30
+#     Ogro 11 (16,12) PV59 CA11+0 mov40 oculto
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ENDED vez=- espera=-
+#     Pena 23 (6,8)  mov18
+Pena -> AnswerReaction {"windowId": "x", "answer": "REACTION_CHOICE_USE"}
+   404 {"code": "not_found", "message": "window not found"}
+#   !! Pena AnswerReaction: "not_found: window not found []"
+Mestre -> EndEncounter {}
+   200 {}
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "03de720f-827b-4263-9973-fe72c36c06d0", "kind": "COMBAT_LOG_KIND_COMBAT_ENDED", "at": "2026-12-24T23:43:44.641998Z", "round": 1, "seq": "26"}, {"id": "d6051ab5-9ae3-4b00-909d-4943a3c9e659", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:43:43.467749Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena", "distanceFt": 11, "distanceDft": 112, "spentDft": 112, "seq": "24"}, {"id": "1c3d83d2-db7f-478a-8525-a7b56d375a26", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-24T23:43:42.456095Z", "round": 1, "seq": "19"}]}, {"entries": [{"id": "7f5dab85-a517-4d40-988d-8cf6dd20b785", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-24T23:43:39.405947Z", "hidden": true, "monsters": [{"combatantId": "<Goblin 1>", "label": "Goblin 1", "hitPoints": 7}, {"combatantId": "<Goblin 2>", "label": "Goblin 2", "hitPoints": 7}, {"combatantId": "<Ogro>", "label": "Ogro", "hitPoints": 59}], "seq": "1"}]}], "lastSeq": "26", "full": true}
+Mestre -> UndoLastAction {"expectedEventId": ""}
+   400 {"code": "invalid_argument", "message": "expected_event_id must be a UUID"}
+#   !! Mestre UndoLastAction: "invalid_argument: expected_event_id must be a UUID []"
+Mestre -> BeginCombat {}
+   400 {"code": "failed_precondition", "message": "the combat already began or ended", "details": [{"type": "meurpg.play.v1.EncounterBlocked", "value": "CAQ", "debug": {"reason": "ENCOUNTER_BLOCKED_REASON_NOT_IN_SETUP"}}]}
+#   !! Mestre BeginCombat: "failed_precondition: the combat already began or ended [{\"reason\": \"ENCOUNTER_BLOCKED_REASON_NOT_IN_SETUP\"}]"
+Mestre -> EndGameSession {"gameSessionId": "3973cf34-bac4-4e08-8553-c9915a71742f"}
+   200 {"gameSession": {"id": "3973cf34-bac4-4e08-8553-c9915a71742f", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-24T23:43:39.361254Z", "endedAt": "2026-12-24T23:43:45.151328Z"}}

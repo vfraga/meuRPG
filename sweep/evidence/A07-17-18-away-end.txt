@@ -1,0 +1,138 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:goblin", "count": 2, "name": "Goblin", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin 1>", "col": 9, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin 2>", "col": 8, "row": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 20}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin 1>", "d20Face": 12}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin 2>", "d20Face": 6}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 4}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 3}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 2}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 1}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# == mestre joga por Pena
+Mestre -> RollAttack {"attackerId": "<Pena>", "attackKey": "equipment:dagger", "targetId": "<Goblin 1>", "d20Face": 17}
+   200 {"roll": {"attackerId": "<Pena>", "targetId": "<Goblin 1>", "attackKey": "equipment:dagger", "d20": {"diceCount": 1, "diceSides": 20, "faces": [17], "modifier": 6, "total": 23, "physical": true}, "outcome": "ATTACK_OUTCOME_HIT", "targetArmorClass": 15, "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}, "pendingDamage": {"id": "4dec1529-193d-4cad-bb9b-b72729c83c66", "attackerId": "<Pena>", "targetId": "<Goblin 1>", "attackKey": "equipment:dagger", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 1, "diceSides": 4, "bonus": 3, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+#   Pena ataca Goblin 1: ATTACK_OUTCOME_HIT total=None pend=sim
+Mestre -> RollDamage {"pendingDamageId": "4dec1529-193d-4cad-bb9b-b72729c83c66", "typedSum": 2}
+   200 {"pendingDamage": {"id": "4dec1529-193d-4cad-bb9b-b72729c83c66", "attackerId": "<Pena>", "targetId": "<Goblin 1>", "attackKey": "equipment:dagger", "status": "PENDING_DAMAGE_STATUS_APPLIED", "diceCount": 1, "diceSides": 4, "bonus": 3, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "roll": {"diceCount": 1, "diceSides": 4, "modifier": 3, "total": 5, "physical": true}, "amount": 5}}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 7, "row": 9, "mode": "MOVE_MODE_UNSPECIFIED"}
+   200 {"provoked": true}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Pena espera={"titlePt": "Esperando a sua reação"}
+#     Pena 23 (7,9) PV32 CA13+0 mov30 A
+#     Goblin 1 14 (9,9) PV2 CA15+0 mov30
+#     Goblin 2 8 (8,8) PV7 CA15+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+#     janela OPPORTUNITY OPEN para Goblin 1 minha {"forYou": true, "answerNow": true, "trigger": {"actorId": "<Pena>", "actorLabel": "Pena", "targetId": "<Goblin 1>", "targetLabel": "Goblin 1"}}
+#     oportunidade Pena -> Goblin 1 minha ['Cimitarra']
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=Pena espera={"titlePt": "Esperando o mestre", "detailPt": "O turno continua quando ele responder."}
+#     Pena 23 (7,9)  mov30 A
+#     oportunidade Pena -> Goblin 1  []
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> SkipOpportunity {"opportunityOfferId": "66007fff-6bf3-45c1-be91-c7e5564c8b49"}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Pena>", "expectedRound": 1}
+   200 {}
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=Goblin 1 espera=-
+#     Pena 23 (7,9)  mov30 A
+Mestre -> ReadyAction {"combatantId": "<Goblin 1>", "triggerText": "quando o mago conjurar", "kind": "READIED_KIND_ATTACK", "actionKey": "basic:1"}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Goblin 1>", "expectedRound": 1}
+   200 {}
+# == combate acaba com um escudo na janela
+Mestre -> MoveCombatant {"combatantId": "<Goblin 2>", "col": 8, "row": 9}
+   200 {}
+Mestre -> RollAttack {"attackerId": "<Goblin 2>", "attackKey": "basic:0", "targetId": "<Pena>", "d20Face": 13}
+   200 {"roll": {"attackerId": "<Goblin 2>", "targetId": "<Pena>", "attackKey": "basic:0", "d20": {"diceCount": 1, "diceSides": 20, "faces": [13], "modifier": 4, "total": 17, "physical": true}, "outcome": "ATTACK_OUTCOME_HIT", "targetArmorClass": 13, "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}, "pendingDamage": {"id": "71c67be6-e20f-4064-a0c5-754e3e326640", "attackerId": "<Goblin 2>", "targetId": "<Pena>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_AWAITING_REACTION", "diceCount": 1, "diceSides": 6, "bonus": 2, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}}
+#   Goblin 2 ataca Pena: ATTACK_OUTCOME_HIT total=None pend=sim
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Goblin 2 espera={"titlePt": "Esperando a reação de Pena"}
+#     Pena 23 (7,9) PV32 CA13+0 mov30 A
+#     Goblin 1 14 (9,9) PV2 CA15+0 mov30 A pronto:{"id": "3ecf0a18-e187-4ec9-9f32-90a3eeae453c", "triggerText": "quando o mago conjurar", "kind": "READIED_KIND_ATTACK", "actionKey": "basic:1", "actionNamePt": "Arco curto", "round": 1, "status": "READ
+#     Goblin 2 8 (8,9) PV7 CA15+0 mov25 A
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+#     janela SHIELD OPEN para Pena minha {"forYou": true, "answerNow": true, "trigger": {"actorId": "<Goblin 2>", "actorLabel": "Goblin 2", "targetId": "<Pena>", "targetLabel": "Pena", "actionKey": "basic:0", "actionNamePt": "Cimitarra", "distanceFt": 5, "attackTotal": 17, "targetArmorClass": 13, "armorClassWithShield": 18}, "shield": {"pendingDamageId": "71c67be6-e20f-4064-a0c5-754e3e326640", "attackerLabel": "Goblin 2", "attackNamePt": "Cimitarra", "slots": [{"level": 1, "free": 4, "total": 4}, {"level": 2, "free": 3, "total": 3}, {"level": 3, "free": 2, "total": 2}], "spellNamePt": "Escudo Arcano"}}
+#     prompt {"pendingDamageId": "71c67be6-e20f-4064-a0c5-754e3e326640", "targetId": "<Pena>", "attackerId": "<Goblin 2>", "spellKey": "spell:shield", "slots": [{"level": 1, "free": 4, "total": 4}, {"level": 2, "free": 3, "total": 3}, {"level": 3, "free": 2, "total": 2}], "attackerLabel": "Goblin 2", "attackName
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=Goblin 2 espera=-
+#     Pena 23 (7,9)  mov30 A
+#     janela SHIELD OPEN para Pena minha {"forYou": true, "shield": {"pendingDamageId": "71c67be6-e20f-4064-a0c5-754e3e326640", "attackerLabel": "Goblin 2", "attackNamePt": "Cimitarra", "slots": [{"level": 1, "free": 4, "total": 4}, {"level": 2, "free": 3, "total": 3}, {"level": 3, "free": 2, "total": 2}], "spellNamePt": "Escudo Arcano"}}
+#     prompt {"pendingDamageId": "71c67be6-e20f-4064-a0c5-754e3e326640", "targetId": "<Pena>", "spellKey": "spell:shield", "slots": [{"level": 1, "free": 4, "total": 4}, {"level": 2, "free": 3, "total": 3}, {"level": 3, "free": 2, "total": 2}], "attackerLabel": "Goblin 2", "attackNamePt": "Cimitarra", "spellName
+Musgo -> GetEncounter {}
+   200 {}
+# [Musgo] R1 ACTIVE vez=Goblin 2 espera={"titlePt": "Esperando a reação de Pena", "detailPt": "O turno continua quando responder."}
+#     Musgo 4 (4,8)  mov30
+Mestre -> EndEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ENDED vez=- espera=-
+#     Pena 23 (7,9) PV32 CA13+0 mov30 A
+#     Goblin 1 14 (9,9) PV2 CA15+0 mov30 A
+#     Goblin 2 8 (8,9) PV7 CA15+0 mov25 A
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ENDED vez=- espera=-
+#     Pena 23 (7,9)  mov30 A
+Musgo -> GetEncounter {}
+   200 {}
+# [Musgo] R1 ENDED vez=- espera=-
+#     Musgo 4 (4,8)  mov30
+Pena -> GetEncounter {}
+   200 {}
+#   (sem janela SHIELD para Pena)
+Mestre -> GetLiveSession {}
+   200 {"gameSession": {"id": "e39db0ed-6a29-4fcf-aff9-b3bf042ce4ec", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-24T23:45:19.485281Z"}, "vitals": [{"characterId": "c03753b6-6340-4ef8-ad4f-fa753b333d2e", "name": "Faisca", "playerUserId": "4596a110-69c3-42b5-99b0-db8a6b0eed40", "hitPointsCurrent": 38, "hitPointsMax": 38, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 2}], "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5}, {"characterId": "c283903c-853b-4e28-ba09-b653a75a1fff", "name": "Rebite", "playerUserId": "3adf2705-3e56-4144-adfb-2bf9d0ad1bea", "hitPointsCurrent": 30, "hitPointsMax": 30, "spellSlots": [{"level": 1, "total": 3}], "hitDice": [{"faces": 8, "count": 3}], "hitDiceTotal": 3}, {"characterId": "807f7f08-aa7b-402e-ac3e-ac56250c2487", "name": "Musgo", "playerUserId": "bfb1cdbb-4bcf-4f0a-a061-ecb7e62700fd", "hitPointsCurrent": 31, "hitPointsMax": 31, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 3}], "hitDice": [{"faces": 8, "count": 4}], "hitDiceTotal": 4, "resources": [{"key": "wild_shape", "namePt": "Forma Selvagem", "total": 2, "recharge": "RECHARGE_SHORT_REST"}, {"key": "natural_recovery", "namePt": "Recuperação Natural", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "naturalRecoveryAllowance": 2}, {"characterId": "bf999dec-8cc2-4d93-9a87-9afc1db9033c", "name": "Cinza", "playerUserId": "0275e9fa-3060-4e3a-9035-d422094bda35", "hitPointsCurrent": 38, "hitPointsMax": 38, "pactSlots": {"slotLevel": 3, "total": 2}, "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5}, {"characterId": "adb75b54-93ee-4535-965d-959941b85b2c", "name": "Pena", "playerUserId": "3640ff88-556d-44e0-8144-9db95db2fdff", "hitPointsCurrent": 32, "hitPointsMax": 32, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 3}, {"level": 3, "total": 2}], "hitDice": [{"faces": 6, "count": 5}], "hitDiceTotal": 5, "resources": [{"key": "arcane_recovery", "namePt": "Recuperação Arcana", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "arcaneRecoveryAllowance": 3}], "currentMapId": "bc2b3cd2-48c5-4daf-9394-1d42120ed99c"}
+#   recursos Pena PV 32 espaços [(1, 0, 4), (2, 0, 3), (3, 0, 2)] pacto None
+# == novo combate logo depois
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:goblin", "count": 1, "name": "Goblin", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin>", "col": 9, "row": 9}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 20}
+   404 {"code": "not_found", "message": "combatant not found"}
