@@ -19,9 +19,10 @@ import (
 
 // emptyHit says the row is a hit with nothing to roll: no dice, no flat damage, no type and no part to add, from an attack
 // and not from a cast, a trap or a heal. It is the one test of the event's mark, of the closing and of the hiding, whether a
-// stat block or a weapon (the Net) gave the hit. A weapon with no damage and something to add waits for that.
+// stat block or a weapon (the Net) gave the hit. A weapon with no damage and something to add waits for that, and once rolled
+// (it has an amount, the 0 of an extra left out too) it is a damage like any other: a roll rewrites the parts.
 func emptyHit(p playdb.PendingDamage) bool {
-	return !p.Healing && p.CastID == nil && p.TrapPointID == nil && p.DamageType == "" &&
+	return p.Amount == nil && !p.Healing && p.CastID == nil && p.TrapPointID == nil && p.DamageType == "" &&
 		p.DiceCount == 0 && p.DiceSides == 0 && p.DiceBonus == 0 && p.CriticalMax == 0 && !slices.ContainsFunc(readParts(p.Parts), addsDamage)
 }
 

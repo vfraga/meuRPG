@@ -81,9 +81,15 @@ func createCannonEntry(t *testing.T, a *armed, body *rulesv1.CreateTableEntryReq
 
 func newCannoneers(t *testing.T) *cannoneers {
 	t.Helper()
+	return newCannoneersOf(t, cannonEntry())
+}
+
+// newCannoneersOf is newCannoneers with another entry for the cannon.
+func newCannoneersOf(t *testing.T, entry *rulesv1.TableCreature) *cannoneers {
+	t.Helper()
 	f := &cannoneers{}
 	f.armed = newArmedWith(t, func(a *armed) {
-		f.cannonKey = createCannonEntry(t, a, &rulesv1.CreateTableEntryRequest{Body: &rulesv1.CreateTableEntryRequest_TableCreature{TableCreature: cannonEntry()}})
+		f.cannonKey = createCannonEntry(t, a, &rulesv1.CreateTableEntryRequest{Body: &rulesv1.CreateTableEntryRequest_TableCreature{TableCreature: entry}})
 		class := createCannonEntry(t, a, &rulesv1.CreateTableEntryRequest{Body: &rulesv1.CreateTableEntryRequest_TableClass{TableClass: cannonClass(f.cannonKey)}})
 		a.toren = a.caio.caster(t, a.campaignID, "Toren", "class:druid", "race:human", 5, abilities(10, 13, 14, 16, 8), nil, nil, nil, []string{moonbeamKey})
 		f.gaia = a.ana.heroSheet(t, a.campaignID, cannonOwner, &charactersv1.FullSheet{

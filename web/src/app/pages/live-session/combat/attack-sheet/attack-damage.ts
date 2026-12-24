@@ -60,8 +60,12 @@ export class AttackDamage {
   readonly flat = computed(() =>
     activeParts(this.parts(), this.s.picks()).reduce((sum, p) => sum + p.flat, 0),
   );
-  /** "Rolar 1d8 + 2d6 + 3 no app": the dice of every part that counts, then the fixed number. */
-  readonly partsLabel = computed(() => `Rolar ${rollFormula(this.parts(), this.s.picks())} no app`);
+  /** "Rolar 1d8 + 2d6 + 3 no app": the dice of every part that counts, then the fixed number; with no die marked nothing is rolled. */
+  readonly partsLabel = computed(() =>
+    this.typed().length > 0
+      ? `Rolar ${rollFormula(this.parts(), this.s.picks())} no app`
+      : 'Calcular o dano',
+  );
   readonly line = computed(() => {
     const d = this.s.damage();
     return d?.roll ? damageFormula(d.roll, d.damageTypePt, extraDiceOf(d), d.criticalMax) : '';

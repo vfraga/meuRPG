@@ -68,8 +68,12 @@ export class DamageRolls implements DamageActions {
     );
   }
 
-  /** The sums typed for each damage type (or part that needs its own key), in the order of the fields. */
+  /** The sums typed for each damage type (or part that needs its own key), in the order of the fields. A Net with its extra left out has
+   * no die to type: the sum of its dice is 0, which a table of physical dice takes too. */
   rollDamageParts(sums: number[]): Promise<void> {
+    if (sums.length === 0) {
+      return this.rollDamage({ sum: 0 });
+    }
     return this.rollDamage({ parts: true }, typedEntries(this.damage.typed(), sums));
   }
 

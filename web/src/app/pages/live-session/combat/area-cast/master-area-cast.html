@@ -12,9 +12,9 @@
   } @else {
   <div class="cols">
     <div class="col">
-      <div [hidden]="!slots.rows.length">
+      @if (slots.rows.length) {
         <app-slot-picker [rows]="slots.rows" [chosen]="slots.row()" [disabled]="busy()" (pick)="pickSlot($event)" />
-      </div>
+      }
       <app-area-step [n]="1" [title]="stepOne" />
       @if (flow.wall(); as w) {
         <app-wall-controls part="shape" [wall]="w" [loading]="flow.loading()" [stops]="flow.stops()" [disabled]="flow.step() === 'list'" (changed)="flow.setWall($event)" />
@@ -51,10 +51,8 @@
       <app-area-step #listTitle [n]="2" title="Quem está na área (você vê todos)" />
       <!-- Said by a region that is in the page before the step flips. -->
       <div class="mr-live" role="status">
-        @if (flow.step() === 'list') {
-          @if (nobody() ?? warning(); as notice) {
-            <app-area-notice [notice]="notice" />
-          }
+        @if (flow.step() === 'list' && (nobody() ?? warning()); as notice) {
+          <app-area-notice [notice]="notice" />
         }
       </div>
       @if (flow.step() === 'list' && flow.preview()) {

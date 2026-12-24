@@ -101,7 +101,7 @@ import {
           }
         }
       }
-      @if (showDamage() && !held() && !asking()) {
+      @if (showDamage() && !held() && !asking() && !hitWithNone()) {
         <div class="part">
           <mat-icon class="part__check" aria-hidden="true">check</mat-icon>
           <div class="part__body">
@@ -155,6 +155,10 @@ export class AttackResult {
   /** The hit's damage waits for the target's reaction (Escudo): it is not a miss. */
   readonly waiting = input(false);
   readonly damageLine = input('');
+  /** The attack hit and there is no damage to say (a Net, a web): the outcome says it all, and "Dano" would call it a miss. */
+  protected readonly hitWithNone = computed(
+    () => !!this.outcome()?.hit && !this.damage() && !this.waiting() && !this.duplicate()?.struck,
+  );
   /** The d20 of the target's duplicates, as far as the reader may read it; `null` for an ordinary attack. */
   protected readonly duplicate = computed(() => {
     const d = this.roll()?.duplicateRoll;
