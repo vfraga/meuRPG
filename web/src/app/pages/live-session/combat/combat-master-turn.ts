@@ -1,11 +1,15 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import type { Encounter } from '../../../../gen/meurpg/play/v1/combat_pb';
 import { EconomyShapes } from '../../../shared/economy-shapes/economy-shapes';
 import { HeldQuestion } from '../held-questions/held-question';
 import { CombatActions, type CombatActionsReads } from './combat-actions';
 import { CombatMasterNpc, type CombatMasterNpcReads } from './combat-master-npc';
 import { CombatOrderBlock, type CombatOrderBlockReads } from './combat-order-block';
+import { CreatureHero } from './creature-turn/creature-hero';
+import { MineTabs } from './mine-tabs/mine-tabs';
 import type { CombatViewReads } from './combat-view-reads';
 import { ContestMaster } from './contest-master/contest-master';
 import { DeathQuestion } from './death-question/death-question';
@@ -15,6 +19,7 @@ import { HiddenRevealCard } from './hidden-reveal/hidden-reveal-card';
 import { HitRiderCard } from './hit-rider/hit-rider-card';
 import { JointCard } from './joint-turn/joint-card';
 import { LegendaryOffers } from './legendary-card/legendary-offers';
+import { PlayerTurnOffer } from './theatre/player-turn-offer';
 import { ActAsCard } from './master-acts/act-as-card';
 import { ActingBand } from './master-acts/acting-band';
 import type { MasterLayout } from './master-layout';
@@ -70,10 +75,22 @@ export type CombatMasterTurnReads = Pick<
   | 'sheets'
   | 'state'
   | 'theatre'
+  | 'turn'
   | 'undoMove'
   | 'vitals'
   | 'wideLayout'
   | 'zoneFlow'
+  | 'creatureLocked'
+  | 'creatureTab'
+  | 'endTab'
+  | 'nextTurn'
+  | 'notices'
+  | 'partAsking'
+  | 'showTabs'
+  | 'tab'
+  | 'tabId'
+  | 'tabs'
+  | 'turn'
 > &
   CombatActionsReads &
   CombatOrderBlockReads &
@@ -89,6 +106,7 @@ export type CombatMasterTurnReads = Pick<
     CombatMasterNpc,
     CombatOrderBlock,
     ContestMaster,
+    CreatureHero,
     DeathQuestion,
     DeathSaveDue,
     DeathsBlock,
@@ -99,9 +117,13 @@ export type CombatMasterTurnReads = Pick<
     JointCard,
     LegendaryOffers,
     MasterSpend,
+    MatButtonModule,
+    MatIconModule,
+    MineTabs,
     NgTemplateOutlet,
     OpportunityCard,
     OwnNumbers,
+    PlayerTurnOffer,
     PendingDamages,
     RageQuestion,
     ReactionQueue,

@@ -9,6 +9,8 @@ import { parseSum } from '../../../core/combat/combat-dice';
 import type { ItemRecharge } from '../../../../gen/meurpg/characters/v1/characters_pb';
 import { lastChargeBody } from '../../../core/characters/recharge-text';
 import type { LastChargeRoll } from '../../../core/play/charges-client';
+import { LeaveDialog } from '../../../shared/leave-question/leave-dialog';
+import { asksInSheet } from '../../../shared/leave-question/sheet-leave';
 import { RollAnimator, showOfDie } from '../../../shared/roll-overlay/roll-animator';
 import { SheetFrame } from '../../../shared/sheet/sheet-frame/sheet-frame';
 import { injectSheet, openSheet } from '../../../shared/sheet/sheet-host';
@@ -52,6 +54,7 @@ export function openLastCharge(
     alert: true,
     // The page puts the focus back on the item's row (with the focus ring) once it has drawn it again.
     restoreFocus: false,
+    closeOnNavigation: false,
   });
 }
 
@@ -66,7 +69,7 @@ export function openLastCharge(
 @Component({
   selector: 'app-last-charge-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, MatIconModule, SheetFrame],
+  imports: [LeaveDialog, MatButtonModule, MatIconModule, SheetFrame],
   host: { '(keydown.escape)': 'close()' },
   template: `
     <app-sheet-frame
@@ -156,6 +159,7 @@ export function openLastCharge(
         <mat-icon aria-hidden="true">info</mat-icon>Fechar não pula o dado: a linha do item pede o d20 até ele sair.
       </p>
     </app-sheet-frame>
+    <app-leave-question [leave]="leave" />
   `,
   styles: `
     .sub {
@@ -232,6 +236,14 @@ export class LastChargeSheet {
   protected readonly error = signal('');
   /** A request in the air: Esc and the backdrop do not close the sheet under it. */
   protected readonly lockWhileBusy = effect(() => this.sheet.lock(this.busy()));
+  /** The die that counts the regained charges is awaited: the d20 typed before it is still typed (#1641). */
+  protected readonly leave = asksInSheet(
+    () =>
+      this.regainFaces() > 0 || (this.typing() && this.text().trim() !== '')
+        ? 'em “Última carga”'
+        : null,
+    () => this.sheet.close(),
+  );
   private readonly key = new ActionKey();
   private readonly animator = inject(RollAnimator);
   /** What the d20 decides for this item, from its rules; `null` when the page gave none. */

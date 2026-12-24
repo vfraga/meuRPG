@@ -10,6 +10,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/mount"
 
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/seat"
 )
 
 // The initiative of a pair (SRD 5.1, "Mounted Combat"). A controlled mount acts as its rider directs, so while it carries one it takes the
@@ -112,12 +113,16 @@ func releaseJoin(ctx context.Context, q *playdb.Queries, m playdb.Combatant) (pl
 	return m, p.After, err
 }
 
-// syncMounts makes the initiative columns of every mount follow who rides it: a controlled mount that carries a rider that has rolled
+// syncMounts makes the initiative columns of every commanded creature follow its owner's (and puts it in the turn
+// when its owner's part runs), and those of every mount follow who rides it: a controlled mount that carries a rider that has rolled
 // takes its initiative, and a mount that carries none (or is not controlled any more) has its own back. It saves the order when
 // anything changed and answers the combatants as they stand, in order. cs are the combatants as stored.
 func syncMounts(ctx context.Context, c *combatTx, cs []playdb.Combatant) ([]playdb.Combatant, error) {
 	out, _, _, err := syncMountsReleased(ctx, c, cs)
-	return out, err
+	if err != nil {
+		return nil, err
+	}
+	return out, joinCommanded(ctx, c, out)
 }
 
 // syncMountsReleased is syncMounts that also answers the mounts that got their own initiative back and the ones that took a rider's, by ID.
@@ -128,7 +133,9 @@ func syncMountsReleased(ctx context.Context, c *combatTx, cs []playdb.Combatant)
 	for i, m := range work {
 		rider, held := riderJoined(work, m), len(m.MountPriorInit) > 0
 		var err error
-		switch {
+		switch owner := seat.Owner(work, seatOf, seatOf(m)); {
+		case owner >= 0 && !sameInitiative(m, work[owner]): // a commanded creature has its owner's
+			work[i], err = writeJoin(ctx, c.q, m, work[owner].Initiative, work[owner].InitiativeFace, work[owner].InitiativeBonus, work[owner].TieOrdered, m.MountPriorInit)
 		case rider != nil && !held:
 			work[i], err = joinRider(ctx, c.q, m, *rider, predecessorOf(cs, i))
 			joined = append(joined, m.ID)

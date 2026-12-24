@@ -21,6 +21,9 @@ export const targetsShotScale = shotScale;
 /** The widths a screen is driven at: the three of the shots when they are asked for, else one phone. */
 export const targetsWidths: readonly number[] = shotsDir ? WIDTHS : [390];
 
+/** The schemes a screen is driven in: both for the shots, else light only. */
+export const targetsSchemes: readonly ('light' | 'dark')[] = shotsDir ? ['light', 'dark'] : ['light'];
+
 /** Runs `check` (assertions on what the change adds) unless the run is against the stack from before it. */
 export async function whenNew(check: () => Promise<void>): Promise<void> {
   if (!BEFORE) {
@@ -58,7 +61,8 @@ export async function shootTargets(page: Page, issue: number, state: string, wid
       el.scrollIntoView({ block: el.getBoundingClientRect().height < innerHeight * 0.8 ? 'center' : 'start' });
     });
   }
-  await page.screenshot({ path: join(shotsDir, `${issue}-${state}-${width}-${scheme === 'light' ? 'claro' : 'escuro'}.png`) });
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ animations: 'disabled', path: join(shotsDir, `${issue}-${state}-${width}-${scheme === 'light' ? 'claro' : 'escuro'}.png`) });
 }
 
 /** Nael, a human Sorcerer 3 who knows Hold Person (a ranged spell with no attack roll, 60 ft) and Distant Spell: three points of sorcery. */

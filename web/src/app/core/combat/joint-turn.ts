@@ -6,6 +6,7 @@ import {
 } from '../../../gen/meurpg/play/v1/combat_pb';
 import { article } from './combat-log';
 import { groupName, ofOwner, pluralName } from './creature-names';
+import { orderWithoutCommanded } from './order-rows';
 import { distanceText } from '../units';
 
 /**
@@ -131,7 +132,7 @@ export type OrderItem =
  * server names in the group on turn when it holds a player's character.
  */
 export function orderItems(e: Encounter, master: boolean): OrderItem[] {
-  const list = e.combatants;
+  const list = orderWithoutCommanded(e);
   const onTurn = turnMembers(e);
   const onTurnHoldsPlayer =
     onTurn.length > 1 && onTurn.some((c) => c.kind === CombatantKind.PLAYER);
@@ -198,7 +199,7 @@ export function npcGroupOf(e: Encounter, id: string): readonly Combatant[] | nul
 export function afterTurn(
   e: Encounter,
 ): { readonly name: string; readonly mine: boolean; readonly plural: boolean } | null {
-  const list = e.combatants;
+  const list = orderWithoutCommanded(e);
   const members = turnMembers(e);
   if (members.length === 0) {
     return null;
@@ -207,7 +208,7 @@ export function afterTurn(
   const inGroup = new Set(members.map((m) => m.id));
   for (let step = 1; step <= list.length; step++) {
     const c = list[(lastAt + step) % list.length];
-    if (c.defeated || inGroup.has(c.id)) {
+    if (c.defeated || c.actsOnOwnerBonus || inGroup.has(c.id)) {
       continue;
     }
     if (c.kind === CombatantKind.CREATURE) {
@@ -322,7 +323,7 @@ export function leftSentence(c: Combatant): string {
  * nearest combatant before it in the order that is not defeated, going round.
  * `''` when the caller has no combatant or nobody else is in the order. */
 export function playsBefore(e: Encounter): string {
-  const list = e.combatants;
+  const list = e.combatants.filter((c) => !c.actsOnOwnerBonus);
   const at = list.findIndex((c) => c.mine);
   if (at < 0) {
     return '';

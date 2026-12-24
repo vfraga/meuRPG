@@ -1,0 +1,53 @@
+:host {
+  display: block;
+}
+
+:host:not(:has(.att-head)) {
+  display: none;
+}
+
+// "4 de 8 preparadas" with "Mudar", in the form of the equipment's "Sintonizados".
+.att-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mr-space-2);
+  margin: 0;
+
+  mat-icon {
+    flex: none;
+  }
+}
+
+.att-head__button,
+.att-head__later {
+  margin-inline-start: auto;
+}
+
+.att-head__button {
+  min-width: 80px;
+  min-height: 44px;
+}
+
+.att-head__later,
+.att-rest,
+.att-why,
+.att-saved {
+  font-size: var(--mr-font-14);
+}
+
+.att-rest {
+  margin: var(--mr-space-1) 0 0;
+}
+
+.att-why,
+.att-saved {
+  display: flex;
+  align-items: center;
+  gap: var(--mr-space-2);
+  margin: var(--mr-space-1) 0 0;
+
+  mat-icon {
+    flex: none;
+  }
+}

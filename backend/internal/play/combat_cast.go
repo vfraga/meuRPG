@@ -392,11 +392,11 @@ func (f *castFlow) findTargets(context.Context) error {
 	return nil
 }
 
-// pickSpell finds the spell among the ones the caster may cast now, as its turn options list them. Quickened
-// Spell makes the casting a bonus action: the action being spent does not stop it (the Metamagic checks the
-// bonus action).
+// pickSpell finds the spell among the ones the caster may cast now, as its turn options list them (a declared cast's is
+// listed even when since unprepared). Quickened Spell makes it a bonus action: a spent action does not stop it.
 func (f *castFlow) pickSpell(ctx context.Context) error {
-	opts, err := f.s.optionsOf(ctx, f.c.tx, f.m.CampaignID, f.caster)
+	_, answering := heldReplyOf(ctx) // readied, held for a reaction or for a die: declared already
+	opts, err := f.s.optionsOf(link.Declaring(ctx, f.call.spellKey, answering || f.readied != nil || f.c.replay != nil), f.c.tx, f.m.CampaignID, f.caster)
 	if err != nil {
 		return err
 	}
@@ -407,7 +407,7 @@ func (f *castFlow) pickSpell(ctx context.Context) error {
 	if quick && !f.cast.enabled && f.cast.reason.GetCode() == rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_ACTION_USED {
 		f.cast.enabled = true
 	}
-	return nil
+	return f.s.featureSlot(ctx, f.c.tx, f.m.CampaignID, f.caster.CharacterID, f.call.spellKey, f.call.grantedBy, &f.cast, f.req.GetSlot())
 }
 
 // checkEnabled refuses a spell the caster may not cast now. A spent economy warns the master (#1260).
@@ -428,7 +428,7 @@ func (f *castFlow) checkEnabled(ctx context.Context) error {
 
 // behindEconomy is what the options' one reason hides: the bonus action spell limit (warned too) and a spent grant.
 func (f *castFlow) behindEconomy(ctx context.Context) error {
-	if combat.SpellLimited(combat.TurnState{SpellCast: f.caster.SpellCast, BonusSpellCast: f.caster.BonusSpellCast}, economyWordOf(f.cast.economy), int(f.cast.level)) {
+	if f.cast.paid == nil && combat.SpellLimited(combat.TurnState{SpellCast: f.caster.SpellCast, BonusSpellCast: f.caster.BonusSpellCast}, economyWordOf(f.cast.economy), int(f.cast.level)) {
 		f.c.warn.Note(rulewarn.Break{Rule: playv1.MasterRule_MASTER_RULE_BONUS_ACTION_SPELL_LIMIT, Breaker: f.caster.ID})
 	}
 	if g := f.cast.grant; f.req.GetSlot() == nil {
@@ -660,7 +660,7 @@ func (f *castFlow) planSummon(ctx context.Context) error {
 		return nil
 	}
 	var err error
-	f.summon, err = f.s.prepareSummon(ctx, f.c, f.m, f.v, f.caster, f.call.spellKey, f.slotLevel, f.req.GetSummon(), f.call.in, f.call.rolled, f.sp.Concentration, f.call.grantedBy != "" && f.slot == nil)
+	f.summon, err = f.s.prepareSummon(ctx, f.c, f.m, f.v, f.caster, f.call.spellKey, f.slotLevel, f.req.GetSummon(), f.call.in, f.call.rolled, f.sp.Concentration, f.call.grantedBy != "" && (f.slot == nil || f.cast.paid != nil))
 	return err
 }
 

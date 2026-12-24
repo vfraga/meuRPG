@@ -65,6 +65,8 @@ type GrantedSpell struct {
 	// FeatureSummon says the spell is the summon of a table feature: not a spell the character casts, so the turn's
 	// spell limit does not apply to it.
 	FeatureSummon bool
+	// SlotMinLevel is the lowest circle of a spell slot that may pay a feature's summon once its use is gone; 0: none.
+	SlotMinLevel int
 }
 
 // grantedSpell checks a granted_spell effect against the content.
@@ -237,6 +239,9 @@ func (x *deriver) grantedSpellOf(a activeEffect) (GrantedSpell, bool) {
 		g.Resource, g.Cost = e.Uses, max(e.UsesCost, 1)
 	}
 	_, g.FeatureSummon = x.c.featureSummons[e.Spell]
+	if t := x.c.tableSummons[e.Spell]; t != nil {
+		g.SlotMinLevel = t.slotMinLevel
+	}
 	x.grantAbility(&g, e)
 	return g, true
 }

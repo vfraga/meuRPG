@@ -31,6 +31,7 @@ import { ZoneLetter } from '../../../../shared/combat-map/zone-layer/zone-letter
 import { ZoneSwatch } from '../../../../shared/combat-map/zone-layer/zone-swatch';
 import { SunlightLayer } from '../../../../shared/combat-map/sunlight-layer/sunlight-layer';
 import { isTheatre } from '../../../../core/combat/theatre';
+import { turnHolder } from '../../../../core/combat/turn-stand';
 import type { PaintTool, SunChange } from '../../../../core/combat/sunlight-paint';
 import { SunlightControls } from './sunlight-controls';
 import { zoneLegend } from '../../../../core/combat/zone-pattern';
@@ -267,13 +268,14 @@ export class CombatMapCard {
       return null;
     }
     return pickWindow(
-      // The master's offer rings the candidates: the mover (who is on turn, never "own" for the master) must stay in the window.
+      // The master's offer rings the candidates: whoever can be the mover (the one on turn, never "own" for the master,
+      // and their commanded creatures) must stay in the window.
       e.combatants.filter(
         (c) =>
           c.placed &&
           (offered.has(c.id) ||
             c.id === mine ||
-            (this.offerRing() && c.id === e.currentCombatantId)),
+            (this.offerRing() && turnHolder(e, c).id === e.currentCombatantId)),
       ),
       columns,
       rows,

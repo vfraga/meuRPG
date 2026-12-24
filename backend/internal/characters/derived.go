@@ -115,6 +115,7 @@ func derivedNumbersToProto(d rules.Derived) *rulesv1.DerivedSheet {
 		NextLevelXp:           i32(d.NextLevelXP),
 		ArmorClass:            i32(d.ArmorClass),
 		ArmorClassDescription: d.ArmorClassDescription,
+		PreparedSpellsCounted: i32(d.PreparedSpellsCounted),
 		ShieldIdle:            d.ShieldIdle,
 		ItemModifiers:         itemModifiersOf(d.ItemModifiers),
 		DailyChoices:          dailyChoicesOf(d.DailyChoices),
@@ -195,7 +196,10 @@ func spellSlotsToProto(slots []int) []*rulesv1.SpellSlots {
 }
 
 func characterSpellToProto(sp rules.CharacterSpell) *rulesv1.CharacterSpell {
-	return &rulesv1.CharacterSpell{Spell: spellToProto(sp.Spell), Prepared: sp.Prepared}
+	return &rulesv1.CharacterSpell{
+		Spell: spellToProto(sp.Spell), Prepared: sp.Prepared,
+		AlwaysPrepared: sp.AlwaysPrepared, AlwaysPreparedSourcePt: sp.AlwaysPreparedSourcePT,
+	}
 }
 
 func resourceToProto(r rules.Resource) *rulesv1.Resource {
@@ -323,7 +327,16 @@ func attackToProto(a rules.Attack) *rulesv1.Attack {
 		Magical:             a.Magical,
 		MagicBonus:          i32(a.MagicBonus),
 		InfusionNamePt:      a.InfusionNamePT,
+		BonusParts:          bonusPartsToProto(a.DamageBonuses),
 	}
+}
+
+func bonusPartsToProto(bonuses []rules.DamageBonus) []*rulesv1.AttackBonusPart {
+	var out []*rulesv1.AttackBonusPart
+	for _, b := range bonuses {
+		out = append(out, &rulesv1.AttackBonusPart{Amount: i32(b.Amount), DamageTypeKey: b.DamageType, DamageTypePt: b.DamageTypeNamePT})
+	}
+	return out
 }
 
 func actionToProto(a rules.Action) *rulesv1.Action {
@@ -555,6 +568,8 @@ var openChoiceKinds = map[string]charactersv1.OpenChoiceKind{
 	rules.OpenChoiceExpertise:      charactersv1.OpenChoiceKind_OPEN_CHOICE_KIND_EXPERTISE,
 	rules.OpenChoiceTools:          charactersv1.OpenChoiceKind_OPEN_CHOICE_KIND_TOOLS,
 	rules.OpenChoiceLanguages:      charactersv1.OpenChoiceKind_OPEN_CHOICE_KIND_LANGUAGES,
+
+	rules.OpenChoiceAbilityIncrease: charactersv1.OpenChoiceKind_OPEN_CHOICE_KIND_ABILITY_SCORE_IMPROVEMENT,
 }
 
 // openChoices are the choices a derived sheet still lacks, for the master's

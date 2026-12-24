@@ -351,24 +351,19 @@ html {
   }
 }
 
-// The free dice sheet (MR-052): 40 px from the top of the screen. Its frame is shortened by the 16 px the container
-// pads, so the container never scrolls: the body scrolls inside the sheet and the footer's "Rolar" stays in view.
-.mr-sheet-dice .mat-bottom-sheet-container {
+// Sheets 40 px from the top of the screen whose footer stays in view: the free dice sheet (MR-052), the spell zone's move
+// sheet and `mr-sheet-fit` (a tall sheet of its own, "Preparar magias"). The shared tall rule leaves the container 84 px short
+// while the frame is 40 px short, so the footer fell below the fold; here the frame is shortened by the 16 px the container
+// pads, so the container never scrolls and the body scrolls inside the sheet.
+.mr-sheet-dice .mat-bottom-sheet-container,
+.mr-sheet-zone .mat-bottom-sheet-container,
+.mr-sheet-fit .mat-bottom-sheet-container {
   max-height: calc(100dvh - 40px);
 }
 
-.mr-sheet-dice .frame.frame--phone {
-  max-height: calc(100dvh - 56px);
-}
-
-// The spell zone's move sheet: 40 px from the top of the screen, like the dice sheet. The shared tall rule leaves the container
-// 84 px short while the frame is 40 px short, so "Cancelar" fell below the fold; here the frame is shortened by the container's
-// 16 px padding, the body (the map) scrolls inside and the footer stays in view.
-.mr-sheet-zone .mat-bottom-sheet-container {
-  max-height: calc(100dvh - 40px);
-}
-
-.mr-sheet-zone .frame.frame--phone {
+.mr-sheet-dice .frame.frame--phone,
+.mr-sheet-zone .frame.frame--phone,
+.mr-sheet-fit .frame.frame--phone {
   max-height: calc(100dvh - 56px);
 }
 

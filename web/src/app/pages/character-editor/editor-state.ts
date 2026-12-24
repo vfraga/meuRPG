@@ -248,12 +248,14 @@ export function previewInputOf(
   s: ReadyState,
   full: CharacterFormValue,
   withReserved: boolean,
+  increasePicks: PreviewCharacterInput['increasePicks'] = [],
 ): PreviewCharacterInput {
   return {
     campaignId: s.campaignId,
     characterId: s.mode === 'edit' ? s.characterId : null,
     kind: s.kind,
     full,
+    ...(increasePicks.length > 0 ? { increasePicks } : {}),
     ...(withReserved && s.reserved && s.mode === 'create' ? { forPlayer: true } : {}),
   };
 }

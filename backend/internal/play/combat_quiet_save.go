@@ -13,6 +13,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/seat"
 	"github.com/PuraFome/meuRPG/backend/internal/play/shaping"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
 )
@@ -582,10 +583,13 @@ type landClock struct {
 func landClockOf(enc playdb.Encounter, cs []playdb.Combatant, round int32, turn string) *landClock {
 	enc.Round = round
 	cs = slices.Clone(cs)
+	with := seat.Followers(cs, seatOf, []string{turn}) // its commanded creatures were in the turn with it (#874)
 	for i := range cs {
 		cs[i].TurnState = turnIdle
 		if cs[i].ID == turn {
 			cs[i].TurnState = turnActing
+		} else if slices.Contains(with, cs[i].ID) {
+			cs[i].TurnState = turnCommanded
 		}
 	}
 	return &landClock{enc: enc, cs: cs}

@@ -216,6 +216,7 @@
 
 .row__btn {
   @include row.action-button;
+  --mat-button-filled-container-height: #{row.$button-height};
   flex: none;
   width: row.$button-width;
 

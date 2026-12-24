@@ -8,6 +8,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rollnote"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
@@ -362,7 +363,7 @@ func TestSunlight_AChecksNoteNamesNoSun(t *testing.T) {
 	t.Parallel()
 	a, e := drowFight(t)
 	ctx := t.Context()
-	notes := func(skill string) []rollNote {
+	notes := func(skill string) []rollnote.Note {
 		t.Helper()
 		enc, err := a.h.svc.queries.GetEncounterByID(ctx, e.GetId())
 		if err != nil {

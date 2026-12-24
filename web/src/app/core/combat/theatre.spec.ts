@@ -3,6 +3,7 @@ import {
   CombatantSide,
   CombatantState,
   CoverDegree,
+  CreatureAttack,
   EncounterMode,
   OpportunityOfferSchema,
 } from '../../../gen/meurpg/play/v1/combat_pb';
@@ -15,6 +16,7 @@ import {
   coverTargets,
   everyoneStanding,
   isTheatre,
+  offerMovers,
   reactorRows,
   restamText,
   spendPlan,
@@ -142,6 +144,64 @@ describe('combat without a map', () => {
       expect(
         reactorRows(encounter({ currentCombatantId: '', combatants: [g1, toren] }), () => ''),
       ).toEqual([]);
+    });
+  });
+
+  describe("the master's offer on a commanded creature (#874)", () => {
+    const owner = combatant({
+      id: 'n',
+      label: 'Nádia',
+      kind: CombatantKind.PLAYER,
+      side: CombatantSide.PARTY,
+      characterId: 'char-n',
+    });
+    const creature = (over = {}) =>
+      combatant({
+        id: 'c',
+        label: 'Canhão',
+        kind: CombatantKind.CREATURE,
+        side: CombatantSide.PARTY,
+        ownerCharacterId: 'char-n',
+        actsOnOwnerBonus: true,
+        commanded: true,
+        ...over,
+      });
+    const familiar = combatant({
+      id: 'f',
+      label: 'Diabrete',
+      kind: CombatantKind.CREATURE,
+      side: CombatantSide.PARTY,
+      creatureAttack: CreatureAttack.REACTION,
+    });
+    const at = (list = [owner, creature(), g1], over = {}) =>
+      encounter({ currentCombatantId: 'n', combatants: list, ...over });
+
+    it('names who can have left the reach: the one on turn, then each creature that took its order', () => {
+      expect(offerMovers(at()).map((c) => c.id)).toEqual(['n', 'c']);
+      expect(offerMovers(at([owner, creature({ commanded: false }), g1])).map((c) => c.id)).toEqual(
+        ['n'],
+      );
+      expect(offerMovers(at([owner, creature({ defeated: true }), g1])).map((c) => c.id)).toEqual([
+        'n',
+      ]);
+    });
+
+    it('lists the other side of the creature, with the offers already made on it', () => {
+      const e = at([owner, creature(), g1], {
+        opportunityOffers: [
+          create(OpportunityOfferSchema, { id: 'o', moverId: 'c', reactorId: 'g1' }),
+        ],
+      });
+      expect(reactorRows(e, () => '', 'c').map((r) => [r.id, r.offered])).toEqual([['g1', true]]);
+      expect(reactorRows(e, () => '').map((r) => [r.id, r.offered])).toEqual([['g1', false]]);
+    });
+
+    it('leaves out who is never a reactor: a commanded creature and a familiar with no attack of its own', () => {
+      const e = encounter({
+        currentCombatantId: 'g1',
+        combatants: [g1, owner, creature(), familiar],
+      });
+      expect(reactorRows(e, () => '').map((r) => r.id)).toEqual(['n']);
     });
   });
 

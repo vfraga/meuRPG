@@ -206,6 +206,8 @@ export interface Combatant {
   kind: string;
   /** In a joint turn, this member's part already ended. */
   turnPartEnded?: boolean;
+  /** A creature its owner's bonus action commands: it is asked for no initiative. */
+  actsOnOwnerBonus?: boolean;
   mine?: boolean;
   hidden?: boolean;
   initiative?: number;

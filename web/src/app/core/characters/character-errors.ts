@@ -95,6 +95,9 @@ const BLOCKED_MESSAGES: Partial<Record<CharacterBlockedReason, string>> = {
   charges_not_enough: 'O item não tem tantas cargas.',
   item_destroyed: 'O item foi destruído.',
   item_no_charges: 'O item não tem cargas.',
+  prepare_needs_long_rest:
+    'Descanse antes de preparar: cada descanso longo abre uma troca das magias preparadas.',
+  prepare_in_combat: 'Não dá para trocar as magias preparadas durante um combate.',
 };
 
 export function characterBlockedMessage(
@@ -239,6 +242,8 @@ const BLOCKED_FROM_GEN: Partial<Record<GenCharacterBlockedReason, CharacterBlock
   [GenCharacterBlockedReason.CHARGES_NOT_ENOUGH]: 'charges_not_enough',
   [GenCharacterBlockedReason.ITEM_DESTROYED]: 'item_destroyed',
   [GenCharacterBlockedReason.ITEM_NO_CHARGES]: 'item_no_charges',
+  [GenCharacterBlockedReason.PREPARE_NEEDS_LONG_REST]: 'prepare_needs_long_rest',
+  [GenCharacterBlockedReason.PREPARE_IN_COMBAT]: 'prepare_in_combat',
 };
 
 /** Maps the wire `CharacterBlockedReason` enum (characters.proto) onto the
@@ -283,10 +288,56 @@ export function abilityRefusalMessage(reason: AbilityScoresRefusalReason): strin
     case AbilityScoresRefusalReason.ROLLS_ALREADY_STORED:
       return 'Os dados já foram guardados e não mudam. Use os resultados que aparecem.';
     case AbilityScoresRefusalReason.EXTRA_BONUSES:
-      return 'Os bônus manuais e os valores com item passam do que a raça e os incrementos no valor de habilidade deixam pôr.';
+      return 'Os bônus manuais e os valores com item passam do que a raça e os incrementos no valor de habilidade deixam pôr. Item que muda habilidade: o mestre põe na ficha depois de criada.';
     default:
       return 'As habilidades não seguem as regras da mesa. Confira o passo "Habilidades".';
   }
+}
+
+type MissingStep = 'atributos' | 'escolhas';
+
+const stepOfIssue = (field: string): MissingStep =>
+  field.endsWith('extra_ability_bonuses') ? 'atributos' : 'escolhas';
+
+/**
+ * Where a refusal for missing choices leads: the step of the first of its list, when it lists an ability score
+ * increase (which is on the "Habilidades" step); `null` for any other refusal.
+ */
+export function missingStep(err: unknown): MissingStep | null {
+  const [refusal] = ConnectError.from(err, Code.Unavailable).findDetails(ChoiceRefusalSchema);
+  if (
+    refusal?.reason !== ChoiceRefusalReason.CHOICES_MISSING ||
+    !refusal.issues.some((i) => stepOfIssue(i.field) === 'atributos')
+  ) {
+    return null;
+  }
+  return stepOfIssue(refusal.issues[0].field);
+}
+
+/** The sentence of the choices of one step still open. */
+function missingSentenceOf(step: MissingStep, labels: readonly string[]): string {
+  const where = step === 'atributos' ? 'Habilidades' : 'Escolhas';
+  if (labels.length === 1) {
+    return `Falta uma escolha: ${labels[0]}. Faça-${step === 'atributos' ? 'o' : 'a'} no passo "${where}".`;
+  }
+  return `Faltam escolhas: ${labels.join('; ')}. Faça-as no passo "${where}".`;
+}
+
+/** What `CHOICES_MISSING` says: each step its own sentence, in the order of the list. */
+function choicesMissingMessage(
+  issues: readonly { readonly field: string; readonly labelPt: string }[],
+): string {
+  const byStep = new Map<MissingStep, string[]>();
+  for (const i of issues) {
+    const step = stepOfIssue(i.field);
+    byStep.set(step, [...(byStep.get(step) ?? []), ...(i.labelPt ? [i.labelPt] : [])]);
+  }
+  const sentences = [...byStep]
+    .filter(([, labels]) => labels.length > 0)
+    .map(([step, labels]) => missingSentenceOf(step, labels));
+  return sentences.length === 0
+    ? 'Faltam escolhas de classe ou de raça. Faça-as no passo "Escolhas".'
+    : sentences.join(' ');
 }
 
 /**
@@ -302,14 +353,11 @@ export function choiceRefusalMessage(err: unknown): string | null {
   if (!refusal) {
     return null;
   }
-  const labels = refusal.issues.map((i) => i.labelPt).filter((l) => l !== '');
   switch (refusal.reason) {
+    case ChoiceRefusalReason.RACE_FIRST:
+      return 'Escolha antes os bônus da raça.';
     case ChoiceRefusalReason.CHOICES_MISSING:
-      return labels.length === 0
-        ? 'Faltam escolhas de classe ou de raça. Faça-as no passo "Escolhas".'
-        : labels.length === 1
-          ? `Falta uma escolha: ${labels[0]}. Faça-a no passo "Escolhas".`
-          : `Faltam escolhas: ${labels.join('; ')}. Faça-as no passo "Escolhas".`;
+      return choicesMissingMessage(refusal.issues);
     case ChoiceRefusalReason.PREREQUISITE_UNMET:
       return 'Uma das opções escolhidas pede algo que a ficha ainda não tem. Confira o passo "Escolhas".';
     case ChoiceRefusalReason.CHOICE_NOT_OFFERED:

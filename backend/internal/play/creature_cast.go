@@ -7,6 +7,8 @@ import (
 	"slices"
 	"uuid"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/summoned"
+
 	"connectrpc.com/connect"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
@@ -41,19 +43,24 @@ type summoning struct {
 }
 
 // prepareSummon checks, inside the cast's transaction, what a summoning spell
-// cast in a combat needs: the caster is a player's character, the initiative of
-// the group is rolled (RN-18: in the app, or typed from a physical die, as the
-// campaign's dice setting allows) and the choice is what the spell allows with
-// this slot and this character.
+// cast in a combat needs: the caster is a player's character, the choice is what
+// the spell allows with this slot and this character, and the initiative of the
+// group is rolled (RN-18: in the app, or typed from a physical die, as the
+// campaign's dice setting allows) for creatures that have one.
 func (s *Service) prepareSummon(ctx context.Context, c *combatTx, m authz.Membership, v combatViewer, caster playdb.Combatant, spellKey string, slotLevel int, pick *playv1.SummonChoice, in rollInput, rolled bool, concentration bool, viaGrant bool) (*summoning, error) {
-	if err := s.summonRollOK(ctx, c, m, v, caster, in, rolled); err != nil {
-		return nil, err
+	if caster.Kind != kindPlayer {
+		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("only a player's character summons creatures"))
 	}
 	chk, err := s.checkSummonChoice(ctx, c.tx, m.CampaignID, caster.CharacterID, spellKey, slotLevel, pick, viaGrant)
 	if err != nil {
 		return nil, err
 	}
-	if chk.Table && chk.TurnMode == rules.SummonTurnOwnInitiative && len(chk.Creatures) > 1 && !in.inApp {
+	if chk.TurnMode != rules.SummonTurnOwnerBonusAction { // a commanded creature takes its owner's place: no roll
+		if err := s.summonRollOK(ctx, c, m, v, in, rolled); err != nil {
+			return nil, err
+		}
+	}
+	if chk.Table && rules.OwnInitiativeInCombat(chk.TurnMode) && len(chk.Creatures) > 1 && !in.inApp {
 		return nil, errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_SUMMON_NEEDS_INITIATIVE,
 			"each creature rolls its own initiative: set roll_in_app, a typed die is one face")
 	}
@@ -71,13 +78,9 @@ func (s *Service) prepareSummon(ctx context.Context, c *combatTx, m authz.Member
 	return &summoning{creatures: shaping.SummonSpecs(chk.Creatures, given), in: in, chk: chk, slot: slot}, nil
 }
 
-// summonRollOK checks who casts and how the group's initiative comes: a player's
-// character, rolled in the app or typed from a physical die, the way the campaign
-// lets this caller roll.
-func (s *Service) summonRollOK(ctx context.Context, c *combatTx, m authz.Membership, v combatViewer, caster playdb.Combatant, in rollInput, rolled bool) error {
-	if caster.Kind != kindPlayer {
-		return connect.NewError(connect.CodeInvalidArgument, errors.New("only a player's character summons creatures"))
-	}
+// summonRollOK checks how the group's initiative comes: rolled in the app or typed
+// from a physical die, the way the campaign lets this caller roll.
+func (s *Service) summonRollOK(ctx context.Context, c *combatTx, m authz.Membership, v combatViewer, in rollInput, rolled bool) error {
 	if !rolled || in.pool {
 		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_SUMMON_NEEDS_INITIATIVE,
 			"set roll_in_app or d20_face: it is the initiative roll of the creatures")
@@ -119,7 +122,7 @@ func (s *Service) replacedLeaving(ctx context.Context, c *combatTx, m authz.Memb
 	}
 	leaving := 0
 	for _, o := range mine {
-		goes := concentration && o.DependsOnConcentration || same && o.Source == summonSourceTable && o.SummonKey == spellKey
+		goes := concentration && o.DependsOnConcentration || same && o.Source == summoned.SourceTable && o.SummonKey == spellKey
 		if goes && slices.ContainsFunc(cs, func(x playdb.Combatant) bool { return conv.OrZero(x.CreatureID) == o.ID }) {
 			leaving++
 		}
@@ -132,7 +135,7 @@ func (s *Service) replacedLeaving(ctx context.Context, c *combatTx, m authz.Memb
 // same total takes a joint turn; the creatures of a table spell that rolls its own
 // initiative each roll theirs. The cast's event keeps what an undo needs.
 func (s *Service) joinSummon(ctx context.Context, c *combatTx, caster playdb.Combatant, spellKey string, sm *summoning, made *actionEvent) error {
-	res, err := s.roster.SummonCreatures(ctx, c.tx, summonOf(c.session.CampaignID, caster.CharacterID, spellKey, made.CastID, sm.slot, sm.chk, sm.creatures))
+	res, err := s.roster.SummonCreatures(ctx, c.tx, summoned.Of(c.session.CampaignID, caster.CharacterID, spellKey, made.CastID, sm.slot, sm.chk, sm.creatures))
 	if err != nil {
 		return err
 	}
@@ -144,12 +147,12 @@ func (s *Service) joinSummon(ctx context.Context, c *combatTx, caster playdb.Com
 		return err
 	}
 	made.Dismissed = append(made.Dismissed, gone...)
-	made.Source, made.OwnerCharacter = summonSourceOf(spellKey, sm.chk), caster.CharacterID
-	rolls, roll, err := s.summonRolls(sm.in, res.Created)
+	made.Source, made.OwnerCharacter = summoned.SourceOf(spellKey, sm.chk), caster.CharacterID
+	rolls, roll, err := s.summonRolls(sm, res.Created)
 	if err != nil {
 		return err
 	}
-	made.SummonRoll = &roll
+	made.SummonRoll = roll
 	cs, err := listCombatants(ctx, c)
 	if err != nil {
 		return err
@@ -158,35 +161,41 @@ func (s *Service) joinSummon(ctx context.Context, c *combatTx, caster playdb.Com
 	if err != nil {
 		return err
 	}
-	if _, err := saveOrder(ctx, c.q, order, orderCombatants(order)); err != nil {
+	if order, err = saveOrder(ctx, c.q, order, orderCombatants(order)); err != nil {
+		return err
+	}
+	if _, err := syncMounts(ctx, c, order); err != nil { // a commanded creature takes its owner's initiative and part
 		return err
 	}
 	return s.creatureEvent(ctx, c, eventCreatureSummoned, caster, actionEvent{
 		Round: c.enc.Round, Actor: caster.ID, OwnerCharacter: caster.CharacterID, Created: made.Created, MonsterKeys: made.MonsterKeys,
-		Source: made.Source, Key: spellKey, SummonRoll: &roll,
+		Source: made.Source, Key: spellKey, SummonRoll: roll,
 	})
 }
 
 // summonRolls rolls the initiative of a casting's creatures: one roll for each group among them (the creatures
 // of a casting share one, a creature that rolls its own initiative has a group of its own). The first creature's
-// roll is the one the cast's event keeps.
-func (s *Service) summonRolls(in rollInput, created []link.Creature) (map[string]groupRoll, groupRoll, error) {
+// roll is the one the cast's event keeps. A commanded creature has no initiative: nothing is rolled.
+func (s *Service) summonRolls(sm *summoning, created []link.Creature) (map[string]groupRoll, *groupRoll, error) {
+	if sm.chk.TurnMode == rules.SummonTurnOwnerBonusAction {
+		return nil, nil, nil
+	}
 	rolls := make(map[string]groupRoll, len(created))
 	var first groupRoll
 	for i, cr := range created {
 		if _, done := rolls[cr.GroupID]; done {
 			continue
 		}
-		roll, err := s.rollGroup(in, cr.InitiativeBonus)
+		roll, err := s.rollGroup(sm.in, cr.InitiativeBonus)
 		if err != nil {
-			return nil, first, err
+			return nil, nil, err
 		}
 		rolls[cr.GroupID] = roll
 		if i == 0 {
 			first = roll
 		}
 	}
-	return rolls, first, nil
+	return rolls, &first, nil
 }
 
 // combatantsOfCreatures are the combatants of the creatures, in the order of ids,
@@ -278,8 +287,8 @@ func parseSummonCall(msg *playv1.CastSummonRequest) (summonCall, error) {
 	switch {
 	case len(grantedBy) > summonKeyMaxLen:
 		return summonCall{}, connect.NewError(connect.CodeInvalidArgument, errors.New("granted_by must name the feature that gives the summon"))
-	case grantedBy != "" && (ritual || msg.GetSlot() != nil):
-		return summonCall{}, connect.NewError(connect.CodeInvalidArgument, errors.New("a summon given by a feature spends a use of the feature: it is neither a ritual nor cast with a slot"))
+	case grantedBy != "" && ritual:
+		return summonCall{}, connect.NewError(connect.CodeInvalidArgument, errors.New("a summon given by a feature is not a ritual"))
 	case grantedBy == "" && ritual != (msg.GetSlot() == nil):
 		return summonCall{}, connect.NewError(connect.CodeInvalidArgument, errors.New("a ritual is cast with no slot, and any other casting needs one"))
 	}
@@ -399,8 +408,8 @@ func (s *Service) summonNotInCombat(ctx context.Context, c *combatTx, characterI
 	return nil
 }
 
-// summonPrice is what a CastSummon spends: a slot of the circle, or a use of a resource of the feature that gives the
-// summon (resource), or nothing for a ritual (circle 0).
+// summonPrice is what a CastSummon spends: a slot, or a use of a resource of the feature that gives the summon
+// (resource), or nothing for a ritual (circle 0). circle is what the creatures are read at.
 type summonPrice struct {
 	slot     *slotRef
 	circle   int
@@ -409,7 +418,7 @@ type summonPrice struct {
 }
 
 // summonCost is the price of the cast, through the character's options: the spell must be one it has prepared, and a
-// slot of that circle free; a feature's summon, one it has with a use of its resource left.
+// slot of that circle free; a feature's summon, one with a use of its resource left, or a slot that may pay.
 func (s *Service) summonCost(ctx context.Context, c *combatTx, r *summonRun) (summonPrice, error) {
 	if r.call.ritual {
 		return summonPrice{}, nil
@@ -420,6 +429,9 @@ func (s *Service) summonCost(ctx context.Context, c *combatTx, r *summonRun) (su
 	}
 	cast, err := castableOf(opts, r.call.spellKey, r.call.grantedBy)
 	if err != nil {
+		return summonPrice{}, err
+	}
+	if err := s.featureSlot(ctx, c.tx, r.m.CampaignID, r.call.characterID, r.call.spellKey, r.call.grantedBy, &cast, r.call.slot); err != nil {
 		return summonPrice{}, err
 	}
 	// The casting time and the economy do not matter outside a combat.
@@ -441,11 +453,14 @@ func (s *Service) summonCost(ctx context.Context, c *combatTx, r *summonRun) (su
 	return summonPrice{slot: slot, circle: int(slot.Level)}, nil
 }
 
-// grantedSummonPrice is the price of a feature's summon: one use of the grant's resource, at the spell's own circle.
+// grantedSummonPrice is the price of a feature's summon: one use of the grant's resource, or a slot, at its own circle.
 func grantedSummonPrice(cast castable) (summonPrice, error) {
 	g := cast.grant
 	if g == nil || g.GetAtWill() || g.GetResource() == "" {
 		return summonPrice{}, connect.NewError(connect.CodeInvalidArgument, errors.New("granted_by is not a feature that gives this summon"))
+	}
+	if cast.paid != nil {
+		return summonPrice{slot: cast.paid, circle: int(cast.level)}, nil
 	}
 	if g.GetUsesLeft() < max(g.GetUsesCost(), 1) {
 		return summonPrice{}, errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_NO_USES, "the feature has no use left")
@@ -474,11 +489,11 @@ func (s *Service) summonWrite(ctx context.Context, c *combatTx, r *summonRun, co
 	if !chk.Feature {
 		made = int(castSlotLevel(slot))
 	}
-	sum, err := s.roster.SummonCreatures(ctx, c.tx, summonOf(r.m.CampaignID, characterID, spellKey, uuid.New().String(), made, chk, shaping.SummonSpecs(chk.Creatures, given)))
+	sum, err := s.roster.SummonCreatures(ctx, c.tx, summoned.Of(r.m.CampaignID, characterID, spellKey, uuid.New().String(), made, chk, shaping.SummonSpecs(chk.Creatures, given)))
 	if err != nil {
 		return err
 	}
-	r.made = actionEvent{OwnerCharacter: characterID, Source: summonSourceOf(spellKey, chk), Ritual: r.call.ritual, Key: spellKey, Slot: slot, GrantUse: cost.resource, GrantCost: grantCostOf(cost.uses)}
+	r.made = actionEvent{OwnerCharacter: characterID, Source: summoned.SourceOf(spellKey, chk), Ritual: r.call.ritual, Key: spellKey, Slot: slot, GrantUse: cost.resource, GrantCost: grantCostOf(cost.uses)}
 	for _, cr := range sum.Created {
 		r.made.Created, r.made.MonsterKeys = append(r.made.Created, cr.ID), append(r.made.MonsterKeys, cr.MonsterKey)
 	}

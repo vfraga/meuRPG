@@ -11,6 +11,7 @@ import type { JumpMode } from '../../../../core/combat/jump-plan';
 import type { Square } from '../../../../core/combat/combat-grid';
 import { type SquareVerdict } from '../../../../core/combat/move-plan';
 import { type WayChoice, wayWord } from '../../../../core/combat/move-ways';
+import { creatureSubject } from '../../../../core/combat/commanded-words';
 import { cappedMovement, leadOf } from './move-page-view';
 
 /** What the page knows that the choice between walking and flying changes. */
@@ -48,7 +49,9 @@ export class PageWays {
 
   /** "Restam … de …. Toque num quadrado destacado."; nothing while the way shown is not read. */
   lead(jumping: boolean, kind: JumpMode, left: number): string {
-    return this.unread() ? '' : leadOf(jumping, kind, left, this.total(), this.used());
+    return this.unread()
+      ? ''
+      : leadOf(jumping, kind, left, this.total(), this.used(), creatureSubject(this.i.own()));
   }
 
   /** The most a jump can be: its limit, and no more than what is left, when that was read. */

@@ -488,7 +488,7 @@ func (f *damageFlow) amounts(ctx context.Context, g playdb.PendingDamage, tgt pl
 	// resists or is (RN-10, RN-20). A plant takes the most the dice can give: the master reads it applied.
 	shown := rolled
 	if own {
-		shown = clamp32(f.pr.shownTotal(), 0, math.MaxInt32)
+		shown = halfIf(g.Half, f.pr.shownTotal())
 	}
 	return amount, shown, own, nil
 }
@@ -540,6 +540,9 @@ func (f *damageFlow) settleSteps(ctx context.Context, g playdb.PendingDamage, tg
 	byType := map[string]int{g.DamageType: int(amount)}
 	if own {
 		byType = f.pr.byType
+		if g.Half {
+			byType = damagesteps.HalveByType(byType, int(amount))
+		}
 	}
 	from, err := f.originOf(ctx, g)
 	if err != nil {

@@ -547,6 +547,12 @@ func TestAuthorizationMatrix(t *testing.T) {
 			_, err := u.api.SetAttunement(ctx, connect.NewRequest(&charactersv1.SetAttunementRequest{CampaignId: campaign, CharacterId: pc.GetId(), EntryId: "m99", Attuned: true}))
 			return err
 		}, [6]connect.Code{connect.CodeInvalidArgument, connect.CodeInvalidArgument, connect.CodeNotFound, connect.CodeNotFound, connect.CodeUnauthenticated, connect.CodeNotFound}},
+		// Changing the prepared spells: the master and the owner reach the rule (the sheet is at revision 1 no more, so
+		// both are told it is stale); another player, a stranger and a pending member are told the character is not there.
+		{"SetPreparedSpells", "", nil, func(ctx context.Context, u *user) error {
+			_, err := u.api.SetPreparedSpells(ctx, connect.NewRequest(&charactersv1.SetPreparedSpellsRequest{CampaignId: campaign, CharacterId: pc.GetId(), Revision: 1_000_000}))
+			return err
+		}, [6]connect.Code{connect.CodeAborted, connect.CodeAborted, connect.CodeNotFound, connect.CodeNotFound, connect.CodeUnauthenticated, connect.CodeNotFound}},
 		// A daily choice's pick: the master and the owner reach the rule (the sheet has no such choice, so both are told so);
 		// another player, a stranger and a pending member are told the character is not there.
 		{"SetDailyChoice", "", nil, func(ctx context.Context, u *user) error {

@@ -335,3 +335,22 @@ func TestUndoOfEndingAConcentrationOnTenCreatures(t *testing.T) {
 	})
 	wantChainClosed(t, a, damage)
 }
+
+// The familiar's attack takes the warlock's action and an attack of it, and the familiar's reaction: the undo puts
+// them all back, when the call took the Attack action and when the warlock had already made one of two attacks.
+func TestUndoOfAPactFamiliarsAttack(t *testing.T) {
+	t.Parallel()
+	for name, setup := range map[string]chainSetup{"the action free": loneWarlock(), "the second of two attacks": twoAttackWarlock()} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			c := newChainTable(t, setup)
+			if len(setup.classes) > 1 {
+				if _, err := c.warlockAttacks(t); err != nil {
+					t.Fatalf("the warlock's first attack error = %v", err)
+				}
+			}
+			w := newUndoWatch(t, c.armed)
+			w.run(t, "the familiar's attack", nil, func() { c.mustFamiliar(t, 1) })
+		})
+	}
+}

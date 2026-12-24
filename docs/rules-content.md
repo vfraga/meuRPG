@@ -210,3 +210,5 @@ It is active when it is listed on the sheet and, if the catalog item asks for at
 A listed item counts as worn.
 No limit on how many items count.
 The function `itemActive` in `backend/internal/rules/itemeffects.go` is the one place that decides it.
+An item's untagged `add` modifiers to the armor class, the saving throws, initiative and every skill, and the `damage_bonus` of its weapon rules, are also listed on the sheet, each with its source ([Magic bonuses of the gear](architecture/characters-table-content.md#magic-bonuses-of-the-gear)).
+A modifier with a `when` may carry a `text_pt`, which says why the item adds nothing while the condition does not hold.

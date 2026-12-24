@@ -1,14 +1,18 @@
 import { signal, untracked } from '@angular/core';
-import type {
-  Encounter,
-  GetTurnOptionsResponse,
-  OpportunityOffer,
-  ReactionWindow,
+import {
+  type Combatant,
+  type Encounter,
+  type GetTurnOptionsResponse,
+  HeldRollKind,
+  type HeldRollOffer,
+  type OpportunityOffer,
+  type ReactionWindow,
 } from '../../../../gen/meurpg/play/v1/combat_pb';
+import { ReleaseAsking } from '../../../core/combat/release-question';
 import { reactorAttacks } from '../../../core/combat/opportunity';
 import { tradesOf } from '../../../core/combat/power-attack-trade';
 import { isPlayer, playerLabels } from '../../../core/combat/combat-view';
-import { openWindows, promptView } from '../../../core/combat/reactions';
+import { openWindows, promptView, sheetWindow } from '../../../core/combat/reactions';
 import { featureWindowView, isFeatureWindow } from '../../../core/combat/reaction-feature';
 import {
   isReadiedWindow,
@@ -27,7 +31,6 @@ import {
 } from './feature-window-sheet/feature-window-sheet';
 import {
   ReadiedWindowSheet,
-  type ReadiedWindowResult,
   type ReadiedWindowSheetData,
 } from './readied-window-sheet/readied-window-sheet';
 import { AttackSheet, type AttackSheetData } from './attack-sheet/attack-sheet';
@@ -55,6 +58,13 @@ export class ReactionSheets {
   /** The reaction windows whose sheet already opened by itself: it opens once for each, never again after it closed. */
   readonly reactionHandled = new Set<string>();
 
+  /** Another sheet the reopening waited for has closed. */
+  private readonly otherClosed = signal(0);
+  private waitingForOther = false;
+
+  /** The readier of the readied window's sheet and what it asks, while it is the one on screen. */
+  private releasing: { readonly reactorId: string; readonly asking: ReleaseAsking } | null = null;
+
   constructor(
     private readonly ctx: CombatSheetsContext,
     /** The attack sheet of the screen (the throw-back attack opens it). */
@@ -62,6 +72,62 @@ export class ReactionSheets {
     /** "Soltar no mapa" and "Mover agora": the map opens for the readied action the window holds (#857, #856). */
     private readonly openRelease: (windowId: string) => void = () => undefined,
   ) {}
+
+  /** The first window the player answers opens its sheet by itself, once. A held spell's question that comes after its
+   * window's sheet was closed brings the sheet back, once and over no other sheet: no other place asks it. Call it from
+   * an effect. */
+  openOwn(e: Encounter, own: Combatant): void {
+    this.otherClosed();
+    const window = sheetWindow(e);
+    if (!window) {
+      return;
+    }
+    const spell = this.releaseSpellHold(e, own, window);
+    if (this.reactionHandled.has(window.id)) {
+      if (!spell || this.reactionHandled.has(spell) || this.anotherSheetOpen()) {
+        return;
+      }
+    }
+    this.reactionHandled.add(window.id);
+    if (spell) {
+      this.reactionHandled.add(spell);
+    }
+    untracked(() => this.reaction(window));
+  }
+
+  /** The held spell's question of the release the window of the player's own character holds, if one waits. */
+  private releaseSpellHold(e: Encounter, own: Combatant, window: ReactionWindow): string | null {
+    const held = own.heldRollOffer;
+    if (
+      held?.kind !== HeldRollKind.SPELL_ATTACK ||
+      !isReadiedWindow(window) ||
+      window.reactorId !== own.id
+    ) {
+      return null;
+    }
+    const readied = readiedOfWindow(e, window);
+    return new ReleaseAsking(readied, window).owns(held, e) ? held.holdId : null;
+  }
+
+  /** A dialog or a bottom sheet is on screen; `openOwn` runs again once it closes. */
+  private anotherSheetOpen(): boolean {
+    const closed =
+      this.ctx.dialog.openDialogs?.at(-1)?.afterClosed() ??
+      this.ctx.bottomSheet._openedBottomSheetRef?.afterDismissed();
+    if (!closed) {
+      return false;
+    }
+    if (!this.waitingForOther) {
+      this.waitingForOther = true;
+      closed.subscribe({
+        complete: () => {
+          this.waitingForOther = false;
+          this.otherClosed.update((n) => n + 1);
+        },
+      });
+    }
+    return true;
+  }
 
   /** "Você foi atingido: usar Escudo?" and the other reactions: opens by itself, and has to be answered. */
   reaction(window: ReactionWindow): void {
@@ -71,6 +137,7 @@ export class ReactionSheets {
     if (!e) {
       return;
     }
+    this.releasing = null;
     if (window.prompt.case === 'effectSave') {
       this.effectSave(window);
       return;
@@ -145,22 +212,31 @@ export class ReactionSheets {
     );
   }
 
+  /** A held roll a sheet of this class asks itself; the page does not open the attack sheet at it. */
+  onHeld: (holdId: string) => void = () => undefined;
+
   /** The prompt of a readied action the master fired (#582): "O mestre disse que o gatilho aconteceu: ... Atacar com a Espada longa agora?". Opens by itself, and has to be answered. */
   private readiedWindow(window: ReactionWindow, e: Encounter): void {
+    const readied = readiedOfWindow(e, window);
+    const asking = new ReleaseAsking(readied, window);
     const data: ReadiedWindowSheetData = {
       campaignId: this.ctx.campaignId(),
       encounterId: e.id,
       window,
       round: e.round,
-      readied: readiedOfWindow(e, window),
+      readied,
       reactorLabel: window.reactorLabel,
       state: this.ctx.state(),
       toMap: () => this.openRelease(window.id),
-      releasing: () => this.ctx.releasedDamage?.().note(window.reactorId),
+      diceMode: this.ctx.diceMode(),
+      preference: this.ctx.preference(),
+      onHeld: (holdId) => this.onHeld(holdId),
+      asking,
     };
+    this.releasing = { reactorId: window.reactorId, asking };
     trackOpen(
       this.reactionOpen,
-      openSheet<ReadiedWindowSheet, ReadiedWindowSheetData, ReadiedWindowResult>(
+      openSheet<ReadiedWindowSheet, ReadiedWindowSheetData, void>(
         this.ctx.dialog,
         this.ctx.bottomSheet,
         ReadiedWindowSheet,
@@ -170,14 +246,17 @@ export class ReactionSheets {
           alert: true,
         },
       ),
-      {
-        next: (result) => {
-          if (result) {
-            this.ctx.releasedDamage?.().arm(result.released, result.revision);
-          }
-        },
-      },
     );
+  }
+
+  /** The readied window's sheet is on screen and the question is its release's, or its own call is in the air and the answer
+   * will say: no attack sheet opens over it. It reads `reactionOpen`, so an effect that asks runs again when the sheet closes. */
+  asksHeld(reactorId: string, offer: HeldRollOffer): boolean {
+    const releasing = this.releasing;
+    if (!this.reactionOpen() || releasing?.reactorId !== reactorId) {
+      return false;
+    }
+    return releasing.asking.inAir() || releasing.asking.owns(offer, this.ctx.encounter());
   }
 
   /** The player went back from the map of a release: the window of the readied action shows again, if it is still open. */

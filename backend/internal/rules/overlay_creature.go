@@ -84,6 +84,26 @@ type TableCreature struct {
 	// slot() is legal in each. Attacks are the creature's own attack actions (at most MaxCreatureAttacks).
 	HitPointsFormula, ArmorClassFormula, DamageBonusFormula, AttackBonusFormula string
 	Attacks                                                                     []TableCreatureAttack
+	// AbilityScores are the scores (1 to 30) that replace the base's: an absent or zero one keeps it.
+	AbilityScores map[Ability]int
+	Speeds        TableCreatureSpeeds
+	// Size is an SRD size word ("Large"); "" keeps the base's.
+	Size string
+	// TextActions are the actions the app does not roll, at most 8.
+	TextActions []TableCreatureTextAction
+	// MendingDice is the hit points Mending gives back, dice alone ("2d6"); "" states none.
+	MendingDice string
+}
+
+// TableCreatureSpeeds are the speeds in feet (0 to 600) that replace the base's; nil keeps the base's.
+type TableCreatureSpeeds struct {
+	WalkFt, FlyFt, SwimFt, ClimbFt, BurrowFt *int
+}
+
+// TableCreatureTextAction is an action that is a name and a text, which the app does not roll.
+type TableCreatureTextAction struct {
+	NamePT string
+	TextPT string
 }
 
 // TableCreatureTrait is a trait added to a table creature: a name and a text. The app does not read the text;
@@ -115,6 +135,7 @@ func (b *overlayBuilder) addCreature(o *TableCreature, path string) error {
 	checkCreatureTraits(&c, o, used, path)
 	b.checkCreatureDamageMods(&c, o, path)
 	spec := b.checkCreatureFormulas(&c, o, used, path)
+	spec.own = checkCreatureOwnNumbers(&c, o, used, path)
 	if err := c.err(); err != nil {
 		return err
 	}

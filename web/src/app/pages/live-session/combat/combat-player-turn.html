@@ -35,6 +35,12 @@
       [busy]="r.busy()"
       [waiting]="r.creatureLocked()"
       [note]="r.moves.moveNote()"
+      [ownerTurn]="r.myTurn() && !r.ownDown() ? r.own() : null"
+      [attacksLeft]="r.attacksLeft()"
+      [settling]="r.turn.settling()"
+      [surprised]="r.contestFacts()?.surprised === true"
+      (endOwnTurn)="r.nextTurn()"
+      [joint]="r.jointOthers()"
       (asked)="r.partAsking.set($event)"
       (endPart)="r.endTab(ct)"
     />

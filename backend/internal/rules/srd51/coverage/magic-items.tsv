@@ -40,7 +40,7 @@ item:boots-of-speed	silent	issue=1016
 item:boots-of-striding-and-springing	silent	issue=1016
 item:boots-of-the-winterlands	part	issue=1491	proof=TestEachMagicItemGivesItsResistanceAndImmunityToTheSheet
 item:bowl-of-commanding-water-elementals	silent	issue=1029
-item:bracers-of-archery	silent	issue=1017
+item:bracers-of-archery	runs	proof=TestItemScenarios	issue=1017
 item:bracers-of-defense	runs	proof=TestItemScenarios	issue=1017
 item:brazier-of-commanding-fire-elementals	silent	issue=1029
 item:brooch-of-shielding	part	issue=1490	proof=TestEachMagicItemGivesItsResistanceAndImmunityToTheSheet
@@ -57,7 +57,7 @@ item:chime-of-opening	silent	issue=1027
 item:circlet-of-blasting	silent	issue=1020
 item:cloak-of-arachnida	silent	issue=1016
 item:cloak-of-displacement	said	issue=1017
-item:cloak-of-elvenkind	silent	issue=1017
+item:cloak-of-elvenkind	said	issue=1017
 item:cloak-of-protection	runs	proof=TestItemScenarios	issue=1017
 item:cloak-of-the-bat	silent	issue=1016
 item:cloak-of-the-manta-ray	silent	issue=1016
@@ -154,14 +154,14 @@ item:instant-fortress	silent	issue=1030
 item:ioun-stone	silent	issue=1015,1017,1021,1031,1033
 item:ioun-stone-of-absorption	silent	issue=1021
 item:ioun-stone-of-agility	silent	issue=1015
-item:ioun-stone-of-awareness	silent	issue=1017
+item:ioun-stone-of-awareness	runs	proof=TestItemScenarios	issue=1017
 item:ioun-stone-of-fortitude	silent	issue=1015
 item:ioun-stone-of-greater-absorption	silent	issue=1021
 item:ioun-stone-of-insight	silent	issue=1015
 item:ioun-stone-of-intellect	silent	issue=1015
 item:ioun-stone-of-leadership	silent	issue=1015
 item:ioun-stone-of-mastery	silent	issue=1017
-item:ioun-stone-of-protection	silent	issue=1017
+item:ioun-stone-of-protection	runs	proof=TestItemScenarios	issue=1017
 item:ioun-stone-of-regeneration	silent	issue=1033
 item:ioun-stone-of-reserve	silent	issue=1021
 item:ioun-stone-of-strength	silent	issue=1015
@@ -251,10 +251,10 @@ item:ring-of-elemental-command-fire	wrong	issue=1013
 item:ring-of-elemental-command-water	wrong	issue=1013
 item:ring-of-evasion	wrong	issue=1013
 item:ring-of-feather-falling	said	issue=1454
-item:ring-of-free-action	silent	issue=1017
+item:ring-of-free-action	part	proof=TestItemScenarios	issue=1017
 item:ring-of-invisibility	silent	issue=1016
 item:ring-of-jumping	silent	issue=1020
-item:ring-of-mind-shielding	silent	issue=1017
+item:ring-of-mind-shielding	said	issue=1017
 item:ring-of-protection	runs	proof=TestItemScenarios	issue=1017
 item:ring-of-regeneration	silent	issue=1033
 item:ring-of-resistance	runs	proof=TestEachMagicItemGivesItsResistanceAndImmunityToTheSheet	issue=1014

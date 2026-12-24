@@ -56,6 +56,7 @@ func newInfusedTableWith(t *testing.T, tweak func(*charactersv1.FullSheet)) *inf
 	if tweak != nil {
 		tweak(sheet.GetFull())
 	}
+	et.dona.payTableIncreases(t, et.campaign, sheet)
 	pc := et.dona.create(t, et.campaign, charactersv1.CharacterKind_CHARACTER_KIND_PLAYER, "Faísca", sheet)
 	return &infusedTable{editorTable: et, pc: pc}
 }

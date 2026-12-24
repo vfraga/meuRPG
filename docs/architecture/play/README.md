@@ -87,14 +87,14 @@ The package `play` itself is capped in size (`.github/play-cap`, [CI](../../ci.m
 | Package | Holds |
 | --- | --- |
 | `play/link` | The plain types that cross to other modules (the seam below) |
-| `play/heldmsg` | The messages of a held action (RN-31) over their own values: what its kept request says, what the gate pins in it, the response of its answer, and the refusals that say what a held roll was for is closed (`ClosedBy`) |
+| `play/heldmsg` | The messages of a held action (RN-31) over their own values: what its kept request says, what the gate pins in it, the dice the effects added to it, the response of its answer, and the refusals that say what a held roll was for is closed (`ClosedBy`) |
 | `play/live` | The live stream's hub |
 | `play/playdb` | The sqlc queries (generated) |
 | `play/voice` | The voice generator and its fake |
 | `play/castrow` | What the row of a cast made outside a combat keeps, over plain values: its audience from the scene, at the cast and at the finish of a long casting, who is out of it and who reads it, the timed duration, the rest that ends it, the dice faces and the API spellings of the row |
 | `play/damagesteps` | What a damage comes to after resistance, vulnerability, immunity and flat reductions, the steps as the store keeps them (JSON), the modifier a sheet's resistance, immunity or vulnerability makes, and the Portuguese text of each step with the hiding of an effect the master does not show, and whether Relentless Endurance holds a damage |
 | `play/cutting` | Cutting Words over plain values: which bards are asked about an NPC's check and which may still cut it at the answer (the setting, the hit points, the sight, the name the bard may read), the order and the states of the asks as the rows spell them, which kinds of roll a bard's "Perguntar" asks about in a combat (`AsksRoll`, for an enemy's roll and an ally's), the settled total, the checks the picker offers, the totals each bard's line of a group of cuts reads (`Chain`) and the master's line of a held action that was dropped (`Dropped`) |
-| `play/against` | What a saving throw is against, from its source (a spell, an effect that lasts, a trap), for the racial advantages that hold against one kind of source |
+| `play/against` | What a saving throw is against, from its source (a spell, an effect that lasts, a trap), for the advantages of a trait, a table feature or a magic item that hold against one kind of source |
 | `play/advantage` | The roll modes as the database and the API spell them, the API's source kinds, and the sentence of each advantage source with the hiding of the ones a viewer may not know, and the list of an attack roll that agrees with its mode |
 | `play/mirror` | Mirror Image's duplicates: the number the d20 needs, a duplicate's armor class, what an attack does to them and what each viewer reads |
 | `play/enchant` | A spell cast on a weapon (Magic Weapon): which weapons it takes, the bonus on their attack lines and what the card says |
@@ -126,6 +126,7 @@ The package `play` itself is capped in size (`.github/play-cap`, [CI](../../ci.m
 | `play/loglines` | What the kind of a combat log line says, over plain values: who reads it, when the master acted for a player and its round group |
 | `play/space` | The room a creature's space takes on the grid, over plain values: who holds each square, what keeps the master from putting a space somewhere and the square near another where it has room; the seen edge of an area |
 | `play/tvline` | The sentence of a combat log entry on the table screen, which names no table content (RN-23) |
+| `play/rollnote` | The circumstances behind a roll and the numbers effects add to it, as the roll keeps them, and what each reader reads of them (a source the master hides reads "Outra fonte") |
 | `play/zonedef` | The catalog of the spells that keep an area on the map (spell zones): what each zone does, its size, how it is placed and moves, the zone of a table spell, the form a zone row stores (the spell's row and the squares) and the rounds a zone has left |
 | `play/spellreason` | The sentence of a disabled spell of a turn's options, with the spell's name in it, and the reasons that keep the screen's short words |
 | `play/spelloptions` | The cast options a character's table features offer, over plain values: the ones that fit a spell, the list the cast sheet shows and what the ones that apply do to the damage |
@@ -144,6 +145,14 @@ The package `play` itself is capped in size (`.github/play-cap`, [CI](../../ci.m
 | `play/puzzlekinds` | The kinds of puzzle (lights, lock, pillars, riddle, sequence, cipher): how each checks what the master wrote, starts, moves, is solved, and its fewest moves |
 | `play/waitline` | What the open reaction windows a member does not answer say of the wait: who is waited for and what the first of them holds |
 | `play/vitalsdiff` | What a change of a character's vitals is: the changes a heal and a damage on a beast form ask for, the states one ended, the payload of the event of a correction (the numbers before and after) and what a resource pool of the vitals reads as (uses left, name, recharge) |
+| `play/command` | When a creature does what its owner gives it, over plain values: the order to a creature its owner's bonus action commands, the attack a warlock gives up to the familiar of the Pact of the Chain, and options turned off with a reason |
+| `play/seat` | Where a creature that its owner's bonus action commands sits in the order, when it is in the turn and whose place the order passes |
+| `play/summoned` | What a casting that brings creatures records, over plain values: where a creature came from, the casting the roster keeps and the spell its concentration is on |
+| `play/coverwire` | Taking a cover off what an attacker ignores it for, in a target list's entry and for a spell |
+| `play/resourcepool` | A combatant found in the combat as the API says it, and the empty target list of a resource's action |
+| `play/featurepay` | Whether a spell slot may pay a table feature's summon in place of a use, over plain values |
+| `play/featureuse` | A feature's use read from a sheet and from the options of a turn |
+| `play/critrule` | The table's critical rule as the rules read it |
 
 A function of `play` that takes no `context.Context`, reads no query and is no `Service` method (a rule, a text builder, a calculation over plain values) moves with its tests when a change edits it, or the PR says why it cannot. The candidates are advantage, the log's text, the contests' calculations and the pure part of the undo kinds. A move lowers the cap by the lines that left `play`.
 

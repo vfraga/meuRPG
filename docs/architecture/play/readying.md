@@ -123,6 +123,39 @@ The fire event (`readied_fired` with `opened`) writes no log line.
 - **other**: the `TakeAction` path, charged to the reaction instead of the action.
 - **spell**: the `CastSpell` path as a reaction: see [Readied spells](#readied-spells).
 
+### The window's second step
+
+At a table whose dice may be typed, "Usar" of a held action that rolls (a weapon or spell attack, or a pool of dice in a combat without a map) is the second step of the window's own sheet (`app-readied-roll-step`, `core/combat/release-roll.ts`).
+Nothing is sent before its last button, and "Voltar" shows the first step again with what was picked there.
+The bonus, the mode and its reason come from the readier's turn options: a weapon or cantrip from `attack_targets`, a levelled spell from its entry in `spell_targets`.
+The step marks the window with `busy` `DICE` and begins the one wait of 120 s; a second device of the player reads "Você está rolando em outro aparelho.".
+A release with no roll (darts, a saving throw, a move) is answered from the first step.
+When the cast of such a release left a damage for the readier to roll, the sheet goes to the result and asks it there, also after a wait for other reactions; with nothing left to roll it closes.
+After the answer the same sheet shows the result (`attackRoll` or the cast) and asks the damage of each hit (`RollDamage`).
+A held question (Lucky, the Inspiration die) is asked in the sheet first, and the result comes after it.
+
+The master's "Atacar por" and "Soltar por" of an action that rolls open the same step inside his queue row (`app-master-release-step`), whatever the table's dice mode.
+The combat view owns the open steps (`MasterReleases`), not the queue that draws them: the queue moving to the top of the column, "Ver mapa" or a change of layout keep them, typed numbers included.
+While it is open, that screen holds back the window's automatic pass (`MasterAnswering`, `AutoPassClock.hold`), also while the window stops waiting for a moment; nothing is told to the server, so the player still answers, and another screen of the master's passes the window when its time ends.
+The time runs on under the open step, so the row and the band say how long is left, and at its end that the time is over.
+After "Voltar" that screen waits at least the 30 s of a first look before it passes the window, also when the 30 s or the 2 minutes (`wait_began_at`) ended under the step; a longer time that is left stays as it is.
+Closing the step, the answer or the window going away ends the hold.
+When the turn options or the held spell's details do not load, the step gives the reason with "Tentar de novo" and "Rolar no app": nothing rolls without the master's tap.
+A roll the server holds (a question of the roller, other reactions) keeps the step open: it says what it waits for, then shows the damage left to roll.
+When nothing is left to read, it says that the action was used and that the result is in the combat log (the log has a line for a miss, a pool, a countered spell and an answer), and the window's gone sentence if it was not.
+A dropped roll (the window still listed, taking an answer again, with no question of this release open) gives the step back with what was typed, and holds the automatic pass again.
+The player's window gives its step back too; the server says `answer_now` to the master only, so there the window takes an answer when the combat has no `reaction_wait`.
+`reaction_wait` carries only its two sentences, not the actor or the action it holds, so any wait the player reads keeps the step away, also one that is not about this release.
+The player's window is an alert again (a tap outside or Esc does not close it), the refusal of a held question goes, and the list of creatures is read again, so one that can no longer be picked is not left picked.
+The dice are marked again, and so the automatic pass held, only when the step given back is the roll step.
+A use sent from step 1 (a held spell that asks a saving throw, or any use at an app-only table) comes back to step 1 with no mark, so the automatic pass runs on.
+The step has no "Fechar" while a damage is owed to it.
+A step whose window went away before anything was sent reads the log once: a pass is told as one, without saying by whom.
+A step given back counts as nothing sent.
+With the turn options unread, the damages already owed are read before the use is sent, so none of them is taken for this release's.
+`MasterReleases` also holds what the master picked in each row, so a queue drawn again shows it and sends it.
+A window the player marked with `busy` `DICE` reads "<name> rola o dado" on the master's row and band.
+
 A use closes the window as answered, marks the row `fired` and writes the `readied_fired` line just before the action's own event.
 It records the reaction's kind as `readied` (`recordReaction`).
 The attack spends the reaction in its own economy, as an opportunity attack does.
@@ -175,7 +208,7 @@ A hidden readier's window and lines are the master's alone.
 
 The damage of a readied attack, with a weapon or a spell, is rolled at once, off the readier's turn.
 The readier's player rolls it, or the master does, on anyone's turn.
-In the web app, a release from the window that hits opens that damage's sheet on the player's page at once (`ReleasedDamage`).
+In the web app the sheet that released the attack or spell asks for that damage in place, on the player's window or in the master's row; no other sheet opens by itself, and one closed without a roll leaves the notice.
 It holds only its own roller's turn, also at 0 hit points and for a character marked dead from its page (a confirmed death leaves the turn order, with no turn to hold, and its damage can still be rolled), the master can always settle it for an absent player, and a damage on a creature the player does not see, or on one that a concentration took out of the fight (for the master too), holds nothing.
 A discarded one reads "N de dano descartado", or "o dano foi descartado" when it was never rolled.
 
@@ -235,7 +268,7 @@ The release picks only what the readier's player could pick, whoever answers, so
 The release spends no slot, the reaction instead of the action, and takes the slot level of Ready (a pact slot spent at Ready counts as a slot of its level).
 `ReadiedAction.slot_level` carries that level to the master and the readier's player, 0 for a cantrip.
 A release that names a slot of another level than the held one is `invalid_argument` (`chosenSlot`): it names no slot, or that level.
-The release is checked as a cast: a spell the caster no longer has prepared is refused, and can only be let pass.
+The release is checked as a cast, but for the preparation: a spell taken out of the prepared list after Ready is still released, as is a cast held for a reaction or a die (`link.Declaring`), and `PreviewSpellArea` previews the area of the spell the caster's open READIED window holds. A spell no class of the sheet could cast any more is refused.
 `CastSpell` is a release only off the caster's turn, for the spell its own open READIED window holds (`findReadied`, with `heldByWindow` matching the spell's key); any other cast is an ordinary one.
 Another combatant's window of the same spell, and an open window of another kind for the caster, are not its release.
 Metamagic at the release is `invalid_argument`.
@@ -259,6 +292,12 @@ An undo that reopens the window (of a spell release, a move release or a pass) s
 The master's row reads whether the player is on the map now (`rolling`), when the wait began (`wait_began_at`) and how long it has run (`waited_ms`).
 `waited_ms` is the server's clock, worked out at each read as now minus `wait_began_at`, 0 before the wait began: a screen with a wrong clock still counts the wait right.
 The master's screen passes the window when the 120 s end, with `AnswerReaction` PASS: the server runs no timer.
+The mark also says what the player is busy with (`busy`: the map or the dice), kept beside the flag in the window's trigger (`setMark`).
+A mark that names nothing is the map.
+A mark that only changes `busy` while the flag is on updates it and does not restart the wait; the clear takes `rolling` and `busy` off, and so does the undo that reopens the window.
+Only a `READIED` window shows `busy`. On any other kind the mark is a die: the trigger stores it as the map, and reads leave `busy` unspecified.
+A number the enum does not have is `invalid_argument`.
+The master and the reactor's player read it (`busyOf`), and it is unspecified whenever `rolling` is false.
 The reactor's player reads the mark back too (a second device of the same player shows it), `rolling`, `wait_began_at` and `waited_ms`.
 No other player reads either: another player and the TV read the same wait line in every moment.
 Both ways are idempotent and are the reactor's player's to call.
@@ -316,6 +355,12 @@ The answer carries the table's dice as the cast and the attack do.
 Every check of the cast or the attack applies: the number and range of the faces, the mode rules, the table's dice mode (`mustRollThisWay`).
 The answer refuses what the released action does not use (`releaseFieldsOf`, `castFlow.checkReleaseDice`, `diceNotUsed`) with `invalid_argument`, and the window stays open.
 `ray_rolls` (the physical d20s of each attack roll of a spell with several, the rays of Scorching Ray, one entry per attack roll in the order of the targets and of the rays each target takes) is copied too, into `CastSpellRequest.ray_rolls`, and the cast checks it (`readRayRolls`, `checkRayRolls`): a held Scorching Ray is released at a physical-dice table with one entry per ray, and `invalid_argument` on a pass, another kind of window, a non-spell row, a readied attack, a single-attack-roll spell or a roll beside it (`diceNotUsed`, `releaseFieldsOf`).
+`extra_die_faces` (the faces of the dice an effect adds to the attack roll: Bênção, Perdição) is copied into `RollAttackRequest.extra_die_faces`, and the attack checks it as it checks its own.
+It is `invalid_argument` on a pass, another kind of window, and a readied action that is not released as an attack (a readied cast takes none: `CastSpellRequest` has no such field), in `diceNotUsed` and `releaseFieldsOf`.
+The answer carries what the release rolled, from the response of the call the release makes: `attack_roll` and `pending_damage` of `RollAttack` for a readied attack (a held spell attack too), `cast` of `CastSpell` for a readied cast.
+Those responses are built for the caller, so the answer shows what the same caller would read from them.
+They are unset for a pass, for the release of another action and while a roll a reaction window holds has not rolled (the retry of that answer too).
+A hit off the readier's turn opens a pending damage that the readier's player and the master roll with `RollDamage`.
 A pool sum outside the range of the dice the spell rolls at its slot is refused in `prepare` (`checkPool`), before a Counterspell can hold the release, so nothing is spent and no window opens.
 The count of faces of a ray depends on that ray's mode, which is read when the ray is rolled (`d20With`): an earlier ray spends what it used, and the windows may change the mode, so a wrong count is met only at the replay of a held release.
 The replay runs in a savepoint (`releaseHold`): a refusal drops the held cast and takes with it everything the replay had written, so the slot, the action and the damage of the rays rolled are not spent and the readied row stays waiting with its READIED window open, for the readier to answer again.

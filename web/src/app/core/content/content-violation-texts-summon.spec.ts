@@ -37,7 +37,7 @@ const CASES: [field: string, reason: string, text: string][] = [
   [
     'table_subrace.traits[1].summon.turn_mode',
     'bad_value',
-    'Escolha iniciativa própria ou em grupo. Agir logo depois do dono ainda não existe.',
+    'Escolha iniciativa própria, em grupo ou com o bônus do dono. Agir logo depois do dono ainda não existe.',
   ],
   [
     'table_class_feature.summon.replaces',
@@ -76,6 +76,16 @@ const CASES: [field: string, reason: string, text: string][] = [
     'Concentração pede uma duração por tempo.',
   ],
   ['table_class_feature.summon.duration.kind', 'bad_value', 'Escolha a duração.'],
+  [
+    'table_class_feature.summon.command_range_ft',
+    'bad_value',
+    'A distância do comando fica vazia ou vai de 1,5 m a 180 m, e só vale com o bônus do dono.',
+  ],
+  [
+    'table_class.levels[0].features[0].summon.slot_min_level',
+    'bad_value',
+    'O menor círculo que pode pagar vai de 1 a 9; 0: um espaço de magia não paga.',
+  ],
   [
     'table_class_feature.summon.casting_time.amount',
     'bad_value',
@@ -128,7 +138,7 @@ const SPELL_CASES: [field: string, reason: string, text: string][] = [
   [
     'table_spell.summon.turn_mode',
     'bad_value',
-    'Escolha iniciativa própria ou em grupo. Agir logo depois do dono ainda não existe.',
+    'Escolha iniciativa própria, em grupo ou com o bônus do dono. Agir logo depois do dono ainda não existe.',
   ],
   [
     'table_spell.summon.replaces',
@@ -136,6 +146,16 @@ const SPELL_CASES: [field: string, reason: string, text: string][] = [
     'Escolha se as anteriores ficam ou se as novas tomam o lugar.',
   ],
   ['table_spell.summon.role', 'bad_value', 'A criatura invocada é sempre uma companheira.'],
+  [
+    'table_spell.summon.command_range_ft',
+    'bad_value',
+    'A distância do comando fica vazia ou vai de 1,5 m a 180 m, e só vale com o bônus do dono.',
+  ],
+  [
+    'table_spell.summon.slot_min_level',
+    'bad_value',
+    'A magia já gasta o espaço de magia: não há um círculo que pague no lugar de um recurso.',
+  ],
   [
     'table_spell.summon.resource_key',
     'bad_value',

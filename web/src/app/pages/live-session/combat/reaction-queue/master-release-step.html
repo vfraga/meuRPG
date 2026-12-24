@@ -1,0 +1,60 @@
+@let r = release();
+@if (r.result(); as result) {
+  <app-readied-release-view
+    [result]="result"
+    [canApp]="true"
+    [canType]="true"
+    [preferApp]="true"
+    [master]="r.window.reactorLabel"
+    [(typing)]="r.castTyping"
+  />
+  @if (result.gone()) {
+    <p role="status">O dano já foi rolado em outra tela.</p>
+  }
+} @else if (r.note(); as note) {
+  <p role="status">{{ note }}</p>
+} @else {
+  @if (r.error()) {
+    <div class="mr-notice mr-notice--danger" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <p>{{ r.error() }}</p>
+    </div>
+  }
+  @if (r.unread(); as unread) {
+    <p role="status">
+      {{ unread === 'spell' ? 'Não deu para ler a magia.' : 'Não deu para ler quem está ao alcance.' }}
+    </p>
+    <button matButton="outlined" type="button" class="close" [disabled]="r.busy()" (click)="retry()">
+      Tentar de novo
+    </button>
+    <button matButton="outlined" type="button" class="close" [disabled]="r.busy()" (click)="answer('app')">
+      <mat-icon aria-hidden="true">casino</mat-icon>Rolar no app
+    </button>
+    <button matButton="outlined" type="button" class="close" [disabled]="r.busy()" (click)="back.emit()">
+      <mat-icon aria-hidden="true">arrow_back</mat-icon>Voltar
+    </button>
+  } @else if (r.roll(); as roll) {
+    <app-readied-roll-step
+      data-roll
+      [roll]="roll"
+      [extra]="r.extra"
+      [canApp]="true"
+      [canType]="true"
+      [preferApp]="true"
+      [busy]="r.busy()"
+      [master]="r.window.reactorLabel"
+      [refused]="r.rays.ask()"
+      [combatants]="r.combat().combatants"
+      [plan]="r.picked.plan"
+      [(typing)]="r.typing"
+      (app)="answer('app')"
+      (typed)="answer($event)"
+      [(imagesFaces)]="r.images.faces"
+      (rays)="answerRays($event)"
+      (back)="back.emit()"
+    />
+  }
+}
+@if (r.closable()) {
+  <button matButton="outlined" type="button" class="close" (click)="closed.emit()">Fechar</button>
+}

@@ -1152,6 +1152,9 @@ func levelUpOptionsToProto(o rules.LevelUpOffer) *charactersv1.LevelUpOptions {
 	if mc := o.Multiclass; mc != nil {
 		out.ProficiencyGains, out.ProficiencyChoices = multiclassOfferToProto(mc)
 	}
+	for _, blocked := range o.BlockedAbilities {
+		out.BlockedAbilities = append(out.BlockedAbilities, &charactersv1.LevelUpBlockedAbility{Ability: abilityToProto[blocked.Ability], ReasonPt: blocked.ReasonPT})
+	}
 	out.Subclasses = levelUpSubclassesToProto(o.Subclasses)
 	return out
 }

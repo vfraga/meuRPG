@@ -67,7 +67,7 @@ A table feature has effects of these types only; anything else is `forbidden_eff
 | `weapon_rule` | Changes the weapon lines its filter picks. `weapon` is `any`, `melee`, `ranged`, `finesse`, `magic` or `named` (then `weapon_name` is the Portuguese name of the weapon); `attack_ability` and `damage_ability` name another ability (the better of it and the weapon's counts); `attack_bonus` and `damage_bonus` are -5 to 10; `reach_ft` (5 to 60, in steps of 5) is a longer melee reach. `magical`, `silvered` and `adamantine` mark the lines the filter picks for the resistances to nonmagical attacks (weapon_rule only; the `magic` filter reads only the sheet's own marks, `full.weapon_marks`, never a rule's nor the magic bonus of `full.item_bonuses`; the carried weapons and the unarmed strike are marked, a `pseudo_weapon` line is never marked by a rule). At least one ability, bonus, reach or mark must be set (refused at `.type`); `weapon_name` is required with `named` and refused otherwise; a reach is refused on `ranged`; no `tags`. Gated by `while` and `when`. |
 | `pseudo_weapon` | An attack line of its own on the sheet: `attack_name`, `weapon` (`melee` or `ranged`), `damage_dice` (`NdS`, N up to 10, S a weapon die), `damage_type`, `ability`, `reach_ft` (melee, 5 to 60, optional) or `range_ft` (ranged, 5 to 300, required; each kind refuses the other's field). It is never an item, counts as a weapon the character is proficient with, and the weapon rules change it too. Gated by `while` and `when`. |
 | `natural_attack` | An attack line of its own that is the creature's unarmed strike by another name (a bite, claws, horns): `attack_name` (1 to the pseudo-weapon's name limit), `damage_dice` (as a `pseudo_weapon`'s), `damage_type`, `ability` (`str`, `dex` or `best`, the better of the two modifiers) and `reach_ft` (5 to 60 in steps of 5, optional, 5 when empty). Melee only, always proficient, no `tags`. The line has the key `natural:<feature key>` (`natural:<feature key>#2`, `#3` for a feature's further ones; the count takes every natural attack of the feature, gated off or not, so a line keeps its key while another switches). It is not the Unarmed Strike line, so what names that line (Martial Arts, Flurry of Blows, Ki-Empowered Strikes) does not read it. `weapon_rule` filters and `reach.melee` change it like any melee weapon line, and Savage Attacks and Brutal Critical apply to it. Gated by `when`. Refusals name the field (`.attack_name`, `.damage_dice`, `.damage_type`, `.ability`, `.tags`, `.reach_ft`). `rules/naturalattack.go`. |
-| `flag` | Switches on one rule of the game for the owner, named by `flag` from a closed list (`effectFlags`, `rules/effectflags.go`; the menu list `effect_flags`): `never_surprised` (the master cannot mark the character surprised, and a mark made earlier counts for nothing), `ignore_hostile_nearby` (a ranged weapon attack with a hostile creature within 5 ft gets no disadvantage for it; a spell attack still does), `ignore_difficult_terrain` (the difficult terrain painted on the map costs no extra movement; the difficult terrain a spell zone makes still costs) and `move_through_larger` (the character passes through the space of a hostile creature larger than itself and cannot end its move there; Halfling Nimbleness gives it). Only `when` and `text_pt` are allowed besides `flag`; a bad flag is refused at `.flag` and a `flag` field on another type is a stray field. `Derived.Flags` lists the flags of the effects that hold, sorted and without repeats; play reads them only through `link.Traits.HasFlag`. |
+| `flag` | Switches on one rule of the game for the owner, named by `flag` from a closed list (`effectFlags`, `rules/effectflags.go`; the menu list `effect_flags`): `never_surprised` (the master cannot mark the character surprised, and a mark made earlier counts for nothing), `ignore_hostile_nearby` (a ranged weapon attack with a hostile creature within 5 ft gets no disadvantage for it; a spell attack still does), `ignore_difficult_terrain` (the difficult terrain painted on the map costs no extra movement; the difficult terrain a spell zone makes still costs), `move_through_larger` (the character passes through the space of a hostile creature larger than itself and cannot end its move there; Halfling Nimbleness gives it), `concentration_advantage` (advantage on the Constitution save that keeps a concentration after damage, no other save; `combat.SaveMode` gives it to a save marked `KeepsConcentration`, and no combat path marks one yet) and `medium_armor_mastery` (with medium armor the AC takes up to 3 of Dexterity instead of 2 and the armor gives no Stealth disadvantage; `wornArmor`, `rules/armor.go`). Only `when` and `text_pt` are allowed besides `flag`; a bad flag is refused at `.flag` and a `flag` field on another type is a stray field. `Derived.Flags` lists the flags of the effects that hold, sorted and without repeats; play reads them only through `link.Traits.HasFlag`, and the sheet reads `medium_armor_mastery` itself. |
 | `condition_immunity` | `conditions`: the keys of the conditions (`condition:poisoned`, one of the 15 of `combat_effects.json`), listed once each, at least one; refused at `.conditions`. The character takes none of them (see [Effects](rules.md#effects)). |
 | `breathes_water` | The character breathes underwater (`Derived.BreathesWater`). No field of its own: a stray one is refused, `when` and `text_pt` are allowed. |
 | `granted_spell` | See [Granted spells](#granted-spells). |
@@ -341,7 +341,7 @@ The material components are waived only with `no_material_components`.
 A `note` effect with `spells` also lists a cantrip (or, when the feature has a `resource`, a once-per-rest spell) on the sheet without counting in the class numbers, beside any `granted_spell` of the same entry.
 No `granted_spell` exempts a typed key: a spell it grants that is typed in a class list counts against the class, its list and its numbers as usual, at every level.
 A feature's summon never counts so: its hidden spell typed on a sheet is refused.
-The effect fills `Derived.GrantedSpells`; `combat.Options` lists each one as a turn option with a `Grant` (no slots unless `also_with_slot`, disabled with `NO_USES` when the resource is spent), and `combat.OutsideSpells` as one more way to cast the spell. The players' catalog drops a hidden `spell` from the effect like it does for `spells`.
+The effect fills `Derived.GrantedSpells`; `combat.Options` lists each one as a turn option with a `Grant` (no slots unless `also_with_slot` or a feature's summon that a slot may pay, disabled with `NO_USES` when the resource is spent and no slot does), and `combat.OutsideSpells` as one more way to cast the spell. The players' catalog drops a hidden `spell` from the effect like it does for `spells`.
 `GrantedSpell`, `CastingGrant` and `SpellGrantOption` say the level of the cast as `cast_level`: the effect's, the spell's own level when it sets none, 0 for a cantrip.
 
 `CastSpell` and `CastSpellOutsideCombat` take `granted_by`, the grant's source key.
@@ -355,21 +355,23 @@ Only the SRD effects write it: the table's menu has no `ability` on a choice.
 
 ### Spell modifier
 
-`spell_modifier` (menu name "Opção de magia"; fields `applies_to`, `spell_change`, `from`, `value`, `damage_type`, `count`, `resource`, `cost`, `when`, `text_pt`; `rules/spellmodifier.go`) is a cast option a feature offers for the spells it fits.
+`spell_modifier` (menu name "Opção de magia"; fields `applies_to`, `spell_change`, `from`, `value`, `dice`, `dice_sides`, `damage_type`, `count`, `resource`, `cost`, `when`, `text_pt`; `rules/spellmodifier.go`) is a cast option a feature offers for the spells it fits.
 `applies_to` is `damage_spell` (a spell that rolls damage), `cantrip`, an SRD school key (`school:evocation`) or an SRD damage type key (`damage-type:fire`: a spell that deals damage of that type); `spell_change` is the one change:
 
 | `spell_change` | Fields | What it does |
 | --- | --- | --- |
 | `damage_type_swap` | `from`: at least two different damage types | The damage of a type in the list becomes another type of the list, which the caster picks at the cast |
-| `bonus_damage` | `value`: a formula, 1 to 99 once worked out; `damage_type`: empty is the spell's own | Adds a fixed damage |
+| `bonus_damage` | `value` (a formula, 1 to 99 once worked out) or `dice` with `dice_sides` (the bounds and sides of [extra damage](#extra-damage): 1 to 20 dice once worked out, of 4, 6, 8, 10 or 12 sides), never both; `damage_type`: empty is the spell's own | Adds a fixed damage, or dice to [one damage roll of the cast](play/casting.md#casting-in-combat) |
 | `extra_dice_per_slot_over` | `count`: 1 to 6 | Adds that many dice of the spell's damage die for each slot level above the spell's own (none for a cantrip) |
 
 `resource`, when set, is one the entry or its class defines (`.resource`, `bad_reference`): the option is ticked on the cast sheet and spends `cost` uses of it (the `cost` formula of `grant_action`, empty is 1, checked as there: it needs the resource, is at least 1 and is refused at `.cost` when the resource can never pay it).
 Without a resource, `bonus_damage` and `extra_dice_per_slot_over` are always on and `damage_type_swap` is a free choice.
 A feature has at most one (`.type`, `forbidden_effect`).
-Checked at its fields: `.applies_to` and `.spell_change` (`bad_value`; `bad_reference` for a key the content does not have), `.from`, `.value` (`bad_formula`), `.damage_type` and `.count`; the fields of the other changes, and these fields on any other type, are refused for the entry being written.
+Checked at its fields: `.applies_to` and `.spell_change` (`bad_value`; `bad_reference` for a key the content does not have), `.from`, `.value` and `.dice` (`bad_formula`), `.dice_sides`, `.damage_type` and `.count`; the fields of the other changes, and these fields on any other type, are refused for the entry being written.
 `Derive` fills `Derived.SpellModifiers` with the amounts worked out; a resource the character does not have at that level leaves the effect out.
-How a cast applies it is in [Spells](play/casting.md#casting-in-combat).
+An always-on fixed `bonus_damage` that fits a cantrip is also on the cantrip's attack line (`Derived.Attacks`) of a player's character; an NPC's lines stay plain (`Build.NotPlayerCharacter`).
+Dice are never on the line or in `Attack.damage` (the line has no field for them): they show in the damage step.
+How a cast and an attack roll apply it is in [Spells](play/casting.md#casting-in-combat).
 
 ### Ambush
 
@@ -475,7 +477,7 @@ A player reads only its `creature_keys`.
 
 `TableCreature` (`rules/overlay_creature.go`) is an SRD creature with a few adjustments.
 Its key is `creature:<slug>@mesa`.
-It names a `BaseKey` (an SRD creature such as `monster:wolf`) and changes `HitPoints`, `ArmorClass`, `DamageBonus` and `Traits`, and adds `Attacks`; the rest of the stat block is the base's.
+It names a `BaseKey` (an SRD creature such as `monster:wolf`) and changes `HitPoints`, `ArmorClass`, `DamageBonus`, the ability scores, the speeds and the size, and adds `Traits`, `Attacks` and text actions; the rest of the stat block is the base's.
 Its numbers can be formulas of its owner (below).
 `With` copies the base's stat block, applies the adjustments and registers the copy under the entry's key, so the creature resolves where an SRD creature does: `MonsterDerived`, `CreatureByKey`, `MonsterPlan`, `ListCreatures` and the combat.
 The base is never written: the SRD's maps are copied before the first table creature goes in.
@@ -489,8 +491,18 @@ The base is never written: the SRD's maps are copied before the first table crea
 | `Traits` | Traits added after the base's special abilities: a name and a text; the names that take effect are listed below | At most 10 (`MaxCreatureTraits`); a name of 1 to 80 characters on one line; a text of 1 to 4,000 characters |
 | `HitPointsFormula`, `ArmorClassFormula`, `DamageBonusFormula` | Formulas of the owner that replace `HitPoints`, `ArmorClass` and `DamageBonus` | Results clamped to 1 to 9,999, 1 to 40 and -10 to 30; a result beyond the engine's limit (`formula.MaxResult`, 10,000 in absolute value) is a failed formula and the static value stands |
 | `AttackBonusFormula` | The to-hit of the base's attacks, and of an own attack with no `ToHit` | Clamped to -10 to 30; a result beyond the engine's limit is a failed formula and the base's value stands |
-| `Attacks` | Attack actions added after the base's, keyed `<creature key>#<slug of the name>`, with an attack roll. Not part of the base's Multiattack. A melee attack has a reach (0 is 5 ft., to 30) and no range; a ranged one has a range (1 to 600) and a long range (0 or up to 1,200). The dice are 1 to 20 of a d4, d6, d8, d10, d12 or d20. `DamageType` is a `damage-type:` key of the SRD | At most 8 (`MaxCreatureAttacks`, `limit` at `.attacks`); a name as a trait's, not repeating a trait, a base action or another attack |
+| `Attacks` | Attack actions added after the base's, keyed `<creature key>#<slug of the name>`, with an attack roll. Not part of the base's Multiattack. A melee attack has a reach (0 is 5 ft., to 30) and no range; a ranged one has a range (1 to 600) and a long range (0 or up to 1,200). The dice are 1 to 20 of a d4, d6, d8, d10, d12, d20 or d100. `DamageType` is a `damage-type:` key of the SRD | At most 8 (`MaxCreatureAttacks`, `limit` at `.attacks`); a name as a trait's, not repeating a trait, a base action or another attack |
 | `DamageMods` | Resistances, immunities and vulnerabilities, added to the base's lists (rules under the table). | At most 12 (`MaxCreatureDamageMods`, `limit` at `.damage_mods`) |
+| `AbilityScores` | Scores that replace the base's; an absent or zero one keeps it (see below) | 1 to 30 (`MaxCreatureScore`); `bad_value` at `.ability_scores.<ability>` |
+| `Speeds` | Walk, fly, swim, climb and burrow speeds that replace the base's; an unset one keeps it, and 0 is a speed | 0 to 600 (`MaxCreatureSpeedFt`); `bad_value` at `.speeds.<speed>_ft` |
+| `Size` | The size, on the stat block and on the combatant; empty keeps the base's | A size of the SRD; `bad_value` at `.size` |
+| `TextActions` | Actions that are a name and a text, added after the attacks; no roll, damage or saving throw | At most 8 (`MaxCreatureTextActions`, `limit` at `.text_actions`); a name as a trait's, not repeating a trait, action or attack; a text of 1 to 4,000 characters |
+| `MendingDice` | The hit points the Mending spell gives back, kept on the entry | Dice alone such as `2d6`: 1 to 20 dice of d4, d6, d8, d10, d12, d20 or d100; `bad_value` at `.mending_dice` |
+
+The scores count for what the base's stat block does not list: checks, saving throws, the initiative bonus and passive Perception, and for the jumps.
+They change no to-hit, damage, listed saving throw or listed skill, and the hit points stay.
+Like the `DamageMods`, the scores, speeds, size, text actions and Mending dice are read from the entry, so an edit changes the creatures already given; one in a combat keeps the speeds, size, jumps, initiative bonus and hit points it joined with, while its saves, checks, passive Perception, stat block and text actions follow the entry, as the resistances do.
+The creature editor has no field for them: it keeps what the entry holds, which comes from a content pack or the API.
 
 The rules of `DamageMods`:
 
@@ -854,7 +866,9 @@ The spell is registered with the SRD's summoning spells, so `SummonSpells`, `Sum
 | `creature_keys` | Table creatures or SRD creatures the caster picks from | 1 to 8 (`MaxTableSummonCreatures`), none twice, each one that exists |
 | `count` | A formula of the caster and of `slot()`; one that fails when it runs counts as 1 | The sum with the per-circle part is clamped to 1 to 20 (`MaxTableSummonCount`); a formula that fails to compile is `formula` at `.summon.count`; a plain number above `max_live` (the number clamped to 20) is `value` at `.summon.max_live` |
 | `count_per_slot_level` | Creatures added for each circle above the spell's own | 0 to 10 |
-| `turn_mode` | `own_initiative` (the default) or `owner_roll_group` | `after_owner` is refused |
+| `turn_mode` | `own_initiative` (the default), `owner_roll_group` or `owner_bonus_action`. In a combat, a creature of `owner_bonus_action` has no initiative and no turn: it acts on its owner's ([Creatures](play/creatures.md#a-creature-commanded-by-its-owner)) | `after_owner` is refused |
+| `command_range_ft` | The most feet between the owner and the creature for a command | 0 (none) or 5 to 600, only with `owner_bonus_action`; `bad_value` at `.summon.command_range_ft` |
+| `slot_min_level` | The lowest circle of a slot that may pay a feature's summon once its use is gone | Refused on a spell (`value` at `.summon.slot_min_level`); on a feature 0 (never) to 9 |
 | `role` | `companion` | `mount` is refused |
 | `max_live` | The most creatures of the spell the caster keeps; a casting that would pass it is refused; 0 is no limit of its own | 0 to 40 |
 | `replaces` | `none` (the default) or `same_summon` | |
@@ -894,6 +908,8 @@ If another entry already has that key, the feature is refused at `.key`, and the
 | `casting_time` | Time to cast | An action by default |
 | `duration`, `concentration` | How long the creatures last, and whether the holder concentrates | Instantaneous by default |
 | `count_per_slot_level` | No slot is spent, so nothing is added for a higher circle | Must be 0 |
+| `turn_mode`, `command_range_ft` | As in a spell's summon | |
+| `slot_min_level` | The lowest circle of a slot that may pay once the use is gone ([Creatures](play/creatures.md)) | 0 (never) to 9 |
 
 `slot()` is 0 in the count of a feature's summon and in the formulas of its creatures.
 How the uses come back is the resource's `recharge` (short rest, long rest, dawn and the others the `resource` effect accepts).

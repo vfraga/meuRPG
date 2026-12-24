@@ -78,6 +78,8 @@ export function spellModifierMenu(): EffectMenuVm {
         { name: 'spell_change', kind: 'choice', required: true, list: 'spell_changes' },
         { name: 'from', kind: 'choices', list: 'damage_types', alwaysShown: true },
         { name: 'value', kind: 'formula', alwaysShown: true },
+        { name: 'dice', kind: 'formula', alwaysShown: true },
+        { name: 'dice_sides', kind: 'number', min: 4, max: 12, alwaysShown: true },
         { name: 'damage_type', kind: 'choice', list: 'damage_types', alwaysShown: true },
         { name: 'count', kind: 'number', min: 1, max: 4, alwaysShown: true },
         { name: 'resource', kind: 'resource_ref' },

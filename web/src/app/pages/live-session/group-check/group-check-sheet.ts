@@ -28,6 +28,7 @@ import {
 } from '../../../../gen/meurpg/play/v1/contest_types_pb';
 import { effectivePreference } from '../../../core/campaigns/dice-labels';
 import { ActionKey } from '../../../core/connect/idempotency';
+import { ExtraDiceState } from '../../../core/effects/extra-dice-state';
 import { HeldFollow } from '../../../core/held-rolls/held-follow';
 import { HeldRollController } from '../../../core/held-rolls/held-roll-controller';
 import { ResourceClient } from '../../../core/resources/resources-client';
@@ -163,6 +164,15 @@ export class GroupCheckSheet {
     contestSteps(STEPS, this.stage() === 'roll' ? 0 : 1),
   );
   protected readonly open = computed(() => this.check()?.open ?? false);
+  private readonly checkId = computed(() => this.check()?.id ?? '');
+  /** The d4 an effect adds (Orientação, Bênção) with physical dice, and what the sheet says about it: they go with the
+   * question, so another check, a closed one or the result step starts with none. */
+  protected readonly extra = computed(() => {
+    this.checkId();
+    this.stage();
+    this.open();
+    return new ExtraDiceState();
+  });
   /** The player's own option as the check has it now; while a request is out it stays as it was when it was sent. */
   protected readonly option = linkedSignal<
     { now: CheckOption | undefined; sent: boolean },
@@ -210,7 +220,7 @@ export class GroupCheckSheet {
     });
     effect(() => this.sheet.lock(this.busy()));
     effect(() => {
-      if (this.error()) {
+      if (this.error() || this.extra().alert()) {
         this.frame()?.scrollToTop();
       }
     });
@@ -222,8 +232,15 @@ export class GroupCheckSheet {
     if (!check || this.busy()) {
       return;
     }
-    this.busy.set(true);
+    const dice = this.extra();
+    const extra = dice.take(!('inApp' in die));
     this.error.set('');
+    if (extra === null) {
+      dice.alert.set(dice.missingText());
+      return;
+    }
+    dice.alert.set('');
+    this.busy.set(true);
     const noDie = this.option()?.autoFail ?? false;
     // With no die there is nothing to add to: an Inspiração ticked on the roll form is not sent.
     const spend = !noDie && this.fav.spend();
@@ -232,8 +249,9 @@ export class GroupCheckSheet {
         this.data.campaignId,
         check.id,
         die,
-        this.keys.keyFor({ check: check.id, die, favor: spend }),
+        this.keys.keyFor({ check: check.id, die, extra, favor: spend }),
         spend,
+        extra,
       );
       this.fav.spent();
       if (made.$typeName === 'meurpg.play.v1.HeldRollOffer') {
@@ -247,24 +265,33 @@ export class GroupCheckSheet {
       }
       this.settle(made);
     } catch (err) {
-      if (err instanceof InspirationAsked) {
-        // Not an error: the d20 is rolled and kept, and the session panel asks about the die.
-        this.error.set('');
-        this.sheet.close(true);
-        return;
-      }
-      // A save that stopped failing by itself after the sheet drew it takes only the table's kind of roll: the check read
-      // again brings the form, with nothing to say.
-      const stale =
-        noDie && encounterBlocked(err)?.reason === EncounterBlockedReason.WRONG_DICE_MODE;
-      this.error.set(
-        stale ? '' : (this.fav.refused(err) ?? combatErrorMessage(err, 'rolar o teste')),
-      );
-      // The check changed under the sheet (the master closed it): read it again.
-      void this.data.state.load(this.api, this.data.campaignId);
+      this.rollFailed(err, noDie, dice);
     } finally {
       this.busy.set(false);
     }
+  }
+
+  /** The roll refused: the question about a die kept, the dice still missing, or what went wrong. */
+  private rollFailed(err: unknown, noDie: boolean, dice: ExtraDiceState): void {
+    if (err instanceof InspirationAsked) {
+      // Not an error: the d20 is rolled and kept, and the session panel asks about the die.
+      this.error.set('');
+      this.sheet.close(true);
+      return;
+    }
+    const more = dice.fromRefusal(err);
+    if (more) {
+      dice.alert.set(more);
+      return;
+    }
+    // A save that stopped failing by itself after the sheet drew it takes only the table's kind of roll: the check read
+    // again brings the form, with nothing to say.
+    const stale = noDie && encounterBlocked(err)?.reason === EncounterBlockedReason.WRONG_DICE_MODE;
+    this.error.set(
+      stale ? '' : (this.fav.refused(err) ?? combatErrorMessage(err, 'rolar o teste')),
+    );
+    // The check changed under the sheet (the master closed it): read it again.
+    void this.data.state.load(this.api, this.data.campaignId);
   }
 
   /** The check written: the player's own d20, as the result step shows it; "passou" only comes when the master closes it. */

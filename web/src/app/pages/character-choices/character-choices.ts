@@ -27,6 +27,14 @@ import {
   type ChoiceAnswer,
 } from '../../core/characters/character-choices-client';
 import { describeCompletionError } from '../../core/characters/choice-completion-errors';
+import { AbilityIncreases } from '../../shared/ability-increases/ability-increases';
+import {
+  type IncreasePick,
+  countsWithoutIncreases,
+  isIncrease,
+  keepLaidPicks,
+  splitIncreases,
+} from '../../shared/ability-increases/increase-picks';
 import {
   type ChoiceSelection,
   type ChoiceTextEdit,
@@ -55,7 +63,14 @@ export const QUIET_MS = 150;
 @Component({
   selector: 'app-character-choices',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ChoiceGroups, MatButtonModule, MatIconModule, MatProgressSpinnerModule, RouterLink],
+  imports: [
+    AbilityIncreases,
+    ChoiceGroups,
+    MatButtonModule,
+    MatIconModule,
+    MatProgressSpinnerModule,
+    RouterLink,
+  ],
   templateUrl: './character-choices.html',
   styleUrl: './character-choices.scss',
 })
@@ -67,6 +82,7 @@ export class CharacterChoicesPage {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   private readonly groupsView = viewChild(ChoiceGroups);
+  private readonly increasesView = viewChild(AbilityIncreases);
 
   protected readonly state = signal<PageState>({ status: 'loading' });
   protected readonly campaignId = signal('');
@@ -95,17 +111,43 @@ export class CharacterChoicesPage {
     this.characterId(),
   ]);
 
-  /** The groups of the latest answer, only the choices that were open when the page opened. */
-  protected readonly groups = computed<readonly ChoiceGroup[]>(() => {
+  /** The ability score increases picked and not saved, by choice key. */
+  protected readonly increasePicks = signal<ReadonlyMap<string, IncreasePick>>(new Map());
+
+  /** The groups of the latest answer: the choices that were open when the page opened, and the increases the manual
+   * bonuses already pay. */
+  private readonly shown = computed<readonly ChoiceGroup[]>(() => {
     const open = this.openKeys();
     return (this.response()?.groups ?? [])
-      .map((g) => ({ ...g, choices: g.choices.filter((c) => open.has(c.key)) }))
+      .map((g) => ({
+        ...g,
+        choices: g.choices.filter((c) => open.has(c.key) || (isIncrease(c) && c.paidPt !== '')),
+      }))
       .filter((g) => g.choices.length > 0) as ChoiceGroup[];
   });
+  private readonly split = computed(() => splitIncreases(this.shown()));
+  /** The choices of the list; the increases have their own blocks above it. */
+  protected readonly groups = computed(() => this.split().others);
+  protected readonly increaseGroups = computed(() =>
+    this.split().increases.length > 0 ? this.shown() : [],
+  );
+  /** "Escolhas feitas", without the increases' points. */
+  protected readonly counts = computed(() => {
+    const res = this.response();
+    return res ? countsWithoutIncreases(res.groups, res.done, res.total) : null;
+  });
 
-  /** What "Salvar escolhas" sends: the open choices the player added to. */
+  private readonly increaseAnswers = computed<ChoiceAnswer[]>(() =>
+    [...this.increasePicks().values()].map((p) => ({
+      choiceKey: p.choiceKey,
+      optionKeys: p.options,
+      texts: [],
+    })),
+  );
+
+  /** What "Salvar escolhas" sends: the increases picked and the open choices the player added to. */
   protected readonly answers = computed<ChoiceAnswer[]>(() => {
-    const out: ChoiceAnswer[] = [];
+    const out: ChoiceAnswer[] = [...this.increaseAnswers()];
     for (const g of this.groups()) {
       for (const c of g.choices) {
         const added = c.picked.length > (this.startPicked.get(c.key) ?? 0);
@@ -169,7 +211,9 @@ export class CharacterChoicesPage {
         content.value,
         this.keys,
         this.texts,
+        [],
       );
+      this.increasePicks.set(new Map());
       const open = res.groups.flatMap((g) => g.choices.filter((c) => c.missing > 0));
       if (open.length === 0) {
         this.state.set({ status: 'none', name: character.name });
@@ -179,7 +223,10 @@ export class CharacterChoicesPage {
       this.startPicked = new Map(open.map((c) => [c.key, c.picked.length]));
       this.response.set(res);
       this.state.set({ status: 'ready' });
-      afterNextRender(() => this.groupsView()?.focusFirstPending(), { injector: this.injector });
+      afterNextRender(
+        () => this.increasesView()?.focusFirstPending() || this.groupsView()?.focusFirstPending(),
+        { injector: this.injector },
+      );
     } catch (err) {
       this.state.set({ status: 'error', message: describeCharacterError(err) });
     }
@@ -197,6 +244,18 @@ export class CharacterChoicesPage {
     this.ask();
   }
 
+  protected onIncrease(pick: IncreasePick): void {
+    const next = new Map(this.increasePicks());
+    if (pick.options.length > 0) {
+      next.set(pick.choiceKey, pick);
+    } else {
+      next.delete(pick.choiceKey);
+    }
+    this.increasePicks.set(next);
+    this.failure.set('');
+    this.ask();
+  }
+
   /** Asks the server what the picks so far mean, after a short quiet; an older answer never overwrites a newer one. */
   private ask(): void {
     clearTimeout(this.timer);
@@ -209,10 +268,15 @@ export class CharacterChoicesPage {
           this.fullSheet!,
           this.keys,
           this.texts,
+          this.increaseAnswers(),
         );
         if (seq === this.seq) {
           this.previewFailure.set('');
           this.response.set(res);
+          const kept = keepLaidPicks(this.increasePicks(), res.groups);
+          if (kept) {
+            this.increasePicks.set(kept);
+          }
         }
       } catch (err) {
         if (seq === this.seq) {

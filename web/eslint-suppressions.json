@@ -634,7 +634,7 @@
   },
   "src/app/pages/character-sheet/combat-column/combat-column.html": {
     "@angular-eslint/template/cyclomatic-complexity": {
-      "count": 12
+      "count": 11
     }
   },
   "src/app/pages/character-sheet/combat-column/combat-column.ts": {
@@ -983,16 +983,6 @@
       "count": 1
     }
   },
-  "src/app/pages/level-up/pick-list/pick-list.spec.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "src/app/pages/level-up/pick-list/pick-list.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
   "src/app/pages/level-up/picks-step/picks-step.ts": {
     "@angular-eslint/prefer-on-push-component-change-detection": {
       "count": 1
@@ -1085,7 +1075,7 @@
   },
   "src/app/pages/live-session/combat/attack-sheet/attack-sheet.html": {
     "@angular-eslint/template/cyclomatic-complexity": {
-      "count": 12
+      "count": 9
     }
   },
   "src/app/pages/live-session/combat/attack-sheet/attack-steps.ts": {
@@ -1100,7 +1090,7 @@
   },
   "src/app/pages/live-session/combat/cast-sheet/cast-sheet.html": {
     "@angular-eslint/template/cyclomatic-complexity": {
-      "count": 33
+      "count": 32
     }
   },
   "src/app/pages/live-session/combat/cast-sheet/cast-targets.ts": {

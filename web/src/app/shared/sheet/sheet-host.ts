@@ -29,6 +29,8 @@ export interface SheetConfig<D> {
   /** `false`: the sheet does not put the focus back on its opener when it closes (the opener does it,
    * with the focus ring: the browser draws none for a focus a dialog restores). */
   restoreFocus?: boolean;
+  /** `false`: the sheet closes itself after a navigation, so it can ask first (`asksInSheet`). */
+  closeOnNavigation?: boolean;
 }
 
 /**
@@ -49,6 +51,7 @@ export function openBottomSheet<C, D, R>(
     panelClass: config.panelClass ?? (config.tall ? 'mr-sheet-tall' : 'mr-sheet'),
     disableClose: config.alert,
     restoreFocus: config.restoreFocus ?? true,
+    closeOnNavigation: config.closeOnNavigation ?? true,
     // MatBottomSheet hands its whole config to the CDK dialog, which knows `role` and `ariaLabelledBy`;
     // the sheet's own type does not list them.
     ...(config.labelledBy ? { ariaLabelledBy: config.labelledBy } : {}),
@@ -73,6 +76,7 @@ export function openDialog<C, D, R>(
       autoFocus: config.alert ? '[data-initial-focus]' : (config.focus ?? 'first-heading'),
       disableClose: config.alert,
       restoreFocus: config.restoreFocus ?? true,
+      closeOnNavigation: config.closeOnNavigation ?? true,
       role: config.alert ? 'alertdialog' : 'dialog',
     })
     .afterClosed();
@@ -133,6 +137,10 @@ export interface SheetHandle<D, R> {
   /** While locked, Esc and a click on the backdrop do not dismiss the sheet (a request is in the air). Unlocking puts back what the
    * sheet was opened with: an alert that must be answered stays so. */
   lock(locked: boolean): void;
+  /** An alert whose question was answered: from now on Esc and the backdrop close it (a lock still holds them back). */
+  allowDismiss(): void;
+  /** The question is back: the sheet dismisses again only as it was opened. */
+  restoreDismiss(): void;
 }
 
 export function injectSheet<D, R = void>(): SheetHandle<D, R> {
@@ -140,7 +148,18 @@ export function injectSheet<D, R = void>(): SheetHandle<D, R> {
   const sheetRef = inject<MatBottomSheetRef<unknown, R>>(MatBottomSheetRef, { optional: true });
   const data =
     inject<D | null>(MAT_DIALOG_DATA, { optional: true }) ?? inject<D>(MAT_BOTTOM_SHEET_DATA);
-  const opened = dialogRef?.disableClose ?? sheetRef?.disableClose ?? false;
+  const asOpened = dialogRef?.disableClose ?? sheetRef?.disableClose ?? false;
+  let opened = asOpened;
+  let locked = false;
+  const hold = () => {
+    const off = locked || opened;
+    if (dialogRef) {
+      dialogRef.disableClose = off;
+    }
+    if (sheetRef) {
+      sheetRef.disableClose = off;
+    }
+  };
   return {
     data,
     inSheet: sheetRef !== null,
@@ -148,13 +167,17 @@ export function injectSheet<D, R = void>(): SheetHandle<D, R> {
       dialogRef?.close(result);
       sheetRef?.dismiss(result);
     },
-    lock: (locked) => {
-      if (dialogRef) {
-        dialogRef.disableClose = locked || opened;
-      }
-      if (sheetRef) {
-        sheetRef.disableClose = locked || opened;
-      }
+    allowDismiss: () => {
+      opened = false;
+      hold();
+    },
+    restoreDismiss: () => {
+      opened = asOpened;
+      hold();
+    },
+    lock: (value) => {
+      locked = value;
+      hold();
     },
   };
 }

@@ -29,6 +29,10 @@ func (sp *Spell) AddDamage(m SpellModifier, slotLevel int) {
 		if typ == "" {
 			typ = sp.Damages[0].DamageType
 		}
+		if m.Dice > 0 {
+			sp.addDie(m, typ)
+			return
+		}
 		if i := slices.IndexFunc(sp.Damages, func(d Dice) bool { return d.DamageType == typ }); i >= 0 {
 			sp.Damages[i].Bonus += m.Bonus
 			return
@@ -46,4 +50,14 @@ func (sp *Spell) AddDamage(m SpellModifier, slotLevel int) {
 			sp.Damages[i].Count += m.ExtraDice * over
 		}
 	}
+}
+
+// addDie adds the dice of a bonus to the spell. A spell that rolls to hit takes them on its hit; one that does not takes
+// them on its damage of that type, or as a damage of their own when it deals none of that type.
+func (sp *Spell) addDie(m SpellModifier, typ string) {
+	if sp.AttackType == "" && !slices.ContainsFunc(sp.Damages, func(d Dice) bool { return d.DamageType == typ }) {
+		sp.Damages = append(sp.Damages, Dice{Count: m.Dice, Sides: m.Sides, DamageType: typ})
+		return
+	}
+	sp.Dies = append(sp.Dies, Die{Key: m.Key, NamePT: m.NamePT, DamageType: typ, Count: m.Dice, Sides: m.Sides})
 }

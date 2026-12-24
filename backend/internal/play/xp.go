@@ -32,7 +32,7 @@ import (
 var appendableKinds = []string{
 	eventXPAwarded, eventXPAwardUndone, eventMilestoneMarked, eventClueRevealed,
 	eventTrapRevealed, eventTrapNoticed, eventTrapDisarmed, eventTreasureFound, eventTreasureUnfound,
-	eventCreatureSummoned, eventCreatureDismissed, eventCharacterChoicesCompleted, eventCharacterRevived,
+	eventCreatureSummoned, eventCreatureDismissed, eventCharacterChoicesCompleted, eventCharacterRevived, eventCharacterSpellsPrepared,
 }
 
 // CampaignEncounter returns what an enemies award needs from the campaign's

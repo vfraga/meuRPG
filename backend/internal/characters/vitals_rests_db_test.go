@@ -257,7 +257,7 @@ func (tb *vitalsDBTable) restDBTake(req *playv1.TakeRestRequest) (string, error)
 	var before, after []*playv1.CharacterVitals
 	err := db.InTx(tb.h.t.Context(), tb.h.pool, func(tx pgx.Tx) error {
 		var err error
-		before, after, err = tb.h.svc.TakeRest(tb.h.t.Context(), tx, tb.campaign, req)
+		before, after, _, err = tb.h.svc.TakeRest(tb.h.t.Context(), tx, tb.campaign, req)
 		return err
 	})
 	if err != nil {

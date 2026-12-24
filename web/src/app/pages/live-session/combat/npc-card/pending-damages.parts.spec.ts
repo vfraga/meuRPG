@@ -135,3 +135,113 @@ describe('PendingDamages: the parts of a rolled damage and its resistance steps'
     );
   });
 });
+
+describe('PendingDamages: a typed damage with more than one dice part', () => {
+  function setup(rollDamage = vi.fn()) {
+    TestBed.configureTestingModule({
+      providers: [{ provide: CombatClient, useValue: fakeCombatClient({ rollDamage }) }],
+    });
+    const fixture = TestBed.createComponent(PendingDamages);
+    fixture.componentRef.setInput('pendings', [
+      {
+        id: 'p1',
+        attackerId: 'cap',
+        targetId: 'tie',
+        status: PendingDamageStatus.AWAITING_ROLL,
+        diceCount: 2,
+        diceSides: 6,
+        bonus: 1,
+        damageTypePt: 'fogo',
+        parts: [
+          {
+            key: 'weapon',
+            labelPt: 'Raio Ardente',
+            diceCount: 2,
+            diceSides: 6,
+            flat: 1,
+            damageTypeKey: 'damage-type:fire',
+            damageTypePt: 'fogo',
+            slotOptions: [],
+          },
+          {
+            key: 'cast-die:x',
+            labelPt: 'Foco Ardente',
+            diceCount: 1,
+            diceSides: 8,
+            flat: 0,
+            damageTypeKey: 'damage-type:fire',
+            damageTypePt: 'fogo',
+            slotOptions: [],
+          },
+        ],
+        partRolls: [],
+        steps: [],
+      } as never,
+    ]);
+    fixture.componentRef.setInput(
+      'encounter',
+      encounter({
+        combatants: [
+          combatant({ id: 'cap', label: 'Capitão Goblin' }),
+          combatant({ id: 'tie', label: 'Kai', kind: CombatantKind.PLAYER }),
+        ],
+      } as never),
+    );
+    fixture.componentRef.setInput('campaignId', 'camp');
+    fixture.componentRef.setInput('state', new CombatState());
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const type = () => {
+      (fixture.componentInstance as unknown as { typing: { set(v: boolean): void } }).typing.set(
+        true,
+      );
+      fixture.detectChanges();
+    };
+    return { fixture, el, type };
+  }
+
+  it('has no filled button: "Próximo turno" owns it', () => {
+    const { fixture, el, type } = setup();
+    const filled = () =>
+      [...el.querySelectorAll('app-multi-roll .mat-mdc-unelevated-button')]
+        .filter((b) => !b.matches('.pick__main--quiet, .pick__main--off'))
+        .map((b) => b.textContent?.trim());
+    expect(el.querySelectorAll('app-multi-roll button')).toHaveLength(2);
+    expect(filled()).toEqual([]);
+    type();
+    for (const field of el.querySelectorAll<HTMLInputElement>('app-multi-roll input')) {
+      field.value = '5';
+      field.dispatchEvent(new Event('input'));
+    }
+    fixture.detectChanges();
+    expect(filled()).toEqual([]);
+  });
+
+  it('draws one field for each part and sends the sums as typed_parts', async () => {
+    const rollDamage = vi.fn().mockRejectedValue(new Error('lost'));
+    const { fixture, el, type } = setup(rollDamage);
+    type();
+    const fields = el.querySelectorAll<HTMLInputElement>('app-multi-roll input');
+    expect(fields).toHaveLength(2);
+    fields[0].value = '7';
+    fields[0].dispatchEvent(new Event('input'));
+    fields[1].value = '5';
+    fields[1].dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    el.querySelector('app-multi-roll form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+    expect(rollDamage).toHaveBeenCalledWith(
+      'camp',
+      expect.any(String),
+      'p1',
+      { parts: true },
+      expect.any(String),
+      {
+        typedParts: [
+          { damageType: 'damage-type:fire', sum: 7 },
+          { partKey: 'cast-die:x', sum: 5 },
+        ],
+      },
+    );
+  });
+});

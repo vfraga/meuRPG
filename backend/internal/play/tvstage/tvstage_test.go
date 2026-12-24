@@ -194,3 +194,11 @@ func TestAwaitsInitiative(t *testing.T) {
 		}
 	}
 }
+
+// A creature commanded with its owner's bonus action has no initiative of its own to wait for (#874).
+func TestAwaitsInitiativeOfACommandedCreature(t *testing.T) {
+	c := &playv1.Combatant{Kind: playv1.CombatantKind_COMBATANT_KIND_CREATURE, ActsOnOwnerBonus: true}
+	if AwaitsInitiative(c) {
+		t.Errorf("AwaitsInitiative(a commanded creature) = true, want false")
+	}
+}

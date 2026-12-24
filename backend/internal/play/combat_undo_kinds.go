@@ -10,6 +10,8 @@ import (
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
+	"github.com/PuraFome/meuRPG/backend/internal/play/command"
+	"github.com/PuraFome/meuRPG/backend/internal/play/coverwire"
 	"github.com/PuraFome/meuRPG/backend/internal/play/damagesteps"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -336,6 +338,9 @@ func (u *undoer) dieHeldAgain(ctx context.Context, who playdb.Combatant, ev acti
 // attackerBack gives the attacker what the roll spent: the die, the extra action,
 // the action or the reaction.
 func (u *undoer) attackerBack(ctx context.Context, who playdb.Combatant, ev actionEvent) error {
+	if err := u.orderBack(ctx, ev); err != nil {
+		return err
+	}
 	if err := u.dieHeldAgain(ctx, who, ev); err != nil {
 		return err
 	}
@@ -351,6 +356,9 @@ func (u *undoer) attackerBack(ctx context.Context, who playdb.Combatant, ev acti
 		return u.legendaryBack(ctx, ev)
 	}
 	if ev.AsReaction {
+		if err := u.givenAttackBack(ctx, ev.Gave); err != nil {
+			return err
+		}
 		return u.setEconomy(ctx, who, who.ActionUsed, who.BonusActionUsed, ev.ReactionBefore, who.Dashed)
 	}
 	bonus := who.BonusActionUsed
@@ -361,6 +369,25 @@ func (u *undoer) attackerBack(ctx context.Context, who playdb.Combatant, ev acti
 		return err
 	}
 	return u.attackCounters(ctx, who, ev)
+}
+
+// givenAttackBack gives the warlock the action and the attack the familiar's attack took; a warlock who left the
+// combat has nothing to get back.
+func (u *undoer) givenAttackBack(ctx context.Context, g *command.Given) error {
+	if g == nil {
+		return nil
+	}
+	who, ok := u.find(g.Warlock)
+	if !ok {
+		return nil
+	}
+	if err := u.setEconomy(ctx, who, g.Action, who.BonusActionUsed, who.ReactionUsed, who.Dashed); err != nil {
+		return err
+	}
+	if err := u.setAttacks(ctx, who, g.Attacks); err != nil {
+		return err
+	}
+	return u.setAttackState(ctx, who, g.Key, who.BonusAttacksLeft)
 }
 
 // meleeHitBack puts back the melee hit mark the attack's hit replaced (none when the
@@ -649,6 +676,9 @@ func (u *undoer) combatantMoved(ctx context.Context, ev actionEvent) error {
 	if err := u.moverBack(ctx, who, ev); err != nil {
 		return err
 	}
+	if err := u.orderBack(ctx, ev); err != nil {
+		return err
+	}
 	if err := carryRiderBack(ctx, u.c.q, who.ID, ev.From); err != nil { // a mount's rider goes back with it
 		return err
 	}
@@ -691,7 +721,7 @@ func (u *undoer) draggedBack(ctx context.Context, ev actionEvent) error {
 		return nil
 	}
 	if err := u.c.q.SetCombatantPlace(ctx, playdb.SetCombatantPlaceParams{
-		ID: ev.Dragged, GridCol: &ev.DraggedFrom.Col, GridRow: &ev.DraggedFrom.Row, CoverMark: coverOrNone(ev.DraggedFrom.Cover),
+		ID: ev.Dragged, GridCol: &ev.DraggedFrom.Col, GridRow: &ev.DraggedFrom.Row, CoverMark: coverwire.OrNone(ev.DraggedFrom.Cover),
 	}); err != nil {
 		return fmt.Errorf("put back the dragged creature: %w", err)
 	}
@@ -851,7 +881,7 @@ func (u *undoer) spellCast(ctx context.Context, ev actionEvent) error {
 		return nil
 	}
 	steps := []func(context.Context, playdb.Combatant, actionEvent) error{
-		u.castCounters, u.castDieBack, u.strokeBack, u.d20RerollBack, u.favorBack, u.castEffectsBack, u.castTeleportBack, u.castSpentBack, u.castConcentrationBack, u.castCreaturesBack, u.castRevealBack, u.castHitsBack, u.resistedBack, u.castQuietBack, u.castLimitBack,
+		u.castCounters, u.castOrderBack, u.castDieBack, u.strokeBack, u.d20RerollBack, u.favorBack, u.castEffectsBack, u.castTeleportBack, u.castSpentBack, u.castConcentrationBack, u.castCreaturesBack, u.castRevealBack, u.castHitsBack, u.resistedBack, u.castQuietBack, u.castLimitBack,
 	}
 	for _, step := range steps {
 		if err := step(ctx, who, ev); err != nil {
@@ -878,6 +908,11 @@ func (u *undoer) castCounters(ctx context.Context, who playdb.Combatant, ev acti
 		return fmt.Errorf("put back the spells cast: %w", err)
 	}
 	return nil
+}
+
+// castOrderBack is orderBack as a step of the undo of a cast.
+func (u *undoer) castOrderBack(ctx context.Context, _ playdb.Combatant, ev actionEvent) error {
+	return u.orderBack(ctx, ev)
 }
 
 // castDieBack holds again the Bardic Inspiration die the spell attack used.

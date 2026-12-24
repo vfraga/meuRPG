@@ -86,6 +86,7 @@ export class CombatSheets {
       (req) => this.attack(req),
       (id) => this.release.open(id),
     );
+    this.reactions.onHeld = (holdId) => this.inspirationHandled.add(holdId);
     this.actions = new ActionSheets(ctx);
   }
 
@@ -138,7 +139,12 @@ export class CombatSheets {
         AttackSheet,
         {
           data: target ? { ...data, target } : data,
-          ariaLabel: attackAriaLabel(data.attack, req.asReaction ?? false, req.who),
+          ariaLabel: attackAriaLabel(
+            data.attack,
+            req.asReaction ?? false,
+            req.who,
+            data.givenUpAttack,
+          ),
           labelledBy: 'sheet-t',
         },
       ),

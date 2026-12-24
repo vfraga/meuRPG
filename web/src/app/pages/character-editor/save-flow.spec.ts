@@ -173,6 +173,10 @@ describe('SaveFlow', () => {
     expect(created[0].idempotencyKey).toBe(created[1].idempotencyKey);
     createResult = () => Promise.resolve({ characterId: 'new' });
     await save.run(ready(), false);
+    // The form that made a character makes no other: the key only turns over for the next form of a reused page.
+    await save.run(ready(), false);
+    expect(created).toHaveLength(3);
+    save.reset();
     await save.run(ready(), false);
     expect(created[3].idempotencyKey).not.toBe(created[2].idempotencyKey);
   });

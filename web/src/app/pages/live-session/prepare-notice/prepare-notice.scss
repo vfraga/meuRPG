@@ -1,0 +1,57 @@
+:host {
+  display: block;
+}
+
+// Empty, the live region takes no room in the column, and stays where a screen reader finds it.
+:host:not(:has(.offer, .saved)) {
+  position: absolute;
+}
+
+.offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mr-space-2) var(--mr-space-3);
+  padding: var(--mr-space-3);
+  border: 1px solid var(--mr-rule);
+  border-radius: var(--mr-radius-md);
+  background: var(--mr-surface-sunken);
+}
+
+.offer--off {
+  border-style: dashed;
+}
+
+.offer__said {
+  display: flex;
+  flex: 1 1 14rem;
+  align-items: flex-start;
+  gap: var(--mr-space-2);
+  min-width: 0;
+
+  p {
+    margin: 0;
+  }
+
+  mat-icon {
+    flex: none;
+  }
+}
+
+.offer__button {
+  min-height: 44px;
+}
+
+.offer__why,
+.saved {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: var(--mr-space-2);
+  margin: 0;
+
+  mat-icon {
+    flex: none;
+  }
+}

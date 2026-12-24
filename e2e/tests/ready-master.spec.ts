@@ -1,9 +1,11 @@
 import { expect } from '@playwright/test';
 import { test } from './diagnostics';
-import { attackCombatSquares, beginAttackCombatRPC, getEncounterRPC, passTurnsToAndWait, pensantusCasting, tableForCombat } from './combat-support';
+import { attackCombatSquares, beginAttackCombatRPC, combatRPC, getEncounterRPC, passTurnsToAndWait, pensantusCasting, tableForCombat } from './combat-support';
 import { endSessionOf } from './feature-use-support';
 import { goblinTrigger, readiedOf, readyAttackRPC } from './ready-support';
+import { readyMapTable } from './ready-map-support';
 import { openSessionPage } from './live-session-support';
+import { waitForEncounterRevision } from './revision-support';
 import { newSignedInContext } from './support';
 
 /**
@@ -56,3 +58,56 @@ test('o mestre lê a ação preparada, só a dispara fora da vez de quem preparo
     await player.close();
   }
 });
+
+/**
+ * The creature's card stands above "Disparar" and grows when the turn's first options come. The answer is held between the press and the
+ * release: "Disparar" waits for it, so a press that lands is always sent, and one on the waiting button is not taken for one.
+ */
+for (const width of [390, 1280]) {
+  test(`"Disparar" espera as primeiras opções da vez: nenhum toque se perde quando elas chegam no meio dele, em ${width}`, { tag: ['@RN-31'] }, async ({ browser }) => {
+    test.setTimeout(240_000);
+    const table = await readyMapTable(browser, 'Disparar espera as opções', 'around', { width, height: width === 390 ? 844 : 900, both: true });
+    const { m, campaignId, encounter } = table;
+    try {
+      const fire = m.locator('app-readied-fold').getByRole('button', { name: 'Disparar a ação de Pensantus' });
+      const cardAttacks = m.locator('app-npc-card app-attack-choice');
+      await expect(fire).toBeEnabled();
+      await expect(cardAttacks).toBeVisible();
+      let release: () => void = () => undefined;
+      const gate = new Promise<void>((resolve) => (release = resolve));
+      await m.route('**/meurpg.play.v1.CombatService/GetTurnOptions', async (route) => {
+        await gate;
+        await route.continue();
+      });
+      const fired: string[] = [];
+      m.on('request', (r) => {
+        if (r.url().endsWith('/FireReadied')) {
+          fired.push(r.url());
+        }
+      });
+
+      // The next creature's turn, with no options yet: its card is short.
+      await waitForEncounterRevision(m, await combatRPC(m, 'EndTurn', { campaignId, encounterId: encounter.id, expectedCombatantId: encounter.currentCombatantId }));
+      await expect(m.getByRole('heading', { name: /(Ações|Vez) do Goblin 1/ })).toBeAttached();
+      await expect(cardAttacks).toHaveCount(0);
+      await fire.scrollIntoViewIfNeeded();
+      const off = await fire.getAttribute('aria-disabled');
+      const box = (await fire.boundingBox())!;
+      await m.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await m.mouse.down();
+      release();
+      await expect(cardAttacks).toBeVisible();
+      await m.mouse.up();
+      // Off when it was pressed, and nothing sent. A button that was on with nothing sent (`off: null, sent: 0`) is a press that was lost.
+      expect({ off, sent: fired.length }).toEqual({ off: 'true', sent: 0 });
+
+      // With the options in, it is on and the press goes through.
+      await expect(fire).toBeEnabled();
+      await fire.click();
+      await expect(m.locator('app-readied-fold')).toContainText('A janela de Pensantus já está aberta: espere a resposta.');
+      expect(fired).toHaveLength(1);
+    } finally {
+      await table.done();
+    }
+  });
+}

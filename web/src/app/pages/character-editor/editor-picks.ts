@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 
 import { toggledCapped } from '../../core/format/sets';
+import type { IncreasePick } from '../../shared/ability-increases/increase-picks';
 import type { ChoiceSelection, ChoiceTextEdit } from '../../shared/choice-groups/choice-groups';
 import { applySelection, withChoiceText } from '../../shared/choice-groups/choice-picks';
 import type { CharacterFormValue, ExtraClassValue, SpellOptionVm } from './character-editor.types';
@@ -39,6 +40,9 @@ export class EditorPicks {
   /** The picks of the class and race choices, in the order they were made, and their free texts (PM-05). */
   readonly featureChoiceKeys = signal<readonly string[]>([]);
   readonly featureChoiceText = signal<Readonly<Record<string, string>>>({});
+  /** The ability score increases picked on the page, by choice key: laid over the preview apart, and added to the
+   * manual bonuses when the sheet is saved (#1704). */
+  readonly increasePicks = signal<ReadonlyMap<string, IncreasePick>>(new Map());
   /** The sheet's feats and the ones taken in place of an improvement (MR-025): the master's "Talentos" section edits them. */
   readonly featKeys = signal<readonly string[]>([]);
   readonly featSlots = signal<Readonly<Record<string, string>>>({});
@@ -67,6 +71,7 @@ export class EditorPicks {
     this.hitPointsRolls.set([]);
     this.featureChoiceKeys.set([]);
     this.featureChoiceText.set({});
+    this.increasePicks.set(new Map());
     this.featKeys.set([]);
     this.featSlots.set({});
     this.grantedSpells.set([]);
@@ -87,9 +92,20 @@ export class EditorPicks {
     this.hitPointsRolls.set(full.hitPointsRolls);
     this.featureChoiceKeys.set(full.featureChoiceKeys);
     this.featureChoiceText.set(full.featureChoiceText);
+    this.increasePicks.set(new Map());
     this.featKeys.set(full.featKeys ?? []);
     this.featSlots.set(full.featSlots ?? {});
   }
+
+  readonly pickIncrease = (pick: IncreasePick): void => {
+    const next = new Map(this.increasePicks());
+    if (pick.options.length > 0) {
+      next.set(pick.choiceKey, pick);
+    } else {
+      next.delete(pick.choiceKey);
+    }
+    this.increasePicks.set(next);
+  };
 
   readonly toggleSkill = (key: string): void => {
     const next = toggledSkill(

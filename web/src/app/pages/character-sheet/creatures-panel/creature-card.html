@@ -5,6 +5,9 @@
     <div class="head__text">
       <h3 class="name" tabindex="-1" [id]="'creature-' + c.id">{{ c.name }}</h3>
       <p class="sub">{{ subtitle() }}</p>
+      @if (c.staysPt) {
+        <p class="stays"><mat-icon aria-hidden="true">schedule</mat-icon><span>{{ c.staysPt }}</span></p>
+      }
     </div>
   </header>
 

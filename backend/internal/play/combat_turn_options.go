@@ -11,6 +11,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
+	"github.com/PuraFome/meuRPG/backend/internal/play/command"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/npcslots"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
@@ -86,6 +87,9 @@ func (s *Service) GetTurnOptions(
 		return nil, err
 	}
 	limitMountOptions(res, d.cs, v, who, riderDown) // last: nothing above turns a row of a mount back on
+	if who.ActsOnOwnerBonus {
+		command.Without(res)
+	}
 	return connect.NewResponse(res), nil
 }
 
@@ -243,11 +247,22 @@ func (s *Service) workOutOptions(ctx context.Context, m authz.Membership, d *enc
 		return nil, none, s.dbError(ctx, "check the combatant's turn", err)
 	}
 	reads.features = featureRowsOf(opts)
+	if code, err = s.orderOptions(ctx, m.CampaignID, v, d, who, opts, code); err != nil {
+		return nil, none, s.dbError(ctx, "check the order to the creature", err)
+	}
 	if code != none {
 		shaping.DisableAll(opts, code)
 		s.explainEffectReason(d, who, v, opts, code, s.namesFor(ctx, m.CampaignID))
 	} else {
 		spellreason.Explain(opts)
+	}
+	if isChainFamiliar(who) { // its attacks are its warlock's to give, whoever's turn it is
+		attack, _, err := s.familiarAttack(ctx, nil, m.CampaignID, d.enc, d.cs, who)
+		if err != nil {
+			return nil, none, s.dbError(ctx, "check the familiar's attack", err)
+		}
+		command.Offer(opts, attack)
+		s.explainEffectReason(d, who, v, &rulesv1.TurnOptions{Attacks: opts.Attacks}, attack, s.namesFor(ctx, m.CampaignID))
 	}
 	return opts, code, nil
 }

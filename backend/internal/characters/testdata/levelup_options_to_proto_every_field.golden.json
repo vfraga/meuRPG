@@ -1,6 +1,16 @@
 {
   "abilityScoreImprovement": true,
   "anyClassSpells": 1,
+  "blockedAbilities": [
+    {
+      "ability": "ABILITY_STRENGTH",
+      "reasonPt": "Bônus negativo"
+    },
+    {
+      "ability": "ABILITY_WISDOM",
+      "reasonPt": "Outra razão"
+    }
+  ],
   "canSwapInvocation": true,
   "cantrips": 1,
   "classKey": "class:warlock",

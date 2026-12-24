@@ -8,6 +8,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/heldmsg"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 )
 
@@ -60,8 +61,10 @@ type heldRoll struct {
 	Window   bool
 	Physical bool
 	Request  []byte
-	Faces    []int
-	Counted  int
+	// Dice are the dice the effects added to the roll, kept in the row after the request (heldmsg.Join).
+	Dice    []heldmsg.KeptDie
+	Faces   []int
+	Counted int
 	// CountedBy is the content key of the feature whose floor the total counts, empty when the die counts as it came up.
 	CountedBy                 string
 	Modifier                  int
@@ -231,10 +234,11 @@ func (hs heldStores) byKeyOf(ctx context.Context, kind heldKind, roller heldRoll
 
 // heldOfInspirationHold is an inspiration_holds row in the shape of the gate.
 func heldOfInspirationHold(row playdb.InspirationHold) heldRoll {
+	request, dice := heldmsg.Split(row.Kind, row.Request)
 	return heldRoll{
 		ID: row.ID, CampaignID: row.CampaignID, CharacterID: row.CharacterID, UserID: row.UserID,
 		CombatantID: deref(row.CombatantID), EncounterID: deref(row.EncounterID), Window: row.WindowHold,
-		Key: row.IdempotencyKey, Kind: heldKind(row.Kind), Physical: row.Physical, Request: row.Request,
+		Key: row.IdempotencyKey, Kind: heldKind(row.Kind), Physical: row.Physical, Request: request, Dice: dice,
 		Faces: intsOf(row.Faces), Counted: int(row.Counted), CountedBy: row.CountedBy, Modifier: int(row.Modifier), Total: int(row.Total),
 		Round: row.Round, LuckyIndex: row.LuckyIndex, LuckyTo: row.LuckyTo, LuckyAnswerKey: row.LuckyAnswerKey,
 		AnswerKey: row.AnswerKey, CreatedAt: row.CreatedAt,

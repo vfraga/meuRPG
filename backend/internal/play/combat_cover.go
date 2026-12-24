@@ -136,21 +136,6 @@ func ignoresCover(t link.Traits, shape attackShape, ranged bool) bool {
 	return t.SpellAttackIgnoresCover
 }
 
-// spellIgnoresCover is ignoresCover for a spell the caster casts: a ranged spell
-// attack, when the caster's spell attacks ignore cover. A saving throw keeps the
-// cover's bonus (Chama Sagrada's own rule aside).
-func spellIgnoresCover(t link.Traits, sp link.Spell) bool {
-	return sp.AttackType == "ranged" && t.SpellAttackIgnoresCover
-}
-
-// clearPartialCover takes half and three-quarters cover off a target list's entry: the
-// attacker ignores it for this attack. Total cover stays.
-func clearPartialCover(t *playv1.TargetInReach) {
-	if t.GetCover() == playv1.CoverDegree_COVER_DEGREE_HALF || t.GetCover() == playv1.CoverDegree_COVER_DEGREE_THREE_QUARTERS {
-		t.Cover, t.CoverSource = playv1.CoverDegree_COVER_DEGREE_NONE, playv1.CoverSource_COVER_SOURCE_UNSPECIFIED
-	}
-}
-
 // The cover and its source as an event keeps them (empty for none).
 var (
 	coverKeys  = map[grid.Cover]string{grid.CoverHalf: "half", grid.CoverThreeQuarters: "three_quarters", grid.CoverTotal: "total"}

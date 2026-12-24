@@ -48,6 +48,9 @@ const REASON_TEXT: Partial<Record<DisabledReasonCode, string>> = {
   [DisabledReasonCode.REACTION_ONLY]: 'Só quando o gatilho acontecer',
   [DisabledReasonCode.CASTING_TIME_TOO_LONG]: 'Demora demais para um combate',
   [DisabledReasonCode.NOT_YOUR_TURN]: 'Não é a sua vez',
+  // The familiar of the Pact of the Chain attacks in place of one of its warlock's attacks.
+  [DisabledReasonCode.FAMILIAR_NOT_OWNER_TURN]: 'Só na vez do bruxo',
+  [DisabledReasonCode.FAMILIAR_NO_ATTACK_LEFT]: 'O bruxo não tem ataque para ceder',
   // A feature that picks creatures has none it can pick now; the server's `text_pt` is the same sentence.
   [DisabledReasonCode.NO_VALID_TARGET]: 'Sem alvo válido',
   [DisabledReasonCode.COMBAT_NOT_ACTIVE]: 'O combate não está em andamento',
@@ -66,6 +69,10 @@ const REASON_TEXT: Partial<Record<DisabledReasonCode, string>> = {
   // A wall needs its shape, size and damaging side; the cast sheet's "Onde fica" sends them, so the server no longer lists the
   // spell with this reason. It stays so an answer that carries it still reads.
   [DisabledReasonCode.WALL_PLACEMENT_REQUIRED]: 'Falta dizer onde fica a muralha',
+  // A creature commanded with its owner's bonus action.
+  [DisabledReasonCode.COMMAND_OUT_OF_RANGE]: 'Longe demais de quem comanda',
+  [DisabledReasonCode.COMMAND_OWNER_CANNOT_ACT]: 'Quem comanda não pode agir',
+  [DisabledReasonCode.COMMAND_DONE]: 'Já agiu neste turno',
 };
 
 /** Why an option is disabled, in words, by code. `''` when there is none. */
@@ -111,14 +118,25 @@ export function gripDamage(attack: Attack): string {
 /** "1d4 + 2 perfurante" for a weapon, "1d10 de fogo" for a cantrip: the dice
  * as the sheet writes them, spaced, and the damage type. */
 export function damageText(attack: Attack): string {
-  const dice = gripDice(attack);
-  const type = attack.damageTypePt;
+  const parts = (attack.bonusParts ?? []).map(
+    (p) => ` + ${typed(String(p.amount), p.damageTypePt)}`,
+  );
+  return typed(gripDice(attack), attack.damageTypePt) + parts.join('');
+}
+
+/** A damage amount or its dice with the type: "1d4 + 2 perfurante", "1d10 de fogo". */
+function typed(dice: string, type: string): string {
   const adjective = /^(cortante|perfurante|contundente)$/.test(type);
   if (!type) {
     return dice;
   }
   // A cantrip's dice grow with the level and have no modifier: "de fogo".
   return /[+−]/.test(dice) || adjective ? `${dice} ${type}` : `${dice} de ${type}`;
+}
+
+/** " + 3 frio": the damage of another type an attack adds, written after its dice and type; `''` without one. */
+export function bonusPartsText(attack: Attack): string {
+  return (attack.bonusParts ?? []).map((p) => ` + ${p.amount} ${p.damageTypePt}`).join('');
 }
 
 /** Whether an attack is made with the bonus action now (off hand, Artes Marciais, Rajada de Golpes, Frenesi). */

@@ -1,25 +1,25 @@
 import type { Encounter, SpellCast } from '../../../../../gen/meurpg/play/v1/combat_pb';
-import { dartTargets } from '../../../../core/combat/cast-flow';
 import { type CombatClient } from '../../../../core/combat/combat-client';
 import {
   type AttackDie,
   type PairDie,
   type PoolDie,
+  type RayDie,
 } from '../../../../core/combat/combat-client-types';
-import { newKey } from '../../../../core/connect/idempotency';
+import { ActionKey, newKey } from '../../../../core/connect/idempotency';
 import { combatSubject, RULE_CANCELLED } from '../../../../core/combat/rule-warning';
 import { releaseRefusal } from '../../../../core/combat/release-text';
 import { windowClosedRefusal } from '../../../../core/combat/release-watch';
 import { metamagicChoices } from '../../../../core/resources/metamagic';
 import type { MasterWarning } from '../../../../shared/rule-warning/master-warning';
 import type { RollAnimator } from '../../../../shared/roll-overlay/roll-animator';
-import type { FavorSpend } from '../../../../core/play/favor-spend';
 import { runBusy } from '../../../../shared/sheet/run-busy';
 import { DUPLICATE_REFUSAL, isDuplicateRefusal } from '../../../../core/combat/duplicates';
 import type { CastArea } from './cast-area';
 import type { CastDuplicates } from './cast-duplicates';
 import type { CastChoices } from './cast-choices';
 import type { CastDamage } from './cast-damage';
+import type { CastMode } from './cast-mode';
 import type { CastQuestions } from './cast-questions';
 import { castShow, castTargetsOf } from './cast-sheet-view';
 import type { CastState } from './cast-state';
@@ -30,6 +30,8 @@ import type { Square } from '../../../../core/combat/combat-grid';
 export class CastCaller {
   /** Made again when the choice changes: a new cast, not a retry. */
   private castKey = newKey();
+  /** The faces of several rays are part of the request: other faces are another cast, the same ones a retry. */
+  private readonly rayKey = new ActionKey();
 
   constructor(
     private readonly s: CastState,
@@ -42,8 +44,11 @@ export class CastCaller {
       readonly animator: Pick<RollAnimator, 'play'>;
       /** The catch of the master's warning. */
       readonly warning: MasterWarning;
-      /** The box of the master's Inspiração: ticked, the cast spends it and sends no mode of its own. */
-      readonly fav?: FavorSpend;
+      /** The roll mode of a spell attack and the box of the master's Inspiração: ticked, the cast spends it and sends no mode
+       * of its own. */
+      readonly md: Pick<CastMode, 'sent' | 'fav'>;
+      /** Typed rays refused for the number of d20 of one: true when the rows now ask it (nothing was spent). */
+      readonly raysRefused?: (err: unknown) => boolean;
       /** The duplicates (Reflexos) of the targets of a spell attack. */
       readonly duplicates: CastDuplicates;
       /** A release the server refused as a closed window: the sheet shows the gone state instead of the refusal. */
@@ -83,7 +88,7 @@ export class CastCaller {
     return this.cast(null);
   }
 
-  async cast(die: AttackDie | PoolDie | PairDie | null): Promise<void> {
+  async cast(die: AttackDie | PoolDie | PairDie | RayDie | null): Promise<void> {
     if (this.s.busy() || !this.choices.ready()) {
       return;
     }
@@ -102,6 +107,7 @@ export class CastCaller {
         const area = flow ? flow.choice() : null;
         const roll = die ?? (this.choices.kind() === 'pool' ? { inApp: true as const } : null);
         const sculpted = this.choices.sculptedIds();
+        const picked = this.s.picked();
         // A placed area's key follows its request: the same slot, place and roll again is a retry of it.
         const key = flow
           ? this.area.key.keyFor([
@@ -113,14 +119,15 @@ export class CastCaller {
               sculpted,
               this.s.tablePicks(),
             ])
-          : this.castKey;
-        const picked = this.s.picked();
-        const spend = this.host.fav?.spend() ?? false;
+          : die && 'rays' in die
+            ? this.rayKey.keyFor([this.castKey, die, picked, this.s.reason()])
+            : this.castKey;
+        const spend = this.host.md.fav.spend();
         const destination = this.s.teleportFt > 0 ? this.s.destination() : null;
         const targets = castTargetsOf(
           !!flow,
           this.choices.rule(),
-          () => dartTargets(this.s.dealt()),
+          () => this.choices.dartShares(),
           this.s.chosen(),
           this.choices.beyondIds(),
         );
@@ -142,9 +149,7 @@ export class CastCaller {
             sendKey,
             undefined,
             this.choices.damageType(),
-            this.choices.kind() === 'attack' && picked !== null && !spend
-              ? { mode: picked, reason: this.s.reason().trim() }
-              : undefined,
+            this.choices.kind() === 'attack' && !spend ? this.host.md.sent() : undefined,
             metamagicChoices(this.s.chosenMeta(), this.s.picks(), this.choices.beyondIds()),
             {
               ...this.extras(sculpted, destination, spend),
@@ -156,7 +161,7 @@ export class CastCaller {
         if (res === RULE_CANCELLED) {
           return;
         }
-        this.host.fav?.spent();
+        this.host.md.fav.spent();
         this.host.duplicates.succeeded();
         this.show(res.encounter, res.cast);
       },
@@ -166,12 +171,12 @@ export class CastCaller {
         }
         if (this.questions.asks(err)) {
           // The d20 is rolled and kept for a question: the Inspiração is spent already.
-          this.host.fav?.spent();
+          this.host.md.fav.spent();
         } else if (this.host.windowClosed && windowClosedRefusal(err)) {
           this.host.windowClosed();
-        } else {
+        } else if (!(die && 'rays' in die && this.host.raysRefused?.(err))) {
           this.s.error.set(
-            this.host.fav?.refused(err) ??
+            this.host.md.fav.refused(err) ??
               releaseRefusal(err, 'conjurar a magia', this.host.reactor),
           );
         }

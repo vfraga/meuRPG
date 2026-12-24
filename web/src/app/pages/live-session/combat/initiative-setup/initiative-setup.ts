@@ -3,12 +3,14 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 
 import type { Combatant, Encounter } from '../../../../../gen/meurpg/play/v1/combat_pb';
+import { commandedLine } from '../../../../core/combat/commanded';
 import {
   combatantInitial,
   initiativeFormulaParts,
   isPlayer,
   moveInGroup,
   pendingFormula,
+  rollsInitiative,
   tieGroups,
   tieSentence,
 } from '../../../../core/combat/combat-view';
@@ -28,7 +30,8 @@ type Item =
   | {
       readonly kind: 'row';
       readonly c: Combatant;
-      readonly place: number;
+      /** Its place in the order; `null` for one that rolls no initiative. */
+      readonly place: number | null;
       readonly tie: string[] | null;
     };
 
@@ -81,13 +84,14 @@ export class InitiativeSetup {
     const groups = this.groups();
     const list = this.encounter().combatants;
     const items: Item[] = [];
-    list.forEach((c, index) => {
+    let place = 0;
+    list.forEach((c) => {
       const group = groups.find((g) => g.includes(c.id)) ?? null;
       if (group && group[0] === c.id) {
         const labels = group.map((id) => list.find((x) => x.id === id)?.label ?? '');
         items.push({ kind: 'tie', text: tieSentence(labels, c.initiative) });
       }
-      items.push({ kind: 'row', c, place: index + 1, tie: group });
+      items.push({ kind: 'row', c, place: this.rolls(c) ? ++place : null, tie: group });
     });
     return items;
   });
@@ -117,6 +121,21 @@ export class InitiativeSetup {
 
   protected creature(c: Combatant): boolean {
     return isCreature(c);
+  }
+
+  /** Its row says who it is and asks nothing when the combatant rolls no initiative. */
+  protected rolls(c: Combatant): boolean {
+    return rollsInitiative(c);
+  }
+
+  /** "Age com a ação bônus de Nádia", for the row that asks nothing. */
+  protected whose(c: Combatant): string {
+    return commandedLine(this.encounter(), c, true);
+  }
+
+  /** A roll is still to come from this row. */
+  protected waits(c: Combatant): boolean {
+    return rollsInitiative(c) && c.initiative === undefined;
   }
 
   protected formula(c: Combatant): string {

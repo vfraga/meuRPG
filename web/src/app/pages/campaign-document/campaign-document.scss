@@ -102,15 +102,6 @@
   }
 }
 
-.leave {
-  margin: 0;
-}
-
-.leave__discard {
-  color: var(--mr-danger-ink);
-  border-color: var(--mr-danger-ink);
-}
-
 .head__edit {
   @media (max-width: 767.98px) {
     min-height: 48px;

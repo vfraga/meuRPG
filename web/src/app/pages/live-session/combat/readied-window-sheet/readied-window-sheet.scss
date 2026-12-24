@@ -1,0 +1,49 @@
+// The board (582-06) keeps the two answers side by side at 390 px; the shared pair stacks them under 380 px of room.
+.pair {
+  grid-template-columns: 1fr 1fr;
+}
+.pair:has(.pair__btn:only-child) {
+  grid-template-columns: 1fr;
+}
+.pair__btn {
+  white-space: normal;
+  line-height: 1.2;
+}
+.pair__btn--off {
+  border: 1px dashed currentColor;
+  background: transparent;
+  color: var(--mr-ink-muted);
+}
+// Step 1 stays in the sheet while step 2 is open, so what was picked there is still there on "Voltar".
+.step-one {
+  display: contents;
+}
+.step-one--off {
+  display: none;
+}
+.step-two {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mr-space-3);
+}
+.legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 0.875rem;
+  line-height: 19px;
+}
+.legend li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.legend mat-icon {
+  flex: none;
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px; /* with the 19px line: the middle of the icon on the middle of the capitals */
+}

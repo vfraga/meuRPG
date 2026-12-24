@@ -12,6 +12,7 @@ import { RollAnimator } from '../../../../shared/roll-overlay/roll-animator';
 import { settle } from '../../../../../test-settle';
 import { ParryOffer } from './parry-offer';
 import { ReactionQueue } from './reaction-queue';
+import { MasterReleases } from './master-releases';
 
 const plain = (text: string | null | undefined) =>
   (text ?? '')
@@ -136,6 +137,7 @@ describe("the master's offers in the queue (#557)", () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
+        MasterReleases,
         { provide: CombatClient, useValue: fakeCombatClient(api) },
         { provide: EffectsClient, useValue: effectsApi },
         { provide: RollAnimator, useValue: { play: vi.fn() } },

@@ -16,6 +16,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/vitalsdiff"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
@@ -195,7 +196,7 @@ func masterRider(kind string) bool { return kind == riderCreature || kind == rid
 // targetAtZero says the target is at 0 hit points: a character's vitals say it, and a combatant's own hit points otherwise.
 func targetAtZero(t playdb.Combatant, vitals map[string]*playv1.CharacterVitals) bool {
 	if backedByCharacter(t) {
-		return isDownIn(vitals[t.CharacterID])
+		return vitalsdiff.IsDown(vitals[t.CharacterID])
 	}
 	return t.Defeated || (t.HpCurrent != nil && *t.HpCurrent == 0)
 }

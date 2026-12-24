@@ -166,19 +166,22 @@ func (c *content) manualCoversSet(raceKey string, manual map[Ability]int) int {
 	return slices.IndexFunc(c.raceBonusSets(raceKey), func(want []int) bool { return coversBonuses(placed, want) })
 }
 
+// legacyBonusSet is the set a sheet placed in the manual bonuses, before the bonuses were picks: it stands for the
+// picks while the sheet has none. -1 when there is none.
+func (c *content) legacyBonusSet(raceKey string, manual map[Ability]int, scoped map[string][]string) int {
+	if len(c.racePicksOf(raceKey, scoped).bonuses()) > 0 || len(c.raceBonusSets(raceKey)) > 1 && len(scoped[BonusSetChoiceKey(raceKey)]) > 0 {
+		return -1
+	}
+	return c.manualCoversSet(raceKey, manual)
+}
+
 // bonusChoices makes the choices of a table race's sets of bonuses: the set, when the race has several, and the
 // abilities of each bonus of the picked set.
 func (cb *choiceBuilder) bonusChoices(raceKey string, sets [][]int) {
 	c := cb.c
 	g := cb.group(ChoiceOriginRace, raceKey, 0, 0)
 	picks := c.racePicksOf(raceKey, cb.scoped)
-	legacy := -1
-	if picks.set < 0 || len(picks.bonuses()) == 0 {
-		// A sheet that placed the bonuses in the manual ones, before they were picks, keeps them: they stand for the picks.
-		if i := c.manualCoversSet(raceKey, cb.b.ExtraAbilityBonuses); i >= 0 && len(picks.bonuses()) == 0 && (len(sets) == 1 || len(cb.scoped[BonusSetChoiceKey(raceKey)]) == 0) {
-			legacy = i
-		}
-	}
+	legacy := c.legacyBonusSet(raceKey, cb.manual, cb.scoped)
 	chosen := picks.set
 	if len(sets) > 1 {
 		ch := cb.addChoice(g, &Choice{Key: BonusSetChoiceKey(raceKey), FeatureKey: raceKey, Kind: ChoiceKindOptions, TitlePT: "Grupo de bônus de habilidade", Picks: 1})

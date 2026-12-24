@@ -140,7 +140,7 @@ func (s *Service) summonSpellOptions(ctx context.Context, q *charactersdb.Querie
 	slots := spend.slots
 	// A feature's summon: its options also need the rule (the resource it spends).
 	if rule, table := content.SummonRule(key); table && isFeatureSummon(content, key) {
-		return s.featureSummonOptions(ctx, q, content, campaignID, characterID, b, d, det, rule, spend.used)
+		return s.featureSummonOptions(ctx, q, content, campaignID, characterID, b, d, det, rule, spend)
 	}
 	own, err := content.SummonOptions(key, det.Spell.Level, b)
 	if err != nil {
@@ -154,6 +154,7 @@ func (s *Service) summonSpellOptions(ctx context.Context, q *charactersdb.Querie
 	out := &charactersv1.SummonSpellOptions{
 		SpellKey: key, NamePt: content.NamePT(key), Level: int32(det.Spell.Level), CastingTimePt: castingTimePT(own.CastingTime), //nolint:gosec // a spell's circle is 1 to 9
 		Ritual: own.Ritual, Concentration: own.Concentration, CanRitual: st.canRitual, CanCastWithSlot: canSlot,
+		ActsOnOwnerBonus: actsOnOwnerBonus(content, key),
 	}
 	for _, c := range summonCircles(det.Spell.Level, st.canRitual, canSlot, slots) {
 		if sc, ok := summonCircleOptions(content, key, c, b); ok {
@@ -171,14 +172,15 @@ func (s *Service) summonSpellOptions(ctx context.Context, q *charactersdb.Querie
 
 // featureSummonOptions is the entry of a feature's summon: nil when the character does not have the feature (or not
 // yet), else the one circle the summon is cast at, the use it spends and the uses left. With no use left the entry
-// stays, with no circle to cast at.
-func (s *Service) featureSummonOptions(ctx context.Context, q *charactersdb.Queries, content *rules.Content, campaignID, characterID string, b rules.Build, d rules.Derived, det *rules.SpellDetails, rule rules.SummonRule, used combat.Usage) (*charactersv1.SummonSpellOptions, error) {
+// stays: its circles are those of the slots that may pay (from slot_min_level up), each with the same choices, or none
+// when no slot pays.
+func (s *Service) featureSummonOptions(ctx context.Context, q *charactersdb.Queries, content *rules.Content, campaignID, characterID string, b rules.Build, d rules.Derived, det *rules.SpellDetails, rule rules.SummonRule, spend summonSpend) (*charactersv1.SummonSpellOptions, error) {
 	key := det.Spell.Key
 	i := slices.IndexFunc(d.GrantedSpells, func(g rules.GrantedSpell) bool { return g.Spell.Key == key && g.Source == rule.Feature })
 	if i < 0 {
 		return nil, nil
 	}
-	grant := combat.GrantOf(d, used, d.GrantedSpells[i])
+	grant := combat.GrantOf(d, spend.used, d.GrantedSpells[i])
 	own, err := content.SummonOptions(key, det.Spell.Level, b)
 	if err != nil {
 		return nil, fmt.Errorf("summon options of %s: %w", key, err)
@@ -186,19 +188,33 @@ func (s *Service) featureSummonOptions(ctx context.Context, q *charactersdb.Quer
 	out := &charactersv1.SummonSpellOptions{
 		SpellKey: key, NamePt: content.NamePT(key), Level: i32(det.Spell.Level), CastingTimePt: castingTimePT(own.CastingTime),
 		Concentration: own.Concentration, GrantedBy: rule.Feature, ResourceKey: grant.Resource, UsesLeft: i32(grant.UsesLeft),
+		SlotMinLevel:     i32(rule.SlotMinLevel),
+		ActsOnOwnerBonus: actsOnOwnerBonus(content, key),
 	}
 	if class, level, ok := content.ClassFeatureSource(rule.Feature); ok {
 		out.GrantedByLabelPt = fmt.Sprintf("%s %d", content.NamePT(class), level)
 	}
-	if grant.UsesLeft >= max(grant.Cost, 1) {
-		if sc, ok := summonCircleOptions(content, key, det.Spell.Level, b); ok {
-			out.Circles = append(out.Circles, sc)
+	sc, ok := summonCircleOptions(content, key, det.Spell.Level, b)
+	switch {
+	case !ok:
+	case grant.UsesLeft >= max(grant.Cost, 1):
+		out.Circles = append(out.Circles, sc)
+	case rule.SlotMinLevel > 0:
+		// A higher circle adds nothing: every circle that pays brings what the spell's own brings.
+		for _, c := range summonCircles(max(rule.SlotMinLevel, det.Spell.Level), false, true, spend.slots) {
+			out.Circles = append(out.Circles, &charactersv1.SummonCircle{Circle: i32(c), Options: sc.GetOptions()})
 		}
 	}
 	if out.Replaces, err = summonReplaces(ctx, q, content, campaignID, characterID, key, own.Concentration); err != nil {
 		return nil, err
 	}
 	return out, nil
+}
+
+// actsOnOwnerBonus says the creatures of the summon take no initiative: their owner's bonus action commands them. An SRD spell has no rule.
+func actsOnOwnerBonus(content *rules.Content, key string) bool {
+	rule, _ := content.SummonRule(key)
+	return rule.TurnMode == rules.SummonTurnOwnerBonusAction
 }
 
 // summonCircles are the circles the spell can be cast at, lowest first: its own

@@ -4,6 +4,7 @@ import { provideRouter, Router, UrlTree } from '@angular/router';
 import type { Observable } from 'rxjs';
 import { firstValueFrom } from 'rxjs';
 
+import { nextTurn } from '../../../test-settle';
 import { authGuard } from './auth.guard';
 import { AuthState, AuthService } from './auth.service';
 
@@ -48,11 +49,17 @@ describe('authGuard', () => {
     await expect(firstValueFrom(runGuard('/campaigns'))).resolves.toBe(true);
   });
 
-  it('sends the browser through sign-in when signed out, and cancels the navigation', async () => {
+  it('sends the browser through sign-in when signed out, and leaves the navigation unanswered', async () => {
     auth.set({ status: 'signed-out' });
+    const answered = vi.fn();
 
-    await expect(firstValueFrom(runGuard('/campaigns'))).resolves.toBe(false);
+    const running = runGuard('/campaigns').subscribe(answered);
+    await nextTurn();
+
     expect(auth.signIn).toHaveBeenCalledWith('/campaigns');
+    // A "no" would cancel the navigation, and a cancelled "back" cancels the redirect (auth.guard.history.spec.ts).
+    expect(answered).not.toHaveBeenCalled();
+    running.unsubscribe();
   });
 
   it('redirects to /unavailable, keeping return_to, when the server is unavailable', async () => {

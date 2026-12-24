@@ -58,6 +58,7 @@ type standUpCall struct {
 	key         string
 	encounterID string
 	combatantID string
+	confirmed   []playv1.MasterRule
 }
 
 // StandUp implements playv1connect.CombatServiceHandler.
@@ -65,11 +66,14 @@ func (s *Service) StandUp(
 	ctx context.Context,
 	req *connect.Request[playv1.StandUpRequest],
 ) (*connect.Response[playv1.StandUpResponse], error) {
+	if err := refuseConfirmed(ctx, req.Msg); err != nil {
+		return nil, err
+	}
 	m, key, encID, err := memberCall(ctx, req.Msg.GetCampaignId(), req.Msg.GetIdempotencyKey(), req.Msg.GetEncounterId())
 	if err != nil {
 		return nil, err
 	}
-	call := standUpCall{m: m, key: key, encounterID: encID}
+	call := standUpCall{m: m, key: key, encounterID: encID, confirmed: req.Msg.GetConfirmedRules()}
 	if call.combatantID, err = parseCombatID(req.Msg.GetCombatantId(), "combatant"); err != nil {
 		return nil, err
 	}
@@ -112,6 +116,10 @@ func (s *Service) standUpWrite(ctx context.Context, c *combatTx, call standUpCal
 	if err := s.standUpGates(ctx, c, call.m, v, target); err != nil {
 		return nil, err
 	}
+	ord, err := s.checkOrder(ctx, c, v, cs, target, true)
+	if err != nil {
+		return nil, err
+	}
 	standing, err := s.standingSurface(ctx, c.tx, c.enc, combatViewer{master: true}, cs, target) // the real surface: the server decides
 	if err != nil {
 		return nil, fmt.Errorf("read the surface the combatant stands on: %w", err)
@@ -119,6 +127,13 @@ func (s *Service) standUpWrite(ctx context.Context, c *combatTx, call standUpCal
 	// The cost is what the creature's own player reads, so it never tells of a mount that player does not see.
 	cost, err := standUpCostOf(c.ownSight(v, cs, target).asRidden(cs, target), standing)
 	if err != nil {
+		return nil, err
+	}
+	if err := c.settleRules(ctx, target.ID, call.confirmed); err != nil {
+		return nil, err
+	}
+	made := standUpEvent(c.enc, target, cost)
+	if err := giveOrder(ctx, c, cs, target, ord, &made); err != nil {
 		return nil, err
 	}
 	if err := spendStandUp(ctx, c, target, cost); err != nil {
@@ -132,7 +147,7 @@ func (s *Service) standUpWrite(ctx context.Context, c *combatTx, call standUpCal
 	}
 	c.characterID = &target.CharacterID
 	*hidden = target.Hidden
-	return standUpEvent(c.enc, target, cost), nil
+	return made, nil
 }
 
 // standUpGates refuses a stand up out of the combatant's turn, or while it is down,

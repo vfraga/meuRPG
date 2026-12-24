@@ -1,0 +1,26 @@
+{
+  "row": "item:ioun-stone-of-awareness",
+  "rule": "While the stone orbits the wearer, they cannot be surprised.",
+  "setup": {
+    "character": "unarmored",
+    "attuned": true
+  },
+  "expect": [
+    {
+      "read": "flag",
+      "target": "never_surprised",
+      "gained": true
+    }
+  ],
+  "expect_inactive": [
+    {
+      "setup": {
+        "character": "unarmored",
+        "attuned": false
+      },
+      "why": "not attuned"
+    }
+  ],
+  "unread": [],
+  "notes": ""
+}

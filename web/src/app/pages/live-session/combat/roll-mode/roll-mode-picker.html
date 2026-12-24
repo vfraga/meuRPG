@@ -9,7 +9,7 @@
 
   @if (sources().length) {
     <app-source-rows [sources]="sources()" [label]="'Por que o app sugere ' + word(suggested())" />
-  } @else if (suggestedMode() !== Mode.NORMAL) {
+  } @else if (suggestedMode() !== Mode.NORMAL && !differ()) {
     <p class="note">O app sugere {{ word(suggested()) }}.</p>
   }
 
@@ -27,7 +27,7 @@
         />
         <mat-icon class="radio__mark" aria-hidden="true">{{ checked(m) ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon>
         <span class="radio__word">{{ word(m) }}</span>
-        @if (!mixed() && !lock() && m === suggestedMode()) {
+        @if (!mixed() && !differ() && !lock() && m === suggestedMode()) {
           <span class="radio__sug">sugerido</span>
         }
       </label>

@@ -2,7 +2,7 @@
   <div class="head">
     <app-creature-art class="head__art" [monsterKey]="c().monsterKey" />
     <div class="head__text">
-      <h3 class="head__name">{{ c().label }}</h3>
+      <h3 class="head__name">{{ c().label }} <app-table-mark [fromTable]="fromTable()" /></h3>
       <span class="head__sub">{{ hp() }}</span>
     </div>
     @if (joint()) {
@@ -11,11 +11,18 @@
   </div>
 
   <ul class="eco" [attr.aria-label]="'O que ' + c().label + ' tem neste turno'">
-    <li class="tile" [class.tile--used]="c().actionUsed">
-      <span class="tile__name">Ação</span>
-      <span class="tile__word">{{ actionWord() }}</span>
-    </li>
-    <li class="tile">
+    @if (command(); as cmd) {
+      <li class="tile" [class.tile--used]="cmd.tileUsed">
+        <span class="tile__name tile__name--mark"><app-economy-mark kind="bonus" [spent]="cmd.tileUsed" />{{ cmd.tileName }}</span>
+        <span class="tile__word">{{ cmd.tile }}</span>
+      </li>
+    } @else {
+      <li class="tile" [class.tile--used]="c().actionUsed">
+        <span class="tile__name">Ação</span>
+        <span class="tile__word">{{ actionWord() }}</span>
+      </li>
+    }
+    <li class="tile" [class.tile--used]="command() && spent()">
       <span class="tile__name">Movimento</span>
       <span class="tile__num">{{ moveLeft() }} <small>de {{ moveTotal() }}</small></span>
       @if (flies()) {
@@ -25,7 +32,7 @@
   </ul>
 
   @if (why()) {
-    <p class="why"><mat-icon aria-hidden="true">block</mat-icon>{{ why() }}</p>
+    <p class="why" [id]="costId() || null"><mat-icon aria-hidden="true">{{ whyIcon() }}</mat-icon>{{ why() }}</p>
   }
 
   <div class="mr-live" role="status">
@@ -42,10 +49,17 @@
       }
     }
 
+    @if (undone()) {
+      <div class="mr-notice mr-notice--neutral undone">
+        <mat-icon aria-hidden="true">undo</mat-icon>
+        <p>{{ undone() }}</p>
+      </div>
+    }
+
     @if (pending()) {
       <div class="mr-notice mr-notice--warning owed">
         <mat-icon aria-hidden="true">warning</mat-icon>
-        <p><strong>Falta rolar o dano do ataque {{ ofCreature() }}.</strong> Role para poder encerrar a vez.</p>
+        <p><strong>Falta rolar o dano do ataque {{ ofCreature() }}.</strong> {{ owedSentence() }}</p>
         <button matButton="outlined" type="button" [disabled]="busy()" [attr.aria-label]="'Rolar o dano: ' + c().label" (click)="rollDamage.emit()">Rolar o dano</button>
       </div>
     }
@@ -60,8 +74,9 @@
         [rider]="atk.notes"
         button="Atacar"
         [buttonLabel]="'Atacar com ' + attackName(atk) + ': ' + c().label"
-        [off]="!a.enabled || off()"
-        [reason]="why() || reasonText(a.reason)"
+        [off]="rowOff(a)"
+        [reason]="rowReason(a.reason)"
+        [hint]="costId()"
         [busy]="busy()"
         (press)="attack.emit(atk.key)"
       />
@@ -75,15 +90,34 @@
         [name]="attackName(atk)"
         [tags]="['Reação']"
         [detail]="detail(a)"
+        [note]="spends()"
         [rider]="atk.notes"
         button="Atacar"
+        icon="swords"
+        [filled]="true"
         [buttonLabel]="'Atacar com ' + attackName(atk) + ' como reação: ' + c().label"
         [off]="!a.enabled || c().reactionUsed || !!locked()"
-        [reason]="locked() || reactionWhy() || reasonText(a.reason)"
+        [reason]="locked() || reactionWhy() || familiarReason(a.reason)"
         [busy]="busy()"
         (press)="reactionAttack.emit(atk.key)"
       />
     }
+  }
+
+  @for (a of texts(); track a.action?.key) {
+    <app-action-row
+      class="atk text"
+      [name]="a.action?.namePt ?? ''"
+      [detail]="textSentence"
+      [note]="a.textPt"
+      button="Usar"
+      [buttonLabel]="'Usar ' + (a.action?.namePt ?? '') + ': ' + c().label"
+      [off]="rowOff(a)"
+      [reason]="rowReason(a.reason)"
+      [hint]="costId()"
+      [busy]="busy()"
+      (press)="useText.emit(a.action?.key ?? '')"
+    />
   }
 
   <button
@@ -95,6 +129,7 @@
     [disabled]="busy() || off() || spent()"
     disabledInteractive
     [attr.aria-label]="moveLabel()"
+    [attr.aria-describedby]="costId() || null"
     (click)="move.emit()"
   >
     <mat-icon aria-hidden="true">directions_run</mat-icon>{{ moveLabel() }}
@@ -107,10 +142,14 @@
       button="Levantar-se"
       [buttonLabel]="'Levantar-se: ' + c().label"
       [off]="su.off || off()"
-      [reason]="why() || su.reason"
+      [reason]="off() ? why() : su.reason"
       [busy]="busy()"
       (press)="standUp.emit()"
     />
+  }
+
+  @if (command() && c().staysPt) {
+    <p class="note stays"><mat-icon aria-hidden="true">schedule</mat-icon><span>{{ c().staysPt }}</span></p>
   }
 
   @if (cannotAttack()) {

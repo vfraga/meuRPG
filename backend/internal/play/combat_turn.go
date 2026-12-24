@@ -6,7 +6,9 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/seat"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 )
 
@@ -25,6 +27,9 @@ const (
 	turnIdle   = "idle"   // not in the turn that is running
 	turnActing = "acting" // in the turn and its part has not ended
 	turnEnded  = "ended"  // in the turn and its part ended
+	// turnCommanded is a creature its owner's bonus action commands while the owner's part runs: in the turn and
+	// able to act, holding no end of it.
+	turnCommanded = "commanded"
 )
 
 // groupRuns splits cs, which is in turn order, into the groups: runs of
@@ -45,13 +50,13 @@ func groupRuns(cs []playdb.Combatant) [][]playdb.Combatant {
 }
 
 // livingIDs are the IDs of the group's members that can take the turn: not
-// defeated, not skip (the one that is leaving), and with an initiative. One that
-// came into a running fight and has not rolled waits, on every road that hands
-// on a turn (#1625).
+// defeated, not skip (the one that is leaving), not a commanded creature, which starts
+// with its owner, and with an initiative. One that came into a running fight and has not
+// rolled waits, on every road that hands on a turn (#1625).
 func livingIDs(group []playdb.Combatant, skip string) []string {
 	var ids []string
 	for _, c := range group {
-		if !c.Defeated && c.ID != skip && c.Initiative != nil {
+		if !c.Defeated && c.ID != skip && !c.ActsOnOwnerBonus && c.Initiative != nil {
 			ids = append(ids, c.ID)
 		}
 	}
@@ -91,9 +96,10 @@ func inTurn(e playdb.Encounter, c playdb.Combatant) bool {
 }
 
 // actsNow says whether the combatant may act: it is in the running turn and
-// its part has not ended. Every "is it this combatant's turn" check is this.
+// its part has not ended (a commanded creature while its owner's runs). Every "is it this combatant's turn"
+// check is this.
 func actsNow(e playdb.Encounter, c playdb.Combatant) bool {
-	return e.Status == statusActive && c.TurnState == turnActing
+	return e.Status == statusActive && (c.TurnState == turnActing || c.TurnState == turnCommanded)
 }
 
 // turnMembers returns the combatants in the turn that is running, in order.
@@ -107,8 +113,8 @@ func turnMembers(cs []playdb.Combatant) []playdb.Combatant {
 	return out
 }
 
-// startTurn starts the turn of the group whose living members are ids: every
-// one's turn starts at once (the economy resets, the Escudo bonus ends, a
+// startTurn starts the turn of the group whose living members are ids, and with each the
+// creatures it commands: every one's turn starts at once (the economy resets, the Escudo bonus ends, a
 // death save is due again), and the combat's state points at the first.
 //
 // The transaction must carry the service (every caller runs in Service.write): without it the turn would start and skip the
@@ -117,15 +123,24 @@ func startTurn(ctx context.Context, c *combatTx, ids []string, round int32) erro
 	if c.svc == nil {
 		return errors.New("start a turn: the transaction has no service")
 	}
-	if err := closeOldTurn(ctx, c, ids); err != nil {
+	cs, err := listCombatants(ctx, c)
+	if err != nil {
 		return err
 	}
-	for _, id := range ids {
+	turn := append(slices.Clone(ids), seat.Followers(cs, seatOf, ids)...)
+	passed := seat.Passed(groupRuns(cs), seatOf, conv.OrZero(c.enc.CurrentCombatantID), ids[0])
+	if err := closeOldTurn(ctx, c, append(seat.IDs(passed), turn...)); err != nil {
+		return err
+	}
+	if err := c.svc.passPlaces(ctx, c, passed, round); err != nil {
+		return err
+	}
+	for _, id := range turn {
 		if err := c.q.ResetCombatantTurn(ctx, id); err != nil {
 			return fmt.Errorf("reset the turn: %w", err)
 		}
 	}
-	if err := c.svc.startOfTurnEffects(ctx, c, ids, round); err != nil {
+	if err := c.svc.startOfTurnEffects(ctx, c, turn, round); err != nil {
 		return err
 	}
 	if err := setCurrent(ctx, c, ids[0], round); err != nil {
@@ -239,8 +254,11 @@ func othersActing(cs []playdb.Combatant, but string) []string {
 // still bumps the revision, so the callers that reach it need no touch of their
 // own. The caller deletes or defeats the combatant.
 func leaveTurn(ctx context.Context, c *combatTx, cs []playdb.Combatant, who playdb.Combatant) (passed bool, err error) {
-	if !inTurn(c.enc, who) {
+	if !inTurn(c.enc, who) || who.ActsOnOwnerBonus { // a commanded creature holds no turn
 		return false, touch(ctx, c)
+	}
+	if err := c.svc.endCommanded(ctx, c, cs, who); err != nil {
+		return false, err
 	}
 	if acting := othersActing(cs, who.ID); len(acting) > 0 {
 		// The group's turn goes on without it.

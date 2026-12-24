@@ -9,6 +9,10 @@ import (
 	"slices"
 	"time"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
+	"github.com/PuraFome/meuRPG/backend/internal/play/summoned"
+	"github.com/PuraFome/meuRPG/backend/internal/play/vitalsdiff"
+
 	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -18,7 +22,6 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/db"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
-	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
 	"github.com/PuraFome/meuRPG/backend/internal/play/cutting"
 	"github.com/PuraFome/meuRPG/backend/internal/play/latejoin"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
@@ -173,6 +176,16 @@ func (v combatViewer) seesAtOffer(ground grid.Terrain, c playdb.Combatant, o pla
 func viewerOf(m authz.Membership) combatViewer {
 	return combatViewer{master: m.Role == authz.RoleMaster, userID: m.UserID}
 }
+
+// readsOrderOf says whether the viewer reads why the commanded creature takes no order: the master, and its owner's player.
+func (v combatViewer) readsOrderOf(c playdb.Combatant) bool { return v.master || v.owns(c) }
+
+// usesStatBlocks says whether the viewer uses the actions of an NPC's stat block: the master alone.
+func (v combatViewer) usesStatBlocks() bool { return v.master }
+
+// placesFreely says whether a move of the viewer's spends nothing of a commanded creature's order: the master's, when it
+// is no act of the turn (a token put elsewhere).
+func (v combatViewer) placesFreely(act bool) bool { return v.master && !act }
 
 // readsInstantDeath says the viewer reads from which amount a pending damage kills: the master alone.
 func (v combatViewer) readsInstantDeath() bool { return v.master }
@@ -449,7 +462,8 @@ func (d *encounterData) turnFor(v combatViewer) turnView {
 	if d.enc.Status != statusActive {
 		return turnView{}
 	}
-	members := turnMembers(d.cs)
+	// A commanded creature is in the turn with its owner and is no member of the group.
+	members := slices.DeleteFunc(turnMembers(d.cs), func(c playdb.Combatant) bool { return c.ActsOnOwnerBonus })
 	if !v.master {
 		return playerTurn(v, members, d.saveMakers())
 	}
@@ -647,7 +661,7 @@ func (r combatantReader) read(c playdb.Combatant) *playv1.Combatant {
 	if v.master || v.owns(c) { // the limits of a creature: the master's and the player's who controls it (RN-29)
 		p.LimitedActions = limitedActionsView(r.npcs[sheetKey(c)].limited, c, r.npcs[sheetKey(c)].persistent && c.Kind == kindNPC)
 	}
-	if (r.shared && inParty(c) && !v.owns(c) && inTurn(e, c)) || v.drives(d.cs, c) { // a joint turn's partner, or the player who moves a controlled mount for its rider
+	if r.partner(c) || v.drives(d.cs, c) { // a joint turn's partner, or the player who moves a controlled mount for its rider
 		shareEconomy(p, c, r.standing[c.ID])
 	}
 	p.InspirationDie = inspirationDieView(d.cs, c, e.Round, v)
@@ -664,6 +678,11 @@ func (r combatantReader) read(c playdb.Combatant) *playv1.Combatant {
 	}
 	heldSpellView(p, p.GetReadied(), c)
 	return p
+}
+
+// partner says c is a joint turn's partner of the viewer, whose economy they read.
+func (r combatantReader) partner(c playdb.Combatant) bool {
+	return r.shared && inParty(c) && !c.ActsOnOwnerBonus && !r.v.owns(c) && inTurn(r.d.enc, c)
 }
 
 // masterView adds what only the master reads of a creature of a monster (RN-20): its creature, rating, Legendary actions and Parry ask.
@@ -696,15 +715,8 @@ func combatantToProto(c playdb.Combatant, states []playdb.CombatantState, v comb
 		out.Col, out.Row = *c.GridCol, *c.GridRow
 	}
 	identityFor(out, c, v, detail, names)
-	// A player's roll is public among the players, and so is a creature's: it
-	// is on the party's side. An NPC's never reaches a player (RN-20).
-	if c.Initiative != nil && (v.master || inParty(c)) {
-		out.Initiative = c.Initiative
-	}
+	initiativeView(out, c, v.master || inParty(c), detail)
 	if detail {
-		out.InitiativeBonus = new(c.InitiativeBonus)
-		out.InitiativeFace = c.InitiativeFace
-		shareInitiativeMinimum(out, c)
 		shareEconomy(out, c, standing)
 		if c.ReactionUsed { // which reaction and when: the owner's and the master's; a joint-turn partner reads reaction_used
 			out.ReactionKind, out.ReactionRound = reactionKindOf(c.ReactionKind), conv.OrZero(c.ReactionRound)
@@ -730,22 +742,23 @@ func combatantToProto(c playdb.Combatant, states []playdb.CombatantState, v comb
 // publicCombatant is the Combatant with what every viewer who sees it reads.
 func publicCombatant(c playdb.Combatant, states []playdb.CombatantState, v combatViewer, controls bool) *playv1.Combatant {
 	out := &playv1.Combatant{
-		Id:             c.ID,
-		Label:          c.Label,
-		Kind:           kindToProto[c.Kind],
-		Mine:           controls && c.Kind == kindPlayer, // only their own character is "mine"; the web finds its combatant with it
-		ControlledByMe: controls,
-		Placed:         placed(c),
-		State:          stateOf(c),
-		Defeated:       c.Defeated,
-		DeathSuccesses: c.DeathSuccesses,
-		DeathFailures:  c.DeathFailures,
-		Conditions:     c.Conditions,
-		Concentrating:  v.readsConcentration(c),
-		Side:           sideProto(c.Side),
-		Size:           sizeProto(c.Size),
-		SpaceSquares:   spaceSquares(c.Size),
-		CoverMark:      apiwords.CoverDegree(markKeyOf(c)),
+		Id:               c.ID,
+		Label:            c.Label,
+		Kind:             kindToProto[c.Kind],
+		Mine:             controls && c.Kind == kindPlayer, // only their own character is "mine"; the web finds its combatant with it
+		ControlledByMe:   controls,
+		Placed:           placed(c),
+		State:            stateOf(c),
+		Defeated:         c.Defeated,
+		DeathSuccesses:   c.DeathSuccesses,
+		DeathFailures:    c.DeathFailures,
+		Conditions:       c.Conditions,
+		Concentrating:    v.readsConcentration(c),
+		Side:             sideProto(c.Side),
+		ActsOnOwnerBonus: c.ActsOnOwnerBonus,
+		Size:             sizeProto(c.Size),
+		SpaceSquares:     spaceSquares(c.Size),
+		CoverMark:        apiwords.CoverDegree(markKeyOf(c)),
 	}
 	if v.readsConcentrationName(c, states) {
 		out.ConcentrationSpell = conv.OrZero(c.ConcentrationSpell)
@@ -768,7 +781,7 @@ func identityFor(out *playv1.Combatant, c playdb.Combatant, v combatViewer, deta
 		out.OwnerCharacterId = c.CharacterID
 		out.MonsterKey, out.MonsterNamePt = conv.OrZero(c.MonsterKey), names(conv.OrZero(c.MonsterKey))
 		if detail {
-			out.CreatureId, out.CreatureAttack, out.SummonGroupId = conv.OrZero(c.CreatureID), creatureAttackToProto[conv.OrZero(c.SummonAttack)], conv.OrZero(c.SummonGroupID)
+			out.CreatureId, out.CreatureAttack, out.SummonGroupId = conv.OrZero(c.CreatureID), summoned.AttackProto[conv.OrZero(c.SummonAttack)], conv.OrZero(c.SummonGroupID)
 		}
 	case c.Kind == kindPlayer || v.master:
 		out.CharacterId = c.CharacterID // an NPC's character is the master's secret
@@ -803,7 +816,7 @@ func stateWordFor(state playv1.CombatantState, c playdb.Combatant, v combatViewe
 	switch {
 	case c.Kind == kindPlayer && c.Defeated:
 		return playv1.CombatantState_COMBATANT_STATE_DEAD
-	case c.Kind == kindPlayer && isDownIn(vitals):
+	case c.Kind == kindPlayer && vitalsdiff.IsDown(vitals):
 		switch {
 		case c.DeathSuccesses >= combat.DeathSaveGoal:
 			return playv1.CombatantState_COMBATANT_STATE_STABLE
@@ -813,6 +826,27 @@ func stateWordFor(state playv1.CombatantState, c playdb.Combatant, v combatViewe
 		return playv1.CombatantState_COMBATANT_STATE_DOWN
 	}
 	return state
+}
+
+// initiativeView sets the combatant's place in the order. A commanded creature has no number of its own: its owner
+// and the master read what an order to it goes by.
+func initiativeView(out *playv1.Combatant, c playdb.Combatant, rollShown, detail bool) {
+	if c.ActsOnOwnerBonus {
+		if detail {
+			out.Commanded, out.CommandRangeFt, out.StaysPt = c.Commanded, conv.OrZero(c.CommandRangeFt), c.StaysPt
+		}
+		return
+	}
+	// A player's roll is public among the players, and so is a creature's: it
+	// is on the party's side. An NPC's never reaches a player (RN-20).
+	if c.Initiative != nil && rollShown {
+		out.Initiative = c.Initiative
+	}
+	if detail {
+		out.InitiativeBonus = new(c.InitiativeBonus)
+		out.InitiativeFace = c.InitiativeFace
+		shareInitiativeMinimum(out, c)
+	}
 }
 
 // shareEconomy gives a player's combatant's turn economy to another player who
@@ -844,16 +878,11 @@ func shareEconomy(out *playv1.Combatant, c playdb.Combatant, standing grid.Surfa
 // markKeyOf is the cover the master marked, as an event keeps it ("" for none).
 func markKeyOf(c playdb.Combatant) string { return coverKeys[coverToGrid[c.CoverMark]] }
 
-// isDownIn says whether the vitals are of a character at 0 hit points.
-func isDownIn(v *playv1.CharacterVitals) bool {
-	return v.GetHitPointsMax() > 0 && v.GetHitPointsCurrent() == 0
-}
-
 // deathSaveDue says whether a player's character, on turn, owes a death save:
 // it is down, still making them (not stable, not dying) and has not rolled this
 // turn.
 func deathSaveDue(c playdb.Combatant, vitals *playv1.CharacterVitals) bool {
-	return c.Kind == kindPlayer && !c.Defeated && isDownIn(vitals) &&
+	return c.Kind == kindPlayer && !c.Defeated && vitalsdiff.IsDown(vitals) &&
 		c.DeathSuccesses < combat.DeathSaveGoal && c.DeathFailures < combat.DeathSaveGoal && !c.DeathSaveRolled
 }
 
@@ -868,12 +897,6 @@ var (
 		kindPlayer:   playv1.CombatantKind_COMBATANT_KIND_PLAYER,
 		kindNPC:      playv1.CombatantKind_COMBATANT_KIND_NPC,
 		kindCreature: playv1.CombatantKind_COMBATANT_KIND_CREATURE,
-	}
-	// creatureAttackToProto is what the spell lets a creature do (rules.SummonAttack*).
-	creatureAttackToProto = map[string]playv1.CreatureAttack{
-		"none":     playv1.CreatureAttack_CREATURE_ATTACK_NONE,
-		"reaction": playv1.CreatureAttack_CREATURE_ATTACK_REACTION,
-		"full":     playv1.CreatureAttack_CREATURE_ATTACK_FULL,
 	}
 )
 
@@ -903,6 +926,9 @@ func (s *Service) viewFor(ctx context.Context, m authz.Membership, d *encounterD
 		return nil, err
 	}
 	s.cuttingWordsView(ctx, m, d, v, byCharacter, out)
+	if err := s.commandBlocks(ctx, m.CampaignID, d, v, out); err != nil {
+		return nil, s.dbError(ctx, "work out the orders to the creatures", err)
+	}
 	if err := s.deathSaveModes(ctx, m.CampaignID, d, v, names, out); err != nil {
 		return nil, s.dbError(ctx, "work out how a death save rolls", err)
 	}

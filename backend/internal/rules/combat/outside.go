@@ -43,10 +43,10 @@ type OutsideSpell struct {
 }
 
 // OutsideGrant is a SpellGrant outside a fight. RitualOnly says the grant casts the
-// spell only as a ritual.
+// spell only as a ritual. SlotPays says a feature's summon has no use left and a free slot may pay it (#874).
 type OutsideGrant struct {
 	SpellGrant
-	RitualOnly bool
+	RitualOnly, SlotPays bool
 }
 
 // Ready says the grant works now: it is at will, or a use is left.
@@ -54,7 +54,7 @@ func (g OutsideGrant) Ready() bool { return g.castable() }
 
 // Enabled says some way of casting the spell works now.
 func (o OutsideSpell) Enabled() bool {
-	return o.CanCast || o.CanRitual || slices.ContainsFunc(o.Grants, OutsideGrant.Ready)
+	return o.CanCast || o.CanRitual || slices.ContainsFunc(o.Grants, func(g OutsideGrant) bool { return g.Ready() || g.SlotPays })
 }
 
 // OutsideSpells lists the spells of the sheet the character can cast outside a
@@ -126,6 +126,7 @@ func addGrantedOutside(d rules.Derived, u Usage, out []OutsideSpell) []OutsideSp
 			continue
 		}
 		grant := OutsideGrant{SpellGrant: GrantOf(d, u, g), RitualOnly: g.RitualOnly}
+		grant.SlotPays = g.SlotMinLevel > 0 && !grant.Ready() && len(slotChoices(d, u, max(g.SlotMinLevel, g.Spell.Level))) > 0
 		i := slices.IndexFunc(out, func(o OutsideSpell) bool { return o.Spell.Key == g.Spell.Key })
 		if i < 0 {
 			sp := g.Spell

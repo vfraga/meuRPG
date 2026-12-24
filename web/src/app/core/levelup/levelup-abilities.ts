@@ -22,6 +22,8 @@ export interface AbilityPicks {
  */
 export class LevelUpAbilities {
   readonly abilityAsked = computed(() => (this.picks.abilityMode() === 'one' ? 1 : 2));
+  /** The abilities the increase cannot raise, with the server's reason (#1704). A feat's own list takes no notice. */
+  readonly blocked: ReadonlyMap<AbilityKey, string>;
   /** The feats the server offers at this level (empty: the step is today's increase only). */
   readonly feats = computed<readonly FeatOption[]>(() => this.options.feats);
   readonly hasFeats = computed(
@@ -95,7 +97,11 @@ export class LevelUpAbilities {
   constructor(
     private readonly options: LevelUpOptions,
     private readonly picks: AbilityPicks,
-  ) {}
+  ) {
+    this.blocked = new Map(
+      options.blockedAbilities.map((b) => [ABILITY_FROM_GEN[b.ability], b.reasonPt]),
+    );
+  }
 
   /** The abilities the feat raises once `ability` is tapped: picked or dropped, never more than asked; `null` when the tap changes nothing. */
   nextFeatAbilities(ability: Ability): readonly Ability[] | null {
@@ -119,6 +125,9 @@ export class LevelUpAbilities {
   /** The ability picks once `key` is tapped: dropped when picked, else added, a third replacing the oldest. */
   nextAbilityKeys(key: AbilityKey): readonly AbilityKey[] {
     const keys = this.picks.abilityKeys();
+    if (this.blocked.has(key)) {
+      return keys;
+    }
     return keys.includes(key)
       ? keys.filter((k) => k !== key)
       : [...keys, key].slice(-this.abilityAsked());

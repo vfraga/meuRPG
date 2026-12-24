@@ -25,6 +25,8 @@ import {
   isReactionHint,
   magicBonusOf,
   reasonText,
+  bonusPartsText,
+  damageText,
 } from './combat-options';
 
 function reason(code: DisabledReasonCode, extra: { minLevel?: number; recharge?: Recharge } = {}) {
@@ -133,6 +135,23 @@ describe('the line under an attack', () => {
     expect(plain(attackDetail(dagger, true))).toBe(
       '+4 para acertar · 1d4 + 2 perfurante · corpo a corpo, 1,5 m',
     );
+  });
+});
+
+describe('the damage of another type on an attack', () => {
+  it('is written after the dice and type, on the line and on the text', () => {
+    const fireBolt = create(AttackSchema, {
+      namePt: 'Raio de Fogo',
+      attackBonus: 6,
+      damage: '1d10',
+      damageTypePt: 'fogo',
+      kind: AttackKind.SPELL,
+      rangeFt: 120,
+      bonusParts: [{ damageTypeKey: 'damage-type:cold', damageTypePt: 'frio', amount: 3 }],
+    });
+    expect(plain(damageText(fireBolt))).toBe('1d10 de fogo + 3 de frio');
+    expect(plain(attackDetail(fireBolt))).toContain('1d10 de fogo + 3 de frio');
+    expect(bonusPartsText(fireBolt)).toBe(' + 3 frio');
   });
 });
 

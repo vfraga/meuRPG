@@ -100,7 +100,7 @@ func (s *Service) fullFighter(ctx context.Context, q *charactersdb.Queries, cont
 	if err != nil {
 		return rules.Derived{}, err
 	}
-	d := derive(content, full, beast, active, id, infusions)
+	d := derive(content, full, beast, active, id, infusions, kind != kindPlayer)
 	d.ArmorUntrained = armorTrainingOf(d, kind, beast)
 	if kind != kindPlayer {
 		d = withoutStates(d)
@@ -329,7 +329,7 @@ func combatAttack(a rules.Attack) link.Attack {
 		Beams: a.Beams, Light: a.Light, Unarmed: a.Key == rules.UnarmedStrikeKey, MartialArts: a.MartialArts, AbilityMod: a.AbilityMod,
 		Ability: string(a.Ability), Finesse: a.Finesse, TwoHanded: a.InBothHands(), Weapon: a.Kind == "weapon",
 		Magical: a.Magical, Silvered: a.Silvered, Adamantine: a.Adamantine, Properties: slices.Clone(a.Properties), Proficient: a.Proficient,
-		Ammunition: a.AmmunitionKey, Carried: a.Carried, Enchantable: a.Mundane,
+		Ammunition: a.AmmunitionKey, Bonuses: a.DamageBonuses, Carried: a.Carried, Enchantable: a.Mundane,
 	}
 }
 
@@ -342,10 +342,11 @@ var poolResources = map[string]bool{"lay_on_hands": true}
 // now, from the sheet, what it used this turn and, for a player's character,
 // the spell slots already spent (a player's character's vitals, the count on the combatant for an NPC).
 func (s *Service) CombatTurnOptions(ctx context.Context, tx pgx.Tx, campaignID, characterID string, turn link.Turn) (*rulesv1.TurnOptions, error) {
-	kind, d, _, err := s.fighterOf(ctx, tx, campaignID, characterID, true)
+	kind, d, content, err := s.fighterOf(ctx, tx, campaignID, characterID, true)
 	if err != nil {
 		return nil, err
 	}
+	d = withDeclaredSpell(d, content, link.DeclaredSpell(ctx))
 	var usage combat.Usage
 	if kind == "player" {
 		v, err := s.getVitals(ctx, tx, campaignID, characterID, true)
@@ -386,6 +387,23 @@ func (s *Service) CombatTurnOptions(ctx context.Context, tx pgx.Tx, campaignID, 
 	}
 	out.Jumps = turnJumps(d, turn)
 	return out, nil
+}
+
+// withDeclaredSpell lists as prepared the spell of a cast already declared (link.Declaring), when the list was changed
+// since (the turn options, and the reads that finish a casting outside a combat). Nothing changes for "", a spell the content does not have, or one no class of the sheet could cast any more.
+func withDeclaredSpell(d rules.Derived, content *rules.Content, key string) rules.Derived {
+	det, ok := content.SpellDetails(key)
+	if !ok || !content.ClassCouldCast(d, key) {
+		return d
+	}
+	d.Spells = slices.Clone(d.Spells)
+	i := slices.IndexFunc(d.Spells, func(s rules.CharacterSpell) bool { return s.Spell.Key == key })
+	if i < 0 {
+		d.Spells = append(d.Spells, rules.CharacterSpell{Spell: det.Spell, Prepared: true})
+	} else {
+		d.Spells[i].Prepared = true
+	}
+	return d
 }
 
 // turnJumps are the jump limits of a turn, for a character and for a creature with a stat block alike: from the numbers

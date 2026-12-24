@@ -86,7 +86,7 @@
         <div class="mr-notice mr-notice--neutral" role="status">
           <mat-icon aria-hidden="true">hourglass_empty</mat-icon>
           <p>
-            Leva {{ minutes() }} minutos. Você concentra enquanto conjura;
+            Leva {{ minutesWords(minutes()) }}. Você concentra enquanto conjura;
             @if (way() === 'ritual') {
               um ritual não gasta espaço de magia.
             } @else {
@@ -101,7 +101,7 @@
           [rows]="targetChoices()"
           [overLine]="overTargets() ? overLineId : ''"
           [chosen]="chosen()"
-          [mode]="rule().kind === 'one' ? 'radio' : 'check'"
+          [mode]="targetMode()"
           [under]="reachRows().length ? reachUnder : null"
           (choose)="toggle($event)"
         />

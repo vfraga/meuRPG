@@ -1182,7 +1182,7 @@ func TestSessionEventKindsMatchTheTable(t *testing.T) {
 		eventHideAttempted, eventHideResolved, eventHideEnded, eventHelpGiven, eventHelpCleared,
 		eventGroupCheckRequested, eventGroupCheckRolled, eventGroupCheckClosed, eventSurpriseSet,
 		eventCharacterRevived,
-		eventCharacterChoicesCompleted,
+		eventCharacterChoicesCompleted, eventCharacterSpellsPrepared,
 		eventRollModeRequested, eventRollModeAnswered, eventDamagePartRemoved, eventStateChanged, eventHitRider,
 		eventRestTaken, eventHitDiceSpent, eventArcaneRecovery, eventNaturalRecovery, eventInspirationGiven,
 		eventSpellCastOutside, eventSpellCastStarted, eventSpellCastFinished, eventSpellCastInterrupted, eventSpellCastEnded,

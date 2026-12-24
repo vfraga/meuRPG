@@ -216,7 +216,8 @@ func (s *Service) addParticipants(ctx context.Context, c *combatTx, grid link.Gr
 	}
 	// A player's character brings its creatures (MR-037): the ones it has when the
 	// character joins. Each has no initiative yet; its owner's player rolls one
-	// for the group, and the master can take any of them out.
+	// for the group, and the master can take any of them out. A commanded creature
+	// rolls none and takes its owner's.
 	if err := s.joinOwnCreatures(ctx, c, &j, parts); err != nil {
 		return nil, nil, err
 	}
@@ -381,6 +382,9 @@ func (s *Service) settleJoined(ctx context.Context, c *combatTx, j *joining) (or
 	}
 	order, err = saveOrder(ctx, c.q, j.all, orderCombatants(j.all))
 	if err != nil {
+		return nil, nil, err
+	}
+	if order, err = syncMounts(ctx, c, order); err != nil { // a commanded creature takes its owner's initiative and part
 		return nil, nil, err
 	}
 	// The added combatants as they are now in the order.

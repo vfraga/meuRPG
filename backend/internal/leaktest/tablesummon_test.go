@@ -40,6 +40,7 @@ func TestATableSpellThatSummonsKeepsItsCreatureAndCountFromThoseWhoHoldNone(t *t
 	creatureKey := creature.GetKey()
 	w.secrets.id("summon-creature-key", creatureKey, w.ana)
 	w.secrets.add(&canary{needle: countFormula, kind: "summon-count-formula"})
+	w.secrets.number("summon-command-range", 593) // the summon's command distance is the master's
 	spell := must(m.table.CreateTableEntry(ctx, rq(&rulesv1.CreateTableEntryRequest{
 		CampaignId: w.campaign, Body: &rulesv1.CreateTableEntryRequest_TableSpell{TableSpell: &rulesv1.TableSpell{
 			NamePt: w.secrets.public("summon-spell-name"), Level: 1, SchoolKey: "school:conjuration",
@@ -49,7 +50,11 @@ func TestATableSpellThatSummonsKeepsItsCreatureAndCountFromThoseWhoHoldNone(t *t
 			Components:  &rulesv1.TableSpellComponents{Verbal: true, Somatic: true},
 			ClassKeys:   []string{"class:wizard"}, DescPt: []string{w.secrets.public("summon-spell-text")},
 			Target: &rulesv1.TableSpellTarget{Kind: rulesv1.TableSpellTargetKind_TABLE_SPELL_TARGET_KIND_SELF},
-			Summon: &rulesv1.TableSummon{CreatureKeys: []string{creatureKey}, Count: countFormula, MaxLive: 6},
+			Summon: &rulesv1.TableSummon{
+				CreatureKeys: []string{creatureKey}, Count: countFormula, MaxLive: 6,
+				TurnMode:       rulesv1.TableSummonTurnMode_TABLE_SUMMON_TURN_MODE_OWNER_BONUS_ACTION,
+				CommandRangeFt: 593,
+			},
 		}},
 	}))).GetEntry()
 	spells := []string{spell.GetKey()}

@@ -361,6 +361,10 @@ func (s *Service) returnToReserveTx(ctx context.Context, tx pgx.Tx, m authz.Memb
 	if err != nil {
 		return charactersdb.Character{}, wrap("return a character to the reserve", err)
 	}
+	// The window a long rest opened was its player's: the next one waits for a rest of their own.
+	if err := q.SetPrepareOpen(ctx, charactersdb.SetPrepareOpenParams{CharacterID: current.ID, Open: false, Now: now}); err != nil {
+		return charactersdb.Character{}, wrap("close the window to prepare spells", err)
+	}
 	// Whatever link is left (none is live: a used link is spent) cannot work again.
 	if _, err := q.RevokeLiveClaimLinks(ctx, charactersdb.RevokeLiveClaimLinksParams{CharacterID: current.ID, Now: &now}); err != nil {
 		return charactersdb.Character{}, wrap("revoke the live claim links", err)
@@ -377,17 +381,26 @@ func claimedThroughLink(row charactersdb.Character) bool {
 // requireOutOfCombat refuses a character that is a combatant of the campaign's combat
 // (MR-049), inside tx. Without the play module connected, no character is in one.
 func (s *Service) requireOutOfCombat(ctx context.Context, tx pgx.Tx, campaignID, characterID string) error {
-	if s.creatureHost == nil {
-		return nil
-	}
-	inCombat, err := s.creatureHost.CharacterInCombat(ctx, tx, campaignID, characterID)
+	inCombat, err := s.characterInCombat(ctx, tx, campaignID, characterID)
 	if err != nil {
-		return wrap("find the character in a combat", err)
+		return err
 	}
 	if inCombat {
 		return errBlocked(charactersv1.CharacterBlockedReason_CHARACTER_BLOCKED_REASON_CHARACTER_IN_COMBAT, characterID)
 	}
 	return nil
+}
+
+// characterInCombat says whether the character is a combatant of the campaign's combat that is not ended, inside tx.
+func (s *Service) characterInCombat(ctx context.Context, tx pgx.Tx, campaignID, characterID string) (bool, error) {
+	if s.creatureHost == nil {
+		return false, nil
+	}
+	inCombat, err := s.creatureHost.CharacterInCombat(ctx, tx, campaignID, characterID)
+	if err != nil {
+		return false, wrap("find the character in a combat", err)
+	}
+	return inCombat, nil
 }
 
 // characterAfterWrite is the character a write answers with, read after the commit;

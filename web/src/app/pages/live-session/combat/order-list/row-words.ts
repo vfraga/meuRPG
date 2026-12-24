@@ -3,6 +3,7 @@ import {
   type Encounter,
   CombatantState,
 } from '../../../../../gen/meurpg/play/v1/combat_pb';
+import { commandedLine } from '../../../../core/combat/commanded';
 import { isPlayer, stateWord } from '../../../../core/combat/combat-view';
 import { isCreature, kindWord, ofOwner } from '../../../../core/combat/creature-names';
 import { combatPool, ownPool } from '../../../../core/combat/form-pool';
@@ -52,6 +53,28 @@ export function rowState(c: Combatant): string {
   }
   // The last of the words of a closed row, by priority: whoever holds a spell says it at a glance; the spell is in the opened row.
   return c.concentrationSpell ? 'Concentração' : '';
+}
+
+/** The line under the name of a closed row: "Inic. 14 · CA 15", or the state word first ("Escondido · inic. 7"). */
+export function compactLine(
+  c: Combatant,
+  encounter: Encounter,
+  info: CombatantInfo | undefined,
+  shielded: boolean,
+  inGroup: boolean,
+): string {
+  const init = c.initiative !== undefined && !inGroup ? c.initiative : null;
+  const state = rowState(c);
+  const whose = commandedLine(encounter, c, true);
+  if (whose) {
+    return joinDots([state, whose].filter(Boolean));
+  }
+  if (state) {
+    return joinDots([state, init === null ? '' : `inic. ${init}`].filter(Boolean));
+  }
+  return joinDots(
+    [init === null ? '' : `Inic. ${init}`, rowDetail(c, encounter, info, shielded)].filter(Boolean),
+  );
 }
 
 /** The class and the armor class of a row, without the kind label of an NPC or its challenge rating (the opened row says it). */

@@ -1,11 +1,20 @@
 import { type WritableSignal, computed, signal } from '@angular/core';
 
-import type { PendingDamage } from '../../../../../gen/meurpg/play/v1/combat_pb';
+import {
+  type PendingDamage,
+  PendingDamageStatus,
+} from '../../../../../gen/meurpg/play/v1/combat_pb';
 import { rollGroups } from '../../../../core/combat/cast-flow';
 import { type CombatClient } from '../../../../core/combat/combat-client';
-import { type DamageDie } from '../../../../core/combat/combat-client-types';
+import { type DamageChoice, type DamageDie } from '../../../../core/combat/combat-client-types';
 import { combatErrorMessage } from '../../../../core/combat/combat-errors';
 import type { CombatState } from '../../../../core/combat/combat-state';
+import {
+  CAST_DIE_PREFIX,
+  partsFlat,
+  splitFields,
+  typedEntries,
+} from '../../../../core/combat/typed-fields';
 import { ActionKey } from '../../../../core/connect/idempotency';
 import { showOfDice, type RollAnimator } from '../../../../shared/roll-overlay/roll-animator';
 
@@ -24,6 +33,30 @@ export interface CastDamageContext {
 }
 
 /**
+ * The damages without the die that the one just rolled took: the die goes to one damage of the casting, so the ones still
+ * to roll no longer ask for it (the rays carry nothing that says which casting they are of: the list is this cast's).
+ */
+function withoutTaken(
+  all: ReadonlyMap<string, PendingDamage>,
+  rolled: PendingDamage,
+): ReadonlyMap<string, PendingDamage> {
+  const taken = new Set(
+    (rolled.partRolls ?? []).map((r) => r.partKey).filter((k) => k.startsWith(CAST_DIE_PREFIX)),
+  );
+  return new Map(
+    [...all].map(([id, p]) => {
+      if (
+        p.status !== PendingDamageStatus.AWAITING_ROLL ||
+        !p.parts?.some((x) => taken.has(x.key))
+      ) {
+        return [id, p];
+      }
+      return [id, { ...p, parts: p.parts.filter((x) => !taken.has(x.key)) }];
+    }),
+  );
+}
+
+/**
  * The damage of a cast that is still to roll: every damage and heal of the cast as it is now, the groups the player rolls
  * together, and the call that rolls one. Plain class the cast sheet builds; the keys (one for each damage, made once)
  * keep a tap repeated after a lost answer from rolling twice.
@@ -33,6 +66,10 @@ export class CastDamage {
   readonly pendings: WritableSignal<ReadonlyMap<string, PendingDamage>>;
   readonly groups = computed(() => rollGroups([...this.pendings().values()]));
   readonly owed = computed(() => this.groups().length > 0);
+  private readonly parts = computed(() => this.groups()[0]?.[0]?.parts ?? []);
+  /** One field for each part of the first group when it has more than one dice part; else empty. */
+  readonly fields = computed(() => splitFields(this.parts()));
+  readonly flat = computed(() => partsFlat(this.parts()));
   /** One key per damage roll of a pending (its die): the same die again is a retry, another die a new request. */
   private readonly keys = new Map<string, ActionKey>();
 
@@ -60,7 +97,18 @@ export class CastDamage {
     return group ? this.rollGroup(group, { sum }) : false;
   }
 
-  async rollGroup(group: readonly PendingDamage[], die: DamageDie): Promise<boolean> {
+  /** The sums typed for each part of the first group, in the order of the fields. */
+  async rollParts(sums: readonly number[]): Promise<boolean> {
+    const group = this.groups()[0];
+    const choice = { typedParts: typedEntries(this.fields(), sums) };
+    return group ? this.rollGroup(group, { parts: true }, choice) : false;
+  }
+
+  async rollGroup(
+    group: readonly PendingDamage[],
+    die: DamageDie | { readonly parts: true },
+    choice?: DamageChoice,
+  ): Promise<boolean> {
     const p = group[0];
     if (this.host.busy()) {
       return false;
@@ -73,14 +121,15 @@ export class CastDamage {
         this.host.encounterId,
         p.id,
         die,
-        this.keyOf(p.id).keyFor(die),
+        this.keyOf(p.id).keyFor(choice ? { die, choice } : die),
+        ...(choice ? [choice] : []),
       );
       this.host.state.apply(res.encounter);
       const next = new Map(this.pendings());
       for (const settled of [res.pending, ...res.cast]) {
         next.set(settled.id, settled);
       }
-      this.pendings.set(next);
+      this.pendings.set(withoutTaken(next, res.pending));
       const show = showOfDice('Dano', res.pending.roll, {
         withTotal: true,
         note: res.pending.damageTypePt || undefined,

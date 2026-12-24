@@ -238,6 +238,21 @@ describe('CombatView, a character without initiative in a running fight', () => 
     expect(plain(joined(el)?.textContent)).toContain('Você age nesta rodada.');
   });
 
+  it('asks no roll for a commanded creature of a character that rolled', async () => {
+    const cannon = combatant({
+      id: 'c',
+      label: 'Canhão',
+      kind: CombatantKind.CREATURE,
+      controlledByMe: true,
+      ownerCharacterId: 'char-t',
+      actsOnOwnerBonus: true,
+    });
+    const enc = fight(brom({ initiative: 18, characterId: 'char-t' }), {}, [goblin, cannon]);
+    const { el, view } = await mount({ enc, matches: [LAPTOP] });
+    expect(view.lateRoll()).toBe(false);
+    expect(el.querySelector('app-player-initiative')).toBeNull();
+  });
+
   it('says nothing of who plays before a character without initiative', async () => {
     const other = combatant({
       id: 'b',

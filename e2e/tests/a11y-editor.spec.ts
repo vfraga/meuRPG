@@ -1,4 +1,4 @@
-import { expect, type Browser, type Page } from '@playwright/test';
+import { expect, type Browser, type Page, type Locator } from '@playwright/test';
 import { test } from './diagnostics';
 import { endOpenSessionRPC, openLive } from './live-session-support';
 import { tableForMaps } from './maps-support';
@@ -28,6 +28,7 @@ import {
   masterSetsAbilityPartsRPC,
 } from './table-sheet-support';
 import { expectScreenPasses, open, sizeOf } from './a11y-support';
+import { leaveAnyway } from './leave-support';
 
 /**
  * "Magias" (MR-045, E10-11): the list with the filters on, a spell open (a table spell and an SRD one), a search with no
@@ -295,7 +296,7 @@ async function scanTableSheetScreens(browser: Browser, colorScheme: 'light' | 'd
     await expectScreenPasses(page, `Editor, a perícias da classe ${where}`);
 
     // Several classes.
-    await open(page, `/campaigns/${campaignId}/characters/new`);
+    await leaveAnyway(page, () => open(page, `/campaigns/${campaignId}/characters/new`));
     await page.getByLabel('Nome do personagem', { exact: true }).fill('Corvina');
     await pick('Classe', 'Mago');
     await page.getByLabel('Nível', { exact: true }).fill('3');
@@ -1378,5 +1379,110 @@ for (const [scheme, width] of [['light', 1280], ['dark', 390]] as const) {
   test(`os três instrumentos do bardo no editor passam no axe e nas conferências de layout no tema ${scheme === 'light' ? 'claro' : 'escuro'}, a ${width} px`, { tag: ['@a11y', '@MR-025', '@RN-33'] }, async ({ browser }) => {
     test.setTimeout(180_000);
     await scanBardInstruments(browser, scheme, width);
+  });
+}
+
+/**
+ * What "Bônus manuais" leaves of an increase (one point, or nothing), and a second class with its own. The page is on
+ * "Habilidades" of the Guerreiro 6, with the manual bonuses open.
+ */
+async function scanAbilityIncreaseLeft(p: Page, block: (level: number) => Locator, where: string): Promise<void> {
+  const wisdom = p.getByLabel('Sabedoria (bônus manual)');
+  await p.getByLabel('Constituição (bônus manual)').fill('0');
+  await wisdom.fill('1');
+  await expect(block(4).getByText('+1 em uma habilidade', { exact: true })).toBeVisible();
+  await expectScreenPasses(p, `Habilidades, um ponto de incremento por escolher ${where}`);
+  await wisdom.fill('2');
+  await expect(block(4)).toContainText('Já feito em “Bônus manuais”: Sabedoria +2.');
+  await expectScreenPasses(p, `Habilidades, um incremento já feito em "Bônus manuais" ${where}`);
+  await wisdom.fill('0');
+
+  await p.getByRole('tab', { name: /^Básico/ }).click();
+  await p.getByRole('button', { name: 'Adicionar classe' }).click();
+  const second = p.locator('app-class-block').nth(1);
+  const secondClass = second.getByRole('combobox', { name: 'Classe', exact: true });
+  await secondClass.focus();
+  await secondClass.press('Enter');
+  await p.getByRole('option', { name: 'Clérigo', exact: true }).click();
+  await second.getByLabel('Nível', { exact: true }).fill('4');
+  await p.getByRole('tab', { name: /^Habilidades/ }).click();
+  const cleric = p.getByRole('region', { name: 'Incremento no Valor de Habilidade, Clérigo · nível 4' });
+  await expect(cleric).toContainText('Falta escolher');
+  await expect(block(4)).toContainText('Falta escolher');
+  await expectScreenPasses(p, `Habilidades, duas classes, cada uma com o seu incremento ${where}`);
+}
+
+/**
+ * The Ability Score Improvement of a new character (#1704): the blocks open and missing with the button waiting, two
+ * ticks of "+1 em duas", a made block folded after the step is left, and the master's note under a button that waits
+ * for nothing.
+ */
+async function scanAbilityIncrease(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  const master = await browser.newContext({ storageState: authStatePath('Mestre Teste'), colorScheme, viewport: sizeOf(width) });
+  const player = await browser.newContext({ storageState: authStatePath('Jogador Teste'), colorScheme, viewport: sizeOf(width) });
+  const m = await master.newPage();
+  const p = await player.newPage();
+  const where = `(${colorScheme}, ${width}px)`;
+  try {
+    await Promise.all([m.goto('/'), p.goto('/')]);
+    const campaignId = await campaignWithEmptyPlayer(m, p, `Acessibilidade incremento ${Date.now()}`);
+    const fill = async (page: Page, route: 'characters/new' | 'reserved/new') => {
+      const pick = async (label: string, option: string) => {
+        const control = page.getByRole('combobox', { name: label, exact: true });
+        await control.focus();
+        await control.press('Enter');
+        await page.getByRole('option', { name: option, exact: true }).click();
+      };
+      await open(page, `/campaigns/${campaignId}/${route}`);
+      await page.getByLabel('Nome do personagem', { exact: true }).fill('Bruna');
+      await pick('Raça', 'Humano');
+      await pick('Classe', 'Guerreiro');
+      await page.getByLabel('Nível', { exact: true }).fill('6');
+      await pick('Subclasse', 'Campeão');
+      await pick('Antecedente', 'Acólito');
+      await page.getByRole('tab', { name: /^Habilidades/ }).click();
+    };
+    const block = (page: Page, level: number) => page.getByRole('region', { name: `Incremento no Valor de Habilidade, Guerreiro · nível ${level}` });
+
+    await fill(p, 'characters/new');
+    await expect(block(p, 4)).toContainText('Preencha os seis valores primeiro.');
+    await expectScreenPasses(p, `Habilidades, sem os seis valores ${where}`);
+    await p.locator('.seg__item').filter({ hasText: 'Digitar' }).click();
+    await expect(block(p, 4)).toContainText('Falta escolher');
+    await expect(p.locator('#choices-missing')).toContainText('faltam os incrementos dos níveis 4 e 6.');
+    await expectScreenPasses(p, `Habilidades, os incrementos por escolher ${where}`);
+
+    await block(p, 4).getByRole('radio', { name: '+1 em duas' }).check();
+    await block(p, 4).getByRole('checkbox', { name: 'Força (incremento)' }).check();
+    await expectScreenPasses(p, `Habilidades, uma de duas marcada ${where}`);
+    await block(p, 4).getByRole('checkbox', { name: 'Destreza (incremento)' }).check();
+    await expect(block(p, 4)).toContainText('Feito');
+    await p.getByRole('tab', { name: /^Perícias/ }).click();
+    await p.getByRole('tab', { name: /^Habilidades/ }).click();
+    await expect(block(p, 4).getByRole('button', { name: 'Mudar o incremento de Guerreiro · nível 4' })).toBeVisible();
+    await expectScreenPasses(p, `Habilidades, um incremento feito e dobrado ${where}`);
+
+    // The longest reason and the shortest, under their names: a negative manual bonus and a score at 20.
+    await p.getByLabel('Força', { exact: true }).fill('18');
+    await p.locator('details.bonuses > summary').filter({ hasText: 'Bônus manuais' }).click();
+    await p.getByLabel('Constituição (bônus manual)').fill('-1');
+    await expect(block(p, 6).getByText('Tem bônus manual negativo. Tire-o antes de aumentar.')).toBeVisible();
+    await expect(block(p, 6).getByText('Já está em 20.')).toBeVisible();
+    await expectScreenPasses(p, `Habilidades, as linhas apagadas com o motivo ${where}`);
+    await scanAbilityIncreaseLeft(p, (level) => block(p, level), where);
+
+    // The master does not make a player's sheet at characters/new: theirs is the reserved one.
+    await fill(m, 'reserved/new');
+    await expect(m.locator('.editor__open-increase')).toContainText('ficaram sem escolha');
+    await expectScreenPasses(m, `O mestre, o incremento que fica em aberto ${where}`);
+  } finally {
+    await Promise.all([master.close(), player.close()]);
+  }
+}
+
+for (const [colorScheme, width] of [['light', 390], ['dark', 320], ['dark', 1280]] as const) {
+  test(`o incremento de habilidade na criação passa no axe e nas conferências de layout no tema ${colorScheme === 'light' ? 'claro' : 'escuro'}, a ${width} px`, { tag: ['@a11y', '@RN-33'] }, async ({ browser }) => {
+    test.setTimeout(180_000);
+    await scanAbilityIncrease(browser, colorScheme, width);
   });
 }

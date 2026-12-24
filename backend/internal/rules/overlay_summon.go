@@ -24,6 +24,8 @@ const (
 	SummonTurnOwnerRollGroup = "owner_roll_group"
 	// SummonTurnAfterOwner: the creatures act right after their owner. Reserved; the rules refuse it.
 	SummonTurnAfterOwner = "after_owner"
+	// SummonTurnOwnerBonusAction: the creature has no initiative and its owner's bonus action commands it.
+	SummonTurnOwnerBonusAction = "owner_bonus_action"
 )
 
 // The roles of the creatures a table spell summons.
@@ -78,6 +80,12 @@ type TableSummon struct {
 	CastingTime       TableCastingTime
 	Duration          TableDuration
 	Concentration     bool
+	// CommandRangeFt is the most feet from the owner for a command, 0 for no distance or 5 to 600; only with
+	// SummonTurnOwnerBonusAction.
+	CommandRangeFt int
+	// SlotMinLevel is the lowest circle of a slot that may pay in place of the resource's use, 0 (never) or 1 to 9;
+	// only for a feature's summon.
+	SlotMinLevel int
 }
 
 // tableSummonRule is a table summon as the content keeps it: the compiled count and the checked fields. feature
@@ -89,11 +97,26 @@ type tableSummonRule struct {
 	replaces string
 	feature  string
 	resource string
+	// commandRangeFt, slotMinLevel and duration are as the summon says (duration is empty for a spell's).
+	commandRangeFt, slotMinLevel int
+	duration                     TableDuration
 }
+
+// OwnInitiativeInCombat says whether each creature of a summon of this turn mode takes an initiative of its own in a
+// combat: own_initiative alone. A creature of owner_bonus_action has none (it takes its owner's).
+func OwnInitiativeInCombat(turnMode string) bool {
+	return turnMode == SummonTurnOwnInitiative
+}
+
+// The limits of a command's distance and of the circle of a paying slot.
+const (
+	minCommandRangeFt = 5
+	maxCommandRangeFt = 600
+)
 
 // SummonRule is what a table spell's summon says beyond the choice of creatures.
 type SummonRule struct {
-	// TurnMode is SummonTurnOwnInitiative or SummonTurnOwnerRollGroup.
+	// TurnMode is SummonTurnOwnInitiative, SummonTurnOwnerRollGroup or SummonTurnOwnerBonusAction.
 	TurnMode string
 	// MaxLive is the most creatures of the spell the caster keeps, 0 for no limit of its own.
 	MaxLive int
@@ -102,6 +125,10 @@ type SummonRule struct {
 	// Feature is the key of the feature that gives the summon, and Resource the resource a casting spends one
 	// use of; both are empty for a table spell's summon (its cost is the slot).
 	Feature, Resource string
+	// CommandRangeFt and SlotMinLevel are the summon's (see TableSummon).
+	CommandRangeFt, SlotMinLevel int
+	// Duration is how long a feature's summon lasts; a spell's summon lasts as the spell does, and this is empty.
+	Duration TableDuration
 }
 
 // SummonRule is the rule of the table spell's summon; false for an SRD summoning spell and for a spell that does
@@ -111,7 +138,10 @@ func (c *Content) SummonRule(spell string) (SummonRule, bool) {
 	if !ok {
 		return SummonRule{}, false
 	}
-	return SummonRule{TurnMode: t.turnMode, MaxLive: t.maxLive, ReplacesSame: t.replaces == SummonReplacesSame, Feature: t.feature, Resource: t.resource}, true
+	return SummonRule{
+		TurnMode: t.turnMode, MaxLive: t.maxLive, ReplacesSame: t.replaces == SummonReplacesSame, Feature: t.feature, Resource: t.resource,
+		CommandRangeFt: t.commandRangeFt, SlotMinLevel: t.slotMinLevel, Duration: t.duration,
+	}, true
 }
 
 // summonCount is how many creatures a casting at the circle brings: the SRD's fixed count and number for each
@@ -144,8 +174,12 @@ func (b *overlayBuilder) addSummon(c *entryErrors, key, path string, ts *TableSp
 		return
 	}
 	checkSummonSpell(c, key, path, ts)
-	rule := &tableSummonRule{turnMode: cmp.Or(s.TurnMode, SummonTurnOwnInitiative), maxLive: s.MaxLive, replaces: cmp.Or(s.Replaces, SummonReplacesNone), feature: feature}
+	rule := &tableSummonRule{
+		turnMode: cmp.Or(s.TurnMode, SummonTurnOwnInitiative), maxLive: s.MaxLive, replaces: cmp.Or(s.Replaces, SummonReplacesNone), feature: feature,
+		commandRangeFt: s.CommandRangeFt, slotMinLevel: s.SlotMinLevel, duration: s.Duration,
+	}
 	checkSummonModes(c, key, path, s, rule)
+	checkSummonCommand(c, key, path, s, rule)
 	if feature == "" {
 		checkSpellSummonOnly(c, key, path, s)
 	} else {
@@ -188,6 +222,9 @@ func checkSpellSummonOnly(c *entryErrors, key, path string, s *TableSummon) {
 	if s.ResourceKey != "" || s.ResourceCost != 0 {
 		c.at(key, path, ".summon.resource_key", ReasonValue, "a spell's summon is paid with the spell slot: only a feature's summon spends the use of a resource")
 	}
+	if s.SlotMinLevel != 0 {
+		c.at(key, path, ".summon.slot_min_level", ReasonValue, "a spell's summon is already paid with a slot: only a feature's summon says which slot may pay")
+	}
 	if s.CastingTime != (TableCastingTime{}) || s.Duration != (TableDuration{}) || s.Concentration {
 		c.at(key, path, ".summon", ReasonValue, "the casting time, duration and concentration of a spell's summon are the spell's own")
 	}
@@ -205,6 +242,9 @@ func checkFeatureSummonSpend(c *entryErrors, key, path string, s *TableSummon) s
 	}
 	if s.CountPerSlotLevel != 0 {
 		c.at(key, path, ".summon.count_per_slot_level", ReasonValue, "a feature's summon spends no slot: no creature is added for a higher circle")
+	}
+	if s.SlotMinLevel < 0 || s.SlotMinLevel > MaxSlotLevel {
+		c.at(key, path, ".summon.slot_min_level", ReasonValue, "the lowest circle of a slot that may pay is 0 (never) to %d", MaxSlotLevel)
 	}
 	return s.ResourceKey
 }
@@ -229,11 +269,11 @@ func checkSummonSpell(c *entryErrors, key, path string, ts *TableSpell) {
 // checkSummonModes checks the turn mode, the role and what the casting replaces.
 func checkSummonModes(c *entryErrors, key, path string, s *TableSummon, rule *tableSummonRule) {
 	switch rule.turnMode {
-	case SummonTurnOwnInitiative, SummonTurnOwnerRollGroup:
+	case SummonTurnOwnInitiative, SummonTurnOwnerRollGroup, SummonTurnOwnerBonusAction:
 	case SummonTurnAfterOwner:
-		c.at(key, path, ".summon.turn_mode", ReasonValue, "acting right after the owner is not available yet: a summon rolls its own initiative or takes the owner's group roll")
+		c.at(key, path, ".summon.turn_mode", ReasonValue, "acting right after the owner is not available yet: a summon rolls its own initiative, takes the owner's group roll or is commanded with the owner's bonus action")
 	default:
-		c.at(key, path, ".summon.turn_mode", ReasonValue, "the turn mode of a summon is its own initiative or the owner's group roll")
+		c.at(key, path, ".summon.turn_mode", ReasonValue, "the turn mode of a summon is its own initiative, the owner's group roll or the owner's bonus action")
 	}
 	switch cmp.Or(s.Role, SummonRoleCompanion) {
 	case SummonRoleCompanion:
@@ -244,6 +284,17 @@ func checkSummonModes(c *entryErrors, key, path string, s *TableSummon, rule *ta
 	}
 	if rule.replaces != SummonReplacesNone && rule.replaces != SummonReplacesSame {
 		c.at(key, path, ".summon.replaces", ReasonValue, "a new casting replaces nothing or the creatures of the same spell")
+	}
+}
+
+// checkSummonCommand checks the distance of a command, which only a summon commanded with a bonus action has.
+func checkSummonCommand(c *entryErrors, key, path string, s *TableSummon, rule *tableSummonRule) {
+	switch {
+	case s.CommandRangeFt == 0:
+	case rule.turnMode != SummonTurnOwnerBonusAction:
+		c.at(key, path, ".summon.command_range_ft", ReasonValue, "only a creature commanded with the owner's bonus action has a command distance")
+	case s.CommandRangeFt < minCommandRangeFt || s.CommandRangeFt > maxCommandRangeFt:
+		c.at(key, path, ".summon.command_range_ft", ReasonValue, "the command distance is 0 (none) or %d to %d ft.", minCommandRangeFt, maxCommandRangeFt)
 	}
 }
 

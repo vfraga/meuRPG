@@ -66,7 +66,7 @@ function modifierFieldsHidden(d: Shape): readonly string[] {
  * damage its amount and type, the extra dice their count. The other fields stay out of the editor (and of the request). */
 const SPELL_CHANGE_FIELDS: Readonly<Record<string, readonly string[]>> = {
   damage_type_swap: ['from'],
-  bonus_damage: ['value', 'damage_type'],
+  bonus_damage: ['value', 'dice', 'dice_sides', 'damage_type'],
   extra_dice_per_slot_over: ['count'],
 };
 const SPELL_CHANGE_ONLY: ReadonlySet<string> = new Set(Object.values(SPELL_CHANGE_FIELDS).flat());

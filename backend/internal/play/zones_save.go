@@ -6,10 +6,9 @@ import (
 	"slices"
 	"strings"
 
-	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
-
 	"github.com/google/uuid"
 
+	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/against"
 	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"

@@ -875,6 +875,21 @@ describe('the log of spells, reactions, the fallen and conditions', () => {
     ).toBe(' ataca o Goblin 1 com a Adaga (ataque de oportunidade): acertou, 4 de dano');
   });
 
+  it('names the warlock who gave up the attack to the familiar, and says nothing without one', () => {
+    const sting = {
+      actorLabel: 'Diabrete',
+      targetLabel: 'Goblin',
+      key: 'monster:imp#sting',
+      keyNamePt: 'Ferrão',
+    };
+    expect(logLine(attack({ ...sting, attackGivenUpBy: 'Iara' }))?.text).toBe(
+      ' ataca o Goblin com o Ferrão (Iara cedeu um ataque): acertou',
+    );
+    expect(logLine(attack({ ...sting, attackGivenUpBy: '' }))?.text).toBe(
+      ' ataca o Goblin com o Ferrão: acertou',
+    );
+  });
+
   it('says that an opportunity attack sent the mover back to the reach, or could not', () => {
     const opportunity = {
       actorLabel: 'Pensantus',

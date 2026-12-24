@@ -26,6 +26,8 @@ import { type GenerateIssue, generateIssue } from '../../core/images/imagegen-er
 import { type ImageForm, buildRequest } from '../../core/images/imagegen-form';
 import { ImageRun } from '../../core/images/imagegen-run';
 import { ShownImageClient } from '../../core/images/shown-client';
+import { LeaveDialog } from '../leave-question/leave-dialog';
+import { asksInSheet } from '../leave-question/sheet-leave';
 import { SheetFrame } from '../sheet/sheet-frame/sheet-frame';
 import { injectSheet } from '../sheet/sheet-host';
 import { openImagePicker } from '../gallery-picker/image-picker-dialog/image-picker-dialog';
@@ -72,6 +74,7 @@ import { referencePickerOptions } from './reference-picker';
     GenerateForm,
     GenerateResult,
     GenerateRunning,
+    LeaveDialog,
     MatButtonModule,
     MatIconModule,
     SheetFrame,
@@ -155,6 +158,18 @@ export class ImageGenerateDialog {
   protected readonly instruction = signal('');
   protected readonly editError = signal<string | null>(null);
   protected readonly runPrompt = signal('');
+  /** The text of the form, or of an adjustment, written and not sent. */
+  protected readonly leave = asksInSheet(
+    () => {
+      const stage = this.stage();
+      const typed =
+        stage === 'form'
+          ? this.formState.typed()
+          : stage === 'result' && !!this.instruction().trim();
+      return typed ? 'no pedido de imagem' : null;
+    },
+    () => this.finish(),
+  );
   private generated = 0;
   private lastImageId: string | null = null;
   private readonly lastForm = signal<ImageForm | null>(null);

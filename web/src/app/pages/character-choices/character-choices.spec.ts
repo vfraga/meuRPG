@@ -149,6 +149,7 @@ describe('CharacterChoicesPage', () => {
       expect.anything(),
       ['stored-x', 'stored-a'],
       {},
+      [],
     );
     expect(el.textContent).toContain('Escolha open');
     expect(el.textContent).toContain('Resultado open');
@@ -236,5 +237,79 @@ describe('CharacterChoicesPage', () => {
     const { el } = await open();
 
     expect(el.querySelector('[role="alert"]')?.textContent).toContain('Personagem não encontrado');
+  });
+
+  /** The sheet also owes an ability score increase (#1704), laid from the picks it is sent. */
+  function withIncrease(picks: readonly { choiceKey: string; optionKeys: readonly string[] }[]) {
+    const picked = [...(picks.find((p) => p.choiceKey === 'asi')?.optionKeys ?? [])];
+    return create(ChoiceGroupSchema, {
+      origin: ChoiceOrigin.CLASS,
+      sourceNamePt: 'Guerreiro',
+      classNamePt: 'Guerreiro',
+      level: 4,
+      choices: [
+        create(ChoiceSchema, {
+          key: 'asi',
+          kind: ChoiceKind.ABILITY_SCORE_IMPROVEMENT,
+          level: 4,
+          picks: 2,
+          picked,
+          missing: picked.length > 0 ? 0 : 2,
+          options: [
+            create(ChoiceOptionSchema, {
+              key: 'ability:str',
+              namePt: 'Força',
+              score: 16,
+              room: 2,
+              scoreModifiers: [3, 3, 4],
+            }),
+          ],
+        }),
+      ],
+    });
+  }
+
+  it('shows the increase before the other choices, out of their count, and saves its pick', async () => {
+    client.preview.mockImplementation(
+      (_c: string, _i: string, _s: FullSheet, keys: string[], _t: unknown, picks: never[]) => {
+        const res = answer(keys);
+        res.groups.push(withIncrease(picks));
+        res.done += picks.length > 0 ? 2 : 0;
+        res.total += 2;
+        return Promise.resolve(res);
+      },
+    );
+    const { fixture, el } = await open();
+
+    expect(el.querySelector('app-ability-increases + app-choice-groups')).not.toBeNull();
+    expect(el.querySelector('app-choice-groups')?.textContent).toContain('Escolhas feitas: 1 de 3');
+    expect(save(el).getAttribute('aria-disabled')).toBe('true');
+
+    el.querySelector<HTMLInputElement>('app-ability-increases .row input')!.click();
+    fixture.detectChanges();
+    await settle();
+    fixture.detectChanges();
+
+    expect(client.preview.mock.lastCall![5]).toEqual([
+      { choiceKey: 'asi', optionKeys: ['ability:str'], texts: [] },
+    ]);
+    expect(el.textContent).toContain('16 → 18');
+    save(el).click();
+    await settle();
+    expect(client.complete).toHaveBeenCalledWith('camp-1', 'ch-1', 7, [
+      { choiceKey: 'asi', optionKeys: ['ability:str'], texts: [] },
+    ]);
+  });
+
+  it('draws no list of choices when only the increase is open', async () => {
+    client.preview.mockImplementation(() =>
+      Promise.resolve(
+        create(PreviewChoicesResponseSchema, { groups: [withIncrease([])], done: 0, total: 2 }),
+      ),
+    );
+    const { el } = await open();
+
+    expect(el.querySelector('app-ability-increases .block')).not.toBeNull();
+    expect(el.querySelector('app-choice-groups')).toBeNull();
   });
 });

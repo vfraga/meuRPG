@@ -22,8 +22,11 @@ const (
 	// fiend. It is a part of its own, always rolled with the smite, and the server
 	// counts it only when the target is one: the player is never told why.
 	ExtraDivineSmiteExtra = "divine-smite-extra"
-	ExtraHuntersMark      = "hunters-mark"
-	ExtraColossusSlayer   = "colossus-slayer"
+	// ExtraCastDie starts the key of the die a table feature's option adds to one damage roll of a cast
+	// ("cast-die:<feature>"); no typed damage-type sum covers it.
+	ExtraCastDie        = "cast-die:"
+	ExtraHuntersMark    = "hunters-mark"
+	ExtraColossusSlayer = "colossus-slayer"
 	// The automatic lines.
 	AutoRage                = "rage"
 	AutoImprovedDivineSmite = "improved-divine-smite"

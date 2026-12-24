@@ -38,10 +38,10 @@ export class CombatCalls {
 
   /** Runs a call that answers with the combat: applies it, or says why not. A refusal that means the screen is stale reads the
    * combat again. `false` when it was not made (no combat, another call in the air, or the master's "Cancelar") or failed.
-   * `words` says the refusal when the screen has a sentence of its own for it. */
+   * `words` gives a call its own sentence for a refusal; `''` leaves the usual one. */
   async run(
     call: (e: Encounter) => Promise<Encounter | RuleCancelled>,
-    words: (err: unknown) => string = combatErrorMessage,
+    words?: (err: unknown) => string,
   ): Promise<boolean> {
     const e = this.ctx.encounter();
     if (!e || this.busy()) {
@@ -57,7 +57,7 @@ export class CombatCalls {
       this.ctx.state().apply(answer);
       return true;
     } catch (err) {
-      this.error.set(words(err));
+      this.error.set(words?.(err) || combatErrorMessage(err));
       await this.refreshAfter(err);
       return false;
     } finally {

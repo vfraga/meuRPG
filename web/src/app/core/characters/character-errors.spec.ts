@@ -13,6 +13,7 @@ import {
   characterBlockedMessage,
   contentRef,
   describeCharacterError,
+  missingStep,
   invalidFieldPath,
   livingRefusal,
   pickRefusalAt,
@@ -130,7 +131,7 @@ describe('describeCharacterError', () => {
 });
 
 describe('the manual bonuses over what the rules allow (EXTRA_BONUSES)', () => {
-  it('names the item scores beside the manual bonuses', () => {
+  it('names the item scores beside the manual bonuses, and how an item gets on the sheet', () => {
     const err = new ConnectError('server text', Code.FailedPrecondition, undefined, [
       {
         desc: AbilityScoresRefusalSchema,
@@ -139,7 +140,7 @@ describe('the manual bonuses over what the rules allow (EXTRA_BONUSES)', () => {
     ]);
 
     expect(describeCharacterError(err)).toBe(
-      'Os bônus manuais e os valores com item passam do que a raça e os incrementos no valor de habilidade deixam pôr.',
+      'Os bônus manuais e os valores com item passam do que a raça e os incrementos no valor de habilidade deixam pôr. Item que muda habilidade: o mestre põe na ficha depois de criada.',
     );
   });
 });
@@ -155,6 +156,26 @@ describe('the choices a sheet leaves open (CHOICES_MISSING)', () => {
         },
       },
     ]);
+
+  it('says each step of a list with a choice and an increase, in its order', () => {
+    const mixed = (issues: { field: string; labelPt: string }[]) =>
+      new ConnectError('open', Code.FailedPrecondition, undefined, [
+        {
+          desc: ChoiceRefusalSchema,
+          value: { reason: ChoiceRefusalReason.CHOICES_MISSING, issues },
+        },
+      ]);
+    const style = { field: 'sheet.full.feature_choice_keys', labelPt: 'Estilo de Luta' };
+    const asi = { field: 'sheet.full.extra_ability_bonuses', labelPt: 'Incremento (nível 4)' };
+    const choices = 'Falta uma escolha: Estilo de Luta. Faça-a no passo "Escolhas".';
+    const increase = 'Falta uma escolha: Incremento (nível 4). Faça-o no passo "Habilidades".';
+
+    expect(describeCharacterError(mixed([style, asi]))).toBe(`${choices} ${increase}`);
+    expect(describeCharacterError(mixed([asi, style]))).toBe(`${increase} ${choices}`);
+    expect(missingStep(mixed([style, asi]))).toBe('escolhas');
+    expect(missingStep(mixed([asi, style]))).toBe('atributos');
+    expect(missingStep(mixed([style]))).toBeNull();
+  });
 
   it('names the open choices by the labels the server sends', () => {
     expect(describeCharacterError(missing('Estilo de Luta'))).toBe(

@@ -32,6 +32,10 @@ import { MapHead } from '../map-head/map-head';
 import { MapManage } from '../map-manage/map-manage';
 import { PlayerMap } from '../player-map/player-map';
 import { MapLive, MapLiveClient } from './map-live';
+import { askOnSignOut } from '../../../shared/leave-question/ask-on-sign-out';
+import { LeaveDialog } from '../../../shared/leave-question/leave-dialog';
+import { LeaveQuestion, typedIn } from '../../../shared/leave-question/leave-question';
+import { UnsavedForms } from '../../../shared/leave-question/unsaved-forms';
 
 type Phase = 'loading' | 'ready' | 'gone' | 'error';
 
@@ -57,6 +61,7 @@ const PHASE_OF_STATUS: Partial<Record<string, Phase>> = { gone: 'gone', error: '
 @Component({
   selector: 'app-map-page',
   imports: [
+    LeaveDialog,
     MapEditor,
     MapHead,
     MapManage,
@@ -65,6 +70,7 @@ const PHASE_OF_STATUS: Partial<Record<string, Phase>> = { gone: 'gone', error: '
     PlayerMap,
     RouterLink,
   ],
+  providers: [UnsavedForms],
   templateUrl: './map-page.html',
   styleUrl: './map-page.scss',
 })
@@ -114,6 +120,8 @@ export class MapPage {
   protected readonly visionTick = signal(0);
   private generation = 0;
   private mapId = '';
+  /** "Apagar mapa" worked: there is nothing left to lose on it. */
+  private deleted = false;
   /** The campaign's live stream while it has an open session: the map, its tokens and the fog follow the table. */
   private readonly live = new MapLive({
     open: (campaignId, signal) => this.liveClient.watch(campaignId, signal),
@@ -131,8 +139,18 @@ export class MapPage {
     },
   });
   private readonly editor = viewChild(MapEditor);
+  private readonly forms = inject(UnsavedForms);
+  /** "Sair sem salvar?" while there is no editor to ask it (a phone): the name typed in "Renomear". */
+  protected readonly leave = new LeaveQuestion(
+    () => {
+      const where = this.editor() ? null : this.forms.where();
+      return where === null ? null : typedIn(where);
+    },
+    { browser: true },
+  );
 
   constructor() {
+    askOnSignOut(() => this.confirmLeave());
     inject(DestroyRef).onDestroy(() => this.live.stop());
     this.route.paramMap.pipe(takeUntilDestroyed(inject(DestroyRef))).subscribe((params) => {
       const id = params.get('id');
@@ -150,6 +168,7 @@ export class MapPage {
     const generation = ++this.generation;
     const campaignChanged = campaignId !== this.campaignId();
     this.mapId = mapId;
+    this.deleted = false;
     this.campaignId.set(campaignId);
     this.notice.set(null);
     if (campaignChanged || this.phase() !== 'ready') {
@@ -220,9 +239,9 @@ export class MapPage {
     }
   }
 
-  /** For the route guard: the editor sends or asks about the strokes that wait. */
+  /** For the route guard and "Sair": the editor sends or asks about the strokes that wait, then asks its own question. */
   confirmLeave(): boolean | Promise<boolean> {
-    return this.editor()?.confirmLeave() ?? true;
+    return this.deleted || (this.editor()?.confirmLeave() ?? this.leave.confirm());
   }
 
   protected retry(): void {
@@ -278,6 +297,7 @@ export class MapPage {
     } catch (err) {
       throw new Error(editorErrorMessage(err, 'delete', 'apagar o mapa'), { cause: err });
     }
+    this.deleted = true;
     await this.router.navigate(['/campaigns', this.campaignId()]);
   };
 

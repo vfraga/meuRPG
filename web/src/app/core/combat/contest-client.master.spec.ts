@@ -6,6 +6,7 @@ import {
   ContestSkill,
 } from '../../../gen/meurpg/play/v1/contest_types_pb';
 import { CONNECT_TRANSPORT } from '../connect/transport';
+import { heldDie } from '../held-rolls/held-roll-testing';
 import { encounter } from './combat-testing';
 import { ContestClient } from './contest-client';
 import { contestView, groupCheck, hideAttempt } from './contest-testing';
@@ -124,5 +125,15 @@ describe("ContestClient, the master's calls", () => {
       },
       { rpc: 'closeGroupCheck', groupCheckId: 'gc1', idempotencyKey: 'k3' },
     ]);
+  });
+
+  it('answers a roll for a player that waits with its question, not an error', async () => {
+    const { client } = clientWith();
+    const offer = heldDie(9);
+    (client as unknown as { client: { rollForPlayer: unknown } }).client.rollForPlayer = () =>
+      Promise.resolve({ heldRollOffer: offer });
+    await expect(client.rollForPlayer('c', 'gc1', 'ragna', { faces: [9] }, 'k1')).resolves.toBe(
+      offer,
+    );
   });
 });

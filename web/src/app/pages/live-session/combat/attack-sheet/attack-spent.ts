@@ -1,5 +1,6 @@
 import type { BonusAttackRule } from '../../../../../gen/meurpg/rules/v1/rules_pb';
 import { beamSpentText, bonusSpentText } from '../../../../core/combat/combat-options';
+import { orderSpentOf } from './attack-heading';
 import type { AttackSheetData } from './attack-sheet-types';
 
 export function legendarySpentText(l: { readonly cost: number; readonly label: string }): string {
@@ -10,6 +11,8 @@ export function legendarySpentText(l: { readonly cost: number; readonly label: s
 export function spentText(i: {
   readonly byMaster: boolean;
   readonly asReaction: boolean;
+  /** The chain's familiar's attack, given up by its warlock. */
+  readonly givenUp?: boolean;
   readonly bonusRule: BonusAttackRule | undefined;
   readonly bonusAttacksLeft: number | undefined;
   readonly cantrip: boolean;
@@ -20,6 +23,9 @@ export function spentText(i: {
 }): string {
   if (i.byMaster) {
     return 'A reação dele foi usada.';
+  }
+  if (i.givenUp) {
+    return 'Um ataque seu e a reação do familiar foram usados.';
   }
   if (i.asReaction) {
     return 'Sua reação foi usada.';
@@ -43,17 +49,22 @@ export function spentOf(data: AttackSheetData, name: string, cantrip: boolean): 
   if (data.attackerGone) {
     return '';
   }
-  return data.legendary
-    ? legendarySpentText(data.legendary)
-    : spentText({
-        byMaster: !!data.opportunity?.byMaster,
-        asReaction: !!data.asReaction,
-        bonusRule: data.bonusRule,
-        bonusAttacksLeft: data.bonusAttacksLeft,
-        cantrip,
-        name,
-        beamsLeft: data.beamsLeft,
-        attacksLeft: data.attacksLeft,
-        attacksPerAction: data.attacksPerAction,
-      });
+  if (data.legendary) {
+    return legendarySpentText(data.legendary);
+  }
+  return (
+    orderSpentOf(data) ??
+    spentText({
+      byMaster: !!data.opportunity?.byMaster,
+      asReaction: !!data.asReaction,
+      givenUp: data.givenUpAttack,
+      bonusRule: data.bonusRule,
+      bonusAttacksLeft: data.bonusAttacksLeft,
+      cantrip,
+      name,
+      beamsLeft: data.beamsLeft,
+      attacksLeft: data.attacksLeft,
+      attacksPerAction: data.attacksPerAction,
+    })
+  );
 }

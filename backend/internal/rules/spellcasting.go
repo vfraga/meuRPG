@@ -198,8 +198,9 @@ type spellSheet struct {
 	// bookSpells are the rituals picked for the Book of Ancient Secrets: known, not
 	// prepared and outside the class's numbers.
 	bookSpells []string
-	// alwaysPrepared are the subclass's spells at its class level.
-	alwaysPrepared map[string]bool
+	// alwaysPrepared are the subclasses' spells at their class levels, each with the Portuguese
+	// name of the subclass that gives it (the first in the sheet's class order).
+	alwaysPrepared map[string]string
 
 	// The limits of the casting classes.
 	maxLevel                                    int
@@ -217,7 +218,7 @@ type spellSheet struct {
 func (x *deriver) characterSpells(casters []caster) {
 	s := &spellSheet{
 		x: x, c: x.c, casters: casters,
-		granted: map[string]bool{}, alwaysPrepared: map[string]bool{}, seen: map[string]bool{},
+		granted: map[string]bool{}, alwaysPrepared: map[string]string{}, seen: map[string]bool{},
 		onlySpellbook: true,
 	}
 	s.collectGranted()
@@ -354,8 +355,8 @@ func (s *spellSheet) collectAlwaysPrepared() {
 			continue // an expanded list is spells to choose from, not spells given
 		}
 		for _, ss := range cs.oc.subclass.Spells {
-			if ss.ClassLevel <= cs.oc.level && s.hasChosen(ss.WithFeatures) {
-				s.alwaysPrepared[ss.Spell] = true
+			if ss.ClassLevel <= cs.oc.level && s.hasChosen(ss.WithFeatures) && s.alwaysPrepared[ss.Spell] == "" {
+				s.alwaysPrepared[ss.Spell] = s.c.namePT(cs.oc.subclass.Key)
 			}
 		}
 	}
@@ -556,7 +557,7 @@ func (s *spellSheet) checkSpell(field, key string, offList bool) (*srd51.Spell, 
 		// A granted spell is cast with the feature's own uses, not with a slot.
 		x.issue(IssueSpellLevel, field, "%s é de %dº nível; o personagem conjura até o %dº.", c.namePT(key), sp.Level, s.maxLevel)
 	}
-	if !s.onClassList(sp) && !s.granted[key] && !s.alwaysPrepared[key] && !offList {
+	if !s.onClassList(sp) && !s.granted[key] && s.alwaysPrepared[key] == "" && !offList {
 		x.issue(IssueSpellNotOnList, field, "%s não está na lista de magias do personagem.", c.namePT(key))
 	}
 	return sp, true
@@ -595,7 +596,8 @@ func (s *spellSheet) addKnown() {
 }
 
 // addPrepared adds the prepared spells and returns how many count against the
-// number the classes prepare (the always-prepared and the granted do not).
+// number the classes prepare (the always-prepared and the granted do not), which
+// it also keeps on the sheet.
 func (s *spellSheet) addPrepared() int {
 	x := s.x
 	counted := 0
@@ -605,7 +607,7 @@ func (s *spellSheet) addPrepared() int {
 		if !ok {
 			continue
 		}
-		if !s.alwaysPrepared[key] && !s.granted[key] {
+		if s.alwaysPrepared[key] == "" && !s.granted[key] {
 			counted++
 		}
 		if s.hasSpellbook && s.onlySpellbook && !slices.Contains(x.b.SpellsKnown, key) {
@@ -613,13 +615,21 @@ func (s *spellSheet) addPrepared() int {
 		}
 		s.addSpell(sp, true)
 	}
+	x.d.PreparedSpellsCounted = counted
 	return counted
 }
 
+// addAlwaysPrepared puts the always-prepared spells on the sheet and marks them, the ones
+// the sheet already had too.
 func (s *spellSheet) addAlwaysPrepared() {
 	for _, key := range sortedKeys(s.alwaysPrepared) {
 		if sp, ok := s.c.spells[key]; ok {
 			s.addSpell(sp, true)
+		}
+	}
+	for i := range s.x.d.Spells {
+		if source := s.alwaysPrepared[s.x.d.Spells[i].Spell.Key]; source != "" {
+			s.x.d.Spells[i].AlwaysPrepared, s.x.d.Spells[i].AlwaysPreparedSourcePT = true, source
 		}
 	}
 }

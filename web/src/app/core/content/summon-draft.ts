@@ -111,6 +111,13 @@ export function wholeOf(text: string): number {
   return /^\d+$/.test(t) ? Number(t) : -1;
 }
 
+/** Only a command has a distance: `out` (a clone of the stored message) sends none with another turn mode. */
+export function dropCommandRange(out: TableSummon): void {
+  if (out.turnMode !== TableSummonTurnMode.OWNER_BONUS_ACTION) {
+    out.commandRangeFt = 0;
+  }
+}
+
 /** The summon as the save sends it: the stored message with what the block edits put over it. */
 export function draftToSummon(d: SummonDraft): TableSummon {
   const out = d.base ? clone(TableSummonSchema, d.base) : create(TableSummonSchema);
@@ -118,6 +125,7 @@ export function draftToSummon(d: SummonDraft): TableSummon {
   out.count = d.count;
   out.maxLive = wholeOf(d.maxLive);
   out.turnMode = d.turnMode;
+  dropCommandRange(out);
   out.replaces = d.replaces;
   out.resourceKey = d.resourceKey;
   out.resourceCost = d.base?.resourceCost || 1;

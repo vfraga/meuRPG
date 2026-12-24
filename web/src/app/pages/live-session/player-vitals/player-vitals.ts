@@ -40,6 +40,7 @@ import { focusWithRing } from '../../../core/creatures/focus-ring';
 import { hitDiceLeftWords, totalDiceLeft } from '../../../core/resources/hit-dice-text';
 import { slotRecoveryStates } from '../hit-dice-sheet/slot-recovery';
 import { openHitDice } from '../hit-dice-sheet/hit-dice-sheet';
+import { PrepareNotice } from '../prepare-notice/prepare-notice';
 import { WildPools } from '../../../shared/wild-shape/wild-pools';
 import { PlayerSheetVm, VitalsVm } from '../../../core/play/live-session.types';
 import type { OwnHit } from '../../../core/combat/own-hit';
@@ -79,6 +80,7 @@ interface SlotRowVm {
     EffectPill,
     MatButtonModule,
     MatIconModule,
+    PrepareNotice,
     RouterLink,
     SlotDots,
     WildPools,
@@ -108,6 +110,10 @@ export class PlayerVitals {
 
   /** Whether it is the character's own turn in the combat: the death save is rolled then (SRD 5.1), so off turn the card says so. */
   readonly onTurn = input(false);
+  /** The session combat's status, 0 without one, for the "Preparar magias" notice. */
+  readonly combatStatus = input(0);
+  /** Whether the character is among the combatants. */
+  readonly inCombat = input(false);
   /** The states that are on, each with the rounds left in words ("2 rodadas"; nothing for one that lasts until it ends). */
   protected readonly states = computed(() =>
     (this.vitals().states ?? []).map((s) => ({

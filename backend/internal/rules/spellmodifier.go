@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/PuraFome/meuRPG/backend/internal/rules/formula"
+	"github.com/PuraFome/meuRPG/backend/internal/rules/srd51"
 )
 
 // The spell_modifier effect (table content only): a cast option a feature offers for the spells it
@@ -16,7 +17,7 @@ const (
 	// SpellChangeDamageTypeSwap turns the damage of one of the effect's types into another of them,
 	// which the caster picks at the cast.
 	SpellChangeDamageTypeSwap = "damage_type_swap"
-	// SpellChangeBonusDamage adds a fixed damage, of the spell's own type or of one the effect names.
+	// SpellChangeBonusDamage adds a damage, a fixed number or dice, of the spell's own type or of one the effect names.
 	SpellChangeBonusDamage = "bonus_damage"
 	// SpellChangeExtraDice adds dice of the spell's damage die for each slot level above the spell's own.
 	SpellChangeExtraDice = "extra_dice_per_slot_over"
@@ -52,6 +53,8 @@ type SpellModifier struct {
 	// Bonus is the fixed damage of bonus_damage, of BonusType (empty is the spell's own).
 	Bonus     int
 	BonusType string
+	// Dice and Sides are the dice of a bonus_damage of dice (both 0 for a fixed one).
+	Dice, Sides int
 	// ExtraDice are the dice per slot level above the spell's own.
 	ExtraDice int
 	// Resource is the resource each use spends, Cost uses of it (at least 1); empty for none.
@@ -82,6 +85,9 @@ func spellModifierShape(e *Effect) (field, msg string) {
 	if !slices.Contains(spellChanges, e.SpellChange) {
 		return "spell_change", fmt.Sprintf("unknown spell_change %q", e.SpellChange)
 	}
+	if e.SpellChange != SpellChangeBonusDamage && (e.Dice != "" || e.DiceSides != 0) {
+		return "dice", "only bonus_damage takes dice and dice_sides"
+	}
 	switch e.SpellChange {
 	case SpellChangeDamageTypeSwap:
 		return swapShape(e)
@@ -102,11 +108,16 @@ func swapShape(e *Effect) (field, msg string) {
 }
 
 func bonusShape(e *Effect) (field, msg string) {
+	dice := e.Dice != "" || e.DiceSides != 0
 	switch {
-	case e.Value == "":
-		return "value", "bonus_damage needs a value: the fixed damage added"
+	case e.Value == "" && !dice:
+		return "value", "bonus_damage needs a value or dice: the damage added"
 	case len(e.From) > 0 || e.Count != 0:
-		return "from", "bonus_damage takes value and damage_type only"
+		return "from", "bonus_damage takes value or dice, and damage_type, only"
+	case e.Value != "" && dice:
+		return "value", "bonus_damage takes a value or dice, not both"
+	case dice: // the dice of an extra_damage: the same sides and the same reasons
+		return extraDamageShape(e)
 	}
 	return "", ""
 }
@@ -151,7 +162,10 @@ func (x effectCompiler) spellModifier() error {
 		return err
 	}
 	var err error
-	e.value, err = x.compile(e.Value, formula.Int)
+	if e.value, err = x.compile(e.Value, formula.Int); err != nil {
+		return err
+	}
+	e.dice, err = x.compile(e.Dice, formula.Int)
 	return err
 }
 
@@ -167,6 +181,47 @@ func (b *overlayBuilder) checkSpellModifier(site effectSite, e *Effect) error {
 		return site.fail(".resource", ReasonReference, "the option spends %q, which no resource effect of this entry or its class defines", e.Resource)
 	}
 	return b.checkAffordable(site, e)
+}
+
+// SpellModifierAlwaysOn says the option applies without being chosen: it spends no resource and is not a swap.
+func SpellModifierAlwaysOn(resource, change string) bool {
+	return resource == "" && change != SpellChangeDamageTypeSwap
+}
+
+// SpellModifierFits says the option is for a spell of that level and school that deals damage of those types: the
+// spell deals damage and is what appliesTo names.
+func SpellModifierFits(appliesTo string, level int, school string, types []string) bool {
+	if len(types) == 0 {
+		return false
+	}
+	switch appliesTo {
+	case SpellAppliesDamageSpell:
+		return true
+	case SpellAppliesCantrip:
+		return level == 0
+	}
+	return appliesTo == school || slices.Contains(types, appliesTo)
+}
+
+// cantripBonuses is what the always-on bonus_damage options add to the attack line of a cantrip: own is the fixed
+// damage of the line's type (or of no type of its own), others the ones of another damage type.
+func (x *deriver) cantripBonuses(s *srd51.Spell) (own int, others []DamageBonus) {
+	types := make([]string, 0, len(s.Damage))
+	for _, d := range s.Damage {
+		types = append(types, d.DamageType)
+	}
+	for _, m := range x.d.SpellModifiers {
+		// A die is rolled with the damage, so the line keeps none of it.
+		if m.Change != SpellChangeBonusDamage || m.Dice > 0 || !SpellModifierAlwaysOn(m.Resource, m.Change) || !SpellModifierFits(m.AppliesTo, s.Level, s.School, types) {
+			continue
+		}
+		if m.BonusType == "" || m.BonusType == types[0] {
+			own += m.Bonus
+			continue
+		}
+		others = append(others, DamageBonus{Key: m.Key, NamePT: m.NamePT, DamageType: m.BonusType, DamageTypeNamePT: x.c.namePT(m.BonusType), Amount: m.Bonus})
+	}
+	return own, others
 }
 
 // spellModifiers fills Derived.SpellModifiers from the spell_modifier effects the character has. A resource
@@ -186,6 +241,27 @@ func (x *deriver) spellModifiers() {
 	}
 }
 
+// cantripOptions writes the always-on bonus damage on the attack lines of the cantrips. The options are a
+// player's character's: the lines of any other sheet stay plain.
+func (x *deriver) cantripOptions() {
+	if x.b.NotPlayerCharacter {
+		return
+	}
+	for i := range x.d.Attacks {
+		a := &x.d.Attacks[i]
+		s, ok := x.c.spells[a.Key]
+		if !ok || s.Level != 0 {
+			continue
+		}
+		own, others := x.cantripBonuses(s)
+		if own != 0 {
+			a.DamageDice.Bonus += own
+			a.Damage = withModifier(a.SpellDice, a.DamageDice.Bonus)
+		}
+		a.DamageBonuses = others
+	}
+}
+
 // spellModifierOf works out one spell_modifier for the character: the cost (at least 1) and the fixed damage. A
 // fixed damage the formulas do not give is an Issue and leaves the effect out.
 func (x *deriver) spellModifierOf(a activeEffect) (SpellModifier, bool) {
@@ -199,6 +275,9 @@ func (x *deriver) spellModifierOf(a activeEffect) (SpellModifier, bool) {
 			m.Cost = max(n, 1)
 		}
 	}
+	if e.dice != nil {
+		return x.spellModifierDice(a, m)
+	}
 	if e.value == nil {
 		return m, true
 	}
@@ -211,9 +290,20 @@ func (x *deriver) spellModifierOf(a activeEffect) (SpellModifier, bool) {
 	return m, true
 }
 
+// spellModifierDice works out the dice of a bonus_damage, within the bounds of an extra_damage's.
+func (x *deriver) spellModifierDice(a activeEffect, m SpellModifier) (SpellModifier, bool) {
+	n, err := a.effect.dice.Int(x.env)
+	if err != nil || n < 1 || n > maxExtraDice {
+		x.issue(IssueFormula, "", "Um efeito de %s foi ignorado: o dano da opção de magia não é válido.", m.NamePT)
+		return m, false
+	}
+	m.Dice, m.Sides = n, a.effect.DiceSides
+	return m, true
+}
+
 var spellChangeNms = map[string][2]string{
 	SpellChangeDamageTypeSwap: {"Trocar o tipo de dano", "O dano de um dos tipos da lista vira outro tipo da lista, à escolha de quem conjura."},
-	SpellChangeBonusDamage:    {"Dano extra fixo", "Soma um dano fixo à magia, do tipo dela ou de um tipo que a entrada diz."},
+	SpellChangeBonusDamage:    {"Dano extra", "Soma um dano à magia, um número fixo ou dados, do tipo dela ou de um tipo que a entrada diz."},
 	SpellChangeExtraDice:      {"Dados extras por nível do espaço", "Soma dados do dado de dano da magia para cada nível do espaço de magia acima do nível da própria magia."},
 }
 

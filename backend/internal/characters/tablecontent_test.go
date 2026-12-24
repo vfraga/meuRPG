@@ -1515,7 +1515,7 @@ func TestTableContentTheClientNeverSetsTheContentRevision(t *testing.T) {
 	}
 	// Level-up: Toren, a Fighter 3 with 2,700 XP (level 4 is his), after a second table write.
 	master.addEntry(t, campaign, testBackground("Outro fundo"))
-	toren := &charactersv1.CharacterSheet{Content: &charactersv1.CharacterSheet_Full{Full: &charactersv1.FullSheet{
+	toren := payIncreases(&charactersv1.CharacterSheet{Content: &charactersv1.CharacterSheet_Full{Full: &charactersv1.FullSheet{
 		BaseScores:        &rulesv1.AbilityScores{Strength: 15, Dexterity: 12, Constitution: 14, Intelligence: 8, Wisdom: 10, Charisma: 10},
 		RaceKey:           "race:human",
 		Background:        &charactersv1.FullSheet_BackgroundKey{BackgroundKey: "background:acolyte"},
@@ -1527,7 +1527,7 @@ func TestTableContentTheClientNeverSetsTheContentRevision(t *testing.T) {
 		ExperiencePoints:  6500,
 		ContentRevision:   999,
 		KnownIssues:       []string{"z|z"},
-	}}}
+	}}})
 	tc := player.create(t, campaign, charactersv1.CharacterKind_CHARACTER_KIND_PLAYER, "Toren", toren)
 	if got := tc.GetSheet().GetFull().GetContentRevision(); got != 2 {
 		t.Fatalf("Toren's revision = %d, want 2", got)

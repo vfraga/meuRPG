@@ -149,6 +149,15 @@
   background: var(--mr-danger-surface);
 }
 
+// A commanded creature under its owner: indented, and its line wraps rather than being cut.
+.row--under {
+  padding-inline-start: 16px;
+
+  .row__lead {
+    white-space: normal;
+  }
+}
+
 .row__head {
   display: grid;
   grid-template-columns: 36px minmax(0, 1fr) auto 20px;

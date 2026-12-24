@@ -39,6 +39,9 @@
         <h1 class="head__name">{{ s.creature.name }}</h1>
         <p class="head__sub">{{ subtitle() }}</p>
         <p class="head__origin">{{ origin() }}@if (tableNote()) { <app-table-mark [fromTable]="true" /> }</p>
+        @if (s.creature.staysPt) {
+          <p class="stays"><mat-icon aria-hidden="true">schedule</mat-icon><span>{{ s.creature.staysPt }}</span></p>
+        }
       </div>
     </header>
 

@@ -160,7 +160,9 @@ export class CreaturePage {
       return `Como familiar, ${name} não ataca. Pode fazer as outras ações e entregar magias de toque (livro de regras).`;
     }
     if (s.creature.attack === CreatureAttack.REACTION) {
-      return `${name} só ataca com a reação, quando alguém sai do alcance dele.`;
+      // The master reads it too, and the attack given up is not theirs.
+      const whose = s.isMaster ? `um ataque de ${s.ownerName}` : 'um ataque seu';
+      return `Na vez de ${s.ownerName}, o familiar só ataca, com a reação. Gasta ${whose} e a reação do familiar.`;
     }
     return '';
   });

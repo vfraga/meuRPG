@@ -151,8 +151,12 @@ function bonusDiceNote(e: CombatLogEntry): string {
     .join('');
 }
 
-/** " (ataque de oportunidade)" for a reaction attack that is not the use of a readied action. */
-function opportunityNote(e: CombatLogEntry, readied: boolean): string {
+/** " (Iara cedeu um ataque)" for the familiar's attack, when the reader sees the warlock; " (ataque de
+ * oportunidade)" for a reaction attack that is not the use of a readied action. */
+function attackNote(e: CombatLogEntry, readied: boolean): string {
+  if (e.attackGivenUpBy) {
+    return ` (${e.attackGivenUpBy} cedeu um ataque)`;
+  }
   return e.asReaction && !readied ? ' (ataque de oportunidade)' : '';
 }
 
@@ -166,7 +170,7 @@ function duplicateAttackText(e: CombatLogEntry, readied: boolean, ctx?: LogConte
   const name = ctx && !ctx.players.has(target) ? the(target) : target;
   const weapon = e.keyNamePt ? ` com ${e.keyNamePt}` : '';
   const notes = `${bonusDiceNote(e)}${powerAttackNote(e.powerAttack)}`;
-  return ` atacou ${name}${weapon}${opportunityNote(e, readied)}${notes}${duplicateOutcome(e.duplicateRoll!)}`;
+  return ` atacou ${name}${weapon}${attackNote(e, readied)}${notes}${duplicateOutcome(e.duplicateRoll!)}`;
 }
 
 function duplicateOutcome(d: { readonly destroyed: boolean; readonly left: number }): string {
@@ -204,8 +208,8 @@ export function attackText(e: CombatLogEntry, readied = false, ctx?: LogContext)
   const target = targetOf(e);
   const weapon = e.keyNamePt ? ` com ${the(e.keyNamePt)}` : '';
   const verb = isShot(e.key) ? `atira ${inThe(target)}` : `ataca ${the(target)}`;
-  const opportunity = opportunityNote(e, readied);
-  let out = ` ${verb}${weapon}${opportunity}: ${e.outcome === AttackOutcome.CRITICAL_HIT ? 'crítico' : e.outcome === AttackOutcome.MISS ? 'errou' : 'acertou'}`;
+  const note = attackNote(e, readied);
+  let out = ` ${verb}${weapon}${note}: ${e.outcome === AttackOutcome.CRITICAL_HIT ? 'crítico' : e.outcome === AttackOutcome.MISS ? 'errou' : 'acertou'}`;
   out += coverNote(e);
   out += bonusDiceNote(e);
   out += powerAttackNote(e.powerAttack);

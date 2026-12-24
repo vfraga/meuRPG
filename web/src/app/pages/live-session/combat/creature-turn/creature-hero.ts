@@ -1,7 +1,7 @@
 import { Component, ElementRef, computed, effect, input, output, viewChild } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 
-import type { Encounter } from '../../../../../gen/meurpg/play/v1/combat_pb';
+import type { Combatant, Encounter } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import {
   creatureTurnTitle,
   endLabel as endLabelOf,
@@ -10,6 +10,7 @@ import {
   partLeftSentence,
 } from '../../../../core/combat/creature-names';
 import { roundLabel, turnBanner } from '../../../../core/combat/combat-view';
+import { leftSentence } from '../../../../core/combat/joint-turn';
 import { type MineTab } from '../../../../core/combat/mine';
 import { tieNumbers } from '../../../../core/format/text';
 import { mediaQuery } from '../../../../shared/map-view/media-query';
@@ -28,11 +29,40 @@ import { EndTurn } from '../turn-panel/end-turn';
   selector: 'app-creature-hero',
   imports: [EndPart, EndTurn, MatIconModule],
   template: `
-    <section class="hero" [class.hero--turn]="acting()" aria-label="Vez das suas criaturas">
-      <span class="mr-label hero__kicker">{{ round() }} · {{ encounter().name }}</span>
+    <section
+      class="hero"
+      [class.hero--turn]="framed()"
+      [class.hero--command]="command()"
+      [attr.aria-label]="region()"
+    >
+      @if (!command() || !desktop()) {
+        <span class="mr-label hero__kicker">{{ round() }} · {{ encounter().name }}</span>
+      }
       <div class="hero__banner" role="status" aria-live="polite">
         <h2 #hero class="hero__title" tabindex="-1">{{ title() }}</h2>
       </div>
+      @if (command() && desktop()) {
+        <p class="hero__next hero__line">{{ commandLine() }}</p>
+        @if (ownerTurn(); as own) {
+          <div class="hero__end hero__end--side">
+            @if (joint()) {
+              <app-end-part [left]="partLeft()" [busy]="busy()" (asked)="asked.emit($event)" (endPart)="endOwnTurn.emit()" />
+            } @else {
+              <app-end-turn
+                [own]="own"
+                [label]="ownerLabel()"
+                [filled]="true"
+                [attacksLeft]="attacksLeft()"
+                [surprised]="surprised()"
+                [settling]="settling()"
+                [busy]="busy()"
+                [waiting]="waiting()"
+                (endTurn)="endOwnTurn.emit()"
+              />
+            }
+          </div>
+        }
+      }
       @if (after(); as a) {
         <p class="hero__next">{{ a }}</p>
       }
@@ -42,7 +72,7 @@ import { EndTurn } from '../turn-panel/end-turn';
           <p>{{ note() }}</p>
         </div>
       }
-      @if (desktop() && acting()) {
+      @if (desktop() && acting() && !command()) {
         <div class="hero__end">
           @if (group()) {
             <app-end-part
@@ -73,6 +103,17 @@ export class CreatureHero {
   /** What the turn waits for, and what the last move said: lines under the title. */
   readonly note = input('');
 
+  /** A commanded creature's header has the owner's own "Encerrar turno" (#874): the owner while its turn may be ended. */
+  readonly ownerTurn = input<Combatant | null>(null);
+  /** The master's page: it is the owner's turn and its end button is elsewhere; the region names the owner. */
+  readonly actingFor = input('');
+  readonly attacksLeft = input(0);
+  readonly surprised = input(false);
+  readonly settling = input(false);
+  readonly endOwnTurn = output<void>();
+  /** In a joint turn, who else must end: the owner then ends only its part (asked first). */
+  readonly joint = input<readonly string[] | null>(null);
+
   /** "Encerrar a parte dos Lobos" / "Encerrar a vez do Nanquim": the whole tab ends. */
   readonly endPart = output<void>();
   /** The question to end the part is open (the tabs above are inert until it is answered). */
@@ -81,12 +122,36 @@ export class CreatureHero {
   private readonly heading = viewChild<ElementRef<HTMLElement>>('hero');
   protected readonly desktop = mediaQuery('(min-width: 1024px)');
 
+  protected readonly command = computed(() => !!this.tab().command);
   protected readonly acting = computed(() => this.tab().state === 'turn');
+  protected readonly framed = computed(() =>
+    this.command() ? !!this.ownerTurn() || !!this.actingFor() : this.acting(),
+  );
+  protected readonly region = computed(() =>
+    this.actingFor() ? `Vez das criaturas de ${this.actingFor()}` : 'Vez das suas criaturas',
+  );
+  /** "Rodada 2 · Torre de Vidro · depois de você: Goblin 1". */
+  protected readonly commandLine = computed(() => {
+    const mine = this.ownerTurn() || this.actingFor();
+    const after = mine ? turnBanner(this.encounter()).after : null;
+    const where = `${this.round()} · ${this.encounter().name}`;
+    return after ? `${where} · ${this.tab().command?.after}: ${after.name}` : where;
+  });
+  protected readonly ownerLabel = computed(() =>
+    this.surprised() ? 'Passar o turno' : 'Encerrar turno',
+  );
+  protected readonly partLeft = computed(() => {
+    const own = this.ownerTurn();
+    return own ? leftSentence(own) : '';
+  });
   protected readonly group = computed(() => this.tab().members.length > 1);
   protected readonly round = computed(() => tieNumbers(roundLabel(this.encounter().round)));
   protected readonly name = computed(() => groupName(this.tab().members));
   protected readonly title = computed(() => {
     const t = this.tab();
+    if (t.command) {
+      return t.command.title;
+    }
     if (t.state === 'turn') {
       return creatureTurnTitle(this.encounter(), t.members, true);
     }
@@ -112,11 +177,12 @@ export class CreatureHero {
   protected readonly left = computed(() => partLeftSentence(this.tab().acting));
 
   constructor() {
-    // Focus moves to the title when the turn arrives, once, so the next Tab reaches the blocks.
-    let was = false;
+    // Focus moves to the title when the turn arrives, once, so the next Tab reaches the blocks; and when a commanded
+    // creature's page opens, as the button that opened it may be gone ("Abrir" on the owner's tab).
+    let was = '';
     effect(() => {
-      const now = this.acting();
-      if (now && !was) {
+      const now = this.command() || this.acting() ? this.tab().id : '';
+      if (now && now !== was) {
         queueMicrotask(() => this.heading()?.nativeElement.focus({ preventScroll: true }));
       }
       was = now;

@@ -36,6 +36,7 @@ import {
   treasureErrors,
 } from './treasure-draft';
 import { PointFoot } from './point-foot';
+import { takeSaved } from '../point-panel/take-saved';
 
 /**
  * The panel of a Tesouro point (E9-02 5, MR-041): its name, "Descrição para os jogadores" (what is inside: they read it
@@ -132,6 +133,8 @@ export class TreasurePointPanel {
   private readonly undo = viewChild('undo', { read: ElementRef<HTMLButtonElement> });
   private readonly form = viewChild<ElementRef<HTMLElement>>('form');
   private currentId = '';
+  /** The draft the last `changes()` read. */
+  private sent: TreasureDraft | null = null;
 
   constructor() {
     effect(() => {
@@ -172,7 +175,21 @@ export class TreasurePointPanel {
     if (hasTreasureErrors(this.errors())) {
       return null;
     }
-    return treasureChangesOf(this.draft(), this.point());
+    this.sent = this.draft();
+    const changes = treasureChangesOf(this.sent, this.point());
+    if (!changes) {
+      this.adopt(this.point());
+    }
+    return changes;
+  }
+
+  /** The save worked (or there was nothing to send): what was not typed since `changes()` is what the server kept. */
+  adopt(point: MapPoint): void {
+    this.draft.set(takeSaved(this.draft(), this.sent ?? this.draft(), treasureDraftOf(point)));
+  }
+
+  unsaved(): boolean {
+    return this.dirty();
   }
 
   discard(): void {

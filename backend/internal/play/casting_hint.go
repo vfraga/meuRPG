@@ -106,7 +106,7 @@ func (s *Service) charactersOfNews(ctx context.Context, tx pgx.Tx, n castNews) (
 	var ids []string
 	for _, r := range n.casts {
 		ids = append(ids, r.CasterID)
-		for _, t := range castTargetsOf(r) {
+		for _, t := range castrow.OfCharacters(castTargetsOf(r)) {
 			ids = append(ids, t.ID)
 		}
 	}

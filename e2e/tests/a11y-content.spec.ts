@@ -16,6 +16,7 @@ import { changeGuardianSkillListRPC, createGuardianRPC, createSheetRPC, emptyTab
 import { openCombatPanel } from './combat-layout';
 import { waitForEncounterRevision } from './revision-support';
 import { expectScreenPasses, open } from './a11y-support';
+import { leaveAnyway } from './leave-support';
 
 /**
  * The character editor's rolls and the spell "?" (MR-004, E6-20 to E6-23):
@@ -48,7 +49,7 @@ async function scanEditorRolls(browser: Browser, colorScheme: 'light' | 'dark', 
       await page.getByRole('button', { name: /^Força: colocar o/ }).click();
       await page.getByRole('button', { name: /^\d+ [\d ]*Livre$/ }).first().click();
     } else {
-      await page.getByLabel('Força', { exact: true }).selectOption({ index: 1 });
+      await page.getByRole('combobox', { name: 'Força', exact: true }).selectOption({ index: 1 });
     }
     await expectScreenPasses(page, `Habilidades, Rolar 4d6 ${where}`);
 
@@ -1580,7 +1581,7 @@ async function scanPickLists(browser: Browser, colorScheme: 'light' | 'dark', wi
     // leaves a pick the sources cannot hold together: the server's sentence is the error of that skill's field.
     const characterId = await createSheetRPC(page, campaignId, icaroSheetWith(guardian, raceKey, ['skill:athletics', 'skill:nature', 'skill:stealth']));
     const edit = `/campaigns/${campaignId}/characters/${characterId}/edit`;
-    await open(page, edit);
+    await leaveAnyway(page, () => open(page, edit));
     skills = await openSkills();
     // The expertise list is cut too: only athletics and nature take it, and the skill taken on outside them has its box off.
     await expect(skills.getByRole('checkbox', { name: 'Especialização em Atletismo' })).toBeEnabled();
@@ -1619,7 +1620,7 @@ async function scanPickLists(browser: Browser, colorScheme: 'light' | 'dark', wi
     // The refusal is the error of that option in the marked "Escolhas" step. The section is named by the choice's own title, "Ferramenta";
     // the trait's name is on its origin line.
     await updateEntryRPC(m, campaignId, raceKey, 'tableRace', skillTraitRaceBody(['skill:stealth'], ['skill:nature'], ['proficiency:smiths-tools', 'proficiency:tinkers-tools', 'proficiency:thieves-tools']));
-    await open(page, edit);
+    await leaveAnyway(page, () => open(page, edit));
     await page.getByRole('tab', { name: /^Escolhas/ }).click();
     const toolCard = page.getByRole('region', { name: 'Ferramenta', exact: true });
     // After the master narrowed the trait, the editor asks the server again (PreviewCharacter and PreviewChoices, seen after the save).
@@ -1670,7 +1671,7 @@ async function scanPickLists(browser: Browser, colorScheme: 'light' | 'dark', wi
     // The master narrows the lists: stealth is in none, and the stored sheet still holds it.
     await changeGuardianSkillListRPC(m, campaignId, guardian, ['skill:athletics', 'skill:nature']);
     await updateEntryRPC(m, campaignId, raceKey, 'tableRace', skillTraitRaceBody(['skill:animal-handling']));
-    await open(page, edit);
+    await leaveAnyway(page, () => open(page, edit));
     skills = await openSkills();
     await expect(skills.getByRole('checkbox', { name: 'Acrobacia', exact: true })).toHaveCount(0);
     await expect(skills.getByRole('checkbox', { name: 'Furtividade', exact: true })).toBeChecked();
@@ -1987,3 +1988,63 @@ test('a opção que pede a característica passa no axe e nas conferências de l
 test('a opção que pede a característica passa no axe e nas conferências de layout no tema escuro, no celular', { tag: ['@a11y', '@MR-025', '@RN-23'] }, async ({ browser }) => {
   await scanOptionOfferedBy(browser, 'dark', 390);
 });
+
+// The editor of what a creature commanded by its owner's bonus action brings (#874): a feat's spell change "Dano extra"
+// with its dice filled, and a feature's summon with "Com o bônus do dono" that a spell slot also pays. A phone reads the
+// entry; a tablet and a computer edit it.
+async function scanOwnerBonusEditors(browser: Browser, colorScheme: 'light' | 'dark'): Promise<void> {
+  const context = await browser.newContext({ storageState: authStatePath('Mestre Teste'), colorScheme, viewport: { width: 390, height: 844 } });
+  const m = await context.newPage();
+  const scanWidths = async (screen: string, route: string, edits: () => Locator) => {
+    for (const width of [390, 768, 1280]) {
+      await m.setViewportSize({ width, height: width < 768 ? 844 : 900 });
+      await open(m, route);
+      await expect(width < 768 ? m.getByText('Para criar ou editar, abra o conteúdo da mesa no notebook.') : edits()).toBeVisible();
+      await expectScreenPasses(m, `${screen} (${colorScheme}, ${width}px)`);
+    }
+  };
+  try {
+    await m.goto('/');
+    const campaignId = await masterCampaign(m, `Acessibilidade bônus do dono ${Date.now()}`);
+    const feat = await createEntryRPC(m, campaignId, 'tableFeat', {
+      namePt: 'Chama Teimosa',
+      descPt: ['As suas magias de dano queimam um pouco mais.'],
+      effects: [{ type: 'spell_modifier', appliesTo: 'damage_spell', spellChange: 'bonus_damage', dice: '2', diceSides: 6 }],
+    });
+    await scanWidths('Editor de talento, o dano extra de uma magia em dados', entryRoute(campaignId, feat), () => m.getByLabel('Lados do dado', { exact: true }));
+    await expect(m.getByLabel('Dados (quantos)', { exact: true })).toHaveValue('2');
+    await expect(m.getByLabel('Lados do dado', { exact: true })).toHaveValue('6');
+    await expect(m.getByLabel('O que muda na magia').locator('option:checked')).toHaveText('Dano extra');
+
+    const creature = await createEntryRPC(m, campaignId, 'tableCreature', creatureBody());
+    const feature = await createEntryRPC(m, campaignId, 'tableClassFeature', {
+      namePt: 'Canhão de Guarda',
+      descPt: ['Um companheiro atende ao seu chamado.'],
+      classKey: 'class:druid',
+      level: 1,
+      effects: [{ type: 'resource', resource: 'cargas', max: '1', recharge: 'long_rest' }],
+      summon: {
+        creatureKeys: [creature],
+        count: '1',
+        maxLive: 1,
+        resourceKey: 'cargas',
+        slotMinLevel: 2,
+        commandRangeFt: 60,
+        turnMode: 'TABLE_SUMMON_TURN_MODE_OWNER_BONUS_ACTION',
+        replaces: 'TABLE_SUMMON_REPLACES_NONE',
+      },
+    });
+    const bonus = () => m.locator('app-summon-block').getByRole('radio', { name: /Com o bônus do dono/ });
+    await scanWidths('Editor de característica, a invocação comandada pela ação bônus', entryRoute(campaignId, feature), () => m.locator('app-summon-block label', { hasText: 'Com o bônus do dono' }));
+    await expect(bonus()).toBeChecked();
+  } finally {
+    await context.close();
+  }
+}
+
+for (const [colorScheme, theme] of [['light', 'claro'], ['dark', 'escuro']] as const) {
+  test(`o dano extra em dados e a invocação comandada pela ação bônus no editor passam no axe e nas conferências de layout no tema ${theme}`, { tag: ['@a11y', '@MR-025', '@RN-23'] }, async ({ browser }) => {
+    test.setTimeout(240_000);
+    await scanOwnerBonusEditors(browser, colorScheme);
+  });
+}

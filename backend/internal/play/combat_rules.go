@@ -7,6 +7,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/seat"
 )
 
 // The combat's own arithmetic: the turn order, whose turn comes next, the
@@ -57,7 +58,7 @@ const (
 // the place they already hold (order_index), which is where the master's
 // decision lives (SetInitiativeOrder). Combatants without an initiative yet
 // come last, in the place they hold. A controlled mount that carries a rider sits
-// right after it. It does not change cs.
+// right after it, and a commanded creature right after its owner, before the mount. It does not change cs.
 func orderCombatants(cs []playdb.Combatant) []playdb.Combatant {
 	out := slices.Clone(cs)
 	slices.SortStableFunc(out, func(a, b playdb.Combatant) int {
@@ -75,7 +76,7 @@ func orderCombatants(cs []playdb.Combatant) []playdb.Combatant {
 			cmp.Compare(a.OrderIndex, b.OrderIndex),
 		)
 	})
-	return mountsAfterRiders(out)
+	return seat.AfterOwners(mountsAfterRiders(out), seatOf)
 }
 
 // sameTie says whether two combatants are tied: the same total and the same
@@ -90,7 +91,7 @@ func unresolvedTies(cs []playdb.Combatant) map[string]bool {
 	out := map[string]bool{}
 	for i, a := range cs {
 		for _, b := range cs[i+1:] {
-			if sameTie(a, b) && !joinedPair(a, b) && (!a.TieOrdered || !b.TieOrdered) { // a mount has its rider's total: no tie to order
+			if sameTie(a, b) && !joinedPair(a, b) && !a.ActsOnOwnerBonus && !b.ActsOnOwnerBonus && (!a.TieOrdered || !b.TieOrdered) { // a mount has its rider's total: no tie to order
 				out[a.ID], out[b.ID] = true, true
 			}
 		}

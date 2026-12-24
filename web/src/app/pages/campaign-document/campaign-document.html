@@ -97,20 +97,7 @@
       }
     }
 
-    @if (leaving()) {
-      <app-doc-dialog
-        icon="edit_off"
-        heading="Sair sem salvar?"
-        subtitle="O texto que você escreveu ainda não foi salvo."
-        (closed)="answerLeave(false)"
-      >
-        <p class="leave">Se sair agora, o rascunho se perde: ele fica só neste navegador, na memória.</p>
-        <button dialogFooter matButton type="button" (click)="answerLeave(false)">Continuar editando</button>
-        <button dialogFooter matButton="outlined" type="button" class="leave__discard" (click)="answerLeave(true)">
-          Sair e descartar
-        </button>
-      </app-doc-dialog>
-    }
+    <app-leave-question [leave]="leave" />
   }
 }
 

@@ -10,6 +10,7 @@ import (
 	charactersv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/characters/v1"
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
+	"github.com/PuraFome/meuRPG/backend/internal/play/coverwire"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
@@ -311,11 +312,11 @@ func TestRangedAttackCoverIsIgnoredOnlyAtRange(t *testing.T) {
 		{"a melee spell attack", link.Spell{AttackType: "melee"}, false},
 		{"a Dexterity save", link.Spell{SaveAbility: "dex", RangeFt: 150}, false},
 	} {
-		if got := spellIgnoresCover(spells, tc.sp); got != tc.want {
+		if got := coverwire.SpellIgnores(spells, tc.sp); got != tc.want {
 			t.Errorf("%s: spellIgnoresCover = %v, want %v", tc.name, got, tc.want)
 		}
 	}
-	if spellIgnoresCover(weapons, link.Spell{AttackType: "ranged"}) {
+	if coverwire.SpellIgnores(weapons, link.Spell{AttackType: "ranged"}) {
 		t.Error("the weapon switch makes a spell attack ignore cover")
 	}
 
@@ -336,12 +337,12 @@ func TestRangedAttackCoverIsIgnoredOnlyAtRange(t *testing.T) {
 		t.Errorf("three-quarters cover ignored = %+v, want none, unrestricted", got)
 	}
 	listed := &playv1.TargetInReach{Cover: playv1.CoverDegree_COVER_DEGREE_HALF, CoverSource: playv1.CoverSource_COVER_SOURCE_MARK}
-	clearPartialCover(listed)
+	coverwire.ClearPartial(listed)
 	if listed.GetCover() != playv1.CoverDegree_COVER_DEGREE_NONE || listed.GetCoverSource() != playv1.CoverSource_COVER_SOURCE_UNSPECIFIED {
 		t.Errorf("a listed half cover cleared = %v, want none", listed)
 	}
 	walled := &playv1.TargetInReach{Cover: playv1.CoverDegree_COVER_DEGREE_TOTAL, CoverSource: playv1.CoverSource_COVER_SOURCE_MAP, Untargetable: true}
-	clearPartialCover(walled)
+	coverwire.ClearPartial(walled)
 	if walled.GetCover() != playv1.CoverDegree_COVER_DEGREE_TOTAL {
 		t.Errorf("a listed total cover cleared = %v, want it total", walled)
 	}

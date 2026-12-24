@@ -17,6 +17,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/db"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
+	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/rulewarn"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -501,7 +502,7 @@ func (s *Service) revivifyCaster(ctx context.Context, c *combatTx, m authz.Membe
 	if err := s.refuseInShape(ctx, c, caster); err != nil {
 		return caster, nil, err
 	}
-	opts, err := s.optionsOf(ctx, c.tx, m.CampaignID, caster)
+	opts, err := s.optionsOf(link.Declaring(ctx, revivifyKey, c.replay != nil), c.tx, m.CampaignID, caster)
 	if err != nil {
 		return caster, nil, err
 	}

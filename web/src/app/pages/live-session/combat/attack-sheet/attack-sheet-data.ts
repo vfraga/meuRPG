@@ -3,6 +3,7 @@ import { create } from '@bufbuild/protobuf';
 import type { DiceMode, DicePreference } from '../../../../../gen/meurpg/campaigns/v1/campaigns_pb';
 import {
   type Combatant,
+  CreatureAttack,
   CombatantSchema,
   type Encounter,
   type GetTurnOptionsResponse,
@@ -21,6 +22,7 @@ import {
 import { magicBonusOf } from '../../../../core/combat/combat-options';
 import { tradesOf } from '../../../../core/combat/power-attack-trade';
 import { isPlayer } from '../../../../core/combat/combat-view';
+import { orderSpendOf } from '../../../../core/combat/commanded-words';
 import type { CombatState } from '../../../../core/combat/combat-state';
 import type { AttackSheetData } from './attack-sheet';
 
@@ -142,6 +144,21 @@ function sheetMagicBonus(req: AttackSheetRequest, option: AttackOption | undefin
   return req.master || req.thrown ? 0 : magicBonusOf(option);
 }
 
+/** The attack of the chain's familiar is one its warlock gives up: the one place that reads it from the creature. */
+function givenUpOf(attacker: Combatant): Pick<AttackSheetData, 'givenUpAttack'> {
+  return attacker.creatureAttack === CreatureAttack.REACTION ? { givenUpAttack: true } : {};
+}
+
+/** What a commanded creature's attack spends. It has no reaction. */
+function orderOf(req: AttackSheetRequest): Pick<AttackSheetData, 'order'> {
+  // A held roll has spent nothing yet: only a pending damage is of an attack already paid.
+  const reopened = !!req.resume;
+  const order = req.asReaction
+    ? undefined
+    : orderSpendOf(req.encounter, req.attacker, req.master, reopened);
+  return order ? { order } : {};
+}
+
 /** What the attack sheet is handed, or `null` when the attack is not among the options (nothing to open). */
 export function attackSheetData(req: AttackSheetRequest): AttackSheetData | null {
   const found = attackFor(req);
@@ -166,6 +183,8 @@ export function attackSheetData(req: AttackSheetRequest): AttackSheetData | null
     preference: req.preference,
     state: req.state,
     asReaction: req.asReaction,
+    ...givenUpOf(req.attacker),
+    ...orderOf(req),
     master: req.master,
     ...(req.catchWindowId ? { catchWindowId: req.catchWindowId } : {}),
     ...(req.useExtraAction ? { useExtraAction: req.useExtraAction } : {}),
@@ -186,9 +205,18 @@ export function attackSheetData(req: AttackSheetRequest): AttackSheetData | null
   };
 }
 
-/** The sheet's accessible name: an opportunity attack says so; a creature's attack names who attacks. */
-export function attackAriaLabel(attack: Attack, asReaction: boolean, creature?: Combatant): string {
+/** The sheet's accessible name: an opportunity attack says so; a creature's attack names who attacks, and one given up
+ * by the warlock says it is made as a reaction. */
+export function attackAriaLabel(
+  attack: Attack,
+  asReaction: boolean,
+  creature?: Combatant,
+  givenUp = false,
+): string {
   const name = attack.namePt || attack.name;
+  if (givenUp) {
+    return `Atacar com ${name} como reação${creature ? `: ${creature.label}` : ''}`;
+  }
   return asReaction
     ? `Ataque de oportunidade com ${name}`
     : `Atacar com ${name}${creature?.label ? `: ${creature.label}` : ''}`;

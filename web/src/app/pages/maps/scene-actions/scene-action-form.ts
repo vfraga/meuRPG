@@ -32,6 +32,7 @@ import {
 } from '../../../core/maps/scene-actions';
 import { tight } from '../../../core/format/text';
 import { FictionNotice } from '../../../shared/fiction-notice/fiction-notice';
+import { IN_POINT, keepsTyped } from '../../../shared/leave-question/unsaved-forms';
 
 let nextId = 0;
 
@@ -157,6 +158,12 @@ export class SceneActionForm implements OnInit {
   private readonly dcField = viewChild('dcField', { read: ElementRef<HTMLInputElement> });
 
   constructor() {
+    keepsTyped(() => {
+      // A new action: what was typed (a pick is a tap). An edit: a field that differs from what the action has.
+      const typed = this.nameText().trim() !== '' || this.dcText().trim() !== '';
+      const changed = this.initial() ? this.changes() !== null : typed;
+      return changed ? IN_POINT : null;
+    });
     this.nameControl.valueChanges.pipe(takeUntilDestroyed()).subscribe((v) => {
       this.nameLength.set(v.length);
       this.nameText.set(v);

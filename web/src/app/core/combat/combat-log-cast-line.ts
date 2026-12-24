@@ -20,12 +20,15 @@ export function spellCastLine(
   ctx: LogContext,
 ): LogLine {
   if (e.creatureAction) {
-    // The master also reads the SRD's text of the action, as a line under the sentence.
+    // The master also reads the SRD's text of the action, as a line under the sentence; a commanded creature's text is
+    // its entry's, in Portuguese, for its owner too (#874).
+    const { text } = e.creatureAction;
+    const note = ctx.commanded?.has(e.actorId) ? text : `Texto do SRD: ${text}`;
     return {
       ...base,
       icon: 'bolt',
       text: creatureActionText(e, ctx),
-      ...(e.creatureAction.text ? { notes: [`Texto do SRD: ${e.creatureAction.text}`] } : {}),
+      ...(text ? { notes: [note] } : {}),
     };
   }
   if (e.spell?.effectKind === SpellEffectKind.REVIVE) {

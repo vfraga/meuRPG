@@ -683,14 +683,16 @@ describe('CombatView state: the master reach and the moves', () => {
   });
 
   it('closes the offer form when the turn passes', async () => {
-    const enc = player();
+    // The form is on an NPC's turn: a player's turn with no commanded creature has nobody to offer it for.
+    const orc = combatant({ id: 'o', label: 'Orc', placed: false });
+    const enc = player({ currentCombatantId: 'g', combatants: [toren, goblin, orc] });
     const { view, fixture, state } = mountCombatView({ enc });
     view.offers.offering.set(true);
     await settle(fixture);
     state.apply(next(enc));
     await settle(fixture);
     expect(view.offers.offering()).toBe(true);
-    state.apply(next(enc, { revision: 3, currentCombatantId: 'g' }));
+    state.apply(next(enc, { revision: 3, currentCombatantId: 'o' }));
     await settle(fixture);
     expect(view.offers.offering()).toBe(false);
   });

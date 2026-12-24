@@ -177,6 +177,12 @@ describe('summonedNotice and endsConfirmText', () => {
     );
   });
 
+  it('says a use was spent when the summon was paid with one, and no slot', () => {
+    const text = plain(summonedNotice({ ...base, names: ['N'], count: 1, use: true }));
+    expect(text).toContain('1 uso foi gasto');
+    expect(text).not.toContain('espaço de magia');
+  });
+
   it('asks before ending a concentration, naming it', () => {
     expect(endsConfirmText('Bênção', 'Escudo da Fé')).toEqual({
       title: 'Isso encerra Escudo da Fé',
@@ -238,6 +244,16 @@ describe('the ways to cast a granted spell', () => {
     });
     expect(spellRowsOf([only])[0].enabled).toBe(true);
     expect(spellRowsOf([spent])[0]).toMatchObject({ enabled: false });
+    // A feature's summon with no use left that a slot may pay: the server says the grant works now.
+    const paid = castingSpell('spell:bless', 'Bênção', 1, {
+      canCast: false,
+      slots: [],
+      summons: true,
+      grants: [
+        create(CastingGrantSchema, { ...grant, ready: true, usesLeft: 0, alsoWithSlot: false }),
+      ],
+    });
+    expect(spellRowsOf([paid])[0]).toMatchObject({ enabled: true, reason: '' });
   });
 
   it('sends the grant, and the slot only on the grant that casts with one', () => {

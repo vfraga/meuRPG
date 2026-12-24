@@ -16,6 +16,7 @@ import {
   CharacterKind,
   CharacterSchema,
   CharacterState,
+  ChoiceKind,
   FullSheetSchema,
 } from '../../../gen/meurpg/characters/v1/characters_pb';
 import { DerivedSheetSchema, SpellDetailsSchema } from '../../../gen/meurpg/rules/v1/rules_pb';
@@ -269,6 +270,37 @@ describe('the character an edit opens', () => {
     }).loadCharacterForEdit('camp', 'c1');
     expect(edit.full).toBeNull();
     expect(edit.basic).toMatchObject({ name: 'Goblin', hitPointsMax: 7 });
+  });
+});
+
+describe('the increases the stored sheet has open', () => {
+  const ask = (previewChoices: () => Promise<unknown>) =>
+    sourceWith({ characterClient: { previewChoices } }).storedOpenIncreases('camp', 'c1');
+  const choice = (key: string, missing: number) => ({
+    key,
+    kind: ChoiceKind.ABILITY_SCORE_IMPROVEMENT,
+    missing,
+  });
+
+  it('asks about the stored sheet, with none sent, and keeps the open ones', async () => {
+    const asked: unknown[] = [];
+    const open = await sourceWith({
+      characterClient: {
+        previewChoices: (req: unknown) => {
+          asked.push(req);
+          return Promise.resolve({
+            groups: [{ choices: [choice('a', 2), choice('b', 0)] }],
+          });
+        },
+      },
+    }).storedOpenIncreases('camp', 'c1');
+    expect(open).toEqual(['a']);
+    expect(asked).toEqual([{ campaignId: 'camp', characterId: 'c1' }]);
+  });
+
+  it('is empty when none is open, and unknown when the read fails', async () => {
+    expect(await ask(() => Promise.resolve({ groups: [] }))).toEqual([]);
+    expect(await ask(() => Promise.reject(new Error('offline')))).toBeUndefined();
   });
 });
 

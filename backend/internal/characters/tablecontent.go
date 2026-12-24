@@ -304,6 +304,11 @@ func tableCreatureOf(te rules.TableEntry, b *rulesv1.TableCreature) rules.TableC
 		DamageBonus:      int(b.GetDamageBonus()),
 		HitPointsFormula: b.GetHitPointsFormula(), ArmorClassFormula: b.GetArmorClassFormula(),
 		DamageBonusFormula: b.GetDamageBonusFormula(), AttackBonusFormula: b.GetAttackBonusFormula(),
+		AbilityScores: tableScoresOf(b.GetAbilityScores()), Speeds: tableSpeedsOf(b.GetSpeeds()), Size: tableSizeOf(b.GetSize()),
+		MendingDice: b.GetMendingDice(),
+	}
+	for _, a := range b.GetTextActions() {
+		c.TextActions = append(c.TextActions, rules.TableCreatureTextAction{NamePT: a.GetNamePt(), TextPT: a.GetTextPt()})
 	}
 	for _, t := range b.GetTraits() {
 		c.Traits = append(c.Traits, rules.TableCreatureTrait{NamePT: t.GetNamePt(), TextPT: t.GetTextPt()})
@@ -318,6 +323,29 @@ func tableCreatureOf(te rules.TableEntry, b *rulesv1.TableCreature) rules.TableC
 		})
 	}
 	return c
+}
+
+// tableSpeedsOf keeps an unset speed unset: 0 is a speed.
+func tableSpeedsOf(s *rulesv1.TableCreatureSpeeds) rules.TableCreatureSpeeds {
+	if s == nil {
+		return rules.TableCreatureSpeeds{}
+	}
+	one := func(p *int32) *int {
+		if p == nil {
+			return nil
+		}
+		return new(int(*p))
+	}
+	return rules.TableCreatureSpeeds{WalkFt: one(s.WalkFt), FlyFt: one(s.FlyFt), SwimFt: one(s.SwimFt), ClimbFt: one(s.ClimbFt), BurrowFt: one(s.BurrowFt)}
+}
+
+// tableSizeOf is the SRD's size word, "" for unspecified; a number that is no size is "unknown", which the engine refuses.
+func tableSizeOf(s rulesv1.CreatureSize) string {
+	word, ok := creatureSizeWord(s)
+	if !ok {
+		return "unknown"
+	}
+	return word
 }
 
 var abilityFromProto = func() map[rulesv1.Ability]rules.Ability {
@@ -660,9 +688,10 @@ var (
 		rulesv1.TableHitConditionDuration_TABLE_HIT_CONDITION_DURATION_UNTIL_SPELL_END:        rules.ConditionDurationSpellEnd,
 	}
 	summonTurnOf = map[rulesv1.TableSummonTurnMode]string{
-		rulesv1.TableSummonTurnMode_TABLE_SUMMON_TURN_MODE_OWN_INITIATIVE:   rules.SummonTurnOwnInitiative,
-		rulesv1.TableSummonTurnMode_TABLE_SUMMON_TURN_MODE_OWNER_ROLL_GROUP: rules.SummonTurnOwnerRollGroup,
-		rulesv1.TableSummonTurnMode_TABLE_SUMMON_TURN_MODE_AFTER_OWNER:      rules.SummonTurnAfterOwner, // the engine refuses it
+		rulesv1.TableSummonTurnMode_TABLE_SUMMON_TURN_MODE_OWN_INITIATIVE:     rules.SummonTurnOwnInitiative,
+		rulesv1.TableSummonTurnMode_TABLE_SUMMON_TURN_MODE_OWNER_ROLL_GROUP:   rules.SummonTurnOwnerRollGroup,
+		rulesv1.TableSummonTurnMode_TABLE_SUMMON_TURN_MODE_AFTER_OWNER:        rules.SummonTurnAfterOwner, // the engine refuses it
+		rulesv1.TableSummonTurnMode_TABLE_SUMMON_TURN_MODE_OWNER_BONUS_ACTION: rules.SummonTurnOwnerBonusAction,
 	}
 	summonRoleOf = map[rulesv1.TableSummonRole]string{
 		rulesv1.TableSummonRole_TABLE_SUMMON_ROLE_COMPANION: rules.SummonRoleCompanion,
@@ -793,6 +822,7 @@ func tableSummonOf(m *rulesv1.TableSummon) *rules.TableSummon {
 		TurnMode: enumOrUnknown(summonTurnOf, m.GetTurnMode()), Role: enumOrUnknown(summonRoleOf, m.GetRole()), MaxLive: int(m.GetMaxLive()),
 		Replaces: enumOrUnknown(summonReplacesOf, m.GetReplaces()), ResourceKey: m.GetResourceKey(), ResourceCost: int(m.GetResourceCost()),
 		CastingTime: tableCastingTimeOf(m.GetCastingTime()), Duration: tableDurationOf(m.GetDuration()), Concentration: m.GetConcentration(),
+		CommandRangeFt: int(m.GetCommandRangeFt()), SlotMinLevel: int(m.GetSlotMinLevel()),
 	}
 }
 

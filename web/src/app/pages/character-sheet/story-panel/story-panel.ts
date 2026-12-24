@@ -8,6 +8,8 @@ import { describeCharacterError } from '../../../core/characters/character-error
 import { IDLE_SAVING, type SavingState } from '../../../core/connect/saving-state';
 import { FictionNotice } from '../../../shared/fiction-notice/fiction-notice';
 import { CharacterSheetSource, CharacterSheetVm, CharacterStoryVm } from '../character-sheet.types';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { keepsTyped } from '../../../shared/leave-question/unsaved-forms';
 
 interface StoryEntry {
   readonly label: string;
@@ -95,6 +97,21 @@ export class StoryPanel {
     allies: ['', Validators.maxLength(2000)],
   });
 
+  private readonly typed = toSignal(this.form.valueChanges);
+  /** The fields as the form opened, trimmed: spaces alone are not typing. */
+  private opened = '';
+
+  constructor() {
+    keepsTyped(() => {
+      this.typed();
+      return this.editing() && this.trimmed() !== this.opened ? 'na história' : null;
+    });
+  }
+
+  private trimmed(): string {
+    return JSON.stringify(Object.values(this.form.getRawValue()).map((v) => v.trim()));
+  }
+
   /** The revision the form was copied from: the server's lock must judge what the person actually read. */
   private editedRevision = 0;
 
@@ -115,6 +132,7 @@ export class StoryPanel {
       backstory: s.backstory,
       allies: s.allies,
     });
+    this.opened = this.trimmed();
     this.editedRevision = this.vm().revision;
     this.saveState.set({ status: 'idle' });
     this.editing.set(true);

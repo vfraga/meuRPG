@@ -14,6 +14,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
+	"github.com/PuraFome/meuRPG/backend/internal/play/heldmsg"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/rollbonus"
 	"github.com/PuraFome/meuRPG/backend/internal/play/shaping"
@@ -36,6 +37,7 @@ type checkMode struct {
 	Dice, Rolled []effectDie
 	// Bonuses are the fixed bonuses effects add to the check (Pass without Trace).
 	Bonuses []rollbonus.Bonus
+	kept    []heldmsg.KeptDie // of Rolled, for a held roll to keep
 	// Helps are the Helps that gave the check advantage: each is used up by the roll
 	// (SRD 5.1, "Help"), see spendCheckHelps.
 	Helps []string
@@ -270,15 +272,4 @@ func (s *Service) spendCheckHelps(ctx context.Context, c *combatTx, ids []string
 		}
 	}
 	return nil
-}
-
-// notesOfSources writes the circumstances behind a check's mode as the notes a roll keeps: each with its source and whether the
-// roller may read it (hide: an effect the master hides, or the sun), so that the reader decides what it says (rollNote.proto).
-func notesOfSources(sources []combat.Source, hide func(combat.Source) bool) []rollNote {
-	var out []rollNote
-	for _, src := range sources {
-		label := advantage.TextContext{Self: true, Names: func(k string) string { return k }}.Sentence(src)
-		out = append(out, rollNote{Kind: src.Kind, Label: label, Adv: src.Effect == combat.ModeAdvantage}.judged(hide != nil && hide(src)))
-	}
-	return out
 }

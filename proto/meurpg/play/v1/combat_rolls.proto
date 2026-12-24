@@ -88,9 +88,9 @@ enum AdvantageSourceKind {
   // next attack roll before the end of its next turn, which spends it). The text names the
   // effect; a player reads "Outra fonte" when the master hides it.
   ADVANTAGE_SOURCE_KIND_EFFECT_ATTACK = 108;
-  // A racial advantage on a saving throw against one kind of source (Brave against being frightened, Fey Ancestry
-  // against being charmed, Gnome Cunning against magic, Dwarven Resilience against poison): the sentence names the trait
-  // and what the save is against.
+  // An advantage on a saving throw against one kind of source (Brave against being frightened, Fey Ancestry
+  // against being charmed, Gnome Cunning against magic, Dwarven Resilience against poison, or a table feature's or a
+  // magic item's): the sentence names the trait, the feature or the item and what the save is against.
   ADVANTAGE_SOURCE_KIND_TAGGED_SAVE = 109;
   // Armor or a shield the character is not proficient with: disadvantage on the ability
   // checks, saving throws and attack rolls that use Strength or Dexterity (SRD 5.1, "Armor").
@@ -230,7 +230,8 @@ message SlotOption {
 // the reason when the condition does not hold (SRD 5.1, "Damage Rolls").
 message DamagePart {
   // "weapon", "sneak-attack", "divine-smite", "divine-smite-extra",
-  // "hunters-mark", "colossus-slayer", "rage", "improved-divine-smite".
+  // "hunters-mark", "colossus-slayer", "rage", "improved-divine-smite", and
+  // "cast-die:<feature>" for the die a table feature adds to one damage roll of a cast.
   string key = 1;
   // Its name for the line: "Espada curta", "Ataque Furtivo".
   string label_pt = 2;

@@ -59,6 +59,7 @@ const OPEN_CHOICE_WORDS: Record<OpenChoiceKindVm, readonly [string, string]> = {
   expertise: ['especialização', 'especializações'],
   tools: ['ferramenta', 'ferramentas'],
   languages: ['idioma', 'idiomas'],
+  abilityIncrease: ['ponto de incremento de habilidade', 'pontos de incremento de habilidade'],
 };
 
 const MASTER_ONLY_MESSAGES = {

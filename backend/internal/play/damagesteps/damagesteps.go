@@ -365,6 +365,21 @@ func TraitModifier(r link.Resistance) combat.Modifier {
 	return m
 }
 
+// HalveByType splits amount, half of the total of byType rounded down once, among its types: each takes half of its own,
+// rounded down, and what is left goes on the largest one (the first by key in a tie).
+func HalveByType(byType map[string]int, amount int) map[string]int {
+	out, largest, left := make(map[string]int, len(byType)), "", amount
+	for _, typ := range slices.Sorted(maps.Keys(byType)) {
+		out[typ] = byType[typ] / 2
+		left -= out[typ]
+		if largest == "" || byType[typ] > byType[largest] {
+			largest = typ
+		}
+	}
+	out[largest] += left
+	return out
+}
+
 // JoinNote puts two notes of a part in one line.
 func JoinNote(a, b string) string {
 	if a == "" {

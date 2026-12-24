@@ -101,9 +101,10 @@ func derivedFixture() rules.Derived {
 		SpellSlots: []int{3, 0, 1, 0, 0, 0, 0, 0, 0},
 		PactMagic:  &rules.PactMagic{SlotLevel: 3, Slots: 2},
 		Spells: []rules.CharacterSpell{
-			{Spell: rules.SpellEntry{Key: "spell:shield", Name: "Shield", NamePT: "Escudo Arcano", Level: 1, School: "school:abjuration", SchoolNamePT: "Abjuração", Classes: []string{"class:wizard"}, CastingTime: rules.CastingTime{Amount: 1, Unit: rules.CastReaction}}, Prepared: true},
+			{Spell: rules.SpellEntry{Key: "spell:shield", Name: "Shield", NamePT: "Escudo Arcano", Level: 1, School: "school:abjuration", SchoolNamePT: "Abjuração", Classes: []string{"class:wizard"}, CastingTime: rules.CastingTime{Amount: 1, Unit: rules.CastReaction}}, Prepared: true, AlwaysPrepared: true, AlwaysPreparedSourcePT: "Círculo da Terra"},
 			{Spell: rules.SpellEntry{Key: "spell:detect-magic", NamePT: "Detectar Magia", Level: 1, Ritual: true, Concentration: true, Archived: true, Off: true}},
 		},
+		PreparedSpellsCounted: 3,
 		Attacks: []rules.Attack{{
 			Key: "equipment:quarterstaff", Name: "Quarterstaff", NamePT: "Bordão", Kind: "weapon", AttackBonus: 6, SaveDC: 14, SaveAbility: rules.WIS,
 			Damage: "1d6+4", DamageType: "damage-type:bludgeoning", DamageTypeNamePT: "concussão", VersatileDamage: "1d8+4", DamageNotePT: "nota",

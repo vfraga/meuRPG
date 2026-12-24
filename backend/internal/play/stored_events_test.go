@@ -139,7 +139,7 @@ var extraShapes = map[string][]storedShape{
 var externalKinds = []string{
 	"xp_awarded", "xp_award_undone", "milestone_marked", // progression
 	"clue_revealed", "trap_revealed", "trap_noticed", "trap_disarmed", "treasure_found", "treasure_unfound", // maps
-	"character_choices_completed", // characters
+	"character_choices_completed", "character_spells_prepared", // characters
 }
 
 // writersOf lists the shapes the code writes today for a kind, and false for a kind nobody classified.

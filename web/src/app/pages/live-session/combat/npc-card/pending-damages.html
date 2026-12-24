@@ -198,22 +198,39 @@
         @if (it.crit && typing()) {
           <p class="dmg__crit" data-testid="critical-hint">{{ it.crit }}</p>
         }
-        <app-roll-picker
-          [canType]="true"
-          [outlined]="true"
-          [min]="it.range.min"
-          [max]="it.range.max"
-          [modifier]="it.modifier"
-          [fixedText]="it.fixedText"
-          [(typing)]="typing"
-          [label]="it.label"
-          [hint]="it.typedHint"
-          [totalNote]="it.totalNote"
-          [appLabel]="it.rollWord"
-          [busy]="busy()"
-          (app)="rollInApp(it.p)"
-          (typed)="rollTyped(it.p, $event)"
-        />
+        @if (it.fields.length > 0) {
+          <app-multi-roll
+            [fields]="it.fields"
+            [canType]="true"
+            [outlined]="true"
+            [modifier]="it.partsFlat"
+            [note]="it.partsNote"
+            [totalNote]="it.totalNote"
+            [appLabel]="it.rollWord"
+            [wide]="true"
+            [busy]="busy()"
+            [(typing)]="typing"
+            (app)="rollInApp(it.p)"
+            (typed)="rollParts(it.p, it.fields, $event)"
+          />
+        } @else {
+          <app-roll-picker
+            [canType]="true"
+            [outlined]="true"
+            [min]="it.range.min"
+            [max]="it.range.max"
+            [modifier]="it.modifier"
+            [fixedText]="it.fixedText"
+            [(typing)]="typing"
+            [label]="it.label"
+            [hint]="it.typedHint"
+            [totalNote]="it.totalNote"
+            [appLabel]="it.rollWord"
+            [busy]="busy()"
+            (app)="rollInApp(it.p)"
+            (typed)="rollTyped(it.p, $event)"
+          />
+        }
       }
     }
   </div>

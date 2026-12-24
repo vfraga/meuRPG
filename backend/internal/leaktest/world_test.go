@@ -670,10 +670,10 @@ func (w *world) buildTableContent() {
 	// A table creature is a giant crab of the SRD with other numbers and one trait; the name of the trait and its
 	// text are markers too.
 	creature := func(hp, ac int32, readers ...*person) *rulesv1.TableCreature {
-		return &rulesv1.TableCreature{
+		return w.ownNumbers(&rulesv1.TableCreature{
 			BaseKey: "monster:giant-crab", HitPoints: hp, ArmorClass: ac, DamageBonus: 2,
 			Traits: []*rulesv1.TableCreatureTrait{{NamePt: w.secrets.marker("creature-trait-name", readers...), TextPt: w.secrets.marker("creature-trait-text", readers...)}},
-		}
+		}, readers...)
 	}
 	// the table plays with feats, so the level-up offers them to the players who may read them
 	rules := must(m.campaigns.GetTableRules(ctx, rq(&campaignsv1.GetTableRulesRequest{CampaignId: w.campaign}))).GetRules()
@@ -717,10 +717,10 @@ func (w *world) buildTableContent() {
 	offCreature := create("creature-off", creature(offCreatureHP, offCreatureAC, w.caio), w.caio)
 	// A creature whose numbers are formulas of its owner: the formulas give 4747 and 37 whoever the owner is, and
 	// the numbers are worked out when it is given. They are Ana's and the master's, like the static ones.
-	formulaCreature := create("creature-formula", &rulesv1.TableCreature{
+	formulaCreature := create("creature-formula", w.ownNumbers(&rulesv1.TableCreature{
 		BaseKey: "monster:giant-crab", HitPointsFormula: "1000 * 4 + 747", ArmorClassFormula: "20 + 17",
 		Traits: []*rulesv1.TableCreatureTrait{{NamePt: w.secrets.marker("creature-formula-trait-name", w.ana), TextPt: w.secrets.marker("creature-formula-trait-text", w.ana)}},
-	}, w.ana)
+	}, w.ana), w.ana)
 	w.giveTableCreature(w.pens, formulaCreature.GetKey())
 	w.secrets.number("formula-creature-hp", formulaCreatureHP)
 	w.secrets.number("formula-creature-ac", formulaCreatureAC, "armor_class")
@@ -763,6 +763,37 @@ func (w *world) buildTableContent() {
 		{Key: offRace.GetKey(), Off: true}, {Key: offFeat.GetKey(), Off: true}, {Key: offCreature.GetKey(), Off: true}, {Key: "race:tiefling", Off: true},
 	}})))
 	w.secrets.add(&canary{needle: "race:tiefling", kind: "srd-race-off-key"})
+}
+
+// ownNumbers gives the creature its own numbers, each that can be told apart as a marker: the text action's name and
+// text, a Charisma, the five speeds and the Mending dice. Only the readers of the creature may read them. The size has
+// none: it is an enum, whose values every creature shares.
+func (w *world) ownNumbers(c *rulesv1.TableCreature, readers ...*person) *rulesv1.TableCreature {
+	w.secrets.count["creature-own-numbers"]++
+	n := w.secrets.count["creature-own-numbers"]
+	offset := int32(0)
+	for range n {
+		offset++
+	}
+	// A score goes to 30 alone, so its marker is searched only in the fields that carry one.
+	charisma := 30 - offset
+	c.AbilityScores = &rulesv1.AbilityScores{Strength: 17, Charisma: charisma}
+	w.secrets.add(&canary{needle: strconv.Itoa(int(charisma)), kind: "creature-charisma", numeric: true, value: int64(charisma), fields: []string{"charisma", "score"}, readers: names(readers)})
+	speed := func(kind string, base int32) *int32 {
+		ft := base + offset
+		w.secrets.number("creature-"+kind, int64(ft), kind)
+		w.secrets.allowNeedle(strconv.Itoa(int(ft)), readers...)
+		return &ft
+	}
+	c.Speeds = &rulesv1.TableCreatureSpeeds{
+		WalkFt: speed("speed_walk", 510), SwimFt: speed("speed_swim", 520), ClimbFt: speed("speed_climb", 530),
+		BurrowFt: speed("speed_burrow", 540), FlyFt: speed("speed_fly", 570),
+	}
+	c.Size = rulesv1.CreatureSize_CREATURE_SIZE_LARGE
+	c.TextActions = []*rulesv1.TableCreatureTextAction{{NamePt: w.secrets.marker("creature-action-name", readers...), TextPt: w.secrets.marker("creature-action-text", readers...)}}
+	c.MendingDice = strconv.Itoa(10+n) + "d100"
+	w.secrets.add(&canary{needle: c.MendingDice, kind: "creature-mending-dice", readers: names(readers)})
+	return c
 }
 
 // The numbers of the fixture's live, archived and switched off table creatures (buildTableContent): the SRD giant crab has

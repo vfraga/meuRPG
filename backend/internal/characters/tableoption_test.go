@@ -44,7 +44,7 @@ func warlockSheet(level int32, pact string, picks ...string) *charactersv1.Chara
 	full.CantripKeys = []string{"spell:mage-hand", "spell:chill-touch", "spell:eldritch-blast"}
 	full.KnownSpellKeys = []string{"spell:comprehend-languages", "spell:protection-from-evil-and-good", "spell:hold-person", "spell:misty-step", "spell:counterspell", "spell:hellish-rebuke"}
 	full.SkillProficiencyKeys = []string{"skill:arcana", "skill:deception"}
-	return s
+	return payIncreases(s)
 }
 
 func optionOfChoice(res *charactersv1.PreviewChoicesResponse, key string) *charactersv1.ChoiceOption {

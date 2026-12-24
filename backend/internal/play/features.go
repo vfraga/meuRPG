@@ -15,6 +15,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/dice"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
+	"github.com/PuraFome/meuRPG/backend/internal/play/featureuse"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -216,7 +217,7 @@ func (f *featureFlow) findFeature(ctx context.Context) error {
 		return err
 	}
 	var ok bool
-	if f.fa, ok = featureOfKey(f.sheet, f.call.actionKey); !ok {
+	if f.fa, ok = featureuse.OfKey(f.sheet, f.call.actionKey); !ok {
 		return connect.NewError(connect.CodeNotFound, errors.New("the combatant does not have this feature"))
 	}
 	return nil
@@ -264,7 +265,7 @@ func (f *featureFlow) mayUse(ctx context.Context) error {
 		return err
 	}
 	// The use got past a spent economy only because the master said so: the line keeps it.
-	f.fe.Overridden = f.v.master && !f.row.GetEnabled() && masterMayOverride(f.row.GetReason().GetCode())
+	f.fe.Overridden = f.v.master && !f.row.GetEnabled() && featureuse.MasterMayOverride(f.row.GetReason().GetCode())
 	if f.fe.Overridden {
 		return cmp.Or(f.c.takeEconomy(f.v, f.who.ID, featureError(f.row.GetReason(), true)), f.s.spentUses(ctx, f.c, f.who, f.row.GetAction().GetResourceKey(), f.row.GetUsesLeft(), f.row.GetAction().GetCost()))
 	}
@@ -284,7 +285,7 @@ func featureRefusal(reason *rulesv1.DisabledReason, master bool) error {
 	switch {
 	case reason == nil, code == rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_NO_VALID_TARGET:
 		return nil
-	case master && masterMayOverride(code):
+	case master && featureuse.MasterMayOverride(code):
 		return nil
 	case code == rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_NO_SLOT:
 		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_NO_SLOT, "no spell slot")
@@ -299,7 +300,7 @@ func featureRefusal(reason *rulesv1.DisabledReason, master bool) error {
 // user alone. A refusal is FEATURE_TARGET; the ids it lists are the ones that cannot be picked, a creature the caller does
 // not see among them with the answer of one that does not exist.
 func (f *featureFlow) aim(_ context.Context) error {
-	t := targetRules(*f.fa.Use)
+	t := featureuse.TargetRules(*f.fa.Use)
 	ids := f.call.targets
 	if !t.Allows(len(ids)) || (t.Who == rules.FeatureWhoSelf && len(ids) == 1 && ids[0] != f.who.ID) {
 		return errFeatureTarget(nil)
@@ -378,7 +379,7 @@ func (f *featureFlow) begin(ctx context.Context) error {
 
 // spend writes what the use costs: the economy and the use of the feature's resource.
 func (f *featureFlow) spend(ctx context.Context) error {
-	economy := featureEconomy(f.row)
+	economy := featureuse.Economy(f.row)
 	f.fe.Economy = economyWordOf(economy)
 	if err := spendFeatureEconomy(ctx, f.c, spentEconomy(f.who, economy), f.call.actionKey, economy); err != nil {
 		return err

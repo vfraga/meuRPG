@@ -46,11 +46,16 @@
       </div>
     }
 
-    @if (response(); as res) {
+    <app-ability-increases
+      [groups]="increaseGroups()"
+      [selection]="increasePicks()"
+      (picked)="onIncrease($event)"
+    />
+    @if (groups().length > 0) {
       <app-choice-groups
         [groups]="groups()"
-        [done]="res.done"
-        [total]="res.total"
+        [done]="counts()?.done ?? null"
+        [total]="counts()?.total ?? null"
         [subtitle]="subtitle()"
         [offerCantrips]="false"
         (selected)="onSelected($event)"

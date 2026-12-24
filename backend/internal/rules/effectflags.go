@@ -6,8 +6,8 @@ import (
 	"strings"
 )
 
-// The closed flags of a flag effect: a rule of the game that a table feature switches on for its owner. The play reads
-// them through link.Traits.HasFlag only.
+// The closed flags of a flag effect: a rule of the game that a feature, a trait or an active magic item
+// switches on for its owner. The play reads them through link.Traits.HasFlag only; the sheet itself reads FlagMediumArmorMastery.
 const (
 	// FlagNeverSurprised says the character cannot be surprised: no one marks it surprised, and a mark made before the
 	// flag came counts for nothing.
@@ -21,10 +21,16 @@ const (
 	// FlagMoveThroughLarger says the character moves through the space of a hostile creature larger than itself (it
 	// still cannot end its move there).
 	FlagMoveThroughLarger = "move_through_larger"
+	// FlagConcentrationAdvantage says the Constitution save that keeps a concentration after damage, and no other
+	// save, is made with advantage.
+	FlagConcentrationAdvantage = "concentration_advantage"
+	// FlagMediumArmorMastery says medium armor lets up to 3 of Dexterity count in the AC and gives no Stealth
+	// disadvantage.
+	FlagMediumArmorMastery = "medium_armor_mastery"
 )
 
 // effectFlags are the flags a flag effect may name, in the order of the menu.
-var effectFlags = []string{FlagNeverSurprised, FlagIgnoreHostileNearby, FlagIgnoreDifficultTerrain, FlagMoveThroughLarger}
+var effectFlags = []string{FlagNeverSurprised, FlagIgnoreHostileNearby, FlagIgnoreDifficultTerrain, FlagMoveThroughLarger, FlagConcentrationAdvantage, FlagMediumArmorMastery}
 
 // effectFlagNames are the Portuguese names and hints of the flags.
 var effectFlagNames = map[string][2]string{
@@ -32,6 +38,8 @@ var effectFlagNames = map[string][2]string{
 	FlagIgnoreHostileNearby:    {"Ignora hostil por perto", "Um ataque à distância com arma não sofre desvantagem por haver um inimigo a até 1,5 m. Ataques de magia continuam sofrendo."},
 	FlagIgnoreDifficultTerrain: {"Ignora terreno difícil do mapa", "O terreno difícil pintado no mapa não custa movimento extra. O terreno difícil criado por magias (Crescer Espinhos, Teia) continua custando."},
 	FlagMoveThroughLarger:      {"Passa por criaturas maiores", "O personagem atravessa o quadrado de uma criatura hostil de tamanho maior que o seu, mas não pode terminar o movimento nele."},
+	FlagConcentrationAdvantage: {"Vantagem para manter a concentração", "Vantagem no teste de resistência de Constituição que mantém uma concentração depois de sofrer dano. Nenhum outro teste de resistência ganha vantagem."},
+	FlagMediumArmorMastery:     {"Domínio de armadura média", "Com armadura média, o limite de Destreza na CA é 3 em vez de 2, e a armadura não dá desvantagem em Furtividade."},
 }
 
 // effectFlagValues are the flags of the menu, with their names and hints.
@@ -84,10 +92,20 @@ func (x effectCompiler) strayFlag() error {
 	return nil
 }
 
+// flagHolds says a is a flag effect whose condition holds.
+func (x *deriver) flagHolds(a activeEffect) bool {
+	return a.effect.Type == "flag" && x.applies(a)
+}
+
+// hasFlag says an effect that holds gives the flag. It is for the parts of the sheet made before Derived.Flags.
+func (x *deriver) hasFlag(flag string) bool {
+	return slices.ContainsFunc(x.active, func(a activeEffect) bool { return a.effect.Flag == flag && x.flagHolds(a) })
+}
+
 // flagEffects fills Derived.Flags: the flags of the effects that hold, sorted and without repeats.
 func (x *deriver) flagEffects() {
 	for _, a := range x.active {
-		if a.effect.Type == "flag" && x.applies(a) && !slices.Contains(x.d.Flags, a.effect.Flag) {
+		if x.flagHolds(a) && !slices.Contains(x.d.Flags, a.effect.Flag) {
 			x.d.Flags = append(x.d.Flags, a.effect.Flag)
 		}
 	}

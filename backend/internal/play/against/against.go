@@ -1,5 +1,5 @@
 // Package against is what a saving throw is against, from its source (a spell, an effect that lasts, a trap), over plain
-// values: the racial advantages that hold against one kind of source apply to these.
+// values: the advantages that hold against one kind of source apply to these.
 package against
 
 import (
@@ -12,8 +12,8 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
 
-// The racial advantages on saving throws that hold against one kind of source (Brave, Fey Ancestry, Gnome Cunning,
-// Dwarven Resilience, SRD 5.1) apply when the save says what it is against (combat.SaveScene.Against). The app knows
+// The advantages on saving throws that hold against one kind of source (racial traits such as Brave, Fey Ancestry,
+// Gnome Cunning and Dwarven Resilience, SRD 5.1, and those of table features and magic items) apply when the save says what it is against (combat.SaveScene.Against). The app knows
 // the source of a spell's save, of the save of an effect that lasts and of a trap's save; a save asked with no source
 // (a concentration save, a save the master asks) keeps the sheet's reminder, and the master decides.
 

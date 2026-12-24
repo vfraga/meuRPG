@@ -480,6 +480,28 @@ describe('changeRows: the attacks a level moves', () => {
     ]);
   });
 
+  it('writes the damage of another type beside the dice of a cantrip', () => {
+    const cold = (damage: string) =>
+      create(AttackSchema, {
+        key: 'spell:fire-bolt',
+        namePt: 'Raio de Fogo',
+        attackBonus: 6,
+        damage,
+        damageTypePt: 'fogo',
+        bonusParts: [{ damageTypeKey: 'damage-type:cold', damageTypePt: 'frio', amount: 3 }],
+      });
+    const before = pensantus(false, { attacks: [cold('1d10')] });
+    const after = pensantus(true, { attacks: [cold('2d10')] });
+
+    const rows = changeRows(before, after, ctx).filter((r) => r.key.startsWith('attack-'));
+
+    expect(rows[0]).toMatchObject({
+      before: '+6 · 1d10 fogo + 3 frio',
+      after: '+6 · 2d10 fogo + 3 frio',
+      sub: '',
+    });
+  });
+
   it('lists a cantrip that rolls more dice', () => {
     const before = pensantus(false, { attacks: [bolt('1d10')] });
     const after = pensantus(true, { attacks: [bolt('2d10')] });

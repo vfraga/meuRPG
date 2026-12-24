@@ -9,18 +9,6 @@
 }
 
 /* The held d20 over the Lucky question ("Tirou 1: rolar de novo?"): what the player rolled, before the result. */
-.dmg {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.dmg__what {
-  margin: 0;
-  font-size: var(--mr-font-15);
-  color: var(--mr-ink-muted);
-}
-
 .missing {
   display: flex;
   align-items: center;

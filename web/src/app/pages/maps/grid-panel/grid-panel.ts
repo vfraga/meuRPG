@@ -25,6 +25,7 @@ import { MapsClient } from '../../../core/maps/maps-client';
 import { MapAsk } from '../../../shared/map-ask/map-ask';
 import { CalibrateAsk } from './calibrate-ask';
 import { factorLabel, maxDrawnColumns } from '../../../core/maps/calibration';
+import { keepsTyped } from '../../../shared/leave-question/unsaved-forms';
 
 const MIN = MIN_COLUMNS;
 const MAX = MAX_COLUMNS;
@@ -71,6 +72,8 @@ export class GridPanel {
   /** "Cada quadrado deste desenho vale" is open (RN-25). */
   protected readonly calibrating = signal(false);
   protected readonly typed = signal(String(DEFAULT));
+  /** What the columns field opened with. */
+  private readonly opened = signal(String(DEFAULT));
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   private readonly opener = viewChild('opener', { read: ElementRef<HTMLButtonElement> });
@@ -108,9 +111,19 @@ export class GridPanel {
   protected readonly min = MIN;
   protected readonly max = computed(() => this.maxColumns());
 
+  constructor() {
+    keepsTyped(() => {
+      const typed = this.typed().trim();
+      // Without a grid the field is on screen; with one, only while "Mudar a grade" asks.
+      const lost = typed && typed !== this.opened() && (this.asking() || !this.hasGrid());
+      return lost ? 'em “Mudar a grade”' : null;
+    });
+  }
+
   /** Opens the question (a map with a grid), or just the field (without one). */
   protected start(): void {
-    this.typed.set(String(this.hasGrid() ? this.drawnColumns() : DEFAULT));
+    this.opened.set(String(this.hasGrid() ? this.drawnColumns() : DEFAULT));
+    this.typed.set(this.opened());
     this.error.set('');
     this.asking.set(true);
   }

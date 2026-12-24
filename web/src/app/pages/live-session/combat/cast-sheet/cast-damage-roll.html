@@ -1,0 +1,46 @@
+<p class="dmg__what">
+  {{ roll().what }}.{{ roll().crit && (!canApp() || typing()) ? ' ' + roll().crit : '' }}
+  @if (roll().count > 1) {
+    Role um de cada vez ou todos no app.
+  }
+</p>
+<!-- One set of fields for each damage: the next one starts empty. -->
+@for (id of [roll().pending.id]; track id) {
+  @if (fields().length > 0) {
+    <app-multi-roll
+      [fields]="fields()"
+      [canApp]="canApp()"
+      [canType]="canType()"
+      [preferApp]="preferApp()"
+      [modifier]="flat()"
+      [note]="note()"
+      totalNote="Dano total"
+      [appLabel]="appLabel()"
+      [wide]="true"
+      [busy]="busy()"
+      [(typing)]="typing"
+      (app)="app.emit()"
+      (typed)="typedParts.emit($event)"
+    />
+  } @else {
+    <app-roll-picker
+      [compact]="true"
+      [canApp]="canApp()"
+      [canType]="canType()"
+      [preferApp]="preferApp()"
+      [label]="roll().label"
+      [hint]="roll().typedHint"
+      [totalNote]="roll().pending.healing ? 'Cura total' : 'Dano total'"
+      [min]="roll().range.min"
+      [max]="roll().range.max"
+      [modifier]="roll().modifier"
+      [fixedText]="roll().fixedText"
+      [busy]="busy()"
+      [appLabel]="appLabel()"
+      [sticky]="true"
+      [(typing)]="typing"
+      (app)="app.emit()"
+      (typed)="typed.emit($event)"
+    />
+  }
+}

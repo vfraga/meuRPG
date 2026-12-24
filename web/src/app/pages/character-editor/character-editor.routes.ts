@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 
 import { CharacterEditorSource } from './character-editor.types';
 import { CharacterEditorSourceLive } from './character-editor-source.live';
+import { askBeforeLeaving } from '../../shared/leave-question/leave-guard';
 
 /**
  * Lazily loaded from `app.routes.ts` via `loadChildren`, from all three
@@ -14,6 +15,7 @@ export const CHARACTER_EDITOR_ROUTES: Routes = [
   {
     path: '',
     providers: [{ provide: CharacterEditorSource, useClass: CharacterEditorSourceLive }],
+    canDeactivate: [askBeforeLeaving],
     loadComponent: () => import('./character-editor').then((m) => m.CharacterEditor),
   },
 ];

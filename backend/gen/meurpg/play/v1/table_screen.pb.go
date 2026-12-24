@@ -1215,7 +1215,7 @@ type TvCombatant struct {
 	// True for a player character.
 	IsPlayer bool `protobuf:"varint,5,opt,name=is_player,json=isPlayer,proto3" json:"is_player,omitempty"`
 	// True for a player character, or a creature of one, that has no initiative yet in a running combat: the same ones the players' order says it of.
-	// An NPC of the master reads false with an initiative and without one. `state` says what it always says.
+	// An NPC of the master reads false with an initiative and without one, and so does a commanded creature (acts_on_owner_bonus), which never waits. `state` says what it always says.
 	AwaitsInitiative bool `protobuf:"varint,6,opt,name=awaits_initiative,json=awaitsInitiative,proto3" json:"awaits_initiative,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache

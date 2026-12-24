@@ -14,6 +14,7 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	charactersv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/characters/v1"
+	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/characters/charactersdb"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/logging"
@@ -62,7 +63,7 @@ func (s *Service) PreviewChoices(
 		if !ok {
 			return nil, invalidArgument(fieldErr("kind", "is required"))
 		}
-		if err := checkCreatorKind(m, kind); err != nil {
+		if err := checkCreatorKindFor(m, kind, req.Msg.GetForPlayer()); err != nil {
 			return nil, err
 		}
 		if sheet, err = checkNewSheetOf(content, m, pickKeysOnly, kind, req.Msg.GetSheet(), false); err != nil {
@@ -76,7 +77,11 @@ func (s *Service) PreviewChoices(
 		return nil, invalidArgument(fieldErr("sheet.full", "is required: a basic sheet has no choices"))
 	}
 	build := buildOf(full)
-	res := choicesToProto(viewContent(content, m), build)
+	picks, err := cleanPreviewPicks(req.Msg.GetPicks())
+	if err != nil {
+		return nil, invalidArgument(err)
+	}
+	res := choicesToProto(viewContent(content, m), build, picks)
 	if len(notOffered) > 0 {
 		res.NotOffered = slices.Compact(slices.Sorted(slices.Values(append(res.NotOffered, notOffered...))))
 	}
@@ -135,10 +140,28 @@ func (s *Service) sheetForChoices(ctx context.Context, m authz.Membership, conte
 	return &charactersv1.CharacterSheet{Content: &charactersv1.CharacterSheet_Full{Full: over}}, fresh, nil
 }
 
-// choicesToProto answers every choice of a build, and where its spell pickers find the
-// spells outside the class list.
-func choicesToProto(content *rules.Content, b rules.Build) *charactersv1.PreviewChoicesResponse {
-	set := content.Choices(b)
+// cleanPreviewPicks checks the shape of the picks a preview lays over the sheet; none is fine.
+func cleanPreviewPicks(picks []*charactersv1.ChoicePick) ([]*charactersv1.ChoicePick, error) {
+	if len(picks) == 0 {
+		return nil, nil
+	}
+	return cleanChoicePicks(picks)
+}
+
+// increasePicks are the picks as rules reads an answer to an ability score increase.
+func increasePicks(picks []*charactersv1.ChoicePick) []rules.IncreasePick {
+	var out []rules.IncreasePick
+	for _, p := range picks {
+		out = append(out, rules.IncreasePick{ChoiceKey: p.GetChoiceKey(), Options: p.GetOptionKeys()})
+	}
+	return out
+}
+
+// choicesToProto answers every choice of a build with the increase's picks laid over it, and
+// where its spell pickers find the spells outside the class list. A pick that cannot be laid
+// is left out: its choice comes back as it was.
+func choicesToProto(content *rules.Content, b rules.Build, picks []*charactersv1.ChoicePick) *charactersv1.PreviewChoicesResponse {
+	set, _ := content.ChoicesWithPicks(b, increasePicks(picks))
 	done, total := set.Counts()
 	res := &charactersv1.PreviewChoicesResponse{Done: i32(done), Total: i32(total), NotOffered: set.NotOffered}
 	skills, expertise := content.PickLists(b)
@@ -181,6 +204,8 @@ var (
 		rules.ChoiceKindEnemy:     charactersv1.ChoiceKind_CHOICE_KIND_ENEMY,
 		rules.ChoiceKindLanguage:  charactersv1.ChoiceKind_CHOICE_KIND_LANGUAGE,
 		rules.ChoiceKindSpells:    charactersv1.ChoiceKind_CHOICE_KIND_SPELLS,
+
+		rules.ChoiceKindAbilityIncrease: charactersv1.ChoiceKind_CHOICE_KIND_ABILITY_SCORE_IMPROVEMENT,
 	}
 	prerequisiteKindToProto = map[string]charactersv1.ChoicePrerequisiteKind{
 		rules.PrerequisiteLevel:   charactersv1.ChoicePrerequisiteKind_CHOICE_PREREQUISITE_KIND_LEVEL,
@@ -205,12 +230,16 @@ func choiceToProto(ch rules.Choice) *charactersv1.Choice {
 		Key: ch.Key, FeatureKey: ch.FeatureKey, Kind: choiceKindToProto[ch.Kind],
 		TitlePt: ch.TitlePT, PartPt: ch.PartPT, LabelPt: ch.LabelPT, HintPt: ch.HintPT,
 		Level: i32(ch.Level), Picks: i32(ch.Picks), Picked: ch.Picked, Texts: ch.Texts, ResultPt: ch.ResultPT, Advisory: ch.Advisory,
-		Unmet: ch.Unmet, Overflow: ch.Overflow, Missing: i32(ch.Missing()),
+		Unmet: ch.Unmet, Overflow: ch.Overflow, Missing: i32(ch.Missing()), PaidPt: ch.PaidPT,
 	}
 	for _, o := range ch.Options {
 		po := &charactersv1.ChoiceOption{
 			Key: o.Key, StoredKey: o.Stored, NamePt: o.NamePT, SummaryPt: o.SummaryPT, ReasonPt: o.ReasonPT,
 			SpellLevel: i32(o.SpellLevel), SchoolPt: o.SchoolPT, ClassesPt: o.ClassesPT, NeedsText: o.NeedsText,
+			Score: i32(o.Score), Room: i32(o.Room),
+		}
+		for _, mod := range o.ScoreModifiers {
+			po.ScoreModifiers = append(po.ScoreModifiers, i32(mod))
 		}
 		for _, p := range o.Prerequisites {
 			po.Prerequisites = append(po.Prerequisites, &charactersv1.ChoicePrerequisite{
@@ -240,6 +269,7 @@ var choiceRefusalMessages = map[charactersv1.ChoiceRefusalReason]string{
 	charactersv1.ChoiceRefusalReason_CHOICE_REFUSAL_REASON_CHOICE_NOT_OFFERED:  "a pick is not one the sheet offers",
 	charactersv1.ChoiceRefusalReason_CHOICE_REFUSAL_REASON_CHOICE_ALREADY_MADE: "a choice already made does not change",
 	charactersv1.ChoiceRefusalReason_CHOICE_REFUSAL_REASON_CHOICE_NOT_OPEN:     "the sheet has no such choice open",
+	charactersv1.ChoiceRefusalReason_CHOICE_REFUSAL_REASON_RACE_FIRST:          "the race's bonuses are chosen before an ability score increase",
 }
 
 // errChoices is the failed_precondition of a pick the rules refuse, with the
@@ -262,6 +292,8 @@ var choiceProblemReasons = map[string]charactersv1.ChoiceRefusalReason{
 	rules.ChoiceProblemPrerequisite: charactersv1.ChoiceRefusalReason_CHOICE_REFUSAL_REASON_PREREQUISITE_UNMET,
 	rules.ChoiceProblemNotOffered:   charactersv1.ChoiceRefusalReason_CHOICE_REFUSAL_REASON_CHOICE_NOT_OFFERED,
 	rules.ChoiceProblemMissing:      charactersv1.ChoiceRefusalReason_CHOICE_REFUSAL_REASON_CHOICES_MISSING,
+	rules.ChoiceProblemNotOpen:      charactersv1.ChoiceRefusalReason_CHOICE_REFUSAL_REASON_CHOICE_NOT_OPEN,
+	rules.ChoiceProblemRaceFirst:    charactersv1.ChoiceRefusalReason_CHOICE_REFUSAL_REASON_RACE_FIRST,
 }
 
 // refuseChoices is what CreateCharacter and UpdateCharacter ask of the choices of a
@@ -499,6 +531,9 @@ func cleanChoicePick(p *charactersv1.ChoicePick) (*charactersv1.ChoicePick, erro
 	if len(p.GetOptionKeys()) > rules.MaxListLength || len(p.GetTexts()) > rules.MaxChoiceTexts {
 		return nil, fieldErr("picks", "has too many option keys or texts")
 	}
+	if slices.Contains(p.GetOptionKeys(), "") {
+		return nil, fieldErr("picks.option_keys", "must not hold an empty key")
+	}
 	clean := &charactersv1.ChoicePick{ChoiceKey: p.GetChoiceKey(), OptionKeys: slices.Compact(slices.Clone(p.GetOptionKeys()))}
 	for _, text := range p.GetTexts() {
 		t, err := cleanChoiceText(text)
@@ -536,6 +571,7 @@ func applyChoicePicks(content *rules.Content, full *charactersv1.FullSheet, pick
 func applyChoicePicksFor(content, view *rules.Content, full *charactersv1.FullSheet, picks []*charactersv1.ChoicePick) (*charactersv1.FullSheet, []string, error) {
 	set := withoutKeptOut(content.Choices(buildOf(full)), view, buildOf(full))
 	next := proto.CloneOf(full)
+	var increases []*charactersv1.ChoicePick
 	texts := maps.Clone(full.GetFeatureChoiceText())
 	if texts == nil {
 		texts = map[string]string{}
@@ -547,6 +583,12 @@ func applyChoicePicksFor(content, view *rules.Content, full *charactersv1.FullSh
 			return nil, nil, invalidArgument(fieldErr("picks.choice_key", "repeats a choice"))
 		}
 		seen[p.GetChoiceKey()] = true
+		// An open increase goes to the manual bonuses, never to feature_choice_keys.
+		if ch, ok := findChoice(set, p.GetChoiceKey()); ok && ch.Kind == rules.ChoiceKindAbilityIncrease && ch.Missing() > 0 {
+			increases = append(increases, p)
+			labels = append(labels, ch.LabelPT)
+			continue
+		}
 		choice, fresh, err := applyChoicePick(set, p, texts)
 		if err != nil {
 			return nil, nil, err
@@ -555,7 +597,28 @@ func applyChoicePicksFor(content, view *rules.Content, full *charactersv1.FullSh
 		labels = append(labels, choice.LabelPT)
 	}
 	next.FeatureChoiceText = texts
+	if len(increases) > 0 {
+		if err := layIncreasePicks(content, next, increases); err != nil {
+			return nil, nil, err
+		}
+	}
 	return next, labels, nil
+}
+
+// layIncreasePicks writes what the increase picks raise into the sheet's manual bonuses, by
+// the function the preview uses.
+func layIncreasePicks(content *rules.Content, sheet *charactersv1.FullSheet, picks []*charactersv1.ChoicePick) error {
+	laid, problems := content.LayAbilityIncreases(buildOf(sheet), increasePicks(picks))
+	if len(problems) > 0 {
+		p := problems[0]
+		return errChoices(choiceProblemReasons[p.Code], choiceIssueOf(p, "picks"))
+	}
+	bonus := laid.ExtraAbilityBonuses
+	sheet.ExtraAbilityBonuses = &rulesv1.AbilityScores{
+		Strength: i32(bonus[rules.STR]), Dexterity: i32(bonus[rules.DEX]), Constitution: i32(bonus[rules.CON]),
+		Intelligence: i32(bonus[rules.INT]), Wisdom: i32(bonus[rules.WIS]), Charisma: i32(bonus[rules.CHA]),
+	}
+	return nil
 }
 
 // withoutKeptOut takes out of the choices that offer the options of another feature the options that the reader's

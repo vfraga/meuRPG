@@ -4,6 +4,7 @@ import { CharacterSheetSource } from './character-sheet.types';
 import { LiveSessionSourceLive } from '../../core/play/live-session-source.live';
 import { CharacterSheetSourceLive } from './character-sheet-source.live';
 import { XpWatcher } from '../../core/play/xp-watcher';
+import { askBeforeLeaving } from '../../shared/leave-question/leave-guard';
 
 /**
  * Lazily loaded from `app.routes.ts` via `loadChildren`, instead of a plain
@@ -25,6 +26,8 @@ export const CHARACTER_SHEET_ROUTES: Routes = [
     children: [
       {
         path: '',
+        // Unsaved "Notas do mestre" ask first.
+        canDeactivate: [askBeforeLeaving],
         loadComponent: () => import('./character-sheet').then((m) => m.CharacterSheetPage),
       },
       {

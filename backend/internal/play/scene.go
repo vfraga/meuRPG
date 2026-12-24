@@ -955,7 +955,6 @@ func (s *Service) newSceneRollCall(m authz.Membership, req *playv1.RollSceneChec
 	if err != nil {
 		return nil, err
 	}
-	hash := idem.Hash(req)
 	actionID, err := uuid.Parse(req.GetActionId())
 	if err != nil {
 		return nil, errSceneActionNotFound()
@@ -964,7 +963,7 @@ func (s *Service) newSceneRollCall(m authz.Membership, req *playv1.RollSceneChec
 	if err != nil {
 		return nil, err
 	}
-	return &sceneRollCall{s: s, m: m, req: req, key: key, hash: hash, actionID: actionID.String(), in: in}, nil
+	return &sceneRollCall{s: s, m: m, req: req, key: key, hash: idem.Hash(req), actionID: actionID.String(), in: in}, nil
 }
 
 // RollSceneCheck implements playv1connect.PlayServiceHandler.
@@ -1063,7 +1062,7 @@ func (c *sceneRollCall) settle(ctx context.Context, session playdb.GameSession, 
 		return err
 	}
 	step, err := c.s.heldGate(ctx, c.s.outsideGate(c.tx, c.q, c.h), rollSpec{
-		Kind: heldSceneCheck, Key: c.key, Request: c.req, Roller: heldRoller{CampaignID: c.m.CampaignID, CharacterID: c.out.who.ID, UserID: c.m.UserID},
+		Kind: heldSceneCheck, Key: c.key, Request: c.req, Dice: cm.kept, Roller: heldRoller{CampaignID: c.m.CampaignID, CharacterID: c.out.who.ID, UserID: c.m.UserID},
 		In: c.in, Modifier: bonus, Mode: cm.Mode, Floor: floor, Lucky: opt.Lucky, MayAsk: true, NoDie: cm.Fail.Failed(),
 		Stroke: checkStrokeRule(action.DC, !scene.ShowDC), FavorSpent: c.out.favor.Used, FavorPrompt: c.out.favor.Prompt,
 	})
@@ -1207,7 +1206,7 @@ func (c *sceneRollCall) modeAndBonus(ctx context.Context, sessionID string, acti
 		return cm, 0, err
 	}
 	cm.Dice = append(cm.Dice, own...)
-	if bonus, err = c.s.withEffectDice(c.in, c.in.extraFaces, &cm, bonus); err != nil {
+	if bonus, err = c.s.withEffectDice(ctx, c.in, c.in.extraFaces, &cm, bonus); err != nil {
 		return cm, 0, err
 	}
 	c.out.shown = cm.shownCheck(names, heldViewerIsMaster(ctx, c.m))
@@ -1241,7 +1240,7 @@ func (c *sceneRollCall) write(ctx context.Context, session playdb.GameSession, s
 		ev.Audience = in.users // the roll counts for them, and for the master, in the summary
 	}
 	c.out.ev = ev
-	tc, err := c.s.openTx(ctx, combatTx{tx: c.tx, q: c.q, session: session, now: c.s.now(), characterID: &c.out.who.ID, hash: c.hash, castHints: c.h})
+	tc, err := c.s.openTx(ctx, combatTx{tx: c.tx, q: c.q, session: session, now: c.s.now(), characterID: &c.out.who.ID, hash: c.hash, actorUserID: heldViewer(ctx, c.m).UserID, castHints: c.h})
 	if err != nil {
 		return err
 	}

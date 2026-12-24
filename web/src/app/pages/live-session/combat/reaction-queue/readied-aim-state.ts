@@ -1,11 +1,19 @@
 import { signal } from '@angular/core';
 
 import type { ReactionAnswer } from '../../../../core/combat/combat-client-types';
-import type { Encounter, ReactionWindow } from '../../../../../gen/meurpg/play/v1/combat_pb';
+import type {
+  Encounter,
+  GetTurnOptionsResponse,
+  ReactionWindow,
+} from '../../../../../gen/meurpg/play/v1/combat_pb';
 import type { AimNeed } from '../../../../core/combat/readied-aim';
 import type { QueueRow } from '../../../../core/combat/reaction-master';
 import { ReadiedKind } from '../../../../../gen/meurpg/play/v1/combat_pb';
-import { masterRowWait } from '../../../../core/combat/readied-wait';
+import { masterRowWait, rollingDice } from '../../../../core/combat/readied-wait';
+import { releaseRollOf } from '../../../../core/combat/release-roll';
+import type { ReadiedDetails } from '../readied-window-sheet/readied-details';
+import type { MasterReleasePicked } from './master-release-picked';
+import type { ReleaseUnread } from './master-release';
 import { readiedOfWindow } from '../../../../core/combat/reaction-readied';
 import { readiedRefusalText } from '../../../../core/combat/readied-refusal';
 import {
@@ -23,20 +31,112 @@ export interface ReleaseRequest {
 }
 
 /**
+ * What the master picked in the list of each readied window: the creature of an attack, the darts and creatures of a held spell. It
+ * is held by who outlives the queue (`MasterReleases`), so a queue drawn again shows the pick and sends it.
+ */
+export class AimPicks {
+  readonly targets = signal<Readonly<Record<string, string | null>>>({});
+  readonly picks = signal<Readonly<Record<string, ReleasePick>>>({});
+
+  /** Whether the list of the window was already picked from: a new read keeps the pick instead of setting its own. */
+  has(windowId: string): boolean {
+    return windowId in this.targets() || windowId in this.picks();
+  }
+}
+
+/**
  * What the master's list of creatures of each readied window asks, and what he picked (`app-readied-aim`): "Atacar por X" and
  * "Soltar por X" wait for a creature when the attack needs one (the server refuses an attack with none).
  */
 export class ReadiedAimState {
   private readonly needs = signal<Readonly<Record<string, AimNeed>>>({});
-  private readonly targets = signal<Readonly<Record<string, string | null>>>({});
-  private readonly picks = signal<Readonly<Record<string, ReleasePick>>>({});
   private readonly plans = signal<Readonly<Record<string, ReleasePlan | null>>>({});
+  private readonly lists = signal<Readonly<Record<string, GetTurnOptionsResponse | null>>>({});
+  /** The details of the held spell of a window, read when its release may roll (a pool, a spell attack). */
+  private readonly spells = signal<ReadonlyMap<string, ReadiedDetails>>(new Map());
 
   constructor(
     private readonly encounter: () => Encounter,
     /** The prefix of the ids of the queue's rows, for what a row's buttons point to. */
     private readonly uid = '',
+    private readonly newDetails: () => ReadiedDetails | null = () => null,
+    private readonly picked: AimPicks = new AimPicks(),
   ) {}
+
+  /** Whether a read of the row's list keeps what was picked. */
+  keeps(row: Pick<QueueRow, 'window'>): boolean {
+    return this.picked.has(row.window.id);
+  }
+
+  /** What did not load of a row whose use may roll: nothing is rolled for want of it. */
+  unreadOf(row: QueueRow): ReleaseUnread | null {
+    if (!row.readied?.aims || !this.held(row)) {
+      return null;
+    }
+    if (this.needOf(row) === 'failed') {
+      return 'options';
+    }
+    return this.spells().get(row.window.id)?.failed() ? 'spell' : null;
+  }
+
+  setOptions(row: QueueRow, options: GetTurnOptionsResponse | null): void {
+    this.lists.update((m) => ({ ...m, [row.window.id]: options }));
+  }
+
+  /** Reads the details of each held spell that may roll: the darts and rays, and what goes on the map, say it without them. */
+  readSpells(): void {
+    for (const [windowId, plan] of Object.entries(this.plans())) {
+      const readied = this.readiedAt(windowId);
+      if (
+        !plan ||
+        plan.onMap ||
+        plan.rule.kind === 'darts' ||
+        readied?.kind !== ReadiedKind.SPELL ||
+        this.spells().has(windowId)
+      ) {
+        continue;
+      }
+      const details = this.newDetails();
+      if (details) {
+        this.spells.update((m) => new Map(m).set(windowId, details));
+        void details.read(readied.actionKey);
+      }
+    }
+  }
+
+  /** A step read what had failed in its row: the row reads it again, so it says the failure no more. */
+  recover(row: QueueRow, list: { retry(): void } | undefined): void {
+    if (this.needOf(row) === 'failed') {
+      list?.retry();
+    }
+    const spell = this.spells().get(row.window.id);
+    const readied = this.held(row);
+    if (spell?.failed() && readied) {
+      void spell.retry(readied.actionKey);
+    }
+  }
+
+  private readiedAt(windowId: string) {
+    const window = this.encounter().reactionWindows.find((w) => w.id === windowId);
+    return window ? this.held({ window }) : undefined;
+  }
+
+  /** What the use of the row would roll, with what is picked now; `null` when it rolls nothing here (and all of it loaded). */
+  rollPicked(row: QueueRow): MasterReleasePicked | null {
+    const readied = this.held(row);
+    if (!readied || !row.readied?.aims) {
+      return null;
+    }
+    const picked: MasterReleasePicked = {
+      readied,
+      options: this.lists()[row.window.id] ?? null,
+      plan: this.planOf(row),
+      pick: this.pickOf(row),
+      target: this.targetOf(row),
+      details: this.spells().get(row.window.id)?.details() ?? null,
+    };
+    return this.unreadOf(row) || releaseRollOf(picked) ? picked : null;
+  }
 
   /** What a row's buttons point to: the reason "use" is off, the wait another window holds, or the line that says who the table waits for. */
   describedBy(row: QueueRow): string | null {
@@ -50,10 +150,12 @@ export class ReadiedAimState {
   /** The wait line of a readied row: where the player is and the time left (`undefined` for a window with no clock). */
   waitOf(row: QueueRow, seconds: number | undefined) {
     // The mark is also set by a player who only chooses targets in the window: "No mapa" is for a held action that is released on the map.
+    const dice = rollingDice(row.window);
     return masterRowWait(
       row.window.reactorLabel,
-      row.window.rolling && this.mapRelease(row) !== null,
+      !dice && row.window.rolling && this.mapRelease(row) !== null,
       seconds,
+      dice,
     );
   }
 
@@ -71,11 +173,11 @@ export class ReadiedAimState {
   }
 
   targetOf(row: QueueRow): string | null {
-    return this.targets()[row.window.id] ?? null;
+    return this.picked.targets()[row.window.id] ?? null;
   }
 
   pickOf(row: QueueRow): ReleasePick {
-    return this.picks()[row.window.id] ?? NO_PICK;
+    return this.picked.picks()[row.window.id] ?? NO_PICK;
   }
 
   planOf(row: Pick<QueueRow, 'window'>): ReleasePlan | null {
@@ -83,7 +185,7 @@ export class ReadiedAimState {
   }
 
   setPick(row: QueueRow, pick: ReleasePick): void {
-    this.picks.update((m) => ({ ...m, [row.window.id]: pick }));
+    this.picked.picks.update((m) => ({ ...m, [row.window.id]: pick }));
   }
 
   setPlan(row: QueueRow, plan: ReleasePlan | null): void {
@@ -95,7 +197,7 @@ export class ReadiedAimState {
   }
 
   setTarget(row: QueueRow, target: string | null): void {
-    this.targets.update((m) => ({ ...m, [row.window.id]: target }));
+    this.picked.targets.update((m) => ({ ...m, [row.window.id]: target }));
   }
 
   /** A held move, or a held spell the options place on the map: its use opens the map (`plan` is `null` for a move); `null` for any other. */
@@ -118,7 +220,9 @@ export class ReadiedAimState {
         return this.targetOf(row) === null;
       case 'optional': {
         const plan = this.planOf(row);
-        return !!plan && !releaseComplete(plan, this.pickOf(row));
+        // The use waits for the spell's details, so its roll step is there when it has one.
+        const reading = this.spells().get(row.window.id)?.pending() ?? false;
+        return (!!plan && !releaseComplete(plan, this.pickOf(row))) || reading;
       }
       case 'failed':
         return (this.held(row)?.targetCombatantId ?? '') === '';

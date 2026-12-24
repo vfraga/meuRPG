@@ -71,7 +71,7 @@ func (s *Service) endTurnWrite(ctx context.Context, c *combatTx, m authz.Members
 	if err != nil {
 		return nil, err
 	}
-	if wait, err := s.endTurnGates(ctx, c, v, current); err != nil || wait {
+	if wait, err := s.endTurnGates(ctx, c, v, cs, current); err != nil || wait {
 		return nil, err
 	}
 	if out.dropped, err = s.dropPendingDamageOnEnd(ctx, c, m, v, cs, current, call.discard); err != nil {
@@ -157,7 +157,7 @@ func endingMember(cs []playdb.Combatant, v combatViewer, expected string) (playd
 // endTurnGates are the things that hold a part from ending: a question for the master, the rage
 // the player is asked about, an opportunity attack's answer, the question of a roll and a death save. wait reports that
 // the turn must wait for the player's answer about the rage.
-func (s *Service) endTurnGates(ctx context.Context, c *combatTx, v combatViewer, current playdb.Combatant) (wait bool, err error) {
+func (s *Service) endTurnGates(ctx context.Context, c *combatTx, v combatViewer, cs []playdb.Combatant, current playdb.Combatant) (wait bool, err error) {
 	// The turn waits for the master's answer to a question of an area spell, and
 	// his own turn passing waits too.
 	if err := s.mustNotHold(ctx, c); err != nil {
@@ -176,14 +176,16 @@ func (s *Service) endTurnGates(ctx context.Context, c *combatTx, v combatViewer,
 	if err := s.mustNotWaitForReadiedOffers(ctx, c); err != nil {
 		return false, err
 	}
-	if err := mustNotPassHeldOffers(ctx, c, current.ID); err != nil {
-		return false, err
-	}
-	if err := s.settleOwnQuestion(ctx, c, v, current); err != nil {
-		return false, err
-	}
-	if _, err := c.q.SkipPendingOpportunityOffersOfMover(ctx, playdb.SkipPendingOpportunityOffersOfMoverParams{EncounterID: c.enc.ID, MoverID: current.ID, AnsweredAt: &c.now}); err != nil {
-		return false, fmt.Errorf("pass the opportunity offers over: %w", err)
+	for _, who := range turnPartOf(cs, current) {
+		if err := mustNotPassHeldOffers(ctx, c, who.ID); err != nil {
+			return false, err
+		}
+		if err := s.settleOwnQuestion(ctx, c, v, who); err != nil {
+			return false, err
+		}
+		if _, err := c.q.SkipPendingOpportunityOffersOfMover(ctx, playdb.SkipPendingOpportunityOffersOfMoverParams{EncounterID: c.enc.ID, MoverID: who.ID, AnsweredAt: &c.now}); err != nil {
+			return false, fmt.Errorf("pass the opportunity offers over: %w", err)
+		}
 	}
 	return false, s.mustHaveRolledDeathSave(ctx, c, current)
 }
@@ -260,9 +262,13 @@ func (s *Service) mustHaveRolledDeathSave(ctx context.Context, c *combatTx, curr
 // only the master may pass it over, which drops the damage (RN-02: he has the last word). It
 // returns the damage dropped.
 func (s *Service) dropPendingDamageOnEnd(ctx context.Context, c *combatTx, m authz.Membership, v combatViewer, cs []playdb.Combatant, current playdb.Combatant, discard bool) ([]playdb.PendingDamage, error) {
-	dropped, err := c.pendingOf(ctx, current.ID)
-	if err != nil {
-		return dropped, err
+	var dropped []playdb.PendingDamage
+	for _, who := range turnPartOf(cs, current) {
+		of, err := c.pendingOf(ctx, who.ID)
+		if err != nil {
+			return dropped, err
+		}
+		dropped = append(dropped, of...)
 	}
 	// A damage on a creature the viewer does not see is not theirs to roll (hidden from a player, RN-10; dismissed, for the
 	// master too): it holds nothing, and its row stays, so the undo of the dismissal brings it back.
@@ -274,14 +280,16 @@ func (s *Service) dropPendingDamageOnEnd(ctx context.Context, c *combatTx, m aut
 		return dropped, errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_PENDING_DAMAGE, "a damage is still to roll or to apply")
 	}
 	for i, p := range dropped {
+		var err error
 		if dropped[i], err = c.q.SetPendingDamageStatus(ctx, playdb.SetPendingDamageStatusParams{ID: p.ID, Status: pendingDiscarded, ResolvedAt: &c.now}); err != nil {
 			return dropped, fmt.Errorf("discard the pending damage: %w", err)
 		}
 		// One event for each, written before the turn's own, so the log shows
 		// the attack as dropped and an undo stays closed once the turn passes.
 		tgt, _ := findCombatant(cs, p.TargetID, combatViewer{master: true})
+		by, _ := combatantByID(cs, conv.OrZero(p.AttackerID))
 		if err := insertEvent(ctx, c, eventDamageDiscarded, &m.UserID, nil, actionEvent{
-			Round: c.enc.Round, Secret: secretOf(current, tgt), Actor: current.ID, Target: p.TargetID, Pending: p.ID, Key: p.AttackKey,
+			Round: c.enc.Round, Secret: secretOf(by, tgt), Actor: by.ID, Target: p.TargetID, Pending: p.ID, Key: p.AttackKey,
 			Amount: conv.OrZero(p.Amount), PrevStatus: p.Status,
 		}); err != nil {
 			return dropped, err
@@ -306,21 +314,35 @@ func (s *Service) closeTurnPart(ctx context.Context, c *combatTx, current playdb
 	if err := c.q.EndCombatantTurnPart(ctx, current.ID); err != nil {
 		return fmt.Errorf("end the part: %w", err)
 	}
-	if err := s.afterTurnPart(ctx, c, current); err != nil {
+	cs, err := listCombatants(ctx, c)
+	if err != nil {
+		return err
+	}
+	for _, who := range turnPartOf(cs, current) {
+		if err := s.endedPart(ctx, c, who); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// endedPart is what the end of who's part of the turn does, once it is stored as ended.
+func (s *Service) endedPart(ctx context.Context, c *combatTx, who playdb.Combatant) error {
+	if err := s.afterTurnPart(ctx, c, who); err != nil {
 		return err
 	}
 	// A zone that catches who ends its turn inside (Grease, Wall of Fire) opens its saving throw or its damage here; the effects' own open right after, so both questions are open together.
-	if err := s.zonesAtTurnEnd(ctx, c, current); err != nil {
+	if err := s.zonesAtTurnEnd(ctx, c, who, c.enc.Round); err != nil {
 		return err
 	}
 	// The saving throws the effects on the member ask at the end of its turn open now.
-	return s.openEndSaves(ctx, c, current)
+	return s.openEndSaves(ctx, c, who)
 }
 
 // partIsMasters says the line of current's part ending is the master's alone: a part of a group of
 // NPCs alone is the master's, like the group (RN-20), and so is a hidden member's.
 func partIsMasters(cs []playdb.Combatant, current playdb.Combatant) bool {
-	holdsPlayer := slices.ContainsFunc(cs, func(o playdb.Combatant) bool { return o.TurnState != turnIdle && inParty(o) })
+	holdsPlayer := slices.ContainsFunc(cs, func(o playdb.Combatant) bool { return o.TurnState != turnIdle && inParty(o) && !o.ActsOnOwnerBonus })
 	return current.Hidden || !holdsPlayer
 }
 

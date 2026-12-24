@@ -222,3 +222,15 @@ func WithAudience(img *playv1.ShownImage, audience *playv1.ImageAudience) *playv
 	out.Audience = audience
 	return out
 }
+
+// TypedRoll says the d20 of a request came from real dice: a typed face, or typed faces with
+// no roll in the app (a held roll keeps the faces it rolled in the app too, with the app's roll).
+func TypedRoll(r *playv1.RollAttackRequest) bool {
+	switch r.GetRoll().(type) {
+	case *playv1.RollAttackRequest_D20Face:
+		return true
+	case nil:
+		return len(r.GetD20Faces()) > 0
+	}
+	return false
+}

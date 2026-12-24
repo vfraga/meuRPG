@@ -17,6 +17,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/db"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rollnote"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
 
@@ -129,7 +130,7 @@ func (r *contestReader) terrains(ctx context.Context) (grid.Terrain, grid.Terrai
 }
 
 // optionOf is what a combatant's check of a skill would roll, for a view.
-func (r *contestReader) optionOf(ctx context.Context, who playdb.Combatant, skill string) (checkNumbers, []rollNote, error) {
+func (r *contestReader) optionOf(ctx context.Context, who playdb.Combatant, skill string) (checkNumbers, []rollnote.Note, error) {
 	n, err := r.s.numbersOf(ctx, nil, r.m.CampaignID, who, skill)
 	if err != nil {
 		return n, nil, err
@@ -266,7 +267,7 @@ func (r *contestReader) answerOptions(ctx context.Context, row playdb.CombatCont
 			return nil, err
 		}
 		opt := &playv1.ContestSkillOption{
-			Skill: sk, Modifier: conv.Int32(n.Bonus), Mode: advantage.CheckProto(notesMode(notes)), Notes: notesProto(notes, r.v.master),
+			Skill: sk, Modifier: conv.Int32(n.Bonus), Mode: advantage.CheckProto(notesMode(notes)), Notes: rollnote.Protos(notes, r.v.master),
 			Known: n.Known || !r.v.master,
 		}
 		out = append(out, opt)

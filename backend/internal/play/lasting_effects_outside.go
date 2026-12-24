@@ -5,14 +5,18 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/vitalsdiff"
+
 	"github.com/jackc/pgx/v5"
 
 	"connectrpc.com/connect"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
+	"github.com/PuraFome/meuRPG/backend/internal/play/heldmsg"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/rollbonus"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rollnote"
 	"github.com/PuraFome/meuRPG/backend/internal/play/shaping"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
@@ -56,7 +60,7 @@ func (s *Service) outsideVitals(ctx context.Context, tx pgx.Tx, campaignID, char
 	if err != nil {
 		return 0, false, err
 	}
-	return int(v.GetExhaustionLevel()), isDownIn(v), nil
+	return int(v.GetExhaustionLevel()), vitalsdiff.IsDown(v), nil
 }
 
 // outsideTrapCreature is what a trap reads about a character out of a combat: its effects' conditions
@@ -133,20 +137,34 @@ func modifiersOf(body []byte) []rules.EffectModifier {
 
 // withEffectDice rolls the dice the effects add to the roll (the app rolls them) and returns the
 // bonus with them: Bênção's d4 on a saving throw. The dice and where they came from are kept for
-// the sources of the roll.
-func (s *Service) withEffectDice(in rollInput, typed []int32, cm *checkMode, bonus int) (int, error) {
+// the sources of the roll. The run that answers a held roll takes, for each die, the face kept with the question.
+func (s *Service) withEffectDice(ctx context.Context, in rollInput, typed []int32, cm *checkMode, bonus int) (int, error) {
 	for _, b := range cm.Bonuses {
 		bonus += b.Value
 	}
 	if len(cm.Dice) == 0 {
 		return bonus, nil
 	}
+	if a, answering := heldReplyOf(ctx); answering {
+		cm.Dice, typed, in.inApp = heldmsg.Counted(cm.Dice, keptDie, a.dice, typed, in.inApp)
+	}
 	rolled, delta, err := s.rollEffectDice(in, cm.Dice, typed)
 	if err != nil {
 		return bonus, err
 	}
 	cm.Rolled = rolled
+	for _, d := range rolled {
+		cm.kept = append(cm.kept, keptDie(d))
+	}
 	return bonus + delta, nil
+}
+
+// keptDie is what a held roll keeps of a die an effect added.
+func keptDie(d effectDie) heldmsg.KeptDie {
+	return heldmsg.KeptDie{
+		EffectID: d.EffectID, CharacterID: d.CharacterID, ManeuverResource: d.ManeuverResource,
+		Key: d.Key, Faces: d.Faces, Sign: d.Sign, Face: clamp32(d.Face, 0, 100),
+	}
 }
 
 // shownCheck writes the sources of a check or a saving throw: the mode's, and each die an
@@ -161,20 +179,30 @@ func (cm checkMode) shownCheck(names func(string) string, master bool) []*playv1
 	return append(out, effectDieSources(cm.Rolled, names, master)...)
 }
 
+// effectNotes are what the effects added to a check, as the notes a roll keeps: each flat bonus and each die with its effect's
+// name, hidden from the player when the master hides the effect.
+func (cm checkMode) effectNotes(names func(string) string) []rollnote.Note {
+	var out []rollnote.Note
+	for _, b := range cm.Bonuses {
+		out = append(out, rollnote.Bonus(names(b.Key), b.Value, b.Hidden))
+	}
+	for _, d := range cm.Rolled {
+		out = append(out, rollnote.Note{Kind: rollnote.EffectBonus, Label: names(d.Key), Die: rollnote.DieText(d.Sign, d.Faces, d.Face)}.Judged(d.Hidden))
+	}
+	return out
+}
+
 // effectDieSources writes the dice an effect added to a roll as sources ("Bênção +1d4: 3"). What an
 // effect the master hides gives reads "Outra fonte" to a player; the master reads the name.
 func effectDieSources(dd []effectDie, names func(string) string, master bool) []*playv1.AdvantageSource {
 	var out []*playv1.AdvantageSource
 	for _, d := range dd {
-		name, sign := names(d.Key), "+"
-		if d.Sign < 0 {
-			sign = "-"
-		}
+		name := names(d.Key)
 		if d.Hidden && !master {
 			name = "Outra fonte"
 		}
 		out = append(out, &playv1.AdvantageSource{
-			Kind: playv1.AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_EFFECT_DIE, TextPt: fmt.Sprintf("%s %s1d%d: %d", name, sign, d.Faces, d.Face),
+			Kind: playv1.AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_EFFECT_DIE, TextPt: name + " " + rollnote.DieText(d.Sign, d.Faces, d.Face),
 		})
 	}
 	return out

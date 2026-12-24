@@ -6,7 +6,8 @@ import {
   EncounterStatus,
 } from '../../../../gen/meurpg/play/v1/combat_pb';
 import type { CombatClient } from '../../../core/combat/combat-client';
-import { acts } from '../../../core/combat/joint-turn';
+import { mayMove, playsNow } from '../../../core/combat/commanded';
+import { actingIdOf } from './move-flow-subject';
 
 /** What `FlowLanding` reads from the screen. */
 export interface FlowLandingContext {
@@ -52,8 +53,10 @@ export class FlowLanding {
           c.speedFt > 0 &&
           c.speedFlyFt > 0 &&
           c.movementLeftDft <= 0 &&
-          (this.ctx.isMaster() ? c.id === this.ctx.own()?.id : c.mine || c.controlledByMe) &&
-          acts(e, c),
+          (this.ctx.isMaster()
+            ? c.id === this.ctx.own()?.id || playsNow(e, c, this.ctx.own()?.id)
+            : c.mine || c.controlledByMe) &&
+          mayMove(e, c, actingIdOf(this.ctx)),
       )
       .map((c) => c.id);
   }

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { MatIconModule } from '@angular/material/icon';
 
 import type { LevelUpSwap } from '../../../core/levelup/levelup-swap';
-import { PickList } from '../pick-list/pick-list';
+import { ChoiceList } from '../../../shared/choice-list/choice-list';
 
 function keySet(key: string): ReadonlySet<string> {
   return new Set(key ? [key] : []);
@@ -14,14 +14,14 @@ function keySet(key: string): ReadonlySet<string> {
  * Improvement level, only where the table plays with it), the table features that allow a swap at the level, and the
  * class's own "Invocação mística" and "Magia conhecida". Optional ("Não trocar" is the start): a group, the pick to give
  * up and the pick to take in its place; the choice of each group stays when another is opened. The two lists are the
- * level-up's `pick-list` rows. What cannot be taken is off with its reason: the server says which invocations are
+ * shared choice-list's rows. What cannot be taken is off with its reason: the server says which invocations are
  * blocked; the other pools may hold options the sheet does not qualify for, which the server judges when the level is
  * confirmed.
  */
 @Component({
   selector: 'app-swap-picker',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatIconModule, PickList],
+  imports: [MatIconModule, ChoiceList],
   template: `
     <section class="mr-panel" id="pick-swap" [attr.data-missing]="swap().halfGroups().length > 0 ? '' : null" aria-labelledby="swap-title">
       <h2 class="mr-panel__title" id="swap-title">Trocar escolhas</h2>
@@ -66,7 +66,7 @@ function keySet(key: string): ReadonlySet<string> {
         <div class="lists">
           <div class="list">
             <h3 class="sub" id="swap-from">Abrir mão de</h3>
-            <app-pick-list
+            <app-choice-list
               pickId="swap-from"
               headingId="swap-from"
               [noun]="swap().spellGroup() ? 'magia' : 'opção'"
@@ -81,7 +81,7 @@ function keySet(key: string): ReadonlySet<string> {
           </div>
           <div class="list">
             <h3 class="sub" id="swap-to">Pegar no lugar</h3>
-            <app-pick-list
+            <app-choice-list
               pickId="swap-to"
               headingId="swap-to"
               [noun]="swap().spellGroup() ? 'magia' : 'opção'"

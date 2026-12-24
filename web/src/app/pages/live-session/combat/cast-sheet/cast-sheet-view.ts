@@ -17,6 +17,8 @@ import {
   dartsPlaced,
   dartsStatus,
 } from '../../../../core/combat/cast-flow';
+import type { RayRow } from '../../../../shared/ray-roll/ray-roll';
+import { combatantInitial } from '../../../../core/combat/combat-view';
 import { article } from '../../../../core/combat/combat-log';
 import type { ReachAsk } from '../../../../core/combat/reach-mark';
 import { asksDamageType } from '../../../../core/combat/ready-choices';
@@ -146,6 +148,40 @@ export function concentrationEnd(
   };
 }
 
+/** The rows of the rays of a cast of several attack rolls, one for each ray in the order of the targets and of the rays each
+ * one takes. A ray's identity is its target and its place among that target's rays, so a ray moved to another target is
+ * a new one and the others keep theirs. */
+export function rayRowsOf(
+  shares: readonly { readonly combatantId: string; readonly darts?: number }[],
+  targets: readonly CastTargetRow[],
+  npcs: ReadonlySet<string>,
+  creatures: ReadonlySet<string>,
+): RayRow[] {
+  return shares
+    .flatMap((share) => {
+      const id = share.combatantId;
+      const name = targets.find((t) => t.id === id)?.label ?? '';
+      const token = {
+        initial: combatantInitial(name.replace(/ \(você\)$/, '')),
+        npc: npcs.has(id) && !creatures.has(id),
+        creature: creatures.has(id),
+      };
+      return Array.from({ length: share.darts ?? 1 }, (_, k) => ({
+        key: `${id}#${k}`,
+        name,
+        token,
+      }));
+    })
+    .map((r, i) => ({ id: r.key, number: i + 1, targetName: r.name, token: r.token }));
+}
+
+/** The rows of the rays with the ones at a creature with duplicates (Reflexos) marked: their d20 is typed before the ray's. */
+export function withImages(rays: readonly RayRow[], met: ReadonlySet<string>): readonly RayRow[] {
+  return rays.map((r) =>
+    met.has(r.id.slice(0, r.id.lastIndexOf('#'))) ? { ...r, duplicate: true } : r,
+  );
+}
+
 /** Nothing is ticked yet: a choice of one (the master may go past it) asks for the target, a list for at least one. */
 function askTargets(rule: TargetRule): string {
   const one = rule.kind === 'single' || (!!rule.cap && rule.max === 1);
@@ -155,13 +191,11 @@ function askTargets(rule: TargetRule): string {
 /** What the target step still needs, in words; `''` when it is complete. */
 export function targetsMissingText(
   rule: TargetRule,
-  kind: SpellKind,
   have: {
     readonly chosen: number;
     readonly dealt: ReadonlyMap<string, number>;
     readonly darts: number;
   },
-  canApp: boolean,
 ): string {
   if (rule.kind === 'darts') {
     // The master may hand out rays past the slot's number (`rule.cap`).
@@ -169,16 +203,10 @@ export function targetsMissingText(
     if (rule.cap ? placed < have.darts : placed !== have.darts) {
       return dartsStatus(have.darts, have.dealt, rule.rays);
     }
-    // One typed d20 stands for one attack: several rays are rolled in the app.
-    return kind === 'attack' && rule.rays && !canApp && have.darts > 1
-      ? 'Com dados físicos, mande um raio por vez.'
-      : '';
+    return '';
   }
   if ((rule.kind === 'single' || rule.kind === 'multi') && have.chosen < rule.min) {
     return askTargets(rule);
-  }
-  if (kind === 'attack' && have.chosen > 1 && !canApp) {
-    return 'Com dados físicos, escolha um alvo por vez.';
   }
   return '';
 }

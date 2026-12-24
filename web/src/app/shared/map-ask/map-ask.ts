@@ -4,6 +4,7 @@ import {
   ElementRef,
   Injector,
   afterNextRender,
+  computed,
   inject,
   input,
   output,
@@ -28,11 +29,19 @@ let nextId = 0;
   imports: [MatButtonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="ask" role="group" [attr.aria-labelledby]="id" (keydown.escape)="cancel.emit()">
+    <section class="ask" role="group" [attr.aria-labelledby]="id" (keydown.escape)="!cancelHeld() && cancel.emit()">
       <h3 #titleEl class="ask__title" [id]="id" [attr.aria-describedby]="describedBy() || null" tabindex="-1">{{ title() }}</h3>
       <ng-content />
       <div class="ask__pair" [class.ask__pair--row]="row()" [class.ask__pair--equal]="equal()">
-        <button matButton="outlined" type="button" (click)="cancel.emit()">{{ cancelLabel() }}</button>
+        <button
+          matButton="outlined"
+          type="button"
+          [disabled]="cancelHeld()"
+          disabledInteractive
+          (click)="!cancelHeld() && cancel.emit()"
+        >
+          {{ cancelLabel() }}
+        </button>
         <button
           matButton="filled"
           type="button"
@@ -130,6 +139,9 @@ export class MapAsk {
   /** The filled button can be pressed; false draws the dashed one (the reason is a sentence above). */
   readonly ready = input(true);
   readonly busy = input(false);
+  /** While `busy`, the safe button is off too: for a write that going back could no longer stop. */
+  readonly lockWhileBusy = input(false);
+  protected readonly cancelHeld = computed(() => this.lockWhileBusy() && this.busy());
   /** The two buttons side by side instead of one over the other (the header, where a tall question would push the map down). */
   readonly row = input(false);
   /** With `row`: the buttons share the row equally and never wrap, at any width (the puzzles' questions). */

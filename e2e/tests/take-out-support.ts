@@ -111,6 +111,8 @@ export async function hitWith(t: TakeOutTable, plan: HitPlan = {}): Promise<Loca
 /** Vex hits Goblin 1 with advantage, marks Sneak Attack and types ONE sum (12) for the piercing; the damage is applied (15). */
 export async function sneakHit(t: TakeOutTable, keepSheet = false): Promise<Locator> {
   const sheet = await hitWith(t, { keepSheet: true });
+  // "Ataque Furtivo" is on the sheet before the damage is sent too; "Voltar à sua vez" is drawn only once the damage is in.
+  await expect(sheet.getByRole('button', { name: /Voltar à sua vez/ })).toBeVisible();
   await expect(sheet.getByText(/Ataque Furtivo/).first()).toBeVisible();
   if (!keepSheet) {
     await sheet.getByRole('button', { name: /Voltar à sua vez/ }).click();

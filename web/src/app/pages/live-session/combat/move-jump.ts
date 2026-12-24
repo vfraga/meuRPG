@@ -150,9 +150,9 @@ export class OverAsk {
   }
 }
 
-/** "Você saltou 3,0 m.", with what the jump spent, in the server's own numbers. */
-export function jumpedText(kind: JumpRequest['kind'], spentDft: number): string {
-  return `Você saltou ${metersFixed(spentDft / 10)}${kind === 'long' ? '' : ' para cima'}.`;
+/** "Você saltou 3,0 m.", with what the jump spent, in the server's own numbers; `who` is a commanded creature. */
+export function jumpedText(kind: JumpRequest['kind'], spentDft: number, who = ''): string {
+  return `${who || 'Você'} saltou ${metersFixed(spentDft / 10)}${kind === 'long' ? '' : ' para cima'}.`;
 }
 
 /** What stopped the master's drag short, in the page's notice; `''` when nothing did. */

@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { NotesClient } from '../../core/notes/notes-client';
 import { FakeNotesClient, note, scene } from '../../core/notes/notes-testing';
+import { UnsavedForms } from '../leave-question/unsaved-forms';
 import { NotesPanel } from './notes-panel';
 import { nextTurn } from '../../../test-settle';
 
@@ -25,7 +26,9 @@ describe('NotesPanel (the character sheet)', () => {
     api = new FakeNotesClient();
     api.notes = notes;
     api.scenesList = [scene('s1', 'A carroça tombada')];
-    TestBed.configureTestingModule({ providers: [{ provide: NotesClient, useValue: api }] });
+    TestBed.configureTestingModule({
+      providers: [UnsavedForms, { provide: NotesClient, useValue: api }],
+    });
     Element.prototype.scrollIntoView = vi.fn();
     const fixture = TestBed.createComponent(NotesPanel);
     fixture.componentRef.setInput('campaignId', 'c1');
@@ -160,5 +163,15 @@ describe('NotesPanel (the character sheet)', () => {
       expect(el.querySelector('.np__toggle')).toBeNull();
       expect(el.querySelector<HTMLElement>('#np-body')?.hidden).toBe(false);
     });
+  });
+
+  it('says a note is typed in "nas anotações" for the page\'s question (#1641)', async () => {
+    const { button, settle, type } = await setup();
+    const forms = TestBed.inject(UnsavedForms);
+    button('Nova anotação').click();
+    await settle();
+    expect(forms.where()).toBeNull();
+    type('O ferreiro mentiu');
+    expect(forms.where()).toBe('nas anotações');
   });
 });

@@ -332,6 +332,7 @@ func levelUpOfferEveryField() rules.LevelUpOffer {
 		AnyClassSpells: 1, Prepares: true, PreparedMax: 3, PreparedMaxAfter: 4,
 		FeatureChoices: []rules.LevelUpFeatureChoice{choice, {Feature: rules.NamedKey{Key: "feature:bare"}, Choose: 1}},
 		SkillChoices:   1, ExpertiseChoices: 2,
+		BlockedAbilities:       []rules.BlockedAbility{{Ability: rules.STR, ReasonPT: "Bônus negativo"}, {Ability: rules.WIS, ReasonPT: "Outra razão"}},
 		ProficiencyBonusBefore: 3, ProficiencyBonusAfter: 3,
 		SlotsBefore: [9]int{4, 3, 2}, SlotsAfter: [9]int{4, 3, 3},
 		PactBefore: &rules.PactMagic{SlotLevel: 1, Slots: 1}, PactAfter: &rules.PactMagic{SlotLevel: 2, Slots: 2},

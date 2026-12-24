@@ -125,6 +125,13 @@ export class SheetFrame {
     el.scrollTop = el.scrollHeight;
   }
 
+  /** Keeps what is under the finger in place when something came in above it. */
+  scrollBy(px: number): void {
+    if (px !== 0) {
+      this.body().nativeElement.scrollTop += px;
+    }
+  }
+
   /** An error opens at the top of the scrolling body, where it is seen. */
   scrollToTop(): void {
     this.body().nativeElement.scrollTop = 0;

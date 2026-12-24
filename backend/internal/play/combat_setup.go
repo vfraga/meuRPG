@@ -15,6 +15,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/seat"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
@@ -122,6 +123,9 @@ func (s *Service) initiativeWrite(ctx context.Context, c *combatTx, call initiat
 	if err := v.mayAct(target); err != nil {
 		return nil, err
 	}
+	if target.ActsOnOwnerBonus {
+		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("a commanded creature has no initiative of its own"))
+	}
 	if err := mayRollInitiative(c.enc, v, target, force, call.in.inApp); err != nil {
 		return nil, err
 	}
@@ -145,10 +149,11 @@ func (s *Service) initiativeWrite(ctx context.Context, c *combatTx, call initiat
 	if err := saveInitiative(ctx, c, cs, target, total, f, countedOf(gate.Roll)); err != nil {
 		return nil, err
 	}
-	if _, err := saveOrder(ctx, c.q, cs, orderCombatants(cs)); err != nil {
+	ordered, err := saveOrder(ctx, c.q, cs, orderCombatants(cs))
+	if err != nil {
 		return nil, err
 	}
-	if _, err := syncMounts(ctx, c, cs); err != nil { // a controlled mount takes the initiative of a rider that rolls now
+	if _, err := syncMounts(ctx, c, ordered); err != nil { // a controlled mount and a commanded creature take the initiative of who rolls now
 		return nil, err
 	}
 	if *regained, err = s.regainOnInitiative(ctx, c, target); err != nil { // a pool that recharges on initiative
@@ -325,7 +330,11 @@ func (s *Service) orderWrite(ctx context.Context, c *combatTx, call orderCall) (
 	if err := mustBeTied(cs, call.ids, call.m); err != nil {
 		return nil, err
 	}
-	if _, err := saveOrder(ctx, c.q, cs, pairTies(mountsAfterRiders(withOrder(orderCombatants(cs), call.ids)))); err != nil {
+	ordered, err := saveOrder(ctx, c.q, cs, pairTies(seat.AfterOwners(mountsAfterRiders(withOrder(orderCombatants(cs), call.ids)), seatOf)))
+	if err != nil {
+		return nil, err
+	}
+	if _, err := syncMounts(ctx, c, ordered); err != nil { // a commanded creature is tied and ordered as its owner is
 		return nil, err
 	}
 	if err := touch(ctx, c); err != nil {
@@ -421,7 +430,7 @@ func (s *Service) beginWrite(ctx context.Context, c *combatTx) (any, error) {
 func initiativesMissing(cs []playdb.Combatant) error {
 	var missing, labels []string
 	for _, cb := range cs {
-		if cb.Initiative == nil {
+		if cb.Initiative == nil && !cb.ActsOnOwnerBonus {
 			missing, labels = append(missing, cb.ID), append(labels, cb.Label)
 		}
 	}

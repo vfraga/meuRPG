@@ -7,3 +7,8 @@
 :host > :empty {
   display: none;
 }
+
+.acting__notices:empty {
+  // The live region stays on the page; it takes no gap while it says nothing.
+  position: absolute;
+}

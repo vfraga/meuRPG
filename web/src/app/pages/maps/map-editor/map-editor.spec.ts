@@ -1,4 +1,6 @@
 import { create } from '@bufbuild/protobuf';
+
+import type { Provider } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
@@ -8,6 +10,7 @@ import {
   MapLayer,
   MapPointKind,
   MapPointSchema,
+  SceneActionSchema,
   TrapState,
 } from '../../../../gen/meurpg/maps/v1/maps_pb';
 import type { MapPoint } from '../../../../gen/meurpg/maps/v1/maps_pb';
@@ -16,6 +19,7 @@ import { Code, ConnectError } from '@connectrpc/connect';
 import type { GetDungeonRoomsResponse } from '../../../../gen/meurpg/maps/v1/dungeons_pb';
 import { DungeonsClient } from '../../../core/maps/dungeons-client';
 import { FakeDungeonsClient, roomsResponse } from '../../../core/maps/dungeons-testing';
+import { AuthService } from '../../../core/auth/auth.service';
 import { LightPresets } from '../../../core/maps/light-presets';
 import { MapState } from '../../../core/maps/map-state';
 import { MapsClient } from '../../../core/maps/maps-client';
@@ -29,6 +33,9 @@ import {
 import { RosterClient } from '../../../core/maps/roster-client';
 import { visionResponse } from '../../../core/maps/vision-testing';
 import { TrapPresets } from '../../../core/traps/trap-presets';
+import { askOnSignOut } from '../../../shared/leave-question/ask-on-sign-out';
+import { fakeSession, stubAssign } from '../../../shared/leave-question/sign-out-testing';
+import { UnsavedForms } from '../../../shared/leave-question/unsaved-forms';
 import { MapView } from '../../../shared/map-view/map-view';
 import { EditorBar } from '../editor-bar/editor-bar';
 import { PaintSurface } from '../paint-surface/paint-surface';
@@ -97,6 +104,8 @@ describe('MapEditor', () => {
   let api: FakeMapsClient;
   let dungeons: FakeDungeonsClient;
   let state: MapState;
+  /** What a spec needs beyond the editor's own fakes (the session, for "Sair"). */
+  let extraProviders: Provider[] = [];
 
   async function setup(
     mapPartial: Parameters<typeof mapMessage>[2] = {
@@ -139,6 +148,8 @@ describe('MapEditor', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
+        ...extraProviders,
+        UnsavedForms,
         { provide: MapsClient, useValue: api },
         { provide: DungeonsClient, useValue: dungeons },
         { provide: RosterClient, useValue: { list: () => Promise.resolve(people) } },
@@ -993,6 +1004,444 @@ describe('MapEditor', () => {
       const quiet = new Event('beforeunload', { cancelable: true });
       window.dispatchEvent(quiet);
       expect(quiet.defaultPrevented).toBe(false);
+    });
+  });
+
+  describe('"Sair" and a link ask one question, whichever comes first (#1641)', () => {
+    let location: ReturnType<typeof stubAssign>;
+    let session: ReturnType<typeof fakeSession>;
+    let settled: string[];
+    let auth: AuthService;
+    beforeEach(() => {
+      location = stubAssign();
+      session = fakeSession();
+      extraProviders = [session.provider];
+      settled = [];
+    });
+    afterEach(() => {
+      location.restore();
+      extraProviders = [];
+    });
+
+    /** The editor as the page hands it to "Sair". */
+    async function onTheEditor(): Promise<void> {
+      await setup();
+      auth = TestBed.inject(AuthService);
+      await auth.refresh();
+      TestBed.runInInjectionContext(() =>
+        askOnSignOut(() => fixture.componentInstance.confirmLeave()),
+      );
+    }
+    async function strokesNotTaken(): Promise<void> {
+      await onTheEditor();
+      radio('Pintar').click();
+      await settle();
+      button('Parede').click();
+      api.failWith = new ConnectError('down', Code.Unavailable);
+      surface()!.stroke.emit({ centers: [{ col: 3, row: 4 }], erase: false });
+      await flush();
+    }
+    async function pointTyped(): Promise<void> {
+      await onTheEditor();
+      Array.from(el.querySelectorAll<HTMLElement>('button.pl__row'))
+        .find((r) => r.textContent?.includes('Fosso escondido'))!
+        .click();
+      await settle();
+      const field = Array.from(el.querySelectorAll('mat-form-field'))
+        .find(
+          (f) =>
+            f.querySelector('mat-label')?.textContent?.trim() === 'CD para achar (Investigação)',
+        )!
+        .querySelector('input')!;
+      field.value = '12';
+      field.dispatchEvent(new Event('input'));
+      await settle();
+    }
+    const sair = async () => {
+      void auth.signOut().then(() => settled.push('sair'));
+      await flush();
+    };
+    const link = async () => {
+      void Promise.resolve(fixture.componentInstance.confirmLeave()).then((go) =>
+        settled.push(`link ${go}`),
+      );
+      await flush();
+    };
+    const press = async (label: string) => {
+      button(label).click();
+      await flush();
+    };
+    const signedOut = () => session.calls.includes('SignOut');
+
+    for (const [ways, first, second] of [
+      ['"Sair" then a link', sair, link],
+      ['a link then "Sair"', link, sair],
+    ] as const) {
+      for (const [what, ask, keep, discard] of [
+        ['strokes', strokesNotTaken, 'Voltar', 'Sair e perder os traços'],
+        ['a typed point', pointTyped, 'Continuar editando', 'Sair e descartar'],
+      ] as const) {
+        it(`${what}, ${ways}: an accepted answer settles both and signs out`, async () => {
+          await ask();
+          await first();
+          await second();
+          await press(discard);
+          expect(settled.sort()).toEqual(['link true', 'sair']);
+          expect(signedOut()).toBe(true);
+          expect(location.assign).toHaveBeenCalledWith('/');
+        });
+
+        it(`${what}, ${ways}: "${keep}" settles both, and "Sair" asks again`, async () => {
+          await ask();
+          await first();
+          await second();
+          await press(keep);
+          expect(settled.sort()).toEqual(['link false', 'sair']);
+          expect(signedOut()).toBe(false);
+          await sair();
+          await press(discard);
+          expect(signedOut()).toBe(true);
+        });
+      }
+    }
+  });
+
+  describe('leaving with something typed on a point (#1641)', () => {
+    const openTrap = async () => {
+      await setup();
+      Array.from(el.querySelectorAll<HTMLElement>('button.pl__row'))
+        .find((r) => r.textContent?.includes('Fosso escondido'))!
+        .click();
+      await settle();
+    };
+    const typeFindDc = async (value: string) => {
+      const field = Array.from(el.querySelectorAll('mat-form-field'))
+        .find(
+          (f) =>
+            f.querySelector('mat-label')?.textContent?.trim() === 'CD para achar (Investigação)',
+        )!
+        .querySelector('input')!;
+      field.value = value;
+      field.dispatchEvent(new Event('input'));
+      await settle();
+    };
+    const prevented = () => {
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    const ask = async () => {
+      const answer = fixture.componentInstance.confirmLeave();
+      await settle();
+      return answer;
+    };
+    const question = () => text().includes('Sair sem salvar?');
+
+    it('asks, naming the point, before leaving; "Continuar editando" stays', async () => {
+      await openTrap();
+      await typeFindDc('12');
+      const answer = fixture.componentInstance.confirmLeave();
+      await settle();
+      expect(text()).toContain('Sair sem salvar?');
+      expect(text()).toContain('O que você escreveu em Fosso escondido ainda não foi salvo.');
+      expect(text()).toContain('Se sair agora, ele se perde.');
+      button('Continuar editando').click();
+      await settle();
+      expect(await answer).toBe(false);
+      expect(question()).toBe(false);
+    });
+
+    it('"Sair e descartar" leaves', async () => {
+      await openTrap();
+      await typeFindDc('12');
+      const answer = fixture.componentInstance.confirmLeave();
+      await settle();
+      button('Sair e descartar').click();
+      expect(await answer).toBe(true);
+    });
+
+    it('asks nothing for an untouched point, one typed back, or one saved', async () => {
+      await openTrap();
+      expect(await ask()).toBe(true);
+      await typeFindDc('12');
+      await typeFindDc('15');
+      expect(await ask()).toBe(true);
+      await typeFindDc('12');
+      button('Salvar ponto').click();
+      await settle();
+      expect(await ask()).toBe(true);
+      expect(question()).toBe(false);
+    });
+
+    const open = async (name: string) => {
+      await setup();
+      Array.from(el.querySelectorAll<HTMLElement>('button.pl__row'))
+        .find((r) => r.textContent?.includes(name))!
+        .click();
+      await settle();
+    };
+    const typeIn = async (label: string, value: string) => {
+      const field = Array.from(el.querySelectorAll('mat-form-field'))
+        .find((f) => f.querySelector('mat-label')?.textContent?.trim() === label)!
+        .querySelector<HTMLInputElement | HTMLTextAreaElement>('input, textarea')!;
+      field.value = value;
+      field.dispatchEvent(new Event('input'));
+      await settle();
+    };
+    /** `UpdateMapPoint` as the server answers it: the texts trimmed, and the trap state kept unless one was sent. */
+    const serverTrims = (after: () => Promise<void> = () => Promise.resolve()) =>
+      vi.spyOn(api, 'updatePoint').mockImplementation(async (_c, _m, id, changes) => {
+        await after();
+        const point = state.points().find((p) => p.id === id)!;
+        const { trap, ...rest } = changes;
+        const saved = create(MapPointSchema, {
+          ...point,
+          ...(rest as Partial<MapPoint>),
+          name: (rest.name ?? point.name).trim(),
+          description: (rest.description ?? point.description).trim(),
+        });
+        if (trap) {
+          saved.trap = create(MapPointSchema, {
+            trap: { ...trap, state: trap.state || point.trap!.state },
+          }).trap;
+        }
+        return saved;
+      });
+    const save = async () => {
+      button('Salvar ponto').click();
+      await settle();
+      await settle();
+    };
+
+    /** The leave goes at once, with no question. */
+    const goes = async () => {
+      const answer = fixture.componentInstance.confirmLeave();
+      await settle();
+      expect(question()).toBe(false);
+      expect(await answer).toBe(true);
+    };
+
+    for (const [kind, point, label, typed] of [
+      ['a scene, the name alone', 'Taverna', 'Nome', 'Taverna '],
+      ['a scene, the description', 'Taverna', 'Descrição para os jogadores', 'Cheiro de pão.\n'],
+      ['a trap', 'Fosso escondido', 'Nome', 'Fosso escondido '],
+      ['a treasure', 'Baú de moedas', 'Nome', 'Baú de moedas '],
+      ['a light', 'Tocha da guarita', 'Nome', 'Tocha da guarita '],
+    ] as const) {
+      it(`asks nothing after a save that the server trimmed: ${kind}`, async () => {
+        await open(point);
+        serverTrims();
+        await typeIn(label, typed);
+        await save();
+        await goes();
+        expect(prevented()).toBe(false);
+      });
+    }
+
+    it("asks nothing after a save of a trap's state", async () => {
+      await open('Fosso escondido');
+      serverTrims();
+      radio('Disparada').click();
+      await settle();
+      await save();
+      await goes();
+    });
+
+    it('keeps what was typed while the save was on its way, and still asks', async () => {
+      await open('Taverna');
+      let arrive!: () => void;
+      serverTrims(() => new Promise<void>((done) => (arrive = done)));
+      await typeIn('Nome', 'Taverna do Javali ');
+      button('Salvar ponto').click();
+      await settle();
+      await typeIn('Descrição para os jogadores', 'Uma lareira acesa.');
+      arrive();
+      await settle();
+      await settle();
+      const answer = fixture.componentInstance.confirmLeave();
+      await settle();
+      expect(text()).toContain('O que você escreveu em Taverna do Javali ainda não foi salvo.');
+      const fields = Array.from(
+        el.querySelectorAll<HTMLInputElement>('app-point-panel input, app-point-panel textarea'),
+      );
+      expect(fields.map((f) => f.value)).toContain('Taverna do Javali');
+      expect(fields.map((f) => f.value)).toContain('Uma lareira acesa.');
+      button('Sair e descartar').click();
+      expect(await answer).toBe(true);
+    });
+
+    it('asks nothing about a point that was deleted', async () => {
+      await openTrap();
+      await typeFindDc('12');
+      button('Apagar ponto').click();
+      await settle();
+      button('Apagar ponto', true).click();
+      await settle();
+      await goes();
+    });
+
+    it('"Continuar editando" after both questions gives the focus back to where it was before the first', async () => {
+      await setup();
+      radio('Pintar').click();
+      await settle();
+      button('Parede').click();
+      api.failWith = new ConnectError('down', Code.Unavailable);
+      surface()!.stroke.emit({ centers: [{ col: 3, row: 4 }], erase: false });
+      await flush();
+      radio('Pontos').click();
+      await settle();
+      Array.from(el.querySelectorAll<HTMLElement>('button.pl__row'))
+        .find((r) => r.textContent?.includes('Fosso escondido'))!
+        .click();
+      await settle();
+      await typeFindDc('12');
+      const link = document.body.appendChild(document.createElement('a'));
+      link.href = '#';
+      link.focus();
+      const answer = fixture.componentInstance.confirmLeave();
+      await flush();
+      button('Sair e perder os traços').focus();
+      button('Sair e perder os traços').click();
+      await settle();
+      button('Continuar editando').click();
+      await settle();
+      expect(await answer).toBe(false);
+      expect(document.activeElement).toBe(link);
+      link.remove();
+    });
+
+    it('the browser asks on a reload only while the point is unsaved', async () => {
+      await openTrap();
+      expect(prevented()).toBe(false);
+      await typeFindDc('12');
+      expect(prevented()).toBe(true);
+      await typeFindDc('15');
+      expect(prevented()).toBe(false);
+    });
+
+    it('with strokes the server did not take and a changed point, asks about the strokes first', async () => {
+      await setup();
+      radio('Pintar').click();
+      await settle();
+      button('Parede').click();
+      api.failWith = new ConnectError('down', Code.Unavailable);
+      surface()!.stroke.emit({ centers: [{ col: 3, row: 4 }], erase: false });
+      await flush();
+      radio('Pontos').click();
+      await settle();
+      Array.from(el.querySelectorAll<HTMLElement>('button.pl__row'))
+        .find((r) => r.textContent?.includes('Fosso escondido'))!
+        .click();
+      await settle();
+      await typeFindDc('12');
+      const answer = fixture.componentInstance.confirmLeave();
+      await flush();
+      expect(text()).toContain('Há traços que o servidor não recebeu');
+      expect(question()).toBe(false);
+      button('Sair e perder os traços').click();
+      await settle();
+      expect(text()).toContain('O que você escreveu em Fosso escondido ainda não foi salvo.');
+      button('Sair e descartar').click();
+      expect(await answer).toBe(true);
+    });
+  });
+
+  describe('the small forms of the editor (#1641)', () => {
+    const type = async (selector: string, value: string) => {
+      const field = el.querySelector<HTMLInputElement>(selector)!;
+      field.value = value;
+      field.dispatchEvent(new Event('input'));
+      await settle();
+    };
+    const openScene = async () => {
+      await setup();
+      Array.from(el.querySelectorAll<HTMLElement>('button.pl__row'))
+        .find((r) => r.textContent?.includes('Taverna'))!
+        .click();
+      await settle();
+    };
+    const asks = async (where: string) => {
+      void fixture.componentInstance.confirmLeave();
+      await settle();
+      expect(text()).toContain(`O que você escreveu ${where} ainda não foi salvo.`);
+    };
+    const quiet = async () => {
+      expect(await fixture.componentInstance.confirmLeave()).toBe(true);
+    };
+
+    it('asks about a clue half typed, and not about one only opened', async () => {
+      await openScene();
+      button('Adicionar pista').click();
+      await settle();
+      await quiet();
+      await type('app-clue-form textarea', '   ');
+      await quiet();
+      await type('app-clue-form textarea', 'Uma moeda de prata');
+      await asks('em Taverna');
+    });
+
+    it('asks about a new scene action half typed', async () => {
+      await openScene();
+      button('Adicionar ação').click();
+      await settle();
+      await quiet();
+      await type('app-scene-action-form input[maxlength]', 'Ouvir atrás da porta');
+      await asks('em Taverna');
+    });
+
+    it('asks about an edited scene action, only once a field differs', async () => {
+      await openScene();
+      const point = state.points().find((p) => p.id === 'tavern')!;
+      (
+        fixture.componentInstance as unknown as {
+          setSceneActions(p: unknown, a: unknown[]): void;
+        }
+      ).setSceneActions(point, [
+        create(SceneActionSchema, {
+          id: 'a1',
+          key: 'skill:perception',
+          name: 'Ouvir',
+          checkName: 'Percepção',
+          dc: 12,
+          maxAttempts: 1,
+        }),
+      ]);
+      await settle();
+      el.querySelector<HTMLButtonElement>('[data-action="a1"][data-control="edit"]')!.click();
+      await settle();
+      await quiet();
+      await type('app-scene-action-form input[maxlength]', 'Ouvir a porta');
+      await asks('em Taverna');
+    });
+
+    it('asks about a new linked map half typed, and not about the name it opened with', async () => {
+      await openScene();
+      radio('Submapa').click();
+      await settle();
+      const select = el.querySelector<HTMLSelectElement>('app-point-panel select')!;
+      select.value = '__new__';
+      select.dispatchEvent(new Event('change'));
+      await settle();
+      // The kind was changed, which is the point's own draft: put it back, so only the new map's name is typed.
+      radio('Cena de RP').click();
+      await settle();
+      radio('Submapa').click();
+      await settle();
+      await type('.pp__new input', 'O porão');
+      radio('Cena de RP').click();
+      await settle();
+      await asks('em Taverna');
+    });
+
+    it('asks about "Mudar a grade", only once the columns differ', async () => {
+      await setup();
+      radio('Pintar').click();
+      await settle();
+      button('Mudar a grade').click();
+      await settle();
+      await quiet();
+      await type('app-grid-panel input', '30');
+      await asks('em “Mudar a grade”');
     });
   });
 

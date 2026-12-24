@@ -161,9 +161,14 @@ export function tieSentence(labels: readonly string[], total: number | undefined
   return `Empate em ${total}: ${names}. Escolha a ordem com as setas.`;
 }
 
-/** The combatants who still have no initiative. */
+/** Whether a combatant rolls initiative: a creature its owner's bonus action commands rolls none. */
+export function rollsInitiative(c: Combatant): boolean {
+  return !c.actsOnOwnerBonus;
+}
+
+/** The combatants who still have to roll initiative. */
 export function missingInitiative(combatants: readonly Combatant[]): Combatant[] {
-  return combatants.filter((c) => c.initiative === undefined);
+  return combatants.filter((c) => rollsInitiative(c) && c.initiative === undefined);
 }
 
 /** A character of the party (a player's or its creature) with no initiative in a running fight: what the players and the
@@ -171,6 +176,7 @@ export function missingInitiative(combatants: readonly Combatant[]): Combatant[]
 export function awaitsInitiative(status: EncounterStatus, c: Combatant): boolean {
   return (
     status === EncounterStatus.ACTIVE &&
+    rollsInitiative(c) &&
     c.initiative === undefined &&
     (c.kind === CombatantKind.PLAYER || c.kind === CombatantKind.CREATURE)
   );
@@ -192,7 +198,7 @@ export function nextCombatant(e: Encounter): Combatant | null {
   }
   for (let step = 1; step < list.length; step++) {
     const c = list[(at + step) % list.length];
-    if (!c.defeated) {
+    if (!c.defeated && !c.actsOnOwnerBonus) {
       return c;
     }
   }

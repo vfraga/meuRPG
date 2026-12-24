@@ -19,6 +19,8 @@ import {
   listNames,
   orderItems,
 } from '../../../../core/combat/joint-turn';
+import { commandedLine, withCommanded } from '../../../../core/combat/commanded';
+import { orderWithoutCommanded } from '../../../../core/combat/order-rows';
 import { conditionTags } from '../../../../core/combat/conditions';
 import { combatPool } from '../../../../core/combat/form-pool';
 import { labelTags } from '../../../../core/effects/effects';
@@ -27,6 +29,7 @@ import { CombatantTags, concentrationMark } from '../combatant-tags/combatant-ta
 import { FormTag } from '../combatant-tags/form-tag';
 import { OrderGroup } from '../joint-turn/order-group';
 import { PartState } from '../joint-turn/part-state';
+import { OrderPair } from './order-pair';
 import type { OwnHitPoints } from './own-numbers';
 import { CombatantToken } from '../../../../shared/combatant-token/combatant-token';
 
@@ -46,6 +49,7 @@ import { CombatantToken } from '../../../../shared/combatant-token/combatant-tok
     MatIconModule,
     NgTemplateOutlet,
     OrderGroup,
+    OrderPair,
     PartState,
   ],
   template: `
@@ -58,19 +62,25 @@ import { CombatantToken } from '../../../../shared/combatant-token/combatant-tok
               <app-order-group class="dense" [total]="item.total" [onTurn]="item.onTurn" [label]="groupLabel(item)">
                 <ol class="rows">
                   @for (c of item.members; track c.id) {
-                    <ng-container *ngTemplateOutlet="rowTpl; context: { $implicit: c, grouped: true }" />
+                    <ng-container *ngTemplateOutlet="itemTpl; context: { $implicit: c, grouped: true }" />
                   }
                 </ol>
               </app-order-group>
             </li>
           } @else {
-            <ng-container *ngTemplateOutlet="rowTpl; context: { $implicit: item.combatant, grouped: false }" />
+            <ng-container *ngTemplateOutlet="itemTpl; context: { $implicit: item.combatant, grouped: false }" />
           }
         }
       </ol>
-      <ng-template #rowTpl let-c let-grouped="grouped">
-        <li class="row" [class.row--turn]="current(c)">
-          <span class="row__n" aria-hidden="true">{{ number(c) }}</span>
+      <ng-template #itemTpl let-c let-grouped="grouped">
+        <ng-container *ngTemplateOutlet="withCommanded(encounter(), c).length > 1 ? pairTpl : rowTpl; context: { $implicit: c, grouped }" />
+      </ng-template>
+      <ng-template #pairTpl let-c let-grouped="grouped">
+        <li><app-order-pair [members]="withCommanded(encounter(), c)" [row]="rowTpl" [turn]="current(c)" [grouped]="grouped" /></li>
+      </ng-template>
+      <ng-template #rowTpl let-c let-grouped="grouped" let-under="under">
+        <li class="row" [class.row--turn]="current(c)" [class.row--under]="under">
+          @if (!under) {<span class="row__n" aria-hidden="true">{{ number(c) }}</span>}
           <app-combatant-token [initial]="initial(c)" [npc]="npc(c)" [creature]="creature(c)" [defeated]="c.defeated" [mine]="c.mine" [current]="current(c)" [size]="30" />
           <span class="row__text">
             <span class="row__name" [class.row__name--out]="c.defeated">
@@ -78,6 +88,7 @@ import { CombatantToken } from '../../../../shared/combatant-token/combatant-tok
               @if (current(c)) {<span class="row__turn">Vez</span>}
               @if (grouped && inTurn(c)) {<app-part-state [ended]="c.turnPartEnded" />}
             </span>
+            @if (line(c); as whose) {<span class="row__word">{{ whose }}</span>}
             <span class="row__word" [class.row__word--out]="c.defeated">
               @if (c.defeated) {<mat-icon aria-hidden="true">close</mat-icon>}{{ word(c) }}
             </span>
@@ -126,7 +137,13 @@ export class OrderColumn {
 
   /** Its place in the whole order, from 1. */
   protected number(c: Combatant): number {
-    return this.encounter().combatants.indexOf(c) + 1;
+    return orderWithoutCommanded(this.encounter()).indexOf(c) + 1;
+  }
+
+  protected readonly withCommanded = withCommanded;
+
+  protected line(c: Combatant): string {
+    return commandedLine(this.encounter(), c, false);
   }
 
   protected inTurn(c: Combatant): boolean {
@@ -150,23 +167,28 @@ export class OrderColumn {
     return pool ? ` · ${pool.current} de ${pool.max} PV${beast}` : '';
   }
 
+  /** The person's own numbers are theirs to read: "Você · 23 de 23 PV" (C6-07); every other creature has a word, never a number (RN-20). A character at 0 hit points says so, even the person's own ("Você, caída"). */
+  private mineWord(c: Combatant): string {
+    const down = isPlayer(c) && isDown(c) ? stateWord(c.state, c.label) : '';
+    const own = this.ownNumbers(c);
+    return down ? `Você, ${down.toLowerCase()}${own}` : `Você${own}`;
+  }
+
   protected word(c: Combatant): string {
     if (c.defeated) {
       return isPlayer(c) ? stateWord(CombatantState.DEAD, c.label) : 'Derrotado';
     }
     const waits = !isDown(c) && awaitsInitiative(this.encounter().status, c);
-    if (waits && c.mine) {
-      return 'Você · Falta a iniciativa';
-    }
-    // A character at 0 hit points says so, even the person's own ("Você, caída").
-    const down = isPlayer(c) && isDown(c) ? stateWord(c.state, c.label) : '';
     if (c.mine) {
-      // The person's own numbers are theirs to read: "Você · 23 de 23 PV" (C6-07); every other creature has a word, never a number (RN-20).
-      const own = this.ownNumbers(c);
-      return down ? `Você, ${down.toLowerCase()}${own}` : `Você${own}`;
+      return waits ? 'Você · Falta a iniciativa' : this.mineWord(c);
     }
     const usual = isPlayer(c) ? playerWord(c) : stateWord(c.state);
     const word = waits ? 'Esperando a iniciativa' : usual;
+    if (this.line(c)) {
+      // A commanded creature: its owner reads its numbers, anyone else a word (RN-20).
+      const pool = c.controlledByMe ? combatPool(c) : null;
+      return pool ? `${pool.current} de ${pool.max} PV` : word;
+    }
     if (isCreature(c)) {
       // "da Sálvia · Ileso": whose it is and how hurt, in a word (RN-20: never its hit points).
       return [ofOwner(this.encounter(), c), word].filter(Boolean).join(' · ');

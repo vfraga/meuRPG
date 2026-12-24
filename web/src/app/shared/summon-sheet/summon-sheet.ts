@@ -15,7 +15,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 
-import { DiceMode, DicePreference } from '../../../gen/meurpg/campaigns/v1/campaigns_pb';
 import {
   type GetSummonOptionsResponse,
   GetSummonOptionsResponseSchema,
@@ -26,11 +25,11 @@ import type { Combatant } from '../../../gen/meurpg/play/v1/combat_pb';
 import type { SlotRow } from '../../core/combat/cast-flow';
 import { CombatClient } from '../../core/combat/combat-client';
 import { combatErrorMessage } from '../../core/combat/combat-errors';
-import type { CombatState } from '../../core/combat/combat-state';
 import { parseSum } from '../../core/combat/combat-dice';
 import { stateWord } from '../../core/combat/combat-view';
-import { summonResult } from '../../core/combat/summon-result';
 import { CreatureArt } from '../creatures/creature-art';
+import { LeaveDialog } from '../leave-question/leave-dialog';
+import { asksInSheet } from '../leave-question/sheet-leave';
 import { newKey } from '../../core/connect/idempotency';
 import { CreaturesClient } from '../../core/creatures/creatures-client';
 import { creatureErrorMessage } from '../../core/creatures/creature-errors';
@@ -51,41 +50,20 @@ import {
   optionLabel,
   replacesNoteOf,
   resultLineOf,
-  resultTitleOf,
   rowsOf,
   setupLineOf,
   slotId,
   slotRowsOf,
   subtitleOf,
+  typedInSummon,
   type SummonSheetResult,
 } from './summon-views';
-import { RULE_CANCELLED } from '../../core/combat/rule-warning';
 import { MasterWarning } from '../rule-warning/master-warning';
 import { castSummonInCombat } from './summon-combat-cast';
 
-export type { SummonSheetResult };
+import type { SummonCombat, SummonSheetData } from './summon-sheet-data';
 
-/** The sheet opened in a combat (Conjurar Animais, MR-037, E9-12): the cast goes through the combat. */
-export interface SummonCombat {
-  readonly encounterId: string;
-  /** The caster's combatant (a UUID). */
-  readonly casterId: string;
-  readonly diceMode: DiceMode;
-  readonly preference: DicePreference;
-  /** The page's copy of the combat: the answer's combat goes there. */
-  readonly state: CombatState;
-  /** The spell the caster concentrates on now ("Teia"); empty when none: casting this ends it. */
-  readonly concentrating: string;
-}
-
-/** What the panel (or the combat) hands the sheet. */
-export interface SummonSheetData {
-  readonly campaignId: string;
-  readonly characterId: string;
-  readonly spellKey: string;
-  /** Set in a combat: the group's initiative roll and the result stage. */
-  readonly combat?: SummonCombat;
-}
+export type { SummonCombat, SummonSheetData, SummonSheetResult };
 
 /**
  * Casting a summoning spell outside a combat (E9-10, quadro 2). The sheet reads what the character
@@ -106,6 +84,7 @@ export interface SummonSheetData {
     CreatureArt,
     CreatureChoiceList,
     FormsModule,
+    LeaveDialog,
     MatButtonModule,
     MatFormFieldModule,
     MatIconModule,
@@ -137,8 +116,10 @@ export class SummonSheet {
   /** The group's initiative d20 comes from a physical die: the campaign allows no other (RN-18), or the player prefers it where both are allowed. */
   protected readonly typing = signal(this.dice.typing);
   protected readonly typed = signal('');
+  /** In a combat, creatures that act on their owner's bonus action roll no initiative: nothing is asked or said. */
+  protected readonly rolls = computed(() => !!this.combat && !this.spell()?.actsOnOwnerBonus);
   /** The face field shows, and the cast needs and sends the face. */
-  protected readonly needsFace = computed(() => !!this.combat && (this.typing() || !this.canApp));
+  protected readonly needsFace = computed(() => this.rolls() && (this.typing() || !this.canApp));
   private readonly back = viewChild('back', { read: ElementRef<HTMLButtonElement> });
   protected readonly inSheet = this.sheet.inSheet;
   protected readonly max = CREATURE_NAME_MAX;
@@ -158,6 +139,16 @@ export class SummonSheet {
   protected readonly error = signal('');
   private readonly frame = viewChild.required(SheetFrame);
   private key = newKey();
+  protected readonly leave = asksInSheet(
+    () =>
+      typedInSummon(this.title(), {
+        done: this.result() !== null,
+        name: this.familiar() ? this.name() : '',
+        had: this.spell()?.replaces[0]?.name,
+        face: this.needsFace() ? this.typed() : '',
+      }),
+    () => this.sheet.close(),
+  );
   private readonly lists = new SummonLists(this.client, this.data.campaignId, (message) =>
     this.error.set(message),
   );
@@ -177,7 +168,7 @@ export class SummonSheet {
     () => this.granted() !== '' || this.data.spellKey.endsWith('@mesa'),
   );
   protected readonly familiar = computed(() => this.data.spellKey === FIND_FAMILIAR);
-  /** A feature's summon spends a use of the feature's resource: no slot, and the one circle the server lists. */
+  /** A feature's summon spends a use of the feature's resource, at the spell's own circle; with none left, a slot may pay. */
   protected readonly granted = computed(() => this.spell()?.grantedBy ?? '');
 
   protected readonly subtitle = computed(() =>
@@ -210,15 +201,22 @@ export class SummonSheet {
   });
 
   /** The slots this spell can use: from its circle up, only the circles the server lists for it. */
-  protected readonly slotRows = computed<readonly SlotRow[]>(() =>
-    this.granted() ? [] : slotRowsOf(this.spell(), this.options()?.slots ?? []),
-  );
+  protected readonly slotRows = computed<readonly SlotRow[]>(() => {
+    const rows = slotRowsOf(this.spell(), this.options()?.slots ?? []);
+    // A feature's summon offers slots only when its use is gone and one of them is free to pay.
+    const offered = this.spell()?.usesLeft === 0 && rows.some((r) => r.enabled);
+    return this.granted() && !offered ? [] : rows;
+  });
+  /** A feature's summon whose use is gone, paid with a slot. */
+  protected readonly slotPays = computed(() => this.granted() !== '' && this.slotRows().length > 0);
+  /** The cast spends a use of the feature: no slot to choose. */
+  private readonly spendsUse = computed(() => this.granted() !== '' && !this.slotPays());
   protected readonly slot = computed(
     () => this.slotRows().find((r) => slotId(r) === this.slotKey()) ?? null,
   );
-  /** The circle the cast is made at: the slot's, or the spell's own for a ritual. */
+  /** The circle the cast is made at: the slot's, or the spell's own for a ritual or a use. */
   protected readonly circle = computed(() =>
-    this.ritual() || this.granted() ? (this.spell()?.level ?? 0) : (this.slot()?.level ?? 0),
+    this.ritual() || this.spendsUse() ? (this.spell()?.level ?? 0) : (this.slot()?.level ?? 0),
   );
   protected readonly circleOptions = computed<readonly SummonOption[]>(
     () => this.spell()?.circles.find((c) => c.circle === this.circle())?.options ?? [],
@@ -246,7 +244,6 @@ export class SummonSheet {
   );
   /** "3º nível · 2 feras de ND 1 ou menos". */
   protected readonly setupLine = computed(() => setupLineOf(this.slot(), this.opt()));
-
   protected readonly replacesNote = computed(() => replacesNoteOf(this.spell()));
 
   protected readonly rows = computed<readonly ChoiceRow[]>(() =>
@@ -258,10 +255,7 @@ export class SummonSheet {
       bring: this.bring(),
     }),
   );
-  protected readonly loadingRows = computed(() => {
-    const o = this.opt();
-    return !!o && (o.forms.length === 0 ? this.beasts() === null : this.forms() === null);
-  });
+  protected readonly loadingRows = computed(() => this.lists.loading(this.opt()));
   protected readonly listLabel = computed(() =>
     listLabelOf(this.rows().length, this.familiar(), this.several(), this.total(), this.count()),
   );
@@ -269,7 +263,7 @@ export class SummonSheet {
   /** What is still missing, in one sentence naming everything; empty when the cast is ready. */
   protected readonly missing = computed(() =>
     missingOf({
-      ritual: this.ritual() || this.granted() !== '',
+      ritual: this.ritual() || this.spendsUse(),
       hasSlot: this.slot() !== null,
       familiar: this.familiar(),
       name: this.name(),
@@ -284,12 +278,10 @@ export class SummonSheet {
       this.missing() === '' &&
       !this.busy() &&
       this.spell() !== null &&
-      !this.spent() &&
+      // A feature's summon with no use left and no slot to pay it: there is nothing to cast.
+      !(this.spendsUse() && this.spell()?.usesLeft === 0) &&
       (!this.needsFace() || this.face() !== null),
   );
-
-  /** A feature's summon with no use left: the server offers no circle for it, and there is nothing to cast. */
-  private readonly spent = computed(() => this.granted() !== '' && this.spell()?.usesLeft === 0);
 
   /** "Conjurar como ritual · 1 hora · sem gastar espaço", or what the slot costs. */
   protected readonly costLine = computed(() =>
@@ -323,7 +315,8 @@ export class SummonSheet {
       if (this.familiar() && spell.replaces[0]) {
         this.name.set(spell.replaces[0].name);
       }
-      const free = this.slotRows().find((r) => r.enabled);
+      // A slot that pays a feature's summon is the player's choice: none is picked for them.
+      const free = spell.grantedBy ? undefined : this.slotRows().find((r) => r.enabled);
       this.slotKey.set(free ? slotId(free) : this.slotKey());
     } catch (err) {
       this.options.set(create(GetSummonOptionsResponseSchema, {}));
@@ -416,6 +409,7 @@ export class SummonSheet {
         names,
         count: keys.length,
         dismissed: res.replacedIds.length,
+        ...(spell.grantedBy && !slot ? { use: true as const } : {}),
       });
     } catch (err) {
       this.error.set(
@@ -441,7 +435,7 @@ export class SummonSheet {
     if (!combat || (!slot && !spell.grantedBy)) {
       return;
     }
-    const res = await castSummonInCombat(this.warning, this.combatApi.casts, {
+    const made = await castSummonInCombat(this.warning, this.combatApi.casts, {
       campaignId: this.data.campaignId,
       combat,
       spell,
@@ -450,18 +444,11 @@ export class SummonSheet {
       summon: { option: this.option(), creatureKeys: keys, names },
       key: this.key,
     });
-    if (res === RULE_CANCELLED) {
-      return;
+    if (made) {
+      this.result.set(made);
+      this.lists.readArmorClasses(made.creatures.map((c) => c.monsterKey));
+      queueMicrotask(() => this.frame().scrollToTop());
     }
-    combat.state.apply(res.encounter);
-    const made = summonResult(res.encounter, res.summoned);
-    this.result.set({
-      text: made.text,
-      creatures: made.creatures,
-      title: resultTitleOf(made.creatures),
-    });
-    this.lists.readArmorClasses(made.creatures.map((c) => c.monsterKey));
-    queueMicrotask(() => this.frame().scrollToTop());
   }
 
   protected line(c: Combatant): string {

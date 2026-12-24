@@ -35,6 +35,8 @@ import {
   withPreset,
 } from './light-draft';
 import { PointFoot } from './point-foot';
+import { radioArrows } from './radio-arrows';
+import { takeSaved } from '../point-panel/take-saved';
 import { RelayEvents } from '../../../shared/relay-events/relay-events';
 
 /**
@@ -100,6 +102,8 @@ export class LightPointPanel {
 
   private readonly nameField = viewChild('nameField', { read: ElementRef<HTMLInputElement> });
   private currentId = '';
+  /** The draft the last `changes()` read. */
+  private sent: LightDraft | null = null;
   /** The master has chosen a light source or typed a radius since the form was last filled from the point: the presets arriving must not wipe that. */
   private editedLight = false;
 
@@ -179,27 +183,27 @@ export class LightPointPanel {
     if (hasLightErrors(this.errors())) {
       return null;
     }
-    return lightChangesOf(this.draft(), this.point(), this.presets());
+    this.sent = this.draft();
+    const changes = lightChangesOf(this.sent, this.point(), this.presets());
+    if (!changes) {
+      this.adopt(this.point());
+    }
+    return changes;
+  }
+
+  /** The save worked (or there was nothing to send): what was not typed since `changes()` is what the server kept. */
+  adopt(point: MapPoint): void {
+    const kept = lightDraftOf(point, this.presets());
+    this.draft.set(takeSaved(this.draft(), this.sent ?? this.draft(), kept));
+  }
+
+  unsaved(): boolean {
+    return this.dirty();
   }
 
   discard(): void {
     this.reset();
   }
 
-  /** Arrow keys inside the radio list. */
-  protected onKey(event: KeyboardEvent): void {
-    const keys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
-    if (!keys.includes(event.key)) {
-      return;
-    }
-    event.preventDefault();
-    const step = event.key === 'ArrowUp' || event.key === 'ArrowLeft' ? -1 : 1;
-    const buttons = Array.from(
-      (event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role="radio"]'),
-    );
-    const here = buttons.findIndex((b) => b === document.activeElement);
-    const next = buttons[(Math.max(0, here) + step + buttons.length) % buttons.length];
-    next?.focus();
-    next?.click();
-  }
+  protected readonly onKey = radioArrows;
 }

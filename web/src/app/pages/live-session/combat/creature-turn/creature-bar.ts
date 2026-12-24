@@ -1,6 +1,8 @@
 import { Component, computed, input, output, signal } from '@angular/core';
 
+import type { Combatant } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import { endLabel, partLeftSentence } from '../../../../core/combat/creature-names';
+import { leftSentence } from '../../../../core/combat/joint-turn';
 import { type MineTab } from '../../../../core/combat/mine';
 import { EndPart } from '../joint-turn/end-part';
 import { MineTabs } from '../mine-tabs/mine-tabs';
@@ -9,7 +11,9 @@ import { EndTurn } from '../turn-panel/end-turn';
 /**
  * The bar pinned to the bottom of the page of a creature's turn, on a phone and a tablet (MR-037, E9-12 states 3
  * and 6): the tabs of what the player plays and, when the creatures act, the one button that ends their turn
- * ("Encerrar a parte dos Lobos", "Encerrar a vez do Nanquim"), outlined, 48 px and the full width. From 1024px
+ * ("Encerrar a parte dos Lobos", "Encerrar a vez do Nanquim") or, for a commanded creature, the owner's turn
+ * ("Encerrar turno"), outlined, 48 px and the full width. On a phone it
+ * sits above the session's pinned tabs (`--mr-session-nav`, 0 where there are none). From 1024px
  * the tabs sit above the page and the button is in the card (`CreatureHero`), so this bar is not drawn.
  */
 @Component({
@@ -17,7 +21,25 @@ import { EndTurn } from '../turn-panel/end-turn';
   imports: [EndPart, EndTurn, MineTabs],
   template: `
     <app-mine-tabs [tabs]="tabs()" [selected]="tab().id" [inert]="asking()" (select)="select.emit($event)" />
-    @if (tab().state === 'turn') {
+    @if (tab().command) {
+      @if (ownerTurn(); as own) {
+        @if (joint()) {
+          <app-end-part [left]="partLeft()" [busy]="busy()" (asked)="asking.set($event)" (endPart)="endOwnTurn.emit()" />
+        } @else {
+        <app-end-turn
+          [own]="own"
+          [label]="surprised() ? 'Passar o turno' : 'Encerrar turno'"
+          [attacksLeft]="attacksLeft()"
+          [surprised]="surprised()"
+          [settling]="settling()"
+          [busy]="busy()"
+          [waiting]="waiting()"
+          [block]="true"
+          (endTurn)="endOwnTurn.emit()"
+        />
+        }
+      }
+    } @else if (tab().state === 'turn') {
       @if (tab().members.length > 1) {
         <app-end-part
           [label]="label()"
@@ -37,7 +59,7 @@ import { EndTurn } from '../turn-panel/end-turn';
   styles: `
     :host {
       position: sticky;
-      bottom: 0;
+      bottom: var(--mr-session-nav, 0px);
       z-index: 5;
       display: flex;
       flex-direction: column;
@@ -58,6 +80,19 @@ export class CreatureBar {
   readonly tab = input.required<MineTab>();
   readonly busy = input(false);
   readonly waiting = input('');
+
+  /** The owner, while their turn may be ended from a commanded creature's page (#874). */
+  readonly ownerTurn = input<Combatant | null>(null);
+  readonly attacksLeft = input(0);
+  readonly surprised = input(false);
+  readonly settling = input(false);
+  readonly endOwnTurn = output<void>();
+  /** In a joint turn, who else must end: the owner then ends only its part (asked first). */
+  readonly joint = input<readonly string[] | null>(null);
+  protected readonly partLeft = computed(() => {
+    const own = this.ownerTurn();
+    return own ? leftSentence(own) : '';
+  });
 
   readonly select = output<string>();
   readonly endPart = output<void>();

@@ -122,6 +122,23 @@ describe('MapPage, loading the map', () => {
     vi.clearAllMocks();
   });
 
+  it('asks nothing about a map that was deleted, whatever the editor holds', async () => {
+    const p = page();
+    await nextTurn();
+    const leaving = p as unknown as {
+      editor: () => { confirmLeave(): boolean };
+      confirmLeave(): boolean | Promise<boolean>;
+    };
+    leaving.editor = () => ({ confirmLeave: () => false });
+    let answer: boolean | Promise<boolean> = false;
+    router.navigate.mockImplementation(() => {
+      answer = leaving.confirmLeave();
+      return Promise.resolve(true);
+    });
+    await p.deleteMap();
+    expect(answer).toBe(true);
+  });
+
   it('shows the editor to the master and asks about the open session and the combat', async () => {
     sessions.currentMap.mockResolvedValue({ mapId: 'm1', sessionNumber: 3 });
     combat.running.mockResolvedValue(true);

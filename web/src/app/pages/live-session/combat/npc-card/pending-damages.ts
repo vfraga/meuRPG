@@ -39,6 +39,9 @@ import { figureLine, isFlatDamage } from '../../../../core/combat/attack-figures
 import type { Attack } from '../../../../../gen/meurpg/rules/v1/rules_pb';
 import { pendingCard, landedAmount, totalOf } from './pending-damage-card';
 import { RollPicker } from '../../../../shared/roll-picker/roll-picker';
+import { MultiRoll } from '../../../../shared/multi-roll/multi-roll';
+import type { DamageChoice } from '../../../../core/combat/combat-client-types';
+import { type TypedField, typedEntries } from '../../../../core/combat/typed-fields';
 import { runBusy } from '../../../../shared/sheet/run-busy';
 
 /** The whole damage the concentration save of this apply is for, as the server's open question says it (what the
@@ -77,6 +80,7 @@ function blowOf(e: Encounter, p: PendingDamage, applied: PendingDamage): number 
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
+    MultiRoll,
     RollPicker,
   ],
   templateUrl: './pending-damages.html',
@@ -222,15 +226,29 @@ export class PendingDamages {
     return this.rolled(p, { sum });
   }
 
-  private rolled(p: PendingDamage, die: { inApp: true } | { sum: number }): Promise<void> {
+  /** The sums typed for each part, in the order of the fields. */
+  protected rollParts(
+    p: PendingDamage,
+    fields: readonly TypedField[],
+    sums: number[],
+  ): Promise<void> {
+    return this.rolled(p, { parts: true }, { typedParts: typedEntries(fields, sums) });
+  }
+
+  private rolled(
+    p: PendingDamage,
+    die: { inApp: true } | { sum: number } | { parts: true },
+    choice?: DamageChoice,
+  ): Promise<void> {
     return this.run(p, async () => {
-      const name = `roll:${p.id}:${JSON.stringify(die)}`;
+      const name = `roll:${p.id}:${JSON.stringify(choice ? { die, choice } : die)}`;
       const res = await this.api.attacks.rollDamage(
         this.campaignId(),
         this.encounter().id,
         p.id,
         die,
         this.keyFor(name),
+        ...(choice ? [choice] : []),
       );
       this.renewKey(name);
       this.state().apply(res.encounter);

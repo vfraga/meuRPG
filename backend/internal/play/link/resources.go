@@ -1,6 +1,10 @@
 package link
 
-import "errors"
+import (
+	"errors"
+
+	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
+)
 
 // What a class resource call refuses with: the characters module returns them, the
 // play module turns them into the typed refusal the app reads (ResourceBlocked).
@@ -42,3 +46,12 @@ func (e *PointsError) Error() string { return e.Err.Error() }
 
 // Unwrap lets errors.Is find the refusal.
 func (e *PointsError) Unwrap() error { return e.Err }
+
+// UsesLeft is the uses left of each resource of a character's vitals.
+func UsesLeft(v *playv1.CharacterVitals) map[string]int32 {
+	out := map[string]int32{}
+	for _, r := range v.GetResources() {
+		out[r.GetKey()] = r.GetTotal() - r.GetUsed()
+	}
+	return out
+}

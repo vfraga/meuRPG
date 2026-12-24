@@ -41,7 +41,11 @@ func (s *Service) effectsBeforeTurn(ctx context.Context, c *combatTx) error {
 	if err != nil {
 		return err
 	}
-	members := turnMembers(cs)
+	return s.effectsEndingWith(ctx, c, cs, turnMembers(cs), c.enc.Round)
+}
+
+// effectsEndingWith ends what ends at the end of the turn of members in the round.
+func (s *Service) effectsEndingWith(ctx context.Context, c *combatTx, cs, members []playdb.Combatant, round int32) error {
 	if len(members) == 0 {
 		return nil
 	}
@@ -52,7 +56,7 @@ func (s *Service) effectsBeforeTurn(ctx context.Context, c *combatTx) error {
 	var ending []playdb.CombatantState
 	for _, st := range rows {
 		for _, m := range members {
-			if endsAtOf(st).ExpiresAtEnd(m.ID, int(c.enc.Round)) {
+			if endsAtOf(st).ExpiresAtEnd(m.ID, int(round)) {
 				ending = append(ending, st)
 				break
 			}

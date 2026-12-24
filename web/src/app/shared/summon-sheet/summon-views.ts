@@ -93,13 +93,17 @@ export function subtitleOf(i: SubtitleInput): string {
     );
   }
   if (s.grantedBy) {
+    const uses =
+      s.usesLeft === 0 && s.slotMinLevel > 0
+        ? 'sem usos restantes'
+        : `gasta 1 uso (${s.usesLeft === 1 ? 'resta' : 'restam'} ${s.usesLeft})`;
     // "Druida 3 · 1 ação · gasta 1 uso (resta 1)": where the summon comes from, how long it takes and what it spends.
     return tight(
       joinDotsOf([
         s.grantedByLabelPt || 'Habilidade',
         s.castingTimePt,
         i.inCombat && s.concentration ? 'concentração' : '',
-        `gasta 1 uso (${s.usesLeft === 1 ? 'resta' : 'restam'} ${s.usesLeft})`,
+        uses,
       ]),
     );
   }
@@ -267,7 +271,8 @@ export function missingOf(i: MissingInput): string {
   return `${text[0].toUpperCase()}${text.slice(1)}.`;
 }
 
-/** "Conjurar como ritual · 1 hora · sem gastar espaço", what the slot costs, or the use a feature's summon spends. */
+/** "Conjurar como ritual · 1 hora · sem gastar espaço", or what the slot costs (a spell's, or the one that pays a
+ * feature's summon); a feature's use is in the subtitle. */
 export function costLineOf(
   s: SummonSpellOptions | null,
   ritual: boolean,
@@ -280,7 +285,7 @@ export function costLineOf(
   if (ritual) {
     return tight(`Conjurar como ritual · ${s.castingTimePt} · sem gastar espaço`);
   }
-  if (s.grantedBy) {
+  if (s.grantedBy && !slot) {
     // The subtitle says the time and the use; the line is left for what it adds, how many come.
     return count > 1 ? tight(creaturesText(count)) : '';
   }
@@ -340,4 +345,25 @@ export interface SummonSheetResult {
   readonly names: readonly string[];
   readonly count: number;
   readonly dismissed: number;
+  /** Set when a use of a feature paid the cast, so no slot was spent. */
+  readonly use?: true;
+}
+
+/** "em “<title>”" while a familiar's name or an initiative face is written and not sent; the taps are not typing. */
+export function typedInSummon(
+  title: string,
+  i: {
+    /** The casting is made: nothing is left to send. */
+    readonly done: boolean;
+    /** The familiar's name field; `''` for a spell with none. */
+    readonly name: string;
+    /** The name the field opened with, the familiar the character has. */
+    readonly had: string | undefined;
+    /** The initiative face field; `''` while there is none. */
+    readonly face: string;
+  },
+): string | null {
+  const name = i.name.trim();
+  const typed = !i.done && ((name !== '' && name !== (i.had ?? '')) || i.face.trim() !== '');
+  return typed ? `em “${title}”` : null;
 }

@@ -384,6 +384,7 @@ func (wv *windowView) window(w playdb.ReactionWindow, reactor *playdb.Combatant,
 	case reaction.ParryKind:
 		wv.parryPrompt(w, out)
 	case reaction.Readied:
+		out.Busy = busyOf(mark) // of no other window: their mark is a die
 		// No prompt: the reactor and the master read the trigger and the action in the reactor's Combatant.readied.
 	default:
 		err = wv.morePrompt(kind, w, reactor, out)

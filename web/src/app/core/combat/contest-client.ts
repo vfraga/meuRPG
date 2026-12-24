@@ -274,6 +274,7 @@ export class ContestClient {
     die: CheckDie,
     key: string,
     spendFavor = false,
+    extraDieFaces: readonly number[] = [],
   ): Promise<GroupCheckView | HeldRollOffer> {
     const res = await this.client.rollGroupCheck({
       campaignId,
@@ -281,6 +282,7 @@ export class ContestClient {
       groupCheckId,
       roll: rollInput(die),
       ...(spendFavor ? { spendFavor: true } : {}),
+      ...(extraDieFaces.length ? { extraDieFaces: [...extraDieFaces] } : {}),
     });
     const asked = heldOfferOf(res);
     if (asked) {
@@ -435,22 +437,26 @@ export class ContestClient {
     return need(res.groupCheck, 'RequestGroupCheck');
   }
 
-  /** The master's roll for a character that has not answered. */
+  /** The master's roll for a character that has not answered. Answers the question instead of the check when the roll
+   * waits for the character's player (any kept roll: Lucky, a Bardic Inspiration die, Stroke of Luck or a table's
+   * reroll rule): the panel "Perguntas pendentes" asks it. */
   async rollForPlayer(
     campaignId: string,
     groupCheckId: string,
     characterId: string,
     die: CheckDie,
     key: string,
-  ): Promise<GroupCheckView> {
+    extraDieFaces: readonly number[] = [],
+  ): Promise<GroupCheckView | HeldRollOffer> {
     const res = await this.client.rollForPlayer({
       campaignId,
       idempotencyKey: key,
       groupCheckId,
       characterId,
       roll: rollInput(die),
+      ...(extraDieFaces.length ? { extraDieFaces: [...extraDieFaces] } : {}),
     });
-    return need(res.groupCheck, 'RollForPlayer');
+    return heldOfferOf(res) ?? need(res.groupCheck, 'RollForPlayer');
   }
 
   /** Ends the group check: whoever did not answer counts as failed, and the verdict is worked out. */

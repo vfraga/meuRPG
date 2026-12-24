@@ -140,7 +140,9 @@ type ContentServiceClient interface {
 	// of the character's casting classes up to the highest circle that class
 	// casts (cantrips included), the lists of a table class and of a third
 	// caster's subclass too, so a multiclass character gets each class's list by
-	// its own level.
+	// its own level. The spells the character's subclass adds to a class's list
+	// (Spell Subclasses, a warlock patron's expanded list) are part of that class's
+	// list, up to its highest circle, in `class_key` too; no other subclass's are.
 	//
 	// Only an active member may ask: a pending member (RN-15) gets `not_found`, as
 	// for ListCreatures.
@@ -413,7 +415,9 @@ type ContentServiceHandler interface {
 	// of the character's casting classes up to the highest circle that class
 	// casts (cantrips included), the lists of a table class and of a third
 	// caster's subclass too, so a multiclass character gets each class's list by
-	// its own level.
+	// its own level. The spells the character's subclass adds to a class's list
+	// (Spell Subclasses, a warlock patron's expanded list) are part of that class's
+	// list, up to its highest circle, in `class_key` too; no other subclass's are.
 	//
 	// Only an active member may ask: a pending member (RN-15) gets `not_found`, as
 	// for ListCreatures.

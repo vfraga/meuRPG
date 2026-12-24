@@ -1,16 +1,16 @@
-import { expect, type Browser, type Page } from '@playwright/test';
+import { expect, type Browser, type BrowserContext, type Locator, type Page } from '@playwright/test';
 import { test } from './diagnostics';
 import { endOpenSessionRPC, openSessionPage } from './live-session-support';
 import { attackCombatSquares, beginAttackCombatRPC, combatRPC, getEncounterRPC, endTurnOf, passTurnsToAndWait, pensantusCasting, tableForCombat } from './combat-support';
 import { tapSquare } from './move-support';
-import { authStatePath, openActionTab } from './support';
+import { authStatePath, openActionTab, pensantus } from './support';
 import { setConditionsRPC } from './favor-support';
 import { featShotScale, featViewport } from './feat-options-support';
 import { tapWallSquare } from './zones-support';
 import { openOrderRow, openTurn } from './combat-layout';
 import { waitForEncounterRevision } from './revision-support';
-import { fireReadied, freezeLiveUpdates, heldSpell, longReactor, masterQueue, mapSquares, moveWindow, pickFireballPoint, placeFireball, readyMapTable, releaseSheet, releaseTexts, scrollToLegend, spellWindow, undoFire } from './ready-map-support';
-import { goblinTrigger, openReadySheet, pensantusReadyKit, readyAttackRPC, readyRPC, readySpellRPC, shootReady, summonOffText } from './ready-support';
+import { fireReadied, freezeLiveUpdates, heldSpell, longReactor, masterQueue, mapSquares, moveWindow, pickFireballPoint, placeFireball, pickSleepPoint, readyMapTable, releaseSheet, releaseTexts, scrollToLegend, spellWindow, undoFire } from './ready-map-support';
+import { adjacentSquares, fireReadiedCase, goblinTrigger, openReadySheet, pensantusReadyKit, rangedSquares, raysKit, readyAttackRPC, readyRPC, readySpellRPC, shootReady, summonOffText, type FiredCase } from './ready-support';
 import { expectScreenPasses } from './a11y-support';
 
 /**
@@ -561,6 +561,59 @@ for (const [colorScheme, theme] of [
   }
 }
 
+/** No two of the footer's parts (its line and its buttons) stand over each other. */
+async function expectFooterApart(sheet: Locator): Promise<void> {
+  const parts = await sheet.locator('.foot > *').all();
+  const boxes = await Promise.all(parts.map(async (part) => (await part.boundingBox())!));
+  expect(boxes.length).toBeGreaterThanOrEqual(3);
+  for (const [i, a] of boxes.entries()) {
+    for (const b of boxes.slice(i + 1)) {
+      const apart = a.x + a.width <= b.x + 1 || b.x + b.width <= a.x + 1 || a.y + a.height <= b.y + 1 || b.y + b.height <= a.y + 1;
+      expect(apart, 'two parts of the footer overlap').toBe(true);
+    }
+  }
+}
+
+/** The master releases a player's Sono on the map (#938): the two ways, then the typed sum. */
+async function scanReadyMapPoolScreens(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  const where = `(${colorScheme}, ${width}px)`;
+  const view = { ...featViewport(width), colorScheme, both: true };
+  const table = await readyMapTable(browser, 'Acessibilidade soltar Sono do mestre', 'sleep', view);
+  try {
+    const { m } = table;
+    m.setDefaultTimeout(20_000);
+    await fireReadied(m);
+    await masterQueue(m).getByRole('button', { name: 'Soltar por Pensantus' }).click();
+    const sheet = releaseSheet(m, true, 'Sono');
+    await pickSleepPoint(sheet);
+    const type = sheet.getByRole('button', { name: 'Digitar por Pensantus' });
+    await type.scrollIntoViewIfNeeded();
+    await expectFooterApart(sheet);
+    await expectScreenPasses(m, `Soltar, os dois jeitos do Sono pelo mestre ${where}`);
+    await shootReady(m, 'mestre-sono-jeitos', width, colorScheme, '938');
+    await type.click();
+    await sheet.getByLabel(/Role 5d8 para Sono/).fill('23');
+    await sheet.getByRole('button', { name: 'Confirmar 23' }).scrollIntoViewIfNeeded();
+    await expectFooterApart(sheet);
+    await expectScreenPasses(m, `Soltar, a soma do Sono digitada pelo mestre ${where}`);
+    await shootReady(m, 'mestre-sono-soma', width, colorScheme, '938');
+  } finally {
+    await table.done();
+  }
+}
+
+for (const [colorScheme, theme] of [
+  ['light', 'claro'],
+  ['dark', 'escuro'],
+] as const) {
+  for (const width of [390, 768, 1280]) {
+    test(`o mestre solta o Sono do jogador no mapa passa no axe e nas conferências de layout no tema ${theme}, em ${width}`, { tag: ['@a11y', '@RN-31', '@RN-18'] }, async ({ browser }) => {
+      test.setTimeout(600_000);
+      await scanReadyMapPoolScreens(browser, colorScheme, width);
+    });
+  }
+}
+
 /**
  * The other states of the release on the map (#857, boards 857-07 to 857-09): the cast sheet and the master's dialog when the window went away
  * under them, the typed roll and the result with "Voltar à sessão", the Mover page that something blocks, and the window that passed by itself.
@@ -925,6 +978,332 @@ for (const [colorScheme, theme] of [
     test(`soltar a ação preparada no mapa, a soltura recusada e os estados do mestre, passa no axe e nas conferências de layout no tema ${theme}, em ${width}`, { tag: ['@a11y', '@RN-31'] }, async ({ browser }) => {
       test.setTimeout(900_000);
       await scanReadyMapRefusedScreens(browser, colorScheme, width);
+    });
+  }
+}
+
+/**
+ * Step 2 of a readied action's window (#938, boards 938-01 to 938-04 and 938-06) at a table of physical dice: the d20, the pair, the
+ * pool, the rays and Bênção's d4, a number out of range, the server's refusal, the other device, the wait for other reactions, the hit
+ * with its damage and the miss.
+ */
+interface RollScreens {
+  readonly m: Page;
+  readonly p: Page;
+  readonly player: BrowserContext;
+  readonly campaignId: string;
+  readonly scan: (page: Page, state: string, words: string) => Promise<void>;
+}
+
+/** One table per case, in its own contexts: `run` reads it, then the session ends. */
+async function rollCase(browser: Browser, colorScheme: 'light' | 'dark', width: number, c: Omit<FiredCase, 'physical'>, run: (s: RollScreens) => Promise<void>): Promise<void> {
+  const viewport = featViewport(width);
+  const master = await browser.newContext({ storageState: authStatePath('Mestre Teste'), colorScheme, viewport, ...featShotScale });
+  const player = await browser.newContext({ storageState: authStatePath('Jogador Teste'), colorScheme, viewport, ...featShotScale });
+  const m = await master.newPage();
+  const p = await player.newPage();
+  m.setDefaultTimeout(20_000);
+  p.setDefaultTimeout(20_000);
+  let campaignId = '';
+  try {
+    await m.goto('/');
+    await p.goto('/');
+    ({ campaignId } = await fireReadiedCase(m, p, 'Acessibilidade rolar ao soltar', { ...c, physical: true }));
+    const scan = async (page: Page, state: string, words: string): Promise<void> => {
+      await expectScreenPasses(page, `Rolar ao soltar, ${words} (${colorScheme}, ${width}px)`);
+      await shootReady(page, state, width, colorScheme, '938');
+    };
+    await run({ m, p, player, campaignId, scan });
+  } finally {
+    if (campaignId) {
+      await endOpenSessionRPC(m, campaignId);
+    }
+    await master.close();
+    await player.close();
+  }
+}
+
+const heldDagger: Omit<FiredCase, 'physical'> = { held: { kind: 'attack' }, target: 'Capitão Goblin', squares: adjacentSquares };
+const answerRoute = '**/meurpg.play.v1.CombatService/AnswerReaction';
+
+/** The window at step 2 of the held dagger. */
+async function daggerStep(p: Page): Promise<Locator> {
+  const prompt = p.getByRole('alertdialog', { name: 'Ação preparada: atacar com Adaga' });
+  await prompt.getByRole('button', { name: 'Atacar o Capitão Goblin' }).click();
+  await expect(prompt.getByTestId('readied-clock')).toContainText('Você está rolando');
+  return prompt;
+}
+
+/** "Voltar" and the confirm button stand side by side inside the footer, neither over the other, and the clock's sentence wraps in it. */
+async function expectFootInside(prompt: Locator): Promise<void> {
+  const foot = prompt.locator('app-roll-picker .actions');
+  const [box, back, confirm] = await Promise.all([foot, foot.getByRole('button', { name: 'Voltar' }), foot.getByRole('button', { name: /^Confirmar/ })].map(async (el) => (await el.boundingBox())!));
+  expect(back.x + back.width, '"Voltar" ends before the confirm button').toBeLessThanOrEqual(confirm.x);
+  expect(confirm.x + confirm.width, 'the confirm button is inside the footer').toBeLessThanOrEqual(box.x + box.width + 1);
+  expect(await foot.evaluate((el) => el.scrollWidth - el.clientWidth), 'nothing sticks out of the footer').toBeLessThanOrEqual(0);
+}
+
+async function scanWeaponRollScreens(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  // One d20: the field, out of range, the refusal, the other device and the miss.
+  await rollCase(browser, colorScheme, width, heldDagger, async ({ p, player, campaignId, scan }) => {
+    const prompt = await daggerStep(p);
+    const field = prompt.getByLabel(/Role 1d20 para Adaga/);
+    await expectFootInside(prompt);
+    await scan(p, 'passo-d20', 'o passo do d20');
+    await field.fill('23');
+    await expect(prompt).toContainText('Digite um número de 1 a 20');
+    await expectFootInside(prompt);
+    await expect(prompt.getByRole('button', { name: 'Confirmar', exact: true })).toHaveAttribute('aria-disabled', 'true');
+    await scan(p, 'numero-fora', 'o número fora da faixa');
+
+    await p.route(answerRoute, (route) => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ code: 'unavailable', message: 'sem resposta' }) }));
+    await field.fill('14');
+    await prompt.getByRole('button', { name: 'Confirmar 14' }).click();
+    await expect(prompt.getByRole('alert')).toContainText('Não deu para responder à reação');
+    await scan(p, 'recusa', 'a recusa do servidor');
+    await p.unroute(answerRoute);
+
+    const other = await player.newPage();
+    other.setDefaultTimeout(20_000);
+    await openSessionPage(other, campaignId);
+    await expect(other.getByTestId('readied-clock')).toContainText('Você está rolando em outro aparelho.');
+    // The use button turns on when the targets arrive, which can be after the clock: the scan reads it at rest.
+    await expect(other.getByRole('button', { name: 'Atacar o Capitão Goblin' })).not.toHaveAttribute('aria-disabled', 'true');
+    await scan(other, 'outro-aparelho', 'o outro aparelho');
+    await other.close();
+
+    await field.fill('1');
+    await prompt.getByRole('button', { name: 'Confirmar 1' }).click();
+    await expect(prompt.locator('app-attack-result .pill')).toContainText('Errou');
+    await expect(prompt.getByRole('button', { name: 'Voltar à sessão' })).toBeVisible();
+    await scan(p, 'errou', 'o ataque errado');
+  });
+
+  // With Bênção: the d4 above the d20, then the hit with its damage owed and rolled.
+  await rollCase(browser, colorScheme, width, { ...heldDagger, bless: true }, async ({ p, scan }) => {
+    const prompt = await daggerStep(p);
+    await prompt.getByLabel('Resultado do d4 (Bênção)').fill('3');
+    await prompt.getByLabel(/Role 1d20 para Adaga/).fill('20');
+    await expect(prompt.getByRole('button', { name: /^Confirmar \d+$/ })).not.toHaveAttribute('aria-disabled', 'true');
+    await expectFootInside(prompt);
+    await scan(p, 'passo-bencao', 'o d20 com o d4 da Bênção');
+    await prompt.getByRole('button', { name: /^Confirmar \d+$/ }).click();
+    await expect(prompt.locator('app-attack-result .pill')).toHaveText(/Crítico\s*$/);
+    await prompt.getByLabel(/para o dano/).fill('5');
+    await scan(p, 'acertou-dano', 'o acerto com o dano por rolar');
+    await prompt.getByRole('button', { name: /^Confirmar \d+$/ }).click();
+    await expect(prompt.getByRole('button', { name: 'Voltar à sessão' })).toBeVisible();
+    await scan(p, 'dano-rolado', 'o dano rolado');
+  });
+
+  // Disadvantage: the pair, then the roll that waits for other reactions (the server's answer is stood in for).
+  await rollCase(browser, colorScheme, width, { ...heldDagger, conditions: ['condition:poisoned'] }, async ({ p, campaignId, scan }) => {
+    const prompt = await daggerStep(p);
+    await prompt.getByLabel('Primeiro d20').fill('17');
+    await prompt.getByLabel('Segundo d20').fill('8');
+    await expect(prompt).toContainText('Desvantagem');
+    await scan(p, 'passo-par', 'o par de d20 com desvantagem');
+    const encounter = await getEncounterRPC(p, campaignId);
+    await p.route(answerRoute, (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ encounter, result: { used: false } }) }));
+    await prompt.getByRole('button', { name: 'Confirmar', exact: true }).click();
+    await expect(prompt).toContainText('A sua jogada espera as reações de outros.');
+    await scan(p, 'esperando', 'a espera pelas reações de outros');
+    await p.unroute(answerRoute);
+  });
+}
+
+async function scanSpellRollScreens(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  const rays: Omit<FiredCase, 'physical'> = { build: { ...pensantus, level: 3 }, sheet: raysKit, held: { kind: 'spell', key: 'spell:scorching-ray', slot: 2 }, squares: rangedSquares };
+  await rollCase(browser, colorScheme, width, rays, async ({ p, scan }) => {
+    const prompt = p.getByRole('alertdialog', { name: 'Soltar Raio Ardente' });
+    for (const who of ['Capitão Goblin', 'Goblin 1', 'Goblin 2']) {
+      await prompt.getByRole('button', { name: `Pôr um raio em ${who}` }).click();
+    }
+    await prompt.getByRole('button', { name: 'Soltar agora' }).click();
+    const rows = prompt.getByRole('list', { name: 'O d20 de cada raio' }).getByRole('listitem');
+    await expect(rows).toHaveCount(3);
+    await scan(p, 'passo-raios', 'o d20 de cada raio');
+    if (width === 390) {
+      // "Voltar" and the confirm button side by side, the same height, the confirm's words on one line.
+      const confirm = prompt.getByRole('button', { name: 'Confirmar os 3 raios' });
+      for (const button of [prompt.getByRole('button', { name: 'Voltar' }), confirm]) {
+        expect((await button.boundingBox())?.height).toBe(48);
+      }
+      expect(await confirm.locator('.mdc-button__label').evaluate((label) => label.getClientRects().length)).toBe(1);
+    }
+    // Each field by its whole name: a row's text ("Capitão Goblin" and "20 + 6") can read as another ray's target.
+    const d20Of = (ray: number, who: string): Locator => prompt.getByRole('textbox', { name: `d20 do raio ${ray}, ${who}`, exact: true });
+    await d20Of(1, 'Capitão Goblin').fill('20');
+    await d20Of(2, 'Goblin 1').fill('24');
+    await expect(prompt).toContainText('Faltam o d20 do raio 2 e o do raio 3.');
+    await scan(p, 'raios-fora', 'um raio fora da faixa e outro por digitar');
+    await d20Of(2, 'Goblin 1').fill('1');
+    await d20Of(3, 'Goblin 2').fill('20');
+    await prompt.getByRole('button', { name: 'Confirmar os 3 raios' }).click();
+    await expect(prompt).toContainText('Dano em Capitão Goblin.');
+    await scan(p, 'raios-resultado', 'o resultado dos raios com o dano por rolar');
+  });
+
+  // A pool of dice (Sono), in a combat with no map.
+  const sleep: Omit<FiredCase, 'physical'> = { held: { kind: 'spell', key: 'spell:sleep', slot: 1 }, theatre: true };
+  await rollCase(browser, colorScheme, width, sleep, async ({ p, scan }) => {
+    const prompt = p.getByRole('alertdialog', { name: 'Soltar Sono' });
+    await prompt.locator('label', { hasText: 'Capitão Goblin' }).click();
+    await prompt.getByRole('button', { name: 'Soltar agora' }).click();
+    await prompt.getByLabel(/Role 5d8 para Sono/).fill('23');
+    await scan(p, 'passo-soma', 'a soma dos dados do Sono');
+    await prompt.getByRole('button', { name: 'Confirmar 23' }).click();
+    await expect(prompt.locator('app-cast-result')).toContainText('Sua rolagem');
+    await expect(prompt.getByRole('button', { name: 'Voltar à sessão' })).toBeVisible();
+    await scan(p, 'soma-resultado', 'o resultado do Sono');
+  });
+}
+
+/** The master's "Atacar por Pensantus", once the list of creatures answered and the button is on. */
+async function openMasterStep(queue: Locator, use = 'Atacar por Pensantus'): Promise<Locator> {
+  const button = queue.getByRole('button', { name: use });
+  await expect(button).not.toHaveClass(/btn--off/);
+  await button.click();
+  const step = queue.getByTestId('master-step');
+  await expect(step.getByRole('button', { name: 'Digitar por Pensantus' })).toBeVisible();
+  return step;
+}
+
+/** The icon of the phone bar's chip keeps its 14 px beside a note of two lines. */
+async function expectChipIconWhole(m: Page): Promise<void> {
+  const icon = m.locator('.phone__bar > .mr-tag mat-icon');
+  expect((await icon.boundingBox())!.width).toBeGreaterThanOrEqual(13.5);
+}
+
+/** "Você responde por X · passa sozinho em 24 s" takes at most two lines of 18px in the phone bar's chip (with its padding and border). */
+async function expectChipInTwoLines(m: Page): Promise<void> {
+  const chip = m.locator('.phone__bar > .mr-tag');
+  await expect(chip).toContainText('passa sozinho em');
+  const box = (await chip.boundingBox())!;
+  expect(box.height).toBeLessThan(50);
+  // The clock's part starts the second line, and the "·" before it is not drawn.
+  const parts = chip.locator('.phone__wait > span:not(.phone__sep)');
+  await expect(parts.nth(1)).toHaveText(/^\s*passa sozinho/);
+  const [state, clock] = [(await parts.nth(0).boundingBox())!, (await parts.nth(1).boundingBox())!];
+  expect(clock.y).toBeGreaterThanOrEqual(state.y + state.height - 1);
+  expect((await chip.locator('.phone__sep').boundingBox())!.width).toBeLessThanOrEqual(1);
+  // Each line of the words has 6px free at both sides of the chip, the icon's side included.
+  const icon = (await chip.locator('.mat-icon').boundingBox())!;
+  expect(icon.x - box.x).toBeGreaterThanOrEqual(6);
+  for (const line of await chip.locator('.phone__wait > span:not(.phone__sep)').all()) {
+    const words = (await line.boundingBox())!;
+    expect(box.x + box.width - (words.x + words.width)).toBeGreaterThanOrEqual(6);
+  }
+}
+
+/** The master's side of the same release (boards 938-05 and 938-06, cards 5 and 12): his queue row and the step inside it. */
+async function scanMasterRollScreens(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  await rollCase(browser, colorScheme, width, heldDagger, async ({ m, p, scan }) => {
+    const queue = m.locator('app-reaction-queue[part="rest"]');
+    const prompt = await daggerStep(p);
+    await expect(queue.getByTestId('readied-wait')).toContainText('rola o dado');
+    await expect(queue.getByRole('button', { name: 'Atacar por Pensantus' })).not.toHaveClass(/btn--off/);
+    await queue.scrollIntoViewIfNeeded();
+    if (width === 390) {
+      await expectChipIconWhole(m);
+    }
+    await scan(m, 'mestre-rolando', 'a linha do mestre enquanto o jogador rola');
+    await prompt.getByRole('button', { name: 'Voltar' }).click();
+    await expect(queue.getByTestId('readied-wait')).not.toContainText('rola o dado');
+
+    const step = await openMasterStep(queue);
+    await step.scrollIntoViewIfNeeded();
+    // The two ways take at most two lines each, stacked where the column is narrow (two lines of a button are under 60px).
+    for (const name of ['Rolar no app', 'Digitar por Pensantus']) {
+      expect((await step.getByRole('button', { name }).boundingBox())!.height).toBeLessThan(60);
+    }
+    if (width === 390) {
+      // The bar's long wait breaks in lines and leaves the turn button whole inside the screen.
+      const next = (await m.getByRole('button', { name: 'Próximo turno' }).boundingBox())!;
+      expect(next.x + next.width).toBeLessThanOrEqual(width);
+      await expectChipIconWhole(m);
+      await expectChipInTwoLines(m);
+    }
+    await scan(m, 'mestre-escolha', 'o mestre antes de escolher como rolar');
+    await step.getByRole('button', { name: 'Digitar por Pensantus' }).click();
+    const field = step.getByLabel(/Role 1d20 para Adaga/);
+    await field.fill('14');
+    await expect(step.getByRole('button', { name: 'Confirmar 14' })).not.toHaveAttribute('aria-disabled', 'true');
+    // "Confirmar 14" stays on one line: the height of a one-line button.
+    expect((await step.getByRole('button', { name: 'Confirmar 14' }).boundingBox())!.height).toBeLessThan(52);
+    await step.scrollIntoViewIfNeeded();
+    await scan(m, 'mestre-d20', 'o mestre digita o d20');
+    await field.fill('23');
+    await expect(step).toContainText('Digite um número de 1 a 20');
+    await scan(m, 'mestre-numero-fora', 'o número do mestre fora da faixa');
+
+    await m.route(answerRoute, (route) => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ code: 'unavailable', message: 'sem resposta' }) }));
+    await field.fill('20');
+    await step.getByRole('button', { name: 'Confirmar 20' }).click();
+    await expect(step.getByRole('alert')).toContainText('Não deu para responder a reação');
+    await expect(step.getByRole('button', { name: 'Confirmar 20' })).not.toHaveAttribute('aria-disabled', 'true');
+    await step.scrollIntoViewIfNeeded();
+    await scan(m, 'mestre-recusa', 'a recusa do servidor ao mestre');
+    await m.unroute(answerRoute);
+
+    await step.getByRole('button', { name: 'Confirmar 20' }).click();
+    await expect(step.locator('app-attack-result .pill')).toHaveText(/Crítico\s*$/);
+    await expect(step.getByRole('button', { name: 'Digitar por Pensantus' })).toBeVisible();
+    await step.scrollIntoViewIfNeeded();
+    await scan(m, 'mestre-dano-escolha', 'o dano do mestre antes de escolher como rolar');
+    await step.getByRole('button', { name: 'Digitar por Pensantus' }).click();
+    await step.getByLabel(/para o dano/).fill('5');
+    await expect(step.getByRole('button', { name: /^Confirmar \d+$/ })).not.toHaveAttribute('aria-disabled', 'true');
+    await step.scrollIntoViewIfNeeded();
+    await scan(m, 'mestre-acertou-dano', 'o acerto do mestre com o dano por rolar');
+    await step.getByRole('button', { name: /^Confirmar \d+$/ }).click();
+    await expect(step.locator('app-attack-result .part', { hasText: 'Dano' })).toContainText('dado físico');
+    await step.scrollIntoViewIfNeeded();
+    await scan(m, 'mestre-dano-rolado', 'o dano rolado pelo mestre');
+  });
+
+  // The player answers while the master's step is open.
+  await rollCase(browser, colorScheme, width, heldDagger, async ({ m, p, scan }) => {
+    const step = await openMasterStep(m.locator('app-reaction-queue[part="rest"]'));
+    await p.getByRole('alertdialog', { name: 'Ação preparada: atacar com Adaga' }).getByRole('button', { name: 'Deixar passar' }).click();
+    await expect(step).toContainText('A ação preparada de Pensantus foi deixada passar.');
+    await expect(step.getByRole('button', { name: 'Fechar' })).toBeVisible();
+    await step.scrollIntoViewIfNeeded();
+    await scan(m, 'mestre-respondida', 'o passo do mestre depois da resposta do jogador');
+  });
+
+  // The rays, typed by the master.
+  const rays: Omit<FiredCase, 'physical'> = { build: { ...pensantus, level: 3 }, sheet: raysKit, held: { kind: 'spell', key: 'spell:scorching-ray', slot: 2 }, squares: rangedSquares };
+  await rollCase(browser, colorScheme, width, rays, async ({ m, scan }) => {
+    const queue = m.locator('app-reaction-queue[part="rest"]');
+    for (const who of ['Capitão Goblin', 'Goblin 1', 'Goblin 2']) {
+      await queue.getByRole('button', { name: `Pôr um raio em ${who}` }).click();
+    }
+    const step = await openMasterStep(queue, 'Soltar por Pensantus');
+    await step.getByRole('button', { name: 'Digitar por Pensantus' }).click();
+    await expect(step.getByRole('list', { name: 'O d20 de cada raio' }).getByRole('listitem')).toHaveCount(3);
+    await step.scrollIntoViewIfNeeded();
+    await scan(m, 'mestre-raios', 'o mestre digita o d20 de cada raio');
+  });
+}
+
+for (const [colorScheme, theme] of [
+  ['light', 'claro'],
+  ['dark', 'escuro'],
+] as const) {
+  // The tablet width is for the pictures: it runs when they are asked for.
+  for (const width of process.env.E2E_SHOTS_DIR ? [390, 768, 1280] : [390, 1280]) {
+    test(`o passo dos dados da arma preparada passa no axe e nas conferências de layout no tema ${theme}, em ${width}`, { tag: ['@a11y', '@RN-31', '@RN-18'] }, async ({ browser }) => {
+      test.setTimeout(600_000);
+      await scanWeaponRollScreens(browser, colorScheme, width);
+    });
+    test(`o passo dos dados da magia preparada passa no axe e nas conferências de layout no tema ${theme}, em ${width}`, { tag: ['@a11y', '@RN-31', '@RN-18'] }, async ({ browser }) => {
+      test.setTimeout(600_000);
+      await scanSpellRollScreens(browser, colorScheme, width);
+    });
+    test(`o passo dos dados do mestre na linha da fila passa no axe e nas conferências de layout no tema ${theme}, em ${width}`, { tag: ['@a11y', '@RN-31', '@RN-18'] }, async ({ browser }) => {
+      test.setTimeout(600_000);
+      await scanMasterRollScreens(browser, colorScheme, width);
     });
   }
 }

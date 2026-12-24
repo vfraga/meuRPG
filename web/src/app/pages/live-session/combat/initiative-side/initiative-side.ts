@@ -2,7 +2,7 @@ import { Component, computed, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 
 import type { Encounter } from '../../../../../gen/meurpg/play/v1/combat_pb';
-import { missingInitiative, tieGroups } from '../../../../core/combat/combat-view';
+import { missingInitiative, rollsInitiative, tieGroups } from '../../../../core/combat/combat-view';
 import type { CombatantInfo } from '../combat-info';
 
 /**
@@ -20,7 +20,9 @@ import type { CombatantInfo } from '../combat-info';
 export class InitiativeSide {
   readonly encounter = input.required<Encounter>();
   readonly info = input<ReadonlyMap<string, CombatantInfo>>(new Map());
-  protected readonly total = computed(() => this.encounter().combatants.length);
+  protected readonly total = computed(
+    () => this.encounter().combatants.filter(rollsInitiative).length,
+  );
   protected readonly missing = computed(() => missingInitiative(this.encounter().combatants));
   protected readonly rolled = computed(() => this.total() - this.missing().length);
   protected readonly ties = computed(() => tieGroups(this.encounter().combatants));

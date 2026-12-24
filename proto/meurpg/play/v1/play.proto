@@ -1196,14 +1196,19 @@ message CastSummonRequest {
   // True: cast as a ritual, spending no slot (Convocar Familiar, by a
   // character that casts rituals). False: cast with `slot`.
   bool ritual = 4;
-  // The slot, for a cast that is not a ritual.
+  // The slot, for a cast that is not a ritual. With `granted_by`, it is the slot that pays the feature's summon
+  // (see `granted_by`).
   SpellSlot slot = 5;
   // What it brings.
   SummonChoice summon = 6;
   // A UUID the app generates once for this casting and sends again on a retry.
   string idempotency_key = 7;
   // The feature that gives the summon (its key, SummonSpellOptions.granted_by): the casting spends a use of
-  // the feature's resource, and is neither a ritual nor cast with a slot. Empty for the character's own spells.
+  // the feature's resource and is never a ritual. When the summon's `slot_min_level` is above 0 and no use is
+  // left, `slot` (normal or pact, of at least that circle) pays instead: the slot is spent, the circle changes
+  // nothing and it is not a spell cast. Refused: a slot when `slot_min_level` is 0 or the circle is below it
+  // (invalid_argument), a slot while a use is left (failed_precondition, no detail), no free slot of the circle
+  // (NO_SLOT) and no use with no slot (NO_USES). Empty for the character's own spells.
   string granted_by = 8;
 }
 
@@ -1499,6 +1504,11 @@ message CharacterVitals {
   // 16); 0 without one. The session's panels show the larger of it and the armor class. Only the
   // master and the character's player read it, like the rest of the vitals.
   int32 armor_class_min = 106;
+  // The window to change the prepared spells is open: the master's long rest opens it for a
+  // character whose class prepares, and the player's save (with the same list too) spends it
+  // (SRD 5.1). A short rest neither opens nor closes it. The master needs no window. Only the
+  // master and the character's player read it.
+  bool prepare_open = 107;
 }
 
 // ActiveState is a temporary state that is on for a character. The numbers about the

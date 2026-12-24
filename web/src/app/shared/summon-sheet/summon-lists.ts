@@ -84,4 +84,9 @@ export class SummonLists {
       }
     }
   }
+
+  /** Has the list `option` chooses from not arrived yet: the bestiary's beasts, or the spell's own forms? */
+  loading(option: SummonOption | null): boolean {
+    return !!option && (option.forms.length === 0 ? this.beasts() === null : this.forms() === null);
+  }
 }

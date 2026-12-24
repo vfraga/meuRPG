@@ -6,6 +6,7 @@ import {
   ActionEconomy,
   AttackKind,
   AttackSchema,
+  DisabledReasonCode,
 } from '../../../../../gen/meurpg/rules/v1/rules_pb';
 import { combatant } from '../../../../core/combat/combat-testing';
 import { CreaturesClient } from '../../../../core/creatures/creatures-client';
@@ -215,6 +216,90 @@ describe('CreatureBlock (E9-12 states 3 and 6)', () => {
     );
     expect(el.querySelector('.atk button')?.getAttribute('aria-disabled')).toBe('true');
     expect(flat(el.querySelector('.atk .row__why'))).toContain('Reação já usada');
+  });
+
+  describe('the familiar of the chain and its warlock', () => {
+    const imp = { label: 'Diabrete', creatureAttack: CreatureAttack.REACTION };
+    const iara = { name: 'Iara', acting: true };
+    const off = (code: DisabledReasonCode) => {
+      const o = options(['monster:imp#sting']) as {
+        options: { attacks: { enabled: boolean; reason?: unknown }[] };
+      };
+      o.options.attacks[0].enabled = false;
+      o.options.attacks[0].reason = { code };
+      return o;
+    };
+
+    it("on the warlock's turn says it only attacks, lights the row and keeps Mover off", () => {
+      const { fixture, el } = setup(imp, options(['monster:imp#sting']), {
+        acting: false,
+        warlock: iara,
+      });
+      expect(flat(el.querySelector('.why'))).toContain(
+        'Na vez de Iara, o familiar só ataca, com a reação.',
+      );
+      expect(flat(el.querySelector('.why mat-icon'))).toBe('info');
+      expect(el.textContent).not.toContain('Ainda não é a vez');
+      expect(flat(el.querySelector('.atk'))).toContain(
+        'Gasta um ataque seu e a reação do familiar.',
+      );
+      const button = el.querySelector<HTMLButtonElement>('.atk button')!;
+      expect(button.getAttribute('aria-label')).toBe('Atacar com Mordida como reação: Diabrete');
+      expect(button.getAttribute('aria-disabled')).not.toBe('true');
+      expect(flat(button.querySelector('mat-icon'))).toBe('swords');
+      expect(button.classList).toContain('mat-mdc-unelevated-button');
+      expect(el.querySelector('.go')?.getAttribute('aria-disabled')).toBe('true');
+      const pressed: string[] = [];
+      fixture.componentInstance.reactionAttack.subscribe((k) => pressed.push(k));
+      button.click();
+      expect(pressed).toEqual(['monster:imp#sting']);
+    });
+
+    it.each([
+      [DisabledReasonCode.FAMILIAR_NOT_OWNER_TURN, 'Só na vez de Iara'],
+      [DisabledReasonCode.FAMILIAR_NO_ATTACK_LEFT, 'Iara não tem mais ataques nesta ação'],
+    ])("says the off reason %s with the warlock's name", (code, words) => {
+      const { el } = setup(imp, off(code), { warlock: iara });
+      expect(el.querySelector('.atk button')?.getAttribute('aria-disabled')).toBe('true');
+      expect(flat(el.querySelector('.atk .row__why'))).toContain(words);
+    });
+
+    it('in a joint turn of both it moves and attacks, with no line over the block', () => {
+      const { el } = setup(imp, options(['monster:imp#sting']), { joint: true, warlock: iara });
+      expect(el.querySelector('.why')).toBeNull();
+      expect(el.querySelector('.go')?.getAttribute('aria-disabled')).not.toBe('true');
+      expect(el.querySelector('.atk button')?.getAttribute('aria-disabled')).not.toBe('true');
+    });
+
+    it("held on the warlock's turn, the line is the wait and every button is off", () => {
+      const { el } = setup(imp, options(['monster:imp#sting']), {
+        acting: false,
+        warlock: iara,
+        locked: 'Esperando a reação do mestre',
+      });
+      expect(flat(el.querySelector('.why'))).toBe('Esperando a reação do mestre');
+      expect(flat(el.querySelector('.why mat-icon'))).toBe('block');
+      expect(el.querySelector('.atk button')?.getAttribute('aria-disabled')).toBe('true');
+      expect(el.querySelector('.go')?.getAttribute('aria-disabled')).toBe('true');
+    });
+
+    it("defeated on the warlock's turn, it does not say that it attacks", () => {
+      const { el } = setup(
+        { ...imp, defeated: true },
+        off(DisabledReasonCode.FAMILIAR_NOT_OWNER_TURN),
+        { acting: false, warlock: iara },
+      );
+      expect(el.textContent).not.toContain('o familiar só ataca');
+    });
+
+    it('on its own turn it moves, and the attack row is off with its reason', () => {
+      const { el } = setup(imp, off(DisabledReasonCode.FAMILIAR_NOT_OWNER_TURN), {
+        warlock: { ...iara, acting: false },
+      });
+      expect(el.querySelector('.why')).toBeNull();
+      expect(el.querySelector('.go')?.getAttribute('aria-disabled')).not.toBe('true');
+      expect(flat(el.querySelector('.atk .row__why'))).toContain('Só na vez de Iara');
+    });
   });
 
   it('says what a trap did to this creature on its own part, and that the master applies the damage', () => {

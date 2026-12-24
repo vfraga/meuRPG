@@ -122,6 +122,12 @@ func TestPlayTakeDefaults(t *testing.T) {
 	if !takeDefaults(groups, full) || !slices.Equal(full.FeatureChoiceKeys, []string{"sc", "se"}) {
 		t.Errorf("took %v", full.FeatureChoiceKeys)
 	}
+	increase := &charactersv1.Choice{Kind: charactersv1.ChoiceKind_CHOICE_KIND_ABILITY_SCORE_IMPROVEMENT, Missing: 2, Options: []*charactersv1.ChoiceOption{{Key: "ability:str"}}}
+	paid := &charactersv1.FullSheet{BaseScores: abilityScores(defaultScores)}
+	if !takeDefaults([]*charactersv1.ChoiceGroup{{Choices: []*charactersv1.Choice{increase}}}, paid) ||
+		paid.GetBaseScores().GetStrength() != 13 || paid.GetExtraAbilityBonuses().GetStrength() != 2 || len(paid.GetFeatureChoiceKeys()) != 0 {
+		t.Errorf("an increase: %v", paid)
+	}
 }
 
 func TestPlayMonsterGroups(t *testing.T) {

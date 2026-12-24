@@ -215,3 +215,57 @@ func TestSpellModifierIsOnTheMenu(t *testing.T) {
 		t.Errorf("the changes list = %+v, want three", got)
 	}
 }
+
+// A cantrip's line carries the always-on option on a player's sheet alone: an NPC's line stays plain.
+func TestACantripsLineCarriesTheOptionForAPlayersCharacterAlone(t *testing.T) {
+	t.Parallel()
+	for name, bonusType := range map[string]string{"the spell's type": "", "another type": "damage-type:cold"} {
+		c := withOverlay(t, Overlay{Revision: 1, Subclasses: []TableSubclass{{
+			Key: optSubclass, NamePT: "Tecelão de Cinzas", Class: "class:wizard",
+			Levels: []TableSubclassLevel{{Level: 2, Features: []TableFeature{{
+				Key: optFeature, NamePT: "Cinza Contida", DescPT: []string{"Uma opção de magia."},
+				Effects: []Effect{{Type: "spell_modifier", AppliesTo: SpellAppliesCantrip, SpellChange: SpellChangeBonusDamage, Value: "3", DamageType: bonusType}},
+			}}}},
+		}}})
+		b := optBuild(3)
+		b.Classes[0] = ClassLevel{Class: "class:wizard", Level: 3, Subclass: optSubclass}
+		b.Cantrips = []string{"spell:fire-bolt"}
+		player := cantripLine(t, Derive(b, c))
+		b.NotPlayerCharacter = true
+		npc := cantripLine(t, Derive(b, c))
+		if npc.Damage != "1d10" || npc.DamageDice.Bonus != 0 || len(npc.DamageBonuses) != 0 {
+			t.Errorf("%s, NPC: damage %q, dice %+v, parts %+v, want a plain 1d10", name, npc.Damage, npc.DamageDice, npc.DamageBonuses)
+		}
+		if plain := player.Damage == "1d10" && len(player.DamageBonuses) == 0; plain {
+			t.Errorf("%s, player: damage %q with no parts, want the option on the line", name, player.Damage)
+		}
+	}
+}
+
+func cantripLine(t *testing.T, d Derived) Attack {
+	t.Helper()
+	i := slices.IndexFunc(d.Attacks, func(a Attack) bool { return a.Key == "spell:fire-bolt" })
+	if i < 0 {
+		t.Fatalf("no Fire Bolt line in %+v", d.Attacks)
+	}
+	return d.Attacks[i]
+}
+
+// An option whose resource the character does not have at this level is left out before its numbers are worked
+// out: a value its formula cannot give yet raises no issue on the sheet.
+func TestAnOptionWithoutItsResourceRaisesNoIssue(t *testing.T) {
+	t.Parallel()
+	c := withOverlay(t, spellModifierOverlay(
+		Effect{Type: "resource", Resource: optUses, Max: "level() - 3", Recharge: "long_rest"},
+		Effect{Type: "spell_modifier", AppliesTo: SpellAppliesCantrip, SpellChange: SpellChangeBonusDamage, Value: "level() - 5", Resource: optUses},
+	))
+	d := Derive(optBuild(3), c)
+	if len(d.SpellModifiers) != 0 {
+		t.Errorf("spell modifiers = %+v, want none without the resource", d.SpellModifiers)
+	}
+	for _, i := range d.AllIssues() {
+		if strings.Contains(i.Message, "opção de magia") {
+			t.Errorf("issue = %q, want none about the option", i.Message)
+		}
+	}
+}

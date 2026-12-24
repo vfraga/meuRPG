@@ -50,6 +50,25 @@ describe('CombatClient: roll modes, damage parts and requests', () => {
     expect(req.roll).toEqual({ case: undefined });
   });
 
+  it('sends one ray_rolls entry for each ray of a cast, and no single roll', async () => {
+    const castSpell = vi.fn().mockResolvedValue({ encounter: {}, cast: {} });
+    const client = clientWith({ castSpell });
+    await client.casts.castSpell(
+      'c',
+      'e',
+      'a',
+      'spell:scorching-ray',
+      null,
+      [{ combatantId: 't', darts: 2 }],
+      { rays: [[15], [4]], duplicates: [14, 0] } as never,
+      'k',
+    );
+    const req = castSpell.mock.calls[0][0];
+    expect(req.rayRolls).toEqual([{ d20Faces: [15], duplicateD20Face: 14 }, { d20Faces: [4] }]);
+    expect(req.d20Faces).toEqual([]);
+    expect(req.roll).toEqual({ case: undefined });
+  });
+
   it('leaves the mode out when the suggestion stands and keeps the single typed face', async () => {
     const rollAttack = vi.fn().mockResolvedValue({ encounter: {}, roll: {} });
     const client = clientWith({ rollAttack });

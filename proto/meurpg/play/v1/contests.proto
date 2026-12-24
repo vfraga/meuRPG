@@ -553,6 +553,10 @@ message RollGroupCheckRequest {
   // It is refused with NOT_THE_HOLDER, HAS_NONE, ADDS_NOTHING, NOTHING_TO_ROLL, or AFTER_THE_ROLL (a retry that adds the spend after the d20 was rolled).
   // A refusal spends nothing: the Inspiration is spent only when the roll is made, in the same transaction as its write.
   bool spend_favor = 5;
+  // The faces of the dice the character's effects add to this check or saving throw (Guidance's d4, Bless's, Bane's), in
+  // the order the roll lists them, when the d20 is typed; as RollSceneCheckRequest.extra_die_faces. The app rolls them
+  // otherwise. `invalid_argument` when the roll takes dice and their number or a face does not fit them.
+  repeated int32 extra_die_faces = 6;
 }
 
 // RollGroupCheckResponse returns the group check and the caller's roll.
@@ -583,6 +587,10 @@ message RollForPlayerRequest {
   string group_check_id = 3;
   string character_id = 4;
   CheckRollInput roll = 5;
+  // The faces of the dice the character's effects add to this check or saving throw (Guidance's d4, Bless's, Bane's), in
+  // the order the roll lists them, when the d20 is typed; as RollSceneCheckRequest.extra_die_faces. The app rolls them
+  // otherwise. `invalid_argument` when the roll takes dice and their number or a face does not fit them.
+  repeated int32 extra_die_faces = 6;
 }
 
 // RollForPlayerResponse returns the group check.

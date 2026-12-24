@@ -1,3 +1,4 @@
+import { spellAttackBonus } from '../../../../core/combat/cast-flow';
 import { create } from '@bufbuild/protobuf';
 
 import { DiceMode, DicePreference } from '../../../../../gen/meurpg/campaigns/v1/campaigns_pb';
@@ -24,7 +25,6 @@ import {
   masterAreaCastData,
   masterAreaFocus,
   opensOnMap,
-  spellAttackBonus,
 } from './cast-sheet-data';
 
 const caster = combatant({ id: 'z', label: 'Zuk' });

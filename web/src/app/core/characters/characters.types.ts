@@ -67,4 +67,6 @@ export type CharacterBlockedReason =
   | 'attunement_same_item'
   | 'charges_not_enough'
   | 'item_destroyed'
-  | 'item_no_charges';
+  | 'item_no_charges'
+  | 'prepare_needs_long_rest'
+  | 'prepare_in_combat';

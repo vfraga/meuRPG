@@ -1,6 +1,6 @@
 @let d = s().draft;
 @if (cantrips().n > 0) {
-  <app-pick-list
+  <app-choice-list
     pickId="cantrips"
     [title]="cantrips().title"
     [lead]="cantrips().lead"
@@ -17,7 +17,7 @@
   />
 }
 @if (spells().n > 0) {
-  <app-pick-list
+  <app-choice-list
     pickId="spells"
     [title]="spells().title"
     [lead]="spells().lead"
@@ -34,14 +34,14 @@
   />
 }
 @if (prepared().n > 0) {
-  <app-pick-list
+  <app-choice-list
     pickId="prepared"
     [showAll]="true"
     title="Magias preparadas"
     [leadStrong]="prepared().strong"
     [note]="prepared().note"
     [fullNote]="'Limite de ' + prepared().max + ' preparadas'"
-    [footnote]="prepared().swap ? 'Para trocar uma das magias já preparadas, desmarque na ficha como sempre: aqui só entram as novas vagas.' : ''"
+    [footnote]="prepared().swap ? 'Aqui entram só as novas vagas. As magias já preparadas você troca em “Preparar magias”, depois de um descanso longo.' : ''"
     noun="magia"
     nounMany="magias"
     [items]="d.preparedItems()"

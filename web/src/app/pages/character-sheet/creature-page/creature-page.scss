@@ -56,6 +56,23 @@
   }
 }
 
+// How long a summoned creature stays.
+.stays {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 0;
+  font-size: var(--mr-font-15);
+  line-height: 20px;
+
+  .mat-icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    font-size: var(--mr-font-20);
+  }
+}
+
 .head__sub {
   margin: 2px 0 0;
   font-size: var(--mr-font-17);

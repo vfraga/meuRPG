@@ -342,6 +342,8 @@ type moveAttempt struct {
 	draggedMoved *playdb.Combatant // the creature the mover dragged along, where it stands now
 	draggedFrom  *grid.Square      // and where it stood
 	draggedID    string            // the creature dragged along: it provokes nothing against its grappler
+	// order is what the move does to the order of a commanded creature (#874).
+	order order
 }
 
 // playerPlan is what a player plans and walks on: the terrain they know, the
@@ -576,6 +578,11 @@ func (s *Service) planMove(ctx context.Context, a *moveAttempt) error {
 	}
 	if !a.v.master || a.onTurn || a.readied != nil { // the turn's move, and a readied one, wait for the master's answer; his own moves of a token off turn do not
 		if err := s.mustNotHold(ctx, a.c); err != nil {
+			return err
+		}
+	}
+	if a.target.ActsOnOwnerBonus {
+		if err := s.checkWalkOrder(ctx, a); err != nil {
 			return err
 		}
 	}
@@ -844,6 +851,9 @@ func (s *Service) writeMove(ctx context.Context, a *moveAttempt) error {
 	if a.squareChanged {
 		a.markCleared = a.coverMark != "" && a.coverMark != "none"
 		a.coverMark = "none"
+	}
+	if err := a.giveOrder(ctx); err != nil {
+		return err
 	}
 	a.used = int(a.target.MovementUsedDft) + a.cost*a.factor
 	if a.req.legendary != "" || a.readied != nil { // its own budget: the movement of the creature's turn is neither spent nor read
@@ -1221,7 +1231,10 @@ func (s *Service) moverToPlan(ctx context.Context, m authz.Membership, d *encoun
 	if err != nil {
 		return who, sight, readied, err
 	}
-	return who, sight, readied, s.playerMovesNow(ctx, m, d, who, readied)
+	if err := s.playerMovesNow(ctx, m, d, who, readied); err != nil {
+		return who, sight, readied, err
+	}
+	return who, sight, readied, s.orderMoveOptions(ctx, m.CampaignID, v, d, who)
 }
 
 // playerMovesNow checks a player's move options: the combat runs, it is the combatant's turn (and its rider's part, for

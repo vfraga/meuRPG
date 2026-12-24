@@ -26,6 +26,7 @@ const OPEN_CHOICE_KINDS: Partial<Record<OpenChoiceKind, OpenChoiceKindVm>> = {
   [OpenChoiceKind.EXPERTISE]: 'expertise',
   [OpenChoiceKind.TOOLS]: 'tools',
   [OpenChoiceKind.LANGUAGES]: 'languages',
+  [OpenChoiceKind.ABILITY_SCORE_IMPROVEMENT]: 'abilityIncrease',
 };
 
 function toVm(gameSession: GameSession): GameSessionVm {

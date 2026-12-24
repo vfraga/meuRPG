@@ -25,6 +25,8 @@ import { MapAsk } from '../../../shared/map-ask/map-ask';
 import { MapBlockedReason, type Map as MapMessage } from '../../../../gen/meurpg/maps/v1/maps_pb';
 import { DELETE_BLOCKED_TEXT } from '../../../core/maps/map-errors';
 import { deleteMapConsequences } from './map-head-copy';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { keepsTyped } from '../../../shared/leave-question/unsaved-forms';
 
 type Mode = 'view' | 'rename' | 'delete' | 'image';
 
@@ -121,6 +123,7 @@ export class MapHead {
     }),
   });
   private readonly name = this.form.controls.name;
+  private readonly nameTyped = toSignal(this.name.valueChanges, { initialValue: '' });
   protected readonly consequences = computed(() =>
     deleteMapConsequences(this.pointCount(), this.tokenCount(), this.currentSession()),
   );
@@ -132,6 +135,13 @@ export class MapHead {
   private readonly deleteButton = viewChild('deleteButton', { read: ElementRef<HTMLElement> });
   private readonly cancelDelete = viewChild('cancelDelete', { read: ElementRef<HTMLElement> });
   private readonly imageButton = viewChild('imageButton', { read: ElementRef<HTMLElement> });
+
+  constructor() {
+    keepsTyped(() => {
+      const typed = this.mode() === 'rename' ? this.nameTyped().trim() : '';
+      return typed && typed !== this.map().name ? 'no nome do mapa' : null;
+    });
+  }
 
   protected startRename(): void {
     this.name.reset(this.map().name);

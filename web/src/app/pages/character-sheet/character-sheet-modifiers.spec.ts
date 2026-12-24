@@ -36,6 +36,17 @@ describe('itemModifierLines', () => {
     expect(line).toMatchObject({ counts: false, reasonPt: 'Parado.' });
   });
 
+  it('names once two weapons that share a name', () => {
+    const [line] = itemModifierLines(
+      [mod('damage:a', 'bracers'), mod('damage:b', 'bracers')],
+      [
+        { key: 'a', namePt: 'Arco longo' },
+        { key: 'b', namePt: 'Arco longo' },
+      ],
+    );
+    expect(line.targetPt).toBe('no dano com Arco longo');
+  });
+
   it('is empty without entries', () => {
     expect(itemModifierLines([])).toEqual([]);
   });

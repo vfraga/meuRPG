@@ -39,10 +39,11 @@ const wildShapeAction = "feature:wild-shape"
 // form that is no longer allowed or known (the content changed) is ignored, so the
 // character never loses its own numbers. infusions are the live records of the character as holder: a caller that reads
 // numbers they change (the armor class, the attacks) passes them, and one that reads only the senses, the speeds or the
-// size passes nil.
-func derive(content *rules.Content, full *charactersv1.FullSheet, beast *string, active []byte, characterID string, infusions []rules.InfusionRecord) rules.Derived {
+// size passes nil. npc says the sheet is not a player's character
+// (rules.Build.NotPlayerCharacter).
+func derive(content *rules.Content, full *charactersv1.FullSheet, beast *string, active []byte, characterID string, infusions []rules.InfusionRecord, npc bool) rules.Derived {
 	b := buildWithStates(full, stateKeysOf(active))
-	b.CharacterID, b.Infusions = characterID, infusions
+	b.CharacterID, b.Infusions, b.NotPlayerCharacter = characterID, infusions, npc
 	d := rules.Derive(b, content)
 	if beast == nil || *beast == "" {
 		return d

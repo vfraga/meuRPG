@@ -200,3 +200,34 @@ describe('typedBonusLine', () => {
     expect(typedBonusLine(0)).toBe('');
   });
 });
+
+// A feature's bonus die on a spell: one part of the hit, with a field of its own even beside dice of its type.
+const bolt = part({
+  labelPt: 'Raio de Fogo',
+  diceSides: 10,
+  damageTypeKey: 'damage-type:fire',
+  damageTypePt: 'fogo',
+});
+const bonusDie = (over: Partial<DamagePart> = {}) =>
+  part({
+    key: 'cast-die:feature:cinza@mesa',
+    sourceKey: 'feature:cinza@mesa',
+    labelPt: 'Cinza',
+    auto: true,
+    damageTypeKey: 'damage-type:fire',
+    damageTypePt: 'fogo',
+    ...over,
+  });
+
+describe('typedFields: the die of a bonus damage on a spell', () => {
+  it.each([
+    ['its own type', {}, 'fogo'],
+    ['another type', { damageTypeKey: 'damage-type:cold', damageTypePt: 'frio' }, 'frio'],
+  ])('gives the die a field of its own, of %s', (_, over, typePt) => {
+    const fields = typedFields([bolt, bonusDie(over)], []);
+    expect(fields.map((f) => [f.label, f.hint])).toEqual([
+      ['Raio de Fogo, fogo: 1d10', 'De 1 a 10.'],
+      [`Cinza, ${typePt}: 1d8`, 'De 1 a 8.'],
+    ]);
+  });
+});

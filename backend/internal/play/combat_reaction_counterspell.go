@@ -14,6 +14,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
+	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
@@ -269,8 +270,9 @@ func (s *Service) counterspellSlotOf(ctx context.Context, c *combatTx, reactor p
 	if err := c.takeSpent(c.masterMakes(ctx), reactor, "the reaction is already used"); err != nil {
 		return kit{}, slotRef{}, err
 	}
-	reactor.ReactionUsed = false // asked above: the kit judges the rest
-	k, ok, err := s.kitOf(ctx, c.tx, c.session.CampaignID, reactor)
+	reactor.ReactionUsed = false     // asked above: the kit judges the rest
+	_, answering := heldReplyOf(ctx) // a use held for a die was declared already
+	k, ok, err := s.kitOf(link.Declaring(ctx, spellCounterspell, answering), c.tx, c.session.CampaignID, reactor)
 	if err != nil {
 		return kit{}, slotRef{}, err
 	}

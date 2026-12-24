@@ -291,6 +291,12 @@ var reads = []read{
 		},
 	},
 	{
+		procedure: rulesv1connect.ContentServiceGetCreatureProcedure, label: "a table creature of formulas", allow: onlyAna, why: "a table creature is unknown to a player (not_found), except to the player whose character holds one: Ana's does, Caio's does not",
+		req: func(w *world) proto.Message {
+			return &rulesv1.GetCreatureRequest{CampaignId: w.campaign, Key: w.keyOf("creature-formula")}
+		},
+	},
+	{
 		procedure: rulesv1connect.ContentServiceGetCreatureProcedure, label: "an archived table creature", allow: onlyAna, why: "a table creature is unknown to a player (not_found), archived or not, except to the player whose character holds one: it keeps resolving for Ana",
 		req: func(w *world) proto.Message {
 			return &rulesv1.GetCreatureRequest{CampaignId: w.campaign, Key: w.keyOf("creature-archived")}

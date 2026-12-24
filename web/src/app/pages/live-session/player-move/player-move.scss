@@ -70,7 +70,9 @@
     outline-offset: 2px;
   }
 
+  // A label that breaks takes the room left over, never the icon's.
   .mat-icon {
+    flex: none;
     width: 18px;
     height: 18px;
     font-size: var(--mr-font-18);
@@ -80,4 +82,42 @@
     align-self: flex-start;
     min-height: 44px;
   }
+}
+
+// The phone's map card (#1645): two equal halves of 48px, "Mover <nome>" at the left and the neighbour at the right.
+.pm--paired {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.pm__two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--mr-space-2);
+
+  // With neither button there is no row, and no gap for it.
+  &:not(:has(button)) {
+    display: none;
+  }
+
+  .pm__go {
+    grid-column: 1;
+    // The grid keeps the halves at one height; a label that breaks makes both grow, 8px inside the border.
+    padding: var(--mr-space-2);
+    font-size: var(--mr-font-15);
+    line-height: 18px;
+    text-align: center;
+  }
+}
+
+.pm__neighbour {
+  display: grid;
+  grid-column: 2;
+  min-width: 0;
+}
+
+// A long name breaks inside its half.
+.pm__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }

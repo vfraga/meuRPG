@@ -27,6 +27,7 @@ A readied one is refused, as for any summon (`READY_SPELL_NOT_RELEASABLE`).
 
 **In combat.** A player's character's `CastSpell` carries `summon` (the option, the creature keys and names) and the group's initiative roll in the same `roll_in_app` / `d20_face` (the spell rolls nothing else), which the player makes like any die (RN-18).
 The creatures are born on free squares next to the caster and enter the order with a single initiative; they play together if the total ties with another combatant (the usual joint turn).
+A creature its owner's bonus action commands takes no initiative (see [A creature commanded by its owner](#a-creature-commanded-by-its-owner)).
 Refusals: `CASTING_TIME_TOO_LONG` ("Leva 1 hora: conjure fora do combate"), `SUMMON_CHOICE_INVALID`, `SUMMON_NEEDS_INITIATIVE`, and `TOO_MANY_COMBATANTS` before spending the slot (a combat has 40 combatants, counting the creatures of the concentration that ends).
 The group's bonus is the first creature's of the summon, whichever member the player rolls for.
 
@@ -35,7 +36,7 @@ The creatures have `source` `table` and `summon_key` the spell's key.
 
 The count is the spell's formula with `slot()` the cast slot, plus the creatures added for each circle above the spell's own.
 A formula creature resolves with `slot()` the cast slot, and its numbers are kept in `character_creatures.stat_block`.
-A summon with its own initiative gives each creature its own `summon_group_id` and its own roll; one with the owner's group roll shares the casting's group.
+A summon with its own initiative gives each creature its own `summon_group_id` and its own roll; one with the owner's group roll, or commanded by the owner's bonus action, shares the casting's group.
 The turn mode is read from the spell's rule when it is cast and stays in each creature's group: editing the spell changes no creature already made.
 In a combat, a casting of more than one creature with its own initiative needs `roll_in_app`: one typed die is one face, and a typed face is refused with `SUMMON_NEEDS_INITIATIVE` before anything is spent.
 The `creature_summoned` event keeps the roll of the first creature only; each combatant keeps its own initiative.
@@ -72,22 +73,29 @@ A spell with a lasting effect puts it on the steed's combatant, and any other sp
 
 **Table features.** A table feature with a `summon` goes through the same three paths, with `granted_by` (the feature's key, `feature:...@mesa`) in place of a slot.
 `CastSummon`, `CastSpell` and `CastSpellOutsideCombat` take `granted_by`; each one needs the summon choice, as a spell's summon does.
-`granted_by` refuses a ritual and a slot in the same request (`INVALID_ARGUMENT`).
+`granted_by` refuses a ritual (`INVALID_ARGUMENT`).
 A feature's summon is cast only through its feature.
-With a slot, as a ritual or with no `granted_by` it is refused.
+As a ritual or with no `granted_by` it is refused.
 A sheet that lists it as a cantrip, a known or a prepared spell, or as a pick, is refused like a key the content does not have: `Validate` says "is not a known key of the right kind" at that field, and `Derive` (a stored sheet) gives `unknown_key`, with no word of the feature in either.
 A `CastSummon` with `ritual` for its key, from a character without the feature, gets `not_found` ("spell not found"), as for an unknown key.
-The casting spends one use of the feature's resource, and is refused with `NO_USES` when none is left.
+The casting spends one use of the feature's resource, and is refused with `NO_USES` when none is left and no slot is named.
+When the entry's `slot_min_level` is above 0 and no use is left, a request with `granted_by` and a `slot` is paid with that slot, normal or pact, and no use (`play/featurepay`).
+The circle changes nothing, and `slot()` stays 0.
+It is refused when `slot_min_level` is 0 or the circle is below it (`INVALID_ARGUMENT`), while a use is left (`FAILED_PRECONDITION`, no detail) and with no free slot of the circle (`NO_SLOT` with `min_level`).
+The slot is spent where the use is: at the start of a casting that takes time.
+The event keeps the slot and no `grant_use`, so the undo gives the slot back to its own pool.
+The turn options list the slots that may pay once no use is left, so the summon stays enabled in a combat while one is free.
 The cast list shows a feature's summon as it shows any granted spell: the source, the uses left, the casting ability with its save DC and attack bonus, and the first circle of the hidden spell. The wire carries no flag that marks it, so the summon rolls no attack and asks for no save, and the numbers are those of the grant.
 The feature's `casting_time` is the time it takes; outside combat a time longer than an action is allowed, as for a spell.
 The count is the feature's formula with `slot()` 0; a formula creature resolves with `slot()` 0.
 Concentration, `max_live`, the replacement of an old casting and the dismissal are a spell's.
 A feature's summon is not a spell.
 No Counterspell window opens for it.
-It does not count as the turn's spell, and the limit of the turn's spells (a bonus action spell and another spell) does not stop it.
-The undo in a combat gives the use back, as it gives a slot back, and removes the creatures.
+It does not count as the turn's spell, and the limit of the turn's spells (a bonus action spell and another spell) does not stop it, whether a use or a slot pays.
+The undo in a combat gives back the use or the slot, and removes the creatures.
 A casting outside a combat that takes time and concentrates ends the caster's other concentration cast when it starts, before its own row is written (one concentrating cast at a time).
-`GetSummonOptions` names the feature with `granted_by`, `resource_key` and `uses_left`, and offers its one circle only while a use is left; it still lists the castings it would replace.
+`GetSummonOptions` names the feature with `granted_by`, `resource_key`, `uses_left` and `slot_min_level`.
+With a use left it offers its one circle; with none, the circles of the slots that may pay, each with the same choices; it still lists the castings it would replace.
 A rest returns the uses by the resource's `recharge`.
 `GetSpellDetails` answers the feature's hidden spell to the master and to a player whose character has the entry of the feature, live or archived.
 The entry is a class, subclass, race, subrace or background.
@@ -208,8 +216,18 @@ The creature resolves wherever an SRD one does, so `GiveCreature`, the list, the
   A monster (the `combat_only` NPC of a creature) starts every combat with an empty count.
   A hand-made NPC keeps its count in `npc_spell_use`: each copy starts a combat with it, each change writes it back as the highest count any copy holds (never the sum), and the table's long rest clears it.
   The master reads the slots and uses left in the options; a player never does.
-- **Turn and economy.** The creature has its own turn and economy, computed from `MonsterDerived`: attacks (each action with an attack bonus, the first damage part), Dash and the standard actions, without "Cast a spell".
-  The familiar does not attack (no attacks nor the Attack action, even for the master: `CREATURE_CANNOT_ATTACK`); the Pact of the Chain's has its attacks disabled as an action (`REACTION_ONLY`) and only attacks with `as_reaction`; those of Animate Dead and Conjure Animals attack like any creature.
+- **Turn and economy.** The creature has its own turn (a commanded one, its owner's) and economy, computed from `MonsterDerived`: attacks (each action with an attack bonus, the first damage part), Dash and the standard actions, without "Cast a spell".
+  The familiar does not attack (no attacks nor the Attack action, even for the master: `CREATURE_CANNOT_ATTACK`); the Pact of the Chain's attacks only as one its warlock gives up (below); those of Animate Dead and Conjure Animals attack like any creature.
+- **The Pact of the Chain's familiar (SRD 5.1).** `RollAttack` with `as_reaction` is accepted only when `familiarAttack` says so, and the master is held to it.
+  The decision is `command.Familiar` (`play/command`): the familiar's reaction is free and no effect takes it away (`REACTION_USED`), its warlock is on turn (`FAMILIAR_NOT_OWNER_TURN`), and the warlock can act and has the action free or an attack of the Attack action left (`FAMILIAR_NO_ATTACK_LEFT`).
+  A familiar that cannot act itself is refused like any creature, and the warlock's waiting question or offer holds the attack as it holds the warlock's own.
+  It spends the familiar's reaction and, on the warlock, what a grapple spends (`spendAttack`): the action, one attack and the mark of the Attack action, which opens no second-weapon attack and lets Flurry of Blows follow.
+  The extra action of Haste gives nothing to it; Action Surge does, with the action free again.
+  The attack is no opportunity attack: it has the attack's own reach and range, with or without a map, and records no reaction of a kind.
+  The event keeps the warlock's combatant and its action, attacks and attack key before (`gave`), which the undo puts back with the familiar's reaction.
+  The log line names the warlock (`attack_given_up_by`) to who sees them, then and now; anyone else reads a line with nothing of it.
+  The turn options enable its attacks, or give the reason, by the same decision.
+  The familiar has no opportunity offer, no readied attack and no other reaction attack (`CREATURE_CANNOT_ATTACK`).
   On entering combat the creature copies, like the character, the side (`party`), the size, the flying, swimming, climbing and burrowing speeds (`size`, `speed_fly_ft`, `speed_swim_ft`, `speed_climb_ft`, `speed_burrow_ft`) and the jump (`combat.JumpLimits` from its Strength).
   A creature that flies at least as fast as it walks joins in the air (`airborne`), where it moves on its fly speed and ignores the difficult terrain of the ground; `hovers` is copied from the stat block; swimming and climbing are never the speed on the map.
   The owning player moves it on its turn and the master always; another player gets `permission_denied`.
@@ -226,6 +244,37 @@ The creature resolves wherever an SRD one does, so `GiveCreature`, the list, the
   `creature_summoned` and `creature_dismissed` are written before the change's event and do not close the undo chain.
   In combat the defeated creature writes no event of its own (the damage that defeated it is its record); outside combat `creature_dismissed` with `reason: defeated` is written.
 
+### A creature commanded by its owner
+
+A table summon whose turn mode is `owner_bonus_action` makes creatures with no turn of their own.
+The combatant keeps `acts_on_owner_bonus`, `command_range_ft` and `stays_pt` from the moment it joins; `play/seat` holds the rules.
+`stays_pt` is `rules.TableDuration.StaysPt` of the summon's duration; `CharacterCreature.stays_pt` carries the same line on a creature of a table's summon with a time, to the master and the owner's player.
+
+- **Seat.** It has its owner's four initiative columns (`syncMounts` writes them) and sits right after its owner, before the owner's controlled mount.
+  It is asked for no initiative (`SubmitInitiative` answers `invalid_argument`), ties nobody and shows no number to anyone.
+- **Turn.** While its owner's part runs it is `commanded`: in the turn, able to walk and attack as on a turn of its own, and no member of the group.
+  `EndTurn` on it is refused (`aborted`).
+  A creature that joins while its owner's part runs is `commanded` at once.
+- **What counts on a turn** (economy, effects, areas, recharges, saving throws) starts and ends with the owner's part.
+  Its damage still to roll holds the owner's `EndTurn`.
+- **An owner who dies or leaves while its part runs** ends the creature's part with it: the end-of-turn effects run once, and the turn does not wait for it.
+- **An owner who is dead** keeps the place in the order.
+  When the order passes it, the creature's start-of-turn and then its end-of-turn effects run, once a round.
+- **No reaction.** No opportunity attack reaches it, and `OfferOpportunity`, `RollAttack` as a reaction and the release of a readied action are refused (`CREATURE_CANNOT_ATTACK`).
+- **Order.** The rule is `command.Order` (`play/command`), over the facts `ownedOf` reads (`combat_command.go`).
+  Its reasons come in this order: not the owner's turn, the creature cannot act, a second action, the owner cannot act or is down, the bonus action used, the distance (`distanceFt`, not measured without a map or a square).
+  A creature already commanded is asked only for the first three.
+  `MoveCombatant`, `SpendMovement`, `StandUp`, `RollAttack` and `UseCreatureAction` ask it before anything is written; the first one writes the owner's `bonus_action_used` and the creature's `commanded` in the same transaction (`giveOrder`).
+  Each write of a session locks its row first, so of two calls at once one pays.
+  A walk that goes nowhere gives no order.
+- **Master.** On the creature's own controls (`RollAttack`, `UseCreatureAction`, `SpendMovement`, `StandUp`) a used bonus action and the distance are warnings (`BONUS_ACTION_USED`, `COMMAND_RANGE`).
+  `MoveCombatant` asks the order only of a walk that pays (`paysItsWay`: the creature has no player) and refuses the master too; `forced` and a placement ask nothing.
+- **Actions of text.** `UseCreatureAction` is the owner's and the master's for an action of text of the entry alone (`Content.CreatureTextPlans`, keyed `<entry>#<slug>`): it spends the action and writes a line with the name, which the log sends with `reminder` false (the event holds the order); the owner and the master read the text.
+- **What it never has.** `mustNotBeLimited` refuses every other action (`CREATURE_ACTION_UNAVAILABLE`).
+- **Undo.** The event of each act keeps the owner's id, the owner's bonus action before and `commanded` before (`command.Told`); its undo puts back exactly those.
+- **Reads.** `Combatant.command_block` says why no order can be given now (`COMMAND_DONE` once it has acted and has no movement left); `GetTurnOptions` lists its attacks and its actions of text, off with the same reason; `GetMoveOptions` refuses its owner with it.
+- **Who reads what.** Everyone reads `acts_on_owner_bonus` and the owner; only the owner and the master read `commanded`, `command_range_ft`, `command_block` and `stays_pt`.
+
 ### Where a creature is not an NPC
 
 Some combat paths ask "does it hold HP on the combatant?" (`holdsHP`: NPC or creature) or "is it on the group's side?" (`inParty`: character or creature); the rest still ask for the kind.
@@ -235,7 +284,7 @@ Some combat paths ask "does it hold HP on the combatant?" (`holdsHP`: NPC or cre
 | `landDamage`, `healCombatant`, `AdjustCombatantHitPoints`, `readFxTarget`, `dropToZero`, `pendingProto` (`target_defeated`), `UndoLastAction` (damage, heal, spell, HP correction) | `holdsHP`: takes damage and healing at once; `syncCreatures` rebuilds the owner's list |
 | `stateOf` | `holdsHP`: Ileso / Ferido / Muito ferido / Derrotado |
 | `turnFor`, `EndTurn`, the joint turn's split economy | `inParty`: a group with a creature is the player's, not "NPCs only" (`npcOnlyGroups`) |
-| `combatantToProto` | `owner_character_id` in place of `character_id`; public initiative |
+| `combatantToProto` | `owner_character_id` in place of `character_id`; public initiative (none for a commanded creature) |
 | `armorClasses`, portraits, log names | The sheet comes from the creature (`sheetKey`, `sheetOf`): never the owner's AC; portraits are NPCs only |
 | `CopyDeathSavesToCombatant`, `MarkDeathSaveRolledOnTurn` | `AND kind = 'player'`: a creature's `character_id` is the owner's |
 | `RollAttack`, `GetTurnOptions`, `TakeAction`, `CastSpell` | The creature's sheet; `mayAttack` applies what the spell left |

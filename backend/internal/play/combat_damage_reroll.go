@@ -61,7 +61,7 @@ func (f *damageFlow) rerollDamage(ctx context.Context) error {
 	if err != nil && connect.CodeOf(err) != connect.CodeNotFound { // not found: the attacker died, and still rolls its damage
 		return err
 	}
-	left := usesLeftOf(vit)
+	left := link.UsesLeft(vit)
 	for _, r := range rs {
 		if r.Resource != "" && int(left[r.Resource]) < r.Cost {
 			continue

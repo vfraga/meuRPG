@@ -1,0 +1,25 @@
+{
+  "row": "item:ioun-stone-of-protection",
+  "rule": "While the stone orbits the wearer, +1 to Armor Class.",
+  "setup": {
+    "character": "unarmored",
+    "attuned": true
+  },
+  "expect": [
+    {
+      "read": "armor_class",
+      "delta": 1
+    }
+  ],
+  "expect_inactive": [
+    {
+      "setup": {
+        "character": "unarmored",
+        "attuned": false
+      },
+      "why": "not attuned"
+    }
+  ],
+  "unread": [],
+  "notes": ""
+}

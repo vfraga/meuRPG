@@ -8,6 +8,9 @@
           <span class="row__main">
             <span class="row__name">{{ m.name }}</span>
             <span class="row__sub">{{ bonus(m) }}</span>
+            @for (line of effectLines(m); track $index) {
+              <span class="row__sub">{{ line }}</span>
+            }
           </span>
           <span class="tag" [class.tag--ok]="m.passedKnown && m.passed" [class.tag--bad]="noDie(m)">
             @if (noDie(m)) {
@@ -27,7 +30,7 @@
               type="button"
               class="btn btn--small"
               [disabled]="busy()"
-              (click)="rolling.set(rolling() === m.characterId ? '' : m.characterId)"
+              (click)="toggleRolling(m.characterId)"
             >
               Rolar por {{ m.name }}
             </button>
@@ -41,6 +44,7 @@
                 [diceMode]="diceMode()"
                 [preference]="preference()"
                 [busy]="busy()"
+                [extra]="extra()"
                 (roll)="rollFor(m, $event)"
               />
             </div>
@@ -56,10 +60,10 @@
         }
       </p>
     }
-    @if (error()) {
+    @if (error() || extra().alert(); as problem) {
       <div class="mr-notice mr-notice--danger" role="alert">
         <mat-icon aria-hidden="true">error</mat-icon>
-        <p>{{ error() }}</p>
+        <p>{{ problem }}</p>
       </div>
     }
     <div class="btns">

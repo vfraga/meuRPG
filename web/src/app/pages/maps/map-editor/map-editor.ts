@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  HostListener,
   ElementRef,
   afterNextRender,
   computed,
@@ -37,6 +36,8 @@ import { RosterClient, RosterEntry } from '../../../core/maps/roster-client';
 import { ViewAsList, type ViewAsPerson } from '../../../shared/fog-map/view-as-list';
 import { DarkMarks } from '../../../shared/fog-map/dark-marks';
 import { ViewAsMapView } from '../../../shared/fog-map/view-as-map';
+import { LeaveDialog } from '../../../shared/leave-question/leave-dialog';
+import { LeaveQuestion, typedIn } from '../../../shared/leave-question/leave-question';
 import { MapAsk } from '../../../shared/map-ask/map-ask';
 import { MapLayersLegend } from '../../../shared/map-layers/map-layers-legend';
 import { MapPinsLegend } from '../../../shared/map-pins/map-pins-legend';
@@ -56,7 +57,7 @@ import { DungeonRooms } from '../dungeon-rooms/dungeon-rooms';
 import { EditorDungeon } from './editor-dungeon';
 import { EditorItems } from './editor-items';
 import { EditorSelection } from './editor-selection';
-import { EditorPointSaves } from './editor-point-saves';
+import { EditorPointSaves, type PointPanelApi } from './editor-point-saves';
 import { EditorPainting } from './editor-painting';
 import {
   cluePlayers,
@@ -73,14 +74,8 @@ import { TrapPointPanel } from '../point-kinds/trap-point-panel';
 import { TreasurePointPanel } from '../point-kinds/treasure-point-panel';
 import { PointList } from '../point-list/point-list';
 import { PointPanel } from '../point-panel/point-panel';
-import type { PointChanges } from '../../../core/maps/maps-client';
 import { factorLabel } from '../../../core/maps/calibration';
-
-/** What each point panel offers the page: the shape `PointPanel` always had. */
-interface PointPanelApi {
-  changes(): PointChanges | null | undefined;
-  discard(): void;
-}
+import { IN_POINT, UnsavedForms } from '../../../shared/leave-question/unsaved-forms';
 
 /**
  * The master's map editor on a computer (E5-23, E9-01, E9-02, MR-008, MR-034, MR-035, MR-036, MR-041): a bar, the map and a side
@@ -110,6 +105,7 @@ interface PointPanelApi {
     FogPanel,
     GridPanel,
     LayersPanel,
+    LeaveDialog,
     LightPointPanel,
     MapAsk,
     MapLayersLegend,
@@ -246,7 +242,7 @@ export class MapEditor {
     {
       ...this.ctx,
       selectedPoint: () => this.selectedPoint(),
-      panelChanges: () => this.activePanel()?.changes(),
+      panel: () => this.activePanel(),
       movePending: (id) => this.items.pendingPoint(id),
       placing: this.placing,
       saving: this.saving,
@@ -267,6 +263,25 @@ export class MapEditor {
 
   /** Who stands on which square (the tokens), for the question before a door goes over them. */
   private readonly occupants = computed(() => occupantsOf(this.map(), this.state().tokens()));
+
+  private readonly forms = inject(UnsavedForms, { optional: true });
+  /** "Sair sem salvar?" for the open point and the page's small forms; the browser's own question for them and for the strokes not yet taken. */
+  protected readonly leave = new LeaveQuestion(
+    () => {
+      const dirty = this.sel.dirtyBlocks() && this.selectedPoint() !== null;
+      const where = dirty ? IN_POINT : (this.forms?.where() ?? null);
+      if (where === null) {
+        return null;
+      }
+      const name = where === IN_POINT ? this.selectedPoint()?.name : '';
+      return typedIn(where || (name ? `em ${name}` : 'neste ponto'));
+    },
+    {
+      browser: true,
+      // `busy` is not a signal: the queue's status changes with it.
+      alsoUnsaved: () => this.paint.queue.status() !== 'saved' && this.paint.queue.busy,
+    },
+  );
 
   // ---- "Ver como" ----
   protected readonly viewAsCtl = new EditorViewAs({
@@ -372,17 +387,16 @@ export class MapEditor {
       ?.focus();
   }
 
-  /** For the route guard: true when it is fine to leave (see `EditorPainting.confirmLeave`). */
-  confirmLeave(): Promise<boolean> {
-    return this.paint.confirmLeave();
-  }
-
-  /** The tab closes with strokes unsaved: the browser's own question. */
-  @HostListener('window:beforeunload', ['$event'])
-  protected onBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.paint.queue.busy) {
-      event.preventDefault();
+  /** For the route guard: the strokes' question first (`EditorPainting.confirmLeave`), then the open point's. */
+  async confirmLeave(): Promise<boolean> {
+    // Strokes that wait after the session ended cannot be saved: nothing asks.
+    const strokes = this.paint.queue.busy || this.paint.queue.status() === 'error';
+    if (strokes && this.leave.signedOut()) {
+      return true;
     }
+    // Before the strokes' question takes the focus: "Continuar editando" of the second question gives it back there.
+    const before = this.host.nativeElement.ownerDocument.activeElement;
+    return (await this.paint.confirmLeave()) && (await this.leave.confirm(before));
   }
 
   // ---- toolbar ----
@@ -406,7 +420,7 @@ export class MapEditor {
     this.sel.request(next);
   }
 
-  /** Whichever point panel is open: they all answer `changes()` and `discard()`. */
+  /** Whichever point panel is open. */
   private activePanel(): PointPanelApi | undefined {
     return this.pointPanel() ?? this.lightPanel() ?? this.trapPanel() ?? this.treasurePanel();
   }

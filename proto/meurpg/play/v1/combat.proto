@@ -41,7 +41,8 @@ import "meurpg/rules/v1/rules.proto";
 //     side and are played by their owner's player. Their hit points are
 //     numbers only to that player and the master; every other player gets
 //     the state word, as for an NPC. A creature's owner, kind and initiative
-//     are public (the party knows whose it is).
+//     are public (the party knows whose it is); one that acts with its owner's
+//     bonus action has no initiative.
 //   - A player never gets the armor class of anyone, the d20 and the
 //     damage dice of the master's NPCs, nor the combat log entries that
 //     involve a hidden combatant (CombatLogEntry).
@@ -237,8 +238,9 @@ service CombatService {
   //     (ENCOUNTER_ENDED); the initiative is already set, for a player always and
   //     for the master in an ACTIVE combat (INITIATIVE_ALREADY_SET); the master
   //     forced the other way of rolling (WRONG_DICE_MODE).
-  //   - `invalid_argument`: neither roll_in_app nor d20_face is set, or the
-  //     face is not 1 to 20.
+  //   - `invalid_argument`: neither roll_in_app nor d20_face is set, the
+  //     face is not 1 to 20, or the combatant has no initiative of its own
+  //     (`acts_on_owner_bonus`).
   rpc SubmitInitiative(SubmitInitiativeRequest) returns (SubmitInitiativeResponse);
 
   // SetInitiativeOrder decides the order of combatants tied on the same
@@ -335,7 +337,9 @@ service CombatService {
   //     for its roller's answer about a die. This holds for the master too, who
   //     answers it and then ends the turn (a player reads OPPORTUNITY_PENDING
   //     first).
-  //   - `aborted`: expected_combatant_id is not a member who still acts.
+  //   - `aborted`: expected_combatant_id is not a member who still acts (a
+  //     creature that acts with its owner's bonus action is none: its owner's
+  //     part ends for both).
   rpc EndTurn(EndTurnRequest) returns (EndTurnResponse);
 
   // MoveCombatant puts a combatant on a square of the grid (RN-21).
@@ -576,7 +580,8 @@ service CombatService {
   //     blinded reactor, say, with no sense that reaches it), or the mover is
   //     defeated, hidden or took the Disengage action, or the same offer already
   //     waits (NO_OPPORTUNITY), also when a move made it; the reactor is a creature
-  //     that may not attack (CREATURE_CANNOT_ATTACK).
+  //     that may not attack or has no reaction (`acts_on_owner_bonus`)
+  //     (CREATURE_CANNOT_ATTACK).
   // For an NPC reactor with its reaction spent the master is warned instead (MasterRuleWarning): confirmed, the offer
   // waits for its attack, which keeps the rule without asking again.
   rpc OfferOpportunity(OfferOpportunityRequest) returns (OfferOpportunityResponse);
@@ -847,7 +852,12 @@ service CombatService {
   // how many attacks of the Attack action are left (Extra Attack:
   // options.economy.attacks_left). attack_targets is filled also when the
   // combatant is off turn, so the app can offer an opportunity attack
-  // (RollAttack, as_reaction) while the reaction is unused.
+  // (RollAttack, as_reaction) while the reaction is unused. The attacks of the
+  // familiar of the Pact of the Chain are enabled, on its turn or off it, when
+  // its warlock can give up an attack and the familiar may react, else their
+  // reason says why not. RollAttack with as_reaction may still refuse an
+  // enabled one while the combat waits (a reaction window, a question for the
+  // master, or for a player an opportunity attack offer).
   //
   // A player never gets a hidden combatant among the targets, nor anyone's
   // armor class.
@@ -883,7 +893,13 @@ service CombatService {
   // and goes with the rule in confirmed_rules. A line of a stat block is never a
   // bonus action attack. A step of an NPC's Multiattack that is no attack
   // (UseCreatureAction) may take the action first: the routine's attacks are all
-  // still to make. With as_reaction the attack is an
+  // still to make. With as_reaction the attack of the
+  // familiar of the Pact of the Chain is one its warlock gives up (SRD 5.1):
+  // accepted only while the warlock is on turn, able to act, with the action
+  // free or an attack of the Attack action left, and the familiar's reaction
+  // unused, for the master too. It spends that reaction and one attack of the
+  // warlock's Attack action, within the attack's own reach or range. It is no
+  // opportunity attack; that familiar has none. Any other as_reaction attack is an
   // opportunity attack: a melee attack off turn that spends the reaction
   // instead of the action. Without an opportunity_offer_id the server does not
   // check the trigger: any target within reach, an ally included, is accepted,
@@ -928,7 +944,9 @@ service CombatService {
   //     cantrip such as Chama Sagrada), the attacker is the target of a weapon
   //     attack (a spell attack may take its caster), or
   //     as_reaction is set for an attack that is not melee or on the
-  //     attacker's own turn.
+  //     attacker's own turn (neither is asked of the familiar of the Pact of
+  //     the Chain, whose attack may be ranged and may come in a turn it shares
+  //     with its warlock).
   //   - `failed_precondition` (EncounterBlocked): NOT_ACTIVE, NOT_YOUR_TURN
   //     (the attacker is not on turn; not for as_reaction), ACTION_USED,
   //     BONUS_ACTION_USED, ATTACKS_USED or REACTION_USED (as_reaction), these four
@@ -938,6 +956,15 @@ service CombatService {
   //     With opportunity_offer_id, also REACTION_PENDING while another attack
   //     on the offer waits, for a reaction window or for its roller's answer
   //     about a die.
+  //     CREATURE_CANNOT_ATTACK for a creature that may not attack, and for the
+  //     familiar of the Pact of the Chain in any attack but the one its warlock
+  //     gives up (as_reaction, with no offer). That one is refused, to the
+  //     master too, with FAMILIAR_NOT_OWNER_TURN (the warlock is not on turn),
+  //     FAMILIAR_NO_ATTACK_LEFT (the warlock cannot act, or has no attack of
+  //     the Attack action to give up), REACTION_USED (the familiar's reaction
+  //     is used, or an effect takes it away), as any creature that cannot act,
+  //     and while the combat waits for a question or a reaction window; for a
+  //     player, also while an opportunity attack offer on the warlock waits.
   rpc RollAttack(RollAttackRequest) returns (RollAttackResponse);
 
   // RollDamage is the second step of an attack that hit: it rolls the damage
@@ -1674,6 +1701,18 @@ service CombatService {
   // same combatant replaces the first. The master does not use it: he sets any mode on
   // the roll itself.
   //
+  // The request checks that it is the moment of that attack, refusing with the reason
+  // the attack gives, and it spends nothing. A character, or any
+  // other creature a player plays, asks on its turn. A
+  // commanded creature asks on its owner's turn while it may be ordered and has an
+  // attack left, and the chain's familiar on its warlock's turn while the warlock has
+  // an attack to give up; for these two the request also refuses a defeated target,
+  // and for the commanded creature one that may not attack. Only the attack checks the
+  // rest: reach, cover, ammunition, the limit of a stat block action, and, for
+  // these, the target and the attacks left. So an accepted request does
+  // not say the attack will be. It lives for the turn it was made in (the familiar's,
+  // for its warlock's).
+  //
   // Errors:
   //   - `not_found`: the combat, the attacker or the target is not in this campaign's
   //     open session, or the caller is a player and may not see it.
@@ -1682,7 +1721,8 @@ service CombatService {
   //   - `invalid_argument`: the reason is not 1 to 120 characters on one line, the mode
   //     is unspecified, the attack is not one of the attacker's, or the mode asked for
   //     is not better than the suggestion (then no request is needed).
-  //   - `failed_precondition` (EncounterBlocked): NOT_ACTIVE, NOT_YOUR_TURN.
+  //   - `failed_precondition` (EncounterBlocked): NOT_ACTIVE, NOT_YOUR_TURN, and for
+  //     a commanded creature or the chain's familiar the reasons RollAttack gives it.
   rpc RequestRollMode(RequestRollModeRequest) returns (RequestRollModeResponse);
 
   // AnswerRollModeRequest is the master's answer to a request for a better mode:
@@ -1793,8 +1833,13 @@ service CombatService {
   // Presence) is part of that one action: it goes before, between or after the routine's attacks,
   // as many times a turn as the step's count, once when the step has no number. With the action
   // spent and no such step left, the call is refused with `MasterRuleWarning` (ACTION_USED) until
-  // `confirmed_rules` names it. The master alone: the stat block's numbers never reach a player,
-  // who reads the save they made and the damage they take (RN-20).
+  // `confirmed_rules` names it. On an NPC it is the master's alone: the stat block's numbers never
+  // reach a player, who reads the save they made and the damage they take (RN-20).
+  //
+  // A creature its owner's bonus action commands (#874) uses an action of text of its entry, and no other, by its
+  // owner or the master, on the owner's turn. It takes no targets and writes the line; as the first thing the creature
+  // does in that turn it spends the owner's bonus action. A spent bonus action and an owner too far refuse the
+  // player and warn the master (BONUS_ACTION_USED, COMMAND_RANGE).
   //
   // On a map, an action with an area (a cone, a line, a sphere) is placed with `origin` or
   // `direction` as CastSpell places a spell, and the server takes who is inside; without a map the
@@ -1807,15 +1852,17 @@ service CombatService {
   // (`creature_action_targets`).
   //
   // Errors:
-  //   - `not_found`, `permission_denied`: as TakeAction. A player gets `permission_denied`.
+  //   - `not_found`, `permission_denied`: as TakeAction. A player gets `permission_denied`, but for a commanded
+  //     creature of theirs.
   //   - `invalid_argument`: no action key, a target repeated or too many, or an area chosen for an
   //     action that has none (or none for one that needs it).
   //   - `failed_precondition` (MasterRuleWarning): ACTION_USED and ACTION_RANGE, as above.
   //   - `failed_precondition` (EncounterBlocked): NOT_YOUR_TURN, INCAPACITATED,
   //     CREATURE_ACTION_RECHARGING, CREATURE_ACTION_NO_USES_LEFT,
-  //     TARGET_DEFEATED, and CREATURE_ACTION_UNAVAILABLE (the combatant is no NPC, its stat block
-  //     has no such action, or the action is an attack roll or a Multiattack: those are made with
-  //     TakeAction).
+  //     TARGET_DEFEATED, and CREATURE_ACTION_UNAVAILABLE (the combatant is neither an NPC nor a commanded
+  //     creature, it has no such action, or the action is an attack roll or a Multiattack: those are made with
+  //     TakeAction). For a commanded creature also COMMAND_OWNER_CANNOT_ACT, BONUS_ACTION_USED, COMMAND_OUT_OF_RANGE,
+  //     CANNOT_ACT and, for a player, ACTION_USED.
   rpc UseCreatureAction(UseCreatureActionRequest) returns (UseCreatureActionResponse);
 
   // The master spends the legendary actions of a creature on one of its stat block's options
@@ -1892,8 +1939,8 @@ enum CreatureAttack {
   // It can't take the Attack action (a familiar); it moves and takes the
   // other standard actions.
   CREATURE_ATTACK_NONE = 1;
-  // It attacks only with its reaction (the familiar of a warlock with the Pact
-  // of the Chain).
+  // The familiar of a warlock with the Pact of the Chain: it attacks only with
+  // its reaction, one attack its warlock gives up.
   CREATURE_ATTACK_REACTION = 2;
   // It acts as any creature.
   CREATURE_ATTACK_FULL = 3;
@@ -2118,10 +2165,12 @@ enum EncounterBlockedReason {
   // not have).
   ENCOUNTER_BLOCKED_REASON_SUMMON_CHOICE_INVALID = 41;
   // CastSpell: a summoning spell cast in a combat needs the group's initiative
-  // roll (roll_in_app or d20_face).
+  // roll (roll_in_app or d20_face). Not sent for creatures that act with their
+  // owner's bonus action, which roll none.
   ENCOUNTER_BLOCKED_REASON_SUMMON_NEEDS_INITIATIVE = 42;
-  // RollAttack: the creature may not take the Attack action (a familiar), or
-  // may attack only with its reaction.
+  // RollAttack: the creature may not take the Attack action (a familiar), or,
+  // for the familiar of the Pact of the Chain, attacks only as one its warlock
+  // gives up.
   ENCOUNTER_BLOCKED_REASON_CREATURE_CANNOT_ATTACK = 43;
   // CastSummon: the caster is a combatant of a combat that is not ended: the
   // spell is cast there, with CastSpell.
@@ -2393,6 +2442,13 @@ enum EncounterBlockedReason {
   // MountCombatant, DismountCombatant: the rider already mounted or dismounted in this move (once per move). `combatant_ids`
   // names the rider.
   ENCOUNTER_BLOCKED_REASON_MOUNT_MOVE_USED = 139;
+  // RollAttack: the familiar of the Pact of the Chain attacks only on its
+  // warlock's turn.
+  ENCOUNTER_BLOCKED_REASON_FAMILIAR_NOT_OWNER_TURN = 163;
+  // RollAttack: the warlock has no attack of the Attack action to give up to the
+  // familiar (the action went elsewhere, its attacks are made, or the warlock
+  // cannot act).
+  ENCOUNTER_BLOCKED_REASON_FAMILIAR_NO_ATTACK_LEFT = 164;
   // MoveCombatant: the combatant rides, so the mount moves and carries it; the rider gets off first to move on its own.
   // `combatant_ids` names the rider.
   ENCOUNTER_BLOCKED_REASON_MOUNTED = 140;
@@ -2442,7 +2498,11 @@ enum EncounterBlockedReason {
 
   // AddCombatants: a player's character of the request is already in this combat. Nothing of the request is added.
   ENCOUNTER_BLOCKED_REASON_CHARACTER_ALREADY_IN_FIGHT = 158;
-
+  // An order to a creature commanded with its owner's bonus action: it is beyond the distance its summon states.
+  // Only the owner and the master read it.
+  ENCOUNTER_BLOCKED_REASON_COMMAND_OUT_OF_RANGE = 159;
+  // An order to such a creature: its owner cannot act or is down. Only the owner and the master read it.
+  ENCOUNTER_BLOCKED_REASON_COMMAND_OWNER_CANNOT_ACT = 160;
   // RollAttack: a player's creature or form already holds as many as the attack takes, and this attack is on another
   // creature. It names nobody, and nothing is spent. The master is warned instead.
   ENCOUNTER_BLOCKED_REASON_ATTACK_ALREADY_HOLDS = 165;
@@ -2565,7 +2625,8 @@ message Encounter {
   // The combatants on turn, in the order: the members of the group whose turn
   // it is, the ones who still act and the ones whose part ended
   // (Combatant.turn_part_ended). Empty in SETUP, when ENDED and when nobody is
-  // on turn. A group of one has one id.
+  // on turn. A group of one has one id. A creature that acts with its owner's
+  // bonus action (Combatant.acts_on_owner_bonus) is never a member.
   //   - The master gets every member.
   //   - A player gets it only for a group that holds a player's character,
   //     without any member hidden from them, and for a group of NPCs alone
@@ -2851,12 +2912,12 @@ message UseHitRiderResponse {
   Encounter encounter = 1;
 }
 
-// UseCreatureActionRequest has the master use an action of an NPC's stat block that is no attack
-// roll (UseCreatureAction).
+// UseCreatureActionRequest uses an action that is no attack roll (UseCreatureAction): the master an action of an NPC's
+// stat block, the owner or the master an action of text of a commanded creature.
 message UseCreatureActionRequest {
   string campaign_id = 1;
   string encounter_id = 2;
-  // The NPC that acts (a UUID), on its turn.
+  // The NPC that acts (a UUID), on its turn, or the commanded creature, on its owner's.
   string combatant_id = 3;
   // The action's key in the stat block, "monster:hell-hound#fire-breath" (the key of its
   // CreatureAction/CreatureSave).
@@ -2949,7 +3010,8 @@ message UseCreatureActionResponse {
 message CombatLogCreatureAction {
   string action_key = 1;
   string action_name_pt = 2;
-  // The action rolls nothing: the table's reminder.
+  // The action rolls nothing: the table's reminder. False on the line of a
+  // commanded creature's action of text, which rolls nothing too.
   bool reminder = 3;
   // The condition a failed save gives, and the creatures that got it (UUIDs).
   string condition_key = 4;
@@ -2958,7 +3020,8 @@ message CombatLogCreatureAction {
   // How long the stat block says it lasts, and whether the save repeats. Both empty when no target got the condition.
   string duration_text = 7;
   bool repeat_save = 8;
-  // The SRD's text of the action, in English. Only the master.
+  // The action's text. An NPC's is the SRD's, in English, for the master alone; a commanded creature's is its entry's,
+  // for the master and its owner.
   string text = 9;
 }
 
@@ -3184,7 +3247,8 @@ message Combatant {
   // for a player it is always false (a hidden one is not sent).
   bool hidden = 6;
   // The initiative total (d20 + bonus). Unset until rolled. A player gets it
-  // for player combatants only, never an NPC's roll (RN-20).
+  // for player combatants only, never an NPC's roll (RN-20). Unset for everyone
+  // when `acts_on_owner_bonus`, as `initiative_bonus` and `initiative_face` are.
   optional int32 initiative = 7;
   // The bonus added to the d20, and the d20 itself. Only the master and the
   // combatant's own player get them.
@@ -3348,7 +3412,8 @@ message Combatant {
   // CharacterService.ListCharacterCreatures. Number 52 is free.
   CreatureAttack creature_attack = 51;
   // The casting the creature came from (a UUID): creatures of one casting share
-  // it and share one initiative roll. Only for a creature, and only for the
+  // it and share one initiative roll, but for the ones that act with their
+  // owner's bonus action, which have none. Only for a creature, and only for the
   // master and its owner's player.
   string summon_group_id = 53;
   // The beast a druid is in, for a player's character in Wild Shape (MR-037):
@@ -3521,6 +3586,19 @@ message Combatant {
   // each of its speeds (the sheet's `speed_ft` and `speed_*_ft` above are not changed by
   // them), for the master's NPC card. Same audience as `speed_dft`.
   CombatantSpeeds speeds_now = 129;
+
+  // The creature has no initiative of its own: it acts when its owner (`owner_character_id`) spends a bonus action
+  // (TABLE_SUMMON_TURN_MODE_OWNER_BONUS_ACTION). Everyone who reads the combatant reads it.
+  bool acts_on_owner_bonus = 143;
+  // It was commanded in this turn of its owner. Only the owner and the master; false for everyone else. 144 is not used.
+  bool commanded = 145;
+  // The most feet from its owner for a command, 0 for no distance. Only the owner and the master; 0 for everyone else.
+  int32 command_range_ft = 146;
+  // Why no order can be given now; UNSPECIFIED when one can. Only the owner and the master; UNSPECIFIED for everyone else.
+  meurpg.rules.v1.DisabledReasonCode command_block = 147;
+  // How long the creature lasts, in words ("Fica por até 1 hora."); empty when its summon states no time. Only the owner
+  // and the master; empty for everyone else.
+  string stays_pt = 148;
 
   // The floor an effect puts under the armor class while it lasts (Pele de Árvore: 16); 0 without
   // one. Only the master and the player who controls the combatant: anyone else has 0 and reads
@@ -3981,6 +4059,11 @@ message SpendMovementRequest {
   // With a long jump only: it lands in difficult terrain. The server writes it in the master's log, for the landing
   // check.
   bool landing_difficult = 9;
+
+  // The rules of `MasterRuleWarning` that the master goes past: the call refused with that warning, sent again with them.
+  // Asked only of a creature its owner's bonus action commands (`Combatant.acts_on_owner_bonus`): the owner's spent bonus
+  // action and, on a map, the distance. The master's alone: a player's call that carries it is `permission_denied`.
+  repeated MasterRule confirmed_rules = 10;
 }
 
 // StandUpRequest stands a Prone combatant up, on its turn.
@@ -3989,6 +4072,11 @@ message StandUpRequest {
   string encounter_id = 2;
   string combatant_id = 3;
   string idempotency_key = 4;
+
+  // The rules of `MasterRuleWarning` that the master goes past: the call refused with that warning, sent again with them.
+  // Asked only of a creature its owner's bonus action commands (`Combatant.acts_on_owner_bonus`): the owner's spent bonus
+  // action and, on a map, the distance. The master's alone: a player's call that carries it is `permission_denied`.
+  repeated MasterRule confirmed_rules = 5;
 }
 
 // StandUpResponse returns the combat and what the combatant has left.
@@ -5053,7 +5141,9 @@ message RollAttackRequest {
     // The face of a physical d20, 1 to 20.
     int32 d20_face = 8;
   }
-  // True: an opportunity attack. A melee attack off the attacker's turn that
+  // True: a reaction attack. For the familiar of the Pact of the Chain it is the
+  // attack its warlock gives up (see RollAttack). For any other attacker it is an
+  // opportunity attack: a melee attack off the attacker's turn that
   // spends its reaction instead of its action. The reaction must be unused: the
   // master goes past a spent one by naming the rule in `confirmed_rules`. Other
   // reaction spells stay the table's.
@@ -5873,7 +5963,9 @@ message CastSpellRequest {
   // any other spell and for an NPC, whose summon is only recorded. The d20 of
   // `roll_in_app` or `d20_face` is then the initiative roll of the whole group
   // (RN-18, one roll for the creatures of a casting); the spell rolls nothing
-  // else. The campaign's dice setting binds a player here as on every roll.
+  // else. Creatures that act with their owner's bonus action take no roll: none
+  // is asked, and one that is sent is ignored. The campaign's dice setting binds
+  // a player here as on every roll.
   SummonChoice summon = 11;
   // The damage type the caster picks, for a spell whose damage types are a
   // choice (SpellDetails.damage_choice): a content key such as
@@ -5950,8 +6042,8 @@ message CastSpellRequest {
   // `grant.source_key` of the turn option): the cast takes no slot, spends a use of the
   // grant's resource unless it is at will, the spell is cast at the grant's `cast_level` (its
   // own level when that is 0) and the spell attack and the save DC are the grant's. With a
-  // `slot` it casts through the slot instead (when the grant allows it). Empty for a spell of
-  // the character's classes.
+  // `slot` it casts through the slot instead (when the grant allows it). A feature's summon takes a `slot` only to
+  // pay for it once its use is gone, as CastSummonRequest.granted_by says. Empty for a spell of the character's classes.
   string granted_by = 33;
   // The cast options of the character's table features the caster ticked
   // (SpellOption.table_options that are not always on). Each must be an option the
@@ -6446,7 +6538,8 @@ message CastSpellResponse {
   SpellCast cast = 2;
   // A summoning spell: the combatants (UUIDs) that joined the combat, in the
   // order of `summon.creature_keys`. They share one initiative total, so they
-  // take a joint turn. Empty for any other spell.
+  // take a joint turn; the ones that act with their owner's bonus action take no
+  // turn. Empty for any other spell.
   repeated string summoned_combatant_ids = 3;
   // An area spell placed on the map: where it landed (the master's, the caster's
   // player's: the map as the caller knows it). Unset for any other cast.
@@ -7094,6 +7187,10 @@ message CombatLogEntry {
   bool stopped_by_reaction = 24;
   // ATTACK: an opportunity attack, with the reaction.
   bool as_reaction = 25;
+  // ATTACK: the warlock who gave up this attack to the familiar of the Pact of
+  // the Chain, by name. Empty for any other attack, and for a reader who does
+  // not see the warlock.
+  string attack_given_up_by = 138;
   // ATTACK: the cover the target had against the attacker, and where it came
   // from. Everyone who gets the entry gets them.
   CoverDegree cover = 26;
@@ -8020,14 +8117,17 @@ message ReactionWindow {
   // an answer that asks one more thing (Hellish Rebuke's saving throw, the
   // monk's throw back). A second step is answered like the first.
   bool second_step = 12;
-  // The reactor's player is on the map now: they set the mark on entering it and
+  // The reactor's player marked the window: they set the mark on entering the map or the dice and
   // cleared it on going back (MarkReactionRolling, with `clear`). The master reads
   // "Rolando…"; the player reads their own mark back (a second device shows it).
   // False when nobody marked the window or the mark was cleared; read by the master
-  // and the reactor's player only. On a READIED window the mark means the player is on the map
-  // choosing the square or the point of a release; on any other kind, rolling a die. It never
+  // and the reactor's player only. On a READIED window the mark means the player is busy with
+  // the release, and `busy` says with what; on any other kind, rolling a die. It never
   // changes what the window accepts.
   bool rolling = 13;
+  // Only on a READIED window: what the player is busy with while `rolling` is set (the map or the dice), read by whoever
+  // reads `rolling`. Unspecified on any other window, and when `rolling` is false or hidden.
+  ReactionBusy busy = 17;
   // Only the master: the reactor is a player's character and nobody answered in the first 10 s, so the question has come
   // to the master ("10 s sem resposta"). The player may still answer; the first answer wins and the other reads
   // REACTION_ALREADY_ANSWERED.
@@ -8412,6 +8512,13 @@ message AnswerReactionRequest {
   // target takes). Copied one to one into the request the release builds, which checks it as it does. `invalid_argument` on a
   // pass, on another kind of window, or on a row that is not a spell.
   repeated RayRoll ray_rolls = 21;
+  // READIED, a readied attack (a held spell attack too) released at a table with physical dice: the faces of the dice an
+  // effect adds to the attack roll (Bênção, Perdição), as RollAttackRequest.extra_die_faces. A release names no maneuver,
+  // so it takes no maneuver die. Copied one to one into the request the release builds, which checks them as it does.
+  // `invalid_argument` on a pass, on another kind of window, and on a readied action that is not released as an attack (a
+  // readied cast takes none).
+  repeated int32 extra_die_faces = 22;
+
   // The rules of `MasterRuleWarning` that the master goes past: the call refused with that warning, sent again with them.
   // It covers only the rules it names: a call that breaks another is refused with the warning again.
   // The master's alone: a player's call that carries it is `permission_denied`.
@@ -8431,10 +8538,24 @@ message MarkReactionRollingRequest {
   string campaign_id = 1;
   string encounter_id = 2;
   string window_id = 3;
-  // The player came back from the map: it takes the mark off. It does not restart the
+  // The player came back from the map or the dice: it takes the mark off. It does not restart the
   // wait: the wait began at the first mark (or at the master's call, if it came first) and no later mark or clear
   // changes that.
   bool clear = 4;
+  // What the player is busy with: the map (choosing a square or a point) or the dice (typing them). Unspecified is the
+  // map, what a mark meant before there was a choice. A mark that only changes this while the window is already marked
+  // updates it and does not restart the wait. Ignored when `clear` is set, and on a window that is not READIED. A number the
+  // enum does not have is INVALID_ARGUMENT.
+  ReactionBusy busy = 5;
+}
+
+// ReactionBusy is what the reactor's player is busy with while a window is marked as being rolled.
+enum ReactionBusy {
+  REACTION_BUSY_UNSPECIFIED = 0;
+  // On the map, choosing the square or the point of a release.
+  REACTION_BUSY_MAP = 1;
+  // Typing the dice of a release.
+  REACTION_BUSY_DICE = 2;
 }
 
 message MarkReactionRollingResponse {
@@ -8451,6 +8572,12 @@ message AnswerReactionResponse {
   // open and no slot or reaction is spent. The master is asked too when he answers for the player, and answers after the
   // player's first 10 s.
   HeldRollOffer held_roll_offer = 3;
+  // What the release of a readied action rolled, as RollAttack or CastSpell showed it to the same caller: the attack roll
+  // and the pending damage of a readied attack (a held spell attack too), the cast of a readied spell. Unset for any other
+  // answer, and while a roll a reaction window holds has not rolled yet.
+  AttackRoll attack_roll = 4;
+  PendingDamage pending_damage = 5;
+  SpellCast cast = 6;
 }
 
 // ReactionResult is what an answered window did, read by the reactor and the

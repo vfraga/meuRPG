@@ -241,37 +241,22 @@ describe('targetsMissingText', () => {
   });
 
   it('asks for the darts until all are placed', () => {
-    expect(targetsMissingText(rule('darts'), 'darts', have(0, [['a', 3]]), true)).toBe('');
-    expect(targetsMissingText(rule('darts'), 'darts', have(0, [['a', 1]]), true)).not.toBe('');
+    expect(targetsMissingText(rule('darts'), have(0, [['a', 3]]))).toBe('');
+    expect(targetsMissingText(rule('darts'), have(0, [['a', 1]]))).not.toBe('');
   });
 
-  it('asks for the rays of Raio Ardente, all to one target if wanted, one typed d20 for one ray only', () => {
+  it('asks for the rays of Raio Ardente until all are placed, all to one target if wanted', () => {
     const rays: TargetRule = { kind: 'darts', min: 1, max: 3, rays: true };
-    expect(targetsMissingText(rays, 'attack', have(0, [['a', 1]]), true)).toBe(
-      'Distribua todos os raios: 1 de 3.',
-    );
-    expect(targetsMissingText(rays, 'attack', have(0, [['a', 3]]), true)).toBe('');
-    expect(targetsMissingText(rays, 'attack', have(0, [['a', 3]]), false)).toBe(
-      'Com dados físicos, mande um raio por vez.',
-    );
+    expect(targetsMissingText(rays, have(0, [['a', 1]]))).toBe('Distribua todos os raios: 1 de 3.');
+    expect(targetsMissingText(rays, have(0, [['a', 3]]))).toBe('');
   });
 
   it('asks for one target, or at least one of several', () => {
-    expect(targetsMissingText(rule('single'), 'save', have(0), true)).toBe('Escolha o alvo.');
-    expect(targetsMissingText(rule('multi'), 'save', have(0), true)).toBe(
-      'Escolha pelo menos um alvo.',
-    );
-    expect(targetsMissingText(rule('multi', 0), 'save', have(0), true)).toBe('');
-    expect(targetsMissingText(rule('none', 0, 0), 'save', have(0), true)).toBe('');
-  });
-
-  it('asks for one target at a time for a spell attack with physical dice only', () => {
-    expect(targetsMissingText(rule('multi'), 'attack', have(2), false)).toBe(
-      'Com dados físicos, escolha um alvo por vez.',
-    );
-    expect(targetsMissingText(rule('multi'), 'attack', have(2), true)).toBe('');
-    expect(targetsMissingText(rule('multi'), 'attack', have(1), false)).toBe('');
-    expect(targetsMissingText(rule('multi'), 'save', have(2), false)).toBe('');
+    expect(targetsMissingText(rule('single'), have(0))).toBe('Escolha o alvo.');
+    expect(targetsMissingText(rule('multi'), have(0))).toBe('Escolha pelo menos um alvo.');
+    expect(targetsMissingText(rule('multi', 0), have(0))).toBe('');
+    expect(targetsMissingText(rule('none', 0, 0), have(0))).toBe('');
+    expect(targetsMissingText(rule('multi'), have(2))).toBe('');
   });
 });
 

@@ -46,6 +46,25 @@ describe('CombatBar in the initiative setup', () => {
     expect(begun).not.toHaveBeenCalled();
   });
 
+  it('does not wait for a creature its owner commands, which rolls no initiative', () => {
+    const { fixture, button, begun } = setup({ Toren: 14 });
+    fixture.componentRef.setInput(
+      'encounter',
+      encounter({
+        status: EncounterStatus.SETUP,
+        combatants: [
+          combatant({ id: 'toren', label: 'Toren', initiative: 14 }),
+          combatant({ id: 'canhao', label: 'Canhão', actsOnOwnerBonus: true }),
+        ],
+      }),
+    );
+    fixture.detectChanges();
+    const begin = button('Começar o combate')!;
+    expect(begin.getAttribute('aria-disabled')).not.toBe('true');
+    begin.click();
+    expect(begun).toHaveBeenCalledTimes(1);
+  });
+
   it('asks in place before "Cancelar combate", with the focus on the safe "Voltar"', async () => {
     const { fixture, el, button, cancelled } = setup({ Toren: 14 });
     button('Cancelar combate')!.click();

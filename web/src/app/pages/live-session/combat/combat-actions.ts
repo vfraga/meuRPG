@@ -1,9 +1,12 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import type { Encounter } from '../../../../gen/meurpg/play/v1/combat_pb';
+import type { Combatant, Encounter } from '../../../../gen/meurpg/play/v1/combat_pb';
+import { commandView, ownerRows } from '../../../core/combat/commanded';
+import { warlockOf } from '../../../core/combat/mine';
 import { BeastTraits } from '../../../shared/wild-shape/beast-traits';
 import { EconomyMark } from '../../../shared/economy-shapes/economy-shapes';
 import { ActionGroups } from './action-groups/action-groups';
 import type { CombatViewReads } from './combat-view-reads';
+import { CommandedRows } from './action-groups/commanded-rows';
 import { CreatureBlock } from './creature-turn/creature-block';
 import { CuttingWordsRow } from './cutting-words/cutting-words-row';
 import { DeathSaves } from './death-saves/death-saves';
@@ -15,6 +18,11 @@ export type CombatActionsReads = Pick<
   | 'acting'
   | 'actionNote'
   | 'askFamiliarEyes'
+  | 'useTextAction'
+  | 'tabs'
+  | 'tabId'
+  | 'notices'
+  | 'creatureAttacked'
   | 'attacksLeft'
   | 'attacksPerAction'
   | 'beastBlock'
@@ -78,6 +86,7 @@ export type CombatActionsReads = Pick<
   imports: [
     ActionGroups,
     BeastTraits,
+    CommandedRows,
     CreatureBlock,
     CuttingWordsRow,
     DeathSaves,
@@ -91,4 +100,11 @@ export type CombatActionsReads = Pick<
 export class CombatActions {
   readonly reads = input.required<CombatActionsReads>();
   readonly encounter = input.required<Encounter>();
+  protected readonly warlockOf = warlockOf;
+  protected readonly ownerRows = ownerRows;
+
+  /** The words of a creature that acts with its owner's bonus action (#874), `null` for any other. */
+  protected commandOf(e: Encounter, c: Combatant, locked: string) {
+    return c.actsOnOwnerBonus ? commandView(e, c, locked, !!this.reads().acting()) : null;
+  }
 }

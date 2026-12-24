@@ -15,6 +15,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
+	"github.com/PuraFome/meuRPG/backend/internal/play/coverwire"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
@@ -439,18 +440,11 @@ func putBackMove(ctx context.Context, c *combatTx, id string, st *moveState) err
 		return nil
 	}
 	if err := c.q.SetCombatantMove(ctx, playdb.SetCombatantMoveParams{
-		ID: id, GridCol: &st.Col, GridRow: &st.Row, MovementUsedFt: st.UsedDFt / 10, MovementUsedDft: st.UsedDFt, LastMoveDft: st.LastDFt, CoverMark: coverOrNone(st.Cover),
+		ID: id, GridCol: &st.Col, GridRow: &st.Row, MovementUsedFt: st.UsedDFt / dftPerFt, MovementUsedDft: st.UsedDFt, LastMoveDft: st.LastDFt, CoverMark: coverwire.OrNone(st.Cover),
 	}); err != nil {
 		return fmt.Errorf("put the mover back: %w", err)
 	}
 	return carryRiderBack(ctx, c.q, id, st)
-}
-
-func coverOrNone(c string) string {
-	if c == "" {
-		return "none"
-	}
-	return c
 }
 
 // offerTargets says the combatant is one the offer's attack may name: the mover, or the rider that sits on it (SRD 5.1, "Mounted

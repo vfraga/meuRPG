@@ -179,6 +179,9 @@ type Build struct {
 	// Infusions are the live infusion records of the character as holder (infusion.go). The loader sets them; the sheet
 	// never stores them.
 	Infusions []InfusionRecord `json:",omitempty"`
+	// NotPlayerCharacter says the sheet is an NPC's: the cast options of table features (SpellModifiers) are a
+	// player's character's, so nothing adds them to its attack lines. The zero value is a player's sheet.
+	NotPlayerCharacter bool `json:",omitempty"`
 	// Cantrips are level-0 spells. SpellsKnown is the list of spells the
 	// character knows (the wizard's spellbook, the sorcerer's known
 	// spells). SpellsPrepared are the prepared ones, for classes that
@@ -731,9 +734,9 @@ type Derived struct {
 	// ShieldIdle says the build carries a shield that adds nothing to ArmorClass
 	// because a two-handed weapon is on the sheet.
 	ShieldIdle bool
-	// ItemModifiers lists the magic bonuses of the gear (Build.ItemBonuses) with their source.
-	// It keeps the order of the bonuses, the counting ones and the ones that add nothing now.
-	// ArmorClass, AttackBonus and Damage already include the counting ones.
+	// ItemModifiers lists, with their source, the magic bonuses of the gear (Build.ItemBonuses), then what the magic
+	// items add, then the spell focus lines: the counting ones and the ones that add nothing now. The sheet's numbers
+	// already include the counting ones.
 	ItemModifiers []ItemModifier `json:",omitempty"`
 	// Infusions has one entry per Build.Infusions record, in its order: what the sheet's infusion block reads.
 	Infusions []InfusionStatus `json:",omitempty"`
@@ -784,6 +787,9 @@ type Derived struct {
 	// plus the subclass's always-prepared spells), cantrips first, then by
 	// level and NamePT.
 	Spells []CharacterSpell
+	// PreparedSpellsCounted is how many of the picked prepared spells count against the number the
+	// classes prepare.
+	PreparedSpellsCounted int `json:",omitempty"`
 	// GrantedSpells are the spells the character's traits, feats and features grant
 	// (granted_spell effects), by level and name; see GrantedSpell.
 	GrantedSpells []GrantedSpell
@@ -941,6 +947,12 @@ type CharacterSpell struct {
 	// expanded list. It is set only on a sheet with the Book of Ancient Secrets, which casts the
 	// warlock spells the character knows as rituals.
 	WarlockList bool `json:",omitempty"`
+	// AlwaysPrepared says a subclass always prepares the spell at its class level, also when the
+	// player picked it too: it does not count against the prepared limit.
+	AlwaysPrepared bool `json:",omitempty"`
+	// AlwaysPreparedSourcePT is the Portuguese name of that subclass, the first in the sheet's class
+	// order when two give the spell.
+	AlwaysPreparedSourcePT string `json:",omitempty"`
 }
 
 // NamedKey is a content key with its Portuguese name.
@@ -1105,10 +1117,11 @@ type SheetMagicItem struct {
 	ID      string
 }
 
-// ItemModifier is one line of Derived.ItemModifiers: what a magic piece adds to one number
-// of the sheet, and where it comes from. Target is "ac", "attack:<weapon key>" or
-// "damage:<weapon key>". A piece that adds nothing now is listed with Counts false and the
-// reason in ReasonPT.
+// ItemModifier is one line of Derived.ItemModifiers: what a magic piece or a magic item adds to one number
+// of the sheet, and where it comes from. Target is "ac", "attack:<weapon key>",
+// "damage:<weapon key>", "save.all", "initiative", "skill.all" (the same number on every skill) or "spell_attack"
+// (SpellAttackTarget, a spell focus).
+// One that adds nothing now is listed with Counts false and the reason in ReasonPT.
 type ItemModifier struct {
 	Target       string
 	Value        int
@@ -1138,6 +1151,13 @@ const (
 // in both hands. Great Weapon Fighting rerolls the damage of such a melee weapon.
 func (a Attack) InBothHands() bool {
 	return a.TwoHanded || a.Grip == GripTwoHands
+}
+
+// DamageBonus is a fixed damage of a type other than the attack line's, which a table feature (Key, named NamePT)
+// adds to each hit of it. A critical hit does not double it.
+type DamageBonus struct {
+	Key, NamePT, DamageType, DamageTypeNamePT string
+	Amount                                    int
 }
 
 // Attack is one line of the sheet's attacks: a weapon or an attack cantrip.
@@ -1194,6 +1214,9 @@ type Attack struct {
 	// SpellDice is the plain dice a cantrip rolls at the character's level ("3d8"),
 	// without the damage modifier; empty for a weapon and for a creature's attack.
 	SpellDice string
+	// DamageBonuses are the fixed damages of other types a cantrip's hit also deals; the one of the line's own
+	// type is in Damage and DamageDice.
+	DamageBonuses []DamageBonus `json:",omitempty"`
 	// Light is a melee weapon with the light property: the only kind of
 	// Two-Weapon Fighting (the attack and the bonus action attack).
 	Light bool
@@ -1339,6 +1362,8 @@ const (
 	OpenChoiceExpertise = "expertise"
 	OpenChoiceTools     = "tools"
 	OpenChoiceLanguages = "languages"
+	// OpenChoiceAbilityIncrease is an Ability Score Improvement still owed; Missing is in points.
+	OpenChoiceAbilityIncrease = "ability_score_improvement"
 )
 
 // OpenChoice is a choice the character's class gives and the sheet has not

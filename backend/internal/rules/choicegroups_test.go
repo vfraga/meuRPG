@@ -307,7 +307,7 @@ func TestChoiceGroupsAreOrderedByRaceThenClassLevelThenSubclass(t *testing.T) {
 	want := []string{
 		LanguagePickKey("race:half-elf"), AbilityChoiceKey("race:half-elf"), LanguagePickKey("background:acolyte"),
 		"feature:favored-enemy-1-type", "feature:favored-enemy-1-type#language", "feature:natural-explorer-1-terrain-type",
-		"feature:ranger-fighting-style", "feature:hunters-prey",
+		"feature:ranger-fighting-style", "feature:hunters-prey", "feature:ranger-ability-score-improvement-1",
 	}
 	if got := choiceKeys(s); !slices.Equal(got, want) {
 		t.Fatalf("choices = %v, want %v", got, want)
@@ -325,8 +325,8 @@ func TestChoiceGroupsAreOrderedByRaceThenClassLevelThenSubclass(t *testing.T) {
 		}
 	}
 	done, total := s.Counts()
-	if done != 3 || total != 10 {
-		t.Errorf("counts = %d of %d, want 3 of 10 (the three languages the typed ones answer, two abilities, enemy and language, terrain, style, prey)", done, total)
+	if done != 3 || total != 12 {
+		t.Errorf("counts = %d of %d, want 3 of 12 (the three languages the typed ones answer, two abilities, enemy and language, terrain, style, prey, the two points of level 4)", done, total)
 	}
 }
 
@@ -341,6 +341,7 @@ func TestChoiceCountsFollowTheSelectionsMade(t *testing.T) {
 		ScopedChoice("feature:favored-enemy-1-type", "creature-type:giant"), ScopedChoice("feature:favored-enemy-1-type#language", "language:giant"),
 		ScopedChoice("feature:natural-explorer-1-terrain-type", "terrain:forest"),
 		"feature:hunters-prey-colossus-slayer")
+	b.ExtraAbilityBonuses = map[Ability]int{STR: 2} // the level 4 increase
 	s := c.Choices(b)
 	if done, total := s.Counts(); done != 9 || total != 10 {
 		t.Errorf("counts = %d of %d, want 9 of 10: the fighting style is open", done, total)
@@ -569,6 +570,7 @@ func TestMetamagicIsDealtAcrossTheLevelsItComesAt(t *testing.T) {
 	c := loadForTest(t)
 	careful, distant, empowered := "feature:metamagic-careful-spell", "feature:metamagic-distant-spell", "feature:metamagic-empowered-spell"
 	b := choiceBuild("race:human", "", ClassLevel{Class: "class:sorcerer", Level: 10}, careful, distant)
+	b.ExtraAbilityBonuses = map[Ability]int{CHA: 2, CON: 2} // the increases of levels 4 and 8
 	s := c.Choices(b)
 	if m1, m2 := choiceOf(t, s, "feature:metamagic-1"), choiceOf(t, s, "feature:metamagic-2"); m1.Missing() != 0 || m2.Missing() != 1 {
 		t.Errorf("missing %d and %d, want the first done and the level 10 option open", m1.Missing(), m2.Missing())

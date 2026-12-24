@@ -62,6 +62,10 @@ func grantedOptions(d rules.Derived, turn TurnState, u Usage) []SpellOption {
 		if grant.AlsoWithSlot && g.Spell.Level > 0 {
 			o.Slots = slotChoices(d, u, g.Spell.Level)
 		}
+		// A feature's summon with no use left may be paid with a slot, from the entry's circle up (#874).
+		if g.SlotMinLevel > 0 && !grant.castable() {
+			o.Slots = slotChoices(d, u, max(g.SlotMinLevel, g.Spell.Level))
+		}
 		o.Reason = spellReason(turn, o, g.Spell)
 		o.Enabled = o.Reason == nil
 		out = append(out, o)

@@ -15,7 +15,7 @@ import { mediaQuery } from '../../../../shared/map-view/media-query';
   selector: 'app-mine-tabs',
   host: { '[attr.inert]': "inert() ? '' : null" },
   template: `
-    <div class="tabs" role="tablist" aria-label="O que você joga">
+    <div class="tabs" role="tablist" [attr.aria-label]="label()">
       @for (t of tabs(); track t.id) {
         <button
           #tab
@@ -23,7 +23,7 @@ import { mediaQuery } from '../../../../shared/map-view/media-query';
           role="tab"
           class="tab"
           [class.tab--on]="t.id === selected()"
-          [class.tab--turn]="t.state === 'turn'"
+          [class.tab--turn]="t.state === 'turn' || t.command?.accent"
           [attr.aria-selected]="t.id === selected()"
           [attr.tabindex]="t.id === selected() ? 0 : -1"
           [attr.data-tab]="t.id"
@@ -101,6 +101,8 @@ import { mediaQuery } from '../../../../shared/map-view/media-query';
   `,
 })
 export class MineTabs {
+  /** The name of the list: the master's page names whose it is. */
+  readonly label = input('O que você joga');
   readonly tabs = input.required<readonly MineTab[]>();
   /** The id of the chosen tab. */
   readonly selected = input.required<string>();

@@ -153,6 +153,7 @@ function minimalDerivedSheet(): DerivedSheet {
     grantedSpells: [],
     rollDice: [],
     rollMinimums: [],
+    preparedSpellsCounted: 0,
   };
 }
 
@@ -239,6 +240,7 @@ function characterWithFullSheet(full: FullSheet): Character {
     canRevive: false,
     deathEncounterId: '',
     revivifyBlocked: false,
+    canPrepareSpells: false,
     canLevelUp: false,
     levelUpReason: LevelUpReason.UNSPECIFIED,
     reserved: false,
@@ -555,6 +557,8 @@ describe("the sheet maps a Warlock's Pact Magic apart from the spell slots", () 
     const entry = (key: string, level: number, prepared: boolean, over: object = {}) => ({
       $typeName: 'meurpg.rules.v1.CharacterSpell' as const,
       prepared,
+      alwaysPrepared: false,
+      alwaysPreparedSourcePt: '',
       spell: {
         $typeName: 'meurpg.rules.v1.Spell' as const,
         key,

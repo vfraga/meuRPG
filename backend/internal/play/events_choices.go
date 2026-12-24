@@ -1,8 +1,8 @@
 package play
 
-// eventCharacterChoicesCompleted is the session event a player's completion of the
-// choices of a locked sheet writes (CharacterService.CompleteCharacterChoices, in
-// package characters); it is listed here with the other kinds of session_events so
+// The session events of package characters that change a locked sheet: a player's completion of its
+// choices (CompleteCharacterChoices) and a changed list of prepared spells (SetPreparedSpells). They
+// are listed here with the other kinds of session_events so
 // TestSessionEventKindsMatchTheTable sees the whole table. Nothing in the combat log
-// reads it.
-const eventCharacterChoicesCompleted = "character_choices_completed"
+// reads them.
+const eventCharacterChoicesCompleted, eventCharacterSpellsPrepared = "character_choices_completed", "character_spells_prepared"

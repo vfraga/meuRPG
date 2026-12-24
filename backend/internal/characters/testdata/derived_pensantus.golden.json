@@ -141,7 +141,7 @@
       "subclassNamePt": "Escola de Evocação"
     }
   ],
-  "contentVersion": "srd51@a8abc93b235c+fx.76",
+  "contentVersion": "srd51@a8abc93b235c+fx.77",
   "features": [
     {
       "key": "trait:darkvision",
@@ -236,6 +236,7 @@
   "passiveInsight": 13,
   "passiveInvestigation": 16,
   "passivePerception": 11,
+  "preparedSpellsCounted": 7,
   "proficiencies": {
     "tools": [
       "Ferramentas de funileiro"

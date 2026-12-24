@@ -18,6 +18,8 @@ import { ContestState } from '../../../../core/combat/contest-state';
 import { fireRows } from '../../../../core/combat/ready-fire';
 import { Fold } from '../../../../shared/fold/fold';
 
+let nextId = 0;
+
 /**
  * "Ações preparadas" (#582, board 582-04): the master's fold in "Turno", one row for each readied action that waits, with the trigger
  * quoted and "Disparar" (`FireReadied`: he says the trigger happened, and the readier answers). A row whose readier cannot react now keeps
@@ -54,18 +56,22 @@ import { Fold } from '../../../../shared/fold/fold';
                 type="button"
                 matButton="outlined"
                 class="row__fire"
-                [class.row__fire--off]="!!row.why"
-                [disabled]="!!row.why || busy()"
+                [class.row__fire--off]="!!row.why || waiting()"
+                [disabled]="!!row.why || busy() || waiting()"
                 disabledInteractive
                 [attr.aria-label]="'Disparar a ação de ' + row.who"
-                [attr.aria-describedby]="row.why ? 'fire-why-' + row.id : null"
+                [attr.aria-busy]="waiting() && !row.why ? 'true' : null"
+                [attr.aria-describedby]="row.why ? 'fire-why-' + row.id : waiting() ? waitId : null"
                 (click)="go(row.id, !!row.why)"
               >
-                <mat-icon aria-hidden="true">bolt</mat-icon>Disparar
+                <mat-icon aria-hidden="true">{{ waiting() && !row.why ? 'hourglass_top' : 'bolt' }}</mat-icon>Disparar
               </button>
             </li>
           }
         </ul>
+        @if (waiting()) {
+          <span class="mr-visually-hidden" [id]="waitId">Carregando as opções da vez.</span>
+        }
       </app-fold>
     }
   `,
@@ -79,15 +85,21 @@ export class ReadiedFold {
   readonly campaignId = input.required<string>();
   /** A call of the combat is on its way: nothing fires meanwhile. */
   readonly busy = input(false);
+  /**
+   * The turn's first options are on the way (`TurnOptionsState.awaiting`): the creature's card above grows when they come and moves the
+   * rows, so "Disparar" waits for them and a press is never lost under the pointer.
+   */
+  readonly waiting = input(false);
   /** "Disparar": `ReadiedAction.id`. */
   readonly fire = output<string>();
 
+  protected readonly waitId = `fire-wait-${nextId++}`;
   protected readonly open = signal(true);
   protected readonly rows = computed(() => fireRows(this.encounter(), this.contests.surprised()));
 
   /** `disabledInteractive` keeps the button focusable, so a press on an off one is dropped here. */
   protected go(id: string, off: boolean): void {
-    if (!off && !this.busy()) {
+    if (!off && !this.busy() && !this.waiting()) {
       this.fire.emit(id);
     }
   }

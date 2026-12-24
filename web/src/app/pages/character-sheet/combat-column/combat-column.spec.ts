@@ -60,6 +60,15 @@ function setup(over: Partial<FullSheetVm>) {
 }
 
 describe('CombatColumn item modifiers', () => {
+  it('writes the damage of another type after the dice and type of the line', () => {
+    const el = setup({
+      attacks: [
+        { ...attack('fire-bolt'), damage: '1d10', damageTypePt: 'fogo', bonusText: ' + 3 frio' },
+      ],
+    });
+    expect(el.querySelector('td.attacks__damage')?.textContent?.trim()).toBe('1d10 fogo + 3 frio');
+  });
+
   it('shows no block without entries', () => {
     expect(setup({}).querySelector('.modifiers')).toBeNull();
   });
@@ -105,6 +114,26 @@ describe('CombatColumn item modifiers', () => {
     });
     expect(el.querySelector('.shield-note')).toBeNull();
     expect(el.querySelector('.modifiers__reason')!.textContent).toContain('deixa o escudo parado');
+  });
+
+  it('names the weapons of a number that does not come from the weapon itself', () => {
+    const el = setup({
+      attacks: [
+        { ...attack('longbow'), namePt: 'Arco longo' },
+        { ...attack('shortbow'), namePt: 'Arco curto' },
+        { ...attack('sword'), namePt: 'Espada longa' },
+      ],
+      itemModifiers: [
+        mod('damage:longbow', 'bracers', { value: 2, sourceNamePt: 'Braçadeiras' }),
+        mod('damage:shortbow', 'bracers', { value: 2, sourceNamePt: 'Braçadeiras' }),
+        mod('attack:sword', 'sword'),
+        mod('damage:sword', 'sword'),
+      ],
+    });
+    const text = el.querySelector('.modifiers')!.textContent!.replace(/\s+/g, ' ');
+    expect(text).toContain('no dano com Arco longo e Arco curto');
+    expect(text).toContain('no ataque e no dano');
+    expect(text).not.toContain('no ataque e no dano com');
   });
 });
 
@@ -176,5 +205,101 @@ describe('CombatColumn "Ataques" +N chip', () => {
       'Arco longo, corpo a corpo +3 1d4+3 concussão',
     ]);
     expect(el.textContent).not.toMatch(/flecha|munição/i);
+  });
+});
+
+describe('CombatColumn item modifiers of the other numbers', () => {
+  const targets = (over: ItemModifierVm[]) =>
+    Array.from(setup({ itemModifiers: over }).querySelectorAll('.modifiers__item')).map(
+      (li) => li.querySelector('.modifiers__target')?.textContent ?? '',
+    );
+
+  for (const [target, words] of [
+    ['save.all', 'nos testes de resistência'],
+    ['initiative', 'na iniciativa'],
+    ['skill.all', 'nas perícias'],
+    ['spell_attack', 'no ataque de magia'],
+  ]) {
+    it(`says where ${target} is added`, () => {
+      expect(targets([mod(target, 'item:x')])).toEqual([words]);
+    });
+  }
+
+  it('never says "no dano" for a target it does not know', () => {
+    const el = setup({ itemModifiers: [mod('speed.walk', 'item:x')] });
+    expect(el.querySelector('.modifiers__item')!.textContent).not.toContain('no dano');
+    expect(el.querySelector('.modifiers__target')!.textContent).toBe('');
+  });
+
+  it('gives one line to each number of an item', () => {
+    expect(
+      targets([
+        mod('ac', 'item:ring'),
+        mod('save.all', 'item:ring'),
+        mod('initiative', 'item:ring'),
+      ]),
+    ).toEqual(['na CA', 'nos testes de resistência', 'na iniciativa']);
+  });
+
+  it('keeps the counting line and the idle copy of an item, with its reason', () => {
+    const idle = { counts: false, reasonPt: 'Outra cópia do item já conta.' };
+    const el = setup({
+      itemModifiers: [
+        mod('ac', 'item:ring'),
+        mod('save.all', 'item:ring'),
+        mod('ac', 'item:ring', idle),
+        mod('save.all', 'item:ring', idle),
+      ],
+    });
+    const rows = Array.from(el.querySelectorAll('.modifiers__item')).map((li) => [
+      li.querySelector('.modifiers__target')!.textContent,
+      li.classList.contains('modifiers__item--idle'),
+      li.querySelector('.modifiers__reason')?.textContent?.replace('block', '').trim() ?? '',
+    ]);
+    expect(rows).toEqual([
+      ['na CA', false, ''],
+      ['nos testes de resistência', false, ''],
+      ['na CA', true, 'Outra cópia do item já conta.'],
+      ['nos testes de resistência', true, 'Outra cópia do item já conta.'],
+    ]);
+  });
+});
+
+describe('CombatColumn spells a subclass always prepares', () => {
+  const spell = (key: string, over: object = {}) => ({
+    key,
+    namePt: key,
+    level: 1,
+    prepared: true,
+    ritual: false,
+    concentration: false,
+    reaction: false,
+    alwaysPrepared: false,
+    alwaysPreparedSourcePt: '',
+    ...over,
+  });
+  const circle = (key: string, source = 'Círculo da Terra') =>
+    spell(key, { alwaysPrepared: true, alwaysPreparedSourcePt: source });
+  const druid = {
+    className: 'Druida',
+    ability: 'wis',
+    saveDc: 13,
+    attackBonus: 5,
+    cantripsKnown: 2,
+    spellsPreparedMax: 8,
+    spellsKnownMax: 0,
+    spellbook: false,
+  };
+
+  const column = (spells: object[], counted: number, caster: object = druid) =>
+    setup({
+      spells,
+      preparedSpellsCounted: counted,
+      spellcasting: [caster],
+    } as unknown as Partial<FullSheetVm>);
+  it('tags an always prepared spell "Sempre preparada" in place of "Preparada"', () => {
+    const el = column([spell('a'), circle('b')], 1);
+    const tags = Array.from(el.querySelectorAll('.spell__tags')).map((t) => t.textContent!.trim());
+    expect(tags).toEqual(['Preparada', 'Sempre preparada']);
   });
 });

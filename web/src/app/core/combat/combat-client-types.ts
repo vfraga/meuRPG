@@ -73,6 +73,14 @@ export interface PairDie {
   readonly faces: readonly number[];
 }
 
+/** The physical d20 of each attack roll (ray) of a spell with several: one face, or the two of advantage or
+ * disadvantage, for each ray, in the order of the targets and of the rays each takes. */
+export interface RayDie {
+  readonly rays: readonly (readonly number[])[];
+  /** The duplicates' d20 of each ray (`RayRoll.duplicate_d20_face`), aligned with `rays`, 0 for one that meets none. */
+  readonly duplicates?: readonly number[];
+}
+
 /** How the d20 of a death save comes: as an attack's, or the two faces typed with advantage or disadvantage. */
 export type DeathSaveDie = AttackDie | PairDie;
 
@@ -87,7 +95,8 @@ import type { TypedEntry } from './typed-fields';
 
 /** What the player marked in the damage sheet: the extras with Divine Smite's slot, and the sums typed for physical dice. */
 export interface DamageChoice {
-  readonly extras: readonly {
+  /** The whole choice of extras (even none); absent leaves the server's marks. */
+  readonly extras?: readonly {
     readonly key: string;
     readonly slotLevel: number;
     readonly pact: boolean;
@@ -255,7 +264,19 @@ export interface ReactionAnswer {
   /** A readied spell: the targets with their darts, as a cast names them (`targets`); not with `creatureIds`. */
   readonly targets?: readonly CastTarget[];
   /** The die the answer needs, when it needs one: the app rolls it, or the face typed from a physical die. */
-  readonly die?: { readonly inApp: true } | { readonly typed: number };
+  readonly die?:
+    | { readonly inApp: true }
+    | { readonly typed: number }
+    /** A readied release's d20 pair (advantage or disadvantage), in the order they were rolled (`d20_faces`). */
+    | { readonly d20Faces: readonly number[] }
+    /** A readied pool spell's sum of physical dice (`pool_sum`). */
+    | { readonly poolSum: number }
+    /** A readied spell with several attack rolls typed from physical dice: the d20 or the pair of each ray (`ray_rolls`). */
+    | RayDie;
+  /** A readied attack released with physical dice: the faces of the dice an effect adds to the roll (Bênção, Perdição). */
+  readonly extraDieFaces?: readonly number[];
+  /** A readied attack or spell of one attack roll, physical dice: the duplicates' d20 (`duplicate_d20_face`). */
+  readonly duplicateD20Face?: number;
   /** A maneuver reduction: the option of the prompt the player uses. */
   readonly maneuverKey?: string;
   /** The rules the master confirmed after a warning. */
@@ -274,6 +295,10 @@ export interface AnswerResult {
   /** The question the d20 of a Counterspell's check waits on (the halfling's Lucky about a 1, a Bardic Inspiration die): the
    * window stays open and nothing is spent until it is answered. */
   readonly held: HeldRollOffer | undefined;
+  /** What the release of a readied action rolled (#938): the attack roll and the damage it opened, or the cast. Unset for any other answer. */
+  readonly attackRoll: AttackRoll | undefined;
+  readonly pendingDamage: PendingDamage | undefined;
+  readonly cast: SpellCast | undefined;
 }
 
 /** What an effect changes in an attack roll: the faces of the d4 it adds from physical dice, and the extra action it gives. */

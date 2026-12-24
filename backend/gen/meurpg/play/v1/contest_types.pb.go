@@ -1045,9 +1045,10 @@ func (ContestLogLine) EnumDescriptor() ([]byte, []int) {
 // something the caller may not read (RN-10).
 type RollNote struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// A stable key ("help", "unseen_attacker", "poisoned").
+	// A stable key ("help", "unseen_attacker", "poisoned"; "effect_bonus" for a number an effect added).
 	Kind string `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
-	// The Portuguese sentence of the circumstance.
+	// The Portuguese sentence of the circumstance, or the effect and what it added ("Orientação +1d4: 3",
+	// "Passos sem Pegadas +10"). An effect the master hides reads "Outra fonte" to a player.
 	LabelPt string `protobuf:"bytes,2,opt,name=label_pt,json=labelPt,proto3" json:"label_pt,omitempty"`
 	// True when the circumstance gives advantage, false when it gives
 	// disadvantage.
@@ -1116,9 +1117,11 @@ type CheckRoll struct {
 	SkillKey string `protobuf:"bytes,2,opt,name=skill_key,json=skillKey,proto3" json:"skill_key,omitempty"`
 	// The d20 faces: one for a normal roll, two (the pair) for advantage or
 	// disadvantage. `total` counts the one that applies.
-	Faces    []int32 `protobuf:"varint,3,rep,packed,name=faces,proto3" json:"faces,omitempty"`
-	Modifier int32   `protobuf:"varint,4,opt,name=modifier,proto3" json:"modifier,omitempty"`
-	Total    int32   `protobuf:"varint,5,opt,name=total,proto3" json:"total,omitempty"`
+	Faces []int32 `protobuf:"varint,3,rep,packed,name=faces,proto3" json:"faces,omitempty"`
+	// The roller's own number for the check. In an asked check or saving throw (the group check) what the effects on the
+	// character add is not in it: it counts in `total` and each one is a note of `notes` (kind "effect_bonus").
+	Modifier int32 `protobuf:"varint,4,opt,name=modifier,proto3" json:"modifier,omitempty"`
+	Total    int32 `protobuf:"varint,5,opt,name=total,proto3" json:"total,omitempty"`
 	// True when the dice were physical and the player typed the faces.
 	Physical bool         `protobuf:"varint,6,opt,name=physical,proto3" json:"physical,omitempty"`
 	Mode     RollModeKind `protobuf:"varint,7,opt,name=mode,proto3,enum=meurpg.play.v1.RollModeKind" json:"mode,omitempty"`

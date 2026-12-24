@@ -291,7 +291,7 @@ func modeWord(m combat.RollMode) string {
 	return "vantagem"
 }
 
-// againstSentence is what a saving throw with a racial advantage is against, in Portuguese.
+// againstSentence is what a saving throw with a tagged advantage is against, in Portuguese.
 func (c TextContext) againstSentence(against string) string {
 	if strings.HasPrefix(against, "condition:") {
 		return "contra ficar " + strings.ToLower(c.cond(against))

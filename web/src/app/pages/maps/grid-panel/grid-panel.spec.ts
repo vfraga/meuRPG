@@ -9,6 +9,7 @@ import {
 } from '../../../../gen/meurpg/maps/v1/maps_pb';
 import { FakeMapsClient, mapMessage } from '../../../core/maps/maps-testing';
 import { MapsClient } from '../../../core/maps/maps-client';
+import { UnsavedForms } from '../../../shared/leave-question/unsaved-forms';
 import { GridPanel } from './grid-panel';
 import { nextTurn } from '../../../../test-settle';
 
@@ -25,7 +26,9 @@ describe('GridPanel', () => {
     api = new FakeMapsClient();
     changed = [];
     TestBed.resetTestingModule();
-    TestBed.configureTestingModule({ providers: [{ provide: MapsClient, useValue: api }] });
+    TestBed.configureTestingModule({
+      providers: [UnsavedForms, { provide: MapsClient, useValue: api }],
+    });
     fixture = TestBed.createComponent(GridPanel);
     fixture.componentRef.setInput('campaignId', 'camp-1');
     fixture.componentRef.setInput('map', map);
@@ -273,6 +276,21 @@ describe('GridPanel', () => {
       radio('4,5 m').click();
       await settle();
       expect(el.querySelectorAll('.cal__cell')).toHaveLength(9);
+    });
+
+    it('a typed "Outro" is what the page asks about, not the value it starts at (#1641)', async () => {
+      await setup(withGrid);
+      const forms = TestBed.inject(UnsavedForms);
+      button('Calibrar o quadrado').click();
+      await settle();
+      radio('Outro').click();
+      await settle();
+      expect(forms.where()).toBeNull();
+      const field = el.querySelector<HTMLInputElement>('input[type="text"]')!;
+      field.value = '9';
+      field.dispatchEvent(new Event('input'));
+      await settle();
+      expect(forms.where()).toBe('em “Cada quadrado deste desenho vale”');
     });
 
     it('"Outro" takes a multiple of 1,5 m and says what the rules\' grid becomes', async () => {

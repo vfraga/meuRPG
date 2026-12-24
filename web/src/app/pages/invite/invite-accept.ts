@@ -79,8 +79,8 @@ export class InviteAccept {
     // visible URL, in `history`, or in anything (a screenshot, a shared
     // link, another script reading `location` later) that could leak it.
     // `replaceState` — not `pushState` — so this never becomes its own
-    // history entry.
-    history.replaceState(null, '', window.location.pathname + window.location.search);
+    // history entry. The router's own state stays, so it can put the history back when a leave is refused.
+    history.replaceState(history.state, '', window.location.pathname + window.location.search);
 
     if (!this.token) {
       this.state.set({ status: 'no-token' });

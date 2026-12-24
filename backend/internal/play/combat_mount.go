@@ -10,6 +10,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
+	"github.com/PuraFome/meuRPG/backend/internal/play/coverwire"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
@@ -338,7 +339,7 @@ func (u *undoer) rideBack(ctx context.Context, ev actionEvent, on *string) error
 	}
 	if err := u.c.q.SetCombatantRide(ctx, playdb.SetCombatantRideParams{
 		ID: who.ID, MountedOnID: on, GridCol: col, GridRow: row,
-		MovementUsedFt: ev.From.UsedDFt / undoDFtPerFt, MovementUsedDft: ev.From.UsedDFt, MountMoveUsed: ev.MoveUsed, CoverMark: coverOrNone(ev.From.Cover),
+		MovementUsedFt: ev.From.UsedDFt / undoDFtPerFt, MovementUsedDft: ev.From.UsedDFt, MountMoveUsed: ev.MoveUsed, CoverMark: coverwire.OrNone(ev.From.Cover),
 	}); err != nil {
 		return fmt.Errorf("put back the ride: %w", err)
 	}

@@ -69,7 +69,7 @@ Any other kind of entry is not on the TV.
 A name of table content (RN-23) is not told, because the master may have hidden the entry.
 A spell or an action of the table reads "conjurou uma magia" or "agiu"; the name of a creature's own action is told as a player reads it.
 A table creature in the combat is named in the order, as every player reads it.
-`awaits_initiative` is true for a player's character or creature with no initiative (`tvstage.AwaitsInitiative`), the same ones the players' order says it of; for a master's NPC it is always false.
+`awaits_initiative` is true for a player's character or creature with no initiative, except a commanded one (`acts_on_owner_bonus`), which never waits for one (`tvstage.AwaitsInitiative`), the same ones the players' order says it of; for a master's NPC it is always false.
 The server sends the word FALLEN for a character that is down or stable, and DEFEATED for a dead one, as the player reads it.
 An up player character has no word.
 

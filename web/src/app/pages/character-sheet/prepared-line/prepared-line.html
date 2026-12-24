@@ -1,0 +1,32 @@
+@if (limit() > 0) {
+  <p class="att-head">
+    <mat-icon aria-hidden="true">auto_fix_high</mat-icon>
+    <strong>{{ sheet().preparedSpellsCounted }} de {{ limit() }} {{ limit() === 1 ? 'preparada' : 'preparadas' }}</strong>
+    @if (mode() === 'change' || mode() === 'combat') {
+      <button
+        matButton="outlined"
+        type="button"
+        class="att-head__button"
+        aria-label="Mudar as magias preparadas"
+        [class.mr-button--off]="mode() === 'combat'"
+        [disabled]="mode() === 'combat'"
+        disabledInteractive
+        [attr.aria-describedby]="mode() === 'combat' ? 'prepare-reason' : null"
+        (click)="change()"
+      >Mudar</button>
+    } @else if (mode() === 'later') {
+      <span class="att-head__later mr-muted">Muda num descanso longo</span>
+    }
+  </p>
+  @if (mode() === 'combat') {
+    <p class="att-why" id="prepare-reason"><mat-icon aria-hidden="true">block</mat-icon>Só fora do combate</p>
+  }
+  @if (rest(); as words) {
+    <p class="att-rest">{{ words }}</p>
+  }
+  <div role="status">
+    @if (saved()) {
+      <p class="att-saved" tabindex="-1" #savedLine><mat-icon aria-hidden="true">check_circle</mat-icon>{{ savedWords }}</p>
+    }
+  </div>
+}

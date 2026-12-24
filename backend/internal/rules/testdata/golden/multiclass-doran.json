@@ -1,6 +1,6 @@
 {
   "after": {
-    "ContentVersion": "srd51@a8abc93b235c+fx.76",
+    "ContentVersion": "srd51@a8abc93b235c+fx.77",
     "RaceNamePT": "Humano",
     "SubraceNamePT": "",
     "BackgroundNamePT": "Acólito",
@@ -534,6 +534,7 @@
         "Prepared": false
       }
     ],
+    "PreparedSpellsCounted": 2,
     "GrantedSpells": null,
     "Attacks": [
       {
@@ -978,11 +979,16 @@
         "TextPT": "Recuperação arcana: uma vez por dia, depois de um descanso curto, recupera espaços de magia que somem até 1 níveis (nenhum de 6º nível ou mais)."
       }
     ],
-    "OpenChoices": null,
+    "OpenChoices": [
+      {
+        "Kind": "ability_score_improvement",
+        "Missing": 2
+      }
+    ],
     "Issues": null
   },
   "before": {
-    "ContentVersion": "srd51@a8abc93b235c+fx.76",
+    "ContentVersion": "srd51@a8abc93b235c+fx.77",
     "RaceNamePT": "Humano",
     "SubraceNamePT": "",
     "BackgroundNamePT": "Acólito",
@@ -1641,7 +1647,12 @@
         "TextPT": "Crítico com 19 ou 20 nos ataques com arma."
       }
     ],
-    "OpenChoices": null,
+    "OpenChoices": [
+      {
+        "Kind": "ability_score_improvement",
+        "Missing": 2
+      }
+    ],
     "Issues": null
   }
 }

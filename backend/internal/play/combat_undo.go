@@ -166,11 +166,10 @@ func chainAmmunition(c chainEvent) chainVerdict {
 	return chainGoOn
 }
 
-// chainCreatures: the creatures a cast or an ended concentration made or dismissed are
-// written before the change's own event, which is what an undo acts on: they never
-// close the undo chain.
+// chainCreatures: the creatures a cast or a concentration's end made or dismissed (written before the change's own event,
+// which an undo acts on) and a changed prepared list (the sheet's, no action of the combat) never close the undo chain.
 func chainCreatures(c chainEvent) chainVerdict {
-	if c.row.Kind == eventCreatureSummoned || c.row.Kind == eventCreatureDismissed {
+	if c.row.Kind == eventCreatureSummoned || c.row.Kind == eventCreatureDismissed || c.row.Kind == eventCharacterSpellsPrepared {
 		return chainSkip
 	}
 	return chainGoOn

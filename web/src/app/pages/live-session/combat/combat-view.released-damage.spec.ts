@@ -1,4 +1,4 @@
-// A readied attack that hits opens the damage's sheet at once for the readier's player (#948).
+// The window's own sheet asks for the damage of a readied attack that hits: the page opens no second one (#938, #948).
 import { create } from '@bufbuild/protobuf';
 
 import {
@@ -12,7 +12,6 @@ import { AttackKind, TurnOptionsSchema } from '../../../../gen/meurpg/rules/v1/r
 import { combatant, encounter, reactionWindow } from '../../../core/combat/combat-testing';
 import { settle } from '../../../../test-settle';
 import { AttackSheet } from './attack-sheet/attack-sheet';
-import { CastSheet } from './cast-sheet/cast-sheet';
 import { ReadiedWindowSheet } from './readied-window-sheet/readied-window-sheet';
 import { mountCombatView } from './combat-view-testing';
 
@@ -95,16 +94,13 @@ async function mount(setup: { reactor?: 'p' | 'w'; before?: PendingDamage[] }) {
     view.state.apply(encounter({ revision: ++revision, combatants, currentCombatantId: 'g' }));
     await settle(view.fixture);
   };
-  /** The window's sheet answers with a use that went through (or closes with nothing). */
-  const release = async (damages: PendingDamage[], answered = true) => {
+  /** The window's sheet is closed after a use that went through. */
+  const release = async (damages: PendingDamage[]) => {
     const sheet = view.opened[0];
     expect(sheet.component).toBe(ReadiedWindowSheet);
-    if (answered) {
-      (sheet.config.data['releasing'] as (() => void) | undefined)?.();
-    }
     table.damages = damages;
     view.state.apply(encounter({ revision: ++revision, combatants, currentCombatantId: 'g' }));
-    sheet.close(answered ? { released: reactor, revision } : undefined);
+    sheet.close();
     await settle(view.fixture);
   };
   return { ...view, release, refresh };
@@ -113,76 +109,43 @@ async function mount(setup: { reactor?: 'p' | 'w'; before?: PendingDamage[] }) {
 const resumeId = (data: Record<string, unknown>) =>
   (data['resume'] as { pending: PendingDamage }).pending.id;
 
-afterEach(() => document.querySelectorAll('[data-fake-dialog]').forEach((d) => d.remove()));
-
 describe('CombatView, the damage of a released readied action', () => {
-  it('opens the damage of a hit at once, once, and leaves the notice when it is closed', async () => {
+  it('opens nothing by itself after the window closed on a hit: the notice says the damage and opens its one sheet', async () => {
     const view = await mount({});
     await view.release([damage('a')]);
+    await view.refresh();
+    expect(view.opened).toHaveLength(1);
+    expect(view.el.textContent).toContain('Falta rolar o dano');
+    const roll = [...view.el.querySelectorAll<HTMLButtonElement>('button')].find((b) =>
+      b.textContent?.includes('Rolar o dano'),
+    );
+    roll!.click();
+    await settle(view.fixture);
     expect(view.opened).toHaveLength(2);
     expect(view.opened[1].component).toBe(AttackSheet);
     expect(resumeId(view.opened[1].config.data)).toBe('a');
-    view.opened[1].close();
-    await view.refresh();
-    expect(view.opened).toHaveLength(2);
-    expect(view.el.textContent).toContain('Falta rolar o dano');
   });
 
-  it('opens nothing for a miss, and nothing for a damage that comes later', async () => {
+  it('says nothing after a miss', async () => {
     const view = await mount({});
     await view.release([]);
-    await view.refresh([damage('a')]);
     expect(view.opened).toHaveLength(1);
+    expect(view.el.textContent).not.toContain('Falta rolar o dano');
   });
 
-  it('opens nothing for a damage that already waited', async () => {
-    const view = await mount({ before: [damage('old')] });
-    await view.release([damage('old')]);
-    expect(view.opened).toHaveLength(1);
-  });
-
-  it('opens nothing when the sheet closes with no release (passed or held)', async () => {
-    const view = await mount({});
-    await view.release([damage('a')], false);
-    expect(view.opened).toHaveLength(1);
-  });
-
-  it('opens nothing for a hit that waits for a reaction', async () => {
-    const view = await mount({});
-    await view.release([damage('a', { status: PendingDamageStatus.AWAITING_REACTION })]);
-    await view.refresh([damage('a')]);
-    expect(view.opened).toHaveLength(1);
-  });
-
-  it("opens the cast sheet at a spell's damage", async () => {
-    const view = await mount({});
-    await view.release([damage('s', { attackKey: 'spell:spike-growth' })]);
-    expect(view.opened).toHaveLength(2);
-    expect(view.opened[1].component).toBe(CastSheet);
-    expect((view.opened[1].config.data['resume'] as PendingDamage[]).map((p) => p.id)).toEqual([
-      's',
-    ]);
-  });
-
-  it("opens a creature's damage with the creature as the attacker", async () => {
+  it("opens nothing by itself for a creature's hit", async () => {
     const view = await mount({ reactor: 'w' });
     await view.release([bite]);
-    expect(view.opened).toHaveLength(2);
-    expect(view.opened[1].component).toBe(AttackSheet);
-    expect(view.opened[1].config.data['attackerId']).toBe('w');
-    expect(resumeId(view.opened[1].config.data)).toBe('c');
-  });
-
-  it('opens nothing over another sheet, then or later', async () => {
-    const view = await mount({});
-    const other = document.createElement('div');
-    other.setAttribute('role', 'dialog');
-    other.setAttribute('data-fake-dialog', '');
-    document.body.append(other);
-    await view.release([damage('a')]);
-    other.remove();
     await view.refresh();
     expect(view.opened).toHaveLength(1);
-    expect(view.el.textContent).toContain('Falta rolar o dano');
+  });
+
+  it('keeps the notice when the sheet of a release of darts is closed with the damage owed', async () => {
+    const view = await mount({});
+    await view.release([damage('d', { attackKey: 'spell:magic-missile', diceSides: 4 })]);
+    expect(view.opened).toHaveLength(1);
+    expect(view.el.querySelector('[data-testid=owed-damage]')?.textContent).toContain(
+      'Falta rolar o dano',
+    );
   });
 });

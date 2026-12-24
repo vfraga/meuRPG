@@ -16,6 +16,7 @@ import type { DiceMode, DicePreference } from '../../../../gen/meurpg/campaigns/
 import type { GroupCheckMemberView } from '../../../../gen/meurpg/play/v1/contest_types_pb';
 import { RollAnimator, showOfCheck } from '../../../shared/roll-overlay/roll-animator';
 import { combatErrorMessage } from '../../../core/combat/combat-errors';
+import { isPendingQuestionText } from '../../../core/combat/combat-errors-question';
 import { type CheckDie, ContestClient } from '../../../core/combat/contest-client';
 import {
   autoFailReason,
@@ -32,6 +33,7 @@ import { askedWho, askTaskGroups } from '../../../core/combat/ask-roll';
 import { GroupCheckState } from '../../../core/combat/group-check-state';
 import { HELP_TASKS } from '../../../core/combat/help-view';
 import { ActionKey } from '../../../core/connect/idempotency';
+import { ExtraDiceState } from '../../../core/effects/extra-dice-state';
 import { CheckRollForm } from '../combat/check-roll-form/check-roll-form';
 import { DC_MAX, DC_MIN, dcOf } from './group-check-dc';
 
@@ -102,6 +104,16 @@ export class GroupCheckMaster {
   protected readonly showDc = signal(false);
   /** The character the master is rolling for. */
   protected readonly rolling = signal('');
+  private readonly rollingFor = computed(() => `${this.open()?.id}/${this.rolling()}`);
+  /** The d4 an effect adds to the roll typed for that character, and what the row says about it: another character or
+   * check starts with none. */
+  protected readonly extra = computed(() => {
+    this.rollingFor();
+    return new ExtraDiceState();
+  });
+  /** The roll refused because a question about it waits for the character's player ("Responda primeiro à pergunta..."):
+   * that alert goes once the character has the roll or the check is gone. */
+  private readonly waiting = signal<{ check: string; member: string } | null>(null);
   /** The closed check the master put away. */
   protected readonly dismissed = signal('');
 
@@ -151,11 +163,45 @@ export class GroupCheckMaster {
       this.tick();
       untracked(() => void this.checks.load(this.api, campaignId));
     });
+    // The form goes with its question: the check closed, or the character got the roll from somebody else.
+    effect(() => {
+      const member = this.open()?.members.find((m) => m.characterId === this.rolling());
+      if (!member || member.answered) {
+        this.rolling.set('');
+      }
+    });
+    effect(() => {
+      const waiting = this.waiting();
+      if (!waiting) {
+        return;
+      }
+      const g = this.open();
+      const member =
+        g?.id === waiting.check
+          ? g.members.find((m) => m.characterId === waiting.member)
+          : undefined;
+      if (!member || member.answered) {
+        this.waiting.set(null);
+        this.error.set('');
+      }
+    });
   }
 
   protected bonus(m: GroupCheckMemberView): string {
     const g = this.checks.view();
     return g ? memberBonus(g, m) : '';
+  }
+
+  /** What the effects added to the member's roll ("Orientação +1d4: 3"). */
+  protected effectLines(m: GroupCheckMemberView): readonly string[] {
+    return (m.roll?.notes ?? []).filter((n) => n.kind === 'effect_bonus').map((n) => n.labelPt);
+  }
+
+  /** "Rolar por <nome>": opens that character's form, or closes it; an error of another form goes with it. */
+  protected toggleRolling(characterId: string): void {
+    this.rolling.set(this.rolling() === characterId ? '' : characterId);
+    this.error.set('');
+    this.waiting.set(null);
   }
 
   protected pickEveryone(): void {
@@ -201,17 +247,41 @@ export class GroupCheckMaster {
 
   protected async rollFor(m: GroupCheckMemberView, die: CheckDie): Promise<void> {
     const g = this.open();
-    if (!g) {
+    if (!g || this.busy()) {
       return;
     }
+    const dice = this.extra();
+    const extra = dice.take(!('inApp' in die));
+    if (extra === null) {
+      this.error.set('');
+      dice.alert.set(dice.missingText());
+      return;
+    }
+    dice.alert.set('');
     await this.run(`rolar por ${m.name}`, async () => {
-      const view = await this.api.rollForPlayer(
-        this.campaignId(),
-        g.id,
-        m.characterId,
-        die,
-        this.keys.keyFor({ g: g.id, c: m.characterId, die }),
-      );
+      let view: Awaited<ReturnType<ContestClient['rollForPlayer']>>;
+      try {
+        view = await this.api.rollForPlayer(
+          this.campaignId(),
+          g.id,
+          m.characterId,
+          die,
+          this.keys.keyFor({ g: g.id, c: m.characterId, die, extra }),
+          extra,
+        );
+      } catch (err) {
+        const more = dice.fromRefusal(err);
+        if (!more) {
+          throw err;
+        }
+        dice.alert.set(more);
+        return;
+      }
+      if (view.$typeName === 'meurpg.play.v1.HeldRollOffer') {
+        // The roll waits for an answer about it: nothing is written yet, and the held rolls' panel asks the master.
+        this.rolling.set('');
+        return;
+      }
       this.checks.apply(view);
       // The master's roll for a player who has not answered, as the panel lists it.
       const show = showOfCheck(
@@ -225,6 +295,9 @@ export class GroupCheckMaster {
       this.rolling.set('');
       this.said.set(`Rolado por ${m.name}.`);
     });
+    if (isPendingQuestionText(this.error())) {
+      this.waiting.set({ check: g.id, member: m.characterId });
+    }
   }
 
   protected async close(id: string): Promise<void> {
@@ -245,6 +318,7 @@ export class GroupCheckMaster {
     }
     this.busy.set(true);
     this.error.set('');
+    this.waiting.set(null);
     try {
       await call();
     } catch (err) {

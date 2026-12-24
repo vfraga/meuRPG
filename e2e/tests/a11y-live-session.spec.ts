@@ -52,6 +52,7 @@ import { authStatePath, callRPC, newSignedInContext, openActionTab, viaTargetLis
 import { rollsTable, vex } from './combat-rolls-support';
 import { alliedTable, closeSheet, contestRPC, idOf, typeD20 } from './contests-support';
 import { trapRPC } from './trap-support';
+import { addCharacterEffectRPC } from './effects-support';
 import { setTableRulesRPC } from './table-rules-support';
 import {
   CIPHER,
@@ -1841,6 +1842,70 @@ test('o teste em grupo e a surpresa passam no axe e nas conferências de layout 
   test.setTimeout(300_000);
   await scanGroupCheckScreens(browser, 'dark', 390);
 });
+
+// #1643: the d4 field a physical-dice table opens on an asked check, on the player's sheet and in the master's row, and the
+// effect's line of the written roll on both.
+async function scanAskedCheckDieScreens(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  const viewport = sizeOf(width);
+  const master = await browser.newContext({ storageState: authStatePath('Mestre Teste'), colorScheme, viewport, ...featShotScale });
+  const player = await browser.newContext({ storageState: authStatePath('Jogador Teste'), colorScheme, viewport });
+  const m = await master.newPage();
+  const p = await player.newPage();
+  const where = `(${colorScheme}, ${width}px)`;
+  let campaignId = '';
+  try {
+    await m.goto('/');
+    await p.goto('/');
+    const table = await tableForCombat(m, p, `Acessibilidade d4 do teste ${Date.now()}`);
+    campaignId = table.campaignId;
+    await setDiceModeRPC(m, campaignId, 'DICE_MODE_PHYSICAL');
+    await addCharacterEffectRPC(m, campaignId, 'spell:guidance', [table.characterId]);
+    await openSessionPage(m, campaignId);
+    await openSessionPage(p, campaignId);
+    await m.getByRole('button', { name: 'Pedir teste em grupo' }).click();
+    await m.getByTestId('group-ask').getByRole('button', { name: 'Pedir o teste' }).click();
+
+    // The master's row first: it is refused, so the check still waits for the player.
+    const open = m.getByTestId('group-open');
+    await open.getByRole('button', { name: 'Rolar por Pensantus' }).click();
+    await open.getByLabel(/Role 1d20/).fill('9');
+    await open.getByRole('button', { name: /^Confirmar/ }).click();
+    await expect(open.getByLabel('Resultado do d4 (Outra fonte)')).toBeVisible();
+    await expectScreenPasses(m, `O d4 do teste pedido, a linha do mestre ${where}`);
+
+    const sheet = p.getByRole('dialog');
+    await sheet.getByLabel(/Role 1d20/).fill('11');
+    await sheet.getByRole('button', { name: /^Confirmar/ }).click();
+    await expect(sheet.getByLabel('Resultado do d4 (Outra fonte)')).toBeVisible();
+    await expectScreenPasses(p, `O d4 do teste pedido, a folha do jogador ${where}`);
+
+    // Once written, the effect's line is on the player's result and under the name in the master's list.
+    await sheet.getByLabel('Resultado do d4 (Outra fonte)').fill('3');
+    await sheet.getByRole('button', { name: /^Confirmar/ }).click();
+    await expect(sheet).toContainText('Orientação +1d4: 3');
+    await expectScreenPasses(p, `O efeito somado ao teste pedido, o resultado do jogador ${where}`);
+    await expect(open).toContainText('Orientação +1d4: 3');
+    await expectScreenPasses(m, `O efeito somado ao teste pedido, a lista do mestre ${where}`);
+  } finally {
+    if (campaignId) {
+      await endOpenSessionRPC(m, campaignId);
+    }
+    await master.close();
+    await player.close();
+  }
+}
+
+for (const [colorScheme, width, place] of [
+  ['light', 1280, 'no tema claro, no desktop'],
+  ['dark', 1280, 'no tema escuro, no desktop'],
+  ['light', 390, 'no tema claro, no celular'],
+  ['dark', 390, 'no tema escuro, no celular'],
+] as const) {
+  test(`o d4 de um efeito num teste pedido passa no axe e nas conferências de layout ${place}`, { tag: ['@a11y', '@RN-34'] }, async ({ browser }) => {
+    test.setTimeout(240_000);
+    await scanAskedCheckDieScreens(browser, colorScheme, width);
+  });
+}
 
 /**
  * A saving throw that fails with no die (SRD 5.1): Pensantus at 0 hit points is asked for a Dexterity save by the whole table and by a

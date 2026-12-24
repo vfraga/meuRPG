@@ -273,7 +273,7 @@ type askedAttack struct {
 }
 
 // resolveAskedAttack finds who asks, against whom and with which attack, and
-// checks that the attacker may act now.
+// checks that it is the moment of that attack (mustAskNow).
 func (s *Service) resolveAskedAttack(ctx context.Context, c *combatTx, m authz.Membership, in rollModeAsk) (askedAttack, error) {
 	var out askedAttack
 	cs, err := listCombatants(ctx, c)
@@ -291,7 +291,7 @@ func (s *Service) resolveAskedAttack(ctx context.Context, c *combatTx, m authz.M
 	if out.target, err = findCombatant(cs, in.targetID, out.viewer); err != nil {
 		return out, err
 	}
-	if err := s.mustActNow(ctx, c, out.attacker); err != nil {
+	if err := s.mustAskNow(ctx, c, out.viewer, cs, out.attacker, out.target); err != nil {
 		return out, err
 	}
 	if out.sheet, err = s.sheetOf(ctx, c.tx, m.CampaignID, out.attacker); err != nil {
@@ -302,7 +302,7 @@ func (s *Service) resolveAskedAttack(ctx context.Context, c *combatTx, m authz.M
 		return out, connect.NewError(connect.CodeInvalidArgument, errors.New("attack_key is not one of the attacker's attacks"))
 	}
 	out.attack = out.sheet.Attacks[i]
-	return out, nil
+	return out, mustHaveAttackLeft(out.attacker, out.sheet, out.attack)
 }
 
 // storeRollModeRequest checks a request against the suggestion, closes the
@@ -326,7 +326,8 @@ func (s *Service) storeRollModeRequest(ctx context.Context, c *combatTx, m authz
 	if err != nil {
 		return zero, err
 	}
-	truth := facts.attackMode(ask.attacker, ask.target, ask.sheet.Traits, shapeOfAttack(ask.attack), actsNow(c.enc, ask.attacker), ask.viewer, names)
+	ownTurn := actsNow(c.enc, ask.attacker) && !isChainFamiliar(ask.attacker) // the familiar attacks with its reaction
+	truth := facts.attackMode(ask.attacker, ask.target, ask.sheet.Traits, shapeOfAttack(ask.attack), ownTurn, ask.viewer, names)
 	if !in.want.Better(truth.Mode) {
 		return zero, connect.NewError(connect.CodeInvalidArgument, errors.New("roll_mode must be better than the suggestion: roll the suggested mode, or disadvantage, without asking"))
 	}

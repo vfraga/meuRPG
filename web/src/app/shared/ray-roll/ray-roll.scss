@@ -1,0 +1,208 @@
+:host {
+  display: block;
+}
+
+.type {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.type__label {
+  margin: 0;
+  font-size: var(--mr-font-17);
+  font-weight: 700;
+  line-height: 22px;
+}
+
+.type__hint {
+  margin: -2px 0 0;
+  font-size: var(--mr-font-14);
+  line-height: 19px;
+  color: var(--mr-ink-muted);
+}
+
+.refused {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--mr-danger-ink);
+  font-size: var(--mr-font-14);
+  font-weight: 700;
+  line-height: 19px;
+
+  .mat-icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    font-size: var(--mr-font-16);
+  }
+}
+
+.rays {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ray {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+
+  & + & {
+    border-top: 1px solid var(--mr-rule);
+  }
+
+  app-combatant-token {
+    flex: none;
+  }
+}
+
+// The duplicates' row, in the place of a target's token.
+.ray__images {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  font-size: var(--mr-font-24);
+  line-height: 30px;
+  text-align: center;
+  color: var(--mr-ink-muted);
+}
+
+.ray__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ray__n {
+  font-size: var(--mr-font-15);
+  line-height: 20px;
+}
+
+.ray__s {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--mr-font-14);
+  line-height: 19px;
+  color: var(--mr-ink-muted);
+
+  .mat-icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    font-size: var(--mr-font-16);
+  }
+}
+
+.ray__s--bad {
+  color: var(--mr-danger-ink);
+  font-weight: 700;
+}
+
+// The fields sit at the right, always in the same place; one more fits beside them.
+.ray__fields {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+.ray__field {
+  box-sizing: border-box;
+  width: 64px;
+  height: 48px;
+  padding: 0 4px;
+  border: 1px solid var(--mr-control-line);
+  border-radius: var(--mr-radius-sm);
+  background: var(--mr-surface);
+  color: var(--mr-ink);
+  font-family: var(--mr-font-display);
+  font-size: var(--mr-font-22);
+  font-weight: 700;
+  text-align: center;
+
+  &:focus,
+  &:focus-visible {
+    outline: none;
+    border: 2px solid var(--mr-accent);
+  }
+
+  &[aria-invalid='true'],
+  &[aria-invalid='true']:focus {
+    border: 2px solid var(--mr-danger-ink);
+    background: var(--mr-danger-surface);
+  }
+}
+
+// Stays at the bottom of a sheet that scrolls.
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding: 10px 0 4px;
+  border-top: 1px solid var(--mr-rule);
+  background: var(--mr-surface);
+}
+
+.missing {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--mr-font-14);
+  font-weight: 500;
+  line-height: 19px;
+
+  .mat-icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    font-size: var(--mr-font-16);
+  }
+}
+
+.foot__row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.confirm {
+  --mat-button-filled-container-height: 48px;
+  width: 100%;
+}
+
+// A button placed beside the confirm (the readied window's "Voltar"): the two share the row and the confirm's words stay on one
+// line, with less room at its sides; where half a row cannot hold them it is the other button that gets narrower.
+.foot__row:has(> .confirm:not(:first-child)) {
+  grid-template-columns: minmax(0, 1fr) minmax(max-content, 1fr);
+}
+
+.confirm:not(:first-child) {
+  --mat-button-filled-horizontal-padding: 12px;
+  white-space: nowrap;
+}
+
+.confirm--off {
+  --mat-button-filled-disabled-container-color: var(--mr-surface);
+  --mat-button-filled-disabled-label-text-color: var(--mr-ink-muted);
+  border: 1px dashed var(--mr-control-line);
+  cursor: default;
+}
+
+// The master's row has no filled button.
+.confirm--quiet {
+  --mat-button-filled-container-color: var(--mr-surface);
+  --mat-button-filled-label-text-color: var(--mr-accent-text);
+  border: 1px solid var(--mr-control-line);
+}

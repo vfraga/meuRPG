@@ -8,7 +8,7 @@ import { pointAriaLabel } from '../../../shared/map-view/map-labels';
 import { MapPinsLegend } from '../../../shared/map-pins/map-pins-legend';
 import { MapPins } from '../../../shared/map-pins/map-pins';
 import { MapView as MapPicture } from '../../../shared/map-view/map-view';
-import { DocDialog } from '../doc-dialog/doc-dialog';
+import { DocDialog } from '../../../shared/doc-dialog/doc-dialog';
 import {
   DocumentLinks,
   type MapView,

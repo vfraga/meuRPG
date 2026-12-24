@@ -1,12 +1,15 @@
 @if (!showTyping()) {
   <div class="pick">
+    @if (actionsNote()) {
+      <div class="actions__note"><ng-container *ngTemplateOutlet="actionsNote()" /></div>
+    }
     @if (canApp()) {
       <button
         matButton="filled"
         type="button"
         class="pick__main"
         [attr.aria-describedby]="describedBy() || null"
-        [class.pick__main--quiet]="!preferApp() && canType()"
+        [class.pick__main--quiet]="outlined() || (!preferApp() && canType())"
         [disabled]="busy()"
         disabledInteractive
         (click)="app.emit()"
@@ -28,9 +31,17 @@
         Digitar o resultado
       </button>
     }
+    @if (backLabel()) {
+      <button matButton="outlined" type="button" class="pick__main pick__back" (click)="back.emit()">
+        <mat-icon aria-hidden="true">arrow_back</mat-icon>{{ backLabel() }}
+      </button>
+    }
   </div>
 } @else {
-  <form class="type" aria-label="Resultado dos dados físicos" (submit)="$event.preventDefault(); confirm()">
+  <form class="type" [class.type--compact]="compact()" aria-label="Resultado dos dados físicos" (submit)="$event.preventDefault(); confirm()">
+    @if (title()) {
+      <p class="type__title">{{ title() }}</p>
+    }
     @if (hint()) {
       <p class="type__hint" [id]="id + '-hint'">{{ hint() }}</p>
     }
@@ -78,12 +89,21 @@
         }
       </div>
     }
-    <div class="actions" [class.actions--row]="wide()">
+    <div class="actions" [class.actions--row]="wide()" [class.actions--pair]="!!backLabel()">
+      @if (actionsNote()) {
+        <div class="actions__note"><ng-container *ngTemplateOutlet="actionsNote()" /></div>
+      }
+      @if (backLabel()) {
+        <button matButton="outlined" type="button" class="pick__main pick__back" (click)="back.emit()">
+          <mat-icon aria-hidden="true">arrow_back</mat-icon>{{ backLabel() }}
+        </button>
+      }
       <button
         matButton="filled"
         type="submit"
         class="pick__main"
         [attr.aria-describedby]="describedBy() || null"
+        [class.pick__main--quiet]="outlined() && complete()"
         [class.pick__main--off]="!complete() || waiting()"
         [disabled]="!complete() || busy()"
         disabledInteractive

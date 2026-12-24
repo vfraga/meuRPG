@@ -10,11 +10,15 @@ import {
 import {
   ActionEconomy,
   type Attack,
-  AttackKind,
   type SpellOption,
   type TurnOptions,
 } from '../../../../../gen/meurpg/rules/v1/rules_pb';
-import { castLevelOf, defaultSlot, slotRows } from '../../../../core/combat/cast-flow';
+import {
+  castLevelOf,
+  defaultSlot,
+  slotRows,
+  spellAttackBonus,
+} from '../../../../core/combat/cast-flow';
 import {
   optionOfRef,
   splitCastRef,
@@ -27,9 +31,6 @@ import type { VitalsVm } from '../../../../core/play/live-session.types';
 import { SORCERY_POINTS_RESOURCE, poolOf } from '../../../../core/resources/pools';
 import type { MasterAreaCastData } from '../area-cast/master-area-cast';
 import type { CastMapData, CastSheetData } from './cast-sheet';
-
-/** The save-DC part of a spell attack bonus: the DC is 8 + proficiency + modifier, so the bonus is the DC minus 8. */
-const SAVE_DC_BASE = 8;
 
 /** A turn's options that carry the spell list: `GetTurnOptions` with its `options` present. */
 export type SpellTurnOptions = GetTurnOptionsResponse & { readonly options: TurnOptions };
@@ -55,17 +56,6 @@ export interface CastSheetRequest {
   readonly map: CastMapData | null;
   /** The combat has no grid (theatre of the mind), as the server decides it; the sheet asks about the range then (#1475). */
   readonly theatre?: boolean;
-}
-
-/** The spell attack bonus, for a typed d20: the one of a spell attack in the options, or a save cantrip's DC minus 8
- * (the same proficiency and modifier). */
-export function spellAttackBonus(attacks: readonly Attack[]): number {
-  const spellAttack = attacks.find((a) => a.kind === AttackKind.SPELL && a.saveDc === 0);
-  if (spellAttack) {
-    return spellAttack.attackBonus;
-  }
-  const save = attacks.find((a) => a.saveDc > 0);
-  return save ? save.saveDc - SAVE_DC_BASE : 0;
 }
 
 /** The Portuguese name of a spell of the list, of a cantrip that is an attack, or of the stat block action the damage is

@@ -1,6 +1,6 @@
 import { timestampMs } from '@bufbuild/protobuf/wkt';
 
-import type { ReactionWindow } from '../../../gen/meurpg/play/v1/combat_pb';
+import { ReactionBusy, type ReactionWindow } from '../../../gen/meurpg/play/v1/combat_pb';
 import { AUTO_PASS_SECONDS, ROLLING_WAIT_SECONDS, clockText } from './reaction-clock';
 
 /**
@@ -60,21 +60,69 @@ export function otherDeviceText(seconds: number): string {
   return `${OTHER_DEVICE_TEXT} Passa sozinho em ${clockText(seconds)}.`;
 }
 
+/** The prefix of the line a second device reads while the player is typing the dice on another one (#938). */
+export const OTHER_DEVICE_ROLLING_TEXT = 'Você está rolando em outro aparelho.';
+
+/** What the player's other device reads in its window while the dice are typed on another: "Você está rolando em outro aparelho. Passa sozinho em 1 min 31 s.". */
+export function otherDeviceRollingText(seconds: number): string {
+  return `${OTHER_DEVICE_ROLLING_TEXT} Passa sozinho em ${clockText(seconds)}.`;
+}
+
+/** The player is typing the dice of a release (`ReactionWindow.busy`, #938); a mark that says nothing reads as the map. */
+export function rollingDice(w: Pick<ReactionWindow, 'rolling' | 'busy'>): boolean {
+  return w.rolling && w.busy === ReactionBusy.DICE;
+}
+
+/**
+ * The master has the roll step of the window open on his screen (#938, board 938-05). This screen does not pass the window meanwhile, but
+ * another one of the master's does when the time ends: the line says how long is left (`seconds`; `undefined` for a window with no clock).
+ */
+export function masterAnsweringText(reactor: string, seconds?: number): string {
+  const lead = `Você responde por ${reactor}`;
+  if (seconds === undefined) {
+    return lead;
+  }
+  return `${lead} · ${seconds > 0 ? `passa sozinho em ${clockText(seconds)}` : 'o tempo acabou'}`;
+}
+
+/** Who the master waits for, at the start of the row's line and of the band's. */
+function waitLead(reactor: string, onMap: boolean, dice: boolean, elsewhere: string): string {
+  if (dice) {
+    return `${reactor} rola o dado`;
+  }
+  return onMap ? elsewhere : `Esperando ${reactor}`;
+}
+
+/** The icon of the master's band for its line: the die while a player types the dice, else the hourglass. */
+export function waitIcon(note: string): 'casino' | 'hourglass_top' {
+  return note.includes(' rola o dado · ') ? 'casino' : 'hourglass_top';
+}
+
 /** The wait line of the master's row: where the player is and the time left; `seconds` is `undefined` for a window with no clock (it waits for another). */
 export function masterRowWait(
   reactor: string,
   onMap: boolean,
   seconds: number | undefined,
-): { readonly onMap: boolean; readonly text: string } {
-  const lead = onMap ? 'No mapa' : `Esperando ${reactor}`;
+  dice = false,
+): { readonly onMap: boolean; readonly dice?: true; readonly text: string } {
+  const lead = waitLead(reactor, onMap, dice, 'No mapa');
   return {
     onMap,
+    ...(dice ? { dice } : {}),
     text: seconds === undefined ? lead : `${lead} · passa sozinho em ${clockText(seconds)}`,
   };
 }
 
 /** The master's band above the order, in one line. */
-export function masterBarWait(reactor: string, onMap: boolean, seconds: number): string {
-  const lead = onMap ? `${reactor} está no mapa` : `Esperando a reação de ${reactor}`;
+export function masterBarWait(
+  reactor: string,
+  onMap: boolean,
+  seconds: number,
+  dice = false,
+): string {
+  const lead =
+    dice || onMap
+      ? waitLead(reactor, onMap, dice, `${reactor} está no mapa`)
+      : `Esperando a reação de ${reactor}`;
   return `${lead} · passa sozinho em ${clockText(seconds)}`;
 }

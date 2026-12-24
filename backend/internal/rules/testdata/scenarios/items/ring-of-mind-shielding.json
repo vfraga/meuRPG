@@ -1,0 +1,29 @@
+{
+  "row": "item:ring-of-mind-shielding",
+  "rule": "While worn, magic cannot read the wearer's thoughts, truthfulness, alignment or creature type, and telepathy needs their leave.",
+  "setup": {
+    "character": "unarmored",
+    "attuned": true
+  },
+  "expect": [
+    {
+      "read": "hint",
+      "mode": "note",
+      "gained": true
+    }
+  ],
+  "expect_inactive": [
+    {
+      "setup": {
+        "character": "unarmored",
+        "attuned": false
+      },
+      "why": "not attuned"
+    }
+  ],
+  "unread": [
+    "the ring can be made invisible",
+    "the soul can enter the ring on death"
+  ],
+  "notes": ""
+}

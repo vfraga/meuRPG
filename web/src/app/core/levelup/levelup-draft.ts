@@ -106,6 +106,7 @@ export class LevelUpDraft {
   readonly outsidePicked: LevelUpLists['outsidePicked'];
   readonly outsideMax: LevelUpLists['outsideMax'];
   readonly abilityAsked: LevelUpAbilities['abilityAsked'];
+  readonly blockedAbilities: LevelUpAbilities['blocked'];
   readonly feats: LevelUpAbilities['feats'];
   readonly hasFeats: LevelUpAbilities['hasFeats'];
   readonly taking: LevelUpAbilities['taking'];
@@ -162,6 +163,7 @@ export class LevelUpDraft {
     const abilities = new LevelUpAbilities(options, this);
     this.abilities = abilities;
     this.abilityAsked = abilities.abilityAsked;
+    this.blockedAbilities = abilities.blocked;
     this.feats = abilities.feats;
     this.hasFeats = abilities.hasFeats;
     this.taking = abilities.taking;
@@ -347,7 +349,9 @@ export class LevelUpDraft {
   adopt(other: LevelUpDraft): void {
     if (this.options.abilityScoreImprovement) {
       this.abilityMode.set(other.abilityMode());
-      this.abilityKeys.set(other.abilityKeys().slice(0, this.abilityAsked()));
+      // A pick the new read turns off goes, and the step asks again.
+      const free = other.abilityKeys().filter((k) => !this.blockedAbilities.has(k));
+      this.abilityKeys.set(free.slice(0, this.abilityAsked()));
     }
     if (other.taking() && this.feats().some((f) => f.key === other.featKey() && f.qualifies)) {
       this.asiMode.set('feat');

@@ -24,7 +24,9 @@
       },
       "said": true,
       "ac": 1,
-      "blessed": true
+      "blessed": true,
+      "creature": "x",
+      "name": "x"
     }
   ],
   "ended": [

@@ -198,3 +198,29 @@ func (c *Content) PlacedAbilityPoints(b Build) int {
 	}
 	return n
 }
+
+// GoesFurtherOverAbilityLimit says whether an edit of a player's draft from stored to next places
+// more points past the limit (FreeAbilityPoints) than the stored sheet already does, counted twice:
+// PlacedAbilityPoints, and the positive manual bonuses on their own, which an item's lift never makes
+// room for. An item the master wrote on the sheet stops no other edit (RN-24, #1704). The points of an
+// owed Ability Score Improvement that the same edit places by hand do not count: they are the smaller
+// of what stopped being owed and what the manual bonuses now pay, so an increase that a level taken
+// away or a feat in the slot stops asking for adds nothing to them.
+func (c *Content) GoesFurtherOverAbilityLimit(stored, next Build) bool {
+	freeBefore, freeNext := c.FreeAbilityPoints(stored), c.FreeAbilityPoints(next)
+	owedBefore, paidBefore := c.c.increasePoints(stored)
+	owedNext, paidNext := c.c.increasePoints(next)
+	made := max(0, min(owedBefore-owedNext, paidNext-paidBefore))
+	further := func(before, after int) bool { return after-freeNext > max(0, before-freeBefore+made) }
+	return further(c.PlacedAbilityPoints(stored), c.PlacedAbilityPoints(next)) ||
+		further(PositiveManualBonus(stored), PositiveManualBonus(next))
+}
+
+// increasePoints are the points the increases of b still ask, and those its manual bonuses pay.
+func (c *content) increasePoints(b Build) (owed, paid int) {
+	for _, d := range c.increasesDue(b, derive(b, c).Abilities) {
+		owed += d.missing
+		paid += sumOfPoints(d.paid)
+	}
+	return owed, paid
+}

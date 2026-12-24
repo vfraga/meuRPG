@@ -328,7 +328,7 @@ func (h *hintTryTx) skill(ctx context.Context, plan *hintTryPlan) error {
 		return err
 	}
 	plan.cm = plan.cm.withFavor(plan.favor)
-	if plan.bonus, err = h.s.withEffectDice(h.in, h.in.extraFaces, &plan.cm, plan.option.Bonus); err != nil {
+	if plan.bonus, err = h.s.withEffectDice(ctx, h.in, h.in.extraFaces, &plan.cm, plan.option.Bonus); err != nil {
 		return err
 	}
 	plan.floor, err = h.s.floorOfCharacter(ctx, h.tx, h.m.CampaignID, plan.who.ID, rules.RollAppliesCheck, plan.option.ReliableTalent)
@@ -340,7 +340,7 @@ func (h *hintTryTx) skill(ctx context.Context, plan *hintTryPlan) error {
 // Lucky question; the answer brings it back (with the die added, or rolled again).
 func (h *hintTryTx) roll(ctx context.Context, plan hintTryPlan) (gateResult, error) {
 	return h.s.heldGate(ctx, h.s.outsideGate(h.tx, h.q, h.hs), rollSpec{
-		Kind: heldHintTry, Key: h.key, Request: h.raw, Roller: heldRoller{CampaignID: h.m.CampaignID, CharacterID: plan.who.ID, UserID: h.m.UserID},
+		Kind: heldHintTry, Key: h.key, Request: h.raw, Dice: plan.cm.kept, Roller: heldRoller{CampaignID: h.m.CampaignID, CharacterID: plan.who.ID, UserID: h.m.UserID},
 		In: h.in, Modifier: plan.bonus, Mode: plan.cm.Mode, Floor: plan.floor, Lucky: plan.option.Lucky, MayAsk: true, FavorSpent: plan.favor.Used, FavorPrompt: plan.favor.Prompt,
 	})
 }
@@ -372,7 +372,7 @@ func (h *hintTryTx) write(ctx context.Context, plan hintTryPlan, step gateResult
 
 // spend uses the once-only effects and the helps the check counted.
 func (h *hintTryTx) spend(ctx context.Context, cm checkMode) error {
-	spendTx, err := h.s.openTx(ctx, combatTx{tx: h.tx, q: h.q, session: h.session, now: h.s.now(), svc: h.s, master: true, castHints: h.hs})
+	spendTx, err := h.s.openTx(ctx, combatTx{tx: h.tx, q: h.q, session: h.session, now: h.s.now(), svc: h.s, master: true, actorUserID: heldViewer(ctx, h.m).UserID, castHints: h.hs})
 	if err != nil {
 		return err
 	}

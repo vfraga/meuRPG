@@ -3,7 +3,7 @@ import type { Encounter } from '../../../../gen/meurpg/play/v1/combat_pb';
 import type { CombatViewReads } from './combat-view-reads';
 import { LegendaryNote } from './legendary-card/legendary-note';
 import { NpcCard } from './npc-card/npc-card';
-import { OfferPanel } from './theatre/offer-panel';
+import { MasterOfferForm } from './theatre/master-offer-form';
 
 /** What `CombatMasterNpc` reads of the view and the actions it calls. */
 export type CombatMasterNpcReads = Pick<
@@ -27,7 +27,7 @@ export type CombatMasterNpcReads = Pick<
 /** The card of the NPC on turn on the master's screen, with the offer's form and the legendary note in its slots. */
 @Component({
   selector: 'app-combat-master-npc',
-  imports: [NpcCard, LegendaryNote, OfferPanel],
+  imports: [NpcCard, LegendaryNote, MasterOfferForm],
   templateUrl: './combat-master-npc.html',
   styleUrl: './combat-master-npc.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -35,14 +35,15 @@ export const file_meurpg_play_v1_contest_types: GenFile = /*@__PURE__*/
  */
 export type RollNote = Message<"meurpg.play.v1.RollNote"> & {
   /**
-   * A stable key ("help", "unseen_attacker", "poisoned").
+   * A stable key ("help", "unseen_attacker", "poisoned"; "effect_bonus" for a number an effect added).
    *
    * @generated from field: string kind = 1;
    */
   kind: string;
 
   /**
-   * The Portuguese sentence of the circumstance.
+   * The Portuguese sentence of the circumstance, or the effect and what it added ("Orientação +1d4: 3",
+   * "Passos sem Pegadas +10"). An effect the master hides reads "Outra fonte" to a player.
    *
    * @generated from field: string label_pt = 2;
    */
@@ -93,6 +94,9 @@ export type CheckRoll = Message<"meurpg.play.v1.CheckRoll"> & {
   faces: number[];
 
   /**
+   * The roller's own number for the check. In an asked check or saving throw (the group check) what the effects on the
+   * character add is not in it: it counts in `total` and each one is a note of `notes` (kind "effect_bonus").
+   *
    * @generated from field: int32 modifier = 4;
    */
   modifier: number;

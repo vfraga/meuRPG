@@ -24,8 +24,6 @@ import {
   isLong,
   lastsWords,
   logLine,
-  queueLine,
-  queueTitle,
   minutesWords,
   namesList,
   needsTarget,
@@ -40,6 +38,7 @@ import {
   toggledTarget,
   waysOf,
 } from './cast-out-flow';
+import { queueLine, queueTitle } from './cast-queue';
 
 /** The text with the non-breaking spaces the app keeps numbers and units together with written as plain spaces. */
 const plain = (t: string): string => t.replace(/\u00a0/g, ' ');

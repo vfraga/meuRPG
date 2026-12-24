@@ -89,14 +89,47 @@
 @if (r.acting(); as who) {
   <!-- The master acts for a player character (C8-01, C8-02): the band, the character's economy and numbers, then its own action tabs. -->
   <app-acting-band [name]="who.label" (back)="r.actFor.set(null)" />
-  <app-economy-shapes [shapes]="r.actingShapes()" />
-  <app-own-numbers
-    class="acting__numbers"
-    [own]="who"
-    [armorClass]="who.armorClass ?? null"
-    [slots]="r.ownSlots()"
-    [hitPoints]="r.ownHitPoints()"
-  />
+  <!-- The character's commanded creatures (#874): their tabs and page, as on the character's player's screen. -->
+  <div class="acting__notices" role="status" aria-live="polite">
+    @for (fallen of r.notices.command.down(); track fallen[0]) {
+      <div class="mr-notice mr-notice--warning" data-testid="commanded-down">
+        <mat-icon aria-hidden="true">pets</mat-icon>
+        <p>{{ fallen[1] }}</p>
+        <button matButton type="button" (click)="r.notices.command.dismiss(fallen[0])">Entendi</button>
+      </div>
+    }
+  </div>
+  @if (r.showTabs()) {
+    <app-mine-tabs
+      [label]="'O que ' + who.label + ' joga'"
+      [tabs]="r.tabs()"
+      [selected]="r.tab()?.id ?? ''"
+      [inert]="r.partAsking()"
+      (select)="r.tabId.set($event)"
+    />
+  }
+  @if (r.creatureTab(); as ct) {
+    <app-creature-hero
+      [encounter]="e"
+      [tab]="ct"
+      [busy]="r.busy()"
+      [waiting]="r.creatureLocked()"
+      [note]="r.moves.moveNote()"
+      [actingFor]="who.label"
+      [settling]="r.turn.settling()"
+      (asked)="r.partAsking.set($event)"
+      (endPart)="r.endTab(ct)"
+    />
+  } @else {
+    <app-economy-shapes [shapes]="r.actingShapes()" />
+    <app-own-numbers
+      class="acting__numbers"
+      [own]="who"
+      [armorClass]="who.armorClass ?? null"
+      [slots]="r.ownSlots()"
+      [hitPoints]="r.ownHitPoints()"
+    />
+  }
   <!-- What the actions rail holds: a creature's blocks, the death saves, the action tabs, or off turn the reaction. -->
   <app-combat-actions
     [reads]="r"
@@ -129,20 +162,25 @@
     <app-combat-master-npc [reads]="r" [encounter]="e" />
   }
 }
+@if (r.offers.onPlayerTurn()) {
+  <app-player-turn-offer [reads]="r" />
+}
 @if (!r.queueFirst()) {
   <ng-container *ngTemplateOutlet="masterAfter" />
 }
+<!-- The first options of a turn make the creature's card taller: what can be pressed under it waits for them (`TurnOptionsState.awaiting`). -->
 <!-- The readied actions that wait (#582, board 582-04): "Disparar" says the trigger happened; the fold shows while the table holds one. -->
 <app-readied-fold
   [encounter]="e"
   [campaignId]="r.campaignId()"
   [busy]="r.busy()"
+  [waiting]="r.turn.awaiting()"
   (fire)="r.sheets.actions.fire($event)"
 />
 <app-zones-panel
   [zones]="r.zoneFlow.views()"
   [master]="true"
-  [busy]="r.busy()"
+  [busy]="r.busy() || r.turn.awaiting()"
   [error]="r.zoneFlow.error()"
   (end)="r.zoneFlow.end($event)"
   (move)="r.zoneFlow.move($event)"
@@ -176,6 +214,7 @@
       [theatre]="r.theatre()"
       [armed]="r.moves.legendaryMove()"
       [opening]="r.legendary.opening()"
+      [waiting]="r.turn.awaiting()"
       [mapElsewhere]="!r.laptop() && layout().shownPhoneTab() !== 'map'"
       (attack)="r.legendary.attack($event)"
       (move)="r.legendary.move($event)"
@@ -191,5 +230,6 @@
     [preference]="r.dicePreference()"
     [options]="r.options()"
     (grapplesChange)="r.moves.space.grapples.set($event)"
+    [waiting]="r.turn.awaiting()"
   />
 </ng-template>

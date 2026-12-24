@@ -11,6 +11,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
+	"github.com/PuraFome/meuRPG/backend/internal/play/featureuse"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
@@ -112,7 +113,7 @@ func (f *featureFlow) fromWindow(_ context.Context) error {
 	if t.Key != f.call.actionKey {
 		return errNotYourTurnToAnswer()
 	}
-	if aim := targetRules(*f.fa.Use); len(f.call.targets) == 0 && aim.Aimed() && aim.Who != rules.FeatureWhoSelf {
+	if aim := featureuse.TargetRules(*f.fa.Use); len(f.call.targets) == 0 && aim.Aimed() && aim.Who != rules.FeatureWhoSelf {
 		f.call.targets = []string{t.Actor}
 	}
 	return nil

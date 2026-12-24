@@ -11,6 +11,7 @@ import type {
   PowerAttackOption,
 } from '../../../../../gen/meurpg/rules/v1/rules_pb';
 import type { CombatState } from '../../../../core/combat/combat-state';
+import type { OrderSpend } from '../../../../core/combat/commanded-words';
 
 /** What the page hands the attack sheet. */
 export interface AttackSheetData {
@@ -34,6 +35,11 @@ export interface AttackSheetData {
   /** An opportunity attack: a melee attack off turn that spends the reaction
    * instead of the action (`RollAttack.as_reaction`). */
   readonly asReaction?: boolean;
+  /** The attack of a commanded creature: what it spends, decided as the sheet opens. */
+  readonly order?: OrderSpend;
+  /** The attack of the chain's familiar, given up by its warlock: it spends the familiar's reaction and is no
+   * opportunity attack, so it keeps its own reach and range and the server's word on each target. */
+  readonly givenUpAttack?: boolean;
   /** The master rolls it (for an NPC): any roll mode, with no need to ask. */
   readonly master?: boolean;
   /** Extra Attack: how many attacks of the Attack action remain before this

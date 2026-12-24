@@ -84,6 +84,14 @@ describe('ClaimPage (MR-049)', () => {
     claims = TestBed.inject(ClaimsService) as unknown as FakeClaimsService;
   });
 
+  it("keeps the router's own history state when it takes the secret out of the address", () => {
+    history.replaceState({ navigationId: 4, ɵrouterPageId: 3 }, '');
+    window.history.replaceState(history.state, '', '#t=segredo');
+    TestBed.createComponent(ClaimPage);
+    expect(window.location.hash).toBe('');
+    expect(history.state).toEqual({ navigationId: 4, ɵrouterPageId: 3 });
+  });
+
   afterEach(() => {
     window.location.hash = '';
     document.querySelectorAll('form[action="/auth/login"]').forEach((f) => f.remove());

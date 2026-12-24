@@ -231,6 +231,9 @@ func (s *Service) ridersOf(ctx context.Context, c *combatTx, call rideCall) (cs 
 	if err := v.mayAct(rider); err != nil {
 		return nil, v, rider, mount, standing, err
 	}
+	if rider.ActsOnOwnerBonus { // a commanded creature rides nothing (#874)
+		return nil, v, rider, mount, standing, s.mustNotBeLimited(ctx, c, rider, "")
+	}
 	if mount, err = rideMountOf(cs, v, call, rider); err != nil {
 		return nil, v, rider, mount, standing, err
 	}

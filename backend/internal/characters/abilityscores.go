@@ -208,8 +208,10 @@ func setsOf(o *charactersv1.AbilityOrigin) [][]int {
 // keepAbilityOrigin makes the server's record the only one on a sheet about to be
 // saved: the origin of the stored sheet (nil for a new one) replaces whatever the
 // client sent. For a player editing the draft, base scores that changed must still
-// follow the recorded method; the master's edits are free, and a sheet with no
-// recorded origin is not checked.
+// follow the recorded method, and the edit may not go further over the limit of
+// placed points than the stored sheet, in all of them or in the manual bonuses
+// alone (rules.Content.GoesFurtherOverAbilityLimit);
+// the master's edits are free, and a sheet with no recorded origin is not checked.
 func keepAbilityOrigin(m authz.Membership, content *rules.Content, stored, next *charactersv1.CharacterSheet) error {
 	if next.GetFull() == nil {
 		return nil
@@ -220,7 +222,7 @@ func keepAbilityOrigin(m authz.Membership, content *rules.Content, stored, next 
 		return nil
 	}
 	before, after := baseScoreList(stored.GetFull()), baseScoreList(next.GetFull())
-	if extraBonusesOver(content, next.GetFull()) {
+	if content.GoesFurtherOverAbilityLimit(buildOf(stored.GetFull()), buildOf(next.GetFull())) {
 		return errAbilityScores(charactersv1.AbilityScoresRefusalReason_ABILITY_SCORES_REFUSAL_REASON_EXTRA_BONUSES, origin.GetMethod())
 	}
 	if slices.Equal(before, after) {

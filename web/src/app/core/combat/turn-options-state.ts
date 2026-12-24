@@ -28,6 +28,11 @@ export class TurnOptionsState {
    * them before it decides whether to ask.
    */
   readonly settling = computed(() => this.asked() > this.shown());
+  /**
+   * The first options of whoever is asked about are on the way: nothing is on screen for them yet. What the answer moves waits
+   * for it. A new read of the same options never brings it back, and an answer that failed ends it.
+   */
+  readonly awaiting = computed(() => this.data() === null && this.settling());
   /** The combat revision the answer on screen was asked at. */
   readonly revision = signal(0);
   private subject = '';

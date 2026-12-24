@@ -16,6 +16,11 @@ export const TURN_CARDS: readonly RadioCard[] = [
     label: 'Em grupo',
     hint: 'Uma iniciativa para todas, rolada pelo jogador.',
   },
+  {
+    value: String(TableSummonTurnMode.OWNER_BONUS_ACTION),
+    label: 'Com o bônus do dono',
+    hint: 'Age na vez do dono, pela ação bônus dele.',
+  },
 ];
 
 /** What a stored turn mode no card names (acting right after the owner, which the server refuses) is called, so the control is never empty. */

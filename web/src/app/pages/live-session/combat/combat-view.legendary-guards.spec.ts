@@ -80,12 +80,16 @@ const rowButton = (el: HTMLElement, card: number, label: string) =>
 
 describe('Legendary offers: one answer at a time', () => {
   describe('"Atacar"', () => {
-    const mount = (turnOptions: () => Promise<unknown>) =>
+    const mount = (turnOptions: (...args: unknown[]) => Promise<unknown>) =>
       mountCombatView({ enc, master: true, matches: LAPTOP, api: { turnOptions } });
 
     it('opens one sheet on a double tap, says "Abrindo…" meanwhile and holds every other row', async () => {
       const gate = deferred<unknown>();
-      const { fixture, el, opened, callsOf } = mount(() => gate.promise);
+      // Only the dragon's options are held: those of the turn are in, or its rows would be waiting for them.
+      const turn = { attackTargets: [], spellTargets: [], pendingDamages: [], resourceTargets: [] };
+      const { fixture, el, opened, callsOf } = mount((_campaign, _encounter, id) =>
+        id === 'd' ? gate.promise : Promise.resolve(turn),
+      );
       await settle(fixture);
       rowButton(el, 0, 'Atacar').click();
       rowButton(el, 0, 'Atacar').click();

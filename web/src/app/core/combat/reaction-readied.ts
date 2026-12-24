@@ -292,3 +292,18 @@ export function readiedRowFields(e: Encounter, w: ReactionWindow) {
     },
   };
 }
+
+/** "Atacar o Zumbi 1" or "Soltar na Harpia" once a creature is chosen; the window's own word before it. */
+export function useLabelAt(
+  plain: string,
+  readied: { readonly kind: ReadiedKind } | undefined,
+  label: string | undefined,
+): string {
+  if (!label) {
+    return plain;
+  }
+  const male = article(label) !== 'a';
+  return readied?.kind === ReadiedKind.SPELL
+    ? `Soltar ${male ? 'no' : 'na'} ${label}`
+    : `${plain} ${male ? 'o' : 'a'} ${label}`;
+}

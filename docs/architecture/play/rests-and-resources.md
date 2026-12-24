@@ -46,7 +46,8 @@ A short rest, in the same transaction and before the spells, removes the `rest:`
 It leaves the slots, the uses a day and Legendary Resistance.
 
 **The clock.** The SRD allows one long rest in 24 hours and the app keeps no game clock, so it records the rest and warns: `GetRestPreview.long_rest_already_taken` says the open session already had one, and `TakeRest` never refuses for it.
-A character at 0 HP with three failed death saves gets nothing from a rest (`withoutTheDead`): no vitals change, no window to attune; the rest is never refused for it. `PreviewRest` says `no_benefit` for it and lists no gain.
+A long rest also opens the change of prepared spells of each character whose class prepares (`opensPrepare`, `character_vitals.prepare_open`; see [Preparing spells](../characters.md#preparing-spells)); a short rest does not. A character whose window the rest opens and whose numbers it does not change is left out of the rest's report; the event keeps its id apart (`prepare_opened_character_ids`), and its vitals are told to the master and its player, by the first call and by a retry of the same rest.
+A character at 0 HP with three failed death saves gets nothing from a rest (`withoutTheDead`): no vitals change, no window to attune and none to prepare spells; the rest is never refused for it. `PreviewRest` says `no_benefit` for it and lists no gain.
 The slots Arcane Recovery and Natural Recovery give back are chosen by the player (see below).
 A rest also moves game time on (`advanceGameTime`), which ends effects whose seconds run out (see [Lasting effects](lasting-effects.md)) and spells that last (see [Casting](casting.md)).
 

@@ -404,6 +404,24 @@ service CharacterService {
   // ATTUNEMENT_NEEDS_REST or ATTUNEMENT_SAME_ITEM.
   rpc SetAttunement(SetAttunementRequest) returns (SetAttunementResponse);
 
+  // SetPreparedSpells replaces the list of spells a character has prepared (SRD 5.1: a class
+  // that prepares changes its list after a long rest). The owner needs the window a long rest
+  // opens (one change for each window; keeping the same list closes it too) and may not change
+  // it while the character is in a combat; the master may at any time, with no rest and in a
+  // combat too, without spending the owner's window. It is no edit of the sheet: a locked
+  // sheet takes it, the lock of the draft does not matter, and nothing else on the sheet
+  // changes. The list is checked by the sheet's own rules, but what they find is treated
+  // differently: the sheet's save stores a list over the limit or with a problem and keeps the
+  // issue in the sheet's known issues, while this call refuses it (a problem the stored list
+  // already had for the same spell is tolerated). Fewer spells than the limit are fine.
+  //
+  // Errors: `not_found` (no such character, or not the caller's), `invalid_argument` (a
+  // basic sheet, no class that prepares, a repeated or malformed key, too many keys, a
+  // spell the sheet cannot prepare), `aborted` (stale revision), `failed_precondition`
+  // (CharacterBlocked: CHARACTER_DEAD, PREPARE_IN_COMBAT, PREPARE_NEEDS_LONG_REST,
+  // ARCHIVED_CONTENT, SWITCHED_OFF_CONTENT).
+  rpc SetPreparedSpells(SetPreparedSpellsRequest) returns (SetPreparedSpellsResponse);
+
   // MarkCharacterDead records that a player character died (RN-03). Only
   // the campaign's master may call it.
   //
@@ -778,7 +796,8 @@ service CharacterService {
 
   // CompleteCharacterChoices makes the choices a sheet left open, on a sheet that is
   // locked for the player (RN-01) as well as on a draft: it writes only the picks of
-  // the choices that are open, and nothing else changes. What is chosen never becomes
+  // the choices that are open, and nothing else changes (an Ability Score Improvement
+  // writes its points in `extra_ability_bonuses`). What is chosen never becomes
   // a field again: a choice already made is `CHOICE_ALREADY_MADE`, and the Pact Boon
   // is never swapped. A pick that changes numbers (a half-elf's +1 in Constitution
   // raises the hit points) is recomputed by the sheet, and the master gets the line
@@ -803,8 +822,9 @@ service CharacterService {
   //     with nothing left to pick, CHOICE_NOT_OFFERED for an option the choice does not
   //     list or more picks than it has left, PREREQUISITE_UNMET for an option that
   //     asks for what the sheet lacks, CHOICES_MISSING for a text a pick needs and
-  //     lacks (the humanoid favored enemy's two races); or with a CharacterBlocked
-  //     detail: CHARACTER_DEAD.
+  //     lacks (the humanoid favored enemy's two races), RACE_FIRST for an Ability
+  //     Score Improvement while the race's bonuses are still to place and are not in
+  //     the same call; or with a CharacterBlocked detail: CHARACTER_DEAD.
   rpc CompleteCharacterChoices(CompleteCharacterChoicesRequest) returns (CompleteCharacterChoicesResponse);
 
   // GetCampaignOpenChoices lists the player characters of the campaign that have
@@ -1180,6 +1200,11 @@ message Character {
   // as a target of the spell. Only the master gets it: a player never reads why a
   // creature cannot be revived (RN-10).
   bool revivify_blocked = 33;
+  // Whether the caller may call SetPreparedSpells now. For the character's player: the window
+  // a long rest opens is open, the character is in no combat and is alive. For the master:
+  // whenever a class of the sheet prepares spells and the character is alive. False for
+  // anyone else.
+  bool can_prepare_spells = 34;
 }
 
 // Review is where the master's review of a character that waits for approval
@@ -1264,7 +1289,8 @@ message CharacterSummary {
   string claimed_by_display_name = 15;
 
   // How many selections of the character's choices are still open (a Fighting Style,
-  // an invocation...). Set only for the master and the owning player, never 0 for
+  // an invocation...); an Ability Score Improvement counts its missing points, 2 for
+  // a whole one. Set only for the master and the owning player, never 0 for
   // anyone else: for another player it is unset, because how many choices a
   // character lacks is not their information (RN-10).
   optional int32 pending_choice_count = 16;
@@ -1292,6 +1318,9 @@ enum OpenChoiceKind {
   OPEN_CHOICE_KIND_TOOLS = 6;
   // Languages the race, a trait or the background let the player pick, not yet listed on the sheet.
   OPEN_CHOICE_KIND_LANGUAGES = 7;
+  // Ability score increases a class level gave and nothing paid. Missing counts points (2
+  // for a level), not levels.
+  OPEN_CHOICE_KIND_ABILITY_SCORE_IMPROVEMENT = 8;
 }
 
 // OpenChoice is a choice a sheet has not made yet.
@@ -1415,6 +1444,11 @@ enum CharacterBlockedReason {
   CHARACTER_BLOCKED_REASON_ITEM_DESTROYED = 29;
   // Spending charges of an item with none left, or whose charges the master has not set yet.
   CHARACTER_BLOCKED_REASON_ITEM_NO_CHARGES = 30;
+  // The owner's SetPreparedSpells without an open window: the master's long rest opens one for
+  // each character whose class prepares, and one save spends it.
+  CHARACTER_BLOCKED_REASON_PREPARE_NEEDS_LONG_REST = 31;
+  // The owner's SetPreparedSpells while the character is in a combat that has not ended.
+  CHARACTER_BLOCKED_REASON_PREPARE_IN_COMBAT = 32;
 }
 
 // CharacterBlocked is the error detail of CharacterService's
@@ -2395,7 +2429,9 @@ enum AbilityScoresRefusalReason {
   // half-elf's +1 to two abilities, a table race's choice) plus 2 for each Ability
   // Score Improvement the classes reached: they would get around the way the scores
   // were made. A penalty, or an item under the own score, gives nothing back; the
-  // master's edits are free.
+  // master's edits are free. A player's edit of a draft is refused only when it goes
+  // further over that limit than the stored sheet; the points of an owed improvement
+  // placed by hand in the same edit do not count.
   ABILITY_SCORES_REFUSAL_REASON_EXTRA_BONUSES = 10;
 }
 
@@ -2615,6 +2651,25 @@ message SetAttunementRequest {
 
 // SetAttunementResponse returns the character as it stands.
 message SetAttunementResponse {
+  Character character = 1;
+}
+
+// SetPreparedSpellsRequest is the whole new list of prepared spells.
+message SetPreparedSpellsRequest {
+  string campaign_id = 1;
+  string character_id = 2;
+  // The keys of the spells prepared, in the order the sheet keeps them; an always-prepared
+  // spell may be in it and never counts against the limit.
+  repeated string prepared_spell_keys = 3 [
+    (meurpg.options.v1.max_items) = 100,
+    (meurpg.options.v1.max_len) = 100
+  ];
+  // The revision of the character the caller read; another one is refused (`aborted`).
+  int32 revision = 4;
+}
+
+// SetPreparedSpellsResponse returns the character as it stands.
+message SetPreparedSpellsResponse {
   Character character = 1;
 }
 
@@ -3066,6 +3121,10 @@ message LevelUpOptions {
   // they are the class's own spells, so they do not count as another class's. A player
   // receives none the table retired or switched off.
   repeated string expanded_spell_keys = 50;
+  // At an Ability Score Improvement level: the abilities the increase cannot raise, each with
+  // why (a negative manual bonus). LevelUpCharacter refuses one with ABILITY_SHAPE and
+  // issue_code "negative_bonus".
+  repeated LevelUpBlockedAbility blocked_abilities = 51;
 
   // Multiclassing (SRD 5.1, "Multiclassing"). is_new_class says the character
   // does not have class_key: the level is the class's first (from_level 0), the hit
@@ -3483,6 +3542,13 @@ enum LevelUpRefusalReason {
   LEVEL_UP_REFUSAL_REASON_SWAP_NOT_ALLOWED = 30;
 }
 
+// An ability a level-up's increase cannot raise.
+message LevelUpBlockedAbility {
+  meurpg.rules.v1.Ability ability = 1;
+  // Why, in Portuguese.
+  string reason_pt = 2;
+}
+
 // LevelUpRefusal is the first rule the choices break: the sheet field and a
 // reason code. It is the detail of LevelUpCharacter's `failed_precondition`,
 // and PreviewLevelUp returns it as data.
@@ -3495,6 +3561,7 @@ message LevelUpRefusal {
   // With FEATURE_CHOICE: "prerequisite" when a pick made at this level does not
   // meet its prerequisite, else empty (also when a swap leaves a pick the sheet
   // already had without its prerequisite).
+  // With ABILITY_SHAPE: "negative_bonus" when the raised ability has a negative manual bonus.
   string issue_code = 3;
   // With the MULTICLASS_PREREQUISITE reasons: the class, the ability the
   // character lacks, the score the class asks for and the one the character has.
@@ -3712,6 +3779,9 @@ message CharacterCreature {
   // Whether the creature is the character's bonded steed: dismissing it keeps the bond, and a new casting of
   // Convocar Montaria brings the same steed back at full hit points.
   bool bonded = 15;
+  // How long the creature lasts, in words ("Fica por até 1 hora."); empty when its summon states no time. Only the
+  // master and its owner's player get it here.
+  string stays_pt = 16;
 }
 
 // ListCharacterCreaturesRequest names a character.
@@ -3885,8 +3955,8 @@ message SummonSpellOptions {
   // needs concentration (a new casting ends it, RN-22). Empty when nothing goes.
   repeated ReplacedCreature replaces = 10;
   // The feature that gives the summon, when it is a feature's: its key. The character casts it with a use of
-  // `resource_key` (`uses_left` remain) instead of a slot, at the one circle in `circles`, and CastSummon
-  // and CastSpell name the feature in `granted_by`. Empty for a spell the character has.
+  // `resource_key` (`uses_left` remain), at the one circle in `circles` (with no use left a slot may pay, see
+  // `slot_min_level`), and CastSummon and CastSpell name the feature in `granted_by`. Empty for a spell the character has.
   string granted_by = 11;
   string resource_key = 12;
   int32 uses_left = 13;
@@ -3904,6 +3974,12 @@ message SummonSpellOptions {
   // What the spell says besides its choices, in Portuguese, one sentence each (Find Steed: the telepathic bond, where the steed appears, its language).
   // Empty for a spell with none.
   repeated string notes = 18;
+  // The lowest circle of a spell slot that may pay for this feature's summon in place of a use
+  // (TableSummon.slot_min_level); 0: a slot never pays. With no use left, `circles` lists the circles of the slots
+  // that may pay (from this one up, normal and pact), each with the same choices: a higher circle adds nothing.
+  int32 slot_min_level = 19;
+  // The creatures take no initiative: their owner's bonus action commands them (TableSummon.turn_mode OWNER_BONUS_ACTION).
+  bool acts_on_owner_bonus = 20;
 }
 
 // SummonCircle is what a spell may bring at one circle.
@@ -4004,6 +4080,11 @@ enum ChoiceKind {
   CHOICE_KIND_LANGUAGE = 4;
   // Spells (a bonus cantrip, the Pact of the Tome's cantrips, an arcanum).
   CHOICE_KIND_SPELLS = 5;
+  // The Ability Score Improvement of a class level (one choice for each such level): the six
+  // abilities are the options. One key is every missing point in that ability, two keys are 1
+  // each. The points go to FullSheet.extra_ability_bonuses, never to feature_choice_keys, so
+  // the options have no stored_key.
+  CHOICE_KIND_ABILITY_SCORE_IMPROVEMENT = 6;
 }
 
 // ChoicePrerequisiteKind is what an option asks for.
@@ -4050,7 +4131,8 @@ message ChoiceOption {
   // "ability:dex", "spell:guidance", "language:none").
   string key = 1;
   // What the sheet stores for it in feature_choice_keys: the key itself for an option
-  // of a feature or trait, "<choice key>=<key>" for the others.
+  // of a feature or trait, "<choice key>=<key>" for the others. Empty for an ability of an
+  // ability score increase, which is stored in extra_ability_bonuses: never send it.
   string stored_key = 2;
   string name_pt = 3;
   // The rule in one line, in Portuguese; empty when the name says it all.
@@ -4068,6 +4150,17 @@ message ChoiceOption {
   repeated string classes_pt = 10;
   // True for the option that takes free text (the two humanoid races).
   bool needs_text = 11;
+  // Field 12 is not to be used (another branch holds it).
+
+  // The next three are for an ability of an ability score increase only.
+  // The character's own score before this choice, the race and the earlier increases counted,
+  // without what a worn item sets.
+  int32 score = 13;
+  // How many points of this choice the ability still takes, 0 to 2. With 0, reason_pt says
+  // why.
+  int32 room = 14;
+  // The ability's modifier now, with one point and with two.
+  repeated int32 score_modifiers = 15;
 }
 
 // Choice is one thing the sheet asks the player to pick.
@@ -4109,6 +4202,10 @@ message Choice {
   // step marks them, a locked sheet and the master's list count them) but a player's sheet
   // is saved with them open, as it always was (RN-33).
   bool advisory = 17;
+  // For an ability score increase: what the manual bonuses of the sheet already pay of it
+  // ("Sabedoria +2"); empty when they pay nothing. A choice paid in full has picks 0 and no
+  // options.
+  string paid_pt = 18;
 }
 
 // ChoiceGroup is the choices one source asks at one level.
@@ -4158,6 +4255,16 @@ message PreviewChoicesRequest {
   // The draft the editor builds. With a character_id it may be left out: the stored
   // sheet is read.
   CharacterSheet sheet = 4;
+  // Picks of ability score increases that the sheet does not hold yet, laid over it for this
+  // answer only (nothing is stored), as CompleteCharacterChoices lays them. A pick of another
+  // kind of choice goes in the sheet's feature_choice_keys, not here. A pick that cannot be
+  // laid is left out: its choice comes back as it was.
+  repeated ChoicePick picks = 5;
+  // As CreateCharacterRequest.for_player: the master previews the sheet of a
+  // reserved character, which the master's rules allow. Whoever is not the
+  // campaign's master gets permission_denied, as in CreateCharacter. Ignored
+  // with a character_id.
+  bool for_player = 6;
 }
 
 // PreviewChoicesResponse is the choices the sheet asks.
@@ -4224,6 +4331,7 @@ enum ChoiceRefusalReason {
   CHOICE_REFUSAL_REASON_UNSPECIFIED = 0;
   // CreateCharacter or UpdateCharacter of a player's character with a choice still
   // open. The master's NPCs and the master's edits of a locked sheet are not refused.
+  // Also CompleteCharacterChoices, for a text a pick needs and lacks.
   CHOICE_REFUSAL_REASON_CHOICES_MISSING = 1;
   // An option whose prerequisite is not met (a level, a cantrip, a Pact Boon).
   CHOICE_REFUSAL_REASON_PREREQUISITE_UNMET = 2;
@@ -4233,11 +4341,16 @@ enum ChoiceRefusalReason {
   CHOICE_REFUSAL_REASON_CHOICE_ALREADY_MADE = 4;
   // CompleteCharacterChoices on a choice the sheet does not have open.
   CHOICE_REFUSAL_REASON_CHOICE_NOT_OPEN = 5;
+  // An Ability Score Improvement saved before the bonuses the race lets the player
+  // place are chosen.
+  CHOICE_REFUSAL_REASON_RACE_FIRST = 6;
 }
 
 // ChoiceIssue is one pick the rules refuse.
 message ChoiceIssue {
-  // The sheet field ("sheet.full.feature_choice_keys").
+  // The sheet field ("sheet.full.feature_choice_keys", or
+  // "sheet.full.extra_ability_bonuses" for an Ability Score Improvement);
+  // CompleteCharacterChoices names its own field ("picks", "picks.choice_key").
   string field = 1;
   // Choice.key, when the issue is about a choice.
   string choice_key = 2;
@@ -4271,7 +4384,7 @@ message GetCampaignOpenChoicesResponse {
 message OpenChoicesCharacter {
   string character_id = 1;
   string name = 2;
-  // How many selections are open.
+  // How many selections are open; an Ability Score Improvement counts its missing points.
   int32 pending_count = 3;
   // What is open, in Portuguese, one label for each choice ("Estilo de Luta
   // (Patrulheiro, nível 2)").

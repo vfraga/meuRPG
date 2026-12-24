@@ -3,7 +3,7 @@ import { Component, computed, input } from '@angular/core';
 import type { PickItem } from '../../../core/levelup/levelup-flow';
 import { TAKEN_BY_SWAP, offTakenBySwap } from '../../../core/levelup/levelup-lists';
 import { ChoiceGroups } from '../../../shared/choice-groups/choice-groups';
-import { PickList } from '../pick-list/pick-list';
+import { ChoiceList } from '../../../shared/choice-list/choice-list';
 import { LevelUpSession } from '../level-up-session';
 import { SwapPicker } from '../swap-picker/swap-picker';
 
@@ -17,7 +17,7 @@ import { SwapPicker } from '../swap-picker/swap-picker';
  */
 @Component({
   selector: 'app-picks-step',
-  imports: [ChoiceGroups, PickList, SwapPicker],
+  imports: [ChoiceGroups, ChoiceList, SwapPicker],
   template: `
     @if (s().options.lateChoices.length > 0) {
       <section class="choices" id="pick-late" aria-labelledby="late-title">
@@ -49,7 +49,7 @@ import { SwapPicker } from '../swap-picker/swap-picker';
       </section>
     }
     @if (s().options.subclassDue) {
-      <app-pick-list
+      <app-choice-list
         pickId="subclass"
         title="Subclasse"
         lead="Escolha a subclasse que o personagem segue a partir deste nível."
@@ -62,7 +62,7 @@ import { SwapPicker } from '../swap-picker/swap-picker';
       />
     }
     @for (g of groups(); track g.id) {
-      <app-pick-list
+      <app-choice-list
         [pickId]="g.id"
         [title]="g.title"
         [lead]="g.lead"
@@ -79,7 +79,7 @@ import { SwapPicker } from '../swap-picker/swap-picker';
       <app-swap-picker [swap]="s().draft.swap" />
     }
     @if (s().draft.skillsAsked() > 0) {
-      <app-pick-list
+      <app-choice-list
         pickId="skills"
         [title]="s().draft.skillsAsked() === 1 ? 'Perícia nova' : 'Perícias novas'"
         [lead]="'Escolha ' + s().draft.skillsAsked() + ' ' + (s().draft.skillsAsked() === 1 ? 'perícia' : 'perícias') + ' em que o personagem ainda não é treinado.'"
@@ -93,7 +93,7 @@ import { SwapPicker } from '../swap-picker/swap-picker';
       />
     }
     @if (s().draft.instrumentAsked() > 0) {
-      <app-pick-list
+      <app-choice-list
         pickId="instrument"
         title="Instrumento musical"
         lead="Escolha 1 instrumento. A tabela de multiclasse do Bardo dá um instrumento à escolha."
@@ -106,7 +106,7 @@ import { SwapPicker } from '../swap-picker/swap-picker';
       />
     }
     @if (s().draft.expertiseAsked() > 0) {
-      <app-pick-list
+      <app-choice-list
         pickId="expertise"
         title="Especialização"
         [lead]="'Escolha ' + s().draft.expertiseAsked() + ' ' + (s().draft.expertiseAsked() === 1 ? 'perícia' : 'perícias') + ' em que o personagem já é treinado, para dobrar o bônus de proficiência.'"

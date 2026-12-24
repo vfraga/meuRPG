@@ -1,3 +1,4 @@
+import { partsFlat, splitFields, typedBonusLine } from '../../../../core/combat/typed-fields';
 import { amountIgnoring } from '../../../../core/combat/amount-ignoring';
 import {
   type Combatant,
@@ -248,6 +249,12 @@ export function totalOf(p: PendingDamage, ignored: readonly string[] = []): numb
   return amountIgnoring(p, p.status === PendingDamageStatus.ROLLED ? ignored : []);
 }
 
+/** One typed field for each part when the dice come in more than one, else none (one `typed_sum`). */
+function typedByPart(p: PendingDamage) {
+  const flat = partsFlat(p.parts ?? []);
+  return { fields: splitFields(p.parts ?? []), partsFlat: flat, partsNote: typedBonusLine(flat) };
+}
+
 /** The card's accessible name and its title; a damage may have no attacker (a lasting effect's, a spell zone's). */
 function names(p: PendingDamage, attacker: Combatant | undefined, target: Combatant | undefined) {
   const word = p.healing ? 'Cura' : 'Dano';
@@ -274,6 +281,7 @@ export function pendingCard(
   return {
     p,
     total,
+    ...typedByPart(p),
     /** The extras the master may take out: the ones the player could choose, while they count, and no damage-type sum covers. */
     removable: removableKeys(p),
     plans: plansOf(p, attacker, target, saves),

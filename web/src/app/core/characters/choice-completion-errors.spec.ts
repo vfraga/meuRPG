@@ -15,6 +15,12 @@ function refused(reason: ChoiceRefusalReason, labelPt = ''): ConnectError {
 }
 
 describe('describeCompletionError', () => {
+  it('says alone that the race bonuses come first', () => {
+    expect(describeCompletionError(refused(ChoiceRefusalReason.RACE_FIRST, 'x'))).toBe(
+      'Escolha antes os bônus da raça.',
+    );
+  });
+
   it('names the choice the server refused, by the typed reason', () => {
     const label = 'Estilo de Luta (Guerreiro, nível 1)';
     expect(describeCompletionError(refused(ChoiceRefusalReason.CHOICES_MISSING, label))).toContain(

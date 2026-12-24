@@ -163,6 +163,9 @@ func spellKinds(out *link.Spell, content *rules.Content, d rules.Derived, det *r
 	_, summonErr := content.SummonOptions(spellKey, det.Spell.Level, rules.Build{})
 	out.Summon = !errors.Is(summonErr, rules.ErrNotSummonSpell)
 	out.FeatureSummon = isFeatureSummon(content, spellKey)
+	if rule, _ := content.SummonRule(spellKey); out.FeatureSummon {
+		out.SlotMinLevel = rule.SlotMinLevel
+	}
 	out.IgnoresCover = content.IgnoresCover(spellKey)
 	out.HalfOnMiss = content.HalvesOnMiss(spellKey)
 	out.Evocation = det.Spell.School == "school:evocation"

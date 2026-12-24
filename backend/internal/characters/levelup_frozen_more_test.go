@@ -25,7 +25,7 @@ func levelUpFighterSheet(level, xp int32, subclass string) *charactersv1.Charact
 	if subclass != "" {
 		cl.Subclass = &charactersv1.ClassLevel_SubclassKey{SubclassKey: subclass}
 	}
-	return &charactersv1.CharacterSheet{Content: &charactersv1.CharacterSheet_Full{Full: &charactersv1.FullSheet{
+	return payIncreases(&charactersv1.CharacterSheet{Content: &charactersv1.CharacterSheet_Full{Full: &charactersv1.FullSheet{
 		BaseScores:        &rulesv1.AbilityScores{Strength: 15, Dexterity: 12, Constitution: 14, Intelligence: 13, Wisdom: 10, Charisma: 10},
 		RaceKey:           "race:human",
 		Background:        &charactersv1.FullSheet_BackgroundKey{BackgroundKey: "background:acolyte"},
@@ -35,7 +35,7 @@ func levelUpFighterSheet(level, xp int32, subclass string) *charactersv1.Charact
 		WeaponKeys:        []string{"equipment:longsword"},
 		FeatureChoiceKeys: []string{"feature:fighter-fighting-style-defense"},
 		ExperiencePoints:  xp,
-	}}}
+	}}})
 }
 
 // TestGetLevelUpOptionsFrozenSwitchedOffContent: what a player and the master read

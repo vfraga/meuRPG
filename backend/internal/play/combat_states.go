@@ -271,6 +271,9 @@ func (s *Service) afterTurnPart(ctx context.Context, c *combatTx, current playdb
 	if err := closeRequestsOf(ctx, c, current.ID); err != nil {
 		return err
 	}
+	if err := closeFamiliarRequests(ctx, c, current); err != nil {
+		return err
+	}
 	if current.AttackedHostile || current.TookDamage || current.RageEndPending {
 		if err := c.q.SetCombatantRageFlags(ctx, playdb.SetCombatantRageFlagsParams{ID: current.ID}); err != nil {
 			return fmt.Errorf("reset the rage flags: %w", err)

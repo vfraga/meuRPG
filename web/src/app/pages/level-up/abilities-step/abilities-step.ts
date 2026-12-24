@@ -31,6 +31,8 @@ interface AbilityRow {
   /** "modificador +4 → +5" for a picked one, empty otherwise. */
   readonly modifier: string;
   readonly picked: boolean;
+  /** The server's reason the increase cannot raise it, empty when it can. */
+  readonly why: string;
 }
 
 /** One ability's row, from the sheet before the level and the preview of it after. */
@@ -39,8 +41,9 @@ function abilityRow(
   picked: boolean,
   was: DerivedAbility | undefined,
   now: DerivedAbility | undefined,
+  why: string,
 ): AbilityRow {
-  const row = { key, label: ABILITY_LABELS[key], picked, modifier: '', item: '' };
+  const row = { key, label: ABILITY_LABELS[key], picked, modifier: '', item: '', why };
   if (!was || !now) {
     return { ...row, score: String(was?.ownScore ?? 0) };
   }
@@ -99,9 +102,17 @@ export class AbilitiesStep {
         picked.includes(key),
         s.before.abilities.find((a) => a.ability === WIRE[key]),
         after.abilities.find((a) => a.ability === WIRE[key]),
+        d.blockedAbilities.get(key) ?? '',
       ),
     );
   });
+
+  /** A tap on a row that is off changes nothing: the browser gives its state back. */
+  protected refuse(event: Event, row: AbilityRow): void {
+    if (row.why) {
+      event.preventDefault();
+    }
+  }
 
   /** "Inteligência 20", or "Inteligência 19 e Sabedoria 14": the abilities picked, as they will be. */
   protected readonly title = computed(() => {

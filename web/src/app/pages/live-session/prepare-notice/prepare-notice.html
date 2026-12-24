@@ -1,0 +1,27 @@
+<div class="prepare" role="status">
+  @if (saved()) {
+    <p class="saved" tabindex="-1" #savedLine><mat-icon aria-hidden="true">check_circle</mat-icon>{{ savedWords }}</p>
+  } @else if (open()) {
+    <div class="offer" [class.offer--off]="off()">
+      <div class="offer__said">
+        <mat-icon aria-hidden="true">bedtime</mat-icon>
+        <p><strong>Descanso longo feito.</strong> Você pode trocar as magias preparadas.</p>
+      </div>
+      <button
+        matButton="outlined"
+        type="button"
+        class="offer__button"
+        [class.mr-button--off]="off()"
+        [disabled]="off()"
+        disabledInteractive
+        [attr.aria-describedby]="off() ? 'prepare-why' : null"
+        (click)="prepare()"
+      >
+        Preparar magias
+      </button>
+      @if (off()) {
+        <p class="offer__why" id="prepare-why"><mat-icon aria-hidden="true">block</mat-icon>Só fora do combate</p>
+      }
+    </div>
+  }
+</div>

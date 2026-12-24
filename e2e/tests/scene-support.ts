@@ -12,7 +12,7 @@ import {
   uploadImageRPC,
   type MapsTable,
 } from './maps-support';
-import { callRPC } from './support';
+import { type CharacterBuild, callRPC } from './support';
 
 // Setup for the RP scene specs (Etapa 7, MR-015), through the API: these
 // tests prove the scene screens, not the campaign, character and map forms
@@ -63,7 +63,8 @@ export async function addActionRPC(page: Page, table: { campaignId: string; mapI
  * session and "Estrada do Vale" as its current map, with three scene points.
  * With `seed` the cart has the five actions of the artboards and the guard post
  * three of them; without it no point has an action (the editor test adds its own).
- * `sheet` changes Pensantus's sheet (another race, for the halfling's Lucky).
+ * `sheet` changes Pensantus's sheet (another race, for the halfling's Lucky);
+ * `build` makes the player's character another one (another name).
  * Master and player pages must be signed in as each; neither navigates.
  */
 export async function tableForScenes(
@@ -72,8 +73,9 @@ export async function tableForScenes(
   name: string,
   seed = true,
   sheet: Record<string, unknown> = {},
+  build?: CharacterBuild,
 ): Promise<SceneTable> {
-  const base = await tableForMaps(masterPage, playerPage, name, false, sheet);
+  const base = await tableForMaps(masterPage, playerPage, name, false, sheet, build);
   const sessionId = await startSessionRPC(masterPage, base.campaignId);
   await masterPage.goto('/');
   const image = await uploadImageRPC(masterPage, base.campaignId, 'Estrada do Vale', await canvasPng(masterPage, 2000, 1400, 'Estrada do Vale'));

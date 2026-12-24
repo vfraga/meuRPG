@@ -8,6 +8,16 @@ import type { MapsClient, PointChanges } from '../../../core/maps/maps-client';
 import type { EditorSelection } from './editor-selection';
 import { type PointPresets, newPointBody } from './new-point';
 
+/** What the editor asks of whichever point panel is open. */
+export interface PointPanelApi {
+  /** What "Salvar ponto" sends; `null` when nothing changed or the form breaks a rule (the fields say which). */
+  changes(): PointChanges | null;
+  /** The save worked: what was not typed since `changes()` is what the server kept. */
+  adopt(point: MapPoint): void;
+  unsaved(): boolean;
+  discard(): void;
+}
+
 /** What the point panels need from the editor. */
 export interface EditorPointSavesHost {
   readonly api: Pick<MapsClient, 'updatePoint' | 'deletePoint' | 'createPoint'>;
@@ -15,8 +25,7 @@ export interface EditorPointSavesHost {
   campaignId(): string;
   mapId(): string;
   selectedPoint(): MapPoint | null;
-  /** The open point panel's `changes()`; `undefined` when there is none. */
-  panelChanges(): PointChanges | null | undefined;
+  panel(): PointPanelApi | undefined;
   /** Whether a move of this point is still on its way. */
   movePending(pointId: string): boolean;
   /** The kind waiting for a click on the map. */
@@ -38,19 +47,21 @@ export class EditorPointSaves {
     const { host } = this;
     const point = host.selectedPoint();
     const mapId = host.mapId();
-    const changes = host.panelChanges();
-    if (!point || !mapId || changes === undefined) {
+    const panel = host.panel();
+    const changes = panel?.changes();
+    if (!point || !mapId || !panel || changes === undefined) {
       return false;
     }
     if (changes === null) {
       // Nothing changed, or the draft breaks a rule (the fields say which).
-      return !this.sel.dirty();
+      return !panel.unsaved();
     }
     host.saving.set(true);
     this.sel.setPanelError(null);
     try {
       const saved = await host.api.updatePoint(host.campaignId(), mapId, point.id, changes);
       this.put(saved);
+      panel.adopt(saved);
       host.message.set(`${saved.name} salvo.`);
       return true;
     } catch (err) {

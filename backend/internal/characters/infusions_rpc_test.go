@@ -749,6 +749,7 @@ func (it *infusedTable) secondArtificer(t *testing.T) *charactersv1.Character {
 	sheet.GetFull().WeaponKeys = []string{infusionMace}
 	sheet.GetFull().ArmorKey = infusionLeather
 	sheet.GetFull().SkillProficiencyKeys = []string{"skill:arcana", "skill:history"}
+	it.caio.payTableIncreases(t, it.campaign, sheet)
 	return it.caio.create(t, it.campaign, charactersv1.CharacterKind_CHARACTER_KIND_PLAYER, "Brisa", sheet)
 }
 

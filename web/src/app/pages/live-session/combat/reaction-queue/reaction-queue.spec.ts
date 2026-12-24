@@ -7,6 +7,7 @@ import { CombatState } from '../../../../core/combat/combat-state';
 import { combatant, encounter, reactionWindow } from '../../../../core/combat/combat-testing';
 import { nextTurn } from '../../../../../test-settle';
 import { ReactionQueue } from './reaction-queue';
+import { MasterReleases } from './master-releases';
 import { fakeCombatClient } from '../../../../core/combat/combat-client-testing';
 import { answerWarnings, warningError } from '../../../../shared/rule-warning/rule-warning-testing';
 import { MasterRule } from '../../../../../gen/meurpg/play/v1/rule_warning_pb';
@@ -64,6 +65,7 @@ describe("ReactionQueue, the master's side of the reaction windows", () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
+        MasterReleases,
         { provide: CombatClient, useValue: fakeCombatClient(api) },
         { provide: EffectsClient, useValue: effectsApi },
       ],

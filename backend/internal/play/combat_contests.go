@@ -403,7 +403,7 @@ func (s *Service) resolveAttackContest(ctx context.Context, r *contestRun) error
 	if err := s.mustBeInReach(ctx, r.c, r.v, r.cs, r.initiator, defender); err != nil {
 		return err
 	}
-	return mayAttack(r.initiator, false)
+	return mayAttack(r.initiator)
 }
 
 // spendContest spends what checkContestCost asked about, once nothing holds the roll.

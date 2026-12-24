@@ -126,7 +126,7 @@ func typedLegacySheet(typed bool) *charactersv1.CharacterSheet {
 		f.CantripKeys = []string{"spell:thaumaturgy"}
 		f.KnownSpellKeys = []string{"spell:hellish-rebuke", "spell:darkness"}
 	}
-	return s
+	return payIncreases(s)
 }
 
 // wantTypedLegacyIssues says the sheet raises spell_not_on_list at the typed cantrip and the first typed known spell, and still

@@ -326,7 +326,8 @@ type Effect struct {
 	// TextPT is an optional short Portuguese sentence for the sheet, in
 	// our own words. A note with a text becomes a Hint. In the text,
 	// {value} is replaced by Value's result with its sign ("+8") and {n}
-	// without it ("13"); a note may carry a Value just for that (a save
+	// without it ("13"). On a magic item's modifier with a When, it says why
+	// the item adds nothing. A note may carry a Value just for that (a save
 	// DC, a number of uses).
 	TextPT string `json:"text_pt,omitempty"`
 
@@ -642,7 +643,8 @@ func (x effectCompiler) straySpellAndRangeFields() error {
 // strayExtraDamage refuses the fields of extra_damage and spell_modifier on an effect of another type.
 func (x effectCompiler) strayExtraDamage() error {
 	e := x.e
-	if e.Type != "extra_damage" && (e.Dice != "" || e.DiceSides != 0 || e.Frequency != "" || e.NoCritDoubling) {
+	dice := (e.Dice != "" || e.DiceSides != 0) && e.Type != "spell_modifier" // spell_modifier's are its shape's to check
+	if e.Type != "extra_damage" && (dice || e.Frequency != "" || e.NoCritDoubling) {
 		return x.fail("dice, dice_sides, frequency and no_crit_doubling belong to extra_damage")
 	}
 	if !slices.Contains(damageTypeEffects, e.Type) && e.DamageType != "" {

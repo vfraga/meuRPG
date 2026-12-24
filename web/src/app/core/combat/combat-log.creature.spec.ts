@@ -95,6 +95,23 @@ describe('the line of a creature action', () => {
     expect(logLine(masked, '', PLAYER)?.notes).toBeUndefined();
   });
 
+  it('says a commanded creature used it, with its text below for who receives it (#874)', () => {
+    const used = (text?: string) =>
+      entry({
+        kind: CombatLogKind.SPELL_CAST,
+        actorId: 'c',
+        actorLabel: 'Canhão',
+        creatureAction: { actionNamePt: 'Clarão de Aviso', reminder: false, text },
+      });
+    const commanded = new Set(['c']);
+    const own = logLine(used('Uma luz sobe.'), '', { ...PLAYER, commanded });
+    expect(own?.text).toBe(' usou Clarão de Aviso');
+    expect(own?.notes).toEqual(['Uma luz sobe.']);
+    const other = logLine(used(), '', { ...PLAYER, commanded });
+    expect(other?.text).toBe(' usou Clarão de Aviso');
+    expect(other?.notes).toBeUndefined();
+  });
+
   it('writes an action with no roll as the reminder that spent the action', () => {
     const line = logLine(
       entry({

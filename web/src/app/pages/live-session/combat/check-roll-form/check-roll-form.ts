@@ -6,10 +6,12 @@ import { type RollNote, RollModeKind } from '../../../../../gen/meurpg/play/v1/c
 import { effectivePreference } from '../../../../core/campaigns/dice-labels';
 import type { CheckDie } from '../../../../core/combat/contest-client';
 import { modeLabel, noteLines } from '../../../../core/combat/contest-view';
+import type { ExtraDiceState } from '../../../../core/effects/extra-dice-state';
 import type { FavorSpend } from '../../../../core/play/favor-spend';
 import { FavorSpendBox } from '../../../../shared/favor-spend/favor-spend';
 import { MultiRoll, type RollField } from '../../../../shared/multi-roll/multi-roll';
 import { RollPicker } from '../../../../shared/roll-picker/roll-picker';
+import { ExtraDice } from '../../effects/extra-dice/extra-dice';
 
 /** The two d20 of a roll with advantage or disadvantage, in the order they are rolled. */
 const PAIR_FIELDS: readonly RollField[] = [
@@ -26,7 +28,7 @@ const PAIR_FIELDS: readonly RollField[] = [
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-check-roll-form',
-  imports: [FavorSpendBox, MultiRoll, RollPicker],
+  imports: [ExtraDice, FavorSpendBox, MultiRoll, RollPicker],
   template: `
     @if (favor(); as f) {
       <!-- The master's Inspiração (RN-43): above the roll; ticked, the form reads the mode it gives. -->
@@ -41,6 +43,11 @@ const PAIR_FIELDS: readonly RollField[] = [
           <li>{{ line }}</li>
         }
       </ul>
+    }
+    @if (extra(); as x) {
+      @if (x.fields().length > 0 && (typing() || !canApp())) {
+        <app-extra-dice class="extra" [fields]="x.fields()" [(faces)]="x.faces" />
+      }
     }
     @if (pair()) {
       <app-multi-roll
@@ -95,6 +102,11 @@ const PAIR_FIELDS: readonly RollField[] = [
       font-size: var(--mr-font-14);
       line-height: 20px;
       color: var(--mr-ink-muted);
+    }
+
+    .extra {
+      display: block;
+      margin-bottom: var(--mr-space-3);
     }
 
     .why {
@@ -158,6 +170,9 @@ export class CheckRollForm {
   /** The box of the master's Inspiração, for a roll of the player's own character; none for the master's roll of an NPC. The sheet
    * owns it, sends `spend_favor` with a ticked roll, and reads the mode the form shows from it. */
   readonly favor = input<FavorSpend | null>(null);
+  /** The dice an effect adds to a physical roll (Orientação, Bênção), asked for by the sheet that owns it once the server says
+   * the roll takes them; none for the rolls that send no such faces (contests, Hide). */
+  readonly extra = input<ExtraDiceState | null>(null);
 
   readonly roll = output<CheckDie>();
   readonly defer = output<void>();

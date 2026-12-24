@@ -92,8 +92,8 @@ const (
 	SourceSunlightAttack     = "sunlight_attack"
 	SourceSunlightPerception = "sunlight_perception"
 	SourceSunlightSave       = "sunlight_save"
-	// A racial advantage on saving throws against one kind of source (Brave, Fey Ancestry, Gnome Cunning,
-	// Dwarven Resilience); Source.Condition is the key of the trait.
+	// An advantage (or disadvantage) on saving throws against one kind of source (Brave, Fey Ancestry, a magic
+	// item...); Source.Condition is the key of the trait, feature or item that gives it.
 	SourceTaggedSave = "tagged_save"
 	// SourceTargetCreatureType is the advantage or disadvantage a spell gives a save because of the target's creature type
 	// (Blight: disadvantage for a plant); Source.Condition is the type's key.
@@ -108,9 +108,11 @@ const (
 	SourceSqueezed       = "squeezed"
 	SourceSqueezedSave   = "squeezed_save"
 	SourceSqueezedTarget = "squeezed_target"
+	// SourceConcentrationAdvantage is the advantage a table feature gives the save that keeps a concentration.
+	SourceConcentrationAdvantage = "concentration_advantage"
 )
 
-// What a saving throw can be against, for the racial advantages that hold only against one kind of source. A save
+// What a saving throw can be against, for the advantages that hold only against one kind of source. A save
 // lists every kind its source is: a spell's save is against magic, and against charm too when it charms.
 const (
 	AgainstMagic      = "magic"
@@ -119,10 +121,11 @@ const (
 	AgainstPoison     = "poison"
 )
 
-// TaggedSave is a racial advantage on saving throws that holds only against one kind of source (SRD 5.1: the
-// halfling's Brave, the elf's Fey Ancestry, the gnome's Gnome Cunning, the dwarf's Dwarven Resilience).
+// TaggedSave is an advantage on saving throws that holds only against one kind of source (SRD 5.1: the halfling's
+// Brave, the elf's Fey Ancestry, the gnome's Gnome Cunning, the dwarf's Dwarven Resilience; a table feature or a magic
+// item may give one too, or a disadvantage).
 type TaggedSave struct {
-	// Source is the key of the trait that gives it ("trait:brave").
+	// Source is the key of the trait, feature or item that gives it ("trait:brave").
 	Source string
 	// Against is the kind of source it holds against (an Against* constant).
 	Against string
@@ -314,8 +317,11 @@ type Creature struct {
 	// ArmorUntrained says it wears armor or a shield it is not proficient with: disadvantage
 	// on the checks, saves and weapon attacks that use Strength or Dexterity (SRD 5.1, "Armor").
 	ArmorUntrained bool
+	// ConcentrationAdvantage says a feature gives it advantage on the save that keeps a concentration
+	// (SaveScene.KeepsConcentration).
+	ConcentrationAdvantage bool
 
-	// TaggedSaves are the racial advantages that hold against one kind of source: they apply to a save that
+	// TaggedSaves are the advantages that hold against one kind of source: they apply to a save that
 	// says what it is against (SaveScene.Against).
 	TaggedSaves []TaggedSave
 	// Squeezed says it is in a space smaller than its own.
@@ -654,8 +660,10 @@ type SaveScene struct {
 	// Perception says the check is Wisdom (Perception): the Sunlight Sensitivity's check. The app has no
 	// per-check sense, so every Perception check counts as one that relies on sight.
 	Perception bool
+	// KeepsConcentration says the save is the Constitution save that keeps a concentration after damage.
+	KeepsConcentration bool
 	// Against lists what the saving throw is against (an Against* constant for each kind its source is), when the
-	// app knows it: the racial advantages on saves against a kind of source apply only then.
+	// app knows it: the advantages on saves against a kind of source apply only then.
 	Against []string
 	// TypeMode is the mode a spell gives the save for the creature's type (BlightSaveMode), ModeNormal when none; CreatureType
 	// is the type it reads.
@@ -677,7 +685,10 @@ func SaveMode(s SaveScene) []Source {
 	rs = append(rs, sourceRule{!s.Check && s.Creature.MagicResistance && slices.Contains(s.Against, AgainstMagic), SourceMagicResistance, ModeAdvantage, ""})
 	rs = append(rs, sourceRule{!s.Check && s.TypeMode != ModeNormal, SourceTargetCreatureType, s.TypeMode, s.CreatureType})
 	rs = append(rs, sourceRule{!s.Check && s.FightingCaster, SourceFightingCaster, ModeAdvantage, ""})
-	return append(appendRules(nil, rs), taggedSaveSources(s)...)
+	out := append(appendRules(nil, rs), taggedSaveSources(s)...)
+	return appendRules(out, []sourceRule{
+		{!s.Check && s.KeepsConcentration && s.Creature.ConcentrationAdvantage, SourceConcentrationAdvantage, ModeAdvantage, ""},
+	})
 }
 
 // ArmorSpoilsAbility says armor without proficiency spoils a roll made with the ability: only Strength
@@ -717,8 +728,8 @@ func saveRules(s SaveScene) []sourceRule {
 	}
 }
 
-// taggedSaveSources are the racial advantages a saving throw gets from what it is against: one source for each
-// trait that holds, in the order of the sheet. An ability check has none.
+// taggedSaveSources are the advantages a saving throw gets from what it is against: one source for each
+// trait, feature or item that holds, in the order of the sheet. An ability check has none.
 func taggedSaveSources(s SaveScene) []Source {
 	if s.Check {
 		return nil

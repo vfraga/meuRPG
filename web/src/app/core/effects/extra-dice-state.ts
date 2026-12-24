@@ -29,6 +29,8 @@ export class ExtraDiceState {
   readonly maneuverKey = computed(() => this.maneuver()?.key ?? '');
   /** The faces typed, aligned with the fields (`null` where one is empty or out of range). */
   readonly faces = signal<readonly (number | null)[]>([]);
+  /** The sentence about these dice (a die asked for, or missing), for a sheet that shows it only while its question lasts. */
+  readonly alert = signal('');
 
   /** Reads a refusal; when it is "the roll takes N more dice" the fields appear and the sentence to show is returned, else `''`. */
   fromRefusal(err: unknown): string {

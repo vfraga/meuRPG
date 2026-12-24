@@ -12,6 +12,7 @@ import {
   type AttackDie,
   type PairDie,
   type PoolDie,
+  type RayDie,
   type AttackResult,
   type AreaChoice,
   type CastExtras,
@@ -45,8 +46,9 @@ export function castExtrasBody(extras: CastExtras) {
   };
 }
 
-/** The roll of a cast as the request's oneof: the app rolls, a typed pool sum, or a typed d20. */
-export function castRollOneof(die: AttackDie | PoolDie | PairDie | null) {
+/** The roll of a cast as the request's oneof: the app rolls, a typed pool sum, or a typed d20. A pair and the faces of
+ * several rays go in their own fields, with no oneof set. */
+export function castRollOneof(die: AttackDie | PoolDie | PairDie | RayDie | null) {
   if (!die) {
     return { case: undefined };
   }
@@ -96,4 +98,12 @@ export function need<T>(value: T | undefined, call: string): T {
     throw new Error(`${call} answered without its result`);
   }
   return value;
+}
+
+/** The physical dice of each ray, for `ray_rolls`: its d20 and, on a target with duplicates, theirs. */
+export function rayRollsBody({ rays, duplicates }: RayDie) {
+  return rays.map((faces, i) => ({
+    d20Faces: [...faces],
+    ...(duplicates?.[i] ? { duplicateD20Face: duplicates[i] } : {}),
+  }));
 }

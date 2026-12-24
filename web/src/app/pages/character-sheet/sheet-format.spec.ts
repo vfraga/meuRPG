@@ -13,7 +13,7 @@ import {
   spellGroups,
   scoreAboveWayOut,
   spellSlotRows,
-  spellStateSummary,
+  spellRestSummary,
   stateTagLabel,
 } from './sheet-format';
 
@@ -255,6 +255,8 @@ describe('spellGroups', () => {
     namePt: key,
     level,
     prepared: true,
+    alwaysPrepared: false,
+    alwaysPreparedSourcePt: '',
     ritual: false,
     concentration: false,
     reaction: false,
@@ -285,7 +287,7 @@ describe('spellGroups', () => {
     expect(groups[1].rows[0].tags).toEqual(['Ritual', 'Concentração', 'Reação']);
     // A class that knows its spells has no preparation to say.
     expect(groups.flatMap((g) => g.rows.map((r) => r.state))).toEqual(['', '', '']);
-    expect(spellStateSummary(groups)).toBe('');
+    expect(spellRestSummary(groups)).toBe('');
   });
 
   it('tells prepared from the spellbook, and from known for a class without a book', () => {
@@ -293,10 +295,10 @@ describe('spellGroups', () => {
     const book = spellGroups(spells, [caster({ spellsPreparedMax: 4, spellbook: true })]);
     expect(book[1].rows.map((r) => r.state)).toEqual(['Preparada', 'No grimório']);
     expect(book[0].rows[0].state).toBe('');
-    expect(spellStateSummary(book)).toBe('1 preparada e 1 só no grimório.');
+    expect(spellRestSummary(book)).toBe('1 só no grimório.');
     const cleric = spellGroups(spells, [caster({ spellsPreparedMax: 4 })]);
     expect(cleric[1].rows.map((r) => r.state)).toEqual(['Preparada', 'Conhecida']);
-    expect(spellStateSummary(cleric)).toBe('1 preparada e 1 só conhecida.');
+    expect(spellRestSummary(cleric)).toBe('1 só conhecida.');
   });
 });
 

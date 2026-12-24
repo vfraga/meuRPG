@@ -309,7 +309,7 @@ describe('CastSheet: what "Conjurar" waits for', () => {
     expect(many.sheet.missing()).toBe('Escolha pelo menos um alvo.');
   });
 
-  it('asks for one target at a time for a spell attack with physical dice', async () => {
+  it('takes several targets of a spell attack with physical dice, one typed d20 each', async () => {
     const details = {
       spell: { level: 1 },
       attackType: SpellAttackType.RANGED,
@@ -324,7 +324,7 @@ describe('CastSheet: what "Conjurar" waits for', () => {
     });
     sheet.toggle('g1');
     sheet.toggle('g2');
-    expect(sheet.missing()).toBe('Com dados físicos, escolha um alvo por vez.');
+    expect(sheet.missing()).toBe('');
   });
 });
 

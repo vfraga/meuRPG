@@ -23,8 +23,8 @@ import (
 const (
 	// SummonAttackNone: it can't attack (a familiar).
 	SummonAttackNone = "none"
-	// SummonAttackReaction: it attacks only with its reaction (any familiar of a
-	// warlock with the Pact of the Chain).
+	// SummonAttackReaction: any familiar of a warlock with the Pact of the Chain,
+	// which attacks only with its reaction, one attack its warlock gives up.
 	SummonAttackReaction = "reaction"
 	// SummonAttackFull: it acts in combat as any creature.
 	SummonAttackFull = "full"
@@ -398,8 +398,8 @@ func (c *Content) unlockedForms(def *summonDef, forms []SummonForm, b Build) []S
 		for _, k := range u.creatures {
 			forms = append(forms, SummonForm{Key: k})
 		}
-		// The feature changes the familiar whatever its form: the SRD lets
-		// a Pact of the Chain warlock's familiar attack with its reaction.
+		// The feature changes the familiar whatever its form: the SRD lets a
+		// Pact of the Chain warlock give up an attack for one of the familiar's.
 		for i := range forms {
 			forms[i].Attack = u.attack
 		}

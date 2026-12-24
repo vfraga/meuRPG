@@ -1,0 +1,104 @@
+<p class="mr-visually-hidden" role="status">{{ said() }}</p>
+
+@for (v of views(); track v.key) {
+  <section
+    class="block"
+    [attr.data-missing]="v.done ? null : ''"
+    [attr.aria-label]="'Incremento no Valor de Habilidade, ' + v.of"
+  >
+    <header class="block__head">
+      <h3 class="block__title" [id]="v.id" tabindex="-1">Incremento no Valor de Habilidade</h3>
+      @if (v.done) {
+        <span class="mr-tag mr-tag--success"><mat-icon aria-hidden="true">check</mat-icon>Feito</span>
+      } @else {
+        <span class="mr-tag mr-tag--pending">Falta escolher</span>
+      }
+    </header>
+    <p class="block__of">{{ v.of }}</p>
+
+    @if (v.owed === 0) {
+      <p class="block__why">
+        <mat-icon aria-hidden="true">info</mat-icon>
+        <span>Já feito em “Bônus manuais”: {{ v.paid }}.</span>
+      </p>
+    } @else if (incomplete()) {
+      <p class="block__why" role="status">
+        <mat-icon aria-hidden="true">block</mat-icon>
+        <span>Preencha os seis valores primeiro.</span>
+      </p>
+    } @else if (v.folded) {
+      <div class="done">
+        <span class="done__value">{{ v.result }}</span>
+        <button
+          matButton="outlined"
+          type="button"
+          class="done__change"
+          [attr.aria-label]="'Mudar o incremento de ' + v.of"
+          (click)="unfold(v)"
+        >
+          Mudar
+        </button>
+      </div>
+    } @else {
+      @if (v.owed === 1) {
+        <p class="block__one">+1 em uma habilidade</p>
+      } @else {
+        <div class="mode" role="radiogroup" [attr.aria-label]="'Como aumentar, ' + v.of">
+          <label class="mode__opt" [class.mode__opt--on]="v.mode === 'one'">
+            <input
+              type="radio"
+              class="mode__input"
+              [name]="v.id + '-mode'"
+              [checked]="v.mode === 'one'"
+              (change)="setMode(v, 'one')"
+            />
+            +2 em uma habilidade
+          </label>
+          <label class="mode__opt" [class.mode__opt--on]="v.mode === 'two'">
+            <input
+              type="radio"
+              class="mode__input"
+              [name]="v.id + '-mode'"
+              [checked]="v.mode === 'two'"
+              (change)="setMode(v, 'two')"
+            />
+            +1 em duas
+          </label>
+        </div>
+      }
+      <div [attr.role]="v.mode === 'two' ? 'group' : 'radiogroup'" [attr.aria-labelledby]="v.id">
+        <ul class="rows">
+          @for (r of v.rows; track r.key) {
+            <li class="rows__item">
+              <label class="row" [class.row--off]="r.off" [class.row--why]="r.why">
+                <input
+                  class="row__input"
+                  [type]="v.mode === 'two' ? 'checkbox' : 'radio'"
+                  [name]="v.id"
+                  [checked]="r.picked"
+                  [attr.aria-label]="r.name + ' (incremento)'"
+                  [attr.aria-disabled]="r.off ? 'true' : null"
+                  [attr.aria-describedby]="r.id"
+                  (click)="refuse($event, r)"
+                  (change)="choose(v, r)"
+                />
+                <span class="row__mark" [class.row__mark--radio]="v.mode === 'one'" aria-hidden="true"></span>
+                <span class="row__name">{{ r.name }}</span>
+                <span class="row__score" [id]="r.id">
+                  <span class="row__n" [class.row__n--moved]="r.picked">{{ r.score }}</span>
+                  <span class="row__note">{{ r.note }}</span>
+                </span>
+              </label>
+            </li>
+          }
+        </ul>
+      </div>
+      <p class="block__foot">
+        @if (v.mode === 'two') {
+          Marque duas.
+        }
+        Valores já com os bônus de raça. Nenhum passa de 20.
+      </p>
+    }
+  </section>
+}

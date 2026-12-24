@@ -1,8 +1,12 @@
+import { PreparedSpellsClient } from '../../core/characters/prepared-spells';
 import { create } from '@bufbuild/protobuf';
 import {
   EncounterBlockedReason,
   EncounterBlockedSchema,
 } from '../../../gen/meurpg/play/v1/combat_pb';
+import { AuthService } from '../../core/auth/auth.service';
+import { CONNECT_TRANSPORT } from '../../core/connect/transport';
+import { browserAsks, fakeSession, stubAssign } from '../../shared/leave-question/sign-out-testing';
 import { Injectable, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -210,6 +214,7 @@ function fullSheet(overrides: Partial<FullSheetVm> = {}): FullSheetVm {
     kind: 'full',
     weaponMarks: [],
     attunement: { entries: [], attuned: 0 },
+    preparedSpellsCounted: 0,
     abilities: ABILITY_KEYS.map((key) => ({ key, score: 10, modifier: 0 })),
     proficiencyBonus: 2,
     savingThrows: [],
@@ -311,6 +316,7 @@ function vm(overrides: Partial<CharacterSheetVm> = {}): CharacterSheetVm {
     canRequestChanges: false,
     canResubmit: false,
     canRevive: false,
+    canPrepareSpells: false,
     review: null,
     isMaster: false,
     playerDisplayName: 'Vinicius',
@@ -584,6 +590,8 @@ describe('CharacterSheetPage', () => {
       ritual: false,
       concentration: false,
       reaction: false,
+      alwaysPrepared: false,
+      alwaysPreparedSourcePt: '',
       ...over,
     });
     const wizard = (spellbook: boolean, spells: ReturnType<typeof spell>[]) =>
@@ -641,7 +649,8 @@ describe('CharacterSheetPage', () => {
       expect(rows(groups[1])[0]).toBe('Detectar Magia Ritual Concentração No grimório');
       expect(rows(groups[1])[1]).toBe('Escudo Arcano Reação Preparada');
       expect(rows(groups[2])[0]).toBe('Teia Concentração Preparada');
-      expect(text(el.querySelector('.spells'))).toContain('2 preparadas e 1 só no grimório.');
+      expect(text(el.querySelector('.att-head'))).toContain('0 de 7 preparadas');
+      expect(text(el.querySelector('.att-rest'))).toBe('1 só no grimório.');
     });
 
     it('says nothing of preparation for a class that knows its spells', async () => {
@@ -970,6 +979,189 @@ describe('CharacterSheetPage', () => {
     expect(el.textContent).not.toContain('Marcar como morto');
     // RN-11: the notes RPC is never even called for a player.
     expect(fake.getMasterNotesCalls).toEqual([]);
+  });
+
+  it('asks before leaving with notes typed and not saved (#1641)', async () => {
+    configure();
+    fake.getCharacterSheetFn = () =>
+      Promise.resolve(vm({ isMaster: true, canAccessMasterNotes: true }));
+    fake.getMasterNotesFn = () => Promise.resolve('Teme o fogo.');
+    const fixture = TestBed.createComponent(CharacterSheetPage);
+    const settle = async () => {
+      fixture.detectChanges();
+      await nextTurn();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    await settle();
+    const el = fixture.nativeElement as HTMLElement;
+    const page = fixture.componentInstance as unknown as {
+      confirmLeave?(): boolean | Promise<boolean>;
+    };
+    const leave = () => page.confirmLeave?.();
+    const type = async (value: string) => {
+      const field = el.querySelector('textarea')!;
+      field.value = value;
+      field.dispatchEvent(new Event('input'));
+      await settle();
+    };
+    const press = async (label: string) => {
+      Array.from(el.querySelectorAll('button'))
+        .find((b) => b.textContent?.trim() === label)!
+        .click();
+      await settle();
+    };
+    const prevented = () => {
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+
+    expect(leave()).toBe(true);
+    await type('Teme o fogo. E a água.');
+    await type('Teme o fogo.');
+    expect(leave()).toBe(true);
+    expect(prevented()).toBe(false);
+    await type('Teme o fogo. E a água.');
+    expect(prevented()).toBe(true);
+    const answer = leave();
+    await settle();
+    expect(el.textContent).toContain('Sair sem salvar?');
+    expect(el.textContent).toContain('O que você escreveu nas notas ainda não foi salvo.');
+    await press('Continuar editando');
+    expect(await answer).toBe(false);
+    await press('Salvar notas');
+    expect(leave()).toBe(true);
+    expect(prevented()).toBe(false);
+  });
+
+  describe('every way out asks (#1641)', () => {
+    let session: ReturnType<typeof fakeSession>;
+    let location: ReturnType<typeof stubAssign>;
+
+    beforeEach(() => {
+      session = fakeSession();
+      location = stubAssign();
+    });
+    afterEach(() => location.restore());
+
+    async function open(character: CharacterSheetVm) {
+      TestBed.overrideProvider(CONNECT_TRANSPORT, { useValue: session.provider.useValue });
+      configure();
+      const auth = TestBed.inject(AuthService);
+      await auth.refresh();
+      fake.getCharacterSheetFn = () => Promise.resolve(character);
+      fake.getMasterNotesFn = () => Promise.resolve('');
+      const fixture = TestBed.createComponent(CharacterSheetPage);
+      const settle = async () => {
+        fixture.detectChanges();
+        await nextTurn();
+        await fixture.whenStable();
+        fixture.detectChanges();
+      };
+      await settle();
+      const el = fixture.nativeElement as HTMLElement;
+      const page = fixture.componentInstance as unknown as {
+        confirmLeave(): boolean | Promise<boolean>;
+      };
+      const type = async (selector: string, value: string) => {
+        const field = el.querySelector<HTMLInputElement>(selector)!;
+        field.value = value;
+        field.dispatchEvent(new Event('input'));
+        await settle();
+      };
+      const press = async (label: string) => {
+        buttonWithText(el, label)!.click();
+        await settle();
+      };
+      return { auth, el, page, type, press, settle };
+    }
+    const pendingForMaster = () =>
+      vm({ state: 'pending', canApprove: true, isMaster: true, canRequestChanges: true });
+    const master = () => vm({ isMaster: true, canAccessMasterNotes: true });
+
+    it('"Sair" asks first: "Continuar editando" keeps the session and the text', async () => {
+      const { auth, el, type, press, settle } = await open(master());
+      await type('app-master-notes textarea', 'Teme o fogo.');
+      const out = auth.signOut();
+      await settle();
+      expect(el.textContent).toContain('O que você escreveu nas notas ainda não foi salvo.');
+      await press('Continuar editando');
+      await out;
+      expect(session.calls).not.toContain('SignOut');
+      expect(el.querySelector<HTMLTextAreaElement>('app-master-notes textarea')!.value).toBe(
+        'Teme o fogo.',
+      );
+    });
+
+    it('"Sair e descartar" ends the session with no second question', async () => {
+      const { auth, el, type, press, settle } = await open(master());
+      await type('app-master-notes textarea', 'Teme o fogo.');
+      const out = auth.signOut();
+      await settle();
+      await press('Sair e descartar');
+      await out;
+      expect(session.calls).toContain('SignOut');
+      expect(location.assign).toHaveBeenCalledWith('/');
+      expect(el.textContent).not.toContain('Sair sem salvar?');
+      expect(browserAsks()).toBe(false);
+    });
+
+    it('asks about the story, only once something was typed', async () => {
+      const { el, page, type, press, settle } = await open(vm({ canEditStory: true }));
+      await press('Editar história');
+      expect(page.confirmLeave()).toBe(true);
+      await type('app-story-panel textarea', '   ');
+      expect(page.confirmLeave()).toBe(true);
+      await type('app-story-panel textarea', 'Nasceu num porto.');
+      expect(browserAsks()).toBe(true);
+      void page.confirmLeave();
+      await settle();
+      expect(el.textContent).toContain('O que você escreveu na história ainda não foi salvo.');
+    });
+
+    it('asks about the reason of "Pedir ajustes", only once something was typed', async () => {
+      const { el, page, type, press, settle } = await open({
+        ...pendingForMaster(),
+        canRequestChanges: true,
+      });
+      await press('Pedir ajustes');
+      expect(page.confirmLeave()).toBe(true);
+      await type('app-request-changes textarea', 'Falta o antecedente.');
+      expect(browserAsks()).toBe(true);
+      void page.confirmLeave();
+      await settle();
+      expect(el.textContent).toContain(
+        'O que você escreveu no pedido de ajustes ainda não foi salvo.',
+      );
+    });
+
+    it('asks nothing once "Recusar personagem" deleted the character', async () => {
+      const { el, page, type, press } = await open({
+        ...pendingForMaster(),
+        canAccessMasterNotes: true,
+      });
+      vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      fake.rejectCharacterFn = () => Promise.resolve();
+      await type('app-master-notes textarea', 'Teme o fogo.');
+      await press('Recusar personagem');
+      await press('Confirmar recusa');
+      expect(page.confirmLeave()).toBe(true);
+      expect(browserAsks()).toBe(false);
+      expect(el.textContent).not.toContain('Sair sem salvar?');
+    });
+
+    it('still asks after a refusal that failed', async () => {
+      const { type, press } = await open({
+        ...pendingForMaster(),
+        canAccessMasterNotes: true,
+      });
+      fake.rejectCharacterFn = () => Promise.reject(new ConnectError('gone', Code.NotFound));
+      await type('app-master-notes textarea', 'Teme o fogo.');
+      await press('Recusar personagem');
+      await press('Confirmar recusa');
+      expect(browserAsks()).toBe(true);
+    });
   });
 
   it('loads and shows the master notes panel for the master, never for a player', async () => {
@@ -4018,5 +4210,124 @@ describe('CharacterSheetPage: a write that fails, or lands after the person left
       'spell:none',
     );
     expect(fake.spellDetailsCalls).toEqual([]);
+  });
+});
+
+describe('CharacterSheetPage: "Mudar" of the prepared spells', () => {
+  let fake: FakeCharacterSheetSource;
+  let dialogResult: 'saved' | undefined;
+  const opened: unknown[] = [];
+
+  const preparer = (overrides: Partial<CharacterSheetVm> = {}) =>
+    vm({
+      state: 'locked',
+      // A player cannot edit a locked sheet.
+      canEdit: false,
+      canPrepareSpells: true,
+      sheet: fullSheet({
+        preparedSpellsCounted: 4,
+        spellcasting: [
+          {
+            className: 'Druida',
+            ability: 'wis',
+            saveDc: 13,
+            attackBonus: 5,
+            cantripsKnown: 2,
+            spellsPreparedMax: 8,
+            spellsKnownMax: 0,
+            spellbook: false,
+          },
+        ],
+      }),
+      ...overrides,
+    });
+
+  async function render(...reads: CharacterSheetVm[]) {
+    dialogResult = 'saved';
+    opened.length = 0;
+    const opener = {
+      open: (_c: unknown, config: { data: unknown }) => {
+        opened.push(config.data);
+        return { afterClosed: () => of(dialogResult), afterDismissed: () => of(dialogResult) };
+      },
+    };
+    TestBed.configureTestingModule({
+      imports: [CharacterSheetPage],
+      providers: [
+        { provide: CharacterSheetSource, useClass: FakeCharacterSheetSource },
+        { provide: ActivatedRoute, useValue: activatedRouteFor('camp-1', 'char-1') },
+        { provide: MatDialog, useValue: opener },
+        { provide: MatBottomSheet, useValue: opener },
+        { provide: PreparedSpellsClient, useValue: { fighting: () => Promise.resolve(true) } },
+        ...xpProviders(),
+      ],
+    });
+    fake = TestBed.inject(CharacterSheetSource) as unknown as FakeCharacterSheetSource;
+    openSessions.set([{ campaignId: 'camp-1' } as OpenSessionVm]);
+    xpWatcher.follow.mockClear();
+    let n = 0;
+    fake.getCharacterSheetFn = () => Promise.resolve(reads[Math.min(n++, reads.length - 1)]);
+    const fixture = TestBed.createComponent(CharacterSheetPage);
+    const settle = async () => {
+      fixture.detectChanges();
+      await nextTurn();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    await settle();
+    const el = fixture.nativeElement as HTMLElement;
+    const call = () => xpWatcher.follow.mock.calls.at(-1)!;
+    return {
+      el,
+      settle,
+      reads: () => n,
+      line: () => el.querySelector('.att-head')!.textContent!.replace(/\s+/g, ' ').trim(),
+      button: () => el.querySelector<HTMLButtonElement>('.att-head button'),
+      form: (who: string | null) => call()[4]!(who),
+      vitals: (over: Partial<VitalsVm>) =>
+        call()[5]!(pensantusVitals({ characterId: 'char-1', revision: 1, ...over })),
+    };
+  }
+
+  afterEach(() => openSessions.set([]));
+
+  it('opens the sheet, then says it was saved and reads the character again', async () => {
+    const t = await render(preparer(), preparer({ canPrepareSpells: false }));
+    expect(t.line()).toContain('4 de 8 preparadas');
+    t.button()!.click();
+    await t.settle();
+    expect(opened).toEqual([
+      expect.objectContaining({ campaignId: 'camp-1', characterId: 'char-1', isMaster: false }),
+    ]);
+    expect(t.el.querySelector('.att-saved')!.textContent).toContain('Magias preparadas salvas.');
+    expect(t.line()).toContain('Muda num descanso longo');
+  });
+
+  it('follows the window the vitals say, and reads the sheet again on the news', async () => {
+    const t = await render(preparer({ canPrepareSpells: false }), preparer());
+    expect(t.line()).toContain('Muda num descanso longo');
+    t.vitals({ prepareOpen: true });
+    t.form('char-1');
+    await t.settle();
+    expect(t.reads()).toBe(2);
+    expect(t.button()!.getAttribute('aria-disabled')).not.toBe('true');
+  });
+
+  it("dashes the player's button in a combat, and reads again when the combat changes", async () => {
+    const t = await render(preparer({ canPrepareSpells: false }), preparer());
+    t.vitals({ prepareOpen: true });
+    await t.settle();
+    expect(t.el.textContent).toContain('Só fora do combate');
+    t.form(null);
+    await t.settle();
+    expect(t.el.textContent).not.toContain('Só fora do combate');
+  });
+
+  it('always offers the master "Mudar"', async () => {
+    const t = await render(preparer({ isMaster: true }));
+    t.vitals({ prepareOpen: false });
+    await t.settle();
+    t.button()!.click();
+    expect(opened).toEqual([expect.objectContaining({ isMaster: true })]);
   });
 });

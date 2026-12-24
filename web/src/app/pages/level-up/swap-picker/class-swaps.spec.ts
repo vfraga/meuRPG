@@ -118,7 +118,7 @@ describe('SwapPicker: "Invocação mística" and "Magia conhecida"', () => {
       'Invocação mística',
       'Magia conhecida',
     ]);
-    expect(p.el.querySelector('app-pick-list')).toBeNull();
+    expect(p.el.querySelector('app-choice-list')).toBeNull();
     expect(d.missingIn('picks')).toEqual([]);
   });
 

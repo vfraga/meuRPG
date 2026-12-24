@@ -293,6 +293,11 @@ test(
       await pick(p, 'Antecedente', 'Acólito');
       await p.getByRole('tab', { name: 'Habilidades' }).click();
       await method(p, 'Digitar');
+      // Level 4 gives an Ability Score Improvement: the player's sheet is not created with it open.
+      await p
+        .getByRole('region', { name: 'Incremento no Valor de Habilidade, Bruxo · nível 4' })
+        .getByRole('radio', { name: 'Carisma (incremento)' })
+        .check();
 
       await p.getByRole('tab', { name: /Escolhas/ }).click();
       const pact = p.getByRole('region', { name: /Dádiva do Pacto/ });

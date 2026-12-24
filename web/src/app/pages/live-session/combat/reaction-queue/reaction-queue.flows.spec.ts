@@ -9,6 +9,7 @@ import { EffectsClient } from '../../../../core/effects/effects-client';
 import { RollAnimator } from '../../../../shared/roll-overlay/roll-animator';
 import { settle } from '../../../../../test-settle';
 import { ReactionQueue } from './reaction-queue';
+import { MasterReleases } from './master-releases';
 import { heldReroll } from '../../../../core/held-rolls/held-roll-testing';
 import { fakeCombatClient } from '../../../../core/combat/combat-client-testing';
 
@@ -102,6 +103,7 @@ describe('ReactionQueue, the answers and what each card says', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
+        MasterReleases,
         { provide: CombatClient, useValue: fakeCombatClient(api) },
         { provide: EffectsClient, useValue: effectsApi },
         { provide: RollAnimator, useValue: animator },

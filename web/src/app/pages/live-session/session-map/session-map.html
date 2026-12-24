@@ -9,10 +9,13 @@
         <mat-icon aria-hidden="true">open_in_full</mat-icon>Ver mapa
       </a>
     </div>
-    @if (searchable()) {
-      <button matButton="outlined" type="button" class="map__search" (click)="searchTraps.emit()">
-        <mat-icon aria-hidden="true">search</mat-icon>Procurar armadilhas
-      </button>
+    @if (walker(); as walk) {
+      <!-- With no scene open (#1645) this card is where the player moves: who moves, then "Mover Duda" and "Procurar armadilhas" in halves. -->
+      <app-player-move paired [mover]="walk.mover" [state]="state()" [characterId]="walk.token.characterId" [name]="walk.token.name">
+        <ng-container *ngTemplateOutlet="trapSearch" />
+      </app-player-move>
+    } @else {
+      <ng-container *ngTemplateOutlet="trapSearch" />
     }
     @if (fogOn()) {
       <app-fog-player-tools
@@ -244,11 +247,7 @@
             }
           </div>
           <div class="map__actions">
-            @if (searchable()) {
-              <button matButton="outlined" type="button" class="map__search" (click)="searchTraps.emit()">
-                <mat-icon aria-hidden="true">search</mat-icon>Procurar armadilhas
-              </button>
-            }
+            <ng-container *ngTemplateOutlet="trapSearch" />
             @if (inTab()) {
               <a matButton class="map__tabopen" [routerLink]="['/campaigns', campaignId(), 'maps', map()?.id]" [queryParams]="{ from: 'session' }">
                 <mat-icon aria-hidden="true">fullscreen</mat-icon>Ver mapa
@@ -336,9 +335,9 @@
         <ng-container *ngTemplateOutlet="pointsBlock" />
       }
     
-      @if (!isMaster() && mover() && ownToken() && (inTab() || !phone())) {
+      @if ((inTab() || !phone()) && walker(); as walk) {
         <!-- Who moves the tokens (C9-01 to C9-03): the line under the map, and "Mover Brisa" when the master let the players move. -->
-        <app-player-move [mover]="mover()!" [state]="state()" [characterId]="ownToken()!.characterId" [name]="ownToken()!.name" [drag]="canDrag()" />
+        <app-player-move [mover]="walk.mover" [state]="state()" [characterId]="walk.token.characterId" [name]="walk.token.name" [drag]="canDrag()" />
       }
     }
     @case ('error') {
@@ -370,3 +369,12 @@
   </div>
 </section>
 }
+
+<!-- "Procurar armadilhas", the player's: in the phone's card, and under the map with no fog. -->
+<ng-template #trapSearch>
+  @if (searchable()) {
+    <button matButton="outlined" type="button" class="map__search" [class.mr-button--ink]="sideBySide()" [class.map__search--half]="sideBySide()" (click)="searchTraps.emit()">
+      <mat-icon aria-hidden="true">search</mat-icon>Procurar armadilhas
+    </button>
+  }
+</ng-template>

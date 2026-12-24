@@ -12,6 +12,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rollnote"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
@@ -25,7 +26,7 @@ import (
 type preparedCheck struct {
 	skill string
 	n     checkNumbers
-	notes []rollNote
+	notes []rollnote.Note
 	mode  combat.CheckMode
 	// floor is the lowest number the check's d20 counts as: the table's minimum of a check, or Reliable Talent.
 	floor rollFloor

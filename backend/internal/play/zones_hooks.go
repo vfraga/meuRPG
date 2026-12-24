@@ -265,7 +265,7 @@ func (z *zone) endsOn(s grid.Space) bool {
 
 // zonesAtTurnEnd is what the end of a creature's part of the turn does to the zones.
 // Each zone that asks for the creatures that end their turn inside (Grease, Wall of Fire) opens its saving throw or its damage.
-func (s *Service) zonesAtTurnEnd(ctx context.Context, c *combatTx, who playdb.Combatant) error {
+func (s *Service) zonesAtTurnEnd(ctx context.Context, c *combatTx, who playdb.Combatant, round int32) error {
 	if isTheatre(c.enc) || c.enc.Status != statusActive || !placed(who) {
 		return nil
 	}
@@ -278,12 +278,12 @@ func (s *Service) zonesAtTurnEnd(ctx context.Context, c *combatTx, who playdb.Co
 	if err != nil {
 		return err
 	}
-	mark := currentMark(c) + ":end"
+	mark := turnMark(round, conv.OrZero(c.enc.CurrentCombatantID)) + ":end"
 	for _, z := range zs {
 		if !z.endsOn(spaceOf(cs, who)) {
 			continue
 		}
-		if err := s.catchByID(ctx, c, zoneCatch{z: z, why: zoneWhyEnd, mark: mark, round: c.enc.Round}, who.ID); err != nil {
+		if err := s.catchByID(ctx, c, zoneCatch{z: z, why: zoneWhyEnd, mark: mark, round: round}, who.ID); err != nil {
 			return err
 		}
 	}

@@ -144,6 +144,25 @@
   font-weight: 700;
 }
 
+// A row that is off, as the sheet's increase draws it: dashed box, dimmed name, the server's reason under the name.
+.row--off {
+  .row__mark {
+    border-style: dashed;
+  }
+
+  .row__name {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+}
+
+.row__why {
+  display: block;
+  font-size: var(--mr-font-14);
+  font-weight: 400;
+  line-height: 18px;
+}
+
 .row__score {
   display: flex;
   min-width: 0;

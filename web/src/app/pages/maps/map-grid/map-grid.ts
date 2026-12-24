@@ -1,4 +1,14 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -12,9 +22,11 @@ import { CampaignsService } from '../../../core/campaigns/campaigns.service';
 import { MAX_COLUMNS, MIN_COLUMNS, gridRows } from '../../../core/combat/combat-grid';
 import { formatMeters, squaresToMeters } from '../../../core/units';
 import { factorLabel, maxDrawnColumns } from '../../../core/maps/calibration';
+import { decodeLayers, gridWouldErase } from '../../../core/maps/layers';
 import { mapErrorMessage } from '../../../core/maps/map-errors';
 import { MapsClient } from '../../../core/maps/maps-client';
 import { CombatMap } from '../../../shared/combat-map/combat-map';
+import { MapAsk } from '../../../shared/map-ask/map-ask';
 
 type Phase = 'loading' | 'ready' | 'gone' | 'forbidden' | 'error';
 
@@ -27,11 +39,19 @@ const DEFAULT_COLUMNS = 20;
  * the rows follow the image's proportions. The preview draws the grid over
  * the map with one marked square, so the master adjusts until a square is the
  * size of what is drawn (a wagon, a tree). Reached from the map's header, from
- * "Iniciar combate" and, on the session page, from a map without a grid.
+ * "Iniciar combate" and, on the session page, from a map without a grid. Another number of columns erases what
+ * was painted and seen (RN-25): the page asks before it writes.
  */
 @Component({
   selector: 'app-map-grid',
-  imports: [CombatMap, MatButtonModule, MatIconModule, MatProgressSpinnerModule, RouterLink],
+  imports: [
+    CombatMap,
+    MapAsk,
+    MatButtonModule,
+    MatIconModule,
+    MatProgressSpinnerModule,
+    RouterLink,
+  ],
   templateUrl: './map-grid.html',
   styleUrl: './map-grid.scss',
 })
@@ -52,6 +72,10 @@ export class MapGrid {
   private readonly factor = computed(() => Math.max(1, this.map()?.squareFactor ?? 1));
   protected readonly saving = signal(false);
   protected readonly error = signal('');
+  /** "Mudar a grade?" is open, in the place of the buttons. */
+  protected readonly asking = signal(false);
+  private readonly injector = inject(Injector);
+  private readonly saveButton = viewChild('saveButton', { read: ElementRef<HTMLButtonElement> });
 
   protected readonly Math = Math;
   protected readonly min = MIN_COLUMNS;
@@ -151,15 +175,35 @@ export class MapGrid {
   }
 
   protected onType(event: Event): void {
+    // Another number is another question.
+    this.asking.set(false);
     this.typed.set((event.target as HTMLInputElement).value);
   }
 
   protected step(delta: number): void {
+    this.asking.set(false);
     const now = this.columns() ?? DEFAULT_COLUMNS;
     this.typed.set(String(Math.min(this.max(), Math.max(MIN_COLUMNS, now + delta))));
   }
 
+  /** "Salvar grade": writes at once, unless the new number of columns would erase something, and then it asks. */
   protected async save(): Promise<void> {
+    await this.write(false);
+  }
+
+  /** "Apagar e mudar a grade". */
+  protected async confirm(): Promise<void> {
+    await this.write(true);
+  }
+
+  /** "Voltar": nothing is written and the typed number stays. */
+  protected keep(): void {
+    this.asking.set(false);
+    this.error.set('');
+    afterNextRender(() => this.saveButton()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  private async write(confirmed: boolean): Promise<void> {
     const columns = this.columns();
     if (columns === null || this.saving()) {
       return;
@@ -172,9 +216,14 @@ export class MapGrid {
       if (fresh && Math.max(1, fresh.squareFactor) !== this.factor()) {
         this.map.set(fresh);
         this.saving.set(false);
+        this.asking.set(false);
         this.error.set(
           'A calibração do mapa mudou em outra janela. Confira o tamanho do quadrado e salve de novo.',
         );
+        return;
+      }
+      if (!confirmed && (await this.wouldErase(fresh, columns))) {
+        this.saving.set(false);
         return;
       }
       await this.api.setGrid(this.campaignId(), this.mapId(), columns, this.factor());
@@ -183,5 +232,27 @@ export class MapGrid {
       this.saving.set(false);
       this.error.set(mapErrorMessage(err, 'salvar a grade'));
     }
+  }
+
+  /**
+   * Whether the write waits for an answer: the drawing's columns change on a map with something painted or seen. What is
+   * painted is read now, not when the page opened; if it cannot be read nothing is written and the page says so.
+   */
+  private async wouldErase(map: MapMessage | undefined, columns: number): Promise<boolean> {
+    if (!map || map.gridColumns <= 0 || columns === (map.drawnColumns || map.gridColumns)) {
+      return false;
+    }
+    let erases: boolean;
+    try {
+      const layers = decodeLayers(await this.api.layers(this.campaignId(), this.mapId()));
+      erases = gridWouldErase(layers, map.fogEnabled);
+    } catch {
+      this.error.set(
+        'Não deu para ler o que está pintado no mapa. A grade não foi salva. Tente de novo.',
+      );
+      return true;
+    }
+    this.asking.set(erases);
+    return erases;
   }
 }

@@ -56,6 +56,11 @@ describe('PlayerInitiative: the player creatures', () => {
     expect(rolled).toEqual(['w1']);
   });
 
+  it('asks nothing for a creature its owner commands', () => {
+    const el = setup([salvia, creature('w1', { actsOnOwnerBonus: true })]);
+    expect(el.querySelector('.creatures')).toBeNull();
+  });
+
   it('submits a typed face for the creature', () => {
     const el = setup([salvia, creature('w1')]);
     button(el, 'Digitar o resultado').click();

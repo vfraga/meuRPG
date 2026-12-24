@@ -9,6 +9,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
+	"github.com/PuraFome/meuRPG/backend/internal/play/featureuse"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 )
@@ -92,7 +93,7 @@ func (a *featureAnnotator) stopOf(ctx context.Context, reaction bool) (*featureS
 // annotate finishes one row: the turn, the wait, the uses of the scope, the resource's total and the targets. It returns the
 // creatures the row can pick, nil for a row that picks none (or that the sheet does not declare).
 func (a *featureAnnotator) annotate(ctx context.Context, row *rulesv1.ActionOption) (*playv1.ResourceTargets, error) {
-	fa, ok := featureOfKey(a.sheet, row.GetAction().GetKey())
+	fa, ok := featureuse.OfKey(a.sheet, row.GetAction().GetKey())
 	if !ok {
 		return nil, nil
 	}
@@ -117,7 +118,7 @@ func (a *featureAnnotator) annotate(ctx context.Context, row *rulesv1.ActionOpti
 			row.Enabled, row.Reason = false, r
 		}
 	}
-	if targetRules(u).Aimed() {
+	if featureuse.TargetRules(u).Aimed() {
 		return &playv1.ResourceTargets{ActionKey: fa.Key, Targets: a.scene.candidates(u)}, nil
 	}
 	return nil, nil
@@ -127,7 +128,7 @@ func (a *featureAnnotator) annotate(ctx context.Context, row *rulesv1.ActionOpti
 // rules' reason is one UseFeature lets the master override, and the uses of the scope and the targets, which stop him too, allow
 // it. It is false in every player's read.
 func (a *featureAnnotator) masterMayOverride(fa link.FeatureAction, row *rulesv1.ActionOption, stop *featureStop) bool {
-	if !a.scene.v.master || stop != nil || row.GetEnabled() || !masterMayOverride(row.GetReason().GetCode()) {
+	if !a.scene.v.master || stop != nil || row.GetEnabled() || !featureuse.MasterMayOverride(row.GetReason().GetCode()) {
 		return false
 	}
 	return a.scene.reason(fa, row, true) == nil

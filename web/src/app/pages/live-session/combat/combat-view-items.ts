@@ -12,16 +12,18 @@ import { focusWithRing } from '../../../core/creatures/focus-ring';
 import { ChargesClient } from '../../../core/play/charges-client';
 import { openUseConsumable } from '../../../shared/consumable-use/use-consumable-sheet';
 import { tabId } from '../../../shared/tab-list/tab-list';
-import type {
-  CombatantSide,
-  CoverDegree,
-  PendingDamage,
+import {
+  type CombatantSide,
+  CombatLogKind,
+  type CoverDegree,
+  type PendingDamage,
 } from '../../../../gen/meurpg/play/v1/combat_pb';
 import type { MineTab } from '../../../core/combat/mine';
 import { CombatItems } from './combat-items';
-import { ReleasedDamage } from './released-damage';
+import { actionName } from './combat-take';
+import { creatureRefusal, creatureRefusalFor } from '../../../core/combat/commanded-words';
+import { textActionWarned, standUpWarned } from './commanded-warned';
 import { CombatViewPartsDirective } from './combat-view-parts';
-import { DIALOG } from './combat-view-state';
 import type { RevealAnswer } from './hidden-reveal/hidden-reveal-card';
 import type { RiderPick } from './hit-rider/hit-rider-card';
 
@@ -63,19 +65,52 @@ export abstract class CombatViewItemsDirective extends CombatViewPartsDirective 
       ),
   });
 
-  /** The damage a readied action released from its window leaves to the player's readier. */
-  protected readonly releasedDamage = new ReleasedDamage((id) =>
-    id === this.own()?.id
-      ? { options: this.options(), revision: this.turn.revision() }
-      : {
-          options: this.creatureOptions.data().get(id),
-          revision: this.creatureOptions.revision(),
-        },
-  );
-
   // Declared on the view itself (combat-view.ts, at its line cap): the entries of `childReads` call them.
   protected abstract readonly effectsCount: WritableSignal<number>;
   protected abstract answerRider(pick: RiderPick): Promise<boolean>;
+  /** A commanded creature of the player's: its order undone, or its end at 0 hit points (#874). */
+  protected readonly commandWatching = effect(() => {
+    const e = this.encounter();
+    const rounds = this.log.rounds();
+    const actingId = this.actingId();
+    if (e && (!this.isMaster() || actingId)) {
+      untracked(() => this.notices.command.read(e, rounds, actingId));
+    }
+  });
+
+  /** "Levantar-se": the combatant (the player's own, a creature of theirs, or the one on the master's card) stands up from Prone. */
+  protected standUp(id?: string): Promise<boolean> {
+    const who = id ?? this.own()?.id;
+    return who
+      ? this.calls.run(
+          (e) => standUpWarned(this.warning, this.api.moves, this.campaignId(), e, who),
+          creatureRefusalFor(this.encounter(), who),
+        )
+      : Promise.resolve(false);
+  }
+
+  /** "Usar" of a commanded creature's action that the app does not roll (#874): it only spends and logs. */
+  protected useTextAction(id: string, key: string): Promise<boolean> {
+    const name = actionName(this.creatureOptions.data().get(id)?.options, key);
+    const creature = this.encounter()?.combatants.find((c) => c.id === id);
+    return this.calls.run(
+      (e) => textActionWarned(this.warning, this.api.casts, this.campaignId(), e, id, key, name),
+      (err) => creatureRefusal(err, creature),
+    );
+  }
+
+  /** It attacked this turn: a hit still waits for its damage, or the log has its attack of this round. */
+  protected creatureAttacked(id: string): boolean {
+    const round = this.encounter()?.round;
+    return (
+      !!this.creaturePending(id) ||
+      !!this.log
+        .rounds()
+        .find((r) => r.round === round)
+        ?.entries.some((x) => x.actorId === id && x.kind === CombatLogKind.ATTACK)
+    );
+  }
+
   protected abstract endTab(tab: MineTab): Promise<void>;
   protected abstract settled(): void;
   protected abstract endCombat(): Promise<boolean>;
@@ -88,7 +123,6 @@ export abstract class CombatViewItemsDirective extends CombatViewPartsDirective 
   protected abstract undoMove(): Promise<boolean>;
   protected abstract setSide(change: { id: string; side: CombatantSide }): Promise<boolean>;
   protected abstract setCover(change: { id: string; cover: CoverDegree }): Promise<boolean>;
-  protected abstract standUp(id?: string): Promise<boolean>;
   protected abstract place(id: string): Promise<void>;
   protected abstract askFamiliarEyes(): void;
   protected abstract leave(): void;
@@ -229,6 +263,8 @@ export abstract class CombatViewItemsDirective extends CombatViewPartsDirective 
     openCreatureAttack: (id: string, key: string) => this.openCreatureAttack(id, key),
     openCreatureReaction: (id: string, key: string) => this.openCreatureAttack(id, key, true),
     creatureAction: (id: string, key: string) => this.creatureAction(id, key),
+    useTextAction: (id: string, key: string) => this.useTextAction(id, key),
+    creatureAttacked: (id: string) => this.creatureAttacked(id),
     standUp: () => this.standUp(),
     standUpCreature: (id: string) => this.standUp(id),
     openAttack: (key: string) => this.openAttack(key),
@@ -275,17 +311,6 @@ export abstract class CombatViewItemsDirective extends CombatViewPartsDirective 
     effect(() => {
       this.turnOf();
       untracked(() => this.items.forgetNotice());
-    });
-    // A readied attack that hit goes on to its damage at once (#948; the master's page opens no such window), never over another sheet: then the notice stays.
-    effect(() => {
-      const damage = this.releasedDamage.take();
-      if (damage) {
-        untracked(() => {
-          if (!this.reactionOpen() && !this.attackSheetOpen() && !document.querySelector(DIALOG)) {
-            this.childReads.rollOwed(damage);
-          }
-        });
-      }
     });
   }
 }

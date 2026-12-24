@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"math"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/vitalsdiff"
+
 	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
 
@@ -253,7 +255,7 @@ func (f *applyDamageFlow) readVitals(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	f.now, f.down = now, isDownIn(now)
+	f.now, f.down = now, vitalsdiff.IsDown(now)
 	return nil
 }
 

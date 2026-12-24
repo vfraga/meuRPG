@@ -248,8 +248,10 @@ export class CombatMoveCalls {
     distanceFt: number,
     idempotencyKey: string,
     jump?: SpendJump,
+    confirmedRules?: readonly MasterRule[],
   ): Promise<SpendResult> {
     const res = await this.base.client.spendMovement({
+      ...confirmedBody(confirmedRules),
       campaignId,
       encounterId,
       combatantId,
@@ -271,9 +273,24 @@ export class CombatMoveCalls {
   }
 
   /** "Levantar-se": the combatant stands up from Prone for half its speed (SRD 5.1, "Being Prone"), on a map or without one. */
-  async standUp(campaignId: string, encounterId: string, combatantId: string): Promise<Encounter> {
-    const res = await this.base.keyed(['standUp', campaignId, encounterId, combatantId], (sent) =>
-      this.base.client.standUp({ campaignId, encounterId, combatantId, idempotencyKey: sent }),
+  async standUp(
+    campaignId: string,
+    encounterId: string,
+    combatantId: string,
+    confirmedRules?: readonly MasterRule[],
+  ): Promise<Encounter> {
+    const res = await this.base.keyed(
+      ['standUp', campaignId, encounterId, combatantId],
+      (sent, rules) =>
+        this.base.client.standUp({
+          campaignId,
+          encounterId,
+          combatantId,
+          idempotencyKey: sent,
+          ...confirmedBody(rules),
+        }),
+      undefined,
+      confirmedRules,
     );
     return need(res.encounter, 'StandUp');
   }

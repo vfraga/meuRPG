@@ -74,15 +74,33 @@ func TestTickedOptionsAreCheckedAgainstTheSpell(t *testing.T) {
 
 type optionTable struct{ *armed }
 
+// optionCaster is who Pensantus is in newOptionTableOf.
+type optionCaster struct {
+	class            string
+	level, subLevel  int32 // the class level he has and the one that gives the subclass
+	cantrips, spells []string
+}
+
+var optionWizard = optionCaster{
+	class: "class:wizard", level: 3, subLevel: 2, cantrips: []string{fireBolt},
+	spells: []string{magicMissileSpell, shieldSpell, sleepSpell, burningHands},
+}
+
 // newOptionTable makes a table subclass of the Wizard whose level 2 feature has the effects, and Pensantus, a Wizard 3
 // who has it (Burning Hands, 3d6 of fire, and two levels of slots), with Toren and Brisa as in newCasters.
 func newOptionTable(t *testing.T, effects ...*rulesv1.TableEffect) *optionTable {
 	t.Helper()
+	return newOptionTableOf(t, optionWizard, effects...)
+}
+
+// newOptionTableOf is newOptionTable with Pensantus of another class, level or spells.
+func newOptionTableOf(t *testing.T, who optionCaster, effects ...*rulesv1.TableEffect) *optionTable {
+	t.Helper()
 	g := &optionTable{}
 	g.armed = newArmedWith(t, func(a *armed) {
 		sub := &rulesv1.TableSubclass{
-			NamePt: "Tecelão de Brasas", ClassKey: "class:wizard", DescPt: []string{"Brasas."},
-			Levels: []*rulesv1.TableSubclassLevel{{Level: 2, Features: []*rulesv1.TableFeature{{NamePt: emberFeature, DescPt: []string{"Opção de magia."}, Effects: effects}}}},
+			NamePt: "Tecelão de Brasas", ClassKey: who.class, DescPt: []string{"Brasas."},
+			Levels: []*rulesv1.TableSubclassLevel{{Level: who.subLevel, Features: []*rulesv1.TableFeature{{NamePt: emberFeature, DescPt: []string{"Opção de magia."}, Effects: effects}}}},
 		}
 		res, err := a.master.table.CreateTableEntry(t.Context(), connect.NewRequest(&rulesv1.CreateTableEntryRequest{
 			CampaignId: a.campaignID, Body: &rulesv1.CreateTableEntryRequest_TableSubclass{TableSubclass: sub},
@@ -93,11 +111,11 @@ func newOptionTable(t *testing.T, effects ...*rulesv1.TableEffect) *optionTable 
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 5,
 			&rulesv1.AbilityScores{Strength: 16, Dexterity: 13, Constitution: 14, Intelligence: 10, Wisdom: 10, Charisma: 8}, []string{battleaxe}, nil)
 		sheet := &charactersv1.CharacterSheet{Content: &charactersv1.CharacterSheet_Full{Full: &charactersv1.FullSheet{
-			BaseScores: &rulesv1.AbilityScores{Strength: 10, Dexterity: 14, Constitution: 12, Intelligence: 16, Wisdom: 10, Charisma: 8}, RaceKey: "race:gnome",
+			BaseScores: &rulesv1.AbilityScores{Strength: 10, Dexterity: 14, Constitution: 12, Intelligence: 16, Wisdom: 16, Charisma: 8}, RaceKey: "race:gnome",
 			Classes: []*charactersv1.ClassLevel{{
-				ClassKey: "class:wizard", Level: 3, Subclass: &charactersv1.ClassLevel_SubclassKey{SubclassKey: res.Msg.GetEntry().GetKey()},
+				ClassKey: who.class, Level: who.level, Subclass: &charactersv1.ClassLevel_SubclassKey{SubclassKey: res.Msg.GetEntry().GetKey()},
 			}},
-			CantripKeys: []string{fireBolt}, KnownSpellKeys: []string{magicMissileSpell, shieldSpell, sleepSpell, burningHands}, PreparedSpellKeys: []string{magicMissileSpell, shieldSpell, sleepSpell, burningHands},
+			CantripKeys: who.cantrips, KnownSpellKeys: who.spells, PreparedSpellKeys: who.spells,
 		}}}
 		made, err := a.ana.characters.CreateCharacter(t.Context(), connect.NewRequest(&charactersv1.CreateCharacterRequest{
 			CampaignId: a.campaignID, Kind: charactersv1.CharacterKind_CHARACTER_KIND_PLAYER, Name: "Pensantus", Sheet: sheet,

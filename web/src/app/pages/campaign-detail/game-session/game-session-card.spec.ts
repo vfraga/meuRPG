@@ -140,6 +140,19 @@ describe('GameSessionCard', () => {
       expect(fake.startGameSession).not.toHaveBeenCalled();
     });
 
+    it('counts the points an ability score increase still lacks (#1704)', async () => {
+      fake.openChoices = Promise.resolve([
+        { ...ilaria, choices: [{ kind: 'abilityIncrease', missing: 2 }] },
+      ]);
+      const { el, fixture } = await render();
+
+      buttonNamed(el, 'Iniciar sessão').click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(el.textContent).toContain('Ilaria: faltam 2 pontos de incremento de habilidade');
+    });
+
     it('starts when the master confirms', async () => {
       fake.openChoices = Promise.resolve([ilaria]);
       fake.startGameSession.mockResolvedValue(startResult(1, 2));

@@ -23,6 +23,7 @@ import { Recharge } from '../../../gen/meurpg/rules/v1/rules_pb';
 import { CLASS_BLOCKED_TEXT } from './combat-errors-class';
 import { CONTEST_BLOCKED_TEXT } from './combat-errors-contest';
 import { LEGENDARY_BLOCKED_TEXT } from './combat-errors-legendary';
+import { CREATURE_BLOCKED_TEXT } from './combat-errors-creatures';
 import { SUMMON_BLOCKED_TEXT } from './combat-errors-summon';
 import { GRIP_RULE_TEXT, LIMITED_ACTION_BLOCKED_TEXT } from './combat-errors-limits';
 import { circleLabel } from './combat-grid';
@@ -153,6 +154,7 @@ export const MASTER_RULE_TEXT: ReadonlyMap<MasterRule, string> = new Map([
     MasterRule.BONUS_ACTION_SPELL_LIMIT,
     'Depois de uma magia de ação bônus, só um truque de 1 ação',
   ],
+  [MasterRule.COMMAND_RANGE, 'Fora da distância do comando'],
 ]);
 
 /** What each refusal of the combat says when the words do not depend on a number: the Portuguese sentence, by reason. */
@@ -185,6 +187,8 @@ const BLOCKED_TEXT: ReadonlyMap<EncounterBlockedReason, string> = new Map([
   [EncounterBlockedReason.SPACE_OFF_MAP, 'Não cabe aqui: a criatura passa da borda do mapa.'],
   [EncounterBlockedReason.TARGET_DEAD, 'Não dá para curar quem já morreu.'],
   [EncounterBlockedReason.ENEMY_IN_THE_WAY, 'Um inimigo está no caminho.'],
+  [EncounterBlockedReason.COMMAND_OUT_OF_RANGE, 'A criatura está longe demais de quem comanda.'],
+  [EncounterBlockedReason.COMMAND_OWNER_CANNOT_ACT, 'Quem comanda a criatura não pode agir.'],
   [EncounterBlockedReason.TARGET_COVER_TOTAL, 'O alvo está atrás de cobertura total.'],
   [EncounterBlockedReason.SQUARE_OCCUPIED, 'Ocupado: escolha outro quadrado.'],
   [EncounterBlockedReason.TELEPORT_TOO_FAR, 'Longe demais'],
@@ -294,10 +298,6 @@ const BLOCKED_TEXT: ReadonlyMap<EncounterBlockedReason, string> = new Map([
     'Esse estado já não está ligado. A tela foi atualizada; nada mudou.',
   ],
   [
-    EncounterBlockedReason.CREATURE_CANNOT_ATTACK,
-    'Essa criatura não ataca assim: um familiar não ataca, e o do Pacto da Corrente só com a reação.',
-  ],
-  [
     EncounterBlockedReason.TOO_MANY_COMBATANTS,
     'Não cabem mais combatentes neste combate. Nada foi gasto.',
   ],
@@ -405,12 +405,12 @@ const BLOCKED_TEXT_WITH_NUMBERS: ReadonlyMap<
 ]);
 
 /** The move that goes further than the movement left, or the jump past its limit. */
-function tooFarText(blocked: EncounterBlocked): string {
+export function tooFarText(blocked: EncounterBlocked, jump = 'o seu salto'): string {
   // In tenths of a foot when the server sent them; the whole feet are for the old app.
   const missing = metersFixed((blocked.missingDft || blocked.missingFt * 10) / 10);
   // A jump longer than its limit says the limit, and whether it had a running start.
   return blocked.jumpLimitDft > 0
-    ? `Longe demais para o seu salto: ele vai até ${metersFixed(blocked.jumpLimitDft / 10)}${blocked.jumpRunningStart ? ' com corrida' : ' parado'}. Faltam ${missing}.`
+    ? `Longe demais para ${jump}: ele vai até ${metersFixed(blocked.jumpLimitDft / 10)}${blocked.jumpRunningStart ? ' com corrida' : ' parado'}. Faltam ${missing}.`
     : `Esse caminho custa mais do que o movimento que sobra: faltam ${missing}.`;
 }
 
@@ -421,6 +421,7 @@ export function blockedMessage(blocked: EncounterBlocked): string {
     CLASS_BLOCKED_TEXT.get(blocked.reason) ??
     LEGENDARY_BLOCKED_TEXT.get(blocked.reason) ??
     SUMMON_BLOCKED_TEXT.get(blocked.reason) ??
+    CREATURE_BLOCKED_TEXT.get(blocked.reason) ??
     LIMITED_ACTION_BLOCKED_TEXT.get(blocked.reason) ??
     BLOCKED_TEXT_WITH_NUMBERS.get(blocked.reason)?.(blocked) ??
     'O combate não está num estado que aceite isso. A tela foi atualizada.'

@@ -15,6 +15,7 @@ import {
   isPlayer,
   ownCombatant,
   signed,
+  rollsInitiative,
 } from '../../../../core/combat/combat-view';
 import { initiativeMark } from '../../../../core/combat/natural-mark';
 import { groupName } from '../../../../core/combat/creature-names';
@@ -117,7 +118,7 @@ export class PlayerInitiative {
   /** The player's creatures, one row per casting (RN-18), in the order of the combat. */
   protected readonly creatures = computed<CreatureInitiative[]>(() => {
     const groups = new Map<string, Combatant[]>();
-    for (const c of ownCreatures(this.encounter())) {
+    for (const c of ownCreatures(this.encounter()).filter(rollsInitiative)) {
       const key = c.summonGroupId || c.id;
       groups.set(key, [...(groups.get(key) ?? []), c]);
     }

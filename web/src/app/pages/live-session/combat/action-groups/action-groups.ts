@@ -152,6 +152,9 @@ export class ActionGroups {
   /** The player's gear in the combat (`GearFlow`), for "Sacar ou guardar" under the attacks; none outside the player's own turn screen. */
   readonly gearFlow = input<GearFlow | null>(null);
 
+  /** How many creatures the character commands (#874): the class tab holds one row for each. */
+  readonly commands = input(0);
+
   /** The key of the action whose target the player is choosing on the map (C7-05): its row says "Escolhendo o alvo". */
   readonly choosing = input('');
   /** The player's own combatant: its economy and movement. */
@@ -350,7 +353,7 @@ export class ActionGroups {
   );
   protected readonly hasSpells = computed(() => this.spells().length > 0 && !this.beast());
   protected readonly hasClassTab = computed(
-    () => this.classFeatures().length > 0 || !!this.beast(),
+    () => this.classFeatures().length > 0 || !!this.beast() || this.commands() > 0,
   );
   /** What a form's class tab holds besides the class's abilities: "Voltar à forma normal" and, while it is on, "Permanecer na forma". */
   private readonly formRows = computed(() => (this.beast() ? 1 + (this.stay() ? 1 : 0) : 0));
@@ -371,7 +374,7 @@ export class ActionGroups {
     });
     return tabStrip(
       actionTabs(
-        { ...counts, features: this.classFeatures().length + this.formRows() },
+        { ...counts, features: this.classFeatures().length + this.formRows() + this.commands() },
         this.beast() ? WILD_SHAPE_TAB : classTabName(this.classFeatures()),
         { beast: !!this.beast(), items: this.items().length, itemsKept: !!this.itemsNotice() },
       ),

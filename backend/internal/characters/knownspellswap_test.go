@@ -193,7 +193,7 @@ func sorcererPlayer(t *testing.T, tb *levelUpTable) *charactersv1.Character {
 	full.KnownSpellKeys = []string{"spell:burning-hands", "spell:magic-missile", "spell:shield", "spell:mage-armor", "spell:misty-step"}
 	full.SkillProficiencyKeys = []string{"skill:arcana", "skill:deception"}
 	full.ExperiencePoints = 6500
-	c := tb.other.create(t, tb.campaign, charactersv1.CharacterKind_CHARACTER_KIND_PLAYER, "Nyx", sheet)
+	c := tb.other.create(t, tb.campaign, charactersv1.CharacterKind_CHARACTER_KIND_PLAYER, "Nyx", payIncreases(sheet))
 	tb.h.lockSheets(tb.campaign)
 	return tb.other.get(t, tb.campaign, c.GetId())
 }

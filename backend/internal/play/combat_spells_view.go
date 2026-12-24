@@ -4,7 +4,6 @@ import (
 	"cmp"
 	"context"
 	"errors"
-	"slices"
 
 	"github.com/jackc/pgx/v5"
 
@@ -278,11 +277,7 @@ func (s *Service) attachPendingDamages(ctx context.Context, res combatResult, h 
 			} else {
 				r.MorePendingDamageIds = append(r.MorePendingDamageIds, id)
 			}
-			shown := pendingProto(p, cs)
-			if i := slices.IndexFunc(cs, func(c playdb.Combatant) bool { return c.ID == p.TargetID }); i >= 0 && holdsHP(cs[i]) && !v.readsHitPointsOf(cs[i]) {
-				showAsRolled(shown, p) // a retry of the cast after the roll reads the damage as rolled too
-			}
-			out.PendingDamages = append(out.PendingDamages, shown)
+			out.PendingDamages = append(out.PendingDamages, s.pendingView(ctx, res.session.CampaignID, p, cs, v)) // with its parts, as the turn lists it
 		}
 	}
 	return nil

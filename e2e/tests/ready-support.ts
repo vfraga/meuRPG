@@ -1,9 +1,15 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, type Locator, type Page } from '@playwright/test';
-import { callRPC } from './support';
-import { pensantusCasting, type Combatant, type Encounter } from './combat-support';
+import { callRPC, type CharacterBuild } from './support';
+import { beginAttackCombatRPC, passTurnsToAndWait, pensantusCasting, tableForCombat, type CombatTable, type Combatant, type Encounter } from './combat-support';
+import { addEffectRPC } from './effects-support';
+import { setConditionsRPC } from './favor-support';
+import { openSessionPage } from './live-session-support';
 import { idOf, playRPC } from './offturn-damage-support';
+import { waitForEncounterRevision } from './revision-support';
+import { setTableRulesRPC } from './table-rules-support';
+import { beginTheatreRPC, startTheatreRPC } from './theatre-support';
 
 /** Support of the "Preparar" screens (#582): the Ready sheet, the readied card and, for the master, the order row and the fold. */
 
@@ -99,6 +105,101 @@ export async function readySpellRPC(player: Page, campaignId: string, encounter:
   });
 }
 
+/** A melee distance from the Capitão (the dagger reaches him; a ranged spell attack then has disadvantage). */
+export const adjacentSquares: Record<string, [number, number]> = { Pensantus: [1, 1], 'Capitão Goblin': [2, 1], 'Goblin 1': [9, 9], 'Goblin 2': [14, 10] };
+/** Nobody next to the caster: a spell attack rolls one d20 a ray, unless an effect says otherwise. */
+export const rangedSquares: Record<string, [number, number]> = { Pensantus: [1, 1], 'Capitão Goblin': [5, 1], 'Goblin 1': [7, 1], 'Goblin 2': [9, 1] };
+const initiative = { 'Capitão Goblin': 10, 'Goblin 1': 5, 'Goblin 2': 4 };
+
+/** The wizard with Raio Ardente (a 2nd-level slot, so a level 3 wizard) beside the kit of the other readied specs. */
+export const raysKit = {
+  ...pensantusReadyKit,
+  knownSpellKeys: [...pensantusReadyKit.knownSpellKeys, 'spell:scorching-ray'],
+  preparedSpellKeys: [...pensantusReadyKit.preparedSpellKeys, 'spell:scorching-ray'],
+};
+
+/** What a test of a readied action's window starts from: the readier, what they hold and the table's dice. */
+export interface FiredCase {
+  build?: CharacterBuild;
+  sheet?: Record<string, unknown>;
+  /** The readier's name (the character's); Pensantus unless `build` says another. */
+  who?: string;
+  held: { kind: 'attack' } | { kind: 'spell'; key: string; slot: number };
+  target?: string;
+  squares?: Record<string, [number, number]>;
+  faces?: Record<string, number>;
+  /** A combat with no map. */
+  theatre?: boolean;
+  /** Monsters of the SRD added to the combat on the map ("monster:mage"); give each a square. */
+  monsters?: string[];
+  /** Every die is typed; otherwise the table's default (each player chooses). */
+  physical?: boolean;
+  /** Conditions the readier has when the window opens ("condition:poisoned" gives disadvantage on attack rolls). */
+  conditions?: string[];
+  /** A Bênção on the readier: 1d4 more on the attack roll. */
+  bless?: boolean;
+  /** Who has the three duplicates of Reflexos when the window opens, by label; the players read the effect. */
+  mirrored?: string;
+  /** Joins another player before the combat starts; what it returns runs on the first turn, before the readier's own. */
+  join?: (campaignId: string, master: Page) => Promise<(encounter: Encounter) => Promise<void>>;
+}
+
+/**
+ * A table where the readier holds an action and the master has fired it: the readier's window is open on the player's page, the
+ * master's page is on the session. The pages must be signed in and on any page of the app.
+ */
+export async function fireReadiedCase(master: Page, player: Page, name: string, c: FiredCase): Promise<{ campaignId: string; table: CombatTable }> {
+  const who = c.who ?? 'Pensantus';
+  const table = await tableForCombat(master, player, `${name} ${Date.now()}`, true, true, { build: c.build, sheet: c.sheet ?? pensantusReadyKit });
+  const campaignId = table.campaignId;
+  if (c.physical) {
+    await setTableRulesRPC(master, campaignId, { diceMode: 'DICE_MODE_PHYSICAL' });
+  }
+  const before = await c.join?.(campaignId, master);
+  const faces = { [who]: 20, ...initiative, ...c.faces };
+  let begun: Encounter;
+  if (c.theatre) {
+    const started = await startTheatreRPC(master, table, [
+      { characterId: table.captainId, count: 1, hidden: false },
+      { characterId: table.goblinId, count: 2, hidden: false },
+    ]);
+    begun = await beginTheatreRPC(master, table, started, faces);
+  } else {
+    begun = await beginAttackCombatRPC(master, table, faces, c.squares ?? adjacentSquares, [], c.monsters ?? []);
+  }
+  await openSessionPage(player, campaignId);
+  await before?.(begun);
+  await expect(player.getByRole('heading', { name: c.theatre ? 'Combate sem mapa' : `Sua vez, ${who}` })).toBeVisible();
+  const held = c.held;
+  const readied =
+    held.kind === 'attack'
+      ? await readyAttackRPC(player, campaignId, begun, who, c.target)
+      : await readySpellRPC(player, campaignId, begun, who, held.key, held.slot, c.target);
+  await waitForEncounterRevision(player, readied);
+  if (c.conditions) {
+    await waitForEncounterRevision(player, await setConditionsRPC(master, campaignId, readied, who, c.conditions));
+  }
+  if (c.bless) {
+    const id = readied.combatants.find((x) => x.label === who)!.id;
+    await addEffectRPC(master, campaignId, readied.id, 'spell:bless', [id], { casterId: id, duration: { kind: 'EFFECT_DURATION_KIND_ROUNDS', rounds: 10 } });
+  }
+  if (c.mirrored) {
+    const id = readied.combatants.find((x) => x.label === c.mirrored)!.id;
+    await addEffectRPC(master, campaignId, readied.id, 'spell:mirror-image', [id], { casterId: id, duration: { kind: 'EFFECT_DURATION_KIND_ROUNDS', rounds: 10 }, playerVisible: true });
+  }
+  await openSessionPage(master, campaignId);
+  await passTurnsToAndWait(master, campaignId, 'Capitão Goblin', [master, player]);
+  await master.locator('app-readied-fold').getByRole('button', { name: `Disparar a ação de ${who}` }).click();
+  return { campaignId, table };
+}
+
+/** The damage of a hit typed into the sheet: the field, then its confirm button (it reads the total for a weapon, the dice for a spell). */
+export async function typeDamage(sheet: Locator, field: RegExp, sum: string): Promise<void> {
+  await sheet.getByLabel(field).fill(sum);
+  await sheet.getByRole('button', { name: /^Confirmar \d+$/ }).click();
+}
+
+
 /** The d20 a readied attack is released with: the test chooses it, so it always takes the same road. */
 export interface ReleaseDie {
   face: number;
@@ -116,7 +217,7 @@ export async function chooseReleaseDie(page: Page, die: ReleaseDie, dice = 1): P
   });
 }
 
-/** The server's word on the release, and the readier's notice that goes with it: a hit leaves one damage to roll, a miss none. */
+/** The server's word on the release, and the readier's notice that goes with it: a hit leaves one damage to roll, until somebody rolls it, a miss none. */
 export async function expectReleaseDamage(player: Page, campaignId: string, encounter: Encounter, who: string, die: ReleaseDie): Promise<void> {
   const { pendingDamages = [] } = await playRPC<{ pendingDamages?: object[] }>(player, 'GetTurnOptions', { campaignId, encounterId: encounter.id, combatantId: idOf(encounter, who) });
   expect(pendingDamages).toHaveLength(die.hits ? 1 : 0);
@@ -124,15 +225,18 @@ export async function expectReleaseDamage(player: Page, campaignId: string, enco
 }
 
 /**
- * What follows the readier's own release on their page: a hit opens the damage's sheet by itself, over the page, and closing it leaves
- * the notice; a miss opens nothing. The page is free to read after it.
+ * The end of a release, in the sheet that sent it: the outcome of the chosen die; a hit asks its damage there, rolled in the app, and
+ * no other sheet opens for it; then "Voltar à sessão" closes the sheet and nothing is left to roll.
  */
-export async function settleRelease(player: Page, campaignId: string, encounter: Encounter, who: string, die: ReleaseDie, attack: string): Promise<void> {
-  const sheet = player.getByRole('dialog', { name: attack });
+export async function finishRelease(player: Page, sheet: Locator, die: ReleaseDie): Promise<void> {
+  await expect(sheet.locator('app-attack-result .pill')).toHaveText(die.hits ? /Acertou/ : /Errou/);
+  const damage = sheet.getByRole('button', { name: /^Rolar .*no app$/ });
+  await expect(damage).toHaveCount(die.hits ? 1 : 0);
+  await expect(player.locator('[role=dialog], [role=alertdialog]')).toHaveCount(1);
   if (die.hits) {
-    await expect(sheet).toContainText('Acertou: role o dano.');
-    await sheet.getByRole('button', { name: 'Fechar' }).first().click();
+    await damage.click();
   }
-  await expectReleaseDamage(player, campaignId, encounter, who, die);
-  await expect(sheet).toHaveCount(0);
+  await sheet.getByRole('button', { name: 'Voltar à sessão' }).click();
+  await expect(player.locator('[role=dialog], [role=alertdialog]')).toHaveCount(0);
+  await expect(player.getByTestId('owed-damage')).toHaveCount(0);
 }

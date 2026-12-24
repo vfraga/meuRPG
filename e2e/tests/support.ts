@@ -538,10 +538,48 @@ const NUMERIC_CHOICES = [
   'whirlwind',
 ];
 
+const INCREASE = 'CHOICE_KIND_ABILITY_SCORE_IMPROVEMENT';
+const ABILITIES = ['strength', 'dexterity', 'constitution', 'intelligence', 'wisdom', 'charisma'] as const;
+const MAX_MANUAL_BONUS = 10;
+type Scores = Partial<Record<(typeof ABILITIES)[number], number>>;
+
 interface PreviewedChoice {
+  kind?: string;
   missing?: number;
   picked?: string[];
   options?: { key: string; storedKey: string; reasonPt?: string; needsText?: boolean }[];
+}
+
+/**
+ * Pays an open ability score increase without moving any total (`choicetest.TradeForIncrease`, the Go tests' twin):
+ * the missing points go to `extraAbilityBonuses` and come off the same ability's base score, which stays at 8 or more
+ * where it can (3 where it must). Answers a new sheet: a build's scores are shared by many tests.
+ */
+function tradeForIncrease(full: Record<string, unknown>, missing: number): Record<string, unknown> {
+  if (!full.baseScores) {
+    return full;
+  }
+  const base: Scores = { ...(full.baseScores as Scores) };
+  const bonus: Scores = { ...(full.extraAbilityBonuses as Scores | undefined) };
+  let need = missing;
+  for (const floor of [8, 3]) {
+    for (const a of ABILITIES) {
+      const had = bonus[a] ?? 0;
+      const n = Math.min(need, (base[a] ?? 0) - floor, MAX_MANUAL_BONUS - had);
+      if (had >= 0 && n > 0) {
+        base[a] = (base[a] ?? 0) - n;
+        bonus[a] = had + n;
+        need -= n;
+      }
+    }
+  }
+  return { ...full, baseScores: base, extraAbilityBonuses: bonus };
+}
+
+/** Pays the increases a preview still asks, only while the last payment shortened what was owed (`before`). */
+function payIncrease(full: Record<string, unknown>, choices: PreviewedChoice[], before: number): { full: Record<string, unknown>; owed: number } {
+  const owed = choices.filter((c) => c.kind === INCREASE).reduce((n, c) => n + (c.missing ?? 0), 0);
+  return { full: owed > 0 && owed < before ? tradeForIncrease(full, owed) : full, owed };
 }
 
 /**
@@ -550,7 +588,8 @@ interface PreviewedChoice {
  * elf's cantrip...): the server refuses a player's sheet with a choice open (CHOICES_MISSING), as the editor does not
  * let the person create it. The choices are the server's own (`PreviewChoices`), so this knows no class: it takes, for
  * each open choice, the first options the sheet can take that change no number of a fight, and asks again until
- * nothing is open. A body that is not a player's full sheet, or that already has its picks, is returned as it is.
+ * nothing is open. An ability score increase is paid by `tradeForIncrease`, so no total moves. A body that is not a
+ * player's full sheet, or that already has its picks, is returned as it is.
  */
 export async function withDefaultChoices(page: Page, campaignId: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
   const sheet = body.sheet as { full?: Record<string, unknown> } | undefined;
@@ -560,21 +599,26 @@ export async function withDefaultChoices(page: Page, campaignId: string, body: R
   const keys = [...((sheet.full.featureChoiceKeys as string[] | undefined) ?? [])];
   const rank = (key: string) => (NUMERIC_CHOICES.some((n) => key.includes(n)) ? 1 : 0);
   const maxRounds = 12;
+  let full = sheet.full;
+  let owed = Number.POSITIVE_INFINITY;
   for (let round = 0; round < maxRounds; round++) {
     const res = await callRPC(page, 'meurpg.characters.v1.CharacterService/PreviewChoices', {
       campaignId,
       characterId: '',
       kind: 'CHARACTER_KIND_PLAYER',
-      sheet: { full: { ...sheet.full, featureChoiceKeys: keys } },
+      sheet: { full: { ...full, featureChoiceKeys: keys } },
     });
     if (!res.ok()) {
       break;
     }
     const groups = ((await res.json()) as { groups?: { choices?: PreviewedChoice[] }[] }).groups ?? [];
-    let added = false;
+    const choices = groups.flatMap((g) => g.choices ?? []);
+    const increase = payIncrease(full, choices, owed);
+    let added = increase.full !== full;
+    ({ full, owed } = increase);
     // A language or a tool taken by one choice of this round is taken for the others, which the answer does not say yet.
     const takenNow = new Set<string>();
-    for (const choice of groups.flatMap((g) => g.choices ?? [])) {
+    for (const choice of choices.filter((c) => c.kind !== INCREASE)) {
       let need = choice.missing ?? 0;
       const options = [...(choice.options ?? [])].sort((a, b) => rank(a.key) - rank(b.key));
       for (const o of options) {
@@ -596,7 +640,7 @@ export async function withDefaultChoices(page: Page, campaignId: string, body: R
       break;
     }
   }
-  return { ...body, sheet: { ...sheet, full: { ...sheet.full, featureChoiceKeys: keys } } };
+  return { ...body, sheet: { ...sheet, full: { ...full, featureChoiceKeys: keys } } };
 }
 
 /**
@@ -725,7 +769,7 @@ export async function showAllPicks(panel: import('@playwright/test').Locator, hi
   const more = panel.getByRole('button', { name: new RegExp(`^Ver (os outros|as outras) ${hidden ?? '\\d+'}\\b`) });
   if (hidden !== undefined) {
     // A list drawn whole (the level-up's prepared spells, `showAll`) has no such button: then every row is there.
-    const whole = panel.locator('xpath=descendant-or-self::app-pick-list[@data-all]');
+    const whole = panel.locator('xpath=descendant-or-self::app-choice-list[@data-all]');
     await more.or(whole).first().waitFor();
     if ((await more.count()) > 0) {
       await more.click();

@@ -13,6 +13,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/dbtest"
+	"github.com/PuraFome/meuRPG/backend/internal/play/featureuse"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
@@ -563,7 +564,7 @@ func (m *featureTable) optionAgrees(t *testing.T, u *user, e *playv1.Encounter, 
 		}
 	})
 	agrees := (err == nil) == row.GetEnabled()
-	if !agrees && u == m.master && err == nil && masterMayOverride(row.GetReason().GetCode()) {
+	if !agrees && u == m.master && err == nil && featureuse.MasterMayOverride(row.GetReason().GetCode()) {
 		agrees = true // the economy the master overrides
 	}
 	if !agrees {

@@ -399,6 +399,7 @@ func TestCompletingAChoiceIsRefusedWhenItBreaksARule(t *testing.T) {
 	complete := choiceSheet("race:human", "", "class:warlock", "", 5, "feature:pact-of-the-chain",
 		"feature:eldritch-invocation-armor-of-shadows", "feature:eldritch-invocation-devils-sight", "feature:eldritch-invocation-beast-speech")
 	complete.GetFull().CantripKeys = []string{"spell:mage-hand", "spell:chill-touch"}
+	payIncreases(complete)
 	open := proto.CloneOf(complete)
 	open.GetFull().FeatureChoiceKeys = open.GetFull().FeatureChoiceKeys[:3]
 	c := tb.openChoice(t, tb.ana, complete, open)
@@ -573,6 +574,7 @@ func TestTheLevelUpAsksForTheChoicesAnEarlierLevelLeftOpen(t *testing.T) {
 	// Replace Pensantus by a player's fighter with the style open, at the XP of level 5.
 	fighter := choiceSheet("race:human", "", "class:fighter", "", 4, "feature:fighter-fighting-style-defense")
 	fighter.GetFull().ExperiencePoints = 6500
+	payIncreases(fighter)
 	complete, err := tb.other.createWith(tb.campaign, unspecifiedMethod, fighter)
 	if err != nil {
 		t.Fatal(err)

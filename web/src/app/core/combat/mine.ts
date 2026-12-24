@@ -3,7 +3,8 @@ import {
   CombatantState,
   type Encounter,
 } from '../../../gen/meurpg/play/v1/combat_pb';
-import { groupName, isCreature } from './creature-names';
+import { type CommandView, commandView, playsNow } from './commanded';
+import { groupName, isCreature, ownerOf } from './creature-names';
 import { acts, actingIds, turnMembers } from './joint-turn';
 
 /**
@@ -33,16 +34,25 @@ export interface MineTab {
   readonly initiative: number | undefined;
   /** The members that may act now. */
   readonly acting: readonly Combatant[];
+  /** A creature that acts with its owner's bonus action (#874): its word and accent are these, and it has no turn. */
+  readonly command?: CommandView;
+  /** The character's tab on the master's page while he acts for it (#874): its name, as the turn is not the reader's. */
+  readonly actedFor?: string;
 }
 
-/** The combatants the caller plays: the character and its creatures. Always empty for the master. */
-export function controlled(e: Encounter): Combatant[] {
-  return e.combatants.filter((c) => c.controlledByMe || c.mine);
+/**
+ * The combatants the caller plays: the character and its creatures. Empty for the master, except while he acts for a
+ * character (`actingId`): that character and its commanded creatures.
+ */
+export function controlled(e: Encounter, actingId = ''): Combatant[] {
+  return e.combatants.filter((c) =>
+    actingId ? c.id === actingId || playsNow(e, c, actingId) : c.controlledByMe || c.mine,
+  );
 }
 
 /** The creatures the caller plays. */
-export function ownCreatures(e: Encounter): Combatant[] {
-  return e.combatants.filter((c) => isCreature(c) && c.controlledByMe);
+export function ownCreatures(e: Encounter, actingId = ''): Combatant[] {
+  return e.combatants.filter((c) => isCreature(c) && playsNow(e, c, actingId));
 }
 
 /** "Lobos atrozes (2)" for a group of several, the creature's own name for one. */
@@ -51,8 +61,9 @@ function tabLabel(members: readonly Combatant[]): string {
 }
 
 /** The tabs of what the player plays: the character first, then each group in the order. The turn bar shows them only when there is more than one. */
-export function mineTabs(e: Encounter): MineTab[] {
-  const all = controlled(e);
+export function mineTabs(e: Encounter, actingId = ''): MineTab[] {
+  // A commanded creature at 0 hit points leaves the tabs (#874).
+  const all = controlled(e, actingId).filter((c) => !(c.actsOnOwnerBonus && c.defeated));
   if (all.length === 0) {
     return [];
   }
@@ -64,14 +75,22 @@ export function mineTabs(e: Encounter): MineTab[] {
   );
   const groups = new Map<string, Combatant[]>();
   for (const c of all) {
-    const key = c.mine ? CHARACTER_TAB : c.summonGroupId || c.id;
+    // A commanded creature has its own tab: each is ordered on its own.
+    const key =
+      c.mine || c.id === actingId
+        ? CHARACTER_TAB
+        : (!c.actsOnOwnerBonus && c.summonGroupId) || c.id;
     groups.set(key, [...(groups.get(key) ?? []), c]);
   }
   const tabs = [...groups].map(([id, members]) => {
     const live = members.filter((m) => acting.has(m.id));
     const at = Math.min(...members.map((m) => e.combatants.indexOf(m)));
-    const state: TabState =
-      live.length > 0
+    const command = members[0].actsOnOwnerBonus
+      ? commandView(e, members[0], '', !!actingId)
+      : undefined;
+    const state: TabState = command
+      ? 'wait'
+      : live.length > 0
         ? 'turn'
         : Number.isFinite(turnAt) && at < turnAt
           ? 'done'
@@ -85,19 +104,26 @@ export function mineTabs(e: Encounter): MineTab[] {
       label: id === CHARACTER_TAB ? members[0].label : tabLabel(members),
       state,
       initiative: members[0].initiative,
-      acting: live,
+      acting: command ? [] : live,
+      command,
+      actedFor: actingId && id === CHARACTER_TAB ? members[0].label : undefined,
     } satisfies MineTab;
   });
   // The character first, then the creatures in the order they act.
   return tabs.sort((a, b) => (a.id === CHARACTER_TAB ? -1 : b.id === CHARACTER_TAB ? 1 : 0));
 }
 
-/** The tab's word: "Sua vez · 10", "Já agiu · 13", "Espera · vez 10"; without the number when `compact` (a 320 px phone). */
+/** The tab's word: "Sua vez · 10" ("Vez de Nádia · 10" for the master acting for her), "Já agiu · 13", "Espera · vez 10"; without the number when `compact` (a 320 px phone). */
 export function tabWord(tab: MineTab, compact = false): string {
+  if (tab.command) {
+    return tab.command.tab;
+  }
   const n = tab.initiative;
   switch (tab.state) {
-    case 'turn':
-      return compact || n === undefined ? 'Sua vez' : `Sua vez · ${n}`;
+    case 'turn': {
+      const whose = tab.actedFor ? `Vez de ${tab.actedFor}` : 'Sua vez';
+      return compact || n === undefined ? whose : `${whose} · ${n}`;
+    }
     case 'done':
       return compact || n === undefined ? 'Já agiu' : `Já agiu · ${n}`;
     default:
@@ -119,7 +145,7 @@ export function validTab(tabs: readonly MineTab[], chosen: string): string {
 export function membersToEnd(e: Encounter, tab: MineTab): Combatant[] {
   return tab.members.filter((member) => {
     const now = e.combatants.find((c) => c.id === member.id);
-    return !!now && acts(e, now);
+    return !!now && !now.actsOnOwnerBonus && acts(e, now);
   });
 }
 
@@ -128,4 +154,17 @@ export function dyingIds(e: Encounter | null | undefined): Set<string> {
   return new Set(
     (e?.combatants ?? []).filter((c) => c.state === CombatantState.DYING).map((c) => c.id),
   );
+}
+
+/** The warlock of the chain's familiar, as its owner's creature block words it. */
+export interface Warlock {
+  readonly name: string;
+  /** Its turn (or its part of a joint turn) is running. */
+  readonly acting: boolean;
+}
+
+/** The character that owns a creature of the combat, or `null` when it is not in it. */
+export function warlockOf(e: Encounter, creature: Combatant): Warlock | null {
+  const owner = ownerOf(e, creature);
+  return owner ? { name: owner.label, acting: acts(e, owner) } : null;
 }

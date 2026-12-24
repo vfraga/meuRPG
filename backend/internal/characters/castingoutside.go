@@ -76,7 +76,7 @@ func (s *Service) CastingOptions(ctx context.Context, tx pgx.Tx, campaignID, cha
 			cs.Grants = append(cs.Grants, &playv1.CastingGrant{
 				SourceKey: g.Source, SourceNamePt: g.SourcePT, AtWill: g.AtWill, Resource: g.Resource, UsesLeft: i32(g.UsesLeft),
 				UsesCost: i32(g.Cost), NoMaterialComponents: g.NoMaterialComponents, CastLevel: i32(g.CastLevel),
-				AlsoWithSlot: g.AlsoWithSlot, RitualOnly: g.RitualOnly, Ready: g.Ready(), Ability: string(g.Ability),
+				AlsoWithSlot: g.AlsoWithSlot, RitualOnly: g.RitualOnly, Ready: g.Ready() || g.SlotPays, Ability: string(g.Ability),
 				AttackBonus: i32(g.AttackBonus), SaveDc: i32(g.SaveDC),
 			})
 		}
@@ -170,6 +170,7 @@ func (s *Service) OutsideSpell(ctx context.Context, tx pgx.Tx, campaignID, chara
 	if !ok {
 		return link.OutsideSpell{}, connect.NewError(connect.CodeNotFound, errUnknownSpell)
 	}
+	d = withDeclaredSpell(d, content, link.DeclaredSpell(ctx)) // a casting under way keeps its spell
 	if slotLevel < det.Spell.Level {
 		slotLevel = det.Spell.Level
 	}

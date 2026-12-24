@@ -9,9 +9,11 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
   untracked,
+  viewChildren,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -29,7 +31,6 @@ import { type QueueItem, masterQueue } from '../../../../core/combat/reaction-qu
 import { type QueueRow, type SlotOption } from '../../../../core/combat/reaction-master';
 import { resistanceBox } from '../../../../core/combat/legendary-resistance-card';
 import { ActionKey } from '../../../../core/connect/idempotency';
-import { autoPassText, rollingText } from '../../../../core/combat/reaction-autopass';
 import {
   RollAnimator,
   type RollShow,
@@ -38,37 +39,13 @@ import {
   showOfReaction,
 } from '../../../../shared/roll-overlay/roll-animator';
 import { type EffectSaveAnswer, EffectsClient } from '../../../../core/effects/effects-client';
-import { zoneCasterLabel } from '../../../../core/effects/zone-save';
 import { ExtraDiceState } from '../../../../core/effects/extra-dice-state';
 import { ExtraDice } from '../../effects/extra-dice/extra-dice';
-import { MultiRoll, type RollField } from '../../../../shared/multi-roll/multi-roll';
+import { MultiRoll } from '../../../../shared/multi-roll/multi-roll';
 import {
-  bonusWord,
-  concentrationBonus,
-  concentrationDice,
-  concentrationMasterText,
-  concentrationMode,
-  concentrationModeLine,
-  concentrationRule,
   concentrationSaid,
-  concentrationTitle,
   effectSaveAbility,
-  effectSaveBonus,
-  effectSaveByRule,
-  effectSaveMode,
-  effectSavePairHint,
-  effectSaveRule,
   effectSaveSaid,
-  effectSaveSkippable,
-  effectSaveText,
-  effectSaveTitle,
-  effectSaveWho,
-  zoneIdOf,
-  rebukeAggressor,
-  rebukeBonus,
-  rebukeModifier,
-  rebukeText,
-  rebukeTitle,
   heldWaitText,
   sayAnswer,
 } from './reaction-queue-text';
@@ -80,6 +57,15 @@ import { ResistanceOffer } from './resistance-offer';
 import { RollPicker } from '../../../../shared/roll-picker/roll-picker';
 import { RULE_CANCELLED } from '../../../../core/combat/rule-warning';
 import { MasterWarning } from '../../../../shared/rule-warning/master-warning';
+import { masterAnsweringText } from '../../../../core/combat/readied-wait';
+import { SpellCatalog } from '../../../../core/combat/spell-catalog';
+import { ReadiedDetails } from '../readied-window-sheet/readied-details';
+import { MasterReleaseCards } from './master-release-cards';
+import { MasterReleases } from './master-releases';
+import { QueueSteps } from './queue-steps';
+import { ReactionQueueWords } from './reaction-queue-words';
+import { ReadiedWaitLine } from './readied-wait-line';
+import { MasterReleaseStep } from './master-release-step';
 import { answerWarned, spentSlotAnswer } from '../answer-warned';
 
 let nextId = 0;
@@ -99,6 +85,9 @@ let nextId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ExtraDice,
+    MasterReleaseCards,
+    MasterReleaseStep,
+    ReadiedWaitLine,
     MatButtonModule,
     MatIconModule,
     MultiRoll,
@@ -112,13 +101,14 @@ let nextId = 0;
   templateUrl: './reaction-queue.html',
   styleUrl: './reaction-queue.scss',
 })
-export class ReactionQueue {
+export class ReactionQueue extends ReactionQueueWords {
   private readonly api = inject(CombatClient);
   private readonly warning = inject(MasterWarning);
   private readonly effects = inject(EffectsClient);
   private readonly animator = inject(RollAnimator);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly spellCatalog = inject(SpellCatalog);
 
   readonly encounter = input.required<Encounter>();
   readonly campaignId = input.required<string>();
@@ -135,7 +125,7 @@ export class ReactionQueue {
   /** The window whose "Pular o teste" waits for the master's confirmation. */
   protected readonly skipAsked = signal('');
   /** What the last answer did, for the live region. */
-  protected readonly said = signal('');
+  protected readonly said = linkedSignal(() => this.steps.said());
   /** The roll the master made for a player waits for the roller's question (a reroll rule): where it is and when he may answer. */
   private readonly heldAsked = signal<{ readonly window: string; readonly text: string } | null>(
     null,
@@ -211,6 +201,8 @@ export class ReactionQueue {
   }
 
   constructor() {
+    super();
+    effect(() => this.aim.readSpells());
     // The focus opens on the first button of the first window to answer, when it is a new one.
     let first = '';
     effect(() => {
@@ -220,10 +212,14 @@ export class ReactionQueue {
         if (id) {
           untracked(() =>
             afterNextRender(
-              () =>
-                this.host.nativeElement
-                  .querySelector<HTMLElement>('[data-initial]:not([disabled])')
-                  ?.focus(),
+              () => {
+                // A step being typed in keeps the focus.
+                if (!this.steps.releases.all().some((r) => r.beingTyped())) {
+                  this.host.nativeElement
+                    .querySelector<HTMLElement>('[data-initial]:not([disabled])')
+                    ?.focus();
+                }
+              },
               { injector: this.injector },
             ),
           );
@@ -231,9 +227,6 @@ export class ReactionQueue {
       }
     });
   }
-
-  protected readonly autoText = autoPassText;
-  protected readonly rollingText = rollingText;
 
   protected singleUseLabel(row: QueueRow): string {
     const slot = this.slotOf(row);
@@ -263,7 +256,27 @@ export class ReactionQueue {
     this.picks.update((p) => ({ ...p, [windowId]: option }));
   }
 
-  protected readonly aim = new ReadiedAimState(() => this.encounter(), this.uid);
+  protected readonly aim = new ReadiedAimState(
+    () => this.encounter(),
+    this.uid,
+    () => new ReadiedDetails(this.spellCatalog, this.campaignId()),
+    inject(MasterReleases).aimPicks,
+  );
+  private readonly aimLists = viewChildren(ReadiedAimList);
+  /** The master's open roll steps (#938). */
+  protected readonly steps = new QueueSteps({
+    part: () => this.part(),
+    listed: computed(
+      () =>
+        new Set(
+          this.cards().flatMap((c) => (c.type === 'queue' ? c.rows.map((r) => r.window.id) : [])),
+        ),
+    ),
+    headed: () => this.showHeader(),
+    aimLists: () => this.aimLists(),
+    element: this.host.nativeElement,
+  });
+  protected readonly answeringText = masterAnsweringText;
   /** The master releases a held spell that needs the map, or a held move, on the map: the screen opens it. */
   readonly release = output<ReleaseRequest>();
 
@@ -279,7 +292,22 @@ export class ReactionQueue {
     if (row.readied) {
       // The button may be off while `disabledInteractive` still lets the click through: nothing is sent then.
       const answer = this.aim.answerOf(row);
-      return answer ? this.answer(w, answer) : Promise.resolve();
+      if (!answer) {
+        return Promise.resolve();
+      }
+      // What rolls gets the step in the row (board 938-05); the rest is answered at once.
+      const picked = this.aim.rollPicked(row);
+      if (picked) {
+        if (row.answerNow && !this.busy()) {
+          this.steps.emptied.set(false);
+          this.steps.releases.start(w, picked, this.aim.unreadOf(row), {
+            campaignId: this.campaignId(),
+            state: this.state(),
+          });
+        }
+        return Promise.resolve();
+      }
+      return this.answer(w, answer);
     }
     return this.answer(w, spentSlotAnswer(w, this.slotOf(row)));
   }
@@ -420,12 +448,6 @@ export class ReactionQueue {
     }
   }
 
-  /** The two d20 of an effect save with advantage or disadvantage, in the order they are rolled. */
-  protected readonly pair: readonly RollField[] = [
-    { key: 'd20-1', label: 'Primeiro d20', min: 1, max: 20 },
-    { key: 'd20-2', label: 'Segundo d20', min: 1, max: 20 },
-  ];
-
   /** "Confirmar" of the two typed d20 (advantage or disadvantage): the server takes both faces. */
   protected effectSaveTyped(w: ReactionWindow, faces: readonly number[]): Promise<void> {
     return this.effectSave(w, {
@@ -435,31 +457,4 @@ export class ReactionQueue {
       extra: [],
     });
   }
-
-  // What the cards say (`reaction-queue-text.ts`), under the names the template reads.
-  protected readonly effectSaveMode = effectSaveMode;
-  protected readonly effectSavePairHint = effectSavePairHint;
-  protected readonly effectSaveAbility = effectSaveAbility;
-  protected effectSaveTitle(w: ReactionWindow): string {
-    return effectSaveTitle(w, zoneCasterLabel(this.encounter(), zoneIdOf(w)));
-  }
-  protected readonly effectSaveText = effectSaveText;
-  protected readonly effectSaveRule = effectSaveRule;
-  protected readonly effectSaveWho = effectSaveWho;
-  protected readonly effectSaveBonus = effectSaveBonus;
-  protected readonly effectSaveSkippable = effectSaveSkippable;
-  protected readonly effectSaveByRule = effectSaveByRule;
-  protected readonly rebukeTitle = rebukeTitle;
-  protected readonly rebukeAggressor = rebukeAggressor;
-  protected readonly rebukeText = rebukeText;
-  protected readonly rebukeBonus = rebukeBonus;
-  protected readonly rebukeModifier = rebukeModifier;
-  protected readonly concentrationTitle = concentrationTitle;
-  protected readonly concentrationMasterText = concentrationMasterText;
-  protected readonly concentrationRule = concentrationRule;
-  protected readonly concentrationMode = concentrationMode;
-  protected readonly concentrationDice = concentrationDice;
-  protected readonly concentrationModeLine = concentrationModeLine;
-  protected readonly concentrationBonus = concentrationBonus;
-  protected readonly bonusWord = bonusWord;
 }

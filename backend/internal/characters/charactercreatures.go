@@ -254,8 +254,14 @@ func characterCreatureToProto(content *rules.Content, c charactersdb.CharacterCr
 		Source: creatureSourceToProto[c.Source], Attack: creatureAttackNumber[c.Attack], SummonGroupId: c.SummonGroupID,
 		DependsOnConcentration: c.ConcentrationCastID != nil,
 		HitPointsCurrent:       c.HpCurrent, HitPointsMax: c.HpMax, CreatedAt: timestamppb.New(c.CreatedAt), ArmorClass: i32(d.ArmorClass),
-		CreatureType: c.CreatureType, Bonded: c.Bonded,
+		CreatureType: c.CreatureType, Bonded: c.Bonded, StaysPt: staysPt(content, c),
 	}
+}
+
+// staysPt says until when a summoned creature stays; "" for one with no time (the master's gift among them).
+func staysPt(content *rules.Content, c charactersdb.CharacterCreature) string {
+	rule, _ := content.SummonRule(conv.OrZero(c.SummonKey))
+	return rule.Duration.StaysPt()
 }
 
 // creatureOf is the link.Creature of a row: the numbers a combat copies come
@@ -279,6 +285,10 @@ func creatureOf(content *rules.Content, v creatureView) link.Creature {
 	if c, ok := content.CreatureByKey(v.MonsterKey); ok {
 		out.Size = strings.ToLower(c.Size)
 	}
+	if rule, ok := content.SummonRule(out.SummonKey); ok {
+		out.ActsOnOwnerBonus, out.CommandRangeFt, out.Duration = rule.TurnMode == rules.SummonTurnOwnerBonusAction, rule.CommandRangeFt, rule.Duration
+	}
+	out.TextActions, out.MendingDice = content.CreatureTextActions(v.MonsterKey)
 	return out
 }
 

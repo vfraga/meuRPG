@@ -8,6 +8,7 @@ import { circleLabel } from '../../core/combat/combat-grid';
 import {
   AbilityScoreVm,
   CoinsVm,
+  FullSheetVm,
   GrantedSpellVm,
   IssueVm,
   PactSlotsVm,
@@ -234,7 +235,7 @@ export interface SpellRow {
    * (a Wizard's spellbook spell not prepared) or "Conhecida" (any other not prepared). `''` for a
    * cantrip and for a class that knows its spells: they are all castable, so the row says nothing.
    */
-  readonly state: '' | 'Preparada' | 'No grimório' | 'Conhecida';
+  readonly state: '' | 'Preparada' | 'Sempre preparada' | 'No grimório' | 'Conhecida';
 }
 
 /** The spells of one level: "Truques", "1º nível"... */
@@ -274,11 +275,13 @@ export function spellGroups(
     const state =
       !prepares || spell.level === 0
         ? ''
-        : spell.prepared
-          ? 'Preparada'
-          : book
-            ? 'No grimório'
-            : 'Conhecida';
+        : spell.alwaysPrepared
+          ? 'Sempre preparada'
+          : spell.prepared
+            ? 'Preparada'
+            : book
+              ? 'No grimório'
+              : 'Conhecida';
     const rows = byLevel.get(spell.level) ?? [];
     rows.push({ spell, tags: spellTags(spell), state });
     byLevel.set(spell.level, rows);
@@ -292,23 +295,49 @@ export function spellGroups(
     }));
 }
 
-/** "7 preparadas e 3 no grimório." for a class that prepares; `''` for one that knows its spells. */
-export function spellStateSummary(groups: readonly SpellGroup[]): string {
+/** The subclass names whose article is "do"; a table's other names go in parentheses. */
+const SUBCLASS_WITH_DO = /^(Círculo|Domínio|Juramento|Colégio)\s/;
+
+/** ", do Círculo da Terra e do Domínio da Vida" when every name takes "do", else " (Caçador, Círculo da Terra)". */
+function fromSubclasses(names: readonly string[]): string {
+  if (names.length === 0) {
+    return '';
+  }
+  if (!names.every((n) => SUBCLASS_WITH_DO.test(n))) {
+    return ` (${names.join(', ')})`;
+  }
+  const parts = names.map((n) => `do ${n}`);
+  const last = parts.pop();
+  return `, ${parts.length > 0 ? `${parts.join(', ')} e ${last}` : last}`;
+}
+
+/** "Mais 4 sempre preparadas, do Círculo da Terra, fora do limite." */
+function alwaysPreparedSentence(rows: readonly SpellRow[]): string {
+  const names = new Set(rows.map((r) => r.spell.alwaysPreparedSourcePt).filter((n) => n !== ''));
+  const words = rows.length === 1 ? 'sempre preparada' : 'sempre preparadas';
+  return `Mais ${rows.length} ${words}${fromSubclasses([...names])}, fora do limite.`;
+}
+
+/**
+ * What the line under "4 de 8 preparadas" adds for a class that prepares: "3 só no grimório. Mais 4 sempre preparadas,
+ * do Círculo da Terra, fora do limite."; `''` when every spell is prepared or the class knows its spells.
+ */
+export function spellRestSummary(groups: readonly SpellGroup[]): string {
   const rows = groups.flatMap((g) => g.rows);
-  const prepared = rows.filter((r) => r.state === 'Preparada').length;
   const book = rows.filter((r) => r.state === 'No grimório').length;
   const known = rows.filter((r) => r.state === 'Conhecida').length;
   const parts: string[] = [];
-  if (prepared + book + known > 0) {
-    parts.push(prepared === 1 ? '1 preparada' : `${prepared} preparadas`);
-  }
   if (book > 0) {
     parts.push(book === 1 ? '1 só no grimório' : `${book} só no grimório`);
   }
   if (known > 0) {
     parts.push(known === 1 ? '1 só conhecida' : `${known} só conhecidas`);
   }
-  return parts.length === 0 ? '' : `${parts.join(' e ')}.`;
+  const summary = parts.length === 0 ? '' : `${parts.join(' e ')}.`;
+  const always = rows.filter((r) => r.state === 'Sempre preparada');
+  return [summary, always.length > 0 ? alwaysPreparedSentence(always) : '']
+    .filter(Boolean)
+    .join(' ');
 }
 
 /** How a granted spell is cast, in tags: "À vontade" or the resource it spends, then the switches of the grant. */
@@ -372,4 +401,11 @@ export function lostKeys(
     out.add(at >= 0 ? value.slice(at + FEAT_PICK.length) : value);
   }
   return out;
+}
+
+/** The skills the sheet is trained in, by name (the line of "O que mudou"). */
+export function trainedSkills(full: FullSheetVm): string[] {
+  return full.skills
+    .filter((s) => s.proficiency === 'proficient' || s.proficiency === 'expertise')
+    .map((s) => s.namePt);
 }

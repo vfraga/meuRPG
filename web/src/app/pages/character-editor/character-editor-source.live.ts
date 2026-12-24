@@ -39,6 +39,7 @@ import {
   RulesCatalogVm,
   UpdateCharacterInput,
 } from './character-editor.types';
+import { splitIncreases } from '../../shared/ability-increases/increase-picks';
 import {
   abilityOriginFromGen,
   abilityTableFromGen,
@@ -138,6 +139,22 @@ export class CharacterEditorSourceLive implements CharacterEditorSource {
   async loadSpellDetails(campaignId: string, spellKey: string): Promise<SpellDetailsVm> {
     const res = await this.contentClient.getSpellDetails({ campaignId, spellKey });
     return spellDetailsFromGen(res.spell!);
+  }
+
+  /** The increases the stored sheet has open, by the server's reading of it (no sheet sent). `undefined` when the
+   * read fails: the save is left to the server. */
+  async storedOpenIncreases(
+    campaignId: string,
+    characterId: string,
+  ): Promise<readonly string[] | undefined> {
+    try {
+      const res = await this.characterClient.previewChoices({ campaignId, characterId });
+      return splitIncreases(res.groups)
+        .increases.filter((b) => b.choice.missing > 0)
+        .map((b) => b.choice.key);
+    } catch {
+      return undefined;
+    }
   }
 
   async loadCharacterForEdit(campaignId: string, characterId: string): Promise<CharacterForEdit> {
@@ -256,6 +273,7 @@ export class CharacterEditorSourceLive implements CharacterEditorSource {
       campaignId: input.campaignId,
       characterId: input.characterId ?? '',
       kind: KIND_TO_GEN[input.kind],
+      ...(input.forPlayer ? { forPlayer: true } : {}),
       sheet: {
         content: {
           case: 'full',
@@ -265,6 +283,10 @@ export class CharacterEditorSourceLive implements CharacterEditorSource {
           ),
         },
       },
+      picks: (input.increasePicks ?? []).map((p) => ({
+        choiceKey: p.choiceKey,
+        optionKeys: [...p.options],
+      })),
     });
     return {
       groups: res.groups,

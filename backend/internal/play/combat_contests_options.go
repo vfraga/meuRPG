@@ -4,6 +4,8 @@ import (
 	"context"
 	"slices"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/command"
+
 	"connectrpc.com/connect"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
@@ -15,6 +17,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rollnote"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
 
@@ -51,14 +54,14 @@ func characterGone(err error) bool { return connect.CodeOf(err) == connect.CodeN
 
 // checkOptionOf is what a check would roll, as an option reads it: the master reads whether
 // the number is known, a player always reads it.
-func checkOptionOf(n checkNumbers, notes []rollNote, master bool) *playv1.CheckOption {
-	return &playv1.CheckOption{Modifier: conv.Int32(n.Bonus), Known: n.Known || !master, Mode: advantage.CheckProto(notesMode(notes)), Notes: notesProto(notes, master)}
+func checkOptionOf(n checkNumbers, notes []rollnote.Note, master bool) *playv1.CheckOption {
+	return &playv1.CheckOption{Modifier: conv.Int32(n.Bonus), Known: n.Known || !master, Mode: advantage.CheckProto(notesMode(notes)), Notes: rollnote.Protos(notes, master)}
 }
 
 // escapeAvailability says whether the grappled combatant can escape now, and if not why: the
 // gate (it is not its turn...) or the action it spent.
 func escapeAvailability(gate rulesv1.DisabledReasonCode, who playdb.Combatant) *rulesv1.DisabledReason {
-	reason := gateReason(gate)
+	reason := command.GateReason(gate)
 	if reason == nil && who.ActionUsed {
 		reason = &rulesv1.DisabledReason{Code: rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_ACTION_USED}
 	}
@@ -81,7 +84,7 @@ func (s *Service) fillGrappled(ctx context.Context, d *encounterData, v combatVi
 		}
 		state.EscapeOptions = append(state.EscapeOptions, &playv1.ContestSkillOption{
 			Skill: skillEnum(sk), Modifier: conv.Int32(n.Bonus), Known: n.Known || !v.master,
-			Mode: advantage.CheckProto(notesMode(notes)), Notes: notesProto(notes, v.master),
+			Mode: advantage.CheckProto(notesMode(notes)), Notes: rollnote.Protos(notes, v.master),
 		})
 	}
 	return nil
@@ -148,7 +151,7 @@ func attackBudget(sheet link.Sheet, who playdb.Combatant, gate rulesv1.DisabledR
 	if castCantrip {
 		left = 0
 	}
-	reason := gateReason(gate)
+	reason := command.GateReason(gate)
 	if reason == nil && left == 0 {
 		code := rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_ACTION_USED
 		if !castCantrip && who.AttacksMade > 0 && perAction > 1 {
@@ -162,7 +165,7 @@ func attackBudget(sheet link.Sheet, who playdb.Combatant, gate rulesv1.DisabledR
 // specialAttacks are the grapple and the shove that replace one attack of the Attack action.
 // A combatant that cannot attack, or whose character is gone, has none to list.
 func (s *Service) specialAttacks(ctx context.Context, m authz.Membership, d *encounterData, v combatViewer, who playdb.Combatant, gate rulesv1.DisabledReasonCode, r *contestReader) ([]*playv1.ContestAttackOption, error) {
-	if mayAttack(who, false) != nil {
+	if mayAttack(who) != nil {
 		return nil, nil //nolint:nilerr // a combatant that cannot attack has no special attack to list; that is no failure
 	}
 	sheet, err := s.sheetOf(ctx, nil, m.CampaignID, who)
@@ -178,7 +181,7 @@ func (s *Service) specialAttacks(ctx context.Context, m authz.Membership, d *enc
 	if err != nil {
 		return nil, err
 	}
-	maneuvers, err := s.grappleManeuverOptions(ctx, m.CampaignID, d.enc, who, sheet, gateReason(gate))
+	maneuvers, err := s.grappleManeuverOptions(ctx, m.CampaignID, d.enc, who, sheet, command.GateReason(gate))
 	if err != nil {
 		return nil, err
 	}
@@ -216,7 +219,7 @@ func (s *Service) contestOptionsFor(ctx context.Context, m authz.Membership, d *
 }
 
 // contestRollOption is what the combatant's Strength (Athletics) check would roll.
-func (s *Service) contestRollOption(ctx context.Context, r *contestReader, who playdb.Combatant) (*playv1.CheckOption, []rollNote, error) {
+func (s *Service) contestRollOption(ctx context.Context, r *contestReader, who playdb.Combatant) (*playv1.CheckOption, []rollnote.Note, error) {
 	n, notes, err := r.optionOf(ctx, who, skillAthletics)
 	if err != nil {
 		return nil, nil, err
@@ -276,12 +279,4 @@ func (s *Service) hideAndHelpActions(ctx context.Context, m authz.Membership, wh
 		return err
 	}
 	return s.hideOptionOf(ctx, who, state, r)
-}
-
-// gateReason is the reason a gate code gives for a disabled option, nil when the combatant can act.
-func gateReason(code rulesv1.DisabledReasonCode) *rulesv1.DisabledReason {
-	if code == rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_UNSPECIFIED {
-		return nil
-	}
-	return &rulesv1.DisabledReason{Code: code}
 }

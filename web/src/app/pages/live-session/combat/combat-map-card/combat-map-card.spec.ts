@@ -680,6 +680,60 @@ describe('CombatMapCard: the way of the creature on turn (#1229)', () => {
   });
 });
 
+describe("CombatMapCard: the master's offer rings on a phone, a commanded creature (#874)", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const windowOf = (more: Partial<Parameters<typeof combatant>[0]>) => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: /max-width: 767/.test(query),
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    TestBed.resetTestingModule();
+    const fixture = TestBed.createComponent(CombatMapCard);
+    const ref = fixture.componentRef;
+    const player = { kind: CombatantKind.PLAYER, side: CombatantSide.PARTY, placed: true };
+    ref.setInput(
+      'encounter',
+      encounter({
+        currentCombatantId: 'n',
+        gridColumns: 20,
+        gridRows: 14,
+        combatants: [
+          combatant({ id: 'n', label: 'Nádia', characterId: 'char-n', col: 9, row: 6, ...player }),
+          combatant({
+            id: 'c',
+            label: 'Canhão',
+            ownerCharacterId: 'char-n',
+            placed: true,
+            col: 3,
+            row: 5,
+            ...more,
+          }),
+          combatant({ id: 't', label: 'Goblin', placed: true, col: 10, row: 7 }),
+        ],
+      }),
+    );
+    ref.setInput('image', { url: '', width: 2000, height: 1400 });
+    ref.setInput('isMaster', true);
+    ref.setInput('cropOnPhone', true);
+    ref.setInput('pick', [{ id: 't', label: 't', reason: '', note: '', count: 0, mode: 'offer' }]);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    return [...el.querySelectorAll<HTMLElement>('[style*="translate("]')].map(
+      (n) => n.style.transform,
+    )[0];
+  };
+
+  it('keeps the creature of the one on turn inside the window: it may be the mover', () => {
+    const col = (s: string) => Number(/translate\((-?[\d.]+)%/.exec(s)![1]);
+    // One square before the creature (column 3 of 20: 10%).
+    expect(col(windowOf({ actsOnOwnerBonus: true }))).toBeCloseTo(-10);
+    expect(col(windowOf({ actsOnOwnerBonus: false }))).toBeLessThan(-10);
+  });
+});
+
 describe('CombatMapCard: a big creature', () => {
   const troll = (squeezed: boolean) =>
     encounter({

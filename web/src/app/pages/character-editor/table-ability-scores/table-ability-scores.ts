@@ -93,6 +93,10 @@ export class TableAbilityScores {
     readonly method: AbilityMethodKey;
     readonly rolls: AbilityRollsVm | null;
   } | null>(null);
+  /** The form holds what this way starts with: the page does not count it as typing. */
+  readonly seeded = output<void>();
+  /** Physical dice typed and not yet kept (they are in no control of the form). */
+  readonly diceTyped = model(false);
   /** The server refused the way of rolling this table offers: the table's rules changed, so the page reads them again. */
   readonly staleTable = output<void>();
   readonly method = model<AbilityMethodKey>('typed');
@@ -163,6 +167,11 @@ export class TableAbilityScores {
   protected readonly confirming = signal(false);
 
   constructor() {
+    effect(() => {
+      this.diceTyped.set(
+        !this.rolls() && this.dice().some((row) => row.some((v) => v.trim() !== '')),
+      );
+    });
     // The first way the master allows, and the roll the server already kept.
     effect(() => {
       const first = this.allowed()[0];
@@ -178,6 +187,7 @@ export class TableAbilityScores {
         this.method.set(this.allowed()[0] ?? 'typed');
         this.seed(t);
         this.apply();
+        this.seeded.emit();
       }
     });
     // Typing in the fields of "Digitar" changes the form: the step is complete only inside the range.

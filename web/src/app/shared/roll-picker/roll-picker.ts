@@ -9,8 +9,8 @@ import {
   input,
   model,
   output,
-  signal,
   viewChild,
+  TemplateRef,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -38,6 +38,8 @@ let nextId = 0;
   styleUrl: './roll-picker.scss',
 })
 export class RollPicker {
+  /** A line drawn over the buttons (the clock of the window of a readied action). */
+  readonly actionsNote = input<TemplateRef<unknown> | null>(null);
   /** "Rolar no app" is allowed (the campaign did not force physical dice). */
   readonly canApp = input(true);
   /** "Digitar o resultado" is allowed (the campaign did not force the app). */
@@ -91,6 +93,8 @@ export class RollPicker {
   readonly hideTotal = input(false);
   /** No empty result box while the number is not typed: only the status text for a screen reader. */
   readonly hideWait = input(false);
+  /** A step that can be left (the window's roll step, #938): "Voltar", under the two buttons and before the confirm button. Empty: no way back drawn. */
+  readonly backLabel = input('');
   /** What "Digitar o resultado" brings into view and focuses instead of the picker, when another die comes first. */
   readonly leadIn = input<(() => void) | null>(null);
   /** Typing mode, two-way: the sheet reads it to change its title. */
@@ -98,12 +102,15 @@ export class RollPicker {
 
   readonly app = output<void>();
   readonly typed = output<number>();
+  /** "Voltar" was pressed: nothing was sent. */
+  readonly back = output<void>();
 
   private readonly injector = inject(Injector);
   private readonly field = viewChild<ElementRef<HTMLInputElement>>('field');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly id = `roll-picker-${nextId++}`;
-  protected readonly text = signal('');
+  /** What is in the field; two-way where a step keeps it while the field is closed. */
+  readonly text = model('');
   protected readonly value = computed(() => parseSum(this.text(), this.min(), this.max()));
   /** The number on the button: the typed one, or the total when `confirmTotal` is on. */
   protected readonly confirmNumber = computed(() => {

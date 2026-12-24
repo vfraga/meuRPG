@@ -49,7 +49,8 @@ import { sq20, thirdPlayer, type TrapTable } from './trap-support';
 import { combatWithTwoDown, reviveRPC, tableWithDead } from './revivify-support';
 import { brisa, brisaAidSheet, brisaSheet, ragna, ragnaSheet } from './combat-support';
 import { featShotScale } from './feat-options-support';
-import { createEntryRPC, rerollFeatBody } from './content-support';
+import { createEntryRPC, giveFeatRPC, rerollFeatBody } from './content-support';
+import { setTableRulesRPC } from './table-rules-support';
 import { rerollTable } from './reroll-support';
 import { aloneFlow, damageCard, expectDashed, expectFits, otherPlayerLogFlow, rolledFlow, shootTakeOut, sneakHit, takeOutRPC, takeOutShotScale, takeOutTable, twoPartsFlow, type TakeOutOptions } from './take-out-support';
 import { openCombatPanel, openOrderRow, openTurn } from './combat-layout';
@@ -3403,6 +3404,70 @@ for (const [scheme, theme, width] of [['light', 'claro', 1280], ['dark', 'escuro
   test(`o lembrete depois do acerto e o texto do ataque passam no axe e nas conferências de layout no tema ${theme}, em ${width}px`, { tag: ['@a11y', '@MR-014', '@RN-10', '@RN-40'] }, async ({ browser }) => {
     test.setTimeout(300_000);
     await scanHitReminders(browser, scheme, width);
+  });
+}
+
+// A spell with a saving throw and a feat that adds a die to the damage (#874), with physical dice: the cast sheet's damage
+// step asks for two sums, and the master sees the same damage waiting, at a phone, a tablet and a computer.
+async function scanBonusDieDamageScreens(browser: Browser, colorScheme: 'light' | 'dark'): Promise<void> {
+  const contexts = await Promise.all(
+    (['Mestre Teste', 'Jogador Teste'] as const).map((user) =>
+      browser.newContext({ storageState: authStatePath(user), colorScheme, viewport: { width: 390, height: 844 } }),
+    ),
+  );
+  const [m, p] = await Promise.all(contexts.map((c) => c.newPage()));
+  let campaignId = '';
+  const scanWidths = async (page: Page, screen: string, shown: () => Locator) => {
+    for (const width of [390, 768, 1280]) {
+      await page.setViewportSize({ width, height: width < 768 ? 844 : 800 });
+      await expect(shown()).toBeVisible();
+      await expectScreenPasses(page, `${screen} (${colorScheme}, ${width}px)`);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+  };
+  try {
+    await Promise.all([m.goto('/'), p.goto('/')]);
+    const table = await tableForCombat(m, p, `Acessibilidade dado a mais ${Date.now()}`, true, true, { sheet: pensantusCasting });
+    campaignId = table.campaignId;
+    const feat = await createEntryRPC(m, campaignId, 'tableFeat', {
+      namePt: 'Chama Teimosa',
+      descPt: ['As suas magias de dano queimam um pouco mais.'],
+      effects: [{ type: 'spell_modifier', appliesTo: 'damage_spell', spellChange: 'bonus_damage', dice: '1', diceSides: 8 }],
+    });
+    await giveFeatRPC(m, campaignId, table.characterId, feat);
+    await setTableRulesRPC(m, campaignId, { diceMode: 'DICE_MODE_PHYSICAL' });
+    // The goblins stand in the cone from Pensantus's square.
+    await beginAttackCombatRPC(m, table, { Pensantus: 20, 'Capitão Goblin': 15, 'Goblin 1': 5, 'Goblin 2': 4 }, { 'Capitão Goblin': [11, 2], 'Goblin 1': [6, 7], 'Goblin 2': [7, 7] });
+
+    await openSessionPage(p, campaignId);
+    await openActionTab(p, 'Magias');
+    await p.getByRole('button', { name: 'Conjurar Mãos Flamejantes' }).click();
+    const sheet = p.getByRole('dialog', { name: 'Conjurar Mãos Flamejantes' });
+    await sheet.getByRole('button', { name: 'Apontar para…' }).click();
+    await sheet.getByRole('listbox', { name: 'Apontar para…' }).getByRole('option', { name: /Goblin 1/ }).click();
+    await sheet.getByRole('button', { name: 'Confirmar direção' }).click();
+    await sheet.getByRole('button', { name: 'Conjurar Mãos Flamejantes' }).click();
+    await expect(sheet.getByRole('heading', { name: /Mãos Flamejantes conjurad/ })).toBeVisible();
+    // The damage step, right after the cast, asks for the damage's parts: the spell's dice and the feat's die.
+    const fields = () => p.locator('app-cast-sheet app-multi-roll input');
+    await expect(fields()).toHaveCount(2);
+    await scanWidths(p, 'Os dois campos do dano da magia', () => fields().first());
+
+    await openSessionPage(m, campaignId);
+    const waiting = () => m.locator('app-pending-damages').getByRole('group', { name: /^Dano de Pensantus em / }).first();
+    await scanWidths(m, 'O dano que o mestre espera de quem joga', waiting);
+  } finally {
+    if (campaignId) {
+      await endOpenSessionRPC(m, campaignId);
+    }
+    await Promise.all(contexts.map((c) => c.close()));
+  }
+}
+
+for (const [colorScheme, theme] of [['light', 'claro'], ['dark', 'escuro']] as const) {
+  test(`o dano de uma magia com um dado a mais de um talento passa no axe e nas conferências de layout no tema ${theme}`, { tag: ['@a11y', '@MR-014', '@RN-23'] }, async ({ browser }) => {
+    test.setTimeout(240_000);
+    await scanBonusDieDamageScreens(browser, colorScheme);
   });
 }
 

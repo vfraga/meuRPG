@@ -16,6 +16,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
+	"github.com/PuraFome/meuRPG/backend/internal/play/heldmsg"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/lucky"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
@@ -180,6 +181,7 @@ type rollSpec struct {
 	Window bool
 	// Request is the request the answer runs again, pinned by the caller (the mode and its reason) before the gate stores it.
 	Request proto.Message
+	Dice    []heldmsg.KeptDie // the dice the effects added to the roll, kept with the request
 	Roller  heldRoller
 	In      rollInput
 	// Modifier, Mode and Floor are what the d20 is counted with: the bonus, advantage or disadvantage, and the lowest
@@ -243,6 +245,8 @@ type heldReply struct {
 	indomitable *rollInput
 	// stroke says the player uses Stroke of Luck; false keeps the roll.
 	stroke bool
+	// dice are the dice the effects added to the roll when the question was asked, with their faces.
+	dice []heldmsg.KeptDie
 	// again says the player rolls the d20 again for the reroll question (held_reroll.go); false keeps the roll.
 	again bool
 	// as is who the path runs as when another than the roller answers (the master): the roller. Nil when the
@@ -479,6 +483,7 @@ func (s *Service) gateInsert(ctx context.Context, ae answering, stores heldStore
 	if err != nil {
 		return gateResult{}, fmt.Errorf("keep the request: %w", err)
 	}
+	body = heldmsg.Join(string(ae.spec.Kind), body, ae.spec.Dice)
 	h, err := stores.insert(ctx, ae.gateEnv, ae.newRoll(body, roll, luckyAt))
 	if err != nil {
 		return gateResult{}, err

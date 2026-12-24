@@ -6,8 +6,13 @@
       <app-creature-block
         [campaignId]="r.campaignId()"
         [creature]="m"
+        [warlock]="warlockOf(e, m)"
         [options]="r.creatureOptions.data().get(m.id) ?? null"
         [acting]="ct.acting.includes(m)"
+        [command]="commandOf(e, m, r.creatureLocked())"
+        [attacked]="r.creatureAttacked(m.id)"
+        [undone]="r.notices.command.undone().get(m.id) ?? ''"
+        (useText)="r.useTextAction(m.id, $event)"
         [joint]="ct.members.length > 1"
         [busy]="r.busy()"
         [locked]="r.creatureLocked()"
@@ -61,6 +66,7 @@
           [pendingRoll]="r.ownPendingRoll()"
           [locked]="r.waiting()?.title ?? ''"
           [busy]="r.busy()"
+          [commands]="ownerRows(r.tabs()).length"
           [familiar]="r.theatre() ? null : r.familiar()"
           [wild]="r.wild()"
           [resources]="r.ownVitals()?.resources ?? []"
@@ -95,6 +101,12 @@
           (leaveForm)="r.leaveForm()"
           (stayForm)="r.stayForm()"
         >
+          <app-commanded-rows
+            commandedRows
+            [rows]="ownerRows(r.tabs())"
+            [locked]="r.waiting()?.title ?? ''"
+            (openTab)="r.tabId.set($event)"
+          />
           @if (r.targeting.mode.active() && r.laptop()) {
             <app-target-bar pending variant="card" [mode]="r.targeting.mode" />
           }

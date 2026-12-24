@@ -1,7 +1,11 @@
 import {
+  ApplicationRef,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  afterNextRender,
+  booleanAttribute,
   computed,
   effect,
   inject,
@@ -12,7 +16,9 @@ import {
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
+import { NgTemplateOutlet } from '@angular/common';
 
+import { focusWithRing } from '../../../core/creatures/focus-ring';
 import type { MapState } from '../../../core/maps/map-state';
 import type { TokenMover } from '../../../core/maps/token-mover';
 import { PHONE_QUERY, mediaQuery } from '../../../shared/map-view/media-query';
@@ -28,6 +34,9 @@ export const NOTICE_MS = 8000;
  * personagens" off (the map's default) it is "O mestre move os tokens agora." and there is no control; on, it says "Arraste Brisa no mapa
  * ou use “Mover Brisa”. Os outros ficam com o mestre." with the button "Mover Brisa", only for the player's own character. The button
  * opens the master's panel (direction pad, steps, the plan, the button that sends it): in the card on a computer, in a sheet on a phone.
+ * When the sheet closes the focus goes back to "Mover Duda"; with no button, to the card's heading (in the scene's "Mapa" tab,
+ * which has none, to the line, or, with the token gone and this component with it, to the map's section). Something else that holds
+ * the focus by then, such as another sheet, keeps it.
  * When the master frees or locks the moving while the player looks, the line is a polite one-line notice for 8 s ("O mestre liberou:
  * agora você move Brisa." / "O mestre voltou a mover os tokens."), the focus stays where it was, and locking closes the panel without moving.
  * The server decides every move; there is no warning before sending a path across a marked square, only the result says it.
@@ -35,27 +44,32 @@ export const NOTICE_MS = 8000;
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-player-move',
-  imports: [MatIconModule, TokenMovePanel],
+  imports: [MatIconModule, NgTemplateOutlet, TokenMovePanel],
   template: `
     @if (state().map()) {
-      <div class="pm">
-        @if (notice(); as n) {
-          <p class="pm__line pm__line--notice" [class.pm__line--free]="n.free">
+      <div class="pm" [class.pm--paired]="paired()">
+        <!-- One element for the three lines: the focus it may get when the sheet closes stays when the notice gives way. -->
+        <p
+          class="pm__line"
+          tabindex="-1"
+          [class.pm__line--notice]="notice()"
+          [class.pm__line--free]="notice()?.free"
+        >
+          @if (notice(); as n) {
             <mat-icon aria-hidden="true">{{ n.free ? 'open_with' : 'lock' }}</mat-icon>{{ n.text }}
-          </p>
-        } @else if (canMove()) {
-          <p class="pm__line">
+          } @else if (canMove()) {
             <mat-icon aria-hidden="true">open_with</mat-icon>{{ freeLine() }}
-          </p>
-        } @else {
-          <p class="pm__line">
+          } @else {
             <mat-icon aria-hidden="true">lock</mat-icon>O mestre move os tokens agora.
-          </p>
-        }
-        @if (canMove() && !open()) {
-          <button type="button" class="pm__go" (click)="start()">
-            <mat-icon aria-hidden="true">open_with</mat-icon>Mover {{ name() }}
-          </button>
+          }
+        </p>
+        @if (paired()) {
+          <div class="pm__two">
+            <ng-container *ngTemplateOutlet="go" />
+            <div class="pm__neighbour"><ng-content /></div>
+          </div>
+        } @else {
+          <ng-container *ngTemplateOutlet="go" />
         }
         @if (canMove() && open() && !phone()) {
           <app-token-move-panel [mover]="mover()" (closed)="stop()" />
@@ -63,12 +77,23 @@ export const NOTICE_MS = 8000;
         <p class="mr-visually-hidden" role="status" aria-live="polite">{{ announced() }}</p>
       </div>
     }
+    <ng-template #go>
+      @if (canMove() && !open()) {
+        <button type="button" class="pm__go" (click)="start()">
+          <mat-icon aria-hidden="true">open_with</mat-icon
+          ><span class="pm__label">Mover {{ name() }}</span>
+        </button>
+      }
+    </ng-template>
   `,
   styleUrl: './player-move.scss',
 })
 export class PlayerMove {
   private readonly dialog = inject(MatDialog);
   private readonly bottomSheet = inject(MatBottomSheet);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  /** Outlives this component: it is gone when the sheet closes because the token left the map. */
+  private readonly appInjector = inject(ApplicationRef).injector;
 
   readonly mover = input.required<TokenMover>();
   readonly state = input.required<MapState>();
@@ -77,6 +102,11 @@ export class PlayerMove {
   readonly name = input.required<string>();
   /** The map takes a drag of the player's own token (a computer: the phone moves with the button). */
   readonly drag = input(false);
+  /**
+   * The phone's map card (#1645): no rule above the line, and the button takes the left half of a row whose right half is what is
+   * projected into this component. Each half keeps its place and size when the other is absent.
+   */
+  readonly paired = input(false, { transform: booleanAttribute });
 
   protected readonly phone = mediaQuery(PHONE_QUERY);
   protected readonly open = signal(false);
@@ -141,18 +171,61 @@ export class PlayerMove {
       this.open.set(true);
       return;
     }
+    const characterId = this.characterId();
     const data: PlayerMoveSheetData = {
       mover,
       name: this.name(),
-      canMove: () => this.canMove(),
+      // A token the master hid or took off the map closes the sheet like the switch turned off.
+      canMove: () =>
+        this.canMove() &&
+        this.state()
+          .tokens()
+          .some((t) => t.characterId === characterId && !t.creatureId),
     };
     this.open.set(true);
+    const region = this.host.closest('section');
     openSheet<PlayerMoveSheet, PlayerMoveSheetData, undefined>(
       this.dialog,
       this.bottomSheet,
       PlayerMoveSheet,
-      { data, ariaLabel: `Mover ${this.name()}`, labelledBy: 'move-title' },
-    ).subscribe(() => this.stop());
+      // The opener leaves the DOM while the sheet is up: the focus is put back here, not by the sheet.
+      { data, ariaLabel: `Mover ${this.name()}`, labelledBy: 'move-title', restoreFocus: false },
+    ).subscribe(() => {
+      this.stop();
+      this.focusAfterSheet(region);
+    });
+  }
+
+  private focusAfterSheet(region: HTMLElement | null): void {
+    afterNextRender(
+      () => {
+        if (this.focusIsHeld()) {
+          return;
+        }
+        const own = this.host.isConnected ? this.host : null;
+        const target =
+          own?.querySelector<HTMLElement>('.pm__go') ??
+          region?.querySelector<HTMLElement>('h2[tabindex="-1"]') ??
+          own?.querySelector<HTMLElement>('.pm__line') ??
+          region;
+        if (region && target === region) {
+          target.tabIndex = -1;
+        }
+        focusWithRing(target);
+      },
+      { injector: this.appInjector },
+    );
+  }
+
+  /** True when the focus is on something still in the page, or another sheet or dialog is up (the group check's opens by itself and
+   * takes this one's place): it is theirs. */
+  private focusIsHeld(): boolean {
+    const page = this.host.ownerDocument;
+    const active = page.activeElement;
+    return (
+      (active !== null && active !== page.body && active.isConnected) ||
+      page.querySelector('mat-dialog-container, mat-bottom-sheet-container') !== null
+    );
   }
 
   protected stop(): void {

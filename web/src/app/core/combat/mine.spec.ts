@@ -1,4 +1,5 @@
 import { CombatantKind } from '../../../gen/meurpg/play/v1/combat_pb';
+import { DisabledReasonCode } from '../../../gen/meurpg/rules/v1/rules_pb';
 import { combatant, encounter } from './combat-testing';
 import { CHARACTER_TAB, actingTab, membersToEnd, mineTabs, tabWord, validTab } from './mine';
 
@@ -109,5 +110,75 @@ describe('following the turn and ending a part', () => {
       turnGroupIds: ['w1', 'w2'],
     });
     expect(membersToEnd(one, tab).map((m) => m.id)).toEqual(['w2']);
+  });
+});
+
+describe('a creature its owner commands (#874)', () => {
+  const nadia = combatant({
+    id: 'b',
+    label: 'Nádia',
+    kind: CombatantKind.PLAYER,
+    characterId: 'char-b',
+    mine: true,
+    controlledByMe: true,
+    initiative: 12,
+  });
+  const canhao = (over = {}) =>
+    combatant({
+      id: 'c',
+      label: 'Canhão',
+      kind: CombatantKind.CREATURE,
+      ownerCharacterId: 'char-b',
+      controlledByMe: true,
+      actsOnOwnerBonus: true,
+      ...over,
+    });
+  const at = (over = {}, current = 'b') =>
+    encounter({
+      combatants: [nadia, canhao(over), goblin],
+      currentCombatantId: current,
+      turnGroupIds: [current],
+    });
+
+  it('has its word, no number, never "Sua vez", and the page stays on the character', () => {
+    const tabs = mineTabs(at());
+    expect(tabs.map((t) => tabWord(t))).toEqual(['Sua vez · 12', 'Com o seu bônus']);
+    expect(tabs[1].command?.accent).toBe(true);
+    expect(tabs[1].state).not.toBe('turn');
+    expect(actingTab(tabs)).toBe(CHARACTER_TAB);
+    expect(tabWord(mineTabs(at({ commandBlock: DisabledReasonCode.NOT_YOUR_TURN }, 'g'))[1])).toBe(
+      'Espera a sua vez',
+    );
+  });
+
+  it('is never ended by "Encerrar", even while the server says it is in the turn', () => {
+    const e = encounter({
+      combatants: [nadia, canhao()],
+      currentCombatantId: 'b',
+      turnGroupIds: ['b', 'c'],
+    });
+    const tab = mineTabs(e).find((t) => t.id === 'c')!;
+    expect(membersToEnd(e, tab)).toEqual([]);
+  });
+
+  it('gives each creature of one casting its own tab, with its own word', () => {
+    const cannon = (id: string, over = {}) =>
+      canhao({ id, label: `Canhão ${id}`, summonGroupId: 'g1', ...over });
+    const tabs = mineTabs(
+      encounter({
+        combatants: [nadia, cannon('1'), cannon('2', { commanded: true })],
+        currentCombatantId: 'b',
+        turnGroupIds: ['b'],
+      }),
+    );
+    expect(tabs.map((t) => t.id)).toEqual([CHARACTER_TAB, '1', '2']);
+    expect(tabs.map((t) => t.label).slice(1)).toEqual(['Canhão 1', 'Canhão 2']);
+    expect(tabs.slice(1).map((t) => tabWord(t))).toEqual(['Com o seu bônus', 'Age agora']);
+  });
+
+  it('leaves the tabs at 0 hit points, so the page goes back to the character', () => {
+    const tabs = mineTabs(at({ defeated: true }));
+    expect(tabs.map((t) => t.id)).toEqual([CHARACTER_TAB]);
+    expect(validTab(tabs, 'c')).toBe(CHARACTER_TAB);
   });
 });

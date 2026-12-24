@@ -7,7 +7,6 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/PuraFome/meuRPG/backend/internal/platform/tablerules"
-	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
 
 // The table's rules inside the combat (MR-025, RN-24): the critical
@@ -28,14 +27,6 @@ func (s *Service) tableRules(ctx context.Context, tx pgx.Tx, campaignID string) 
 		return tablerules.Rules{}, fmt.Errorf("read the table's rules: %w", err)
 	}
 	return r, nil
-}
-
-// criticalRuleOf is the rules engine's critical rule for the table's.
-func criticalRuleOf(r tablerules.Rules) combat.CriticalRule {
-	if r.CriticalMaxPlusRoll {
-		return combat.CriticalMaxPlusRoll
-	}
-	return combat.CriticalDoubledDice
 }
 
 // openTx makes the combatTx of a change that is not a write() (the session's

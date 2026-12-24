@@ -175,10 +175,8 @@ func spellsPageOf(content *rules.Content, page spellsPage, master bool, filters 
 	return res, nil
 }
 
-// learnableLists are the spell lists a character reads, each with the highest
-// circle that class casts: one for every casting class of the sheet (a third
-// caster's subclass reads the list of the class it casts from). The caller must
-// be able to see the character; a basic sheet (an NPC) casts nothing.
+// learnableLists are the spell lists a character reads (rules.LearnableLists). The
+// caller must be able to see the character; a basic sheet (an NPC) casts nothing.
 func (s *Service) learnableLists(ctx context.Context, content *rules.Content, m authz.Membership, characterID string) ([]rules.SpellAccess, error) {
 	id, ok := uid.Canonical(characterID)
 	if !ok {
@@ -198,16 +196,7 @@ func (s *Service) learnableLists(ctx context.Context, content *rules.Content, m 
 	if sheet.GetFull() == nil {
 		return nil, connect.NewError(connect.CodeFailedPrecondition, errBasicSheetCasts)
 	}
-	d := rules.Derive(buildOf(sheet.GetFull()), content)
-	out := []rules.SpellAccess{} // a character that casts learns nothing, and that is not "any"
-	for _, sc := range d.Spellcasting {
-		list := sc.SpellList
-		if list == "" {
-			list = sc.Class
-		}
-		out = append(out, rules.SpellAccess{List: list, MaxLevel: sc.MaxSpellLevel})
-	}
-	return out, nil
+	return content.LearnableLists(buildOf(sheet.GetFull())), nil
 }
 
 // spellsFilterID is a short fingerprint of the filters, so a page token only works

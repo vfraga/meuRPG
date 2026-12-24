@@ -3,6 +3,7 @@ import {
   CharacterBlockedReason,
   CharacterKind,
 } from '../../core/characters/characters.types';
+import type { IncreasePick } from '../../shared/ability-increases/increase-picks';
 import { DamageTypeKey } from '../../core/characters/character-labels';
 import type {
   ChoiceGroup,
@@ -498,6 +499,8 @@ export interface PreviewCharacterInput {
   readonly full: CharacterFormValue;
   /** As `CreateCharacterInput.forPlayer`: the master previews a reserved character's sheet. */
   readonly forPlayer?: boolean;
+  /** The ability score increases picked and not saved, for `PreviewChoices` alone. */
+  readonly increasePicks?: readonly IncreasePick[];
 }
 
 /** What the server derives for a draft: the numbers the editor's "Pontos de vida" box shows. */
@@ -582,6 +585,11 @@ export abstract class CharacterEditorSource {
   /** One spell in full, for the "?" next to its name. */
   abstract loadSpellDetails(campaignId: string, spellKey: string): Promise<SpellDetailsVm>;
   abstract loadCharacterForEdit(campaignId: string, characterId: string): Promise<CharacterForEdit>;
+  /** The increases the stored sheet has open, by the server's reading of it; `undefined` when the read fails. */
+  abstract storedOpenIncreases(
+    campaignId: string,
+    characterId: string,
+  ): Promise<readonly string[] | undefined>;
   /** The table's ways of making ability scores, for a player (or a pending member) creating a sheet; `null` for the master, whose NPCs are free. */
   abstract loadAbilityTable(campaignId: string): Promise<AbilityTableVm | null>;
   /** `RollAbilityScores`: the server rolls the six sets (or stores the typed dice) and keeps them; asking again returns the same. */

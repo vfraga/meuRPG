@@ -181,6 +181,15 @@ export function releaseStart(plan: ReleasePlan, named: string): ReleasePick {
   return takesOne && aimable ? { chosen: [named], dealt: new Map() } : NO_PICK;
 }
 
+/** A pick made before the list was read again: what can no longer be picked leaves it, and nothing takes its place. */
+export function releaseKept(plan: ReleasePlan, pick: ReleasePick): ReleasePick {
+  const open = new Set(plan.rows.filter((x) => !x.blocked).map((x) => x.id));
+  return {
+    chosen: pick.chosen.filter((id) => open.has(id)),
+    dealt: new Map([...pick.dealt].filter(([id]) => open.has(id))),
+  };
+}
+
 /**
  * The use of an attack or a spell of a window, with the d20 of the app: a held spell names its `targets` with their darts, an
  * attack (or a spell with no list) the one creature picked. `null` while a held spell's pick is not enough.

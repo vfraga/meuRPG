@@ -10,6 +10,7 @@ import (
 	"connectrpc.com/connect"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
+	"github.com/PuraFome/meuRPG/backend/internal/play/coverwire"
 	"github.com/PuraFome/meuRPG/backend/internal/play/landing"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/rulewarn"
@@ -248,7 +249,7 @@ func (u *undoer) castTeleportBack(ctx context.Context, who playdb.Combatant, ev 
 	if from.Placed {
 		col, row = &from.Col, &from.Row
 	}
-	if err := u.c.q.SetCombatantPlace(ctx, playdb.SetCombatantPlaceParams{ID: who.ID, GridCol: col, GridRow: row, CoverMark: coverOrNone(from.Cover)}); err != nil {
+	if err := u.c.q.SetCombatantPlace(ctx, playdb.SetCombatantPlaceParams{ID: who.ID, GridCol: col, GridRow: row, CoverMark: coverwire.OrNone(from.Cover)}); err != nil {
 		return fmt.Errorf("put back the teleport: %w", err)
 	}
 	return carryRiderBack(ctx, u.c.q, who.ID, from)

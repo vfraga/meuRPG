@@ -2,7 +2,7 @@ import { expect, type Browser, type Locator, type Page } from '@playwright/test'
 import { test } from './diagnostics';
 import { openSheetTab, endOpenSessionRPC, openSessionPage, openLive, startSessionRPC } from './live-session-support';
 import { tableForMaps } from './maps-support';
-import { beginAttackCombatRPC, tableForCombat, toren, torenSheet } from './combat-support';
+import { beginAttackCombatRPC, startEncounterRPC, tableForCombat, toren, torenSheet } from './combat-support';
 import { tableForScenes } from './scene-support';
 import { createNoteRPC } from './notes-support';
 import { bardSpells, bardWithoutInstruments, tableWithOpenChoices, takeOutInstrumentsRPC } from './choices-support';
@@ -15,16 +15,38 @@ import {
   warlockBuild,
   warlockSheet,
 } from './levelup-support';
-import { setTableRulesRPC } from './table-rules-support';
+import { campaignWithEmptyPlayer, setTableRulesRPC } from './table-rules-support';
 import { allowRulePickSwapRPC, doran, postureSheetRPC } from './option-swap-support';
 import { spendForRestRPC } from './rests-support';
 import { pickRadio } from './move-support';
 import { beginPowerCombatRPC, powerAttackTable, spendBreathRPC } from './power-attack-support';
-import { authStatePath, boxOf, newSignedInContext, showAllPicks, openActionTab, viaTargetList } from './support';
+import {
+  authStatePath,
+  boxOf,
+  callRPC,
+  characterRpcBody,
+  createCharacterRPC,
+  newSignedInContext,
+  openActionTab,
+  pensantus,
+  showAllPicks,
+  viaTargetList,
+} from './support';
+import {
+  folhaverde,
+  folhaverdeSheet,
+  preparedOfRPC,
+  setPreparedRPC,
+  spellRow,
+  takeLongRestRPC,
+  toggleSpell,
+} from './prepare-support';
 import { ATT_WIDTHS, attViewport, attunementScale } from './attunement-support';
 import { armorClassOf, bonusCombatSheet, bonusSheet, cropBonus, masterSetsBonuses, masterSetsShieldBonus, readDaggerTwice, shootBonus } from './bonus-support';
 import { createPrerequisiteFeatsRPC } from './feat-prerequisites-support';
 import { lostPrerequisiteTable, type LostKind, type LostTable } from './lost-prerequisite-support';
+import { createCapitaoRPC } from './stage-support';
+import { featShotScale, shootFeat } from './feat-options-support';
 import { expectScreenPasses, open, sizeOf } from './a11y-support';
 import { createSheetRPC, emptyTable, icaroSheetBody, masterSetsAbilityPartsRPC } from './table-sheet-support';
 
@@ -315,6 +337,47 @@ for (const [scheme, width] of [['light', 1280], ['dark', 390], ['light', 768], [
   test(`o passo Habilidades do nível com um valor de item passa no axe e nas conferências de layout no tema ${scheme === 'light' ? 'claro' : 'escuro'}, a ${width} px`, { tag: ['@a11y', '@MR-040'] }, async ({ browser }) => {
     test.setTimeout(300_000);
     await scanItemScoreLevelUp(browser, scheme, width);
+  });
+}
+
+// An ability with a negative manual bonus at a level with an Ability Score Improvement (#1704): the row is off, with the
+// server's reason under the name, in both forms.
+async function scanBlockedAbilityLevelUp(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  const where = `${colorScheme === 'light' ? 'no tema claro' : 'no tema escuro'}, a ${width} px`;
+  const height = width < 768 ? 844 : 800;
+  const master = await browser.newContext({ storageState: authStatePath('Mestre Teste'), colorScheme, viewport: { width, height } });
+  const player = await browser.newContext({ storageState: authStatePath('Jogador Teste'), colorScheme, viewport: { width, height } });
+  const m = await master.newPage();
+  const p = await player.newPage();
+  let campaignId = '';
+  try {
+    await m.goto('/');
+    await p.goto('/');
+    const table = await tableForLevelUp(m, p, `Acessibilidade bônus negativo ${Date.now()}`, {
+      sheet: { extraAbilityBonuses: { strength: -1 } },
+    });
+    campaignId = table.campaignId;
+    await p.goto(`/campaigns/${campaignId}/characters/${table.characterId}/level-up`);
+    await passClassStep(p);
+    const why = p.getByText('Tem bônus manual negativo. Tire-o antes de aumentar.');
+    await expect(why).toBeVisible();
+    await expect(p.getByRole('radio', { name: 'Força', exact: true })).toHaveAttribute('aria-disabled', 'true');
+    await expectScreenPasses(p, `Habilidades do nível, uma linha apagada com o motivo, +2 em uma ${where}`);
+    await p.locator('.mode__opt').filter({ hasText: '+1 em duas' }).click();
+    await expect(p.getByRole('checkbox', { name: 'Força', exact: true })).toHaveAttribute('aria-disabled', 'true');
+    await expect(why).toBeVisible();
+    await expectScreenPasses(p, `Habilidades do nível, uma linha apagada com o motivo, +1 em duas ${where}`);
+  } finally {
+    await endOpenSessionRPC(m, campaignId);
+    await master.close();
+    await player.close();
+  }
+}
+
+for (const [scheme, width] of [['light', 1280], ['dark', 390]] as const) {
+  test(`o passo Habilidades do nível com uma habilidade de bônus negativo passa no axe e nas conferências de layout no tema ${scheme === 'light' ? 'claro' : 'escuro'}, a ${width} px`, { tag: ['@a11y', '@RN-33'] }, async ({ browser }) => {
+    test.setTimeout(300_000);
+    await scanBlockedAbilityLevelUp(browser, scheme, width);
   });
 }
 
@@ -1049,6 +1112,72 @@ for (const [colorScheme, theme] of [['light', 'claro'], ['dark', 'escuro']] as c
 }
 
 /**
+ * The sheet of a druid of the Circle of the Land with an attuned Ring of Protection, at one width: the spells the circle always
+ * prepares with their tag, the counter that leaves them out of the limit and the ring's two "Modificadores de itens" lines. It
+ * passes axe and the layout checks and is saved (`E2E_SHOTS_DIR`).
+ */
+async function scanCircleSpellsSheet(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  const viewport = attViewport(width);
+  const master = await browser.newContext({ storageState: authStatePath('Mestre Teste'), colorScheme, viewport, ...attunementScale });
+  const player = await browser.newContext({ storageState: authStatePath('Jogador Teste'), colorScheme, viewport, ...attunementScale });
+  const m = await master.newPage();
+  const p = await player.newPage();
+  const where = `(${colorScheme}, ${width}px)`;
+  try {
+    await m.goto('/');
+    await p.goto('/');
+    const { campaignId } = await emptyTable(m, p, `Círculo da Terra ${Date.now()}`);
+    const characterId = await createSheetRPC(p, campaignId, {
+      kind: 'CHARACTER_KIND_PLAYER',
+      name: 'Folhaverde',
+      sheet: {
+        full: {
+          baseScores: { strength: 10, dexterity: 14, constitution: 13, intelligence: 12, wisdom: 15, charisma: 8 },
+          raceKey: 'race:human',
+          classes: [{ classKey: 'class:druid', level: 3, subclassKey: 'subclass:land' }],
+          backgroundKey: 'background:acolyte',
+          skillProficiencyKeys: ['skill:nature', 'skill:perception'],
+          featureChoiceKeys: ['feature:circle-of-the-land-forest', 'feature:bonus-cantrip=spell:mending'],
+          preparedSpellKeys: ['spell:entangle', 'spell:goodberry'],
+          hitPoints: { method: 'HIT_POINTS_METHOD_AVERAGE' },
+          magicItems: [{ key: 'item:ring-of-protection' }],
+        },
+      },
+    });
+    const read = await callRPC(m, 'meurpg.characters.v1.CharacterService/GetCharacter', { campaignId, characterId });
+    expect(read.ok(), await read.text()).toBeTruthy();
+    const entryId = (await read.json()).character.sheet.full.magicItems[0].id as string;
+    const attuned = await callRPC(m, 'meurpg.characters.v1.CharacterService/SetAttunement', { campaignId, characterId, entryId, attuned: true });
+    expect(attuned.ok(), await attuned.text()).toBeTruthy();
+
+    await openLive(p, `/campaigns/${campaignId}/characters/${characterId}`);
+    const block = p.getByRole('region', { name: 'Modificadores de itens' });
+    const saveLine = block.locator('.modifiers__item').filter({ hasText: 'nos testes de resistência' });
+    await expect(saveLine.locator('.modifiers__name')).toHaveText('+1 · Anel de proteção');
+    await expect(block.locator('.modifiers__item')).toHaveCount(2);
+    const magic = p.getByRole('region', { name: /^Magias de druida/ });
+    const counter = magic.getByText('2 de 6 preparadas', { exact: true });
+    await expect(counter).toBeVisible();
+    await expect(magic.getByText('Mais 2 sempre preparadas, do Círculo da Terra, fora do limite.')).toBeVisible();
+    await expect(p.locator('.spell__tag').filter({ hasText: 'Sempre preparada' })).toHaveCount(2);
+    await expectScreenPasses(p, `A ficha do druida com magias do círculo e o anel ${where}`);
+    await shootBonus(p, 'ficha-druida-circulo', width, colorScheme, counter);
+  } finally {
+    await master.close();
+    await player.close();
+  }
+}
+
+for (const [colorScheme, theme] of [['light', 'claro'], ['dark', 'escuro']] as const) {
+  test(`a ficha de um druida com magias do círculo e o anel de proteção passa no axe e nas conferências de layout no tema ${theme}, em 390, 768 e 1280`, { tag: ['@a11y', '@1705', '@1017'] }, async ({ browser }) => {
+    test.setTimeout(300_000);
+    for (const width of ATT_WIDTHS) {
+      await scanCircleSpellsSheet(browser, colorScheme, width);
+    }
+  });
+}
+
+/**
  * "Descansos e dados de vida" (PM-07b 9, 10): the master's rest card (idle, the short and the long rest asking, done, and the
  * long rest's warning once one was taken), and the player's "Gastar dados de vida" sheet (the app and the typed roll, the typed
  * number out of range and valid, a die spent, and no dice left), then the "Recursos" counters on the character sheet.
@@ -1638,5 +1767,284 @@ for (const [scheme, width] of [['light', 1280], ['dark', 390]] as const) {
   test(`os instrumentos do bardo numa ficha travada passam no axe e nas conferências de layout no tema ${scheme === 'light' ? 'claro' : 'escuro'}, a ${width} px`, { tag: ['@a11y', '@RN-01', '@RN-33'] }, async ({ browser }) => {
     test.setTimeout(180_000);
     await scanLockedBardInstruments(browser, scheme, width);
+  });
+}
+
+/** The target is at least 44 px tall, and nothing of the page runs past its right edge. */
+async function expectTargetAndNoOverflow(page: Page, target: Locator): Promise<void> {
+  expect((await boxOf(target)).height).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+}
+
+/**
+ * "Preparar magias" (#1125): the sheet's "Magias" line closed and open, the notice on the session's
+ * "Ficha" and the line that says it was saved, the sheet with places missing, the search, the list full, the always-prepared
+ * spells open, the spell concentrated on taken out, the two refusals, and the master's sheet for a player.
+ */
+async function scanPrepareSpells(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  const viewport = { width, height: width <= 390 ? 844 : 900 };
+  const master = await newSignedInContext(browser, 'Mestre Teste', { colorScheme, viewport });
+  const player = await newSignedInContext(browser, 'Jogador Teste', { colorScheme, viewport });
+  const m = await master.newPage();
+  const p = await player.newPage();
+  m.setDefaultTimeout(20_000);
+  p.setDefaultTimeout(20_000);
+  const where = `(${colorScheme}, ${width}px)`;
+  let campaignId = '';
+  try {
+    await m.goto('/');
+    await p.goto('/');
+    const table = await tableForLevelUp(m, p, `Acessibilidade preparar ${Date.now()}`, { build: folhaverde, sheet: folhaverdeSheet, milestone: false });
+    campaignId = table.campaignId;
+    const route = `/campaigns/${campaignId}/characters/${table.characterId}`;
+    const magic = (page: Page) => page.getByRole('region', { name: /^Magias de druida/ });
+
+    await open(p, route);
+    await expect(magic(p).getByText('Muda num descanso longo')).toBeVisible();
+    await expectScreenPasses(p, `Ficha, as magias fora da janela ${where}`);
+
+    // Constrição is concentrated on, then the rest (an entangle of one minute ends with it): the casting comes after.
+    await takeLongRestRPC(m, campaignId);
+    const cast = await callRPC(p, 'meurpg.play.v1.CastingService/CastSpellOutsideCombat', {
+      campaignId,
+      casterCharacterId: table.characterId,
+      spellKey: 'spell:entangle',
+      slot: { level: 1 },
+      idempotencyKey: crypto.randomUUID(),
+    });
+    expect(cast.ok(), await cast.text()).toBeTruthy();
+
+    const change = magic(p).getByRole('button', { name: 'Mudar as magias preparadas' });
+    await expect(change).toBeVisible();
+    await expectTargetAndNoOverflow(p, change);
+    await expectScreenPasses(p, `Ficha, as magias com a janela aberta ${where}`);
+
+    await openSessionPage(p, campaignId);
+    const ficha = await openSheetTab(p);
+    const offer = ficha.getByRole('button', { name: 'Preparar magias' });
+    await expect(ficha.getByText('Descanso longo feito.')).toBeVisible();
+    await expectTargetAndNoOverflow(p, offer);
+    await expectScreenPasses(p, `Ficha da sessão, o aviso do descanso longo ${where}`);
+
+    await offer.click();
+    const sheet = p.getByRole('dialog', { name: 'Preparar magias' });
+    await expect(sheet).toContainText('2 de 6 preparadas. Faltam 4.');
+    await expectTargetAndNoOverflow(p, sheet.getByRole('button', { name: 'Salvar magias' }));
+    await expectScreenPasses(p, `Preparar magias, faltam ${where}`);
+
+    await spellRow(sheet, 'Constrição').click();
+    await expect(sheet).toContainText('Constrição continua até a concentração acabar.');
+    await expectScreenPasses(p, `Preparar magias, a concentração tirada ${where}`);
+    await spellRow(sheet, 'Constrição').click();
+
+    await sheet.getByLabel('Buscar magia').fill('Curar');
+    await expect(spellRow(sheet, 'Curar Ferimentos')).toContainText('1º nível · ');
+    await expectScreenPasses(p, `Preparar magias, a busca ${where}`);
+    await sheet.getByLabel('Buscar magia').fill('');
+
+    const always = sheet.getByRole('button', { name: /Sempre preparadas · 2/ });
+    await expectTargetAndNoOverflow(p, always);
+    await always.click();
+    await expect(spellRow(sheet, 'Pele de Árvore')).toContainText('Sempre preparada');
+    await expectScreenPasses(p, `Preparar magias, as sempre preparadas abertas ${where}`);
+    await always.click();
+
+    await sheet.getByRole('button', { name: /^Ver as outras \d+ magias de 1º nível/ }).click();
+    const free = sheet.locator('label.row__main:not(.row__main--on):not(.row__main--off)');
+    for (let marked = 2; marked < 6; marked++) {
+      await free.first().click();
+      await expect(sheet).toContainText(`${marked + 1} de 6 preparadas.`);
+    }
+    await expect(sheet).toContainText('Limite de 6: desmarque uma para pôr outra.');
+    await expect(sheet.getByText('Limite de 6 preparadas').first()).toBeVisible();
+    await expectScreenPasses(p, `Preparar magias, a lista cheia ${where}`);
+
+    const before = await preparedOfRPC(m, campaignId, table.characterId);
+    const changed = await setPreparedRPC(m, campaignId, table.characterId, before.revision, ['spell:entangle']);
+    expect(changed.ok(), await changed.text()).toBeTruthy();
+    await sheet.getByRole('button', { name: 'Salvar magias' }).click();
+    await expect(sheet.getByRole('alert')).toContainText('A ficha mudou enquanto você escolhia.');
+    await expectScreenPasses(p, `Preparar magias, a ficha mudou ${where}`);
+
+    const now = await preparedOfRPC(p, campaignId, table.characterId);
+    const spent = await setPreparedRPC(p, campaignId, table.characterId, now.revision, now.keys);
+    expect(spent.ok(), await spent.text()).toBeTruthy();
+    await sheet.getByRole('button', { name: 'Salvar magias' }).click();
+    await expect(sheet.getByRole('alert')).toContainText('Você já trocou as magias');
+    await expectScreenPasses(p, `Preparar magias, a troca já usada ${where}`);
+    await sheet.getByRole('button', { name: 'Cancelar' }).click();
+
+    // A second rest opens the window again: saved, the notice gives way to its sentence.
+    await takeLongRestRPC(m, campaignId);
+    await offer.click();
+    await toggleSpell(sheet, 'Curar Ferimentos');
+    await sheet.getByRole('button', { name: 'Salvar magias' }).click();
+    await expect(ficha.getByText('Magias preparadas salvas.')).toBeVisible();
+    await expectScreenPasses(p, `Ficha da sessão, as magias salvas ${where}`);
+
+    await open(m, route);
+    await magic(m).getByRole('button', { name: 'Mudar as magias preparadas' }).click();
+    const masters = m.getByRole('dialog', { name: 'Preparar magias · Folhaverde' });
+    await expect(masters).toContainText('o mestre troca a qualquer momento');
+    await expectScreenPasses(m, `Preparar magias, o mestre por um jogador ${where}`);
+  } finally {
+    if (campaignId) {
+      await endOpenSessionRPC(m, campaignId);
+    }
+    await master.close();
+    await player.close();
+  }
+}
+
+/** The wizard's sheet says that only the spellbook's spells are offered. */
+async function scanPrepareSpellbook(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  const viewport = { width, height: width <= 390 ? 844 : 900 };
+  const master = await newSignedInContext(browser, 'Mestre Teste', { colorScheme, viewport });
+  const player = await newSignedInContext(browser, 'Jogador Teste', { colorScheme, viewport });
+  const m = await master.newPage();
+  const p = await player.newPage();
+  let campaignId = '';
+  try {
+    await m.goto('/');
+    await p.goto('/');
+    const table = await tableForLevelUp(m, p, `Acessibilidade grimório ${Date.now()}`, { milestone: false });
+    campaignId = table.campaignId;
+    await takeLongRestRPC(m, campaignId);
+    await openSessionPage(p, campaignId);
+    const ficha = await openSheetTab(p);
+    await ficha.getByRole('button', { name: 'Preparar magias' }).click();
+    const sheet = p.getByRole('dialog', { name: 'Preparar magias' });
+    await expect(sheet).toContainText(/Só as magias do grimório: \d+\./);
+    await expectScreenPasses(p, `Preparar magias, o grimório (${colorScheme}, ${width}px)`);
+  } finally {
+    if (campaignId) {
+      await endOpenSessionRPC(m, campaignId);
+    }
+    await master.close();
+    await player.close();
+  }
+}
+
+for (const [colorScheme, theme] of [['light', 'claro'], ['dark', 'escuro']] as const) {
+  for (const width of [390, 1280]) {
+    test(`"Preparar magias" e as duas entradas passam no axe e nas conferências de layout no tema ${theme}, em ${width}px`, { tag: ['@a11y', '@1125'] }, async ({ browser }) => {
+      test.setTimeout(300_000);
+      await scanPrepareSpells(browser, colorScheme, width);
+      await scanPrepareSpellbook(browser, colorScheme, width);
+    });
+  }
+}
+
+// In a combat the player keeps a "Ficha" only on a phone: the notice there is dashed, with its reason.
+async function scanPrepareInCombat(browser: Browser, colorScheme: 'light' | 'dark'): Promise<void> {
+  const viewport = { width: 390, height: 844 };
+  const master = await newSignedInContext(browser, 'Mestre Teste', { colorScheme, viewport: { width: 1280, height: 900 } });
+  const player = await newSignedInContext(browser, 'Jogador Teste', { colorScheme, viewport });
+  const m = await master.newPage();
+  const p = await player.newPage();
+  let campaignId = '';
+  try {
+    await m.goto('/');
+    await p.goto('/');
+    const table = await tableForCombat(m, p, `Acessibilidade preparar em combate ${Date.now()}`, true, false, { build: folhaverde, sheet: folhaverdeSheet });
+    campaignId = table.campaignId;
+    await takeLongRestRPC(m, campaignId);
+    await startEncounterRPC(m, table, [{ characterId: table.goblinId, count: 1 }]);
+    await openSessionPage(p, campaignId);
+    const ficha = await openSheetTab(p);
+    const offer = ficha.getByRole('button', { name: 'Preparar magias' });
+    await expect(offer).toHaveAttribute('aria-disabled', 'true');
+    await expect(ficha.getByText('Só fora do combate')).toBeVisible();
+    await expectTargetAndNoOverflow(p, offer);
+    await expectScreenPasses(p, `Ficha da sessão, o aviso num combate (${colorScheme}, 390px)`);
+  } finally {
+    if (campaignId) {
+      await endOpenSessionRPC(m, campaignId);
+    }
+    await master.close();
+    await player.close();
+  }
+}
+
+for (const [colorScheme, theme] of [['light', 'claro'], ['dark', 'escuro']] as const) {
+  test(`o aviso das magias preparadas num combate passa no axe e nas conferências de layout no tema ${theme}, no celular`, { tag: ['@a11y', '@1125'] }, async ({ browser }) => {
+    test.setTimeout(240_000);
+    await scanPrepareInCombat(browser, colorScheme);
+  });
+}
+
+/** "Completar escolhas pendentes" with an Ability Score Improvement open (#1704): the master raised a sheet to level 4. */
+async function scanOpenIncrease(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  const where = `${colorScheme === 'light' ? 'no tema claro' : 'no tema escuro'}, a ${width} px`;
+  const height = width === 320 ? 568 : 844;
+  const master = await browser.newContext({ storageState: authStatePath('Mestre Teste'), colorScheme, viewport: { width, height } });
+  const player = await browser.newContext({ storageState: authStatePath('Jogador Teste'), colorScheme, viewport: { width, height } });
+  const m = await master.newPage();
+  const p = await player.newPage();
+  try {
+    await Promise.all([m.goto('/'), p.goto('/')]);
+    const campaignId = await campaignWithEmptyPlayer(m, p, `Acessibilidade incremento pendente ${Date.now()}`);
+    const created = await createCharacterRPC(p, campaignId, characterRpcBody('PLAYER', pensantus));
+    expect(created.ok(), await created.text()).toBeTruthy();
+    const { character } = await created.json();
+    const sheet = character.sheet;
+    sheet.full.classes[0].level = 4;
+    const raised = await callRPC(m, 'meurpg.characters.v1.CharacterService/UpdateCharacter', {
+      campaignId,
+      characterId: character.id,
+      revision: character.revision,
+      name: character.name,
+      sheet,
+    });
+    expect(raised.ok(), await raised.text()).toBeTruthy();
+
+    await p.goto(`/campaigns/${campaignId}/characters/${character.id}/choices`);
+    const block = p.getByRole('region', { name: /^Incremento no Valor de Habilidade, .* nível 4$/ });
+    await expect(block).toContainText('Falta escolher');
+    await expectScreenPasses(p, `Completar escolhas, o incremento por escolher ${where}`);
+    await block.getByRole('radio', { name: 'Força (incremento)' }).check();
+    await expect(block.getByText(/\d+ → \d+/)).toBeVisible();
+    await expectScreenPasses(p, `Completar escolhas, o incremento escolhido ${where}`);
+    await p.getByRole('button', { name: 'Salvar escolhas' }).click();
+    await expect(p).toHaveURL(new RegExp(`/characters/${character.id}$`));
+  } finally {
+    await Promise.all([master.close(), player.close()]);
+  }
+}
+
+for (const [colorScheme, width] of [['light', 390], ['dark', 320]] as const) {
+  test(`o incremento pendente passa no axe e nas conferências de layout no tema ${colorScheme === 'light' ? 'claro' : 'escuro'}, a ${width} px`, { tag: ['@a11y', '@RN-33'] }, async ({ browser }) => {
+    test.setTimeout(180_000);
+    await scanOpenIncrease(browser, colorScheme, width);
+  });
+}
+
+/** "Sair sem salvar?" on a sheet page with "Notas do mestre" typed (#1641), at 390 and 1280. */
+for (const [colorScheme, theme] of [['light', 'claro'], ['dark', 'escuro']] as const) {
+  test(`a pergunta antes de sair com as notas não salvas passa no axe e nas conferências de layout no tema ${theme}`, { tag: ['@a11y', '@MR-004'] }, async ({ browser }) => {
+    test.setTimeout(180_000);
+    const masterContext = await newSignedInContext(browser, 'Mestre Teste', { colorScheme, ...featShotScale });
+    const playerContext = await newSignedInContext(browser, 'Jogador Teste');
+    try {
+      const m = await masterContext.newPage();
+      await m.goto('/');
+      const table = await tableForMaps(m, await playerContext.newPage(), `Acessibilidade notas ${Date.now()}`);
+      const captain = await createCapitaoRPC(m, table.campaignId);
+      for (const width of [390, 1280]) {
+        await m.setViewportSize(sizeOf(width));
+        await open(m, `/campaigns/${table.campaignId}/characters/${captain}`);
+        await m.getByRole('textbox', { name: 'Notas' }).fill('Foge quando o bando cai.');
+        await m.getByRole('link', { name: 'Voltar para a campanha' }).click();
+        const ask = m.getByRole('dialog', { name: 'Sair sem salvar?' });
+        await expect(ask.getByRole('button', { name: 'Sair e descartar' })).toBeEnabled();
+        await expectScreenPasses(m, `Sair sem salvar? na ficha (${colorScheme}, ${width}px)`);
+        await shootFeat(m, '1641-notas-da-ficha', width, colorScheme);
+        await ask.getByRole('button', { name: 'Sair e descartar' }).click();
+        await expect(ask).toBeHidden();
+      }
+    } finally {
+      await masterContext.close();
+      await playerContext.close();
+    }
   });
 }

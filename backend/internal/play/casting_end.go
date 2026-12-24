@@ -13,6 +13,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/uid"
+	"github.com/PuraFome/meuRPG/backend/internal/play/castrow"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 )
@@ -231,11 +232,18 @@ func (s *Service) finishCastTx(ctx context.Context, c *combatTx, m authz.Members
 	if err := s.mayFinishNow(ctx, c, g.caster); err != nil {
 		return castOutcome{}, err
 	}
+	// The character's own casting (a slot or a ritual, no grant) finishes as it started, whatever the prepared list says now.
+	ctx = link.Declaring(ctx, row.SpellKey, row.GrantSource == "" && (row.Ritual || row.SlotLevel > 0))
 	plan, err := s.planFinish(ctx, c, m, g, row)
 	if err != nil {
 		return castOutcome{}, err
 	}
 	plan.in, plan.rolled, plan.pick, plan.row = input.in, input.rolled, input.pick, row
+	// A creature gone or full by now takes nothing, and no dice are asked for it.
+	if plan.mend, err = s.mendable(ctx, c, g.caster.ID, castrow.CreatureOf(castTargetsOf(row))); err != nil {
+		return castOutcome{}, err
+	}
+	plan.mend = castrow.Hurt(plan.mend)
 	if err := s.checkCastInput(ctx, c, m, plan); err != nil {
 		return castOutcome{}, err
 	}
@@ -258,7 +266,7 @@ func (s *Service) finishCastTx(ctx context.Context, c *combatTx, m authz.Members
 func (s *Service) guardFinish(ctx context.Context, c *combatTx, m authz.Membership, caster link.Character, row playdb.SpellCast) (castGuard, error) {
 	g := castGuard{caster: caster, secret: row.Secret}
 	var ids []string
-	for _, t := range castTargetsOf(row) {
+	for _, t := range castrow.OfCharacters(castTargetsOf(row)) {
 		ids = append(ids, t.ID)
 	}
 	chars, err := s.roster.CombatCharacters(ctx, c.tx, m.CampaignID, append([]string{row.CasterID}, ids...))

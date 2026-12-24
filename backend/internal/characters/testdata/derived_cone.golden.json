@@ -141,6 +141,7 @@
   "passiveInsight": 12,
   "passiveInvestigation": 11,
   "passivePerception": 13,
+  "preparedSpellsCounted": 3,
   "proficiencies": {
     "armor": [
       "Armaduras leves"
@@ -260,6 +261,8 @@
   ],
   "spells": [
     {
+      "alwaysPrepared": true,
+      "alwaysPreparedSourcePt": "Círculo da Terra",
       "prepared": true,
       "spell": {
         "classKeys": [

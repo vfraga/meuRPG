@@ -9,7 +9,7 @@ import type {
 import { ActionEconomy } from '../../../../../gen/meurpg/rules/v1/rules_pb';
 import type { CombatState } from '../../../../core/combat/combat-state';
 import { heldTargetsOf } from '../../../../core/combat/readied-release';
-import { spellAttackBonus } from './cast-sheet-data';
+import { spellAttackBonus } from '../../../../core/combat/cast-flow';
 import type { CastMapData, CastSheetData } from './cast-sheet-types';
 
 /** What the page knows when it releases a held spell on the map. */

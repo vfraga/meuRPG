@@ -123,7 +123,7 @@
   color: var(--mr-ink-muted);
 }
 
-// The wait of a readied window (857-08): bold, warning ink, with the hourglass (or the pin when the player is on the map).
+// The wait of a readied window (857-08): bold, warning ink, with the hourglass, the pin or the die.
 .row__status--wait {
   display: flex;
   align-items: center;
@@ -131,13 +131,10 @@
   font-size: var(--mr-font-14);
   font-weight: 700;
   color: var(--mr-warning-ink);
+}
 
-  .row__pin {
-    flex: none;
-    width: 16px;
-    height: 16px;
-    font-size: 16px;
-  }
+.row__hidden {
+  display: none;
 }
 
 .tag {

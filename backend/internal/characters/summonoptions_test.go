@@ -21,7 +21,7 @@ func casterSheet(class, subclass string, level int32, str, dex, con, intel, wis,
 	if subclass != "" {
 		cl.Subclass = &charactersv1.ClassLevel_SubclassKey{SubclassKey: subclass}
 	}
-	return &charactersv1.CharacterSheet{Content: &charactersv1.CharacterSheet_Full{Full: &charactersv1.FullSheet{
+	return payIncreases(&charactersv1.CharacterSheet{Content: &charactersv1.CharacterSheet_Full{Full: &charactersv1.FullSheet{
 		BaseScores:        &rulesv1.AbilityScores{Strength: str, Dexterity: dex, Constitution: con, Intelligence: intel, Wisdom: wis, Charisma: cha},
 		RaceKey:           "race:human",
 		Classes:           []*charactersv1.ClassLevel{cl},
@@ -30,7 +30,7 @@ func casterSheet(class, subclass string, level int32, str, dex, con, intel, wis,
 		KnownSpellKeys:    known,
 		PreparedSpellKeys: prepared,
 		FeatureChoiceKeys: features,
-	}}}
+	}}})
 }
 
 func summonOptions(t *testing.T, u *user, campaign, character string) (*charactersv1.GetSummonOptionsResponse, error) {

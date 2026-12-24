@@ -36,7 +36,7 @@ func wizardAt(level int32) *charactersv1.CharacterSheet {
 		}
 		f.KnownSpellKeys, f.PreparedSpellKeys = keep(f.KnownSpellKeys), keep(f.PreparedSpellKeys)
 	}
-	return s
+	return payIncreases(s)
 }
 
 // Usage is clamped when read, never when written: an edit of something else while the sheet has fewer slots keeps the stored usage of the slots it lost.

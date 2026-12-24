@@ -46,7 +46,8 @@ import { RowConcentration, type SendNameSeen } from './row-concentration';
 import { RowCuttingWordsLine } from './row-cutting-words-line';
 import { rowCuttingWords } from './row-cutting-words';
 import { NudgeButton } from '../../nudge-button/nudge-button';
-import { joinDots, tieNumbers } from '../../../../core/format/text';
+import { tieNumbers } from '../../../../core/format/text';
+import { withCommanded } from '../../../../core/combat/commanded';
 import type { HeldQuestions } from '../../../../core/held-rolls/held-questions';
 import { dismissText, heldBy, heldSuffix, loseQuestion, loseText } from './lose-words';
 import { InitiativeFocus } from './initiative-focus';
@@ -76,7 +77,7 @@ import { RowCover } from './row-cover';
 import {
   isDown,
   isDying,
-  rowDetail,
+  compactLine,
   rowFacts,
   rowState,
   sumShield,
@@ -86,6 +87,7 @@ import { rowsBelow } from './rows-below';
 import { ShieldWatch } from './shield-watch';
 import { DeathRow } from '../death-saves/death-marks';
 import { OrderGroup } from '../joint-turn/order-group';
+import { OrderPair } from '../turn-panel/order-pair';
 import { PartState } from '../joint-turn/part-state';
 
 /**
@@ -124,6 +126,7 @@ import { PartState } from '../joint-turn/part-state';
     MatMenuModule,
     NgTemplateOutlet,
     OrderGroup,
+    OrderPair,
     PartState,
   ],
   templateUrl: './order-list.html',
@@ -198,6 +201,7 @@ export class OrderList {
   /** The sun note of a row shows only for a combatant with the sun trait that stands in the light. */
   protected readonly NoSunTrait = SunlightTrait.UNSPECIFIED;
   protected readonly holdsReadied = holdsReadied;
+  protected readonly withCommanded = withCommanded;
 
   /** The count chip of the heading shows from this many combatants (the board's eight players). */
   protected readonly crowded = 7;
@@ -226,7 +230,9 @@ export class OrderList {
   private readonly joint = computed(() => jointTurn(this.encounter()));
   /** Every combatant in the order of the list, the joint turns' members in their place. */
   protected readonly flat = computed(() =>
-    this.items().flatMap((i) => (i.kind === 'group' ? [...i.members] : [i.combatant])),
+    this.items()
+      .flatMap((i) => (i.kind === 'group' ? [...i.members] : [i.combatant]))
+      .flatMap((c) => withCommanded(this.encounter(), c)),
   );
   /** Everything is read-only after the combat ends. */
   protected readonly live = computed(() => this.encounter().status !== EncounterStatus.ENDED);
@@ -306,20 +312,11 @@ export class OrderList {
 
   /** The line under the name of a compact row: "Inic. 14 · CA 15", or the state word first ("Escondido · inic. 7"). */
   protected compactSub(c: Combatant, inGroup: boolean): string {
-    const init = c.initiative !== undefined && !inGroup ? c.initiative : null;
-    const state = rowState(c);
     if (this.waits(c)) {
-      return waitingDetail(c, this.encounter(), state);
+      return waitingDetail(c, this.encounter(), rowState(c));
     }
-    if (state) {
-      return joinDots([state, init === null ? '' : `inic. ${init}`].filter(Boolean));
-    }
-    return joinDots(
-      [
-        init === null ? '' : `Inic. ${init}`,
-        rowDetail(c, this.encounter(), this.info().get(c.characterId), this.sumShield(c) !== 0),
-      ].filter(Boolean),
-    );
+    const info = this.info().get(c.characterId);
+    return compactLine(c, this.encounter(), info, this.sumShield(c) !== 0, inGroup);
   }
 
   /** Something comes before "Na luz do sol" in the line. */

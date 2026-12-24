@@ -15,7 +15,7 @@
         <li
           class="row"
           [class.row--tie]="item.tie"
-          [class.row--wait]="c.initiative === undefined"
+          [class.row--wait]="waits(c)"
           [class.row--edit]="editing() === c.id"
         >
           <span class="row__place">{{ item.place }}</span>
@@ -28,12 +28,14 @@
           />
           <div class="row__text">
             <span class="row__name" [attr.title]="c.label">{{ c.label }}</span>
-            @if (c.initiative === undefined) {
+            @if (waits(c)) {
               <span class="row__wait">
                 <mat-icon aria-hidden="true">hourglass_empty</mat-icon>Esperando {{ waitingFor(c) }}
               </span>
-            } @else {
+            } @else if (rolls(c)) {
               <span class="row__sub">{{ sub(c) }}</span>
+            } @else {
+              <span class="row__sub">{{ whose(c) }}</span>
             }
           </div>
 
@@ -44,7 +46,7 @@
               (saved)="save(c, $event)"
               (cancelled)="editing.set(null)"
             />
-          } @else {
+          } @else if (rolls(c)) {
             <span class="row__formula" [class.row__formula--wait]="c.initiative === undefined">
               <span class="row__sum">
                 {{ formula(c) }}

@@ -49,6 +49,12 @@ test('antes de qualquer sessão, o jogador edita a própria ficha e a alteraçã
     await expect(joinedPage.getByText('Ficha travada desde', { exact: false })).toHaveCount(0);
     await joinedPage.getByRole('link', { name: 'Editar ficha' }).click();
     await joinedPage.getByLabel('Nível', { exact: true }).fill('4');
+    // Level 4 gives an Ability Score Improvement, chosen on the "Habilidades" step.
+    await joinedPage.getByRole('tab', { name: 'Habilidades' }).click();
+    await joinedPage
+      .getByRole('region', { name: /^Incremento no Valor de Habilidade, .* nível 4$/ })
+      .getByRole('radio', { name: 'Força (incremento)' })
+      .check();
     // Wait for the save's own response before reading the character back:
     // a read sent right after the click can reach the server first and see
     // the old revision (it did, once the save took ~0.5 s on a busy stack).

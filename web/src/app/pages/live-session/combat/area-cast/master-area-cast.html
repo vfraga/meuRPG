@@ -12,9 +12,9 @@
   } @else {
   <div class="cols">
     <div class="col">
-      @if (slotRows.length) {
-        <app-slot-picker [rows]="slotRows" [chosen]="chosenRow()" [disabled]="busy()" (pick)="pickSlot($event)" />
-      }
+      <div [hidden]="!slots.rows.length">
+        <app-slot-picker [rows]="slots.rows" [chosen]="slots.row()" [disabled]="busy()" (pick)="pickSlot($event)" />
+      </div>
       <app-area-step [n]="1" [title]="stepOne" />
       @if (flow.wall(); as w) {
         <app-wall-controls part="shape" [wall]="w" [loading]="flow.loading()" [stops]="flow.stops()" [disabled]="flow.step() === 'list'" (changed)="flow.setWall($event)" />
@@ -30,7 +30,7 @@
         [casterId]="data.caster.id"
         [spell]="data.name"
         [placement]="placement"
-        [area]="area()"
+        [area]="slots.area()"
         [rangeFt]="data.targets.rangeFt"
         [placed]="flow.placed()"
         [preview]="flow.preview()"
@@ -83,6 +83,26 @@
       } @else {
         <p class="wait">Coloque o ponto no mapa e confirme o local para ver quem está na área.</p>
       }
+      @if (poolStep.drawn() && poolStep.pool(); as roll) {
+        <!-- Hidden on the map step, not removed. -->
+        <div #dice [hidden]="flow.step() !== 'list' || !!nobody()">
+          <app-readied-roll-step
+            [roll]="roll"
+            [extra]="poolStep.noExtra"
+            [canApp]="true"
+            [canType]="true"
+            [preferApp]="true"
+            [busy]="busy()"
+            [master]="release!.reactorLabel"
+            [ownBack]="false"
+            [(typing)]="poolStep.typing"
+            [(draft)]="poolStep.draft"
+            (app)="cast({ inApp: true })"
+            (typed)="cast({ poolSum: $event[0] })"
+          />
+        </div>
+      }
+      <app-spell-unread [spell]="spell" [listed]="flow.step() === 'list'" />
       @if (flow.error() || error()) {
         <div class="mr-notice mr-notice--danger" role="alert">
           <mat-icon aria-hidden="true">error</mat-icon>
@@ -117,9 +137,11 @@
           Mudar o local
         </button>
       }
-      <button matButton="filled" type="button" class="btn" [disabled]="busy() || !flow.preview()" (click)="cast()">
-        <mat-icon aria-hidden="true">auto_awesome</mat-icon>{{ nobody() ? 'Conjurar mesmo assim' : 'Conjurar ' + data.name }}
-      </button>
+      @if (!poolStep.pool() || nobody()) {
+        <button #send matButton="filled" type="button" class="btn" [disabled]="sendOff()" (click)="confirmCast()">
+          <mat-icon aria-hidden="true">auto_awesome</mat-icon>{{ nobody() ? 'Conjurar mesmo assim' : 'Conjurar ' + data.name }}
+        </button>
+      }
     } @else {
       @if (flow.wall() && !flow.ready()) {
         <p class="missing" role="status"><mat-icon aria-hidden="true">block</mat-icon>{{ flow.placed() ? 'Escolha o lado que queima.' : 'Toque no mapa para marcar onde a muralha fica.' }}</p>

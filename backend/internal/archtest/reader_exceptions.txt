@@ -326,12 +326,14 @@ internal/play/combat_view.go (combatViewer).mustStandUpFirst flag 1 # permanent:
 internal/play/combat_view.go (combatViewer).noEffectReason flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).owns flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).picksAnyWeapon flag 1 # permanent: a combatViewer question
+internal/play/combat_view.go (combatViewer).placesFreely flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).readsEffectDC flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).readsEveryConcentrationOf flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).readsFailureCause flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).readsHitPointsOf flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).readsInstantDeath flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).readsKnownWalls flag 1 # permanent: a combatViewer question
+internal/play/combat_view.go (combatViewer).readsOrderOf flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).readsRoomRefused flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).readsRulesOf flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).readsSenses flag 1 # permanent: a combatViewer question
@@ -340,6 +342,7 @@ internal/play/combat_view.go (combatViewer).saveDCFor flag 1 # permanent: a comb
 internal/play/combat_view.go (combatViewer).sees flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).seesAtAction flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).shownRecs flag 1 # permanent: a combatViewer question
+internal/play/combat_view.go (combatViewer).usesStatBlocks flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatantReader).read flag 3
 internal/play/combat_view.go combatantToProto flag 3
 internal/play/combat_view.go identityFor flag 1

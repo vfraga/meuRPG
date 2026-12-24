@@ -1,0 +1,164 @@
+@if (chosen(); as c) {
+  <app-chosen-row [icon]="c.icon" [caption]="c.caption"><b>{{ c.lead }}</b>{{ c.rest }}</app-chosen-row>
+}
+@if (roll(); as rl) {
+  <!-- Where each player chooses, the title stands over the two ways; a typed field carries its own. -->
+  @if (canApp() && !typing()) {
+    <p class="title">{{ title() }}</p>
+  }
+  @for (d of met(); track d.id) {
+    <app-duplicates-notice [id]="noteId + '-' + d.id" [label]="d.label" [count]="d.count" [from]="d.from" />
+  }
+  @if (master() && !typing()) {
+    <div class="ways">
+      <button matButton="outlined" type="button" [attr.aria-describedby]="noteIds() || null" [disabled]="busy()" (click)="app.emit()">
+        <mat-icon aria-hidden="true">casino</mat-icon>Rolar no app
+      </button>
+      <button matButton="outlined" type="button" [attr.aria-describedby]="noteIds() || null" [disabled]="busy()" (click)="typeForMaster()">
+        Digitar por {{ master() }}
+      </button>
+      @if (ownBack()) {
+        <button matButton="outlined" type="button" class="ways__back" [disabled]="busy()" (click)="back.emit()">
+          <mat-icon aria-hidden="true">arrow_back</mat-icon>Voltar
+        </button>
+      }
+    </div>
+  } @else if (rl.kind === 'attack') {
+    <app-source-rows [sources]="rl.sources" [label]="modeLabel()" />
+    @if (modeNote()) {
+      <p class="mr-hint" role="status">{{ modeNote() }}</p>
+    }
+    @if (imagesFields().length && (typing() || !canApp())) {
+      <app-extra-dice
+        data-duplicate
+        legend="d20 dos reflexos"
+        [describedBy]="noteIds()"
+        [fields]="imagesFields()"
+        [(faces)]="imagesFaces"
+      />
+    }
+    @if (hasExtras() && (typing() || !canApp())) {
+      <app-extra-dice [fields]="extra().fields()" [(faces)]="extra().faces" />
+    }
+    @if (rl.faces === 1) {
+      <app-roll-picker
+      [actionsNote]="master() ? null : clockLine"
+        [compact]="true"
+        [canApp]="canApp()"
+        [canType]="canType()"
+        [preferApp]="preferApp()"
+        [label]="rl.label"
+        [hint]="hint()"
+        [totalNote]="rl.totalNote"
+        [modifier]="rl.bonus"
+        [typedFormula]="hasExtras() ? typedFormula : null"
+        [confirmTotal]="hasExtras()"
+        [waiting]="waits()"
+        [describedBy]="noteIds()"
+        [leadIn]="leadIn()"
+        [busy]="busy()"
+        [sticky]="!master()"
+        [typeOutlined]="true"
+        [outlined]="!!master()"
+        [hideTotal]="!!master()"
+        backLabel="Voltar"
+        [(typing)]="typing"
+        (app)="app.emit()"
+        (typed)="typed.emit([$event])"
+        (back)="back.emit()"
+      />
+    } @else {
+      <app-multi-roll
+      [actionsNote]="master() ? null : clockLine"
+        [title]="rl.label"
+        [fields]="d20Fields"
+        [canApp]="canApp()"
+        [canType]="canType()"
+        [preferApp]="preferApp()"
+        [combine]="rl.combine"
+        [modifier]="pairModifier()"
+        [waiting]="waits()"
+        [describedBy]="noteIds()"
+        [leadIn]="leadIn()"
+        [totalNote]="master() ? '' : rl.totalNote"
+        [outlined]="!!master()"
+        [appLabel]="master() ? 'Rolar no app' : 'Rolar 2d20 no app'"
+        [hint]="hint()"
+        [busy]="busy()"
+        backLabel="Voltar"
+        [(typing)]="typing"
+        (app)="app.emit()"
+        (typed)="typed.emit($event)"
+        (back)="back.emit()"
+      />
+    }
+  } @else if (rl.kind === 'rays') {
+    <app-source-rows [sources]="rl.sources" />
+    @if (canApp() && !typing()) {
+      <app-roll-picker
+      [actionsNote]="master() ? null : clockLine"
+        [compact]="true"
+        [canType]="canType()"
+        [preferApp]="preferApp()"
+        [label]="'Role o d20 de cada raio para ' + rl.name"
+        [describedBy]="noteIds()"
+        [busy]="busy()"
+        backLabel="Voltar"
+        [(typing)]="typing"
+        (app)="app.emit()"
+        (back)="back.emit()"
+      />
+    } @else {
+      <app-ray-roll
+      [actionsNote]="master() ? null : clockLine"
+        [rays]="rayRows()"
+        [total]="rl.total"
+        [modifier]="rl.bonus"
+        [dice]="rl.dice"
+        [spellName]="rl.name"
+        [confirmLabel]="'Confirmar os ' + rl.total + ' raios'"
+        [busy]="busy()"
+        [asked]="refused()"
+        [outlined]="!!master()"
+        (confirmed)="rays.emit($event)"
+      >
+        <button rayBack matButton="outlined" type="button" [disabled]="busy()" (click)="back.emit()">
+          <mat-icon aria-hidden="true">arrow_back</mat-icon>Voltar
+        </button>
+        @if (canApp()) {
+          <button rayLink type="button" class="link" [disabled]="busy()" (click)="typing.set(false)">
+            Rolar no app
+          </button>
+        }
+      </app-ray-roll>
+    }
+  } @else {
+    <app-roll-picker
+      [actionsNote]="master() ? null : clockLine"
+      [compact]="true"
+      [canApp]="canApp()"
+      [canType]="canType()"
+      [preferApp]="preferApp()"
+      [label]="rl.label"
+      [hint]="hint()"
+      [totalNote]="rl.totalNote"
+      [min]="rl.min"
+      [max]="rl.max"
+      [modifier]="0"
+      [busy]="busy()"
+      [sticky]="!master()"
+      [typeOutlined]="true"
+      [outlined]="!!master()"
+      [hideTotal]="!!master()"
+      [backLabel]="ownBack() ? 'Voltar' : ''"
+      [(typing)]="typing"
+      [(text)]="draft"
+      (app)="app.emit()"
+      (typed)="typed.emit([$event])"
+      (back)="back.emit()"
+    />
+  }
+}
+<ng-template #clockLine>
+  <p class="mr-hint clock" role="status" data-testid="readied-clock">{{ clock() }}</p>
+</ng-template>

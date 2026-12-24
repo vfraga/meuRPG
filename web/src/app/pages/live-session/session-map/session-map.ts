@@ -262,6 +262,16 @@ export class SessionMap {
         .tokens()
         .find((t) => t.mine && !t.creatureId) ?? null,
   );
+  /** Whom "Mover <nome>" is for: the player's own token on this map and what walks it; `null` for the master or without either. */
+  protected readonly walker = computed(() => {
+    const mover = this.mover();
+    const token = this.ownToken();
+    return !this.isMaster() && mover && token ? { mover, token } : null;
+  });
+  /** "Mover <nome>" and the search stand side by side in the phone's card: the search then looks like its neighbour. */
+  protected readonly sideBySide = computed(
+    () => this.walker() !== null && this.state().map()?.playersMoveTokens === true,
+  );
   protected readonly viewAsPerson = computed(
     () => this.people().find((p) => p.id === this.viewAs()) ?? null,
   );

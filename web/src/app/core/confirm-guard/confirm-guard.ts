@@ -24,7 +24,7 @@ export const CONFIRM_SELECTOR = '[data-confirm]';
  * a click on it is swallowed, a button drawn into the container meanwhile included (a pair
  * of buttons is drawn again when it stacks). Only a button the guard marked is guarded,
  * so what the screen says (disabled) and what a click does always agree, for a
- * person and for Playwright's actionability check. Started once, at app start.
+ * person and for Playwright's actionability check. Started once, when the first page is drawn (`app.config.ts`).
  */
 @Injectable({ providedIn: 'root' })
 export class ConfirmGuard {

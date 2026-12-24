@@ -304,9 +304,12 @@ func prepares(c *Content, b Build, classKey string) bool {
 	return sc != nil && sc.PreparesSpells
 }
 
+// notAFeatureChoice says the picks of ch go elsewhere than Build.FeatureChoices.
+func notAFeatureChoice(ch Choice) bool { return ch.viaCantrips || ch.Kind == ChoiceKindAbilityIncrease }
+
 // pickPending completes every choice of b that the choice engine asks, with the
 // first options that can be taken, and returns the keys it adds to
-// Build.FeatureChoices. The bonus cantrips are left to the cantrip list. An option
+// Build.FeatureChoices. The bonus cantrips are left to the cantrip list, and the increases, which are not feature choices. An option
 // that grants a proficiency is skipped, like firstOptions does.
 func pickPending(c *content, b Build) []string {
 	var added []string
@@ -315,7 +318,7 @@ func pickPending(c *content, b Build) []string {
 		for _, g := range c.choiceSet(b).Groups {
 			for _, ch := range g.Choices {
 				need := ch.Missing()
-				if ch.viaCantrips {
+				if notAFeatureChoice(ch) {
 					continue
 				}
 				for _, o := range ch.Options {

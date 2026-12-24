@@ -18,7 +18,7 @@
         <mat-icon aria-hidden="true">auto_awesome</mat-icon>Modificadores de itens
       </h3>
       <ul class="modifiers__list">
-        @for (line of modifierLines(); track line.sourceKey) {
+        @for (line of modifierLines(); track line.id) {
           <li class="modifiers__item" [class.modifiers__item--idle]="!line.counts">
             <span class="modifiers__line" data-one-line>
               <span class="modifiers__name" data-chip-ref><strong>+{{ line.value }}</strong> · {{ line.namePt }}</span>
@@ -78,7 +78,7 @@
               {{ atk.saveDc > 0 ? 'CD ' + atk.saveDc : formatModifier(atk.attackBonus) }}
             </td>
             <td class="attacks__damage">
-              {{ atk.damage }} {{ atk.damageTypePt }}
+              {{ atk.damage }} {{ atk.damageTypePt }}{{ atk.bonusText }}
               @if (atk.versatileLine) {
                 <span class="attacks__versatile" data-testid="versatile-line">{{ atk.versatileLine }}</span>
               }
@@ -129,6 +129,9 @@
       }
     }
 
+    <!-- The count of the prepared spells and its "Mudar" (`PreparedLine`), handed in by the page. -->
+    <ng-content select="[prepared]" />
+
     @if (slotRows().length > 0 && !liveSlots()) {
       <ul class="slots" aria-label="Espaços de magia">
         @for (row of slotRows(); track row.level) {
@@ -158,9 +161,6 @@
     }
 
     @if (spellGroupList().length > 0) {
-      @if (stateSummary(); as summary) {
-        <p class="spells__limits">{{ summary }}</p>
-      }
       <div class="spells__lists">
         @for (group of spellGroupList(); track group.level) {
           <div class="spells__group">
@@ -177,7 +177,7 @@
                           <span class="mr-tag spell__tag">{{ tag }}</span>
                         }
                         @if (row.state) {
-                          <span class="mr-tag spell__tag" [class.spell__tag--on]="row.state === 'Preparada'">{{ row.state }}</span>
+                          <span class="mr-tag spell__tag" [class.spell__tag--on]="row.state === 'Preparada' || row.state === 'Sempre preparada'">{{ row.state }}</span>
                         }
                       </span>
                     }

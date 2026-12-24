@@ -30,7 +30,40 @@
 
 .pick__main {
   --mat-button-filled-container-height: 48px;
+  --mat-button-outlined-container-height: 48px;
   width: 100%;
+}
+
+// "Voltar" before the confirm button: the two the same size in one row, the way back to the app's roll under them.
+.actions--pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  .actions__note {
+    grid-column: 1 / -1;
+  }
+
+  .type__back,
+  .type__err {
+    grid-column: 1 / -1;
+  }
+}
+
+// The confirm's words stay on one line beside "Voltar", with less room at its sides; where half a row cannot hold them it is
+// "Voltar" that gets narrower.
+.actions--pair:has(> .pick__back) {
+  grid-template-columns: minmax(0, 1fr) minmax(max-content, 1fr);
+
+  > .pick__main:not(.pick__back) {
+    --mat-button-filled-horizontal-padding: 12px;
+    white-space: nowrap;
+  }
+
+  // What spans the two columns wraps in them: its words must not widen the confirm's column.
+  > .actions__note,
+  > .type__err {
+    contain: inline-size;
+  }
 }
 
 .pick__main--quiet {

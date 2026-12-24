@@ -31,6 +31,7 @@ function reminders(over: Partial<FullSheetVm>): string[] {
     gear: [],
     itemModifiers: [],
     shieldIdle: false,
+    attunement: { entries: [], attuned: 0 },
     resistances: [],
     languages: [],
     proficiencies: [],
@@ -74,6 +75,7 @@ function panelRows(features: object[]): HTMLElement[] {
     kind: 'full',
     features,
     hints: [],
+    attunement: { entries: [], attuned: 0 },
     gear: [],
     itemModifiers: [],
     shieldIdle: false,
@@ -140,5 +142,51 @@ describe('FeaturesPanel, an option row (board 580-05)', () => {
     expect(row.querySelector('.feature__source')?.textContent?.trim()).toBe('Mago 1');
     expect(row.querySelector('.feature__sub')).toBeNull();
     expect(row.classList).not.toContain('feature--option');
+  });
+});
+
+describe('FeaturesPanel "Lembretes" of a magic item', () => {
+  const entry = (key: string, namePt: string) => ({ id: key, key, namePt, kind: 'magic' });
+  const withItems = (hints: object[], entries: object[]) =>
+    reminders({ hints, attunement: { entries, attuned: 0 } } as unknown as Partial<FullSheetVm>);
+
+  it('names the item of the hint, for a row of main and for a new row', () => {
+    expect(
+      withItems(
+        [
+          { sourceKey: 'item:boots-of-elvenkind', text: 'Vantagem em testes de Furtividade.' },
+          { sourceKey: 'item:cloak-of-elvenkind', text: 'Desvantagem para quem procura você.' },
+        ],
+        [
+          entry('item:boots-of-elvenkind', 'Botas élficas'),
+          entry('item:cloak-of-elvenkind', 'Manto élfico'),
+        ],
+      ),
+    ).toEqual([
+      'Botas élficas: vantagem em testes de Furtividade.',
+      'Manto élfico: desvantagem para quem procura você.',
+    ]);
+  });
+
+  it('keeps an acronym that opens the sentence', () => {
+    expect(
+      withItems(
+        [{ sourceKey: 'item:ring', text: 'CA 2 a mais contra flechas.' }],
+        [entry('item:ring', 'Anel')],
+      ),
+    ).toEqual(['Anel: CA 2 a mais contra flechas.']);
+  });
+
+  it('shows the text alone, never the key, for an item the sheet does not list', () => {
+    expect(withItems([{ sourceKey: 'item:gone', text: 'Vantagem.' }], [])).toEqual(['Vantagem.']);
+  });
+
+  it("leaves a feature's hint and a piece's hint as they are", () => {
+    expect(
+      withItems(
+        [OTHER_HINT, { sourceKey: 'equipment:chain', text: 'Desvantagem em Furtividade.' }],
+        [{ id: 'p', key: 'equipment:chain', namePt: 'Cota de malha', kind: 'piece' }],
+      ),
+    ).toEqual([OTHER_HINT.text, 'Desvantagem em Furtividade.']);
   });
 });

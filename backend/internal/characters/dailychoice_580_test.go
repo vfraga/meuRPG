@@ -61,7 +61,7 @@ func skillOfSheet(c *charactersv1.Character, key string) *rulesv1.DerivedSkill {
 func takeRest(t *testing.T, h *harness, campaign string, kind playv1.RestKind) {
 	t.Helper()
 	err := db.InTx(t.Context(), h.pool, func(tx pgx.Tx) error {
-		_, _, err := h.svc.TakeRest(t.Context(), tx, campaign, &playv1.TakeRestRequest{Kind: kind})
+		_, _, _, err := h.svc.TakeRest(t.Context(), tx, campaign, &playv1.TakeRestRequest{Kind: kind})
 		return err
 	})
 	if err != nil {

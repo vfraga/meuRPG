@@ -144,6 +144,56 @@ describe('CastSheet: the result and the damage still to roll', () => {
     expect(s.el.querySelector('button.cast')?.textContent).toContain('Voltar à sua vez');
   });
 
+  it('asks one sum for each dice part the reply of the cast lists, and sends them as typed_parts', async () => {
+    const part = (key: string, labelPt: string, diceCount: number, diceSides: number) => ({
+      key,
+      labelPt,
+      diceCount,
+      diceSides,
+      flat: 0,
+      damageTypeKey: 'damage-type:fire',
+      damageTypePt: 'fogo',
+      slotOptions: [],
+    });
+    const s = open({
+      data: { diceMode: DiceMode.PHYSICAL, preference: DicePreference.PHYSICAL },
+      answer: castAnswer({
+        pendingDamages: [
+          {
+            id: 'p1',
+            targetId: 'g1',
+            status: PendingDamageStatus.AWAITING_ROLL,
+            diceCount: 2,
+            diceSides: 6,
+            bonus: 0,
+            criticalMax: 0,
+            parts: [part('weapon', 'Raio Ardente', 2, 6), part('cast-die:x', 'Foco Ardente', 1, 8)],
+          },
+        ],
+      }),
+    });
+    await s.cast();
+    (s.fixture.componentInstance as unknown as { typing: { set(v: boolean): void } }).typing.set(
+      true,
+    );
+    await s.settle();
+    const fields = s.el.querySelectorAll<HTMLInputElement>('app-multi-roll input');
+    expect(fields).toHaveLength(2);
+    fields.forEach((input, i) => {
+      input.value = i === 0 ? '7' : '5';
+      input.dispatchEvent(new Event('input'));
+    });
+    await s.settle();
+    s.el.querySelector('app-multi-roll form')!.dispatchEvent(new Event('submit'));
+    await s.settle();
+    expect(s.rollDamage.mock.calls[0][5]).toEqual({
+      typedParts: [
+        { damageType: 'damage-type:fire', sum: 7 },
+        { partKey: 'cast-die:x', sum: 5 },
+      ],
+    });
+  });
+
   it('says the bonus action was used, and names the metamagic and the points it cost', async () => {
     const s = open({
       data: {

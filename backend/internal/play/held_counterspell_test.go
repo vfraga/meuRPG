@@ -43,6 +43,26 @@ func TestACounterspellCheckWithADieIsHeldAndTheDieCountersTheSpell(t *testing.T)
 	}
 }
 
+// The use was declared when the d20 was kept: the master taking Counterspell out of the list since does not stop it.
+func TestACounterspellHeldForADieTakenOutStillGoesOff(t *testing.T) {
+	t.Parallel()
+	a, e, w := upcastWindow(t)
+	a.giveCombatantDie(t, "Pensantus", e)
+	held, err := a.answerReaction(t, a.ana, e, w.GetId(), counterspellTypedAnswer(9))
+	if err != nil || held.GetHeldRollOffer() == nil {
+		t.Fatalf("AnswerReaction() = %v, %v; want the question", held, err)
+	}
+	a.takeOut(t, a.pens.GetId(), counterspellSpell)
+	a.h.roller.queue(3)
+	out, err := a.answerHeldRoll(t, a.ana, held.GetHeldRollOffer().GetHoldId(), dieAnswer(true))
+	if err != nil {
+		t.Fatalf("AnswerHeldRoll() error = %v", err)
+	}
+	if c := out.GetCounterspellCheck().GetResult().GetCounterspell(); !c.GetCountered() || a.slotsUsed(t, "Pensantus", 3) != 1 {
+		t.Errorf("result = %v, slots of the 3rd level used %d; want countered with the slot chosen", c, a.slotsUsed(t, "Pensantus", 3))
+	}
+}
+
 func TestACounterspellCheckWithTheDieKeptCountsTheBareD20(t *testing.T) {
 	t.Parallel()
 	a, e, w := upcastWindow(t)

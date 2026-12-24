@@ -1,10 +1,13 @@
 import { TestBed } from '@angular/core/testing';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
+import { MatDialog } from '@angular/material/dialog';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { MapState, tokenKey } from '../../../core/maps/map-state';
 import { MapsClient } from '../../../core/maps/maps-client';
+import { LightPresets } from '../../../core/maps/light-presets';
 import { SceneClient } from '../../../core/play/scene-client';
 import { mapMessage, mapPoint, mapResponse, mapToken } from '../../../core/maps/maps-testing';
 import { create } from '@bufbuild/protobuf';
@@ -15,6 +18,8 @@ import { LiveSessionSource } from '../../../core/play/live-session.types';
 import { SessionMap } from './session-map';
 import { TokenMover } from '../../../core/maps/token-mover';
 import { MapMoveStop } from '../../../../gen/meurpg/maps/v1/maps_pb';
+import { NOTICE_MS } from '../player-move/player-move';
+import { Subject } from 'rxjs';
 
 describe('SessionMap moving tokens outside combat (B2)', () => {
   async function mount() {
@@ -450,5 +455,316 @@ describe('SessionMap, the player on a phone (C5-01)', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.map__caption')?.textContent?.trim()).toBe('Mapa · Cripta do Corvo');
+  });
+});
+
+describe('SessionMap, "Mover" in the phone\'s map card with no scene open (#1645)', () => {
+  const sheetOpen = vi.fn();
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  async function mount(
+    options: {
+      phone?: boolean;
+      inTab?: boolean;
+      playersMove?: boolean;
+      searchable?: boolean;
+      fog?: boolean;
+      tokens?: ReturnType<typeof mapToken>[];
+    } = {},
+  ) {
+    const phone = options.phone ?? true;
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: phone && q.includes('max-width'),
+      media: q,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+    }));
+    let tokens = options.tokens ?? [
+      mapToken('duda', 'Duda', { mine: true, xBp: 2000, yBp: 2000 }),
+      mapToken('ragna', 'Ragna', { xBp: 3000, yBp: 2000 }),
+    ];
+    let on = options.playersMove ?? true;
+    const state = new MapState(async () =>
+      mapResponse(
+        mapMessage('map-1', 'Cripta do Corvo', {
+          revealed: true,
+          gridColumns: 20,
+          gridRows: 20,
+          fogEnabled: options.fog ?? false,
+          playersMoveTokens: on,
+        }),
+        [],
+        tokens,
+      ),
+    );
+    await state.open('map-1');
+    const moveTokens = vi.fn(async () => ({ moved: true, blocked: '', results: [] }));
+    const mover = new TokenMover(
+      { moveTokens },
+      state,
+      () => 'camp-1',
+      () => false,
+    );
+    const closed = new Subject<undefined>();
+    sheetOpen
+      .mockReset()
+      .mockReturnValue({ afterClosed: () => closed, afterDismissed: () => closed });
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: MapsClient, useValue: {} },
+        { provide: LiveSessionSource, useValue: {} },
+        { provide: SceneClient, useValue: {} },
+        { provide: LightPresets, useValue: { list: async () => [] } },
+        { provide: MatDialog, useValue: { open: sheetOpen } },
+        { provide: MatBottomSheet, useValue: { open: sheetOpen } },
+      ],
+    });
+    const fixture = TestBed.createComponent(SessionMap);
+    fixture.componentRef.setInput('campaignId', 'camp-1');
+    fixture.componentRef.setInput('state', state);
+    fixture.componentRef.setInput('mapId', 'map-1');
+    fixture.componentRef.setInput('isMaster', false);
+    fixture.componentRef.setInput('mover', mover);
+    fixture.componentRef.setInput('searchable', options.searchable ?? true);
+    fixture.componentRef.setInput('inTab', options.inTab ?? false);
+    fixture.detectChanges();
+    const master = async (next: boolean) => {
+      on = next;
+      await state.refresh();
+      fixture.detectChanges();
+    };
+    const el = fixture.nativeElement as HTMLElement;
+    /** The master hides the token or takes it off the map. */
+    const takeToken = async (characterId: string) => {
+      tokens = tokens.filter((t) => t.characterId !== characterId);
+      await state.refresh();
+      fixture.detectChanges();
+    };
+    /** What the sheet does when it closes, and the render that follows. */
+    const closeSheet = async () => {
+      closed.next(undefined);
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    return { fixture, el, mover, master, moveTokens, closed, takeToken, closeSheet };
+  }
+
+  const text = (e: Element | null | undefined) => {
+    if (!e) {
+      return undefined;
+    }
+    const copy = e.cloneNode(true) as Element;
+    copy.querySelectorAll('mat-icon').forEach((i) => i.remove());
+    return copy.textContent?.replace(/\s+/g, ' ').trim();
+  };
+  const kinds = (e: Element | null | undefined) =>
+    Array.from(e?.children ?? [], (c) => c.classList[0] ?? c.tagName.toLowerCase());
+  /** The two halves of the row: the button "Mover" and the slot for its neighbour. */
+  const halves = (el: HTMLElement) => ({
+    row: el.querySelector('.map-row app-player-move .pm__two'),
+    go: el.querySelector('.map-row .pm__two > .pm__go'),
+    neighbour: el.querySelector('.map-row .pm__two > .pm__neighbour'),
+  });
+
+  it('state 1, the switch on: the line and, in one row, "Mover Duda" and "Procurar armadilhas", over the light', async () => {
+    const { el } = await mount({ fog: true });
+    expect(kinds(el.querySelector('.map-row'))).toEqual([
+      'map-row__bar',
+      'app-player-move',
+      'app-fog-player-tools',
+    ]);
+    expect(text(el.querySelector('.map-row .pm__line'))).toBe(
+      'Use “Mover Duda”. Os outros ficam com o mestre.',
+    );
+    const { go, neighbour } = halves(el);
+    expect(text(go)).toBe('Mover Duda');
+    expect(text(neighbour?.querySelector('button.map__search'))).toBe('Procurar armadilhas');
+    expect(el.querySelectorAll('.map__search')).toHaveLength(1);
+    expect(el.querySelectorAll('app-player-move')).toHaveLength(1);
+  });
+
+  it('state 1, with no lights and no search: "Mover Duda" keeps its half, the other stays empty', async () => {
+    const { el } = await mount({ searchable: false });
+    const { row, go, neighbour } = halves(el);
+    expect(kinds(row)).toEqual(['pm__go', 'pm__neighbour']);
+    expect(text(go)).toBe('Mover Duda');
+    expect(neighbour?.childElementCount).toBe(0);
+  });
+
+  it('state 2, the switch off: the line says who moves, no "Mover", the search keeps its half', async () => {
+    const { el } = await mount({ playersMove: false });
+    expect(text(el.querySelector('.map-row .pm__line'))).toBe('O mestre move os tokens agora.');
+    const { row, go, neighbour } = halves(el);
+    expect(go).toBeNull();
+    expect(kinds(row)).toEqual(['pm__neighbour']);
+    expect(text(neighbour)).toBe('Procurar armadilhas');
+  });
+
+  it('state 3, no token of theirs on the map: the card of before, the search at full width', async () => {
+    const { el } = await mount({ tokens: [mapToken('ragna', 'Ragna', {})] });
+    expect(el.querySelector('app-player-move')).toBeNull();
+    expect(kinds(el.querySelector('.map-row'))).toEqual(['map-row__bar', 'mdc-button']);
+    expect(el.querySelector('.map-row > .map__search')).not.toBeNull();
+  });
+
+  it('state 4, the master frees the moving: the notice for 8 s, and the button at once', async () => {
+    vi.useFakeTimers();
+    const { el, fixture, master } = await mount({ playersMove: false });
+    await master(true);
+    expect(text(el.querySelector('.map-row .pm__line--notice'))).toBe(
+      'O mestre liberou: agora você move Duda.',
+    );
+    expect(text(el.querySelector('.map-row [role="status"]'))).toBe(
+      'O mestre liberou: agora você move Duda.',
+    );
+    expect(text(halves(el).go)).toBe('Mover Duda');
+    vi.advanceTimersByTime(NOTICE_MS + 1);
+    fixture.detectChanges();
+    expect(el.querySelector('.pm__line--notice')).toBeNull();
+    expect(text(el.querySelector('.map-row .pm__line'))).toContain('Use “Mover Duda”.');
+  });
+
+  it('state 5, the master takes the moving back: the notice, no "Mover", and the open sheet closes without moving', async () => {
+    vi.useFakeTimers();
+    const { el, fixture, master, mover, moveTokens } = await mount();
+    el.querySelector<HTMLButtonElement>('.map-row .pm__go')!.click();
+    fixture.detectChanges();
+    const data = sheetOpen.mock.calls[0][1].data;
+    await master(false);
+    expect(data.canMove()).toBe(false);
+    expect(mover.selected()).toEqual([]);
+    expect(moveTokens).not.toHaveBeenCalled();
+    expect(text(el.querySelector('.map-row .pm__line--notice'))).toBe(
+      'O mestre voltou a mover os tokens.',
+    );
+    expect(halves(el).go).toBeNull();
+    expect(text(halves(el).neighbour)).toBe('Procurar armadilhas');
+    vi.advanceTimersByTime(NOTICE_MS + 1);
+    fixture.detectChanges();
+    expect(text(el.querySelector('.map-row .pm__line'))).toBe('O mestre move os tokens agora.');
+  });
+
+  it('state 6, a touch on "Mover Duda" opens today\'s sheet with her token chosen', async () => {
+    const { el, fixture, mover } = await mount();
+    el.querySelector<HTMLButtonElement>('.map-row .pm__go')!.click();
+    fixture.detectChanges();
+    expect(sheetOpen).toHaveBeenCalledTimes(1);
+    expect(sheetOpen.mock.calls[0][1].data.name).toBe('Duda');
+    expect(mover.selected()).toEqual(['duda']);
+    expect(el.querySelector('app-token-move-panel')).toBeNull();
+  });
+
+  it('with two characters and a creature on the map it moves the one player-move moves today', async () => {
+    const { el } = await mount({
+      tokens: [
+        mapToken('duda', 'Nanquim', { mine: true, creatureId: 'raven' }),
+        mapToken('duda', 'Duda', { mine: true }),
+        mapToken('caio', 'Caio', { mine: true }),
+      ],
+    });
+    const buttons = el.querySelectorAll('.pm__go');
+    expect(buttons).toHaveLength(1);
+    expect(text(buttons[0])).toBe('Mover Duda');
+  });
+
+  it('the scene\'s "Mapa" tab and the computer draw player-move as before, with no row', async () => {
+    for (const [options, line] of [
+      [{ inTab: true }, 'Use “Mover Duda”. Os outros ficam com o mestre.'],
+      [{ phone: false }, 'Arraste Duda no mapa ou use “Mover Duda”. Os outros ficam com o mestre.'],
+    ] as const) {
+      TestBed.resetTestingModule();
+      const { el } = await mount(options);
+      expect(el.querySelector('.map-row')).toBeNull();
+      expect(el.querySelector('.pm__two')).toBeNull();
+      const player = el.querySelector('section.map > .map__stage > app-player-move')!;
+      expect(player).not.toBeNull();
+      expect(player.previousElementSibling?.classList.contains('map__foot')).toBe(true);
+      expect(player.nextElementSibling).toBeNull();
+      expect(player.getAttribute('class')).toBeNull();
+      const pm = player.firstElementChild!;
+      expect(pm.getAttribute('class')).toBe('pm');
+      expect(Array.from(pm.children, (c) => c.getAttribute('class'))).toEqual([
+        'pm__line',
+        'pm__go',
+        'mr-visually-hidden',
+      ]);
+      expect(text(pm.querySelector('.pm__line'))).toBe(line);
+    }
+  });
+
+  const lookOfMover = (el: HTMLElement) =>
+    ['mr-button--ink', 'map__search--half'].map((c) =>
+      el.querySelector('.map__search')!.classList.contains(c),
+    );
+
+  it('the search takes the look of "Mover" only when the two stand side by side', async () => {
+    const { el, master } = await mount();
+    expect(lookOfMover(el)).toEqual([true, true]);
+    await master(false);
+    expect(lookOfMover(el)).toEqual([false, false]);
+  });
+
+  it('the search alone, with no token of theirs on the map, keeps its look', async () => {
+    const { el } = await mount({ tokens: [mapToken('ragna', 'Ragna', {})] });
+    expect(lookOfMover(el)).toEqual([false, false]);
+  });
+
+  /** "Mover Duda" focused and touched: the sheet is up. */
+  const openMoveSheet = (el: HTMLElement, fixture: { detectChanges(): void }) => {
+    const go = el.querySelector<HTMLButtonElement>('.pm__go')!;
+    go.focus();
+    go.click();
+    fixture.detectChanges();
+    return sheetOpen.mock.calls[0][1].data as { canMove(): boolean };
+  };
+
+  it('when the sheet closes the focus is back on "Mover Duda"', async () => {
+    const { el, fixture, closeSheet } = await mount();
+    openMoveSheet(el, fixture);
+    await closeSheet();
+    expect(document.activeElement).toBe(el.querySelector('.pm__go'));
+  });
+
+  it("when the master takes the moving back, the focus after the sheet is on the card's heading", async () => {
+    const { el, fixture, master, closeSheet } = await mount();
+    openMoveSheet(el, fixture);
+    await master(false);
+    await closeSheet();
+    expect(document.activeElement).toBe(el.querySelector('#session-map-heading'));
+  });
+
+  it('in the scene\'s "Mapa" tab, with no heading, the focus goes to the line that says who moves', async () => {
+    const { el, fixture, master, closeSheet } = await mount({ inTab: true });
+    openMoveSheet(el, fixture);
+    await master(false);
+    await closeSheet();
+    expect(document.activeElement).toBe(el.querySelector('.pm__line'));
+  });
+
+  it('in the "Mapa" tab, when the token leaves the map, the focus goes to the map\'s section', async () => {
+    const { el, fixture, takeToken, closeSheet } = await mount({ inTab: true });
+    openMoveSheet(el, fixture);
+    await takeToken('duda');
+    await closeSheet();
+    expect(el.querySelector('app-player-move')).toBeNull();
+    expect(document.activeElement).toBe(el.querySelector('section.map'));
+  });
+
+  it('when the token leaves the map with the sheet open, the sheet closes without moving', async () => {
+    const { el, fixture, takeToken, closeSheet, mover, moveTokens } = await mount();
+    const data = openMoveSheet(el, fixture);
+    expect(data.canMove()).toBe(true);
+    await takeToken('duda');
+    expect(data.canMove()).toBe(false);
+    await closeSheet();
+    expect(mover.selected()).toEqual([]);
+    expect(moveTokens).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(el.querySelector('#session-map-heading'));
   });
 });

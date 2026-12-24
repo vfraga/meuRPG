@@ -214,6 +214,8 @@ func (s *Service) mustReactNow(ctx context.Context, c *combatTx, who playdb.Comb
 		return gateError(rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_COMBAT_NOT_ACTIVE)
 	case who.Defeated:
 		return gateError(rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_COMBATANT_DEFEATED)
+	case who.ActsOnOwnerBonus:
+		return noReaction(who)
 	case actsNow(c.enc, who) && !onOffer: // an opportunity attack may come in a joint turn, on any turn (SRD)
 		return connect.NewError(connect.CodeInvalidArgument, errors.New("on its own turn an attack spends the action, not the reaction"))
 	}
@@ -239,6 +241,8 @@ func (s *Service) mustReactNowOrOnTurn(ctx context.Context, c *combatTx, who pla
 		return gateError(rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_COMBAT_NOT_ACTIVE)
 	case who.Defeated:
 		return gateError(rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_COMBATANT_DEFEATED)
+	case who.ActsOnOwnerBonus:
+		return noReaction(who)
 	}
 	down, err := s.isDown(ctx, c.tx, c.session.CampaignID, who)
 	if err != nil {

@@ -62,6 +62,7 @@ func (s *Service) answerHeld(ctx context.Context, m authz.Membership, req answer
 	if err != nil {
 		return nil, err
 	}
+	a.dice = h.Dice
 	if state == answerOpen {
 		if err := s.playerFirst(ctx, m, h); err != nil {
 			return nil, err

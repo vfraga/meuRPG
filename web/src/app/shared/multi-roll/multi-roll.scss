@@ -43,7 +43,22 @@
 
 .pick__main {
   --mat-button-filled-container-height: 48px;
+  --mat-button-outlined-container-height: 48px;
   width: 100%;
+}
+
+// "Voltar" before the confirm button: the two the same size in one row, the way back to the app's roll under them.
+.actions--pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  .actions__note {
+    grid-column: 1 / -1;
+  }
+
+  .type__back {
+    grid-column: 1 / -1;
+  }
 }
 
 .pick__main--quiet {
@@ -57,6 +72,13 @@
   --mat-button-filled-disabled-label-text-color: var(--mr-ink-muted);
   border: 1px dashed var(--mr-control-line);
   cursor: default;
+}
+
+.type__title {
+  margin: 0;
+  font-size: var(--mr-font-17);
+  font-weight: 700;
+  line-height: 22px;
 }
 
 .type__hint {
@@ -205,4 +227,10 @@
 .type__formula {
   margin: 0;
   font-variant-numeric: tabular-nums;
+}
+
+// As the compact single-die picker names its field.
+.type--compact .type__label {
+  font-size: var(--mr-font-17);
+  line-height: 22px;
 }

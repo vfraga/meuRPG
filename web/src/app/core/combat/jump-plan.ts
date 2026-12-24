@@ -33,10 +33,17 @@ export function limitsLine(running: number, standing: number): string {
 const RUN_M = metersFixed(10);
 
 /** The seal beside the limits: "Com corrida" or "Parado", with the reason. */
-export function runSeal(limits: JumpLimits): { readonly word: string; readonly reason: string } {
+export function runSeal(
+  limits: JumpLimits,
+  who = '',
+): { readonly word: string; readonly reason: string } {
+  const subject = who || 'Você';
   return limits.runningStart
-    ? { word: 'Com corrida', reason: `Você andou pelo menos ${RUN_M} a pé antes de saltar.` }
-    : { word: 'Parado', reason: `Você ainda não andou pelo menos ${RUN_M} a pé neste turno.` };
+    ? { word: 'Com corrida', reason: `${subject} andou pelo menos ${RUN_M} a pé antes de saltar.` }
+    : {
+        word: 'Parado',
+        reason: `${subject} ainda não andou pelo menos ${RUN_M} a pé neste turno.`,
+      };
 }
 
 /** The high jump's stepper moves 0,3 m (1 ft) at a time, from 0,3 m up to the

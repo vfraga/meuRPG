@@ -231,3 +231,8 @@ export function lightCount(layers: MapLayers): number {
 export function hasPainted(layers: MapLayers): boolean {
   return hasLayers(layers) || lightCount(layers) > 0;
 }
+
+/** Whether another grid would erase something: what the master painted, or what the players have seen under the fog. */
+export function gridWouldErase(layers: MapLayers, fogEnabled: boolean): boolean {
+  return hasPainted(layers) || fogEnabled;
+}

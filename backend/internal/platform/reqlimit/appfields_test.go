@@ -229,6 +229,12 @@ func appFields() []appField {
 			},
 		},
 		appField{
+			name: "creature text action text_pt", procedure: rulesv1connect.TableContentServiceCreateTableEntryProcedure, field: "table_creature.text_actions.text_pt", reason: textLimit, limit: 16 << 10,
+			build: func(n int) proto.Message {
+				return &rulesv1.CreateTableEntryRequest{Body: &rulesv1.CreateTableEntryRequest_TableCreature{TableCreature: &rulesv1.TableCreature{TextActions: []*rulesv1.TableCreatureTextAction{{TextPt: ascii(n)}}}}}
+			},
+		},
+		appField{
 			name: "background equipment_pt", procedure: rulesv1connect.TableContentServiceCreateTableEntryProcedure, field: "table_background.equipment_pt", reason: textLimit, limit: 16 << 10,
 			build: func(n int) proto.Message {
 				return &rulesv1.CreateTableEntryRequest{Body: &rulesv1.CreateTableEntryRequest_TableBackground{TableBackground: &rulesv1.TableBackground{EquipmentPt: ascii(n)}}}

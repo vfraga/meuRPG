@@ -133,7 +133,7 @@ export class ClaimPage {
   /**
    * Reads the secret from `location.hash` and takes it out of the address at once, so it does not stay in the address bar,
    * in `history` or in anything that reads `location` later. `replaceState`, not `pushState`: this is never an entry of its
-   * own. Returns whether the fragment held a secret.
+   * own. The router's own state stays. Returns whether the fragment held a secret.
    */
   private readFragment(): boolean {
     const match = TOKEN_PATTERN.exec(window.location.hash);
@@ -143,7 +143,7 @@ export class ClaimPage {
     } catch {
       // A malformed percent-escape is no token at all.
     }
-    history.replaceState(null, '', window.location.pathname + window.location.search);
+    history.replaceState(history.state, '', window.location.pathname + window.location.search);
     if (match) {
       this.token = token;
     }

@@ -9,6 +9,7 @@ import (
 	"slices"
 
 	"connectrpc.com/connect"
+	"github.com/jackc/pgx/v5"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
@@ -17,6 +18,8 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/dice"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/against"
+	"github.com/PuraFome/meuRPG/backend/internal/play/coverwire"
+	"github.com/PuraFome/meuRPG/backend/internal/play/featurepay"
 	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/mirror"
@@ -110,11 +113,40 @@ type castable struct {
 	// grant is set for a spell cast through a granted_spell effect: no slot, a use of the
 	// grant's resource instead (unless it is at will).
 	grant *rulesv1.SpellGrantOption
+	// paid is the slot that pays a feature's summon in place of a use (featureSlot), else nil.
+	paid *slotRef
 }
 
 // levelWith is the level the spell is cast at: the slot's, else the cast level of its grant, else its own.
 func (c castable) levelWith(slot *slotRef) int {
+	if c.paid != nil { // a slot that pays a feature's summon changes no circle
+		slot = nil
+	}
 	return cmp.Or(int(castSlotLevel(slot)), int(c.grant.GetCastLevel()), int(c.level))
+}
+
+// featureSlot marks a feature's summon that a slot is named to pay (#874), or refuses the slot.
+func (s *Service) featureSlot(ctx context.Context, tx pgx.Tx, campaignID, characterID, spellKey, grantedBy string, cast *castable, in *playv1.SpellSlot) error {
+	if cast.grant == nil || in == nil {
+		return nil
+	}
+	sp, err := s.roster.GrantedCombatSpell(ctx, tx, campaignID, characterID, spellKey, grantedBy, int(cast.level), "")
+	if err != nil || !sp.FeatureSummon {
+		return err
+	}
+	cast.paid = &slotRef{Level: in.GetLevel(), Pact: in.GetPact()}
+	cast.enabled = cast.enabled || cast.reason.GetCode() == rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_NO_USES
+	return slotPays(sp.SlotMinLevel, in, int(cast.grant.GetUsesLeft()), int(cast.grant.GetUsesCost()))
+}
+
+// slotPays is featurepay.Check with the code each refusal is told with.
+func slotPays(minLevel int, in *playv1.SpellSlot, usesLeft, cost int) error {
+	useLeft, err := featurepay.Check(minLevel, in, usesLeft, cost)
+	if useLeft {
+		return connect.NewError(connect.CodeFailedPrecondition, err)
+	}
+	_, err = invalidArgument(useLeft, err)
+	return err
 }
 
 // castableOf finds the spell among the options. invalid_argument when the
@@ -180,6 +212,9 @@ func castError(r *rulesv1.DisabledReason, ignoreEconomy bool) error {
 // slotOf checks the slot the caster chose against the free ones the options
 // list; nil for a cantrip. invalid_argument for a slot that does not fit.
 func slotOf(in *playv1.SpellSlot, c castable) (*slotRef, error) {
+	if c.paid != nil {
+		return c.paid, nil
+	}
 	if c.level == 0 {
 		if in != nil {
 			return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("a cantrip is cast with no slot"))
@@ -416,7 +451,7 @@ func checkTargetReach(cs []playdb.Combatant, caster, t playdb.Combatant, limit, 
 func (s *Service) resolveOnTarget(ctx context.Context, c *combatTx, m authz.Membership, sp link.Spell, caster, target playdb.Combatant, slotLevel int, in rollInput, cp coverPair, hit *castHit, modes *spellModes, made *actionEvent) error {
 	// A table feat's ranged_attack effect: the caster's ranged spell attack gets past
 	// half and three-quarters cover (total cover was refused before).
-	cp = cp.ignoring(modes != nil && spellIgnoresCover(modes.traits, sp))
+	cp = cp.ignoring(modes != nil && coverwire.SpellIgnores(modes.traits, sp))
 	cover := cp.real
 	// The cover counts for a spell attack and a Dexterity save (D4).
 	if sp.AttackType != "" || (sp.SaveAbility == "dex" && !cover.total() && !sp.IgnoresCover) {
@@ -635,6 +670,9 @@ func (s *Service) openSpellAttackHit(ctx context.Context, c *combatTx, cs []play
 		return err
 	}
 	hit.Pending = p.ID
+	if err := addCastDies(ctx, c, p.ID, sp.Name, sp.Damages[0], sp.Dies); err != nil {
+		return err
+	}
 	// A part the caster's table options added (another damage type) is its own damage, apart from the hit.
 	for _, part := range sp.Damages[1:] {
 		if err := s.openSpellPending(ctx, c, sp, part, caster, target, false, false, hit); err != nil {
@@ -846,7 +884,10 @@ func (s *Service) openSpellPending(ctx context.Context, c *combatTx, sp link.Spe
 	} else {
 		hit.More = append(hit.More, p.ID)
 	}
-	return nil
+	if healing || sp.AttackType != "" { // a spell attack's dice go on its hit (openSpellAttackHit)
+		return nil
+	}
+	return addCastDies(ctx, c, p.ID, sp.Name, dmg, slices.DeleteFunc(slices.Clone(sp.Dies), func(d link.Die) bool { return d.DamageType != dmg.DamageType }))
 }
 
 // spellSaveScene is what the saving throw of a target against a spell needs: the target's sheet, what the combat

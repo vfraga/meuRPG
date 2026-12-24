@@ -112,8 +112,15 @@
         ><mat-icon aria-hidden="true">warning</mat-icon>{{ note }}</span
       >
     } @else if (r.waitNote(); as wait) {
+      <!-- On a phone the chip breaks at the "·": the state, then the clock's part, with no dot drawn (a screen reader still reads it). -->
+      @let parts = wait.split(' · ');
       <span class="mr-tag mr-tag--pending"
-        ><mat-icon aria-hidden="true">hourglass_top</mat-icon>{{ wait }}</span
+        ><mat-icon aria-hidden="true">{{ waitIcon(wait) }}</mat-icon
+        ><span class="phone__wait"
+          ><span>{{ parts[0] }}</span
+          >@if (parts.length > 1) {<span class="phone__sep"> · </span><span>{{ parts[1] }}</span
+            >}</span
+        ></span
       >
     } @else if (r.otherOwed(); as note) {
       <span class="mr-tag mr-tag--pending"

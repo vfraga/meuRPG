@@ -102,7 +102,9 @@ service ContentService {
   // of the character's casting classes up to the highest circle that class
   // casts (cantrips included), the lists of a table class and of a third
   // caster's subclass too, so a multiclass character gets each class's list by
-  // its own level.
+  // its own level. The spells the character's subclass adds to a class's list
+  // (Spell Subclasses, a warlock patron's expanded list) are part of that class's
+  // list, up to its highest circle, in `class_key` too; no other subclass's are.
   //
   // Only an active member may ask: a pending member (RN-15) gets `not_found`, as
   // for ListCreatures.
@@ -834,12 +836,19 @@ message DerivedSheet {
   // for each size above Medium and halved, rounded down, for a Tiny creature (SRD 5.1, "Size and Strength"), then the
   // `carry.capacity` modifiers of the table's features. Never below 0.
   int32 carry_capacity_lb = 54;
-  // The magic bonuses of the gear (FullSheet.item_bonuses) and where each comes from, in the order of the bonuses.
+  // What magic adds to the numbers of the sheet and where each comes from: the bonuses of the gear
+  // (FullSheet.item_bonuses) in their order, then the lines of the magic items, then the spell focus lines.
   // It lists the ones that count and the ones that add nothing now.
-  // armor_class and the attacks already include the counting ones.
+  // The numbers of the sheet already include the counting ones.
   repeated ItemModifier item_modifiers = 55;
   // The daily choices of skills and tools the character has, picked or waiting (TableEffect.daily_choice).
   repeated DailyChoice daily_choices = 56;
+  // How many spells of the sheet's prepared list (FullSheet.prepared_spell_keys) the server compares with the sum of
+  // Spellcasting.prepared_max. Not counted: the always-prepared ones, those a note effect lists or a pick of the sheet
+  // gives, unknown keys, and the summon spell of a feature typed by hand. Any other key in the list counts, also one that
+  // raises an issue (off the list, above the sheet's spell levels, a cantrip), one a granted_spell effect gives or one of
+  // a class that knows its spells.
+  int32 prepared_spells_counted = 57;
 }
 
 // RollMinimum is a roll minimum a feature gives: a die of the covered rolls that
@@ -856,24 +865,25 @@ message RollMinimum {
   string feature_name = 4;
 }
 
-// ItemModifier is one magic bonus of the gear on one number of the sheet.
+// ItemModifier is one magic bonus, of the gear or of a magic item, on one number of the sheet.
 message ItemModifier {
-  // "ac", "attack:<weapon key>" or "damage:<weapon key>".
+  // "ac", "attack:<weapon key>", "damage:<weapon key>", "save.all" (every saving throw), "initiative", "skill.all"
+  // (the same number on every skill) or "spell_attack" (a spell focus). No target is for a plain ability check.
   string target = 1;
-  // The bonus, 1 to 3.
+  // The number added.
   int32 value = 2;
-  // Content key of the piece it comes from.
+  // Content key of the piece or magic item it comes from.
   string source_key = 3;
-  // The piece's name in Portuguese.
+  // The piece's or magic item's name in Portuguese.
   string source_name_pt = 4;
   // The bonus is in the numbers of the sheet.
   bool counts = 5;
   // Why it adds nothing now, in Portuguese; empty when it counts.
   string reason_pt = 6;
-  // The Portuguese name of the infusion this bonus comes from; empty when it comes from the piece itself. Read by the
+  // The Portuguese name of the infusion this bonus comes from; empty when it comes from the piece or item itself. Read by the
   // owner and the master only.
   string infusion_name_pt = 7;
-  // The id of the infusion record the bonus comes from; empty when it comes from the piece itself. Read by the owner
+  // The id of the infusion record the bonus comes from; empty when it comes from the piece or item itself. Read by the owner
   // and the master only.
   string infusion_id = 8;
 }
@@ -1322,6 +1332,13 @@ message CharacterSpell {
   // list. A cantrip that only a grant gives (the high elf's) is not prepared:
   // the grant casts it.
   bool prepared = 2;
+  // True when a subclass of the character always prepares the spell at its class level, also when the player picked it
+  // too. Such a spell is castable today, does not count against Spellcasting.prepared_max and cannot be taken out of
+  // the prepared list.
+  bool always_prepared = 3;
+  // The Portuguese name of the subclass that always prepares it, the first in the sheet's class order when two do;
+  // empty unless always_prepared.
+  string always_prepared_source_pt = 4;
 }
 
 // GrantedSpell is a spell an entry of the character gives (granted_spell effect), at
@@ -1371,7 +1388,8 @@ message Attack {
   // The attack bonus to add to the d20. 0 for a spell that asks for a
   // saving throw instead: see save_dc.
   int32 attack_bonus = 4;
-  // The damage dice with the modifier, such as "1d6+1".
+  // The damage dice with the modifier, such as "1d6+1". A cantrip's includes the
+  // fixed damage of the character's always-on table options of the line's type.
   string damage = 5;
   // The damage type in Portuguese, such as "concussão".
   string damage_type_pt = 6;
@@ -1476,6 +1494,20 @@ message Attack {
   // The hit's text says more than the app applies (#1637): the screen offers the text. Filled only in the master's turn
   // options of an NPC or a creature with a stat block.
   bool text_says_more = 38;
+  // For a cantrip (kind SPELL): the fixed damages of other types than damage_type_key that each hit of it
+  // also deals, from the character's always-on table options (spell_modifier). The bonus of the line's own
+  // type, or of no type, is in `damage` and `damage_dice` instead. A critical hit does not double them.
+  // Empty for every other line.
+  repeated AttackBonusPart bonus_parts = 39;
+}
+
+// AttackBonusPart is a fixed damage of a type of its own that each hit of an attack line also deals.
+message AttackBonusPart {
+  int32 amount = 1;
+  // Content key of the damage type, such as "damage-type:cold".
+  string damage_type_key = 2;
+  // The damage type in Portuguese, such as "frio".
+  string damage_type_pt = 3;
 }
 
 // DamageFigureKind says when a damage figure of a stat block's attack holds (DamageFigure.kind): what its text gives after "or".
@@ -1575,8 +1607,8 @@ message Proficiencies {
 // Hint is a reminder the numbers cannot express, because it depends on the
 // situation. The server never applies it on its own: the master decides.
 message Hint {
-  // Content key of the feature or trait that gives it, such as
-  // "trait:gnome-cunning".
+  // Content key of the feature, trait or magic item that gives it, such as
+  // "trait:gnome-cunning" or "item:cloak-of-elvenkind".
   string source_key = 1;
   // The reminder in Portuguese, such as "Vantagem em testes de resistência
   // de INT, SAB e CAR contra magia".
@@ -2623,6 +2655,17 @@ enum DisabledReasonCode {
   // Reserved: the server does not send it. The cast sheet sends the wall (CastSpellRequest.wall) that a spell like
   // Wall of Fire needs, so the spell is listed as available.
   DISABLED_REASON_CODE_WALL_PLACEMENT_REQUIRED = 113;
+  // A creature commanded with its owner's bonus action is beyond the distance its summon states.
+  DISABLED_REASON_CODE_COMMAND_OUT_OF_RANGE = 114;
+  // The owner of such a creature cannot act (incapacitated) or is down, so it gives no order.
+  DISABLED_REASON_CODE_COMMAND_OWNER_CANNOT_ACT = 115;
+  // Such a creature already took its action in this turn of its owner.
+  DISABLED_REASON_CODE_COMMAND_DONE = 116;
+  // The attack of the familiar of the Pact of the Chain: it is not the
+  // warlock's turn.
+  DISABLED_REASON_CODE_FAMILIAR_NOT_OWNER_TURN = 117;
+  // The same: the warlock has no attack of the Attack action to give up.
+  DISABLED_REASON_CODE_FAMILIAR_NO_ATTACK_LEFT = 118;
 }
 
 // BonusAttackRule is the rule that makes an attack a bonus action attack right
@@ -2736,7 +2779,8 @@ message SpellOption {
   // Set for a spell a granted_spell effect gives (GrantedSpell): it is cast with no slot,
   // by CastSpellRequest.granted_by = grant.source_key, spending a use of grant.resource
   // unless the grant is at will. A spell the character has both from a class and from
-  // a grant is two options. `slots` lists slots only when grant.also_with_slot.
+  // a grant is two options. `slots` lists slots when grant.also_with_slot, and for a feature's
+  // summon with no use left that a slot may pay.
   SpellGrantOption grant = 32;
   // The cast options the character's table features offer for this spell (spell_modifier
   // effects), at the spell's own level. Empty for a character with none. The cast checks
@@ -2868,6 +2912,9 @@ message ActionOption {
   // the economy of the turn (the action, the bonus action or the reaction spent, a use of the turn spent, the attack action
   // first): UseFeature lets the master use it anyway. False for every player and for any other reason.
   bool master_may_override = 18;
+  // The text of a table creature's action that the app does not roll (TableCreature.text_actions). Read by the
+  // creature's owner and the master. Empty for every other action.
+  string text_pt = 19;
 }
 
 // UseScope is how long a use of a feature counts against its limit.

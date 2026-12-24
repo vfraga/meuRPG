@@ -23,6 +23,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rollnote"
 	"github.com/PuraFome/meuRPG/backend/internal/play/shaping"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
@@ -354,7 +355,7 @@ func (s *Service) RollGroupCheck(
 	if err != nil {
 		return nil, err
 	}
-	in.spend = req.Msg.GetSpendFavor()
+	in.spend, in.extra = req.Msg.GetSpendFavor(), req.Msg.GetExtraDieFaces()
 	hold := &groupHold{m: m, key: key, raw: req.Msg}
 	ctx = context.WithValue(ctx, groupHoldKey{}, hold)
 	_, _, err = s.groupWrite(ctx, m, key, idem.Hash(req.Msg), eventGroupCheckRolled, func(q *playdb.Queries, tx pgx.Tx, session playdb.GameSession) (groupCheckEvent, string, error) {
@@ -407,7 +408,7 @@ func (s *Service) rollOwnGroupCheck(ctx context.Context, q *playdb.Queries, tx p
 	if err != nil {
 		return groupCheckEvent{}, "", err
 	}
-	if err := s.rollMember(ctx, q, tx, m.CampaignID, session, checkID, who.ID, in, false, force.refuses(in.inApp)); err != nil {
+	if err := s.rollMember(ctx, q, tx, m, session, checkID, who.ID, in, false, force.refuses(in.inApp)); err != nil {
 		return groupCheckEvent{}, "", err
 	}
 	if hold.asking() {
@@ -418,7 +419,8 @@ func (s *Service) rollOwnGroupCheck(ctx context.Context, q *playdb.Queries, tx p
 
 // rollMember rolls a character's check for an open group check: its number for the skill
 // and a d20 in the mode of the character's circumstances, or no die for a save that fails by itself.
-func (s *Service) rollMember(ctx context.Context, q *playdb.Queries, tx pgx.Tx, campaignID string, session playdb.GameSession, checkID, characterID string, in checkInput, byMaster, wrongForm bool) error {
+func (s *Service) rollMember(ctx context.Context, q *playdb.Queries, tx pgx.Tx, m authz.Membership, session playdb.GameSession, checkID, characterID string, in checkInput, byMaster, wrongForm bool) error {
+	campaignID := m.CampaignID
 	check, err := openCheckOfMember(ctx, q, session.ID, checkID, characterID)
 	if err != nil {
 		return err
@@ -427,7 +429,7 @@ func (s *Service) rollMember(ctx context.Context, q *playdb.Queries, tx pgx.Tx, 
 	if err != nil {
 		return err
 	}
-	spec := memberRoll{check: check, characterID: characterID, in: in, byMaster: byMaster}
+	spec := memberRoll{check: check, characterID: characterID, in: in, byMaster: byMaster, actor: heldViewer(ctx, m).UserID}
 	reliable := false
 	if len(options) == 1 && options[0].Known {
 		spec.bonus, spec.known, spec.lucky, reliable = options[0].Bonus, true, options[0].Lucky, options[0].ReliableTalent
@@ -455,11 +457,25 @@ func (s *Service) rollMember(ctx context.Context, q *playdb.Queries, tx pgx.Tx, 
 		return err
 	}
 	spec.mode = spec.mode.withFavor(spec.favor)
+	if err := s.addMemberEffects(ctx, &spec); err != nil {
+		return err
+	}
 	roll, held, err := s.memberRollOf(ctx, q, tx, spec)
 	if err != nil || held {
 		return err
 	}
 	return s.keepMemberRoll(ctx, q, tx, session, spec, roll)
+}
+
+// addMemberEffects rolls, or reads typed, the dice the effects on the character add to the check, and adds them and the flat
+// bonuses to counted, as a scene roll does (withEffectDice). A save that fails with no die takes nothing.
+func (s *Service) addMemberEffects(ctx context.Context, spec *memberRoll) (err error) {
+	spec.counted = spec.bonus
+	if spec.mode.Fail.Failed() {
+		return nil
+	}
+	spec.counted, err = s.withEffectDice(ctx, rollInput{inApp: spec.in.inApp}, spec.in.extra, &spec.mode, spec.bonus)
+	return err
 }
 
 // openCheckOfMember is the open group check the character may still answer: it exists, is open,
@@ -501,7 +517,9 @@ type memberRoll struct {
 	characterID string
 	in          checkInput
 	byMaster    bool
-	bonus       int
+	actor       string // who made the roll: the one who answered, for a held one
+	bonus       int    // the sheet's own number for the check: the roll's modifier
+	counted     int    // the number the d20 is counted with: bonus and what the effects add
 	known       bool
 	lucky       bool
 	floor       rollFloor // the lowest number the d20 of this check counts as
@@ -549,7 +567,8 @@ func (s *Service) memberRollOf(ctx context.Context, q *playdb.Queries, tx pgx.Tx
 		}
 		return contestRoll{Skill: spec.check.SkillKey, Fail: &spec.mode.Fail, Unknown: !spec.known}, false, nil
 	}
-	roll, err = s.rollCheck(spec.in, advantage.CheckOfRoll(spec.mode.Mode), spec.bonus, spec.check.SkillKey, nil, !spec.known, spec.floor)
+	roll, err = s.rollCheck(spec.in, advantage.CheckOfRoll(spec.mode.Mode), spec.counted, spec.check.SkillKey, nil, !spec.known, spec.floor)
+	roll.Modifier = conv.Int32(spec.bonus) // the effects show as notes, and count in the total alone
 	return roll, false, err
 }
 
@@ -567,8 +586,8 @@ func (s *Service) mayAskMember(ctx context.Context, tx pgx.Tx, gh *groupHold, sp
 // settled the roll (settled), or kept it for an answer (held).
 func (s *Service) gatedMemberRoll(ctx context.Context, q *playdb.Queries, tx pgx.Tx, gh *groupHold, spec memberRoll) (roll contestRoll, settled, held bool, err error) {
 	step, err := s.heldGate(ctx, s.outsideGate(tx, q, gh.h), rollSpec{
-		Kind: heldGroupCheck, Key: gh.key, Request: gh.raw, Roller: heldRoller{CampaignID: gh.m.CampaignID, CharacterID: spec.characterID, UserID: gh.m.UserID},
-		In: rollInput{inApp: spec.in.inApp, typedFaces: spec.in.faces}, Modifier: spec.bonus, Mode: spec.mode.Mode, Floor: spec.floor, Lucky: spec.lucky, MayAsk: true, NoDie: spec.mode.Fail.Failed(),
+		Kind: heldGroupCheck, Key: gh.key, Request: gh.raw, Dice: spec.mode.kept, Roller: heldRoller{CampaignID: gh.m.CampaignID, CharacterID: spec.characterID, UserID: gh.m.UserID},
+		In: rollInput{inApp: spec.in.inApp, typedFaces: spec.in.faces}, Modifier: spec.counted, Mode: spec.mode.Mode, Floor: spec.floor, Lucky: spec.lucky, MayAsk: true, NoDie: spec.mode.Fail.Failed(),
 		Stroke: groupStrokeRule(spec.check), FavorSpent: spec.favor.Used, FavorPrompt: spec.favor.Prompt,
 	})
 	if err != nil {
@@ -593,14 +612,21 @@ func (s *Service) gatedMemberRoll(ctx context.Context, q *playdb.Queries, tx pgx
 	return roll, true, false, nil
 }
 
-// keepMemberRoll spends the Helps the roll used and keeps the roll on the member.
+// keepMemberRoll spends the one-time effects and the Helps the roll used and keeps the roll on the member.
 func (s *Service) keepMemberRoll(ctx context.Context, q *playdb.Queries, tx pgx.Tx, session playdb.GameSession, spec memberRoll, roll contestRoll) error {
 	if roll.Fail == nil { // a line with no die has no mode to explain
-		roll.Notes = notesOfSources(spec.mode.Sources, spec.mode.hide)
+		names, err := s.namerFor(ctx, tx, session.CampaignID)
+		if err != nil {
+			return err
+		}
+		roll.Notes = append(rollnote.OfSources(spec.mode.Sources, spec.mode.hide), spec.mode.effectNotes(names)...)
 	}
 	roll.Favor, roll.FavorPrompt = spec.favor.Used, spec.favor.Prompt
-	c, err := s.openTx(ctx, combatTx{tx: tx, q: q, session: session, now: s.now(), characterID: &spec.characterID})
+	c, err := s.openTx(ctx, combatTx{tx: tx, q: q, session: session, now: s.now(), characterID: &spec.characterID, actorUserID: spec.actor, castHints: groupHoldOf(ctx).h}) // both rolls of a group check set the hold
 	if err != nil {
+		return err
+	}
+	if err := s.spendOnceEffects(ctx, c, spec.mode.Rolled); err != nil {
 		return err
 	}
 	if err := s.spendCheckHelps(ctx, c, spec.mode.Helps); err != nil {
@@ -645,13 +671,14 @@ func (s *Service) RollForPlayer(
 	if err != nil {
 		return nil, err
 	}
+	in.extra = req.Msg.GetExtraDieFaces()
 	// The master's roll for a player asks like the player's own (E4-10): the master is asked in his own sheet, the
 	// player reads the same question, and the first answer wins (AnswerHeldRoll).
 	hold := &groupHold{m: m, key: key, raw: req.Msg}
 	ctx = context.WithValue(ctx, groupHoldKey{}, hold)
 	_, _, err = s.groupWrite(ctx, m, key, idem.Hash(req.Msg), eventGroupCheckRolled, func(q *playdb.Queries, tx pgx.Tx, session playdb.GameSession) (groupCheckEvent, string, error) {
 		hold.offer, hold.lucky, hold.held = nil, nil, nil
-		if err := s.rollMember(ctx, q, tx, m.CampaignID, session, checkID, characterID, in, true, false); err != nil {
+		if err := s.rollMember(ctx, q, tx, m, session, checkID, characterID, in, true, false); err != nil {
 			return groupCheckEvent{}, "", err
 		}
 		if hold.asking() {

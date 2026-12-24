@@ -146,20 +146,39 @@
             </div>
           }
 
-          <div class="size__actions">
-            <button
-              matButton="filled"
-              type="button"
-              class="size__save"
-              [class.size__save--off]="invalid()"
-              [disabled]="invalid() || saving()"
-              disabledInteractive
-              (click)="save()"
+          @if (asking()) {
+            <app-map-ask
+              class="size__ask"
+              title="Mudar a grade?"
+              confirmLabel="Apagar e mudar a grade"
+              describedBy="grid-erases"
+              [busy]="saving()"
+              [lockWhileBusy]="true"
+              (cancel)="keep()"
+              (confirm)="confirm()"
             >
-              Salvar grade
-            </button>
-            <a matButton="outlined" class="size__cancel" [routerLink]="backLink().path">Cancelar</a>
-          </div>
+              <div class="mr-notice mr-notice--warning" id="grid-erases">
+                <mat-icon aria-hidden="true">warning</mat-icon>
+                <p>Mudar a grade apaga o terreno, as paredes, a cobertura, a luz e as portas pintados, e o que os jogadores já viram.</p>
+              </div>
+            </app-map-ask>
+          } @else {
+            <div class="size__actions">
+              <button
+                #saveButton
+                matButton="filled"
+                type="button"
+                class="size__save"
+                [class.size__save--off]="invalid()"
+                [disabled]="invalid() || saving()"
+                disabledInteractive
+                (click)="save()"
+              >
+                Salvar grade
+              </button>
+              <a matButton="outlined" class="size__cancel" [routerLink]="backLink().path">Cancelar</a>
+            </div>
+          }
         </section>
       </div>
     }

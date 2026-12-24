@@ -14,6 +14,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { DiceMode, DicePreference } from '../../../../gen/meurpg/campaigns/v1/campaigns_pb';
 import type {
   CastingSpell,
+  CastingTarget,
   GetCastOptionsResponse,
   OutsideCast,
 } from '../../../../gen/meurpg/play/v1/casting_pb';
@@ -24,15 +25,13 @@ import {
   endsConcentrationOf,
   isLong,
   minutesOf,
-  needsTarget,
+  minutesWords,
   overTargetsText,
   resultSentences,
   resultTitle,
   rollLine,
   spellLine,
-  targetHeading,
   targetRows,
-  targetRuleOf,
   toggledTarget,
 } from '../../../core/casting/cast-out-flow';
 import { defaultWayId, grantNumbers, pickOfWay } from '../../../core/casting/cast-grants';
@@ -42,12 +41,7 @@ import {
   type OutsideCastRequest,
 } from '../../../core/casting/casting-client';
 import { castingErrorText } from '../../../core/casting/casting-errors';
-import {
-  type SlotRow,
-  castLevelOf,
-  picksCreatures,
-  slotRows,
-} from '../../../core/combat/cast-flow';
+import { type SlotRow, castLevelOf, slotRows } from '../../../core/combat/cast-flow';
 import { ActionKey } from '../../../core/connect/idempotency';
 import { needsAbility } from '../../../core/effects/ability-choice';
 import { needsCondition } from '../../../core/effects/condition-choice';
@@ -67,6 +61,7 @@ import {
   castRequestOf,
   reachRowsOf,
   casterRowsOf,
+  targetStepOf,
   castOutSubject,
   diceOf,
   diceTextAt,
@@ -214,23 +209,19 @@ export class CastOutSheet {
       this.spell()?.spell?.level ?? 0,
     );
   });
-  protected readonly rule = computed(() => {
-    const s = this.spell();
-    return s ? targetRuleOf(s, this.level(), this.data.master) : { kind: 'none' as const, max: 0 };
-  });
+  private readonly step = computed(() =>
+    targetStepOf(this.spell(), this.targets(), this.level(), this.data.master),
+  );
+  protected readonly rule = computed(() => this.step().rule);
+  protected readonly minutesWords = minutesWords;
   protected readonly overLineId = 'cast-out-over';
   protected readonly overTargets = computed(() =>
     overTargetsText(this.spell(), this.level(), this.data.master, this.chosen().length),
   );
-  protected readonly showTargets = computed(() => {
-    const s = this.spell();
-    return (
-      !!s &&
-      this.rule().kind !== 'none' &&
-      (needsTarget(s) || s.maxTargets > 0 || picksCreatures(s.spell?.key))
-    );
-  });
-  private readonly targets = computed(() => this.options()?.targets ?? []);
+  protected readonly showTargets = computed(() => this.step().show);
+  private readonly targets = computed<readonly CastingTarget[]>(
+    () => this.options()?.targets ?? [],
+  );
   protected readonly weapon: CastOutWeapon = new CastOutWeapon(
     this.spell,
     this.targets,
@@ -244,10 +235,8 @@ export class CastOutSheet {
   protected readonly reachRows = computed(() =>
     reachRowsOf(this.spell(), this.targets(), this.chosen(), this.casterId(), this.data.master),
   );
-  protected readonly targetTitle = computed(() => {
-    const s = this.spell();
-    return s ? targetHeading(s, this.rule()) : '';
-  });
+  protected readonly targetTitle = computed(() => this.step().title);
+  protected readonly targetMode = computed(() => this.step().mode);
   protected readonly long = computed(() => {
     const s = this.spell();
     return !!s && isLong(s, this.way());
@@ -387,6 +376,7 @@ export class CastOutSheet {
       spell: this.spell(),
       slot: this.slot(),
       chosen: this.chosen(),
+      creature: this.step().creature,
       beyond: this.reachRows().length ? this.beyond() : [],
       dice: this.rollsDice() ? (dice ?? { inApp: true as const }) : null,
       ability: this.asksAbility() ? this.ability() : null,

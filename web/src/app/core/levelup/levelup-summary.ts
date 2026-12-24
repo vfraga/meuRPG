@@ -1,3 +1,4 @@
+import { bonusPartsText } from '../combat/combat-options';
 import { LevelUpMulticlassException } from '../../../gen/meurpg/characters/v1/characters_pb';
 import type {
   Attack,
@@ -129,13 +130,18 @@ function skillsChanged(before: DerivedSheet, after: DerivedSheet): ChangeRow[] {
  */
 function attacksChanged(before: DerivedSheet, after: DerivedSheet): ChangeRow[] {
   const was = new Map<string, Attack>(before.attacks.map((a) => [a.key, a]));
+  // With a damage of another type each type is written beside its own number: "1d10 fogo + 3 frio".
+  const damage = (a: Attack) =>
+    bonusPartsText(a) ? `${a.damage} ${a.damageTypePt}${bonusPartsText(a)}` : a.damage;
   const text = (a: Attack) =>
-    [a.saveDc > 0 ? '' : formatModifier(a.attackBonus), a.damage]
+    [a.saveDc > 0 ? '' : formatModifier(a.attackBonus), damage(a)]
       .filter((p) => p !== '')
       .join(' · ');
   return after.attacks.flatMap((a) => {
     const b = was.get(a.key);
-    const r = b ? row(`attack-${a.key}`, a.namePt, text(b), text(a), a.damageTypePt) : null;
+    const r = b
+      ? row(`attack-${a.key}`, a.namePt, text(b), text(a), bonusPartsText(a) ? '' : a.damageTypePt)
+      : null;
     return r ? [r] : [];
   });
 }

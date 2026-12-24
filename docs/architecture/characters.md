@@ -165,6 +165,7 @@ The first three come from SRD 5.2.1 (CC BY 4.0, in `NOTICE`).
 The refusal is `failed_precondition` with the `AbilityScoresRefusal` detail (reasons `METHOD_NOT_ALLOWED`, `NOT_STANDARD_ARRAY`, `BAD_POINT_BUY`, `NO_ROLLS_STORED`, `NOT_THE_ROLLS`, `TYPED_OUT_OF_RANGE`); a malformed sheet stays `invalid_argument`, before.
 The server records the method on the sheet (`FullSheet.ability_origin`: the method and, for 4d6, the six sets) and ignores the value the client sends on creation and edit.
 While the sheet is the player's draft, the player's edit that changes the base scores is checked against the recorded method (`keepAbilityOrigin`).
+The limit on placed points (below) holds for every edit of a player's draft that recorded how its scores were made, and refuses one only when it goes further over it than the stored sheet, in all the placed points or in the positive manual bonuses alone (`rules.GoesFurtherOverAbilityLimit`), so an item the master wrote stops no other edit and what it lifts is no room for points placed by hand.
 Without `ability_method` the request comes from an app that predates the rules: while the table allows every method only the sheet's ordinary check holds; once the master switches a method off the field is mandatory.
 
 **The server's 4d6.**
@@ -177,6 +178,7 @@ Who rolls is the player or the pending member; the master gets `permission_denie
 **Other creation checks.**
 
 - The positive `extra_ability_bonuses`, plus what each item score lifts over the character's own score (`rules.PlacedAbilityPoints`), may not exceed what the race lets you place plus 2 per Ability Score Improvement reached (`rules.FreeAbilityPoints`): `EXTRA_BONUSES`.
+- An Ability Score Improvement nothing paid is an open choice (`rules/abilityincrease.go`), counted in points: 2 for each class level that gives one and no feat took, paid by the positive manual bonuses less what a table race placed by hand and what such a feat wrote there. An ability with a negative manual bonus has no room for it, and a penalty therefore goes in the score, not in the manual bonus. A preview with nothing open is a sheet the save leaves with nothing open: it keeps missing whatever the saved sheet would still owe (the saved sheet cannot tell a pick from a bonus typed by hand), but for a table race's bonuses still to place, which it shows as their own choice; `CompleteCharacterChoices` refuses an increase while those are open and not in the same call (`RACE_FIRST`, "Escolha antes os bônus da raça."). A player's new sheet with an increase open is refused by `refuseChoices`, on `CreateCharacter` and `UpdateCharacter`; the master's writes, a package import, an NPC and a sheet that already had it open are not. The level-up does not ask for it.
 - Hit points above level 1 follow the table rule: `HIT_POINTS_RULE`.
 - **Feats are the master's in the editor** (`featguard.go`): `CreateCharacter` and `UpdateCharacter` compare the sheet's feats with the stored ones and, for anyone but the campaign's master, answer `permission_denied` when they differ.
   A player's feats come from `LevelUpCharacter` and the table's choices.
@@ -189,6 +191,7 @@ It accepts the callers and sheets the save it previews accepts, through the same
 It does not refuse a skill, expertise or tool pick that no list places (`pickKeysOnly`): only the save does.
 The ability method and the portrait are not checked (the save does them; neither changes the numbers).
 The editor reads from the answer `hit_points_from_effects` (what `hp.max` effects add, such as Dwarven Toughness) and `spellcasting` (`cantrips_known`, `spells_known`, `prepared_max` of each casting class), so the browser copies no rule arithmetic.
+A spell a subclass always prepares is marked on the sheet and does not count against `prepared_max`; `prepared_spells_counted` is the count that does.
 
 ## Equipping gear
 
@@ -423,19 +426,31 @@ It returns `ErrNoAmmunition` without writing when a counted kind has no piece le
 It returns `ErrAmmunitionRecovered` when it was done and `ErrNothingToRecover` when nothing was fired.
 `ContentService.ListMagicItems` lists the items the picker offers: items and families with their variants, never the +N armor and weapon families, found by name, in pages like `ListSpells`.
 
+## Preparing spells
+
+`SetPreparedSpells` (`prepared.go`) changes only `prepared_spell_keys`, on a locked sheet too, for a full sheet with a class that prepares (a `Spellcasting` with a limit).
+It runs under play's funnel (`InSession`): the session's row first, then the character's.
+The window is `character_vitals.prepare_open` (`CharacterVitals.prepare_open`): a long rest sets it for a character whose class prepares (`TakeRest`, no revision moves), and the owner's save clears it, also a save of the same list. A return to the reserve clears it too, and a sheet with no class that prepares reads it as closed.
+The master needs no window and spends none.
+The page offers each class that prepares the list `ListContent` has; only for a table subclass does it also read `ListSpells` (the class's key, or a table third caster's subclass's, with `character_id`), where a subclass's expanded list is.
+`Character.can_prepare_spells` says whether the caller may call it now.
+The checks run in this order: the request's shape, `not_found`, a stale revision (`aborted`), a basic sheet or no class that prepares, a dead character, for the owner a combat (`PREPARE_IN_COMBAT`) and the window (`PREPARE_NEEDS_LONG_REST`), then the list (the content's archived entries, then the issues of the derived sheet).
+A change moves the sheet's revision, sends `vitals_changed` to the master and the character's player, and, with a session open, writes the session event `character_spells_prepared` with the character and how many spells came in and went out, no spell name.
+No call reads that event, and it closes no undo chain.
+
 ## Class and race choices
 
 The questions and their rules are `rules`' (see [Class and race choices](rules.md#class-and-race-choices)); `choices.go` checks who may ask, turns the answer into messages and writes the picks of a sheet that is locked for the player.
 
 | RPC | What it does |
 | --- | --- |
-| `PreviewChoices` | The groups, counts, spell sources (patron and Magical Secrets lists), the skills the sheet's sources allow and the skills expertise may go on, and refusals for a draft or a locked sheet. Read-only; the draft's overlay is made by `sheetForChoices`. In the pending-member allowlist, because a pending member edits their own draft. |
+| `PreviewChoices` | The groups, counts, spell sources (patron and Magical Secrets lists), the skills the sheet's sources allow and the skills expertise may go on, and refusals for a draft or a locked sheet. Read-only; the draft's overlay is made by `sheetForChoices`. The increase's `picks` are laid over the sheet by the function the save uses. In the pending-member allowlist, because a pending member edits their own draft. |
 | `CompleteCharacterChoices` | A locked sheet's missing picks (`ChoicePick`), judged by the same engine; changes nothing else (RN-01). Guarded by the sheet's revision, not by a key: the call names the `expected_revision` it read, and a call whose revision is no longer the sheet's is refused as stale, a repeat of a call that succeeded included (the revision moved). One transaction, writes the session event `character_choices_completed`. Runs under play's funnel (`InSession`): the session's row first, one number for the write. |
 | `GetCampaignOpenChoices` | For the master: the characters with open choices (`OpenChoicesCharacter`). |
 
 `CharacterSummary.pending_choice_count` feeds the tag on the campaign.
 A sheet created before choices existed is never rewritten, only counted.
-`ListCharacters` also gives the master, for each living player character whose sheet is not locked yet, the choices still open (`open_choices`: skills, cantrips, spells known and prepared, Expertise, tools and languages, from `Derived.OpenChoices`; the last three are counted by `checkExpertiseCount` and `checkProficiencyPicks` against the picks the class, the race's traits and the background give, with the picks of the "Escolhas" step and the sheet's free-text tool and language lists as what was picked, and each also raises an issue `missing` on its field: the expertise field, or `full.feature_choice_keys` for the tools and languages), which the "Sessão" card shows before a session starts.
+`ListCharacters` also gives the master, for each living player character whose sheet is not locked yet, the choices still open (`open_choices`: skills, cantrips, spells known and prepared, Expertise, tools, languages and Ability Score Improvements, from `Derived.OpenChoices`; Expertise, tools and languages are counted by `checkExpertiseCount` and `checkProficiencyPicks` against the picks the class, the race's traits and the background give, with the picks of the "Escolhas" step and the sheet's free-text tool and language lists as what was picked, and each also raises an issue `missing` on its field: the expertise field, or `full.feature_choice_keys` for the tools and languages), which the "Sessão" card shows before a session starts.
 
 ## Approving or refusing the character
 

@@ -56,6 +56,8 @@ export interface VitalsVm {
   readonly hitDiceUsed: number;
   /** The window to attune a magic item is open: a short or a long rest opened it and the owner has not used it yet; absent as closed. */
   readonly attunementOpen?: boolean;
+  /** The window to change the prepared spells is open: a long rest opened it and the owner has not saved yet (`CharacterVitals.prepare_open`); absent as closed. */
+  readonly prepareOpen?: boolean;
   /** Of two copies of the same character's vitals, the larger is newer. */
   readonly revision: number;
   /** The player looks through their familiar's eyes (MR-036); absent otherwise. */

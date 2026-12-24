@@ -64,7 +64,7 @@ func (x *deriver) weaponAttack(i int, key string, martialArts bool, martialDie i
 	// The weapon rules offer other abilities: the best of the options attacks, and the best hurts.
 	sheetMagical, _, _ := x.sheetMarks(key)
 	facts := weaponFacts{
-		name: foldPT(strings.TrimSpace(c.namePT(key))), melee: kind == "melee", finesse: has("finesse"),
+		key: key, name: foldPT(strings.TrimSpace(c.namePT(key))), melee: kind == "melee", finesse: has("finesse"),
 		magical: sheetMagical,
 	}
 	t := x.tuneWeapon(x.weaponAbility(kind, has("finesse") || monkWeapon), facts)
@@ -361,7 +361,7 @@ func (x *deriver) unarmedStrike(martialArts bool, martialDie int) {
 	}
 	ki := HasFeature(*x.d, kiEmpoweredStrikes)
 	namePT := x.c.namePT(UnarmedStrikeKey)
-	facts := weaponFacts{name: foldPT(strings.TrimSpace(namePT)), melee: true, magical: ki}
+	facts := weaponFacts{key: UnarmedStrikeKey, name: foldPT(strings.TrimSpace(namePT)), melee: true, magical: ki}
 	t := x.tuneWeapon(ab, facts)
 	magical, silvered, adamantine := x.weaponMarks(UnarmedStrikeKey, facts)
 	mod := x.mods[t.damageAbility]

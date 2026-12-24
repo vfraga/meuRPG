@@ -87,4 +87,24 @@ describe('TurnOptionsState', () => {
     await state.load(api([Promise.reject(new Error('down'))]), 'c', 'e', 'x');
     expect(state.settling()).toBe(false);
   });
+
+  it('awaits the first answer for a combatant, not a new read of it, nor one that failed', async () => {
+    const state = new TurnOptionsState();
+    expect(state.awaiting()).toBe(false);
+    const answer = () => Promise.resolve({ yourTurn: true } as GetTurnOptionsResponse);
+    const first = state.load(api([answer()]), 'c', 'e', 'A');
+    expect(state.awaiting()).toBe(true);
+    await first;
+    expect(state.awaiting()).toBe(false);
+    const again = state.load(api([answer()]), 'c', 'e', 'A');
+    expect(state.awaiting()).toBe(false);
+    await again;
+    const next = state.load(api([Promise.reject(new Error('down'))]), 'c', 'e', 'B');
+    expect(state.awaiting()).toBe(true);
+    await next;
+    expect(state.awaiting()).toBe(false);
+    void state.load(api([answer()]), 'c', 'e', 'C');
+    state.clear();
+    expect(state.awaiting()).toBe(false);
+  });
 });

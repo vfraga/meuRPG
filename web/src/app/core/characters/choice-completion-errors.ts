@@ -21,6 +21,8 @@ export function describeCompletionError(err: unknown): string {
   const label = refusal.issues.find((i) => i.labelPt !== '')?.labelPt ?? '';
   const which = label === '' ? 'Uma escolha' : `A escolha “${label}”`;
   switch (refusal.reason) {
+    case ChoiceRefusalReason.RACE_FIRST:
+      return 'Escolha antes os bônus da raça.';
     case ChoiceRefusalReason.CHOICES_MISSING:
       return label === ''
         ? 'Falta terminar uma escolha: confira as opções e os textos que ela pede.'

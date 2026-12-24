@@ -3,26 +3,34 @@
   [title]="view.title"
   [subtitle]="view.subtitle"
   [phone]="inSheet"
-  [closable]="false"
+  [closable]="after.dismissable()"
   [focusableBody]="true"
+  (closed)="sheet.close()"
 >
   <div class="body">
-    @if (error()) {
+    @if (error() || after.question.error()) {
       <div class="mr-notice mr-notice--danger" role="alert">
         <mat-icon aria-hidden="true">error</mat-icon>
-        <p>{{ error() }}</p>
+        <p>{{ error() || after.question.error() }}</p>
       </div>
     }
     @if (gone()) {
       <p class="what" role="status" data-testid="readied-gone">
-        @if (goneView(); as g) {
+        @if (wait.goneView(); as g) {
           <b>{{ g.lead }}</b> {{ g.rest }}
         } @else {
-          {{ goneText() }}
+          {{ wait.goneText() }}
         }
       </p>
+    } @else if (stage() === 'held' || stage() === 'question') {
+      <app-readied-held-view [after]="after" [waiting]="stage() === 'held'" [canApp]="canApp" [canType]="canType" [preferApp]="preferApp" />
+    } @else if (stage() === 'result') {
+      @if (after.result(); as r) {
+        <app-readied-release-view [result]="r" [canApp]="canApp" [canType]="canType" [preferApp]="preferApp" />
+      }
     } @else {
-      @if (useHeld()) {
+      <div class="step-one" [class.step-one--off]="stage() !== 'ask'">
+      @if (after.useHeld()) {
         <p class="what" role="status">
           A sua jogada espera as reações de outros. Assim que responderem, ela acontece.
         </p>
@@ -41,7 +49,10 @@
           [(target)]="target"
           [(release)]="release"
           [(plan)]="plan"
-          (touched)="choosing()"
+          [(options)]="options"
+          [keep]="givenBack.given() > 0"
+          [again]="givenBack.given()"
+          (touched)="wait.choosing()"
         />
       }
       @if (mapNotice(); as n) {
@@ -69,64 +80,110 @@
       } @else {
         <p class="small">{{ view.note }}</p>
       }
-      @if (moveOff()) {
+      @if (spellUnread()) {
+        <p class="small" role="status">Não deu para ler a magia.</p>
+      }
+      @if (loadFailed() || aimList()?.unread()) {
+        <button matButton="outlined" type="button" (click)="retry()">Tentar de novo</button>
+      }
+      @if (move.off()) {
         <p class="missing" id="readied-limit" role="status">
-          <mat-icon aria-hidden="true">block</mat-icon>{{ moveOffLine() }}
+          <mat-icon aria-hidden="true">block</mat-icon>{{ move.line() }}
         </p>
+      }
+      </div>
+      @if (stage() === 'roll' && roll(); as rl) {
+        <app-readied-roll-step
+          data-roll
+          [roll]="rl"
+          [chosen]="chosen()"
+          [extra]="extra"
+          [canApp]="canApp"
+          [canType]="canType"
+          [preferApp]="preferApp"
+          [busy]="busy()"
+          [clock]="wait.line()"
+          [(typing)]="givenBack.typing"
+          (app)="answerRoll('app')"
+          (typed)="answerRoll($event)"
+          [(imagesFaces)]="images.faces"
+          (rays)="answerRays($event)"
+          [refused]="rays.ask()"
+          [combatants]="data.state.encounter()?.combatants ?? []"
+          [plan]="plan()"
+          (back)="back()"
+        />
       }
     }
   </div>
+  @if (footed()) {
   <div foot>
     @if (gone()) {
       <button matButton="outlined" type="button" class="foot__one" data-initial-focus (click)="sheet.close()">
         Fechar
       </button>
-    } @else {
+    } @else if (stage() === 'result') {
+      @if (after.result(); as r) {
+        @if (!r.asksDamage()) {
+          <button matButton="filled" type="button" class="foot__one" data-testid="release-done" (click)="sheet.close()">
+            Voltar à sessão
+          </button>
+        } @else {
+          <p class="small foot__clock">O ataque já saiu e a reação foi usada. O dano não tem relógio.</p>
+        }
+      }
+    } @else if (stage() === 'question') {
+      <button matButton="filled" type="button" class="foot__one" data-testid="release-done" (click)="sheet.close()">
+        Voltar à sessão
+      </button>
+    } @else if (stage() === 'ask') {
       <p class="small foot__clock" role="status" data-testid="readied-clock">
-        @if (otherDevice()) {
+        @if (wait.otherDevice()) {
           <mat-icon aria-hidden="true">location_on</mat-icon>
         }
-        {{ autoPass() }}
+        {{ wait.line() }}
       </p>
-      <div class="pair">
-        <button
-          matButton="outlined"
-          type="button"
-          class="pair__btn"
-          data-initial-focus
-          [disabled]="busy()"
-          (click)="answer(false)"
-        >
-          {{ view.declineLabel }}
-        </button>
-        @if (mapRelease()) {
+        <div class="pair">
           <button
-            matButton="filled"
+            matButton="outlined"
             type="button"
             class="pair__btn"
-            [class.pair__btn--off]="moveOff()"
-            [attr.aria-describedby]="moveOff() ? 'readied-limit' : null"
-            [disabled]="!ready() || busy() || moveOff()"
-            disabledInteractive
-            data-testid="release-to-map"
-            (click)="goToMap()"
+            data-initial-focus
+            [disabled]="busy()"
+            (click)="answer(false)"
           >
-            <mat-icon aria-hidden="true">{{ isMove ? 'directions_walk' : 'map' }}</mat-icon
-            >{{ isMove ? view.useLabel : 'Soltar no mapa' }}
+            {{ view.declineLabel }}
           </button>
-        } @else if (view.releasable) {
-          <button
-            matButton="filled"
-            type="button"
-            class="pair__btn"
-            [disabled]="!ready() || busy()"
-            disabledInteractive
-            (click)="answer(true)"
-          >
-            {{ busy() ? 'Usando…' : useLabel() }}
-          </button>
-        }
-      </div>
+          @if (mapRelease()) {
+            <button
+              matButton="filled"
+              type="button"
+              class="pair__btn"
+              [class.pair__btn--off]="move.off()"
+              [attr.aria-describedby]="move.off() ? 'readied-limit' : null"
+              [disabled]="!ready() || busy() || move.off()"
+              disabledInteractive
+              data-testid="release-to-map"
+              (click)="goToMap()"
+            >
+              <mat-icon aria-hidden="true">{{ isMove ? 'directions_walk' : 'map' }}</mat-icon
+              >{{ isMove ? view.useLabel : 'Soltar no mapa' }}
+            </button>
+          } @else if (view.releasable) {
+            <button
+              matButton="filled"
+              type="button"
+              class="pair__btn"
+              data-use
+              [disabled]="!ready() || busy()"
+              disabledInteractive
+              (click)="answer(true)"
+            >
+              {{ busy() ? 'Usando…' : useLabel() }}
+            </button>
+          }
+        </div>
     }
   </div>
+  }
 </app-sheet-frame>

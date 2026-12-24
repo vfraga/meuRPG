@@ -57,7 +57,7 @@ func (x *deriver) listsBonus(key string) bool {
 }
 
 // itemModifiers fills Derived.ItemModifiers: the bonuses in order (an infusion's after the manual ones), then the
-// spell focus lines.
+// magic items' lines, then the spell focus lines.
 func (x *deriver) itemModifiers() {
 	for _, ib := range x.b.ItemBonuses {
 		if !x.listsBonus(ib.Key) {
@@ -82,6 +82,7 @@ func (x *deriver) itemModifiers() {
 			x.d.ItemModifiers = append(x.d.ItemModifiers, m)
 		}
 	}
+	x.d.ItemModifiers = append(x.d.ItemModifiers, x.magicItemLines()...)
 	x.d.ItemModifiers = append(x.d.ItemModifiers, x.focusLines()...)
 }
 

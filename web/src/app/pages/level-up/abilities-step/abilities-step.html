@@ -60,12 +60,16 @@
   <ul class="rows">
     @for (r of rows(); track r.key) {
       <li class="rows__item">
-        <label class="row" [class.row--on]="r.picked">
+        <label class="row" [class.row--on]="r.picked" [class.row--off]="r.why">
           <input
             class="row__input"
             [type]="one() ? 'radio' : 'checkbox'"
             name="asi-ability"
             [checked]="r.picked"
+            [attr.aria-label]="r.why ? r.label : null"
+            [attr.aria-disabled]="r.why ? 'true' : null"
+            [attr.aria-describedby]="r.why ? 'asi-score-' + r.key + ' asi-why-' + r.key : null"
+            (click)="refuse($event, r)"
             (change)="s().draft.toggleAbility(r.key)"
           />
           <span class="row__mark" [class.row__mark--radio]="one()" aria-hidden="true">
@@ -73,9 +77,14 @@
               <mat-icon>check</mat-icon>
             }
           </span>
-          <span class="row__name">{{ r.label }}</span>
+          <span class="row__name">
+            {{ r.label }}
+            @if (r.why) {
+              <span class="row__why" [id]="'asi-why-' + r.key">{{ r.why }}</span>
+            }
+          </span>
           <span class="row__score">
-            <span class="row__n" [class.row__n--moved]="r.picked">{{ r.score }}</span>
+            <span class="row__n" [id]="'asi-score-' + r.key" [class.row__n--moved]="r.picked">{{ r.score }}</span>
             @if (r.item) {
               <span class="row__mod row__mod--item">{{ r.item }}</span>
             }

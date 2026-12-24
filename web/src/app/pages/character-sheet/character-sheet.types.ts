@@ -62,6 +62,8 @@ export interface AttackVm {
   /** The dice of the grip in use ("1d10 + 3"): a versatile weapon rolls the dice of how the server says it is held. */
   readonly damage: string;
   readonly damageTypePt: string;
+  /** " + 3 frio": the damage of another type the attack adds; `''` or absent without one. */
+  readonly bonusText?: string;
   /** The other grip of a versatile weapon, worded as on the combat rail ("Com duas mãos, sem o escudo: 1d8 + 3"); empty otherwise. */
   readonly versatileLine: string;
   /** "Arremesso: 6 m, até 18 m" for a thrown weapon; empty otherwise. */
@@ -80,9 +82,9 @@ export interface AttackVm {
   readonly marks?: MarksVm;
 }
 
-/** One magic bonus of a piece on one number of the sheet (`DerivedSheet.item_modifiers`). */
+/** One magic bonus of a piece of gear or of a magic item on one number of the sheet (`DerivedSheet.item_modifiers`). */
 export interface ItemModifierVm {
-  /** "ac", "attack:<weapon key>" or "damage:<weapon key>". */
+  /** "ac", "attack:<weapon key>", "damage:<weapon key>", "save.all", "initiative", "skill.all" or "spell_attack". */
   readonly target: string;
   readonly value: number;
   readonly sourceKey: string;
@@ -93,8 +95,10 @@ export interface ItemModifierVm {
   readonly reasonPt: string;
 }
 
-/** The "Modificadores de itens" line of one piece. */
+/** One "Modificadores de itens" line: one number of one piece or magic item. */
 export interface ItemModifierLineVm {
+  /** Unique among the lines: two copies of one item share the source. */
+  readonly id: string;
   readonly sourceKey: string;
   readonly value: number;
   readonly namePt: string;
@@ -126,6 +130,10 @@ export interface SheetSpellVm {
   readonly level: number;
   /** Can be cast today: every cantrip, every spell of a class that knows its spells, and the prepared ones. */
   readonly prepared: boolean;
+  /** A subclass of the character always prepares it: it does not count against the prepared limit. */
+  readonly alwaysPrepared: boolean;
+  /** That subclass's name ("Círculo da Terra"); empty unless `alwaysPrepared`. */
+  readonly alwaysPreparedSourcePt: string;
   readonly ritual: boolean;
   readonly concentration: boolean;
   /** Casting time of a reaction (Shield). */
@@ -314,6 +322,8 @@ export interface FullSheetVm {
   /** "A classe mudou": the table's entries this sheet uses that changed and left it with a new issue. */
   readonly changedContent: readonly ChangedContentVm[];
   readonly hints: readonly HintVm[];
+  /** The prepared spells the server compares with the classes' limit (`prepared_spells_counted`). */
+  readonly preparedSpellsCounted: number;
   /** A druid with Wild Shape: the "Criaturas" panel exists for it before a first creature (MR-037). Display only. */
   readonly hasWildShape: boolean;
   /** Internal: never shown on the page (docs/design/README.md, "Nada interno na
@@ -482,6 +492,8 @@ export interface CharacterSheetVm {
    * master marked a milestone and its level has not gone up since. Only the
    * master and the owning player ever get it as true. */
   readonly canLevelUp: boolean;
+  /** `Character.can_prepare_spells`: whether the caller may change the prepared list now. */
+  readonly canPrepareSpells: boolean;
   /** Why it can (`Character.level_up_reason`): XP, or a milestone the master marked; null when it cannot. */
   readonly levelUpReason: 'xp' | 'milestone' | null;
   /** An enemy's, boss's or minion's challenge rating ("ND") and the XP it gives

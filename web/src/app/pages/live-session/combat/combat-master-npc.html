@@ -23,20 +23,8 @@
     (settledNote)="r.settled()"
   >
     <app-legendary-note legendary-slot [encounter]="e" [subject]="who" />
-    @if (r.offers.offering()) {
-      <app-offer-panel
-        offer-slot
-        [rows]="r.offers.rows()"
-        [grid]="!r.theatre()"
-        [mapBeside]="r.laptop()"
-        [focusAsk]="r.offers.focusAsk()"
-        [hints]="r.offers.hints()"
-        [(picked)]="r.offers.picked"
-        [busy]="r.busy()"
-        [error]="r.offers.error()"
-        (offer)="r.offers.make($event)"
-        (cancel)="r.offers.offering.set(false)"
-      />
+    @if (r.offers.offering() && !r.offers.onPlayerTurn()) {
+      <app-master-offer-form offer-slot [reads]="r" />
     }
   </app-npc-card>
 }

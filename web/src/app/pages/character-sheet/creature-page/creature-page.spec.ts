@@ -9,6 +9,7 @@ import {
   CreatureDamagePartSchema,
   CreatureTraitSchema,
 } from '../../../../gen/meurpg/rules/v1/rules_pb';
+import { CreatureAttack } from '../../../../gen/meurpg/play/v1/combat_pb';
 import { CreatureSource } from '../../../../gen/meurpg/characters/v1/characters_pb';
 import { CreaturesClient } from '../../../core/creatures/creatures-client';
 import {
@@ -76,12 +77,17 @@ describe('CreaturePage', () => {
   });
 
   describe('a table creature', () => {
-    async function open(monsterKey: string, ownerName: string): Promise<HTMLElement> {
+    async function open(
+      monsterKey: string,
+      ownerName: string,
+      over: object = {},
+      isMaster = false,
+    ): Promise<HTMLElement> {
       const api = new FakeCreaturesClient();
       api.blocks.set(monsterKey, raven());
       api.ownBlocks.set('cr-A', raven());
       api.list = vi.fn(async () => [
-        creature('cr-A', 'Lobo do Vale', { monsterKey, source: CreatureSource.TABLE }),
+        creature('cr-A', 'Lobo do Vale', { monsterKey, source: CreatureSource.TABLE, ...over }),
       ]) as never;
       TestBed.configureTestingModule({
         providers: [
@@ -97,7 +103,7 @@ describe('CreaturePage', () => {
           },
           {
             provide: CharacterSheetSource,
-            useValue: { getCharacterSheet: async () => ({ name: ownerName, isMaster: false }) },
+            useValue: { getCharacterSheet: async () => ({ name: ownerName, isMaster }) },
           },
         ],
       });
@@ -108,6 +114,31 @@ describe('CreaturePage', () => {
       fixture.detectChanges();
       return fixture.nativeElement as HTMLElement;
     }
+
+    it.each(['creature:canhao@mesa', 'monster:raven'])(
+      'says until when the creature stays, with the clock (%s)',
+      async (monsterKey) => {
+        const el = await open(monsterKey, 'Pensantus', { staysPt: 'Fica por até 1 hora.' });
+        expect(flat(el)).toContain('Fica por até 1 hora.');
+        expect(Array.from(el.querySelectorAll('mat-icon'), (i) => i.textContent?.trim())).toContain(
+          'schedule',
+        );
+      },
+    );
+
+    it.each([
+      [false, 'um ataque seu'],
+      [true, 'um ataque de Iara'],
+    ])(
+      "says the familiar of the chain's rule in the approved words (master: %s)",
+      async (master, whose) => {
+        const el = await open('monster:imp', 'Iara', { attack: CreatureAttack.REACTION }, master);
+        expect(flat(el)).toContain(
+          `Na vez de Iara, o familiar só ataca, com a reação. Gasta ${whose} e a reação do familiar.`,
+        );
+        expect(el.textContent).not.toContain('só ataca na vez do bruxo');
+      },
+    );
 
     async function openTable(ownerName: string) {
       const api = new FakeCreaturesClient();

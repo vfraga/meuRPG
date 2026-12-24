@@ -278,6 +278,8 @@ message TableEffect {
   // unless `no_crit_doubling` is set, which needs dice. The fixed part is never doubled.
   // roll_minimum: `value` is the lowest the die counts as (a literal, 2 to 20), and `damage_type`
   // limits it to the dice of that type, only when `rolls` is exactly "damage".
+  // spell_modifier with `spell_change` "bonus_damage": the added damage is `value` (a fixed number) or a die, `dice` and
+  // `dice_sides` set together, never both.
   string dice = 44;
   int32 dice_sides = 45;
   string damage_type = 46;
@@ -295,7 +297,9 @@ message TableEffect {
   // spell's damage die for each slot level above the spell's own). `resource`, when set,
   // names a resource effect of the same entry or its class: using the option spends `cost`
   // uses (a formula, empty is 1; the cost field of grant_action), and the caster ticks it on the cast sheet. Without a resource, bonus_damage and
-  // extra_dice_per_slot_over are always on and damage_type_swap is a free choice.
+  // extra_dice_per_slot_over are always on and damage_type_swap is a free choice. An
+  // always-on bonus_damage is also on the attack line of a cantrip it fits
+  // (Attack.damage, or Attack.bonus_parts for a damage of another type).
   string applies_to = 50;
   string spell_change = 51;
   // proficiency, level "expertise" on a skill ("skill:*" is every skill) only: the
@@ -864,6 +868,38 @@ message TableCreature {
   // An entry that breaks a rule below is refused.
   // Editing the entries changes the creatures already given, which read them from the entry.
   repeated TableCreatureDamageMod damage_mods = 13;
+  // The six ability scores, 1 to 30 each. A score of 0, or an unset field, keeps the base's.
+  // The scores count for the checks, the saving throws and the initiative bonus the base does not list, and for the jumps.
+  // They change no to-hit, damage, listed saving throw or listed skill.
+  AbilityScores ability_scores = 14;
+  // The five speeds in feet. Unset, or a speed left unset inside it, keeps the base's.
+  TableCreatureSpeeds speeds = 15;
+  // The creature's size. CREATURE_SIZE_UNSPECIFIED keeps the base's.
+  CreatureSize size = 16;
+  // Actions that are a name and a text, which the app does not roll, at most 8.
+  // A name may not repeat a trait, an action or an attack of the creature, compared as the traits' names are.
+  repeated TableCreatureTextAction text_actions = 17;
+  // The hit points the Mending spell gives the creature back: dice alone, such as "2d6", with no modifier: 1 to 20
+  // dice of d4, d6, d8, d10, d12, d20 or d100. Empty: the entry states no amount.
+  string mending_dice = 18;
+}
+
+// TableCreatureSpeeds are the speeds in feet that replace the base's: 0 to 600 each. An unset speed keeps the base's;
+// 0 is a speed, and leaves the creature with none of that kind.
+message TableCreatureSpeeds {
+  optional int32 walk_ft = 1;
+  optional int32 fly_ft = 2;
+  optional int32 swim_ft = 3;
+  optional int32 climb_ft = 4;
+  optional int32 burrow_ft = 5;
+}
+
+// TableCreatureTextAction is an action of a table creature that the app does not roll: a name and a text.
+message TableCreatureTextAction {
+  // 1 to 80 characters, on one line.
+  string name_pt = 1;
+  // 1 to 4000 characters, as the text of a trait.
+  string text_pt = 2 [(meurpg.options.v1.max_len) = 16384];
 }
 
 // TableCreatureDamageMod is one entry of a table creature's resistances, immunities or vulnerabilities.
@@ -1294,6 +1330,9 @@ enum TableSummonTurnMode {
   TABLE_SUMMON_TURN_MODE_OWNER_ROLL_GROUP = 2;
   // Reserved: the creatures act right after their owner. The server refuses it.
   TABLE_SUMMON_TURN_MODE_AFTER_OWNER = 3;
+  // The creature has no initiative of its own: it sits right after its owner in the order, and its owner's bonus action
+  // commands it on the owner's turn. For a spell's and a feature's summon.
+  TABLE_SUMMON_TURN_MODE_OWNER_BONUS_ACTION = 4;
 }
 
 // TableSummonRole says what the summoned creatures are to their owner.
@@ -1345,6 +1384,13 @@ message TableSummon {
   TableSpellCastingTime casting_time = 10;
   TableSpellDuration duration = 11;
   bool concentration = 12;
+  // The most feet between the owner and the creature for a command, measured when the bonus action is spent: 0 (no
+  // distance) or 5 to 600. Only with turn_mode OWNER_BONUS_ACTION.
+  int32 command_range_ft = 13;
+  // The lowest circle of a spell slot that may pay for the casting in place of the use of the resource, 1 to 9; 0: a slot
+  // never pays. A slot pays only when no use is left, and a higher circle adds nothing. Only for a feature's summon that
+  // spends a use.
+  int32 slot_min_level = 14;
 }
 
 // TableSpellZone is what a table spell leaves on the map (the areas of Moonbeam or Spirit Guardians,

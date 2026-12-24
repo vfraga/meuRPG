@@ -17,6 +17,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/tablerules"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
+	"github.com/PuraFome/meuRPG/backend/internal/play/command"
 	"github.com/PuraFome/meuRPG/backend/internal/play/critdice"
 	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
@@ -48,6 +49,8 @@ type attackCall struct {
 	offerID, catchID string
 	// asReaction says the attack is a reaction: an opportunity attack or a throw back (MR-034).
 	asReaction bool
+	// forfeit says it is the familiar's attack that its warlock gives up one for, set by checkTiming.
+	forfeit bool
 	// useExtra says it uses the extra action Haste gives (SRD 5.1, Haste).
 	useExtra bool
 	// legendary is the key of the legendary option the attack is made as (the master's, off the creature's
@@ -55,8 +58,10 @@ type attackCall struct {
 	legendary string
 }
 
-// opportunity says the attack is an opportunity attack: a reaction that is not a throw back.
-func (call attackCall) opportunity() bool { return call.asReaction && call.catchID == "" }
+// opportunity says the attack is an opportunity attack: a reaction that is neither a throw back nor a familiar's.
+func (call attackCall) opportunity() bool {
+	return call.asReaction && call.catchID == "" && !call.forfeit
+}
 
 // readAttackCall reads the request, in the order the answers are given: the ids, the roll, the offer.
 func readAttackCall(req *playv1.RollAttackRequest) (attackCall, error) {
@@ -196,6 +201,8 @@ type attackFlow struct {
 	sees             combatViewer // who picks the target: the attacker's player when the master acts for it
 	cs               []playdb.Combatant
 	attacker, target playdb.Combatant
+	warlock          *playdb.Combatant // who gives up an attack to the familiar that attacks, nil otherwise
+	order            order             // what the attack does to the order of a commanded creature
 	offer            playdb.OpportunityOffer
 	sheet            link.Sheet
 	caught           playdb.ReactionWindow
@@ -424,23 +431,41 @@ func (f *attackFlow) checkTiming(ctx context.Context) error {
 	var err error
 	switch {
 	case f.call.legendary != "": // its moment is the legendary rule's, checked with the attack once it is picked (checkLegendary)
+	case isChainFamiliar(f.attacker) && f.call.asReaction && f.call.offerID == "" && f.call.catchID == "":
+		err = f.takeMoment(ctx, true)
 	case f.call.asReaction:
 		err = f.s.mustReactNow(ctx, f.c, f.attacker, f.call.offerID != "" || f.call.catchID != "")
+	case f.attacker.ActsOnOwnerBonus && f.call.useExtra:
+		err = unavailable("a creature its owner commands takes no extra action")
 	default:
-		err = f.s.mustActNow(ctx, f.c, f.attacker)
+		err = f.takeMoment(ctx, false)
 	}
 	if err != nil {
 		return err
 	}
 	if f.target.Defeated {
-		return f.onOffer(errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_TARGET_DEFEATED, "the target is defeated"))
+		return f.onOffer(errTargetDefeated())
 	}
 	if !f.v.master {
 		if err := f.s.mustRollThisWay(ctx, f.c.tx, f.m, f.call.in); err != nil {
 			return err
 		}
 	}
-	return mayAttack(f.attacker, f.call.asReaction)
+	if f.call.forfeit {
+		return nil
+	}
+	return mayAttack(f.attacker)
+}
+
+// takeMoment is checkTiming of an attack of the attacker's own turn, or of the one its warlock gives up (forfeit):
+// momentOfAttack, and what it found.
+func (f *attackFlow) takeMoment(ctx context.Context, forfeit bool) error {
+	moment, err := f.s.momentOfAttack(ctx, f.c, f.v, f.cs, f.attacker, forfeit)
+	if err != nil {
+		return err
+	}
+	f.order, f.warlock, f.call.forfeit = moment.order, moment.warlock, forfeit
+	return nil
 }
 
 // pickAttack reads the attacker's sheet and the attack it makes: one of its own, or the missile a Deflect
@@ -936,6 +961,9 @@ func (f *attackFlow) attackEvent(run int32) actionEvent {
 	made.Stroke = f.rolled.Stroke // the use of Stroke of Luck: the log says the miss became a hit, the undo gives it back
 	made.ProtectedBy = f.protectedBy()
 	made.Parried, made.Duplicate = f.parried, f.dup
+	if w := f.warlock; w != nil {
+		made.Gave = &command.Given{Warlock: w.ID, Hidden: w.Hidden, Action: w.ActionUsed, Attacks: w.AttacksMade, Key: conv.OrZero(w.ActionAttackKey)}
+	}
 	made.Ammo, made.AmmoLine = f.ammoSpent, f.ammoLine
 	return made
 }
@@ -945,6 +973,9 @@ func (f *attackFlow) attackEvent(run int32) actionEvent {
 func (f *attackFlow) spendEconomy(ctx context.Context) error {
 	after := f.attacker
 	if err := f.spendTurn(ctx, &after); err != nil {
+		return err
+	}
+	if err := giveOrder(ctx, f.c, f.cs, f.attacker, f.order, &f.out.made); err != nil {
 		return err
 	}
 	if err := f.c.q.SetCombatantEconomy(ctx, playdb.SetCombatantEconomyParams{
@@ -967,6 +998,9 @@ func (f *attackFlow) spendTurn(ctx context.Context, after *playdb.Combatant) err
 		return f.spendLegendary(ctx) // the option's cost, and nothing of the creature's turn
 	case f.call.asReaction:
 		after.ReactionUsed = true
+		if f.warlock != nil {
+			return spendAttack(ctx, f.c, *f.warlock)
+		}
 	case f.call.useExtra:
 		if err := f.c.q.SetCombatantExtraActionUsed(ctx, playdb.SetCombatantExtraActionUsedParams{ID: a.ID, ExtraActionUsed: true}); err != nil {
 			return fmt.Errorf("spend the extra action: %w", err)
@@ -1019,8 +1053,9 @@ func (f *attackFlow) closeThrow(ctx context.Context) error {
 // openHitDamage opens the damage of a hit: the dice of the weapon, what a critical hit adds, the parts of the
 // damage and the riders the hit offers. A hit with nothing to roll opens a row all the same (combat_attack_empty.go).
 func (f *attackFlow) openHitDamage(ctx context.Context) error {
-	if !f.result.Hit {
-		return nil
+	dies, err := f.cantripDies(ctx) // on a miss too: the next beam of the casting reads its id
+	if err != nil || !f.result.Hit {
+		return err
 	}
 	f.out.made.Outcome = outcomeHit
 	if f.result.Critical {
@@ -1034,7 +1069,7 @@ func (f *attackFlow) openHitDamage(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	if p.Parts, err = f.writeHitParts(ctx, bonus, p.ID); err != nil {
+	if p.Parts, err = f.writeHitParts(ctx, bonus, p.ID, dies); err != nil {
 		return err
 	}
 	f.out.made.Pending, f.out.made.NoDamage = p.ID, emptyHit(p)
@@ -1054,9 +1089,9 @@ func (f *attackFlow) damageBonus() int {
 }
 
 // writeHitParts writes the parts of the damage of a hit and gives them as the row keeps them.
-func (f *attackFlow) writeHitParts(ctx context.Context, bonus int, pendingID string) ([]byte, error) {
+func (f *attackFlow) writeHitParts(ctx context.Context, bonus int, pendingID string, dies []partRecord) ([]byte, error) {
 	disadvantage := slices.ContainsFunc(f.truth.Sources, func(s combat.Source) bool { return s.Effect == combat.ModeDisadvantage })
-	return f.s.hitParts(ctx, f.c, f.m.CampaignID, f.v, f.modeIn, f.attacker, f.coverTarget, f.sheet, f.attack, bonus, f.rolled.Choice.Mode, disadvantage, f.call.opportunity(), pendingID, f.powerEvent())
+	return f.s.hitParts(ctx, f.c, f.m.CampaignID, f.v, f.modeIn, f.attacker, f.coverTarget, f.sheet, f.attack, bonus, f.rolled.Choice.Mode, disadvantage, f.call.opportunity(), pendingID, f.powerEvent(), dies)
 }
 
 // answerOffer answers the opportunity offer the attack was made on, with the damage it opened (the 0 hit

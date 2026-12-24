@@ -547,7 +547,7 @@ func (s *Service) tellReplayed(h *hints, w combatWrite, res combatResult) {
 	}
 	encID := w.encounterID
 	if encID == "" {
-		encID = storedEncounterID(res.payload)
+		encID = shaping.StoredEncounterID(res.payload)
 	}
 	if encID == "" {
 		return
@@ -559,8 +559,6 @@ func (s *Service) tellReplayed(h *hints, w combatWrite, res combatResult) {
 		s.tellCombatAgain(ctx, say, campaignID, res.session.ID, encID, secret)
 	})
 }
-
-var storedEncounterID = shaping.StoredEncounterID
 
 // tellCombatAgain is the after-commit step of a replay: it reads the combat as it stands and tells the vitals of its players,
 // its open reaction windows and the fog of its map. A replay of a change only the master reads (secret: the stored event is

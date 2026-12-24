@@ -21,6 +21,7 @@ import (
 	mapsv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/maps/v1"
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
+	"github.com/PuraFome/meuRPG/backend/internal/platform/choicetest"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/scenariotest"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
@@ -344,7 +345,10 @@ func takeDefaults(groups []*charactersv1.ChoiceGroup, full *charactersv1.FullShe
 	taken := false
 	for _, g := range groups {
 		for _, ch := range g.GetChoices() {
-			if ch.GetMissing() > 0 && !ch.GetAdvisory() {
+			switch {
+			case ch.GetKind() == charactersv1.ChoiceKind_CHOICE_KIND_ABILITY_SCORE_IMPROVEMENT:
+				taken = choicetest.TradeForIncrease(ch, full) || taken
+			case ch.GetMissing() > 0 && !ch.GetAdvisory():
 				taken = takeFirstOptions(ch, full) || taken
 			}
 		}
@@ -358,7 +362,7 @@ func takeFirstOptions(ch *charactersv1.Choice, full *charactersv1.FullSheet) boo
 		if need == 0 {
 			break
 		}
-		if o.GetReasonPt() != "" || o.GetNeedsText() || slices.Contains(ch.GetPicked(), o.GetKey()) || slices.Contains(full.FeatureChoiceKeys, o.GetStoredKey()) {
+		if o.GetStoredKey() == "" || o.GetReasonPt() != "" || o.GetNeedsText() || slices.Contains(ch.GetPicked(), o.GetKey()) || slices.Contains(full.FeatureChoiceKeys, o.GetStoredKey()) {
 			continue
 		}
 		full.FeatureChoiceKeys = append(full.FeatureChoiceKeys, o.GetStoredKey())

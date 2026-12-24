@@ -54,4 +54,10 @@ describe('what the casting sheet says in words', () => {
       plain(castNotice('A criatura chegou.', 'Conjurar Animais', false, '1 ação', 1)),
     ).toContain('Uma criatura foi dispensada no lugar.');
   });
+
+  it("says a use was spent, not a slot, after a feature's summon paid with a use", () => {
+    expect(
+      plain(castNotice('O Lobo chegou.', 'Chamado da Matilha', false, '1 ação', 0, '', true)),
+    ).toBe('O Lobo chegou. Chamado da Matilha: 1 uso foi gasto.');
+  });
 });

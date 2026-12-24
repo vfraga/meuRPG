@@ -149,10 +149,15 @@ func hitPartForOthers(sp partRecord, label, source string) (string, string, stri
 func (s *Service) liveHitParts(ctx context.Context, c *combatTx, p playdb.PendingDamage, parts []partRecord) ([]partRecord, error) {
 	var open []playdb.PendingDamage
 	for i, sp := range parts {
-		if sp.Table != tableHitEffect || sp.Removed {
+		if sp.Removed || (sp.Table != tableHitEffect && sp.Cast == "") {
 			continue
 		}
-		gone, err := s.hitPartGone(ctx, c, p, sp, &open)
+		gone, err := false, error(nil)
+		if sp.Cast != "" {
+			gone, err = castDieTaken(ctx, c.q, c.enc.ID, p.ID, sp)
+		} else {
+			gone, err = s.hitPartGone(ctx, c, p, sp, &open)
+		}
 		if err != nil {
 			return nil, err
 		}

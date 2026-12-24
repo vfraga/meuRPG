@@ -2,6 +2,7 @@ import { computed } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 
 import type { CharacterPreviewVm, ChoicesPreviewVm } from './character-editor.types';
+import { increasePoints } from '../../shared/ability-increases/increase-picks';
 import {
   catalogNameOf,
   chosenSkillsOf,
@@ -182,7 +183,8 @@ export class EditorCatalog {
       this.baseScores().con,
       this.selectedRace(),
       this.selectedSubrace(),
-      this.bonusesValue().con,
+      (this.bonusesValue().con ?? 0) +
+        increasePoints(this.host.picks.increasePicks(), this.host.choices()?.groups ?? []).con,
       this.itemScoresValue().con,
     ),
   );

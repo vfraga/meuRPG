@@ -1,0 +1,100 @@
+@if (result(); as r) {
+  @if (r.state.error()) {
+    <div class="mr-notice mr-notice--danger" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <p>{{ r.state.error() }}</p>
+    </div>
+  }
+  @if (r.cast) {
+    <p class="what">
+      @if (r.targetLabel()) {
+        <b>{{ r.targetLabel() }}</b> ·
+      }
+      {{ r.actionName }}
+    </p>
+    <app-cast-result [rows]="r.castRows()" [sentence]="r.castSentence()" [pool]="r.castPool()" />
+    @if (r.castMissed) {
+      <p class="mr-hint">{{ usedText() }}</p>
+    }
+  }
+  @if (r.fromDamages) {
+    @for (d of r.found(); track d.id) {
+      <p class="what">{{ d.line }}</p>
+    } @empty {
+      <!-- Somebody else rolled the damage: what it was of stays. -->
+      <p class="what">
+        @if (r.targetLabel()) {
+          <b>{{ r.targetLabel() }}</b> ·
+        }
+        {{ r.actionName }}
+      </p>
+    }
+  }
+  @if (r.castWaits()) {
+    <p class="mr-hint" role="status">Esperando o mestre.</p>
+  }
+  @if (r.cast || r.fromDamages || r.nextRoll()) {
+    @if (r.nextRoll()) {
+      <!-- One picker for each damage, so the next ray's field opens empty. -->
+      @for (n of [r.nextRoll()!]; track n.pending.id) {
+        <p class="mr-hint">
+          {{ n.what }}.{{ n.crit && (!canApp() || typing()) ? ' ' + n.crit : '' }}
+          @if (n.count > 1) {
+            Role um de cada vez ou todos no app.
+          }
+        </p>
+        <app-roll-picker
+          [compact]="true"
+          [canApp]="canApp()"
+          [canType]="canType()"
+          [preferApp]="preferApp()"
+          [label]="n.label"
+          [hint]="n.typedHint"
+          [totalNote]="n.pending.healing ? 'Cura total' : 'Dano total'"
+          [min]="n.range.min"
+          [max]="n.range.max"
+          [modifier]="n.modifier"
+          [fixedText]="n.fixedText"
+          [busy]="r.state.busy()"
+          [appLabel]="n.count > 1 ? 'Rolar o dano no app' : 'Rolar ' + n.name + ' no app'"
+          [sticky]="!master()"
+          [outlined]="!!master()"
+          [typeOutlined]="!!master()"
+          [typeLabel]="master() ? 'Digitar por ' + master() : 'Digitar o resultado'"
+          [hideTotal]="!!master()"
+          [(typing)]="typing"
+          (app)="r.castDamage.rollAll()"
+          (typed)="rollTyped($event)"
+        />
+      }
+    }
+  } @else {
+    <app-attack-result
+      [targetLabel]="r.targetLabel()"
+      [targetAction]="r.actionName"
+      [roll]="r.state.roll()"
+      [d20Formula]="r.d20Formula()"
+      [outcome]="r.outcome()"
+      [showDamage]="r.state.stage() === 'done' && !r.gone() && !r.unsettled()"
+      [damage]="r.state.damage()"
+      [waiting]="r.waiting()"
+      [damageLine]="r.damage.line()"
+    />
+    @if (r.outcome() && !r.outcome()!.hit) {
+      <p class="mr-hint">{{ usedText() }}</p>
+    }
+    @if (r.asksDamage()) {
+      <app-attack-damage-step
+        [compact]="true"
+        [state]="r.state"
+        [damage]="r.damage"
+        [actions]="r.rolls"
+        [canApp]="canApp()"
+        [canType]="canType()"
+        [preferApp]="preferApp()"
+        [outlined]="!!master()"
+        [typeLabel]="master() ? 'Digitar por ' + master() : 'Digitar o resultado'"
+      />
+    }
+  }
+}

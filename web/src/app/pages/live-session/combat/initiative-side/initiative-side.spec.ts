@@ -31,6 +31,23 @@ describe('InitiativeSide', () => {
     expect(flat(el.querySelector('.side__facts'))).toContain('1 de 3 rolaram');
   });
 
+  it('leaves a creature its owner commands out of the rolls', () => {
+    const fixture = TestBed.createComponent(InitiativeSide);
+    fixture.componentRef.setInput(
+      'encounter',
+      encounter({
+        combatants: [
+          combatant({ id: 'toren', label: 'Toren', initiative: 14 }),
+          combatant({ id: 'canhao', label: 'Canhão', actsOnOwnerBonus: true }),
+        ],
+      }),
+    );
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.side__reason')).toBeNull();
+    expect(flat(el.querySelector('.side__facts'))).toContain('1 de 1 rolaram');
+  });
+
   it('has no reason once everyone rolled', () => {
     const el = render({ Toren: 14, Goblin: 12 });
     expect(el.querySelector('.side__reason')).toBeNull();

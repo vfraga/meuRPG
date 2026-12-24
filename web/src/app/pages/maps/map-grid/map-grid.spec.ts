@@ -163,4 +163,142 @@ describe('MapGrid, the older grid page, on a calibrated map (RN-25)', () => {
     await fixture.whenStable();
     expect(api.calls.some((c) => c === 'setGrid map-4 20 x6')).toBe(true);
   });
+
+  describe('a grid change that would erase asks first (#1639)', () => {
+    const painted = () => {
+      const wall = new Uint8Array(48);
+      wall[0] = 1;
+      return wall;
+    };
+    const gridMap = (over: Parameters<typeof mapMessage>[2] = {}) =>
+      mapMessage('map-1', 'Caverna', {
+        gridColumns: 24,
+        gridRows: 16,
+        drawnColumns: 24,
+        drawnRows: 16,
+        squareFactor: 1,
+        fogEnabled: false,
+        ...over,
+      });
+    const layers = (wall: Uint8Array) => ({
+      $typeName: 'meurpg.maps.v1.GetMapLayersResponse' as const,
+      gridColumns: 24,
+      gridRows: 16,
+      layersRevision: 1,
+      difficultTerrain: new Uint8Array(),
+      wall,
+      cover: new Uint8Array(),
+      light: new Uint8Array(),
+      doors: new Uint8Array(),
+      noPass: new Uint8Array(),
+      surface: new Uint8Array(),
+      fogWithheld: false,
+    });
+    const press = async (s: Awaited<ReturnType<typeof setup>>, label: string): Promise<void> => {
+      Array.from(s.el.querySelectorAll('button'))
+        .find((b) => b.textContent?.trim() === label)!
+        .click();
+      for (let i = 0; i < 3; i++) {
+        await nextTurn();
+        await s.fixture.whenStable();
+        s.fixture.detectChanges();
+      }
+    };
+    const type = (s: Awaited<ReturnType<typeof setup>>, value: string) => {
+      const input = s.el.querySelector<HTMLInputElement>('input')!;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+      s.fixture.detectChanges();
+    };
+    const writes = (s: Awaited<ReturnType<typeof setup>>) =>
+      s.api.calls.filter((c) => c.startsWith('setGrid'));
+    const warning =
+      'Mudar a grade apaga o terreno, as paredes, a cobertura, a luz e as portas pintados, e o que os jogadores já viram.';
+
+    async function paintedPage() {
+      const s = await setup(gridMap());
+      s.api.layersResponse = layers(painted());
+      type(s, '25');
+      return s;
+    }
+
+    it('writes nothing until the question is answered, then writes', async () => {
+      const s = await paintedPage();
+      await press(s, 'Salvar grade');
+      expect(writes(s)).toEqual([]);
+      expect(text(s.el)).toContain('Mudar a grade?');
+      expect(text(s.el)).toContain(warning);
+      await press(s, 'Apagar e mudar a grade');
+      expect(writes(s)).toEqual(['setGrid map-1 25']);
+    });
+
+    it('"Voltar" writes nothing and keeps the typed number', async () => {
+      const s = await paintedPage();
+      await press(s, 'Salvar grade');
+      await press(s, 'Voltar');
+      expect(writes(s)).toEqual([]);
+      expect(text(s.el)).not.toContain('Mudar a grade?');
+      expect(s.el.querySelector<HTMLInputElement>('input')!.value).toBe('25');
+    });
+
+    it('asks on a map with fog on and nothing painted', async () => {
+      const s = await setup(gridMap({ fogEnabled: true }));
+      type(s, '25');
+      await press(s, 'Salvar grade');
+      expect(writes(s)).toEqual([]);
+      expect(text(s.el)).toContain('Mudar a grade?');
+    });
+
+    it('saves at once with nothing painted, with the same columns, and without a grid', async () => {
+      const empty = await setup(gridMap());
+      type(empty, '25');
+      await press(empty, 'Salvar grade');
+      expect(writes(empty)).toEqual(['setGrid map-1 25']);
+
+      TestBed.resetTestingModule();
+      const same = await setup(gridMap());
+      same.api.layersResponse = layers(painted());
+      await press(same, 'Salvar grade');
+      expect(writes(same)).toEqual(['setGrid map-1 24']);
+
+      TestBed.resetTestingModule();
+      const none = await setup(gridMap({ gridColumns: 0, gridRows: 0, drawnColumns: 0 }));
+      await press(none, 'Salvar grade');
+      expect(writes(none)).toEqual(['setGrid map-1 20']);
+    });
+
+    it('writes nothing and says so when what is painted cannot be read', async () => {
+      const s = await setup(gridMap());
+      s.api.layers = () => Promise.reject(new Error('down'));
+      type(s, '25');
+      await press(s, 'Salvar grade');
+      expect(writes(s)).toEqual([]);
+      expect(text(s.el)).toContain(
+        'Não deu para ler o que está pintado no mapa. A grade não foi salva.',
+      );
+    });
+
+    it('"Voltar" is off while the confirmed write is on its way', async () => {
+      const s = await paintedPage();
+      await press(s, 'Salvar grade');
+      vi.spyOn(s.api, 'setGrid').mockReturnValue(new Promise<never>(() => undefined));
+      await press(s, 'Apagar e mudar a grade');
+      const back = Array.from(s.el.querySelectorAll('button')).find(
+        (b) => b.textContent?.trim() === 'Voltar',
+      )!;
+      expect(back.getAttribute('aria-disabled')).toBe('true');
+      back.click();
+      s.fixture.detectChanges();
+      expect(text(s.el)).toContain('Mudar a grade?');
+    });
+
+    it('checks the calibration again after the answer', async () => {
+      const s = await paintedPage();
+      await press(s, 'Salvar grade');
+      s.api.responses.set('map-1', mapResponse(gridMap({ gridColumns: 48, squareFactor: 2 })));
+      await press(s, 'Apagar e mudar a grade');
+      expect(writes(s)).toEqual([]);
+      expect(text(s.el)).toContain('A calibração do mapa mudou em outra janela');
+    });
+  });
 });

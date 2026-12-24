@@ -3,6 +3,8 @@ package play
 import (
 	"slices"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/statblock"
+
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
@@ -60,7 +62,7 @@ func attackEconomy(attacker playdb.Combatant, sheet link.Sheet, attack link.Atta
 	kind := combat.BonusAttack(combat.BonusAttackTurn{
 		AttackAction: attacker.ActionUsed && attacker.AttacksMade > 0 && hasLast,
 		FlurryLeft:   int(attacker.BonusAttacksLeft), Last: traitsOf(last),
-		NoSecondLight: combat.SecondLightWeaponMissing(lightMelee(sheet)), FrenzyReady: frenzy,
+		NoSecondLight: combat.SecondLightWeaponMissing(statblock.LightMelee(sheet)), FrenzyReady: frenzy,
 	}, traitsOf(attack))
 	return bonusAttackEconomy(attacker, kind, castCantrip, perAction)
 }
@@ -102,15 +104,4 @@ func bonusAttackEconomy(attacker playdb.Combatant, kind combat.BonusKind, castCa
 		return combat.BonusNone, errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_ATTACKS_USED, "the Attack action made all its attacks")
 	}
 	return combat.BonusNone, errActionUsed()
-}
-
-// lightMelee counts the light melee weapons the sheet carries, one per weapon.
-func lightMelee(sheet link.Sheet) int {
-	n := 0
-	for _, a := range sheet.Attacks {
-		if a.Melee && a.Light && !a.Spell {
-			n++
-		}
-	}
-	return n
 }

@@ -67,3 +67,28 @@
 .hero__end {
   margin-top: 4px;
 }
+
+// A commanded creature, from 1024px: the owner's "Encerrar turno" at the right of the title and the line under it.
+@media (min-width: 1024px) {
+  .hero--command {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 16px;
+
+    > * {
+      grid-column: 1 / -1;
+    }
+
+    .hero__banner,
+    .hero__line {
+      grid-column: 1;
+    }
+
+    .hero__end--side {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: center;
+      margin: 0;
+    }
+  }
+}

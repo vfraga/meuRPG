@@ -31,6 +31,7 @@ import { SunSwitch } from './sun-switch';
 import { PHONE_QUERY, mediaQuery } from '../../../../shared/map-view/media-query';
 import { TheatrePill } from '../theatre/theatre-pill';
 import { CombatantToken } from '../../../../shared/combatant-token/combatant-token';
+import { waitIcon } from '../../../../core/combat/readied-wait';
 
 /**
  * The master's combat bar (E6-04, E6-11, E6-12, E6-16): which combat, whose
@@ -56,6 +57,7 @@ import { CombatantToken } from '../../../../shared/combatant-token/combatant-tok
   styleUrl: './combat-bar.scss',
 })
 export class CombatBar {
+  protected readonly waitIcon = waitIcon;
   readonly encounter = input.required<Encounter>();
   readonly busy = input(false);
   /** The opportunity offer panel is open: it has the filled button, "Próximo turno" is outlined. */

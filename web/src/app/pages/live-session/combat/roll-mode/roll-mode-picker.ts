@@ -49,6 +49,8 @@ export class RollModePicker {
   readonly busy = input(false);
   /** Nothing is preselected: the targets of a cast suggest different modes. */
   readonly mixed = input(false);
+  /** The targets suggest different modes: no one of them is "o sugerido". */
+  readonly differ = input(false);
   /** The Inspiração is ticked: the segment only reads `mode` (every cell dashed, none can be picked), says `word` beside the title
    * ("pela Inspiração") and `line` under it, how to choose again. No reason is asked and no request is made while it stands. */
   readonly lock = input<{

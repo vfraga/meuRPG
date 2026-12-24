@@ -607,6 +607,9 @@ func (s *Service) character(ctx context.Context, content *rules.Content, row cha
 	if err := s.fillReview(ctx, c, row, m); err != nil {
 		return nil, err
 	}
+	if err := s.fillCanPrepare(ctx, c, row, m); err != nil {
+		return nil, err
+	}
 	return c, nil
 }
 

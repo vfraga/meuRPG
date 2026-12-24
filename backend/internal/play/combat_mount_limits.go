@@ -27,6 +27,9 @@ func carriesRider(cs []playdb.Combatant, who playdb.Combatant) bool {
 // mustNotBeLimited refuses the action key of a controlled mount that carries a rider, unless it is one of the three it takes. key is
 // empty for an action that is none of them (an attack, a spell, a contest, a creature's action).
 func (s *Service) mustNotBeLimited(ctx context.Context, c *combatTx, who playdb.Combatant, key string) error {
+	if who.ActsOnOwnerBonus { // it has its own attacks and actions of text alone (#874)
+		return unavailable("a creature its owner commands takes no other action")
+	}
 	if who.MountKind != mountKindControlled || mountActionAllowed(key) {
 		return nil
 	}

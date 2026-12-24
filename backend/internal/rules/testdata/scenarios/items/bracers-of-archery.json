@@ -1,0 +1,61 @@
+{
+  "row": "item:bracers-of-archery",
+  "rule": "While worn, proficiency with the longbow and shortbow, and +2 damage on ranged attacks made with them.",
+  "setup": {
+    "character": "bows",
+    "attuned": true
+  },
+  "expect": [
+    {
+      "read": "attack_bonus",
+      "key": "equipment:longbow",
+      "delta": 2
+    },
+    {
+      "read": "attack_bonus",
+      "key": "equipment:shortbow",
+      "delta": 2
+    },
+    {
+      "read": "attack_damage",
+      "key": "equipment:longbow",
+      "delta": 2
+    },
+    {
+      "read": "attack_damage",
+      "key": "equipment:shortbow",
+      "delta": 2
+    },
+    {
+      "read": "attack_bonus",
+      "key": "equipment:crossbow-light",
+      "delta": 0
+    },
+    {
+      "read": "attack_damage",
+      "key": "equipment:crossbow-light",
+      "delta": 0
+    },
+    {
+      "read": "attack_bonus",
+      "key": "equipment:longsword",
+      "delta": 0
+    },
+    {
+      "read": "attack_damage",
+      "key": "equipment:longsword",
+      "delta": 0
+    }
+  ],
+  "expect_inactive": [
+    {
+      "setup": {
+        "character": "bows",
+        "attuned": false
+      },
+      "why": "not attuned"
+    }
+  ],
+  "unread": [],
+  "notes": "The wizard is not proficient with the bows, so the attack gains the proficiency bonus, +2 at level 1. The light crossbow (ranged, already proficient) and the longsword (melee, not proficient) keep their numbers."
+}

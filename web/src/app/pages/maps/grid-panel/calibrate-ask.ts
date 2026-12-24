@@ -28,6 +28,7 @@ import { editorErrorMessage, mapBlockedReason } from '../../../core/maps/map-err
 import { MapsClient } from '../../../core/maps/maps-client';
 import { DiceChoice } from '../../../shared/dice-choice/dice-choice';
 import { MapAsk } from '../../../shared/map-ask/map-ask';
+import { keepsTyped } from '../../../shared/leave-question/unsaved-forms';
 
 /** The radio value of "Outro". */
 const OTHER = 0;
@@ -125,6 +126,16 @@ export class CalibrateAsk implements OnInit {
     return f === null ? '' : factorLabel(f);
   });
 
+  /** What "Outro" holds without the person typing it. */
+  private readonly otherAsSet = signal('');
+
+  constructor() {
+    keepsTyped(() => {
+      const typed = this.pick() === OTHER ? this.other().trim() : '';
+      return typed && typed !== this.otherAsSet() ? 'em “Cada quadrado deste desenho vale”' : null;
+    });
+  }
+
   ngOnInit(): void {
     const now = this.oldFactor();
     if (PRESET_FACTORS.includes(now)) {
@@ -132,6 +143,7 @@ export class CalibrateAsk implements OnInit {
     } else {
       this.pick.set(OTHER);
       this.other.set(metersField(now));
+      this.otherAsSet.set(this.other());
     }
   }
 
@@ -144,6 +156,7 @@ export class CalibrateAsk implements OnInit {
       this.other.set(
         metersField(Math.min(MAX_FACTOR, this.oldFactor() === first ? first + 1 : first)),
       );
+      this.otherAsSet.set(this.other());
     }
   }
 

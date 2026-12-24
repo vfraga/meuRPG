@@ -1,0 +1,19 @@
+:host {
+  display: contents;
+}
+
+.unread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mr-space-2);
+
+  p {
+    margin: 0;
+  }
+}
+
+.btn {
+  --mat-button-outlined-container-height: 48px;
+  --mat-button-outlined-label-text-color: var(--mr-ink);
+  --mat-button-outlined-outline-color: var(--mr-control-line);
+}

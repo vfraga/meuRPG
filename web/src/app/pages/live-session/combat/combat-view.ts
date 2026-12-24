@@ -24,7 +24,6 @@ import {
   validTab,
 } from '../../../core/combat/mine';
 import { offersToAnswer, reactorIsMasters } from '../../../core/combat/opportunity';
-import { sheetWindow } from '../../../core/combat/reactions';
 import { questions } from '../../../core/combat/hidden-reveal';
 import { heldOfferOf } from '../../../core/held-rolls/held-roll-offer';
 import { COMBAT_VIEW_IMPORTS } from './combat-view-imports';
@@ -34,6 +33,7 @@ import { MasterLayout } from './master-layout';
 import { keepFocusClear } from './sticky-room';
 import { openAddCombatants } from './add-combatants';
 import { answerRiderWarned } from './hit-rider/answer-rider';
+import { MasterReleases } from './reaction-queue/master-releases';
 import { type RiderPick } from './hit-rider/hit-rider-card';
 
 /**
@@ -53,6 +53,8 @@ import { type RiderPick } from './hit-rider/hit-rider-card';
  */
 @Component({
   selector: 'app-combat-view',
+  // The master's open roll steps live as long as the combat view, wherever its queue is drawn (#938).
+  providers: [MasterReleases],
   imports: COMBAT_VIEW_IMPORTS,
   templateUrl: './combat-view.html',
   styleUrl: './combat-view.scss',
@@ -205,11 +207,7 @@ export class CombatView extends CombatViewItemsDirective {
       ) {
         return;
       }
-      const window = sheetWindow(e);
-      if (window && !this.reactionHandled.has(window.id)) {
-        this.reactionHandled.add(window.id);
-        untracked(() => this.sheets.reactions.reaction(window));
-      }
+      this.sheets.reactions.openOwn(e, own);
     });
     // A roll held for a question, Lucky or Bardic Inspiration (the player read the screen again, or left the sheet): the
     // question opens by itself, once.
@@ -218,13 +216,15 @@ export class CombatView extends CombatViewItemsDirective {
       const offer = this.ownHeld();
       // The turn options arrive after the combat: the question opens when its attack is in them.
       const ready = this.options() !== null;
-      // While an attack sheet is open it is the one that gets the answer of its own roll.
+      // While an attack sheet is open it is the one that gets the answer of its own roll, and while a readied window's sheet
+      // is open it asks the question of its own release.
       if (
         this.isMaster() ||
         !e ||
         !offer ||
         !ready ||
         this.attackSheetOpen() ||
+        this.sheets.reactions.asksHeld(this.own()?.id ?? '', offer) ||
         e.status !== EncounterStatus.ACTIVE
       ) {
         return;
@@ -277,7 +277,8 @@ export class CombatView extends CombatViewItemsDirective {
     });
     // The turn alert: the turn passing to a group the player plays (vibration, chime, shake, title); the first look is only the baseline.
     effect(() => {
-      const tab = this.tabs().find((t) => t.state === 'turn');
+      // The alert is the player's: the master who acts for a character hears none.
+      const tab = this.isMaster() ? undefined : this.tabs().find((t) => t.state === 'turn');
       const turn = tab ? { key: tab.id, label: tab.label } : null;
       untracked(() => this.turnAlert.observe(turn));
     });
@@ -305,9 +306,11 @@ export class CombatView extends CombatViewItemsDirective {
     effect(() => {
       const e = this.encounter();
       const campaignId = this.campaignId();
+      const actingId = this.actingId();
+      const plays = !this.isMaster() || !!actingId;
       const ids =
-        e && !this.isMaster() && e.status === EncounterStatus.ACTIVE
-          ? ownCreatures(e).map((c) => c.id)
+        e && plays && e.status === EncounterStatus.ACTIVE
+          ? ownCreatures(e, actingId).map((c) => c.id)
           : [];
       if (!e || ids.length === 0) {
         untracked(() => this.creatureOptions.clear());
@@ -467,14 +470,6 @@ export class CombatView extends CombatViewItemsDirective {
   }
 
   // ---- moving ----
-
-  /** "Levantar-se": the combatant (the player's own, a creature of theirs, or the one on the master's card) stands up from Prone. */
-  protected standUp(id?: string): Promise<boolean> {
-    const who = id ?? this.own()?.id;
-    return who
-      ? this.calls.run((e) => this.api.moves.standUp(this.campaignId(), e.id, who))
-      : Promise.resolve(false);
-  }
 
   /** "Colocar no mapa": the server picks the square, by the rule that places the
    * NPCs when the combat begins (free floor, away from the players). */

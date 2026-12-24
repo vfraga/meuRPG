@@ -1,4 +1,4 @@
-import { computed, signal } from '@angular/core';
+import { computed, effect, inject, signal, untracked } from '@angular/core';
 import type {
   Encounter,
   GetTurnOptionsResponse,
@@ -7,16 +7,15 @@ import type {
 import type { CombatCalls } from '../../../core/combat/combat-calls';
 import type { CombatClient } from '../../../core/combat/combat-client';
 import { newKey } from '../../../core/connect/idempotency';
-import { currentCombatant } from '../../../core/combat/combat-view';
+import { isPlayer } from '../../../core/combat/combat-view';
 import { type ReactorAttack, reactorAttacks } from '../../../core/combat/opportunity';
-import { reactorRows } from '../../../core/combat/theatre';
+import { offerMovers, reactorRows } from '../../../core/combat/theatre';
 import { metersText } from '../../../core/units';
 import type { PickMark } from '../../../shared/combat-map/combat-map';
 import type { CombatantInfo } from './combat-info';
 import { type MasterAnswer } from './opportunity/opportunity-card';
 import { combatSubject } from '../../../core/combat/rule-warning';
 import { MasterWarning } from '../../../shared/rule-warning/master-warning';
-import { inject } from '@angular/core';
 
 /** What `CombatOffers` reads from the screen it serves. */
 export interface CombatOffersContext {
@@ -47,6 +46,23 @@ export class CombatOffers {
   /** The master's "Oferecer ataque de oportunidade" form is open. */
   readonly offering = signal(false);
   readonly error = signal('');
+  /** Who can be said to have left a reach: the one on turn and their creatures that took their order (#874). */
+  readonly movers = computed(() => {
+    const e = this.ctx.encounter();
+    return e ? offerMovers(e) : [];
+  });
+  /** The mover the master chose in the form; `''` until he does. */
+  readonly chosenMover = signal('');
+  /** The mover of the offer: the chosen one, else the one on turn; nobody when the chosen one fell or left. */
+  readonly mover = computed(() => {
+    const id = this.chosenMover();
+    return (id ? this.movers().find((c) => c.id === id) : this.movers()[0]) ?? null;
+  });
+  /** The form asks who left the reach: there is more than one to say, or the master chose one (who may be gone since). */
+  readonly asksMover = computed(() => this.movers().length > 1 || !!this.chosenMover());
+  /** The one on turn is a player whose creature may have walked: there is no "Mais ações" (the card is there only for a
+   * damage to apply), so the offer has a door of its own. */
+  readonly onPlayerTurn = computed(() => this.movers().length > 1 && isPlayer(this.movers()[0]!));
   /** Who the mover can have left the reach of (the other side, standing): the form's rows. */
   readonly rows = computed(() => {
     const e = this.ctx.encounter();
@@ -57,6 +73,7 @@ export class CombatOffers {
             this.ctx.info().get(c.characterId)?.classSummary ??
             this.ctx.info().get(c.characterId)?.kindLabel ??
             '',
+          this.mover()?.id,
         )
       : [];
   });
@@ -67,7 +84,8 @@ export class CombatOffers {
   /** On a map: how far each candidate is now, as the mover's own attacks measure it ("agora a 3 m"). Absent for a theatre or an unknown distance. */
   readonly hints = computed<ReadonlyMap<string, string>>(() => {
     const near = new Map<string, number>();
-    if (this.ctx.theatre()) {
+    // The distances are those of the attacks of the one on turn: they say nothing of a creature.
+    if (this.ctx.theatre() || this.mover() !== (this.movers()[0] ?? null)) {
       return new Map();
     }
     for (const a of this.ctx.options()?.attackTargets ?? []) {
@@ -99,8 +117,11 @@ export class CombatOffers {
   });
   /** Why the offer cannot be made now (nobody on the other side can react), or `''`. */
   readonly why = computed(() => {
-    const rows = this.rows();
-    return rows.every((r) => r.spent || r.offered) ? 'Ninguém pode reagir agora.' : '';
+    const e = this.ctx.encounter();
+    const nobody = this.movers().every((m) =>
+      reactorRows(e!, () => '', m.id).every((r) => r.spent || r.offered),
+    );
+    return nobody ? 'Ninguém pode reagir agora.' : '';
   });
   /** The NPC reactors' attacks with their numbers, by offer (read from the reactor's own options). */
   readonly reactorOptions = signal<ReadonlyMap<string, GetTurnOptionsResponse>>(new Map());
@@ -123,12 +144,21 @@ export class CombatOffers {
   readonly reading = new Set<string>();
   /** The offers whose reactor's attacks could not be read: the master's card offers "Tentar de novo". */
   readonly failed = signal<ReadonlySet<string>>(new Set());
-  /** One idempotency key per form and reactor: a repeated tap never offers twice, a new form is a new offer. */
+  /** One idempotency key per form, mover and reactor: a repeated tap never offers twice, a new form is a new offer. */
   private keys = new Map<string, string>();
 
   private readonly warning = inject(MasterWarning);
 
-  constructor(private readonly ctx: CombatOffersContext) {}
+  constructor(private readonly ctx: CombatOffersContext) {
+    // The open form closes when nobody is left to have walked: no mover at all, or a player's turn (it has no NPC's card
+    // to draw the form) without a creature.
+    effect(() => {
+      const [on, ...others] = this.movers();
+      if (this.offering() && (!on || (isPlayer(on) && others.length === 0))) {
+        untracked(() => this.offering.set(false));
+      }
+    });
+  }
 
   /** Reads an NPC reactor's own options (its attacks with their numbers) for the master's prompt. */
   async loadReactor(offer: OpportunityOffer): Promise<void> {
@@ -180,18 +210,19 @@ export class CombatOffers {
     );
   }
 
-  /** "Oferecer a Toren": the master says the one on turn left that combatant's reach (on a map or off it). */
+  /** "Oferecer a Toren": the master says the mover left that combatant's reach (on a map or off it). */
   async make(reactorId: string): Promise<void> {
     const e = this.ctx.encounter();
-    const mover = e ? currentCombatant(e) : null;
+    const mover = this.mover();
     if (!e || !mover) {
       return;
     }
     this.error.set('');
-    let key = this.keys.get(reactorId);
+    const pair = `${mover.id}:${reactorId}`;
+    let key = this.keys.get(pair);
     if (!key) {
       key = newKey();
-      this.keys.set(reactorId, key);
+      this.keys.set(pair, key);
     }
     const ok = await this.ctx.calls.run((current) =>
       this.warning.send(
@@ -215,7 +246,7 @@ export class CombatOffers {
       this.error.set(this.ctx.calls.error());
       this.ctx.calls.error.set('');
       // A refused offer is not a retry: the next try is a new one.
-      this.keys.delete(reactorId);
+      this.keys.delete(pair);
     }
   }
 
@@ -240,6 +271,7 @@ export class CombatOffers {
       this.keys = new Map();
       this.error.set('');
       this.picked.set('');
+      this.chosenMover.set('');
     }
     this.offering.set(!this.offering());
   }

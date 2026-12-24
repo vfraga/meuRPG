@@ -1,0 +1,92 @@
+<app-sheet-frame [title]="title" [subtitle]="subtitle()" titleId="sheet-t" [phone]="inSheet" [height]="height()" (closed)="close()">
+  @if (vm(); as vm) {
+    @if (refusal(); as r) {
+      <div class="mr-notice refusal" [class.mr-notice--danger]="r.kind !== 'used'" [class.mr-notice--neutral]="r.kind === 'used'" role="alert">
+        <mat-icon aria-hidden="true">{{ r.kind === 'used' ? 'info' : 'error' }}</mat-icon>
+        <p>{{ r.text }}</p>
+      </div>
+    }
+
+    <p class="count" [class.count--missing]="count().missing" role="status">
+      <mat-icon aria-hidden="true">{{ count().missing ? 'warning' : 'check_circle' }}</mat-icon>
+      <span><b>{{ count().strong }}</b> {{ count().rest }}</span>
+    </p>
+    @if (vm.book !== null) {
+      <p class="fine">
+        <mat-icon aria-hidden="true">menu_book</mat-icon>
+        <span>Só as magias do grimório: {{ vm.book }}.</span>
+      </p>
+    }
+
+    <label class="search">
+      <span class="search__label">Buscar magia</span>
+      <input type="search" autocomplete="off" placeholder="Nome da magia" [value]="query()" (input)="search($event)" />
+    </label>
+
+    <p class="found mr-visually-hidden" role="status">{{ found() }}</p>
+    @if (results(); as matches) {
+      <h3 class="mr-visually-hidden" id="prep-found">Resultados da busca</h3>
+      <app-choice-list pickId="prep-found" headingId="prep-found" [showAll]="true" [multiple]="true" [items]="matches.items" [picked]="marked()" [count]="limit()" [fullNote]="fullNote()" [describable]="true" (pick)="toggle($event)" (describe)="describe($event)" (change)="hold($event)" />
+      <div class="mr-live" role="status">
+        @if (matches.goesOn) {
+          <p class="why"><mat-icon aria-hidden="true">info</mat-icon><span>{{ matches.goesOn }}</span></p>
+        }
+      </div>
+    } @else {
+      @if (always().n > 0) {
+        <div class="always">
+          <button type="button" class="always__head" [attr.aria-expanded]="alwaysOpen()" (click)="alwaysOpen.set(!alwaysOpen())">
+            <mat-icon aria-hidden="true">lock</mat-icon>
+            <span class="always__text">
+              <span class="always__name" id="prep-always">Sempre preparadas · {{ always().n }}</span>
+              <span class="always__sub">{{ always().source }} Não contam no limite.</span>
+            </span>
+            <mat-icon aria-hidden="true">{{ alwaysOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
+          </button>
+          @if (alwaysOpen()) {
+            <app-choice-list pickId="prep-always" headingId="prep-always" [showAll]="true" [multiple]="true" [items]="always().items" [picked]="marked()" [count]="limit()" [describable]="true" (describe)="describe($event)" />
+          }
+        </div>
+      }
+      @for (level of levels(); track level.level) {
+        <section class="level" [attr.aria-labelledby]="'prep-lv' + level.level">
+          <h3 class="level__title" [id]="'prep-lv' + level.level">
+            {{ level.title }} <small>{{ level.count }} {{ level.count === 1 ? 'preparada' : 'preparadas' }}</small>
+          </h3>
+          @if (level.items.length > 0) {
+            <app-choice-list [pickId]="'prep-' + level.level" [headingId]="'prep-lv' + level.level" [showAll]="true" [multiple]="true" [items]="level.items" [picked]="marked()" [count]="limit()" [fullNote]="fullNote()" [describable]="true" (pick)="toggle($event)" (describe)="describe($event)" (change)="hold($event)" />
+          }
+          <div class="mr-live" role="status">
+            @if (level.goesOn) {
+              <p class="why"><mat-icon aria-hidden="true">info</mat-icon><span>{{ level.goesOn }}</span></p>
+            }
+          </div>
+          @if (level.more) {
+            <button type="button" class="level__more" (click)="openLevel(level.level)">{{ level.more }}</button>
+          }
+        </section>
+      }
+    }
+  } @else if (loadFailure()) {
+    <div class="mr-notice mr-notice--danger" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <p>{{ loadFailure() }}</p>
+    </div>
+    <button matButton="outlined" type="button" class="mr-button--ink retry" (click)="retry()">Tentar de novo</button>
+  } @else {
+    <p class="mr-muted" role="status">Carregando as magias…</p>
+  }
+
+  <div foot class="foot">
+    @if (footnote(); as words) {
+      <p class="fine">
+        <mat-icon aria-hidden="true">info</mat-icon>
+        <span>{{ words }}</span>
+      </p>
+    }
+    <div class="foot__buttons">
+      <button matButton="outlined" type="button" class="mr-button--ink" [disabled]="saving()" (click)="close()">Cancelar</button>
+      <button matButton="filled" type="button" [disabled]="saving() || !vm()" [attr.aria-busy]="saving()" (click)="save()">{{ saving() ? 'Salvando…' : 'Salvar magias' }}</button>
+    </div>
+  </div>
+</app-sheet-frame>

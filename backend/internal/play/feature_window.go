@@ -9,6 +9,7 @@ import (
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
+	"github.com/PuraFome/meuRPG/backend/internal/play/featureuse"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -186,7 +187,7 @@ func (s *Service) featureGone(ctx context.Context, c *combatTx, w playdb.Reactio
 	if err != nil {
 		return false, err
 	}
-	fa, ok := featureOfKey(sheet, t.Key)
+	fa, ok := featureuse.OfKey(sheet, t.Key)
 	if !ok {
 		return true, nil
 	}
@@ -213,7 +214,7 @@ func (c *combatTx) featureViewer(user, mover playdb.Combatant, cs []playdb.Comba
 // canAimAt says the feature can be aimed at the creature, within the reach it asks of its targets. A feature that is not
 // aimed at a creature can always be used.
 func (sc featureScene) canAimAt(u link.FeatureUse, who playdb.Combatant, dist int32) bool {
-	t := targetRules(u)
+	t := featureuse.TargetRules(u)
 	if !t.Aimed() || t.Who == rules.FeatureWhoSelf {
 		return true
 	}
@@ -244,7 +245,7 @@ func (wv *windowView) featureTrigger(w playdb.ReactionWindow, reactor *playdb.Co
 	}
 	if reactor != nil {
 		if sheet, err := wv.s.sheetOf(wv.ctx, nil, wv.m.CampaignID, *reactor); err == nil {
-			if fa, ok := featureOfKey(sheet, t.Key); ok {
+			if fa, ok := featureuse.OfKey(sheet, t.Key); ok {
 				out.ActionNamePt = fa.Name
 			}
 		}

@@ -21,6 +21,12 @@ export interface ChoiceAnswer {
   readonly texts: readonly string[];
 }
 
+const toPick = (a: ChoiceAnswer) => ({
+  choiceKey: a.choiceKey,
+  optionKeys: [...a.optionKeys],
+  texts: [...a.texts],
+});
+
 /**
  * Thin wrapper around the calls that complete a sheet's open class and race choices (PM-05) on the generated
  * `CharacterService`. `providedIn: 'root'`, imported only by lazy code. The server decides every rule: which choices are
@@ -45,6 +51,7 @@ export class CharacterChoicesClient {
     sheet: FullSheet,
     featureChoiceKeys: readonly string[],
     featureChoiceText: Readonly<Record<string, string>>,
+    increases: readonly ChoiceAnswer[] = [],
   ): Promise<PreviewChoicesResponse> {
     const draft = clone(FullSheetSchema, sheet);
     draft.featureChoiceKeys = [...featureChoiceKeys];
@@ -53,6 +60,8 @@ export class CharacterChoicesClient {
       campaignId,
       characterId,
       sheet: { content: { case: 'full', value: draft } },
+      // The ability score increases picked and not saved: the stored sheet does not hold them yet.
+      picks: increases.map(toPick),
     });
   }
 
@@ -67,11 +76,7 @@ export class CharacterChoicesClient {
       campaignId,
       characterId,
       expectedRevision,
-      picks: answers.map((a) => ({
-        choiceKey: a.choiceKey,
-        optionKeys: [...a.optionKeys],
-        texts: [...a.texts],
-      })),
+      picks: answers.map(toPick),
     });
     return res.character!;
   }

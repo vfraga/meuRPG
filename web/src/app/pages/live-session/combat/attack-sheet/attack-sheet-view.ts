@@ -24,6 +24,7 @@ import type { ModeChoice } from '../../../../core/combat/combat-client-types';
 import { article } from '../../../../core/combat/combat-log';
 import type { AttackSheetData } from './attack-sheet-types';
 import { diceName, sumRange } from '../../../../core/combat/combat-dice';
+import type { RollField } from '../../../../shared/multi-roll/multi-roll';
 import {
   brutalLabel,
   brutalTypedHint,
@@ -92,7 +93,8 @@ export function sheetTargetRows(
     attackTargetRows({
       opportunity: data.opportunity,
       thrown,
-      asReaction: data.asReaction ?? false,
+      // The familiar's attack is a reaction too, with its own reach and range: not an opportunity attack's 5 ft.
+      asReaction: !!data.asReaction && !data.givenUpAttack,
       targets: data.targets,
       attack,
       casterId: data.attackerId,
@@ -162,12 +164,6 @@ export function attackTargetRows(i: {
   }
   return targetRows(i.targets, i.attack.rangeFt, i.casterId, i.master);
 }
-
-/** The two d20s typed for advantage or disadvantage. */
-export const D20_PAIR = [
-  { key: 'd20-1', label: 'Primeiro d20', min: 1, max: 20 },
-  { key: 'd20-2', label: 'Segundo d20', min: 1, max: 20 },
-];
 
 /** How far the sheet's attack goes, as its note says it: the long range of a throw, 5 ft for a reaction. */
 export function rangeTextOf(
@@ -413,6 +409,12 @@ export function extraDiceProblem(
     ? `Digite o resultado do d${fields[0].faces} antes de confirmar.`
     : 'Digite o resultado de cada dado extra antes de confirmar.';
 }
+
+/** The two d20 of advantage or disadvantage, as the fields a typed roll asks for them, in the order they were rolled. */
+export const D20_PAIR_FIELDS: readonly RollField[] = [
+  { key: 'd20-1', label: 'Primeiro d20', min: 1, max: 20 },
+  { key: 'd20-2', label: 'Segundo d20', min: 1, max: 20 },
+];
 
 /** The signed attack bonus, "+6" or "−1". */
 export function signedBonus(b: number): string {

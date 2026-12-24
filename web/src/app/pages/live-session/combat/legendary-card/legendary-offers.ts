@@ -91,6 +91,8 @@ export class LegendaryOffers {
   readonly armed = input<ArmedMove | null>(null);
   /** The attack sheet of a creature's option is being opened (`GetTurnOptions` in the air): the rows wait for it. */
   readonly opening = input<{ combatantId: string; key: string } | null>(null);
+  /** The turn's first options are on the way and will move the card (`TurnOptionsState.awaiting`): the rows wait for them. */
+  readonly waiting = input(false);
   /** On a phone the map is another tab than this card's: the armed move says where to drag. */
   readonly mapElsewhere = input(false);
 
@@ -104,7 +106,7 @@ export class LegendaryOffers {
   protected readonly sending = signal<{ combatantId: string; key: string } | null>(null);
   protected readonly failures = signal<Readonly<Record<string, LegendaryFailure | undefined>>>({});
   /** One answer at a time on the whole screen: a spend, or an attack sheet being opened. */
-  protected readonly busy = computed(() => !!this.sending() || !!this.opening());
+  protected readonly busy = computed(() => !!this.sending() || !!this.opening() || this.waiting());
   /** The turn the cards were folded on, and which ones: a new turn opens them all again. */
   private readonly foldedOn = signal<{ turn: string; ids: ReadonlySet<string> }>({
     turn: '',

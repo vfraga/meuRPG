@@ -188,7 +188,7 @@ The screens of MR-025 and RN-23 use only the server of [Table content](character
 - **A table creature on the player's side** is known by the `@mesa` end of its key (`isTableCreature` in `core/creatures/creature-format`), because the server sends no flag for it.
   The summon sheet's list (`rowsOf`, `ChoiceRow.table`) puts the table's creature first and tags the row "Da mesa" (`app-table-mark`) with "Os números vêm da sua ficha quando ele chega." in place of the line of numbers.
   A book creature in the same list has the row of a beast: size, ND, speed, CA, PV and its attack.
-  The sheet's header is the feature's name and, under it, "<classe> <nível> · 1 ação · gasta 1 uso (resta N)" (`GetSummonOptions.granted_by_label_pt`, `subtitleOf`).
+  The sheet's header is the feature's name and, under it, "<classe> <nível> · 1 ação · gasta 1 uso (resta N)", with "sem usos restantes" in place of the last part when no use is left and a slot may pay (`GetSummonOptions.granted_by_label_pt`, `subtitleOf`).
   A dialog with a short list is as tall as the list.
   The creature's page tags it "Da mesa" beside its origin and is compact (`pages/character-sheet/creature-page`): CA, PV and speed, the actions, the traits and last "Os números vêm da ficha de <dono> quando ele chegou" (`tableCreatureNote`), with "do dono" when the sheet has no name.
   It reads `GetCreature` with the creature's id, so the numbers, the attacks and the damage are the ones worked out for the owner when the creature arrived, not the entry's static ones.

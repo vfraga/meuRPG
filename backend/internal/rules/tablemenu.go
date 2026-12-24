@@ -398,11 +398,13 @@ var menuTypes = []MenuType{
 		{Name: "when", Kind: "condition"},
 		{Name: "text_pt", Kind: "text"},
 	}},
-	{Type: "spell_modifier", NamePT: "Opção de magia", HintPT: "Uma opção de quem conjura para as magias que a entrada escolhe (as que causam dano, os truques, uma escola ou um tipo de dano). Muda o dano de um jeito só: trocar o tipo de dano por outro da lista (quem conjura escolhe ao conjurar), somar um dano fixo (o valor, uma fórmula, do tipo da magia ou do tipo dado) ou somar dados por nível do espaço acima do nível da magia. Sem recurso, somar dano e somar dados valem sempre e a troca de tipo é livre. Com um recurso da entrada, cada uso gasta um e quem conjura marca a opção na ficha de conjuração.", Fields: []MenuField{
+	{Type: "spell_modifier", NamePT: "Opção de magia", HintPT: "Uma opção de quem conjura para as magias que a entrada escolhe (as que causam dano, os truques, uma escola ou um tipo de dano). Muda o dano de um jeito só: trocar o tipo de dano por outro da lista (quem conjura escolhe ao conjurar), somar um dano extra (um número fixo, o valor, que pode ser uma fórmula, ou dados, um dos dois; do tipo da magia ou do tipo dado; os dados entram na primeira rolagem de dano da conjuração) ou somar dados por nível do espaço acima do nível da magia. Sem recurso, somar dano e somar dados valem sempre e a troca de tipo é livre. Com um recurso da entrada, cada uso gasta um e quem conjura marca a opção na ficha de conjuração.", Fields: []MenuField{
 		{Name: "applies_to", Required: true, Kind: "choice", List: ListSpellModifierTargets},
 		{Name: "spell_change", Required: true, Kind: "choice", List: ListSpellChanges},
 		{Name: "from", Kind: "choices", List: ListDamageTypes, AlwaysShown: true},
 		{Name: "value", Kind: "formula", AlwaysShown: true},
+		{Name: "dice", Kind: "formula", AlwaysShown: true},
+		{Name: "dice_sides", Kind: "number", Min: MinExtraDamageSides, Max: MaxExtraDamageSides, AlwaysShown: true},
 		{Name: "damage_type", Kind: "choice", List: ListDamageTypes, AlwaysShown: true},
 		{Name: "count", Kind: "number", Min: 1, Max: maxSpellExtraDice, AlwaysShown: true},
 		{Name: "resource", Kind: "resource_ref"},
@@ -425,7 +427,7 @@ var menuTypes = []MenuType{
 		{Name: "when", Kind: "condition"},
 		{Name: "text_pt", Kind: "text"},
 	}},
-	{Type: "flag", NamePT: "Sinalizador", HintPT: "Liga uma regra do jogo para o personagem, entre as da lista: não ser surpreendido, atirar com arma à distância sem desvantagem por inimigo perto, ou ignorar o terreno difícil do mapa (o das magias continua custando).", Fields: []MenuField{
+	{Type: "flag", NamePT: "Sinalizador", HintPT: "Liga uma regra do jogo para o personagem, entre as da lista: não ser surpreendido, atirar com arma à distância sem desvantagem por inimigo perto, ignorar o terreno difícil do mapa (o das magias continua custando), passar por criaturas maiores, vantagem para manter a concentração (só no teste de Constituição depois de dano) ou domínio de armadura média (Destreza até 3 na CA e sem desvantagem em Furtividade).", Fields: []MenuField{
 		{Name: "flag", Required: true, Kind: "cards", List: ListEffectFlags},
 		{Name: "when", Kind: "condition"},
 		{Name: "text_pt", Kind: "text"},

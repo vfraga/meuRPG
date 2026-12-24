@@ -80,7 +80,9 @@ export class JumpPanel {
     running: metersFixed(this.limits().highRunningDft / 10),
     standing: metersFixed(this.limits().highStandingDft / 10),
   }));
-  protected readonly seal = computed(() => runSeal(this.limits()));
+  /** The commanded creature that jumps; empty for "você". */
+  readonly who = input('');
+  protected readonly seal = computed(() => runSeal(this.limits(), this.who()));
   protected readonly heightText = computed(() => metersFixed(this.height() / 10));
   /** For the page: the limit that applies to the picked kind. */
   readonly applies = computed(() => limitFor(this.limits(), this.kind()));

@@ -18,6 +18,7 @@ import { campaignWithEmptyPlayer, method, setTableRulesRPC } from './table-rules
 import { featShotScale } from './feat-options-support';
 import { treasureRoute } from './treasure-support';
 import { expectScreenPasses, open } from './a11y-support';
+import { leaveAnyway } from './leave-support';
 
 /** A campaign with a full-sheet enemy, created through the API as the
  * master. */
@@ -540,7 +541,7 @@ async function scanXpScreens(browser: Browser, colorScheme: 'light' | 'dark', wi
     await m.getByLabel('XP ao derrotar').fill('0');
     await expect(m.getByRole('button', { name: 'Usar 50 XP' })).toBeVisible();
     await expectScreenPasses(m, `NPC curto, XP zero com Usar ${where}`);
-    await open(m, `/campaigns/${campaignId}/characters/${npc}/edit`);
+    await leaveAnyway(m, () => open(m, `/campaigns/${campaignId}/characters/${npc}/edit`));
     await expect(m.getByLabel('XP ao derrotar')).toHaveValue('200');
     await expectScreenPasses(m, `Inimigo, ND e XP no passo Básico ${where}`);
     await openLive(m, `/campaigns/${campaignId}/characters/${npc}`);
@@ -1171,7 +1172,7 @@ async function scanTableAbilities(browser: Browser, colorScheme: 'light' | 'dark
     // Physical dice: a second campaign where everybody rolls their own.
     const physical = await campaignWithEmptyPlayer(m, p, `Acessibilidade dados ${Date.now()}`);
     await setTableRulesRPC(m, physical, { diceMode: 'DICE_MODE_PHYSICAL' });
-    await open(p, `/campaigns/${physical}/characters/new`);
+    await leaveAnyway(p, () => open(p, `/campaigns/${physical}/characters/new`));
     await p.getByRole('tab', { name: 'Habilidades' }).click();
     await method(p, '4d6');
     await expect(p.getByText('Digite os quatro dados de cada rolagem.')).toBeVisible();

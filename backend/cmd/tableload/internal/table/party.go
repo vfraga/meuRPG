@@ -118,7 +118,7 @@ func (t *Table) makeChoices(ctx context.Context, player *Person, sheet *characte
 }
 
 func takeChoices(sheet *charactersv1.FullSheet, groups []*charactersv1.ChoiceGroup) bool {
-	before := len(sheet.FeatureChoiceKeys)
+	before, paid := len(sheet.FeatureChoiceKeys), sheet.GetExtraAbilityBonuses().String()
 	// A language or a proficiency taken for one choice is taken for the others
 	// of the same answer, which does not say so yet.
 	taken := map[string]bool{}
@@ -127,10 +127,14 @@ func takeChoices(sheet *charactersv1.FullSheet, groups []*charactersv1.ChoiceGro
 			takeOptions(sheet, choice, taken)
 		}
 	}
-	return len(sheet.FeatureChoiceKeys) > before
+	return len(sheet.FeatureChoiceKeys) > before || sheet.GetExtraAbilityBonuses().String() != paid
 }
 
 func takeOptions(sheet *charactersv1.FullSheet, choice *charactersv1.Choice, taken map[string]bool) {
+	if choice.GetKind() == charactersv1.ChoiceKind_CHOICE_KIND_ABILITY_SCORE_IMPROVEMENT {
+		payIncrease(sheet, choice)
+		return
+	}
 	need := choice.GetMissing()
 	for _, o := range choice.GetOptions() {
 		if need <= 0 {
@@ -145,6 +149,45 @@ func takeOptions(sheet *charactersv1.FullSheet, choice *charactersv1.Choice, tak
 		}
 		sheet.FeatureChoiceKeys = append(sheet.FeatureChoiceKeys, o.GetStoredKey())
 		need--
+	}
+}
+
+// The floors a base score stays at when its points move to the manual bonus: the
+// lowest a bought score takes, then the lowest a typed one does.
+var baseFloors = []int32{8, 3}
+
+// maxManualBonus is the largest manual bonus the server takes.
+const maxManualBonus = 10
+
+// payIncrease answers an open ability score increase without moving any total: the
+// missing points go to the sheet's manual bonuses and come off the same ability's
+// base score. An ability with a negative bonus takes none.
+func payIncrease(sheet *charactersv1.FullSheet, choice *charactersv1.Choice) {
+	base := sheet.GetBaseScores()
+	if base == nil {
+		return
+	}
+	if sheet.ExtraAbilityBonuses == nil {
+		sheet.ExtraAbilityBonuses = &rulesv1.AbilityScores{}
+	}
+	x := sheet.ExtraAbilityBonuses
+	from := []struct{ base, bonus *int32 }{
+		{&base.Strength, &x.Strength},
+		{&base.Dexterity, &x.Dexterity},
+		{&base.Constitution, &x.Constitution},
+		{&base.Intelligence, &x.Intelligence},
+		{&base.Wisdom, &x.Wisdom},
+		{&base.Charisma, &x.Charisma},
+	}
+	need := choice.GetMissing()
+	for _, floor := range baseFloors {
+		for _, a := range from {
+			if n := min(need, *a.base-floor, maxManualBonus-*a.bonus); *a.bonus >= 0 && n > 0 {
+				*a.base -= n
+				*a.bonus += n
+				need -= n
+			}
+		}
 	}
 }
 

@@ -34,6 +34,8 @@ export interface OutsideCastRequest {
   /** The slot; `null` for a cantrip and a ritual. */
   readonly slot: { readonly level: number; readonly pact: boolean } | null;
   readonly targetIds: readonly string[];
+  /** Mending only: the creature of the caster's it mends. */
+  readonly creatureIds?: readonly string[];
   /** The targets the player marks as beyond the spell's reach, where no map says how far they are (#1475). */
   readonly beyondIds?: readonly string[];
   /** The rules the master confirmed after a warning. */
@@ -79,6 +81,7 @@ export class CastingClient {
       asRitual: req.asRitual,
       ...(req.slot ? { slot: { level: req.slot.level, pact: req.slot.pact } } : {}),
       targetIds: [...req.targetIds],
+      ...(req.creatureIds?.length ? { targetCreatureIds: [...req.creatureIds] } : {}),
       ...(req.beyondIds?.length ? { beyondReachIds: [...req.beyondIds] } : {}),
       idempotencyKey,
       ...confirmedBody(req.confirmedRules),

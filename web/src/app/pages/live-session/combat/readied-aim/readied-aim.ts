@@ -5,9 +5,11 @@ import {
   inject,
   input,
   model,
+  type OnChanges,
   type OnInit,
   output,
   signal,
+  type SimpleChanges,
 } from '@angular/core';
 
 import type {
@@ -23,6 +25,7 @@ import { type AimNeed, type ReadiedAim, readiedAim } from '../../../../core/comb
 import {
   NO_PICK,
   type ReleasePick,
+  releaseKept,
   releaseStart,
   releaseStatus,
   releaseToggled,
@@ -43,11 +46,12 @@ import { ResourcePick } from '../resource-pick/resource-pick';
   imports: [ResourcePick, CastTargets],
   styleUrls: ['../resource-pick/resource-sheet.scss'],
   template: `
-    @if (need() === 'failed') {
+    @if (need() === 'failed' || unread()) {
       <p class="small" role="status">Não deu para ler quem está ao alcance. {{ failedText() }}</p>
-    } @else if (need() === 'loading') {
+    }
+    @if (need() === 'loading') {
       <p class="small" role="status">Lendo quem está ao alcance…</p>
-    } @else if (aim().plan; as plan) {
+    } @else if (need() !== 'failed' && aim().plan; as plan) {
       @if (plan.rule.kind !== 'none' && !plan.onMap) {
         <app-cast-targets
           [rows]="plan.rows"
@@ -65,7 +69,7 @@ import { ResourcePick } from '../resource-pick/resource-pick';
           <p class="small" role="status">{{ status() }}</p>
         }
       }
-    } @else if (aim().rows.length > 0 || need() === 'required') {
+    } @else if (need() !== 'failed' && (aim().rows.length > 0 || need() === 'required')) {
       <app-resource-pick
         [label]="aim().legend"
         [rows]="aim().rows"
@@ -76,7 +80,7 @@ import { ResourcePick } from '../resource-pick/resource-pick';
     }
   `,
 })
-export class ReadiedAimList implements OnInit {
+export class ReadiedAimList implements OnChanges, OnInit {
   readonly campaignId = input.required<string>();
   readonly encounterId = input.required<string>();
   readonly readied = input.required<ReadiedAction>();
@@ -86,18 +90,27 @@ export class ReadiedAimList implements OnInit {
   readonly master = input(false);
   /** What the sentence after "Não deu para ler quem está ao alcance." says the one answering can still do. */
   readonly failedText = input('Dá para deixar passar.');
+  /** The parent already holds a pick from an earlier read: it is kept, and what can no longer be picked falls to none. */
+  readonly keep = input(false);
+  /** Counts up when the combat may have changed under a pick while the list stays on screen: it is read again. */
+  readonly again = input(0);
   readonly need = model<AimNeed>('loading');
   readonly target = model<string | null>(null);
   /** What the list of a held spell holds: the creatures ticked and the darts dealt. */
   readonly release = model<ReleasePick>(NO_PICK);
   /** What the options say of the held spell, once read: the parent builds the answer with it. */
   readonly plan = model<ReadiedAim['plan']>(null);
+  /** The readier's own turn options as they were read: the roll step of a released attack or spell reads its bonus, its dice and the mode the server suggests from them (#938). */
+  readonly options = model<GetTurnOptionsResponse | null>(null);
   /** The first time the one answering touches the list (a creature, a dart): the parent tells the table they are choosing. Once. */
   readonly touched = output<void>();
   private told = false;
 
   private readonly api = inject(CombatClient);
   private readonly result = signal<GetTurnOptionsResponse | null>(null);
+  private readonly stale = signal(false);
+  /** A read after the first one failed: the list read before stays on screen, unpicked, and `retry` asks again. */
+  readonly unread = this.stale.asReadonly();
   protected readonly aim = computed<ReadiedAim>(() => {
     const res = this.result();
     return res
@@ -138,6 +151,20 @@ export class ReadiedAimList implements OnInit {
     void this.read();
   }
 
+  ngOnChanges(changes: SimpleChanges): void {
+    // A list drawn anew reads on init.
+    if (changes['again'] && !changes['again'].firstChange) {
+      this.retry();
+    }
+  }
+
+  /** Reads the list again after a failed load. */
+  retry(): void {
+    this.stale.set(false);
+    this.need.set('loading');
+    void this.read();
+  }
+
   private async read(): Promise<void> {
     try {
       const res = await this.api.moves.turnOptions(
@@ -146,15 +173,32 @@ export class ReadiedAimList implements OnInit {
         this.reactorId(),
       );
       this.result.set(res);
+      this.options.set(res);
       const aim = this.aim();
-      this.target.set(aim.chosen);
-      if (aim.plan) {
-        this.release.set(releaseStart(aim.plan, this.readied().targetCombatantId));
+      if (this.keep()) {
+        const open = new Set(aim.rows.filter((r) => !r.blocked).map((r) => r.id));
+        const target = this.target();
+        this.target.set(target !== null && open.has(target) ? target : null);
+        if (aim.plan) {
+          this.release.set(releaseKept(aim.plan, this.release()));
+        }
+      } else {
+        this.target.set(aim.chosen);
+        if (aim.plan) {
+          this.release.set(releaseStart(aim.plan, this.readied().targetCombatantId));
+        }
       }
       this.plan.set(aim.plan);
       this.need.set(aim.need);
     } catch {
-      this.need.set('failed');
+      if (!this.result()) {
+        this.need.set('failed');
+        return;
+      }
+      this.target.set(null);
+      this.release.set(NO_PICK);
+      this.stale.set(true);
+      this.need.set(this.aim().need);
     }
   }
 }

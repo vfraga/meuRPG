@@ -360,8 +360,13 @@
   margin-top: var(--mr-space-5);
 }
 
-.editor__primary[aria-disabled='true'] {
+// Only the button that cannot act is faded; the one that is saving is disabled by Material and keeps that look, with a label of at least 4.5:1.
+.editor__primary[aria-disabled='true']:not(.mat-mdc-button-disabled) {
   opacity: 0.7;
+}
+
+.editor__primary.mat-mdc-button-disabled {
+  --mat-button-filled-disabled-label-text-color: var(--mr-ink-muted);
 }
 
 // "Personagem reservado" under the title (MR-049): the master is told nobody owns it yet.
@@ -413,4 +418,9 @@
   .cutting__allies {
     flex: 1 1 0;
   }
+}
+
+// Nothing for the master to read: no empty line.
+.editor__open-increase:empty {
+  display: none;
 }

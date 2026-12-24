@@ -3,6 +3,7 @@ import { expect, type Page } from '@playwright/test';
 import { combatRPC, getEncounterRPC, setGridRPC, startEncounterRPC, toren, torenSheet, type CombatTable, type Encounter } from './combat-support';
 import { CAVE, CAVE_COLUMNS, caveImage, squareBp } from './fog-support';
 import { endOpenSessionRPC, startSessionRPC } from './live-session-support';
+import { warlockBuild, warlockSheet } from './levelup-support';
 import { createMapRPC, placeTokenRPC, revealMapRPC, setCurrentMapRPC, uploadImageRPC } from './maps-support';
 import { boxOf, callRPC, characterRpcBody, createCharacterRPC, pensantus, type CharacterBuild } from './support';
 
@@ -38,7 +39,7 @@ export interface CreatureCombatTable {
   goblin1Id: string;
   goblin2Id: string;
   captainId: string;
-  /** Nanquim, Pensantus's raven, when `nanquim` was asked for. */
+  /** Nanquim, Pensantus's raven, or Selene's Diabrete, when asked for. */
   familiarId?: string;
 }
 
@@ -70,11 +71,25 @@ async function minion(master: Page, campaignId: string, name: string): Promise<s
 }
 
 export interface CreatureCombatOptions {
-  /** The first player plays Pensantus (a familiar) instead of Sálvia. */
-  hero?: 'salvia' | 'pensantus';
+  /** The first player plays Pensantus (a familiar) or Selene (a warlock with the Pact of the Chain) instead of Sálvia. */
+  hero?: 'salvia' | 'pensantus' | 'selene';
   /** Pensantus has Nanquim (Convocar Familiar, a ritual: no slot). */
   nanquim?: boolean;
+  /** Selene has Diabrete, the imp of her pact (the ritual: no slot). */
+  diabrete?: boolean;
+  /** Spells the first player's sheet prepares beyond its hero's own. */
+  extraPreparedSpellKeys?: string[];
 }
+
+/** The first player's character of each hero: its build and the choices of its sheet. */
+const HEROES = {
+  salvia: { build: salvia, sheet: salviaSheet },
+  pensantus: { build: pensantus, sheet: { knownSpellKeys: ['spell:find-familiar'], preparedSpellKeys: ['spell:find-familiar'], cantripKeys: ['spell:fire-bolt'], weaponKeys: ['equipment:dagger'] } },
+  selene: {
+    build: warlockBuild(3),
+    sheet: { ...warlockSheet[3], featureChoiceKeys: warlockSheet[3].featureChoiceKeys.map((k) => k.replace('pact-of-the-tome', 'pact-of-the-chain')), weaponKeys: ['equipment:dagger'] },
+  },
+};
 
 /**
  * The cave at the table: a campaign with the first player's druid or wizard and Toren, three goblins, an open session
@@ -86,12 +101,10 @@ export async function tableForCreatureCombat(master: Page, heroPlayer: Page, tor
   const campaignId = (await created.json()).campaign.id as string;
 
   await join(master, heroPlayer, campaignId);
-  const druid = (options.hero ?? 'salvia') === 'salvia';
-  const heroBody = characterRpcBody('PLAYER', druid ? salvia : pensantus) as { sheet: { full: object } };
-  heroBody.sheet.full = {
-    ...heroBody.sheet.full,
-    ...(druid ? salviaSheet : { knownSpellKeys: ['spell:find-familiar'], preparedSpellKeys: ['spell:find-familiar'], cantripKeys: ['spell:fire-bolt'], weaponKeys: ['equipment:dagger'] }),
-  };
+  const { build, sheet } = HEROES[options.hero ?? 'salvia'];
+  const heroBody = characterRpcBody('PLAYER', build) as { sheet: { full: object } };
+  const prepared = [...((sheet as { preparedSpellKeys?: string[] }).preparedSpellKeys ?? []), ...(options.extraPreparedSpellKeys ?? [])];
+  heroBody.sheet.full = { ...heroBody.sheet.full, ...sheet, ...(prepared.length ? { preparedSpellKeys: prepared } : {}) };
   const hero = await createCharacterRPC(heroPlayer, campaignId, heroBody);
   expect(hero.ok(), await hero.text()).toBeTruthy();
   const heroId = (await hero.json()).character.id as string;
@@ -131,13 +144,14 @@ export async function tableForCreatureCombat(master: Page, heroPlayer: Page, tor
     }
 
     let familiarId: string | undefined;
-    if (options.nanquim) {
+    const called = options.nanquim ? { key: 'monster:raven', name: 'Nanquim' } : options.diabrete ? { key: 'monster:imp', name: 'Diabrete' } : null;
+    if (called) {
       const cast = await callRPC(heroPlayer, 'meurpg.play.v1.PlayService/CastSummon', {
         campaignId,
         characterId: heroId,
         spellKey: 'spell:find-familiar',
         ritual: true,
-        summon: { option: 0, creatureKeys: ['monster:raven'], names: ['Nanquim'] },
+        summon: { option: 0, creatureKeys: [called.key], names: [called.name] },
         idempotencyKey: crypto.randomUUID(),
       });
       expect(cast.ok(), await cast.text()).toBeTruthy();
@@ -182,6 +196,8 @@ export async function beginCreatureCombat(
   players: Record<string, Page>,
   faces: Record<string, number>,
   at: Record<string, [number, number]> = { 'Capitão Goblin': [21, 3], 'Goblin 1': [18, 5], 'Goblin 2': [20, 7] },
+  // Runs with every initiative in and every token placed, while the master's order is still open to change.
+  beforeBegin: () => Promise<void> = () => Promise.resolve(),
 ): Promise<Encounter> {
   const combatTable = { campaignId: table.campaignId, captainId: table.captainId, goblinId: table.goblin1Id } as unknown as CombatTable;
   let enc = await startEncounterRPC(master, combatTable, [
@@ -189,7 +205,7 @@ export async function beginCreatureCombat(
     { characterId: table.goblin1Id, count: 1, hidden: false },
     { characterId: table.goblin2Id, count: 1, hidden: false },
   ]);
-  for (const c of enc.combatants) {
+  for (const c of enc.combatants.filter((x) => !x.actsOnOwnerBonus)) {
     const page = players[c.label] ?? master;
     const res = await callRPC(page, 'meurpg.play.v1.CombatService/SubmitInitiative', {
       campaignId: table.campaignId,
@@ -205,6 +221,7 @@ export async function beginCreatureCombat(
     const id = enc.combatants.find((c) => c.label === label)!.id;
     enc = await combatRPC(master, 'MoveCombatant', { campaignId: table.campaignId, encounterId: enc.id, combatantId: id, col, row });
   }
+  await beforeBegin();
   return combatRPC(master, 'BeginCombat', { campaignId: table.campaignId, encounterId: enc.id });
 }
 

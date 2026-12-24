@@ -1,6 +1,7 @@
 import type { Combatant } from '../../../gen/meurpg/play/v1/combat_pb';
 import type { JumpLimits } from '../../../gen/meurpg/rules/v1/rules_pb';
 import { metersFixed } from '../units';
+import { creatureJump, creatureSubject } from './commanded-words';
 import { HEIGHT_STEP_DFT, type JumpMode, limitFor, maxHeight } from './jump-plan';
 import { SPEND_MAX_FT, SPEND_STEP_FT, clampSpend } from './theatre';
 
@@ -38,7 +39,8 @@ export const FIRST_PICK: SpendPick = {
   heightDft: null,
 };
 
-export type SpendSubject = Pick<Combatant, 'movementLeftDft' | 'movementLeftFt' | 'crawling'>;
+export type SpendSubject = Pick<Combatant, 'movementLeftDft' | 'movementLeftFt' | 'crawling'> &
+  Partial<Pick<Combatant, 'actsOnOwnerBonus' | 'label'>>;
 
 export interface SpendView {
   readonly jumping: boolean;
@@ -91,7 +93,7 @@ function walkView(c: SpendSubject, pick: SpendPick, base: ViewBase): SpendView {
   const spent = c.crawling && limitFt === 0;
   let stopLine = !canMore && limitFt > 0 ? `Só restam ${metersFixed(left / DFT_PER_FT)}.` : '';
   if (spent) {
-    stopLine = 'Você já gastou todo o movimento deste turno.';
+    stopLine = `${creatureSubject(c) || 'Você'} já gastou todo o movimento deste turno.`;
   }
   return {
     ...base,
@@ -137,7 +139,7 @@ function jumpView(
   if (!master && !canMore && dft > 0) {
     stopLine =
       limitDft <= left
-        ? `Seu salto vai até ${limitText}.`
+        ? `${creatureJump(c) || 'Seu salto'} vai até ${limitText}.`
         : `Só restam ${metersFixed(left / DFT_PER_FT)}.`;
   }
   return {

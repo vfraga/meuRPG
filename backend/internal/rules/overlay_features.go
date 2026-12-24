@@ -751,7 +751,7 @@ var ownFields = map[string][]string{
 	// A condition_immunity names the conditions the character takes none of.
 	"condition_immunity": {"conditions"},
 	// A spell_modifier: which spells, what it changes, and the change's own fields.
-	"spell_modifier": {"applies_to", "spell_change", "from", "value", "damage_type", "count", "resource", "cost"},
+	"spell_modifier": {"applies_to", "spell_change", "from", "value", "dice", "dice_sides", "damage_type", "count", "resource", "cost"},
 	// A state: its name in the entry, how long it lasts and how it ends, what starting it spends and costs.
 	"state": {"state_name", "duration_rounds", "ends_on", "resource", "economy"},
 	// A weapon rule changes the weapons its filter chooses; a pseudo-weapon is an attack line of its own.

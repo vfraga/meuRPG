@@ -41,6 +41,8 @@ func errBlocked(reason charactersv1.CharacterBlockedReason, characterID string) 
 		charactersv1.CharacterBlockedReason_CHARACTER_BLOCKED_REASON_ATTUNEMENT_RESTRICTED:   "the item asks for something the character is not: only the master may attune it",
 		charactersv1.CharacterBlockedReason_CHARACTER_BLOCKED_REASON_ATTUNEMENT_NEEDS_REST:   "attuning takes a rest: the owner attunes once after a short or long rest",
 		charactersv1.CharacterBlockedReason_CHARACTER_BLOCKED_REASON_ATTUNEMENT_SAME_ITEM:    "already attuned to another copy of the same item",
+		charactersv1.CharacterBlockedReason_CHARACTER_BLOCKED_REASON_PREPARE_NEEDS_LONG_REST: "preparing spells takes a long rest: the owner changes the list once after it",
+		charactersv1.CharacterBlockedReason_CHARACTER_BLOCKED_REASON_PREPARE_IN_COMBAT:       "the list of prepared spells cannot change while the character is in a combat",
 	}[reason]
 	err := connect.NewError(connect.CodeFailedPrecondition, errors.New(msg))
 	if detail, detailErr := connect.NewErrorDetail(&charactersv1.CharacterBlocked{Reason: reason, CharacterId: characterID}); detailErr == nil {

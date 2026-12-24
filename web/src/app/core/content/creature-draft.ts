@@ -70,7 +70,14 @@ export interface CreatureDraft {
   attacks: CreatureAttackDraft[];
   /** The resistances, immunities and vulnerabilities the table adds to the base's. */
   damageMods: DamageModDraft[];
+  /** The stored entry's own numbers, which the editor has no input for: sent back as they came. */
+  own?: CreatureOwn;
 }
+
+export type CreatureOwn = Pick<
+  TableCreature,
+  'abilityScores' | 'speeds' | 'size' | 'textActions' | 'mendingDice'
+>;
 
 export function emptyCreature(): CreatureDraft {
   return {
@@ -139,6 +146,13 @@ export function creatureToDraft(c: TableCreature): CreatureDraft {
     traits: c.traits.map((t) => ({ id: newRowId(), name: t.namePt, text: t.textPt })),
     attacks: c.attacks.map(attackToDraft),
     damageMods: c.damageMods.map(modToDraft),
+    own: {
+      abilityScores: c.abilityScores,
+      speeds: c.speeds,
+      size: c.size,
+      textActions: c.textActions,
+      mendingDice: c.mendingDice,
+    },
   };
 }
 
@@ -160,6 +174,7 @@ function draftToAttack(a: CreatureAttackDraft): MessageInitShape<typeof TableCre
 /** The entry the form sends. The numbers go as typed (an unreadable one is NaN: `unreadableCreaturePaths` stops the save first). */
 export function draftToCreature(d: CreatureDraft): CreatureInit {
   return {
+    ...d.own,
     namePt: d.name.trim(),
     baseKey: d.baseKey,
     hitPoints: readWhole(d.hitPoints, false),

@@ -8,8 +8,8 @@ import {
   isFlatDamage,
   withFigure,
 } from '../../../../core/combat/attack-figures';
-import { attackDetail } from '../../../../core/combat/combat-options';
 import { isPlayer } from '../../../../core/combat/combat-view';
+import { headingDetail } from './attack-heading';
 import type { AttackState } from './attack-state';
 
 /** An opportunity attack, and any reaction, reaches 5 ft: whatever range the weapon has when thrown. */
@@ -25,12 +25,6 @@ export class SheetFigure {
     () =>
       this.s.data.targets.find((t) => t.combatantId === this.s.targetId())?.thrownFigure ?? false,
   );
-  /** A damage with no die to roll of the master's creature (a stat block's flat figure): the number, else `null`. */
-  readonly flat = computed(() => {
-    const p = this.s.pending();
-    const asked = this.s.stage() === 'damage' && this.mastered();
-    return p && asked && isFlatDamage(p) ? p.bonus + p.criticalMax : null;
-  });
 
   constructor(private readonly s: AttackState) {}
 
@@ -54,28 +48,36 @@ export class SheetFigure {
   }
 
   /** "Ação · +4 para acertar · 1d10 + 2 cortante · corpo a corpo", with the dice the roll will have. */
-  detail(): string {
+  detail(opportunityReach: boolean): string {
     const { data } = this.s;
     const attack = asThrown(withFigure(data.attack, this.kind()), this.thrown());
-    const none = this.mastered() ? 'sem dano' : '';
-    if (data.catchWindowId) {
-      return `Reação · ${attackDetail(attack, false, none)}`;
-    }
-    return data.asReaction
-      ? `Reação · ${attackDetail({ ...attack, rangeFt: REACTION_REACH_FT, longRangeFt: 0 }, false, none)}`
-      : `${data.useExtraAction ? 'Ação extra' : 'Ação'} · ${attackDetail(attack, false, none)}`;
-  }
-
-  /** The master rolls for a creature that is not a player's character, whose screens stay as they are. */
-  private mastered(): boolean {
-    const attacker = this.attacker();
-    return !!this.s.data.master && !(attacker && isPlayer(attacker));
+    return headingDetail(
+      { ...data, attack },
+      !!data.catchWindowId,
+      opportunityReach ? REACTION_REACH_FT : 0,
+      mastered(this.s) ? 'sem dano' : '',
+    );
   }
 
   private attacker() {
-    const { data } = this.s;
-    return data.state.encounter()?.combatants.find((c) => c.id === data.attackerId);
+    return attackerOf(this.s);
   }
+}
+
+const attackerOf = ({ data }: AttackState) =>
+  data.state.encounter()?.combatants.find((c) => c.id === data.attackerId);
+
+/** The master rolls for a creature that is not a player's character, whose screens stay as they are. */
+function mastered(s: AttackState): boolean {
+  const attacker = attackerOf(s);
+  return !!s.data.master && !(attacker && isPlayer(attacker));
+}
+
+/** A damage with no die to roll of the master's creature (a stat block's flat figure): the number, else `null`. */
+export function flatDamageOf(s: AttackState): number | null {
+  const p = s.pending();
+  const asked = s.stage() === 'damage' && mastered(s);
+  return p && asked && isFlatDamage(p) ? p.bonus + p.criticalMax : null;
 }
 
 /** The figure among what rides on the roll, only when there is one. */

@@ -1,10 +1,10 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
-import { brisa, brisaSheet } from './combat-support';
+import { beginAttackCombatRPC, brisa, brisaSheet, pensantusAttacks, tableForCombat, type CombatTable } from './combat-support';
 import { openSheetTab, startSessionRPC } from './live-session-support';
 import { tableForMaps, type MapsTable } from './maps-support';
 import { setTableRulesRPC } from './table-rules-support';
-import { pensantus } from './support';
+import { openActionTab, pensantus, viaTargetList } from './support';
 
 // Setup for the casting specs (MR-048), through the API: these tests prove the casting screens, not the
 // campaign and character forms other specs cover. Every test makes its own campaign.
@@ -87,4 +87,39 @@ export async function pickSlotRadio(sheet: Locator, circle: string): Promise<voi
 /** Picks the target by name in the open step (a radio for a spell with one target, a check box for more). */
 export async function pickTargetOf(sheet: Locator, name: string): Promise<void> {
   await pickChoice(sheet, name);
+}
+
+/**
+ * Pensantus, a level 3 wizard with Raio Ardente prepared, in a combat at a table whose dice are all physical: his turn, the
+ * Capitão and two Goblins in sight.
+ */
+export async function tableForRays(master: Page, player: Page, name: string): Promise<CombatTable> {
+  const spells = [...pensantusAttacks.preparedSpellKeys, 'spell:scorching-ray'];
+  const table = await tableForCombat(master, player, name, true, true, {
+    build: { ...pensantus, level: 3 },
+    sheet: { ...pensantusAttacks, knownSpellKeys: spells, preparedSpellKeys: spells },
+  });
+  await setTableRulesRPC(master, table.campaignId, { diceMode: 'DICE_MODE_PHYSICAL' });
+  await beginAttackCombatRPC(master, table, { Pensantus: 20, 'Capitão Goblin': 15, 'Goblin 1': 5, 'Goblin 2': 4 });
+  return table;
+}
+
+/** Opens "Conjurar Raio Ardente" from the player's turn and gives two rays to Goblin 1 and one to Goblin 2, whatever the roll step then draws. */
+export async function openRays(player: Page): Promise<Locator> {
+  await openActionTab(player, 'Magias');
+  await player.getByRole('button', { name: 'Conjurar Raio Ardente' }).click();
+  const sheet = player.getByRole('dialog', { name: 'Conjurar Raio Ardente' });
+  await viaTargetList(player, sheet);
+  const give = (who: string) => sheet.getByRole('button', { name: `Pôr um raio em ${who}` });
+  await give('Goblin 1').click();
+  await give('Goblin 1').click();
+  await give('Goblin 2').click();
+  return sheet;
+}
+
+/** `openRays`, then waits for the row of each ray's d20. */
+export async function shareRays(player: Page): Promise<Locator> {
+  const sheet = await openRays(player);
+  await expect(sheet.getByRole('list', { name: 'O d20 de cada raio' }).getByRole('listitem')).toHaveCount(3);
+  return sheet;
 }

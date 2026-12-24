@@ -154,9 +154,9 @@ const (
 	// next attack roll before the end of its next turn, which spends it). The text names the
 	// effect; a player reads "Outra fonte" when the master hides it.
 	AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_EFFECT_ATTACK AdvantageSourceKind = 108
-	// A racial advantage on a saving throw against one kind of source (Brave against being frightened, Fey Ancestry
-	// against being charmed, Gnome Cunning against magic, Dwarven Resilience against poison): the sentence names the trait
-	// and what the save is against.
+	// An advantage on a saving throw against one kind of source (Brave against being frightened, Fey Ancestry
+	// against being charmed, Gnome Cunning against magic, Dwarven Resilience against poison, or a table feature's or a
+	// magic item's): the sentence names the trait, the feature or the item and what the save is against.
 	AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_TAGGED_SAVE AdvantageSourceKind = 109
 	// Armor or a shield the character is not proficient with: disadvantage on the ability
 	// checks, saving throws and attack rolls that use Strength or Dexterity (SRD 5.1, "Armor").
@@ -964,7 +964,8 @@ func (x *SlotOption) GetDiceCount() int32 {
 type DamagePart struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// "weapon", "sneak-attack", "divine-smite", "divine-smite-extra",
-	// "hunters-mark", "colossus-slayer", "rage", "improved-divine-smite".
+	// "hunters-mark", "colossus-slayer", "rage", "improved-divine-smite", and
+	// "cast-die:<feature>" for the die a table feature adds to one damage roll of a cast.
 	Key string `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
 	// Its name for the line: "Espada curta", "Ataque Furtivo".
 	LabelPt string `protobuf:"bytes,2,opt,name=label_pt,json=labelPt,proto3" json:"label_pt,omitempty"`

@@ -229,6 +229,25 @@
   color: var(--mr-accent-text);
 }
 
+// Beside "Mover <nome>" (#1645) the search is one half of the row: the same height (48px at least, and whatever its neighbour
+// needs) and 15px label, and a label that may break.
+app-player-move .map__search {
+  height: auto;
+  padding-block: var(--mr-space-2);
+  // Material pulls an outlined button's icon 8px into the padding: here the 8px stay free when the label fills the half.
+  --mat-button-outlined-icon-offset: 0px;
+  --mat-button-outlined-horizontal-padding: var(--mr-space-2);
+  --mat-button-outlined-label-text-size: var(--mr-font-15);
+  min-width: 0;
+  line-height: 18px;
+  white-space: normal;
+}
+
+// Side by side the two halves look the same: the surface of "Mover <nome>" too (the ink comes from `mr-button--ink`).
+app-player-move .map__search--half {
+  background: var(--mr-surface);
+}
+
 // The player's title: the map icon, "Mapa" and, muted, the map's name (C6-08); the full-screen button is a 44px icon at the right.
 .map__title {
   display: flex;

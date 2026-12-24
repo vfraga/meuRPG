@@ -33,7 +33,7 @@ import {
 } from '../../core/content/effect-draft';
 import { readField, withNumber } from '../../core/content/effect-number';
 import { withResource, withRolls } from '../../core/content/effect-edits';
-import { keptView } from '../../core/content/effect-kept';
+import { keptView, oneAmount } from '../../core/content/effect-kept';
 import { neverFolded, visibleFields } from '../../core/content/effect-visible';
 import type { EffectMenuField } from '../../../gen/meurpg/rules/v1/table_content_pb';
 import { CheckGroup, type CheckOption } from '../form-fields/check-group';
@@ -440,14 +440,14 @@ export class EffectPicker {
   }
 
   protected setText(name: string, text: string): void {
-    this.effectChange.emit({ ...this.effect(), [draftKey(name)]: text });
+    this.effectChange.emit(oneAmount({ ...this.effect(), [draftKey(name)]: text }, name));
   }
 
   /** A whole number, with a sign where the menu allows one (a bonus may be negative, and "+1" reads as 1). An empty field is 0, "not set".
    * What was typed stays as typed; the draft holds the number, or a NaN for text that is no whole number the server stores, so an editor
    * does not save instead of sending 0. */
   protected setNumber(f: EffectMenuField, text: string): void {
-    this.effectChange.emit(withNumber(this.effect(), f.name, text, f.min < 0));
+    this.effectChange.emit(oneAmount(withNumber(this.effect(), f.name, text, f.min < 0), f.name));
   }
 
   /** The refusals of each visible field, the client's own (text no number) after the server's. Computed once per change, not per cycle. */

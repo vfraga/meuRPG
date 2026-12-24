@@ -90,6 +90,14 @@
   font-weight: 700;
 }
 
+.tile__name--mark {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .tile__num {
   font-family: var(--mr-font-display);
   font-size: var(--mr-font-22);
@@ -159,6 +167,10 @@
   border-top: 1px solid var(--mr-rule);
 }
 
+.stays {
+  color: var(--mr-ink-muted);
+}
+
 // The standard actions: two equal columns of 48 px buttons; one column at 320 px.
 .std {
   display: grid;
@@ -192,7 +204,8 @@
   }
 }
 
-.trapped p {
+.trapped p,
+.undone p {
   margin: 0;
 }
 

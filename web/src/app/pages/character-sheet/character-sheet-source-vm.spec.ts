@@ -75,9 +75,12 @@ describe('toCharacterSheetVm on a bare and on a dense character', () => {
           {
             spell: { key: 'spell:light', namePt: 'Luz', level: 0, ritual: true, reaction: true },
             prepared: true,
+            alwaysPrepared: true,
+            alwaysPreparedSourcePt: 'Círculo da Terra',
           },
           { prepared: false },
         ],
+        preparedSpellsCounted: 3,
         changedContent: [
           {
             key: 'k',
@@ -180,6 +183,8 @@ describe('toCharacterSheetVm on a bare and on a dense character', () => {
         ritual: true,
         concentration: false,
         reaction: true,
+        alwaysPrepared: true,
+        alwaysPreparedSourcePt: 'Círculo da Terra',
       },
       {
         key: '',
@@ -189,8 +194,11 @@ describe('toCharacterSheetVm on a bare and on a dense character', () => {
         ritual: false,
         concentration: false,
         reaction: false,
+        alwaysPrepared: false,
+        alwaysPreparedSourcePt: '',
       },
     ]);
+    expect(sheet.preparedSpellsCounted).toBe(3);
     expect(sheet.changedContent.map((c) => c.changedAt)).toEqual([when, null]);
     expect(sheet.changedContent.map((c) => c.codes)).toEqual([['skill_count'], []]);
   });

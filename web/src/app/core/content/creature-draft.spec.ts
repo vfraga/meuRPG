@@ -1,5 +1,6 @@
 import { create } from '@bufbuild/protobuf';
 
+import { CreatureSize } from '../../../gen/meurpg/rules/v1/rules_pb';
 import {
   TableCreatureDamageModSchema,
   TableCreatureSchema,
@@ -237,5 +238,36 @@ describe('the creature form (#578)', () => {
     expect(MAX_TRAITS).toBe(10);
     // the dice that exist at a table, the d100 among them
     expect(DICE_SIDES).toEqual(['4', '6', '8', '10', '12', '20', '100']);
+  });
+});
+
+describe("a table creature's own numbers, which the editor has no input for", () => {
+  const stored = () =>
+    create(TableCreatureSchema, {
+      namePt: 'Canhão',
+      baseKey: 'monster:wolf',
+      abilityScores: {
+        strength: 18,
+        dexterity: 1,
+        constitution: 30,
+        intelligence: 2,
+        wisdom: 3,
+        charisma: 4,
+      },
+      // A speed of 0 is a speed, not an unset one.
+      speeds: { walkFt: 0, flyFt: 30, swimFt: 10, climbFt: 20, burrowFt: 5 },
+      size: CreatureSize.LARGE,
+      textActions: [{ namePt: 'Disparo de Aviso', textPt: 'O canhão estala alto.' }],
+      mendingDice: '2d6',
+    });
+
+  it('keeps every one of them through open and save', () => {
+    const before = stored();
+    const after = create(TableCreatureSchema, draftToCreature(creatureToDraft(before)));
+    expect(after.abilityScores).toEqual(before.abilityScores);
+    expect(after.speeds).toEqual(before.speeds);
+    expect(after.size).toBe(CreatureSize.LARGE);
+    expect(after.textActions).toEqual(before.textActions);
+    expect(after.mendingDice).toBe('2d6');
   });
 });

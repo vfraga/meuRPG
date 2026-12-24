@@ -356,8 +356,9 @@ type CombatServiceClient interface {
 	//     (ENCOUNTER_ENDED); the initiative is already set, for a player always and
 	//     for the master in an ACTIVE combat (INITIATIVE_ALREADY_SET); the master
 	//     forced the other way of rolling (WRONG_DICE_MODE).
-	//   - `invalid_argument`: neither roll_in_app nor d20_face is set, or the
-	//     face is not 1 to 20.
+	//   - `invalid_argument`: neither roll_in_app nor d20_face is set, the
+	//     face is not 1 to 20, or the combatant has no initiative of its own
+	//     (`acts_on_owner_bonus`).
 	SubmitInitiative(context.Context, *connect.Request[v1.SubmitInitiativeRequest]) (*connect.Response[v1.SubmitInitiativeResponse], error)
 	// SetInitiativeOrder decides the order of combatants tied on the same
 	// initiative total and the same bonus (RN-19): combatant_ids lists them in
@@ -451,7 +452,9 @@ type CombatServiceClient interface {
 	//     for its roller's answer about a die. This holds for the master too, who
 	//     answers it and then ends the turn (a player reads OPPORTUNITY_PENDING
 	//     first).
-	//   - `aborted`: expected_combatant_id is not a member who still acts.
+	//   - `aborted`: expected_combatant_id is not a member who still acts (a
+	//     creature that acts with its owner's bonus action is none: its owner's
+	//     part ends for both).
 	EndTurn(context.Context, *connect.Request[v1.EndTurnRequest]) (*connect.Response[v1.EndTurnResponse], error)
 	// MoveCombatant puts a combatant on a square of the grid (RN-21).
 	//
@@ -685,7 +688,8 @@ type CombatServiceClient interface {
 	//     blinded reactor, say, with no sense that reaches it), or the mover is
 	//     defeated, hidden or took the Disengage action, or the same offer already
 	//     waits (NO_OPPORTUNITY), also when a move made it; the reactor is a creature
-	//     that may not attack (CREATURE_CANNOT_ATTACK).
+	//     that may not attack or has no reaction (`acts_on_owner_bonus`)
+	//     (CREATURE_CANNOT_ATTACK).
 	// For an NPC reactor with its reaction spent the master is warned instead (MasterRuleWarning): confirmed, the offer
 	// waits for its attack, which keeps the rule without asking again.
 	OfferOpportunity(context.Context, *connect.Request[v1.OfferOpportunityRequest]) (*connect.Response[v1.OfferOpportunityResponse], error)
@@ -940,7 +944,12 @@ type CombatServiceClient interface {
 	// how many attacks of the Attack action are left (Extra Attack:
 	// options.economy.attacks_left). attack_targets is filled also when the
 	// combatant is off turn, so the app can offer an opportunity attack
-	// (RollAttack, as_reaction) while the reaction is unused.
+	// (RollAttack, as_reaction) while the reaction is unused. The attacks of the
+	// familiar of the Pact of the Chain are enabled, on its turn or off it, when
+	// its warlock can give up an attack and the familiar may react, else their
+	// reason says why not. RollAttack with as_reaction may still refuse an
+	// enabled one while the combat waits (a reaction window, a question for the
+	// master, or for a player an opportunity attack offer).
 	//
 	// A player never gets a hidden combatant among the targets, nor anyone's
 	// armor class.
@@ -973,7 +982,13 @@ type CombatServiceClient interface {
 	// and goes with the rule in confirmed_rules. A line of a stat block is never a
 	// bonus action attack. A step of an NPC's Multiattack that is no attack
 	// (UseCreatureAction) may take the action first: the routine's attacks are all
-	// still to make. With as_reaction the attack is an
+	// still to make. With as_reaction the attack of the
+	// familiar of the Pact of the Chain is one its warlock gives up (SRD 5.1):
+	// accepted only while the warlock is on turn, able to act, with the action
+	// free or an attack of the Attack action left, and the familiar's reaction
+	// unused, for the master too. It spends that reaction and one attack of the
+	// warlock's Attack action, within the attack's own reach or range. It is no
+	// opportunity attack; that familiar has none. Any other as_reaction attack is an
 	// opportunity attack: a melee attack off turn that spends the reaction
 	// instead of the action. Without an opportunity_offer_id the server does not
 	// check the trigger: any target within reach, an ally included, is accepted,
@@ -1018,7 +1033,9 @@ type CombatServiceClient interface {
 	//     cantrip such as Chama Sagrada), the attacker is the target of a weapon
 	//     attack (a spell attack may take its caster), or
 	//     as_reaction is set for an attack that is not melee or on the
-	//     attacker's own turn.
+	//     attacker's own turn (neither is asked of the familiar of the Pact of
+	//     the Chain, whose attack may be ranged and may come in a turn it shares
+	//     with its warlock).
 	//   - `failed_precondition` (EncounterBlocked): NOT_ACTIVE, NOT_YOUR_TURN
 	//     (the attacker is not on turn; not for as_reaction), ACTION_USED,
 	//     BONUS_ACTION_USED, ATTACKS_USED or REACTION_USED (as_reaction), these four
@@ -1028,6 +1045,15 @@ type CombatServiceClient interface {
 	//     With opportunity_offer_id, also REACTION_PENDING while another attack
 	//     on the offer waits, for a reaction window or for its roller's answer
 	//     about a die.
+	//     CREATURE_CANNOT_ATTACK for a creature that may not attack, and for the
+	//     familiar of the Pact of the Chain in any attack but the one its warlock
+	//     gives up (as_reaction, with no offer). That one is refused, to the
+	//     master too, with FAMILIAR_NOT_OWNER_TURN (the warlock is not on turn),
+	//     FAMILIAR_NO_ATTACK_LEFT (the warlock cannot act, or has no attack of
+	//     the Attack action to give up), REACTION_USED (the familiar's reaction
+	//     is used, or an effect takes it away), as any creature that cannot act,
+	//     and while the combat waits for a question or a reaction window; for a
+	//     player, also while an opportunity attack offer on the warlock waits.
 	RollAttack(context.Context, *connect.Request[v1.RollAttackRequest]) (*connect.Response[v1.RollAttackResponse], error)
 	// RollDamage is the second step of an attack that hit: it rolls the damage
 	// of the pending damage with the attack's dice (a critical hit follows the
@@ -1734,6 +1760,18 @@ type CombatServiceClient interface {
 	// same combatant replaces the first. The master does not use it: he sets any mode on
 	// the roll itself.
 	//
+	// The request checks that it is the moment of that attack, refusing with the reason
+	// the attack gives, and it spends nothing. A character, or any
+	// other creature a player plays, asks on its turn. A
+	// commanded creature asks on its owner's turn while it may be ordered and has an
+	// attack left, and the chain's familiar on its warlock's turn while the warlock has
+	// an attack to give up; for these two the request also refuses a defeated target,
+	// and for the commanded creature one that may not attack. Only the attack checks the
+	// rest: reach, cover, ammunition, the limit of a stat block action, and, for
+	// these, the target and the attacks left. So an accepted request does
+	// not say the attack will be. It lives for the turn it was made in (the familiar's,
+	// for its warlock's).
+	//
 	// Errors:
 	//   - `not_found`: the combat, the attacker or the target is not in this campaign's
 	//     open session, or the caller is a player and may not see it.
@@ -1742,7 +1780,8 @@ type CombatServiceClient interface {
 	//   - `invalid_argument`: the reason is not 1 to 120 characters on one line, the mode
 	//     is unspecified, the attack is not one of the attacker's, or the mode asked for
 	//     is not better than the suggestion (then no request is needed).
-	//   - `failed_precondition` (EncounterBlocked): NOT_ACTIVE, NOT_YOUR_TURN.
+	//   - `failed_precondition` (EncounterBlocked): NOT_ACTIVE, NOT_YOUR_TURN, and for
+	//     a commanded creature or the chain's familiar the reasons RollAttack gives it.
 	RequestRollMode(context.Context, *connect.Request[v1.RequestRollModeRequest]) (*connect.Response[v1.RequestRollModeResponse], error)
 	// AnswerRollModeRequest is the master's answer to a request for a better mode:
 	// he decides the mode the attack rolls with, advantage if he approves, the
@@ -1846,8 +1885,13 @@ type CombatServiceClient interface {
 	// Presence) is part of that one action: it goes before, between or after the routine's attacks,
 	// as many times a turn as the step's count, once when the step has no number. With the action
 	// spent and no such step left, the call is refused with `MasterRuleWarning` (ACTION_USED) until
-	// `confirmed_rules` names it. The master alone: the stat block's numbers never reach a player,
-	// who reads the save they made and the damage they take (RN-20).
+	// `confirmed_rules` names it. On an NPC it is the master's alone: the stat block's numbers never
+	// reach a player, who reads the save they made and the damage they take (RN-20).
+	//
+	// A creature its owner's bonus action commands (#874) uses an action of text of its entry, and no other, by its
+	// owner or the master, on the owner's turn. It takes no targets and writes the line; as the first thing the creature
+	// does in that turn it spends the owner's bonus action. A spent bonus action and an owner too far refuse the
+	// player and warn the master (BONUS_ACTION_USED, COMMAND_RANGE).
 	//
 	// On a map, an action with an area (a cone, a line, a sphere) is placed with `origin` or
 	// `direction` as CastSpell places a spell, and the server takes who is inside; without a map the
@@ -1860,15 +1904,17 @@ type CombatServiceClient interface {
 	// (`creature_action_targets`).
 	//
 	// Errors:
-	//   - `not_found`, `permission_denied`: as TakeAction. A player gets `permission_denied`.
+	//   - `not_found`, `permission_denied`: as TakeAction. A player gets `permission_denied`, but for a commanded
+	//     creature of theirs.
 	//   - `invalid_argument`: no action key, a target repeated or too many, or an area chosen for an
 	//     action that has none (or none for one that needs it).
 	//   - `failed_precondition` (MasterRuleWarning): ACTION_USED and ACTION_RANGE, as above.
 	//   - `failed_precondition` (EncounterBlocked): NOT_YOUR_TURN, INCAPACITATED,
 	//     CREATURE_ACTION_RECHARGING, CREATURE_ACTION_NO_USES_LEFT,
-	//     TARGET_DEFEATED, and CREATURE_ACTION_UNAVAILABLE (the combatant is no NPC, its stat block
-	//     has no such action, or the action is an attack roll or a Multiattack: those are made with
-	//     TakeAction).
+	//     TARGET_DEFEATED, and CREATURE_ACTION_UNAVAILABLE (the combatant is neither an NPC nor a commanded
+	//     creature, it has no such action, or the action is an attack roll or a Multiattack: those are made with
+	//     TakeAction). For a commanded creature also COMMAND_OWNER_CANNOT_ACT, BONUS_ACTION_USED, COMMAND_OUT_OF_RANGE,
+	//     CANNOT_ACT and, for a player, ACTION_USED.
 	UseCreatureAction(context.Context, *connect.Request[v1.UseCreatureActionRequest]) (*connect.Response[v1.UseCreatureActionResponse], error)
 	// The master spends the legendary actions of a creature on one of its stat block's options
 	// that the engine does not resolve (kind "text": a gaze, a cantrip, a teleport): the spend is
@@ -2797,8 +2843,9 @@ type CombatServiceHandler interface {
 	//     (ENCOUNTER_ENDED); the initiative is already set, for a player always and
 	//     for the master in an ACTIVE combat (INITIATIVE_ALREADY_SET); the master
 	//     forced the other way of rolling (WRONG_DICE_MODE).
-	//   - `invalid_argument`: neither roll_in_app nor d20_face is set, or the
-	//     face is not 1 to 20.
+	//   - `invalid_argument`: neither roll_in_app nor d20_face is set, the
+	//     face is not 1 to 20, or the combatant has no initiative of its own
+	//     (`acts_on_owner_bonus`).
 	SubmitInitiative(context.Context, *connect.Request[v1.SubmitInitiativeRequest]) (*connect.Response[v1.SubmitInitiativeResponse], error)
 	// SetInitiativeOrder decides the order of combatants tied on the same
 	// initiative total and the same bonus (RN-19): combatant_ids lists them in
@@ -2892,7 +2939,9 @@ type CombatServiceHandler interface {
 	//     for its roller's answer about a die. This holds for the master too, who
 	//     answers it and then ends the turn (a player reads OPPORTUNITY_PENDING
 	//     first).
-	//   - `aborted`: expected_combatant_id is not a member who still acts.
+	//   - `aborted`: expected_combatant_id is not a member who still acts (a
+	//     creature that acts with its owner's bonus action is none: its owner's
+	//     part ends for both).
 	EndTurn(context.Context, *connect.Request[v1.EndTurnRequest]) (*connect.Response[v1.EndTurnResponse], error)
 	// MoveCombatant puts a combatant on a square of the grid (RN-21).
 	//
@@ -3126,7 +3175,8 @@ type CombatServiceHandler interface {
 	//     blinded reactor, say, with no sense that reaches it), or the mover is
 	//     defeated, hidden or took the Disengage action, or the same offer already
 	//     waits (NO_OPPORTUNITY), also when a move made it; the reactor is a creature
-	//     that may not attack (CREATURE_CANNOT_ATTACK).
+	//     that may not attack or has no reaction (`acts_on_owner_bonus`)
+	//     (CREATURE_CANNOT_ATTACK).
 	// For an NPC reactor with its reaction spent the master is warned instead (MasterRuleWarning): confirmed, the offer
 	// waits for its attack, which keeps the rule without asking again.
 	OfferOpportunity(context.Context, *connect.Request[v1.OfferOpportunityRequest]) (*connect.Response[v1.OfferOpportunityResponse], error)
@@ -3381,7 +3431,12 @@ type CombatServiceHandler interface {
 	// how many attacks of the Attack action are left (Extra Attack:
 	// options.economy.attacks_left). attack_targets is filled also when the
 	// combatant is off turn, so the app can offer an opportunity attack
-	// (RollAttack, as_reaction) while the reaction is unused.
+	// (RollAttack, as_reaction) while the reaction is unused. The attacks of the
+	// familiar of the Pact of the Chain are enabled, on its turn or off it, when
+	// its warlock can give up an attack and the familiar may react, else their
+	// reason says why not. RollAttack with as_reaction may still refuse an
+	// enabled one while the combat waits (a reaction window, a question for the
+	// master, or for a player an opportunity attack offer).
 	//
 	// A player never gets a hidden combatant among the targets, nor anyone's
 	// armor class.
@@ -3414,7 +3469,13 @@ type CombatServiceHandler interface {
 	// and goes with the rule in confirmed_rules. A line of a stat block is never a
 	// bonus action attack. A step of an NPC's Multiattack that is no attack
 	// (UseCreatureAction) may take the action first: the routine's attacks are all
-	// still to make. With as_reaction the attack is an
+	// still to make. With as_reaction the attack of the
+	// familiar of the Pact of the Chain is one its warlock gives up (SRD 5.1):
+	// accepted only while the warlock is on turn, able to act, with the action
+	// free or an attack of the Attack action left, and the familiar's reaction
+	// unused, for the master too. It spends that reaction and one attack of the
+	// warlock's Attack action, within the attack's own reach or range. It is no
+	// opportunity attack; that familiar has none. Any other as_reaction attack is an
 	// opportunity attack: a melee attack off turn that spends the reaction
 	// instead of the action. Without an opportunity_offer_id the server does not
 	// check the trigger: any target within reach, an ally included, is accepted,
@@ -3459,7 +3520,9 @@ type CombatServiceHandler interface {
 	//     cantrip such as Chama Sagrada), the attacker is the target of a weapon
 	//     attack (a spell attack may take its caster), or
 	//     as_reaction is set for an attack that is not melee or on the
-	//     attacker's own turn.
+	//     attacker's own turn (neither is asked of the familiar of the Pact of
+	//     the Chain, whose attack may be ranged and may come in a turn it shares
+	//     with its warlock).
 	//   - `failed_precondition` (EncounterBlocked): NOT_ACTIVE, NOT_YOUR_TURN
 	//     (the attacker is not on turn; not for as_reaction), ACTION_USED,
 	//     BONUS_ACTION_USED, ATTACKS_USED or REACTION_USED (as_reaction), these four
@@ -3469,6 +3532,15 @@ type CombatServiceHandler interface {
 	//     With opportunity_offer_id, also REACTION_PENDING while another attack
 	//     on the offer waits, for a reaction window or for its roller's answer
 	//     about a die.
+	//     CREATURE_CANNOT_ATTACK for a creature that may not attack, and for the
+	//     familiar of the Pact of the Chain in any attack but the one its warlock
+	//     gives up (as_reaction, with no offer). That one is refused, to the
+	//     master too, with FAMILIAR_NOT_OWNER_TURN (the warlock is not on turn),
+	//     FAMILIAR_NO_ATTACK_LEFT (the warlock cannot act, or has no attack of
+	//     the Attack action to give up), REACTION_USED (the familiar's reaction
+	//     is used, or an effect takes it away), as any creature that cannot act,
+	//     and while the combat waits for a question or a reaction window; for a
+	//     player, also while an opportunity attack offer on the warlock waits.
 	RollAttack(context.Context, *connect.Request[v1.RollAttackRequest]) (*connect.Response[v1.RollAttackResponse], error)
 	// RollDamage is the second step of an attack that hit: it rolls the damage
 	// of the pending damage with the attack's dice (a critical hit follows the
@@ -4175,6 +4247,18 @@ type CombatServiceHandler interface {
 	// same combatant replaces the first. The master does not use it: he sets any mode on
 	// the roll itself.
 	//
+	// The request checks that it is the moment of that attack, refusing with the reason
+	// the attack gives, and it spends nothing. A character, or any
+	// other creature a player plays, asks on its turn. A
+	// commanded creature asks on its owner's turn while it may be ordered and has an
+	// attack left, and the chain's familiar on its warlock's turn while the warlock has
+	// an attack to give up; for these two the request also refuses a defeated target,
+	// and for the commanded creature one that may not attack. Only the attack checks the
+	// rest: reach, cover, ammunition, the limit of a stat block action, and, for
+	// these, the target and the attacks left. So an accepted request does
+	// not say the attack will be. It lives for the turn it was made in (the familiar's,
+	// for its warlock's).
+	//
 	// Errors:
 	//   - `not_found`: the combat, the attacker or the target is not in this campaign's
 	//     open session, or the caller is a player and may not see it.
@@ -4183,7 +4267,8 @@ type CombatServiceHandler interface {
 	//   - `invalid_argument`: the reason is not 1 to 120 characters on one line, the mode
 	//     is unspecified, the attack is not one of the attacker's, or the mode asked for
 	//     is not better than the suggestion (then no request is needed).
-	//   - `failed_precondition` (EncounterBlocked): NOT_ACTIVE, NOT_YOUR_TURN.
+	//   - `failed_precondition` (EncounterBlocked): NOT_ACTIVE, NOT_YOUR_TURN, and for
+	//     a commanded creature or the chain's familiar the reasons RollAttack gives it.
 	RequestRollMode(context.Context, *connect.Request[v1.RequestRollModeRequest]) (*connect.Response[v1.RequestRollModeResponse], error)
 	// AnswerRollModeRequest is the master's answer to a request for a better mode:
 	// he decides the mode the attack rolls with, advantage if he approves, the
@@ -4287,8 +4372,13 @@ type CombatServiceHandler interface {
 	// Presence) is part of that one action: it goes before, between or after the routine's attacks,
 	// as many times a turn as the step's count, once when the step has no number. With the action
 	// spent and no such step left, the call is refused with `MasterRuleWarning` (ACTION_USED) until
-	// `confirmed_rules` names it. The master alone: the stat block's numbers never reach a player,
-	// who reads the save they made and the damage they take (RN-20).
+	// `confirmed_rules` names it. On an NPC it is the master's alone: the stat block's numbers never
+	// reach a player, who reads the save they made and the damage they take (RN-20).
+	//
+	// A creature its owner's bonus action commands (#874) uses an action of text of its entry, and no other, by its
+	// owner or the master, on the owner's turn. It takes no targets and writes the line; as the first thing the creature
+	// does in that turn it spends the owner's bonus action. A spent bonus action and an owner too far refuse the
+	// player and warn the master (BONUS_ACTION_USED, COMMAND_RANGE).
 	//
 	// On a map, an action with an area (a cone, a line, a sphere) is placed with `origin` or
 	// `direction` as CastSpell places a spell, and the server takes who is inside; without a map the
@@ -4301,15 +4391,17 @@ type CombatServiceHandler interface {
 	// (`creature_action_targets`).
 	//
 	// Errors:
-	//   - `not_found`, `permission_denied`: as TakeAction. A player gets `permission_denied`.
+	//   - `not_found`, `permission_denied`: as TakeAction. A player gets `permission_denied`, but for a commanded
+	//     creature of theirs.
 	//   - `invalid_argument`: no action key, a target repeated or too many, or an area chosen for an
 	//     action that has none (or none for one that needs it).
 	//   - `failed_precondition` (MasterRuleWarning): ACTION_USED and ACTION_RANGE, as above.
 	//   - `failed_precondition` (EncounterBlocked): NOT_YOUR_TURN, INCAPACITATED,
 	//     CREATURE_ACTION_RECHARGING, CREATURE_ACTION_NO_USES_LEFT,
-	//     TARGET_DEFEATED, and CREATURE_ACTION_UNAVAILABLE (the combatant is no NPC, its stat block
-	//     has no such action, or the action is an attack roll or a Multiattack: those are made with
-	//     TakeAction).
+	//     TARGET_DEFEATED, and CREATURE_ACTION_UNAVAILABLE (the combatant is neither an NPC nor a commanded
+	//     creature, it has no such action, or the action is an attack roll or a Multiattack: those are made with
+	//     TakeAction). For a commanded creature also COMMAND_OWNER_CANNOT_ACT, BONUS_ACTION_USED, COMMAND_OUT_OF_RANGE,
+	//     CANNOT_ACT and, for a player, ACTION_USED.
 	UseCreatureAction(context.Context, *connect.Request[v1.UseCreatureActionRequest]) (*connect.Response[v1.UseCreatureActionResponse], error)
 	// The master spends the legendary actions of a creature on one of its stat block's options
 	// that the engine does not resolve (kind "text": a gaze, a cantrip, a teleport): the spend is

@@ -291,6 +291,7 @@
       <div class="sheet" [class.sheet--pnotes]="!vm.isMaster">
         <app-ability-medallions class="sheet__abilities" [abilities]="full.abilities" />
         <app-combat-column class="sheet__combat" [sheet]="full" [vitals]="vitals()" [liveSlots]="hasLiveSlots()" (spellOpened)="describeSpell($event)">
+          <app-prepared-line prepared [vm]="vm" [sheet]="full" [vitals]="vitals()" [news]="formTick()" (changed)="reloadQuietly()" />
           <!-- The live counters of an open session (PM-07b 7), right after the combat numbers. -->
           @if (vitals(); as live) {
             <app-resource-counters resources [vitals]="live" [campaignId]="vm.campaignId" [viewer]="vm.isMaster ? 'master' : 'owner'" />
@@ -389,3 +390,4 @@
     }
   }
 }
+<app-leave-question [leave]="leave" />

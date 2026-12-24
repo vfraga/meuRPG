@@ -18,7 +18,7 @@ import {
 } from './combat-support';
 import { aurora, auroraSheet, beginPlacedCombatRPC, nael, naelSheet, orla, orlaSheet } from './rests-support';
 import { duplicateField, goblinsAway, nextTurnOfPensantus, openCombatCast, spellsTable } from './duplicates-support';
-import { castSheet, choiceCard, openCastOf, pickChoice, pickSlotRadio, pickTargetOf, tableForCasting } from './casting-support';
+import { castSheet, choiceCard, openCastOf, pickChoice, pickSlotRadio, pickTargetOf, shareRays, tableForCasting, tableForRays } from './casting-support';
 import { pickRadio } from './move-support';
 import { salvia, salviaSheet } from './creatures-combat-support';
 import { tableForMaps } from './maps-support';
@@ -34,6 +34,7 @@ import { openCombatPanel, openOrderRow, openTurn } from './combat-layout';
 import { waitForEncounterRevision } from './revision-support';
 import { expectScreenPasses, open, sizeOf } from './a11y-support';
 import { createSheetRPC, emptyTable } from './table-sheet-support';
+import { createEntryRPC } from './content-support';
 
 /** Casting, the fallen, Escudo, conditions and the master's other amount (Etapa 6,
  * slice 6.5c; E6-09, E6-13, E6-28 to E6-31): every step of the cast sheet, the
@@ -1664,6 +1665,128 @@ for (const [scheme, width] of [['light', 1280], ['dark', 390]] as const) {
   test(`o truque do alto elfo na ficha e ao conjurar passa no axe e nas conferências de layout no tema ${scheme === 'light' ? 'claro' : 'escuro'}, a ${width} px`, { tag: ['@a11y', '@MR-048', '@RN-33'] }, async ({ browser }) => {
     test.setTimeout(180_000);
     await scanHighElfCantrip(browser, scheme, width);
+  });
+}
+
+// Mending out of combat on the caster's own creatures (#874): a hurt one to choose, a full one off with its reason, the
+// cast waiting for the master and what it gave back once concluded, at a phone, a tablet and a computer.
+async function scanMendingScreens(browser: Browser, colorScheme: 'light' | 'dark'): Promise<void> {
+  const contexts = await Promise.all(
+    (['Mestre Teste', 'Jogador Teste'] as const).map((user) =>
+      browser.newContext({ storageState: authStatePath(user), colorScheme, viewport: { width: 390, height: 844 } }),
+    ),
+  );
+  const [m, p] = await Promise.all(contexts.map((c) => c.newPage()));
+  let campaignId = '';
+  const scanWidths = async (page: Page, screen: string, shown: () => Locator, open?: () => Promise<void>) => {
+    for (const width of [390, 768, 1280]) {
+      await page.setViewportSize({ width, height: width < 768 ? 844 : 800 });
+      await open?.();
+      await expect(shown()).toBeVisible();
+      await expectScreenPasses(page, `${screen} (${colorScheme}, ${width}px)`);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+  };
+  try {
+    await Promise.all([m.goto('/'), p.goto('/')]);
+    const table = await tableForMaps(m, p, `Acessibilidade consertar ${Date.now()}`, false, { cantripKeys: ['spell:mending'] }, { ...pensantus, level: 5 });
+    campaignId = table.campaignId;
+    const automaton = await createEntryRPC(m, campaignId, 'tableCreature', {
+      namePt: 'Autômato',
+      baseKey: 'monster:animated-armor',
+      hitPoints: 31,
+      mendingDice: '2d6',
+    });
+    const ids: string[] = [];
+    for (const name of ['Relógio', 'Sino']) {
+      const given = await callRPC(m, 'meurpg.characters.v1.CharacterService/GiveCreature', { campaignId, characterId: table.characterId, monsterKey: automaton, name });
+      expect(given.ok(), await given.text()).toBeTruthy();
+      ids.push((await given.json()).creature.id as string);
+    }
+    const hurt = await callRPC(m, 'meurpg.characters.v1.CharacterService/AdjustCreatureHitPoints', { campaignId, creatureId: ids[0], damage: 20 });
+    expect(hurt.ok(), await hurt.text()).toBeTruthy();
+    await startSessionRPC(m, campaignId);
+    await openSessionPage(p, campaignId);
+    await openSessionPage(m, campaignId, 'grupo');
+
+    await openSheetTab(p);
+    const sheet = await openCastOf(p, 'Consertar');
+    await expect(choiceCard(sheet, 'Sino').locator('input')).toBeDisabled();
+    await expect(sheet.getByText('Já está com todos os pontos de vida.')).toBeVisible();
+    await scanWidths(p, 'Consertar, a criatura ferida e a inteira', () => choiceCard(sheet, 'Relógio'));
+    await pickTargetOf(sheet, 'Relógio');
+    await sheet.locator('button.cast').click();
+    await expect(sheet.getByText(/Conjurando \(1 min\)/)).toBeVisible();
+    await scanWidths(p, 'Consertar, a conjuração esperando', () => sheet.getByText(/Conjurando \(1 min\)/));
+    await sheet.getByRole('button', { name: 'Fechar' }).last().click();
+
+    await m.locator('app-casting-panel').getByRole('button', { name: 'Concluir conjuração de Consertar' }).click();
+    const log = () => p.locator('app-casting-panel').locator('.casting__log li').filter({ hasText: /Relógio recuperou \d+ PV/ });
+    await expect(log()).toBeVisible();
+    await scanWidths(p, 'Consertar, o resultado', log, async () => {
+      await openSheetTab(p);
+    });
+  } finally {
+    if (campaignId) {
+      await endOpenSessionRPC(m, campaignId);
+    }
+    await Promise.all(contexts.map((c) => c.close()));
+  }
+}
+
+for (const [colorScheme, theme] of [['light', 'claro'], ['dark', 'escuro']] as const) {
+  test(`Consertar numa criatura de quem conjura passa no axe e nas conferências de layout no tema ${theme}`, { tag: ['@a11y', '@MR-048'] }, async ({ browser }) => {
+    test.setTimeout(240_000);
+    await scanMendingScreens(browser, colorScheme);
+  });
+}
+
+/** The d20 of each ray (#947): the rows empty, with one bad number, and with a pair for each ray. */
+async function scanRayScreens(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  const viewport = { width, height: 900 };
+  const master = await browser.newContext({ storageState: authStatePath('Mestre Teste'), colorScheme, viewport });
+  const player = await browser.newContext({ storageState: authStatePath('Jogador Teste'), colorScheme, viewport });
+  const m = await master.newPage();
+  const p = await player.newPage();
+  const where = `(${colorScheme}, ${width}px)`;
+  let campaignId = '';
+  try {
+    await m.goto('/');
+    await p.goto('/');
+    const table = await tableForRays(m, p, `Acessibilidade raios ${Date.now()}`);
+    campaignId = table.campaignId;
+    await openSessionPage(p, campaignId);
+    const sheet = await shareRays(p);
+    await expectScreenPasses(p, `Raio Ardente, um d20 por raio, campos vazios ${where}`);
+
+    await sheet.getByLabel('d20 do raio 1, Goblin 1').fill('15');
+    await sheet.getByLabel('d20 do raio 2, Goblin 1').fill('24');
+    await expect(sheet.getByText('Digite um número de 1 a 20')).toBeVisible();
+    await expectScreenPasses(p, `Raio Ardente, um número inválido ${where}`);
+
+    await pickRadio(sheet, 'Desvantagem');
+    await sheet.getByLabel(/Motivo/).fill('fumaça');
+    await sheet.getByLabel('Primeiro d20 do raio 1, Goblin 1').fill('15');
+    await sheet.getByLabel('Segundo d20 do raio 1, Goblin 1').fill('9');
+    await expect(sheet.getByText(/Conta o menor: 9 \+/)).toBeVisible();
+    await expectScreenPasses(p, `Raio Ardente, um par por raio ${where}`);
+  } finally {
+    if (campaignId) {
+      await endOpenSessionRPC(m, campaignId);
+    }
+    await master.close();
+    await player.close();
+  }
+}
+
+for (const [colorScheme, width, name] of [
+  ['light', 1280, 'no tema claro, no desktop'],
+  ['light', 390, 'no tema claro, no celular'],
+  ['dark', 1280, 'no tema escuro, no desktop'],
+  ['dark', 390, 'no tema escuro, no celular'],
+] as const) {
+  test(`o d20 de cada raio passa no axe e nas conferências de layout ${name}`, { tag: ['@a11y', '@MR-014', '@RN-18'] }, async ({ browser }) => {
+    await scanRayScreens(browser, colorScheme, width);
   });
 }
 

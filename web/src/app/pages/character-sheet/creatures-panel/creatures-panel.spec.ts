@@ -21,6 +21,7 @@ import {
   raven,
   summonAnswer,
 } from '../../../core/creatures/creatures-testing';
+import { summonCircle } from '../../../core/creatures/summon-circle-testing';
 import { OpenSessions } from '../../../core/play/open-sessions';
 import { CreaturesPanel } from './creatures-panel';
 import { nextTurn } from '../../../../test-settle';
@@ -125,6 +126,23 @@ describe('CreaturesPanel (E9-10, MR-037, RN-20)', () => {
     );
   });
 
+  it("a feature's summon with no use left that a slot may pay says the slot (#874)", async () => {
+    const feature = familiarSpell(undefined, {
+      spellKey: 'spell:feature-chamado@mesa',
+      namePt: 'Chamado da Matilha',
+      canRitual: false,
+      grantedBy: 'feature:chamado@mesa',
+      resourceKey: 'chamados',
+      usesLeft: 0,
+      slotMinLevel: 2,
+      circles: [summonCircle(2, [{ count: 1 }])],
+    });
+    const { el, flat } = await setup({ access: { spells: [feature] } });
+    expect(flat(el.querySelector('.cast__cost'))).toContain(
+      'Gasta um espaço de 2º nível ou maior. Só durante uma sessão, fora de combate.',
+    );
+  });
+
   it('a druid without a spell or a creature is told to ask the master, with no cast button', async () => {
     const { el, flat } = await setup({ wildShape: true });
     expect(flat(el.querySelector('.empty'))).toBe(
@@ -216,6 +234,8 @@ describe('CreaturesPanel (E9-10, MR-037, RN-20)', () => {
     const { el } = await setup({ access: FAMILIAR(), creatures: [creature('cr-1', 'Nanquim')] });
     el.querySelector<HTMLButtonElement>('.cast__btn')!.click();
     expect(dialogOpen).toHaveBeenCalledTimes(1);
+    // The sheet closes itself, after its own question (#1641).
+    expect(dialogOpen.mock.calls[0][1].closeOnNavigation).toBe(false);
     const data = dialogOpen.mock.calls[0][1].data;
     expect(data).toMatchObject({
       campaignId: 'camp-1',
@@ -440,6 +460,26 @@ describe('CreaturesPanel (E9-10, MR-037, RN-20)', () => {
     await settle();
     await settle();
     expect(document.activeElement?.textContent?.trim()).toBe('Criaturas');
+  });
+
+  // How long a summoned creature stays (#874).
+  const icons = (card: Element | null) =>
+    Array.from(card?.querySelectorAll('mat-icon') ?? [], (i) => i.textContent?.trim());
+
+  it('says on the card until when the creature stays, with the clock', async () => {
+    const stays = creature('cr-A', 'Canhão', { staysPt: 'Fica por até 1 hora.' });
+    const { el, flat } = await setup({ creatures: [stays] });
+    const card = el.querySelector('app-creature-card');
+    expect(flat(card)).toContain('Fica por até 1 hora.');
+    expect(icons(card)).toContain('schedule');
+  });
+
+  // Passes today: a guard.
+  it('draws no line and no clock for a creature with no time', async () => {
+    const { el, flat } = await setup({ creatures: [creature('cr-A', 'Nanquim')] });
+    const card = el.querySelector('app-creature-card');
+    expect(flat(card)).not.toContain('Fica por até');
+    expect(icons(card)).not.toContain('schedule');
   });
 });
 

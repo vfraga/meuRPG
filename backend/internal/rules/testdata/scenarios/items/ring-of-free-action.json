@@ -1,0 +1,34 @@
+{
+  "row": "item:ring-of-free-action",
+  "rule": "While worn, difficult terrain costs no extra movement, and magic can neither reduce the speed nor paralyze or restrain the wearer.",
+  "setup": {
+    "character": "unarmored",
+    "attuned": true
+  },
+  "expect": [
+    {
+      "read": "flag",
+      "target": "ignore_difficult_terrain",
+      "gained": true
+    },
+    {
+      "read": "hint",
+      "mode": "note",
+      "gained": true
+    }
+  ],
+  "expect_inactive": [
+    {
+      "setup": {
+        "character": "unarmored",
+        "attuned": false
+      },
+      "why": "not attuned"
+    }
+  ],
+  "unread": [
+    "difficult terrain a spell makes",
+    "magic that cuts the speed, paralyzes or restrains"
+  ],
+  "notes": ""
+}

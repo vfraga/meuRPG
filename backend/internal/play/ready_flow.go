@@ -147,6 +147,9 @@ func (f *readyFlow) checkAction() error {
 	opts := f.take.opts
 	switch f.call.kind {
 	case readiedAttack:
+		if err := mayAttack(f.take.who); err != nil {
+			return err
+		}
 		i := slices.IndexFunc(opts.GetAttacks(), func(a *rulesv1.AttackOption) bool { return a.GetAttack().GetKey() == f.call.key })
 		if f.call.key == "" || i < 0 {
 			return errReadyAction("the attack is not one the combatant has")

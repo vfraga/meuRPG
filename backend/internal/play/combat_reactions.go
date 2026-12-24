@@ -16,6 +16,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/play/critdice"
+	"github.com/PuraFome/meuRPG/backend/internal/play/critrule"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -109,7 +110,7 @@ func (s *Service) openHit(ctx context.Context, c *combatTx, cs []playdb.Combatan
 	// The table's critical rule (RN-24), read in this transaction: the dice to
 	// roll, doubled or not, and the maximum that comes without rolling. A hit that
 	// is not a critical one rolls its dice as they are.
-	count, fixed := combat.CriticalDice(rules.DiceFormula{Count: dmg.Count, Sides: dmg.Sides}, critical, criticalRuleOf(c.rules))
+	count, fixed := combat.CriticalDice(rules.DiceFormula{Count: dmg.Count, Sides: dmg.Sides}, critical, critrule.RuleOf(c.rules))
 	p, err := c.q.InsertPendingDamage(ctx, playdb.InsertPendingDamageParams{
 		EncounterID: c.enc.ID, AttackerID: &attacker.ID, TargetID: target.ID, AttackKey: key, Status: status, Critical: critical,
 		DiceCount: clamp32(count, 0, 100), CriticalMax: clamp32(fixed, 0, 10000), CriticalMaxRule: critical && c.rules.CriticalMaxPlusRoll,

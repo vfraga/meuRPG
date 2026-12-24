@@ -98,6 +98,9 @@ export function spellLine(spell: CastingSpell): string {
   );
 }
 
+/** The one spell that takes a creature as its target. */
+export const MENDING = 'spell:mending';
+
 /** Which way a spell is cast: with a slot (or a cantrip) or as a ritual. */
 export type CastWay = 'slot' | 'ritual';
 
@@ -246,26 +249,29 @@ export function targetRows(
   master = false,
 ): TargetRow[] {
   const reach = new Map<string, CastingReach>(spell.reach.map((r) => [r.characterId, r]));
-  return targets.map((t) => {
-    const r = reach.get(t.characterId);
-    const self = t.characterId === casterId;
-    const distance = t.distanceKnown && !self ? `a ${metersText(t.distanceFt)}` : '';
-    const detail = joinDots(
-      [t.npc ? 'NPC que o mestre mostrou' : '', distance].filter((x) => x !== ''),
-    );
-    const why = r && !r.inRange ? r.reasonPt : '';
-    const warn = master && !REFUSED_TO_ALL.includes(why) ? why : '';
-    return {
-      id: t.characterId,
-      name: t.name,
-      npc: t.npc,
-      detail,
-      enabled: warn !== '' || (r?.inRange ?? true),
-      reason: warn ? '' : why,
-      ...(warn ? { warn } : {}),
-      self,
-    };
-  });
+  // A creature of the caster's is Mending's target alone (`creatureRows`).
+  return targets
+    .filter((t) => !t.creatureId)
+    .map((t) => {
+      const r = reach.get(t.characterId);
+      const self = t.characterId === casterId;
+      const distance = t.distanceKnown && !self ? `a ${metersText(t.distanceFt)}` : '';
+      const detail = joinDots(
+        [t.npc ? 'NPC que o mestre mostrou' : '', distance].filter((x) => x !== ''),
+      );
+      const why = r && !r.inRange ? r.reasonPt : '';
+      const warn = master && !REFUSED_TO_ALL.includes(why) ? why : '';
+      return {
+        id: t.characterId,
+        name: t.name,
+        npc: t.npc,
+        detail,
+        enabled: warn !== '' || (r?.inRange ?? true),
+        reason: warn ? '' : why,
+        ...(warn ? { warn } : {}),
+        self,
+      };
+    });
 }
 
 /** The server's reasons for a row it refuses, the master's too: Mage Armor on somebody in armor, and Magic Weapon on
@@ -331,7 +337,7 @@ export function namesList(names: readonly string[]): string {
 
 /** The roll of a healing or temporary-hit-points cast, as the sheet writes it: "1d8 (6) + 3 (modificador) + 3 (Discípulo da Vida: 2 + nível da magia) = 12". */
 export function rollLine(cast: OutsideCast, extra: number): string {
-  if (cast.diceCount === 0 && cast.rollTotal === 0) {
+  if (cast.faces.length === 0 && cast.rollTotal === 0) {
     return '';
   }
   const sum = cast.faces.reduce((a, b) => a + b, 0);
@@ -470,6 +476,12 @@ export function endsConcentrationOf(
 
 /** One line of the session's casts, as the viewer may read it: "Ilaria conjurou Curar Ferimentos em Toren e Brisa". */
 export function logLine(cast: OutsideCast): string {
+  // What a creature got back from Mending is said too; only who may read it gets the target (RN-20).
+  const mended = cast.spellKey === MENDING ? cast.targets.filter((t) => t.amount > 0) : [];
+  return [castLine(cast), ...mended.map(targetSentence)].join(' ');
+}
+
+function castLine(cast: OutsideCast): string {
   const who = cast.casterName;
   const names = namesList(cast.targets.map((t) => t.name));
   const on = names ? ` em ${names}` : '';
@@ -486,36 +498,3 @@ export function logLine(cast: OutsideCast): string {
       : '';
   return `${who} conjurou ${cast.spellNamePt}${ritual}${on}${end}.`;
 }
-
-// ---- the master's queue ----
-
-/** The queue card's title: the spell, and "(ritual)" when it is cast as one ("Alarme (ritual)"). */
-export function queueTitle(cast: OutsideCast): string {
-  return cast.ritual ? `${cast.spellNamePt} (ritual)` : cast.spellNamePt;
-}
-
-/**
- * The queue card's line under the title: who casts, the slot (none for a ritual or a cantrip) and how long the casting
- * takes ("Pensantus · 11 minutos", "Pensantus · espaço de 3º nível · 1 hora"). The app keeps no clock, so it never says how
- * much of that time has passed: the master decides when it has.
- */
-export function queueLine(cast: OutsideCast): string {
-  const slot =
-    cast.slotLevel > 0
-      ? cast.slotPact
-        ? `espaço de pacto de ${circleLabel(cast.slotLevel)}`
-        : `espaço de ${circleLabel(cast.slotLevel)}`
-      : '';
-  return joinDots(
-    [
-      cast.casterName,
-      slot,
-      cast.castingMinutes > 0 ? minutesWords(cast.castingMinutes) : '',
-    ].filter((p) => p !== ''),
-  );
-}
-
-/** The note under the queue: outside a combat there is no clock, so the master is the one who says the time has passed. */
-export const QUEUE_NOTE_BEFORE = 'Fora do combate não há relógio: a conjuração termina quando ';
-export const QUEUE_NOTE_STRONG = 'você confirma';
-export const QUEUE_NOTE_AFTER = ' que o tempo passou.';

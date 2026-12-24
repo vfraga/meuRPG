@@ -413,6 +413,62 @@ describe('LevelUpPage', () => {
     expect(text(f)).toContain('Passo 2 de 5 · Habilidades');
   });
 
+  describe('an ability with a negative manual bonus (#1704)', () => {
+    const WHY = 'Tem bônus manual negativo. Tire-o antes de aumentar.';
+    const blocked = () =>
+      wizardOptions({
+        preparedMaxAfter: 3,
+        feats: featOptions(),
+        blockedAbilities: [{ ability: Ability.STRENGTH, reasonPt: WHY }],
+      });
+    const rowOf = (f: ComponentFixture<LevelUpPage>, name: string) =>
+      Array.from(el(f).querySelectorAll<HTMLElement>('app-abilities-step .row')).find((r) =>
+        r.querySelector('.row__name')?.textContent?.includes(name),
+      )!;
+    const inputOf = (f: ComponentFixture<LevelUpPage>, name: string) =>
+      rowOf(f, name).querySelector<HTMLInputElement>('input')!;
+
+    for (const form of ['+2 em uma habilidade', '+1 em duas']) {
+      it(`is off in "${form}", reachable, with the server's reason, and a tap does nothing`, async () => {
+        const f = await setup(blocked());
+        if (form === '+1 em duas') {
+          await click(f, el(f).querySelectorAll('input[name="asi-mode"]')[1]);
+        }
+        const input = inputOf(f, 'Força');
+        expect(input.getAttribute('aria-disabled')).toBe('true');
+        expect(input.disabled).toBe(false);
+        expect(rowOf(f, 'Força').classList).toContain('row--off');
+        const said = input
+          .getAttribute('aria-describedby')!
+          .split(' ')
+          .map((id) => el(f).querySelector(`#${id}`)?.textContent?.trim());
+        const score = rowOf(f, 'Força').querySelector('.row__n')?.textContent?.trim();
+        expect(said).toEqual([score, WHY]);
+        await click(f, input);
+        expect(input.checked).toBe(false);
+        expect(text(f)).toMatch(/Faltam? escolher/);
+        // The others stay as they are.
+        await click(f, inputOf(f, 'Inteligência'));
+        expect(inputOf(f, 'Inteligência').checked).toBe(true);
+        expect(inputOf(f, 'Inteligência').getAttribute('aria-disabled')).toBeNull();
+      });
+    }
+
+    it("leaves a feat's own list free", async () => {
+      const f = await setup(blocked());
+      await click(f, el(f).querySelector('input[name="asi-take"][type="radio"]:not(:checked)'));
+      const feats = el(f).querySelectorAll<HTMLInputElement>('app-feat-picker input[type="radio"]');
+      await click(f, feats[1]);
+      const strength = el(f).querySelector<HTMLInputElement>('.ability input')!;
+      expect(strength.closest('.ability')?.textContent).toContain('Força');
+      expect(strength.disabled).toBe(false);
+      await click(f, strength);
+      const sent = client.preview.mock.calls.at(-1)![2];
+      expect(sent).toMatchObject({ abilityIncrease: { strength: 1 } });
+      expect(text(f)).not.toContain(WHY);
+    });
+  });
+
   describe('the class step: "Subir em qual classe?"', () => {
     const twoClassChoices = () => [
       classChoice({
@@ -1464,6 +1520,9 @@ describe('LevelUpPage', () => {
         el(f).querySelector('#pick-prepared .list__lead--strong')?.textContent?.trim();
 
       expect(lead()).toBe('Prepare mais 2.');
+      expect(text(f)).toContain(
+        'Aqui entram só as novas vagas. As magias já preparadas você troca em “Preparar magias”, depois de um descanso longo.',
+      );
       await click(f, el(f).querySelector('#pick-prepared .row__input'));
       expect(lead()).toBe('Prepare mais 1.');
       await click(f, el(f).querySelectorAll('#pick-prepared .row__input')[1]);

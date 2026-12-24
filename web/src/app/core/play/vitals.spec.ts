@@ -45,6 +45,23 @@ describe('applyVitals', () => {
     ).toBe(17);
   });
 
+  it('takes the window to prepare spells opening and closing at the same revision, never from an older copy', () => {
+    const shut = [pensantusVitals({ revision: 5, prepareOpen: false })];
+    const open = [pensantusVitals({ revision: 5, prepareOpen: true })];
+    expect(
+      applyVitals(shut, pensantusVitals({ revision: 5, prepareOpen: true }))[0].prepareOpen,
+    ).toBe(true);
+    expect(
+      applyVitals(open, pensantusVitals({ revision: 5, prepareOpen: false }))[0].prepareOpen,
+    ).toBe(false);
+    expect(
+      applyVitals(shut, pensantusVitals({ revision: 4, prepareOpen: true }))[0].prepareOpen,
+    ).toBe(false);
+    expect(
+      applyVitals(open, pensantusVitals({ revision: 4, prepareOpen: false }))[0].prepareOpen,
+    ).toBe(true);
+  });
+
   it('takes the closing of the attunement window at the same revision, and never its reopening', () => {
     const open = [pensantusVitals({ revision: 5, attunementOpen: true })];
     expect(

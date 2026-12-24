@@ -141,6 +141,7 @@ export class ActionSheets {
       campaignId: this.ctx.campaignId(),
       encounterId: e.id,
       combatantId: who,
+      master: this.ctx.isMaster(),
       state: this.ctx.state(),
       // Their own options for the character, the creature's for one of theirs.
       jumps: () =>

@@ -78,7 +78,7 @@ func (s *Service) checkGrappleManeuver(ctx context.Context, c *combatTx, campaig
 	if err != nil {
 		return link.Maneuver{}, err
 	}
-	return m, s.grappleManeuverRefusal(c, who, usesLeftOf(vit)[m.Resource], v)
+	return m, s.grappleManeuverRefusal(c, who, link.UsesLeft(vit)[m.Resource], v)
 }
 
 // spendGrappleManeuver spends what the maneuver costs: one use and the bonus action.
@@ -134,7 +134,7 @@ func (s *Service) grappleManeuverOptions(ctx context.Context, campaignID string,
 			if err != nil {
 				return nil, err
 			}
-			left = usesLeftOf(vit)
+			left = link.UsesLeft(vit)
 		}
 		opt := &playv1.ManeuverGrappleOption{Key: m.Key, NamePt: m.NamePT, Sides: clamp32(m.Sides, 0, 100), UsesLeft: left[m.Resource], Enabled: true}
 		switch {

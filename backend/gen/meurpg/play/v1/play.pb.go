@@ -660,14 +660,19 @@ type CastSummonRequest struct {
 	// True: cast as a ritual, spending no slot (Convocar Familiar, by a
 	// character that casts rituals). False: cast with `slot`.
 	Ritual bool `protobuf:"varint,4,opt,name=ritual,proto3" json:"ritual,omitempty"`
-	// The slot, for a cast that is not a ritual.
+	// The slot, for a cast that is not a ritual. With `granted_by`, it is the slot that pays the feature's summon
+	// (see `granted_by`).
 	Slot *SpellSlot `protobuf:"bytes,5,opt,name=slot,proto3" json:"slot,omitempty"`
 	// What it brings.
 	Summon *SummonChoice `protobuf:"bytes,6,opt,name=summon,proto3" json:"summon,omitempty"`
 	// A UUID the app generates once for this casting and sends again on a retry.
 	IdempotencyKey string `protobuf:"bytes,7,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
 	// The feature that gives the summon (its key, SummonSpellOptions.granted_by): the casting spends a use of
-	// the feature's resource, and is neither a ritual nor cast with a slot. Empty for the character's own spells.
+	// the feature's resource and is never a ritual. When the summon's `slot_min_level` is above 0 and no use is
+	// left, `slot` (normal or pact, of at least that circle) pays instead: the slot is spent, the circle changes
+	// nothing and it is not a spell cast. Refused: a slot when `slot_min_level` is 0 or the circle is below it
+	// (invalid_argument), a slot while a use is left (failed_precondition, no detail), no free slot of the circle
+	// (NO_SLOT) and no use with no slot (NO_USES). Empty for the character's own spells.
 	GrantedBy     string `protobuf:"bytes,8,opt,name=granted_by,json=grantedBy,proto3" json:"granted_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1897,6 +1902,11 @@ type CharacterVitals struct {
 	// 16); 0 without one. The session's panels show the larger of it and the armor class. Only the
 	// master and the character's player read it, like the rest of the vitals.
 	ArmorClassMin int32 `protobuf:"varint,106,opt,name=armor_class_min,json=armorClassMin,proto3" json:"armor_class_min,omitempty"`
+	// The window to change the prepared spells is open: the master's long rest opens it for a
+	// character whose class prepares, and the player's save (with the same list too) spends it
+	// (SRD 5.1). A short rest neither opens nor closes it. The master needs no window. Only the
+	// master and the character's player read it.
+	PrepareOpen   bool `protobuf:"varint,107,opt,name=prepare_open,json=prepareOpen,proto3" json:"prepare_open,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2104,6 +2114,13 @@ func (x *CharacterVitals) GetArmorClassMin() int32 {
 		return x.ArmorClassMin
 	}
 	return 0
+}
+
+func (x *CharacterVitals) GetPrepareOpen() bool {
+	if x != nil {
+		return x.PrepareOpen
+	}
+	return false
 }
 
 // ActiveState is a temporary state that is on for a character. The numbers about the
@@ -6606,7 +6623,7 @@ const file_meurpg_play_v1_play_proto_rawDesc = "" +
 	"\baudience\x18\a \x01(\v2\x1d.meurpg.play.v1.ImageAudienceR\baudience\"a\n" +
 	"\rImageAudience\x125\n" +
 	"\x04kind\x18\x01 \x01(\x0e2!.meurpg.play.v1.ImageAudienceKindR\x04kind\x12\x19\n" +
-	"\buser_ids\x18\x02 \x03(\tR\auserIds\"\xcf\n" +
+	"\buser_ids\x18\x02 \x03(\tR\auserIds\"\xf2\n" +
 	"\n" +
 	"\x0fCharacterVitals\x12!\n" +
 	"\fcharacter_id\x18\x01 \x01(\tR\vcharacterId\x12\x12\n" +
@@ -6638,7 +6655,8 @@ const file_meurpg_play_v1_play_proto_rawDesc = "" +
 	"\ractive_states\x18g \x03(\v2\x1b.meurpg.play.v1.ActiveStateR\factiveStates\x12<\n" +
 	"\x1anatural_recovery_allowance\x18h \x01(\x05R\x18naturalRecoveryAllowance\x12'\n" +
 	"\x0fattunement_open\x18i \x01(\bR\x0eattunementOpen\x12&\n" +
-	"\x0farmor_class_min\x18j \x01(\x05R\rarmorClassMin\x1aC\n" +
+	"\x0farmor_class_min\x18j \x01(\x05R\rarmorClassMin\x12!\n" +
+	"\fprepare_open\x18k \x01(\bR\vprepareOpen\x1aC\n" +
 	"\x15HitDiceUsedByDieEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\x05R\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01\"\xb4\x01\n" +

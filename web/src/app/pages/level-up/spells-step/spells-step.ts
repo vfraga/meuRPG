@@ -5,7 +5,7 @@ import { LevelUpSpellsKind } from '../../../../gen/meurpg/characters/v1/characte
 import type { PickItem } from '../../../core/levelup/levelup-flow';
 import { ChangeRowsList } from '../change-rows/change-rows';
 import { LevelUpSession } from '../level-up-session';
-import { PickList } from '../pick-list/pick-list';
+import { ChoiceList } from '../../../shared/choice-list/choice-list';
 
 const LIST = new Intl.ListFormat('pt-BR', { type: 'conjunction' });
 
@@ -24,7 +24,7 @@ function circles(max: number): string {
  */
 @Component({
   selector: 'app-spells-step',
-  imports: [ChangeRowsList, MatIconModule, PickList],
+  imports: [ChangeRowsList, MatIconModule, ChoiceList],
   templateUrl: './spells-step.html',
   styleUrl: './spells-step.scss',
 })

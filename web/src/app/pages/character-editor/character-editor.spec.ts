@@ -22,6 +22,8 @@ import { galleryImage, galleryUsage } from '../../core/images/gallery-testing';
 import type { SpellDetailsVm } from '../../shared/spell-details/spell-details.types';
 import type { FullForm } from './full-form';
 import { CharacterEditor } from './character-editor';
+import { AuthService } from '../../core/auth/auth.service';
+import { fakeSession, stubAssign } from '../../shared/leave-question/sign-out-testing';
 import { createAttackGroup } from './npc-short-form/basic-form';
 import {
   AbilityRollsVm,
@@ -1583,7 +1585,9 @@ describe('CharacterEditor', () => {
       await openStep(fixture, 'Habilidades');
 
       const summary = el.querySelector('.bonuses__summary');
-      expect(summary?.textContent).toContain('Incremento no Valor de Habilidade, talento.');
+      expect(summary?.textContent).toContain(
+        'Outros aumentos do personagem, que nenhum passo pergunta.',
+      );
       expect(el.querySelector('.bonuses__state')?.textContent).toContain('Nenhum em uso');
 
       cmp.fullForm.patchValue({
@@ -1642,7 +1646,7 @@ describe('CharacterEditor', () => {
 
       expect(states()).toEqual(['Em uso: Força +2.', 'Em uso: Força 19.']);
       expect(text(folds()[0].querySelector('.step-lead'))).toBe(
-        'Aumentos que são do próprio personagem, como o Incremento no Valor de Habilidade ou um talento: contam para o máximo de 20. De −10 a +10. Os +1 que o meio-elfo escolhe ficam no passo Escolhas.',
+        'Aumentos que são do próprio personagem e que nenhum passo pergunta: contam para o máximo de 20. De −10 a +10. O incremento de cada nível tem o seu bloco, acima; os +1 que o meio-elfo escolhe ficam no passo Escolhas.',
       );
       expect(text(folds()[1].querySelector('.step-lead'))).toBe(
         'O valor que a habilidade tem com um item equipado: na ficha vale o maior entre ele e o valor do próprio personagem. De 1 a 30; vazio sem item.',
@@ -2320,6 +2324,53 @@ describe('CharacterEditor', () => {
       expect(el.querySelector('.editor__primary')?.textContent).toContain('Salvar ficha');
     });
   });
+});
+
+describe('CharacterEditor, "Sair" with something typed (#1641)', () => {
+  let location: ReturnType<typeof stubAssign>;
+  beforeEach(() => (location = stubAssign()));
+  afterEach(() => location.restore());
+
+  for (const [label, leave] of [
+    ['Continuar editando', false],
+    ['Sair e descartar', true],
+  ] as const) {
+    it(`asks first: "${label}"`, async () => {
+      const session = fakeSession();
+      TestBed.configureTestingModule({
+        imports: [CharacterEditor],
+        providers: [
+          provideRouter([]),
+          session.provider,
+          { provide: CharacterEditorSource, useClass: FakeCharacterEditorSource },
+          { provide: ActivatedRoute, useValue: routeParams({ id: 'camp-1' }) },
+        ],
+      });
+      const auth = TestBed.inject(AuthService);
+      await auth.refresh();
+      const fixture = TestBed.createComponent(CharacterEditor);
+      const settle = async () => {
+        fixture.detectChanges();
+        await nextTurn();
+        await fixture.whenStable();
+        fixture.detectChanges();
+      };
+      await settle();
+      const el = fixture.nativeElement as HTMLElement;
+      const field = el.querySelector<HTMLInputElement>('input[formcontrolname="name"]')!;
+      field.value = 'Ilva';
+      field.dispatchEvent(new Event('input'));
+      await settle();
+      const out = auth.signOut();
+      await settle();
+      Array.from(el.querySelectorAll('button'))
+        .find((b) => b.textContent?.trim() === label)!
+        .click();
+      await out;
+      expect(session.calls.includes('SignOut')).toBe(leave);
+      expect(field.value).toBe('Ilva');
+    });
+  }
 });
 
 describe('CharacterEditor: what an NPC gives when defeated (E7-11, MR-016)', () => {
@@ -3592,5 +3643,341 @@ describe('CharacterEditor, the bard\'s "Perguntar" setting for Palavras de Inter
     cmp.fullForm.patchValue({ cuttingWordsAsk: 'never' });
     await cmp.submitting.submit();
     expect(fake.updateCharacterCalls[0].full?.cuttingWordsAsk).toBe('never');
+  });
+});
+
+describe('CharacterEditor, leaving with something typed (#1641)', () => {
+  let fake: FakeCharacterEditorSource;
+  let auth: { status: 'signed-in' | 'signed-out' };
+
+  function configure(params: Record<string, string>): void {
+    auth = { status: 'signed-in' };
+    TestBed.configureTestingModule({
+      imports: [CharacterEditor],
+      providers: [
+        provideRouter([]),
+        { provide: CharacterEditorSource, useClass: FakeCharacterEditorSource },
+        { provide: ActivatedRoute, useValue: routeParams(params) },
+        {
+          provide: AuthService,
+          useValue: { state: () => auth },
+        },
+      ],
+    });
+    fake = TestBed.inject(CharacterEditorSource) as unknown as FakeCharacterEditorSource;
+  }
+
+  async function render() {
+    const fixture = TestBed.createComponent(CharacterEditor);
+    const settle = async () => {
+      fixture.detectChanges();
+      await nextTurn();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    await settle();
+    const el = fixture.nativeElement as HTMLElement;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const cmp = fixture.componentInstance as any;
+    const leave = (): boolean | Promise<boolean> | undefined => cmp.confirmLeave?.();
+    const press = async (label: string) => {
+      Array.from(el.querySelectorAll('button'))
+        .find((b) => b.textContent?.trim() === label)!
+        .click();
+      await settle();
+    };
+    /** The question shown for a leave that does not go at once, with its sentence. */
+    const asked = async () => {
+      const answer = leave();
+      await settle();
+      return { answer, text: el.textContent ?? '' };
+    };
+    const prevented = () => {
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    return { fixture, el, cmp, leave, press, asked, prevented, settle };
+  }
+
+  it("asks on a player's new sheet, and not while it is empty or typed back", async () => {
+    configure({ id: 'camp-1' });
+    const s = await render();
+    expect(s.leave()).toBe(true);
+    s.cmp.fullForm.controls.name.setValue('Ícaro');
+    s.cmp.fullForm.controls.name.setValue('');
+    expect(s.leave()).toBe(true);
+    s.cmp.picks.toggleSkill('skill:arcana');
+    s.cmp.picks.toggleSkill('skill:arcana');
+    expect(s.leave()).toBe(true);
+    s.cmp.fullForm.controls.name.setValue('Ícaro');
+    const { answer, text } = await s.asked();
+    expect(text).toContain('Sair sem salvar?');
+    expect(text).toContain('O que você escreveu nesta ficha ainda não foi salvo.');
+    expect(text).toContain('Se sair agora, ele se perde.');
+    await s.press('Continuar editando');
+    expect(await answer).toBe(false);
+  });
+
+  it('asks on the short NPC form, and the browser asks only while it holds something', async () => {
+    configure({ id: 'camp-1', kind: 'minion' });
+    const s = await render();
+    expect(s.leave()).toBe(true);
+    expect(s.prevented()).toBe(false);
+    s.cmp.basicForm.controls.name.setValue('Goblin da ponte');
+    await s.settle();
+    expect(s.prevented()).toBe(true);
+    const { answer, text } = await s.asked();
+    expect(text).toContain('O que você escreveu neste NPC ainda não foi salvo.');
+    await s.press('Sair e descartar');
+    expect(await answer).toBe(true);
+    s.cmp.basicForm.controls.name.setValue('');
+    await s.settle();
+    expect(s.prevented()).toBe(false);
+  });
+
+  it('asks on the full NPC form', async () => {
+    configure({ id: 'camp-1', kind: 'boss' });
+    const s = await render();
+    expect(s.leave()).toBe(true);
+    s.cmp.fullForm.controls.name.setValue('Capitão Goblin');
+    const { text } = await s.asked();
+    expect(text).toContain('neste NPC');
+  });
+
+  it('asks nothing after a successful save', async () => {
+    configure({ id: 'camp-1', kind: 'minion' });
+    const s = await render();
+    s.cmp.basicForm.patchValue({ name: 'Goblin' });
+    await s.cmp.submitting.submit();
+    await s.settle();
+    expect(fake.createCharacterCalls.length).toBe(1);
+    expect(s.leave()).toBe(true);
+    expect(s.prevented()).toBe(false);
+  });
+
+  it('asks nothing after the session ended', async () => {
+    configure({ id: 'camp-1', kind: 'minion' });
+    const s = await render();
+    s.cmp.basicForm.controls.name.setValue('Goblin');
+    await s.settle();
+    auth.status = 'signed-out';
+    expect(s.leave()).toBe(true);
+    expect(s.prevented()).toBe(false);
+  });
+
+  it('asks on the edit of a saved sheet only when it differs from what loaded', async () => {
+    configure({ id: 'camp-1', characterId: 'char-9' });
+    fake.loadCharacterForEditFn = () => Promise.resolve(fullSheetFor());
+    const s = await render();
+    expect(s.leave()).toBe(true);
+    const name = s.cmp.fullForm.controls.name.value as string;
+    s.cmp.fullForm.controls.name.setValue(name + ' II');
+    s.cmp.fullForm.controls.name.setValue(name);
+    expect(s.leave()).toBe(true);
+    s.cmp.fullForm.controls.name.setValue(name + ' II');
+    const { text } = await s.asked();
+    expect(text).toContain('O que você escreveu nesta ficha ainda não foi salvo.');
+  });
+
+  it("does not count the table's way of making scores filling its step as typing", async () => {
+    configure({ id: 'camp-1' });
+    fake.abilityTable = {
+      standardArray: false,
+      pointBuy: true,
+      rolled4d6: false,
+      typed: false,
+      standardValues: [15, 14, 13, 12, 10, 8],
+      pointBuyCosts: [0, 1, 2, 3, 4, 5, 7, 9],
+      pointBuyMinScore: 8,
+      pointBuyBudget: 27,
+      typedMin: 3,
+      typedMax: 18,
+      hitPoints: 'player_chooses',
+      physicalDice: false,
+      diceForced: false,
+      rolls: null,
+    };
+    const s = await render();
+    await openStep(s.fixture, 'Habilidades');
+    await s.settle();
+    expect(s.cmp.fullForm.controls.abilities.controls.str.value).toBe(8);
+    expect(s.leave()).toBe(true);
+  });
+
+  // While the save is in the air nothing can be typed, so the question that closes by itself has nothing to lose.
+  describe.each<{ form: string; params: Record<string, string>; create: boolean; short: boolean }>([
+    { form: 'a new sheet', params: { id: 'camp-1' }, create: true, short: false },
+    {
+      form: 'the short NPC form',
+      params: { id: 'camp-1', kind: 'minion' },
+      create: true,
+      short: true,
+    },
+    {
+      form: 'the full NPC form',
+      params: { id: 'camp-1', kind: 'boss' },
+      create: true,
+      short: false,
+    },
+    {
+      form: 'the edit of a saved sheet',
+      params: { id: 'camp-1', characterId: 'char-9' },
+      create: false,
+      short: false,
+    },
+  ])('while $form is being saved', ({ params, create, short }) => {
+    async function saving() {
+      configure(params);
+      fake.loadCharacterForEditFn = () => Promise.resolve(fullSheetFor());
+      let pending = deferred<{ characterId: string; revision: number }>();
+      const answered = () => (pending = deferred()).promise;
+      fake.createCharacterFn = answered;
+      fake.updateCharacterFn = answered;
+      vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      const s = await render();
+      const form = short ? s.cmp.basicForm : s.cmp.fullForm;
+      const name = short ? 'Goblin da ponte' : create ? 'Pensantus' : 'Pensantus II';
+      const valid = {
+        race: 'race:gnome',
+        className: 'class:wizard',
+        level: 3,
+        background: 'background:acolyte',
+      };
+      form.patchValue(create && !short ? { ...valid, name } : { name });
+      await s.settle();
+      const button = () => s.el.querySelector<HTMLButtonElement>('button.editor__primary')!;
+      const start = async () => {
+        button().focus();
+        const done = s.cmp.submitting.submit() as Promise<void>;
+        await s.settle();
+        return done;
+      };
+      const calls = () =>
+        create ? fake.createCharacterCalls.length : fake.updateCharacterCalls.length;
+      return {
+        ...s,
+        name,
+        form,
+        button,
+        start: () => ({ done: start() }),
+        calls,
+        pending: () => pending,
+      };
+    }
+    const inert = (node: Element) => node.closest('[inert]') !== null;
+    const sentence = create ? 'Criando…' : 'Salvando…';
+
+    it('takes no typing until a refusal or a lost answer gives the fields back', async () => {
+      const s = await saving();
+      const body = s.el.querySelector('form')!;
+      expect(inert(body)).toBe(false);
+      const failures = [
+        new ConnectError('não', Code.InvalidArgument),
+        new ConnectError('caiu', Code.Unavailable),
+      ];
+      for (const [i, failure] of failures.entries()) {
+        const { done } = s.start();
+        await s.settle();
+        expect(inert(body)).toBe(true);
+        // The actions stay live, and the button keeps the focus instead of dropping it on the page.
+        const cancel = s.el.querySelector('.editor__cancel')!;
+        expect(inert(cancel)).toBe(false);
+        expect(inert(s.button())).toBe(false);
+        expect(s.button().disabled).toBe(false);
+        expect(s.button().getAttribute('aria-disabled')).toBe('true');
+        const said = Array.from(s.el.querySelectorAll('[role="status"]')).filter(
+          (n) => n.textContent?.trim() === sentence,
+        );
+        expect(said.length).toBe(1);
+        expect(inert(said[0])).toBe(false);
+        s.button().click();
+        await s.settle();
+        expect(s.calls()).toBe(i + 1);
+
+        s.pending().reject(failure);
+        await done;
+        await s.settle();
+        expect(inert(body)).toBe(false);
+        expect(said[0].textContent?.trim()).toBe('');
+        expect(s.button().getAttribute('aria-disabled')).not.toBe('true');
+        expect(s.form.controls.name.value).toBe(s.name);
+        expect(document.activeElement).toBe(s.button());
+      }
+    });
+
+    it('saves once and lets the person who pressed "Cancelar" go', async () => {
+      const s = await saving();
+      const { done } = s.start();
+      await s.settle();
+      const { answer, text } = await s.asked();
+      expect(text).toContain('Sair sem salvar?');
+      expect(inert(s.el.querySelector('form')!)).toBe(true);
+      s.pending().resolve({ characterId: 'char-1', revision: 2 });
+      await done;
+      await s.settle();
+      expect(await answer).toBe(true);
+      expect(s.calls()).toBe(1);
+      expect(s.prevented()).toBe(false);
+    });
+  });
+
+  describe('a link pressed while "Criar" is on its way', () => {
+    async function creating() {
+      configure({ id: 'camp-1', kind: 'minion' });
+      let answerCreate!: { resolve(v: { characterId: string }): void; reject(e: unknown): void };
+      const create = vi
+        .spyOn(fake, 'createCharacter')
+        .mockImplementation(
+          () => new Promise((resolve, reject) => (answerCreate = { resolve, reject })),
+        );
+      // With the real router the save's navigation, issued after the link's, wins: the person lands on the new
+      // sheet. It is mocked here, so only the question and the button are on test.
+      vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(false);
+      const s = await render();
+      s.cmp.basicForm.controls.name.setValue('Goblin da ponte');
+      const saved = s.cmp.submitting.submit();
+      await s.settle();
+      const { answer, text } = await s.asked();
+      expect(text).toContain('Sair sem salvar?');
+      return { ...s, create, answer, saved, answerCreate: () => answerCreate };
+    }
+    const createButton = (el: HTMLElement) =>
+      el.querySelector<HTMLButtonElement>('button.editor__primary')!;
+
+    it('closes the question and lets the person go when the answer arrives first', async () => {
+      const s = await creating();
+      s.answerCreate().resolve({ characterId: 'char-1' });
+      await s.saved;
+      await s.settle();
+      expect(s.el.textContent).not.toContain('Sair sem salvar?');
+      expect(await s.answer).toBe(true);
+      expect(createButton(s.el).disabled).toBe(true);
+      await s.cmp.submitting.submit();
+      expect(s.create).toHaveBeenCalledTimes(1);
+    });
+
+    it('cannot create again when the answer arrives after "Continuar editando"', async () => {
+      const s = await creating();
+      await s.press('Continuar editando');
+      expect(await s.answer).toBe(false);
+      s.answerCreate().resolve({ characterId: 'char-1' });
+      await s.saved;
+      await s.settle();
+      expect(createButton(s.el).disabled).toBe(true);
+      await s.cmp.submitting.submit();
+      expect(s.create).toHaveBeenCalledTimes(1);
+    });
+
+    it('leaves the question open when the save fails', async () => {
+      const s = await creating();
+      s.answerCreate().reject(new Error('down'));
+      await s.saved;
+      await s.settle();
+      expect(s.el.textContent).toContain('Sair sem salvar?');
+      await s.press('Continuar editando');
+      expect(await s.answer).toBe(false);
+      expect(createButton(s.el).disabled).toBe(false);
+    });
   });
 });

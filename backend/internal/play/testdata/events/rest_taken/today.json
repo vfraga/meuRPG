@@ -5,5 +5,8 @@
   ],
   "dawn_character_ids": [
     "x"
+  ],
+  "prepare_opened_character_ids": [
+    "x"
   ]
 }

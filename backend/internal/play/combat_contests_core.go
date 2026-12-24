@@ -20,6 +20,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rollnote"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
 
@@ -92,104 +93,20 @@ const (
 // maxContestsListed is how many of a combat's latest contests the state returns.
 const maxContestsListed = 20
 
-// The Portuguese sentences of the circumstances behind a roll (names_pt.json has the
-// conditions' names).
-const (
-	noteHelp         = "help"
-	noteFavor        = "favor"
-	noteFavorLost    = "favor_lost"
-	noteEffectBonus  = "effect_bonus"
-	noteUnseen       = "unseen_attacker"
-	notePoisoned     = "poisoned"
-	labelUnseen      = "Atacante não visto"
-	labelPoisoned    = "Envenenado"
-	labelFavor       = advantage.LabelFavor
-	defaultHideRefus = "Alguém vê você claramente: não dá para se esconder agora."
-)
-
-// labelArmorUntrained names the armor or shield the character is not proficient with, as a source of a roll.
-const labelArmorUntrained = advantage.LabelArmorUntrained
-
-// rollNote is one circumstance behind a roll's mode, as a roll keeps it.
-type rollNote struct {
-	Kind  string `json:"kind"`
-	Label string `json:"label"`
-	Adv   bool   `json:"adv,omitempty"`
-	// Value is for an effect_bonus: the flat bonus a lasting effect added (Label is the effect's name).
-	Value int `json:"value,omitempty"`
-	// Hidden says the roller may not read the source behind the note: the master hides it (RN-10). It is stored with the note,
-	// so every read of the roll follows the rule: only the master reads what the source is (proto). The Inspiração's judgement
-	// leaves these sources out as well (notesSources).
-	Hidden bool `json:"hidden,omitempty"`
-	// Shown says the source was judged readable by the roller when the note was stored. A note with neither flag has no
-	// judgement stored, and its source reads as hidden unless the note is the roller's own act (hiddenFromOwner).
-	Shown bool `json:"shown,omitempty"`
-}
-
-// judged is the note with the hiding rule's answer for its source stored.
-func (n rollNote) judged(hidden bool) rollNote {
-	n.Hidden, n.Shown = hidden, !hidden
-	return n
-}
-
-// hiddenFromOwner says the source behind the note is not the roller's to read: the master hid it, or no judgement was stored
-// and the source is one the master can hide (a condition, an effect, a creature).
-func (n rollNote) hiddenFromOwner() bool {
-	if n.Hidden || n.Shown {
-		return n.Hidden
-	}
-	switch n.Kind {
-	case noteFavor, noteFavorLost, noteCutting:
-		return false
-	}
-	return true
-}
-
-// givesMode says the note is a circumstance of the roll's mode: a bonus and the note of an Inspiração that was not spent are not.
-func (n rollNote) givesMode() bool { return n.Kind != noteEffectBonus && n.Kind != noteFavorLost }
-
-// proto is the note as the reader gets it. A roll is read by the master and by its roller's own player alone, so any
-// reader but the master is the owner: the source of a hidden note reads "Outra fonte" to them (a bonus keeps its value, a
-// circumstance keeps its advantage or disadvantage), and a player's own effect of the owner's audience keeps its name.
-func (n rollNote) proto(master bool) *playv1.RollNote {
-	kind, label := n.Kind, n.Label
-	if n.hiddenFromOwner() && !master {
-		kind, label = n.maskedKind(), otherSourceTx
-	}
-	if n.Kind == noteEffectBonus {
-		label = fmt.Sprintf("%s %+d", label, n.Value)
-	}
-	return &playv1.RollNote{Kind: kind, LabelPt: label, Advantage: n.Adv}
-}
-
-// maskedKind is the kind a hidden note shows: a bonus keeps its own (it says only that something added to the roll), a
-// circumstance says no more than its label does.
-func (n rollNote) maskedKind() string {
-	if n.Kind == noteEffectBonus {
-		return n.Kind
-	}
-	return "other"
-}
-
-func notesProto(notes []rollNote, master bool) []*playv1.RollNote {
-	var out []*playv1.RollNote
-	for _, n := range notes {
-		out = append(out, n.proto(master))
-	}
-	return out
-}
+// defaultHideRefus is what an attempt to hide says when the master refuses it with no sentence of their own.
+const defaultHideRefus = "Alguém vê você claramente: não dá para se esconder agora."
 
 // contestRoll is a d20 check as the tables keep it (JSON): the skill, the faces rolled (the
 // pair for advantage or disadvantage), what it added, the total, the circumstances behind
 // its mode and who rolled. A deferred answer has no faces: the master rolls it later.
 type contestRoll struct {
-	Skill    string     `json:"skill,omitempty"`
-	Faces    []int32    `json:"faces,omitempty"`
-	Modifier int32      `json:"modifier"`
-	Total    int32      `json:"total"`
-	Physical bool       `json:"physical,omitempty"`
-	Mode     string     `json:"mode,omitempty"`
-	Notes    []rollNote `json:"notes,omitempty"`
+	Skill    string          `json:"skill,omitempty"`
+	Faces    []int32         `json:"faces,omitempty"`
+	Modifier int32           `json:"modifier"`
+	Total    int32           `json:"total"`
+	Physical bool            `json:"physical,omitempty"`
+	Mode     string          `json:"mode,omitempty"`
+	Notes    []rollnote.Note `json:"notes,omitempty"`
 	// Unknown says the roller has no known number for the check: the d20 plus 0.
 	Unknown  bool `json:"unknown,omitempty"`
 	ByMaster bool `json:"by_master,omitempty"`
@@ -223,7 +140,7 @@ type contestRoll struct {
 func (r contestRoll) proto(master bool) *playv1.CheckRoll {
 	out := &playv1.CheckRoll{
 		Skill: skillEnum(r.Skill), SkillKey: r.Skill, Faces: slices.Clone(r.Faces), Modifier: r.Modifier, Total: r.Total, Physical: r.Physical,
-		Mode: advantage.CheckProto(advantage.CheckOfKey(r.Mode)), Notes: notesProto(r.Notes, master), BonusKnown: !r.Unknown, RolledByMaster: r.ByMaster,
+		Mode: advantage.CheckProto(advantage.CheckOfKey(r.Mode)), Notes: rollnote.Protos(r.Notes, master), BonusKnown: !r.Unknown, RolledByMaster: r.ByMaster,
 		BonusDieSides: r.BonusSides, BonusDieFace: r.BonusFace,
 		ManeuverKey: r.ManeuverKey, ManeuverNamePt: r.ManeuverName, ManeuverDieSides: r.ManeuverSides, ManeuverDieFace: r.ManeuverFace,
 		Rerolled: strokeRerolls(r.Lucky, r.Stroke),
@@ -283,6 +200,8 @@ type checkInput struct {
 	faces []int
 	// spend is the request's spend_favor: the roller's Inspiration on this check (favor_spend.go).
 	spend bool
+	// extra is the request's extra_die_faces: the typed faces of the dice the effects add.
+	extra []int32
 }
 
 // parseCheckInput reads a request's CheckRollInput: exactly one way, the faces 1 to 20.
@@ -316,7 +235,7 @@ func (in checkInput) rollInput() rollInput { return rollInput{inApp: in.inApp} }
 // rollCheck rolls a check's d20 (or the pair the mode asks for), or checks the faces typed
 // from physical dice: the dice must match the mode the server worked out, so a stale screen
 // is told to read the options again (aborted).
-func (s *Service) rollCheck(in checkInput, mode combat.CheckMode, modifier int, skill string, notes []rollNote, unknown bool, floor rollFloor) (contestRoll, error) {
+func (s *Service) rollCheck(in checkInput, mode combat.CheckMode, modifier int, skill string, notes []rollnote.Note, unknown bool, floor rollFloor) (contestRoll, error) {
 	faces := in.faces
 	physical := !in.inApp
 	if in.inApp {
@@ -409,20 +328,6 @@ func modeShift(m combat.CheckMode) int {
 	return combat.PassivePerceptionOf(0, m) - combat.PassivePerceptionOf(0, combat.CheckNormal)
 }
 
-// checkSourceNotes are the notes of the circumstances SaveMode lists for an ability check.
-var checkSourceNotes = map[string]rollNote{
-	combat.SourcePoisonedCheck:   {Kind: notePoisoned, Label: labelPoisoned},
-	combat.SourceFrightenedCheck: {Kind: "frightened", Label: "Amedrontado"},
-	combat.SourceRageStrength:    {Kind: "rage", Label: "Fúria", Adv: true},
-	combat.SourceStealthArmor:    {Kind: "armor_stealth", Label: "Armadura que atrapalha a furtividade"},
-	combat.SourceArmorUntrained:  {Kind: "armor_untrained", Label: labelArmorUntrained},
-	combat.SourceExhaustionCheck: {Kind: "exhaustion", Label: "Exaustão"},
-	combat.SourceEffectCheck:     {Kind: "effect", Label: "Efeito ativo", Adv: true},
-	// The sun is the master's (RN-20, RN-29): the note a player could read says neither what it is nor that it is the sun.
-	combat.SourceSunlightPerception: {Kind: "other", Label: otherSourceTx},
-	combat.SourceSunlightSave:       {Kind: "other", Label: otherSourceTx},
-}
-
 // checkAbilityOf is the ability a skill's check rolls: Strength for Athletics, Wisdom for
 // Perception, Dexterity for the rest the contests use.
 func checkAbilityOf(skill string) string {
@@ -437,7 +342,7 @@ func checkAbilityOf(skill string) string {
 
 // stateNotes are the notes of the conditions and the effects that give a combatant's ability
 // check advantage or disadvantage now (SaveMode, for an ability check).
-func (s *Service) stateNotes(ctx context.Context, tx pgx.Tx, campaignID string, q *playdb.Queries, enc playdb.Encounter, who playdb.Combatant, skill string, cs []playdb.Combatant) ([]rollNote, error) {
+func (s *Service) stateNotes(ctx context.Context, tx pgx.Tx, campaignID string, q *playdb.Queries, enc playdb.Encounter, who playdb.Combatant, skill string, cs []playdb.Combatant) ([]rollnote.Note, error) {
 	// The sheet's traits: heavy armor takes the Rage's benefits away, and some armor gives
 	// disadvantage on Dexterity (Stealth) (SRD 5.1, "Armor").
 	sheet, err := s.sheetOf(ctx, tx, campaignID, who)
@@ -458,10 +363,10 @@ func (s *Service) stateNotes(ctx context.Context, tx pgx.Tx, campaignID string, 
 	}
 	// What the roller may not read is told by the rule the other checks use (an effect the master hides, a condition it gives, the sun).
 	hide := hiddenToRoller(states, who, nil)
-	var out []rollNote
+	var out []rollnote.Note
 	for _, src := range combat.SaveMode(scene) {
-		if note, ok := checkSourceNotes[src.Kind]; ok {
-			note = note.judged(hide(src))
+		if note, ok := rollnote.CheckSources[src.Kind]; ok {
+			note = note.Judged(hide(src))
 			if src.Kind == combat.SourceEffectCheck {
 				note.Adv = src.Effect == combat.ModeAdvantage // a table spell's effect may give the disadvantage
 			}
@@ -475,7 +380,7 @@ func (s *Service) stateNotes(ctx context.Context, tx pgx.Tx, campaignID string, 
 // disadvantage now: the rules of advantage's SaveMode for an ability check (Poisoned and
 // Frightened, SRD 5.1 Conditions; a raging barbarian's Strength) and the Helps that hold for
 // the task (SRD 5.1, "Help").
-func (s *Service) checkSources(ctx context.Context, tx pgx.Tx, campaignID string, q *playdb.Queries, enc playdb.Encounter, who playdb.Combatant, skill string, cs []playdb.Combatant) ([]rollNote, error) {
+func (s *Service) checkSources(ctx context.Context, tx pgx.Tx, campaignID string, q *playdb.Queries, enc playdb.Encounter, who playdb.Combatant, skill string, cs []playdb.Combatant) ([]rollnote.Note, error) {
 	out, err := s.stateNotes(ctx, tx, campaignID, q, enc, who, skill, cs)
 	if err != nil {
 		return nil, err
@@ -486,21 +391,21 @@ func (s *Service) checkSources(ctx context.Context, tx pgx.Tx, campaignID string
 	}
 	for _, h := range helps {
 		if h.Kind == helpCheck && helpsAlly(h, who) && conv.OrZero(h.Task) == skill {
-			out = append(out, rollNote{Kind: noteHelp, Label: "Ajuda de " + helperLabel(cs, h), Adv: true}.judged(false))
+			out = append(out, rollnote.Note{Kind: rollnote.Help, Label: "Ajuda de " + helperLabel(cs, h), Adv: true}.Judged(false))
 		}
 	}
 	return out, nil
 }
 
 // checkSourcesRead is checkSources for a read that holds no transaction.
-func (s *Service) checkSourcesRead(ctx context.Context, campaignID string, enc playdb.Encounter, who playdb.Combatant, skill string, cs []playdb.Combatant) ([]rollNote, error) {
+func (s *Service) checkSourcesRead(ctx context.Context, campaignID string, enc playdb.Encounter, who playdb.Combatant, skill string, cs []playdb.Combatant) ([]rollnote.Note, error) {
 	return s.checkSources(ctx, nil, campaignID, s.queries, enc, who, skill, cs)
 }
 
-func notesMode(notes []rollNote) combat.CheckMode {
+func notesMode(notes []rollnote.Note) combat.CheckMode {
 	sources := make([]combat.CheckSource, 0, len(notes))
 	for _, n := range notes {
-		if !n.givesMode() {
+		if !n.GivesMode() {
 			continue // a bonus says nothing of advantage, nor does the note of an Inspiração that was not spent
 		}
 		sources = append(sources, combat.CheckSource{Kind: n.Kind, Advantage: n.Adv})
@@ -675,7 +580,7 @@ func contestLogEntry(entry *logEntry, ev actionEvent) bool {
 // withCheckBonus adds the flat bonuses the lasting effects on a combatant give to an ability check of the skill (a
 // roll_bonus of checks, a check_bonus of the skill: the reader the other checks use, checkBonusesOf) to what the check
 // rolls, with a note for each. A bonus to saves never counts in a check.
-func (s *Service) withCheckBonus(ctx context.Context, tx pgx.Tx, campaignID string, q *playdb.Queries, enc playdb.Encounter, who playdb.Combatant, skill string, n checkNumbers, notes []rollNote) (checkNumbers, []rollNote, error) {
+func (s *Service) withCheckBonus(ctx context.Context, tx pgx.Tx, campaignID string, q *playdb.Queries, enc playdb.Encounter, who playdb.Combatant, skill string, n checkNumbers, notes []rollnote.Note) (checkNumbers, []rollnote.Note, error) {
 	states, err := s.statesAt(ctx, tx, q, enc.ID, nil)
 	if err != nil {
 		return n, notes, err
@@ -697,7 +602,7 @@ func (s *Service) withCheckBonus(ctx context.Context, tx pgx.Tx, campaignID stri
 	notes = slices.Clone(notes)
 	for _, b := range bonuses {
 		n.Bonus += b.Value
-		notes = append(notes, rollNote{Kind: noteEffectBonus, Label: names(b.Key), Value: b.Value}.judged(b.Hidden))
+		notes = append(notes, rollnote.Bonus(names(b.Key), b.Value, b.Hidden))
 	}
 	return n, notes, nil
 }

@@ -166,6 +166,17 @@ describe('SummonBlock ("Invoca criaturas")', () => {
     expect(text(el)).toContain('Logo depois do dono');
   });
 
+  it('the command mode has a card of its own, checked when stored and picked like the others', () => {
+    setup(on({ turnMode: TableSummonTurnMode.OWNER_BONUS_ACTION }));
+    const radios = Array.from(el.querySelectorAll<HTMLInputElement>('input[type="radio"]'));
+    expect(radios.filter((r) => r.checked).map((r) => r.value)).toContain('4');
+    expect(text(el)).toContain('Com o bônus do dono');
+    expect(text(el)).toContain('Age na vez do dono, pela ação bônus dele.');
+    expect(text(el)).not.toContain('Valor guardado');
+    radios.find((r) => r.value === '1')!.click();
+    expect(emitted[0]).toMatchObject({ turnMode: TableSummonTurnMode.OWN_INITIATIVE });
+  });
+
   it('the chips: "Da mesa" on the table creature, "· SRD" on the SRD one, and each can be taken off', () => {
     setup(on());
     const chips = Array.from(el.querySelectorAll('.chip'));
@@ -263,7 +274,7 @@ describe('SummonBlock ("Invoca criaturas")', () => {
     expect(radios.filter((r) => r.checked).map((r) => r.value)).toEqual(['1', '1']);
     radios[1].click();
     expect(emitted[0]).toMatchObject({ turnMode: TableSummonTurnMode.OWNER_ROLL_GROUP });
-    radios[3].click();
+    radios[4].click();
     expect(emitted[1]).toMatchObject({ replaces: TableSummonReplaces.SAME_SUMMON });
     expect(text(el)).toContain('Iniciativa própria');
     expect(text(el)).toContain('As novas tomam o lugar');

@@ -27,7 +27,15 @@ export const SUMMON_FIELD_TEXTS: readonly { shape: RegExp; reason?: string; text
   },
   {
     shape: /\.summon\.turn_mode$/,
-    text: 'Escolha iniciativa própria ou em grupo. Agir logo depois do dono ainda não existe.',
+    text: 'Escolha iniciativa própria, em grupo ou com o bônus do dono. Agir logo depois do dono ainda não existe.',
+  },
+  {
+    shape: /\.summon\.command_range_ft$/,
+    text: 'A distância do comando fica vazia ou vai de 1,5 m a 180 m, e só vale com o bônus do dono.',
+  },
+  {
+    shape: /\.summon\.slot_min_level$/,
+    text: 'O menor círculo que pode pagar vai de 1 a 9; 0: um espaço de magia não paga.',
   },
   {
     shape: /\.summon\.replaces$/,
@@ -65,6 +73,10 @@ export const SPELL_SUMMON_TEXTS: readonly { shape: RegExp; reason?: string; text
   {
     shape: /^table_spell\.summon\.(resource_key|resource_cost)$/,
     text: 'A invocação de uma magia gasta o espaço de magia, não um recurso.',
+  },
+  {
+    shape: /^table_spell\.summon\.slot_min_level$/,
+    text: 'A magia já gasta o espaço de magia: não há um círculo que pague no lugar de um recurso.',
   },
   {
     shape: /^table_spell\.summon\.role$/,

@@ -14,7 +14,7 @@ import { MatIconModule } from '@angular/material/icon';
 
 import type { GalleryImage } from '../../../../gen/meurpg/maps/v1/gallery_pb';
 import { GalleryPicker } from '../../../shared/gallery-picker/gallery-picker';
-import { DocDialog } from '../doc-dialog/doc-dialog';
+import { DocDialog } from '../../../shared/doc-dialog/doc-dialog';
 
 /**
  * "Imagem da galeria" (the editor toolbar): the shared gallery picker in a

@@ -8,7 +8,8 @@ import { TokenMovePanel } from '../session-tokens/token-move-panel';
 export interface PlayerMoveSheetData {
   readonly mover: TokenMover;
   readonly name: string;
-  /** The master's switch, as the map says it now: when it goes off the sheet closes without moving (C9-03). */
+  /** The master's switch and the player's token, as the map says them now: when either goes, the sheet closes without moving
+   * (C9-03). */
   readonly canMove: () => boolean;
 }
 

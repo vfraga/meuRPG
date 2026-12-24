@@ -15,22 +15,18 @@ import { DiceMode, DicePreference } from '../../../../../gen/meurpg/campaigns/v1
 import { effectivePreference } from '../../../../core/campaigns/dice-labels';
 import { awaitsReaction, steps } from '../../../../core/combat/attack-flow';
 import { CombatClient } from '../../../../core/combat/combat-client';
-import {
-  type AttackDie,
-  type DamageDie,
-  type PairDie,
-} from '../../../../core/combat/combat-client-types';
+import { type AttackDie, type PairDie } from '../../../../core/combat/combat-client-types';
 import { attackMarksOf, attackName, isCantrip } from '../../../../core/combat/combat-options';
 import { combatantInitial, isPlayer } from '../../../../core/combat/combat-view';
 import { isCreature } from '../../../../core/combat/creature-names';
 import { isTheatre } from '../../../../core/combat/theatre';
 import { initialPicks } from '../../../../core/combat/damage-parts';
-import type { TypedEntry } from '../../../../core/combat/typed-fields';
 import { HeldRollController } from '../../../../core/held-rolls/held-roll-controller';
 import { heldOfferOf } from '../../../../core/held-rolls/held-roll-offer';
 import { HeldVanishWatch } from '../../../../core/held-rolls/held-vanish';
 import { ResourceClient } from '../../../../core/resources/resources-client';
 import { FavorSpendBox } from '../../../../shared/favor-spend/favor-spend';
+import { ChosenRow } from '../../../../shared/chosen-row/chosen-row';
 import { CombatantToken } from '../../../../shared/combatant-token/combatant-token';
 import { HeldRollPrompt } from '../../../../shared/held-roll-prompt/held-roll-prompt';
 import { RollDieOffer } from '../../../../shared/roll-die-offer/roll-die-offer';
@@ -40,14 +36,13 @@ import { RollAnimator } from '../../../../shared/roll-overlay/roll-animator';
 import { RollPicker } from '../../../../shared/roll-picker/roll-picker';
 import { injectSheet } from '../../../../shared/sheet/sheet-host';
 import { ExtraDice } from '../../effects/extra-dice/extra-dice';
-import { DamageParts } from '../damage-parts/damage-parts';
+import { AttackDamageStep } from './attack-damage-step';
 import { DuplicatesLabel } from '../duplicates/duplicates-label';
 import { DuplicateDie } from '../duplicates/duplicate-die';
 import { DuplicatesState } from '../duplicates/duplicates-state';
-import { GroupSumParts } from './group-sum-parts';
 import { watchGroupSum } from './group-sum-follow';
 import { headingSubtitle, headingTitle } from './attack-heading';
-import { MultiRoll } from '../../../../shared/multi-roll/multi-roll';
+import { MultiRoll, type RollField } from '../../../../shared/multi-roll/multi-roll';
 import { RollModePicker } from '../roll-mode/roll-mode-picker';
 import { AttackDamage } from './attack-damage';
 import { attackFavor } from './attack-favor';
@@ -57,13 +52,12 @@ import { WeaponTags } from '../../../../shared/weapon-tags/weapon-tags';
 import { SpellLines } from './spell-lines';
 import { AttackResult } from './attack-result';
 import { AttackFigure } from '../attack-figure/attack-figure';
-import { FlatDamage } from '../attack-figure/flat-damage';
 import { SheetFigure } from './attack-figure-state';
 import { AttackRolls } from './attack-rolls';
 import type { AttackSheetData } from './attack-sheet-types';
 import {
+  D20_PAIR_FIELDS,
   sheetTargetRows,
-  D20_PAIR,
   rangeTextOf,
   heldWait,
   outcomeOf,
@@ -97,7 +91,6 @@ export type { AttackSheetData } from './attack-sheet-types';
   selector: 'app-attack-sheet',
   imports: [
     AttackFigure,
-    FlatDamage,
     SqueezedMark,
     OutsideRuleNote,
     RowReason,
@@ -106,13 +99,13 @@ export type { AttackSheetData } from './attack-sheet-types';
     WeaponTags,
     BonusChip,
     AttackSteps,
+    ChosenRow,
     CombatantToken,
-    DamageParts,
+    AttackDamageStep,
     DuplicatesLabel,
     DuplicateDie,
     ExtraDice,
     FavorSpendBox,
-    GroupSumParts,
     MatButtonModule,
     MatIconModule,
     MultiRoll,
@@ -188,7 +181,7 @@ export class AttackSheet {
     pair: () => this.mode.faceCount() === 2,
     alsoWaits: () => this.extrasPending(),
   });
-  private readonly rolls: AttackRolls = new AttackRolls(this.s, this.dmg, this.question, {
+  protected readonly rolls: AttackRolls = new AttackRolls(this.s, this.dmg, this.question, {
     api: this.api,
     trade: this.trade,
     animator: this.animator,
@@ -240,14 +233,16 @@ export class AttackSheet {
   // here, not its thrown range.
   // The Deflect Missiles throw back is a ranged attack of its own (20 ft, long range 60 ft).
   private readonly thrown = !!this.data.catchWindowId;
+  /** A reaction that reaches 5 ft. The familiar's attack is a reaction too, with its own reach and range. */
+  private readonly opportunityReach = !!this.data.asReaction && !this.data.givenUpAttack;
   protected get detail(): string {
-    return this.figure.detail();
+    return this.figure.detail(this.opportunityReach);
   }
   protected readonly cantrip = isCantrip(this.attack);
-  protected readonly rangeText = rangeTextOf(this.attack, this.thrown, !!this.data.asReaction);
+  protected readonly rangeText = rangeTextOf(this.attack, this.thrown, this.opportunityReach);
   /** An opportunity attack reaches 5 ft, whatever range the weapon has when thrown. */
   protected readonly rows = computed(() => sheetTargetRows(this.data, this.thrown, this.attack));
-  protected readonly d20Fields = D20_PAIR;
+  protected readonly d20Fields: readonly RollField[] = D20_PAIR_FIELDS;
   protected readonly stepList = computed(() => steps(this.s.stage()));
   protected readonly target = computed(() => {
     const id = this.s.targetId();
@@ -432,26 +427,6 @@ export class AttackSheet {
   /** Two physical d20, in the order they were rolled. */
   protected rollAttackPair(faces: number[]): Promise<void> {
     return this.rolls.rollAttack({ faces });
-  }
-
-  protected rollDamage(
-    die: DamageDie | { readonly parts: true },
-    typedParts?: readonly TypedEntry[],
-  ): Promise<void> {
-    return this.rolls.rollDamage(die, typedParts);
-  }
-
-  protected rollDamageTyped(sum: number): Promise<void> {
-    return this.rolls.rollDamage({ sum });
-  }
-
-  /** The sum asked again after the master took an extra out of a group: that damage type alone. */
-  protected rollAwaitedSum(sums: number[], typeKey: string): Promise<void> {
-    return this.rolls.rollDamage({ parts: true }, [{ damageType: typeKey, sum: sums[0] }]);
-  }
-
-  protected rollDamageParts(sums: number[]): Promise<void> {
-    return this.rolls.rollDamageParts(sums);
   }
 
   protected close(): void {

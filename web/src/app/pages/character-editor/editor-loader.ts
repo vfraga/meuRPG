@@ -45,6 +45,8 @@ export interface EditorLoaderContext extends EditorCore {
   readonly reservedRoute: () => boolean;
   /** The sheet's own state that is not a signal here: the save and the server reads of the draft start over. */
   readonly forget: () => void;
+  /** The forms hold what was read (or the defaults of a new sheet): what is typed is measured from here. */
+  readonly loaded?: () => void;
 }
 
 /**
@@ -200,6 +202,7 @@ export class EditorLoader {
     } else if (ready.kind === 'story') {
       h.basicForm.patchValue({ challengeRating: '', xpValue: 0 });
     }
+    h.loaded?.();
   }
 
   /** The lists and the sheet of an edit arrived: the form opens with what the sheet has. */
@@ -211,6 +214,7 @@ export class EditorLoader {
     if (existing.basic) {
       patchBasicForm(this.host.fb, this.host.basicForm, existing.basic);
     }
+    this.host.loaded?.();
   }
 
   private openSavedSheet(

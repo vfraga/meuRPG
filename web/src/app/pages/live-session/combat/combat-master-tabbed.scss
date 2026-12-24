@@ -63,32 +63,51 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--mr-space-3);
+  gap: var(--mr-space-2);
   box-sizing: border-box;
   padding: var(--mr-space-2) var(--mr-gutter);
   border-top: 1px solid var(--mr-line);
   background: var(--mr-surface);
 }
 
-// A note may carry a long name: it wraps in the room the button leaves, which stays whole.
+.phone__next {
+  flex: 0 0 auto;
+  max-width: 60%;
+  margin-inline-start: auto;
+}
+
+// A long wait ("Caio rola o dado · passa sozinho em 2 min") or a long name breaks in lines: the button stays whole inside the screen.
 .phone__bar > .mr-tag {
   flex: 0 1 auto;
   min-width: 0;
   height: auto;
   min-height: 26px;
-  padding-block: 4px;
+  gap: 4px;
+  // Tight, so "Você responde por X" takes one line beside the button, with 6px free at each side.
+  padding: 4px 6px;
   border-radius: 13px;
-  line-height: 17px;
+  line-height: 18px;
   white-space: normal;
   overflow-wrap: anywhere;
+}
 
-  .mat-icon {
-    flex: none;
+// On a phone the state is one line and the clock's part the next: the "·" between them is read, not drawn.
+@media (max-width: 767.98px) {
+  .phone__wait > span {
+    display: block;
+  }
+
+  .phone__wait > .phone__sep {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 
-.phone__next {
-  flex: 0 0 auto;
-  max-width: 60%;
-  margin-inline-start: auto;
+// The icon keeps its width beside a note of two lines.
+.phone__bar > .mr-tag .mat-icon {
+  flex: none;
 }

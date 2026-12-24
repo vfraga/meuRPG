@@ -7,8 +7,11 @@ import {
   type Encounter,
   EncounterStatus,
 } from '../../../gen/meurpg/play/v1/combat_pb';
+import { ownerOf } from './creature-names';
 import { type Removal, type SpellSave } from './group-take-out';
+import { turnMembers } from './joint-turn';
 import { isTheatre } from './theatre';
+import { turnHolder } from './turn-stand';
 
 /** What `turn_changed` carries (play.proto). */
 export interface TurnChange {
@@ -63,19 +66,75 @@ function startOfTurn(c: Combatant, acts: boolean): Combatant {
   };
 }
 
-/** Who starts a fresh economy when the turn passes to `currentId`: it, and the creatures that share its initiative total (a joint turn). */
+/**
+ * Who starts a fresh economy when the turn passes to `currentId`: it, and whoever has its initiative total, of any kind (a
+ * joint turn: the server's groups go by the total alone). A commanded creature has no total here.
+ */
 function takesTurn(e: Encounter, currentId: string, c: Combatant): boolean {
-  const cur = e.combatants.find((x) => x.id === currentId);
-  return (
-    c.id === currentId ||
-    (!!cur && c.kind === cur.kind && !!c.initiative && c.initiative === cur.initiative)
-  );
+  if (c.id === currentId) {
+    return true;
+  }
+  const total = e.combatants.find((x) => x.id === currentId)?.initiative;
+  return !c.actsOnOwnerBonus && total !== undefined && c.initiative === total;
+}
+
+/**
+ * Whether the turn that begins with `currentId` may be `holder`'s too. The server groups the neighbours of the order with
+ * one initiative total, a commanded creature between them counting as its owner: two different totals the page has, from
+ * one to the other, rule the tie out. A total the reader is not told (an NPC's, for a player) rules out nothing.
+ */
+function mayShareTurn(e: Encounter, currentId: string, holder: Combatant): boolean {
+  if (!currentId) {
+    return false; // the master's turn for this reader: no member they know acts
+  }
+  const from = e.combatants.findIndex((c) => c.id === currentId);
+  const to = e.combatants.findIndex((c) => c.id === holder.id);
+  if (from < 0 || to < 0 || from === to) {
+    return true;
+  }
+  const totals = e.combatants
+    .slice(Math.min(from, to), Math.max(from, to) + 1)
+    .filter((c) => !c.actsOnOwnerBonus && c.initiative !== undefined)
+    .map((c) => c.initiative);
+  return new Set(totals).size < 2;
+}
+
+/**
+ * Whether the turn that ends, or the one that begins with `currentId`, may be that of a commanded creature's owner (#874). The
+ * creature goes with its owner, and what the server says of it (`command_block`, `commanded`, its action and movement)
+ * changes with that turn: the event does not carry it.
+ */
+function passesCommandedTurn(e: Encounter, currentId: string): boolean {
+  const ending = new Set(turnMembers(e).map((c) => c.id));
+  return e.combatants.some((c) => {
+    if (!c.actsOnOwnerBonus || c.defeated) {
+      return false;
+    }
+    const holder = turnHolder(e, c);
+    return ending.has(holder.id) || mayShareTurn(e, currentId, holder);
+  });
 }
 
 /** Whether a combatant is down: at 0 hit points, or marked so. */
 function isDown(c: Combatant): boolean {
   return (
     c.state === CombatantState.DOWN || (c.hitPointsCurrent !== undefined && c.hitPointsCurrent <= 0)
+  );
+}
+
+/**
+ * Whether a move of `movedId` changes what the server says of an order to a commanded creature (#874), its
+ * `command_block` and movement left: it is that creature or its owner, the creature is not defeated, and this reader is
+ * one told those facts. The server serves them to the owner and the master alone; the master is told of a creature even
+ * while it has no command distance and no block, so `master` says who reads.
+ */
+function changesOrder(e: Encounter, movedId: string, master: boolean): boolean {
+  return e.combatants.some(
+    (c) =>
+      c.actsOnOwnerBonus &&
+      !c.defeated &&
+      (master || c.controlledByMe || c.commandRangeFt > 0 || !!c.commandBlock) &&
+      (c.id === movedId || ownerOf(e, c)?.id === movedId),
   );
 }
 
@@ -294,7 +353,8 @@ export class CombatState {
    * `turn_changed`. `false` when the page must read the combat again: it is about a combat the screen doesn't have, it is
    * more than one revision ahead of the copy on screen (the copy lacks what the revisions in between changed, such as a
    * character's hit points, and a patched copy would claim a revision whose data it does not have), or it moves to a
-   * combatant who is down, whose start of turn (the death save due) the server sets and the event does not carry.
+   * combatant who is down, whose start of turn (the death save due) the server sets and the event does not carry, or the
+   * turn that ends or begins may be that of a commanded creature's owner (`passesCommandedTurn`).
    * It patches in place only the very next revision, or an event with no number (a player on a fog map), and only a turn that
    * moves on: a part that ended inside a joint turn is read again.
    */
@@ -312,6 +372,9 @@ export class CombatState {
     }
     if (e.combatants.some((c) => c.id === turn.currentCombatantId && isDown(c))) {
       return false; // a down combatant's turn starts with a death save the server decides
+    }
+    if (passesCommandedTurn(e, turn.currentCombatantId)) {
+      return false;
     }
     // A part that ended inside a joint turn moves "current" to another member of the same group, in the same round. The
     // event does not say whose part ended, and a copy that is exactly one revision behind did not take the call that ended
@@ -337,8 +400,10 @@ export class CombatState {
 
   /** A combatant's new square, ahead of the combat: the master's own drop, and `combatant_moved` for a creature of one
    * square. The squeeze of the old square is not true of the new one, so it goes until the server says (see `letGo`).
-   * `false` when the combatant is not known (a missed `encounter_changed`): read the combat again. */
-  applyMove(move: CombatantMove): boolean {
+   * `false` when the page must read the combat again: the combatant is not known (a missed `encounter_changed`), the
+   * combat has no map, or the move changes an order to a commanded creature (`changesOrder`; the square is patched all
+   * the same). `master`: the reader is the table's master. */
+  applyMove(move: CombatantMove, master = false): boolean {
     const e = this.encounter();
     if (!e || e.id !== move.encounterId) {
       return false;
@@ -355,7 +420,7 @@ export class CombatState {
       ...e,
       combatants: e.combatants.map((c) => (c.id === move.combatantId ? this.movedTo(c, move) : c)),
     });
-    return true;
+    return !changesOrder(e, move.combatantId, master);
   }
 
   private movedTo(c: Combatant, { col, row }: CombatantMove): Combatant {

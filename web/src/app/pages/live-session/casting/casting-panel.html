@@ -47,8 +47,8 @@
             </p>
             @if (physical()) {
               <label class="cast__sum">
-                Soma dos dados (se a magia rolar)
-                <input type="number" inputmode="numeric" min="1" [value]="typed()[c.id] ?? ''" (input)="setTyped(c.id, $any($event.target).value)" />
+                {{ c.diceCount ? 'Soma dos dados de ' + c.diceCount + 'd' + c.diceSides : 'Soma dos dados (se a magia rolar)' }}
+                <input type="number" inputmode="numeric" [min]="c.diceCount || 1" [attr.max]="c.diceCount ? c.diceCount * c.diceSides : null" [value]="typed()[c.id] ?? ''" (input)="setTyped(c.id, $any($event.target).value)" />
               </label>
             }
             <div class="wait__buttons">

@@ -4,8 +4,12 @@ import { test } from './diagnostics';
 import { combatRPC, endTurnOf, passTurnsTo, passTurnsToAndWait, startEncounterRPC, tableForCombat } from './combat-support';
 import { grog, rollsTable, vex } from './combat-rolls-support';
 import { alliedTable, closeSheet, contestRPC, idOf, typeD20 } from './contests-support';
+import { addCharacterEffectRPC } from './effects-support';
 import { endOpenSessionRPC, openSessionPage } from './live-session-support';
-import { newSignedInContext, openActionTab, viaTargetList } from './support';
+import { setDiceModeRPC } from './puzzles-support';
+import { orla, orlaSheet } from './rests-support';
+import { callRPC, newSignedInContext, openActionTab, viaTargetList } from './support';
+import { secondPlayer } from './theatre-support';
 import { waitForEncounterRevision } from './revision-support';
 
 test('o jogador agarra o goblin (o mestre responde), é agarrado por ele e escapa: nunca lê o total do NPC', { tag: ['@RN-34', '@RN-10', '@RN-20'] }, async ({ browser }) => {
@@ -238,6 +242,116 @@ test('o teste em grupo é encerrado pelo mestre sem mostrar a CD, e a surpresa m
     await expect(p.getByText(/Surpresa/).first()).toBeVisible();
   } finally {
     await endOpenSessionRPC(m, campaignId).catch(() => undefined);
+    await master.close();
+    await player.close();
+  }
+});
+
+test('com dados físicos, o teste pedido leva o d4 da Orientação, digitado pelo jogador e, por ele, pelo mestre', { tag: ['@RN-18', '@RN-22', '@RN-34'] }, async ({ browser }) => {
+  test.setTimeout(240_000);
+  const master = await newSignedInContext(browser, 'Mestre Teste', { viewport: { width: 1280, height: 900 } });
+  const player = await newSignedInContext(browser, 'Jogador Teste', { viewport: { width: 390, height: 844 } });
+  const m = await master.newPage();
+  const p = await player.newPage();
+  await m.goto('/');
+  await p.goto('/');
+  const table = await tableForCombat(m, p, `Orientação ${Date.now()}`);
+  const { campaignId, characterId } = table;
+  try {
+    await setDiceModeRPC(m, campaignId, 'DICE_MODE_PHYSICAL');
+    await addCharacterEffectRPC(m, campaignId, 'spell:guidance', [characterId]);
+    await openSessionPage(m, campaignId);
+    await openSessionPage(p, campaignId);
+    const askInvestigation = async () => {
+      await m.getByRole('button', { name: 'Pedir teste em grupo' }).click();
+      const ask = m.getByTestId('group-ask');
+      await ask.getByLabel('Teste', { exact: true }).selectOption({ label: 'Investigação' });
+      await ask.getByRole('button', { name: 'Pedir o teste' }).click();
+    };
+
+    // The player types the d20; the server says the roll takes one more die, and the field names no effect.
+    await askInvestigation();
+    const sheet = p.getByRole('dialog');
+    const d20 = sheet.getByLabel(/Role 1d20/);
+    await d20.fill('11');
+    await sheet.getByRole('button', { name: /^Confirmar/ }).click();
+    await expect(sheet.getByRole('alert')).toContainText('Esta rolagem leva mais um d4');
+    const d4 = sheet.getByLabel('Resultado do d4 (Outra fonte)');
+    await expect(d4).toBeVisible();
+    await expect(d20).toHaveValue('11');
+
+    // With the field empty nothing is sent.
+    await sheet.getByRole('button', { name: /^Confirmar/ }).click();
+    await expect(sheet.getByRole('alert')).toContainText('Digite o resultado do d4 antes de confirmar.');
+    await d4.fill('3');
+    await sheet.getByRole('button', { name: /^Confirmar/ }).click();
+    await expect(sheet).toContainText('Orientação +1d4: 3');
+    await sheet.getByRole('button', { name: 'Fechar a folha' }).click();
+    await expect(sheet).toBeHidden();
+
+    // The master ends that check, gives the Guidance again and rolls the next one for the player.
+    const open = m.getByTestId('group-open');
+    await open.getByRole('button', { name: 'Encerrar o teste' }).click();
+    await expect(open).toBeHidden();
+    await addCharacterEffectRPC(m, campaignId, 'spell:guidance', [characterId]);
+    await askInvestigation();
+    await open.getByRole('button', { name: 'Rolar por Pensantus' }).click();
+    await open.getByLabel(/Role 1d20/).fill('9');
+    await open.getByRole('button', { name: /^Confirmar/ }).click();
+    await expect(open.getByRole('alert')).toContainText('Esta rolagem leva mais um d4');
+    await open.getByLabel('Resultado do d4 (Outra fonte)').fill('2');
+    await open.getByRole('button', { name: /^Confirmar/ }).click();
+    await expect(open).toContainText('Orientação +1d4: 2');
+  } finally {
+    await endOpenSessionRPC(m, campaignId).catch(() => undefined);
+    await master.close();
+    await player.close();
+  }
+});
+
+test('com dados físicos, o mestre rola por um jogador com a Orientação e uma Inspiração de Bardo: a linha fecha sem erro e a pergunta vai para "Perguntas pendentes"', { tag: ['@RN-18', '@RN-22', '@RN-35'] }, async ({ browser }) => {
+  test.setTimeout(240_000);
+  const master = await newSignedInContext(browser, 'Mestre Teste', { viewport: { width: 1280, height: 900 } });
+  const player = await newSignedInContext(browser, 'Jogador Teste', { viewport: { width: 390, height: 844 } });
+  const m = await master.newPage();
+  const p = await player.newPage();
+  let bard: Awaited<ReturnType<typeof secondPlayer>> | undefined;
+  await m.goto('/');
+  await p.goto('/');
+  const table = await tableForCombat(m, p, `Orientação e Inspiração ${Date.now()}`);
+  const { campaignId, characterId } = table;
+  try {
+    bard = await secondPlayer(browser, m, campaignId, orla, orlaSheet);
+    const gift = await callRPC(bard.page, 'meurpg.play.v1.ResourceService/GiveBardicInspirationOutside', {
+      campaignId,
+      targetCharacterId: characterId,
+      idempotencyKey: crypto.randomUUID(),
+    });
+    expect(gift.ok(), await gift.text()).toBeTruthy();
+    await setDiceModeRPC(m, campaignId, 'DICE_MODE_PHYSICAL');
+    await addCharacterEffectRPC(m, campaignId, 'spell:guidance', [characterId]);
+    await openSessionPage(m, campaignId);
+    await m.getByRole('button', { name: 'Pedir teste em grupo' }).click();
+    await m.getByTestId('group-ask').getByRole('button', { name: 'Pedir o teste' }).click();
+
+    const open = m.getByTestId('group-open');
+    await open.getByRole('button', { name: 'Rolar por Pensantus' }).click();
+    await open.getByLabel(/Role 1d20/).fill('9');
+    await open.getByRole('button', { name: /^Confirmar/ }).click();
+    await expect(open.getByRole('alert')).toContainText('Esta rolagem leva mais um d4');
+    await open.getByLabel('Resultado do d4 (Outra fonte)').fill('2');
+    await open.getByRole('button', { name: /^Confirmar/ }).click();
+
+    // The roll waits for the answer about the die: no error, no form, and the question is where the master answers.
+    await expect(open.getByLabel('Resultado do d4 (Outra fonte)')).toBeHidden();
+    await expect(open.getByRole('alert')).toHaveCount(0);
+    const keep = m.getByRole('region', { name: 'Perguntas pendentes' }).getByRole('button', { name: 'Guardar o dado' });
+    await expect(keep).toBeEnabled({ timeout: 30_000 });
+    await keep.click();
+    await expect(open).toContainText('Orientação +1d4: 2');
+  } finally {
+    await endOpenSessionRPC(m, campaignId).catch(() => undefined);
+    await bard?.close();
     await master.close();
     await player.close();
   }

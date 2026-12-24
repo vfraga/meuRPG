@@ -65,6 +65,8 @@ import {
 } from './trap-draft';
 import { alsoKeyMove, changeAt, severityLine } from './trap-edits';
 import { PointFoot } from './point-foot';
+import { radioArrows } from './radio-arrows';
+import { takeSaved } from '../point-panel/take-saved';
 import { RelayEvents } from '../../../shared/relay-events/relay-events';
 
 /**
@@ -176,6 +178,8 @@ export class TrapPointPanel {
 
   private readonly nameField = viewChild('nameField', { read: ElementRef<HTMLInputElement> });
   private currentId = '';
+  /** The draft the last `changes()` read. */
+  private sent: TrapDraft | null = null;
   private noticersAsked = 0;
 
   constructor() {
@@ -442,27 +446,28 @@ export class TrapPointPanel {
     if (hasTrapErrors(this.errors())) {
       return null;
     }
-    return trapChangesOf(this.draft(), this.point(), this.openedState());
+    this.sent = this.draft();
+    const changes = trapChangesOf(this.sent, this.point(), this.openedState());
+    if (!changes) {
+      this.adopt(this.point());
+    }
+    return changes;
+  }
+
+  /** The save worked (or there was nothing to send): what was not typed since `changes()` is what the server kept. */
+  adopt(point: MapPoint): void {
+    const kept = trapDraftOf(point);
+    this.openedState.set(kept.state);
+    this.draft.set(takeSaved(this.draft(), this.sent ?? this.draft(), kept));
+  }
+
+  unsaved(): boolean {
+    return this.dirty();
   }
 
   discard(): void {
     this.reset();
   }
 
-  /** Arrow keys inside a radio list or a segmented choice. */
-  protected onKey(event: KeyboardEvent): void {
-    const keys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
-    if (!keys.includes(event.key)) {
-      return;
-    }
-    event.preventDefault();
-    const step = event.key === 'ArrowUp' || event.key === 'ArrowLeft' ? -1 : 1;
-    const buttons = Array.from(
-      (event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role="radio"]'),
-    );
-    const here = buttons.findIndex((b) => b === document.activeElement);
-    const next = buttons[(Math.max(0, here) + step + buttons.length) % buttons.length];
-    next?.focus();
-    next?.click();
-  }
+  protected readonly onKey = radioArrows;
 }

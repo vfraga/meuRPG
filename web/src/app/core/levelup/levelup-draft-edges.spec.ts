@@ -481,4 +481,24 @@ describe('LevelUpDraft: everything that can be missing, in step order', () => {
       'Falta preparar 1 magia.',
     ]);
   });
+
+  it('drops a pick that a new read of the options turns off, and asks again (#1704)', () => {
+    const old = new LevelUpDraft(wizardOptions(), WIZARD_KEYS, catalog);
+    old.setAbilityMode('two');
+    old.toggleAbility('str');
+    old.toggleAbility('int');
+    const next = new LevelUpDraft(
+      wizardOptions({
+        blockedAbilities: [{ ability: Ability.STRENGTH, reasonPt: 'Tem bônus manual negativo.' }],
+      }),
+      WIZARD_KEYS,
+      catalog,
+    );
+    next.adopt(old);
+    expect(next.abilityKeys()).toEqual(['int']);
+    expect(next.abilityIncrease()).toEqual({});
+    expect(next.missingIn('abilities').length).toBeGreaterThan(0);
+    next.toggleAbility('str');
+    expect(next.abilityKeys()).toEqual(['int']);
+  });
 });

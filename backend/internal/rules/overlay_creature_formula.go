@@ -60,6 +60,7 @@ type creatureSpec struct {
 	damageMods                 []TableCreatureDamageMod
 	hpP, acP, damageP, attackP *formula.Program
 	attacks                    []attackSpec
+	own                        creatureOwn
 }
 
 type attackSpec struct {
@@ -84,7 +85,13 @@ type ResolvedCreature struct {
 	Traits               []TableCreatureTrait
 	DamageMods           []TableCreatureDamageMod
 	Attacks              []ResolvedAttack
-	Failed               []string
+	// The entry's own scores, speeds, size, text actions and Mending dice (see TableCreature).
+	AbilityScores map[Ability]int           `json:",omitempty"`
+	Speeds        TableCreatureSpeeds       `json:",omitzero"`
+	Size          string                    `json:",omitempty"`
+	TextActions   []TableCreatureTextAction `json:",omitempty"`
+	MendingDice   string                    `json:",omitempty"`
+	Failed        []string
 	// MinInt is the Intelligence the creature has at least (a steed): the snapshot of an SRD creature that has no formula.
 	MinInt int
 	// CreatureType is the type the player picked for a steed ("celestial", "fey" or "fiend"): the combat reads it in place of the stat block's own
@@ -224,6 +231,7 @@ func (s *creatureSpec) trusted(r ResolvedCreature) ResolvedCreature {
 		ra.TableCreatureAttack = a.def
 		t.Attacks = append(t.Attacks, ra)
 	}
+	s.own.writeOn(&t)
 	return t
 }
 
@@ -279,6 +287,7 @@ func (s *creatureSpec) resolve(env *formula.Env, slot int, ownerless bool) Resol
 		s.resolveNumbers(f, &r)
 	}
 	s.resolveAttacks(f, &r, ownerless)
+	s.own.writeOn(&r)
 	r.Failed = f.failed
 	return r
 }
@@ -320,8 +329,8 @@ var toHitTextRe = regexp.MustCompile(`[+-]\d+ to hit`)
 // ApplyResolved is the stat block of base with r written on it: the key and name of the table creature; hit
 // points (the roll is cleared); armor class (its kind and notes are cleared); the damage bonus added once
 // to the first damage part of each attack action of the base; the attack bonus in place of the base's; the
-// extra traits after the base's; and the creature's own attacks after its actions, each an action with an
-// attack roll. The text of an action is the base's, except for the to-hit and the damage figures it states. base is not changed.
+// extra traits after the base's; the creature's own attacks after its actions, each an action with an
+// attack roll; and the entry's scores, speeds, size and text actions (applyOwnNumbers). The text of an action is the base's, except for the to-hit and the damage figures it states. base is not changed.
 // With the static values, it is the stat block the content keeps.
 // ok is false when an attack of r has dice that cannot be read.
 // The to-hit rewrite matches "+N to hit"; other wordings keep the base's text.
@@ -360,6 +369,7 @@ func ApplyResolved(base *srd51.Monster, r ResolvedCreature) (*srd51.Monster, boo
 		m.Resistances = append(slices.Clone(base.Resistances), res...)
 		m.Immunities = append(slices.Clone(base.Immunities), imm...)
 	}
+	applyOwnNumbers(&m, base, r)
 	return &m, true
 }
 

@@ -8,6 +8,7 @@ import {
   CombatantKind,
   type Encounter,
   HeldRollKind,
+  ReactionBusy,
   ReactionKind,
   ReactionRollKind,
   ReactionWindowStatus,
@@ -246,6 +247,50 @@ describe('MasterAutoPass', () => {
     });
   });
 
+  it('holds the pass of the window the master is answering, that window only, and gives him 30 s once he goes back (#938)', async () => {
+    const held = signal<ReadonlySet<string>>(new Set());
+    const answerReaction = vi.fn(async () => ({ encounter: withWindows() }));
+    vi.useFakeTimers();
+    TestBed.resetTestingModule();
+    const state = new CombatState();
+    state.apply(
+      withWindows({
+        reactionWindows: ['w1', 'w2'].map((id) =>
+          reactionWindow({
+            id,
+            kind: ReactionKind.SHIELD,
+            reactorIsPlayer: true,
+            answerNow: true,
+          } as never),
+        ),
+      }),
+    );
+    const pass = TestBed.runInInjectionContext(
+      () =>
+        new MasterAutoPass({
+          api: { attacks: { answerReaction }, moves: {} } as never,
+          campaignId: () => 'c',
+          encounter: () => state.encounter(),
+          isMaster: () => true,
+          state: () => state,
+          ...({ held: () => held() } as object),
+        }),
+    );
+    TestBed.tick();
+    await vi.advanceTimersByTimeAsync(20_000);
+    held.set(new Set(['w1']));
+    TestBed.tick();
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(answerReaction.mock.calls.map((c) => c.at(2 as never))).toEqual(['w2']);
+    held.set(new Set());
+    TestBed.tick();
+    expect(pass.windowsLeft()['w1']).toBe(30);
+    await vi.advanceTimersByTimeAsync(29_000);
+    expect(answerReaction).toHaveBeenCalledOnce();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(answerReaction.mock.calls.map((c) => c.at(2 as never))).toEqual(['w2', 'w1']);
+  });
+
   it('stops the timer with the screen', () => {
     setup();
     expect(vi.getTimerCount()).toBe(1);
@@ -459,6 +504,30 @@ describe("masterWaitNote of a readied window's wait (#857, 857-08 card 7)", () =
     expect(masterWaitNote(e, { r1: 108 }, name)).toBe(
       'Esperando a reação de Pensantus · passa sozinho em 1 min 48 s',
     );
+  });
+
+  it('says who rolls while the player types the dice (#938)', () => {
+    const e = withWindows({
+      reactionWindows: [
+        reactionWindow({
+          id: 'r1',
+          kind: ReactionKind.READIED,
+          reactorLabel: 'Pensantus',
+          reactorIsPlayer: true,
+          answerNow: true,
+          rolling: true,
+          busy: ReactionBusy.DICE,
+        } as never),
+      ],
+    });
+    expect(
+      masterWaitNote(
+        e,
+        { r1: 91 },
+        () => '',
+        () => true,
+      ),
+    ).toBe('Pensantus rola o dado · passa sozinho em 1 min 31 s');
   });
 
   it('says it for a held spell the caller knows is placed on the map', () => {

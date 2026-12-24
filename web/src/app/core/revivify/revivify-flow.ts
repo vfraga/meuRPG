@@ -12,6 +12,7 @@ import {
 } from '../../../gen/meurpg/play/v1/combat_pb';
 import { circleLabel } from '../combat/combat-grid';
 import { joinDots } from '../format/text';
+import { orderWithoutCommanded } from '../combat/order-rows';
 
 /** The spell's content key: choosing it in the cast list opens the Revivificar sheet, not the target picker. */
 export const REVIVIFY_KEY = 'spell:revivify';
@@ -215,7 +216,8 @@ export function returnPlace(encounter: Encounter | null, characterId: string): R
   if (!encounter || encounter.status !== EncounterStatus.ACTIVE || !characterId) {
     return null;
   }
-  const order = encounter.combatants;
+  // A commanded creature has no turn: it is not a place in the order.
+  const order = orderWithoutCommanded(encounter);
   const at = order.findIndex((c) => c.mine && c.characterId === characterId);
   const now = order.findIndex((c) => c.id === encounter.currentCombatantId);
   if (at < 0 || now < 0 || order[at].defeated || at === now) {

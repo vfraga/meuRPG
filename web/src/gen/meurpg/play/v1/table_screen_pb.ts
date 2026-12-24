@@ -570,7 +570,7 @@ export type TvCombatant = Message<"meurpg.play.v1.TvCombatant"> & {
 
   /**
    * True for a player character, or a creature of one, that has no initiative yet in a running combat: the same ones the players' order says it of.
-   * An NPC of the master reads false with an initiative and without one. `state` says what it always says.
+   * An NPC of the master reads false with an initiative and without one, and so does a commanded creature (acts_on_owner_bonus), which never waits. `state` says what it always says.
    *
    * @generated from field: bool awaits_initiative = 6;
    */

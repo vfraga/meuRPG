@@ -12,6 +12,7 @@ import {
   formNoticeText,
   lostNoticeText,
 } from '../../../core/combat/combat-notices';
+import { CommandWatch } from '../../../core/combat/commanded-watch';
 import {
   type ReadiedLost,
   ReadiedNotices,
@@ -52,6 +53,8 @@ export class CombatNotices {
     const lost = this.readiedLost();
     return lost ? readiedLostNoticeText(lost) : null;
   });
+  /** A commanded creature's undone order and its end at 0 hit points (#874). */
+  readonly command = new CommandWatch();
   readonly concentration = new ConcentrationWatch();
   private readonly formNotices = new FormNotices();
   private readonly readiedNotices = new ReadiedNotices();

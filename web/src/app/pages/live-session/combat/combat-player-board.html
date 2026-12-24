@@ -107,6 +107,12 @@
       [tab]="ct"
       [busy]="r.busy()"
       [waiting]="r.creatureLocked()"
+      [ownerTurn]="r.myTurn() && !r.ownDown() ? r.own() : null"
+      [attacksLeft]="r.attacksLeft()"
+      [settling]="r.turn.settling()"
+      [surprised]="r.contestFacts()?.surprised === true"
+      (endOwnTurn)="r.nextTurn()"
+      [joint]="r.jointOthers()"
       (select)="r.tabId.set($event)"
       (endPart)="r.endTab(ct)"
     />

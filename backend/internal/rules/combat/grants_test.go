@@ -222,3 +222,37 @@ func TestAGrantCarriesItsCastLevel(t *testing.T) {
 		}
 	}
 }
+
+// Outside a fight, a feature's summon with no use left is on while a slot of the entry's circle or above is free (#874).
+func TestAFeatureSummonWithNoUseIsOnOutsideAFightWhileASlotMayPay(t *testing.T) {
+	t.Parallel()
+	for _, c := range []struct {
+		name            string
+		minimum         int
+		used            Usage
+		enabled, paying bool
+	}{
+		{name: "a free slot of the circle", minimum: 2, enabled: true, paying: true},
+		{name: "no free slot of the circle", minimum: 2, used: Usage{SlotsUsed: [9]int{0, 1}}},
+		{name: "a circle above every slot", minimum: 3},
+		{name: "an entry no slot pays"},
+		{name: "a use left", minimum: 1, used: Usage{ResourcesUsed: map[string]int{}}, enabled: true},
+	} {
+		summon := grantedSpell("spell:chamado", 1, limited, func(g *rules.GrantedSpell) { g.FeatureSummon, g.SlotMinLevel = true, c.minimum })
+		d := rules.Derived{
+			Spellcasting: []rules.Spellcasting{{Class: "class:druid"}}, SpellSlots: []int{2, 1, 0, 0, 0, 0, 0, 0, 0},
+			GrantedSpells: []rules.GrantedSpell{summon}, Resources: []rules.Resource{{Key: "usos_da_graca", Max: 1, Recharge: rules.RechargeLongRest}},
+		}
+		if c.used.ResourcesUsed == nil {
+			c.used.ResourcesUsed = map[string]int{"usos_da_graca": 1}
+		}
+		got := OutsideSpells(d, c.used)[0]
+		if got.Enabled() != c.enabled || got.Grants[0].SlotPays != c.paying || (got.Reason == nil) != c.enabled {
+			t.Errorf("%s: enabled %v, slot pays %v, reason %+v; want enabled %v, slot pays %v", c.name, got.Enabled(), got.Grants[0].SlotPays, got.Reason, c.enabled, c.paying)
+		}
+		// A use is what Ready says: a call that names no slot is still refused with no use left.
+		if got.Grants[0].Ready() != (c.enabled && !c.paying) {
+			t.Errorf("%s: Ready() = %v", c.name, got.Grants[0].Ready())
+		}
+	}
+}

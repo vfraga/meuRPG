@@ -99,6 +99,15 @@
       }
       <!-- What ended without the player asking (the beast fell, the concentration was lost): stays until it is touched. -->
       <div class="notices" role="status" aria-live="polite">
+        @for (fallen of notices.command.down(); track fallen[0]) {
+          <div class="mr-notice mr-notice--warning notice" data-testid="commanded-down">
+            <mat-icon aria-hidden="true">pets</mat-icon>
+            <p>{{ fallen[1] }}</p>
+            <button matButton type="button" class="notice__ok" (click)="notices.command.dismiss(fallen[0])">
+              Entendi
+            </button>
+          </div>
+        }
         @if (notices.formNotice(); as text) {
           <div class="mr-notice mr-notice--warning notice" data-testid="form-ended">
             <mat-icon aria-hidden="true">pets</mat-icon>

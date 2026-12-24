@@ -10,7 +10,7 @@ import {
 
 import { MapLayer, type Map as MapMessage } from '../../../../gen/meurpg/maps/v1/maps_pb';
 import type { Square } from '../../../core/combat/combat-grid';
-import { type DoorKind, type MapLayers, hasPainted } from '../../../core/maps/layers';
+import { type DoorKind, type MapLayers, gridWouldErase } from '../../../core/maps/layers';
 import { editorErrorMessage } from '../../../core/maps/map-errors';
 import { MapsClient } from '../../../core/maps/maps-client';
 import {
@@ -131,8 +131,8 @@ export class EditorPainting {
     };
   });
   /** Something is painted or seen: a new grid or a new image would erase it. */
-  readonly erases = computed(
-    () => hasPainted(this.painted.layers()) || (this.map()?.fogEnabled ?? false),
+  readonly erases = computed(() =>
+    gridWouldErase(this.painted.layers(), this.map()?.fogEnabled ?? false),
   );
   /** Which painted light levels are on the map: the legend names only those. */
   readonly lightLevels = computed(() => {
@@ -364,8 +364,16 @@ export class EditorPainting {
     }
   }
 
-  /** For the route guard: true when it is fine to leave. What waits is sent first; if the server does not take it, the editor asks. */
-  async confirmLeave(): Promise<boolean> {
+  private leavingNow: Promise<boolean> | null = null;
+
+  /** For the route guard and "Sair": true when it is fine to leave. What waits is sent first; if the server does not take it, the editor
+   * asks. A second way out while that goes on gets the same answer. */
+  confirmLeave(): Promise<boolean> {
+    this.leavingNow ??= this.sendThenAsk().finally(() => (this.leavingNow = null));
+    return this.leavingNow;
+  }
+
+  private async sendThenAsk(): Promise<boolean> {
     if (!this.queue.busy && this.queue.status() !== 'error') {
       return true;
     }

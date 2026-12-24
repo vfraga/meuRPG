@@ -13,6 +13,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rollnote"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
 
@@ -105,10 +106,10 @@ func favorMode(sources []combat.Source) combat.RollMode {
 // notesSources are the sources a check's notes make, for the helper: a bonus says nothing of advantage, and a note that is
 // not an advantage is a disadvantage (as notesMode reads them). hide says which of them the roller may not read: the ones whose note is
 // hidden (the master hides the source, RN-10), which spendFavor leaves out of its judgement and nowhere else.
-func notesSources(notes []rollNote) (sources []combat.Source, hide func(combat.Source) bool) {
+func notesSources(notes []rollnote.Note) (sources []combat.Source, hide func(combat.Source) bool) {
 	var secret []combat.Source
 	for _, n := range notes {
-		if !n.givesMode() {
+		if !n.GivesMode() {
 			continue
 		}
 		effect := combat.ModeDisadvantage
@@ -117,7 +118,7 @@ func notesSources(notes []rollNote) (sources []combat.Source, hide func(combat.S
 		}
 		src := combat.Source{Kind: n.Kind, Effect: effect}
 		sources = append(sources, src)
-		if n.hiddenFromOwner() {
+		if n.HiddenFromOwner() {
 			secret = append(secret, src)
 		}
 	}
@@ -363,14 +364,14 @@ func (cm checkMode) withFavor(fv favorUse) checkMode {
 // withFavor is the combatant's check with the Inspiration counted: a note of it, and the mode their notes make.
 func (p preparedCheck) withFavor(fv favorUse) preparedCheck {
 	if fv.Lost != "" { // the replay could not spend it: a note says so, which the mode never reads
-		p.notes = append(append([]rollNote(nil), p.notes...), rollNote{Kind: noteFavorLost, Label: favorLostNote(fv.Lost)})
+		p.notes = append(append([]rollnote.Note(nil), p.notes...), rollnote.Note{Kind: rollnote.FavorLost, Label: favorLostNote(fv.Lost)})
 		p.favor = fv
 		return p
 	}
 	if !fv.Used {
 		return p
 	}
-	p.notes = append(append([]rollNote(nil), p.notes...), rollNote{Kind: noteFavor, Label: labelFavor, Adv: true})
+	p.notes = append(append([]rollnote.Note(nil), p.notes...), rollnote.Note{Kind: rollnote.Favor, Label: rollnote.LabelFavor, Adv: true})
 	p.mode, p.favor = notesMode(p.notes), fv
 	return p
 }

@@ -647,6 +647,31 @@ func TestResolvedDamageModsAreTheEntrysAndSurviveJSON(t *testing.T) {
 	}
 }
 
+// The stored snapshot of an entry with no numbers of its own has none of their keys; a speed of 0 is set, and stays.
+func TestASnapshotKeepsOnlyTheOwnNumbersTheEntrySets(t *testing.T) {
+	t.Parallel()
+	snapshot := func(cr TableCreature) string {
+		r, ok := withOverlay(t, creatureOverlay(cr)).ResolveCreature(swarmLord, owner(5, 3, nil, nil), 0)
+		raw, err := json.Marshal(r)
+		if !ok || err != nil {
+			t.Fatalf("snapshot: ok %v, err %v", ok, err)
+		}
+		return string(raw)
+	}
+	plain := snapshot(spiderLord())
+	for _, key := range []string{"AbilityScores", "Speeds", "Size", "TextActions", "MendingDice"} {
+		if strings.Contains(plain, `"`+key+`"`) {
+			t.Errorf("the snapshot of an entry with no %s keeps the key: %s", key, plain)
+		}
+	}
+	cr := spiderLord()
+	cr.Speeds.WalkFt = new(int)
+	var back ResolvedCreature
+	if err := json.Unmarshal([]byte(snapshot(cr)), &back); err != nil || back.Speeds.WalkFt == nil || *back.Speeds.WalkFt != 0 {
+		t.Errorf("a walking speed of 0 did not survive: %v, %+v", err, back.Speeds)
+	}
+}
+
 func twoAttacks(names ...string) TableCreature {
 	cr := spiderLord()
 	for i, n := range names {

@@ -25,12 +25,14 @@ import {
   isCasting,
   logLine,
   minutesWords,
+} from '../../../core/casting/cast-out-flow';
+import {
   QUEUE_NOTE_AFTER,
   QUEUE_NOTE_BEFORE,
   QUEUE_NOTE_STRONG,
   queueLine,
   queueTitle,
-} from '../../../core/casting/cast-out-flow';
+} from '../../../core/casting/cast-queue';
 import { Fold } from '../../../shared/fold/fold';
 import { formatClock } from '../../../shared/session-time/session-time';
 import { RosterClient } from '../../../core/maps/roster-client';
@@ -236,6 +238,10 @@ export class CastingPanel {
       await run();
       await this.load();
     } catch (err) {
+      // What refused a finish may have changed what it asks for, the dice for one: read the casts again.
+      if (what === 'finish') {
+        await this.load();
+      }
       this.error.set(castingErrorText(err));
     } finally {
       this.busyId.set('');

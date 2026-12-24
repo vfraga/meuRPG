@@ -54,7 +54,7 @@ func stillSurprised(enc playdb.Encounter, current int, c playdb.Combatant) bool 
 	return combat.SurprisedUntilTurnEnds(enc.Status == statusActive, int(enc.Round), current, int(c.OrderIndex))
 }
 
-// neverSurprised says a table feature's never_surprised flag holds for the combatant: it cannot be surprised, so a
+// neverSurprised says a never_surprised flag (of a feature or a magic item) holds for the combatant: it cannot be surprised, so a
 // mark the master made before the flag came counts for nothing. A character that left the sheet's active state (it
 // died, and the combat was not told) has no sheet to read and is not immune. tx is the open transaction, or nil for a read.
 func (s *Service) neverSurprised(ctx context.Context, tx pgx.Tx, campaignID string, c playdb.Combatant) (bool, error) {

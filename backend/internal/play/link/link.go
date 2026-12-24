@@ -16,6 +16,7 @@ import (
 	"time"
 
 	mapsv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/maps/v1"
+	"github.com/PuraFome/meuRPG/backend/internal/rules"
 )
 
 // What a Wild Shape change refuses with (MR-037): the characters module returns
@@ -267,11 +268,11 @@ type PowerAttack struct {
 // says which spells it fits ("damage_spell", "cantrip", a school key or a damage type key) and Change what
 // it does ("damage_type_swap", "bonus_damage" or "extra_dice_per_slot_over"). From are the types a swap is
 // among, Bonus and BonusType the fixed damage and its type (empty is the spell's), ExtraDice the dice per
-// slot level above the spell's own, and Resource the resource each use spends ("" for none).
+// slot level above the spell's own, Dice and Sides the dice of a bonus of dice, and Resource the resource each use spends ("" for none).
 type SpellModifier struct {
 	Key, NamePT, AppliesTo, Change, BonusType, Resource, TextPT string
 	From                                                        []string
-	Bonus, ExtraDice, Cost                                      int
+	Bonus, ExtraDice, Cost, Dice, Sides                         int
 }
 
 // LuckyTrait is the content key of the halfling's Lucky (SRD 5.1, Halfling): the sheet that
@@ -280,8 +281,8 @@ const LuckyTrait = "trait:lucky"
 
 // TaggedSave is an advantage (or a disadvantage, Disadvantage) on saving throws against one kind of source ("magic",
 // "frightened", "charmed", "poison", or a condition key such as "condition:frightened" for a table's roll mode against
-// a condition), as the sheet's trait gives it: Source is the key of the trait, Abilities the saves it covers (all when
-// empty).
+// a condition), as a hint of the sheet gives it: Source is the key of the trait, feature or magic item, Abilities the saves
+// it covers (all when empty).
 type TaggedSave struct {
 	Source, Against string
 	Abilities       []string
@@ -328,8 +329,8 @@ type Traits struct {
 	// Lucky is the halfling's trait (LuckyTrait): a 1 on the d20 of an attack roll or a saving
 	// throw may be rolled again, and the new roll stands. The player is asked before the result.
 	Lucky bool
-	// TaggedSaves are the racial advantages on saving throws that hold against one kind of source (Brave, Fey
-	// Ancestry, Gnome Cunning, Dwarven Resilience).
+	// TaggedSaves are the advantages on saving throws that hold against one kind of source: of racial traits (Brave,
+	// Fey Ancestry, Gnome Cunning, Dwarven Resilience), of table features and of magic items.
 	TaggedSaves []TaggedSave
 	// FeyAncestry is the words of the elf's and half-elf's trait (trait:fey-ancestry): magic can't put the
 	// creature to sleep. Empty for a sheet without it.
@@ -356,7 +357,7 @@ type Traits struct {
 	RerollRules []RerollRule `json:",omitempty"`
 	// RollMinimums are the lowest values a die counts as that the table's features give (roll_minimum effects).
 	RollMinimums []RollMinimum `json:",omitempty"`
-	// Flags are the closed rules of the game the table's features switch on (flag effects), sorted. The play reads them
+	// Flags are the closed rules of the game that features, traits and active magic items switch on (flag effects), sorted. The play reads them
 	// only through HasFlag.
 	Flags []string `json:",omitempty"`
 	// Auras are the auras the table's features carry into a combat (aura effects), worked out for the character.
@@ -394,7 +395,7 @@ type FeatureAura struct {
 	Modifiers                   []byte
 }
 
-// HasFlag says a flag effect of the table's features switches the flag on for the character (rules.FlagNeverSurprised...).
+// HasFlag says a flag effect of a feature, a trait or an active magic item switches the flag on for the character (rules.FlagNeverSurprised...).
 func (t Traits) HasFlag(name string) bool { return slices.Contains(t.Flags, name) }
 
 // Resistance is a damage resistance of a feature or trait: its key and name, the
@@ -450,6 +451,8 @@ type Attack struct {
 	DiceCount, DiceSides, DiceBonus int
 	// DamageType is a content key such as "damage-type:slashing".
 	DamageType string
+	// Bonuses are the fixed damages of other types a cantrip's hit also deals (rules.Attack.DamageBonuses).
+	Bonuses []rules.DamageBonus `json:",omitempty"`
 	// RangeFt is the reach or normal range, LongRangeFt the long range, both
 	// in feet; 0 when the sheet says none (a melee attack reaches 5 ft).
 	RangeFt, LongRangeFt int
@@ -599,6 +602,12 @@ type Dice struct {
 	Figure string
 }
 
+// Die is the dice a table feature's option adds to one damage roll of a cast: Key is the feature, NamePT its name.
+type Die struct {
+	Key, NamePT, DamageType string
+	Count, Sides            int
+}
+
 // Spell is what a cast needs from a spell and the caster's sheet, resolved at
 // the slot level the spell is cast with (MR-014).
 type Spell struct {
@@ -644,6 +653,8 @@ type Spell struct {
 	// Bonus, nil when it does not heal.
 	Damages []Dice
 	Heal    *Dice
+	// Dies are the dice the caster's options add to one damage roll of the cast, each on the damage of its type.
+	Dies []Die `json:",omitempty"`
 	// DamageChoice says what the caster picks among the damage types: "scale"
 	// (every part is dealt, the higher-slot dice go to the picked type),
 	// "alternative" (only the picked type is dealt) or "" (nothing to pick).
@@ -688,6 +699,8 @@ type Spell struct {
 	// FeatureSummon says the summon is a table feature's: not a spell the character cast, so no Counterspell
 	// window opens for it and it does not count as the turn's spell.
 	FeatureSummon bool
+	// SlotMinLevel is the lowest circle of a spell slot that may pay a feature's summon once its use is gone; 0: none.
+	SlotMinLevel int
 	// IgnoresCover says the spell's saving throw gets no benefit from cover (Chama
 	// Sagrada, SRD 5.1); the total-cover targeting refusal stays.
 	IgnoresCover bool
@@ -1040,6 +1053,14 @@ type Creature struct {
 	Size                                     string
 	JumpLongDFt                              int
 	JumpHighDFt                              int
+	// ActsOnOwnerBonus says its summon commands it with its owner's bonus action, within CommandRangeFt feet (0: no
+	// distance), and Duration is how long a feature's summon lasts (rules.SummonRule).
+	ActsOnOwnerBonus bool
+	CommandRangeFt   int
+	Duration         rules.TableDuration
+	// TextActions and MendingDice are a table creature's own (rules.TableCreature).
+	TextActions []rules.TableCreatureTextAction
+	MendingDice string
 }
 
 // CreatureSpec is one creature a casting makes: the SRD creature, the name the
@@ -1107,7 +1128,7 @@ type SummonSpell struct {
 	Level int
 	// Creatures are the creatures the choice made, with what each may do.
 	Creatures []SummonedForm
-	// Table says the spell is a table spell's summon; TurnMode ("own_initiative" or "owner_roll_group"),
+	// Table says the spell is a table spell's summon; TurnMode (a rules.SummonTurn* constant),
 	// MaxLive and ReplacesSame are its rule (rules.SummonRule).
 	Table        bool
 	TurnMode     string

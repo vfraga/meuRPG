@@ -21,6 +21,8 @@ var infusionSites = map[string]string{
 	"Service.previewDerived":         "loads: the records of the character the preview is for",
 	"refuseInfusedBonus":             "loads: both builds carry the records of the save",
 	"Service.attuneIn":               "loads: the records of the locked character",
+	"Service.preparingSheet":         "loads: the records of the locked character, on the build it checks",
+	"judgePrepared":                  "given: preparingSheet passes the build with the records",
 	"Service.newLevelUpTarget":       "loads: the records of the character, kept in the target's build",
 	"levelUpTarget.buildOf":          "loads: the target's records on the planned sheet",
 	"Service.PreviewLevelUp":         "loads: the planned sheet is built with the target's records",
@@ -59,7 +61,7 @@ var infusionSites = map[string]string{
 	"Service.endGivenUpOptions":   "none: it reads the sources of the resources and states a level-up's given-up options defined, and no infusion defines one",
 	"mayNeedRestState":            "none: it reads whether a rest binds a choice",
 	"withDailyPick":               "none: it reads the daily choices",
-	"Service.refreshKnownIssues":  "none: the issues of a sheet come from its keys, and no infusion raises one",
+	"knownAfter":                  "none: the issues of both sheets of a change come from their keys, and no infusion raises one",
 	"checkFullSheet":              "none: validation and the known issues read the sheet, and no infusion raises one",
 	"characterList.describeSheet": "none: it reads the class summary and the open choices",
 	"gearChangeOf":                "none: it compares the armor and shield worn",
@@ -67,6 +69,7 @@ var infusionSites = map[string]string{
 	"Service.AssumeWildShape":     "none: it reads which forms the character may take",
 	"Service.ListWildShapeForms":  "none: it reads which forms the character may take",
 	"extraBonusesOver":            "none: it reads the ability scores",
+	"keepAbilityOrigin":           "none: it compares the ability scores, own and of an item, and the manual bonuses of the two sheets; an infusion adds item bonuses to AC, attacks and the spell attack, never to an ability score",
 	"applyLevelUp":                "none: it reads the hit points method of the sheet it copies",
 
 	// The choices and the table's content: they read the keys the sheet holds.
@@ -78,6 +81,7 @@ var infusionSites = map[string]string{
 	"affectedSheets":          "none: it reads the keys of the sheets",
 	"characterUses":           "none: it reads the keys of the sheets",
 	"applyChoicePicksFor":     "none: it reads the choice engine's keys (option keys and the kept-out list) and only appends feature-choice keys and texts; Choices() derives a Build with no Infusions, and applyInfusions only adds item bonuses to AC, attacks and the spell attack, which none of these helpers read",
+	"layIncreasePicks":        "none: it reads the own ability scores and the manual bonuses, to lay an increase; an infusion adds item bonuses to AC, attacks and the spell attack, never to an ability score",
 	"newKeptOutPicks":         "none: it compares the choice engine's kept-out keys with the stored feature_choice_keys; Choices() derives a Build with no Infusions, and applyInfusions only adds item bonuses to AC, attacks and the spell attack, which none of these helpers read",
 	"newKeptOutField":         "none: it names a field from the rules' build keys (rules.BuildKeys); Choices() derives a Build with no Infusions, and applyInfusions only adds item bonuses to AC, attacks and the spell attack, which none of these helpers read",
 	"refusePickIn":            "none: it places the sheet's skill, expertise and tool picks in their sources; infusions only add item bonuses to AC, attacks and the spell attack, which no source reads",

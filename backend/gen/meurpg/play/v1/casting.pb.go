@@ -831,7 +831,8 @@ type CastingGrant struct {
 	// A spell slot casts it too, and: it casts only as a ritual.
 	AlsoWithSlot bool `protobuf:"varint,6,opt,name=also_with_slot,json=alsoWithSlot,proto3" json:"also_with_slot,omitempty"`
 	RitualOnly   bool `protobuf:"varint,7,opt,name=ritual_only,json=ritualOnly,proto3" json:"ritual_only,omitempty"`
-	// Whether a cast works now: it is at will, or a use is left.
+	// Whether a cast works now: it is at will, a use is left, or, for a feature's summon with no use
+	// left, a free spell slot may pay it (`uses_left` does not cover `uses_cost` then).
 	Ready bool `protobuf:"varint,8,opt,name=ready,proto3" json:"ready,omitempty"`
 	// The casting ability of the grant and the numbers it gives.
 	Ability     string `protobuf:"bytes,9,opt,name=ability,proto3" json:"ability,omitempty"`
@@ -1053,6 +1054,10 @@ type CastingTarget struct {
 	// it (5 ft a square); distance_known is false without a map, a grid or a token.
 	DistanceFt    int32 `protobuf:"varint,4,opt,name=distance_ft,json=distanceFt,proto3" json:"distance_ft,omitempty"`
 	DistanceKnown bool  `protobuf:"varint,5,opt,name=distance_known,json=distanceKnown,proto3" json:"distance_known,omitempty"`
+	// Set when the target is a creature of the caster's (a UUID, as CharacterCreature.id); `character_id` is then empty.
+	CreatureId string `protobuf:"bytes,7,opt,name=creature_id,json=creatureId,proto3" json:"creature_id,omitempty"`
+	// Why the creature cannot be picked, in Portuguese (its hit points are full); empty when it can.
+	DisabledReasonPt string `protobuf:"bytes,8,opt,name=disabled_reason_pt,json=disabledReasonPt,proto3" json:"disabled_reason_pt,omitempty"`
 	// The weapons of this target, for the spells of the caster that are cast on a weapon
 	// (Arma Mágica); empty when the caster has no such spell. The list belongs to the
 	// target and is the same whatever spell is picked. A player reads the weapons of the
@@ -1126,6 +1131,20 @@ func (x *CastingTarget) GetDistanceKnown() bool {
 		return x.DistanceKnown
 	}
 	return false
+}
+
+func (x *CastingTarget) GetCreatureId() string {
+	if x != nil {
+		return x.CreatureId
+	}
+	return ""
+}
+
+func (x *CastingTarget) GetDisabledReasonPt() string {
+	if x != nil {
+		return x.DisabledReasonPt
+	}
+	return ""
 }
 
 func (x *CastingTarget) GetWeaponChoices() []*WeaponChoice {
@@ -1330,6 +1349,7 @@ type CastSpellOutsideCombatRequest struct {
 	// the grant's. With a `slot` it casts through the slot instead, which the grant must
 	// allow (also_with_slot) and which spends no use. A grant that is only for rituals
 	// takes `as_ritual`. Empty for a spell of the character's classes.
+	// A feature's summon takes a `slot` only to pay for it once its use is gone, as CastSummonRequest.granted_by says.
 	GrantedBy string `protobuf:"bytes,12,opt,name=granted_by,json=grantedBy,proto3" json:"granted_by,omitempty"`
 	// The targets (a subset of `target_ids`) the player marks as beyond this cast's reach (for Touch, more than 5 ft; for a ranged spell, more than its
 	// range). A cast outside a fight takes no Metamagic, so the range is never doubled. Read
@@ -1349,6 +1369,9 @@ type CastSpellOutsideCombatRequest struct {
 	// It covers only the rules it names: a call that breaks another is refused with the warning again.
 	// The master's alone: a player's call that carries it is `permission_denied`.
 	ConfirmedRules []MasterRule `protobuf:"varint,15,rep,packed,name=confirmed_rules,json=confirmedRules,proto3,enum=meurpg.play.v1.MasterRule" json:"confirmed_rules,omitempty"`
+	// The creatures of the caster's that the spell targets (CharacterCreature IDs), for Mending: each one offered as a
+	// CastingTarget with `creature_id`. Empty for every other spell.
+	TargetCreatureIds []string `protobuf:"bytes,18,rep,name=target_creature_ids,json=targetCreatureIds,proto3" json:"target_creature_ids,omitempty"`
 	// Arma Mágica only: the weapon of the target the spell is cast on, a WeaponChoice.key. A weapon
 	// that cannot take it is refused with WEAPON_NOT_ELIGIBLE.
 	WeaponKey     string `protobuf:"bytes,16,opt,name=weapon_key,json=weaponKey,proto3" json:"weapon_key,omitempty"`
@@ -1498,6 +1521,13 @@ func (x *CastSpellOutsideCombatRequest) GetConditionKey() string {
 func (x *CastSpellOutsideCombatRequest) GetConfirmedRules() []MasterRule {
 	if x != nil {
 		return x.ConfirmedRules
+	}
+	return nil
+}
+
+func (x *CastSpellOutsideCombatRequest) GetTargetCreatureIds() []string {
+	if x != nil {
+		return x.TargetCreatureIds
 	}
 	return nil
 }
@@ -2167,8 +2197,9 @@ type OutsideCast struct {
 	Status      OutsideCastStatus `protobuf:"varint,7,opt,name=status,proto3,enum=meurpg.play.v1.OutsideCastStatus" json:"status,omitempty"`
 	// Cast as a ritual (no slot, 10 minutes more).
 	Ritual bool `protobuf:"varint,8,opt,name=ritual,proto3" json:"ritual,omitempty"`
-	// The slot level the spell was cast at (0: no slot, for a cantrip, a ritual or a cast through a grant, which is
-	// at the grant's `cast_level`) and whether it was a pact magic slot.
+	// The level of the slot spent (0: none, for a cantrip, a ritual or a cast through a grant with no slot, which
+	// is at the grant's `cast_level`) and whether it was a pact magic slot. A feature's summon paid with a slot
+	// says that slot here; the slot does not change the level the summon is cast at.
 	SlotLevel int32 `protobuf:"varint,9,opt,name=slot_level,json=slotLevel,proto3" json:"slot_level,omitempty"`
 	SlotPact  bool  `protobuf:"varint,10,opt,name=slot_pact,json=slotPact,proto3" json:"slot_pact,omitempty"`
 	// The minutes the casting takes (the ritual's 10 included); 0 when it was cast at once.
@@ -2193,6 +2224,9 @@ type OutsideCast struct {
 	// is dice_count 2, dice_sides 8, faces [3, 5]), with the sum and the modifier that
 	// was added. The healing each target regained is in the targets, for the master and
 	// that target's player only.
+	// Mending on a creature of the caster's: the roll is for the master and the caster's
+	// player only, and while the spell is being cast they read dice_count and dice_sides
+	// alone, the dice to roll (both 0 when the creature has all its hit points).
 	DiceCount int32   `protobuf:"varint,21,opt,name=dice_count,json=diceCount,proto3" json:"dice_count,omitempty"`
 	DiceSides int32   `protobuf:"varint,22,opt,name=dice_sides,json=diceSides,proto3" json:"dice_sides,omitempty"`
 	Faces     []int32 `protobuf:"varint,23,rep,packed,name=faces,proto3" json:"faces,omitempty"`
@@ -2634,14 +2668,17 @@ const file_meurpg_play_v1_casting_proto_rawDesc = "" +
 	"\fCastingReach\x12!\n" +
 	"\fcharacter_id\x18\x01 \x01(\tR\vcharacterId\x12\x19\n" +
 	"\bin_range\x18\x02 \x01(\bR\ainRange\x12\x1b\n" +
-	"\treason_pt\x18\x03 \x01(\tR\breasonPt\"\xe5\x01\n" +
+	"\treason_pt\x18\x03 \x01(\tR\breasonPt\"\xb4\x02\n" +
 	"\rCastingTarget\x12!\n" +
 	"\fcharacter_id\x18\x01 \x01(\tR\vcharacterId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x10\n" +
 	"\x03npc\x18\x03 \x01(\bR\x03npc\x12\x1f\n" +
 	"\vdistance_ft\x18\x04 \x01(\x05R\n" +
 	"distanceFt\x12%\n" +
-	"\x0edistance_known\x18\x05 \x01(\bR\rdistanceKnown\x12C\n" +
+	"\x0edistance_known\x18\x05 \x01(\bR\rdistanceKnown\x12\x1f\n" +
+	"\vcreature_id\x18\a \x01(\tR\n" +
+	"creatureId\x12,\n" +
+	"\x12disabled_reason_pt\x18\b \x01(\tR\x10disabledReasonPt\x12C\n" +
 	"\x0eweapon_choices\x18\x06 \x03(\v2\x1c.meurpg.play.v1.WeaponChoiceR\rweaponChoices\"[\n" +
 	"\x15GetCastOptionsRequest\x12\x1f\n" +
 	"\vcampaign_id\x18\x01 \x01(\tR\n" +
@@ -2655,7 +2692,7 @@ const file_meurpg_play_v1_casting_proto_rawDesc = "" +
 	"wild_shape\x18\x04 \x01(\bR\twildShape\x125\n" +
 	"\acasting\x18\x05 \x01(\v2\x1b.meurpg.play.v1.OutsideCastR\acasting\x12A\n" +
 	"\rconcentrating\x18\x06 \x01(\v2\x1b.meurpg.play.v1.OutsideCastR\rconcentrating\x120\n" +
-	"\x14armor_not_proficient\x18\a \x01(\bR\x12armorNotProficient\"\x93\x05\n" +
+	"\x14armor_not_proficient\x18\a \x01(\bR\x12armorNotProficient\"\xc3\x05\n" +
 	"\x1dCastSpellOutsideCombatRequest\x12\x1f\n" +
 	"\vcampaign_id\x18\x01 \x01(\tR\n" +
 	"campaignId\x12.\n" +
@@ -2676,7 +2713,8 @@ const file_meurpg_play_v1_casting_proto_rawDesc = "" +
 	"granted_by\x18\f \x01(\tR\tgrantedBy\x12(\n" +
 	"\x10beyond_reach_ids\x18\x0e \x03(\tR\x0ebeyondReachIds\x12#\n" +
 	"\rcondition_key\x18\x11 \x01(\tR\fconditionKey\x12C\n" +
-	"\x0fconfirmed_rules\x18\x0f \x03(\x0e2\x1a.meurpg.play.v1.MasterRuleR\x0econfirmedRules\x12\x1d\n" +
+	"\x0fconfirmed_rules\x18\x0f \x03(\x0e2\x1a.meurpg.play.v1.MasterRuleR\x0econfirmedRules\x12.\n" +
+	"\x13target_creature_ids\x18\x12 \x03(\tR\x11targetCreatureIds\x12\x1d\n" +
 	"\n" +
 	"weapon_key\x18\x10 \x01(\tR\tweaponKeyB\x06\n" +
 	"\x04roll\"\x80\x02\n" +

@@ -2,7 +2,7 @@ import { clone, create } from '@bufbuild/protobuf';
 
 import { type TableSummon, TableSummonSchema } from '../../../gen/meurpg/rules/v1/table_content_pb';
 import type { SpellDraft } from './spell-types';
-import { type SummonDraft, wholeOf } from './summon-draft';
+import { type SummonDraft, dropCommandRange, wholeOf } from './summon-draft';
 
 /**
  * The "Invocar" mechanic of the spell editor (#578): the spell's `TableSpell.summon`. It is the same message a feature
@@ -22,6 +22,7 @@ export function draftToSpellSummon(d: SummonDraft): TableSummon {
   out.countPerSlotLevel = wholeOf(d.perSlot);
   out.maxLive = wholeOf(d.maxLive);
   out.turnMode = d.turnMode;
+  dropCommandRange(out);
   out.replaces = d.replaces;
   out.resourceKey = '';
   out.resourceCost = 0;

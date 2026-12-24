@@ -3,8 +3,11 @@
 # The reason (at least 20 characters) says why the column is not about one feature.
 # A feature that must remember a use does not get a column: it keeps an entry in feature_state
 # (docs/architecture/play/feature-state.md).
+ActsOnOwnerBonus # its summon's turn mode, kept from the join: the order, the turn and the view read it without the roster
 Airborne # in the air or on the ground, as the last move left it: a movement fact, not a feature's state
 AttackFigures # the damage figures the master chose for a stat block's attacks: of the creature on the table, for any attack, not a use of a feature
+CommandRangeFt # the summon's command distance, kept from the join as the creature keeps it in this combat
+Commanded # whether the owner's bonus action gave the order in this turn: the turn's economy of a creature with no turn
 ConcentrationNameSeen # who reads the name of the concentration, a setting by the master (RN-22), not a use of a feature
 EffectAcMin # worked out from whatever lasting effects set an armor class floor, like effect_ac_bonus: not one feature's use
 EffectClimb # worked out from whatever lasting effects give a climbing speed, with the effect state: not one feature's use
@@ -14,3 +17,4 @@ MountMoveUsed # the mount-or-dismount mark of one move; the column is fixed by p
 MountPriorInit # a mount's initiative, d20 and master order as one JSON object, a shape feature_state does not hold
 MountedOnID # the link rider to mount: a foreign key with a unique index, which feature_state cannot hold
 SpaceOff # a movement fact worked out from the square and terrain, not a feature state
+StaysPt # the summon's duration in words, kept from the join: the view shows it

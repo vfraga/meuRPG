@@ -59,6 +59,9 @@ func scnBuild(t *testing.T, s scnSetup, item string) Build {
 		b.Armor = "equipment:chain-mail"
 		b.Shield = true
 		b.FeatureChoices = []string{"feature:fighter-fighting-style-archery"}
+	case "bows":
+		b = standard("class:wizard", 1)
+		b.Weapons = []string{"equipment:longbow", "equipment:shortbow", "equipment:crossbow-light", "equipment:longsword"}
 	default:
 		t.Fatalf("unknown character %q", s.Character)
 	}
@@ -112,6 +115,25 @@ func scnSenses(d Derived, key string) map[string]int {
 	return out
 }
 
+// scnAttacks is the attack bonus or the damage bonus of the weapon's line.
+func scnAttacks(d Derived, r scnRead) map[string]int {
+	out := map[string]int{}
+	for _, a := range d.Attacks {
+		if a.Key != r.Key {
+			continue
+		}
+		if r.Read == "attack_bonus" {
+			out[a.Key] = a.AttackBonus
+		} else {
+			out[a.Key] = a.DamageDice.Bonus
+		}
+	}
+	return out
+}
+
+// scnGainedReads are the reads that are no number: present or absent.
+var scnGainedReads = []string{"hint", "resistance", "condition_immunity", "flag"}
+
 // scnValues are the numbers a read looks at, by name; ok is false for a read that is no number.
 func scnValues(d Derived, r scnRead) (vals map[string]int, ok bool) {
 	one := func(v int) map[string]int { return map[string]int{r.Read: v} }
@@ -126,6 +148,8 @@ func scnValues(d Derived, r scnRead) (vals map[string]int, ok bool) {
 		return scnSkills(d, r.Key), true
 	case "sense":
 		return scnSenses(d, r.Key), true
+	case "attack_bonus", "attack_damage":
+		return scnAttacks(d, r), true
 	case "passive":
 		if f := scnPassives[r.Which]; f != nil {
 			return one(f(d)), true
@@ -139,8 +163,7 @@ func scnValues(d Derived, r scnRead) (vals map[string]int, ok bool) {
 }
 
 func scnKnown(r scnRead) bool {
-	switch r.Read {
-	case "hint", "resistance", "condition_immunity":
+	if slices.Contains(scnGainedReads, r.Read) {
 		return true
 	}
 	_, ok := scnValues(Derived{}, r)
@@ -162,6 +185,8 @@ func scnPresent(c *Content, d Derived, r scnRead, item string) bool {
 	switch r.Read {
 	case "hint":
 		return scnHint(d, r, item)
+	case "flag":
+		return slices.Contains(d.Flags, r.Target)
 	case "resistance":
 		return slices.ContainsFunc(c.Resistances(d), func(x Resistance) bool { return x.Source == item })
 	default:
@@ -192,7 +217,7 @@ func scnCheck(c *Content, with, without Derived, r scnRead, item string) []strin
 	if r.Read == "sense" && r.RangeFt > 0 {
 		return scnSenseCheck(with, without, r)
 	}
-	if r.Read == "hint" || r.Read == "resistance" || r.Read == "condition_immunity" {
+	if slices.Contains(scnGainedReads, r.Read) {
 		if on, off := scnPresent(c, with, r, item), scnPresent(c, without, r, item); !on || off {
 			return []string{fmt.Sprintf("%s %s %s: present with=%v without=%v, want true and false", r.Read, r.Target, r.Mode, on, off)}
 		}
@@ -240,7 +265,7 @@ func scnInactiveMismatches(t *testing.T, c *Content, s scenario, in scnInactive)
 			}
 			continue
 		}
-		if r.Read == "hint" || r.Read == "resistance" || r.Read == "condition_immunity" {
+		if slices.Contains(scnGainedReads, r.Read) {
 			if scnPresent(c, with, r, s.Row) || scnPresent(c, without, r, s.Row) {
 				out = append(out, fmt.Sprintf("%s %s %s present although %s", r.Read, r.Target, r.Mode, in.Why))
 			}

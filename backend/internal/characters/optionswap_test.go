@@ -119,7 +119,7 @@ func newSwapFixtureWith(t *testing.T, level, xp int32, postures, dodge *rulesv1.
 	if dodge != nil {
 		picks = append(picks, f.short)
 	}
-	f.fighter = f.other.create(t, f.campaign, charactersv1.CharacterKind_CHARACTER_KIND_PLAYER, "Ícaro", &charactersv1.CharacterSheet{Content: &charactersv1.CharacterSheet_Full{Full: &charactersv1.FullSheet{
+	f.fighter = f.other.create(t, f.campaign, charactersv1.CharacterKind_CHARACTER_KIND_PLAYER, "Ícaro", payIncreases(&charactersv1.CharacterSheet{Content: &charactersv1.CharacterSheet_Full{Full: &charactersv1.FullSheet{
 		BaseScores: &rulesv1.AbilityScores{Strength: 15, Dexterity: 14, Constitution: 14, Intelligence: 10, Wisdom: 12, Charisma: 8}, RaceKey: "race:human",
 		Background: &charactersv1.FullSheet_CustomBackground{CustomBackground: &charactersv1.CustomBackground{
 			Name: "Batedor de torre", SkillKeys: []string{"skill:perception", "skill:survival"}, ProficiencyKeys: []string{"proficiency:thieves-tools", "language:elvish"},
@@ -130,7 +130,7 @@ func newSwapFixtureWith(t *testing.T, level, xp int32, postures, dodge *rulesv1.
 		SkillProficiencyKeys: []string{"skill:athletics", "skill:history"},
 		FeatureChoiceKeys:    picks,
 		HitPoints:            hitPointsAverage(), ExperiencePoints: xp,
-	}}})
+	}}}))
 	f.h.lockSheets(f.campaign)
 	f.fighter = f.other.get(t, f.campaign, f.fighter.GetId())
 	return f
@@ -530,7 +530,7 @@ func TestTheSwapLevelsOfAFeatureTravelInAContentPack(t *testing.T) {
 
 	// A fighter of the imported subclass swaps for the imported table option.
 	heron, bull, wolf := optionKey(t, feature, "Postura da Garça"), optionKey(t, feature, "Postura do Touro"), optionKey(t, feature, "Postura do Lobo")
-	pc := pt.player.create(t, pt.to, charactersv1.CharacterKind_CHARACTER_KIND_PLAYER, "Ícaro", &charactersv1.CharacterSheet{Content: &charactersv1.CharacterSheet_Full{Full: &charactersv1.FullSheet{
+	pc := pt.player.create(t, pt.to, charactersv1.CharacterKind_CHARACTER_KIND_PLAYER, "Ícaro", payIncreases(&charactersv1.CharacterSheet{Content: &charactersv1.CharacterSheet_Full{Full: &charactersv1.FullSheet{
 		BaseScores: &rulesv1.AbilityScores{Strength: 15, Dexterity: 14, Constitution: 14, Intelligence: 10, Wisdom: 12, Charisma: 8}, RaceKey: "race:human",
 		Background: &charactersv1.FullSheet_CustomBackground{CustomBackground: &charactersv1.CustomBackground{
 			Name: "Batedor de torre", SkillKeys: []string{"skill:perception", "skill:survival"}, ProficiencyKeys: []string{"proficiency:thieves-tools", "language:elvish"},
@@ -541,7 +541,7 @@ func TestTheSwapLevelsOfAFeatureTravelInAContentPack(t *testing.T) {
 		SkillProficiencyKeys: []string{"skill:athletics", "skill:history"},
 		FeatureChoiceKeys:    []string{styleDefenseKey, heron, bull, wolf},
 		HitPoints:            hitPointsAverage(), ExperiencePoints: 6500,
-	}}})
+	}}}))
 	pt.h.lockSheets(pt.to)
 	pc = pt.player.get(t, pt.to, pc.GetId())
 

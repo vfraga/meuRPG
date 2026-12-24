@@ -71,7 +71,7 @@
         <div class="move__below">
         <app-map-layers-legend class="move__legend" [layers]="layers()">
           <!-- The master's release page names the mover (857-07); a name agrees with no gender. -->
-          <li><span class="mr-swatch mr-swatch--reach" aria-hidden="true"></span>{{ jumping() ? 'Alcance do salto' : (release()?.master ? (own()?.label ?? 'Quem se move') + ' alcança' : 'Você alcança') }}</li>
+          <li><span class="mr-swatch mr-swatch--reach" aria-hidden="true"></span>{{ jumping() ? 'Alcance do salto' : (release()?.master ? (own()?.label ?? 'Quem se move') + ' alcança' : (who() || 'Você') + ' alcança') }}</li>
           @if (jumping() || !ways_.unread()) {
             <li><span class="mr-swatch mr-swatch--ring" aria-hidden="true"></span>Alcance de {{ jumping() ? limitText() : leftText() }}</li>
           }
@@ -125,7 +125,7 @@
         }
         @if (!goneView()) {
         @if (jumping() && jumps(); as limits) {
-          <app-jump-panel [limits]="limits" [kind]="kind()" [height]="height()" [atMin]="atMin()" [atMax]="atMax()" (step)="step($event)" />
+          <app-jump-panel [who]="who()" [limits]="limits" [kind]="kind()" [height]="height()" [atMin]="atMin()" [atMax]="atMax()" (step)="step($event)" />
         }
         <!-- A live region that is on the page before the text arrives, so a screen reader reads the notice when a locked door stops the move. -->
         <div role="status" aria-live="polite" class="move__live">

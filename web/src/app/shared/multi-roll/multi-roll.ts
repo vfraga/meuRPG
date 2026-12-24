@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -11,6 +12,7 @@ import {
   output,
   signal,
   viewChildren,
+  TemplateRef,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -39,14 +41,20 @@ export interface RollField {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-multi-roll',
-  imports: [MatButtonModule, MatIconModule],
+  imports: [NgTemplateOutlet, MatButtonModule, MatIconModule],
   templateUrl: './multi-roll.html',
   styleUrl: './multi-roll.scss',
 })
 export class MultiRoll {
+  /** A line drawn over the buttons (the clock of the window of a readied action). */
+  readonly actionsNote = input<TemplateRef<unknown> | null>(null);
   readonly fields = input.required<readonly RollField[]>();
+  /** The fields' names in the size of the single-die picker's compact label. */
+  readonly compact = input(false);
   readonly canApp = input(true);
   readonly canType = input(true);
+  /** A title over the typed fields and their hint. Empty: none drawn. */
+  readonly title = input('');
   readonly preferApp = input(true);
   /** Added to the typed numbers for the live total (the attack bonus, or the damage's fixed part). */
   readonly modifier = input(0);
@@ -69,6 +77,10 @@ export class MultiRoll {
   /** Fields that fill the row side by side (a phone stacks them) and the buttons side by side, for fields with a hint. */
   readonly wide = input(false);
   readonly busy = input(false);
+  /** No filled button of its own (the master's cards: "Próximo turno" owns it). */
+  readonly outlined = input(false);
+  /** A step that can be left (the window's roll step, #938): "Voltar", under the two buttons and before the confirm button. Empty: no way back drawn. */
+  readonly backLabel = input('');
   /** The ids of the lines the roll buttons are described by (the master's warning, the duplicates' notice), or `''`. */
   readonly describedBy = input('');
   readonly typing = model(false);
@@ -77,6 +89,8 @@ export class MultiRoll {
 
   readonly app = output<void>();
   readonly typed = output<number[]>();
+  /** "Voltar" was pressed: nothing was sent. */
+  readonly back = output<void>();
 
   private readonly injector = inject(Injector);
   private readonly inputs = viewChildren<ElementRef<HTMLInputElement>>('field');

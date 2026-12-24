@@ -123,6 +123,16 @@ func refuse(field, reason, format string, args ...any) *LevelUpError {
 	return &LevelUpError{Field: field, Reason: reason, Message: fmt.Sprintf(format, args...)}
 }
 
+// LevelUpCodeNegativeBonus is the Code of the refusal of an increase on an ability with a
+// negative manual bonus.
+const LevelUpCodeNegativeBonus = "negative_bonus"
+
+// BlockedAbility is an ability a level-up's increase cannot raise, and why.
+type BlockedAbility struct {
+	Ability  Ability
+	ReasonPT string
+}
+
 // LevelUpOffer is what one class's next level gives, in data the screens
 // can draw. Everything the player chooses is in the "to choose" part; the
 // rest is automatic and only shown.
@@ -152,6 +162,9 @@ type LevelUpOffer struct {
 	// +1 in two, none above 20 or a feature's higher limit. When the table plays with feats (an optional
 	// rule), the player may take a feat from Feats in its place.
 	AbilityScoreImprovement bool
+	// BlockedAbilities are the abilities that take no point of this level's increase, each
+	// with why (a negative manual bonus); empty at a level without one.
+	BlockedAbilities []BlockedAbility `json:",omitempty"`
 	// Feats are the feats of the content with whether the character qualifies at
 	// the new level, at a level with an Ability Score Improvement; empty at the
 	// others. The server leaves them out when the table does not use feats.
@@ -483,6 +496,7 @@ func levelUpOptionsWith(b Build, idx int, classKey string, c *content, sub *srd5
 	o.AbilityScoreImprovement = isASILevel(row)
 	if o.AbilityScoreImprovement {
 		o.Feats = featOptions(bare, c)
+		o.BlockedAbilities = blockedByNegativeBonus(b)
 		o.PickSwaps = c.swapGroups(b, classKey)
 		if classKey == classWarlock {
 			// The warlock's own swap of an invocation is another rule.
@@ -806,7 +820,7 @@ func pendingGroups(s ChoiceSet) []ChoiceGroup {
 	for _, g := range s.Groups {
 		var open []Choice
 		for _, ch := range g.Choices {
-			if ch.Missing() > 0 && !ch.Advisory {
+			if ch.Missing() > 0 && !ch.Advisory && ch.Kind != ChoiceKindAbilityIncrease {
 				open = append(open, ch)
 			}
 		}
@@ -832,7 +846,7 @@ func newScopedGroups(before, after ChoiceSet) []ChoiceGroup {
 	for _, g := range after.Groups {
 		var fresh []Choice
 		for _, ch := range g.Choices {
-			if had[ch.Key] || ch.Missing() == 0 || ch.plain || ch.viaCantrips || ch.Advisory {
+			if had[ch.Key] || ch.Missing() == 0 || ch.plain || ch.viaCantrips || ch.Advisory || ch.Kind == ChoiceKindAbilityIncrease {
 				continue
 			}
 			fresh = append(fresh, ch)
@@ -1728,7 +1742,8 @@ func checkChoiceProblems(setBefore, setAfter ChoiceSet, stored []string, opened 
 	opens := openedChoices(setBefore, setAfter, opened)
 	past, pastAfter := overflowSizes(setBefore), overflowSizes(setAfter)
 	for _, p := range slices.Concat(setAfter.unmetPoolPicks(), setAfter.ChoiceProblemsSince(stored, true)) {
-		if p.Code == ChoiceProblemMissing && opens[p.ChoiceKey] || p.Code == ChoiceProblemPrerequisite && lacked[p.OptionKey] {
+		// An increase left behind stops no level: checkAbilities judges only what this level raised.
+		if p.Code == ChoiceProblemMissing && (p.increase || opens[p.ChoiceKey]) || p.Code == ChoiceProblemPrerequisite && lacked[p.OptionKey] {
 			continue
 		}
 		if p, excused := pastNotNew(p, past, pastAfter, setBefore, setAfter); !excused {
@@ -2021,7 +2036,24 @@ func checkAbilities(before, after Build, asi bool, feat *FeatEntry, c *content) 
 	case total != abilityScoreImprovementPoints:
 		return refuse(field, LevelUpReasonAbilityShape, "+2 in one ability or +1 in two")
 	}
+	for _, a := range raised {
+		if before.ExtraAbilityBonuses[a] < 0 {
+			e := refuse(field+"."+protoAbility[a], LevelUpReasonAbilityShape, negativeBonusPT)
+			e.Code = LevelUpCodeNegativeBonus
+			return e
+		}
+	}
 	return checkRaisedWithinRoom(raised, before, after, room)
+}
+
+func blockedByNegativeBonus(b Build) []BlockedAbility {
+	var out []BlockedAbility
+	for _, a := range AllAbilities() {
+		if b.ExtraAbilityBonuses[a] < 0 {
+			out = append(out, BlockedAbility{Ability: a, ReasonPT: negativeBonusPT})
+		}
+	}
+	return out
 }
 
 // maxAbilityStep is the most one ability goes up in one level.

@@ -37,4 +37,18 @@ describe('what the player reads after Conjurar Animais (E9-12 state 2)', () => {
   it('is empty when the combat does not have them', () => {
     expect(summonResult(encounter({ combatants: [] }), ['x']).text).toBe('');
   });
+
+  it('says a creature that acts with the owner bonus action instead of a turn (#874)', () => {
+    const canhao = combatant({
+      id: 'c',
+      label: 'Canhão',
+      kind: CombatantKind.CREATURE,
+      controlledByMe: true,
+      actsOnOwnerBonus: true,
+    });
+    const r = summonResult(encounter({ combatants: [canhao] }), ['c']);
+    expect(r.text.replace(/\u00a0/g, ' ')).toBe(
+      'O Canhão entra no combate. Ele age com a sua ação bônus.',
+    );
+  });
 });

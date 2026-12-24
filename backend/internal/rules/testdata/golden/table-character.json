@@ -1,6 +1,6 @@
 {
   "level 1": {
-    "ContentVersion": "srd51@a8abc93b235c+fx.76+mesa.7",
+    "ContentVersion": "srd51@a8abc93b235c+fx.77+mesa.7",
     "RaceNamePT": "Anão das Brumas",
     "SubraceNamePT": "Da Colina Nevoenta",
     "BackgroundNamePT": "Guarda de farol",
@@ -436,6 +436,7 @@
         "Prepared": true
       }
     ],
+    "PreparedSpellsCounted": 2,
     "GrantedSpells": null,
     "Attacks": [
       {
@@ -735,7 +736,7 @@
     "Issues": null
   },
   "level 11": {
-    "ContentVersion": "srd51@a8abc93b235c+fx.76+mesa.7",
+    "ContentVersion": "srd51@a8abc93b235c+fx.77+mesa.7",
     "RaceNamePT": "Anão das Brumas",
     "SubraceNamePT": "Da Colina Nevoenta",
     "BackgroundNamePT": "Guarda de farol",
@@ -1196,7 +1197,9 @@
             "Raw": "1 action"
           }
         },
-        "Prepared": true
+        "Prepared": true,
+        "AlwaysPrepared": true,
+        "AlwaysPreparedSourcePT": "Caminho B"
       },
       {
         "Spell": {
@@ -1368,7 +1371,9 @@
             "Raw": "1 action"
           }
         },
-        "Prepared": true
+        "Prepared": true,
+        "AlwaysPrepared": true,
+        "AlwaysPreparedSourcePT": "Caminho B"
       },
       {
         "Spell": {
@@ -1495,6 +1500,7 @@
         "Prepared": true
       }
     ],
+    "PreparedSpellsCounted": 11,
     "GrantedSpells": null,
     "Attacks": [
       {
@@ -1920,7 +1926,7 @@
     "Issues": null
   },
   "level 5": {
-    "ContentVersion": "srd51@a8abc93b235c+fx.76+mesa.7",
+    "ContentVersion": "srd51@a8abc93b235c+fx.77+mesa.7",
     "RaceNamePT": "Anão das Brumas",
     "SubraceNamePT": "Da Colina Nevoenta",
     "BackgroundNamePT": "Guarda de farol",
@@ -2357,7 +2363,9 @@
             "Raw": "1 action"
           }
         },
-        "Prepared": true
+        "Prepared": true,
+        "AlwaysPrepared": true,
+        "AlwaysPreparedSourcePT": "Caminho B"
       },
       {
         "Spell": {
@@ -2478,7 +2486,9 @@
             "Raw": "1 action"
           }
         },
-        "Prepared": true
+        "Prepared": true,
+        "AlwaysPrepared": true,
+        "AlwaysPreparedSourcePT": "Caminho B"
       },
       {
         "Spell": {
@@ -2504,6 +2514,7 @@
         "Prepared": true
       }
     ],
+    "PreparedSpellsCounted": 5,
     "GrantedSpells": null,
     "Attacks": [
       {

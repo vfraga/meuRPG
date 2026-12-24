@@ -24,8 +24,6 @@ import type { SavingState } from '../../core/connect/saving-state';
 import { setPageSubject } from '../../core/title/page-title';
 import { formatModifier } from '../../core/characters/character-labels';
 import { describeCharacterError } from '../../core/characters/character-errors';
-import { openSpellDetails } from '../../shared/spell-details/open-spell-details';
-import type { SpellDetailsVm } from '../../shared/spell-details/spell-details.types';
 import type { LevelUpDone } from '../../core/levelup/levelup-flow';
 import { takeLevelUpDone } from '../../core/levelup/levelup-done';
 import { ReviveBlocked } from '../../shared/revive/revive-blocked';
@@ -34,6 +32,7 @@ import { AfterDeath } from './after-death/after-death';
 import { PendingChoicesBanner } from './pending-choices-banner/pending-choices-banner';
 import { LevelUpBanner } from './level-up-banner/level-up-banner';
 import { LevelUpDoneNotice } from './level-up-banner/level-up-done';
+import { PreparedLine } from './prepared-line/prepared-line';
 import { AbilityMedallions } from './ability-medallions/ability-medallions';
 import { BasicSheet } from './basic-sheet/basic-sheet';
 import { OpenSessions } from '../../core/play/open-sessions';
@@ -63,14 +62,19 @@ import { OwnerChanges } from './owner-changes/owner-changes';
 import { OwnerResubmit } from './owner-resubmit/owner-resubmit';
 import { RejectConfirm } from './reject-confirm/reject-confirm';
 import { RequestChanges } from './request-changes/request-changes';
-import { formatWhen, issueTitle, scoreAboveWayOut } from './sheet-format';
+import { formatWhen, issueTitle, scoreAboveWayOut, trainedSkills } from './sheet-format';
 import { ownIssues } from './sheet-lost';
+import { spellDescriber } from './sheet-spell-tap';
 import { SheetWrites, playerNameOf } from './character-sheet-writes';
 import { StoryPanel } from './story-panel/story-panel';
 import { XpWatcher } from '../../core/play/xp-watcher';
 import { NewestRead } from '../../core/system/newest-read';
 import { ResourceCounters } from './resource-counters/resource-counters';
 import type { VitalsVm } from '../../core/play/live-session.types';
+import { askOnSignOut } from '../../shared/leave-question/ask-on-sign-out';
+import { LeaveDialog } from '../../shared/leave-question/leave-dialog';
+import { LeaveQuestion, typedIn } from '../../shared/leave-question/leave-question';
+import { UnsavedForms } from '../../shared/leave-question/unsaved-forms';
 
 type PageState =
   | { status: 'loading' }
@@ -122,11 +126,13 @@ type PageState =
     FeaturesPanel,
     LevelUpBanner,
     LevelUpDoneNotice,
+    LeaveDialog,
     MasterNotes,
     NotesPanel,
     OwnerChanges,
     OwnerResubmit,
     PendingChoicesBanner,
+    PreparedLine,
     MatButtonModule,
     MatIconModule,
     MatProgressSpinnerModule,
@@ -140,6 +146,7 @@ type PageState =
     SheetHeader,
     StoryPanel,
   ],
+  providers: [UnsavedForms],
   templateUrl: './character-sheet.html',
   styleUrl: './character-sheet.scss',
 })
@@ -154,9 +161,6 @@ export class CharacterSheetPage {
   private readonly xpWatcher = inject(XpWatcher);
   private readonly dialog = inject(MatDialog);
   private readonly bottomSheet = inject(MatBottomSheet);
-  /** The descriptions already asked for, by spell: a second tap opens at once. */
-  private readonly spellDetails = new Map<string, Promise<SpellDetailsVm>>();
-
   /** Under 1200px the player's notes are a row that opens; the four-column sheet shows them. */
   protected readonly narrow = mediaQuery('(max-width: 1199.98px)');
   protected readonly state = signal<PageState>({ status: 'loading' });
@@ -202,32 +206,38 @@ export class CharacterSheetPage {
   protected readonly issueTitle = issueTitle;
   protected readonly scoreAboveWayOut = scoreAboveWayOut;
 
-  /** A tap on a spell of the list (or its "?"): its description, a bottom sheet on a phone and a dialog from a tablet up. */
-  protected describeSpell(key: string): void {
-    const campaignId = this.campaignId();
+  /** The full sheet on screen, `null` for any other state. */
+  private readonly shownFullSheet = computed(() => {
     const s = this.state();
-    const spell =
-      s.status === 'ready' && s.vm.sheet.kind === 'full'
-        ? s.vm.sheet.spells.find((x) => x.key === key)
-        : undefined;
-    if (!spell) {
-      return;
-    }
-    openSpellDetails(this.dialog, this.bottomSheet, {
-      namePt: spell.namePt,
-      load: () => {
-        let pending = this.spellDetails.get(key);
-        if (!pending) {
-          pending = this.source.loadSpellDetails(campaignId, key);
-          this.spellDetails.set(key, pending);
-          pending.catch(() => this.spellDetails.delete(key));
-        }
-        return pending;
-      },
-    });
+    return s.status === 'ready' && s.vm.sheet.kind === 'full' ? s.vm.sheet : null;
+  });
+
+  /** A tap on a spell of the list (or its "?"): its description. */
+  protected readonly describeSpell = spellDescriber({
+    source: this.source,
+    dialog: this.dialog,
+    bottomSheet: this.bottomSheet,
+    campaignId: () => this.campaignId(),
+    sheet: () => this.shownFullSheet(),
+  });
+
+  private readonly forms = inject(UnsavedForms);
+  /** The page's one "Sair sem salvar?", over its small forms. A refused character is gone: nothing asks. */
+  protected readonly leave = new LeaveQuestion(
+    () => {
+      const where = this.writes.rejected() ? null : this.forms.where();
+      return where === null ? null : typedIn(where);
+    },
+    { browser: true },
+  );
+
+  /** For the route guard and "Sair". */
+  confirmLeave(): boolean | Promise<boolean> {
+    return this.leave.confirm();
   }
 
   constructor() {
+    askOnSignOut(() => this.confirmLeave());
     this.destroyRef.onDestroy(this.gear.refreshWhenShown(inject(DOCUMENT)));
     // The tab's title carries the character's name once the sheet is loaded.
     setPageSubject(() => {
@@ -355,10 +365,7 @@ export class CharacterSheetPage {
     campaignId: () => this.campaignId(),
     characterId: () => (this.destroyed ? '' : this.characterId),
     reload: () => this.reloadQuietly(),
-    sheet: () => {
-      const st = this.state();
-      return st.status === 'ready' && st.vm.sheet.kind === 'full' ? st.vm.sheet : null;
-    },
+    sheet: () => this.shownFullSheet(),
     vm: () => {
       const st = this.state();
       return st.status === 'ready' ? st.vm : null;
@@ -382,7 +389,7 @@ export class CharacterSheetPage {
   });
 
   /** Reads the character again without the loading state, so the page does not blink; `true` when the newest sheet is on screen. */
-  private reloadQuietly(): Promise<boolean> {
+  protected reloadQuietly(): Promise<boolean> {
     const characterId = this.characterId;
     return this.reads.start(characterId, async (seq) => {
       const campaignId = this.campaignId();
@@ -487,12 +494,7 @@ export class CharacterSheetPage {
 
   /** Explicit casts for the template, which narrows `vm.sheet.kind` in an
    * `@if` but cannot carry that narrowing into a `@let` binding. */
-  /** The skills the sheet is trained in, by name (the line of "O que mudou"). */
-  protected trainedSkills(full: FullSheetVm): string[] {
-    return full.skills
-      .filter((s) => s.proficiency === 'proficient' || s.proficiency === 'expertise')
-      .map((s) => s.namePt);
-  }
+  protected readonly trainedSkills = trainedSkills;
 
   /** The sheet's own issues: the ones "A classe mudou" tells (code `table_content_changed`) are not repeated in the list. */
   protected ownIssues(full: FullSheetVm): readonly IssueVm[] {

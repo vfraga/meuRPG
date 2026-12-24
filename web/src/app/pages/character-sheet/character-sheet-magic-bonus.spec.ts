@@ -29,3 +29,24 @@ describe('the magic bonus of the sheet’s attacks', () => {
     expect(rows.map((a) => a.magicBonus)).toEqual([2, 0, 0]);
   });
 });
+
+describe('the damage of another type on the sheet’s attacks', () => {
+  it('writes each part the server sends, and nothing without one', () => {
+    const vm = toCharacterSheetVm(
+      create(CharacterSchema, {
+        sheet: { content: { case: 'full', value: create(FullSheetSchema, {}) } },
+        derived: create(DerivedSheetSchema, {
+          attacks: [
+            create(AttackSchema, {
+              key: 'spell:fire-bolt',
+              kind: AttackKind.SPELL,
+              bonusParts: [{ damageTypeKey: 'damage-type:cold', damageTypePt: 'frio', amount: 3 }],
+            }),
+            create(AttackSchema, { key: 'equipment:dagger', kind: AttackKind.WEAPON }),
+          ],
+        }),
+      }),
+    );
+    expect((vm.sheet as FullSheetVm).attacks.map((a) => a.bonusText)).toEqual([' + 3 frio', '']);
+  });
+});

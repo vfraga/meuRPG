@@ -3,6 +3,7 @@
 package spelloptions
 
 import (
+	"cmp"
 	"math"
 	"slices"
 
@@ -32,18 +33,9 @@ func FactsOfSpell(sp link.Spell) Facts {
 	return f
 }
 
-// Fits says the modifier is for the spell: it deals damage and is what applies_to names.
+// Fits says the modifier is for the spell (rules.SpellModifierFits, which the sheet's cantrip lines read too).
 func (f Facts) Fits(m link.SpellModifier) bool {
-	if len(f.types) == 0 {
-		return false
-	}
-	switch m.AppliesTo {
-	case rules.SpellAppliesDamageSpell:
-		return true
-	case rules.SpellAppliesCantrip:
-		return f.level == 0
-	}
-	return m.AppliesTo == f.school || slices.Contains(f.types, m.AppliesTo)
+	return rules.SpellModifierFits(m.AppliesTo, f.level, f.school, f.types)
 }
 
 // SwapTypes are the damage types a swap lets the caster pick for the spell: the effect's types, when the spell
@@ -63,7 +55,7 @@ func (f Facts) SwapTypes(m link.SpellModifier) []string {
 
 // AlwaysOn says the option applies without being ticked.
 func AlwaysOn(m link.SpellModifier) bool {
-	return m.Resource == "" && m.Change != rules.SpellChangeDamageTypeSwap
+	return rules.SpellModifierAlwaysOn(m.Resource, m.Change)
 }
 
 // Tick is an option the caster ticked, with the damage type a swap picked.
@@ -133,3 +125,24 @@ func For(f Facts, mods []link.SpellModifier, vitals *playv1.CharacterVitals) []*
 
 // Cost is how many uses of its resource an option spends: the cost the feature says, at least 1.
 func Cost(m link.SpellModifier) int { return max(m.Cost, 1) }
+
+// HasDie says an option of the character adds dice.
+func HasDie(mods []link.SpellModifier) bool {
+	return slices.ContainsFunc(mods, func(m link.SpellModifier) bool { return m.Dice > 0 })
+}
+
+// CantripDies are the dice the always-on options add to the hit of a cantrip that rolls to hit, of the line's damage
+// type when the option names none; none when det is nil (the attack is no spell).
+func CantripDies(det *rules.SpellDetails, mods []link.SpellModifier, lineType string) []link.Die {
+	if det == nil {
+		return nil
+	}
+	f := FactsOfDetails(det)
+	var out []link.Die
+	for _, m := range mods {
+		if m.Change == rules.SpellChangeBonusDamage && m.Dice > 0 && AlwaysOn(m) && f.Fits(m) {
+			out = append(out, link.Die{Key: m.Key, NamePT: m.NamePT, DamageType: cmp.Or(m.BonusType, lineType), Count: m.Dice, Sides: m.Sides})
+		}
+	}
+	return out
+}

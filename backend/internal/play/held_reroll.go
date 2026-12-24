@@ -81,7 +81,7 @@ func (s *Service) rerollsLeft(ctx context.Context, env gateEnv, spec rollSpec) (
 	if err != nil {
 		return nil, fmt.Errorf("read the vitals: %w", err)
 	}
-	left := usesLeftOf(v)
+	left := link.UsesLeft(v)
 	return slices.DeleteFunc(rules, func(rule link.RerollRule) bool { return rule.Resource != "" && int(left[rule.Resource]) < rule.Cost }), nil
 }
 

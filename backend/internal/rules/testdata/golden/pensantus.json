@@ -1,5 +1,5 @@
 {
-  "ContentVersion": "srd51@a8abc93b235c+fx.76",
+  "ContentVersion": "srd51@a8abc93b235c+fx.77",
   "RaceNamePT": "Gnomo",
   "SubraceNamePT": "Gnomo das Rochas",
   "BackgroundNamePT": "Sábio",
@@ -621,6 +621,7 @@
       "Prepared": true
     }
   ],
+  "PreparedSpellsCounted": 7,
   "GrantedSpells": null,
   "Attacks": [
     {

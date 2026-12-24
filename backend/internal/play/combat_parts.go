@@ -100,7 +100,8 @@ type partRecord struct {
 	Effect string `json:"effect,omitempty"`
 	// Hide says the source is not the other players' to read: a spell's effect the master hides or that is the owner's, or the
 	// feature of a power attack the master retired or switched off (they read "Outra fonte").
-	Hide bool `json:"hide,omitempty"`
+	Hide bool   `json:"hide,omitempty"`
+	Cast string `json:"cast,omitempty"` // the casting of a die (combat_cast_die.go)
 }
 
 // partRoll is what a part rolled, in the pending damage's part_rolls column and in the
@@ -1088,7 +1089,7 @@ func partIdent(sp partRecord) string {
 
 // inGroup says whether a part is one of the dice parts a typed damage type covers.
 func (r rollPartsInput) inGroup(sp partRecord, typ string, count int) bool {
-	return r.counts(sp) && sp.DamageType == typ && count > 0 && sp.Sides > 0 && sp.Key != combat.ExtraDivineSmiteExtra
+	return r.counts(sp) && sp.DamageType == typ && count > 0 && sp.Sides > 0 && sp.Key != combat.ExtraDivineSmiteExtra && sp.Cast == ""
 }
 
 // check refuses a group with no dice part and a sum outside the combined range of its parts. The roller is the owner or
@@ -1142,11 +1143,12 @@ func freeSmiteSlots(v *playv1.CharacterVitals) []*playv1.SlotOption {
 
 // hitParts works out the parts of the hit of a weapon attack and stores them on the
 // pending damage the attack opened, and gives them as they are stored. A hit with no extra and no automatic line has none.
+// A cantrip's hit has parts when it also deals a damage of another type.
 func (s *Service) hitParts(ctx context.Context, c *combatTx, campaignID string, v combatViewer, in attackModeInputs, attacker, target playdb.Combatant,
-	sheet link.Sheet, attack link.Attack, weaponBonus int, mode combat.RollMode, disadvantaged, opportunity bool, pendingID string, power *powerAttackEvent,
+	sheet link.Sheet, attack link.Attack, weaponBonus int, mode combat.RollMode, disadvantaged, opportunity bool, pendingID string, power *powerAttackEvent, dies []partRecord,
 ) ([]byte, error) {
 	if !attack.Weapon {
-		return nil, nil
+		return storeBonusParts(ctx, c, attack, weaponBonus, pendingID, dies)
 	}
 	names, err := s.namerFor(ctx, c.tx, campaignID)
 	if err != nil {
@@ -1178,7 +1180,7 @@ func (s *Service) hitParts(ctx context.Context, c *combatTx, campaignID string, 
 		if err != nil {
 			return nil, err
 		}
-		h.usesLeft = usesLeftOf(vit)
+		h.usesLeft = link.UsesLeft(vit)
 	}
 	parts := h.buildParts()
 	if parts == nil {
@@ -1188,13 +1190,21 @@ func (s *Service) hitParts(ctx context.Context, c *combatTx, campaignID string, 
 	return kept, c.q.SetPendingDamageParts(ctx, playdb.SetPendingDamagePartsParams{ID: pendingID, Parts: kept})
 }
 
-// usesLeftOf is the uses left of each resource of a character's vitals.
-func usesLeftOf(v *playv1.CharacterVitals) map[string]int32 {
-	out := map[string]int32{}
-	for _, r := range v.GetResources() {
-		out[r.GetKey()] = r.GetTotal() - r.GetUsed()
+// storeBonusParts stores the parts of a cantrip's hit with a damage of another type: its own, and one fixed
+// part for each, then the dice of the table's options. It gives them as they are stored.
+func storeBonusParts(ctx context.Context, c *combatTx, attack link.Attack, bonus int, pendingID string, dies []partRecord) ([]byte, error) {
+	if len(attack.Bonuses)+len(dies) == 0 {
+		return nil, nil
 	}
-	return out
+	parts := []partRecord{hitFacts{attack: attack, weaponBonus: bonus}.weaponPart(false)}
+	for _, b := range attack.Bonuses {
+		parts = append(parts, partRecord{
+			Key: b.Key, Label: b.NamePT, Kind: partAuto, Flat: clamp32(b.Amount, 0, extraDamageMax), DamageType: b.DamageType,
+			Source: b.Key, Selected: true, Available: true,
+		})
+	}
+	kept := mustJSON(append(parts, dies...))
+	return kept, c.q.SetPendingDamageParts(ctx, playdb.SetPendingDamagePartsParams{ID: pendingID, Parts: kept})
 }
 
 // isHurt says the combatant is below its hit point maximum.
@@ -1273,7 +1283,7 @@ func (s *Service) checkManeuverUses(ctx context.Context, e extraCheck, sp partRe
 	if err != nil {
 		return err
 	}
-	if usesLeftOf(vit)[sp.Resource] <= 0 {
+	if link.UsesLeft(vit)[sp.Resource] <= 0 {
 		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_NO_USES, "no uses left")
 	}
 	return nil
@@ -1423,6 +1433,7 @@ func (s *Service) pendingView(ctx context.Context, campaignID string, p playdb.P
 		out.Figure = statblock.FigureKind(conv.OrZero(p.Figure))
 	}
 	out.Parts = partsProtoFor(p, ruleOfPending(p), dtPT, reads)
+	s.dropTakenDies(ctx, p, out)
 	i := slices.IndexFunc(cs, func(c playdb.Combatant) bool { return c.ID == p.TargetID })
 	if i >= 0 && !v.master && holdsHP(cs[i]) && !v.owns(cs[i]) {
 		showAsRolled(out, p)
@@ -1441,13 +1452,16 @@ func (s *Service) pendingView(ctx context.Context, campaignID string, p playdb.P
 }
 
 // showAsRolled makes a player read the damage as rolled: not what the target's modifiers
-// made of it, nor whether a conditional die counted.
+// made of it, nor whether a conditional die counted. The roll's total stays whole, as for a
+// target that took it as rolled: a save halves the amount alone.
 func showAsRolled(out *playv1.PendingDamage, p playdb.PendingDamage) {
 	if shown, ok := shownOfPending(p); ok {
 		out.Amount = shown
 		if out.Roll != nil {
 			out.Roll.Total = shown
-			if p.RollTotal != nil && len(readPartRolls(p.PartRolls)) == 0 { // the roll's total stays whole, as for a target that took it as rolled: only the amount is halved
+			if rolls := readPartRolls(p.PartRolls); len(rolls) > 0 {
+				out.Roll.Total = clamp32(shownTotalOf(rolls), 0, math.MaxInt32)
+			} else if p.RollTotal != nil {
 				out.Roll.Total = *p.RollTotal
 			}
 		}
@@ -1691,7 +1705,7 @@ func shownTotalOf(rolls []partRoll) int {
 // the target's, when the target's modifiers or a conditional die made the real one differ.
 func shownOfPending(p playdb.PendingDamage) (int32, bool) {
 	if rolls := readPartRolls(p.PartRolls); len(rolls) > 0 {
-		return clamp32(shownTotalOf(rolls), 0, math.MaxInt32), true
+		return halfIf(p.Half, shownTotalOf(rolls)), true
 	}
 	if p.RollTotal == nil || p.Amount == nil {
 		return 0, false

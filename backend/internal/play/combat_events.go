@@ -10,6 +10,7 @@ import (
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
+	"github.com/PuraFome/meuRPG/backend/internal/play/command"
 	"github.com/PuraFome/meuRPG/backend/internal/play/damagesteps"
 	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/landing"
@@ -342,6 +343,8 @@ type actionEvent struct {
 	DrainOf string `json:"drain_of,omitempty"`
 	// Key is the attack or the action.
 	Key string `json:"key,omitempty"`
+	// Order is what an act of a commanded creature found of its order (#874): the undo puts it back.
+	Order *command.Told `json:"order,omitempty"`
 
 	// The attack roll: the d20, the bonus, the total and the outcome.
 	D20      int32  `json:"d20,omitempty"`
@@ -447,8 +450,10 @@ type actionEvent struct {
 	// did to each target and the concentration it set or ended; a feature action:
 	// the resource a use of which was spent. For a damage roll of a cast, Settled
 	// is every pending damage the one roll settled.
-	CastID string   `json:"cast_id,omitempty"`
-	Slot   *slotRef `json:"slot,omitempty"`
+	CastID string `json:"cast_id,omitempty"`
+	// DieCast is the casting a cantrip's die belongs to: its beams share it.
+	DieCast string   `json:"cast,omitempty"`
+	Slot    *slotRef `json:"slot,omitempty"`
 	// Weapon is the name of the weapon the spell was cast on (Magic Weapon), for the line of the cast's result.
 	Weapon string `json:"weapon,omitempty"`
 	// CastLevel is the level a cast with no slot was made at when it is not the spell's own: the cast level of the
@@ -536,6 +541,8 @@ type actionEvent struct {
 	// Extra Attack and the opportunity attack.
 	AttacksBefore int32 `json:"attacks_before,omitempty"`
 	AsReaction    bool  `json:"as_reaction,omitempty"`
+	// Gave is what a familiar's attack took from its warlock (Pact of the Chain).
+	Gave *command.Given `json:"gave,omitempty"`
 	// AsBonus says the attack was a bonus action attack (Two-Weapon Fighting,
 	// Martial Arts, Flurry of Blows). AttackKeyBefore and FlurryBefore are the
 	// attack of the action and the Flurry strikes left before the event.

@@ -55,22 +55,19 @@
           <button type="button" class="setup__edit" [attr.aria-label]="'Mudar o espaço e a quantidade: ' + setupLine()" (click)="editing.set(true)">Mudar</button>
         </p>
       } @else {
-        @if (granted()) {
-          @if (s.usesLeft === 0) {
-            <div class="mr-notice mr-notice--warning fixed" role="status">
-              <mat-icon aria-hidden="true">info</mat-icon>
-              <p>Sem usos restantes.</p>
-            </div>
-          }
-        } @else if (!ritual()) {
-          @if (slotRows().length === 0) {
-            <div class="mr-notice mr-notice--warning fixed" role="status">
-              <mat-icon aria-hidden="true">info</mat-icon>
-              <p>Não há espaço de {{ s.level }}º nível ou maior nesta ficha.</p>
-            </div>
-          } @else {
-            <app-slot-picker class="fixed" [rows]="slotRows()" [chosen]="slot()" (pick)="pickSlot($event)" />
-          }
+        @if (granted() && s.usesLeft === 0) {
+          <div class="mr-notice mr-notice--warning fixed" role="status">
+            <mat-icon aria-hidden="true">info</mat-icon>
+            <p>Sem usos restantes.@if (slotPays()) { Um espaço de magia pode pagar.}</p>
+          </div>
+        }
+        @if (!ritual() && slotRows().length > 0) {
+          <app-slot-picker class="fixed" [rows]="slotRows()" [chosen]="slot()" (pick)="pickSlot($event)" />
+        } @else if (!ritual() && !granted()) {
+          <div class="mr-notice mr-notice--warning fixed" role="status">
+            <mat-icon aria-hidden="true">info</mat-icon>
+            <p>Não há espaço de {{ s.level }}º nível ou maior nesta ficha.</p>
+          </div>
         }
 
         @if (circleOptions().length > 1) {
@@ -111,7 +108,7 @@
           }
         </div>
       }
-      @if (combat && canApp && canType && !typing()) {
+      @if (rolls() && canApp && canType && !typing()) {
         <!-- One d20 rolls the initiative of the whole group: the app's, unless the player has a physical die. -->
         <p class="roll__line">
           O app rola o d20 da iniciativa das criaturas.
@@ -176,3 +173,4 @@
     }
   </div>
 </app-sheet-frame>
+<app-leave-question [leave]="leave" />

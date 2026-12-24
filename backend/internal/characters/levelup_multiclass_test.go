@@ -439,7 +439,7 @@ func TestAMulticlassLevelBringsTheNewClassesChoices(t *testing.T) {
 	}
 	for _, c := range asked {
 		for _, opt := range c.GetOptions() {
-			if opt.GetReasonPt() == "" && !opt.GetNeedsText() && len(ch.FeatureChoiceKeys) < 12 && !slices.Contains(ch.FeatureChoiceKeys, opt.GetStoredKey()) {
+			if storable(opt) && len(ch.FeatureChoiceKeys) < 12 && !slices.Contains(ch.FeatureChoiceKeys, opt.GetStoredKey()) {
 				ch.FeatureChoiceKeys = append(ch.FeatureChoiceKeys, opt.GetStoredKey())
 				break
 			}
@@ -452,4 +452,10 @@ func TestAMulticlassLevelBringsTheNewClassesChoices(t *testing.T) {
 	if len(done.GetDerived().GetClasses()) != 2 || done.GetDerived().GetTotalLevel() != 4 {
 		t.Errorf("after the level: %d classes, level %d; want Wizard 3 and Ranger 1", len(done.GetDerived().GetClasses()), done.GetDerived().GetTotalLevel())
 	}
+}
+
+// storable is an option a test can take as it is: one with a key to store (an ability of an
+// increase has none), no reason against it and no text to type.
+func storable(o *charactersv1.ChoiceOption) bool {
+	return o.GetStoredKey() != "" && o.GetReasonPt() == "" && !o.GetNeedsText()
 }

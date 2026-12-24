@@ -6,6 +6,7 @@ import (
 	"math"
 	"slices"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/coverwire"
 	"github.com/PuraFome/meuRPG/backend/internal/play/moving"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/space"
@@ -236,7 +237,7 @@ func putPushedBack(ctx context.Context, c *combatTx, m *forcedMove) error {
 	if m == nil || m.From == nil || !m.From.Placed {
 		return nil
 	}
-	if err := c.q.SetCombatantPlace(ctx, playdb.SetCombatantPlaceParams{ID: m.Target, GridCol: &m.From.Col, GridRow: &m.From.Row, CoverMark: coverOrNone(m.From.Cover)}); err != nil {
+	if err := c.q.SetCombatantPlace(ctx, playdb.SetCombatantPlaceParams{ID: m.Target, GridCol: &m.From.Col, GridRow: &m.From.Row, CoverMark: coverwire.OrNone(m.From.Cover)}); err != nil {
 		return fmt.Errorf("put the pushed creature back: %w", err)
 	}
 	return carryRiderBack(ctx, c.q, m.Target, m.From)

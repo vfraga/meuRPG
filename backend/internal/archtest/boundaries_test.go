@@ -367,7 +367,7 @@ func reachable(edges map[string]map[string]string, from string) map[string]bool 
 // playSeamPackages, fails the test, so a new one is added on purpose with its place in the order.
 var playSubpackages = map[string][]string{
 	"battleplan":   {},                           // what a request of the encounter builder may hold, how a saved encounter is written and read, its refusals
-	"castrow":      {},                           // the row of a cast made outside a combat: its audience and who reads it, the spell's duration and rest, the dice faces, the API names
+	"castrow":      {"effecttext"},               // the row of a cast made outside a combat: its audience and who reads it, the spell's duration and rest, the dice faces, the API names
 	"contestopts":  {},                           // the grapple, shove, Hide and Help of a combatant's turn options
 	"against":      {},                           // what a saving throw is against, from its source: a spell, an effect that lasts or a trap
 	"advantage":    {},                           // the modes, the source kinds of the API and the sentence of each source
@@ -421,6 +421,15 @@ var playSubpackages = map[string][]string{
 	"conditions":   {},                           // a combatant's list of conditions with some added or taken off
 	"puzzlereason": {},                           // the reason of the API for an error of rules/puzzle
 	"npcslots":     {},                           // an NPC's spell slots in a combat: what is spent, what is free, the master's table
+	"featurepay":   {},                           // whether a spell slot may pay a table feature's summon in place of a use
+	"summoned":     {},                           // what a casting that brings creatures records: the source, the casting and the spell of its concentration
+	"command":      {},                           // when a creature does what its owner gives it: the attack a warlock gives up to the familiar of the Pact of the Chain, and options turned off with a reason
+	"seat":         {},                           // where a creature that its owner's bonus action commands sits, when it is in the turn
+	"coverwire":    {},                           // a cover as the API says it, and taking it off what an attacker ignores it for
+	"resourcepool": {},                           // a combatant of the combat as the API says it, and the empty target list of a resource's action
+	"featureuse":   {},                           // a feature's use read from a sheet and from the options of a turn
+	"critrule":     {},                           // the table's critical rule as the rules read it
+	"rollnote":     {"advantage", "damagesteps"}, // the circumstances behind a roll as the roll keeps them, and what each reader reads of them
 }
 
 // playSeamPackages are the subpackages of play that are not moved logic: the seam to other modules, the live hub, the

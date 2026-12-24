@@ -3,6 +3,7 @@ import { computed, signal } from '@angular/core';
 import {
   describeCharacterError,
   invalidFieldPath,
+  missingStep,
   pickRefusalAt,
   switchedOffKey,
 } from '../../core/characters/character-errors';
@@ -72,6 +73,12 @@ export interface SaveFlowContext {
   readonly refreshCatalog: () => Promise<void>;
   /** Opens a step of the editor, so a refusal that is about its field is on screen. */
   readonly openStep?: (step: EditorStepKey) => void;
+  /** The server refused for a choice: the "Escolhas" step opens on the first one open. */
+  readonly showChoices?: () => void;
+  /** Opens "Habilidades" at the increase the server refused for. */
+  readonly showIncrease?: () => void;
+  /** The server took the sheet: what the page holds is saved, so the navigation that follows asks nothing. */
+  readonly saved?: () => void;
 }
 
 /**
@@ -80,6 +87,11 @@ export interface SaveFlowContext {
  */
 export class SaveFlow {
   readonly state = signal<SavingState>(IDLE_SAVING);
+  /**
+   * The save is in the air: the form takes no typing (`inert`), so nothing can differ from what was sent when the
+   * server takes it, and "Sair sem salvar?" may close by itself. The buttons and links under it stay live.
+   */
+  readonly sending = computed(() => this.state().status === 'saving');
   /** The class block a refusal points at (`full.classes[i]`), so the block says so. */
   readonly classProblem = signal<number | null>(null);
   /**
@@ -101,6 +113,8 @@ export class SaveFlow {
       ),
   );
   private readonly createKey = new ActionKey();
+  /** The server made this form's character: whatever happens to the navigation, the form does not make another. */
+  readonly created = signal(false);
 
   constructor(private readonly host: SaveFlowContext) {}
 
@@ -118,18 +132,22 @@ export class SaveFlow {
     this.classProblem.set(null);
     this.pickProblems.set(new Map());
     this.state.set({ status: 'idle' });
+    this.created.set(false);
   }
 
   /** Saves; the person may have left meanwhile, and then the save still ends on the server but nothing else happens. */
   async run(s: ReadyState, isBasic: boolean): Promise<void> {
+    if (s.mode === 'create' && this.created()) {
+      return;
+    }
     this.state.set({ status: 'saving' });
     this.pickProblems.set(new Map());
     // The save finishes on the server whatever the person does meanwhile; only the navigation depends on still being here.
     const stillHere = this.host.stillHere();
-    // The picks the request sends: a refusal names a pick by its place in them, whatever the person changes while it travels.
+    // One reading of the sheet is sent; a refusal names a pick by its place in it, whatever changes while it travels.
     const sent = isBasic ? null : this.host.full();
     try {
-      if (!(await this.persist(s, isBasic, stillHere))) {
+      if (!(await this.persist(s, isBasic, sent, stillHere))) {
         return;
       }
       this.state.set({ status: 'idle' });
@@ -145,11 +163,12 @@ export class SaveFlow {
   private async persist(
     s: ReadyState,
     isBasic: boolean,
+    full: CharacterFormValue | null,
     stillHere: () => boolean,
   ): Promise<boolean> {
     if (s.mode === 'create') {
       const input = createInputOf(s, {
-        full: isBasic ? null : this.host.full(),
+        full,
         basic: isBasic ? this.host.basic() : null,
         abilityMethod: this.host.abilityMethod(),
       });
@@ -162,12 +181,15 @@ export class SaveFlow {
       if (!stillHere()) {
         return false;
       }
+      this.created.set(true);
+      this.host.saved?.();
       await this.host.navigate(afterCreateTarget(s, res.characterId));
     } else if (s.characterId) {
-      await this.host.source.updateCharacter(this.updateInputOf(s, s.characterId, isBasic));
+      await this.host.source.updateCharacter(this.updateInputOf(s, s.characterId, isBasic, full));
       if (!stillHere()) {
         return false;
       }
+      this.host.saved?.();
       await this.host.navigate(['/campaigns', s.campaignId, 'characters', s.characterId]);
     }
     return true;
@@ -177,13 +199,14 @@ export class SaveFlow {
     s: ReadyState,
     characterId: string,
     isBasic: boolean,
+    full: CharacterFormValue | null,
   ): UpdateCharacterInput {
     return {
       campaignId: s.campaignId,
       characterId,
       revision: s.revision,
       name: this.host.name(isBasic),
-      full: isBasic ? null : this.host.full(),
+      full,
       basic: isBasic ? this.host.basic() : null,
     };
   }
@@ -216,8 +239,8 @@ export class SaveFlow {
         };
   }
 
-  /** The server refused: a refusal that names a key says it by name; one that points at a class block marks that block. */
-  private refused(err: unknown, sent: CharacterFormValue | null): void {
+  /** The server refused the sheet (the save, or the check before it): a refusal that names a key says it by name; one that points at a class block marks that block. */
+  refused(err: unknown, sent: CharacterFormValue | null): void {
     this.classProblem.set(classBlockOfRefusal(err));
     const pick = this.pickRefused(err, sent);
     this.pickProblems.set(pick ? new Map([[pick.id, pick.sentence]]) : new Map());
@@ -237,5 +260,11 @@ export class SaveFlow {
         ? `Veja o passo ${pick.step === 'escolhas' ? 'Escolhas' : 'Perícias'}.`
         : describeCharacterError(err, (key) => this.host.nameOfKey(key)),
     });
+    const step = missingStep(err);
+    if (step === 'atributos') {
+      this.host.showIncrease?.();
+    } else if (step) {
+      this.host.showChoices?.();
+    }
   }
 }

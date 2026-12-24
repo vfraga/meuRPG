@@ -50,6 +50,8 @@ export class SheetWrites {
   readonly approvalState = signal<SavingState>(IDLE_SAVING);
   /** Rejecting deletes the character for good, so it takes a second click ("Confirmar recusa"). */
   readonly confirmingReject = signal(false);
+  /** The server took the refusal: the character is gone, with everything typed about it. */
+  readonly rejected = signal(false);
   /** "Pedir ajustes" (master): the form is open in place of the approval notice. */
   readonly requestingChanges = signal(false);
   readonly requestChangesState = signal<SavingState>(IDLE_SAVING);
@@ -69,6 +71,7 @@ export class SheetWrites {
   reset(): void {
     this.confirmingDeath.set(false);
     this.confirmingReject.set(false);
+    this.rejected.set(false);
     this.requestingChanges.set(false);
     this.requestChangesState.set(IDLE_SAVING);
     this.resubmitState.set(IDLE_SAVING);
@@ -270,6 +273,7 @@ export class SheetWrites {
         return;
       }
       this.approvalState.set(IDLE_SAVING);
+      this.rejected.set(true);
       await this.host.navigate(['/campaigns', campaignId]);
     } catch (err) {
       this.confirmingReject.set(false);

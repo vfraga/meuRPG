@@ -108,6 +108,52 @@ describe('opportunity attacks in words', () => {
     expect(offersHolding(e, 'toren').map((o) => o.id)).toEqual(['o1', 'o4']);
   });
 
+  it('holds the owner for the offers on their commanded creature, which is in no turn (#874)', () => {
+    const owner = { ...toren, characterId: 'char-t' };
+    const creature = combatant({
+      id: 'c',
+      label: 'Canhão',
+      kind: CombatantKind.CREATURE,
+      ownerCharacterId: 'char-t',
+      controlledByMe: true,
+      actsOnOwnerBonus: true,
+    });
+    const onCreature = create(OpportunityOfferSchema, { ...toGoblin, id: 'o7', moverId: 'c' });
+    const e = encounter({
+      combatants: [owner, creature, g2],
+      currentCombatantId: 'toren',
+      opportunityOffers: [onCreature],
+    });
+    expect(offersHolding(e, 'toren').map((o) => o.id)).toEqual(['o7']);
+    expect(offersHolding(e, 'g2')).toEqual([]);
+  });
+
+  it('names the commanded creature whose movement waits, and nobody else (#874)', () => {
+    const creature = combatant({
+      id: 'c',
+      label: 'Canhão',
+      kind: CombatantKind.CREATURE,
+      actsOnOwnerBonus: true,
+    });
+    const e = encounter({ combatants: [toren, creature, g2] });
+    const onCreature = create(OpportunityOfferSchema, {
+      ...toGoblin,
+      moverId: 'c',
+      moverLabel: 'Canhão',
+    });
+    expect(plain(waitingText(e, [onCreature])!.detail)).toBe(
+      'O Goblin 2 pode fazer um ataque de oportunidade. O movimento do Canhão já valeu; a sua vez continua quando responderem.',
+    );
+    const hidden = create(OpportunityOfferSchema, {
+      ...unseen,
+      moverId: 'c',
+      moverLabel: 'Canhão',
+    });
+    expect(plain(waitingText(e, [hidden])!.detail)).toBe(
+      'O movimento do Canhão já valeu; a sua vez continua quando ele responder.',
+    );
+  });
+
   it("counts a reactor the caller cannot see among the master's", () => {
     const e = encounter({ combatants: [toren, g2] });
     expect(reactorIsMasters(e, create(OpportunityOfferSchema, { reactorId: 'ghost' }))).toBe(true);

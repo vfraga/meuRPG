@@ -2,7 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 
 import { DiceMode } from '../../../../gen/meurpg/campaigns/v1/campaigns_pb';
-import { OutsideCastEnd, OutsideCastStatus } from '../../../../gen/meurpg/play/v1/casting_pb';
+import {
+  CastEffect,
+  OutsideCastEnd,
+  OutsideCastStatus,
+} from '../../../../gen/meurpg/play/v1/casting_pb';
 import { CastingClient } from '../../../core/casting/casting-client';
 import { FakeCastingClient, outsideCast } from '../../../core/casting/casting-testing';
 import { RosterClient } from '../../../core/maps/roster-client';
@@ -242,5 +246,66 @@ describe('CastingPanel (MR-048)', () => {
     expect(past(el)).toEqual([
       'gavel O mestre seguiu mesmo assim: fora do alcance da magia visibilitySó você e o mestre veem',
     ]);
+  });
+
+  // Mending on a creature (#874): the cast being made carries its dice, and the log says what was recovered.
+  it('asks the master for the sum by the dice of the cast, and sends it', async () => {
+    const mending = outsideCast({
+      id: 'mend',
+      spellKey: 'spell:mending',
+      spellNamePt: 'Consertar',
+      status: OutsideCastStatus.CASTING,
+      castingMinutes: 1,
+      diceCount: 2,
+      diceSides: 6,
+    });
+    const { el, api, press, settle } = await setup(
+      true,
+      (a) => (a.active = [mending]),
+      DiceMode.PHYSICAL,
+    );
+    expect(plain(el.querySelector('.cast__sum')?.textContent)).toContain('2d6');
+    const field = el.querySelector<HTMLInputElement>('.cast__sum input')!;
+    field.value = '9';
+    field.dispatchEvent(new Event('input'));
+    await settle();
+    await press('Concluir');
+    expect(api.finished[0].dice).toEqual({ typedSum: 9 });
+  });
+
+  it('reads the casts again after a refused finish, so it asks for the dice of now', async () => {
+    const mendingNow = (diceCount: number, diceSides: number) =>
+      outsideCast({ ...casting, diceCount, diceSides });
+    const { el, api, press } = await setup(
+      true,
+      (a) => (a.active = [mendingNow(2, 6)]),
+      DiceMode.PHYSICAL,
+    );
+    api.failWith = new Error('refused');
+    api.active = [mendingNow(3, 4)];
+    await press('Concluir');
+    expect(plain(el.textContent)).toContain('Soma dos dados de 3d4');
+    expect(el.querySelector('[role="alert"]')).not.toBeNull();
+  });
+
+  const mended = (amount: number) =>
+    outsideCast({
+      spellKey: 'spell:mending',
+      spellNamePt: 'Consertar',
+      status: OutsideCastStatus.ENDED,
+      targets: [{ name: 'Relógio', effect: CastEffect.HEAL, amount }],
+    });
+
+  it.each([
+    ['master', true],
+    ['owner', false],
+  ])('says in the log how much the creature recovered, to the %s', async (_, master) => {
+    const { el, press } = await setup(master, (a) => (a.log = [mended(9)]));
+    if (master) {
+      await press('O que foi conjurado nesta sessão');
+    }
+    expect(plain(el.querySelector('.casting__log')?.textContent)).toContain(
+      'Relógio recuperou 9 PV.',
+    );
   });
 });

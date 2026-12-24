@@ -14,8 +14,8 @@ import { attackWaits, barText, offersToAnswer, reactorIsMasters } from './opport
 import { revealBarText } from './hidden-reveal';
 import { AutoPassClock, autoPassKey, autoPassText } from './reaction-autopass';
 import { readiedOfWindow } from './reaction-readied';
-import { masterBarWait } from './readied-wait';
-import { holdingWindows } from './reactions';
+import { masterAnsweringText, masterBarWait, rollingDice } from './readied-wait';
+import { holdingWindows, openWindows } from './reactions';
 import { windowsBarText } from './reaction-master';
 
 /** How often the master's screen looks at the clock of the automatic pass of a player's optional reaction. */
@@ -37,6 +37,8 @@ export interface AutoPassContext {
   readonly encounter: () => Encounter | null;
   readonly isMaster: () => boolean;
   readonly state: () => CombatState;
+  /** The windows the master is answering on this screen: their pass is not sent (#938). */
+  readonly held?: () => ReadonlySet<string>;
 }
 
 /** The offers of an opportunity attack that a player's character answers, which pass after 30 s like any optional reaction,
@@ -55,10 +57,16 @@ export function masterWaitNote(
   playerName: (characterId: string) => string,
   /** Whether a readied window's held action is released on the map: only then is the mark "on the map" (a player choosing targets sets it too). */
   onMap: (w: ReactionWindow) => boolean = (w) => readiedOfWindow(e, w)?.kind === ReadiedKind.MOVE,
+  /** The readied windows the master is answering on this screen (#938). */
+  answering: ReadonlySet<string> = new Set(),
 ): string {
   const other = revealBarText(e) || barText(e, playerName);
   if (other) {
     return other;
+  }
+  const mine = openWindows(e).find((w) => answering.has(w.id));
+  if (mine) {
+    return masterAnsweringText(mine.reactorLabel, left[mine.id]);
   }
   const soonest = Math.min(...Object.values(left));
   const text = windowsBarText(e);
@@ -67,7 +75,13 @@ export function masterWaitNote(
     (w) => w.kind === ReactionKind.READIED && left[w.id] === soonest,
   );
   if (readied && text && Number.isFinite(soonest)) {
-    return masterBarWait(readied.reactorLabel, readied.rolling && onMap(readied), soonest);
+    const dice = rollingDice(readied);
+    return masterBarWait(
+      readied.reactorLabel,
+      !dice && readied.rolling && onMap(readied),
+      soonest,
+      dice,
+    );
   }
   return text && Number.isFinite(soonest)
     ? `${text} · ${autoPassText(soonest).toLowerCase()}`
@@ -98,6 +112,11 @@ export class MasterAutoPass {
     this.secondsLeft(this.offersClock, (e) => autoPassOffers(e).map((o) => o.id)),
   );
 
+  /** The master's band: what he waits for, with the time left (`masterWaitNote`). */
+  note(e: Encounter, playerName: (characterId: string) => string): string {
+    return masterWaitNote(e, this.windowsLeft(), playerName, undefined, this.ctx.held?.());
+  }
+
   constructor(private readonly ctx: AutoPassContext) {
     inject(DestroyRef).onDestroy(() => clearInterval(this.timer));
     effect(() => {
@@ -107,6 +126,19 @@ export class MasterAutoPass {
         this.watch(master && e ? holdingWindows(e) : [], master && e ? autoPassOffers(e) : []),
       );
     });
+    effect(() => {
+      const held = this.ctx.held?.();
+      if (held) {
+        untracked(() => this.hold(held));
+      }
+    });
+  }
+
+  private hold(held: ReadonlySet<string>): void {
+    const now = Date.now();
+    this.windowsClock.hold(held, now);
+    this.now.set(now);
+    this.mono.set(performance.now());
   }
 
   private secondsLeft(clock: AutoPassClock, idsOf: (e: Encounter) => string[]) {

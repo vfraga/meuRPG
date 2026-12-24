@@ -14,6 +14,7 @@ import type { CombatViewReads } from './combat-view-reads';
 import type { MasterLayout } from './master-layout';
 import { TargetBar } from './target-mode/target-bar';
 import { CoverPanel } from './theatre/cover-panel';
+import { waitIcon } from '../../../core/combat/readied-wait';
 
 /** What `CombatMasterTabbed` reads of the view and the actions it calls. */
 export type CombatMasterTabbedReads = Pick<
@@ -68,6 +69,7 @@ export type CombatMasterTabbedReads = Pick<
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CombatMasterTabbed {
+  protected readonly waitIcon = waitIcon;
   readonly reads = input.required<CombatMasterTabbedReads>();
   readonly encounter = input.required<Encounter>();
   readonly layout = input.required<MasterLayout>();

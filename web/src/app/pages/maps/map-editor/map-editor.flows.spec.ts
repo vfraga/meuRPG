@@ -46,7 +46,7 @@ const people = [
 interface Editor {
   message(): string;
   panelError(): string | null;
-  dirty: { set(v: boolean): void };
+  dirty: { (): boolean; set(v: boolean): void };
   placing: { set(k: MapPointKind | null): void };
   selection: {
     (): { kind: string; id: string } | null;
@@ -298,7 +298,12 @@ describe('MapEditor, flows and refusals', () => {
 
     it('asks before "Pintar" with a dirty point and goes there after the save', async () => {
       await setup();
-      ed().activePanel = () => ({ changes: () => ({ name: 'Novo' }), discard: vi.fn() });
+      ed().activePanel = () => ({
+        changes: () => ({ name: 'Novo' }),
+        discard: vi.fn(),
+        adopt: vi.fn(),
+        unsaved: () => ed().dirty(),
+      });
       ed().requestSelect({ kind: 'point', id: 'scene' });
       ed().dirty.set(true);
       ed().setMode('paint');
@@ -310,7 +315,12 @@ describe('MapEditor, flows and refusals', () => {
 
     it('stays on the question when the save did not go through', async () => {
       await setup();
-      ed().activePanel = () => ({ changes: () => ({ name: 'Novo' }), discard: vi.fn() });
+      ed().activePanel = () => ({
+        changes: () => ({ name: 'Novo' }),
+        discard: vi.fn(),
+        adopt: vi.fn(),
+        unsaved: () => ed().dirty(),
+      });
       ed().requestSelect({ kind: 'point', id: 'scene' });
       ed().dirty.set(true);
       ed().requestSelect(null);
@@ -322,7 +332,12 @@ describe('MapEditor, flows and refusals', () => {
 
   describe('saving a point', () => {
     function panel(changes: unknown): void {
-      ed().activePanel = () => ({ changes: () => changes, discard: vi.fn() });
+      ed().activePanel = () => ({
+        changes: () => changes,
+        discard: vi.fn(),
+        adopt: vi.fn(),
+        unsaved: () => ed().dirty(),
+      });
     }
 
     it('saves nothing without a point or a panel that answers', async () => {

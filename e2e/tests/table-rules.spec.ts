@@ -8,6 +8,7 @@ import { endOpenSessionRPC } from './live-session-support';
 import { passClassStep, tableForLevelUp, toren } from './levelup-support';
 import { pickRadio } from './move-support';
 import { awardXpRPC, tableForXp } from './xp-support';
+import { leaveAnyway } from './leave-support';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -154,7 +155,7 @@ test(
       const first = await chips.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')!));
 
       // Reload: the server keeps the roll, so the same six come back and there is no button to roll again.
-      await p.reload();
+      await leaveAnyway(p, () => p.reload());
       await fillBasics(p, 'Ícaro');
       await p.getByRole('tab', { name: 'Habilidades' }).click();
       await method(p, '4d6');
@@ -216,7 +217,7 @@ test(
 
       // The master switches "Digitar" off: the player no longer sees it, and the server refuses it.
       await setTableRulesRPC(m, campaignId, { abilityMethods: { standardArray: true, pointBuy: true, rolled4d6: true, typed: false } });
-      await p.reload();
+      await leaveAnyway(p, () => p.reload());
       await p.getByRole('tab', { name: 'Habilidades' }).click();
       await expect(p.getByRole('radio', { name: 'Digitar' })).toHaveCount(0);
       await expect(p.getByRole('radio', { name: 'Padrão' })).toBeVisible();

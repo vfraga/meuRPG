@@ -20,6 +20,7 @@ import {
   summonAnswer,
   undeadSpell,
 } from '../../core/creatures/creatures-testing';
+import { summonCircle } from '../../core/creatures/summon-circle-testing';
 import { SummonSheet, type SummonSheetData } from './summon-sheet';
 import { nextTurn } from '../../../test-settle';
 
@@ -214,6 +215,7 @@ describe('SummonSheet: casting a summon outside combat (E9-10, MR-037)', () => {
       grantedBy: 'feature:chamado@mesa',
       summon: { option: 0, creatureKeys: ['monster:skeleton'], names: [] },
     });
+    expect(close.mock.calls[0][0]).toMatchObject({ use: true });
   });
 
   it("says a feature's summon has no use left, not that the sheet lacks a slot", async () => {
@@ -251,6 +253,80 @@ describe('SummonSheet: casting a summon outside combat (E9-10, MR-037)', () => {
     await settle();
     expect(api.casts).toHaveLength(0);
     expect(el.textContent).toContain('Sem usos restantes.');
+  });
+
+  // A feature's summon whose use is gone, paid with a spell slot (#874): the lowest circle that pays is 2.
+  const paidBySlot = (over: Parameters<typeof undeadSpell>[0] = {}) =>
+    undeadSpell({
+      spellKey: 'spell:feature-chamado@mesa',
+      namePt: 'Chamado dos Mortos',
+      level: 1,
+      castingTimePt: '1 ação',
+      canCastWithSlot: false,
+      grantedBy: 'feature:chamado@mesa',
+      resourceKey: 'chamados',
+      usesLeft: 0,
+      slotMinLevel: 2,
+      circles: [2, 3].map((circle) =>
+        summonCircle(circle, [
+          { count: 1, forms: [{ monsterKey: 'monster:skeleton', namePt: 'Esqueleto' }] },
+        ]),
+      ),
+      ...over,
+    });
+  const slotsThatPay: [number, number, number, boolean?][] = [
+    [1, 4, 4],
+    [2, 3, 2],
+    [3, 2, 1, true],
+  ];
+  const paid = (spell = paidBySlot(), slots = slotsThatPay) =>
+    setup('spell:feature-chamado@mesa', [spell], slots);
+
+  it('with no use left, says a slot may pay and offers the circles served, the pact one too', async () => {
+    const { el, button } = await paid();
+    expect(flat(el.querySelector('.mr-notice--warning'))).toBe(
+      'Sem usos restantes. Um espaço de magia pode pagar.',
+    );
+    const rows = Array.from(el.querySelectorAll('app-slot-picker .row')).map((r) => flat(r));
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toContain('2º nível');
+    expect(rows[1]).toContain('3º nível (pacto)');
+    expect(flat(el.querySelector('.line'))).toBe('Escolha o espaço de magia.');
+    expect(isOff(button('Conjurar Chamado dos Mortos'))).toBe(true);
+  });
+
+  it('casts with the slot chosen and the feature, and says what the slot costs', async () => {
+    const { el, button, pick, settle } = await paid();
+    await pick('3º nível (pacto)');
+    await pick('Esqueleto');
+    expect(flat(el.querySelector('.line'))).toBe('1 ação · gasta um espaço de 3º nível (pacto)');
+    button('Conjurar Chamado dos Mortos').click();
+    await settle();
+    expect(api.casts).toHaveLength(1);
+    expect(api.casts[0]).toMatchObject({
+      spellKey: 'spell:feature-chamado@mesa',
+      ritual: false,
+      slot: { level: 3, pact: true },
+      grantedBy: 'feature:chamado@mesa',
+      summon: { option: 0, creatureKeys: ['monster:skeleton'] },
+    });
+    expect(close.mock.calls[0][0]).not.toHaveProperty('use');
+  });
+
+  it('with no use left and no free slot that may pay, says only that, and the cast is off', async () => {
+    const { el, button } = await paid(paidBySlot(), [
+      [1, 4, 4],
+      [2, 3, 0],
+      [3, 2, 0, true],
+    ]);
+    expect(flat(el.querySelector('.mr-notice--warning'))).toBe('Sem usos restantes.');
+    expect(isOff(button('Conjurar Chamado dos Mortos'))).toBe(true);
+  });
+
+  it('with a use left, offers no slot even when a slot may pay later', async () => {
+    const { el } = await paid(paidBySlot({ usesLeft: 1, circles: [summonCircle(1)] }));
+    expect(el.querySelector('app-slot-picker')).toBeNull();
+    expect(el.textContent).not.toContain('Sem usos restantes');
   });
 
   it('a refusal stays in the sheet, in words by its typed reason, and a retry keeps the key until a choice changes', async () => {

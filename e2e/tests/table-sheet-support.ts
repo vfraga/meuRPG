@@ -85,8 +85,12 @@ export async function createValleyPathRPC(master: Page, campaignId: string, clas
   return body.entry.key as string;
 }
 
-/** A subclass of an SRD class with no extra mechanics, as a cleric's domain or a wizard's tradition; `startLevel` is the level the class chooses it at. */
-export async function createPlainSubclassRPC(master: Page, campaignId: string, classKey: string, namePt: string, startLevel: number, alwaysPrepared: { classLevel: number; spellKey: string }[] = []): Promise<string> {
+/**
+ * A subclass of an SRD class with no extra mechanics, as a cleric's domain or a wizard's tradition; `startLevel` is the
+ * level the class chooses it at. With `spellsExpanded`, its `alwaysPrepared` spells are not given: they join the class's
+ * list to choose from.
+ */
+export async function createPlainSubclassRPC(master: Page, campaignId: string, classKey: string, namePt: string, startLevel: number, alwaysPrepared: { classLevel: number; spellKey: string }[] = [], spellsExpanded = false): Promise<string> {
   const body = await post(master, 'CreateTableEntry', {
     campaignId,
     tableSubclass: {
@@ -94,7 +98,7 @@ export async function createPlainSubclassRPC(master: Page, campaignId: string, c
       classKey,
       descPt: ['Escrita pelo mestre.'],
       levels: [{ level: startLevel, features: [{ namePt: `${namePt}: o começo`, descPt: ['Só texto.'] }] }],
-      ...(alwaysPrepared.length > 0 ? { alwaysPrepared } : {}),
+      ...(alwaysPrepared.length > 0 ? { alwaysPrepared, spellsExpanded } : {}),
     },
   });
   return body.entry.key as string;

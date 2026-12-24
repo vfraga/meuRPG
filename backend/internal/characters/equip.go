@@ -189,22 +189,34 @@ func (s *Service) refreshKnownIssues(ctx context.Context, tx pgx.Tx, campaignID 
 	if err != nil {
 		return wrap("read rules content", err)
 	}
+	next.KnownIssues = knownAfter(content, was, next, issueByID)
+	return nil
+}
+
+// issueByID tells an issue of a sheet from the others by its identity (rules.Issue.ID).
+func issueByID(_ *charactersv1.FullSheet, is rules.Issue) string { return is.ID() }
+
+// knownAfter is the known issues of next, a change of was: an issue the change ends is dropped, one it brings is stored,
+// and one of both sheets stays as known as it was. same says what makes an issue of one sheet the issue of the other.
+func knownAfter(content *rules.Content, was, next *charactersv1.FullSheet, same func(*charactersv1.FullSheet, rules.Issue) string) []string {
 	beforeIssues := rules.Derive(buildOf(was), content).AllIssues()
 	afterIssues := rules.Derive(buildOf(next), content).AllIssues()
-	before, after := issueIDs(beforeIssues), issueIDs(afterIssues)
 	// A stored sentence is read as the issue it holds, so the issue that ends takes its row with it.
-	known := rules.IdentitiesOf(rules.IdentitiesOf(next.KnownIssues, beforeIssues), afterIssues)
-	known = slices.DeleteFunc(known, func(id string) bool {
-		return slices.Contains(before, id) && !slices.Contains(after, id)
-	})
-	for _, id := range after {
-		if !slices.Contains(before, id) && !slices.Contains(known, id) {
+	stored := rules.IdentitiesOf(rules.IdentitiesOf(next.KnownIssues, beforeIssues), afterIssues)
+	had := make(map[string]string, len(beforeIssues))
+	for _, is := range beforeIssues {
+		had[same(was, is)] = is.ID()
+	}
+	before := issueIDs(beforeIssues)
+	known := slices.DeleteFunc(slices.Clone(stored), func(id string) bool { return slices.Contains(before, id) })
+	for _, is := range afterIssues {
+		id := is.ID()
+		if old, ok := had[same(next, is)]; (!ok || slices.Contains(stored, old)) && !slices.Contains(known, id) {
 			known = append(known, id)
 		}
 	}
 	slices.Sort(known)
-	next.KnownIssues = known
-	return nil
+	return known
 }
 
 // RestoreEquipped implements play.CombatRoster: the master's undo of a swap puts the piece back as it was, inside the undo's

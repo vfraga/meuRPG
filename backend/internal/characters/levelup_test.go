@@ -690,7 +690,7 @@ func TestMR040_ADeadCharacterDoesNotLevelUp(t *testing.T) {
 func TestMR040_AFighterWithNothingToChoose(t *testing.T) {
 	t.Parallel()
 	tb := newLevelUpTable(t, 0)
-	sheet := &charactersv1.CharacterSheet{Content: &charactersv1.CharacterSheet_Full{Full: &charactersv1.FullSheet{
+	sheet := payIncreases(&charactersv1.CharacterSheet{Content: &charactersv1.CharacterSheet_Full{Full: &charactersv1.FullSheet{
 		BaseScores:        &rulesv1.AbilityScores{Strength: 15, Dexterity: 12, Constitution: 14, Intelligence: 8, Wisdom: 10, Charisma: 10},
 		RaceKey:           "race:human",
 		Background:        &charactersv1.FullSheet_BackgroundKey{BackgroundKey: "background:acolyte"},
@@ -700,7 +700,7 @@ func TestMR040_AFighterWithNothingToChoose(t *testing.T) {
 		WeaponKeys:        []string{"equipment:longsword"},
 		FeatureChoiceKeys: []string{"feature:fighter-fighting-style-defense"},
 		ExperiencePoints:  6500, // level 5
-	}}}
+	}}})
 	toren := tb.other.create(t, tb.campaign, charactersv1.CharacterKind_CHARACTER_KIND_PLAYER, "Toren", sheet)
 	tb.h.lockSheets(tb.campaign)
 	toren = tb.master.get(t, tb.campaign, toren.GetId())

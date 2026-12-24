@@ -89,6 +89,9 @@ const (
 	// CharacterServiceSetAttunementProcedure is the fully-qualified name of the CharacterService's
 	// SetAttunement RPC.
 	CharacterServiceSetAttunementProcedure = "/meurpg.characters.v1.CharacterService/SetAttunement"
+	// CharacterServiceSetPreparedSpellsProcedure is the fully-qualified name of the CharacterService's
+	// SetPreparedSpells RPC.
+	CharacterServiceSetPreparedSpellsProcedure = "/meurpg.characters.v1.CharacterService/SetPreparedSpells"
 	// CharacterServiceMarkCharacterDeadProcedure is the fully-qualified name of the CharacterService's
 	// MarkCharacterDead RPC.
 	CharacterServiceMarkCharacterDeadProcedure = "/meurpg.characters.v1.CharacterService/MarkCharacterDead"
@@ -497,6 +500,23 @@ type CharacterServiceClient interface {
 	// `failed_precondition` with CharacterBlocked: ATTUNEMENT_LIMIT, ATTUNEMENT_RESTRICTED,
 	// ATTUNEMENT_NEEDS_REST or ATTUNEMENT_SAME_ITEM.
 	SetAttunement(context.Context, *connect.Request[v1.SetAttunementRequest]) (*connect.Response[v1.SetAttunementResponse], error)
+	// SetPreparedSpells replaces the list of spells a character has prepared (SRD 5.1: a class
+	// that prepares changes its list after a long rest). The owner needs the window a long rest
+	// opens (one change for each window; keeping the same list closes it too) and may not change
+	// it while the character is in a combat; the master may at any time, with no rest and in a
+	// combat too, without spending the owner's window. It is no edit of the sheet: a locked
+	// sheet takes it, the lock of the draft does not matter, and nothing else on the sheet
+	// changes. The list is checked by the sheet's own rules, but what they find is treated
+	// differently: the sheet's save stores a list over the limit or with a problem and keeps the
+	// issue in the sheet's known issues, while this call refuses it (a problem the stored list
+	// already had for the same spell is tolerated). Fewer spells than the limit are fine.
+	//
+	// Errors: `not_found` (no such character, or not the caller's), `invalid_argument` (a
+	// basic sheet, no class that prepares, a repeated or malformed key, too many keys, a
+	// spell the sheet cannot prepare), `aborted` (stale revision), `failed_precondition`
+	// (CharacterBlocked: CHARACTER_DEAD, PREPARE_IN_COMBAT, PREPARE_NEEDS_LONG_REST,
+	// ARCHIVED_CONTENT, SWITCHED_OFF_CONTENT).
+	SetPreparedSpells(context.Context, *connect.Request[v1.SetPreparedSpellsRequest]) (*connect.Response[v1.SetPreparedSpellsResponse], error)
 	// MarkCharacterDead records that a player character died (RN-03). Only
 	// the campaign's master may call it.
 	//
@@ -841,7 +861,8 @@ type CharacterServiceClient interface {
 	PreviewChoices(context.Context, *connect.Request[v1.PreviewChoicesRequest]) (*connect.Response[v1.PreviewChoicesResponse], error)
 	// CompleteCharacterChoices makes the choices a sheet left open, on a sheet that is
 	// locked for the player (RN-01) as well as on a draft: it writes only the picks of
-	// the choices that are open, and nothing else changes. What is chosen never becomes
+	// the choices that are open, and nothing else changes (an Ability Score Improvement
+	// writes its points in `extra_ability_bonuses`). What is chosen never becomes
 	// a field again: a choice already made is `CHOICE_ALREADY_MADE`, and the Pact Boon
 	// is never swapped. A pick that changes numbers (a half-elf's +1 in Constitution
 	// raises the hit points) is recomputed by the sheet, and the master gets the line
@@ -866,8 +887,9 @@ type CharacterServiceClient interface {
 	//     with nothing left to pick, CHOICE_NOT_OFFERED for an option the choice does not
 	//     list or more picks than it has left, PREREQUISITE_UNMET for an option that
 	//     asks for what the sheet lacks, CHOICES_MISSING for a text a pick needs and
-	//     lacks (the humanoid favored enemy's two races); or with a CharacterBlocked
-	//     detail: CHARACTER_DEAD.
+	//     lacks (the humanoid favored enemy's two races), RACE_FIRST for an Ability
+	//     Score Improvement while the race's bonuses are still to place and are not in
+	//     the same call; or with a CharacterBlocked detail: CHARACTER_DEAD.
 	CompleteCharacterChoices(context.Context, *connect.Request[v1.CompleteCharacterChoicesRequest]) (*connect.Response[v1.CompleteCharacterChoicesResponse], error)
 	// GetCampaignOpenChoices lists the player characters of the campaign that have
 	// choices still open, with a label for each, for the master's warning before a
@@ -1170,6 +1192,12 @@ func NewCharacterServiceClient(httpClient connect.HTTPClient, baseURL string, op
 			connect.WithSchema(characterServiceMethods.ByName("SetAttunement")),
 			connect.WithClientOptions(opts...),
 		),
+		setPreparedSpells: connect.NewClient[v1.SetPreparedSpellsRequest, v1.SetPreparedSpellsResponse](
+			httpClient,
+			baseURL+CharacterServiceSetPreparedSpellsProcedure,
+			connect.WithSchema(characterServiceMethods.ByName("SetPreparedSpells")),
+			connect.WithClientOptions(opts...),
+		),
 		markCharacterDead: connect.NewClient[v1.MarkCharacterDeadRequest, v1.MarkCharacterDeadResponse](
 			httpClient,
 			baseURL+CharacterServiceMarkCharacterDeadProcedure,
@@ -1379,6 +1407,7 @@ type characterServiceClient struct {
 	setDailyChoice           *connect.Client[v1.SetDailyChoiceRequest, v1.SetDailyChoiceResponse]
 	setCuttingWords          *connect.Client[v1.SetCuttingWordsRequest, v1.SetCuttingWordsResponse]
 	setAttunement            *connect.Client[v1.SetAttunementRequest, v1.SetAttunementResponse]
+	setPreparedSpells        *connect.Client[v1.SetPreparedSpellsRequest, v1.SetPreparedSpellsResponse]
 	markCharacterDead        *connect.Client[v1.MarkCharacterDeadRequest, v1.MarkCharacterDeadResponse]
 	getMasterNotes           *connect.Client[v1.GetMasterNotesRequest, v1.GetMasterNotesResponse]
 	updateMasterNotes        *connect.Client[v1.UpdateMasterNotesRequest, v1.UpdateMasterNotesResponse]
@@ -1474,6 +1503,11 @@ func (c *characterServiceClient) SetCuttingWords(ctx context.Context, req *conne
 // SetAttunement calls meurpg.characters.v1.CharacterService.SetAttunement.
 func (c *characterServiceClient) SetAttunement(ctx context.Context, req *connect.Request[v1.SetAttunementRequest]) (*connect.Response[v1.SetAttunementResponse], error) {
 	return c.setAttunement.CallUnary(ctx, req)
+}
+
+// SetPreparedSpells calls meurpg.characters.v1.CharacterService.SetPreparedSpells.
+func (c *characterServiceClient) SetPreparedSpells(ctx context.Context, req *connect.Request[v1.SetPreparedSpellsRequest]) (*connect.Response[v1.SetPreparedSpellsResponse], error) {
+	return c.setPreparedSpells.CallUnary(ctx, req)
 }
 
 // MarkCharacterDead calls meurpg.characters.v1.CharacterService.MarkCharacterDead.
@@ -1943,6 +1977,23 @@ type CharacterServiceHandler interface {
 	// `failed_precondition` with CharacterBlocked: ATTUNEMENT_LIMIT, ATTUNEMENT_RESTRICTED,
 	// ATTUNEMENT_NEEDS_REST or ATTUNEMENT_SAME_ITEM.
 	SetAttunement(context.Context, *connect.Request[v1.SetAttunementRequest]) (*connect.Response[v1.SetAttunementResponse], error)
+	// SetPreparedSpells replaces the list of spells a character has prepared (SRD 5.1: a class
+	// that prepares changes its list after a long rest). The owner needs the window a long rest
+	// opens (one change for each window; keeping the same list closes it too) and may not change
+	// it while the character is in a combat; the master may at any time, with no rest and in a
+	// combat too, without spending the owner's window. It is no edit of the sheet: a locked
+	// sheet takes it, the lock of the draft does not matter, and nothing else on the sheet
+	// changes. The list is checked by the sheet's own rules, but what they find is treated
+	// differently: the sheet's save stores a list over the limit or with a problem and keeps the
+	// issue in the sheet's known issues, while this call refuses it (a problem the stored list
+	// already had for the same spell is tolerated). Fewer spells than the limit are fine.
+	//
+	// Errors: `not_found` (no such character, or not the caller's), `invalid_argument` (a
+	// basic sheet, no class that prepares, a repeated or malformed key, too many keys, a
+	// spell the sheet cannot prepare), `aborted` (stale revision), `failed_precondition`
+	// (CharacterBlocked: CHARACTER_DEAD, PREPARE_IN_COMBAT, PREPARE_NEEDS_LONG_REST,
+	// ARCHIVED_CONTENT, SWITCHED_OFF_CONTENT).
+	SetPreparedSpells(context.Context, *connect.Request[v1.SetPreparedSpellsRequest]) (*connect.Response[v1.SetPreparedSpellsResponse], error)
 	// MarkCharacterDead records that a player character died (RN-03). Only
 	// the campaign's master may call it.
 	//
@@ -2287,7 +2338,8 @@ type CharacterServiceHandler interface {
 	PreviewChoices(context.Context, *connect.Request[v1.PreviewChoicesRequest]) (*connect.Response[v1.PreviewChoicesResponse], error)
 	// CompleteCharacterChoices makes the choices a sheet left open, on a sheet that is
 	// locked for the player (RN-01) as well as on a draft: it writes only the picks of
-	// the choices that are open, and nothing else changes. What is chosen never becomes
+	// the choices that are open, and nothing else changes (an Ability Score Improvement
+	// writes its points in `extra_ability_bonuses`). What is chosen never becomes
 	// a field again: a choice already made is `CHOICE_ALREADY_MADE`, and the Pact Boon
 	// is never swapped. A pick that changes numbers (a half-elf's +1 in Constitution
 	// raises the hit points) is recomputed by the sheet, and the master gets the line
@@ -2312,8 +2364,9 @@ type CharacterServiceHandler interface {
 	//     with nothing left to pick, CHOICE_NOT_OFFERED for an option the choice does not
 	//     list or more picks than it has left, PREREQUISITE_UNMET for an option that
 	//     asks for what the sheet lacks, CHOICES_MISSING for a text a pick needs and
-	//     lacks (the humanoid favored enemy's two races); or with a CharacterBlocked
-	//     detail: CHARACTER_DEAD.
+	//     lacks (the humanoid favored enemy's two races), RACE_FIRST for an Ability
+	//     Score Improvement while the race's bonuses are still to place and are not in
+	//     the same call; or with a CharacterBlocked detail: CHARACTER_DEAD.
 	CompleteCharacterChoices(context.Context, *connect.Request[v1.CompleteCharacterChoicesRequest]) (*connect.Response[v1.CompleteCharacterChoicesResponse], error)
 	// GetCampaignOpenChoices lists the player characters of the campaign that have
 	// choices still open, with a label for each, for the master's warning before a
@@ -2612,6 +2665,12 @@ func NewCharacterServiceHandler(svc CharacterServiceHandler, opts ...connect.Han
 		connect.WithSchema(characterServiceMethods.ByName("SetAttunement")),
 		connect.WithHandlerOptions(opts...),
 	)
+	characterServiceSetPreparedSpellsHandler := connect.NewUnaryHandler(
+		CharacterServiceSetPreparedSpellsProcedure,
+		svc.SetPreparedSpells,
+		connect.WithSchema(characterServiceMethods.ByName("SetPreparedSpells")),
+		connect.WithHandlerOptions(opts...),
+	)
 	characterServiceMarkCharacterDeadHandler := connect.NewUnaryHandler(
 		CharacterServiceMarkCharacterDeadProcedure,
 		svc.MarkCharacterDead,
@@ -2831,6 +2890,8 @@ func NewCharacterServiceHandler(svc CharacterServiceHandler, opts ...connect.Han
 			characterServiceSetCuttingWordsHandler.ServeHTTP(w, r)
 		case CharacterServiceSetAttunementProcedure:
 			characterServiceSetAttunementHandler.ServeHTTP(w, r)
+		case CharacterServiceSetPreparedSpellsProcedure:
+			characterServiceSetPreparedSpellsHandler.ServeHTTP(w, r)
 		case CharacterServiceMarkCharacterDeadProcedure:
 			characterServiceMarkCharacterDeadHandler.ServeHTTP(w, r)
 		case CharacterServiceGetMasterNotesProcedure:
@@ -2950,6 +3011,10 @@ func (UnimplementedCharacterServiceHandler) SetCuttingWords(context.Context, *co
 
 func (UnimplementedCharacterServiceHandler) SetAttunement(context.Context, *connect.Request[v1.SetAttunementRequest]) (*connect.Response[v1.SetAttunementResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("meurpg.characters.v1.CharacterService.SetAttunement is not implemented"))
+}
+
+func (UnimplementedCharacterServiceHandler) SetPreparedSpells(context.Context, *connect.Request[v1.SetPreparedSpellsRequest]) (*connect.Response[v1.SetPreparedSpellsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("meurpg.characters.v1.CharacterService.SetPreparedSpells is not implemented"))
 }
 
 func (UnimplementedCharacterServiceHandler) MarkCharacterDead(context.Context, *connect.Request[v1.MarkCharacterDeadRequest]) (*connect.Response[v1.MarkCharacterDeadResponse], error) {

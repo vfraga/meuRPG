@@ -277,7 +277,7 @@ describe('LevelUpSwap and SwapPicker', () => {
     expect(radio(el, 'pick-swap-from', 'Escudo').checked).toBe(true);
     expect(radio(el, 'pick-swap-to', 'Radiante').checked).toBe(true);
     expect(radio(el, 'pick-swap-to', 'Bumerangue').checked).toBe(false);
-    expect(el.querySelector('app-pick-list .mr-tag')).toBeNull();
+    expect(el.querySelector('app-choice-list .mr-tag')).toBeNull();
   });
 
   it('keeps the status region in the page before its text and gives the hint a bold lead', () => {

@@ -48,6 +48,11 @@ export async function addEffectRPC(
   });
 }
 
+/** `AddCharacterEffect` from the catalog: an effect on characters outside a combat, with the catalog's duration. */
+export async function addCharacterEffectRPC(page: Page, campaignId: string, catalogKey: string, characterIds: string[]): Promise<void> {
+  await effectsRPC(page, 'AddCharacterEffect', { campaignId, catalogKey, characterIds });
+}
+
 /** `SetExhaustion` of a character outside a combat (the level the screen shows is `expectedLevel`). */
 export async function setExhaustionRPC(page: Page, campaignId: string, characterId: string, level: number, expectedLevel: number): Promise<void> {
   await effectsRPC(page, 'SetExhaustion', { campaignId, characterId, level, expectedLevel });

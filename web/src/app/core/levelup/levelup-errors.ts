@@ -213,6 +213,12 @@ export function refusalMessage(refusal: Refused, boon: BoonSource | null = null)
   if (boonClash(refusal, boon)) {
     return 'A invocação que entra pela troca exige outra Dádiva do Pacto. Mude uma das duas escolhas.';
   }
+  if (
+    refusal.reason === LevelUpRefusalReason.ABILITY_SHAPE &&
+    refusal.issueCode === 'negative_bonus'
+  ) {
+    return 'Tem bônus manual negativo. Tire-o antes de aumentar.';
+  }
   return REFUSAL_MESSAGES[refusal.reason] ?? REFUSAL_FALLBACK;
 }
 

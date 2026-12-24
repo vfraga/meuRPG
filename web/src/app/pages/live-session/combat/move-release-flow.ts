@@ -12,6 +12,7 @@ import { currentCombatant, isPlayer } from '../../../core/combat/combat-view';
 import { type MoveRelease, moveReleaseView } from '../../../core/combat/move-release';
 import { readiedOfWindow } from '../../../core/combat/reaction-readied';
 import { ReleaseMark, beginReleaseWait } from '../../../core/combat/release-mark';
+import { creatureRefusal } from '../../../core/combat/commanded-words';
 import { releaseRefusal, turnOfText } from '../../../core/combat/release-text';
 import { ReleaseWatch, windowClosedRefusal } from '../../../core/combat/release-watch';
 
@@ -136,9 +137,11 @@ export class MoveReleaseFlow {
   }
 
   /** The words of a refusal of a call of the release: the master reads the reactor's name where the player's sentence says "sua". */
-  refusal(err: unknown): string {
+  refusal(err: unknown, mover?: Combatant | null): string {
     const r = this.current();
-    return releaseRefusal(err, 'mover', r?.master ? r.reactor : undefined);
+    return (
+      creatureRefusal(err, mover) || releaseRefusal(err, 'mover', r?.master ? r.reactor : undefined)
+    );
   }
 
   /** The window went away under the page. */

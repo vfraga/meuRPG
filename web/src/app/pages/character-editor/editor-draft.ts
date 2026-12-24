@@ -1,7 +1,9 @@
-import { computed, signal } from '@angular/core';
+import { computed, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 
 import { isFullSheetKind } from '../../core/characters/characters.types';
+import { increasePoints } from '../../shared/ability-increases/increase-picks';
+import type { ChoiceGroup } from '../../../gen/meurpg/characters/v1/characters_pb';
 import type { CharacterFormValue } from './character-editor.types';
 import type { EditorCatalog } from './editor-catalog';
 import {
@@ -22,7 +24,23 @@ const inUseLine = (inUse: string): string => (inUse ? `Em uso: ${inUse}.` : 'Nen
 /** What `EditorDraft` reads from the page. */
 export interface EditorDraftHost extends EditorCore {
   readonly catalog: EditorCatalog;
+  /** The server's newest answer about the draft, which says the points each increase asks. */
+  readonly choiceGroupsNow: () => readonly ChoiceGroup[];
 }
+
+/** What the page holds, as values: compared with the same taken when it finished loading, it says whether the person typed. */
+type Snapshot = Readonly<Record<string, unknown>>;
+
+const sorted = (set: Iterable<string>): string[] => [...set].sort();
+
+/** The rolls up to the last one typed: a field typed and emptied again leaves a 0 behind it. */
+const rolled = (rolls: readonly number[]): readonly number[] => {
+  let end = rolls.length;
+  while (end > 0 && !rolls[end - 1]) {
+    end--;
+  }
+  return rolls.slice(0, end);
+};
 
 /**
  * The draft on the page and what is wrong with it: the full sheet the form, the picks and the lists add up to,
@@ -39,6 +57,9 @@ export class EditorDraft {
    * the buttons lists what is still wrong, and the steps that have it are
    * marked, until everything is fixed. */
   readonly showErrors = signal(false);
+  /** Physical dice typed and not yet kept by the server: they are in no control of the form. */
+  readonly diceTyped = signal(false);
+  private readonly baseline = signal<Snapshot | null>(null);
   private readonly fullFormValue;
   private readonly basicFormValue;
 
@@ -96,9 +117,79 @@ export class EditorDraft {
     mayHoldItemPart(this.host.catalog.bonusesValue(), this.host.catalog.itemScoresValue()),
   );
 
+  /** Whether the page differs from what it loaded, or from the empty form: typed back is no difference. */
+  readonly unsaved = computed(() => {
+    const baseline = this.baseline();
+    if (baseline === null) {
+      return false;
+    }
+    this.fullFormValue();
+    this.basicFormValue();
+    return JSON.stringify(this.snapshot()) !== JSON.stringify(baseline);
+  });
+
   constructor(private readonly host: EditorDraftHost) {
     this.fullFormValue = toSignal(host.fullForm.valueChanges);
     this.basicFormValue = toSignal(host.basicForm.valueChanges);
+  }
+
+  /** The page finished loading, or was saved: what it holds now is not typing. */
+  markLoaded(): void {
+    this.baseline.set(this.snapshot());
+  }
+
+  /** Another sheet is being read: there is nothing to compare with. */
+  forget(): void {
+    this.baseline.set(null);
+    this.diceTyped.set(false);
+  }
+
+  /** A write of the page's own (not the person's): a page that was as loaded stays so. */
+  keepClean(write: () => void): void {
+    const clean = !untracked(this.unsaved);
+    write();
+    if (clean && untracked(this.baseline) !== null) {
+      this.markLoaded();
+    }
+  }
+
+  /** The table's way of making scores filled the six of them in when its step first opened: that is not typing. */
+  absorbAbilities(): void {
+    const { abilities } = this.host.fullForm.getRawValue();
+    this.baseline.update((b) =>
+      b === null ? null : { ...b, form: { ...(b['form'] as object), abilities } },
+    );
+  }
+
+  private snapshot(): Snapshot {
+    const s = this.host.state();
+    if (s.status === 'ready' && !isFullSheetKind(s.kind)) {
+      return { form: this.host.basicForm.getRawValue() };
+    }
+    const { picks, spellPicks } = this.host;
+    const form = this.host.fullForm.getRawValue();
+    return {
+      form: { ...form, weaponKeys: sorted(form.weaponKeys ?? []) },
+      skills: sorted(picks.selectedSkills()),
+      backgroundSkills: sorted(picks.customBackgroundSkills()),
+      backgroundProficiencies: sorted(picks.customBackgroundProficiencies()),
+      extraClasses: picks.extraClasses(),
+      expertise: sorted(picks.expertiseSkills()),
+      rolls: rolled(picks.hitPointsRolls()),
+      choices: sorted(picks.featureChoiceKeys()),
+      increases: [...picks.increasePicks().values()]
+        .map((pick) => [pick.choiceKey, ...[...pick.options].sort()])
+        .sort(),
+      choiceText: Object.entries(picks.featureChoiceText())
+        .filter(([, text]) => text !== '')
+        .sort(),
+      feats: sorted(picks.featKeys()),
+      featSlots: Object.entries(picks.featSlots()).sort(),
+      cantrips: sorted(spellPicks.cantrips()),
+      known: sorted(spellPicks.known()),
+      prepared: sorted(spellPicks.prepared()),
+      diceTyped: this.diceTyped(),
+    };
   }
 
   stepHasError(step: EditorStepKey): boolean {
@@ -128,6 +219,7 @@ export class EditorDraft {
       picks.hitPointsRolls(),
       picks.featureChoiceKeys(),
       picks.featureChoiceText(),
+      [...picks.increasePicks()],
       picks.featKeys(),
       picks.featSlots(),
       sorted(spellPicks.cantrips()),
@@ -136,10 +228,21 @@ export class EditorDraft {
     ]);
   }
 
-  build(): CharacterFormValue {
+  /** The sheet the draft stands for; `withIncreases: false` leaves the picked increases out of the manual bonuses
+   * (the server is asked about them apart). */
+  build(withIncreases = true): CharacterFormValue {
     const { catalog, picks, spellPicks } = this.host;
+    const form = this.host.fullForm.getRawValue();
+    if (withIncreases) {
+      const points = increasePoints(picks.increasePicks(), this.host.choiceGroupsNow());
+      const bonuses = { ...form.extraAbilityBonuses };
+      for (const key of Object.keys(points) as (keyof typeof points)[]) {
+        bonuses[key] += points[key];
+      }
+      form.extraAbilityBonuses = bonuses;
+    }
     return buildFullValue({
-      form: this.host.fullForm.getRawValue(),
+      form,
       customBackgroundSkills: picks.customBackgroundSkills(),
       customBackgroundProficiencies: picks.customBackgroundProficiencies(),
       extraClasses: picks.extraClasses(),

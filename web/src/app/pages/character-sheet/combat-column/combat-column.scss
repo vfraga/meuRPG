@@ -75,6 +75,11 @@
   white-space: nowrap;
 }
 
+/* A target the app has no word for takes no room. */
+.modifiers__target:empty {
+  display: none;
+}
+
 .modifiers__reason {
   display: flex;
   align-items: flex-start;

@@ -15,14 +15,24 @@
     "item:boots-of-the-winterlands": [
       {"type": "resistance", "damage_types": ["damage-type:cold"]}
     ],
+    "item:bracers-of-archery": [
+      {"type": "proficiency", "proficiency": "proficiency:longbows"},
+      {"type": "proficiency", "proficiency": "proficiency:shortbows"},
+      {"type": "weapon_rule", "weapon": "named", "weapon_name": "Arco longo", "damage_bonus": 2},
+      {"type": "weapon_rule", "weapon": "named", "weapon_name": "Arco curto", "damage_bonus": 2}
+    ],
     "item:bracers-of-defense": [
-      {"type": "modifier", "target": "ac", "mode": "add", "value": "2", "when": "armor() == \"none\" and not shield()"}
+      {"type": "modifier", "target": "ac", "mode": "add", "value": "2", "when": "armor() == \"none\" and not shield()", "text_pt": "Só vale sem armadura e sem escudo."}
     ],
     "item:brooch-of-shielding": [
       {"type": "resistance", "damage_types": ["damage-type:force"]}
     ],
     "item:cloak-of-displacement": [
       {"type": "note", "text_pt": "Ataques contra você têm desvantagem. O efeito para quando você sofre dano, até o início do seu próximo turno, e também enquanto você estiver incapacitado, impedido ou sem poder se mover."}
+    ],
+    "item:cloak-of-elvenkind": [
+      {"type": "roll_mode", "roll": "advantage", "targets": ["skill.stealth"], "tags": ["about:hiding"], "text_pt": "Com o capuz levantado, vantagem em testes de Furtividade para se esconder."},
+      {"type": "note", "text_pt": "Com o capuz levantado, testes de Percepção para ver você têm desvantagem."}
     ],
     "item:cloak-of-protection": [
       {"type": "modifier", "target": "ac", "mode": "add", "value": "1"},
@@ -37,8 +47,14 @@
     "item:goggles-of-night": [
       {"type": "sense", "sense": "darkvision", "range_ft": 60}
     ],
+    "item:ioun-stone-of-awareness": [
+      {"type": "flag", "flag": "never_surprised"}
+    ],
+    "item:ioun-stone-of-protection": [
+      {"type": "modifier", "target": "ac", "mode": "add", "value": "1"}
+    ],
     "item:mantle-of-spell-resistance": [
-      {"type": "roll_mode", "roll": "advantage", "targets": ["save.all"], "tags": ["against:spells"], "text_pt": "Vantagem em testes de resistência contra magias."}
+      {"type": "roll_mode", "roll": "advantage", "targets": ["save.all"], "tags": ["against:magic"], "text_pt": "Vantagem em testes de resistência contra magias."}
     ],
     "item:necklace-of-adaptation": [
       {"type": "note", "text_pt": "Você respira normalmente em qualquer ambiente."},
@@ -53,6 +69,13 @@
     ],
     "item:ring-of-feather-falling": [
       {"type": "note", "text_pt": "Ao cair, você desce 18 m (60 pés) por rodada e não sofre dano de queda."}
+    ],
+    "item:ring-of-free-action": [
+      {"type": "flag", "flag": "ignore_difficult_terrain"},
+      {"type": "note", "text_pt": "Terreno difícil criado por magia não custa movimento extra, e magia não reduz seu deslocamento nem deixa você paralisado ou impedido."}
+    ],
+    "item:ring-of-mind-shielding": [
+      {"type": "note", "text_pt": "Magia não lê seus pensamentos nem descobre se você mente, sua tendência ou seu tipo de criatura, e só há telepatia com você se você permitir."}
     ],
     "item:ring-of-protection": [
       {"type": "modifier", "target": "ac", "mode": "add", "value": "1"},

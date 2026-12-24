@@ -420,7 +420,8 @@ message CastingGrant {
   // A spell slot casts it too, and: it casts only as a ritual.
   bool also_with_slot = 6;
   bool ritual_only = 7;
-  // Whether a cast works now: it is at will, or a use is left.
+  // Whether a cast works now: it is at will, a use is left, or, for a feature's summon with no use
+  // left, a free spell slot may pay it (`uses_left` does not cover `uses_cost` then).
   bool ready = 8;
   // The casting ability of the grant and the numbers it gives.
   string ability = 9;
@@ -469,6 +470,10 @@ message CastingTarget {
   // it (5 ft a square); distance_known is false without a map, a grid or a token.
   int32 distance_ft = 4;
   bool distance_known = 5;
+  // Set when the target is a creature of the caster's (a UUID, as CharacterCreature.id); `character_id` is then empty.
+  string creature_id = 7;
+  // Why the creature cannot be picked, in Portuguese (its hit points are full); empty when it can.
+  string disabled_reason_pt = 8;
   // The weapons of this target, for the spells of the caster that are cast on a weapon
   // (Arma Mágica); empty when the caster has no such spell. The list belongs to the
   // target and is the same whatever spell is picked. A player reads the weapons of the
@@ -544,6 +549,7 @@ message CastSpellOutsideCombatRequest {
   // the grant's. With a `slot` it casts through the slot instead, which the grant must
   // allow (also_with_slot) and which spends no use. A grant that is only for rituals
   // takes `as_ritual`. Empty for a spell of the character's classes.
+  // A feature's summon takes a `slot` only to pay for it once its use is gone, as CastSummonRequest.granted_by says.
   string granted_by = 12;
   // The targets (a subset of `target_ids`) the player marks as beyond this cast's reach (for Touch, more than 5 ft; for a ranged spell, more than its
   // range). A cast outside a fight takes no Metamagic, so the range is never doubled. Read
@@ -565,6 +571,9 @@ message CastSpellOutsideCombatRequest {
   // The master's alone: a player's call that carries it is `permission_denied`.
   repeated MasterRule confirmed_rules = 15;
 
+  // The creatures of the caster's that the spell targets (CharacterCreature IDs), for Mending: each one offered as a
+  // CastingTarget with `creature_id`. Empty for every other spell.
+  repeated string target_creature_ids = 18;
   // Arma Mágica only: the weapon of the target the spell is cast on, a WeaponChoice.key. A weapon
   // that cannot take it is refused with WEAPON_NOT_ELIGIBLE.
   string weapon_key = 16;
@@ -672,8 +681,9 @@ message OutsideCast {
   OutsideCastStatus status = 7;
   // Cast as a ritual (no slot, 10 minutes more).
   bool ritual = 8;
-  // The slot level the spell was cast at (0: no slot, for a cantrip, a ritual or a cast through a grant, which is
-  // at the grant's `cast_level`) and whether it was a pact magic slot.
+  // The level of the slot spent (0: none, for a cantrip, a ritual or a cast through a grant with no slot, which
+  // is at the grant's `cast_level`) and whether it was a pact magic slot. A feature's summon paid with a slot
+  // says that slot here; the slot does not change the level the summon is cast at.
   int32 slot_level = 9;
   bool slot_pact = 10;
   // The minutes the casting takes (the ritual's 10 included); 0 when it was cast at once.
@@ -698,6 +708,9 @@ message OutsideCast {
   // is dice_count 2, dice_sides 8, faces [3, 5]), with the sum and the modifier that
   // was added. The healing each target regained is in the targets, for the master and
   // that target's player only.
+  // Mending on a creature of the caster's: the roll is for the master and the caster's
+  // player only, and while the spell is being cast they read dice_count and dice_sides
+  // alone, the dice to roll (both 0 when the creature has all its hit points).
   int32 dice_count = 21;
   int32 dice_sides = 22;
   repeated int32 faces = 23;

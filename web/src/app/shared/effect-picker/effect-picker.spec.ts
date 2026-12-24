@@ -435,6 +435,23 @@ describe('EffectPicker (the closed menu of ADR-0018, from the server)', () => {
     expect(field('value')).toBeNull();
   });
 
+  it('asks the dice of a bonus damage beside its number, and of no other change', () => {
+    const m = spellModifierMenu();
+    const base = { ...emptyEffect('spell_modifier'), appliesTo: 'damage_spell' };
+    for (const spellChange of ['damage_type_swap', 'extra_dice_per_slot_over']) {
+      setup({ ...base, spellChange }, { menu: m });
+      expect(field('dice'), spellChange).toBeNull();
+      expect(field('dice_sides'), spellChange).toBeNull();
+    }
+    setup({ ...base, spellChange: 'bonus_damage' }, { menu: m });
+    expect(field('value')).not.toBeNull();
+    const dice = field('dice') as HTMLInputElement;
+    dice.value = '1';
+    dice.dispatchEvent(new Event('input'));
+    expect(emitted.at(-1)?.dice).toBe('1');
+    expect(field('dice_sides')).not.toBeNull();
+  });
+
   it("draws granted_spell's spell from the table's catalog, the ability in its own words, and the switches unfolded", () => {
     setup(
       { ...emptyEffect('granted_spell'), spell: 'spell:light', ability: 'choice' },

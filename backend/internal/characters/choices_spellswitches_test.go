@@ -30,7 +30,7 @@ type spellSwitchRow struct {
 func warlockPicksSheet(level int32, cantrips int, picks ...string) *charactersv1.CharacterSheet {
 	s := choiceSheet("race:human", "", "class:warlock", "subclass:fiend", level, picks...)
 	s.GetFull().CantripKeys = []string{"spell:mage-hand", "spell:chill-touch", "spell:prestidigitation", "spell:minor-illusion"}[:cantrips]
-	return s
+	return payIncreases(s)
 }
 
 func spellSwitchRows() []spellSwitchRow {

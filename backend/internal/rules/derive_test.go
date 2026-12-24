@@ -1094,7 +1094,7 @@ func TestOpenChoicesNameWhatASheetLacks(t *testing.T) {
 	c := loadForTest(t)
 	w := standard("class:wizard", 6)
 	d := Derive(w, c)
-	want := map[string]int{OpenChoiceSkills: 2, OpenChoiceCantrips: 4, OpenChoiceSpellsPrepared: 7}
+	want := map[string]int{OpenChoiceSkills: 2, OpenChoiceCantrips: 4, OpenChoiceSpellsPrepared: 7, OpenChoiceAbilityIncrease: 2}
 	got := map[string]int{}
 	for _, o := range d.OpenChoices {
 		got[o.Kind] = o.Missing
@@ -1119,6 +1119,7 @@ func TestOpenChoicesNameWhatASheetLacks(t *testing.T) {
 		t.Errorf("a level 3 sorcerer with no spell has %d spells known open, want 4: %+v", known, s.OpenChoices)
 	}
 	// Picking them closes them.
+	w.ExtraAbilityBonuses = map[Ability]int{STR: 2}
 	w.SkillProficiencies = []string{"skill:arcana", "skill:history"}
 	w.Cantrips = []string{"spell:fire-bolt", "spell:light", "spell:mage-hand", "spell:prestidigitation"}
 	w.SpellsKnown = []string{"spell:magic-missile", "spell:shield", "spell:sleep", "spell:burning-hands", "spell:detect-magic", "spell:mage-armor", "spell:fireball", "spell:fly"}

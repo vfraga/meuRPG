@@ -24,7 +24,6 @@ import { ContestClient } from '../../../core/combat/contest-client';
 import { resourceFlow } from '../../../core/resources/resource-actions';
 import { openWindows } from '../../../core/combat/reactions';
 import { type RevealAnswer } from './hidden-reveal/hidden-reveal-card';
-import type { ReleasedDamage } from './released-damage';
 import { CombatViewActingDirective } from './combat-view-acting';
 import { DiceMode } from '../../../../gen/meurpg/campaigns/v1/campaigns_pb';
 import { HeldQuestions } from '../../../core/held-rolls/held-questions';
@@ -42,7 +41,6 @@ import { actionName, takeWarned } from './combat-take';
 @Directive()
 export abstract class CombatViewPartsDirective extends CombatViewActingDirective {
   // Declared by the items directive, which opens what it gives.
-  protected abstract readonly releasedDamage: ReleasedDamage;
   /** Every sheet and dialog the screen opens (`CombatSheets`). */
   protected readonly sheets = new CombatSheets({
     dialog: this.dialog,
@@ -73,7 +71,6 @@ export abstract class CombatViewPartsDirective extends CombatViewActingDirective
     layers: () => this.layers(),
     fogVision: () => this.fogVision(),
     releaseMove: (id) => this.moves.openRelease(id),
-    releasedDamage: () => this.releasedDamage,
     spendClosed: () => this.moves.moveNote.set(''),
     calls: this.calls,
     note: (text) => this.actionNote.set(text),

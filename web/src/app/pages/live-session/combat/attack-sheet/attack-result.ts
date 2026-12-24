@@ -35,7 +35,7 @@ import {
         <mat-icon class="part__check" aria-hidden="true">check</mat-icon>
         <div class="part__body">
           <span class="part__cap">Alvo</span>
-          <span class="part__line"><b>{{ targetLabel() }}</b></span>
+          <span class="part__line"><b>{{ targetLabel() }}</b>{{ targetAction() ? ' · ' + targetAction() : '' }}</span>
         </div>
       </div>
       @if (duplicate(); as d) {
@@ -139,6 +139,8 @@ export class AttackResult {
   protected readonly duplicatePill = DUPLICATE_PILL;
   protected readonly noDamage = DUPLICATE_NO_DAMAGE;
   readonly targetLabel = input.required<string>();
+  /** What was used on the target, after its name ("Ogro · Espada longa"); empty where the sheet's title says it. */
+  readonly targetAction = input('');
   readonly roll = input<AttackRoll | null>(null);
   readonly d20Formula = input('');
   /** What the power attack trade did to the roll: "Golpe Pesado: −5 no ataque"; empty for an attack that made none. */

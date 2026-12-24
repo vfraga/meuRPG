@@ -15,6 +15,7 @@ import {
 } from '../../../../../gen/meurpg/rules/v1/rules_pb';
 import {
   CombatantKind,
+  CreatureAttack,
   ManeuverDieOptionSchema,
 } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import { CombatState } from '../../../../core/combat/combat-state';
@@ -204,6 +205,23 @@ describe('attackSheetData', () => {
     expect(data?.attack).toBe(thrown.attack);
     expect(data?.targets).toBe(thrown.targets);
     expect(data?.bonusRule).toBeUndefined();
+  });
+});
+
+describe('attackSheetData of a familiar of the chain', () => {
+  const familiar = { ...toren, creatureAttack: CreatureAttack.REACTION };
+
+  it('says the attack is given up by the warlock, at the roll and at the damage', () => {
+    expect(attackSheetData(request({ attacker: familiar, asReaction: true }))).toMatchObject({
+      givenUpAttack: true,
+    });
+    expect(attackSheetData(request({ attacker: familiar }))).toMatchObject({
+      givenUpAttack: true,
+    });
+  });
+
+  it('says nothing of the sort for another attacker', () => {
+    expect(attackSheetData(request({ asReaction: true }))).not.toHaveProperty('givenUpAttack');
   });
 });
 

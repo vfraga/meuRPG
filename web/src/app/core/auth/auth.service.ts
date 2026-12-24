@@ -67,6 +67,8 @@ export class AuthService {
   readonly isSignedIn = computed(() => this.stateSignal().status === 'signed-in');
 
   private refreshing: Promise<void> | null = null;
+  /** "May I go?" of the page on screen, before "Sair": set by `askOnSignOut` (shared/leave-question). */
+  mayLeave?: () => boolean | Promise<boolean>;
 
   constructor() {
     void this.refresh();
@@ -185,19 +187,20 @@ export class AuthService {
   }
 
   /**
-   * Ends the session on the server, then always returns to the home page
-   * with a full navigation, so the next `AuthService` starts clean and
-   * `GetMe` reports the real state. The navigation still happens even if
-   * `SignOut` itself fails (e.g. the server is `unavailable`): the user
-   * asked to leave, and a failed revoke on the server is not something a
-   * client-side error message would let them fix anyway.
+   * Asks the page on screen first (`mayLeave`); if it keeps the person there,
+   * nothing happens. Otherwise ends the session on the server, then returns to
+   * the home page with a full navigation, so the next `AuthService` starts clean
+   * and `GetMe` reports the real state. The navigation still happens even if
+   * `SignOut` itself fails (e.g. the server is `unavailable`): the user asked to
+   * leave, and a failed revoke on the server is not something a client-side
+   * error message would let them fix anyway.
    */
   async signOut(): Promise<void> {
-    try {
-      await this.client.signOut({});
-    } catch {
-      // Best-effort — see the doc comment above.
+    if ((await this.mayLeave?.()) === false) {
+      return;
     }
+    // Signed out before the page unloads: the page's own question came before this call, so the browser does not ask a second time.
+    await this.endSessionHere();
     window.location.assign('/');
   }
 }

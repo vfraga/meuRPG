@@ -330,6 +330,9 @@ func checkKeys(c *content, field string, keys []string, limit int, valid func(*c
 			return &ValidationError{Field: f, Message: "repeats an entry"}
 		}
 		seen[k] = true
+		if k == "" {
+			return &ValidationError{Field: f, Message: "is empty: leave out an entry that names nothing"}
+		}
 		if !valid(c, k) {
 			return &ValidationError{Field: f, Message: UnknownKeyMessage}
 		}

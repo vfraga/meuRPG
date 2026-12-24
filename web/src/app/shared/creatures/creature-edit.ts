@@ -25,6 +25,7 @@ import { creatureErrorMessage } from '../../core/creatures/creature-errors';
 import { CREATURE_NAME_MAX, nameCounter } from '../../core/creatures/creature-format';
 import { focusWithRing } from '../../core/creatures/focus-ring';
 import { tight } from '../../core/format/text';
+import { keepsTyped } from '../leave-question/unsaved-forms';
 
 /** What the card is asking: a new name, a dismissal, or (the master) the hit points. */
 export type EditMode = 'rename' | 'dismiss' | 'hp';
@@ -132,11 +133,25 @@ export class CreatureEdit {
     return v !== null && Number.isInteger(v) && v >= 0 && v <= this.creature().hitPointsMax;
   });
 
+  /** The hit points the field opened with. */
+  private readonly hpAsOpened = signal<number | null>(null);
+
   constructor() {
+    keepsTyped(() => {
+      const name = this.name().trim();
+      if (name && this.mode() === 'rename' && name !== this.creature().name) {
+        return 'no nome da criatura';
+      }
+      const hp = this.hp();
+      return hp !== null && this.mode() === 'hp' && hp !== this.hpAsOpened()
+        ? `nos PV de ${this.creature().name}`
+        : null;
+    });
     afterNextRender(
       () => {
         this.name.set(this.creature().name);
-        this.hp.set(this.creature().hitPointsCurrent);
+        this.hpAsOpened.set(this.creature().hitPointsCurrent);
+        this.hp.set(this.hpAsOpened());
         // The whole question comes into view under the sticky bar, then the focus goes in without scrolling again.
         this.host.nativeElement.scrollIntoView({ block: 'nearest' });
         const el = this.first()?.nativeElement;

@@ -1,5 +1,7 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
+import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Subject } from 'rxjs';
 
@@ -10,7 +12,16 @@ import { mapMessage, mapToken } from '../../../core/maps/maps-testing';
 import { centerOf } from '../../../core/maps/token-move';
 import { FakeTokenMoveClient } from '../../../core/maps/token-move-testing';
 import { TokenMover } from '../../../core/maps/token-mover';
+import { openSheet } from '../../../shared/sheet/sheet-host';
 import { PlayerMove, NOTICE_MS } from './player-move';
+
+/** Another sheet of the page that opens by itself (the group check's does). */
+@Component({
+  selector: 'app-other-sheet',
+  template: '<h2 tabindex="-1">Teste</h2>',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class OtherSheet {}
 
 const GRID = { columns: 24, rows: 16 };
 const flat = (e: Element | null | undefined) => {
@@ -26,7 +37,8 @@ describe('PlayerMove (C9-01 to C9-03)', () => {
   const open = vi.fn();
   let phone = false;
 
-  async function setup(playersMove = false) {
+  /** `real`: the app's own dialog and bottom sheet, so closing, focus and opening happen in their true order. */
+  async function setup(playersMove = false, real = false) {
     const api = new FakeTokenMoveClient();
     const response = (on: boolean) =>
       ({
@@ -61,10 +73,12 @@ describe('PlayerMove (C9-01 to C9-03)', () => {
       removeListener: () => undefined,
     }));
     TestBed.configureTestingModule({
-      providers: [
-        { provide: MatDialog, useValue: { open } },
-        { provide: MatBottomSheet, useValue: { open } },
-      ],
+      providers: real
+        ? [{ provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } }]
+        : [
+            { provide: MatDialog, useValue: { open } },
+            { provide: MatBottomSheet, useValue: { open } },
+          ],
     });
     const fixture = TestBed.createComponent(PlayerMove);
     fixture.componentRef.setInput('mover', mover);
@@ -168,6 +182,50 @@ describe('PlayerMove (C9-01 to C9-03)', () => {
     expect(mover.selected()).toEqual(['brisa']);
     closed.next(undefined);
     expect(mover.selected()).toEqual([]);
+  });
+
+  describe("where the focus is after the phone's sheet closes", () => {
+    const moveSheet = () => document.querySelector('app-player-move-sheet');
+
+    /** "Mover Brisa" focused and touched on a phone, with the real sheet up and its title focused. */
+    async function openMoveSheet() {
+      phone = true;
+      const page = await setup(true, true);
+      const go = page.el.querySelector<HTMLButtonElement>('.pm__go')!;
+      go.focus();
+      go.click();
+      await vi.waitFor(() => expect(moveSheet()?.contains(document.activeElement)).toBe(true));
+      return page;
+    }
+
+    afterEach(() => TestBed.inject(MatBottomSheet).dismiss());
+
+    it('"Cancelar" puts it back on "Mover Brisa"', async () => {
+      const { el, fixture } = await openMoveSheet();
+      Array.from(moveSheet()!.querySelectorAll('button'))
+        .find((b) => b.textContent?.includes('Cancelar'))!
+        .click();
+      await vi.waitFor(() => expect(moveSheet()).toBeNull());
+      await fixture.whenStable();
+      expect(document.activeElement).toBe(el.querySelector('.pm__go'));
+    });
+
+    it('leaves it in a second sheet that opened over "Mover" and took its place', async () => {
+      const { el, fixture, mover } = await openMoveSheet();
+      openSheet(TestBed.inject(MatDialog), TestBed.inject(MatBottomSheet), OtherSheet, {
+        data: null,
+        ariaLabel: 'Teste',
+      }).subscribe();
+      const other = () => document.querySelector('app-other-sheet h2');
+      await vi.waitFor(() => {
+        expect(moveSheet()).toBeNull();
+        expect(document.activeElement).toBe(other());
+      });
+      await fixture.whenStable();
+      expect(el.querySelector('.pm__go')).not.toBeNull();
+      expect(mover.selected()).toEqual([]);
+      expect(document.activeElement).toBe(other());
+    });
   });
 
   describe('when the master frees or locks the moving while she looks (C9-03)', () => {

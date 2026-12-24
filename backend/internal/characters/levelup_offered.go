@@ -136,7 +136,7 @@ func (o *offeredChoices) addScopedValues(t levelUpTarget, choices *charactersv1.
 		return
 	}
 	for _, opt := range optionsOf(t.content.Choices(after).Groups) {
-		if !hiddenOption(t, opt.Key) {
+		if opt.Stored != "" && !hiddenOption(t, opt.Key) {
 			o.values[opt.Stored] = true
 		}
 	}

@@ -182,7 +182,7 @@
           [chosen]="s.chosen()"
           [dealt]="s.dealt()"
           [total]="ch.dartsTotal()"
-          [footLine]="footLine()"
+          [footLine]="ft.line()"
           [npcs]="ch.npcs()"
           [creatures]="ch.creatures()"
           [combatants]="data.state.encounter()?.combatants ?? []"
@@ -198,6 +198,7 @@
           (toggle)="ch.toggle($event)"
           (deal)="ch.deal($event)"
         />
+        <app-ray-count-line [line]="ch.raysLine().placed" icon="check_circle" />
         <app-weapon-picker
           [bearer]="ch.weapon.bearerId()"
           [choices]="ch.weapon.choices()"
@@ -291,14 +292,15 @@
         }
       }
       @if (ch.kind() === 'attack') {
-        @if (s.chosen().length) {
+        @if (md.hasTargets()) {
           <app-favor-spend [control]="fav" [busy]="s.busy()" />
           <app-roll-mode-picker
-            [suggested]="md.suggested()"
+            [suggested]="md.unpicked() ? Mode.NORMAL : md.judged()"
             [sources]="md.sources()"
             [approval]="md.approval"
-            [mixed]="md.mixed() && s.picked() === null"
-            [mode]="md.chosen()"
+            [mixed]="md.unpicked()"
+            [differ]="md.mixed()"
+            [mode]="md.unpicked() ? Mode.UNSPECIFIED : md.chosen()"
             [lock]="fav.lock()"
             (modeChange)="md.set($event)"
             [(reason)]="s.reason"
@@ -307,7 +309,27 @@
         }
       }
       <app-duplicate-die [state]="dups.state" [notes]="dups.notes()" />
-      @if (ch.kind() === 'attack' && md.ready() && md.faceCount() === 2 && md.canType()) {
+      <app-ray-count-line [line]="rv.owed()" icon="block" />
+      @if (rv.shown()) {
+        <app-cast-rays
+          [canApp]="canApp"
+          [preferApp]="preferApp"
+          [rays]="dups.rays()"
+          [describedBy]="dups.noteIds()"
+          [total]="ch.rayCount()"
+          [modifier]="data.attackBonus"
+          [dice]="md.rayDice()"
+          [spellName]="data.name"
+          [appLabel]="rv.appLabel(castText())"
+          [blocked]="rv.blocked()"
+          [notReady]="!ch.ready()"
+          [busy]="s.busy()"
+          [refused]="rv.dice.ask()"
+          [(typing)]="s.typing"
+          (app)="caller.cast({ inApp: true })"
+          (confirmed)="caller.cast($event)"
+        />
+      } @else if (ch.kind() === 'attack' && md.ready() && md.faceCount() === 2 && md.canType()) {
         <app-multi-roll
           [fields]="d20Fields"
           [canApp]="canApp"
@@ -350,33 +372,19 @@
     } @else {
       <app-cast-result [rows]="tx.resultRows()" [plain]="tx.plain()" [sentence]="tx.sentence()" [pool]="tx.poolText()" [plainText]="caster.plainText" />
       @if (tx.nextRoll(); as r) {
-        <div class="dmg">
-          <p class="dmg__what">
-            {{ r.what }}.{{ r.crit && (!canApp || s.typing()) ? ' ' + r.crit : '' }}
-            @if (r.count > 1) {
-              Role um de cada vez ou todos no app.
-            }
-          </p>
-          <app-roll-picker
-            [compact]="true"
-            [canApp]="canApp"
-            [canType]="canTypeDamage"
-            [preferApp]="preferApp"
-            [label]="r.label"
-            [hint]="r.typedHint"
-            [totalNote]="r.pending.healing ? 'Cura total' : 'Dano total'"
-            [min]="r.range.min"
-            [max]="r.range.max"
-            [modifier]="r.modifier"
-            [fixedText]="r.fixedText"
-            [busy]="s.busy()"
-            [appLabel]="r.count > 1 ? 'Rolar o dano no app' : 'Rolar ' + r.name + ' no app'"
-            [sticky]="true"
-            [(typing)]="s.typing"
-            (app)="damage.rollAll()"
-            (typed)="rollTyped($event)"
-          />
-        </div>
+        <app-cast-damage-roll
+          [roll]="r"
+          [fields]="damage.fields()"
+          [flat]="damage.flat()"
+          [canApp]="canApp"
+          [canType]="canTypeDamage"
+          [preferApp]="preferApp"
+          [busy]="s.busy()"
+          [(typing)]="s.typing"
+          (app)="damage.rollAll()"
+          (typed)="rollTyped($event)"
+          (typedParts)="rollParts($event)"
+        />
       }
       <app-cast-slots [after]="tx.after()" [shieldLost]="tx.shieldLost()" [notes]="tx.notes()" />
     }
@@ -459,7 +467,7 @@
       }
     </div>
   }
-  @if (foot() === 'plain') {
+  @if (ft.shown() === 'plain') {
     <div foot>
       @if (tx.endsConcentration(); as ends) {
         <!-- A concentration spell cast over another one: what it ends, and what goes with it (the combat's own data). -->
@@ -471,7 +479,7 @@
       } @else if (ch.dartsLine()) {
         <p class="missing" role="status"><mat-icon aria-hidden="true">check_circle</mat-icon>{{ ch.dartsLine() }}</p>
       }
-      <app-over-limit [id]="overLineId" [text]="overLimit()" />
+      <app-over-limit [id]="ft.id" [text]="ft.over()" />
       @if (s.listAsking()) {
         <div class="actions actions--stack">
           <button matButton="filled" type="button" class="cast" [disabled]="s.busy()" (click)="caller.castAnyway()">
@@ -502,8 +510,8 @@
     <div foot>
       <button #back matButton="filled" type="button" class="cast" (click)="close()">{{ caster.doneLabel }}</button>
     </div>
-  } @else if (foot() === 'count') {
+  } @else if (ft.shown() === 'count') {
     <!-- An attack spell's buttons are in its roll; its foot holds only the count of the rays past the slot. -->
-    <div foot><app-over-limit [id]="overLineId" [text]="overLimit()" /></div>
+    <div foot><app-over-limit [id]="ft.id" [text]="ft.over()" /></div>
   }
 </app-sheet-frame>

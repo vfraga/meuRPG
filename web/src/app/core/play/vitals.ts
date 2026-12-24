@@ -39,7 +39,11 @@ export function applyVitals(current: readonly VitalsVm[], incoming: VitalsVm): V
     seen.revision === incoming.revision &&
     seen.attunementOpen === true &&
     incoming.attunementOpen === false;
-  if (seen.revision >= incoming.revision && !sightDropped && !windowSpent) {
+  // The window to prepare spells opens (a long rest that changes no number) and closes (a save) without the revision
+  // moving, so at the same revision the newer word is taken both ways; an older revision never wins.
+  const prepareMoved =
+    seen.revision === incoming.revision && !!seen.prepareOpen !== !!incoming.prepareOpen;
+  if (seen.revision >= incoming.revision && !sightDropped && !windowSpent && !prepareMoved) {
     return [...current];
   }
   const next = [...current];

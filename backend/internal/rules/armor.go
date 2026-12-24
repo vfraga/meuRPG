@@ -10,7 +10,7 @@ import (
 //
 //   - no armor: 10 + DEX;
 //   - light armor: base + DEX; medium: base + DEX up to +2 (the armor's
-//     max_dex_bonus); heavy: base;
+//     max_dex_bonus), or +3 with FlagMediumArmorMastery; heavy: base;
 //   - "ac.base" effects offer other bases, such as Unarmored Defense
 //     (10 + DEX + CON while wearing no armor), and the best one wins;
 //   - a shield adds its +2 unless a two-handed weapon is on the sheet (see
@@ -52,24 +52,32 @@ func (x *deriver) armorClass() {
 	x.d.ArmorUntrained = x.armorUntrained()
 }
 
+// masteredDexLimit is the Dexterity a medium armor lets count with FlagMediumArmorMastery.
+const masteredDexLimit = 3
+
 // wornArmor is the base AC of the worn armor (named name on the sheet), with
 // the Dexterity it lets count, and records what the armor costs: an Issue
 // without proficiency, a Hint for Stealth and one for a Strength the character
-// lacks.
+// lacks. FlagMediumArmorMastery raises a medium armor's Dexterity limit to 3
+// and takes away its Stealth hint.
 func (x *deriver) wornArmor(name string) int {
 	a := x.armor
 	base := a.BaseAC
+	mastered := a.Category == "medium" && x.hasFlag(FlagMediumArmorMastery)
 	if a.DexBonus {
 		dex := x.mods[DEX]
-		if a.MaxDexBonus > 0 {
-			dex = min(dex, a.MaxDexBonus)
+		if limit := a.MaxDexBonus; limit > 0 {
+			if mastered {
+				limit = max(limit, masteredDexLimit)
+			}
+			dex = min(dex, limit)
 		}
 		base += dex
 	}
 	if x.armorUntrained().Armor {
 		x.issue(IssueArmorProficiency, "full.armor_key", "Sem proficiência em %s: desvantagem em testes, ataques e testes de resistência de FOR e DES, e não conjura magias.", strings.ToLower(name))
 	}
-	if a.StealthDisadvantage {
+	if a.StealthDisadvantage && !mastered {
 		x.d.Hints = append(x.d.Hints, Hint{
 			Source: x.b.Armor, Target: "skill:stealth", Targets: []string{"skill:stealth"}, Mode: "disadvantage",
 			TextPT: fmt.Sprintf("Desvantagem em Furtividade com %s.", strings.ToLower(name)),

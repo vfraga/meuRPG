@@ -73,6 +73,12 @@ The marks of a weapon (magical, silvered, adamantine) and the magic bonuses (+1 
   - Outside a combat it is free.
   - In a combat, only on the owner's turn: the first weapon drawn or stowed in the turn is free, the second weapon and the shield cost the action, and armour is refused.
   - The master equips and stows at any time, with no cost.
+- **Preparing spells is not an edit.** A class that prepares spells changes its prepared list after a long rest (SRD 5.1), and the owner does it on a locked sheet.
+  - Each long rest gives one change; one not used does not add up with the next, and a short rest or a level gained gives none. A save spends it, also a save of the same list.
+  - Never while the character is in a combat.
+  - The master changes the list at any time, without spending the owner's change.
+  - Fewer spells than the limit are allowed, and the minutes the SRD asks for preparing are not counted.
+  - A concentration on a spell that leaves the list goes on, and so does a cast already declared (a casting under way, a readied spell, a cast waiting for a reaction or a die). A casting under way, a ritual too, finishes as it started while a class of the sheet could still cast the spell, also when the master takes the spell out of the known spells or the grimoire meanwhile. A cast not yet declared is refused.
 - **Feats.** Only the master adds or removes a feat in the sheet editor. A player's feats come from the guided level-up, and a player's save that changes them is refused.
 - **Play settings.** The two Cutting Words settings, the "Perguntar" ask and the switch "Também nas jogadas de aliados", are not covered by the sheet lock.
   - The owner and the master change them on a locked sheet and in a running combat ([RN-31](#rn-31-reactions-and-the-reaction-window)).
@@ -138,6 +144,8 @@ The master can also correct hit points, temporary hit points, spell slots (and p
   It counts only for a piece that is equipped: a carried piece adds nothing.
   A shield adds nothing while a two-handed weapon is equipped, and a piece that needs attunement adds nothing until the character is attuned to it.
   The sheet lists each bonus with its source and says why one adds nothing.
+  It also lists what a magic item adds to the armor class, the saving throws, initiative, every skill or the damage of a weapon of the sheet (the Bracers of Archery on a bow).
+  Two different items add up, and two copies of one item count once.
   Two weapons with one key are one row and share the bonus.
 - **Attunement.**
   A character is attuned to at most three magic items at a time, and only an item the sheet lists as one that asks for it can be attuned.
@@ -559,12 +567,12 @@ If it does not, everyone uses the type the master picks.
 
 In a battle with several identical NPCs, each rolls its own initiative; the group does not roll together.
 
-- The app rolls every NPC copy at once, one roll each (d20 plus the sheet's bonus). The player rolls their own, in the app or typing the physical d20 (RN-18). The one exception is the creatures of a single summon of a player character, which share one roll.
+- The app rolls every NPC copy at once, one roll each (d20 plus the sheet's bonus). The player rolls their own, in the app or typing the physical d20 (RN-18). The exceptions are the creatures of a single summon of a player character, which share one roll, and a creature its owner's bonus action commands, which rolls none.
 - The order is the highest total, then the highest bonus, and when both tie the master decides. Combat starts only with all initiatives in.
 - **Coming into a running fight.** The master may bring a player's character into a fight that is running, with its hit points, effects, form, concentration and creatures, and no initiative.
   Its player rolls it, in the app or typing the d20, with everything that touches that roll at the setup, or the master does.
   Until then it waits last, is given no turn, and the fight goes on.
-  The whole table and the table screen read that it, or a creature of its, still waits for its initiative; of an NPC, never.
+  The whole table and the table screen read that it, or a creature of its, still waits for its initiative; of an NPC, never, nor of a commanded creature, which has none to roll.
   Once rolled it acts from its place: this round if that comes after the turn that is running, otherwise the next; with the same total as the group on turn, it joins that group from the next round.
   Until its first turn begins, the player and the master read whether the character acts in this round or in the next.
   A question about that d20 (Lucky, a Bardic Inspiration die) waits until it is answered, in any round.
@@ -637,7 +645,7 @@ The "Resumo da sessão" adds "Mais testes passados fora do combate", counting on
 The text of a planned milestone that was reached and then undone stays in the XP history, because the players had already seen it. A milestone never reached never reaches a player.
 
 **The character's creatures** (MR-037).
-A creature's hit points are a number only for the owner and the master. Other players receive the state word in the order, the log and the live events, and never the AC, actions or movement. A creature's initiative, owner, type and name are public. Another player's creature panel does not exist.
+A creature's hit points are a number only for the owner and the master. Other players receive the state word in the order, the log and the live events, and never the AC, actions or movement. A creature's initiative, owner, type and name are public; a creature its owner's bonus action commands has no initiative. Another player's creature panel does not exist.
 A druid in Wild Shape has a separate pool of beast hit points, a number only for the master and the druid's player. Everyone who sees the combatant learns which beast it is. The familiar's eyes are the master's and the owner's only, although the conditions they give are public labels.
 
 **Sunlight in combat** (RN-29). Whether the master turned the sun on, where it reaches (the whole map, or the squares he painted), which creature stands in it and which sunlight trait that creature has are the master's alone, on a map the player sees in part or not at all. The player reads, at most, "Outra fonte" as the source of a roll the sun changed.
@@ -759,7 +767,7 @@ It applies by itself only the speed 0 of the conditions that set it (grappled, r
 Every other effect of a condition is the master's to apply; the dialog "Mudar condições" says so.
 An invisible creature outlined by Faerie Fire gets nothing from being invisible, as attacker or target: not in attack rolls, not against a Dodge and not in reactions.
 A hide of an outlined creature still counts.
-The racial advantages on saving throws that hold against one kind of source (the halfling's Bravura against being frightened, the elf's Ancestral Feérico against being charmed, the gnome's Esperteza Gnômica on Intelligence, Wisdom and Charisma saves against magic, the dwarf's Resiliência Anã against poison) apply by themselves when the app knows what the save is against: a spell's save (magic, and poison, charm or fear when the spell deals or imposes them), the save of an effect that lasts (magic for a spell's, plus what the effect gives) and a trap's (poison, charm, fear), and the roll card says which trait gives the advantage. A save with no known source (the concentration save, a save the master asks for) keeps the sheet's reminder, and the master decides.
+The advantages on saving throws that hold against one kind of source (racial ones: the halfling's Bravura against being frightened, the elf's Ancestral Feérico against being charmed, the gnome's Esperteza Gnômica on Intelligence, Wisdom and Charisma saves against magic, the dwarf's Resiliência Anã against poison; and those of a table feature or of a magic item, such as the Mantle of Spell Resistance against magic) apply by themselves when the app knows what the save is against: a spell's save (magic, and poison, charm or fear when the spell deals or imposes them), the save of an effect that lasts (magic for a spell's, plus what the effect gives) and a trap's (poison, charm, fear), and the roll card says which trait, feature or item gives the advantage. A save with no known source (the concentration save, a save the master asks for) keeps the sheet's reminder, and the master decides.
 The master sets a combatant's conditions and ends concentration; a player ends only the concentration of their own character.
 Everyone who sees a combatant reads that it is concentrating.
 The master and the combatant's own player read the name of the spell.
@@ -815,7 +823,7 @@ A monster's effects end with the combat.
 - **The clock in a combat.** An effect ends at the start or the end of the turn it names, and its card says "Restam N rodadas". At the end of a turn, the effects that ask a saving throw open one reaction window each (RN-31), the turn waits for them, then what ends at that turn ends. At the start of a turn, what ends at the start ends, an effect that deals damage rolls it once for each creature, and the start-of-turn saves open. A window closes by itself when its effect ends first.
   An effect anchored on the turn of a character that waits for its initiative ends at the latest as the next round starts, or with that character's first turn.
 - **Concentration.** A concentration spell holds its effects as one casting: the caster stopping (incapacitated, at 0 hit points, or casting another concentration spell) ends all of them together. The same spell on the same target does not stack: the new one replaces the old. The master's "Desfazer" of what ended them brings them back.
-- **Rolls.** The effects on a character count in every roll it makes: attacks, saving throws and checks in combat, and outside it the checks of a scene, a puzzle hint, a trap search and the saves a scene asks. The sources of a roll list each effect ("Bênção +1d4: 3"). A player on physical dice types the extra die's faces.
+- **Rolls.** The effects on a character count in every roll it makes: attacks, saving throws and checks in combat, and outside it the checks of a scene, a puzzle hint, a trap search, the saves a scene asks, and the checks and saving throws the master asks for ("Pedir um teste"), whether the player or the master rolls. The sources of a roll list each effect ("Bênção +1d4: 3"); what an effect the master hides adds reads "Outra fonte". A one-time effect ends when the roll is written, not while it waits for an answer, and a save that fails with no die takes nothing and spends nothing. A player on physical dice types the extra die's faces.
 - **Examples the app applies.** Bless and Bane (a d4 on attack rolls and saving throws, also on trap saves and concentration saves), Haste (advantage on Dexterity saves, +2 armor class, double speed, one extra action, and a turn of lethargy at the end), Hold Person and Hideous Laughter (paralysis or prone, with a repeated save), Faerie Fire, Web, Pass without Trace, Longstrider, Shield of Faith, Guidance and Resistance (spent by the first roll they add to), Enhance Ability, Heroism, and Vicious Mockery (a target that cannot hear is spared and the player reads only that nothing happened; disadvantage on the target's next attack roll; the roll spends it, and its sources read "Zombaria Viciosa: desvantagem neste ataque"). Mage Armor (base armor class 13 + Dexterity) follows the equipped armor, and armor that is only carried reads as no armor, for Unarmored Defense too. It ends with a long rest, its time, or armor put on. It takes no hold of a creature that wears armor, whichever way it is cast: outside a combat the cast is refused with the reason, in a combat the hit reads no effect for the master, and an effect the master adds is refused when no target can have it.
 - **Spells that change a roll or a number.**
   After the cast, the master, the caster's player and the target's player read one line for each target that says what the spell did; the line of the cast in the combat log names the spell and no number.
@@ -885,16 +893,40 @@ Members read the campaign's content, except creatures (below); only the master w
 - **A table spell can summon creatures.** They are the table's or the SRD's.
   They follow the rules of the SRD's summoning spells: the slot, concentration, replacement, dismissal and undo.
   The number of creatures may depend on the caster and on the slot used.
+  A summon can say that the owner's bonus action commands the creature, within a distance (5 to 600 feet) or none.
+  In a combat such a creature has no initiative and no turn: it sits right after its owner and acts on its owner's turn, the turn it is made included.
+  Its economy, its effects and the areas on it count with its owner's turn; with the owner dead, when the order passes the owner's place.
+  It has no reaction.
+  A summon cast in a fight asks no initiative roll for it.
+  The first thing it does on its owner's turn, a walk or an action, spends the owner's bonus action.
+  After that it walks as its speed allows and takes one action until the owner's turn ends.
+  It walks, stands up, attacks and uses the actions of text of its entry (the "Canhão" has its "Disparo" and, say, a flash of light).
+  "Usar" spends the action as an attack does and writes one line with the action's name; it rolls nothing.
+  The owner and the master read the text of the action.
+  It has no Dash, Dodge, Disengage, Hide, Help, readied action, grapple, shove or extra action.
+  No order can be given when the creature cannot act, the owner cannot act or is down, the bonus action is used or the creature is past the distance, and each has its own reason.
+  The distance is measured when the bonus action is spent and not again; without a map nothing is measured.
+  The master who uses the creature's own controls spends as the owner does, with a warning for a used bonus action and for the distance.
+  Putting its token elsewhere is free.
+  When the owner has no player, the master's drag on the turn is a paid walk and is refused like a player's; "Mover mesmo assim" puts the token there and spends nothing.
+  Undoing what the creature did gives back the bonus action only when that was the first thing.
+  Another player reads that the creature is there, never its hit points, its movement, its distance or why an order is refused.
   Players read the creatures as for any summon.
   The caster is offered the names of the creatures (no numbers) when choosing which to bring.
 - **A table feature can summon creatures.** A class, subclass, race trait or background feature, or a feature the master adds to a class as its own entry, may bring creatures of the table or of the SRD.
   They follow the same rules as a summoning spell: concentration, replacement, dismissal and undo.
   The feature says how many creatures come, how many at a time, the turn and what a new casting does to the old ones.
   It also says how fast it casts and how long it lasts.
+  A character's creature whose table summon states a time says until when it stays ("Fica por até 1 hora.") on its card, on its page and in a combat, to the master and its owner's player.
+  As a spell's summon, it can say that the owner's bonus action commands the creature, within a distance (5 to 600 feet) or none; in a combat it sits and acts as that one does.
   Each casting spends one use of a resource of the feature (or of its class).
   The uses come back through the resource's own recharge.
-  The feature spends no slot, so a higher slot changes nothing and `slot()` is 0 in its count.
-  The undo gives the use back.
+  The use pays first.
+  The entry can name the lowest circle of a spell slot that may pay once the use is gone.
+  Then the caster chooses a normal or pact slot of that circle or higher, and the app spends it.
+  A higher circle changes nothing, and `slot()` is 0 in the count.
+  A slot paid this way is not a spell cast, so the bonus action spell limit ignores it.
+  The undo gives back the use or the slot.
   A player reads the creatures as for any summon.
   A player who holds none does not read the creatures of the feature in the table's list or on a creature's page.
   A player who holds the feature reads the names of its creatures (no numbers) when choosing which to bring.
@@ -1015,6 +1047,9 @@ Members read the campaign's content, except creatures (below); only the master w
   Only a resistance or an immunity to bludgeoning, piercing or slashing can take a qualifier.
   The qualifier is nonmagical, or nonmagical unless silvered, or nonmagical unless adamantine.
   An entry is added to the base's and never replaces or narrows them.
+  An entry can also set its ability scores (1 to 30), its speeds (0 to 600 feet), its size, up to 8 actions that are a name and a text, and the dice Mending gives back. Each one left empty keeps the base's.
+  The scores count for the checks, saving throws and initiative the base does not list, and for the jumps; they change no to-hit, damage, listed saving throw or listed skill.
+  An edit of these applies to the creatures already given; one in a fight keeps the speeds, size, jumps, initiative bonus and hit points it joined with, while its saves, checks, passive Perception, stat block and text actions follow the entry, as the resistances do. The creature editor has no field for them: they come with a content pack, and editing the creature keeps them.
   If the base already resists a type, a qualified entry for that type does not remove the base's resistance.
   An edit of these entries applies to the creatures already given: the entry holds them, and a creature reads them from it.
   Its numbers can be formulas of its owner: hit points, armor class, the damage bonus, the attack bonus, and the to-hit and damage bonus of each own attack.
@@ -1112,7 +1147,7 @@ A change holds from the next roll, never rewriting what was already rolled.
 
 - **Table style.** At the top: "Tudo no app" (dice in the app, combat with a map, fog on in new maps), "Mesa física" (physical dice, combat without a map by default, fog off) or "Teatro da mente" (each player picks the dice, combat without a map, no fog), and "Personalizado" when the choices match none. A style only fills in these defaults, which stay editable one by one. More ideas: [MR-046](stories.md#mr-046-table-style-feature-by-feature).
 - **Hit points on level up:** roll, the average, or the player chooses between the two. The server refuses the method the rule does not allow, and a player's sheet above level 1 must follow it at creation ("roll": every level after the first is a roll; "average": none).
-- **Abilities of a new sheet.** The master ticks the ways that hold: the standard array (15, 14, 13, 12, 10, 8), point buy with 27 points, 4d6 dropping the lowest, or typing from 3 to 18 before the race bonus. The 4d6 are rolled and stored by the server, once (a physical-dice player types them, once). A player's sheet is checked against the way they used, for as long as it is a draft; the master's edits are free. Manual ability bonuses and item scores cannot get around the way: for a player, the positive manual bonuses plus what each item score lifts an ability over the character's own score may not exceed what the race lets them place plus 2 for each Ability Score Improvement reached. The three ways come from SRD 5.2.1 (the 2024 rules, CC BY 4.0), credited on "Créditos" and labelled "SRD 5.2.1 (regras de 2024)".
+- **Abilities of a new sheet.** The master ticks the ways that hold: the standard array (15, 14, 13, 12, 10, 8), point buy with 27 points, 4d6 dropping the lowest, or typing from 3 to 18 before the race bonus. The 4d6 are rolled and stored by the server, once (a physical-dice player types them, once). A player's sheet is checked against the way they used, for as long as it is a draft; the master's edits are free. Manual ability bonuses and item scores cannot get around the way: for a player, the positive manual bonuses plus what each item score lifts an ability over the character's own score may not exceed what the race lets them place plus 2 for each Ability Score Improvement reached. What an item lifts counts towards that limit but does not pay an improvement: its choice stays open until its points are placed or a feat takes its place. A player's edit of a draft is refused by this limit only when it takes the sheet further over it than the saved sheet already is, counted both in that sum and in the positive manual bonuses alone, and placing an owed improvement in the same edit does not count as going further. The three ways come from SRD 5.2.1 (the 2024 rules, CC BY 4.0), credited on "Créditos" and labelled "SRD 5.2.1 (regras de 2024)".
 - **The critical hit:** doubled dice (the SRD's) or the maximum of the dice plus a roll. It holds on every critical hit in combat (weapon, spell attack, creature, NPC, monster, trap), with a map or in theatre. The damage step states it ("role os dados duas vezes" or "o máximo mais uma rolagem") and a physical-dice player types only the dice rolled. A weapon attack is a critical hit on a natural 20; a Champion fighter also on 19 from level 3 and on 18 from level 15; a table's critical range can widen it further, for weapon attacks, spell attack rolls or both (below); a spell attack needs the 20 unless the table's range lowers it. A barbarian's critical melee hit rolls extra weapon dice at levels 9, 13 and 17 (Brutal Critical), always rolled, named in the damage line ("Crítico Brutal"). The damage of features the app does not roll (Sneak Attack, Divine Smite) is added by hand.
 - **Taking an extra out of a damage.** The master can take an extra (Sneak Attack, for one) out of the damage of a hit with a reason, even when it shares a damage type with another part and one sum covers both. The app takes the damage back as "Desfazer" does (the target's hit points and a save come back) and the roller types the new sum of that damage type alone; what the other damage types rolled stays. The master may do it only while "Desfazer" could take the damage back: after another action in the session it is refused ("nothing to undo"), and if the target's hit points changed meanwhile it is refused ("the target changed"), and nothing is written. What the other parts spent stays spent: a Divine Smite's slot was spent once, when the smite was declared, and the new sum spends nothing (it does not fail for want of a slot); only the use of the extra that came out is given back (the turn's Sneak Attack, Colossus Slayer). If the master discards the damage that waits for the sum, the slot does not come back either: only a correction by the master gives it back. The master and the roller read the reason; another player reads "O mestre tirou" and the name the roll line gave the part ("Outra fonte" when it was hidden from them), and never the reason (RN-10). Taking the extra out cannot be undone. For the master to take an extra out of a damage the app already applied to an NPC or a creature, his screen lists that damage (applied) while the hit is the last action of the session; the player never gets that list.
 - **Reliable Talent** (rogue 11): on an ability check that adds the proficiency bonus, a d20 of 9 or lower counts as 10. It does not apply to attacks, saving throws, initiative or checks without proficiency. The roll keeps the face that came up and says it was treated as 10. It applies to scene checks, trap searches, puzzle hints, group checks, either side of a contest and a Hide. A table's minimum for checks (RN-23) competes with it: the higher counts, and a tie keeps Reliable Talent.
@@ -1333,6 +1368,7 @@ Legal play does not warn, except for a step of a Multiattack or for a bonus acti
 | A spell's range | A listed target, the point of an area, a spell rolled as an attack, the square of a teleport or a touch (Revivify included) past the range, in a combat or outside one |
 | Reach | An attack past the weapon's reach or a ranged attack's long range; a grapple or a shove past the creature's natural reach; Help past 1.5 m |
 | A stat block action's distance | A creature the action picks, farther than the distance the action's text gives, in feet (RN-38) |
+| A command's distance | A walk, stand up, attack or action of a creature its owner's bonus action commands, farther from the owner than its entry states |
 | Total cover | An attack or a spell aimed at a target in total cover |
 | The action, the bonus action, the reaction | A part of the turn that is already used |
 | The attacks | An attack after the last one the Attack action or the Multiattack gives |
@@ -1429,8 +1465,10 @@ A player reads only their own windows, and the numbers of the trigger (an attack
 
 - **An optional reaction a player does not answer passes after 30 seconds** (Shield, Uncanny Dodge, Hellish Rebuke's cast, Counterspell, Cutting Words, Deflect Missiles, Protection, Feather Fall, Slow Fall, a readied action the master fired, a reaction feature whose trigger happened and an opportunity attack offered to a player). The master's screen counts it ("Passa sozinho em N s"), the player's prompt reads "Se você não responder, passa sozinho em N s.". Never a saving throw, a contest or the master's check.
 - **A player who is rolling gets longer.** While the player rolls a physical die, the window waits up to 2 minutes: "Você está rolando: a mesa espera 2 min", and the master reads "Rolando… passa sozinho em N s". The master can pass it sooner.
+  The master answering a readied action for the player rolls there too, in the app or typing the faces, whatever the table's dice mode; while that step is open on the master's screen, that screen does not pass the window by itself.
   The same wait is for a player choosing the targets or the darts of a held spell.
   The same wait is for a player who takes a held move or a held spell to the map ("Mover agora", "Soltar no mapa").
+  The same wait is for a player at the second step of a held action, typing or rolling its dice.
   The 2 minutes run once per window, from the first time the player is on the map: going back to the window and onto the map again does not start them over.
   While the player is on the map the master's screen says so ("No mapa"), and the window passes by itself only when the 2 minutes end.
   A player who is only choosing the targets or the darts is not on the map, and the master's screen says that and not "No mapa".
@@ -1444,6 +1482,8 @@ A player reads only their own windows, and the numbers of the trigger (an attack
   Released, the spell takes effect as a reaction and spends no slot again; Counterspell can still stop it.
   The targets and the split of the darts are chosen when the spell is released, not at Ready.
   At a table with physical dice, a readied action released from the window takes the faces typed, as on the player's turn: the d20 (the pair for advantage or disadvantage) of an attack, and the sum of the dice of a spell that rolls a pool (Sleep, Color Spray); a spell with several rays (Scorching Ray) takes one typed d20, or pair, for each ray.
+  A die an effect adds to the attack (Bless, Bane) is typed beside the d20 of a weapon or a cantrip; for a spell of 1st level or higher the app rolls it, with physical dice too.
+  Typing is a second step of the window, and nothing is sent before its last button; a hit asks its damage in the same sheet, with no clock.
   The creature named at Ready is only a suggestion for the release.
   A spell that asks an ability, a damage type, the creatures of a summon or a revival cannot be released, and Ready refuses it.
   A spell placed on the map (a point, a direction, a wall) or that lays a zone there is released on the map while the window is open ("Soltar no mapa"), not by the window's "Use".
@@ -1501,6 +1541,10 @@ In a combat the spells are cast there.
   A class with Ritual Casting does it: the bard from the spells known, the cleric and the druid from the prepared ones, the wizard from the spellbook.
   Two warlock features are the exceptions.
   The Pact of the Chain casts Find Familiar as a ritual without knowing it.
+  Its familiar attacks only as one attack its warlock gives up (SRD 5.1, "Pact of the Chain").
+  The warlock is on turn, able to act, and has the action free or an attack of the Attack action left; a cantrip or another action leaves none.
+  The attack spends the familiar's reaction and that attack of the warlock, for the master too.
+  That familiar has no opportunity attack, no other reaction attack and no readied attack.
   The Book of Ancient Secrets invocation (Livro de Segredos Antigos) keeps two 1st-level rituals of any class in the warlock's Book of Shadows.
   They are known and not prepared, do not count against the spells known, and are cast only as rituals, never with a slot.
   The invocation also lets the warlock cast as a ritual a spell it knows that has the ritual tag and is on the character's warlock list, the patron's expanded list included.
@@ -1510,10 +1554,18 @@ In a combat the spells are cast there.
 - **A cast that takes time has two steps.** Starting it spends nothing, and the caster concentrates on the casting from the start. When the master concludes it, the slot is spent and the spell takes effect. If the concentration breaks, the cast fails. A combat that starts does not cancel it: the caster spends the action each turn, and the cast can be concluded only outside the combat. The app keeps no clock.
 - **Duration** is game time, never the wall clock. A lasting spell ends when the master ends it, when the caster stops concentrating or casts another concentration spell, or when a rest covers the whole duration (a short rest is 1 hour, a long rest 8). After damage outside a combat, the master's hit point correction returns the concentration DC (RN-22), and 0 hit points ends the concentration.
 - **What the app applies:** healing with one roll for the whole cast (app dice or the typed sum, RN-18), plus the Life Domain features; the temporary hit points of False Life, which do not stack; Mage Armor; Aid, which raises the maximum and current hit points of each player character it reaches and takes the bonus back when it ends; and summons, as in a combat. Every other effect is recorded and the master narrates it.
+- **Mending on creatures.** A character who casts Mending may aim it at one of their own living creatures whose entry states the dice it gets back, or at none (the cast as above).
+  A creature with all its hit points is listed with that reason and cannot be picked.
+  When the master concludes the cast, the dice of the entry as it is then are rolled, with no modifier, in the app or typed (RN-18), and the creature gets those hit points back up to its maximum.
+  No class feature adds to it and no slot is spent.
+  A creature full or gone by then takes nothing, no dice are asked and the cast still ends, read by everyone as a Mending with no creature; an interrupted cast gives nothing.
+  Only the caster's own creatures: the master heals anyone else's by hand ("Corrigir PV").
+  The master and the caster's player read the creature, the dice and what it recovered; anyone else reads exactly what a Mending with no creature shows.
+  A cast outside a combat has no undo.
 - **NPCs** have no hit points or slots outside a combat, so a cast on an NPC changes nothing about it and an NPC caster spends no slot.
 - **Reach** is measured on the session's current map: touch is 5 ft, ranged is the spell's distance. Where the map does not give the distance (no map, no grid or a token off the map), the player marks each target of a ranged or touch spell with no attack roll as "ao alcance" (the default) or "além do alcance", and a cast with a target marked beyond is refused. An area spell is not held by the mark (its range is measured to its origin): outside a combat the sheet still offers the mark for an area and the server ignores it. A spell whose other targets are measured from the first, such as Chain Lightning, is held only by the first target's mark. The mark is read only where the distance is unknown. The master past the reach the map gives is [warned](#the-masters-warning).
 - **Cover.** A player cannot target a creature behind total cover with a spell that is not an area, as in a combat (SRD 5.1, "A Clear Path to the Target"); the cast is refused and the cast sheet marks the target as out of reach. Only the walls the player knows of the map count (RN-10). The master's cast behind total cover, measured on the map's walls, is [warned](#the-masters-warning).
-- **What each person sees (RN-10, RN-20).** A player names an NPC on the stage by its place on the stage. A cast by an NPC that is not on the stage, and any target that is not shown, never reaches a player. What a cast did to a target (the effect, the healing, hit points, armor class) goes only to the master and the target's player; everyone else reads the spell, who cast it, on whom, and the dice.
+- **What each person sees (RN-10, RN-20).** A player names an NPC on the stage by its place on the stage. A cast by an NPC that is not on the stage, and any target that is not shown, never reaches a player. What a cast did to a target (the effect, the healing, hit points, armor class) goes only to the master and the target's player; everyone else reads the spell, who cast it, on whom, and the dice. Mending on a creature is the exception above.
 - **Refusals** say why: in combat, a cast already in progress, no slot, a target in armor (Mage Armor), out of reach (how many metres are missing where the map measured it), a player's target behind total cover ("O alvo está atrás de cobertura total.", the words the combat uses), a class that cannot cast rituals.
 
 See [MR-048](stories.md#mr-048-cast-spells-outside-combat) and [Architecture](../architecture/play/casting.md#casting-outside-combat).
@@ -1563,7 +1615,11 @@ The choices cover the SRD 5.1 sections Fighting Style, Draconic Ancestry and Bre
 - **Creation.** A player's sheet with an open choice is refused ("Criar personagem" explains what is missing), and the editor has a step "Escolhas". The master's NPCs and the table sheets are not held to it.
 - **Options that cannot be taken yet** (an invocation that asks level 5, or a spell the sheet lacks) are listed, dotted, with the reason. Two options that give the same thing (the same resistance twice) are refused.
 - **A locked sheet** whose class gained a choice stays playable. The owner and the master read "N escolhas pendentes", and the player completes only the missing picks, changing nothing else on the sheet (RN-01). The master also reads "N escolhas em aberto" on the campaign page; a player never sees another's.
-- **Level up** also asks the choices left behind ("Escolhas que ficaram para trás", never a pick that only warns, such as a tool or a language) and the new ones of the level, and refuses an invocation whose prerequisite is unmet.
+- **A missing Ability Score Improvement** is a choice too, one for each class level that gives one and that no feat took, counted in points (2 each): the positive manual bonuses pay it. An ability with a negative manual bonus takes no increase ("Tem bônus manual negativo. Tire-o antes de aumentar."), at creation, completion and level up; a feat may raise it. A penalty goes in the score, not in the manual bonus: a penalty written later over an increase makes the sheet read the increase as owed.
+  A new sheet of a player is not saved with one open, like any other choice; the master's creation shows it and is never refused for it, an NPC is never asked, and a sheet that already has one open keeps saving and levels up. The master's list of open choices counts its points, and only the master and the character's player read it.
+  Where a table race lets the player place bonuses, those are chosen first, or in the same completion ("Escolha antes os bônus da raça.").
+  A feat taken in its place is read as having written in the manual bonuses at least what it must have: its increase, less the abilities of its list at the ceiling or with a negative bonus, from its own list only. A penalty the feat brought back to 0 cannot be told from the sheet; the manual bonus is the way out.
+- **Level up** also asks the choices left behind ("Escolhas que ficaram para trás", never a pick that only warns, such as a tool or a language, nor an Ability Score Improvement of an earlier level, which stays on "Completar escolhas pendentes") and the new ones of the level, and refuses an invocation whose prerequisite is unmet.
 - **When a pick opens a choice.** A Pact Boon or an invocation can open a choice of its own: the Pact of the Tome's three cantrips and the Book of Ancient Secrets' two rituals.
   The level that takes it may leave the choice open.
   The next level asks it first, under "Escolhas que ficaram para trás", and refuses the level without it.

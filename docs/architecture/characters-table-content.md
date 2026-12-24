@@ -160,6 +160,7 @@ flowchart LR
   The effect menu served by `GetEffectMenu` carries it as the `yes_no` field `only_proficient` of the `proficiency` type.
 - **The casting subclass at level-up.** `LevelUpSubclass` carries what a third caster adds on choosing the subclass: `spells`, `spells_kind`, `spell_list_class_key`, `max_spell_level`, and for one that prepares, `prepares` and `prepared_max_after`.
   The subclass's always-prepared spells enter the sheet at their level and do not count against the limit.
+  The sheet marks them with the subclass's name (`CharacterSpell.always_prepared`) and gives the number of picked prepared spells that do count (`DerivedSheet.prepared_spells_counted`).
 - **A table spell in combat** goes through the same `CombatSpell` and the campaign's content: attack, save (half or nothing), damage per level or per cantrip tier, healing with the modifier, concentration, slots and the log work as for an SRD spell.
   `link.Spell` carries `TargetCount` and `TargetPerLevel` and `MaxTargetsAt` uses them before the spell's type.
   `GetTurnOptions` carries `SpellTargets.targets_per_level`.
@@ -209,6 +210,11 @@ It is saved with the rest of the full sheet, so it follows the same lock: the ow
 A bonus on armor or on a shield adds to the armor class; on a weapon it adds to the attack and damage of its line and makes the line magical, never a match for the `magic` weapon filter.
 A piece that is carried adds nothing, a shield behind a two-handed weapon adds nothing, and a piece that asks for attunement adds nothing until `attuned` is set.
 `Derived.ItemModifiers` lists every bonus with its source and says, for the ones that add nothing, why.
+It also lists what each magic item of the sheet adds with an untagged `add` modifier to `ac`, `save.all`, `initiative` or every skill (`skill.all`).
+It lists too the damage an item's `weapon_rule` adds (`damage_bonus`), one line per attack line the rule chooses (`damage:<weapon key>`), such as the Bracers of Archery on a bow.
+These lines come after the bonuses of the gear and before the spell focus lines.
+One counts when the derivation added its number: the item is active, its condition holds and no earlier copy of the item counts.
+The sentence of a condition that does not hold is the `text_pt` of the item's effect.
 The combat reads the attack lines and the armor class of the same derivation.
 The bonus belongs to the key: two weapons with one key are one row and share it, so a plain and a +1 copy of one weapon cannot be told apart.
 
@@ -408,6 +414,7 @@ Active members only (the pending member gets `not_found`), `IDEMPOTENT`, with `q
   A casting subclass (the third caster) takes the list of the class it casts from.
   A class without a list gives an empty list.
 - **"Só as que posso aprender"** (`character_id`): the list of each casting class on the sheet, up to that class's highest level, cantrips included; in a multiclass, each class's list by its level in it.
+  The expanded list of the character's own subclass (Spell Subclasses, the Fiend's) is part of that class's list, in the class filter too (`rules.LearnableLists`).
   The sheet's owner and the master may ask; another player gets `not_found` and a basic sheet `failed_precondition`.
 - **Who sees what.** The player never receives an archived or switched-off spell, nor an archived or switched-off class's key in `class_keys`; the master receives them with `archived` or `off`.
   Switching a class off does not hide its list's spells: only the class key leaves `class_keys`.

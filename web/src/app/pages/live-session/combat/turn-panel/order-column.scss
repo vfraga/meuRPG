@@ -52,6 +52,11 @@
   background: var(--mr-accent-soft);
 }
 
+// Under its owner, with no number: indented by the number's room.
+.row--under {
+  padding-inline-start: 32px;
+}
+
 .row__n {
   flex: none;
   width: 14px;

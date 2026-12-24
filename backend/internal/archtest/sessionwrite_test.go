@@ -780,6 +780,7 @@ func TestWriterQueries(t *testing.T) {
 var charactersSeamWriters = []seamWriter{
 	{"characters revive.go (*Service).ReviveCharacter", "inSession"},
 	{"characters equip.go (*Service).SetEquipped", "inSession"},
+	{"characters prepared.go (*Service).SetPreparedSpells", "inSession"},
 	{"characters infusions_write.go (*Service).InfuseItem", "inSession"},
 	{"characters infusions_write.go (*Service).MoveInfusion", "inSession"},
 	{"characters infusions_write.go (*Service).EndInfusion", "inSession"},

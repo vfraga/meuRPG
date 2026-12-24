@@ -184,6 +184,7 @@
 
     @if (hasClassTab()) {
       <div class="panel" role="tabpanel" [id]="panelId('class')" [attr.aria-labelledby]="tabButtonId('class')" [hidden]="current() !== 'class'">
+        <ng-content select="[commandedRows]" />
         @if (beast()) {
           <app-action-row
             name="Voltar à forma normal"

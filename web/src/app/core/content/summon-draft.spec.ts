@@ -25,6 +25,7 @@ import {
   summonPaths,
   summonToDraft,
 } from './summon-draft';
+import { draftToSpellSummon } from './spell-summon';
 import {
   durationOf,
   durationOptions,
@@ -79,6 +80,36 @@ describe('the summon draft (#578)', () => {
     expect(back.resourceCost).toBe(5);
     expect(back.turnMode).toBe(9);
     expect(back.replaces).toBe(7);
+  });
+
+  it('keeps the command distance, the paying circle and the command mode, which the block has no input for', () => {
+    const s = create(TableSummonSchema, {
+      ...stored(),
+      turnMode: TableSummonTurnMode.OWNER_BONUS_ACTION,
+      commandRangeFt: 60,
+      slotMinLevel: 2,
+    });
+    expect(draftToSummon(summonToDraft(s))).toEqual(s);
+  });
+
+  it('sends the command distance only with the command mode, and gives the stored one back with it', () => {
+    const s = create(TableSummonSchema, {
+      ...stored(),
+      turnMode: TableSummonTurnMode.OWNER_BONUS_ACTION,
+      commandRangeFt: 30,
+    });
+    const d = summonToDraft(s);
+    const other = { ...d, turnMode: TableSummonTurnMode.OWN_INITIATIVE };
+    expect(draftToSummon(other).commandRangeFt).toBe(0);
+    expect(draftToSpellSummon(other).commandRangeFt).toBe(0);
+    const again = { ...other, turnMode: TableSummonTurnMode.OWNER_BONUS_ACTION };
+    expect(draftToSummon(again).commandRangeFt).toBe(30);
+    expect(draftToSpellSummon(again).commandRangeFt).toBe(30);
+  });
+
+  it('a new summon with the command mode states no distance', () => {
+    const d = { ...emptySummon('x'), turnMode: TableSummonTurnMode.OWNER_BONUS_ACTION };
+    expect(draftToSummon(d).commandRangeFt).toBe(0);
   });
 
   it('keeps an empty time as empty and an empty duration as empty when nothing touches them', () => {

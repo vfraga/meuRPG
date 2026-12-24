@@ -13,6 +13,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
+	mountwords "github.com/PuraFome/meuRPG/backend/internal/play/mount"
 	"github.com/PuraFome/meuRPG/backend/internal/play/moving"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/space"
@@ -122,19 +123,7 @@ func mountSaveResultOfRetry(payload []byte) *playv1.MountSaveResult {
 	return mountSaveResultOf(ev)
 }
 
-// hideMountResult takes out of a player's result what the player does not read: the master's note that no square next to the mount was
-// free, and the DC when the table does not show it (RN-24).
-func hideMountResult(res *playv1.MountSaveResult, showDC bool) {
-	if res == nil {
-		return
-	}
-	res.NoRoomNextToMount = false
-	if !showDC {
-		res.Dc = 0
-	}
-}
-
-// hideRetryMountResult is hideMountResult for the result of a retry, which reads the table's rule now.
+// hideRetryMountResult is mountwords.HideResult for the result of a retry, which reads the table's rule now.
 func (s *Service) hideRetryMountResult(ctx context.Context, m authz.Membership, result *playv1.MountSaveResult) error {
 	if result == nil || heldViewerIsMaster(ctx, m) {
 		return nil
@@ -143,7 +132,7 @@ func (s *Service) hideRetryMountResult(ctx context.Context, m authz.Membership, 
 	if err != nil {
 		return s.dbError(ctx, "read the table's rules", err)
 	}
-	hideMountResult(result, rules.ShowSaveDC)
+	mountwords.HideResult(result, rules.ShowSaveDC)
 	return nil
 }
 
@@ -239,7 +228,7 @@ func (s *Service) writeMountSave(ctx context.Context, c *combatTx, call mountSav
 	run.made, run.quiet = ev, t.Quiet
 	run.result = mountSaveResultOf(ev)
 	if !master {
-		hideMountResult(run.result, c.rules.ShowSaveDC)
+		mountwords.HideResult(run.result, c.rules.ShowSaveDC)
 	}
 	return ev, nil
 }

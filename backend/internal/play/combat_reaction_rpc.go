@@ -238,12 +238,15 @@ func (s *Service) MarkReactionRolling(
 	if err != nil {
 		return nil, err
 	}
+	if _, known := playv1.ReactionBusy_name[int32(req.Msg.GetBusy())]; !known {
+		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("busy is not a ReactionBusy"))
+	}
 	var changed bool
 	var reactorUser string
 	// The window's own id is the key: no event is written, so it is never looked up as one.
 	res, err := s.write(ctx, combatWrite{m: m, key: winID, kind: eventReactionAnswered, encounterID: encID}, func(c *combatTx) (any, error) {
 		var err error
-		changed, reactorUser, err = s.markRolling(ctx, c, m, winID, req.Msg.GetClear())
+		changed, reactorUser, err = s.markRolling(ctx, c, m, winID, req.Msg.GetClear(), req.Msg.GetBusy())
 		return nil, err
 	})
 	if err != nil {
@@ -271,8 +274,8 @@ func (s *Service) MarkReactionRolling(
 // player's own: the master reads it, never sets it or takes it off. The master's call on an open READIED window of a
 // player's character only begins the wait, once, and leaves the mark as it is. It returns no payload: the change is kept
 // and nothing is written to the log; changed says the call was a change (one already as asked writes nothing: a retry
-// or a second tab only sets or clears the same mark), and reactorUser is the reactor's player, who is told with the master.
-func (s *Service) markRolling(ctx context.Context, c *combatTx, m authz.Membership, winID string, off bool) (changed bool, reactorUser string, err error) {
+// or a second tab only sets or clears the same mark), busy is what the player is busy with (unspecified is the map), and reactorUser is the reactor's player, who is told with the master.
+func (s *Service) markRolling(ctx context.Context, c *combatTx, m authz.Membership, winID string, off bool, busy playv1.ReactionBusy) (changed bool, reactorUser string, err error) {
 	if err := notEnded(c.enc); err != nil {
 		return false, "", err
 	}
@@ -289,10 +292,13 @@ func (s *Service) markRolling(ctx context.Context, c *combatTx, m authz.Membersh
 	}
 	reactorUser = conv.OrZero(reactor.UserID)
 	t := windowTriggerOf(w)
+	if reaction.Kind(w.Kind) != reaction.Readied {
+		busy = playv1.ReactionBusy_REACTION_BUSY_UNSPECIFIED // the mark of any other window is a die
+	}
 	if master {
 		changed = beginWait(&t, c.now)
 	} else {
-		changed = setMark(&t, off, c.now)
+		changed = setMark(&t, off, busy, c.now)
 	}
 	if !changed {
 		return false, reactorUser, nil
@@ -317,13 +323,19 @@ func beginWait(t *windowTrigger, now time.Time) bool {
 	return true
 }
 
-// setMark is the player's call: the mark on, or off with off; the first mark begins the wait and nothing after it moves it. It says
-// whether t changed.
-func setMark(t *windowTrigger, off bool, now time.Time) bool {
-	if t.Rolling == !off && (off || t.WaitBegan != nil) {
+// setMark is the player's call: the mark on with what the player is busy with, or off with off; the first mark begins the wait
+// and nothing after it moves it. It says whether t changed.
+func setMark(t *windowTrigger, off bool, busy playv1.ReactionBusy, now time.Time) bool {
+	if busy == playv1.ReactionBusy_REACTION_BUSY_UNSPECIFIED {
+		busy = playv1.ReactionBusy_REACTION_BUSY_MAP
+	}
+	if t.Rolling == !off && (off || (t.WaitBegan != nil && busyOf(*t) == busy)) {
 		return false
 	}
-	t.Rolling = !off
+	t.Rolling, t.Busy = !off, busy
+	if off {
+		t.Busy = playv1.ReactionBusy_REACTION_BUSY_UNSPECIFIED
+	}
 	if !off && t.WaitBegan == nil {
 		t.WaitBegan = &now
 	}

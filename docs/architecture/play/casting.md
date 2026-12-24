@@ -3,6 +3,7 @@
 In combat a spell is `CombatService.CastSpell` (MR-014); between fights it is `CastingService` (MR-048, RN-32).
 Both spend the slot and the action in the same transaction as the effect, so a resend with the same key spends nothing and a refused cast does not either.
 Summoning spells are described in [Creatures](creatures.md#casting-summons).
+A table feature's summon is paid with a use, or with a slot once the use is gone ([Creatures](creatures.md#casting-summons)).
 
 ## Casting in combat
 
@@ -89,7 +90,23 @@ The cast sheet draws the pick as radio cards (`damage-type-picker`) whenever `da
 - each ticked option with a resource spends one use with the slot (`spendTableOptions`; no use left is `NO_USES` and the cast spends nothing); the uses are in the event (`actionEvent.TableUses`) and the master's undo gives them back;
 - a spell attack opens a pending damage for each part, the first as the hit's and the rest with it.
 
-Options apply to casts (`CastSpell`); the attack cantrips rolled by `RollAttack`, and the darts of Magic Missile, do not read them.
+**A bonus of dice** is taken by one damage roll of the cast, the first one made (`combat_cast_die.go`). It is a part of the damage with the key `cast-die:<feature key>` and the casting's id, stored on every pending damage that could be first:
+
+- a spell that rolls to hit has it on each hit (each ray), of its own type or of another; a critical hit doubles it, and a miss, a hit a reaction turns into a miss or a damage discarded before its roll leave it for the next;
+- a spell with a saving throw or an area has it on the damage of its type (one roll for every target, halved with the rest); of a type the spell does not deal, it is a damage of its own;
+- a cantrip cast with `RollAttack` has it on the hit (always-on options alone); the beams of one casting share an id (`cast` in the attack's event), and a second casting of the turn has its own;
+- the roll of a damage drops the die when another damage of the cast rolled it, or a reaction window holds a roll with it (`CastDieTaken`), and the damage no longer offers it; the undo of that roll gives it back;
+- no typed damage-type sum covers it: it has its own `part_key`;
+- a damage already rolled lists the die when its roll had it, also for the other targets of the one roll;
+- a healing roll, the later rolls of a lasting area and Magic Missile's darts never take it.
+
+Options apply to casts (`CastSpell`); the darts of Magic Missile do not read them, and a lasting area that damages at the cast (as Wall of Fire does) deals the area's own dice, with no bonus damage, fixed or of dice.
+A cantrip's attack line (the sheet, the turn options and `RollAttack`) carries the always-on bonus damage that fits it, by the same two tests the cast uses (`rules.SpellModifierFits`, `rules.SpellModifierAlwaysOn`).
+This is a player's character's sheet only, as the cast options are: an NPC's lines, rolls and casts stay plain (`rules.Build.NotPlayerCharacter`).
+
+- a fixed bonus with no type, or of the line's type, is in `Attack.damage` and `damage_dice` (`spell_dice` stays the plain dice), so each beam has it;
+- a bonus of another type is in `Attack.bonus_parts`, and the hit's pending damage has a fixed part of that type, which resistance reads by itself;
+- a critical hit doubles neither, and the options the caster ticks are not offered for an attack roll.
 
 **The bonus action spell limit.** `combatants.spell_cast` and `combatants.bonus_spell_cast` say which kinds of spell the combatant cast this turn (a cantrip with a casting time of 1 action counts as neither); `ResetCombatantTurn` clears both and the undo of a cast puts them back.
 A spell is refused with `BONUS_ACTION_SPELL_LIMIT` when a bonus action spell was cast and this is not that cantrip, or when this is a bonus action spell and another one was cast.
@@ -193,33 +210,36 @@ The slot, targets and dice are checked by the server alone: `invalid_argument` c
 
 - **Granted spells.** A spell a `granted_spell` effect gives ([Table content](../rules-table-content.md#granted-spells)) is one more way to cast it: `GetCastOptions` lists each grant on the spell (`CastingSpell.grants`: source, uses left, ability, attack bonus and DC), and a spell the character has from a grant alone is listed too.
   `granted_by` names the grant: the cast takes no slot (a slot only when the grant has `also_with_slot`, and then no use), spends one use of the grant's resource unless it is `at_will` (`NO_USES` when none is left), and reads the spell with the grant's casting ability.
+  A table feature's summon with no use left is the exception: it takes a `slot` without `also_with_slot` when the entry's `slot_min_level` lets one pay ([Creatures](creatures.md)), and outside a combat `GetCastOptions` then gives the grant `ready` while such a slot is free.
   A cast with no slot has the grant's `cast_level` (`CastingGrant.cast_level`, `SpellGrantOption.cast_level`), the spell's own level when the grant sets none: the dice, the healing and the targets the spell scales with follow it.
-  A cast with a slot has the slot's level.
+  A cast with a slot has the slot's level, except a feature's summon paid with one, which keeps the level a use gives.
   In a combat the dice of a cast through a grant are those at its `cast_level`, rolled in the app or physically.
   Outside a combat the server rolls and heals at the `cast_level`.
   The cast sheet shows the dice of the level it casts at: the slot's, else the grant's `cast_level`, else the spell's own.
   `CastingSpell.dice_by_level` holds the dice of each level from the spell's own to 9th, a cantrip's own only, and is empty when the cast rolls none.
   The server checks a typed sum against the dice of the level cast.
   `roll_dice` is the dice at the spell's own level.
-  The undo of a cast through a grant gives back no slot.
+  The undo of a cast through a grant gives back no slot, unless the slot paid a feature's summon: then the slot goes back and no use.
   A retried cast answers with the area at the cast level.
   `SpellTargets` lists one entry per enabled cast option of a spell, in the order of the options.
   The entry of a grant is the n-th entry of its spell key, n being the place of the grant among the enabled options of that key.
   It lists `max_targets`, the darts and the area at the grant's cast level, and a client counts `targets_per_level` from that level.
-  The outside cast row has `slot_level` 0 for a cast with no slot.
+  The outside cast row has `slot_level` 0 for a cast with no slot, and the slot's level when a slot was spent.
   A ritual-only grant takes `as_ritual`.
-  The use is spent when the cast starts, also for a long casting.
+  The use is spent when the cast starts, also for a long casting; a slot that pays a feature's summon is spent then too.
   The cast keeps the source of the grant it started through (`spell_casts.grant_source`), and the end of a long casting reads that grant again from the sheet: its cast level and its numbers.
   If that grant is no longer on the sheet, the end is refused and the casting stays open; the player can abandon it.
-  Abandoning a long casting through a grant gives back nothing: the use spent at the start stays spent.
+  Abandoning a long casting through a grant gives back nothing: the use, or the slot that paid a feature's summon, stays spent.
   In a combat the same grant is a turn option (`SpellOption.grant`) and `CastSpellRequest.granted_by` picks it; the undo gives the use back.
 - **One cast, two steps when it takes time.** An action, bonus action or reaction takes effect at once.
   A spell of a minute or more, and every ritual (casting time plus 10 minutes, no slot, no higher level: SRD 5.1 "Rituals"), starts in `casting`: nothing is spent and the caster concentrates on the casting from the start.
-  The master says the time has passed and calls `ConfirmCastTimePassed`, which spends the slot and applies the effect.
+  The master says the time has passed and calls `ConfirmCastTimePassed`, which spends the slot and applies the effect (a feature's summon was paid at the start).
   The app keeps no clock.
   If the concentration breaks, the cast fails (`interrupted`) and no slot is spent.
   The unique partial indexes make it a fact of the table: one `casting` row and one concentrating row per caster.
   Casting a second concentration spell ends the first and the creatures it summoned (`ended_cast_ids`, `dismissed_creature_ids`).
+  A spell taken out of the prepared list, or by the master out of the known spells or the grimoire, meanwhile does not stop the end of the caster's own casting (a slot or a ritual, no grant): it is read with `link.Declaring`, and everything else is checked then.
+  A spell no class of the sheet could cast any more is refused.
 - **Rituals follow the class.** `rules/casting.go` allows a ritual to a bard (spells known), a cleric or druid (prepared) and a wizard (the spellbook).
   The warlock's Pact of the Chain casts Find Familiar that way without knowing it.
   The Book of Ancient Secrets adds the two spells picked in its choice.
@@ -236,12 +256,21 @@ What the server applies when the spell takes effect:
 
 | Spell kind | Effect |
 | --- | --- |
+| Mending on a creature | The entry's `mending_dice`, read when the cast is finished, with no modifier; the creature's hit points go up to its maximum (below) |
 | Healing | One roll for the whole cast (server roll or typed sum, RN-18), the slot's level and casting modifier, up to each target's maximum; the Life Domain adds Disciple of Life, Blessed Healer and Supreme Healing |
 | False Life | Temporary hit points; the larger value stays |
 | Mage Armor | Base AC 13 + Dexterity for a target with no armor; a target in armor is refused (`TARGET_WEARS_ARMOR`). Ending the spell takes it back |
 | Summons | The same creatures as `CastSummon`, with the same concentration rule |
 | Aid | The maximum and the current HP of each player character it reaches rise by the spell's amount for the slot (`maxHPTargets`, through the same `raiseCharacterMaxHP` as in a combat); a character at 0 HP gets up. Casts of Aid do not add: the stronger bonus applies. Ending the cast, a long rest or an interrupted cast gives the bonus back (`takeBackMaxHP`): the maximum falls to the strongest Aid still on the target, and the current HP lose only what is above it, never the last one |
 | Anything else | Recorded in the log; the master narrates |
+
+**Mending on the caster's creatures.** `GetCastOptions` adds one `CastingTarget` with `creature_id` per living creature of the caster whose entry has `mending_dice`, when the caster has Mending, with `disabled_reason_pt` on a full one.
+`CastSpellOutsideCombatRequest.target_creature_ids` takes at most one of them, with no character: more, a character too or another spell is `invalid_argument`; an unknown creature, one that is not the caster's, not living or with no dice is the same `not_found`; a full one is `failed_precondition`.
+The casting keeps the creature's id and name in `spell_casts.targets` (`castrow.Target`); the events keep the id alone.
+`ConfirmCastTimePassed` reads the creature again: gone or full, the cast takes no dice and ends as one with no creature, with the caster narrated, for every reader; else the dice are asked, and the hit points are written under the session's lock (`WriteBackCreatures`), as the master's correction is.
+The cast's creature, dice, roll and amount are read by the master and the caster's player alone (`castrow.ViewCreature`); while it is being cast they also read `dice_count` and `dice_sides`, unless the creature is full by then.
+Anyone else reads what a Mending with no creature shows: no dice, and after it ends the caster narrated (`castrow.Read`).
+The creature's owner gets `creatures_changed`.
 
 An NPC has no hit points or slots outside combat, so a cast on an NPC changes nothing about it and an NPC caster spends no slot.
 Reach is measured on the session's current map, 5 ft a square.
@@ -274,7 +303,7 @@ A cast made with no scene open, or one open to the whole table, keeps none.
 A long casting that finishes with no scene open keeps its list as it is, and one that finishes with the scene open to the whole table keeps none (`castrow.AtCast`, `castrow.AtFinish`).
 A cast by or on an NPC is read, in the list, the log and the hint, by that audience and by the caster's own player, who reads no NPC target when out of it; one that keeps none follows the scene open now (`castrow.Outside`).
 A player who comes into the scene later does not get the earlier casts, and one taken out keeps the ones they were in the audience of.
-What a cast did to a target (`effect`, `amount`, `extra_hit_points`, HP before and after, armor class) goes only to the master and the target's player; everyone else reads the dice and the spell (`TestAHealingCastShowsItsEffectOnlyToTheTargetAndTheMaster`).
+What a cast did to a target (`effect`, `amount`, `extra_hit_points`, HP before and after, armor class) goes only to the master and the target's player; everyone else reads the dice and the spell, but for Mending on a creature above (`TestAHealingCastShowsItsEffectOnlyToTheTargetAndTheMaster`).
 The stream hint is `spell_casts_changed` (contentless); the caster and player targets also get `vitals_changed`.
 One function works out who hears it (`casting_hint.go`), after the commit, for every road that changes a cast: casting, finishing, interrupting and ending a spell, a new concentration, a rest, an ended effect, a correction of hit points, donning armor and a combat that starts or ends.
 The transaction notes the rows it changed, next to the query that changes them (`closeCast` for a cast that ends, and every insert, change or delete of a row of `character_effects`, but the clock of a Wild Shape form and the base armor class worked out again after a gear change, which only the vitals hint tells), and each stream gets at most one hint for a write.

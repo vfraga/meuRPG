@@ -284,6 +284,9 @@ func (f *takeActionFlow) locate(ctx context.Context) error {
 	if err := f.v.mayMove(cs, f.who); err != nil { // the rider's player acts for a controlled mount too
 		return err
 	}
+	if f.who.ActsOnOwnerBonus { // none of these actions is its own, with Haste's either (#874)
+		return f.s.mustNotBeLimited(ctx, f.c, f.who, "")
+	}
 	if f.opts, err = f.s.optionsOf(ctx, f.c.tx, f.m.CampaignID, f.who); err != nil {
 		return err
 	}

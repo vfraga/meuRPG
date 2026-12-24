@@ -1,6 +1,9 @@
 import { create, type MessageInitShape } from '@bufbuild/protobuf';
+import { timestampFromMs } from '@bufbuild/protobuf/wkt';
+import { TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { Code, ConnectError } from '@connectrpc/connect';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { vi } from 'vitest';
 
 import { DiceMode, DicePreference } from '../../../../gen/meurpg/campaigns/v1/campaigns_pb';
@@ -11,6 +14,7 @@ import {
   type Combatant,
   CombatantKind,
   CombatantSide,
+  CreatureAttack,
   type Encounter,
   EncounterMode,
   GetTurnOptionsResponseSchema,
@@ -20,6 +24,8 @@ import {
   PendingDamageStatus,
   ReactionKind,
   ReactionWindowStatus,
+  ReadiedKind,
+  ReadiedStatus,
 } from '../../../../gen/meurpg/play/v1/combat_pb';
 import {
   ActionEconomy,
@@ -33,6 +39,7 @@ import {
   reactionWindow,
   spellZone,
 } from '../../../core/combat/combat-testing';
+import type { ReleaseAsking } from '../../../core/combat/release-question';
 import { settle } from '../../../../test-settle';
 import { PHONE_QUERY } from '../../../shared/map-view/media-query';
 import { spellDetailsFromGen } from '../../../shared/spell-details/spell-details-map';
@@ -47,6 +54,7 @@ import { DoorSheet } from '../door-sheet/door-sheet';
 import { TrapSearchSheet } from '../traps/trap-search-sheet/trap-search-sheet';
 import { MasterAreaCast } from './area-cast/master-area-cast';
 import { AdjustNpc } from './adjust-npc/adjust-npc';
+import { ReadiedWindowSheet } from './readied-window-sheet/readied-window-sheet';
 import { AttackSheet } from './attack-sheet/attack-sheet';
 import { BardicInspirationSheet } from './bardic-inspiration-sheet/bardic-inspiration-sheet';
 import { CastSheet } from './cast-sheet/cast-sheet';
@@ -934,6 +942,143 @@ describe('CombatView sheets: the held roll', () => {
   });
 });
 
+describe('CombatView sheets: the held roll of a readied release', () => {
+  // The window's wait began at 2 s: a question held before it is not of its release.
+  const window = reactionWindow({
+    waitBeganAt: timestampFromMs(2000),
+    id: 'w9',
+    kind: ReactionKind.READIED,
+    reactorId: 't',
+    reactorLabel: 'Toren',
+    reactorIsPlayer: true,
+  });
+  const row = {
+    id: 'r1',
+    kind: ReadiedKind.ATTACK,
+    actionKey: 'attack:longsword',
+    actionNamePt: 'Espada longa',
+    status: ReadiedStatus.WAITING,
+  };
+  const offer = {
+    holdId: 'hold-9',
+    kind: HeldRollKind.WEAPON_ATTACK,
+    attackKey: 'attack:longsword',
+    targetId: 'g',
+    createdAt: timestampFromMs(3000),
+    question: { case: 'die', value: { sides: 8, fromName: 'Orla' } },
+  };
+  const enc = (own: object) =>
+    theatre({ reactionWindows: [window] }, [toren({ readied: row, ...own }), goblin()]);
+  const options = forToren({ attacks: [{ enabled: true, attack: sword }] });
+
+  it('opens no attack sheet over the window, and opens it at the question once the window sheet closes', async () => {
+    const m = await setup({ enc: enc({}), turnOptions: options });
+    expect(m.opened.map((o) => o.component)).toEqual([ReadiedWindowSheet]);
+    m.state.apply({ ...enc({ heldRollOffer: offer }), revision: 9 });
+    await settle(m.fixture, 2);
+    expect(m.opened.map((o) => o.component)).toEqual([ReadiedWindowSheet]);
+    m.opened[0].close(undefined);
+    await settle(m.fixture, 2);
+    expect(m.opened.map((o) => o.component)).toEqual([ReadiedWindowSheet, AttackSheet]);
+  });
+
+  const spellRow = {
+    ...row,
+    kind: ReadiedKind.SPELL,
+    actionKey: 'spell:guiding-bolt',
+    actionNamePt: 'Raio Guia',
+  };
+  const asked = { ...offer, kind: HeldRollKind.SPELL_ATTACK, attackKey: '', targetId: '' };
+  const spellEnc = (own: object) => enc({ readied: spellRow, ...own });
+
+  it("brings the window's sheet back, once, for a held spell's question that comes after it closed", async () => {
+    const m = await setup({ enc: spellEnc({}), turnOptions: options });
+    m.opened[0].close(undefined);
+    await settle(m.fixture, 2);
+    m.state.apply({ ...spellEnc({ heldRollOffer: asked }), revision: 9 });
+    await settle(m.fixture, 2);
+    expect(m.opened.map((o) => o.component)).toEqual([ReadiedWindowSheet, ReadiedWindowSheet]);
+    m.opened[1].close(undefined);
+    await settle(m.fixture, 2);
+    expect(m.opened).toHaveLength(2);
+  });
+
+  // A release that never marked its window (the app rolls, the creature named at "Preparar") has no wait.
+  const unmarked = reactionWindow({ ...window, waitBeganAt: undefined });
+  const noWait = (row: object, own: object) =>
+    theatre({ reactionWindows: [unmarked] }, [toren({ readied: row, ...own }), goblin()]);
+
+  it("brings the window's sheet back for a held spell's question of a release with no wait", async () => {
+    const m = await setup({ enc: noWait(spellRow, {}), turnOptions: options });
+    m.opened[0].close(undefined);
+    await settle(m.fixture, 2);
+    m.state.apply({ ...noWait(spellRow, { heldRollOffer: asked }), revision: 9 });
+    await settle(m.fixture, 2);
+    expect(m.opened.map((o) => o.component)).toEqual([ReadiedWindowSheet, ReadiedWindowSheet]);
+  });
+
+  it('asks a held weapon question of a release with no wait in the attack sheet, once', async () => {
+    const m = await setup({ enc: noWait(row, {}), turnOptions: options });
+    m.state.apply({ ...noWait(row, { heldRollOffer: offer }), revision: 9 });
+    await settle(m.fixture, 2);
+    m.opened[0].close(undefined);
+    await settle(m.fixture, 2);
+    m.state.apply({ ...noWait(row, { heldRollOffer: offer }), revision: 10 });
+    await settle(m.fixture, 2);
+    expect(m.opened.map((o) => o.component)).toEqual([ReadiedWindowSheet, AttackSheet]);
+  });
+
+  it('brings no window back for a spell question when the held action is a weapon', async () => {
+    const m = await setup({ enc: enc({}), turnOptions: options });
+    m.opened[0].close(undefined);
+    await settle(m.fixture, 2);
+    m.state.apply({ ...enc({ heldRollOffer: asked }), revision: 9 });
+    await settle(m.fixture, 2);
+    expect(m.opened).toHaveLength(1);
+  });
+
+  it('waits for another sheet to close before it brings the window back', async () => {
+    const m = await setup({ enc: spellEnc({}), turnOptions: options });
+    m.opened[0].close(undefined);
+    await settle(m.fixture, 2);
+    const closed = new Subject<void>();
+    const dialog = TestBed.inject(MatDialog);
+    Object.assign(dialog, { openDialogs: [{ afterClosed: () => closed.asObservable() }] });
+    m.state.apply({ ...spellEnc({ heldRollOffer: asked }), revision: 9 });
+    await settle(m.fixture, 2);
+    expect(m.opened).toHaveLength(1);
+    Object.assign(dialog, { openDialogs: [] });
+    closed.next();
+    closed.complete();
+    await settle(m.fixture, 2);
+    expect(m.opened.map((o) => o.component)).toEqual([ReadiedWindowSheet, ReadiedWindowSheet]);
+  });
+
+  it('opens the attack sheet, as without a window, at a question held before the window fired', async () => {
+    const before = { ...offer, createdAt: timestampFromMs(1000) };
+    const m = await setup({ enc: enc({ heldRollOffer: before }), turnOptions: options });
+    expect(m.opened.map((o) => o.component)).toEqual([ReadiedWindowSheet, AttackSheet]);
+  });
+
+  it("opens nothing while the window sheet's call is in the air, and decides once it is back", async () => {
+    const m = await setup({ enc: enc({}), turnOptions: options });
+    const asking = data(m)['asking'] as ReleaseAsking;
+    asking.inAir.set(true);
+    const before = { ...offer, createdAt: timestampFromMs(1000) };
+    m.state.apply({ ...enc({ heldRollOffer: before }), revision: 9 });
+    await settle(m.fixture, 2);
+    expect(m.opened.map((o) => o.component)).toEqual([ReadiedWindowSheet]);
+    asking.inAir.set(false);
+    await settle(m.fixture, 2);
+    expect(m.opened.map((o) => o.component)).toEqual([ReadiedWindowSheet, AttackSheet]);
+  });
+
+  it("opens no attack sheet on reading the screen again at the release's own question", async () => {
+    const m = await setup({ enc: enc({ heldRollOffer: offer }), turnOptions: options });
+    expect(m.opened.map((o) => o.component)).toEqual([ReadiedWindowSheet]);
+  });
+});
+
 describe('CombatView sheets: the damage that waits', () => {
   const save = {
     key: 'spell:sacred-flame',
@@ -1132,11 +1277,28 @@ describe('CombatView sheets: the attacks of a creature', () => {
     expect(data(m)).toMatchObject({ attacksLeft: 0, attacksPerAction: 1 });
   });
 
-  it('labels the creature that attacks as a reaction (the pact chain familiar)', async () => {
-    const m = await mount();
+  it('labels the attack the warlock gives up to the familiar as no opportunity attack', async () => {
+    const m = await mount(wolfTurn(), {
+      enc: theatre({}, [toren(), wolf({ creatureAttack: CreatureAttack.REACTION }), goblin()]),
+    });
     m.view.openCreatureAttack('w', 'attack:bite', true);
-    expect(m.opened[0].config.ariaLabel).toBe('Ataque de oportunidade com Mordida');
-    expect(data(m)['asReaction']).toBe(true);
+    expect(m.opened[0].config.ariaLabel).toBe('Atacar com Mordida como reação: Lobo');
+    expect(data(m)).toMatchObject({ asReaction: true, givenUpAttack: true });
+  });
+
+  it("gives the familiar's block the warlock's name and turn", async () => {
+    const m = await mount(wolfTurn(), {
+      creatures: { statBlock: async () => ({ armorClass: 13 }) },
+      enc: theatre({}, [
+        toren(),
+        wolf({ creatureAttack: CreatureAttack.REACTION, monsterKey: 'monster:imp' }),
+        goblin(),
+      ]),
+    });
+    m.view.tabId.set('w');
+    await settle(m.fixture, 2);
+    const block = m.fixture.nativeElement.querySelector('app-creature-block') as HTMLElement;
+    expect(block.textContent).toContain('Na vez de Toren, o familiar só ataca, com a reação.');
   });
 
   it('opens nothing for a creature that is not in the combat or has no such attack', async () => {

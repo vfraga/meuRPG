@@ -84,7 +84,7 @@ func (wv *windowView) effectSavePrompt(w playdb.ReactionWindow, reactor *playdb.
 }
 
 // reactorSave fills the part of an effect's save prompt that is the reactor's: the bonus, the mode with the
-// reasons for it (the racial advantages against what the effect is among them), the automatic failure and the dice.
+// reasons for it (the advantages against what the effect is among them), the automatic failure and the dice.
 func (wv *windowView) reactorSave(p *playv1.EffectSavePrompt, windowID string, reactor playdb.Combatant, ability string, against []string, extras []combat.Source, unread bool) error {
 	save, err := wv.s.saveOf(wv.ctx, nil, wv.m.CampaignID, reactor, ability)
 	if err != nil {

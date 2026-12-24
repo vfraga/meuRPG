@@ -7,10 +7,10 @@
 >
   <app-attack-steps [steps]="stepList()" label="Passos do teste" />
 
-  @if (error()) {
+  @if (error() || extra().alert(); as problem) {
     <div class="mr-notice mr-notice--danger" role="alert">
       <mat-icon aria-hidden="true">error</mat-icon>
-      <p>{{ error() }}</p>
+      <p>{{ problem }}</p>
     </div>
   }
 
@@ -51,6 +51,7 @@
           [preference]="data.preference"
           [busy]="busy()"
           [favor]="fav"
+          [extra]="extra()"
           (roll)="rollWith($event)"
         />
       }

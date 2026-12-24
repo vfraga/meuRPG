@@ -73,6 +73,12 @@ As marcas de uma arma (mágica, prateada, adamantina) e os bônus mágicos (+1 a
   - Fora de combate é de graça.
   - Em combate, só na vez do dono: a primeira arma sacada ou guardada no turno é grátis, a segunda arma e o escudo gastam a ação, e a armadura é recusada.
   - O mestre equipa e guarda a qualquer momento, sem custo.
+- **Preparar magias não é editar.** Uma classe que prepara magias troca a lista preparada depois de um descanso longo (SRD 5.1), e o dono faz isso com a ficha travada.
+  - Cada descanso longo dá uma troca; a que não foi usada não se soma à seguinte, e um descanso curto ou um nível ganho não dão nenhuma. Um salvamento a gasta, mesmo com a lista igual.
+  - Nunca enquanto o personagem está em um combate.
+  - O mestre muda a lista a qualquer momento, sem gastar a troca do dono.
+  - Menos magias que o limite é permitido, e os minutos que o SRD pede para preparar não são contados.
+  - A concentração numa magia que sai da lista continua, e também uma conjuração já declarada (uma conjuração em andamento, uma magia guardada numa ação preparada, uma conjuração à espera de uma reação ou de um dado). Uma conjuração em andamento, também um ritual, termina como começou enquanto uma classe da ficha ainda puder conjurar a magia, também quando o mestre tira a magia das magias conhecidas ou do grimório nesse meio tempo. Uma conjuração ainda não declarada é recusada.
 - **Talentos.** Só o mestre adiciona ou remove um talento no editor da ficha. Os talentos de um jogador vêm da subida de nível guiada, e um salvamento do jogador que os altere é recusado.
 - **Configurações de jogo.** As duas configurações das Palavras de Interrupção, o "Perguntar" e a chave "Também nas jogadas de aliados", não são cobertas pela trava da ficha.
   - O dono e o mestre as mudam na ficha travada e em um combate em andamento ([RN-31](#rn-31-reações-e-a-janela-de-reação)).
@@ -138,6 +144,8 @@ O mestre também pode corrigir à mão, a qualquer momento da sessão, PV, PV te
   Só vale para uma peça equipada: uma peça guardada não soma nada.
   Um escudo não soma nada enquanto uma arma de duas mãos está equipada, e uma peça que pede sintonização não soma nada até o personagem se sintonizar com ela.
   A ficha lista cada bônus com a origem e diz por que um não soma nada.
+  Ela também lista o que um item mágico soma à classe de armadura, aos testes de resistência, à iniciativa, a todas as perícias ou ao dano de uma arma da ficha (as Braçadeiras de arquearia num arco).
+  Dois itens diferentes se somam, e duas cópias do mesmo item valem uma vez.
   Duas armas com a mesma chave são uma linha e dividem o bônus.
 - **Cargas de itens mágicos (SRD 5.1, "Magic Items": a entrada de cada varinha, cajado, anel e outro item que tem cargas).**
   Um item mágico que tem cargas guarda um número fixo, e a ficha mostra quantas restam.
@@ -559,12 +567,12 @@ Se não deixa, todos usam o tipo que o mestre define.
 
 Numa batalha com vários NPCs iguais, cada um rola a própria iniciativa; o grupo não rola junto.
 
-- O app rola todas as cópias de NPC de uma vez, uma rolagem cada (d20 mais o bônus da ficha). O jogador rola a própria, no app ou digitando o d20 físico (RN-18). A única exceção são as criaturas de uma mesma invocação de um personagem de jogador, que dividem uma rolagem.
+- O app rola todas as cópias de NPC de uma vez, uma rolagem cada (d20 mais o bônus da ficha). O jogador rola a própria, no app ou digitando o d20 físico (RN-18). As exceções são as criaturas de uma mesma invocação de um personagem de jogador, que dividem uma rolagem, e uma criatura comandada pela ação bônus do dono, que não rola nenhuma.
 - A ordem é o maior total, depois o maior bônus, e quando os dois empatam o mestre decide. O combate só começa com todas as iniciativas lançadas.
 - **Entrar num combate em andamento.** O mestre pode pôr o personagem de um jogador num combate em andamento, com os pontos de vida, os efeitos, a forma, a concentração e as criaturas, e sem iniciativa.
   O jogador dele a rola, no app ou digitando o d20, com tudo o que mexe nessa rolagem na preparação, ou o mestre rola.
   Até lá ele espera em último, não recebe turno, e o combate segue.
-  A mesa inteira e a tela da mesa leem que ele, ou uma criatura dele, ainda espera a iniciativa; de um NPC, nunca leem.
+  A mesa inteira e a tela da mesa leem que ele, ou uma criatura dele, ainda espera a iniciativa; de um NPC, nunca leem, nem de uma criatura comandada, que não tem iniciativa para jogar.
   Depois de rolar, ele age a partir do seu lugar: nesta rodada se o lugar vem depois do turno atual, senão na próxima; com o mesmo total do grupo que está na vez, ele entra no grupo a partir da próxima rodada.
   Até o primeiro turno começar, o jogador e o mestre leem se o personagem age nesta rodada ou na próxima.
   Uma pergunta sobre esse d20 (Sortudo, dado de Inspiração de Bardo) espera até ser respondida, em qualquer rodada.
@@ -637,7 +645,7 @@ O "Resumo da sessão" acrescenta "Mais testes passados fora do combate", contand
 O texto de um marco planejado que foi alcançado e depois desfeito fica no histórico de XP, porque os jogadores já o tinham visto. Um marco nunca alcançado nunca chega a um jogador.
 
 **As criaturas do personagem** (MR-037).
-Os PV de uma criatura são um número só para o dono e o mestre. Os outros jogadores recebem a palavra de estado na ordem, no registro e nos eventos ao vivo, e nunca a CA, as ações ou o movimento. A iniciativa, o dono, o tipo e o nome de uma criatura são públicos. O painel de criaturas de outro jogador não existe.
+Os PV de uma criatura são um número só para o dono e o mestre. Os outros jogadores recebem a palavra de estado na ordem, no registro e nos eventos ao vivo, e nunca a CA, as ações ou o movimento. A iniciativa, o dono, o tipo e o nome de uma criatura são públicos; uma criatura comandada pela ação bônus do dono não tem iniciativa. O painel de criaturas de outro jogador não existe.
 Um druida em Forma Selvagem tem uma reserva separada de PV da fera, um número só para o mestre e o jogador do druida. Todos que veem o combatente sabem qual fera é. Os olhos do familiar são só do mestre e do dono, embora as condições que eles dão sejam rótulos públicos.
 
 **Luz do sol no combate** (RN-29). Se o mestre ligou o sol, onde ele alcança (o mapa todo ou os quadrados que ele pintou), qual criatura está nele e qual traço de luz do sol ela tem são só do mestre, num mapa que o jogador vê em parte ou não vê. O jogador lê, no máximo, "Outra fonte" como a fonte de uma rolagem que o sol mudou.
@@ -759,7 +767,7 @@ Ele aplica sozinho só a velocidade 0 das condições que a definem (agarrado, i
 Todo outro efeito de uma condição fica por conta do mestre; o diálogo "Mudar condições" avisa isso.
 Uma criatura invisível contornada pelo Fogo das Fadas não ganha nada por estar invisível, como atacante ou alvo: nem nas jogadas de ataque, nem contra uma Esquiva, nem nas reações.
 O esconderijo de uma criatura contornada continua contando.
-As vantagens raciais em testes de resistência que valem contra um tipo de fonte (a Bravura do halfling contra ficar amedrontado, o Ancestral Feérico do elfo contra ficar enfeitiçado, a Esperteza Gnômica do gnomo em testes de Inteligência, Sabedoria e Carisma contra magia, a Resiliência Anã do anão contra veneno) se aplicam sozinhas quando o app sabe contra o que é o teste: o de uma magia (magia, e veneno, encanto ou medo quando a magia causa ou impõe), o de um efeito que dura (magia, se for de uma magia, mais o que o efeito dá) e o de uma armadilha (veneno, encanto, medo), e o cartão da rolagem diz qual característica dá a vantagem. Um teste sem fonte conhecida (o de concentração, um teste que o mestre pede) mantém o lembrete da ficha, e o mestre decide.
+As vantagens em testes de resistência que valem contra um tipo de fonte (as raciais: a Bravura do halfling contra ficar amedrontado, o Ancestral Feérico do elfo contra ficar enfeitiçado, a Esperteza Gnômica do gnomo em testes de Inteligência, Sabedoria e Carisma contra magia, a Resiliência Anã do anão contra veneno; e as de uma característica da mesa ou de um item mágico, como o Manto de resistência a magia contra magia) se aplicam sozinhas quando o app sabe contra o que é o teste: o de uma magia (magia, e veneno, encanto ou medo quando a magia causa ou impõe), o de um efeito que dura (magia, se for de uma magia, mais o que o efeito dá) e o de uma armadilha (veneno, encanto, medo), e o cartão da rolagem diz qual característica ou item dá a vantagem. Um teste sem fonte conhecida (o de concentração, um teste que o mestre pede) mantém o lembrete da ficha, e o mestre decide.
 O mestre define as condições de um combatente e encerra a concentração; o jogador encerra só a concentração do próprio personagem.
 Quem vê um combatente lê que ele está concentrando.
 O mestre e o jogador do próprio combatente leem o nome da magia.
@@ -815,7 +823,7 @@ Os efeitos de um monstro terminam com o combate.
 - **O relógio num combate.** Um efeito termina no início ou no fim do turno que ele nomeia, e o cartão diz "Restam N rodadas". No fim de um turno, os efeitos que pedem um teste de resistência abrem uma janela de reação cada um (RN-31), o turno espera por elas, e então termina o que acaba naquele turno. No início de um turno, termina o que acaba no início, um efeito que causa dano rola esse dano uma vez para cada criatura, e abrem-se os testes de início de turno. Uma janela se fecha sozinha quando o efeito dela termina antes.
   Um efeito preso ao turno de um personagem que espera a iniciativa termina no mais tardar quando a rodada seguinte começa, ou com o primeiro turno desse personagem.
 - **Concentração.** Uma magia de concentração guarda seus efeitos como uma só conjuração: quando o conjurador para (incapacitado, com 0 pontos de vida, ou conjurando outra magia de concentração), todos terminam juntos. A mesma magia no mesmo alvo não se acumula: a nova substitui a antiga. O "Desfazer" do mestre sobre o que os encerrou traz todos de volta.
-- **Jogadas.** Os efeitos sobre um personagem contam em toda jogada que ele faz: ataques, testes de resistência e testes em combate e, fora dele, os testes de uma cena, a dica de um quebra-cabeça, a busca de armadilha e os testes de resistência que uma cena pede. As fontes de uma jogada listam cada efeito ("Bênção +1d4: 3"). Um jogador com dados físicos digita as faces do dado extra.
+- **Jogadas.** Os efeitos sobre um personagem contam em toda jogada que ele faz: ataques, testes de resistência e testes em combate e, fora dele, os testes de uma cena, a dica de um quebra-cabeça, a busca de armadilha, os testes de resistência que uma cena pede, e os testes e testes de resistência que o mestre pede ("Pedir um teste"), rolados pelo jogador ou pelo mestre. As fontes de uma jogada listam cada efeito ("Bênção +1d4: 3"); o que um efeito escondido pelo mestre soma aparece como "Outra fonte". Um efeito de um só uso termina quando a jogada é gravada, não enquanto ela espera uma resposta, e um teste de resistência que falha sem dado não soma nem gasta nada. Um jogador com dados físicos digita as faces do dado extra.
 - **Exemplos que o app aplica.** Bênção e Perdição (um d4 nas jogadas de ataque e nos testes de resistência, também nos de armadilha e de concentração), Velocidade (vantagem nos testes de resistência de Destreza, +2 de classe de armadura, velocidade dobrada, uma ação extra e um turno de letargia no fim), Imobilizar Pessoa e Riso Histérico (paralisia ou derrubado, com teste de resistência repetido), Fogo das Fadas, Teia, Passos sem Pegadas, Passos Longos, Escudo da Fé, Orientação e Resistência (gastas pela primeira jogada a que se somam), Aprimorar Habilidade, Heroísmo e Zombaria Viciosa (um alvo que não ouve é poupado e o jogador lê só que nada aconteceu; desvantagem na próxima jogada de ataque do alvo; a jogada gasta o efeito, e suas fontes dizem "Zombaria Viciosa: desvantagem neste ataque"). Armadura Arcana (classe de armadura base 13 + Destreza) acompanha a armadura equipada, e a armadura que só é carregada conta como nenhuma armadura, também para a Defesa sem Armadura. Ela termina com um descanso longo, com o tempo dela, ou ao vestir uma armadura. Ela não pega numa criatura que veste armadura, qualquer que seja o jeito de conjurá-la: fora de um combate a conjuração é recusada com o motivo, em combate o alvo lê sem efeito para o mestre, e um efeito que o mestre adiciona é recusado quando nenhum alvo pode recebê-lo.
 - **Magias que mudam uma jogada ou um número.**
   Depois da conjuração, o mestre, o jogador de quem conjurou e o jogador do alvo leem uma linha para cada alvo dizendo o que a magia fez; a linha da conjuração no registro de combate diz o nome da magia e nenhum número.
@@ -885,16 +893,40 @@ Os membros leem o conteúdo da campanha, menos as criaturas; só o mestre escrev
 - **Uma magia da mesa pode invocar criaturas.** Elas são da mesa ou do SRD.
   Seguem as regras das magias de invocação do SRD: o espaço de magia, a concentração, a substituição, a dispensa e o desfazer.
   O número de criaturas pode depender de quem conjura e do espaço usado.
+  Uma invocação pode dizer que a ação bônus do dono comanda a criatura, dentro de uma distância (5 a 600 pés) ou sem limite.
+  Num combate, essa criatura não tem iniciativa nem turno: fica logo depois do dono e age no turno dele, inclusive no turno em que é criada.
+  A economia, os efeitos e as áreas sobre ela contam com o turno do dono; com o dono morto, quando a ordem passa pelo lugar dele.
+  Ela não tem reação.
+  Uma invocação feita num combate não pede rolagem de iniciativa para ela.
+  A primeira coisa que ela faz no turno do dono, andar ou agir, gasta a ação bônus do dono.
+  Depois disso ela anda o que o deslocamento permitir e faz uma ação até o turno do dono acabar.
+  Ela anda, levanta, ataca e usa as ações em texto da entrada (o "Canhão" tem o "Disparo" e, por exemplo, um clarão de luz).
+  "Usar" gasta a ação como um ataque e escreve uma linha com o nome da ação; não rola nada.
+  O dono e o mestre leem o texto da ação.
+  Ela não tem Disparada, Esquiva, Desengajar, Esconder-se, Ajudar, ação preparada, agarrar, empurrar nem ação extra.
+  Nenhuma ordem pode ser dada quando a criatura não pode agir, o dono não pode agir ou está caído, a ação bônus já foi usada ou a criatura passou da distância, e cada caso tem o seu motivo.
+  A distância é medida quando a ação bônus é gasta e não de novo; sem mapa nada é medido.
+  O mestre que usa os controles da própria criatura gasta como o dono, com um aviso para a ação bônus usada e para a distância.
+  Colocar a ficha dela em outro lugar é de graça.
+  Quando o dono não tem jogador, o arrasto do mestre no turno é um andar pago e é recusado como o de um jogador; "Mover mesmo assim" coloca a ficha lá e não gasta nada.
+  Desfazer o que a criatura fez devolve a ação bônus só quando aquilo foi a primeira coisa.
+  Outro jogador lê que a criatura está ali, nunca os pontos de vida, o movimento, a distância nem por que uma ordem é recusada.
   Os jogadores leem as criaturas como em qualquer invocação.
   Quem conjura recebe os nomes das criaturas (sem números) ao escolher quais trazer.
 - **Uma habilidade da mesa pode invocar criaturas.** Uma habilidade de classe, subclasse, traço de raça ou antecedente, ou uma habilidade que o mestre adiciona a uma classe como entrada própria, pode trazer criaturas da mesa ou do SRD.
   Elas seguem as mesmas regras de uma magia de invocação: concentração, substituição, dispensa e desfazer.
   A habilidade diz quantas criaturas vêm, quantas ao mesmo tempo, o turno e o que uma nova conjuração faz com as antigas.
   Diz também em quanto tempo conjura e quanto dura.
+  A criatura de um personagem cuja invocação da mesa diz um tempo mostra até quando fica ("Fica por até 1 hora.") no cartão, na página e no combate, ao mestre e ao jogador do dono.
+  Como a invocação de uma magia, ela pode dizer que a ação bônus do dono comanda a criatura, dentro de uma distância (5 a 600 pés) ou sem limite; num combate, ela fica na ordem e age como aquela.
   Cada conjuração gasta um uso de um recurso da habilidade (ou da classe).
   Os usos voltam pela recarga do próprio recurso.
-  A habilidade não gasta espaço de magia, então um espaço maior não muda nada e `slot()` vale 0 na contagem.
-  O desfazer devolve o uso.
+  O uso paga primeiro.
+  A entrada pode dizer o menor círculo de espaço de magia que pode pagar quando o uso acabou.
+  Então quem conjura escolhe um espaço normal ou de pacto desse círculo ou maior, e o app o gasta.
+  Um círculo maior não muda nada, e `slot()` vale 0 na contagem.
+  Um espaço pago assim não é uma magia conjurada, então o limite de magias com ação bônus não o conta.
+  O desfazer devolve o uso ou o espaço.
   O jogador lê as criaturas como em qualquer invocação.
   O jogador que não tem nenhuma não lê as criaturas da habilidade na lista da mesa nem na página de uma criatura.
   Quem tem a habilidade lê os nomes das criaturas (sem números) ao escolher quais trazer.
@@ -1015,6 +1047,9 @@ Os membros leem o conteúdo da campanha, menos as criaturas; só o mestre escrev
   Só uma resistência ou uma imunidade a dano contundente, perfurante ou cortante pode ter qualificador.
   O qualificador é não mágico, ou não mágico exceto prateado, ou não mágico exceto adamantino.
   Uma entrada é somada às da base e nunca as substitui nem as reduz.
+  A entrada também pode definir os valores de habilidade (1 a 30), os deslocamentos (0 a 600 pés), o tamanho, até 8 ações que são um nome e um texto, e os dados que Consertar devolve. Cada um deixado vazio mantém o da base.
+  Os valores de habilidade contam para os testes, as salvaguardas e a iniciativa que a base não lista, e para os saltos; não mudam acerto, dano, salvaguarda listada nem perícia listada.
+  Uma edição disso vale para as criaturas já dadas; uma que já está num combate mantém os deslocamentos, o tamanho, os saltos, o bônus de iniciativa e os pontos de vida com que entrou, enquanto as salvaguardas, os testes, a Percepção passiva, o bloco de estatísticas e as ações em texto seguem a entrada, como as resistências. O editor de criatura não tem campo para eles: vêm com um pacote de conteúdo, e editar a criatura os mantém.
   Se a base já resiste a um tipo, uma entrada com qualificador para esse tipo não tira a resistência da base.
   Editar essas entradas vale para as criaturas já dadas: a entrada as guarda, e a criatura as lê dela.
   Os números dela podem ser fórmulas do dono: pontos de vida, classe de armadura, o bônus de dano, o bônus de ataque, e o acerto e o bônus de dano de cada ataque próprio.
@@ -1112,7 +1147,7 @@ Uma mudança vale a partir da próxima jogada, sem nunca reescrever o que já fo
 
 - **Estilo da mesa.** No alto: "Tudo no app" (dados no app, combate com mapa, névoa ligada nos mapas novos), "Mesa física" (dados físicos, combate sem mapa por padrão, névoa desligada) ou "Teatro da mente" (cada jogador escolhe os dados, combate sem mapa, sem névoa), e "Personalizado" quando as escolhas não batem com nenhum. Um estilo só preenche esses padrões, que continuam editáveis um a um. Mais ideias: [MR-046](historias.md#mr-046-o-estilo-da-mesa-recurso-por-recurso).
 - **Pontos de vida na subida de nível:** rolar, a média, ou o jogador escolhe entre os dois. O servidor recusa o método que a regra não permite, e a ficha de um jogador acima do nível 1 deve segui-lo na criação ("rolar": todo nível depois do primeiro é uma rolagem; "média": nenhum).
-- **Habilidades de uma ficha nova.** O mestre marca os jeitos que valem: o conjunto padrão (15, 14, 13, 12, 10, 8), a compra de pontos com 27 pontos, 4d6 descartando o menor, ou digitar de 3 a 18 antes do bônus de raça. Os 4d6 são rolados e guardados pelo servidor, uma vez (um jogador de dados físicos os digita, uma vez). A ficha de um jogador é conferida com o jeito que ele usou, enquanto for rascunho; as edições do mestre são livres. Bônus manuais de habilidade e valores de itens não contornam o jeito: para um jogador, os bônus manuais positivos mais o quanto o valor de cada item eleva a habilidade acima do valor do próprio personagem não podem passar do que a raça deixa distribuir mais 2 para cada Aumento de Habilidade alcançado. Os três jeitos vêm do SRD 5.2.1 (as regras de 2024, CC BY 4.0), creditado em "Créditos" e rotulado "SRD 5.2.1 (regras de 2024)".
+- **Habilidades de uma ficha nova.** O mestre marca os jeitos que valem: o conjunto padrão (15, 14, 13, 12, 10, 8), a compra de pontos com 27 pontos, 4d6 descartando o menor, ou digitar de 3 a 18 antes do bônus de raça. Os 4d6 são rolados e guardados pelo servidor, uma vez (um jogador de dados físicos os digita, uma vez). A ficha de um jogador é conferida com o jeito que ele usou, enquanto for rascunho; as edições do mestre são livres. Bônus manuais de habilidade e valores de itens não contornam o jeito: para um jogador, os bônus manuais positivos mais o quanto o valor de cada item eleva a habilidade acima do valor do próprio personagem não podem passar do que a raça deixa distribuir mais 2 para cada Aumento de Habilidade alcançado. O que um item eleva conta para esse limite, mas não paga um aumento: a escolha dele continua aberta até os pontos serem colocados ou um talento ocupar o lugar. Na edição de um rascunho pelo jogador, esse limite só recusa quando a ficha passa dele mais do que a ficha salva já passa, contado tanto nessa soma quanto só nos bônus manuais positivos, e colocar na mesma edição um aumento que faltava não conta como passar mais. Os três jeitos vêm do SRD 5.2.1 (as regras de 2024, CC BY 4.0), creditado em "Créditos" e rotulado "SRD 5.2.1 (regras de 2024)".
 - **O acerto crítico:** dados dobrados (o do SRD) ou o máximo dos dados mais uma rolagem. Vale em todo acerto crítico em combate (arma, ataque de magia, criatura, NPC, monstro, armadilha), com mapa ou no teatro. A etapa de dano o declara ("role os dados duas vezes" ou "o máximo mais uma rolagem") e um jogador de dados físicos digita só os dados rolados. Um ataque com arma é crítico num 20 natural; um guerreiro Campeão também no 19 a partir do nível 3 e no 18 a partir do nível 15; uma margem de acerto crítico da mesa pode ampliá-la ainda mais, para ataques com arma, jogadas de ataque de magia ou os dois (abaixo); um ataque de magia precisa do 20, a menos que a margem da mesa o baixe. Um acerto crítico corpo a corpo de um bárbaro rola dados de arma extras nos níveis 9, 13 e 17 (Crítico Brutal), sempre rolados, nomeados na linha de dano ("Crítico Brutal"). O dano de características que o app não rola (Ataque Furtivo, Destruição Divina) é somado à mão.
 - **Tirar um extra do dano.** O mestre pode tirar um extra (o Ataque Furtivo, por exemplo) do dano de um acerto, com um motivo, mesmo quando ele divide o tipo de dano com outra parte e uma soma só cobre as duas. O app desfaz o dano como "Desfazer" faz (os pontos de vida do alvo e um teste voltam) e quem rolou digita a nova soma só desse tipo de dano; o que os outros tipos rolaram fica. O mestre só pode fazer isso enquanto "Desfazer" poderia desfazer o dano: depois de outra ação na sessão é recusado ("nada a desfazer"), e se os pontos de vida do alvo mudaram nesse meio-tempo também é recusado ("o alvo mudou"), e nada é escrito. O que as outras partes gastaram fica gasto: o espaço de magia do Golpe Divino foi gasto uma vez, quando o golpe foi declarado, e a nova soma não gasta nada (nem falha por falta de espaço); só o uso do extra que saiu volta (o Ataque Furtivo do turno, a Matança de Colosso). Se o mestre descartar o dano que espera a soma, o espaço também não volta: só uma correção do mestre devolve. O mestre e quem rolou leem o motivo; os outros jogadores leem "O mestre tirou" e o nome que a linha da rolagem deu à parte ("Outra fonte" se ela estava escondida deles), e nunca o motivo (RN-10). Tirar o extra não pode ser desfeito. Para o mestre poder tirar o extra de um dano que o app já aplicou a um PdM ou a uma criatura, a tela dele lista esse dano (aplicado) enquanto o acerto for a última ação da sessão; o jogador nunca recebe essa lista.
 - **Talento Confiável** (ladino 11): num teste de habilidade que soma o bônus de proficiência, um d20 de 9 ou menos conta como 10. Não vale para ataques, testes de resistência, iniciativa nem testes sem proficiência. A jogada guarda a face que saiu e diz que foi tratada como 10. Vale nos testes de cena, nas buscas por armadilhas, nas dicas de quebra-cabeça, nos testes em grupo, nos dois lados de uma disputa e no Esconder-se. Um mínimo da mesa para testes (RN-23) concorre com ele: vale o maior, e um empate fica com o Talento Confiável.
@@ -1333,6 +1368,7 @@ Uma jogada dentro das regras não avisa, salvo o passo de um Ataque Múltiplo ou
 | Alcance da magia | Um alvo listado, o ponto de uma área, uma magia rolada como ataque, o quadrado de um teletransporte ou um toque (Revivificar incluído) além do alcance, num combate ou fora dele |
 | Alcance | Um ataque além do alcance da arma ou do alcance longo de um ataque à distância; agarrar ou empurrar além do alcance natural da criatura; Ajudar além de 1,5 m |
 | A distância de uma ação da ficha | Uma criatura que a ação escolhe, mais longe que a distância que o texto da ação dá, em pés (RN-38) |
+| A distância do comando | Andar, levantar, atacar ou agir com uma criatura que a ação bônus do dono comanda, mais longe do dono do que a entrada diz |
 | Cobertura total | Um ataque ou uma magia contra um alvo em cobertura total |
 | A ação, a ação bônus, a reação | Uma parte do turno que já foi usada |
 | Os ataques | Um ataque depois do último que a ação Atacar ou o Ataque Múltiplo dá |
@@ -1429,8 +1465,10 @@ Um jogador lê só as próprias janelas, e os números do gatilho (um total de a
 
 - **Uma reação opcional que o jogador não responde passa depois de 30 segundos** (Escudo Arcano, Esquiva Sobrenatural, a conjuração da Repreensão Infernal, Contramágica, Palavras de Interrupção, Defletir Projéteis, Proteção, Queda Suave, Queda Lenta, uma ação preparada que o mestre disparou, uma característica com reação cujo gatilho aconteceu e um ataque de oportunidade oferecido a um jogador). A tela do mestre a conta ("Passa sozinho em N s"), o aviso do jogador diz "Se você não responder, passa sozinho em N s.". Nunca um teste de resistência, uma disputa nem o teste do mestre.
 - **Um jogador que está rolando ganha mais tempo.** Enquanto o jogador rola um dado físico, a janela espera até 2 minutos: "Você está rolando: a mesa espera 2 min", e o mestre lê "Rolando… passa sozinho em N s". O mestre pode passá-la antes.
+  O mestre que responde pela janela de uma ação preparada do jogador também rola ali, no app ou digitando as faces, seja qual for o modo de dados da mesa; enquanto esse passo está aberto na tela do mestre, essa tela não passa a janela sozinha.
   A mesma espera vale para o jogador que escolhe os alvos ou os dardos de uma magia preparada.
   A mesma espera vale para o jogador que leva um movimento ou uma magia preparada ao mapa ("Mover agora", "Soltar no mapa").
+  A mesma espera vale para o jogador no segundo passo de uma ação preparada, digitando ou rolando os dados dela.
   Os 2 minutos correm uma vez por janela, desde a primeira vez que o jogador está no mapa: voltar à janela e ir ao mapa de novo não os reinicia.
   Enquanto o jogador está no mapa, a tela do mestre diz isso ("No mapa"), e a janela só passa sozinha quando os 2 minutos acabam.
   O jogador que só escolhe os alvos ou os dardos não está no mapa, e a tela do mestre diz isso, não "No mapa".
@@ -1444,6 +1482,8 @@ Um jogador lê só as próprias janelas, e os números do gatilho (um total de a
   Liberada, a magia tem efeito como reação e não gasta espaço de novo; a Contramágica ainda pode barrá-la.
   Os alvos e a divisão dos dardos são escolhidos ao liberar a magia, não ao preparar.
   Numa mesa com dados físicos, uma ação preparada liberada pela janela usa as faces digitadas, como no turno do jogador: o d20 (o par, com vantagem ou desvantagem) de um ataque e a soma dos dados de uma magia que rola um conjunto (Sono, Leque Cromático); uma magia com vários raios (Raio Ardente) pede um d20, ou um par, para cada raio.
+  O dado que um efeito soma ao ataque (Bênção, Perdição) é digitado junto do d20 de uma arma ou de um truque; numa magia de 1º nível ou maior o app o rola, também com dados físicos.
+  Digitar é um segundo passo da janela, e nada é enviado antes do último botão dele; um acerto pede o dano na mesma folha, sem relógio.
   A criatura nomeada ao preparar é só uma sugestão para a liberação.
   Uma magia que pede uma habilidade, um tipo de dano, as criaturas de uma invocação ou a volta de uma criatura morta à vida não pode ser liberada, e o Preparar a recusa.
   Uma magia colocada no mapa (um ponto, uma direção, uma parede) ou que deixa uma zona nele é liberada no mapa enquanto a janela está aberta ("Soltar no mapa"), e não pelo "Usar" da janela.
@@ -1501,6 +1541,10 @@ Num combate as magias são conjuradas lá.
   Uma classe com Conjuração Ritual faz isso: o bardo a partir das magias conhecidas, o clérigo e o druida das preparadas, o mago do grimório.
   Duas características do bruxo são as exceções.
   O Pacto da Corrente conjura Convocar Familiar como ritual sem conhecê-la.
+  O familiar dele só ataca no lugar de um ataque que o bruxo cede (SRD 5.1, "Pacto da Corrente").
+  O bruxo está na vez dele, pode agir e tem a ação livre ou ainda um ataque da ação Atacar; um truque ou outra ação não deixa nenhum.
+  O ataque gasta a reação do familiar e aquele ataque do bruxo, também para o mestre.
+  Esse familiar não tem ataque de oportunidade, outro ataque com a reação nem ataque preparado.
   A invocação Livro de Segredos Antigos guarda duas magias rituais de 1º nível de qualquer classe no Livro das Sombras do bruxo.
   Elas são conhecidas e não preparadas, não contam nas magias conhecidas e só se conjuram como ritual, nunca com espaço de magia.
   A invocação também deixa o bruxo conjurar como ritual uma magia que ele conheça, tenha a etiqueta de ritual e esteja na lista de bruxo do personagem, a lista expandida do patrono incluída.
@@ -1510,10 +1554,18 @@ Num combate as magias são conjuradas lá.
 - **Uma conjuração que leva tempo tem dois passos.** Começá-la não gasta nada, e quem conjura se concentra na conjuração desde o início. Quando o mestre a conclui, o espaço é gasto e a magia tem efeito. Se a concentração se quebra, a conjuração falha. Um combate que começa não a cancela: quem conjura gasta a ação a cada turno, e a conjuração só pode ser concluída fora do combate. O app não guarda relógio.
 - **Duração** é tempo de jogo, nunca o relógio da parede. Uma magia duradoura termina quando o mestre a encerra, quando quem conjura deixa de se concentrar ou conjura outra magia de concentração, ou quando um descanso cobre a duração inteira (um descanso curto é 1 hora, um longo 8). Depois de dano fora de um combate, a correção de pontos de vida do mestre devolve a CD de concentração (RN-22), e 0 pontos de vida encerra a concentração.
 - **O que o app aplica:** a cura com uma só rolagem para a conjuração inteira (dados do app ou a soma digitada, RN-18), mais as características do Domínio da Vida; os pontos de vida temporários de Vitalidade Falsa, que não se acumulam; Armadura Arcana; Ajuda, que aumenta o máximo e os pontos de vida atuais de cada personagem de jogador que alcança e tira o bônus quando termina; e invocações, como num combate. Todo outro efeito é registrado e o mestre o narra.
+- **Consertar em criaturas.** Um personagem que conjura Consertar pode mirar uma das próprias criaturas vivas cuja entrada diz os dados que ela recupera, ou nenhuma (a conjuração de sempre).
+  Uma criatura com todos os pontos de vida aparece com esse motivo e não pode ser escolhida.
+  Quando o mestre conclui a conjuração, são rolados os dados da entrada como ela está então, sem modificador, no app ou digitados (RN-18), e a criatura recupera esses pontos de vida até o máximo.
+  Nenhuma característica de classe soma nada e nenhum espaço de magia é gasto.
+  Uma criatura cheia ou que já se foi não recebe nada, nenhum dado é pedido e a conjuração termina assim mesmo, lida por todos como um Consertar sem criatura; uma conjuração interrompida não dá nada.
+  Só as criaturas de quem conjura: a de outro personagem o mestre cura à mão ("Corrigir PV").
+  O mestre e o jogador de quem conjura leem a criatura, os dados e o quanto ela recuperou; os demais leem exatamente o que um Consertar sem criatura mostra.
+  Uma conjuração fora de combate não tem desfazer.
 - **NPCs** não têm pontos de vida nem espaços fora de um combate, então uma conjuração sobre um NPC não muda nada nele e um NPC que conjura não gasta espaço.
 - **Alcance** é medido no mapa atual da sessão: toque é 1,5 m, à distância é o alcance da magia. Onde o mapa não dá a distância (sem mapa, sem grade ou token fora do mapa), o jogador marca cada alvo de uma magia à distância ou de toque, sem jogada de ataque, como "ao alcance" (o padrão) ou "além do alcance", e uma conjuração com um alvo marcado além é recusada. Uma magia de área não é contida pela marca (o alcance de uma área é medido até a origem): fora de um combate a ficha ainda oferece a marca para uma área e o servidor a ignora. Uma magia cujos outros alvos são medidos a partir do primeiro, como Relâmpago em Cadeia, só é contida pela marca do primeiro alvo. A marca só vale onde a distância é desconhecida. Além do alcance que o mapa dá, o mestre é [avisado](#o-aviso-do-mestre).
 - **Cobertura.** Um jogador não pode mirar numa criatura atrás de cobertura total com uma magia que não é de área, como num combate (SRD 5.1, "Um caminho livre até o alvo"); a conjuração é recusada e a ficha de conjuração marca o alvo como fora de alcance. Só contam as paredes que o jogador conhece do mapa (RN-10). A conjuração do mestre atrás de cobertura total, medida pelas paredes do mapa, gera o [aviso do mestre](#o-aviso-do-mestre).
-- **O que cada pessoa vê (RN-10, RN-20).** Um jogador nomeia um NPC no palco pelo lugar dele no palco. Uma conjuração de um NPC que não está no palco, e qualquer alvo que não é mostrado, nunca chega a um jogador. O que uma conjuração fez a um alvo (o efeito, a cura, pontos de vida, classe de armadura) vai só ao mestre e ao jogador do alvo; todos os outros leem a magia, quem a conjurou, sobre quem, e os dados.
+- **O que cada pessoa vê (RN-10, RN-20).** Um jogador nomeia um NPC no palco pelo lugar dele no palco. Uma conjuração de um NPC que não está no palco, e qualquer alvo que não é mostrado, nunca chega a um jogador. O que uma conjuração fez a um alvo (o efeito, a cura, pontos de vida, classe de armadura) vai só ao mestre e ao jogador do alvo; todos os outros leem a magia, quem a conjurou, sobre quem, e os dados. Consertar numa criatura é a exceção acima.
 - **Recusas** dizem por quê: em combate, uma conjuração já em andamento, sem espaço, um alvo de armadura (Armadura Arcana), fora de alcance (quantos metros faltam, onde o mapa mediu), um alvo de jogador atrás de cobertura total ("O alvo está atrás de cobertura total.", as palavras do combate), uma classe que não conjura rituais.
 
 Veja [MR-048](historias.md#mr-048-conjurar-magias-fora-do-combate) e a [Arquitetura](../../architecture/play/casting.md#casting-outside-combat).
@@ -1563,7 +1615,11 @@ As escolhas cobrem as seções do SRD 5.1 Fighting Style, Draconic Ancestry e Br
 - **Criação.** A ficha de um jogador com uma escolha em aberto é recusada ("Criar personagem" explica o que falta), e o editor tem uma etapa "Escolhas". Os NPCs do mestre e as fichas da mesa não são obrigados a isso.
 - **Opções que ainda não podem ser tomadas** (uma invocação que pede nível 5, ou uma magia que a ficha não tem) são listadas, pontilhadas, com o motivo. Duas opções que dão a mesma coisa (a mesma resistência duas vezes) são recusadas.
 - **Uma ficha travada** cuja classe ganhou uma escolha continua jogável. O dono e o mestre leem "N escolhas pendentes", e o jogador completa só as escolhas que faltam, sem mudar mais nada na ficha (RN-01). O mestre também lê "N escolhas em aberto" na página da campanha; um jogador nunca vê as de outro.
-- **A subida de nível** também pede as escolhas deixadas para trás ("Escolhas que ficaram para trás", nunca uma escolha que só avisa, como uma ferramenta ou um idioma) e as novas do nível, e recusa uma invocação cujo pré-requisito não foi cumprido.
+- **Um Incremento no Valor de Habilidade que falta** também é uma escolha, uma para cada nível de classe que o dá e que nenhum talento tomou, contada em pontos (2 cada): os bônus manuais positivos o pagam. Uma habilidade com bônus manual negativo não recebe o incremento ("Tem bônus manual negativo. Tire-o antes de aumentar."), na criação, ao completar escolhas e na subida de nível; um talento pode aumentá-la. Uma penalidade vai no valor da habilidade, não no bônus manual: uma penalidade escrita depois sobre um incremento faz a ficha ler o incremento como devido.
+  A ficha nova de um jogador não é salva com um em aberto, como qualquer outra escolha; a criação pelo mestre a mostra e nunca é recusada por ela, um NPC nunca é cobrado, e uma ficha que já o tem em aberto continua salvando e sobe de nível. A lista de escolhas abertas do mestre conta os pontos dele, e só o mestre e o jogador do personagem o leem.
+  Quando uma raça da mesa deixa o jogador distribuir bônus, eles são escolhidos antes, ou na mesma vez que o incremento ("Escolha antes os bônus da raça.").
+  Um talento pego no lugar dele é lido como tendo escrito nos bônus manuais pelo menos o que precisa ter escrito: o aumento dele, menos as habilidades da sua lista no limite ou com bônus negativo, só da própria lista. Uma penalidade que o talento levou de volta a 0 não se distingue na ficha; o bônus manual é a saída.
+- **A subida de nível** também pede as escolhas deixadas para trás ("Escolhas que ficaram para trás", nunca uma escolha que só avisa, como uma ferramenta ou um idioma, nem um Incremento no Valor de Habilidade de um nível anterior, que fica em "Completar escolhas pendentes") e as novas do nível, e recusa uma invocação cujo pré-requisito não foi cumprido.
 - **Quando uma escolha abre outra.** Uma Dádiva do Pacto ou uma invocação pode abrir uma escolha própria: os três truques do Pacto do Tomo e os dois rituais do Livro de Segredos Antigos.
   O nível que a toma pode deixar a escolha aberta.
   O nível seguinte a pede primeiro, em "Escolhas que ficaram para trás", e recusa o nível sem ela.

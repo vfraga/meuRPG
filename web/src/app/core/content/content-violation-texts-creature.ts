@@ -63,6 +63,28 @@ export const CREATURE_FIELD_TEXTS: readonly { shape: RegExp; reason?: string; te
     text: 'Escolha um tipo de dano da lista.',
   },
   {
+    shape: /^table_creature\.ability_scores\.[a-z]+$/,
+    text: 'Cada valor de habilidade vai de 1 a 30 (0 é o da base).',
+  },
+  {
+    shape: /^table_creature\.speeds\.[a-z_]+$/,
+    text: 'Cada deslocamento vai de 0 a 180 m (vazio é o da base).',
+  },
+  { shape: /^table_creature\.size$/, text: 'Escolha um tamanho da lista, ou deixe o da base.' },
+  {
+    shape: /^table_creature\.text_actions$/,
+    reason: 'limit',
+    text: 'No máximo 8 ações em texto. Remova uma para pôr outra.',
+  },
+  {
+    shape: /^table_creature\.text_actions\[\]\.text_pt$/,
+    text: 'O texto da ação tem de 1 a 4.000 letras.',
+  },
+  {
+    shape: /^table_creature\.mending_dice$/,
+    text: 'Consertar devolve de 1 a 20 dados (d4, d6, d8, d10, d12, d20 ou d100), sem bônus, como 2d6.',
+  },
+  {
     shape: /^table_creature\.damage_mods$/,
     reason: 'limit',
     text: 'No máximo 12 linhas de resistência, imunidade ou vulnerabilidade. Remova uma para pôr outra.',

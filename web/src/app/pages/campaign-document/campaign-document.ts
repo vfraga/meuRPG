@@ -1,6 +1,5 @@
 import {
   Component,
-  DestroyRef,
   ElementRef,
   Injector,
   afterNextRender,
@@ -23,13 +22,15 @@ import { describeConnectError } from '../../core/connect/connect-errors';
 import { GalleryClient } from '../../core/images/gallery-client';
 import type { MarkdownRefs, RefOpen } from '../../shared/markdown/markdown-view';
 import { formatClock } from '../../shared/session-time/session-time';
-import { DocDialog } from './doc-dialog/doc-dialog';
+import { LeaveDialog } from '../../shared/leave-question/leave-dialog';
+import { LeaveQuestion } from '../../shared/leave-question/leave-question';
 import { DocumentClient, DocumentLinks } from '../../shared/campaign-document/document-clients';
 import { DocumentEditor } from './document-editor/document-editor';
 import { editedLine, whenText } from '../../shared/campaign-document/document-format';
 import { DocumentRead } from './document-read/document-read';
 import { DocumentMapDialog } from './map-dialog/map-dialog';
 import { DocumentSheetDialog } from './sheet-dialog/sheet-dialog';
+import { askOnSignOut } from '../../shared/leave-question/ask-on-sign-out';
 
 type PageState =
   | { status: 'loading' }
@@ -48,20 +49,20 @@ type PageState =
  * da campanha."; a non-member and a campaign that does not exist both get
  * `not_found` and the same "Campanha não encontrada" (ADR-0011).
  *
- * The page owns the document and the mode. Leaving edit mode with unsaved
- * text asks first (the route's `canDeactivate` calls `confirmLeave`): never a
- * `beforeunload` dialog. The links in the text resolve through the
+ * The page owns the document and the mode. Leaving with unsaved text asks
+ * first: the route's `canDeactivate` and "Sair" call `confirmLeave`, and a
+ * reload or a closed tab gets the browser's own question. The links in the text resolve through the
  * ordinary maps, characters and gallery calls (`refs`), so a link to
  * something deleted shows "(mapa apagado)" and an image "Imagem apagada".
  */
 @Component({
   selector: 'app-campaign-document',
   imports: [
-    DocDialog,
     DocumentEditor,
     DocumentMapDialog,
     DocumentRead,
     DocumentSheetDialog,
+    LeaveDialog,
     MatButtonModule,
     MatIconModule,
     MatProgressSpinnerModule,
@@ -86,7 +87,6 @@ export class CampaignDocumentPage {
   protected readonly refs = signal<MarkdownRefs | null>(null);
   protected readonly savedAt = signal('');
   protected readonly opened = signal<RefOpen | null>(null);
-  protected readonly leaving = signal(false);
   protected readonly announcement = signal('');
 
   protected readonly title = computed(() =>
@@ -107,9 +107,20 @@ export class CampaignDocumentPage {
   private readonly editor = viewChild(DocumentEditor);
   private readonly editButton = viewChild('editButton', { read: ElementRef<HTMLButtonElement> });
   private trigger: HTMLElement | null = null;
-  private leaveResolve: ((leave: boolean) => void) | null = null;
+  /** "Sair sem salvar?" with unsaved text, and the browser's own question on a reload. */
+  protected readonly leave = new LeaveQuestion(
+    () =>
+      this.mode() === 'edit' && this.editor()?.hasUnsavedChanges()
+        ? {
+            lost: 'O texto que você escreveu ainda não foi salvo.',
+            detail: 'Se sair agora, o rascunho se perde: ele fica só neste navegador, na memória.',
+          }
+        : null,
+    { browser: true },
+  );
 
   constructor() {
+    askOnSignOut(() => this.confirmLeave());
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       const id = params.get('id');
       if (id) {
@@ -117,7 +128,6 @@ export class CampaignDocumentPage {
         this.load(id);
       }
     });
-    inject(DestroyRef).onDestroy(() => this.leaveResolve?.(true));
   }
 
   protected load(campaignId = this.campaignId()): void {
@@ -224,25 +234,7 @@ export class CampaignDocumentPage {
 
   /** For the route guard: true when it is fine to leave. */
   confirmLeave(): boolean | Promise<boolean> {
-    if (this.mode() !== 'edit' || !this.editor()?.hasUnsavedChanges()) {
-      return true;
-    }
-    this.trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    this.leaving.set(true);
-    return new Promise<boolean>((resolve) => {
-      this.leaveResolve = resolve;
-    });
-  }
-
-  protected answerLeave(leave: boolean): void {
-    this.leaving.set(false);
-    const resolve = this.leaveResolve;
-    this.leaveResolve = null;
-    resolve?.(leave);
-    if (!leave) {
-      this.trigger?.focus();
-    }
-    this.trigger = null;
+    return this.leave.confirm();
   }
 
   private announce(text: string): void {

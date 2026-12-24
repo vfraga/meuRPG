@@ -92,9 +92,10 @@ enum RollModeKind {
 // "Atacante não visto", "Envenenado". The server leaves out a note that rests on
 // something the caller may not read (RN-10).
 message RollNote {
-  // A stable key ("help", "unseen_attacker", "poisoned").
+  // A stable key ("help", "unseen_attacker", "poisoned"; "effect_bonus" for a number an effect added).
   string kind = 1;
-  // The Portuguese sentence of the circumstance.
+  // The Portuguese sentence of the circumstance, or the effect and what it added ("Orientação +1d4: 3",
+  // "Passos sem Pegadas +10"). An effect the master hides reads "Outra fonte" to a player.
   string label_pt = 2;
   // True when the circumstance gives advantage, false when it gives
   // disadvantage.
@@ -110,6 +111,8 @@ message CheckRoll {
   // The d20 faces: one for a normal roll, two (the pair) for advantage or
   // disadvantage. `total` counts the one that applies.
   repeated int32 faces = 3;
+  // The roller's own number for the check. In an asked check or saving throw (the group check) what the effects on the
+  // character add is not in it: it counts in `total` and each one is a note of `notes` (kind "effect_bonus").
   int32 modifier = 4;
   int32 total = 5;
   // True when the dice were physical and the player typed the faces.

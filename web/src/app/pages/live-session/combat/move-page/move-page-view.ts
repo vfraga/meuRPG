@@ -71,6 +71,10 @@ export interface JumpScene {
   readonly cost: number;
   readonly combatants: readonly Combatant[];
   readonly trapName: string;
+  /** "O Canhão" when a commanded creature jumps; empty for the player's "você". */
+  readonly who?: string;
+  /** "O salto do Canhão", for the same creature. */
+  readonly jumpOf?: string;
 }
 
 function highJumpSummary(scene: JumpScene): MoveSummary {
@@ -84,7 +88,7 @@ function highJumpSummary(scene: JumpScene): MoveSummary {
   return {
     kind: 'ok',
     title: `Saltar ${metersFixed(h / DFT_PER_FT)}`,
-    detail: `Você sobe sem mudar de quadrado, para agarrar uma borda. ${afterLeftText(Math.max(scene.leftHere - h, 0))}`,
+    detail: `${scene.who || 'Você'} sobe sem mudar de quadrado, para agarrar uma borda. ${afterLeftText(Math.max(scene.leftHere - h, 0))}`,
     warning: '',
     trap: '',
   };
@@ -95,7 +99,7 @@ function highJumpSummary(scene: JumpScene): MoveSummary {
 function blockedLanding(scene: JumpScene, to: Square): MoveSummary | null {
   const read = scene.verdict;
   if (read?.kind === 'refused' && read.reason === MoveRefusal.NO_ROOM_TO_DRAG) {
-    const text = refusalText(read, scene.left);
+    const text = refusalText(read, scene.left, scene.who);
     if (text) {
       return refused(text.title, text.detail);
     }
@@ -118,8 +122,8 @@ function tooFarLanding(scene: JumpScene): MoveSummary | null {
   return refused(
     'Longe demais',
     scene.cost > scene.limit
-      ? `Seu salto vai até ${metersFixed(scene.limit / DFT_PER_FT)}. Escolha um quadrado dentro do círculo.`
-      : `Você só tem ${metersFixed(scene.left / DFT_PER_FT)} de movimento. Escolha um quadrado dentro do círculo.`,
+      ? `${scene.jumpOf || 'Seu salto'} vai até ${metersFixed(scene.limit / DFT_PER_FT)}. Escolha um quadrado dentro do círculo.`
+      : `${scene.who || 'Você'} só tem ${metersFixed(scene.left / DFT_PER_FT)} de movimento. Escolha um quadrado dentro do círculo.`,
   );
 }
 
@@ -129,7 +133,7 @@ function longJumpSummary(scene: JumpScene): MoveSummary {
     return IDLE_SUMMARY;
   }
   if (to.col === scene.origin.col && to.row === scene.origin.row) {
-    return refused('Você já está aqui', 'Toque no quadrado onde quer cair.');
+    return refused(`${scene.who || 'Você'} já está aqui`, 'Toque no quadrado onde quer cair.');
   }
   const stopped = blockedLanding(scene, to) ?? tooFarLanding(scene);
   if (stopped) {
@@ -145,8 +149,9 @@ function longJumpSummary(scene: JumpScene): MoveSummary {
       scene.cost,
       read?.kind === 'ok' ? read.square.leftAfterDft : null,
       scene.trapName,
+      scene.who,
     ),
-    warning: names.length > 0 ? provokeWarning(names, 'salto') : '',
+    warning: names.length > 0 ? provokeWarning(names, 'salto', scene.who) : '',
     trap: scene.trapName,
   };
 }
@@ -164,6 +169,7 @@ export function walkSummary(
   combatants: readonly Combatant[],
   /** "A pé." or "Voando." for a creature that may choose. */
   way = '',
+  who = '',
 ): MoveSummary {
   if (!to || !v || v.kind === 'unknown') {
     return IDLE_SUMMARY;
@@ -183,7 +189,7 @@ export function walkSummary(
       ...(extra.parts.length > 0 ? { extra } : {}),
     };
   }
-  const text = refusalText(v, left);
+  const text = refusalText(v, left, who);
   return text ? { kind: 'refused', ...text, warning: '', trap: '' } : IDLE_SUMMARY;
 }
 
@@ -227,13 +233,14 @@ export function leadOf(
   left: number,
   total: number,
   used: number,
+  who = '',
 ): string {
   let ask = 'Toque num quadrado destacado.';
   if (jumping) {
     ask = kind === 'long' ? 'Toque no quadrado onde quer cair.' : '';
   }
   const squares = jumping ? null : reachSquares(left / DFT_PER_FT);
-  return [leftLine(left, total, used, squares), ask].filter(Boolean).join(' ');
+  return [leftLine(left, total, used, squares, who), ask].filter(Boolean).join(' ');
 }
 
 /** The footer button's words. */
@@ -437,4 +444,9 @@ export function cappedMovement(fetched: number | undefined, live: number | undef
     return live ?? 0;
   }
   return live === undefined ? fetched : Math.min(fetched, live);
+}
+
+/** A long jump whose move is fine but warns: it leaves an enemy's reach, so Desengajar may be chosen with it. */
+export function provokesOnJump(jumping: boolean, kind: JumpMode, summary: MoveSummary): boolean {
+  return jumping && kind === 'long' && summary.kind === 'ok' && !!summary.warning;
 }

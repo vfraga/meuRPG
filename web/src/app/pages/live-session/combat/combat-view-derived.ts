@@ -27,7 +27,6 @@ import type { OfferMark } from '../../../shared/combat-map/combat-map';
 import { masterDamages } from '../../../core/combat/attack-flow';
 import { isDead, isDown, isPlayer } from '../../../core/combat/combat-view';
 import type { TabItem } from '../../../shared/tab-list/tab-list';
-import { masterWaitNote } from '../../../core/combat/auto-pass';
 import {
   coverAgainst,
   creatureTrapNotes,
@@ -411,7 +410,7 @@ export abstract class CombatViewDerivedDirective extends CombatViewStateDirectiv
     if (this.sunPainting()) {
       return SUN_PAINTING_WAIT;
     }
-    return masterWaitNote(e, this.autoLeft(), (id) => this.info().get(id)?.playerName ?? '');
+    return this.autoPass.note(e, (id) => this.info().get(id)?.playerName ?? '');
   });
   /** The reactors drawn on the map for whoever answers, with the square the mover left. */
   protected readonly offerMarks = computed<readonly OfferMark[]>(() => {

@@ -19,6 +19,7 @@ import {
   type Encounter,
   EncounterStatus,
 } from '../../../../../gen/meurpg/play/v1/combat_pb';
+import { rollsInitiative } from '../../../../core/combat/combat-view';
 import type { HeldQuestions } from '../../../../core/held-rolls/held-questions';
 import { HeldQuestion } from '../../held-questions/held-question';
 import { InitiativeButtons } from '../initiative-by-master/initiative-buttons';
@@ -26,7 +27,7 @@ import { InitiativeFace } from '../initiative-by-master/initiative-face';
 
 /** In a running fight, a combatant the master sees with no initiative: it is missing, not masked. */
 export function lacksInitiative(e: Encounter, c: Combatant): boolean {
-  return e.status === EncounterStatus.ACTIVE && c.initiative === undefined;
+  return e.status === EncounterStatus.ACTIVE && rollsInitiative(c) && c.initiative === undefined;
 }
 
 /** "Falta a iniciativa", where the initiative and the armor class are: bold in the warning ink. */

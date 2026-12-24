@@ -3,6 +3,7 @@ package damagesteps
 import (
 	"bytes"
 	"encoding/json"
+	"maps"
 	"testing"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
@@ -228,5 +229,26 @@ func TestInstantDeathCountsTheBeastAndTheTemporaryHitPoints(t *testing.T) {
 	}
 	if none := InstantDeath(nil); none != nil {
 		t.Errorf("InstantDeath(nil) = %v, want nil", none)
+	}
+}
+
+// Half for a save is taken once, on the total: the damage of each type sums to what lands.
+func TestHalveByTypeSumsToWhatLands(t *testing.T) {
+	t.Parallel()
+	for name, tc := range map[string]struct {
+		byType map[string]int
+		amount int
+		want   map[string]int
+	}{
+		"one type":                          {map[string]int{"damage-type:fire": 11}, 5, map[string]int{"damage-type:fire": 5}},
+		"two odd types, the rest on larger": {map[string]int{"damage-type:cold": 5, "damage-type:fire": 7}, 6, map[string]int{"damage-type:cold": 2, "damage-type:fire": 4}},
+		"even types":                        {map[string]int{"damage-type:cold": 4, "damage-type:fire": 6}, 5, map[string]int{"damage-type:cold": 2, "damage-type:fire": 3}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			if got := HalveByType(tc.byType, tc.amount); !maps.Equal(got, tc.want) {
+				t.Errorf("HalveByType(%v, %d) = %v, want %v", tc.byType, tc.amount, got, tc.want)
+			}
+		})
 	}
 }

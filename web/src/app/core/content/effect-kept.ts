@@ -29,6 +29,18 @@ export function keptToInit(kept: TableEffect): EffectInit {
   return out as EffectInit;
 }
 
+/** A spell_modifier's bonus damage is a fixed number or dice, never both: what is typed in one clears the other. */
+export function oneAmount(d: EffectDraft, name: string): EffectDraft {
+  if (d.type !== 'spell_modifier') {
+    return d;
+  }
+  if (name === 'value' && d.value !== '') {
+    return { ...d, dice: '', diceSides: 0 };
+  }
+  const die = (name === 'dice' && d.dice !== '') || (name === 'dice_sides' && d.diceSides !== 0);
+  return die ? { ...d, value: '' } : d;
+}
+
 /** The numbers of a kept effect, as the lines the editor shows in place of its fields: [label, text]. A closed-list key is
  * shown by `nameOf` (the Portuguese name the menu gives it, the key when it does not know it). */
 export function keptLines(

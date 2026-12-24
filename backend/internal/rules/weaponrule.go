@@ -195,8 +195,9 @@ func (x effectCompiler) pseudoWeapon() error {
 	return nil
 }
 
-// weaponFacts is what the filters of a weapon rule ask of a weapon line.
+// weaponFacts is what the filters of a weapon rule ask of a weapon line, with the line's key.
 type weaponFacts struct {
+	key string
 	// name is the line's Portuguese name, folded (foldPT).
 	name           string
 	melee, finesse bool
@@ -237,6 +238,9 @@ type weaponTuning struct {
 // ability the line attacks and hurts with before the rules.
 func (x *deriver) tuneWeapon(ability Ability, f weaponFacts) weaponTuning {
 	t := weaponTuning{attackAbility: ability, damageAbility: ability}
+	if !slices.ContainsFunc(x.tuned, func(o weaponFacts) bool { return o.key == f.key }) {
+		x.tuned = append(x.tuned, f)
+	}
 	for _, a := range x.active {
 		e := a.effect
 		if e.Type != "weapon_rule" || !e.matchesWeapon(f) || !x.applies(a) {
@@ -293,7 +297,7 @@ func (x *deriver) pseudoWeapon(a activeEffect, n int) {
 	e := a.effect
 	melee := e.Weapon == WeaponMelee
 	ab := Ability(e.Ability)
-	t := x.tuneWeapon(ab, weaponFacts{name: foldPT(strings.TrimSpace(e.AttackName)), melee: melee})
+	t := x.tuneWeapon(ab, weaponFacts{key: PseudoWeaponKey(a.owner, n), name: foldPT(strings.TrimSpace(e.AttackName)), melee: melee})
 	prof := x.prof // a pseudo-weapon counts as a weapon the character is proficient with
 	line := Attack{
 		Key: PseudoWeaponKey(a.owner, n), Name: e.AttackName, NamePT: e.AttackName, Kind: "weapon", Ability: t.attackAbility,

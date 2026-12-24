@@ -36,6 +36,16 @@ export function afterWhom(e: Encounter, members: readonly Combatant[]): string {
   return 'antes de todos';
 }
 
+/** " Ele age depois do Goblin."; one that acts with the owner's bonus action has no place in the order (#874). */
+function whenTheyAct(e: Encounter, creatures: readonly Combatant[]): string {
+  const several = creatures.length > 1;
+  if (creatures[0].actsOnOwnerBonus) {
+    return ` ${several ? 'Eles agem' : 'Ele age'} com a sua ação bônus.`;
+  }
+  const who = several ? 'Eles agem juntos,' : 'Ele age';
+  return ` ${who} ${afterWhom(e, creatures)}.`;
+}
+
 /** The sentence and the creatures of a casting's result, from the combat the answer carries. */
 export function summonResult(e: Encounter, ids: readonly string[]): SummonResult {
   const creatures = ids.flatMap((id) => e.combatants.find((c) => c.id === id) ?? []);
@@ -56,8 +66,5 @@ export function summonResult(e: Encounter, ids: readonly string[]): SummonResult
       ? ` (${several ? together : 'um d20'}: ${first.initiativeFace} ${first.initiativeBonus < 0 ? '−' : '+'} ${Math.abs(first.initiativeBonus)})`
       : '';
   const enters = `${who} ${several ? 'entram' : 'entra'} no combate${total === undefined ? '' : ` com iniciativa ${total}`}${roll}.`;
-  const acts = several
-    ? ` Eles agem juntos, ${afterWhom(e, creatures)}.`
-    : ` Ele age ${afterWhom(e, creatures)}.`;
-  return { text: tight(enters + acts), creatures };
+  return { text: tight(enters + whenTheyAct(e, creatures)), creatures };
 }
