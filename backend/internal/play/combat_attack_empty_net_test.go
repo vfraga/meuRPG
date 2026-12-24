@@ -18,7 +18,8 @@ const netKey = "equipment:net"
 func netFight(t *testing.T, onTurn string) (*giantTable, *playv1.Encounter) {
 	t.Helper()
 	g := newGiantTable(t, rules.ExtraDamageAnyTarget)
-	return g, g.passTo(t, g.castersFight(t, 1), onTurn)
+	e := g.passTo(t, g.castersFight(t, 1), onTurn)
+	return g, e
 }
 
 // readersOfBrisa are the master, the target's player and another player: Brisa is the target of every Net here.
