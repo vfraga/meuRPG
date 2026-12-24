@@ -172,27 +172,33 @@ func TestEmptyHit_ABeastFormsWeb(t *testing.T) {
 	a.wantEmptyHit(t, e, "Sálvia", pendingApplied)
 }
 
+// wantPlainLine requires one attack among what the reader's log says: a hit, and nothing of a damage.
+func wantPlainLine(t *testing.T, reader string, log []*playv1.CombatLogEntry) {
+	t.Helper()
+	var lines []*playv1.CombatLogEntry
+	for _, entry := range log {
+		if entry.GetKind() == playv1.CombatLogKind_COMBAT_LOG_KIND_ATTACK {
+			lines = append(lines, entry)
+		}
+	}
+	if len(lines) != 1 {
+		t.Errorf("%s reads the attack lines %v, want one", reader, lines)
+		return
+	}
+	if got := lines[0].GetOutcome(); got != playv1.AttackOutcome_ATTACK_OUTCOME_HIT {
+		t.Errorf("%s reads the outcome %v, want a hit", reader, got)
+	}
+	if got := lines[0].GetDamage(); got != nil {
+		t.Errorf("%s reads a damage on a hit with none: %v", reader, got)
+	}
+}
+
 // wantPlainHit requires the line of the only attack to say the hit and nothing of a damage, for each reader, and the table screen
 // to say the same. The table screen shows the combat.
 func (a *armed) wantPlainHit(t *testing.T, e *playv1.Encounter, when string, readers map[string]*user) {
 	t.Helper()
 	for who, u := range readers {
-		var lines []*playv1.CombatLogEntry
-		for _, entry := range a.logEntries(t, u, e) {
-			if entry.GetKind() == playv1.CombatLogKind_COMBAT_LOG_KIND_ATTACK {
-				lines = append(lines, entry)
-			}
-		}
-		if len(lines) != 1 {
-			t.Errorf("%s, %s reads the attack lines %v, want one", when, who, lines)
-			continue
-		}
-		if got := lines[0].GetOutcome(); got != playv1.AttackOutcome_ATTACK_OUTCOME_HIT {
-			t.Errorf("%s, %s reads the outcome %v, want a hit", when, who, got)
-		}
-		if got := lines[0].GetDamage(); got != nil {
-			t.Errorf("%s, %s reads a damage on a hit with none: %v", when, who, got)
-		}
+		wantPlainLine(t, when+", "+who, a.logEntries(t, u, e))
 	}
 	var shown []string
 	for _, line := range a.mustGetScreen(t).GetStage().GetCombat().GetLog() {
