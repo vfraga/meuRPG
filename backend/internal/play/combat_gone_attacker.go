@@ -56,15 +56,6 @@ func attackerOf(ctx context.Context, c *combatTx, cs []playdb.Combatant, p playd
 	return attacker, err
 }
 
-// mayRollFor refuses who may not roll the damage of the attacker. A creature that left is on nobody's page, so who does not
-// play it is told that it is not there.
-func (v combatViewer) mayRollFor(attacker playdb.Combatant) error {
-	if attacker.ID == "" || !v.sees(attacker) || (attacker.Dismissed && !v.master && !v.owns(attacker)) {
-		return errCombatantNotFound()
-	}
-	return v.mayAct(attacker)
-}
-
 // ownsGone says the attacker is a creature of who's, a player's character, that left the fight: its damages are listed with
 // the character's own.
 func ownsGone(who, attacker playdb.Combatant) bool {

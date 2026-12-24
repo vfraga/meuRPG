@@ -168,6 +168,19 @@ func (v combatViewer) listsDamageOf(attacker, who playdb.Combatant) bool {
 	return v.master || attacker.ID == who.ID || ownsGone(who, attacker)
 }
 
+// missesGone says c left the fight and is not on the caller's page: only its player and the master still settle what it did.
+func (v combatViewer) missesGone(c playdb.Combatant) bool {
+	return c.Dismissed && !v.master && !v.owns(c)
+}
+
+// mayRollFor refuses who may not roll the damage of the attacker.
+func (v combatViewer) mayRollFor(attacker playdb.Combatant) error {
+	if attacker.ID == "" || !v.sees(attacker) || v.missesGone(attacker) {
+		return errCombatantNotFound()
+	}
+	return v.mayAct(attacker)
+}
+
 // readsKnownWalls says the viewer reads the walls the player knows of; the master judges, and reads none.
 func (v combatViewer) readsKnownWalls() bool { return !v.master }
 

@@ -65,7 +65,7 @@ internal/play/combat_contests_view.go (*contestReader).surpriseView flag 1
 internal/play/combat_cover.go coverPool flag 1
 internal/play/combat_creature_plan.go shownKey flag 1
 internal/play/combat_creature_rider.go (*Service).decorateCreatureRiders role 1
-internal/play/combat_creatures.go (*Service).discardDamageOf mint 2
+internal/play/combat_creatures.go (*Service).discardDamageOf mint 1
 internal/play/combat_damage.go (*damageFlow).findParties mint 1
 internal/play/combat_damage.go (*damageFlow).land mint 1
 internal/play/combat_damage.go (*damageFlow).rollParts flag 1
@@ -185,7 +185,7 @@ internal/play/combat_opportunity_answer.go answerInTx mint 1
 internal/play/combat_opportunity_reactors.go (*combatViewer).exact flag 1 # permanent: a combatViewer question
 internal/play/combat_opportunity_view.go (*Service).offerForViewer flag 1
 internal/play/combat_partedit.go (*Service).RemoveDamagePart mint 1
-internal/play/combat_partedit.go (*Service).removePartWrite mint 2
+internal/play/combat_partedit.go (*Service).removePartWrite mint 1
 internal/play/combat_parts.go (*Service).pendingView flag 5
 internal/play/combat_pending_view.go (*Service).readPending flag 1
 internal/play/combat_protection.go (*Service).answerProtection flag 3
@@ -219,7 +219,6 @@ internal/play/combat_reaction_log.go (*reactionFacts).hellishRebuke flag 1
 internal/play/combat_reaction_log.go (*reactionFacts).resistedConcentration flag 1
 internal/play/combat_reaction_log.go (*reactionFacts).uncannyDodge flag 1
 internal/play/combat_reaction_log.go fallText flag 1
-internal/play/combat_reaction_parry.go (*Service).answerParry mint 1
 internal/play/combat_reaction_parry.go (*Service).passParry flag 3
 internal/play/combat_reaction_parry.go (*Service).useParry flag 3
 internal/play/combat_reaction_parry.go (*reactionFacts).parry flag 1
@@ -227,7 +226,6 @@ internal/play/combat_reaction_parry.go (*windowView).parryPrompt flag 1
 internal/play/combat_reaction_rpc.go (*Service).answerMasterCheck role 1
 internal/play/combat_reaction_rpc.go (*Service).answerOpportunityOffer role 1
 internal/play/combat_reaction_rpc.go (*Service).answerShield flag 2
-internal/play/combat_reaction_rpc.go (*Service).answerShield mint 1
 internal/play/combat_reaction_rpc.go (*Service).markRolling role 1
 internal/play/combat_reaction_view.go (*Service).reactionView flag 1
 internal/play/combat_reaction_view.go (*windowView).concentrationPrompt flag 1
@@ -247,7 +245,6 @@ internal/play/combat_reaction_view_more.go (*windowView).protectionPrompt flag 1
 internal/play/combat_reactions.go (*Service).UseReaction flag 1
 internal/play/combat_reactions.go (*Service).legacyShieldPrompt flag 2
 internal/play/combat_reactions.go (*Service).passShield flag 2
-internal/play/combat_reactions.go (*Service).reactionTarget mint 1
 internal/play/combat_reactions.go (*Service).useShield flag 2
 internal/play/combat_resources.go (*Service).inspirationRefusal flag 1
 internal/play/combat_resources.go (*Service).layOnHandsAnswer flag 1
@@ -325,6 +322,7 @@ internal/play/combat_view.go (combatViewer).hidesSource flag 1 # permanent: a co
 internal/play/combat_view.go (combatViewer).listsDamageOf flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).mayGoPast flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).mayJumpPastLimit flag 1 # permanent: a combatViewer question
+internal/play/combat_view.go (combatViewer).missesGone flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).mustStandUpFirst flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).owns flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).readsFailureCause flag 1 # permanent: a combatViewer question
