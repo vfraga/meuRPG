@@ -24,6 +24,8 @@ LABELS = {"number", "acted", "needs-word", "story", "choice"}
 MOMENTS = {"check", "save", "attack", "damage", "cast", "turn", "initiative", "rest", "downtime", "always"}
 CUT = " [...] "  # between two sentences of the SRD that do not follow each other
 WHO = {"player", "master", "both"}
+# The content cuts or rewords these: their deciding sentence is the SRD's own, checked against the SRD's text only.
+SRD_ONLY = {"feature:aura-improvements"} | {"feature:spellcasting-" + c for c in ("cleric", "druid", "paladin", "wizard")}
 # Reminders that code writes, not the effects (rules/choiceeffects.go, elementalAffinityHints).
 SHOWN_BY_CODE = {"feature:elemental-affinity"}
 
@@ -141,7 +143,7 @@ def check():
         if not set(labels) <= LABELS or len(set(labels)) != len(labels):
             bad.append(f"{k}: label {r['label']}")
         parts = r["srd_sentence"].split(CUT)
-        if not all(norm(p) and norm(p) in norm(" ".join(want[k]["desc"])) for p in parts):
+        if k not in SRD_ONLY and not all(norm(p) and norm(p) in norm(" ".join(want[k]["desc"])) for p in parts):
             bad.append(f"{k}: the sentence is not the feature's")
         share = min(in_srd(p, text) for p in parts)
         exact += share == 1.0
