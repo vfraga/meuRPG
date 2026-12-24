@@ -67,6 +67,12 @@ func (l *lockSpy) ReviveInCombat(ctx context.Context, tx pgx.Tx, campaignID, cha
 	return enc, err
 }
 
+func (l *lockSpy) SettleCombatOf(ctx context.Context, tx pgx.Tx, campaignID, characterID, actorUserID string, at time.Time, t sessiontell.Tell) error {
+	err := l.ReviewHost.SettleCombatOf(ctx, tx, campaignID, characterID, actorUserID, at, t)
+	l.note(err)
+	return err
+}
+
 // gearRace is one gear path to race against a combat write on the same character.
 type gearRace struct {
 	a           *armed
@@ -187,6 +193,34 @@ func reviveRace(t *testing.T) gearRace {
 func TestReviveTakesTheSessionBeforeTheCharacter(t *testing.T) {
 	t.Parallel()
 	runGearRace(t, reviveRace(t))
+}
+
+// markDeadRace is MarkCharacterDead of a fighter in the fight: it writes the character and then settles the combat.
+func markDeadRace(t *testing.T) gearRace {
+	t.Helper()
+	a := newCastingParty(t)
+	a.threeAndAGoblin(t)
+	return gearRace{
+		a: a, characterID: a.toren.GetId(),
+		act: func() error {
+			_, err := a.master.characters.MarkCharacterDead(t.Context(), connect.NewRequest(&charactersv1.MarkCharacterDeadRequest{
+				CampaignId: a.campaignID, CharacterId: a.toren.GetId(),
+			}))
+			return err
+		},
+		verify: func(t *testing.T) {
+			t.Helper()
+			if got := a.caio.character(t, a.toren).GetState(); got != charactersv1.CharacterState_CHARACTER_STATE_DEAD {
+				t.Errorf("the state = %v, want dead", got)
+			}
+		},
+	}
+}
+
+// TestMarkDeadTakesTheSessionBeforeTheCharacter is the same race for MarkCharacterDead.
+func TestMarkDeadTakesTheSessionBeforeTheCharacter(t *testing.T) {
+	t.Parallel()
+	runGearRace(t, markDeadRace(t))
 }
 
 // choicesRace is CompleteCharacterChoices of a fighter whose fighting style is open (the master took the pick out of its sheet).

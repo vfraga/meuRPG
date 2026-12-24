@@ -38,6 +38,8 @@ const (
 	EffectDurationUntilDismissed = "until_dismissed"
 	// EffectDurationLongRest lasts until a long rest.
 	EffectDurationLongRest = "long_rest"
+	// EffectAnchorCaster anchors a turn's duration on the caster.
+	EffectAnchorCaster = "caster"
 )
 
 // RoundsPerMinute is the SRD's length of a minute in rounds: a round is about
@@ -82,6 +84,12 @@ const (
 	// ModifierAttackDisadvantage gives the creature's attack rolls disadvantage. With Once, its
 	// next attack roll spends the effect, hit or miss (Vicious Mockery). It takes no other field.
 	ModifierAttackDisadvantage = "attack_disadvantage"
+	// ModifierNoHealing makes the creature regain no hit points (Chill Touch): a heal is spent and gives back 0.
+	// Temporary hit points, a raised maximum and the master's correction are not healing. It takes no other field.
+	ModifierNoHealing = "no_healing"
+	// ModifierAttackedAdvantage gives advantage on the attack rolls against the creature. With Once, the next
+	// one spends the effect, hit or miss (Guiding Bolt). It takes no other field.
+	ModifierAttackedAdvantage = "attacked_advantage"
 	// ModifierRollBonus adds a flat Value to the rolls of AppliesTo (a +1 to attack rolls). It is not the die of
 	// roll_die, and it is not check_bonus, which is for one skill.
 	ModifierRollBonus = "roll_bonus"
@@ -196,6 +204,9 @@ type EffectModifier struct {
 	// the bearer when the aura is put on (Value is then 0); ValueMin is the least it is (Aura of Protection).
 	ValueAbility string `json:"value_ability,omitempty"`
 	ValueMin     int    `json:"value_min,omitempty"`
+	// SaveAbilities limits a roll_bonus of saving throws to those abilities (Slow: -2 on Dexterity saves only). Only the
+	// SRD file writes it: a table spell has no field for it.
+	SaveAbilities []string `json:"save_abilities,omitempty"`
 	// Skill is the skill key of ModifierCheckBonus ("skill:stealth").
 	Skill string `json:"skill,omitempty"`
 	// Abilities are the ability keys of ModifierSaveAdvantage and ModifierCheckAdvantage.
@@ -205,7 +216,8 @@ type EffectModifier struct {
 	ExceptSource bool `json:"except_source,omitempty"`
 	// Once says the die is spent on the first roll it is added to, and the effect ends with it
 	// (Guidance, Resistance); on ModifierAttackDisadvantage, that the next attack roll spends it
-	// (Vicious Mockery: the effect stays, spent, until its clock ends it).
+	// (Vicious Mockery: the effect stays, spent, until its clock ends it); on ModifierAttackedAdvantage, that
+	// the next attack roll against the creature spends it (Guiding Bolt).
 	Once bool `json:"once,omitempty"`
 	// Choose says the caster picks the ability when casting (Enhance Ability).
 	Choose bool `json:"choose,omitempty"`
@@ -251,6 +263,8 @@ type EffectModifier struct {
 type EffectDuration struct {
 	Kind   string `json:"kind"`
 	Rounds int    `json:"rounds,omitempty"`
+	// Anchor is whose turn ends an effect that lasts until a turn: EffectAnchorCaster, or empty for the target's.
+	Anchor string `json:"anchor,omitempty"`
 }
 
 // EffectSave is the saving throw an effect asks again: at the end of the
@@ -263,8 +277,12 @@ type EffectSave struct {
 	OnPass string `json:"on_pass,omitempty"`
 	OnFail string `json:"on_fail,omitempty"`
 	// OnDamage says the save is asked again each time the target takes damage, with
-	// advantage (Hideous Laughter).
+	// advantage when DamageAdvantage says so (Hideous Laughter).
 	OnDamage bool `json:"on_damage,omitempty"`
+	// DamageAdvantage gives advantage on the save the damage asks; only with OnDamage.
+	DamageAdvantage bool `json:"damage_advantage,omitempty"`
+	// NotePT is a sentence the save's window adds, for what the app does not judge (Fear: who sees the caster).
+	NotePT string `json:"note_pt,omitempty"`
 }
 
 // EffectTrigger is damage an effect deals to a creature, with no saving throw: at the start of
@@ -313,13 +331,27 @@ type EffectDef struct {
 	Trigger   *EffectTrigger `json:"turn_trigger,omitempty"`
 	// Applies says which targets get the effect when a spell is cast: "all" (Bless,
 	// Haste), "failed_save" (Bane, Hold Person: the ones that failed the save the
-	// spell asks) or "hit" (Acid Arrow: the ones the spell attack hit).
+	// spell asks), "hit" (Acid Arrow: the ones the spell attack hit) or "pool" (Sleep: the ones the
+	// pool of hit points reached; the condition is the one effects/spells.json gives the spell).
 	Applies string `json:"applies,omitempty"`
 	// EndsOn is what the bearer's own doing ends the effect with (EndsOnAttack, EndsOnCast): Invisibility
 	// ends for a target that attacks or casts a spell. Empty: nothing the bearer does ends it.
 	EndsOn []string `json:"ends_on,omitempty"`
-	// TargetType limits the targets to a creature type ("humanoid": Hold Person).
+	// ConditionChoice are the conditions the caster picks one of when casting (Blindness/Deafness): the effect
+	// gives that one and is read as that condition is (Content.PickedEffect). With it, Conditions is empty.
+	ConditionChoice []string `json:"condition_choice,omitempty"`
+	// PerTarget gives each creature the spell holds (of a pool or of a charm) an effect of its own, so that the
+	// master ends one alone.
+	PerTarget bool `json:"per_target,omitempty"`
+	// EndsOnDamage ends the effect on a creature that takes damage, and on no other: EndsOnAnyDamage (Sleep) or
+	// EndsOnCasterSideDamage, only from someone on the caster's side (Charm Person).
+	EndsOnDamage string `json:"ends_on_damage,omitempty"`
+	// TargetType limits the targets to a creature type ("humanoid": Hold Person; "beast": Animal Friendship).
 	TargetType string `json:"target_type,omitempty"`
+	// MaxIntelligence is the highest Intelligence score the effect takes hold of; 0 is no limit.
+	MaxIntelligence int `json:"max_intelligence,omitempty"`
+	// FightAdvantage gives advantage on the save to a target fighting the caster or its side.
+	FightAdvantage bool `json:"fight_advantage,omitempty"`
 	// OnEnd is the effect that follows when this one ends (Haste's lethargy).
 	OnEnd string `json:"on_end,omitempty"`
 	// EndsEffectsOf are the effect keys that end on the target when this one ends
@@ -371,20 +403,39 @@ type combatEffects struct {
 	effects    map[string]*EffectDef
 }
 
+// What damage ends an effect (EffectDef.EndsOnDamage).
+const (
+	EndsOnAnyDamage        = "any"
+	EndsOnCasterSideDamage = "caster_side"
+)
+
+// The creature types an effect may be limited to (EffectDef.TargetType).
+const (
+	TargetTypeHumanoid = "humanoid"
+	TargetTypeBeast    = "beast"
+)
+
+// maxAbilityScore is the highest score an ability may have (SRD 5.1).
+const maxAbilityScore = 30
+
+// EffectAppliesPool is the applies of a pool spell's effect (Sleep, Color Spray).
+const EffectAppliesPool = "pool"
+
 var (
 	effectKinds     = []string{"spell", "feature", "master"}
-	effectApplies   = []string{"all", "failed_save", "hit"}
+	effectApplies   = []string{"all", "failed_save", "hit", EffectAppliesPool}
 	effectDurations = []string{
 		EffectDurationRounds, EffectDurationUntilStartOfTurnOf, EffectDurationUntilEndOfTurnOf,
 		EffectDurationConcentration, EffectDurationUntilDismissed, EffectDurationLongRest,
 	}
-	modifierKinds = []string{ModifierRollDie, ModifierACBonus, ModifierSpeedMultiplier, ModifierSaveAdvantage, ModifierExtraAction, ModifierNoMove, ModifierNoAction, ModifierNoReaction, ModifierCheckBonus, ModifierSpeedAdd, ModifierBaseAC, ModifierCheckAdvantage, ModifierConditionImmunity, ModifierTurnTempHP, ModifierAttackDisadvantage, ModifierRollBonus, ModifierTempHP, ModifierResistance, ModifierAttackAdvantage, ModifierSaveDisadvantage, ModifierCheckDisadvantage, ModifierAura, ModifierWeaponHitDamage, ModifierAttackedDisadvantage, ModifierDuplicates, ModifierWeaponBonus, ModifierMinAC, ModifierClimbAsWalk}
+	modifierKinds = []string{ModifierRollDie, ModifierACBonus, ModifierSpeedMultiplier, ModifierSaveAdvantage, ModifierExtraAction, ModifierNoMove, ModifierNoAction, ModifierNoReaction, ModifierCheckBonus, ModifierSpeedAdd, ModifierBaseAC, ModifierCheckAdvantage, ModifierConditionImmunity, ModifierTurnTempHP, ModifierAttackDisadvantage, ModifierRollBonus, ModifierTempHP, ModifierResistance, ModifierAttackAdvantage, ModifierSaveDisadvantage, ModifierCheckDisadvantage, ModifierAura, ModifierWeaponHitDamage, ModifierAttackedDisadvantage, ModifierDuplicates, ModifierWeaponBonus, ModifierMinAC, ModifierClimbAsWalk, ModifierNoHealing, ModifierAttackedAdvantage}
 	saveAbilities = []string{"str", "dex", "con", "int", "wis", "cha"}
 	// extraActions are the standard actions an extra action may be: the keys of
 	// effects/standard_actions.json.
 	extraActions = []string{"attack", "dash", "disengage", "hide", "use-an-object"}
-	// riderDurations are the durations a spell's entry may give itself: the clock of a rider that
-	// outlasts an instantaneous spell, on its target's next turn (Vicious Mockery: until the end of
+	// riderDurations are the durations a spell's entry may give itself: the clock of the rider of an
+	// instantaneous spell or of a spell of 1 round, on the next turn of its target (Vicious Mockery:
+	// until the end of it) or, with `anchor: caster`, of its caster (Guiding Bolt: until the end of
 	// it). Any other spell's effect lasts as long as the spell does.
 	riderDurations = []string{EffectDurationUntilStartOfTurnOf, EffectDurationUntilEndOfTurnOf}
 )
@@ -456,7 +507,35 @@ func (c *content) loadEffectSpells(f *combatEffectsFile, out *combatEffects) err
 				return fmt.Errorf("%s: %s: %w", name, key, err)
 			}
 		}
+		if err := c.loadPoolEffect(def); err != nil {
+			return fmt.Errorf("%s: %s: %w", name, key, err)
+		}
 		out.spells[key] = def
+	}
+	return nil
+}
+
+// loadPoolEffect checks a spell's entry that goes with a pool of hit points and gives it the spell's
+// condition, which only effects/spells.json states.
+func (c *content) loadPoolEffect(def *EffectDef) error {
+	if def.Applies != EffectAppliesPool {
+		return nil
+	}
+	fx, ok := c.spellEffects[def.Key]
+	if !ok || fx.base.Kind != SpellKindHPPool {
+		return errors.New("applies pool is for a spell whose effects/spells.json row is hp_pool")
+	}
+	if len(def.Conditions) > 0 {
+		return errors.New("the condition of a pool spell is effects/spells.json's: leave conditions out")
+	}
+	def.Conditions = []string{fx.base.Condition}
+	return nil
+}
+
+// checkOnlySpells refuses on an entry that is not a spell's what only a spell's effect may say.
+func checkOnlySpells(_ *content, d *EffectDef, _ *combatEffects, bad effectFail) error {
+	if d.Kind != "spell" && (d.Applies == EffectAppliesPool || d.PerTarget || d.EndsOnDamage != "" || d.FightAdvantage || d.MaxIntelligence != 0 || len(d.ConditionChoice) > 0) {
+		return bad("applies pool, per_target, ends_on_damage, fight_advantage, max_intelligence and condition_choice are for a spell's effect")
 	}
 	return nil
 }
@@ -502,9 +581,14 @@ func (c *content) checkEffectDefs(_ *combatEffectsFile, out *combatEffects) erro
 }
 
 // checkRiderDuration refuses a duration on a spell's entry, but for the rider of an instantaneous
-// spell, whose clock is its target's next turn (riderDurations).
+// spell, whose clock is its target's next turn (riderDurations), or for a spell of 1 round that names the turn it
+// lasts to instead (Guiding Bolt: the end of the caster's; Chill Touch: its start).
 func checkRiderDuration(sp *srd51.Spell, d *EffectDuration) error {
-	if parseDuration(sp.Duration, sp.Concentration).Kind != DurationInstantaneous {
+	own := parseDuration(sp.Duration, sp.Concentration)
+	if own.Kind == DurationTimed && own.Amount == 1 && own.Unit == DurationRound && slices.Contains(riderDurations, d.Kind) {
+		return nil
+	}
+	if own.Kind != DurationInstantaneous {
 		return errors.New("a spell's duration comes from the spell, leave duration out (only the rider of an instantaneous spell has its own)")
 	}
 	if !slices.Contains(riderDurations, d.Kind) {
@@ -547,6 +631,7 @@ type effectDefCheck func(c *content, d *EffectDef, all *combatEffects, bad effec
 // is chosen.
 var effectDefChecks = []effectDefCheck{
 	checkEffectHeader,
+	checkOnlySpells,
 	checkEffectConditions,
 	checkEffectModifiers,
 	checkEffectSaves,
@@ -578,7 +663,7 @@ func checkEffectHeader(_ *content, d *EffectDef, _ *combatEffects, bad effectFai
 		return err
 	}
 	if d.Applies != "" && !slices.Contains(effectApplies, d.Applies) {
-		return bad("applies must be all, failed_save or hit")
+		return bad("applies must be all, failed_save, hit or pool")
 	}
 	if d.Visibility != "" && d.Visibility != EffectVisibilityPublic && d.Visibility != EffectVisibilityOwner {
 		return bad("unknown visibility %q", d.Visibility)
@@ -588,8 +673,20 @@ func checkEffectHeader(_ *content, d *EffectDef, _ *combatEffects, bad effectFai
 			return bad("ends_on must list attack and cast, each once at most")
 		}
 	}
-	if d.TargetType != "" && d.TargetType != "humanoid" {
-		return bad("the only target type limit is humanoid")
+	return checkEffectLimits(d, bad)
+}
+
+// checkEffectLimits checks what limits an effect's targets and what a fight does to it.
+func checkEffectLimits(d *EffectDef, bad effectFail) error {
+	switch {
+	case d.TargetType != "" && d.TargetType != TargetTypeHumanoid && d.TargetType != TargetTypeBeast:
+		return bad("the target type limit is humanoid or beast")
+	case d.EndsOnDamage != "" && d.EndsOnDamage != EndsOnAnyDamage && d.EndsOnDamage != EndsOnCasterSideDamage:
+		return bad("ends_on_damage must be any or caster_side")
+	case d.MaxIntelligence < 0 || d.MaxIntelligence > maxAbilityScore:
+		return bad("max_intelligence must be 1 to %d", maxAbilityScore)
+	case d.FightAdvantage && d.Applies != "failed_save":
+		return bad("fight_advantage goes with applies failed_save")
 	}
 	return nil
 }
@@ -606,16 +703,53 @@ func checkEffectDuration(dur *EffectDuration, bad effectFail) error {
 	if (dur.Kind == EffectDurationRounds) != (dur.Rounds > 0) {
 		return bad("rounds go with the rounds duration, and only with it")
 	}
+	if dur.Anchor != "" && dur.Anchor != EffectAnchorCaster {
+		return bad("the only anchor is caster")
+	}
 	return nil
 }
 
 func checkEffectConditions(_ *content, d *EffectDef, all *combatEffects, bad effectFail) error {
+	if err := checkConditionChoice(d, all, bad); err != nil {
+		return err
+	}
 	for _, k := range d.Conditions {
 		if _, ok := all.conditions[k]; !ok {
 			return bad("%q is not an SRD condition", k)
 		}
 	}
 	return nil
+}
+
+// checkConditionChoice refuses a choice that is not two or more different SRD conditions, beside conditions of its own or
+// on a spell that does not ask a saving throw.
+func checkConditionChoice(d *EffectDef, all *combatEffects, bad effectFail) error {
+	if len(d.ConditionChoice) == 0 {
+		return nil
+	}
+	if len(d.ConditionChoice) < 2 || len(d.Conditions) > 0 || d.Applies != "failed_save" {
+		return bad("condition_choice is two or more conditions, without conditions, with applies failed_save")
+	}
+	for i, k := range d.ConditionChoice {
+		if _, ok := all.conditions[k]; !ok || slices.Contains(d.ConditionChoice[:i], k) {
+			return bad("condition_choice %q is not an SRD condition, or is listed twice", k)
+		}
+	}
+	return nil
+}
+
+// PickedEffect is the effect of a spell cast with the picked condition: a copy of def that gives it alone and is
+// read by whoever reads that condition. A def without a choice is returned as it is.
+func (c *Content) PickedEffect(def *EffectDef, condition string) *EffectDef {
+	if len(def.ConditionChoice) == 0 || !slices.Contains(def.ConditionChoice, condition) {
+		return def
+	}
+	cast := *def
+	cast.Conditions = []string{condition}
+	if info, ok := c.ConditionInfo(condition); ok {
+		cast.Visibility = info.Visibility
+	}
+	return &cast
 }
 
 func checkEffectModifiers(c *content, d *EffectDef, _ *combatEffects, bad effectFail) error {
@@ -671,6 +805,9 @@ func checkEffectSave(s *EffectSave, all *combatEffects, bad effectFail) error {
 	}
 	if !slices.Contains(saveAbilities, s.Ability) {
 		return bad("a save needs an ability")
+	}
+	if s.DamageAdvantage && !s.OnDamage {
+		return bad("damage_advantage goes with on_damage")
 	}
 	if s.OnPass != "" && s.OnPass != "end" {
 		return bad("on_pass can only be end")
@@ -786,6 +923,9 @@ func checkModifier(m EffectModifier) error {
 	if len(m.CreatureTypes) > 0 && m.Kind != ModifierAttackedDisadvantage {
 		return modifierField("creature_types", "only attacked_disadvantage takes creature types")
 	}
+	if len(m.SaveAbilities) > 0 && m.Kind != ModifierRollBonus {
+		return modifierField("save_abilities", "only roll_bonus takes save_abilities")
+	}
 	if check, ok := modifierChecks[m.Kind]; ok {
 		return check(m)
 	}
@@ -853,6 +993,14 @@ func checkRollBonus(m EffectModifier) error {
 	}
 	if len(m.AppliesTo) == 0 {
 		return modifierField("applies_to", "roll_bonus needs applies_to")
+	}
+	if len(m.SaveAbilities) > 0 {
+		if !slices.Equal(m.AppliesTo, []string{RollAppliesSave}) {
+			return modifierField("save_abilities", "save_abilities go with applies_to save alone")
+		}
+		if err := checkModifierAbilities(m.SaveAbilities); err != nil {
+			return err
+		}
 	}
 	return checkAppliesTo(m.AppliesTo)
 }
@@ -951,10 +1099,10 @@ func checkMinAC(m EffectModifier) error {
 }
 
 func checkSpeedAdd(m EffectModifier) error {
-	if m.Value > maxSpeedAdd {
+	if m.Value > maxSpeedAdd || m.Value < -maxSpeedAdd {
 		return modifierField("value", "speed_add is at most %d feet", maxSpeedAdd)
 	}
-	if m.Value < 1 {
+	if m.Value == 0 {
 		return modifierField("value", "speed_add needs a value in feet")
 	}
 	return nil
@@ -964,7 +1112,7 @@ func checkACBonus(m EffectModifier) error {
 	if m.Value > maxACBonus {
 		return modifierField("value", "ac_bonus is at most %d", maxACBonus)
 	}
-	if m.Value < 1 {
+	if m.Value == 0 || m.Value < -maxACBonus {
 		return modifierField("value", "ac_bonus needs a value")
 	}
 	return nil
@@ -1037,7 +1185,8 @@ func checkExtraAction(m EffectModifier) error {
 // (Bênção, Perdição, Velocidade, Imobilizar Pessoa, Teia, Zombaria Viciosa), and
 // whether it has such an effect. Its Duration is nil when the effect lasts as the
 // spell does (SpellEffectRounds, the concentration), and set for the rider of an
-// instantaneous spell, whose clock is its target's next turn (Zombaria Viciosa:
+// instantaneous spell or of a spell of 1 round, whose clock is the next turn of its
+// target (Zombaria Viciosa: until the end of it) or of its caster (Raio Guiador:
 // until the end of it). The result is shared and must not be modified.
 func (c *Content) CombatSpellEffect(spellKey string) (*EffectDef, bool) {
 	if d, ok := c.c.tableSpellEffects[spellKey]; ok {
@@ -1085,10 +1234,8 @@ func (c *Content) ConditionInfo(key string) (ConditionInfo, bool) {
 }
 
 // SpellEffectRounds is how many rounds a spell's effect lasts in a combat, from
-// the spell's own duration: ten for each minute; 0 for a spell that lasts an
-// hour or more (the app does not count that time: the effect lasts until the
-// master ends it or the concentration does), and for one that has no timed
-// duration.
+// the spell's own duration: ten for each minute, 600 for an hour; 0 for one
+// that has no timed duration.
 func (c *Content) SpellEffectRounds(spellKey string) int {
 	d, ok := c.c.spellDetails[spellKey]
 	if !ok {

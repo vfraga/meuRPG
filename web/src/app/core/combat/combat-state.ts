@@ -98,6 +98,9 @@ export interface ReadTicket {
 export class CombatState {
   /** `null` while the session has had no combat. */
   readonly encounter = signal<Encounter | null>(null);
+  /** Whether `encounter` is something the server said: `false` while no read was answered and after a read that failed, when
+   * `null` does not mean there is no combat. */
+  readonly known = signal(false);
   /** The player is on the "Mover" page (E6-10): the session page leaves its
    * header out, since the page has its own one-line one. */
   readonly moving = signal(false);
@@ -158,6 +161,7 @@ export class CombatState {
       return;
     }
     this.applied++;
+    this.known.set(true);
     this.encounter.set(next);
   }
 
@@ -180,8 +184,16 @@ export class CombatState {
       return false;
     }
     this.lastReadApplied = ticket.seq;
+    this.known.set(true);
     this.encounter.set(next);
     return true;
+  }
+
+  /** A read failed: what is on screen may miss a combat begun meanwhile, unless something newer replaced it since. */
+  readFailed(ticket: ReadTicket): void {
+    if (ticket.seq >= this.lastReadApplied && ticket.applied === this.applied) {
+      this.known.set(false);
+    }
   }
 
   /** Whether an event was applied in place since the read began: the combat on screen is newer than what the read
@@ -257,6 +269,7 @@ export class CombatState {
     this.applied++;
     this.reactionNotice.set(null);
     this.passedAloneIds.set(new Set());
+    this.known.set(false);
     this.encounter.set(null);
     this.dismissedId.set(null);
     this.moving.set(false);

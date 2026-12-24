@@ -93,7 +93,10 @@ function baseDamageText(d: CombatLogDamage): string {
     case PendingDamageStatus.ROLLED:
       return `, ${d.amount} de dano, esperando o mestre aplicar`;
     case PendingDamageStatus.DISCARDED:
-      return `, ${d.amount} de dano descartado`;
+      // A damage nobody rolled reaches every reader with no amount, type or dice; a rolled one may come to 0.
+      return d.amount === 0 && !d.damageTypeKey && !d.roll
+        ? ', o dano foi descartado'
+        : `, ${d.amount} de dano descartado`;
     default: {
       // The master may apply another number than the dice made: only he is told both.
       const other =
@@ -282,6 +285,13 @@ export function castTargetText(t: CombatLogSpellTarget, ctx: LogContext): string
   return out;
 }
 
+/** The target's words and why the spell passed it over, sent to the master only (and to an elf's player for its own
+ * Ancestral Feérico). */
+function targetWithWhy(t: CombatLogSpellTarget, ctx: LogContext): string {
+  const why = t.noEffectReason ? `: sem efeito (${t.noEffectReason.replace(/\.$/, '')})` : '';
+  return `${castTargetText(t, ctx)}${why}`;
+}
+
 /** "conjura Mísseis Mágicos (1º nível): 2 dardos no Capitão Goblin, 7 de
  * dano; 1 dardo no Goblin 2, 5 de dano". A spell with no effect the app
  * knows only names who it touches ("conjura Sono no Goblin 1"). */
@@ -297,7 +307,12 @@ export function castText(e: CombatLogEntry, ctx: LogContext): { text: string; ca
   const circle = slot ? ` (${circleLabel(slot.level)})` : '';
   const targets = e.spell?.targets ?? [];
   const plain = targets.every(
-    (t) => t.darts === 0 && !t.save && t.outcome === AttackOutcome.UNSPECIFIED && !t.damage,
+    (t) =>
+      t.darts === 0 &&
+      !t.save &&
+      t.outcome === AttackOutcome.UNSPECIFIED &&
+      !t.damage &&
+      !t.noEffectReason,
   );
   const name = `${e.keyNamePt || 'uma magia'}${circle}`;
   const ended = e.spell?.concentrationEndedKey ? '. A concentração anterior acabou' : '';
@@ -309,8 +324,8 @@ export function castText(e: CombatLogEntry, ctx: LogContext): { text: string; ca
   let out = ` conjura ${name}`;
   if (targets.length > 0) {
     out += plain
-      ? ` ${listNames(targets.map((t) => castTargetText(t, ctx)))}`
-      : `: ${targets.map((t) => castTargetText(t, ctx)).join('; ')}`;
+      ? ` ${listNames(targets.map((t) => targetWithWhy(t, ctx)))}`
+      : `: ${targets.map((t) => targetWithWhy(t, ctx)).join('; ')}`;
   }
   return { text: out + tail };
 }

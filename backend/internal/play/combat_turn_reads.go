@@ -3,6 +3,8 @@ package play
 import (
 	"context"
 
+	"connectrpc.com/connect"
+
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
@@ -48,7 +50,7 @@ func (r *turnReads) vitalsOf(ctx context.Context) (*playv1.CharacterVitals, erro
 		return r.vitals, nil
 	}
 	v, err := r.s.vitals.GetVitals(ctx, r.campaignID, r.who.CharacterID)
-	if err != nil {
+	if err != nil && connect.CodeOf(err) != connect.CodeNotFound { // not found: the character died, nothing is left to spend
 		return nil, err
 	}
 	r.vitals = v

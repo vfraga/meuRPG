@@ -73,7 +73,7 @@ export class CombatView extends CombatViewItemsDirective {
 
   /** The tabs of the master's combat and which one is open. */
   protected readonly layout = new MasterLayout({
-    waiting: computed(() => this.held.count() + (this.owed() ? 1 : 0) + (this.waitNote() ? 1 : 0)),
+    waiting: computed(() => this.held.count() + (this.due() ? 1 : 0) + (this.waitNote() ? 1 : 0)),
     unread: computed(() => this.chatUnread()),
     hasChat: computed(() => this.chat() !== null),
     projected: computed(() => this.projected()),
@@ -161,7 +161,7 @@ export class CombatView extends CombatViewItemsDirective {
       // asked for again the moment the form changes, not when the next event of the combat arrives.
       // Drawing or stowing a shield or a weapon changes the grip of a versatile weapon, which the options carry: the gear is read too.
       void [who.wildShapeBeastKey, this.gearFlow.gear()];
-      untracked(() => void this.turn.load(this.api, campaignId, e.id, who.id));
+      untracked(() => void this.turn.load(this.api, campaignId, e.id, who.id, e.revision));
     });
     // The log is read again on every `combat_log_changed` and after every
     // reconnection (the page bumps `logTick`).
@@ -313,7 +313,7 @@ export class CombatView extends CombatViewItemsDirective {
         return;
       }
       void e.revision;
-      untracked(() => void this.creatureOptions.load(this.api, campaignId, e.id, ids));
+      untracked(() => void this.creatureOptions.load(this.api, campaignId, e.id, ids, e.revision));
     });
     // When the form ends without the druid asking (the beast fell to 0, the master ended it), the player is told, until they touch it:
     // the combat log's line says why and how much damage passed on (the server's number; nothing is worked out here). The lines that
@@ -427,7 +427,7 @@ export class CombatView extends CombatViewItemsDirective {
     }
   }
 
-  /** "Adicionar combatente": the start dialog, with the NPCs only. */
+  /** "Adicionar combatente": the start dialog, with the characters out of the fight and the NPCs. */
   protected addCombatants(): void {
     const e = this.encounter();
     if (e) {

@@ -382,7 +382,9 @@ type CharacterServiceClient interface {
 	//     locked or the character is dead. The error carries a
 	//     CharacterBlocked detail with reason SHEET_LOCKED or CHARACTER_DEAD.
 	//     This wins over a stale revision: retrying would not help.
-	//   - `aborted`: revision is stale.
+	//   - `aborted`: revision is stale; or, on a save that raises the maximum hit points of a
+	//     character in a combat, the combat keeps changing: the call changes nothing and
+	//     fails with `aborted`, so try again.
 	UpdateCharacter(context.Context, *connect.Request[v1.UpdateCharacterRequest]) (*connect.Response[v1.UpdateCharacterResponse], error)
 	// UpdateCharacterStory replaces a character's story: personality,
 	// appearance, backstory and allies.
@@ -515,6 +517,8 @@ type CharacterServiceClient interface {
 	//   - `failed_precondition`: the character waits for the master's approval
 	//     (PENDING, MR-024): approve or reject it instead. The error carries a
 	//     CharacterBlocked detail with reason AWAITING_APPROVAL.
+	//   - `aborted`: the combat or the session keeps changing: the call changes nothing and
+	//     fails with `aborted`, so try again.
 	MarkCharacterDead(context.Context, *connect.Request[v1.MarkCharacterDeadRequest]) (*connect.Response[v1.MarkCharacterDeadResponse], error)
 	// GetMasterNotes returns the master's private notes about a character
 	// (RN-11). Only the campaign's master may call it. The notes never reach
@@ -660,6 +664,8 @@ type CharacterServiceClient interface {
 	//   - `failed_precondition`: the character is not dead (NOT_DEAD), or its player
 	//     already has another living character in the campaign
 	//     (LIVING_CHARACTER_EXISTS: the error's CharacterBlocked names it).
+	//   - `aborted`: the combat or the session keeps changing: the call changes nothing and
+	//     fails with `aborted`, so try again.
 	ReviveCharacter(context.Context, *connect.Request[v1.ReviveCharacterRequest]) (*connect.Response[v1.ReviveCharacterResponse], error)
 	// CreateClaimLink makes the link a player uses to take a reserved character
 	// (the character the master made with CreateCharacter.for_player). Only the
@@ -848,7 +854,9 @@ type CharacterServiceClient interface {
 	// Errors:
 	//   - `not_found`: the character is not in this campaign or the caller may not see it
 	//     (the same for a player who does not own it and for a stranger).
-	//   - `aborted`: the revision is not the character's now.
+	//   - `aborted`: the revision is not the character's now; or, on picks that raise the
+	//     maximum hit points of a character in a combat, the combat keeps changing: the call
+	//     changes nothing, so try again.
 	//   - `invalid_argument`: more than 50 picks, an empty choice key, an option key
 	//     that is not a content key, a text over 40 characters, or a player's new tool
 	//     pick that no list of the sheet places (a field violation at the pick's field;
@@ -924,7 +932,9 @@ type CharacterServiceClient interface {
 	//     sheet after the level places (a field violation at the pick's field);
 	//     a skill is refused first by LevelUpRefusal SKILLS.
 	//   - `aborted`: revision is not the character's current one (the master
-	//     changed the sheet, or an XP award came in); read it and try again.
+	//     changed the sheet, or an XP award came in); read it and try again. Also when the
+	//     combat or the session keeps changing: the call changes nothing and fails with
+	//     `aborted`, so try again.
 	//   - `failed_precondition`, with one of two details:
 	//     - CharacterBlocked: CANNOT_LEVEL_UP, CHARACTER_DEAD,
 	//       AWAITING_APPROVAL, or DICE_FORCED_IN_APP (a typed die result in a
@@ -1030,6 +1040,8 @@ type CharacterServiceClient interface {
 	//   - `not_found`: the campaign does not exist or the caller is not a member
 	//     of it, or the creature is not one the caller may see (another player's,
 	//     or not a UUID).
+	//   - `aborted`: the combat or the session keeps changing: the call changes nothing and
+	//     fails with `aborted`, so try again.
 	DismissCreature(context.Context, *connect.Request[v1.DismissCreatureRequest]) (*connect.Response[v1.DismissCreatureResponse], error)
 	// AdjustCreatureHitPoints is the master's correction of a creature's hit
 	// points outside a combat (RN-02): damage, healing, or the number itself.
@@ -1816,7 +1828,9 @@ type CharacterServiceHandler interface {
 	//     locked or the character is dead. The error carries a
 	//     CharacterBlocked detail with reason SHEET_LOCKED or CHARACTER_DEAD.
 	//     This wins over a stale revision: retrying would not help.
-	//   - `aborted`: revision is stale.
+	//   - `aborted`: revision is stale; or, on a save that raises the maximum hit points of a
+	//     character in a combat, the combat keeps changing: the call changes nothing and
+	//     fails with `aborted`, so try again.
 	UpdateCharacter(context.Context, *connect.Request[v1.UpdateCharacterRequest]) (*connect.Response[v1.UpdateCharacterResponse], error)
 	// UpdateCharacterStory replaces a character's story: personality,
 	// appearance, backstory and allies.
@@ -1949,6 +1963,8 @@ type CharacterServiceHandler interface {
 	//   - `failed_precondition`: the character waits for the master's approval
 	//     (PENDING, MR-024): approve or reject it instead. The error carries a
 	//     CharacterBlocked detail with reason AWAITING_APPROVAL.
+	//   - `aborted`: the combat or the session keeps changing: the call changes nothing and
+	//     fails with `aborted`, so try again.
 	MarkCharacterDead(context.Context, *connect.Request[v1.MarkCharacterDeadRequest]) (*connect.Response[v1.MarkCharacterDeadResponse], error)
 	// GetMasterNotes returns the master's private notes about a character
 	// (RN-11). Only the campaign's master may call it. The notes never reach
@@ -2094,6 +2110,8 @@ type CharacterServiceHandler interface {
 	//   - `failed_precondition`: the character is not dead (NOT_DEAD), or its player
 	//     already has another living character in the campaign
 	//     (LIVING_CHARACTER_EXISTS: the error's CharacterBlocked names it).
+	//   - `aborted`: the combat or the session keeps changing: the call changes nothing and
+	//     fails with `aborted`, so try again.
 	ReviveCharacter(context.Context, *connect.Request[v1.ReviveCharacterRequest]) (*connect.Response[v1.ReviveCharacterResponse], error)
 	// CreateClaimLink makes the link a player uses to take a reserved character
 	// (the character the master made with CreateCharacter.for_player). Only the
@@ -2282,7 +2300,9 @@ type CharacterServiceHandler interface {
 	// Errors:
 	//   - `not_found`: the character is not in this campaign or the caller may not see it
 	//     (the same for a player who does not own it and for a stranger).
-	//   - `aborted`: the revision is not the character's now.
+	//   - `aborted`: the revision is not the character's now; or, on picks that raise the
+	//     maximum hit points of a character in a combat, the combat keeps changing: the call
+	//     changes nothing, so try again.
 	//   - `invalid_argument`: more than 50 picks, an empty choice key, an option key
 	//     that is not a content key, a text over 40 characters, or a player's new tool
 	//     pick that no list of the sheet places (a field violation at the pick's field;
@@ -2358,7 +2378,9 @@ type CharacterServiceHandler interface {
 	//     sheet after the level places (a field violation at the pick's field);
 	//     a skill is refused first by LevelUpRefusal SKILLS.
 	//   - `aborted`: revision is not the character's current one (the master
-	//     changed the sheet, or an XP award came in); read it and try again.
+	//     changed the sheet, or an XP award came in); read it and try again. Also when the
+	//     combat or the session keeps changing: the call changes nothing and fails with
+	//     `aborted`, so try again.
 	//   - `failed_precondition`, with one of two details:
 	//     - CharacterBlocked: CANNOT_LEVEL_UP, CHARACTER_DEAD,
 	//       AWAITING_APPROVAL, or DICE_FORCED_IN_APP (a typed die result in a
@@ -2464,6 +2486,8 @@ type CharacterServiceHandler interface {
 	//   - `not_found`: the campaign does not exist or the caller is not a member
 	//     of it, or the creature is not one the caller may see (another player's,
 	//     or not a UUID).
+	//   - `aborted`: the combat or the session keeps changing: the call changes nothing and
+	//     fails with `aborted`, so try again.
 	DismissCreature(context.Context, *connect.Request[v1.DismissCreatureRequest]) (*connect.Response[v1.DismissCreatureResponse], error)
 	// AdjustCreatureHitPoints is the master's correction of a creature's hit
 	// points outside a combat (RN-02): damage, healing, or the number itself.

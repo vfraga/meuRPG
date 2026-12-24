@@ -50,6 +50,7 @@ async function scanCreatureScreens(browser: Browser, colorScheme: 'light' | 'dar
     await expectScreenPasses(p, `Convocar Familiar, pronto ${where}`);
     await sheet.getByRole('button', { name: 'Convocar o familiar' }).click();
     await expect(panel.getByText('Nanquim chegou.')).toBeVisible();
+    await expect(panel.locator('app-creature-card')).toContainText('magia de toque pelo familiar');
     await expectScreenPasses(p, `Criaturas, com o Nanquim e o aviso ${where}`);
 
     await panel.getByRole('button', { name: 'Renomear' }).click();

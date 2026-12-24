@@ -337,6 +337,7 @@ export class LiveSessionLoader {
           return false;
         }
       } catch {
+        combat.readFailed(ticket);
         return false;
       }
     }
@@ -361,6 +362,7 @@ export class LiveSessionLoader {
         void this.loadCombat(generation, attempt + 1);
       }
     } catch {
+      parts.combat.readFailed(ticket); // ignored after a page change, which replaced the copy
       // One more try a moment later; after that the stream's next event, or reconnection, reads it again.
       if (generation === this.generation && attempt === 0) {
         setTimeout(() => {

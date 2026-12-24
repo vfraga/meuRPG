@@ -258,3 +258,15 @@ describe('requests and rolls', () => {
     ).toBe('Resistência a fogo (tiefling): 10 → 5');
   });
 });
+
+describe('the sources a spell gives a roll', () => {
+  it.each([
+    [AdvantageSourceKind.TARGET_EFFECT, 'Raio Guiador: vantagem neste ataque'],
+    [
+      AdvantageSourceKind.FIGHTING_CASTER,
+      'Vantagem: o alvo está lutando contra o conjurador ou seus aliados',
+    ],
+  ])('reads the server’s sentence as it is (%s)', (kind, textPt) => {
+    expect(sourceLine({ kind, effect: RollMode.ADVANTAGE, textPt } as never)).toBe(textPt);
+  });
+});

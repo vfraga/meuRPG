@@ -11,7 +11,7 @@ import { MatIconModule } from '@angular/material/icon';
 @Component({
   selector: 'app-master-wait',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { role: 'status' },
+  host: { '[attr.role]': "live() ? 'status' : null" },
   imports: [MatIconModule],
   template: `
     <div class="wait" data-testid="master-wait">
@@ -73,4 +73,6 @@ export class MasterWait {
   readonly title = input.required<string>();
   /** "O resultado do seu ataque sai quando ele responder.", or `''`. */
   readonly detail = input('');
+  /** `false` inside another live region, which already reads it. */
+  readonly live = input(true);
 }

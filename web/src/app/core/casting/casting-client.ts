@@ -44,6 +44,8 @@ export interface OutsideCastRequest {
   readonly abilityKey?: string;
   /** The weapon of the target a spell cast on a weapon (Magic Weapon) takes. */
   readonly weaponKey?: string;
+  /** Cegueira/Surdez only: `condition:blinded` or `condition:deafened`. */
+  readonly conditionKey?: string;
   /** The trait, feat or feature whose granted spell effect casts the spell; empty for a spell of the classes. */
   readonly grantedBy?: string;
 }
@@ -82,6 +84,7 @@ export class CastingClient {
       ...confirmedBody(req.confirmedRules),
       ...(req.dice ? { roll: diceOf(req.dice) } : {}),
       ...(req.abilityKey ? { abilityKey: req.abilityKey } : {}),
+      ...(req.conditionKey ? { conditionKey: req.conditionKey } : {}),
       ...(req.grantedBy ? { grantedBy: req.grantedBy } : {}),
       ...(req.weaponKey ? { weaponKey: req.weaponKey } : {}),
       ...(req.summon

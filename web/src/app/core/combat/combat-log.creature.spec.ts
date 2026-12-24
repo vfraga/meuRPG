@@ -200,7 +200,7 @@ describe('the line of a creature action that had no effect', () => {
     );
   });
 
-  it('leaves the line of a spell as it was', () => {
+  it('leaves the line of a spell in its own words, with the reason the master reads', () => {
     const spell = entry({
       kind: CombatLogKind.SPELL_CAST,
       actorLabel: 'Brisa',
@@ -208,7 +208,9 @@ describe('the line of a creature action that had no effect', () => {
       keyNamePt: 'Chama Sagrada',
       spell: { targets: [keptOff('t1', 'Toren', IMMUNE)] },
     });
-    expect(logLine(spell, '', MASTER)?.text).not.toContain('efeito');
+    expect(logLine(spell, '', MASTER)?.text).toBe(
+      ' conjura Chama Sagrada: o Toren falhou: sem efeito (o alvo é imune à condição)',
+    );
   });
 });
 

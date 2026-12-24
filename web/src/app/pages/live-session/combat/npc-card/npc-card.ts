@@ -35,7 +35,7 @@ import { cannotAct, conditionTags } from '../../../../core/combat/conditions';
 import { CombatantTags } from '../combatant-tags/combatant-tags';
 import { RageStatus } from '../rage-end/rage-status';
 import type { CombatState } from '../../../../core/combat/combat-state';
-import { RULE_CANCELLED, sendNpcAttack } from './npc-attack';
+import { AIM_CHANGED, RULE_CANCELLED, sendNpcAttack } from './npc-attack';
 import { MasterWarning } from '../../../../shared/rule-warning/master-warning';
 import { RollAnimator } from '../../../../shared/roll-overlay/roll-animator';
 import {
@@ -46,7 +46,7 @@ import {
 } from '../../../../core/combat/combat-view';
 import { joinDots } from '../../../../core/format/text';
 import type { RechargeRoll } from '../../../../core/combat/combat-derived';
-import { openPendingDamages } from '../../../../core/combat/attack-flow';
+import { ownDamages } from '../../../../core/combat/attack-flow';
 import { isCreature } from '../../../../core/combat/creature-names';
 import { CombatantToken } from '../../../../shared/combatant-token/combatant-token';
 import { Portrait } from '../../../../shared/portrait/portrait';
@@ -72,6 +72,7 @@ import {
   resultOf,
   rollLabelOf,
   ruleLineOf,
+  onlyHealing,
   rollWhyOf,
   rollableAttacks,
   statsOf,
@@ -209,14 +210,16 @@ export class NpcCard {
     () =>
       this.options()?.attackTargets.find((t) => t.attackKey === this.attackKey())?.targets ?? [],
   );
-  /** The damages that wait: the master's options also list the applied one a take-out could undo, which holds nothing back. */
-  protected readonly pendings = computed(() =>
-    openPendingDamages(this.options()?.pendingDamages ?? []),
-  );
+  /** The subject's own damages: the master's options list the whole fight's, and the others' are drawn over the turn. */
+  protected readonly own = computed(() => ownDamages(this.options(), this.subject().id));
+  /** Those that wait: the applied one a take-out could undo holds nothing back. */
+  protected readonly pendings = computed(() => this.own().waiting);
+  /** What heads the card of one who is not an NPC: "Cura" when all that waits is healing. */
+  protected readonly owedWord = computed(() => (onlyHealing(this.pendings()) ? 'Cura' : 'Dano'));
   /** The NPC's spells whose area is placed on the map (none without a map): each one a "Conjurar" for the master's picker. */
   protected readonly areaSpells = computed(() => areaSpellsOf(this.options(), this.theatre()));
   /** A hit whose damage is still to roll or to apply holds the attacker's next attack: the server refuses it too. */
-  protected readonly rollWhy = computed(() => rollWhyOf(this.options(), this.pendings().length));
+  protected readonly rollWhy = computed(() => rollWhyOf(this.options(), this.pendings()));
   /**
    * Every condition `rollAttack` checks, in one place: the picker's buttons are off exactly when a roll would be refused,
    * so a "Confirmar" that looks enabled is never dropped (the attack, the target and the reason can change under the card
@@ -410,9 +413,7 @@ export class NpcCard {
     }
     if (!a || !target) {
       // Never silent: the options changed between the tap and now (the button state follows them a frame later).
-      this.error.set(
-        'O ataque ou o alvo mudou enquanto você confirmava. Confira e confirme de novo.',
-      );
+      this.error.set(AIM_CHANGED);
       return;
     }
     const dup = this.dups.take(!('inApp' in die));

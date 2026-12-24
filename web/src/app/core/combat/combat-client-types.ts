@@ -182,6 +182,8 @@ export interface CastExtras {
   readonly revealHidden?: boolean;
   /** Aprimorar Habilidade only: the ability it is cast for ("str" to "cha"). */
   readonly abilityKey?: string;
+  /** Cegueira/Surdez only: `condition:blinded` or `condition:deafened`. */
+  readonly conditionKey?: string;
   /** Sculpt Spells: the creatures of the area the caster spares. */
   readonly sculptedIds?: readonly string[];
   /** A teleport spell on a map with a grid (Passo Nebuloso): the square the caster lands on. */

@@ -14,6 +14,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/db"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 )
@@ -400,7 +401,7 @@ func searchActivity(l *activityLine, v activityViewer, f activityFacts) (*playv1
 	}
 	sr := &playv1.TrapSearchResult{
 		CharacterId: l.character, CharacterName: f.names[l.character], FoundPointIds: l.ev.Found,
-		Roll: checkRoll(l.ev.D20, l.ev.Modifier, l.ev.Physical, l.ev.floor()),
+		Roll: floors.CheckRoll(l.ev.D20, l.ev.Modifier, l.ev.Physical, l.ev.floor()),
 	}
 	switch l.ev.Key {
 	case searchPerception:
@@ -411,12 +412,12 @@ func searchActivity(l *activityLine, v activityViewer, f activityFacts) (*playv1
 		sr.Skill, sr.OtherSkillKey = playv1.TrapSearchSkill_TRAP_SEARCH_SKILL_OTHER, l.ev.Key
 	}
 	if l.ev.D20B != 0 {
-		sr.SecondRoll = checkRoll(l.ev.D20B, l.ev.Modifier, l.ev.Physical, l.ev.floor())
+		sr.SecondRoll = floors.CheckRoll(l.ev.D20B, l.ev.Modifier, l.ev.Physical, l.ev.floor())
 	}
 	// The d20 the halfling's Lucky rolled again: the first or the second, each told here as a
 	// roll of its own ("Sortudo: 1 → 14").
 	if r := l.ev.Lucky; r != nil {
-		one := (&luckyReroll{From: r.From, To: r.To}).proto()
+		one := (&luckyReroll{From: r.From, To: r.To}).Proto()
 		if r.Index == 0 {
 			sr.Roll.Rerolled = one
 		} else if sr.SecondRoll != nil {

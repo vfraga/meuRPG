@@ -339,7 +339,7 @@ func (s *Service) settleReplay(ctx context.Context, c *combatTx, h playdb.Reacti
 		}
 		s.completeAnswers(c, windows, st, done.event)
 		return nil
-	case err != nil && clientError(err):
+	case err != nil && rpcerr.Refusal(err):
 		// The action cannot happen any more: it is dropped, and the master reads that it was, since the
 		// answers may have spent slots and reactions already (those were written before the savepoint and stay).
 		if err := g.undo(ctx, c); err != nil {
@@ -357,20 +357,9 @@ func (s *Service) settleReplay(ctx context.Context, c *combatTx, h playdb.Reacti
 }
 
 // errFinal is an aborted that tells the screen to read again, about something that can never happen any more: asking again is no
-// use, so what waits for it is dropped (clientError). An aborted that a new try can pass is made without it.
+// use, so what waits for it is dropped (rpcerr.Refusal). An aborted that a new try can pass is made without it.
 func errFinal(message string) error {
 	return rpcerr.Final(connect.NewError(connect.CodeAborted, errors.New(message)))
-}
-
-// clientError says an error is the caller's to fix (a refusal), not a failure of
-// the server: only these drop a held action; anything else is retried with the
-// transaction.
-func clientError(err error) bool {
-	switch connect.CodeOf(err) {
-	case connect.CodeInvalidArgument, connect.CodeFailedPrecondition, connect.CodeNotFound, connect.CodePermissionDenied, connect.CodeOutOfRange, connect.CodeAlreadyExists:
-		return true
-	}
-	return rpcerr.IsFinal(err)
 }
 
 // tellActorVitals queues the vitals of the player characters a replayed action

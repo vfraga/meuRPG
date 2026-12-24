@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 
 	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
@@ -17,6 +18,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/play/against"
 	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -30,7 +32,8 @@ import (
 // RollEffectSave: the target's player rolls in the app or types the d20, or leaves it to
 // the master; the master rolls for an NPC, or skips the save (a table option the SRD does
 // not give). While a window is open the turn does not move (reactionGate), and the turn
-// that ended waits for it to pass (releaseHeldTurn).
+// that ended waits for it to pass (releaseHeldTurn). Where the effect's row gives the save a
+// condition, its player may skip it too.
 
 // defaultEffectDC is the DC an effect asks when nobody gave one (a master's effect with
 // no caster): the SRD's easy-to-hard middle is 10 to 15 and the table says the rest.
@@ -162,39 +165,6 @@ func extraDiceProto(dd []effectDie, master bool, names func(string) string) []*p
 	return out
 }
 
-// effectSaveRollOf reads how an effect's saving throw is answered.
-func effectSaveRollOf(msg *playv1.RollEffectSaveRequest) (in rollInput, delegate, skip bool, err error) {
-	bad := func(text string) error { return connect.NewError(connect.CodeInvalidArgument, errors.New(text)) }
-	switch roll := msg.GetRoll().(type) {
-	case *playv1.RollEffectSaveRequest_RollInApp:
-		if !roll.RollInApp {
-			return in, false, false, bad("roll_in_app must be true")
-		}
-		in.inApp = true
-	case *playv1.RollEffectSaveRequest_D20Face:
-		in.typed = int(roll.D20Face)
-		if in.typed < 1 || in.typed > 20 {
-			return in, false, false, bad("d20_face must be 1 to 20")
-		}
-		if msg.SecondD20Face != nil {
-			in.typedFaces = []int{in.typed, int(msg.GetSecondD20Face())}
-		}
-	case *playv1.RollEffectSaveRequest_DelegateToMaster:
-		if !roll.DelegateToMaster {
-			return in, false, false, bad("delegate_to_master must be true")
-		}
-		delegate = true
-	case *playv1.RollEffectSaveRequest_Skip:
-		if !roll.Skip {
-			return in, false, false, bad("skip must be true")
-		}
-		skip = true
-	default:
-		return in, false, false, bad("set roll_in_app, d20_face, delegate_to_master or skip")
-	}
-	return in, delegate, skip, nil
-}
-
 // effectSaveCall is a RollEffectSave request once it is read: who asks, the keys and ids it
 // names, and how the save is answered.
 type effectSaveCall struct {
@@ -224,9 +194,11 @@ func readEffectSaveCall(ctx context.Context, msg *playv1.RollEffectSaveRequest) 
 	if call.winID, err = parseCombatID(msg.GetWindowId(), "window"); err != nil {
 		return call, err
 	}
-	if call.in, call.delegate, call.skip, err = effectSaveRollOf(msg); err != nil {
-		return call, err
+	a, err := effecttext.AnswerOf(msg)
+	if err != nil {
+		return call, connect.NewError(connect.CodeInvalidArgument, err)
 	}
+	call.in, call.delegate, call.skip = rollInput{inApp: a.InApp, typed: a.Typed, typedFaces: a.TypedFaces}, a.Delegate, a.Skip
 	call.typedExtra = msg.GetExtraDieFaces()
 	return call, nil
 }
@@ -338,13 +310,17 @@ func (s *Service) writeEffectSave(ctx context.Context, c *combatTx, call effectS
 		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("this window is not an effect's saving throw: use AnswerReaction"))
 	}
 	x.t = windowTriggerOf(x.w)
-	if err := refuseSaveAnswer(x.t, c.master, call.skip, call.delegate); err != nil {
+	// A player's skip is judged once the effect is read (refusePlayerSkip).
+	if err := refuseSaveAnswer(x.t, c.master, false, call.delegate); err != nil {
 		return nil, err
 	}
 	if call.delegate {
 		return nil, s.handSaveToMaster(ctx, c, x.w, x.t)
 	}
 	if err := s.loadEffectSave(ctx, c, x); err != nil {
+		return nil, err
+	}
+	if err := s.refusePlayerSkip(ctx, c, x); err != nil {
 		return nil, err
 	}
 	secret := x.ev.Secret
@@ -360,6 +336,25 @@ func (s *Service) writeEffectSave(ctx context.Context, c *combatTx, call effectS
 		return nil, err
 	}
 	return s.settleEffectSave(ctx, c, x, saved)
+}
+
+// refusePlayerSkip judges a player's skip: only where the effect's row gives the save a condition (no
+// zone's does) and the player may read the effect, else refused as a window they may not answer
+// (RN-10). A d20 of this save that waits for a question is answered first (heldRefusal): a skip throws away no roll.
+func (s *Service) refusePlayerSkip(ctx context.Context, c *combatTx, x *effectSaveStep) error {
+	if !x.call.skip || c.master {
+		return nil
+	}
+	if x.unread || !effecttext.SkipByRule(x.def, x.t.Phase == combat.PhaseStart) {
+		return errWindowDenied()
+	}
+	var refused error
+	err := s.eachWaitingSave(ctx, combatGate(c), c.session.CampaignID, x.reactor.CharacterID, heldEffectSave, func(id string, h heldRoll) {
+		if strings.EqualFold(id, x.w.ID) {
+			refused = heldRefusal(h)
+		}
+	})
+	return cmp.Or(err, refused)
 }
 
 // loadEffectSave reads what the save is about: the effect, its definition, the ability and the DC
@@ -397,7 +392,7 @@ func (s *Service) loadEffectSave(ctx context.Context, c *combatTx, x *effectSave
 	return nil
 }
 
-// answerEffectSave answers the save: the master's skip, or the roll. It says whether the target
+// answerEffectSave answers the save: a skip, or the roll. It says whether the target
 // saved, and whether the d20 was kept for a question instead (only the held row is written then, and the number moves once).
 func (s *Service) answerEffectSave(ctx context.Context, c *combatTx, x *effectSaveStep) (saved, held bool, err error) {
 	if x.call.skip {
@@ -460,14 +455,14 @@ func (s *Service) readEffectSaveFacts(ctx context.Context, c *combatTx, x *effec
 	if i := slices.IndexFunc(x.cs, func(o playdb.Combatant) bool { return o.ID == conv.OrZero(x.st.SourceID) }); i >= 0 {
 		caster = x.cs[i]
 	}
-	extras, err := s.effectSaveExtras(ctx, c.tx, c.session.CampaignID, f.states, x.st, caster, x.reactor, x.t.OnDamage)
+	extras, err := s.effectSaveExtras(ctx, c.tx, c.session.CampaignID, f.states, x.st, caster, x.reactor, x.t.OnDamage && x.def.EndSave.DamageAdvantage)
 	if err != nil {
 		return f, err
 	}
 	sources = append(sources, extras...)
 	f.sources, f.mode = sources, combat.Resolve(sources)
 	f.save, err = s.saveOf(ctx, c.tx, c.session.CampaignID, x.reactor, x.ability)
-	f.save = withRollBonus(f.save, f.states, x.reactor.ID, rules.RollAppliesSave)
+	f.save = withRollBonus(f.save, f.states, x.reactor.ID, x.ability)
 	return f, err
 }
 
@@ -567,7 +562,7 @@ func (s *Service) recordEffectSaveRoll(ctx context.Context, c *combatTx, x *effe
 	x.ev.D20, x.ev.Modifier, x.ev.Total, x.ev.Physical = result.D20, result.Modifier, result.Total, d20.Physical
 	x.ev.countedRoll = countedOf(d20)
 	if x.ev.CountedAs != 0 {
-		result.TreatedAs, result.TreatedAsSource = new(x.ev.CountedAs), legacySource(x.ev.CountedBy)
+		result.TreatedAs, result.TreatedAsSource = new(x.ev.CountedAs), floors.LegacySource(x.ev.CountedBy)
 	}
 	// The d20 Lucky rolled again, as an index into D20Faces: the log says "Sortudo: 1 → 14".
 	x.ev.Lucky, x.ev.Indomitable, result.Rerolled = step.Lucky, step.Indomitable, rerollsOf(step.Lucky, step.Indomitable)
@@ -711,7 +706,7 @@ func savedResultOf(res combatResult, made actionEvent, master, showDC bool) *pla
 		out.InspirationSides, out.InspirationFace = ev.Res.Sides, ev.Res.Face
 	}
 	if ev.CountedAs != 0 {
-		out.TreatedAs, out.TreatedAsSource = new(ev.CountedAs), legacySource(ev.CountedBy)
+		out.TreatedAs, out.TreatedAsSource = new(ev.CountedAs), floors.LegacySource(ev.CountedBy)
 	}
 	if showDC && le.DC != 0 {
 		dc := le.DC

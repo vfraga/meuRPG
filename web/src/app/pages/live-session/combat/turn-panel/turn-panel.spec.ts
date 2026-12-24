@@ -41,6 +41,7 @@ describe('TurnPanel', () => {
       movementLeftFt: 25,
       speedDft: 250,
       movementLeftDft: 250,
+      initiative: 12,
     }),
     combatant({ id: 'g1', label: 'Goblin 1', defeated: true, state: CombatantState.DEFEATED }),
   ];

@@ -14,6 +14,7 @@ import (
 	charactersv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/characters/v1"
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
+	"github.com/PuraFome/meuRPG/backend/internal/platform/rpcerr"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
@@ -487,7 +488,7 @@ func TestAHeldCheckIsRolledWithTheDiceTheRulesAskWhenTheWindowIsAnswered(t *test
 
 // A refusal that no later try can pass drops the held action; one that only asks to try again (the combat kept changing, a stale
 // turn) does not.
-func TestClientErrorTellsARefusalThatDropsFromATryAgain(t *testing.T) {
+func TestRefusalTellsARefusalThatDropsFromATryAgain(t *testing.T) {
 	t.Parallel()
 	_, modeChanged := (&Service{}).rollCheck(checkInput{faces: []int{12}}, combat.CheckDisadvantage, 0, "", nil, false, rollFloor{})
 	cases := []struct {
@@ -509,8 +510,8 @@ func TestClientErrorTellsARefusalThatDropsFromATryAgain(t *testing.T) {
 			if tc.err == nil {
 				t.Fatal("the case made no error")
 			}
-			if got := clientError(tc.err); got != tc.want {
-				t.Errorf("clientError(%v) = %v, want %v", tc.err, got, tc.want)
+			if got := rpcerr.Refusal(tc.err); got != tc.want {
+				t.Errorf("Refusal(%v) = %v, want %v", tc.err, got, tc.want)
 			}
 		})
 	}

@@ -6,18 +6,13 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"errors"
-	"slices"
-	"strconv"
 	"strings"
 
 	"google.golang.org/protobuf/proto"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
-	"github.com/PuraFome/meuRPG/backend/internal/platform/dice"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/tablerules"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
-	"github.com/PuraFome/meuRPG/backend/internal/rules"
 )
 
 // StartDigest identifies what a StartEncounter asks for (every field but the idempotency key), so a
@@ -36,26 +31,6 @@ func StartDigest(req *playv1.StartEncounterRequest) string {
 	}
 	sum := sha256.Sum256(b)
 	return hex.EncodeToString(sum[:12])
-}
-
-// JsonbTextLen is the length of the text form of compact JSON that the database checks:
-// JSONB writes ": " and ", " where compact JSON writes ":" and ",", one byte more for
-// each one outside a string.
-func JsonbTextLen(compact []byte) int {
-	n, inString, escaped := len(compact), false, false
-	for _, b := range compact {
-		switch {
-		case escaped:
-			escaped = false
-		case inString && b == '\\':
-			escaped = true
-		case b == '"':
-			inString = !inString
-		case !inString && (b == ',' || b == ':'):
-			n++
-		}
-	}
-	return n
 }
 
 // RevealDecision says what a cast does to the hidden creatures it hit: reveal them,
@@ -135,25 +110,6 @@ func FitPrefix(n int, fits func(count int) bool) int {
 	return min(n, 1)
 }
 
-// ManeuverFits says the maneuver goes on a roll of the kind: a check of the skill and the ability (its targets,
-// when it lists any), a save of the ability (its ability, when it names one), the initiative or a weapon attack.
-func ManeuverFits(m link.Maneuver, applies, skillKey, ability string) bool {
-	if m.Applies != applies {
-		return false
-	}
-	switch applies {
-	case rules.ManeuverCheck:
-		return len(m.Targets) == 0 || slices.ContainsFunc(m.Targets, func(t string) bool {
-			return t == "check."+ability || (strings.HasPrefix(skillKey, "skill:") && t == "skill."+strings.TrimPrefix(skillKey, "skill:"))
-		})
-	case rules.ManeuverSave:
-		return m.Ability == "" || m.Ability == ability
-	case rules.ManeuverAttack:
-		return true // any weapon attack; the attack roll refuses a spell attack and an NPC attacker (checkManeuver)
-	}
-	return true
-}
-
 // RequestHash is the request hash of a change whose handler builds its inputs apart from the
 // request message: the hash of the values that tell it from another change, in order.
 func RequestHash(parts ...string) *string {
@@ -178,16 +134,4 @@ func StoredEncounterID(payload []byte) string {
 		return ""
 	}
 	return ev.EncounterID
-}
-
-// ParseTrapDice reads a trap's damage, "2d6" or a flat "1": the dice, and the
-// flat number as a bonus on no dice.
-func ParseTrapDice(s string) (dice.Expr, error) {
-	if n, err := strconv.Atoi(s); err == nil {
-		if n < 0 || n > 1000 {
-			return dice.Expr{}, errors.New("a flat trap damage is 0 to 1000")
-		}
-		return dice.Expr{Modifier: n}, nil
-	}
-	return dice.Parse(s)
 }

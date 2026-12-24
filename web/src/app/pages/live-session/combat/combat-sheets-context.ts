@@ -22,6 +22,7 @@ import type { SearchSkills } from '../../../core/traps/trap-search';
 import { type ThrownAttack } from './attack-sheet/attack-sheet-data';
 import type { AttackSheetData } from './attack-sheet/attack-sheet-types';
 import { type CastMapData } from './cast-sheet/cast-sheet';
+import type { ReleasedDamage } from './released-damage';
 import type { TargetFlow } from './target-mode/target-flow';
 
 /** The sheet for a combatant of the Attack action: which attack, and what turns it into a reaction, a resume or a held roll. */
@@ -77,6 +78,8 @@ export interface CombatSheetsContext {
   readonly target?: () => TargetFlow;
   /** "Mover agora" and "Mover por Tor" (#856): the Mover page of the readied move the window holds. */
   readonly releaseMove?: (windowId: string) => void;
+  /** Follows a readied action released from its window, to open the damage it left. */
+  readonly releasedDamage?: () => ReleasedDamage;
   /** The "Gastar movimento" sheet closed: the move note it replaced goes. */
   readonly spendClosed: () => void;
   /** The calls that answer with the combat (a use of a feature that asks nothing is made at once) and the note of the turn it leaves. */

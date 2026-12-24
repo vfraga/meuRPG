@@ -708,6 +708,8 @@ export const RevivifyService: GenService<{
    *   - `failed_precondition`: the request was answered already with another answer
    *     (ALREADY_ANSWERED is not a code: the message says so), or the target's player
    *     already has another living character (RN-03: nothing is spent).
+   * When the combat keeps changing, the call changes nothing and fails with `aborted`: try
+   * again.
    *
    * @generated from rpc meurpg.play.v1.RevivifyService.ConfirmRevivifyTime
    */

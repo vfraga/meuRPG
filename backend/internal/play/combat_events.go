@@ -11,7 +11,9 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/damagesteps"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/landing"
+	"github.com/PuraFome/meuRPG/backend/internal/play/latejoin"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/mirror"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
@@ -122,7 +124,7 @@ type saveRoll struct {
 	// Extra are the dice effects added to the roll (Bênção, Perdição).
 	Extra []effectDie `json:"extra,omitempty"`
 	// Lucky is the d20 the app rolled again for a halfling player's character after it showed a 1
-	// (autoLucky, combat_lucky.go): D20, D20B and Counted are the dice after it. Nil when none was.
+	// (lucky.Auto): D20, D20B and Counted are the dice after it. Nil when none was.
 	Lucky *luckyReroll `json:"lucky,omitempty"`
 	// Unknown says the target is a basic-sheet NPC with no saving throw bonus:
 	// the roll is d20 + 0 and the master may overrule it.
@@ -208,9 +210,11 @@ type castHit struct {
 
 	// A spell that lasts (RN-22): whether its effect took hold of the target
 	// (lastingApplied) or the spell did nothing to it (lastingNoEffect), and why, which
-	// only the master reads.
+	// the master reads and, with NoEffectOwn, the target's own player.
 	Lasting     string `json:"lasting,omitempty"`
 	NoEffectWhy string `json:"no_effect_why,omitempty"`
+	// NoEffectOwn says the target's own player reads NoEffectWhy too (Fey Ancestry).
+	NoEffectOwn bool `json:"no_effect_own,omitempty"`
 
 	// A spell that reads hit points (combat_spells_hp.go): whether it reached the
 	// target (the fx* values below), why not, the target's hit points when it did,
@@ -321,6 +325,9 @@ type actionEvent struct {
 	// whose hit points changed), Target who it was done to.
 	Actor  string `json:"combatant_id,omitempty"`
 	Target string `json:"target_id,omitempty"`
+	// Joined says Actor came into the running fight (#1625): the line of the log. Kept is what is kept of that fight.
+	Joined bool `json:"joined,omitempty"`
+	latejoin.Kept
 	// NowHidden is the new state of the combatant a combatant_hidden_set event
 	// is about.
 	NowHidden bool `json:"hidden,omitempty"`
@@ -882,7 +889,7 @@ type actionEvent struct {
 	// (combat_hide.go).
 	HidBefore []hideSnap `json:"hid_before,omitempty"`
 	HelpUsed  []string   `json:"help_used,omitempty"`
-	// EffectsSpent are the effects whose disadvantage an attack roll used up (Zombaria Viciosa),
+	// EffectsSpent are the effects an attack roll used up (Zombaria Viciosa on the attacker, Guiding Bolt on the target),
 	// which its undo gives back (lasting_effects_once.go).
 	EffectsSpent []string `json:"effects_spent,omitempty"`
 	// EffectsAdded are the effects a damage roll put on its target (the conditions of a spell's failed save), and EffectLines
@@ -1118,7 +1125,7 @@ type creatureActionEvent struct {
 // floor is the floor the check was rolled with.
 func (ev actionEvent) floor() rollFloor {
 	if ev.Floor == 0 && ev.ReliableTalent {
-		return rollFloor{Value: rules.ReliableTalentFloor, Source: reliableTalentSource}
+		return rollFloor{Value: rules.ReliableTalentFloor, Source: floors.ReliableTalentSource}
 	}
 	return rollFloor{Value: int(ev.Floor), Source: ev.FloorBy}
 }

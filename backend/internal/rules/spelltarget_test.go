@@ -131,7 +131,7 @@ func TestSpellTargetOverrides(t *testing.T) {
 			delete(kindOf, k)
 		}
 	}
-	want(TargetCreature, "spell:telekinesis", "spell:disintegrate", "spell:vampiric-touch", "spell:produce-flame", "spell:eyebite")
+	want(TargetCreature, "spell:animal-friendship", "spell:telekinesis", "spell:disintegrate", "spell:vampiric-touch", "spell:produce-flame", "spell:eyebite")
 	want(TargetSelf, "spell:detect-evil-and-good", "spell:detect-magic", "spell:detect-poison-and-disease", "spell:speak-with-plants",
 		"spell:branding-smite", "spell:divine-favor", "spell:flame-blade", "spell:contact-other-plane", "spell:magic-jar", "spell:scrying", "spell:wish",
 		"spell:fire-shield", "spell:dimension-door")
@@ -145,7 +145,7 @@ func TestSpellTargetOverrides(t *testing.T) {
 		"spell:fire-storm", "spell:hypnotic-pattern", "spell:plant-growth", "spell:purify-food-and-drink", "spell:glyph-of-warding")
 	want(TargetCreatures, "spell:aid", "spell:bless", "spell:bane", "spell:mass-healing-word", "spell:prayer-of-healing", "spell:mass-suggestion",
 		"spell:telepathic-bond", "spell:water-walk", "spell:wind-walk", "spell:astral-projection", "spell:heroes-feast",
-		"spell:acid-splash", "spell:water-breathing", "spell:mass-cure-wounds", "spell:chain-lightning", "spell:wall-of-ice", "spell:slow", "spell:seeming")
+		"spell:acid-splash", "spell:water-breathing", "spell:mass-cure-wounds", "spell:chain-lightning", "spell:wall-of-ice", "spell:slow", "spell:seeming", "spell:pass-without-trace")
 	if len(kindOf) != 0 {
 		t.Errorf("entries nobody pinned: %v", kindOf)
 	}

@@ -14,6 +14,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
+	"github.com/PuraFome/meuRPG/backend/internal/play/latejoin"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -38,6 +39,7 @@ var undoableKinds = []string{
 	eventLegendarySpent, eventGearSwapped, eventFeatureUsed, eventCombatantMounted, eventCombatantDismounted,
 	eventActionReadied, eventReadiedFired,
 	eventFavorGranted, eventFavorPassed, eventFavorAskRefused, eventFavorPassCanceled,
+	eventCombatantsAdded, eventInitiativeSubmitted, // only the ones of a running fight (lateUndoable)
 	eventLegendarySaveAnswered,
 }
 
@@ -47,6 +49,7 @@ var leavesHPAlone = []string{
 	eventCombatantMoved, eventFamiliarSight, eventHideResolved, eventLegendarySpent, eventGearSwapped, eventCombatantMounted, eventCombatantDismounted,
 	eventActionReadied, eventReadiedFired,
 	eventFavorGranted, eventFavorPassed, eventFavorAskRefused, eventFavorPassCanceled,
+	eventCombatantsAdded, eventInitiativeSubmitted,
 }
 
 // recentEvents is how many of the session's latest events the search for the
@@ -187,9 +190,15 @@ func chainStateEndedByVitals(c chainEvent) chainVerdict {
 	return chainGoOn
 }
 
+// zoneDamageLine says the event is a zone's damage line written before its roll (catchWithoutSave): no linked damage, not one.
+func zoneDamageLine(kind string, ev actionEvent) bool {
+	return kind == eventZoneTriggered && ev.Pending != "" && ev.Lasting != nil && ev.Lasting.Change == "damage"
+}
+
 // chainCastZoneCatch: a creature caught by a zone at the cast (Grease, Entangle) is written after the cast's own
 // event, which is what an undo acts on: the line stays, what it changed goes with the cast, and it never closes
-// the undo chain. The same holds for the answer of a player's character to that catch. The "revealed" line of a
+// the undo chain. The same holds for the answer of a player's character to that catch, and for the line of a damage
+// that asked no save (zoneDamageLine): it goes with the movement that opened it (takeBackZoneDamages). The "revealed" line of a
 // creature an area made appear never closes the chain either; it is undone with the change it belongs to.
 func chainCastZoneCatch(c chainEvent) chainVerdict {
 	if c.row.Kind == eventCombatantHiddenSet { // the line of an area's reveal, written beside the change that made it
@@ -200,7 +209,7 @@ func chainCastZoneCatch(c chainEvent) chainVerdict {
 	if c.row.Kind != eventZoneTriggered && c.row.Kind != eventLastingSaved {
 		return chainGoOn
 	}
-	if ev, ok := c.payload(); ok && ev.Lasting != nil && ev.Lasting.Reason == zoneWhyCast {
+	if ev, ok := c.payload(); ok && (zoneDamageLine(c.row.Kind, ev) || (ev.Lasting != nil && ev.Lasting.Reason == zoneWhyCast)) {
 		return chainSkip
 	}
 	return chainGoOn
@@ -404,7 +413,32 @@ func chainAction(c chainEvent) chainVerdict {
 			return chainClose
 		}
 	}
+	if !lateUndoable(c) {
+		return chainClose
+	}
 	return chainTake
+}
+
+// lateUndoable says an addition or an initiative is one the undo can take back: the entry of a player's character into a
+// running fight, and a roll made in one (#1625). Any other event of the kinds passes as it is.
+func lateUndoable(c chainEvent) bool {
+	if c.row.Kind != eventCombatantsAdded && c.row.Kind != eventInitiativeSubmitted {
+		return true
+	}
+	ev, ok := c.payload()
+	return ok && (ev.LateJoin != nil || ev.LateRoll != nil)
+}
+
+// linesBeforeEvent are the events older than last, as latejoin reads them.
+func linesBeforeEvent(recent []playdb.ListRecentSessionEventsRow, last playdb.ListRecentSessionEventsRow) []latejoin.Line {
+	at := slices.IndexFunc(recent, func(e playdb.ListRecentSessionEventsRow) bool { return e.ID == last.ID })
+	var out []latejoin.Line
+	for _, row := range recent[at+1:] {
+		if ev, err := readEvent(row.Payload); err == nil {
+			out = append(out, latejoin.Line{ID: row.ID, Actor: ev.Actor, Joined: ev.Joined})
+		}
+	}
+	return out
 }
 
 // firingBefore lists the older events of the firing that last (a trap_triggered
@@ -611,7 +645,40 @@ func (s *Service) takeBackAround(ctx context.Context, c *combatTx, run *undoRun,
 	if err := s.takeBackCompanions(ctx, c, run, recent, last, ev); err != nil {
 		return err
 	}
+	if err := takeBackZoneDamages(ctx, c, run, recent, last); err != nil {
+		return err
+	}
 	return s.brokenReadiedBack(ctx, c, run, recent, last)
+}
+
+// takeBackZoneDamages takes back what the action's movement opened in zones that ask no save: the damages still to roll, their lines
+// (after it, not undone yet) and the zones' marks. One rolled or applied was taken back before, by the undo of its own events.
+func takeBackZoneDamages(ctx context.Context, c *combatTx, run *undoRun, recent []playdb.ListRecentSessionEventsRow, last playdb.ListRecentSessionEventsRow) error {
+	if !slices.Contains([]string{eventCombatantMoved, eventCombatantMounted, eventCombatantDismounted, eventSpellCast}, last.Kind) {
+		return nil
+	}
+	undone := map[string]bool{}
+	for _, newer := range recent {
+		if newer.ID == last.ID {
+			break
+		}
+		if newer.Kind == eventActionUndone {
+			markUndone(undone, newer.Payload)
+			continue
+		}
+		ev, err := readEvent(newer.Payload)
+		if err != nil || undone[newer.ID] || !zoneDamageLine(newer.Kind, ev) {
+			continue
+		}
+		if err := c.q.DeletePendingDamage(ctx, ev.Pending); err != nil {
+			return fmt.Errorf("delete the zone's damage: %w", err)
+		}
+		if err := unmarkZoneHit(ctx, c, ev.Lasting.Zone, ev.Target, ev.Lasting.Mark); err != nil {
+			return err
+		}
+		run.alsoUndone = append(run.alsoUndone, newer.ID)
+	}
+	return nil
 }
 
 // takeBackCompanions takes back what goes with the action of its kind: the move for the
@@ -624,6 +691,8 @@ func (s *Service) takeBackCompanions(ctx context.Context, c *combatTx, run *undo
 		return err
 	}
 	switch last.Kind {
+	case eventCombatantsAdded:
+		run.alsoUndone = append(run.alsoUndone, ev.LateJoin.Lines(linesBeforeEvent(recent, last))...)
 	case eventLegendarySaveAnswered:
 		return s.takeBackAnswerCompanions(ctx, c, run, recent, last, ev)
 	case eventDamageRolled, eventDamageApplied:
@@ -653,7 +722,7 @@ func (s *Service) takeBackCompanions(ctx context.Context, c *combatTx, run *undo
 func (s *Service) takeBackEndedConcentration(ctx context.Context, c *combatTx, run *undoRun, recent []playdb.ListRecentSessionEventsRow, last playdb.ListRecentSessionEventsRow, groups ...string) error {
 	at := slices.IndexFunc(recent, func(e playdb.ListRecentSessionEventsRow) bool { return e.ID == last.ID })
 	for _, older := range recent[at+1:] {
-		if older.Kind == eventReadiedLost { // the readied actions the change ended are written after it (settleChange)
+		if older.Kind == eventReadiedLost || older.Kind == eventLastingEnded { // what else the change ended (the readied actions, a sleep)
 			continue
 		}
 		pe, ok := concentrationEndOf(older, groups...)
@@ -850,13 +919,14 @@ func (s *Service) takeBack(ctx context.Context, c *combatTx, kind string, ev act
 	if err != nil {
 		return nil, err
 	}
-	// The hiding an attack or a cast gave away, and the Help the attack used, come back.
-	if err := restoreContestState(ctx, c, ev); err != nil {
-		return nil, err
-	}
 	// What the action ended (an effect whose caster stopped concentrating, a spell it replaced)
 	// comes back with its id and its clock, and what that left behind goes.
 	if err := s.effectsBack(ctx, c, ev); err != nil {
+		return nil, err
+	}
+	// The hiding an attack or a cast gave away, the Help it used and the effects its roll spent come back: after the
+	// effects, so one the action both spent and replaced is unspent.
+	if err := restoreContestState(ctx, c, ev); err != nil {
 		return nil, err
 	}
 	undo, ok := undoers[kind]

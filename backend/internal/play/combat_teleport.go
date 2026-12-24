@@ -109,6 +109,7 @@ func (f *castFlow) teleport(ctx context.Context) error {
 		return nil
 	}
 	col, row := clamp32(f.landing.Col, 0, math.MaxInt32), clamp32(f.landing.Row, 0, math.MaxInt32)
+	inAir := carrierOf(f.cs, f.caster).Airborne
 	mount, err := f.leaveMount(ctx, col, row)
 	if err != nil {
 		return err
@@ -129,7 +130,11 @@ func (f *castFlow) teleport(ctx context.Context) error {
 	f.landed = &landed[0]
 	from := squareOfCombatant(f.caster)
 	// The landing comes into the areas spells keep on the map as a step does (zones_hooks.go).
-	return f.s.zonesAfterSteps(ctx, f.c, zoneStep{Who: f.caster.ID, From: &from, Path: []grid.Square{*f.landing}})
+	step := zoneStep{Who: f.caster.ID, From: &from, Path: []grid.Square{*f.landing}}
+	if inAir && mount != "" { // off a mount in the air the teleport sets the rider down: it comes down on the square
+		step.Lands = f.landing
+	}
+	return f.s.zonesAfterSteps(ctx, f.c, step)
 }
 
 // leaveMount takes a rider that teleports off its mount and answers the mount's ID, "" for a caster on foot. The rider spends

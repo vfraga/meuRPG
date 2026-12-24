@@ -55,7 +55,7 @@ func (g effectGroup) first() playdb.CombatantState {
 func groupsOf(rows []playdb.CombatantState) []effectGroup {
 	var out []effectGroup
 	for _, st := range rows {
-		if !isEffect(st) {
+		if !isEffect(st) || (st.SpentAt != nil && combat.HasAttackedAdvantage(effectModifiers(st))) { // used up: on no card
 			continue
 		}
 		i := slices.IndexFunc(out, func(g effectGroup) bool {

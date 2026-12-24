@@ -162,6 +162,28 @@ describe('CreaturesPanel (E9-10, MR-037, RN-20)', () => {
     expect(see.getAttribute('href')).toBe('/campaigns/camp-1/characters/char-1/creatures/cr-1');
   });
 
+  it("says on a familiar's card, to the player and the master, that it can carry a touch spell", async () => {
+    const note =
+      'Quem conjurou pode fazer uma magia de toque pelo familiar, se ele estiver a até 30 m; o familiar usa a reação dele para isso.';
+    for (const isMaster of [false, true]) {
+      TestBed.resetTestingModule();
+      const { el, flat } = await setup({
+        master: isMaster,
+        access: FAMILIAR(),
+        creatures: [
+          creature('cr-1', 'Nanquim'),
+          creature('cr-2', 'Mastim', {
+            source: CreatureSource.MASTER,
+            monsterKey: 'monster:mastiff',
+          }),
+        ],
+      });
+      const cards = Array.from(el.querySelectorAll('app-creature-card'));
+      expect(flat(cards[0].querySelector('.note span'))).toBe(note);
+      expect(cards[1].querySelector('.note')).toBeNull();
+    }
+  });
+
   it('the player renames and dismisses any of their creatures; only the master corrects the hit points', async () => {
     const given = creature('cr-2', 'Mastim', {
       source: CreatureSource.MASTER,

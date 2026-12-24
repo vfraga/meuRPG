@@ -24,7 +24,7 @@ import { coverTargets, everyoneStanding } from '../../../core/combat/theatre';
 import { offersHolding, waitingText } from '../../../core/combat/opportunity';
 import { masterQueue } from '../../../core/combat/reaction-queue';
 import type { OfferMark } from '../../../shared/combat-map/combat-map';
-import { pendingNote } from '../../../core/combat/attack-flow';
+import { masterDamages } from '../../../core/combat/attack-flow';
 import { isDead, isDown, isPlayer } from '../../../core/combat/combat-view';
 import type { TabItem } from '../../../shared/tab-list/tab-list';
 import { masterWaitNote } from '../../../core/combat/auto-pass';
@@ -104,6 +104,7 @@ export abstract class CombatViewDerivedDirective extends CombatViewStateDirectiv
     answerHeld: (holdId, answer, key) =>
       this.injector.get(ResourceClient).answerHeldRoll(this.campaignId(), holdId, answer, key),
     calls: this.calls,
+    isMaster: () => this.isMaster(),
     campaignId: () => this.campaignId(),
     encounter: () => this.encounter(),
     ownId: () => this.own()?.id,
@@ -286,6 +287,7 @@ export abstract class CombatViewDerivedDirective extends CombatViewStateDirectiv
       (this.myTurn() && !!this.options()) ||
       !!this.creatureTab() ||
       !!this.offRail() ||
+      (this.laptop() && this.lateRoll()) ||
       this.chat() !== null,
   );
   /** The turn bar sticks under the bars of the page from 1024px, on the player's own turn. */
@@ -366,15 +368,23 @@ export abstract class CombatViewDerivedDirective extends CombatViewStateDirectiv
   protected readonly ownConcentration = computed(() => {
     return this.own()?.concentrationSpellNamePt ?? '';
   });
-  /** What the master's turn still owes a hit: "Falta aplicar 5 de dano". */
-  protected readonly owed = computed(() =>
-    this.isMaster()
-      ? pendingNote(
-          this.options()?.pendingDamages ?? [],
-          (p) => this.encounter()?.combatants.find((c) => c.id === p.attackerId)?.label,
-        )
-      : null,
+  /** The damages that wait, for the master: those of the one the options were asked for, apart from the others'. */
+  private readonly damages = computed(() =>
+    masterDamages(
+      this.isMaster() ? this.encounter() : null,
+      this.options(),
+      this.subject()?.id,
+      this.turn.carried(),
+    ),
   );
+  /** What the master's turn still owes a hit: "Falta aplicar 5 de dano". */
+  protected readonly owed = computed(() => this.damages().owed);
+  /** The same for the damage of another attacker, with its name. Ending the turn does not discard it. */
+  protected readonly otherOwed = computed(() => this.damages().otherOwed);
+  /** Some damage waits, whoever's. */
+  protected readonly due = computed(() => this.owed() ?? this.otherOwed());
+  /** The damages of the creatures that are not on turn, drawn over whoever's turn it is. */
+  protected readonly offturnDamages = computed(() => this.damages().cards);
   /** The master's card shows for an NPC on turn, and for any turn that left
    * damage to apply. */
   protected readonly masterCard = computed(() => {
@@ -383,12 +393,7 @@ export abstract class CombatViewDerivedDirective extends CombatViewStateDirectiv
   });
   protected readonly cardVisible = computed(() => {
     const c = this.masterCard();
-    return (
-      !!c &&
-      (!isPlayer(c) ||
-        (this.options()?.pendingDamages ?? []).length > 0 ||
-        this.settledTurn() === c.id)
-    );
+    return !!c && (!isPlayer(c) || this.damages().own.length > 0 || this.settledTurn() === c.id);
   });
   protected readonly unplaced = computed(() =>
     this.theatre() ? [] : (this.encounter()?.combatants ?? []).filter((c) => !c.placed),
@@ -432,8 +437,11 @@ export abstract class CombatViewDerivedDirective extends CombatViewStateDirectiv
   protected readonly deathDue = computed(() =>
     this.isMaster() ? deathDueOf(this.encounter()) : [],
   );
-  /** The player's hit whose damage is still to roll (the sheet was closed). */
-  protected readonly ownPendingRoll = computed(() => pendingRollOf(this.options(), this.own()?.id));
+  /** The player's hit whose damage is still to roll (the sheet was closed). Only from the character's own options: the
+   * master's may be another combatant's, which list it too and hold none of the character's attacks. */
+  protected readonly ownPendingRoll = computed(() =>
+    this.subject()?.id === this.own()?.id ? pendingRollOf(this.options(), this.own()?.id) : null,
+  );
   /** A window waits for the master: the queue stands above the turn card, so its answer is on the first screen. */
   protected readonly queueFirst = computed(() => {
     const e = this.encounter();

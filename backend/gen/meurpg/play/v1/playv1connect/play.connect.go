@@ -445,7 +445,8 @@ type PlayServiceClient interface {
 	//     outside 0 to its maximum. The message names the field, such as
 	//     `spell_slots_used[0].used`.
 	//   - `aborted`: expected_revision is absent or is not the revision of the
-	//     character's vitals now. Nothing is written.
+	//     character's vitals now. Nothing is written. Also when the combat keeps changing:
+	//     the call changes nothing and fails with `aborted`, so try again.
 	AdjustCharacterVitals(context.Context, *connect.Request[v1.AdjustCharacterVitalsRequest]) (*connect.Response[v1.AdjustCharacterVitalsResponse], error)
 	// NudgePlayer is the master's "Chamar a atenção": it makes the player of one
 	// character feel an alert on their own screen (vibration, a chime, a shake
@@ -913,7 +914,8 @@ type PlayServiceClient interface {
 	// damage is not the session's, or the campaign), `permission_denied`,
 	// `failed_precondition` (EncounterBlocked DAMAGE_RESOLVED when it was applied or
 	// discarded already). It works with no session open (the damage outlives its session);
-	// a key reused for another damage is `invalid_argument`.
+	// a key reused for another damage is `invalid_argument`. When the combat keeps changing, the
+	// call changes nothing and fails with `aborted`: try again.
 	ApplyTrapDamage(context.Context, *connect.Request[v1.ApplyTrapDamageRequest]) (*connect.Response[v1.ApplyTrapDamageResponse], error)
 	// DiscardTrapDamage drops a trap damage that is not in a combat, applying
 	// nothing. Same errors as ApplyTrapDamage.
@@ -2030,7 +2032,8 @@ type PlayServiceHandler interface {
 	//     outside 0 to its maximum. The message names the field, such as
 	//     `spell_slots_used[0].used`.
 	//   - `aborted`: expected_revision is absent or is not the revision of the
-	//     character's vitals now. Nothing is written.
+	//     character's vitals now. Nothing is written. Also when the combat keeps changing:
+	//     the call changes nothing and fails with `aborted`, so try again.
 	AdjustCharacterVitals(context.Context, *connect.Request[v1.AdjustCharacterVitalsRequest]) (*connect.Response[v1.AdjustCharacterVitalsResponse], error)
 	// NudgePlayer is the master's "Chamar a atenção": it makes the player of one
 	// character feel an alert on their own screen (vibration, a chime, a shake
@@ -2498,7 +2501,8 @@ type PlayServiceHandler interface {
 	// damage is not the session's, or the campaign), `permission_denied`,
 	// `failed_precondition` (EncounterBlocked DAMAGE_RESOLVED when it was applied or
 	// discarded already). It works with no session open (the damage outlives its session);
-	// a key reused for another damage is `invalid_argument`.
+	// a key reused for another damage is `invalid_argument`. When the combat keeps changing, the
+	// call changes nothing and fails with `aborted`: try again.
 	ApplyTrapDamage(context.Context, *connect.Request[v1.ApplyTrapDamageRequest]) (*connect.Response[v1.ApplyTrapDamageResponse], error)
 	// DiscardTrapDamage drops a trap damage that is not in a combat, applying
 	// nothing. Same errors as ApplyTrapDamage.

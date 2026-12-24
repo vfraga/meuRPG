@@ -1,3 +1,5 @@
+@use '../initiative-by-master/formula' as initiative;
+
 :host {
   display: block;
   // The list answers to its own width, not the screen's: beside the conversation column of a wide screen it is narrower than
@@ -153,14 +155,7 @@
 }
 
 .row__formula {
-  display: flex;
-  grid-area: formula;
-  flex-direction: column;
-  min-width: 0;
-  font-family: var(--mr-font-display);
-  font-size: var(--mr-font-22);
-  font-weight: 700;
-  line-height: 28px;
+  @include initiative.formula;
 }
 
 .row__sum {
@@ -185,48 +180,11 @@
   color: var(--mr-ink-muted);
 }
 
-.row__field {
-  box-sizing: border-box;
-  width: 64px;
-  height: 44px;
-  padding: 0 8px;
-  border: 1px solid var(--mr-control-line);
-  border-radius: var(--mr-radius-sm);
-  background: var(--mr-surface);
-  color: var(--mr-ink);
-  font: inherit;
-  text-align: center;
-
-  &[aria-invalid='true'] {
-    border: 2px solid var(--mr-danger-ink);
-    background: var(--mr-danger-surface);
-  }
-}
-
 .row__actions {
-  display: flex;
-  grid-area: actions;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-start;
-  gap: var(--mr-space-2);
-
-  @container (min-width: 600px) {
-    justify-content: flex-end;
-  }
-
-  @container (min-width: 760px) {
-    flex-wrap: nowrap;
-    white-space: nowrap;
-  }
-
-  .mat-mdc-outlined-button {
-    --mat-button-outlined-label-text-color: var(--mr-ink);
-  }
+  @include initiative.actions;
 }
 
-.row__edit,
-.row__cancel {
+.row__edit {
   --mat-button-text-label-text-color: var(--mr-accent-text);
 }
 
@@ -250,11 +208,4 @@
   --mat-button-outlined-label-text-color: var(--mr-ink-muted);
   border-style: dashed;
   cursor: default;
-}
-
-.row__error {
-  grid-column: 1 / -1;
-  margin: 0;
-  color: var(--mr-danger-ink);
-  font-weight: 700;
 }

@@ -7,6 +7,7 @@ import {
   CoverDegree,
   CoverSource,
   SunlightTrait,
+  ReactionKind,
 } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import { combatant, encounter } from '../../../../core/combat/combat-testing';
 import { Nudger } from '../../../../core/combat/nudger';
@@ -467,6 +468,7 @@ describe('OrderList under Escudo Arcano and Ajuda (PM-03a)', () => {
       initiative: 14,
       armorClass: 13,
       armorClassBonus: bonus,
+      ...(bonus === 5 ? { reactionUsed: true, reactionKind: ReactionKind.SHIELD } : {}),
     });
   const salvia = (over: Partial<Parameters<typeof combatant>[0]> = {}) =>
     combatant({
@@ -518,6 +520,23 @@ describe('OrderList under Escudo Arcano and Ajuda (PM-03a)', () => {
     expect(flat(row.querySelector('.row__sub'))).toContain('CA 13');
     expect(flat(row.querySelector('.row__sub'))).not.toContain('+ 5');
     expect(row.querySelector('.row__effect')).toBeNull();
+  });
+
+  it('says "CA 13 − 2" and "CA −2" for a bonus that is not the Escudo, and never its name', () => {
+    const row = rowOf(mount([pensantus(-2), hobgoblin]), 'Pensantus');
+    expect(flat(row.querySelector('.row__sub b'))).toBe('CA 13 − 2');
+    expect(flat(row.querySelector('.row__effect'))).toContain('CA −2');
+    expect(flat(row)).not.toContain('Escudo Arcano');
+  });
+
+  it('says nothing of the Escudo when a bonus that was not its ends', () => {
+    const fixture = mount([pensantus(2), hobgoblin]);
+    fixture.componentRef.setInput(
+      'encounter',
+      encounter({ combatants: [pensantus(0), hobgoblin], currentCombatantId: 'pen' }),
+    );
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.order__ended')).toBeNull();
   });
 
   it('says "31 de 43" with "+5 Ajuda" by the maximum, a striped bar piece and "Ajuda +5 PV" on the row', () => {
@@ -770,7 +789,14 @@ describe('OrderList, the sun note', () => {
 describe('OrderList under a floor on the armor class (Pele de Árvore)', () => {
   function row(over: { armorClass: number; armorClassBonus: number; armorClassMin: number }) {
     const fixture = TestBed.createComponent(OrderList);
-    const g = combatant({ id: 'g', label: 'Goblin', initiative: 9, hitPointsMax: 7, ...over });
+    const g = combatant({
+      id: 'g',
+      label: 'Goblin',
+      initiative: 9,
+      hitPointsMax: 7,
+      ...(over.armorClassBonus ? { reactionUsed: true, reactionKind: ReactionKind.SHIELD } : {}),
+      ...over,
+    });
     fixture.componentRef.setInput(
       'encounter',
       encounter({ combatants: [g], currentCombatantId: 'g' }),
@@ -799,5 +825,25 @@ describe('OrderList under a floor on the armor class (Pele de Árvore)', () => {
     const text = row({ armorClass: 14, armorClassBonus: 5, armorClassMin: 16 });
     expect(text).toContain('CA 14 + 5');
     expect(text).not.toContain('CA 16');
+  });
+});
+
+describe('OrderList: the short labels of a monster’s effects, as another player reads them', () => {
+  it('shows "Lento" and "Não recupera PV" on the row', () => {
+    const fixture = TestBed.createComponent(OrderList);
+    const ogre = combatant({
+      id: 'o',
+      label: 'Ogro',
+      effectLabels: [
+        { effectId: 'e1', textPt: 'Lento' },
+        { effectId: 'e2', textPt: 'Não recupera PV' },
+      ] as never,
+    });
+    fixture.componentRef.setInput('encounter', encounter({ combatants: [ogre] }));
+    fixture.detectChanges();
+    openAllRows(fixture);
+    const row = (fixture.nativeElement as HTMLElement).querySelector('.row')?.textContent ?? '';
+    expect(row).toContain('Lento');
+    expect(row).toContain('Não recupera PV');
   });
 });

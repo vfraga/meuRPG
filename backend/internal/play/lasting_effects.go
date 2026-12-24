@@ -12,6 +12,7 @@ import (
 
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/effectmods"
+	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
 	"github.com/PuraFome/meuRPG/backend/internal/play/enchant"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -89,6 +90,9 @@ type lastingEvent struct {
 	// Unused says an on-hit effect ended with its use still waiting (no hit spent it): the line is read from
 	// the event, so it keeps saying so after the rows are gone, and the undo takes it away with the line.
 	Unused bool `json:"unused,omitempty"`
+	// Zone and Mark are, for a zone's damage with no save, the zone and the turn it marked the creature on: the undo takes the mark back.
+	Zone string `json:"zone,omitempty"`
+	Mark string `json:"mark,omitempty"`
 	// Quiet is the answer to a save as a player who may not read its effect gets it (effecttext.UnreadResult).
 	Quiet []byte `json:"quiet,omitempty"`
 }
@@ -291,7 +295,7 @@ func (spec effectSpec) visibilityOf() (visible bool, audience string) {
 	if spec.visible != nil {
 		visible = *spec.visible
 	}
-	masterOnly, stored := storedAudience(audience)
+	masterOnly, stored := effecttext.StoredAudience(audience)
 	return visible && !masterOnly, stored
 }
 
@@ -861,6 +865,16 @@ func effectSaveAdvantage(states map[string][]playdb.CombatantState, id string) [
 func effectAttackAdvantage(states map[string][]playdb.CombatantState, id string) string {
 	for _, st := range effectsOn(states, id) {
 		if st.SpentAt == nil && combat.HasAttackAdvantage(effectModifiers(st)) {
+			return conv.OrZero(st.SourceKey)
+		}
+	}
+	return ""
+}
+
+// effectAttackedAdvantage is the key of the unspent effect that gives the attacks against a combatant advantage.
+func effectAttackedAdvantage(states map[string][]playdb.CombatantState, id string) string {
+	for _, st := range effectsOn(states, id) {
+		if st.SpentAt == nil && combat.HasAttackedAdvantage(effectModifiers(st)) {
 			return conv.OrZero(st.SourceKey)
 		}
 	}

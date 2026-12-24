@@ -13,6 +13,7 @@ import (
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
@@ -321,7 +322,7 @@ func (s *Service) counterspellCheck(ctx context.Context, c *combatTx, req *playv
 	out.countered = total >= dc
 	re.Check, re.CheckDC = conv.Int32(total), clamp32(dc, 0, math.MaxInt32)
 	// The Bardic Inspiration die the player added is in the total: the line shows it as part of the modifier.
-	out.roll = countedOf(step.Roll).mark(diceRoll(1, 20, []int32{clamp32(face, 1, 20)}, conv.Int32(total-step.Roll.Value()), re.Check, step.Roll.Physical))
+	out.roll = countedOf(step.Roll).Mark(diceRoll(1, 20, []int32{clamp32(face, 1, 20)}, conv.Int32(total-step.Roll.Value()), re.Check, step.Roll.Physical))
 	out.roll.Rerolled = strokeRerolls(step.Lucky, step.Stroke)
 	re.Stroke = step.Stroke // the use of Stroke of Luck: the master's line says it and the undo gives it back
 	return out, nil
@@ -339,7 +340,7 @@ func (s *Service) counterspellD20(ctx context.Context, c *combatTx, req *playv1.
 	if err != nil {
 		return gateResult{}, err
 	}
-	floor := floorFor(sheet.Traits, rules.RollAppliesCheck, false)
+	floor := floors.For(sheet.Traits, rules.RollAppliesCheck, false)
 	if mayAsk := reactor.Kind == kindPlayer && backedByCharacter(reactor) && playedBy(reactor, m); mayAsk {
 		return s.heldGate(ctx, s.inspirationGate(c), rollSpec{
 			Kind: heldCounterspell, Key: req.GetIdempotencyKey(), Request: req, Roller: attackRoller(m, reactor, c.enc.Round),

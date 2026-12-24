@@ -1,5 +1,5 @@
 {
-  "_comment": "Quem uma magia do SRD alcança, onde a área estruturada do 5e-database ou o texto do SRD erram. Escrito à mão, com as nossas palavras; toda chave é uma magia do SRD (o carregamento recusa outra coisa) e os tipos são fechados: creature (per_slot_level; reach_ft, a distância a que uma magia de alcance Pessoal escolhe a criatura), creatures (count, per_slot_level, within_ft, within_of each|first, range_extra_ft), area (shape, size_ft), self e none (nenhuma criatura: um ponto, um objeto, um lugar). label_pt troca só o texto da página Magias. As magias que não estão aqui seguem a área estruturada e, sem ela, o texto.",
+  "_comment": "Quem uma magia do SRD alcança, onde a área estruturada do 5e-database ou o texto do SRD erram. Escrito à mão, com as nossas palavras; toda chave é uma magia do SRD (o carregamento recusa outra coisa) e os tipos são fechados: creature (per_slot_level; reach_ft, a distância a que uma magia de alcance Pessoal escolhe a criatura), creatures (count, per_slot_level, within_ft, within_of each|first, range_extra_ft; ou, sem count, sem limite de número, só reach_ft, a distância a que as criaturas são escolhidas), area (shape, size_ft), self e none (nenhuma criatura: um ponto, um objeto, um lugar). label_pt troca só o texto da página Magias. As magias que não estão aqui seguem a área estruturada e, sem ela, o texto.",
   "spells": {
     "spell:telekinesis": { "kind": "creature" },
     "spell:disintegrate": { "kind": "creature" },
@@ -66,6 +66,7 @@
     "spell:glyph-of-warding": { "kind": "area", "shape": "sphere", "size_ft": 20 },
 
     "spell:aid": { "kind": "creatures", "count": 3 },
+    "spell:animal-friendship": { "kind": "creature", "per_slot_level": 1 },
     "spell:bless": { "kind": "creatures", "count": 3, "per_slot_level": 1 },
     "spell:bane": { "kind": "creatures", "count": 3, "per_slot_level": 1 },
     "spell:mass-healing-word": { "kind": "creatures", "count": 6 },
@@ -82,6 +83,7 @@
     "spell:chain-lightning": { "kind": "creatures", "count": 4, "per_slot_level": 1, "within_ft": 30, "within_of": "first", "label_pt": "Um alvo e até 3 outros a até 9 m do primeiro, mais 1 por nível acima do 6º" },
     "spell:wall-of-ice": { "kind": "creatures", "count": 10, "label_pt": "Até 10 criaturas cortadas pela muralha; o mestre aplica às demais" },
     "spell:slow": { "kind": "creatures", "count": 6 },
+    "spell:pass-without-trace": { "kind": "creatures", "reach_ft": 30, "label_pt": "Até 10 criaturas, a até 9 m de você" },
     "spell:seeming": { "kind": "creatures", "count": 10, "label_pt": "Até 10 criaturas; o mestre aplica às demais" }
   }
 }

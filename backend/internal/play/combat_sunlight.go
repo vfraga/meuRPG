@@ -10,6 +10,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/sunlit"
+	"github.com/PuraFome/meuRPG/backend/internal/play/zonedef"
 )
 
 // The sunlight of a combat (RN-20, RN-29) is the master's switch: a creature with Sunlight Sensitivity or Weakness
@@ -48,7 +49,7 @@ func sunlightWrite(ctx context.Context, c *combatTx, req *playv1.SetSunlightRequ
 		return nil, connect.NewError(connect.CodeInvalidArgument, err)
 	}
 	enc, err := c.q.SetEncounterSunlight(ctx, playdb.SetEncounterSunlightParams{
-		ID: c.enc.ID, SunlightOn: req.GetOn(), SunlightScope: scope, SunlightSquares: squaresToJSON(squares),
+		ID: c.enc.ID, SunlightOn: req.GetOn(), SunlightScope: scope, SunlightSquares: zonedef.SquaresToJSON(squares),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("set the encounter's sunlight: %w", err)
@@ -59,7 +60,7 @@ func sunlightWrite(ctx context.Context, c *combatTx, req *playv1.SetSunlightRequ
 
 // gridOfSun is what the sunlight's squares are read on.
 func gridOfSun(enc playdb.Encounter) sunlit.Grid {
-	return sunlit.Grid{Scope: enc.SunlightScope, Theatre: isTheatre(enc), Columns: enc.GridColumns, Rows: enc.GridRows, Squares: squaresOfJSON(enc.SunlightSquares)}
+	return sunlit.Grid{Scope: enc.SunlightScope, Theatre: isTheatre(enc), Columns: enc.GridColumns, Rows: enc.GridRows, Squares: zonedef.SquaresOfJSON(enc.SunlightSquares)}
 }
 
 // sunlightView sets the sunlight on the master's view; a player reads none of it (RN-20, RN-29).

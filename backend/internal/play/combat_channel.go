@@ -12,6 +12,7 @@ import (
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -315,7 +316,7 @@ func (f *takeActionFlow) creatureSave(ctx context.Context, target playdb.Combata
 	if err != nil {
 		return nil, err
 	}
-	return turnedSave(target, save.Bonus, d20, dc, floorFor(sheet.Traits, rules.RollAppliesSave, false)), nil
+	return turnedSave(target, save.Bonus, d20, dc, floors.For(sheet.Traits, rules.RollAppliesSave, false)), nil
 }
 
 // turnedSave is the save of an undead against Turn Undead: the d20 that counts is counted by the floor (a table's roll_minimum),
@@ -401,7 +402,7 @@ func channelProto(ev *channelEvent, r channelReader) *playv1.ChannelDivinityResu
 		}
 		turn := &playv1.ChannelDivinityTurn{CombatantId: t.Target, Label: t.Label, D20: t.D20, Modifier: t.Modifier, Total: t.Total, Turned: t.Turned}
 		if t.CountedAs != 0 {
-			turn.TreatedAs, turn.TreatedAsSource = new(t.CountedAs), legacySource(t.CountedBy)
+			turn.TreatedAs, turn.TreatedAsSource = new(t.CountedAs), floors.LegacySource(t.CountedBy)
 		}
 		out.Turns = append(out.Turns, turn)
 	}

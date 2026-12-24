@@ -70,6 +70,25 @@
   background: var(--mr-surface);
 }
 
+// A note may carry a long name: it wraps in the room the button leaves, which stays whole.
+.phone__bar > .mr-tag {
+  flex: 0 1 auto;
+  min-width: 0;
+  height: auto;
+  min-height: 26px;
+  padding-block: 4px;
+  border-radius: 13px;
+  line-height: 17px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+
+  .mat-icon {
+    flex: none;
+  }
+}
+
 .phone__next {
+  flex: 0 0 auto;
+  max-width: 60%;
   margin-inline-start: auto;
 }

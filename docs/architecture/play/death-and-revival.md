@@ -54,6 +54,11 @@ stateDiagram-v2
   For the players the word stays "Caído", with the counts (public, unless the table hides them from everyone but the owner and the master: see [Table rules in combat](table-rules.md#hidden-death-saves)).
   The app never says someone died before the master confirms.
   `ConfirmDeath` cannot be undone: the character is already dead in `characters`.
+- **Marked dead from its page.** The combat it is in settles: its combatant keeps its place for the master to confirm the death, owes no save and holds nothing.
+  Its concentration ends as at 0 HP, with the log's line of the concentration that ended, and the effects on it and those its concentration held end as `ConfirmDeath` ends them, each casting with its line.
+  Its open concentration, effect and mount saving throws close (`reaction.Facts.Dead`), and a question held on one ends.
+  A living character's saving throws stay.
+  A save of the sheet, a level-up or completed choices that raise the maximum hit points, a character at 0 included, settle the combat too.
 - **Kept counts.** The counts stay on the combatant's row, and the ended combat keeps them for the summary ("Caída: 1 sucesso, 1 falha").
   A player's character keeps them with its vitals too (`character_vitals.death_successes`, `death_failures`) while it is at 0 HP, so they last from one fight to the next.
   `writeDeathSaves` writes both when a save, a blow or a stabilising changes them at 0 HP, and `followKeptCounts` copies the kept ones to the combatant when the HP reach or leave 0.

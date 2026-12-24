@@ -81,7 +81,7 @@ func (s *Service) catchWithoutSave(ctx context.Context, c *combatTx, k zoneCatch
 	}
 	ev := actionEvent{
 		Round: k.round, Secret: owner.Hidden || k.who.Hidden, Actor: owner.ID, Target: k.who.ID, Key: k.z.row.SpellKey, Pending: p.ID,
-		Lasting: &lastingEvent{Key: k.z.row.SpellKey, Change: "damage", Targets: []string{k.who.ID}, Caster: owner.ID, Reason: k.why, DType: k.z.row.DamageType},
+		Lasting: &lastingEvent{Key: k.z.row.SpellKey, Change: "damage", Targets: []string{k.who.ID}, Caster: owner.ID, Reason: k.why, DType: k.z.row.DamageType, Zone: k.z.row.ID, Mark: k.mark},
 	}
 	c.queueZone(eventZoneTriggered, ev)
 	return nil
@@ -156,7 +156,7 @@ func (s *Service) settleZoneSave(ctx context.Context, c *combatTx, x *effectSave
 		x.ev.Pending = dealt.pending.ID
 	}
 	if dealt.landed {
-		return s.afterDamage(ctx, c, x.reactor, damageLanded{key: k.z.row.SpellKey, pending: dealt.pending, hit: dealt.hit})
+		return s.afterDamage(ctx, c, x.reactor, damageLanded{dealer: x.zone.owner.ID, key: k.z.row.SpellKey, pending: dealt.pending, hit: dealt.hit})
 	}
 	return nil
 }

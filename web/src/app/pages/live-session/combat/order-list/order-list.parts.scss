@@ -17,12 +17,15 @@
   text-overflow: ellipsis;
 }
 
-// A row with the mark has a line to spare: the leading part wraps instead of ending in an ellipsis, so the initiative stays whole.
-.row__sub:has(.row__ready) {
+// A row with the mark has a line to spare, and one that waits for its initiative must be read whole: the leading part wraps instead of
+// ending in an ellipsis.
+.row__sub:has(.row__ready),
+.row__sub--wait {
   flex-wrap: wrap;
 }
 
-.row__sub:has(.row__ready) .row__lead {
+.row__sub:has(.row__ready) .row__lead,
+.row__sub--wait .row__lead {
   overflow: visible;
   text-overflow: clip;
   white-space: normal;

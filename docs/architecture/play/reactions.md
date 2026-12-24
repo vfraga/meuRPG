@@ -335,7 +335,7 @@ A reactor who left the combat has no second step, and a gone trigger closes it.
 
 A held action that can no longer happen is dropped with its window.
 The replay runs in a savepoint, and `settleReplay` reads how it ended.
-A refusal that is the caller's (`clientError`: `invalid_argument`, `failed_precondition`, `not_found`, `permission_denied`, `out_of_range`, `already_exists`, or a final one) rolls back all the replay wrote, marks the hold `dropped` and writes a secret line with the reason, which only the master reads.
+A refusal that is the caller's (`rpcerr.Refusal`: `invalid_argument`, `failed_precondition`, `not_found`, `permission_denied`, `out_of_range`, `already_exists`, or a final one) rolls back all the replay wrote, marks the hold `dropped` and writes a secret line with the reason, which only the master reads.
 Any other failure aborts the transaction: nothing of the call is written, so the hold still waits.
 `db.InTx` tries the call again only after a serialization conflict or a deadlock; any other error goes back to the caller, who can send the answer again.
 What the windows' answers spent (the reactor's slot and reaction) stays spent.

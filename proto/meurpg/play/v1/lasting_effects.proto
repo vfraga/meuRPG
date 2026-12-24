@@ -84,6 +84,10 @@ enum EffectModifierKind {
   // A climbing speed equal to the walking speed, or the creature's own climbing speed when that
   // is larger (Patas de Aranha).
   EFFECT_MODIFIER_KIND_CLIMB_AS_WALK = 32;
+  // The creature regains no hit points (Chill Touch).
+  EFFECT_MODIFIER_KIND_NO_HEALING = 33;
+  // Advantage on the attack rolls against the creature (Guiding Bolt: the next one).
+  EFFECT_MODIFIER_KIND_ATTACKED_ADVANTAGE = 34;
 }
 
 // EffectRollKind is a roll an effect's die or flat bonus (ROLL_DIE, ROLL_BONUS) touches.
@@ -346,7 +350,12 @@ message EffectSavePrompt {
   string text_pt = 13;
   // The owner left the roll to the master.
   bool handed_to_master = 14;
-  // Whether the effect is the master's to skip ("Pular o teste", a table option).
+  // Whether the reader may leave the save unrolled. True for the master, always (a table option,
+  // "Pular o teste", but where `skip_by_rule` is true: there it is the effect's rule), and for the
+  // player of who saves where `skip_by_rule` is true. False for that player otherwise, and for any
+  // other reader: they may not skip it. A save handed to the master (`handed_to_master`) is false for
+  // its player and stays true for the master. While a d20 of this save waits for a question the flag
+  // stays as it is, and the player's skip is refused until the question is answered.
   bool skippable = 15;
   // The save is the one an area a spell keeps on the map asks (Moonbeam, Spirit Guardians, Cloudkill,
   // Web, Grease, Entangle): `effect_id` is then the zone's id. `zone_reason` is "zone_enter" (the creature came
@@ -358,6 +367,15 @@ message EffectSavePrompt {
   // for none) and whether a pass halves it. The dice are not here.
   string damage_type_name_pt = 18;
   bool half_on_save = 19;
+  // Whether the effect's row says the save has a condition (who sees the caster does not repeat
+  // it), so whoever rolls it may leave it unrolled. Read by the master and by the player of who
+  // saves. False means the row gives the save no condition, or the reader may not read the effect
+  // and is not told: the player's prompt then offers the roll and the hand-over to the master, and no
+  // more; the master keeps the table option (`skippable`). It is false too for the player of a save
+  // already handed to the master, and stays true for the master. While a d20 of this save waits for
+  // a question the flag stays as it is, and the player's skip is refused until the question is
+  // answered.
+  bool skip_by_rule = 20;
 }
 
 // ExtraDie is a die an effect adds to (sign 1) or takes from (sign -1) a roll.
@@ -391,7 +409,8 @@ message EffectSaveResult {
   bool auto_fail = 7;
   // The dice the effects added, with the faces.
   repeated ExtraDie extra_dice = 8;
-  // True when the master skipped the save (a table option).
+  // True when the save was left unrolled: by the master (a table option), or by whoever rolls it
+  // where the effect gives the save a condition (`EffectSavePrompt.skip_by_rule`).
   bool skipped = 9;
   // Whether the effect ended on its target because of it.
   bool effect_ended = 10;
@@ -428,8 +447,9 @@ enum LastingEffectOutcome {
   LASTING_EFFECT_OUTCOME_UNSPECIFIED = 0;
   // It took hold: the target has the effect now.
   LASTING_EFFECT_OUTCOME_APPLIED = 1;
-  // The spell did nothing to this target ("A magia não teve efeito."): a player
-  // reads no reason, only the master reads why (no_effect_reason_master).
+  // The spell did nothing to this target ("A magia não teve efeito."): the master
+  // reads why (no_effect_reason_master), and a player only the Fey Ancestry words
+  // about their own character.
   LASTING_EFFECT_OUTCOME_NO_EFFECT = 2;
 }
 

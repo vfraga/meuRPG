@@ -1,5 +1,8 @@
 @for (it of items(); track it.p.id) {
-  <div class="dmg" [class.dmg--flat]="flat()" [attr.aria-label]="'Dano de ' + it.attacker + ' em ' + it.target" role="group">
+  <div class="dmg" [class.dmg--flat]="flat()" [attr.aria-label]="it.groupName" role="group">
+    @if (named()) {
+      <b class="dmg__title">{{ it.title }}</b>
+    }
     @if (it.trapLabel) {
       <p class="dmg__trap" data-testid="trap-part">{{ it.trapLabel }}</p>
     }
@@ -182,11 +185,9 @@
     } @else if (it.held) {
       <!-- A window waits for an answer (Escudo, Contramágica, the "Sem reação" check): the damage is not rolled yet. -->
       <button matButton="outlined" type="button" class="dmg__off" disabled disabledInteractive [attr.aria-describedby]="'wait-' + it.p.id">
-        Rolar dano
+        {{ it.rollWord }}
       </button>
       <p class="dmg__why" [id]="'wait-' + it.p.id"><mat-icon aria-hidden="true">block</mat-icon>{{ it.held }}</p>
-    } @else if (it.waitsForPlayer) {
-      <p class="dmg__wait"><mat-icon aria-hidden="true">hourglass_empty</mat-icon>Esperando {{ it.attacker }} rolar o dano em {{ it.target }}.</p>
     } @else {
       @if (it.crit && typing()) {
         <p class="dmg__crit" data-testid="critical-hint">{{ it.crit }}</p>
@@ -201,8 +202,8 @@
         [(typing)]="typing"
         [label]="it.label"
         [hint]="it.typedHint"
-        totalNote="Dano total"
-        appLabel="Rolar dano"
+        [totalNote]="it.totalNote"
+        [appLabel]="it.rollWord"
         [busy]="busy()"
         (app)="rollInApp(it.p)"
         (typed)="rollTyped(it.p, $event)"

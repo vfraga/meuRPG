@@ -279,6 +279,9 @@ func revivifyShape(in *playv1.CastSpellRequest) (string, error) {
 	if in.GetRoll() != nil || in.GetSummon() != nil || in.GetDamageTypeKey() != "" || len(in.GetRayRolls()) > 0 {
 		return "", bad("Revivify rolls nothing and takes no summon, damage type or ray_rolls")
 	}
+	if in.GetConditionKey() != "" {
+		return "", bad("Revivify takes no condition_key")
+	}
 	return targetID, nil
 }
 

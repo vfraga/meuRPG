@@ -98,6 +98,12 @@ describe('combat errors', () => {
     ).toContain('reservado');
   });
 
+  it('says a character is already in the fight', () => {
+    expect(
+      blockedMessage({ reason: EncounterBlockedReason.CHARACTER_ALREADY_IN_FIGHT } as never),
+    ).toBe('Este personagem já está no combate. Nada foi mudado.');
+  });
+
   it('gives the effects that last their own words, without naming the cause', () => {
     expect(blockedMessage({ reason: EncounterBlockedReason.CANNOT_ACT } as never)).toBe(
       'Não dá para agir agora.',

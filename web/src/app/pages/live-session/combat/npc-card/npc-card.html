@@ -9,7 +9,7 @@
     }
     <div class="card__ident">
       <h2 class="card__title" [class.mr-visually-hidden]="!framed() && full()" id="npc-title">
-        {{ full() ? (framed() ? 'Vez ' : 'Ações ') + ofLabel() : 'Dano de ' + subject().label }}
+        {{ full() ? (framed() ? 'Vez ' : 'Ações ') + ofLabel() : owedWord() + ' de ' + subject().label }}
       </h2>
       @if (identity(); as line) {
         <span class="card__kind">{{ line }}</span>
@@ -263,7 +263,7 @@
   <app-pending-damages
     (settledNote)="settledNote.emit()"
     [pendings]="isNpc() ? others() : pendings()"
-    [applied]="options()?.pendingDamages ?? []"
+    [applied]="own().all"
     [encounter]="encounter()"
     [campaignId]="campaignId()"
     [state]="state()"

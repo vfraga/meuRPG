@@ -18,6 +18,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/copies"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
 
 // Who joins a combat: the participants of a request, checked (participants), and their
@@ -207,7 +208,7 @@ func (s *Service) addParticipants(ctx context.Context, c *combatTx, grid link.Gr
 		}
 	}
 	// A player's character brings its creatures (MR-037): the ones it has when the
-	// combat is set up. Each has no initiative yet; its owner's player rolls one
+	// character joins. Each has no initiative yet; its owner's player rolls one
 	// for the group, and the master can take any of them out.
 	if err := s.joinOwnCreatures(ctx, c, &j, parts); err != nil {
 		return nil, nil, err
@@ -305,9 +306,8 @@ func placeOnToken(row *playdb.InsertCombatantParams, j *joining, characterID str
 		return
 	}
 	col, r := squareOf(j.grid, t.XBP, t.YBP)
-	if !slices.ContainsFunc(j.all, func(o playdb.Combatant) bool {
-		return placed(o) && *o.GridCol == col && *o.GridRow == r
-	}) {
+	square := grid.Square{Col: int(col), Row: int(r)}
+	if !slices.ContainsFunc(j.all, func(o playdb.Combatant) bool { return !o.Defeated && placed(o) && squareOfCombatant(o) == square }) {
 		row.GridCol, row.GridRow = &col, &r
 	}
 }

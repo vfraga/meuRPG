@@ -1,3 +1,5 @@
+import { reservedRPC } from './claim-support';
+import { dalva, dalvaSheet, fightTable, joinRPC, latePlayer, nearTheSpikes, openAdding, readiedHealingRPC, readiedHitRPC, readiedSneakRPC, rolledOnBrisaRPC, secondInTheSpikesRPC, spikesRPC } from './fight-goes-on-support';
 import { expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { test } from './diagnostics';
 import { pickerState, watchReads, type ReadAges } from './a11y-diagnostics';
@@ -43,16 +45,19 @@ import { grog, pipo, rollsTable, vex } from './combat-rolls-support';
 import { closeSheet, typeD20 } from './contests-support';
 import { sq20, thirdPlayer, type TrapTable } from './trap-support';
 import { combatWithTwoDown, reviveRPC, tableWithDead } from './revivify-support';
-import { brisa, brisaAidSheet, ragna, ragnaSheet } from './combat-support';
+import { brisa, brisaAidSheet, brisaSheet, ragna, ragnaSheet } from './combat-support';
 import { featShotScale } from './feat-options-support';
 import { createEntryRPC, rerollFeatBody } from './content-support';
 import { rerollTable } from './reroll-support';
 import { aloneFlow, damageCard, expectDashed, expectFits, otherPlayerLogFlow, rolledFlow, shootTakeOut, sneakHit, takeOutRPC, takeOutShotScale, takeOutTable, twoPartsFlow, type TakeOutOptions } from './take-out-support';
 import { openCombatPanel, openOrderRow, openTurn } from './combat-layout';
+import { tvRoute } from './table-screen-support';
+import { DRAGON } from './legendary-support';
 import { waitForEncounterRevision } from './revision-support';
 import { setConditionsRPC } from './favor-support';
 import { expectScreenPasses, open, sizeOf } from './a11y-support';
 import { duplicateField, goblinsAway, nextTurnOfPensantus, openDaggerSheet, spellsTable } from './duplicates-support';
+import { legendaryHitRPC, rollDamageRPC } from './offturn-damage-support';
 import { setExhaustionRPC } from './effects-support';
 
 /** The combat (MR-013, E6-01 to E6-16): the grid page, the start dialog, the
@@ -2699,3 +2704,253 @@ test('o registro de uma chamada que passou de uma regra passa no axe e nas confe
   test.setTimeout(240_000);
   await scanRulesPassedLog(browser, 'dark', 390);
 });
+
+
+/** The master's card of a creature's damage over a player's turn (#1623): still to roll, then rolled, to apply. */
+async function scanOffTurnDamage(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  const viewport = { width, height: 900 };
+  const master = await browser.newContext({ storageState: authStatePath('Mestre Teste'), colorScheme, viewport, ...featShotScale });
+  const player = await browser.newContext({ storageState: authStatePath('Jogador Teste'), colorScheme, viewport });
+  const m = await master.newPage();
+  const p = await player.newPage();
+  const where = `(${colorScheme}, ${width}px)`;
+  let campaignId = '';
+  try {
+    await m.goto('/');
+    await p.goto('/');
+    const table = await tableForCombat(m, p, `Acessibilidade dano fora da vez ${Date.now()}`, true, false, { build: toren, sheet: torenSheet });
+    campaignId = table.campaignId;
+    const { enc, pendingDamageId } = await legendaryHitRPC(m, table);
+    await openSessionPage(m, campaignId);
+    const card = m.getByTestId('offturn-damages');
+    await expect(card.getByRole('button', { name: 'Rolar dano' })).toBeVisible();
+    await expectScreenPasses(m, `Mestre, o dano de outra criatura a rolar ${where}`);
+    await rollDamageRPC(m, campaignId, enc.id, pendingDamageId);
+    await expect(card.getByRole('button', { name: /^Aplicar \d+ de dano$/ })).toBeVisible();
+    await expectScreenPasses(m, `Mestre, o dano de outra criatura a aplicar ${where}`);
+    // The note names the attacker, however long its name is, and leaves the turn's button whole on the screen.
+    await expect(m.getByText('Falta aplicar').filter({ hasText: DRAGON })).toBeInViewport({ ratio: 1 });
+    await expect(m.getByRole('button', { name: 'Próximo turno', exact: true })).toBeInViewport({ ratio: 1 });
+  } finally {
+    if (campaignId) {
+      await endOpenSessionRPC(m, campaignId);
+    }
+    await master.close();
+    await player.close();
+  }
+}
+
+for (const [scheme, width] of [['light', 1280], ['dark', 390]] as const) {
+  test(`o dano de uma criatura na vez de um jogador passa no axe e nas conferências de layout no tema ${scheme === 'light' ? 'claro' : 'escuro'}, em ${width}px`, { tag: ['@a11y', '@MR-013', '@RN-02'] }, async ({ browser }) => {
+    test.setTimeout(240_000);
+    await scanOffTurnDamage(browser, scheme, width);
+  });
+}
+
+/** The player's notice of what waits off the turn (#948, #1624), as the turn card shows it at `width`. */
+async function scanOwed(browser: Browser, scheme: 'light' | 'dark', width: number, what: 'damage' | 'spell' | 'healing'): Promise<void> {
+  const viewport = sizeOf(width);
+  const where = `(${scheme}, ${width}px)`;
+  const who = { damage: undefined, spell: { build: dalva, sheet: dalvaSheet }, healing: { build: brisa, sheet: brisaSheet } }[what];
+  const t = await fightTable(browser, `Acessibilidade do aviso ${what}`, { colorScheme: scheme, viewport }, who, what === 'spell' ? nearTheSpikes : undefined);
+  try {
+    if (what === 'spell') {
+      await spikesRPC(t);
+      await secondInTheSpikesRPC(t);
+    } else {
+      await (what === 'damage' ? readiedHitRPC(t) : readiedHealingRPC(t));
+    }
+    await openSessionPage(t.p, t.campaignId);
+    const notice = t.p.getByTestId('owed-damage');
+    await expect(notice).toContainText(what === 'healing' ? 'Falta rolar a cura' : 'Falta rolar o dano');
+    await expect(notice.getByText(/ em (Goblin 1|Capitão Goblin|Brisa)/)).toHaveCount(what === 'spell' ? 2 : 1);
+    expect((await boxOf(notice.getByRole('button'))).height).toBeGreaterThanOrEqual(44);
+    await expectScreenPasses(t.p, `Jogador, ${what} que espera fora da vez ${where}`);
+  } finally {
+    await t.done();
+  }
+}
+
+for (const [scheme, width] of [['light', 1280], ['dark', 390], ['light', 390], ['dark', 768]] as const) {
+  for (const what of ['damage', 'spell', 'healing'] as const) {
+    const name = { damage: 'dano', spell: 'dano de uma magia em dois alvos', healing: 'cura' }[what];
+    test(`o aviso de ${name} que espera fora da vez passa no axe e nas conferências de layout no tema ${scheme === 'light' ? 'claro' : 'escuro'}, em ${width}px`, { tag: ['@a11y', '@RN-31', '@RN-02'] }, async ({ browser }) => {
+      test.setTimeout(240_000);
+      await scanOwed(browser, scheme, width, what);
+    });
+  }
+}
+
+for (const [scheme, width] of [['light', 1280], ['dark', 390]] as const) {
+  test(`o dano rolado fora da vez que espera o mestre passa no axe e nas conferências de layout no tema ${scheme === 'light' ? 'claro' : 'escuro'}, em ${width}px`, { tag: ['@a11y', '@RN-31', '@RN-02'] }, async ({ browser }) => {
+    test.setTimeout(240_000);
+    const t = await fightTable(browser, 'Acessibilidade do dano que espera o mestre', { colorScheme: scheme, viewport: sizeOf(width) });
+    let close = async (): Promise<void> => {};
+    try {
+      close = await rolledOnBrisaRPC(browser, t);
+      await openSessionPage(t.p, t.campaignId);
+      const wait = t.p.getByTestId('owed-wait');
+      await expect(wait).toContainText(/Esperando o mestre aplicar \d+ de dano/);
+      await expect(wait).toContainText('Espada longa em Brisa');
+      await expectScreenPasses(t.p, `Jogador, dano rolado que espera o mestre (${scheme}, ${width}px)`);
+    } finally {
+      await close();
+      await t.done();
+    }
+  });
+}
+
+for (const [scheme, width] of [['light', 1280], ['dark', 390]] as const) {
+  test(`o aviso que pede de novo a soma fora da vez passa no axe e nas conferências de layout no tema ${scheme === 'light' ? 'claro' : 'escuro'}, em ${width}px`, { tag: ['@a11y', '@RN-02'] }, async ({ browser }) => {
+    test.setTimeout(240_000);
+    const t = await takeOutTable(browser, { colorScheme: scheme, playerWidth: width });
+    try {
+      await readiedSneakRPC(t);
+      await takeOutRPC(t, 'Sem aliado perto do alvo');
+      await openSessionPage(t.p, t.campaignId);
+      const notice = t.p.getByTestId('owed-damage');
+      await expect(notice).toContainText('Falta digitar de novo a soma do dano');
+      await expect(notice).toContainText('Rapieira em Goblin 1. O mestre tirou uma parte.');
+      await expect(notice.getByRole('button', { name: 'Digitar a soma' })).toBeVisible();
+      await expectScreenPasses(t.p, `Jogador, a soma pedida de novo fora da vez (${scheme}, ${width}px)`);
+    } finally {
+      await t.done();
+    }
+  });
+}
+
+for (const [scheme, width] of [['light', 1280], ['dark', 390]] as const) {
+  test(`"Adicionar combatentes" com o grupo passa no axe e nas conferências de layout no tema ${scheme === 'light' ? 'claro' : 'escuro'}, em ${width}px`, { tag: ['@a11y', '@RN-19'] }, async ({ browser }) => {
+    test.setTimeout(300_000);
+    const t = await fightTable(browser, 'Acessibilidade de quem chega depois', { colorScheme: scheme, viewport: sizeOf(width) });
+    const { m, campaignId } = t;
+    let close = async (): Promise<void> => {};
+    const where = `(${scheme}, ${width}px)`;
+    try {
+      let dialog = await openAdding(m, campaignId);
+      await expect(dialog.getByText('Nenhum personagem do grupo para entrar.')).toBeVisible();
+      await expectScreenPasses(m, `Mestre, adicionar sem ninguém do grupo de fora ${where}`);
+      const late = await latePlayer(browser, t);
+      close = late.close;
+      await reservedRPC(m, campaignId, 'Sálvia');
+      dialog = await openAdding(m, campaignId);
+      await expect(dialog.getByText('Reservado: ainda sem jogador')).toBeVisible();
+      await expect(dialog.getByRole('checkbox', { name: /Sálvia/ })).toBeDisabled();
+      const brisaBox = dialog.getByRole('checkbox', { name: /Brisa/ });
+      await expectScreenPasses(m, `Mestre, adicionar com o grupo, ninguém escolhido ${where}`);
+      await brisaBox.check();
+      const go = dialog.getByRole('button', { name: 'Adicionar 1 personagem' });
+      await expect(go).toBeEnabled();
+      await expectScreenPasses(m, `Mestre, adicionar com uma personagem escolhida ${where}`);
+      await waitForEncounterRevision(m, await joinRPC(t, late.characterId));
+      await go.click();
+      await expect(dialog.getByRole('alert')).toContainText('Brisa já está no combate. Nada foi mudado.');
+      await expectScreenPasses(m, `Mestre, adicionar recusado ${where}`);
+    } finally {
+      await close();
+      await t.done();
+    }
+  });
+}
+
+test('num celular baixo, "Adicionar combatentes" mostra o grupo e o primeiro NPC, e o rodapé fica', { tag: ['@a11y', '@RN-19'] }, async ({ browser }) => {
+  test.setTimeout(240_000);
+  const t = await fightTable(browser, 'Adicionar num celular baixo', { colorScheme: 'light', viewport: { width: 390, height: 640 } });
+  let close = async (): Promise<void> => {};
+  try {
+    close = (await latePlayer(browser, t)).close;
+    await reservedRPC(t.m, t.campaignId, 'Sálvia');
+    const dialog = await openAdding(t.m, t.campaignId);
+    await expect(dialog.getByText('Quem entra agora rola a iniciativa')).toBeInViewport({ ratio: 1 });
+    await expect(dialog.getByText('Brisa', { exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(dialog.getByText('Sálvia', { exact: true })).toBeInViewport({ ratio: 1 });
+    const go = dialog.getByRole('button', { name: 'Adicionar', exact: true });
+    await expect(go).toBeInViewport({ ratio: 1 });
+    const npc = await dialog.locator('app-npc-row').first().boundingBox();
+    const foot = await dialog.locator('footer').boundingBox();
+    expect(npc!.y + npc!.height, 'the first NPC ends above the footer').toBeLessThanOrEqual(foot!.y);
+    await dialog.getByText('Quem está escondido só você vê').scrollIntoViewIfNeeded();
+    await expect(go).toBeInViewport({ ratio: 1 });
+    await expectScreenPasses(t.m, 'Mestre, adicionar num celular baixo (light, 390x640)');
+  } finally {
+    await close();
+    await t.done();
+  }
+});
+
+/** From 1024 px the conversation is a tab beside the actions, and the card stays over it. */
+async function scanLateCardOverChat(page: Page, title: Locator, where: string): Promise<void> {
+  if (page.viewportSize()!.width < 1024) {
+    return;
+  }
+  await page.getByRole('tab', { name: /^Conversa/ }).click();
+  await expect(title).toBeInViewport();
+  await expectScreenPasses(page, `Jogadora, a iniciativa de quem entrou sobre a conversa ${where}`);
+}
+
+for (const [scheme, width] of [['light', 1280], ['dark', 390], ['light', 390], ['dark', 1280]] as const) {
+  test(`a iniciativa de quem entrou no combate em andamento passa no axe e nas conferências de layout no tema ${scheme === 'light' ? 'claro' : 'escuro'}, em ${width}px`, { tag: ['@a11y', '@RN-19'] }, async ({ browser }) => {
+    test.setTimeout(300_000);
+    const t = await fightTable(browser, 'Acessibilidade da iniciativa de quem chega', { colorScheme: scheme, viewport: sizeOf(width) });
+    const { m, campaignId } = t;
+    let close = async (): Promise<void> => {};
+    const where = `(${scheme}, ${width}px)`;
+    try {
+      const late = await latePlayer(browser, t, { colorScheme: scheme, viewport: sizeOf(width) });
+      close = late.close;
+      const b = late.page;
+      const joined = await joinRPC(t, late.characterId);
+      await openSessionPage(b, campaignId);
+      const title = b.getByRole('heading', { name: 'Role a iniciativa' });
+      await expect(title).toBeInViewport();
+      const roll = b.getByRole('button', { name: 'Rolar no app' });
+      expect((await boxOf(roll)).height).toBeGreaterThanOrEqual(44);
+      await expectScreenPasses(b, `Jogadora, a iniciativa de quem entrou ${where}`);
+      await scanLateCardOverChat(b, title, where);
+      const brisaId = joined.combatants.find((c) => c.label === 'Brisa')!.id;
+      const rolled = await combatRPC(m, 'SubmitInitiative', { campaignId, encounterId: t.enc.id, combatantId: brisaId, d20Face: 10 });
+      await waitForEncounterRevision(b, rolled);
+      await expect(title).toHaveCount(0);
+      await expect(b.getByTestId('first-turn')).toContainText('Você age nesta rodada.');
+      await expectScreenPasses(b, `Jogadora, quando age quem entrou ${where}`);
+    } finally {
+      await close();
+      await t.done();
+    }
+  });
+}
+
+for (const [scheme, width] of [['light', 1280], ['dark', 390]] as const) {
+  test(`quem falta rolar a iniciativa, na ordem do mestre e na da mesa, passa no axe e nas conferências de layout no tema ${scheme === 'light' ? 'claro' : 'escuro'}, em ${width}px`, { tag: ['@a11y', '@RN-19'] }, async ({ browser }) => {
+    test.setTimeout(300_000);
+    const t = await fightTable(browser, 'Acessibilidade de quem falta rolar', { colorScheme: scheme, viewport: sizeOf(width) });
+    const { m, p, campaignId } = t;
+    let close = async (): Promise<void> => {};
+    const where = `(${scheme}, ${width}px)`;
+    try {
+      const late = await latePlayer(browser, t);
+      close = late.close;
+      await joinRPC(t, late.characterId);
+      await openSessionPage(m, campaignId);
+      await openOrderRow(m, 'Brisa');
+      const row = m.locator('app-order-list').getByRole('listitem').last();
+      await expect(row).toContainText('Falta a iniciativa');
+      const roll = row.getByRole('button', { name: 'Rolar por Brisa' });
+      expect((await boxOf(roll)).height).toBeGreaterThanOrEqual(56);
+      await expectScreenPasses(m, `Mestre, a linha de quem falta rolar ${where}`);
+      await row.getByRole('button', { name: 'Digitar pelo jogador' }).click();
+      await expect(row.getByRole('button', { name: 'Salvar' })).toBeVisible();
+      await expectScreenPasses(m, `Mestre, digitando a iniciativa na linha ${where}`);
+      await openSessionPage(p, campaignId);
+      await expect(p.getByText('Esperando a iniciativa')).toHaveCount(1);
+      await expectScreenPasses(p, `Outro jogador, a ordem com quem espera a iniciativa ${where}`);
+      const tv = await m.context().newPage();
+      await tv.goto(tvRoute(campaignId));
+      await expect(tv.getByText('Esperando a iniciativa')).toHaveCount(1);
+      await expectScreenPasses(tv, `A TV, a ordem com quem espera a iniciativa ${where}`);
+    } finally {
+      await close();
+      await t.done();
+    }
+  });
+}

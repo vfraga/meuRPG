@@ -781,7 +781,7 @@ An archived or switched-off spell has no effect.
   `roll_bonus`, `temp_hp`, `resistance`, `attack_advantage`, `save_disadvantage`, `check_disadvantage` and `weapon_hit_damage` are kinds of the shared vocabulary: the SRD file may use them too.
   The table keeps no list of its own.
 - **Refused, each at its field.**
-  `base_ac`, `min_ac`, `climb_as_walk`, `extra_action`, `no_move`, `no_action`, `no_reaction`, `condition_immunity`, `turn_temp_hp`, `choose` and `from_caster`, and `once` or `except_source` on `attack_disadvantage`.
+  `base_ac`, `min_ac`, `climb_as_walk`, `extra_action`, `no_move`, `no_action`, `no_reaction`, `condition_immunity`, `turn_temp_hp`, `no_healing`, `attacked_advantage`, `choose` and `from_caster`, and `once` or `except_source` on `attack_disadvantage`.
   A number out of its range, at `.value` or `.die` (`checkModifier` has the ranges).
   An unknown condition, skill or damage type, at its own field.
   A repeated condition, ability or roll.

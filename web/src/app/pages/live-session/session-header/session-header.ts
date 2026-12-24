@@ -23,6 +23,7 @@ import { COPIED_FOR_MS, copyText, sessionLink } from '../../../shared/session-li
 import { formatClock, sessionSinceShort } from '../../../shared/session-time/session-time';
 import { LiveSessionSource, LiveSessionVm } from '../../../core/play/live-session.types';
 import { StreamStatus } from '../../../core/play/live-stream';
+import { OpenFightVm, SESSION_END_WARNING } from '../../../core/play/session-end-warning';
 
 type EndState = 'idle' | 'confirming' | 'saving' | 'error';
 
@@ -35,7 +36,7 @@ type EndState = 'idle' | 'confirming' | 'saving' | 'error';
  *
  * The master also gets "Iniciar combate" outside a combat (the page opens the dialog; on a phone it is the menu's first item) and
  * the "Sessão" menu with "Copiar link da sessão" (RN-07) and "Encerrar sessão", which asks in place under the bar with
- * "Cancelar" focused.
+ * "Cancelar" focused. While a combat is running or being set up, the question says first that the end takes it (#1626).
  */
 @Component({
   selector: 'app-session-header',
@@ -61,6 +62,8 @@ export class SessionHeader implements OnDestroy {
   readonly rolling = input(false);
   /** A combat is on: the master's "Iniciar combate" is not offered. */
   readonly inCombat = input(false);
+  /** The fight the end of the session would take with it, followed live: the confirm says so. */
+  readonly fight = input<OpenFightVm | 'unknown'>('none');
   /** The current map is still being read (or could not be): "Iniciar combate" waits for it. */
   readonly startOff = input(false);
 
@@ -97,6 +100,8 @@ export class SessionHeader implements OnDestroy {
     const at = this.lastUpdate();
     return at ? `Última atualização às ${formatClock(at)}.` : '';
   });
+
+  protected readonly endWarning = computed(() => SESSION_END_WARNING[this.fight()]);
 
   protected readonly copied = signal(false);
   /** The clipboard refused: the link is shown in a field, selected, to copy by hand. */

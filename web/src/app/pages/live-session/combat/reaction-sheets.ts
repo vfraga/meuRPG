@@ -27,6 +27,7 @@ import {
 } from './feature-window-sheet/feature-window-sheet';
 import {
   ReadiedWindowSheet,
+  type ReadiedWindowResult,
   type ReadiedWindowSheetData,
 } from './readied-window-sheet/readied-window-sheet';
 import { AttackSheet, type AttackSheetData } from './attack-sheet/attack-sheet';
@@ -155,10 +156,11 @@ export class ReactionSheets {
       reactorLabel: window.reactorLabel,
       state: this.ctx.state(),
       toMap: () => this.openRelease(window.id),
+      releasing: () => this.ctx.releasedDamage?.().note(window.reactorId),
     };
     trackOpen(
       this.reactionOpen,
-      openSheet<ReadiedWindowSheet, ReadiedWindowSheetData, void>(
+      openSheet<ReadiedWindowSheet, ReadiedWindowSheetData, ReadiedWindowResult>(
         this.ctx.dialog,
         this.ctx.bottomSheet,
         ReadiedWindowSheet,
@@ -168,6 +170,13 @@ export class ReactionSheets {
           alert: true,
         },
       ),
+      {
+        next: (result) => {
+          if (result) {
+            this.ctx.releasedDamage?.().arm(result.released, result.revision);
+          }
+        },
+      },
     );
   }
 

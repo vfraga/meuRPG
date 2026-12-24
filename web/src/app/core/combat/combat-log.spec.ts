@@ -1316,6 +1316,16 @@ describe("the swaps of gear in the combat: the master's and the owner's line, wi
   });
 });
 
+describe('a character that came into the running fight', () => {
+  it('reads "<Nome> entrou no combate"', () => {
+    const line = logLine(
+      entry({ kind: CombatLogKind.COMBATANT_JOINED, actorLabel: 'Brisa', targetLabel: '' }),
+    );
+    expect(line?.actor).toBe('Brisa');
+    expect(line?.text).toBe(' entrou no combate');
+  });
+});
+
 describe('the monsters the master put in (MR-042, RN-29): a line for the master alone, with the hit points and the dice', () => {
   it("writes the rolled hit points with their dice, and flags the line as the master's alone", () => {
     const line = logLine(
@@ -1799,5 +1809,27 @@ describe('the heal a spell gives its caster', () => {
       )?.text,
     ).toBe(' recupera 4 PV (Toque Vampírico)');
     expect(logLine(entry(heal))?.text).toBe(' usa Toque Vampírico');
+  });
+});
+
+describe('a creature a charm passed over', () => {
+  const charm = (noEffectReason: string) =>
+    entry({
+      kind: CombatLogKind.SPELL_CAST,
+      actorLabel: 'Ilaria',
+      key: 'spell:charm-person',
+      keyNamePt: 'Enfeitiçar Pessoa',
+      spell: { targets: [{ targetLabel: 'Goblin 1', noEffectReason }] },
+    } as never);
+
+  it('says why to whoever got the reason', () => {
+    expect(
+      logLine(charm('O alvo não é um humanoide.'), '', { master: true, players: new Set<string>() })
+        ?.text,
+    ).toBe(' conjura Enfeitiçar Pessoa: no Goblin 1: sem efeito (O alvo não é um humanoide)');
+  });
+
+  it('only names the target to whoever got none', () => {
+    expect(logLine(charm(''))?.text).toBe(' conjura Enfeitiçar Pessoa no Goblin 1');
   });
 });

@@ -60,3 +60,15 @@ func ChosenAudience(choice playv1.EffectAudience, own string) string {
 	}
 	return "master"
 }
+
+// StoredAudience says how the table keeps an audience: whether the effect is the master's alone
+// and the audience column. Only a known audience is read by anyone else; the rest fails closed.
+func StoredAudience(a string) (masterOnly bool, stored string) {
+	switch a {
+	case rules.EffectVisibilityPublic, "all":
+		return false, "all"
+	case rules.EffectVisibilityOwner:
+		return false, "owner"
+	}
+	return true, "owner"
+}

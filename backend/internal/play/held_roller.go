@@ -189,13 +189,14 @@ func (h heldRoll) stale(st rollerState) bool {
 	if st.RerollsOff && rerollAsks(h) {
 		return true
 	}
-	if h.Round == nil {
-		return false
+	nothingAsked := h.checksTheAnswer() && !st.Holds && !luckyAsks(h) && !rerollAsks(h) && !indomitableAsks(h) && !strokeAsks(h)
+	if h.Round == nil { // an initiative names no round, and in a running fight its die is the combatant's
+		return h.Kind == heldInitiative && st.Die.Combatant != nil && nothingAsked
 	}
 	if st.Die.Combatant == nil || st.Die.Round != *h.Round {
 		return true
 	}
-	return h.checksTheAnswer() && !st.Holds && !luckyAsks(h) && !rerollAsks(h) && !indomitableAsks(h) && !strokeAsks(h)
+	return nothingAsked
 }
 
 // fromSameRequest says the roll was made by the request with this key (a retry of it), which a reaction

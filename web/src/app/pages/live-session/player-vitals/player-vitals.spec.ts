@@ -72,6 +72,7 @@ describe('PlayerVitals under Escudo Arcano and Ajuda (PM-03a)', () => {
     fixture.componentRef.setInput('campaignId', 'camp');
     fixture.componentRef.setInput('compact', true);
     fixture.componentRef.setInput('armorClassBonus', bonus);
+    fixture.componentRef.setInput('arcaneShield', bonus === null ? null : bonus === 5);
     fixture.detectChanges();
     return fixture;
   }
@@ -106,8 +107,21 @@ describe('PlayerVitals under Escudo Arcano and Ajuda (PM-03a)', () => {
     expect(flat(el.querySelector('.shield__number'))).toBe('18');
     expect(flat(el.querySelector('.shield__sum'))).toBe('13 + 5');
     fixture.componentRef.setInput('armorClassBonus', 0);
+    fixture.componentRef.setInput('arcaneShield', false);
     fixture.detectChanges();
     expect(flat(el.querySelector('.ended'))).toContain('A sua CA voltou a 16.');
+  });
+
+  it('takes a negative bonus off the shield and never calls it the Escudo', () => {
+    const fixture = mount({}, -2);
+    const el = fixture.nativeElement as HTMLElement;
+    expect(flat(el.querySelector('.shield__number'))).toBe('11');
+    expect(flat(el.querySelector('.shield__sum'))).toBe('13 − 2');
+    expect(flat(el.querySelector('.effect--shield'))).toContain('CA −2');
+    fixture.componentRef.setInput('armorClassBonus', 0);
+    fixture.detectChanges();
+    expect(el.querySelector('.ended')).toBeNull();
+    expect(el.textContent).not.toContain('Escudo Arcano');
   });
 
   it('says once, politely, that the shield ended with the base class, and stops after six seconds', () => {
@@ -117,6 +131,7 @@ describe('PlayerVitals under Escudo Arcano and Ajuda (PM-03a)', () => {
       const el = fixture.nativeElement as HTMLElement;
       expect(el.querySelector('.ended')).toBeNull();
       fixture.componentRef.setInput('armorClassBonus', 0);
+      fixture.componentRef.setInput('arcaneShield', false);
       fixture.detectChanges();
       expect(flat(el.querySelector('.ended-live[role="status"] .ended'))).toContain(
         'O Escudo Arcano acabou. A sua CA voltou a 13.',

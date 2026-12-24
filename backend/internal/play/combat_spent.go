@@ -7,8 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/PuraFome/meuRPG/backend/internal/play/shaping"
-
+	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 )
 
@@ -134,7 +133,7 @@ func writeCreatureSpent(ctx context.Context, q *playdb.Queries, id string, spent
 	if err != nil {
 		return fmt.Errorf("encode what the creature spent: %w", err)
 	}
-	if n := shaping.JsonbTextLen(body); n > creatureSpentLimit {
+	if n := conv.JSONBTextLen(body); n > creatureSpentLimit {
 		return fmt.Errorf("%w: %d bytes", errCreatureSpentFull, n)
 	}
 	if err := q.SetCombatantCreatureSpent(ctx, playdb.SetCombatantCreatureSpentParams{ID: id, CreatureSpent: body}); err != nil {

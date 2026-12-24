@@ -155,7 +155,7 @@ func TestCoreSetupRefusals(t *testing.T) {
 
 	// AddCombatants.
 	wantRefusal(t, "a player's character that is in already", x.addCombatants(t, &playv1.Participant{CharacterId: x.toren.GetId()}),
-		invalid, "a player's character joins only before the combat begins, and once")
+		connect.CodeFailedPrecondition, "a player's character joins a combat once")
 	var many []*playv1.Participant
 	for _, name := range []string{"Arqueiro", "Lanceiro", "Mago", "Chefe"} {
 		many = append(many, &playv1.Participant{CharacterId: x.master.npc(t, x.campaignID, name, 5, 10).GetId(), Count: maxNPCCopies})
@@ -233,10 +233,10 @@ func TestCoreRunningCombatRefusals(t *testing.T) {
 	err = x.submit(t, x.master, "Toren", func(r *playv1.SubmitInitiativeRequest) {
 		r.Roll = &playv1.SubmitInitiativeRequest_D20Face{D20Face: 4}
 	})
-	wantBlockedBy(t, "an initiative after the begin", err, playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_NOT_IN_SETUP)
-	wantRefusal(t, "an initiative after the begin", err, connect.CodeFailedPrecondition, "initiative is rolled before the combat begins")
-	wantRefusal(t, "a player's character that joins late", x.addCombatants(t, &playv1.Participant{CharacterId: x.toren.GetId()}),
-		connect.CodeInvalidArgument, "a player's character joins only before the combat begins, and once")
+	wantBlockedBy(t, "a second initiative after the begin", err, playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_INITIATIVE_ALREADY_SET)
+	wantRefusal(t, "a second initiative after the begin", err, connect.CodeFailedPrecondition, "your initiative is already set")
+	wantRefusal(t, "a player's character that is in the running fight already", x.addCombatants(t, &playv1.Participant{CharacterId: x.toren.GetId()}),
+		connect.CodeFailedPrecondition, "a player's character joins a combat once")
 	err = x.remove(t, x.master, "Toren")
 	wantBlockedBy(t, "a player removed from a running combat", err, playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_PLAYER_IN_COMBAT)
 	wantRefusal(t, "a player removed from a running combat", err, connect.CodeFailedPrecondition, "a player's combatant cannot leave a combat that is running")

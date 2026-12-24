@@ -15,6 +15,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rollbonus"
 	"github.com/PuraFome/meuRPG/backend/internal/play/shaping"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
@@ -34,7 +35,7 @@ type checkMode struct {
 	// with their faces once rolled; hide says which sources come from an effect the master hides.
 	Dice, Rolled []effectDie
 	// Bonuses are the fixed bonuses effects add to the check (Pass without Trace).
-	Bonuses []effectBonus
+	Bonuses []rollbonus.Bonus
 	// Helps are the Helps that gave the check advantage: each is used up by the roll
 	// (SRD 5.1, "Help"), see spendCheckHelps.
 	Helps []string
@@ -73,31 +74,38 @@ func stillFails(fails bool, waiting func() ([]string, error), id string) (bool, 
 }
 
 // waitingSaves names the character's saves of one kind whose d20 waits for an answer, read once, at the first call: the
-// scene's action, the group check, the effect's window or the rider.
+// scene's action, the group check, the effect's window or the rider. It reads outside any change.
 func (s *Service) waitingSaves(ctx context.Context, campaignID, characterID string, kind heldKind) func() ([]string, error) {
 	return sync.OnceValues(func() ([]string, error) {
-		roller := heldRoller{CampaignID: campaignID, CharacterID: characterID}
-		st, err := s.rollerStateOf(ctx, gateEnv{q: s.queries}, roller)
-		if err != nil {
-			return nil, err
-		}
-		open, err := newHeldStores(s.queries).openOf(ctx, roller.in(st))
-		if err != nil {
-			return nil, err
-		}
 		var ids []string
-		for _, h := range open {
-			if h.Kind != kind || h.stale(st) {
-				continue
-			}
-			id, err := s.heldSaveOf(ctx, h)
-			if err != nil {
-				return nil, err
-			}
-			ids = append(ids, id)
-		}
-		return ids, nil
+		err := s.eachWaitingSave(ctx, gateEnv{q: s.queries}, campaignID, characterID, kind, func(id string, _ heldRoll) { ids = append(ids, id) })
+		return ids, err
 	})
+}
+
+// eachWaitingSave gives each of those saves to found, with the roll held for it, read through env: inside a change,
+// combatGate(c), so the read is the transaction's.
+func (s *Service) eachWaitingSave(ctx context.Context, env gateEnv, campaignID, characterID string, kind heldKind, found func(id string, h heldRoll)) error {
+	roller := heldRoller{CampaignID: campaignID, CharacterID: characterID}
+	st, err := s.rollerStateOf(ctx, env, roller)
+	if err != nil {
+		return err
+	}
+	open, err := newHeldStores(env.q).openOf(ctx, roller.in(st))
+	if err != nil {
+		return err
+	}
+	for _, h := range open {
+		if h.Kind != kind || h.stale(st) {
+			continue
+		}
+		id, err := s.heldSaveOf(ctx, h)
+		if err != nil {
+			return err
+		}
+		found(id, h)
+	}
+	return nil
 }
 
 // heldSaveOf is what the request of a held save rolls, as waitingSaves names it.
@@ -233,20 +241,21 @@ func withCheckHelps(sources []combat.Source, helps []playdb.CombatHelp, who play
 
 // checkBonusesOf are the fixed bonuses the combatant's effects add to a check or a saving throw:
 // the skill's, and the flat bonus of the roll's kind.
-func checkBonusesOf(states map[string][]playdb.CombatantState, combatantID, skillKey string, check bool) []effectBonus {
+func checkBonusesOf(states map[string][]playdb.CombatantState, combatantID, skillKey string, check bool) []rollbonus.Bonus {
 	applies := rules.RollAppliesSave
 	if check {
 		applies = rules.RollAppliesCheck
 	}
-	var bonuses []effectBonus
+	var bonuses []rollbonus.Bonus
 	for _, st := range effectsOn(states, combatantID) {
 		mods := effectModifiers(st)
-		n := combat.RollBonus(mods, applies)
+		ability, _ := shaping.CheckKey(skillKey)
+		n := combat.RollBonus(mods, applies, ability)
 		if check {
 			n += combat.CheckBonus(mods, skillKey)
 		}
 		if n != 0 {
-			bonuses = append(bonuses, effectBonus{Key: conv.OrZero(st.SourceKey), Value: n, Hidden: !st.PlayerVisible, OwnerOnly: st.Audience == audienceOwner})
+			bonuses = append(bonuses, rollbonus.Bonus{Key: conv.OrZero(st.SourceKey), Value: n, Hidden: !st.PlayerVisible, OwnerOnly: st.Audience == audienceOwner})
 		}
 	}
 	return bonuses

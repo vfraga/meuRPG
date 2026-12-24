@@ -77,7 +77,7 @@ func sunlightFrom(enc playdb.Encounter, zones []*zone) sunlight {
 		return out
 	}
 	if enc.SunlightScope == sunScopeSquares {
-		out.squaresOnly, out.squares = true, squareSet(squaresOfJSON(enc.SunlightSquares))
+		out.squaresOnly, out.squares = true, squareSet(zonedef.SquaresOfJSON(enc.SunlightSquares))
 	}
 	for _, z := range zones {
 		if z.def.Sight != zonedef.SightDark {

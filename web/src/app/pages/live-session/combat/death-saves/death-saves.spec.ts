@@ -1,7 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 
 import { DiceMode, DicePreference } from '../../../../../gen/meurpg/campaigns/v1/campaigns_pb';
-import { CombatantKind, CombatantState } from '../../../../../gen/meurpg/play/v1/combat_pb';
+import {
+  CombatantKind,
+  CombatantState,
+  DeathSaveOutcome,
+} from '../../../../../gen/meurpg/play/v1/combat_pb';
 import type { DeathSaveDie } from '../../../../core/combat/combat-client-types';
 import { combatant } from '../../../../core/combat/combat-testing';
 import { DeathSaves } from './death-saves';
@@ -59,5 +63,29 @@ describe('DeathSaves: the campaign’s dice mode (RN-18)', () => {
     const { button } = setup(DiceMode.PLAYERS_CHOOSE);
     expect(button('Rolar teste contra a morte')).toBeTruthy();
     expect(button('Digitar o resultado')).toBeTruthy();
+  });
+});
+
+describe('DeathSaves: a natural 20 that gives no hit points', () => {
+  const rules = (outcome: DeathSaveOutcome | null) => {
+    const fixture = TestBed.createComponent(DeathSaves);
+    fixture.componentRef.setInput('own', brisaDown);
+    fixture.componentRef.setInput('diceMode', DiceMode.APP);
+    fixture.componentRef.setInput('dicePreference', DicePreference.APP);
+    if (outcome !== null) {
+      fixture.componentRef.setInput('save', {
+        outcome,
+        roll: { diceCount: 1, diceSides: 20, faces: [20], total: 20 },
+      });
+    }
+    fixture.detectChanges();
+    return (fixture.nativeElement as HTMLElement).querySelector('.print')!.textContent ?? '';
+  };
+
+  it('keeps the promise of 1 hit point until a 20 counted only as a success', () => {
+    expect(rules(null)).toContain('20 no dado: você volta com 1 PV.');
+    const after = rules(DeathSaveOutcome.SUCCESS);
+    expect(after).not.toContain('20 no dado');
+    expect(after).toContain('1 no dado: conta duas falhas.');
   });
 });

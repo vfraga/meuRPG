@@ -3,20 +3,8 @@ package apiwords
 import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/tablerules"
-	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/puzzle"
 )
-
-// SurfaceExtra is the word of a line's swim or climb extra.
-func SurfaceExtra(s grid.Surface) playv1.SurfaceExtra {
-	switch s {
-	case grid.SurfaceWater:
-		return playv1.SurfaceExtra_SURFACE_EXTRA_SWIM
-	case grid.SurfaceClimb:
-		return playv1.SurfaceExtra_SURFACE_EXTRA_CLIMB
-	}
-	return playv1.SurfaceExtra_SURFACE_EXTRA_UNSPECIFIED
-}
 
 // TableCriticalRule is the table's critical rule as the API says it, for the
 // screen's hint ("role os dados duas vezes" or "o máximo mais uma rolagem").

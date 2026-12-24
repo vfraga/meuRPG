@@ -326,15 +326,20 @@ func (s *Service) listHeldTargets(ctx context.Context, m authz.Membership, res *
 	return nil
 }
 
-// listPendingDamage lists the damage the combatant's hits left waiting, the ones the viewer may know of (RN-10).
+// listPendingDamage lists a player their combatant's damage left waiting that they may know of (RN-10); the master, the whole fight's (#1623).
 func (s *Service) listPendingDamage(ctx context.Context, m authz.Membership, res *playv1.GetTurnOptionsResponse, d *encounterData, v combatViewer, who playdb.Combatant) error {
 	open, err := s.queries.ListOpenPendingDamages(ctx, d.enc.ID)
 	if err != nil {
 		return s.dbError(ctx, "list the pending damage", err)
 	}
+	cs, err := withAttackers(ctx, s.queries, d.enc.ID, d.cs, open...)
+	if err != nil {
+		return s.dbError(ctx, "list who made the pending damage", err)
+	}
 	for _, p := range open {
-		if conv.OrZero(p.AttackerID) == who.ID && pendingVisible(p, d.cs, v) {
-			res.PendingDamages = append(res.PendingDamages, s.pendingView(ctx, m.CampaignID, p, d.cs, v))
+		attacker, _ := combatantByID(cs, conv.OrZero(p.AttackerID))
+		if v.listsDamageOf(attacker, who) && pendingVisible(p, d.cs, v) {
+			res.PendingDamages = append(res.PendingDamages, s.pendingView(ctx, m.CampaignID, p, cs, v))
 		}
 	}
 	if !v.master {

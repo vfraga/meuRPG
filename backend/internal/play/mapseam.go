@@ -134,9 +134,9 @@ func sightZonesOn(ctx context.Context, conn playdb.DBTX, campaignID, mapID strin
 			return fmt.Errorf("read a zone's squares: %w", err)
 		}
 		if zonedef.Defs[key].Sight == zonedef.SightDark {
-			out.MagicDark = append(out.MagicDark, squaresOfJSON(squares)...)
+			out.MagicDark = append(out.MagicDark, zonedef.SquaresOfJSON(squares)...)
 		} else {
-			out.Clouds = append(out.Clouds, squaresOfJSON(squares)...)
+			out.Clouds = append(out.Clouds, zonedef.SquaresOfJSON(squares)...)
 		}
 	}
 	return rows.Err()

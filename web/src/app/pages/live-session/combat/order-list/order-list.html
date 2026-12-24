@@ -90,7 +90,7 @@
     </button>
   }
   <ng-template #rowTpl let-c let-inGroup="inGroup">
-    <li class="row" [class.row--open]="isOpen(c)" [class.row--effects]="shield(c) > 0 || aid(c) > 0" [class.row--turn]="current(c)" [class.row--dying]="dying(c)" [class.row--fallen]="down(c)" [class.on-danger]="dying(c)" [attr.data-combatant]="c.id">
+    <li class="row" [class.row--open]="isOpen(c)" [class.row--effects]="shield(c) !== 0 || aid(c) > 0" [class.row--turn]="current(c)" [class.row--dying]="dying(c)" [class.row--fallen]="down(c)" [class.on-danger]="dying(c)" [attr.data-combatant]="c.id">
       <button
         type="button"
         class="row__head"
@@ -123,7 +123,7 @@
             }
           </span>
           <span class="row__meta">
-            <span class="row__sub"><span class="row__lead">{{ compactSub(c, inGroup) }}@if (sumShield(c) > 0) {{{ compactSub(c, inGroup) ? ' · ' : '' }}<b>CA {{ c.armorClass }} + {{ sumShield(c) }}</b>}</span>@if (c.inSunlight && c.sunlightTrait !== NoSunTrait) {<span class="row__sun" data-testid="order-sun">{{ compactSub(c, inGroup) || sumShield(c) > 0 ? ' · ' : '' }}Na luz do sol</span>}@if (holdsReadied(c)) {<span class="row__ready" data-testid="order-readied"><mat-icon aria-hidden="true">alarm</mat-icon>Preparada</span>}</span>
+            <span class="row__sub" [class.row__sub--wait]="waits(c)"><span class="row__lead">{{ compactSub(c, inGroup) }}<app-row-waiting [c]="c" [encounter]="encounter()" [lead]="compactSub(c, inGroup)" />@if (sumShield(c) !== 0) {{{ hasLead(c, inGroup) ? ' · ' : '' }}<b>CA {{ shieldSum(c.armorClass!, sumShield(c)) }}</b>}</span>@if (c.inSunlight && c.sunlightTrait !== NoSunTrait) {<span class="row__sun" data-testid="order-sun">{{ hasLead(c, inGroup) || sumShield(c) !== 0 ? ' · ' : '' }}Na luz do sol</span>}@if (holdsReadied(c)) {<span class="row__ready" data-testid="order-readied"><mat-icon aria-hidden="true">alarm</mat-icon>Preparada</span>}</span>
           </span>
         </span>
         <span class="row__hp">
@@ -148,8 +148,11 @@
       <!-- The head's name is what it shows (WCAG 2.5.3); the state and the hit points in words are its description. -->
       <span class="mr-visually-hidden" [id]="'rowsay-' + c.id">{{ headName(c) }}</span>
 
+      <app-row-held [c]="c" [encounter]="encounter()" [questions]="heldQuestions()" [canType]="heldCanType()" />
+
       @if (isOpen(c)) {
         <div class="row__open" [id]="'row-' + c.id">
+          <app-row-initiative [c]="c" [encounter]="encounter()" [canRoll]="canRoll()" [busy]="busy()" (roll)="focus.arm(c.id); rollFor.emit(c.id)" (face)="focus.arm(c.id); typeFace.emit({ id: c.id, face: $event })" />
           <app-row-state-line [c]="c" />
           <!-- The board's first line of an opened row: "CA 13 · 14 de 24 PV". -->
           @if (facts(c); as line) {
@@ -161,10 +164,10 @@
               <span class="row__limit" data-testid="order-limit"><mat-icon aria-hidden="true">{{ l.icon }}</mat-icon>{{ l.text }}</span>
             }
           }
-          @if (shield(c) > 0 || aid(c) > 0) {
+          @if (shield(c) !== 0 || aid(c) > 0) {
             <span class="row__effects">
-              @if (shield(c) > 0) {
-                <span class="row__effect"><mat-icon aria-hidden="true">shield</mat-icon>{{ shieldLabel(shield(c)) }}</span>
+              @if (shield(c) !== 0) {
+                <span class="row__effect"><mat-icon aria-hidden="true">shield</mat-icon>{{ shieldLabel(c) }}</span>
               }
               @if (aid(c) > 0) {
                 <span class="row__effect row__effect--aid"><mat-icon aria-hidden="true">favorite_border</mat-icon>{{ aidRowLabel(aid(c)) }}</span>

@@ -17,7 +17,9 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/dice"
+	"github.com/PuraFome/meuRPG/backend/internal/play/critdice"
 	"github.com/PuraFome/meuRPG/backend/internal/play/damagesteps"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -503,7 +505,7 @@ func shownPartOf(sp partRecord, p playdb.PendingDamage, rule combat.CriticalRule
 	note := sp.Note
 	if sp.Key == partWeapon && count > 0 && p.ExtraDice > 0 {
 		count += int(p.ExtraDice)
-		note = damagesteps.JoinNote(note, fmt.Sprintf("inclui %dd%d do %s", p.ExtraDice, sp.Sides, damagesteps.ExtraDiceName(p.ExtraDice, p.SavageDice)))
+		note = damagesteps.JoinNote(note, fmt.Sprintf("inclui %dd%d do %s", p.ExtraDice, sp.Sides, critdice.ExtraDiceName(p.ExtraDice, p.SavageDice)))
 	}
 	sh := shownPart{key: sp.Key, label: sp.Label, source: sp.Source, reason: sp.Reason, note: note, count: count, fixed: fixed, sides: sp.Sides}
 	if sp.Table == tableHitEffect && !reads { // the dice, the words and the reason of a spell are its caster's and the master's (RN-10)
@@ -649,7 +651,7 @@ func partRollProto(r partRoll, damageTypePT func(string) string) *playv1.DamageP
 	for _, rr := range r.Rerolled {
 		pr.Rerolled = append(pr.Rerolled, &playv1.Reroll{Index: rr.Index, From: rr.From, To: rr.To, SourceKey: rr.SourceKey})
 	}
-	pr.CountedDice = countedProto(r.CountedDice)
+	pr.CountedDice = floors.DiceProto(r.CountedDice)
 	_ = damageTypePT
 	return pr
 }

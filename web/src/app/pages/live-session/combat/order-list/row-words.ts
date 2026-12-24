@@ -82,6 +82,11 @@ export function sumShield(c: Combatant): number {
     : shieldShownBonus(c.armorClass, c.armorClassBonus, c.armorClassMin);
 }
 
+/** What one that waits for its initiative says before "Falta a iniciativa": its state word and, for a creature, whose it is. */
+export function waitingDetail(c: Combatant, encounter: Encounter, state: string): string {
+  return joinDots([state, isCreature(c) ? ofOwner(encounter, c) : ''].filter(Boolean));
+}
+
 /** The first line of an opened row (C7-02): "CA 13 · 14 de 24 PV", with the shield's bonus after the armor class and Ajuda's tag after the hit points. */
 export function rowFacts(c: Combatant, shield: number, aidTag: string): string {
   const ac =

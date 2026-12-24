@@ -37,7 +37,7 @@ The cast's event records every creature a catch at the cast caught, whatever its
 The restraint of an NPC is in the cast's `Lasting.Effects`.
 So the hidden-creature reveal and the cast's line treat a creature that passed like one that failed.
 The answer of a player's character (`settleZoneSave`) puts the fall or the restraint on the creature after the cast's event is written.
-The undo of the cast puts it all back: the conditions from the recorded `castHit`, the restraint from the effects of the cast's group (`zoneEffectsBack`), and it closes the questions the zone opened (`closeCastZoneWindows`).
+The undo of the cast puts it all back: the conditions from the recorded `castHit`, the restraint from the effects of the cast's group (`groupEffectsBack`), and it closes the questions the zone opened (`closeCastZoneWindows`).
 The `spell_zone_triggered` lines of the cast and the `lasting_effect_saved` line of an answer to it never close the undo chain (`chainCastZoneCatch`).
 The cast's event keeps its place (`placed`, `area_col`, `area_row`).
 The cast's `cast_id` is on the zone.
@@ -67,7 +67,40 @@ The undo of a move, of a push or of a shove puts the creature back and re-evalua
 
 The events a zone leaves (`spell_zone_triggered`, `spell_zone_moved`, and the `lasting_effect_ended` of a zone that timed out) are held on the change (`combatTx.zoneOut`) and written by `record` right after the change's own event, so the log reads the move and then what it brought.
 They are registered as effect lines in `logHandlers` and `effectLogKinds`; `COMBAT_LOG_EFFECT_CHANGE_ZONE_MOVED` is the change of a zone that moved.
-None of the three is undoable (`undoableKinds`), so a move that caught someone cannot be undone as a move: the damage is a pending damage, discarded and undone as one.
+None of the three is undoable (`undoableKinds`).
+A catch that asked a save closes the undo chain once its line is written (an NPC's at once, a character's at the answer), so that movement cannot be undone as a movement.
+A catch that asks no save goes with the movement that opened it ([A damage that waits](#a-damage-that-waits)).
+
+## A damage that waits
+
+A zone that asks no save opens a pending damage and writes its line before the roll (`catchWithoutSave`).
+The line is `spell_zone_triggered` with change `damage` and the pending damage in the event (`zoneDamageLine`).
+The log sets `CombatLogEffect.awaits_roll` on it until the damage is rolled.
+Whoever rolls the caster's damage may roll it on anyone's turn.
+It holds no turn but the caster's own, where it is asked before the turn ends, as any open damage is.
+The roll and the "Aplicar" land in the same line (`byPending`), as an attack's do.
+The line reads the amount an attack's line gives the same reader, and nothing else of the damage (`awaitedDamage`).
+A line whose event has no pending damage never waits.
+A damage discarded before it landed sets `CombatLogEffect.discarded` instead, never with `awaits_roll`.
+Its `amount` is what an attack's discarded damage gives the same reader, and 0 when it was never rolled.
+The app says "12 de dano perfurante descartado" or "o dano foi descartado".
+[Discarding](#discarding-a-damage-that-waits) lists the ways it happens.
+The undo of a movement (a move, a mount, a dismount or a cast that pushes or teleports) takes these damages away (`takeBackZoneDamages`).
+It deletes the pending damage, the line and the zone's mark on the creature.
+A damage already rolled or applied is undone first, as the newer action.
+A catch at the end of a turn cannot be taken back, because a turn passing is not undoable; its roll can.
+None of the SRD's zones deals a damage with no save at the start of a turn; a table spell's may (`zonedef.OfSpell`), and that catch cannot be taken back either.
+
+### Discarding a damage that waits
+
+- The master's `DiscardPendingDamage`. Its undo gives the line back as it was, waiting or with its amount.
+- The end of the caster's own turn with `discard_pending_damage`.
+- A character's creature sent away from the sheet: `discardDamageOf`, before its combatant goes.
+- The end of the fight: `closeEncounter` calls the same function for every open damage, attacks included.
+- A conjured creature that the end of a concentration takes out keeps its row, so nothing is written.
+  Nobody can roll a damage on it, and the line reads discarded while it is dismissed (`awaitedDamage`).
+  It holds nobody's turn, the master's `EndTurn` included, and does not keep its attacker in the fight.
+- `RemoveCombatant` cannot: it refuses a combatant that a damage still names (`mayLeave`), unless the damage is on a dismissed target.
 
 ## Moving a zone
 
@@ -132,7 +165,7 @@ The dragged creature is hurt for the squares it travels, and its grappler for it
 A creature in the air takes no Spike Growth damage; one that comes down takes it for the square it lands on (`moving.Step.Lands`), and for a rider the areas read whether its mount is in the air (`carrierOf`).
 A rider takes what its mount enters, a hidden mount's landing included, as with a walk of the mount.
 A jump, a teleport and the master's placement cross no square, so they hurt nobody.
-A jump from the air, and a placement or forced move that says `WALK` to a creature in the air, bring it down, and it takes the square it comes down on.
+A jump from the air, a placement or forced move that says `WALK` to a creature in the air, and a Misty Step off a mount in the air bring it down, and it takes the square it comes down on.
 It spares nobody, the caster included.
 It is not once for each turn: the creature is hurt again on every move, so it has no hit mark.
 A creature that starts inside, or is put inside, is hurt only when it moves.
@@ -247,7 +280,7 @@ The caster's own player and the master read the whole zone, and a map without th
 
 ## Tests
 
-`zones_silence_test.go` (Silence: the gate, the immunity, the deafened state, the overlap and the hidden caster), `zones_grease_test.go` (Grease: the shape, the cast, entering, the end of the turn, the end of the zone and the undo; Entangle: the shape, the cast only, the end with the concentration and the undo) and `zones_test.go` (Spirit Guardians, Moonbeam, Cloudkill, Web, the push, the forced move, the undo, the player's character, the permissions and the retry) and `zones_hidden_test.go` (the viewer matrix for a hidden caster, a revealed one and a hidden creature, and the stream hint), `zones_spikes_test.go` (Spike Growth: the area, the damage for every square, what counts as movement) and `zones_wall_test.go` with `play/wall/wall_test.go` (Wall of Fire: the geometry, the request, the cast, the later hits, the fog, the placement in the turn options and the refusal of a cast without a wall); `internal/leaktest` classifies `MoveSpellZone`.
+`zones_silence_test.go` (Silence: the gate, the immunity, the deafened state, the overlap and the hidden caster), `zones_grease_test.go` (Grease: the shape, the cast, entering, the end of the turn, the end of the zone and the undo; Entangle: the shape, the cast only, the end with the concentration and the undo) and `zones_test.go` (Spirit Guardians, Moonbeam, Cloudkill, Web, the push, the forced move, the undo, the player's character, the permissions and the retry) and `zones_hidden_test.go` (the viewer matrix for a hidden caster, a revealed one and a hidden creature, and the stream hint), `zones_spikes_test.go` (Spike Growth: the area, the damage for every square, what counts as movement), `zones_open_damage_test.go` (a damage that waits: who rolls it, the log line, the undo) and `zones_wall_test.go` with `play/wall/wall_test.go` (Wall of Fire: the geometry, the request, the cast, the later hits, the fog, the placement in the turn options and the refusal of a cast without a wall); `internal/leaktest` classifies `MoveSpellZone`.
 `internal/leaktest` reads the map as a player (`mapzones_test.go`): a Darkness takes a creature off a darkvision player's map while a Devil's Sight player and the master keep it, a hidden caster's Fog Cloud or Wall of Fire reaches no player but the unseen squares, a revealed caster's wall reaches a player only where they see (the master reads the burning side behind it), the damage a hidden caster's wall leaves names no caster to a player, a hidden caster's Silence deafens in the view of the master and the creature's own player alone, and a cloud that ends leaves nothing new in the streams.
 The grid cube is in `rules/grid/area_test.go`.
 
@@ -289,7 +322,9 @@ The log lines for `ZONE_MOVED`, the `zone_enter`, `zone_start`, `zone_cast`, `zo
   The badge's size, inset and border come from constants in `zone-badge.ts` that the layer and the legend's diamond both read as CSS variables.
   The legend (`zoneLegend`) and the list show the same letter in a diamond (`app-zone-letter`, read as "Zona A") beside the name, the caster and the concentration.
   A burning side that is a master-only wall's is master-only in the legend too.
-  The master's calls (Darkness against a light spell, Fog Cloud's wind, Stinking Cloud's breathing) are a `call` key on the zone def, sent as a note (`master_light`, `master_wind`, `master_breath`); `addDetails` sends the key to the master alone (the caster's player gets the other notes and no call; a leak row in `internal/leaktest` reads the raw body), `zoneView` turns it into the one-line `reminder`, and the app rules none of them.
+  The master's calls (Darkness against a light spell, Fog Cloud's wind, Stinking Cloud's breathing, Moonbeam's shapechangers and dim light, Web's fire and lack of support) are a `call` key on the zone def, sent as a note (`master_light`, `master_wind`, `master_breath`, `master_moonlight`, `master_webs`); `addDetails` sends the key to the master alone (the caster's player gets the other notes and no call; a leak row in `internal/leaktest` reads the raw body), `zoneView` turns it into the one-line `reminder`, and the app rules none of them.
+  A cast that lays no zone (a fight with no map, a cast on a map that chose no point, a cast outside a fight) has no card to say the call, so the spell's note says it instead: `ZONE_SPELL_NOTES` in `core/combat/spell-notes.ts`, in the cast's result, worded for both readers, and none for a cast that failed. A cast in a fight shows it under the master's line of the log too; for a cast outside a fight only the result of whoever cast shows it, as for every other spell's note.
+  `SpellCast.zone_laid` and `CombatLogSpell.zone_laid` (the master's alone: false for anybody else means "not told") say the cast laid its area, from what its event holds (`zonedef.Laid`: the server placed the area and the spell keeps a zone); they say what the cast did, so a zone that ends later does not change the line.
   The layer and its badges are `aria-hidden`; the panel is the accessible version.
   The move page's map does not draw zones.
 - **Panel.** `pages/live-session/combat/zones-panel` (`app-zones-panel`) lists the zones: the master's column and the player's side column. Its live region (`zoneNotice`) compares the ids of the list with the last one it read. `details_hidden` cards render the name, the area and the caster only.

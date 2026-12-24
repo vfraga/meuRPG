@@ -94,6 +94,7 @@
           <span class="mr-tag">Ataque de oportunidade</span>
         }
       </div>
+      <app-spell-lines [attackKey]="attack.key" />
       @if (mode.hasMode()) {
         <app-favor-spend [control]="fav" [busy]="s.busy()" />
         <app-roll-mode-picker
@@ -209,6 +210,8 @@
         [asking]="s.asking()"
       />
 
+      <app-spell-lines [attackKey]="attack.key" />
+
       @if (s.asking() && question.offer(); as o) {
         <app-held-roll-prompt
           [offer]="o"
@@ -318,7 +321,7 @@
             {{ line }}
           </p>
         }
-        <p class="sheet__note">
+        <p class="sheet__note" [hidden]="!spent()">
           <mat-icon aria-hidden="true">info</mat-icon>
           {{ spent() }}{{ cantrip ? ' Truque: nenhum espaço de magia foi gasto.' : '' }}
         </p>

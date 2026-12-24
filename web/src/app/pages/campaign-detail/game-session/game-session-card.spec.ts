@@ -13,6 +13,7 @@ import {
   OpenChoicesVm,
   StartGameSessionResultVm,
 } from '../../../core/play/game-session-card.types';
+import type { OpenFightVm } from '../../../core/play/session-end-warning';
 import { nextTurn, settle } from '../../../../test-settle';
 import { endPhone, startPhone } from '../phone-testing';
 
@@ -22,6 +23,7 @@ class FakeGameSessionSource {
   readonly startGameSession = vi.fn();
   readonly endGameSession = vi.fn();
   openChoices: Promise<readonly OpenChoicesVm[]> = Promise.resolve([]);
+  readonly openFight = vi.fn((): Promise<OpenFightVm> => Promise.resolve('none'));
 
   listOpenChoices(): Promise<readonly OpenChoicesVm[]> {
     return this.openChoices;
@@ -385,6 +387,98 @@ describe('GameSessionCard', () => {
     expect(el.querySelectorAll('.mat-mdc-unelevated-button')).toHaveLength(1);
   });
 
+  describe('ending the session during a combat (#1626)', () => {
+    const running =
+      'O combate acaba com a sessão e não volta na próxima. Para dar o XP, encerre antes com "Encerrar combate".';
+    const settingUp = 'O combate que você está montando acaba com a sessão e não volta na próxima.';
+    const unsure = 'Se houver um combate aberto, ele acaba junto com a sessão.';
+    const question = 'Encerrar a sessão 2? Ela não reabre depois.';
+
+    async function ask(open = session(2, 'sess-2')) {
+      fake.getCurrentSessionResult = Promise.resolve(open);
+      const rendered = await render();
+      buttonNamed(rendered.el, 'Encerrar sessão').click();
+      await settle(rendered.fixture);
+      return rendered;
+    }
+
+    function said(el: HTMLElement): string {
+      const group = el.querySelector('[role="group"]')!;
+      const label = el.querySelector(`#${group.getAttribute('aria-labelledby')}`)!;
+      return label.textContent!.replace(/\s+/g, ' ').trim();
+    }
+
+    const confirm = (el: HTMLElement) => buttonNamed(el, 'Confirmar encerramento');
+
+    it.each([
+      ['a running fight', 'active', `${running} ${question}`],
+      ['a fight in setup', 'setup', `${settingUp} ${question}`],
+      ['no fight, or an ended one', 'none', question],
+    ] as const)("says it first, in the group's name, with %s", async (_name, fight, words) => {
+      fake.openFight.mockResolvedValue(fight);
+      const { el } = await ask();
+      expect(fake.openFight).toHaveBeenCalledWith('camp-1');
+      expect(said(el)).toBe(words);
+      expect(confirm(el).getAttribute('aria-disabled')).not.toBe('true');
+    });
+
+    it('says the unsure sentence when the read of the combat fails, and can be confirmed', async () => {
+      fake.openFight.mockRejectedValue(new ConnectError('down', Code.Unavailable));
+      fake.endGameSession.mockResolvedValue({ ...session(2, 'sess-2'), endedAt: new Date() });
+      const { el, fixture } = await ask();
+      expect(said(el)).toBe(`${unsure} ${question}`);
+      confirm(el).click();
+      await settle(fixture);
+      expect(fake.endGameSession).toHaveBeenCalledWith('camp-1', 'sess-2');
+    });
+
+    it('opens at once and keeps the confirm waiting until the read answers', async () => {
+      let answer!: (fight: OpenFightVm) => void;
+      fake.openFight.mockReturnValue(new Promise<OpenFightVm>((resolve) => (answer = resolve)));
+      const { el, fixture } = await ask();
+      expect(said(el)).toBe(question);
+      expect(confirm(el).getAttribute('aria-disabled')).toBe('true');
+      expect(document.activeElement).toBe(confirm(el));
+      confirm(el).click();
+      await settle(fixture);
+      expect(fake.endGameSession).not.toHaveBeenCalled();
+
+      answer('active');
+      await settle(fixture);
+      expect(said(el)).toBe(`${running} ${question}`);
+      expect(confirm(el).getAttribute('aria-disabled')).not.toBe('true');
+      // A screen reader on the confirm button hears the sentence that arrives.
+      expect(el.querySelector('#confirm-end-text [aria-live="polite"]')?.textContent).toBe(running);
+    });
+
+    it('ignores the answer of a read asked before "Cancelar"', async () => {
+      let first!: (fight: OpenFightVm) => void;
+      fake.openFight.mockReturnValueOnce(new Promise<OpenFightVm>((resolve) => (first = resolve)));
+      fake.openFight.mockReturnValueOnce(new Promise<OpenFightVm>(() => undefined));
+      const { el, fixture } = await ask();
+      buttonNamed(el, 'Cancelar').click();
+      await settle(fixture);
+      buttonNamed(el, 'Encerrar sessão').click();
+      await settle(fixture);
+      first('active');
+      await settle(fixture);
+      expect(said(el)).toBe(question);
+      expect(confirm(el).getAttribute('aria-disabled')).toBe('true');
+    });
+
+    it('ignores the answer of a read asked for another session', async () => {
+      let answer!: (fight: OpenFightVm) => void;
+      fake.openFight.mockReturnValue(new Promise<OpenFightVm>((resolve) => (answer = resolve)));
+      const { el, fixture } = await ask();
+      TestBed.inject(CampaignSessions).put(session(3, 'sess-3'));
+      TestBed.inject(CampaignSessions).put({ ...session(2, 'sess-2'), endedAt: new Date() });
+      await settle(fixture);
+      answer('active');
+      await settle(fixture);
+      expect(el.textContent).not.toContain(running);
+    });
+  });
+
   describe('on a phone', () => {
     beforeEach(() => startPhone());
     afterEach(() => endPhone());
@@ -450,6 +544,19 @@ describe('GameSessionCard', () => {
       await settle(fixture);
       expect(el.textContent).toContain('Encerrar a sessão 4? Ela não reabre depois.');
       expect(document.activeElement?.textContent).toContain('Confirmar encerramento');
+    });
+
+    it('warns of a running combat on the menu road too (#1626)', async () => {
+      fake.getCurrentSessionResult = Promise.resolve(session(4));
+      fake.openFight.mockResolvedValue('active');
+      const { el, fixture } = await render();
+      el.querySelector<HTMLButtonElement>('button[aria-label="Mais ações da sessão"]')!.click();
+      await settle(fixture);
+      Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]'))
+        .find((i) => i.textContent?.includes('Encerrar sessão'))!
+        .click();
+      await settle(fixture);
+      expect(el.textContent).toContain('O combate acaba com a sessão e não volta na próxima.');
     });
   });
 });

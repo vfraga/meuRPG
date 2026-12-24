@@ -132,6 +132,8 @@ type RevivifyServiceClient interface {
 	//   - `failed_precondition`: the request was answered already with another answer
 	//     (ALREADY_ANSWERED is not a code: the message says so), or the target's player
 	//     already has another living character (RN-03: nothing is spent).
+	// When the combat keeps changing, the call changes nothing and fails with `aborted`: try
+	// again.
 	ConfirmRevivifyTime(context.Context, *connect.Request[v1.ConfirmRevivifyTimeRequest]) (*connect.Response[v1.ConfirmRevivifyTimeResponse], error)
 	// SetRevivifyBlocked is the master's switch "Revivificar não funciona nesta morte". On, the
 	// creature is no longer offered as a target to a player, with no reason shown. Only the
@@ -283,6 +285,8 @@ type RevivifyServiceHandler interface {
 	//   - `failed_precondition`: the request was answered already with another answer
 	//     (ALREADY_ANSWERED is not a code: the message says so), or the target's player
 	//     already has another living character (RN-03: nothing is spent).
+	// When the combat keeps changing, the call changes nothing and fails with `aborted`: try
+	// again.
 	ConfirmRevivifyTime(context.Context, *connect.Request[v1.ConfirmRevivifyTimeRequest]) (*connect.Response[v1.ConfirmRevivifyTimeResponse], error)
 	// SetRevivifyBlocked is the master's switch "Revivificar não funciona nesta morte". On, the
 	// creature is no longer offered as a target to a player, with no reason shown. Only the

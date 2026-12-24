@@ -96,6 +96,7 @@ const ENDED_WHY: Readonly<Record<string, string>> = {
   concentration: 'a concentração acabou',
   duration: 'o tempo da magia passou',
   ended_by_master: 'o mestre a encerrou',
+  damage: 'sofreu dano',
 };
 
 function endedLine(fx: CombatLogEffect, ctx: LogContext): string {
@@ -115,6 +116,24 @@ function endedLine(fx: CombatLogEffect, ctx: LogContext): string {
   return why ? `${base}: ${why}` : base;
 }
 
+/** The damage of an effect. A zone's damage that is not rolled yet (`awaitsRoll`) or was thrown away (`discarded`) says so,
+ * never 0. */
+function damageLine(fx: CombatLogEffect, ctx: LogContext): string {
+  const met = zoneMeeting(fx);
+  if (fx.awaitsRoll && met) {
+    return `${upFirst(effectTargets(fx, ctx))} ${met}: o dano ainda vai ser rolado`;
+  }
+  const harm = `${fx.amount} de dano${fx.damageTypePt ? ` ${fx.damageTypePt}` : ''}`;
+  if (fx.discarded && met) {
+    const what = fx.amount ? `${harm} descartado` : 'o dano foi descartado';
+    return `${upFirst(effectTargets(fx, ctx))} ${met}: ${what}`;
+  }
+  return (
+    zoneCatch(fx, ctx, `sofreu ${harm}`) ??
+    `${fx.sourceNamePt} causou ${harm} ${effectTargets(fx, ctx, 'a')}`
+  );
+}
+
 const EFFECT_LINES: Partial<Record<CombatLogEffectChange, EffectLine>> = {
   [CombatLogEffectChange.ADDED]: (fx, ctx) =>
     `${fx.sourceNamePt} foi aplicado ${effectTargets(fx, ctx, 'em')}`,
@@ -132,13 +151,7 @@ const EFFECT_LINES: Partial<Record<CombatLogEffectChange, EffectLine>> = {
     `${upFirst(effectTargets(fx, ctx))} falhou no teste${effectSaveWords(fx)} contra ${fx.sourceNamePt}${effectSaveNumbers(fx, ctx)}`,
   [CombatLogEffectChange.SAVE_SKIPPED]: (fx, ctx) =>
     `${upFirst(effectTargets(fx, ctx))} não fez o teste${effectSaveWords(fx)} contra ${fx.sourceNamePt}`,
-  [CombatLogEffectChange.DAMAGE]: (fx, ctx) =>
-    zoneCatch(
-      fx,
-      ctx,
-      `sofreu ${fx.amount} de dano${fx.damageTypePt ? ` ${fx.damageTypePt}` : ''}`,
-    ) ??
-    `${fx.sourceNamePt} causou ${fx.amount} de dano${fx.damageTypePt ? ` ${fx.damageTypePt}` : ''} ${effectTargets(fx, ctx, 'a')}`,
+  [CombatLogEffectChange.DAMAGE]: damageLine,
   [CombatLogEffectChange.TEMP_HP]: (fx, ctx) =>
     `${fx.sourceNamePt} deu ${fx.amount} PV temporários ${effectTargets(fx, ctx, 'a')}`,
 };

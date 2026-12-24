@@ -238,9 +238,9 @@ func (a *armed) vigilFight(t *testing.T, players map[string]int32, at map[string
 }
 
 // confirmInAFight confirms the request with the master's answer while Ilaria is in a fight: the invisibility is her
-// combatant's by then, and ends there with its concentration. The combat is told once, and a retry of the key tells it
-// again and writes nothing.
-func (a *armed) confirmInAFight(t *testing.T, req *playv1.RevivifyRequest) {
+// combatant's by then, and ends there with its concentration. The combat is told once. A retry of the key writes nothing, and
+// tells the combat again only when it has the target (again: 1), never for the caster alone (again: 0).
+func (a *armed) confirmInAFight(t *testing.T, req *playv1.RevivifyRequest, again int) {
 	t.Helper()
 	key := newKey()
 	confirm := func() {
@@ -255,8 +255,8 @@ func (a *armed) confirmInAFight(t *testing.T, req *playv1.RevivifyRequest) {
 	if got := byLabel(t, a.get(t, a.master), "Brisa").GetConcentrationSpell(); got != "" {
 		t.Errorf("Brisa concentrates on %q, want nothing: the spell holds nobody", got)
 	}
-	if n := a.encounterHeard(t, confirm); n != 1 {
-		t.Errorf("a retry told %d hints of the combat, want the 1 of the first call", n)
+	if n := a.encounterHeard(t, confirm); n != again {
+		t.Errorf("a retry told %d hints of the combat, want %d", n, again)
 	}
 	before := a.written(t) // with no listener: the marker that ends one is a write of its own
 	confirm()
@@ -279,7 +279,7 @@ func TestARevivifyConfirmedInAFightEndsInvisibility(t *testing.T) {
 		map[string][2]int32{"Toren": {3, 3}, "Ilaria": {3, 4}, "Goblin": {4, 3}, "Brisa": {8, 8}})
 	a.dies(t, e, "Toren", a.toren)
 	a.mustVeil(t, "Ilaria", veilKey)
-	a.confirmInAFight(t, req)
+	a.confirmInAFight(t, req, 1)
 }
 
 // The same with the target out of the fight: only the caster, standing or defeated in it, has effects there.
@@ -296,7 +296,7 @@ func TestARevivifyConfirmedWithOnlyTheCasterInAFight(t *testing.T) {
 				a.execSQL(t, `UPDATE combatants SET defeated = true WHERE id = $1`, a.id(t, "Ilaria"))
 			}
 			a.mustVeil(t, "Ilaria", veilKey)
-			a.confirmInAFight(t, req)
+			a.confirmInAFight(t, req, 0)
 		})
 	}
 }

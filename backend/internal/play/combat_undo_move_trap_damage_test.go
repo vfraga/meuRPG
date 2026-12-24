@@ -145,6 +145,37 @@ func TestUndoKindCombatantMovedThroughADoor(t *testing.T) {
 	w.run(t, "a move through a closed door", deltaDoorOpened, func() { f.mustMove(t, f.caio, "Toren", 10, 7) })
 }
 
+// TestUndoKindCombatantMovedThroughSpikes: a walk that leaves a zone's damage to roll (#1624), and the roll of that
+// damage: the undo takes the damage and its line with the walk, and after a roll the line waits again.
+func TestUndoKindCombatantMovedThroughSpikes(t *testing.T) {
+	t.Parallel()
+	c := spikeCave(t)
+	e := c.goblinInTheSpikes(t)
+	w := newUndoWatch(t, c.armed)
+
+	w.run(t, "a walk through the spikes", nil, func() { c.walkGoblin(t) })
+	c.walkGoblin(t)
+	p := c.openSpikes(t, c.caio, "Toren")
+	w.run(t, "the roll of the spikes' damage", nil, func() {
+		c.h.roller.queue(1, 1, 1, 1, 1, 1)
+		c.mustDamage(t, c.caio, e, p.GetId(), inAppDamage)
+	})
+}
+
+// TestUndoKindDamageDiscardedThroughSpikes: the master's discard of a zone's damage, before its roll and after it.
+func TestUndoKindDamageDiscardedThroughSpikes(t *testing.T) {
+	t.Parallel()
+	c := spikeCave(t)
+	e := c.pensantusWalks(t)
+	w := newUndoWatch(t, c.armed)
+
+	w.run(t, "the discard of a damage not rolled", nil, func() { c.discardSpikes(t, e, "Toren") })
+	p := c.openSpikes(t, c.caio, "Toren")
+	c.h.roller.queue(3, 3, 3, 3)
+	c.mustDamage(t, c.caio, e, p.GetId(), inAppDamage)
+	w.run(t, "the discard of a rolled damage", nil, func() { c.discardSpikes(t, e, "Toren") })
+}
+
 // TestUndoKindTrapTriggeredFromAMove: a player's move that runs into an armed pit. The
 // move and the firing are two events, and one undo takes back the firing alone (the
 // pending damage waits for the master, nothing landed), so the scenario takes the move

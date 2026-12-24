@@ -108,8 +108,8 @@
         <app-effect-pill tone="neutral">Testes contra a morte: {{ saves }}</app-effect-pill>
       }
     }
-    @if (shieldBonus() > 0) {
-      <app-effect-pill tone="shield" icon="shield">{{ shieldLabel(shieldBonus()) }}</app-effect-pill>
+    @if (shieldBonus() !== 0) {
+      <app-effect-pill tone="shield" icon="shield">{{ shieldLabel() }}</app-effect-pill>
     }
     @if (aid() > 0) {
       <app-effect-pill tone="aid" icon="favorite_border">{{ aidLabel(aid()) }}</app-effect-pill>

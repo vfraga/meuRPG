@@ -94,14 +94,14 @@ describe('npc card view', () => {
   });
 
   it('holds the roll for damage owed and for a combatant that cannot act', () => {
-    expect(rollWhyOf(options(), 1)).toContain('Role ou aplique o dano');
-    expect(rollWhyOf(options(), 0)).toBe('');
+    expect(rollWhyOf(options(), [{ healing: false }])).toContain('Role ou aplique o dano');
+    expect(rollWhyOf(options(), [])).toBe('');
     const off = options({
       options: {
         attacks: [{ enabled: false, reason: { code: DisabledReasonCode.INCAPACITATED } }],
       },
     });
-    expect(rollWhyOf(off, 0)).toBe('Você não pode agir.');
+    expect(rollWhyOf(off, [])).toBe('Você não pode agir.');
   });
 
   it('builds the stats of a map and of a theatre', () => {

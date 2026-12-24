@@ -36,7 +36,8 @@ test(
       const web = zoneCard(t.m, 'Teia · Pensantus');
       await expect(web).toContainText('Cubo de 6 m');
       await expect(web).toContainText(/CD\s\d+/);
-      await expect(web).toContainText('contido');
+      await expect(web).toContainText('impedido; para se soltar');
+      await expect(web).toContainText('Você decide');
       // The hidden caster's zone is the master's alone, and the card says so.
       await expect(zoneCard(t.m, 'Raio Lunar · Sombra')).toContainText('Só você vê');
 

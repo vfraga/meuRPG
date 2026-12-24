@@ -166,6 +166,7 @@ func (s *Service) projectCombat(ctx context.Context, tv authz.Membership, sessio
 		out.Order = append(out.Order, &playv1.TvCombatant{
 			Name: c.GetLabel(), Initial: initialOf(c.GetLabel()), State: apiwords.TVState(c.GetState()),
 			OnTurn: onTurn[c.GetId()], IsPlayer: c.GetKind() == playv1.CombatantKind_COMBATANT_KIND_PLAYER,
+			AwaitsInitiative: tvstage.AwaitsInitiative(c),
 		})
 	}
 	if out.Log, err = s.tvLog(ctx, tv, d.enc.ID); err != nil {

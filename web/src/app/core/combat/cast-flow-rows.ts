@@ -182,8 +182,14 @@ function rayOf(t: SpellTargetResult, n: number): CastRay {
   };
 }
 
+/** When what a pool spell put on a creature ends, said after who got it (SRD 5.1, Sleep and Color Spray). */
+const ENDS: Readonly<Record<string, string>> = {
+  'spell:sleep': ' por 1 minuto ou até sofrer dano',
+  'spell:color-spray': ' até o início do próximo turno de quem conjurou',
+};
+
 /** What a spell that reads hit points did, as one live sentence for the whole
- * cast, in the past: "O Goblin 1 adormeceu. Sem efeito no Capitão Goblin."
+ * cast, in the past: "O Goblin 1 adormeceu por 1 minuto ou até sofrer dano."
  * A player's character has no article ("Brisa ficou estável"). Empty for any
  * other spell. */
 export function effectSentence(
@@ -211,7 +217,8 @@ export function effectSentence(
       t.effect.gain,
     );
     const who = isNpc(t.combatantId) ? `${article(label)} ${label}` : label;
-    const sentence = `${who} ${w.past.charAt(0).toLowerCase()}${w.past.slice(1)}.`;
+    const past = `${w.past.charAt(0).toLowerCase()}${w.past.slice(1)}`;
+    const sentence = `${who} ${past}${ENDS[cast.spellKey] ?? ''}.`;
     parts.push(`${sentence.charAt(0).toUpperCase()}${sentence.slice(1)}`);
   }
   return parts.join(' ');
@@ -247,7 +254,8 @@ function castRow(
   cast: SpellCast,
 ): CastRow {
   const label = who?.label ?? 'Alvo';
-  const parts = [effectPart(t, cast, label), lastingPart(t), attackPart(t), savePart(t, p)];
+  // lastingPart comes last: a target refused for good reads "Sem efeito", not how its save ended.
+  const parts = [effectPart(t, cast, label), attackPart(t), savePart(t, p), lastingPart(t)];
   const damage = damagePart(t, p);
   const d20s = parts.flatMap((part) => part.d20s ?? []);
   const natural = parts.find((part) => part.natural)?.natural ?? '';
@@ -264,7 +272,8 @@ function castRow(
       ...damage.lines,
       // What a spell that leaves an effect did, in the server's words.
       ...(t.effectTextPt ? [t.effectTextPt] : []),
-      // Only the master's reply carries it: the app's own words, shown as sent.
+      // The master's reply carries it, and the reply to a player for the Fey Ancestry of
+      // their own character: the app's own words, shown as sent.
       // Never on a row that reads affected: the reason would contradict the pill.
       ...(t.noEffectReasonMaster && noEffect(t) ? [t.noEffectReasonMaster] : []),
     ],
@@ -301,9 +310,11 @@ function effectPart(t: SpellTargetResult, cast: SpellCast, label: string): RowPa
   return { word: w.past, icon: w.icon, tone: 'good', lines };
 }
 
-/** A spell that refused the target for good (a heal on an undead): the same word as any other no effect. */
+/** A spell that refused the target for good (a heal on an undead): the same word as any other no effect. A target
+ * that was attacked or takes damage keeps that word: only the condition was refused. */
 function lastingPart(t: SpellTargetResult): RowPart {
-  if (t.lastingEffect !== LastingEffectOutcome.NO_EFFECT) {
+  const struck = t.outcome !== AttackOutcome.UNSPECIFIED || !!t.pendingDamageId;
+  if (t.lastingEffect !== LastingEffectOutcome.NO_EFFECT || struck) {
     return NO_PART;
   }
   return { word: NO_EFFECT, icon: 'block', tone: 'plain', lines: [] };

@@ -453,3 +453,15 @@ func TestResolveWithTheInspirationSource(t *testing.T) {
 		t.Fatalf("SourceFavor = %q, want %q", SourceFavor, "favor")
 	}
 }
+
+func TestAnEffectOnTheTargetGivesAdvantageAgainstIt(t *testing.T) {
+	t.Parallel()
+	const key = "spell:guiding-bolt"
+	got := AttackMode(AttackScene{Target: Creature{AttackedAdvantage: key}}).Sources
+	if len(got) != 1 || got[0] != (Source{Kind: SourceTargetEffect, Effect: ModeAdvantage, Condition: key}) {
+		t.Errorf("sources against the target = %+v", got)
+	}
+	if own := AttackMode(AttackScene{Attacker: Creature{AttackedAdvantage: key}}).Sources; len(own) != 0 {
+		t.Errorf("the bearer's own attack reads %+v, want nothing", own)
+	}
+}

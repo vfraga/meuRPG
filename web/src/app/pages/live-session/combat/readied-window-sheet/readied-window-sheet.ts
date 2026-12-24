@@ -25,7 +25,7 @@ import { ReleaseWatch } from '../../../../core/combat/release-watch';
 import { moveOffText } from '../../../../core/combat/release-text';
 import { readiedRefusalText } from '../../../../core/combat/readied-refusal';
 import type { AimNeed } from '../../../../core/combat/readied-aim';
-import type { ReactionAnswer } from '../../../../core/combat/combat-client-types';
+import type { AnswerResult, ReactionAnswer } from '../../../../core/combat/combat-client-types';
 import {
   NO_PICK,
   type ReleasePick,
@@ -58,6 +58,14 @@ export interface ReadiedWindowSheetData {
    * the release, with the plan the options gave for the spell (`null` for a move). Absent where the map cannot open.
    */
   readonly toMap?: (plan: ReleasePlan | null) => void;
+  /** Called right before a use is sent: the page notes what already waits (`ReleasedDamage`). */
+  readonly releasing?: () => void;
+}
+
+/** How the sheet closes after a use that went through: `released` is the readier, `revision` the combat's after the answer. */
+export interface ReadiedWindowResult {
+  readonly released: string;
+  readonly revision: number;
 }
 
 /**
@@ -123,7 +131,7 @@ export class ReadiedWindowSheet {
   private readonly warning = inject(MasterWarning);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  protected readonly sheet = injectSheet<ReadiedWindowSheetData, void>();
+  protected readonly sheet = injectSheet<ReadiedWindowSheetData, ReadiedWindowResult>();
   protected readonly data = this.sheet.data;
   protected readonly inSheet = this.sheet.inSheet;
 
@@ -335,6 +343,13 @@ export class ReadiedWindowSheet {
     }
   }
 
+  /** A use that went through; a roll held for a question of the readier's (`held`) has no damage yet. */
+  private result(use: boolean, res: AnswerResult): ReadiedWindowResult | undefined {
+    return use && !res.held
+      ? { released: this.data.window.reactorId, revision: res.encounter.revision }
+      : undefined;
+  }
+
   /** "Atacar o Zumbi 1" or "Deixar passar": the answer to the window. */
   protected async answer(use: boolean): Promise<void> {
     if (this.busy() || (use && !this.ready())) {
@@ -350,6 +365,9 @@ export class ReadiedWindowSheet {
     }
     this.busy.set(true);
     this.error.set('');
+    if (use) {
+      this.data.releasing?.();
+    }
     try {
       const res = await answerWarned(
         this.warning,
@@ -376,7 +394,7 @@ export class ReadiedWindowSheet {
         this.useHeld.set(true);
         return;
       }
-      this.sheet.close();
+      this.sheet.close(this.result(use, res));
     } catch (err) {
       this.error.set(readiedRefusalText(err, this.data.readied, 'responder à reação', this.plan()));
       this.busy.set(false);

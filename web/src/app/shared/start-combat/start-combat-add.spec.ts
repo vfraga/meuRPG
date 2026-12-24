@@ -15,6 +15,7 @@ import { GOBLIN } from '../../core/encounters/encounters-testing';
 import { RosterClient } from '../../core/maps/roster-client';
 import { CreaturePick } from '../creature-pick/creature-pick';
 import { StartCombatDialog, type StartCombatData } from './start-combat-dialog';
+import { nextTurn } from '../../../test-settle';
 import { fakeCombatClient } from '../../core/combat/combat-client-testing';
 
 interface AddMonstersCall {
@@ -114,6 +115,7 @@ describe('StartCombatDialog: monsters picked in add mode', () => {
     const settle = async () => {
       for (let i = 0; i < 6; i++) {
         fixture.detectChanges();
+        await nextTurn();
         await fixture.whenStable();
       }
     };
@@ -159,7 +161,7 @@ describe('StartCombatDialog: monsters picked in add mode', () => {
     expect(monsterCalls).toHaveLength(1);
   });
 
-  it('a retry after a failure reuses the same keys', async () => {
+  it('a retry after a failure reuses the key of what did not enter', async () => {
     const { settle, pick, cmp, go } = await setup();
     cmp.setCount('npc-1', 1);
     pick().picked.emit(GOBLIN);
@@ -168,8 +170,8 @@ describe('StartCombatDialog: monsters picked in add mode', () => {
     await go();
     expect(close).not.toHaveBeenCalled();
     await go();
-    expect(adds).toHaveLength(2);
-    expect(adds[1].key).toBe(adds[0].key);
+    // The NPC entered with the first try: it is not sent again.
+    expect(adds).toHaveLength(1);
     expect(monsterCalls).toHaveLength(2);
     expect(monsterCalls[1].key).toBe(monsterCalls[0].key);
     expect(close).toHaveBeenCalled();

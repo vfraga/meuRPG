@@ -223,9 +223,9 @@ func freeOnRing(e playdb.Encounter, col, row, ring int32, taken func(c, r int32)
 // appears next to its owner's combatant when that is on the map. The
 // creatures of a group in rolls take that group's initiative (a casting in a
 // running combat, an undo); without one a creature has none yet and its owner's
-// player rolls it (a combat in SETUP). A creature of Conjurar Animais seeds
-// its owner's concentration when the owner has none. The caller saves the
-// order.
+// player rolls it (a combat in SETUP, or coming into a running fight).
+// A creature of Conjurar Animais seeds its owner's concentration when the owner has none.
+// The caller saves the order.
 func (s *Service) joinCreatures(ctx context.Context, c *combatTx, all []playdb.Combatant, creatures []link.Creature, rolls map[string]groupRoll) (_, added []playdb.Combatant, err error) {
 	all = slices.Clone(all)
 	taken := make(map[string]bool, len(all))
@@ -458,15 +458,17 @@ func unseatRider(ctx context.Context, c *combatTx, cs []playdb.Combatant, mount 
 	return err
 }
 
-// discardDamageOf drops, inside the change's transaction, the damage still to roll or to
-// apply that names one of the combatants (as the attacker or as the target) before they
-// leave the combat, with a damage_discarded event for each as passing a turn over it
-// writes: the row goes with the combatant, and the log would keep an attack whose damage
-// never lands. cs are the combatants of the combat.
+// discardDamageOf drops, in the change's transaction, the damage still to roll or to apply that names one of those leaving (all of them
+// when the combat ends), with a damage_discarded event for each, as passing a turn over it writes: or the log would keep a damage
+// that never lands. cs are the combatants of the combat.
 func (s *Service) discardDamageOf(ctx context.Context, c *combatTx, cs, leaving []playdb.Combatant) error {
 	open, err := c.q.ListOpenPendingDamages(ctx, c.enc.ID)
 	if err != nil {
 		return fmt.Errorf("list the pending damage: %w", err)
+	}
+	attackers, err := withAttackers(ctx, c.q, c.enc.ID, cs, open...)
+	if err != nil {
+		return err
 	}
 	named := func(id string) bool {
 		return slices.ContainsFunc(leaving, func(o playdb.Combatant) bool { return o.ID == id })
@@ -478,7 +480,7 @@ func (s *Service) discardDamageOf(ctx context.Context, c *combatTx, cs, leaving 
 		if _, err := c.q.SetPendingDamageStatus(ctx, playdb.SetPendingDamageStatusParams{ID: p.ID, Status: pendingDiscarded, ResolvedAt: &c.now}); err != nil {
 			return fmt.Errorf("discard the pending damage: %w", err)
 		}
-		attacker, _ := findCombatant(cs, conv.OrZero(p.AttackerID), combatViewer{master: true})
+		attacker, _ := combatantByID(attackers, conv.OrZero(p.AttackerID))
 		target, _ := findCombatant(cs, p.TargetID, combatViewer{master: true})
 		if err := insertEvent(ctx, c, eventDamageDiscarded, &c.actorUserID, nil, actionEvent{
 			Round: c.enc.Round, Secret: secretOf(attacker, target), Actor: attacker.ID, Target: p.TargetID, Pending: p.ID, Key: p.AttackKey,

@@ -2,6 +2,8 @@ import {
   AttackOutcome,
   type AttackRoll,
   CombatantSide,
+  type Encounter,
+  type GetTurnOptionsResponse,
   type HeldRollOffer,
   type PendingDamage,
   PendingDamageStatus,
@@ -11,6 +13,7 @@ import { asksLucky } from '../held-rolls/held-roll-offer';
 import { metersText } from '../units';
 import { joinDots, tight } from '../format/text';
 import { listing } from './cover';
+import type { CarriedDamages } from './turn-options-state';
 import { diceNaturalMark, type NaturalMark } from './natural-mark';
 import { targetSubParts } from './state-word';
 
@@ -256,6 +259,9 @@ export function openPendingDamages(pendings: readonly PendingDamage[]): PendingD
   return pendings.filter(waitsForSomething);
 }
 
+/** The note when all that waits to be rolled is healing. */
+export const HEALING_OWED_NOTE = 'Falta rolar a cura';
+
 /** What the master still owes a hit: the damage waiting for "Aplicar", or
  * waiting to be rolled. `null` when nothing is pending. */
 export function pendingNote(
@@ -270,12 +276,103 @@ export function pendingNote(
   if (pendings.some((p) => p.status === PendingDamageStatus.AWAITING_REACTION)) {
     return 'Falta a reação do alvo';
   }
-  const roll = pendings.find((p) => p.status === PendingDamageStatus.AWAITING_ROLL);
+  const rolls = pendings.filter((p) => p.status === PendingDamageStatus.AWAITING_ROLL);
   const sum = pendings.find((p) => p.status === PendingDamageStatus.AWAITING_GROUP_SUM);
-  if (sum && !roll) {
+  if (sum && rolls.length === 0) {
     // A take-out asked the attacker for the sum of one damage type again: whose it is.
     const who = attackerLabel(sum);
     return who ? `Falta a soma de ${who}` : 'Falta rolar o dano';
   }
-  return roll || sum ? 'Falta rolar o dano' : null;
+  if (rolls.length > 0 && rolls.every((p) => p.healing)) {
+    return HEALING_OWED_NOTE;
+  }
+  return rolls.length > 0 || sum ? 'Falta rolar o dano' : null;
+}
+
+/** The open damages of one attacker (or, with none, of one target), oldest first. */
+export interface AttackerDamages {
+  readonly attackerId: string;
+  readonly pendings: PendingDamage[];
+}
+
+/**
+ * The master's `pendingDamages` list every open damage of the fight. `own` is what the screen of the combatant the
+ * options were asked for reads (its applied one too); `others` is what waits of the other attackers, grouped, in the
+ * order of each one's oldest damage. A trap's damage has no attacker and is the traps' card's. A lasting effect's (a web
+ * that burns) or a spell zone's may have none either: it is among the others, one group for each target (`attackerId` '').
+ */
+export function splitPendingDamages(
+  pendings: readonly PendingDamage[],
+  subjectId: string | undefined,
+): { own: PendingDamage[]; others: AttackerDamages[] } {
+  const others = new Map<string, PendingDamage[]>();
+  for (const p of openPendingDamages(pendings)) {
+    if (p.attackerId !== subjectId && !p.trapPointId) {
+      const key = p.attackerId || `target:${p.targetId}`;
+      others.set(key, [...(others.get(key) ?? []), p]);
+    }
+  }
+  return {
+    own: pendings.filter((p) => p.attackerId === subjectId),
+    others: [...others.values()].map((list) => ({
+      attackerId: list[0].attackerId,
+      pendings: list,
+    })),
+  };
+}
+
+/** The combatant's own damages in its turn options: all of them, and those that wait. */
+export function ownDamages(
+  options: GetTurnOptionsResponse | null,
+  subjectId: string,
+): { all: PendingDamage[]; waiting: PendingDamage[] } {
+  const all = splitPendingDamages(options?.pendingDamages ?? [], subjectId).own;
+  return { all, waiting: openPendingDamages(all) };
+}
+
+/** `pendingNote` of the damage of an attacker who is not the one on turn: it says whose ("… de dano de Goblin 1"), or,
+ * with no attacker in the fight, on whom ("… de dano em Toren"), counting that target's damages alone. */
+function othersNote(
+  others: readonly AttackerDamages[],
+  labelOf: (combatantId: string) => string | undefined,
+): string | null {
+  const first = others.at(0);
+  if (!first) {
+    return null;
+  }
+  const who = labelOf(first.attackerId);
+  const { targetId } = first.pendings[0];
+  const list = who ? first.pendings : first.pendings.filter((p) => p.targetId === targetId);
+  const note = pendingNote(list, () => who);
+  const unnamed = note?.startsWith('Falta aplicar') || note?.startsWith('Falta rolar ');
+  const on = who ? undefined : labelOf(targetId);
+  const whose = on ? ` em ${on}` : who && ` de ${who}`;
+  return whose && unnamed ? `${note}${whose}` : note;
+}
+
+/**
+ * What the master's page reads of the damages that wait, with the options asked for `subjectId`: the subject's own and
+ * what its turn owes them; what the other attackers' owe, and their cards. `e` is `null` on a player's page: nothing.
+ * While the answer for a new subject is on the way (`options` is `null`), `carried` keeps the others on screen.
+ */
+export function masterDamages(
+  e: Encounter | null,
+  options: GetTurnOptionsResponse | null,
+  subjectId: string | undefined,
+  carried: CarriedDamages | null = null,
+) {
+  const last = options ? null : carried;
+  const split = splitPendingDamages(
+    e ? (last?.pendingDamages ?? options?.pendingDamages ?? []) : [],
+    last ? last.subjectId : subjectId,
+  );
+  const own = last ? [] : split.own;
+  const { others } = split;
+  const labelOf = (id: string) => e?.combatants.find((c) => c.id === id)?.label;
+  return {
+    own,
+    owed: pendingNote(own, (p) => labelOf(p.attackerId)),
+    otherOwed: othersNote(others, labelOf),
+    cards: others.flatMap((o) => o.pendings),
+  };
 }

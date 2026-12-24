@@ -26,8 +26,8 @@ func (w Window) answeredBy(combatant string, byMaster bool) bool {
 
 // Fighter is what a question reads of a combatant. Down is a player's character at 0 hit points, Dying one that owes death saving
 // throws, CannotAct a condition or effect that takes the actions away, InTurn one that may act in the running turn, Grappled one
-// that a grapple holds. Down and Dying are only read of a roller.
-type Fighter struct{ Defeated, Down, Dying, CannotAct, InTurn, Grappled bool }
+// that a grapple holds, Unrolled one with no initiative. Down and Dying are only read of a roller.
+type Fighter struct{ Defeated, Down, Dying, CannotAct, InTurn, Grappled, Unrolled bool }
 
 // Scene is the combat as it is: its status ("setup", "active" or one that is over), the opportunity offers that wait, the open
 // windows and the combatants that are in it, by id in lower case.
@@ -56,13 +56,20 @@ var waitsFor = map[string]func(question, Scene) bool{
 	"mount_save":         mountSaveWaits,
 	"contest_check":      contestWaits,
 	"death_save":         func(q question, s Scene) bool { return s.fighter(q.roller).Dying },
-	"initiative":         func(question, Scene) bool { return false }, // the combat began
+	"initiative":         initiativeWaits,
 	"scene_check":        always,
 	"group_check":        always,
 	"trap_search":        turnRollWaits,
 	"hint_try":           always,
 	"hide_check":         turnRollWaits,
 	"npc_check":          always,
+}
+
+// initiativeWaits says the combatant the initiative is rolled for has none yet: it came into the running fight (#1625). Its
+// hold names no combatant, so the request does.
+func initiativeWaits(q question, s Scene) bool {
+	var req playv1.SubmitInitiativeRequest
+	return proto.Unmarshal(q.request, &req) != nil || s.fighter(req.GetCombatantId()).Unrolled
 }
 
 // always is the rule of a roll that asks nothing of a combat: a combat neither refuses its answer nor ends what it is for (a
@@ -103,8 +110,8 @@ func (s Scene) openWindow(id string) bool {
 	return s.open(func(w Window) bool { return strings.EqualFold(w.ID, id) })
 }
 
-// attackWaits says the weapon attack can still be made: its offer and its window wait, its target stands, and its roller is not
-// down nor, on its own turn, unable to act. A reaction and a legendary action end with a roller that is down, and no condition
+// attackWaits says the weapon attack can still be made: its offer and its window wait, its target stands, a free reaction's
+// roller is off turn, and its roller is not down nor, on its own turn, unable to act. A reaction and a legendary action end with a roller that is down, and no condition
 // is read for them: the offers and the windows go with a reactor that cannot react.
 func attackWaits(q question, s Scene) bool {
 	var req playv1.RollAttackRequest
@@ -120,7 +127,15 @@ func attackWaits(q question, s Scene) bool {
 	}
 	offTurn := req.GetAsReaction() || offer != "" || catch != "" || req.GetLegendaryOption() != ""
 	roller := s.fighter(q.roller)
+	if freeReaction(&req) && roller.InTurn {
+		return false // a reaction with no offer and no window is refused on the roller's own turn
+	}
 	return !roller.Down && (offTurn || !roller.CannotAct)
+}
+
+// freeReaction says the attack is a reaction with no offer and no window.
+func freeReaction(req *playv1.RollAttackRequest) bool {
+	return req.GetAsReaction() && req.GetOpportunityOfferId() == "" && req.GetCatchWindowId() == ""
 }
 
 // castWaits says the spell attack can still be cast: its targets stand, and either the READIED window that holds its spell is

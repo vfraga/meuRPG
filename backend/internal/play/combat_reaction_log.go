@@ -10,6 +10,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/cutting"
 	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
+	"github.com/PuraFome/meuRPG/backend/internal/play/lucky"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
 )
@@ -319,7 +320,7 @@ func (f *reactionFacts) hellishRebukeMaster() string {
 		result = "falhou"
 	}
 	// The d20 the app rolled again for a halfling player's save (combat_lucky.go), with the numbers.
-	return fmt.Sprintf("%s usou Repreensão Infernal (%s) %s: teste de Destreza 1d20 (%s) + %d = %d contra CD %d: %s; %d de fogo.%s%s", f.who, rebukeCost(re), agg[1:], f.e.ev.faceText(re.SaveD20), re.SaveBonus, f.e.ev.value(re.SaveD20)+re.SaveBonus, re.SaveDC, result, re.Fire, luckyNote(f.e.ev.Lucky), f.by)
+	return fmt.Sprintf("%s usou Repreensão Infernal (%s) %s: teste de Destreza 1d20 (%s) + %d = %d contra CD %d: %s; %d de fogo.%s%s", f.who, rebukeCost(re), agg[1:], f.e.ev.FaceText(re.SaveD20), re.SaveBonus, f.e.ev.Value(re.SaveD20)+re.SaveBonus, re.SaveDC, result, re.Fire, lucky.Note(f.e.ev.Lucky), f.by)
 }
 
 func (f *reactionFacts) featherFall() (string, bool) {
@@ -341,7 +342,7 @@ func (f *reactionFacts) concentration() (string, bool) {
 	if f.e.ev.Resisted {
 		return f.resistedConcentration(spell), true
 	}
-	lucky := luckyNote(f.e.ev.Lucky) + indomitableNote(f.e.ev.Indomitable) // the d20 Lucky or Indomitable rolled again, with the numbers
+	lucky := lucky.Note(f.e.ev.Lucky) + indomitableNote(f.e.ev.Indomitable) // the d20 Lucky or Indomitable rolled again, with the numbers
 	if re.Kept {
 		if f.numbers && re.SaveD20 > 0 {
 			return fmt.Sprintf("%s manteve a concentração em %s: %s.%s%s", f.who, spell, f.concentrationRoll(), lucky, f.by), true
@@ -362,7 +363,7 @@ func (f *reactionFacts) resistedConcentration(spell string) string {
 		return fmt.Sprintf("%s manteve a concentração em %s.", f.who, spell)
 	}
 	return fmt.Sprintf("%s falhou no teste de concentração em %s (rolou %d%s contra CD %d) e usou Resistência Lendária: sucesso (restam %d).%s",
-		f.who, spell, f.e.ev.value(re.SaveD20)+re.SaveBonus, f.e.ev.countedNote(re.SaveD20), re.SaveDC, f.e.ev.ResistLeft, f.by)
+		f.who, spell, f.e.ev.Value(re.SaveD20)+re.SaveBonus, f.e.ev.CountedNote(re.SaveD20), re.SaveDC, f.e.ev.ResistLeft, f.by)
 }
 
 // concentrationRoll is the roller's save of a concentration as the line says it: the d20, the bonus and
@@ -371,7 +372,7 @@ func (f *reactionFacts) resistedConcentration(spell string) string {
 func (f *reactionFacts) concentrationRoll() string {
 	re := f.re
 	counted := f.e.ev.countedRoll
-	roll := fmt.Sprintf("1d20 (%s) + %d = %d", counted.faceText(re.SaveD20), re.SaveBonus, counted.value(re.SaveD20)+re.SaveBonus)
+	roll := fmt.Sprintf("1d20 (%s) + %d = %d", counted.FaceText(re.SaveD20), re.SaveBonus, counted.Value(re.SaveD20)+re.SaveBonus)
 	if f.v.saveDCFor(f.reactor) {
 		roll += fmt.Sprintf(" contra CD %d", re.SaveDC)
 	}

@@ -479,7 +479,7 @@ func TestStampSeqsOfAPlayerCountsOnlyTheEventsTheyHearOf(t *testing.T) {
 // deltaSafeKinds cannot drift from the log builders: a kind on it is one a builder handles, or one that writes no line.
 func TestDeltaSafeKindsAreKindsOfTheLogBuilders(t *testing.T) {
 	t.Parallel()
-	noLine := map[string]bool{eventEncounterStarted: true, eventInitiativeSubmitted: true, eventInitiativeOrderSet: true, eventTurnEnded: true}
+	noLine := map[string]bool{eventEncounterStarted: true, eventInitiativeOrderSet: true, eventTurnEnded: true}
 	for kind := range deltaSafeKinds {
 		_, handled := logHandlers[kind]
 		switch {

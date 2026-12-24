@@ -45,7 +45,7 @@ func (f *readyFlow) checkSpell(ctx context.Context) error {
 	if a := spellAttackOf(t.opts, f.call.spellKey); a != nil {
 		return f.checkSpellAttack(ctx, cf, a)
 	}
-	for _, phase := range []func(context.Context) error{cf.findCaster, cf.pickSpell, cf.checkReadyTime, cf.checkEnabled, f.pickReadySlot(cf), cf.readSpellAtSlot, f.checkReadyReleasable(cf), cf.checkSilence} {
+	for _, phase := range []func(context.Context) error{cf.findCaster, cf.pickSpell, cf.checkReadyTime, cf.checkEnabled, f.pickReadySlot(cf), cf.readSpellAtSlot, cf.pickCondition, f.checkReadyReleasable(cf), cf.checkSilence} {
 		if err := phase(ctx); err != nil {
 			return err
 		}

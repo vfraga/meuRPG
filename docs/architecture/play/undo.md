@@ -74,6 +74,13 @@ The undo of an NPC's cast gives the slot back only when the event says `slot_cou
 `expected_event_id` is the log's `undoable_event_id`; if it is already another, the call is `aborted`, and two masters never undo two things.
 The undone line disappears from the log.
 
+**A running fight's entry and initiative.**
+"Desfazer" takes back the roll, then the entry; it closes at the end of a turn, as for every action.
+Only an addition that brought a player's character into a running fight and an initiative rolled in one can be taken back (`lateUndoable`).
+The undo of the roll puts back the order, a mount's initiative, the die and the uses the roll spent or gave back.
+The undo of the entry gives each character back its effects, die, concentration and familiar's sight, removes what came in and restores the order.
+A roll that started a turn cannot be taken back.
+
 ## What the befores hold
 
 - **The hit points the action left.** An undo is refused when a hit point value it would overwrite is not the one the action left.
@@ -104,7 +111,7 @@ The undone line disappears from the log.
   The cast's event keeps the marks it took off (`marks_before`, `clearHuntersMark`), and its undo writes them back with their ids (`marksBack`, `RestoreHuntersMark`).
 - **A Hunter's Mark a concentration ended.** A rage, a damage to 0 HP, a failed concentration save and the master's end of the concentration end the Hunter's Mark with `stopConcentrating`, which takes the mark off its target; the event keeps it (`marks_before`) and `endedConcentrationBack` writes it back with the concentration, for every undo that gives a concentration back.
   A mark whose target or caster left the combat stays off.
-- **The zone a cast kept.** A cast of a spell that keeps an area on the map (see [Spell zones](spell-zones.md)) stores the zone with the cast's `cast_id`; the undo of the cast deletes the zone with that id, together with the concentration it gives back. What a zone later did (a creature caught, an area moved) is not undoable as an action, and closes the chain like any other event.
+- **The zone a cast kept.** A cast of a spell that keeps an area on the map (see [Spell zones](spell-zones.md)) stores the zone with the cast's `cast_id`; the undo of the cast deletes the zone with that id, together with the concentration it gives back. What a zone later did (a creature caught, an area moved) is not undoable as an action, and closes the chain like any other event. The exception is the damage of a zone that asks no save: it goes with the movement that opened it ([A damage that waits](spell-zones.md#a-damage-that-waits)).
 - **A mount, a dismount and a mount's move.** The event keeps the rider's square, `movement_used_dft` and `mount_move_used`; the undo puts the link, the squares and the counters of both rows back, and a mount's rider goes back with it (`carryRider`; see [Movement](movement.md#mounted-combat)).
 - **A rider's save.** The push or the prone that opened a rider's save is undoable until `RollMountSave` answers it, and the undo closes the window with it (the window looks at the mount's square and the rider's condition). The roll (`mount_save_rolled`, and `rider_thrown` before it on a fall) is a closing event, so what came before it cannot be undone.
 - **A rider's dismount.** A mount knocked prone or defeated is undoable until the window is answered, and the undo of the prone closes the window with it. The answer (`reaction_answered`) is a closing event, and so is the `rider_thrown` of a pass, so the landing cannot be undone.

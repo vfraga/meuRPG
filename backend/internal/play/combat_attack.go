@@ -17,10 +17,13 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/tablerules"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
+	"github.com/PuraFome/meuRPG/backend/internal/play/critdice"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/mirror"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rollbonus"
 	"github.com/PuraFome/meuRPG/backend/internal/play/rulewarn"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
@@ -280,33 +283,29 @@ func (f *attackFlow) prepare(ctx context.Context) error {
 			return err
 		}
 	}
-	// What the request chose of the attacker's sheet: on an offer, one that does not pass would leave the offer waiting for an
-	// answer nobody can give.
+	// What the request chose of the attacker's sheet: on an offer or a readied attack, one that does not pass would leave the
+	// question waiting for an answer nobody can give.
 	for _, phase := range []func(context.Context) error{f.pickAttack, f.checkLegendary, f.checkLimit, f.checkAttack, f.checkManeuver, f.checkPowerAttack} {
 		if err := phase(ctx); err != nil {
 			return f.onOffer(err)
 		}
 	}
-	if err := f.checkEconomy(ctx); err != nil {
-		return err
-	}
-	if err := f.readCover(ctx); err != nil {
-		return err
-	}
-	if err := f.checkAmmunition(ctx); err != nil {
-		return err
+	// What is found on the map and in the economy: the master can still answer an offer's question (cover does not refuse him),
+	// so only a readied attack's refusal is final.
+	for _, phase := range []func(context.Context) error{f.checkEconomy, f.readCover, f.checkAmmunition} {
+		if err := phase(ctx); err != nil {
+			return rpcerr.FinalIf(f.readied != nil, err)
+		}
 	}
 	return f.s.needDuplicatesFace(ctx, f.c, f.v, f.attacker, f.coverTarget, f.sheet.Senses, f.call.in)
 }
 
-// onOffer marks a refusal of an attack on an opportunity offer as one no later try can pass, so that the question of the held
-// attack ends with it (rpcerr.Final), also when the fact may change back (a dismounted rider may ride again): a new try on the
-// offer rolls a new d20. A common attack keeps its refusal and its question: the end of the turn closes it.
+// onOffer marks a refusal of an attack on an opportunity offer, or of a readied attack, as one no later try can pass, so that
+// the question of the held attack ends with it (rpcerr.Final), also when the fact may change back (a dismounted rider may ride
+// again): a new try rolls a new d20. A readied attack is known as one from pickAttack on: what findTarget and checkTiming
+// refuse before it ends by pruneQuestions. A common attack keeps its refusal and its question: the end of the turn closes it.
 func (f *attackFlow) onOffer(err error) error {
-	if f.call.offerID == "" || !clientError(err) {
-		return err
-	}
-	return rpcerr.Final(err)
+	return rpcerr.FinalIf(f.call.offerID != "" || f.readied != nil, err)
 }
 
 // writeAttack is what the settled d20 does: the event, the economy, the damage it opens and the offer it answers.
@@ -648,7 +647,7 @@ func (f *attackFlow) checkHeld(ctx context.Context) error {
 	f.spec = rollSpec{
 		Kind: heldWeaponAttack, Key: f.call.key, Window: f.c.replay != nil, Roller: attackRoller(f.m, f.attacker, f.c.enc.Round),
 		Lucky:  f.sheet.Traits.Lucky, // a halfling: a d20 of 1 may be rolled again (combat_lucky.go)
-		Floor:  floorFor(f.sheet.Traits, rules.RollAppliesAttack, false),
+		Floor:  floors.For(f.sheet.Traits, rules.RollAppliesAttack, false),
 		MayAsk: true,
 	}
 	if err := f.s.heldBlocked(ctx, combatGate(f.c), f.spec); err != nil {
@@ -714,7 +713,7 @@ func (f *attackFlow) rollD20(ctx context.Context) error {
 		return err
 	}
 	f.strokeSpec(ctx) // before the attack's d20, after the duplicates'
-	f.attack.ToHit += bonusTotal(rollBonusesOf(f.modeIn.states, f.attacker.ID, rules.RollAppliesAttack))
+	f.attack.ToHit += rollbonus.Total(rollBonusesOf(f.modeIn.states, f.attacker.ID, rules.RollAppliesAttack, ""))
 	f.attack.ToHit -= f.powerPenalty() // a held roll's replay reads the bonus the roll was made with, so this counts once
 	f.rolled, err = f.s.rollHeldAttack(ctx, f.c, f.v, f.pinnedRequest(), f.spec, f.attacker, f.target, f.attackKey, f.truth.Mode, f.call.in, f.attack.ToHit)
 	if err != nil || f.rolled.Held != nil {
@@ -1008,10 +1007,10 @@ func (f *attackFlow) openHitDamage(ctx context.Context) error {
 		f.out.made.Outcome = outcomeCrit
 	}
 	bonus := f.damageBonus()
-	savage := savageAttacksDice(f.attacker, f.attack, f.sheet, f.result.Critical)
+	savage := critdice.SavageDice(f.attacker.Kind, f.attack, f.sheet, f.result.Critical)
 	p, err := f.s.openHit(ctx, f.c, f.attacker, f.target, f.attackKey,
 		link.Dice{Count: f.attack.DiceCount, Sides: f.attack.DiceSides, Bonus: bonus, DamageType: f.attack.DamageType}, f.result.Critical,
-		brutalCriticalDice(f.attacker, f.attack, f.sheet, f.result.Critical)+savage, savage, f.result.Total, f.acSum)
+		critdice.BrutalDice(f.attacker.Kind, f.attack, f.sheet, f.result.Critical)+savage, savage, f.result.Total, f.acSum)
 	if err != nil {
 		return err
 	}

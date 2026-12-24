@@ -18,7 +18,7 @@ import (
 // RN-02): the player's "Procurar armadilhas", the master's firing by hand and
 // the damage a trap does to a player's character while no combat runs. The
 // moves of a combat and the combat's own firing are combat_traps.go's; the dice
-// are traps_effect.go's. The maps module owns the trap itself and tells this one,
+// are play/traprolls. The maps module owns the trap itself and tells this one,
 // through TrapBook, everything that is a map's: where the area is, what a
 // character sees of it, who knows it.
 //

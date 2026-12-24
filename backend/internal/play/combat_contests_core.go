@@ -17,6 +17,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/dice"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
@@ -229,7 +230,7 @@ func (r contestRoll) proto(master bool) *playv1.CheckRoll {
 		Rerolled: strokeRerolls(r.Lucky, r.Stroke),
 	}
 	if r.CountedAs != 0 {
-		out.TreatedAs, out.TreatedAsSource = new(r.CountedAs), legacySource(r.CountedBy)
+		out.TreatedAs, out.TreatedAsSource = new(r.CountedAs), floors.LegacySource(r.CountedBy)
 	}
 	if r.Fail != nil {
 		out.AutoFailed, out.AutoFailReasonPt = true, r.Fail.For(master)
@@ -329,13 +330,13 @@ func (s *Service) rollCheck(in checkInput, mode combat.CheckMode, modifier int, 
 		return contestRoll{}, errFinal("the roll's mode changed: read the options again")
 	}
 	kept := mode.PickD20(faces)
-	counted := countedFace(kept, floor) // a low d20 counts as the floor (the pick is the mode's either way)
+	counted := floors.CountedFace(kept, floor) // a low d20 counts as the floor (the pick is the mode's either way)
 	out := contestRoll{
 		Skill: skill, Modifier: conv.Int32(modifier), Total: conv.Int32(counted + modifier),
 		Physical: physical, Mode: advantage.CheckKey(mode), Notes: notes, Unknown: unknown,
 	}
 	if counted != kept {
-		out.countedRoll = countedRoll{CountedAs: countedAs(kept, counted), CountedBy: floor.Source}
+		out.countedRoll = countedRoll{CountedAs: floors.CountedAs(kept, counted), CountedBy: floor.Source}
 	}
 	for _, f := range faces {
 		out.Faces = append(out.Faces, clamp32(f, 1, 20))

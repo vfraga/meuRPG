@@ -50,7 +50,7 @@ func readZone(row playdb.SpellZone) (*zone, bool) {
 		return nil, false
 	}
 	z := &zone{row: row, def: def, marks: map[string]string{}, wall: wall.OfRow(row.WallSide, row.WallDx, row.WallDy, row.WallLengthFt)}
-	z.setSquares(squaresOfJSON(row.Squares))
+	z.setSquares(zonedef.SquaresOfJSON(row.Squares))
 	_ = json.Unmarshal(row.HitMarks, &z.marks) // a value this package wrote
 	return z, true
 }
@@ -88,26 +88,6 @@ func (z *zone) setSquares(sq []grid.Square) {
 	}
 }
 
-// squaresOfJSON reads the squares a row keeps, [[col,row],...].
-func squaresOfJSON(raw []byte) []grid.Square {
-	var pairs [][2]int
-	_ = json.Unmarshal(raw, &pairs) // a value this package wrote
-	out := make([]grid.Square, len(pairs))
-	for i, p := range pairs {
-		out[i] = grid.Square{Col: p[0], Row: p[1]}
-	}
-	return out
-}
-
-func squaresToJSON(sq []grid.Square) []byte {
-	pairs := make([][2]int, len(sq))
-	for i, s := range sq {
-		pairs[i] = [2]int{s.Col, s.Row}
-	}
-	body, _ := json.Marshal(pairs) // ints cannot fail to encode
-	return body
-}
-
 // listZones reads the zones of the combat, oldest first.
 func listZones(ctx context.Context, c *combatTx) ([]*zone, error) {
 	return readZonesOf(ctx, c.q, c.enc.ID)
@@ -137,7 +117,7 @@ func zonesOfRows(rows []playdb.SpellZone) []*zone {
 func (z *zone) place(ctx context.Context, c *combatTx, origin grid.Square, squares []grid.Square) error {
 	z.row.OriginCol, z.row.OriginRow = clamp32(origin.Col, 0, math.MaxInt32), clamp32(origin.Row, 0, math.MaxInt32)
 	z.setSquares(squares)
-	z.row.Squares = squaresToJSON(squares)
+	z.row.Squares = zonedef.SquaresToJSON(squares)
 	c.zoneChanged(z)
 	if err := c.q.SetSpellZonePlace(ctx, playdb.SetSpellZonePlaceParams{
 		ID: z.row.ID, OriginCol: z.row.OriginCol, OriginRow: z.row.OriginRow, Squares: z.row.Squares,
@@ -164,17 +144,27 @@ func (z *zone) markHit(ctx context.Context, c *combatTx, who, mark string) error
 	return nil
 }
 
+// unmarkZoneHit takes back the mark that the zone caught the creature on the turn. A catch with no mark (Spike Growth), and a
+// zone that ended, have none.
+func unmarkZoneHit(ctx context.Context, c *combatTx, zoneID, who, mark string) error {
+	if mark == "" {
+		return nil
+	}
+	zs, err := listZones(ctx, c)
+	if err != nil {
+		return err
+	}
+	for _, z := range zs {
+		if z.row.ID == zoneID && z.hitOn(who, mark) {
+			return z.markHit(ctx, c, who, "")
+		}
+	}
+	return nil
+}
+
 // owned are the zones of the combatant.
 func owned(zs []*zone, owner string) []*zone {
 	return slices.DeleteFunc(slices.Clone(zs), func(z *zone) bool { return z.row.OwnerID != owner })
-}
-
-// roundsLeft are the rounds a zone still has at the round: 0 for one with no round count.
-func (z *zone) roundsLeft(round int32) int32 {
-	if z.row.EndsRound == nil {
-		return 0
-	}
-	return max(*z.row.EndsRound-round, 0)
 }
 
 // withZoneTerrain adds the difficult terrain the areas spells keep on the map make to the terrain of the map, in

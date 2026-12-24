@@ -77,6 +77,7 @@ describe('ReadiedWindowSheet (#582, boards 582-06 to 582-08)', () => {
       spellTargets?: Record<string, unknown>;
       /** The map opens for the release: what the sheet calls. */
       toMap?: ReturnType<typeof vi.fn>;
+      releasing?: ReturnType<typeof vi.fn>;
       moveLeft?: number;
       window?: Record<string, unknown>;
       conditions?: string[];
@@ -138,6 +139,7 @@ describe('ReadiedWindowSheet (#582, boards 582-06 to 582-08)', () => {
       reactorLabel: 'Tor',
       state,
       toMap: opts.toMap as ReadiedWindowSheetData['toMap'],
+      releasing: opts.releasing as ReadiedWindowSheetData['releasing'],
     };
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
@@ -207,7 +209,8 @@ describe('ReadiedWindowSheet (#582, boards 582-06 to 582-08)', () => {
 
   it('answers USE on the creature with the dice of the app, and closes', async () => {
     answerReaction.mockResolvedValue({ encounter: encounter({ revision: 5 } as never) });
-    const { settle, button, state } = setup();
+    const releasing = vi.fn();
+    const { settle, button, state } = setup({ releasing });
     await settle();
     button('Atacar o Zumbi 1').click();
     await settle();
@@ -219,7 +222,8 @@ describe('ReadiedWindowSheet (#582, boards 582-06 to 582-08)', () => {
       expect.any(String),
     );
     expect(state.encounter()?.revision).toBe(5);
-    expect(close).toHaveBeenCalled();
+    expect(releasing).toHaveBeenCalledOnce();
+    expect(close).toHaveBeenCalledWith({ released: 'tor', revision: 5 });
   });
 
   it('keeps the prompt open while the roll is held for other reactions, and closes by itself once the window is answered', async () => {
@@ -249,15 +253,19 @@ describe('ReadiedWindowSheet (#582, boards 582-06 to 582-08)', () => {
       } as never),
     );
     await settle();
-    expect(close).toHaveBeenCalled();
+    // It waited for other reactions: the sheet says nothing was released.
+    expect(close.mock.calls).toEqual([[undefined]]);
   });
 
   it('lets it pass with nothing chosen', async () => {
     answerReaction.mockResolvedValue({ encounter: encounter({ revision: 6 } as never) });
-    const { settle, button } = setup();
+    const releasing = vi.fn();
+    const { settle, button } = setup({ releasing });
     await settle();
     button('Deixar passar').click();
     await settle();
+    expect(releasing).not.toHaveBeenCalled();
+    expect(close.mock.calls).toEqual([[undefined]]);
     expect(answerReaction).toHaveBeenCalledWith(
       'c',
       'enc',

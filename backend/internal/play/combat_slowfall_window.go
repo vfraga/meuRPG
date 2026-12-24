@@ -31,9 +31,9 @@ func fallDamagesOf(caught []playdb.Combatant, outcomes []trapOutcome) map[string
 		if i >= len(caught) {
 			break
 		}
-		for _, d := range o.damages {
-			if d.damageType == fallDamageType && d.amount > 0 {
-				out[caught[i].ID] += clamp32(d.amount, 0, math.MaxInt32)
+		for _, d := range o.Damages {
+			if d.DamageType == fallDamageType && d.Amount > 0 {
+				out[caught[i].ID] += clamp32(d.Amount, 0, math.MaxInt32)
 			}
 		}
 	}

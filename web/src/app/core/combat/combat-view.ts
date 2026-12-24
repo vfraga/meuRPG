@@ -3,6 +3,7 @@ import {
   type Combatant,
   CombatantKind,
   CombatantState,
+  EncounterStatus,
   type Encounter,
 } from '../../../gen/meurpg/play/v1/combat_pb';
 import { treatedSourceName } from './combat-dice';
@@ -163,6 +164,16 @@ export function tieSentence(labels: readonly string[], total: number | undefined
 /** The combatants who still have no initiative. */
 export function missingInitiative(combatants: readonly Combatant[]): Combatant[] {
   return combatants.filter((c) => c.initiative === undefined);
+}
+
+/** A character of the party (a player's or its creature) with no initiative in a running fight: what the players and the
+ * table read as waiting. An NPC with no number may only be masked (RN-20), so it is never one of these. */
+export function awaitsInitiative(status: EncounterStatus, c: Combatant): boolean {
+  return (
+    status === EncounterStatus.ACTIVE &&
+    c.initiative === undefined &&
+    (c.kind === CombatantKind.PLAYER || c.kind === CombatantKind.CREATURE)
+  );
 }
 
 /** The one on turn, or `null` (SETUP, ENDED, or a hidden one for a player). */

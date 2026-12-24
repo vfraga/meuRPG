@@ -69,15 +69,19 @@ export interface ZoneView {
 }
 
 /** The master's calls the spells leave to the table: one line each, for the master's card only. */
-const CALL_WORDS: Readonly<Record<string, string>> = {
+export const CALL_WORDS: Readonly<Record<string, string>> = {
   master_light:
     'Você decide: a luz de uma magia de nível 2 ou menor que toque a Escuridão é dissipada.',
   master_wind: 'Você decide: um vento forte dispersa a Névoa em 1 rodada.',
   master_breath: 'Você decide: quem não precisa respirar passa no teste sem rolar.',
+  master_moonlight:
+    'Você decide: um metamorfo faz o teste com desvantagem e, se falhar, volta à forma original e não muda de forma até sair da luz; o cilindro fica em penumbra.',
+  master_webs:
+    'Você decide: cada 1,5 m de teia exposto ao fogo queima em 1 rodada (2d4 de fogo a quem começa o turno nele), e a teia sem apoio desaba no início do próximo turno de quem conjurou.',
 };
 
 const NOTE_WORDS: Readonly<Record<string, string>> = {
-  restrains: 'contido',
+  restrains: 'impedido; para se soltar, uma ação e um teste de Força contra a CD da magia',
   difficult_terrain: 'terreno difícil',
   speed_halved: 'velocidade pela metade',
 };

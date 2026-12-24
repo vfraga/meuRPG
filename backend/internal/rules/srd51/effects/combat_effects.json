@@ -1,5 +1,5 @@
 {
-  "source": "SRD 5.1 (CC BY 4.0): \"Conditions\" (the 15 conditions and exhaustion), \"Duration\", \"Concentration\", \"Combat\" (the Dodge action), and the spells Bless, Bane, Haste, Hold Person, Web, Entangle, Mage Armor, Pass without Trace, Longstrider, Guidance, Resistance, Enhance Ability, Heroism, Shield of Faith and Vicious Mockery. The texts shown to the table are ours.",
+  "source": "SRD 5.1 (CC BY 4.0): \"Conditions\" (the 15 conditions and exhaustion), \"Duration\", \"Concentration\", \"Combat\" (the Dodge action), and the spells Bless, Bane, Haste, Hold Person, Web, Entangle, Mage Armor, Pass without Trace, Longstrider, Guidance, Resistance, Enhance Ability, Heroism, Shield of Faith, Sleep, Color Spray, Vicious Mockery, Chill Touch, Guiding Bolt, Blindness/Deafness, Fear, Hypnotic Pattern, Slow and Ray of Enfeeblement. The texts shown to the table are ours.",
   "conditions": {
     "condition:blinded": {
       "visibility": "public",
@@ -163,7 +163,7 @@
       "applies": "all",
       "visibility": "owner",
       "modifiers": [{"kind": "check_bonus", "skill": "skill:stealth", "value": 10}],
-      "tags_pt": ["+10 em Furtividade (Destreza)"]
+      "tags_pt": ["+10 em Furtividade (Destreza)", "Não deixa rastros; só magia o rastreia"]
     },
     "spell:spider-climb": {
       "applies": "all",
@@ -204,12 +204,88 @@
       ],
       "tags_pt": ["Imune a Amedrontado", "PV temporários a cada turno seu"]
     },
+    "spell:sleep": {
+      "applies": "pool",
+      "per_target": true,
+      "ends_on_damage": "any",
+      "visibility": "public",
+      "tags_pt": ["Acorda se sofrer dano ou se alguém gastar a ação para acordar"]
+    },
+    "spell:color-spray": {
+      "applies": "pool",
+      "per_target": true,
+      "visibility": "public"
+    },
     "spell:hold-person": {
       "applies": "failed_save",
       "target_type": "humanoid",
       "visibility": "public",
       "conditions": ["condition:paralyzed"],
       "end_save": {"ability": "wis", "on_pass": "end"}
+    },
+    "spell:charm-person": {
+      "applies": "failed_save",
+      "target_type": "humanoid",
+      "fight_advantage": true,
+      "per_target": true,
+      "ends_on_damage": "caster_side",
+      "visibility": "owner",
+      "conditions": ["condition:charmed"],
+      "tags_pt": ["Quando a magia acabar, saberá que foi enfeitiçado por quem conjurou"]
+    },
+    "spell:animal-friendship": {
+      "applies": "failed_save",
+      "target_type": "beast",
+      "max_intelligence": 3,
+      "per_target": true,
+      "ends_on_damage": "caster_side",
+      "visibility": "owner",
+      "conditions": ["condition:charmed"]
+    },
+    "spell:blindness-deafness": {
+      "applies": "failed_save",
+      "per_target": true,
+      "condition_choice": ["condition:blinded", "condition:deafened"],
+      "end_save": {"ability": "con", "on_pass": "end"}
+    },
+    "spell:fear": {
+      "applies": "failed_save",
+      "per_target": true,
+      "visibility": "public",
+      "player_label_pt": "Amedrontado",
+      "conditions": ["condition:frightened"],
+      "end_save": {"ability": "wis", "on_pass": "end", "note_pt": "Só repete o teste quem não vê quem conjurou"},
+      "tags_pt": ["Larga o que segura e corre para longe de quem conjurou", "Só repete o teste quem não vê quem conjurou"]
+    },
+    "spell:hypnotic-pattern": {
+      "applies": "failed_save",
+      "per_target": true,
+      "ends_on_damage": "any",
+      "visibility": "public",
+      "conditions": ["condition:charmed", "condition:incapacitated"],
+      "modifiers": [{"kind": "no_move"}],
+      "tags_pt": ["Deslocamento 0", "Acaba se sofrer dano ou se alguém gastar a ação para sacudir"]
+    },
+    "spell:slow": {
+      "applies": "failed_save",
+      "per_target": true,
+      "visibility": "public",
+      "player_label_pt": "Lento",
+      "modifiers": [
+        {"kind": "speed_multiplier", "value": 50},
+        {"kind": "ac_bonus", "value": -2},
+        {"kind": "roll_bonus", "value": -2, "applies_to": ["save"], "save_abilities": ["dex"]},
+        {"kind": "no_reaction"}
+      ],
+      "end_save": {"ability": "wis", "on_pass": "end"},
+      "tags_pt": ["Deslocamento pela metade", "CA −2", "−2 em resistências de Destreza", "Sem reações", "Ou ação ou ação bônus, e um só ataque por turno", "Magia de 1 ação: 11 ou mais no d20 adia para o próximo turno"]
+    },
+    "spell:ray-of-enfeeblement": {
+      "applies": "hit",
+      "visibility": "public",
+      "player_label_pt": "Enfraquecido",
+      "end_save": {"ability": "con", "on_pass": "end"},
+      "tags_pt": ["Causa só metade do dano com armas que usam Força"]
     },
     "spell:faerie-fire": {
       "applies": "failed_save",
@@ -221,7 +297,7 @@
       "applies": "failed_save",
       "visibility": "public",
       "conditions": ["condition:prone", "condition:incapacitated"],
-      "end_save": {"ability": "wis", "on_pass": "end", "on_damage": true}
+      "end_save": {"ability": "wis", "on_pass": "end", "on_damage": true, "damage_advantage": true}
     },
     "spell:web": {
       "applies": "all",
@@ -236,6 +312,38 @@
       "turn_trigger": {"dice": "2d4", "damage_type": "damage-type:acid", "max_triggers": 1, "per_slot_level": "1d4"},
       "player_label_pt": "Corroído por ácido",
       "tags_pt": ["Mais dano de ácido no fim do próximo turno"]
+    },
+    "spell:chill-touch": {
+      "applies": "hit",
+      "visibility": "public",
+      "player_label_pt": "Não recupera PV",
+      "duration": {"kind": "until_start_of_turn_of", "anchor": "caster"},
+      "modifiers": [{"kind": "no_healing"}],
+      "tags_pt": ["Não recupera PV até o início do próximo turno de quem conjurou"]
+    },
+    "spell:guiding-bolt": {
+      "applies": "hit",
+      "visibility": "public",
+      "player_label_pt": "Envolto em luz",
+      "duration": {"kind": "until_end_of_turn_of", "anchor": "caster"},
+      "modifiers": [{"kind": "attacked_advantage", "once": true}],
+      "tags_pt": ["O próximo ataque contra você tem vantagem"]
+    },
+    "spell:ray-of-frost": {
+      "applies": "hit",
+      "visibility": "public",
+      "player_label_pt": "Deslocamento −3 m",
+      "duration": {"kind": "until_start_of_turn_of", "anchor": "caster"},
+      "modifiers": [{"kind": "speed_add", "value": -10}],
+      "tags_pt": ["Deslocamento −3 m"]
+    },
+    "spell:shocking-grasp": {
+      "applies": "hit",
+      "visibility": "public",
+      "player_label_pt": "Sem reações",
+      "duration": {"kind": "until_start_of_turn_of"},
+      "modifiers": [{"kind": "no_reaction"}],
+      "tags_pt": ["Sem reações"]
     },
     "spell:vicious-mockery": {
       "applies": "failed_save",

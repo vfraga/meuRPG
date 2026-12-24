@@ -123,20 +123,17 @@ func ArmorClassBonus(modifiers []rules.EffectModifier) int {
 }
 
 // SpeedPercent is the speed, in percent of the normal one, the modifiers leave:
-// 100 with none; two doublings are not stacked (the same spell does not combine),
-// so the highest multiplier wins.
+// 100 with none. An increase and a reduction both apply (Haste and Slow give 100);
+// two of one side do not stack (the same spell does not combine), so only the
+// highest increase and the lowest reduction count.
 func SpeedPercent(modifiers []rules.EffectModifier) int {
-	pct := 100
-	found := false
+	up, down := rules.FullSpeedPercent, rules.FullSpeedPercent
 	for _, m := range modifiers {
-		if m.Kind != rules.ModifierSpeedMultiplier {
-			continue
-		}
-		if !found || m.Value > pct {
-			pct, found = m.Value, true
+		if m.Kind == rules.ModifierSpeedMultiplier {
+			up, down = max(up, m.Value), min(down, m.Value)
 		}
 	}
-	return pct
+	return up * down / rules.FullSpeedPercent
 }
 
 // SaveAdvantage says the modifiers give advantage on a saving throw of the ability.
@@ -272,11 +269,12 @@ func TurnTempHP(modifiers []rules.EffectModifier) int {
 // ---- table spells' lasting effects ----
 
 // RollBonus is what the modifiers add, flat, to a roll of the kind appliesTo
-// (rules.RollAppliesAttack, ...Save or ...Check): the sum of the roll_bonus ones.
-func RollBonus(modifiers []rules.EffectModifier, appliesTo string) int {
+// (rules.RollAppliesAttack, ...Save or ...Check): the sum of the roll_bonus ones. ability is the ability of a saving
+// throw, which a bonus with save_abilities is for; "" for a roll of no ability.
+func RollBonus(modifiers []rules.EffectModifier, appliesTo, ability string) int {
 	n := 0
 	for _, m := range modifiers {
-		if m.Kind == rules.ModifierRollBonus && slices.Contains(m.AppliesTo, appliesTo) {
+		if m.Kind == rules.ModifierRollBonus && slices.Contains(m.AppliesTo, appliesTo) && (len(m.SaveAbilities) == 0 || slices.Contains(m.SaveAbilities, ability)) {
 			n += m.Value
 		}
 	}
@@ -362,6 +360,20 @@ func covers(types []string, damageType string, magical bool) bool {
 func HasAttackAdvantage(modifiers []rules.EffectModifier) bool {
 	return slices.ContainsFunc(modifiers, func(m rules.EffectModifier) bool {
 		return m.Kind == rules.ModifierAttackAdvantage
+	})
+}
+
+// RegainsNoHitPoints says the modifiers stop the creature from regaining hit points.
+func RegainsNoHitPoints(modifiers []rules.EffectModifier) bool {
+	return slices.ContainsFunc(modifiers, func(m rules.EffectModifier) bool {
+		return m.Kind == rules.ModifierNoHealing
+	})
+}
+
+// HasAttackedAdvantage says the modifiers give the attack rolls against the creature advantage.
+func HasAttackedAdvantage(modifiers []rules.EffectModifier) bool {
+	return slices.ContainsFunc(modifiers, func(m rules.EffectModifier) bool {
+		return m.Kind == rules.ModifierAttackedAdvantage
 	})
 }
 

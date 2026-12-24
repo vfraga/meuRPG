@@ -64,7 +64,7 @@ func (s *Service) openFight(ctx context.Context, tx pgx.Tx, q *playdb.Queries, h
 	if err != nil || !found {
 		return nil, err
 	}
-	c, err := s.openTx(ctx, combatTx{tx: tx, q: q, session: session, enc: enc, now: s.now(), hints: h, actorUserID: use.m.UserID, svc: s})
+	c, err := s.settlingTx(ctx, combatTx{tx: tx, q: q, session: session, enc: enc, now: s.now(), hints: h, actorUserID: use.m.UserID})
 	if err != nil {
 		return nil, err
 	}
@@ -94,13 +94,10 @@ func (s *Service) gateConsumable(ctx context.Context, f *consumableFight, acts b
 			return errNotAdjacent()
 		}
 	}
-	if err := s.refuseTheDeadReceiver(ctx, f.c, f.recv); err != nil {
+	if err := s.refuseTheDeadReceiver(ctx, f.c, f.recv); err != nil || !acts {
 		return err
 	}
-	if acts {
-		return s.payConsumableAction(ctx, f.c, *f.giver)
-	}
-	return nil
+	return s.payConsumableAction(ctx, f.c, *f.giver)
 }
 
 // refuseTheDeadReceiver refuses a receiver that is a combatant and dead (three failed death saves): no item reaches it, whether or not
@@ -139,9 +136,12 @@ func (f *consumableFight) name(ev *consumableUsedEvent) {
 	}
 }
 
-// finish bumps the combat's revision and tells the streams of the combat and of its log once the transaction commits.
+// finish bumps the combat's revision, settles what the use changed and tells the streams of the combat and of its log once the transaction commits.
 func (f *consumableFight) finish(ctx context.Context, s *Service, h *hints) error {
 	if err := touch(ctx, f.c); err != nil {
+		return err
+	}
+	if err := s.settleAndTell(ctx, f.c); err != nil {
 		return err
 	}
 	campaignID, enc := f.c.session.CampaignID, f.c.enc

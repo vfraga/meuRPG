@@ -38,6 +38,8 @@
       (asked)="r.partAsking.set($event)"
       (endPart)="r.endTab(ct)"
     />
+    <!-- The turn panel is not drawn here, so the damages that wait are said under the creature's card. -->
+    <app-owed-damages [notices]="tabOwed()" [joined]="own()" [bannered]="bannered()" [busy]="r.busy()" (roll)="r.rollOwed($event)" />
   } @else {
     <app-turn-panel
       [encounter]="e"
@@ -61,6 +63,9 @@
       [hitPoints]="r.ownHitPoints()"
       [effectNotes]="r.options()?.effectNotes ?? []"
       (endTurn)="r.nextTurn()"
+      [options]="r.options()"
+      [creatureOptions]="r.creatureOptions.data()"
+      (rollOwed)="r.rollOwed($event)"
       [formTime]="r.ownVitals()?.wildShape?.timeLeftPt ?? ''"
       (endRage)="r.rage.end($event)"
       (opportunity)="r.openOpportunity($event)"

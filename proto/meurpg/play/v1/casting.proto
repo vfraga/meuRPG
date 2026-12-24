@@ -149,7 +149,8 @@ service CastingService {
   //     a slot, a slot that does not fit or is not free, `as_ritual` for a spell that is
   //     not a ritual or a caster that cannot cast it as one, a ritual with a slot, no
   //     roll for a spell that rolls dice, a player's cast at more targets than the
-  //     spell takes (the master's is warned instead, `TARGET_COUNT` in `MasterRuleWarning`) or a repeated one, more than 10 targets,
+  //     spell takes (the master's is warned instead, `TARGET_COUNT` in `MasterRuleWarning`) or a repeated one, more than 10 targets (so a
+  //     spell of creatures with no count, Pass without Trace, takes "até 10"), no target for such a spell,
   //     `summon` for a spell that does not summon, or not for one that does; a
   //     `beyond_reach_ids` id that is not among the `target_ids`.
   //   - `aborted`: the session's map kept changing while the cast was written: try again.
@@ -551,6 +552,11 @@ message CastSpellOutsideCombatRequest {
   // range ignores it unless the spell picks a creature at a reach (Eyebite); a Sight, unlimited or special range ignores it.
   // For a spell whose other targets hang off the first (Chain Lightning) only the first target's mark holds. An id that is not in `target_ids` is `invalid_argument`.
   repeated string beyond_reach_ids = 14;
+  // Blindness/Deafness only: the condition the caster picks for the cast, "condition:blinded" or "condition:deafened".
+  // Required for that spell; no pick, another key, or the field on a spell that asks none is invalid_argument, and nothing
+  // is spent.
+  string condition_key = 17;
+
   // The rules of `MasterRuleWarning` that the master goes past: the call refused with that warning, sent again with them.
   // It covers only the rules it names: a call that breaks another is refused with the warning again.
   // The master's alone: a player's call that carries it is `permission_denied`.

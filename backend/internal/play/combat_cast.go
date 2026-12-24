@@ -15,12 +15,14 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
+	"github.com/PuraFome/meuRPG/backend/internal/platform/rpcerr"
 	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
 	"github.com/PuraFome/meuRPG/backend/internal/play/landing"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/mirror"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rollbonus"
 	"github.com/PuraFome/meuRPG/backend/internal/play/rulewarn"
 	"github.com/PuraFome/meuRPG/backend/internal/play/shaping"
 	"github.com/PuraFome/meuRPG/backend/internal/play/spelloptions"
@@ -269,8 +271,8 @@ func newCastFlow(s *Service, c *combatTx, m authz.Membership, req *playv1.CastSp
 // answer.
 func (f *castFlow) run(ctx context.Context) (any, error) {
 	f.out.vitals, f.out.asked, f.out.hook = nil, nil, nil
-	if err := f.prepare(ctx); err != nil {
-		return nil, err
+	if err := f.prepare(ctx); err != nil { // as onOffer for a readied spell; what is only out of sight may come back
+		return nil, rpcerr.FinalIf(f.readied != nil && connect.CodeOf(err) != connect.CodeNotFound, err)
 	}
 	if err := f.c.settleRules(ctx, f.caster.ID, f.req.GetConfirmedRules()); err != nil {
 		return nil, err
@@ -439,6 +441,9 @@ func (f *castFlow) pickSlot(ctx context.Context) error {
 	}
 	var err error
 	if f.abilityKey, err = f.s.abilityChoiceOf(ctx, f.c, f.call.spellKey, f.req.GetAbilityKey()); err != nil {
+		return err
+	}
+	if err := f.pickCondition(ctx); err != nil {
 		return err
 	}
 	if f.c.replay != nil { // the die a Cutting Words took off the spell attack roll (PM-04)
@@ -698,7 +703,7 @@ func (f *castFlow) readModes(ctx context.Context) error {
 	var err error
 	f.out.modes, err = f.s.spellModes(ctx, f.c, f.m, f.v, f.cs, f.caster, f.req, f.call.key)
 	if err == nil {
-		f.sp.ToHit += bonusTotal(rollBonusesOf(f.out.modes.in.states, f.caster.ID, rules.RollAppliesAttack))
+		f.sp.ToHit += rollbonus.Total(rollBonusesOf(f.out.modes.in.states, f.caster.ID, rules.RollAppliesAttack, ""))
 	}
 	return err
 }
@@ -1008,6 +1013,8 @@ func (f *castFlow) bringSummons(ctx context.Context) error {
 // affect is what the cast does to each target.
 func (f *castFlow) affect(ctx context.Context) error {
 	f.c.castID = f.out.made.CastID
+	f.c.hits.terms = hitTerms{SlotAbove: clamp32(f.slotLevel-f.sp.Level, 0, 9), CasterDC: clamp32(f.sp.CasterDC, 0, 40)}
+	defer func() { f.c.hits.terms = hitTerms{} }()
 	f.hidden = f.caster.Hidden
 	f.out.made.revealChoice = f.req.RevealHidden                // an area's catch reads it (zones_save.go)
 	if err := f.refreshedConditions(ctx, f.targs); err != nil { // the caster's own copy stays as read: its attack rolls with it
@@ -1045,6 +1052,11 @@ func (f *castFlow) affectHitPoints(ctx context.Context) error {
 	}
 	f.out.made.Hits = hits
 	f.out.vitals = append(f.out.vitals, changed...)
+	if f.sp.HP.Kind == rules.SpellKindHPPool {
+		if err := f.putPoolEffects(ctx); err != nil {
+			return err
+		}
+	}
 	for _, t := range f.targs {
 		f.hidden = f.hidden || t.Hidden
 	}

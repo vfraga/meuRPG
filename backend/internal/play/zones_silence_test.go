@@ -276,7 +276,7 @@ func TestSilenceRefusesRevivifyToACasterInside(t *testing.T) {
 	a.dies(t, e, "Toren", a.toren)
 	_, err := playdb.New(a.h.pool).InsertSpellZone(t.Context(), playdb.InsertSpellZoneParams{
 		EncounterID: e.GetId(), OwnerID: a.id(t, "Goblin"), SpellKey: silenceKey, CastID: newKey(), SlotLevel: 2,
-		OriginCol: 3, OriginRow: 4, Squares: squaresToJSON([]grid.Square{{Col: 3, Row: 4}}), Concentration: true, StartedRound: 1, CreatedAt: time.Now(),
+		OriginCol: 3, OriginRow: 4, Squares: zonedef.SquaresToJSON([]grid.Square{{Col: 3, Row: 4}}), Concentration: true, StartedRound: 1, CreatedAt: time.Now(),
 	})
 	if err != nil {
 		t.Fatalf("InsertSpellZone() error = %v", err)

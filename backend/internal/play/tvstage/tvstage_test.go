@@ -178,3 +178,19 @@ func TestPinColumnIsTheEnumNumber(t *testing.T) {
 		}
 	}
 }
+
+func TestAwaitsInitiative(t *testing.T) {
+	for kind, want := range map[playv1.CombatantKind]bool{
+		playv1.CombatantKind_COMBATANT_KIND_PLAYER:      true,
+		playv1.CombatantKind_COMBATANT_KIND_CREATURE:    true,
+		playv1.CombatantKind_COMBATANT_KIND_NPC:         false,
+		playv1.CombatantKind_COMBATANT_KIND_UNSPECIFIED: false,
+	} {
+		if got := AwaitsInitiative(&playv1.Combatant{Kind: kind}); got != want {
+			t.Errorf("AwaitsInitiative(%v without one) = %v, want %v", kind, got, want)
+		}
+		if AwaitsInitiative(&playv1.Combatant{Kind: kind, Initiative: new(int32(0))}) {
+			t.Errorf("AwaitsInitiative(%v with a 0) = true, want false", kind)
+		}
+	}
+}

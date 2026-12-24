@@ -17,6 +17,8 @@ export interface AttackSheetData {
   readonly campaignId: string;
   readonly encounterId: string;
   readonly attackerId: string;
+  /** The attacker left the fight: the sheet, opened at its damage, has no numbers of its attack to show. */
+  readonly attackerGone?: boolean;
   readonly round: number;
   readonly attack: Attack;
   /** The magic bonus of the player's weapon the attack numbers include now; absent for none. */

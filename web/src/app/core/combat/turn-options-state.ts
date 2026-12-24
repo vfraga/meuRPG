@@ -3,6 +3,11 @@ import { computed, signal } from '@angular/core';
 import type { GetTurnOptionsResponse } from '../../../gen/meurpg/play/v1/combat_pb';
 import type { CombatClient } from './combat-client';
 
+/** What the last answer listed of the fight's damages, and whom it was asked for. */
+export type CarriedDamages = Pick<GetTurnOptionsResponse, 'pendingDamages'> & {
+  readonly subjectId: string;
+};
+
 /**
  * The options of one combatant on this screen (`GetTurnOptions`): the
  * player's own, or the master's current one. The page asks again whenever
@@ -23,19 +28,39 @@ export class TurnOptionsState {
    * them before it decides whether to ask.
    */
   readonly settling = computed(() => this.asked() > this.shown());
+  /** The combat revision the answer on screen was asked at. */
+  readonly revision = signal(0);
   private subject = '';
+  private fight = '';
+  /**
+   * While the answer for another combatant of the same fight is on the way: the damages of the
+   * last one, which the master's page keeps on screen (`data` itself is never carried over).
+   */
+  readonly carried = signal<CarriedDamages | null>(null);
 
   async load(
     api: CombatClient,
     campaignId: string,
     encounterId: string,
     combatantId: string,
+    revision = 0,
   ): Promise<void> {
     const mine = this.asked() + 1;
     this.asked.set(mine);
     // Another combatant's economy is never shown for this one while the answer comes, and no
     // answer asked for before belongs to this one.
+    const fight = `${campaignId}/${encounterId}`;
+    if (this.fight !== fight) {
+      this.fight = fight;
+      this.subject = '';
+      this.data.set(null);
+      this.carried.set(null);
+    }
     if (this.subject !== combatantId) {
+      const last = this.data();
+      if (last) {
+        this.carried.set({ pendingDamages: last.pendingDamages, subjectId: this.subject });
+      }
       this.subject = combatantId;
       this.data.set(null);
       this.shown.set(mine - 1);
@@ -45,6 +70,8 @@ export class TurnOptionsState {
       if (mine > this.shown()) {
         this.shown.set(mine);
         this.data.set(res);
+        this.revision.set(revision);
+        this.carried.set(null);
       }
     } catch {
       // Best effort: the next change of the combat asks again. A failed question does not keep
@@ -60,6 +87,8 @@ export class TurnOptionsState {
     this.asked.set(mine);
     this.shown.set(mine);
     this.subject = '';
+    this.fight = '';
     this.data.set(null);
+    this.carried.set(null);
   }
 }

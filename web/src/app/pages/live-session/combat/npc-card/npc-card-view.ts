@@ -86,11 +86,21 @@ export function areaSpellsOf(
   });
 }
 
+/** Whether all the damages that wait are healing: the card names them "Cura". */
+export function onlyHealing(pendings: readonly Pick<PendingDamage, 'healing'>[]): boolean {
+  return pendings.length > 0 && pendings.every((p) => p.healing);
+}
+
 /** Why a roll is not offered: a hit whose damage is still to roll or to apply holds the attacker's next attack (the
  * server refuses it too), and so does a combatant that cannot act (incapacitated, lethargy). */
-export function rollWhyOf(options: GetTurnOptionsResponse | null, owed: number): string {
-  if (owed > 0) {
-    return 'Role ou aplique o dano do ataque anterior antes de rolar outro.';
+export function rollWhyOf(
+  options: GetTurnOptionsResponse | null,
+  pendings: readonly Pick<PendingDamage, 'healing'>[],
+): string {
+  if (pendings.length > 0) {
+    return onlyHealing(pendings)
+      ? 'Role a cura anterior antes de rolar outro ataque.'
+      : 'Role ou aplique o dano do ataque anterior antes de rolar outro.';
   }
   const off = (options?.options?.attacks ?? []).find(
     (a) =>

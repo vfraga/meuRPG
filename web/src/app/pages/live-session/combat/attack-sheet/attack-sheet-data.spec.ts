@@ -300,3 +300,39 @@ describe('attackSheetData: the magic bonus', () => {
     expect(attackSheetData(request({ options: withBonus(2), thrown }))?.bonus).toBeUndefined();
   });
 });
+
+describe('attackSheetData: the damage of a creature that left the fight', () => {
+  const wolf = combatant({ id: 'gone', label: '' });
+  const bite = {
+    id: 'p1',
+    attackerId: 'gone',
+    targetId: 'g',
+    attackKey: 'attack:bite',
+    actionNamePt: 'Mordida',
+  } as unknown as PendingDamage;
+  const open = (pending: PendingDamage) =>
+    attackSheetData(
+      request({ key: 'attack:bite', attacker: wolf, options: null, resume: pending }),
+    );
+
+  it('builds the attack from the damage, under that attacker', () => {
+    const data = open(bite);
+    expect([data?.attackerId, data?.attack.key, data?.attack.namePt]).toEqual([
+      'gone',
+      'attack:bite',
+      'Mordida',
+    ]);
+  });
+
+  it('calls it "Ataque" when the damage names no action', () => {
+    expect(open({ ...bite, actionNamePt: '' })?.attack.namePt).toBe('Ataque');
+  });
+
+  it('opens nothing for an attack missing from the options of one who is in the fight', () => {
+    expect(attackSheetData(request({ key: 'attack:bite', resume: bite }))).toBeNull();
+  });
+
+  it('names no creature in the accessible name when there is none', () => {
+    expect(attackAriaLabel(sword, false, wolf)).toBe('Atacar com Espada');
+  });
+});

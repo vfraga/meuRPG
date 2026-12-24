@@ -1,0 +1,34 @@
+// The line of an initiative formula, in the setup's list and in the typed field.
+@mixin formula {
+  display: flex;
+  grid-area: formula;
+  flex-direction: column;
+  min-width: 0;
+  font-family: var(--mr-font-display);
+  font-size: var(--mr-font-22);
+  font-weight: 700;
+  line-height: 28px;
+}
+
+// The buttons of a row of the setup's list: they wrap, and on a wide list share one line.
+@mixin actions {
+  display: flex;
+  grid-area: actions;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--mr-space-2);
+
+  @container (min-width: 600px) {
+    justify-content: flex-end;
+  }
+
+  @container (min-width: 760px) {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+
+  .mat-mdc-outlined-button {
+    --mat-button-outlined-label-text-color: var(--mr-ink);
+  }
+}

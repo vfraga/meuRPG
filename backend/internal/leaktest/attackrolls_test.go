@@ -231,11 +231,27 @@ func (rt *rollsTable) toTurn(label string) {
 		if cur.GetCurrentCombatantId() == rt.ids[label] {
 			return
 		}
+		if rt.skipEffectSave(cur) {
+			continue
+		}
 		must(rt.master.combat.EndTurn(rt.t.Context(), rq(&playv1.EndTurnRequest{
 			CampaignId: rt.campaign, EncounterId: cur.GetId(), IdempotencyKey: newKey(), ExpectedCombatantId: cur.GetCurrentCombatantId(), ExpectedRound: cur.GetRound(), DiscardPendingDamage: true,
 		})))
 	}
 	panic(label + " never came on turn")
+}
+
+// skipEffectSave has the master skip a saving throw an effect asks at the end of a turn, and says there was one.
+func (rt *rollsTable) skipEffectSave(e *playv1.Encounter) bool {
+	for _, w := range e.GetReactionWindows() {
+		if w.GetKind() == playv1.ReactionKind_REACTION_KIND_EFFECT_SAVE {
+			must(rt.master.lasting.RollEffectSave(rt.t.Context(), rq(&playv1.RollEffectSaveRequest{
+				CampaignId: rt.campaign, EncounterId: e.GetId(), WindowId: w.GetId(), IdempotencyKey: newKey(), Roll: &playv1.RollEffectSaveRequest_Skip{Skip: true},
+			})))
+			return true
+		}
+	}
+	return false
 }
 
 func (rt *rollsTable) endTurn(p *person) *playv1.Encounter {
@@ -566,6 +582,49 @@ func TestAttackRollsReachOnlyWhoMayReadThem(t *testing.T) {
 		}
 	}
 	t.Run("canaries are reachable", func(t *testing.T) { checkCanariesAreReachable(t, w, rt.got) })
+}
+
+// The damage of a creature's hit on another's turn, still open, is the master's to read in the turn options of who is on
+// turn (#1623); the target's player, another player and the table screen never read it.
+func TestAnOpenDamageOfACreatureOffTurnIsTheMastersAlone(t *testing.T) {
+	rt := newRollsTable(t)
+	w, m := rt.world, rt.master
+	rt.buildRows()
+	defer func() {
+		if r := recover(); r != nil {
+			t.Fatalf("the table: %v", r)
+		}
+	}()
+	rt.toTurn(labelToren)
+	damage := rt.hitLeavingReach(t, labelToren, "Bandido", 3, 9)
+	w.secrets.id("rolls-offturn-damage", damage)
+	rt.ask(t, "a creature's damage waits off its turn")
+	if !slices.ContainsFunc(rt.optionsOf(m, labelToren).GetPendingDamages(), func(d *playv1.PendingDamage) bool { return d.GetId() == damage }) {
+		t.Error("the master's turn options of the character on turn do not list the creature's open damage (the positive control)")
+	}
+}
+
+// hitLeavingReach has the master walk the mover out of the reactor's reach, answer the offer with a hit and roll its damage.
+func (rt *rollsTable) hitLeavingReach(t *testing.T, mover, reactor string, col, row int32) string {
+	t.Helper()
+	must(rt.master.combat.MoveCombatant(t.Context(), rq(&playv1.MoveCombatantRequest{
+		CampaignId: rt.campaign, EncounterId: rt.encounterOf(rt.master).GetId(), CombatantId: rt.ids[mover], IdempotencyKey: newKey(), Col: col, Row: row,
+	})))
+	offers := rt.encounterOf(rt.master).GetOpportunityOffers()
+	i := slices.IndexFunc(offers, func(o *playv1.OpportunityOffer) bool { return o.GetReactorId() == rt.ids[reactor] })
+	if i < 0 || len(offers[i].GetAttacks()) == 0 {
+		t.Fatalf("the offers = %v, want %s's with an attack", offers, reactor)
+	}
+	hit := rt.mustAttack(rt.master, reactor, offers[i].GetAttacks()[0].GetKey(), mover, []int32{19}, func(r *playv1.RollAttackRequest) {
+		r.OpportunityOfferId = offers[i].GetId()
+	})
+	if hit.GetPendingDamage() == nil {
+		t.Fatalf("%s's opportunity attack = %v, want a hit", reactor, hit.GetRoll())
+	}
+	rt.damage(rt.master, hit.GetPendingDamage().GetId(), func(r *playv1.RollDamageRequest) {
+		r.Roll = &playv1.RollDamageRequest_TypedSum{TypedSum: 3}
+	})
+	return hit.GetPendingDamage().GetId()
 }
 
 func (rt *rollsTable) mustAttack(p *person, attacker, key, target string, faces []int32, edit func(*playv1.RollAttackRequest)) *playv1.RollAttackResponse {

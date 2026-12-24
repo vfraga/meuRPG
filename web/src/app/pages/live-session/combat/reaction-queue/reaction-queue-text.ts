@@ -104,6 +104,11 @@ export function effectSaveSkippable(w: ReactionWindow): boolean {
   return effectSavePrompt(w)?.skippable ?? false;
 }
 
+/** The skip is the effect's own rule: its save has a condition (who sees the caster does not repeat it). */
+export function effectSaveByRule(w: ReactionWindow): boolean {
+  return effectSaveSkippable(w) && (effectSavePrompt(w)?.skipByRule ?? false);
+}
+
 /** What the live region says once the master answered an effect's saving throw. */
 export function effectSaveSaid(w: ReactionWindow, how: EffectSaveAnswer): string {
   return how.kind === 'skip'

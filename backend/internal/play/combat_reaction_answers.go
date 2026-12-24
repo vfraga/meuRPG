@@ -16,6 +16,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/dice"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -491,6 +492,11 @@ func (s *Service) rebukeSave(ctx context.Context, c *combatTx, reactor, aggresso
 	if err != nil {
 		return sv, err
 	}
+	states, err := s.readStatesAt(ctx, c.tx, c.enc.ID, nil)
+	if err != nil {
+		return sv, err
+	}
+	save = withRollBonus(save, states, aggressor.ID, "dex")
 	sv.bonus = save.Bonus
 	in := rollInput{inApp: true}
 	if aggressor.Kind != kindPlayer {
@@ -507,7 +513,7 @@ func (s *Service) rebukeSave(ctx context.Context, c *combatTx, reactor, aggresso
 	if err != nil {
 		return sv, err
 	}
-	sv.roll = floorD20(sv.roll, save.Bonus, floorFor(traits, rules.RollAppliesSave, false)) // after Lucky: the d20 that stays is the one floored
+	sv.roll = floorD20(sv.roll, save.Bonus, floors.For(traits, rules.RollAppliesSave, false)) // after Lucky: the d20 that stays is the one floored
 	sv.face = sv.roll.Face()
 	sv.saved = combat.SaveSucceeded(sv.roll.Total, sv.dc)
 	return sv, nil
@@ -533,8 +539,8 @@ func (s *Service) rebukeEvent(c *combatTx, w playdb.ReactionWindow, reactor, agg
 // rebukeSaveRoll is the aggressor's save against Hellish Rebuke as the answer shows it, with the d20
 // the app rolled again (Lucky).
 func rebukeSaveRoll(face int, bonus int32, roll d20Roll, reroll *luckyReroll) *playv1.DiceRoll {
-	out := countedOf(roll).mark(diceRoll(1, 20, []int32{clamp32(face, 1, 20)}, bonus, conv.Int32(roll.Total), roll.Physical))
-	out.Rerolled = reroll.proto()
+	out := countedOf(roll).Mark(diceRoll(1, 20, []int32{clamp32(face, 1, 20)}, bonus, conv.Int32(roll.Total), roll.Physical))
+	out.Rerolled = reroll.Proto()
 	return out
 }
 
@@ -555,7 +561,7 @@ func (s *Service) landRolled(ctx context.Context, c *combatTx, p playdb.PendingD
 	if err != nil {
 		return damageHit{}, nil, err
 	}
-	hit, vit, err := s.landDamage(ctx, c, p, target, amount)
+	hit, vit, err := s.landDamage(ctx, c, p, &target, amount)
 	if err != nil {
 		return hit, nil, err
 	}
@@ -565,7 +571,7 @@ func (s *Service) landRolled(ctx context.Context, c *combatTx, p playdb.PendingD
 	}
 	rolledTotal := clamp32(total, 0, math.MaxInt32)
 	if _, err := c.q.SetPendingDamageRolled(ctx, playdb.SetPendingDamageRolledParams{
-		ID: p.ID, Status: status, Faces: faces32(roll.Faces), Physical: roll.Physical, Amount: &amount, ResolvedAt: resolvedAt(status, c), RollTotal: &rolledTotal, CountedDice: countedColumn(counted),
+		ID: p.ID, Status: status, Faces: faces32(roll.Faces), Physical: roll.Physical, Amount: &amount, ResolvedAt: resolvedAt(status, c), RollTotal: &rolledTotal, CountedDice: floors.Column(counted),
 	}); err != nil {
 		return hit, nil, fmt.Errorf("save the damage roll: %w", err)
 	}

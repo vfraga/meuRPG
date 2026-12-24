@@ -50,7 +50,7 @@
                     <button mat-menu-item type="button" (click)="copyLink()">
                       <mat-icon aria-hidden="true">content_copy</mat-icon>Copiar link da sessão
                     </button>
-                    <button mat-menu-item type="button" (click)="askToEnd()">
+                    <button mat-menu-item type="button" (click)="askToEnd(session.id)">
                       <mat-icon aria-hidden="true">flag</mat-icon>Encerrar sessão
                     </button>
                   </mat-menu>
@@ -60,7 +60,7 @@
                       matButton="outlined"
                       class="session__end js-end"
                       type="button"
-                      (click)="askToEnd()"
+                      (click)="askToEnd(session.id)"
                     >
                       Encerrar sessão
                     </button>
@@ -90,13 +90,16 @@
             @if (confirmingEnd()) {
               <div class="session__confirm" role="group" aria-labelledby="confirm-end-text">
                 <p id="confirm-end-text" class="session__confirm-text">
+                  <span class="session__fight" aria-live="polite">{{ endWarning() }}</span>
                   Encerrar a sessão {{ session.sessionNumber }}? Ela não reabre depois.
                 </p>
                 <button
                   matButton="outlined"
                   class="session__end session__end--confirm js-confirm-end"
+                  [class.mr-button--off]="endWaits()"
                   type="button"
-                  [disabled]="actionState().status === 'saving'"
+                  [disabled]="endWaits() || actionState().status === 'saving'"
+                  disabledInteractive
                   (click)="endSession(session.id)"
                 >
                   Confirmar encerramento

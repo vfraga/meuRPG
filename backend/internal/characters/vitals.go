@@ -505,26 +505,26 @@ func inRange(field string, value, maximum int32) error {
 // stays at full health; a maximum that fell never leaves the current above it.
 // A character whose current hit points were never set is full whatever the
 // maximum is, and needs nothing.
-func (s *Service) carryHitPoints(ctx context.Context, q *charactersdb.Queries, content *rules.Content, characterID string, before, after []byte) error {
+func (s *Service) carryHitPoints(ctx context.Context, q *charactersdb.Queries, content *rules.Content, characterID string, before, after []byte) (raised bool, err error) {
 	was, err := maxima(content, characterID, before, nil, nil)
 	if err != nil {
-		return err
+		return false, err
 	}
 	now, err := maxima(content, characterID, after, nil, nil)
 	if err != nil {
-		return err
+		return false, err
 	}
 	if was.hitPoints == now.hitPoints {
-		return nil
+		return false, nil
 	}
 	err = q.CarryHitPoints(ctx, charactersdb.CarryHitPointsParams{
 		CharacterID: characterID, OldMax: i32(was.hitPoints), NewMax: i32(now.hitPoints),
 		Gain: max(i32(now.hitPoints-was.hitPoints), 0), Now: s.now(),
 	})
 	if err != nil {
-		return wrap("carry the current hit points", err)
+		return false, wrap("carry the current hit points", err)
 	}
-	return nil
+	return now.hitPoints > was.hitPoints, nil
 }
 
 // SetHitPointsMaxBonus puts the bonus Aid adds to a character's maximum hit

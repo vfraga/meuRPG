@@ -1,6 +1,13 @@
 import { DamageStepKind } from '../../../gen/meurpg/play/v1/combat_rolls_pb';
-import { AttackOutcome, PendingDamageStatus } from '../../../gen/meurpg/play/v1/combat_pb';
-import { attackText, damageNotes } from './combat-log-attack';
+import { create } from '@bufbuild/protobuf';
+
+import {
+  AttackOutcome,
+  CombatLogDamageSchema,
+  CombatLogSpellTargetSchema,
+  PendingDamageStatus,
+} from '../../../gen/meurpg/play/v1/combat_pb';
+import { attackText, castTargetText, damageNotes, damageText } from './combat-log-attack';
 
 describe('damageNotes for a damage reduction step', () => {
   const damage = (labelPt: string, ignored = false) =>
@@ -177,5 +184,35 @@ describe('a power attack in the log, as each viewer reads it', () => {
     expect(damageNotes({ parts: [sword, part({ flat: 10 })], steps: [] } as never)).toEqual([
       'Espada grande 2d6 (4, 5) + 6 = 15',
     ]);
+  });
+});
+
+describe('a discarded damage', () => {
+  // A damage that was never rolled reaches every reader with no amount, type or dice.
+  const neverRolled = create(CombatLogDamageSchema, { status: PendingDamageStatus.DISCARDED });
+  const rolled = create(CombatLogDamageSchema, {
+    status: PendingDamageStatus.DISCARDED,
+    amount: 7,
+    damageTypeKey: 'damage-type:fire',
+  });
+
+  it('says it was discarded, never 0, when it was never rolled', () => {
+    expect(damageText(neverRolled)).toBe(', o dano foi descartado');
+  });
+
+  it('keeps the amount of a rolled one, 0 included', () => {
+    expect(damageText(rolled)).toBe(', 7 de dano descartado');
+    expect(damageText({ ...rolled, amount: 0 })).toBe(', 0 de dano descartado');
+  });
+
+  it("says the same for each target's damage of a cast", () => {
+    const target = create(CombatLogSpellTargetSchema, {
+      targetLabel: 'Tor',
+      outcome: AttackOutcome.HIT,
+      damage: neverRolled,
+    });
+    expect(castTargetText(target, { master: false, players: new Set(['Tor']) })).toBe(
+      'no Tor: acertou, o dano foi descartado',
+    );
   });
 });

@@ -311,17 +311,26 @@ func (s *Service) sceneOf(ctx context.Context, c *combatTx, cs []playdb.Combatan
 		return scene, fmt.Errorf("list the holds: %w", err)
 	}
 	for _, x := range cs {
-		f := heldmsg.Fighter{Defeated: x.Defeated, InTurn: actsNow(c.enc, x), CannotAct: cannotActCode(x) != rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_UNSPECIFIED}
+		f := heldmsg.Fighter{Defeated: x.Defeated, InTurn: actsNow(c.enc, x), CannotAct: cannotActCode(x) != rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_UNSPECIFIED, Unrolled: x.Initiative == nil}
 		f.Grappled = slices.ContainsFunc(grapples, func(h playdb.CombatHold) bool { return h.GrappledID == x.ID })
 		if slices.ContainsFunc(open, func(h playdb.InspirationHold) bool { return deref(h.CombatantID) == x.ID }) {
-			if f.Down, err = s.isDown(ctx, c.tx, c.session.CampaignID, x); err != nil {
+			if f.Down, f.Dying, err = s.fallenOf(ctx, c, x); err != nil {
 				return scene, err
 			}
-			f.Dying = f.Down && x.DeathSuccesses < combat.DeathSaveGoal && !combat.DeadByFailures(int(x.DeathFailures), 0, 0)
 		}
 		scene.Fighters[x.ID] = f
 	}
 	return scene, nil
+}
+
+// fallenOf says whether a combatant is down, and dying: down, not stable and not dead, so it owes death saving throws.
+func (s *Service) fallenOf(ctx context.Context, c *combatTx, x playdb.Combatant) (down, dying bool, err error) {
+	down, err = s.isDown(ctx, c.tx, c.session.CampaignID, x)
+	if err != nil || !down || x.DeathSuccesses >= combat.DeathSaveGoal {
+		return down, false, err
+	}
+	dead, err := s.isDead(ctx, c.tx, c.session.CampaignID, x)
+	return down, !dead, err
 }
 
 // forgetStaleHoldsOf drops the held rolls of a roller that went stale (heldRoll.stale), giving back what the unanswered ones spent. The

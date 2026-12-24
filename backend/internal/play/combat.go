@@ -134,6 +134,9 @@ func (s *Service) closeEncounter(ctx context.Context, c *combatTx, cs []playdb.C
 	if err := s.keepTrapDamage(ctx, c, cs); err != nil {
 		return err
 	}
+	if err := s.discardDamageOf(ctx, c, cs, cs); err != nil { // nothing lands after the combat, and its log says so
+		return err
+	}
 	// A frenzied rage ends with the combat, and leaves its level of exhaustion (SRD 5.1, Berserker).
 	if err := s.endFrenziedRages(ctx, c, cs); err != nil {
 		return err

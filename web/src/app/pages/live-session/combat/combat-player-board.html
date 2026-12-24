@@ -17,6 +17,10 @@
       [showSingle]="r.laptop() || !!r.offRail()"
       [(selected)]="r.railTab"
     >
+      @if (lateCard(); as card) {
+        <!-- Above the panels: seen whichever tab is open, and the open tab stays. The conversation scrolls under it. -->
+        <div appRailTop class="player__late" [class.player__late--held]="r.railTab() === 'chat'"><ng-container *ngTemplateOutlet="card" /></div>
+      }
       <div appRailPanel="actions">
         <app-combat-actions
         [reads]="r"

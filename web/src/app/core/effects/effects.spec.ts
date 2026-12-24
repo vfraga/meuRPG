@@ -344,3 +344,19 @@ describe('the words around the turn', () => {
     ]);
   });
 });
+
+describe('how to break free', () => {
+  it('says the action and the ability, never a DC', () => {
+    const [card] = combatCards([
+      create(LastingEffectSchema, { id: 'w', sourceNamePt: 'Teia', breakFreeAbility: 'str' }),
+    ]);
+    expect(card.breakFree).toBe(
+      'Para se soltar: use a ação e faça um teste de Força contra a CD da magia.',
+    );
+  });
+
+  it('says nothing for an effect with no break free', () => {
+    const [card] = combatCards([create(LastingEffectSchema, { id: 'b', sourceNamePt: 'Bênção' })]);
+    expect(card.breakFree).toBe('');
+  });
+});

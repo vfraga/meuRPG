@@ -94,7 +94,11 @@ describe('the label and the detail line of a zone', () => {
       master,
     );
     expect(v.pieces[0]).toBe('Cilindro de 1,5 m de raio, anda 3 m por turno');
-    expect(v.pieces.slice(3)).toEqual(['contido', 'terreno difícil', 'velocidade pela metade']);
+    expect(v.pieces.slice(3)).toEqual([
+      'impedido; para se soltar, uma ação e um teste de Força contra a CD da magia',
+      'terreno difícil',
+      'velocidade pela metade',
+    ]);
   });
 });
 
@@ -106,6 +110,16 @@ describe("the master's calls", () => {
     expect(call('master_light', master)).toContain('a luz de uma magia de nível 2 ou menor');
     expect(call('master_wind', master)).toContain('vento forte');
     expect(call('master_breath', master)).toContain('não precisa respirar');
+  });
+
+  it('gives the master the calls of Moonbeam and Web', () => {
+    expect(call('master_moonlight', master)).toBe(
+      'Você decide: um metamorfo faz o teste com desvantagem e, se falhar, volta à forma original e não muda de forma até sair da luz; o cilindro fica em penumbra.',
+    );
+    expect(call('master_webs', master)).toBe(
+      'Você decide: cada 1,5 m de teia exposto ao fogo queima em 1 rodada (2d4 de fogo a quem começa o turno nele), e a teia sem apoio desaba no início do próximo turno de quem conjurou.',
+    );
+    expect(call('master_webs', player)).toBe('');
   });
 
   it('gives a player none, and none for a note it does not know', () => {
@@ -182,7 +196,7 @@ describe('visibility and hidden details', () => {
     expect(v.pieces).toEqual(['Cilindro de 1,5 m de raio']);
     expect(v.roundsLeft).toBe('');
     expect(v.concentration).toBe('Concentração de Bartolo');
-    expect(JSON.stringify(v)).not.toMatch(/Constituição|CD 14|2d10|radiante|contido|restam|anda/);
+    expect(JSON.stringify(v)).not.toMatch(/Constituição|CD 14|2d10|radiante|impedido|restam|anda/);
   });
 
   it('is the same for the master reading hidden details (the server sends none)', () => {

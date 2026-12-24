@@ -377,6 +377,10 @@ const BLOCKED_TEXT: ReadonlyMap<EncounterBlockedReason, string> = new Map([
     EncounterBlockedReason.CHARACTER_RESERVED,
     'Um personagem reservado (ainda sem jogador) não entra no combate. Desmarque-o e tente de novo.',
   ],
+  [
+    EncounterBlockedReason.CHARACTER_ALREADY_IN_FIGHT,
+    'Este personagem já está no combate. Nada foi mudado.',
+  ],
 ]);
 
 /** The refusals whose words carry a number the server sent (a distance, a level, the recharge). */

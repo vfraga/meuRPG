@@ -34,6 +34,8 @@ export class CastState {
   readonly picks = signal<MetamagicPicks>(NO_PICKS);
   /** Aprimorar Habilidade names the ability it is cast for; empty until picked, and for every other spell. */
   readonly ability = signal('');
+  /** Cegueira/Surdez names Cego or Surdo; empty until picked, and for every other spell. */
+  readonly condition = signal('');
   /** The picked damage type; the first of the spell's choices until the caster picks another. */
   readonly pickedType = signal('');
   readonly sculpted = signal<string[]>([]);

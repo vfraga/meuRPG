@@ -8,8 +8,7 @@ import (
 	charactersv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/characters/v1"
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
-	"github.com/PuraFome/meuRPG/backend/internal/play/link"
-	"github.com/PuraFome/meuRPG/backend/internal/rules"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 )
 
 // The table's roll_minimum on the held d20 rolls (#757).
@@ -17,42 +16,6 @@ import (
 // Every rule that reads the die sees that number.
 // The faces stay as they came up, and the roll says what it counted as and which feature did it.
 // These tests need the database (MEURPG_TEST_DATABASE_URL), but the first ones.
-
-// Reliable Talent and the table's minimums compete for the floor of a roll: the highest wins, a tie keeps Reliable Talent, a minimum of another kind or limited to a damage type is not a floor of the roll.
-func TestTheFloorOfARollIsTheHighestApplicableMinimum(t *testing.T) {
-	t.Parallel()
-	traits := link.Traits{RollMinimums: []link.RollMinimum{
-		{Applies: []string{rules.RollAppliesAttack}, Value: 8, Source: "feat:eight"},
-		{Applies: []string{rules.RollAppliesAttack, rules.RollAppliesSave}, Value: 12, Source: "feat:twelve"},
-		{Applies: []string{rules.RollAppliesCheck}, Value: 10, Source: "feat:ten"},
-		{Applies: []string{rules.RollAppliesSave}, Value: 18, Source: "feat:fire", DamageType: "damage-type:fire"},
-		{Applies: []string{rules.RollAppliesSave}, Value: 12, Source: "feat:twelve-again"},
-	}}
-	belowTalent := link.Traits{RollMinimums: []link.RollMinimum{{Applies: []string{rules.RollAppliesCheck}, Value: 4, Source: "feat:four"}}}
-	for _, tc := range []struct {
-		name     string
-		traits   link.Traits
-		kind     string
-		reliable bool
-		want     rollFloor
-	}{
-		{"no minimum, no talent", link.Traits{}, rules.RollAppliesAttack, false, rollFloor{}},
-		{"talent alone", link.Traits{}, rules.RollAppliesCheck, true, rollFloor{Value: 10, Source: reliableTalentSource}},
-		{"the highest of the kind", traits, rules.RollAppliesAttack, false, rollFloor{Value: 12, Source: "feat:twelve"}},
-		{"a tie between minimums keeps the first", traits, rules.RollAppliesSave, false, rollFloor{Value: 12, Source: "feat:twelve"}},
-		{"a minimum above the talent wins", traits, rules.RollAppliesAttack, true, rollFloor{Value: 12, Source: "feat:twelve"}},
-		{"a tie keeps the talent", traits, rules.RollAppliesCheck, true, rollFloor{Value: 10, Source: reliableTalentSource}},
-		{"a minimum below the talent loses", belowTalent, rules.RollAppliesCheck, true, rollFloor{Value: 10, Source: reliableTalentSource}},
-		{"a damage type limits the minimum to the damage", link.Traits{RollMinimums: traits.RollMinimums[3:4]}, rules.RollAppliesSave, false, rollFloor{}},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			t.Parallel()
-			if got := floorFor(tc.traits, tc.kind, tc.reliable); got != tc.want {
-				t.Errorf("floorFor() = %+v, want %+v", got, tc.want)
-			}
-		})
-	}
-}
 
 // The die that counts counts as the floor when it came up lower.
 // The faces stay and the total uses the floor.
@@ -566,8 +529,8 @@ func TestTheOfferOfAHeldRollShowsWhatTheFloorCountedAs(t *testing.T) {
 		wantSource string
 	}{
 		{"a single d20 with no floor", heldRoll{Faces: []int{3}, Modifier: 5, Total: 8}, 0, ""},
-		{"a single d20 of Reliable Talent", heldRoll{Faces: []int{3}, Modifier: 5, Total: 15, CountedBy: reliableTalentSource}, 10, reliableTalentSource},
-		{"a pair of Reliable Talent", heldRoll{Faces: []int{3, 2}, Modifier: 5, Total: 15, CountedBy: reliableTalentSource}, 10, reliableTalentSource},
+		{"a single d20 of Reliable Talent", heldRoll{Faces: []int{3}, Modifier: 5, Total: 15, CountedBy: floors.ReliableTalentSource}, 10, floors.ReliableTalentSource},
+		{"a pair of Reliable Talent", heldRoll{Faces: []int{3, 2}, Modifier: 5, Total: 15, CountedBy: floors.ReliableTalentSource}, 10, floors.ReliableTalentSource},
 		{"a single d20 of a table minimum", heldRoll{Faces: []int{3}, Modifier: 5, Total: 15, CountedBy: "feat:ten"}, 10, "feat:ten"},
 		{"a pair of a table minimum", heldRoll{Faces: []int{3, 2}, Modifier: 5, Total: 15, CountedBy: "feat:ten"}, 10, "feat:ten"},
 		{"a pair above the floor", heldRoll{Faces: []int{12, 2}, Modifier: 5, Total: 17}, 0, ""},

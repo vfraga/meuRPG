@@ -6,7 +6,9 @@ import { conditionTags } from '../../../../core/combat/conditions';
 import { labelTags } from '../../../../core/effects/effects';
 import { coverMarkTags, sideTags } from '../../../../core/combat/cover';
 import {
+  awaitsInitiative,
   combatantInitial,
+  isDown,
   isPlayer,
   playerWord,
   stateWord,
@@ -192,6 +194,9 @@ export class OrderStrip {
   }
 
   protected word(c: Combatant): string {
+    if (!c.defeated && !isDown(c) && awaitsInitiative(this.encounter().status, c)) {
+      return c.mine ? 'Falta a iniciativa' : 'Esperando a iniciativa';
+    }
     const word = isPlayer(c) ? playerWord(c) : stateWord(c.state);
     return sideTags(c).length > 0 ? `${word} · Aliado` : word;
   }

@@ -1,8 +1,14 @@
-import type { Encounter, HeldRollOffer } from '../../../../gen/meurpg/play/v1/combat_pb';
+import { signal } from '@angular/core';
+import {
+  type Encounter,
+  EncounterBlockedReason,
+  type HeldRollOffer,
+} from '../../../../gen/meurpg/play/v1/combat_pb';
 import type { AnswerHeldRollResponse } from '../../../../gen/meurpg/play/v1/resources_pb';
 import type { CombatCalls } from '../../../core/combat/combat-calls';
 import type { CombatClient } from '../../../core/combat/combat-client';
 import type { InitiativeManeuver, InitiativeRoll } from '../../../core/combat/combat-client-types';
+import { combatErrorMessage, encounterBlocked } from '../../../core/combat/combat-errors';
 import { initiativeLine } from '../../../core/combat/combat-derived';
 import { HeldRollController } from '../../../core/held-rolls/held-roll-controller';
 import type { HeldAnswer } from '../../../core/held-rolls/held-roll-offer';
@@ -10,6 +16,14 @@ import { type RollAnimator, showOfDie } from '../../../shared/roll-overlay/roll-
 
 /** The d20 the initiative is rolled with. */
 const INITIATIVE_DIE = 20;
+
+/** The refusal of an initiative the master rolls or types for a combatant: it names whose, where the player's own says "Sua".
+ * Any other refusal reads as `combatErrorMessage` says it. */
+function masterInitiativeErrorMessage(err: unknown, name: string): string {
+  return encounterBlocked(err)?.reason === EncounterBlockedReason.INITIATIVE_ALREADY_SET
+    ? `A iniciativa de ${name} já foi rolada.`
+    : combatErrorMessage(err);
+}
 
 /** What `CombatInitiative` reads from the screen it serves. */
 export interface CombatInitiativeContext {
@@ -25,6 +39,8 @@ export interface CombatInitiativeContext {
   readonly campaignId: () => string;
   readonly encounter: () => Encounter | null;
   readonly ownId: () => string | undefined;
+  /** The master's screen: a refusal names the combatant. */
+  readonly isMaster?: () => boolean;
 }
 
 /** The initiative of the combat's setup: a typed face, the roll in the app and the master's order. */
@@ -34,6 +50,8 @@ export class CombatInitiative {
   readonly held: HeldRollController;
   /** The table die the player ticked for their own initiative (set by the initiative screen); sent with their roll. */
   maneuver: InitiativeManeuver | null = null;
+  /** What the last initiative call was refused with, in words: the running fight's card shows this and no other call's error. */
+  readonly refused = signal('');
 
   constructor(private readonly ctx: CombatInitiativeContext) {
     this.held = new HeldRollController({
@@ -63,18 +81,31 @@ export class CombatInitiative {
 
   /** One initiative call; a d20 kept for a question is asked on the player's own screen. */
   private send(combatantId: string, roll: InitiativeRoll): Promise<boolean> {
+    const words = (err: unknown) => {
+      const c = this.ctx.encounter()?.combatants.find((x) => x.id === combatantId);
+      return this.ctx.isMaster?.() && c
+        ? masterInitiativeErrorMessage(err, c.label)
+        : combatErrorMessage(err);
+    };
     return this.ctx.calls.run(async (e) => {
       const maneuver = combatantId === this.ctx.ownId() ? this.maneuver : null;
       const args = [this.ctx.campaignId(), e.id, combatantId, roll] as const;
-      const res = await (maneuver
-        ? this.ctx.api.turn.submitInitiative(...args, maneuver)
-        : this.ctx.api.turn.submitInitiative(...args));
+      this.refused.set('');
+      let res;
+      try {
+        res = await (maneuver
+          ? this.ctx.api.turn.submitInitiative(...args, maneuver)
+          : this.ctx.api.turn.submitInitiative(...args));
+      } catch (err) {
+        this.refused.set(combatErrorMessage(err));
+        throw err;
+      }
       // The master's roll for a player: the question sits in the player's row (the order's), so only the player's own is asked here.
       if (res.held && combatantId === this.ctx.ownId()) {
         this.held.ask(res.held);
       }
       return res.encounter;
-    });
+    }, words);
   }
 
   /** The answer to the question set the initiative: the combat after it, and the d20 on the table. */

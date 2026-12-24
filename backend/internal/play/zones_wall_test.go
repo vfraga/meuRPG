@@ -14,6 +14,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/wall"
+	"github.com/PuraFome/meuRPG/backend/internal/play/zonedef"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
@@ -554,7 +555,7 @@ func (c *cave) insertWallOf(t *testing.T, owner string) {
 	e := c.get(t, c.master)
 	_, err := playdb.New(c.h.pool).InsertSpellZone(t.Context(), playdb.InsertSpellZoneParams{
 		EncounterID: e.GetId(), OwnerID: c.id(t, owner), SpellKey: wallOfFireKey, CastID: newKey(), SlotLevel: 4,
-		OriginCol: 9, OriginRow: 8, Squares: squaresToJSON([]grid.Square{{Col: 9, Row: 8}, {Col: 9, Row: 7}}),
+		OriginCol: 9, OriginRow: 8, Squares: zonedef.SquaresToJSON([]grid.Square{{Col: 9, Row: 8}, {Col: 9, Row: 7}}),
 		SaveAbility: "dex", SaveDc: 15, DamageDice: "5d8", DamageType: "damage-type:fire", StartedRound: e.GetRound(), CreatedAt: time.Now(),
 		WallSide: "left", WallDx: 0, WallDy: -1, WallLengthFt: 60,
 	})

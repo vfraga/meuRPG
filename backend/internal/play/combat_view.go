@@ -20,6 +20,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
 	"github.com/PuraFome/meuRPG/backend/internal/play/cutting"
+	"github.com/PuraFome/meuRPG/backend/internal/play/latejoin"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/mirror"
@@ -167,6 +168,25 @@ func viewerOf(m authz.Membership) combatViewer {
 // readsInstantDeath says the viewer reads from which amount a pending damage kills: the master alone.
 func (v combatViewer) readsInstantDeath() bool { return v.master }
 
+// listsDamageOf says the viewer's open damages of the combatant's turn hold one of the attacker's: the master every one,
+// a player the combatant's own and those of its creatures that left the fight.
+func (v combatViewer) listsDamageOf(attacker, who playdb.Combatant) bool {
+	return v.master || attacker.ID == who.ID || ownsGone(who, attacker)
+}
+
+// missesGone says c left the fight and is not on the caller's page: only its player and the master still settle what it did.
+func (v combatViewer) missesGone(c playdb.Combatant) bool {
+	return c.Dismissed && !v.master && !v.owns(c)
+}
+
+// mayRollFor refuses who may not roll the damage of the attacker.
+func (v combatViewer) mayRollFor(attacker playdb.Combatant) error {
+	if attacker.ID == "" || !v.sees(attacker) || v.missesGone(attacker) {
+		return errCombatantNotFound()
+	}
+	return v.mayAct(attacker)
+}
+
 // readsKnownWalls says the viewer reads the walls the player knows of; the master judges, and reads none.
 func (v combatViewer) readsKnownWalls() bool { return !v.master }
 
@@ -194,6 +214,9 @@ func (v combatViewer) answersQuietWindows() bool { return v.master }
 // readsFailureCause says the viewer reads why a cast failed: the master alone.
 func (v combatViewer) readsFailureCause() bool { return v.master }
 
+// readsZoneLaid says the viewer reads on the line of a cast that it laid a zone: the master alone.
+func (v combatViewer) readsZoneLaid() bool { return v.master }
+
 // seesAtAction says the viewer reads a creature of an action as it was when the action was made: the master all of
 // them, a player one they see that the master had not hidden then. A combatant with no ID is one that is gone.
 func (v combatViewer) seesAtAction(c playdb.Combatant, hiddenAtAction bool) bool {
@@ -205,6 +228,15 @@ func (v combatViewer) seesAtAction(c playdb.Combatant, hiddenAtAction bool) bool
 // player's character is "mine" (Combatant.mine); controlled_by_me is this.
 func (v combatViewer) owns(c playdb.Combatant) bool {
 	return !v.master && c.UserID != nil && v.userID != "" && *c.UserID == v.userID
+}
+
+// noEffectReason is why a spell or a creature's action did nothing to the target, as the viewer may read it: the
+// master always, the target's own player when own says so (Fey Ancestry), "" for everybody else.
+func (v combatViewer) noEffectReason(why string, own bool, target playdb.Combatant) string {
+	if v.master || (own && v.owns(target)) {
+		return why
+	}
+	return ""
 }
 
 // mayJumpPastLimit says the caller is not held to the creature's jump limits.
@@ -230,8 +262,8 @@ type encounterData struct {
 	// allHolds are the rolls of every kind held in the combat that wait for an answer, for the question each
 	// combatant carries (Combatant.held_roll_offer).
 	allHolds []heldRoll
-	// setupOffers are the questions of the initiatives that wait in SETUP, by the character that rolls: that roll is
-	// the character's, not the combatant's, since the die it may use is still the character's own.
+	// setupOffers are the questions of the initiatives that wait (at the setup, or of one that came into a running
+	// fight), by the character that rolls: their hold names no combatant.
 	setupOffers map[string]heldOffer
 	riders      []playdb.HitRider
 	// zones are the areas spells keep on the map.
@@ -240,6 +272,8 @@ type encounterData struct {
 	readied []playdb.ReadiedAction
 	// openWindows are the open reaction windows, read before the rows that say what became of them (readied above).
 	openWindows []playdb.ReactionWindow
+	// marks are what the initiatives rolled in the running fight left about the first turns.
+	marks map[string]latejoin.Mark
 }
 
 // loadEncounter reads a combat's combatants, in turn order.
@@ -287,22 +321,26 @@ func loadEncounter(ctx context.Context, q *playdb.Queries, enc playdb.Encounter,
 	if err != nil {
 		return nil, fmt.Errorf("list the readied actions: %w", err)
 	}
+	marks, err := firstTurnMarks(ctx, q, enc, cs)
+	if err != nil {
+		return nil, err
+	}
 	cs = withSilenceDeaf(cs, zones)
-	return &encounterData{enc: enc, cs: cs, states: states, requests: requests, holds: holds, allHolds: allHolds, setupOffers: setupOffers, riders: riders, zones: zones, readied: readied, openWindows: open}, nil
+	return &encounterData{marks: marks, enc: enc, cs: cs, states: states, requests: requests, holds: holds, allHolds: allHolds, setupOffers: setupOffers, riders: riders, zones: zones, readied: readied, openWindows: open}, nil
 }
 
-// openInitiatives are the questions of the initiatives of a combat in SETUP that wait for an answer, by character: the
-// die they ask about is the character's, kept out of the combat until it begins.
+// openInitiatives are the questions of the initiatives that wait for an answer, by character: at the setup, and in a
+// running fight for a character that came in and has none.
 func openInitiatives(ctx context.Context, q *playdb.Queries, enc playdb.Encounter, cs []playdb.Combatant) (map[string]heldOffer, error) {
-	if enc.Status != statusSetup {
+	if enc.Status == statusEnded {
 		return nil, nil
 	}
 	var out map[string]heldOffer
 	for _, c := range cs {
-		if c.Kind != kindPlayer || !backedByCharacter(c) {
+		if c.Kind != kindPlayer || !backedByCharacter(c) || enc.Status == statusActive && c.Initiative != nil {
 			continue
 		}
-		asked, found, err := openInitiativeOf(ctx, q, c.CharacterID)
+		asked, found, err := openInitiativeOf(ctx, q, inCombat{enc: enc, cs: cs, who: c})
 		if err != nil {
 			return nil, err
 		}
@@ -317,8 +355,9 @@ func openInitiatives(ctx context.Context, q *playdb.Queries, enc playdb.Encounte
 }
 
 // openInitiativeOf is the question of the initiative of a character that waits, if any and if there is still something to
-// ask: Lucky's 1, or a die the character still holds.
-func openInitiativeOf(ctx context.Context, q *playdb.Queries, characterID string) (heldOffer, bool, error) {
+// ask: Lucky's 1, or a die the character still holds (on its combatant, or out of the combat).
+func openInitiativeOf(ctx context.Context, q *playdb.Queries, in inCombat) (heldOffer, bool, error) {
+	characterID := in.who.CharacterID
 	holds, err := newHeldStores(q).openOf(ctx, heldRoller{CharacterID: characterID})
 	if err != nil {
 		return heldOffer{}, false, err
@@ -332,6 +371,9 @@ func openInitiativeOf(ctx context.Context, q *playdb.Queries, characterID string
 			return heldOffer{}, false, fmt.Errorf("find the die of the character: %w", err)
 		}
 		st := rollerState{Die: heldDie{Sides: row.Sides, Source: row.SourceCharacterID}, Holds: err == nil}
+		if die, holds := dieIn(in); holds {
+			st = rollerState{Die: die, Holds: true}
+		}
 		if asked := askedBy(h, st); asked.Asks == askLucky || st.Holds {
 			return asked, true, nil
 		}
@@ -583,6 +625,7 @@ func (r combatantReader) read(c playdb.Combatant) *playv1.Combatant {
 	if v.master || v.owns(c) { // the two things that decide whether a rage ends, and the readied action (RN-10)
 		p.AttackedHostileSinceLastTurn, p.TookDamageSinceLastTurn = c.AttackedHostile, c.TookDamage
 		p.Readied = readiedView(d.readied, c, r.names)
+		p.FirstTurn = d.firstTurn(c.ID)
 	}
 	heldSpellView(p, p.GetReadied(), c)
 	return p
@@ -1127,14 +1170,6 @@ func (v combatViewer) duplicatesRead(r *mirror.Roll, attacked bool) *playv1.Dupl
 
 // readsDuplicates says the viewer reads this duplicates' roll (mirror.Roll.Reads).
 func (v combatViewer) readsDuplicates(r *mirror.Roll) bool { return v.duplicatesRead(r, false) != nil }
-
-// noEffectReason is why a condition took no hold, as the viewer reads it: the reason is the master's alone, "" for others.
-func (v combatViewer) noEffectReason(why string) string {
-	if !v.readsFailureCause() {
-		return ""
-	}
-	return why
-}
 
 // readsKeptOff says whether the viewer reads that a condition was kept off the target ("Não teve efeito."): whoever would
 // read the condition had it been given, and nothing of a target they do not see (RN-10, RN-39).

@@ -19,9 +19,10 @@ import {
   type WayPick,
 } from '../../../core/casting/cast-grants';
 import type { CastDice, OutsideCastRequest } from '../../../core/casting/casting-client';
-import type { SlotRow } from '../../../core/combat/cast-flow';
+import { type SlotRow, picksCreatures } from '../../../core/combat/cast-flow';
 import { WEAPON_MISSING } from '../../../core/combat/weapon-choice';
 import { abilityMissing } from '../../../core/effects/ability-choice';
+import { conditionMissing } from '../../../core/effects/condition-choice';
 import { castNotice, creaturesText } from '../../../core/creatures/summon-labels';
 import type { SummonSheetResult } from '../../../shared/summon-sheet/summon-sheet';
 import type { ChoiceRow } from './choice-cards';
@@ -179,10 +180,22 @@ export interface CastPicks {
   readonly chosen: readonly string[];
   readonly spellKey: string;
   readonly ability: string;
+  readonly condition?: string;
   /** The grant the cast goes through, and whether it casts with a slot; the class's own when absent. */
   readonly pick?: WayPick | null;
   /** The weapon picked for a spell cast on one. */
   readonly weapon?: string;
+}
+
+/** The one free slot, picked by itself; none when there are several or no free one. */
+export function onlyFreeSlot(rows: readonly SlotRow[]): SlotRow | null {
+  const free = rows.filter((r) => r.enabled);
+  return free.length === 1 ? free[0] : null;
+}
+
+/** The cast goes with a slot: the grant's own answer, else the way picked. */
+function castsWithSlot(p: { readonly way: CastWay; readonly pick?: WayPick | null }): boolean {
+  return p.pick ? p.pick.slot : p.way === 'slot';
 }
 
 /** What the slot, the way and the targets still lack, as the button says it; empty when nothing does. */
@@ -190,19 +203,25 @@ export function missingOf(s: CastingSpell | null, picks: CastPicks): string {
   if (!s) {
     return '';
   }
-  const slotWay = picks.pick ? picks.pick.slot : picks.way === 'slot';
-  if (slotWay && (s.spell?.level ?? 0) > 0 && !picks.slot) {
+  if (castsWithSlot(picks) && (s.spell?.level ?? 0) > 0 && !picks.slot) {
     return 'Escolha o espaço de magia.';
   }
+  return (
+    targetMissing(s, picks) ||
+    abilityMissing(picks.spellKey, picks.ability) ||
+    conditionMissing(picks.spellKey, picks.condition ?? '')
+  );
+}
+
+/** What the targets, and the weapon of a spell cast on one, still lack. */
+function targetMissing(s: CastingSpell, picks: CastPicks): string {
   // A spell cast on a weapon always needs who bears it, and then which weapon.
   const onWeapon = s.weaponBonuses.length > 0;
-  if (picks.showTargets && (needsTarget(s) || onWeapon) && picks.chosen.length === 0) {
+  const needsOne = needsTarget(s) || onWeapon || picksCreatures(s.spell?.key);
+  if (picks.showTargets && needsOne && picks.chosen.length === 0) {
     return 'Escolha em quem a magia age.';
   }
-  if (onWeapon && !picks.weapon) {
-    return WEAPON_MISSING;
-  }
-  return abilityMissing(picks.spellKey, picks.ability);
+  return onWeapon && !picks.weapon ? WEAPON_MISSING : '';
 }
 
 /** Everything the cast request is made of. */
@@ -220,6 +239,8 @@ export interface CastRequestParts {
   readonly dice: CastDice | null;
   /** `null`: the spell asks for no ability. */
   readonly ability: string | null;
+  /** `null`: the spell asks for no condition. */
+  readonly condition?: string | null;
   /** The way picked, for a grant's: `grantedBy` and whether a slot goes with it. */
   readonly pick?: WayPick | null;
   /** The weapon picked for a spell cast on one; empty for any other. */
@@ -228,9 +249,7 @@ export interface CastRequestParts {
 
 /** What the cast sends: the way, the slot, the targets, the dice and the ability when the spell asks for one. */
 export function castRequestOf(p: CastRequestParts): OutsideCastRequest {
-  const grant: CastingGrant | null = p.pick?.grant ?? null;
-  const slotted = p.pick ? p.pick.slot : p.way === 'slot';
-  const slot = !slotted || (p.spell?.spell?.level ?? 0) === 0 ? null : p.slot;
+  const slot = !castsWithSlot(p) || (p.spell?.spell?.level ?? 0) === 0 ? null : p.slot;
   return {
     campaignId: p.campaignId,
     casterId: p.casterId,
@@ -240,7 +259,16 @@ export function castRequestOf(p: CastRequestParts): OutsideCastRequest {
     targetIds: p.chosen,
     ...(p.beyond?.length ? { beyondIds: p.beyond.filter((id) => p.chosen.includes(id)) } : {}),
     dice: p.dice,
+    ...askedPicks(p),
+  };
+}
+
+/** The picks only some casts send: the ability, the condition, the grant and the weapon. */
+function askedPicks(p: CastRequestParts): Partial<OutsideCastRequest> {
+  const grant: CastingGrant | null = p.pick?.grant ?? null;
+  return {
     ...(p.ability === null ? {} : { abilityKey: p.ability }),
+    ...(p.condition == null ? {} : { conditionKey: p.condition }),
     ...(grant ? { grantedBy: grant.sourceKey } : {}),
     ...(p.weapon ? { weaponKey: p.weapon } : {}),
   };
@@ -254,7 +282,7 @@ export function summonedNotice(r: SummonSheetResult): string {
       : r.count === 1
         ? 'A criatura chegou.'
         : `${creaturesText(r.count)} chegaram.`;
-  return castNotice(arrived, r.spellName, r.ritual, r.castingTime, r.dismissed);
+  return castNotice(arrived, r.spellName, r.ritual, r.castingTime, r.dismissed, r.spellKey);
 }
 
 /** The question asked before a cast that ends a concentration. */

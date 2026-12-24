@@ -14,6 +14,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/damagesteps"
 	"github.com/PuraFome/meuRPG/backend/internal/play/effectmods"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rollbonus"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
@@ -455,8 +456,8 @@ func TestATableSpellNegativeRollBonusLowersTheRoll(t *testing.T) {
 	if got := res.GetRoll().GetD20().GetModifier(); got != 3 {
 		t.Errorf("the attack's modifier = %d, want 3 (+6 and -3)", got)
 	}
-	if cm := a.checkModeFor(t, a.toren.GetId(), "", "dex", false); bonusTotal(cm.Bonuses) != -3 {
-		t.Errorf("a save's bonus = %d, want -3", bonusTotal(cm.Bonuses))
+	if cm := a.checkModeFor(t, a.toren.GetId(), "", "dex", false); rollbonus.Total(cm.Bonuses) != -3 {
+		t.Errorf("a save's bonus = %d, want -3", rollbonus.Total(cm.Bonuses))
 	}
 }
 

@@ -205,8 +205,8 @@ service CombatService {
 
   // SubmitInitiative sets a combatant's initiative: a d20 plus the
   // combatant's initiative bonus (RN-19). The combatant's player may roll
-  // for their own character, and the master for anyone. Only while the combat
-  // is in SETUP. A character that holds a Bardic Inspiration die, or a halfling whose d20 shows a 1, is asked first
+  // for their own character, and the master for anyone. While the combat is in
+  // SETUP, or ACTIVE (below). A character that holds a Bardic Inspiration die, or a halfling whose d20 shows a 1, is asked first
   // (`held_roll_offer`).
   //
   // The roll is either rolled by the app (roll_in_app), or a face typed from
@@ -216,8 +216,14 @@ service CombatService {
   // forced binds them: with "everybody rolls in the app" a typed face is
   // refused, and with "everybody rolls their own dice" the app's roll is
   // (WRONG_DICE_MODE). The master may do either for anyone, and may set a
-  // value again; a player sets theirs once, so nobody rolls again until the
-  // result is good.
+  // value again while the combat is in SETUP; a player sets theirs once, so
+  // nobody rolls again until the result is good.
+  //
+  // In an ACTIVE combat it rolls the initiative of a combatant that has none (a
+  // player's character that came in, or a creature): it then acts from its place,
+  // this round if that comes after the turn that is running, otherwise the next,
+  // and with the group on turn from the next round if it has its total. A second
+  // roll is refused, the master's too.
   //
   // Every stream gets `encounter_changed`.
   //
@@ -226,10 +232,10 @@ service CombatService {
   //     player and may not see it.
   //   - `permission_denied`: the caller is a player and the combatant is not
   //     their character.
-  //   - `failed_precondition`: the combat is not in SETUP (EncounterBlocked,
-  //     NOT_IN_SETUP); the player's initiative is already set
-  //     (INITIATIVE_ALREADY_SET); the master forced the other way of rolling
-  //     (WRONG_DICE_MODE).
+  //   - `failed_precondition` (EncounterBlocked): the combat is ended
+  //     (ENCOUNTER_ENDED); the initiative is already set, for a player always and
+  //     for the master in an ACTIVE combat (INITIATIVE_ALREADY_SET); the master
+  //     forced the other way of rolling (WRONG_DICE_MODE).
   //   - `invalid_argument`: neither roll_in_app nor d20_face is set, or the
   //     face is not 1 to 20.
   rpc SubmitInitiative(SubmitInitiativeRequest) returns (SubmitInitiativeResponse);
@@ -715,19 +721,24 @@ service CombatService {
   rpc SetSunlight(SetSunlightRequest) returns (SetSunlightResponse);
 
   // AddCombatants brings reinforcements into the combat: copies of NPCs, as
-  // in StartEncounter. Only the master may call it, while the combat is in
+  // in StartEncounter, and player characters that are not in it. Only the master may call it, while the combat is in
   // SETUP or ACTIVE. Each new NPC rolls its initiative at once and takes its
   // place in the order; during an ACTIVE combat the turn does not change: an NPC that ties with the
   // group on turn is in its box from the group's next turn, not now.
-  // Player characters can be added only in SETUP.
+  // A player's character comes with its hit points, effects, form, concentration
+  // and creatures, and without an initiative. In an ACTIVE combat no turn is
+  // given to it until SubmitInitiative, the log gets a COMBATANT_JOINED line, and
+  // UndoLastAction takes back the roll, then the entry; it closes at the end of a
+  // turn, as for every action. Both are offered on that line (`undoable`). When
+  // nobody who can act holds the turn, the roll starts one and is not undone.
   //
   // Errors:
   //   - `not_found`: a participant is not a living character of the campaign.
   //   - `permission_denied`: the caller is a player.
-  //   - `invalid_argument`: no participants, more than 40 combatants in all,
-  //     a player character already in the combat or added during ACTIVE, or
+  //   - `invalid_argument`: no participants, more than 40 combatants in all, or
   //     a count outside 1 to 10.
-  //   - `failed_precondition`: the combat is ended (ENCOUNTER_ENDED).
+  //   - `failed_precondition`: the combat is ended (ENCOUNTER_ENDED), or a player
+  //     character is already in it (CHARACTER_ALREADY_IN_FIGHT).
   rpc AddCombatants(AddCombatantsRequest) returns (AddCombatantsResponse);
 
   // AddMonsters puts N monsters of one SRD creature into the combat ("Pôr no
@@ -769,8 +780,9 @@ service CombatService {
   //   - `failed_precondition`: the combat is ended (ENCOUNTER_ENDED), or
   //     the combatant is a player's and the combat is ACTIVE
   //     (PLAYER_IN_COMBAT), or a damage the combatant attacked with, or
-  //     took, is still to roll or to apply (PENDING_DAMAGE): the master
-  //     settles it first.
+  //     took, is still to roll or to apply (PENDING_DAMAGE), unless its
+  //     target is a creature that the end of a concentration took out: the
+  //     master settles it first.
   rpc RemoveCombatant(RemoveCombatantRequest) returns (RemoveCombatantResponse);
 
   // EndEncounter ends the combat, from SETUP or ACTIVE. Only the master may
@@ -799,7 +811,8 @@ service CombatService {
   // that rolls to hit, the targets the caller sees with the distance (the squares
   // between the centres, rounded down, 5 ft a square: RN-21), the cover each has
   // against this combatant's attack and whether each is too far, and the
-  // damage this combatant still has to roll or that waits for the master. For
+  // damage this combatant still has to roll or that waits for the master (a
+  // character's list has that of its creatures that left the combat too). For
   // each spell that can be cast, it lists the targets the caller sees, with the
   // distance and whether each is too far for the spell (spell_targets), and
   // how many attacks of the Attack action are left (Extra Attack:
@@ -1044,8 +1057,9 @@ service CombatService {
   // UndoLastAction takes back the last action, one step ("Desfazer"): an
   // attack roll, a damage roll, an applied or discarded damage, a standard or
   // feature action, a spell cast, a reaction used or declined, a death save,
-  // the conditions or the concentration marked, or an NPC's hit point change.
-  // It restores the hit points, the vitals (spell slots, class resources,
+  // the conditions or the concentration marked, an NPC's hit point change, or
+  // the entry of a player's character into a running fight and the initiative
+  // rolled there. It restores the hit points, the vitals (spell slots, class resources,
   // hit points), the economy, the Escudo bonus, the concentration, the death
   // save counts, the defeated flag and the pending damage exactly as they
   // were, and writes a compensating event: the history keeps both. The undone
@@ -1152,8 +1166,11 @@ service CombatService {
   //     effect at once, in the same transaction. A pool (Sono, Leque Cromático)
   //     is rolled by the server (roll_in_app) or typed from physical dice
   //     (pool_sum), RN-18; it goes through the targets in ascending order of
-  //     current hit points, skips the unconscious and those at 0, and gives the
-  //     condition to each one whose hit points fit in what is left. A threshold
+  //     current hit points, skips the unconscious, those at 0 and those it does not
+  //     touch (Sono: undead, the charm immune and Fey Ancestry; Leque Cromático: who
+  //     cannot see), and leaves a lasting effect with the condition on each one whose
+  //     hit points fit in what is left (Sono: a minute, ended by damage on that
+  //     creature; Leque Cromático: until the start of the caster's next turn). A threshold
   //     (Palavra de Poder) affects a target at or below the limit: a condition,
   //     or death (an NPC is defeated; a player's character drops to 0 hit points
   //     with three death save failures, and the master confirms the death with
@@ -1971,7 +1988,8 @@ enum EncounterBlockedReason {
   // BeginCombat: some combatants have no initiative yet. combatant_ids names
   // them.
   ENCOUNTER_BLOCKED_REASON_INITIATIVE_MISSING = 7;
-  // SubmitInitiative: the player's initiative is already set.
+  // SubmitInitiative: the initiative is already set (the player's in SETUP, anyone's
+  // in an ACTIVE combat).
   ENCOUNTER_BLOCKED_REASON_INITIATIVE_ALREADY_SET = 8;
   // SubmitInitiative, RollAttack, RollDamage: the master forced the other way
   // of rolling (RN-18): the app's roll when everybody rolls their own dice, a
@@ -2375,6 +2393,9 @@ enum EncounterBlockedReason {
   // CastSpell and CastSpellOutsideCombat: the weapon cannot take the spell (Arma Mágica takes a
   // weapon that is not magical already). The refusal says nothing about why. Nothing is spent.
   ENCOUNTER_BLOCKED_REASON_WEAPON_NOT_ELIGIBLE = 156;
+
+  // AddCombatants: a player's character of the request is already in this combat. Nothing of the request is added.
+  ENCOUNTER_BLOCKED_REASON_CHARACTER_ALREADY_IN_FIGHT = 158;
 }
 
 // FamiliarSightBlockedReason says why "Ver pelos olhos do familiar" was refused
@@ -3429,6 +3450,18 @@ message Combatant {
   // one. Only the master and the player who controls the combatant: anyone else has 0 and reads
   // the effect's label alone (RN-20).
   int32 armor_class_min = 130;
+  // Set for a combatant that rolled its initiative in a running combat and whose first turn
+  // has not begun. Only the master and the combatant's own player get it.
+  FirstTurn first_turn = 131;
+}
+
+// When a combatant that came into a running combat has its first turn (Combatant.first_turn).
+enum FirstTurn {
+  FIRST_TURN_UNSPECIFIED = 0;
+  // It acts in the round now running.
+  FIRST_TURN_THIS_ROUND = 1;
+  // It acts in the next round.
+  FIRST_TURN_NEXT_ROUND = 2;
 }
 
 // The Cutting Words settings of one bard, as the combat reads them (Combatant.cutting_words).
@@ -4588,8 +4621,12 @@ message GetTurnOptionsResponse {
   bool your_turn = 2;
   // For each attack of options.attacks that rolls to hit, who it can target.
   repeated AttackTargets attack_targets = 3;
-  // The damage this combatant still has to roll, or that waits for the
-  // master to apply. Only the master and the combatant's player get it.
+  // The damage that still has to be rolled or that waits for the master to
+  // apply. The combatant's player gets their own combatant's and, for a
+  // character, those of its creatures that left the combat. The master gets
+  // every open damage of the fight, whichever combatant is asked about, oldest
+  // first: each names its attacker (none for a trap's, and none for some
+  // damages of a lasting effect or a spell zone).
   // The master also gets, with the status APPLIED, the damage a
   // RemoveDamagePart could still undo: the combatant's last action applied it
   // to an NPC or a creature and nothing was done after it (the limit of the
@@ -5782,6 +5819,10 @@ message CastSpellRequest {
   // attack roll, a roll_in_app, a spell with no attack roll. A wrong count of entries or of faces, or a face outside 1 to 20, is
   // `invalid_argument`.
   repeated RayRoll ray_rolls = 38;
+  // Blindness/Deafness only: the condition the caster picks for the cast, "condition:blinded" or "condition:deafened".
+  // Required for that spell; no pick, another key, or the field on a spell that asks none is invalid_argument, and nothing
+  // is spent.
+  string condition_key = 44;
 
   // The rules of `MasterRuleWarning` that the master goes past: the call refused with that warning, sent again with them.
   // It covers only the rules it names: a call that breaks another is refused with the warning again.
@@ -6109,7 +6150,8 @@ message SpellTargetResult {
   // Unspecified for the other spells.
   LastingEffectOutcome lasting_effect = 100;
   // Only the master: why a spell had no effect ("alvo não é humanoide"). A player
-  // reads only "A magia não teve efeito." (RN-20).
+  // reads only "A magia não teve efeito." (RN-20), except the Fey Ancestry words, which
+  // the player of that character reads about it.
   string no_effect_reason_master = 101;
   // A spell attack: the Bardic Inspiration die the player added after the d20, already in
   // the total of `attack_roll`.
@@ -6173,8 +6215,10 @@ enum SpellEffectReason {
   SPELL_EFFECT_REASON_ABOVE_POOL = 1;
   // A threshold: its hit points were above the limit.
   SPELL_EFFECT_REASON_ABOVE_LIMIT = 2;
-  // A pool: it was unconscious already, or at 0 hit points, and the pool went
-  // past it.
+  // A pool: the pool went past it and spent nothing: it was unconscious already or
+  // at 0 hit points, or the spell does not touch it (Sleep: undead, charm immune,
+  // Fey Ancestry; Color Spray: whoever cannot see). `no_effect_reason` says which
+  // of these, to who may read it.
   SPELL_EFFECT_REASON_SKIPPED = 3;
   // A zero-hit-point spell: the target was not at 0.
   SPELL_EFFECT_REASON_NOT_AT_ZERO = 4;
@@ -6310,6 +6354,8 @@ message SpellCast {
   bool failed = 33;
   // Why it failed, in Portuguese. Only the master.
   string failed_why_pt = 34;
+  // The cast laid its area on the map as a zone (Encounter.zones), whose card says what the spell leaves to the master.
+  bool zone_laid = 35;
 }
 
 // UseReactionRequest casts Escudo against a hit.
@@ -6729,6 +6775,10 @@ enum CombatLogKind {
   // A pass was refused by the master or given up by the giver. The master and the giver's owner read it, and nobody else. `favor`
   // has the text.
   COMBAT_LOG_KIND_FAVOR_PASS_ANSWERED = 118;
+  // 120 and 121 are kept for another branch.
+  // A player's character came into a combat that was running ("Brisa entrou no combate"): the actor alone. Everybody reads it,
+  // the table screen too, since a player's character is never hidden.
+  COMBAT_LOG_KIND_COMBATANT_JOINED = 122;
 }
 
 // CombatLogFavor is a line about the Inspiration (FAVOR_PASSED, FAVOR_REFUNDED and FAVOR_PASS_ANSWERED): the sentence is built for the
@@ -7090,7 +7140,7 @@ message CombatLogEffect {
   // EXHAUSTION: the level now, and the level before.
   int32 exhaustion_level = 12;
   int32 exhaustion_before = 13;
-  // ENDED: why ("duration", "ended_by_master", "concentration", "saved", "caster_left").
+  // ENDED: why ("duration", "ended_by_master", "concentration", "saved", "caster_left", "damage").
   // EXHAUSTION: "frenzy" when the level came from the end of a Berserker's frenzied rage.
   string reason = 14;
   // SAVED, the master's line alone: the save failed and the master turned it into a success (`d20`,
@@ -7107,6 +7157,15 @@ message CombatLogEffect {
   // ENDED: true when the effect ended with its use still waiting (no hit spent it).
   // False when a hit spent it or it is not an on-hit effect; read by the same readers as the line.
   bool unused = 21;
+  // A DAMAGE line whose damage is not rolled yet: amount is 0 and says nothing. The roll puts the
+  // amount in this same line.
+  bool awaits_roll = 22;
+  // A DAMAGE line of a zone whose damage was discarded before it landed (by the master, by a turn
+  // that passed over it, by a creature that left the fight or by its end). `amount` is what the
+  // damage's roll gave, read as an attack's discarded damage is; 0 when it was never rolled, and
+  // then it says nothing. A roll that came to 0 and was then discarded is 0 too, and reads as
+  // never rolled. Never true together with awaits_roll.
+  bool discarded = 23;
 }
 
 // CombatLogEffectChange is what an effect did.
@@ -7299,6 +7358,10 @@ message CombatLogSpell {
   bool failed = 32;
   // Why it failed, in Portuguese. Only the master.
   string failed_why_pt = 33;
+  // The cast laid its area on the map as a zone (Encounter.zones), whose card says what the spell leaves to the master.
+  // Only the master. For everybody else it is false and means "not told", NOT "no area was laid". It says what the cast
+  // did: a zone that ends or is taken away later does not change it.
+  bool zone_laid = 35;
 }
 
 // CombatLogSpellTarget is what a cast did to one target, in the log. Its fields
@@ -7342,8 +7405,9 @@ message CombatLogSpellTarget {
   // A spell attack: the d20 of the target's illusory duplicates and what came of it. The face and
   // the number needed are for the master and the caster's player only.
   DuplicateRoll duplicate_roll = 18;
-  // Why the spell did nothing to this target, as SpellTargetResult.no_effect_reason_master says it. The master reads it for every
-  // target the cast did nothing to. Empty for everybody else, and in a line written before.
+  // Why the spell did nothing to this target, as SpellTargetResult.no_effect_reason_master says it. The
+  // master reads it for every target the cast did nothing to; the player of the target's character only
+  // for Fey Ancestry, on that character alone. Empty for everybody else, and in a line written before.
   string no_effect_reason = 19;
   // A creature's action only (a spell's cast never sets it): a ward or an immunity kept the condition off a target that
   // failed its save, with the same visibility as CreatureActionTarget.no_effect.

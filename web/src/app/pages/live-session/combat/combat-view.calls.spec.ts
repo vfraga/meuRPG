@@ -920,7 +920,7 @@ describe('CombatView calls: initiative rolled in the app', () => {
 });
 
 describe('CombatView calls: adding combatants', () => {
-  it('opens the start dialog for the NPCs of this combat, as a floating dialog on a desktop', () => {
+  it('opens the add dialog with who is in this combat, as a floating dialog on a desktop', () => {
     const { view, opened } = mountCombatView({
       enc: grid('g', goblin(), toren()),
       master: true,
@@ -929,7 +929,14 @@ describe('CombatView calls: adding combatants', () => {
     expect(opened).toHaveLength(1);
     expect(opened[0].component).toBe(StartCombatDialog);
     expect(opened[0].config).toEqual({
-      data: { campaignId: 'c', mode: 'add', map: null, encounterId: 'enc', existing: 2 },
+      data: {
+        campaignId: 'c',
+        mode: 'add',
+        map: null,
+        encounterId: 'enc',
+        existing: 2,
+        inFight: ['char-g', 'toren-c'],
+      },
       width: '760px',
       maxWidth: 'calc(100vw - 32px)',
       height: undefined,

@@ -117,6 +117,27 @@ describe('toTvScreen', () => {
     expect(vm.map?.hiddenByFog).toBe(true);
   });
 
+  it('says who still has to roll the initiative, and keeps the word of who is down', () => {
+    const order = [
+      { name: 'Brisa', isPlayer: true, awaitsInitiative: true },
+      { name: 'Tor', isPlayer: true },
+      { name: 'Jabuti', isPlayer: true, awaitsInitiative: true, state: TvState.FALLEN },
+      { name: 'Coruja', awaitsInitiative: true, state: TvState.HURT },
+      { name: 'Esqueleto', awaitsInitiative: true, state: TvState.DEFEATED },
+    ];
+    const stage = stageOf(TableScreenKind.COMBAT, { case: 'combat', value: { round: 1, order } });
+    const vm = toTvScreen(screenResponse({ stage })).stage;
+    expect(vm).toMatchObject({
+      order: [
+        { stateWord: 'Esperando a iniciativa' },
+        { stateWord: null },
+        { stateWord: 'Caído' },
+        { stateWord: 'Esperando a iniciativa' },
+        { stateWord: 'Derrotado' },
+      ],
+    });
+  });
+
   it('has no map for a combat the players do not see the map of', () => {
     const stage = stageOf(TableScreenKind.COMBAT, { case: 'combat', value: { round: 1 } });
     const vm = toTvScreen(screenResponse({ stage })).stage;

@@ -273,3 +273,7 @@ func TestReviveCharacterWithoutPlay(t *testing.T) {
 func (*reviveHostSpy) SettlingSight(ctx context.Context, _ string, run func(context.Context) error) error {
 	return run(ctx)
 }
+
+func (*reviveHostSpy) SettleCombatOf(context.Context, pgx.Tx, string, string, string, time.Time, sessiontell.Tell) error {
+	return nil
+}

@@ -369,7 +369,7 @@ export function resultSentences(cast: OutsideCast): string[] {
   if (cast.targets.length === 0) {
     out.push(RECORDED);
   }
-  out.push(...spellNotes(cast.spellKey));
+  out.push(...spellNotes(cast.spellKey, { zoneLaid: false }));
   return out;
 }
 

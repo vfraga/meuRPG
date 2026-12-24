@@ -413,6 +413,7 @@
             "DAMAGE_PART_NOT_REMOVABLE",
             "RECKLESS_TOO_LATE",
             "CHARACTER_RESERVED",
+            "CHARACTER_ALREADY_IN_FIGHT",
             "CANNOT_ACT",
             "EXTRA_ACTION_UNAVAILABLE",
             "NOT_PRONE",

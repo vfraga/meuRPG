@@ -963,8 +963,6 @@ internal/play	play	TestPM06b_DivineSmiteRollsTheSameForEveryTargetAndCountsAgain
 internal/play	play	TestPM06b_SneakAttackAddsItsDiceToAnAttackWithAdvantage	23	24
 internal/play	play	TestPM06b_TheMasterTakesAnExtraOutWithAReason	19	22
 internal/play	play	TestPackageStage_OnSolveAccepted	21	10
-internal/play	play	TestPackageStage_OnWrong	17	12
-internal/play	play	TestPackageStage_Parts	17	16
 internal/play	play	TestParryAuto_TurnsAHitIntoAMissWithNoWindow	18	21
 internal/play	play	TestParry_UsedTurnsAHitIntoAMiss	18	10
 internal/play	play	TestParry_WhatThePlayersRead	21	24

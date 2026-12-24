@@ -3,6 +3,7 @@ package play
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"slices"
@@ -17,6 +18,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/rules"
 )
 
 // The golden of the combat log (RN-10, RN-20): every kind of event buildLog, view and
@@ -33,6 +35,11 @@ const goldenPath = "testdata/combat_log.golden"
 
 // logRoster stands in for the content of the campaign: the names of spells and traps.
 type logRoster struct{ CombatRoster }
+
+// RulesContent reads no rules: a line that asks them (the zone of a table spell) says what it can without.
+func (logRoster) RulesContent(context.Context, pgx.Tx, string) (*rules.Content, error) {
+	return nil, errors.New("the golden log has no rules")
+}
 
 func (logRoster) ContentNames(context.Context, pgx.Tx, string) (func(string) string, error) {
 	return logContentName, nil

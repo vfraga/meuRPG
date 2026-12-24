@@ -2249,6 +2249,8 @@ WHERE h.campaign_id = $1 AND h.answer_key IS NULL AND h.round IS NULL
   AND NOT h.reroll_ask
   AND h.kind <> 'npc_check'
   AND NOT EXISTS (SELECT 1 FROM character_inspiration d WHERE d.character_id = h.character_id)
+  AND NOT (h.kind = 'initiative' AND EXISTS (SELECT 1 FROM combatants c JOIN encounters e ON e.id = c.encounter_id
+    WHERE c.character_id = h.character_id AND c.kind = 'player' AND c.inspiration_sides IS NOT NULL AND e.status = 'active'))
 RETURNING h.id, h.campaign_id, h.character_id, h.user_id, h.combatant_id, h.encounter_id, h.window_hold, h.idempotency_key, h.favor_spent, h.favor_prompt_id, h.answer_key
 )
 SELECT campaign_id, character_id, user_id, combatant_id, encounter_id, window_hold, idempotency_key, (answer_key IS NULL)::boolean AS unanswered, (favor_spent AND answer_key IS NULL)::boolean AS unsettled_favor, favor_prompt_id FROM changed ORDER BY id
@@ -2271,7 +2273,8 @@ type DeleteOrphanInspirationHoldsRow struct {
 // A roll held in a combat (round set) has its die on the combatant and is forgotten by the
 // round it was held in (outsideRoll) or when the combat ends (dieToCharacters). A roll whose
 // Lucky question, whose reroll question or whose Stroke of Luck question still waits stays: those questions need no die. A check of
-// the master's side (npc_check) waits for the bards' dice, never for the NPC's: it stays.
+// the master's side (npc_check) waits for the bards' dice, never for the NPC's: it stays. An initiative in a running
+// fight names no round, and its die is on the combatant.
 // Only hold_forget.go calls it.
 func (q *Queries) DeleteOrphanInspirationHolds(ctx context.Context, campaignID string) ([]DeleteOrphanInspirationHoldsRow, error) {
 	rows, err := q.db.Query(ctx, deleteOrphanInspirationHolds, campaignID)
@@ -3782,6 +3785,26 @@ func (q *Queries) GetPendingDamage(ctx context.Context, arg GetPendingDamagePara
 		&i.AwaitedDamageTypeKey,
 	)
 	return i, err
+}
+
+const getPendingDamageCaster = `-- name: GetPendingDamageCaster :one
+SELECT (payload->'lasting'->>'caster')::TEXT AS caster FROM session_events
+WHERE encounter_id = $1 AND payload->>'pending_id' = $2::TEXT AND payload->'lasting'->>'caster' IS NOT NULL
+ORDER BY seq DESC
+LIMIT 1
+`
+
+type GetPendingDamageCasterParams struct {
+	EncounterID *string
+	PendingID   string
+}
+
+// The caster named by the line of a damage that a zone or an effect rolled, and that waited for the master.
+func (q *Queries) GetPendingDamageCaster(ctx context.Context, arg GetPendingDamageCasterParams) (string, error) {
+	row := q.db.QueryRow(ctx, getPendingDamageCaster, arg.EncounterID, arg.PendingID)
+	var caster string
+	err := row.Scan(&caster)
+	return caster, err
 }
 
 const getPendingFavorPassOfGiver = `-- name: GetPendingFavorPassOfGiver :one
@@ -8292,6 +8315,39 @@ func (q *Queries) ListLastingEffects(ctx context.Context, encounterID string) ([
 	return items, nil
 }
 
+const listLateRolls = `-- name: ListLateRolls :many
+SELECT e.payload FROM session_events e
+WHERE e.encounter_id = $1 AND e.kind = 'initiative_submitted'
+  AND (e.payload->'late_roll' IS NOT NULL OR e.payload->'came' IS NOT NULL)
+  AND NOT EXISTS (
+    SELECT 1 FROM session_events u
+    WHERE u.encounter_id = $1 AND u.kind = 'action_undone' AND u.payload->>'undone_id' = e.id::TEXT)
+ORDER BY e.seq DESC
+LIMIT 100
+`
+
+// The initiatives rolled in a running combat that no undo took back, newest first (session_events_encounter_id_seq_idx).
+// One that started a turn keeps only "came".
+func (q *Queries) ListLateRolls(ctx context.Context, encounterID *string) ([][]byte, error) {
+	rows, err := q.db.Query(ctx, listLateRolls, encounterID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items [][]byte
+	for rows.Next() {
+		var payload []byte
+		if err := rows.Scan(&payload); err != nil {
+			return nil, err
+		}
+		items = append(items, payload)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listNPCsGivingBackToRest = `-- name: ListNPCsGivingBackToRest :many
 SELECT npc.character_id
 FROM npc_spell_use npc
@@ -9072,6 +9128,68 @@ func (q *Queries) ListOpenTrapPendingDamagesOfEncounter(ctx context.Context, enc
 			&i.SavageDice,
 			&i.CountedDice,
 			&i.AwaitedDamageTypeKey,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listOwnCombatEffectsOfCharacter = `-- name: ListOwnCombatEffectsOfCharacter :many
+SELECT cs.id, cs.encounter_id, cs.combatant_id, cs.kind, cs.source_id, cs.ends_combatant_id, cs.ends_phase, cs.ends_round, cs.started_round, cs.amount, cs.created_at, cs.group_id, cs.source_key, cs.source_kind, cs.concentration, cs.condition_keys, cs.modifiers, cs.duration_kind, cs.end_save_ability, cs.start_save_ability, cs.save_dc, cs.on_fail_effect, cs.follows_key, cs.trigger_dice, cs.trigger_damage_type, cs.trigger_max_triggers, cs.triggers_fired, cs.player_visible, cs.audience, cs.player_label, cs.spent_at FROM combatant_states cs
+JOIN combatants c ON c.id = cs.combatant_id
+JOIN encounters e ON e.id = c.encounter_id
+WHERE c.character_id = $1 AND c.kind = 'player' AND cs.kind = 'effect' AND e.status <> 'ended'
+ORDER BY cs.created_at, cs.id
+`
+
+// The effects on a character's own combatants in the combats that are not ended: not those of its creatures, whose
+// combatants carry their owner's character_id.
+func (q *Queries) ListOwnCombatEffectsOfCharacter(ctx context.Context, characterID string) ([]CombatantState, error) {
+	rows, err := q.db.Query(ctx, listOwnCombatEffectsOfCharacter, characterID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []CombatantState
+	for rows.Next() {
+		var i CombatantState
+		if err := rows.Scan(
+			&i.ID,
+			&i.EncounterID,
+			&i.CombatantID,
+			&i.Kind,
+			&i.SourceID,
+			&i.EndsCombatantID,
+			&i.EndsPhase,
+			&i.EndsRound,
+			&i.StartedRound,
+			&i.Amount,
+			&i.CreatedAt,
+			&i.GroupID,
+			&i.SourceKey,
+			&i.SourceKind,
+			&i.Concentration,
+			&i.ConditionKeys,
+			&i.Modifiers,
+			&i.DurationKind,
+			&i.EndSaveAbility,
+			&i.StartSaveAbility,
+			&i.SaveDc,
+			&i.OnFailEffect,
+			&i.FollowsKey,
+			&i.TriggerDice,
+			&i.TriggerDamageType,
+			&i.TriggerMaxTriggers,
+			&i.TriggersFired,
+			&i.PlayerVisible,
+			&i.Audience,
+			&i.PlayerLabel,
+			&i.SpentAt,
 		); err != nil {
 			return nil, err
 		}
@@ -11775,7 +11893,8 @@ type SetLastingEffectSpentParams struct {
 }
 
 // An effect a roll used up while its clock still runs (Zombaria Viciosa: the attack roll it gave
-// disadvantage to); NULL gives it back (the master's undo of that roll).
+// disadvantage to; Guiding Bolt: the attack roll against its bearer it gave advantage to); NULL gives
+// it back (the master's undo of that roll).
 func (q *Queries) SetLastingEffectSpent(ctx context.Context, arg SetLastingEffectSpentParams) error {
 	_, err := q.db.Exec(ctx, setLastingEffectSpent, arg.ID, arg.SpentAt)
 	return err

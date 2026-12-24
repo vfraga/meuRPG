@@ -86,7 +86,7 @@ test(
 );
 
 test(
-  'Constrição: o teste é de Força, quem falha fica contido e o registro diz que falhou',
+  'Constrição: o teste é de Força, quem falha fica impedido e o registro diz que falhou',
   { tag: ['@RN-37'] },
   async ({ browser }) => {
     test.setTimeout(300_000);
@@ -97,7 +97,7 @@ test(
       await castZoneRPC(t.m, t, t.id('Druida'), 'spell:entangle', { col: me.col ?? 0, row: me.row ?? 0 }, 1);
 
       const sheet = t.p.getByRole('dialog', { name: 'Constrição de Druida' });
-      await expect(sheet).toContainText('Teste de resistência de Força. Se falhar, você fica contido até se soltar.');
+      await expect(sheet).toContainText('Teste de resistência de Força. Se falhar, você fica impedido até se soltar.');
       await sheet.getByRole('button', { name: 'Digitar o resultado' }).click();
       await sheet.getByLabel(/Resultado do d20/).fill('2');
       await sheet.getByRole('button', { name: 'Confirmar 2' }).click();

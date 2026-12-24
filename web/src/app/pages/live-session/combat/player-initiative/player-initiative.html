@@ -1,5 +1,6 @@
 @if (own(); as me) {
   @if (rolled()) {
+    @if (!late()) {
     <section class="mr-panel done" aria-label="Sua iniciativa">
       <span class="mr-label done__label">Iniciativa de {{ me.label }}</span>
       <div class="done__result" role="status" aria-live="polite">
@@ -19,13 +20,16 @@
         <p><strong>Esperando o mestre começar o combate</strong></p>
       </div>
     </section>
+    }
   } @else {
     <section class="mr-panel roll" aria-labelledby="roll-title">
       <p class="roll__kicker">
-        <mat-icon aria-hidden="true">swords</mat-icon>Combate: {{ encounter().name }}
+        <mat-icon aria-hidden="true">swords</mat-icon>{{ words().kicker }}
       </p>
-      <h2 class="roll__title" id="roll-title">Role a iniciativa</h2>
-      <p class="roll__lead">Ela decide a ordem dos turnos: um d20 mais o seu bônus.</p>
+      <h2 class="roll__title" id="roll-title" [attr.tabindex]="words().tabIndex">Role a iniciativa</h2>
+      <p class="roll__lead">
+        {{ words().lead }}
+      </p>
 
       <div class="roll__box">
         <span class="roll__dice">{{ diceText() }}</span>
@@ -155,89 +159,20 @@
 }
 
 @if (creatures().length > 0) {
-  <section class="mr-panel creatures" aria-labelledby="creatures-title">
-    <h2 class="mr-panel__title" id="creatures-title">Suas criaturas</h2>
-    <ul class="creatures__list">
-      @for (cr of creatures(); track cr.key) {
-        <li class="creatures__row">
-          @if (cr.total !== undefined) {
-            <span class="mr-label creatures__label">Iniciativa de {{ cr.label }}</span>
-            <span class="creatures__total" role="status">{{ cr.total }}</span>
-          } @else {
-            <span class="mr-label creatures__label">
-              Iniciativa de {{ cr.label }}: 1d20 {{ signed(cr.bonus) }}
-            </span>
-            @if (error() && typingCreature() === cr.key) {
-              <p class="roll__err" role="alert">
-                <mat-icon aria-hidden="true">error</mat-icon>{{ error() }}
-              </p>
-            }
-            @if (typingCreature() === cr.key || !canApp()) {
-              <input
-                class="roll__field creatures__field"
-                type="text"
-                inputmode="numeric"
-                maxlength="2"
-                autocomplete="off"
-                [attr.aria-label]="'Resultado do d20 de ' + cr.label"
-                [attr.aria-invalid]="creatureInvalid()"
-                [value]="typedCreature()"
-                (input)="onTypeCreature($event)"
-                (keydown.enter)="confirmCreature(cr.id)"
-              />
-              @if (creatureInvalid()) {
-                <p class="roll__err" role="alert">
-                  <mat-icon aria-hidden="true">error</mat-icon>Digite um número de 1 a 20
-                </p>
-              }
-              <button
-                matButton="filled"
-                type="button"
-                class="roll__main"
-                [disabled]="creatureFace() === null || busy()"
-                disabledInteractive
-                (click)="confirmCreature(cr.id)"
-              >
-                Confirmar{{ creatureFace() === null ? '' : ' ' + creatureFace() }}
-              </button>
-              @if (canApp()) {
-                <button matButton type="button" class="roll__text" (click)="typingCreature.set(null)">
-                  Rolar no app
-                </button>
-              }
-            } @else {
-              <div class="roll__buttons">
-                <button
-                  matButton="filled"
-                  type="button"
-                  class="roll__main"
-                  [class.roll__main--quiet]="!inApp() && canType()"
-                  [disabled]="busy()"
-                  disabledInteractive
-                  (click)="rollCreatureInApp.emit(cr.id)"
-                >
-                  <mat-icon aria-hidden="true">casino</mat-icon>Rolar no app
-                </button>
-                @if (canType()) {
-                  <button
-                    matButton="filled"
-                    type="button"
-                    class="roll__main"
-                    [class.roll__main--quiet]="inApp()"
-                    (click)="startTyping(cr.key)"
-                  >
-                    Digitar o resultado
-                  </button>
-                }
-              </div>
-            }
-          }
-        </li>
-      }
-    </ul>
-  </section>
+  <app-creature-initiatives
+    [creatures]="creatures()"
+    [busy]="busy()"
+    [error]="error()"
+    [late]="late()"
+    [canApp]="canApp()"
+    [canType]="canType()"
+    [inApp]="inApp()"
+    (rollInApp)="rollCreatureInApp.emit($event)"
+    (typeFace)="typeCreatureFace.emit($event)"
+  />
 }
 
+@if (!late()) {
 <section class="mr-panel who" aria-labelledby="who-title">
   <h2 class="mr-panel__title" id="who-title">Quem já rolou</h2>
   <ul class="who__list">
@@ -261,3 +196,4 @@
     Os inimigos rolam com o mestre. Você os verá na ordem quando o combate começar.
   </p>
 </section>
+}

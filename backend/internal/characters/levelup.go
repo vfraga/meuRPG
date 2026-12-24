@@ -769,14 +769,21 @@ func (s *Service) LevelUpCharacter(
 	}
 	var done leveledUp
 	// Under the funnel: the session's row first, then the character's, and the level-up moves the session's number once.
-	err = s.inSession(ctx, m.CampaignID, func(tx pgx.Tx, t sessiontell.Tell) error {
-		var err error
-		done, err = s.levelUpIn(ctx, tx, t, m, id, req.Msg.GetRevision(), req.Msg.GetChoices())
-		if err == nil {
+	// A level-up that raises the hit points settles the combat the character is in.
+	err = s.settlingSight(ctx, s.reviewHost, m.CampaignID, func(ctx context.Context) error {
+		return s.inSession(ctx, m.CampaignID, func(tx pgx.Tx, t sessiontell.Tell) error {
+			var err error
+			done, err = s.levelUpIn(ctx, tx, t, m, id, req.Msg.GetRevision(), req.Msg.GetChoices())
+			if err != nil {
+				return err
+			}
 			t.XPChanged()
 			t.VitalsChanged(id)
-		}
-		return err
+			if !done.raised {
+				return nil
+			}
+			return s.settleCombatOf(ctx, tx, done.row, m.UserID, t)
+		})
 	})
 	if err != nil {
 		return nil, s.dbError(ctx, "level up a character", err)
@@ -795,6 +802,7 @@ func (s *Service) LevelUpCharacter(
 type leveledUp struct {
 	row     charactersdb.Character
 	content *rules.Content
+	raised  bool // the maximum hit points rose
 }
 
 // checkLevelUpRequest checks who calls and the request's shape, before anything
@@ -850,7 +858,7 @@ func (s *Service) levelUpIn(ctx context.Context, tx pgx.Tx, tell sessiontell.Tel
 	}
 	// A level-up never clears what a change of the table's content flagged.
 	carryFlags(t.content, t.full, plan.sheet)
-	row, err := s.writeLevelUp(ctx, q, m, current, revision, t, plan)
+	row, raised, err := s.writeLevelUp(ctx, q, m, current, revision, t, plan)
 	if err != nil {
 		return leveledUp{}, err
 	}
@@ -860,33 +868,34 @@ func (s *Service) levelUpIn(ctx context.Context, tx pgx.Tx, tell sessiontell.Tel
 	if err := s.tellOptionSwaps(ctx, tx, tell, m.CampaignID, id, t.classKey, plan); err != nil {
 		return leveledUp{}, err
 	}
-	return leveledUp{row: row, content: t.content}, nil
+	return leveledUp{row: row, content: t.content, raised: raised}, nil
 }
 
 // writeLevelUp saves the new sheet, moves the current hit points with the
 // maximum, records the level-up for the master and deletes the used roll.
-func (s *Service) writeLevelUp(ctx context.Context, q *charactersdb.Queries, m authz.Membership, current charactersdb.Character, revision int32, t levelUpTarget, plan levelUpPlan) (charactersdb.Character, error) {
+func (s *Service) writeLevelUp(ctx context.Context, q *charactersdb.Queries, m authz.Membership, current charactersdb.Character, revision int32, t levelUpTarget, plan levelUpPlan) (charactersdb.Character, bool, error) {
 	id := current.ID
 	doc, err := storeJSON.Marshal(&charactersv1.CharacterSheet{Content: &charactersv1.CharacterSheet_Full{Full: plan.sheet}})
 	if err != nil {
-		return charactersdb.Character{}, wrap("encode a sheet", err)
+		return charactersdb.Character{}, false, wrap("encode a sheet", err)
 	}
 	row, err := q.UpdateCharacterSheet(ctx, charactersdb.UpdateCharacterSheetParams{
 		CampaignID: m.CampaignID, ID: id, Revision: revision, Name: current.Name, Sheet: doc, Now: s.now(),
 	})
 	if errors.Is(err, pgx.ErrNoRows) {
-		return charactersdb.Character{}, errStaleRevision()
+		return charactersdb.Character{}, false, errStaleRevision()
 	}
 	if err != nil {
-		return charactersdb.Character{}, wrap("update sheet", err)
+		return charactersdb.Character{}, false, wrap("update sheet", err)
 	}
-	if err := s.carryHitPoints(ctx, q, t.content, id, current.Sheet, doc); err != nil {
-		return charactersdb.Character{}, err
+	raised, err := s.carryHitPoints(ctx, q, t.content, id, current.Sheet, doc)
+	if err != nil {
+		return charactersdb.Character{}, false, err
 	}
 	if err := s.recordLevelUp(ctx, q, m, id, t.classKey, plan); err != nil {
-		return charactersdb.Character{}, err
+		return charactersdb.Character{}, false, err
 	}
-	return row, nil
+	return row, raised, nil
 }
 
 // recordLevelUp keeps what ListLevelUps shows and deletes the used roll: the

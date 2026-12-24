@@ -104,10 +104,13 @@ func (s *Service) preparePortraitSave(ctx context.Context, u *sheetSave) error {
 func (s *Service) writeSheetSave(ctx context.Context, u *sheetSave) (charactersdb.Character, error) {
 	var row charactersdb.Character
 	// Under the funnel: the session's row first, then the character's, and the save moves the session's number once.
-	err := s.inSession(ctx, u.m.CampaignID, func(tx pgx.Tx, t sessiontell.Tell) error {
-		var err error
-		row, err = s.saveSheetIn(ctx, tx, u, t)
-		return err
+	// A save that raises the hit points settles the combat the character is in.
+	err := s.settlingSight(ctx, s.reviewHost, u.m.CampaignID, func(ctx context.Context) error {
+		return s.inSession(ctx, u.m.CampaignID, func(tx pgx.Tx, t sessiontell.Tell) error {
+			var err error
+			row, err = s.saveSheetIn(ctx, tx, u, t)
+			return err
+		})
 	})
 	if u.portraitCopy != nil && (err != nil || !u.copyCreated) {
 		u.portraitCopy.Discard(ctx) // no gallery row: the copy's files go
@@ -151,7 +154,8 @@ func (s *Service) saveSheetIn(ctx context.Context, tx pgx.Tx, u *sheetSave, t se
 	if err != nil {
 		return row, wrap("update sheet", err)
 	}
-	if err := s.carryHitPoints(ctx, q, u.content, u.id, current.Sheet, sheetDoc); err != nil {
+	raised, err := s.carryHitPoints(ctx, q, u.content, u.id, current.Sheet, sheetDoc)
+	if err != nil {
 		return row, err
 	}
 	if err := dropRemovedItemCharges(ctx, q, u.id, u.sheet.GetFull()); err != nil {
@@ -165,7 +169,10 @@ func (s *Service) saveSheetIn(ctx context.Context, tx pgx.Tx, u *sheetSave, t se
 		return row, err
 	}
 	t.Touch() // the sheet changed, for the master and the table alike: the number moves once
-	return row, s.tellGearChange(ctx, tx, u.m.CampaignID, u.id, stored.GetFull(), u.sheet.GetFull(), t)
+	if err := s.tellGearChange(ctx, tx, u.m.CampaignID, u.id, stored.GetFull(), u.sheet.GetFull(), t); err != nil || !raised {
+		return row, err
+	}
+	return row, s.settleCombatOf(ctx, tx, row, u.m.UserID, t)
 }
 
 // lockSheetToSave reads the stored character, locked, and checks that the caller may

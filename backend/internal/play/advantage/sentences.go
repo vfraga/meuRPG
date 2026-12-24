@@ -167,7 +167,10 @@ func (c TextContext) targetSentence(src combat.Source) (string, bool) {
 	case combat.SourceRecklessTarget:
 		return fmt.Sprintf("Alvo em %s: vantagem nos ataques contra ele", c.Names("feature:reckless-attack")), true
 	case combat.SourceTargetEffect:
-		return fmt.Sprintf("%s: desvantagem", c.Names(src.Condition)), true
+		if src.Effect == combat.ModeAdvantage { // Guiding Bolt: the next attack alone
+			return fmt.Sprintf("%s: vantagem neste ataque", c.Names(src.Condition)), true
+		}
+		return fmt.Sprintf("%s: desvantagem", c.Names(src.Condition)), true // Blur: every attack while it lasts
 	case combat.SourceTargetWard:
 		return fmt.Sprintf("%s: %s", c.Names(src.Condition), modeWord(src.Effect)), true
 	case combat.SourceDodgingTarget:
@@ -222,6 +225,7 @@ var staticSentences = map[string]string{
 	combat.SourceArmorUntrained:   LabelArmorUntrained + ": desvantagem em testes, ataques e testes de resistência de Força e Destreza",
 	combat.SourceOutlinedTarget:   "Alvo delineado: vantagem se o atacante o vê",
 	combat.SourceFavor:            LabelFavor,
+	combat.SourceFightingCaster:   "Vantagem: o alvo está lutando contra o conjurador ou seus aliados",
 }
 
 // otherSentence writes, in Portuguese, a source of a saving throw or an ability check, or one an

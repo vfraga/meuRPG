@@ -59,10 +59,11 @@ describe('blockedReason', () => {
     expect(blockedReason({ ...ready, included: 0, monsterTotal: 2 })).toBeNull();
   });
 
-  it('adding asks for NPCs or a picked monster, and never for a name', () => {
+  it('adding asks who enters (a character, an NPC or a picked monster), and never for a name', () => {
     const adding = { ...ready, adding: true, nameOk: false, included: 0 };
-    expect(blockedReason(adding)).toBe('Escolha quantos NPCs entram.');
+    expect(blockedReason(adding)).toBe('Escolha quem entra.');
     expect(blockedReason({ ...adding, picked: 1 })).toBeNull();
+    expect(blockedReason({ ...adding, included: 1 })).toBeNull();
   });
 
   it('refuses more than 40 combatants', () => {
@@ -110,7 +111,6 @@ describe('joinSpecs', () => {
   const entry = (id: string, over: Partial<RosterEntry> = {}) =>
     ({ id, kind: CharacterKind.PLAYER, reserved: false, ...over }) as RosterEntry;
   const input = {
-    adding: false,
     players: [entry('p1'), entry('p2'), entry('p3', { reserved: true })],
     included: new Set(['p1', 'p3']),
     npcs: [entry('n1'), entry('n2')],
@@ -125,8 +125,8 @@ describe('joinSpecs', () => {
     ]);
   });
 
-  it('adding leaves the party out, and an NPC starts hidden unless said otherwise', () => {
-    expect(joinSpecs({ ...input, adding: true, hiddenAt: new Map() })).toEqual([
+  it('an NPC starts hidden unless said otherwise', () => {
+    expect(joinSpecs({ ...input, included: new Set(), hiddenAt: new Map() })).toEqual([
       { characterId: 'n1', count: 2, hidden: true },
     ]);
   });

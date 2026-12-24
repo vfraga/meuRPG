@@ -97,11 +97,9 @@ func (s *Service) answerParry(ctx context.Context, c *combatTx, w playdb.Reactio
 	if err != nil {
 		return err
 	}
-	attacker, err := findCombatant(cs, conv.OrZero(p.AttackerID), combatViewer{master: true})
+	attacker, err := attackerOf(ctx, c, cs, p)
 	if err != nil {
-		// Removing the attacker deletes its pending damage (ON DELETE CASCADE), so a window never outlives it;
-		// if it did, the answer goes on and the line names nobody.
-		attacker = playdb.Combatant{}
+		return err
 	}
 	if !use {
 		return s.passParry(ctx, c, w, p, reactor, got)
@@ -149,12 +147,8 @@ func (s *Service) useParry(ctx context.Context, c *combatTx, w playdb.ReactionWi
 	if err := s.spendReaction(ctx, c, reactor, reaction.ParryKind); err != nil {
 		return err
 	}
-	next := pendingAwaitingRoll
-	if stopped {
-		next = pendingDiscarded
-	}
-	if _, err := c.q.SetPendingDamageStatus(ctx, playdb.SetPendingDamageStatusParams{ID: p.ID, Status: next, ResolvedAt: resolvedWhen(next, c)}); err != nil {
-		return fmt.Errorf("answer the pending damage: %w", err)
+	if err := s.answerHit(ctx, c, p, windowTriggerOf(w).hitTerms, stopped); err != nil {
+		return err
 	}
 	if _, err := s.closeWindow(ctx, c, w, windowAnswered, reaction.ReasonNone, windowOutcome{Used: true, Stopped: stopped, ByMaster: c.master}, ""); err != nil {
 		return err

@@ -28,18 +28,14 @@ func Of(e *playv1.CombatLogEntry) (string, bool) {
 		return "", false
 	}
 	switch e.GetKind() {
+	case playv1.CombatLogKind_COMBAT_LOG_KIND_COMBATANT_JOINED:
+		return actor + " entrou no combate", true
 	case playv1.CombatLogKind_COMBAT_LOG_KIND_MOVED:
 		return actor + " se moveu", true
 	case playv1.CombatLogKind_COMBAT_LOG_KIND_ATTACK:
 		return attackLine(e, actor, target, what)
 	case playv1.CombatLogKind_COMBAT_LOG_KIND_SPELL_CAST:
-		if what == "" {
-			what = "uma magia"
-		}
-		if e.GetSpell().GetFailed() {
-			return actor + " conjurou " + what + ": a magia falhou", true
-		}
-		return actor + " conjurou " + what, true
+		return castLine(e, actor, what), true
 	case playv1.CombatLogKind_COMBAT_LOG_KIND_ACTION_READIED:
 		return actor + " preparou uma ação", true
 	case playv1.CombatLogKind_COMBAT_LOG_KIND_ACTION:
@@ -49,6 +45,18 @@ func Of(e *playv1.CombatLogEntry) (string, bool) {
 		return actor + " usou " + what, true
 	}
 	return "", false
+}
+
+// castLine is "Pensantus conjurou Bola de Fogo".
+func castLine(e *playv1.CombatLogEntry, actor, what string) string {
+	if what == "" {
+		what = "uma magia"
+	}
+	line := actor + " conjurou " + what
+	if e.GetSpell().GetFailed() {
+		return line + ": a magia falhou"
+	}
+	return line
 }
 
 // attackLine is "Toren atacou Goblin: acertou".

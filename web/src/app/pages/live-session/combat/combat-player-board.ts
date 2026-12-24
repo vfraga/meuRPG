@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, type TemplateRef, input } from '@angular/core';
 import type { Encounter } from '../../../../gen/meurpg/play/v1/combat_pb';
 import { CheckRow } from '../../../shared/form-fields/check-row';
 import { RailPanel, SessionRail } from '../../../shared/session-rail/session-rail';
@@ -94,4 +94,6 @@ export type CombatPlayerBoardReads = Pick<
 export class CombatPlayerBoard {
   readonly reads = input.required<CombatPlayerBoardReads>();
   readonly encounter = input.required<Encounter>();
+  /** From 1024 px, the roll card of a character without initiative: first in the actions rail, above its tab panels. */
+  readonly lateCard = input<TemplateRef<unknown> | null>(null);
 }

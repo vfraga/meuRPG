@@ -7,6 +7,10 @@ import type { MasterWarning } from '../../../../shared/rule-warning/master-warni
 
 export { RULE_CANCELLED };
 
+/** The options changed between the tap and the roll. */
+export const AIM_CHANGED =
+  'O ataque ou o alvo mudou enquanto você confirmava. Confira e confirme de novo.';
+
 /** What the NPC card picked for one attack roll. */
 export interface NpcAttack {
   readonly campaignId: string;

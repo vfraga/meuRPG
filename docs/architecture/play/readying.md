@@ -171,6 +171,14 @@ They still see the readier's earlier concentration end: its `concentration_spell
 A hidden readier's window and lines are the master's alone.
 `internal/leaktest` (`ready_test.go`, `ready_fire_test.go`, `ready_spell_test.go`) checks each of these with canaries and positive controls.
 
+## The damage of a readied hit
+
+The damage of a readied attack, with a weapon or a spell, is rolled at once, off the readier's turn.
+The readier's player rolls it, or the master does, on anyone's turn.
+In the web app, a release from the window that hits opens that damage's sheet on the player's page at once (`ReleasedDamage`).
+It holds only its own roller's turn, also at 0 hit points and for a character marked dead from its page (a confirmed death leaves the turn order, with no turn to hold, and its damage can still be rolled), the master can always settle it for an absent player, and a damage on a creature the player does not see, or on one that a concentration took out of the fight (for the master too), holds nothing.
+A discarded one reads "N de dano descartado", or "o dano foi descartado" when it was never rolled.
+
 ## Readied spells
 
 A readied spell is cast at Ready and released by the trigger (SRD 5.1, "Ready").
@@ -237,6 +245,7 @@ The cast waits for the windows any cast opens (Counterspell), with the READIED w
 A spell attack's d20 held for a die waits the same way, and the master's window reads `answer_now` false.
 A countered release is the use: the row is `fired`, the reaction spent, the concentration ended and the slot lost.
 A refused release spends nothing and the window stays open.
+When a d20 kept for a question is refused for good (not only because the target is out of sight), the question ends too and the Inspiração comes back (see [held rolls](held-rolls.md#a-rerun-that-fails)).
 The readier's player sets the mark on entering the map (`MarkReactionRolling`) and clears it on going back (the same call with `clear`).
 The first set, or the master's call, starts one wait of 120 s, and no later set, clear or call restarts it.
 The master's call on an open READIED window of a player's character, without `clear`, only begins that wait; one already begun writes nothing and tells nothing.

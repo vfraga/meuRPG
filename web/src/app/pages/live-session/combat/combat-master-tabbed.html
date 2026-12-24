@@ -115,6 +115,10 @@
       <span class="mr-tag mr-tag--pending"
         ><mat-icon aria-hidden="true">hourglass_top</mat-icon>{{ wait }}</span
       >
+    } @else if (r.otherOwed(); as note) {
+      <span class="mr-tag mr-tag--pending"
+        ><mat-icon aria-hidden="true">warning</mat-icon>{{ note }}</span
+      >
     } @else if (r.actCard(); as who) {
       <span class="mr-tag mr-tag--pending"
         ><mat-icon aria-hidden="true">hourglass_top</mat-icon>Esperando {{ who.label }}</span

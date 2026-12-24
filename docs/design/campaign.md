@@ -22,6 +22,8 @@ It says the session in one row: the "Ao vivo" pill and "Sessão 4 em andamento, 
 At the end of the row, in this order: "Encerrar sessão", a hairline, "Copiar link da sessão" with its icon, and "Entrar na sessão", which is the page's one filled button.
 With no open session the row says "Nenhuma sessão em andamento. Ao iniciar, a ficha dos jogadores trava." and "Iniciar sessão" is the filled button.
 "Encerrar sessão" asks in place ("Encerrar a sessão 4? Ela não reabre depois.", "Confirmar encerramento" outlined in `danger-ink`, "Cancelar"), and "Iniciar sessão" lists the sheets with choices open under the strip and asks "Iniciar mesmo assim?".
+The confirm of the end opens at once and reads the combat: the same line as on the [session page](session.md) comes first, above the question, while a combat is running or in setup; if the read fails it says "Se houver um combate aberto, ele acaba junto com a sessão.".
+Until the read answers or fails (10 s at most) "Confirmar encerramento" is off on a dashed border, still focusable; "Cancelar" works.
 On a phone (under 768 px) the text is one line ("Sessão 4 desde 20:12"), and the strip keeps "Entrar na sessão" and a "⋮" button named "Mais ações da sessão", both 48 px high (the button 48 px wide).
 The button opens a menu with "Copiar link da sessão" and "Encerrar sessão" (Escape closes it and the focus returns to the button).
 The page's level-up notice, when there is one, sits above the strip.

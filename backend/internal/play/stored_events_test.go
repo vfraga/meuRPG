@@ -415,6 +415,9 @@ var sqlPayloadPaths = map[string][]sqlPath{
 	"hit_dice_spent":        {{"HasSongOfRestSinceLatestRest", "song_sides", "number"}},
 	"opportunity_offered":   {{"GetOfferRulesEvent", "offer_id", "string"}, {"GetOfferRulesEvent", "rules_passed", "array"}},
 	"free_roll_rolled":      {{"ListFreeRollEvents", "secret", "bool"}},
+	eventLastingTriggered:   {{"GetPendingDamageCaster", "pending_id", "string"}, {"GetPendingDamageCaster", "lasting", "object"}},
+	eventZoneTriggered:      {{"GetPendingDamageCaster", "pending_id", "string"}, {"GetPendingDamageCaster", "lasting", "object"}},
+	"action_undone":         {{"ListLateRolls", "undone_id", "string"}},
 }
 
 type sqlPath struct{ query, key, typ string }

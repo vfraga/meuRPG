@@ -37,6 +37,7 @@ import {
   OpenChoiceKindVm,
   OpenChoicesVm,
 } from '../../../core/play/game-session-card.types';
+import { OpenFightVm, SESSION_END_WARNING } from '../../../core/play/session-end-warning';
 
 type CardState =
   | { status: 'loading' }
@@ -74,7 +75,8 @@ const MASTER_ONLY_MESSAGES = {
  * and "Entrar na sessão" (the page's one filled button), in that order (boards C2-01, C6-04):
  * on a phone "Entrar na sessão" and a "Mais ações da sessão" menu with the other two.
  * "Encerrar sessão" confirms in place (docs/design/README.md: what can't be undone confirms on
- * the screen itself).
+ * the screen itself). The press reads the combat (#1626): the question says first that the end takes it (or, when
+ * it could not be read, that it may), and the confirm button waits for that answer.
  *
  * For a player: only while a session is open, the same sentence with
  * "Entrar na sessão", filled: it's what a player comes to this page for
@@ -116,6 +118,16 @@ export class GameSessionCard implements OnInit, OnDestroy {
   protected readonly phone = mediaQuery(PHONE_QUERY);
   protected readonly actionState = signal<ActionState>({ status: 'idle' });
   protected readonly confirmingEnd = signal(false);
+  /** What the read of the combat said about the confirm on screen; `pending` until it answers or fails. */
+  private readonly fight = signal<OpenFightVm | 'unknown' | 'pending'>('pending');
+  protected readonly endWarning = computed(() => {
+    const fight = this.fight();
+    return fight === 'pending' ? '' : SESSION_END_WARNING[fight];
+  });
+  /** The master is not to confirm before being told what the end takes. */
+  protected readonly endWaits = computed(() => this.fight() === 'pending');
+  /** Counts the reads: the answer of an earlier one (before "Cancelar") is dropped. */
+  private fightRead = 0;
   /** The characters with choices open, asked about before the session starts; `null` while nothing is asked. */
   protected readonly confirmingStart = signal<readonly OpenChoicesVm[] | null>(null);
   protected readonly copyState = signal<CopyState>('idle');
@@ -236,17 +248,37 @@ export class GameSessionCard implements OnInit, OnDestroy {
     }
   }
 
-  protected askToEnd(): void {
+  protected askToEnd(gameSessionId: string): void {
     this.confirmingEnd.set(true);
+    this.fight.set('pending');
+    void this.readFight(gameSessionId);
     this.focusAfterRender('.js-confirm-end');
   }
 
+  private async readFight(gameSessionId: string): Promise<void> {
+    const read = ++this.fightRead;
+    let fight: OpenFightVm | 'unknown';
+    try {
+      fight = await this.source.openFight(this.campaignId());
+    } catch {
+      fight = 'unknown';
+    }
+    if (read === this.fightRead && this.sessions.open()?.id === gameSessionId) {
+      this.fight.set(fight);
+    }
+  }
+
   protected cancelEnd(): void {
+    this.fightRead++;
     this.confirmingEnd.set(false);
     this.focusAfterRender('.js-end');
   }
 
   protected async endSession(gameSessionId: string): Promise<void> {
+    // The button stays focusable while it is off, so a press still arrives.
+    if (this.endWaits() || this.actionState().status === 'saving') {
+      return;
+    }
     this.actionState.set({ status: 'saving' });
     try {
       // The ended session leaves this card and goes to the top of "Sessões anteriores".

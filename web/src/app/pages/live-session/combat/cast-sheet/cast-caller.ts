@@ -189,6 +189,7 @@ export class CastCaller {
     return {
       ...this.area.extras(),
       ...(this.choices.asksAbility ? { abilityKey: this.s.ability() } : {}),
+      ...(this.choices.asksCondition ? { conditionKey: this.s.condition() } : {}),
       ...(sculpted.length ? { sculptedIds: sculpted } : {}),
       ...(this.s.tablePicks().length ? { spellOptions: this.s.tablePicks() } : {}),
       ...(destination ? { destination } : {}),

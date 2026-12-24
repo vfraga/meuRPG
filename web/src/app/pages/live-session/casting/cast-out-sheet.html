@@ -113,6 +113,7 @@
       @if (asksAbility()) {
         <app-ability-picker [chosen]="ability()" (pick)="ability.set($event)" />
       }
+      <app-condition-picker [asks]="asksCondition()" [chosen]="condition()" (pick)="condition.set($event)" />
       @if (rollsDice()) {
         <app-roll-picker
           [compact]="true"

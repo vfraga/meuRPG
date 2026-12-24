@@ -333,13 +333,16 @@ func (s *Service) CompleteCharacterChoices(
 	var done choicesCompleted
 	// Under the funnel: the session's row first (the history line it appends takes it too), then the character's, and the write
 	// moves the session's number once.
-	err = s.inSession(ctx, m.CampaignID, func(tx pgx.Tx, t sessiontell.Tell) error {
-		var err error
-		done, err = s.completeChoicesInTx(ctx, tx, m, in)
-		if err == nil {
-			t.XPChanged()
-		}
-		return err
+	// A pick that raises the hit points settles the combat the character is in.
+	err = s.settlingSight(ctx, s.reviewHost, m.CampaignID, func(ctx context.Context) error {
+		return s.inSession(ctx, m.CampaignID, func(tx pgx.Tx, t sessiontell.Tell) error {
+			var err error
+			done, err = s.completeChoicesInTx(ctx, tx, m, in, t)
+			if err == nil {
+				t.XPChanged()
+			}
+			return err
+		})
 	})
 	if err != nil {
 		return nil, s.dbError(ctx, "complete the choices of a character", err)
@@ -389,7 +392,7 @@ func readChoicesRequest(msg *charactersv1.CompleteCharacterChoicesRequest) (choi
 // completeChoicesInTx is one attempt of the transaction: it reads and locks the
 // character, lays the picks over its sheet, writes it, and has the hit points and the
 // master's history follow.
-func (s *Service) completeChoicesInTx(ctx context.Context, tx pgx.Tx, m authz.Membership, in choicesRequest) (choicesCompleted, error) {
+func (s *Service) completeChoicesInTx(ctx context.Context, tx pgx.Tx, m authz.Membership, in choicesRequest, t sessiontell.Tell) (choicesCompleted, error) {
 	q := s.queries.WithTx(tx)
 	current, err := visibleForUpdate(ctx, q, m, in.id)
 	if err != nil {
@@ -423,13 +426,17 @@ func (s *Service) completeChoicesInTx(ctx context.Context, tx pgx.Tx, m authz.Me
 		return choicesCompleted{}, wrap("update sheet", err)
 	}
 	// A pick can change the hit points (a +1 in Constitution): the current ones follow.
-	if err := s.carryHitPoints(ctx, q, content, in.id, current.Sheet, doc); err != nil {
+	raised, err := s.carryHitPoints(ctx, q, content, in.id, current.Sheet, doc)
+	if err != nil {
 		return choicesCompleted{}, err
 	}
 	if err := s.logChoicesCompleted(ctx, tx, m, in.id, labels); err != nil {
 		return choicesCompleted{}, err
 	}
-	return choicesCompleted{row: row, content: content, labels: labels}, nil
+	if raised {
+		err = s.settleCombatOf(ctx, tx, row, m.UserID, t)
+	}
+	return choicesCompleted{row: row, content: content, labels: labels}, err
 }
 
 // pickedSheet is the stored sheet with the picks laid over it, checked as any sheet

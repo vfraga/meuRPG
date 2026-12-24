@@ -2,11 +2,11 @@
   <header class="dlg__head">
     <div>
       <h2 class="dlg__title" id="start-title">
-        {{ adding ? 'Adicionar combatentes' : 'Iniciar combate' }}
+        {{ title }}
       </h2>
       <p class="dlg__lead">
         @if (adding) {
-          Eles rolam a própria iniciativa e entram na ordem. A vez de agora não muda.
+          Quem entra agora rola a iniciativa e age quando chegar a sua vez. A vez de agora não muda.
         } @else if (saved) {
           Os monstros do encontro entram como NPCs, como os do Bestiário.
         } @else {
@@ -135,34 +135,35 @@
             <p class="mon__hint">“Média” usa os PV médios de cada criatura; “Rolar” rola os dados de cada uma ao entrar.</p>
           </div>
         }
+      }
 
-        <section aria-labelledby="group-title">
-          <div class="sec__head">
-            <h3 class="sec__title" id="group-title">Grupo</h3>
-            <span class="sec__count">{{ included().size }} de {{ fighters().length }} no combate</span>
-          </div>
-          @if (state() === 'loading') {
-            <p class="mr-muted" role="status">Carregando...</p>
-          } @else if (players().length === 0) {
-            <p class="mr-muted">Nenhum personagem de jogador vivo nesta campanha.</p>
+      <!-- When adding, the group comes first: the characters that are out of the fight. -->
+      <section aria-labelledby="group-title">
+        <div class="sec__head">
+          <h3 class="sec__title" id="group-title">Grupo</h3>
+          <span class="sec__count">{{ groupCount() }}</span>
+        </div>
+        @if (state() === 'loading') {
+          <p class="mr-muted" role="status">Carregando...</p>
+        } @else if (players().length === 0) {
+            <p class="mr-muted">{{ emptyGroup }}</p>
           }
           <ul class="list">
-            @for (p of players(); track p.id) {
-              <li>
-                <app-player-row
-                  [name]="p.name"
-                  [sub]="playerSub(p)"
-                  [roll]="roll(p)"
-                  [inApp]="rollsInApp(p)"
-                  [included]="included().has(p.id)"
-                  [unavailable]="p.reserved ? RESERVED_WHY : ''"
-                  (toggle)="toggle(p.id)"
-                />
-              </li>
-            }
-          </ul>
-        </section>
-      }
+          @for (p of players(); track p.id) {
+            <li>
+              <app-player-row
+                [name]="p.name"
+                [sub]="playerSub(p)"
+                [roll]="roll(p)"
+                [inApp]="rollsInApp(p)"
+                [included]="included().has(p.id)"
+                [unavailable]="p.reserved ? RESERVED_WHY : ''"
+                (toggle)="toggle(p.id)"
+              />
+            </li>
+          }
+        </ul>
+      </section>
 
       @if (saved) {
         <section aria-labelledby="mon-title">
@@ -263,7 +264,7 @@
         [attr.aria-describedby]="blocked() ? 'start-why' : null"
         (click)="submit()"
       >
-        {{ adding ? 'Adicionar' : 'Iniciar combate' }}
+        {{ goLabel() }}
       </button>
     </div>
   </footer>

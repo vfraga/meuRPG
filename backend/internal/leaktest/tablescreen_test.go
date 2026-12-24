@@ -320,6 +320,7 @@ var tvFieldRows = map[protoreflect.FullName]string{
 	"meurpg.play.v1.TvCombatant.state":                              "an enum, the RN-20 word: never the hit points, the armor class or the initiative (4,321 hit points; secret numbers are searched in every numeric field)",
 	"meurpg.play.v1.TvCombatant.on_turn":                            "a bool",
 	"meurpg.play.v1.TvCombatant.is_player":                          "a bool",
+	"meurpg.play.v1.TvCombatant.awaits_initiative":                  "a bool, true for a player's character or a creature of one only (TestAHiddenCreatureInTheOrderChangesNothingOfALateJoin); control: wantTheScreenToWait",
 	"meurpg.play.v1.TvRoll.who":                                     "the roller of a roll for the whole table (Ana's), never the master's \"Só eu\" roll (checkTableScreen: noMasterRoll, free-roll-secret)",
 	"meurpg.play.v1.TvRoll.expression":                              "the formula of a roll for the whole table",
 	"meurpg.play.v1.TvRoll.total":                                   "the total of a roll for the whole table",

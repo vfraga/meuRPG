@@ -289,7 +289,7 @@ describe('"Adicionar combatente": the key of one addition', () => {
     expect(sent[1].idempotencyKey).toBe(sent[0].idempotencyKey);
   });
 
-  it('sends another key when the NPCs to add changed', async () => {
+  it('repeats the lost call first, and sends the NPCs raised since with another key', async () => {
     const { cmp, press, sent, settle: again } = await adding();
     cmp.setCount('g', 3);
     await again();
@@ -297,7 +297,8 @@ describe('"Adicionar combatente": the key of one addition', () => {
     cmp.setCount('g', 4);
     await again();
     await press();
-    expect(sent).toHaveLength(2);
-    expect(sent[1].idempotencyKey).not.toBe(sent[0].idempotencyKey);
+    expect(sent).toHaveLength(3);
+    expect(sent[1].idempotencyKey).toBe(sent[0].idempotencyKey);
+    expect(sent[2].idempotencyKey).not.toBe(sent[0].idempotencyKey);
   });
 });

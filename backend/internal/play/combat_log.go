@@ -20,13 +20,17 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
 	"github.com/PuraFome/meuRPG/backend/internal/play/consumable"
+	"github.com/PuraFome/meuRPG/backend/internal/play/critdice"
 	"github.com/PuraFome/meuRPG/backend/internal/play/damagesteps"
 	"github.com/PuraFome/meuRPG/backend/internal/play/deathsave"
 	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
+	"github.com/PuraFome/meuRPG/backend/internal/play/favorwords"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
+	"github.com/PuraFome/meuRPG/backend/internal/play/loglines"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
-	"github.com/PuraFome/meuRPG/backend/internal/play/shaping"
 	"github.com/PuraFome/meuRPG/backend/internal/play/statblock"
+	"github.com/PuraFome/meuRPG/backend/internal/play/zonedef"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
@@ -97,6 +101,8 @@ type logEntry struct {
 	// hosts are the events the entry shows: an attack's own and the ones of its
 	// damage, so the entry of the last action is the one to undo.
 	hosts []string
+	// undoIDs are events the master's Desfazer takes back from the line and no player's number follows (hostLate).
+	undoIDs []string
 	// removed is the master's removal of an extra of the damage, partLabel the extra's
 	// name on a line of the removal, rolls what the log reads of the combat's own tables.
 	removed   *actionEvent
@@ -273,7 +279,7 @@ type logCut struct {
 func (c logCut) rounds(ctx context.Context, entries []*logEntry, v combatViewer, byID map[string]playdb.Combatant, names *keyNames, lastSeq int64) ([]*playv1.CombatLogRound, int64) {
 	var rounds []*playv1.CombatLogRound
 	for _, e := range slices.Backward(entries) {
-		if v.master && c.since > 0 && e.seq <= c.since && !slices.Contains(e.hosts, c.lastID) {
+		if v.master && c.since > 0 && e.seq <= c.since && !e.undoes(c.lastID) {
 			continue // the app holds this line as it is (the master's undoable line is always sent: its flag moves with the log's end)
 		}
 		out, ok := e.view(ctx, v, byID, names, c.lastID)
@@ -289,7 +295,7 @@ func (c logCut) rounds(ctx context.Context, entries []*logEntry, v combatViewer,
 		if v.master { // a player's entries carry no number: the gaps where a hidden event sits would show it
 			out.Seq = e.seq
 		}
-		rounds = shaping.AppendToRound(rounds, out)
+		rounds = loglines.AppendToRound(rounds, out)
 	}
 	return rounds, lastSeq
 }
@@ -536,6 +542,7 @@ func buildLog(events []playdb.ListEncounterEventsRow) []*logEntry {
 		byMove:    map[string]*logEntry{},
 		moveOf:    map[string]string{},
 		byCut:     map[string][]*logEntry{},
+		byJoined:  map[string]*logEntry{},
 		finals:    map[string]cutFinal{},
 		dropped:   map[string]string{},
 		ruled:     map[string]actionEvent{},
@@ -589,6 +596,8 @@ type logBuilder struct {
 	byCut   map[string][]*logEntry
 	finals  map[string]cutFinal
 	dropped map[string]string
+	// byJoined is the line of whoever came into the running fight, by combatant.
+	byJoined map[string]*logEntry
 	// ruled are the events that started a contest past a rule and wrote no line: the line of its end shows the rules.
 	ruled map[string]actionEvent
 }
@@ -598,7 +607,7 @@ type logBuilder struct {
 type logHandler func(b *logBuilder, e playdb.ListEncounterEventsRow, entry *logEntry) bool
 
 // logHandlers are the events that make a line or join one, by event kind; the others
-// (initiative, turns, reinforcements) are not lines of the log.
+// (turns, an NPC's reinforcements) are not lines of the log.
 var logHandlers = map[string]logHandler{
 	eventCombatBegun:             plainLine(playv1.CombatLogKind_COMBAT_LOG_KIND_COMBAT_BEGUN),
 	eventEncounterEnded:          plainLine(playv1.CombatLogKind_COMBAT_LOG_KIND_COMBAT_ENDED),
@@ -607,6 +616,7 @@ var logHandlers = map[string]logHandler{
 	eventCombatantDismounted:     plainLine(playv1.CombatLogKind_COMBAT_LOG_KIND_DISMOUNTED),
 	eventDoorOpened:              plainLine(playv1.CombatLogKind_COMBAT_LOG_KIND_DOOR_OPENED),
 	eventCombatantsAdded:         (*logBuilder).monstersAdded,
+	eventInitiativeSubmitted:     (*logBuilder).lateRoll,
 	eventLegendarySpent:          masterLine(playv1.CombatLogKind_COMBAT_LOG_KIND_LEGENDARY_SPENT),
 	eventRechargeRolled:          masterLine(playv1.CombatLogKind_COMBAT_LOG_KIND_RECHARGE_ROLLED),
 	eventGearSwapped:             gearSwappedLine,
@@ -638,16 +648,16 @@ var logHandlers = map[string]logHandler{
 	eventLastingEnded:            effectLine,
 	eventLastingSaved:            effectLine,
 	eventLastingTriggered:        effectLine,
-	eventZoneTriggered:           effectLine,
+	eventZoneTriggered:           (*logBuilder).zoneTriggered,
 	eventZoneMoved:               effectLine,
 	eventLastingVisibility:       effectLine,
 	eventExhaustion:              effectLine,
 	eventHitRider:                (*logBuilder).hitRider,
-	eventFavorGranted:            favorLogLine(playv1.CombatLogKind_COMBAT_LOG_KIND_FAVOR_PASSED, favorLineGranted),
-	eventFavorPassed:             favorLogLine(playv1.CombatLogKind_COMBAT_LOG_KIND_FAVOR_PASSED, favorLineMoved),
-	eventFavorAskRefused:         favorLogLine(playv1.CombatLogKind_COMBAT_LOG_KIND_FAVOR_PASS_ANSWERED, favorLineRefused),
-	eventFavorPassCanceled:       favorLogLine(playv1.CombatLogKind_COMBAT_LOG_KIND_FAVOR_PASS_ANSWERED, favorLineCanceled),
-	eventFavorRefunded:           favorLogLine(playv1.CombatLogKind_COMBAT_LOG_KIND_FAVOR_REFUNDED, favorLineRefunded),
+	eventFavorGranted:            favorLogLine(playv1.CombatLogKind_COMBAT_LOG_KIND_FAVOR_PASSED, favorwords.LineGranted),
+	eventFavorPassed:             favorLogLine(playv1.CombatLogKind_COMBAT_LOG_KIND_FAVOR_PASSED, favorwords.LineMoved),
+	eventFavorAskRefused:         favorLogLine(playv1.CombatLogKind_COMBAT_LOG_KIND_FAVOR_PASS_ANSWERED, favorwords.LineRefused),
+	eventFavorPassCanceled:       favorLogLine(playv1.CombatLogKind_COMBAT_LOG_KIND_FAVOR_PASS_ANSWERED, favorwords.LineCanceled),
+	eventFavorRefunded:           favorLogLine(playv1.CombatLogKind_COMBAT_LOG_KIND_FAVOR_REFUNDED, favorwords.LineRefunded),
 	eventStateChanged:            plainLine(playv1.CombatLogKind_COMBAT_LOG_KIND_STATE_CHANGED),
 	eventDamagePartRemoved:       (*logBuilder).partRemoved,
 	eventTrapSearched:            (*logBuilder).trapSearched,
@@ -757,21 +767,19 @@ func itemUseKind(eventKind string, use itemUseEvent) playv1.CombatLogKind {
 	return playv1.CombatLogKind_COMBAT_LOG_KIND_ITEM_CHARGE_SPENT
 }
 
-// ownerLineKinds are the lines the owner of the acting combatant reads whatever the fog says (RN-10, RN-29), and for a consumable's
-// use the receiver's owner too; the other players read a line by the table's visibility, the whole table a CONSUMABLE_USED line.
-var ownerLineKinds = map[playv1.CombatLogKind]bool{
-	playv1.CombatLogKind_COMBAT_LOG_KIND_RECHARGE_ROLLED:         true,
-	playv1.CombatLogKind_COMBAT_LOG_KIND_GEAR_SWAPPED:            true,
-	playv1.CombatLogKind_COMBAT_LOG_KIND_ITEM_CHARGE_SPENT:       true,
-	playv1.CombatLogKind_COMBAT_LOG_KIND_ITEM_LAST_CHARGE_ROLLED: true,
-	playv1.CombatLogKind_COMBAT_LOG_KIND_AMMUNITION_SPENT:        true,
-	playv1.CombatLogKind_COMBAT_LOG_KIND_CONSUMABLE_USED:         true,
-}
-
 // effectLine is the handler of the events of the effects that last.
 func effectLine(_ *logBuilder, e playdb.ListEncounterEventsRow, entry *logEntry) bool {
 	entry.kind = effectLogKinds[e.Kind]
 	return true
+}
+
+// zoneTriggered is the line of a creature a zone caught. A damage with no save is rolled later and lands here, as an attack's does.
+func (b *logBuilder) zoneTriggered(e playdb.ListEncounterEventsRow, entry *logEntry) bool {
+	if zoneDamageLine(e.Kind, entry.ev) {
+		entry.status = playv1.PendingDamageStatus_PENDING_DAMAGE_STATUS_AWAITING_ROLL
+		b.byPending[entry.ev.Pending] = entry
+	}
+	return effectLine(b, e, entry)
 }
 
 // contestLine is the handler of grapple, shove, escape, Hide and Help (combat_contests.go):
@@ -809,11 +817,48 @@ func (b *logBuilder) moved(_ playdb.ListEncounterEventsRow, entry *logEntry) boo
 }
 
 func (b *logBuilder) monstersAdded(_ playdb.ListEncounterEventsRow, entry *logEntry) bool {
+	if entry.ev.Joined { // a player's character came into the running fight
+		entry.kind = playv1.CombatLogKind_COMBAT_LOG_KIND_COMBATANT_JOINED
+		b.byJoined[entry.ev.Actor] = entry
+		return true
+	}
+	if late := entry.ev.LateJoin; late != nil {
+		b.additionToUndo(late.Added, entry.id)
+	}
 	if entry.ev.Monsters == nil {
-		return false // reinforcements (AddCombatants) are no line
+		return false // other reinforcements (AddCombatants) are no line
 	}
 	entry.kind, entry.masterOnly = playv1.CombatLogKind_COMBAT_LOG_KIND_MONSTERS_ADDED, true
 	return true
+}
+
+// additionToUndo puts the summary of an addition into a running fight on one of its lines, the newest, and notes that
+// line for who came with no line of its own (a creature): the rolls of those go there.
+func (b *logBuilder) additionToUndo(added []string, eventID string) {
+	var line *logEntry
+	for _, id := range added {
+		line = cmp.Or(b.byJoined[id], line)
+	}
+	if line == nil {
+		return
+	}
+	line.undoIDs = append(line.undoIDs, eventID)
+	for _, id := range added {
+		b.byJoined[id] = cmp.Or(b.byJoined[id], line)
+	}
+}
+
+// lateRoll puts an initiative rolled in a running fight on the line of who came in; it is no line of its own.
+func (b *logBuilder) lateRoll(_ playdb.ListEncounterEventsRow, entry *logEntry) bool {
+	if line := b.byJoined[entry.ev.Actor]; line != nil && entry.ev.LateRoll != nil {
+		line.undoIDs = append(line.undoIDs, entry.id)
+	}
+	return false
+}
+
+// undoes says the master's Desfazer of the event is offered on the line.
+func (e *logEntry) undoes(eventID string) bool {
+	return slices.Contains(e.hosts, eventID) || slices.Contains(e.undoIDs, eventID)
 }
 
 func (b *logBuilder) hiddenSet(_ playdb.ListEncounterEventsRow, entry *logEntry) bool {
@@ -1188,7 +1233,7 @@ func (e *logEntry) visibility(v combatViewer, byID map[string]playdb.Combatant, 
 	}
 	// The roll of a Recharge is the line of the master and of the player who controls the creature (RN-29), on
 	// any map: the row is secret and fogged for everybody else.
-	if ownerLineKinds[e.kind] && (v.owns(actor) || (e.kind == playv1.CombatLogKind_COMBAT_LOG_KIND_CONSUMABLE_USED && v.owns(target))) {
+	if loglines.OwnerReads[e.kind] && (v.owns(actor) || (e.kind == playv1.CombatLogKind_COMBAT_LOG_KIND_CONSUMABLE_USED && v.owns(target))) {
 		return true, true
 	}
 	return visible && e.hitsVisible(byID), seen
@@ -1262,7 +1307,7 @@ func (e *logEntry) ownersOnly(v combatViewer, actor, target playdb.Combatant) bo
 // byMasterFor says the line is the master's act for the player's character that is its actor: a
 // user other than the character's player made it.
 func (e *logEntry) byMasterFor(actor playdb.Combatant) bool {
-	return apiwords.ActedForPlayerKinds[e.kind] && actor.Kind == kindPlayer && actor.UserID != nil && e.actorUser != nil && *e.actorUser != *actor.UserID
+	return loglines.ActedForPlayer[e.kind] && actor.Kind == kindPlayer && actor.UserID != nil && e.actorUser != nil && *e.actorUser != *actor.UserID
 }
 
 // commonFields are the fields every entry has, and the master's marks.
@@ -1276,7 +1321,7 @@ func (e *logEntry) commonFields(c *logViewing, visible bool, lastID string) *pla
 	out.RulesPassed = e.ev.rulesRead(c.v, c.byID)
 	if c.v.master {
 		out.Hidden = !visible || (e.ev.Fogged && len(e.ev.SeenBy) == 0)
-		out.Undoable = slices.Contains(e.hosts, lastID)
+		out.Undoable = e.undoes(lastID)
 	}
 	switch e.kind {
 	case playv1.CombatLogKind_COMBAT_LOG_KIND_ATTACK, playv1.CombatLogKind_COMBAT_LOG_KIND_ACTION,
@@ -1341,7 +1386,20 @@ func (e *logEntry) fill(c *logViewing, out *playv1.CombatLogEntry) bool {
 
 func (e *logEntry) fillEffect(c *logViewing, out *playv1.CombatLogEntry) bool {
 	c.names.s.effectLogView(c.ctx, e, out, c.v, c.byID, c.names.campaignID)
+	e.awaitedDamage(c, out.Effect)
 	return true
+}
+
+// awaitedDamage fills the line of a damage rolled after it (zoneTriggered): waiting or discarded (nobody can roll one whose creature
+// is dismissed), and the amount an attack's line gives this viewer, nothing else of the damage (RN-10).
+func (e *logEntry) awaitedDamage(c *logViewing, le *playv1.CombatLogEffect) {
+	if le != nil {
+		waiting := e.status == playv1.PendingDamageStatus_PENDING_DAMAGE_STATUS_AWAITING_ROLL
+		le.AwaitsRoll, le.Discarded = waiting && !c.target.Dismissed, waiting && c.target.Dismissed || e.status == playv1.PendingDamageStatus_PENDING_DAMAGE_STATUS_DISCARDED
+		if e.dmg != nil {
+			le.Amount = e.attackDamage(c, false, &playv1.CombatLogEntry{}).GetAmount() // its other fields are not the line's
+		}
+	}
 }
 
 func (e *logEntry) fillResource(c *logViewing, out *playv1.CombatLogEntry) bool {
@@ -1439,7 +1497,7 @@ func (e *logEntry) fillHitRider(c *logViewing, out *playv1.CombatLogEntry) bool 
 		}
 		if r.NoEffectWhy != "" && c.v.readsKeptOff(r.ConditionKey, target) {
 			out.HitRider.NoEffect = true
-			out.HitRider.NoEffectReasonMaster = c.v.noEffectReason(r.NoEffectWhy)
+			out.HitRider.NoEffectReasonMaster = c.v.noEffectReason(r.NoEffectWhy, false, target)
 		}
 		if r.ActionKey != "" && !c.v.master {
 			creatureRiderForPlayer(out.HitRider, c.v.owns(target), r)
@@ -1523,10 +1581,17 @@ func (e *logEntry) fillAttack(c *logViewing, out *playv1.CombatLogEntry) bool {
 		out.Outcome = playv1.AttackOutcome_ATTACK_OUTCOME_MISS
 		out.StoppedByReaction = len(e.stopped) > 0 || v.master // a player is not told a reaction did it (RN-20)
 	} else if e.ev.Pending != "" {
-		out.Damage = e.damage(c.dice, v.master, v.master || v.owns(c.target), v.saveDCFor(c.target), out)
-		e.dressDamage(out.Damage, v, c.dice, v.master || (c.target.Kind == kindPlayer && v.owns(c.target)), holdsHP(c.target))
+		out.Damage = e.attackDamage(c, c.dice, out)
 	}
 	return true
+}
+
+// attackDamage is the damage of an attack's line as the viewer reads it: the one rule of who reads which amount.
+func (e *logEntry) attackDamage(c *logViewing, dice bool, out *playv1.CombatLogEntry) *playv1.CombatLogDamage {
+	v := c.v
+	d := e.damage(dice, v.master, v.master || v.owns(c.target), v.saveDCFor(c.target), out)
+	e.dressDamage(d, v, dice, v.master || (c.target.Kind == kindPlayer && v.owns(c.target)), holdsHP(c.target))
+	return d
 }
 
 // attackDice are the dice of an attack: the master's and the attacker's player's.
@@ -1536,7 +1601,7 @@ func (e *logEntry) attackDice(out *playv1.CombatLogEntry, v combatViewer, actor 
 		out.AttackRoll = diceRoll(2, 20, pairOf(e.ev.D20, e.ev.D20B, e.ev.Counted), e.ev.Modifier, e.ev.Total, e.ev.Physical)
 		out.AttackRoll.CountedIndex = e.ev.Counted
 	}
-	e.ev.mark(out.AttackRoll)
+	e.ev.Mark(out.AttackRoll)
 	out.ModeChange = e.modeChange(e.ev, e.ev.ByMaster)
 	out.FavorTextPt = favorLine(e.ev, v, actor)
 	out.Reason = e.rolls.reasonOf(e.ev)
@@ -1618,6 +1683,7 @@ func (e *logEntry) fillRemoval(c *logViewing, out *playv1.CombatLogEntry) bool {
 
 func (e *logEntry) fillSpell(c *logViewing, out *playv1.CombatLogEntry) bool {
 	out.Spell = e.spellView(c.v, c.byID)
+	out.Spell.ZoneLaid = c.v.readsZoneLaid() && zonedef.Laid(c.ctx, e.ev.Key, e.ev.Placed, e.ev.Failed, c.names.rulesContent)
 	out.FavorTextPt = favorLine(e.ev, c.v, c.actor)
 	out.CreatureAction = e.creatureActionView(c.v, c.byID)
 	return true
@@ -1775,7 +1841,7 @@ func (e *logEntry) spellTargetView(v combatViewer, h castHit, caster, target pla
 	coverKey, coverSource := h.coverFor(v, e.ev.CoverUsers)
 	t.Cover, t.CoverSource = apiwords.CoverDegree(coverKey), apiwords.CoverSource(coverSource)
 	t.Hidden = v.master && h.HiddenAtCast
-	t.NoEffectReason = v.noEffectReason(h.NoEffectWhy) // of any cast, a spell's too
+	t.NoEffectReason = v.noEffectReason(h.NoEffectWhy, h.NoEffectOwn, target)
 	if cr := e.ev.CreatureAct; cr != nil && h.NoEffectWhy != "" && v.readsKeptOff(cr.ConditionKey, target) {
 		t.NoEffect = true
 	}
@@ -1814,7 +1880,7 @@ func (d *damageLog) view(v combatViewer, caster, target playdb.Combatant) *playv
 	r := d.roll
 	if v.master || v.owns(caster) { // the caster's dice, as for an attack's damage
 		out.Roll = diceRoll(r.DiceCount, r.DiceSides, r.Faces, r.Modifier, r.Total, r.Physical)
-		out.Roll.CountedDice = countedProto(r.CountedDice) // with the faces: the roller's and the master's
+		out.Roll.CountedDice = floors.DiceProto(r.CountedDice) // with the faces: the roller's and the master's
 	}
 	if d.applied != nil { // the master's apply of a character's damage
 		d.viewApplied(out, v, target)
@@ -1892,9 +1958,9 @@ func (e *logEntry) damage(dice, master, targetsOwn, showDC bool, out *playv1.Com
 	d.Amount, d.DamageTypeKey, d.DamageTypePt = e.dmg.Amount, e.dmg.DamageType, damageTypePT[e.dmg.DamageType]
 	d.CriticalRule, d.CriticalMax = apiwords.CriticalRule(e.dmg.Critical, e.dmg.CriticalMaxRule), e.dmg.CriticalMax
 	if dice {
-		d.ExtraDiceCount, d.ExtraDiceNamePt = e.dmg.ExtraDice, damagesteps.ExtraDiceName(e.dmg.ExtraDice, e.dmg.SavageDice)
+		d.ExtraDiceCount, d.ExtraDiceNamePt = e.dmg.ExtraDice, critdice.ExtraDiceName(e.dmg.ExtraDice, e.dmg.SavageDice)
 		d.Roll = diceRoll(e.dmg.DiceCount, e.dmg.DiceSides, e.dmg.Faces, e.dmg.Modifier, e.dmg.Amount, e.dmg.Physical)
-		d.Roll.CountedDice = countedProto(e.dmg.CountedDice)
+		d.Roll.CountedDice = floors.DiceProto(e.dmg.CountedDice)
 	}
 	if e.applied != nil { // the master's apply of a character's damage
 		e.damageApplied(d, master, targetsOwn, showDC)

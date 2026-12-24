@@ -15,7 +15,9 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
+	"github.com/PuraFome/meuRPG/backend/internal/play/lucky"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
@@ -82,7 +84,7 @@ func saveSpec(
 ) rollSpec {
 	return rollSpec{
 		Kind: kind, Key: key, Request: raw, Roller: heldRoller{CampaignID: m.CampaignID, CharacterID: reactor.CharacterID, UserID: m.UserID},
-		In: in, Modifier: bonus, Mode: mode, Lucky: traits.Lucky, Floor: floorFor(traits, rules.RollAppliesSave, false),
+		In: in, Modifier: bonus, Mode: mode, Lucky: traits.Lucky, Floor: floors.For(traits, rules.RollAppliesSave, false),
 		MayAsk: reactor.Kind == kindPlayer && backedByCharacter(reactor) && playedBy(reactor, m),
 	}
 }
@@ -431,7 +433,7 @@ func (s *Service) gateAsk(ctx context.Context, ae answering) (gateResult, error)
 		return gateResult{}, err
 	}
 	// A lucky roller without a die is asked only about a 1: any other roll goes on at once.
-	luckyAt := luckyIndexOf(roll.Faces, spec.Lucky)
+	luckyAt := lucky.IndexOf(roll.Faces, spec.Lucky)
 	ask, _ := ae.asksAtOnce(roll, luckyAt)
 	strokeAsk, _ := ae.asksStrokeAtOnce(roll, luckyAt)
 	if !ae.st.Holds && luckyAt == nil && !ask && !strokeAsk && ae.rerollAt(roll, luckyAt) == nil {
@@ -499,7 +501,7 @@ func (ae answering) newRoll(body []byte, roll d20Roll, luckyAt *int32) heldRoll 
 	h.IndomAsk, h.IndomFailed = ae.asksAtOnce(roll, luckyAt)
 	h.StrokeAsk, h.StrokeFailed = ae.asksStrokeAtOnce(roll, luckyAt)
 	ae.rerollAt(roll, luckyAt).keep(&h)
-	if r.Combatant != nil {
+	if r.Combatant != nil && spec.Kind != heldInitiative { // it names no combatant and no round: it never goes stale with one
 		h.CombatantID, h.EncounterID, h.Round = r.Combatant.ID, r.Combatant.EncounterID, &r.Round
 		if h.CharacterID == "" {
 			// A creature or the copy of an NPC is not backed by its character, but carries one, and the row needs it.

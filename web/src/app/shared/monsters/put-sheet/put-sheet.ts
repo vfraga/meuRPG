@@ -30,7 +30,7 @@ import { MapsClient } from '../../../core/maps/maps-client';
 import { TableRulesClient } from '../../../core/campaigns/table-rules';
 import { THEATRE_WHY, THEATRE_WHY_DIALOG } from '../../../core/combat/theatre';
 import { DiceChoice } from '../../dice-choice/dice-choice';
-import { COMBAT_MODE_OPTIONS } from '../../start-combat/start-combat-dialog';
+import { COMBAT_MODE_OPTIONS } from '../../start-combat/combat-mode-options';
 import { CountStepper } from '../../count-stepper/count-stepper';
 import { CreatureArt } from '../../creatures/creature-art';
 import { HiddenSwitch } from '../../hidden-switch/hidden-switch';

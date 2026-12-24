@@ -75,6 +75,15 @@
   <!-- A window that blocks the table is answered from the first screen: it stands above the card. -->
   <ng-container *ngTemplateOutlet="masterAfter" />
 }
+<!-- The damage of a creature that is not on turn (an opportunity attack, a legendary or a readied action), over the turn of whoever acts. -->
+<app-pending-damages
+  [attr.data-testid]="r.offturnDamages().length ? 'offturn-damages' : null"
+  [named]="true"
+  [pendings]="r.offturnDamages()"
+  [encounter]="e"
+  [campaignId]="r.campaignId()"
+  [state]="r.state()"
+/>
 @if (r.acting(); as who) {
   <!-- The master acts for a player character (C8-01, C8-02): the band, the character's economy and numbers, then its own action tabs. -->
   <app-acting-band [name]="who.label" (back)="r.actFor.set(null)" />

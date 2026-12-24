@@ -242,7 +242,7 @@ func (s *Service) planCharEffect(ctx context.Context, c *combatTx, in charEffect
 	if plan.kind, plan.seconds, err = charEffectClock(in, src); err != nil {
 		return plan, err
 	}
-	masterOnly, stored := storedAudience(effecttext.ChosenAudience(msg.GetAudience(), src.audience))
+	masterOnly, stored := effecttext.StoredAudience(effecttext.ChosenAudience(msg.GetAudience(), src.audience))
 	plan.audience = stored
 	if v := msg.PlayerVisible; v != nil {
 		plan.visible = *v
