@@ -477,7 +477,7 @@ func TestConcentrationAdvantageIsOnlyForTheSaveThatKeepsConcentration(t *testing
 		{"another Constitution save", SaveScene{Creature: caster, Ability: "con"}, []string{}, ModeNormal},
 		{"a check", SaveScene{Creature: caster, Ability: "con", Check: true, KeepsConcentration: true}, []string{}, ModeNormal},
 		{"without the switch", SaveScene{Ability: "con", KeepsConcentration: true}, []string{}, ModeNormal},
-		{"with a disadvantage", SaveScene{Creature: tired, Ability: "con", KeepsConcentration: true}, []string{SourceExhaustionSave, SourceConcentrationAdvantage}, ModeNormal},
+		{"with a disadvantage", SaveScene{Creature: tired, Ability: "con", KeepsConcentration: true}, []string{SourceConcentrationAdvantage, SourceExhaustionSave}, ModeNormal},
 	} {
 		got := SaveMode(tt.scene)
 		if !slices.Equal(kinds(got), tt.want) || Resolve(got) != tt.mode {
