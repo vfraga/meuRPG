@@ -1,0 +1,12 @@
+const L = require('./br.js'); const { prep, pg, tab } = require('./prep.js'); const T = JSON.parse(require('fs').readFileSync(process.env.HOME + '/T1.json')); const cp = require('child_process');
+const D = async (p, t) => { const d = p.locator('mat-dialog-container, mat-bottom-sheet-container, [role=dialog], .cdk-overlay-pane'); console.log('DLG', p.who, t, (await d.count()) ? (await d.last().innerText()).replace(/\n+/g, ' | ').slice(0, 1300) : '-'); };
+const py = s => console.log(cp.execSync('python3 -', { input: `from tab import *\nt = Tab('~/T1.json', 'a06-14-setup.txt'); C = t.T['ch']; T = t.T; U = T['u']\nt.e='947312ad-5dc8-4da4-98c7-b4a6a160ae8e'\n` + s }).toString());
+(async () => { const { b, r, page } = await prep(`/campaigns/${T.c}/session`, [['MESTRE', 1280, 1000], ['Pensa', 390, 844]]); const { MESTRE: m, Pensa: p } = r;
+  const tv = await page('MESTRE', 1920, 1080, `/campaigns/${T.c}/table-screen`); tv.who = 'TV'; console.log('TV fight', (await L.text(tv)).slice(0, 700)); await L.shot(tv, 'a06-tv-fight');
+  py(`t.ck('MESTRE','PCombatService/EndEncounter',encounterId=t.e)\nt.ck('MESTRE','PPlayService/SetShownImage',imageId=T['img2'],audience=dict(kind='IMAGE_AUDIENCE_KIND_WHOLE_TABLE'))`);
+  await tv.waitForTimeout(1500); console.log('TV image', (await L.text(tv)).slice(0, 300)); await p.waitForTimeout(300); await pg(p, 600); await L.shot(p, 'a06-pensa-image');
+  py(`t.ck('MESTRE','PPlayService/SetShownImage')\nt.ck('MESTRE','PPlayService/RollFreeDice',sides=20,count=1,secret=True)\nt.ck('Vela','PPlayService/RollFreeDice',sides=6,count=2)`);
+  await tv.waitForTimeout(1500); console.log('TV after hide', (await L.text(tv)).slice(0, 500)); await L.shot(tv, 'a06-tv-hidden');
+  if (await m.getByRole('button', { name: 'Voltar à sessão' }).count()) await L.tap(m, 'Voltar à sessão'); await tab(m, /Cena/); await pg(m, 2600); await L.shot(m, 'a06-m-scene-open');
+  await L.tap(m, /^Todos|Para/); await D(m, 'para'); await L.shot(m, 'a06-m-para');
+  await b.close(); })();

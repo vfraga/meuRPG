@@ -1,0 +1,8 @@
+const L = require('./br.js'); const { prep, pg, tab } = require('./prep.js'); const T = JSON.parse(require('fs').readFileSync(process.env.HOME + '/T1.json'));
+(async () => { const { b, r, page } = await prep(`/campaigns/${T.c}/session`, [['Rocha', 390, 844], ['MESTRE', 1280, 1000]]); const { Rocha: v, MESTRE: m } = r;
+  const h = await page('Pensa', 390, 844, '/'); console.log('HOME', (await L.text(h)).slice(0, 700)); await h.goto(`/campaigns/${T.c}`); await h.waitForTimeout(1500); console.log('CAMP', (await L.text(h)).slice(0, 1800));
+  await L.tap(v, /^casino Dados|^Dados/); const D = async p => { const d = p.locator('mat-dialog-container, mat-bottom-sheet-container, [role=dialog]'); return (await d.count()) ? (await d.last().innerText()).replace(/\n+/g, ' | ').slice(0, 1200) : '-'; };
+  console.log('DADOS', await D(v)); await L.shot(v, 'a06-rocha-dados'); await v.getByRole('button', { name: /^(casino )?Rolar/ }).last().click(); const t0 = Date.now(); await v.waitForTimeout(700); await L.shot(v, 'a06-rocha-tray');
+  await v.touchscreen.tap(195, 390); await v.waitForTimeout(500); console.log('after tap on the tray visible:', await v.getByText('Som dos dados').isVisible()); await v.touchscreen.tap(195, 100); await v.waitForTimeout(400); console.log('after tap outside:', await v.getByText('Som dos dados').isVisible()); await v.keyboard.press('Escape'); await v.waitForTimeout(400); console.log('after Esc:', await v.getByText('Som dos dados').isVisible(), Date.now() - t0);
+  await m.waitForTimeout(300); console.log('master tray', await m.getByText('Som dos dados').isVisible(), await m.getByText(/rolou/).allInnerTexts()); await L.shot(m, 'a06-m-other-rolled');
+  await b.close(); })();

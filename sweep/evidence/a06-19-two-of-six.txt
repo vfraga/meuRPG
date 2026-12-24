@@ -1,0 +1,4 @@
+MESTRE CloseScene {"campaignId": "fcd89f5e-ab5e-4c26-9409-c718e4c4a8fc", "idempotencyKey": "6f88e352-b73a-4cc0-8583-51d63394c01f"}
+  -> 200 {}
+MESTRE RequestGroupCheck {"skillKey": "skill:stealth", "dc": 12, "characterIds": ["eaeaf991-4195-499f-af5b-6820eae914fc", "96690aa9-bc8a-41fa-a19d-ec4b4abdbe83"], "group": true, "campaignId": "fcd89f5e-ab5e-4c26-9409-c718e4c4a8fc", "idempotencyKey": "c69b472c-8ee3-415c-b8d3-ae39492ef13b"}
+  -> 200 {"groupCheck": {"id": "92b65e0d-2b4e-47d5-9b2b-c197a3517a07", "skillKey": "skill:stealth", "skillNamePt": "Furtividade", "open": true, "dc": 12, "members": [{"characterId": "96690aa9-bc8a-41fa-a19d-ec4b4abdbe83", "name": "Folha"}, {"characterId": "eaeaf991-4195-499f-af5b-6820eae914fc", "name": "Pensa"}], "needed": 1, "verdictKnown": true, "createdAt": "2026-12-24T23:51:53.511077Z", "group": true, "askedCount": 2}}

@@ -1,0 +1,8 @@
+const L = require('./br.js'); const { prep, pg, tab } = require('./prep.js'); const T = JSON.parse(require('fs').readFileSync(process.env.HOME + '/T1.json'));
+(async () => { const { b, r } = await prep(`/campaigns/${T.c}/session`, [['Vela', 390, 844], ['Sombra', 390, 844], ['MESTRE', 1280, 900]]); const { Vela: v, Sombra: s, MESTRE: m } = r;
+  await v.waitForTimeout(1200); console.log('BTN', await L.btns(v)); const rb = v.getByRole('button', { name: /Rolar.*no app/ }); if (!(await rb.count())) await v.getByRole('button', { name: 'Rolar o teste' }).first().click(); await rb.last().click(); const t0 = Date.now(); let last = null;
+  for (let i = 0; i < 24; i++) { await v.waitForTimeout(500); const x = await v.getByText('Som dos dados').isVisible().catch(() => false); const y = await m.getByText('Som dos dados').isVisible().catch(() => false); if (x + '' + y !== last) { last = x + '' + y; console.log(Date.now() - t0, 'ms tray roller', x, 'master', y); } }
+  const c = v.getByRole('button', { name: 'Fechar a folha' }); await c.click({ timeout: 3000 }).then(() => console.log('closed'), e => console.log('still blocked', e.message.split('\n').slice(-4).join(' ')));
+  await v.locator('text=Conversa').last().click().catch(e => console.log('conv', e.message.slice(0, 200))); await v.waitForTimeout(700); console.log((await L.text(v, 'main')).slice(0, 900)); await L.shot(v, 'a06-vela-conversa');
+  await v.locator('text=Ficha').first().click().catch(() => {}); await v.waitForTimeout(700); console.log('FICHA', (await L.text(v, 'main')).slice(0, 2000)); await L.shot(v, 'a06-vela-ficha');
+  await b.close(); })();

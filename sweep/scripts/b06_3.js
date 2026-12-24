@@ -1,0 +1,11 @@
+const L = require('./br.js'); const T = JSON.parse(require('fs').readFileSync(process.env.HOME + '/T1.json'));
+const dlg = async (p, t) => { const d = p.locator('mat-dialog-container, mat-bottom-sheet-container, [role=dialog]'); const n = await d.count(); console.log(`DLG ${p.who} ${t}:`, n ? (await d.last().innerText()).replace(/\n+/g, ' | ').slice(0, 2600) : '-'); };
+(async () => { const { b, page } = await L.open(); const u = `/campaigns/${T.c}/session`;
+  const [m, br, pe] = await Promise.all([page('MESTRE', 1280, 800, u), page('Brasa', 390, 844, u), page('Pensa', 390, 844, u)]);
+  if (await m.getByRole('button', { name: 'Voltar à sessão' }).count()) await L.tap(m, 'Voltar à sessão'); for (const p of [pe, br]) if (await p.getByRole('button', { name: 'Fechar' }).count()) await L.tap(p, 'Fechar');
+  await m.getByRole('button', { name: /Grupo/ }).last().click().catch(() => m.getByRole('tab', { name: /Grupo/ }).click()); await m.waitForTimeout(700);
+  console.log('GRUPO', (await L.text(m, 'main')).slice(150, 3000)); await L.shot(m, 'a06-m-grupo');
+  await m.getByRole('tab', { name: /Cena/ }).click().catch(() => m.getByRole('button', { name: /^forum Cena|^Cena/ }).first().click()); await m.waitForTimeout(700);
+  console.log('CENA', (await L.text(m, 'main')).slice(150, 3000)); console.log('BTN', (await L.btns(m)).slice(0, 1200)); await L.shot(m, 'a06-m-cena');
+  await L.tap(m, /Pedir|Teste/); await dlg(m, 'pedir'); await L.shot(m, 'a06-m-pedir');
+  await b.close(); })();

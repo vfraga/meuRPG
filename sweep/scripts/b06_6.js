@@ -1,0 +1,10 @@
+const L = require('./br.js'); const { prep, pg, tab } = require('./prep.js'); const T = JSON.parse(require('fs').readFileSync(process.env.HOME + '/T1.json'));
+(async () => { const { b, r } = await prep(`/campaigns/${T.c}/session`, [['MESTRE', 1280, 1400], ['Brasa', 390, 844], ['Pensa', 390, 844]]); const { MESTRE: m, Brasa: br, Pensa: pe } = r;
+  await tab(m, /Cena/); await L.tap(m, /Pedir teste em grupo/);
+  const lab = async (p, x) => { await p.locator('main label', { hasText: x }).first().click(); await p.waitForTimeout(200); };
+  await lab(m, /^\s*Brasa\s*$/); await lab(m, /^\s*Pensa\s*$/); await m.locator('#gm-1-s').selectOption({ label: 'Furtividade' }).catch(async () => m.locator('select').first().selectOption({ label: 'Furtividade' }));
+  await m.locator('input[id$="-d"]').first().fill('12'); await lab(m, /Mostrar a CD/); await L.shot(m, 'a06-m-form2'); await L.tap(m, 'Pedir o teste');
+  const t = await L.text(m, 'main'); console.log('AFTER', t.slice(t.indexOf('Pedir'), t.indexOf('Pedir') + 200), '...', t.slice(t.indexOf('Teste pedido'), t.indexOf('Teste pedido') + 900));
+  await br.waitForTimeout(800); await pg(br); await L.shot(br, 'a06-brasa-asked'); await pg(pe, 700);
+  await L.tap(br, /Rolar|Digitar/); const D = async (p) => { const d = p.locator('mat-dialog-container, mat-bottom-sheet-container, [role=dialog]'); console.log('DLG', p.who, (await d.count()) ? (await d.last().innerText()).replace(/\n+/g, ' | ').slice(0, 1200) : '-'); }; await D(br); await L.shot(br, 'a06-brasa-roll');
+  await b.close(); })();

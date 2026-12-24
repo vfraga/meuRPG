@@ -1,0 +1,79 @@
+# == 22 free dice
+Brasa RollFreeDice {"sides": 6, "count": 2, "modifier": 3, "campaignId": "fcd89f5e-ab5e-4c26-9409-c718e4c4a8fc", "idempotencyKey": "986f1ab8-ff22-4458-90a5-96b392bf4a1a"}
+  -> 200 {"roll": {"id": "1538f380-6e57-4a1c-9e32-5e2655b229b2", "rollerName": "Jogador", "sides": 6, "count": 2, "modifier": 3, "dice": [{"face": 5}, {"face": 1}], "total": 9, "formula": "2d6 + 3", "logText": "Rolagem livre · Jogador: 2d6 + 3 = 9 (5, 1)", "createdAt": "2026-12-24T23:44:17.218642719Z"}}
+#   Brasa {'sides': 6, 'count': 2, 'modifier': 3}: {"roll": {"id": "1538f380-6e57-4a1c-9e32-5e2655b229b2", "rollerName": "Jogador", "sides": 6, "count": 2, "modifier": 3, "dice": [{"face": 5}, {"face": 1}], "total": 9, "formula": "2d6 + 3", "logText": "Rolagem livre · Jogador: 2d6 + 3 = 9 (5, 1)", "createdAt": "2026-12-24T23:44:17.218642719Z"}}
+Pensa RollFreeDice {"sides": 100, "count": 1, "campaignId": "fcd89f5e-ab5e-4c26-9409-c718e4c4a8fc", "idempotencyKey": "cf629142-566a-477c-ad54-cc323aa68b06"}
+  -> 200 {"roll": {"id": "c563fd3c-a94c-463f-8d82-6ead57a457cb", "rollerName": "Jogador", "sides": 100, "count": 1, "dice": [{"face": 14}], "total": 14, "formula": "1d100", "logText": "Rolagem livre · Jogador: 1d100 = 14 (14)", "createdAt": "2026-12-24T23:44:17.239203952Z"}}
+#   Pensa {'sides': 100, 'count': 1}: {"roll": {"id": "c563fd3c-a94c-463f-8d82-6ead57a457cb", "rollerName": "Jogador", "sides": 100, "count": 1, "dice": [{"face": 14}], "total": 14, "formula": "1d100", "logText": "Rolagem livre · Jogador: 1d100 = 14 (14)", "createdAt": "2026-12-24T23:44:17.239203952Z"}}
+Pensa RollFreeDice {"sides": 20, "count": 1, "mode": "FREE_ROLL_MODE_ADVANTAGE", "modifier": 5, "campaignId": "fcd89f5e-ab5e-4c26-9409-c718e4c4a8fc", "idempotencyKey": "a928023b-36e5-4c09-8551-080fec333a67"}
+  -> 200 {"roll": {"id": "565e39da-acfc-4727-a246-18cd7ce823ba", "rollerName": "Jogador", "sides": 20, "count": 1, "modifier": 5, "mode": "FREE_ROLL_MODE_ADVANTAGE", "dice": [{"face": 10}, {"face": 6, "discarded": true}], "total": 15, "formula": "1d20 + 5 com vantagem", "logText": "Rolagem livre · Jogador: 1d20 + 5 com vantagem = 15 (10, 6 descartado)", "createdAt": "2026-12-24T23:44:17.257705801Z"}}
+#   Pensa {'sides': 20, 'count': 1, 'mode': 'FREE_ROLL_MODE_ADVANTAGE', 'modifier': 5}: {"roll": {"id": "565e39da-acfc-4727-a246-18cd7ce823ba", "rollerName": "Jogador", "sides": 20, "count": 1, "modifier": 5, "mode": "FREE_ROLL_MODE_ADVANTAGE", "dice": [{"face": 10}, {"face": 6, "discarded": true}], "total": 15, "formula": "1d20 + 5 com vantagem", "logText": "Rolagem livre · Jogador: 1
+MESTRE RollFreeDice {"sides": 20, "count": 1, "secret": true, "campaignId": "fcd89f5e-ab5e-4c26-9409-c718e4c4a8fc", "idempotencyKey": "82a80bb6-1c0b-4f14-ace8-e578fa1eace9"}
+  -> 200 {"roll": {"id": "b7342bb4-e15e-4b0a-9052-5d0f72dcd14e", "rollerName": "Mestre", "byMaster": true, "secret": true, "sides": 20, "count": 1, "dice": [{"face": 19}], "total": 19, "formula": "1d20", "logText": "Rolagem livre · Mestre: 1d20 = 19 (19)", "createdAt": "2026-12-24T23:44:17.274688435Z"}}
+#   MESTRE {'sides': 20, 'count': 1, 'secret': True}: {"roll": {"id": "b7342bb4-e15e-4b0a-9052-5d0f72dcd14e", "rollerName": "Mestre", "byMaster": true, "secret": true, "sides": 20, "count": 1, "dice": [{"face": 19}], "total": 19, "formula": "1d20", "logText": "Rolagem livre · Mestre: 1d20 = 19 (19)", "createdAt": "2026-12-24T23:44:17.274688435Z"}}
+Pensa RollFreeDice {"sides": 20, "count": 1, "secret": true, "campaignId": "fcd89f5e-ab5e-4c26-9409-c718e4c4a8fc", "idempotencyKey": "4790bcf2-69ac-42c2-819b-4f413299e857"}
+  -> 403 {"code": "permission_denied", "message": "only the master may roll in secret"}
+#   Pensa {'sides': 20, 'count': 1, 'secret': True}: permission_denied [] only the master may roll in secret
+Pensa RollFreeDice {"sides": 6, "count": 0, "campaignId": "fcd89f5e-ab5e-4c26-9409-c718e4c4a8fc", "idempotencyKey": "ce7eb98a-859b-47fd-8d89-714079cc219c"}
+  -> 400 {"code": "invalid_argument", "message": "count must be 1 to 20"}
+#   Pensa {'sides': 6, 'count': 0}: invalid_argument [] count must be 1 to 20
+Pensa RollFreeDice {"sides": 7, "count": 2, "campaignId": "fcd89f5e-ab5e-4c26-9409-c718e4c4a8fc", "idempotencyKey": "a23bcaac-81ef-46b4-848e-9ada2527d00a"}
+  -> 400 {"code": "invalid_argument", "message": "sides must be 4, 6, 8, 10, 12, 20 or 100"}
+#   Pensa {'sides': 7, 'count': 2}: invalid_argument [] sides must be 4, 6, 8, 10, 12, 20 or 100
+Pensa RollFreeDice {"sides": 1000, "count": 1000, "campaignId": "fcd89f5e-ab5e-4c26-9409-c718e4c4a8fc", "idempotencyKey": "bc16192e-0e9e-427d-8056-dada4d76915a"}
+  -> 400 {"code": "invalid_argument", "message": "sides must be 4, 6, 8, 10, 12, 20 or 100"}
+#   Pensa {'sides': 1000, 'count': 1000}: invalid_argument [] sides must be 4, 6, 8, 10, 12, 20 or 100
+Pensa RollFreeDice {"sides": 6, "count": 2, "mode": "FREE_ROLL_MODE_ADVANTAGE", "campaignId": "fcd89f5e-ab5e-4c26-9409-c718e4c4a8fc", "idempotencyKey": "3cf24a96-7119-4d1b-b3a0-f20f1b300574"}
+  -> 400 {"code": "invalid_argument", "message": "advantage and disadvantage are for a single d20 only"}
+#   Pensa {'sides': 6, 'count': 2, 'mode': 'FREE_ROLL_MODE_ADVANTAGE'}: invalid_argument [] advantage and disadvantage are for a single d20 only
+Pensa RollFreeDice {"sides": 6, "count": 20, "modifier": 21, "campaignId": "fcd89f5e-ab5e-4c26-9409-c718e4c4a8fc", "idempotencyKey": "1047264c-64e4-444b-bb8f-d9b13bfbb542"}
+  -> 400 {"code": "invalid_argument", "message": "modifier must be -20 to +20"}
+#   Pensa {'sides': 6, 'count': 20, 'modifier': 21}: invalid_argument [] modifier must be -20 to +20
+#   list MESTRE: []
+#   list Vela: []
+Vela RollFreeDice {"sides": 20, "count": 1, "idempotencyKey": "a1a602f1-347b-4732-9eaa-18d1524f1442", "campaignId": "fcd89f5e-ab5e-4c26-9409-c718e4c4a8fc"}
+  -> 200 {"roll": {"id": "cab4c99d-5b27-40a0-86c4-0246f8a3affe", "rollerName": "Jogador", "sides": 20, "count": 1, "dice": [{"face": 1}], "total": 1, "formula": "1d20", "logText": "Rolagem livre · Jogador: 1d20 = 1 (1)", "createdAt": "2026-12-24T23:44:17.354133Z"}}
+Vela RollFreeDice {"sides": 20, "count": 1, "idempotencyKey": "a1a602f1-347b-4732-9eaa-18d1524f1442", "campaignId": "fcd89f5e-ab5e-4c26-9409-c718e4c4a8fc"}
+  -> 200 {"roll": {"id": "cab4c99d-5b27-40a0-86c4-0246f8a3affe", "rollerName": "Jogador", "sides": 20, "count": 1, "dice": [{"face": 1}], "total": 1, "formula": "1d20", "logText": "Rolagem livre · Jogador: 1d20 = 1 (1)", "createdAt": "2026-12-24T23:44:17.354133Z"}}
+Vela RollFreeDice {"sides": 20, "count": 1, "idempotencyKey": "a1a602f1-347b-4732-9eaa-18d1524f1442", "campaignId": "fcd89f5e-ab5e-4c26-9409-c718e4c4a8fc"}
+  -> 200 {"roll": {"id": "cab4c99d-5b27-40a0-86c4-0246f8a3affe", "rollerName": "Jogador", "sides": 20, "count": 1, "dice": [{"face": 1}], "total": 1, "formula": "1d20", "logText": "Rolagem livre · Jogador: 1d20 = 1 (1)", "createdAt": "2026-12-24T23:44:17.354133Z"}}
+Vela RollFreeDice {"sides": 20, "count": 1, "idempotencyKey": "a1a602f1-347b-4732-9eaa-18d1524f1442", "campaignId": "fcd89f5e-ab5e-4c26-9409-c718e4c4a8fc"}
+  -> 200 {"roll": {"id": "cab4c99d-5b27-40a0-86c4-0246f8a3affe", "rollerName": "Jogador", "sides": 20, "count": 1, "dice": [{"face": 1}], "total": 1, "formula": "1d20", "logText": "Rolagem livre · Jogador: 1d20 = 1 (1)", "createdAt": "2026-12-24T23:44:17.354133Z"}}
+#   double tap: ['cab4c99d-5b27-40a0-86c4-0246f8a3affe', 'cab4c99d-5b27-40a0-86c4-0246f8a3affe', 'cab4c99d-5b27-40a0-86c4-0246f8a3affe', 'cab4c99d-5b27-40a0-86c4-0246f8a3affe']
+# == 19 notes
+Pensa CreateNote {"text": "O anel do Tobias", "campaignId": "fcd89f5e-ab5e-4c26-9409-c718e4c4a8fc", "idempotencyKey": "11b1aaf9-d09f-4ef6-8da2-b1278e7cde82"}
+  -> 200 {"note": {"id": "ef47e146-7908-46f9-ac68-6c888fed8c74", "kind": "NOTE_KIND_NOTE", "text": "O anel do Tobias", "createdAt": "2026-12-24T23:44:17.396232Z", "updatedAt": "2026-12-24T23:44:17.396232Z"}}
+MESTRE ListNotes {"campaignId": "fcd89f5e-ab5e-4c26-9409-c718e4c4a8fc"}
+  -> 404 {"code": "not_found", "message": "note not found"}
+Pensa ListNotes {"campaignId": "fcd89f5e-ab5e-4c26-9409-c718e4c4a8fc"}
+  -> 200 {"notes": [{"id": "ef47e146-7908-46f9-ac68-6c888fed8c74", "kind": "NOTE_KIND_NOTE", "text": "O anel do Tobias", "createdAt": "2026-12-24T23:44:17.396232Z", "updatedAt": "2026-12-24T23:44:17.396232Z"}], "noteCount": 1, "maxNotes": 300}
+Brasa ListNotes {"campaignId": "fcd89f5e-ab5e-4c26-9409-c718e4c4a8fc"}
+  -> 200 {"maxNotes": 300}
+# two tabs edit one note
+Pensa UpdateNote {"noteId": "ef47e146-7908-46f9-ac68-6c888fed8c74", "text": "O anel do Tobias é de prata", "campaignId": "fcd89f5e-ab5e-4c26-9409-c718e4c4a8fc", "idempotencyKey": "321bf6c3-36db-468e-babe-da0473d8449c"}
+  -> 200 {"note": {"id": "ef47e146-7908-46f9-ac68-6c888fed8c74", "kind": "NOTE_KIND_NOTE", "text": "O anel do Tobias é de prata", "createdAt": "2026-12-24T23:44:17.396232Z", "updatedAt": "2026-12-24T23:44:17.449555Z"}}
+Pensa UpdateNote {"noteId": "ef47e146-7908-46f9-ac68-6c888fed8c74", "text": "O anel do Tobias: aba 2", "campaignId": "fcd89f5e-ab5e-4c26-9409-c718e4c4a8fc", "idempotencyKey": "59d6ba74-0e35-40ae-b7b9-aa243018ae1c"}
+  -> 200 {"note": {"id": "ef47e146-7908-46f9-ac68-6c888fed8c74", "kind": "NOTE_KIND_NOTE", "text": "O anel do Tobias: aba 2", "createdAt": "2026-12-24T23:44:17.396232Z", "updatedAt": "2026-12-24T23:44:17.467232Z"}}
+Pensa ListNotes {"campaignId": "fcd89f5e-ab5e-4c26-9409-c718e4c4a8fc"}
+  -> 200 {"notes": [{"id": "ef47e146-7908-46f9-ac68-6c888fed8c74", "kind": "NOTE_KIND_NOTE", "text": "O anel do Tobias: aba 2", "createdAt": "2026-12-24T23:44:17.396232Z", "updatedAt": "2026-12-24T23:44:17.467232Z"}], "noteCount": 1, "maxNotes": 300}
+# == 14/15 pass the Inspiration
+MESTRE GrantFavor {"characterId": "d7924d03-4189-4f9e-97e8-0b87978749f8", "campaignId": "fcd89f5e-ab5e-4c26-9409-c718e4c4a8fc", "idempotencyKey": "40182f12-ea33-4f70-87c8-24586101f5c2"}
+  -> 200 {}
+Brasa PassFavor {"fromCharacterId": "d7924d03-4189-4f9e-97e8-0b87978749f8", "toCharacterId": "5f66a9be-cbd0-49c6-b29b-2dba536ee6c8", "campaignId": "fcd89f5e-ab5e-4c26-9409-c718e4c4a8fc", "idempotencyKey": "8fc4f137-0219-4a3a-8477-f6293fcd3ba7"}
+  -> 200 {"pass": {"id": "00b2c4a8-0e4e-468c-9db1-c7efefff1fb0", "fromCharacterId": "d7924d03-4189-4f9e-97e8-0b87978749f8", "fromName": "Brasa", "toCharacterId": "5f66a9be-cbd0-49c6-b29b-2dba536ee6c8", "toName": "Vela", "status": "FAVOR_PASS_STATUS_PENDING"}}
+#   favor MESTRE: {"holders": [{"characterId": "d7924d03-4189-4f9e-97e8-0b87978749f8", "characterName": "Brasa"}], "passes": [{"id": "00b2c4a8-0e4e-468c-9db1-c7efefff1fb0", "fromCharacterId": "d7924d03-4189-4f9e-97e8-0b87978749f8", "fromName": "Brasa", "toCharacterId": "5f66a9be-cbd0-49c6-b29b-2dba536ee6c8", "toName": "Vela", "status": "FAVOR_PASS_STATUS_PENDING"}]}
+#   favor Brasa: {"holders": [{"characterId": "d7924d03-4189-4f9e-97e8-0b87978749f8", "characterName": "Brasa"}], "passes": [{"id": "00b2c4a8-0e4e-468c-9db1-c7efefff1fb0", "fromCharacterId": "d7924d03-4189-4f9e-97e8-0b87978749f8", "fromName": "Brasa", "toCharacterId": "5f66a9be-cbd0-49c6-b29b-2dba536ee6c8", "toName": "Vela", "status": "FAVOR_PASS_STATUS_PENDING"}]}
+#   favor Vela: {}
+MESTRE AnswerFavorPass {"passId": "00b2c4a8-0e4e-468c-9db1-c7efefff1fb0", "accept": true, "campaignId": "fcd89f5e-ab5e-4c26-9409-c718e4c4a8fc", "idempotencyKey": "625ed75a-e361-459e-8795-0515740279cf"}
+  -> 200 {"pass": {"id": "00b2c4a8-0e4e-468c-9db1-c7efefff1fb0", "fromCharacterId": "d7924d03-4189-4f9e-97e8-0b87978749f8", "fromName": "Brasa", "toCharacterId": "5f66a9be-cbd0-49c6-b29b-2dba536ee6c8", "toName": "Vela", "status": "FAVOR_PASS_STATUS_ACCEPTED"}}
+MESTRE AnswerFavorPass {"passId": "00b2c4a8-0e4e-468c-9db1-c7efefff1fb0", "accept": true, "campaignId": "fcd89f5e-ab5e-4c26-9409-c718e4c4a8fc", "idempotencyKey": "ae8c6e59-5d9a-4b8f-aa9e-8744b4391297"}
+  -> 400 {"code": "failed_precondition", "message": "the ask was already answered or canceled", "details": [{"type": "meurpg.play.v1.FavorBlocked", "value": "CAs", "debug": {"reason": "FAVOR_BLOCKED_REASON_PASS_CLOSED"}}]}
+#   favor MESTRE: {"holders": [{"characterId": "5f66a9be-cbd0-49c6-b29b-2dba536ee6c8", "characterName": "Vela"}]}
+#   favor Brasa: {}
+#   favor Vela: {"holders": [{"characterId": "5f66a9be-cbd0-49c6-b29b-2dba536ee6c8", "characterName": "Vela"}]}
+# == 7 help outside a fight
+Folha Help {"encounterId": "fda2a1e1-07bb-465a-a10f-4738836ee5fb", "combatantId": "96690aa9-bc8a-41fa-a19d-ec4b4abdbe83", "kind": "HELP_KIND_CHECK", "allyId": "eaeaf991-4195-499f-af5b-6820eae914fc", "taskKey": "skill:arcana", "campaignId": "fcd89f5e-ab5e-4c26-9409-c718e4c4a8fc", "idempotencyKey": "c61ef6d1-dd9e-4903-8b91-843747ffb631"}
+  -> 404 {"code": "not_found", "message": "encounter not found"}
+# == 27 passive perception for the master
+MESTRE GetTrapNoticers {"mapId": "220b20e0-8389-4516-96ca-467806bcce4d", "campaignId": "fcd89f5e-ab5e-4c26-9409-c718e4c4a8fc"}
+  -> 404 {"code": "not_found", "message": "point not found"}

@@ -1,0 +1,8 @@
+const L = require('./br.js'); const { prep, pg, tab, D, py } = require('./prep.js'); const T = JSON.parse(require('fs').readFileSync(process.env.HOME + '/T1.json'));
+(async () => { const { b, r } = await prep(`/campaigns/${T.c}/session`, [['MESTRE', 1280, 1000], ['Pensa', 390, 844], ['Brasa', 390, 844]]); const { MESTRE: m, Pensa: p, Brasa: br } = r;
+  await tab(m, /Cena/); await L.tap(m, 'Dispensar');
+  py('~/T1.json', 'a06-16.txt', `r=t.ck('MESTRE','PContestService/RequestGroupCheck',skillKey='skill:insight',dc=12,characterIds=[C['Pensa'],C['Folha']],group=False); i=r['groupCheck']['id']\nt.ck('Pensa','PContestService/RollGroupCheck',groupCheckId=i,roll=dict(d20Faces=dict(faces=[14])))\nt.ck('Folha','PContestService/RollGroupCheck',groupCheckId=i,roll=dict(d20Faces=dict(faces=[4])))`);
+  await m.waitForTimeout(900); let t = await L.text(m, 'main'); let i = t.indexOf('Teste pedido'); console.log('OPEN', t.slice(i, i + 500)); await m.getByText('Teste pedido').first().scrollIntoViewIfNeeded(); await L.shot(m, 'a06-m-asked-open');
+  await L.tap(m, /^Encerrar/); await m.waitForTimeout(500); t = await L.text(m, 'main'); i = t.indexOf('Teste pedido'); console.log('CLOSED', t.slice(i, i + 300)); await m.getByText('Teste pedido').first().scrollIntoViewIfNeeded().catch(() => {}); await L.shot(m, 'a06-m-asked-closed'); await pg(p, 400);
+  await m.getByText('Para', { exact: true }).last().locator('xpath=..').getByRole('button').click().catch(e => console.log('para', e.message.slice(0, 80))); await m.waitForTimeout(500); await D(m, 'para'); await L.shot(m, 'a06-m-para');
+  await b.close(); })();
