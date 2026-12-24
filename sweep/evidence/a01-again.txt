@@ -1,0 +1,2 @@
+before {"map":true,"v":["Orfeu 9+0 ex0 s2,0","Folha 20+4 ex1 s0,0","Zoraide 31+0 ex0 s","Pilar 39+0 ex0 s","Bento 31+0 ex0 s0,0"],"casts":["spell:fog-cloud"],"scene":"Altar","tok":"Orfeu@2,8 Folha@3,5 Zoraide@4,5 Pilar@5,5 Bento@6,5 | pts: ","msgs":0,"eff":0}
+after {"map":false,"v":["Orfeu 9+0 ex0 s2,0","Folha 20+4 ex1 s0,0","Zoraide 31+0 ex0 s","Pilar 39+0 ex0 s","Bento 31+0 ex0 s0,0"],"casts":["spell:fog-cloud"],"scene":null,"tok":"Orfeu@2,8 Folha@3,5 Zoraide@4,5 Pilar@5,5 Bento@6,5 | pts: ","msgs":0,"eff":0}

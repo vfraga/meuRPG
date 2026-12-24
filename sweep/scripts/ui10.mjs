@@ -1,0 +1,13 @@
+// A01 18, 25: the ended page when a new session starts; the wrong account on an invite and on a claim link; names.
+import { open, shot, text, tap, btns, login, browser, settle } from './ui.mjs'; import { st, P, show, makeChar, PARTY, signIn, key, sheetOf, choices } from './st.mjs';
+const ck = await signIn('devidp-sessoes'); const M = new P('M', st.ck[0]), A = new P('A', ck);
+const cid = (await M.c('Campaign/CreateCampaign', { name: 'Conta errada', xpMode: 'XP_MODE_ENEMIES', key: true })).campaign.id; M.cid = A.cid = cid; const i = await M.c('Campaign/CreateInvite', { maxUses: 5, expiresIn: '3600s' }); await A.c('Campaign/AcceptInvite', { campaignId: undefined, token: i.token });
+await makeChar(A, cid, PARTY.mago, 4); const s = await M.c('Play/StartGameSession', { key: true }); const a = await open(ck, { path: `/campaigns/${cid}/session`, phone: true }); await M.c('Play/EndGameSession', { gameSessionId: s.gameSession.id }); await a.waitForTimeout(1500); await M.c('Play/StartGameSession', { key: true });
+const ref = (await M.c('Character/ListCharacters')).characters.length; const sheet = sheetOf(PARTY.bruxo, 4); const res = (await M.c('Character/CreateCharacter', { kind: 'CHARACTER_KIND_PLAYER', name: 'Zoraide', sheet: { full: sheet }, forPlayer: true, key: true })).character; const l = await M.c('Character/CreateClaimLink', { characterId: res.id, validityDays: 7 });
+// the wrong account is signed in already on this browser
+const w = await open(st.ck[6], { path: '/invite#t=' + i.token, phone: true }); show('invite, signed in with another account', new URL(w.url()).pathname + ' ' + await text(w, 700)); show('btns', await btns(w)); await shot(w, '60-wrong');
+const c = await open(st.ck[4], { path: '/claim#t=' + l.token, phone: true }); show('claim signed in', await text(c, 700)); show('btns', await btns(c)); await shot(c, '61-claim', true);
+await tap(c, /N.o . voc/i); await settle(c); show('switch', c.url().replace(/[?#].*/, '') + ' ' + await text(c, 300)); if (/idp/.test(c.url())) { await login(c, 'devidp-jogador'); show('after the switch', new URL(c.url()).pathname + ' ' + await text(c, 500)); }
+await tap(c, 'Assumir este personagem'); await settle(c); show('claimed', new URL(c.url()).pathname + ' ' + await text(c, 700)); await shot(c, '62-claimed', true);
+await c.goto('http://localhost:8080/claim#t=' + l.token); await c.reload(); await settle(c); show('same link again', await text(c, 500)); await shot(c, '63-claim-again');
+await a.waitForTimeout(20000); show('A on the ended page ~35 s after the new start', await text(a, 500)); await shot(a, '64-a-ended-new'); await browser.close();

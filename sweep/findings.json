@@ -1,0 +1,207 @@
+[
+  {
+    "id": "p1-A01-1",
+    "area": "A01",
+    "situation": 2,
+    "title": "The waiting player is never told that the master approved the character, and the master is never told that somebody waits: both pages stay as they were until a reload",
+    "kind": "confusing",
+    "often": "now and then",
+    "steps": [
+      "The master has the campaign page open; a player accepts an invite with approval and creates a character",
+      "Wait 12 s: the master's page shows nothing; after a reload it says \"Orfeu espera a sua aprovação\"",
+      "The master approves; the player looks at the campaign page on a phone",
+      "Wait 12 s, then start the session and wait 32 s more",
+      "The player leaves the tab and comes back to it: the same"
+    ],
+    "got": "The player still reads \"Esperando a aprovação do mestre\" 44 s later, although the header already shows \"Ao vivo\". Only a reload shows \"Entrar na sessão\".",
+    "should": "Both pages move on by themselves, or say how to look again.",
+    "source": "How a table plays: on the first night everybody waits on this page. Nothing in rules.md or MR-024 decides it. RN-06 promises that only for the session strip (\"without a reload\"), and the approved player's strip did not appear either.",
+    "evidence": "sweep/evidence/10-m-pending.png, sweep/evidence/11-a-approved-stale.png, sweep/scripts/ui3.mjs, sweep/scripts/ui5.mjs",
+    "by_hand": "Everybody reloads the page.",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A01-2",
+    "area": "A01",
+    "situation": 9,
+    "title": "A character made while the session runs does not appear in the master's open \"Grupo\" until the master reloads",
+    "kind": "confusing",
+    "often": "now and then",
+    "steps": [
+      "The master is on the session page, tab \"Grupo\"",
+      "A member without a character creates one",
+      "Wait 11 s; leave the tab and come back"
+    ],
+    "got": "\"Grupo\" lists only the others. After a reload the new character is there. The \"Iniciar combate\" panel, opened fresh, does list it.",
+    "should": "The new character is in the group by itself, as every other change of the live page.",
+    "source": "MR-012: \"the player's phone shows the change without reloading the page\" is said of tokens and damage; for the arrival of a character this is how a table plays.",
+    "evidence": "sweep/scripts/ui4.mjs, sweep/scripts/ui5.mjs",
+    "by_hand": "The master reloads the page.",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A01-3",
+    "area": "A01",
+    "situation": 1,
+    "title": "Nobody is asked for a name when joining, so the master reads five times \"Sem nome no perfil\" and cannot tell who is who",
+    "kind": "confusing",
+    "often": "now and then",
+    "steps": [
+      "A new person opens the invite on a phone, signs in and lands on \"Criar personagem\"",
+      "The master opens the campaign page"
+    ],
+    "got": "The list \"Membros\" says \"Sem nome no perfil\" for each person, the characters are \"de um jogador sem nome\", the pending row is \"Jogador sem nome\". The way to a name is a line lower down on the player's campaign page (\"Escolher o nome que a mesa vê\") and the profile.",
+    "should": "The person is asked once how the table calls them, or the master can tell the rows apart when approving or removing somebody.",
+    "source": "How a table plays: the master approves and removes people by these rows. The profile page says why the login name is not used, which is right; nothing asks for another.",
+    "evidence": "sweep/evidence/10-m-pending.png, sweep/scripts/ui1.mjs, sweep/scripts/ui2.mjs",
+    "by_hand": "Each player sets a name in the profile (3 taps), once the master has told them to.",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A01-4",
+    "area": "A01",
+    "situation": 25,
+    "title": "Opening an invite in a browser signed in with the wrong account joins the campaign at once, without asking and without saying which account it is",
+    "kind": "confusing",
+    "often": "now and then",
+    "steps": [
+      "A phone is signed in with another account",
+      "Open the invite link"
+    ],
+    "got": "The page goes straight to the campaign: that account is a member and one use of the invite is spent (the default invite has one use). No page names the account. A claim link opened the same way does ask, with \"Não é você? Entrar com outra conta\".",
+    "should": "The person sees who is about to join and can switch the account, as on the claim card.",
+    "source": "Situation 25; MR-049 gives the claim card \"Não é você? Entrar com outra conta\", and MR-003 has no such line for the invite.",
+    "evidence": "sweep/evidence/60-wrong.png, sweep/scripts/ui10.mjs",
+    "by_hand": "The master makes another invite; the wrong account stays a member (p1-A01-5).",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A01-5",
+    "area": "A01",
+    "situation": 21,
+    "title": "Nobody can take a person out of a campaign, and nobody can leave one",
+    "kind": "missing",
+    "often": "rare",
+    "steps": [
+      "The master opens \"Membros\": the rows of the members have no control; only a pending person without a character has \"Remover\"",
+      "The same call for a member is refused: \"only a pending member without a character can be removed here\"",
+      "The player's campaign page has no way out either"
+    ],
+    "got": "A friend who used a plain invite by mistake, a player who gave up, or a second account of the same person stays for good, reads the live session and what the table reads.",
+    "should": "The master can remove a member and keep the character; a player can leave.",
+    "source": "How a table plays. rules.md and stories.md name no way out for an active member, and do not say that there should be none.",
+    "evidence": "sweep/evidence/a01-roles.txt, sweep/evidence/10-m-pending.png",
+    "by_hand": "none",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A01-6",
+    "area": "A01",
+    "situation": 3,
+    "title": "A person the master refused gets back in with the same link",
+    "kind": "false",
+    "often": "rare",
+    "steps": [
+      "The master makes an invite with approval and 3 uses; a player accepts it and creates a character",
+      "The master refuses the character (\"Recusar personagem\")",
+      "The player opens the same link again"
+    ],
+    "got": "The player is pending again and can send another character.",
+    "should": "The refused player needs a new invite.",
+    "source": "rules.md, RN-15: \"\\\"Recusar personagem\\\" deletes the character and the pending membership, and the player needs a new invite\". MR-024 says \"needs a new invite to try again\".",
+    "evidence": "sweep/evidence/a01-join.txt (\"B same link\")",
+    "by_hand": "The master revokes the invite (2 taps) and makes one for the others.",
+    "sure": "yes, with an invite of more than one use. The sentence may have been written for the default invite of one use."
+  },
+  {
+    "id": "p1-A01-7",
+    "area": "A01",
+    "situation": 18,
+    "title": "After the session ended by mistake and started again, a player who stayed on the page is told nothing: \"Sessão encerrada\", with no \"Ao vivo\" and no notice",
+    "kind": "false",
+    "often": "rare",
+    "steps": [
+      "A player is on the session page; the master ends the session",
+      "The master starts a new one at once",
+      "The player waits 66 s, then taps \"Fechar\""
+    ],
+    "got": "\"A sessão acabou\", then \"Sessão 1 encerrada\". The bar has no \"Ao vivo\" link, which every other page shows within 30 s. The player gets in only by going back to the campaign.",
+    "should": "The \"Ao vivo\" link shows within 30 s, or the page opens the new session by itself.",
+    "source": "rules.md, RN-06: \"The notice appears under the app bar, with an \\\"Ao vivo\\\" link in the bar. The app looks for open sessions every 30 seconds while the tab is visible.\" MR-011: with no open session \"the page opens the session by itself when the master starts it\".",
+    "evidence": "sweep/evidence/64-a-ended-new.png, sweep/scripts/ui10.mjs, sweep/scripts/ui11.mjs",
+    "by_hand": "The master tells the players to go back to the campaign (2 taps each).",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A01-8",
+    "area": "A01",
+    "situation": 13,
+    "title": "When the network fails for a moment just as the turn comes, the phone says \"Sua vez\" and refuses every attack with \"Não é a sua vez\" for up to half a minute",
+    "kind": "confusing",
+    "often": "now and then",
+    "steps": [
+      "A fight; the phone of the next player loses its requests for 2.5 s while the live stream holds",
+      "The turn passes to that player; the network is back"
+    ],
+    "got": "The header says \"Sua vez, Orfeu\" and offers \"Encerrar turno\", while each attack and spell says \"Não é a sua vez\" and cannot be used. After 11 s it is still so; between 11 s and 36 s it heals by itself; a reload heals it at once. A network that is cut whole comes back clean in 5 s.",
+    "should": "The page asks again as soon as the network answers, or says that it is loading.",
+    "source": "MR-012: \"Given the connection drops, when the player looks at the page, then it says \\\"Reconectando…\\\"\". Here nothing says so and the page contradicts itself.",
+    "evidence": "sweep/evidence/42-a-blip.png, sweep/evidence/a01-blip.txt, sweep/scripts/ui8.mjs",
+    "by_hand": "The player waits or reloads.",
+    "sure": "yes, three times, with requests failed on purpose in the browser"
+  },
+  {
+    "id": "p1-A01-9",
+    "area": "A01",
+    "situation": 17,
+    "title": "Each new session starts with no map and no scene: the master has to choose the map of last week again",
+    "kind": "by-hand",
+    "often": "each session",
+    "steps": [
+      "A session with a current map, an open scene, hit points, slots, exhaustion and a concentration",
+      "End it and start a new one"
+    ],
+    "got": "Hit points, slots, exhaustion, the concentration and the places of the tokens are as they were. The current map is empty (\"O mestre ainda não escolheu um mapa\") and the scene is closed.",
+    "should": "The table goes on where it stopped, or the master is offered the last map.",
+    "source": "How a table plays; no sentence of rules.md says that the current map ends with the session.",
+    "evidence": "sweep/evidence/a01-again.txt",
+    "by_hand": "\"Mapa atual\", then the map: 2 taps. The scene: 3 or 4 taps.",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A01-10",
+    "area": "A01",
+    "situation": 26,
+    "title": "Somebody whose sign-in ended during the evening reads \"Sua sessão acabou. Entre de novo\" on the live page, with no button to sign in, under a header that still says \"Ao vivo\"",
+    "kind": "confusing",
+    "often": "rare",
+    "steps": [
+      "A player types a line in \"Conversa\"; from another device they use \"Sair dos outros dispositivos\"",
+      "Tap \"Enviar\""
+    ],
+    "got": "\"Não foi enviada. Sua sessão acabou. Entre de novo para continuar.\" and \"Tentar de novo\". \"Sessão\" is also the word for the evening's game. \"Entrar\" exists only inside the closed menu. Without a tap nothing on the page says anything for at least 30 s.",
+    "should": "The sentence names the account (\"Você saiu da conta\") and has the button beside it.",
+    "source": "How a table plays. The typed line itself is kept, which is right.",
+    "evidence": "sweep/evidence/71-a-out.png, sweep/evidence/83-a-menu.png, sweep/scripts/ui11.mjs, sweep/scripts/ui13.mjs",
+    "by_hand": "Reload the page: it goes to the sign-in, and the typed line is lost.",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A01-11",
+    "area": "A01",
+    "situation": 22,
+    "title": "A character that a player made cannot be given to another person, nor to the same person's other account",
+    "kind": "missing",
+    "often": "rare",
+    "steps": [
+      "A player made a character with the ordinary invite",
+      "The master tries \"Devolver à reserva\": the sheet does not offer it, and the call answers CHARACTER_BLOCKED_REASON_NOT_CLAIMED"
+    ],
+    "got": "Only characters the master made as reserved can change hands. The master can play it in a fight (\"Agir por Orfeu\").",
+    "should": "The master can hand any character of the campaign over, in this campaign.",
+    "source": "MR-049 gives \"Devolver à reserva\" to a claimed character only; it does not say why a player's own is left out.",
+    "evidence": "sweep/evidence/a01-roles.txt",
+    "by_hand": "The master makes the whole sheet again as reserved and marks the old one dead.",
+    "sure": "yes"
+  }
+]

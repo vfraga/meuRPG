@@ -1,0 +1,4 @@
+// A01 26: the sign-in ends while the page is open; what the page says and offers, for a player in a session.
+import { open, shot, text, tap, btns, browser, settle } from './ui.mjs'; import { st, P, show, signIn } from './st.mjs';
+const ck = await signIn('devidp-jogador'); const c = (await new P('x', ck).c('Play/ListOpenGameSessions', { campaignId: undefined })).openGameSessions.find(o => o.campaignName === 'Chegou tarde'); const a = await open(ck, { path: `/campaigns/${c.gameSession.campaignId}/session`, phone: true });
+await a.context().clearCookies(); for (const s of [5, 25]) { await a.waitForTimeout(s * 1000); show(`+${s}s`, a.url().replace(/[?#].*/, '') + ' ' + await text(a, 500)); } await tap(a, 'Abrir o menu'); show('menu', await btns(a)); await shot(a, '83-a-menu'); await a.keyboard.press('Escape'); await tap(a, 'Ficha'); show('Ficha', await text(a, 500)); await shot(a, '84-a-out-ficha'); await browser.close();

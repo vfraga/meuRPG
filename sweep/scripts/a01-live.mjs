@@ -1,0 +1,24 @@
+// A01: start twice, watch, vitals, two devices, a fight left open, ending and starting again.
+import { W, st, ids, maps, npc, show, tokens, sleep, at, P, key } from './st.mjs';
+const { mestre: M, mago: A, druida: B, bruxo: C, clerigo: D, extra: X } = W; const T = maps.terreo;
+const live = async p => { const r = await p.c('Play/GetLiveSession', {}, { quiet: true }); return r.ERR ? r : { n: r.gameSession?.sessionNumber, map: r.currentMapId?.slice(0, 4), v: (r.vitals ?? []).map(v => `${v.name} ${v.hitPointsCurrent}/${v.hitPointsMax} slots:${(v.spellSlots ?? []).map(s => (s.total - (s.used ?? 0)) + '/' + s.total)}`) }; };
+console.log('== 10,19 start twice'); const wa = A.watch(); await sleep(300);
+const s2 = await Promise.all([M.c('Play/StartGameSession', { key: true }), M.c('Play/StartGameSession', { key: true })]); show('two starts', s2.map(r => r.ERR ? r.det : [r.gameSession.sessionNumber, r.lockedSheetCount])); 
+const gid = s2.map(r => r.gameSession?.id).find(Boolean); show('A open list', (await A.c('Play/ListOpenGameSessions')).openGameSessions?.map(o => o.campaignName)); show('X live', await live(X)); show('watch opened before start', wa.ev); wa.stop();
+const w1 = A.watch(), w2 = A.watch(), wb = B.watch(), wm = M.watch(); await sleep(500);
+await M.c('Map/SetMapRevealed', { mapId: T, revealed: true }); await M.c('Play/SetCurrentMap', { mapId: T });
+let i = 2; for (const n of ['mago', 'druida', 'bruxo', 'ladina', 'clerigo']) await M.c('Map/PlaceMapToken', { mapId: T, characterId: ids[n], ...at(i++, 5) }); await M.c('Map/PlaceMapToken', { mapId: T, characterId: npc.goblin, ...at(10, 5) });
+show('A map', await tokens(A, T)); show('M map', await tokens(M, T)); show('A', await live(A)); show('B', await live(B)); show('M', await live(M));
+await sleep(300); show('ev A1', w1.take()); show('ev A2', w2.take()); show('ev B', wb.take()); show('ev M', wm.take());
+console.log('== 11 damage on two devices'); await M.c('Play/AdjustCharacterVitals', { characterId: ids.mago, hitPointsCurrent: 12, key: true }); await sleep(300); show('ev A1', w1.take()); show('ev A2', w2.take()); show('ev B', wb.take());
+console.log('== 12,14 group check'); const gc = await M.c('Contest/RequestGroupCheck', { skillKey: 'skill:stealth', dc: 12, characterIds: Object.values(ids), group: true, key: true }); const g = gc.groupCheck; show('gc M', g);
+show('gc A', (await A.c('Contest/GetGroupCheck')).groupCheck); await sleep(200); show('ev A', w1.take());
+const rr = await Promise.all([A.c('Contest/RollGroupCheck', { groupCheckId: g.id, roll: { rollInApp: true }, key: true }), A.c('Contest/RollGroupCheck', { groupCheckId: g.id, roll: { d20Faces: { faces: [20] } }, key: true })]); show('A twice', rr.map(r => r.ERR ? r.det : 'ok'));
+show('B', !!(await B.c('Contest/RollGroupCheck', { groupCheckId: g.id, roll: { rollInApp: true }, key: true })).groupCheck);
+show('M for C + C same time', (await Promise.all([M.c('Contest/RollForPlayer', { groupCheckId: g.id, characterId: ids.bruxo, roll: { rollInApp: true }, key: true }), C.c('Contest/RollGroupCheck', { groupCheckId: g.id, roll: { rollInApp: true }, key: true })])).map(r => r.ERR ? r.det : 'ok'));
+show('gc M', (await M.c('Contest/GetGroupCheck')).groupCheck); show('gc B', (await B.c('Contest/GetGroupCheck')).groupCheck);
+console.log('== 17,18 end with things open'); show('cast', (await A.c('Casting/CastSpellOutsideCombat', { casterCharacterId: ids.mago, spellKey: 'spell:fog-cloud', slot: { level: 1 }, key: true })).cast);
+const e = await M.c('Combat/StartEncounter', { name: 'Goblin', mode: 'ENCOUNTER_MODE_GRID', participants: [...Object.values(ids).map(characterId => ({ characterId })), { characterId: npc.goblin, count: 1, hidden: false }], key: true }); show('enc', e.ERR ?? [e.encounter.status, e.encounter.combatants.length]);
+w1.take(); show('end twice', (await Promise.all([M.c('Play/EndGameSession', { gameSessionId: gid }), M.c('Play/EndGameSession', { gameSessionId: gid })])).map(r => r.ERR ? r.det : r.gameSession.endedAt)); await sleep(300); show('ev A', w1.take()); show('A live', await live(A)); show('A map after', await tokens(A, T)); show('casts after', (await A.c('Casting/ListSpellCasts', { characterId: ids.mago })).active?.map(c => c.spellKey));
+const again = await M.c('Play/StartGameSession', { key: true }); show('again', [again.gameSession?.sessionNumber]); show('A', await live(A)); show('M', await live(M)); show('casts', (await A.c('Casting/ListSpellCasts', { characterId: ids.mago })).active?.map(c => c.spellKey)); show('gc after', (await M.c('Contest/GetGroupCheck'))); show('enc after', (await M.c('Combat/GetEncounter')).encounter?.status ?? 'none'); show('A map', await tokens(A, T));
+for (const w of [w1, w2, wb, wm]) w.stop();

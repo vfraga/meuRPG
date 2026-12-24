@@ -1,0 +1,63 @@
+== 1-3 approval
+A accepts {"campaign":{"id":"21b9d8f0-6f49-4bda-9599-5cc30bcc13a1","name":"Noite Um","xpMode":"XP_MODE_ENEMIES","myRole":"ROLE_PLAYER","awaitingApproval":true}}
+A again {"campaign":{"id":"21b9d8f0-6f49-4bda-9599-5cc30bcc13a1","name":"Noite Um","xpMode":"XP_MODE_ENEMIES","myRole":"ROLE_PLAYER","awaitingApproval":true},"alreadyMember":true}
+B accepts true
+pending [null,null]
+uses [[2,3,"INVITE_STATE_ACTIVE"]]
+A char CHARACTER_STATE_PENDING
+A sees chars [["Orfeu","PENDING",null,null,null]]
+A list campaigns [true]
+  !! M Character/RequestCharacterChanges -> {"ERR":"invalid_argument","msg":"idempotency_key is required","det":[{"field":"idempotency_key"}]}
+A review {"status":"REVIEW_AWAITING"}
+B reads A not_found
+session as pending {"ERR":"not_found","msg":"campaign not found","det":[]}
+  !! M Character/RejectCharacter -> {"ERR":"failed_precondition","msg":"the character does not wait for approval: once approved, it stays in the campaign","det":[{"reason":"CHARACTER_BLOCKED_REASON_NOT_PENDING","characterId":"c9f8b3fe-0d6f-44e2-b98a-28e3a5d997a4"}]}
+approve+reject same time ["CHARACTER_STATE_DRAFT",{"ERR":"failed_precondition","msg":"the character does not wait for approval: once approved, it stays in the campaign","det":[{"reason":"CHARACTER_BLOCKED_REASON_NOT_PENDING","characterId":"c9f8b3fe-0d6f-44e2-b98a-28e3a5d997a4"}]}]
+members undefined:MASTER undefined:PLAYER
+M chars [["Orfeu","DRAFT",null,null,null],["Folha","PENDING",null,null,null]]
+== 3 reject B, admit later
+B now ["not_found",0]
+B same link {"campaign":{"id":"21b9d8f0-6f49-4bda-9599-5cc30bcc13a1","name":"Noite Um","xpMode":"XP_MODE_ENEMIES","myRole":"ROLE_PLAYER","awaitingApproval":true}}
+B back pending [null]
+== plain invite while pending
+B plain {"campaign":{"id":"21b9d8f0-6f49-4bda-9599-5cc30bcc13a1","name":"Noite Um","xpMode":"XP_MODE_ENEMIES","createdAt":"2026-12-24T23:40:19.808183Z","myRole":"ROLE_PLAYER","diceMode":"DICE_MODE_PLAYERS_CHOOSE"}}
+members undefined:MASTER undefined:PLAYER undefined:PLAYER
+  !! C Campaign/AcceptInvite -> {"ERR":"failed_precondition","msg":"this invite was already used; ask the master for a new one","det":[{"state":"INVITE_STATE_USED_UP"}]}
+i2 used by C {"ERR":"failed_precondition","msg":"this invite was already used; ask the master for a new one","det":[{"state":"INVITE_STATE_USED_UP"}]}
+== 7 revoked
+  !! C Campaign/AcceptInvite -> {"ERR":"failed_precondition","msg":"this invite was revoked; ask the master for a new one","det":[{"state":"INVITE_STATE_REVOKED"}]}
+C revoked link {"ERR":"failed_precondition","msg":"this invite was revoked; ask the master for a new one","det":[{"state":"INVITE_STATE_REVOKED"}]}
+== 6 member opens again
+A opens a used invite {"campaign":{"id":"21b9d8f0-6f49-4bda-9599-5cc30bcc13a1","name":"Noite Um","xpMode":"XP_MODE_ENEMIES","createdAt":"2026-12-24T23:40:19.808183Z","myRole":"ROLE_PLAYER","diceMode":"DICE_MODE_PLAYERS_CHOOSE"},"alreadyMember":true}
+A opens a revoked one {"campaign":{"id":"21b9d8f0-6f49-4bda-9599-5cc30bcc13a1","name":"Noite Um","xpMode":"XP_MODE_ENEMIES","createdAt":"2026-12-24T23:40:19.808183Z","myRole":"ROLE_PLAYER","diceMode":"DICE_MODE_PLAYERS_CHOOSE"},"alreadyMember":true}
+M opens own invite {"campaign":{"id":"21b9d8f0-6f49-4bda-9599-5cc30bcc13a1","name":"Noite Um","xpMode":"XP_MODE_ENEMIES","createdAt":"2026-12-24T23:40:19.808183Z","myRole":"ROLE_MASTER","diceMode":"DICE_MODE_PLAYERS_CHOOSE"},"alreadyMember":true}
+== race: last use
+  !! D Campaign/AcceptInvite -> {"ERR":"failed_precondition","msg":"this invite was already used; ask the master for a new one","det":[{"state":"INVITE_STATE_USED_UP"}]}
+two for one use ["in","failed_precondition"]
+members undefined:MASTER undefined:PLAYER undefined:PLAYER undefined:PLAYER
+== 4,5 claim
+  !! M Character/PreviewChoices -> {"ERR":"permission_denied","msg":"only a player creates a player character; the master creates NPCs","det":[]}
+  !! M Character/PreviewChoices -> {"ERR":"permission_denied","msg":"only a player creates a player character; the master creates NPCs","det":[]}
+A sees reserved? [["Orfeu","DRAFT",null,null,null]]
+E preview {"card":{"characterName":"Zoraide","raceNamePt":"Tiefling","classSummary":"Bruxo 4","campaignName":"Noite Um"}}
+M preview {"ownLink":true}
+  !! M Character/ClaimCharacter -> {"ERR":"failed_precondition","det":[{"reason":"CHARACTER_BLOCKED_REASON_CLAIM_OWN_LINK","characterId":"e5a754bd-89c4-4482-9a74-d0c641907648"}]}
+M claims own {"ERR":"failed_precondition","det":[{"reason":"CHARACTER_BLOCKED_REASON_CLAIM_OWN_LINK","characterId":"e5a754bd-89c4-4482-9a74-d0c641907648"}]}
+  !! A Character/ClaimCharacter -> {"ERR":"failed_precondition","msg":"you already have a living character in this campaign","det":[{"reason":"CHARACTER_BLOCKED_REASON_LIVING_CHARACTER_EXISTS","characterId":"c9f8b3fe-0d6f-44e2-b98a-28e3a5d997a4","characterName":"Orfeu","campaignId":"21b9d8f0-6f49-4bda-9599-5cc30bcc13a1"}]}
+A (has a living one) claims {"ERR":"failed_precondition","msg":"you already have a living character in this campaign","det":[{"reason":"CHARACTER_BLOCKED_REASON_LIVING_CHARACTER_EXISTS","characterId":"c9f8b3fe-0d6f-44e2-b98a-28e3a5d997a4","characterName":"Orfeu","campaignId":"21b9d8f0-6f49-4bda-9599-5cc30bcc13a1"}]}
+  !! X Character/ClaimCharacter -> {"ERR":"not_found","msg":"this claim link cannot be used","det":[]}
+two claim ["Zoraide","not_found"]
+members undefined:MASTER undefined:PLAYER undefined:PLAYER undefined:PLAYER undefined:PLAYER
+chars M [["Orfeu","DRAFT",null,null,null],["Zoraide","DRAFT",null,null,null],["Pilar","DRAFT",null,true,null]]
+chars A [["Orfeu","DRAFT",null,null,null]]
+  !! E Character/ClaimCharacter -> {"ERR":"not_found","msg":"this claim link cannot be used","det":[]}
+winner again {"ERR":"not_found","msg":"this claim link cannot be used","det":[]}
+  !! E Character/PreviewClaim -> {"ERR":"not_found","msg":"this claim link cannot be used","det":[]}
+winner preview {"ERR":"not_found","msg":"this claim link cannot be used","det":[]}
+  !! X Character/PreviewClaim -> {"ERR":"not_found","msg":"this claim link cannot be used","det":[]}
+loser preview {"ERR":"not_found","msg":"this claim link cannot be used","det":[]}
+  !! X Character/ClaimCharacter -> {"ERR":"not_found","msg":"this claim link cannot be used","det":[]}
+double tap claim r2 ["not_found","Pilar"]
+members end undefined:MASTER undefined:PLAYER undefined:PLAYER undefined:PLAYER undefined:PLAYER undefined:PLAYER
+chars M [["Orfeu","DRAFT",null,null,null],["Zoraide","DRAFT",null,null,null],["Pilar","DRAFT",null,null,null]]
+cid 21b9d8f0-6f49-4bda-9599-5cc30bcc13a1

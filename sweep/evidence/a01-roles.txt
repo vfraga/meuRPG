@@ -1,0 +1,13 @@
+remove a member through the pending call {"ERR":"failed_precondition","msg":"only a pending member without a character can be removed here; reject a pending character with RejectCharacter","det":[]}
+return to reserve in a fight {"ERR":"failed_precondition","det":[{"reason":"CHARACTER_BLOCKED_REASON_NOT_CLAIMED","characterId":"d39beed4-a9b6-424f-ac37-fac25dc8d6b4"}]}
+  !! mestre Character/ReturnCharacterToReserve -> {"ERR":"failed_precondition","det":[{"reason":"CHARACTER_BLOCKED_REASON_NOT_CLAIMED","characterId":"d39beed4-a9b6-424f-ac37-fac25dc8d6b4"}]}
+return out of a fight undefined
+C events ready
+C live [{"characterId":"d39beed4-a9b6-424f-ac37-fac25dc8d6b4","name":"Zoraide","playerUserId":"5c7af1e1-3df6-4068-96d6-dc1ca373766f","hitPointsCurrent":31,"hitPointsMax":31,"pactSlots":{"slotLevel":2,"total":2},"hitDice":[{"faces":8,"count":4}],"hitDiceTotal":4,"resources":[{"key":"infernal_legacy_hellish_rebuke","namePt":"Legado Infernal: Repreensão Infernal","total":1,"recharge":"RECHARGE_LONG_REST"}]}]
+C still member 6
+M vitals ["Orfeu","Folha","Zoraide","Pilar","Bento"]
+fight with the reserved one r1 vez:Goblin | Goblin@9,5 7 ; Orfeu@2,8 9 conc:spell:fog-cloud ; Zoraide@4,5 31
+  !! mestre Character/CreateClaimLink -> {"ERR":"failed_precondition","det":[{"reason":"CHARACTER_BLOCKED_REASON_NOT_RESERVED","characterId":"d39beed4-a9b6-424f-ac37-fac25dc8d6b4"}]}
+  !! bruxo Character/ClaimCharacter -> {"ERR":"not_found","msg":"this claim link cannot be used","det":[]}
+C claims back undefined
+state CHARACTER_STATE_LOCKED

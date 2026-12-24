@@ -1,0 +1,47 @@
+== 10,19 start twice
+  !! mestre Play/StartGameSession -> {"ERR":"failed_precondition","msg":"the campaign already has an open game session; end it first","det":[{"reason":"GAME_SESSION_BLOCKED_REASON_SESSION_ALREADY_OPEN"}]}
+two starts [[1,5],[{"reason":"GAME_SESSION_BLOCKED_REASON_SESSION_ALREADY_OPEN"}]]
+A open list ["Torre Partida"]
+X live {"ERR":"not_found","msg":"campaign not found","det":[]}
+watch opened before start [{"error":{"code":"failed_precondition","message":"the campaign has no open game session","details":[{"type":"meurpg.play.v1.GameSessionBlocked","value":"CAE","debug":{"reason":"GAME_SESSION_BLOCKED_REASON_NO_OPEN_SESSION"}}]}}]
+A map Orfeu@2,5 Folha@3,5 Zoraide@4,5 Pilar@5,5 Bento@6,5 | pts: 
+M map Orfeu@2,5 Folha@3,5 Zoraide@4,5 Pilar@5,5 Bento@6,5 Goblin@10,5(escondido) | pts: 
+A {"n":1,"map":"5935","v":["Orfeu 26/26 slots:4/4,3/3"]}
+B {"n":1,"map":"5935","v":["Folha 31/31 slots:4/4,3/3"]}
+M {"n":1,"map":"5935","v":["Orfeu 26/26 slots:4/4,3/3","Folha 31/31 slots:4/4,3/3","Zoraide 31/31 slots:","Pilar 39/39 slots:","Bento 31/31 slots:4/4,3/3"]}
+ev A1 ready mapChanged currentMapChanged mapChanged mapChanged mapChanged mapChanged mapChanged
+ev A2 ready mapChanged currentMapChanged mapChanged mapChanged mapChanged mapChanged mapChanged
+ev B ready mapChanged currentMapChanged mapChanged mapChanged mapChanged mapChanged mapChanged
+ev M ready mapChanged currentMapChanged mapChanged mapChanged mapChanged mapChanged mapChanged mapChanged
+== 11 damage on two devices
+  !! mestre Play/AdjustCharacterVitals -> {"ERR":"aborted","msg":"the character's numbers changed since you read them: read them again and try again","det":[]}
+ev A1 
+ev A2 
+ev B 
+== 12,14 group check
+gc M {"id":"b420b3ca-eff7-4bf5-94bd-0159041f9b8f","skillKey":"skill:stealth","skillNamePt":"Furtividade","open":true,"dc":12,"members":[{"characterId":"3dbc9cef-706c-4086-9ded-901fba582d1c","name":"Orfeu"},{"characterId":"9cadd121-5924-4170-8a20-ea9dd233b116","name":"Pilar"},{"characterId":"b3953366-29ed-4f9c-91c1-350348c03872","name":"Bento"},{"characterId":"b62c4e4a-c3d3-41c5-8cf7-90842d5eaf9f","name":"Folha"},{"characterId":"d39beed4-a9b6-424f-ac37-fac25dc8d6b4","name":"Zoraide"}],"needed":3,"verdictKnown":true,"createdAt":"2026-12-24T23:40:52.182619Z","group":true,"askedCount":5}
+gc A {"id":"b420b3ca-eff7-4bf5-94bd-0159041f9b8f","skillKey":"skill:stealth","skillNamePt":"Furtividade","open":true,"members":[{"characterId":"3dbc9cef-706c-4086-9ded-901fba582d1c","name":"Orfeu"}],"createdAt":"2026-12-24T23:40:52.182619Z","yourOption":{"modifier":2,"known":true,"mode":"ROLL_MODE_KIND_NORMAL"},"youRoll":true,"group":true}
+ev A groupCheckChanged
+  !! mago Contest/RollGroupCheck -> {"ERR":"failed_precondition","msg":"the character answered already","det":[{"reason":"CONTEST_BLOCKED_REASON_ALREADY_ANSWERED"}]}
+A twice ["ok",[{"reason":"CONTEST_BLOCKED_REASON_ALREADY_ANSWERED"}]]
+B true
+  !! bruxo Contest/RollGroupCheck -> {"ERR":"failed_precondition","msg":"the character answered already","det":[{"reason":"CONTEST_BLOCKED_REASON_ALREADY_ANSWERED"}]}
+M for C + C same time ["ok",[{"reason":"CONTEST_BLOCKED_REASON_ALREADY_ANSWERED"}]]
+gc M {"id":"b420b3ca-eff7-4bf5-94bd-0159041f9b8f","skillKey":"skill:stealth","skillNamePt":"Furtividade","open":true,"dc":12,"members":[{"characterId":"3dbc9cef-706c-4086-9ded-901fba582d1c","name":"Orfeu","answered":true,"roll":{"skillKey":"skill:stealth","faces":[20],"modifier":2,"total":22,"mode":"ROLL_MODE_KIND_NORMAL","bonusKnown":true},"passedKnown":true,"passed":true},{"characterId":"9cadd121-5924-4170-8a20-ea9dd233b116","name":"Pilar"},{"characterId":"b3953366-29ed-4f9c-91c1-350348c03872","name":"Bento"},{"characterId":"b62c4e4a-c3d3-41c5-8cf7-90842d5eaf9f","name":"Folha","answered":true,"roll":{"skillKey":"skill:stealth","faces":[2],"modifier":3,"total":5,"mode":"ROLL_MODE_KIND_NORMAL","bonusKnown":true},"passedKnown":true},{"characterId":"d39beed4-a9b6-424f-ac37-fac25dc8d6b4","name":"Zoraide","answered":true,"roll":{"skillKey":"skill:stealth","faces":[3],"modifier":2,"total":5,"mode":"ROLL_MODE_KIND_NORMAL","bonusKnown":true,"rolledByMaster":true},"passedKnown":true}],"passedCount":1,"needed":3,"verdictKnown":true,"createdAt":"2026-12-24T23:40:52.182619Z","group":true,"askedCount":5}
+gc B {"id":"b420b3ca-eff7-4bf5-94bd-0159041f9b8f","skillKey":"skill:stealth","skillNamePt":"Furtividade","open":true,"members":[{"characterId":"b62c4e4a-c3d3-41c5-8cf7-90842d5eaf9f","name":"Folha","answered":true,"roll":{"skillKey":"skill:stealth","faces":[2],"modifier":3,"total":5,"mode":"ROLL_MODE_KIND_NORMAL","bonusKnown":true}}],"createdAt":"2026-12-24T23:40:52.182619Z","group":true}
+== 17,18 end with things open
+cast {"id":"2bff4e09-29c8-46c7-bba9-80530f0b25ab","spellKey":"spell:fog-cloud","spellNamePt":"Névoa Obscurecente","casterId":"3dbc9cef-706c-4086-9ded-901fba582d1c","casterName":"Orfeu","status":"OUTSIDE_CAST_STATUS_ACTIVE","slotLevel":1,"concentrating":true,"lasts":true,"durationSeconds":3600,"restEnds":"REST_THAT_ENDS_SHORT","startedAt":"2026-12-24T23:40:52.793504Z","castAt":"2026-12-24T23:40:52.793504Z"}
+enc ["ENCOUNTER_STATUS_SETUP",6]
+end twice ["2026-12-24T23:40:53.452970Z","2026-12-24T23:40:53.452970Z"]
+ev A sessionEnded 
+A live {"ERR":"failed_precondition","msg":"the campaign has no open game session","det":[{"reason":"GAME_SESSION_BLOCKED_REASON_NO_OPEN_SESSION"}]}
+A map after Orfeu@2,5 Folha@3,5 Zoraide@4,5 Pilar@5,5 Bento@6,5 | pts: 
+  !! mago Casting/ListSpellCasts -> {"ERR":"failed_precondition","msg":"the campaign has no open game session","det":[{"reason":"GAME_SESSION_BLOCKED_REASON_NO_OPEN_SESSION"}]}
+casts after undefined
+again [2]
+A {"n":2,"v":["Orfeu 26/26 slots:3/4,3/3"]}
+M {"n":2,"v":["Orfeu 26/26 slots:3/4,3/3","Folha 31/31 slots:4/4,3/3","Zoraide 31/31 slots:","Pilar 39/39 slots:","Bento 31/31 slots:4/4,3/3"]}
+casts ["spell:fog-cloud"]
+gc after {}
+enc after none
+A map Orfeu@2,5 Folha@3,5 Zoraide@4,5 Pilar@5,5 Bento@6,5 | pts: 
