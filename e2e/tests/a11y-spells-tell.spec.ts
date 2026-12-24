@@ -3,9 +3,9 @@ import { test } from './diagnostics';
 
 import { expectScreenPasses } from './a11y-support';
 import { pickChoice } from './casting-support';
-import { openOrderRow } from './combat-layout';
+import { openCombatPanel, openOrderRow } from './combat-layout';
 import { beginAttackCombatRPC, combatRPC, getEncounterRPC, passTurnsToAndWait, pensantusAttacks, tableForCombat, type CombatTable } from './combat-support';
-import { effectsRPC } from './effects-support';
+import { effectRow, effectsRPC } from './effects-support';
 import { endOpenSessionRPC, openSessionPage } from './live-session-support';
 import { waitForEncounterRevision } from './revision-support';
 import { spellsTellTable } from './spells-tell-support';
@@ -13,8 +13,8 @@ import { characterRpcBody, createCharacterRPC, newSignedInContext, openActionTab
 import { castZoneRPC, moreZonesTable, zoneCard } from './zones-support';
 
 // The screens of the spells that tell the table what they do: the Cego or Surdo pick, the lines of a spell attack, a cast's result with its lines, the
-// card of a held creature with how to break free and the zone card's note, the result of Enfeitiçar Pessoa with the card of who is charmed, and the
-// repeated save of Medo on both sides. Light on a desktop, dark on a phone.
+// card of a held creature with how to break free and the zone card's note, the result of Enfeitiçar Pessoa with the effect card of who is charmed
+// (in the master's "Efeitos" and on the sheet of a charmed player), and the repeated save of Medo on both sides. Light on a desktop, dark on a phone.
 
 async function scanSheets(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
   const where = `(${colorScheme}, ${width}px)`;
@@ -117,6 +117,9 @@ async function sessionTable(
   };
 }
 
+/** What the card of who is charmed by Enfeitiçar Pessoa says, in the catalog's words. */
+const charmTag = 'Quando a magia acabar, saberá que foi enfeitiçado por quem conjurou';
+
 async function scanCharm(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
   const where = `(${colorScheme}, ${width}px)`;
   const sheet = {
@@ -176,9 +179,15 @@ async function scanCharm(browser: Browser, colorScheme: 'light' | 'dark', width:
     await expect(done).toHaveCount(0);
     await m.getByRole('button', { name: 'Voltar ao mestre' }).click();
 
+    await openCombatPanel(m, 'Efeitos');
+    const charmed = effectRow(m.getByRole('region', { name: 'Efeitos em jogo' }).filter({ visible: true }), 'Enfeitiçar Pessoa');
+    await expect(charmed).toBeVisible();
+    await expect(charmed).toContainText(charmTag);
+    await expectScreenPasses(m, `O cartão de quem está enfeitiçado, o mestre ${where}`);
+
     await openOrderRow(m, 'Sentinela Distraída');
     await expect(m.locator('app-order-list .row', { hasText: 'Sentinela Distraída' })).toContainText('Enfeitiçado');
-    await expectScreenPasses(m, `O cartão de quem está enfeitiçado, o mestre ${where}`);
+    await expectScreenPasses(m, `A ordem do combate com quem está enfeitiçado, o mestre ${where}`);
   } finally {
     await t.done();
   }
@@ -200,6 +209,30 @@ async function frighten(m: Page, t: { campaignId: string; encounterId: string },
 }
 
 const fight = (m: Page, table: CombatTable) => beginAttackCombatRPC(m, table, { Pensantus: 20, 'Capitão Goblin': 15, 'Goblin 1': 5, 'Goblin 2': 4 });
+
+async function scanCharmedPlayer(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  const where = `(${colorScheme}, ${width}px)`;
+  const t = await sessionTable(browser, 'Acessibilidade enfeitiçado', width, colorScheme, {}, fight);
+  const { m, p, campaignId, encounterId } = t;
+  try {
+    await effectsRPC(m, 'AddLastingEffect', {
+      campaignId,
+      encounterId,
+      catalogKey: 'spell:charm-person',
+      casterId: t.id('Capitão Goblin'),
+      targetIds: [t.id('Pensantus')],
+      duration: { kind: 'EFFECT_DURATION_KIND_ROUNDS', rounds: 600 },
+      playerVisible: true,
+      audience: 'EFFECT_AUDIENCE_ALL',
+    });
+    const card = p.locator('app-effect-cards').filter({ visible: true }).getByRole('group', { name: 'Enfeitiçar Pessoa' });
+    await expect(card).toBeVisible();
+    await expect(card).toContainText(charmTag);
+    await expectScreenPasses(p, `O cartão de quem joga e está enfeitiçado ${where}`);
+  } finally {
+    await t.done();
+  }
+}
 
 async function scanFearPlayer(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
   const where = `(${colorScheme}, ${width}px)`;
@@ -261,6 +294,10 @@ for (const [scheme, width] of [['light', 1280], ['dark', 390]] as const) {
   test(`o resultado do Enfeitiçar Pessoa e o cartão de quem está enfeitiçado passam no axe e nas conferências de layout no tema ${theme}, em ${width}px`, { tag: ['@a11y', '@MR-014'] }, async ({ browser }) => {
     test.setTimeout(400_000);
     await scanCharm(browser, scheme, width);
+  });
+  test(`o cartão de quem joga e está enfeitiçado passa no axe e nas conferências de layout no tema ${theme}, em ${width}px`, { tag: ['@a11y', '@MR-014', '@RN-22'] }, async ({ browser }) => {
+    test.setTimeout(400_000);
+    await scanCharmedPlayer(browser, scheme, width);
   });
   test(`o teste repetido do Medo de quem joga passa no axe e nas conferências de layout no tema ${theme}, em ${width}px`, { tag: ['@a11y', '@MR-014', '@RN-22'] }, async ({ browser }) => {
     test.setTimeout(400_000);
