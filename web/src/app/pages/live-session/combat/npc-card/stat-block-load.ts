@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { effect, signal, untracked } from '@angular/core';
 
 import type { Creature } from '../../../../../gen/meurpg/rules/v1/rules_pb';
 import type { CreaturesClient } from '../../../../core/creatures/creatures-client';
@@ -34,6 +34,25 @@ export class StatBlockLoad {
         }
       },
     );
+  }
+
+  /** Reads the stat block once per kind, as the card moves from creature to creature (`key` is `''` for one with none); `moved` runs first at each. Called in an injection context. */
+  follow(
+    creatures: Pick<CreaturesClient, 'statBlock'>,
+    campaign: () => string,
+    key: () => string,
+    moved: () => void,
+  ): void {
+    effect(() => {
+      const [kind, campaignId] = [key(), campaign()];
+      untracked(() => {
+        this.reset(!!kind);
+        moved();
+        if (kind) {
+          this.read(creatures, campaignId, kind, () => untracked(key));
+        }
+      });
+    });
   }
 
   /** "Tentar de novo": the last read, made again. */

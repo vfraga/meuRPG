@@ -1,4 +1,4 @@
-import { type Signal, computed, signal } from '@angular/core';
+import { type Signal, computed, effect, signal, untracked } from '@angular/core';
 
 import {
   type Attack,
@@ -195,6 +195,15 @@ export class MultiattackTurn {
   /** "Encerrar os ataques": the rest of the routine is not made; the action counts as used. */
   end(): void {
     this.endedFor.set(this.card.id());
+  }
+
+  /** A new turn (no attack counted, the action free) starts the routine again. Called in an injection context. */
+  follow(): void {
+    effect(() => {
+      if (this.made() === 0 && !this.card.actionUsed() && untracked(() => this.ended())) {
+        this.restart();
+      }
+    });
   }
 
   /** The routine starts again. */

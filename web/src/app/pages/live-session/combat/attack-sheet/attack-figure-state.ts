@@ -77,3 +77,7 @@ export class SheetFigure {
     return data.state.encounter()?.combatants.find((c) => c.id === data.attackerId);
   }
 }
+
+/** The figure among what rides on the roll, only when there is one. */
+export const figureOf = (figure: DamageFigureKind | undefined) =>
+  figure === undefined ? {} : { figure };

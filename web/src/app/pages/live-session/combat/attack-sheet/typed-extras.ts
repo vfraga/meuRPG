@@ -1,3 +1,8 @@
+import type { WritableSignal } from '@angular/core';
+
+import type { AttackDie, PairDie } from '../../../../core/combat/combat-client-types';
+import { extraDiceProblem } from './attack-sheet-view';
+
 /** An extra die typed beside the d20 (the effects' d4, the table die), with the sign it counts with. */
 export interface TypedExtra {
   readonly face: number;
@@ -30,4 +35,22 @@ export function typedFormulaOf(
 /** The signed sum of the extra dice. */
 export function extrasSum(extras: readonly TypedExtra[] | null): number {
   return extras?.reduce((n, e) => n + e.sign * e.face, 0) ?? 0;
+}
+
+/** The faces typed for the extra dice of a roll from physical dice; none for the app's dice, `null` while one is missing (`error` says so). */
+export function typedFacesOf(
+  die: AttackDie | PairDie,
+  fields: Parameters<typeof extraDiceProblem>[0],
+  faces: Parameters<typeof extraDiceProblem>[1],
+  error: WritableSignal<string>,
+): readonly number[] | null {
+  if ('inApp' in die || fields.length === 0) {
+    return [];
+  }
+  const problem = extraDiceProblem(fields, faces);
+  if (problem) {
+    error.set(problem);
+    return null;
+  }
+  return faces as readonly number[];
 }

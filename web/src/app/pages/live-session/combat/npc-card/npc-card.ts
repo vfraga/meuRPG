@@ -8,7 +8,6 @@ import {
   input,
   output,
   signal,
-  untracked,
   viewChild,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -57,6 +56,7 @@ import { MultiRoll } from '../../../../shared/multi-roll/multi-roll';
 import { RollPicker } from '../../../../shared/roll-picker/roll-picker';
 import { MasterSpend } from '../theatre/master-spend';
 import { RollModePicker } from '../roll-mode/roll-mode-picker';
+import { runBusy } from '../../../../shared/sheet/run-busy';
 import { TabList } from '../../../../shared/tab-list/tab-list';
 import { NpcCardMemory } from './npc-card-memory';
 import { NpcSpells } from './npc-spells';
@@ -85,6 +85,7 @@ import {
   rollWhyOf,
   rollableAttacks,
 } from './npc-card-view';
+import { onChange } from './on-change';
 import { MultiattackTurn } from './multiattack';
 import { DUPLICATE_REFUSAL } from '../../../../core/combat/duplicates';
 import { DuplicateDie } from '../duplicates/duplicate-die';
@@ -312,55 +313,22 @@ export class NpcCard {
 
   constructor() {
     // Each new turn starts clean, with the first attack and the first target.
-    let turnOf = '';
-    effect(() => {
-      const id = this.subject().id;
-      if (id !== turnOf) {
-        turnOf = id;
-        untracked(() => {
-          this.typing.set(false);
-          this.aim.release();
-          this.last.set(null);
-          this.error.set('');
-        });
-      }
+    const turnOf = () => this.subject().id;
+    onChange(turnOf, () => {
+      this.typing.set(false);
+      this.aim.release();
+      this.last.set(null);
+      this.error.set('');
     });
     // "Desfazer última ação" took back an action: the result card of the last roll may be that action, so it goes.
-    let undoneSeen = this.undone.count();
-    effect(() => {
-      const n = this.undone.count();
-      if (n !== undoneSeen) {
-        undoneSeen = n;
-        untracked(() => {
-          this.last.set(null);
-          this.turn.restart();
-        });
-      }
+    onChange(this.undone.count, () => {
+      this.last.set(null);
+      this.turn.restart();
     });
     // The creature's Multiattack: read its stat block once per kind.
-    effect(() => {
-      const key = this.subject().bestiaryCreatureKey ?? '';
-      const campaignId = this.campaignId();
-      untracked(() => {
-        this.statBlock.reset(!!key);
-        this.turn.routineIdx.set(0);
-        if (key) {
-          this.statBlock.read(this.creatures, campaignId, key, () =>
-            untracked(() => this.subject().bestiaryCreatureKey ?? ''),
-          );
-        }
-      });
-    });
-    // A new turn (no attack counted, the action free) starts the routine again.
-    effect(() => {
-      if (
-        this.turn.made() === 0 &&
-        !this.subject().actionUsed &&
-        untracked(() => this.turn.ended())
-      ) {
-        this.turn.restart();
-      }
-    });
+    const kind = () => this.subject().bestiaryCreatureKey ?? '';
+    this.statBlock.follow(this.creatures, this.campaignId, kind, () => this.turn.routineIdx.set(0));
+    this.turn.follow();
     effect(() => {
       const keys = this.attacks().map((a) => a.key);
       if (!keys.includes(this.attackKey())) {
@@ -418,17 +386,11 @@ export class NpcCard {
     if (this.busy() || this.turnBusy()) {
       return;
     }
-    this.busy.set(true);
-    this.error.set('');
-    try {
-      this.state().apply(
-        await this.api.moves.standUp(this.campaignId(), this.encounter().id, this.subject().id),
-      );
-    } catch (err) {
-      this.error.set(combatErrorMessage(err, 'levantar'));
-    } finally {
-      this.busy.set(false);
-    }
+    const ids = [this.campaignId(), this.encounter().id, this.subject().id] as const;
+    const stand = async () => this.state().apply(await this.api.moves.standUp(...ids));
+    await runBusy(this.busy, this.error, stand, (err) =>
+      this.error.set(combatErrorMessage(err, 'levantar')),
+    );
   }
 
   private async rollAttack(

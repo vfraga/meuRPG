@@ -86,7 +86,7 @@ export class CombatAttackCalls {
       ...(effects.powerAttackKey ? { powerAttackKey: effects.powerAttackKey } : {}),
       legendaryOption: effects.legendaryOption ?? '',
       spendFavor: effects.spendFavor ?? false,
-      ...(effects.figure === undefined ? {} : { figure: effects.figure }),
+      figure: effects.figure,
       ...confirmedBody(effects.confirmedRules),
     });
     return attackResult(res);

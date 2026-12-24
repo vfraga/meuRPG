@@ -2,6 +2,14 @@ import {
   EncounterBlockedReason,
   type EncounterBlocked,
 } from '../../../gen/meurpg/play/v1/combat_pb';
+import { MasterRule } from '../../../gen/meurpg/play/v1/rule_warning_pb';
+
+/** The rules a grapple breaks, in the master's warning: too big for a grapple by hand or for the attack that grapples, and an attack that already holds as many as it takes. */
+export const GRIP_RULE_TEXT: readonly (readonly [MasterRule, string])[] = [
+  [MasterRule.GRAPPLE_SIZE, 'Grande demais: no máximo um tamanho acima'],
+  [MasterRule.ATTACK_GRAPPLE_SIZE, 'Grande demais para este ataque'],
+  [MasterRule.ATTACK_ALREADY_HOLDS, 'Já segura outra criatura com este ataque'],
+];
 
 /** The refusals of an action of a stat block that is spent (the master and the controller of the creature read them), of armour changed in combat, of a mount that cannot be marked, mounted or dismounted now, of a feature whose target or choice is no longer valid and of a spell that lacks the duplicates' d20 or cannot go on a weapon: what is wrong, and that nothing was spent. The refusal of an undo whose hit points changed is here too: nothing was undone. */
 export const LIMITED_ACTION_BLOCKED_TEXT: ReadonlyMap<EncounterBlockedReason, string> = new Map([

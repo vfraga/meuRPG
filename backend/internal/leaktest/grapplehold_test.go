@@ -54,7 +54,7 @@ func constrictTheShrub(t *testing.T) *rollsTable {
 		})))
 	})
 	w, ctx := rt.world, t.Context()
-	for label, sq := range map[string][2]int32{gripSnake: {3, 3}, "Bandido": {2, 3}} {
+	for label, sq := range map[string][2]int32{gripSnake: {3, 2}, "Bandido": {2, 3}} {
 		must(w.master.combat.MoveCombatant(ctx, rq(&playv1.MoveCombatantRequest{
 			CampaignId: w.campaign, EncounterId: rt.encounter.GetId(), CombatantId: rt.ids[label], IdempotencyKey: newKey(), Col: sq[0], Row: sq[1], Forced: true,
 		})))

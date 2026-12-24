@@ -24,7 +24,7 @@ import { CLASS_BLOCKED_TEXT } from './combat-errors-class';
 import { CONTEST_BLOCKED_TEXT } from './combat-errors-contest';
 import { LEGENDARY_BLOCKED_TEXT } from './combat-errors-legendary';
 import { SUMMON_BLOCKED_TEXT } from './combat-errors-summon';
-import { LIMITED_ACTION_BLOCKED_TEXT } from './combat-errors-limits';
+import { GRIP_RULE_TEXT, LIMITED_ACTION_BLOCKED_TEXT } from './combat-errors-limits';
 import { circleLabel } from './combat-grid';
 import { metersFixed, metersText } from '../units';
 
@@ -142,9 +142,7 @@ export const MASTER_RULE_TEXT: ReadonlyMap<MasterRule, string> = new Map([
   [MasterRule.SPELL_RANGE, 'Fora do alcance da magia'],
   [MasterRule.REACH, 'Fora do alcance'],
   [MasterRule.ACTION_RANGE, 'Fora do alcance da ação'],
-  [MasterRule.GRAPPLE_SIZE, 'Grande demais: no máximo um tamanho acima'],
-  [MasterRule.ATTACK_GRAPPLE_SIZE, 'Grande demais para este ataque'],
-  [MasterRule.ATTACK_ALREADY_HOLDS, 'Já segura outra criatura com este ataque'],
+  ...GRIP_RULE_TEXT,
   [MasterRule.TOTAL_COVER, 'O alvo está atrás de cobertura total'],
   [MasterRule.TARGET_COUNT, 'Alvos demais para este espaço'],
   [MasterRule.ACTION_USED, 'A ação deste turno já foi usada'],
