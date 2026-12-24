@@ -591,7 +591,7 @@ test('com dados físicos e um alvo com Reflexos, o ataque preparado pede antes o
     await expect(prompt.locator('app-duplicates-notice')).toContainText(imagesNotice);
     const confirm = prompt.getByRole('button', { name: /^Confirmar/ });
     await prompt.getByLabel(/Role 1d20 para Adaga/).fill('19');
-    await expect(confirm).toHaveAttribute('aria-disabled', 'true');
+    await expect(confirm).toHaveClass(/pick__main--off/);
     await expect(duplicateField(prompt)).toHaveCount(1);
     await duplicateField(prompt).fill('14');
     await confirm.click();
@@ -620,7 +620,7 @@ test('com dados físicos, o mestre digita pelo jogador o d20 dos reflexos na lin
     await step.getByRole('button', { name: 'Digitar por Pensantus' }).click();
     await step.getByLabel(/Role 1d20 para Adaga/).fill('19');
     const confirm = step.getByRole('button', { name: /^Confirmar/ });
-    await expect(confirm).toHaveAttribute('aria-disabled', 'true');
+    await expect(confirm).toHaveClass(/pick__main--off/);
     await duplicateField(step).fill('2');
     await confirm.click();
     const result = step.locator('app-attack-result');
@@ -662,8 +662,8 @@ test('um Raio Ardente preparado pede o d20 dos reflexos só para os raios no alv
     await type('d20 dos reflexos do raio 2, Capitão Goblin', '2');
     await confirm.click();
     const cast = prompt.locator('app-cast-result');
-    await expect(cast).toContainText('d20 dos reflexos: 14.');
-    await expect(cast).toContainText('d20 dos reflexos: 2.');
+    await expect(cast).toContainText('d20 dos reflexos: 14, foi num reflexo');
+    await expect(cast).toContainText('d20 dos reflexos: 2, foi no alvo');
     await prompt.getByRole('button', { name: 'Voltar à sessão' }).click();
     await expect(prompt).toHaveCount(0);
     await expectReactionUsed(t.p, t.campaignId, 'Pensantus');
