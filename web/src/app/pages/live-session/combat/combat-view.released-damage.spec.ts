@@ -52,7 +52,7 @@ function damage(id: string, over: Partial<PendingDamage> = {}): PendingDamage {
 
 const bite = damage('c', { attackerId: 'w', attackKey: 'attack:bite', actionNamePt: 'Mordida' });
 
-async function mount(setup: { reactor?: 'p' | 'w'; master?: boolean; before?: PendingDamage[] }) {
+async function mount(setup: { reactor?: 'p' | 'w'; before?: PendingDamage[] }) {
   const reactor = setup.reactor ?? 'p';
   const combatants = [pen, goblin, ...(reactor === 'w' ? [wolf] : [])];
   const table = { damages: setup.before ?? [] };
@@ -70,7 +70,7 @@ async function mount(setup: { reactor?: 'p' | 'w'; master?: boolean; before?: Pe
       currentCombatantId: 'g',
       reactionWindows: [window],
     }),
-    master: !!setup.master,
+    master: false,
     creatures: { statBlock: async () => ({ armorClass: 13 }) },
     turnOptions: (id) => ({
       options: create(TurnOptionsSchema, {
@@ -184,11 +184,5 @@ describe('CombatView, the damage of a released readied action', () => {
     await view.refresh();
     expect(view.opened).toHaveLength(1);
     expect(view.el.textContent).toContain('Falta rolar o dano');
-  });
-
-  it("opens nothing on the master's page", async () => {
-    const view = await mount({ master: true });
-    await view.refresh([damage('a')]);
-    expect(view.opened).toHaveLength(0);
   });
 });

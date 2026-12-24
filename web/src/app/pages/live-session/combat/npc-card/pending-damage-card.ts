@@ -13,7 +13,17 @@ import {
   sumRange,
 } from '../../../../core/combat/combat-dice';
 import { article } from '../../../../core/combat/combat-log';
-import { criticalHint, criticalTypedHint, fixedParts } from '../../../../core/combat/critical';
+import {
+  brutalLabel,
+  brutalTypedHint,
+  criticalHint,
+  criticalSentence,
+  criticalTypedHint,
+  diceToRoll,
+  fixedParts,
+  hasExtraDice,
+  typedRange,
+} from '../../../../core/combat/critical';
 import {
   type Removal,
   type SpellSave,
@@ -90,24 +100,28 @@ function heldText(p: PendingDamage, e: Encounter, target: Combatant | undefined)
   return `Espere a reação ${article(target?.label ?? '') === 'a' ? 'da' : 'do'} ${target?.label ?? 'alvo'}.`;
 }
 
-/** What the roll form of a damage shows: its dice, the sum a typed roll may be and the critical's line (RN-24). */
+/** What the roll form of a damage shows: its dice, the sum a typed roll may be and the critical's line (RN-24). With the
+ * dice a feature adds to a critical hit, the dice and the sum count them, as the server does. */
 function rollForm(p: PendingDamage) {
-  const name = diceName(p.diceCount, p.diceSides);
-  const range = sumRange(p.diceCount, p.diceSides);
+  const extra = hasExtraDice(p);
+  const name = diceName(extra ? diceToRoll(p) : p.diceCount, p.diceSides);
+  const range = extra ? typedRange(p) : sumRange(p.diceCount, p.diceSides);
   const goal = p.healing ? 'a cura' : 'o dano';
+  const plain =
+    p.diceCount > 1 ? `Role ${name} para ${goal}: some os dois` : `Role ${name} para ${goal}`;
+  // A critical hit follows the table's rule: what to roll, said the way it asks.
+  const hint = criticalHint(p.criticalRule, p.diceCount, p.diceSides, p.criticalMax)?.line;
   return {
     dice: name,
     range,
-    label:
-      p.diceCount > 1 ? `Role ${name} para ${goal}: some os dois` : `Role ${name} para ${goal}`,
+    label: extra ? brutalLabel(p, goal) : plain,
     rollWord: p.healing ? 'Rolar cura' : 'Rolar dano',
     totalNote: p.healing ? 'Cura total' : 'Dano total',
     line: p.roll ? damageFormula(p.roll, p.damageTypePt, extraDiceOf(p), p.criticalMax) : '',
-    // A critical hit follows the table's rule: what to roll, said the way it asks, and what the typed sum is.
-    crit: p.critical
-      ? (criticalHint(p.criticalRule, p.diceCount, p.diceSides, p.criticalMax)?.line ?? '')
-      : '',
-    typedHint: criticalTypedHint(p.criticalRule, name, range.min, range.max, p.criticalMax),
+    crit: p.critical ? ((extra ? criticalSentence(p, p.damageTypePt) : hint) ?? '') : '',
+    typedHint: extra
+      ? brutalTypedHint(p)
+      : criticalTypedHint(p.criticalRule, name, range.min, range.max, p.criticalMax),
     modifier: p.bonus + p.criticalMax,
     fixedText: fixedParts(p.criticalMax, p.bonus),
   };

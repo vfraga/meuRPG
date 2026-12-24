@@ -256,6 +256,9 @@ export function openPendingDamages(pendings: readonly PendingDamage[]): PendingD
   return pendings.filter(waitsForSomething);
 }
 
+/** The note when all that waits to be rolled is healing. */
+export const HEALING_OWED_NOTE = 'Falta rolar a cura';
+
 /** What the master still owes a hit: the damage waiting for "Aplicar", or
  * waiting to be rolled. `null` when nothing is pending. */
 export function pendingNote(
@@ -278,7 +281,7 @@ export function pendingNote(
     return who ? `Falta a soma de ${who}` : 'Falta rolar o dano';
   }
   if (rolls.length > 0 && rolls.every((p) => p.healing)) {
-    return 'Falta rolar a cura';
+    return HEALING_OWED_NOTE;
   }
   return rolls.length > 0 || sum ? 'Falta rolar o dano' : null;
 }

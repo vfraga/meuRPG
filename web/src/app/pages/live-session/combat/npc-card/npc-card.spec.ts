@@ -205,6 +205,42 @@ describe('NpcCard: the idempotency key follows the target', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('#roll-why')).toBeNull();
   });
 
+  it('names the healing that holds the next attack when only a healing is open', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [{ provide: CombatClient, useValue: fakeCombatClient({}) }],
+    });
+    const fixture = TestBed.createComponent(NpcCard);
+    fixture.componentRef.setInput('campaignId', 'c');
+    fixture.componentRef.setInput(
+      'encounter',
+      encounter({ combatants: [combatant({ id: 'npc', label: 'Goblin' })] }),
+    );
+    fixture.componentRef.setInput('subject', combatant({ id: 'npc', label: 'Goblin' }));
+    fixture.componentRef.setInput('state', {
+      apply: vi.fn(),
+      removals: () => [],
+      saves: () => [],
+    } as unknown as CombatState);
+    const healing = {
+      id: 'h1',
+      attackerId: 'npc',
+      status: PendingDamageStatus.AWAITING_ROLL,
+      healing: true,
+    };
+    const why = async (pendingDamages: object[]) => {
+      fixture.componentRef.setInput('options', { ...(opts(['t1']) as object), pendingDamages });
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      return (fixture.nativeElement as HTMLElement).querySelector('#roll-why')?.textContent?.trim();
+    };
+    expect(await why([healing])).toContain('Role a cura anterior antes de rolar outro ataque.');
+    expect(await why([healing, { ...healing, id: 'p2', healing: false }])).toContain(
+      'Role ou aplique o dano do ataque anterior antes de rolar outro.',
+    );
+  });
+
   it('rolls the next attack while the options list the applied damage a take-out could undo', async () => {
     TestBed.resetTestingModule();
     const rollAttack = vi.fn().mockRejectedValue(new Error('stop'));

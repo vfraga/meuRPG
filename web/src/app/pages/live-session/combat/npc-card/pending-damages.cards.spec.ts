@@ -1,10 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 
-import { CombatantKind, PendingDamageStatus } from '../../../../../gen/meurpg/play/v1/combat_pb';
+import {
+  CombatantKind,
+  CriticalDamageRule,
+  PendingDamageStatus,
+} from '../../../../../gen/meurpg/play/v1/combat_pb';
 import { CombatClient } from '../../../../core/combat/combat-client';
 import { CombatState } from '../../../../core/combat/combat-state';
 import { masterDamages } from '../../../../core/combat/attack-flow';
 import { combatant, encounter } from '../../../../core/combat/combat-testing';
+import { fakeCombatClient } from '../../../../core/combat/combat-client-testing';
 import { PendingDamages } from './pending-damages';
 
 /** What each card of the master's damage list says, for the shapes of pending damage the other specs do not reach. */
@@ -87,6 +92,50 @@ describe('PendingDamages: the words of a card', () => {
       } as never),
     ]);
     expect(text(el)).toContain('Ana: 20 de 30 PV, depois 11');
+  });
+
+  it('counts the extra dice of the critical in the typed sum of a damage', async () => {
+    const rollDamage = vi.fn().mockRejectedValue(new Error('stop'));
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [{ provide: CombatClient, useValue: fakeCombatClient({ rollDamage }) }],
+    });
+    const fixture = TestBed.createComponent(PendingDamages);
+    fixture.componentRef.setInput('pendings', [
+      {
+        ...base,
+        status: PendingDamageStatus.AWAITING_ROLL,
+        diceSides: 12,
+        critical: true,
+        criticalRule: CriticalDamageRule.DOUBLED_DICE,
+        criticalMax: 0,
+        extraDiceCount: 1,
+        extraDiceNamePt: 'Crítico Brutal',
+        damageTypePt: 'cortante',
+      } as never,
+    ]);
+    fixture.componentRef.setInput(
+      'encounter',
+      encounter({ combatants: [goblin(), combatant({ id: 'ana', label: 'Ana' })] } as never),
+    );
+    fixture.componentRef.setInput('campaignId', 'camp');
+    fixture.componentRef.setInput('state', new CombatState());
+    fixture.detectChanges();
+    shown = fixture;
+    const el = fixture.nativeElement as HTMLElement;
+    typeIt(el);
+    expect(text(el)).toContain('Role 3d12 para o dano (+3)');
+    expect(text(el)).toContain('digite a soma (3 a 36)');
+    expect(text(el)).toContain('2d12 do crítico (dados dobrados) e 1d12 do Crítico Brutal');
+    const field = el.querySelector('input')!;
+    field.value = '36';
+    field.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    [...el.querySelectorAll('button')]
+      .find((b) => (b.textContent ?? '').includes('Confirmar 36'))!
+      .click();
+    await fixture.whenStable();
+    expect(rollDamage.mock.calls[0]?.[3]).toEqual({ sum: 36 });
   });
 
   it('names the beast "Forma animal" when it has no name, and passes nothing over when it holds', () => {

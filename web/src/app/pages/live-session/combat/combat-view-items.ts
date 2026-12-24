@@ -272,10 +272,10 @@ export abstract class CombatViewItemsDirective extends CombatViewPartsDirective 
       this.turnOf();
       untracked(() => this.items.forgetNotice());
     });
-    // A readied attack that hit goes on to its damage at once (#948), never over another sheet: then the notice stays.
+    // A readied attack that hit goes on to its damage at once (#948; the master's page opens no such window), never over another sheet: then the notice stays.
     effect(() => {
       const damage = this.releasedDamage.take();
-      if (damage && !this.isMaster()) {
+      if (damage) {
         untracked(() => {
           if (!this.reactionOpen() && !this.attackSheetOpen() && !document.querySelector(DIALOG)) {
             this.childReads.rollOwed(damage);

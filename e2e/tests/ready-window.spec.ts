@@ -246,6 +246,12 @@ test('uma magia de dardos preparada é solta com os dardos repartidos pelo jogad
     expect(after.reactionWindows ?? []).toHaveLength(0);
     expect(after.combatants.find((c) => c.label === 'Pensantus')?.reactionUsed).toBe(true);
     await waitForEncounterRevision(p, after);
+    // Darts always hit: their damage opens at once, and closing it leaves the page's notice.
+    const damage = p.getByRole('dialog');
+    await expect(damage).toContainText('Mísseis Mágicos');
+    await damage.getByRole('button', { name: 'Fechar' }).first().click();
+    await expect(damage).toHaveCount(0);
+    await expect(p.getByTestId('owed-damage')).toContainText('Falta rolar o dano');
     const log = await openCombatLog(p);
     await expect(log).toContainText('Mísseis Mágicos');
   } finally {
@@ -415,8 +421,8 @@ test('o ataque preparado que acerta abre na hora a folha do dano, e fechar deixa
     });
     await fire(m);
     await p.getByRole('alertdialog', { name: 'Ação preparada: atacar com Adaga' }).getByRole('button', { name: 'Atacar o Capitão Goblin' }).click();
-    const sheet = p.getByRole('dialog', { name: 'Role o dano de Adaga' });
-    await expect(sheet).toBeVisible();
+    const sheet = p.getByRole('dialog', { name: 'Atacar com Adaga' });
+    await expect(sheet).toContainText('Acertou: role o dano.');
     await expect(p.getByRole('alertdialog')).toHaveCount(0);
     await sheet.getByRole('button', { name: 'Fechar' }).first().click();
     await expect(sheet).toHaveCount(0);

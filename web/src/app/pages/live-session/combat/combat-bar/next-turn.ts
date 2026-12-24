@@ -14,13 +14,15 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 
+import { HEALING_OWED_NOTE } from '../../../../core/combat/attack-flow';
+
 let nextWhy = 0;
 
 /**
  * The master's "Próximo turno" (E6-11, E6-12): the one filled button of the
  * screen, 52px. With a damage still to roll or apply it asks in place, "Há
- * dano sem aplicar. Passar o turno mesmo assim?", the focus on the safe
- * "Voltar"; "Passar o turno" sends the call with the discard flag. It stands
+ * dano sem aplicar. Passar o turno mesmo assim?" ("Há cura sem rolar..." when
+ * all that waits is healing), the focus on the safe "Voltar"; "Passar o turno" sends the call with the discard flag. It stands
  * in the combat bar on a laptop and at the end of the turn card on a phone.
  */
 @Component({
@@ -29,8 +31,12 @@ let nextWhy = 0;
   template: `
     @if (asking()) {
       <div class="ask" role="alertdialog" aria-labelledby="next-title">
-        <p class="ask__title" id="next-title">Há dano sem aplicar. Passar o turno mesmo assim?</p>
-        <p class="ask__text">O dano que ficou esperando é descartado.</p>
+        <p class="ask__title" id="next-title">
+          {{ healing() ? 'Há cura sem rolar' : 'Há dano sem aplicar' }}. Passar o turno mesmo assim?
+        </p>
+        <p class="ask__text">
+          {{ healing() ? 'A cura que ficou esperando é descartada.' : 'O dano que ficou esperando é descartado.' }}
+        </p>
         <div class="ask__buttons">
           <button #safe matButton="outlined" type="button" (click)="asking.set(false)">Voltar</button>
           <button matButton="outlined" type="button" class="ask__go" (click)="confirm()">Passar o turno</button>
@@ -171,6 +177,7 @@ export class NextTurn {
 
   /** What the turn still owes ("Falta aplicar 5 de dano"), or `null`. */
   readonly pendingNote = input<string | null>(null);
+  protected readonly healing = computed(() => this.pendingNote() === HEALING_OWED_NOTE);
   readonly busy = input(false);
   /** The button's words: "Próximo turno", or "Encerrar o turno de Pensantus" while the master acts for a character (C8-01). */
   readonly label = input('Próximo turno');

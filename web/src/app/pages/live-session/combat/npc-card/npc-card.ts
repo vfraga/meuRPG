@@ -71,6 +71,7 @@ import {
   resultOf,
   rollLabelOf,
   ruleLineOf,
+  onlyHealing,
   rollWhyOf,
   rollableAttacks,
   statsOf,
@@ -212,14 +213,11 @@ export class NpcCard {
   /** Those that wait: the applied one a take-out could undo holds nothing back. */
   protected readonly pendings = computed(() => this.own().waiting);
   /** What heads the card of one who is not an NPC: "Cura" when all that waits is healing. */
-  protected readonly owedWord = computed(() => {
-    const waiting = this.pendings();
-    return waiting.length > 0 && waiting.every((p) => p.healing) ? 'Cura' : 'Dano';
-  });
+  protected readonly owedWord = computed(() => (onlyHealing(this.pendings()) ? 'Cura' : 'Dano'));
   /** The NPC's spells whose area is placed on the map (none without a map): each one a "Conjurar" for the master's picker. */
   protected readonly areaSpells = computed(() => areaSpellsOf(this.options(), this.theatre()));
   /** A hit whose damage is still to roll or to apply holds the attacker's next attack: the server refuses it too. */
-  protected readonly rollWhy = computed(() => rollWhyOf(this.options(), this.pendings().length));
+  protected readonly rollWhy = computed(() => rollWhyOf(this.options(), this.pendings()));
   /**
    * Every condition `rollAttack` checks, in one place: the picker's buttons are off exactly when a roll would be refused,
    * so a "Confirmar" that looks enabled is never dropped (the attack, the target and the reason can change under the card
