@@ -3074,6 +3074,7 @@ async function scanStandardActions(browser: Browser, colorScheme: 'light' | 'dar
     await orcHelp.getByRole('button', { name: 'Continuar' }).click();
     await pickRadio(orcHelp, /Pensantus/);
     await orcHelp.getByRole('button', { name: 'Ajudar Batedor' }).click();
+    await expect(ruleWarning(m)).toContainText('A ação deste turno já foi usada');
     await expect(ruleWarning(m)).toContainText('Fora do alcance');
     await expectScreenPasses(m, `Ajudar pelo NPC, o aviso do alvo longe ${where}`);
     await ruleWarning(m).getByRole('button', { name: 'Fazer mesmo assim' }).click();

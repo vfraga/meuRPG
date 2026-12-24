@@ -86,15 +86,3 @@ func TestForce_ThrownPastTheMeleeReach(t *testing.T) {
 		t.Errorf("thrown = %d dice, %q", got.DiceCount, kind)
 	}
 }
-
-func TestForce_NoDamage(t *testing.T) {
-	t.Parallel()
-	plan, at := sheetLine(t, "monster:roper#tendril")
-	if !NoDamage(plan, at) {
-		t.Error("a Tendril deals damage")
-	}
-	bat, bite := sheetLine(t, "monster:bat#bite")
-	if NoDamage(bat, bite) {
-		t.Error("a flat bite deals none")
-	}
-}

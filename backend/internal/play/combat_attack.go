@@ -26,7 +26,6 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/rollbonus"
 	"github.com/PuraFome/meuRPG/backend/internal/play/rulewarn"
 	"github.com/PuraFome/meuRPG/backend/internal/play/space"
-	"github.com/PuraFome/meuRPG/backend/internal/play/statblock"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
@@ -206,8 +205,6 @@ type attackFlow struct {
 	legendary rules.LegendaryOption
 	// plan is the action of the attacker's stat block that the attack is, when it has one.
 	plan rules.ActionPlan
-	// noDamage says the attack's stat block action deals no damage.
-	noDamage bool
 	// chosen are the damage figures the attacker has after this attack, figure the kind of the one it rolls ("" for
 	// the first; combat_attack_figure.go).
 	chosen    []string
@@ -529,7 +526,6 @@ func (f *attackFlow) checkLimit(ctx context.Context) error {
 	if err != nil || !ok {
 		return err
 	}
-	f.noDamage = statblock.NoDamage(plan, f.attack) // a beast form's too
 	if f.attacker.Kind == kindPlayer {
 		return nil
 	}
@@ -1021,7 +1017,7 @@ func (f *attackFlow) closeThrow(ctx context.Context) error {
 }
 
 // openHitDamage opens the damage of a hit: the dice of the weapon, what a critical hit adds, the parts of the
-// damage and the riders the hit offers. An attack with no damage opens a row with no dice and no parts (combat_attack_empty.go).
+// damage and the riders the hit offers. A hit with nothing to roll opens a row all the same (combat_attack_empty.go).
 func (f *attackFlow) openHitDamage(ctx context.Context) error {
 	if !f.result.Hit {
 		return nil
@@ -1030,23 +1026,18 @@ func (f *attackFlow) openHitDamage(ctx context.Context) error {
 	if f.result.Critical {
 		f.out.made.Outcome = outcomeCrit
 	}
-	dmg, extra, savage := link.Dice{}, 0, 0
 	bonus := f.damageBonus()
-	if !f.noDamage {
-		savage = critdice.SavageDice(f.attacker.Kind, f.attack, f.sheet, f.result.Critical)
-		extra = critdice.BrutalDice(f.attacker.Kind, f.attack, f.sheet, f.result.Critical) + savage
-		dmg = link.Dice{Count: f.attack.DiceCount, Sides: f.attack.DiceSides, Bonus: bonus, DamageType: f.attack.DamageType, Figure: f.figure}
-	}
+	savage := critdice.SavageDice(f.attacker.Kind, f.attack, f.sheet, f.result.Critical)
+	extra := critdice.BrutalDice(f.attacker.Kind, f.attack, f.sheet, f.result.Critical) + savage
+	dmg := link.Dice{Count: f.attack.DiceCount, Sides: f.attack.DiceSides, Bonus: bonus, DamageType: f.attack.DamageType, Figure: f.figure}
 	p, err := f.s.openHit(ctx, f.c, f.cs, f.attacker, f.target, f.attackKey, dmg, f.result.Critical, extra, savage, f.result.Total, f.acSum)
 	if err != nil {
 		return err
 	}
-	if !f.noDamage {
-		if err := f.writeHitParts(ctx, bonus, p.ID); err != nil {
-			return err
-		}
+	if p.Parts, err = f.writeHitParts(ctx, bonus, p.ID); err != nil {
+		return err
 	}
-	f.out.made.Pending, f.out.made.NoDamage = p.ID, f.noDamage
+	f.out.made.Pending, f.out.made.NoDamage = p.ID, emptyHit(p)
 	if err := f.s.offerRiders(ctx, f.c, f.attacker, f.target, f.attack, f.sheet, f.bonusKind == combat.BonusFlurry); err != nil {
 		return err
 	}
@@ -1062,8 +1053,8 @@ func (f *attackFlow) damageBonus() int {
 	return f.attack.DiceBonus
 }
 
-// writeHitParts writes the parts of the damage of a hit.
-func (f *attackFlow) writeHitParts(ctx context.Context, bonus int, pendingID string) error {
+// writeHitParts writes the parts of the damage of a hit and gives them as the row keeps them.
+func (f *attackFlow) writeHitParts(ctx context.Context, bonus int, pendingID string) ([]byte, error) {
 	disadvantage := slices.ContainsFunc(f.truth.Sources, func(s combat.Source) bool { return s.Effect == combat.ModeDisadvantage })
 	return f.s.hitParts(ctx, f.c, f.m.CampaignID, f.v, f.modeIn, f.attacker, f.coverTarget, f.sheet, f.attack, bonus, f.rolled.Choice.Mode, disadvantage, f.call.opportunity(), pendingID, f.powerEvent())
 }

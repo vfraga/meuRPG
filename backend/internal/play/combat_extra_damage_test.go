@@ -317,7 +317,7 @@ func newGiantTableWith(t *testing.T, extra *rulesv1.TableEffect, more ...*rulesv
 			}},
 			SkillProficiencyKeys: []string{"skill:athletics", "skill:perception"},
 			FeatureChoiceKeys:    []string{"feature:fighter-fighting-style-defense"},
-			WeaponKeys:           []string{longsword},
+			WeaponKeys:           []string{longsword, netKey},
 			HitPoints:            &charactersv1.HitPoints{Method: charactersv1.HitPointsMethod_HIT_POINTS_METHOD_AVERAGE}, ExperiencePoints: 6500,
 		}}}
 		made, err := a.ana.characters.CreateCharacter(t.Context(), connect.NewRequest(&charactersv1.CreateCharacterRequest{
@@ -331,7 +331,7 @@ func newGiantTableWith(t *testing.T, extra *rulesv1.TableEffect, more ...*rulesv
 			t.Fatalf("the sheet has issues: %v", issues)
 		}
 		scores := &rulesv1.AbilityScores{Strength: 14, Dexterity: 13, Constitution: 14, Intelligence: 10, Wisdom: 10, Charisma: 8}
-		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 2, scores, []string{battleaxe}, nil)
+		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 2, scores, []string{battleaxe, netKey}, nil)
 		a.bri = a.bia.hero(t, a.campaignID, "Brisa", "class:fighter", "race:human", 2, scores, []string{rapier}, nil)
 	})
 	return g

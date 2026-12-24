@@ -417,9 +417,10 @@ The figure in force (`statblock.InForce`) is the master's choice, else the app's
 - The pending damage keeps which figure its dice are (`pending_damages.figure`, `PendingDamage.figure`, the master's alone).
 
 A flat damage is a damage with no die: nothing is asked or doubled on a critical hit.
-A hit of an attack with no damage, a creature's or a beast form's, is a hit (`combat_attack_empty.go`):
+A hit with nothing to roll is a hit (`combat_attack_empty.go`), whether a stat block or a weapon with no damage (the Net) gave it. One test of the row, `emptyHit`, decides the mark of the event, the closing and the hiding: no dice, no flat damage, no type and no part the attacker can add.
+A Net with something to add (Sneak Attack, Hunter's Mark, a table's extra damage, one the player may leave out included) waits for it, and closes as any other damage; a part listed off adds nothing.
 
-- It opens a `pending_damages` row with no dice and no parts, so the reactions to being hit (Shield, Parry, the master's check) hang on it as on any hit, and a grapple's hold is tied to the attack's event.
+- It opens a `pending_damages` row with no dice, so the reactions to being hit (Shield, Parry, the master's check) hang on it as on any hit, and a grapple's hold is tied to the attack's event.
 - Nobody reads it as a damage: it is in no `PendingDamage` of any answer, it holds no turn by itself and it writes no line.
   The attack's event says `no_damage`, so the attack's line in the log carries the outcome alone, with no damage, for every reader, while a reaction to the hit is asked and after.
 - Once no window holds it, in the same transaction, it closes as `applied` with no change of hit points and no concentration save, and the rider of the attack's plan is offered with the row as `pending_id`. A Shield that turns the hit into a miss discards it and nothing follows.

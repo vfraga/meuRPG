@@ -334,7 +334,7 @@ type actionEvent struct {
 	NowHidden bool `json:"hidden,omitempty"`
 	// Pending is the pending damage the attack opened and its damage follows.
 	Pending string `json:"pending_id,omitempty"`
-	// NoDamage says the hit has no damage: Pending is the row the reactions to the hit hang on, never one to roll, and
+	// NoDamage says the hit has nothing to roll (emptyHit): Pending is the row the reactions to the hit hang on, never one to roll, and
 	// the attack's line says nothing of a damage (combat_attack_empty.go).
 	NoDamage bool `json:"no_damage,omitempty"`
 	// DrainOf is the pending damage a drain spell's heal came from.

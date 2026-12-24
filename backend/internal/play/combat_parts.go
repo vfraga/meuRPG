@@ -1141,27 +1141,27 @@ func freeSmiteSlots(v *playv1.CharacterVitals) []*playv1.SlotOption {
 }
 
 // hitParts works out the parts of the hit of a weapon attack and stores them on the
-// pending damage the attack opened. A hit with no extra and no automatic line has none.
+// pending damage the attack opened, and gives them as they are stored. A hit with no extra and no automatic line has none.
 func (s *Service) hitParts(ctx context.Context, c *combatTx, campaignID string, v combatViewer, in attackModeInputs, attacker, target playdb.Combatant,
 	sheet link.Sheet, attack link.Attack, weaponBonus int, mode combat.RollMode, disadvantaged, opportunity bool, pendingID string, power *powerAttackEvent,
-) error {
+) ([]byte, error) {
 	if !attack.Weapon {
-		return nil
+		return nil, nil
 	}
 	names, err := s.namerFor(ctx, c.tx, campaignID)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	h := hitFacts{
 		attacker: attacker, target: target, sheet: sheet, attack: attack, weaponBonus: weaponBonus, mode: mode, disadvantaged: disadvantaged,
 		cs: in.cs, states: in.states, enc: c.enc, viewer: v, names: names, opportunity: opportunity, power: power,
 	}
 	if h.targetHurt, err = s.isHurt(ctx, c, campaignID, target); err != nil {
-		return err
+		return nil, err
 	}
 	plan, planned, err := s.planOfAttack(ctx, c, attacker, attack.Key, false)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if planned {
 		h.planned = plannedParts(plan)
@@ -1169,22 +1169,23 @@ func (s *Service) hitParts(ctx context.Context, c *combatTx, campaignID string, 
 	if sheet.Traits.DivineSmite && attacker.Kind == kindPlayer {
 		vit, err := s.vitals.GetVitalsTx(ctx, c.tx, campaignID, attacker.CharacterID)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		h.freeSlots = len(freeSmiteSlots(vit)) > 0
 	}
 	if attacker.Kind == kindPlayer && (len(sheet.Traits.Maneuvers) > 0 || len(sheet.Traits.ExtraDamages) > 0) {
 		vit, err := s.vitals.GetVitalsTx(ctx, c.tx, campaignID, attacker.CharacterID)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		h.usesLeft = usesLeftOf(vit)
 	}
 	parts := h.buildParts()
 	if parts == nil {
-		return nil
+		return nil, nil
 	}
-	return c.q.SetPendingDamageParts(ctx, playdb.SetPendingDamagePartsParams{ID: pendingID, Parts: mustJSON(parts)})
+	kept := mustJSON(parts)
+	return kept, c.q.SetPendingDamageParts(ctx, playdb.SetPendingDamagePartsParams{ID: pendingID, Parts: kept})
 }
 
 // usesLeftOf is the uses left of each resource of a character's vitals.

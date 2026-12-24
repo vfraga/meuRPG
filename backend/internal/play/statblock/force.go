@@ -92,8 +92,3 @@ func InForce(plan rules.ActionPlan, at link.Attack, st State) (link.Attack, stri
 
 // FigureKind is the kind of a figure as the messages say it, UNSPECIFIED for "".
 func FigureKind(kind string) rulesv1.DamageFigureKind { return figureKinds[kind] }
-
-// NoDamage says a hit with the attack deals no damage: the stat block gives none and the sheet wrote none.
-func NoDamage(plan rules.ActionPlan, at link.Attack) bool {
-	return plan.Figures.None && at.DiceCount == 0 && at.DiceBonus == 0
-}

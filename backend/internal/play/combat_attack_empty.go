@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/jackc/pgx/v5"
 
@@ -11,17 +12,21 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 )
 
-// A hit with no damage (#1034) opens a pending damage with no dice, so that the reactions to being hit (Shield, Parry, the
+// A hit with no damage to roll (#1034) opens a pending damage with no dice, so that the reactions to being hit (Shield, Parry, the
 // master's check) hang on it as on any hit and a grapple's hold is tied to the attack. It is never a damage to roll or to
 // apply: nobody reads it (pendingVisible), and once no window holds it, it closes by itself and what follows the hit is
 // offered. The reminder of what an attack's text says is offered with the rider, by the same call.
 
-// emptyHit says the row is a hit with no damage: no dice, no flat damage, no type, from an attack and not from a cast, a
-// trap or a heal.
+// emptyHit says the row is a hit with nothing to roll: no dice, no flat damage, no type and no part to add, from an attack
+// and not from a cast, a trap or a heal. It is the one test of the event's mark, of the closing and of the hiding, whether a
+// stat block or a weapon (the Net) gave the hit. A weapon with no damage and something to add waits for that.
 func emptyHit(p playdb.PendingDamage) bool {
 	return !p.Healing && p.CastID == nil && p.TrapPointID == nil && p.DamageType == "" &&
-		p.DiceCount == 0 && p.DiceSides == 0 && p.DiceBonus == 0 && p.CriticalMax == 0
+		p.DiceCount == 0 && p.DiceSides == 0 && p.DiceBonus == 0 && p.CriticalMax == 0 && !slices.ContainsFunc(readParts(p.Parts), addsDamage)
 }
+
+// addsDamage says the part has damage to roll or to add. A part listed off (its condition does not hold) has none.
+func addsDamage(sp partRecord) bool { return sp.Available && (sp.Count > 0 || sp.Flat != 0) }
 
 // closeEmptyHits closes each hit with no damage that waits for nothing any more.
 func (s *Service) closeEmptyHits(ctx context.Context, c *combatTx) error {
