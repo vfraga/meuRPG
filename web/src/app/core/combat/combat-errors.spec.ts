@@ -70,6 +70,19 @@ describe('combat errors', () => {
     ).toBe('Esse item não está mais na ficha: alguém já o usou ou o tirou. Nada foi gasto.');
   });
 
+  it("asks for the duplicates' d20 first, and says a weapon cannot take the spell, in words", () => {
+    expect(
+      blockedMessage(
+        create(EncounterBlockedSchema, { reason: EncounterBlockedReason.DUPLICATE_ROLL_NEEDED }),
+      ),
+    ).toBe('O alvo tem reflexos: digite também o d20 dos reflexos. Nada foi gasto.');
+    expect(
+      blockedMessage(
+        create(EncounterBlockedSchema, { reason: EncounterBlockedReason.WEAPON_NOT_ELIGIBLE }),
+      ),
+    ).toBe('Esta arma não pode receber a magia. Nada foi gasto.');
+  });
+
   it('says every refusal of a spent action of a stat block in words, and that nothing was spent', () => {
     for (const reason of [
       EncounterBlockedReason.CREATURE_ACTION_RECHARGING,

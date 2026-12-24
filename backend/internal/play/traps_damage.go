@@ -17,6 +17,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
+	"github.com/PuraFome/meuRPG/backend/internal/play/damagesteps"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/vitalsdiff"
@@ -509,9 +510,9 @@ func trapDamageVitalsRequest(now *playv1.CharacterVitals, amount int32, ev *acti
 	}
 	dmg := combat.ApplyDamage(int(now.GetHitPointsCurrent()), int(now.GetHitPointsTemporary()), int(amount))
 	req = &playv1.AdjustCharacterVitalsRequest{}
-	if relentlessEndurance(now, dmg) {
+	if damagesteps.RelentlessEndurance(now, dmg) {
 		dmg.HP, ev.Relentless = 1, true
-		req.ResourcesUsed = []*playv1.ResourceUsed{{Key: resRelentlessEndurance, Used: usesSpentOf(now, resRelentlessEndurance) + 1}}
+		req.ResourcesUsed = []*playv1.ResourceUsed{{Key: damagesteps.ResRelentlessEndurance, Used: damagesteps.UsesSpentOf(now, damagesteps.ResRelentlessEndurance) + 1}}
 	}
 	hp, temp := clamp32(dmg.HP, 0, maxHitPointChange), clamp32(dmg.TempHP, 0, maxHitPointChange)
 	req.HitPointsCurrent, req.HitPointsTemporary = &hp, &temp

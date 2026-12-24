@@ -15,6 +15,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/rollbonus"
 	"github.com/PuraFome/meuRPG/backend/internal/play/rollnote"
+	"github.com/PuraFome/meuRPG/backend/internal/play/shaping"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
@@ -102,7 +103,7 @@ func outsideEffectsOf(rows []playdb.CharacterEffect, skillKey string, check bool
 	var shown []string // conditions a visible effect gives
 	for _, r := range rows {
 		mods := modifiersOf(r.Modifiers)
-		ability, _ := checkKey(skillKey)
+		ability, _ := shaping.CheckKey(skillKey)
 		n := combat.RollBonus(mods, applies, ability)
 		if check {
 			n += combat.CheckBonus(mods, skillKey)
@@ -111,7 +112,7 @@ func outsideEffectsOf(rows []playdb.CharacterEffect, skillKey string, check bool
 			of.bonuses = append(of.bonuses, rollbonus.Bonus{Key: r.SourceKey, Value: n, Hidden: !r.PlayerVisible, OwnerOnly: r.Audience == audienceOwner})
 		}
 		of.creature.Conditions = append(of.creature.Conditions, r.ConditionKeys...)
-		addAbilityEffects(&of.creature, mods)
+		combat.AddAbilityEffects(&of.creature, mods)
 		for _, d := range combat.EffectDice(r.SourceKey, mods, applies) {
 			of.dice = append(of.dice, effectDie{Key: d.Source, Faces: d.Faces, Sign: d.Sign, Hidden: !r.PlayerVisible, Once: d.Once, EffectID: r.ID, CharacterID: r.CharacterID})
 		}
@@ -124,22 +125,6 @@ func outsideEffectsOf(rows []playdb.CharacterEffect, skillKey string, check bool
 	}
 	of.hiddenConds = onlyHidden(of.hiddenConds, shown)
 	return of
-}
-
-// addAbilityEffects puts on the creature the abilities the modifiers give advantage or disadvantage on.
-func addAbilityEffects(c *combat.Creature, mods []rules.EffectModifier) {
-	for _, m := range mods {
-		switch m.Kind {
-		case rules.ModifierSaveAdvantage:
-			c.SaveAdvantage = append(c.SaveAdvantage, m.Abilities...)
-		case rules.ModifierCheckAdvantage:
-			c.CheckAdvantage = append(c.CheckAdvantage, m.Abilities...)
-		case rules.ModifierSaveDisadvantage:
-			c.SaveDisadvantage = append(c.SaveDisadvantage, m.Abilities...)
-		case rules.ModifierCheckDisadvantage:
-			c.CheckDisadvantage = append(c.CheckDisadvantage, m.Abilities...)
-		}
-	}
 }
 
 // modifiersOf reads the modifiers of an effect's record.

@@ -2,6 +2,7 @@
 // Service: the effect's own title, the whole length it was given and the time it has left.
 // It also builds the words of a hit effect on its part of the damage and the ability names they use.
 // The last is also how a card reads the time of a Wild Shape form.
+// The card's modifiers, their tags and the notes the master narrates are here too.
 package effecttext
 
 import (

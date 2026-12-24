@@ -616,7 +616,7 @@ func (noVitals) SetExhaustion(context.Context, pgx.Tx, string, string, int32) (b
 	return nil, nil, errors.New("not in this test")
 }
 
-func (noVitals) SetArmorBase(context.Context, pgx.Tx, string, string, int32) (before, after *playv1.CharacterVitals, err error) {
+func (noVitals) SetEffectArmor(context.Context, pgx.Tx, string, string, int32, int32) (before, after *playv1.CharacterVitals, err error) {
 	return nil, nil, errors.New("not in this test")
 }
 
@@ -1007,6 +1007,7 @@ func TestEveryMethodNeedsASession(t *testing.T) {
 	_, combat["StandUp"] = cc.StandUp(ctx, connect.NewRequest(&playv1.StandUpRequest{CampaignId: id}))
 	_, combat["GetMoveOptions"] = cc.GetMoveOptions(ctx, connect.NewRequest(&playv1.GetMoveOptionsRequest{CampaignId: id}))
 	_, combat["SetCombatantSide"] = cc.SetCombatantSide(ctx, connect.NewRequest(&playv1.SetCombatantSideRequest{CampaignId: id}))
+	_, combat["SetConcentrationNameSeen"] = cc.SetConcentrationNameSeen(ctx, connect.NewRequest(&playv1.SetConcentrationNameSeenRequest{CampaignId: id}))
 	_, combat["MountCombatant"] = cc.MountCombatant(ctx, connect.NewRequest(&playv1.MountCombatantRequest{CampaignId: id}))
 	_, combat["DismountCombatant"] = cc.DismountCombatant(ctx, connect.NewRequest(&playv1.DismountCombatantRequest{CampaignId: id}))
 	_, combat["RollMountSave"] = cc.RollMountSave(ctx, connect.NewRequest(&playv1.RollMountSaveRequest{CampaignId: id}))

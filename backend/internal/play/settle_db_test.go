@@ -36,7 +36,7 @@ func TestTheMapMemoryIsSavedWhenACorrectionEndsACloud(t *testing.T) {
 		npcRolls: []int{2, 2},
 		players:  map[string]int32{"Toren": 18, "Pensantus": 10, "Brisa": 5},
 		reveal:   []string{"Ogro", "Goblin"},
-		at:       map[string][2]int32{"Toren": {6, 7}, "Pensantus": {5, 8}, "Brisa": {4, 7}, "Ogro": {22, 9}, "Goblin": {18, 5}},
+		at:       map[string][2]int32{"Toren": {6, 7}, "Pensantus": {5, 8}, "Brisa": {4, 7}, "Ogro": {21, 8}, "Goblin": {18, 5}},
 	})
 	f.passTo(t, e, "Pensantus")
 	f.mustCastArea(t, f.ana, "Pensantus", fogCloudKey, slotOfLevel(1), at(6, 7), nil)
@@ -87,7 +87,7 @@ func newCaveWithoutBrisa(t *testing.T, fog bool) (*fogCave, *playv1.Encounter) {
 		npcs:     []*playv1.Participant{{CharacterId: f.ogre.GetId()}},
 		npcRolls: []int{2},
 		players:  map[string]int32{"Toren": 18, "Pensantus": 10, "Brisa": 1},
-		at:       map[string][2]int32{"Toren": {6, 7}, "Pensantus": {5, 8}, "Brisa": {4, 7}, "Ogro": {22, 9}},
+		at:       map[string][2]int32{"Toren": {6, 7}, "Pensantus": {5, 8}, "Brisa": {4, 7}, "Ogro": {21, 8}},
 		setup:    true,
 	})
 	f.leaveOut(t, e, "Brisa")

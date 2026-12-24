@@ -324,9 +324,9 @@ The slot stays spent in every case.
 The held spell's key and name, its level (`slot_level`) and that it is a spell are the master's and the readier's player's (RN-10).
 `Combatant.concentration_spell` carries the held key for them and nothing for the others (`heldSpellView`).
 The `ACTION_READIED` line carries the slot (`spell.slot`) for them alone.
-The end of the previous concentration (`concentration_ended_key`) is public on that line, as on a cast line.
+That line says the previous concentration ended (`concentration_ended`); `concentration_ended_key` is the master's and the readier's player's on it.
 The concentration save of a held spell is the master's and the owner's: its window, its result and its line name the held spell (`HeldSpell` on the trigger, `Held` on the event).
-Another player reads none of it: no window, no line, and the wait reads "Esperando o mestre", never the readier's Constitution save.
+Another player reads none of it: no window, no line, and never the readier's Constitution save; a wait for it, where `tellsWait` puts it in their line, reads "Esperando o mestre".
 A line whose held spell is unknown names it "a magia preparada".
 The targets the held spell lists leave out an NPC the player does not see, and an answer that picks one is refused as one that picks an id that is nowhere.
 Another player's answer to the window, with targets or without, is denied as an answer to a window that does not exist.

@@ -171,13 +171,18 @@ The creature resolves wherever an SRD one does, so `GiveCreature`, the list, the
   A spell that lasts also keeps the stat block check of `noEffectWhy`, which knows the humanoid rule too.
   When the stat block refuses a condition of a spell's effect (`giveCondition`), the hit carries `no_effect_why`.
   Only the master reads it, as `SpellTargetResult.no_effect_reason_master` (RN-20, RN-29); a player's view is that of a hit nothing refused.
-  A rider, a hold or a trap refused by an immunity keeps its public outcome and carries no reason line.
+  A contest's hold or a trap refused by an immunity keeps its public outcome and carries no reason line; a creature's grapple rider is not that hold, and says it had no effect (below).
+- **A ward.** A condition that a creature's action or rider gives is kept off a target whose [ward](lasting-effects.md#the-spells-that-change-a-roll-or-a-number) holds against that creature's type (`giveConditionFrom`).
+  A target that has the condition already keeps nothing off.
+- **Had no effect.** When a ward or an immunity keeps the condition of a creature's action or rider off, `no_effect` is set on `CreatureActionTarget`, `CombatLogSpellTarget` and `CombatLogHitRider` for whoever would read the condition (`combatViewer.readsKeptOff`); the reason is the master's alone.
+  In the log the master reads the reason of a spell's target too (`CombatLogSpellTarget.no_effect_reason`), and `no_effect` stays a creature's.
+  The duration and the repeated save are sent only when somebody got the condition.
 - **Traits that change rolls.** Pack Tactics and Magic Resistance are read from the stat block's traits and become advantage sources (`combat.SourcePackTactics`, `combat.SourceMagicResistance`).
   Magic Resistance gives advantage on a saving throw against a spell or another magical effect; a creature's own non-spell action is not magic.
   Only the master and the owner of the creature read the mode of its save; any other player reads the outcome.
   Sunlight Sensitivity and Sunlight Weakness are read too: the master turns the sun on for the combat (`SetSunlight`: the whole map, or the squares he paints), and a creature in it rolls with disadvantage (`combat.SourceSunlightAttack`, `SourceSunlightSave`, `SourceSunlightPerception`).
   Sensitivity gives it on attack rolls and on Perception checks that rely on sight; Weakness gives it on attack rolls, ability checks and saving throws.
-  `sunlightFrom` decides whether a combatant stands in the sun, and Darkness beats it: a creature in a Darkness zone is not in the sun.
+  `sunlightFrom` decides whether a combatant stands in the sun, and Darkness beats it: a creature is in it when any square of its space has the sun and no Darkness, a square in a wall included.
   The sun, its scope and its squares are the master's (`Encounter.sunlight_*`, `Combatant.in_sunlight` and `sunlight_trait`); a player reads a roll's sunlight source as "Outra fonte", and nothing else of it (RN-20, RN-29).
   The change is a `sunlight_set` event: it is not a closing event, so undo steps over it.
 - **Spells of a stat block** (an NPC, not a summoned creature: a creature has no "Cast a spell", see the next bullet). An NPC made from a creature with a Spellcasting or Innate Spellcasting trait casts through `CastSpell`, like an NPC with a full sheet.
@@ -344,7 +349,7 @@ A turned failure is a save that succeeded: the zone does what a pass does (half 
 The roll that failed stays in the event for the master alone.
 The catch at a cast, on entering, at the start of the turn and at its end all ask the same way.
 A creature without the trait, or with no use left, is rolled by the server at once.
-A player reads the wait any window gives ("Esperando o mestre") and, after, a save that passed or failed.
+A player who sees the creature reads the wait ("Esperando o mestre"), as for any saving throw ([Reactions](reactions.md), `tellsWait`), and, after, a save that passed or failed.
 That the creature is asked at all shows that it has the trait and a use left, as the wait of a cast does.
 The undo of a cast gives back the uses its zone's catches spent.
 The answers to a catch on entering, at a turn start or at a turn end cannot be undone, so their use stays spent.

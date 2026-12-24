@@ -464,7 +464,7 @@ func TestADamageOnAConcentratingCharacterAsksItsOwnerForTheSave(t *testing.T) {
 	var lost bool
 	for _, r := range a.log(t, a.caio, e).GetRounds() {
 		for _, en := range r.GetEntries() {
-			lost = lost || (en.GetKind() == playv1.CombatLogKind_COMBAT_LOG_KIND_CONDITIONS_CHANGED && en.GetConcentrationEndedKey() == webSpell)
+			lost = lost || (en.GetKind() == playv1.CombatLogKind_COMBAT_LOG_KIND_CONDITIONS_CHANGED && endedUnnamed(en))
 		}
 	}
 	if !lost {

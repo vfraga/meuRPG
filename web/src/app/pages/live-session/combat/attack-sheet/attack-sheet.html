@@ -45,7 +45,8 @@
             <app-combatant-token [initial]="initial(t.label)" [npc]="npcTarget(t.id)" [creature]="creatureTarget(t.id)" [size]="30" />
             <span class="target__text">
               <b class="target__name">{{ t.label }}</b>
-              <span class="target__sub">{{ t.sub }}</span>
+              <span class="target__sub">{{ t.sub }} <app-duplicates-label [count]="t.duplicates" /></span>
+              <app-squeezed-mark [combatants]="data.state.encounter()?.combatants ?? []" [who]="t.id" />
               @if (t.cover) {
                 <span class="cover">
                   @if (t.coverMark) {
@@ -83,6 +84,7 @@
     @case ('roll') {
       <app-chosen-row icon="check" caption="Alvo">
         <b>{{ target()?.label }}</b>{{ target()?.sub ? ' · ' + target()?.sub : '' }}
+        <app-duplicates-label [count]="dups.met()?.count" />
         @if (!data.opportunity) {
           <button action type="button" class="link" (click)="change()">Trocar</button>
         } @else {
@@ -141,6 +143,7 @@
             }
           </app-power-trade-offer>
         }
+        <app-duplicate-die [state]="dups" />
         <!-- The d4 an effect adds (Bênção, Perdição) with physical dice: typed before the d20 is confirmed. -->
         @if (typedFields().length > 0 && (s.typing() || !canApp)) {
           <app-extra-dice class="sheet__extra" [fields]="typedFields()" [(faces)]="extraFaces" />
@@ -157,7 +160,9 @@
             [appLabel]="trade.rollLabel(mode.rollMode()) ?? trade.offLabel()"
             [typedFormula]="hasExtras() ? typedFormula : null"
             [confirmTotal]="hasExtras()"
-            [waiting]="extrasPending()"
+            [waiting]="dups.waits()"
+            [describedBy]="dups.describedBy()"
+            [leadIn]="dups.leadIn()"
             [busy]="s.busy()"
             [sticky]="true"
             [typeOutlined]="true"
@@ -173,7 +178,9 @@
             [preferApp]="preferApp"
             [combine]="mode.combine()"
             [modifier]="pairModifier()"
-            [waiting]="extrasPending()"
+            [waiting]="dups.waits()"
+            [describedBy]="dups.describedBy()"
+            [leadIn]="dups.leadIn()"
             totalNote="Total do ataque"
             [appLabel]="trade.rollLabel(mode.rollMode()) ?? 'Rolar 2d20 no app'"
             [hint]="'Role os dois d20 e digite os dois números, na ordem em que saíram (1 a 20 cada). Conta o ' + (mode.combine() === 'lower' ? 'menor' : 'maior') + '.'"

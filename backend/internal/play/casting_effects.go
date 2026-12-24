@@ -9,11 +9,15 @@ import (
 	"time"
 	"uuid"
 
+	"connectrpc.com/connect"
+
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
 	"github.com/PuraFome/meuRPG/backend/internal/play/castrow"
+	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/shaping"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
@@ -43,6 +47,9 @@ type castRolled struct {
 // over). The row exists already, in the casting state.
 func (s *Service) takeEffect(ctx context.Context, c *combatTx, m authz.Membership, plan castPlan) (castOutcome, error) {
 	out := castOutcome{guard: plan.g}
+	if err := s.endOnSpellCast(ctx, c, stub(plan.g.caster), plan.osp.FeatureSummon); err != nil { // before the cast puts its own effect
+		return out, err
+	}
 	if err := s.spendCastSlot(ctx, c, plan, &out); err != nil {
 		return out, err
 	}
@@ -212,10 +219,10 @@ func (s *Service) keepStable(ctx context.Context, c *combatTx, characterID strin
 func narratedTargets(plan castPlan) []castTarget {
 	var out []castTarget
 	for _, t := range plan.g.targets {
-		out = append(out, castTarget{ID: t.ID, Effect: castNarrated})
+		out = append(out, castTarget{ID: t.ID, Effect: castNarrated, Said: true, Weapon: effecttext.EnchantedOf(plan.osp.Spell.WeaponName, levelOf(plan))})
 	}
 	if len(out) == 0 && plan.osp.Spell.SelfOnly() {
-		out = append(out, castTarget{ID: plan.g.caster.ID, Effect: castNarrated})
+		out = append(out, castTarget{ID: plan.g.caster.ID, Effect: castNarrated, Said: true})
 	}
 	return out
 }
@@ -432,7 +439,11 @@ func (s *Service) armorTargets(ctx context.Context, c *combatTx, m authz.Members
 			targets = append(targets, castTarget{ID: t.ID, Effect: castNarrated})
 			continue
 		}
-		ac := clamp32(mage.AC, 1, 60)
+		_, floor, err := s.effectArmorOf(ctx, c.q, t.ID)
+		if err != nil {
+			return nil, err
+		}
+		ac := clamp32(combat.FinalArmorClass(int(floor), mage.AC), 1, 60)
 		targets = append(targets, castTarget{ID: t.ID, Effect: castArmor, AC: ac})
 	}
 	return targets, nil
@@ -455,9 +466,9 @@ func (s *Service) summonFor(ctx context.Context, c *combatTx, m authz.Membership
 	}
 	given, err := invalidArgument(apiwords.SummonNames(plan.pick.GetNames(), len(chk.Creatures)))
 	if err != nil {
-		return err
+		return connect.NewError(connect.CodeInvalidArgument, err)
 	}
-	sum, err := s.roster.SummonCreatures(ctx, c.tx, summonOf(m.CampaignID, plan.g.caster.ID, plan.spell, uuid.New().String(), circle, chk, summonSpecs(chk.Creatures, given)))
+	sum, err := s.roster.SummonCreatures(ctx, c.tx, summonOf(m.CampaignID, plan.g.caster.ID, plan.spell, uuid.New().String(), circle, chk, shaping.SummonSpecs(chk.Creatures, given)))
 	if err != nil {
 		return err
 	}

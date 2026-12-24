@@ -128,7 +128,10 @@
 }
 
 // The body scrolls; its children keep their height instead of shrinking.
+// It holds its hidden radios and checkboxes (`mr-visually-hidden` is absolute): placed against the sheet they would make the sheet itself
+// scroll, and a choice with the focus would carry the title and the buttons off the screen.
 .frame__body {
+  position: relative;
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;

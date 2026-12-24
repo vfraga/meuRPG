@@ -163,7 +163,7 @@ func TestSunlight_DarknessBeatsTheSun(t *testing.T) {
 	e := c.start(t, plan{
 		npcs: []*playv1.Participant{{CharacterId: c.ogre.GetId()}}, npcRolls: []int{2},
 		players: map[string]int32{"Toren": 18, "Pensantus": 10, "Brisa": 5}, reveal: []string{"Ogro"},
-		at:    map[string][2]int32{"Toren": {8, 7}, "Pensantus": {12, 7}, "Brisa": {3, 7}, "Ogro": {20, 9}},
+		at:    map[string][2]int32{"Toren": {8, 7}, "Pensantus": {12, 7}, "Brisa": {3, 7}, "Ogro": {20, 8}},
 		setup: true,
 	})
 	c.h.roller.queue(1)

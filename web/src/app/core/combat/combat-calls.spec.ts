@@ -91,4 +91,29 @@ describe('CombatCalls', () => {
     ).resolves.toBe(false);
     expect(get).toHaveBeenCalledTimes(1);
   });
+
+  it('applies the answer of a call whose refusal the caller says, without moving busy', async () => {
+    const { calls, state } = setup();
+    let busyDuring = true;
+    await calls.answered(async () => {
+      busyDuring = calls.busy();
+      return encounter({ revision: 4, round: 9 });
+    });
+    expect(busyDuring).toBe(false);
+    expect(state.shown()?.round).toBe(9);
+  });
+
+  it('reads the combat again for a stale refusal and hands it to the caller, leaving the error alone', async () => {
+    const { calls, state, get } = setup({ get: async () => encounter({ revision: 8, round: 7 }) });
+    const refusal = new ConnectError('stale', Code.Aborted);
+    await expect(
+      calls.answered(async () => {
+        throw refusal;
+      }),
+    ).rejects.toBe(refusal);
+    expect(get).toHaveBeenCalledWith('c');
+    expect(state.shown()?.round).toBe(7);
+    expect(calls.error()).toBe('');
+    expect(calls.busy()).toBe(false);
+  });
 });

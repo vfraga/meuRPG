@@ -257,12 +257,22 @@ export function cellsPath(squares: readonly Square[]): string {
   return squares.map((s) => `M${s.col} ${s.row}h1v1h-1z`).join('');
 }
 
-/** The squares of the grid farther than `rangeFt` from `from` (RN-21 distance): the ones the picker dims. */
-export function beyondRange(from: Square, range: number, columns: number, rows: number): Square[] {
+/** How far a square is from the nearest of the squares a creature holds, in feet. */
+export function rangeFromSpace(held: readonly Square[], to: Square): number {
+  return Math.min(...held.map((s) => rangeFt(s, to)));
+}
+
+/** The squares of the grid farther than `rangeFt` from the nearest of `from` (RN-21 distance): the ones the picker dims. */
+export function beyondRange(
+  from: readonly Square[],
+  range: number,
+  columns: number,
+  rows: number,
+): Square[] {
   const out: Square[] = [];
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < columns; col++) {
-      if (rangeFt(from, { col, row }) > range) {
+      if (rangeFromSpace(from, { col, row }) > range) {
         out.push({ col, row });
       }
     }

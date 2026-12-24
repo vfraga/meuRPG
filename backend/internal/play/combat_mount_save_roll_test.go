@@ -8,6 +8,7 @@ import (
 	charactersv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/characters/v1"
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
+	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
 
 // The roll of the rider's save (RollMountSave): the Dexterity saving throw against DC 10 with the save machinery the other saves use,
@@ -267,7 +268,7 @@ func TestMountedCombat_AFailedSaveThrowsTheRider(t *testing.T) {
 // takes the nearest free square and the line says so.
 func TestMountedCombat_TheLandingSquare(t *testing.T) {
 	t.Parallel()
-	// Goblin 1 stands on (8,7) in every case; the wall is north of the mount.
+	// Goblin 1 stands on (9,7) in every case; walls are north of the mount and on (7,9).
 	for _, tt := range []struct {
 		name   string
 		held   [][2]int32 // the squares the other creatures are put on, in the order of the blockers
@@ -276,13 +277,16 @@ func TestMountedCombat_TheLandingSquare(t *testing.T) {
 		noRoom bool
 	}{
 		{name: "west is free", want: [2]int32{6, 7}},
-		{name: "west is taken", held: [][2]int32{{6, 7}}, want: [2]int32{7, 8}},
-		{name: "a hidden creature holds the west square", held: [][2]int32{{6, 7}}, hidden: true, want: [2]int32{7, 8}},
-		{name: "every neighbor is taken", held: [][2]int32{{6, 6}, {8, 6}, {6, 7}, {6, 8}, {7, 8}, {8, 8}}, want: [2]int32{5, 7}, noRoom: true},
+		{name: "west is taken", held: [][2]int32{{6, 7}}, want: [2]int32{6, 8}},
+		{name: "a hidden creature holds the west square", held: [][2]int32{{6, 7}}, hidden: true, want: [2]int32{6, 8}},
+		{name: "every neighbor is taken", held: [][2]int32{{6, 6}, {6, 7}, {6, 8}, {6, 9}, {9, 8}, {8, 9}}, want: [2]int32{5, 7}, noRoom: true},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			c := riddenCave(t)
+			if tt.noRoom {
+				c.terrain.addWalls(grid.Square{Col: 9, Row: 9}) // the last square of the ring: six creatures fill the rest
+			}
 			blockers := []string{"Goblin 2", "Goblin 3", "Capitão Goblin", "Escudeiro", "Pensantus", "Brisa"}
 			for i, sq := range tt.held {
 				c.execSQL(t, `UPDATE combatants SET grid_col = $1, grid_row = $2 WHERE id = $3`, sq[0], sq[1], c.id(t, blockers[i]))

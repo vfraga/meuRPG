@@ -1,6 +1,7 @@
 package play
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"slices"
@@ -12,6 +13,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/shaping"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
 )
 
@@ -25,6 +27,9 @@ type quietLanding struct {
 	// Col and Row are the caster's square at the cast, which a forced move pushes away from.
 	Col *int32 `json:"col,omitempty"`
 	Row *int32 `json:"row,omitempty"`
+	// Size and SpaceOff are of the space the caster stood in at the cast: its mount's for a rider.
+	Size     string `json:"size,omitempty"`
+	SpaceOff *int64 `json:"space_off,omitempty"`
 	// Spell is the spell as it was cast, without its name.
 	Spell   link.Spell `json:"spell"`
 	Level   int        `json:"level"`
@@ -37,6 +42,23 @@ type quietLanding struct {
 	// Round and Turn are the cast's round and whose turn it was: the clock of what lands runs from them.
 	Round int32  `json:"round"`
 	Turn  string `json:"turn,omitempty"`
+}
+
+// standsIn keeps the space the caster stands in now.
+func (l *quietLanding) standsIn(cs []playdb.Combatant, caster playdb.Combatant) {
+	l.Col, l.Row, l.Size, l.SpaceOff = caster.GridCol, caster.GridRow, caster.Size, caster.SpaceOff
+	if m := ridingOn(cs, caster); m != nil {
+		l.Size, l.SpaceOff = m.Size, m.SpaceOff
+	}
+}
+
+// stood is a stand-in for the caster in the space it had at the cast, wherever it is and whatever it rides now; nil for a
+// cast with no square.
+func (l *quietLanding) stood(now playdb.Combatant) *playdb.Combatant {
+	if l.Col == nil {
+		return nil
+	}
+	return &playdb.Combatant{ID: now.ID, Size: cmp.Or(l.Size, now.Size), GridCol: l.Col, GridRow: l.Row, SpaceOff: l.SpaceOff}
 }
 
 // landedTargets are the targets the cast has a hit for.
@@ -62,23 +84,24 @@ func (f *castFlow) openQuiet(ctx context.Context) error {
 	if len(f.quietHits) == 0 {
 		return nil
 	}
-	reveal, _ := revealDecision(f.c.rules.HiddenAreaHits, f.req.RevealHidden) // a player's request carries no choice
+	reveal, _ := shaping.RevealDecision(f.c.rules.HiddenAreaHits, f.req.RevealHidden) // a player's request carries no choice
 	// Who reads each target is counted over the cast's own list of players.
 	kept := actionEvent{Hits: slices.Clone(f.quietHits), CoverUsers: f.out.made.CoverUsers}
 	packCoverSeen(&kept)
 	for i := range kept.Hits {
 		h := &kept.Hits[i]
 		if t, ok := combatantByID(f.cs, h.Target); ok && f.c.sight != nil && t.Kind == kindNPC {
-			f.c.markNPC(&kept, &h.fogSeen, t, h.HiddenAtCast, nil)
+			f.c.markNPC(&kept, &h.fogSeen, f.cs, t, h.HiddenAtCast, nil)
 		}
 	}
 	f.out.made.CoverUsers = kept.CoverUsers
 	land := &quietLanding{
-		CastID: f.out.made.CastID, Col: f.caster.GridCol, Row: f.caster.GridRow,
-		Spell: f.sp, Level: f.slotLevel, Ability: f.abilityKey, Hits: kept.Hits, CoverUsers: kept.CoverUsers, Reveal: reveal,
+		CastID: f.out.made.CastID,
+		Spell:  f.sp, Level: f.slotLevel, Ability: f.abilityKey, Hits: kept.Hits, CoverUsers: kept.CoverUsers, Reveal: reveal,
 		Round: f.c.enc.Round, Turn: conv.OrZero(f.c.enc.CurrentCombatantID),
 	}
 	land.Spell.Name = ""
+	land.standsIn(f.cs, f.caster)
 	trigger := windowTrigger{Actor: f.caster.ID, Key: f.call.spellKey, Spell: f.call.spellKey, Level: clamp32(f.slotLevel, 0, 9), Roll: "cast", Quiet: true, Landing: land}
 	for _, h := range f.quietHits {
 		trigger.Held = append(trigger.Held, h.Target)
@@ -88,10 +111,20 @@ func (f *castFlow) openQuiet(ctx context.Context) error {
 	return err
 }
 
-// markUnseen makes a window on a creature the roller's player does not see one that holds nothing (holds).
+// askedByDamage says the window is a saving throw a damage that just landed asks.
+func askedByDamage(sp *windowSpec) bool {
+	return sp.kind == reaction.Concentration || sp.kind == reaction.EffectSave && sp.trigger.OnDamage
+}
+
+// markUnseen makes a window on a creature the roller's player does not see one that holds nothing (holds): any window of the
+// master's late answer and, outside it, the save a damage asks of a creature no player has, told by who dealt that damage.
 func (s *Service) markUnseen(ctx context.Context, c *combatTx, sp *windowSpec) error {
-	if !c.lateAnswer { // the mark is for the windows of the master's late answer alone
-		return nil
+	by := c.roller
+	if !c.lateAnswer {
+		if !askedByDamage(sp) {
+			return nil
+		}
+		by = c.dealer
 	}
 	if sp.reactor == nil {
 		return nil
@@ -100,9 +133,9 @@ func (s *Service) markUnseen(ctx context.Context, c *combatTx, sp *windowSpec) e
 	if err != nil {
 		return err
 	}
-	roller, _ := combatantByID(cs, c.roller)
+	roller, _ := combatantByID(cs, by)
 	who, ok := combatantByID(cs, sp.reactor.ID)
-	if !ok || roller.UserID == nil || sp.trigger.Quiet {
+	if !ok || roller.UserID == nil || sp.trigger.Quiet || (!c.lateAnswer && who.UserID != nil) {
 		return nil
 	}
 	sp.trigger.Quiet, err = c.unseenBy(ctx, *roller.UserID, who, cs)
@@ -291,7 +324,7 @@ func (s *Service) landQuietSaves(ctx context.Context, c *combatTx, m authz.Membe
 	}
 	f := &castFlow{
 		s: s, c: c, m: m, req: &playv1.CastSpellRequest{}, call: castCall{spellKey: t.Key}, out: &castOut{},
-		v: c.viewer(m, cs), cs: cs, caster: caster, sp: land.Spell, slotLevel: land.Level, abilityKey: land.Ability, terrain: terrain,
+		v: c.viewer(m, cs), cs: cs, caster: caster, stood: land.stood(caster), sp: land.Spell, slotLevel: land.Level, abilityKey: land.Ability, terrain: terrain,
 	}
 	c.castID, c.roller, c.lateAnswer = land.CastID, t.Actor, true
 	f.out.made = actionEvent{Round: c.enc.Round, Secret: true, Actor: t.Actor, Key: t.Key, CastID: land.CastID, CoverUsers: land.CoverUsers, Reaction: got.ev.Reaction}

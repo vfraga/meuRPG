@@ -30,13 +30,15 @@ type featureMoment struct {
 
 // within is how far the creature is from the reactor, and whether the trigger fires for the range: the creature is within it
 // and, for a move, was not before (a creature already near that moves near does not trigger it again).
-func (m featureMoment) within(reactor playdb.Combatant, rangeFt int) (int32, bool) {
-	dist, ok := distanceFt(reactor, m.mover)
+func (m featureMoment) within(cs []playdb.Combatant, reactor playdb.Combatant, rangeFt int) (int32, bool) {
+	dist, ok := distanceFt(cs, reactor, m.mover)
 	if !ok || int(dist) > rangeFt {
 		return dist, false
 	}
 	if m.kind == rules.FeatureTriggerMoves && m.from != nil {
-		if before, ok := distanceFt(reactor, *m.from); ok && int(before) <= rangeFt {
+		from := *m.from
+		from.EncounterID = "" // a stand-in on the square it left (spaceOf)
+		if before, ok := distanceFt(cs, reactor, from); ok && int(before) <= rangeFt {
 			return dist, false
 		}
 	}
@@ -116,7 +118,7 @@ func (s *Service) featureSpecs(ctx context.Context, c *combatTx, cs []playdb.Com
 	}
 	var specs []windowSpec
 	for _, fa := range waiting {
-		dist, near := m.within(r, fa.Use.Trigger.RangeFt)
+		dist, near := m.within(c.controllerPool(cs, r), r, fa.Use.Trigger.RangeFt)
 		if !near || !s.featureReady(ctx, c, cs, k, fa, m.mover, dist) {
 			continue
 		}
@@ -196,7 +198,7 @@ func (s *Service) featureGone(ctx context.Context, c *combatTx, w playdb.Reactio
 	if err != nil {
 		return false, err
 	}
-	dist, _ := distanceFt(reactor, mover)
+	dist, _ := distanceFt(c.controllerPool(cs, reactor), reactor, mover)
 	return !s.featureReady(ctx, c, cs, k, fa, mover, dist), nil
 }
 
@@ -205,7 +207,7 @@ func (c *combatTx) featureViewer(user, mover playdb.Combatant, cs []playdb.Comba
 	if mover.Hidden || user.UserID == nil {
 		return c.viewer(authz.Membership{CampaignID: c.session.CampaignID, Role: authz.RoleMaster}, cs)
 	}
-	return c.viewer(authz.Membership{CampaignID: c.session.CampaignID, UserID: *user.UserID, Role: authz.RolePlayer}, cs)
+	return c.playerViewer(*user.UserID, cs)
 }
 
 // canAimAt says the feature can be aimed at the creature, within the reach it asks of its targets. A feature that is not

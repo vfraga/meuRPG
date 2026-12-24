@@ -17,9 +17,11 @@ import {
   tableForCombat,
 } from './combat-support';
 import { aurora, auroraSheet, beginPlacedCombatRPC, nael, naelSheet, orla, orlaSheet } from './rests-support';
+import { duplicateField, goblinsAway, nextTurnOfPensantus, openCombatCast, spellsTable } from './duplicates-support';
 import { castSheet, choiceCard, openCastOf, pickChoice, pickSlotRadio, pickTargetOf, shareRays, tableForCasting, tableForRays } from './casting-support';
 import { pickRadio } from './move-support';
-import { salvia } from './creatures-combat-support';
+import { salvia, salviaSheet } from './creatures-combat-support';
+import { tableForMaps } from './maps-support';
 import { authStatePath, callRPC, characterRpcBody, layoutSize, newSignedInContext, pensantus, openActionTab, openCombatLog, viaTargetList } from './support';
 import { FAVOR_WIDTHS, favorShotScale, favorViewport, shootFavor } from './favor-support';
 import { setTableRulesRPC } from './table-rules-support';
@@ -674,6 +676,190 @@ test('as conjurações fora do combate passam no axe e nas conferências de layo
   await scanOutsideCastingScreens(browser, 'light', 320);
 });
 
+// ---- the spells of issue #971: the cast result and the effect card of each ----
+
+interface SelfCast {
+  name: string;
+  slot: string;
+  /** A spell that reaches only the caster has no target step. */
+  target: boolean;
+  /** The concentration this cast ends, which the sheet asks about first. */
+  ends?: string;
+}
+
+/** Casts on the caster from the open "Ficha", scans what the sheet says the cast did and closes it. */
+async function scanSelfCast(p: Page, caster: string, cast: SelfCast, where: string): Promise<void> {
+  await p.getByRole('button', { name: 'Conjurar fora do combate', exact: true }).click();
+  const sheet = castSheet(p);
+  await expect(sheet.getByText('Magia', { exact: true }).first()).toBeVisible();
+  // The accessible name starts with the spell's name: the line under it keeps "Invisibilidade" apart from "Invisibilidade Maior".
+  await choiceCard(sheet, `${cast.name}(?! Maior)`).click();
+  await expect(sheet.locator('.frame__title')).toHaveText(cast.name);
+  await pickSlotRadio(sheet, cast.slot);
+  if (cast.target) {
+    await pickTargetOf(sheet, caster);
+  }
+  await sheet.getByRole('button', { name: new RegExp(`^Conjurar ${cast.name}`) }).click();
+  if (cast.ends) {
+    await p.locator('app-cast-confirm-sheet').getByRole('button', { name: `Encerrar ${cast.ends} e conjurar` }).click();
+  }
+  await expect(sheet.locator('.result')).toContainText(caster);
+  await expectScreenPasses(p, `${cast.name}, o resultado ${where}`);
+  await sheet.getByRole('button', { name: 'Fechar' }).last().click();
+  await expect(sheet).toHaveCount(0);
+}
+
+/** Waits for the effect's card in "Seus efeitos" and scans the screen with it. */
+async function scanEffectCard(p: Page, name: string, where: string): Promise<void> {
+  const card = p.locator('app-effect-cards').getByRole('group', { name, exact: true });
+  await expect(card).toBeVisible();
+  await card.scrollIntoViewIfNeeded();
+  await expectScreenPasses(p, `${name}, o efeito em "Seus efeitos" ${where}`);
+}
+
+/** The list scrolls inside the sheet: its title and its buttons stay on the screen, on a short phone too. */
+async function expectSheetFramed(p: Page, sheet: Locator, width: number, button: string | RegExp): Promise<void> {
+  const size = p.viewportSize()!;
+  if (width < 768) {
+    await p.setViewportSize({ width, height: 640 });
+  }
+  await sheet.locator('app-weapon-picker input:checked').focus();
+  await expect(sheet.locator('.frame__title')).toBeInViewport({ ratio: 1 });
+  await expect(sheet.getByRole('button', { name: button })).toBeInViewport({ ratio: 1 });
+  await p.setViewportSize(size);
+}
+
+/** Arma Mágica outside a combat: "Qual arma?" once the bearer is chosen, the bonus line, and the result. */
+async function scanWeaponCast(p: Page, bearer: string, where: string): Promise<void> {
+  await p.getByRole('button', { name: 'Conjurar fora do combate', exact: true }).click();
+  const sheet = castSheet(p);
+  await choiceCard(sheet, 'Arma Mágica').click();
+  await expect(sheet.locator('.frame__title')).toHaveText('Arma Mágica');
+  await pickSlotRadio(sheet, '3º nível');
+  await pickTargetOf(sheet, bearer);
+  await expect(sheet.getByText('Qual arma?')).toBeVisible();
+  await expect(sheet.locator('app-weapon-line')).toContainText('Escolha a arma.');
+  await expectScreenPasses(p, `Arma Mágica, qual arma ${where}`);
+  await pickChoice(sheet, 'Adaga');
+  await expectSheetFramed(p, sheet, p.viewportSize()!.width, /^Conjurar Arma Mágica/);
+  await expect(sheet.locator('app-weapon-line')).toContainText(`Adaga de ${bearer}: +1 no ataque e no dano`);
+  await expectScreenPasses(p, `Arma Mágica, o bônus ${where}`);
+  await sheet.getByRole('button', { name: /^Conjurar Arma Mágica/ }).click();
+  await p.locator('app-cast-confirm-sheet').getByRole('button', { name: 'Encerrar Nublar e conjurar' }).click();
+  await expect(sheet.locator('.result')).toContainText('Adaga: +1 no ataque e no dano');
+  await expectScreenPasses(p, `Arma Mágica, o resultado ${where}`);
+  await sheet.getByRole('button', { name: 'Fechar' }).last().click();
+  await expect(sheet).toHaveCount(0);
+}
+
+const wizardSpells = [
+  'spell:invisibility',
+  'spell:greater-invisibility',
+  'spell:blur',
+  'spell:mirror-image',
+  'spell:magic-weapon',
+  'spell:protection-from-evil-and-good',
+  'spell:spider-climb',
+];
+
+async function scanWizardEffects(m: Page, p: Page, campaignName: string, where: string, opened: (campaignId: string) => void): Promise<void> {
+  const table = await tableForMaps(
+    m,
+    p,
+    campaignName,
+    false,
+    { cantripKeys: ['spell:fire-bolt'], weaponKeys: ['equipment:dagger'], knownSpellKeys: wizardSpells, preparedSpellKeys: wizardSpells },
+    { ...pensantus, level: 9 },
+  );
+  opened(table.campaignId);
+  await startSessionRPC(m, table.campaignId);
+  await openSessionPage(p, table.campaignId);
+  await openSheetTab(p);
+  const casts: SelfCast[] = [
+    { name: 'Invisibilidade', slot: '2º nível', target: true },
+    { name: 'Invisibilidade Maior', slot: '4º nível', target: true, ends: 'Invisibilidade' },
+    { name: 'Nublar', slot: '2º nível', target: false, ends: 'Invisibilidade Maior' },
+    // Reflexos needs no concentration: Nublar goes on beside it.
+    { name: 'Reflexos', slot: '2º nível', target: false },
+  ];
+  for (const cast of casts) {
+    await scanSelfCast(p, pensantus.name, cast, where);
+    await scanEffectCard(p, cast.name, where);
+  }
+  await scanWeaponCast(p, pensantus.name, where);
+  await scanEffectCard(p, 'Arma Mágica', where);
+  await expect(p.locator('app-effect-cards').getByRole('group', { name: 'Arma Mágica', exact: true })).toContainText(
+    `Vale para a arma de ${pensantus.name}. Se ela mudar de mãos, o mestre ajusta.`,
+  );
+  const after: SelfCast[] = [
+    { name: 'Proteção contra o Bem e Mal', slot: '1º nível', target: true, ends: 'Arma Mágica' },
+    { name: 'Patas de Aranha', slot: '3º nível', target: true, ends: 'Proteção contra o Bem e Mal' },
+  ];
+  for (const cast of after) {
+    await scanSelfCast(p, pensantus.name, cast, where);
+    await scanEffectCard(p, cast.name, where);
+  }
+}
+
+async function scanDruidEffect(m: Page, p: Page, campaignName: string, where: string, opened: (campaignId: string) => void): Promise<void> {
+  const table = await tableForMaps(
+    m,
+    p,
+    campaignName,
+    false,
+    { ...salviaSheet, preparedSpellKeys: ['spell:barkskin'] },
+    salvia,
+  );
+  opened(table.campaignId);
+  await startSessionRPC(m, table.campaignId);
+  await openSessionPage(p, table.campaignId);
+  await openSheetTab(p);
+  await scanSelfCast(p, salvia.name, { name: 'Pele de Árvore', slot: '2º nível', target: true }, where);
+  await scanEffectCard(p, 'Pele de Árvore', where);
+}
+
+async function scanSpellEffectScreens(
+  browser: Browser,
+  colorScheme: 'light' | 'dark',
+  width: number,
+  scan: typeof scanWizardEffects,
+): Promise<void> {
+  const viewport = sizeOf(width);
+  const contexts = await Promise.all(
+    (['Mestre Teste', 'Jogador Teste'] as const).map((user) =>
+      browser.newContext({ storageState: authStatePath(user), colorScheme, viewport }),
+    ),
+  );
+  const [m, p] = await Promise.all(contexts.map((c) => c.newPage()));
+  let campaignId = '';
+  try {
+    await Promise.all([m.goto('/'), p.goto('/')]);
+    await scan(m, p, `Acessibilidade efeitos ${Date.now()}`, `(${colorScheme}, ${width}px)`, (id) => {
+      campaignId = id;
+    });
+  } finally {
+    if (campaignId) {
+      await endOpenSessionRPC(m, campaignId);
+    }
+    await Promise.all(contexts.map((c) => c.close()));
+  }
+}
+
+for (const [theme, colorScheme, width] of [
+  ['claro, no desktop', 'light', 1280],
+  ['escuro, no celular', 'dark', 390],
+  ['claro, no celular', 'light', 390],
+] as const) {
+  test(`o resultado e o cartão das magias do mago passam no axe e nas conferências de layout no tema ${theme}`, { tag: ['@a11y', '@MR-048'] }, async ({ browser }) => {
+    test.setTimeout(300_000);
+    await scanSpellEffectScreens(browser, colorScheme, width, scanWizardEffects);
+  });
+  test(`o resultado e o cartão de Pele de Árvore passam no axe e nas conferências de layout no tema ${theme}`, { tag: ['@a11y', '@MR-048'] }, async ({ browser }) => {
+    test.setTimeout(300_000);
+    await scanSpellEffectScreens(browser, colorScheme, width, scanDruidEffect);
+  });
+}
+
 /**
  * The spell zones (RN-37): the combat screen with a zone on the map and "Zonas ativas" for the master and for a player
  * (a zone of another caster with its details hidden), the question that ends a zone, the move picker and the saving throw
@@ -1157,7 +1343,7 @@ async function scanCastResult(browser: Browser, colorScheme: 'light' | 'dark'): 
     const table = await tableForCombat(m, p, `Acessibilidade resultado da conjuração ${Date.now()}`, true, true, { build: druid, sheet });
     campaignId = table.campaignId;
     const faces = { Sálvia: 20, 'Capitão Goblin': 15, 'Goblin 1': 5, 'Goblin 2': 4, Zumbi: 12, 'Arbusto desperto': 13, 'Árvore desperta': 17 };
-    const squares = { ...attackCombatSquares, Sálvia: [8, 8] as [number, number], Zumbi: [9, 8] as [number, number], 'Arbusto desperto': [7, 8] as [number, number], 'Árvore desperta': [7, 9] as [number, number] };
+    const squares = { ...attackCombatSquares, Sálvia: [8, 8] as [number, number], Zumbi: [9, 8] as [number, number], 'Arbusto desperto': [7, 8] as [number, number], 'Árvore desperta': [6, 9] as [number, number] };
     await beginAttackCombatRPC(m, table, faces, squares, [], ['monster:zombie', 'monster:awakened-shrub', 'monster:awakened-tree']);
     await adjustVitalsRPC(m, campaignId, table.characterId, { hitPointsCurrent: 20 });
     await openSessionPage(m, campaignId);
@@ -1530,3 +1716,118 @@ for (const [colorScheme, width, name] of [
   });
 }
 
+
+/**
+ * Acid Arrow and Scorching Ray on a target with Reflexos (#971). Acid Arrow's dice are typed: a duplicate is struck and missed
+ * (a natural 1), so the three stay for the rays, whose dice are the app's: each ray has its line whatever they show.
+ */
+async function scanDuplicatesCastScreens(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  const where = `(${colorScheme}, ${width}px)`;
+  const t = await spellsTable(browser, 'Acessibilidade reflexos magia', { colorScheme, width }, {
+    faces: { Pensantus: 20, 'Capitão Goblin': 14, 'Goblin 1': 8, 'Goblin 2': 4 },
+    // Twenty feet apart: an adjacent enemy would put the ranged attack at a disadvantage.
+    at: { Pensantus: [8, 9], 'Capitão Goblin': [12, 9], ...goblinsAway },
+    mirrored: 'Capitão Goblin',
+  });
+  const { p, campaignId } = t;
+  try {
+    await openSessionPage(p, campaignId);
+    const arrow = await openCombatCast(p, 'Flecha Ácida');
+    await arrow.locator('label.target', { hasText: 'Capitão Goblin' }).click();
+    const notice = arrow.locator('app-duplicates-notice');
+    await expect(notice).toContainText('Capitão Goblin tem 3 reflexos. O d20 dos reflexos vem antes do ataque: com 6 ou mais, o ataque vai num reflexo.');
+    await expectScreenPasses(p, `Flecha Ácida num alvo com reflexos, o aviso ${where}`);
+    await arrow.getByRole('button', { name: 'Digitar o resultado' }).click();
+    const die = duplicateField(arrow);
+    await expect(die).toBeFocused();
+    await die.fill('14');
+    await arrow.getByRole('textbox', { name: /Role 1d20 para Flecha Ácida/ }).fill('1');
+    await expectScreenPasses(p, `Flecha Ácida num alvo com reflexos, os dados digitados ${where}`);
+    await arrow.getByRole('button', { name: /^Confirmar/ }).click();
+    const result = arrow.locator('app-cast-result');
+    for (const sentence of ['d20 dos reflexos: 14. O ataque foi num reflexo.', 'Nenhum reflexo se desfez. Restam 3.', 'Sem dano: o ataque foi num reflexo.']) {
+      await expect(result).toContainText(sentence);
+    }
+    await expectScreenPasses(p, `Flecha Ácida num alvo com reflexos, o resultado ${where}`);
+    await arrow.getByRole('button', { name: 'Fechar' }).last().click();
+    await expect(arrow).toHaveCount(0);
+
+    await nextTurnOfPensantus(t);
+    const rays = await openCombatCast(p, 'Raio Ardente');
+    for (let ray = 0; ray < 3; ray++) {
+      await rays.getByRole('button', { name: 'Pôr um raio em Capitão Goblin' }).click();
+    }
+    await expect(rays.locator('app-duplicates-notice')).toHaveCount(1);
+    await expect(rays.locator('app-duplicates-notice')).toContainText('Capitão Goblin tem 3 reflexos.');
+    await expectScreenPasses(p, `Raio Ardente num alvo com reflexos, um aviso ${where}`);
+    await rays.getByRole('button', { name: 'Conjurar e rolar no app' }).click();
+    for (let ray = 1; ray <= 3; ray++) {
+      await expect(rays.locator('app-cast-result .ray', { hasText: `Raio ${ray}` })).toContainText('d20 dos reflexos:');
+    }
+    await expectScreenPasses(p, `Raio Ardente num alvo com reflexos, o resultado ${where}`);
+  } finally {
+    await t.done().catch(() => undefined);
+  }
+}
+
+/**
+ * Arma Mágica in a combat (#971): the bearer, "Qual arma?" with the magical quarterstaff off, the bonus at two slot levels,
+ * the rows that cannot bear the spell (Brisa with no weapon, a Goblin for a player) and the result.
+ */
+async function scanWeaponCombatScreens(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  const where = `(${colorScheme}, ${width}px)`;
+  const t = await spellsTable(browser, 'Acessibilidade arma mágica', { colorScheme, width }, {
+    faces: { Pensantus: 20, Brisa: 16, 'Capitão Goblin': 12, 'Goblin 1': 8, 'Goblin 2': 4 },
+    at: { Pensantus: [8, 9], Brisa: [8, 10], 'Goblin 1': [9, 9], 'Capitão Goblin': [14, 3], 'Goblin 2': [17, 3] },
+    brisa: true,
+  });
+  const { p, campaignId } = t;
+  try {
+    await openSessionPage(p, campaignId);
+    const sheet = await openCombatCast(p, 'Arma Mágica');
+    await expect(sheet.locator('label.target', { hasText: 'Brisa' })).toContainText('Sem arma que possa receber a magia');
+    await expect(sheet.locator('label.target', { hasText: 'Goblin 1' })).toContainText('Só o mestre escolhe a arma de um NPC');
+    await expectScreenPasses(p, `Arma Mágica no combate, os alvos ${where}`);
+    await sheet.locator('label.target', { hasText: 'Pensantus' }).click();
+    const picker = sheet.locator('app-weapon-picker');
+    await expect(picker.getByText('Qual arma?')).toBeVisible();
+    await expect(picker.locator('label', { hasText: 'Bordão' })).toContainText('Esta arma não pode receber a magia');
+    await expect(picker.locator('label', { hasText: 'Bordão' }).locator('input')).toBeDisabled();
+    const line = sheet.locator('app-weapon-line');
+    await expect(line).toContainText('Escolha a arma.');
+    await expectScreenPasses(p, `Arma Mágica no combate, qual arma ${where}`);
+    await pickChoice(sheet, 'Adaga');
+    await expectSheetFramed(p, sheet, width, 'Cancelar');
+    await pickSlotRadio(sheet, '2º nível');
+    await expect(line).toContainText('Adaga de Pensantus: +1 no ataque e no dano');
+    await expectScreenPasses(p, `Arma Mágica no combate, o bônus do 2º nível ${where}`);
+    await pickSlotRadio(sheet, '4º nível');
+    await expect(line).toContainText('Adaga de Pensantus: +2 no ataque e no dano');
+    await expectScreenPasses(p, `Arma Mágica no combate, o bônus do 4º nível ${where}`);
+    await sheet.getByRole('button', { name: /^Conjurar Arma Mágica/ }).click();
+    await expect(sheet).toContainText('Adaga: +2 no ataque e no dano, mágica');
+    await expectScreenPasses(p, `Arma Mágica no combate, o resultado ${where}`);
+  } finally {
+    await t.done().catch(() => undefined);
+  }
+}
+
+for (const [theme, colorScheme, width] of [
+  ['claro, no desktop', 'light', 1280],
+  ['escuro, no tablet', 'dark', 768],
+] as const) {
+  test(`as magias de ataque num alvo com Reflexos passam no axe e nas conferências de layout no tema ${theme}`, { tag: ['@a11y', '@MR-048'] }, async ({ browser }) => {
+    test.setTimeout(300_000);
+    await scanDuplicatesCastScreens(browser, colorScheme, width);
+  });
+}
+
+for (const [theme, colorScheme, width] of [
+  ['claro, no celular', 'light', 390],
+  ['escuro, no tablet', 'dark', 768],
+] as const) {
+  test(`Arma Mágica no combate passa no axe e nas conferências de layout no tema ${theme}`, { tag: ['@a11y', '@MR-048'] }, async ({ browser }) => {
+    test.setTimeout(300_000);
+    await scanWeaponCombatScreens(browser, colorScheme, width);
+  });
+}

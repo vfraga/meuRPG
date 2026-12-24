@@ -84,7 +84,7 @@ func toStart(p *playdb.SavePuzzleRunParams, clock *time.Time) {
 // except for a sequence, whose clock starts at its first play in the round (nil here), so
 // the time never runs out before anyone may play.
 func (c *runTx) clock() *time.Time {
-	if _, ok := c.def.kind.(sequenceKind); ok {
+	if c.def.kind.ID() == playv1.PuzzleKind_PUZZLE_KIND_SEQUENCE {
 		return nil
 	}
 	return &c.now
@@ -337,13 +337,13 @@ func (s *Service) ReseedPuzzle(
 
 // reseed draws another start for the puzzle and puts its run at it.
 func (s *Service) reseed(ctx context.Context, c *runTx) error {
-	if !c.def.kind.generates() {
+	if !c.def.kind.Generates() {
 		return puzzleBlocked(playv1.PuzzleBlockedReason_PUZZLE_BLOCKED_REASON_NO_GENERATED_START, "this kind has no generated start")
 	}
 	seed := s.newSeed()
-	start, err := c.def.kind.generate(c.def, seed)
+	start, err := c.def.kind.Generate(c.def.ofKind(), seed)
 	if err != nil {
-		return err
+		return puzzleRefused(err)
 	}
 	startJSON := toJSON(start)
 	if c.run == nil {
@@ -469,7 +469,7 @@ func (s *Service) PlayPuzzleSequence(
 
 // sequencePlayable refuses a play of a puzzle that is not a sequence, not shown, solved or stopped.
 func (c *runTx) sequencePlayable() error {
-	if c.def.row.Kind != (sequenceKind{}).stored() {
+	if c.def.kind.ID() != playv1.PuzzleKind_PUZZLE_KIND_SEQUENCE {
 		return puzzleBlocked(playv1.PuzzleBlockedReason_PUZZLE_BLOCKED_REASON_NOT_A_SEQUENCE, "the puzzle is not a sequence")
 	}
 	if err := needsVisibleRun(c); err != nil {

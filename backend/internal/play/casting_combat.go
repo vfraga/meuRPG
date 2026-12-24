@@ -112,14 +112,14 @@ func (s *Service) endSpellsAtRest(ctx context.Context, c *combatTx, restMinutes 
 const secondsPerMinute = 60
 
 // armorWithSpells is the armor class a character has with the effects that last on it (Mage
-// Armor, SRD 5.1): the better of the sheet's and the effect's base. A combat reads it from the
-// combatant instead; this is for what hits a character outside one (a trap).
+// Armor, SRD 5.1): the better of the sheet's and the effect's base, never under the effects' floor
+// (Barkskin). A combat reads them from the combatant instead; this is for what hits a character outside one (a trap).
 func (s *Service) armorWithSpells(ctx context.Context, q *playdb.Queries, _, characterID string, sheetAC int) (int, error) {
-	base, err := s.armorBaseOf(ctx, q, characterID)
+	base, floor, err := s.effectArmorOf(ctx, q, characterID)
 	if err != nil {
 		return sheetAC, err
 	}
-	return max(sheetAC, int(base)), nil
+	return combat.FinalArmorClass(int(floor), max(sheetAC, int(base))), nil
 }
 
 // concentrationCheck is what hit points taken ask of a spell cast outside a combat that

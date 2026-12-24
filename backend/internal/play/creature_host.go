@@ -147,6 +147,18 @@ func openCombatants(ctx context.Context, q *playdb.Queries, sessionID string) (p
 	return enc, cs, true, nil
 }
 
+// openCombat is openCombatants of the campaign's open session, read outside a transaction.
+func (s *Service) openCombat(ctx context.Context, campaignID string) (playdb.Encounter, []playdb.Combatant, bool, error) {
+	open, err := s.queries.GetOpenGameSession(ctx, campaignID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return playdb.Encounter{}, nil, false, nil
+	}
+	if err != nil {
+		return playdb.Encounter{}, nil, false, fmt.Errorf("find the open session: %w", err)
+	}
+	return openCombatants(ctx, s.queries, open.ID)
+}
+
 // playerFightsIn says whether the character is a player's combatant among cs.
 func playerFightsIn(cs []playdb.Combatant, characterID string) bool {
 	return slices.ContainsFunc(cs, func(c playdb.Combatant) bool { return c.Kind == kindPlayer && c.CharacterID == characterID })

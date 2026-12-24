@@ -13,6 +13,10 @@ import (
 // A rider's one window that holds nothing, opened by the master's late answer to a kept save, takes a second cause. A cause that holds
 // makes the window hold; its answer is then everybody's to read (MEURPG_TEST_DATABASE_URL).
 
+// riderSaves is the rider's face in an area on its mount: it stands in the mount's space, so the area reaches it too, and
+// shows it to the players: these tests are about the mount's save, so the master hides the rider again (hideGoblin).
+const riderSaves = 20
+
 // quietRiderFight is the quiet fight against a hidden vampire that carries a Goblin the players do not see.
 func quietRiderFight(t *testing.T, cloudPuts string) (*armed, *cx) {
 	t.Helper()
@@ -31,6 +35,11 @@ func (r *scriptedRoller) drop() {
 func (a *armed) seatGoblinOnDraco(t *testing.T) {
 	t.Helper()
 	a.execSQL(t, `UPDATE combatants SET mounted_on_id = $1 WHERE id = $2`, a.id(t, "Draco"), a.id(t, "Goblin"))
+}
+
+func (a *armed) hideGoblin(t *testing.T) {
+	t.Helper()
+	a.setHidden(t, a.get(t, a.master), "Goblin")
 }
 
 // showGoblin lets the players see the rider, which leaves the window as it was opened.
@@ -91,12 +100,13 @@ func TestMountedCombat_ACauseThatHoldsMakesTheRidersQuietSaveHold(t *testing.T) 
 			caster := byLabel(t, a.get(t, a.master), "Pensantus")
 			a.put(t, "Draco", caster.GetCol()+1, caster.GetRow())
 			a.seatGoblinOnDraco(t)
-			a.h.roller.queue(1, 1, 1, 1)
+			a.h.roller.queue(1, riderSaves, 1, 1)
 			if _, err := a.cast(t, a.ana, a.get(t, a.master), "Pensantus", thunderwave, slotOfLevel(1), nil, func(r *playv1.CastSpellRequest) {
 				r.Area = &playv1.CastSpellRequest_Direction{Direction: toward(1, 0)}
 			}); err != nil {
 				t.Fatalf("CastSpell() error = %v", err)
 			}
+			a.hideGoblin(t)
 			a.mustResist(t, a.windowOf(t, a.master, resistKind)) // the failed save stands: the mount is pushed
 			a.showGoblin(t)
 			a.wantWait(t, "after the answer", false)
@@ -158,7 +168,9 @@ func TestMountedCombat_ACauseThatHoldsMakesTheRidersQuietDismountHold(t *testing
 			t.Parallel()
 			a, _ := quietRiderFight(t, condProne)
 			a.seatGoblinOnDraco(t)
-			a.mustResist(t, cloudAt(t, a, 10, 5, 1, 1)) // the failed save stands: the mount falls prone
+			asked := cloudAt(t, a, 10, 5, 1, riderSaves)
+			a.hideGoblin(t)
+			a.mustResist(t, asked) // the failed save stands: the mount falls prone
 			a.showGoblin(t)
 			a.wantWait(t, "after the answer", false)
 			if w := a.windowOf(t, a.master, reactionDismount); w == nil || !w.GetHoldsNothing() {
@@ -239,7 +251,9 @@ func TestMountedCombat_AQuietDefeatIsCountedUntilTheMountStandsAgain(t *testing.
 	t.Parallel()
 	a, _ := quietRiderFight(t, condProne)
 	a.seatGoblinOnDraco(t)
-	a.mustResist(t, cloudAt(t, a, 10, 5, 1, 1))
+	asked := cloudAt(t, a, 10, 5, 1, riderSaves)
+	a.hideGoblin(t)
+	a.mustResist(t, asked)
 	wantQuiet := func(what string, quiet bool) {
 		t.Helper()
 		if w := a.windowOf(t, a.master, reactionDismount); w == nil || w.GetHoldsNothing() != quiet {
@@ -303,18 +317,21 @@ func TestMountedCombat_TheUndoOfAReplayedCastMakesTheRidersSaveQuietAgain(t *tes
 	caster := byLabel(t, a.get(t, a.master), "Pensantus")
 	a.put(t, "Draco", caster.GetCol()+1, caster.GetRow())
 	a.seatGoblinOnDraco(t)
-	push := func() {
+	push := func(hidden bool) {
 		t.Helper()
 		a.h.roller.drop()
-		a.h.roller.queue(1, 1, 1, 1)
+		a.h.roller.queue(1, riderSaves, 1, 1)
 		if _, err := a.cast(t, a.ana, a.get(t, a.master), "Pensantus", thunderwave, slotOfLevel(1), nil, func(r *playv1.CastSpellRequest) {
 			r.Area = &playv1.CastSpellRequest_Direction{Direction: toward(1, 0)}
 		}); err != nil {
 			t.Fatalf("CastSpell() error = %v", err)
 		}
+		if hidden {
+			a.hideGoblin(t)
+		}
 		a.mustResist(t, a.windowOf(t, a.master, resistKind)) // the failed save stands
 	}
-	push()
+	push(true)
 	a.wantSaveHolds(t, "after the first cast", false)
 
 	a.showGoblin(t)
@@ -327,7 +344,7 @@ func TestMountedCombat_TheUndoOfAReplayedCastMakesTheRidersSaveQuietAgain(t *tes
 	a.passTo(t, a.get(t, a.master), "Pensantus")
 	mount := byLabel(t, a.get(t, a.master), "Draco")
 	a.put(t, "Pensantus", mount.GetCol()-1, mount.GetRow())
-	push()
+	push(false)
 	a.wantSaveHolds(t, "after the replayed cast", true)
 
 	e := a.get(t, a.master)

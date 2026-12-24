@@ -245,12 +245,7 @@ func (t Terrain) OpenArea(origin Square, squares []Square, corners bool) []Squar
 			}
 		}
 	}
-	slices.SortFunc(out, func(a, b Square) int {
-		if a.Row != b.Row {
-			return a.Row - b.Row
-		}
-		return a.Col - b.Col
-	})
+	slices.SortFunc(out, readingOrder)
 	return out
 }
 
@@ -309,4 +304,42 @@ func (t Terrain) NearSide(caster, point Square) Square {
 		prev = s.Square
 	}
 	return point
+}
+
+// OpenEdge is the square of the space an area that goes toward d leaves from: Edge,
+// or, with a wall there, the nearest square of the sides facing d that has none. It
+// is Edge when they all have one.
+func (t Terrain) OpenEdge(s Space, d Direction) Square {
+	at := s.Edge(d)
+	if !t.wall(at) {
+		return at
+	}
+	open := slices.DeleteFunc(s.Squares(), func(sq Square) bool {
+		faces := (d.Dx != 0 && sq.Col == at.Col) || (d.Dy != 0 && sq.Row == at.Row)
+		return !faces || t.wall(sq)
+	})
+	if len(open) == 0 {
+		return at
+	}
+	return slices.MinFunc(open, func(a, b Square) int { return RangeSquares(at, a) - RangeSquares(at, b) })
+}
+
+// OpenAround is the squares of an area centered on a creature, which spreads from
+// every square of its space: each reaches what OpenArea says of the area centered
+// on it. In reading order, each once.
+func (t Terrain) OpenAround(a Area, s Space, corners bool) []Square {
+	var out []Square
+	for _, o := range s.Squares() {
+		out = append(out, t.OpenArea(o, a.FromPoint(o), corners)...)
+	}
+	slices.SortFunc(out, readingOrder)
+	return slices.Compact(out)
+}
+
+// readingOrder compares two squares row by row.
+func readingOrder(a, b Square) int {
+	if a.Row != b.Row {
+		return a.Row - b.Row
+	}
+	return a.Col - b.Col
 }

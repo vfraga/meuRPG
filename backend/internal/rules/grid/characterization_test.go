@@ -16,7 +16,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
 
-var updateSweep = flag.Bool("update", false, "rewrite testdata/*.sha256 from the current code")
+var updateSweep = flag.Bool("update", false, "rewrite the files of testdata from the current code")
 
 // sweepMap is a 10 x 8 map with one of everything a move, a sight line or an
 // area reads: # wall, ~ difficult, h half cover, H three-quarters cover, and the

@@ -25,7 +25,8 @@ import {
   aidBar,
   aidLabel,
   aidTag,
-  armorClassWithShield,
+  armorClassNow,
+  shieldShownBonus,
   shieldEndedParts,
   shieldLabelForOwner,
   shieldSum,
@@ -157,16 +158,19 @@ export class PlayerVitals {
       ? this.beastAc()
       : betterArmorClass(this.sheet()?.armorClass ?? null, this.vitals().armorClassBase),
   );
-  /** What the shield shows: the armor class already summed with the bonuses of the combat ("18"). */
+  private readonly armorClassMin = computed(() => this.vitals().armorClassMin ?? 0);
+  /** What the shield shows: the armor class already summed with the bonuses of the combat ("18"), never under the floor. */
   protected readonly armorClass = computed(() => {
     const base = this.baseArmorClass();
-    return base === null ? null : armorClassWithShield(base, this.shieldBonus());
+    return base === null ? null : armorClassNow(base, this.shieldBonus(), this.armorClassMin());
   });
   protected readonly shieldBonus = computed(() => this.armorClassBonus() ?? 0);
-  /** The small sum under the shield: "13 + 5", "13 − 2"; empty without a bonus. */
+  /** The small sum under the shield: "13 + 5", "13 − 2"; empty without a bonus or when the floor decides. */
   protected readonly shieldSum = computed(() => {
     const base = this.baseArmorClass();
-    return base !== null && this.shieldBonus() !== 0 ? shieldSum(base, this.shieldBonus()) : '';
+    return base !== null && shieldShownBonus(base, this.shieldBonus(), this.armorClassMin()) !== 0
+      ? shieldSum(base, this.shieldBonus())
+      : '';
   });
   protected readonly shieldLabel = computed(() =>
     shieldLabelForOwner(this.shieldBonus(), this.arcaneShield() === true),

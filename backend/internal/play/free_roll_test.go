@@ -50,17 +50,17 @@ func TestFreeRollAudience(t *testing.T) {
 
 func TestFreeRollKeyIsAUUIDOfTheMemberAndTheKey(t *testing.T) {
 	t.Parallel()
-	one := freeRollKey("11111111-1111-4111-8111-111111111111", "uma chave qualquer, de até 64 caracteres")
+	one := freeroll.Key("11111111-1111-4111-8111-111111111111", "uma chave qualquer, de até 64 caracteres")
 	if _, err := uuid.Parse(one); err != nil {
-		t.Fatalf("freeRollKey() = %q, want a UUID (the column's type): %v", one, err)
+		t.Fatalf("freeroll.Key() = %q, want a UUID (the column's type): %v", one, err)
 	}
-	if again := freeRollKey("11111111-1111-4111-8111-111111111111", "uma chave qualquer, de até 64 caracteres"); again != one {
+	if again := freeroll.Key("11111111-1111-4111-8111-111111111111", "uma chave qualquer, de até 64 caracteres"); again != one {
 		t.Errorf("the same member and key gave %q and %q, want one UUID", one, again)
 	}
-	if other := freeRollKey("22222222-2222-4222-8222-222222222222", "uma chave qualquer, de até 64 caracteres"); other == one {
+	if other := freeroll.Key("22222222-2222-4222-8222-222222222222", "uma chave qualquer, de até 64 caracteres"); other == one {
 		t.Error("two members with the same key got the same UUID, want each member's own")
 	}
-	if other := freeRollKey("11111111-1111-4111-8111-111111111111", "outra"); other == one {
+	if other := freeroll.Key("11111111-1111-4111-8111-111111111111", "outra"); other == one {
 		t.Error("two keys of one member got the same UUID")
 	}
 }

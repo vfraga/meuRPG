@@ -189,6 +189,21 @@ const (
 	EffectModifierKind_EFFECT_MODIFIER_KIND_CHECK_DISADVANTAGE EffectModifierKind = 26
 	// Weapon damage added to the caster's hits (hit has the details): a card of the caster's.
 	EffectModifierKind_EFFECT_MODIFIER_KIND_WEAPON_HIT_DAMAGE EffectModifierKind = 27
+	// Attack rolls against the creature have disadvantage: from every attacker that relies on sight
+	// (Nublar), or from the kinds of creature that the effect wards off (Proteção contra o Bem e Mal).
+	EffectModifierKind_EFFECT_MODIFIER_KIND_ATTACKED_DISADVANTAGE EffectModifierKind = 28
+	// Illusory duplicates of the creature (Reflexos): value is how many are left. An attack roll
+	// may go on one of them instead of the creature (DuplicateRoll).
+	EffectModifierKind_EFFECT_MODIFIER_KIND_DUPLICATES EffectModifierKind = 29
+	// A floor under the creature's armor class (Pele de Árvore): value is the minimum, on the
+	// final number, so no bonus or cover adds on top of it.
+	EffectModifierKind_EFFECT_MODIFIER_KIND_MIN_AC EffectModifierKind = 30
+	// A bonus (value) to the attack and damage rolls of one weapon of the creature (weapon_key),
+	// whose damage counts as magical (Arma Mágica).
+	EffectModifierKind_EFFECT_MODIFIER_KIND_WEAPON_BONUS EffectModifierKind = 31
+	// A climbing speed equal to the walking speed, or the creature's own climbing speed when that
+	// is larger (Patas de Aranha).
+	EffectModifierKind_EFFECT_MODIFIER_KIND_CLIMB_AS_WALK EffectModifierKind = 32
 	// The creature regains no hit points (Chill Touch).
 	EffectModifierKind_EFFECT_MODIFIER_KIND_NO_HEALING EffectModifierKind = 33
 	// Advantage on the attack rolls against the creature (Guiding Bolt: the next one).
@@ -214,28 +229,38 @@ var (
 		25: "EFFECT_MODIFIER_KIND_SAVE_DISADVANTAGE",
 		26: "EFFECT_MODIFIER_KIND_CHECK_DISADVANTAGE",
 		27: "EFFECT_MODIFIER_KIND_WEAPON_HIT_DAMAGE",
+		28: "EFFECT_MODIFIER_KIND_ATTACKED_DISADVANTAGE",
+		29: "EFFECT_MODIFIER_KIND_DUPLICATES",
+		30: "EFFECT_MODIFIER_KIND_MIN_AC",
+		31: "EFFECT_MODIFIER_KIND_WEAPON_BONUS",
+		32: "EFFECT_MODIFIER_KIND_CLIMB_AS_WALK",
 		33: "EFFECT_MODIFIER_KIND_NO_HEALING",
 		34: "EFFECT_MODIFIER_KIND_ATTACKED_ADVANTAGE",
 	}
 	EffectModifierKind_value = map[string]int32{
-		"EFFECT_MODIFIER_KIND_UNSPECIFIED":        0,
-		"EFFECT_MODIFIER_KIND_ROLL_DIE":           1,
-		"EFFECT_MODIFIER_KIND_AC_BONUS":           2,
-		"EFFECT_MODIFIER_KIND_SPEED_MULTIPLIER":   3,
-		"EFFECT_MODIFIER_KIND_SAVE_ADVANTAGE":     4,
-		"EFFECT_MODIFIER_KIND_EXTRA_ACTION":       5,
-		"EFFECT_MODIFIER_KIND_NO_MOVE":            6,
-		"EFFECT_MODIFIER_KIND_NO_ACTION":          7,
-		"EFFECT_MODIFIER_KIND_NO_REACTION":        20,
-		"EFFECT_MODIFIER_KIND_ROLL_BONUS":         21,
-		"EFFECT_MODIFIER_KIND_TEMP_HP":            22,
-		"EFFECT_MODIFIER_KIND_RESISTANCE":         23,
-		"EFFECT_MODIFIER_KIND_ATTACK_ADVANTAGE":   24,
-		"EFFECT_MODIFIER_KIND_SAVE_DISADVANTAGE":  25,
-		"EFFECT_MODIFIER_KIND_CHECK_DISADVANTAGE": 26,
-		"EFFECT_MODIFIER_KIND_WEAPON_HIT_DAMAGE":  27,
-		"EFFECT_MODIFIER_KIND_NO_HEALING":         33,
-		"EFFECT_MODIFIER_KIND_ATTACKED_ADVANTAGE": 34,
+		"EFFECT_MODIFIER_KIND_UNSPECIFIED":           0,
+		"EFFECT_MODIFIER_KIND_ROLL_DIE":              1,
+		"EFFECT_MODIFIER_KIND_AC_BONUS":              2,
+		"EFFECT_MODIFIER_KIND_SPEED_MULTIPLIER":      3,
+		"EFFECT_MODIFIER_KIND_SAVE_ADVANTAGE":        4,
+		"EFFECT_MODIFIER_KIND_EXTRA_ACTION":          5,
+		"EFFECT_MODIFIER_KIND_NO_MOVE":               6,
+		"EFFECT_MODIFIER_KIND_NO_ACTION":             7,
+		"EFFECT_MODIFIER_KIND_NO_REACTION":           20,
+		"EFFECT_MODIFIER_KIND_ROLL_BONUS":            21,
+		"EFFECT_MODIFIER_KIND_TEMP_HP":               22,
+		"EFFECT_MODIFIER_KIND_RESISTANCE":            23,
+		"EFFECT_MODIFIER_KIND_ATTACK_ADVANTAGE":      24,
+		"EFFECT_MODIFIER_KIND_SAVE_DISADVANTAGE":     25,
+		"EFFECT_MODIFIER_KIND_CHECK_DISADVANTAGE":    26,
+		"EFFECT_MODIFIER_KIND_WEAPON_HIT_DAMAGE":     27,
+		"EFFECT_MODIFIER_KIND_ATTACKED_DISADVANTAGE": 28,
+		"EFFECT_MODIFIER_KIND_DUPLICATES":            29,
+		"EFFECT_MODIFIER_KIND_MIN_AC":                30,
+		"EFFECT_MODIFIER_KIND_WEAPON_BONUS":          31,
+		"EFFECT_MODIFIER_KIND_CLIMB_AS_WALK":         32,
+		"EFFECT_MODIFIER_KIND_NO_HEALING":            33,
+		"EFFECT_MODIFIER_KIND_ATTACKED_ADVANTAGE":    34,
 	}
 )
 
@@ -537,7 +562,8 @@ type EffectModifier struct {
 	Sign      int32            `protobuf:"varint,3,opt,name=sign,proto3" json:"sign,omitempty"`
 	AppliesTo []EffectRollKind `protobuf:"varint,4,rep,packed,name=applies_to,json=appliesTo,proto3,enum=meurpg.play.v1.EffectRollKind" json:"applies_to,omitempty"`
 	// AC_BONUS: the bonus. SPEED_MULTIPLIER: the percent. ROLL_BONUS: the flat bonus, negative for a
-	// penalty. TEMP_HP: the temporary hit points. Clamped to -1000..1000.
+	// penalty. TEMP_HP: the temporary hit points. DUPLICATES: the duplicates left. MIN_AC: the minimum
+	// armor class. WEAPON_BONUS: the bonus on attack and damage. Clamped to -1000..1000.
 	Value int32 `protobuf:"varint,5,opt,name=value,proto3" json:"value,omitempty"`
 	// SAVE_ADVANTAGE, CHECK_ADVANTAGE, SAVE_DISADVANTAGE and CHECK_DISADVANTAGE: the abilities ("dex").
 	Abilities []string `protobuf:"bytes,6,rep,name=abilities,proto3" json:"abilities,omitempty"`
@@ -552,7 +578,11 @@ type EffectModifier struct {
 	// WEAPON_HIT_DAMAGE: the damage a spell adds to the caster's weapon hits. Set only on the card the
 	// caster's player and the master read: a modifier is never sent to any other player (they read the
 	// label of the effect, RN-10).
-	Hit           *WeaponHitDamage `protobuf:"bytes,11,opt,name=hit,proto3,oneof" json:"hit,omitempty"`
+	Hit *WeaponHitDamage `protobuf:"bytes,11,opt,name=hit,proto3,oneof" json:"hit,omitempty"`
+	// WEAPON_BONUS: the weapon the bonus is on, a catalogue key of the bearer's sheet, and its name
+	// in Portuguese. Read like the rest of the modifier.
+	WeaponKey     string `protobuf:"bytes,12,opt,name=weapon_key,json=weaponKey,proto3" json:"weapon_key,omitempty"`
+	WeaponNamePt  string `protobuf:"bytes,13,opt,name=weapon_name_pt,json=weaponNamePt,proto3" json:"weapon_name_pt,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -662,6 +692,20 @@ func (x *EffectModifier) GetHit() *WeaponHitDamage {
 		return x.Hit
 	}
 	return nil
+}
+
+func (x *EffectModifier) GetWeaponKey() string {
+	if x != nil {
+		return x.WeaponKey
+	}
+	return ""
+}
+
+func (x *EffectModifier) GetWeaponNamePt() string {
+	if x != nil {
+		return x.WeaponNamePt
+	}
+	return ""
 }
 
 // WeaponHitDamage is the pending damage a spell adds to the caster's weapon hits, as its card reads it.
@@ -2294,8 +2338,10 @@ func (x *ExtraActionOption) GetReasonPt() string {
 
 // Effects the caller reads on a combatant, for the order list and the map.
 type EffectLabel struct {
-	state    protoimpl.MessageState `protogen:"open.v1"`
-	EffectId string                 `protobuf:"bytes,1,opt,name=effect_id,json=effectId,proto3" json:"effect_id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The effect's id. "squeezed" marks the label of a squeezing creature (Combatant.squeezed): it has no effect behind it,
+	// so no call that takes an effect id accepts it.
+	EffectId string `protobuf:"bytes,1,opt,name=effect_id,json=effectId,proto3" json:"effect_id,omitempty"`
 	// "Paralisado", "Preso numa teia", or the master's free label.
 	TextPt        string `protobuf:"bytes,2,opt,name=text_pt,json=textPt,proto3" json:"text_pt,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -2511,7 +2557,7 @@ var File_meurpg_play_v1_lasting_effects_proto protoreflect.FileDescriptor
 
 const file_meurpg_play_v1_lasting_effects_proto_rawDesc = "" +
 	"\n" +
-	"$meurpg/play/v1/lasting_effects.proto\x12\x0emeurpg.play.v1\x1a!meurpg/play/v1/combat_rolls.proto\"\xc4\x03\n" +
+	"$meurpg/play/v1/lasting_effects.proto\x12\x0emeurpg.play.v1\x1a!meurpg/play/v1/combat_rolls.proto\"\x89\x04\n" +
 	"\x0eEffectModifier\x126\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\".meurpg.play.v1.EffectModifierKindR\x04kind\x12\x10\n" +
 	"\x03die\x18\x02 \x01(\x05R\x03die\x12\x12\n" +
@@ -2525,7 +2571,10 @@ const file_meurpg_play_v1_lasting_effects_proto_rawDesc = "" +
 	"\x0fresistance_kind\x18\t \x01(\tR\x0eresistanceKind\x12!\n" +
 	"\fdamage_types\x18\n" +
 	" \x03(\tR\vdamageTypes\x126\n" +
-	"\x03hit\x18\v \x01(\v2\x1f.meurpg.play.v1.WeaponHitDamageH\x00R\x03hit\x88\x01\x01B\x06\n" +
+	"\x03hit\x18\v \x01(\v2\x1f.meurpg.play.v1.WeaponHitDamageH\x00R\x03hit\x88\x01\x01\x12\x1d\n" +
+	"\n" +
+	"weapon_key\x18\f \x01(\tR\tweaponKey\x12$\n" +
+	"\x0eweapon_name_pt\x18\r \x01(\tR\fweaponNamePtB\x06\n" +
 	"\x04_hit\"\xf6\x02\n" +
 	"\x0fWeaponHitDamage\x12\x18\n" +
 	"\atrigger\x18\x01 \x01(\tR\atrigger\x12\x10\n" +
@@ -2735,7 +2784,7 @@ const file_meurpg_play_v1_lasting_effects_proto_rawDesc = "" +
 	")EFFECT_DURATION_KIND_UNTIL_END_OF_TURN_OF\x10\x03\x12&\n" +
 	"\"EFFECT_DURATION_KIND_CONCENTRATION\x10\x04\x12(\n" +
 	"$EFFECT_DURATION_KIND_UNTIL_DISMISSED\x10\x05\x12\"\n" +
-	"\x1eEFFECT_DURATION_KIND_LONG_REST\x10\x06*\xd5\x05\n" +
+	"\x1eEFFECT_DURATION_KIND_LONG_REST\x10\x06*\x9a\a\n" +
 	"\x12EffectModifierKind\x12$\n" +
 	" EFFECT_MODIFIER_KIND_UNSPECIFIED\x10\x00\x12!\n" +
 	"\x1dEFFECT_MODIFIER_KIND_ROLL_DIE\x10\x01\x12!\n" +
@@ -2752,7 +2801,12 @@ const file_meurpg_play_v1_lasting_effects_proto_rawDesc = "" +
 	"%EFFECT_MODIFIER_KIND_ATTACK_ADVANTAGE\x10\x18\x12*\n" +
 	"&EFFECT_MODIFIER_KIND_SAVE_DISADVANTAGE\x10\x19\x12+\n" +
 	"'EFFECT_MODIFIER_KIND_CHECK_DISADVANTAGE\x10\x1a\x12*\n" +
-	"&EFFECT_MODIFIER_KIND_WEAPON_HIT_DAMAGE\x10\x1b\x12#\n" +
+	"&EFFECT_MODIFIER_KIND_WEAPON_HIT_DAMAGE\x10\x1b\x12.\n" +
+	"*EFFECT_MODIFIER_KIND_ATTACKED_DISADVANTAGE\x10\x1c\x12#\n" +
+	"\x1fEFFECT_MODIFIER_KIND_DUPLICATES\x10\x1d\x12\x1f\n" +
+	"\x1bEFFECT_MODIFIER_KIND_MIN_AC\x10\x1e\x12%\n" +
+	"!EFFECT_MODIFIER_KIND_WEAPON_BONUS\x10\x1f\x12&\n" +
+	"\"EFFECT_MODIFIER_KIND_CLIMB_AS_WALK\x10 \x12#\n" +
 	"\x1fEFFECT_MODIFIER_KIND_NO_HEALING\x10!\x12+\n" +
 	"'EFFECT_MODIFIER_KIND_ATTACKED_ADVANTAGE\x10\"*\x86\x01\n" +
 	"\x0eEffectRollKind\x12 \n" +

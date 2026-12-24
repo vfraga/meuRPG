@@ -61,10 +61,13 @@ func newZoneTable(t *testing.T, withCaster bool) *zoneTable {
 	return newZoneTableOf(t, nil)
 }
 
-// newZoneTableOf is newZoneTable with the hidden caster given (nil for none).
-func newZoneTableOf(t *testing.T, caster *hiddenCaster) *zoneTable {
+// newZoneTableOf is newZoneTable with the hidden caster given (nil for none) and the spells the wizard knows besides its own.
+func newZoneTableOf(t *testing.T, caster *hiddenCaster, wizardSpells ...string) *zoneTable {
 	t.Helper()
-	return newZoneTableAs(t, caster, anaWizard)
+	ana := anaWizard
+	ana.known = slices.Concat(ana.known, wizardSpells)
+	ana.spells = ana.known
+	return newZoneTableAs(t, caster, ana)
 }
 
 // anaHero is the class and spells of Ana's character in the fixture.

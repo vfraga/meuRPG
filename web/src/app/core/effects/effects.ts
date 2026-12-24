@@ -158,6 +158,8 @@ export interface ExtraDieField {
   readonly name: string;
   readonly faces: number;
   readonly sign: number;
+  /** The line under the field, when it is not an effect's die (the duplicates' d20 of Reflexos). */
+  readonly hint?: string;
 }
 
 /** The dice the effects on a combatant add to (sign 1) or take from (sign -1) a kind of roll, as the caller may read them. */
@@ -185,6 +187,9 @@ export function dieFieldLabel(faces: number, name: string): string {
 
 /** "Bênção soma 1d4 a esta jogada. Role um d4 além do d20." */
 export function dieFieldHint(f: ExtraDieField): string {
+  if (f.hint) {
+    return f.hint;
+  }
   const verb = f.sign < 0 ? 'subtrai' : 'soma';
   const to = f.sign < 0 ? 'desta' : 'a esta';
   return `${f.name || 'Um efeito'} ${verb} 1d${f.faces} ${to} jogada. Role um d${f.faces} além do d20.`;

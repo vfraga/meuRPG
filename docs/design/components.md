@@ -125,6 +125,11 @@ Two pieces of `pages/level-up` that are used by more than one of its steps.
 
 ## Map and combat pieces
 
+Reflexos, described in [combat.md](combat.md#rolling-and-results), has four pieces in `combat/duplicates/`: `app-duplicates-notice` (the neutral `mr-notice` with the `group` icon, `role="note"`, that the roll buttons and the typed field point to), `app-duplicate-die` (the notices and, with typed dice, the field "d20 dos reflexos"), `app-duplicates-label` (the count label "2 reflexos" with the icon, an outlined pill) and `app-duplicates-line` (a result's line with its bold lead).
+The result pill "Acertou um reflexo" is neutral, with the same icon.
+
+`app-weapon-picker` ("Qual arma?", the `app-choice-cards` radio group of the bearer's weapons, scrolled into view when the bearer is chosen) and `app-weapon-line` (the footer's status line with what is missing or the bonus) are in `casting/`, used by the combat cast sheet and the one outside a combat.
+
 `app-group-sum-parts` (the notice, the parts with the taken one struck and the sums kept; the roller's sheet in the waiting state, #835) is drawn with `app-multi-roll` (its `formula` input writes "Dano: 4 + 3 + 6 de frio = 13") and, on the master's card, `app-damage-breakdown` (group head rows from `damage-rows.ts`, the confirm panel with its `.ask__list`, `.ask__banner` and dashed `.ask__off` buttons) and `app-roll-picker` (`typeLabel` "Digitar por Jabuti"); details in [combat.md](combat.md#rolling-and-results).
 
 `app-multi-roll` has the same `backLabel` and `actionsNote` slots as `app-roll-picker`, for the second step of a readied action's window ([combat.md](combat.md#rolling-and-results)).
@@ -132,6 +137,8 @@ Two pieces of `pages/level-up` that are used by more than one of its steps.
 `app-chosen-row` (`shared/chosen-row`) is the line of what a sheet is about to use: an icon, a small caption over what was chosen and an optional action at the end (`action`, "Trocar"). The attack sheet's target and the readied window's "Ataque preparado" draw it.
 
 `app-attack-damage-step` (`pages/live-session/combat/attack-sheet`) is the damage a hit asks (the critical's card, the damage's parts or its one sum), drawn by the attack sheet and by the readied window after a hit.
+
+On the battle map, `app-space-layer` draws what is particular to creatures of more than one square (the plate and mark of a squeezed one, the outline of the space held, drawn by `app-space-outline`, and the ghost token), `app-chosen-frame` is the frame, cost and note of the chosen square, `app-squeezed-mark` is "Espremido" on a target row, and `app-map-lines` is what the master's map card says under the map, one thing at a time; see [combat.md](combat.md#the-map).
 
 `app-source-rows` (the circumstances behind a d20, one line each: the tag "Vantagem" or "Desvantagem" with its arrow, then the server's sentence) is drawn by "Como rolar o d20" (`app-roll-mode-picker`) and by the two death save cards. `app-multi-roll` with `typeLink` writes "Digitar o resultado" as the underlined link under the app's button.
 

@@ -149,7 +149,7 @@ func (s *Service) deathSaveSources(ctx context.Context, tx pgx.Tx, campaignID st
 // deathSaveModes writes on each combatant whose death save is due, which only the master and its own player read, the
 // mode the save rolls with and its circumstances.
 func (s *Service) deathSaveModes(ctx context.Context, campaignID string, d *encounterData, v combatViewer, names func(string) string, out *playv1.Encounter) error {
-	sun := sunlightFrom(d.enc, d.zones).read
+	sun := sunlightFrom(d.enc, d.zones, d.cs).read
 	for _, p := range out.GetCombatants() {
 		if !p.GetDeathSaveDue() {
 			continue
@@ -164,7 +164,7 @@ func (s *Service) deathSaveModes(ctx context.Context, campaignID string, d *enco
 			return err
 		}
 		p.DeathSaveMode = advantage.ModeToProto[combat.Resolve(sources)]
-		p.DeathSaveSources = v.shownRecs(sourceRecs(sources, hiddenToRoller(statesOf(d.states), who)), names)
+		p.DeathSaveSources = v.shownRecs(sourceRecs(sources, hiddenToRoller(statesOf(d.states), who, v.unseen)), names)
 	}
 	return nil
 }
@@ -192,7 +192,7 @@ func (s *Service) deathSaveWrite(ctx context.Context, c *combatTx, call deathSav
 	if err != nil {
 		return nil, err
 	}
-	sources, err := s.deathSaveSources(ctx, c.tx, c.session.CampaignID, who, s.sunOnce(ctx, c.q, c.enc), states, sheet.Traits)
+	sources, err := s.deathSaveSources(ctx, c.tx, c.session.CampaignID, who, s.sunOnce(ctx, c.q, c.enc, cs...), states, sheet.Traits)
 	if err != nil {
 		return nil, err
 	}
@@ -239,7 +239,7 @@ func (s *Service) deathSaveWrite(ctx context.Context, c *combatTx, call deathSav
 	out.made.D20B, out.made.Counted = clamp32(roll.otherFace(), 0, 20), clamp32(roll.Index, 0, 1)
 	// The dice drawn say how it rolled: a held d20 is settled with the circumstances as they are at the answer.
 	rolled, why := deathsave.RolledMode(roll.Faces, roll.Index, sources)
-	out.made.SaveSources = sourceRecs(why, hiddenToRoller(states, who))
+	out.made.SaveSources = sourceRecs(why, hiddenToRoller(states, who, out.viewer.unseen))
 	if rolled != combat.ModeNormal { // an empty roll_mode is a normal roll
 		out.made.RollMode = advantage.ModeKey(rolled)
 	}

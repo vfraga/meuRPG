@@ -91,6 +91,7 @@ export class CombatAttackCalls {
       // the extra action an effect gives (Velocidade).
       extraDieFaces: [...(effects.extraDieFaces ?? [])],
       useExtraAction: effects.useExtraAction ?? false,
+      ...(effects.duplicateD20Face ? { duplicateD20Face: effects.duplicateD20Face } : {}),
       // The table die ticked on a weapon attack (Golpe Certeiro): its face is the last of `extraDieFaces`.
       ...(effects.maneuverKey ? { maneuverKey: effects.maneuverKey } : {}),
       // The power attack trade ticked: the server checks it again. Its pin (`power_attack_pin`) is the server's alone, never sent.

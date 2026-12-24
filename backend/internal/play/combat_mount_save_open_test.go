@@ -114,7 +114,8 @@ func TestMountedCombat_WhatDoesNotAskTheSave(t *testing.T) {
 	if got := c.mountSaveOf(t, c.master); got != nil {
 		t.Errorf("the mount's own move asked %v, want no save", got)
 	}
-	c.mustMove(t, c.master, "Ogro", 5, 7) // the master's hand on the token
+	c.mustMove(t, c.master, "Pensantus", 2, 7) // off the mount's way
+	c.mustMove(t, c.master, "Ogro", 5, 7)      // the master's hand on the token
 	if got := c.mountSaveOf(t, c.master); got != nil {
 		t.Errorf("the master's move of the mount asked %v, want no save", got)
 	}

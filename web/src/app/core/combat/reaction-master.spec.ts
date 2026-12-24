@@ -457,6 +457,7 @@ describe("the master's card for an effect's saving throw (RN-22)", () => {
             actorId: 'cg',
             actorLabel: 'Capitão Goblin',
             attackTotal: 16,
+            targetArmorClass: 12,
             armorClassWithShield: 17,
             slotEffects: [],
           } as never,
@@ -493,6 +494,7 @@ describe("the master's card for an effect's saving throw (RN-22)", () => {
             actorId: 'cg',
             actorLabel: 'Capitão Goblin',
             attackTotal: 16,
+            targetArmorClass: 12,
             armorClassWithShield: 17,
             slotEffects: [],
           } as never,
@@ -640,5 +642,41 @@ describe("the master's cards for a feature window (#743)", () => {
     expect(card.type === 'unanswered' && plain(card.cost)).toBe(
       'Gasta a reação e um uso. O jogador não respondeu em 10 s; você responde por ele.',
     );
+  });
+});
+
+describe('the late Escudo Arcano under a floor (Pele de Árvore)', () => {
+  it('says the armor class the attack met, not the one with the shield less 5', () => {
+    const e = encounter({
+      combatants: [
+        combatant({ id: 'm1', label: 'Mago 1' }),
+        combatant({ id: 't', label: 'Toren', kind: CombatantKind.PLAYER }),
+      ],
+      reactionWindows: [
+        reactionWindow({
+          id: 'late',
+          kind: ReactionKind.SHIELD,
+          reactorId: 'm1',
+          reactorLabel: 'Mago 1',
+          reactorIsPlayer: true,
+          answerNow: true,
+          unanswered: true,
+          trigger: {
+            actorId: 't',
+            actorLabel: 'Toren',
+            attackTotal: 16,
+            targetArmorClass: 16,
+            armorClassWithShield: 17,
+            slotEffects: [],
+          } as never,
+          prompt: { case: 'shield', value: { slots: [] } } as never,
+        } as never),
+      ],
+    } as never);
+    const card = reactionCards(e)[0];
+    expect(card.type).toBe('unanswered');
+    if (card.type === 'unanswered') {
+      expect(plain(card.text)).toContain('acerta a CA 16. Com Escudo Arcano a CA vai a 17');
+    }
   });
 });

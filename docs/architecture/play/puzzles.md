@@ -34,10 +34,10 @@ flowchart LR
 
 ## The kinds in the service
 
-- **Each kind is one piece** (`puzzleKind`, `puzzles_kinds.go`): check what the master wrote, generate the start, apply a move, say whether it is solved, compute the minimum and strip from the configuration what the player does not read.
+- **Each kind is one piece** (`Kind`, `play/puzzlekinds`): check what the master wrote, generate the start, apply a move, say whether it is solved, compute the minimum and strip from the configuration what the player does not read.
   Storage, rounds, the repeat-guard key, "Ao resolver", hints and who sees what never look inside a kind.
   The configuration, the answer, the state and the move are a `oneof` per kind in `puzzles.proto`.
-  A new kind is an implementation of `puzzleKind` and a case in `kindOf` and in `allKinds`.
+  A new kind is an implementation of `Kind` in `play/puzzlekinds`, a case in `Of` and a line in `allKinds`.
   `judges()` says whether a move may be wrong; `move` returns a `moveOutcome` (the state, what changed, whether it was wrong, the step and, in the riddle and cipher, whether it was right: their state is empty, the answer is the move).
 - **One run per (session, puzzle)** (`puzzle_runs`), created on showing.
   Every change follows the same lock order: the session row, the puzzle's and the run's.

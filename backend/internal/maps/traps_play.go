@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"maps"
 	"slices"
 	"time"
 
@@ -211,9 +210,16 @@ func (ts *trapScene) nearbyObscured(v vision.Viewer) bool {
 
 // sightOf is what the viewer makes of the squares of an area.
 func (ts *trapScene) sightOf(v vision.Viewer, area []grid.Square) sighting {
+	return ts.sightFrom([]vision.Viewer{v}, area)
+}
+
+// sightFrom is what a creature that looks from each of the viewers' squares makes of an area: the best of each.
+func (ts *trapScene) sightFrom(viewers []vision.Viewer, area []grid.Square) sighting {
 	var out sighting
-	for _, sq := range area {
-		out.addSquare(ts, v, sq)
+	for _, v := range viewers {
+		for _, sq := range area {
+			out.addSquare(ts, v, sq)
+		}
 	}
 	return out
 }
@@ -315,17 +321,31 @@ func (s *Service) noticeFinds(ts *trapScene, who []link.Observer) []noticeFind {
 		if !ok {
 			continue
 		}
-		viewer := vision.Viewer{At: ob.At, Senses: eyes.Senses}
+		viewers := viewersOf(ob, eyes.Senses)
 		for _, p := range ts.points {
 			if slices.ContainsFunc(finds, func(f noticeFind) bool { return f.point == p.ID && f.character == ob.CharacterID }) {
 				continue
 			}
-			if s.noticesTrap(ts, p, ob.CharacterID, eyes, viewer) {
+			if slices.ContainsFunc(viewers, func(v vision.Viewer) bool { return s.noticesTrap(ts, p, ob.CharacterID, eyes, v) }) {
 				finds = append(finds, noticeFind{point: p.ID, character: ob.CharacterID, user: user})
 			}
 		}
 	}
 	return finds
+}
+
+// viewersOf are the points the observer looks from: a creature of more than one square looks from each of its
+// squares, so the distance to a trap is that from the nearest one that sees it.
+func viewersOf(ob link.Observer, senses vision.Senses) []vision.Viewer {
+	squares := ob.Squares
+	if len(squares) == 0 {
+		squares = []grid.Square{ob.At}
+	}
+	out := make([]vision.Viewer, len(squares))
+	for i, sq := range squares {
+		out[i] = vision.Viewer{At: sq, Senses: senses}
+	}
+	return out
 }
 
 // noticesTrap says the character notices the trap by passing: the trap is armed, has a DC
@@ -468,15 +488,15 @@ func (s *Service) SearchTraps(ctx context.Context, tx pgx.Tx, campaignID, mapID 
 	if !ok {
 		return link.SearchResult{}, nil
 	}
-	viewer := vision.Viewer{At: who.At, Senses: eyes.Senses}
+	viewers := viewersOf(who, eyes.Senses)
 	// A Perception search has disadvantage on what is lightly obscured to the searcher
 	// (SRD): two rolls, the lower counts there and the first elsewhere. With a real die
 	// the second one is asked for whenever some square nearby is lightly obscured.
-	if skill == "perception" && len(totals) < 2 && ts.nearbyObscured(viewer) {
+	if skill == "perception" && len(totals) < 2 && slices.ContainsFunc(viewers, ts.nearbyObscured) {
 		return link.SearchResult{}, link.ErrSearchNeedsTwoDice
 	}
 	q := s.queries.WithTx(tx)
-	search := trapSearch{who: who, viewer: viewer, skill: skill, totals: totals, at: at}
+	search := trapSearch{who: who, viewers: viewers, skill: skill, totals: totals, at: at}
 	var out link.SearchResult
 	for _, p := range ts.points {
 		found, err := s.searchTrap(ctx, q, ts, p, search)
@@ -495,11 +515,11 @@ func (s *Service) SearchTraps(ctx context.Context, tx pgx.Tx, campaignID, mapID 
 
 // trapSearch is one character's search: who, from where, with which skill and rolls.
 type trapSearch struct {
-	who    link.Observer
-	viewer vision.Viewer
-	skill  string
-	totals []int
-	at     time.Time
+	who     link.Observer
+	viewers []vision.Viewer
+	skill   string
+	totals  []int
+	at      time.Time
 }
 
 // searchDC is the DC the skill meets on the trap, and whether the skill searches this trap at
@@ -527,7 +547,7 @@ func (s *Service) searchTrap(ctx context.Context, q *mapsdb.Queries, ts *trapSce
 	if !ok {
 		return false, nil
 	}
-	sg := ts.sightOf(c.viewer, s.pointSquares(ts.g, p))
+	sg := ts.sightFrom(c.viewers, s.pointSquares(ts.g, p))
 	total := c.totals[0]
 	if c.skill == "perception" && sg.obscured && len(c.totals) > 1 {
 		total = min(c.totals[0], c.totals[1])
@@ -736,8 +756,8 @@ func (s *Service) GetTrapNoticers(
 		if !ok {
 			continue
 		}
-		at, on := stands[id]
-		out.Noticers = append(out.Noticers, noticerOf(ts, p, spec, area, member, names[id], at, on))
+		ob, on := stands[id]
+		out.Noticers = append(out.Noticers, noticerOf(ts, p, spec, area, member, names[id], ob, on))
 	}
 	return connect.NewResponse(out), nil
 }
@@ -760,12 +780,12 @@ func (s *Service) noNoticersOf(ctx context.Context, mapID, pointID string) (*con
 }
 
 // noticerOf is one character of the party as the master's "Quem notaria" shows it for a
-// trap: what it would notice from where it stands (at, when on the map).
-func noticerOf(ts *trapScene, p mapsdb.MapPoint, spec *mapsv1.TrapSpec, area []grid.Square, member link.PartyMember, name string, at grid.Square, on bool) *mapsv1.TrapNoticer {
+// trap: what it would notice from where it stands (ob, when on the map).
+func noticerOf(ts *trapScene, p mapsdb.MapPoint, spec *mapsv1.TrapSpec, area []grid.Square, member link.PartyMember, name string, ob link.Observer, on bool) *mapsv1.TrapNoticer {
 	n := &mapsv1.TrapNoticer{CharacterId: member.CharacterID, CharacterName: name, PassivePerception: int32(member.PassivePerception), Knows: ts.knows(p, member.CharacterID)} //nolint:gosec // G115: a score
 	if on {
 		n.OnMap = true
-		sg := ts.sightOf(vision.Viewer{At: at, Senses: member.Senses}, area)
+		sg := ts.sightFrom(viewersOf(ob, member.Senses), area)
 		n.InRange, n.Sees = sg.inRange, sg.sees
 		n.LightPenalty = int32(sg.seenPenalty) //nolint:gosec // G115: 0 or -5
 		if sg.eligible {
@@ -779,9 +799,9 @@ func noticerOf(ts *trapScene, p mapsdb.MapPoint, spec *mapsv1.TrapSpec, area []g
 	return n
 }
 
-// standsOf is where each player character stands on the map: its combatant's
-// square while a combat runs on it, else its token's.
-func (s *Service) standsOf(ctx context.Context, ts *trapScene, campaignID, mapID string) (map[string]grid.Square, error) {
+// standsOf is where each player character stands on the map, as the passive notice reads it: its combatant's square
+// while a combat runs on it, else its token's.
+func (s *Service) standsOf(ctx context.Context, ts *trapScene, campaignID, mapID string) (map[string]link.Observer, error) {
 	tokens, err := s.queries.ListMapTokens(ctx, mapID)
 	if err != nil {
 		return nil, fmt.Errorf("list the tokens: %w", err)
@@ -790,12 +810,30 @@ func (s *Service) standsOf(ctx context.Context, ts *trapScene, campaignID, mapID
 	if err != nil {
 		return nil, fmt.Errorf("read the combatants' squares: %w", err)
 	}
-	out := map[string]grid.Square{}
-	for _, t := range tokens {
-		out[t.CharacterID] = ts.g.SquareOf(int(t.XBp), int(t.YBp))
+	var terrain grid.Terrain // only a creature of more than one square asks for the walls
+	if len(combat.Spaces) > 0 {
+		if terrain, err = s.Terrain(ctx, nil, campaignID, mapID); err != nil {
+			return nil, fmt.Errorf("read the walls: %w", err)
+		}
 	}
-	maps.Copy(out, combat.Positions)
-	return out, nil
+	return observersOn(ts.g, tokens, combat, terrain), nil
+}
+
+// observersOn is standsOf over what it read: a creature of more than one square looks from the squares of its space
+// that the terrain joins to its stored square.
+func observersOn(g grid.Grid, tokens []mapsdb.MapToken, combat link.CombatPositions, terrain grid.Terrain) map[string]link.Observer {
+	out := map[string]link.Observer{}
+	for _, t := range tokens {
+		out[t.CharacterID] = link.Observer{CharacterID: t.CharacterID, At: g.SquareOf(int(t.XBp), int(t.YBp))}
+	}
+	for id, at := range combat.Positions {
+		ob := link.Observer{CharacterID: id, At: at}
+		if space, ok := combat.Spaces[id]; ok {
+			ob.Squares = terrain.SeeingSquares(space)
+		}
+		out[id] = ob
+	}
+	return out
 }
 
 // DisarmTrap implements mapsv1connect.MapServiceHandler.

@@ -4,6 +4,7 @@ import {
   ReactionRollKind,
   type ReactionWindow,
 } from '../../../gen/meurpg/play/v1/combat_pb';
+import { armorClassNow } from './combat-effects';
 import { dcLabel } from '../format/save-dc';
 import { joinDots, upFirst } from '../format/text';
 import { circleLabel } from './combat-grid';
@@ -29,6 +30,10 @@ interface ResultContext {
   readonly round: number;
   readonly after: SlotAfter | null;
   readonly armorClass: number | null;
+  /** What else the combatant adds to it now (Escudo da Fé); absent or 0 without one. */
+  readonly armorClassBonus?: number;
+  /** The floor an effect puts under that armor class; absent or 0 without one. */
+  readonly armorClassMin?: number;
 }
 
 /** The pieces every result shares. */
@@ -61,7 +66,7 @@ function shieldResult(
         : `Mesmo com o ${name}, o ataque acertou. O dano segue para o mestre.`,
       ctx.armorClass === null
         ? `Sua CA sobe ${SHIELD_ARMOR_CLASS} até o começo do seu próximo turno.`
-        : `Sua CA é ${ctx.armorClass + SHIELD_ARMOR_CLASS} até o começo do seu próximo turno.`,
+        : `Sua CA é ${armorClassNow(ctx.armorClass, SHIELD_ARMOR_CLASS + (ctx.armorClassBonus ?? 0), ctx.armorClassMin)} até o começo do seu próximo turno.`,
     ],
     chips: [...base(ctx).used, ...slotChip(ctx.after)],
     note: '',

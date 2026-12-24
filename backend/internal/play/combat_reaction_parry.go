@@ -1,6 +1,7 @@
 package play
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"math"
@@ -13,6 +14,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
+	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
 )
 
@@ -41,17 +43,13 @@ func parryOf(st link.ReactionStats) (link.MonsterReaction, bool) {
 // parryWindows lists the window a hit opens for the Parry of its target: the target is an NPC the master asked to
 // be asked for (the others parry on their own, autoParry) that can react, has the reaction in its stat block, sees
 // the attacker, and the attack is a melee weapon attack. The kit is the target's, already known to be able to react.
-func (s *Service) parryWindows(ctx context.Context, c *combatTx, k kit, attacker playdb.Combatant, trigger windowTrigger) ([]windowSpec, error) {
+func (s *Service) parryWindows(ctx context.Context, c *combatTx, cs []playdb.Combatant, k kit, attacker playdb.Combatant, trigger windowTrigger) ([]windowSpec, error) {
 	p, ok := parryOf(k.st)
 	if !ok || k.who.Kind != kindNPC || !parryAsks(k.who) {
 		return nil, nil
 	}
-	melee, err := s.meleeWeaponUse(ctx, c, attacker, k.who, trigger.Key)
+	melee, err := s.meleeWeaponUse(ctx, c, cs, attacker, k.who, trigger.Key)
 	if err != nil || !melee {
-		return nil, err
-	}
-	cs, err := listCombatants(ctx, c)
-	if err != nil {
 		return nil, err
 	}
 	_, sees, err := s.reactorSees(ctx, c, cs, k.who, attacker)
@@ -65,7 +63,7 @@ func (s *Service) parryWindows(ctx context.Context, c *combatTx, k kit, attacker
 
 // meleeWeaponUse says an attack of the attacker's sheet is used as a melee weapon attack on the target: a melee
 // weapon (not a spell), and not thrown from beyond its reach.
-func (s *Service) meleeWeaponUse(ctx context.Context, c *combatTx, attacker, target playdb.Combatant, key string) (bool, error) {
+func (s *Service) meleeWeaponUse(ctx context.Context, c *combatTx, cs []playdb.Combatant, attacker, target playdb.Combatant, key string) (bool, error) {
 	sheet, err := s.sheetOf(ctx, c.tx, c.session.CampaignID, attacker)
 	if connect.CodeOf(err) == connect.CodeNotFound {
 		return false, nil
@@ -77,7 +75,7 @@ func (s *Service) meleeWeaponUse(ctx context.Context, c *combatTx, attacker, tar
 	if i < 0 || !sheet.Attacks[i].Melee || sheet.Attacks[i].Spell || sheet.Attacks[i].Save {
 		return false, nil
 	}
-	dist, both := distanceFt(attacker, target)
+	dist, both := distanceFt(cs, attacker, target)
 	return !shapeOfAttack(sheet.Attacks[i]).rangedAt(dist, both && !isTheatre(c.enc)), nil
 }
 
@@ -136,7 +134,9 @@ func (s *Service) useParry(ctx context.Context, c *combatTx, w playdb.ReactionWi
 		return err
 	}
 	total := conv.OrZero(p.AttackTotal)
-	stopped := total < base+bonus
+	floor := int(reactor.EffectAcMin)
+	with := clamp32(combat.FinalArmorClass(floor, int(base), int(bonus)), 0, math.MaxInt32)
+	stopped := total < with
 	if err := c.settleRules(ctx, reactor.ID, nil); err != nil {
 		return err
 	}
@@ -155,7 +155,7 @@ func (s *Service) useParry(ctx context.Context, c *combatTx, w playdb.ReactionWi
 	got.ev = actionEvent{
 		Round: c.enc.Round, Secret: reactor.Hidden, AttackerHidden: attacker.Hidden, Actor: reactor.ID, Target: attacker.ID, Pending: p.ID,
 		Stopped: stopped, ReactionBefore: reactor.ReactionUsed, ACBonusBefore: reactor.AcBonus, PrevStatus: p.Status,
-		Reaction: &reactionEvent{Kind: string(reaction.ParryKind), Window: w.ID, Used: true, Stopped: stopped, ByMaster: c.master, Before: total, AC: base, Bonus: bonus},
+		Reaction: &reactionEvent{Kind: string(reaction.ParryKind), Window: w.ID, Used: true, Stopped: stopped, ByMaster: c.master, Before: total, AC: clamp32(combat.FinalArmorClass(floor, int(base)), 0, math.MaxInt32), Bonus: bonus, With: with},
 	}
 	got.result = &playv1.ReactionResult{
 		Kind: playv1.ReactionKind_REACTION_KIND_PARRY, ByMaster: c.master, Used: true,
@@ -164,7 +164,7 @@ func (s *Service) useParry(ctx context.Context, c *combatTx, w playdb.ReactionWi
 	return nil
 }
 
-// parryBaseAC is the armor class the hit was compared with (cover and an active Shield included). A damage with
+// parryBaseAC is the armor class the hit was compared with, without the floor (cover and an active Shield included). A damage with
 // no stored armor class falls back to the sheet's.
 func (s *Service) parryBaseAC(ctx context.Context, c *combatTx, p playdb.PendingDamage, target playdb.Combatant) (int32, error) {
 	if p.AttackArmorClass != nil {
@@ -184,7 +184,7 @@ func (wv *windowView) parryPrompt(w playdb.ReactionWindow, out *playv1.ReactionW
 	p := &playv1.ParryPrompt{PendingDamageId: conv.OrZero(w.PendingDamageID), AcBonus: t.Bonus}
 	p.AttackerLabel, p.AttackNamePt = wv.attackerOf(t)
 	if wv.v.master {
-		p.ArmorClassWithParry = clamp32(int(t.AC)+int(t.Bonus), 0, math.MaxInt32)
+		p.ArmorClassWithParry = clamp32(combat.FinalArmorClass(int(wv.byID[t.Target].EffectAcMin), int(cmp.Or(t.ACSum, t.AC)), int(t.Bonus)), 0, math.MaxInt32)
 	}
 	out.Prompt = &playv1.ReactionWindow_Parry{Parry: p}
 }
@@ -207,5 +207,5 @@ func (f *reactionFacts) parry() (string, bool) {
 	if re.Stopped {
 		verdict = "o ataque errou"
 	}
-	return fmt.Sprintf("%s aparou (+%d CA): %d contra CA %d, %s.", f.who, re.Bonus, re.Before, re.AC+re.Bonus, verdict), true
+	return fmt.Sprintf("%s aparou (+%d CA): %d contra CA %d, %s.", f.who, re.Bonus, re.Before, cmp.Or(re.With, re.AC+re.Bonus), verdict), true
 }

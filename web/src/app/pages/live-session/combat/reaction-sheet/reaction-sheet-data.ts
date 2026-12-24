@@ -23,6 +23,10 @@ export interface ReactionSheetData {
   readonly state: CombatState;
   /** The player's armor class from their own sheet, for "Sua CA é 18"; `null` when unknown. */
   readonly armorClass: number | null;
+  /** The floor an effect puts under that armor class; absent or 0 without one. */
+  readonly armorClassMin?: number;
+  /** What else the reactor's combatant adds to the armor class now (Escudo da Fé). */
+  readonly armorClassBonus?: number;
   readonly diceMode: DiceMode;
   readonly preference: DicePreference;
   /** The table dice the character may add to a roll (`DerivedSheet.roll_dice`); the concentration save offers those that fit a Constitution save. */

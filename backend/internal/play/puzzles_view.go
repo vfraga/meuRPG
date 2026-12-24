@@ -27,13 +27,13 @@ import (
 
 // puzzleProto is a puzzle as the master keeps it, with its answer.
 func puzzleProto(d puzzleDef, shown bool) (*playv1.Puzzle, error) {
-	least, err := d.kind.minimum(d, d.start)
+	least, err := d.kind.Minimum(d.ofKind(), d.start)
 	if err != nil {
-		return nil, err
+		return nil, puzzleRefused(err)
 	}
 	out := &playv1.Puzzle{
-		Id: d.row.ID, CampaignId: d.row.CampaignID, Kind: d.kind.id(), Name: d.row.Name,
-		Config: d.config, Start: d.start, Minimum: least, Symbols: d.kind.symbols(d.config),
+		Id: d.row.ID, CampaignId: d.row.CampaignID, Kind: d.kind.ID(), Name: d.row.Name,
+		Config: d.config, Start: d.start, Minimum: least, Symbols: d.kind.Symbols(d.config),
 		Clue: d.row.Clue, Hints: d.hints, OnSolve: d.onSolve,
 		HintCheck: d.hintCheck, Parts: d.parts, OnWrong: d.onWrong,
 		Archived: d.row.ArchivedAt != nil, Shown: shown,
@@ -114,8 +114,8 @@ func playerRunProto(d puzzleDef, run playdb.PuzzleRun, names runNames, v playerV
 	// A player reads the hints the master released, and the ones they won themselves.
 	visible := max(released, min(v.won, len(d.hints)))
 	out := &playv1.PuzzleRun{
-		PuzzleId: d.row.ID, Name: d.row.Name, Kind: d.kind.id(),
-		Config: d.kind.playerConfig(d.config), Symbols: d.kind.symbols(d.config),
+		PuzzleId: d.row.ID, Name: d.row.Name, Kind: d.kind.ID(),
+		Config: d.kind.PlayerConfig(d.config), Symbols: d.kind.Symbols(d.config),
 		State: state, Clue: d.row.Clue, Hints: append([]string(nil), d.hints[:visible]...),
 		SharedHints: clamp32(released, 0, maxHints),
 		Revision:    run.Revision, Solved: run.SolvedAt != nil,
@@ -163,7 +163,7 @@ func playerLastMove(d puzzleDef, run playdb.PuzzleRun, names runNames, v playerV
 	}
 	// A typed answer is its author's, and which bell was struck would give the
 	// sequence away: the players read that it was wrong, and for which step.
-	if d.kind.judges() {
+	if d.kind.Judges() {
 		last.Move = nil
 	}
 	// The trap's name goes only to a player who sees its point, and nothing at all to
@@ -469,11 +469,11 @@ func masterNumbersInto(out *playv1.MasterPuzzleRun, d puzzleDef, run *playdb.Puz
 		return err
 	}
 	var err error
-	if out.Minimum, err = d.kind.minimum(d, players.GetState()); err != nil {
-		return err
+	if out.Minimum, err = d.kind.Minimum(d.ofKind(), players.GetState()); err != nil {
+		return puzzleRefused(err)
 	}
-	if out.MinimumFromStart, err = d.kind.minimum(d, start); err != nil {
-		return err
+	if out.MinimumFromStart, err = d.kind.Minimum(d.ofKind(), start); err != nil {
+		return puzzleRefused(err)
 	}
 	out.Start = start
 	out.ReleasedHints = int32(min(max(int(run.ReleasedHints), 0), len(d.hints))) //nolint:gosec // at most 10

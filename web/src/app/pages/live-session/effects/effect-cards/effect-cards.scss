@@ -80,7 +80,8 @@
   min-height: 28px;
   padding: 3px 10px;
   border: 1px solid var(--mr-success-ink);
-  border-radius: var(--mr-radius-pill);
+  // Half the one-line height: a pill on one line, and a long sentence that wraps stays inside its corners.
+  border-radius: 14px;
   background: var(--mr-success-surface);
   color: var(--mr-success-ink);
   font-size: var(--mr-font-13);

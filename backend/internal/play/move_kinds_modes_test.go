@@ -226,8 +226,9 @@ func TestAMoveWithNoModeStaysOnFootAfterAWalk(t *testing.T) {
 }
 
 // Red on foot, control in the air: Spike Growth hurts a creature that walks
-// through it and not one that flies over it. Pensantus stands on the line, and the
-// space of a creature costs 5 ft more in the air too.
+// through it and not one that flies over it. Pensantus, an ally of the Ogro, stands on the line, and the
+// space of a creature costs 5 ft more in the air too. The Ogro is of one square here:
+// a 2 x 2 creature ends on every square it newly enters in a walk of two.
 func TestSpikeGrowthHurtsTheWayOnFootOnly(t *testing.T) {
 	t.Parallel()
 	for name, tc := range map[string]struct {
@@ -239,7 +240,10 @@ func TestSpikeGrowthHurtsTheWayOnFootOnly(t *testing.T) {
 			t.Parallel()
 			c := spikeCave(t)
 			c.castSpikes(t, 14, 7)
+			c.execSQL(t, `UPDATE combatants SET size = 'medium' WHERE id = $1`, c.id(t, "Ogro"))
+			c.side(t, "Ogro", playv1.CombatantSide_COMBATANT_SIDE_PARTY)
 			c.mustMove(t, c.master, "Ogro", 11, 7)
+			c.mustMove(t, c.master, "Pensantus", 12, 7)
 			c.givenSpeeds(t, "Ogro", 40, 60)
 			c.passTo(t, c.get(t, c.master), "Ogro")
 			if _, err := c.move(t, c.master, "Ogro", 13, 7, inMode(tc.mode)); err != nil {
@@ -548,7 +552,7 @@ func TestADraggedCreatureKeepsItsOwnAirborne(t *testing.T) {
 func TestTheMastersMoveOfALandedCreatureWithNoModeStaysOnFoot(t *testing.T) {
 	t.Parallel()
 	c := newCave(t)
-	c.terrain.paintDifficult(grid.Square{Col: 10, Row: 7})
+	c.terrain.paintDifficult(grid.Square{Col: 11, Row: 7}) // the column the 2 x 2 ogre newly enters
 	c.fight(t)
 	c.mustMove(t, c.master, "Ogro", 9, 7)
 	c.givenSpeeds(t, "Ogro", 40, 60)

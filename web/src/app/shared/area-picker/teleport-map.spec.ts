@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
 import { CombatantKind } from '../../../gen/meurpg/play/v1/combat_pb';
+import { CreatureSize } from '../../../gen/meurpg/rules/v1/rules_pb';
 import type { Square } from '../../core/combat/combat-grid';
 import { combatant } from '../../core/combat/combat-testing';
 import { settle } from '../../../test-settle';
@@ -26,13 +27,15 @@ const plain = (t: string | null | undefined) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-async function setup(over: { master?: boolean } = {}) {
+async function setup(
+  over: { master?: boolean; combatants?: readonly ReturnType<typeof combatant>[] } = {},
+) {
   const fixture = TestBed.createComponent(TeleportMap);
   const ref = fixture.componentRef;
   ref.setInput('image', { url: 'map.png', width: 1200, height: 800 });
   ref.setInput('columns', 12);
   ref.setInput('rows', 8);
-  ref.setInput('combatants', [caster, goblin]);
+  ref.setInput('combatants', over.combatants ?? [caster, goblin]);
   ref.setInput('casterId', 'p');
   ref.setInput('reachFt', REACH_FT);
   ref.setInput('master', over.master ?? false);
@@ -50,7 +53,9 @@ async function setup(over: { master?: boolean } = {}) {
     await settle(fixture);
   };
   const live = () => plain(el.querySelector('[role="status"]')?.textContent);
-  return { fixture, el, group, picks, choose, key, live };
+  const map = () =>
+    fixture.debugElement.query(By.directive(CombatMap)).componentInstance as CombatMap;
+  return { fixture, el, group, picks, choose, key, live, map };
 }
 
 describe('TeleportMap', () => {
@@ -106,5 +111,62 @@ describe('TeleportMap', () => {
     const { picks, choose } = await setup({ master: true });
     await choose({ col: 11, row: 7 });
     expect(picks).toEqual([{ col: 11, row: 7 }]);
+  });
+});
+
+describe('TeleportMap: a caster of more than one square (#973)', () => {
+  const big = combatant({ ...caster, spaceSquares: 2, size: CreatureSize.LARGE });
+  const rock = combatant({ id: 'r', label: 'Goblin 2', col: 6, row: 5 });
+  const keys = (s: readonly Square[] | undefined) => (s ?? []).map((q) => `${q.col},${q.row}`);
+
+  it('frames the whole space of the square picked', async () => {
+    const { choose, map } = await setup({ combatants: [big, rock] });
+    await choose({ col: 4, row: 2 });
+    const space = map().chosen()?.space;
+    expect(keys(space?.solid)).toEqual(['4,2', '5,2', '4,3', '5,3']);
+    expect([space?.side, space?.dashed, space?.hatched]).toEqual([2, [], []]);
+  });
+
+  it('dashes the whole space of a refused square and hatches what is in the way', async () => {
+    const { picks, choose, map } = await setup({ combatants: [big, rock] });
+    await choose({ col: 5, row: 4 });
+    expect(picks).toEqual([null]);
+    const space = map().chosen()?.space;
+    expect(space?.solid).toEqual([]);
+    expect(keys(space?.dashed)).toHaveLength(4);
+    expect(keys(space?.hatched)).toEqual(['6,5']);
+  });
+
+  it('keeps the space on the map for a click on the last column and row', async () => {
+    const { picks, choose } = await setup({ master: true, combatants: [big] });
+    await choose({ col: 11, row: 7 });
+    expect(picks).toEqual([{ col: 10, row: 6 }]);
+  });
+
+  it('centres the reach circle on the space held, wide enough for every square tinted', async () => {
+    const { map } = await setup({ combatants: [big] });
+    const reach = map().reach()!;
+    expect(reach.centre).toEqual({ col: 2.5, row: 4.5 });
+    expect(reach.leftDft).toBeCloseTo(300 + 50 * Math.SQRT1_2);
+  });
+
+  it('gives a rider the frame of one square and the circle of its mount', async () => {
+    const rider = combatant({
+      ...caster,
+      mountedOnId: 'm',
+      spaceSquares: 2,
+      size: CreatureSize.MEDIUM,
+    });
+    const mount = combatant({ id: 'm', label: 'Cavalo', col: 2, row: 4, spaceSquares: 2 });
+    const { choose, map } = await setup({ combatants: [rider, mount] });
+    await choose({ col: 5, row: 4 });
+    expect(map().chosen()?.space).toBeUndefined();
+    expect(map().reach()?.centre).toEqual({ col: 2.5, row: 4.5 });
+  });
+
+  it('leaves the circle of a caster of one square where it was', async () => {
+    const { map } = await setup();
+    const reach = map().reach()!;
+    expect([reach.centre, reach.leftDft]).toEqual([{ col: 2, row: 4 }, 300]);
   });
 });

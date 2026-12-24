@@ -123,7 +123,7 @@
             }
           </span>
           <span class="row__meta">
-            <span class="row__sub" [class.row__sub--wait]="waits(c)"><span class="row__lead">{{ compactSub(c, inGroup) }}<app-row-waiting [c]="c" [encounter]="encounter()" [lead]="compactSub(c, inGroup)" />@if (shield(c) !== 0) {{{ hasLead(c, inGroup) ? ' · ' : '' }}<b>CA {{ shieldSum(c.armorClass!, shield(c)) }}</b>}</span>@if (c.inSunlight && c.sunlightTrait !== NoSunTrait) {<span class="row__sun" data-testid="order-sun">{{ hasLead(c, inGroup) || shield(c) !== 0 ? ' · ' : '' }}Na luz do sol</span>}@if (holdsReadied(c)) {<span class="row__ready" data-testid="order-readied"><mat-icon aria-hidden="true">alarm</mat-icon>Preparada</span>}</span>
+            <span class="row__sub" [class.row__sub--wait]="waits(c)"><span class="row__lead">{{ compactSub(c, inGroup) }}<app-row-waiting [c]="c" [encounter]="encounter()" [lead]="compactSub(c, inGroup)" />@if (sumShield(c) !== 0) {{{ hasLead(c, inGroup) ? ' · ' : '' }}<b>CA {{ shieldSum(c.armorClass!, sumShield(c)) }}</b>}</span>@if (c.inSunlight && c.sunlightTrait !== NoSunTrait) {<span class="row__sun" data-testid="order-sun">{{ hasLead(c, inGroup) || sumShield(c) !== 0 ? ' · ' : '' }}Na luz do sol</span>}@if (holdsReadied(c)) {<span class="row__ready" data-testid="order-readied"><mat-icon aria-hidden="true">alarm</mat-icon>Preparada</span>}</span>
           </span>
         </span>
         <span class="row__hp">
@@ -184,7 +184,7 @@
               }
             </div>
           }
-          <app-combatant-tags [names]="tags(c)" [label]="c.label" [states]="c.states" [sources]="c.conditionSources" [people]="rows()" />
+          <app-combatant-tags [names]="tags(c)" [effectLabels]="c.effectLabels" [label]="c.label" [states]="c.states" [sources]="c.conditionSources" [people]="rows()" />
           @if (c.wildShapeBeastKey) {
             <app-form-tag [beast]="c.wildShapeBeastNamePt" [time]="formTimes().get(c.characterId) ?? ''" named />
           }
@@ -227,8 +227,8 @@
             </div>
           }
           @if (live() && c.concentrationSpell && losing() !== c.id && removing() !== c.id) {
-            <div class="row__extra">
-              <p class="row__conc"><mat-icon aria-hidden="true">hourglass_empty</mat-icon>Concentração: <b>{{ c.concentrationSpellNamePt }}</b>{{ held(c) }}</p>
+            <div class="row__extra row__holding">
+              <app-row-concentration [c]="c" [held]="held(c)" [busy]="busy()" [send]="nameSeen()" />
               @if (heldBy(c).length > 0) {
                 <button matButton="outlined" type="button" class="row__lose" [disabled]="busy()" (click)="losing.set(c.id)">Perdeu a concentração</button>
               }

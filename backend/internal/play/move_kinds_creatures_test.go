@@ -29,7 +29,7 @@ func tremorCave(t *testing.T, rider bool) *cave {
 		npcRolls: []int{20, 19, 2},
 		players:  map[string]int32{"Toren": 5, "Pensantus": 4, "Brisa": 3},
 		reveal:   []string{"Alvo", "Ginete", "Vigia"},
-		at:       map[string][2]int32{"Toren": {1, 7}, "Pensantus": {2, 7}, "Brisa": {3, 7}, "Vigia": {9, 7}, "Alvo": {10, 7}, "Ginete": {16, 8}},
+		at:       map[string][2]int32{"Toren": {1, 7}, "Pensantus": {2, 7}, "Brisa": {3, 7}, "Vigia": {8, 7}, "Alvo": {10, 7}, "Ginete": {16, 8}},
 	})
 	c.side(t, "Vigia", playv1.CombatantSide_COMBATANT_SIDE_PARTY)
 	c.setConditions(t, e, "Vigia", "condition:blinded")
@@ -285,7 +285,7 @@ func TestALongJumpKeepsAHoldFartherThanFiveFeet(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 			a := newArmed(t)
-			c := a.arena(t, arenaPlan{monster: tc.monster, at: map[string][2]int32{"Hobgoblin": tc.from}})
+			c := a.arena(t, arenaPlan{monster: tc.monster, at: map[string][2]int32{"Hobgoblin": tc.from, "Goblin": {12, 8}}}) // the Goblin out of the octopus's landing
 			c.grappleByDC(t, c.hob, "Toren", 16)
 			if tc.taken {
 				c.put(t, "Goblin", 6, 3)

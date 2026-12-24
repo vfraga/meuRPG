@@ -127,3 +127,22 @@
     flex: none;
   }
 }
+
+// A ray of Raio Ardente against duplicates: what the duplicates' d20 said, then what the attack did.
+.ray {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--mr-font-16);
+  line-height: 22px;
+
+  & + & {
+    padding-top: 6px;
+    border-top: 1px solid var(--mr-line);
+  }
+}
+
+.ray__result {
+  color: var(--mr-ink-muted);
+  font-size: var(--mr-font-14);
+  line-height: 19px;
+}

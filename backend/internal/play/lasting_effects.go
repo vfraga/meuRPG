@@ -13,6 +13,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/effectmods"
 	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
+	"github.com/PuraFome/meuRPG/backend/internal/play/enchant"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
@@ -58,7 +59,7 @@ const (
 	endLeft          = "left"            // its target or its caster left the combat
 	endCasterLeft    = "caster_left"     // internal: the caster left or died; the log keeps it as endLeft
 	endIncapacitated = "incapacitated"   // the caster was incapacitated: no concentration
-	endUsed          = "used"            // a roll spent it (Guidance, Resistance)
+	endUsed          = "used"            // a roll spent it (Guidance, Resistance), or the bearer's attack or cast ended it (Invisibility)
 )
 
 // lastingEvent is the payload of an effect's event: keys, ids and numbers, never a name
@@ -249,7 +250,7 @@ func (s *Service) addEffects(ctx context.Context, c *combatTx, cs []playdb.Comba
 	var rows []playdb.CombatantState
 	for _, target := range spec.targets {
 		if spec.sourceKind == "spell" {
-			if err := s.dropSameSpell(ctx, c, cs, target.ID, spec.key, spec.group); err != nil {
+			if err := s.dropSameSpell(ctx, c, cs, target.ID, spec.key, spec.group, mods); err != nil {
 				return nil, err
 			}
 		}
@@ -345,14 +346,14 @@ func setSavesAndTrigger(p *playdb.InsertLastingEffectParams, def *rules.EffectDe
 
 // dropSameSpell ends, on a target, the effect of the same spell another casting left
 // (SRD 5.1, "Combining Magical Effects": the effects of the same spell cast several times
-// do not combine).
-func (s *Service) dropSameSpell(ctx context.Context, c *combatTx, cs []playdb.Combatant, target, key, group string) error {
+// do not combine). A spell on a weapon replaces only the casting on the same weapon: the target is the weapon.
+func (s *Service) dropSameSpell(ctx context.Context, c *combatTx, cs []playdb.Combatant, target, key, group string, mods []rules.EffectModifier) error {
 	rows, err := c.q.ListLastingEffects(ctx, c.enc.ID)
 	if err != nil {
 		return fmt.Errorf("list the effects: %w", err)
 	}
 	old := slices.DeleteFunc(rows, func(st playdb.CombatantState) bool {
-		return st.CombatantID != target || conv.OrZero(st.SourceKey) != key || conv.OrZero(st.GroupID) == group
+		return st.CombatantID != target || conv.OrZero(st.SourceKey) != key || conv.OrZero(st.GroupID) == group || enchant.OtherWeapon(mods, effectModifiers(st))
 	})
 	return s.endEffectRows(ctx, c, cs, old, endReplaced)
 }
@@ -390,8 +391,9 @@ func (s *Service) refreshCombatants(ctx context.Context, c *combatTx, ids ...str
 type effectState struct {
 	conds, derived               []string
 	mods                         []rules.EffectModifier
-	ac, pct, addFt               int
+	ac, acMin, pct, addFt        int
 	noAction, noReaction, noMove bool
+	climb                        bool // a climbing speed equal to the walking one (Spider Climb)
 }
 
 // refreshOne works out again the combatant cs[i] and writes what changed.
@@ -409,7 +411,7 @@ func (s *Service) refreshOne(ctx context.Context, c *combatTx, cs []playdb.Comba
 		return nil
 	}
 	if err := c.q.SetCombatantEffectState(ctx, playdb.SetCombatantEffectStateParams{
-		ID: cb.ID, Conditions: st.conds, EffectConditions: st.derived, EffectAcBonus: int32(st.ac), EffectSpeedPct: int32(st.pct), EffectNoAction: st.noAction, EffectNoReaction: st.noReaction, EffectNoMove: st.noMove, EffectSpeedAddFt: int32(st.addFt), //nolint:gosec // small numbers
+		ID: cb.ID, Conditions: st.conds, EffectConditions: st.derived, EffectAcBonus: int32(st.ac), EffectSpeedPct: int32(st.pct), EffectNoAction: st.noAction, EffectNoReaction: st.noReaction, EffectNoMove: st.noMove, EffectSpeedAddFt: int32(st.addFt), EffectAcMin: int32(st.acMin), EffectClimb: st.climb, //nolint:gosec // small numbers
 	}); err != nil {
 		return fmt.Errorf("work out the effects' state: %w", err)
 	}
@@ -467,10 +469,11 @@ func effectStateOf(cb playdb.Combatant, level int, rows []playdb.CombatantState)
 	if combat.ExhaustionAt(level).SpeedHalved {
 		st.pct /= 2
 	}
-	st.ac = combat.ArmorClassBonus(st.mods)
+	st.ac, st.acMin = combat.ArmorClassBonus(st.mods), combat.MinArmorClass(st.mods)
 	st.addFt = combat.SpeedAddFt(st.mods)
 	st.noAction = slices.ContainsFunc(st.mods, func(m rules.EffectModifier) bool { return m.Kind == rules.ModifierNoAction })
 	st.noReaction = slices.ContainsFunc(st.mods, func(m rules.EffectModifier) bool { return m.Kind == rules.ModifierNoReaction })
+	st.climb = slices.ContainsFunc(st.mods, func(m rules.EffectModifier) bool { return m.Kind == rules.ModifierClimbAsWalk })
 	// Speed 0 (exhaustion 5, the lethargy) is no movement; a percentage of 0 is never stored.
 	st.noMove = ex0(level) || slices.ContainsFunc(st.mods, func(m rules.EffectModifier) bool { return m.Kind == rules.ModifierNoMove })
 	if st.derived == nil {
@@ -502,7 +505,7 @@ func effectsOfCombatant(id string, rows []playdb.CombatantState) (derived []stri
 func (st effectState) sameAs(cb playdb.Combatant) bool {
 	return slices.Equal(st.conds, cb.Conditions) && slices.Equal(st.derived, cb.EffectConditions) && int(cb.EffectAcBonus) == st.ac &&
 		int(cb.EffectSpeedPct) == st.pct && cb.EffectNoAction == st.noAction && cb.EffectNoReaction == st.noReaction &&
-		cb.EffectNoMove == st.noMove && int(cb.EffectSpeedAddFt) == st.addFt
+		cb.EffectNoMove == st.noMove && int(cb.EffectSpeedAddFt) == st.addFt && int(cb.EffectAcMin) == st.acMin && cb.EffectClimb == st.climb
 }
 
 // refreshMageArmor keeps the base armor class the effects give (Mage Armor), which the combat's
@@ -897,6 +900,29 @@ func effectAttackDisadvantage(states map[string][]playdb.CombatantState, id stri
 		return conv.OrZero(st.SourceKey), spares
 	}
 	return "", ""
+}
+
+// effectAttackedDisadvantage are the keys of the effects on a combatant that give the attack rolls against it
+// disadvantage whatever the attacker's type (Blur).
+func effectAttackedDisadvantage(states map[string][]playdb.CombatantState, id string) []string {
+	var out []string
+	for _, st := range effectsOn(states, id) {
+		if slices.ContainsFunc(effectModifiers(st), func(m rules.EffectModifier) bool {
+			return m.Kind == rules.ModifierAttackedDisadvantage && len(m.CreatureTypes) == 0
+		}) {
+			out = append(out, conv.OrZero(st.SourceKey))
+		}
+	}
+	return out
+}
+
+// effectWards are the wards of the effects on a combatant (Protection from Evil and Good).
+func effectWards(states map[string][]playdb.CombatantState, id string) []combat.Ward {
+	var out []combat.Ward
+	for _, st := range effectsOn(states, id) {
+		out = append(out, combat.WardsOf(conv.OrZero(st.SourceKey), effectModifiers(st))...)
+	}
+	return out
 }
 
 // effectCheckAdvantage are the abilities the effects on a combatant give advantage on the ability

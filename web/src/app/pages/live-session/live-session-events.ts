@@ -1,5 +1,6 @@
 import { EncounterMode } from '../../../gen/meurpg/play/v1/combat_pb';
 import { ownHitOf } from '../../core/combat/own-hit';
+import { moveNeedsRead } from '../../core/combat/space';
 import { LiveStream, type LiveStreamHandlers } from '../../core/play/live-stream';
 import type { ShownImageVm } from '../../core/play/live-session.types';
 import { applyVitals } from '../../core/play/vitals';
@@ -218,7 +219,9 @@ export class LiveSessionEvents {
           this.loader.scheduleVision();
           void parts.trapBoard.tokensMoved();
         }
-        if (!parts.combat.applyMove(move)) {
+        // A move says only the square: what a big creature squeezes at its new place comes with the combat.
+        const shown = parts.combat.encounter()?.combatants ?? [];
+        if (moveNeedsRead(shown, move.combatantId) || !parts.combat.applyMove(move)) {
           void loader.loadCombat(generation);
         }
       },

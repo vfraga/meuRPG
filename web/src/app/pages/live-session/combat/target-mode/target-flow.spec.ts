@@ -4,11 +4,14 @@ import { vi } from 'vitest';
 
 import {
   AreaPlacement,
+  CombatantKind,
   CoverDegree,
   CoverSource,
   DartsAtSlotSchema,
   SpellTargetsSchema,
   TargetInReachSchema,
+  WeaponBonusAtSlotSchema,
+  WeaponChoiceSchema,
 } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import {
   ContestAttackOptionKind,
@@ -17,6 +20,7 @@ import {
   ContestTargetSchema,
 } from '../../../../../gen/meurpg/play/v1/contest_types_pb';
 import { AttackSchema, SlotChoiceSchema } from '../../../../../gen/meurpg/rules/v1/rules_pb';
+import { combatant, encounter } from '../../../../core/combat/combat-testing';
 import type { AttackSheetData } from '../attack-sheet/attack-sheet-types';
 import type { CastSheetData } from '../cast-sheet/cast-sheet-types';
 import { TargetFlow, type TargetFlowDeps } from './target-flow';
@@ -229,6 +233,78 @@ describe('TargetFlow: a grapple or a shove', () => {
     mode.tap('1');
     mode.confirm();
     expect(open).toHaveBeenCalledWith('1');
+  });
+});
+
+// Magic Weapon (#971): the map refuses, with the cast sheet's own reasons, a creature that cannot bear the spell.
+describe('TargetFlow: a spell cast on a weapon', () => {
+  const weapon = (eligible: boolean) =>
+    create(WeaponChoiceSchema, { key: eligible ? 'longsword' : 'dagger', eligible });
+
+  const data = (master = false, onWeapon = true) =>
+    castData({
+      spellKey: 'spell:magic-weapon',
+      level: 2,
+      master,
+      state: {
+        encounter: () =>
+          encounter({
+            combatants: [
+              combatant({ id: 'me', label: 'Pensantus', characterId: 'pc' }),
+              combatant({ id: 'b', label: 'Bartolo', kind: CombatantKind.NPC }),
+              combatant({ id: 'r', label: 'Ragna', kind: CombatantKind.PLAYER }),
+              combatant({ id: 't', label: 'Toren', kind: CombatantKind.PLAYER }),
+            ],
+          }),
+      },
+      targets: create(SpellTargetsSchema, {
+        spellKey: 'spell:magic-weapon',
+        maxTargets: 1,
+        weaponBonuses: onWeapon
+          ? [create(WeaponBonusAtSlotSchema, { slotLevel: 2, bonus: 1 })]
+          : [],
+        targets: [
+          who('b', { label: 'Bartolo', weaponChoices: [weapon(true)] }),
+          who('r', { label: 'Ragna', weaponChoices: [weapon(false)] }),
+          who('t', { label: 'Toren', weaponChoices: [weapon(true)] }),
+          who('x', { label: 'Brisa', tooFar: true }),
+        ],
+      }),
+    });
+
+  it('refuses a player a tap on an NPC and on an ally with no weapon that fits, and takes one with it', () => {
+    const open = vi.fn();
+    const { flow: f, mode } = flow();
+    expect(f.cast(data(), 'plain', open)).toBe(true);
+    expect(mode.marks()?.map((m) => [m.id, m.reason])).toEqual([
+      ['b', 'Só o mestre escolhe a arma de um NPC'],
+      ['r', 'Sem arma que possa receber a magia'],
+      ['t', ''],
+      ['x', 'fora de alcance'],
+    ]);
+    mode.tap('b');
+    expect(mode.note()?.text).toBe('Bartolo: Só o mestre escolhe a arma de um NPC');
+    mode.tap('r');
+    expect(mode.note()?.text).toBe('Ragna: Sem arma que possa receber a magia');
+    expect(mode.picks()).toEqual([]);
+    mode.tap('t');
+    mode.confirm();
+    expect(open).toHaveBeenCalledWith({ chosen: ['t'], dealt: new Map() });
+  });
+
+  it('treats an NPC as an ordinary creature for the master', () => {
+    const open = vi.fn();
+    const { flow: f, mode } = flow();
+    f.cast(data(true), 'plain', open);
+    mode.tap('b');
+    mode.confirm();
+    expect(open).toHaveBeenCalledWith({ chosen: ['b'], dealt: new Map() });
+  });
+
+  it('changes nothing for a spell with no weapon bonus', () => {
+    const { flow: f, mode } = flow();
+    f.cast(data(false, false), 'plain', vi.fn());
+    expect(mode.marks()?.map((m) => m.reason)).toEqual(['', '', '', 'fora de alcance']);
   });
 });
 

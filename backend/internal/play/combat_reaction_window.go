@@ -53,6 +53,8 @@ type windowTrigger struct {
 	Total int32 `json:"total,omitempty"`
 	AC    int32 `json:"ac,omitempty"`
 	Crit  bool  `json:"crit,omitempty"`
+	// ACSum is AC without the floor an effect puts under it, which Escudo and Parry add to.
+	ACSum int32 `json:"ac_sum,omitempty"`
 	// Damage is what a damage waits to do (Uncanny Dodge, Deflect Missiles,
 	// Hellish Rebuke's aggressor damage). Taken is what a concentration was
 	// threatened with.

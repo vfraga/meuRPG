@@ -1,0 +1,29 @@
+// No box of its own: the card's gap is between the notice and what is around it.
+:host {
+  display: contents;
+}
+
+.card__ask {
+  margin-top: var(--mr-space-2);
+}
+
+.card__ask-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mr-space-2);
+  margin-top: var(--mr-space-2);
+
+  button {
+    min-height: 44px;
+  }
+}
+
+.card__result:empty {
+  display: none;
+}
+
+.card__result .mr-notice {
+  align-items: center;
+  padding: 10px 14px;
+  font-size: var(--mr-font-14);
+}

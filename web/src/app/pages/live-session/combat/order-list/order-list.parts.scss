@@ -112,6 +112,15 @@
   color: var(--mr-ink-muted);
 }
 
+// A part with nothing to say takes no gap; a live region stays in the tree.
+.row__open > :empty:not([role]) {
+  display: none;
+}
+
+.row__open > [role]:empty {
+  position: absolute;
+}
+
 .row__facts {
   color: var(--mr-ink);
 }
@@ -131,20 +140,8 @@
   }
 }
 
-.row__conc {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  margin: 0;
-  color: var(--mr-ink-muted);
-
-  .mat-icon {
-    flex: none;
-    width: 16px;
-    height: 16px;
-    font-size: var(--mr-font-16);
-  }
+.row__holding {
+  margin-top: 6px;
 }
 
 .row__aid,

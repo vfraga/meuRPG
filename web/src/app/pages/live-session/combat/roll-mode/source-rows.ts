@@ -6,7 +6,7 @@ import { sourceWord } from '../../../../core/combat/roll-mode';
 
 /**
  * The circumstances behind a d20, one line each: the tag "Vantagem" or
- * "Desvantagem", with its arrow, and the server's sentence. "Como rolar o d20"
+ * "Desvantagem", with its arrow ("Sem efeito" for what does not count), and the server's sentence. "Como rolar o d20"
  * and the death save cards draw them.
  */
 @Component({
@@ -18,7 +18,7 @@ import { sourceWord } from '../../../../core/combat/roll-mode';
       @for (s of sources(); track $index) {
         <li class="source">
           <span class="tag" [class.tag--adv]="s.effect === Mode.ADVANTAGE" [class.tag--dis]="s.effect === Mode.DISADVANTAGE">
-            <mat-icon aria-hidden="true">{{ s.effect === Mode.ADVANTAGE ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>{{ word(s) }}
+            <mat-icon aria-hidden="true">{{ icon(s) }}</mat-icon>{{ word(s) }}
           </span>
           <span class="source__text">{{ s.textPt }}</span>
         </li>
@@ -34,4 +34,11 @@ export class SourceRows {
 
   protected readonly Mode = RollMode;
   protected readonly word = sourceWord;
+
+  protected icon(s: AdvantageSource): string {
+    if (s.effect === RollMode.NORMAL) {
+      return 'remove';
+    }
+    return s.effect === RollMode.ADVANTAGE ? 'arrow_upward' : 'arrow_downward';
+  }
 }

@@ -66,28 +66,39 @@ export class GearFold {
       .gear()
       .filter((g) => g.kind !== 'armor'),
   );
+  /** The floor an effect puts under the armor class (Pele de Árvore); 0 without one. */
+  private readonly floor = computed(() => this.own().armorClassMin);
   private readonly twoHanded = computed(() =>
-    twoHandedWarnings(this.pieces(), this.flow().armorClass()),
+    twoHandedWarnings(this.pieces(), this.flow().armorClass(), this.floor()),
   );
   protected readonly warnings = computed(() => this.twoHanded().map((w) => w.text));
   protected readonly warnedKeys = computed(() => this.twoHanded().map((w) => w.key));
+  /** The header's numbers, never under the floor; `back` is null when the shield changes nothing. */
+  private readonly head = computed(() => {
+    const sheet = this.flow().armorClass();
+    if (sheet === null) {
+      return null;
+    }
+    const ac = Math.max(this.floor(), sheet);
+    const idle = shieldBackAc(this.pieces(), this.flow().shieldIdle());
+    const back = idle === null ? null : Math.max(this.floor(), idle);
+    return { ac, back: back === ac ? null : back };
+  });
   /** The header's armor class: "CA 18", or "CA 18 → 16" while the shield waits behind a two-handed weapon. */
   protected readonly acNote = computed(() => {
-    const ac = this.flow().armorClass();
-    if (ac === null) {
+    const h = this.head();
+    if (!h) {
       return '';
     }
-    const back = shieldBackAc(this.pieces(), this.flow().shieldIdle());
-    return back === null ? `CA ${ac}` : `CA ${back} → ${ac}`;
+    return h.back === null ? `CA ${h.ac}` : `CA ${h.back} → ${h.ac}`;
   });
   protected readonly acLabel = computed(() => {
-    const ac = this.flow().armorClass();
-    const back = shieldBackAc(this.pieces(), this.flow().shieldIdle());
-    if (ac === null) {
+    const h = this.head();
+    if (!h) {
       return '';
     }
-    return back === null
-      ? `Classe de armadura ${ac}`
-      : `Classe de armadura ${ac}, era ${back} com o escudo`;
+    return h.back === null
+      ? `Classe de armadura ${h.ac}`
+      : `Classe de armadura ${h.ac}, era ${h.back} com o escudo`;
   });
 }

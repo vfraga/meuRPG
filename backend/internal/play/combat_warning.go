@@ -83,14 +83,14 @@ func (c *combatTx) takeSpent(master bool, reactor playdb.Combatant, message stri
 	return c.warn.TakeReaction(master, reactor.ID, errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_REACTION_USED, message))
 }
 
-// takeReach is the reach of a grapple, a shove or a Help on a map, from who to target: missing says how many feet a
-// distance is past the limit, 0 within it. A player is refused and the master is warned (REACH, #1252). Without a map the master judges every reach, and a creature with no square is
-// refused to a player and is no break of the master's.
-func (c *combatTx) takeReach(master bool, who, target playdb.Combatant, message string, missing func(dist int32) (int32, error)) error {
+// takeReach is the reach of a grapple, a shove or a Help on a map between the spaces who and target hold (cs: coverPool):
+// missing says the feet past the limit, 0 within it. A player is refused and the master is warned (REACH, #1252). Without a
+// map the master judges every reach, and a creature with no square is refused to a player and is no break of the master's.
+func (c *combatTx) takeReach(master bool, cs []playdb.Combatant, who, target playdb.Combatant, message string, missing func(dist int32) (int32, error)) error {
 	if isTheatre(c.enc) {
 		return nil
 	}
-	dist, ok := distanceFt(who, target)
+	dist, ok := distanceFt(cs, who, target)
 	switch {
 	case !ok && !master:
 		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_NOT_PLACED, "the combatants must be on the map")

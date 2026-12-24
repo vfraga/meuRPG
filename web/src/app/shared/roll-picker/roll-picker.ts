@@ -77,7 +77,7 @@ export class RollPicker {
   /** "Digitar o resultado" is the outlined button beside the filled one, never the underlined link (the attack sheet). */
   readonly typeOutlined = input(false);
   readonly busy = input(false);
-  /** The id of a line the roll buttons are described by (the master's warning), or `''`. */
+  /** The ids of the lines the roll buttons are described by (the master's warning, the duplicates' notice), or `''`. */
   readonly describedBy = input('');
   /** The buttons stick to the bottom of the sheet that scrolls (the attack sheet). */
   readonly sticky = input(false);
@@ -95,6 +95,8 @@ export class RollPicker {
   readonly hideWait = input(false);
   /** A step that can be left (the window's roll step, #938): "Voltar", under the two buttons and before the confirm button. Empty: no way back drawn. */
   readonly backLabel = input('');
+  /** What "Digitar o resultado" brings into view and focuses instead of the picker, when another die comes first. */
+  readonly leadIn = input<(() => void) | null>(null);
   /** Typing mode, two-way: the sheet reads it to change its title. */
   readonly typing = model(false);
 
@@ -169,6 +171,11 @@ export class RollPicker {
     this.typing.set(true);
     afterNextRender(
       () => {
+        const lead = this.leadIn();
+        if (lead) {
+          lead();
+          return;
+        }
         // The whole typed form (label, field, error, "Confirmar") comes into view: at
         // the top of a sheet that scrolls, in the middle of the page otherwise.
         this.host.nativeElement.scrollIntoView({ block: this.sticky() ? 'start' : 'center' });

@@ -15,6 +15,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/play/moving"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/space"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
@@ -215,7 +216,7 @@ func (s *Service) writeMountSave(ctx context.Context, c *combatTx, call mountSav
 	ev := actionEvent{Round: c.enc.Round, Secret: rider.Hidden || mount.Hidden, Actor: rider.ID, Target: mount.ID}
 	ev.Reaction = &reactionEvent{Kind: string(reaction.MountSave), Window: w.ID, ByMaster: master, SaveDC: mountSaveDC, Cause: t.Cause}
 	c.hushAnswer(t, &ev)
-	held, err := s.mountSaveOutcome(ctx, c, call, rider, &ev, run)
+	held, err := s.mountSaveOutcome(ctx, c, call, rider, mount, &ev, run)
 	if err != nil {
 		return nil, err
 	}
@@ -258,12 +259,12 @@ func (s *Service) mountOfWindow(ctx context.Context, c *combatTx, t windowTrigge
 
 // mountSaveOutcome rolls the save, or fails it with no d20 when the rider auto-fails Dexterity saves and no d20 waits for an answer. It answers whether the rider holds,
 // unless the gate kept the d20 for a question (the offers are in run).
-func (s *Service) mountSaveOutcome(ctx context.Context, c *combatTx, call mountSaveCall, rider playdb.Combatant, ev *actionEvent, run *mountSaveRun) (bool, error) {
+func (s *Service) mountSaveOutcome(ctx context.Context, c *combatTx, call mountSaveCall, rider, mount playdb.Combatant, ev *actionEvent, run *mountSaveRun) (bool, error) {
 	states, err := s.readStates(ctx, c.tx, c.enc.ID)
 	if err != nil {
 		return false, err
 	}
-	facts, err := s.mountSaveFacts(ctx, c.tx, c.session.CampaignID, rider, s.sunOnce(ctx, c.q, c.enc), states)
+	facts, err := s.mountSaveFacts(ctx, c.tx, c.session.CampaignID, rider, s.sunOnce(ctx, c.q, c.enc, rider, mount), states)
 	if err != nil {
 		return false, err
 	}
@@ -420,7 +421,7 @@ func (s *Service) landAt(ctx context.Context, c *combatTx, cs []playdb.Combatant
 	return out, nil
 }
 
-// landingOf is the square a thrown rider lands on: the nearest free neighbor of the mount (SRD: a space within 5 feet), in the order
+// landingOf is the square a thrown rider lands on: the nearest free neighbor of the mount's space (SRD: a space within 5 feet), in the order
 // of distance, then row, then column. A creature holds a square whether the players see it or not (a fall never stops at one, and
 // nobody is told why). With no free neighbor it is the nearest free square, and noRoom says so.
 func (s *Service) landingOf(ctx context.Context, c *combatTx, cs []playdb.Combatant, rider, mount playdb.Combatant) (to grid.Square, noRoom bool, err error) {
@@ -436,6 +437,6 @@ func (s *Service) landingOf(ctx context.Context, c *combatTx, cs []playdb.Combat
 	if err != nil {
 		return at, true, err
 	}
-	to, noRoom = moving.ThrownSquare(terrain, occupantsFor(cs, rider, combatViewer{master: true}), at, mover)
+	to, noRoom = moving.ThrownSquare(terrain, space.Occupants(bodiesAround(cs, rider)), spaceOf(cs, mount), mover)
 	return to, noRoom, nil
 }

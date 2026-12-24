@@ -110,6 +110,7 @@ describe('OrderColumn', () => {
             kind: CombatantKind.PLAYER,
             initiative: 10,
             characterId: 'sc',
+            concentrating: true,
             concentrationSpell: 'spell:conjure-animals',
             concentrationSpellNamePt: 'Conjurar Animais',
           }),

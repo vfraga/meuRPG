@@ -28,9 +28,6 @@ export { heldReason, windowsBarText } from './reaction-bar';
 
 export { reactionName } from './reaction-groups';
 
-/** The Shield spell's bonus to armor class (SRD 5.1). */
-const SHIELD_BONUS = 5;
-
 /** How long a player has to answer before the question comes to the master (the server's number, said in the card). */
 const LATE_SECONDS = 10;
 
@@ -260,11 +257,11 @@ function lateText(w: ReactionWindow): string {
   const t = w.trigger;
   if (
     w.kind === ReactionKind.SHIELD &&
-    t?.attackTotal !== undefined &&
+    t?.targetArmorClass !== undefined &&
+    t.attackTotal !== undefined &&
     t.armorClassWithShield !== undefined
   ) {
-    const base = t.armorClassWithShield - SHIELD_BONUS;
-    return `O ataque de ${t.attackTotal} ${ofThe([t.actorLabel])} acerta a CA ${base}. Com ${reactionName(w)} a CA vai a ${t.armorClassWithShield} e o ataque ${t.attackTotal >= t.armorClassWithShield ? 'acerta' : 'erra'}.`;
+    return `O ataque de ${t.attackTotal} ${ofThe([t.actorLabel])} acerta a CA ${t.targetArmorClass}. Com ${reactionName(w)} a CA vai a ${t.armorClassWithShield} e o ataque ${t.attackTotal >= t.armorClassWithShield ? 'acerta' : 'erra'}.`;
   }
   return describeRow(w);
 }

@@ -1205,6 +1205,11 @@ type Attack struct {
 	// weapons by them (power_attack). A pseudo-weapon line, a natural attack, the unarmed strike and a
 	// spell have none.
 	Properties []string `json:",omitempty"`
+	// Carried says the line is a weapon the sheet carries (not an unarmed strike, a natural weapon, a
+	// pseudo-weapon, an improvised line or a spell), and Mundane that no magic is on it yet: a mark, a bonus,
+	// an infusion or a rule. A spell cast on a weapon reads both.
+	Carried bool `json:"-"`
+	Mundane bool `json:"-"`
 	// MartialArts says the Martial Arts bonus action unarmed strike goes with
 	// this attack: the unarmed strike, and a monk weapon, while the monk wears
 	// no armor and no shield.

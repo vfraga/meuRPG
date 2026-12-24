@@ -48,8 +48,33 @@ function shortName(text: string): string {
   return text.split(':')[0].trim();
 }
 
+/** What a creature gets from not being seen, which a sense of the other one takes away. */
+const SIGHT_SOURCES: ReadonlySet<AdvantageSourceKind> = new Set([
+  AdvantageSourceKind.INVISIBLE_ATTACKER,
+  AdvantageSourceKind.INVISIBLE_TARGET,
+  AdvantageSourceKind.TARGET_EFFECT,
+]);
+
+/** The list a player reads when a sense they may not know takes the invisibility (or Nublar) away: only such sources, all of one
+ * side, and one "Outra fonte" of the other, under a normal mode. None of them counts in the roll. */
+function takenAwayBySense(
+  mode: RollMode,
+  seen: readonly AdvantageSource[],
+  hidden: readonly AdvantageSource[],
+): boolean {
+  const side = seen[0]?.effect;
+  return (
+    orNormal(mode) === RollMode.NORMAL &&
+    side !== undefined &&
+    seen.every((s) => SIGHT_SOURCES.has(s.kind) && s.effect === side) &&
+    hidden.length === 1 &&
+    hidden[0].effect !== side
+  );
+}
+
 /** The circumstances of an attack or a spell attack: the server's sources (`TargetInReach.sources`) and its suggested mode. A
- * hidden source (`OTHER_SOURCE`) keeps its side on the wire; the Inspiração itself is not a circumstance. */
+ * hidden source (`OTHER_SOURCE`) keeps its side on the wire; the Inspiração itself is not a circumstance, nor is what a sense takes
+ * away. */
 export function circumstancesOfSources(
   mode: RollMode,
   sources: readonly AdvantageSource[],
@@ -57,15 +82,17 @@ export function circumstancesOfSources(
   const seen = sources.filter(
     (s) => s.kind !== AdvantageSourceKind.OTHER_SOURCE && s.kind !== AdvantageSourceKind.FAVOR,
   );
+  const hidden = sources.filter((s) => s.kind === AdvantageSourceKind.OTHER_SOURCE);
+  if (takenAwayBySense(mode, seen, hidden)) {
+    return { mode, advantages: [], disadvantages: [] };
+  }
   const named = (effect: RollMode) =>
     seen.filter((s) => s.effect === effect).map((s) => shortName(s.textPt));
   return {
     mode,
     advantages: named(RollMode.ADVANTAGE),
     disadvantages: named(RollMode.DISADVANTAGE),
-    hiddenDisadvantage: sources.some(
-      (s) => s.kind === AdvantageSourceKind.OTHER_SOURCE && s.effect === RollMode.DISADVANTAGE,
-    ),
+    hiddenDisadvantage: hidden.some((s) => s.effect === RollMode.DISADVANTAGE),
   };
 }
 

@@ -291,6 +291,7 @@ func TestTheUndoOfADamageKeepsALandedFormOnTheGround(t *testing.T) {
 	s := newShapersAt(t, 8)
 	e := s.fight(t)
 	s.mustAssume(t, s.bia, s.bri, "monster:giant-owl")
+	s.put(t, "Irmã", 9, 9) // off the squares the 2 x 2 owl lands on
 	landDruid(t, s.armed, e)
 	hitDruid(t, s.armed)
 	if s.vitals(t, s.bri).GetWildShape() == nil {

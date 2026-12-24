@@ -60,21 +60,6 @@ func economyWordOf(e rulesv1.ActionEconomy) string {
 	return economyWordAction
 }
 
-// economyOfWord is the line's economy of the word the event keeps, UNSPECIFIED for an event that kept none.
-func economyOfWord(w string) playv1.FeatureEconomy {
-	switch w {
-	case economyWordAction:
-		return playv1.FeatureEconomy_FEATURE_ECONOMY_ACTION
-	case economyWordBonus:
-		return playv1.FeatureEconomy_FEATURE_ECONOMY_BONUS_ACTION
-	case economyWordReact:
-		return playv1.FeatureEconomy_FEATURE_ECONOMY_REACTION
-	case economyWordNone:
-		return playv1.FeatureEconomy_FEATURE_ECONOMY_NONE
-	}
-	return playv1.FeatureEconomy_FEATURE_ECONOMY_UNSPECIFIED
-}
-
 // featureTargetUse is what one target got.
 type featureTargetUse struct {
 	ID     string `json:"id"`
@@ -153,4 +138,19 @@ func (e *logEntry) fillFeatureUsed(c *logViewing, out *playv1.CombatLogEntry) bo
 	}
 	out.FeatureUsed = used
 	return true
+}
+
+// economyOfWord is the line's economy of the word the event keeps, UNSPECIFIED for an event that kept none.
+func economyOfWord(w string) playv1.FeatureEconomy {
+	switch w {
+	case economyWordAction:
+		return playv1.FeatureEconomy_FEATURE_ECONOMY_ACTION
+	case economyWordBonus:
+		return playv1.FeatureEconomy_FEATURE_ECONOMY_BONUS_ACTION
+	case economyWordReact:
+		return playv1.FeatureEconomy_FEATURE_ECONOMY_REACTION
+	case economyWordNone:
+		return playv1.FeatureEconomy_FEATURE_ECONOMY_NONE
+	}
+	return playv1.FeatureEconomy_FEATURE_ECONOMY_UNSPECIFIED
 }

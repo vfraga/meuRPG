@@ -25,6 +25,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/shaping"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
@@ -314,7 +315,7 @@ func (s *Service) searchGuards(ctx context.Context, tx pgx.Tx, q *playdb.Queries
 // what the roll uses up. It says whether the d20 was kept for a question: then nothing else is
 // written.
 func (s *Service) prepareSearchRoll(ctx context.Context, ts *trapSearch, r *searchTurn) (bool, error) {
-	ability, isCheck := checkKey(searchCheckKey[ts.skill])
+	ability, isCheck := shaping.CheckKey(searchCheckKey[ts.skill])
 	cm, err := s.checkModeOf(ctx, r.c.tx, ts.m.CampaignID, r.c.session.ID, ts.who.ID, searchCheckKey[ts.skill], ability, isCheck)
 	// Reliable Talent: a d20 of 9 or lower counts as 10 for a skill the character is
 	// proficient in, each die of a search with disadvantage before the lower is
@@ -452,7 +453,7 @@ func (s *Service) rollSearchNormal(ts *trapSearch, r *searchTurn) (searchDice, e
 // and the searcher hear of the roll (RN-20); the history keeps the ids and the numbers, never the DC.
 func (s *Service) writeTrapSearch(ctx context.Context, ts *trapSearch, r *searchTurn, d searchDice) error {
 	c := r.c
-	found, err := s.traps.SearchTraps(ctx, c.tx, ts.m.CampaignID, ts.place.mapID, maplink.Observer{CharacterID: ts.who.ID, At: ts.place.at}, ts.skill, d.totals, c.now)
+	found, err := s.traps.SearchTraps(ctx, c.tx, ts.m.CampaignID, ts.place.mapID, maplink.Observer{CharacterID: ts.who.ID, At: ts.place.at, Squares: ts.place.looking}, ts.skill, d.totals, c.now)
 	if errors.Is(err, maplink.ErrSearchNeedsTwoDice) {
 		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_SEARCH_NEEDS_TWO_DICE, "a Perception search in dim light has disadvantage: roll a second die")
 	}
@@ -565,6 +566,8 @@ func trapSearchAnswer(ts *trapSearch) *playv1.SearchForTrapsResponse {
 type searchPlace struct {
 	mapID string
 	at    grid.Square
+	// looking are the squares a searcher of more than one square looks from.
+	looking []grid.Square
 	// enc is the combat the character is in and combatantID its combatant; spent
 	// says the search took the action of its turn.
 	enc         playdb.Encounter
@@ -615,7 +618,11 @@ func (s *Service) searchFromCombat(ctx context.Context, c *combatTx, latest play
 	if err := s.checkSearchAction(ctx, c, latest, me); err != nil {
 		return searchPlace{}, true, err
 	}
-	return searchPlace{mapID: *latest.MapID, at: squareOfCombatant(me), enc: latest, combatantID: me.ID, me: me, spent: true}, true, nil
+	looking, err := s.lookingFrom(ctx, c.tx, c.session.CampaignID, latest, cs, me)
+	if err != nil {
+		return searchPlace{}, true, err
+	}
+	return searchPlace{mapID: *latest.MapID, at: squareOfCombatant(me), looking: looking, enc: latest, combatantID: me.ID, me: me, spent: true}, true, nil
 }
 
 // checkSearchAction checks that it is the combatant's turn, with the action free and a square on the

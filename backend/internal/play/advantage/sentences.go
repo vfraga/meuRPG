@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
@@ -20,6 +21,8 @@ type TextContext struct {
 	Attacker, Target, AllyLabel string
 	// Helper is the label of the creature whose Help holds.
 	Helper string
+	// Protector is the label of who used the Protection style on the attack.
+	Protector string
 }
 
 // subject is "Você" or "O atacante".
@@ -95,9 +98,10 @@ func IsSunlight(src combat.Source) bool {
 func HidesSunlight(src combat.Source) bool { return IsSunlight(src) }
 
 // HidesFromPlayers is the hide of whoever is not the master: the sun's sources and the one that rests on the target's
-// creature type (RN-10: a player learns nothing of an enemy's type), which a player reads as "Outra fonte".
+// creature type and on a ward against the other creature's (RN-10: a player learns nothing of an enemy's type), which a
+// player reads as "Outra fonte".
 func HidesFromPlayers(src combat.Source) bool {
-	return IsSunlight(src) || src.Kind == combat.SourceTargetCreatureType
+	return IsSunlight(src) || src.Kind == combat.SourceTargetCreatureType || src.Kind == combat.SourceTargetWard
 }
 
 // FromEffect says the source is the advantage or disadvantage an effect gives by itself, with no condition.
@@ -107,6 +111,27 @@ func FromEffect(src combat.Source) bool {
 		return true
 	}
 	return false
+}
+
+// Veiling is hide that also keeps from a player a squeeze that is not theirs to read (RN-10), such as that of a rider whose
+// mount the master hides: roller says it of the sources of who rolls, target of the one against who is attacked.
+func Veiling(hide func(combat.Source) bool, roller, target bool) func(combat.Source) bool {
+	if !roller && !target {
+		return hide
+	}
+	return func(src combat.Source) bool {
+		switch src.Kind {
+		case combat.SourceSqueezed, combat.SourceSqueezedSave:
+			if roller {
+				return true
+			}
+		case combat.SourceSqueezedTarget:
+			if target {
+				return true
+			}
+		}
+		return hide != nil && hide(src)
+	}
 }
 
 // HideFor is HidesFromPlayers with what an effect the master hides gives (RN-10): the conditions only such effects put on the
@@ -123,11 +148,22 @@ func HideFor(conditions []string, anyHidden bool) func(combat.Source) bool {
 	}
 }
 
+// TaggedSaves are the racial advantages on saves against a kind of source the sheet has.
+func TaggedSaves(saves []link.TaggedSave) []combat.TaggedSave {
+	out := make([]combat.TaggedSave, 0, len(saves))
+	for _, t := range saves {
+		out = append(out, combat.TaggedSave{Source: t.Source, Against: t.Against, Abilities: t.Abilities, Disadvantage: t.Disadvantage})
+	}
+	return out
+}
+
 // attackerSentence writes a source that comes from the one who attacks.
 func (c TextContext) attackerSentence(src combat.Source) (string, bool) {
 	switch src.Kind {
 	case combat.SourceProneAttacker, combat.SourceRestrainedAttacker, combat.SourceBlindedAttacker, combat.SourcePoisonedAttacker:
 		return c.conditionSentence(src.Condition, "desvantagem"), true
+	case combat.SourceSqueezed:
+		return "Espremido: desvantagem nos ataques", true
 	case combat.SourceFrightenedAttacker:
 		return c.conditionSentence(src.Condition, "desvantagem enquanto a fonte do medo está à vista"), true
 	case combat.SourceInvisibleAttacker:
@@ -141,6 +177,8 @@ func (c TextContext) attackerSentence(src combat.Source) (string, bool) {
 // targetSentence writes a source that comes from the one who is attacked.
 func (c TextContext) targetSentence(src combat.Source) (string, bool) {
 	switch src.Kind {
+	case combat.SourceSqueezedTarget:
+		return "Alvo espremido: vantagem", true
 	case combat.SourceProneTarget:
 		if src.Effect == combat.ModeAdvantage {
 			return fmt.Sprintf("Alvo %s a 1,5 m: vantagem", c.cond(src.Condition)), true
@@ -153,6 +191,13 @@ func (c TextContext) targetSentence(src combat.Source) (string, bool) {
 		return fmt.Sprintf("Alvo %s: desvantagem", c.cond(src.Condition)), true
 	case combat.SourceRecklessTarget:
 		return fmt.Sprintf("Alvo em %s: vantagem nos ataques contra ele", c.Names("feature:reckless-attack")), true
+	case combat.SourceTargetEffect:
+		if src.Effect == combat.ModeAdvantage { // Guiding Bolt: the next attack alone
+			return fmt.Sprintf("%s: vantagem neste ataque", c.Names(src.Condition)), true
+		}
+		return fmt.Sprintf("%s: desvantagem", c.Names(src.Condition)), true // Blur: every attack while it lasts
+	case combat.SourceTargetWard:
+		return fmt.Sprintf("%s: %s", c.Names(src.Condition), modeWord(src.Effect)), true
 	case combat.SourceDodgingTarget:
 		return "Alvo Esquivando e vendo o atacante: desvantagem", true
 	}
@@ -177,11 +222,13 @@ func (c TextContext) situationSentence(src combat.Source) (string, bool) {
 		return "Atacante que o alvo não vê: vantagem", true
 	case combat.SourceUnseenTarget:
 		return "Alvo que o atacante não vê: desvantagem", true
+	case combat.SourceProtection:
+		return "Proteção de " + c.Protector + ": desvantagem", true
 	case combat.SourceLongRange:
 		return "Além do alcance normal: desvantagem", true
 	case combat.SourceHostileNearby:
 		return "Um inimigo a 1,5 m de quem ataca à distância: desvantagem", true
-	case combat.SourceEffectAttack, combat.SourceTargetEffect:
+	case combat.SourceEffectAttack:
 		if src.Effect == combat.ModeAdvantage {
 			return fmt.Sprintf("%s: vantagem neste ataque", c.Names(src.Condition)), true
 		}
@@ -192,6 +239,7 @@ func (c TextContext) situationSentence(src combat.Source) (string, bool) {
 
 // staticSentences are the sources of a saving throw, a check or an effect whose sentence names nothing.
 var staticSentences = map[string]string{
+	combat.SourceSqueezedSave:     "Espremido: desvantagem em testes de resistência de Destreza",
 	combat.SourceDodgingSave:      "Esquivando: vantagem em testes de resistência de Destreza",
 	combat.SourceRageStrength:     "Em fúria: vantagem em testes e testes de resistência de Força",
 	combat.SourceMagicResistance:  "Resistência à Magia: vantagem em testes de resistência contra magias e outros efeitos mágicos",

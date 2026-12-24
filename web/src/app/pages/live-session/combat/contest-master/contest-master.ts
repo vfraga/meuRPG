@@ -7,6 +7,7 @@ import {
   input,
   signal,
   untracked,
+  output,
 } from '@angular/core';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatButtonModule } from '@angular/material/button';
@@ -24,6 +25,7 @@ import { combatErrorMessage } from '../../../../core/combat/combat-errors';
 import type { CombatState } from '../../../../core/combat/combat-state';
 import { ContestClient } from '../../../../core/combat/contest-client';
 import { ContestState } from '../../../../core/combat/contest-state';
+import type { GrappleView } from '../../../../../gen/meurpg/play/v1/contest_types_pb';
 import { currentCombatant, isPlayer } from '../../../../core/combat/combat-view';
 import { named, whoIs } from '../../../../core/combat/contest-view';
 import { contestIdOf, contestWindows } from '../../../../core/combat/reactions';
@@ -164,6 +166,9 @@ export class ContestMaster {
   /** The master's `GetTurnOptions` of the creature whose turn it is (the special attacks, for its Athletics modifier). */
   readonly options = input<GetTurnOptionsResponse | null>(null);
 
+  /** The grapples in force, for the map. */
+  readonly grapplesChange = output<readonly GrappleView[]>();
+
   /** The contest facts of this combat, read as the master (all of them). */
   readonly contests = new ContestState();
 
@@ -219,6 +224,7 @@ export class ContestMaster {
   });
 
   constructor() {
+    effect(() => this.grapplesChange.emit(this.contests.grapples()));
     effect(() => {
       const e = this.encounter();
       const campaignId = this.campaignId();

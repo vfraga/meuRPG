@@ -59,13 +59,14 @@ function setup(opts: {
   mode?: EncounterMode;
   api?: unknown;
   master?: boolean;
+  people?: ReturnType<typeof combatant>[];
 }) {
   const state = new CombatState();
   state.apply(
     encounter({
       mode: opts.mode ?? EncounterMode.THEATRE,
       currentCombatantId: 't',
-      combatants: [toren, brisa, cap],
+      combatants: opts.people ? [toren, ...opts.people] : [toren, brisa, cap],
     }),
   );
   const pending = opts.pending
@@ -484,5 +485,27 @@ describe("AttackSheet: the master's target list", () => {
     expect(sent.slice(0, 6)).toEqual(asked.slice(0, 6));
     expect(sent.slice(7, 11)).toEqual(asked.slice(7, 11));
     expect(sent[11]).toEqual({ ...asked[11], confirmedRules: [MasterRule.REACH] });
+  });
+});
+
+describe('AttackSheet: a squeezed target (#973)', () => {
+  it('says "Espremido" on the row of the creature that squeezes', () => {
+    const state = setup({
+      diceMode: DiceMode.PLAYERS_CHOOSE,
+      targets: [
+        { combatantId: 'b', label: 'Brisa' },
+        { combatantId: 'cap', label: 'Capitão Goblin' },
+      ],
+      people: [
+        brisa,
+        combatant({
+          id: 'cap',
+          label: 'Capitão Goblin',
+          effectLabels: [{ effectId: 'squeezed', textPt: 'Espremido' }] as never,
+        }),
+      ],
+    });
+    const rows = Array.from(state.el.querySelectorAll('label.target'));
+    expect(rows.map((r) => !!r.querySelector('.squeezed'))).toEqual([false, true]);
   });
 });

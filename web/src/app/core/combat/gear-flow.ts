@@ -13,6 +13,8 @@ export interface GearFlowContext {
   /** What of the encounter the gear shows or spends (the own combatant's turn economy): the gear is read again only
    * when it changes, so an attack of someone else costs no read. */
   readonly signature: () => string;
+  /** The floor an effect puts under the own combatant's armor class (Pele de Árvore); 0 or absent without one. */
+  readonly armorClassMin?: () => number;
 }
 
 /** The turn's economy as the gear rows need it. */
@@ -55,10 +57,12 @@ export function shieldBackAc(gear: readonly GearVm[], shieldIdle: boolean): numb
   return hand && hand.armorClassIfToggled > 0 ? hand.armorClassIfToggled : null;
 }
 
-/** The warning before a drawing that changes the armor class: a two-handed weapon in the pack, the shield in hand. */
+/** The warning before a drawing that changes the armor class: a two-handed weapon in the pack, the shield in hand.
+ * Under a floor (`floor`, 0 without one) that leaves the number where it is, it says that the armor class stays. */
 export function twoHandedWarnings(
   gear: readonly GearVm[],
   armorClass: number | null,
+  floor = 0,
 ): { key: string; text: string }[] {
   if (armorClass === null || !gear.some((g) => g.kind === 'shield' && g.equipped)) {
     return [];
@@ -66,10 +70,15 @@ export function twoHandedWarnings(
   return gear
     .filter((g) => g.kind === 'weapon' && g.twoHanded && !g.equipped)
     .filter((g) => g.armorClassIfToggled > 0 && g.armorClassIfToggled !== armorClass)
-    .map((g) => ({
-      key: g.key,
-      text: `Sacar ${article(g.namePt)} ${g.namePt} desativa o escudo: CA ${armorClass} → ${g.armorClassIfToggled}.`,
-    }));
+    .map((g) => {
+      const before = Math.max(floor, armorClass);
+      const after = Math.max(floor, g.armorClassIfToggled);
+      const change = before === after ? `a CA continua ${before}` : `CA ${before} → ${after}`;
+      return {
+        key: g.key,
+        text: `Sacar ${article(g.namePt)} ${g.namePt} desativa o escudo: ${change}.`,
+      };
+    });
 }
 
 /**
@@ -153,6 +162,14 @@ export class GearFlow {
     }
   }
 
+  /** The armor class after a change, never under the combatant's floor; empty when it is not read. */
+  private armorClassNote(): string {
+    const ac = this.armorClass();
+    return ac === null
+      ? ''
+      : ` Classe de armadura ${Math.max(this.ctx.armorClassMin?.() ?? 0, ac)}.`;
+  }
+
   /** "Equipar" / "Guardar": the server's answer is the refusal in words, or the new list. `true` when it changed. */
   async toggle(key: string, equipped: boolean): Promise<boolean> {
     const characterId = this.ctx.characterId();
@@ -175,10 +192,7 @@ export class GearFlow {
         );
         return true;
       }
-      const ac = this.armorClass();
-      this.notice.set(
-        `${equipped ? 'Sacado' : 'Guardado'}: ${name}.${ac === null ? '' : ` Classe de armadura ${ac}.`}`,
-      );
+      this.notice.set(`${equipped ? 'Sacado' : 'Guardado'}: ${name}.${this.armorClassNote()}`);
       return true;
     } catch (err) {
       this.error.set(combatErrorMessage(err, 'mudar o equipamento'));

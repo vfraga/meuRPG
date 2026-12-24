@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/reflect/protoreflect"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 )
@@ -20,8 +21,10 @@ func SameApartFromPins(sent, kept proto.Message) bool {
 		if r, ok := c.(*playv1.RollAttackRequest); ok {
 			r.RollMode, r.ModeReason, r.D20Faces, r.PowerAttackPin = 0, "", nil, nil
 		}
-		if f := c.ProtoReflect().Descriptor().Fields().ByName("confirmed_rules"); f != nil {
-			c.ProtoReflect().Clear(f)
+		for _, name := range []protoreflect.Name{"confirmed_rules", "duplicate_pin"} {
+			if f := c.ProtoReflect().Descriptor().Fields().ByName(name); f != nil {
+				c.ProtoReflect().Clear(f)
+			}
 		}
 		return c
 	}

@@ -231,6 +231,38 @@ describe('what a used action did', () => {
   });
 });
 
+describe('a condition a ward or an immunity kept off', () => {
+  const keptOff = (reason: string) =>
+    create(CreatureActionResultSchema, {
+      conditionNamePt: 'Amedrontado',
+      durationText: '1 minute',
+      repeatSave: true,
+      targets: [
+        {
+          combatantId: 't1',
+          save: { outcome: SaveOutcome.FAILED },
+          noEffect: true,
+          noEffectReasonMaster: reason,
+        },
+      ],
+    });
+  const labels = new Map([['t1', 'Brisa']]);
+
+  it('says it had no effect, the same way to whoever reads no reason', () => {
+    expect(targetLines(keptOff(''), labels, false)[0].condition).toBe('Não teve efeito.');
+  });
+
+  it('adds the reason the master reads', () => {
+    expect(targetLines(keptOff('o alvo é imune à condição'), labels, false)[0].condition).toBe(
+      'Não teve efeito. Motivo: o alvo é imune à condição.',
+    );
+  });
+
+  it('keeps no note of a duration or a repeated save when no target got the condition', () => {
+    expect(resultNotes(keptOff(''))).toEqual([]);
+  });
+});
+
 describe('limitView', () => {
   const limited = (o: MessageInitShape<typeof LimitedActionSchema>) =>
     create(LimitedActionSchema, {

@@ -32,6 +32,7 @@ import { RollAnimator } from '../../../shared/roll-overlay/roll-animator';
 import { nextTurn, settle } from '../../../../test-settle';
 import { StartCombatDialog } from '../../../shared/start-combat/start-combat-dialog';
 import { mountCombatView, type MountOptions, type ViewApi } from './combat-view-testing';
+import { openAllRows } from './order-list/order-list-testing';
 import { AttackSheet } from './attack-sheet/attack-sheet';
 import { OpportunitySheet } from './opportunity/opportunity-sheet';
 import { SpendSheet } from './theatre/spend-sheet';
@@ -274,6 +275,27 @@ describe('CombatView calls: one client call per action', () => {
     });
     expect(await callPath(view, method, args)).toBe(false);
     expect(view.error()).toBe('Você não pode fazer isso agora.');
+  });
+
+  it("the eye of a concentration's name sends the master's choice", async () => {
+    const caster = goblin({
+      concentrating: true,
+      concentrationSpell: 'spell:bless',
+      concentrationSpellNamePt: 'Bênção',
+    });
+    const next = encounter({ round: 4, combatants: [caster] });
+    const { fixture, el, state, callsOf } = mountCombatView({
+      enc: grid('g', caster),
+      master: true,
+      api: answers(next, 'setConcentrationNameSeen'),
+    });
+    openAllRows(fixture);
+    el.querySelector<HTMLButtonElement>('app-row-concentration .eye')!.click();
+    await settle(fixture);
+    expect(callsOf('setConcentrationNameSeen').map((c) => c.args)).toEqual([
+      ['c', 'enc', 'g', true],
+    ]);
+    expect(state.encounter()?.round).toBe(4);
   });
 
   it('takeActionFor sends the action for the combatant and applies the encounter of the answer', async () => {

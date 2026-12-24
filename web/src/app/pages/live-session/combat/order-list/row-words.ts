@@ -1,4 +1,3 @@
-import { shieldSum } from '../../../../core/combat/combat-effects';
 import {
   type Combatant,
   type Encounter,
@@ -10,6 +9,11 @@ import { combatPool, ownPool } from '../../../../core/combat/form-pool';
 import { article } from '../../../../core/format/article';
 import { joinDots } from '../../../../core/format/text';
 import type { CombatantInfo } from '../combat-info';
+import {
+  armorClassText,
+  shieldShownBonus,
+  combatantArmorClass,
+} from '../../../../core/combat/combat-effects';
 
 /** A player's character at 0 hit points that is still in the story. */
 export function isDown(c: Combatant): boolean {
@@ -57,7 +61,8 @@ export function rowDetail(
   info: CombatantInfo | undefined,
   shielded: boolean,
 ): string {
-  const ac = c.armorClass === undefined || shielded ? '' : `CA\u00a0${c.armorClass}`; // no-break: the line wraps beside "Preparada" between its parts, not inside one
+  const shown = shielded ? undefined : combatantArmorClass(c);
+  const ac = shown === undefined ? '' : `CA\u00a0${shown}`; // no-break: the line wraps beside "Preparada" between its parts, not inside one
   if (isCreature(c)) {
     const kind = kindWord(c);
     return [kind === 'Criatura' ? '' : kind, ac, ofOwner(encounter, c)].filter(Boolean).join(' · ');
@@ -70,6 +75,13 @@ export function rowDetail(
   return [first, ac].filter(Boolean).join(' · ');
 }
 
+/** The bonus a compact row writes as a sum: 0 when a floor under the armor class decides, and the row then says it alone. */
+export function sumShield(c: Combatant): number {
+  return c.armorClass === undefined
+    ? 0
+    : shieldShownBonus(c.armorClass, c.armorClassBonus, c.armorClassMin);
+}
+
 /** What one that waits for its initiative says before "Falta a iniciativa": its state word and, for a creature, whose it is. */
 export function waitingDetail(c: Combatant, encounter: Encounter, state: string): string {
   return joinDots([state, isCreature(c) ? ofOwner(encounter, c) : ''].filter(Boolean));
@@ -78,9 +90,7 @@ export function waitingDetail(c: Combatant, encounter: Encounter, state: string)
 /** The first line of an opened row (C7-02): "CA 13 · 14 de 24 PV", with the shield's bonus after the armor class and Ajuda's tag after the hit points. */
 export function rowFacts(c: Combatant, shield: number, aidTag: string): string {
   const ac =
-    c.armorClass === undefined
-      ? ''
-      : `CA ${shield === 0 ? c.armorClass : shieldSum(c.armorClass, shield)}`;
+    c.armorClass === undefined ? '' : `CA ${armorClassText(c.armorClass, shield, c.armorClassMin)}`;
   const pool = combatPool(c);
   const own = ownPool(c);
   // In a form the hit points are the beast's, and the druid's own are said once, last (584-04):

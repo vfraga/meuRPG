@@ -73,6 +73,29 @@ describe('the circumstances a sheet reads', () => {
     expect(c.mode).toBe(RollMode.ADVANTAGE);
   });
 
+  it('gives advantage when a sense takes away the only source the roller reads', () => {
+    for (const [kind, effect, other] of [
+      [AdvantageSourceKind.INVISIBLE_ATTACKER, RollMode.ADVANTAGE, RollMode.DISADVANTAGE],
+      [AdvantageSourceKind.INVISIBLE_TARGET, RollMode.DISADVANTAGE, RollMode.ADVANTAGE],
+      [AdvantageSourceKind.TARGET_EFFECT, RollMode.DISADVANTAGE, RollMode.ADVANTAGE],
+    ] as const) {
+      const list = [source(kind, effect, 'x'), source(105, other, 'Outra fonte')];
+      expect(judgeFavor(circumstancesOfSources(RollMode.NORMAL, list))).toMatchObject({
+        ok: true,
+        mode: RollMode.ADVANTAGE,
+      });
+    }
+  });
+
+  it('still refuses beside another advantage the roller reads', () => {
+    const c = circumstancesOfSources(RollMode.NORMAL, [
+      source(AdvantageSourceKind.INVISIBLE_ATTACKER, RollMode.ADVANTAGE, 'Invisível: vantagem'),
+      source(1, RollMode.ADVANTAGE, 'Ajuda de Tor: vantagem'),
+      source(105, RollMode.DISADVANTAGE, 'Outra fonte'),
+    ]);
+    expect(judgeFavor(c)).toMatchObject({ ok: false });
+  });
+
   it('of a check come from its option, without the hidden source and the bonus of an effect', () => {
     const note = (kind: string, labelPt: string, advantage: boolean) =>
       create(RollNoteSchema, { kind, labelPt, advantage });

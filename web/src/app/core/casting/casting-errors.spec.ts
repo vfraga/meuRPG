@@ -80,3 +80,17 @@ describe('the refusal of a cast at a target behind total cover', () => {
     expect(castingErrorText(marked)).toBe('Um alvo está fora do alcance.');
   });
 });
+
+describe('the refusal of a weapon that cannot take the spell (#971)', () => {
+  it('reads the encounter reason outside a combat', () => {
+    const err = new ConnectError('x', Code.FailedPrecondition, undefined, [
+      {
+        desc: EncounterBlockedSchema,
+        value: create(EncounterBlockedSchema, {
+          reason: EncounterBlockedReason.WEAPON_NOT_ELIGIBLE,
+        }),
+      },
+    ]);
+    expect(castingErrorText(err)).toBe('Esta arma não pode receber a magia. Nada foi gasto.');
+  });
+});

@@ -80,6 +80,14 @@ func newRollsTableFog(t *testing.T, fog bool, afterHeroes func(rt *rollsTable)) 
 	return newRollsTableOf(t, false, fog, afterHeroes)
 }
 
+// standBig puts a creature of more than one square where it is on none of the squares the rolls table uses.
+func (w *world) standBig(encounterID string, c *playv1.Combatant) {
+	w.t.Helper()
+	if c.GetSpaceSquares() > 1 {
+		w.placeForced(w.master, encounterID, placement{c.GetId(), 5, 5})
+	}
+}
+
 // newRollsTableOf is newRollsTableFog with the d20 rerolls switched on or off.
 func newRollsTableOf(t *testing.T, d20Rerolls, fog bool, afterHeroes func(rt *rollsTable)) *rollsTable {
 	t.Helper()
@@ -150,6 +158,7 @@ func newRollsTableOf(t *testing.T, d20Rerolls, fog bool, afterHeroes func(rt *ro
 				CampaignId: w.campaign, EncounterId: e.GetId(), CombatantId: c.GetId(), IdempotencyKey: newKey(),
 				Roll: &playv1.SubmitInitiativeRequest_D20Face{D20Face: 11},
 			})))
+			w.standBig(e.GetId(), c)
 		case c.GetKind() == playv1.CombatantKind_COMBATANT_KIND_PLAYER:
 			face := int32(20)
 			if c.GetCharacterId() == w.pens.GetId() {

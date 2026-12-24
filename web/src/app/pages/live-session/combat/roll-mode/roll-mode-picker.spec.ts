@@ -131,3 +131,22 @@ describe('RollModePicker', () => {
     ).toBe(false);
   });
 });
+
+describe('RollModePicker: the reasons of a squeeze (#973)', () => {
+  it("shows the server's two lines, each with its word", () => {
+    const { el } = setup({
+      suggested: RollMode.NORMAL,
+      sources: [
+        { effect: RollMode.DISADVANTAGE, textPt: 'Espremido: desvantagem nos ataques' },
+        { effect: RollMode.ADVANTAGE, textPt: 'Alvo espremido: vantagem' },
+      ],
+    });
+    const lines = Array.from(el.querySelectorAll('.source'), (s) =>
+      s.textContent!.replace(/\s+/g, ' ').trim(),
+    );
+    expect(lines[0]).toContain('Desvantagem');
+    expect(lines[0]).toContain('Espremido: desvantagem nos ataques');
+    expect(lines[1]).toContain('Vantagem');
+    expect(lines[1]).toContain('Alvo espremido: vantagem');
+  });
+});

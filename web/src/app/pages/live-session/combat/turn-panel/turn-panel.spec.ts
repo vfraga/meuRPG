@@ -350,3 +350,31 @@ describe('TurnPanel, the wait line (PM-04)', () => {
     expect(el.querySelector('.turn > .turn__states')).toBeNull();
   });
 });
+
+describe('TurnPanel: the own creature squeezed (#973)', () => {
+  beforeEach(onPhone);
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('shows "Espremido" in the turn of the player, and none of the other effect labels', () => {
+    const fixture = TestBed.createComponent(TurnPanel);
+    const own = combatant({
+      id: 'me',
+      label: 'Cinza',
+      kind: CombatantKind.PLAYER,
+      mine: true,
+      effectLabels: [
+        { effectId: 'bless', textPt: 'Abençoado' },
+        { effectId: 'squeezed', textPt: 'Espremido' },
+      ] as never,
+    });
+    fixture.componentRef.setInput(
+      'encounter',
+      encounter({ combatants: [own], currentCombatantId: 'me', turnGroupIds: ['me'] }),
+    );
+    fixture.detectChanges();
+    const states = (fixture.nativeElement as HTMLElement).querySelector('.turn__states')!;
+    expect(states.querySelector('mat-icon')?.textContent).toBe('compress');
+    expect(states.textContent).toContain('Espremido');
+    expect(states.textContent).not.toContain('Abençoado');
+  });
+});

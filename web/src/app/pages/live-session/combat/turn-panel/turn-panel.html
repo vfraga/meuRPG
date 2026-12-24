@@ -102,7 +102,7 @@
         <app-favor-chip class="turn__favor" />
       }
       @if (banner().mine && own(); as me) {
-        <app-combatant-tags class="turn__states" [names]="conditions(me)" [label]="me.label" [states]="me.states" [sources]="me.conditionSources" [people]="encounter().combatants" />
+        <app-combatant-tags class="turn__states" [names]="conditions(me)" [effectLabels]="me.effectLabels" [label]="me.label" [states]="me.states" [sources]="me.conditionSources" [people]="encounter().combatants" />
       }
     </div>
   </div>

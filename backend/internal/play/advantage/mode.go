@@ -64,6 +64,9 @@ func ModeFromProto(m playv1.RollMode) (combat.RollMode, bool) {
 }
 
 var sourceKindToProto = map[string]playv1.AdvantageSourceKind{
+	combat.SourceSqueezed:           playv1.AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_SQUEEZED,
+	combat.SourceSqueezedSave:       playv1.AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_SQUEEZED,
+	combat.SourceSqueezedTarget:     playv1.AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_SQUEEZED_TARGET,
 	combat.SourceProneTarget:        playv1.AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_PRONE_TARGET,
 	combat.SourceProneAttacker:      playv1.AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_PRONE_ATTACKER,
 	combat.SourceRestrainedTarget:   playv1.AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_RESTRAINED_TARGET,
@@ -112,6 +115,7 @@ var sourceKindToProto = map[string]playv1.AdvantageSourceKind{
 	combat.SourceTargetCreatureType: playv1.AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_TARGET_CREATURE_TYPE,
 	combat.SourceFightingCaster:     playv1.AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_FIGHTING_CASTER,
 	combat.SourceTargetEffect:       playv1.AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_TARGET_EFFECT,
+	combat.SourceTargetWard:         playv1.AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_TARGET_WARD,
 }
 
 // HeldMode is the mode a kept d20 was rolled with, read from its dice: one d20 is a normal roll; of a pair, the die that

@@ -145,7 +145,7 @@ func (f *readyFlow) holdSpell(ctx context.Context) error {
 	}
 	cf.out.made = actionEvent{CastID: uuid.New().String(), Slot: cf.slot}
 	cf.sp.Concentration = true // a readied spell holds concentration whatever its duration
-	for _, phase := range []func(context.Context) error{cf.spendCastSlot, cf.noteSpellCast, func(ctx context.Context) error { return cf.concentrateOn(ctx, concentrationReadied) }, cf.markHunters} {
+	for _, phase := range []func(context.Context) error{cf.spendCastSlot, cf.noteSpellCast, func(ctx context.Context) error { return cf.concentrateOn(ctx, concentrationReadied) }, cf.markHunters, cf.endOnCast} {
 		if err := phase(ctx); err != nil {
 			return err
 		}
@@ -296,7 +296,7 @@ func (s *Service) useReadiedSpell(ctx context.Context, m authz.Membership, in an
 	if len(msg.GetRayRolls()) > 0 { // the table's dice for each ray: the cast checks them as it checks its own
 		req.Roll, req.RayRolls = nil, msg.GetRayRolls()
 	}
-	req.RollMode, req.ModeReason = msg.GetRollMode(), msg.GetModeReason()
+	req.RollMode, req.ModeReason, req.DuplicateD20Face = msg.GetRollMode(), msg.GetModeReason(), msg.GetDuplicateD20Face()
 	res, err := s.castSpell(ctx, m, connect.NewRequest(req), true)
 	if err != nil {
 		return nil, err
@@ -325,13 +325,19 @@ func heldSpellView(out *playv1.Combatant, readied *playv1.ReadiedAction, c playd
 	}
 }
 
-// concentrationEndedFor is the concentration a line says ended, as the viewer reads it: the one that held a readied
-// spell is the master's and the readier's player's (RN-10).
+// concentrationEndedFor is the key of the concentration a line says ended, as the viewer reads it: the master's and the
+// caster's player's alone, whatever the master chose for the name (RN-10).
 func concentrationEndedFor(key string, v combatViewer, who playdb.Combatant) string {
-	if key == concentrationReadied && !v.master && !v.owns(who) {
+	if !v.master && !v.owns(who) {
 		return ""
 	}
 	return key
+}
+
+// concentrationEndedSeen says the viewer reads that a concentration ended: everyone who reads the line, but for the one
+// that held a readied spell, which is the master's and the readier's player's (RN-10).
+func concentrationEndedSeen(key string, v combatViewer, who playdb.Combatant) bool {
+	return key != "" && (key != concentrationReadied || v.readsEveryConcentrationOf(who))
 }
 
 // heldSpellOf is the spell the combatant holds readied when its concentration is the one that holds it, else "".

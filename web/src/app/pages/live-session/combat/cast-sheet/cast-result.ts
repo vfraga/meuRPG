@@ -4,6 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import type { CastRow } from '../../../../core/combat/cast-flow';
 import { SlotDots } from '../../../../shared/slot-dots/slot-dots';
 import { D20Faces } from '../roll-mode/d20-faces';
+import { DuplicatesLabel } from '../duplicates/duplicates-label';
 
 /** What the cast left on the sheet: the slots as they are now. */
 export interface SlotAfter {
@@ -25,7 +26,7 @@ export interface SlotAfter {
  */
 @Component({
   selector: 'app-cast-result',
-  imports: [D20Faces, MatIconModule],
+  imports: [D20Faces, DuplicatesLabel, MatIconModule],
   template: `
     <div class="res" role="status" aria-live="polite">
       @if (sentence()) {
@@ -41,6 +42,9 @@ export interface SlotAfter {
         <section class="tg" [attr.aria-label]="r.label">
           <div class="tg__head">
             <b class="tg__name">{{ r.label }}</b>
+            @if (r.duplicates) {
+              <app-duplicates-label [count]="r.duplicates" />
+            }
             @if (r.word) {
               <span class="pill" [class.pill--bad]="r.tone === 'bad'" [class.pill--neutral]="!!r.icon">
                 <mat-icon aria-hidden="true">{{ r.icon ?? (r.tone === 'bad' ? 'close' : 'check') }}</mat-icon>{{ r.word }}{{ r.natural ? ' · ' + r.natural : '' }}
@@ -50,6 +54,12 @@ export interface SlotAfter {
               <span class="state">{{ r.state }}</span>
             }
           </div>
+          @for (ray of r.rays ?? []; track ray.title) {
+            <div class="ray">
+              <span><b>{{ ray.title }}</b>{{ ray.die ? ' · ' + ray.die : '' }}</span>
+              <span class="ray__result">{{ ray.result }}</span>
+            </div>
+          }
           @for (line of r.lines; track $index) {
             <span class="tg__line">{{ line }}</span>
           }

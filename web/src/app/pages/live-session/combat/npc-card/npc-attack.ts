@@ -7,6 +7,10 @@ import type { MasterWarning } from '../../../../shared/rule-warning/master-warni
 
 export { RULE_CANCELLED };
 
+/** The options changed between the tap and the roll. */
+export const AIM_CHANGED =
+  'O ataque ou o alvo mudou enquanto você confirmava. Confira e confirme de novo.';
+
 /** What the NPC card picked for one attack roll. */
 export interface NpcAttack {
   readonly campaignId: string;
@@ -18,6 +22,8 @@ export interface NpcAttack {
   readonly die: AttackDie | PairDie;
   readonly mode: ModeChoice | undefined;
   readonly key: string;
+  /** The typed d20 of the target's duplicates (Reflexos); 0 without one. */
+  readonly duplicateFace: number;
 }
 
 /** The NPC's attack roll, with the master's warning: `RULE_CANCELLED` when the master reads it and gives up. */
@@ -38,8 +44,12 @@ export function sendNpcAttack(warning: MasterWarning, api: CombatClient, a: NpcA
         '',
         a.mode,
       ] as const;
-      return confirmedRules
-        ? api.attacks.rollAttack(...base, '', { confirmedRules })
+      const extras = {
+        ...(confirmedRules ? { confirmedRules } : {}),
+        ...(a.duplicateFace ? { duplicateD20Face: a.duplicateFace } : {}),
+      };
+      return Object.keys(extras).length > 0
+        ? api.attacks.rollAttack(...base, '', extras)
         : api.attacks.rollAttack(...base);
     },
   );
