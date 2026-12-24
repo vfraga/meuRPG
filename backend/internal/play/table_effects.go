@@ -14,6 +14,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/dice"
+	"github.com/PuraFome/meuRPG/backend/internal/play/damagesteps"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -265,7 +266,7 @@ func (s *Service) planHook(h link.Hook, now *playv1.CharacterVitals, hp, temp in
 		if n, ok := used[key]; ok {
 			return n
 		}
-		return usesSpentOf(now, key)
+		return damagesteps.UsesSpentOf(now, key)
 	}
 	if h.Spends != "" {
 		n := clamp32(h.SpendCount, 0, math.MaxInt32)

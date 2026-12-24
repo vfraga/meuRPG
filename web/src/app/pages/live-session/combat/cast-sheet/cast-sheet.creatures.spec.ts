@@ -39,6 +39,7 @@ describe('CastSheet: several creatures with no count (Passos sem Pegadas)', () =
         spellKey,
         maxTargets: 0,
         darts: [],
+        weaponBonuses: [],
         targets: [
           { combatantId: 's', label: 'Ilaria' },
           { combatantId: 't', label: 'Toren' },

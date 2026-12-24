@@ -138,12 +138,12 @@ export function afterLeftText(leftAfterDft: number): string {
 
 /** One extra a square costs, with its word: "+1,5 m nadando". */
 export interface ExtraPart {
-  readonly kind: 'swim' | 'climb' | 'crawl';
+  readonly kind: 'swim' | 'climb' | 'crawl' | 'squeeze';
   readonly text: string;
 }
 
-/** The extras of a square as the server counted them (`swimExtraDft`, `climbExtraDft`, `crawlExtraDft`), each with its word, in the order
- * the page says them: swimming, climbing, crawling. `note` is the sentence that follows when only a swim or only a climb is paid ("cada metro
+/** The extras of a square as the server counted them (`swimExtraDft`, `climbExtraDft`, `crawlExtraDft`, `squeezeExtraDft`), each with its word, in the order
+ * the page says them: swimming, climbing, crawling, squeezing. `note` is the sentence that follows when only a swim or only a climb is paid ("cada metro
  * na água conta dobrado"): two extras say themselves. Empty when the square pays none. The page never subtracts. */
 export function extrasOf(square: ReachableSquare): { parts: readonly ExtraPart[]; note: string } {
   const parts: ExtraPart[] = [];
@@ -155,6 +155,7 @@ export function extrasOf(square: ReachableSquare): { parts: readonly ExtraPart[]
   add('swim', square.swimExtraDft, 'nadando');
   add('climb', square.climbExtraDft, 'escalando');
   add('crawl', square.crawlExtraDft, 'rastejando');
+  add('squeeze', square.squeezeExtraDft, 'espremendo-se');
   let note = '';
   if (parts.length === 1 && parts[0].kind === 'swim') {
     note = ': cada metro na água conta dobrado.';
@@ -164,17 +165,21 @@ export function extrasOf(square: ReachableSquare): { parts: readonly ExtraPart[]
   return { parts, note };
 }
 
-/** "1,5 m do caminho + 1,5 m nadando + 1,5 m rastejando.": a crawl's cost in its parts, each as the server counted it (`pathDft` and the
- * extras). Empty when the square does not crawl: the cost line says the rest. */
+/** "1,5 m do caminho + 1,5 m nadando + 1,5 m rastejando.": the cost of a crawl or a squeeze in its parts, each as the server
+ * counted it (`pathDft` and the extras). Empty when the square does neither: the cost line says the rest. */
 export function extraBreakdown(square: ReachableSquare): string {
-  if (square.crawlExtraDft <= 0) {
+  if (square.crawlExtraDft <= 0 && square.squeezeExtraDft <= 0) {
     return '';
   }
+  const extras: readonly (readonly [number, string])[] = [
+    [square.swimExtraDft, 'nadando'],
+    [square.climbExtraDft, 'escalando'],
+    [square.crawlExtraDft, 'rastejando'],
+    [square.squeezeExtraDft, 'espremendo-se'],
+  ];
   const parts = [
     `${metersFixed(square.pathDft / 10)} do caminho`,
-    ...(square.swimExtraDft > 0 ? [`${metersFixed(square.swimExtraDft / 10)} nadando`] : []),
-    ...(square.climbExtraDft > 0 ? [`${metersFixed(square.climbExtraDft / 10)} escalando`] : []),
-    `${metersFixed(square.crawlExtraDft / 10)} rastejando`,
+    ...extras.filter(([dft]) => dft > 0).map(([dft, word]) => `${metersFixed(dft / 10)} ${word}`),
   ];
   return `${parts.join(' + ')}.`;
 }

@@ -10,15 +10,17 @@ export class MapScroll {
     private readonly scroller: Signal<ElementRef<HTMLElement> | undefined>,
     private readonly cell: Signal<number>,
     private readonly wide: Signal<boolean>,
+    /** The side of the mover's space, in squares: a square stands for the whole space it is the top left of. */
+    private readonly side: Signal<number>,
   ) {}
 
-  /** Scrolls the map so the square is in the middle of the visible part. */
+  /** Scrolls the map so the mover's space there is in the middle of the visible part. */
   centreOn(sq: Square): void {
-    this.to((box) => centreScroll(sq, this.cell(), box));
+    this.to((box) => centreScroll(sq, this.cell(), box, this.side()));
   }
 
   /**
-   * Keeps the chosen square in sight: inside the map's frame as soon as it is chosen, then in the page once the cost card that
+   * Keeps the chosen space in sight: inside the map's frame as soon as it is chosen, then in the page once the cost card that
    * comes with it is drawn. Call it in the page's constructor (it needs an injection context).
    */
   follow(chosen: Signal<Square | null>, dock: Signal<ElementRef<HTMLElement> | undefined>): void {
@@ -26,7 +28,7 @@ export class MapScroll {
     effect(() => {
       const to = chosen();
       if (to) {
-        untracked(() => this.to((box) => keepInViewScroll(to, this.cell(), box)));
+        untracked(() => this.to((box) => keepInViewScroll(to, this.cell(), box, this.side())));
       }
     });
     afterRenderEffect(() => {
@@ -38,7 +40,7 @@ export class MapScroll {
   }
 
   /**
-   * Scrolls the page so the square is not under the app bar or the dock pinned to the foot of the screen (the cost card and the
+   * Scrolls the page so the space is not under the app bar or the dock pinned to the foot of the screen (the cost card and the
    * buttons); nothing when it shows already, and with no motion when `still`.
    */
   private revealOnPage(sq: Square, dock: HTMLElement | undefined, still: boolean): void {
@@ -49,7 +51,7 @@ export class MapScroll {
     const top = el.getBoundingClientRect().top + sq.row * this.cell() - el.scrollTop;
     const bar = getComputedStyle(document.documentElement).getPropertyValue('--mr-app-bar-height');
     const by = pageScrollBy(
-      { top, bottom: top + this.cell() },
+      { top, bottom: top + this.side() * this.cell() },
       { top: Number.parseFloat(bar) || 0, bottom: dock.getBoundingClientRect().top },
     );
     if (by !== 0) {

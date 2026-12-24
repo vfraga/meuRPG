@@ -102,3 +102,36 @@ describe('CombatantTags: states and sources', () => {
     expect(el.querySelector('ul')).toBeNull();
   });
 });
+
+describe('CombatantTags: "Espremido" (#973)', () => {
+  const effectLabels = [{ effectId: 'squeezed', textPt: 'Espremido' }];
+  const tags = (el: HTMLElement) =>
+    Array.from(el.querySelectorAll('li.tag'), (li) => ({
+      icon: li.querySelector('mat-icon')?.textContent ?? '',
+      text: (li.textContent ?? '')
+        .replace(li.querySelector('mat-icon')?.textContent ?? '', '')
+        .trim(),
+    }));
+
+  it('marks the label the lists already hold with the arrows, by its id', () => {
+    const { el } = setup({ names: ['Derrubado', 'Espremido'], effectLabels });
+    expect(tags(el)).toEqual([
+      { icon: '', text: 'Derrubado' },
+      { icon: 'compress', text: 'Espremido' },
+    ]);
+  });
+
+  it('adds it where the names are the conditions alone, and no other effect label', () => {
+    const other = { effectId: 'bless', textPt: 'Abençoado' };
+    const { el } = setup({ names: ['Derrubado'], effectLabels: [other, ...effectLabels] });
+    expect(tags(el).map((t) => t.text)).toEqual(['Derrubado', 'Espremido']);
+  });
+
+  it('draws no icon for a label of another effect with the same words', () => {
+    const { el } = setup({
+      names: ['Espremido'],
+      effectLabels: [{ effectId: 'x', textPt: 'Espremido' }],
+    });
+    expect(tags(el)).toEqual([{ icon: '', text: 'Espremido' }]);
+  });
+});

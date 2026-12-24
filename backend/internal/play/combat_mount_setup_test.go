@@ -20,7 +20,7 @@ func TestMountedCombat_ThePairIsOrderedByTheRidersFirstRollDefensively(t *testin
 		npcRolls: []int{2, 15},
 		players:  map[string]int32{"Pensantus": 10, "Brisa": 1},
 		reveal:   []string{"Capitão Goblin", "Ogro"},
-		at:       map[string][2]int32{"Pensantus": {5, 8}, "Brisa": {4, 7}, "Capitão Goblin": {12, 13}, "Ogro": {7, 7}, "Toren": {7, 7}},
+		at:       map[string][2]int32{"Pensantus": {5, 8}, "Brisa": {4, 7}, "Capitão Goblin": {12, 13}, "Ogro": {7, 7}, "Toren": {6, 7}},
 		setup:    true,
 	})
 	c.mustMark(t, "Ogro", "controlled")

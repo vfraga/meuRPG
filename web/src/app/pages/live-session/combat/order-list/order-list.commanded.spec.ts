@@ -51,4 +51,25 @@ describe('OrderList: a commanded creature', () => {
       'Age com a ação bônus de quem comanda',
     );
   });
+
+  it("keeps the eye beside the owner's spell while the creature stays under it", () => {
+    const owner = nadia({
+      concentrating: true,
+      concentrationSpell: 'spell:bless',
+      concentrationSpellNamePt: 'Bênção',
+      concentrationNameSeen: false,
+    });
+    const fixture = render(fight([owner, canhao(), goblin()]));
+    const el = fixture.nativeElement as HTMLElement;
+    const ids = [...el.querySelectorAll('.pair [data-combatant]')].map((r) =>
+      r.getAttribute('data-combatant'),
+    );
+    expect(ids).toEqual([owner.id, 'c']);
+    const row = el.querySelector(`.pair [data-combatant="${owner.id}"]`)!;
+    row.querySelector<HTMLButtonElement>('.row__head')!.click();
+    fixture.detectChanges();
+    expect(row.querySelector('.eye')?.getAttribute('aria-label')).toBe(
+      'Mostrar Bênção aos jogadores',
+    );
+  });
 });

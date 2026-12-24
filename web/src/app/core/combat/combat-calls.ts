@@ -65,6 +65,21 @@ export class CombatCalls {
     }
   }
 
+  /** Runs a call whose refusal the caller says where it was asked: applies the answer, or reads the combat again when stale and
+   * throws. Neither `busy` nor `error` moves. Nothing is made without a combat. */
+  async answered(call: (e: Encounter) => Promise<Encounter>): Promise<void> {
+    const e = this.ctx.encounter();
+    if (!e) {
+      return;
+    }
+    try {
+      this.ctx.state().apply(await call(e));
+    } catch (err) {
+      await this.refreshAfter(err);
+      throw err;
+    }
+  }
+
   /** Reads the combat again after a failure that may mean the screen is stale; a failed read is left to the stream's next `ready`. */
   async refreshAfter(err: unknown): Promise<void> {
     if (!STALE_CODES.has(ConnectError.from(err).code)) {

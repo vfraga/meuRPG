@@ -122,3 +122,16 @@ func clamp(n int) int32 { return conv.Int32(min(max(n, 0), math.MaxInt32)) }
 func IsDown(v *playv1.CharacterVitals) bool {
 	return v.GetHitPointsMax() > 0 && v.GetHitPointsCurrent() == 0
 }
+
+// SlotUsedAfter is the count of used slots after a spend or a give-back; false when a spend
+// finds none free. A give-back above the total is cut to it, and never goes below 0.
+func SlotUsedAfter(current, total, delta int32) (int32, bool) {
+	used := current + delta
+	if used > total {
+		if delta >= 0 {
+			return 0, false
+		}
+		used = total
+	}
+	return max(used, 0), true
+}

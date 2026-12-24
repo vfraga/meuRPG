@@ -55,6 +55,45 @@ describe('CombatClient keys', () => {
   });
 });
 
+describe('CombatClient.moves.setConcentrationNameSeen', () => {
+  function withChoices(answers: (Error | null)[]) {
+    TestBed.configureTestingModule({
+      providers: [CombatClient, { provide: CONNECT_TRANSPORT, useValue: {} }],
+    });
+    const client = TestBed.inject(CombatClient);
+    const sent: { idempotencyKey: string; seen: boolean }[] = [];
+    (client as unknown as { base: { client: unknown } }).base.client = {
+      setConcentrationNameSeen: (req: { idempotencyKey: string; seen: boolean }) => {
+        sent.push(req);
+        const failure = answers.shift();
+        return failure ? Promise.reject(failure) : Promise.resolve({ encounter: { id: 'enc' } });
+      },
+    };
+    const choose = (seen: boolean) => client.moves.setConcentrationNameSeen('c', 'e', 'a', seen);
+    return { choose, sent };
+  }
+
+  it('sends the combatant and the choice', async () => {
+    const { choose, sent } = withChoices([]);
+    await choose(true);
+    expect(sent[0]).toMatchObject({
+      campaignId: 'c',
+      encounterId: 'e',
+      combatantId: 'a',
+      seen: true,
+    });
+    expect(sent[0].idempotencyKey).not.toBe('');
+  });
+
+  it('takes a new key for a choice whose answer was lost once the other one worked', async () => {
+    const { choose, sent } = withChoices([new ConnectError('lost', Code.Unavailable)]);
+    await expect(choose(true)).rejects.toBeInstanceOf(ConnectError);
+    await choose(false);
+    await choose(true);
+    expect(sent[2].idempotencyKey).not.toBe(sent[0].idempotencyKey);
+  });
+});
+
 describe('CombatClient area spells', () => {
   function withRequests(): { client: CombatClient; requests: Record<string, unknown>[] } {
     TestBed.configureTestingModule({

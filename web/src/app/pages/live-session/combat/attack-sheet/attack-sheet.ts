@@ -41,9 +41,12 @@ import { RollPicker } from '../../../../shared/roll-picker/roll-picker';
 import { injectSheet } from '../../../../shared/sheet/sheet-host';
 import { ExtraDice } from '../../effects/extra-dice/extra-dice';
 import { DamageParts } from '../damage-parts/damage-parts';
+import { DuplicatesLabel } from '../duplicates/duplicates-label';
+import { DuplicateDie } from '../duplicates/duplicate-die';
+import { DuplicatesState } from '../duplicates/duplicates-state';
 import { GroupSumParts } from './group-sum-parts';
 import { watchGroupSum } from './group-sum-follow';
-import { headingSubtitle, headingTitle, headingDetail, orderSpentOf } from './attack-heading';
+import { headingSubtitle, headingTitle, headingDetail } from './attack-heading';
 import { MultiRoll } from '../../../../shared/multi-roll/multi-roll';
 import { RollModePicker } from '../roll-mode/roll-mode-picker';
 import { AttackDamage } from './attack-damage';
@@ -56,16 +59,14 @@ import { AttackResult } from './attack-result';
 import { AttackRolls } from './attack-rolls';
 import type { AttackSheetData } from './attack-sheet-types';
 import {
-  attackTargetRows,
+  sheetTargetRows,
   D20_PAIR,
   rangeTextOf,
   heldWait,
   outcomeOf,
   signedBonus,
-  legendarySpentText,
-  spentText,
-  withAllies,
 } from './attack-sheet-view';
+import { spentOf } from './attack-spent';
 import { AttackState } from './attack-state';
 import { AttackSteps } from './attack-steps';
 import { ModeRequests } from './mode-requests';
@@ -73,6 +74,7 @@ import { PowerTrade, dieLegend } from './power-trade';
 import { PowerTradeOffer } from './power-trade-offer';
 import { type TypedExtra, extrasSum, typedExtrasOf, typedFormulaOf } from './typed-extras';
 import { waitingEffectsOf } from './waiting-effects';
+import { SqueezedMark } from '../squeezed-mark/squeezed-mark';
 
 /** An opportunity attack is a melee attack: it reaches 5 ft, whatever range the weapon has when thrown. */
 const REACTION_REACH_FT = 5;
@@ -94,6 +96,7 @@ export type { AttackSheetData } from './attack-sheet-types';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-attack-sheet',
   imports: [
+    SqueezedMark,
     OutsideRuleNote,
     RowReason,
     AttackResult,
@@ -103,6 +106,8 @@ export type { AttackSheetData } from './attack-sheet-types';
     AttackSteps,
     CombatantToken,
     DamageParts,
+    DuplicatesLabel,
+    DuplicateDie,
     ExtraDice,
     FavorSpendBox,
     GroupSumParts,
@@ -172,6 +177,14 @@ export class AttackSheet {
   );
   /** "Troca do talento": the power attack trades the weapon lists, off at the start of every attack. */
   protected readonly trade = new PowerTrade(this.attack, this.data.powerAttacks ?? []);
+  /** The target's duplicates (Reflexos): the notice, and the d20 typed before the attack's. */
+  protected readonly dups = new DuplicatesState({
+    target: () => this.s.targetId(),
+    row: () => this.data.targets.find((t) => t.combatantId === this.s.targetId()),
+    typing: () => this.s.typing() || !this.canApp,
+    pair: () => this.mode.faceCount() === 2,
+    alsoWaits: () => this.extrasPending(),
+  });
   private readonly rolls: AttackRolls = new AttackRolls(this.s, this.dmg, this.question, {
     api: this.api,
     trade: this.trade,
@@ -181,6 +194,7 @@ export class AttackSheet {
     name: this.name,
     modeChoice: () => this.mode.choice(),
     fav: this.fav,
+    duplicates: this.dups,
   });
   protected readonly extraFields = this.rolls.extraFields;
   /** What the player types with physical dice besides the d20: the effects' d4, then the table die ticked. */
@@ -232,21 +246,7 @@ export class AttackSheet {
   protected readonly cantrip = isCantrip(this.attack);
   protected readonly rangeText = rangeTextOf(this.attack, this.thrown, this.opportunityReach);
   /** An opportunity attack reaches 5 ft, whatever range the weapon has when thrown. */
-  protected readonly rows = computed(() =>
-    withAllies(
-      attackTargetRows({
-        opportunity: this.data.opportunity,
-        thrown: this.thrown,
-        asReaction: this.opportunityReach,
-        targets: this.data.targets,
-        attack: this.attack,
-        casterId: this.data.attackerId,
-        master: this.data.master,
-      }),
-      this.data.state.encounter()?.combatants ?? [],
-      this.data.attackerId,
-    ),
-  );
+  protected readonly rows = computed(() => sheetTargetRows(this.data, this.thrown, this.attack));
   protected readonly d20Fields = D20_PAIR;
   protected readonly stepList = computed(() => steps(this.s.stage()));
   protected readonly target = computed(() => {
@@ -277,26 +277,7 @@ export class AttackSheet {
   protected readonly waiting = computed(() => awaitsReaction(this.s.pending()));
   /** What the attack spent: the reaction, one of Extra Attack's attacks (the
    * action stays open for the rest) or the action. */
-  protected readonly spent = computed(() => {
-    if (this.data.attackerGone) {
-      return '';
-    }
-    return this.data.legendary
-      ? legendarySpentText(this.data.legendary)
-      : (orderSpentOf(this.data) ??
-          spentText({
-            byMaster: !!this.data.opportunity?.byMaster,
-            asReaction: !!this.data.asReaction,
-            givenUp: this.data.givenUpAttack,
-            bonusRule: this.data.bonusRule,
-            bonusAttacksLeft: this.data.bonusAttacksLeft,
-            cantrip: this.cantrip,
-            name: this.name,
-            beamsLeft: this.data.beamsLeft,
-            attacksLeft: this.data.attacksLeft,
-            attacksPerAction: this.data.attacksPerAction,
-          }));
-  });
+  protected readonly spent = computed(() => spentOf(this.data, this.name, this.cantrip));
   protected readonly again = computed(() => !!this.data.resume && !!this.dmg.awaited());
   protected readonly title = computed(() => headingTitle(this.heading()));
   protected readonly subtitle = computed(() => headingSubtitle(this.heading()));

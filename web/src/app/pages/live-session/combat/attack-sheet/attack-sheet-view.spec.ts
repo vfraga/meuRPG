@@ -38,9 +38,9 @@ import {
   outcomeOf,
   rollRefusal,
   signedBonus,
-  spentText,
   withAllies,
 } from './attack-sheet-view';
+import { spentText } from './attack-spent';
 
 const plain = (t: string) => t.replace(/ /g, ' ');
 

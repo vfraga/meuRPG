@@ -13,6 +13,8 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/effectmods"
+	"github.com/PuraFome/meuRPG/backend/internal/play/enchant"
+	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
@@ -45,6 +47,7 @@ func (s *Service) castCharacterEffects(ctx context.Context, c *combatTx, plan ca
 	if !ok || def.Applies != "all" || len(s.effectTargetsAll(plan)) == 0 { // a spell on the caster alone has no targets listed
 		return nil
 	}
+	def = effectmods.DefAtCast(def, plan.osp.Spell, levelOf(plan))
 	seconds, kind := castClockOf(plan, def)
 	caster := plan.g.caster.ID
 	opts, err := s.castOptsOf(ctx, c, def, plan.ability, caster)
@@ -109,12 +112,11 @@ func (s *Service) putCharacterEffect(ctx context.Context, c *combatTx, plan cast
 	if err != nil {
 		return playdb.CharacterEffect{}, fmt.Errorf("encode the modifiers: %w", err)
 	}
-	// The same spell on the same target does not stack (SRD 5.1, Combining Magical Effects).
-	replaced, err := c.q.DeleteCharacterEffectsOfSpell(ctx, playdb.DeleteCharacterEffectsOfSpellParams{CharacterID: characterID, SourceKey: plan.spell, GroupID: plan.row.ID})
+	replaced, err := s.dropCharacterSpell(ctx, c, characterID, plan, mods)
 	if err != nil {
-		return playdb.CharacterEffect{}, fmt.Errorf("replace the same spell: %w", err)
+		return playdb.CharacterEffect{}, err
 	}
-	c.news().effectsTold(characterEffects(replaced)...)
+	c.news().effectsTold(replaced...)
 	p := playdb.InsertCharacterEffectParams{
 		CampaignID: c.session.CampaignID, CharacterID: characterID, SourceCharacterID: &caster, GroupID: plan.row.ID, SourceKey: plan.spell,
 		SourceKind: "spell", Concentration: def.Concentration, ConditionKeys: append([]string{}, def.Conditions...), Modifiers: body,
@@ -131,6 +133,25 @@ func (s *Service) putCharacterEffect(ctx context.Context, c *combatTx, plan cast
 	return row, nil
 }
 
+// dropCharacterSpell is dropSameSpell outside a combat (SRD 5.1, Combining Magical Effects): the effects it took away.
+func (s *Service) dropCharacterSpell(ctx context.Context, c *combatTx, characterID string, plan castPlan, mods []rules.EffectModifier) ([]playdb.CharacterEffect, error) {
+	rows, err := c.q.ListCharacterEffects(ctx, []string{characterID})
+	if err != nil {
+		return nil, fmt.Errorf("list the effects: %w", err)
+	}
+	var gone []playdb.CharacterEffect
+	for _, o := range rows {
+		if o.SourceKey != plan.spell || o.GroupID == plan.row.ID || enchant.OtherWeapon(mods, modifiersOf(o.Modifiers)) {
+			continue
+		}
+		if err := c.q.DeleteCharacterEffect(ctx, o.ID); err != nil {
+			return nil, fmt.Errorf("replace the same spell: %w", err)
+		}
+		gone = append(gone, o)
+	}
+	return gone, nil
+}
+
 // endCharacterEffectsOfCast takes away the effects a cast left on characters out of a combat
 // (the cast ended, or its concentration did).
 func (s *Service) endCharacterEffectsOfCast(ctx context.Context, c *combatTx, castID string) error {
@@ -139,14 +160,14 @@ func (s *Service) endCharacterEffectsOfCast(ctx context.Context, c *combatTx, ca
 		return fmt.Errorf("end the effects of a cast: %w", err)
 	}
 	c.news().effectsTold(characterEffects(gone)...)
-	var touched []string
+	var touched, left []string
 	for _, r := range gone {
 		touched = append(touched, r.CharacterID)
 	}
 	if err := s.afterCharacterEffectsGone(ctx, c, characterEffects(gone), ""); err != nil {
 		return err
 	}
-	// The cast ended while a fight ran: what it left in the combat goes too.
+	// The cast ended while a fight ran: what it left in the combat goes too, and its combatants are worked out again.
 	inFight, err := c.q.ListCombatEffectsOfGroup(ctx, &castID)
 	if err != nil {
 		return fmt.Errorf("list the effects of a cast in the combats: %w", err)
@@ -155,14 +176,37 @@ func (s *Service) endCharacterEffectsOfCast(ctx context.Context, c *combatTx, ca
 		if err := c.q.DeleteLastingEffect(ctx, st.ID); err != nil {
 			return fmt.Errorf("end an effect of a cast in a combat: %w", err)
 		}
-		if st.CharacterID != "" {
-			touched = append(touched, st.CharacterID)
-			if err := c.q.ClearMageArmorACOfCharacter(ctx, st.CharacterID); err != nil {
-				return fmt.Errorf("take the base armor class off the combatants: %w", err)
-			}
+		touched, left = append(touched, st.CharacterID), append(left, st.CombatantID)
+	}
+	if len(left) > 0 { // one open combat to a session: they are all in it
+		if err := s.refreshIn(ctx, c, inFight[0].EncounterID, left); err != nil {
+			return err
 		}
 	}
 	return s.syncArmorBase(ctx, c, touched...)
+}
+
+// refreshIn works out again the combatants that lost effects, telling the combat's streams when the change is not that combat's.
+func (s *Service) refreshIn(ctx context.Context, c *combatTx, encounterID string, ids []string) error {
+	enc, err := c.q.GetEncounterByID(ctx, encounterID)
+	if err != nil {
+		return fmt.Errorf("find the combat of the effects: %w", err)
+	}
+	was := c.enc
+	c.enc = enc
+	if err := s.refreshCombatants(ctx, c, ids...); err != nil || was.ID == enc.ID {
+		return err // the change's own combat is touched and told by the change
+	}
+	if err := touch(ctx, c); err != nil {
+		return err
+	}
+	if now, campaignID := c.enc, c.session.CampaignID; c.hints != nil {
+		c.hints.after(func(ctx context.Context, say func(string, live.Event)) {
+			s.tellEncounterChanged(ctx, say, campaignID, now)
+		})
+	}
+	c.enc = was
+	return nil
 }
 
 // advanceGameTime moves game time on by seconds (the master's: a cast that took time): what

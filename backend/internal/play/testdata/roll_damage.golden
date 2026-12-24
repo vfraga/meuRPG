@@ -182,7 +182,7 @@ combatant Goblin | 7 | 0 | false | 0 | 0 | - | false | - | - | false | 4 | 3 | f
 combatant Pensantus | <nil> | <nil> | false | 0 | 0 | - | false | - | - | false | 10 | 3 | false | false
 combatant Toren | <nil> | <nil> | false | 0 | 0 | - | false | - | - | false | 3 | 3 | false | false
 damage equipment:battleaxe | awaiting_roll | false | 1 | 10 | 3 | damage-type:slashing | {} | false | -1 | -1 | -1 | false | false | -1 | 0 | false | 0 | [] | [] | [] | -1 | - | false | -
-window master_check | answered | - | 1 | {"ac": 12, "actor": "Toren", "distance": 5, "key": "equipment:battleaxe", "pending": "?", "target": "Goblin", "total": 21} | {"by_master": true}
+window master_check | answered | - | 1 | {"ac": 12, "ac_sum": 12, "actor": "Toren", "distance": 5, "key": "equipment:battleaxe", "pending": "?", "target": "Goblin", "total": 21} | {"by_master": true}
 window master_check | answered | - | 1 | {"actor": "Toren", "key": "equipment:battleaxe", "roll": "attack", "target": "Goblin"} | {"by_master": true}
 window master_check | open | - | 1 | {"actor": "Toren", "damage": 8, "key": "equipment:battleaxe", "pending": "?", "roll": "damage", "target": "Goblin"} | -
 hold attack | released | {}
@@ -197,7 +197,7 @@ combatant Goblin | 0 | 0 | true | 0 | 0 | - | false | - | - | false | 4 | 3 | fa
 combatant Pensantus | <nil> | <nil> | false | 0 | 0 | - | false | - | - | false | 10 | 3 | false | false
 combatant Toren | <nil> | <nil> | false | 0 | 0 | - | false | - | - | false | 3 | 3 | false | false
 damage equipment:battleaxe | applied | false | 1 | 10 | 3 | damage-type:slashing | {5} | false | 8 | -1 | 8 | false | false | -1 | 0 | false | 0 | [] | null | null | -1 | {"hp": 7} | true | -
-window master_check | answered | - | 1 | {"ac": 12, "actor": "Toren", "distance": 5, "key": "equipment:battleaxe", "pending": "?", "target": "Goblin", "total": 21} | {"by_master": true}
+window master_check | answered | - | 1 | {"ac": 12, "ac_sum": 12, "actor": "Toren", "distance": 5, "key": "equipment:battleaxe", "pending": "?", "target": "Goblin", "total": 21} | {"by_master": true}
 window master_check | answered | - | 1 | {"actor": "Toren", "damage": 8, "key": "equipment:battleaxe", "pending": "?", "roll": "damage", "target": "Goblin"} | {"by_master": true}
 window master_check | answered | - | 1 | {"actor": "Toren", "key": "equipment:battleaxe", "roll": "attack", "target": "Goblin"} | {"by_master": true}
 hold attack | released | {}
@@ -237,7 +237,7 @@ combatant Goblin | 7 | 0 | false | 0 | 0 | - | false | - | - | false | 4 | 3 | f
 combatant Pensantus | <nil> | <nil> | false | 0 | 0 | - | false | - | - | false | 12 | 3 | false | false
 combatant Toren | <nil> | <nil> | false | 0 | 0 | - | false | - | - | false | 4 | 4 | false | false
 damage equipment:rapier | awaiting_roll | false | 1 | 8 | 3 | damage-type:piercing | {} | false | -1 | -1 | -1 | false | false | -1 | 0 | false | 0 | [{"available": true, "count": 1, "damage_type": "damage-type:piercing", "flat": 3, "key": "weapon", "kind": "weapon", "label": "Rapieira", "sides": 8}, {"available": true, "choosable": true, "count": 2, "damage_type": "damage-type:piercing", "key": "sneak-attack", "kind": "extra", "label": "Ataque Furtivo", "reason": "Você tem vantagem neste ataque · uma vez por turno", "selected": true, "sides": 6, "source": "feature:sneak-attack"}] | [] | [] | -1 | - | false | -
-window master_check | answered | - | 1 | {"ac": 12, "actor": "Toren", "distance": 5, "key": "equipment:rapier", "pending": "?", "target": "Goblin", "total": 23} | {"by_master": true}
+window master_check | answered | - | 1 | {"ac": 12, "ac_sum": 12, "actor": "Toren", "distance": 5, "key": "equipment:rapier", "pending": "?", "target": "Goblin", "total": 23} | {"by_master": true}
 window master_check | answered | - | 1 | {"actor": "Toren", "key": "equipment:rapier", "roll": "attack", "target": "Goblin"} | {"by_master": true}
 window master_check | open | - | 1 | {"actor": "Toren", "damage": 12, "key": "equipment:rapier", "pending": "?", "roll": "damage", "target": "Goblin"} | -
 hold attack | released | {}
@@ -252,7 +252,7 @@ combatant Goblin | 0 | 0 | true | 0 | 0 | - | false | - | - | false | 4 | 3 | fa
 combatant Pensantus | <nil> | <nil> | false | 0 | 0 | - | false | - | - | false | 12 | 3 | false | false
 combatant Toren | <nil> | <nil> | false | 0 | 0 | - | false | 1:Toren | - | false | 4 | 4 | false | false
 damage equipment:rapier | applied | false | 1 | 8 | 3 | damage-type:piercing | {3} | false | 12 | -1 | 12 | false | false | -1 | 0 | false | 0 | [{"available": true, "count": 1, "damage_type": "damage-type:piercing", "flat": 3, "key": "weapon", "kind": "weapon", "label": "Rapieira", "sides": 8}, {"available": true, "choosable": true, "count": 2, "damage_type": "damage-type:piercing", "key": "sneak-attack", "kind": "extra", "label": "Ataque Furtivo", "reason": "Você tem vantagem neste ataque · uma vez por turno", "selected": true, "sides": 6, "source": "feature:sneak-attack"}] | [{"count": 1, "counted": true, "damage_type": "damage-type:piercing", "faces": [3], "flat": 3, "key": "weapon", "label": "Rapieira", "sides": 8, "sum": 3}, {"count": 2, "counted": true, "damage_type": "damage-type:piercing", "faces": [4, 2], "key": "sneak-attack", "label": "Ataque Furtivo", "sides": 6, "sum": 6}] | null | -1 | {"hp": 7} | true | -
-window master_check | answered | - | 1 | {"ac": 12, "actor": "Toren", "distance": 5, "key": "equipment:rapier", "pending": "?", "target": "Goblin", "total": 23} | {"by_master": true}
+window master_check | answered | - | 1 | {"ac": 12, "ac_sum": 12, "actor": "Toren", "distance": 5, "key": "equipment:rapier", "pending": "?", "target": "Goblin", "total": 23} | {"by_master": true}
 window master_check | answered | - | 1 | {"actor": "Toren", "damage": 12, "key": "equipment:rapier", "pending": "?", "roll": "damage", "target": "Goblin"} | {"by_master": true}
 window master_check | answered | - | 1 | {"actor": "Toren", "key": "equipment:rapier", "roll": "attack", "target": "Goblin"} | {"by_master": true}
 hold attack | released | {}
@@ -689,7 +689,7 @@ combatant Escudeiro | 11 | 0 | false | 0 | 0 | - | false | - | - | false | 3 | 8
 combatant Goblin 1 | 0 | 0 | true | 0 | 0 | - | false | - | - | false | 5 | 9 | false | false
 combatant Goblin 2 | 7 | 0 | false | 0 | 0 | - | false | - | - | false | 6 | 8 | false | false
 combatant Goblin 3 | 7 | 0 | false | 0 | 0 | - | false | - | - | false | 21 | 3 | false | false
-combatant Ogro | 59 | 0 | false | 0 | 0 | - | false | - | - | false | 22 | 9 | false | false
+combatant Ogro | 59 | 0 | false | 0 | 0 | - | false | - | - | false | 21 | 8 | false | false
 combatant Pensantus | <nil> | <nil> | false | 0 | 0 | - | false | - | - | false | 5 | 8 | false | false
 combatant Toren | <nil> | <nil> | false | 0 | 0 | - | false | - | - | true | 6 | 7 | false | false
 damage equipment:battleaxe | applied | false | 1 | 10 | 3 | damage-type:slashing | {} | true | 11 | -1 | 11 | false | false | -1 | 0 | false | 0 | [] | null | null | -1 | {"hp": 7} | true | -
@@ -702,7 +702,7 @@ combatant Escudeiro | 11 | 0 | false | 0 | 0 | - | false | - | - | false | 3 | 8
 combatant Goblin 1 | 3 | 0 | false | 0 | 0 | - | false | - | - | false | 5 | 9 | false | false
 combatant Goblin 2 | 7 | 0 | false | 0 | 0 | - | false | - | - | false | 20 | 7 | false | false
 combatant Goblin 3 | 7 | 0 | false | 0 | 0 | - | false | - | - | false | 21 | 3 | false | false
-combatant Ogro | 59 | 0 | false | 0 | 0 | - | false | - | - | false | 22 | 9 | false | false
+combatant Ogro | 59 | 0 | false | 0 | 0 | - | false | - | - | false | 21 | 8 | false | false
 combatant Pensantus | <nil> | <nil> | false | 0 | 0 | - | false | - | - | false | 5 | 8 | false | false
 combatant Toren | <nil> | <nil> | false | 0 | 0 | - | false | - | - | true | 6 | 7 | false | false
 damage equipment:battleaxe | applied | false | 1 | 10 | 3 | damage-type:slashing | {} | true | 4 | -1 | 4 | false | false | -1 | 0 | false | 0 | [] | null | null | -1 | {"hp": 7} | true | -
@@ -715,7 +715,7 @@ combatant Escudeiro | 11 | 0 | false | 0 | 0 | - | false | - | - | false | 3 | 8
 combatant Goblin 1 | 0 | 0 | true | 0 | 0 | - | false | - | - | false | 6 | 8 | false | false
 combatant Goblin 2 | 7 | 0 | false | 0 | 0 | - | false | - | - | false | 20 | 7 | false | false
 combatant Goblin 3 | 7 | 0 | false | 0 | 0 | - | false | - | - | false | 21 | 3 | false | false
-combatant Ogro | 59 | 0 | false | 0 | 0 | - | false | - | - | false | 22 | 9 | false | false
+combatant Ogro | 59 | 0 | false | 0 | 0 | - | false | - | - | false | 21 | 8 | false | false
 combatant Pensantus | <nil> | <nil> | false | 0 | 0 | - | false | - | - | false | 5 | 8 | false | false
 combatant Toren | <nil> | <nil> | false | 0 | 0 | - | false | - | - | true | 6 | 7 | false | false
 damage equipment:battleaxe | applied | false | 1 | 10 | 3 | damage-type:slashing | {} | true | 11 | -1 | 11 | false | false | -1 | 0 | false | 0 | [] | null | null | -1 | {"hp": 7} | true | -

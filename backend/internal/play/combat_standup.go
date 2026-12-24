@@ -120,7 +120,7 @@ func (s *Service) standUpWrite(ctx context.Context, c *combatTx, call standUpCal
 	if err != nil {
 		return nil, err
 	}
-	standing, err := s.standingSurface(ctx, c.tx, c.enc, combatViewer{master: true}, target) // the real surface: the server decides
+	standing, err := s.standingSurface(ctx, c.tx, c.enc, combatViewer{master: true}, cs, target) // the real surface: the server decides
 	if err != nil {
 		return nil, fmt.Errorf("read the surface the combatant stands on: %w", err)
 	}

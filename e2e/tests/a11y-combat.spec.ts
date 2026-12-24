@@ -13,6 +13,7 @@ import {
   beginAttackCombatRPC,
   combatRPC,
   getEncounterRPC,
+  startEncounterRPC,
   waitTurnLeaves,
   passTurnsTo,
   passTurnsToAndWait,
@@ -57,8 +58,10 @@ import { DRAGON } from './legendary-support';
 import { waitForEncounterRevision } from './revision-support';
 import { setConditionsRPC } from './favor-support';
 import { expectScreenPasses, open, sizeOf } from './a11y-support';
+import { duplicateField, goblinsAway, nextTurnOfPensantus, openDaggerSheet, spellsTable } from './duplicates-support';
 import { legendaryHitRPC, rollDamageRPC } from './offturn-damage-support';
-import { setExhaustionRPC } from './effects-support';
+import { addEffectRPC, setExhaustionRPC } from './effects-support';
+import { combatant, corridor, holdOver, moverAsHorse, openMasterMap, passage, plate, spaceAlert, spaceStatus, spaceTable, squeezedLegend, type Cell } from './space-support';
 
 /** The combat (MR-013, E6-01 to E6-16): the grid page, the start dialog, the
  * initiative of the master and of the player, the running combat for each, the
@@ -836,7 +839,7 @@ async function scanSenseReactionScreens(browser: Browser, colorScheme: 'light' |
       m,
       table,
       { Pensantus: 20, 'Capitão Goblin': 15, 'Goblin 1': 5, 'Goblin 2': 4, 'Morcego gigante': 8, Lich: 9 },
-      { ...attackCombatSquares, 'Morcego gigante': [4, 7], Lich: [8, 8] },
+      { ...attackCombatSquares, 'Morcego gigante': [3, 7], Lich: [8, 8] },
       [],
       ['monster:giant-bat', 'monster:lich'],
     );
@@ -1902,6 +1905,8 @@ async function scanCreatureActions(browser: Browser, colorScheme: 'light' | 'dar
     await ghoulCard.getByRole('button', { name: 'Rolar dano' }).click();
     await ghoulCard.getByRole('button', { name: /Aplicar \d+ de dano/ }).click();
     await expect(m.getByTestId('hit-rider').first()).toBeVisible();
+    // The attack's button is off while the card still reads the damage as owed: scan the state the card stops on.
+    await expect(ghoulCard.getByRole('button', { name: 'Rolar ataque' })).toBeEnabled();
     await expectScreenPasses(m, `A ficha do mestre, a oferta do efeito das garras ${where}`);
     await m.getByTestId('hit-rider').first().getByRole('button', { name: /^Aplicar / }).click();
     // The apply settles before the part ends, as a master does it: the offer is gone once the answer is on screen.
@@ -2504,6 +2509,142 @@ test('o teste contra a morte com dois d20 passa no axe e nas conferências de la
   await scanDeathSavePairScreens(browser, 'dark', 390);
 });
 
+/**
+ * Reflexos (Mirror Image, #971): the player's attack on a wizard with duplicates, one turn for each result: a duplicate
+ * destroyed (the duplicates' d20 shows 14), the target itself (2), one more destroyed (15) and the last one. The dice are typed,
+ * so every result is known.
+ */
+async function scanDuplicatesAttack(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  const where = `(${colorScheme}, ${width}px)`;
+  const t = await spellsTable(browser, 'Acessibilidade reflexos ataque', { colorScheme, width }, {
+    faces: { Pensantus: 20, 'Capitão Goblin': 14, 'Goblin 1': 8, 'Goblin 2': 4 },
+    at: { Pensantus: [8, 9], 'Capitão Goblin': [9, 9], ...goblinsAway },
+    mirrored: 'Capitão Goblin',
+  });
+  const { p, campaignId } = t;
+  try {
+    await openSessionPage(p, campaignId);
+    const turns = [
+      { die: '14', attack: '19', left: '3', from: '6', says: ['d20 dos reflexos: 14. O ataque foi num reflexo.', 'Acertou um reflexo', 'O reflexo se desfez. Restam 2.', 'Sem dano: o ataque foi num reflexo.'] },
+      { die: '2', attack: '1', left: '2', from: '8', says: ['d20 dos reflexos: 2. O ataque foi no alvo.', 'Errou'] },
+      { die: '15', attack: '19', left: '2', from: '8', says: ['d20 dos reflexos: 15. O ataque foi num reflexo.', 'O reflexo se desfez. Resta 1.'] },
+      { die: '15', attack: '19', left: '1', from: '11', says: ['Era o último reflexo: a magia acabou.'] },
+    ];
+    for (const [i, turn] of turns.entries()) {
+      if (i > 0) {
+        await nextTurnOfPensantus(t);
+      }
+      const sheet = await openDaggerSheet(p);
+      const target = sheet.locator('label.target', { hasText: 'Capitão Goblin' });
+      const count = `${turn.left} ${turn.left === '1' ? 'reflexo' : 'reflexos'}`;
+      await expect(target).toContainText(count);
+      if (i === 0) {
+        await expectScreenPasses(p, `Reflexos, a lista de alvos com a etiqueta ${where}`);
+      }
+      await target.click();
+      const notice = sheet.locator('app-duplicates-notice');
+      await expect(notice).toContainText(`Capitão Goblin tem ${count}. O d20 dos reflexos vem antes do ataque: com ${turn.from} ou mais, o ataque vai num reflexo.`);
+      if (i === 0) {
+        await expectScreenPasses(p, `Reflexos, o passo Rolar com o aviso ${where}`);
+      }
+      // A short phone, once: the notice, both dice and "Confirmar" are on the screen together.
+      const short = i === 0 && width === 390;
+      if (short) {
+        await p.setViewportSize({ width: 390, height: 640 });
+      }
+      await sheet.getByRole('button', { name: 'Digitar o resultado' }).click();
+      const die = duplicateField(sheet);
+      const d20 = sheet.getByRole('textbox', { name: /Role 1d20/ });
+      await expect(die).toBeFocused();
+      if (short) {
+        for (const part of [notice, die, d20, sheet.getByRole('button', { name: /^Confirmar/ })]) {
+          await expect(part).toBeInViewport({ ratio: 1 });
+        }
+        await expectScreenPasses(p, `Reflexos, os dados digitados (390 × 640, ${colorScheme})`);
+        await p.setViewportSize(sizeOf(width));
+      }
+      await die.fill(turn.die);
+      await d20.fill(turn.attack);
+      if (i === 0) {
+        await expectScreenPasses(p, `Reflexos, os dois dados digitados ${where}`);
+      }
+      await sheet.getByRole('button', { name: /^Confirmar/ }).click();
+      const result = sheet.locator('app-attack-result');
+      for (const sentence of turn.says) {
+        await expect(result).toContainText(sentence);
+      }
+      await expectScreenPasses(p, `Reflexos, o resultado ${i + 1} ${where}`);
+      await sheet.getByRole('button', { name: 'Fechar' }).last().click();
+      await expect(sheet).toHaveCount(0);
+    }
+    const log = await openCombatLog(p);
+    await expect(log).toContainText('Capitão Goblin com Adaga e acertou um reflexo, que se desfez. Resta 1 reflexo.');
+    await expect(log).toContainText('Era o último reflexo: a magia acabou.');
+    await expectScreenPasses(p, `Reflexos, o registro do combate ${where}`);
+  } finally {
+    await t.done().catch(() => undefined);
+  }
+}
+
+/** Reflexos on the master's NPC card: the Capitão attacks Pensantus, who has duplicates, with typed dice. */
+async function scanDuplicatesNpcCard(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  const where = `(${colorScheme}, ${width}px)`;
+  const t = await spellsTable(browser, 'Acessibilidade reflexos carta', { colorScheme, width }, {
+    faces: { 'Capitão Goblin': 20, Pensantus: 14, 'Goblin 1': 8, 'Goblin 2': 4 },
+    at: { Pensantus: [8, 9], 'Capitão Goblin': [9, 9], ...goblinsAway },
+    mirrored: 'Pensantus',
+  });
+  const { m, campaignId } = t;
+  try {
+    await openSessionPage(m, campaignId);
+    await openTurn(m);
+    const card = m.locator('app-npc-card');
+    await card.getByRole('combobox', { name: 'Alvo' }).click();
+    await m.getByRole('option', { name: /^Pensantus/ }).click();
+    const notice = card.locator('app-duplicates-notice');
+    await expect(notice).toContainText('Pensantus tem 3 reflexos. O d20 dos reflexos vem antes do ataque: com 6 ou mais, o ataque vai num reflexo.');
+    await expectScreenPasses(m, `Reflexos, a carta do NPC com o aviso ${where}`);
+    await card.getByRole('button', { name: 'Digitar o resultado' }).click();
+    const die = duplicateField(card);
+    await expect(die).toBeFocused();
+    await die.fill('14');
+    await card.locator('app-roll-picker input').fill('19');
+    await expectScreenPasses(m, `Reflexos, a carta do NPC com os dados digitados ${where}`);
+    await card.getByRole('button', { name: /^Confirmar/ }).click();
+    const said = card.locator('.res__said');
+    for (const sentence of ['d20 dos reflexos: 14. O ataque foi num reflexo.', 'Acertou um reflexo', 'O reflexo se desfez. Restam 2.']) {
+      await expect(said).toContainText(sentence);
+    }
+    await expect(said).not.toContainText('contra CA');
+    await expectScreenPasses(m, `Reflexos, o resultado na carta do NPC ${where}`);
+    await openOrderRow(m, 'Pensantus');
+    await expect(m.locator('app-order-list .tag--dup')).toContainText('2 reflexos');
+    await expectScreenPasses(m, `Reflexos, a ordem com a etiqueta ${where}`);
+  } finally {
+    await t.done().catch(() => undefined);
+  }
+}
+
+for (const [theme, colorScheme, width] of [
+  ['claro, no celular', 'light', 390],
+  ['escuro, no desktop', 'dark', 1280],
+] as const) {
+  test(`o ataque do jogador num alvo com Reflexos passa no axe e nas conferências de layout no tema ${theme}`, { tag: ['@a11y', '@MR-014', '@MR-048'] }, async ({ browser }) => {
+    test.setTimeout(420_000);
+    await scanDuplicatesAttack(browser, colorScheme, width);
+  });
+}
+
+for (const [theme, colorScheme, width] of [
+  ['claro, no tablet', 'light', 768],
+  ['escuro, no celular', 'dark', 390],
+] as const) {
+  test(`o ataque do NPC num personagem com Reflexos passa no axe e nas conferências de layout no tema ${theme}`, { tag: ['@a11y', '@MR-014', '@MR-048'] }, async ({ browser }) => {
+    test.setTimeout(300_000);
+    await scanDuplicatesNpcCard(browser, colorScheme, width);
+  });
+}
+
 /** The log's line of a call that went past a rule (mw-06, MR-014): the master's two readings (an NPC's call, a character's) and the
  * owner's. The calls are made through the API with the rules confirmed; the server keeps only the ones really broken. */
 async function scanRulesPassedLog(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
@@ -2631,6 +2772,81 @@ for (const [colorScheme, theme] of [['light', 'claro'], ['dark', 'escuro']] as c
   });
 }
 
+/** A block of rock two squares wide on the open floor: no smaller space fits over it. */
+const rock: Cell[] = [[6, 8], [7, 8], [6, 9], [7, 9]];
+
+/** The master's states of a big creature on the map, from a width where his map takes a drag: held where it fits, over a
+ * creature, over a wall, at the edge and where it fits only squeezed, then the refusals that stay after the drop, and at
+ * last the drop where it squeezes. The ogre starts at `from`. */
+async function scanHeldSpace(m: Page, from: Cell, where: string): Promise<void> {
+  const refusedBy = { creature: 'Não cabe aqui: Capitão Goblin está nesse espaço.', wall: 'Não cabe aqui: há uma parede nesse espaço.' };
+  const held: [string, Cell, string][] = [
+    ['onde cabe', [10, 8], 'Solte para colocar aqui.'],
+    ['sobre uma criatura', [15, 7], refusedBy.creature],
+    ['sobre uma parede', [6, 8], refusedBy.wall],
+    ['na borda do mapa', [18, 3], 'encosta na borda do mapa.'],
+    ['onde só cabe espremido', [13, 4], 'Aqui só cabe espremendo-se.'],
+  ];
+  for (const [state, at, line] of held) {
+    await holdOver(m, from, at);
+    await expect(spaceStatus(m)).toContainText(line);
+    await expectScreenPasses(m, `Ogro segurado ${state} ${where}`);
+    await m.keyboard.press('Escape');
+    await m.mouse.up();
+  }
+  for (const [by, at, line] of [['uma criatura', [15, 7], refusedBy.creature], ['uma parede', [6, 8], refusedBy.wall]] as [string, Cell, string][]) {
+    await holdOver(m, from, at);
+    await m.mouse.up();
+    await expect(spaceAlert(m)).toContainText(line);
+    await expectScreenPasses(m, `Ogro recusado sobre ${by}, depois de solto ${where}`);
+  }
+  await holdOver(m, from, [13, 4]);
+  await m.mouse.up();
+  await expect(spaceStatus(m)).toContainText('Ogro: Espremido.');
+}
+
+/** The space of a big creature (RN-21, #973): what the master sees as he moves the ogre, the squeezed board with its
+ * legend, and the player's "Mover" with the squeeze of a Large form. A phone's map of the master takes no drag (it is a
+ * preview), so there only the squeezed board is scanned, the move made over the API. */
+async function scanSpaceScreens(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  const viewport = sizeOf(width);
+  const where = `(${colorScheme}, ${width}px)`;
+  const mouth: Cell = [13, 6];
+  const t = await spaceTable(browser, 'Acessibilidade espaço', { walls: [...corridor, ...rock], at: { Ogro: mouth }, viewport, colorScheme });
+  try {
+    const { m, campaignId } = t;
+    await openMasterMap(m, campaignId, width);
+    if (width >= 700) {
+      await scanHeldSpace(m, mouth, where);
+    } else {
+      const ogre = await combatant(m, campaignId, 'Ogro');
+      const { id } = await getEncounterRPC(m, campaignId);
+      await combatRPC(m, 'MoveCombatant', { campaignId, encounterId: id, combatantId: ogre.id, col: 13, row: 4 });
+    }
+    await expect(plate(m)).toHaveCount(1);
+    await expect(squeezedLegend(m)).toBeVisible();
+    await expectScreenPasses(m, `Ogro espremido no mapa, com a legenda ${where}`);
+  } finally {
+    await t.done();
+  }
+
+  const mover = await moverAsHorse(browser, 'Acessibilidade espaço cavalo', { walls: passage, viewport, colorScheme });
+  try {
+    const { p } = mover;
+    await tapSquare(p, 9, 7);
+    await expect(p.getByText('Você só passa espremendo-se.', { exact: true })).toBeVisible();
+    await expectScreenPasses(p, `Mover, só espremendo-se ${where}`);
+  } finally {
+    await mover.done();
+  }
+}
+
+for (const [scheme, width] of [['light', 1280], ['dark', 390], ['dark', 1280], ['light', 390], ['light', 768], ['dark', 768]] as const) {
+  test(`o espaço de uma criatura grande passa no axe e nas conferências de layout no tema ${scheme === 'light' ? 'claro' : 'escuro'}, em ${width}px`, { tag: ['@a11y', '@MR-034'] }, async ({ browser }) => {
+    test.setTimeout(300_000);
+    await scanSpaceScreens(browser, scheme, width);
+  });
+}
 
 /** The master's card of a creature's damage over a player's turn (#1623): still to roll, then rolled, to apply. */
 async function scanOffTurnDamage(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
@@ -2878,5 +3094,130 @@ for (const [scheme, width] of [['light', 1280], ['dark', 390]] as const) {
       await close();
       await t.done();
     }
+  });
+}
+
+/** The master's line of a concentration (the name and its eye) and the players' order, on an NPC cleric's Bênção, then on
+ * one of the player's own character. */
+async function scanConcentrationLine(browser: Browser, colorScheme: 'light' | 'dark'): Promise<void> {
+  const viewport = { width: 1280, height: 900 };
+  const phone = { width: 390, height: 844 };
+  const master = await newSignedInContext(browser, 'Mestre Teste', { viewport, colorScheme });
+  const player = await newSignedInContext(browser, 'Jogador Teste', { viewport, colorScheme });
+  const m = await master.newPage();
+  const p = await player.newPage();
+  const where = `(${colorScheme})`;
+  let campaignId = '';
+  try {
+    await m.goto('/');
+    await p.goto('/');
+    const table = await tableForCombat(m, p, `Acessibilidade concentração ${Date.now()}`);
+    campaignId = table.campaignId;
+    const body = characterRpcBody('BOSS', { ...brisa, name: 'Acólita Mirra' }) as { sheet: { full: object } };
+    body.sheet.full = { ...body.sheet.full, preparedSpellKeys: ['spell:bless'] };
+    const acolyte = await createCharacterRPC(m, campaignId, body);
+    expect(acolyte.ok(), await acolyte.text()).toBeTruthy();
+    let enc = await startEncounterRPC(m, table, [{ characterId: (await acolyte.json()).character.id as string, count: 1, hidden: false }]);
+    const caster = enc.combatants.find((c) => c.label === 'Acólita Mirra')!.id;
+    for (const c of enc.combatants) {
+      enc = await combatRPC(m, 'SubmitInitiative', { campaignId, encounterId: enc.id, combatantId: c.id, d20Face: 2 });
+    }
+    // The master may type an initiative again during the setup: the cleric goes first.
+    enc = await combatRPC(m, 'SubmitInitiative', { campaignId, encounterId: enc.id, combatantId: caster, d20Face: 20 });
+    enc = await combatRPC(m, 'BeginCombat', { campaignId, encounterId: enc.id });
+    const cast = await callRPC(m, 'meurpg.play.v1.CombatService/CastSpell', {
+      campaignId,
+      encounterId: enc.id,
+      casterId: caster,
+      spellKey: 'spell:bless',
+      slot: { level: 1 },
+      targets: [{ combatantId: caster }],
+      idempotencyKey: crypto.randomUUID(),
+    });
+    expect(cast.ok(), await cast.text()).toBeTruthy();
+
+    await openSessionPage(p, campaignId);
+    const column = p.locator('app-order-column');
+    await expect(column.getByText('Concentração', { exact: true })).toBeVisible();
+    await expectScreenPasses(p, `Ordem do jogador, concentração sem o nome ${where}`);
+
+    // On a phone the order is a strip of chips, where the mark without the name is the word alone.
+    await p.setViewportSize(phone);
+    const strip = p.locator('app-order-strip');
+    await expect(strip).toBeVisible();
+    await expect(strip.locator('.tag--conc .tag__text')).toHaveText('Concentração');
+    await expectScreenPasses(p, `Faixa do jogador no celular, concentração sem o nome ${where}`);
+    await p.setViewportSize(viewport);
+
+    await openSessionPage(m, campaignId);
+    await openOrderRow(m, 'Acólita Mirra');
+    const order = m.locator('app-order-list');
+    await expect(order.getByText('Só você vê o nome da magia.')).toBeVisible();
+    await expectScreenPasses(m, `Linha de concentração, o olho riscado ${where}`);
+
+    // A lost answer is said in the row, and nothing changes.
+    const call = '**/*CombatService/SetConcentrationNameSeen';
+    await m.route(call, (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{"code":"unavailable","message":"x"}' }));
+    await order.getByRole('button', { name: 'Mostrar Bênção aos jogadores' }).click();
+    await expect(order.getByRole('alert')).toContainText('O que os jogadores veem não mudou.');
+    await expectScreenPasses(m, `Linha de concentração, a mudança recusada ${where}`);
+    await m.unroute(call);
+
+    // The answer is held: the eye waits, then the server's answer changes it.
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await m.route(call, async (r) => {
+      await held;
+      await r.continue();
+    });
+    const eye = order.getByRole('button', { name: 'Mostrar Bênção aos jogadores' });
+    try {
+      await eye.click();
+      await expect(eye).toHaveAttribute('aria-disabled', 'true');
+      await expectScreenPasses(m, `Linha de concentração, o olho esperando a resposta ${where}`);
+    } finally {
+      release();
+    }
+    await expect(order.getByRole('button', { name: 'Esconder Bênção dos jogadores' })).toBeFocused();
+    await m.unroute(call);
+    await expect(column.getByText('Concentração: Bênção', { exact: true })).toBeVisible();
+    await expect(order.getByText('Os jogadores veem o nome da magia.')).toBeVisible();
+    await expectScreenPasses(m, `Linha de concentração, o olho aberto ${where}`);
+
+    // The same line on a phone, where the order is a tab of its own and the row opens again.
+    await m.setViewportSize(phone);
+    await expect(m.locator('app-combat-master-tabbed')).toBeVisible();
+    await openOrderRow(m, 'Acólita Mirra');
+    await expect(order.getByText('Os jogadores veem o nome da magia.')).toBeVisible();
+    await expectScreenPasses(m, `Linha de concentração, o olho aberto, no celular ${where}`);
+
+    // The player's own character concentrates: its player reads the name whatever the master chooses, and the hint says so.
+    const own = enc.combatants.find((c) => c.label === 'Pensantus')!.id;
+    await addEffectRPC(m, campaignId, enc.id, 'spell:bless', [own], { casterId: own, duration: { kind: 'EFFECT_DURATION_KIND_ROUNDS', rounds: 10 }, playerVisible: true });
+    const row = order.locator(`li[data-combatant="${own}"]`);
+    await openOrderRow(m, 'Pensantus');
+    await row.getByRole('button', { name: 'Esconder Bênção dos jogadores' }).click();
+    await expect(row.getByRole('button', { name: 'Mostrar Bênção aos jogadores' })).toBeFocused();
+    await expect(row.locator('.hint')).toHaveText('Só você e quem conjura veem o nome da magia.');
+    await expectScreenPasses(m, `Linha de concentração de um personagem de jogador, no celular ${where}`);
+
+    await m.setViewportSize(viewport);
+    await expect(m.locator('app-combat-master-tabbed')).toHaveCount(0);
+    await openOrderRow(m, 'Pensantus');
+    await expect(row.locator('.hint')).toHaveText('Só você e quem conjura veem o nome da magia.');
+    await expectScreenPasses(m, `Linha de concentração de um personagem de jogador ${where}`);
+  } finally {
+    if (campaignId) {
+      await endOpenSessionRPC(m, campaignId);
+    }
+    await master.close();
+    await player.close();
+  }
+}
+
+for (const scheme of ['light', 'dark'] as const) {
+  test(`a linha de concentração do mestre e a ordem do jogador passam no axe no tema ${scheme === 'light' ? 'claro' : 'escuro'}, e o olho mostra o nome da magia`, { tag: ['@a11y', '@MR-014', '@RN-22'] }, async ({ browser }) => {
+    test.setTimeout(240_000);
+    await scanConcentrationLine(browser, scheme);
   });
 }

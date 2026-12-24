@@ -66,7 +66,7 @@ func concentrationLineOf(t *testing.T, hidden bool) {
 	if win == nil {
 		t.Fatal("Caio has no concentration save to roll")
 	}
-	w.checkReactionLine(t, bandit, hidden, "manteve a concentração em", func() {
+	w.checkReactionLine(t, bandit, hidden, "manteve a concentração", func() {
 		must(w.caio.combat.ResolveConcentrationSave(t.Context(), rq(&playv1.ResolveConcentrationSaveRequest{
 			CampaignId: w.campaign, EncounterId: w.encounter.GetId(), WindowId: win.GetId(), IdempotencyKey: newKey(), Roll: &playv1.ResolveConcentrationSaveRequest_D20Face{D20Face: 20},
 		})))

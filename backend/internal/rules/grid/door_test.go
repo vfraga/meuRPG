@@ -351,3 +351,26 @@ func TestDoorsOfAnotherGridFailClosedForPlayers(t *testing.T) {
 		t.Errorf("ForPlayers on a mismatch gave doors %v and walls %v, want no doors", d, w)
 	}
 }
+
+func TestWithOpenedOpensOnlyTheDoorsGiven(t *testing.T) {
+	t.Parallel()
+	shut := corridor(grid.DoorClosed)
+	var at []grid.Square
+	for row := range shut.Grid.Rows {
+		for col := range shut.Grid.Columns {
+			if shut.Doors.Get(col, row) == grid.DoorClosed {
+				at = append(at, grid.Square{Col: col, Row: row})
+			}
+		}
+	}
+	if len(at) == 0 {
+		t.Fatal("the corridor has no door")
+	}
+	open := shut.WithOpened(append(at, grid.Square{}))
+	if open.Doors.At(at[0]) != grid.DoorOpen || open.Doors.At(grid.Square{}) != grid.DoorNone {
+		t.Errorf("opened = %v and %v, want open and no door", open.Doors.At(at[0]), open.Doors.At(grid.Square{}))
+	}
+	if shut.Doors.At(at[0]) != grid.DoorClosed || !open.Standable(at[0]) || shut.Standable(at[0]) {
+		t.Error("the terrain it came from changed, or a shut door is floor")
+	}
+}

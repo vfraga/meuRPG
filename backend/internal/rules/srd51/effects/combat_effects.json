@@ -87,6 +87,42 @@
       "on_end": "effect:lethargy",
       "tags_pt": ["CA +2", "Deslocamento dobrado", "Vantagem em resistências de Destreza"]
     },
+    "spell:blur": {
+      "applies": "all",
+      "visibility": "public",
+      "modifiers": [{"kind": "attacked_disadvantage"}],
+      "player_label_pt": "Nublado",
+      "tags_pt": ["Ataques contra com desvantagem"],
+      "changes_pt": ["Não vale contra quem não depende da visão."]
+    },
+    "spell:mirror-image": {
+      "applies": "all",
+      "visibility": "public",
+      "modifiers": [{"kind": "duplicates", "value": 3}],
+      "player_label_pt": "3 reflexos",
+      "tags_pt": ["Reflexos"],
+      "changes_pt": ["Não vale contra quem não depende da visão."]
+    },
+    "spell:invisibility": {
+      "applies": "all",
+      "visibility": "owner",
+      "conditions": ["condition:invisible"],
+      "ends_on": ["attack", "cast"],
+      "tags_pt": ["Invisível"],
+      "changes_pt": ["Acaba se você atacar ou conjurar."]
+    },
+    "spell:greater-invisibility": {
+      "applies": "all",
+      "visibility": "owner",
+      "conditions": ["condition:invisible"],
+      "tags_pt": ["Invisível"],
+      "changes_pt": ["Continua mesmo se você atacar ou conjurar."]
+    },
+    "spell:magic-weapon": {
+      "applies": "all",
+      "visibility": "owner",
+      "modifiers": [{"kind": "weapon_bonus", "value": 1}]
+    },
     "spell:mage-armor": {
       "applies": "all",
       "visibility": "public",
@@ -99,11 +135,42 @@
       "modifiers": [{"kind": "ac_bonus", "value": 2}],
       "tags_pt": ["CA +2"]
     },
+    "spell:barkskin": {
+      "applies": "all",
+      "visibility": "public",
+      "modifiers": [{"kind": "min_ac", "value": 16}],
+      "player_label_pt": "Pele de Árvore",
+      "tags_pt": ["CA mínima 16"]
+    },
+    "spell:protection-from-evil-and-good": {
+      "applies": "all",
+      "visibility": "owner",
+      "modifiers": [
+        {
+          "kind": "attacked_disadvantage",
+          "creature_types": ["aberration", "celestial", "elemental", "fey", "fiend", "undead"],
+          "conditions": ["condition:charmed", "condition:frightened"]
+        }
+      ],
+      "tags_pt": ["Proteção contra seis tipos de criatura"],
+      "changes_pt": [
+        "Aberrações, celestiais, elementais, fadas, ínferos e mortos-vivos atacam você com desvantagem.",
+        "Eles não podem deixar você Enfeitiçado nem Amedrontado.",
+        "Eles não podem possuir você: o mestre decide."
+      ]
+    },
     "spell:pass-without-trace": {
       "applies": "all",
       "visibility": "owner",
       "modifiers": [{"kind": "check_bonus", "skill": "skill:stealth", "value": 10}],
       "tags_pt": ["+10 em Furtividade (Destreza)", "Não deixa rastros; só magia o rastreia"]
+    },
+    "spell:spider-climb": {
+      "applies": "all",
+      "visibility": "owner",
+      "modifiers": [{"kind": "climb_as_walk"}],
+      "tags_pt": ["Escalada igual ao deslocamento"],
+      "changes_pt": ["Pode andar por paredes e tetos, com as mãos livres. O mestre diz onde há parede ou teto."]
     },
     "spell:longstrider": {
       "applies": "all",

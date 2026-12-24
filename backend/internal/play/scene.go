@@ -27,6 +27,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/shaping"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 )
 
@@ -1086,7 +1087,7 @@ func (c *sceneRollCall) settle(ctx context.Context, session playdb.GameSession, 
 // floorOf is the floor of the action's d20: the table's minimum of a check or of a saving throw, and Reliable Talent on a check.
 func (c *sceneRollCall) floorOf(ctx context.Context, action link.SceneAction, opt link.SceneOption) (rollFloor, error) {
 	kind := rules.RollAppliesSave
-	if _, isCheck := checkKey(action.Key); isCheck {
+	if _, isCheck := shaping.CheckKey(action.Key); isCheck {
 		kind = rules.RollAppliesCheck
 	}
 	return c.s.floorOfCharacter(ctx, c.tx, c.m.CampaignID, c.out.who.ID, kind, opt.ReliableTalent)
@@ -1174,7 +1175,7 @@ func (c *sceneRollCall) checkAttempts(ctx context.Context, sessionID string, act
 // checks, a rage advantage on Strength. Bênção and Perdição add their die to a saving
 // throw (SRD 5.1).
 func (c *sceneRollCall) modeAndBonus(ctx context.Context, sessionID string, action link.SceneAction, bonus int) (checkMode, int, error) {
-	ability, isCheck := checkKey(action.Key)
+	ability, isCheck := shaping.CheckKey(action.Key)
 	cm, err := c.s.checkModeOf(ctx, c.tx, c.m.CampaignID, sessionID, c.out.who.ID, action.Key, ability, isCheck)
 	if err != nil {
 		return cm, 0, err

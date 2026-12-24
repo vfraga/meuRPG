@@ -7,10 +7,9 @@ import (
 	"fmt"
 	"math"
 	"slices"
+	"sync"
 
 	"github.com/PuraFome/meuRPG/backend/internal/play/summoned"
-
-	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 
 	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
@@ -20,9 +19,12 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/command"
 	"github.com/PuraFome/meuRPG/backend/internal/play/copies"
+	"github.com/PuraFome/meuRPG/backend/internal/play/enchant"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/space"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
+	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
 
 // The character's creatures in a combat (MR-037). A creature is a
@@ -52,6 +54,15 @@ func sheetKey(c playdb.Combatant) string {
 // sheetOf reads the sheet a combat works a combatant from: its character's, or
 // a creature's stat block with what its spell lets it attack with.
 func (s *Service) sheetOf(ctx context.Context, tx pgx.Tx, campaignID string, c playdb.Combatant) (link.Sheet, error) {
+	sheet, err := s.bareSheetOf(ctx, tx, campaignID, c)
+	if err != nil || isCreature(c) {
+		return sheet, err
+	}
+	return s.enchanted(ctx, tx, c, sheet)
+}
+
+// bareSheetOf is sheetOf without the spells on the weapons: it reads no state of the combat.
+func (s *Service) bareSheetOf(ctx context.Context, tx pgx.Tx, campaignID string, c playdb.Combatant) (link.Sheet, error) {
 	if !isCreature(c) {
 		sheet, err := s.roster.CombatSheet(ctx, tx, campaignID, c.CharacterID)
 		// Mage Armor, cast outside the combat, gives the better of the two armor classes
@@ -90,6 +101,11 @@ func (s *Service) optionsOf(ctx context.Context, tx pgx.Tx, campaignID string, c
 		if opts, err = s.roster.CombatTurnOptions(ctx, tx, campaignID, c.CharacterID, turn); err != nil {
 			return nil, err
 		}
+		bonus, err := s.weaponBonusesOf(ctx, tx, c, "")
+		if err != nil {
+			return nil, err
+		}
+		enchant.ApplyOptions(opts, bonus)
 	} else {
 		var ok bool
 		var err error
@@ -205,35 +221,35 @@ type groupRoll struct {
 const squareNearRings = 4
 
 // squareNear finds the nearest free square to (col, row), within four squares,
-// where a creature appears next to its owner; false when there is none.
+// where a creature of one square appears next to its owner; false when there is none.
 func squareNear(e playdb.Encounter, all []playdb.Combatant, col, row int32) (int32, int32, bool) {
-	taken := func(c, r int32) bool {
-		return slices.ContainsFunc(all, func(o playdb.Combatant) bool {
-			return !o.Defeated && placed(o) && *o.GridCol == c && *o.GridRow == r
+	sq, ok := space.Near(grid.Square{Col: int(col), Row: int(row)}, squareNearRings, func(sq grid.Square) bool {
+		return inGrid(e, conv.Int32(sq.Col), conv.Int32(sq.Row)) && !slices.ContainsFunc(all, func(o playdb.Combatant) bool {
+			return !o.Defeated && placed(o) && spaceOf(all, o).Has(sq)
 		})
-	}
-	for ring := int32(1); ring <= squareNearRings; ring++ {
-		if c, r, ok := freeOnRing(e, col, row, ring, taken); ok {
-			return c, r, true
-		}
-	}
-	return 0, 0, false
+	})
+	return conv.Int32(sq.Col), conv.Int32(sq.Row), ok
 }
 
-// freeOnRing is the first free square, row by row, at exactly ring squares from
-// (col, row) and inside the grid.
-func freeOnRing(e playdb.Encounter, col, row, ring int32, taken func(c, r int32) bool) (int32, int32, bool) {
-	for dr := -ring; dr <= ring; dr++ {
-		for dc := -ring; dc <= ring; dc++ {
-			if max(dr, -dr, dc, -dc) != ring {
-				continue
-			}
-			if c, r := col+dc, row+dr; inGrid(e, c, r) && !taken(c, r) {
-				return c, r, true
-			}
+// appearBeside gives the row the nearest square around its owner where it has room, within four squares; it leaves the
+// row off the map when there is none.
+// The terrain is asked for by a big creature alone.
+func appearBeside(enc playdb.Encounter, all []playdb.Combatant, row *playdb.InsertCreatureCombatantParams, owner playdb.Combatant, ground func() (grid.Terrain, error)) error {
+	who := playdb.Combatant{Size: row.Size}
+	if spreadOf(all, who, true).Side == 1 {
+		if col, r, ok := squareNear(enc, all, *owner.GridCol, *owner.GridRow); ok {
+			row.GridCol, row.GridRow = &col, &r
 		}
+		return nil
 	}
-	return 0, 0, false
+	terrain, err := ground()
+	if err != nil {
+		return err
+	}
+	if sq, ok := space.Near(squareOfCombatant(owner), squareNearRings, func(sq grid.Square) bool { return roomAt(terrain, all, who, sq) }); ok {
+		row.GridCol, row.GridRow = new(conv.Int32(sq.Col)), new(conv.Int32(sq.Row))
+	}
+	return nil
 }
 
 // joinCreatures inserts the creatures as combatants of the combat c.enc, after
@@ -251,6 +267,7 @@ func (s *Service) joinCreatures(ctx context.Context, c *combatTx, all []playdb.C
 		taken[e.Label] = true
 	}
 	groupBonus := map[string]int32{} // one bonus for the group: the first creature of the casting's
+	ground := sync.OnceValues(func() (grid.Terrain, error) { return s.terrainOf(ctx, c.tx, c.session.CampaignID, c.enc) })
 	for _, cr := range creatures {
 		if len(all) >= maxCombatants {
 			break // a combat holds 40: the master leaves one out by dismissing
@@ -258,8 +275,8 @@ func (s *Service) joinCreatures(ctx context.Context, c *combatTx, all []playdb.C
 		row := creatureRow(c, cr, len(all), taken, groupBonus, rolls)
 		owner := ownerOf(all, cr)
 		if owner != nil && placed(*owner) {
-			if col, r, ok := squareNear(c.enc, all, *owner.GridCol, *owner.GridRow); ok {
-				row.GridCol, row.GridRow = &col, &r
+			if err := appearBeside(c.enc, all, &row, *owner, ground); err != nil {
+				return nil, nil, err
 			}
 		}
 		inserted, err := c.q.InsertCreatureCombatant(ctx, row)

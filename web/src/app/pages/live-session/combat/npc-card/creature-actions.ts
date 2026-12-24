@@ -48,6 +48,7 @@ import {
   usageText,
 } from '../../../../core/combat/creature-action';
 import { ActionTargetRows } from './action-target-rows';
+import { squeezedLabel } from '../../../../core/combat/squeezed-label';
 import type { CreatureActionOutcome } from '../area-cast/master-creature-area';
 import { PendingDamages } from './pending-damages';
 import { freeStep } from './multiattack';
@@ -122,6 +123,8 @@ export class CreatureActions {
   private pickedByHand = false;
   /** The master's own picks of the actions with a list of their own, by action key. */
   private readonly picks = signal<ReadonlyMap<string, ReadonlySet<string>>>(new Map());
+  /** What the master ticked or unticked in the shared rows before the list of an action came, by action key and combatant. */
+  private readonly early = signal<ReadonlyMap<string, boolean>>(new Map());
 
   /** Everyone who can be named: not the creature itself, not who is down. */
   protected readonly candidates = computed(() =>
@@ -142,6 +145,7 @@ export class CreatureActions {
       note: '',
       far: false,
       checked: this.chosen().has(c.id),
+      squeezed: squeezedLabel(c.effectLabels),
     })),
   );
   protected readonly targetsTitle = computed(() =>
@@ -214,6 +218,7 @@ export class CreatureActions {
           if (newTurn) {
             this.pickedByHand = false;
             this.picks.set(new Map());
+            this.early.set(new Map());
           }
           this.error.set('');
           this.outcome.set(null);
@@ -274,7 +279,12 @@ export class CreatureActions {
     );
     return new Set(
       list
-        .filter((t) => (picked ? picked.has(t.combatantId) : !t.tooFar && foes.has(t.combatantId)))
+        .filter((t) =>
+          picked
+            ? picked.has(t.combatantId)
+            : (this.early().get(`${a.key}:${t.combatantId}`) ??
+              (!t.tooFar && foes.has(t.combatantId))),
+        )
         .map((t) => t.combatantId),
     );
   }
@@ -289,6 +299,9 @@ export class CreatureActions {
         note: `${distanceText(t.distanceFt, t.tooFar)}${coverNoteOf(t)}`.replace(/^ · /, ''),
         far: t.tooFar,
         checked: chosen.has(t.combatantId),
+        squeezed: squeezedLabel(
+          this.encounter().combatants.find((c) => c.id === t.combatantId)?.effectLabels,
+        ),
       })) ?? null
     );
   }
@@ -361,6 +374,10 @@ export class CreatureActions {
     }
     this.pickedByHand = true;
     this.chosen.set(next);
+    const unlisted = this.actions().filter((x) => this.takesTargets(x) && !this.listOf(x));
+    this.early.update(
+      (m) => new Map([...m, ...unlisted.map((x) => [`${x.key}:${id}`, next.has(id)] as const)]),
+    );
   }
 
   protected async use(a: CreatureAction): Promise<void> {

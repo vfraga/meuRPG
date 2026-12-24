@@ -89,6 +89,10 @@ func TestAttackModeFromConditions(t *testing.T) {
 		{"prone attacker", with(melee, []string{"condition:prone"}, nil), ModeDisadvantage, []string{SourceProneAttacker}, false},
 		{"restrained attacker", with(melee, []string{"condition:restrained"}, nil), ModeDisadvantage, []string{SourceRestrainedAttacker}, false},
 		{"restrained target", with(melee, nil, []string{"condition:restrained"}), ModeAdvantage, []string{SourceRestrainedTarget}, false},
+		{"squeezed attacker", squeezed(melee, true, false), ModeDisadvantage, []string{SourceSqueezed}, false},
+		{"squeezed attacker at a distance", squeezed(ranged, true, false), ModeDisadvantage, []string{SourceSqueezed}, false},
+		{"squeezed target", squeezed(melee, false, true), ModeAdvantage, []string{SourceSqueezedTarget}, false},
+		{"both squeezed cancel", squeezed(melee, true, true), ModeNormal, []string{SourceSqueezed, SourceSqueezedTarget}, false},
 		{"blinded attacker", with(melee, []string{"condition:blinded"}, nil), ModeDisadvantage, []string{SourceBlindedAttacker}, false},
 		{"blinded target", with(melee, nil, []string{"condition:blinded"}), ModeAdvantage, []string{SourceBlindedTarget}, false},
 		{"poisoned attacker", with(melee, []string{"condition:poisoned"}, nil), ModeDisadvantage, []string{SourcePoisonedAttacker}, false},
@@ -307,6 +311,9 @@ func TestSaveModeSources(t *testing.T) {
 		{"dodge gives advantage on dexterity saves", SaveScene{Creature: Creature{Dodging: true}, Ability: "dex"}, []string{SourceDodgingSave}},
 		{"dodge gives nothing on a wisdom save", SaveScene{Creature: Creature{Dodging: true}, Ability: "wis"}, []string{}},
 		{"dodge is lost at speed 0", SaveScene{Creature: Creature{Dodging: true, Conditions: []string{"condition:grappled"}}, Ability: "dex"}, []string{}},
+		{"squeezed imposes disadvantage on dexterity saves", SaveScene{Creature: Creature{Squeezed: true}, Ability: "dex"}, []string{SourceSqueezedSave}},
+		{"squeezed leaves other saves alone", SaveScene{Creature: Creature{Squeezed: true}, Ability: "str"}, []string{}},
+		{"squeezed leaves dexterity checks alone", SaveScene{Creature: Creature{Squeezed: true}, Ability: "dex", Check: true}, []string{}},
 		{"restrained imposes disadvantage on dexterity saves", SaveScene{Creature: Creature{Conditions: []string{"condition:restrained"}}, Ability: "dex"}, []string{SourceRestrainedSave}},
 		{"rage gives advantage on strength saves", SaveScene{Creature: Creature{Raging: true}, Ability: "str"}, []string{SourceRageStrength}},
 		{"rage gives advantage on strength checks", SaveScene{Creature: Creature{Raging: true}, Ability: "str", Check: true}, []string{SourceRageStrength}},
@@ -452,6 +459,12 @@ func TestResolveWithTheInspirationSource(t *testing.T) {
 	if SourceFavor != "favor" {
 		t.Fatalf("SourceFavor = %q, want %q", SourceFavor, "favor")
 	}
+}
+
+// squeezed is the scene with the attacker, the target or both in a space smaller than their own.
+func squeezed(s AttackScene, attacker, target bool) AttackScene {
+	s.Attacker.Squeezed, s.Target.Squeezed = attacker, target
+	return s
 }
 
 func TestAnEffectOnTheTargetGivesAdvantageAgainstIt(t *testing.T) {

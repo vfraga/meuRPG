@@ -233,14 +233,14 @@ func (s *Service) flowRequest(ctx context.Context, campaignID, encounterID, acto
 // attack does (RN-21): on a map both stand on a square and the distance is at most 5 ft;
 // without a map (the theatre of the mind) the master judges, and the master is held to
 // nothing.
-func touchReach(c *combatTx, v combatViewer, who, target playdb.Combatant, reachFt int32) error {
+func touchReach(c *combatTx, v combatViewer, cs []playdb.Combatant, who, target playdb.Combatant, reachFt int32) error {
 	if v.master || isTheatre(c.enc) {
 		return nil
 	}
 	if !placed(who) || !placed(target) {
 		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_NOT_PLACED, "the combatant and the target must be on the map")
 	}
-	if dist, _ := distanceFt(who, target); dist > reachFt {
+	if dist, _ := distanceFt(coverPool(cs, v), who, target); dist > reachFt {
 		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH, "the target is beyond the reach",
 			func(b *playv1.EncounterBlocked) { b.MissingFt = dist - reachFt })
 	}
@@ -374,7 +374,7 @@ func (s *Service) layOnHandsIn(ctx context.Context, c *combatTx, call layCall, r
 	if err != nil {
 		return nil, err
 	}
-	if err := touchReach(c, f.v, f.who, target, meleeReachFt); err != nil {
+	if err := touchReach(c, f.v, f.cs, f.who, target, meleeReachFt); err != nil {
 		return nil, err
 	}
 	if call.cure == "" { // a heal: the dead regain nothing, and no point is taken
@@ -735,18 +735,13 @@ func (s *Service) inspirationRefusal(c *combatTx, f *resourceFlow, target playdb
 		HasDie:  holdsDie(target, c.enc.Round),
 	}
 	if t.OnMap {
-		t.Distance = int(distanceOf(f.who, target))
+		d, _ := distanceFt(coverPool(f.cs, f.v), f.who, target)
+		t.Distance = int(d)
 	}
 	if !f.v.master && !isTheatre(c.enc) && (!placed(f.who) || !placed(target)) {
 		return "Sem posição no mapa"
 	}
 	return rules.BardicInspirationRefusal(t)
-}
-
-// distanceOf is the distance in feet between two combatants that stand on squares.
-func distanceOf(a, b playdb.Combatant) int32 {
-	d, _ := distanceFt(a, b)
-	return d
 }
 
 // takeBackResource puts back what a class resource flow did, for the master's undo

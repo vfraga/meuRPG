@@ -67,8 +67,8 @@
                 @if ((v.hitPointsMaxBonus ?? 0) > 0) {
                   <span class="mr-tag js-aid">{{ aidTag(v.hitPointsMaxBonus ?? 0) }}</span>
                 }
-                @if ((v.armorClassBase ?? 0) > 0) {
-                  <span class="mr-tag js-armor-base">CA {{ v.armorClassBase }} (efeito)</span>
+                @if (armorTag(v); as armor) {
+                  <span class="mr-tag js-armor-base">{{ armor }}</span>
                 }
                 @if (v.wildShape; as beast) {
                   <span class="mr-tag js-beast"

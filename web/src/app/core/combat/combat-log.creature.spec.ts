@@ -144,6 +144,93 @@ describe('the line of a creature action', () => {
   });
 });
 
+describe('the line of a creature action that had no effect', () => {
+  const WARD = 'o alvo está protegido contra este tipo de criatura';
+  const IMMUNE = 'o alvo é imune à condição';
+  const failed = (id: string, label: string, over: Record<string, unknown> = {}) => ({
+    targetId: id,
+    targetLabel: label,
+    save: { outcome: SaveOutcome.FAILED },
+    ...over,
+  });
+  const keptOff = (id: string, label: string, reason = '', over: Record<string, unknown> = {}) =>
+    failed(id, label, { noEffect: true, noEffectReason: reason, ...over });
+  const line = (targets: unknown[], given: string[], ctx = PLAYER) =>
+    logLine(
+      breath({
+        creatureAction: {
+          actionNamePt: 'Semblante horripilante',
+          conditionKey: 'condition:frightened',
+          conditionNamePt: 'Amedrontado',
+          conditionTargetIds: given,
+          durationText: given.length > 0 ? '1 minute' : '',
+        },
+        spell: { targets },
+      }),
+      '',
+      ctx,
+    )?.text;
+
+  it('ends the line with who it did not take, with no word of the duration', () => {
+    expect(line([keptOff('t1', 'Toren')], [])).toBe(
+      ' usou Semblante horripilante: o Toren falhou. Não teve efeito no Toren',
+    );
+  });
+
+  it('adds the reason the master reads', () => {
+    expect(line([keptOff('t1', 'Toren', IMMUNE)], [], MASTER)).toBe(
+      ` usou Semblante horripilante: o Toren falhou. Não teve efeito no Toren (${IMMUNE})`,
+    );
+  });
+
+  it('keeps each save clause and puts what had no effect after who got the condition', () => {
+    const targets = [keptOff('t1', 'Toren', WARD), failed('t2', 'Goblin')];
+    expect(line(targets, ['t2'], MASTER)).toBe(
+      ' usou Semblante horripilante: o Toren falhou; o Goblin falhou. Amedrontado: o Goblin, por 1 minuto. ' +
+        `Não teve efeito no Toren (${WARD})`,
+    );
+    expect(line([keptOff('t1', 'Toren'), failed('t2', 'Goblin')], ['t2'])).toBe(
+      ' usou Semblante horripilante: o Toren falhou; o Goblin falhou. Amedrontado: o Goblin, por 1 minuto. Não teve efeito no Toren',
+    );
+  });
+
+  it('writes a clause for each target kept off', () => {
+    const targets = [keptOff('t1', 'Toren', WARD), keptOff('t2', 'Goblin', IMMUNE)];
+    expect(line(targets, [], MASTER)).toBe(
+      ' usou Semblante horripilante: o Toren falhou; o Goblin falhou. ' +
+        `Não teve efeito no Toren (${WARD}); não teve efeito no Goblin (${IMMUNE})`,
+    );
+    expect(line([keptOff('t1', 'Toren'), keptOff('t2', 'Goblin')], [])).toBe(
+      ' usou Semblante horripilante: o Toren falhou; o Goblin falhou. Não teve efeito no Toren; não teve efeito no Goblin',
+    );
+  });
+
+  it('says it was the condition that did not take when the target was hurt', () => {
+    const hurt = keptOff('t1', 'Toren', IMMUNE, { damage: damage(13) });
+    expect(line([hurt], [], MASTER)).toBe(
+      ` usou Semblante horripilante: o Toren falhou, 13 de dano. A condição não teve efeito no Toren (${IMMUNE})`,
+    );
+    const unexplained = keptOff('t1', 'Toren', '', { damage: damage(13) });
+    expect(line([keptOff('t2', 'Goblin'), unexplained], [])).toBe(
+      ' usou Semblante horripilante: o Goblin falhou; o Toren falhou, 13 de dano. ' +
+        'Não teve efeito no Goblin; a condição não teve efeito no Toren',
+    );
+  });
+
+  it('leaves the line of a spell in its own words, with the reason the master reads', () => {
+    const spell = entry({
+      kind: CombatLogKind.SPELL_CAST,
+      actorLabel: 'Brisa',
+      key: 'spell:sacred-flame',
+      keyNamePt: 'Chama Sagrada',
+      spell: { targets: [keptOff('t1', 'Toren', IMMUNE)] },
+    });
+    expect(logLine(spell, '', MASTER)?.text).toBe(
+      ' conjura Chama Sagrada: o Toren falhou: sem efeito (o alvo é imune à condição)',
+    );
+  });
+});
+
 describe("the line of a creature's rider", () => {
   const rider = (over: Record<string, unknown>, ctx = MASTER) =>
     logLine(
@@ -281,5 +368,47 @@ describe("the line of a creature's rider", () => {
     // The server sends a player none of it: the line is an ordinary save that passed.
     const plain = { result: HitRiderLogResult.SAVED };
     expect(monk(plain, PLAYER)).toBe(' usou o Golpe Atordoante em Draco: Draco passou no teste');
+  });
+
+  it('says a condition kept off had no effect, and never that the target got it', () => {
+    const base = {
+      choice: HitRiderChoice.APPLY,
+      result: HitRiderLogResult.FAILED,
+      actionNamePt: 'Garras',
+      noEffect: true,
+    };
+    expect(rider(base, PLAYER)).toBe(
+      ' usou Garras em Brisa: Brisa falhou no teste; não teve efeito',
+    );
+    expect(rider({ ...base, noEffectReasonMaster: 'o alvo é imune à condição' })).toBe(
+      ' usou Garras em Brisa: Brisa falhou no teste; não teve efeito (o alvo é imune à condição)',
+    );
+  });
+
+  it('says it was the condition that did not take when the save also governed damage', () => {
+    const base = {
+      choice: HitRiderChoice.APPLY,
+      result: HitRiderLogResult.FAILED,
+      actionNamePt: 'Mordida',
+      noEffect: true,
+      damage: { amount: 9, damageTypePt: 'veneno', status: PendingDamageStatus.ROLLED },
+    };
+    const hurt =
+      ' usou Mordida em Brisa: Brisa falhou no teste, 9 de dano, esperando o mestre aplicar; a condição não teve efeito';
+    expect(rider(base, PLAYER)).toBe(hurt);
+    expect(rider({ ...base, noEffectReasonMaster: 'o alvo é imune à condição' })).toBe(
+      `${hurt} (o alvo é imune à condição)`,
+    );
+  });
+
+  it('says a grapple with no save had no effect', () => {
+    expect(
+      rider({
+        choice: HitRiderChoice.APPLY,
+        result: HitRiderLogResult.APPLIED,
+        actionNamePt: 'Pinça',
+        noEffect: true,
+      }),
+    ).toBe(' usou Pinça em Brisa; não teve efeito');
   });
 });

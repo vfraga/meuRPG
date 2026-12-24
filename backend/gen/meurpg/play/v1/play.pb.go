@@ -1898,8 +1898,12 @@ type CharacterVitals struct {
 	// attunement or ending by the owner spends it (SRD 5.1: attuning takes a short rest). The master
 	// needs no window. Only the master and the character's player read it.
 	AttunementOpen bool `protobuf:"varint,105,opt,name=attunement_open,json=attunementOpen,proto3" json:"attunement_open,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// The floor an effect puts under the character's armor class while it lasts (Pele de Árvore:
+	// 16); 0 without one. The session's panels show the larger of it and the armor class. Only the
+	// master and the character's player read it, like the rest of the vitals.
+	ArmorClassMin int32 `protobuf:"varint,106,opt,name=armor_class_min,json=armorClassMin,proto3" json:"armor_class_min,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CharacterVitals) Reset() {
@@ -2098,6 +2102,13 @@ func (x *CharacterVitals) GetAttunementOpen() bool {
 		return x.AttunementOpen
 	}
 	return false
+}
+
+func (x *CharacterVitals) GetArmorClassMin() int32 {
+	if x != nil {
+		return x.ArmorClassMin
+	}
+	return 0
 }
 
 // ActiveState is a temporary state that is on for a character. The numbers about the
@@ -6146,7 +6157,8 @@ type WatchGameSessionResponse_TurnChanged struct {
 	// turn is hidden from them: then master_turn is true.
 	CurrentCombatantId string `protobuf:"bytes,3,opt,name=current_combatant_id,json=currentCombatantId,proto3" json:"current_combatant_id,omitempty"`
 	// True when the one on turn is a combatant the member may not see: the
-	// app shows "Vez do mestre". Always false for the master.
+	// app shows "Vez do mestre". It follows Encounter.master_turn. Always false
+	// for the master.
 	MasterTurn bool `protobuf:"varint,4,opt,name=master_turn,json=masterTurn,proto3" json:"master_turn,omitempty"`
 	// The combat's revision (Encounter.revision) with the turn changed, for the
 	// master only: a screen that already holds a newer combat ignores this event
@@ -6599,7 +6611,7 @@ const file_meurpg_play_v1_play_proto_rawDesc = "" +
 	"\baudience\x18\a \x01(\v2\x1d.meurpg.play.v1.ImageAudienceR\baudience\"a\n" +
 	"\rImageAudience\x125\n" +
 	"\x04kind\x18\x01 \x01(\x0e2!.meurpg.play.v1.ImageAudienceKindR\x04kind\x12\x19\n" +
-	"\buser_ids\x18\x02 \x03(\tR\auserIds\"\xa7\n" +
+	"\buser_ids\x18\x02 \x03(\tR\auserIds\"\xcf\n" +
 	"\n" +
 	"\x0fCharacterVitals\x12!\n" +
 	"\fcharacter_id\x18\x01 \x01(\tR\vcharacterId\x12\x12\n" +
@@ -6630,7 +6642,8 @@ const file_meurpg_play_v1_play_proto_rawDesc = "" +
 	"\x19arcane_recovery_allowance\x18f \x01(\x05R\x17arcaneRecoveryAllowance\x12@\n" +
 	"\ractive_states\x18g \x03(\v2\x1b.meurpg.play.v1.ActiveStateR\factiveStates\x12<\n" +
 	"\x1anatural_recovery_allowance\x18h \x01(\x05R\x18naturalRecoveryAllowance\x12'\n" +
-	"\x0fattunement_open\x18i \x01(\bR\x0eattunementOpen\x1aC\n" +
+	"\x0fattunement_open\x18i \x01(\bR\x0eattunementOpen\x12&\n" +
+	"\x0farmor_class_min\x18j \x01(\x05R\rarmorClassMin\x1aC\n" +
 	"\x15HitDiceUsedByDieEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\x05R\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01\"\xb4\x01\n" +

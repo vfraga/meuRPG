@@ -37,7 +37,7 @@ func (c *cave) pensantusWalks(t *testing.T) *playv1.Encounter {
 	t.Helper()
 	c.castSpikes(t, 14, 7)
 	c.passTo(t, c.get(t, c.master), "Pensantus")
-	if _, err := c.move(t, c.ana, "Pensantus", 14, 7); err != nil {
+	if _, err := c.move(t, c.ana, "Pensantus", 15, 8); err != nil {
 		t.Fatalf("MoveCombatant(Pensantus through the spikes) error = %v", err)
 	}
 	return c.get(t, c.master)
@@ -712,7 +712,8 @@ func (c *cave) wantNoSpikes(t *testing.T, labels ...string) {
 func TestUndoOfACastThatPushedIntoTheSpikes(t *testing.T) {
 	t.Parallel()
 	c := spikeCave(t)
-	c.castSpikes(t, 6, 7) // columns 2 to 10
+	c.castSpikes(t, 6, 7)                       // columns 2 to 10
+	c.mustMove(t, c.master, "Pensantus", 13, 7) // just east of the ogre to be
 	c.mustMove(t, c.master, "Ogro", 11, 7)
 	c.passTo(t, c.get(t, c.master), "Pensantus")
 	c.h.roller.queue(1)
@@ -729,6 +730,7 @@ func TestUndoOfADragThroughTheSpikes(t *testing.T) {
 	t.Parallel()
 	c := spikeCave(t)
 	c.castSpikes(t, 14, 7)
+	c.mustMove(t, c.master, "Ogro", 17, 2) // out of the drag's way
 	c.mustMove(t, c.master, "Toren", 8, 7)
 	c.mustMove(t, c.master, "Brisa", 7, 8)
 	c.setConditions(t, c.get(t, c.master), "Brisa", "condition:grappled")

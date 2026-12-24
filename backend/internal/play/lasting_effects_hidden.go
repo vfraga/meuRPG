@@ -5,6 +5,7 @@ import (
 
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/space"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
 
@@ -57,7 +58,8 @@ func (v combatViewer) readsEffect(st playdb.CombatantState, on playdb.Combatant)
 }
 
 // hiddenToRoller says which sources of its own roll a combatant's player may not read the origin of: advantage.HideFor over the
-// effects it carries.
-func hiddenToRoller(states map[string][]playdb.CombatantState, who playdb.Combatant) func(combat.Source) bool {
-	return advantage.HideFor(hiddenConditionsOf(states, who), hasHiddenEffect(states, who.ID))
+// effects it carries, and a squeeze from a mount the master hides or unseen holds.
+func hiddenToRoller(states map[string][]playdb.CombatantState, who playdb.Combatant, unseen map[string]bool) func(combat.Source) bool {
+	veiled := space.VeiledFor(who.SpaceOff, who.MountedOnID, unseen)
+	return advantage.Veiling(advantage.HideFor(hiddenConditionsOf(states, who), hasHiddenEffect(states, who.ID)), veiled, veiled)
 }

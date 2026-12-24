@@ -39,6 +39,9 @@ The damage its answer lands is the area's one roll, already made or still to com
 `holding` is the one place that says which open windows hold.
 A zone's save against such a creature has no hold: the master answers the zone's `EFFECT_SAVE` window, which only the master reads, with the roll and the choice of the trait.
 That window holds nothing when the player of the zone's owner does not see the creature.
+A damage roll that asks a concentration save, or an effect's save on damage, of a creature no player has, unseen by the player of who dealt the damage, opens a window that holds nothing too (`markUnseen`, from the damage's attacker).
+Outside a late answer of the master's, a damage with no attacker, or dealt by a creature of the master's, opens one that holds.
+In a late answer, every window on a creature the answer's roller does not see holds nothing.
 [Creatures](creatures.md#legendary-resistance) lists the saves that are not offered the trait.
 
 `AnswerReaction` answers a window: "Usar" (with the slot, `use_racial`, the die, the creatures of a Feather Fall) or "Deixar passar".
@@ -159,7 +162,7 @@ The reaction windows that ask for sight (through `reactorSees`, which adds the 6
 | A range | Counts only when both have a square on a map; a map without fog asks no light or walls (`onMap` is nil) |
 | Mount and rider | For the mover of an opportunity attack, seeing either counts |
 
-A player's character looks with its own sheet's senses from its own square, and its player must also see the creature.
+A player's character looks with its own sheet's senses from the squares of its space, and its player must also see the creature.
 The hand offer (`refuseUnsensed`) asks the same with no fog, so ranges count and light and walls do not.
 A rule that asks for no sight does not ask `perceives`: Feather Fall (`reactorKnows`) asks the 60 ft range and `eyes.knows`, the RN-10 half of the row above, so a blinded reactor is asked about an invisible companion and never about a creature its player does not know of.
 An attack roll asks only the hide and the outline, never the attacker's senses (`combat_advantage.go`).
@@ -379,6 +382,8 @@ If the call fails the roll goes on with the 30 s clock.
 
 A player gets only their own windows (`for_you`) and `reaction_wait`, the line the server writes for the whole table ("Esperando o mestre", "Esperando a reação de Pensantus": the name only when the reactor is a player character the reader sees).
 Never which NPC, which reaction or why.
+A saving throw, an effect's or a concentration's, is in the line (who is waited for and what it holds) only of a member who sees who makes it, or when a player's combatant makes it (`tellsWait`); the master always reads it.
+The turn of a creature a player does not see lasts, for that player, until the saving throws that hold it are answered (`playerTurn`). A save that holds nothing, as the one a player's damage asks of a creature they do not see, may still be open when the turn passes.
 The Legendary Resistance window has no reactor: a player reads the wait and nothing of the offer, the failed roll, the count or the trait.
 The wait itself is visible: that it opens at all tells a player that the NPC has a reaction or a trait (a Shield, a Parry in "Perguntar" or Legendary Resistance).
 The automatic Parry opens no wait: a hit it does not turn reads as a hit on a creature with no Parry.
@@ -402,6 +407,7 @@ A held action that runs again never asks: what it breaks by then goes through an
 ## The log and undo
 
 Each reaction is one line (`COMBAT_LOG_KIND_REACTION_WINDOW`) with the master's and the players' text; `reaction_answered` and `concentration_save_rolled` are the session event kinds.
+The line of a concentration save names the spell to the master and the reactor's own player alone; anyone else reads that the concentration was kept, with no name, and no line for a failed save.
 A used Shield keeps `reaction_used` (undoable), and so does a used Parry (the automatic one is undone with the attack).
 The event of a Cutting Words answer cannot be undone; undoing the roll that completed its line puts the line back to waiting.
 A spent reaction records its kind and the round in `combatants.reaction_kind` and `reaction_round`.

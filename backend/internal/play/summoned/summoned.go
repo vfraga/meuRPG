@@ -46,15 +46,6 @@ func Of(campaignID, characterID, spellKey, groupID string, slot int, chk link.Su
 	return sm
 }
 
-// Specs are the creatures of a choice, with their names.
-func Specs(made []link.SummonedForm, given []string) []link.CreatureSpec {
-	out := make([]link.CreatureSpec, len(made))
-	for i, m := range made {
-		out[i] = link.CreatureSpec{MonsterKey: m.MonsterKey, Name: given[i], Attack: m.Attack, CreatureType: m.CreatureType, Mount: m.Mount, MinInt: m.MinInt}
-	}
-	return out
-}
-
 // ConcentrationSpell is the spell a creature's source depends on for
 // concentration: Conjurar Animais, and the table spell (summonKey) that made a creature of the source "table".
 func ConcentrationSpell(source, summonKey string) string {

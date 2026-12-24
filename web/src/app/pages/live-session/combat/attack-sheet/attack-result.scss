@@ -44,6 +44,11 @@
   line-height: 22px;
 }
 
+// What became of the duplicate, under its pill.
+.part__after {
+  margin-top: 6px;
+}
+
 .part__row {
   display: flex;
   flex-wrap: wrap;
@@ -86,6 +91,13 @@
 .pill--miss {
   background: var(--mr-danger-surface);
   color: var(--mr-danger-ink);
+}
+
+// The attack hit a duplicate: not the target, so neither success nor failure.
+.pill--neutral {
+  border: 1px solid var(--mr-ink);
+  background: var(--mr-surface);
+  color: var(--mr-ink);
 }
 
 // The power attack trade's line under the roll: the talent's mark, then what it took off.

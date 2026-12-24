@@ -15,6 +15,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/dice"
 	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
+	"github.com/PuraFome/meuRPG/backend/internal/play/cutting"
 	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
@@ -239,7 +240,7 @@ func (s *Service) answerCuttingWords(ctx context.Context, c *combatTx, w playdb.
 		return err
 	}
 	c.lastAnswered = reaction.CuttingWords
-	cut := &playv1.CuttingWordsResult{Die: diceRoll(1, int32(sides), []int32{clamp32(face, 1, 20)}, 0, clamp32(face, 1, 20), r.Physical), Effective: effective, RollKind: apiwords.RollKind(t.Roll)} //nolint:gosec // a die size
+	cut := &playv1.CuttingWordsResult{Die: diceRoll(1, int32(sides), []int32{clamp32(face, 1, 20)}, 0, clamp32(face, 1, 20), r.Physical), Effective: effective, RollKind: cutting.RollKindOf(t.Roll)} //nolint:gosec // a die size
 	got.result = &playv1.ReactionResult{Kind: playv1.ReactionKind_REACTION_KIND_CUTTING_WORDS, ByMaster: c.master, Used: true, Result: &playv1.ReactionResult_CuttingWords{CuttingWords: cut}}
 	got.fill = cuttingFill(re, cut)
 	c.characterID = &reactor.CharacterID
@@ -377,7 +378,10 @@ func (s *Service) spendRebuke(ctx context.Context, c *combatTx, reactor playdb.C
 	if vit != nil {
 		got.vitals = append(got.vitals, vit)
 	}
-	return s.spendReaction(ctx, c, reactor, reaction.HellishRebukeKind)
+	if err := s.spendReaction(ctx, c, reactor, reaction.HellishRebukeKind); err != nil {
+		return err
+	}
+	return s.endOnAction(ctx, c, reactor, rules.EndsOnCast)
 }
 
 // askAggressorSave keeps the window open for the second step: the aggressor is an NPC, so its saving

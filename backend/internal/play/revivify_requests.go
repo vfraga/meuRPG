@@ -1,6 +1,7 @@
 package play
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -295,7 +296,7 @@ type revivifyAnswered struct {
 	replayed    bool
 	vitals      []*playv1.CharacterVitals
 	slotsLeft   int32
-	encounterID string // the combat that had the dead character, if one did
+	encounterID string // the combat that changed: it had the dead character, or the cast ended an effect of the caster in it
 }
 
 // ConfirmRevivifyTime implements playv1connect.RevivifyServiceHandler.
@@ -381,7 +382,7 @@ func (s *Service) pendingRevivify(ctx context.Context, q *playdb.Queries, sessio
 }
 
 // tellAnswer collects what the answer changed, for the table once it is committed: the master and the caster's player, the
-// vitals the slot changed and, for a confirmation, the character that came back and the combat that had it.
+// vitals the slot changed and, for a confirmation, the character that came back and the combat that changed.
 func (s *Service) tellAnswer(h *hints, campaignID string, out revivifyAnswered) {
 	row := out.row
 	h.tell(campaignID, revivifyChangedEvent(conv.OrZero(row.RequestedByUserID)))
@@ -409,8 +410,9 @@ func (s *Service) tellRevived(h *hints, campaignID, characterID string) {
 
 // tellAnswerAgain fills h for an answer whose key was found stored, with what the first call would have told, worked out from the
 // stored request: the casts to the master and the caster's player, the vitals of the caster and, for a confirmation, of the
-// target as they stand, the character that came back and the combat that has the target as a player's combatant. Nothing was
-// written, so h only replays.
+// target as they stand, the character that came back and the combat that has the target as a player's combatant. Whether the
+// cast ended an effect of the caster in a combat is stored nowhere, so the caster's combat is left out: a repeat never tells
+// more than the first call. Nothing was written, so h only replays.
 func (s *Service) tellAnswerAgain(ctx context.Context, q *playdb.Queries, h *hints, sessionID, campaignID string, row playdb.RevivifyRequest) error {
 	h.replay()
 	h.tell(campaignID, revivifyChangedEvent(conv.OrZero(row.RequestedByUserID)))
@@ -429,12 +431,38 @@ func (s *Service) tellAnswerAgain(ctx context.Context, q *playdb.Queries, h *hin
 	return nil
 }
 
+// endForRevivify ends what casting Revivify ends on the caster, at the master's confirmation. The request was made out of
+// a combat, but the caster may fight in one by now: its effects are then rows of that combat, which is returned when one
+// of them ended ("" otherwise).
+func (s *Service) endForRevivify(ctx context.Context, c *combatTx, characterID string) (string, error) {
+	enc, cs, found, err := openCombatants(ctx, c.q, c.session.ID)
+	if err != nil {
+		return "", err
+	}
+	i := slices.IndexFunc(cs, func(o playdb.Combatant) bool { return o.Kind == kindPlayer && o.CharacterID == characterID })
+	if !found || i < 0 {
+		return "", s.endOnSpellCast(ctx, c, stub(link.Character{ID: characterID}), false)
+	}
+	fight, err := s.settlingTx(ctx, combatTx{tx: c.tx, q: c.q, session: c.session, enc: enc, now: c.now, actorUserID: c.actorUserID, master: true, hints: c.castHints})
+	if err != nil {
+		return "", err
+	}
+	if err := s.endOnSpellCast(ctx, fight, cs[i], false); err != nil || len(fight.endedEffects) == 0 {
+		return "", err
+	}
+	if err := touch(ctx, fight); err != nil {
+		return "", err
+	}
+	return enc.ID, s.settleAndTell(ctx, fight)
+}
+
 // reviveOutside is the master's "less than a minute": the slot is spent, the diamonds are noted,
 // and the target lives again with 1 hit point. RN-03 may refuse, and nothing is spent then. If a
 // combat that is not ended still holds the character as defeated, its combatant lives again too,
-// as after the master's Reviver (it returns that combat's ID, "" for none).
+// as after the master's Reviver. It returns the ID of the combat that changed, with the target or
+// with an effect the cast ended on the caster, "" for none.
 func (s *Service) reviveOutside(ctx context.Context, tx pgx.Tx, q *playdb.Queries, h *hints, session playdb.GameSession, m authz.Membership, row playdb.RevivifyRequest) ([]*playv1.CharacterVitals, int32, string, error) {
-	c, err := s.openTx(ctx, combatTx{tx: tx, q: q, session: session, svc: s})
+	c, err := s.openTx(ctx, combatTx{tx: tx, q: q, session: session, now: s.now(), actorUserID: m.UserID, svc: s, castHints: h})
 	if err != nil {
 		return nil, 0, "", err
 	}
@@ -443,7 +471,11 @@ func (s *Service) reviveOutside(ctx context.Context, tx pgx.Tx, q *playdb.Querie
 	if err != nil {
 		return nil, 0, "", err
 	}
-	now := s.now()
+	casterFight, err := s.endForRevivify(ctx, c, row.CasterCharacterID)
+	if err != nil {
+		return nil, 0, "", err
+	}
+	now := c.now
 	if _, err := s.roster.ReviveDead(ctx, tx, m.CampaignID, row.TargetCharacterID, now); err != nil {
 		return nil, 0, "", err
 	}
@@ -461,7 +493,7 @@ func (s *Service) reviveOutside(ctx context.Context, tx pgx.Tx, q *playdb.Querie
 			return nil, 0, "", err
 		}
 	}
-	return []*playv1.CharacterVitals{spent, after}, slotsLeftOf(spent, slot), encounterID, nil
+	return []*playv1.CharacterVitals{spent, after}, slotsLeftOf(spent, slot), cmp.Or(encounterID, casterFight), nil
 }
 
 // slotsLeftOf is how many slots of the level are free in the vitals.

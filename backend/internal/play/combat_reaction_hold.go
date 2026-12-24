@@ -122,6 +122,7 @@ func (s *Service) writeAmbient(ctx context.Context, a *ambient, w combatWrite, d
 	warn := c.warn // the replayed action has rules of its own
 	defer func() { c.kind, c.stamped, c.characterID, c.warn = kind, stamped, characterID, warn }()
 	c.kind, c.characterID, c.warn = w.kind, nil, rulewarn.Collector{}
+	before := c.endedMark() // what the answers of the windows ended stays with the answer's event
 	held := len(c.madeHold)
 	payload, err := do(c)
 	if err != nil {
@@ -134,6 +135,9 @@ func (s *Service) writeAmbient(ctx context.Context, a *ambient, w combatWrite, d
 	if !ok {
 		return combatResult{}, fmt.Errorf("a held action wrote an event that is not an action: %T", payload)
 	}
+	if err := s.settleSpaces(ctx, c); err != nil {
+		return combatResult{}, err
+	}
 	// A check's event names the group of its cuts, and keeps its total, where it is written (nameCheckCut).
 	if st := c.replay; st != nil && st.reduction > 0 && ev.Contest == nil {
 		ev.CutGroup, ev.CutTotal = st.hold.GroupID, st.rolledTotal() // a damage keeps what was rolled, 0 for any other
@@ -143,7 +147,7 @@ func (s *Service) writeAmbient(ctx context.Context, a *ambient, w combatWrite, d
 	}
 	// The event of the replayed action carries no key: the request's own key
 	// belongs to the event that held it.
-	if err := insertEvent(ctx, c, w.kind, &w.m.UserID, nil, c.keepRules(ev)); err != nil {
+	if err := insertEvent(ctx, c, w.kind, &w.m.UserID, nil, c.keepRules(c.takeEnded(before, ev))); err != nil {
 		return combatResult{}, err
 	}
 	return combatResult{}, connect.NewError(connect.CodeUnknown, &ambientDoneError{event: ev})

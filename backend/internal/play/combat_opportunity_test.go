@@ -902,10 +902,10 @@ func TestRN21_AReactorsReachIsItsLongestMeleeReach(t *testing.T) {
 	}
 	// A snake with 10 ft of reach is left at (2, 0): (2, 0) is 10 ft from it.
 	reactor := playdb.Combatant{GridCol: new(int32(0)), GridRow: new(int32(0))}
-	if got := provokedBy([]candidate{{who: reactor, reachFt: 10}}, grid.Square{Col: 2, Row: 0}, grid.Square{Col: 4, Row: 0}); len(got) != 1 {
+	if got := provokedBy(grid.Terrain{}, []candidate{{who: reactor, reachFt: 10}}, grid.Space{At: grid.Square{Col: 2, Row: 0}}, grid.Square{Col: 4, Row: 0}); len(got) != 1 {
 		t.Errorf("a move from 10 ft to 20 ft of a 10 ft reach: provokers %v, want one", got)
 	}
-	if got := provokedBy([]candidate{{who: reactor, reachFt: 5}}, grid.Square{Col: 2, Row: 0}, grid.Square{Col: 4, Row: 0}); len(got) != 0 {
+	if got := provokedBy(grid.Terrain{}, []candidate{{who: reactor, reachFt: 5}}, grid.Space{At: grid.Square{Col: 2, Row: 0}}, grid.Square{Col: 4, Row: 0}); len(got) != 0 {
 		t.Errorf("the same move with a 5 ft reach provoked: %v", got)
 	}
 }
@@ -949,7 +949,7 @@ func TestMR034_TheWaitHoldsTheSamePlayersCreaturesInTheTurn(t *testing.T) {
 		reveal:   []string{"Capitão Goblin", "Goblin 1", "Goblin 2", "Goblin 3", "Ogro", "Escudeiro"},
 		at: map[string][2]int32{
 			"Toren": {6, 7}, "Pensantus": {5, 8}, "Brisa": {4, 7}, "Escudeiro": {3, 8}, "Presa": {8, 7},
-			"Goblin 1": {7, 8}, "Goblin 2": {20, 7}, "Goblin 3": {21, 3}, "Capitão Goblin": {12, 13}, "Ogro": {22, 9},
+			"Goblin 1": {7, 8}, "Goblin 2": {20, 7}, "Goblin 3": {21, 3}, "Capitão Goblin": {12, 13}, "Ogro": {21, 8},
 		},
 	})
 	// The wolf takes part in Toren's turn (a joint turn of the character and its creature).

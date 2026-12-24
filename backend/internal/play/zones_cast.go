@@ -43,7 +43,7 @@ func (s *Service) catchWhoIsInside(ctx context.Context, c *combatTx, z *zone, ma
 	}
 	mark := currentMark(c) + ":cast"
 	for _, who := range cs {
-		if !placed(who) || !z.has(squareOfCombatant(who)) {
+		if !placed(who) || !spaceOf(cs, who).Any(z.has) {
 			continue
 		}
 		if err := s.catchByID(ctx, c, zoneCatch{z: z, why: zoneWhyCast, mark: mark, round: c.enc.Round, made: made}, who.ID); err != nil {

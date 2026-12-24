@@ -206,6 +206,9 @@ export class CombatState {
   private applied = 0;
   /** `turn_changed` and `combatant_moved` applied in place: a read that began before one of them may not show it. */
   private patched = 0;
+  /** The squeezes an in-place move let go, by combatant, with the square they held: the server has not spoken yet, and a
+   * creature put back there (a refused drop) is squeezed again. Any copy from the server forgets them. */
+  private readonly letGo = new Map<string, Pick<Combatant, 'col' | 'row' | 'squeezedSquares'>>();
 
   /** A fresh copy that is not a read: an answer to a call, or the combat
    * being started. Of two copies of the same combat the larger revision
@@ -220,6 +223,7 @@ export class CombatState {
       return;
     }
     this.applied++;
+    this.letGo.clear();
     this.known.set(true);
     this.encounter.set(next);
   }
@@ -243,6 +247,7 @@ export class CombatState {
       return false;
     }
     this.lastReadApplied = ticket.seq;
+    this.letGo.clear();
     this.known.set(true);
     this.encounter.set(next);
     return true;
@@ -326,6 +331,7 @@ export class CombatState {
 
   clear(): void {
     this.applied++;
+    this.letGo.clear();
     this.reactionNotice.set(null);
     this.passedAloneIds.set(new Set());
     this.known.set(false);
@@ -392,9 +398,11 @@ export class CombatState {
     return true;
   }
 
-  /** `combatant_moved`. `false` when the page must read the combat again: the combatant is not known (a missed
-   * `encounter_changed`), the combat has no map, or the move changes an order to a commanded creature (`changesOrder`;
-   * the square is patched all the same). `master`: the reader is the table's master. */
+  /** A combatant's new square, ahead of the combat: the master's own drop, and `combatant_moved` for a creature of one
+   * square. The squeeze of the old square is not true of the new one, so it goes until the server says (see `letGo`).
+   * `false` when the page must read the combat again: the combatant is not known (a missed `encounter_changed`), the
+   * combat has no map, or the move changes an order to a commanded creature (`changesOrder`; the square is patched all
+   * the same). `master`: the reader is the table's master. */
   applyMove(move: CombatantMove, master = false): boolean {
     const e = this.encounter();
     if (!e || e.id !== move.encounterId) {
@@ -410,10 +418,25 @@ export class CombatState {
     this.patched++;
     this.encounter.set({
       ...e,
-      combatants: e.combatants.map((c) =>
-        c.id === move.combatantId ? { ...c, placed: true, col: move.col, row: move.row } : c,
-      ),
+      combatants: e.combatants.map((c) => (c.id === move.combatantId ? this.movedTo(c, move) : c)),
     });
     return !changesOrder(e, move.combatantId, master);
+  }
+
+  private movedTo(c: Combatant, { col, row }: CombatantMove): Combatant {
+    const moved = { ...c, placed: true, col, row };
+    if (c.col === col && c.row === row) {
+      return moved;
+    }
+    const held = this.letGo.get(c.id);
+    if (held && held.col === col && held.row === row) {
+      this.letGo.delete(c.id);
+      return { ...moved, squeezed: true, squeezedSquares: held.squeezedSquares };
+    }
+    if (!c.squeezed) {
+      return moved;
+    }
+    this.letGo.set(c.id, { col: c.col, row: c.row, squeezedSquares: c.squeezedSquares });
+    return { ...moved, squeezed: false, squeezedSquares: [] };
   }
 }

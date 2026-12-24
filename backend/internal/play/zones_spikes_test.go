@@ -25,6 +25,7 @@ func spikeCave(t *testing.T) *cave {
 func (c *cave) castSpikes(t *testing.T, col, row int32) *playv1.Encounter {
 	t.Helper()
 	e := c.zoneFight(t)
+	c.mustMove(t, c.master, "Pensantus", 17, 8) // out of the ogre's way
 	c.mustCastArea(t, c.caio, "Toren", spikeGrowthKey, slotOfLevel(2), at(col, row), nil)
 	return e
 }
@@ -79,14 +80,15 @@ func TestSpikeGrowthIsATwentyFootDifficultCylinderThatAsksNobody(t *testing.T) {
 	}
 }
 
-// The ogre walks from (7,7) to (11,7): of the squares it enters, (10,7) and (11,7) are inside, so 2d4 twice.
+// The ogre takes 2 x 2 squares and walks from (7,7) to (11,7): its far column is inside from the step to (9,7), so 3 steps in, 2d4 each.
 func TestSpikeGrowthHurtsForEverySquareEnteredInside(t *testing.T) {
 	t.Parallel()
 	c := spikeCave(t)
 	c.castSpikes(t, 14, 7)
+	c.givenSpeeds(t, "Ogro", 40, 0) // the SRD ogre's speed: 20 ft of way and 3 difficult steps are 35 ft
 	c.walkOgre(t, 11, 7)
-	if got := c.spikeDamagesOf(t, "Ogro"); len(got) != 1 || got[0] != 4 {
-		t.Fatalf("damages of the ogre = %v, want one of 4 dice (2d4 twice)", got)
+	if got := c.spikeDamagesOf(t, "Ogro"); len(got) != 1 || got[0] != 6 {
+		t.Fatalf("damages of the ogre = %v, want one of 6 dice (2d4 three times)", got)
 	}
 }
 
@@ -111,9 +113,9 @@ func TestSpikeGrowthDoesNotHurtTheSquaresOutside(t *testing.T) {
 	c := spikeCave(t)
 	c.castSpikes(t, 14, 7)
 	c.mustMove(t, c.master, "Ogro", 11, 7)
-	c.walkOgre(t, 9, 7) // (10,7) is inside, (9,7) is out
-	if got := c.spikeDamagesOf(t, "Ogro"); len(got) != 1 || got[0] != 2 {
-		t.Errorf("damages after leaving = %v, want one of 2 dice: one square inside", got)
+	c.walkOgre(t, 8, 7) // on (9,7) the ogre's far column, 10, is still inside; on (8,7) neither is
+	if got := c.spikeDamagesOf(t, "Ogro"); len(got) != 1 || got[0] != 4 {
+		t.Errorf("damages after leaving = %v, want one of 4 dice: two steps inside", got)
 	}
 }
 
@@ -121,7 +123,8 @@ func TestSpikeGrowthDoesNotHurtTheSquaresOutside(t *testing.T) {
 func TestSpikeGrowthHurtsWhoIsPushedThrough(t *testing.T) {
 	t.Parallel()
 	c := spikeCave(t)
-	c.castSpikes(t, 6, 7) // columns 2 to 10
+	c.castSpikes(t, 6, 7)                       // columns 2 to 10
+	c.mustMove(t, c.master, "Pensantus", 13, 7) // just east of the ogre to be
 	c.mustMove(t, c.master, "Ogro", 11, 7)
 	c.passTo(t, c.get(t, c.master), "Pensantus")
 	c.h.roller.queue(1)
@@ -138,7 +141,7 @@ func TestSpikeGrowthDamageIsRolledAsPiercing(t *testing.T) {
 	t.Parallel()
 	c := spikeCave(t)
 	c.castSpikes(t, 14, 7)
-	c.walkOgre(t, 11, 7)
+	c.walkOgre(t, 10, 7)
 	var id string
 	if err := c.h.pool.QueryRow(t.Context(), `SELECT id FROM pending_damages WHERE target_id = $1 AND attack_key = $2`, c.id(t, "Ogro"), spikeGrowthKey).Scan(&id); err != nil {
 		t.Fatalf("no damage waits for the ogre: %v", err)
@@ -190,7 +193,8 @@ func TestSpikeGrowthDoesNotHurtAFlier(t *testing.T) {
 func TestSpikeGrowthHurtsWhoIsDraggedThrough(t *testing.T) {
 	t.Parallel()
 	c := spikeCave(t)
-	c.castSpikes(t, 14, 7) // columns 10 to 18
+	c.castSpikes(t, 14, 7)                 // columns 10 to 18
+	c.mustMove(t, c.master, "Ogro", 17, 2) // out of the drag's way
 	c.mustMove(t, c.master, "Toren", 8, 7, func(r *playv1.MoveCombatantRequest) { r.Forced = true })
 	c.mustMove(t, c.master, "Brisa", 7, 8)
 	c.setConditions(t, c.get(t, c.master), "Brisa", "condition:grappled")

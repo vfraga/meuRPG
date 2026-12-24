@@ -210,6 +210,10 @@ func TestTremorsenseFeelsAWalkerAndNotAFlier(t *testing.T) {
 
 func runTremor(t *testing.T, watcher, mover string, want bool) {
 	t.Helper()
+	westOf := int32(8) // a 2 x 2 watcher stands one square farther west than a Medium one
+	if watcher == "monster:orc" {
+		westOf = 9
+	}
 	c := newCave(t)
 	e := c.start(t, plan{
 		npcs: []*playv1.Participant{
@@ -218,7 +222,7 @@ func runTremor(t *testing.T, watcher, mover string, want bool) {
 		npcRolls: []int{20, 2},
 		players:  map[string]int32{"Toren": 5, "Pensantus": 4, "Brisa": 3},
 		reveal:   []string{"Alvo", "Vigia"},
-		at:       map[string][2]int32{"Toren": {1, 7}, "Pensantus": {2, 7}, "Brisa": {3, 7}, "Vigia": {9, 7}, "Alvo": {10, 7}},
+		at:       map[string][2]int32{"Toren": {1, 7}, "Pensantus": {2, 7}, "Brisa": {3, 7}, "Vigia": {westOf, 7}, "Alvo": {10, 7}},
 	})
 	c.side(t, "Vigia", playv1.CombatantSide_COMBATANT_SIDE_PARTY)
 	c.setConditions(t, e, "Vigia", "condition:blinded")
@@ -262,7 +266,7 @@ func runPairTremor(t *testing.T, mount string, want bool) {
 		npcRolls: []int{20, 19, 2},
 		players:  map[string]int32{"Toren": 5, "Pensantus": 4, "Brisa": 3},
 		reveal:   []string{"Alvo", "Montaria", "Vigia"},
-		at:       map[string][2]int32{"Toren": {1, 7}, "Pensantus": {2, 7}, "Brisa": {3, 7}, "Vigia": {9, 7}, "Montaria": {10, 7}, "Alvo": {12, 8}},
+		at:       map[string][2]int32{"Toren": {1, 7}, "Pensantus": {2, 7}, "Brisa": {3, 7}, "Vigia": {8, 7}, "Montaria": {10, 7}, "Alvo": {12, 8}},
 	})
 	c.side(t, "Vigia", playv1.CombatantSide_COMBATANT_SIDE_PARTY)
 	c.setConditions(t, e, "Vigia", "condition:blinded")

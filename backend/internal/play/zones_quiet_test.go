@@ -191,7 +191,7 @@ func TestAQuietRestraintClosesWithItsArea(t *testing.T) {
 	t.Parallel()
 	c := greaseCave(t)
 	c.hideVampire(t)
-	c.mustMove(t, c.master, "Pensantus", 17, 7)
+	c.mustMove(t, c.master, "Pensantus", 18, 7)
 	c.mustCastArea(t, c.ana, "Pensantus", webKey, slotOfLevel(2), at(18, 3), nil)
 	c.mustMove(t, c.master, "Vampiro", 18, 3) // it enters: who is inside at the cast has the spell's effect instead
 	w := c.windowOf(t, c.master, playv1.ReactionKind_REACTION_KIND_EFFECT_SAVE)
@@ -313,7 +313,7 @@ func TestAQuietZoneSaveAnswerWithTheFog(t *testing.T) {
 	})
 	f.h.roller.queue(1)
 	f.mustAddMonsters(t, e, func(r *playv1.AddMonstersRequest) {
-		r.CreatureKey, r.Count, r.Name, r.Hidden = adultRedDragon, 1, "Draco", new(false)
+		r.CreatureKey, r.Count, r.Name, r.Hidden = vampireKey, 1, "Draco", new(false)
 	})
 	f.begin(t, f.get(t, f.master))
 	f.mustCastArea(t, f.ana, "Pensantus", greaseKey, slotOfLevel(1), at(17, 3), nil)
@@ -336,7 +336,7 @@ func TestAQuietZoneSaveAnswerWithTheFog(t *testing.T) {
 	}
 }
 
-// twoDragons is bossFight with two blue dragons of one initiative, both hidden on Pensantus's turn.
+// twoDragons is bossFight with two vampires (a square each) of one initiative, both hidden on Pensantus's turn.
 func (c *cave) twoDragons(t *testing.T) *playv1.Encounter {
 	t.Helper()
 	e := c.start(t, plan{
@@ -349,7 +349,7 @@ func (c *cave) twoDragons(t *testing.T) *playv1.Encounter {
 	})
 	c.h.roller.queue(3, 3)
 	c.mustAddMonsters(t, e, func(r *playv1.AddMonstersRequest) {
-		r.CreatureKey, r.Count, r.Name, r.Hidden = blueDragon, 2, "Draco", new(false)
+		r.CreatureKey, r.Count, r.Name, r.Hidden = vampireKey, 2, "Draco", new(false)
 	})
 	c.begin(t, c.get(t, c.master))
 	c.mustMove(t, c.master, "Draco 1", 8, 7)

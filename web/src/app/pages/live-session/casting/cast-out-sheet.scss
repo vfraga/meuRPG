@@ -43,7 +43,10 @@
 
   button {
     flex: 1 1 140px;
+    // A long label takes two lines: the button grows, with room above and below them.
+    height: auto;
     min-height: 48px;
+    padding-block: 6px;
   }
 
   .cast {
@@ -55,4 +58,9 @@
   margin: 0;
   font-size: var(--mr-font-14);
   color: var(--mr-ink-muted);
+}
+
+/* The footer has no gap of its own: the weapon's line keeps the space the "missing" line has. */
+app-weapon-line {
+  --mr-weapon-line-gap: 8px;
 }

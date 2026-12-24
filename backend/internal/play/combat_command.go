@@ -20,7 +20,8 @@ import (
 )
 
 // ownedOf reads what an order to the creature who goes by, and its owner when the fight has it (a read passes no tx).
-func (s *Service) ownedOf(ctx context.Context, tx pgx.Tx, campaignID string, enc playdb.Encounter, cs []playdb.Combatant, who playdb.Combatant) (command.Owned, *playdb.Combatant, error) {
+// The distance is the viewer's: a mount they do not see lends its rider no space.
+func (s *Service) ownedOf(ctx context.Context, tx pgx.Tx, campaignID string, v combatViewer, enc playdb.Encounter, cs []playdb.Combatant, who playdb.Combatant) (command.Owned, *playdb.Combatant, error) {
 	o := command.Owned{
 		OwnerActs: actsNow(enc, who), Commanded: who.Commanded, ActionUsed: who.ActionUsed, RangeFt: conv.OrZero(who.CommandRangeFt),
 		CreatureAble: !who.Defeated && cannotActCode(who) == rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_UNSPECIFIED,
@@ -40,7 +41,7 @@ func (s *Service) ownedOf(ctx context.Context, tx pgx.Tx, campaignID string, enc
 	o.OwnerPresent, o.OwnerDown, o.BonusUsed = true, down || owner.Defeated, owner.BonusActionUsed
 	o.OwnerAble = !surprised && cannotActCode(*owner) == rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_UNSPECIFIED
 	if !isTheatre(enc) {
-		o.DistanceFt, o.Measured = distanceFt(*owner, who)
+		o.DistanceFt, o.Measured = distanceFt(coverPool(cs, v), *owner, who)
 	}
 	return o, owner, nil
 }
@@ -57,7 +58,7 @@ func (s *Service) checkOrder(ctx context.Context, c *combatTx, v combatViewer, c
 	if !who.ActsOnOwnerBonus {
 		return order{}, nil
 	}
-	o, owner, err := s.ownedOf(ctx, c.tx, c.session.CampaignID, c.enc, cs, who)
+	o, owner, err := s.ownedOf(ctx, c.tx, c.session.CampaignID, v, c.enc, cs, who)
 	if err != nil {
 		return order{}, err
 	}
@@ -141,11 +142,11 @@ func (a *moveAttempt) giveOrder(ctx context.Context) error {
 }
 
 // orderMoveOptions refuses a player the squares of a creature that takes no order now.
-func (s *Service) orderMoveOptions(ctx context.Context, campaignID string, d *encounterData, who playdb.Combatant) error {
+func (s *Service) orderMoveOptions(ctx context.Context, campaignID string, v combatViewer, d *encounterData, who playdb.Combatant) error {
 	if !who.ActsOnOwnerBonus {
 		return nil
 	}
-	o, _, err := s.ownedOf(ctx, nil, campaignID, d.enc, d.cs, who)
+	o, _, err := s.ownedOf(ctx, nil, campaignID, v, d.enc, d.cs, who)
 	if err != nil {
 		return s.dbError(ctx, "read the order", err)
 	}
@@ -156,7 +157,7 @@ func (s *Service) orderMoveOptions(ctx context.Context, campaignID string, d *en
 }
 
 // orderOptions makes the options a commanded creature's and answers why nothing of them can be done; code is the gate's.
-func (s *Service) orderOptions(ctx context.Context, campaignID string, d *encounterData, who playdb.Combatant, opts *rulesv1.TurnOptions, code rulesv1.DisabledReasonCode) (rulesv1.DisabledReasonCode, error) {
+func (s *Service) orderOptions(ctx context.Context, campaignID string, v combatViewer, d *encounterData, who playdb.Combatant, opts *rulesv1.TurnOptions, code rulesv1.DisabledReasonCode) (rulesv1.DisabledReasonCode, error) {
 	if !who.ActsOnOwnerBonus {
 		return code, nil
 	}
@@ -168,7 +169,7 @@ func (s *Service) orderOptions(ctx context.Context, campaignID string, d *encoun
 	if code != rulesv1.DisabledReasonCode_DISABLED_REASON_CODE_UNSPECIFIED {
 		return code, nil
 	}
-	o, _, err := s.ownedOf(ctx, nil, campaignID, d.enc, d.cs, who)
+	o, _, err := s.ownedOf(ctx, nil, campaignID, v, d.enc, d.cs, who)
 	if err != nil {
 		return code, err
 	}
@@ -187,7 +188,7 @@ func (s *Service) commandBlocks(ctx context.Context, campaignID string, d *encou
 		if !ok || !who.ActsOnOwnerBonus || who.Defeated || !v.readsOrderOf(who) {
 			continue
 		}
-		o, _, err := s.ownedOf(ctx, nil, campaignID, d.enc, d.cs, who)
+		o, _, err := s.ownedOf(ctx, nil, campaignID, v, d.enc, d.cs, who)
 		if err != nil {
 			return err
 		}

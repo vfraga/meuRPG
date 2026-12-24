@@ -1319,7 +1319,7 @@ SELECT c.id, c.name, c.player_user_id, c.sheet,
        v.hit_points_current, v.hit_points_temporary, v.spell_slots_used,
        v.pact_slots_used, v.hit_dice_used, v.hit_dice_used_by_die, v.spell_slots_created, v.resources_used, v.revision, v.updated_at,
        ws.beast AS wild_shape_beast, ws.hp AS wild_shape_hp, v.familiar_sight_creature_id, v.familiar_sight_in_combat,
-       v.familiar_sight_conditions, v.hit_points_max_bonus, v.exhaustion_level, v.armor_class_base, c.active_states, v.attunement_open
+       v.familiar_sight_conditions, v.hit_points_max_bonus, v.exhaustion_level, v.armor_class_base, v.armor_class_min, c.active_states, v.attunement_open
 FROM characters AS c
 LEFT JOIN character_vitals AS v ON v.character_id = c.id
 LEFT JOIN character_wild_shapes AS ws ON ws.character_id = c.id
@@ -1355,6 +1355,7 @@ type GetVitalsRow struct {
 	HitPointsMaxBonus       *int32
 	ExhaustionLevel         *int32
 	ArmorClassBase          *int32
+	ArmorClassMin           *int32
 	ActiveStates            []byte
 	AttunementOpen          *bool
 }
@@ -1387,6 +1388,7 @@ func (q *Queries) GetVitals(ctx context.Context, arg GetVitalsParams) (GetVitals
 		&i.HitPointsMaxBonus,
 		&i.ExhaustionLevel,
 		&i.ArmorClassBase,
+		&i.ArmorClassMin,
 		&i.ActiveStates,
 		&i.AttunementOpen,
 	)
@@ -1398,7 +1400,7 @@ SELECT c.id, c.name, c.player_user_id, c.sheet,
        v.hit_points_current, v.hit_points_temporary, v.spell_slots_used,
        v.pact_slots_used, v.hit_dice_used, v.hit_dice_used_by_die, v.spell_slots_created, v.resources_used, v.revision, v.updated_at,
        ws.beast AS wild_shape_beast, ws.hp AS wild_shape_hp, v.familiar_sight_creature_id, v.familiar_sight_in_combat,
-       v.familiar_sight_conditions, v.hit_points_max_bonus, v.exhaustion_level, v.armor_class_base, c.active_states, v.attunement_open
+       v.familiar_sight_conditions, v.hit_points_max_bonus, v.exhaustion_level, v.armor_class_base, v.armor_class_min, c.active_states, v.attunement_open
 FROM characters AS c
 LEFT JOIN character_vitals AS v ON v.character_id = c.id
 LEFT JOIN character_wild_shapes AS ws ON ws.character_id = c.id
@@ -1434,6 +1436,7 @@ type GetVitalsWithDeadRow struct {
 	HitPointsMaxBonus       *int32
 	ExhaustionLevel         *int32
 	ArmorClassBase          *int32
+	ArmorClassMin           *int32
 	ActiveStates            []byte
 	AttunementOpen          *bool
 }
@@ -1467,6 +1470,7 @@ func (q *Queries) GetVitalsWithDead(ctx context.Context, arg GetVitalsWithDeadPa
 		&i.HitPointsMaxBonus,
 		&i.ExhaustionLevel,
 		&i.ArmorClassBase,
+		&i.ArmorClassMin,
 		&i.ActiveStates,
 		&i.AttunementOpen,
 	)
@@ -3616,7 +3620,7 @@ SELECT c.id, c.name, c.player_user_id, c.sheet,
        v.hit_points_current, v.hit_points_temporary, v.spell_slots_used,
        v.pact_slots_used, v.hit_dice_used, v.hit_dice_used_by_die, v.spell_slots_created, v.resources_used, v.revision, v.updated_at,
        ws.beast AS wild_shape_beast, ws.hp AS wild_shape_hp, v.familiar_sight_creature_id, v.familiar_sight_in_combat,
-       v.familiar_sight_conditions, v.hit_points_max_bonus, v.exhaustion_level, v.armor_class_base, c.active_states, v.attunement_open
+       v.familiar_sight_conditions, v.hit_points_max_bonus, v.exhaustion_level, v.armor_class_base, v.armor_class_min, c.active_states, v.attunement_open
 FROM characters AS c
 LEFT JOIN character_vitals AS v ON v.character_id = c.id
 LEFT JOIN character_wild_shapes AS ws ON ws.character_id = c.id
@@ -3648,6 +3652,7 @@ type ListVitalsRow struct {
 	HitPointsMaxBonus       *int32
 	ExhaustionLevel         *int32
 	ArmorClassBase          *int32
+	ArmorClassMin           *int32
 	ActiveStates            []byte
 	AttunementOpen          *bool
 }
@@ -3689,6 +3694,7 @@ func (q *Queries) ListVitals(ctx context.Context, campaignID string) ([]ListVita
 			&i.HitPointsMaxBonus,
 			&i.ExhaustionLevel,
 			&i.ArmorClassBase,
+			&i.ArmorClassMin,
 			&i.ActiveStates,
 			&i.AttunementOpen,
 		); err != nil {
@@ -4110,7 +4116,7 @@ type SetAttunementOpenParams struct {
 }
 
 // Opens or closes the window to attune a magic item: the first call creates the vitals row, as
-// SetVitalsArmorBase does. It leaves the revision of an existing row alone: the window is not a number of the vitals.
+// SetVitalsEffectArmor does. It leaves the revision of an existing row alone: the window is not a number of the vitals.
 func (q *Queries) SetAttunementOpen(ctx context.Context, arg SetAttunementOpenParams) error {
 	_, err := q.db.Exec(ctx, setAttunementOpen, arg.CharacterID, arg.Open, arg.Now)
 	return err
@@ -4476,33 +4482,40 @@ func (q *Queries) SetStoryEditing(ctx context.Context, arg SetStoryEditingParams
 	return i, err
 }
 
-const setVitalsArmorBase = `-- name: SetVitalsArmorBase :one
+const setVitalsEffectArmor = `-- name: SetVitalsEffectArmor :one
 INSERT INTO character_vitals
-    (character_id, armor_class_base, revision, updated_at)
-VALUES ($1, $2, 1, $3)
+    (character_id, armor_class_base, armor_class_min, revision, updated_at)
+VALUES ($1, $2, $3, 1, $4)
 ON CONFLICT (character_id) DO UPDATE SET
     armor_class_base = excluded.armor_class_base,
+    armor_class_min = excluded.armor_class_min,
     revision = character_vitals.revision + 1,
     updated_at = excluded.updated_at
 RETURNING revision, updated_at
 `
 
-type SetVitalsArmorBaseParams struct {
+type SetVitalsEffectArmorParams struct {
 	CharacterID    string
 	ArmorClassBase *int32
+	ArmorClassMin  *int32
 	Now            time.Time
 }
 
-type SetVitalsArmorBaseRow struct {
+type SetVitalsEffectArmorRow struct {
 	Revision  int32
 	UpdatedAt time.Time
 }
 
-// Sets the base armor class an effect that lasts gives a character (NULL: none): the first
+// Sets the base armor class and the armor class floor the effects that last give a character (NULL: none): the first
 // call creates the row, as UpsertVitals does, and every change bumps the revision.
-func (q *Queries) SetVitalsArmorBase(ctx context.Context, arg SetVitalsArmorBaseParams) (SetVitalsArmorBaseRow, error) {
-	row := q.db.QueryRow(ctx, setVitalsArmorBase, arg.CharacterID, arg.ArmorClassBase, arg.Now)
-	var i SetVitalsArmorBaseRow
+func (q *Queries) SetVitalsEffectArmor(ctx context.Context, arg SetVitalsEffectArmorParams) (SetVitalsEffectArmorRow, error) {
+	row := q.db.QueryRow(ctx, setVitalsEffectArmor,
+		arg.CharacterID,
+		arg.ArmorClassBase,
+		arg.ArmorClassMin,
+		arg.Now,
+	)
+	var i SetVitalsEffectArmorRow
 	err := row.Scan(&i.Revision, &i.UpdatedAt)
 	return i, err
 }

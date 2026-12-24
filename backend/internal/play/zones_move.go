@@ -84,7 +84,7 @@ func (s *Service) moveZoneIn(ctx context.Context, c *combatTx, m authz.Membershi
 			return nil, err
 		}
 	}
-	if err := s.relocate(ctx, c, z, terrain, to, currentMark(c), c.enc.Round); err != nil {
+	if err := s.relocate(ctx, c, z, terrain, grid.Space{At: to}, currentMark(c), c.enc.Round); err != nil {
 		return nil, err
 	}
 	if err := touch(ctx, c); err != nil {

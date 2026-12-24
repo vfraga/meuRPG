@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"slices"
-	"strings"
 
 	"github.com/jackc/pgx/v5"
 
@@ -15,6 +14,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/effectmods"
 	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/shaping"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
@@ -288,13 +288,13 @@ func (s *Service) hitSave(ctx context.Context, c *combatTx, u hitUse, st playdb.
 		dc = *st.SaveDc
 	}
 	re := riderEvent{Choice: choiceApply, Result: riderSaved, DC: dc, OwnersOnly: true}
-	saved, err := s.rollRiderSave(ctx, c, u.m, u.target, mod.Save, mod.OnFailConditions, dc, &re)
+	saved, err := s.rollRiderSave(ctx, c, u.m, u.cs, u.target, mod.Save, mod.OnFailConditions, dc, &re)
 	if err != nil {
 		return err
 	}
 	var conds []string
 	if !saved {
-		if conds, err = s.hitConditions(ctx, c, u.target, mod.OnFailConditions); err != nil {
+		if conds, err = s.hitConditions(ctx, c, u.attacker, u.target, mod.OnFailConditions); err != nil {
 			return err
 		}
 		if len(conds) > 0 {
@@ -338,17 +338,8 @@ func (s *Service) noteHitSave(ctx context.Context, c *combatTx, u hitUse, st pla
 	if err != nil {
 		return err
 	}
-	re.ConditionName, re.Duration = hitConditionText(names, conds), hitConditionDuration(mod)
+	re.ConditionName, re.Duration = shaping.HitConditionText(names, conds), hitConditionDuration(mod)
 	return nil
-}
-
-// hitConditionText is the names of the conditions a failed save gave, for the line of the save.
-func hitConditionText(names func(string) string, conds []string) string {
-	out := make([]string, len(conds))
-	for i, k := range conds {
-		out[i] = names(k)
-	}
-	return strings.Join(out, ", ")
 }
 
 // The words of how long the conditions of a failed save last when they hold as long as the spell; the neutral words are
@@ -379,8 +370,8 @@ func (s *Service) hitSaveLine(ctx context.Context, c *combatTx, u hitUse, st pla
 	return nil
 }
 
-// hitConditions are the conditions of the list the target is not immune to.
-func (s *Service) hitConditions(ctx context.Context, c *combatTx, target playdb.Combatant, conds []string) ([]string, error) {
+// hitConditions are the conditions of the list the target is not immune to, nor warded from the attacker's.
+func (s *Service) hitConditions(ctx context.Context, c *combatTx, attacker, target playdb.Combatant, conds []string) ([]string, error) {
 	states, err := s.readStates(ctx, c.tx, c.enc.ID)
 	if err != nil {
 		return nil, err
@@ -391,7 +382,11 @@ func (s *Service) hitConditions(ctx context.Context, c *combatTx, target playdb.
 		if err != nil {
 			return nil, err
 		}
-		if !immune && !combat.ImmuneTo(effectModsOf(states, target.ID), k) {
+		kept, err := s.wardKeeps(ctx, c, attacker, target, k)
+		if err != nil {
+			return nil, err
+		}
+		if !immune && !kept && !combat.ImmuneTo(effectModsOf(states, target.ID), k) {
 			out = append(out, k)
 		}
 	}

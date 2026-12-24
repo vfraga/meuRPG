@@ -8,6 +8,7 @@ import (
 	"slices"
 
 	charactersv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/characters/v1"
+	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
 )
@@ -268,4 +269,15 @@ func NextMove(states []State, inPlay []bool, tokenHidden bool) (Move, int) {
 		return Pass, cur
 	}
 	return Stand, -1
+}
+
+// RollKindOf is the kind of roll a Cutting Words trigger names; an attack when it names none.
+func RollKindOf(roll string) playv1.ReactionRollKind {
+	switch roll {
+	case "damage":
+		return playv1.ReactionRollKind_REACTION_ROLL_KIND_DAMAGE
+	case "test":
+		return playv1.ReactionRollKind_REACTION_ROLL_KIND_TEST
+	}
+	return playv1.ReactionRollKind_REACTION_ROLL_KIND_ATTACK
 }

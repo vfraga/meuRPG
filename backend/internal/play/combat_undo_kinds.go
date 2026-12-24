@@ -12,6 +12,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/command"
 	"github.com/PuraFome/meuRPG/backend/internal/play/coverwire"
+	"github.com/PuraFome/meuRPG/backend/internal/play/damagesteps"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
@@ -217,9 +218,11 @@ func (u *undoer) putShape(ctx context.Context, who playdb.Combatant, want *shape
 	}
 	// A form that comes back is in the air or not as it was when it ended.
 	if air, ok := u.c.endedAir[who.ID]; ok && want != nil && formChanged {
-		return restored, putAirBack(ctx, u.c, map[string]bool{who.ID: air})
+		if err := putAirBack(ctx, u.c, map[string]bool{who.ID: air}); err != nil {
+			return nil, err
+		}
 	}
-	return restored, nil
+	return restored, u.s.relayZones(ctx, u.c, who, followResize)
 }
 
 // putCreatureOrVitals puts back the hit points of a combatant: an NPC or a creature
@@ -270,6 +273,9 @@ func (u *undoer) attackRolled(ctx context.Context, ev actionEvent) error {
 		return err
 	}
 	if err := u.parryBack(ctx, ev); err != nil {
+		return err
+	}
+	if err := u.duplicatesBack(ctx, ev.Duplicate); err != nil {
 		return err
 	}
 	if who, ok := u.find(ev.Actor); ok {
@@ -601,7 +607,7 @@ func (u *undoer) damageApplied(ctx context.Context, ev actionEvent) error {
 	}
 	u.keep(after)
 	if ev.Relentless { // the use of Relentless Endurance comes back with the hit points
-		if err := u.spendResourceBack(ctx, who, resRelentlessEndurance); err != nil {
+		if err := u.spendResourceBack(ctx, who, damagesteps.ResRelentlessEndurance); err != nil {
 			return err
 		}
 	}
@@ -1109,6 +1115,11 @@ func (u *undoer) castRevealBack(ctx context.Context, _ playdb.Combatant, ev acti
 // castHitsBack deletes the pending damages the cast opened and puts back what a
 // spell that read hit points changed at once.
 func (u *undoer) castHitsBack(ctx context.Context, _ playdb.Combatant, ev actionEvent) error {
+	for _, h := range slices.Backward(ev.Hits) { // the rays took duplicates one by one
+		if err := u.duplicatesBack(ctx, h.Duplicate); err != nil {
+			return err
+		}
+	}
 	for _, h := range ev.Hits {
 		if err := putPushedBack(ctx, u.c, h.Pushed); err != nil {
 			return err

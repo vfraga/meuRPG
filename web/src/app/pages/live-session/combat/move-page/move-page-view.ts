@@ -2,6 +2,7 @@ import {
   type Combatant,
   type GetMoveOptionsResponse,
   MoveRefusal,
+  type ReachableSquare,
 } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import type { Square } from '../../../../core/combat/combat-grid';
 import type { JumpMode } from '../../../../core/combat/jump-plan';
@@ -44,6 +45,11 @@ const refused = (title: string, detail: string): MoveSummary => ({
   warning: '',
   trap: '',
 });
+
+/** The warning of a move that ends squeezed or pays for squeezing. */
+function squeezeOf(square: ReachableSquare): Pick<MoveSummary, 'squeeze'> {
+  return square.endsSqueezed || square.squeezeExtraDft > 0 ? { squeeze: true } : {};
+}
 
 /** What the page knows about the jump that is picked. */
 export interface JumpScene {
@@ -137,6 +143,7 @@ function longJumpSummary(scene: JumpScene): MoveSummary {
   const names = read?.kind === 'ok' ? provokedBy(read.square, scene.combatants) : [];
   return {
     kind: 'ok',
+    ...(read?.kind === 'ok' ? squeezeOf(read.square) : {}),
     title: `Saltar ${metersFixed(scene.cost / DFT_PER_FT)}`,
     detail: jumpCardText(
       scene.cost,
@@ -178,6 +185,7 @@ export function walkSummary(
         .join(' '),
       warning: names.length > 0 ? provokeWarning(names) : '',
       trap: v.square.knownTrapName,
+      ...squeezeOf(v.square),
       ...(extra.parts.length > 0 ? { extra } : {}),
     };
   }
@@ -264,39 +272,41 @@ const HALF = 0.5;
 /** A square and a half of margin around a square kept in view, for its label. */
 const MARGIN_SQUARES = 1.5;
 
-/** Where to scroll so the square is in the middle of the visible part. */
+/** Where to scroll so the space of `side` squares whose top left is `sq` is in the middle of the visible part. */
 export function centreScroll(
   sq: Square,
   cell: number,
   box: ScrollBox,
+  side = 1,
 ): { left: number; top: number } {
   return {
-    left: Math.max(0, (sq.col + HALF) * cell - box.width / 2),
-    top: Math.max(0, (sq.row + HALF) * cell - box.height / 2),
+    left: Math.max(0, (sq.col + side * HALF) * cell - box.width / 2),
+    top: Math.max(0, (sq.row + side * HALF) * cell - box.height / 2),
   };
 }
 
-/** One axis of keeping a square in view: `from` is the square's edge, `at` where the box is scrolled to. */
-function keepAxis(from: number, cell: number, pad: number, at: number, size: number): number {
+/** One axis of keeping a space in view: `from` is its edge, `long` its length, `at` where the box is scrolled to. */
+function keepAxis(from: number, long: number, pad: number, at: number, size: number): number {
   if (from - pad < at) {
     return Math.max(0, from - pad);
   }
-  if (from + cell + pad > at + size) {
-    return from + cell + pad - size;
+  if (from + long + pad > at + size) {
+    return from + long + pad - size;
   }
   return at;
 }
 
-/** Where to scroll to bring the square into view when it is not, with a square and a half of margin for its label. */
+/** Where to scroll to bring a space (`side` squares from `sq`) into view when it is not, with a square and a half of margin for its label. */
 export function keepInViewScroll(
   sq: Square,
   cell: number,
   box: ScrollBox,
+  side = 1,
 ): { left: number; top: number } {
   const pad = cell * MARGIN_SQUARES;
   return {
-    left: keepAxis(sq.col * cell, cell, pad, box.left, box.width),
-    top: keepAxis(sq.row * cell, cell, pad, box.top, box.height),
+    left: keepAxis(sq.col * cell, side * cell, pad, box.left, box.width),
+    top: keepAxis(sq.row * cell, side * cell, pad, box.top, box.height),
   };
 }
 
@@ -434,4 +444,9 @@ export function cappedMovement(fetched: number | undefined, live: number | undef
     return live ?? 0;
   }
   return live === undefined ? fetched : Math.min(fetched, live);
+}
+
+/** A long jump whose move is fine but warns: it leaves an enemy's reach, so Desengajar may be chosen with it. */
+export function provokesOnJump(jumping: boolean, kind: JumpMode, summary: MoveSummary): boolean {
+  return jumping && kind === 'long' && summary.kind === 'ok' && !!summary.warning;
 }

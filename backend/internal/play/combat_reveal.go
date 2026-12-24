@@ -7,6 +7,8 @@ import (
 	"slices"
 	"uuid"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/shaping"
+
 	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
 
@@ -15,7 +17,6 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
-	"github.com/PuraFome/meuRPG/backend/internal/play/sight"
 )
 
 // Hidden creatures an area spell hits (RN-10, RN-20, table rule
@@ -51,7 +52,7 @@ func (s *Service) settleHidden(ctx context.Context, c *combatTx, m authz.Members
 	if !v.master {
 		choice = nil // a player never chooses (a request that tried was refused at its start)
 	}
-	reveal, ask := sight.RevealDecision(c.rules.HiddenAreaHits, choice)
+	reveal, ask := shaping.RevealDecision(c.rules.HiddenAreaHits, choice)
 	if ask { // the question lists a hidden creature whose save waits quietly too
 		hit = append(hit, waiting...)
 	}

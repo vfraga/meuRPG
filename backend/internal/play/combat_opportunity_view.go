@@ -40,10 +40,12 @@ func (s *Service) offerForViewer(ctx context.Context, m authz.Membership, d *enc
 	reactor, ok2 := combatantByID(d.cs, o.ReactorID)
 	// The mover is judged on the square it left: a retreating NPC the player saw
 	// leave still has the offer for their reactor, though they do not see it now.
+	var ground grid.Terrain
 	if ok1 {
-		mover = offerMoverFor(d.cs, v, mover, o)
+		ground = s.groundNow(ctx, m.CampaignID, d.enc, spreadOf(nil, mover, false))
+		mover = offerMoverFor(ground, d.cs, v, mover, o)
 	}
-	if !ok1 || !ok2 || !v.seesAtOffer(mover, o) {
+	if !ok1 || !ok2 || !v.seesAtOffer(ground, mover, o) {
 		return nil, false
 	}
 	answers := v.master || v.owns(reactor)
@@ -86,7 +88,7 @@ func (s *Service) reactorMeleeAttacks(ctx context.Context, campaignID string, re
 // viewer sees (RN-10): a hidden one is never named. Nothing off the mover's turn
 // (a placement offers nothing) and nothing after Disengage. Only the master's warning
 // asks who senses the mover: a player's tells nothing of senses, hides or invisibility.
-func (s *Service) markProvokes(ctx context.Context, m authz.Membership, enc playdb.Encounter, cs []playdb.Combatant, who playdb.Combatant, v combatViewer, f *fogSight, out *playv1.GetMoveOptionsResponse) error {
+func (s *Service) markProvokes(ctx context.Context, m authz.Membership, enc playdb.Encounter, cs []playdb.Combatant, who playdb.Combatant, v combatViewer, f *fogSight, ground grid.Terrain, out *playv1.GetMoveOptionsResponse) error {
 	if !actsNow(enc, who) || len(out.Reachable) == 0 {
 		return nil
 	}
@@ -102,7 +104,7 @@ func (s *Service) markProvokes(ctx context.Context, m authz.Membership, enc play
 		reactors = slices.DeleteFunc(reactors, func(r candidate) bool { return !e.seesMover(r.who, who, cs, r.sheet.Senses) })
 	}
 	for _, r := range out.Reachable {
-		for _, p := range provokedBy(reactors, squareOfCombatant(who), grid.Square{Col: int(r.Col), Row: int(r.Row)}) {
+		for _, p := range provokedBy(ground, reactors, spaceOf(cs, who), grid.Square{Col: int(r.Col), Row: int(r.Row)}) {
 			r.ProvokesReactorIds = append(r.ProvokesReactorIds, p.reactor.ID)
 		}
 	}
@@ -111,11 +113,11 @@ func (s *Service) markProvokes(ctx context.Context, m authz.Membership, enc play
 
 // offerMoverFor is the mover of an offer as the viewer reads it: a mount the player does not see leaves them its rider, when they see that
 // (RN-10), so the offer is the rider's.
-func offerMoverFor(cs []playdb.Combatant, v combatViewer, mover playdb.Combatant, o playdb.OpportunityOffer) playdb.Combatant {
-	if v.seesAtOffer(mover, o) {
+func offerMoverFor(ground grid.Terrain, cs []playdb.Combatant, v combatViewer, mover playdb.Combatant, o playdb.OpportunityOffer) playdb.Combatant {
+	if v.seesAtOffer(ground, mover, o) {
 		return mover
 	}
-	if rider := riderOf(cs, mover.ID); rider != nil && v.seesAtOffer(*rider, o) {
+	if rider := riderOf(cs, mover.ID); rider != nil && v.seesAtOffer(ground, *rider, o) {
 		return *rider
 	}
 	return mover

@@ -116,7 +116,8 @@ pinned_tests() {
       "TestACreatureGrappleShowsThePlayersNeitherTheEscapeDCNorTheStatBlock 1" \
       "TestTurnUndeadStoredWithoutRecordsListsWhatItsMarkSays 1" \
       "TestAHitEffectOfAPublicSpellKeepsItsNumbersFromThePlayers 1" \
-      "TestTheMastersAnswerToAHeldCastReadsTheSameToThePlayersWhateverItWas 2" \
+      "TestTurnUndeadListsTheUndeadEachReaderMayRead 1" \
+      "TestRN10_ASourceFromAHiddenEffectReadsAsAnotherSourceOnEveryRoad 2" \
       "TestAMountsDismountNeverNamesAHiddenCreature 2" \
       "TestATableCreatureInTheCombatShowsThePlayersNoStatBlock 2" \
       "TestTheTargetsOfAHeldSpellAreTheOwnersAndTheMasters 2" \
@@ -130,6 +131,8 @@ pinned_tests() {
       "TestAPlayersSinceSeqAnswerIgnoresWhatTheyCannotSee 6" \
       "TestAHeldSearchMovesAThirdPlayersNumberLikeOneThatIsNot 7" \
       "TestAnEffectLineOfTargetsAReaderMayNotReadIsNeitherHeardNorCounted 7" \
+      "TestTheMastersAnswerToAHeldCastReadsTheSameToThePlayersWhateverItWas 7" \
+      "TestPreserveLifeResultFollowsTheCreaturesItsReaderMayRead 7" \
       "TestAPassedAndAResistedSaveReadTheSameToThePlayers 7" \
       "TestAChoiceIsCompleteWithAsManyPicksAsAPlayerMayMakeToday 7" ;;
     migrations) echo "TestMigrationsUpDownUp 1" ;;

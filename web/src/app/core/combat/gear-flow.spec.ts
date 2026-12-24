@@ -225,3 +225,32 @@ describe('the two-handed consequence', () => {
     expect(shieldBackAc([shield, drawn], false)).toBeNull();
   });
 });
+
+describe('the gear of a combat under a floor of the armor class (Pele de Árvore)', () => {
+  it.each([
+    [13, 0, 'CA 15 → 13'],
+    [13, 14, 'CA 15 → 14'],
+    [13, 16, 'a CA continua 16'],
+  ])('warns of the two-handed weapon (%i under a floor of %i)', (after, floor, words) => {
+    const gear = [shield, { ...bow, armorClassIfToggled: after }];
+    expect(twoHandedWarnings(gear, 15, floor).map((w) => w.text)).toEqual([
+      `Sacar o Arco longo desativa o escudo: ${words}.`,
+    ]);
+  });
+
+  it('says the floor in the result sentence after a change', async () => {
+    const f = TestBed.runInInjectionContext(
+      () =>
+        new GearFlow({
+          client: { read: () => Promise.resolve(read()), set: () => Promise.resolve() },
+          campaignId: () => 'c1',
+          characterId: () => 'ch1',
+          signature: () => '',
+          armorClassMin: () => 16,
+        }),
+    );
+    await f.load();
+    await f.toggle(sword.key, false);
+    expect(f.notice()).toBe('Guardado: Espada longa. Classe de armadura 16.');
+  });
+});

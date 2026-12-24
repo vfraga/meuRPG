@@ -366,63 +366,68 @@ func reachable(edges map[string]map[string]string, from string) map[string]bool 
 // with the other play subpackages it may import. A subpackage that is not here, and is not one of
 // playSeamPackages, fails the test, so a new one is added on purpose with its place in the order.
 var playSubpackages = map[string][]string{
-	"battleplan":   {},                  // what a request of the encounter builder may hold, how a saved encounter is written and read, its refusals
-	"castrow":      {},                  // the row of a cast made outside a combat: its audience and who reads it, the spell's duration and rest, the dice faces, the API names
-	"contestopts":  {},                  // the grapple, shove, Hide and Help of a combatant's turn options
-	"against":      {},                  // what a saving throw is against, from its source: a spell, an effect that lasts or a trap
-	"advantage":    {},                  // the modes, the source kinds of the API and the sentence of each source
-	"consumable":   {},                  // the dice, the healing, the resistance and the payload of the use of a consumable
-	"deathsave":    {},                  // the outcomes of a death saving throw and what a d20 does to it
-	"damagesteps":  {},                  // what a damage lands as after the target's modifiers, the stored steps and their text
-	"effectmods":   {},                  // the modifiers and the definition of a catalog effect as one cast makes them
-	"effecttext":   {},                  // the words of an effect: the title, the whole length and the time left of its card, and the note on a hit's part
-	"freeroll":     {},                  // the free dice roller's roll: what may be asked, the dice, its words, its event's payload and its proto
-	"infusion":     {},                  // the session event kinds of an Artificer's infusions, their payload and the characters a change names
-	"mount":        {},                  // the turn options of a mount that carries a rider, over plain values
-	"steed":        {},                  // the rules of Find Steed over plain values: the spells that reach the steed, its notes, the Intelligence floor
-	"cutting":      {},                  // the rules of Cutting Words on an NPC check over plain values: the bards asked, their sight, the asks and the settled total
-	"autopass":     {},                  // the idempotency key of a reaction window's automatic pass, as the master's screen derives it
-	"aid":          {},                  // the arithmetic of Aid's bonus to the hit point maximum: what a new Aid raises, what an ending one takes back
-	"copies":       {},                  // the labels of the copies of a creature in a combat: "Goblin 1", "Goblin 2", the longest label
-	"moving":       {},                  // the arithmetic of movement over plain values: the speeds, the cost of standing up, the jumps and the squares in reach
-	"tvstage":      {},                  // what the table screen shows: the screen of the mirror order or of the pin, whether a map may go to the TV and the items of the master's panel
-	"landing":      {},                  // the square a teleport puts its caster on: what refuses it, what makes the cast fail and the sentence of the cause
-	"wall":         {},                  // a wall (Wall of Fire) over plain values: the line or ring a caster lays, its geometry and the reading of a request's or a row's wall
-	"heldmsg":      {},                  // the messages of a held action: what its kept request says, the response of its answer
-	"vitalsdiff":   {},                  // what a change of a character's vitals asks and ends, and the payload of a correction's event
-	"tvline":       {},                  // the sentence of a combat log entry on the table screen
-	"reach":        {},                  // how far a spell or an attack reaches, in a combat and out of one, the words that say a target is not in reach and the marking of the Distant Spell range
-	"sight":        {},                  // whether a creature sees another now, over its senses, its conditions and the subject's, and the map's answer
-	"sourcenames":  {},                  // the messages of an answer that name a feature next to its content key
-	"apiwords":     {},                  // the API's names and the sentences of plain values
-	"waitline":     {},                  // what the open windows a member does not answer say of the wait
-	"sunlit":       {},                  // the squares of a combat the sunlight reaches, as the master's request changes them
-	"statblock":    {"reach"},           // the actions of a stat block over plain values: the one a sheet attack was made from, its texts and who it lists
-	"settling":     {},                  // what a change made outside a combat's write read before its transaction, against what the transaction found
-	"zonedef":      {"wall"},            // the catalog of the spell zones: what each does and the form a zone row stores
-	"spellreason":  {},                  // the sentence of a disabled spell of a turn's options, with the spell's name
-	"rulewarn":     {},                  // the master's warning over plain values: the rules a call breaks, the ones confirmed and what the event keeps
-	"latejoin":     {},                  // what the undo of a running fight's entry and initiative keeps
-	"loglines":     {},                  // what the kind of a combat log line says: who reads it, when the master acted for a player, its round group
-	"puzzlerules":  {},                  // a puzzle's limits and the checks of an imported one
-	"spelloptions": {"vitalsdiff"},      // the cast options of a character's table features: which fit a spell, the sheet's list and the damage they change
-	"floors":       {},                  // the lowest number a die counts as: Reliable Talent and the table's minimum on a d20 and on the damage dice
-	"lucky":        {},                  // the die the halfling's Lucky rolls again, over plain values
-	"traprolls":    {"floors", "lucky"}, // what a fired trap rolls against the creatures it caught, over plain values
-	"critdice":     {},                  // the extra weapon dice of Brutal Critical and Savage Attacks on a critical hit
-	"favorwords":   {},                  // the words of the combat log's lines about the Inspiration, for each reader
-	"nudge":        {},                  // when each character was last nudged by the master, and the cooldown
-	"rollbonus":    {"damagesteps"},     // the fixed bonuses effects add to a roll: their sum and the sources that show them
-	"featurepay":   {},                  // whether a spell slot may pay a table feature's summon in place of a use
-	"eventkeys":    {},                  // what tells a retry of a write from another one, and the cut of a list that must fit an event
-	"summoned":     {},                  // what a casting that brings creatures records: the source, the casting and the spell of its concentration
-	"command":      {},                  // when a creature does what its owner gives it: the attack a warlock gives up to the familiar of the Pact of the Chain, and options turned off with a reason
-	"seat":         {},                  // where a creature that its owner's bonus action commands sits, when it is in the turn
-	"coverwire":    {},                  // a cover as the API says it, and taking it off what an attacker ignores it for
-	"puzzlewire":   {},                  // a puzzle of the rules as the messages of the API, and back
-	"resourcepool": {},                  // a character's resource pools read from its vitals, and a combatant of the combat as the API says it
-	"featureuse":   {},                  // a feature's use read from a sheet and from the options of a turn
-	"critrule":     {},                  // the table's critical rule as the rules and the API read it
+	"battleplan":   {},                           // what a request of the encounter builder may hold, how a saved encounter is written and read, its refusals
+	"castrow":      {"effecttext"},               // the row of a cast made outside a combat: its audience and who reads it, the spell's duration and rest, the dice faces, the API names
+	"contestopts":  {},                           // the grapple, shove, Hide and Help of a combatant's turn options
+	"against":      {},                           // what a saving throw is against, from its source: a spell, an effect that lasts or a trap
+	"advantage":    {},                           // the modes, the source kinds of the API and the sentence of each source
+	"consumable":   {},                           // the dice, the healing, the resistance and the payload of the use of a consumable
+	"deathsave":    {},                           // the outcomes of a death saving throw and what a d20 does to it
+	"damagesteps":  {},                           // what a damage lands as after the target's modifiers, the stored steps and their text
+	"effectmods":   {"enchant"},                  // the modifiers and the definition of a catalog effect as one cast makes them
+	"effecttext":   {"effectmods"},               // the words of an effect: the title, the whole length and the time left of its card, the note on a hit's part and the line of a cast's result
+	"freeroll":     {},                           // the free dice roller's roll: what may be asked, the dice, its words, its event's payload and its proto
+	"infusion":     {},                           // the session event kinds of an Artificer's infusions, their payload and the characters a change names
+	"mount":        {},                           // the turn options of a mount that carries a rider, over plain values
+	"steed":        {},                           // the rules of Find Steed over plain values: the spells that reach the steed, its notes, the Intelligence floor
+	"cutting":      {},                           // the rules of Cutting Words on an NPC check over plain values: the bards asked, their sight, the asks and the settled total
+	"autopass":     {},                           // the idempotency key of a reaction window's automatic pass, as the master's screen derives it
+	"aid":          {},                           // the arithmetic of Aid's bonus to the hit point maximum: what a new Aid raises, what an ending one takes back
+	"copies":       {},                           // the labels of the copies of a creature in a combat: "Goblin 1", "Goblin 2", the longest label
+	"moving":       {},                           // the arithmetic of movement over plain values: the speeds, the cost of standing up, the jumps and the squares in reach
+	"tvstage":      {},                           // what the table screen shows: the screen of the mirror order or of the pin, whether a map may go to the TV and the items of the master's panel
+	"landing":      {},                           // the square a teleport puts its caster on: what refuses it, what makes the cast fail and the sentence of the cause
+	"wall":         {},                           // a wall (Wall of Fire) over plain values: the line or ring a caster lays, its geometry and the reading of a request's or a row's wall
+	"heldmsg":      {},                           // the messages of a held action: what its kept request says, the response of its answer
+	"vitalsdiff":   {},                           // what a change of a character's vitals asks and ends, and the payload of a correction's event
+	"tvline":       {},                           // the sentence of a combat log entry on the table screen
+	"reach":        {},                           // how far a spell or an attack reaches, in a combat and out of one, the words that say a target is not in reach and the marking of the Distant Spell range
+	"sight":        {},                           // whether a creature sees another now, over its senses, its conditions and the subject's, and the map's answer
+	"sourcenames":  {},                           // the messages of an answer that name a feature next to its content key
+	"apiwords":     {},                           // the API's names and the sentences of plain values
+	"waitline":     {},                           // what the open windows a member does not answer say of the wait
+	"sunlit":       {},                           // the squares of a combat the sunlight reaches, as the master's request changes them
+	"statblock":    {"reach"},                    // the actions of a stat block over plain values: the one a sheet attack was made from, its texts and who it lists
+	"enchant":      {},                           // a spell cast on a weapon (Magic Weapon): which weapons it takes, the bonus on their attack lines and what the card says
+	"mirror":       {},                           // Mirror Image's duplicates: the number the d20 needs, a duplicate's armor class, what one attack does to them and what each viewer reads of it
+	"puzzlekinds":  {"apiwords", "puzzlereason"}, // the kinds of puzzle: how each checks what the master wrote, starts, moves, is solved, and its fewest moves
+	"shaping":      {},                           // what play works out from plain values alone: a start's digest, a sheet's names, a spell's dice and a cast's reveal
+	"settling":     {},                           // what a change made outside a combat's write read before its transaction, against what the transaction found
+	"zonedef":      {"wall"},                     // the catalog of the spell zones: what each does and the form a zone row stores
+	"spellreason":  {},                           // the sentence of a disabled spell of a turn's options, with the spell's name
+	"rulewarn":     {},                           // the master's warning over plain values: the rules a call breaks, the ones confirmed and what the event keeps
+	"spelloptions": {"vitalsdiff"},               // the cast options of a character's table features: which fit a spell, the sheet's list and the damage they change
+	"latejoin":     {},                           // what the undo of a running fight's entry and initiative keeps
+	"loglines":     {},                           // what the kind of a combat log line says: who reads it, when the master acted for a player, its round group
+	"puzzlerules":  {},                           // a puzzle's limits and the checks of an imported one
+	"floors":       {},                           // the lowest number a die counts as: Reliable Talent and the table's minimum on a d20 and on the damage dice
+	"lucky":        {},                           // the die the halfling's Lucky rolls again, over plain values
+	"traprolls":    {"floors", "lucky"},          // what a fired trap rolls against the creatures it caught, over plain values
+	"critdice":     {},                           // the extra weapon dice of Brutal Critical and Savage Attacks on a critical hit
+	"favorwords":   {},                           // the words of the combat log's lines about the Inspiration, for each reader
+	"nudge":        {},                           // when each character was last nudged by the master, and the cooldown
+	"rollbonus":    {"damagesteps"},              // the fixed bonuses effects add to a roll: their sum and the sources that show them
+	"space":        {},                           // the room a creature's space takes on the grid: who holds each square, the master's refusals and the nearest free place
+	"conditions":   {},                           // a combatant's list of conditions with some added or taken off
+	"puzzlereason": {},                           // the reason of the API for an error of rules/puzzle
+	"featurepay":   {},                           // whether a spell slot may pay a table feature's summon in place of a use
+	"summoned":     {},                           // what a casting that brings creatures records: the source, the casting and the spell of its concentration
+	"command":      {},                           // when a creature does what its owner gives it: the attack a warlock gives up to the familiar of the Pact of the Chain, and options turned off with a reason
+	"seat":         {},                           // where a creature that its owner's bonus action commands sits, when it is in the turn
+	"coverwire":    {},                           // a cover as the API says it, and taking it off what an attacker ignores it for
+	"resourcepool": {},                           // a character's resource pools read from its vitals, and a combatant of the combat as the API says it
+	"featureuse":   {},                           // a feature's use read from a sheet and from the options of a turn
+	"critrule":     {},                           // the table's critical rule as the rules read it
 }
 
 // playSeamPackages are the subpackages of play that are not moved logic: the seam to other modules, the live hub, the

@@ -13,7 +13,9 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/damagesteps"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
+	"github.com/PuraFome/meuRPG/backend/internal/play/mirror"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/shaping"
 	"github.com/PuraFome/meuRPG/backend/internal/play/vitalsdiff"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
@@ -92,15 +94,6 @@ func powerAttackRule(p link.PowerAttack) rules.PowerAttack {
 	}
 }
 
-// powerAttackLine is the attack line of the sheet as the weapon filter reads it.
-func powerAttackLine(a link.Attack) rules.Attack {
-	line := rules.Attack{Melee: a.Melee, Properties: a.Properties, Proficient: a.Proficient}
-	if a.Weapon && !a.Spell {
-		line.Kind = "weapon"
-	}
-	return line
-}
-
 // checkPowerAttack checks the trade the request names goes on this attack: a weapon attack of a player's character
 // that has the feature, whose weapon filter accepts the line, and a use of its resource left. Nothing is spent here.
 func (f *attackFlow) checkPowerAttack(ctx context.Context) error {
@@ -119,7 +112,7 @@ func (f *attackFlow) checkPowerAttack(ctx context.Context) error {
 	if pin := f.req.GetPowerAttackPin(); pin != nil { // the roll was held: its numbers stay as they were
 		p.NamePT, p.AttackPenalty, p.DamageBonus, p.Resource = pin.GetNamePt(), int(pin.GetPenalty()), int(pin.GetDamageBonus()), pin.GetResource()
 	}
-	if ok, why := powerAttackRule(p).Allows(powerAttackLine(f.attack)); !ok {
+	if ok, why := powerAttackRule(p).Allows(shaping.PowerAttackLine(f.attack)); !ok {
 		return connect.NewError(connect.CodeInvalidArgument, errors.New(why))
 	}
 	if p.Resource != "" {
@@ -140,14 +133,20 @@ func (f *attackFlow) checkPowerAttack(ctx context.Context) error {
 }
 
 // pinnedRequest is the request a roll that waits keeps: as sent, with the trade as it is now, so the answer settles on
-// these numbers and not on what the sheet says by then (RollAttackRequest.power_attack_pin).
+// these numbers and not on what the sheet says by then (RollAttackRequest.power_attack_pin), and with the duplicates' d20,
+// typed or rolled (duplicate_pin).
 func (f *attackFlow) pinnedRequest() *playv1.RollAttackRequest {
-	if f.power == nil {
+	if f.power == nil && f.dup == nil {
 		return f.req
 	}
 	pinned, _ := proto.Clone(f.req).(*playv1.RollAttackRequest)
-	pinned.PowerAttackPin = &playv1.PowerAttackPin{
-		NamePt: f.power.NamePT, Penalty: conv.Int32(f.power.AttackPenalty), DamageBonus: conv.Int32(f.power.DamageBonus), Resource: f.power.Resource,
+	if f.power != nil {
+		pinned.PowerAttackPin = &playv1.PowerAttackPin{
+			NamePt: f.power.NamePT, Penalty: conv.Int32(f.power.AttackPenalty), DamageBonus: conv.Int32(f.power.DamageBonus), Resource: f.power.Resource,
+		}
+	}
+	if f.dup != nil { // the duplicates' d20 is rolled once
+		pinned.DuplicatePin = mirror.Pin(f.dup)
 	}
 	return pinned
 }
@@ -201,7 +200,7 @@ func (s *Service) listPowerAttacks(ctx context.Context, who playdb.Combatant, re
 		if i < 0 {
 			continue
 		}
-		line := powerAttackLine(sheet.Attacks[i])
+		line := shaping.PowerAttackLine(sheet.Attacks[i])
 		for _, p := range sheet.Traits.PowerAttacks {
 			if ok, _ := powerAttackRule(p).Allows(line); !ok {
 				continue

@@ -8,10 +8,8 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"strings"
 	"sync"
 	"time"
-	"unicode/utf8"
 
 	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
@@ -23,6 +21,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/safego"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/puzzlekinds"
 )
 
 // Puzzles (MR-038, RN-27): the master makes them in the
@@ -32,7 +31,7 @@ import (
 //   - puzzles.go: this file, the pieces every kind and every call share: the
 //     stored forms, the errors, the checks on what the master writes, the stream
 //     hint.
-//   - puzzles_kinds.go: one puzzleKind per kind (lights, lock, pillars, riddle,
+//   - puzzles_kinds.go: one puzzlekinds.Kind per kind (lights, lock, pillars, riddle,
 //     sequence, cipher), the only place that knows what a kind is.
 //   - puzzles_rules.go: what is the same for every kind and is the master's to set:
 //     "Ao errar" (a trap, the attempts, the limits), the hints won by a skill check
@@ -258,6 +257,20 @@ func puzzleInvalid(reason playv1.PuzzleInvalidReason, field, msg string) error {
 	return err
 }
 
+// puzzleRefused is what a kind refused as puzzleInvalid; any other error, and none, as it is.
+func puzzleRefused(err error) error {
+	if r, ok := errors.AsType[*puzzlekinds.RefusalError](err); ok {
+		return puzzleInvalid(r.Reason, r.Field, r.Msg)
+	}
+	return err
+}
+
+// checkedText is puzzlekinds.CheckedText with its refusal as the app reads it.
+func checkedText(raw string, lo, hi int, reason playv1.PuzzleInvalidReason, field string) (string, error) {
+	text, err := puzzlekinds.CheckedText(raw, lo, hi, reason, field)
+	return text, puzzleRefused(err)
+}
+
 func errNoOpenSessionForPuzzle() error {
 	return puzzleBlocked(playv1.PuzzleBlockedReason_PUZZLE_BLOCKED_REASON_NO_OPEN_SESSION, "the campaign has no open game session")
 }
@@ -305,7 +318,7 @@ func fromJSON(b []byte, m proto.Message) error {
 // puzzleDef is a puzzle row, decoded.
 type puzzleDef struct {
 	row      playdb.Puzzle
-	kind     puzzleKind
+	kind     puzzlekinds.Kind
 	config   *playv1.PuzzleConfig
 	solution *playv1.PuzzleSolution
 	start    *playv1.PuzzleState
@@ -336,7 +349,7 @@ func decodePuzzle(row playdb.Puzzle) (puzzleDef, error) {
 			return puzzleDef{}, err
 		}
 	}
-	if d.kind = kindOf(d.config); d.kind == nil {
+	if d.kind = puzzlekinds.Of(d.config); d.kind == nil {
 		return puzzleDef{}, fmt.Errorf("puzzle %s has a kind this server does not know", row.ID)
 	}
 	d.onSolve.Action = solveActionOf(row.SolveAction)
@@ -425,15 +438,6 @@ type puzzleInput struct {
 	hintCheck *playv1.PuzzleHintCheck
 	parts     []*playv1.PuzzlePart
 	onWrong   *playv1.PuzzleOnWrong
-}
-
-// checkedText trims the text and checks its length in characters.
-func checkedText(raw string, lo, hi int, reason playv1.PuzzleInvalidReason, field string) (string, error) {
-	text := strings.TrimSpace(raw)
-	if n := utf8.RuneCountInString(text); n < lo || n > hi {
-		return "", puzzleInvalid(reason, field, fmt.Sprintf("%s must have %d to %d characters", field, lo, hi))
-	}
-	return text, nil
 }
 
 // checkTexts checks the name, the clue and the hints.

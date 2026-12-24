@@ -171,8 +171,8 @@ func (sc featureScene) mark(scope string) string {
 
 // candidates lists the creatures the caller sees as targets of the feature, in turn order, each with the reason it cannot
 // be picked ("" when it can). A creature the caller cannot see is not listed (RN-10), and neither is one that is out of the
-// fight. The distance is the squares between the centers, 5 ft each (RN-21); the master and a combat with no grid are not
-// held to the reach.
+// fight. The distance is between the nearest squares of the two, a rider's mount counting when the caller sees it (RN-21);
+// the master and a combat with no grid are not held to the reach.
 func (sc featureScene) candidates(u link.FeatureUse) []*playv1.ResourceTarget {
 	t := featureuse.TargetRules(u)
 	heals := u.Heal != nil
@@ -201,7 +201,7 @@ func (sc featureScene) outOfTheFight(c playdb.Combatant) bool {
 
 // place writes where a candidate is: on the user, or the squares to the user, and whether that is too far for the reach.
 func (sc featureScene) place(c playdb.Combatant, self bool, rangeFt int, ignoreRange bool, cand *rules.FeatureCandidate, target *playv1.TargetInReach) {
-	switch dist, ok := distanceFt(sc.who, c); {
+	switch dist, ok := distanceFt(coverPool(sc.cs, sc.v), sc.who, c); {
 	case self:
 		cand.OnMap = true
 		target.DistanceFt = new(int32)

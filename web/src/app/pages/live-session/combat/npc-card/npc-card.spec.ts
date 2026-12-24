@@ -886,3 +886,80 @@ describe('NpcCard: a roll out of the rules', () => {
     expect(rollAttack.mock.lastCall?.at(-1)).toEqual({ confirmedRules: [MasterRule.ACTION_USED] });
   });
 });
+
+describe('NpcCard: an NPC squeezed (#973)', () => {
+  it('shows "Espremido" on the card', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [{ provide: CombatClient, useValue: {} }] });
+    const fixture = TestBed.createComponent(NpcCard);
+    const ogre = combatant({
+      id: 'o',
+      label: 'Ogro',
+      effectLabels: [{ effectId: 'squeezed', textPt: 'Espremido' }] as never,
+    });
+    fixture.componentRef.setInput('campaignId', 'c');
+    fixture.componentRef.setInput('encounter', encounter({ combatants: [ogre] }));
+    fixture.componentRef.setInput('subject', ogre);
+    fixture.componentRef.setInput('state', {
+      apply: vi.fn(),
+      removals: () => [],
+      saves: () => [],
+      encounter: () => encounter({ combatants: [ogre] }),
+    } as unknown as CombatState);
+    fixture.detectChanges();
+    const states = (fixture.nativeElement as HTMLElement).querySelector('.card__states')!;
+    expect(states.querySelector('mat-icon')?.textContent).toBe('compress');
+  });
+
+  it('keeps the arrows\' ligature out of the closed "Alvo" field with a squeezed target', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [{ provide: CombatClient, useValue: fakeCombatClient({}) }],
+    });
+    const fixture = TestBed.createComponent(NpcCard);
+    const wight = combatant({ id: 'npc', label: 'Wight', side: CombatantSide.ENEMY });
+    const toren = combatant({
+      id: 'toren',
+      label: 'Toren',
+      side: CombatantSide.PARTY,
+      effectLabels: [{ effectId: 'squeezed', textPt: 'Espremido' }] as never,
+    });
+    fixture.componentRef.setInput('campaignId', 'c');
+    fixture.componentRef.setInput('encounter', encounter({ combatants: [wight, toren] }));
+    fixture.componentRef.setInput('subject', wight);
+    fixture.componentRef.setInput('state', {
+      apply: vi.fn(),
+      removals: () => [],
+      saves: () => [],
+    } as unknown as CombatState);
+    fixture.componentRef.setInput('options', {
+      options: {
+        attacks: [
+          {
+            attack: {
+              key: 'a1',
+              saveDc: 0,
+              attackBonus: 4,
+              namePt: 'Garra',
+              damage: '1d6',
+              damageTypePt: 'cortante',
+              rangeFt: 5,
+              longRangeFt: 0,
+            },
+          },
+        ],
+      },
+      attackTargets: [{ attackKey: 'a1', targets: [{ combatantId: 'toren', label: 'Toren' }] }],
+      pendingDamages: [],
+    });
+    await settle(fixture);
+    const root = fixture.nativeElement as HTMLElement;
+    const closed = () =>
+      root.querySelector('.aim .mat-mdc-select-value')?.textContent?.replace(/\s+/g, ' ').trim();
+    expect(closed()).toBe('Toren Espremido');
+    root.querySelector<HTMLElement>('.aim .mat-mdc-select-trigger')!.click();
+    await settle(fixture);
+    expect(document.querySelector('mat-option mat-icon')?.textContent).toBe('compress');
+    expect(closed()).toBe('Toren Espremido');
+  });
+});

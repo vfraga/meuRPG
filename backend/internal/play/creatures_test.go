@@ -703,6 +703,7 @@ func TestMR037_ACreatureAtZeroLeavesAndTheHitPointsGoBack(t *testing.T) {
 
 	// The goblin bites a wolf: the damage lands at once, with no waiting for the
 	// master (a creature is not a character: RN-02 is for characters' hit points).
+	a.stand(t, map[string][2]int32{"Goblin": {7, 3}}) // beside the Large wolf, on (7..8, 4..5)
 	a.h.roller.queue(15)
 	hit := a.mustAttackAsReaction(t, e, "Goblin", sword, "Lobo atroz 1")
 	if hit.GetRoll().GetOutcome() == playv1.AttackOutcome_ATTACK_OUTCOME_MISS || hit.GetPendingDamage() == nil {
@@ -809,6 +810,7 @@ func TestRN20_CreatureHitPointsOnlyToOwnerAndMaster(t *testing.T) {
 	if _, err := a.summonWolves(t, a.bia, e, 11); err != nil {
 		t.Fatalf("CastSpell() error = %v", err)
 	}
+	a.stand(t, map[string][2]int32{"Goblin": {7, 3}}) // beside the Large wolf, on (7..8, 4..5)
 	a.h.roller.queue(15)
 	hit := a.mustAttackAsReaction(t, e, "Goblin", sword, "Lobo atroz 1")
 	a.mustDamage(t, a.master, e, hit.GetPendingDamage().GetId(), typedDamage(6)) // 1d6 + 2: 8 damage
@@ -1504,7 +1506,7 @@ func (c *cave) wolfFight(t *testing.T) *playv1.Encounter {
 		reveal:   []string{"Capitão Goblin", "Goblin 1", "Goblin 2", "Goblin 3", "Ogro", "Escudeiro"},
 		at: map[string][2]int32{
 			"Toren": {6, 7}, "Pensantus": {5, 8}, "Brisa": {4, 7}, "Escudeiro": {3, 8}, "Presa": {7, 7},
-			"Goblin 1": {18, 5}, "Goblin 2": {20, 7}, "Goblin 3": {21, 3}, "Capitão Goblin": {12, 13}, "Ogro": {22, 9},
+			"Goblin 1": {18, 5}, "Goblin 2": {20, 7}, "Goblin 3": {21, 3}, "Capitão Goblin": {12, 13}, "Ogro": {21, 8},
 		},
 	})
 	return c.mustEndTurn(t, c.caio, e)
@@ -1628,6 +1630,7 @@ func TestMR037_ADismissedCreatureTakesNoWaitingDamageSilently(t *testing.T) {
 	if _, err := a.summonWolves(t, a.bia, e, 11); err != nil {
 		t.Fatalf("CastSpell() error = %v", err)
 	}
+	a.stand(t, map[string][2]int32{"Goblin": {7, 3}}) // beside the Large wolf, on (7..8, 4..5)
 	a.h.roller.queue(15)
 	hit := a.mustAttackAsReaction(t, e, "Goblin", sword, "Lobo atroz 1")
 	if hit.GetPendingDamage().GetId() == "" {

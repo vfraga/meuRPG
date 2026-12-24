@@ -168,7 +168,7 @@ func (s *Service) readModeInputs(ctx context.Context, c *combatTx, cs []playdb.C
 	if err != nil {
 		return attackModeInputs{}, err
 	}
-	sun, err := s.sunlightOf(ctx, c.q, c.enc)
+	sun, err := s.sunlightOf(ctx, c.q, c.enc, cs)
 	if err != nil {
 		return attackModeInputs{}, err
 	}
@@ -321,8 +321,12 @@ func (s *Service) storeRollModeRequest(ctx context.Context, c *combatTx, m authz
 	if err != nil {
 		return zero, err
 	}
+	facts, err := s.perceiving(ctx, c, modeInputs.facts(c.enc, c.sight), ask.attacker, ask.target, ask.sheet.Senses)
+	if err != nil {
+		return zero, err
+	}
 	ownTurn := actsNow(c.enc, ask.attacker) && !isChainFamiliar(ask.attacker) // the familiar attacks with its reaction
-	truth := modeInputs.facts(c.enc, c.sight).attackMode(ask.attacker, ask.target, ask.sheet.Traits, shapeOfAttack(ask.attack), ownTurn, ask.viewer, names)
+	truth := facts.attackMode(ask.attacker, ask.target, ask.sheet.Traits, shapeOfAttack(ask.attack), ownTurn, ask.viewer, names)
 	if !in.want.Better(truth.Mode) {
 		return zero, connect.NewError(connect.CodeInvalidArgument, errors.New("roll_mode must be better than the suggestion: roll the suggested mode, or disadvantage, without asking"))
 	}
@@ -538,6 +542,9 @@ func faces32(faces []int) []int32 {
 type rollInput struct {
 	inApp bool
 	typed int
+	// dup is the typed d20 of the duplicates of Mirror Image and dupPin the one the server kept with a held roll; 0 for none.
+	dup, dupPin   int
+	dupPinReaders *playv1.DuplicateReaders // who reads the pinned face
 	// typedFaces are the faces of a physical d20 pair (advantage or disadvantage,
 	// d20_faces); typed alone is one face.
 	typedFaces []int

@@ -9,6 +9,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/coverwire"
 	"github.com/PuraFome/meuRPG/backend/internal/play/moving"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/space"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
 
@@ -78,18 +79,14 @@ func pushedStopped(m *forcedMove) bool { return m != nil && m.Short }
 // pushedNoMap says the push was left to the table: there is no map.
 func pushedNoMap(m *forcedMove) bool { return m != nil && m.NoMap }
 
-// pushBlockers are the creatures that stand in the way of a push: every other placed
-// creature that is not defeated, as large as the pushed one and hostile, so that none can be
-// passed or shared.
+// pushBlockers are the creatures that stand in the way of a push: every square of every other standing creature, as
+// large as the pushed one and hostile, so that none can be passed or shared.
 func pushBlockers(cs []playdb.Combatant, target playdb.Combatant) grid.OccupantMap {
-	size := moverOf(target).Size
-	out := grid.OccupantMap{}
-	for _, o := range cs {
-		if o.ID != target.ID && !samePair(o, target) && !o.Defeated && placed(o) {
-			out[squareOfCombatant(o)] = grid.Occupant{Size: size, Hostile: true}
-		}
+	bodies := bodiesAround(cs, target)
+	for i := range bodies {
+		bodies[i].Size, bodies[i].Hostile = moverOf(target).Size, true
 	}
-	return out
+	return space.Occupants(bodies)
 }
 
 // pusher is a push at work: the combat's transaction, the terrain and the combatants as they
@@ -129,7 +126,9 @@ func (p *pusher) push(ctx context.Context, target playdb.Combatant) (*forcedMove
 		return nil, nil
 	}
 	from := squareOfCombatant(target)
-	plan := moving.PlanPush(p.terrain, pushBlockers(p.cs, target), moverOf(target), squareOfCombatant(p.source), from, p.rider.PushFeet)
+	mover := moverOf(target)
+	mover.Side = spaceOf(p.cs, target).Side
+	plan := moving.PlanPush(p.terrain, pushBlockers(p.cs, target), mover, spaceOf(p.cs, p.source), from, p.rider.PushFeet)
 	if plan.To == from {
 		if !plan.Short {
 			return nil, nil
@@ -172,13 +171,18 @@ func (p *pusher) remember(id string, col, row int32) {
 			p.cs[i].GridCol, p.cs[i].GridRow, p.cs[i].CoverMark = &col, &row, "none"
 		}
 	}
+	p.cs = standing(p.cs, p.terrain)
 }
 
 // pushFailedSaves pushes the creatures that failed the save of a cast, the farthest from the
 // caster first so the near ones find the squares behind them free, and records each push in
 // its hit.
 func (f *castFlow) pushFailedSaves(ctx context.Context) error {
-	p := f.s.pusherFor(f.c, f.cs, f.terrain, f.sp.Key, f.caster)
+	source := f.caster
+	if f.stood != nil {
+		source = *f.stood
+	}
+	p := f.s.pusherFor(f.c, f.cs, f.terrain, f.sp.Key, source)
 	if p == nil {
 		return nil
 	}
@@ -189,7 +193,7 @@ func (f *castFlow) pushFailedSaves(ctx context.Context) error {
 			order = append(order, i)
 		}
 	}
-	at := squareOfCombatant(f.caster)
+	at := squareOfCombatant(source)
 	farther := func(i int) int {
 		t, _ := combatantByID(f.cs, hits[i].Target)
 		if !placed(t) {

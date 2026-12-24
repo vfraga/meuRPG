@@ -105,7 +105,7 @@ func (s *Service) mutedReactor(ctx context.Context, tx pgx.Tx, who playdb.Combat
 	if tx != nil {
 		q = q.WithTx(tx)
 	}
-	return mutedIn(ctx, q, who.EncounterID, who)
+	return mutedIn(ctx, q, who.EncounterID, who, nil)
 }
 
 // canReact says the combatant has its reaction and is able to use it: not spent,

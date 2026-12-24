@@ -1500,6 +1500,10 @@ message CharacterVitals {
   // attunement or ending by the owner spends it (SRD 5.1: attuning takes a short rest). The master
   // needs no window. Only the master and the character's player read it.
   bool attunement_open = 105;
+  // The floor an effect puts under the character's armor class while it lasts (Pele de Árvore:
+  // 16); 0 without one. The session's panels show the larger of it and the armor class. Only the
+  // master and the character's player read it, like the rest of the vitals.
+  int32 armor_class_min = 106;
 }
 
 // ActiveState is a temporary state that is on for a character. The numbers about the
@@ -2049,7 +2053,8 @@ message WatchGameSessionResponse {
     // turn is hidden from them: then master_turn is true.
     string current_combatant_id = 3;
     // True when the one on turn is a combatant the member may not see: the
-    // app shows "Vez do mestre". Always false for the master.
+    // app shows "Vez do mestre". It follows Encounter.master_turn. Always false
+    // for the master.
     bool master_turn = 4;
     // The combat's revision (Encounter.revision) with the turn changed, for the
     // master only: a screen that already holds a newer combat ignores this event

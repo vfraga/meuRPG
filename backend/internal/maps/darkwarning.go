@@ -2,6 +2,7 @@ package maps
 
 import (
 	"context"
+	"slices"
 
 	"connectrpc.com/connect"
 
@@ -92,7 +93,9 @@ func (sg *sight) inTheDark() map[string]grid.Square {
 		if m.Dead || !on {
 			continue
 		}
-		if sg.entry.lit.InTheDark(vision.Viewer{At: sq, Senses: m.Senses}) {
+		if !slices.ContainsFunc(sg.seeing(spaceOrSquare(sg.spaces, m.CharacterID, sq)), func(at grid.Square) bool {
+			return !sg.entry.lit.InTheDark(vision.Viewer{At: at, Senses: m.Senses})
+		}) {
 			out[m.CharacterID] = sq
 		}
 	}

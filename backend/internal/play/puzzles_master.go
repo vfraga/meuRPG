@@ -15,7 +15,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
-	"github.com/PuraFome/meuRPG/backend/internal/play/puzzlewire"
+	"github.com/PuraFome/meuRPG/backend/internal/play/puzzlekinds"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/puzzle"
 )
 
@@ -25,56 +25,56 @@ import (
 
 // buildPuzzle checks everything the master wrote and works out the stored forms. A
 // seed of 0 draws one (the kinds that generate their start use it).
-func (s *Service) buildPuzzle(ctx context.Context, tx pgx.Tx, campaignID string, in puzzleInput) (puzzleBuilt, string, *playv1.PuzzleOnSolve, error) {
+func (s *Service) buildPuzzle(ctx context.Context, tx pgx.Tx, campaignID string, in puzzleInput) (puzzlekinds.Built, string, *playv1.PuzzleOnSolve, error) {
 	if err := in.checkTexts(); err != nil {
-		return puzzleBuilt{}, "", nil, err
+		return puzzlekinds.Built{}, "", nil, err
 	}
-	kind := kindOf(in.config)
+	kind := puzzlekinds.Of(in.config)
 	if kind == nil {
-		return puzzleBuilt{}, "", nil, puzzleInvalid(playv1.PuzzleInvalidReason_PUZZLE_INVALID_REASON_KIND, "config", "config must have one kind")
+		return puzzlekinds.Built{}, "", nil, puzzleInvalid(playv1.PuzzleInvalidReason_PUZZLE_INVALID_REASON_KIND, "config", "config must have one kind")
 	}
 	seed := in.seed
-	if kind.generates() && seed <= 0 {
+	if kind.Generates() && seed <= 0 {
 		seed = s.newSeed()
 	}
-	built, err := kind.build(in, seed)
+	built, err := kind.Build(in.ofKind(), seed)
 	if err != nil {
-		return puzzleBuilt{}, "", nil, err
+		return puzzlekinds.Built{}, "", nil, puzzleRefused(err)
 	}
 	action, target, err := s.checkOnSolve(ctx, tx, campaignID, in.onSolve)
 	if err != nil {
-		return puzzleBuilt{}, "", nil, err
+		return puzzlekinds.Built{}, "", nil, err
 	}
-	if err := s.checkCipherKeyClue(ctx, tx, campaignID, built.config); err != nil {
-		return puzzleBuilt{}, "", nil, err
+	if err := s.checkCipherKeyClue(ctx, tx, campaignID, built.Config); err != nil {
+		return puzzlekinds.Built{}, "", nil, err
 	}
-	if built.hintCheck, err = s.checkHintCheck(in.hintCheck, in.hints); err != nil {
-		return puzzleBuilt{}, "", nil, err
+	if built.HintCheck, err = s.checkHintCheck(in.hintCheck, in.hints); err != nil {
+		return puzzlekinds.Built{}, "", nil, err
 	}
-	if built.parts, err = s.checkParts(ctx, tx, campaignID, in.parts); err != nil {
-		return puzzleBuilt{}, "", nil, err
+	if built.Parts, err = s.checkParts(ctx, tx, campaignID, in.parts); err != nil {
+		return puzzlekinds.Built{}, "", nil, err
 	}
-	if built.onWrong, err = s.checkOnWrong(ctx, tx, campaignID, kind, in.onWrong); err != nil {
-		return puzzleBuilt{}, "", nil, err
+	if built.OnWrong, err = s.checkOnWrong(ctx, tx, campaignID, kind, in.onWrong); err != nil {
+		return puzzlekinds.Built{}, "", nil, err
 	}
 	return built, action, target, nil
 }
 
 // fromBuilt is a puzzle row's worth of a checked puzzle, for an insert or an update.
-func fromBuilt(kind puzzleKind, in puzzleInput, b puzzleBuilt, action string, target *playv1.PuzzleOnSolve) (puzzleDef, error) {
+func fromBuilt(kind puzzlekinds.Kind, in puzzleInput, b puzzlekinds.Built, action string, target *playv1.PuzzleOnSolve) (puzzleDef, error) {
 	d := puzzleDef{
-		kind: kind, config: b.config, solution: b.solution, start: b.start, hints: in.hints, onSolve: target,
-		hintCheck: b.hintCheck, parts: b.parts, onWrong: b.onWrong,
+		kind: kind, config: b.Config, solution: b.Solution, start: b.Start, hints: in.hints, onSolve: target,
+		hintCheck: b.HintCheck, parts: b.Parts, onWrong: b.OnWrong,
 	}
-	least, err := kind.minimum(d, b.start)
+	least, err := kind.Minimum(d.ofKind(), b.Start)
 	if err != nil {
-		return puzzleDef{}, err
+		return puzzleDef{}, puzzleRefused(err)
 	}
 	if !least.GetSolvable() {
 		return puzzleDef{}, puzzleInvalid(playv1.PuzzleInvalidReason_PUZZLE_INVALID_REASON_UNSOLVABLE, "solution", "the puzzle cannot be solved from its start")
 	}
 	m := least.GetMoves()
-	d.row = playdb.Puzzle{Kind: kind.stored(), Name: in.name, Clue: in.clue, Seed: b.seed, MinimumMoves: &m, SolveAction: action}
+	d.row = playdb.Puzzle{Kind: kind.Stored(), Name: in.name, Clue: in.clue, Seed: b.Seed, MinimumMoves: &m, SolveAction: action}
 	return d, nil
 }
 
@@ -178,7 +178,7 @@ func (s *Service) CreatePuzzle(
 
 // insertPuzzle checks what the master wrote and stores the puzzle under the request's key.
 func (s *Service) insertPuzzle(ctx context.Context, tx pgx.Tx, campaignID string, in puzzleInput, scopedKey, requestHash *string) (playdb.Puzzle, error) {
-	d, action, cols, err := s.builtColumns(ctx, tx, campaignID, kindOf(in.config), in)
+	d, action, cols, err := s.builtColumns(ctx, tx, campaignID, puzzlekinds.Of(in.config), in)
 	if err != nil {
 		return playdb.Puzzle{}, err
 	}
@@ -196,7 +196,7 @@ func (s *Service) insertPuzzle(ctx context.Context, tx pgx.Tx, campaignID string
 
 // builtColumns checks everything the master wrote and gives the puzzle's definition, its solve
 // action and the JSON of its columns.
-func (s *Service) builtColumns(ctx context.Context, tx pgx.Tx, campaignID string, kind puzzleKind, in puzzleInput) (puzzleDef, string, puzzleColumns, error) {
+func (s *Service) builtColumns(ctx context.Context, tx pgx.Tx, campaignID string, kind puzzlekinds.Kind, in puzzleInput) (puzzleDef, string, puzzleColumns, error) {
 	built, action, target, err := s.buildPuzzle(ctx, tx, campaignID, in)
 	if err != nil {
 		return puzzleDef{}, "", puzzleColumns{}, err
@@ -285,13 +285,13 @@ func (s *Service) updatePuzzle(ctx context.Context, tx pgx.Tx, campaignID, id st
 	if err != nil {
 		return playdb.Puzzle{}, err
 	}
-	kind := kindOf(in.config)
-	if kind == nil || kind.id() != oldDef.kind.id() {
+	kind := puzzlekinds.Of(in.config)
+	if kind == nil || kind.ID() != oldDef.kind.ID() {
 		return playdb.Puzzle{}, puzzleInvalid(playv1.PuzzleInvalidReason_PUZZLE_INVALID_REASON_KIND, "config", "the kind of a puzzle cannot change")
 	}
 	// A seed of 0 keeps the start the puzzle has, as long as what makes it (the
 	// config and the answer) did not change.
-	if kind.generates() && in.seed <= 0 && sameAnswer(oldDef, in) {
+	if kind.Generates() && in.seed <= 0 && sameAnswer(oldDef, in) {
 		in.seed = old.Seed
 	}
 	d, action, cols, err := s.builtColumns(ctx, tx, campaignID, kind, in)
@@ -353,27 +353,27 @@ func (s *Service) PreviewPuzzleStart(
 	if _, err := requireMaster(ctx, req.Msg.GetCampaignId()); err != nil {
 		return nil, err
 	}
-	kind := kindOf(req.Msg.GetConfig())
+	kind := puzzlekinds.Of(req.Msg.GetConfig())
 	if kind == nil {
 		return nil, puzzleInvalid(playv1.PuzzleInvalidReason_PUZZLE_INVALID_REASON_KIND, "config", "config must have one kind")
 	}
-	if !kind.generates() {
+	if !kind.Generates() {
 		return nil, puzzleBlocked(playv1.PuzzleBlockedReason_PUZZLE_BLOCKED_REASON_NO_GENERATED_START, "this kind has no generated start")
 	}
 	seed := req.Msg.GetSeed()
 	if seed <= 0 {
 		seed = s.newSeed()
 	}
-	built, err := kind.build(puzzleInput{config: req.Msg.GetConfig(), solution: req.Msg.GetSolution()}, seed)
+	built, err := kind.Build(puzzlekinds.Input{Config: req.Msg.GetConfig(), Solution: req.Msg.GetSolution()}, seed)
 	if err != nil {
-		return nil, err
+		return nil, puzzleRefused(err)
 	}
-	d := puzzleDef{kind: kind, config: built.config, solution: built.solution, start: built.start}
-	least, err := kind.minimum(d, built.start)
+	d := puzzleDef{kind: kind, config: built.Config, solution: built.Solution, start: built.Start}
+	least, err := kind.Minimum(d.ofKind(), built.Start)
 	if err != nil {
-		return nil, s.dbError(ctx, "work out the fewest moves of a start", err)
+		return nil, s.dbError(ctx, "work out the fewest moves of a start", puzzleRefused(err))
 	}
-	return connect.NewResponse(&playv1.PreviewPuzzleStartResponse{Seed: seed, Start: built.start, Minimum: least}), nil
+	return connect.NewResponse(&playv1.PreviewPuzzleStartResponse{Seed: seed, Start: built.Start, Minimum: least}), nil
 }
 
 // PreviewPuzzleCipher implements playv1connect.PuzzleServiceHandler.
@@ -388,9 +388,9 @@ func (s *Service) PreviewPuzzleCipher(
 	if sol == nil {
 		return nil, puzzleInvalid(playv1.PuzzleInvalidReason_PUZZLE_INVALID_REASON_KIND, "solution", "solution must be a cipher's")
 	}
-	text, err := puzzle.Encipher(sol.GetMessage(), puzzlewire.CipherKey(sol))
+	text, err := puzzle.Encipher(sol.GetMessage(), puzzlekinds.CipherKey(sol))
 	if err != nil {
-		return nil, rulesError(err, "solution.cipher")
+		return nil, puzzleRefused(puzzlekinds.RulesError(err, "solution.cipher"))
 	}
 	return connect.NewResponse(&playv1.PreviewPuzzleCipherResponse{Ciphertext: text}), nil
 }

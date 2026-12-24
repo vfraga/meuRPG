@@ -56,7 +56,7 @@ func TestARiderSaveNamesTheTableFeatureOnlyToTheMasterAndTheTargetsPlayer(t *tes
 		}
 	}
 	rider := w.hitToren(ghoul, key)
-	w.seenByAna()
+	w.seenByAna(ghoul)
 	w.scriptD20(2)
 	ans := w.applyRider(rider)
 

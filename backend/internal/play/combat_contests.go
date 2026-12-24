@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"math"
 	"slices"
 
@@ -14,9 +15,11 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
+	"github.com/PuraFome/meuRPG/backend/internal/play/moving"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
 	"github.com/PuraFome/meuRPG/backend/internal/play/rulewarn"
+	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
@@ -102,7 +105,11 @@ func applyGrapple(ctx context.Context, c *combatTx, grappler, target playdb.Comb
 	if err := setConditionsOf(ctx, c, target, withCondition(target.Conditions, condGrappled)); err != nil {
 		return err
 	}
-	ft, _ := distanceFt(grappler, target)
+	cs, err := listCombatants(ctx, c) // the feet are between the spaces the two hold, mounts included
+	if err != nil {
+		return err
+	}
+	ft, _ := distanceFt(cs, grappler, target)
 	if err := c.q.UpsertHold(ctx, playdb.UpsertHoldParams{
 		GrappledID: target.ID, EncounterID: c.enc.ID, GrapplerID: grappler.ID, EscapeDc: escapeDC, CreatedAt: c.now, MadeBy: madeBy, ReachRule: int32(playv1.MasterRule_MASTER_RULE_REACH), Feet: ft,
 	}); err != nil {
@@ -418,7 +425,7 @@ func (s *Service) resolveAttackContest(ctx context.Context, r *contestRun) error
 			return err
 		}
 	}
-	if err := s.mustBeInReach(ctx, r.c, r.v, r.initiator, defender); err != nil {
+	if err := s.mustBeInReach(ctx, r.c, r.v, r.cs, r.initiator, defender); err != nil {
 		return err
 	}
 	return mayAttack(r.initiator)
@@ -610,6 +617,11 @@ func (s *Service) startContestTx(ctx context.Context, c *combatTx, st contestSta
 		return actionEvent{}, err
 	}
 	c.characterID = &r.initiator.CharacterID
+	if st.purpose != playv1.ContestPurpose_CONTEST_PURPOSE_ESCAPE { // a grapple and a shove are attacks
+		if err := s.endOnAction(ctx, c, r.initiator, rules.EndsOnAttack); err != nil {
+			return actionEvent{}, err
+		}
+	}
 	made := actionEvent{
 		Round: c.enc.Round, Secret: secretOf(r.initiator, r.defender), Actor: r.initiator.ID, Target: r.defender.ID,
 		Contest: &contestEvent{ContestID: contestID, Purpose: st.purposeKey, Line: line, Waiting: winner == ""},
@@ -694,14 +706,14 @@ func (s *Service) beyondReachFt(ctx context.Context, tx pgx.Tx, campaignID strin
 
 // mustBeInReach checks that the target is a size the combatant may grapple or shove and then within its reach (SRD 5.1,
 // "Grappling"), for every initiator: a player is refused and the master is warned (#1209, #1252).
-func (s *Service) mustBeInReach(ctx context.Context, c *combatTx, v combatViewer, who, target playdb.Combatant) error {
+func (s *Service) mustBeInReach(ctx context.Context, c *combatTx, v combatViewer, cs []playdb.Combatant, who, target playdb.Combatant) error {
 	if !combat.CanGrappleOrShove(who.Size, target.Size) {
 		big := rulewarn.Break{Rule: playv1.MasterRule_MASTER_RULE_GRAPPLE_SIZE, Breaker: who.ID, Target: target.ID}
 		if err := c.warn.Take(v.mayGoPast(), big, errContest(playv1.ContestBlockedReason_CONTEST_BLOCKED_REASON_TARGET_TOO_BIG, "the target is more than one size larger")); err != nil {
 			return err
 		}
 	}
-	return c.takeReach(v.mayGoPast(), who, target, "the target is beyond your reach", func(dist int32) (int32, error) {
+	return c.takeReach(v.mayGoPast(), coverPool(cs, v), who, target, "the target is beyond your reach", func(dist int32) (int32, error) {
 		return s.beyondReachFt(ctx, c.tx, c.session.CampaignID, who, dist)
 	})
 }
@@ -1026,16 +1038,18 @@ type pushPlan struct {
 	reallyBlocked bool
 }
 
-// pushPlanOf works out the push of a shove from the shover to the target: the square 5
-// feet straight away from the shover, free when it is on the grid, not a wall or a column
-// and not held by another creature. A player is told only what they know of the map and
+// pushPlanOf works out the push of a shove from the shover to the target: 5 feet straight
+// away from the shover, along the gap between their spaces, free when the target's whole space
+// there is on the grid, not on a wall or a column and not held by another creature. A player is told only what they know of the map and
 // see of the creatures (RN-10): a push that really is blocked by something they do not
 // see is offered and does not move the target. A rider is never pushed: its mount holds its square.
-func (s *Service) pushPlanOf(terrain, plan grid.Terrain, enc playdb.Encounter, cs []playdb.Combatant, shover, target playdb.Combatant, v combatViewer) pushPlan {
+// mounts is the combatants whose mounts count for the shover's controller: the direction is measured from that space.
+func (s *Service) pushPlanOf(terrain, plan grid.Terrain, enc playdb.Encounter, cs, mounts []playdb.Combatant, shover, target playdb.Combatant, v combatViewer) pushPlan {
 	if isTheatre(enc) || !placed(shover) || !placed(target) {
 		return pushPlan{}
 	}
-	col, row := combat.PushStep(int(*shover.GridCol), int(*shover.GridRow), int(*target.GridCol), int(*target.GridRow))
+	dc, dr := grid.Gap(spaceOf(mounts, shover), spaceOf(cs, target))
+	col, row := combat.PushStep(int(*target.GridCol)-dc, int(*target.GridRow)-dr, int(*target.GridCol), int(*target.GridRow))
 	to := grid.Square{Col: col, Row: row}
 	out := pushPlan{has: true, to: to}
 	if mount := ridingOn(cs, target); mount != nil {
@@ -1044,30 +1058,23 @@ func (s *Service) pushPlanOf(terrain, plan grid.Terrain, enc playdb.Encounter, c
 	return pushBlocks(terrain, plan, cs, target, v, out)
 }
 
-// pushBlocks says what holds the square a push would send the target to, as the viewer knows the map and the creatures.
+// pushBlocks says what holds the space a push would send the target to, as the viewer knows the map and the creatures.
 func pushBlocks(terrain, plan grid.Terrain, cs []playdb.Combatant, target playdb.Combatant, v combatViewer, out pushPlan) pushPlan {
-	to := out.to
 	from := squareOfCombatant(target)
+	dest := spaceOf(cs, target).MoveTo(out.to)
 	mover := moverOf(target)
-	wallIn := func(t grid.Terrain) bool { return t.Move(from, to, grid.OccupantMap{}, mover).Blocked }
-	creatureAt := func(visible bool) bool {
-		for _, o := range cs {
-			if o.ID == target.ID || o.Defeated || !placed(o) || squareOfCombatant(o) != to {
-				continue
-			}
-			if !visible || v.sees(o) {
-				return true
-			}
-		}
-		return false
+	mover.Side = dest.Side
+	wallIn := func(t grid.Terrain) bool {
+		mv := t.Move(from, out.to, grid.OccupantMap{}, mover) // one square is shoved onto a shut door too
+		return mv.Blocked || dest.Side > 1 && moving.Bars(mv, t.Held(dest.MoveTo(from)))
 	}
 	switch {
 	case wallIn(plan):
 		out.blocked, out.why = true, playv1.ShoveBlockedReason_SHOVE_BLOCKED_REASON_WALL
-	case creatureAt(true):
+	case squareTaken(coverPool(cs, v), target, dest):
 		out.blocked, out.why = true, playv1.ShoveBlockedReason_SHOVE_BLOCKED_REASON_CREATURE
 	}
-	out.reallyBlocked = out.blocked || wallIn(terrain) || creatureAt(false)
+	out.reallyBlocked = out.blocked || wallIn(terrain) || squareTaken(cs, target, dest)
 	return out
 }
 
@@ -1150,7 +1157,7 @@ func (s *Service) readShoveRun(ctx context.Context, c *combatTx, req shoveChoice
 	if err != nil {
 		return nil, err
 	}
-	push := s.pushPlanOf(terrain, planOn(v, terrain, known), c.enc, cs, shover, target, v)
+	push := s.pushPlanOf(terrain, planOn(v, terrain, known), c.enc, cs, c.controllerPool(cs, shover), shover, target, v)
 	return &shoveRun{req: req, c: c, row: row, shover: shover, target: target, push: push}, nil
 }
 
@@ -1476,7 +1483,7 @@ func (s *Service) holdEnds(ctx context.Context, c *combatTx, by map[string]playd
 	if isTheatre(c.enc) || !placed(grappled) || !placed(grappler) {
 		return false, nil
 	}
-	dist, _ := distanceFt(grappler, grappled)
+	dist, _ := distanceFt(slices.Collect(maps.Values(by)), grappler, grappled)
 	missing, err := s.beyondReachFt(ctx, c.tx, c.session.CampaignID, grappler, dist)
 	return missing > 0 && dist > h.TakenFt, err
 }

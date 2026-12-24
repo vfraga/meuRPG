@@ -114,8 +114,25 @@ enum AdvantageSourceKind {
   // The advantage or disadvantage a spell gives a save because of the target's creature type (Blight: disadvantage for a plant). Only
   // the master reads it: a player reads "Outra fonte" and never the type (RN-10).
   ADVANTAGE_SOURCE_KIND_TARGET_CREATURE_TYPE = 118;
-  // An effect on the target that changes the attack rolls against it. The text names the effect; a player reads "Outra fonte" when the master hides it.
+  // A squeezing creature (Combatant.squeezed): disadvantage on its own attack rolls and on its Dexterity saving throws.
+  // Read by who reads the roll and may read where it comes from: for a rider whose mount the master hides, or that the
+  // viewer does not see, a player reads OTHER_SOURCE (RN-10).
+  ADVANTAGE_SOURCE_KIND_SQUEEZED = 122;
+  // The target squeezes: advantage for the attacks against it, for the same viewers.
+  ADVANTAGE_SOURCE_KIND_SQUEEZED_TARGET = 123;
+  // An effect on the target that changes the attack rolls against it (Nublar: disadvantage). The
+  // text names the effect; a player reads "Outra fonte" when the master hides it.
   ADVANTAGE_SOURCE_KIND_TARGET_EFFECT = 119;
+  // A ward on the target against attackers of certain creature types (Proteção contra o Bem e Mal:
+  // disadvantage on its attack rolls, or advantage on the target's new save against a condition it
+  // gave). Only the master reads it: a player reads "Outra fonte" and never the type
+  // (RN-10).
+  ADVANTAGE_SOURCE_KIND_TARGET_WARD = 120;
+  // A sense takes a circumstance away: a creature perceives the invisible one, so the invisibility
+  // gives and takes nothing against it, or an attacker does not rely on sight, so Nublar does not
+  // hold. The line changes no mode (`effect` NORMAL). Only the master reads it: a player never learns
+  // another creature's senses (RN-10, RN-20).
+  ADVANTAGE_SOURCE_KIND_PERCEIVES_INVISIBLE = 121;
 }
 
 // AdvantageSource is one circumstance of a roll, as the caller may read it. A
@@ -123,7 +140,7 @@ enum AdvantageSourceKind {
 // RN-20): the roll's mode counts it, the list does not name it.
 message AdvantageSource {
   AdvantageSourceKind kind = 1;
-  // ADVANTAGE or DISADVANTAGE, never NORMAL.
+  // ADVANTAGE or DISADVANTAGE; NORMAL only for PERCEIVES_INVISIBLE, which says what does not count.
   RollMode effect = 2;
   // The sentence the screen shows, in Portuguese: "Alvo Derrubado a 1,5 m: vantagem".
   string text_pt = 3;
@@ -401,4 +418,23 @@ message ConditionSource {
   StatePhase ends_phase = 5;
   // "Atordoado (Kai) · até o fim da vez de Kai".
   string text_pt = 6;
+}
+
+// DuplicateRoll is the d20 rolled before an attack roll against a creature with illusory
+// duplicates (Reflexos), and what came of it. It is absent when no such d20 was rolled,
+// and for every reader who may not read the effect, the attacker's player included: they
+// read an ordinary miss (RN-10).
+message DuplicateRoll {
+  // The face of the d20, and the lowest face that sends the attack to a duplicate (6, 8 or 11 by
+  // the duplicates left). Only the master and the attacker's player; 0 for anyone else.
+  int32 face = 1;
+  int32 needed = 2;
+  // True: the attack went to a duplicate and not to the creature.
+  bool struck = 3;
+  // True: the attack hit the duplicate, which is gone.
+  bool destroyed = 4;
+  // The duplicates left after this attack. 0 after the last one: the spell ended.
+  int32 left = 5;
+  // True: the face is from a physical die (RN-18).
+  bool physical = 6;
 }

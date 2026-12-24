@@ -233,7 +233,7 @@ export async function bittenGoblin(browser: Browser, name: string): Promise<Pick
       idempotencyKey: crypto.randomUUID(),
     });
     const wolfId = idOf(await getEncounterRPC(p, campaignId), 'Lobo atroz 1');
-    await combatRPC(m, 'MoveCombatant', { ...scope, combatantId: wolfId, col: 5, row: 7, forced: true });
+    await combatRPC(m, 'MoveCombatant', { ...scope, combatantId: wolfId, col: 4, row: 6, forced: true }); // its 2 x 2 squares touch the goblin and leave Sálvia and Toren theirs
     await playRPC(m, 'RollAttack', {
       ...scope,
       attackerId: wolfId,

@@ -13,15 +13,15 @@ func TestMR042_OnlyTheMasterReadsWhyAConditionWasRefused(t *testing.T) {
 	t.Parallel()
 	target := playdb.Combatant{ID: "pudding"}
 	refused, plain := castHit{Target: "pudding", NoEffectWhy: whyImmune}, castHit{Target: "pudding"}
-	master := targetResultProto(actionEvent{}, refused, combatViewer{master: true}, playdb.Combatant{}, target)
+	master := targetResultProto(nil, actionEvent{}, refused, combatViewer{master: true}, playdb.Combatant{}, target)
 	if master.GetNoEffectReasonMaster() != whyImmune {
 		t.Errorf("the master reads %q, want %q", master.GetNoEffectReasonMaster(), whyImmune)
 	}
-	if got := targetResultProto(actionEvent{}, plain, combatViewer{master: true}, playdb.Combatant{}, target); got.GetNoEffectReasonMaster() != "" { // control
+	if got := targetResultProto(nil, actionEvent{}, plain, combatViewer{master: true}, playdb.Combatant{}, target); got.GetNoEffectReasonMaster() != "" { // control
 		t.Errorf("the master reads %q for a hit nothing refused", got.GetNoEffectReasonMaster())
 	}
-	player := targetResultProto(actionEvent{}, refused, combatViewer{}, playdb.Combatant{}, target)
-	if want := targetResultProto(actionEvent{}, plain, combatViewer{}, playdb.Combatant{}, target); player.String() != want.String() {
+	player := targetResultProto(nil, actionEvent{}, refused, combatViewer{}, playdb.Combatant{}, target)
+	if want := targetResultProto(nil, actionEvent{}, plain, combatViewer{}, playdb.Combatant{}, target); player.String() != want.String() {
 		t.Errorf("a player reads %v, want %v (the same as a hit nothing refused)", player, want)
 	}
 }

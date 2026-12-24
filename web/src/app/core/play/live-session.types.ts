@@ -37,6 +37,8 @@ export interface VitalsVm {
   readonly exhaustionLevel?: number;
   /** The base armor class an effect that lasts gives (Armadura Arcana: 13 + Destreza); absent or 0 without one. */
   readonly armorClassBase?: number;
+  /** The floor an effect puts under the armor class (Pele de Árvore: 16); absent or 0 without one. */
+  readonly armorClassMin?: number;
   /** The combined level of slots Recuperação Arcana gives back (half the wizard level, rounded up); absent or 0 for no wizard level. */
   readonly arcaneRecoveryAllowance?: number;
   /** The combined level of slots Recuperação Natural gives back (half the druid level, rounded up); absent or 0 without the feature. */

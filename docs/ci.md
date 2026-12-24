@@ -67,7 +67,7 @@ The `play`, `leaktest`, `rules` and `migrations` packages are split by test: the
 In `play` and `migrations` a pin keeps a test that takes more than about a sixth of the 25-minute `-timeout` on CockroachDB away from the others: a part with a pin runs its pinned tests and no hashed one.
 `play-13` and `play-14` hold the slowest frozen tests of `play`, and `migrations-1` holds `TestMigrationsUpDownUp`, which migrates a database up, down and up again through every migration.
 In `leaktest` the pins even the shares: every part takes hashed tests too, and the pins move tests from the heavy parts to the light ones.
-`leak-4` holds `TestAHiddenWriteMovesThePlayersNumberAndNothingElse`, by far the longest.
+The two longest are apart: `leak-4` holds `TestAHiddenWriteMovesThePlayersNumberAndNothingElse` and `leak-2` holds `TestRN10_ASourceFromAHiddenEffectReadsAsAnotherSourceOnEveryRoad`.
 To pin a test, add its line to `pinned_tests`; in a package whose pins reserve their part, use a pinned part with room or a new one (raise `split_parts` and add the part to the matrices of `backend.yml` and `nightly-hunt.yml`).
 `--check` fails for a pinned test that does not exist, a part outside the package's parts, and a package with every part reserved.
 

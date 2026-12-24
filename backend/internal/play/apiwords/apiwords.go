@@ -234,14 +234,3 @@ func TypedRoll(r *playv1.RollAttackRequest) bool {
 	}
 	return false
 }
-
-// RollKind is the kind of roll a Cutting Words trigger names; an attack when it names none.
-func RollKind(roll string) playv1.ReactionRollKind {
-	switch roll {
-	case "damage":
-		return playv1.ReactionRollKind_REACTION_ROLL_KIND_DAMAGE
-	case "test":
-		return playv1.ReactionRollKind_REACTION_ROLL_KIND_TEST
-	}
-	return playv1.ReactionRollKind_REACTION_ROLL_KIND_ATTACK
-}

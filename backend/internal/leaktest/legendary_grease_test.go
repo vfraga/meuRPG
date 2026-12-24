@@ -42,7 +42,7 @@ func (w *world) greaseFight() (pens, dragon *playv1.Combatant) {
 		}
 	}
 	pens = w.combatant(w.pens)
-	w.placeForced(m, w.encounter.GetId(), placement{pens.GetId(), 12, 13}, placement{dragon.GetId(), 13, 13})
+	w.placeForced(m, w.encounter.GetId(), placement{pens.GetId(), 9, 13}, placement{dragon.GetId(), 6, 11})
 	for range 40 {
 		cur := must(m.combat.GetEncounter(ctx, rq(&playv1.GetEncounterRequest{CampaignId: w.campaign}))).GetEncounter()
 		if cur.GetCurrentCombatantId() == pens.GetId() {
@@ -57,12 +57,12 @@ func (w *world) greaseFight() (pens, dragon *playv1.Combatant) {
 	return pens, dragon
 }
 
-// greaseCast has Ana cast Grease onto the dragon's square.
-func (w *world) greaseCast(pens *playv1.Combatant) reply {
+// greaseCast has Ana cast Grease with its origin on the square.
+func (w *world) greaseCast(pens *playv1.Combatant, col, row int32) reply {
 	w.t.Helper()
 	return w.ana.call(playv1connect.CombatServiceCastSpellProcedure, &playv1.CastSpellRequest{
 		CampaignId: w.campaign, EncounterId: w.encounter.GetId(), CasterId: pens.GetId(), SpellKey: "spell:grease", Slot: &playv1.SpellSlot{Level: 1}, IdempotencyKey: newKey(),
-		Area: &playv1.CastSpellRequest_Origin{Origin: &playv1.SpellOrigin{Col: 13, Row: 13}},
+		Area: &playv1.CastSpellRequest_Origin{Origin: &playv1.SpellOrigin{Col: col, Row: row}},
 	})
 }
 
@@ -85,7 +85,7 @@ func TestAGreaseAtTheCastLegendaryResistanceIsTheMastersAlone(t *testing.T) {
 	var passed bool
 	got := w.hiddenOnlyEvents(func() {
 		// The question is asked inside the caster's request: the cast's answer is the wait.
-		if cast = w.greaseCast(pens); !cast.ok() {
+		if cast = w.greaseCast(pens, 7, 12); !cast.ok() {
 			t.Fatalf("Ana's cast: status %d %s", cast.status, cast.body)
 		}
 		if window = w.zoneWindow(); window == nil {
@@ -181,7 +181,7 @@ func greaseRun(t *testing.T, face int32, use bool) heldCastRead {
 	parts := map[string][]reply{}
 	out := heldCastRead{player: map[string]string{}}
 	got := w.hiddenOnlyEvents(func() {
-		cast := w.greaseCast(pens)
+		cast := w.greaseCast(pens, 7, 12)
 		if !cast.ok() {
 			t.Fatalf("Ana's cast: status %d %s", cast.status, cast.body)
 		}

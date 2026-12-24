@@ -9,6 +9,7 @@ import { CombatantToken } from '../../../../shared/combatant-token/combatant-tok
 import { EconomyShapes, economyShapes } from '../../../../shared/economy-shapes/economy-shapes';
 import { WildBand } from '../../../../shared/wild-shape/wild-band';
 import type { OwnHitPoints } from '../turn-panel/own-numbers';
+import { combatantArmorClass } from '../../../../core/combat/combat-effects';
 
 /**
  * The turn card of a player character on the master's "Turno" (C8-01, C8-02): "Vez do Pensantus", whose player plays on their own
@@ -43,7 +44,7 @@ import type { OwnHitPoints } from '../turn-panel/own-numbers';
         <div class="tile">
           <dt>CA</dt>
           <dd>
-            <b>{{ who().armorClass ?? '—' }}</b>
+            <b>{{ armorClass() ?? '—' }}</b>
           </dd>
         </div>
         <div class="tile">
@@ -87,6 +88,7 @@ export class ActAsCard {
   protected readonly sub = computed(() =>
     [this.classLine(), 'o jogador joga na tela dele'].filter(Boolean).join(' · '),
   );
+  protected readonly armorClass = computed(() => combatantArmorClass(this.who()));
   protected readonly line = computed(() => moveLine(this.who(), false));
   protected readonly speed = computed(() => this.line().left);
   protected readonly shapes = computed(() =>

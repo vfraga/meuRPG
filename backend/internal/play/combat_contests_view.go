@@ -287,7 +287,13 @@ func (r *contestReader) shoveChoice(ctx context.Context, shover, target playdb.C
 	if err != nil {
 		return nil, err
 	}
-	push := r.s.pushPlanOf(terrain, plan, r.d.enc, r.d.cs, shover, target, r.v)
+	as := shover
+	as.Kind = kindPlayer // the direction is read as the shover's player reads it, a creature of theirs too (RN-10)
+	v, _, err := r.s.actorSightFor(ctx, r.m, r.d.enc, r.d.cs, r.v, r.sight, as)
+	if err != nil {
+		return nil, err
+	}
+	push := r.s.pushPlanOf(terrain, plan, r.d.enc, r.d.cs, coverPool(r.d.cs, v), shover, target, r.v)
 	if push.blocked {
 		out.PushAvailable, out.PushBlocked = false, push.why
 	}

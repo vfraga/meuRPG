@@ -1,0 +1,69 @@
+// No box of its own: each piece takes its place among the map's layers.
+:host {
+  display: contents;
+}
+
+.plate,
+.space {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+// The plate under a squeezed token, over the grid and under every token.
+.plate {
+  z-index: 2;
+}
+
+// The outline and its hatching go over the tokens: a shared square is hatched.
+.space {
+  z-index: 4;
+}
+
+// The token in the hand: dashed, see-through, a little smaller, its letter whole.
+.ghost {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: calc(var(--cm-tk) * var(--span) * 0.9);
+  height: calc(var(--cm-tk) * var(--span) * 0.9);
+  border: 2px dashed var(--mr-map-token-ink);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--mr-map-token-surface) 55%, transparent);
+  color: var(--mr-map-token-ink);
+  font-size: calc(var(--cm-tk) * var(--span) * 0.4);
+  font-weight: 700;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.ghost--npc {
+  border-radius: 22%;
+}
+
+// The two arrows pressing in, on the top right corner of a squeezed token.
+.badge {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-left: calc(var(--cm-tk) * var(--span) * 0.38 - 8px);
+  margin-top: calc(var(--cm-tk) * var(--span) * -0.38 - 8px);
+  border: 1.5px solid var(--mr-map-token-surface);
+  border-radius: 50%;
+  background: var(--mr-map-token-ink);
+  color: var(--mr-map-token-surface);
+  pointer-events: none;
+
+  .mat-icon {
+    width: 11px;
+    height: 11px;
+    font-size: 11px;
+  }
+}

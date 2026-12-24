@@ -250,17 +250,17 @@ func (h hitFacts) scene() combat.ExtraScene {
 // thrownAtRange says the attack is a melee weapon with a throwing range used on a target
 // farther than melee reach (SRD 5.1, "Ranged Attacks": it is then a ranged attack).
 func (h hitFacts) thrownAtRange() bool {
-	return thrownAtRange(h.enc, h.attack, h.attacker, h.target, h.opportunity)
+	return thrownAtRange(h.cs, h.enc, h.attack, h.attacker, h.target, h.opportunity)
 }
 
 // thrownAtRange is hitFacts.thrownAtRange for any attack: an opportunity attack is a melee
 // attack whatever the distance, and theatre of the mind has no distances.
-func thrownAtRange(enc playdb.Encounter, attack link.Attack, attacker, target playdb.Combatant, opportunity bool) bool {
+func thrownAtRange(cs []playdb.Combatant, enc playdb.Encounter, attack link.Attack, attacker, target playdb.Combatant, opportunity bool) bool {
 	if opportunity || isTheatre(enc) {
 		return false
 	}
 	shape := shapeOfAttack(attack)
-	d, ok := distanceFt(attacker, target)
+	d, ok := distanceFt(cs, attacker, target)
 	return shape.Thrown && ok && shape.rangedAt(d, true)
 }
 
@@ -276,11 +276,12 @@ func (h hitFacts) targetMarked() bool {
 // counts only the creatures they see: the master's hidden one never explains why
 // the extra holds or not (RN-10, RN-20).
 func (h hitFacts) enemyNearTarget() bool {
+	pool := coverPool(h.cs, h.viewer)
 	for _, c := range h.cs {
 		if c.ID == h.attacker.ID || c.ID == h.target.ID || c.Side == h.target.Side || !fighting(c) || !h.viewer.sees(c) {
 			continue
 		}
-		if d, ok := distanceFt(c, h.target); ok && d <= meleeReachFt {
+		if d, ok := distanceFt(pool, c, h.target); ok && d <= meleeReachFt {
 			return true
 		}
 	}
@@ -506,7 +507,7 @@ func shownPartOf(sp partRecord, p playdb.PendingDamage, rule combat.CriticalRule
 	note := sp.Note
 	if sp.Key == partWeapon && count > 0 && p.ExtraDice > 0 {
 		count += int(p.ExtraDice)
-		note = joinNote(note, fmt.Sprintf("inclui %dd%d do %s", p.ExtraDice, sp.Sides, critdice.ExtraDiceName(p.ExtraDice, p.SavageDice)))
+		note = damagesteps.JoinNote(note, fmt.Sprintf("inclui %dd%d do %s", p.ExtraDice, sp.Sides, critdice.ExtraDiceName(p.ExtraDice, p.SavageDice)))
 	}
 	sh := shownPart{key: sp.Key, label: sp.Label, source: sp.Source, reason: sp.Reason, note: note, count: count, fixed: fixed, sides: sp.Sides}
 	if sp.Table == tableHitEffect && !reads { // the dice, the words and the reason of a spell are its caster's and the master's (RN-10)
@@ -1314,7 +1315,7 @@ func (s *Service) modifiersOf(ctx context.Context, c *combatTx, campaignID strin
 	if err != nil {
 		return nil, err
 	}
-	muted, err := mutedIn(ctx, c.q, c.enc.ID, who)
+	muted, err := mutedIn(ctx, c.q, c.enc.ID, who, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1748,12 +1749,4 @@ func (r *partsRoll) scale(from, to int, st *replayState) {
 		}
 	}
 	r.adjust = func(shown int) int { return adjustedDamage(st, shown) }
-}
-
-// joinNote puts two notes of a part in one line.
-func joinNote(a, b string) string {
-	if a == "" {
-		return b
-	}
-	return a + "; " + b
 }

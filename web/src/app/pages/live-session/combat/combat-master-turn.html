@@ -224,5 +224,6 @@
     [diceMode]="r.diceMode()"
     [preference]="r.dicePreference()"
     [options]="r.options()"
+    (grapplesChange)="r.moves.space.grapples.set($event)"
   />
 </ng-template>

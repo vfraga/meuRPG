@@ -13,7 +13,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/against"
 	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
-	"github.com/PuraFome/meuRPG/backend/internal/play/sight"
+	"github.com/PuraFome/meuRPG/backend/internal/play/shaping"
 	"github.com/PuraFome/meuRPG/backend/internal/play/zonedef"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
@@ -51,7 +51,7 @@ func (s *Service) askZoneSave(ctx context.Context, c *combatTx, cs []playdb.Comb
 	if k.made != nil { // a catch at the cast: the cast records the creature, with the conditions the answer may change
 		h := castHit{Target: k.who.ID, waits: trigger.Quiet}
 		if trigger.Quiet {
-			trigger.Reveal, _ = sight.RevealDecision(c.rules.HiddenAreaHits, k.made.revealChoice)
+			trigger.Reveal, _ = shaping.RevealDecision(c.rules.HiddenAreaHits, k.made.revealChoice)
 		}
 		if k.z.def.Kind == zonedef.Prone {
 			h.CondSet, h.CondBefore = true, slices.Clone(k.who.Conditions)
@@ -308,7 +308,7 @@ func (wv *windowView) zoneSavePrompt(w playdb.ReactionWindow, reactor *playdb.Co
 	}
 	if reactor != nil {
 		// A zone is a spell's: its save is against magic and what the spell imposes, as an effect's is.
-		if err := wv.reactorSave(p, w.ID, *reactor, z.row.SaveAbility, against.Effect(z.row.SpellKey, nil), false, false); err != nil {
+		if err := wv.reactorSave(p, w.ID, *reactor, z.row.SaveAbility, against.Effect(z.row.SpellKey, nil), nil, false); err != nil {
 			return err
 		}
 	}

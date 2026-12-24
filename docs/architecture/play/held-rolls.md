@@ -95,6 +95,9 @@ flowchart TD
 
 ## The stores
 
+An attack that waits rolls the d20 of the [duplicates](attacks-and-damage.md#mirror-images-duplicates) first, and the pinned request keeps that face and who reads it (`DuplicatePin`), so no answer rolls it again or judges it again.
+An effect that the bearer's attack ends is still on while the roll waits.
+
 A held roll is a `heldRoll`: the faces, the die that counts, the modifier and total, the request to run again, the two answer keys and the Lucky columns.
 One store, `inspirationHoldStore` behind `heldStores`, keeps every roll in `inspiration_holds`, the weapon attack included. It is scoped by the campaign and owned by the combatant in a combat and by the character out of one (see below).
 A weapon attack's question moves the combat's revision (the combat view lists it); so does the question of any roll held in a combat. `roll_holds` is empty and unused: nothing reads or writes it, and the table stays.

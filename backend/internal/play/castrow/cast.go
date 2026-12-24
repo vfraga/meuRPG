@@ -4,21 +4,7 @@ import (
 	"slices"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
-	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 )
-
-// RollsDice says the spell rolls dice the caster must provide: a healing spell with
-// dice (Supreme Healing uses the highest number instead of rolling) and a spell that
-// gives temporary hit points.
-func RollsDice(osp link.OutsideSpell) bool {
-	switch osp.Effect {
-	case link.EffectHeal:
-		return osp.Spell.Heal != nil && osp.Spell.Heal.Count > 0 && !osp.Healing.Supreme
-	case link.EffectTempHP:
-		return osp.Spell.HP != nil && osp.Spell.HP.Pool.Count > 0
-	}
-	return false
-}
 
 // NonNil is t, never nil: what a cast keeps of its targets.
 func NonNil(t []Target) []Target {

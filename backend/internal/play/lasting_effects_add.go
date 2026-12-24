@@ -7,6 +7,7 @@ import (
 
 	"connectrpc.com/connect"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/enchant"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 )
 
@@ -61,10 +62,10 @@ func conditionOfCatalog(content *rules.Content, key string) (rules.ConditionInfo
 	return info, nil
 }
 
-// spellEffectOfCatalog is the effect a spell puts on its targets.
+// spellEffectOfCatalog is the effect a spell puts on its targets; not a spell on a weapon, which the master's add names none of.
 func spellEffectOfCatalog(content *rules.Content, key string) (*rules.EffectDef, error) {
 	def, ok := content.CombatSpellEffect(key)
-	if !ok || len(def.ConditionChoice) > 0 { // a spell with a pick is put by casting it: the master adds the condition itself
+	if !ok || enchant.IsWeaponSpell(def) || len(def.ConditionChoice) > 0 { // a spell with a pick is put by casting it: the master adds the condition itself
 		return nil, errNotMasterEffect()
 	}
 	return def, nil

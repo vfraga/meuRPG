@@ -35,7 +35,7 @@ import { cannotAct, conditionTags } from '../../../../core/combat/conditions';
 import { CombatantTags } from '../combatant-tags/combatant-tags';
 import { RageStatus } from '../rage-end/rage-status';
 import type { CombatState } from '../../../../core/combat/combat-state';
-import { RULE_CANCELLED, sendNpcAttack } from './npc-attack';
+import { AIM_CHANGED, RULE_CANCELLED, sendNpcAttack } from './npc-attack';
 import { MasterWarning } from '../../../../shared/rule-warning/master-warning';
 import { RollAnimator } from '../../../../shared/roll-overlay/roll-animator';
 import {
@@ -55,6 +55,7 @@ import { RollPicker } from '../../../../shared/roll-picker/roll-picker';
 import { MasterSpend } from '../theatre/master-spend';
 import { RollModePicker } from '../roll-mode/roll-mode-picker';
 import { AttackAim } from './attack-aim';
+import { AimWords } from './aim-words';
 import { AttackChoice } from './attack-choice';
 import { RuleLine } from './rule-line';
 import { CreatureActions, type CreatureAreaRequest } from './creature-actions';
@@ -65,8 +66,7 @@ import {
   areaSpellsOf,
   attackShow,
   breaksRule,
-  coverNoteOf,
-  distanceText,
+  notesOf,
   pairHintOf,
   resultOf,
   rollLabelOf,
@@ -76,9 +76,14 @@ import {
   rollableAttacks,
   statsOf,
 } from './npc-card-view';
-import { actionChipOf, routineCount, routinesOf, routineUnderWay } from './multiattack';
+import { MultiattackTurn } from './multiattack';
+import { DUPLICATE_REFUSAL } from '../../../../core/combat/duplicates';
+import { DuplicateDie } from '../duplicates/duplicate-die';
+import { DuplicatesLine } from '../duplicates/duplicates-line';
+import { DuplicatesState, targetsNow } from '../duplicates/duplicates-state';
 import { NpcCardMenu } from './npc-card-menu';
 import { PendingDamages } from './pending-damages';
+import { SqueezedMark } from '../squeezed-mark/squeezed-mark';
 
 /**
  * The master's card of the one on turn (E6-11, E6-12): "Ações do Capitão
@@ -96,6 +101,8 @@ import { PendingDamages } from './pending-damages';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-npc-card',
   imports: [
+    SqueezedMark,
+    AimWords,
     AttackChoice,
     CombatantTags,
     CombatantToken,
@@ -105,6 +112,8 @@ import { PendingDamages } from './pending-damages';
     MatFormFieldModule,
     MatIconModule,
     MatSelectModule,
+    DuplicateDie,
+    DuplicatesLine,
     NpcCardMenu,
     PendingDamages,
     Portrait,
@@ -172,11 +181,6 @@ export class NpcCard {
   protected readonly blockState = this.statBlock.state;
   protected readonly block = this.statBlock.block;
   protected readonly creatureDamageIds = signal<readonly string[]>([]);
-  /** The routine the master picked, when the creature has a choice between several. */
-  protected readonly routineIdx = signal(0);
-  /** "Encerrar os ataques": the creature whose routine the master ended before its last attack; its action counts as used. */
-  private readonly endedFor = signal('');
-  protected readonly ended = computed(() => this.endedFor() === this.subject().id);
   /** The reaction spell's name, remembered from the prompt that waited (it is gone once answered). */
   protected readonly shieldName = signal('Escudo Arcano');
 
@@ -236,40 +240,13 @@ export class NpcCard {
     const id = this.last()?.pending?.id;
     return this.pendings().filter((p) => p.id !== id && !this.creatureDamageIds().includes(p.id));
   });
-  /** The routines of the creature's Multiattack that this NPC can make; none for a creature without one (the card is then as it was). */
-  protected readonly routines = computed(() => routinesOf(this.block(), this.attacks()));
-  protected readonly routine = computed(
-    () => this.routines()[Math.min(this.routineIdx(), this.routines().length - 1)] ?? null,
-  );
-  /** The attacks of the Attack action made this turn and of how many, from the count the server keeps. */
-  private readonly count = computed(() =>
-    routineCount(this.routine()?.total ?? 0, this.options()?.options?.economy),
-  );
-  protected readonly made = computed(() => this.count().made);
-  protected readonly of = computed(() => this.count().of);
-  /** The routine is done: its last attack was made, or the master ended it. */
-  protected readonly routineDone = computed(
-    () => !!this.routine() && (this.ended() || this.made() >= this.of()),
-  );
-  /** Some of the routine was made and more may be: the action is under way, not used. */
-  protected readonly underWay = computed(() =>
-    routineUnderWay(
-      !!this.routine() && !this.routineDone(),
-      this.made(),
-      this.subject().actionUsed,
-      this.options()?.options?.economy?.attacksLeft,
-    ),
-  );
-  /** The "Ação" chip. */
-  protected readonly actionChip = computed(() =>
-    actionChipOf(this.routine(), {
-      underWay: this.underWay(),
-      done: this.routineDone(),
-      made: this.made(),
-      of: this.of(),
-      actionUsed: this.subject().actionUsed,
-    }),
-  );
+  protected readonly turn = new MultiattackTurn({
+    id: () => this.subject().id,
+    block: () => this.block(),
+    attacks: () => this.attacks(),
+    economy: () => this.options()?.options?.economy,
+    actionUsed: () => this.subject().actionUsed,
+  });
   protected readonly stats = computed(() => statsOf(this.subject(), this.theatre(), this.block()));
   protected readonly result = computed(() =>
     resultOf(
@@ -291,11 +268,20 @@ export class NpcCard {
   protected readonly ruleLine = computed(() =>
     ruleLineOf(this.options(), this.attackKey(), this.aim.target()),
   );
-  protected readonly ruleLineId = computed(() => (this.ruleLine() ? 'rule-warn' : ''));
+  /** What the roll buttons point to: the rule's line and the duplicates' notice. */
+  protected readonly rollNotes = computed(() => notesOf(this.ruleLine(), this.dups.describedBy()));
   protected readonly breaksRule = breaksRule;
   /** How the d20 rolls: the server's suggestion for the target and the master's choice (the player's dialog has the same). */
   protected readonly mode = new NpcRollMode(() => this.aim.target());
   protected readonly faceCount = this.mode.faceCount;
+  /** The target's duplicates (Reflexos): the notice, and the d20 typed before the attack's. */
+  protected readonly dups = new DuplicatesState({
+    target: () => this.targetId(),
+    row: () => this.aim.target() ?? undefined,
+    typing: () => this.typing(),
+    pair: () => this.faceCount() === 2,
+    attack: () => this.attackKey(),
+  });
   protected readonly d20Fields = D20_FIELDS;
   protected readonly combine = this.mode.combine;
   protected readonly pairHint = computed(() => pairHintOf(this.combine()));
@@ -309,6 +295,7 @@ export class NpcCard {
       if (id !== turnOf) {
         turnOf = id;
         untracked(() => {
+          this.typing.set(false);
           this.aim.release();
           this.last.set(null);
           this.error.set('');
@@ -323,7 +310,7 @@ export class NpcCard {
         undoneSeen = n;
         untracked(() => {
           this.last.set(null);
-          this.endedFor.set('');
+          this.turn.restart();
         });
       }
     });
@@ -333,7 +320,7 @@ export class NpcCard {
       const campaignId = this.campaignId();
       untracked(() => {
         this.statBlock.reset(!!key);
-        this.routineIdx.set(0);
+        this.turn.routineIdx.set(0);
         if (key) {
           this.statBlock.read(this.creatures, campaignId, key, () =>
             untracked(() => this.subject().bestiaryCreatureKey ?? ''),
@@ -343,8 +330,12 @@ export class NpcCard {
     });
     // A new turn (no attack counted, the action free) starts the routine again.
     effect(() => {
-      if (this.made() === 0 && !this.subject().actionUsed && untracked(() => this.ended())) {
-        this.endedFor.set('');
+      if (
+        this.turn.made() === 0 &&
+        !this.subject().actionUsed &&
+        untracked(() => this.turn.ended())
+      ) {
+        this.turn.restart();
       }
     });
     effect(() => {
@@ -368,22 +359,10 @@ export class NpcCard {
     this.restart();
   }
 
-  protected pickRoutine(index: number): void {
-    this.routineIdx.set(index);
-  }
-
-  /** "Encerrar os ataques": the rest of the routine is not made; the action counts as used. */
-  protected endRoutine(): void {
-    this.endedFor.set(this.subject().id);
-  }
-
   protected pickTarget(id: string): void {
     this.aim.pick(id);
     this.restart();
   }
-
-  protected readonly coverNote = coverNoteOf;
-  protected readonly distance = distanceText;
 
   protected rollApp(): Promise<void> {
     return this.rollAttack({ inApp: true });
@@ -433,9 +412,12 @@ export class NpcCard {
     }
     if (!a || !target) {
       // Never silent: the options changed between the tap and now (the button state follows them a frame later).
-      this.error.set(
-        'O ataque ou o alvo mudou enquanto você confirmava. Confira e confirme de novo.',
-      );
+      this.error.set(AIM_CHANGED);
+      return;
+    }
+    const dup = this.dups.take(!('inApp' in die));
+    if (dup === null) {
+      this.error.set(DUPLICATE_REFUSAL);
       return;
     }
     this.busy.set(true);
@@ -453,11 +435,13 @@ export class NpcCard {
         die,
         mode: this.mode.choice(),
         key: this.key,
+        duplicateFace: dup,
       });
       if (res === RULE_CANCELLED) {
         return;
       }
       this.key = newKey();
+      this.dups.succeeded(target);
       this.state().apply(res.encounter);
       if (this.subject().id === attackerId) {
         this.last.set({ roll: res.roll, pending: res.pending ?? null, subject: attackerId });
@@ -471,6 +455,14 @@ export class NpcCard {
       this.multi()?.reset();
     } catch (err) {
       this.error.set(combatErrorMessage(err, 'rolar o ataque'));
+      const who = {
+        campaignId: this.campaignId(),
+        encounterId: this.encounter().id,
+        attackerId: this.subject().id,
+      };
+      await this.dups.refuse(err, target, () =>
+        targetsNow(this.api, who, { attackKey: this.attackKey() }),
+      );
     } finally {
       this.busy.set(false);
     }

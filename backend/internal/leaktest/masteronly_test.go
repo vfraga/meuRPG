@@ -19,6 +19,12 @@ func own(w *world, p *person, m protoreflect.Message) bool {
 	return (fd != nil && m.Get(fd).Bool()) || ownsCreature(w, p, m)
 }
 
+// ownVitals is true for the vitals of the caller's own character.
+func ownVitals(w *world, p *person, m protoreflect.Message) bool {
+	fd := m.Descriptor().Fields().ByName("character_id")
+	return fd != nil && m.Get(fd).String() == w.ownCharacter(p).GetId() && (p == w.ana || p == w.caio || p == w.pending)
+}
+
 // ownsCreature is true for a creature combatant whose owner is the caller's character: its player plays it, so the
 // numbers of its turn are theirs.
 func ownsCreature(w *world, p *person, m protoreflect.Message) bool {
@@ -167,6 +173,8 @@ var masterOnly = []masterOnlyField{
 	{"meurpg.play.v1.Combatant", "hidden", "a hidden combatant is not sent to a player", nil},
 	{"meurpg.play.v1.Combatant", "tie_unresolved", "the master's bookkeeping", nil},
 	{"meurpg.play.v1.Combatant", "armor_class", "a player never learns an armor class", nil},
+	{"meurpg.play.v1.Combatant", "armor_class_min", "the floor under an armor class (Barkskin) is the master's and the bearer's player's (RN-20)", own},
+	{"meurpg.play.v1.CharacterVitals", "armor_class_min", "the floor under a character's armor class is the master's and the character's player's", ownVitals},
 	{"meurpg.play.v1.Combatant", "death_save_mode", "how a character's death save rolls is its player's and the master's, at any table rule (RN-10)", own},
 	{"meurpg.play.v1.Combatant", "death_save_sources", "as death_save_mode", own},
 	{"meurpg.play.v1.Combatant", "xp_value", "what an NPC gives is the master's", nil},
@@ -183,6 +191,8 @@ var masterOnly = []masterOnlyField{
 	{"meurpg.play.v1.CombatLogEffect", "resisted_left", "the uses of a creature's trait left are the master's (RN-20, RN-29)", nil},
 	{"meurpg.play.v1.SpellTargetResult", "no_effect_reason_master", "why a spell did nothing to a target (a creature's type, an immunity) is the master's: a player reads only that nothing happened (RN-10, RN-20), but for Fey Ancestry on their own character", ownFeyWords("combatant_id", "no_effect_reason_master")},
 	{"meurpg.play.v1.CombatLogSpellTarget", "no_effect_reason", "as SpellTargetResult.no_effect_reason_master", ownFeyWords("target_id", "no_effect_reason")},
+	{"meurpg.play.v1.SpellTargetResult", "effect_text_pt", "the line of what a spell did, with the target's own numbers, is the master's, the caster's player's and the target's player's (RN-20); a caster's player reads it in the answer of their own cast, which no sweep calls", ownTarget("combatant_id")},
+	{"meurpg.play.v1.OutsideCastTarget", "effect_text_pt", "the line of what a spell did to a target, with its own numbers, is the master's, the caster's player's and the target's player's (RN-20)", ownVitals},
 	{"meurpg.play.v1.SpellEffectResult", "reason", "why a spell that reads hit points did not reach a target is the master's (RN-10, RN-20)", nil},
 	{"meurpg.play.v1.SaveResult", "resisted", "only the master makes a save a success, and reads that he did", nil},
 	{"meurpg.play.v1.SaveResult", "resisted_left", "the uses of a creature's trait left are the master's", nil},

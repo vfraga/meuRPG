@@ -66,6 +66,9 @@ type reactionEvent struct {
 	Stopped      bool   `json:"stopped,omitempty"`
 	// Bonus is what a Parry added to the armor class (AC is the armor class it was added to, Before the total).
 	Bonus int32 `json:"bonus,omitempty"`
+	// With is the armor class with the Parry: AC + Bonus, except under a floor (Barkskin), which nothing adds on top of; AC is
+	// then the floored one. Zero in an event written before the floor.
+	With int32 `json:"ac_with,omitempty"`
 	// Auto says the server parried on its own, with no window (combat_parry_auto.go).
 	Auto  bool `json:"auto,omitempty"`
 	Magic bool `json:"magic,omitempty"`

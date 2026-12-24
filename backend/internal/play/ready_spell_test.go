@@ -95,7 +95,7 @@ func TestReadySpellCastsItNowAndHoldsItWithConcentration(t *testing.T) {
 			t.Errorf("Pensantus as %s: action used %v, concentration %q, readied %v", u.id, pens.GetActionUsed(), pens.GetConcentrationSpell(), pens.GetReadied())
 		}
 		lines := a.readiedLines(t, u, e, playv1.CombatLogKind_COMBAT_LOG_KIND_ACTION_READIED)
-		if len(lines) != 1 || lines[0].GetSpell().GetSlot().GetLevel() != 1 || lines[0].GetConcentrationEndedKey() != holdPerson || lines[0].GetReadied().GetActionKey() != magicMissileSpell {
+		if len(lines) != 1 || lines[0].GetSpell().GetSlot().GetLevel() != 1 || !endedNamed(lines[0], holdPerson) || lines[0].GetReadied().GetActionKey() != magicMissileSpell {
 			t.Errorf("the readied lines of %s = %v", u.id, lines)
 		}
 	}
@@ -103,7 +103,7 @@ func TestReadySpellCastsItNowAndHoldsItWithConcentration(t *testing.T) {
 		t.Errorf("Caio reads Pensantus's concentration %q, want none", got)
 	}
 	lines := a.readiedLines(t, a.caio, e, playv1.CombatLogKind_COMBAT_LOG_KIND_ACTION_READIED)
-	if len(lines) != 1 || lines[0].GetSpell() != nil || lines[0].GetReadied() != nil || lines[0].GetConcentrationEndedKey() != "" {
+	if len(lines) != 1 || lines[0].GetSpell() != nil || lines[0].GetReadied() != nil || !endedNamed(lines[0], "") {
 		t.Errorf("Caio's readied lines = %v, want the actor alone (RN-10: not the concentration it ended)", lines)
 	}
 	var slot int32
@@ -476,4 +476,42 @@ func TestADefeatedReadierLosesItsReadiedSpell(t *testing.T) {
 	if got := a.concentrationAs(t, a.master, "Mago Sombrio"); got != "" || a.readiedStatus(t, "Mago Sombrio") != readiedLost {
 		t.Errorf("after the defeat: concentration %q, rows %q", got, a.readiedStatus(t, "Mago Sombrio"))
 	}
+}
+
+// The concentration that holds a readied spell ends: the master and the caster's player read that it did, and another
+// player reads no line of it.
+func TestEndingAHeldSpellIsTheOwnersAndTheMasters(t *testing.T) {
+	t.Parallel()
+	a := newCasters(t)
+	e := a.castersFight(t, 1)
+	e = a.mustReady(t, a.ana, a.readySpell(t, e, "Pensantus", magicMissileSpell, 1, "Goblin"))
+	if _, err := a.conditions(t, a.ana, e, "Pensantus", nil, false, true); err != nil {
+		t.Fatalf("SetCombatantConditions(end_concentration) error = %v", err)
+	}
+	for _, u := range []*user{a.ana, a.master} {
+		lines := a.readiedLines(t, u, e, playv1.CombatLogKind_COMBAT_LOG_KIND_CONDITIONS_CHANGED)
+		if len(lines) != 1 || !lines[0].GetConcentrationEnded() || lines[0].GetConcentrationEndedKey() == "" {
+			t.Errorf("the conditions lines of %s = %v, want one that says the concentration ended", u.id, lines)
+		}
+	}
+	if lines := a.readiedLines(t, a.caio, e, playv1.CombatLogKind_COMBAT_LOG_KIND_CONDITIONS_CHANGED); len(lines) != 0 {
+		t.Errorf("Caio's conditions lines = %v, want none", lines)
+	}
+}
+
+// endedNamed says the line of a Ready says of the concentration it ended what a reader of its key reads: the key, and on
+// the line and its spell that one ended; with key "", nothing of it.
+func endedNamed(line *playv1.CombatLogEntry, key string) bool {
+	told := key != ""
+	return line.GetConcentrationEndedKey() == key && line.GetConcentrationEnded() == told && line.GetSpell().GetConcentrationEnded() == told
+}
+
+// endedUnnamed says the line says a concentration ended and not on which spell.
+func endedUnnamed(line *playv1.CombatLogEntry) bool {
+	return line.GetConcentrationEnded() && line.GetConcentrationEndedKey() == ""
+}
+
+// castEndedUnnamed is endedUnnamed for the line of a cast.
+func castEndedUnnamed(line *playv1.CombatLogEntry) bool {
+	return line.GetSpell().GetConcentrationEnded() && line.GetSpell().GetConcentrationEndedKey() == ""
 }

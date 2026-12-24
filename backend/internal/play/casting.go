@@ -19,6 +19,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
+	"github.com/PuraFome/meuRPG/backend/internal/play/shaping"
 )
 
 // Casting outside a combat (SRD 5.1, "Spellcasting"): rituals, spells that take
@@ -371,6 +372,9 @@ func (s *Service) castOutside(ctx context.Context, c *combatTx, m authz.Membersh
 		return castOutcome{}, err
 	}
 	if long {
+		if err := s.endOnSpellCast(ctx, c, stub(plan.g.caster), plan.osp.FeatureSummon); err != nil {
+			return castOutcome{}, err
+		}
 		made, err := s.startLongCast(ctx, c, plan, closed)
 		made.vitals = append(spent, made.vitals...)
 		made.ev.RulesPassed = c.warn.Past()
@@ -446,7 +450,11 @@ func (s *Service) planOutside(ctx context.Context, c *combatTx, m authz.Membersh
 	if _, err = s.conditionPickOf(ctx, c, in.spell, msg.GetConditionKey()); err != nil { // nothing holds it outside a fight: the master narrates the save
 		return castPlan{}, err
 	}
-	return plan, s.checkOutsideCast(ctx, c, m, plan)
+	if err := s.checkOutsideCast(ctx, c, m, plan); err != nil {
+		return castPlan{}, err
+	}
+	err = s.pickWeaponOutside(ctx, c, m, &plan, msg.GetWeaponKey())
+	return plan, err
 }
 
 // checkOutsideCast checks the targets, the reach, the cover and, for a cast that takes effect at once, what
@@ -814,7 +822,7 @@ func (s *Service) checkCastInput(ctx context.Context, c *combatTx, m authz.Membe
 	}
 	switch plan.osp.Effect {
 	case link.EffectHeal, link.EffectTempHP:
-		if castrow.RollsDice(plan.osp) {
+		if shaping.RollsDice(plan.osp) {
 			if err := s.mustRollPool(ctx, c.tx, m, plan.in, plan.rolled); err != nil {
 				return err
 			}

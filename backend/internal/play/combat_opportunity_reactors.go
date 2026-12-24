@@ -27,6 +27,10 @@ func (s *Service) opportunityReactors(ctx context.Context, tx pgx.Tx, campaignID
 	if (mover.Hidden && !carriesSeenRider(cs, mover)) || mover.Disengaged || !placed(mover) {
 		return nil, nil
 	}
+	known := cs // a player's warning measures a rider with a mount they do not see as its own square (RN-10)
+	if v != nil {
+		known = coverPool(cs, *v)
+	}
 	var out []candidate
 	for _, r := range cs {
 		if !couldReactTo(r, mover, v, draggedID) {
@@ -37,6 +41,7 @@ func (s *Service) opportunityReactors(ctx context.Context, tx pgx.Tx, campaignID
 			return nil, err
 		}
 		if ok {
+			cand.side = spaceOf(known, r).Side
 			out = append(out, cand)
 		}
 	}

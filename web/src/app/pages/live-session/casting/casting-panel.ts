@@ -25,12 +25,14 @@ import {
   isCasting,
   logLine,
   minutesWords,
+} from '../../../core/casting/cast-out-flow';
+import {
   QUEUE_NOTE_AFTER,
   QUEUE_NOTE_BEFORE,
   QUEUE_NOTE_STRONG,
   queueLine,
   queueTitle,
-} from '../../../core/casting/cast-out-flow';
+} from '../../../core/casting/cast-queue';
 import { Fold } from '../../../shared/fold/fold';
 import { formatClock } from '../../../shared/session-time/session-time';
 import { RosterClient } from '../../../core/maps/roster-client';

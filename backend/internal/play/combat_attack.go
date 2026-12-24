@@ -7,8 +7,6 @@ import (
 	"math"
 	"slices"
 
-	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
-
 	"connectrpc.com/connect"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
@@ -18,15 +16,17 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/rpcerr"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/tablerules"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
+	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
 	"github.com/PuraFome/meuRPG/backend/internal/play/command"
 	"github.com/PuraFome/meuRPG/backend/internal/play/critdice"
-	"github.com/PuraFome/meuRPG/backend/internal/play/critrule"
 	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
+	"github.com/PuraFome/meuRPG/backend/internal/play/mirror"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
 	"github.com/PuraFome/meuRPG/backend/internal/play/rollbonus"
 	"github.com/PuraFome/meuRPG/backend/internal/play/rulewarn"
+	"github.com/PuraFome/meuRPG/backend/internal/play/space"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
@@ -130,6 +130,11 @@ func readAttackRoll(req *playv1.RollAttackRequest) (rollInput, error) {
 			return in, err
 		}
 	}
+	in.dup, in.dupPin = int(req.GetDuplicateD20Face()), mirror.Pinned(req.GetDuplicatePin(), 0)
+	in.dupPinReaders = mirror.PinnedReaders(req.GetDuplicatePin(), 0)
+	if err := mirror.CheckTyped(in.inApp, req.GetDuplicateD20Face()); err != nil {
+		return in, connect.NewError(connect.CodeInvalidArgument, err)
+	}
 	return in, nil
 }
 
@@ -150,7 +155,7 @@ func (s *Service) RollAttack(
 	ctx context.Context,
 	req *connect.Request[playv1.RollAttackRequest],
 ) (*connect.Response[playv1.RollAttackResponse], error) {
-	req.Msg.PowerAttackPin = nil // only the server pins a trade (rerunAttack, a replay), never the caller
+	req.Msg.PowerAttackPin, req.Msg.DuplicatePin = nil, nil // only the server pins (rerunAttack, a replay), never the caller
 	if err := refuseConfirmed(ctx, req.Msg); err != nil {
 		return nil, err
 	}
@@ -221,6 +226,7 @@ type attackFlow struct {
 	rolled    attackRolled
 	bonusFace int
 	targetAC  int
+	acSum     int // targetAC without the floor, for what adds to the armor class after the roll
 	acRead    bool
 	result    combat.AttackResult
 	// parried is the Parry the server used to turn the hit into a miss (autoParry).
@@ -233,6 +239,9 @@ type attackFlow struct {
 	readied *readiedUse
 	// power is the power attack trade the request names (checked in prepare); its penalty is off the roll's bonus.
 	power *link.PowerAttack
+	// dup is what the attack meets of the target's Mirror Image (nil for none), and dupReads says the caller reads it.
+	dup      *mirror.Roll
+	dupReads bool
 	// powerHidden says the master had hidden the trade's feature from the players (readPowerHidden).
 	powerHidden bool
 	// ammoSpent is the kind of ammunition the shot took and ammoLine the id of its line (spendAmmunition), "" for an attack that took none.
@@ -296,7 +305,7 @@ func (f *attackFlow) prepare(ctx context.Context) error {
 			return rpcerr.FinalIf(f.readied != nil, err)
 		}
 	}
-	return nil
+	return f.s.needDuplicatesFace(ctx, f.c, f.v, f.attacker, f.coverTarget, f.sheet.Senses, f.call.in)
 }
 
 // onOffer marks a refusal of an attack on an opportunity offer, or of a readied attack, as one no later try can pass, so that
@@ -369,7 +378,11 @@ func (f *attackFlow) movedTarget(ctx context.Context) (playdb.Combatant, bool) {
 		return playdb.Combatant{}, false
 	}
 	i := slices.IndexFunc(f.cs, func(x playdb.Combatant) bool { return x.ID == f.call.targetID })
-	if i < 0 || !f.v.seesAtOffer(f.cs[i], o) {
+	if i < 0 {
+		return playdb.Combatant{}, false
+	}
+	ground, err := f.s.terrainOf(ctx, f.c.tx, f.m.CampaignID, f.c.enc)
+	if err != nil || !f.v.seesAtOffer(ground, f.cs[i], o) {
 		return playdb.Combatant{}, false
 	}
 	return f.cs[i], true
@@ -598,7 +611,7 @@ func (f *attackFlow) reachRefusal() (int32, error) {
 	if !placed(f.attacker) || !placed(f.target) {
 		return 0, errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_NOT_PLACED, "the attacker and the target must be on the map")
 	}
-	dist, _ := distanceFt(f.attacker, f.target)
+	dist, _ := distanceFt(coverPool(f.cs, f.v), f.attacker, f.target)
 	if limit := reach.Attack(f.attack, f.call.opportunity()); f.call.offerID == "" && dist > limit {
 		return dist - limit, errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH, "the target is beyond the attack's range",
 			func(b *playv1.EncounterBlocked) { b.MissingFt = dist - limit })
@@ -614,6 +627,10 @@ func (f *attackFlow) reachRefusal() (int32, error) {
 func (f *attackFlow) readCover(ctx context.Context) error {
 	f.coverTarget = f.target
 	if f.call.offerID != "" && f.offer.LeftCol != nil && f.offer.LeftRow != nil { // an offer made by hand has no square
+		if m := ridingOn(coverPool(f.cs, f.v), f.target); m != nil {
+			f.coverTarget.Size = m.Size
+		}
+		f.coverTarget.EncounterID = "" // a stand-in on the square it left the reach at (spaceOf)
 		f.coverTarget.GridCol, f.coverTarget.GridRow = f.offer.LeftCol, f.offer.LeftRow
 	}
 	terrain, err := f.s.terrainOf(ctx, f.c.tx, f.m.CampaignID, f.c.enc)
@@ -623,6 +640,9 @@ func (f *attackFlow) readCover(ctx context.Context) error {
 	known, err := f.c.sight.knownTerrain(ctx, f.c.tx, f.v)
 	if err != nil {
 		return err
+	}
+	if f.coverTarget.EncounterID == "" { // on the square it left, it holds what the terrain there leaves it
+		f.coverTarget.SpaceOff = space.Stored(terrain, sizeToGrid[sizeKey(f.coverTarget.Size)], squareOfCombatant(f.coverTarget), false)
 	}
 	// The real cover sets the armor class; the player is told, and refused, only by what they know of the
 	// map and see of the creatures (RN-10, MR-036).
@@ -634,7 +654,7 @@ func (f *attackFlow) readCover(ctx context.Context) error {
 	// ranged attack of its kind (an opportunity attack is melee).
 	if !f.call.opportunity() {
 		shape := shapeOfAttack(f.attack)
-		dist, placedBoth := distanceFt(f.attacker, f.coverTarget)
+		dist, placedBoth := distanceFt(f.cs, f.attacker, f.coverTarget)
 		cp = cp.ignoring(ignoresCover(f.sheet.Traits, shape, shape.rangedAt(dist, placedBoth && !isTheatre(f.c.enc))))
 	}
 	f.cp = cp
@@ -725,10 +745,13 @@ func (f *attackFlow) rollD20(ctx context.Context) error {
 	if err := f.applyProtection(); err != nil {
 		return err
 	}
-	f.strokeSpec(ctx)
+	var err error
+	if f.dup, f.dupReads, err = f.s.rollDuplicates(ctx, f.c, f.v, f.attacker, f.coverTarget, f.sheet.Senses, f.call.in); err != nil {
+		return err
+	}
+	f.strokeSpec(ctx) // before the attack's d20, after the duplicates'
 	f.attack.ToHit += rollbonus.Total(rollBonusesOf(f.modeIn.states, f.attacker.ID, rules.RollAppliesAttack, ""))
 	f.attack.ToHit -= f.powerPenalty() // a held roll's replay reads the bonus the roll was made with, so this counts once
-	var err error
 	f.rolled, err = f.s.rollHeldAttack(ctx, f.c, f.v, f.pinnedRequest(), f.spec, f.attacker, f.target, f.attackKey, f.truth.Mode, f.call.in, f.attack.ToHit)
 	if err != nil || f.rolled.Held != nil {
 		return err
@@ -751,7 +774,11 @@ func (f *attackFlow) readTruth(ctx context.Context) error {
 		return err
 	}
 	f.modeIn = modeIn
-	f.truth = modeIn.facts(f.c.enc, f.c.sight).attackMode(f.attacker, f.coverTarget, f.sheet.Traits, f.modeShape(), actsNow(f.c.enc, f.attacker) && !f.call.asReaction, f.v, f.names)
+	facts, err := f.s.perceiving(ctx, f.c, modeIn.facts(f.c.enc, f.c.sight), f.attacker, f.coverTarget, f.sheet.Senses)
+	if err != nil {
+		return err
+	}
+	f.truth = facts.attackMode(f.attacker, f.coverTarget, f.sheet.Traits, f.modeShape(), actsNow(f.c.enc, f.attacker) && !f.call.asReaction, f.v, f.names)
 	return nil
 }
 
@@ -814,10 +841,25 @@ func (f *attackFlow) resolve(ctx context.Context) error {
 	if f.result.Hit && f.truth.CriticalOnHit {
 		f.result.Critical = true
 	}
+	if err := f.meetDuplicates(ctx); err != nil {
+		return err
+	}
 	if err := closeRequestsOf(ctx, f.c, f.attacker.ID); err != nil {
 		return err
 	}
 	return f.keepRage(ctx)
+}
+
+// meetDuplicates settles the roll against the duplicates: an attack sent to one never hits the target.
+func (f *attackFlow) meetDuplicates(ctx context.Context) error {
+	if f.dup == nil {
+		return nil
+	}
+	f.dup.Settle(f.rolled.D20.Value(), f.result.Total, f.rolled.Stroke != nil)
+	if f.dup.Struck {
+		f.result = combat.AttackResult{Total: f.result.Total}
+	}
+	return f.s.keepDuplicates(ctx, f.c, f.dup)
 }
 
 // rollExtraDice rolls the dice added to the attack roll and answers their total: Bênção and Perdição (SRD 5.1), a d4
@@ -899,7 +941,7 @@ func (f *attackFlow) attackEvent(run int32) actionEvent {
 		// The armor class the roll was compared with (an active Escudo's +5 included): the master's answer
 		// shows it, a player's never does.
 		TargetAC: clamp32(f.targetAC, 0, math.MaxInt32),
-		Cover:    cover.key(), CoverSource: cover.sourceKey(), CoverBonus: clamp32(cover.bonus(), 0, 5),
+		Cover:    cover.key(), CoverSource: cover.sourceKey(), CoverBonus: clamp32(combat.ShownCover(f.acSum, f.targetAC, cover.bonus()), 0, 5),
 		CoverRestricted: f.cp.restricted, CoverSeenBy: f.cp.seenBy, Favor: f.favor.Used, FavorPrompt: f.favor.Prompt, FavorLost: f.favor.Lost,
 	}
 	if b := f.rolled.Bonus; b != nil {
@@ -910,7 +952,7 @@ func (f *attackFlow) attackEvent(run int32) actionEvent {
 	made.Lucky = f.rolled.Lucky   // the d20 Lucky rolled again: the log says "Sortudo: 1 → 14"
 	made.Stroke = f.rolled.Stroke // the use of Stroke of Luck: the log says the miss became a hit, the undo gives it back
 	made.ProtectedBy = f.protectedBy()
-	made.Parried = f.parried
+	made.Parried, made.Duplicate = f.parried, f.dup
 	if w := f.warlock; w != nil {
 		made.Gave = &command.Given{Warlock: w.ID, Hidden: w.Hidden, Action: w.ActionUsed, Attacks: w.AttacksMade, Key: conv.OrZero(w.ActionAttackKey)}
 	}
@@ -1013,9 +1055,9 @@ func (f *attackFlow) openHitDamage(ctx context.Context) error {
 	}
 	bonus := f.damageBonus()
 	savage := critdice.SavageDice(f.attacker.Kind, f.attack, f.sheet, f.result.Critical)
-	p, err := f.s.openHit(ctx, f.c, f.attacker, f.target, f.attackKey,
+	p, err := f.s.openHit(ctx, f.c, f.cs, f.attacker, f.target, f.attackKey,
 		link.Dice{Count: f.attack.DiceCount, Sides: f.attack.DiceSides, Bonus: bonus, DamageType: f.attack.DamageType}, f.result.Critical,
-		critdice.BrutalDice(f.attacker.Kind, f.attack, f.sheet, f.result.Critical)+savage, savage, f.result.Total, f.targetAC)
+		critdice.BrutalDice(f.attacker.Kind, f.attack, f.sheet, f.result.Critical)+savage, savage, f.result.Total, f.acSum)
 	if err != nil {
 		return err
 	}
@@ -1112,11 +1154,12 @@ func (s *Service) attackRollOf(ctx context.Context, m authz.Membership, ev actio
 	roll := &playv1.AttackRoll{
 		AttackerId: ev.Actor, TargetId: ev.Target, AttackKey: ev.Key,
 		D20: d20Proto(ev), Outcome: outcomeToProto[ev.Outcome],
-		CriticalRule: critrule.RuleProto(tablerules.Rules{CriticalMaxPlusRoll: ev.CriticalMaxRule}),
+		CriticalRule: apiwords.TableCriticalRule(tablerules.Rules{CriticalMaxPlusRoll: ev.CriticalMaxRule}),
 		Mode:         advantage.ModeToProto[advantage.ModeOfKey(ev.RollMode)], SuggestedMode: advantage.ModeToProto[advantage.ModeOfKey(ev.SuggestedMode)], CriticalOnHit: ev.CritOnHit,
 		BonusDice: bonusDiceOf(ev),
 	}
 	roll.Sources, roll.ModeReason = out.shown, out.reason
+	roll.DuplicateRoll = v.duplicatesRead(ev.Duplicate, true)
 	roll.D20.ExtraDice = extraDiceProto(ev.Extra, v.master, s.namesFor(ctx, m.CampaignID))
 	coverKey, coverSource := ev.coverFor(v)
 	roll.Cover, roll.CoverSource = apiwords.CoverDegree(coverKey), apiwords.CoverSource(coverSource)

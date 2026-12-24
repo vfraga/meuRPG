@@ -277,7 +277,7 @@ func TestZeroHPAHeldMountSaveStandsForACharacterAtZero(t *testing.T) {
 func TestZeroHPAKeptSaveOfAHeldCastStandsForACharacterAtZero(t *testing.T) {
 	t.Parallel()
 	a, e := resistFight(t, "Draco")
-	a.put(t, "Draco", 8, 4)
+	a.put(t, "Draco", 8, 2)
 	a.put(t, "Toren", 8, 5)
 	a.h.roller.queue(20, 1) // Toren's save is rolled before the dragon's
 	if _, err := a.holdAt(t, "Draco", "Toren"); err != nil {
@@ -378,7 +378,7 @@ func (a *armed) paralyze(t *testing.T, label string) {
 func TestZeroHPAKeptPairOfAHeldCastStandsForACharacterAtZero(t *testing.T) {
 	t.Parallel()
 	a, e := resistFight(t, "Draco")
-	a.put(t, "Draco", 8, 4)
+	a.put(t, "Draco", 8, 2)
 	a.put(t, "Toren", 8, 5)
 	a.dodge(t, e, "Toren")
 	a.h.roller.queue(3, 17, 1) // Toren's save is rolled before the dragon's

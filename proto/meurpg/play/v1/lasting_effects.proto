@@ -69,6 +69,21 @@ enum EffectModifierKind {
   EFFECT_MODIFIER_KIND_CHECK_DISADVANTAGE = 26;
   // Weapon damage added to the caster's hits (hit has the details): a card of the caster's.
   EFFECT_MODIFIER_KIND_WEAPON_HIT_DAMAGE = 27;
+  // Attack rolls against the creature have disadvantage: from every attacker that relies on sight
+  // (Nublar), or from the kinds of creature that the effect wards off (Proteção contra o Bem e Mal).
+  EFFECT_MODIFIER_KIND_ATTACKED_DISADVANTAGE = 28;
+  // Illusory duplicates of the creature (Reflexos): value is how many are left. An attack roll
+  // may go on one of them instead of the creature (DuplicateRoll).
+  EFFECT_MODIFIER_KIND_DUPLICATES = 29;
+  // A floor under the creature's armor class (Pele de Árvore): value is the minimum, on the
+  // final number, so no bonus or cover adds on top of it.
+  EFFECT_MODIFIER_KIND_MIN_AC = 30;
+  // A bonus (value) to the attack and damage rolls of one weapon of the creature (weapon_key),
+  // whose damage counts as magical (Arma Mágica).
+  EFFECT_MODIFIER_KIND_WEAPON_BONUS = 31;
+  // A climbing speed equal to the walking speed, or the creature's own climbing speed when that
+  // is larger (Patas de Aranha).
+  EFFECT_MODIFIER_KIND_CLIMB_AS_WALK = 32;
   // The creature regains no hit points (Chill Touch).
   EFFECT_MODIFIER_KIND_NO_HEALING = 33;
   // Advantage on the attack rolls against the creature (Guiding Bolt: the next one).
@@ -117,7 +132,8 @@ message EffectModifier {
   int32 sign = 3;
   repeated EffectRollKind applies_to = 4;
   // AC_BONUS: the bonus. SPEED_MULTIPLIER: the percent. ROLL_BONUS: the flat bonus, negative for a
-  // penalty. TEMP_HP: the temporary hit points. Clamped to -1000..1000.
+  // penalty. TEMP_HP: the temporary hit points. DUPLICATES: the duplicates left. MIN_AC: the minimum
+  // armor class. WEAPON_BONUS: the bonus on attack and damage. Clamped to -1000..1000.
   int32 value = 5;
   // SAVE_ADVANTAGE, CHECK_ADVANTAGE, SAVE_DISADVANTAGE and CHECK_DISADVANTAGE: the abilities ("dex").
   repeated string abilities = 6;
@@ -133,6 +149,10 @@ message EffectModifier {
   // caster's player and the master read: a modifier is never sent to any other player (they read the
   // label of the effect, RN-10).
   optional WeaponHitDamage hit = 11;
+  // WEAPON_BONUS: the weapon the bonus is on, a catalogue key of the bearer's sheet, and its name
+  // in Portuguese. Read like the rest of the modifier.
+  string weapon_key = 12;
+  string weapon_name_pt = 13;
 }
 
 // WeaponHitDamage is the pending damage a spell adds to the caster's weapon hits, as its card reads it.
@@ -458,6 +478,8 @@ message ExtraActionOption {
 
 // Effects the caller reads on a combatant, for the order list and the map.
 message EffectLabel {
+  // The effect's id. "squeezed" marks the label of a squeezing creature (Combatant.squeezed): it has no effect behind it,
+  // so no call that takes an effect id accepts it.
   string effect_id = 1;
   // "Paralisado", "Preso numa teia", or the master's free label.
   string text_pt = 2;

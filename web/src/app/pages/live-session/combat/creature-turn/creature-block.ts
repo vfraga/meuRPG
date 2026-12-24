@@ -23,6 +23,7 @@ import {
   type DisabledReason,
   DisabledReasonCode,
 } from '../../../../../gen/meurpg/rules/v1/rules_pb';
+import { combatantArmorClass } from '../../../../core/combat/combat-effects';
 import { attackDetail, attackName, reasonText } from '../../../../core/combat/combat-options';
 import { article } from '../../../../core/combat/combat-log';
 import { stateWord } from '../../../../core/combat/combat-view';
@@ -49,8 +50,9 @@ import { PartState } from '../joint-turn/part-state';
 
 /**
  * One creature of the player on the page of its turn (MR-037, E9-12 states 3 and 6): the picture, the name, its
- * hit points (the owner's and the master's; RN-20) and armor class (the book's: the combat never sends an armor
- * class to a player), the state of its part in a joint turn, its action and its movement, then what it can do:
+ * hit points (the owner's and the master's; RN-20) and armor class (the combat's where it sends one, else the
+ * book's; either way with the bonus and the floor the combat sends the controller), the state of its part in a
+ * joint turn, its action and its movement, then what it can do:
  *   - a creature that attacks: its attacks with "Atacar" and "Mover o Lobo atroz 1";
  *   - a familiar, which does not attack: "O familiar não ataca. Ele usa as outras ações:" and the standard actions;
  *   - the familiar of the Pacto da Corrente, which attacks with its reaction, for an attack its warlock gives up on
@@ -122,8 +124,16 @@ export class CreatureBlock {
   /** "Rolar o dano" of the pending hit. */
   readonly rollDamage = output<void>();
 
-  /** The armor class of its book; the combat does not send one to a player (RN-20). */
-  protected readonly ac = signal<number | null>(null);
+  /** The armor class of its book, for a creature whose own the combat does not send (RN-20). */
+  private readonly bookAc = signal<number | null>(null);
+  private readonly ac = computed(() => {
+    const c = this.creature();
+    return combatantArmorClass({
+      armorClass: c.armorClass ?? this.bookAc() ?? undefined,
+      armorClassBonus: c.armorClassBonus,
+      armorClassMin: c.armorClassMin,
+    });
+  });
 
   protected readonly c = computed(() => this.creature());
   protected readonly mode = computed(() => this.creature().creatureAttack);
@@ -133,9 +143,8 @@ export class CreatureBlock {
       c.hitPointsCurrent !== undefined && c.hitPointsMax !== undefined
         ? `PV ${c.hitPointsCurrent} de ${c.hitPointsMax}`
         : stateWord(c.state);
-    return tight(
-      c.hitPointsCurrent !== undefined && this.ac() !== null ? `${own} · CA ${this.ac()}` : own,
-    );
+    const ac = this.ac();
+    return tight(c.hitPointsCurrent !== undefined && ac !== undefined ? `${own} · CA ${ac}` : own);
   });
   protected readonly ended = computed(() => this.creature().turnPartEnded);
   /** The reason every button is off: not its turn, its part ended, or the turn waits for an answer. */
@@ -263,8 +272,8 @@ export class CreatureBlock {
           return;
         }
         void this.client.statBlock(this.campaignId(), key).then(
-          (block) => this.ac.set(block.armorClass),
-          () => this.ac.set(null),
+          (block) => this.bookAc.set(block.armorClass),
+          () => this.bookAc.set(null),
         );
       });
     });

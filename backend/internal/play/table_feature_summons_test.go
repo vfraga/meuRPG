@@ -56,17 +56,35 @@ type featureSummoners struct {
 
 func newFeatureSummoners(t *testing.T, castingTime ...*rulesv1.TableSpellCastingTime) *featureSummoners {
 	t.Helper()
-	return newFeatureSummonersOf(t, featureSummonClass(append(castingTime, nil)[0]), func(classKey string) *charactersv1.FullSheet {
+	return newFeatureSummonersWith(t, salviaTheDruid, castingTime...)
+}
+
+// salviaTheDruid is the third character of the party when the test needs nothing of her.
+func salviaTheDruid(a *armed) *charactersv1.Character {
+	return a.bia.caster(a.h.t, a.campaignID, "Sálvia", "class:druid", "race:human", 5,
+		&rulesv1.AbilityScores{Strength: 10, Dexterity: 12, Constitution: 14, Intelligence: 10, Wisdom: 16, Charisma: 8}, nil, nil, nil, nil)
+}
+
+// newFeatureSummonersWith is newFeatureSummoners with the third character, Sálvia, that friend makes.
+func newFeatureSummonersWith(t *testing.T, friend func(*armed) *charactersv1.Character, castingTime ...*rulesv1.TableSpellCastingTime) *featureSummoners {
+	t.Helper()
+	return newFeatureSummonersParty(t, featureSummonClass(append(castingTime, nil)[0]), func(classKey string) *charactersv1.FullSheet {
 		return &charactersv1.FullSheet{
 			BaseScores: &rulesv1.AbilityScores{Strength: 10, Dexterity: 14, Constitution: 12, Intelligence: 16, Wisdom: 10, Charisma: 8},
 			RaceKey:    "race:human", Classes: []*charactersv1.ClassLevel{{ClassKey: classKey, Level: 5}},
 		}
-	})
+	}, friend)
 }
 
 // newFeatureSummonersOf is newFeatureSummoners with the summoning class and the guardian's sheet given: guardian is
 // called with the key the class got.
 func newFeatureSummonersOf(t *testing.T, class *rulesv1.TableClass, guardian func(classKey string) *charactersv1.FullSheet) *featureSummoners {
+	t.Helper()
+	return newFeatureSummonersParty(t, class, guardian, salviaTheDruid)
+}
+
+// newFeatureSummonersParty is the party with the class, the guardian's sheet and the third character given.
+func newFeatureSummonersParty(t *testing.T, class *rulesv1.TableClass, guardian func(classKey string) *charactersv1.FullSheet, friend func(*armed) *charactersv1.Character) *featureSummoners {
 	t.Helper()
 	f := &featureSummoners{}
 	f.armed = newArmedWith(t, func(a *armed) {
@@ -87,8 +105,7 @@ func newFeatureSummonersOf(t *testing.T, class *rulesv1.TableClass, guardian fun
 			&rulesv1.AbilityScores{Strength: 16, Dexterity: 13, Constitution: 14, Intelligence: 10, Wisdom: 10, Charisma: 8}, []string{battleaxe}, nil)
 		f.gaia = a.ana.heroSheet(t, a.campaignID, "Pensantus", guardian(f.class))
 		a.pens = f.gaia
-		a.bri = a.bia.caster(t, a.campaignID, "Sálvia", "class:druid", "race:human", 5,
-			&rulesv1.AbilityScores{Strength: 10, Dexterity: 12, Constitution: 14, Intelligence: 10, Wisdom: 16, Charisma: 8}, nil, nil, nil, nil)
+		a.bri = friend(a)
 	})
 	return f
 }

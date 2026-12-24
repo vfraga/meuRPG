@@ -99,7 +99,9 @@ Where a spell level could be confused with the character's level, the text says 
 | Raridade | Rarity | Common, uncommon, rare, very rare, legendary or artifact. "Varia" marks a family whose variants differ. |
 | Família de itens, variante | Item family, variant | A magic item the SRD lists in several versions (Armor +1, +2, +3). In a treasure draw a family counts as one unit per rarity. |
 | Nível de desafio (ND) | Challenge rating (CR) | A creature's strength, from 0 to 30. The SRD table gives its XP when defeated (CR 1/4 = 50 XP); the master can type another value. |
-| Tamanho | Size | A creature's size, Tiny to Gargantuan. It decides who can pass through an enemy (two sizes of difference) and who shares a square (only Tiny with Tiny). Every combatant occupies one square. |
+| Tamanho | Size | A creature's size, Tiny to Gargantuan. It decides who can pass through an enemy (two sizes of difference) and who shares a square (only Tiny with Tiny). On the map a creature takes 1 square up to Medium, then 2, 3 and 4 squares a side. |
+| Espaço (no mapa) | Space | The squares a creature takes on the map: 1 up to Medium, 2 by 2 Large, 3 by 3 Huge, 4 by 4 Gargantuan. Reach, cover, areas, zones and sight read every square of it, and a rider takes its mount's (RN-21). Not the "espaço de magia", the spell slot. |
+| Espremido | Squeezed, squeezing | A creature of more than one square standing where walls, columns, shut doors or squares marked "Não dá para passar" leave room only for a creature one size smaller (SRD 5.1). It holds only the free squares, each squeezed step costs 1.5 m more, it has disadvantage on attacks and Dexterity saves, and attacks against it have advantage (RN-21). |
 
 ## Resources, rests and class features
 
@@ -256,7 +258,7 @@ Where a spell level could be confused with the character's level, the text says 
 | Efeito no próximo golpe | Next-hit effect | Weapon damage a spell leaves on its caster's hits: the next hit, the next melee hit, every hit while concentrating, or every hit on the marked target. It is added after a weapon hit, and a next hit spends it (RN-23). |
 | Alvo marcado | Marked target | The creature a next-hit effect of the kind "every hit on the marked target" follows ("Cada golpe no alvo marcado"). It ends when the caster stops concentrating (RN-23). |
 | Tempo de jogo | Game time | Time in the fiction; a round is 6 seconds. It moves outside combat only when the master moves it. |
-| Janela de reação | Reaction window | The question "you may react?" that holds the triggering action until answered. A player reads only their own; for an NPC's, "Esperando o mestre". |
+| Janela de reação | Reaction window | The question "you may react?" that holds the triggering action until answered. A player reads only their own; for an NPC's, "Esperando o mestre", and nothing for the saving throw of an effect or of concentration of a creature they do not see. |
 | Reação | Reaction | An action once per round, returning at the start of the combatant's turn: Escudo Arcano, Esquiva Sobrenatural, Defletir Projéteis, Repreensão Infernal, Contramágica, Palavras de Interrupção, Queda Suave, Queda Lenta and the opportunity attack. |
 | Preparar | Ready | The action that holds another one (an attack, a spell, a move or another standard action) until a trigger the player writes happens. It spends the turn's action; the held action is made later with the reaction (RN-31). |
 | Ação preparada | Readied action | What a combatant holds after Preparar. Only its owner and the master read the held action and the trigger; the other players read only that someone readied (RN-10). A held spell is the owner's concentration, and letting it pass or losing the concentration loses the spell and its slot. It is lost when the owner's next turn starts first. |
@@ -264,6 +266,7 @@ Where a spell level could be confused with the character's level, the text says 
 | Disparar | Fire | The master's word for "the trigger happened": it opens the readier's reaction window, which the readier uses or lets pass, and the master's screen passes after 30 s. |
 | Desistir | Give up | What the owner (or the master) does with a readied action on the owner's turn: it is dropped, and the action spent when it was readied does not come back. |
 | Recarga | Recharge | A limit on a creature's action: "Recarga 5–6" means that once used it is spent, and at the start of each of the creature's turns the server rolls a d6; a face in the range makes it "Pronta" again. It is the master's to read (and the controlling player's); an action with uses a day ("3/dia") is counted instead and comes back at the table's long rest. |
+| Reflexo | Duplicate (of Mirror Image) | One of the illusory copies of the spell Reflexos. While a creature has them, each attack on it rolls a d20 that may send it to a duplicate instead; a duplicate that is hit is destroyed, and the spell ends with the last one. |
 | Resistência Lendária | Legendary Resistance | A use a day that turns a failed saving throw into a success. The master chooses, one row for each creature that failed; the players see only the result. |
 | Registro do combate | Combat log | What happened, last round first. A player gets only what they see; the master gets everything, with "Só o mestre vê" (RN-20). |
 | Destaques do combate | Combat highlights | The end-of-combat screen: who dealt the most damage, healed the most, took the most, landed the most killing blows and critical hits. Ties name everyone (MR-032). |

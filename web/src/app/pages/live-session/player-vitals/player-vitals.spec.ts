@@ -92,6 +92,26 @@ describe('PlayerVitals under Escudo Arcano and Ajuda (PM-03a)', () => {
     expect(el.querySelector('.effect')).toBeNull();
   });
 
+  it('shows the floor alone, with no sum, when it decides', () => {
+    const el = mount({ armorClassMin: 16 }, 0).nativeElement as HTMLElement;
+    expect(flat(el.querySelector('.shield__number'))).toBe('16');
+    const shielded = mount({ armorClassMin: 19 }, 5).nativeElement as HTMLElement;
+    expect(flat(shielded.querySelector('.shield__number'))).toBe('19');
+    expect(shielded.querySelector('.shield__sum')).toBeNull();
+    expect(flat(shielded.querySelector('.effect--shield'))).toContain('Escudo Arcano +5');
+  });
+
+  it('keeps the sum above the floor, and says the floor when the shield ends', () => {
+    const fixture = mount({ armorClassMin: 16 }, 5);
+    const el = fixture.nativeElement as HTMLElement;
+    expect(flat(el.querySelector('.shield__number'))).toBe('18');
+    expect(flat(el.querySelector('.shield__sum'))).toBe('13 + 5');
+    fixture.componentRef.setInput('armorClassBonus', 0);
+    fixture.componentRef.setInput('arcaneShield', false);
+    fixture.detectChanges();
+    expect(flat(el.querySelector('.ended'))).toContain('A sua CA voltou a 16.');
+  });
+
   it('takes a negative bonus off the shield and never calls it the Escudo', () => {
     const fixture = mount({}, -2);
     const el = fixture.nativeElement as HTMLElement;

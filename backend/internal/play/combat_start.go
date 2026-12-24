@@ -6,6 +6,8 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/shaping"
+
 	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -14,7 +16,6 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/names"
-	"github.com/PuraFome/meuRPG/backend/internal/play/eventkeys"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
@@ -66,7 +67,7 @@ func (s *Service) StartEncounter(
 	if err = alreadyOpenOnRace(err); err != nil {
 		return nil, s.dbError(ctx, "start an encounter", err)
 	}
-	if res.repeated && !eventkeys.SameStart(res.payload, call.digest) {
+	if res.repeated && !shaping.SameStart(res.payload, call.digest) {
 		// A retry answers with the first start only when it asks for the same one.
 		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("idempotency_key was already used for another change"))
 	}
@@ -84,7 +85,7 @@ func readStartCall(ctx context.Context, req *playv1.StartEncounterRequest) (star
 	if err != nil {
 		return startCall{}, err
 	}
-	call := startCall{m: m, asked: req.GetMode(), digest: eventkeys.StartDigest(req)}
+	call := startCall{m: m, asked: req.GetMode(), digest: shaping.StartDigest(req)}
 	if call.key, err = parseKey(req.GetIdempotencyKey()); err != nil {
 		return startCall{}, err
 	}

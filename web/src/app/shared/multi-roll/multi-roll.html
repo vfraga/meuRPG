@@ -15,14 +15,14 @@
       </button>
     }
     @if (canType() && typeLink() && preferApp() && canApp()) {
-      <button type="button" class="type__back" (click)="startTyping()">Digitar o resultado</button>
+      <button type="button" class="type__back" [attr.aria-describedby]="describedBy() || null" (click)="startTyping()">Digitar o resultado</button>
     } @else if (canType()) {
       <button
         matButton="filled"
         type="button"
         class="pick__main"
-        [attr.aria-describedby]="describedBy() || null"
         [class.pick__main--quiet]="preferApp() && canApp()"
+        [attr.aria-describedby]="describedBy() || null"
         (click)="startTyping()"
       >
         Digitar o resultado
@@ -85,7 +85,7 @@
         class="pick__main"
         [attr.aria-describedby]="describedBy() || null"
         [class.pick__main--quiet]="outlined() && complete()"
-        [class.pick__main--off]="!complete()"
+        [class.pick__main--off]="!complete() || waiting()"
         [disabled]="!complete() || busy()"
         disabledInteractive
       >

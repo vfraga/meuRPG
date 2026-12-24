@@ -7,6 +7,8 @@ import (
 	"encoding/json"
 	"slices"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/enchant"
+	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 )
 
@@ -90,13 +92,46 @@ func ClaimedTempHP(mods []rules.EffectModifier, pool int) []byte {
 }
 
 // DefAtSlot is the effect as a cast levelsAbove slot levels above the spell's own makes it: the
-// damage of its trigger grows (Acid Arrow's later damage). The catalog's entry is not changed.
+// damage of its trigger grows (Acid Arrow's later damage), and so does the bonus it puts on a weapon (Magic Weapon). The catalog's entry is not changed.
 func DefAtSlot(def *rules.EffectDef, levelsAbove int) *rules.EffectDef {
+	if slices.ContainsFunc(def.Modifiers, isWeaponBonus) {
+		return weaponAtSlot(def, levelsAbove)
+	}
 	if def.Trigger == nil || def.Trigger.PerSlotLevel == "" || levelsAbove < 1 {
 		return def
 	}
 	cast, trigger := *def, *def.Trigger
 	trigger.Dice = trigger.DiceAt(levelsAbove)
 	cast.Trigger = &trigger
+	return &cast
+}
+
+func isWeaponBonus(m rules.EffectModifier) bool { return m.Kind == rules.ModifierWeaponBonus }
+
+// weaponAtSlot is a weapon bonus at the slot.
+func weaponAtSlot(def *rules.EffectDef, levelsAbove int) *rules.EffectDef {
+	cast := *def
+	cast.Modifiers = slices.Clone(def.Modifiers)
+	for i, m := range cast.Modifiers {
+		if isWeaponBonus(m) {
+			cast.Modifiers[i].Value = enchant.BonusAt(levelsAbove)
+		}
+	}
+	return &cast
+}
+
+// DefAtCast is the effect as this cast puts it: at its slot, and on the weapon it was cast on.
+func DefAtCast(def *rules.EffectDef, sp link.Spell, slotLevel int) *rules.EffectDef {
+	def = DefAtSlot(def, slotLevel-sp.Level)
+	if sp.WeaponKey == "" {
+		return def
+	}
+	cast := *def
+	cast.Modifiers = slices.Clone(def.Modifiers)
+	for i, m := range cast.Modifiers {
+		if isWeaponBonus(m) {
+			cast.Modifiers[i].WeaponKey, cast.Modifiers[i].WeaponNamePT = sp.WeaponKey, sp.WeaponName
+		}
+	}
 	return &cast
 }

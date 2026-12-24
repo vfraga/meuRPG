@@ -324,7 +324,7 @@ async function scanCreatureCombatScreens(browser: Browser, colorScheme: 'light' 
     await m.goto(sessionRoute(campaignId));
     const order = m.getByRole('region', { name: 'Ordem de iniciativa' });
     await openOrderRow(m, 'Sálvia');
-    await expect(order.getByText('Concentração: Conjurar Animais · 2 Lobos atrozes')).toBeVisible();
+    await expect(order.getByText('Concentração: Conjurar Animaisvisibility · 2 Lobos atrozes')).toBeVisible();
     await expectScreenPasses(m, `A ordem do mestre com as criaturas ${where}`);
     await order.getByRole('button', { name: 'Perdeu a concentração' }).click();
     await expect(order.getByRole('alertdialog')).toBeVisible();

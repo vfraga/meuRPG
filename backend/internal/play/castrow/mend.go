@@ -6,6 +6,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/uid"
+	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 )
@@ -30,6 +31,10 @@ type Target struct {
 	After  int32 `json:"after,omitempty"`
 	// Extra is what Disciple of Life added to the healing of this target.
 	Extra int32 `json:"extra,omitempty"`
+	// Weapon is the weapon a spell was cast on (Magic Weapon).
+	Weapon *effecttext.Enchanted `json:"weapon,omitempty"`
+	// Said says the result has the line of what the spell did (effecttext.CastLineOf); a cast stored before the line existed has none.
+	Said bool `json:"said,omitempty"`
 	// AC is the armor class Mage Armor gave.
 	AC int32 `json:"ac,omitempty"`
 	// Blessed marks the caster's own regained hit points of Blessed Healer, which are

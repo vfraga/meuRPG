@@ -133,6 +133,22 @@ describe('InitiativeSetup', () => {
     expect(text.match(/CA \d+/g)).toHaveLength(1);
   });
 
+  it("shows a monster's armor class under a floor", () => {
+    const fixture = TestBed.createComponent(InitiativeSetup);
+    fixture.componentRef.setInput(
+      'encounter',
+      encounter({
+        status: EncounterStatus.SETUP,
+        round: 0,
+        combatants: [rolled('g1', 'Goblin 1', 12, { armorClass: 12, armorClassMin: 16 })],
+      }),
+    );
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('CA 16');
+    expect(text).not.toContain('CA 12');
+  });
+
   it('says who the master waits for and offers to type the roll', () => {
     const { el } = setup();
     expect(el.textContent).toContain('Esperando Toren');

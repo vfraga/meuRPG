@@ -33,6 +33,26 @@ describe('ActAsCard', () => {
   });
 });
 
+describe('ActAsCard under a floor', () => {
+  it('shows the floor, with the shield not added to it', () => {
+    const fixture = TestBed.createComponent(ActAsCard);
+    fixture.componentRef.setInput(
+      'who',
+      combatant({
+        id: 'p',
+        label: 'Pensantus',
+        armorClass: 10,
+        armorClassBonus: 5,
+        armorClassMin: 16,
+      }),
+    );
+    fixture.componentRef.setInput('title', 'Vez do Pensantus');
+    fixture.detectChanges();
+    const tiles = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.tile')];
+    expect(tiles[1].querySelector('b')?.textContent).toBe('16');
+  });
+});
+
 describe('ActingBand', () => {
   it('says whose turn the master plays and gives the rail back with "Voltar ao mestre"', () => {
     const fixture = TestBed.createComponent(ActingBand);

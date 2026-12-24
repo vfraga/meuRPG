@@ -3,6 +3,7 @@ import {
   CombatantKind,
   type Encounter,
   EncounterStatus,
+  type GetTurnOptionsResponse,
 } from '../../../../gen/meurpg/play/v1/combat_pb';
 import { article } from '../../../core/combat/combat-log';
 import { currentCombatant } from '../../../core/combat/combat-view';
@@ -76,3 +77,14 @@ export const moverMayGo = (
 /** "O Canhão saiu do combate." */
 export const leftText = (name: string): string =>
   `${article(name) === 'a' ? 'A' : 'O'} ${name} saiu do combate.`;
+
+/** How far and how high the mover can jump: the creature's own options, or the character's (which the master's page for the
+ * character he acts for reads too). */
+export function jumpsOf(
+  id: string,
+  ownId: string | undefined,
+  options: GetTurnOptionsResponse | null,
+  creatures: ReadonlyMap<string, GetTurnOptionsResponse>,
+) {
+  return id && id !== ownId ? creatures.get(id)?.options?.jumps : options?.options?.jumps;
+}

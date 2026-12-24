@@ -20,7 +20,7 @@ How the deployed numbers add up against the memory limit is in [Operations](arch
 | Finished-tile cache | 32 MiB of PNG bytes, counted in bytes | `tileCacheBytes` |
 | Image refused for a tile | Decoding would take more than 192 MiB (answered `503`) | `decodeLimit` |
 | One render at a time | A request waits 8 s for its turn, then gets `503` with `Retry-After`; a user's cache misses are also rate limited | `renderWait`, `retryAfterSeconds`, `tileRenderer.gate` |
-| Compiled fog scenes | 8 scenes, 24 viewers' views each | `litCacheSize`, `viewsPerScene` in `maps/fog.go` |
+| Compiled fog scenes | 8 scenes, 56 viewers' views each (at most about 35 MB of views on 200 x 400 grids) | `litCacheSize`, `viewsPerScene` in `maps/fog.go` |
 | Live table contents | 8 contents and 24 MiB of stored data; the newest always stays | `maxLiveContents`, `maxLiveBytes` in `backend/internal/characters/tablesource.go` |
 | Table-content entries | 1,000 per campaign, 64 KiB each | `rules.MaxOverlayEntries`, `characters.MaxTableEntryBytes` |
 | Option switches in one call | 1,400 (the SRD's 358 options and 1,000 table entries, with room) | `MaxOptionSwitches` in `backend/internal/characters/tableswitches.go` |
