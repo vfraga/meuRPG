@@ -409,11 +409,11 @@ On a map, `TargetInReach.thrown_figure` marks the targets past the melee reach, 
 
 The figure in force (`statblock.InForce`) is the master's choice, else the app's pick, else the first listed.
 - The choice (`RollAttackRequest.figure`, the master's alone) is the grip of one attack, or the enlarged size or the form of the creature.
-  The roll that uses it keeps it in `combatants.attack_figures`, hit or miss, until the fight ends, and its undo puts the old one back.
+  The roll that uses it keeps it in `combatants.attack_figures`, hit or miss, until the fight ends, and its undo puts the old one back, on a hit and on a miss (the attack's event keeps the list it changed, `figures_before`; a held roll's list is in the event of the roll that runs after its windows).
   Each copy of a creature has its own.
 - The app picks a swarm's half at current hit points of half the maximum or less, temporary ones left out, and a thrown figure past the melee reach on a map.
   Without a map the melee figure is used; past the reach the two-hand grip does not hold.
-- It goes with every roll of the attack: on the turn, an opportunity, a readied one, a reaction, a legendary one.
+- It goes with every roll of the attack: on the turn, an opportunity, a readied one, a reaction, a legendary one. A readied attack names no figure, so it rolls the one already chosen.
 - The pending damage keeps which figure its dice are (`pending_damages.figure`, `PendingDamage.figure`, the master's alone).
 
 A flat damage is a damage with no die: nothing is asked or doubled on a critical hit.
@@ -421,6 +421,7 @@ A hit of an attack with no damage, a creature's or a beast form's, is a hit (`co
 
 - It opens a `pending_damages` row with no dice and no parts, so the reactions to being hit (Shield, Parry, the master's check) hang on it as on any hit, and a grapple's hold is tied to the attack's event.
 - Nobody reads it as a damage: it is in no `PendingDamage` of any answer, it holds no turn by itself and it writes no line.
+  The attack's event says `no_damage`, so the attack's line in the log carries the outcome alone, with no damage, for every reader, while a reaction to the hit is asked and after.
 - Once no window holds it, in the same transaction, it closes as `applied` with no change of hit points and no concentration save, and the rider of the attack's plan is offered with the row as `pending_id`. A Shield that turns the hit into a miss discards it and nothing follows.
 - The undo of the attack deletes the row and the offer; the undo of the reaction that closed it takes the offer back and makes the row wait again.
 

@@ -359,6 +359,7 @@ export class ContestHost {
         campaignId: this.deps.campaignId(),
         encounterId: e.id,
         helperId,
+        master: this.deps.isMaster(),
         allies: helpAllies(e, helperId),
         targets: helpTargets(options, e, helperId),
         state: this.deps.state(),

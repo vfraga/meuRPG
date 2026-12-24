@@ -17,7 +17,7 @@ const fight = encounter({
   combatants: [
     combatant({ id: 'croc', label: 'Crocodilo' }),
     combatant({ id: 'ogre', label: 'Ogro' }),
-    combatant({ id: 'tor', label: 'Tor' }),
+    combatant({ id: 'vex', label: 'Vex' }),
     combatant({ id: 'brisa', label: 'Brisa' }),
   ],
 });
@@ -36,8 +36,8 @@ describe('the warning of an attack that grapples', () => {
   });
 
   it.each([
-    [['tor'], 'Tor'],
-    [['tor', 'brisa'], 'Tor e Brisa'],
+    [['vex'], 'Vex'],
+    [['vex', 'brisa'], 'Vex e Brisa'],
   ])('says who the attack already holds (%s)', (heldIds, names) => {
     const [row] = rows(
       [MasterRule.ATTACK_ALREADY_HOLDS],
@@ -52,12 +52,12 @@ describe('the warning of an attack that grapples', () => {
       [MasterRule.ATTACK_GRAPPLE_SIZE, MasterRule.ATTACK_ALREADY_HOLDS],
       [
         { rule: MasterRule.ATTACK_GRAPPLE_SIZE, targetId: 'ogre', maxSize: 'Large' },
-        { rule: MasterRule.ATTACK_ALREADY_HOLDS, targetId: 'ogre', heldIds: ['tor'] },
+        { rule: MasterRule.ATTACK_ALREADY_HOLDS, targetId: 'ogre', heldIds: ['vex'] },
       ],
     );
     expect(both.map((r) => r.lines)).toEqual([
       [{ left: 'Ogro', right: 'só até Grande' }],
-      [{ left: 'Tor', right: '' }],
+      [{ left: 'Vex', right: '' }],
     ]);
   });
 });
@@ -74,23 +74,23 @@ describe('the line under "Alvo" of an attack that holds', () => {
     ruleLineOf(options(heldIds), 'bite', target(id, tooFar), fight);
 
   it('names who is held, one or two, before the roll', () => {
-    expect(line(['tor'], 'ogre')).toBe(
-      'Já segura Tor com este ataque. O app avisa antes de rolar.',
+    expect(line(['vex'], 'ogre')).toBe(
+      'Já segura Vex com este ataque. O app avisa antes de rolar.',
     );
-    expect(line(['tor', 'brisa'], 'ogre')).toBe(
-      'Já segura Tor e Brisa com este ataque. O app avisa antes de rolar.',
+    expect(line(['vex', 'brisa'], 'ogre')).toBe(
+      'Já segura Vex e Brisa com este ataque. O app avisa antes de rolar.',
     );
   });
 
   it('joins the other rules the roll breaks', () => {
-    expect(line(['tor'], 'ogre', true)).toBe(
-      'Fora do alcance · Já segura Tor com este ataque. O app avisa antes de rolar.',
+    expect(line(['vex'], 'ogre', true)).toBe(
+      'Fora do alcance · Já segura Vex com este ataque. O app avisa antes de rolar.',
     );
   });
 
   it('says nothing for a creature already held, or when the attack takes more', () => {
-    expect(line(['tor'], 'tor')).toBe('');
+    expect(line(['vex'], 'vex')).toBe('');
     expect(line([], 'ogre')).toBe('');
-    expect(ruleLineOf(options(['tor']), 'claw', target('ogre'), fight)).toBe('');
+    expect(ruleLineOf(options(['vex']), 'claw', target('ogre'), fight)).toBe('');
   });
 });

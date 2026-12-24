@@ -265,7 +265,8 @@ func (u *undoer) spendResourcesBack(ctx context.Context, who playdb.Combatant, k
 
 // attackRolled: the action (or the reaction) comes back and the damage the hit
 // opened goes away. A Bardic Inspiration die the roll used is held again, and the
-// turn's melee hit mark is the one before the hit.
+// turn's melee hit mark is the one before the hit. The damage figures the attacker
+// had chosen come back.
 func (u *undoer) attackRolled(ctx context.Context, ev actionEvent) error {
 	if err := u.protectionBack(ctx, ev); err != nil {
 		return err
@@ -281,6 +282,9 @@ func (u *undoer) attackRolled(ctx context.Context, ev actionEvent) error {
 			return err
 		}
 	}
+	if err := u.figureBack(ctx, ev); err != nil { // a miss and a hit alike
+		return err
+	}
 	if ev.OfferID != "" { // an opportunity attack: its offer waits again
 		if err := offerWaits(ctx, u.c, ev.OfferID); err != nil {
 			return err
@@ -295,7 +299,7 @@ func (u *undoer) attackRolled(ctx context.Context, ev actionEvent) error {
 		}
 		return u.groupEffectsBack(ctx, ev.Pending)
 	}
-	return u.figureBack(ctx, ev)
+	return nil
 }
 
 // attackSpentBack gives the attacker back what the attack spent: its economy and die, the d20's uses and Inspiration, the

@@ -118,7 +118,7 @@ func TestIssue1476_APlayerIsRefusedWithNobodyNamedAndGoesPastNothing(t *testing.
 	c.advance(t, "Toren")
 	e := c.advance(t, snake)
 	_, err := c.attack(t, c.caio, e, snake, key, "Goblin", d20(19))
-	if got := wantBlockedBy(t, "a player's second Constrict", err, playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_UNSPECIFIED); len(got.GetCombatantIds()) != 0 {
+	if got := wantBlockedBy(t, "a player's second Constrict", err, playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_ATTACK_ALREADY_HOLDS); len(got.GetCombatantIds()) != 0 {
 		t.Errorf("the refusal names %v, want nobody", got.GetCombatantIds())
 	}
 	_, err = c.caio.combat.UseHitRider(t.Context(), connect.NewRequest(&playv1.UseHitRiderRequest{

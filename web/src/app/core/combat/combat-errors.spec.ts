@@ -83,6 +83,12 @@ describe('combat errors', () => {
     ).toBe('Esta arma não pode receber a magia. Nada foi gasto.');
   });
 
+  it('says why a grip that holds as many as the attack takes refuses another, naming nobody (#1476)', () => {
+    expect(blockedMessage({ reason: EncounterBlockedReason.ATTACK_ALREADY_HOLDS } as never)).toBe(
+      'Você já segura quem este ataque consegue segurar. Solte antes de atacar outra criatura.',
+    );
+  });
+
   it('says every refusal of a spent action of a stat block in words, and that nothing was spent', () => {
     for (const reason of [
       EncounterBlockedReason.CREATURE_ACTION_RECHARGING,

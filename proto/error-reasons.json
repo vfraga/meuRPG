@@ -414,6 +414,7 @@
             "RECKLESS_TOO_LATE",
             "CHARACTER_RESERVED",
             "CHARACTER_ALREADY_IN_FIGHT",
+            "ATTACK_ALREADY_HOLDS",
             "CANNOT_ACT",
             "EXTRA_ACTION_UNAVAILABLE",
             "NOT_PRONE",

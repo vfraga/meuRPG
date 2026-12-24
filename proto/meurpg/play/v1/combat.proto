@@ -2442,6 +2442,10 @@ enum EncounterBlockedReason {
 
   // AddCombatants: a player's character of the request is already in this combat. Nothing of the request is added.
   ENCOUNTER_BLOCKED_REASON_CHARACTER_ALREADY_IN_FIGHT = 158;
+
+  // RollAttack: a player's creature or form already holds as many as the attack takes, and this attack is on another
+  // creature. It names nobody, and nothing is spent. The master is warned instead.
+  ENCOUNTER_BLOCKED_REASON_ATTACK_ALREADY_HOLDS = 165;
 }
 
 // FamiliarSightBlockedReason says why "Ver pelos olhos do familiar" was refused

@@ -1046,7 +1046,7 @@ func (f *attackFlow) openHitDamage(ctx context.Context) error {
 			return err
 		}
 	}
-	f.out.made.Pending = p.ID
+	f.out.made.Pending, f.out.made.NoDamage = p.ID, f.noDamage
 	if err := f.s.offerRiders(ctx, f.c, f.attacker, f.target, f.attack, f.sheet, f.bonusKind == combat.BonusFlurry); err != nil {
 		return err
 	}

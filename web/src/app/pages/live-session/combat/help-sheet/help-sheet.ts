@@ -19,7 +19,7 @@ import { ActionKey } from '../../../../core/connect/idempotency';
 import { combatErrorMessage } from '../../../../core/combat/combat-errors';
 import type { CombatState } from '../../../../core/combat/combat-state';
 import { ContestClient } from '../../../../core/combat/contest-client';
-import { contestSteps } from '../../../../core/combat/contest-view';
+import { contestSteps, ofNamed, whoIs } from '../../../../core/combat/contest-view';
 import {
   HELP_TASKS,
   type HelpAlly,
@@ -29,7 +29,6 @@ import {
   helpedText,
   taskRow,
 } from '../../../../core/combat/help-view';
-import { ofThe } from '../../../../core/combat/move-plan';
 import { npcActorName } from '../../../../core/combat/npc-actor';
 import { Segmented, type Segment } from '../../../../shared/segmented/segmented';
 import { AttackSteps } from '../attack-sheet/attack-steps';
@@ -37,12 +36,15 @@ import { SheetFrame } from '../../../../shared/sheet/sheet-frame/sheet-frame';
 import { injectSheet, openSheet } from '../../../../shared/sheet/sheet-host';
 import { combatSubject, RULE_CANCELLED } from '../../../../core/combat/rule-warning';
 import { MasterWarning } from '../../../../shared/rule-warning/master-warning';
+import { OutsideRuleNote, RowReason } from '../../../../shared/rule-warning/outside-rule-note';
 
 /** What the page hands the Help sheet. */
 export interface HelpSheetData {
   readonly campaignId: string;
   readonly encounterId: string;
   readonly helperId: string;
+  /** The reader is the master, acting for an NPC or for a player's character: a distance warns and never blocks. */
+  readonly master: boolean;
   /** The allies the player may help (the same side, standing). */
   readonly allies: readonly HelpAlly[];
   /** The creatures the helper sees on the other side, with the distance the server worked out. */
@@ -63,6 +65,14 @@ const KINDS: readonly Segment<Kind>[] = [
 ];
 const AT: Record<Stage, number> = { ally: 0, what: 1, done: 2 };
 
+/** Who the sheet speaks of in the third person: whoever the master acts for, or an NPC. */
+function actorOf(data: HelpSheetData) {
+  const e = data.state.encounter();
+  return data.master || npcActorName(e, data.helperId)
+    ? whoIs(e?.combatants.find((c) => c.id === data.helperId))
+    : undefined;
+}
+
 export function openHelpSheet(
   dialog: MatDialog,
   bottomSheet: MatBottomSheet,
@@ -72,8 +82,8 @@ export function openHelpSheet(
     data,
     ariaLabel: 'Ajudar',
     labelledBy: 'help-t',
-    // An NPC's title says who helps: it is the dialog's name at every width. A player's sheet keeps "Ajudar".
-    titleOnPhone: !!npcActorName(data.state.encounter(), data.helperId),
+    // The master's title says who helps: it is the dialog's name at every width. A player's sheet keeps "Ajudar".
+    titleOnPhone: !!actorOf(data),
   });
 }
 
@@ -81,13 +91,22 @@ export function openHelpSheet(
  * "Ajudar em um teste" and "Ajudar um ataque" (W7-X, board W7-Xc 9): the Help action spends the action and gives an ally advantage,
  * on their next check of a task or on their first attack against a creature within 1,5 m of the helper (SRD 5.1, Help). The
  * player picks the ally, then the task (a check the effect names, which lasts until the ally's next check of it or the end of
- * the helper's next turn) or the target (a creature at 1,5 m; a farther one stays in the list, off, with the reason). The server
+ * the helper's next turn) or the target (a creature at 1,5 m; a farther one stays in the list, off for a
+ * player and pickable by the master, with the reason). The server
  * judges the choice and the reach; the advantage shows to the table as the source "Ajuda de <nome>".
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-help-sheet',
-  imports: [AttackSteps, MatButtonModule, MatIconModule, Segmented, SheetFrame],
+  imports: [
+    AttackSteps,
+    MatButtonModule,
+    MatIconModule,
+    OutsideRuleNote,
+    RowReason,
+    Segmented,
+    SheetFrame,
+  ],
   templateUrl: './help-sheet.html',
   styleUrl: '../contest-sheet/contest-sheet.scss',
 })
@@ -97,9 +116,9 @@ export class HelpSheet {
   protected readonly data = this.sheet.data;
   protected readonly inSheet = this.sheet.inSheet;
   protected readonly kinds = KINDS;
-  /** The NPC that helps (the master's, spoken of in the third person); `''` for a player's own. */
-  protected readonly actor = npcActorName(this.data.state.encounter(), this.data.helperId);
-  protected readonly empty = this.actor ? ofThe([this.actor]) : 'de você';
+  /** The one that helps, when the reader is the master; none for a player's own. */
+  private readonly actor = actorOf(this.data);
+  protected readonly empty = this.actor ? ofNamed(this.actor) : 'de você';
 
   protected readonly kind = signal<Kind>('check');
   protected readonly stage = signal<Stage>('ally');
@@ -119,7 +138,9 @@ export class HelpSheet {
   private readonly what = computed(() =>
     this.kind() === 'check' ? 'Ajudar em um teste' : 'Ajudar um ataque',
   );
-  protected readonly title = computed(() => (this.actor ? `${this.actor} ajuda` : this.what()));
+  protected readonly title = computed(() =>
+    this.actor ? `${this.actor.label} ajuda` : this.what(),
+  );
   protected readonly stepList = computed(() => contestSteps(STEPS[this.kind()], AT[this.stage()]));
   protected readonly tasks = computed(() => {
     const ally = this.ally();
@@ -128,7 +149,11 @@ export class HelpSheet {
   protected readonly targets = computed(() => {
     const ally = this.ally();
     return ally
-      ? this.data.targets.map((t) => ({ id: t.id, target: t, ...attackRow(ally, t, this.actor) }))
+      ? this.data.targets.map((t) => ({
+          id: t.id,
+          target: t,
+          ...attackRow(ally, t, this.actor, this.data.master),
+        }))
       : [];
   });
   protected readonly intro = computed(() => {
@@ -142,7 +167,11 @@ export class HelpSheet {
     () => this.data.targets.find((t) => t.id === this.targetId()) ?? null,
   );
   protected readonly ready = computed(() =>
-    this.kind() === 'check' ? this.chosenTask() !== null : this.chosenTarget()?.reachable === true,
+    this.kind() === 'check'
+      ? this.chosenTask() !== null
+      : this.data.master
+        ? this.chosenTarget() !== null
+        : this.chosenTarget()?.reachable === true,
   );
   protected readonly helped = computed(() => {
     const ally = this.ally();
@@ -151,7 +180,7 @@ export class HelpSheet {
       : null;
   });
   protected readonly duration = computed(() => {
-    const until = this.actor ? `próximo turno ${ofThe([this.actor])}` : 'seu próximo turno';
+    const until = this.actor ? `próximo turno ${ofNamed(this.actor)}` : 'seu próximo turno';
     return `Vale até o próximo teste de ${this.ally()?.label ?? ''} para essa tarefa, ou até o início do ${until}.`;
   });
   protected readonly button = computed(() => `Ajudar ${this.ally()?.label ?? ''}`.trim());

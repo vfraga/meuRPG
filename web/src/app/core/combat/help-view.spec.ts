@@ -211,6 +211,24 @@ describe('what the Help sheet lists', () => {
     );
   });
 
+  it('keeps the far row whole for the master, with its reason as a warning', () => {
+    const [toren] = helpAllies(table(), 'o');
+    const [, far] = helpTargets(options, table(), 'o');
+    const wight = { label: 'Wight', player: false };
+    const row = attackRow(toren, far, wight, true);
+    expect(row.blocked).toBe('');
+    expect(plain(row.warn)).toBe('Longe demais: no máximo 1,5 m.');
+    expect(plain(row.sub)).toBe('A 4,5 m do Wight.');
+    expect(attackRow(toren, far).warn).toBe('');
+  });
+
+  it('names a player’s character bare when the master acts for it', () => {
+    const [toren] = helpAllies(table(), 'o');
+    const orla = { label: 'Orla', player: true };
+    expect(plain(attackIntro(toren, orla))).toContain('a até 1,5 m de Orla.');
+    expect(helpedText(toren, 'Percepção', null, orla).lead).toBe('Orla ajudou Toren.');
+  });
+
   it('leaves the reach to the master where the combat has no map', () => {
     const noMap = create(GetTurnOptionsResponseSchema, {
       attackTargets: [

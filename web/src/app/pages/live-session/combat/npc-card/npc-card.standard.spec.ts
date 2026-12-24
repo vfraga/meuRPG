@@ -75,7 +75,7 @@ function render(over: Partial<Combatant> = {}, turn = options(), takeAction = vi
   });
   const subject = combatant({ id: 'npc', label: 'Wight', kind: CombatantKind.NPC, ...over });
   const others = [
-    combatant({ id: 't', label: 'Tor' }),
+    combatant({ id: 't', label: 'Vex' }),
     combatant({ id: 'b', label: 'Brisa' }),
     combatant({ id: 'p', label: 'Pensantus' }),
   ];
@@ -342,7 +342,7 @@ describe('NpcCard, "Ações padrão"', () => {
     const t = render({ label: 'Goblin 1' });
     TestBed.inject(MasterHides).current.set(hideFacts(true));
     t.fixture.detectChanges();
-    expect(t.said()).toContain('Goblin 1 está escondido de Tor e Brisa.');
+    expect(t.said()).toContain('Goblin 1 está escondido de Vex e Brisa.');
     expect(t.said()).toContain(
       'Os jogadores ainda veem o Goblin 1. Para tirá-lo da tela deles, use “Esconder” na ordem.',
     );

@@ -9,6 +9,7 @@ The code is `combat_events.go`, `combat_log.go`, `combat_log_rolls.go` and `comb
 `ListCombatLog` builds the log from the combat's `session_events` (the `encounter_id` column), from the latest round to the first.
 Each line is structured (kind, round, who did it and to whom, the attack or action and its Portuguese name, the rolls, the result, the damage and type); the Portuguese sentence is the app's (`logLine` in `combat-log.ts`, one builder per kind).
 An attack's events (the roll, the damage, the "Aplicar") become one line, the attack's.
+A [hit with no damage](attacks-and-damage.md#damage-figures-of-a-stat-blocks-attack) has no damage events: its line says it hit and has no `damage`.
 
 The log contains: the start and end of the combat; attacks (with the damage, the amount the master applied in place of the rolled one, and the concentration reminder); spells cast (one line with the result on each target); reactions; death saves and the confirmed death; conditions and the end of concentration; standard and feature actions; the movement on turn; a rider's mount and dismount; and, for the master only, an NPC's HP adjustment, the show/hide, the monsters added (`COMBAT_LOG_KIND_MONSTERS_ADDED`, also before round 1), the legendary actions spent on a text option (`COMBAT_LOG_KIND_LEGENDARY_SPENT`) and the offers made by hand.
 The line of a legendary spend reads "Draco gastou 2 ações lendárias: Wing Attack", the option as the SRD names it.

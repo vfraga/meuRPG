@@ -1580,7 +1580,7 @@ func (e *logEntry) fillAttack(c *logViewing, out *playv1.CombatLogEntry) bool {
 	if len(e.stopped) > 0 || len(e.parried) > 0 { // Escudo or a Parry stopped it: a miss, with no damage
 		out.Outcome = playv1.AttackOutcome_ATTACK_OUTCOME_MISS
 		out.StoppedByReaction = len(e.stopped) > 0 || v.master // a player is not told a reaction did it (RN-20)
-	} else if e.ev.Pending != "" {
+	} else if e.ev.Pending != "" && !e.ev.NoDamage {
 		out.Damage = e.attackDamage(c, c.dice, out)
 	}
 	return true

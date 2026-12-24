@@ -27,12 +27,12 @@ function sizeUpTo(maxSize: string): string {
   return size ? `só até ${size.label}` : '';
 }
 
-/** "Tor e Brisa": who is held, by the names the screen knows. */
+/** "Vex e Brisa": who is held, by the names the screen knows. */
 function heldNames(heldIds: readonly string[], nameOf: (id: string) => string | undefined): string {
   return listWithE(heldIds.map((id) => nameOf(id) ?? '').filter(Boolean));
 }
 
-/** "Já segura Tor com este ataque", when the attack takes no other creature and the target is not one it holds. */
+/** "Já segura Vex com este ataque", when the attack takes no other creature and the target is not one it holds. */
 export function holdingLine(
   options: GetTurnOptionsResponse | null,
   attackKey: string,

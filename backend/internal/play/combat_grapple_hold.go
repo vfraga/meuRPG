@@ -168,5 +168,5 @@ func (f *attackFlow) checkGrip(ctx context.Context) error {
 	if full == nil {
 		return nil
 	}
-	return f.c.warn.Take(f.v.mayGoPast(), *full, errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_UNSPECIFIED, "the creature already holds as many as this attack takes"))
+	return f.c.warn.Take(f.v.mayGoPast(), *full, errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_ATTACK_ALREADY_HOLDS, "the creature already holds as many as this attack takes"))
 }

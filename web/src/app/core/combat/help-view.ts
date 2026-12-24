@@ -3,16 +3,16 @@ import {
   type GetTurnOptionsResponse,
   CombatantState,
 } from '../../../gen/meurpg/play/v1/combat_pb';
-import { type Who, named, possessive, pronoun, whoIs } from './contest-view';
+import { type Who, named, ofNamed, possessive, pronoun, whoIs } from './contest-view';
 import { bodyOf, rangeBetween } from './space';
 import { metersText } from '../units';
-import { ofThe } from './move-plan';
 import { tight, upFirst } from '../format/text';
 
 /**
  * What the Help sheet lists (W7-X, board W7-Xc 9): the allies the player may help, the tasks a check help names and the
  * creatures an ally's first attack may aim at. The server judges every choice (`Help` refuses an ally that is not one, a task that
- * is not a check, a target farther than 1,5 m); here only the rows and their words are made.
+ * is not a check, a target farther than 1,5 m, which the master may pass after a warning); here only the rows and their words
+ * are made. `actor` is who the page speaks of in the third person (the master's); none for a player, who reads "de você".
  */
 
 /** A help on an attack reaches a creature this close to the helper (5 ft, 1,5 m). */
@@ -125,26 +125,32 @@ export function taskRow(ally: HelpAlly, task: string): { name: string; sub: stri
   };
 }
 
-/** "Toren ataca o Hobgoblin" with "O Hobgoblin está a 1,5 m de você." or "A 4,5 m de você." and the reason it is refused. */
+/** "Toren ataca o Hobgoblin" with "O Hobgoblin está a 1,5 m de você." or "A 4,5 m de você." and the reason it is too far: it
+ * blocks the row of a player and only warns in the master's. */
 export function attackRow(
   ally: HelpAlly,
   target: HelpTarget,
-  actor = '',
-): { name: string; sub: string; blocked: string } {
+  actor?: Who,
+  master = false,
+): { name: string; sub: string; blocked: string; warn: string } {
   const the = named(target.who);
-  const from = actor ? ofThe([actor]) : 'de você';
+  const from = actor ? ofNamed(actor) : 'de você';
   const far = target.distanceFt === undefined ? '' : `a ${metersText(target.distanceFt)} ${from}`;
+  const why = target.reachable
+    ? ''
+    : tight(`Longe demais: no máximo ${metersText(HELP_REACH_FT)}.`);
   return {
     name: `${ally.label} ataca ${the}`,
     sub: tight(far ? (target.reachable ? `${upFirst(the)} está ${far}.` : `${upFirst(far)}.`) : ''),
-    blocked: target.reachable ? '' : tight(`Longe demais: no máximo ${metersText(HELP_REACH_FT)}.`),
+    blocked: master ? '' : why,
+    warn: master ? why : '',
   };
 }
 
 /** The line over the attack rows: "O alvo precisa estar a até 1,5 m de você. O primeiro ataque de Toren contra ele terá vantagem." */
-export function attackIntro(ally: HelpAlly, actor = ''): string {
+export function attackIntro(ally: HelpAlly, actor?: Who): string {
   return tight(
-    `O alvo precisa estar a até ${metersText(HELP_REACH_FT)} ${actor ? ofThe([actor]) : 'de você'}. O primeiro ataque de ${ally.label} contra ele terá vantagem.`,
+    `O alvo precisa estar a até ${metersText(HELP_REACH_FT)} ${actor ? ofNamed(actor) : 'de você'}. O primeiro ataque de ${ally.label} contra ele terá vantagem.`,
   );
 }
 
@@ -153,10 +159,10 @@ export function helpedText(
   ally: HelpAlly,
   task: string | null,
   target: HelpTarget | null,
-  actor = '',
+  actor?: Who,
 ): { lead: string; rest: string } {
   const who = pronoun(ally.label);
-  const lead = `${actor || 'Você'} ajudou ${ally.label}.`;
+  const lead = `${actor?.label ?? 'Você'} ajudou ${ally.label}.`;
   if (task) {
     return {
       lead,

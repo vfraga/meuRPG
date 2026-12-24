@@ -8,9 +8,11 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1/playv1connect"
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
+	"github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1/rulesv1connect"
 )
 
-// The damage figures of a stat block's attack and the offer of a hit with no damage are the master's (#1034). Ana's
+// The damage figures of a stat block's attack, the offer of a hit with no damage (#1034) and the mark of a text that says
+// more than the app applies (#1637) are the master's. Ana's
 // character holds the creatures, so that she plays them and reads their attacks and damage: what she is refused here is
 // held back by a gate of its own, and not only by the refusal of another player's combatant. Caio and the table screen
 // read none of it.
@@ -20,8 +22,9 @@ const (
 	figureRoper = "Roper Fiel"
 )
 
-// figureFields are the names of the figures in an answer: the attack line's, the target's and the pending damage's.
-var figureFields = [][]byte{[]byte(`"figures"`), []byte(`"figureInForce"`), []byte(`"appFigure"`), []byte(`"thrownFigure"`), []byte(`DAMAGE_FIGURE_KIND`)}
+// figureFields are the names of the figures in an answer (the attack line's, the target's and the pending damage's) and
+// of the mark of a text that says more (the attack line's and the stat block action's).
+var figureFields = [][]byte{[]byte(`"figures"`), []byte(`"figureInForce"`), []byte(`"appFigure"`), []byte(`"thrownFigure"`), []byte(`DAMAGE_FIGURE_KIND`), []byte(`"textSaysMore"`)}
 
 func holdsAFigure(body []byte) bool {
 	for _, f := range figureFields {
@@ -33,17 +36,26 @@ func holdsAFigure(body []byte) bool {
 }
 
 // figureTable is the rolls table with Ana's guard and roper on it.
-type figureTable struct{ *rollsTable }
+type figureTable struct {
+	*rollsTable
+	// roper is the ID of Ana's roper among her creatures.
+	roper string
+}
 
 func newFigureTable(t *testing.T) figureTable {
 	t.Helper()
-	f := figureTable{newRollsTableWith(t, func(rt *rollsTable) {
+	var roper string
+	f := figureTable{rollsTable: newRollsTableWith(t, func(rt *rollsTable) {
 		for name, key := range map[string]string{figureGuard: "monster:guard", figureRoper: "monster:roper"} {
-			must(rt.master.characters.GiveCreature(rt.t.Context(), rq(&charactersv1.GiveCreatureRequest{
+			res := must(rt.master.characters.GiveCreature(rt.t.Context(), rq(&charactersv1.GiveCreatureRequest{
 				CampaignId: rt.campaign, CharacterId: rt.pens.GetId(), MonsterKey: key, Name: name,
 			})))
+			if key == "monster:roper" {
+				roper = res.GetCreature().GetId()
+			}
 		}
 	})}
+	f.roper = roper
 	f.encounter = f.encounterOf(f.master)
 	f.move(figureGuard, 5, 5) // next to the skeleton
 	f.move("Lobo", 5, 7)      // past the spear's melee reach
@@ -128,6 +140,31 @@ func (f figureTable) emptyOfferIsTheMasters(t *testing.T) {
 	}
 }
 
+// textMarksAreTheMasters checks the mark of a text that says more, on the roper's tendril: on the attack line of the
+// roper's turn options and on the action of its stat block.
+func (f figureTable) textMarksAreTheMasters(t *testing.T) {
+	t.Helper()
+	f.toTurn(figureRoper)
+	mark := []byte(`"textSaysMore"`)
+	statBlockOf := func(p *person) reply {
+		return p.call(rulesv1connect.ContentServiceGetCreatureProcedure, &rulesv1.GetCreatureRequest{CampaignId: f.campaign, Key: "monster:roper", CreatureId: f.roper})
+	}
+	for what, read := range map[string]func(*person) reply{
+		"turn options": func(p *person) reply { return f.optionsOf(p, figureRoper) },
+		"stat block":   statBlockOf,
+	} {
+		if r := read(f.master); !bytes.Contains(r.body, mark) {
+			t.Fatalf("the master's %s hold no %s: the rest proves nothing: %d %s", what, mark, r.status, shorten(r.body))
+		}
+		if r := read(f.ana); !r.ok() || holdsAFigure(r.body) {
+			t.Errorf("Ana reads the %s of her roper with a mark: %d %s", what, r.status, shorten(r.body))
+		}
+	}
+	if r := statBlockOf(f.caio); holdsAFigure(r.body) {
+		t.Errorf("Caio reads the mark of the roper's stat block: %d %s", r.status, shorten(r.body))
+	}
+}
+
 func TestTheDamageFiguresAndTheOfferOfAHitWithNoDamageAreTheMasters(t *testing.T) {
 	f := newFigureTable(t)
 	defer func() {
@@ -138,4 +175,5 @@ func TestTheDamageFiguresAndTheOfferOfAHitWithNoDamageAreTheMasters(t *testing.T
 	f.linesAreTheMasters(t)
 	f.damageIsTheMasters(t)
 	f.emptyOfferIsTheMasters(t)
+	f.textMarksAreTheMasters(t)
 }

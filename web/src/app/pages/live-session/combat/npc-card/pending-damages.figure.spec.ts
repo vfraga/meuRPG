@@ -28,7 +28,7 @@ const sword = create(AttackSchema, {
 function render(pending: Record<string, unknown>, attacks = [sword]) {
   TestBed.resetTestingModule();
   const e = encounter({
-    combatants: [combatant({ id: 'npc', label: 'Wight' }), combatant({ id: 't', label: 'Tor' })],
+    combatants: [combatant({ id: 'npc', label: 'Wight' }), combatant({ id: 't', label: 'Vex' })],
   });
   const rollDamage = vi.fn(async (..._: unknown[]) => ({
     encounter: e,

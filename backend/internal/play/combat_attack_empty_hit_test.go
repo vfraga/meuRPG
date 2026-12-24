@@ -1,6 +1,7 @@
 package play
 
 import (
+	"strings"
 	"testing"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
@@ -169,4 +170,73 @@ func TestEmptyHit_ABeastFormsWeb(t *testing.T) {
 		t.Errorf("the web answers a damage: %v", res.GetPendingDamage())
 	}
 	a.wantEmptyHit(t, e, "Sálvia", pendingApplied)
+}
+
+// wantPlainHit requires the line of the only attack to say the hit and nothing of a damage, for each reader, and the table screen
+// to say the same. The table screen shows the combat.
+func (a *armed) wantPlainHit(t *testing.T, e *playv1.Encounter, when string, readers map[string]*user) {
+	t.Helper()
+	for who, u := range readers {
+		var lines []*playv1.CombatLogEntry
+		for _, entry := range a.logEntries(t, u, e) {
+			if entry.GetKind() == playv1.CombatLogKind_COMBAT_LOG_KIND_ATTACK {
+				lines = append(lines, entry)
+			}
+		}
+		if len(lines) != 1 {
+			t.Errorf("%s, %s reads the attack lines %v, want one", when, who, lines)
+			continue
+		}
+		if got := lines[0].GetOutcome(); got != playv1.AttackOutcome_ATTACK_OUTCOME_HIT {
+			t.Errorf("%s, %s reads the outcome %v, want a hit", when, who, got)
+		}
+		if got := lines[0].GetDamage(); got != nil {
+			t.Errorf("%s, %s reads a damage on a hit with none: %v", when, who, got)
+		}
+	}
+	var shown []string
+	for _, line := range a.mustGetScreen(t).GetStage().GetCombat().GetLog() {
+		if strings.Contains(line, " atacou ") {
+			shown = append(shown, line)
+		}
+	}
+	if len(shown) != 1 || !strings.HasSuffix(shown[0], ": acertou") {
+		t.Errorf("%s, the table screen reads %q, want one hit and nothing of a damage", when, shown)
+	}
+}
+
+// showCombat puts the combat on the table screen.
+func (a *armed) showCombat(t *testing.T) {
+	t.Helper()
+	if _, err := a.setScreen(a.master, 0, false, kCombat); err != nil {
+		t.Fatalf("SetTableScreen() error = %v", err)
+	}
+}
+
+func TestEmptyHit_TheLineWhileShieldIsAskedAndAfterItPasses(t *testing.T) {
+	t.Parallel()
+	a, e, _, pending := tendrilOnPensantus(t)
+	a.showCombat(t)
+	readers := map[string]*user{"the master": a.master, "the target's player": a.ana, "another player": a.caio}
+	a.wantPlainHit(t, e, "Shield asked", readers)
+	if _, err := a.declineReaction(t, a.ana, e, pending); err != nil {
+		t.Fatalf("DeclineReaction() error = %v", err)
+	}
+	a.wantPlainHit(t, e, "Shield passed", readers)
+}
+
+func TestEmptyHit_TheLineWithNobodyToAnswer(t *testing.T) {
+	t.Parallel()
+	a, e, who := creatureFight(t, true, "monster:roper", false)
+	a.showCombat(t)
+	a.mustAttack(t, a.master, e, who, roperTendril, "Toren", d20(19))
+	a.wantPlainHit(t, e, "with no reaction", map[string]*user{"the master": a.master, "the target's player": a.caio, "another player": a.ana})
+}
+
+func TestEmptyHit_TheLineOfAPlayersWeb(t *testing.T) {
+	t.Parallel()
+	a, e := shapedFight(t, 8, "monster:giant-spider", true, nil)
+	a.showCombat(t)
+	a.mustAttack(t, a.bia, e, "Sálvia", spiderWeb, banditLabel, d20(19))
+	a.wantPlainHit(t, e, "a druid's web", map[string]*user{"the master": a.master, "the druid's player": a.bia, "another player": a.caio})
 }

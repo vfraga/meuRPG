@@ -48,7 +48,7 @@ export class NpcStatus {
   private readonly hidden = computed(
     () => this.hides.current()?.hidden().includes(this.subject().id) ?? false,
   );
-  /** "Tor, Brisa e Pensantus": who does not notice it, from the applied Hide. */
+  /** "Vex, Brisa e Pensantus": who does not notice it, from the applied Hide. */
   private readonly unaware = computed(() => {
     const attempt = this.hides
       .current()

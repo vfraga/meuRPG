@@ -87,6 +87,10 @@ export const LIMITED_ACTION_BLOCKED_TEXT: ReadonlyMap<EncounterBlockedReason, st
     EncounterBlockedReason.WEAPON_NOT_ELIGIBLE,
     'Esta arma não pode receber a magia. Nada foi gasto.',
   ],
+  [
+    EncounterBlockedReason.ATTACK_ALREADY_HOLDS,
+    'Você já segura quem este ataque consegue segurar. Solte antes de atacar outra criatura.',
+  ],
 ]);
 
 /** The same refusal naming who changed (`labelOf` gives the name of a combatant on screen). */

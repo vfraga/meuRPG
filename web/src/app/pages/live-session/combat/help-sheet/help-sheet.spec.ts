@@ -68,6 +68,7 @@ describe('HelpSheet (board W7-Xc 9)', () => {
       campaignId: 'c',
       encounterId: 'enc',
       helperId: 'o',
+      master: false,
       allies: [tavo, toren],
       targets: [near, far],
       state,
@@ -184,6 +185,70 @@ describe('HelpSheet (board W7-Xc 9)', () => {
     );
   });
 
+  async function toTargets(over: Partial<HelpSheetData>) {
+    const t = setup(over);
+    t.el.querySelector<HTMLInputElement>('input[value="attack"]')!.click();
+    await t.settle();
+    t.button('Continuar')!.click();
+    await t.settle();
+    const radios = t.el.querySelectorAll<HTMLInputElement>('input[name="help-target"]');
+    return { ...t, radios };
+  }
+
+  function helperOf(id: string, label: string, kind: CombatantKind) {
+    const state = new CombatState();
+    state.encounter.set(encounter({ combatants: [combatant({ id, label, kind }), alien, goblin] }));
+    return state;
+  }
+
+  const MASTER_HELPS: readonly [string, CombatantKind, string][] = [
+    ['an NPC', CombatantKind.NPC, 'do Wight'],
+    ['a player’s character', CombatantKind.PLAYER, 'de Wight'],
+  ];
+
+  for (const [whom, kind, of] of MASTER_HELPS) {
+    it(`lets the master pick a far target acting for ${whom}, warns and sends the confirmed help`, async () => {
+      const state = helperOf('w', 'Wight', kind);
+      const t = await toTargets({ helperId: 'w', master: true, state, targets: [far] });
+      const [radio] = Array.from(t.radios);
+      expect(radio.disabled).toBe(false);
+      expect(radio.closest('label')!.classList).not.toContain('card--off');
+      const reason = t.el.querySelector(`#${radio.getAttribute('aria-describedby')}`)!;
+      expect(textOf(reason)).toContain('Longe demais: no máximo 1,5 m.');
+      expect(reason.querySelector('mat-icon')!.textContent?.trim()).toBe('gavel');
+      expect(t.text()).toContain('Fora da regra:');
+      expect(t.text()).toContain(`O alvo precisa estar a até 1,5 m ${of}.`);
+      expect(t.text()).not.toContain('de você');
+
+      const help = vi.spyOn(api, 'help').mockRejectedValueOnce(warningError([MasterRule.REACH]));
+      const warned = answerWarnings(true);
+      radio.click();
+      await t.settle();
+      t.button('Ajudar Tavo')!.click();
+      await t.settle();
+      expect(warned.opened).toHaveLength(1);
+      expect(help).toHaveBeenCalledTimes(2);
+      expect(help.mock.lastCall?.[0]).toMatchObject({
+        targetId: 'g',
+        confirmedRules: [MasterRule.REACH],
+      });
+      expect(t.text()).toContain('Wight ajudou Tavo.');
+    });
+  }
+
+  for (const [whom, kind] of [
+    ['their character', CombatantKind.PLAYER],
+    ['their creature', CombatantKind.CREATURE],
+  ] as const) {
+    it(`keeps the far row off for a player helping with ${whom}`, async () => {
+      const state = helperOf('o', 'Nanquim', kind);
+      const t = await toTargets({ state, targets: [far] });
+      expect(t.radios[0].disabled).toBe(true);
+      expect(t.text()).toContain('Longe demais: no máximo 1,5 m.');
+      expect(t.text()).not.toContain('Fora da regra');
+    });
+  }
+
   it('goes back to the ally from the task', async () => {
     const { el, button, settle } = setup();
     button('Continuar')!.click();
@@ -221,7 +286,12 @@ describe('HelpSheet (board W7-Xc 9)', () => {
     state.encounter.set(
       encounter({ combatants: [combatant({ id: 'w', label: 'Wight', kind: CombatantKind.NPC })] }),
     );
-    const { el, button, settle, text } = setup({ helperId: 'w', state, targets: [] });
+    const { el, button, settle, text } = setup({
+      helperId: 'w',
+      master: true,
+      state,
+      targets: [],
+    });
     expect(textOf(el.querySelector('h2')!)).toBe('Wight ajuda');
     button('Continuar')!.click();
     await settle();
@@ -255,6 +325,7 @@ describe('HelpSheet: the master’s warning', () => {
             campaignId: 'c',
             encounterId: 'enc',
             helperId: 'o',
+            master: true,
             allies: [tavo],
             targets: [near],
             state,

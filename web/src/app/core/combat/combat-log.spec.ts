@@ -602,6 +602,20 @@ describe('the undo label', () => {
     const round = create(CombatLogRoundSchema, { round: 2, entries: [e] });
     expect(undoableEntry([round])).toBe(e);
   });
+
+  it('reads "acertou" and nothing of a damage for a hit that rolls none, in the line and in the undo (#1034)', () => {
+    // What the server sends for a web or a tendril: the outcome, and no damage at all, to every reader.
+    const e = attack({ actorLabel: 'Aranha', targetLabel: 'Brisa', outcome: AttackOutcome.HIT });
+    for (const master of [true, false]) {
+      const line = logLine(e, '', { master, players: new Set(['Brisa']) })!.text.replace(
+        /\u00a0/g,
+        ' ',
+      );
+      expect(line).toContain('Brisa');
+      expect(line.endsWith(': acertou'), line).toBe(true);
+    }
+    expect(undoLabel(e)).toBe('o ataque da Aranha à Brisa');
+  });
 });
 
 describe('the log of spells, reactions, the fallen and conditions', () => {

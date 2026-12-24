@@ -45,7 +45,7 @@ function open(attack: Attack, over: Partial<AttackSheetData> = {}) {
       combatants: [
         combatant({ id: 'w', label: 'Wight' }),
         combatant({ id: 'p', label: 'Brisa', kind: CombatantKind.PLAYER }),
-        combatant({ id: 't', label: 'Tor' }),
+        combatant({ id: 't', label: 'Vex' }),
       ],
     }),
   );
@@ -124,7 +124,7 @@ describe('AttackSheet: the damage figure', () => {
     expect(open(web).el.textContent).toContain('sem dano');
     const thrown = create(DamageFigureSchema, { kind: DamageFigureKind.THROWN, damage: '1d6+2' });
     const t = open(create(AttackSchema, { ...sword, appFigure: thrown }), {
-      targets: [{ combatantId: 't', label: 'Tor', thrownFigure: true }],
+      targets: [{ combatantId: 't', label: 'Vex', thrownFigure: true }],
     } as unknown as Partial<AttackSheetData>);
     expect(
       t.el.querySelector('[role="radiogroup"][aria-label="Como o Wight segura a Espada longa"]'),

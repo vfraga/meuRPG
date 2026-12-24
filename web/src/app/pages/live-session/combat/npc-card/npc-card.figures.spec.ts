@@ -41,7 +41,7 @@ const options = (attacks: Record<string, unknown>[]) =>
     },
     attackTargets: attacks.map((a) => ({
       attackKey: a['key'] as string,
-      targets: [{ combatantId: 't', label: 'Tor', thrownFigure: a['thrown'] === true }],
+      targets: [{ combatantId: 't', label: 'Vex', thrownFigure: a['thrown'] === true }],
     })),
   });
 
