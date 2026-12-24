@@ -36,9 +36,10 @@ func SkipByRule(def *rules.EffectDef, start bool) bool {
 
 // SetSkip says in a question whether its reader may leave the save unrolled. It comes in with
 // Skippable true for the master alone. byRule is SkipByRule; owns and creature are of who saves: a
-// player rolls for their own character, never for a creature.
+// player rolls for their own character, never for a creature, and no longer for one whose save was
+// handed to the master (p.HandedToMaster), who keeps both flags.
 func SetSkip(p *playv1.EffectSavePrompt, byRule, owns, creature bool) {
-	p.SkipByRule = byRule && (p.Skippable || owns && !creature)
+	p.SkipByRule = byRule && (p.Skippable || owns && !creature && !p.HandedToMaster)
 	p.Skippable = p.Skippable || p.SkipByRule
 }
 

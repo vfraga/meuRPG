@@ -116,6 +116,12 @@ func TestAPlayerMayNotSkipASaveOfFearLeftToTheMaster(t *testing.T) {
 	}); err != nil {
 		t.Fatalf("RollEffectSave(delegate) error = %v", err)
 	}
+	for who, want := range map[*user]bool{a.master: true, a.caio: false} {
+		p := a.windowOf(t, who, playv1.ReactionKind_REACTION_KIND_EFFECT_SAVE).GetEffectSave()
+		if p.GetSkippable() != want || p.GetSkipByRule() != want {
+			t.Errorf("a handed save: skippable, skip_by_rule = %v, %v; want both %v (master %v)", p.GetSkippable(), p.GetSkipByRule(), want, who == a.master)
+		}
+	}
 	_, err := a.rollEffectSave(t, a.caio, e, w.GetId(), skipSave)
 	wantEffectSaveRefusal(t, "a skip of a handed save", err, connect.CodePermissionDenied, "you cannot answer this reaction")
 }
@@ -197,7 +203,7 @@ func fearHold(t *testing.T, die, spent bool) *savedHold {
 	return h
 }
 
-// A d20 that waits for its question is not thrown away by a skip.
+// A d20 that waits for its question is not thrown away by a skip, which is refused with that question's reason, as a roll is.
 func TestAPlayersSkipDoesNotThrowAwayAHeldD20(t *testing.T) {
 	t.Parallel()
 	for _, k := range heldSaveKinds {
@@ -206,7 +212,12 @@ func TestAPlayersSkipDoesNotThrowAwayAHeldD20(t *testing.T) {
 			h := fearHold(t, k.die, k.spent)
 			w := h.f.windowOf(t, h.f.caio, playv1.ReactionKind_REACTION_KIND_EFFECT_SAVE)
 			_, err := h.f.rollEffectSave(t, h.f.caio, h.f.e, w.GetId(), skipSave)
+			want := playv1.ResourceBlockedReason_RESOURCE_BLOCKED_REASON_LUCKY_PENDING
+			if k.die {
+				want = playv1.ResourceBlockedReason_RESOURCE_BLOCKED_REASON_INSPIRATION_PENDING
+			}
 			wantCode(t, "a skip over a held d20", err, connect.CodeFailedPrecondition)
+			wantResourceBlocked(t, err, want)
 			if !h.f.holdExists(t, h.id) {
 				t.Error("the held roll went with the refused skip")
 			}

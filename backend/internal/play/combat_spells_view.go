@@ -178,8 +178,9 @@ func effectHeader(ev actionEvent, v combatViewer, caster playdb.Combatant) (kind
 	return kind, pool, ev.FxCondition, limit
 }
 
-// castProto builds the SpellCast a cast event tells, for the viewer, who is the caster's player or the master: the
-// pending damages of the cast, with their current state. A target the viewer does not see is left out.
+// castProto builds the SpellCast a cast event tells, for the viewer, who is the
+// caster's player or the master: the pending damages of the cast, with their
+// current state. A target the viewer does not see is left out.
 func (s *Service) castProto(ctx context.Context, res combatResult, ev actionEvent, v combatViewer) (*playv1.SpellCast, error) {
 	cs, err := s.queries.ListCombatants(ctx, res.encounterID)
 	if err != nil {
@@ -211,7 +212,8 @@ func (s *Service) castProto(ctx context.Context, res combatResult, ev actionEven
 	return out, s.nameActions(ctx, res.session.CampaignID, out.PendingDamages...)
 }
 
-// castHeaderProto is what a cast says as a whole: spell, slot, concentration it ended, hit point effect and Metamagic.
+// castHeaderProto is what a cast says as a whole: the spell, the slot, the concentration it ended, the effect
+// header of a spell that reads hit points and the Metamagic it spent.
 func castHeaderProto(ev actionEvent, v combatViewer, caster playdb.Combatant) *playv1.SpellCast {
 	out := &playv1.SpellCast{
 		CastId: ev.CastID, SpellKey: shownKey(v, caster, ev.Key), Slot: slotProto(ev.Slot, v, caster), Concentrating: ev.Concentrate,

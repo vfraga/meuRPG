@@ -134,8 +134,9 @@ func (v combatViewer) answersForPlayer() bool { return v.master && !v.mayGoPast(
 // readsRulesOf says whether the viewer reads the rules the combatant broke in an action: the master, and its own player.
 func (v combatViewer) readsRulesOf(breaker playdb.Combatant) bool { return v.master || v.owns(breaker) }
 
-// seesAt says whether the viewer sees the combatant standing on the square, as it stood there at some moment (an
-// opportunity offer's square, a move's old one): a combatant they see now, or an NPC whose square they see.
+// seesAt says whether the viewer sees the combatant standing on the square, as it
+// stood there at some moment (an opportunity offer's square, a move's old one): a
+// combatant they see now, or an NPC whose square they see, whatever it is now.
 func (v combatViewer) seesAt(c playdb.Combatant, sq grid.Square) bool {
 	if v.sees(c) {
 		return true
@@ -143,8 +144,9 @@ func (v combatViewer) seesAt(c playdb.Combatant, sq grid.Square) bool {
 	return !c.Hidden && v.sight != nil && c.Kind == kindNPC && v.sight.sight.Sees(v.userID, sq)
 }
 
-// seesAtOffer is seesAt for the square an opportunity offer was made at. An offer the master made by hand has no
-// square: nobody stood anywhere, so the viewer sees the mover only if they see it now.
+// seesAtOffer is seesAt for the square an opportunity offer was made at. An offer
+// the master made by hand has no square: nobody
+// stood anywhere, so the viewer sees the mover only if they see it now.
 func (v combatViewer) seesAtOffer(c playdb.Combatant, o playdb.OpportunityOffer) bool {
 	if o.LeftCol == nil || o.LeftRow == nil {
 		return v.sees(c)
@@ -167,8 +169,9 @@ func (v combatViewer) sees(c playdb.Combatant) bool {
 	return v.master || (!c.Hidden && !v.unseen[c.ID])
 }
 
-// readsHitPointsOf says the viewer reads the combatant's hit points as numbers: the master and the player who plays it (or
-// its creature). Others read its state word. The combat view applies it to creatures; a character's come from its vitals.
+// readsHitPointsOf says the viewer reads the hit points of the combatant as numbers: the master, and the player who plays it
+// (a character or one of its creatures). Every other viewer reads its state word. The combat view applies it to creatures; the
+// numbers of a character's own come from its vitals.
 func (v combatViewer) readsHitPointsOf(c playdb.Combatant) bool {
 	return v.master || v.owns(c)
 }

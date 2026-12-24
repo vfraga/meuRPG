@@ -1779,8 +1779,9 @@ func (e *logEntry) fillEffectEnd(c *logViewing, out *playv1.CombatLogEntry) bool
 	return true
 }
 
-// spellView is the cast as the viewer gets it: what each target did, in the order they were listed. A target's save
-// dice are the master's and the target's own player's; the caster's d20 the master's and the caster's.
+// spellView is the cast as the viewer gets it: what each target did, in the
+// order they were listed. A target's save dice are the master's and the
+// target's own player's; the caster's d20 the master's and the caster's.
 func (e *logEntry) spellView(v combatViewer, byID map[string]playdb.Combatant) *playv1.CombatLogSpell {
 	caster := byID[e.ev.Actor]
 	out := &playv1.CombatLogSpell{Slot: slotProto(e.ev.Slot, v, caster), Concentrating: e.ev.Concentrate, ConcentrationEndedKey: concentrationEndedFor(e.ev.ConcEnded, v, caster)}
@@ -1803,8 +1804,9 @@ func (e *logEntry) spellView(v combatViewer, byID map[string]playdb.Combatant) *
 	return out
 }
 
-// spellTargetUnseen says the players' line never lists the target: a creature that was hidden when an area hit it (not
-// even after the master reveals it: the line would say the spell hit it), nor one hidden now or no longer named.
+// spellTargetUnseen says the players' line never lists the target: a creature that was
+// hidden when an area hit it (not even after the master reveals it: the line would say the
+// spell hit it), nor one that is hidden now or that a combatant that left no longer names.
 func (e *logEntry) spellTargetUnseen(v combatViewer, h castHit, target playdb.Combatant) bool {
 	return !v.master && (h.HiddenAtCast || target.Hidden || target.ID == "" || h.unseenBy(e.ev.CoverUsers, v.userID))
 }

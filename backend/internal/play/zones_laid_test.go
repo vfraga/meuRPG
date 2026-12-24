@@ -26,6 +26,37 @@ func (c *cave) zoneCastLine(t *testing.T, u *user, spell string) *playv1.CombatL
 	return nil
 }
 
+// requireZoneLaidSaid casts the spell on a point of the map and reads zone_laid in the answer, on the master's line
+// and not on the caster's, before and after the master ends the zone.
+func (c *cave) requireZoneLaidSaid(t *testing.T, e *playv1.Encounter, by *user, caster, spell string, slot int32) {
+	t.Helper()
+	c.passTo(t, e, caster)
+	res, err := c.castAt(t, by, caster, spell, slot, at(9, 7))
+	if err != nil {
+		t.Fatalf("CastSpell() error = %v", err)
+	}
+	if !res.GetCast().GetZoneLaid() {
+		t.Errorf("cast = %v, want zone_laid", res.GetCast())
+	}
+	if line := c.zoneCastLine(t, c.master, spell); !line.GetSpell().GetZoneLaid() {
+		t.Errorf("the master's line = %v, want zone_laid", line)
+	}
+	if line := c.zoneCastLine(t, by, spell); line.GetSpell().GetZoneLaid() {
+		t.Errorf("the caster's line = %v, want no zone_laid: it is the master's", line)
+	}
+
+	// The line says what the cast did: a zone the master takes away does not change it.
+	zone := c.oneZone(t, c.master, spell)
+	if _, err := c.master.combat.EndSpellZone(t.Context(), connect.NewRequest(&playv1.EndSpellZoneRequest{
+		CampaignId: c.campaignID, EncounterId: c.get(t, c.master).GetId(), ZoneId: zone.GetId(), IdempotencyKey: newKey(),
+	})); err != nil {
+		t.Fatalf("EndSpellZone() error = %v", err)
+	}
+	if line := c.zoneCastLine(t, c.master, spell); !line.GetSpell().GetZoneLaid() {
+		t.Errorf("the master's line after the zone ended = %v, want zone_laid still", line)
+	}
+}
+
 func TestACastThatLaysAZoneSaysSoInTheAnswerAndOnTheMastersLine(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
@@ -42,31 +73,7 @@ func TestACastThatLaysAZoneSaysSoInTheAnswerAndOnTheMastersLine(t *testing.T) {
 			t.Parallel()
 			c := row.cave(t)
 			e := c.zoneFight(t)
-			c.passTo(t, e, row.caster)
-			res, err := c.castAt(t, row.by(c), row.caster, row.spell, row.slot, at(9, 7))
-			if err != nil {
-				t.Fatalf("CastSpell() error = %v", err)
-			}
-			if !res.GetCast().GetZoneLaid() {
-				t.Errorf("cast = %v, want zone_laid", res.GetCast())
-			}
-			if line := c.zoneCastLine(t, c.master, row.spell); !line.GetSpell().GetZoneLaid() {
-				t.Errorf("the master's line = %v, want zone_laid", line)
-			}
-			if line := c.zoneCastLine(t, row.by(c), row.spell); line.GetSpell().GetZoneLaid() {
-				t.Errorf("the caster's line = %v, want no zone_laid: it is the master's", line)
-			}
-
-			// The line says what the cast did: a zone the master takes away does not change it.
-			zone := c.oneZone(t, c.master, row.spell)
-			if _, err := c.master.combat.EndSpellZone(t.Context(), connect.NewRequest(&playv1.EndSpellZoneRequest{
-				CampaignId: c.campaignID, EncounterId: c.get(t, c.master).GetId(), ZoneId: zone.GetId(), IdempotencyKey: newKey(),
-			})); err != nil {
-				t.Fatalf("EndSpellZone() error = %v", err)
-			}
-			if line := c.zoneCastLine(t, c.master, row.spell); !line.GetSpell().GetZoneLaid() {
-				t.Errorf("the master's line after the zone ended = %v, want zone_laid still", line)
-			}
+			c.requireZoneLaidSaid(t, e, row.by(c), row.caster, row.spell, row.slot)
 		})
 	}
 }
