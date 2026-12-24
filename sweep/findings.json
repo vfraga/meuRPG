@@ -1,0 +1,172 @@
+[
+ {
+  "id": "p9-A16-1",
+  "area": "A16",
+  "situation": 4,
+  "title": "On a phone, outside a fight, a player who moves their own character does not see the map: the arrow pad opens over a page without it, and the full map has no way to move.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "The master turns on \"Os jogadores movem os próprios personagens\".",
+   "The player opens the session on a phone (390 px): \"Mapa · Salão da torre\" is one line, folded.",
+   "They tap \"Mover Tila\": a sheet with eight arrows and \"Quadrados por toque\" covers the page; no map, no door, no distance to anything.",
+   "They tap \"Ver mapa\" instead: the map opens as another page, where dragging the token does nothing and no \"Mover Tila\" is offered."
+  ],
+  "got": "The player counts squares by heart, or goes back and forth between two pages for each step.",
+  "should": "The player sees where the token goes while moving it, as on the laptop, where dragging works.",
+  "source": "How a table plays; MR-012: \"Arraste Brisa no mapa ou use “Mover Brisa”\".",
+  "evidence": "sweep/evidence/s05-move-f.png, s05-map-f.png, s04-rui-f.png, s05-rui-laptop.png",
+  "by_hand": "The master drags the token (1 drag), or the player uses the laptop.",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-2",
+  "area": "A16",
+  "situation": 5,
+  "title": "When a character steps on a trap outside a fight, nothing on the master's screen says so unless the tab \"Armadilhas\" is open, though its damage waits for the master.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "The master looks at \"Cena\" (or \"Grupo\", or the phone's first screen).",
+   "A player moves onto an armed trap and fails the save: 6 damage.",
+   "The player reads \"6 de perfurante, esperando o mestre aplicar\".",
+   "The master's page stays as it was: no notice, no number on the tab \"Mapa\" or \"Armadilhas\", and \"Grupo\" shows full hit points."
+  ],
+  "got": "The damage waits, unseen, until the master happens to open Mapa > Armadilhas (or the player says it aloud).",
+  "should": "The master learns that the trap fired and that damage waits.",
+  "source": "MR-035: \"the mover and the master read “Parou: uma armadilha disparou.”\"; RN-02: the damage waits for the master, who applies it.",
+  "evidence": "sweep/evidence/s05-dart-marta-cena.png, s05-dart-bia-f.png, s05-dart-marta-f.png",
+  "by_hand": "Open Mapa, then Armadilhas, then \"Aplicar 6 de dano\": 3 taps, once somebody says it.",
+  "sure": "yes, seen with two traps"
+ },
+ {
+  "id": "p9-A16-3",
+  "area": "A16",
+  "situation": 5,
+  "title": "The trap's card tells the master \"quem passa leva nada\", which is not Portuguese (\"não leva nada\").",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "Make a trap whose save, when passed, does nothing.",
+   "Open Mapa > Armadilhas."
+  ],
+  "got": "\"Resistência de Destreza CD 13: 2d6 de concussão e fica Derrubado; quem passa leva nada\"",
+  "should": "\"quem passa não leva nada\"",
+  "source": "How a table reads it",
+  "evidence": "sweep/evidence/s05-trap-marta.png",
+  "by_hand": "none",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-4",
+  "area": "A16",
+  "situation": 6,
+  "title": "When the party splits over two floors, only one floor is on the session page: the half on the other floor reads \"fora do mapa\" over a black box, and can only look at its own floor on another page, without moving.",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "Two floors, both revealed, \"Os jogadores movem...\" on for both. Tila and Lena go down (\"Pôr o grupo no mapa\" on the lower floor), the other three stay.",
+   "With the upper floor as \"Mapa atual\": Rui's session page keeps the upper floor. The lower one is in Ver mapa > Mapas revelados > Porão alagado, another page, where nothing moves Tila.",
+   "With the lower floor as \"Mapa atual\": Bia, Nina and Davi read \"Bento fora do mapa\", a black strip and \"Nada novo para ver\"."
+  ],
+  "got": "One half of the table has no map it can play on.",
+  "should": "Each player follows, and moves on, the floor their own character is on.",
+  "source": "How a table plays: the party is sometimes split. MR-012 says only \"the player's map follows\" the current map the master chose; no document speaks of a split party.",
+  "evidence": "sweep/evidence/s06-split-rui.png, s06-split-bia-below.png",
+  "by_hand": "The master changes \"Mapa atual\" each time the scene changes floor (2 taps), or moves the tokens of the other half in the other map's own page.",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-5",
+  "area": "A16",
+  "situation": 6,
+  "title": "A character put on the lower floor also stays on the upper floor: Tila stands in two places at once, and everybody sees both.",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "The party is on \"Salão da torre\".",
+   "The master uses \"Pôr o grupo no mapa\" on \"Porão alagado\" for Tila and Lena.",
+   "Read the tokens of both maps: Tila 11,7 and Lena 9,16 above; Tila 4,14 and Lena 5,14 below. The three who stayed still see T and L beside them."
+  ],
+  "got": "The upper map keeps the tokens (and what they see in the fog) of those who left.",
+  "should": "Who went down the stairs is not upstairs any more; or the master is told that the old token stays.",
+  "source": "How a table plays; no document says that a character may stand on two maps.",
+  "evidence": "sweep/evidence/s06-split-rui.png",
+  "by_hand": "Take each token off the old map by hand, one by one, in the map's editor.",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-6",
+  "area": "A16",
+  "situation": 9,
+  "title": "On a 1366 px laptop, while the players roll initiative, the master's two buttons on each waiting row are drawn over each other: \"Rolar por TilaDigitar pelo jogador\".",
+  "kind": "confusing",
+  "often": "each fight",
+  "steps": [
+   "Laptop of 1366 x 768. Start a fight with a map and five characters.",
+   "Look at \"Ordem de iniciativa\" before the players have rolled."
+  ],
+  "got": "The texts leave their boxes and cover each other, and the dice icon is outside the button.",
+  "should": "Two readable buttons.",
+  "source": "How it reads on a common laptop",
+  "evidence": "sweep/evidence/s09-setup.png",
+  "by_hand": "The buttons still work.",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-7",
+  "area": "A16",
+  "situation": 7,
+  "title": "After a player answers the master's check on the phone, their laptop keeps the sheet \"Teste\" open, over the initiative of the next fight, until they close it by hand; the master ending the check does not close it.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "Davi has the session open on a laptop and a phone. The master asks Caio for Persuasão: both devices open the sheet.",
+   "He types 12 on the phone. Both show the result.",
+   "The master taps \"Encerrar o teste\", then starts a fight.",
+   "The laptop still shows the sheet (\"O mestre encerrou o teste.\", \"Fechar\") over \"Role a iniciativa\"."
+  ],
+  "got": "The sheet of a check that is over covers the page, the next fight's initiative included.",
+  "should": "A sheet the person did not act on closes when the check is over, or at least when the next thing asks for them.",
+  "source": "Everybody's page ends the same (a second device)",
+  "evidence": "sweep/evidence/s07-sheet-stays.png",
+  "by_hand": "\"Fechar\": 1 tap.",
+  "sure": "yes: the sheet was still there two minutes later"
+ },
+ {
+  "id": "p9-A16-8",
+  "area": "A16",
+  "situation": 7,
+  "title": "The button that asks one player for one check is called \"Pedir teste em grupo\"; the card it opens is called \"Pedir um teste\".",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "The master wants one player to roll Persuasão.",
+   "In \"Cena\" the choices are \"Teste de um NPC\" and \"Pedir teste em grupo\"."
+  ],
+  "got": "Nothing on the page says that one player can be asked for a check; the group check is the one that can.",
+  "should": "The button's name tells that it asks one, some or all.",
+  "source": "The product's own name for it: \"Pedir um teste\" (rules.md, \"Effects that last\", Rolls)",
+  "evidence": "sweep/evidence/s05-dart-marta-cena.png, s07-pedir.png",
+  "by_hand": "none needed: it works",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-9",
+  "area": "A16",
+  "situation": 10,
+  "title": "When a companion's ability gives Caio temporary hit points, his page announces (to a screen reader) \"O mestre ajustou: 24 de 24 pontos de vida, 6 temporários\": the master did nothing.",
+  "kind": "false",
+  "often": "each fight",
+  "steps": [
+   "Bento uses his table feature on Caio: 6 temporary hit points.",
+   "Read the live region of Caio's page, on the laptop and on the phone; Bento's own page announces \"O mestre ajustou: 18 de 24 pontos de vida, 0 temporários.\" though nothing of his changed."
+  ],
+  "got": "\"O mestre ajustou: ...\"",
+  "should": "It says who gave them, or only the new numbers.",
+  "source": "MR-012 keeps that sentence for the master's correction (\"Ajustar\"); a player that listens to the page is told a wrong author.",
+  "evidence": "sweep/evidence/s10-davi-temp.png (the text is off the screen: element <p role=status class=mr-visually-hidden>)",
+  "by_hand": "none",
+  "sure": "yes, on three pages; only a person with a screen reader meets it"
+ }
+]
