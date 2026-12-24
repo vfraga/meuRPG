@@ -23,6 +23,7 @@ import {
   type PickNote,
   type Reach,
   type TokenDrop,
+  type DragRules,
 } from '../../../../shared/combat-map/combat-map';
 import { CombatantToken } from '../../../../shared/combatant-token/combatant-token';
 import { ZoneLayer } from '../../../../shared/combat-map/zone-layer/zone-layer';
@@ -45,6 +46,9 @@ import {
   tileRects,
   visionLegend,
 } from '../../../../core/maps/vision';
+import type { SpaceHeld } from '../../../../shared/combat-map/combat-map';
+import type { RefusedDrop } from '../move-space';
+import { MapLines } from '../map-lines/map-lines';
 
 /**
  * The map panel of a running combat or of its setup (E6-04, E6-05, E6-11):
@@ -77,6 +81,7 @@ const CROP_MAX_SHARE = 0.6;
     ZoneLayer,
     ZoneLetter,
     ZoneSwatch,
+    MapLines,
   ],
   templateUrl: './combat-map-card.html',
   styleUrl: './combat-map-card.scss',
@@ -104,6 +109,8 @@ export class CombatMapCard {
   readonly wayChange = output<{ readonly id: string; readonly mode: MoveMode }>();
   /** The master's "Movimento forçado" box is offered (a running combat on a map): the next drag skips the opportunity attacks. */
   readonly forcedSwitch = input(false);
+  /** The grapples in force: a drag that walks takes the held creature along. */
+  readonly grapples = input<DragRules['grapples']>([]);
   /** The box is on: the next drag is forced. */
   readonly forced = input(false);
   /** What the last forced drag did, in words, for the live region. */
@@ -140,6 +147,22 @@ export class CombatMapCard {
   }>();
   readonly doorTaps = input(false);
   readonly tokenDrop = output<TokenDrop>();
+  /** A big creature's drop the server turned down, until the next touch on the map. */
+  readonly refused = input<RefusedDrop | null>(null);
+  /** The name of the creature the last drop left squeezed. */
+  readonly squeezed = input('');
+  /** A touch or a key on the map: what was said of the last drop is over. */
+  readonly mapTouched = output<void>();
+  /** What the map says of the big creature held. */
+  protected readonly heldSpace = signal<SpaceHeld | null>(null);
+  /** The server walks the master's drag unless "Movimento forçado" is on: before the start too. */
+  protected readonly dragRules = computed<DragRules>(() => ({
+    walks: !(this.forcedSwitch() && this.forced()),
+    grapples: this.grapples(),
+  }));
+  protected readonly hasSqueezed = computed(() =>
+    this.encounter().combatants.some((c) => c.placed && c.squeezed),
+  );
   /** The master turned the reach on or off. */
   readonly reachChange = output<boolean>();
   /** The master turned "Movimento forçado" on or off. */

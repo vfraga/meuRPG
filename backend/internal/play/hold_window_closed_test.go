@@ -211,6 +211,7 @@ func TestHeldZoneSaveGoesWithItsWindow(t *testing.T) {
 		return a.caio.caster(t, a.campaignID, "Toren", "class:druid", "race:human", 3, abilities(12, 12, 14, 16, 10), nil, nil, nil, []string{moonbeamKey})
 	})
 	e := c.zoneFight(t)
+	c.mustMove(t, c.master, "Ogro", 17, 2) // the landing square is free
 	c.mustCastArea(t, c.caio, "Toren", moonbeamKey, slotOfLevel(2), at(8, 7), nil)
 	c.passTo(t, e, "Pensantus")
 	if _, err := c.misty(t, c.ana, at(8, 7)); err != nil {

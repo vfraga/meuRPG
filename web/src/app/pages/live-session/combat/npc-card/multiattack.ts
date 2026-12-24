@@ -1,3 +1,5 @@
+import { type Signal, computed, signal } from '@angular/core';
+
 import {
   type Attack,
   type Creature,
@@ -128,4 +130,75 @@ export function freeStep(
     economy?.attacksLeft === 0 &&
     !turn?.attacks.some((a) => a.reason?.code === DisabledReasonCode.ATTACKS_USED);
   return used < times && !otherTookIt;
+}
+
+/** The Multiattack of the creature on turn, as the card follows it: the routines, the one picked and how far it went. */
+export class MultiattackTurn {
+  /** The routine the master picked, when the creature has a choice between several. */
+  readonly routineIdx = signal(0);
+  /** "Encerrar os ataques": the creature whose routine the master ended before its last attack; its action counts as used. */
+  private readonly endedFor = signal('');
+  readonly ended: Signal<boolean>;
+  /** The routines this NPC can make; none for a creature without one (the card is then as it was). */
+  readonly routines: Signal<Routine[]>;
+  readonly routine: Signal<Routine | null>;
+  /** The attacks of the Attack action made this turn and of how many, from the count the server keeps. */
+  readonly made: Signal<number>;
+  readonly of: Signal<number>;
+  /** The routine is done: its last attack was made, or the master ended it. */
+  readonly routineDone: Signal<boolean>;
+  /** Some of the routine was made and more may be: the action is under way, not used. */
+  readonly underWay: Signal<boolean>;
+  /** The "Ação" chip: its word and whether it reads as spent. */
+  readonly actionChip: Signal<{ used: boolean; word: string }>;
+
+  constructor(
+    private readonly card: {
+      readonly id: () => string;
+      readonly block: () => Creature | null;
+      readonly attacks: () => readonly Attack[];
+      readonly economy: () =>
+        { attacksPerAction: number; attacksLeft: number; attacksReplaced?: number } | undefined;
+      readonly actionUsed: () => boolean;
+    },
+  ) {
+    this.ended = computed(() => this.endedFor() === card.id());
+    this.routines = computed(() => routinesOf(card.block(), card.attacks()));
+    this.routine = computed(
+      () => this.routines()[Math.min(this.routineIdx(), this.routines().length - 1)] ?? null,
+    );
+    const count = computed(() => routineCount(this.routine()?.total ?? 0, card.economy()));
+    this.made = computed(() => count().made);
+    this.of = computed(() => count().of);
+    this.routineDone = computed(
+      () => !!this.routine() && (this.ended() || this.made() >= this.of()),
+    );
+    this.underWay = computed(() =>
+      routineUnderWay(
+        !!this.routine() && !this.routineDone(),
+        this.made(),
+        card.actionUsed(),
+        card.economy()?.attacksLeft,
+      ),
+    );
+    this.actionChip = computed(() =>
+      actionChipOf(this.routine(), {
+        underWay: this.underWay(),
+        done: this.routineDone(),
+        made: this.made(),
+        of: this.of(),
+        actionUsed: card.actionUsed(),
+      }),
+    );
+  }
+
+  /** "Encerrar os ataques": the rest of the routine is not made; the action counts as used. */
+  end(): void {
+    this.endedFor.set(this.card.id());
+  }
+
+  /** The routine starts again. */
+  restart(): void {
+    this.endedFor.set('');
+  }
 }

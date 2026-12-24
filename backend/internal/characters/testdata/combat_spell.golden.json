@@ -1,5 +1,7 @@
 {
   "basic sheet casting spell:sacred-flame": {
+    "WeaponKey": "",
+    "WeaponName": "",
     "PickedCondition": "",
     "Nonmagical": false,
     "Key": "spell:sacred-flame",
@@ -48,6 +50,8 @@
     "ZoneLaid": false
   },
   "cleric spell:cure-wounds@1": {
+    "WeaponKey": "",
+    "WeaponName": "",
     "PickedCondition": "",
     "Nonmagical": false,
     "Key": "spell:cure-wounds",
@@ -101,6 +105,8 @@
     "ZoneLaid": false
   },
   "cleric spell:cure-wounds@3": {
+    "WeaponKey": "",
+    "WeaponName": "",
     "PickedCondition": "",
     "Nonmagical": false,
     "Key": "spell:cure-wounds",
@@ -154,6 +160,8 @@
     "ZoneLaid": false
   },
   "cleric spell:flame-strike@5": {
+    "WeaponKey": "",
+    "WeaponName": "",
     "PickedCondition": "",
     "Nonmagical": false,
     "Key": "spell:flame-strike",
@@ -218,6 +226,8 @@
     "ZoneLaid": false
   },
   "cleric spell:flame-strike@6 radiant": {
+    "WeaponKey": "",
+    "WeaponName": "",
     "PickedCondition": "",
     "Nonmagical": false,
     "Key": "spell:flame-strike",
@@ -282,6 +292,8 @@
     "ZoneLaid": false
   },
   "cleric spell:guiding-bolt@1": {
+    "WeaponKey": "",
+    "WeaponName": "",
     "PickedCondition": "",
     "Nonmagical": false,
     "Key": "spell:guiding-bolt",
@@ -337,6 +349,8 @@
     "ZoneLaid": false
   },
   "cleric spell:healing-word@1": {
+    "WeaponKey": "",
+    "WeaponName": "",
     "PickedCondition": "",
     "Nonmagical": false,
     "Key": "spell:healing-word",
@@ -390,6 +404,8 @@
     "ZoneLaid": false
   },
   "cleric spell:hold-person@2": {
+    "WeaponKey": "",
+    "WeaponName": "",
     "PickedCondition": "",
     "Nonmagical": false,
     "Key": "spell:hold-person",
@@ -438,6 +454,8 @@
     "ZoneLaid": false
   },
   "cleric spell:mass-cure-wounds@5": {
+    "WeaponKey": "",
+    "WeaponName": "",
     "PickedCondition": "",
     "Nonmagical": false,
     "Key": "spell:mass-cure-wounds",
@@ -491,6 +509,8 @@
     "ZoneLaid": false
   },
   "cleric spell:sacred-flame@0": {
+    "WeaponKey": "",
+    "WeaponName": "",
     "PickedCondition": "",
     "Nonmagical": false,
     "Key": "spell:sacred-flame",
@@ -546,6 +566,8 @@
     "ZoneLaid": false
   },
   "cleric spell:spirit-guardians@3": {
+    "WeaponKey": "",
+    "WeaponName": "",
     "PickedCondition": "",
     "Nonmagical": false,
     "Key": "spell:spirit-guardians",
@@ -604,6 +626,8 @@
     "ZoneLaid": false
   },
   "cleric spell:spiritual-weapon@2": {
+    "WeaponKey": "",
+    "WeaponName": "",
     "PickedCondition": "",
     "Nonmagical": false,
     "Key": "spell:spiritual-weapon",
@@ -659,6 +683,8 @@
     "ZoneLaid": false
   },
   "fighter casting spell:cure-wounds (no spellcasting)": {
+    "WeaponKey": "",
+    "WeaponName": "",
     "PickedCondition": "",
     "Nonmagical": false,
     "Key": "spell:cure-wounds",
@@ -712,6 +738,8 @@
     "ZoneLaid": false
   },
   "fighter casting spell:fire-bolt (no spellcasting)": {
+    "WeaponKey": "",
+    "WeaponName": "",
     "PickedCondition": "",
     "Nonmagical": false,
     "Key": "spell:fire-bolt",
@@ -783,6 +811,8 @@
     "message": "spell not found"
   },
   "wizard spell:animate-dead@3": {
+    "WeaponKey": "",
+    "WeaponName": "",
     "PickedCondition": "",
     "Nonmagical": false,
     "Key": "spell:animate-dead",
@@ -831,6 +861,8 @@
     "ZoneLaid": false
   },
   "wizard spell:cone-of-cold@5": {
+    "WeaponKey": "",
+    "WeaponName": "",
     "PickedCondition": "",
     "Nonmagical": false,
     "Key": "spell:cone-of-cold",
@@ -886,6 +918,8 @@
     "ZoneLaid": false
   },
   "wizard spell:contact-other-plane@5": {
+    "WeaponKey": "",
+    "WeaponName": "",
     "PickedCondition": "",
     "Nonmagical": false,
     "Key": "spell:contact-other-plane",
@@ -934,6 +968,8 @@
     "ZoneLaid": false
   },
   "wizard spell:false-life@1": {
+    "WeaponKey": "",
+    "WeaponName": "",
     "PickedCondition": "",
     "Nonmagical": false,
     "Key": "spell:false-life",
@@ -996,6 +1032,8 @@
     "ZoneLaid": false
   },
   "wizard spell:find-familiar@1": {
+    "WeaponKey": "",
+    "WeaponName": "",
     "PickedCondition": "",
     "Nonmagical": false,
     "Key": "spell:find-familiar",
@@ -1044,6 +1082,8 @@
     "ZoneLaid": false
   },
   "wizard spell:fire-bolt@0": {
+    "WeaponKey": "",
+    "WeaponName": "",
     "PickedCondition": "",
     "Nonmagical": false,
     "Key": "spell:fire-bolt",
@@ -1099,6 +1139,8 @@
     "ZoneLaid": false
   },
   "wizard spell:fireball@3": {
+    "WeaponKey": "",
+    "WeaponName": "",
     "PickedCondition": "",
     "Nonmagical": false,
     "Key": "spell:fireball",
@@ -1154,6 +1196,8 @@
     "ZoneLaid": false
   },
   "wizard spell:fireball@5": {
+    "WeaponKey": "",
+    "WeaponName": "",
     "PickedCondition": "",
     "Nonmagical": false,
     "Key": "spell:fireball",
@@ -1209,6 +1253,8 @@
     "ZoneLaid": false
   },
   "wizard spell:hold-person@3": {
+    "WeaponKey": "",
+    "WeaponName": "",
     "PickedCondition": "",
     "Nonmagical": false,
     "Key": "spell:hold-person",
@@ -1257,6 +1303,8 @@
     "ZoneLaid": false
   },
   "wizard spell:magic-missile@1": {
+    "WeaponKey": "",
+    "WeaponName": "",
     "PickedCondition": "",
     "Nonmagical": false,
     "Key": "spell:magic-missile",
@@ -1312,6 +1360,8 @@
     "ZoneLaid": false
   },
   "wizard spell:magic-missile@3": {
+    "WeaponKey": "",
+    "WeaponName": "",
     "PickedCondition": "",
     "Nonmagical": false,
     "Key": "spell:magic-missile",
@@ -1367,6 +1417,8 @@
     "ZoneLaid": false
   },
   "wizard spell:ray-of-frost@0": {
+    "WeaponKey": "",
+    "WeaponName": "",
     "PickedCondition": "",
     "Nonmagical": false,
     "Key": "spell:ray-of-frost",
@@ -1422,6 +1474,8 @@
     "ZoneLaid": false
   },
   "wizard spell:shield@1": {
+    "WeaponKey": "",
+    "WeaponName": "",
     "PickedCondition": "",
     "Nonmagical": false,
     "Key": "spell:shield",
@@ -1470,6 +1524,8 @@
     "ZoneLaid": false
   },
   "wizard spell:sleep@1": {
+    "WeaponKey": "",
+    "WeaponName": "",
     "PickedCondition": "",
     "Nonmagical": false,
     "Key": "spell:sleep",

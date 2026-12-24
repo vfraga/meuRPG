@@ -9,21 +9,26 @@ package grid
 // one applies (SRD). creatures are the squares of the other creatures, not the
 // attacker or the target.
 func (t Terrain) CoverBetween(attacker, target Square, creatures Set) Cover {
+	return t.lineCover(attacker, target, func(sq Square) bool { return inSet(creatures, sq) })
+}
+
+// lineCover is the cover along one line, from one square to another.
+func (t Terrain) lineCover(from, to Square, creature func(Square) bool) Cover {
 	best := CoverNone
-	for _, s := range Line(attacker, target) {
+	for _, s := range Line(from, to) {
 		// The corner pass of the line enters neither side square; only a squeeze
 		// between two walls stops it.
 		if s.Corner && t.wall(s.SideA) && t.wall(s.SideB) {
 			return CoverTotal
 		}
-		if s.Square == target {
+		if s.Square == to {
 			continue
 		}
 		if t.wall(s.Square) {
 			return CoverTotal
 		}
 		best = max(best, t.Cover.Get(s.Square.Col, s.Square.Row))
-		if inSet(creatures, s.Square) {
+		if creature(s.Square) {
 			best = max(best, CoverHalf)
 		}
 	}
@@ -51,27 +56,5 @@ type Reaction struct {
 // that never touches the reach does not trigger, and one that ends inside it
 // does not either.
 func LeavesReach(from, to, reactor Square, reachFt int) Reaction {
-	inside := func(s Square) bool { return RangeFt(reactor, s) <= reachFt }
-	if inside(to) {
-		return Reaction{}
-	}
-	// A square inside the reach is at most reachFt/FeetPerSquare columns and rows
-	// from the reactor, and the line stays within the box of its two ends: a
-	// reactor farther than that from the box is never touched, and the line
-	// (the cost of a move's whole length) is not walked for it.
-	if reach := reachFt / FeetPerSquare; reactor.Col < min(from.Col, to.Col)-reach || reactor.Col > max(from.Col, to.Col)+reach ||
-		reactor.Row < min(from.Row, to.Row)-reach || reactor.Row > max(from.Row, to.Row)+reach {
-		return Reaction{}
-	}
-	var last Square
-	found := inside(from)
-	if found {
-		last = from
-	}
-	for _, s := range Line(from, to) {
-		if inside(s.Square) {
-			last, found = s.Square, true
-		}
-	}
-	return Reaction{Leaves: found, LastInReach: last}
+	return SpaceLeavesReach(from, to, 1, Space{At: reactor}, reachFt)
 }

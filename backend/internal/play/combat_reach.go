@@ -20,12 +20,13 @@ func reachFt(rangeFt, longRangeFt int32) int32 {
 }
 
 // distanceFt is the distance between two combatants on the grid for an attack's
-// reach or a spell's range: the squares between the centers, rounded down, times
-// 5 ft (RN-21, grid.RangeFt), so a diagonal neighbor is 5 ft away; false when
-// either has no square.
-func distanceFt(a, b playdb.Combatant) (int32, bool) {
+// reach or a spell's range: between the nearest squares of their spaces, center to
+// center, rounded down, times 5 ft (RN-21, grid.SpaceRangeFt), so a diagonal
+// neighbor is 5 ft away; false when either has no square. cs are the combatants
+// whose mounts count: coverPool for what a player is told or refused (RN-10).
+func distanceFt(cs []playdb.Combatant, a, b playdb.Combatant) (int32, bool) {
 	if !placed(a) || !placed(b) {
 		return 0, false
 	}
-	return clamp32(grid.RangeFt(squareOfCombatant(a), squareOfCombatant(b)), 0, math.MaxInt32), true
+	return clamp32(grid.SpaceRangeFt(spaceOf(cs, a), spaceOf(cs, b)), 0, math.MaxInt32), true
 }

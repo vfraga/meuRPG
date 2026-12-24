@@ -38,6 +38,7 @@ const (
 const (
 	whyNotHumanoid = "alvo não é humanoide"
 	whyImmune      = "o alvo é imune à condição"
+	whyWarded      = "o alvo está protegido contra este tipo de criatura"
 	whyTooSimple   = "a Inteligência do alvo é 4 ou menos"
 	whyWearsArmor  = "o alvo veste armadura"
 	whyNotBeast    = "alvo não é uma fera"
@@ -81,7 +82,7 @@ func (s *Service) putLastingOnTargets(
 	if err != nil || len(taken) == 0 {
 		return nil, err
 	}
-	def = effectmods.DefAtSlot(def, slotLevel-sp.Level)
+	def = effectmods.DefAtCast(def, sp, slotLevel)
 	dur := spellEffectDuration(content, def, sp.Key, caster)
 	if taken = c.stillRunning(cs, dur, &caster, taken, made); len(taken) == 0 {
 		return nil, nil
@@ -256,6 +257,9 @@ func (s *Service) spellHolds(ctx context.Context, c *combatTx, content *rules.Co
 		return nil, err
 	}
 	taken := s.markSpellHits(content, def, states, kinds, sheets, targs, made)
+	if taken, err = s.dropWarded(ctx, c, def, caster, targs, taken, made); err != nil {
+		return nil, err
+	}
 	return s.dropWithoutHold(ctx, c, def, ability, caster, targs, taken, made)
 }
 
@@ -343,6 +347,25 @@ func (s *Service) dropWithoutHold(ctx context.Context, c *combatTx, def *rules.E
 		}
 		i := slices.IndexFunc(targs, func(o playdb.Combatant) bool { return o.ID == t.ID })
 		made.Hits[i].Lasting, made.Hits[i].NoEffectWhy = lastingNoEffect, whyWearsArmor
+	}
+	return kept, nil
+}
+
+// dropWarded takes out of the targets those whose ward keeps off a condition of the spell that the caster gives, and
+// marks their hits "no effect".
+func (s *Service) dropWarded(ctx context.Context, c *combatTx, def *rules.EffectDef, caster playdb.Combatant, targs, taken []playdb.Combatant, made *actionEvent) ([]playdb.Combatant, error) {
+	var kept []playdb.Combatant
+	for _, t := range taken {
+		warded, err := s.wardKeeps(ctx, c, caster, t, def.Conditions...)
+		if err != nil {
+			return nil, err
+		}
+		if !warded {
+			kept = append(kept, t)
+			continue
+		}
+		i := slices.IndexFunc(targs, func(o playdb.Combatant) bool { return o.ID == t.ID })
+		made.Hits[i].Lasting, made.Hits[i].NoEffectWhy = lastingNoEffect, whyWarded
 	}
 	return kept, nil
 }

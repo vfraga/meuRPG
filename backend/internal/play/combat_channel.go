@@ -203,7 +203,7 @@ func (f *takeActionFlow) preserveTarget(ctx context.Context, may []playdb.Combat
 		return playdb.Combatant{}, errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_CHANNEL_DIVINITY_TARGET, "that creature is not in the combat")
 	}
 	target := may[i]
-	if d, known := distanceFt(f.who, target); known && d > channelRangeFt {
+	if d, known := distanceFt(may, f.who, target); known && d > channelRangeFt {
 		return target, errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_CHANNEL_DIVINITY_TARGET, target.Label+" is more than 30 ft away")
 	}
 	kind, err := f.s.typeOfTarget(ctx, f.c, target)
@@ -264,9 +264,9 @@ func (f *takeActionFlow) turnUndead(ctx context.Context, sheet link.Sheet) error
 	dc := clamp32(sheet.ChannelDC, 0, math.MaxInt32)
 	ev := &channelEvent{DC: dc}
 	var turned []playdb.Combatant
-	sun := f.s.sunOnce(ctx, f.c.q, f.c.enc)
+	sun := f.s.sunOnce(ctx, f.c.q, f.c.enc, cs...)
 	for _, target := range cs {
-		if target.ID == f.who.ID || target.Defeated || target.Dismissed || !f.hearsTheCleric(target) {
+		if target.ID == f.who.ID || target.Defeated || target.Dismissed || !f.hearsTheCleric(cs, target) {
 			continue
 		}
 		undead, err := f.creatureSave(ctx, target, sun, states, dc)
@@ -287,8 +287,8 @@ func (f *takeActionFlow) turnUndead(ctx context.Context, sheet link.Sheet) error
 }
 
 // hearsTheCleric says the combatant is within 30 ft of the cleric and neither blind nor deaf: it can see or hear it.
-func (f *takeActionFlow) hearsTheCleric(c playdb.Combatant) bool {
-	if d, known := distanceFt(f.who, c); known && d > channelRangeFt {
+func (f *takeActionFlow) hearsTheCleric(cs []playdb.Combatant, c playdb.Combatant) bool {
+	if d, known := distanceFt(cs, f.who, c); known && d > channelRangeFt {
 		return false
 	}
 	return !slices.Contains(c.Conditions, "condition:blinded") || !slices.Contains(c.Conditions, "condition:deafened")

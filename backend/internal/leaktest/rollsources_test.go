@@ -199,11 +199,11 @@ func (w *world) torenSearches() reply {
 // torenInGrease puts the effect on Toren and has Ana's grease ask him its save.
 func (w *world) torenInGrease(put func(*playv1.Combatant)) {
 	w.t.Helper()
-	pens, dragon := w.greaseFight()
+	pens, _ := w.greaseFight() // the dragon stays on 6,11 to 8,13, clear of this grease
 	toren := w.combatant(w.toren)
-	w.placeForced(w.master, w.encounter.GetId(), placement{dragon.GetId(), 8, 12}, placement{toren.GetId(), 13, 13})
+	w.placeForced(w.master, w.encounter.GetId(), placement{toren.GetId(), 13, 13})
 	put(toren)
-	w.ok("Ana's grease", w.greaseCast(pens))
+	w.ok("Ana's grease", w.greaseCast(pens, 13, 13))
 }
 
 // torenHeld puts the effect on Toren, holds him with Hold Person in the open and ends his turn, which asks him to save again.

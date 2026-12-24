@@ -25,6 +25,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/shaping"
 	"github.com/PuraFome/meuRPG/backend/internal/play/traprolls"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
@@ -601,29 +602,13 @@ func (s *Service) outsideCaught(ctx context.Context, campaignID string, trap map
 			}
 		}
 	}
-	caught := charactersCaught(living, at, trap, targetIDs)
+	caught := shaping.CharactersCaught(living, at, trap, targetIDs)
 	for _, id := range targetIDs {
 		if !slices.ContainsFunc(caught, func(ch link.Character) bool { return ch.ID == id }) {
 			return nil, nil, connect.NewError(connect.CodeInvalidArgument, errors.New("target_ids must be characters with a token on the trap's map"))
 		}
 	}
 	return caught, creatures, nil
-}
-
-// charactersCaught are the living characters a trap catches: the ones named, or, with none
-// named (nil), the ones whose tokens stand in the area.
-func charactersCaught(living []link.Character, at map[string]grid.Square, trap maplink.Trap, targetIDs []string) []link.Character {
-	var caught []link.Character
-	for _, ch := range living {
-		sq, onMap := at[ch.ID]
-		switch {
-		case targetIDs == nil && onMap && trap.Covers(sq):
-			caught = append(caught, ch)
-		case slices.Contains(targetIDs, ch.ID):
-			caught = append(caught, ch)
-		}
-	}
-	return caught
 }
 
 // fireOutsideTx is a firing outside a combat inside its transaction (the session is locked): a retry answers with the
@@ -727,7 +712,7 @@ func (s *Service) fireOutside(ctx context.Context, c *combatTx, trap maplink.Tra
 	}
 	fireID := uuid.New().String()
 	for i, o := range outcomes {
-		ch, character := outsideWho(caught, creatures, i)
+		ch, character := shaping.OutsideWho(caught, creatures, i)
 		cc, err := s.caughtOutside(ctx, c, trap.PointID, fireID, ch, character, o)
 		if err != nil {
 			return nil, err
@@ -770,7 +755,7 @@ func (s *Service) outsideCharacterTarget(ctx context.Context, c *combatTx, effec
 		return trapTarget{}, err
 	}
 	if traprolls.NeedsAC(effect) {
-		attack := combat.AttackMode(combat.AttackScene{Target: creature, Ranged: true})
+		attack := combat.AttackMode(combat.AttackScene{Target: creature, Ranged: true, AttackerNeedsNoSight: true}) // a trap relies on no sight
 		t.AttackSources, t.AttackMode, t.Hide = attack.Sources, combat.Resolve(attack.Sources), hide
 		sheet, err := s.roster.CombatSheet(ctx, c.tx, campaignID, ch.ID)
 		if err != nil {
@@ -828,17 +813,6 @@ func (s *Service) outsideCreatureTarget(ctx context.Context, c *combatTx, effect
 		t.Save, t.SaveKnown = save.Bonus, save.Known
 	}
 	return t, nil
-}
-
-// outsideWho is the creature at place i of the outcomes, a character or, after the characters, a
-// creature, and the character its line is under. A creature is a line only (no stored hit
-// points), under its owner's character, who reads it and whose player owns it.
-func outsideWho(caught []link.Character, creatures []maplink.MapCreature, i int) (link.Character, string) {
-	if i < len(caught) {
-		return caught[i], caught[i].ID
-	}
-	cr := creatures[i-len(caught)]
-	return link.Character{ID: cr.ID}, cr.OwnerCharacterID
 }
 
 // caughtOutside is what the trap did to one creature outside a combat.

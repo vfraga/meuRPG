@@ -1,6 +1,7 @@
 {
   "Pensantus, morto": {
     "ArmorClass": 13,
+    "DexMod": 3,
     "Attacks": [
       {
         "Key": "equipment:quarterstaff",
@@ -30,7 +31,9 @@
           "weapon-property:monk"
         ],
         "Proficient": true,
-        "Magical": false
+        "Magical": false,
+        "Carried": true,
+        "Enchantable": true
       },
       {
         "Key": "spell:fire-bolt",
@@ -228,6 +231,7 @@
   },
   "bardo do conhecimento 3": {
     "ArmorClass": 12,
+    "DexMod": 2,
     "Attacks": [
       {
         "Key": "attack:unarmed-strike",
@@ -406,6 +410,7 @@
   },
   "bárbaro berserker 9": {
     "ArmorClass": 15,
+    "DexMod": 2,
     "Attacks": [
       {
         "Key": "attack:unarmed-strike",
@@ -595,6 +600,7 @@
   },
   "goblin de ficha básica": {
     "ArmorClass": 15,
+    "DexMod": 0,
     "Attacks": [
       {
         "Key": "basic:0",
@@ -729,6 +735,7 @@
   },
   "guerreiro campeão 5": {
     "ArmorClass": 11,
+    "DexMod": 1,
     "Attacks": [
       {
         "Key": "attack:unarmed-strike",
@@ -907,6 +914,7 @@
   },
   "guerreiro de cota de malha": {
     "ArmorClass": 18,
+    "DexMod": 1,
     "Attacks": [
       {
         "Key": "equipment:longsword",
@@ -935,7 +943,9 @@
           "weapon-property:versatile"
         ],
         "Proficient": true,
-        "Magical": false
+        "Magical": false,
+        "Carried": true,
+        "Enchantable": true
       },
       {
         "Key": "attack:unarmed-strike",
@@ -1114,6 +1124,7 @@
   },
   "monge da mão aberta 5": {
     "ArmorClass": 17,
+    "DexMod": 4,
     "Attacks": [
       {
         "Key": "attack:unarmed-strike",
@@ -1376,6 +1387,7 @@
   },
   "ogro do bestiário": {
     "ArmorClass": 11,
+    "DexMod": -1,
     "Attacks": [
       {
         "Key": "basic:0",
@@ -1535,6 +1547,7 @@
   },
   "paladino 2": {
     "ArmorClass": 10,
+    "DexMod": 0,
     "Attacks": [
       {
         "Key": "attack:unarmed-strike",

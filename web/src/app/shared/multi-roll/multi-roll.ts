@@ -69,9 +69,11 @@ export class MultiRoll {
   /** Fields that fill the row side by side (a phone stacks them) and the buttons side by side, for fields with a hint. */
   readonly wide = input(false);
   readonly busy = input(false);
-  /** The id of a line the roll buttons are described by (the master's warning), or `''`. */
+  /** The ids of the lines the roll buttons are described by (the master's warning, the duplicates' notice), or `''`. */
   readonly describedBy = input('');
   readonly typing = model(false);
+  /** What "Digitar o resultado" brings into view and focuses instead of the first field. */
+  readonly leadIn = input<(() => void) | null>(null);
 
   readonly app = output<void>();
   readonly typed = output<number[]>();
@@ -124,7 +126,17 @@ export class MultiRoll {
 
   protected startTyping(): void {
     this.typing.set(true);
-    afterNextRender(() => this.inputs()[0]?.nativeElement.focus(), { injector: this.injector });
+    afterNextRender(
+      () => {
+        const lead = this.leadIn();
+        if (lead) {
+          lead();
+          return;
+        }
+        this.inputs()[0]?.nativeElement.focus();
+      },
+      { injector: this.injector },
+    );
   }
 
   protected onType(key: string, event: Event): void {

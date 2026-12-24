@@ -22,7 +22,7 @@ func creatureOnMap(t *testing.T, key, name string, toCol int32) (*armed, *playv1
 		r.CreatureKey, r.Count, r.Name, r.Hidden = key, 1, name, new(false)
 	})
 	e = a.begin(t, a.get(t, a.master))
-	a.stand(t, map[string][2]int32{name: {1, 5}, "Brisa": {toCol, 5}, "Toren": {3, 7}, "Pensantus": {3, 8}, "Goblin": {3, 2}})
+	a.stand(t, map[string][2]int32{name: {1, 5}, "Brisa": {toCol, 5}, "Toren": {3, 4}, "Pensantus": {3, 8}, "Goblin": {3, 2}})
 	e = a.passTo(t, e, name)
 	return a, e
 }
@@ -121,6 +121,6 @@ func TestIssue1261_OneOfTwoTargetsPastTheDistanceIsNamedAlone(t *testing.T) {
 	a, e := creatureOnMap(t, "monster:stone-golem", "Guardião", 21) // Slow: 10 ft
 	a.statesWarning(t, warned{
 		actor: "Guardião", call: a.creatureCall(t, e, "Guardião", "monster:stone-golem#slow", "Toren", "Brisa"),
-		breaks: []*playv1.MasterRuleBreak{brk(ruleActionRange, 90, a.id(t, "Brisa"))}, kept: a.masterLines(e),
+		breaks: []*playv1.MasterRuleBreak{brk(ruleActionRange, 85, a.id(t, "Brisa"))}, kept: a.masterLines(e),
 	})
 }

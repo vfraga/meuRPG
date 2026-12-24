@@ -250,6 +250,7 @@ var notReads = map[string]classified{
 	playv1connect.CombatServiceRollMountSaveProcedure:                           {playerAction, "a player rolls the Dexterity save of their own rider that owes it to stay on its mount, or the master rolls it for any rider; another player is refused and an unseen rider is not found (RN-10)"},
 	playv1connect.CombatServiceSetCombatantMountProcedure:                       {masterWrite, masterOnlyWhy},
 	playv1connect.CombatServiceSetCombatantSideProcedure:                        {masterWrite, masterOnlyWhy},
+	playv1connect.CombatServiceSetConcentrationNameSeenProcedure:                {masterWrite, masterOnlyWhy},
 	playv1connect.CombatServiceSetInitiativeOrderProcedure:                      {masterWrite, masterOnlyWhy},
 	playv1connect.CombatServiceSkipOpportunityProcedure:                         {masterWrite, masterOnlyWhy},
 	playv1connect.CombatServiceSpendMovementProcedure:                           {playerAction, "a player spends their own movement"},

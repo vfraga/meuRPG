@@ -1,0 +1,39 @@
+<div class="mr-live" role="status">
+  @if (status(); as line) {
+    <div [class]="'mr-notice mr-notice--' + line.look" data-space-line>
+      <mat-icon aria-hidden="true">{{ line.icon }}</mat-icon>
+      <p><strong>{{ line.strong }}</strong>{{ line.rest }}</p>
+    </div>
+  } @else if (ask(); as a) {
+    <div class="mr-notice mr-notice--warning card__ask" data-over-ask>
+      <mat-icon aria-hidden="true">straighten</mat-icon>
+      <p>
+        <strong>{{ a.label }} não tem movimento para tanto.</strong>
+        Faltam {{ a.missing }} do que resta. Mover mesmo assim, sem gastar o movimento?
+      </p>
+    </div>
+  }
+</div>
+@if (alert(); as line) {
+  <div [class]="'mr-notice mr-notice--' + line.look" role="alert" data-space-line>
+    <mat-icon aria-hidden="true">{{ line.icon }}</mat-icon>
+    <p><strong>{{ line.strong }}</strong>{{ line.rest }}</p>
+  </div>
+}
+@if (ask()) {
+  <div class="card__ask-actions">
+    <button matButton="outlined" type="button" (click)="overAskConfirm.emit()">
+      Mover mesmo assim
+    </button>
+    <button matButton type="button" (click)="overAskCancel.emit()">Cancelar</button>
+  </div>
+}
+@if (forcedSwitch()) {
+  <div class="card__result" role="status">
+    @if (note(); as words) {
+      <p class="mr-notice mr-notice--success">
+        <mat-icon aria-hidden="true">check_circle</mat-icon>{{ words }}
+      </p>
+    }
+  </div>
+}

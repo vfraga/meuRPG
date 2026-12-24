@@ -148,7 +148,7 @@ func (r *stanceRig) hitPointsOfToren(t *testing.T) [2]int32 {
 // leftByDamageThatFirstSetTheHitPoints is what the undo of TestUndoOfDamageThatFirstSetTheHitPoints leaves.
 var leftByDamageThatFirstSetTheHitPoints = slices.Concat(
 	deltaOf("+", "db", "character_vitals[#].", `
-		armor_class_base=<nil> | attunement_open=false | death_failures=0 | death_successes=0 | exhaustion_level=0 | familiar_sight_conditions=[]
+		armor_class_base=<nil> | armor_class_min=<nil> | attunement_open=false | death_failures=0 | death_successes=0 | exhaustion_level=0 | familiar_sight_conditions=[]
 		familiar_sight_creature_id=<nil> | familiar_sight_in_combat=false | hit_dice_used=0 | hit_dice_used_by_die={}
 		hit_points_current=44 | hit_points_max_bonus=0 | hit_points_temporary=0 | pact_slots_used=0 | prepare_open=false | resources_used={}
 		spell_slots_created=[] | spell_slots_used[0]=0 | spell_slots_used[1]=0 | spell_slots_used[2]=0 | spell_slots_used[3]=0

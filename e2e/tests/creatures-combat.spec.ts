@@ -51,7 +51,8 @@ test(
     const { m, p, t, table, done } = await tables(browser, 'Lobos');
     try {
       const campaignId = table.campaignId;
-      await beginCreatureCombat(m, table, { Sálvia: p, Toren: t }, FACES, { 'Capitão Goblin': [21, 3], 'Goblin 1': [6, 6], 'Goblin 2': [20, 7] });
+      // The wolves are Large and arrive at 6,8 and 4,9, two squares by two: Goblin 1 is beside Sálvia and the second one.
+      await beginCreatureCombat(m, table, { Sálvia: p, Toren: t }, FACES, { 'Capitão Goblin': [21, 3], 'Goblin 1': [4, 8], 'Goblin 2': [20, 7] });
       await passTurnsTo(m, campaignId, 'Sálvia');
       await p.goto(sessionRoute(campaignId));
       await expect(p.getByRole('heading', { name: 'Sua vez, Sálvia' })).toBeVisible();
@@ -111,9 +112,10 @@ test(
       // Lobo atroz 1 moves, Lobo atroz 2 attacks the goblin next to it: each has an action and a movement of its own.
       await p.getByRole('button', { name: 'Mover o Lobo atroz 1' }).first().click();
       await expect(p.getByRole('heading', { name: 'Mover Lobo atroz 1' })).toBeVisible();
-      // A trap on the square it walks to: the wolf is caught on its own part, and its block says so (9.14's note, for a creature).
-      await trapAt(m, campaignId, table.mapId, 'Fosso escondido', 4, 8);
-      await tapCaveSquare(p, 4, 8);
+      // A trap in the space it walks to (8,7 to 9,8): the wolf is caught on its own part, and its block says so (9.14's
+      // note, for a creature).
+      await trapAt(m, campaignId, table.mapId, 'Fosso escondido', 9, 7);
+      await tapCaveSquare(p, 8, 7);
       await p.getByRole('button', { name: 'Mover para cá' }).click();
       await expect(p.getByRole('heading', { name: 'Vez dos seus Lobos atrozes' })).toBeVisible();
       await expect(blocks.first()).toContainText('O Lobo atroz 1 caiu na armadilha Fosso escondido.');
@@ -166,7 +168,7 @@ test(
       await openOrderRow(m, 'Sálvia');
       await expect(order.getByText('Lobos atrozes da Sálvia ·')).toBeVisible();
       await expect(order.getByText('CA 14 · da Sálvia')).toHaveCount(2);
-      await expect(order.getByText('Concentração: Conjurar Animais · 2 Lobos atrozes')).toBeVisible();
+      await expect(order.getByText('Concentração: Conjurar Animaisvisibility · 2 Lobos atrozes')).toBeVisible();
       await order.getByRole('button', { name: 'Perdeu a concentração' }).click();
       const question = order.getByRole('alertdialog', { name: 'A Sálvia perdeu a concentração?' });
       await expect(question.getByRole('button', { name: 'Voltar' })).toBeFocused();

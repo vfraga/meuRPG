@@ -408,7 +408,7 @@ func (w *world) sacredFlameFight() (pens, dragon *playv1.Combatant) {
 		}
 	}
 	pens = w.combatant(w.pens)
-	w.placeForced(m, w.encounter.GetId(), placement{pens.GetId(), 12, 13}, placement{dragon.GetId(), 13, 13})
+	w.placeForced(m, w.encounter.GetId(), placement{pens.GetId(), 9, 13}, placement{dragon.GetId(), 6, 11})
 	for range 40 {
 		cur := must(m.combat.GetEncounter(ctx, rq(&playv1.GetEncounterRequest{CampaignId: w.campaign}))).GetEncounter()
 		if cur.GetCurrentCombatantId() == pens.GetId() {

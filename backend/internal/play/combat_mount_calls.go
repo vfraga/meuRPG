@@ -15,6 +15,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/play/moving"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/space"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
 
@@ -71,7 +72,7 @@ func mountVerdict(cs []playdb.Combatant, rider, mount playdb.Combatant, standing
 		return no(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_MOUNT_TAKEN, rulesv1.MountRefusal_MOUNT_REFUSAL_TAKEN, "the mount carries a rider", mount.ID)
 	case sizeToGrid[sizeKey(mount.Size)] <= sizeToGrid[sizeKey(rider.Size)]:
 		return no(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_MOUNT_TOO_SMALL, rulesv1.MountRefusal_MOUNT_REFUSAL_TOO_SMALL, "a mount is at least one size larger than its rider", mount.ID)
-	case !placed(rider) || !placed(mount) || grid.RangeFt(squareOfCombatant(rider), squareOfCombatant(mount)) > mountReach:
+	case !placed(rider) || !placed(mount) || grid.SpaceRangeFt(spaceOf(cs, rider), spaceOf(cs, mount)) > mountReach:
 		return no(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_MOUNT_TOO_FAR, rulesv1.MountRefusal_MOUNT_REFUSAL_TOO_FAR, "the mount is not within 5 ft", mount.ID)
 	case rider.MountMoveUsed:
 		return no(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_MOUNT_MOVE_USED, rulesv1.MountRefusal_MOUNT_REFUSAL_MOVE_USED, "the rider mounted or dismounted in this move already", rider.ID)
@@ -89,6 +90,17 @@ func rideCost(rider playdb.Combatant, standing grid.Surface) *mountNo {
 		return nil
 	}
 	return &mountNo{reason: playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_TOO_FAR, refusal: rulesv1.MountRefusal_MOUNT_REFUSAL_NO_MOVEMENT, missing: max(cost-left, 0)}
+}
+
+// landingSquares are the stored squares a rider may get off onto, around its mount's whole space, among the creatures
+// the viewer sees: a mount it does not see counts as one square.
+func landingSquares(t grid.Terrain, cs []playdb.Combatant, v combatViewer, rider, mount playdb.Combatant, mover grid.Mover) []grid.Square {
+	pool := coverPool(cs, v)
+	around := spaceOf(pool, mount)
+	if !v.sees(mount) {
+		around.Side = 1
+	}
+	return moving.LandingSquares(t, around, space.Occupants(bodiesAround(pool, rider)), mover)
 }
 
 // dismountVerdict says why the rider cannot get off now, or nil. to is the square it asked for, or nil to ask only whether it could get off.
@@ -225,7 +237,7 @@ func (s *Service) ridersOf(ctx context.Context, c *combatTx, call rideCall) (cs 
 	if err := s.rideGates(ctx, c, call.m, v, rider); err != nil {
 		return nil, v, rider, mount, standing, err
 	}
-	if standing, err = s.standingSurface(ctx, c.tx, c.enc, combatViewer{master: true}, rider); err != nil { // the real surface: the server decides
+	if standing, err = s.standingSurface(ctx, c.tx, c.enc, combatViewer{master: true}, cs, rider); err != nil { // the real surface: the server decides
 		return nil, v, rider, mount, standing, fmt.Errorf("read the surface the rider stands on: %w", err)
 	}
 	return cs, v, rider, mount, standing, nil
@@ -263,7 +275,7 @@ func (s *Service) rideWrite(ctx context.Context, c *combatTx, call rideCall, don
 	made := rideEvent(c.enc, rider, mount, to, cost, done.secret)
 	made.Join = joined
 	// The rider steps onto another square of the same map as a move does: the areas spells keep on it and the traps look at it.
-	if err := s.zonesAfterSteps(ctx, c, zoneStep{Who: rider.ID, From: done.from, Path: []grid.Square{to}, Travels: true}); err != nil {
+	if err := s.zonesAfterSteps(ctx, c, zoneStep{Who: rider.ID, From: done.from, Path: []grid.Square{to}, Ride: true, Was: new(spaceOf(cs, rider))}); err != nil {
 		return nil, err
 	}
 	return s.fireTrapOnRide(ctx, c, call, cs, rider, after, to, made, done)
@@ -273,25 +285,20 @@ func (s *Service) rideWrite(ctx context.Context, c *combatTx, call rideCall, don
 // the firing is the change's own (so a retry finds it under the idempotency key, and an undo takes the firing back first, then the
 // ride).
 func (s *Service) fireTrapOnRide(ctx context.Context, c *combatTx, call rideCall, cs []playdb.Combatant, before, after playdb.Combatant, to grid.Square, made actionEvent, done *rideDone) (any, error) {
-	th, err := s.newTrapHook(ctx, c.tx, call.m.CampaignID, c.enc, before)
+	th, err := s.newTrapHook(ctx, c.tx, call.m.CampaignID, c.enc, cs, before)
 	if err != nil {
 		return nil, err
 	}
-	th.landed(to)
-	ev, err := th.fire(ctx, c, cs, after)
-	if err != nil || ev == nil {
-		return made, err
+	if !call.dismount { // the rider takes its mount's space
+		th.space = spaceOf(cs, done.mount)
 	}
+	th.landed(to)
+	done.hook = th
 	kind := eventCombatantMounted
 	if call.dismount {
 		kind = eventCombatantDismounted
 	}
-	if err := insertEvent(ctx, c, kind, &c.actorUserID, nil, made); err != nil {
-		return nil, err
-	}
-	th.fired, done.hook = ev, th
-	c.kind = eventTrapTriggered
-	return actionEvent{Round: c.enc.Round, Actor: after.ID, Trap: ev, OnTurn: made.OnTurn}, nil
+	return th.fireAll(ctx, c, kind, made, cs, after)
 }
 
 // rideMountOf is the mount of the ride: the one the rider sits on for a dismount, the one the request names for a mount.
@@ -365,12 +372,11 @@ func (s *Service) dismountSquare(ctx context.Context, c *combatTx, call rideCall
 	if err != nil {
 		return to, false, err
 	}
-	at := squareOfCombatant(mount)
-	planned := moving.LandingSquares(terrain, at, occupantsFor(cs, rider, v), mover)
+	planned := landingSquares(terrain, cs, v, rider, mount, mover)
 	if no := dismountVerdict(rider, standing, planned, &to); no != nil {
 		return to, false, no.err()
 	}
-	actual := moving.LandingSquares(terrain, at, occupantsFor(cs, rider, combatViewer{master: true}), mover)
+	actual := landingSquares(terrain, cs, combatViewer{master: true}, rider, mount, mover)
 	return to, !slices.Contains(actual, to), nil
 }
 
@@ -439,7 +445,7 @@ func (s *Service) attachMountOptions(ctx context.Context, campaignID string, d *
 	if opts == nil || isTheatre(d.enc) || !placed(who) || who.Defeated {
 		return nil
 	}
-	standing, err := s.standingSurface(ctx, nil, d.enc, v, who)
+	standing, err := s.standingSurface(ctx, nil, d.enc, v, d.cs, who)
 	if err != nil {
 		return s.dbError(ctx, "read the surface the combatant stands on", err)
 	}
@@ -464,7 +470,7 @@ func (s *Service) attachMountOptions(ctx context.Context, campaignID string, d *
 // dismountOptions fills what a rider can do to get off: the mount, the cost, why it cannot now and the squares to land on.
 func dismountOptions(out *rulesv1.MountOptions, cs []playdb.Combatant, v combatViewer, rider, mount playdb.Combatant, terrain grid.Terrain, mover grid.Mover, standing grid.Surface) {
 	rider = dismounting(rider, mount)
-	landing := moving.LandingSquares(terrain, squareOfCombatant(mount), occupantsFor(cs, rider, v), mover)
+	landing := landingSquares(terrain, cs, v, rider, mount, mover)
 	out.MountedOnId = mount.ID
 	out.DismountCostDft = clamp32(mountCostDFt(rider, standing), 0, math.MaxInt32)
 	if no := dismountVerdict(rider, standing, landing, nil); no != nil {
@@ -477,15 +483,15 @@ func dismountOptions(out *rulesv1.MountOptions, cs []playdb.Combatant, v combatV
 
 // listedMount says whether the options list the mount: a player's are the ones willingMount lets them mount; the master may mount any
 // combatant, so only the marked ones and the ones next to the rider are listed.
-func listedMount(v combatViewer, rider, mount playdb.Combatant) bool {
-	return !v.master || mount.MountKind != mountKindNone || (placed(rider) && grid.RangeFt(squareOfCombatant(rider), squareOfCombatant(mount)) <= mountReach)
+func listedMount(cs []playdb.Combatant, v combatViewer, rider, mount playdb.Combatant) bool {
+	return !v.master || mount.MountKind != mountKindNone || (placed(rider) && grid.SpaceRangeFt(spaceOf(cs, rider), spaceOf(cs, mount)) <= mountReach)
 }
 
 // mountChoices are the mounts the viewer sees that its rider could get on, each with the cost and why not.
 func mountChoices(cs []playdb.Combatant, v combatViewer, rider playdb.Combatant, standing grid.Surface) []*rulesv1.MountChoice {
 	var out []*rulesv1.MountChoice
 	for _, mount := range cs {
-		if mount.ID == rider.ID || mount.Defeated || !placed(mount) || !v.sees(mount) || !willingMount(v, mount) || !listedMount(v, rider, mount) || hiddenPair(cs, v, rider, mount) {
+		if mount.ID == rider.ID || mount.Defeated || !placed(mount) || !v.sees(mount) || !willingMount(v, mount) || !listedMount(cs, v, rider, mount) || hiddenPair(cs, v, rider, mount) {
 			continue
 		}
 		choice := &rulesv1.MountChoice{CombatantId: mount.ID, CostDft: clamp32(mountCostDFt(rider, standing), 0, math.MaxInt32)}

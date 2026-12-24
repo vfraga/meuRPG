@@ -72,6 +72,13 @@ describe('roll mode words and rules', () => {
       ({ kind: AdvantageSourceKind.PRONE_TARGET, effect, textPt: 'x' }) as never;
     expect(sourceWord(src(RollMode.ADVANTAGE))).toBe('Vantagem');
     expect(sourceWord(src(RollMode.DISADVANTAGE))).toBe('Desvantagem');
+    expect(sourceWord(src(RollMode.NORMAL))).toBe('Sem efeito');
+  });
+
+  it('writes what a sense takes away with the server sentence alone', () => {
+    const textPt = 'O alvo percebe o atacante invisível';
+    const kind = AdvantageSourceKind.PERCEIVES_INVISIBLE;
+    expect(sourceLine({ kind, effect: RollMode.NORMAL, textPt } as never)).toBe(textPt);
   });
 
   it('writes the sunlight sources with the server sentence, as any other source', () => {

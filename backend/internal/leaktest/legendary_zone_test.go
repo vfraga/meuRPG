@@ -36,7 +36,7 @@ func (w *world) auraFight() (pens, dragon *playv1.Combatant) {
 		}
 	}
 	pens = w.combatant(w.pens)
-	w.placeForced(m, w.encounter.GetId(), placement{pens.GetId(), 12, 13}, placement{dragon.GetId(), 13, 13})
+	w.placeForced(m, w.encounter.GetId(), placement{pens.GetId(), 9, 13}, placement{dragon.GetId(), 6, 11})
 	for range 40 {
 		cur := must(m.combat.GetEncounter(ctx, rq(&playv1.GetEncounterRequest{CampaignId: w.campaign}))).GetEncounter()
 		if cur.GetCurrentCombatantId() == pens.GetId() {
@@ -56,7 +56,7 @@ func (w *world) auraCast(pens *playv1.Combatant) reply {
 	w.t.Helper()
 	return w.ana.call(playv1connect.CombatServiceCastSpellProcedure, &playv1.CastSpellRequest{
 		CampaignId: w.campaign, EncounterId: w.encounter.GetId(), CasterId: pens.GetId(), SpellKey: "spell:spirit-guardians", Slot: &playv1.SpellSlot{Level: 3}, IdempotencyKey: newKey(),
-		Area: &playv1.CastSpellRequest_Origin{Origin: &playv1.SpellOrigin{Col: 12, Row: 13}},
+		Area: &playv1.CastSpellRequest_Origin{Origin: &playv1.SpellOrigin{Col: 9, Row: 13}},
 	})
 }
 

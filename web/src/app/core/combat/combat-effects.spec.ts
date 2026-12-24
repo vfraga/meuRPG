@@ -4,7 +4,9 @@ import {
   aidRowLabel,
   aidTag,
   aidTagForMaster,
-  armorClassWithShield,
+  armorClassNow,
+  armorClassText,
+  combatantArmorClass,
   endAidText,
   sheetMaximum,
   shieldEndedForMaster,
@@ -12,14 +14,16 @@ import {
   shieldEndedSentence,
   shieldLabelForMaster,
   shieldLabelForOwner,
+  shieldShownBonus,
   shieldSum,
   vitalsSpeech,
 } from './combat-effects';
+import { combatant } from './combat-testing';
 
 describe('the Escudo Arcano and Ajuda in words (PM-03a)', () => {
   it('sums the shield into the armor class and writes the small sum', () => {
-    expect(armorClassWithShield(13, 5)).toBe(18);
-    expect(armorClassWithShield(13, 0)).toBe(13);
+    expect(armorClassNow(13, 5)).toBe(18);
+    expect(armorClassNow(13, 0)).toBe(13);
     expect(shieldSum(13, 5)).toBe('13 + 5');
   });
 
@@ -29,7 +33,7 @@ describe('the Escudo Arcano and Ajuda in words (PM-03a)', () => {
   });
 
   it('reads a negative bonus with a minus, and only the Escudo Arcano by its name', () => {
-    expect(armorClassWithShield(15, -2)).toBe(13);
+    expect(armorClassNow(15, -2)).toBe(13);
     expect(shieldSum(15, -2)).toBe('15 − 2');
     expect(shieldLabelForOwner(-2, false)).toBe('CA −2');
     expect(shieldLabelForMaster(2, false)).toBe('CA +2');
@@ -79,5 +83,36 @@ describe('the Escudo Arcano and Ajuda in words (PM-03a)', () => {
       'O máximo de PV volta a 38. Os PV atuais ficam em 31: só o máximo cai, e isto não se desfaz.',
     );
     expect(endAidText(40, 45, 5)).toContain('Os PV atuais ficam em 40');
+  });
+});
+
+describe('the armor class under a floor (Pele de Árvore)', () => {
+  it('is the larger of the floor and the armor class with the bonus, never the floor plus the bonus', () => {
+    expect(armorClassNow(10, 0, 16)).toBe(16);
+    expect(armorClassNow(10, 5, 16)).toBe(16);
+    expect(armorClassNow(14, 5, 16)).toBe(19);
+    expect(armorClassNow(18, 0, 16)).toBe(18);
+  });
+
+  it('writes the sum only when the sum is above the floor', () => {
+    expect(armorClassText(10, 5, 16)).toBe('16');
+    expect(armorClassText(11, 5, 16)).toBe('16');
+    expect(armorClassText(14, 5, 16)).toBe('14 + 5');
+    expect(armorClassText(13, 5)).toBe('13 + 5');
+    expect(armorClassText(13, 0)).toBe('13');
+    expect(armorClassText(15, -2)).toBe('15 − 2');
+    expect(armorClassText(15, -2, 16)).toBe('16');
+    expect(shieldShownBonus(10, 5, 16)).toBe(0);
+    expect(shieldShownBonus(14, 5, 16)).toBe(5);
+    expect(shieldShownBonus(13, -1)).toBe(-1);
+  });
+
+  it("reads a combatant's own numbers, and nothing for one with no armor class", () => {
+    expect(
+      combatantArmorClass(
+        combatant({ id: 'a', label: 'A', armorClass: 10, armorClassBonus: 5, armorClassMin: 16 }),
+      ),
+    ).toBe(16);
+    expect(combatantArmorClass(combatant({ id: 'b', label: 'B' }))).toBeUndefined();
   });
 });

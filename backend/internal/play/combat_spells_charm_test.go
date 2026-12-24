@@ -32,7 +32,7 @@ var (
 )
 
 // The squares of the monsters a charm table adds: each is beside Toren, at (4,3).
-var charmSquares = [][2]int32{{5, 3}, {5, 4}, {5, 2}}
+var charmSquares = [][2]int32{{5, 3}, {5, 4}, {5, 1}} // the third has room for a Large one
 
 // charmTable is a bard (Pensantus) who knows both charms, a fighter, a cleric, a goblin beside the first monster, its captain
 // out of the way and the monsters named (all enemies), on Pensantus's turn.

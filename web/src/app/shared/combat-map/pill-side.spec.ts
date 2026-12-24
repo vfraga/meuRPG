@@ -1,4 +1,4 @@
-import { pillSide } from './combat-map';
+import { pillSide } from './pill-side';
 
 const cells = (...xs: [number, number][]) => new Set(xs.map(([c, r]) => `${c},${r}`));
 

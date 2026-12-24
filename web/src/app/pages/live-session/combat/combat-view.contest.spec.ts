@@ -245,6 +245,9 @@ function setup(opts: {
     closes,
     taken,
     contestApi,
+    view: fixture.componentInstance as unknown as {
+      moves: { space: { grapples: () => readonly { grapplerId: string; grappledId: string }[] } };
+    },
   };
 }
 
@@ -434,5 +437,16 @@ describe('CombatView, the contests of the player (W7-X)', () => {
     expect(
       opened.filter((o) => o.component === ContestAnswerSheet || o.component === ContestSheet),
     ).toHaveLength(0);
+  });
+
+  it('hands the grapples the master’s card read to the map', async () => {
+    const { fixture, view } = setup({
+      master: true,
+      contests: contestState({ grapples: [{ grapplerId: 'h', grappledId: 't', escapeDc: 13 }] }),
+    });
+    await settle(fixture);
+    expect(view.moves.space.grapples()).toEqual([
+      expect.objectContaining({ grapplerId: 'h', grappledId: 't' }),
+    ]);
   });
 });

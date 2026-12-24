@@ -24,7 +24,7 @@ The spell, the level (`slot`: level or pact, none for a cantrip) and the targets
 - **Scorching Ray's rays.** The rays (3 at the spell's level, one more per level above) go to the targets as the caster shares them out, all at one creature if they want: each target's `darts` is the rays it gets (none counts as one), and the rays together are at most what the slot makes (the master's at most 10).
   `GetTurnOptions` lists the rays of each slot level in `darts` (`DartsAtSlot`), beside Magic Missile's darts; unlike Magic Missile's, the rays need not add up exactly, and a listed target with no `darts` gets one ray.
   Each ray is its own spell attack with its own d20 and its own hit, miss or critical, an entry of its own in the cast's `targets` (the same combatant can appear more than once, in the order of the request and the rays of one target together; `darts` is 0 on each), and a hit opens its own pending damage, 2d6 fire (doubled dice on a critical), with no `cast_id`: each ray's damage is rolled and lands by itself, so concentration saves and damage steps run once per ray.
-  A typed `d20_face` fits one attack roll only; at a physical-dice table several (the rays, or one for each target of a spell that attacks several) take `ray_rolls`, one entry per attack roll in the order of the targets and of the rays each target takes (one face, or the pair for advantage or disadvantage; `d20_face`, `d20_faces` and `roll_in_app` beside it are refused, and so is `ray_rolls` on a cast with a single attack roll or none), and `roll_in_app` rolls them all in the app. A cast with more than one ray is not held for a Bardic Inspiration die or Lucky (see [Held rolls](held-rolls.md)).
+  A typed `d20_face` fits one attack roll only; at a physical-dice table several (the rays, or one for each target of a spell that attacks several) take `ray_rolls`, one entry per attack roll in the order of the targets and of the rays each target takes (one face, or the pair for advantage or disadvantage; `d20_face`, `d20_faces` and `roll_in_app` beside it are refused, and so is `ray_rolls` on a cast with a single attack roll or none), and `roll_in_app` rolls them all in the app. A ray at a creature with [duplicates](attacks-and-damage.md#mirror-images-duplicates) may take its `duplicate_d20_face` in the same entry. A cast with more than one ray is not held for a Bardic Inspiration die or Lucky (see [Held rolls](held-rolls.md)).
 - **At most 10 listed targets**, the master's too: what each target suffered stays in the cast's event, and a `session_events` payload is at most 16 KiB.
   A placed area spell is not listed: it reaches who the server finds inside, up to the 40 combatants a combat holds.
   Past 10 listed is `invalid_argument`.
@@ -53,13 +53,14 @@ What the casting does depends on what the spell is:
 
 **A teleport on a map.** `CastSpellRequest.destination` is the square the caster lands on (`landing.ReachFt` has the spells and their reach: Misty Step, 30 ft).
 `checkTeleport` runs with the other checks, before anything is spent: a square outside the grid or sent for another spell or in a combat without a map is `invalid_argument`.
-`squareFree` then judges the square through the one rule of `play/landing` (`landing.Judge`), which answers free, refused or fails.
-A square farther than the reach by `grid.RangeFt` is `TELEPORT_TOO_FAR` for a player and warned for the master (`SPELL_RANGE`), after what refuses the master too.
-For a player, a square the caster does not see, a wall on the terrain the player knows (`planOn`) and a creature they see are refused with `DESTINATION_UNAVAILABLE`, nothing spent.
+`squareFree` then judges the caster's whole space from the square through the one rule of `play/landing` (`landing.Judge`), which answers free, refused or fails.
+A square farther than the reach from the nearest square the caster holds (`grid.RangeFt`) is `TELEPORT_TOO_FAR` for a player and warned for the master (`SPELL_RANGE`), after what refuses the master too.
+For a player, a space with a square the caster does not see, past the edge of the map (the master gets this one too), a wall on the terrain the player knows (`planOn`) and a creature they see are refused with `DESTINATION_UNAVAILABLE`, nothing spent.
+For a caster of two squares a side or more, a column and a shut door are a wall here.
 A wall or a creature otherwise makes the cast fail: `settleSpent`, which a countered cast also takes, spends the slot and the action and does nothing else, and a spell with a verbal component ends hiding.
 The event keeps `failed` and `failed_why`; `SpellCast` and `CombatLogSpell` give `failed` to who reads the cast and `failed_why_pt` to the master.
 The master is held to the free square, not to sight, and is refused with `WALL_ON_SQUARE` or `SQUARE_OCCUPIED`.
-A rider lands unmounted and the mount stays (`leaveMount`; see [Mounted combat](movement.md#mounted-combat)).
+A rider lands unmounted, on its own space, and the mount stays (`leaveMount`; see [Mounted combat](movement.md#mounted-combat)).
 A cast that succeeds writes the square with no movement spent, no opportunity offer and the master's cover mark cleared, keeps where the caster stood in the event (`teleport`), and publishes the move and the fog as a move does.
 A cast held by a reaction window is judged again when it replays, and then nothing refuses it: whatever keeps the caster off the square makes it fail, except the reach for a cast of the master's, which goes through as any rule of the warning does. A countered one stays countered.
 The turn options tell the screen which spell teleports (`SpellTargets.teleport_range_ft`, 0 without a map).
@@ -69,7 +70,7 @@ A cast without `wall` is refused with `WALL_PLACEMENT_REQUIRED` before anything 
 The cast sheet's "Onde fica" step sends `wall` ([Spell zones](spell-zones.md#the-web-onde-fica)), and the turn options list the spell like any other.
 On the web the cast sheet shows `app-teleport-map` (`shared/area-picker/teleport-map.ts`) when that field is above 0: the battle map in the "Mover" page's pick mode, with the reach as the dashed circle, the squares a player can use tinted, and a live region that says each square (column, row, distance, picked or why not). `core/combat/teleport-pick.ts` judges a square the way the server does (reach, wall, a creature the player sees, the fog), so the words match `TELEPORT_TOO_FAR` ("Longe demais") and `DESTINATION_UNAVAILABLE` ("Esse espaço não está disponível"); the master is not held locally and may skip. "Conjurar" stays off until a player has picked a square, and the square goes in `destination`.
 A player's character must send `destination` on a map with a grid: without it `requireDestination` refuses the cast with `DESTINATION_REQUIRED` before anything is spent. The master may leave it out (and does for an NPC): the cast then changes nothing on the map and the master moves the token with a forced move.
-A trap armed on the landing square fires through the move's own hook (`trapHook.fire`, after the teleport is written): the cast's event is written first and the firing is the change's own event, carrying the cast's fields so a retry under the same key still answers the cast. An undo takes the firing back, then the cast.
+A trap armed on the landing square fires through the move's own hook (`trapHook.fireAll`, after the teleport is written): the cast's event is written first and the firing is the change's own event, carrying the cast's fields so a retry under the same key still answers the cast. An undo takes the firing back, then the cast.
 
 **What a casting rolls at once and what stays with the master (RN-22).** A casting opens the saving throw and damage the spell asks for when it is cast.
 Saves that come later, when a creature enters the area or begins its turn in it, are automated for the spells that keep a zone on the map (Web, Spirit Guardians, Moonbeam, Cloudkill, Grease, Entangle, Stinking Cloud, Spike Growth, Wall of Fire, and a table spell with a zone), when the cast chose a point: see [Spell zones](spell-zones.md).
@@ -102,7 +103,7 @@ The reasons that carry it are `CASTING_TIME_TOO_LONG`, `BONUS_ACTION_SPELL_LIMIT
 `REACTION_ONLY_WHEN_HIT` and `REACTION_ONLY` have none either: the row already says that the app asks, and the screen shows "Só fora da sua vez" or "Só quando o gatilho acontecer".
 An effect or a condition writes its own sentence instead (`explainEffectReason`), and it wins when the combatant cannot act.
 
-**Concentration.** A concentration spell puts its name in `concentration_spell`; casting another swaps it, and the log says which ended (see [Attacks and damage](attacks-and-damage.md#conditions-and-concentration)).
+**Concentration.** A concentration spell puts its name in `concentration_spell`; casting another swaps it, and the log says that one ended, naming it to the master and to the caster's own player (see [Attacks and damage](attacks-and-damage.md#conditions-and-concentration)).
 The cast sheets show a damage cantrip's dice from `Attack.spell_dice`, never from the first row of the spell's table.
 
 ## Spells that read HP
@@ -141,7 +142,11 @@ Vicious Mockery is in it: no effect on a target that cannot hear.
 A spell outside the table has no type rule.
 Regenerate is outside it, and a fight refuses it for its casting time.
 
-**Who receives what (RN-20).** `SpellCast` and `CombatLogSpell` carry typed fields; the app never reads text.
+**What the result says.** For the catalog spells that change a roll or a number ([Lasting effects](lasting-effects.md#the-spells-that-change-a-roll-or-a-number)), `SpellTargetResult.effect_text_pt` and `OutsideCastTarget.effect_text_pt` hold one line of Portuguese for each target the effect took hold of (`effecttext.CastLineOf`, with the catalog's numbers at the cast's slot).
+The master, the caster's player and the target's player read it; the combat log names the spell and no number.
+A spell cast on a weapon (Magic Weapon) takes `weapon_key`, in a combat and outside one.
+
+**Who receives what (RN-20).** `SpellCast` and `CombatLogSpell` carry typed fields; the app never reads text but the line above.
 `effect_kind`, `effect_condition_key` and, per target, `SpellEffectResult.outcome` go to everyone who sees the line; `pool_roll` only to the master and the caster's player; `effect_threshold` and per target `reason`, `hit_points_before`, `pool_order` and `pool_left` only to the master; `healed` to the master and the target's player (on an NPC the amount would tell how many HP were missing).
 A heal appears in the log with the recovered amount only for the master and the target; others receive the roll.
 
@@ -217,6 +222,8 @@ The slot, targets and dice are checked by the server alone: `invalid_argument` c
   That is the character's warlock list, the patron's expanded list included.
   `Derived.SpellStanding` is the one place that answers it: the cast menu, the cast plan and `GetSummonOptions` read it, so a slot cast of a book spell is refused as not the caster's.
 - **A combat that starts does not cancel a long cast.** The combatant carries the concentration (`spell_casts.carried_encounter_id`, given back when the combat ends), the caster spends the action each turn, and the cast can be confirmed only outside combat (`IN_COMBAT`).
+  While carried, the cast's `concentrating` is set only for a reader who reads the name of the combatant's concentration.
+  The list asks with the combat's own viewer: a combatant the reader does not see on the fog map sets nothing.
   `combatants.mage_armor_ac` copies Mage Armor's armor class when a combat starts or the character joins.
 
 What the server applies when the spell takes effect:
@@ -239,7 +246,7 @@ The spell's `range_extra_ft` is added to the distance.
 A spell whose other targets hang off the first, such as Chain Lightning, holds only the first to the distance.
 Without a map, grid or token, only a target the player marked is refused; otherwise the master judges (`TARGET_OUT_OF_REACH` carries `missing_ft` where the distance is known).
 Outside a combat the master's target beyond the reach on the map is warned (`SPELL_RANGE`) when the cast starts; with no distance known the master is not warned.
-A player's spell that is not an area is also refused for total cover between the two squares; the master's is warned (`TOTAL_COVER`), measured on the map's walls.
+A player's spell that is not an area is also refused for total cover between the two spaces; the master's is warned (`TOTAL_COVER`), measured on the map's walls.
 The refusal is `EncounterBlocked` `TARGET_COVER_TOTAL`, as in a combat (`casting_cover.go`, `checkCover`).
 Cover is measured with `CoverBetween` on the terrain the player knows of the map (`maps.CombatSight(...).KnownTerrain`; the whole map without the fog), so a wall the player has not seen never refuses.
 The sight is read before the transaction (`writeOutside`), as a combat does, and read again when the session's map changed meanwhile.

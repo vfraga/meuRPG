@@ -58,7 +58,7 @@ func init() {
 			ownKindOnly: true,
 			rerun:       rerunAttack, offerOf: attackOfRequest, withFaces: pinAttackFaces, rerollApplies: rules.RollAppliesAttack,
 		},
-		heldSpellAttack:       {rerun: registerRerun((*Service).CastSpell), rerollApplies: rules.RollAppliesAttack},
+		heldSpellAttack:       {rerun: registerRerun((*Service).castSpellAgain), rerollApplies: rules.RollAppliesAttack},
 		heldEffectSave:        {rerun: registerRerun((*Service).RollEffectSave), rerollApplies: rules.RollAppliesSave},
 		heldConcentrationSave: {rerun: registerRerun((*Service).ResolveConcentrationSave), rerollApplies: rules.RollAppliesSave},
 		heldSceneCheck:        {rerun: registerRerun((*Service).RollSceneCheck), rerollApplies: rules.RollAppliesCheck},

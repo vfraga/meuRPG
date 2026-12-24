@@ -4,6 +4,7 @@ import (
 	"context"
 	"slices"
 	"sort"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -109,6 +110,18 @@ func eventCase(ev *playv1.WatchGameSessionResponse) string {
 		return ""
 	}
 	return string(fd.Name())
+}
+
+// gameHints is the kinds of the events in their order, to compare the streams of two worlds: every event something in the
+// game causes, and not the heartbeat, which the clock alone sends (a slow world has more of them).
+func gameHints(events []*playv1.WatchGameSessionResponse) string {
+	var kinds []string
+	for _, ev := range events {
+		if ev.GetHeartbeat() == nil {
+			kinds = append(kinds, eventCase(ev))
+		}
+	}
+	return strings.Join(kinds, " ")
 }
 
 // notTriggered lists the events the script does not make, and why. An event that is neither

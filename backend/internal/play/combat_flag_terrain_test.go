@@ -46,6 +46,7 @@ func (r *terrainRig) costsOfOne(t *testing.T) (painted, spikes, web int32) {
 	t.Helper()
 	c := r.c
 	c.zoneFight(t)
+	c.mustMove(t, c.master, "Ogro", 13, 7) // off the squares Toren starts from
 	c.mustMove(t, c.master, "Toren", 10, 7)
 	c.mustCastArea(t, c.caio, "Toren", spikeGrowthKey, slotOfLevel(2), at(2, 8), nil)
 	c.nextTurnOf(t, "Pensantus")
@@ -106,6 +107,7 @@ func TestAFlaggedLongJumpLandingIsWarnedOnASpellsAreaAndNotOnThePaintedSquare(t 
 	r := newTerrainRig(t, rules.FlagIgnoreDifficultTerrain)
 	c := r.c
 	c.zoneFight(t)
+	c.mustMove(t, c.master, "Ogro", 13, 7) // off the squares Toren starts from
 	c.mustMove(t, c.master, "Toren", 10, 7)
 	c.mustCastArea(t, c.caio, "Toren", spikeGrowthKey, slotOfLevel(2), at(2, 8), nil)
 	c.nextTurnOf(t, "Toren")

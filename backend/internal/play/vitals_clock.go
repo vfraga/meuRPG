@@ -76,8 +76,8 @@ func (k clockedVitals) SetExhaustion(ctx context.Context, tx pgx.Tx, campaignID,
 	return before, after, clockedPair(ctx, tx, err, before, after)
 }
 
-func (k clockedVitals) SetArmorBase(ctx context.Context, tx pgx.Tx, campaignID, characterID string, armorClass int32) (before, after *playv1.CharacterVitals, err error) {
-	before, after, err = k.VitalsKeeper.SetArmorBase(ctx, tx, campaignID, characterID, armorClass)
+func (k clockedVitals) SetEffectArmor(ctx context.Context, tx pgx.Tx, campaignID, characterID string, base, floor int32) (before, after *playv1.CharacterVitals, err error) {
+	before, after, err = k.VitalsKeeper.SetEffectArmor(ctx, tx, campaignID, characterID, base, floor)
 	return before, after, clockedPair(ctx, tx, err, before, after)
 }
 

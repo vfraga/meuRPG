@@ -16,6 +16,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/shaping"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 )
 
@@ -317,7 +318,7 @@ func (h *hintTryTx) skill(ctx context.Context, plan *hintTryPlan) error {
 		return puzzleBlocked(playv1.PuzzleBlockedReason_PUZZLE_BLOCKED_REASON_NO_SKILL, "your character has no numbers for this skill")
 	}
 	plan.option = options[0]
-	ability, isCheck := checkKey(key)
+	ability, isCheck := shaping.CheckKey(key)
 	if plan.cm, err = h.s.checkModeOf(ctx, h.tx, h.m.CampaignID, h.session.ID, plan.who.ID, key, ability, isCheck); err != nil {
 		return err
 	}

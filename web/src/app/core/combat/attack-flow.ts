@@ -119,6 +119,8 @@ export interface TargetRow {
    * (do mapa)"), or `''`; and the pictogram that goes with it. */
   readonly cover: string;
   readonly coverMark: 'half' | 'three' | null;
+  /** The duplicates it has left (Reflexos), when it has any and the caller may read it. */
+  readonly duplicates?: number;
 }
 
 /** The rows of the target list. `rangeFt` is the attack's reach, said when
@@ -146,6 +148,7 @@ export function targetRows(
         ...(warn ? { warn } : {}),
         cover: cover.kind === 'listed' ? cover.text : '',
         coverMark: cover.kind === 'listed' ? cover.mark : null,
+        ...(t.duplicates > 0 ? { duplicates: t.duplicates } : {}),
       },
     ];
   });

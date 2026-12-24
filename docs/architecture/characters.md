@@ -628,7 +628,7 @@ Each method takes the caller's transaction and runs after the other module's own
 | Interface (module) | What `characters` provides |
 | --- | --- |
 | `SheetLocker` (play) | `LockSheets` at the start of a session. |
-| `VitalsKeeper` (play) | `ListVitals`, `GetVitals`, `AdjustVitals` and the lasting effects' writes (`SetHitPointsMaxBonus`, `SetExhaustion`, `SetArmorBase`); see [Vitals and rests](#vitals-and-rests). |
+| `VitalsKeeper` (play) | `ListVitals`, `GetVitals`, `AdjustVitals` and the lasting effects' writes (`SetHitPointsMaxBonus`, `SetExhaustion`, `SetEffectArmor`); see [Vitals and rests](#vitals-and-rests). |
 | `CombatRoster` (play) | The combatants (`CombatParty`, `CombatCharacters`, `SessionCharacters`), their turn options and sheet numbers (`combatturn.go`), spells as cast (`combatspells.go`), reactions (`combatreactions.go`), features read while rolling (`combattraits.go`), scene checks (`combatscene.go`), casting outside combat (`castingoutside.go`), the dead for Revivify (`dead.go`), the monsters of a combat, and the character's creatures (`charactercreatures_roster.go`). |
 | `Party` (progression) | `Party`, `Names`, `AddExperience` (`progress.go`): the sheet's XP belongs to the sheet's owner. |
 | `CharacterDirectory` (maps) | The characters that may stand on a map (`MapCharacters`), NPC portraits (`NpcPortraits`), party levels for the treasure generator (`PartyTotalLevels`), party vision (`PartyVision`), a creature's map tokens. |
@@ -650,7 +650,7 @@ A character without a row is fresh: full hit points, nothing used.
 The messages are `play`'s (`playv1.CharacterVitals`); this package imports `play`'s generated types, never package `play`.
 
 - **`AdjustVitals`** is the master's correction, one value of the request at a time, each checked against its maximum (`vitals_change.go`).
-  `SetHitPointsMaxBonus`, `SetExhaustion` and `SetArmorBase` are the lasting effects' writes.
+  `SetHitPointsMaxBonus`, `SetExhaustion` and `SetEffectArmor` are the lasting effects' writes.
   Temporary hit points are capped at 999 only to keep typos out.
 - **Hit dice** are stored by die size (`hit_dice_used_by_die`, a JSON object); a row written before sizes were kept has a count with no sizes, read as the largest dice spent first, so an old character never gets more healing than the old count allowed.
 - **Rests** (`rests.go`): `PreviewRest` and `TakeRest` plan what a short or long rest gives back (resources by recharge, pact slots, spell slots and the slots Flexible Casting made, the end of temporary hit points and Aid, hit dice by the player's choice), with the arithmetic from [rules](rules.md#rests-and-class-resources).

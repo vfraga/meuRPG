@@ -138,8 +138,7 @@ var chainRules = []func(c chainEvent) chainVerdict{
 	chainHeld,
 	chainProtection,
 	chainResistance,
-	chainReactionMode,
-	chainSunlight,
+	chainSwitch,
 	chainHeldFall,
 	chainRevive,
 	chainHideDecision,
@@ -314,19 +313,13 @@ func chainProtection(c chainEvent) chainVerdict {
 	return chainGoOn
 }
 
-// chainReactionMode: the master's choice of how a monster's Parry is decided changes nothing an undo could put
-// back, so it never closes the chain: the undo goes on to the action before it.
-func chainReactionMode(c chainEvent) chainVerdict {
-	if c.row.Kind == eventMonsterReactionSet {
-		return chainSkip
-	}
-	return chainGoOn
-}
+// switchKinds are the master's switches: how a monster's Parry is decided, the sunlight and who reads the name of a
+// concentration. Calling the switch again changes it back, so the undo passes over them.
+var switchKinds = []string{eventMonsterReactionSet, eventSunlightSet, eventConcentrationNameSet}
 
-// chainSunlight: the master's switch of the sunlight changes nothing an undo could put back, so it never closes
-// the chain either.
-func chainSunlight(c chainEvent) chainVerdict {
-	if c.row.Kind == eventSunlightSet {
+// chainSwitch: a switch never closes the chain: the undo goes on to the action before it.
+func chainSwitch(c chainEvent) chainVerdict {
+	if slices.Contains(switchKinds, c.row.Kind) {
 		return chainSkip
 	}
 	return chainGoOn
@@ -939,6 +932,10 @@ func (s *Service) takeBack(ctx context.Context, c *combatTx, kind string, ev act
 	if err := u.readiedUseBack(ctx, kind, ev); err != nil {
 		return nil, err
 	}
+	// The kind's undo may have written a condition list kept before the restored effects were put back.
+	if err := s.refreshRestored(ctx, c, ev.Restore); err != nil {
+		return nil, err
+	}
 	return u.vitals, nil
 }
 
@@ -969,6 +966,9 @@ func (s *Service) effectsBack(ctx context.Context, c *combatTx, ev actionEvent) 
 	if err := s.restoreEffects(ctx, c, ev.Restore); err != nil {
 		return err
 	}
+	if err := s.concentrationBack(ctx, c, ev.Restore); err != nil {
+		return err
+	}
 	if len(ev.FollowUps) == 0 {
 		return nil
 	}
@@ -978,6 +978,19 @@ func (s *Service) effectsBack(ctx context.Context, c *combatTx, ev actionEvent) 
 			return fmt.Errorf("take away what an ended effect left: %w", err)
 		}
 		targets = append(targets, f.Target)
+	}
+	slices.Sort(targets)
+	return s.refreshCombatants(ctx, c, slices.Compact(targets)...)
+}
+
+// refreshRestored works out again what the restored effects leave on their targets.
+func (s *Service) refreshRestored(ctx context.Context, c *combatTx, rows []playdb.CombatantState) error {
+	if len(rows) == 0 {
+		return nil
+	}
+	targets := make([]string, len(rows))
+	for i, r := range rows {
+		targets[i] = r.CombatantID
 	}
 	slices.Sort(targets)
 	return s.refreshCombatants(ctx, c, slices.Compact(targets)...)

@@ -196,6 +196,7 @@ func vitalsToProto(row vitalsRow, m vitalsMax) *playv1.CharacterVitals {
 		HitPointsMax:             maxHP,
 		ExhaustionLevel:          level,
 		ArmorClassBase:           conv.OrZero(row.ArmorClassBase),
+		ArmorClassMin:            conv.OrZero(row.ArmorClassMin),
 		AttunementOpen:           conv.OrZero(row.AttunementOpen),
 		PrepareOpen:              m.prepareWindow(row.PrepareOpen),
 		ArcaneRecoveryAllowance:  i32(m.recoveryAllowance(rules.ArcaneRecovery)),
@@ -626,12 +627,12 @@ func (s *Service) SetExhaustion(ctx context.Context, tx pgx.Tx, campaignID, char
 	return before, after, nil
 }
 
-// SetArmorBase puts the base armor class an effect that lasts gives the character (Mage Armor,
-// SRD 5.1), 0 for none, inside tx and returns the vitals before and after. It implements
-// play.VitalsKeeper: play works the value out again in the transaction of every change to the
-// character's effects, so it never drifts from them.
-func (s *Service) SetArmorBase(ctx context.Context, tx pgx.Tx, campaignID, characterID string, armorClass int32) (before, after *playv1.CharacterVitals, err error) {
-	if armorClass < 0 || armorClass > 60 {
+// SetEffectArmor puts the numbers the effects that last give the character's armor class inside
+// tx, 0 for none, and returns the vitals before and after: the base (Mage Armor, SRD 5.1) and the
+// floor (Barkskin). It implements play.VitalsKeeper: play works them out again in the transaction
+// of every change to the character's effects, so they never drift from them.
+func (s *Service) SetEffectArmor(ctx context.Context, tx pgx.Tx, campaignID, characterID string, base, floor int32) (before, after *playv1.CharacterVitals, err error) {
+	if min(base, floor) < 0 || max(base, floor) > 60 {
 		return nil, nil, invalidArgument(errors.New("armor class must be 0 to 60"))
 	}
 	content, err := s.contentFor(ctx, tx, campaignID)
@@ -642,19 +643,23 @@ func (s *Service) SetArmorBase(ctx context.Context, tx pgx.Tx, campaignID, chara
 	if err != nil {
 		return nil, nil, err
 	}
-	if before.GetArmorClassBase() == armorClass {
+	if before.GetArmorClassBase() == base && before.GetArmorClassMin() == floor {
 		return before, before, nil
 	}
-	var value *int32
-	if armorClass > 0 {
-		value = &armorClass
-	}
-	saved, err := s.queries.WithTx(tx).SetVitalsArmorBase(ctx, charactersdb.SetVitalsArmorBaseParams{CharacterID: row.ID, ArmorClassBase: value, Now: s.now()})
+	saved, err := s.queries.WithTx(tx).SetVitalsEffectArmor(ctx, charactersdb.SetVitalsEffectArmorParams{CharacterID: row.ID, ArmorClassBase: positive(base), ArmorClassMin: positive(floor), Now: s.now()})
 	if err != nil {
 		return nil, nil, wrap("save the armor class", err)
 	}
 	after = proto.CloneOf(before)
-	after.ArmorClassBase = armorClass
+	after.ArmorClassBase, after.ArmorClassMin = base, floor
 	after.Revision, after.UpdatedAt = saved.Revision, timestamppb.New(saved.UpdatedAt)
 	return before, after, nil
+}
+
+// positive is the value to store of a number whose 0 means none.
+func positive(n int32) *int32 {
+	if n <= 0 {
+		return nil
+	}
+	return &n
 }

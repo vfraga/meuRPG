@@ -7,13 +7,14 @@ import (
 	"slices"
 	"uuid"
 
+	"github.com/PuraFome/meuRPG/backend/internal/play/shaping"
+
 	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
-	"github.com/PuraFome/meuRPG/backend/internal/platform/tablerules"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 )
@@ -42,23 +43,6 @@ func errOnlyMasterReveals() error {
 	return connect.NewError(connect.CodePermissionDenied, errors.New("only the master decides whether hidden creatures are revealed"))
 }
 
-// revealDecision says what a cast does to the hidden creatures it hit: reveal them,
-// or ask the master. Neither means they stay hidden. The master's own choice wins;
-// without it the table's rule decides, and a rule that asks makes the cast hold the
-// turn, whoever casts.
-func revealDecision(rule tablerules.HiddenAreaHitRule, choice *bool) (reveal, ask bool) {
-	if choice != nil {
-		return *choice, false
-	}
-	switch rule {
-	case tablerules.HiddenAreaHitsKeepHidden:
-		return false, false
-	case tablerules.HiddenAreaHitsAsk:
-		return false, true
-	}
-	return true, false
-}
-
 // settleHidden is what a placed cast does to the hiding of the hidden creatures it
 // hit: it marks them in the cast's event (the players' view never lists them) and
 // reveals them, keeps them or opens the master's question. It runs inside the cast's
@@ -68,7 +52,7 @@ func (s *Service) settleHidden(ctx context.Context, c *combatTx, m authz.Members
 	if !v.master {
 		choice = nil // a player never chooses (a request that tried was refused at its start)
 	}
-	reveal, ask := revealDecision(c.rules.HiddenAreaHits, choice)
+	reveal, ask := shaping.RevealDecision(c.rules.HiddenAreaHits, choice)
 	if ask { // the question lists a hidden creature whose save waits quietly too
 		hit = append(hit, waiting...)
 	}

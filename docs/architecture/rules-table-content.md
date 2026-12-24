@@ -781,7 +781,7 @@ An archived or switched-off spell has no effect.
   `roll_bonus`, `temp_hp`, `resistance`, `attack_advantage`, `save_disadvantage`, `check_disadvantage` and `weapon_hit_damage` are kinds of the shared vocabulary: the SRD file may use them too.
   The table keeps no list of its own.
 - **Refused, each at its field.**
-  `base_ac`, `extra_action`, `no_move`, `no_action`, `no_reaction`, `condition_immunity`, `turn_temp_hp`, `no_healing`, `attacked_advantage`, `choose` and `from_caster`, and `once` or `except_source` on `attack_disadvantage`.
+  `base_ac`, `min_ac`, `climb_as_walk`, `extra_action`, `no_move`, `no_action`, `no_reaction`, `condition_immunity`, `turn_temp_hp`, `no_healing`, `attacked_advantage`, `choose` and `from_caster`, and `once` or `except_source` on `attack_disadvantage`.
   A number out of its range, at `.value` or `.die` (`checkModifier` has the ranges).
   An unknown condition, skill or damage type, at its own field.
   A repeated condition, ability or roll.
@@ -792,7 +792,7 @@ An archived or switched-off spell has no effect.
   The path is `spells[i].effect...`, and `table_spell.effect...` in the API.
 - **An aura.**
   `aura` (`TableEffectAura`: `radius_ft`, 5 to 120 in steps of 5, and `affects`) makes the effect an aura around the caster instead of an effect on the targets: `checkEffectAura`, and `tableEffectDef` puts a modifier of kind `aura` first.
-  The spell must target the caster and last, `conditions` is empty, and the modifiers are only those a roll reads (`ac_bonus`, `speed_add`, `speed_multiplier` and `temp_hp` are refused at `.effect.modifiers[i].kind`).
+  The spell must target the caster and last, `conditions` is empty, and the modifiers are only those a roll reads (`ac_bonus`, `min_ac`, `speed_add`, `speed_multiplier`, `climb_as_walk` and `temp_hp` are refused at `.effect.modifiers[i].kind`).
   Refused at `.effect.aura.radius_ft`, `.effect.aura.affects` or `.effect.aura`.
   `EffectTagsPT` writes "Aura de 9 m: aliados".
   How the play module reads it is in [Lasting effects](play/lasting-effects.md#auras).

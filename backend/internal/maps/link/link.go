@@ -78,6 +78,9 @@ type CombatPositions struct {
 	// Creatures are where the character's creatures stand, by creature ID (MR-037):
 	// the ones that are combatants and have a square, never a dismissed one.
 	Creatures map[string]grid.Square
+	// Spaces are the squares of those, by character or creature ID, that take more than one (a rider takes its
+	// mount's, unless the mount is hidden); their square above is the space's top-left one.
+	Spaces map[string]grid.Space
 	// Clouds and MagicDark are the squares the spell zones of the combat make heavily obscured (Fog Cloud,
 	// Stinking Cloud) or magically dark (Darkness). They block sight whoever cast them, hidden or not.
 	Clouds, MagicDark []grid.Square
@@ -110,6 +113,33 @@ type CombatSight interface {
 	KnownTerrain(ctx context.Context, tx pgx.Tx, userID string) (grid.Terrain, error)
 }
 
+// SpaceSight is a CombatSight that knows which squares of a space look out: a wall or a shut door splits it.
+type SpaceSight interface {
+	CanSeeSpace(from grid.Space, senses vision.Senses, to grid.Space) bool
+}
+
+// LookingSight is a CombatSight that says which squares of a space look out.
+type LookingSight interface {
+	Looking(s grid.Space) []grid.Square
+}
+
+// Looking are the squares a creature with the space sees from, or nil when the sight does not say.
+func Looking(s CombatSight, space grid.Space) []grid.Square {
+	if wide, ok := s.(LookingSight); ok {
+		return wide.Looking(space)
+	}
+	return nil
+}
+
+// CanSeeSpace says whether a viewer with the space from sees any square of the space to: from the squares a SpaceSight
+// says it looks out of, else from all of them.
+func CanSeeSpace(s CombatSight, from grid.Space, senses vision.Senses, to grid.Space) bool {
+	if wide, ok := s.(SpaceSight); ok {
+		return wide.CanSeeSpace(from, senses, to)
+	}
+	return grid.AnyPair(from, to, func(a, b grid.Square) bool { return s.CanSee(a, senses, b) })
+}
+
 // Eyes is what a creature notices with: its passive Perception and its senses
 // (MR-035, MR-037). A character's own come from its derived sheet
 // (PartyMember).
@@ -121,15 +151,17 @@ type Eyes struct {
 
 // Observer is someone who looks for traps: a player's character, or one of its
 // creatures, standing on a square of the map (MR-035, D5). The maps module works
-// out what it sees and notices from the square given, which is why a combat move
+// out what it sees and notices from the squares given, which is why a combat move
 // passes it: the move committed a moment ago, and the combatants' squares the
 // maps module reads for itself may not have caught up.
 type Observer struct {
 	// CharacterID is the player's character that learns of what is found: the
 	// searcher, the one that moved, or the owner of the creature that moved.
 	CharacterID string
-	// At is where the observer stands.
+	// At is where the observer stands: its stored square.
 	At grid.Square
+	// Squares, when set, are the squares a creature of more than one square looks from; empty, it looks from At.
+	Squares []grid.Square
 	// Creature, when set, replaces the character's own passive Perception and
 	// senses with the creature's (a creature notices with its own eyes).
 	Creature *Eyes

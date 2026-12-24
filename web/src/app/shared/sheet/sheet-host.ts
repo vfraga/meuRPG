@@ -54,6 +54,28 @@ export function openBottomSheet<C, D, R>(
   } as MatBottomSheetConfig<D>);
 }
 
+/** The other half of `openSheet`: the dialog. A sheet asks its own question with it, on a phone too: only one bottom sheet is open at a time. */
+export function openDialog<C, D, R>(
+  dialog: MatDialog,
+  component: ComponentType<C>,
+  config: SheetConfig<D>,
+): Observable<R | undefined> {
+  return dialog
+    .open<C, D, R>(component, {
+      data: config.data,
+      width: config.width ?? '480px',
+      maxWidth: 'calc(100vw - 32px)',
+      maxHeight: '92dvh',
+      ariaLabelledBy: config.labelledBy,
+      ariaLabel: config.labelledBy ? undefined : config.ariaLabel,
+      autoFocus: config.alert ? '[data-initial-focus]' : (config.focus ?? 'first-heading'),
+      disableClose: config.alert,
+      restoreFocus: config.restoreFocus ?? true,
+      role: config.alert ? 'alertdialog' : 'dialog',
+    })
+    .afterClosed();
+}
+
 /**
  * One component, two containers (the pattern of "Ajustar", E5-05): the
  * attack sheet, the NPC's "Dano/Cura" and the log are a bottom sheet on a
@@ -75,20 +97,7 @@ export function openSheet<C, D, R>(
       labelledBy: undefined,
     }).afterDismissed();
   }
-  return dialog
-    .open<C, D, R>(component, {
-      data: config.data,
-      width: config.width ?? '480px',
-      maxWidth: 'calc(100vw - 32px)',
-      maxHeight: '92dvh',
-      ariaLabelledBy: config.labelledBy,
-      ariaLabel: config.labelledBy ? undefined : config.ariaLabel,
-      autoFocus: config.alert ? '[data-initial-focus]' : (config.focus ?? 'first-heading'),
-      disableClose: config.alert,
-      restoreFocus: config.restoreFocus ?? true,
-      role: config.alert ? 'alertdialog' : 'dialog',
-    })
-    .afterClosed();
+  return openDialog<C, D, R>(dialog, component, config);
 }
 
 /**

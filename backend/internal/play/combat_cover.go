@@ -12,8 +12,8 @@ import (
 // Cover (MR-034, RN-20). For a weapon attack, a spell attack
 // and a spell that asks for a Dexterity save, the target's cover against the
 // attacker is the larger of two things: what the map gives along the straight
-// line between the two squares (a wall is total, a painted cover square its
-// degree, another creature in between half: grid.Terrain.CoverBetween) and the
+// lines between the two spaces (a wall is total, a painted cover square its
+// degree, another creature in between half: grid.Terrain.SpaceCover) and the
 // master's manual mark on the target. Degrees never add. Half cover is +2 to AC
 // and to Dexterity saves, three-quarters +5; a target with total cover cannot be
 // targeted by an attack or a single-target spell: a player is refused, and the
@@ -32,7 +32,7 @@ type coverView struct {
 }
 
 // coverAgainst works out the cover target has against an attack from attacker's
-// square. cs are the combat's combatants: the ones standing between them give
+// space. cs are the combat's combatants: the ones standing between them give
 // half cover. A combatant with no square, or an attacker that is its own target
 // (a spell on itself), has none from the map.
 func coverAgainst(t grid.Terrain, attacker, target playdb.Combatant, cs []playdb.Combatant) coverView {
@@ -42,16 +42,7 @@ func coverAgainst(t grid.Terrain, attacker, target playdb.Combatant, cs []playdb
 	mark := coverToGrid[target.CoverMark]
 	var mapCover grid.Cover
 	if placed(attacker) && placed(target) {
-		var between grid.Squares
-		for _, o := range cs {
-			// A player's attack counts only the creatures the players see (RN-10): a
-			// hidden one on the line would otherwise leak as "cover do mapa". When the
-			// master attacks, every creature counts (the players only see hit or miss).
-			if o.ID != attacker.ID && o.ID != target.ID && !o.Defeated && placed(o) && (!o.Hidden || attacker.Kind != kindPlayer) {
-				between = append(between, squareOfCombatant(o))
-			}
-		}
-		mapCover = t.CoverBetween(squareOfCombatant(attacker), squareOfCombatant(target), between)
+		mapCover = t.SpaceCover(spaceOf(cs, attacker), spaceOf(cs, target), bodiesBetween(cs, attacker, target))
 	}
 	switch {
 	case mark > mapCover:
@@ -60,6 +51,24 @@ func coverAgainst(t grid.Terrain, attacker, target playdb.Combatant, cs []playdb
 		return coverView{degree: mapCover, source: playv1.CoverSource_COVER_SOURCE_MAP}
 	}
 	return coverView{}
+}
+
+// bodiesBetween are the squares of the creatures that may stand between the two and give cover: a rider and its mount
+// are one body, so neither covers the other.
+func bodiesBetween(cs []playdb.Combatant, attacker, target playdb.Combatant) grid.Squares {
+	var out grid.Squares
+	for _, o := range cs {
+		// A player's attack counts only the creatures the players see (RN-10): a
+		// hidden one on the line would otherwise leak as "cover do mapa". When the
+		// master attacks, every creature counts (the players only see hit or miss).
+		if o.ID == attacker.ID || o.ID == target.ID || samePair(o, attacker) || samePair(o, target) {
+			continue
+		}
+		if !o.Defeated && placed(o) && (!o.Hidden || attacker.Kind != kindPlayer) {
+			out = append(out, spaceOf(cs, o).Squares()...)
+		}
+	}
+	return out
 }
 
 // coverPool is the combatants whose bodies count as cover for what the viewer's

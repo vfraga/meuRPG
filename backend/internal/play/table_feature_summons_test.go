@@ -56,6 +56,15 @@ type featureSummoners struct {
 
 func newFeatureSummoners(t *testing.T, castingTime ...*rulesv1.TableSpellCastingTime) *featureSummoners {
 	t.Helper()
+	return newFeatureSummonersWith(t, func(a *armed) *charactersv1.Character {
+		return a.bia.caster(t, a.campaignID, "Sálvia", "class:druid", "race:human", 5,
+			&rulesv1.AbilityScores{Strength: 10, Dexterity: 12, Constitution: 14, Intelligence: 10, Wisdom: 16, Charisma: 8}, nil, nil, nil, nil)
+	}, castingTime...)
+}
+
+// newFeatureSummonersWith is newFeatureSummoners with the third character, Sálvia, that friend makes.
+func newFeatureSummonersWith(t *testing.T, friend func(*armed) *charactersv1.Character, castingTime ...*rulesv1.TableSpellCastingTime) *featureSummoners {
+	t.Helper()
 	f := &featureSummoners{}
 	f.armed = newArmedWith(t, func(a *armed) {
 		create := func(body *rulesv1.CreateTableEntryRequest) string {
@@ -78,8 +87,7 @@ func newFeatureSummoners(t *testing.T, castingTime ...*rulesv1.TableSpellCasting
 			RaceKey:    "race:human", Classes: []*charactersv1.ClassLevel{{ClassKey: f.class, Level: 5}},
 		})
 		a.pens = f.gaia
-		a.bri = a.bia.caster(t, a.campaignID, "Sálvia", "class:druid", "race:human", 5,
-			&rulesv1.AbilityScores{Strength: 10, Dexterity: 12, Constitution: 14, Intelligence: 10, Wisdom: 16, Charisma: 8}, nil, nil, nil, nil)
+		a.bri = friend(a)
 	})
 	return f
 }

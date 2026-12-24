@@ -14,7 +14,7 @@ import (
 // and with the rider hidden, and with both on the table as the control. What the call, the encounter, the wait, the log and the stream
 // say never reaches a player who does not see both creatures, and the master and the rider's owner read what is theirs.
 
-// pairWorld is a table with a rider on a Large mount at (12, 8) and Ana's Pensantus next to it at (13, 8). hide says who the master
+// pairWorld is a table with a rider on a Large mount at (11, 7) and Ana's Pensantus next to it at (13, 8). hide says who the master
 // hides: "mount", "rider" or "" (both shown).
 func pairWorld(t *testing.T, hide string) (w *world, rider, mount *playv1.Combatant) {
 	t.Helper()
@@ -37,8 +37,8 @@ func pairWorld(t *testing.T, hide string) (w *world, rider, mount *playv1.Combat
 		t.Fatalf("the fixture's hidden NPC is not hidden")
 	}
 	pens := w.combatant(w.pens)
-	w.placeForced(w.master, e.GetId(), placement{mount.GetId(), 12, 8}, placement{rider.GetId(), 12, 8}, placement{pens.GetId(), 13, 8})
-	if _, err := w.pool.Exec(ctx, `UPDATE combatants SET mounted_on_id = $1 WHERE id = $2`, mount.GetId(), rider.GetId()); err != nil {
+	w.placeForced(w.master, e.GetId(), placement{mount.GetId(), 11, 7}, placement{rider.GetId(), 10, 8}, placement{pens.GetId(), 13, 8})
+	if _, err := w.pool.Exec(ctx, `UPDATE combatants SET mounted_on_id = $1, grid_col = 11, grid_row = 7 WHERE id = $2`, mount.GetId(), rider.GetId()); err != nil {
 		t.Fatalf("put the rider on the mount: %v", err)
 	}
 	must(w.master.combat.SetCombatantMount(ctx, rq(&playv1.SetCombatantMountRequest{CampaignId: w.campaign, EncounterId: e.GetId(), CombatantId: mount.GetId(), IdempotencyKey: newKey(), Kind: "controlled"})))

@@ -63,6 +63,7 @@ run	internal/play	^(TestAuthorizationMatrix|TestEveryMethodNeedsASession|TestMR0
 run	internal/play	^TestEveryCombatTxIsBuiltWithTheRules$	no generator: build a combatTx with openTx (or writeOnce), never by hand, so it reads the table's rules (the test reads the package's sources)	-
 run	internal/play	^(TestPlayScenariosCombat|TestPlayScenariosCreatures|TestPlayScenariosMap|TestPlayScenarioFoldersHaveTests)$	no generator: the scenarios in internal/play/testdata/scenarios are frozen, so fix the runner or the content, never a scenario (docs/testing.md#the-scenario-runners)	backend/internal/rules/srd51/coverage
 run	internal/play	Frozen|Golden|^(TestAddCharacterEffectGroupsReplacesRetriesAndTellsTheStreams|TestAddLastingEffectConcentrationLogAndStreams)$	no generator: the expected text is in the test (a frozen refusal message, a golden map); edit it by hand, from what the failure prints, only if the change is intended	-
+run	internal/play	^TestMagicWeaponRefusesAnInfusedWeapon$	no generator: the test builds the artificer of internal/characters/testdata/pack_engenhista.json, edit the pack by hand when the table content's rules change	backend/internal/characters/testdata/pack_engenhista.json
 helper	internal/play	runGolden	plays the scenarios and compares them with the golden file of the call
 run	internal/progression	^(TestAuthorizationMatrix|TestHistoryAndMilestonesWhatEachViewerReads|TestAddMilestoneStepByStep|TestMoveMilestoneStepByStep)$	cd backend && go test ./internal/progression -run '^{test}$' -update (a new RPC also needs its row in the authorization matrix, internal/progression/authz_test.go)	-
 run	internal/rules	(Characterization|Golden)$|^TestCorrectSubclassFeaturesRowOfANewSubclass$	cd backend && go test ./internal/rules -run '^{test}$' -update	-
@@ -73,7 +74,7 @@ run	internal/rules/combat	Characterization$	cd backend && go test ./internal/rul
 run	internal/rules/dungeon	^(TestGolden|TestCheckCorruptionCorpus)$	cd backend && go test ./internal/rules/dungeon -run '^{test}$' -update (a change of the generator output also bumps Version in internal/rules/dungeon/types.go)	-
 run	internal/rules/encounter	Characterization$	cd backend && go test ./internal/rules/encounter -run '^{test}$' -update	-
 run	internal/rules/formula	^TestCompileCharacterization$	cd backend && go test ./internal/rules/formula -run '^{test}$' -update	-
-run	internal/rules/grid	Characterization$	cd backend && go test ./internal/rules/grid -run '^{test}$' -update	-
+run	internal/rules/grid	(Characterization|^TestTheAreaOriginsTheWebReadsAreTheRules)$	cd backend && go test ./internal/rules/grid -run '^{test}$' -update	-
 run	internal/rules/puzzle	Sweep$	cd backend && go test ./internal/rules/puzzle -run '^{test}$' -update	-
 run	internal/rules/vision	Characterization$	cd backend && go test ./internal/rules/vision -run '^{test}$' -update	-
 run	migrations	^TestEveryEventKindOfTheCodeIsInTheTable$	no generator: add the kind to session_event_kinds in a new migration (docs/data/README.md)	backend/internal

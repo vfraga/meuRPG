@@ -11,6 +11,7 @@ import {
   type TargetRule,
 } from '../../../../core/combat/cast-flow';
 import type { ReachAsk } from '../../../../core/combat/reach-mark';
+import { combatant } from '../../../../core/combat/combat-testing';
 import { CastTargets } from './cast-targets';
 
 const row = (id: string, label: string, blocked = ''): CastTargetRow => ({
@@ -220,5 +221,25 @@ describe("CastTargets: the master's rows out of the rules", () => {
     expect(text(el)).toContain('blockLonge demais: alcance de 9');
     expect(gavels(el)).toEqual([]);
     expect(text(el)).not.toContain('Fora da regra');
+  });
+});
+
+describe('CastTargets: a squeezed target (#973)', () => {
+  it('says "Espremido" on the row of the creature that squeezes, and on no other', () => {
+    const fixture = TestBed.createComponent(CastTargets);
+    fixture.componentRef.setInput('rows', [row('a', 'Alfa'), row('b', 'Beta')]);
+    fixture.componentRef.setInput('rule', { kind: 'single', max: 1, min: 1 });
+    fixture.componentRef.setInput('combatants', [
+      combatant({
+        id: 'b',
+        label: 'Beta',
+        effectLabels: [{ effectId: 'squeezed', textPt: 'Espremido' }] as never,
+      }),
+    ]);
+    fixture.detectChanges();
+    const labels = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('label.target'),
+    );
+    expect(labels.map((l) => !!l.querySelector('.squeezed'))).toEqual([false, true]);
   });
 });

@@ -17,6 +17,8 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/uid"
 	"github.com/PuraFome/meuRPG/backend/internal/play/effectmods"
 	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
+	"github.com/PuraFome/meuRPG/backend/internal/play/enchant"
+	"github.com/PuraFome/meuRPG/backend/internal/play/mirror"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 )
@@ -118,14 +120,14 @@ func characterEffectProto(r playdb.CharacterEffect, name string, names func(stri
 		// Another player's character: the label the master wrote and the conditions, never the numbers (RN-10).
 		label := conv.OrZero(r.PlayerLabel)
 		if d, ok := content.CombatSpellEffect(r.SourceKey); label == "" && ok {
-			label = d.PlayerLabelPT
+			label = mirror.Label(d.PlayerLabelPT, storedModifiers(playdb.CombatantState{Modifiers: r.Modifiers}))
 		}
 		if label != "" {
 			e.TagsPt = []string{label}
 		}
 		return e
 	}
-	e.TagsPt = effectTagsPT(r, content)
+	e.TagsPt = append(effectTagsPT(r, content), enchant.NotesPT(modifiersOf(r.Modifiers), name)...)
 	if master {
 		e.PlayerVisible, e.Audience = r.PlayerVisible, effecttext.AudienceProto(r.Audience)
 	}
@@ -246,13 +248,13 @@ func (s *Service) endOneCharacterEffect(ctx context.Context, c *combatTx, row pl
 
 // effectTagsPT are the tags the owner and the master read: the catalog's, then the modifiers' and the notes.
 func effectTagsPT(r playdb.CharacterEffect, content *rules.Content) []string {
-	var tags []string
+	var tags, changes []string
 	mods := modifiersOf(r.Modifiers)
 	if d, ok := content.CombatEffect(r.SourceKey); ok {
 		tags = d.TagsPT
 	} else if d, ok := content.CombatSpellEffect(r.SourceKey); ok {
-		tags = effectmods.RowTags(d, mods)
+		tags, changes = effectmods.RowTags(d, mods), d.ChangesPT
 	}
 	tags = append(append([]string{}, tags...), effecttext.ModifierTagsPT(r.SourceKey, mods)...)
-	return append(append(tags, content.PotionChipsPT(r.SourceKey)...), effecttext.NarratedNotesPT(r.SourceKey, mods)...)
+	return append(append(append(tags, enchant.TagsPT(mods)...), content.PotionChipsPT(r.SourceKey)...), append(effecttext.NarratedNotesPT(r.SourceKey, mods), changes...)...)
 }

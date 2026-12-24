@@ -23,6 +23,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/logging"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/shaping"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 )
 
@@ -182,17 +183,6 @@ func activeCombatBlocks(ctx context.Context, q *playdb.Queries, sessionID string
 	return nil
 }
 
-// restKindName names the kind of rest TakeRest and GetRestPreview take.
-func restKindName(kind playv1.RestKind) (string, error) {
-	switch kind {
-	case playv1.RestKind_REST_KIND_SHORT:
-		return "short", nil
-	case playv1.RestKind_REST_KIND_LONG:
-		return "long", nil
-	}
-	return "", connect.NewError(connect.CodeInvalidArgument, errors.New("kind must be a short or a long rest"))
-}
-
 // GetRestPreview implements playv1connect.ResourceServiceHandler.
 func (s *Service) GetRestPreview(
 	ctx context.Context,
@@ -202,7 +192,7 @@ func (s *Service) GetRestPreview(
 	if err != nil {
 		return nil, err
 	}
-	if _, err := restKindName(req.Msg.GetKind()); err != nil {
+	if _, err := shaping.RestKindName(req.Msg.GetKind()); err != nil {
 		return nil, err
 	}
 	res := &playv1.GetRestPreviewResponse{}
@@ -313,7 +303,7 @@ func readRestCall(ctx context.Context, msg *playv1.TakeRestRequest) (restCall, e
 	if err != nil {
 		return restCall{}, err
 	}
-	kind, err := restKindName(msg.GetKind())
+	kind, err := shaping.RestKindName(msg.GetKind())
 	if err != nil {
 		return restCall{}, err
 	}

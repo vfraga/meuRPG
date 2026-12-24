@@ -124,7 +124,7 @@ func revivifyVerdict(spec rules.ReviveSpec, enc playdb.Encounter, cs []playdb.Co
 	case master || isTheatre(enc): // without a grid the master judges the range (RN-25)
 		return playv1.RevivifyUnavailableReason_REVIVIFY_UNAVAILABLE_REASON_UNSPECIFIED, since
 	}
-	if d, ok := distanceFt(caster, t); !ok || d > meleeReachFt {
+	if d, ok := distanceFt(coverPool(cs, sees), caster, t); !ok || d > meleeReachFt {
 		return playv1.RevivifyUnavailableReason_REVIVIFY_UNAVAILABLE_REASON_TOO_FAR, since
 	}
 	return playv1.RevivifyUnavailableReason_REVIVIFY_UNAVAILABLE_REASON_UNSPECIFIED, since
@@ -361,7 +361,7 @@ func (s *Service) revivifyWrite(ctx context.Context, c *combatTx, m authz.Member
 		return nil, err
 	}
 	// Revivify has a verbal component, so a caster inside a Silence cannot cast it.
-	if err := refuseMuted(ctx, c, caster); err != nil {
+	if err := refuseMuted(ctx, c, caster, cs); err != nil {
 		return nil, err
 	}
 	target, err := s.revivifyTarget(ctx, c, m, out.v, cs, caster, in.targetID)
@@ -541,14 +541,14 @@ func (s *Service) revivifyTarget(ctx context.Context, c *combatTx, m authz.Membe
 		return playdb.Combatant{}, errRevivifyTarget()
 	}
 	// The verdict holds a player to the touch; the master's reach past it on a map is noted (SPELL_RANGE).
-	if dist, ok := distanceFt(caster, cs[i]); ok && v.mayGoPast() && !isTheatre(c.enc) && dist > meleeReachFt {
+	if dist, ok := distanceFt(coverPool(cs, v), caster, cs[i]); ok && v.mayGoPast() && !isTheatre(c.enc) && dist > meleeReachFt {
 		c.warn.Note(rulewarn.Break{Rule: playv1.MasterRule_MASTER_RULE_SPELL_RANGE, Breaker: caster.ID, Target: cs[i].ID, MissingFt: dist - meleeReachFt})
 	}
 	return cs[i], nil
 }
 
-// spendForRevivify spends the slot and the action at once, as every spell does (MR-014), and
-// returns the event so far and the vitals the slot changed.
+// spendForRevivify spends the slot and the action at once, as every spell does (MR-014), ends the caster's own effects that
+// a cast ends, and returns the event so far and the vitals the slot changed.
 func (s *Service) spendForRevivify(ctx context.Context, c *combatTx, caster playdb.Combatant, slot *slotRef) (actionEvent, []*playv1.CharacterVitals, error) {
 	run, err := breakRun(ctx, c, caster)
 	if err != nil {
@@ -576,6 +576,9 @@ func (s *Service) spendForRevivify(ctx context.Context, c *combatTx, caster play
 	}
 	if err := c.q.SetCombatantSpellsCast(ctx, playdb.SetCombatantSpellsCastParams{ID: caster.ID, SpellCast: true, BonusSpellCast: caster.BonusSpellCast}); err != nil {
 		return actionEvent{}, nil, fmt.Errorf("note the spell cast: %w", err)
+	}
+	if err := s.endOnAction(ctx, c, caster, rules.EndsOnCast); err != nil {
+		return actionEvent{}, nil, err
 	}
 	return made, vitals, nil
 }

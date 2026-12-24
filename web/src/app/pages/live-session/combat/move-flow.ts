@@ -22,7 +22,7 @@ import { MoveSaves } from '../../../core/maps/move-saves';
 import type { Reach, TokenDrop } from '../../../shared/combat-map/combat-map';
 import type { JumpRequest } from './move-page/move-page';
 import { FlowLanding } from './move-flow-landing';
-import { moveSubject, headFlyer, reachSwitchOf } from './move-flow-subject';
+import { headFlyer, jumpsOf, moveSubject, reachSwitchOf } from './move-flow-subject';
 import { FlowWays } from './move-flow-ways';
 import {
   OverAsk,
@@ -33,6 +33,7 @@ import {
   stoppedText,
   walkCall,
 } from './move-jump';
+import { MoveSpace } from './move-space';
 import { MoveReleaseFlow, RELEASE_BLOCKED_TEXT } from './move-release-flow';
 
 /** What `MoveFlow` reads from the screen it serves. */
@@ -83,6 +84,8 @@ export class MoveFlow {
   /** What the last forced drag did, for the live region; cleared by the next drag. */
   readonly forcedNote = signal('');
   private readonly over = new OverAsk();
+  /** What the master's last drag left to say of a big creature's space. */
+  readonly space = new MoveSpace();
   /** "Mover mesmo assim?", with how much is missing (the master decides: a dash, a push). */
   readonly overAsk = this.over.ask.asReadonly();
   /** The "Saltar" page's "Distância" is on: the options are the long jump's (and its warning), not the walk's. */
@@ -124,13 +127,10 @@ export class MoveFlow {
     const who = this.mover();
     return !!who && !who.actionUsed && !who.disengaged && !this.release.current();
   });
-  /** How far and how high the mover can jump: the creature's own options, or the character's. */
+  /** How far and how high the mover can jump. */
   readonly jumps = computed(() => {
-    const id = this.moverId();
-    // The master's page for the character he acts for reads the character's own options.
-    return id && id !== this.ctx.own()?.id
-      ? this.ctx.creatureOptions().get(id)?.options?.jumps
-      : this.ctx.options()?.options?.jumps;
+    const { own, options, creatureOptions } = this.ctx;
+    return jumpsOf(this.moverId(), own()?.id, options(), creatureOptions());
   });
   /** The reach the master's map draws, as the server said it. */
   readonly masterReach = computed<Reach | null>(() => {
@@ -258,9 +258,10 @@ export class MoveFlow {
       this.forcedMove.set(false);
     }
     this.forcedNote.set('');
-    this.ctx
-      .state()
-      .applyMove({ encounterId: e.id, combatantId: c.id, col: drop.col, row: drop.row });
+    this.space.clear();
+    const put = ({ col, row }: Square) =>
+      this.ctx.state().applyMove({ encounterId: e.id, combatantId: c.id, col, row });
+    put(drop);
     // The drag of a creature the head has a choice for goes in the way chosen; a forced move and any other token are as before.
     const way =
       !forced && !legendary && headFlyer(e, c) ? this.ways.sent(c.id) : MoveMode.UNSPECIFIED;
@@ -282,7 +283,9 @@ export class MoveFlow {
             { forced, legendary, way },
           );
           this.ctx.state().apply(res.encounter);
-          if (forced) {
+          this.space.landed(res.encounter, c.id);
+          // "Espremido" is said first and alone: the forced note is not kept for later.
+          if (forced && !this.space.squeezed()) {
             this.forcedNote.set(forcedText(c.label));
           }
           const said = stoppedText(res);
@@ -297,16 +300,13 @@ export class MoveFlow {
           if (forced && !forceNow) {
             this.forcedMove.set(true);
           }
-          this.ctx.state().applyMove({
-            encounterId: e.id,
-            combatantId: c.id,
-            col: saved.xBp,
-            row: saved.yBp,
-          });
+          put({ col: saved.xBp, row: saved.yBp });
           if (!forced && !legendary && this.over.offer(c, drop, err)) {
             return;
           }
-          calls.error.set(combatErrorMessage(err, 'mover o token'));
+          if (!this.space.refuse(e, c, drop, err)) {
+            calls.error.set(combatErrorMessage(err, 'mover o token'));
+          }
           void calls.refreshAfter(err);
         },
       },

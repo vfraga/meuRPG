@@ -57,6 +57,7 @@ import { ResourcePick } from '../resource-pick/resource-pick';
           [total]="plan.total"
           [npcs]="npcs()"
           [creatures]="creatures()"
+          [combatants]="encounter()?.combatants ?? []"
           (toggle)="touch(); release.set(toggled(release(), $event))"
           (deal)="touch(); release.set(dealt(release(), $event.id, $event.delta))"
         />

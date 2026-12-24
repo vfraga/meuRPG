@@ -45,6 +45,7 @@ describe('ActionGroups: "Sacar ou guardar" (#562)', () => {
       gear?: GearVm[];
       idle?: boolean;
       failRead?: boolean;
+      armorClassMin?: number;
     } = {},
   ) {
     const fixture = TestBed.createComponent(ActionGroups);
@@ -81,6 +82,7 @@ describe('ActionGroups: "Sacar ou guardar" (#562)', () => {
         speedFt: 30,
         objectInteractionUsed: over.used ?? false,
         actionUsed: over.actionUsed ?? false,
+        armorClassMin: over.armorClassMin ?? 0,
       }),
     );
     fixture.componentRef.setInput('gearFlow', flow);
@@ -237,5 +239,26 @@ describe('ActionGroups: "Sacar ou guardar" (#562)', () => {
     }));
     const { el } = await setup({ gear: [sword, ...many] });
     expect(el.textContent).toContain('Carregados (6)');
+  });
+
+  it('counts the floor in the header: no "CA x → y" when both are under it', async () => {
+    const bow: GearVm = {
+      ...sword,
+      key: 'equipment:longbow',
+      namePt: 'Arco longo',
+      twoHanded: true,
+      armorClassIfToggled: 18,
+    };
+    const head = async (armorClassMin: number) => {
+      TestBed.resetTestingModule();
+      const { el } = await setup({ gear: [bow, shield], idle: true, armorClassMin });
+      const note = el.querySelector(
+        'app-gear-fold [foldnote], app-gear-fold [aria-label^="Classe"]',
+      );
+      return [note?.textContent?.trim(), note?.getAttribute('aria-label')];
+    };
+    expect(await head(0)).toEqual(['CA 18 → 16', 'Classe de armadura 16, era 18 com o escudo']);
+    expect(await head(17)).toEqual(['CA 18 → 17', 'Classe de armadura 17, era 18 com o escudo']);
+    expect(await head(19)).toEqual(['CA 19', 'Classe de armadura 19']);
   });
 });

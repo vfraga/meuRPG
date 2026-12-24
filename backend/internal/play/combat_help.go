@@ -320,7 +320,7 @@ func helpTarget(c *combatTx, v combatViewer, cs []playdb.Combatant, helper playd
 	if target.Defeated || target.Side == helper.Side || target.ID == helper.ID {
 		return target, errContest(playv1.ContestBlockedReason_CONTEST_BLOCKED_REASON_NOT_AN_ALLY, "the target is not a creature the ally can attack")
 	}
-	return target, c.takeReach(v.mayGoPast(), helper, target, "the target is beyond 5 feet of the helper", func(dist int32) (int32, error) {
+	return target, c.takeReach(v.mayGoPast(), coverPool(cs, v), helper, target, "the target is beyond 5 feet of the helper", func(dist int32) (int32, error) {
 		return reach.Past(combat.MeleeReachFt, dist), nil
 	})
 }

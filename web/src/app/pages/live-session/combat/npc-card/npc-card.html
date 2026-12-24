@@ -25,7 +25,7 @@
     />
   </div>
 
-  <app-combatant-tags class="card__states" [names]="conditions()" [label]="subject().label" [states]="subject().states" [sources]="subject().conditionSources" [people]="encounter().combatants" />
+  <app-combatant-tags class="card__states" [names]="conditions()" [effectLabels]="subject().effectLabels" [label]="subject().label" [states]="subject().states" [sources]="subject().conditionSources" [people]="encounter().combatants" />
   <app-rage-status class="card__rage" [subject]="subject()" [busy]="turnBusy()" (endRage)="endRage.emit(subject().id)" />
 
   @if (full()) {
@@ -49,8 +49,8 @@
     </div>
 
     <ul class="chips" [class.mr-visually-hidden]="offerOpen() && isNpc()" aria-label="O que ele já usou neste turno">
-      <li class="chip" [class.chip--used]="actionChip().used">
-        Ação <span class="chip__word">{{ actionChip().word }}</span>
+      <li class="chip" [class.chip--used]="turn.actionChip().used">
+        Ação <span class="chip__word">{{ turn.actionChip().word }}</span>
       </li>
       <li class="chip" [class.chip--used]="subject().bonusActionUsed">
         Ação bônus <span class="chip__word">{{ subject().bonusActionUsed ? 'Usada' : 'Disponível' }}</span>
@@ -93,13 +93,13 @@
     @if (!isNpc()) {
       <!-- A player's own turn, seen by the master in a combat without a map: the movement he may spend for them, and the damage below. -->
     } @else if (attacks().length) {
-      @if (routine(); as r) {
+      @if (turn.routine(); as r) {
         <div class="multi" role="group" aria-label="Ataques múltiplos">
-          @if (routines().length > 1) {
+          @if (turn.routines().length > 1) {
             <mat-form-field appearance="outline" class="aim__field" subscriptSizing="dynamic" data-routine-select>
               <mat-label>Ataques múltiplos</mat-label>
-              <mat-select [value]="routineIdx()" (valueChange)="pickRoutine($event)">
-                @for (opt of routines(); track $index) {
+              <mat-select [value]="turn.routineIdx()" (valueChange)="turn.routineIdx.set($event)">
+                @for (opt of turn.routines(); track $index) {
                   <mat-option [value]="$index">{{ opt.label }}</mat-option>
                 }
               </mat-select>
@@ -107,13 +107,13 @@
           } @else {
             <p class="multi__line">Ataques múltiplos: {{ r.label }}</p>
           }
-          @if (made() > 0 || underWay()) {
+          @if (turn.made() > 0 || turn.underWay()) {
             <p class="offer__why" role="status">
-              {{ routineDone() ? (ended() ? 'Ataques encerrados.' : 'Ataques múltiplos concluídos.') : made() + ' de ' + of() + ' ataques feitos' }}
+              {{ turn.routineDone() ? (turn.ended() ? 'Ataques encerrados.' : 'Ataques múltiplos concluídos.') : turn.made() + ' de ' + turn.of() + ' ataques feitos' }}
             </p>
           }
-          @if (underWay()) {
-            <button matButton="outlined" type="button" class="offer" (click)="endRoutine()">
+          @if (turn.underWay()) {
+            <button matButton="outlined" type="button" class="offer" (click)="turn.end()">
               <mat-icon aria-hidden="true">stop_circle</mat-icon>Encerrar os ataques
             </button>
           }
@@ -126,12 +126,16 @@
         <mat-form-field appearance="outline" class="aim__field" subscriptSizing="dynamic">
           <mat-label>Alvo</mat-label>
           <mat-select [value]="targetId()" (valueChange)="pickTarget($event)" [disabled]="!targets().length">
+            <mat-select-trigger>
+              <app-aim-words [targets]="targets()" [who]="targetId()" [combatants]="encounter().combatants" />
+            </mat-select-trigger>
             @for (t of targets(); track t.combatantId) {
               <mat-option [value]="t.combatantId">
-                {{ t.label }}{{ distance(t.distanceFt, t.tooFar) ? ' · ' + distance(t.distanceFt, t.tooFar) : '' }}{{ coverNote(t) }}
+                <app-aim-words [targets]="targets()" [who]="t.combatantId" />
                 @if (breaksRule(t)) {
                   <mat-icon class="aim__gavel" aria-hidden="true">gavel</mat-icon>
                 }
+                <app-squeezed-mark [combatants]="encounter().combatants" [who]="t.combatantId" />
               </mat-option>
             }
           </mat-select>
@@ -152,6 +156,7 @@
             <p class="offer__why">Acerto crítico automático (a 1,5 m de alvo paralisado ou inconsciente)</p>
           }
         }
+        <app-duplicate-die [state]="dups" />
         @if (faceCount() === 1) {
           <app-roll-picker
             class="aim__roll"
@@ -163,7 +168,10 @@
             [modifier]="attack()?.attackBonus ?? 0"
             appLabel="Rolar ataque"
             [busy]="!canRoll()"
-            [describedBy]="ruleLineId()"
+            [waiting]="dups.waits()"
+            [describedBy]="rollNotes()"
+            [leadIn]="dups.leadIn()"
+            [(typing)]="typing"
             (app)="rollApp()"
             (typed)="rollTyped($event)"
           />
@@ -178,7 +186,10 @@
             appLabel="Rolar 2d20 no app"
             [hint]="pairHint()"
             [busy]="!canRoll()"
-            [describedBy]="ruleLineId()"
+            [waiting]="dups.waits()"
+            [describedBy]="rollNotes()"
+            [leadIn]="dups.leadIn()"
+            [(typing)]="typing"
             (app)="rollApp()"
             (typed)="rollTypedPair($event)"
           />
@@ -227,15 +238,17 @@
           @if (r.head) {
             <p class="res__head">{{ r.head }}</p>
           }
+          <app-duplicates-line class="res__line" [lead]="r.duplicate?.lead" [text]="r.duplicate?.where" />
           <div class="res__d20">
             <span class="res__formula">{{ r.formula }}{{ r.physical ? ' · dado físico' : '' }}</span>
-            <span class="pill" [class.pill--miss]="!r.hit && !r.held" [class.pill--held]="r.held">
-              <mat-icon aria-hidden="true">{{ r.held ? 'hourglass_top' : r.hit ? 'check' : 'close' }}</mat-icon>{{ r.word }}
+            <span class="pill" [class]="'pill--' + r.tone">
+              <mat-icon aria-hidden="true">{{ r.icon }}</mat-icon>{{ r.word }}
             </span>
             @if (r.against) {
               <span class="res__against">{{ r.against }}</span>
             }
           </div>
+          <app-duplicates-line class="res__line" [text]="r.duplicate?.after" />
         </div>
         @if (last()?.pending) {
           <app-pending-damages

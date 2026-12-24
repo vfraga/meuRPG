@@ -12,7 +12,7 @@ import (
 )
 
 // ridingWorld is the table of the dismount tests: Caio's Toren rides the Large mount (the fixture's visible NPC, of the party), on
-// (12, 8), and it is his turn. The hidden NPC is the creature a player must not learn of.
+// (11, 7), and it is his turn. The hidden NPC is the creature a player must not learn of.
 func ridingWorld(t *testing.T) (*world, *playv1.Combatant, *playv1.Combatant, *playv1.Combatant) {
 	t.Helper()
 	w := newWorld(t)
@@ -22,8 +22,8 @@ func ridingWorld(t *testing.T) (*world, *playv1.Combatant, *playv1.Combatant, *p
 	if _, err := w.pool.Exec(ctx, `UPDATE combatants SET size = 'large', side = 'party' WHERE id = $1`, mount.GetId()); err != nil {
 		t.Fatalf("make the mount Large and of the party: %v", err)
 	}
-	w.placeForced(w.master, e.GetId(), placement{mount.GetId(), 12, 8}, placement{hidden.GetId(), 20, 3}, placement{rider.GetId(), 12, 8})
-	if _, err := w.pool.Exec(ctx, `UPDATE combatants SET mounted_on_id = $1 WHERE id = $2`, mount.GetId(), rider.GetId()); err != nil {
+	w.placeForced(w.master, e.GetId(), placement{mount.GetId(), 11, 7}, placement{hidden.GetId(), 20, 3}, placement{rider.GetId(), 10, 8})
+	if _, err := w.pool.Exec(ctx, `UPDATE combatants SET mounted_on_id = $1, grid_col = 11, grid_row = 7 WHERE id = $2`, mount.GetId(), rider.GetId()); err != nil {
 		t.Fatalf("put Toren on the mount: %v", err)
 	}
 	must(w.master.combat.SetCombatantMount(ctx, rq(&playv1.SetCombatantMountRequest{CampaignId: w.campaign, EncounterId: e.GetId(), CombatantId: mount.GetId(), IdempotencyKey: newKey(), Kind: "controlled"})))

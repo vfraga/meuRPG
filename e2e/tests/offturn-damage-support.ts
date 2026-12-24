@@ -7,9 +7,9 @@ import { callRPC } from './support';
 // Setup, through the API, for the damage of a creature on somebody else's turn (#1623): the hit is made here, and what the
 // specs prove through the page is the card the master settles it from.
 
-/** Toren first and next to the dragon's tail (4,5 m), the others away from him. */
+/** Toren first and next to the dragon's tail (4,5 m), the others away from him and off the dragon's 3 x 3 squares. */
 const faces: Record<string, number> = { Toren: 20, [DRAGON]: 16, 'Capitão Goblin': 6, 'Goblin 1': 4, 'Goblin 2': 3 };
-const squares: Record<string, [number, number]> = { ...attackCombatSquares, [DRAGON]: [8, 7] };
+const squares: Record<string, [number, number]> = { ...attackCombatSquares, 'Goblin 1': [12, 9], [DRAGON]: [8, 7] };
 
 export const idOf = (enc: Encounter, label: string): string => enc.combatants.find((c) => c.label === label)!.id;
 

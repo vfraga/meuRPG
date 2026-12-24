@@ -117,3 +117,16 @@ func BeastDamageRequest(now *playv1.CharacterVitals, amount int32) (req *playv1.
 
 // clamp keeps a number of hit points between 0 and the largest int32.
 func clamp(n int) int32 { return conv.Int32(min(max(n, 0), math.MaxInt32)) }
+
+// SlotUsedAfter is the count of used slots after a spend or a give-back; false when a spend
+// finds none free. A give-back above the total is cut to it, and never goes below 0.
+func SlotUsedAfter(current, total, delta int32) (int32, bool) {
+	used := current + delta
+	if used > total {
+		if delta >= 0 {
+			return 0, false
+		}
+		used = total
+	}
+	return max(used, 0), true
+}

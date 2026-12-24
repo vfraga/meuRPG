@@ -18,6 +18,7 @@ import (
 	maplink "github.com/PuraFome/meuRPG/backend/internal/maps/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/puzzlekinds"
 	"github.com/PuraFome/meuRPG/backend/internal/play/puzzlerules"
 )
 
@@ -42,7 +43,7 @@ func onWrongInvalid(field, msg string) error {
 // checkOnWrong normalizes "Ao errar" and checks it inside tx: the numbers are in range,
 // the trap is a trap point of the campaign, and a trap or attempts are asked only of a
 // kind that judges its moves. It returns nil for nothing to do.
-func (s *Service) checkOnWrong(ctx context.Context, tx pgx.Tx, campaignID string, kind puzzleKind, on *playv1.PuzzleOnWrong) (*playv1.PuzzleOnWrong, error) {
+func (s *Service) checkOnWrong(ctx context.Context, tx pgx.Tx, campaignID string, kind puzzlekinds.Kind, on *playv1.PuzzleOnWrong) (*playv1.PuzzleOnWrong, error) {
 	if on == nil {
 		return nil, nil //nolint:nilnil // nil means "nothing happens": the stored column is NULL
 	}
@@ -73,12 +74,12 @@ func onWrongRange(name string, n, lo, hi int32) error {
 
 // checkOnWrongNumbers checks the attempts, the moves and the time limit, in that order,
 // and copies the ones that are set into out.
-func checkOnWrongNumbers(kind puzzleKind, on, out *playv1.PuzzleOnWrong) error {
+func checkOnWrongNumbers(kind puzzlekinds.Kind, on, out *playv1.PuzzleOnWrong) error {
 	if n := on.GetAttemptsPerPlayer(); n != 0 {
 		if err := onWrongRange("attempts_per_player", n, 1, puzzlerules.MaxAttempts); err != nil {
 			return err
 		}
-		if !kind.judges() {
+		if !kind.Judges() {
 			return onWrongInvalid("on_wrong.attempts_per_player", "this kind has no wrong move to spend an attempt")
 		}
 		out.AttemptsPerPlayer = n
@@ -100,8 +101,8 @@ func checkOnWrongNumbers(kind puzzleKind, on, out *playv1.PuzzleOnWrong) error {
 
 // checkOnWrongTrap checks that the trap is a trap point of the campaign, for a kind that
 // judges, and returns it in its stored form.
-func (s *Service) checkOnWrongTrap(ctx context.Context, tx pgx.Tx, campaignID string, kind puzzleKind, t *playv1.PuzzleTrapTarget) (*playv1.PuzzleTrapTarget, error) {
-	if !kind.judges() {
+func (s *Service) checkOnWrongTrap(ctx context.Context, tx pgx.Tx, campaignID string, kind puzzlekinds.Kind, t *playv1.PuzzleTrapTarget) (*playv1.PuzzleTrapTarget, error) {
+	if !kind.Judges() {
 		return nil, onWrongInvalid("on_wrong.trap", "this kind has no wrong move to fire a trap")
 	}
 	if s.traps == nil {

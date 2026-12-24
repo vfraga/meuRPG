@@ -108,7 +108,7 @@ func (s *Service) conditionsWrite(ctx context.Context, c *combatTx, call conditi
 	ev := actionEvent{Round: c.enc.Round, Secret: target.Hidden, Actor: target.ID}
 	changed := false
 	if call.set {
-		if changed, err = s.markConditions(ctx, c, &target, call.conditions, &ev); err != nil {
+		if changed, err = s.markConditions(ctx, c, cs, &target, call.conditions, &ev); err != nil {
 			return nil, err
 		}
 	}
@@ -132,9 +132,9 @@ func (s *Service) conditionsWrite(ctx context.Context, c *combatTx, call conditi
 
 // markConditions stores the conditions the master gave, when they differ from what the
 // combatant carries, and tells ev what they were. It says whether it changed anything.
-func (s *Service) markConditions(ctx context.Context, c *combatTx, target *playdb.Combatant, conditions []string, ev *actionEvent) (bool, error) {
+func (s *Service) markConditions(ctx context.Context, c *combatTx, cs []playdb.Combatant, target *playdb.Combatant, conditions []string, ev *actionEvent) (bool, error) {
 	condBefore := target.Conditions
-	conditions, err := s.withoutDerivedDeaf(ctx, c, *target, conditions)
+	conditions, err := s.withoutDerivedDeaf(ctx, c, cs, *target, conditions)
 	if err != nil {
 		return false, err
 	}
@@ -169,7 +169,7 @@ func (s *Service) markConditions(ctx context.Context, c *combatTx, target *playd
 // The condition a Silence gives is read from the zone and never stored, so it ends with the zone or the step out.
 // A real deafened the master adds inside a Silence is dropped without a word, and is lost once the creature leaves:
 // the derived condition and the stored one cannot be told apart, and the master may add it again outside.
-func (s *Service) withoutDerivedDeaf(ctx context.Context, c *combatTx, target playdb.Combatant, conditions []string) ([]string, error) {
+func (s *Service) withoutDerivedDeaf(ctx context.Context, c *combatTx, cs []playdb.Combatant, target playdb.Combatant, conditions []string) ([]string, error) {
 	if !slices.Contains(conditions, conditionDeafened) || slices.Contains(target.Conditions, conditionDeafened) {
 		return conditions, nil
 	}
@@ -177,7 +177,7 @@ func (s *Service) withoutDerivedDeaf(ctx context.Context, c *combatTx, target pl
 	if err != nil {
 		return nil, err
 	}
-	if !silencedBy(zs, target) {
+	if !silencedBy(zs, boardOf(c.enc), cs, target) {
 		return conditions, nil
 	}
 	return slices.DeleteFunc(slices.Clone(conditions), func(k string) bool { return k == conditionDeafened }), nil

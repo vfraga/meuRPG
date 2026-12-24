@@ -438,7 +438,7 @@ func checkAbilityOf(skill string) string {
 
 // stateNotes are the notes of the conditions and the effects that give a combatant's ability
 // check advantage or disadvantage now (SaveMode, for an ability check).
-func (s *Service) stateNotes(ctx context.Context, tx pgx.Tx, campaignID string, q *playdb.Queries, enc playdb.Encounter, who playdb.Combatant, skill string) ([]rollNote, error) {
+func (s *Service) stateNotes(ctx context.Context, tx pgx.Tx, campaignID string, q *playdb.Queries, enc playdb.Encounter, who playdb.Combatant, skill string, cs []playdb.Combatant) ([]rollNote, error) {
 	// The sheet's traits: heavy armor takes the Rage's benefits away, and some armor gives
 	// disadvantage on Dexterity (Stealth) (SRD 5.1, "Armor").
 	sheet, err := s.sheetOf(ctx, tx, campaignID, who)
@@ -449,7 +449,7 @@ func (s *Service) stateNotes(ctx context.Context, tx pgx.Tx, campaignID string, 
 	if err != nil {
 		return nil, err
 	}
-	sun, err := s.sunlightOf(ctx, q, enc)
+	sun, err := s.sunlightOf(ctx, q, enc, cs)
 	if err != nil {
 		return nil, err
 	}
@@ -458,7 +458,7 @@ func (s *Service) stateNotes(ctx context.Context, tx pgx.Tx, campaignID string, 
 		StealthArmor: skill == skillStealth && sheet.Traits.StealthDisadvantage, Perception: skill == skillPercept,
 	}
 	// What the roller may not read is told by the rule the other checks use (an effect the master hides, a condition it gives, the sun).
-	hide := hiddenToRoller(states, who)
+	hide := hiddenToRoller(states, who, nil)
 	var out []rollNote
 	for _, src := range combat.SaveMode(scene) {
 		if note, ok := checkSourceNotes[src.Kind]; ok {
@@ -477,7 +477,7 @@ func (s *Service) stateNotes(ctx context.Context, tx pgx.Tx, campaignID string, 
 // Frightened, SRD 5.1 Conditions; a raging barbarian's Strength) and the Helps that hold for
 // the task (SRD 5.1, "Help").
 func (s *Service) checkSources(ctx context.Context, tx pgx.Tx, campaignID string, q *playdb.Queries, enc playdb.Encounter, who playdb.Combatant, skill string, cs []playdb.Combatant) ([]rollNote, error) {
-	out, err := s.stateNotes(ctx, tx, campaignID, q, enc, who, skill)
+	out, err := s.stateNotes(ctx, tx, campaignID, q, enc, who, skill, cs)
 	if err != nil {
 		return nil, err
 	}

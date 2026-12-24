@@ -33,10 +33,10 @@ func auraMark(st playdb.CombatantState) (rules.EffectModifier, bool) {
 }
 
 // auraReaches says the creature is one the aura of the bearer reaches: on the side it names, in the radius. The
-// sides are the combat's (Side), as Pack Tactics reads them. Distance is the map's, from the bearer's square;
+// sides are the combat's (Side), as Pack Tactics reads them. Distance is the map's, between the spaces of the two;
 // without a square for either (no grid, or a creature not on the map) nobody is reached but the bearer (of a self or an
 // allies aura), and the master judges (RN-25).
-func auraReaches(a rules.EffectModifier, bearer, c playdb.Combatant) bool {
+func auraReaches(cs []playdb.Combatant, a rules.EffectModifier, bearer, c playdb.Combatant) bool {
 	if c.Dismissed {
 		return false
 	}
@@ -58,7 +58,7 @@ func auraReaches(a rules.EffectModifier, bearer, c playdb.Combatant) bool {
 	default:
 		return false
 	}
-	d, ok := distanceFt(bearer, c)
+	d, ok := distanceFt(cs, bearer, c)
 	return ok && int(d) <= a.RadiusFt
 }
 
@@ -128,7 +128,7 @@ func (a aura) spread(cs []playdb.Combatant, v *combatViewer, reached map[[2]stri
 		source = a.bearer.ID + "|" + source // two bearers of one feature each give; one bearer's two effects give once
 	}
 	for _, c := range cs {
-		if !auraReaches(a.mark, a.bearer, c) || reached[[2]string{c.ID, source}] {
+		if !auraReaches(cs, a.mark, a.bearer, c) || reached[[2]string{c.ID, source}] {
 			continue
 		}
 		reached[[2]string{c.ID, source}] = true

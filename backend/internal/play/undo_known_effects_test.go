@@ -87,7 +87,8 @@ var leftByACastWhoseSaveSpendsResistance = slices.Concat(
 	deltaOf("+", "caio master", "", `log R1 EFFECT id=# Brisa>Toren effect=COMBAT_LOG_EFFECT_CHANGE_ENDED/concentration`),
 	deltaOf("+", "db", "combatants[#].", `concentration_spell=<nil>`),
 	deltaOf("+", "master", "", `log R1 CONDITIONS_CHANGED id=# >Brisa undoable | log R1 HIT_POINTS_ADJUSTED id=# >Goblin hidden | log.undoable=#`),
-	deltaOf("-", "ana bia caio master", "combat.combatants[2].", `concentrationSpell=spell:resistance | concentrationSpellNamePt=Resistência`),
+	deltaOf("-", "ana bia caio master", "combat.combatants[2].", `concentrating=true | concentrationSpell=spell:resistance | concentrationSpellNamePt=Resistência`),
+	deltaOf("-", "master", "combat.combatants[2].", `concentrationNameSeen=true`),
 	deltaOf("-", "caio master", "combat.combatants[1].effects[0].", `
 		casterId=# | clockTextPt=Restam 10 rodadas: acaba no turno de Brisa, na rodada 11. | concentration=true
 		durationKind=EFFECT_DURATION_KIND_ROUNDS | encounterId=# | endsAt=set | groupId=# | id=#
@@ -143,7 +144,8 @@ func TestUndoOfACastWhoseSaveSpendsResistance(t *testing.T) {
 var leftByAreaDamageThatEndsAnotherTargetsConcentration = slices.Concat(
 	deltaOf("+", "ana bia caio master", "", `log R1 CONDITIONS_CHANGED id=# >Goblin 2`),
 	deltaOf("+", "db", "combatants[#].", `concentration_spell=<nil>`),
-	deltaOf("-", "ana bia caio master", "combat.combatants[4].", `concentrationSpell=spell:hold-person | concentrationSpellNamePt=Imobilizar Pessoa`),
+	deltaOf("-", "ana bia caio master", "combat.combatants[4].", `concentrating=true`),
+	deltaOf("-", "master", "combat.combatants[4].", `concentrationNameSeen=false | concentrationSpell=spell:hold-person | concentrationSpellNamePt=Imobilizar Pessoa`),
 	deltaOf("-", "db", "combatants[#].", `concentration_spell=spell:hold-person`),
 )
 

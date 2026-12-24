@@ -18,7 +18,7 @@ const (
 	Wall Why = "wall"
 	// Creature is a creature on the square.
 	Creature Why = "creature"
-	// Unavailable is a refusal that names no cause.
+	// Unavailable is a cause no reader is told: a refusal that names none, or a space past the edge.
 	Unavailable Why = "unavailable"
 )
 
@@ -37,6 +37,8 @@ type Facts struct {
 	Accepted bool
 	// Far and Unseen are the reach and the sight of the caster.
 	Far, Unseen bool
+	// OffMap is a part of the caster's space past the edge of the map, which everybody sees.
+	OffMap bool
 	// Wall is a wall that is there; KnownWall one on the terrain the player knows.
 	Wall, KnownWall bool
 	// Taken is a creature that is there; SeenTaken one the player sees.
@@ -45,13 +47,15 @@ type Facts struct {
 
 // Judge answers one of three: free (false, ""), refused (true, why), with nothing spent, or a cast that fails
 // (false, why). A refusal is Wall or Creature for the master, whom the caller warns of the reach and for whom it never
-// sets Far, and Far or Unavailable for a player.
+// sets Far, and Far or Unavailable for a player. A space past the edge is Unavailable for both.
 func Judge(f Facts) (refused bool, why Why) {
 	switch {
 	case f.Accepted:
 		return false, f.blocks()
 	case f.Far:
 		return true, Far
+	case f.OffMap:
+		return true, Unavailable
 	case f.Master:
 		why = f.blocks()
 		return why == Wall || why == Creature, why
@@ -68,6 +72,8 @@ func (f Facts) blocks() Why {
 		return Far
 	case f.Unseen && !f.Master:
 		return Unseen
+	case f.OffMap:
+		return Unavailable
 	case f.Wall:
 		return Wall
 	case f.Taken:

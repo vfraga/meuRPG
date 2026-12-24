@@ -15,7 +15,9 @@ export interface MoveSummary {
   readonly warning: string;
   /** The known trap this square is inside ("Fosso escondido"), or ''. */
   readonly trap: string;
-  /** What swimming, climbing and crawling add to the cost, each with its word, as the server counted them; absent when none. */
+  /** The move ends squeezing, or pays for it: the warning under the card says what that does. */
+  readonly squeeze?: boolean;
+  /** What swimming, climbing, crawling and squeezing add to the cost, each with its word, as the server counted them; absent when none. */
   readonly extra?: { readonly parts: readonly ExtraPart[]; readonly note: string };
 }
 
@@ -62,6 +64,12 @@ export interface MoveSummary {
         <p class="mr-visually-hidden" role="status"></p>
       }
     }
+    @if (summary().kind === 'ok' && summary().squeeze) {
+      <div role="status" class="mr-notice mr-notice--warning" data-testid="squeeze-warning">
+        <mat-icon aria-hidden="true">compress</mat-icon>
+        <p><b>Você só passa espremendo-se.</b> Ali seus ataques têm desvantagem e os ataques contra você têm vantagem.</p>
+      </div>
+    }
     @if (summary().kind === 'ok' && summary().warning) {
       @if (chosen()) {
         <!-- A jump with Desengajar chosen: the action is spent when the jump is made, so it can still be taken back. -->
@@ -107,6 +115,7 @@ export class MoveStatus {
     swim: 'waves',
     climb: 'keyboard_double_arrow_up',
     crawl: '',
+    squeeze: 'compress',
   };
   readonly summary = input.required<MoveSummary>();
   readonly canDisengage = input(false);

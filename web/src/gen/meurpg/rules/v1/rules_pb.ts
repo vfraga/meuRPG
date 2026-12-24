@@ -9057,9 +9057,10 @@ export const MountRefusalSchema: GenEnum<MountRefusal> = /*@__PURE__*/
 
 /**
  * CreatureSize is a creature's size in the SRD's order. It decides whether a
- * combatant may pass a hostile creature (two sizes apart) and share a square
- * (only Tiny with Tiny); every combatant still occupies one square, Large or
- * not. UNSPECIFIED counts as MEDIUM.
+ * combatant may pass a hostile creature (two sizes apart), whether it may share
+ * a square (only Tiny with Tiny) and the space it takes on the grid: 1 square up
+ * to Medium, 2 by 2 for Large, 3 by 3 for Huge and 4 by 4 for Gargantuan (a
+ * rider takes its mount's). UNSPECIFIED counts as MEDIUM.
  *
  * @generated from enum meurpg.rules.v1.CreatureSize
  */

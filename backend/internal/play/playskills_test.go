@@ -6,13 +6,14 @@ import (
 	"testing"
 
 	"github.com/PuraFome/meuRPG/backend/internal/platform/scenariotest"
+	"github.com/PuraFome/meuRPG/backend/internal/play/shaping"
 )
 
 // TestPlaySkillListMatchesTheEngine pins the closed list of skills the scenario parse accepts to the engine's map.
 func TestPlaySkillListMatchesTheEngine(t *testing.T) {
 	t.Parallel()
 	var want []string
-	for k := range skillAbilities {
+	for k := range shaping.SkillAbilities {
 		want = append(want, k)
 	}
 	sort.Strings(want)

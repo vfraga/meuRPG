@@ -483,7 +483,7 @@ func TestQuietSave_AnotherPlayerSeesTheCreature(t *testing.T) {
 	})
 	f.h.roller.queue(1)
 	f.mustAddMonsters(t, e, func(r *playv1.AddMonstersRequest) {
-		r.CreatureKey, r.Count, r.Name, r.Hidden = adultRedDragon, 1, "Draco", new(false)
+		r.CreatureKey, r.Count, r.Name, r.Hidden = vampireKey, 1, "Draco", new(false)
 	})
 	f.begin(t, f.get(t, f.master))
 	f.put(t, "Draco", 17, 3)

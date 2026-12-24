@@ -5,12 +5,14 @@
 package freeroll
 
 import (
+	"crypto/sha256"
 	"encoding/json"
 	"fmt"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
+	"uuid"
 
 	"google.golang.org/protobuf/types/known/timestamppb"
 
@@ -200,4 +202,16 @@ func Decode(payload []byte, into *Event) error {
 		return fmt.Errorf("read a free roll event: %w", err)
 	}
 	return nil
+}
+
+// Key turns a member's key (1 to 64 characters) into the UUID the session_events column
+// keeps: a hash of the member and the key, so two members may use the same text and one member's
+// key is unique in the session.
+func Key(userID, key string) string {
+	sum := sha256.Sum256([]byte(userID + ":" + key))
+	var id uuid.UUID
+	copy(id[:], sum[:])
+	id[6] = id[6]&0x0f | 0x50 // version 5 (a name-based hash)
+	id[8] = id[8]&0x3f | 0x80 // variant of RFC 9562
+	return id.String()
 }

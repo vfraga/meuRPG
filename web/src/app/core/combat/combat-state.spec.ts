@@ -1,4 +1,5 @@
 import {
+  type Combatant,
   CombatantKind,
   CombatantState,
   EncounterMode,
@@ -141,6 +142,62 @@ describe('CombatState', () => {
     state.apply(encounter({ combatants: [combatant({ id: 'a', label: 'A', placed: false })] }));
     expect(state.applyMove({ encounterId: 'enc', combatantId: 'a', col: 7, row: 8 })).toBe(true);
     expect(state.encounter()?.combatants[0]).toMatchObject({ placed: true, col: 7, row: 8 });
+  });
+
+  describe('the squeeze of a creature moved in place', () => {
+    const squares = [{ col: 1, row: 1 }] as Combatant['squeezedSquares'];
+    const squeezed = () =>
+      combatant({
+        id: 'o',
+        label: 'Ogro',
+        col: 1,
+        row: 1,
+        spaceSquares: 2,
+        squeezed: true,
+        squeezedSquares: squares,
+      });
+    const move = (state: CombatState, col: number) =>
+      state.applyMove({ encounterId: 'enc', combatantId: 'o', col, row: 1 });
+    const seen = (state: CombatState) => {
+      const c = state.encounter()?.combatants[0];
+      return [c?.squeezed, c?.squeezedSquares.length];
+    };
+
+    it('lets it go at a new square, and brings it back when the creature is put back', () => {
+      const state = new CombatState();
+      state.apply(encounter({ combatants: [squeezed()] }));
+      move(state, 5);
+      expect(seen(state)).toEqual([false, 0]);
+      move(state, 8);
+      expect(seen(state)).toEqual([false, 0]);
+      move(state, 1);
+      expect(seen(state)).toEqual([true, 1]);
+    });
+
+    it('keeps it on the same square', () => {
+      const state = new CombatState();
+      state.apply(encounter({ combatants: [squeezed()] }));
+      move(state, 1);
+      expect(seen(state)).toEqual([true, 1]);
+    });
+
+    it('forgets it once the server has spoken', () => {
+      const state = new CombatState();
+      state.apply(encounter({ combatants: [squeezed()] }));
+      move(state, 5);
+      state.apply(
+        encounter({ revision: 2, combatants: [{ ...squeezed(), squeezed: false, col: 5 }] }),
+      );
+      move(state, 1);
+      expect(seen(state)[0]).toBe(false);
+
+      state.apply(encounter({ revision: 3, combatants: [squeezed()] }));
+      move(state, 5);
+      expect(state.applyRead(state.beginRead(), encounter({ combatants: [squeezed()] }))).toBe(
+        true,
+      );
+      expect(seen(state)).toEqual([true, 1]);
+    });
   });
 
   it('does not move a combatant in a combat without a map', () => {

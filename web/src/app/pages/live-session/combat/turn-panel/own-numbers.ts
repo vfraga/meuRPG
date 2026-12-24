@@ -6,6 +6,7 @@ import { freeText } from '../../../../core/combat/cast-flow';
 import { combatPool } from '../../../../core/combat/form-pool';
 import type { PactSlotsVm, SlotUsageVm } from '../../../../core/play/resource-usage.types';
 import { SlotDots } from '../../../../shared/slot-dots/slot-dots';
+import { armorClassNow } from '../../../../core/combat/combat-effects';
 
 /** The player's slots as the turn card reads them. */
 export interface OwnSlots {
@@ -33,8 +34,8 @@ export interface OwnHitPoints {
     @if (pvText(); as pv) {
       <span class="num"><mat-icon aria-hidden="true">favorite_border</mat-icon><b>PV {{ pv }}</b></span>
     }
-    @if (armorClass() !== null) {
-      <span class="num"><mat-icon aria-hidden="true">shield</mat-icon>CA {{ armorClass() }}</span>
+    @if (shownArmorClass() !== null) {
+      <span class="num"><mat-icon aria-hidden="true">shield</mat-icon>CA {{ shownArmorClass() }}</span>
     }
     @if (rows().length) {
       <span class="num" role="group" aria-label="Espaços de magia">
@@ -59,6 +60,12 @@ export class OwnNumbers {
   /** Where the numbers come from when the combatant has none: the player's vitals. */
   readonly hitPoints = input<OwnHitPoints | null>(null);
 
+  /** `armorClass` is without the bonus and the floor, which are the combatant's. */
+  protected readonly shownArmorClass = computed(() => {
+    const base = this.armorClass();
+    const own = this.own();
+    return base === null ? null : armorClassNow(base, own.armorClassBonus, own.armorClassMin);
+  });
   protected readonly pvText = computed(() => {
     const pool = combatPool(this.own()) ?? this.hitPoints();
     return pool ? `${pool.current} de ${pool.max}` : '';

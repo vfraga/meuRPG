@@ -10,6 +10,8 @@ export interface ActionTargetRow {
   readonly note: string;
   readonly far: boolean;
   readonly checked: boolean;
+  /** "Espremido", for a creature that squeezes. */
+  readonly squeezed?: string;
 }
 
 /** "Quem a ação atinge": a check row for each creature. One beyond the distance says so with the gavel and can be ticked. */
@@ -25,7 +27,7 @@ export interface ActionTargetRow {
           <li class="targets__row">
             <app-check-box
               [checked]="r.checked"
-              [label]="'Alvo: ' + r.label + (r.note ? ', ' + r.note : '')"
+              [label]="boxName(r)"
               (toggle)="picked.emit(r.id)"
             />
             <span class="targets__who" aria-hidden="true">
@@ -38,6 +40,9 @@ export interface ActionTargetRow {
                   {{ r.note }}
                 </span>
               }
+              @if (r.squeezed) {
+                <span class="squeezed"><mat-icon>compress</mat-icon>{{ r.squeezed }}</span>
+              }
             </span>
           </li>
         }
@@ -45,6 +50,20 @@ export interface ActionTargetRow {
     </div>
   `,
   styles: `
+    .squeezed {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: var(--mr-font-13);
+      font-weight: 700;
+
+      .mat-icon {
+        width: 14px;
+        height: 14px;
+        font-size: var(--mr-font-14);
+      }
+    }
+
     .targets {
       display: flex;
       flex-direction: column;
@@ -104,4 +123,8 @@ export class ActionTargetRows {
   readonly heading = input.required<string>();
   readonly rows = input.required<readonly ActionTargetRow[]>();
   readonly picked = output<string>();
+
+  protected boxName(r: ActionTargetRow): string {
+    return ['Alvo: ' + r.label, r.note, r.squeezed].filter(Boolean).join(', ');
+  }
 }

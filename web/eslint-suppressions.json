@@ -1154,7 +1154,7 @@
   },
   "src/app/pages/live-session/combat/combat-map-card/combat-map-card.html": {
     "@angular-eslint/template/cyclomatic-complexity": {
-      "count": 24
+      "count": 22
     }
   },
   "src/app/pages/live-session/combat/combat-map-card/combat-map-card.ts": {
@@ -2059,14 +2059,11 @@
   },
   "src/app/shared/combat-map/combat-map.html": {
     "@angular-eslint/template/cyclomatic-complexity": {
-      "count": 6
+      "count": 4
     }
   },
   "src/app/shared/combat-map/combat-map.ts": {
     "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    },
-    "@typescript-eslint/no-magic-numbers": {
       "count": 1
     }
   },

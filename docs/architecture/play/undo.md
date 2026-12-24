@@ -30,6 +30,7 @@ The infusion events (`infusion_infused`, `infusion_moved`, `infusion_ended`) are
 The line of a Parry the server used on an attack is written just before the attack's event, and the undo of the attack takes it back with the attack and gives the creature its reaction back.
 The master's choice of a monster's Parry mode (`monster_reaction_mode_set`) never closes the chain: the undo goes on to the action before it.
 The master's switch of the sunlight (`sunlight_set`, secret, no log line) is the same: it never closes the chain.
+So is the master's choice of who reads a concentration's name (`concentration_name_set`, secret, no log line).
 A changed prepared list (`character_spells_prepared`) is the sheet's, not the combat's: it never closes the chain, and an undo does not take it back.
 The drop of a held roll (`held_roll_dropped`, secret, no log line) is not one of the events the undo reads: `ListRecentSessionEvents` leaves it out, so no rule of the chain and no walk over the older events meets it.
 Any later event that is not undoable leaves `NOTHING_TO_UNDO`, because undoing over it would stop being a restoration of what was before.

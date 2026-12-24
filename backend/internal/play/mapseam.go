@@ -68,8 +68,9 @@ func (s *Service) CombatPositions(ctx context.Context, tx pgx.Tx, campaignID, ma
 		conn = tx // inside the caller's transaction: no second connection (plain SQL, so not queriesIn)
 	}
 	rows, err := conn.Query(ctx, `
-		SELECT c.character_id, c.kind, c.grid_col, c.grid_row, c.creature_id, c.dismissed
+		SELECT c.character_id, c.kind, c.grid_col, c.grid_row, c.creature_id, c.dismissed, COALESCE(m.size, c.size)
 		FROM combatants AS c
+		LEFT JOIN combatants AS m ON m.id = c.mounted_on_id AND NOT m.hidden
 		JOIN encounters AS e ON e.id = c.encounter_id
 		JOIN game_sessions AS g ON g.id = e.game_session_id
 		WHERE g.campaign_id = $1 AND e.map_id = $2 AND e.status <> 'ended'`, campaignID, mapID)
@@ -77,13 +78,13 @@ func (s *Service) CombatPositions(ctx context.Context, tx pgx.Tx, campaignID, ma
 		return link.CombatPositions{}, fmt.Errorf("read the combatants' squares: %w", err)
 	}
 	defer rows.Close()
-	out := link.CombatPositions{Positions: map[string]grid.Square{}, Creatures: map[string]grid.Square{}}
+	out := link.CombatPositions{Positions: map[string]grid.Square{}, Creatures: map[string]grid.Square{}, Spaces: map[string]grid.Space{}}
 	for rows.Next() {
-		var id, kind string
+		var id, kind, size string
 		var col, row *int32
 		var creature *string
 		var dismissed bool
-		if err := rows.Scan(&id, &kind, &col, &row, &creature, &dismissed); err != nil {
+		if err := rows.Scan(&id, &kind, &col, &row, &creature, &dismissed, &size); err != nil {
 			return link.CombatPositions{}, fmt.Errorf("read a combatant's square: %w", err)
 		}
 		out.Running = true
@@ -92,11 +93,13 @@ func (s *Service) CombatPositions(ctx context.Context, tx pgx.Tx, campaignID, ma
 		// their own ID). A light an NPC carries stays on its token during a combat.
 		if kind == "player" && col != nil && row != nil {
 			out.Positions[id] = grid.Square{Col: int(*col), Row: int(*row)}
+			spaceSeam(out.Spaces, id, out.Positions[id], size)
 		}
 		// A creature has its own ID (a dismissed one is out of the fight and has no
 		// square): the familiar's eyes see from it (MR-037).
 		if kind == "creature" && creature != nil && !dismissed && col != nil && row != nil {
 			out.Creatures[*creature] = grid.Square{Col: int(*col), Row: int(*row)}
+			spaceSeam(out.Spaces, *creature, out.Creatures[*creature], size)
 		}
 	}
 	if err := rows.Err(); err != nil {
@@ -106,6 +109,13 @@ func (s *Service) CombatPositions(ctx context.Context, tx pgx.Tx, campaignID, ma
 		return link.CombatPositions{}, err
 	}
 	return out, nil
+}
+
+// spaceSeam keeps the space of one that takes more than one square.
+func spaceSeam(out map[string]grid.Space, id string, at grid.Square, size string) {
+	if s := grid.SpaceOf(at, sizeToGrid[sizeKey(size)]); s.Side > 1 {
+		out[id] = s
+	}
 }
 
 // sightZonesOn adds to the answer the squares of the combat's zones that change what is seen: the clouds and the

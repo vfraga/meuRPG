@@ -1,17 +1,17 @@
 package play
 
 import (
+	"cmp"
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
 	"slices"
-	"strings"
 	"time"
 	"uuid"
+
+	"github.com/PuraFome/meuRPG/backend/internal/play/shaping"
 
 	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
@@ -25,6 +25,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/rulewarn"
+	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
 )
 
@@ -121,16 +122,18 @@ const (
 // The kinds of migration 00090. Traps and treasure are written by package maps through
 // AppendEvent, the rest by this package.
 const (
-	eventTrapNoticed        = "trap_noticed"
-	eventTrapSearched       = "trap_searched"
-	eventTrapTriggered      = "trap_triggered"
-	eventTrapDisarmed       = "trap_disarmed"
-	eventTrapRevealed       = "trap_revealed"
-	eventTreasureFound      = "treasure_found"
-	eventTreasureUnfound    = "treasure_unfound"
-	eventCoverSet           = "cover_set"
-	eventSideSet            = "side_set"
-	eventOpportunityOffered = "opportunity_offered"
+	eventTrapNoticed     = "trap_noticed"
+	eventTrapSearched    = "trap_searched"
+	eventTrapTriggered   = "trap_triggered"
+	eventTrapDisarmed    = "trap_disarmed"
+	eventTrapRevealed    = "trap_revealed"
+	eventTreasureFound   = "treasure_found"
+	eventTreasureUnfound = "treasure_unfound"
+	eventCoverSet        = "cover_set"
+	eventSideSet         = "side_set"
+	// The master chose who reads the name of a combatant's concentration (SetConcentrationNameSeen).
+	eventConcentrationNameSet = "concentration_name_set"
+	eventOpportunityOffered   = "opportunity_offered"
 	// eventHiddenRevealAnswered is the master's answer to the question an area spell
 	// of a player left (hidden_reveals): reveal the hidden creatures it hit, or keep
 	// them hidden.
@@ -179,6 +182,9 @@ type combatWrite struct {
 	hash        *string
 	kind        string
 	encounterID string
+	// sightOf is the combat whose sight a change that names none (encounterID) reads: a Wild Shape is made for a
+	// character, and the area that follows it may catch creatures.
+	sightOf string
 	// altKind is the other kind the change may write instead of kind (EndTurn
 	// writes turn_part_ended when the turn does not pass yet): a retry of the
 	// change under the same key may find either.
@@ -217,6 +223,8 @@ type combatTx struct {
 	// that it answers a window that holds nothing (combat_quiet_save.go).
 	roller              string
 	lateAnswer, unheard bool
+	// dealer is who dealt the damage that is landing, empty for one with no attacker.
+	dealer string
 	// meta is the Metamagic of the casting in progress (nil without it).
 	meta *castMeta
 	// sculpted are the creatures the caster's Sculpt Spells spares in the casting in
@@ -294,6 +302,8 @@ type combatTx struct {
 	// change answered, for the sentence of the windows it closed; tellIDs are the
 	// combatants whose character vitals a replayed action changed.
 	reactionNotes []reactionNote
+	// held are the combatants windowToAnswer read, for a reading that asks for a rider's mount.
+	held []playdb.Combatant
 	// landed are the riders a dismount or a fall of a window took off their mounts, told to the streams and the fog after the commit.
 	landed []riderLanded
 	replay *replayState
@@ -307,6 +317,8 @@ type combatTx struct {
 	// cutCheck and cutCheckTotal are the group and total of a check a Cutting Words die came off in this change.
 	cutCheck      string
 	cutCheckTotal int32
+	// spaceTerrain is the terrain the spaces are worked out on, once read (standingNow); nil again when a door opens.
+	spaceTerrain *grid.Terrain
 	// warn collects the rules a master's change breaks (combat_warning.go).
 	warn rulewarn.Collector
 }
@@ -547,16 +559,7 @@ func (s *Service) tellReplayed(h *hints, w combatWrite, res combatResult) {
 	})
 }
 
-// storedEncounterID is the combat a stored event names in its payload, empty when it names none.
-func storedEncounterID(payload []byte) string {
-	var ev struct {
-		EncounterID string `json:"encounter_id"`
-	}
-	if json.Unmarshal(payload, &ev) != nil {
-		return ""
-	}
-	return ev.EncounterID
-}
+var storedEncounterID = shaping.StoredEncounterID
 
 // tellCombatAgain is the after-commit step of a replay: it reads the combat as it stands and tells the vitals of its players,
 // its open reaction windows and the fog of its map. A replay of a change only the master reads (secret: the stored event is
@@ -659,25 +662,42 @@ func (s *Service) openChange(ctx context.Context, tx pgx.Tx, h *hints, q *playdb
 	if c.rules, err = s.tableRules(ctx, tx, w.m.CampaignID); err != nil {
 		return nil, err
 	}
-	if w.encounterID == "" {
+	id := cmp.Or(w.encounterID, w.sightOf)
+	if id == "" {
 		return c, nil
 	}
-	c.enc, err = q.GetEncounterInSession(ctx, playdb.GetEncounterInSessionParams{GameSessionID: session.ID, ID: w.encounterID})
+	enc, err := q.GetEncounterInSession(ctx, playdb.GetEncounterInSessionParams{GameSessionID: session.ID, ID: id})
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, connect.NewError(connect.CodeNotFound, errors.New("encounter not found"))
 	}
 	if err != nil {
 		return nil, fmt.Errorf("find the encounter: %w", err)
 	}
-	if sight != nil && c.enc.Revision != sight.rev {
+	if sight != nil && enc.Revision != sight.rev {
 		return nil, errSightStale
 	}
-	return c, nil
+	if w.encounterID == "" {
+		return c, nil
+	}
+	c.enc = enc
+	return c, s.settleSpaces(ctx, c) // the terrain may have changed since the last change
 }
 
 // settleChange follows what the change did through the rest of the combat, before the
 // change's own event is written.
 func (s *Service) settleChange(ctx context.Context, c *combatTx) error {
+	// Where the change left the creatures, for what follows and, once a rider may have fallen, for who reads next.
+	if err := s.settleSpaces(ctx, c); err != nil {
+		return err
+	}
+	if err := s.settleRest(ctx, c); err != nil {
+		return err
+	}
+	return s.settleSpaces(ctx, c)
+}
+
+// settleRest is settleChange between the two times the spaces are worked out.
+func (s *Service) settleRest(ctx context.Context, c *combatTx) error {
 	// A change to a combatant's hit points may defeat a creature or give one back
 	// (MR-037): the creatures follow.
 	if err := s.syncCreatures(ctx, c); err != nil {
@@ -748,6 +768,30 @@ func withEndedEffects(c *combatTx, payload any) any {
 	return ev
 }
 
+// endedMark is how much the change had ended at one point of it (withEndedEffects).
+type endedMark struct{ effects, lines, followUps, followUpLines, temp int }
+
+func (c *combatTx) endedMark() endedMark {
+	return endedMark{len(c.endedEffects), len(c.endedLines), len(c.followUps), len(c.followUpLines), len(c.tempCleared)}
+}
+
+// takeEnded puts in a replayed action's event what the replay ended, for the undo of that action, and takes it
+// out of the change, so that the answer's event does not put it back a second time. A kind with no undo leaves it.
+func (c *combatTx) takeEnded(m endedMark, ev actionEvent) any {
+	if !slices.Contains(undoableKinds, c.kind) {
+		return ev
+	}
+	if len(c.endedEffects) > m.effects {
+		ev.Restore, ev.EndedLines = c.endedEffects[m.effects:], c.endedLines[m.lines:]
+		ev.FollowUps, ev.FollowUpLines = c.followUps[m.followUps:], c.followUpLines[m.followUpLines:]
+		ev.TempCleared = c.tempCleared[m.temp:]
+	}
+	c.endedEffects, c.endedLines = slices.Clip(c.endedEffects[:m.effects]), slices.Clip(c.endedLines[:m.lines])
+	c.followUps, c.followUpLines = slices.Clip(c.followUps[:m.followUps]), slices.Clip(c.followUpLines[:m.followUpLines])
+	c.tempCleared = slices.Clip(c.tempCleared[:m.temp])
+	return ev
+}
+
 // combatEventNames are the names of the combat's log events, where the kind
 // of the session event does not already read well as `combat.<kind>`.
 var combatEventNames = map[string]string{
@@ -799,17 +843,6 @@ func (s *Service) logCombatEvent(ctx context.Context, res combatResult) {
 // event under that is undoHelpersBudget (combat_event_budget.go).
 const eventPayloadBudget = 3500
 
-// fitPrefix is how many of the first n items fit: the largest count from 1 to n
-// for which fits is true (1 when none does: an item cannot be split further).
-func fitPrefix(n int, fits func(count int) bool) int {
-	for count := n; count > 1; count-- {
-		if fits(count) {
-			return count
-		}
-	}
-	return min(n, 1)
-}
-
 // insertEvent appends a session event inside the change's transaction. A firing
 // of a trap whose caught creatures do not fit one event is written as several
 // (insertFiringInParts).
@@ -855,20 +888,8 @@ func insertEventID(ctx context.Context, c *combatTx, kind string, actor, key *st
 	return insertRaw(ctx, c, kind, actor, key, body)
 }
 
-// requestHash is the request hash of a change whose handler builds its inputs apart from the
-// request message: the hash of the values that tell it from another change, in order.
-func requestHash(parts ...string) *string {
-	sum := sha256.Sum256([]byte(strings.Join(parts, "\x00")))
-	h := hex.EncodeToString(sum[:])
-	return &h
-}
-
-// hashDiffers says whether the hash kept with an event is not the request's: a change that
-// reuses a key for another request. An event from before the hash was kept has none, and is
-// replayed as it was.
-func hashDiffers(stored, hash *string) bool {
-	return stored != nil && (hash == nil || *stored != *hash)
-}
+// The request hash of a change and whether a kept one differs (play/shaping).
+var requestHash, hashDiffers = shaping.RequestHash, shaping.HashDiffers
 
 // hashOf is the request hash to keep with an event: the change's own, on the event that
 // carries its key.
@@ -928,7 +949,7 @@ func insertFiringInParts(ctx context.Context, c *combatTx, kind string, actor, k
 			return err == nil && len(body) <= eventPayloadBudget
 		}
 	}
-	n := fitPrefix(len(caught), size(ev, *ev.Trap, 0))
+	n := shaping.FitPrefix(len(caught), size(ev, *ev.Trap, 0))
 	body, _, err := with(ev, *ev.Trap, 0, n)
 	if err != nil {
 		return "", err
@@ -944,7 +965,7 @@ func insertFiringInParts(ctx context.Context, c *combatTx, kind string, actor, k
 	part := actionEvent{Round: ev.Round, Secret: ev.Secret, Fogged: ev.Fogged, SeenBy: ev.SeenBy, Actor: ev.Actor}
 	trap := trapFireEvent{PointID: ev.Trap.PointID, MapID: ev.Trap.MapID, Manual: ev.Trap.Manual, ExtendsID: group, Part: true}
 	for at := n; at < len(caught); at += n {
-		n = fitPrefix(len(caught)-at, size(part, trap, at))
+		n = shaping.FitPrefix(len(caught)-at, size(part, trap, at))
 		body, _, err := with(part, trap, at, at+n)
 		if err != nil {
 			return "", err
@@ -1070,7 +1091,10 @@ func listCombatants(ctx context.Context, c *combatTx) ([]playdb.Combatant, error
 	if err != nil {
 		return nil, fmt.Errorf("list the combatants: %w", err)
 	}
-	return cs, nil
+	if c.svc == nil {
+		return cs, nil
+	}
+	return c.svc.standingNow(ctx, c, cs) // a move of this change may have left a row behind
 }
 
 // touch bumps the encounter's revision, as every change of a combat does, and keeps

@@ -65,6 +65,8 @@ import { ReleaseBandView } from '../release-band/release-band';
 import { CheckRow } from '../../../../shared/form-fields/check-row';
 import { MultiRoll } from '../../../../shared/multi-roll/multi-roll';
 import { RollModePicker } from '../roll-mode/roll-mode-picker';
+import { WeaponLine } from '../../casting/weapon-line';
+import { WeaponPicker } from '../../casting/weapon-picker';
 import { isPlayer } from '../../../../core/combat/combat-view';
 import {
   type FavorCircumstances,
@@ -77,6 +79,8 @@ import { CastArea } from './cast-area';
 import { CastCaller } from './cast-caller';
 import { CastChoices } from './cast-choices';
 import { CastDamage } from './cast-damage';
+import { CastDuplicates } from './cast-duplicates';
+import { DuplicateDie } from '../duplicates/duplicate-die';
 import { D20_FIELDS, CastMode } from './cast-mode';
 import { CastQuestions } from './cast-questions';
 import { CastResult, CastSlots } from './cast-result';
@@ -119,6 +123,7 @@ let nextId = 0;
     AreaMap,
     AreaStep,
     WallControls,
+    DuplicateDie,
     CastResult,
     CastSlots,
     CastTargets,
@@ -141,6 +146,8 @@ let nextId = 0;
     SpellHelp,
     TableOptionPicker,
     TeleportMap,
+    WeaponLine,
+    WeaponPicker,
   ],
   templateUrl: './cast-sheet.html',
   styleUrl: './cast-sheet.scss',
@@ -259,6 +266,8 @@ export class CastSheet {
     changed: () => this.hooks.newCast(),
   });
   protected readonly md: CastMode = new CastMode(this.s, this.ch, this.hooks, this.fav);
+  /** The targets' duplicates (Reflexos): the notices, and the d20 typed for a single spell attack. */
+  protected readonly dups = new CastDuplicates(this.s, this.ch, () => this.md, this.canApp);
   /** The cast of a spell attack held for a question (Lucky's, then the Bardic Inspiration die's): the sheet asks it before
    * the result is told (`CastQuestions`). */
   protected readonly questions = new CastQuestions({
@@ -295,6 +304,7 @@ export class CastSheet {
       animator: this.animator,
       warning: inject(MasterWarning),
       fav: this.fav,
+      duplicates: this.dups,
       // Only a release has a window to lose: an ordinary cast shows every refusal's sentence.
       windowClosed: this.release ? () => this.watch?.closedByServer() : undefined,
       reactor: this.data.master ? this.release?.reactorLabel : undefined,
