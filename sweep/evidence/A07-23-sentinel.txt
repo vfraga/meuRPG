@@ -1,0 +1,89 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:goblin", "count": 2, "name": "Goblin", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin 1>", "col": 12, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin 2>", "col": 13, "row": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 20}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin 1>", "d20Face": 10}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin 2>", "d20Face": 7}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 4}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 3}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 2}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 1}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Faisca espera=-
+#     Faisca 23 (5,5) PV38 CA16+0 mov25 A
+#     Sentinela de Latão - (4,4) PV20 CA15+0 mov40
+#     Goblin 1 12 (12,5) PV7 CA15+0 mov30
+#     Goblin 2 9 (13,8) PV7 CA15+0 mov30
+#     Pena 7 (8,9) PV32 CA13+0 mov30
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=Faisca espera=-
+#     Faisca 23 (5,5)  mov0
+#     Sentinela de Latão - (4,4) UNHURT mov0
+#     Goblin 1 - (12,5) UNHURT mov0
+#     Goblin 2 - (13,8) UNHURT mov0
+#     Pena 7 (8,9)  mov30
+#     Musgo 4 (4,8)  mov0
+#     Cinza 3 (4,10)  mov0
+#     Rebite 3 (6,5)  mov0
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Faisca espera=-
+#     Faisca 23 (5,5) PV38 CA16+0 mov25 A B
+#     Sentinela de Latão - (4,4) PV20 CA15+0 mov40 A
+#     Goblin 1 12 (12,5) PV0 CA15+0 mov30 DERR
+#     Goblin 2 9 (13,8) PV7 CA15+0 mov30
+#     Pena 7 (8,9) PV32 CA13+0 mov30
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Faisca -> MoveCombatant {"combatantId": "<Sentinela de Latão>", "col": 10, "row": 6}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Faisca espera=-
+#     Faisca 23 (5,5) PV38 CA16+0 mov25 A B
+#     Sentinela de Latão - (10,6) PV20 CA15+0 mov3 A
+#     Goblin 1 12 (12,5) PV0 CA15+0 mov30 DERR
+#     Goblin 2 9 (13,8) PV7 CA15+0 mov30
+#     Pena 7 (8,9) PV32 CA13+0 mov30
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Faisca -> RollAttack {"attackerId": "<Sentinela de Latão>", "attackKey": "basic:0", "targetId": "<Goblin 1>", "d20Face": 12}
+   400 {"code": "failed_precondition", "message": "the target is defeated", "details": [{"type": "meurpg.play.v1.EncounterBlocked", "value": "CBE", "debug": {"reason": "ENCOUNTER_BLOCKED_REASON_TARGET_DEFEATED"}}]}
+#   !! Faisca RollAttack: "failed_precondition: the target is defeated [{\"reason\": \"ENCOUNTER_BLOCKED_REASON_TARGET_DEFEATED\"}]"
+Pena -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "a6439ac3-42d4-4237-a9fd-8cf6e8e61d3c", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:58:27.863159Z", "round": 1, "actorId": "<Sentinela de Latão>", "actorLabel": "Sentinela de Latão", "distanceFt": 31, "distanceDft": 316, "spentDft": 366}, {"id": "9b838ffb-2232-419c-a18d-90ee7369fdec", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:58:24.596691Z", "round": 1, "actorId": "<Sentinela de Latão>", "actorLabel": "Sentinela de Latão", "targetId": "<Goblin 1>", "targetLabel": "Goblin 1", "key": "creature:sentinela-de-latao@mesa#fa-sca", "keyNamePt": "Faísca", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 7, "damageTypeKey": "damage-type:force", "damageTypePt": "energia", "targetDefeated": true}, "cover": "COVER_DEGREE_NONE"}, {"id": "76864461-271d-4103-a90d-54f36f293063", "kind": "COMBAT_LOG_KIND_SPELL_CAST", "at": "2026-12-24T23:58:03.205788Z", "round": 1, "actorId": "<Faisca>", "actorLabel": "Faisca", "key": "spell:montar-sentinela@mesa", "keyNamePt": "Montar Sentinela", "spell": {"slot": {"level": 1}, "targets": [{"targetId": "<Faisca>", "targetLabel": "Faisca", "cover": "COVER_DEGREE_NONE"}]}}, {"id": "13865d49-87a8-49bb-a83d-c23fb4536e3c", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-24T23:57:56.504416Z", "round": 1}]}], "lastSeq": "22", "full": true}
+#     log[Pena] R1 COMBAT_BEGUN {}
+#     log[Pena] R1 SPELL_CAST {"actorLabel": "Faisca", "key": "spell:montar-sentinela@mesa", "keyNamePt": "Montar Sentinela", "spell": {"slot": {"level": 1}, "targets": [{"targetId": "<Faisca>", "targetLabel": "Faisca", "cover": "COVER_DEGREE_NONE"}]}}
+#     log[Pena] R1 ATTACK {"actorLabel": "Sentinela de Latão", "targetLabel": "Goblin 1", "key": "creature:sentinela-de-latao@mesa#fa-sca", "keyNamePt": "Faísca", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 7, "damageTypeKey": "damage-type:force", "damageTypePt": "energia", "targetDefeated": true}, "cover": "COVER_DEGREE_NONE"}
+#     log[Pena] R1 MOVED {"actorLabel": "Sentinela de Latão", "distanceFt": 31, "distanceDft": 316, "spentDft": 366}

@@ -1,0 +1,81 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:goblin", "count": 1, "name": "Goblin", "hidden": false}, {"creatureKey": "monster:ogre", "count": 1, "name": "Ogro", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin>", "col": 7, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Ogro>", "col": 7, "row": 6}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 20}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin>", "d20Face": 12}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Ogro>", "d20Face": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 5}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 3}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 2}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 1}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Rebite -> StartContest {"initiatorId": "<Rebite>", "targetId": "<Goblin>", "purpose": "CONTEST_PURPOSE_GRAPPLE", "kind": "CONTEST_KIND_CONTEST", "skill": "CONTEST_SKILL_ATHLETICS", "roll": {"d20Faces": {"faces": [18]}}}
+   200 {"contest": {"id": "23863f5b-1b5e-4d4a-a347-6b45c6ffd64b", "kind": "CONTEST_KIND_CONTEST", "purpose": "CONTEST_PURPOSE_GRAPPLE", "status": "CONTEST_STATUS_AWAITING_DEFENDER", "initiatorId": "<Rebite>", "defenderId": "<Goblin>", "initiatorRoll": {"skill": "CONTEST_SKILL_ATHLETICS", "skillKey": "skill:athletics", "faces": [18], "modifier": 3, "total": 21, "physical": true, "mode": "ROLL_MODE_KIND_NORMAL", "bonusKnown": true}, "waitingFor": "CONTEST_WAIT_FOR_MASTER", "round": 1, "createdAt": "2026-12-24T23:58:47.610407Z"}}
+Mestre -> GetContestState {}
+   200 {"contests": [{"id": "23863f5b-1b5e-4d4a-a347-6b45c6ffd64b", "kind": "CONTEST_KIND_CONTEST", "purpose": "CONTEST_PURPOSE_GRAPPLE", "status": "CONTEST_STATUS_AWAITING_DEFENDER", "initiatorId": "<Rebite>", "defenderId": "<Goblin>", "initiatorRoll": {"skill": "CONTEST_SKILL_ATHLETICS", "skillKey": "skill:athletics", "faces": [18], "modifier": 3, "total": 21, "physical": true, "mode": "ROLL_MODE_KIND_NORMAL", "bonusKnown": true}, "waitingFor": "CONTEST_WAIT_FOR_MASTER", "youAnswer": true, "answerOptions": [{"skill": "CONTEST_SKILL_ATHLETICS", "modifier": -1, "known": true, "mode": "ROLL_MODE_KIND_NORMAL"}, {"skill": "CONTEST_SKILL_ACROBATICS", "modifier": 2, "known": true, "mode": "ROLL_MODE_KIND_NORMAL", "suggested": true}], "round": 1, "createdAt": "2026-12-24T23:58:47.610407Z", "initiatorBonusKnown": true}], "surprise": {}}
+Mestre -> RespondContest {"contestId": "23863f5b-1b5e-4d4a-a347-6b45c6ffd64b", "skill": "CONTEST_SKILL_ACROBATICS", "roll": {"d20Faces": {"faces": [5]}}}
+   200 {"contest": {"id": "23863f5b-1b5e-4d4a-a347-6b45c6ffd64b", "kind": "CONTEST_KIND_CONTEST", "purpose": "CONTEST_PURPOSE_GRAPPLE", "status": "CONTEST_STATUS_RESOLVED", "initiatorId": "<Rebite>", "defenderId": "<Goblin>", "initiatorRoll": {"skill": "CONTEST_SKILL_ATHLETICS", "skillKey": "skill:athletics", "faces": [18], "modifier": 3, "total": 21, "physical": true, "mode": "ROLL_MODE_KIND_NORMAL", "bonusKnown": true}, "defenderRoll": {"skill": "CONTEST_SKILL_ACROBATICS", "skillKey": "skill:acrobatics", "faces": [5], "modifier": 2, "total": 7, "physical": true, "mode": "ROLL_MODE_KIND_NORMAL", "bonusKnown": true}, "winner": "CONTEST_WINNER_INITIATOR", "waitingFor": "CONTEST_WAIT_FOR_NONE", "round": 1, "createdAt": "2026-12-24T23:58:47.610407Z", "initiatorBonusKnown": true}}
+Rebite -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 3}
+   200 {"provoked": true}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Rebite espera={"titlePt": "Esperando a sua reação"}
+#     Rebite 20 (6,3) PV30 CA17+0 mov5 A
+#     Goblin 14 (6,4) PV7 CA15+0 mov0 Agarrado
+#     Pena 8 (8,9) PV32 CA13+0 mov30
+#     Ogro 7 (7,6) PV59 CA11+0 mov40
+#     Faisca 6 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     janela OPPORTUNITY OPEN para Ogro minha {"forYou": true, "answerNow": true, "trigger": {"actorId": "<Rebite>", "actorLabel": "Rebite", "targetId": "<Ogro>", "targetLabel": "Ogro"}}
+#     oportunidade Rebite -> Ogro minha ['Clava grande', 'Azagaia']
+Rebite -> GetEncounter {}
+   200 {}
+# [Rebite] R1 ACTIVE vez=Rebite espera={"titlePt": "Esperando o mestre", "detailPt": "O turno continua quando ele responder."}
+#     Rebite 20 (6,3)  mov5 A
+#     Goblin - (6,4) UNHURT mov0 Agarrado
+#     oportunidade Rebite -> Ogro  []
+Pena -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "ea420b2b-fac2-4383-ba46-303ed53bb21d", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:58:48.580488Z", "round": 1, "actorId": "<Rebite>", "actorLabel": "Rebite", "distanceFt": 10, "distanceDft": 100, "spentDft": 200, "moveDragging": true}, {"id": "187068a9-d8f4-420d-9a7c-8b54cf165fa6", "kind": "COMBAT_LOG_KIND_CONTEST", "at": "2026-12-24T23:58:47.907656Z", "round": 1, "actorId": "<Rebite>", "actorLabel": "Rebite", "targetId": "<Goblin>", "targetLabel": "Goblin", "contest": {"line": "CONTEST_LOG_LINE_GRAPPLED"}}, {"id": "11078c56-f1f3-485d-8f92-7a60cba7e3c4", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-24T23:58:47.257661Z", "round": 1}]}], "lastSeq": "21", "full": true}
+#     log[Pena] R1 CONTEST {"actorLabel": "Rebite", "targetLabel": "Goblin", "contest": {"line": "CONTEST_LOG_LINE_GRAPPLED"}}
+#     log[Pena] R1 MOVED {"actorLabel": "Rebite", "distanceFt": 10, "distanceDft": 100, "spentDft": 200, "moveDragging": true}
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "ea420b2b-fac2-4383-ba46-303ed53bb21d", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:58:48.580488Z", "round": 1, "actorId": "<Rebite>", "actorLabel": "Rebite", "distanceFt": 10, "undoable": true, "distanceDft": 100, "spentDft": 200, "moveDragging": true, "seq": "21"}, {"id": "187068a9-d8f4-420d-9a7c-8b54cf165fa6", "kind": "COMBAT_LOG_KIND_CONTEST", "at": "2026-12-24T23:58:47.907656Z", "round": 1, "actorId": "<Rebite>", "actorLabel": "Rebite", "targetId": "<Goblin>", "targetLabel": "Goblin", "contest": {"line": "CONTEST_LOG_LINE_GRAPPLED"}, "seq": "19"}, {"id": "11078c56-f1f3-485d-8f92-7a60cba7e3c4", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-24T23:58:47.257661Z", "round": 1, "seq": "17"}]}, {"entries": [{"id": "7dbc8c77-d2ae-47dc-ab14-91ce38fca29a", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-24T23:58:44.701257Z", "hidden": true, "monsters": [{"combatantId": "<Goblin>", "label": "Goblin", "hitPoints": 7}, {"combatantId": "<Ogro>", "label": "Ogro", "hitPoints": 59}], "seq": "1"}]}], "undoableEventId": "ea420b2b-fac2-4383-ba46-303ed53bb21d", "lastSeq": "21", "full": true}
+#   desfazer -> MOVED Rebite
+Mestre -> UndoLastAction {"expectedEventId": "ea420b2b-fac2-4383-ba46-303ed53bb21d"}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Rebite espera=-
+#     Rebite 20 (6,5) PV30 CA17+0 mov25 A
+#     Goblin 14 (7,5) PV7 CA15+0 mov0 Agarrado
+#     Pena 8 (8,9) PV32 CA13+0 mov30
+#     Ogro 7 (7,6) PV59 CA11+0 mov40
+#     Faisca 6 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+Mestre -> EndGameSession {"gameSessionId": "93266073-f816-4dba-bc86-3b34c2fe0244"}
+   200 {"gameSession": {"id": "93266073-f816-4dba-bc86-3b34c2fe0244", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-24T23:58:44.653992Z", "endedAt": "2026-12-24T23:58:49.565053Z"}}

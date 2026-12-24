@@ -1,0 +1,110 @@
+Mestre -> PaintMapCells {"mapId": "3ab67bae-5926-4f2d-b6cf-8c6bcf70fb94", "layer": "MAP_LAYER_DIFFICULT_TERRAIN", "value": 1, "squares": [{"col": 8, "row": 3}, {"col": 8, "row": 4}, {"col": 8, "row": 5}, {"col": 8, "row": 6}, {"col": 8, "row": 7}, {"col": 9, "row": 3}, {"col": 9, "row": 4}, {"col": 9, "row": 5}, {"col": 9, "row": 6}, {"col": 9, "row": 7}, {"col": 10, "row": 3}, {"col": 10, "row": 4}, {"col": 10, "row": 5}, {"col": 10, "row": 6}, {"col": 10, "row": 7}, {"col": 11, "row": 3}, {"col": 11, "row": 4}, {"col": 11, "row": 5}, {"col": 11, "row": 6}, {"col": 11, "row": 7}]}
+   200 {"layersRevision": 1, "changed": 20}
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:goblin", "count": 1, "name": "Goblin", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin>", "col": 20, "row": 15}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 20}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin>", "d20Face": 10}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 5}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 3}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 2}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 1}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Faisca -> MoveCombatant {"combatantId": "<Faisca>", "col": 7, "row": 4}
+   200 {}
+Faisca -> TakeAction {"combatantId": "<Faisca>", "actionKey": "standard:dash"}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Faisca espera=-
+#     Faisca 23 (7,4) PV38 CA16+0 mov33 A
+#     Goblin 12 (20,15) PV7 CA15+0 mov30
+#     Pena 8 (8,9) PV32 CA13+0 mov30
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Faisca -> MoveCombatant {"combatantId": "<Faisca>", "col": 10, "row": 4}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Faisca espera=-
+#     Faisca 23 (10,4) PV38 CA16+0 mov3 A
+#     Goblin 12 (20,15) PV7 CA15+0 mov30
+#     Pena 8 (8,9) PV32 CA13+0 mov30
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Mestre -> SetCombatantConditions {"combatantId": "<Faisca>", "conditions": {"keys": ["condition:restrained"]}}
+   200 {}
+Faisca -> MoveCombatant {"combatantId": "<Faisca>", "col": 11, "row": 4}
+   400 {"code": "failed_precondition", "message": "that is beyond your movement", "details": [{"type": "meurpg.play.v1.EncounterBlocked", "value": "CAwQCjhk", "debug": {"reason": "ENCOUNTER_BLOCKED_REASON_TOO_FAR", "missingFt": 10, "missingDft": 100}}]}
+#   !! Faisca MoveCombatant: "failed_precondition: that is beyond your movement [{\"reason\": \"ENCOUNTER_BLOCKED_REASON_TOO_FAR\", \"missingFt\": 10, \"missingDft\": 100}]"
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Faisca espera=-
+#     Faisca 23 (10,4) PV38 CA16+0 mov0 A Impedido
+#     Goblin 12 (20,15) PV7 CA15+0 mov30
+#     Pena 8 (8,9) PV32 CA13+0 mov30
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Faisca -> GetEncounter {}
+   200 {}
+# [Faisca] R1 ACTIVE vez=Faisca espera=-
+#     Faisca 23 (10,4)  mov0 A Impedido
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=Faisca espera=-
+#     Faisca 23 (10,4)  mov0 Impedido
+#     Pena 8 (8,9)  mov30
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "14872167-8e6d-4ac7-8b05-37a12b57d3f4", "kind": "COMBAT_LOG_KIND_CONDITIONS_CHANGED", "at": "2026-12-24T23:56:51.473566Z", "round": 1, "targetId": "<Faisca>", "targetLabel": "Faisca", "undoable": true, "conditions": ["condition:restrained"], "seq": "19"}, {"id": "61a37d6a-e05c-4da3-ae2f-8ec29030ea96", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:56:51.216561Z", "round": 1, "actorId": "<Faisca>", "actorLabel": "Faisca", "distanceFt": 15, "distanceDft": 150, "spentDft": 300, "seq": "18"}, {"id": "a89b7d5a-aed4-4a78-b2b4-cfa2c5755ca6", "kind": "COMBAT_LOG_KIND_ACTION", "at": "2026-12-24T23:56:50.953463Z", "round": 1, "actorId": "<Faisca>", "actorLabel": "Faisca", "key": "standard:dash", "keyNamePt": "Disparada", "seq": "17"}, {"id": "1067b8f4-8933-4b3a-97c1-2e799e7e7f55", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:56:50.809790Z", "round": 1, "actorId": "<Faisca>", "actorLabel": "Faisca", "distanceFt": 11, "distanceDft": 112, "spentDft": 162, "seq": "16"}, {"id": "0efdb0bf-2357-4aab-881c-c473f02efe30", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-24T23:56:50.477742Z", "round": 1, "seq": "15"}]}, {"entries": [{"id": "e8ec1feb-60b0-475b-9158-398d9f8690a2", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-24T23:56:48.067350Z", "hidden": true, "monsters": [{"combatantId": "<Goblin>", "label": "Goblin", "hitPoints": 7}], "seq": "1"}]}], "undoableEventId": "14872167-8e6d-4ac7-8b05-37a12b57d3f4", "lastSeq": "19", "full": true}
+#   desfazer -> CONDITIONS_CHANGED 
+Mestre -> UndoLastAction {"expectedEventId": "14872167-8e6d-4ac7-8b05-37a12b57d3f4"}
+   200 {}
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "61a37d6a-e05c-4da3-ae2f-8ec29030ea96", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:56:51.216561Z", "round": 1, "actorId": "<Faisca>", "actorLabel": "Faisca", "distanceFt": 15, "undoable": true, "distanceDft": 150, "spentDft": 300, "seq": "18"}, {"id": "a89b7d5a-aed4-4a78-b2b4-cfa2c5755ca6", "kind": "COMBAT_LOG_KIND_ACTION", "at": "2026-12-24T23:56:50.953463Z", "round": 1, "actorId": "<Faisca>", "actorLabel": "Faisca", "key": "standard:dash", "keyNamePt": "Disparada", "seq": "17"}, {"id": "1067b8f4-8933-4b3a-97c1-2e799e7e7f55", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:56:50.809790Z", "round": 1, "actorId": "<Faisca>", "actorLabel": "Faisca", "distanceFt": 11, "distanceDft": 112, "spentDft": 162, "seq": "16"}, {"id": "0efdb0bf-2357-4aab-881c-c473f02efe30", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-24T23:56:50.477742Z", "round": 1, "seq": "15"}]}, {"entries": [{"id": "e8ec1feb-60b0-475b-9158-398d9f8690a2", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-24T23:56:48.067350Z", "hidden": true, "monsters": [{"combatantId": "<Goblin>", "label": "Goblin", "hitPoints": 7}], "seq": "1"}]}], "undoableEventId": "61a37d6a-e05c-4da3-ae2f-8ec29030ea96", "lastSeq": "20", "full": true}
+#   desfazer -> MOVED Faisca
+Mestre -> UndoLastAction {"expectedEventId": "61a37d6a-e05c-4da3-ae2f-8ec29030ea96"}
+   200 {}
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "a89b7d5a-aed4-4a78-b2b4-cfa2c5755ca6", "kind": "COMBAT_LOG_KIND_ACTION", "at": "2026-12-24T23:56:50.953463Z", "round": 1, "actorId": "<Faisca>", "actorLabel": "Faisca", "key": "standard:dash", "keyNamePt": "Disparada", "undoable": true, "seq": "17"}, {"id": "1067b8f4-8933-4b3a-97c1-2e799e7e7f55", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:56:50.809790Z", "round": 1, "actorId": "<Faisca>", "actorLabel": "Faisca", "distanceFt": 11, "distanceDft": 112, "spentDft": 162, "seq": "16"}, {"id": "0efdb0bf-2357-4aab-881c-c473f02efe30", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-24T23:56:50.477742Z", "round": 1, "seq": "15"}]}, {"entries": [{"id": "e8ec1feb-60b0-475b-9158-398d9f8690a2", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-24T23:56:48.067350Z", "hidden": true, "monsters": [{"combatantId": "<Goblin>", "label": "Goblin", "hitPoints": 7}], "seq": "1"}]}], "undoableEventId": "a89b7d5a-aed4-4a78-b2b4-cfa2c5755ca6", "lastSeq": "21", "full": true}
+#   desfazer -> ACTION Faisca
+Mestre -> UndoLastAction {"expectedEventId": "a89b7d5a-aed4-4a78-b2b4-cfa2c5755ca6"}
+   200 {}
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "1067b8f4-8933-4b3a-97c1-2e799e7e7f55", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:56:50.809790Z", "round": 1, "actorId": "<Faisca>", "actorLabel": "Faisca", "distanceFt": 11, "undoable": true, "distanceDft": 112, "spentDft": 162, "seq": "16"}, {"id": "0efdb0bf-2357-4aab-881c-c473f02efe30", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-24T23:56:50.477742Z", "round": 1, "seq": "15"}]}, {"entries": [{"id": "e8ec1feb-60b0-475b-9158-398d9f8690a2", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-24T23:56:48.067350Z", "hidden": true, "monsters": [{"combatantId": "<Goblin>", "label": "Goblin", "hitPoints": 7}], "seq": "1"}]}], "undoableEventId": "1067b8f4-8933-4b3a-97c1-2e799e7e7f55", "lastSeq": "22", "full": true}
+#   desfazer -> MOVED Faisca
+Mestre -> UndoLastAction {"expectedEventId": "1067b8f4-8933-4b3a-97c1-2e799e7e7f55"}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Faisca espera=-
+#     Faisca 23 (5,5) PV38 CA16+0 mov25
+#     Goblin 12 (20,15) PV7 CA15+0 mov30
+#     Pena 8 (8,9) PV32 CA13+0 mov30
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Mestre -> EndGameSession {"gameSessionId": "4028efab-becd-4174-b5c1-8b438e013dfa"}
+   200 {"gameSession": {"id": "4028efab-becd-4174-b5c1-8b438e013dfa", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-24T23:56:47.983298Z", "endedAt": "2026-12-24T23:56:52.906883Z"}}

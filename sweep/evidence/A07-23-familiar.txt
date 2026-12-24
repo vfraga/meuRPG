@@ -1,0 +1,8 @@
+Pena -> CastSummon {"characterId": "7f19e947-529f-4efc-ad0c-f775519ec1a7", "spellKey": "spell:find-familiar", "ritual": true, "summon": {"creatureKeys": ["monster:owl"], "names": ["Pio"]}}
+   200 {"creatureIds": ["ccd7c076-7760-43dd-ae01-533db25c9655"]}
+# {"creatureIds": ["ccd7c076-7760-43dd-ae01-533db25c9655"]}
+Mestre -> GetStartRoster {}
+   200 {"mapId": "f268b89f-ab45-4c48-9b2e-0816ac409da5", "party": [{"characterId": "9ad3c0ca-f37b-420a-b23e-c73ff42c8795", "onMap": true, "col": 4, "row": 10}, {"characterId": "3e197da3-3d99-4b1b-b03d-a97b80d3bff7", "onMap": true, "col": 5, "row": 10}, {"characterId": "06671489-959e-4dee-90e5-9cfa2ed417ec", "onMap": true, "col": 6, "row": 10}, {"characterId": "992174e9-2df0-436b-8bda-518dee5251ee", "onMap": true, "col": 7, "row": 10}, {"characterId": "7f19e947-529f-4efc-ad0c-f775519ec1a7", "onMap": true, "col": 8, "row": 10}]}
+# elenco {"mapId": "f268b89f-ab45-4c48-9b2e-0816ac409da5", "party": [{"characterId": "9ad3c0ca-f37b-420a-b23e-c73ff42c8795", "onMap": true, "col": 4, "row": 10}, {"characterId": "3e197da3-3d99-4b1b-b03d-a97b80d3bff7", "onMap": true, "col": 5, "row": 10}, {"characterId": "06671489-959e-4dee-90e5-9cfa2ed417ec", "onMap": true, "col": 6, "row": 10}, {"characterId": "992174e9-2df0-436b-8bda-518dee5251ee", "onMap": true, "col": 7, "row": 10}, {"characterId": "7f19e947-529f-4efc-ad0c-f775519ec1a7", "onMap": true, "col": 8, "row": 10}]}
+Mestre -> EndGameSession {"gameSessionId": "368aa0e8-f0da-4977-a2be-91088aa5db55"}
+   200 {"gameSession": {"id": "368aa0e8-f0da-4977-a2be-91088aa5db55", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-24T23:57:10.056345Z", "endedAt": "2026-12-24T23:57:10.172672Z"}}

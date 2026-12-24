@@ -74,7 +74,7 @@ def artificer(name,extra=[]):
 GUARD={'namePt':'Faísca de Guarda','descPt':['Quando um inimigo chega a 3 m ou começa a vez ali, você ganha um escudo de faíscas.'],'effects':[{'type':'grant_action','economy':'reaction','use':{'limitScope':'USE_SCOPE_COMBAT','limitUses':'2','targets':{'min':1,'max':1,'who':'FEATURE_TARGET_WHO_ENEMY','rangeFt':10},'applies':{'tempHp':'3'},'trigger':{'kinds':['FEATURE_TRIGGER_KIND_ENEMY_STARTS_TURN_WITHIN','FEATURE_TRIGGER_KIND_ENEMY_MOVES_WITHIN'],'rangeFt':10}}}]}
 def scores(s,d,c,i,w,h): return dict(strength=s,dexterity=d,constitution=c,intelligence=i,wisdom=w,charisma=h)
 class Table:
-    def __init__(s,out,dice=None,fog=False,players=5,guard=False,offset=0,extra_party=None,rules=None):
+    def __init__(s,out,dice=None,fog=False,players=5,guard=False,offset=0,extra_party=None,rules=None,swap=None,sentinel=False):
         s.labels={}; s.f=open(out,'w'); s.enc=None; s.out=out
         s.M=Person('Mestre','devidp-mesa-1'); s.P=[Person(n,f'devidp-mesa-{i+2}') for i,n in enumerate(['Faisca','Rebite','Musgo','Cinza','Pena'][:players])]
         s.by={p.name:p for p in s.P}; s.by['Mestre']=s.M
@@ -91,6 +91,14 @@ class Table:
          dict(n='Pena',race='race:elf',sub='subrace:high-elf',cls='class:wizard',subc='subclass:evocation',lv=5,sc=scores(8,14,14,16,12,10),armor='',shield=False,w=['equipment:dagger'],sk=['skill:arcana','skill:investigation'],c=sp('fire-bolt ray-of-frost light shocking-grasp'),k=sp('shield magic-missile counterspell fireball misty-step web feather-fall thunderwave'))][:players]
         for i,x in enumerate(extra_party or []): 
             if x: party[i]=x
+        if sentinel:
+            cr_=M.call('CreateTableEntry',campaignId=s.cid,tableCreature={'namePt':'Sentinela de Latão','baseKey':'monster:wolf','hitPoints':20,'armorClass':15,'attacks':[{'namePt':'Faísca','melee':False,'rangeFt':60,'diceCount':1,'diceSides':8,'damageType':'damage-type:force','toHit':'mod("int") + prof()'}],'textActions':[{'namePt':'Clarão','textPt':'Um clarão de luz.'}]})['entry']['key']
+            sp_=M.call('CreateTableEntry',campaignId=s.cid,tableSpell={'namePt':'Montar Sentinela','level':1,'schoolKey':'school:conjuration','castingTime':{'unit':'CASTING_TIME_UNIT_ACTION','amount':1},'range':{'kind':'SPELL_RANGE_KIND_SELF'},'duration':{'kind':'SPELL_DURATION_KIND_TIMED','amount':1,'unit':'SPELL_DURATION_UNIT_HOUR'},'components':{'verbal':True},'classKeys':['class:wizard'],'descPt':['Monta uma sentinela de latão.'],'target':{'kind':'TABLE_SPELL_TARGET_KIND_SELF'},'summon':{'creatureKeys':[cr_],'count':'1','turnMode':'TABLE_SUMMON_TURN_MODE_OWNER_BONUS_ACTION','maxLive':1,'replaces':'TABLE_SUMMON_REPLACES_SAME_SUMMON','commandRangeFt':60}})['entry']['key']
+            s.spk=sp_; s.crk=cr_
+            party[0]['k'].append(sp_)
+        for n_,(a_,b_) in (swap or {}).items():
+            for x in party:
+                if x['n']==n_: x['k']=['spell:'+b_ if q=='spell:'+a_ else q for q in x['k']]
         s.char={}
         for p,x in zip(s.P,party):
             cl={'classKey':x['cls'],'level':x['lv']}
@@ -185,7 +193,7 @@ class Table:
             for o in e.get('opportunityOffers',[]): s.say('    oportunidade',o.get('moverLabel'),'->',o.get('reactorLabel'),'minha' if o.get('forYou') else '',[a.get('namePt') for a in o.get('attacks',[])])
             for o in e.get('reactionPrompts',[]): s.say('    prompt',s.sub(o)[:300])
     def log(s,who='Mestre',n=6):
-        r=s.do(who,'ListCombatLog'); en=[x for rd in r.get('rounds',[]) for x in rd.get('entries',[])]; en.sort(key=lambda x:int(x.get('seq',0)))
+        r=s.do(who,'ListCombatLog'); en=[x for rd in r.get('rounds',[]) for x in rd.get('entries',[])]; en.sort(key=lambda x:(int(x.get('round',0)),x.get('at',''),int(x.get('seq',0))))
         for x in en[-n:]:
             y={k:v for k,v in x.items() if k not in('id','at','seq','round','actorId','targetId','kind','undoable') and v not in(None,'',[],{})}
             s.say(f"    log[{who}] R{x.get('round')} {x['kind'][16:]}{'*' if x.get('undoable') else ''} {s.sub(y)[:520]}")

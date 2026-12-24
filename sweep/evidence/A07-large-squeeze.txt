@@ -1,0 +1,84 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:ogre", "count": 1, "name": "Ogro", "hidden": false}, {"creatureKey": "monster:goblin", "count": 1, "name": "Goblin", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Ogro>", "col": 10, "row": 4}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin>", "col": 20, "row": 15}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Ogro>", "d20Face": 20}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 18}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin>", "d20Face": 6}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 5}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 4}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 2}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 1}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Ogro>", "col": 7, "row": 6}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Ogro espera=-
+#     Ogro 19 (7,6) PV59 CA11+0 mov22
+#     Rebite 18 (6,5) PV30 CA17+0 mov25
+#     Pena 8 (8,9) PV32 CA13+0 mov30
+#     Goblin 8 (20,15) PV7 CA15+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+Mestre -> MoveCombatant {"combatantId": "<Ogro>", "col": 7, "row": 8}
+   400 {"code": "failed_precondition", "message": "another combatant is on that square", "details": [{"type": "meurpg.play.v1.EncounterBlocked", "value": "CA0iJDkxYmE2ZTczLTViMzEtNDIwNS1iZDI1LTY4ZGU3MWMyYTAxN1AC", "debug": {"reason": "ENCOUNTER_BLOCKED_REASON_SQUARE_OCCUPIED", "combatantIds": ["<Pena>"], "spaceSquares": 2}}]}
+#   !! Mestre MoveCombatant: "failed_precondition: another combatant is on that square [{\"reason\": \"ENCOUNTER_BLOCKED_REASON_SQUARE_OCCUPIED\", \"combatantIds\": [\"<Pena>\"], \"spaceSquares\": 2}]"
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Ogro espera=-
+#     Ogro 19 (7,6) PV59 CA11+0 mov22
+#     Rebite 18 (6,5) PV30 CA17+0 mov25
+#     Pena 8 (8,9) PV32 CA13+0 mov30
+#     Goblin 8 (20,15) PV7 CA15+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+Mestre -> MoveCombatant {"combatantId": "<Ogro>", "col": 6, "row": 6}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Ogro espera=-
+#     Ogro 19 (6,6) PV59 CA11+0 mov17
+#     Rebite 18 (6,5) PV30 CA17+0 mov25
+#     Pena 8 (8,9) PV32 CA13+0 mov30
+#     Goblin 8 (20,15) PV7 CA15+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+Mestre -> GetMoveOptions {"combatantId": "<Ogro>"}
+   200 {"movementLeftDft": 170, "reachable": [{"col": 8, "row": 4, "costDft": 141, "provokesReactorIds": ["<Rebite>", "<Faisca>"], "pathDft": 141, "leftAfterDft": 29}, {"col": 7, "row": 5, "costDft": 71, "provokesReactorIds": ["<Faisca>"], "pathDft": 71, "leftAfterDft": 99}, {"col": 8, "row": 5, "costDft": 112, "provokesReactorIds": ["<Rebite>", "<Faisca>"], "pathDft": 112, "leftAfterDft": 58}, {"col": 9, "row": 5, "costDft": 158, "provokesReactorIds": ["<Rebite>", "<Faisca>"], "pathDft": 158, "leftAfterDft": 12}, {"col": 3, "row": 6, "costDft": 150, "provokesReactorIds": ["<Rebite>"], "pathDft": 150, "leftAfterDft": 20}, {"col": 4, "row": 6, "costDft": 100, "pathDft": 100, "leftAfterDft": 70}, {"col": 5, "row": 6, "costDft": 50, "pathDft": 50, "leftAfterDft": 120}, {"col": 7, "row": 6, "costDft": 50, "provokesReactorIds": ["<Faisca>"], "pathDft": 50, "leftAfterDft": 120}, {"col": 8, "row": 6, "costDft": 100, "provokesReactorIds": ["<Rebite>", "<Faisca>"], "pathDft": 100, "leftAfterDft": 70}, {"col": 9, "row": 6, "costDft": 150, "provokesReactorIds": ["<Rebite>", "<Faisca>"], "pathDft": 150, "leftAfterDft": 20}, {"col": 5, "row": 7, "costDft": 71, "provokesReactorIds": ["<Rebite>", "<Faisca>"], "pathDft": 71, "leftAfterDft": 99}, {"col": 6, "row": 7, "costDft": 50, "provokesReactorIds": ["<Rebite>", "<Faisca>"], "pathDft": 50, "leftAfterDft": 120}, {"col": 7, "row": 7, "costDft": 71, "provokesReactorIds": ["<Rebite>", "<Faisca>"], "pathDft": 71, "leftAfterDft": 99}, {"col": 8, "row": 7, "costDft": 112, "provokesReactorIds": ["<Rebite>", "<Faisca>"], "pathDft": 112, "leftAfterDft": 58}, {"col": 9, "row": 7, "costDft": 158, "provokesReactorIds": ["<Rebite>", "<Faisca>"], "pathDft": 158, "leftAfterDft": 12}, {"col": 5, "row": 8, "costDft": 112, "provokesReactorIds": ["<Rebite>", "<Pena>", "<Faisca>"], "pathDft": 112, "leftAfterDft": 58}, {"col": 6, "row": 8, "costDft": 100, "provokesReactorIds": ["<Rebite>", "<Faisca>"], "pathDft": 100, "leftAfterDft": 70}, {"col": 5, "row": 9, "costDft": 158, "provokesReactorIds": ["<Rebite>", "<Pena>", "<Faisca>"], "pathDft": 158, "leftAfterDft": 12}, {"col": 6, "row": 9, "costDft": 150, "provokesReactorIds": ["<Rebite>", "<Faisca>"], "pathDft": 150, "leftAfterDft": 20}], "refused": [{"col": 5, "row": 3, "reason": "MOVE_REFUSAL_ENEMY"}, {"col": 6, "row": 3, "reason": "MOVE_REFUSAL_ENEMY"}, {"col": 7, "row": 3, "reason": "MOVE_REFUSAL_ENEMY"}, {"col": 4, "row": 4, "reason": "MOVE_REFUSAL_OCCUPIED"}, {"col": 5, "row": 4, "reason": "
+# {"movementLeftDft": 170, "reachable": [{"col": 8, "row": 4, "costDft": 141, "provokesReactorIds": ["<Rebite>", "<Faisca>"], "pathDft": 141, "leftAfterDft": 29}, {"col": 7, "row": 5, "costDft": 71, "provokesReactorIds": ["<Faisca>"], "pathDft": 71, "leftAfterDft": 99}, {"col": 8, "row": 5, "costDft": 112, "provokesReactorIds": ["<Rebite>", "<Faisca>"], "pathDft": 112, "leftAfterDft": 58}, {"col": 9, "row": 5, "costDft": 158, "provokesReactorIds": ["<Rebite>", "<Faisca>"], "pathDft": 158, "leftAft
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Ogro>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Rebite>", "expectedRound": 1}
+   200 {}
+Mestre -> EndGameSession {"gameSessionId": "a054a33d-4038-4fda-9446-75a2afc360e5"}
+   200 {"gameSession": {"id": "a054a33d-4038-4fda-9446-75a2afc360e5", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-24T23:55:17.853208Z", "endedAt": "2026-12-24T23:55:24.639188Z"}}

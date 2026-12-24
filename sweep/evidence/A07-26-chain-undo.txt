@@ -1,0 +1,220 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:goblin", "count": 2, "name": "Goblin", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin 1>", "col": 5, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin 2>", "col": 5, "row": 9}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 20}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin 1>", "d20Face": 12}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin 2>", "d20Face": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 5}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 3}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 3}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 1}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Musgo -> TakeAction {"combatantId": "<Musgo>", "actionKey": "standard:dodge"}
+   200 {}
+Musgo -> GetEncounter {}
+   200 {}
+Musgo -> EndTurn {"expectedCombatantId": "<Musgo>", "expectedRound": 1}
+   200 {}
+Mestre -> RollAttack {"attackerId": "<Goblin 1>", "attackKey": "basic:0", "targetId": "<Musgo>", "d20Face": 14}
+   400 {"code": "invalid_argument", "message": "the roll takes 2 d20: type 2 face(s) in d20_faces"}
+#   !! Mestre RollAttack: "invalid_argument: the roll takes 2 d20: type 2 face(s) in d20_faces []"
+Mestre -> RollAttack {"attackerId": "<Goblin 1>", "attackKey": "basic:0", "targetId": "<Musgo>", "d20Faces": [14, 13]}
+   200 {"roll": {"attackerId": "<Goblin 1>", "targetId": "<Musgo>", "attackKey": "basic:0", "d20": {"diceCount": 2, "diceSides": 20, "faces": [14, 13], "modifier": 4, "total": 17, "physical": true, "countedIndex": 1}, "outcome": "ATTACK_OUTCOME_HIT", "targetArmorClass": 13, "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_DISADVANTAGE", "suggestedMode": "ROLL_MODE_DISADVANTAGE", "sources": [{"kind": "ADVANTAGE_SOURCE_KIND_DODGING_TARGET", "effect": "ROLL_MODE_DISADVANTAGE", "textPt": "Alvo Esquivando e vendo o atacante: desvantagem"}]}, "pendingDamage": {"id": "e3e381de-8ab5-4d5d-90af-79efc171624c", "attackerId": "<Goblin 1>", "targetId": "<Musgo>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 1, "diceSides": 6, "bonus": 2, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Goblin 1 espera=-
+#     Musgo 22 (4,8) PV31 CA13+0 mov30 A
+#     Goblin 1 14 (5,8) PV7 CA15+0 mov30 A
+#     Goblin 2 10 (5,9) PV7 CA15+0 mov30
+#     Pena 8 (8,9) PV32 CA13+0 mov30
+#     Faisca 6 (5,5) PV38 CA16+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Musgo -> GetEncounter {}
+   200 {}
+# [Musgo] R1 ACTIVE vez=Goblin 1 espera=-
+#     Musgo 22 (4,8)  mov30 A
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=Goblin 1 espera=-
+#     Pena 8 (8,9)  mov30
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetTurnOptions {"combatantId": "<Goblin 1>"}
+   200 {"options": {"economy": {"action": {"used": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {"speedFt": 30, "leftFt": 30, "speedDft": 300, "leftDft": 300}, "attacksPerAction": 1}, "attacks": [{"attack": {"key": "basic:0", "name": "Cimitarra", "namePt": "Cimitarra", "attackBonus": 4, "damage": "1d6+2", "damageTypePt": "cortante", "kind": "ATTACK_KIND_WEAPON", "damageDice": {"count": 1, "sides": 6, "bonus": 2}, "damageTypeKey": "damage-type:slashing", "melee": true}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"attack": {"key": "basic:1", "name": "Arco curto", "namePt": "Arco curto", "attackBonus": 4, "damage": "1d6+2", "damageTypePt": "perfurante", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 80, "longRangeFt": 320, "damageDice": {"count": 1, "sides": 6, "bonus": 2}, "damageTypeKey": "damage-type:piercing"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}], "standardActions": [{"action": {"key": "standard:attack", "namePt": "Atacar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:cast-a-spell", "namePt": "Conjurar uma magia", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:dash", "namePt": "Disparada", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:disengage", "namePt": "Desengajar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:dodge", "namePt": "Esquivar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:help", "namePt": "Ajudar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:hide", "namePt": "Esconder", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:ready", "namePt": "Preparar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}, "viaReadyAction": true}, {"action": {"key": "standard:search", "namePt": "Procurar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:use-an-object", "namePt": "Usar um objeto", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DIS
+Mestre -> RollDamage {"pendingDamageId": "e3e381de-8ab5-4d5d-90af-79efc171624c", "typedSum": 4}
+   200 {"pendingDamage": {"id": "e3e381de-8ab5-4d5d-90af-79efc171624c", "attackerId": "<Goblin 1>", "targetId": "<Musgo>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_ROLLED", "diceCount": 1, "diceSides": 6, "bonus": 2, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "roll": {"diceCount": 1, "diceSides": 6, "modifier": 2, "total": 6, "physical": true}, "amount": 6, "instantDeath": {"fromAmount": 62, "hitPointsMax": 31}}}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetTurnOptions {"combatantId": "<Goblin 1>"}
+   200 {"options": {"economy": {"action": {"used": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {"speedFt": 30, "leftFt": 30, "speedDft": 300, "leftDft": 300}, "attacksPerAction": 1}, "attacks": [{"attack": {"key": "basic:0", "name": "Cimitarra", "namePt": "Cimitarra", "attackBonus": 4, "damage": "1d6+2", "damageTypePt": "cortante", "kind": "ATTACK_KIND_WEAPON", "damageDice": {"count": 1, "sides": 6, "bonus": 2}, "damageTypeKey": "damage-type:slashing", "melee": true}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"attack": {"key": "basic:1", "name": "Arco curto", "namePt": "Arco curto", "attackBonus": 4, "damage": "1d6+2", "damageTypePt": "perfurante", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 80, "longRangeFt": 320, "damageDice": {"count": 1, "sides": 6, "bonus": 2}, "damageTypeKey": "damage-type:piercing"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}], "standardActions": [{"action": {"key": "standard:attack", "namePt": "Atacar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:cast-a-spell", "namePt": "Conjurar uma magia", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:dash", "namePt": "Disparada", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:disengage", "namePt": "Desengajar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:dodge", "namePt": "Esquivar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:help", "namePt": "Ajudar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:hide", "namePt": "Esconder", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:ready", "namePt": "Preparar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}, "viaReadyAction": true}, {"action": {"key": "standard:search", "namePt": "Procurar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:use-an-object", "namePt": "Usar um objeto", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DIS
+Mestre -> ApplyPendingDamage {"pendingDamageId": "e3e381de-8ab5-4d5d-90af-79efc171624c"}
+   200 {"pendingDamage": {"id": "e3e381de-8ab5-4d5d-90af-79efc171624c", "attackerId": "<Goblin 1>", "targetId": "<Musgo>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_APPLIED", "diceCount": 1, "diceSides": 6, "bonus": 2, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "roll": {"diceCount": 1, "diceSides": 6, "modifier": 2, "total": 6, "physical": true}, "amount": 6}}
+Mestre -> GetEncounter {}
+   200 {}
+#   PV: {'Musgo': (25, 0)}
+Mestre -> MoveCombatant {"combatantId": "<Goblin 1>", "col": 6, "row": 8}
+   200 {"provoked": true}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Goblin 1 espera={"titlePt": "Esperando a reação de Musgo"}
+#     Musgo 22 (4,8) PV25 CA13+0 mov30 A
+#     Goblin 1 14 (6,8) PV7 CA15+0 mov25 A
+#     Goblin 2 10 (5,9) PV7 CA15+0 mov30
+#     Pena 8 (8,9) PV32 CA13+0 mov30
+#     Faisca 6 (5,5) PV38 CA16+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+#     janela OPPORTUNITY OPEN para Musgo minha {"forYou": true, "answerNow": true, "trigger": {"actorId": "<Goblin 1>", "actorLabel": "Goblin 1", "targetId": "<Musgo>", "targetLabel": "Musgo"}}
+#     oportunidade Goblin 1 -> Musgo minha ['Bordão', 'Golpe desarmado']
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> SkipOpportunity {"opportunityOfferId": "c4f8d663-c85c-4b39-baf8-ecb4621b5d09"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin 1>", "col": 7, "row": 8}
+   200 {}
+# passo 1
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "63764d43-c643-4027-af00-49b2c398ee6d", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:57:15.279636Z", "round": 1, "actorId": "<Goblin 1>", "actorLabel": "Goblin 1", "distanceFt": 5, "undoable": true, "distanceDft": 50, "spentDft": 50, "seq": "26"}, {"id": "fc8881d8-3709-46ad-b696-37e220f99907", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:57:14.670910Z", "round": 1, "actorId": "<Goblin 1>", "actorLabel": "Goblin 1", "distanceFt": 5, "distanceDft": 50, "spentDft": 50, "seq": "25"}, {"id": "bdf5978d-7da0-4687-8514-ad61fd8f1b0b", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:57:13.073432Z", "round": 1, "actorId": "<Goblin 1>", "actorLabel": "Goblin 1", "targetId": "<Musgo>", "targetLabel": "Musgo", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 2, "diceSides": 20, "faces": [14, 13], "modifier": 4, "total": 17, "physical": true, "countedIndex": 1}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 1, "diceSides": 6, "modifier": 2, "total": 6, "physical": true}, "amount": 6, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}, "hitPointsAfter": 25, "cover": "COVER_DEGREE_NONE", "targetArmorClass": 13, "seq": "22"}, {"id": "a1e8ef26-6d06-421f-952c-755741582c18", "kind": "COMBAT_LOG_KIND_ACTION", "at": "2026-12-24T23:57:12.551178Z", "round": 1, "actorId": "<Musgo>", "actorLabel": "Musgo", "key": "standard:dodge", "keyNamePt": "Esquivar", "seq": "18"}, {"id": "95e5840c-6c26-4c4a-b090-76e3aaeddf6f", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-24T23:57:12.274137Z", "round": 1, "seq": "17"}]}, {"entries": [{"id": "016ec355-7c6e-4706-b013-d7b59b147a1f", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-24T23:57:10.092811Z", "hidden": true, "monsters": [{"combatantId": "<Goblin 1>", "label": "Goblin 1", "hitPoints": 7}, {"combatantId": "<Goblin 2>", "label": "Goblin 2", "hitPoints": 7}], "seq": "1"}]}], "undoableEventId": "63764d43-c643-4027-af00-49b2c398ee6d", "lastSeq": "26", "full": true}
+#   desfazer -> MOVED Goblin 1
+Mestre -> UndoLastAction {"expectedEventId": "63764d43-c643-4027-af00-49b2c398ee6d"}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+#   PV: {'Musgo': (25, 0)}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Goblin 1 espera=-
+#     Musgo 22 (4,8) PV25 CA13+0 mov30 A
+#     Goblin 1 14 (6,8) PV7 CA15+0 mov25 A
+#     Goblin 2 10 (5,9) PV7 CA15+0 mov30
+#     Pena 8 (8,9) PV32 CA13+0 mov30
+#     Faisca 6 (5,5) PV38 CA16+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+# passo 2
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "fc8881d8-3709-46ad-b696-37e220f99907", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:57:14.670910Z", "round": 1, "actorId": "<Goblin 1>", "actorLabel": "Goblin 1", "distanceFt": 5, "undoable": true, "distanceDft": 50, "spentDft": 50, "seq": "25"}, {"id": "bdf5978d-7da0-4687-8514-ad61fd8f1b0b", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:57:13.073432Z", "round": 1, "actorId": "<Goblin 1>", "actorLabel": "Goblin 1", "targetId": "<Musgo>", "targetLabel": "Musgo", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 2, "diceSides": 20, "faces": [14, 13], "modifier": 4, "total": 17, "physical": true, "countedIndex": 1}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 1, "diceSides": 6, "modifier": 2, "total": 6, "physical": true}, "amount": 6, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}, "hitPointsAfter": 25, "cover": "COVER_DEGREE_NONE", "targetArmorClass": 13, "seq": "22"}, {"id": "a1e8ef26-6d06-421f-952c-755741582c18", "kind": "COMBAT_LOG_KIND_ACTION", "at": "2026-12-24T23:57:12.551178Z", "round": 1, "actorId": "<Musgo>", "actorLabel": "Musgo", "key": "standard:dodge", "keyNamePt": "Esquivar", "seq": "18"}, {"id": "95e5840c-6c26-4c4a-b090-76e3aaeddf6f", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-24T23:57:12.274137Z", "round": 1, "seq": "17"}]}, {"entries": [{"id": "016ec355-7c6e-4706-b013-d7b59b147a1f", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-24T23:57:10.092811Z", "hidden": true, "monsters": [{"combatantId": "<Goblin 1>", "label": "Goblin 1", "hitPoints": 7}, {"combatantId": "<Goblin 2>", "label": "Goblin 2", "hitPoints": 7}], "seq": "1"}]}], "undoableEventId": "11f04245-b9b8-413d-bfc3-09dd65835f47", "lastSeq": "27", "full": true}
+#   desfazer -> 11f04245-b9b8-413d-bfc3-09dd65835f47
+Mestre -> UndoLastAction {"expectedEventId": "11f04245-b9b8-413d-bfc3-09dd65835f47"}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+#   PV: {'Musgo': (25, 0)}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Goblin 1 espera={"titlePt": "Esperando a reação de Musgo"}
+#     Musgo 22 (4,8) PV25 CA13+0 mov30 A
+#     Goblin 1 14 (6,8) PV7 CA15+0 mov25 A
+#     Goblin 2 10 (5,9) PV7 CA15+0 mov30
+#     Pena 8 (8,9) PV32 CA13+0 mov30
+#     Faisca 6 (5,5) PV38 CA16+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+#     janela OPPORTUNITY OPEN para Musgo minha {"forYou": true, "answerNow": true, "trigger": {"actorId": "<Goblin 1>", "actorLabel": "Goblin 1", "targetId": "<Musgo>", "targetLabel": "Musgo"}}
+#     oportunidade Goblin 1 -> Musgo minha ['Bordão', 'Golpe desarmado']
+# passo 3
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "fc8881d8-3709-46ad-b696-37e220f99907", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-24T23:57:14.670910Z", "round": 1, "actorId": "<Goblin 1>", "actorLabel": "Goblin 1", "distanceFt": 5, "undoable": true, "distanceDft": 50, "spentDft": 50, "seq": "24"}, {"id": "bdf5978d-7da0-4687-8514-ad61fd8f1b0b", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:57:13.073432Z", "round": 1, "actorId": "<Goblin 1>", "actorLabel": "Goblin 1", "targetId": "<Musgo>", "targetLabel": "Musgo", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 2, "diceSides": 20, "faces": [14, 13], "modifier": 4, "total": 17, "physical": true, "countedIndex": 1}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 1, "diceSides": 6, "modifier": 2, "total": 6, "physical": true}, "amount": 6, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}, "hitPointsAfter": 25, "cover": "COVER_DEGREE_NONE", "targetArmorClass": 13, "seq": "22"}, {"id": "a1e8ef26-6d06-421f-952c-755741582c18", "kind": "COMBAT_LOG_KIND_ACTION", "at": "2026-12-24T23:57:12.551178Z", "round": 1, "actorId": "<Musgo>", "actorLabel": "Musgo", "key": "standard:dodge", "keyNamePt": "Esquivar", "seq": "18"}, {"id": "95e5840c-6c26-4c4a-b090-76e3aaeddf6f", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-24T23:57:12.274137Z", "round": 1, "seq": "17"}]}, {"entries": [{"id": "016ec355-7c6e-4706-b013-d7b59b147a1f", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-24T23:57:10.092811Z", "hidden": true, "monsters": [{"combatantId": "<Goblin 1>", "label": "Goblin 1", "hitPoints": 7}, {"combatantId": "<Goblin 2>", "label": "Goblin 2", "hitPoints": 7}], "seq": "1"}]}], "undoableEventId": "fc8881d8-3709-46ad-b696-37e220f99907", "lastSeq": "28", "full": true}
+#   desfazer -> MOVED Goblin 1
+Mestre -> UndoLastAction {"expectedEventId": "fc8881d8-3709-46ad-b696-37e220f99907"}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+#   PV: {'Musgo': (25, 0)}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Goblin 1 espera=-
+#     Musgo 22 (4,8) PV25 CA13+0 mov30 A
+#     Goblin 1 14 (5,8) PV7 CA15+0 mov30 A
+#     Goblin 2 10 (5,9) PV7 CA15+0 mov30
+#     Pena 8 (8,9) PV32 CA13+0 mov30
+#     Faisca 6 (5,5) PV38 CA16+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+# passo 4
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "bdf5978d-7da0-4687-8514-ad61fd8f1b0b", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:57:13.073432Z", "round": 1, "actorId": "<Goblin 1>", "actorLabel": "Goblin 1", "targetId": "<Musgo>", "targetLabel": "Musgo", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 2, "diceSides": 20, "faces": [14, 13], "modifier": 4, "total": 17, "physical": true, "countedIndex": 1}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 1, "diceSides": 6, "modifier": 2, "total": 6, "physical": true}, "amount": 6, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}, "hitPointsAfter": 25, "undoable": true, "cover": "COVER_DEGREE_NONE", "targetArmorClass": 13, "seq": "22"}, {"id": "a1e8ef26-6d06-421f-952c-755741582c18", "kind": "COMBAT_LOG_KIND_ACTION", "at": "2026-12-24T23:57:12.551178Z", "round": 1, "actorId": "<Musgo>", "actorLabel": "Musgo", "key": "standard:dodge", "keyNamePt": "Esquivar", "seq": "18"}, {"id": "95e5840c-6c26-4c4a-b090-76e3aaeddf6f", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-24T23:57:12.274137Z", "round": 1, "seq": "17"}]}, {"entries": [{"id": "016ec355-7c6e-4706-b013-d7b59b147a1f", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-24T23:57:10.092811Z", "hidden": true, "monsters": [{"combatantId": "<Goblin 1>", "label": "Goblin 1", "hitPoints": 7}, {"combatantId": "<Goblin 2>", "label": "Goblin 2", "hitPoints": 7}], "seq": "1"}]}], "undoableEventId": "cde22d3e-ee6e-4df6-a5ab-b0de03f7a091", "lastSeq": "29", "full": true}
+#   desfazer -> cde22d3e-ee6e-4df6-a5ab-b0de03f7a091
+Mestre -> UndoLastAction {"expectedEventId": "cde22d3e-ee6e-4df6-a5ab-b0de03f7a091"}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+#   PV: {'Musgo': (31, 0)}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Goblin 1 espera=-
+#     Musgo 22 (4,8) PV31 CA13+0 mov30 A
+#     Goblin 1 14 (5,8) PV7 CA15+0 mov30 A
+#     Goblin 2 10 (5,9) PV7 CA15+0 mov30
+#     Pena 8 (8,9) PV32 CA13+0 mov30
+#     Faisca 6 (5,5) PV38 CA16+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+# passo 5
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "bdf5978d-7da0-4687-8514-ad61fd8f1b0b", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:57:13.073432Z", "round": 1, "actorId": "<Goblin 1>", "actorLabel": "Goblin 1", "targetId": "<Musgo>", "targetLabel": "Musgo", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 2, "diceSides": 20, "faces": [14, 13], "modifier": 4, "total": 17, "physical": true, "countedIndex": 1}, "damage": {"status": "PENDING_DAMAGE_STATUS_ROLLED", "roll": {"diceCount": 1, "diceSides": 6, "modifier": 2, "total": 6, "physical": true}, "amount": 6, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}, "undoable": true, "cover": "COVER_DEGREE_NONE", "targetArmorClass": 13, "seq": "21"}, {"id": "a1e8ef26-6d06-421f-952c-755741582c18", "kind": "COMBAT_LOG_KIND_ACTION", "at": "2026-12-24T23:57:12.551178Z", "round": 1, "actorId": "<Musgo>", "actorLabel": "Musgo", "key": "standard:dodge", "keyNamePt": "Esquivar", "seq": "18"}, {"id": "95e5840c-6c26-4c4a-b090-76e3aaeddf6f", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-24T23:57:12.274137Z", "round": 1, "seq": "17"}]}, {"entries": [{"id": "016ec355-7c6e-4706-b013-d7b59b147a1f", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-24T23:57:10.092811Z", "hidden": true, "monsters": [{"combatantId": "<Goblin 1>", "label": "Goblin 1", "hitPoints": 7}, {"combatantId": "<Goblin 2>", "label": "Goblin 2", "hitPoints": 7}], "seq": "1"}]}], "undoableEventId": "8f522ba6-9b45-49da-8b22-235e12a0e076", "lastSeq": "30", "full": true}
+#   desfazer -> 8f522ba6-9b45-49da-8b22-235e12a0e076
+Mestre -> UndoLastAction {"expectedEventId": "8f522ba6-9b45-49da-8b22-235e12a0e076"}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+#   PV: {'Musgo': (31, 0)}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Goblin 1 espera=-
+#     Musgo 22 (4,8) PV31 CA13+0 mov30 A
+#     Goblin 1 14 (5,8) PV7 CA15+0 mov30 A
+#     Goblin 2 10 (5,9) PV7 CA15+0 mov30
+#     Pena 8 (8,9) PV32 CA13+0 mov30
+#     Faisca 6 (5,5) PV38 CA16+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+# passo 6
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "bdf5978d-7da0-4687-8514-ad61fd8f1b0b", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:57:13.073432Z", "round": 1, "actorId": "<Goblin 1>", "actorLabel": "Goblin 1", "targetId": "<Musgo>", "targetLabel": "Musgo", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 2, "diceSides": 20, "faces": [14, 13], "modifier": 4, "total": 17, "physical": true, "countedIndex": 1}, "damage": {"status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL"}, "undoable": true, "cover": "COVER_DEGREE_NONE", "targetArmorClass": 13, "seq": "20"}, {"id": "a1e8ef26-6d06-421f-952c-755741582c18", "kind": "COMBAT_LOG_KIND_ACTION", "at": "2026-12-24T23:57:12.551178Z", "round": 1, "actorId": "<Musgo>", "actorLabel": "Musgo", "key": "standard:dodge", "keyNamePt": "Esquivar", "seq": "18"}, {"id": "95e5840c-6c26-4c4a-b090-76e3aaeddf6f", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-24T23:57:12.274137Z", "round": 1, "seq": "17"}]}, {"entries": [{"id": "016ec355-7c6e-4706-b013-d7b59b147a1f", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-24T23:57:10.092811Z", "hidden": true, "monsters": [{"combatantId": "<Goblin 1>", "label": "Goblin 1", "hitPoints": 7}, {"combatantId": "<Goblin 2>", "label": "Goblin 2", "hitPoints": 7}], "seq": "1"}]}], "undoableEventId": "bdf5978d-7da0-4687-8514-ad61fd8f1b0b", "lastSeq": "31", "full": true}
+#   desfazer -> ATTACK Goblin 1
+Mestre -> UndoLastAction {"expectedEventId": "bdf5978d-7da0-4687-8514-ad61fd8f1b0b"}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+#   PV: {'Musgo': (31, 0)}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Goblin 1 espera=-
+#     Musgo 22 (4,8) PV31 CA13+0 mov30 A
+#     Goblin 1 14 (5,8) PV7 CA15+0 mov30
+#     Goblin 2 10 (5,9) PV7 CA15+0 mov30
+#     Pena 8 (8,9) PV32 CA13+0 mov30
+#     Faisca 6 (5,5) PV38 CA16+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Pena -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "a1e8ef26-6d06-421f-952c-755741582c18", "kind": "COMBAT_LOG_KIND_ACTION", "at": "2026-12-24T23:57:12.551178Z", "round": 1, "actorId": "<Musgo>", "actorLabel": "Musgo", "key": "standard:dodge", "keyNamePt": "Esquivar"}, {"id": "95e5840c-6c26-4c4a-b090-76e3aaeddf6f", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-24T23:57:12.274137Z", "round": 1}]}], "lastSeq": "32", "full": true}
+#     log[Pena] R1 COMBAT_BEGUN {}
+#     log[Pena] R1 ACTION {"actorLabel": "Musgo", "key": "standard:dodge", "keyNamePt": "Esquivar"}
+Mestre -> EndGameSession {"gameSessionId": "563c1309-b157-42f9-bf13-fbea5c131b53"}
+   200 {"gameSession": {"id": "563c1309-b157-42f9-bf13-fbea5c131b53", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-24T23:57:10.053443Z", "endedAt": "2026-12-24T23:57:17.859246Z"}}
