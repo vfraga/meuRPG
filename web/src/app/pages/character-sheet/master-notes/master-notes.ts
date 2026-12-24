@@ -8,8 +8,7 @@ import { MatInputModule } from '@angular/material/input';
 
 import { describeCharacterError } from '../../../core/characters/character-errors';
 import { FictionNotice } from '../../../shared/fiction-notice/fiction-notice';
-import { LeaveDialog } from '../../../shared/leave-question/leave-dialog';
-import { LeaveQuestion, typedIn } from '../../../shared/leave-question/leave-question';
+import { keepsTyped } from '../../../shared/leave-question/unsaved-forms';
 import { CharacterSheetSource } from '../character-sheet.types';
 
 type NotesState =
@@ -30,7 +29,6 @@ type SavingState =
   selector: 'app-master-notes',
   imports: [
     FictionNotice,
-    LeaveDialog,
     MatButtonModule,
     MatFormFieldModule,
     MatIconModule,
@@ -54,17 +52,13 @@ export class MasterNotes implements OnInit {
   private readonly typed = toSignal(this.form.valueChanges);
   /** The notes as the server has them: as they loaded, then as last saved. `null` while they are not read. */
   private readonly saved = signal<string | null>(null);
-  /** "Sair sem salvar?" while the field differs from what the server has; the sheet's page asks it. */
-  readonly leave = new LeaveQuestion(
-    () => {
+  constructor() {
+    keepsTyped(() => {
       this.typed();
       const saved = this.saved();
-      return saved !== null && this.form.getRawValue().notes !== saved
-        ? typedIn('nas notas')
-        : null;
-    },
-    { browser: true },
-  );
+      return saved !== null && this.form.getRawValue().notes !== saved ? 'nas notas' : null;
+    });
+  }
 
   ngOnInit(): void {
     this.source.getMasterNotes(this.campaignId(), this.characterId()).then(

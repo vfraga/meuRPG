@@ -13,6 +13,11 @@ function clamp(seconds: number, max: number): number {
   return Math.min(max, Math.max(0, seconds));
 }
 
+/** What is left at `now` of the 30 s of a first look that began at `since`, rounded up. */
+function firstLookLeft(since: number, now: number): number {
+  return Math.ceil(AUTO_PASS_SECONDS - (now - since) / MS_PER_SECOND);
+}
+
 /**
  * The reactions a player may leave unanswered: using one is a choice, so not answering is the same as "Deixar passar".
  * A readied action fired by the master (READIED) is one too: its row is then ignored, and the reaction stays.
@@ -88,31 +93,26 @@ export class AutoPassClock {
     { readonly w: ReactionWindow; readonly readAt: number }
   >();
   private readonly sent = new Set<string>();
-  /** Since when each window's clock waits, for one the master is answering on this screen (`hold`). */
-  private readonly heldSince = new Map<string, number>();
-  /** The windows asked to be held, also while they stop waiting for a moment. */
+  /** The windows the master is answering on this screen (`hold`), also while they stop waiting for a moment. */
   private holding: ReadonlySet<string> = new Set();
+  /** When the master went back from each window he was answering: from here it waits at least `AUTO_PASS_SECONDS`. */
+  private readonly wentBack = new Map<string, number>();
 
   /**
-   * The windows whose clock waits from `now` on: they are not due, and once one leaves the list it goes on with the seconds it had. A
-   * wait the server dates (`wait_began_at`) is not stopped by this: it only holds the pass back.
+   * The windows this screen does not pass from `now` on, for the master is answering them. Their time runs on all the same (another screen
+   * of the master's passes them when it ends), and `secondsLeft` says it. One that leaves the list waits at least the 30 s
+   * of a first look, so the master can act on the window he was holding.
    */
   hold(windowIds: ReadonlySet<string>, now: number): void {
-    this.holding = windowIds;
-    for (const [id, since] of [...this.heldSince]) {
-      if (!windowIds.has(id)) {
-        this.heldSince.delete(id);
-        const seen = this.seen.get(id);
-        if (seen !== undefined) {
-          this.seen.set(id, seen + (now - since));
-        }
+    for (const id of this.holding) {
+      if (!windowIds.has(id) && this.seen.has(id)) {
+        this.wentBack.set(id, now);
       }
     }
     for (const id of windowIds) {
-      if (!this.heldSince.has(id)) {
-        this.heldSince.set(id, now);
-      }
+      this.wentBack.delete(id);
     }
+    this.holding = windowIds;
   }
 
   /** Looks at the open windows at `now` (ms; `mono` is the monotonic stamp of the same moment): forgets the gone ones, starts the clock of the new ones. */
@@ -147,7 +147,7 @@ export class AutoPassClock {
       if (!waiting.has(id)) {
         this.seen.delete(id);
         this.rollingSince.delete(id);
-        this.heldSince.delete(id);
+        this.wentBack.delete(id);
         // One that waits again is a new wait: a pass the server refused meanwhile does not count.
         this.sent.delete(id);
       }
@@ -155,16 +155,21 @@ export class AutoPassClock {
     for (const id of waiting) {
       if (!this.seen.has(id)) {
         this.seen.set(id, now);
-        if (this.holding.has(id)) {
-          this.heldSince.set(id, now);
-        }
       }
     }
   }
 
   /** The seconds left of a window (rounded up, never below 0), or `null` for one with no clock. */
-  secondsLeft(windowId: string, at: number, mono: number = at): number | null {
-    const now = this.heldSince.get(windowId) ?? at;
+  secondsLeft(windowId: string, now: number, mono: number = now): number | null {
+    const left = this.ownSecondsLeft(windowId, now, mono);
+    const back = this.wentBack.get(windowId);
+    return left === null || back === undefined
+      ? left
+      : Math.max(left, clamp(firstLookLeft(back, now), AUTO_PASS_SECONDS));
+  }
+
+  /** The same by the window's own time, without the 30 s the master gets when he goes back. */
+  private ownSecondsLeft(windowId: string, now: number, mono: number): number | null {
     const since = this.seen.get(windowId);
     if (since === undefined) {
       return null;
@@ -183,7 +188,7 @@ export class AutoPassClock {
         ROLLING_WAIT_SECONDS,
       );
     }
-    return Math.max(0, Math.ceil(AUTO_PASS_SECONDS - (now - since) / MS_PER_SECOND));
+    return Math.max(0, firstLookLeft(since, now));
   }
 
   /** Whether the window's player said they are rolling (the master's card reads "Rolando…"). */
@@ -196,7 +201,7 @@ export class AutoPassClock {
     const ids = [...this.seen.keys()].filter(
       (id) =>
         !this.sent.has(id) &&
-        !this.heldSince.has(id) &&
+        !this.holding.has(id) &&
         !beginningWait(id) &&
         this.secondsLeft(id, now, mono) === 0,
     );

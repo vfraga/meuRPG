@@ -75,6 +75,7 @@ import { TreasurePointPanel } from '../point-kinds/treasure-point-panel';
 import { PointList } from '../point-list/point-list';
 import { PointPanel } from '../point-panel/point-panel';
 import { factorLabel } from '../../../core/maps/calibration';
+import { IN_POINT, UnsavedForms } from '../../../shared/leave-question/unsaved-forms';
 
 /** What each point panel offers the page: the shape `PointPanel` always had. */
 /**
@@ -264,11 +265,17 @@ export class MapEditor {
   /** Who stands on which square (the tokens), for the question before a door goes over them. */
   private readonly occupants = computed(() => occupantsOf(this.map(), this.state().tokens()));
 
-  /** "Sair sem salvar?" for the open point; the browser's own question for it and for the strokes not yet taken. */
+  private readonly forms = inject(UnsavedForms, { optional: true });
+  /** "Sair sem salvar?" for the open point and the page's small forms; the browser's own question for them and for the strokes not yet taken. */
   protected readonly leave = new LeaveQuestion(
     () => {
-      const point = this.sel.dirtyBlocks() ? this.selectedPoint() : null;
-      return point ? typedIn(point.name ? `em ${point.name}` : 'neste ponto') : null;
+      const dirty = this.sel.dirtyBlocks() && this.selectedPoint() !== null;
+      const where = dirty ? IN_POINT : (this.forms?.where() ?? null);
+      if (where === null) {
+        return null;
+      }
+      const name = where === IN_POINT ? this.selectedPoint()?.name : '';
+      return typedIn(where || (name ? `em ${name}` : 'neste ponto'));
     },
     {
       browser: true,

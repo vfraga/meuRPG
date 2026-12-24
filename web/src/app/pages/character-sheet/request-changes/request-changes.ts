@@ -17,6 +17,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { keepsTyped } from '../../../shared/leave-question/unsaved-forms';
 
 /** The longest reason the server takes (characters after trimming). */
 export const REASON_MAX = 500;
@@ -78,6 +79,7 @@ export class RequestChanges {
   private readonly field = viewChild.required<ElementRef<HTMLTextAreaElement>>('field');
 
   constructor() {
+    keepsTyped(() => (this.typed().trim() ? 'no pedido de ajustes' : null));
     this.text.valueChanges.subscribe((value) => this.typed.set(value));
     afterNextRender(
       () => {

@@ -9,7 +9,7 @@ import { featShotScale, featViewport } from './feat-options-support';
 import { tapWallSquare } from './zones-support';
 import { openOrderRow, openTurn } from './combat-layout';
 import { waitForEncounterRevision } from './revision-support';
-import { fireReadied, freezeLiveUpdates, heldSpell, longReactor, masterQueue, mapSquares, moveWindow, pickFireballPoint, placeFireball, readyMapTable, releaseSheet, releaseTexts, scrollToLegend, spellWindow, undoFire } from './ready-map-support';
+import { fireReadied, freezeLiveUpdates, heldSpell, longReactor, masterQueue, mapSquares, moveWindow, pickFireballPoint, placeFireball, pickSleepPoint, readyMapTable, releaseSheet, releaseTexts, scrollToLegend, spellWindow, undoFire } from './ready-map-support';
 import { adjacentSquares, fireReadiedCase, goblinTrigger, openReadySheet, pensantusReadyKit, rangedSquares, raysKit, readyAttackRPC, readyRPC, readySpellRPC, shootReady, summonOffText, type FiredCase } from './ready-support';
 import { expectScreenPasses } from './a11y-support';
 
@@ -557,6 +557,59 @@ for (const [colorScheme, theme] of [
     test(`soltar a ação preparada no mapa passa no axe e nas conferências de layout no tema ${theme}, em ${width}`, { tag: ['@a11y', '@RN-31'] }, async ({ browser }) => {
       test.setTimeout(600_000);
       await scanReadyMapScreens(browser, colorScheme, width);
+    });
+  }
+}
+
+/** No two of the footer's parts (its line and its buttons) stand over each other. */
+async function expectFooterApart(sheet: Locator): Promise<void> {
+  const parts = await sheet.locator('.foot > *').all();
+  const boxes = await Promise.all(parts.map(async (part) => (await part.boundingBox())!));
+  expect(boxes.length).toBeGreaterThanOrEqual(3);
+  for (const [i, a] of boxes.entries()) {
+    for (const b of boxes.slice(i + 1)) {
+      const apart = a.x + a.width <= b.x + 1 || b.x + b.width <= a.x + 1 || a.y + a.height <= b.y + 1 || b.y + b.height <= a.y + 1;
+      expect(apart, 'two parts of the footer overlap').toBe(true);
+    }
+  }
+}
+
+/** The master releases a player's Sono on the map (#938): the two ways, then the typed sum. */
+async function scanReadyMapPoolScreens(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  const where = `(${colorScheme}, ${width}px)`;
+  const view = { ...featViewport(width), colorScheme, both: true };
+  const table = await readyMapTable(browser, 'Acessibilidade soltar Sono do mestre', 'sleep', view);
+  try {
+    const { m } = table;
+    m.setDefaultTimeout(20_000);
+    await fireReadied(m);
+    await masterQueue(m).getByRole('button', { name: 'Soltar por Pensantus' }).click();
+    const sheet = releaseSheet(m, true, 'Sono');
+    await pickSleepPoint(sheet);
+    const type = sheet.getByRole('button', { name: 'Digitar por Pensantus' });
+    await type.scrollIntoViewIfNeeded();
+    await expectFooterApart(sheet);
+    await expectScreenPasses(m, `Soltar, os dois jeitos do Sono pelo mestre ${where}`);
+    await shootReady(m, 'mestre-sono-jeitos', width, colorScheme, '938');
+    await type.click();
+    await sheet.getByLabel(/Role 5d8 para Sono/).fill('23');
+    await sheet.getByRole('button', { name: 'Confirmar 23' }).scrollIntoViewIfNeeded();
+    await expectFooterApart(sheet);
+    await expectScreenPasses(m, `Soltar, a soma do Sono digitada pelo mestre ${where}`);
+    await shootReady(m, 'mestre-sono-soma', width, colorScheme, '938');
+  } finally {
+    await table.done();
+  }
+}
+
+for (const [colorScheme, theme] of [
+  ['light', 'claro'],
+  ['dark', 'escuro'],
+] as const) {
+  for (const width of [390, 768, 1280]) {
+    test(`o mestre solta o Sono do jogador no mapa passa no axe e nas conferências de layout no tema ${theme}, em ${width}`, { tag: ['@a11y', '@RN-31', '@RN-18'] }, async ({ browser }) => {
+      test.setTimeout(600_000);
+      await scanReadyMapPoolScreens(browser, colorScheme, width);
     });
   }
 }
@@ -1122,15 +1175,15 @@ async function expectChipIconWhole(m: Page): Promise<void> {
   expect((await icon.boundingBox())!.width).toBeGreaterThanOrEqual(13.5);
 }
 
-/** "Você responde por X · o relógio espera" takes at most two lines of 18px in the phone bar's chip (with its padding and border). */
+/** "Você responde por X · passa sozinho em 24 s" takes at most two lines of 18px in the phone bar's chip (with its padding and border). */
 async function expectChipInTwoLines(m: Page): Promise<void> {
   const chip = m.locator('.phone__bar > .mr-tag');
-  await expect(chip).toContainText('o relógio espera');
+  await expect(chip).toContainText('passa sozinho em');
   const box = (await chip.boundingBox())!;
   expect(box.height).toBeLessThan(50);
   // The clock's part starts the second line, and the "·" before it is not drawn.
   const parts = chip.locator('.phone__wait > span:not(.phone__sep)');
-  await expect(parts.nth(1)).toHaveText(/^\s*o relógio/);
+  await expect(parts.nth(1)).toHaveText(/^\s*passa sozinho/);
   const [state, clock] = [(await parts.nth(0).boundingBox())!, (await parts.nth(1).boundingBox())!];
   expect(clock.y).toBeGreaterThanOrEqual(state.y + state.height - 1);
   expect((await chip.locator('.phone__sep').boundingBox())!.width).toBeLessThanOrEqual(1);

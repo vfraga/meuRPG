@@ -30,6 +30,7 @@ import { editedLine, whenText } from '../../shared/campaign-document/document-fo
 import { DocumentRead } from './document-read/document-read';
 import { DocumentMapDialog } from './map-dialog/map-dialog';
 import { DocumentSheetDialog } from './sheet-dialog/sheet-dialog';
+import { askOnSignOut } from '../../shared/leave-question/ask-on-sign-out';
 
 type PageState =
   | { status: 'loading' }
@@ -106,17 +107,20 @@ export class CampaignDocumentPage {
   private readonly editor = viewChild(DocumentEditor);
   private readonly editButton = viewChild('editButton', { read: ElementRef<HTMLButtonElement> });
   private trigger: HTMLElement | null = null;
-  /** "Sair sem salvar?" with unsaved text: the app's routes only, never the browser's own question. */
-  protected readonly leave = new LeaveQuestion(() =>
-    this.mode() === 'edit' && this.editor()?.hasUnsavedChanges()
-      ? {
-          lost: 'O texto que você escreveu ainda não foi salvo.',
-          detail: 'Se sair agora, o rascunho se perde: ele fica só neste navegador, na memória.',
-        }
-      : null,
+  /** "Sair sem salvar?" with unsaved text, and the browser's own question on a reload. */
+  protected readonly leave = new LeaveQuestion(
+    () =>
+      this.mode() === 'edit' && this.editor()?.hasUnsavedChanges()
+        ? {
+            lost: 'O texto que você escreveu ainda não foi salvo.',
+            detail: 'Se sair agora, o rascunho se perde: ele fica só neste navegador, na memória.',
+          }
+        : null,
+    { browser: true },
   );
 
   constructor() {
+    askOnSignOut(() => this.confirmLeave());
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       const id = params.get('id');
       if (id) {

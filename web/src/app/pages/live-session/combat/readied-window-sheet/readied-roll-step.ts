@@ -120,6 +120,8 @@ export class ReadiedRollStep {
    * the typed field, outlined buttons only and no box repeating the number. Empty on the player's own window.
    */
   readonly master = input('');
+  /** A screen whose own footer already has "Voltar" (the master's map) takes the step without one. */
+  readonly ownBack = input(true);
 
   /** "Rolar no app". */
   readonly app = output<void>();
@@ -173,7 +175,7 @@ export class ReadiedRollStep {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 
-  /** "Digitar por Tor": the fields open with the focus on the first. */
+  /** "Digitar por Caio": the fields open with the focus on the first. */
   protected typeForMaster(): void {
     this.typing.set(true);
     afterNextRender(() => this.host.nativeElement.querySelector('input')?.focus(), {

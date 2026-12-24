@@ -67,6 +67,8 @@ export class AuthService {
   readonly isSignedIn = computed(() => this.stateSignal().status === 'signed-in');
 
   private refreshing: Promise<void> | null = null;
+  /** "May I go?" of the page on screen, before "Sair": set by `askOnSignOut` (shared/leave-question). */
+  mayLeave?: () => boolean | Promise<boolean>;
 
   constructor() {
     void this.refresh();
@@ -193,13 +195,11 @@ export class AuthService {
    * client-side error message would let them fix anyway.
    */
   async signOut(): Promise<void> {
-    try {
-      await this.client.signOut({});
-    } catch {
-      // Best-effort — see the doc comment above.
+    if ((await this.mayLeave?.()) === false) {
+      return;
     }
     // Signed out before the page unloads, so no unsaved form stops the person with the browser's question.
-    this.stateSignal.set({ status: 'signed-out' });
+    await this.endSessionHere();
     window.location.assign('/');
   }
 }

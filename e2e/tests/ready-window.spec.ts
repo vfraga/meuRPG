@@ -5,6 +5,8 @@ import { openCombatPanel } from './combat-layout';
 import { endSessionOf } from './feature-use-support';
 import { adjacentSquares, fireReadiedCase, finishRelease, goblinTrigger, pensantusReadyKit, raysKit, rangedSquares, readiedOf, readyAttackRPC, readySpellRPC, typeDamage, type FiredCase } from './ready-support';
 import { openSessionPage } from './live-session-support';
+import { fireReadied, masterQueue, pickSleepPoint, readyMapTable, releaseSheet } from './ready-map-support';
+import { setTableRulesRPC } from './table-rules-support';
 import { waitForEncounterRevision } from './revision-support';
 import { orla, orlaSheet } from './rests-support';
 import { callRPC, newSignedInContext, openCombatLog, pensantus } from './support';
@@ -660,7 +662,7 @@ test('com dados físicos, o mestre ataca pelo jogador digitando o d20 na linha d
     await expect(use).not.toHaveClass(/btn--off/);
     await use.click();
     const step = queue.getByTestId('master-step');
-    await expect(queue.getByTestId('readied-wait')).toContainText('Você responde por Pensantus · o relógio espera');
+    await expect(queue.getByTestId('readied-wait')).toContainText(/Você responde por Pensantus · passa sozinho em \d+ (s|min)/);
     await expect(queue).toContainText('Pensantus ainda pode responder no próprio aparelho: vale a primeira resposta.');
     await step.getByRole('button', { name: 'Digitar por Pensantus' }).click();
     await step.getByLabel(/Role 1d20 para Adaga/).fill('20');
@@ -759,3 +761,29 @@ test('a criatura que o mestre escolheu fica escolhida quando a fila é desenhada
   }
 });
 
+
+test('com dados físicos, o mestre solta o Sono do jogador no mapa digitando a soma dos dados', { tag: ['@RN-31', '@RN-18'] }, async ({ browser }) => {
+  test.setTimeout(240_000);
+  const { m, campaignId, done } = await readyMapTable(browser, 'Preparar Sono digitado', 'sleep', { width: 1280, height: 900, both: true });
+  try {
+    await setTableRulesRPC(m, campaignId, { diceMode: 'DICE_MODE_PHYSICAL' });
+    await fireReadied(m);
+    await masterQueue(m).getByRole('button', { name: 'Soltar por Pensantus' }).click();
+    const sheet = releaseSheet(m, true, 'Sono');
+    await pickSleepPoint(sheet);
+    await expect(sheet.getByRole('button', { name: 'Conjurar Sono' })).toHaveCount(0);
+    await expect(sheet.getByRole('button', { name: 'Rolar no app' })).toBeVisible();
+    await sheet.getByRole('button', { name: 'Digitar por Pensantus' }).click();
+    await expect(sheet).toContainText('Digite a soma dos dados de Pensantus, de 5 a 40.');
+    await sheet.getByLabel(/Role 5d8 para Sono/).fill('23');
+    const cast = m.waitForRequest('**/meurpg.play.v1.CombatService/CastSpell');
+    await sheet.getByRole('button', { name: 'Confirmar 23' }).click();
+    expect((await cast).postDataJSON().poolSum).toBe(23);
+    await expect(sheet).toHaveCount(0);
+    const after = await getEncounterRPC(m, campaignId);
+    expect(after.reactionWindows ?? []).toHaveLength(0);
+    expect(after.combatants.find((c) => c.label === 'Pensantus')?.reactionUsed).toBe(true);
+  } finally {
+    await done();
+  }
+});

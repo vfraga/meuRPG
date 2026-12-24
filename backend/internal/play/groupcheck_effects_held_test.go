@@ -266,15 +266,15 @@ func TestAnAskedCheckInACombatEndsTheConcentrationOfACastGuidance(t *testing.T) 
 		t.Fatalf("CastSpell(Guidance) error = %v", err)
 	}
 	if got := byLabel(t, a.get(t, a.master), "Brisa").GetConcentrationSpell(); got != guidanceKey {
-		t.Fatalf("Brisa concentrates on %q, want Guidance", got)
+		t.Fatalf("the caster concentrates on %q, want Guidance", got)
 	}
 	a.askAndRoll(t, a.caio, a.toren.GetId(), investigationKey)
 	if got := byLabel(t, a.get(t, a.master), "Brisa").GetConcentrationSpell(); got != "" {
-		t.Errorf("Brisa still concentrates on %q after the check", got)
+		t.Errorf("the caster still concentrates on %q after the check", got)
 	}
 }
 
-// guidedInACombat is a running combat where Toren has the Guidance Pensantus holds.
+// guidedInACombat is a running combat where one player has the Guidance another one holds.
 func (a *armed) guidedInACombat(t *testing.T) {
 	t.Helper()
 	e := a.closeFight(t)

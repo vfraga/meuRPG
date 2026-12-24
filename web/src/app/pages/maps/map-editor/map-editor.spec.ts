@@ -1,4 +1,5 @@
 import { create } from '@bufbuild/protobuf';
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
@@ -8,6 +9,7 @@ import {
   MapLayer,
   MapPointKind,
   MapPointSchema,
+  SceneActionSchema,
   TrapState,
 } from '../../../../gen/meurpg/maps/v1/maps_pb';
 import type { MapPoint } from '../../../../gen/meurpg/maps/v1/maps_pb';
@@ -29,6 +31,7 @@ import {
 import { RosterClient } from '../../../core/maps/roster-client';
 import { visionResponse } from '../../../core/maps/vision-testing';
 import { TrapPresets } from '../../../core/traps/trap-presets';
+import { UnsavedForms } from '../../../shared/leave-question/unsaved-forms';
 import { MapView } from '../../../shared/map-view/map-view';
 import { EditorBar } from '../editor-bar/editor-bar';
 import { PaintSurface } from '../paint-surface/paint-surface';
@@ -139,6 +142,7 @@ describe('MapEditor', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
+        UnsavedForms,
         { provide: MapsClient, useValue: api },
         { provide: DungeonsClient, useValue: dungeons },
         { provide: RosterClient, useValue: { list: () => Promise.resolve(people) } },
@@ -1233,6 +1237,105 @@ describe('MapEditor', () => {
       expect(text()).toContain('O que você escreveu em Fosso escondido ainda não foi salvo.');
       button('Sair e descartar').click();
       expect(await answer).toBe(true);
+    });
+  });
+
+  describe('the small forms of the editor (#1641)', () => {
+    const type = async (selector: string, value: string) => {
+      const field = el.querySelector<HTMLInputElement>(selector)!;
+      field.value = value;
+      field.dispatchEvent(new Event('input'));
+      await settle();
+    };
+    const openScene = async () => {
+      await setup();
+      Array.from(el.querySelectorAll<HTMLElement>('button.pl__row'))
+        .find((r) => r.textContent?.includes('Taverna'))!
+        .click();
+      await settle();
+    };
+    const asks = async (where: string) => {
+      void fixture.componentInstance.confirmLeave();
+      await settle();
+      expect(text()).toContain(`O que você escreveu ${where} ainda não foi salvo.`);
+    };
+    const quiet = async () => {
+      expect(await fixture.componentInstance.confirmLeave()).toBe(true);
+    };
+
+    it('asks about a clue half typed, and not about one only opened', async () => {
+      await openScene();
+      button('Adicionar pista').click();
+      await settle();
+      await quiet();
+      await type('app-clue-form textarea', '   ');
+      await quiet();
+      await type('app-clue-form textarea', 'Uma moeda de prata');
+      await asks('em Taverna');
+    });
+
+    it('asks about a new scene action half typed', async () => {
+      await openScene();
+      button('Adicionar ação').click();
+      await settle();
+      await quiet();
+      await type('app-scene-action-form input[maxlength]', 'Ouvir atrás da porta');
+      await asks('em Taverna');
+    });
+
+    it('asks about an edited scene action, only once a field differs', async () => {
+      await openScene();
+      const point = state.points().find((p) => p.id === 'tavern')!;
+      (
+        fixture.componentInstance as unknown as {
+          setSceneActions(p: unknown, a: unknown[]): void;
+        }
+      ).setSceneActions(point, [
+        create(SceneActionSchema, {
+          id: 'a1',
+          key: 'skill:perception',
+          name: 'Ouvir',
+          checkName: 'Percepção',
+          dc: 12,
+          maxAttempts: 1,
+        }),
+      ]);
+      await settle();
+      el.querySelector<HTMLButtonElement>('[data-action="a1"][data-control="edit"]')!.click();
+      await settle();
+      await quiet();
+      await type('app-scene-action-form input[maxlength]', 'Ouvir a porta');
+      await asks('em Taverna');
+    });
+
+    it('asks about a new linked map half typed, and not about the name it opened with', async () => {
+      await openScene();
+      radio('Submapa').click();
+      await settle();
+      const select = el.querySelector<HTMLSelectElement>('app-point-panel select')!;
+      select.value = '__new__';
+      select.dispatchEvent(new Event('change'));
+      await settle();
+      // The kind was changed, which is the point's own draft: put it back, so only the new map's name is typed.
+      radio('Cena de RP').click();
+      await settle();
+      radio('Submapa').click();
+      await settle();
+      await type('.pp__new input', 'O porão');
+      radio('Cena de RP').click();
+      await settle();
+      await asks('em Taverna');
+    });
+
+    it('asks about "Mudar a grade", only once the columns differ', async () => {
+      await setup();
+      radio('Pintar').click();
+      await settle();
+      button('Mudar a grade').click();
+      await settle();
+      await quiet();
+      await type('app-grid-panel input', '30');
+      await asks('em “Mudar a grade”');
     });
   });
 

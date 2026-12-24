@@ -18,7 +18,7 @@ import { CONNECT_TRANSPORT } from '../../../core/connect/transport';
 import { GroupCheckSheet, type GroupCheckSheetData } from './group-check-sheet';
 
 const member = (over: object = {}) =>
-  create(GroupCheckMemberViewSchema, { characterId: 'b', name: 'Brisa', ...over });
+  create(GroupCheckMemberViewSchema, { characterId: 'b', name: 'Duda', ...over });
 
 const asking = (id = 'gc1') =>
   groupCheck({

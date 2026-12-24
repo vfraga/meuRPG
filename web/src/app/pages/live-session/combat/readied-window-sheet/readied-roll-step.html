@@ -14,9 +14,11 @@
       <button matButton="outlined" type="button" [disabled]="busy()" (click)="typeForMaster()">
         Digitar por {{ master() }}
       </button>
-      <button matButton="outlined" type="button" class="ways__back" [disabled]="busy()" (click)="back.emit()">
-        <mat-icon aria-hidden="true">arrow_back</mat-icon>Voltar
-      </button>
+      @if (ownBack()) {
+        <button matButton="outlined" type="button" class="ways__back" [disabled]="busy()" (click)="back.emit()">
+          <mat-icon aria-hidden="true">arrow_back</mat-icon>Voltar
+        </button>
+      }
     </div>
   } @else if (rl.kind === 'attack') {
     <app-source-rows [sources]="rl.sources" [label]="modeLabel()" />
@@ -131,7 +133,7 @@
       [typeOutlined]="true"
       [outlined]="!!master()"
       [hideTotal]="!!master()"
-      backLabel="Voltar"
+      [backLabel]="ownBack() ? 'Voltar' : ''"
       [(typing)]="typing"
       (app)="app.emit()"
       (typed)="typed.emit([$event])"

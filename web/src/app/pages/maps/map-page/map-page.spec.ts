@@ -3,17 +3,19 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { Code, ConnectError } from '@connectrpc/connect';
 import { BehaviorSubject } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   MapBlockedReason,
   MapBlockedSchema,
   MapSchema,
 } from '../../../../gen/meurpg/maps/v1/maps_pb';
+import { AuthService } from '../../../core/auth/auth.service';
 import { CampaignsService } from '../../../core/campaigns/campaigns.service';
 import { CombatOnMap } from '../../../core/maps/combat-on-map';
 import { MapsClient } from '../../../core/maps/maps-client';
 import { OpenSessionLookup } from '../../../core/play/open-session';
+import { fakeSession, stubAssign } from '../../../shared/leave-question/sign-out-testing';
 import { MapLiveClient } from './map-live';
 import { MapPage } from './map-page';
 
@@ -68,6 +70,46 @@ describe('MapPage, "Apagar mapa"', () => {
       const message = await deleteMessage(reason);
       expect(message).toContain(words);
       expect(message).not.toMatch(/falar com o servidor/);
+    });
+  }
+});
+
+describe('MapPage, leaving (#1641)', () => {
+  let location: ReturnType<typeof stubAssign>;
+  beforeEach(() => (location = stubAssign()));
+  afterEach(() => location.restore());
+
+  for (const [button, leave] of [
+    ['Continuar editando', false],
+    ['Sair e descartar', true],
+  ] as const) {
+    it(`asks its "may I go?" before "Sair": "${button}"`, async () => {
+      const session = fakeSession();
+      TestBed.configureTestingModule({
+        providers: [
+          session.provider,
+          { provide: MapsClient, useValue: {} },
+          { provide: CampaignsService, useValue: {} },
+          { provide: CombatOnMap, useValue: {} },
+          { provide: OpenSessionLookup, useValue: {} },
+          { provide: MapLiveClient, useValue: {} },
+          { provide: Router, useValue: {} },
+          {
+            provide: ActivatedRoute,
+            useValue: {
+              paramMap: new BehaviorSubject(convertToParamMap({})),
+              queryParamMap: new BehaviorSubject(convertToParamMap({})),
+            },
+          },
+        ],
+      });
+      const auth = TestBed.inject(AuthService);
+      await auth.refresh();
+      const page = TestBed.createComponent(MapPage).componentInstance;
+      const ask = vi.spyOn(page, 'confirmLeave').mockResolvedValue(leave);
+      await auth.signOut();
+      expect(ask).toHaveBeenCalledTimes(1);
+      expect(session.calls.includes('SignOut')).toBe(leave);
     });
   }
 });

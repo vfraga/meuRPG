@@ -12,7 +12,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -53,6 +53,7 @@ import {
 } from './point-draft';
 import { takeSaved } from './take-saved';
 import { RelayEvents } from '../../../shared/relay-events/relay-events';
+import { IN_POINT, keepsTyped } from '../../../shared/leave-question/unsaved-forms';
 
 /** The select's "Criar mapa novo…" option (never a map id). */
 const NEW_MAP = '__new__';
@@ -178,6 +179,9 @@ export class PointPanel {
   protected readonly newImageError = signal<string | null>(null);
   protected readonly newFailure = signal<string | null>(null);
   protected readonly newBusy = signal(false);
+  private readonly newNameTyped = toSignal(this.newNameControl.valueChanges, { initialValue: '' });
+  /** The name "Criar mapa novo" opened with (the point's). */
+  private newNameAsOpened = '';
   private readonly newKey = new ActionKey();
   private readonly newNameField = viewChild('newNameField', {
     read: ElementRef<HTMLInputElement>,
@@ -192,6 +196,10 @@ export class PointPanel {
   private sent: PointDraft | null = null;
 
   constructor() {
+    keepsTyped(() => {
+      const typed = this.creating() ? this.newNameTyped().trim() : '';
+      return typed && typed !== this.newNameAsOpened ? IN_POINT : null;
+    });
     // Another point: a fresh draft. The same point after a save or a move
     // keeps what is being typed (the draft only differs by what the master
     // changed).
@@ -241,7 +249,8 @@ export class PointPanel {
       return;
     }
     select.value = this.draft().targetMapId;
-    this.newNameControl.setValue(this.draft().name.trim());
+    this.newNameAsOpened = this.draft().name.trim();
+    this.newNameControl.setValue(this.newNameAsOpened);
     this.newNameError.set(null);
     this.newImageError.set(null);
     this.newFailure.set(null);

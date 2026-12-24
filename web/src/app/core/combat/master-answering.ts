@@ -2,7 +2,7 @@ import { Injectable, signal } from '@angular/core';
 
 /**
  * The readied windows whose roll step the master has open on this screen (#938, board 938-05). While one is, this screen does not send
- * that window's automatic pass and its clock waits; the band and the row say the master answers. It is this screen's own state: nothing
+ * that window's automatic pass; the band and the row say the master answers and how long is left. It is this screen's own state: nothing
  * is told to the server, so another master screen and the player still answer.
  */
 @Injectable({ providedIn: 'root' })

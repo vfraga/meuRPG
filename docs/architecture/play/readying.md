@@ -135,9 +135,9 @@ A held question (Lucky, the Inspiration die) is asked in the sheet first, and th
 
 The master's "Atacar por" and "Soltar por" of an action that rolls open the same step inside his queue row (`app-master-release-step`), whatever the table's dice mode.
 The combat view owns the open steps (`MasterReleases`), not the queue that draws them: the queue moving to the top of the column, "Ver mapa" or a change of layout keep them, typed numbers included.
-While it is open, that screen holds back the window's automatic pass (`MasterAnswering`, `AutoPassClock.hold`), also while the window stops waiting for a moment; nothing is told to the server, so another master screen and the player still answer.
-Before the window is marked, the clock of the 30 s waits too, and "Voltar" goes on with the seconds it had.
-On a window already marked the server's 2 minutes run on (`wait_began_at`): the step only holds the pass back, and "Voltar" after them passes at once.
+While it is open, that screen holds back the window's automatic pass (`MasterAnswering`, `AutoPassClock.hold`), also while the window stops waiting for a moment; nothing is told to the server, so the player still answers, and another screen of the master's passes the window when its time ends.
+The time runs on under the open step, so the row and the band say how long is left, and at its end that the time is over.
+After "Voltar" that screen waits at least the 30 s of a first look before it passes the window, also when the 30 s or the 2 minutes (`wait_began_at`) ended under the step; a longer time that is left stays as it is.
 Closing the step, the answer or the window going away ends the hold.
 When the turn options or the held spell's details do not load, the step gives the reason with "Tentar de novo" and "Rolar no app": nothing rolls without the master's tap.
 A roll the server holds (a question of the roller, other reactions) keeps the step open: it says what it waits for, then shows the damage left to roll.

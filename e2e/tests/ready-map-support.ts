@@ -208,6 +208,17 @@ export async function pickFireballPoint(sheet: Locator): Promise<void> {
   await expect(sheet.getByText('Toque de novo no mesmo ponto')).toBeVisible();
 }
 
+/** Picks the point of the Sono on the creature "Goblin 1" with the keyboard and confirms it: the sheet is left at "Quem está na área". */
+export async function pickSleepPoint(sheet: Locator): Promise<void> {
+  const map = sheet.getByRole('application', { name: /^Mapa: escolha o ponto d. Sono$/ });
+  await expect(map).toBeFocused();
+  await map.press('c');
+  await sheet.getByRole('listbox', { name: 'Centrar em…' }).getByRole('option', { name: /Goblin 1/ }).click();
+  await expect(sheet.getByText('Toque de novo no mesmo ponto')).toBeVisible();
+  await map.press('Enter');
+  await expect(sheet.getByRole('heading', { name: /Quem está na área/ })).toBeFocused();
+}
+
 /** Opens the map from the player's window and picks the point on the creature "Goblin 1"; stops at the "Quem está na área" step. */
 export async function placeFireball(p: Page): Promise<Locator> {
   await spellWindow(p).getByTestId('release-to-map').click();

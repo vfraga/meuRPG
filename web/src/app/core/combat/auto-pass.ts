@@ -37,7 +37,7 @@ export interface AutoPassContext {
   readonly encounter: () => Encounter | null;
   readonly isMaster: () => boolean;
   readonly state: () => CombatState;
-  /** The windows the master is answering on this screen: their pass is not sent and their clock waits (#938). */
+  /** The windows the master is answering on this screen: their pass is not sent (#938). */
   readonly held?: () => ReadonlySet<string>;
 }
 
@@ -66,7 +66,7 @@ export function masterWaitNote(
   }
   const mine = openWindows(e).find((w) => answering.has(w.id));
   if (mine) {
-    return masterAnsweringText(mine.reactorLabel);
+    return masterAnsweringText(mine.reactorLabel, left[mine.id]);
   }
   const soonest = Math.min(...Object.values(left));
   const text = windowsBarText(e);

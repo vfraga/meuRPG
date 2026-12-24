@@ -88,4 +88,29 @@ describe("the master's clock of a readied window (#857)", () => {
     clock.hold(new Set(), T0 + 90 * MS);
     expect(clock.due(T0 + 121 * MS)).toEqual(['w1']);
   });
+
+  it('says the time that runs on while the master answers, and gives him 30 s after "Voltar" past the 2 minutes (#938)', () => {
+    const clock = new AutoPassClock();
+    clock.sync(
+      [readied({ rolling: true, waitBeganAt: timestampFromMs(T0 - 60 * MS), waitedMs: 60_000n })],
+      T0,
+    );
+    clock.hold(new Set(['w1']), T0);
+    expect(clock.secondsLeft('w1', T0 + 20 * MS)).toBe(40);
+    expect(clock.secondsLeft('w1', T0 + 90 * MS)).toBe(0);
+    expect(clock.due(T0 + 90 * MS)).toEqual([]);
+    clock.hold(new Set(), T0 + 90 * MS);
+    expect(clock.secondsLeft('w1', T0 + 90 * MS)).toBe(30);
+    expect(clock.due(T0 + 119 * MS)).toEqual([]);
+    expect(clock.due(T0 + 120 * MS)).toEqual(['w1']);
+  });
+
+  it('takes nothing from a longer wait when the master goes back early (#938)', () => {
+    const clock = new AutoPassClock();
+    clock.sync([readied({ rolling: true, waitBeganAt: timestampFromMs(T0), waitedMs: 0n })], T0);
+    clock.hold(new Set(['w1']), T0);
+    clock.hold(new Set(), T0 + 10 * MS);
+    expect(clock.secondsLeft('w1', T0 + 10 * MS)).toBe(110);
+    expect(clock.due(T0 + 60 * MS)).toEqual([]);
+  });
 });

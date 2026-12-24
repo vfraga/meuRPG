@@ -363,7 +363,7 @@
             class="row__status row__status--wait"
             [id]="uid + row.window.id + '-wait'"
             data-testid="readied-wait"
-            [wait]="release?.rolling() ? { text: answeringText(row.window.reactorLabel) } : aim.waitOf(row, autoLeft()[row.window.id])"
+            [wait]="release?.rolling() ? { text: answeringText(row.window.reactorLabel, autoLeft()[row.window.id]) } : aim.waitOf(row, autoLeft()[row.window.id])"
           />
         } @else if (autoLeft()[row.window.id] !== undefined) {
           <p class="row__status">

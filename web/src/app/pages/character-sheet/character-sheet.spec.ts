@@ -3,6 +3,9 @@ import {
   EncounterBlockedReason,
   EncounterBlockedSchema,
 } from '../../../gen/meurpg/play/v1/combat_pb';
+import { AuthService } from '../../core/auth/auth.service';
+import { CONNECT_TRANSPORT } from '../../core/connect/transport';
+import { browserAsks, fakeSession, stubAssign } from '../../shared/leave-question/sign-out-testing';
 import { Injectable, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -1024,6 +1027,135 @@ describe('CharacterSheetPage', () => {
     await press('Salvar notas');
     expect(leave()).toBe(true);
     expect(prevented()).toBe(false);
+  });
+
+  describe('every way out asks (#1641)', () => {
+    let session: ReturnType<typeof fakeSession>;
+    let location: ReturnType<typeof stubAssign>;
+
+    beforeEach(() => {
+      session = fakeSession();
+      location = stubAssign();
+    });
+    afterEach(() => location.restore());
+
+    async function open(character: CharacterSheetVm) {
+      TestBed.overrideProvider(CONNECT_TRANSPORT, { useValue: session.provider.useValue });
+      configure();
+      const auth = TestBed.inject(AuthService);
+      await auth.refresh();
+      fake.getCharacterSheetFn = () => Promise.resolve(character);
+      fake.getMasterNotesFn = () => Promise.resolve('');
+      const fixture = TestBed.createComponent(CharacterSheetPage);
+      const settle = async () => {
+        fixture.detectChanges();
+        await nextTurn();
+        await fixture.whenStable();
+        fixture.detectChanges();
+      };
+      await settle();
+      const el = fixture.nativeElement as HTMLElement;
+      const page = fixture.componentInstance as unknown as {
+        confirmLeave(): boolean | Promise<boolean>;
+      };
+      const type = async (selector: string, value: string) => {
+        const field = el.querySelector<HTMLInputElement>(selector)!;
+        field.value = value;
+        field.dispatchEvent(new Event('input'));
+        await settle();
+      };
+      const press = async (label: string) => {
+        buttonWithText(el, label)!.click();
+        await settle();
+      };
+      return { auth, el, page, type, press, settle };
+    }
+    const pendingForMaster = () =>
+      vm({ state: 'pending', canApprove: true, isMaster: true, canRequestChanges: true });
+    const master = () => vm({ isMaster: true, canAccessMasterNotes: true });
+
+    it('"Sair" asks first: "Continuar editando" keeps the session and the text', async () => {
+      const { auth, el, type, press, settle } = await open(master());
+      await type('app-master-notes textarea', 'Teme o fogo.');
+      const out = auth.signOut();
+      await settle();
+      expect(el.textContent).toContain('O que você escreveu nas notas ainda não foi salvo.');
+      await press('Continuar editando');
+      await out;
+      expect(session.calls).not.toContain('SignOut');
+      expect(el.querySelector<HTMLTextAreaElement>('app-master-notes textarea')!.value).toBe(
+        'Teme o fogo.',
+      );
+    });
+
+    it('"Sair e descartar" ends the session with no second question', async () => {
+      const { auth, el, type, press, settle } = await open(master());
+      await type('app-master-notes textarea', 'Teme o fogo.');
+      const out = auth.signOut();
+      await settle();
+      await press('Sair e descartar');
+      await out;
+      expect(session.calls).toContain('SignOut');
+      expect(location.assign).toHaveBeenCalledWith('/');
+      expect(el.textContent).not.toContain('Sair sem salvar?');
+      expect(browserAsks()).toBe(false);
+    });
+
+    it('asks about the story, only once something was typed', async () => {
+      const { el, page, type, press, settle } = await open(vm({ canEditStory: true }));
+      await press('Editar história');
+      expect(page.confirmLeave()).toBe(true);
+      await type('app-story-panel textarea', '   ');
+      expect(page.confirmLeave()).toBe(true);
+      await type('app-story-panel textarea', 'Nasceu num porto.');
+      expect(browserAsks()).toBe(true);
+      void page.confirmLeave();
+      await settle();
+      expect(el.textContent).toContain('O que você escreveu na história ainda não foi salvo.');
+    });
+
+    it('asks about the reason of "Pedir ajustes", only once something was typed', async () => {
+      const { el, page, type, press, settle } = await open({
+        ...pendingForMaster(),
+        canRequestChanges: true,
+      });
+      await press('Pedir ajustes');
+      expect(page.confirmLeave()).toBe(true);
+      await type('app-request-changes textarea', 'Falta o antecedente.');
+      expect(browserAsks()).toBe(true);
+      void page.confirmLeave();
+      await settle();
+      expect(el.textContent).toContain(
+        'O que você escreveu no pedido de ajustes ainda não foi salvo.',
+      );
+    });
+
+    it('asks nothing once "Recusar personagem" deleted the character', async () => {
+      const { el, page, type, press } = await open({
+        ...pendingForMaster(),
+        canAccessMasterNotes: true,
+      });
+      vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      fake.rejectCharacterFn = () => Promise.resolve();
+      await type('app-master-notes textarea', 'Teme o fogo.');
+      await press('Recusar personagem');
+      await press('Confirmar recusa');
+      expect(page.confirmLeave()).toBe(true);
+      expect(browserAsks()).toBe(false);
+      expect(el.textContent).not.toContain('Sair sem salvar?');
+    });
+
+    it('still asks after a refusal that failed', async () => {
+      const { type, press } = await open({
+        ...pendingForMaster(),
+        canAccessMasterNotes: true,
+      });
+      fake.rejectCharacterFn = () => Promise.reject(new ConnectError('gone', Code.NotFound));
+      await type('app-master-notes textarea', 'Teme o fogo.');
+      await press('Recusar personagem');
+      await press('Confirmar recusa');
+      expect(browserAsks()).toBe(true);
+    });
   });
 
   it('loads and shows the master notes panel for the master, never for a player', async () => {

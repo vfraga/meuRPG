@@ -247,7 +247,7 @@ describe('MasterAutoPass', () => {
     });
   });
 
-  it('holds the pass of the window the master is answering, that window only, and the clock waits (#938)', async () => {
+  it('holds the pass of the window the master is answering, that window only, and gives him 30 s once he goes back (#938)', async () => {
     const held = signal<ReadonlySet<string>>(new Set());
     const answerReaction = vi.fn(async () => ({ encounter: withWindows() }));
     vi.useFakeTimers();
@@ -284,8 +284,10 @@ describe('MasterAutoPass', () => {
     expect(answerReaction.mock.calls.map((c) => c.at(2 as never))).toEqual(['w2']);
     held.set(new Set());
     TestBed.tick();
-    expect(pass.windowsLeft()['w1']).toBe(10);
-    await vi.advanceTimersByTimeAsync(10_000);
+    expect(pass.windowsLeft()['w1']).toBe(30);
+    await vi.advanceTimersByTimeAsync(29_000);
+    expect(answerReaction).toHaveBeenCalledOnce();
+    await vi.advanceTimersByTimeAsync(1000);
     expect(answerReaction.mock.calls.map((c) => c.at(2 as never))).toEqual(['w2', 'w1']);
   });
 

@@ -485,8 +485,8 @@ describe('SessionMap, "Mover" in the phone\'s map card with no scene open (#1645
       removeListener: () => undefined,
     }));
     let tokens = options.tokens ?? [
-      mapToken('brisa', 'Brisa', { mine: true, xBp: 2000, yBp: 2000 }),
-      mapToken('pens', 'Pensantus', { xBp: 3000, yBp: 2000 }),
+      mapToken('duda', 'Duda', { mine: true, xBp: 2000, yBp: 2000 }),
+      mapToken('ragna', 'Ragna', { xBp: 3000, yBp: 2000 }),
     ];
     let on = options.playersMove ?? true;
     const state = new MapState(async () =>
@@ -572,7 +572,7 @@ describe('SessionMap, "Mover" in the phone\'s map card with no scene open (#1645
     neighbour: el.querySelector('.map-row .pm__two > .pm__neighbour'),
   });
 
-  it('state 1, the switch on: the line and, in one row, "Mover Brisa" and "Procurar armadilhas", over the light', async () => {
+  it('state 1, the switch on: the line and, in one row, "Mover Duda" and "Procurar armadilhas", over the light', async () => {
     const { el } = await mount({ fog: true });
     expect(kinds(el.querySelector('.map-row'))).toEqual([
       'map-row__bar',
@@ -580,20 +580,20 @@ describe('SessionMap, "Mover" in the phone\'s map card with no scene open (#1645
       'app-fog-player-tools',
     ]);
     expect(text(el.querySelector('.map-row .pm__line'))).toBe(
-      'Use “Mover Brisa”. Os outros ficam com o mestre.',
+      'Use “Mover Duda”. Os outros ficam com o mestre.',
     );
     const { go, neighbour } = halves(el);
-    expect(text(go)).toBe('Mover Brisa');
+    expect(text(go)).toBe('Mover Duda');
     expect(text(neighbour?.querySelector('button.map__search'))).toBe('Procurar armadilhas');
     expect(el.querySelectorAll('.map__search')).toHaveLength(1);
     expect(el.querySelectorAll('app-player-move')).toHaveLength(1);
   });
 
-  it('state 1, with no lights and no search: "Mover Brisa" keeps its half, the other stays empty', async () => {
+  it('state 1, with no lights and no search: "Mover Duda" keeps its half, the other stays empty', async () => {
     const { el } = await mount({ searchable: false });
     const { row, go, neighbour } = halves(el);
     expect(kinds(row)).toEqual(['pm__go', 'pm__neighbour']);
-    expect(text(go)).toBe('Mover Brisa');
+    expect(text(go)).toBe('Mover Duda');
     expect(neighbour?.childElementCount).toBe(0);
   });
 
@@ -607,7 +607,7 @@ describe('SessionMap, "Mover" in the phone\'s map card with no scene open (#1645
   });
 
   it('state 3, no token of theirs on the map: the card of before, the search at full width', async () => {
-    const { el } = await mount({ tokens: [mapToken('pens', 'Pensantus', {})] });
+    const { el } = await mount({ tokens: [mapToken('ragna', 'Ragna', {})] });
     expect(el.querySelector('app-player-move')).toBeNull();
     expect(kinds(el.querySelector('.map-row'))).toEqual(['map-row__bar', 'mdc-button']);
     expect(el.querySelector('.map-row > .map__search')).not.toBeNull();
@@ -618,16 +618,16 @@ describe('SessionMap, "Mover" in the phone\'s map card with no scene open (#1645
     const { el, fixture, master } = await mount({ playersMove: false });
     await master(true);
     expect(text(el.querySelector('.map-row .pm__line--notice'))).toBe(
-      'O mestre liberou: agora você move Brisa.',
+      'O mestre liberou: agora você move Duda.',
     );
     expect(text(el.querySelector('.map-row [role="status"]'))).toBe(
-      'O mestre liberou: agora você move Brisa.',
+      'O mestre liberou: agora você move Duda.',
     );
-    expect(text(halves(el).go)).toBe('Mover Brisa');
+    expect(text(halves(el).go)).toBe('Mover Duda');
     vi.advanceTimersByTime(NOTICE_MS + 1);
     fixture.detectChanges();
     expect(el.querySelector('.pm__line--notice')).toBeNull();
-    expect(text(el.querySelector('.map-row .pm__line'))).toContain('Use “Mover Brisa”.');
+    expect(text(el.querySelector('.map-row .pm__line'))).toContain('Use “Mover Duda”.');
   });
 
   it('state 5, the master takes the moving back: the notice, no "Mover", and the open sheet closes without moving', async () => {
@@ -650,36 +650,33 @@ describe('SessionMap, "Mover" in the phone\'s map card with no scene open (#1645
     expect(text(el.querySelector('.map-row .pm__line'))).toBe('O mestre move os tokens agora.');
   });
 
-  it('state 6, a touch on "Mover Brisa" opens today\'s sheet with her token chosen', async () => {
+  it('state 6, a touch on "Mover Duda" opens today\'s sheet with her token chosen', async () => {
     const { el, fixture, mover } = await mount();
     el.querySelector<HTMLButtonElement>('.map-row .pm__go')!.click();
     fixture.detectChanges();
     expect(sheetOpen).toHaveBeenCalledTimes(1);
-    expect(sheetOpen.mock.calls[0][1].data.name).toBe('Brisa');
-    expect(mover.selected()).toEqual(['brisa']);
+    expect(sheetOpen.mock.calls[0][1].data.name).toBe('Duda');
+    expect(mover.selected()).toEqual(['duda']);
     expect(el.querySelector('app-token-move-panel')).toBeNull();
   });
 
   it('with two characters and a creature on the map it moves the one player-move moves today', async () => {
     const { el } = await mount({
       tokens: [
-        mapToken('brisa', 'Nanquim', { mine: true, creatureId: 'raven' }),
-        mapToken('brisa', 'Brisa', { mine: true }),
-        mapToken('tor', 'Tor', { mine: true }),
+        mapToken('duda', 'Nanquim', { mine: true, creatureId: 'raven' }),
+        mapToken('duda', 'Duda', { mine: true }),
+        mapToken('caio', 'Caio', { mine: true }),
       ],
     });
     const buttons = el.querySelectorAll('.pm__go');
     expect(buttons).toHaveLength(1);
-    expect(text(buttons[0])).toBe('Mover Brisa');
+    expect(text(buttons[0])).toBe('Mover Duda');
   });
 
   it('the scene\'s "Mapa" tab and the computer draw player-move as before, with no row', async () => {
     for (const [options, line] of [
-      [{ inTab: true }, 'Use “Mover Brisa”. Os outros ficam com o mestre.'],
-      [
-        { phone: false },
-        'Arraste Brisa no mapa ou use “Mover Brisa”. Os outros ficam com o mestre.',
-      ],
+      [{ inTab: true }, 'Use “Mover Duda”. Os outros ficam com o mestre.'],
+      [{ phone: false }, 'Arraste Duda no mapa ou use “Mover Duda”. Os outros ficam com o mestre.'],
     ] as const) {
       TestBed.resetTestingModule();
       const { el } = await mount(options);
@@ -714,11 +711,11 @@ describe('SessionMap, "Mover" in the phone\'s map card with no scene open (#1645
   });
 
   it('the search alone, with no token of theirs on the map, keeps its look', async () => {
-    const { el } = await mount({ tokens: [mapToken('pens', 'Pensantus', {})] });
+    const { el } = await mount({ tokens: [mapToken('ragna', 'Ragna', {})] });
     expect(lookOfMover(el)).toEqual([false, false]);
   });
 
-  /** "Mover Brisa" focused and touched: the sheet is up. */
+  /** "Mover Duda" focused and touched: the sheet is up. */
   const openMoveSheet = (el: HTMLElement, fixture: { detectChanges(): void }) => {
     const go = el.querySelector<HTMLButtonElement>('.pm__go')!;
     go.focus();
@@ -727,7 +724,7 @@ describe('SessionMap, "Mover" in the phone\'s map card with no scene open (#1645
     return sheetOpen.mock.calls[0][1].data as { canMove(): boolean };
   };
 
-  it('when the sheet closes the focus is back on "Mover Brisa"', async () => {
+  it('when the sheet closes the focus is back on "Mover Duda"', async () => {
     const { el, fixture, closeSheet } = await mount();
     openMoveSheet(el, fixture);
     await closeSheet();
@@ -753,7 +750,7 @@ describe('SessionMap, "Mover" in the phone\'s map card with no scene open (#1645
   it('in the "Mapa" tab, when the token leaves the map, the focus goes to the map\'s section', async () => {
     const { el, fixture, takeToken, closeSheet } = await mount({ inTab: true });
     openMoveSheet(el, fixture);
-    await takeToken('brisa');
+    await takeToken('duda');
     await closeSheet();
     expect(el.querySelector('app-player-move')).toBeNull();
     expect(document.activeElement).toBe(el.querySelector('section.map'));
@@ -763,7 +760,7 @@ describe('SessionMap, "Mover" in the phone\'s map card with no scene open (#1645
     const { el, fixture, takeToken, closeSheet, mover, moveTokens } = await mount();
     const data = openMoveSheet(el, fixture);
     expect(data.canMove()).toBe(true);
-    await takeToken('brisa');
+    await takeToken('duda');
     expect(data.canMove()).toBe(false);
     await closeSheet();
     expect(mover.selected()).toEqual([]);

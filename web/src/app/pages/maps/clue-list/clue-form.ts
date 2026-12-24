@@ -20,6 +20,7 @@ import { MatInputModule } from '@angular/material/input';
 
 import { formatInt } from '../../../core/format/text';
 import { CLUE_MAX, clueTextError, oneLine, textLength } from '../../../core/maps/scene-clues';
+import { IN_POINT, keepsTyped } from '../../../shared/leave-question/unsaved-forms';
 
 let nextId = 0;
 
@@ -143,13 +144,21 @@ export class ClueForm implements OnInit {
 
   private readonly field = viewChild.required<ElementRef<HTMLTextAreaElement>>('field');
 
+  private readonly typed = signal('');
+
   constructor() {
+    keepsTyped(() => {
+      const typed = this.typed().trim();
+      const had = typed ? oneLine(this.clue()?.text ?? '').trim() : '';
+      return typed && typed !== had ? IN_POINT : null;
+    });
     this.control.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
       const flat = oneLine(value);
       if (flat !== value) {
         this.control.setValue(flat, { emitEvent: false });
       }
       this.length.set(textLength(flat));
+      this.typed.set(flat);
       this.local.set('');
     });
     afterNextRender(

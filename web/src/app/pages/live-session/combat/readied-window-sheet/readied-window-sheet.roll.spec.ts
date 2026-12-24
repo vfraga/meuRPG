@@ -70,8 +70,8 @@ const flat = (n: Element | null | undefined) =>
 const window = reactionWindow({
   id: 'w1',
   kind: ReactionKind.READIED,
-  reactorId: 'tor',
-  reactorLabel: 'Tor',
+  reactorId: 'caio',
+  reactorLabel: 'Caio',
   reactorIsPlayer: true,
   forYou: true,
 } as never);
@@ -106,7 +106,7 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
     failOptions?: () => boolean;
     pendings?: () => object[];
     onHeld?: (holdId: string) => void;
-    /** The question the combat already has on Tor when the sheet opens. */
+    /** The question the combat already has on Caio when the sheet opens. */
     held?: object;
     /** What the sheet shares with the page about its own release. */
     asking?: ReleaseAsking;
@@ -135,8 +135,8 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
       encounter({
         combatants: [
           combatant({
-            id: 'tor',
-            label: 'Tor',
+            id: 'caio',
+            label: 'Caio',
             mine: true,
             readied: row,
             heldRollOffer: opts.held as never,
@@ -154,7 +154,7 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
       window: win,
       round: 2,
       readied: row,
-      reactorLabel: 'Tor',
+      reactorLabel: 'Caio',
       state,
       diceMode: opts.mode ?? DiceMode.PHYSICAL,
       preference: opts.preference ?? DicePreference.PHYSICAL,
@@ -300,7 +300,7 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
     encounter({
       revision: 3,
       combatants: [
-        combatant({ id: 'tor', label: 'Tor', mine: true }),
+        combatant({ id: 'caio', label: 'Caio', mine: true }),
         combatant({ id: 'z1', label: 'Zumbi 1' }),
       ],
       reactionWindows: [
@@ -475,7 +475,7 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
       state.apply(
         encounter({
           revision: 9,
-          combatants: [combatant({ id: 'tor', label: 'Tor', mine: true })],
+          combatants: [combatant({ id: 'caio', label: 'Caio', mine: true })],
           reactionWindows: [],
         } as never),
       );
@@ -511,7 +511,7 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
       } as never),
       pendingDamage: create(PendingDamageSchema, {
         id: 'p1',
-        attackerId: 'tor',
+        attackerId: 'caio',
         targetId: 'z1',
         attackKey: 'equipment:longsword',
         status: PendingDamageStatus.AWAITING_ROLL,
@@ -769,7 +769,7 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
       const pending = (id: string, status: PendingDamageStatus) =>
         create(PendingDamageSchema, {
           id,
-          attackerId: 'tor',
+          attackerId: 'caio',
           targetId: 'z1',
           status,
           diceCount: 2,
@@ -807,7 +807,7 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
       const pending = (id: string, status: PendingDamageStatus) =>
         create(PendingDamageSchema, {
           id,
-          attackerId: 'tor',
+          attackerId: 'caio',
           targetId: 'z1',
           status,
           diceCount: 2,
@@ -834,7 +834,7 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
         pendings: () => [
           {
             id: 'p2',
-            attackerId: 'tor',
+            attackerId: 'caio',
             targetId: 'z1',
             status: PendingDamageStatus.AWAITING_ROLL,
             diceCount: 2,
@@ -859,7 +859,7 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
     it('never calls a damage it just rolled a miss when the rays come back from a hold', async () => {
       const found = {
         id: 'p1',
-        attackerId: 'tor',
+        attackerId: 'caio',
         targetId: 'z1',
         attackKey: 'spell:scorching-ray',
         status: PendingDamageStatus.AWAITING_ROLL,
@@ -903,7 +903,7 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
     it('keeps the target and the action when the damage it found is rolled by somebody else', async () => {
       const found = {
         id: 'p1',
-        attackerId: 'tor',
+        attackerId: 'caio',
         targetId: 'z1',
         attackKey: 'spell:scorching-ray',
         status: PendingDamageStatus.AWAITING_ROLL,
@@ -964,7 +964,7 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
     status = PendingDamageStatus.AWAITING_ROLL,
   ) => ({
     id,
-    attackerId: 'tor',
+    attackerId: 'caio',
     targetId: 'z1',
     attackKey,
     status,
@@ -975,7 +975,7 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
   const rollOf = (outcome: AttackOutcome, total = 9) =>
     create(AttackRollSchema, { outcome, d20: { total } } as never);
   const both = () => [
-    combatant({ id: 'tor', label: 'Tor', mine: true }),
+    combatant({ id: 'caio', label: 'Caio', mine: true }),
     combatant({ id: 'z1', label: 'Zumbi 1' }),
   ];
   const answered = (over: object) => ({
@@ -1098,8 +1098,8 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
             revision: 5,
             combatants: [
               combatant({
-                id: 'tor',
-                label: 'Tor',
+                id: 'caio',
+                label: 'Caio',
                 mine: true,
                 luckyOffer: { holdId: 'h1', d20: offer.d20, luckyIndex: 0 } as never,
               }),
@@ -1143,7 +1143,7 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
     const emptied = () =>
       encounter({
         revision: 9,
-        combatants: [combatant({ id: 'tor', label: 'Tor', mine: true })],
+        combatants: [combatant({ id: 'caio', label: 'Caio', mine: true })],
         reactionWindows: [],
       } as never);
 
@@ -1236,7 +1236,7 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
       const asked = encounter({
         revision: 5,
         combatants: [
-          combatant({ id: 'tor', label: 'Tor', mine: true, heldRollOffer: die as never }),
+          combatant({ id: 'caio', label: 'Caio', mine: true, heldRollOffer: die as never }),
           combatant({ id: 'z1', label: 'Zumbi 1' }),
         ],
         reactionWindows: [window],
@@ -1284,7 +1284,7 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
       const asked = encounter({
         revision: 5,
         combatants: [
-          combatant({ id: 'tor', label: 'Tor', mine: true, heldRollOffer: die as never }),
+          combatant({ id: 'caio', label: 'Caio', mine: true, heldRollOffer: die as never }),
           combatant({ id: 'z1', label: 'Zumbi 1' }),
         ],
         reactionWindows: [window],
@@ -1416,7 +1416,7 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
       s.state.apply(
         encounter({
           revision: 8,
-          combatants: [combatant({ id: 'tor', label: 'Tor', mine: true })],
+          combatants: [combatant({ id: 'caio', label: 'Caio', mine: true })],
         } as never),
       );
       await s.settle();
@@ -1486,8 +1486,8 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
         revision,
         combatants: [
           combatant({
-            id: 'tor',
-            label: 'Tor',
+            id: 'caio',
+            label: 'Caio',
             mine: true,
             heldRollOffer: (offer ?? undefined) as never,
           }),

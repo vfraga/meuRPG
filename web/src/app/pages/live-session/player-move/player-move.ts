@@ -34,7 +34,7 @@ export const NOTICE_MS = 8000;
  * personagens" off (the map's default) it is "O mestre move os tokens agora." and there is no control; on, it says "Arraste Brisa no mapa
  * ou use “Mover Brisa”. Os outros ficam com o mestre." with the button "Mover Brisa", only for the player's own character. The button
  * opens the master's panel (direction pad, steps, the plan, the button that sends it): in the card on a computer, in a sheet on a phone.
- * When the sheet closes the focus goes back to "Mover Brisa"; with no button, to the card's heading (in the scene's "Mapa" tab,
+ * When the sheet closes the focus goes back to "Mover Duda"; with no button, to the card's heading (in the scene's "Mapa" tab,
  * which has none, to the line, or, with the token gone and this component with it, to the map's section). Something else that holds
  * the focus by then, such as another sheet, keeps it.
  * When the master frees or locks the moving while the player looks, the line is a polite one-line notice for 8 s ("O mestre liberou:

@@ -21,6 +21,7 @@ import { FILTER_ALL, applyFilter, entryCount, filterOptions } from '../../core/n
 import { NoteFields } from './note-fields';
 import { NoteList } from './note-list';
 import { NotesSelect } from './notes-select';
+import { keepsTyped } from '../leave-question/unsaved-forms';
 
 /**
  * "Anotações" on the character sheet page (E8-07, MR-030): the first block of
@@ -68,6 +69,15 @@ export class NotesPanel implements OnInit {
   private readonly newButton = viewChild('newButton', { read: ElementRef<HTMLButtonElement> });
   private readonly keepButton = viewChild('keep', { read: ElementRef<HTMLButtonElement> });
   private opener: string | null = null;
+
+  constructor() {
+    keepsTyped(() => {
+      // `length` changes with every letter, so the answer is read again as the text does.
+      const typing = this.editing.stage() === 'form' && this.editing.length() > 0;
+      const text = typing && this.editing.dirty() ? this.editing.text.value.trim() : '';
+      return text && text !== (this.editing.editing()?.text ?? '') ? 'nas anotações' : null;
+    });
+  }
 
   ngOnInit(): void {
     void this.state.refresh();

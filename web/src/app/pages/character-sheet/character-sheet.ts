@@ -10,7 +10,6 @@ import {
   inject,
   signal,
   untracked,
-  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Code, ConnectError } from '@connectrpc/connect';
@@ -62,7 +61,7 @@ import { OwnerChanges } from './owner-changes/owner-changes';
 import { OwnerResubmit } from './owner-resubmit/owner-resubmit';
 import { RejectConfirm } from './reject-confirm/reject-confirm';
 import { RequestChanges } from './request-changes/request-changes';
-import { formatWhen, issueTitle, scoreAboveWayOut } from './sheet-format';
+import { formatWhen, issueTitle, scoreAboveWayOut, trainedSkills } from './sheet-format';
 import { ownIssues } from './sheet-lost';
 import { spellDescriber } from './sheet-spell-tap';
 import { SheetWrites, playerNameOf } from './character-sheet-writes';
@@ -71,6 +70,10 @@ import { XpWatcher } from '../../core/play/xp-watcher';
 import { NewestRead } from '../../core/system/newest-read';
 import { ResourceCounters } from './resource-counters/resource-counters';
 import type { VitalsVm } from '../../core/play/live-session.types';
+import { askOnSignOut } from '../../shared/leave-question/ask-on-sign-out';
+import { LeaveDialog } from '../../shared/leave-question/leave-dialog';
+import { LeaveQuestion, typedIn } from '../../shared/leave-question/leave-question';
+import { UnsavedForms } from '../../shared/leave-question/unsaved-forms';
 
 type PageState =
   | { status: 'loading' }
@@ -122,6 +125,7 @@ type PageState =
     FeaturesPanel,
     LevelUpBanner,
     LevelUpDoneNotice,
+    LeaveDialog,
     MasterNotes,
     NotesPanel,
     OwnerChanges,
@@ -140,6 +144,7 @@ type PageState =
     SheetHeader,
     StoryPanel,
   ],
+  providers: [UnsavedForms],
   templateUrl: './character-sheet.html',
   styleUrl: './character-sheet.scss',
 })
@@ -211,12 +216,23 @@ export class CharacterSheetPage {
     },
   });
 
-  /** For the route guard: "Notas do mestre" typed and not saved ask first. */
+  private readonly forms = inject(UnsavedForms);
+  /** The page's one "Sair sem salvar?", over its small forms. A refused character is gone: nothing asks. */
+  protected readonly leave = new LeaveQuestion(
+    () => {
+      const where = this.writes.rejected() ? null : this.forms.where();
+      return where === null ? null : typedIn(where);
+    },
+    { browser: true },
+  );
+
+  /** For the route guard and "Sair". */
   confirmLeave(): boolean | Promise<boolean> {
-    return this.masterNotes()?.leave.confirm() ?? true;
+    return this.leave.confirm();
   }
 
   constructor() {
+    askOnSignOut(() => this.confirmLeave());
     this.destroyRef.onDestroy(this.gear.refreshWhenShown(inject(DOCUMENT)));
     // The tab's title carries the character's name once the sheet is loaded.
     setPageSubject(() => {
@@ -300,7 +316,6 @@ export class CharacterSheetPage {
   /** Whether the campaign had an open session the last time the sheet was a player's; `null` before the first one. */
   private wasLive: boolean | null = null;
   private destroyed = false;
-  private readonly masterNotes = viewChild(MasterNotes);
   private livingCheckedFor = '';
   /** Numbers every read and every answer that sets the sheet: an answer older than the latest one, or for a character the page left, is dropped. */
   private readonly reads = new NewestRead();
@@ -477,12 +492,7 @@ export class CharacterSheetPage {
 
   /** Explicit casts for the template, which narrows `vm.sheet.kind` in an
    * `@if` but cannot carry that narrowing into a `@let` binding. */
-  /** The skills the sheet is trained in, by name (the line of "O que mudou"). */
-  protected trainedSkills(full: FullSheetVm): string[] {
-    return full.skills
-      .filter((s) => s.proficiency === 'proficient' || s.proficiency === 'expertise')
-      .map((s) => s.namePt);
-  }
+  protected readonly trainedSkills = trainedSkills;
 
   /** The sheet's own issues: the ones "A classe mudou" tells (code `table_content_changed`) are not repeated in the list. */
   protected ownIssues(full: FullSheetVm): readonly IssueVm[] {

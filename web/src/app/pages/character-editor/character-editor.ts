@@ -78,6 +78,7 @@ import { EditorServerDraft } from './editor-server-draft';
 import { EditorSubmit } from './editor-submit';
 import type { EditorCore } from './editor-core';
 import { EditorSpellDetails } from './editor-spell-details';
+import { askOnSignOut } from '../../shared/leave-question/ask-on-sign-out';
 /**
  * The character editor (MR-003, MR-005, MR-006): a stepper for a full
  * sheet (player, enemy, boss) — Básico, Habilidades, Perícias, Escolhas, Magias
@@ -312,6 +313,7 @@ export class CharacterEditor {
   });
 
   constructor() {
+    askOnSignOut(() => this.confirmLeave());
     // Only a player's editor follows the hint: the master writes the content himself, and an open stream would keep the
     // page from ever being quiet (every NPC editor of a live campaign would hold one).
     this.watcher.whileLive(

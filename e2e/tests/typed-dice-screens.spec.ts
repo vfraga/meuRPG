@@ -296,7 +296,7 @@ async function leaving(browser: Browser, scheme: Scheme): Promise<void> {
       await gotoCampaignTab(m, table.campaignId, 'Preparação');
       await m.getByRole('link', { name: /^Documento da campanha/ }).click();
       await m.getByRole('button', { name: 'Editar documento' }).click();
-      await m.getByRole('textbox', { name: 'Texto' }).fill('A estrada de Mirathel.');
+      await m.getByRole('textbox', { name: 'Texto' }).fill('A estrada velha do moinho.');
       await leaveTyped(m, 'documento', width, scheme);
     }
     // In a normal run (390 only) the editor is read at a computer's width.

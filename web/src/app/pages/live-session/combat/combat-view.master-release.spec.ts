@@ -65,8 +65,8 @@ const enc = (revision: number, windows: unknown[]) =>
   encounter({
     revision,
     combatants: [
-      player('tor', 'Tor'),
-      player('ana', 'Brisa'),
+      player('caio', 'Caio'),
+      player('ana', 'Duda'),
       combatant({ id: 'z1', label: 'Zumbi 1', placed: false }),
     ],
     currentCombatantId: 'z1',
@@ -122,7 +122,7 @@ async function click(m: Mounted, root: Element, text: string) {
 }
 async function openStep(m: Mounted) {
   await settle(m.fixture, 2);
-  await click(m, m.el, 'Atacar por Tor');
+  await click(m, m.el, 'Atacar por Caio');
 }
 
 describe('CombatView, the step of the master who rolls for a player (#938)', () => {
@@ -143,20 +143,20 @@ describe('CombatView, the step of the master who rolls for a player (#938)', () 
   for (const moment of ['with the step open', 'with no step open'] as const) {
     it(`keeps the creature the master picked when the queue moves ${moment}`, async () => {
       reach = ['z1', 'z2'];
-      const m = mount([released('tor', 'Tor')]);
+      const m = mount([released('caio', 'Caio')]);
       await settle(m.fixture, 2);
       radios(m)[1].click();
       await settle(m.fixture, 2);
       if (moment === 'with the step open') {
-        await click(m, m.el, 'Atacar por Tor');
+        await click(m, m.el, 'Atacar por Caio');
       }
-      await move(m, 2, [released('tor', 'Tor'), shield]);
-      await move(m, 3, [released('tor', 'Tor')]);
+      await move(m, 2, [released('caio', 'Caio'), shield]);
+      await move(m, 3, [released('caio', 'Caio')]);
       if (moment === 'with the step open') {
         await click(m, step(m)!, 'Voltar');
       }
       expect(checked(m)).toBe(1);
-      await click(m, m.el, 'Atacar por Tor');
+      await click(m, m.el, 'Atacar por Caio');
       await click(m, step(m)!, 'Rolar no app');
       expect(sentAt(m)).toEqual([['z2']]);
     });
@@ -164,28 +164,28 @@ describe('CombatView, the step of the master who rolls for a player (#938)', () 
 
   it('picks nobody when the creature the master picked can no longer be aimed at', async () => {
     reach = ['z1', 'z2'];
-    const m = mount([released('tor', 'Tor')]);
+    const m = mount([released('caio', 'Caio')]);
     await settle(m.fixture, 2);
     radios(m)[1].click();
     await settle(m.fixture, 2);
     reach = ['z1'];
-    await move(m, 2, [released('tor', 'Tor'), shield]);
-    await move(m, 3, [released('tor', 'Tor')]);
+    await move(m, 2, [released('caio', 'Caio'), shield]);
+    await move(m, 3, [released('caio', 'Caio')]);
     expect(checked(m)).toBe(-1);
-    expect(button(m.el, 'Atacar por Tor').classList.contains('btn--off')).toBe(true);
+    expect(button(m.el, 'Atacar por Caio').classList.contains('btn--off')).toBe(true);
   });
 
   it('gives the focus back to the field he was typing in after the queue is redrawn', async () => {
-    const m = mount([released('tor', 'Tor')]);
+    const m = mount([released('caio', 'Caio')]);
     await openStep(m);
-    await click(m, step(m)!, 'Digitar por Tor');
+    await click(m, step(m)!, 'Digitar por Caio');
     const field = step(m)!.querySelector('input')!;
     field.focus();
     field.value = '14';
     field.dispatchEvent(new Event('input'));
     for (const [revision, windows] of [
-      [2, [released('tor', 'Tor'), shield]],
-      [3, [released('tor', 'Tor')]],
+      [2, [released('caio', 'Caio'), shield]],
+      [3, [released('caio', 'Caio')]],
     ] as const) {
       await move(m, revision, [...windows]);
       expect(document.activeElement).toBe(step(m)!.querySelector('input'));
@@ -193,35 +193,35 @@ describe('CombatView, the step of the master who rolls for a player (#938)', () 
   });
 
   it('keeps the field through a press outside that takes no focus, as a scroll drag', async () => {
-    const m = mount([released('tor', 'Tor')]);
+    const m = mount([released('caio', 'Caio')]);
     await openStep(m);
-    await click(m, step(m)!, 'Digitar por Tor');
+    await click(m, step(m)!, 'Digitar por Caio');
     const field = step(m)!.querySelector('input')!;
     field.focus();
     field.value = '14';
     field.dispatchEvent(new Event('input'));
     document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
-    await move(m, 2, [released('tor', 'Tor'), shield]);
+    await move(m, 2, [released('caio', 'Caio'), shield]);
     expect(document.activeElement).toBe(step(m)!.querySelector('input'));
   });
 
   it('does not let a step with nothing being typed in stop the focus on a new window', async () => {
-    const m = mount([released('tor', 'Tor')]);
+    const m = mount([released('caio', 'Caio')]);
     await openStep(m);
-    await move(m, 2, [released('tor', 'Tor'), shield]);
+    await move(m, 2, [released('caio', 'Caio'), shield]);
     expect((document.activeElement as HTMLElement).hasAttribute('data-initial')).toBe(true);
   });
 
   it('keeps the step and the typed number while the queue moves to the top and back', async () => {
-    const m = mount([released('tor', 'Tor')]);
+    const m = mount([released('caio', 'Caio')]);
     await openStep(m);
-    await click(m, step(m)!, 'Digitar por Tor');
+    await click(m, step(m)!, 'Digitar por Caio');
     const field = step(m)!.querySelector('input')!;
     field.value = '14';
     field.dispatchEvent(new Event('input'));
     for (const [revision, windows] of [
-      [2, [released('tor', 'Tor'), shield]],
-      [3, [released('tor', 'Tor')]],
+      [2, [released('caio', 'Caio'), shield]],
+      [3, [released('caio', 'Caio')]],
     ] as const) {
       m.state.apply(enc(revision, [...windows]));
       await settle(m.fixture, 3);
@@ -233,39 +233,46 @@ describe('CombatView, the step of the master who rolls for a player (#938)', () 
 
   it('does not pass the window of the open step past 30 s, passes another, and passes it after "Voltar"', async () => {
     vi.useFakeTimers();
-    const m = mount([released('tor', 'Tor'), released('ana', 'Brisa')]);
+    const m = mount([released('caio', 'Caio'), released('ana', 'Duda')]);
     await openStep(m);
-    await vi.advanceTimersByTimeAsync(32_000);
+    await vi.advanceTimersByTimeAsync(12_000);
+    await settle(m.fixture);
+    // Another screen of the master's passes the window when its time ends, so the line says how long is left.
+    expect(plain(m.el.textContent)).toMatch(/Você responde por Caio · passa sozinho em 1[78] s/);
+    await vi.advanceTimersByTimeAsync(20_000);
     await settle(m.fixture);
     const passed = () => m.callsOf('answerReaction').map((c) => c.args[2]);
     expect(passed()).toEqual(['w-ana']);
-    expect(plain(m.el.textContent)).toContain('Você responde por Tor · o relógio espera');
+    expect(plain(m.el.textContent)).toContain('Você responde por Caio · o tempo acabou');
+    expect(plain(m.el.textContent)).not.toContain('o relógio espera');
     await click(m, step(m)!, 'Voltar');
-    await vi.advanceTimersByTimeAsync(32_000);
-    expect(passed()).toContain('w-tor');
+    await vi.advanceTimersByTimeAsync(27_000);
+    expect(passed()).not.toContain('w-caio');
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(passed()).toContain('w-caio');
   });
 
   it('parts the phone bar’s wait at the "·", with the words a screen reader reads kept whole', async () => {
-    const m = mount([released('tor', 'Tor')], []);
+    const m = mount([released('caio', 'Caio')], []);
     await openStep(m);
     const chip = m.el.querySelector('.phone__bar > .mr-tag')!;
     const parts = Array.from(chip.querySelectorAll('.phone__wait > span'), (e) => e);
     expect(parts.map((e) => plain(e.textContent))).toEqual([
-      'Você responde por Tor',
+      'Você responde por Caio',
       '·',
-      'o relógio espera',
+      'passa sozinho em 30 s',
     ]);
     expect(parts[1].classList.contains('phone__sep')).toBe(true);
     expect(plain(chip.textContent?.replace('hourglass_top', ''))).toBe(
-      'Você responde por Tor · o relógio espera',
+      'Você responde por Caio · passa sozinho em 30 s',
     );
   });
 
   it('draws the die on the band while the player types', async () => {
-    const m = mount([released('tor', 'Tor', { rolling: true, busy: ReactionBusy.DICE })]);
+    const m = mount([released('caio', 'Caio', { rolling: true, busy: ReactionBusy.DICE })]);
     await settle(m.fixture, 2);
     const chip = Array.from(m.el.querySelectorAll('app-combat-bar .bar__pending')).find((c) =>
-      plain(c.textContent).includes('Tor rola o dado'),
+      plain(c.textContent).includes('Caio rola o dado'),
     )!;
     expect(chip.querySelector('mat-icon')?.textContent?.trim()).toBe('casino');
   });

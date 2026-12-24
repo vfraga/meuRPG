@@ -73,9 +73,16 @@ export function rollingDice(w: Pick<ReactionWindow, 'rolling' | 'busy'>): boolea
   return w.rolling && w.busy === ReactionBusy.DICE;
 }
 
-/** The master has the roll step of the window open on his screen (#938, board 938-05). */
-export function masterAnsweringText(reactor: string): string {
-  return `Você responde por ${reactor} · o relógio espera`;
+/**
+ * The master has the roll step of the window open on his screen (#938, board 938-05). This screen does not pass the window meanwhile, but
+ * another one of the master's does when the time ends: the line says how long is left (`seconds`; `undefined` for a window with no clock).
+ */
+export function masterAnsweringText(reactor: string, seconds?: number): string {
+  const lead = `Você responde por ${reactor}`;
+  if (seconds === undefined) {
+    return lead;
+  }
+  return `${lead} · ${seconds > 0 ? `passa sozinho em ${clockText(seconds)}` : 'o tempo acabou'}`;
 }
 
 /** Who the master waits for, at the start of the row's line and of the band's. */

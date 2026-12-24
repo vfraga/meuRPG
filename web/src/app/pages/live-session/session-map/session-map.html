@@ -10,7 +10,7 @@
       </a>
     </div>
     @if (walker(); as walk) {
-      <!-- With no scene open (#1645) this card is where the player moves: who moves, then "Mover Brisa" and "Procurar armadilhas" in halves. -->
+      <!-- With no scene open (#1645) this card is where the player moves: who moves, then "Mover Duda" and "Procurar armadilhas" in halves. -->
       <app-player-move paired [mover]="walk.mover" [state]="state()" [characterId]="walk.token.characterId" [name]="walk.token.name">
         <ng-container *ngTemplateOutlet="trapSearch" />
       </app-player-move>

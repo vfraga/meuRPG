@@ -234,12 +234,20 @@ function poolRollOf(i: ReleaseRollInput, r: ReadiedAction): PoolRelease | null {
   if (!i.plan || i.plan.onMap || !i.details) {
     return null;
   }
-  const pool =
-    spellKind(r.actionKey, i.details) === 'pool' ? poolDice(i.details, r.slotLevel) : null;
+  return poolReleaseOf(r.actionKey, r.actionNamePt || r.actionKey, i.details, r.slotLevel);
+}
+
+/** The sum a held pool spell asks at the slot it was held with; `null` for a spell with no pool, or while its details are unread. */
+export function poolReleaseOf(
+  key: string,
+  name: string,
+  details: SpellDetails | null,
+  slotLevel: number,
+): PoolRelease | null {
+  const pool = spellKind(key, details) === 'pool' ? poolDice(details, slotLevel) : null;
   if (!pool) {
     return null;
   }
-  const name = r.actionNamePt || r.actionKey;
   return {
     kind: 'pool',
     name,

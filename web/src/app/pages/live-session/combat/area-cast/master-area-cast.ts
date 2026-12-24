@@ -45,7 +45,11 @@ import {
   spellKind,
 } from '../../../../core/combat/cast-flow';
 import { CombatClient } from '../../../../core/combat/combat-client';
-import { type AreaChoice, type SlotRef } from '../../../../core/combat/combat-client-types';
+import {
+  type AreaChoice,
+  type PoolDie,
+  type SlotRef,
+} from '../../../../core/combat/combat-client-types';
 import { circleLabel } from '../../../../core/combat/combat-grid';
 import type { CombatState } from '../../../../core/combat/combat-state';
 import { isPlayer } from '../../../../core/combat/combat-view';
@@ -75,6 +79,8 @@ import {
 import { ReleaseWatch, windowClosedRefusal } from '../../../../core/combat/release-watch';
 import { focusSafeWhenGone } from '../release-focus';
 import type { CastMapData, CastRelease } from '../cast-sheet/cast-sheet';
+import { masterPoolStep } from './master-pool-step';
+import { ReadiedRollStep } from '../readied-window-sheet/readied-roll-step';
 import { ReleaseBandView } from '../release-band/release-band';
 import { combatSubject, RULE_CANCELLED } from '../../../../core/combat/rule-warning';
 import { MasterWarning } from '../../../../shared/rule-warning/master-warning';
@@ -118,6 +124,7 @@ export interface MasterAreaCastData {
     HiddenSwitch,
     MatButtonModule,
     MatIconModule,
+    ReadiedRollStep,
     ReleaseBandView,
     SheetFrame,
     WallControls,
@@ -200,6 +207,13 @@ export class MasterAreaCast {
   }
 
   protected readonly details = signal<SpellDetails | null>(null);
+  protected readonly poolStep = masterPoolStep({
+    release: this.release,
+    spellKey: this.data.spellKey,
+    name: this.data.name,
+    details: this.details,
+    listed: computed(() => this.flow.step() === 'list' && !this.nobody()),
+  });
   /** The dice of the wall's burning side at the NPC's slot ("5d8"). */
   protected readonly dice = computed(() =>
     damageDice(this.details(), this.data.slot?.level ?? this.data.level),
@@ -213,6 +227,7 @@ export class MasterAreaCast {
   private readonly key = new ActionKey();
   private readonly listTitle = viewChild<AreaStep>('listTitle');
   private readonly frame = viewChild(SheetFrame);
+  private readonly firstWay = viewChild('dice', { read: ElementRef<HTMLElement> });
   private readonly doneButton = viewChild('doneButton', { read: ElementRef<HTMLButtonElement> });
   /** The window going away takes the focus to "Voltar à sessão", so it does not fall to the page behind. */
   protected readonly focusDone = focusSafeWhenGone(this.doneButton);
@@ -342,7 +357,20 @@ export class MasterAreaCast {
     this.flow.back();
   }
 
-  protected async cast(): Promise<void> {
+  /** "Conjurar mesmo assim" of a pool only accepts the empty area: the dice ways that follow send the cast. */
+  protected confirmCast(): void {
+    if (this.nobody() && this.poolStep.pool()) {
+      this.flow.nobodyAccepted.set(true);
+      afterNextRender(() => this.firstWay()?.nativeElement.querySelector('button')?.focus(), {
+        injector: this.injector,
+      });
+      return;
+    }
+    void this.cast();
+  }
+
+  /** `die` is the master's: the sum he typed or the app's roll; without one the app rolls a pool. */
+  protected async cast(die?: PoolDie): Promise<void> {
     if (this.busy() || this.flow.step() !== 'list') {
       return;
     }
@@ -355,11 +383,14 @@ export class MasterAreaCast {
       const area = this.flow.choice();
       // The choice goes with the cast only when there is someone hidden to decide on; otherwise the rule stands.
       const revealHidden = this.hidden().length > 0 ? this.reveal() : undefined;
-      const die =
-        spellKind(this.data.spellKey, this.details()) === 'pool' ? { inApp: true as const } : null;
+      const roll =
+        die ??
+        (spellKind(this.data.spellKey, this.details()) === 'pool'
+          ? { inApp: true as const }
+          : null);
       const res = await this.masterWarning.send(
         () => combatSubject(this.data.state.encounter(), this.data.caster.id, this.data.name),
-        this.key.keyFor([this.data.slot, area, this.flow.wall(), revealHidden]),
+        this.key.keyFor([this.data.slot, area, this.flow.wall(), revealHidden, roll]),
         (confirmedRules, key) =>
           this.api.casts.castSpell(
             this.data.campaignId,
@@ -368,7 +399,7 @@ export class MasterAreaCast {
             this.data.spellKey,
             this.data.slot,
             [],
-            die,
+            roll,
             key,
             undefined,
             '',

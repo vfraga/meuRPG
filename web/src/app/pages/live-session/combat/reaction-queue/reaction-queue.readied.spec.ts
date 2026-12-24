@@ -443,7 +443,8 @@ describe("ReactionQueue, a readied action's window (#582, board 582-05)", () => 
       expect(
         el.querySelectorAll('[data-testid=master-step] .mat-mdc-unelevated-button'),
       ).toHaveLength(0);
-      expect(plain(el.textContent)).toContain('Você responde por Tor · o relógio espera');
+      expect(plain(el.textContent)).toContain('Você responde por Tor');
+      expect(plain(el.textContent)).not.toContain('o relógio espera');
       expect(plain(el.textContent)).toContain(
         'Tor ainda pode responder no próprio aparelho: vale a primeira resposta.',
       );
@@ -674,7 +675,7 @@ describe("ReactionQueue, a readied action's window (#582, board 582-05)", () => 
       stepButton(s.el, 'Voltar').click();
       await settle(s.fixture);
       expect(step(s.el)).toBeNull();
-      expect(plain(s.el.textContent)).not.toContain('o relógio espera');
+      expect(plain(s.el.textContent)).not.toContain('Você responde por');
       expect(api.answerReaction).not.toHaveBeenCalled();
     });
 

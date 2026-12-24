@@ -8,6 +8,7 @@ import { circleLabel } from '../../core/combat/combat-grid';
 import {
   AbilityScoreVm,
   CoinsVm,
+  FullSheetVm,
   GrantedSpellVm,
   IssueVm,
   PactSlotsVm,
@@ -372,4 +373,11 @@ export function lostKeys(
     out.add(at >= 0 ? value.slice(at + FEAT_PICK.length) : value);
   }
   return out;
+}
+
+/** The skills the sheet is trained in, by name (the line of "O que mudou"). */
+export function trainedSkills(full: FullSheetVm): string[] {
+  return full.skills
+    .filter((s) => s.proficiency === 'proficient' || s.proficiency === 'expertise')
+    .map((s) => s.namePt);
 }

@@ -23,6 +23,7 @@ import type { SpellDetailsVm } from '../../shared/spell-details/spell-details.ty
 import type { FullForm } from './full-form';
 import { CharacterEditor } from './character-editor';
 import { AuthService } from '../../core/auth/auth.service';
+import { fakeSession, stubAssign } from '../../shared/leave-question/sign-out-testing';
 import { createAttackGroup } from './npc-short-form/basic-form';
 import {
   AbilityRollsVm,
@@ -2323,6 +2324,53 @@ describe('CharacterEditor', () => {
   });
 });
 
+describe('CharacterEditor, "Sair" with something typed (#1641)', () => {
+  let location: ReturnType<typeof stubAssign>;
+  beforeEach(() => (location = stubAssign()));
+  afterEach(() => location.restore());
+
+  for (const [label, leave] of [
+    ['Continuar editando', false],
+    ['Sair e descartar', true],
+  ] as const) {
+    it(`asks first: "${label}"`, async () => {
+      const session = fakeSession();
+      TestBed.configureTestingModule({
+        imports: [CharacterEditor],
+        providers: [
+          provideRouter([]),
+          session.provider,
+          { provide: CharacterEditorSource, useClass: FakeCharacterEditorSource },
+          { provide: ActivatedRoute, useValue: routeParams({ id: 'camp-1' }) },
+        ],
+      });
+      const auth = TestBed.inject(AuthService);
+      await auth.refresh();
+      const fixture = TestBed.createComponent(CharacterEditor);
+      const settle = async () => {
+        fixture.detectChanges();
+        await nextTurn();
+        await fixture.whenStable();
+        fixture.detectChanges();
+      };
+      await settle();
+      const el = fixture.nativeElement as HTMLElement;
+      const field = el.querySelector<HTMLInputElement>('input[formcontrolname="name"]')!;
+      field.value = 'Ilva';
+      field.dispatchEvent(new Event('input'));
+      await settle();
+      const out = auth.signOut();
+      await settle();
+      Array.from(el.querySelectorAll('button'))
+        .find((b) => b.textContent?.trim() === label)!
+        .click();
+      await out;
+      expect(session.calls.includes('SignOut')).toBe(leave);
+      expect(field.value).toBe('Ilva');
+    });
+  }
+});
+
 describe('CharacterEditor: what an NPC gives when defeated (E7-11, MR-016)', () => {
   let fake: FakeCharacterEditorSource;
   const nbsp = '\u00a0';
@@ -3608,7 +3656,10 @@ describe('CharacterEditor, leaving with something typed (#1641)', () => {
         provideRouter([]),
         { provide: CharacterEditorSource, useClass: FakeCharacterEditorSource },
         { provide: ActivatedRoute, useValue: routeParams(params) },
-        { provide: AuthService, useValue: { state: () => auth } },
+        {
+          provide: AuthService,
+          useValue: { state: () => auth },
+        },
       ],
     });
     fake = TestBed.inject(CharacterEditorSource) as unknown as FakeCharacterEditorSource;
