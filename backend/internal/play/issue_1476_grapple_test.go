@@ -82,7 +82,7 @@ func TestIssue1476_ARestraintFromBeforeStaysWhenTheHoldEnds(t *testing.T) {
 
 func TestIssue1476_ASecondCreatureIsWarnedBeforeTheAttackRoll(t *testing.T) {
 	t.Parallel()
-	c := newArmed(t).arena(t, arenaPlan{monster: constrictorKey, at: map[string][2]int32{"Brisa": {5, 3}}})
+	c := newArmed(t).arena(t, arenaPlan{monster: constrictorKey, at: map[string][2]int32{"Brisa": {6, 3}}})
 	c.riderGrapple(t, "basic:1", "Toren")
 	c.advance(t, c.hob)
 	c.advance(t, "Brisa")

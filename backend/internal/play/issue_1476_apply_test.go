@@ -30,7 +30,7 @@ func (c *cx) applyOn(t *testing.T, victim string, rules ...playv1.MasterRule) er
 
 func TestIssue1476_AHoldMadeAfterTheRollIsWarnedAtApply(t *testing.T) {
 	t.Parallel()
-	c := newArmed(t).arena(t, arenaPlan{monster: couatlKey, at: map[string][2]int32{"Brisa": {5, 3}}})
+	c := newArmed(t).arena(t, arenaPlan{monster: couatlKey, at: map[string][2]int32{"Brisa": {6, 3}}})
 	e := c.advance(t, c.hob)
 	c.land(t, e, c.hitFor(t, c.master, e, c.hob, "basic:1", "Toren").GetId())
 	second := c.mustAttack(t, c.master, e, c.hob, "basic:1", "Brisa", confirmingAttack(d20(19), []playv1.MasterRule{ruleActionUsed}))
@@ -51,7 +51,7 @@ func TestIssue1476_AHoldMadeAfterTheRollIsWarnedAtApply(t *testing.T) {
 
 func TestIssue1476_AGrappleByHandOfTheOneHeldKeepsTheAttacksHold(t *testing.T) {
 	t.Parallel()
-	c := newArmed(t).arena(t, arenaPlan{monster: constrictorKey, at: map[string][2]int32{"Brisa": {5, 3}}})
+	c := newArmed(t).arena(t, arenaPlan{monster: constrictorKey, at: map[string][2]int32{"Brisa": {6, 3}}})
 	c.riderGrapple(t, "basic:1", "Toren")
 	c.advance(t, "Brisa")
 	c.grappleByDC(t, c.hob, "Toren", 15)

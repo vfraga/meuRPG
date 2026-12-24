@@ -94,7 +94,7 @@ func TestIssue1476_AnImmuneTargetIsNeitherGrappledNorRestrainedByWhatItIsImmuneT
 
 func TestIssue1476_AMasterWhoConfirmedAtTheRollIsNotAskedAtApply(t *testing.T) {
 	t.Parallel()
-	c := newArmed(t).arena(t, arenaPlan{monster: constrictorKey, at: map[string][2]int32{"Brisa": {5, 3}}})
+	c := newArmed(t).arena(t, arenaPlan{monster: constrictorKey, at: map[string][2]int32{"Brisa": {6, 3}}})
 	c.riderGrapple(t, "basic:1", "Toren")
 	c.advance(t, "Brisa")
 	e := c.advance(t, c.hob)
@@ -113,7 +113,7 @@ func TestIssue1476_APlayerIsRefusedWithNobodyNamedAndGoesPastNothing(t *testing.
 	const key = constrictorKey + "#constrict"
 	a := newArmed(t)
 	a.give(t, a.toren, constrictorKey, snake)
-	c := a.arenaWithOwn(t, snake, arenaPlan{at: map[string][2]int32{snake: {5, 3}, "Goblin": {5, 4}}})
+	c := a.arenaWithOwn(t, snake, arenaPlan{at: map[string][2]int32{snake: {5, 3}, "Goblin": {7, 4}}})
 	c.riderGrappleBy(t, snake, key, c.hob)
 	c.advance(t, "Toren")
 	e := c.advance(t, snake)

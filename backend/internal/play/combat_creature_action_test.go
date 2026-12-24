@@ -105,7 +105,9 @@ func creatureFightOf(t *testing.T, a *armed, theatre bool, key string, hidden bo
 	}
 	e = a.begin(t, a.get(t, a.master))
 	if !theatre {
-		a.castStand(t, map[string][2]int32{hound: {10, 5}, "Toren": {8, 5}, "Goblin": {7, 5}, "Pensantus": {10, 9}, "Brisa": {1, 1}})
+		a.put(t, hound, 16, 0) // out of the way: a big creature's starting space may cover the others' squares, and theirs its own
+		a.castStand(t, map[string][2]int32{"Toren": {8, 5}, "Goblin": {7, 5}, "Pensantus": {10, 9}, "Brisa": {1, 1}})
+		a.put(t, hound, 10, 5)
 	}
 	e = a.passTo(t, e, hound)
 	return a, e, hound

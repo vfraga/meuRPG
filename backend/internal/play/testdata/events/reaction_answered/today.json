@@ -83,6 +83,7 @@
   ],
   "hidden": true,
   "pending_id": "x",
+  "no_damage": true,
   "drain_of": "x",
   "key": "x",
   "d20": 1,

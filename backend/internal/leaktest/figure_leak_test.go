@@ -57,9 +57,9 @@ func newFigureTable(t *testing.T) figureTable {
 	})}
 	f.roper = roper
 	f.encounter = f.encounterOf(f.master)
+	f.move(figureRoper, 7, 8) // first: its 2 x 2 squares cover the one the guard takes
 	f.move(figureGuard, 5, 5) // next to the skeleton
 	f.move("Lobo", 5, 7)      // past the spear's melee reach
-	f.move(figureRoper, 8, 8)
 	return f
 }
 
