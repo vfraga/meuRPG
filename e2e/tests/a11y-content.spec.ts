@@ -864,8 +864,11 @@ async function scanHitEffectSheet(browser: Browser, colorScheme: 'light' | 'dark
       });
       expect(res.ok(), await res.text()).toBeTruthy();
     };
-    const moveTo = async (col: number, row: number) => {
+    // The attack sheet takes the turn's options as they are when it opens, and nothing on the page tells options read before the move from
+    // those read after it. A page opened after the move has none yet: its attacks come with the new square.
+    const openAfterMoveTo = async (col: number, row: number) => {
       await combatRPC(m, 'MoveCombatant', { campaignId, encounterId: enc.id, combatantId: id('Pensantus'), col, row });
+      await openSessionPage(p, campaignId);
     };
     // Attack with a weapon on a target and type the d20: the sheet stops at the damage.
     const hit = async (weapon: RegExp, sheetName: RegExp, target: string, d20: string) => {
@@ -879,9 +882,8 @@ async function scanHitEffectSheet(browser: Browser, colorScheme: 'light' | 'dark
       await p.getByRole('button', { name: `Confirmar ${d20}` }).click();
     };
 
-    await openSessionPage(p, campaignId);
     await cast(keys.frost);
-    await moveTo(4, 9);
+    await openAfterMoveTo(4, 9);
     await hit(/^Atacar com Arco curto(?!, corpo a corpo)/, /Atacar com Arco curto/, 'Goblin 2', '18');
     const parts = p.getByRole('region', { name: 'O que entra no dano' });
     await expect(parts).toContainText('Geada no Punho');
@@ -897,7 +899,7 @@ async function scanHitEffectSheet(browser: Browser, colorScheme: 'light' | 'dark
     await combatRPC(m, 'EndTurn', { campaignId, encounterId: enc.id, expectedCombatantId: id('Pensantus'), discardPendingDamage: true });
     await passTurnsToAndWait(m, campaignId, 'Pensantus', p);
     await cast(keys.flare);
-    await moveTo(8, 9);
+    await openAfterMoveTo(8, 9);
     await hit(/^Atacar com Adaga/, /Atacar com Adaga/, 'Goblin 1', '20');
     await expect(parts).toContainText('Geada no Punho');
     await expect(parts).toContainText('Clarão na Lâmina');
