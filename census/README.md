@@ -18,7 +18,7 @@ A count, not a change: nothing here is read by the app.
 9. **`story`** has no roll, cost, time, immunity or language in it. Slower ageing is `story`; needing no food, or immunity to disease, is `needs-word`.
 10. **A pick kept as text** (a favored enemy, a terrain) is `choice` for the pick and `needs-word` for what it gives.
 11. **Where the app departs from the SRD**, the label says what the app does today and the note says where it departs. This count lists no bugs.
-12. **Evidence.** A `number` names the field and a `acted` the call, with a file that was opened. The rule-coverage manifest is a lead only: its status words are older than the code in places.
+12. **Evidence.** A `number` names the field and an `acted` the call, with a file that was opened. The rule-coverage manifest is a lead only: its status words are older than the code in places.
 13. **The sentence** is what the table must know, in the app's Portuguese terms and in metres, with no more than the SRD says.
 
 The moments are the brief's (`check`, `save`, `attack`, `initiative`, `rest`, `always`) and four more: `damage`, `cast`, `turn` (an action or a move) and `downtime`.
